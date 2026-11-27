@@ -470,7 +470,7 @@ def test_the_mysql_provider_closes_the_probe_on_failure_and_exposes_the_vocabula
 
 PROVIDERS = ROOT / 'web/pgadmin/cdeadmin/providers'
 WORDING = {'relational': PROVIDERS / 'relational_refusal_wording.json', 'mysql': PROVIDERS / 'mysql_family/refusal_wording.json',
-           'postgresql': PROVIDERS / 'postgresql/refusal_wording.json'}
+           'mariadb': PROVIDERS / 'mysql_family/mariadb_refusal_wording.json', 'postgresql': PROVIDERS / 'postgresql/refusal_wording.json'}
 
 
 def _mysql():
@@ -490,7 +490,7 @@ def test_every_mysql_and_shared_refusal_is_registered_or_matched_by_a_rule():
 def test_every_mysql_and_shared_fixed_message_is_in_exactly_one_group_and_the_unreviewed_count_only_falls():
     import refusal_inventory
     maximums = json.loads((ROOT / 'tools/refusal_unreviewed_maximums.json').read_text(encoding='utf-8'))
-    for scope in ('relational', 'mysql', 'postgresql'):
+    for scope in ('relational', 'mysql', 'mariadb', 'postgresql'):
         words = json.loads(WORDING[scope].read_text(encoding='utf-8'))
         groups = [set(words.get('text', {})), set(words.get('code', {})), set(words.get('keep', ())), set(words.get('unreviewed', ()))]
         assert sum(len(group) for group in groups) == len(set().union(*groups)), f'{scope}: a message is listed twice'
@@ -527,3 +527,73 @@ def test_mysql_gives_a_built_message_the_sentence_for_its_rule_and_a_fixed_one_a
     assert mysql.describe('something no MySQL compiler raises').code is None
     # a message that merely contains a registered text is not shown as it stands
     assert mysql.describe(first + ' secret-canary').explanation is None
+
+
+# --- MariaDB ----------------------------------------------------------------------------------------------------------
+
+def _mariadb():
+    from pgadmin.cdeadmin.providers.mysql_family import mariadb_refusal_codes
+    return mariadb_refusal_codes
+
+
+def test_every_mariadb_refusal_is_registered_or_matched_by_a_rule():
+    import refusal_inventory
+    mariadb = _mariadb()
+    unmatched = [(scope, template) for scope in ('relational', 'mariadb') for template in refusal_inventory.dynamic_templates(scope)
+                 if mariadb.describe(template.replace('{}', 'x')).code is None]
+    assert unmatched == [], 'add a rule for: ' + '; '.join(f'{scope}: {template}' for scope, template in unmatched)
+
+
+def test_the_mariadb_catalog_and_code_set_agree_and_every_rule_code_has_a_sentence():
+    mariadb = _mariadb()
+    assert set(catalog('mariadb')) == set(mariadb.CODES)
+    given = {code for code, _pattern in mariadb.RULES} | {code for code, _field in mariadb.KNOWN_MESSAGES.values()}
+    assert given <= set(mariadb.CODES)
+    assert all(entry['code'] in mariadb.CODES for entry in mariadb.wording()['code'].values())
+    assert 'MySQL' not in ' '.join(catalog('mariadb').values())
+
+
+def test_mariadb_gives_a_built_message_the_sentence_for_its_rule_and_a_fixed_one_as_a_sentence():
+    mariadb = _mariadb()
+    for message, code in (('MariaDB index operation failed (1061: Duplicate key name secret-canary)', 'native_tool_rejected'),
+                          ('mariadb-slap failed with exit code 1: secret-canary', 'native_tool_rejected'),
+                          ('aria_chk --recover failed (exit 2): secret-canary', 'native_tool_rejected'),
+                          ('Conflicting MariaDB index option: ignored', 'rule_not_met'),
+                          ('Confirm the exact MariaDB table name', 'confirmation_mismatch'),
+                          ('Target MariaDB table does not exist', 'stale_listing'),
+                          ('Unsupported filter operator: LIKE', 'unsupported_here'),
+                          ('name must not be empty', 'value_required')):
+        reason = mariadb.describe(message)
+        assert (reason.code, reason.explanation) == (code, None), message
+    # a fixed message is given its code, its plainer sentence, or shown as written
+    assert mariadb.describe('Select a native MariaDB backup-stage request').explanation == 'Choose a MariaDB backup-stage request.'
+    assert mariadb.describe('Native XA identity changed after review').code == 'stale_listing'
+    assert mariadb.describe('Unknown MariaDB index option').explanation == 'Unknown MariaDB index option.'
+    assert mariadb.describe('something no MariaDB compiler raises').code is None
+    assert mariadb.describe('Unknown MariaDB index option secret-canary').explanation is None
+
+
+def test_the_mariadb_provider_exposes_the_vocabulary_and_the_administrator_probe():
+    from pgadmin.cdeadmin.providers.mysql_family.provider import MariaDBPilotProvider
+
+    class Broken:
+        def describe_administrator(self, _request):
+            raise RuntimeError('boom')
+    provider = object.__new__(MariaDBPilotProvider)
+    provider.client = Broken()
+    assert provider.is_native_administrator({'_provider_route': {}}) is False
+    provider.client = type('Yes', (), {'describe_administrator': lambda self, request: True})()
+    assert provider.is_native_administrator({'_provider_route': {}}) is True
+    assert provider.describe_refusal('no such message').code is None
+    assert provider.describe_refusal('Native XA identity changed after review').code == 'stale_listing'
+
+
+def test_the_mariadb_funnel_gives_the_generic_refusal_its_reason_and_scrubs_the_native_message():
+    from pgadmin.cdeadmin.providers.mysql_family.provider import MariaDBPilotProvider
+    from pgadmin.cdeadmin.visual_admin import VisualAdminValidationError
+    provider = object.__new__(MariaDBPilotProvider)
+    error = VisualAdminValidationError('Native XA identity changed after review', [{'field_id': None, 'code': 'native_review_refused'}])
+    reasoned = provider._with_refusal_reason(error)
+    assert reasoned.errors[0]['code'] == 'stale_listing'
+    other = VisualAdminValidationError('x', [{'field_id': None, 'code': 'value_required'}])
+    assert provider._with_refusal_reason(other) is other

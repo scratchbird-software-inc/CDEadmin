@@ -2103,3 +2103,43 @@ qualification asserts; it does not cover MariaDB, Dolt, TiDB or Vitess refusal r
 Not covered: the other error classes MySQL raises on surfaces that do not use the plan funnel;
 MariaDB, Dolt, TiDB and Vitess (no ``describe_refusal`` yet); the rewording of the 204 kept messages
 beyond a capital and a full stop; any browser click-through of MySQL refusal sentences (none done).
+
+
+MariaDB refusal reasons (2026-11-27)
+------------------------------------
+
+Decision 22 for MariaDB, on the pattern of MySQL and PostgreSQL. Scope: the refusals that the shared
+plan funnel catches (``RelationalClientError`` and its siblings, and the ``ValueError`` the compilers
+wrap) in the ``mariadb_*`` modules of ``providers/mysql_family/`` and ``providers/``, plus the shared
+relational compilers already registered once. ``tools/refusal_inventory.py`` has a ``mariadb`` scope;
+it found 621 fixed messages and 82 built templates. ``MariaDBPilotProvider`` now defines
+``describe_refusal`` (``mariadb_refusal_codes.py``) and ``is_native_administrator`` (the same
+``SUPER`` reader as MySQL, now registered for both profiles), and ``ui_descriptors/mariadb/refusals.json``
+gives the sentence for each of the 25 codes, naming MariaDB.
+
+The 621 fixed messages are all reviewed (``mariadb_refusal_wording.json``): 361 given a reason, 116
+reworded (the "Select ..." prompts read "Choose ..." with "native" and "typed" dropped), 144 kept as
+written, none unreviewed (the cap in ``tools/refusal_unreviewed_maximums.json`` is 0 for ``mariadb``).
+49 were already decided for MySQL and take the same decision. The rest were classified by a
+pattern pass and then read and corrected group by group: moved-since-review messages became
+``stale_listing`` (including the ones starting "Reviewed ..." that a first pass had treated as
+confirmations), the budget and capture-limit messages were kept as written rather than shown under
+"A value is too long", and the unconfirmed-release messages became ``operation_state_unclear``.
+This is a judgement of the wording, not a line-by-line proof; the mechanical rewording is not
+hand-checked message by message. The 82 built templates are matched by 22 MariaDB rules and the
+MySQL-family and shared rules (a test fails for any that is not matched).
+
+Checked: 39 refusal tests pass; ``make ui-descriptors-check`` passes (260 passed, 66 skipped); 608
+tests of the MariaDB provider, visual-administration and relational client files pass. The ``SUPER``
+probe was run live against the demo MariaDB 12.2.2 with the same four accounts as MySQL: ``root`` and an
+account granted ``SUPER`` answer yes, a limited account and one named ``root_lookalike`` answer no (the
+probe query text was run through the server's own client, not through the patched connector).
+``providers/mysql_family/provider.py`` changed again (hash now ``2e772d7f219cc060``, was
+``960fbdcbf42def67``), so the MySQL group 9 qualification of 2026-11-27 no longer covers that file's
+current bytes; it is not re-run.
+
+Not covered: the error classes MariaDB raises that do not pass through the plan funnel
+(``BinlogArchiveError``, ``MariaDBPhysicalError``, ``MariaDBHostError``, ``MariaDBUpgradeError``,
+``MariaDBGaleraError`` and similar; over 220 raise sites), Dolt, TiDB and Vitess (no ``describe_refusal``
+yet), the ``providers/mysql_*.py`` modules outside the family folder (not in the MySQL scope either), a
+``SUPER`` that arrives through a role, and any browser click-through of MariaDB refusal sentences.

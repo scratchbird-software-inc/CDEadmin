@@ -12,8 +12,8 @@ argument is one of
 * anything else (a name, a call, an attribute): the message of another exception passed on, which is
   classified where it began.
 
-Scopes: ``postgresql`` (its provider), ``relational`` (the compilers the actual-engine providers share) and
-``mysql`` (the MySQL family without MariaDB). ``python3 tools/refusal_inventory.py [--engine NAME] --write``
+Scopes: ``postgresql`` (its provider), ``relational`` (the compilers the actual-engine providers share),
+``mysql`` (the MySQL family without MariaDB) and ``mariadb`` (its mariadb_* modules). ``python3 tools/refusal_inventory.py [--engine NAME] --write``
 regenerates the literal list; ``--check`` fails when it is out of date. ``test_refusal_reasons.py`` runs the
 same check, so a new refusal that is neither registered nor matched fails the build.
 """
@@ -50,6 +50,12 @@ ENGINES = {
         'files': lambda: [path for path in sorted(MYSQL.glob('*.py')) if not path.name.startswith('mariadb')],
         'raised': _RELATIONAL,
         'literals': MYSQL / 'refusal_literals.json',
+    },
+    'mariadb': {
+        # MariaDB's own compilers: the mariadb_* modules of the MySQL family and of the providers folder.
+        'files': lambda: sorted(MYSQL.glob('mariadb*.py')) + sorted(PROVIDERS.glob('mariadb_*.py')),
+        'raised': _RELATIONAL,
+        'literals': MYSQL / 'mariadb_refusal_literals.json',
     },
 }
 

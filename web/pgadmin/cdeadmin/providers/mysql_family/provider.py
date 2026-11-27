@@ -2116,6 +2116,18 @@ class MariaDBPilotProvider(NativeEditorProvider, ActualEnginePilotProvider):
     def __init__(self, context, permissions, client):
         super().__init__(context, permissions, client, MARIADB_PROFILE)
 
+    def describe_refusal(self, message):
+        """Why a native refusal happened, in MariaDB's vocabulary (Decision 22)."""
+        from .mariadb_refusal_codes import describe
+        return describe(message)
+
+    def is_native_administrator(self, request):
+        """Whether the connected account holds SUPER, on the reader's own session; any failure answers no."""
+        try:
+            return bool(self.client.describe_administrator(request if isinstance(request, dict) else {}))
+        except Exception:
+            return False
+
     def _runtime_version_without_session(self):
         verified = getattr(self.context, 'verified_runtime_version', None)
         if isinstance(verified, str) and verified and MARIADB_PROFILE.accepts_runtime_version(verified):
@@ -3900,7 +3912,7 @@ def _create_client(profile, permissions, context):
             connection, request, profile
         ),
         security_reader=_security,
-        extensions=({'administrator_reader': _administrator} if profile is MYSQL_PROFILE else {}),
+        extensions={'administrator_reader': _administrator},
         credential_arguments=(
             {
                 'database_password': 'password',

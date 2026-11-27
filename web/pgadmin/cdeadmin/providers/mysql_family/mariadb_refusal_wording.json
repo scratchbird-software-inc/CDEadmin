@@ -1,0 +1,1355 @@
+{
+ "schema": "cdeadmin.refusal-wording.v1",
+ "engine": "mariadb",
+ "notes": "How each fixed refusal message in the matching literals file is shown (Decision 22). \"text\" replaces a message that read like a developer note with a plain sentence; \"code\" gives it a reason code and so the catalog sentence, with an optional field; \"keep\" lists messages reviewed and fine as written; \"unreviewed\" lists messages not yet reviewed, shown as written. Every literal is in exactly one; the number unreviewed is capped in tools/refusal_unreviewed_maximums.json and can only fall.",
+ "text": {
+  "Select 1 to 3 distinct MariaDB trigger events (INSERT, UPDATE, DELETE)": "Choose 1 to 3 distinct MariaDB trigger events (INSERT, UPDATE, DELETE).",
+  "Select 1 to 32 native MyISAM tables": "Choose 1 to 32 MyISAM tables.",
+  "Select 1 to 64 ordered MariaDB index key parts": "Choose 1 to 64 ordered MariaDB index key parts.",
+  "Select ADD_HISTORY_PARTITIONS, PARTITION_BY_LIMIT or PARTITION_BY_INTERVAL": "Choose ADD_HISTORY_PARTITIONS, PARTITION_BY_LIMIT or PARTITION_BY_INTERVAL.",
+  "Select ALL, BEFORE_TIMESTAMP or BEFORE_TRANSACTION history truncation mode": "Choose ALL, BEFORE_TIMESTAMP or BEFORE_TRANSACTION history truncation mode.",
+  "Select ALL, INSTALLED, ACTIVE, UNINSTALLED_AVAILABLE or INACTIVE plugin status filter": "Choose ALL, INSTALLED, ACTIVE, UNINSTALLED_AVAILABLE or INACTIVE plugin status filter.",
+  "Select DATE, DATETIME, DATETIME(6), TIMESTAMP or TIMESTAMP(6) boundary type": "Choose DATE, DATETIME, DATETIME(6), TIMESTAMP or TIMESTAMP(6) boundary type.",
+  "Select DEFAULT, ASC or DESC key-part ordering": "Choose DEFAULT, ASC or DESC key-part ordering.",
+  "Select DEFAULT, NO_WRITE_TO_BINLOG, or LOCAL binary-log mode": "Choose DEFAULT, NO_WRITE_TO_BINLOG, or LOCAL binary-log mode.",
+  "Select DEFINER or INVOKER SQL security": "Choose DEFINER or INVOKER SQL security.",
+  "Select DETERMINISTIC or NOT DETERMINISTIC": "Choose DETERMINISTIC or NOT DETERMINISTIC.",
+  "Select FOLLOWS or PRECEDES when specifying a sibling trigger": "Choose FOLLOWS or PRECEDES when specifying a sibling trigger.",
+  "Select MariaDB IGNORED or NOT IGNORED index visibility": "Choose MariaDB IGNORED or NOT IGNORED index visibility.",
+  "Select NONE, FOLLOWS or PRECEDES trigger ordering": "Choose NONE, FOLLOWS or PRECEDES trigger ordering.",
+  "Select NONE, WITH_READ_LOCK, FOR_EXPORT, or UNLOCK table flush mode": "Choose NONE, WITH_READ_LOCK, FOR_EXPORT, or UNLOCK table flush mode.",
+  "Select OMIT, CURRENT_USER or ACCOUNT for MariaDB definer_mode": "Choose OMIT, CURRENT_USER or ACCOUNT for MariaDB definer_mode.",
+  "Select OMIT, CURRENT_USER or ACCOUNT for MariaDB trigger definer_mode": "Choose OMIT, CURRENT_USER or ACCOUNT for MariaDB trigger definer_mode.",
+  "Select SECOND, MINUTE, HOUR, DAY, MONTH or YEAR interval_unit": "Choose SECOND, MINUTE, HOUR, DAY, MONTH or YEAR interval_unit.",
+  "Select VALUE or native DEFAULT": "Choose VALUE or DEFAULT.",
+  "Select VIRTUAL, PERSISTENT or STORED for a generated column expression": "Choose VIRTUAL, PERSISTENT or STORED for a generated column expression.",
+  "Select a MariaDB foreign-key action (RESTRICT, CASCADE, SET NULL, NO ACTION)": "Choose a MariaDB foreign-key action (RESTRICT, CASCADE, SET NULL, NO ACTION).",
+  "Select a MariaDB index and change operation": "Choose a MariaDB index and change operation.",
+  "Select a MariaDB stored routine operation": "Choose a MariaDB stored routine operation.",
+  "Select a MariaDB table identifier path": "Choose a MariaDB table identifier path.",
+  "Select a MariaDB temporal lifecycle operation": "Choose a MariaDB temporal lifecycle operation.",
+  "Select a MariaDB trigger operation": "Choose a MariaDB trigger operation.",
+  "Select a MariaDB view operation": "Choose a MariaDB view operation.",
+  "Select a committed MariaDB table": "Choose a committed MariaDB table.",
+  "Select a default database or a qualified MariaDB table": "Choose a default database or a qualified MariaDB table.",
+  "Select a default database or qualify the MariaDB object name": "Choose a default database or qualify the MariaDB object name.",
+  "Select a native FLAGSET value mode": "Choose a FLAGSET value mode.",
+  "Select a native MariaDB backup stage and integer lock wait from 0 to 31536000 seconds": "Choose a MariaDB backup stage and integer lock wait from 0 to 31536000 seconds.",
+  "Select a native MariaDB backup-stage request": "Choose a MariaDB backup-stage request.",
+  "Select a native MariaDB session variable value mode": "Choose a MariaDB session variable value mode.",
+  "Select a native prepared transaction workflow": "Choose a prepared transaction workflow.",
+  "Select a native replication/reset operation": "Choose a replication/reset operation.",
+  "Select a native sequence integer type": "Choose a sequence integer type.",
+  "Select a non-SYSTEM_TIME application period name to drop": "Choose a non-SYSTEM_TIME application period name to drop.",
+  "Select a private execution-host workspace path": "Choose a private execution-host workspace path.",
+  "Select a relative .ibd file path inside the workspace": "Choose a relative .ibd file path inside the workspace.",
+  "Select a retained MariaDB session before reviewing a temporary-table operation": "Choose a retained MariaDB session before reviewing a temporary-table operation.",
+  "Select a retained session and temporary table": "Choose a retained session and temporary table.",
+  "Select a schema-qualified MariaDB table": "Choose a schema-qualified MariaDB table.",
+  "Select a supported MariaDB PARTITION BY method": "Choose a supported MariaDB PARTITION BY method.",
+  "Select a typed MariaDB native utility operation": "Choose a MariaDB utility operation.",
+  "Select a typed MariaDB running-query diagnostic": "Choose a MariaDB running-query diagnostic.",
+  "Select a typed MariaDB session variable request": "Choose a MariaDB session variable request.",
+  "Select a typed native MariaDB diagnostic": "Choose a MariaDB diagnostic.",
+  "Select a typed native cache operation": "Choose a cache operation.",
+  "Select a typed session FLAGSET": "Choose a session FLAGSET.",
+  "Select a valid MariaDB SQL data access clause": "Choose a valid MariaDB SQL data access clause.",
+  "Select a valid MariaDB myisamchk mode": "Choose a valid MariaDB myisamchk mode.",
+  "Select a valid MariaDB routine data type": "Choose a valid MariaDB routine data type.",
+  "Select a valid aria_chk mode": "Choose a valid aria_chk mode.",
+  "Select a valid docker_context": "Choose a valid docker_context.",
+  "Select a valid ssh_port (1..65535)": "Choose a valid ssh_port (1..65535).",
+  "Select an admitted MariaDB session variable request": "Choose an admitted MariaDB session variable request.",
+  "Select an admitted session FLAGSET request": "Choose an admitted session FLAGSET request.",
+  "Select an exact native MariaDB base table": "Choose an exact MariaDB base table.",
+  "Select an exact native MariaDB relation": "Choose an exact MariaDB relation.",
+  "Select an exact positive unsigned native connection ID": "Choose an exact positive unsigned connection ID.",
+  "Select an existing MariaDB trigger to replace": "Choose an existing MariaDB trigger to replace.",
+  "Select an existing MariaDB view": "Choose an existing MariaDB view.",
+  "Select an explicit MariaDB database": "Choose an explicit MariaDB database.",
+  "Select an index visibility or rename change": "Choose an index visibility or rename change.",
+  "Select an observed bounded native binary-log name": "Choose an observed bounded binary-log name.",
+  "Select an observed native MariaDB server": "Choose an observed MariaDB server.",
+  "Select at least one MariaDB routine characteristic to alter": "Choose at least one MariaDB routine characteristic to alter.",
+  "Select at least one native MariaDB FLUSH target": "Choose at least one MariaDB FLUSH target.",
+  "Select at least one native sequence change": "Choose at least one sequence change.",
+  "Select at least one remote server option to change": "Choose at least one remote server option to change.",
+  "Select at most 64 indexes per table": "Choose at most 64 indexes per table.",
+  "Select auto_generate or explicit_sql for workload_mode": "Choose auto_generate or explicit_sql for workload_mode.",
+  "Select datadir_table or workspace_staged for tablespace_scope": "Choose datadir_table or workspace_staged for tablespace_scope.",
+  "Select distinct native indexes": "Choose distinct indexes.",
+  "Select distinct native partition names": "Choose distinct partition names.",
+  "Select distinct native tables": "Choose distinct tables.",
+  "Select exact hexadecimal XID parts of at most 64 bytes each": "Choose exact hexadecimal XID parts of at most 64 bytes each.",
+  "Select exact native database and table identifiers": "Choose exact database and table identifiers.",
+  "Select exactly one MariaDB statement to prepare": "Choose exactly one MariaDB statement to prepare.",
+  "Select local, container, or ssh execution_host_kind": "Choose local, container, or ssh execution_host_kind.",
+  "Select native ENGINE or ALL scope": "Choose ENGINE or ALL scope.",
+  "Select native MariaDB index kind, uniqueness and method": "Choose MariaDB index kind, uniqueness and method.",
+  "Select native MariaDB shutdown": "Choose MariaDB shutdown.",
+  "Select native TABULAR or JSON output": "Choose TABULAR or JSON output.",
+  "Select native replication threads": "Choose replication threads.",
+  "Select native sequence cycling intent": "Choose sequence cycling intent.",
+  "Select one exact native backup stage, table LOCK or UNLOCK": "Choose one exact backup stage, table LOCK or UNLOCK.",
+  "Select one installed native storage engine": "Choose one installed storage engine.",
+  "Select one native index selection format": "Choose one index selection format.",
+  "Select one of the six native key-cache variables": "Choose one of the six key-cache variables.",
+  "Select only typed native engine diagnostic fields": "Choose only engine diagnostic fields.",
+  "Select only typed native sequence options": "Choose only sequence options.",
+  "Select only typed running-query diagnostic fields": "Choose only running-query diagnostic fields.",
+  "Select password or private_key for ssh_auth_mode": "Choose password or private_key for ssh_auth_mode.",
+  "Select preserve, exact value or native sequence bound": "Choose preserve, exact value or sequence bound.",
+  "Select read, write, mixed, key, or update for auto_load_type": "Choose read, write, mixed, key, or update for auto_load_type.",
+  "Select sample/full mode and a 1–6,000 row budget": "Choose sample/full mode and a 1–6,000 row budget.",
+  "Select stored, current or Oracle package SQL mode": "Choose stored, current or Oracle package SQL mode.",
+  "Select structured MariaDB index properties": "Choose structured MariaDB index properties.",
+  "Select structured MariaDB table properties": "Choose structured MariaDB table properties.",
+  "Select the MariaDB available-plugin inspection operation": "Choose the MariaDB available-plugin inspection operation.",
+  "Select the admitted execution container_name": "Choose the admitted execution container_name.",
+  "Select the captured native MariaDB server UID": "Choose the captured MariaDB server UID.",
+  "Select the exact native backup-stage review": "Choose the exact backup-stage review.",
+  "Select the exact zero-based table row for an index": "Choose the exact zero-based table row for an index.",
+  "Select the offline MariaDB data directory path": "Choose the offline MariaDB data directory path.",
+  "Select the temporary table database and name": "Choose the temporary table database and name.",
+  "Select timeout_seconds as an integer from 1 through 3600": "Choose timeout_seconds as an integer from 1 through 3600.",
+  "Select typed native MariaDB server FLUSH options": "Choose MariaDB server FLUSH options.",
+  "Select typed native MariaDB table FLUSH options": "Choose MariaDB table FLUSH options.",
+  "Select typed native sequence options": "Choose sequence options.",
+  "Select valid MariaDB routine SQL SECURITY and data access characteristics": "Choose valid MariaDB routine SQL SECURITY and data access characteristics.",
+  "Select valid MariaDB view ALGORITHM, SQL SECURITY and CHECK OPTION values": "Choose valid MariaDB view ALGORITHM, SQL SECURITY and CHECK OPTION values.",
+  "Supply ssh_password for SSH password authentication": "Supply ssh_password for SSH password authentication.",
+  "Supply ssh_private_key for SSH public-key authentication": "Supply ssh_private_key for SSH public-key authentication."
+ },
+ "code": {
+  "A MariaDB session value is required": {
+   "code": "value_required"
+  },
+  "A complete encoding-required MariaDB metadata export is required": {
+   "code": "value_required"
+  },
+  "A native partition selection is unavailable": {
+   "code": "stale_listing"
+  },
+  "An exact selected index is unavailable": {
+   "code": "stale_listing"
+  },
+  "An imported native row is absent or ambiguous": {
+   "code": "stale_listing"
+  },
+  "Application period drop requires a non-SYSTEM_TIME period name": {
+   "code": "value_required"
+  },
+  "Application period name is required and cannot be SYSTEM_TIME": {
+   "code": "value_required"
+  },
+  "Available-plugin inspection requires an independently owned connection": {
+   "code": "provider_unavailable"
+  },
+  "Boolean MariaDB session variables require ON/OFF, TRUE/FALSE or 1/0": {
+   "code": "choice_expected"
+  },
+  "Catalog capture requires its own idle connection": {
+   "code": "provider_unavailable"
+  },
+  "Catalog capture requires native MariaDB 12.2.2": {
+   "code": "version_required"
+  },
+  "Column comment requires bounded UTF-8 text without NUL": {
+   "code": "invalid_value"
+  },
+  "Column definition must be an object": {
+   "code": "invalid_value"
+  },
+  "Column generation kind must be NONE, VIRTUAL, PERSISTENT or STORED": {
+   "code": "choice_expected"
+  },
+  "Column invisible flag must be boolean": {
+   "code": "boolean_expected"
+  },
+  "Column prefix length requires an integer from 1 to 65535": {
+   "code": "number_expected"
+  },
+  "Column system_time_role must be NONE, ROW_START or ROW_END": {
+   "code": "choice_expected"
+  },
+  "Companion MariaDB myisamchk binary changed before post-pack index rebuild": {
+   "code": "stale_listing"
+  },
+  "Companion aria_chk binary changed before post-pack index rebuild": {
+   "code": "stale_listing"
+  },
+  "Confirm default connection configuration loss": {
+   "code": "confirmation_required"
+  },
+  "Confirm destructive_confirmed before offline Aria compression": {
+   "code": "confirmation_required"
+  },
+  "Confirm destructive_confirmed before offline Aria repair, analyze, or zerofill": {
+   "code": "confirmation_required"
+  },
+  "Confirm destructive_confirmed before offline MyISAM compression": {
+   "code": "confirmation_required"
+  },
+  "Confirm destructive_confirmed before offline MyISAM repair, sort-index, or analyze": {
+   "code": "confirmation_required"
+  },
+  "Confirm destructive_confirmed before rewriting MariaDB InnoDB checksums with --write": {
+   "code": "confirmation_required"
+  },
+  "Confirm irreversible MariaDB temporal history or period-boundary removal (destructive_history_confirmed=True)": {
+   "code": "confirmation_required"
+  },
+  "Confirm irreversible binary-log history loss": {
+   "code": "confirmation_required"
+  },
+  "Confirm isolated_scratch_confirmed before running mariadb-slap": {
+   "code": "confirmation_required"
+  },
+  "Confirm only the typed native shutdown fields": {
+   "code": "confirmation_required"
+  },
+  "Confirm private diagnostic access and the exact native server": {
+   "code": "confirmation_mismatch"
+  },
+  "Confirm private plan access and the exact native server": {
+   "code": "confirmation_required"
+  },
+  "Confirm service interruption and the exact native server": {
+   "code": "confirmation_required"
+  },
+  "Confirm that explicit native inspection changes session diagnostics": {
+   "code": "confirmation_required"
+  },
+  "Confirm the current reviewed native backup stage": {
+   "code": "confirmation_required"
+  },
+  "Confirm the exact MariaDB index name": {
+   "code": "confirmation_mismatch"
+  },
+  "Confirm the exact MariaDB server display name": {
+   "code": "confirmation_mismatch"
+  },
+  "Confirm the exact MariaDB table name": {
+   "code": "confirmation_mismatch"
+  },
+  "Confirm the exact MariaDB trigger name for CREATE OR REPLACE TRIGGER": {
+   "code": "confirmation_mismatch"
+  },
+  "Confirm the exact MariaDB view name for CREATE OR REPLACE VIEW": {
+   "code": "confirmation_mismatch"
+  },
+  "Confirm the exact native server and typed XA fields": {
+   "code": "confirmation_required"
+  },
+  "Confirm the exact sequence name and select one native restart mode": {
+   "code": "confirmation_mismatch"
+  },
+  "Confirm the exact server and cache fields": {
+   "code": "confirmation_required"
+  },
+  "Confirm the exact server and native reset fields": {
+   "code": "confirmation_required"
+  },
+  "Confirm the exact temporary table name": {
+   "code": "confirmation_mismatch"
+  },
+  "Confirm the selected MariaDB server name": {
+   "code": "confirmation_mismatch"
+  },
+  "Constraint columns are required before WITHOUT OVERLAPS": {
+   "code": "value_required"
+  },
+  "Constraint definition must be an object": {
+   "code": "invalid_value"
+  },
+  "Data capture requires its own idle connection": {
+   "code": "provider_unavailable"
+  },
+  "Destination native column layout changed since review": {
+   "code": "stale_listing"
+  },
+  "Destination native definition changed since review": {
+   "code": "stale_listing"
+  },
+  "Duplicate MariaDB FLUSH target selected": {
+   "code": "duplicate_value"
+  },
+  "Each MariaDB index key part requires a column name": {
+   "code": "value_required"
+  },
+  "Each application period requires name, start_column and end_column": {
+   "code": "value_required"
+  },
+  "Each flag row requires a flag and state": {
+   "code": "value_required"
+  },
+  "Exact MariaDB database and table identity is required": {
+   "code": "value_required"
+  },
+  "Exact MariaDB database and view identity is required": {
+   "code": "value_required"
+  },
+  "Exact MariaDB database, table and index identity is required": {
+   "code": "value_required"
+  },
+  "Exact MariaDB trigger identity is required": {
+   "code": "value_required"
+  },
+  "Exact MariaDB view identity is required": {
+   "code": "value_required"
+  },
+  "Exact native MariaDB package identity is required": {
+   "code": "value_required"
+  },
+  "Exact native MariaDB routine kind is required": {
+   "code": "value_required"
+  },
+  "Exact native database/table/partition identity is required": {
+   "code": "value_required"
+  },
+  "Exact native loadable function identity is required": {
+   "code": "value_required"
+  },
+  "Exact native privilege type is required": {
+   "code": "value_required"
+  },
+  "Exact native remote server identity is required": {
+   "code": "value_required"
+  },
+  "Exact native statement character set is required": {
+   "code": "value_required"
+  },
+  "Exact native-validated single-object plan is required": {
+   "code": "value_required"
+  },
+  "Executable comments are not admitted in structured routine bodies": {
+   "code": "unsafe_syntax"
+  },
+  "Executable comments are not admitted in structured trigger bodies": {
+   "code": "unsafe_syntax"
+  },
+  "Flag rows and an explicit reset choice are required": {
+   "code": "value_required"
+  },
+  "Floating-point MariaDB session variables must be finite": {
+   "code": "invalid_value"
+  },
+  "Floating-point MariaDB session variables require numeric text": {
+   "code": "invalid_value"
+  },
+  "Grant-option removal requires an explicit object scope": {
+   "code": "value_required"
+  },
+  "IGNORE LEAVES must be Boolean": {
+   "code": "boolean_expected"
+  },
+  "Import requires an independently owned idle connection": {
+   "code": "provider_unavailable"
+  },
+  "Index comment requires bounded UTF-8 text without NUL": {
+   "code": "invalid_value"
+  },
+  "Integer MariaDB session variables require exact base-10 text": {
+   "code": "invalid_value"
+  },
+  "Invalid MariaDB CREATE TABLE clause layout": {
+   "code": "invalid_sql"
+  },
+  "Invalid MariaDB identifier": {
+   "code": "invalid_name"
+  },
+  "Invalid MariaDB partition definition record": {
+   "code": "invalid_value"
+  },
+  "Invalid executable_path": {
+   "code": "invalid_value"
+  },
+  "Invalid native MariaDB package operation": {
+   "code": "invalid_value"
+  },
+  "Invalid native MariaDB relation identity": {
+   "code": "invalid_value"
+  },
+  "Invalid native charset/collation identity": {
+   "code": "invalid_name"
+  },
+  "Invalid target server_uid metadata": {
+   "code": "invalid_value"
+  },
+  "Irreversible MariaDB temporal history loss was not confirmed": {
+   "code": "confirmation_required"
+  },
+  "KEY_BLOCK_SIZE requires unsigned decimal text": {
+   "code": "invalid_value"
+  },
+  "Live MariaDB server_uid differs from the selected target": {
+   "code": "stale_listing"
+  },
+  "Live native target changed since baseline": {
+   "code": "stale_listing"
+  },
+  "Live native trigger sibling order changed since review": {
+   "code": "stale_listing"
+  },
+  "MariaDB 12.2.2 server runtime is required for mariadb-slap": {
+   "code": "version_required"
+  },
+  "MariaDB ENCRYPTION_KEY_ID must be between 1 and 4294967295": {
+   "code": "number_expected"
+  },
+  "MariaDB ENUM/SET option metadata is unavailable": {
+   "code": "provider_unavailable"
+  },
+  "MariaDB ENUM/SET session variables require string choices": {
+   "code": "invalid_value"
+  },
+  "MariaDB FLUSH TABLES WITH READ LOCK / FOR EXPORT / UNLOCK requires a retained session": {
+   "code": "provider_unavailable"
+  },
+  "MariaDB FLUSH requires a dedicated administrative connection": {
+   "code": "provider_unavailable"
+  },
+  "MariaDB FLUSH review connection release is unconfirmed": {
+   "code": "operation_state_unclear"
+  },
+  "MariaDB QUERY_RESPONSE_TIME plugin is not installed or active; FLUSH QUERY_RESPONSE_TIME is unavailable": {
+   "code": "unsupported_here"
+  },
+  "MariaDB SSH execution-host credential lease expired or is unavailable": {
+   "code": "provider_unavailable"
+  },
+  "MariaDB VARCHAR session variables require NUL-free text": {
+   "code": "invalid_value"
+  },
+  "MariaDB VECTOR DISTANCE must be cosine or euclidean": {
+   "code": "choice_expected"
+  },
+  "MariaDB VECTOR M parameter must be an integer between 3 and 200": {
+   "code": "number_expected"
+  },
+  "MariaDB automatic reconnect is not admitted for retained work": {
+   "code": "provider_unavailable"
+  },
+  "MariaDB benchmark review observer connection release is unconfirmed": {
+   "code": "operation_state_unclear"
+  },
+  "MariaDB binary parameter is invalid": {
+   "code": "invalid_value"
+  },
+  "MariaDB binary-log identity is invalid": {
+   "code": "invalid_value"
+  },
+  "MariaDB cancellation identity is not available yet": {
+   "code": "provider_unavailable"
+  },
+  "MariaDB cancellation server identity changed": {
+   "code": "stale_listing"
+  },
+  "MariaDB completion requires a private connection": {
+   "code": "provider_unavailable"
+  },
+  "MariaDB connection lease is closed": {
+   "code": "provider_unavailable"
+  },
+  "MariaDB connection pool exhausted": {
+   "code": "provider_unavailable"
+  },
+  "MariaDB connector is closed": {
+   "code": "provider_unavailable"
+  },
+  "MariaDB does not expose a global scope for this variable": {
+   "code": "unsupported_here"
+  },
+  "MariaDB does not expose a session scope for this variable": {
+   "code": "unsupported_here"
+  },
+  "MariaDB editor identity admission failed": {
+   "code": "provider_unavailable"
+  },
+  "MariaDB editor identity is unavailable": {
+   "code": "provider_unavailable"
+  },
+  "MariaDB execution owner is closing": {
+   "code": "provider_unavailable"
+  },
+  "MariaDB execution still owns its connection": {
+   "code": "provider_unavailable"
+  },
+  "MariaDB execution token is invalid": {
+   "code": "provider_unavailable"
+  },
+  "MariaDB host utilities do not execute inside a retained SQL session": {
+   "code": "provider_unavailable"
+  },
+  "MariaDB index DDL requires an independently owned connection": {
+   "code": "provider_unavailable"
+  },
+  "MariaDB innochecksum interrupted by cancellation or timeout": {
+   "code": "native_tool_rejected"
+  },
+  "MariaDB monitoring transaction policy is unavailable": {
+   "code": "provider_unavailable"
+  },
+  "MariaDB myisamchk interrupted by cancellation or timeout": {
+   "code": "native_tool_rejected"
+  },
+  "MariaDB numeric parameter is invalid": {
+   "code": "invalid_value"
+  },
+  "MariaDB object DDL requires an independently owned connection": {
+   "code": "provider_unavailable"
+  },
+  "MariaDB parameter names must be text": {
+   "code": "invalid_value"
+  },
+  "MariaDB parameter requires an exact supported value or typed envelope": {
+   "code": "invalid_value"
+  },
+  "MariaDB parameters must be an object or array": {
+   "code": "invalid_value"
+  },
+  "MariaDB partition_by configuration must be an object": {
+   "code": "invalid_value"
+  },
+  "MariaDB partition_by must be an object": {
+   "code": "invalid_value"
+  },
+  "MariaDB period definitions must be a list or options object": {
+   "code": "list_expected"
+  },
+  "MariaDB pool has been retired": {
+   "code": "provider_unavailable"
+  },
+  "MariaDB pool name is invalid": {
+   "code": "invalid_name"
+  },
+  "MariaDB pool reset must be Boolean": {
+   "code": "boolean_expected"
+  },
+  "MariaDB pool size must be 1 through 64": {
+   "code": "number_expected"
+  },
+  "MariaDB pool validation interval must be nonnegative": {
+   "code": "number_expected"
+  },
+  "MariaDB prepared statement cleanup is unconfirmed; close this session": {
+   "code": "operation_state_unclear"
+  },
+  "MariaDB private catalog identity changed": {
+   "code": "stale_listing"
+  },
+  "MariaDB private catalog version changed": {
+   "code": "stale_listing"
+  },
+  "MariaDB query source is required": {
+   "code": "value_required"
+  },
+  "MariaDB refused the session variable assignment": {
+   "code": "native_tool_rejected"
+  },
+  "MariaDB replication connection name requires 1 to 64 characters without NUL": {
+   "code": "invalid_name"
+  },
+  "MariaDB reports this system variable as read-only": {
+   "code": "not_changeable"
+  },
+  "MariaDB row read still owns its connection": {
+   "code": "provider_unavailable"
+  },
+  "MariaDB server identity or owning table changed since review": {
+   "code": "stale_listing"
+  },
+  "MariaDB server or principal identity changed since review": {
+   "code": "stale_listing"
+  },
+  "MariaDB server_uid changed after benchmark review": {
+   "code": "stale_listing"
+  },
+  "MariaDB server_uid differs from the selected table registration": {
+   "code": "stale_listing"
+  },
+  "MariaDB server_uid or table schema changed since review": {
+   "code": "stale_listing"
+  },
+  "MariaDB session execution is active": {
+   "code": "provider_unavailable"
+  },
+  "MariaDB session identity is unconfirmed; close this session": {
+   "code": "operation_state_unclear"
+  },
+  "MariaDB session variable type is unsupported": {
+   "code": "unsupported_here"
+  },
+  "MariaDB source identity is unconfirmed": {
+   "code": "operation_state_unclear"
+  },
+  "MariaDB system_versioning must be boolean": {
+   "code": "boolean_expected"
+  },
+  "MariaDB table alter changes must be an object": {
+   "code": "invalid_value"
+  },
+  "MariaDB table options require an object": {
+   "code": "invalid_value"
+  },
+  "MariaDB temporal lifecycle operations require an independently owned connection": {
+   "code": "provider_unavailable"
+  },
+  "MariaDB trigger name is required": {
+   "code": "value_required"
+  },
+  "MariaDB trigger requires an owning table": {
+   "code": "value_required"
+  },
+  "MariaDB trigger timing must be BEFORE or AFTER": {
+   "code": "choice_expected"
+  },
+  "MariaDB typed parameter is invalid": {
+   "code": "invalid_value"
+  },
+  "MariaDB utility credential binding is unavailable": {
+   "code": "provider_unavailable"
+  },
+  "MariaDB utility database credential lease is unavailable": {
+   "code": "provider_unavailable"
+  },
+  "MariaDB view definition requires a single lexically complete query": {
+   "code": "invalid_sql"
+  },
+  "MariaDB view query must begin with SELECT, WITH or VALUES": {
+   "code": "invalid_sql"
+  },
+  "Native MariaDB SQL mode observation is unavailable": {
+   "code": "provider_unavailable"
+  },
+  "Native MariaDB backup connection identity is unavailable": {
+   "code": "provider_unavailable"
+  },
+  "Native MariaDB database/server/version identity changed": {
+   "code": "stale_listing"
+  },
+  "Native MariaDB diagnostics require a dedicated observer": {
+   "code": "provider_unavailable"
+  },
+  "Native MariaDB encoding connection identity changed": {
+   "code": "stale_listing"
+  },
+  "Native MariaDB identifier must be nonempty text without NUL": {
+   "code": "invalid_name"
+  },
+  "Native MariaDB identifier requires 1 to 64 characters without NUL": {
+   "code": "invalid_name"
+  },
+  "Native MariaDB owning-table definition is unavailable": {
+   "code": "provider_unavailable"
+  },
+  "Native MariaDB partition operation is unavailable": {
+   "code": "provider_unavailable"
+  },
+  "Native MariaDB schema connection identity changed": {
+   "code": "stale_listing"
+  },
+  "Native MariaDB server operation is unavailable": {
+   "code": "provider_unavailable"
+  },
+  "Native MariaDB server, principal, role or engine changed after review": {
+   "code": "stale_listing"
+  },
+  "Native MariaDB server_uid changed before review": {
+   "code": "stale_listing"
+  },
+  "Native MariaDB server_uid changed since review": {
+   "code": "stale_listing"
+  },
+  "Native MariaDB utility binary changed after review; re-plan before dispatch": {
+   "code": "stale_listing"
+  },
+  "Native SQL resolution requires exact format ID text from 0 through 2147483647": {
+   "code": "number_expected"
+  },
+  "Native XA identity changed after review": {
+   "code": "stale_listing"
+  },
+  "Native XA recovery did not return exact binary identities": {
+   "code": "provider_unavailable"
+  },
+  "Native XA recovery has ambiguous duplicate identities": {
+   "code": "stale_listing"
+  },
+  "Native XA recovery metadata changed": {
+   "code": "stale_listing"
+  },
+  "Native account-lock state is unavailable before dispatch": {
+   "code": "provider_unavailable"
+  },
+  "Native binary-log result metadata changed": {
+   "code": "stale_listing"
+  },
+  "Native cache values are unavailable": {
+   "code": "provider_unavailable"
+  },
+  "Native cache variable eligibility is incomplete": {
+   "code": "provider_unavailable"
+  },
+  "Native catalog exceeds the 20,000-fact / 8 MiB capture limit": {
+   "code": "too_long"
+  },
+  "Native catalog section is unavailable before dispatch": {
+   "code": "provider_unavailable"
+  },
+  "Native character set is unavailable": {
+   "code": "provider_unavailable"
+  },
+  "Native cooperating DDL lock is unavailable": {
+   "code": "provider_unavailable"
+  },
+  "Native data review changed": {
+   "code": "stale_listing"
+  },
+  "Native diagnostic review connection release is unconfirmed": {
+   "code": "operation_state_unclear"
+  },
+  "Native encoded statements exceed 8 MiB": {
+   "code": "too_long"
+  },
+  "Native encoding requires its own idle connection": {
+   "code": "provider_unavailable"
+  },
+  "Native execution identity or reviewed state changed": {
+   "code": "stale_listing"
+  },
+  "Native execution identity or running query changed after review": {
+   "code": "stale_listing"
+  },
+  "Native flag assignments and metadata are required": {
+   "code": "value_required"
+  },
+  "Native flag is unavailable or repeated": {
+   "code": "provider_unavailable"
+  },
+  "Native flag metadata is incomplete": {
+   "code": "provider_unavailable"
+  },
+  "Native flag metadata is incomplete or unsupported": {
+   "code": "provider_unavailable"
+  },
+  "Native flag metadata is required": {
+   "code": "value_required"
+  },
+  "Native history alteration requires explicit KEEP policy": {
+   "code": "value_required"
+  },
+  "Native import server/database identity changed": {
+   "code": "stale_listing"
+  },
+  "Native lock wait requires 1 to 120 seconds": {
+   "code": "number_expected"
+  },
+  "Native lossless-text and checked-fetch connector support is required for binary-log events": {
+   "code": "provider_unavailable"
+  },
+  "Native named object identity is ambiguous": {
+   "code": "stale_listing"
+  },
+  "Native option selection must be Boolean": {
+   "code": "boolean_expected"
+  },
+  "Native package declaration/body requires text within 1 MiB": {
+   "code": "too_long"
+  },
+  "Native relation is unavailable or its kind changed": {
+   "code": "stale_listing"
+  },
+  "Native remote port must be 0–65535": {
+   "code": "number_expected"
+  },
+  "Native replication topology columns unavailable": {
+   "code": "provider_unavailable"
+  },
+  "Native review connection release is unconfirmed": {
+   "code": "operation_state_unclear"
+  },
+  "Native routine grant syntax is unavailable": {
+   "code": "provider_unavailable"
+  },
+  "Native row shape changed during capture": {
+   "code": "stale_listing"
+  },
+  "Native running-query result metadata is unavailable": {
+   "code": "provider_unavailable"
+  },
+  "Native running-query result width changed": {
+   "code": "stale_listing"
+  },
+  "Native schema operations require an independently owned idle autocommit connection": {
+   "code": "provider_unavailable"
+  },
+  "Native server application identity changed": {
+   "code": "stale_listing"
+  },
+  "Native server object changed since review": {
+   "code": "stale_listing"
+  },
+  "Native server object identity is unavailable": {
+   "code": "stale_listing"
+  },
+  "Native server object sibling set changed since review": {
+   "code": "stale_listing"
+  },
+  "Native server uptime is unavailable for shutdown review": {
+   "code": "provider_unavailable"
+  },
+  "Native session FLAGSET outcome unconfirmed; inspect before retrying": {
+   "code": "operation_state_unclear"
+  },
+  "Native session variable outcome unconfirmed; inspect before retrying": {
+   "code": "operation_state_unclear"
+  },
+  "Native shutdown identity or uptime changed after review": {
+   "code": "stale_listing"
+  },
+  "Native shutdown review expired; review the server again": {
+   "code": "stale_listing"
+  },
+  "Native statement character set is unavailable": {
+   "code": "provider_unavailable"
+  },
+  "Native table definition is unavailable": {
+   "code": "stale_listing"
+  },
+  "Native variable metadata changed": {
+   "code": "stale_listing"
+  },
+  "Native writable session FLAGSET metadata is unavailable": {
+   "code": "provider_unavailable"
+  },
+  "Observe the native MariaDB server_uid before review": {
+   "code": "stale_listing"
+  },
+  "Observed MariaDB server_uid differs from selected target": {
+   "code": "stale_listing"
+  },
+  "Original MariaDB context identity changed": {
+   "code": "stale_listing"
+  },
+  "Original MariaDB identity is unavailable": {
+   "code": "stale_listing"
+  },
+  "Original MariaDB session variable changed; review again": {
+   "code": "stale_listing"
+  },
+  "Original context identity is unavailable": {
+   "code": "stale_listing"
+  },
+  "Original session FLAGSET changed; review again": {
+   "code": "stale_listing"
+  },
+  "Owning MariaDB table for trigger is unavailable": {
+   "code": "provider_unavailable"
+  },
+  "Package/database name requires 1 to 64 characters without NUL": {
+   "code": "invalid_name"
+  },
+  "Partition comment requires bounded text without NUL": {
+   "code": "invalid_value"
+  },
+  "Plugin type filter contains unsupported characters": {
+   "code": "invalid_value"
+  },
+  "Plugin type filter must be bounded text without NUL": {
+   "code": "invalid_value"
+  },
+  "Prepared XA management requires an independent connection": {
+   "code": "provider_unavailable"
+  },
+  "Private MariaDB completion is unavailable; no original-session metadata command was substituted": {
+   "code": "provider_unavailable"
+  },
+  "Private MariaDB completion release is unconfirmed; the original session was not used for metadata": {
+   "code": "operation_state_unclear"
+  },
+  "Private completion release is unconfirmed": {
+   "code": "operation_state_unclear"
+  },
+  "Rebuild the ScratchRobin MariaDB connector: native unbuffered fetch error handling is required": {
+   "code": "provider_unavailable"
+  },
+  "Record the authorized external transaction-manager decision": {
+   "code": "confirmation_required"
+  },
+  "Refresh and confirm the original MariaDB session variable": {
+   "code": "confirmation_required"
+  },
+  "Refresh and confirm the session FLAGSET": {
+   "code": "confirmation_required"
+  },
+  "Relation does not belong to the selected user database": {
+   "code": "not_in_object"
+  },
+  "Restart confirmation requires restart intent": {
+   "code": "confirmation_required"
+  },
+  "Retained MariaDB session differs from the reviewed temporary-table plan": {
+   "code": "stale_listing"
+  },
+  "Retained MariaDB session identity changed before temporary-table execution": {
+   "code": "stale_listing"
+  },
+  "Review the MariaDB index operation before execution": {
+   "code": "confirmation_required"
+  },
+  "Review the MariaDB object operation before execution": {
+   "code": "confirmation_required"
+  },
+  "Review the MariaDB temporal lifecycle operation before execution": {
+   "code": "confirmation_required"
+  },
+  "Review the available-plugin inspection before execution": {
+   "code": "confirmation_required"
+  },
+  "Review the exact MariaDB utility plan before dispatch": {
+   "code": "confirmation_required"
+  },
+  "Review the exact native MariaDB FLUSH command before dispatch": {
+   "code": "confirmation_required"
+  },
+  "Review the exact native MariaDB diagnostic before dispatch": {
+   "code": "confirmation_required"
+  },
+  "Review the exact native XA request before dispatch": {
+   "code": "confirmation_required"
+  },
+  "Review the exact native management command before dispatch": {
+   "code": "confirmation_required"
+  },
+  "Review the exact native running-query diagnostic before dispatch": {
+   "code": "confirmation_required"
+  },
+  "Review the exact native shutdown before dispatch": {
+   "code": "confirmation_required"
+  },
+  "Reviewed available-plugin inspection changed": {
+   "code": "stale_listing"
+  },
+  "Reviewed native statement or baseline changed": {
+   "code": "stale_listing"
+  },
+  "Reviewed operation target disagrees with its native identity": {
+   "code": "stale_listing"
+  },
+  "Reviewed server statement changed": {
+   "code": "stale_listing"
+  },
+  "Routine body is required": {
+   "code": "value_required"
+  },
+  "Routine data type contains invalid SQL boundary tokens": {
+   "code": "invalid_sql"
+  },
+  "Routine data type has unbalanced parentheses": {
+   "code": "invalid_sql"
+  },
+  "Routine parameter mode must be IN, OUT or INOUT": {
+   "code": "choice_expected"
+  },
+  "Routine parameters must be an ordered list": {
+   "code": "list_expected"
+  },
+  "Routine properties must be an object": {
+   "code": "invalid_value"
+  },
+  "Running-query inspection requires a dedicated observer": {
+   "code": "provider_unavailable"
+  },
+  "Running-query review connection release is unconfirmed": {
+   "code": "operation_state_unclear"
+  },
+  "SQL mode contains invalid mode flags": {
+   "code": "invalid_value"
+  },
+  "SQL mode must be bounded text without NUL": {
+   "code": "invalid_value"
+  },
+  "SYSTEM_TIME LIMIT requires a positive integer": {
+   "code": "number_expected"
+  },
+  "Secondary index name is required and cannot be PRIMARY": {
+   "code": "value_required"
+  },
+  "Selected MariaDB base table is missing or no longer a BASE TABLE": {
+   "code": "stale_listing"
+  },
+  "Selected MariaDB database identity changed": {
+   "code": "stale_listing"
+  },
+  "Separate native account identities are unavailable before dispatch": {
+   "code": "provider_unavailable"
+  },
+  "Separate native account or role identity is required": {
+   "code": "value_required"
+  },
+  "Sequence comment must be text": {
+   "code": "invalid_value"
+  },
+  "Server application requires an independently owned idle connection": {
+   "code": "provider_unavailable"
+  },
+  "Server catalog contains ambiguous native identities": {
+   "code": "stale_listing"
+  },
+  "Server inventory exceeds 20,000 facts, 8 MiB or 60 seconds": {
+   "code": "too_long"
+  },
+  "Server inventory requires an independently owned idle attachment": {
+   "code": "provider_unavailable"
+  },
+  "Server inventory requires native MariaDB 12.2.2 identity": {
+   "code": "version_required"
+  },
+  "Server operation lock is unavailable": {
+   "code": "provider_unavailable"
+  },
+  "Shutdown requires an independently owned native connection": {
+   "code": "provider_unavailable"
+  },
+  "Shutdown review connection release is unconfirmed": {
+   "code": "operation_state_unclear"
+  },
+  "Stored native package SQL mode is unavailable; explicitly select current or Oracle mode": {
+   "code": "provider_unavailable"
+  },
+  "Supply a bounded MariaDB timestamp for BEFORE SYSTEM_TIME": {
+   "code": "value_required"
+  },
+  "Supply both start_column and end_column or leave both empty for implicit period columns": {
+   "code": "value_required"
+  },
+  "Supply exact unsigned decimal transaction ID for BEFORE SYSTEM_TIME TRANSACTION": {
+   "code": "value_required"
+  },
+  "Supply the exact native sequence bound": {
+   "code": "value_required"
+  },
+  "Supply typed text for the MariaDB session variable value": {
+   "code": "value_required"
+  },
+  "Target Aria, MyISAM, or InnoDB files changed after review; re-plan before dispatch": {
+   "code": "stale_listing"
+  },
+  "Target MariaDB index is absent on the owning table": {
+   "code": "stale_listing"
+  },
+  "Target MariaDB table is unavailable": {
+   "code": "provider_unavailable"
+  },
+  "Temporary must be boolean": {
+   "code": "boolean_expected"
+  },
+  "Temporary-table operations require their reviewed retained MariaDB session": {
+   "code": "provider_unavailable"
+  },
+  "Test/example module inclusion must be boolean": {
+   "code": "boolean_expected"
+  },
+  "The MariaDB binary-log index is unconfirmed": {
+   "code": "operation_state_unclear"
+  },
+  "The backup-stage receipt belongs to another or closed native session": {
+   "code": "stale_listing"
+  },
+  "The bitmask exceeds the native FLAGSET bound": {
+   "code": "too_long"
+  },
+  "The exact XID is no longer prepared": {
+   "code": "stale_listing"
+  },
+  "The exact XID is not currently prepared": {
+   "code": "stale_listing"
+  },
+  "The native MariaDB server address differs": {
+   "code": "stale_listing"
+  },
+  "The native MariaDB server differs from the selected target": {
+   "code": "stale_listing"
+  },
+  "The native MariaDB12.2.2 reference interface is required": {
+   "code": "version_required"
+  },
+  "The native server differs from the selected target": {
+   "code": "stale_listing"
+  },
+  "The native shutdown server differs from the selected target": {
+   "code": "stale_listing"
+  },
+  "The original native MariaDB session is unavailable": {
+   "code": "stale_listing"
+  },
+  "The running query changed during observation; its output is withheld": {
+   "code": "stale_listing"
+  },
+  "The running-query server differs from the selected server": {
+   "code": "stale_listing"
+  },
+  "The selected MariaDB binary log is no longer in the native index": {
+   "code": "stale_listing"
+  },
+  "The selected XA server differs": {
+   "code": "stale_listing"
+  },
+  "The selected active query is unavailable or not visible to this native principal": {
+   "code": "stale_listing"
+  },
+  "This native workflow requires an independent connection": {
+   "code": "provider_unavailable"
+  },
+  "This reviewed MariaDB FLUSH plan was already consumed; replay is refused": {
+   "code": "stale_listing"
+  },
+  "Trigger body is required": {
+   "code": "value_required"
+  },
+  "Unsigned requires an explicit native integer type": {
+   "code": "value_required"
+  },
+  "Use Boolean native restart intent": {
+   "code": "boolean_expected"
+  },
+  "Use Boolean reset choices": {
+   "code": "boolean_expected"
+  },
+  "Use an exact positive native binary-log number through 2147483647": {
+   "code": "number_expected"
+  },
+  "Use exact unsigned 64-bit decimal text": {
+   "code": "number_expected"
+  },
+  "Use unsigned decimal text for the native bitmask": {
+   "code": "invalid_value"
+  },
+  "VALUES LESS THAN partition requires a bound expression or MAXVALUE": {
+   "code": "value_required"
+  },
+  "Valid MariaDB statement source is required": {
+   "code": "value_required"
+  },
+  "Value contains an unknown MariaDB SET choice": {
+   "code": "choice_expected"
+  },
+  "Value exceeds the MariaDB variable maximum": {
+   "code": "number_expected"
+  },
+  "Value is below the MariaDB variable minimum": {
+   "code": "number_expected"
+  },
+  "Value is not an admitted MariaDB ENUM choice": {
+   "code": "choice_expected"
+  },
+  "View column aliases must be an ordered list": {
+   "code": "list_expected"
+  },
+  "XA review connection release is unconfirmed": {
+   "code": "operation_state_unclear"
+  },
+  "application_periods must be a list of at most 32 period definitions": {
+   "code": "list_expected"
+  },
+  "aria_chk interrupted by cancellation or timeout": {
+   "code": "native_tool_rejected"
+  },
+  "concurrency must be a positive integer or comma-separated integers": {
+   "code": "number_expected"
+  },
+  "create_boundary_columns must be boolean": {
+   "code": "boolean_expected"
+  },
+  "drop_period_columns must be boolean": {
+   "code": "boolean_expected"
+  },
+  "drop_periods must be a list of period names": {
+   "code": "list_expected"
+  },
+  "explicit_period_columns must be boolean": {
+   "code": "boolean_expected"
+  },
+  "history_partitions must be an integer from 1 to 1024": {
+   "code": "number_expected"
+  },
+  "interval_value must be a positive integer": {
+   "code": "number_expected"
+  },
+  "invisible_period_columns must be boolean": {
+   "code": "boolean_expected"
+  },
+  "iterations must be an integer between 1 and 1000": {
+   "code": "number_expected"
+  },
+  "number_int_cols and number_char_cols must be integers from 1 through 64": {
+   "code": "number_expected"
+  },
+  "number_of_queries must be an integer between 1 and 1000000": {
+   "code": "number_expected"
+  },
+  "partition_count must be an integer between 1 and 8192": {
+   "code": "number_expected"
+  },
+  "partition_definitions must be a bounded list": {
+   "code": "list_expected"
+  },
+  "partitions_to_add must be an integer from 1 to 1024": {
+   "code": "number_expected"
+  },
+  "row_limit must be a positive integer": {
+   "code": "number_expected"
+  },
+  "system_time_period requires start_column and end_column": {
+   "code": "value_required"
+  }
+ },
+ "keep": [
+  "--quick applies only to Aria check or recover modes",
+  "--quick applies only to check or recover modes",
+  "A MariaDB role has no host suffix",
+  "A column cannot combine generated expression and ROW START/END",
+  "AGGREGATE applies only to MariaDB functions",
+  "ALL_PLUGINS inventory exceeds the native observation bound",
+  "Application period name cannot be empty or SYSTEM_TIME",
+  "Application period requires distinct start_column and end_column",
+  "Application period requires unique name and distinct boundary columns",
+  "BACKUP STAGE implicitly commits. Explicitly commit or roll back the active transaction before reviewing or applying it",
+  "CURRENT partition kind belongs to PARTITION BY SYSTEM_TIME",
+  "Cannot combine --count with --write checksum rewrite",
+  "Choose a native flag and on/off/default",
+  "Choose a native flag and on/off/default state",
+  "Choose native conversion validation",
+  "Close old backup-stage reviews before creating another",
+  "Configure the selected native cache before assignment",
+  "Conflicting MariaDB application period definitions",
+  "Conflicting MariaDB column type and data_type properties",
+  "Conflicting MariaDB index ignored and visible flags",
+  "Conflicting MariaDB index visible and active flags",
+  "Conflicting MariaDB plugin status filter options",
+  "Conflicting MariaDB temporary table selections",
+  "Conflicting MariaDB test/example module filter options",
+  "DATA DIRECTORY and INDEX DIRECTORY are create-only in MariaDB; ALTER TABLE cannot change them",
+  "DDN data capture needs 1–256 visible columns",
+  "DISTANCE metric is supported only on VECTOR indexes",
+  "Data capture exceeded 30 seconds; no partial download is available",
+  "Data capture exceeds 4 MiB; no partial download is available",
+  "Data capture requires 1–256 exact native columns",
+  "Default reset has no assignment value",
+  "ENCRYPTION_KEY_ID cannot be combined with ENCRYPTED=NO",
+  "Each concurrency level must be between 1 and 256",
+  "Full data capture exceeds the row budget; no partial download is available",
+  "Generated columns cannot declare a DEFAULT expression",
+  "HISTORY partition kind belongs to PARTITION BY SYSTEM_TIME",
+  "IGNORE LEAVES applies only to preloading",
+  "Index database and owning table differ",
+  "M parameter is supported only on VECTOR indexes",
+  "MariaDB TEMPORARY tables cannot be partitioned",
+  "MariaDB TEMPORARY tables do not support WITH SYSTEM VERSIONING",
+  "MariaDB VECTOR indexes index exactly one VECTOR(N) column",
+  "MariaDB binary parameter length does not match",
+  "MariaDB innochecksum --no-check requires rewrite_checksum (--write)",
+  "MariaDB nonfinite result is invalid",
+  "MariaDB pooled connections require named arguments",
+  "MariaDB result requires exact native decoding",
+  "MariaDB routines use OUT/INOUT parameters or scalar RETURNS, not return_parameters",
+  "MariaDB table alteration has no structured changes",
+  "MariaDB temporary tables cannot use WITH SYSTEM VERSIONING",
+  "MariaDB temporary tables do not support system-versioning lifecycle operations",
+  "MariaDB trigger and owning table must belong to the same database",
+  "MariaDB triggers cannot be created in an inactive state",
+  "MariaDB triggers use FOLLOWS or PRECEDES sibling ordering, not numeric position",
+  "Native ALTER SEQUENCE AS cannot combine type and other options; review the native operations separately",
+  "Native XA recovery exceeds the 20000-branch budget",
+  "Native active role is unrecognized",
+  "Native cache handlers require visible MyISAM base tables",
+  "Native cache inventory exceeds the 20000-entry budget",
+  "Native column metadata exceeds the capture byte budget",
+  "Native grant observation exceeds its supported bound",
+  "Native import acknowledgement did not describe one inserted row",
+  "Native import exceeded its 60 second dispatch budget",
+  "Native import would change an exact source value",
+  "Native management result exceeds 20000 rows",
+  "Native partition cache syntax selects exactly one table",
+  "Native statement conversion would lose text",
+  "Native validation exceeds 30 seconds",
+  "Native validation requires 1 to 32 exact unblocked statements within 1 MiB",
+  "Numeric masks apply only to FLAGSET variables",
+  "OR REPLACE and IF NOT EXISTS cannot be combined",
+  "OR REPLACE and IF NOT EXISTS cannot be combined in MariaDB CREATE SEQUENCE",
+  "Omit bound value unless VALUE is selected",
+  "Omit the engine name for native ALL scope",
+  "Omit the explicit value when selecting native DEFAULT",
+  "PAGE_COMPRESSION_LEVEL requires PAGE_COMPRESSED=1",
+  "PARTITION BY SYSTEM_TIME requires WITH SYSTEM VERSIONING",
+  "PERIOD FOR SYSTEM_TIME requires distinct start and end column names",
+  "PRIMARY KEY cannot be renamed or marked IGNORED",
+  "Procedures do not declare a RETURNS scalar type",
+  "RTREE index method belongs to SPATIAL indexes",
+  "Relay connection name applies only when RELAY LOGS is selected",
+  "Replication inventory exceeds the native observation budget",
+  "Resolve the prepared MariaDB XA transaction first",
+  "Routine parameter accepts name, type and mode",
+  "SPATIAL indexes only accept DEFAULT or RTREE index method",
+  "SYSTEM_TIME INTERVAL requires e.g. \"1 DAY\" or \"1 MONTH\"",
+  "Selected resource is a committed base table; select the temporary table resource or retained session shadow",
+  "Session temporary tables do not use base-table FLUSH administration",
+  "Specify either INTERVAL or LIMIT for PARTITION BY SYSTEM_TIME, not both",
+  "Specify either event or events for a MariaDB trigger",
+  "Standard SQL MariaDB functions accept IN parameters only",
+  "Structured flags apply only to FLAGSET variables",
+  "Supply a distinct non-PRIMARY index name",
+  "Supply a valid non-PRIMARY index name",
+  "Supply distinct start_column and end_column when dropping explicit period columns",
+  "System database capture requires explicit system-object inclusion",
+  "System-time ROW START/END columns cannot declare a DEFAULT expression",
+  "System-time start_column and end_column must be distinct",
+  "Target MariaDB table does not have WITH SYSTEM VERSIONING enabled",
+  "Target MariaDB table is already system-versioned",
+  "Target MariaDB table is not partitioned by SYSTEM_TIME",
+  "The default cache cannot be released",
+  "UNLOCK TABLES does not accept binary-log modifiers",
+  "Unknown MariaDB available-plugin inspection option",
+  "Unknown MariaDB index alter option",
+  "Unknown MariaDB index key-part property",
+  "Unknown MariaDB index option",
+  "Unknown MariaDB index property",
+  "Unknown MariaDB index rename option",
+  "Unknown MariaDB index visibility option",
+  "Unknown MariaDB server FLUSH option",
+  "Unknown MariaDB system variable",
+  "Unknown MariaDB table FLUSH option",
+  "Unknown add_application_period option",
+  "Unknown add_system_versioning option",
+  "Unknown drop_application_period option",
+  "Unknown drop_system_versioning option",
+  "Unknown native MariaDB backup-stage request",
+  "Unknown native MariaDB package option",
+  "Unknown native MariaDB partition option",
+  "Unknown native MariaDB server option",
+  "Unknown native privilege scope",
+  "Unknown rotate_system_time_partitions option",
+  "Unknown truncate_system_versioning_history option",
+  "Unsupported MariaDB partition definition kind",
+  "Unsupported MariaDB temporary-table operation",
+  "Unsupported field in MariaDB run_innochecksum draft",
+  "Unsupported field in MariaDB run_myisamchk draft",
+  "Unsupported field in MariaDB run_myisampack draft",
+  "Unsupported field in run_aria_chk draft",
+  "Unsupported field in run_aria_pack draft",
+  "Unsupported field in run_mariadb_slap draft",
+  "Unsupported native MariaDB catalog value",
+  "Use either a table list or one exact table",
+  "Use indexed table selections for multiple tables",
+  "Use the dedicated drop_system_versioning lifecycle operation with destructive_history_confirmed=True to drop system versioning",
+  "Use typed native table selections",
+  "VECTOR indexes do not accept KEY_BLOCK_SIZE",
+  "View column aliases require distinct nonempty names",
+  "WITH PARSER is supported only on FULLTEXT indexes",
+  "WITHOUT OVERLAPS is supported only on PRIMARY KEY and UNIQUE constraints",
+  "benchmark_schema must be a dedicated scratch schema prefixed with cdeadmin_slap_, mariadb_slap_, or mysqlslap",
+  "source_tables applies only when join_target_table is set"
+ ],
+ "unreviewed": []
+}

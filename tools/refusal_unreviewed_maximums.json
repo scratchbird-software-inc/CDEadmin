@@ -1,5 +1,6 @@
 {
  "postgresql": 0,
  "relational": 0,
- "mysql": 0
+ "mysql": 0,
+ "mariadb": 0
 }

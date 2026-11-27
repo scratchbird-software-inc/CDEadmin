@@ -2073,3 +2073,12 @@ Once 1, 2 and 3 are decided, phase 0 can start immediately; nothing in phases 0 
     ``BinlogArchiveError``, ``UtilityHostError`` and similar, which do not pass
     through this funnel), MariaDB, Dolt, TiDB and Vitess, and the other engines
     until each defines ``describe_refusal``.
+
+    *Status, MariaDB (2026-11-27).* MariaDB has its own catalog
+    (``ui_descriptors/mariadb/refusals.json``) and defines ``describe_refusal``
+    and the administrator probe, over the same ``Vocabulary``. Its scope is the
+    ``mariadb_*`` modules (621 fixed messages, 82 built templates) plus the
+    shared relational compilers; every fixed message is reviewed. The probe is
+    the global ``SUPER`` privilege, checked live on MariaDB 12.2.2. Not covered:
+    the error classes that do not pass through the plan funnel, Dolt, TiDB and
+    Vitess.
