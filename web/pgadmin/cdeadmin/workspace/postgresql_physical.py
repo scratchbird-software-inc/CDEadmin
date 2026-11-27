@@ -98,12 +98,14 @@ def extract(row, rows):
     enforced = facts.get('conenforced') is not False
     if not enforced:
         values['enforced'] = False
-    if facts.get('conperiod'):
-        values['temporal_period'] = True
-    if facts.get('connoinherit'):
-        values['no_inherit'] = True
+    # PostgreSQL 18 sets connoinherit on primary, unique, foreign-key and exclusion constraints too (they are never
+    # inherited), so it only says something for a CHECK or NOT NULL constraint. The physical vocabulary has no key for
+    # it or for a temporal period; a constraint that needs either is not replaceable rather than carrying a key the
+    # vocabulary rejects.
+    nonstandard = bool(facts.get('conperiod')) or (
+        bool(facts.get('connoinherit')) and kind in ('check', 'not-null'))
     replaceable = (not facts.get('condeferrable') and facts.get('convalidated') is True and
-                   enforced and not facts.get('conperiod') and not facts.get('connoinherit') and
+                   enforced and not nonstandard and
                    str(facts.get('contypid')) in {'0'} and str(facts.get('conparentid', '0')) == '0' and
                    int(facts.get('coninhcount', 0)) == 0)
     if kind == 'not-null':
