@@ -378,6 +378,39 @@ bash tools/development/dev.sh create-db \
   --register-user developer@example.com
 ```
 
+### One-command demo (owner request, 2026-11-27)
+
+`tools/development/demo.sh` starts the engines, seeds them, registers every
+demonstration profile and runs the application, and takes it all down again.
+It runs the application in desktop mode on its own state directory,
+`.devstate/demo` (git-ignored), so it never touches another configuration.
+
+```bash
+bash tools/development/demo.sh up                       # core engines + Electron
+bash tools/development/demo.sh up --mode web            # the web UI: http://127.0.0.1:5051/?key=cdeadmin-demo
+bash tools/development/demo.sh up --engines all         # every engine (needs a lot of memory)
+bash tools/development/demo.sh up --engines firebird,mariadb --no-seed
+bash tools/development/demo.sh status                   # application and every engine
+bash tools/development/demo.sh logs -f
+bash tools/development/demo.sh restart                  # application only
+bash tools/development/demo.sh down                     # stop the application
+bash tools/development/demo.sh down --engines           # ... and the engines this tool started
+bash tools/development/demo.sh down --all               # ... and every demonstration engine
+bash tools/development/demo.sh engines start mysql      # engines only (core | files | all | NAME,NAME)
+```
+
+`core` is SQLite, DuckDB, Firebird, PostgreSQL, MySQL and MariaDB. Engines are
+seeded on first start only. The first `up` creates the configuration database and
+registers the profiles; later runs re-register idempotently (use `--no-register`
+to skip). Add `--master-password` to require a master password as a real install
+does; by default it is off so the demo opens without a prompt. Engines that need
+a password prompt for it on first connection (see the engine tables below).
+Electron needs a desktop session (`DISPLAY` or `WAYLAND_DISPLAY`) and the SUID
+`chrome-sandbox` that `dev.sh doctor` checks; the Wayland "Vulkan" line in the
+log is a harmless Chromium warning.
+
+Manual start, without the script:
+
 To run the **Electron desktop application** instead of browser-only mode:
 
 ```bash
