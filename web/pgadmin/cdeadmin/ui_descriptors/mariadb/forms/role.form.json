@@ -62,10 +62,7 @@
       "default": "%",
       "visible_when": {
         "field": "variant",
-        "in": [
-          "user",
-          "role"
-        ]
+        "equals": "user"
       }
     },
     {

@@ -129,7 +129,10 @@
       "label": "Unique constraint",
       "tab": "Engine",
       "control": "boolean",
-      "default": false
+      "default": false,
+      "modes": [
+        "alter"
+      ]
     },
     {
       "field_id": "check_expression",

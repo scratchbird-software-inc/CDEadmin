@@ -121,7 +121,7 @@
       "control": "boolean",
       "default": false,
       "modes": [
-        "create"
+        "alter"
       ]
     },
     {
