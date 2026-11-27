@@ -428,6 +428,7 @@ class UserConfigurationDatabase:
         self._lock = threading.RLock()
         self._kdf_iterations = max(10_000, int(kdf_iterations))
         self._dek: bytearray | None = None
+        self._vault_seen = None  # the file seen with a vault header (see is_vault_initialized)
 
         if dsn:
             self.dsn = str(dsn)
@@ -604,17 +605,28 @@ class UserConfigurationDatabase:
                     con.commit()
 
     def is_vault_initialized(self) -> bool:
-        """Return True if the Firebird database exists and has an encrypted vault header."""
+        """Return True if the Firebird database exists and has an encrypted vault header.
+
+        Every template render asks this (the stylesheet alone renders hundreds), and each ask opened a Firebird
+        connection. A vault that has a header keeps it, so a positive answer is remembered for the file it was
+        seen in; a negative one is always checked again.
+        """
         with self._lock:
             if self.db_path is not None and not self.db_path.exists():
+                self._vault_seen = None
                 return False
+            if self._vault_seen is not None and self._vault_seen == self.db_path:
+                return True
             try:
                 with self._open_or_create_connection(create_if_missing=False) as con:
                     cur = con.cursor()
                     cur.execute(
                         "SELECT 1 FROM UCFG_VAULT_HEADER WHERE VAULT_ID = 'default'"
                     )
-                    return cur.fetchone() is not None
+                    found = cur.fetchone() is not None
+                    if found:
+                        self._vault_seen = self.db_path
+                    return found
             except Exception:
                 return False
 

@@ -42,9 +42,18 @@ def arguments():
         "--profiles", type=Path,
         default=ROOT / "runtime/connection_profiles.json",
     )
+    parser.add_argument(
+        "--engines", default=None,
+        help="comma-separated engine ids to register and show (default: all)",
+    )
     parser.add_argument("--dry-run", action="store_true")
     parser.add_argument("--no-backup", action="store_true")
-    return parser.parse_args()
+    args = parser.parse_args()
+    args.only = (
+        {name.strip() for name in args.engines.split(",") if name.strip()}
+        if args.engines else None
+    )
+    return args
 
 
 def backup_database(path):
@@ -206,20 +215,26 @@ def route_for(item, host, registration, provider_route_options):
     return route
 
 
-def update_visibility(db, Preferences, UserPreference, user_id):
+def update_visibility(db, Preferences, UserPreference, user_id, only=None):
+    """Show every connector root, or with ``only`` just those engines (the rest are hidden)."""
     preferences = Preferences.query.filter(
         Preferences.name.like("show_connector_%")
     ).all()
+
+    def shown(preference):
+        if only is None:
+            return "True"
+        return "True" if preference.name[len("show_connector_"):] in only else "False"
     for preference in preferences:
         current = UserPreference.query.filter_by(
             pid=preference.id, uid=user_id
         ).first()
         if current is None:
             db.session.add(UserPreference(
-                pid=preference.id, uid=user_id, value="True"
+                pid=preference.id, uid=user_id, value=shown(preference)
             ))
         else:
-            current.value = "True"
+            current.value = shown(preference)
     return len(preferences)
 
 
@@ -285,6 +300,8 @@ def retain_database_target(
 
 def register(args, app=None):
     host, profile_items = load_profiles(args.profiles.resolve())
+    if args.only is not None:
+        profile_items = [item for item in profile_items if item["engine"] in args.only]
     from pgadmin import create_app
 
     app = app or create_app(config.APP_NAME + "-demo-profile-registration")
@@ -382,7 +399,7 @@ def register(args, app=None):
                 runtime_identity = existing.endpoint_profile.runtime_identity
                 runtime_identity.verification_state = "stale"
                 updated.append(item["name"])
-        visible = update_visibility(db, Preferences, UserPreference, user.id)
+        visible = update_visibility(db, Preferences, UserPreference, user.id, only=args.only)
         if args.dry_run:
             db.session.rollback()
         else:

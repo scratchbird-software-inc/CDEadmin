@@ -37,6 +37,24 @@ def load_contract_schema() -> dict[str, Any]:
     return json.loads(SCHEMA_PATH.read_text(encoding='utf-8'))
 
 
+_SHARED_SCHEMA = {'stamp': None, 'schema': None}
+
+
+def _shared_schema() -> dict[str, Any]:
+    """The schema validation reads, parsed once and again only when the file changes.
+
+    Validation never changes it (it takes the schema as a read-only argument), and a request validates thousands
+    of contracts, each of which used to read and parse the whole file. ``load_contract_schema`` still returns a
+    fresh copy for callers that keep or change it.
+    """
+    status = SCHEMA_PATH.stat()
+    stamp = (status.st_mtime_ns, status.st_size)
+    if _SHARED_SCHEMA['stamp'] != stamp:
+        _SHARED_SCHEMA['schema'] = load_contract_schema()
+        _SHARED_SCHEMA['stamp'] = stamp
+    return _SHARED_SCHEMA['schema']
+
+
 def _matches_type(value: Any, expected: str) -> bool:
     type_checks = {
         'array': lambda item: isinstance(item, list),
@@ -150,7 +168,7 @@ def validate_contract(
         name: str, payload: Mapping[str, Any],
         schema: Mapping[str, Any] | None = None) -> dict[str, Any]:
     """Validate and return a defensive copy without dropping extensions."""
-    contract = schema or load_contract_schema()
+    contract = schema or _shared_schema()
     definitions = contract.get('$defs', {})
     if name not in definitions:
         raise ContractValidationError(f'unknown contract type {name!r}')

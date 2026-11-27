@@ -29,9 +29,27 @@ class UIDescriptorError(RuntimeError):
     """A descriptor file is missing or malformed."""
 
 
+_TEXT_CACHE = {}
+
+
+def _descriptor_text(path: Path):
+    """The file's text, read again only when its size or modification time changes.
+
+    One request resolves many forms and each resolution read several descriptor files from disk (a MariaDB dashboard
+    read about 2,500 files). The text is cached, not the parsed value, so every caller still gets its own object.
+    """
+    status = path.stat()  # raises FileNotFoundError, as reading would
+    stamp = (status.st_mtime_ns, status.st_size)
+    cached = _TEXT_CACHE.get(path)
+    if cached is None or cached[0] != stamp:
+        cached = (stamp, path.read_text())
+        _TEXT_CACHE[path] = cached
+    return cached[1]
+
+
 def _load_json(path: Path):
     try:
-        return json.loads(path.read_text())
+        return json.loads(_descriptor_text(path))
     except FileNotFoundError:
         return None
     except json.JSONDecodeError as exc:

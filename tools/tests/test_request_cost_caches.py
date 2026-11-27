@@ -1,0 +1,75 @@
+"""The caches that keep a request from rebuilding the same data hundreds of times must stay correct.
+
+A MariaDB expansion rebuilt every endpoint profile 33 times (about ten seconds), a dashboard re-read thousands of
+descriptor files and the contract schema, and every template render opened a Firebird connection to ask whether the
+vault exists. These tests pin that results are shared where read-only, copied where handed out, and refreshed when
+the files change.
+"""
+import json
+import os
+import sys
+import time
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / 'web'))
+
+
+def test_profiles_are_built_once_and_lookups_hand_out_copies():
+    from pgadmin.cdeadmin.endpoints import profiles
+    profiles.clear_profile_cache()
+    first = profiles._load_profiles()
+    assert profiles._load_profiles() is first
+    copy = profiles.registration_profile(first[0]['profile_id'])
+    copy['display_name'] = 'changed by a caller'
+    assert profiles._load_profiles()[0]['display_name'] != 'changed by a caller'
+    assert profiles.registration_profiles()[0] is not first[0]
+
+
+def test_profiles_rebuild_after_a_descriptor_file_changes(monkeypatch):
+    from pgadmin.cdeadmin.endpoints import profiles
+    profiles.clear_profile_cache()
+    first = profiles._load_profiles()
+    monkeypatch.setattr(profiles, '_PROFILE_RECHECK_SECONDS', 0.0)
+    assert profiles._load_profiles() is first  # nothing changed: same object
+    monkeypatch.setattr(profiles, '_source_fingerprint', lambda: ('changed',))
+    assert profiles._load_profiles() is not first
+    profiles.clear_profile_cache()
+
+
+def test_descriptor_text_is_cached_but_every_caller_gets_its_own_object_and_sees_changes(tmp_path):
+    from pgadmin.cdeadmin import ui_descriptors as d
+    path = tmp_path / 'x.json'
+    path.write_text(json.dumps({'a': [1]}))
+    one = d._descriptor_text(path)
+    assert d._descriptor_text(path) is one
+    parsed = d._load_json(path)
+    parsed['a'].append(2)
+    assert d._load_json(path) == {'a': [1]}
+    path.write_text(json.dumps({'a': [1, 2, 3]}))
+    os.utime(path, ns=(time.time_ns() + 10**9, time.time_ns() + 10**9))
+    assert d._load_json(path) == {'a': [1, 2, 3]}
+    assert d._load_json(tmp_path / 'missing.json') is None
+
+
+def test_contract_validation_shares_the_schema_but_loading_returns_a_fresh_copy():
+    from pgadmin.cdeadmin.contracts.v1 import runtime
+    assert runtime._shared_schema() is runtime._shared_schema()
+    fresh = runtime.load_contract_schema()
+    assert fresh == runtime._shared_schema() and fresh is not runtime._shared_schema()
+    fresh['$defs'].clear()
+    assert runtime._shared_schema()['$defs']
+
+
+def test_a_positive_vault_answer_is_remembered_and_a_negative_one_is_not(tmp_path):
+    from pgadmin.cdeadmin.user_config_db.service import UserConfigurationDatabase
+    vault = UserConfigurationDatabase(db_path=str(tmp_path / 'v.fdb'))
+    assert vault.is_vault_initialized() is False
+    vault.unlock_with_key_only('a key', create_if_missing=True)
+    assert vault.is_vault_initialized() is True
+    opened = []
+    original = vault._open_or_create_connection
+    vault._open_or_create_connection = lambda **kw: opened.append(kw) or original(**kw)
+    assert vault.is_vault_initialized() is True and opened == []  # no connection for a remembered vault
+    (tmp_path / 'v.fdb').unlink()
+    assert vault.is_vault_initialized() is False  # a vault that is gone is not reported

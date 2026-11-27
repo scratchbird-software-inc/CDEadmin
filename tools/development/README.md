@@ -399,7 +399,12 @@ bash tools/development/demo.sh down --all               # ... and every demonstr
 bash tools/development/demo.sh engines start mysql      # engines only (core | files | all | NAME,NAME)
 ```
 
-`core` is SQLite, DuckDB, Firebird, PostgreSQL, MySQL and MariaDB. Engines are
+`core` is SQLite, DuckDB, Firebird, PostgreSQL, MySQL and MariaDB. The application opens at its sign-in page: sign in
+to the demo vault with the user `up` prints (it is the configuration database's own user, `Dalton@local.invalid`
+or `cdeadmin@localhost` on a clean state directory) and the password and database key `CDEadminDemo-2026!`. The
+demonstration engine passwords are saved in it (tested against each running engine when saved), so connecting does
+not prompt. `--timing [SECONDS]` logs slow requests as `SLOW` lines and `--profile PATH` prints a cProfile of the
+requests whose path contains PATH; `--engines` limits what is registered and shown as well as what is started. Engines are
 seeded on first start only. The first `up` creates the configuration database and
 registers the profiles; later runs re-register idempotently (use `--no-register`
 to skip). Add `--master-password` to require a master password as a real install

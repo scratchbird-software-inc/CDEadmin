@@ -41,6 +41,7 @@ GROUPS = {
 }
 PORT = 5051
 DEMO_SECRET = 'CDEadminDemo-2026!'  # the demo vault's password and database key (a disposable fixture, same as the engines')
+DEMO_VAULT_NOTE = 'Sign in to the demo vault as {user} with the password and database key CDEadminDemo-2026!'
 KEY = 'cdeadmin-demo'  # the web mode's access key: desktop mode has no login, so this is its only gate
 
 
@@ -165,7 +166,7 @@ def settings(master_password):
             'STORAGE_DIR': f'{folder}/storage', 'AZURE_CREDENTIAL_CACHE_DIR': f'{folder}/azure',
             'KERBEROS_CCACHE_DIR': f'{folder}/kerberos', 'MASTER_PASSWORD_REQUIRED': bool(master_password),
             'USER_CONFIGURATION_DATABASE_PATH': vault_path(), 'USER_CONFIGURATION_DATABASE_DSN': None,
-            'ALLOW_SAVE_PASSWORD': True, 'USER_CONFIG_LOGIN_REQUIRED': False,
+            'ALLOW_SAVE_PASSWORD': True, 'USE_OS_SECRET_STORAGE': False, 'USER_CONFIG_LOGIN_REQUIRED': True,
             'DESKTOP_USER': desktop_user(), 'DEFAULT_SERVER': '127.0.0.1', 'DEFAULT_SERVER_PORT': PORT}
 
 
@@ -179,10 +180,64 @@ def write_launcher(master_password):
         f'sys.path.insert(0, {str(ROOT / "web")!r})\n'
         'import config\n'
         f'for name, value in {settings(master_password)!r}.items():\n    setattr(config, name, value)\n'
+        'if os.environ.get("CDEADMIN_DEMO_TIMING"):\n'
+        '    # demo.sh up --timing: log every request slower than the threshold, with its time, to the application log\n'
+        '    import time, pgadmin\n'
+        '    _create_app = pgadmin.create_app\n'
+        '    def create_app(*a, **k):\n'
+        '        app = _create_app(*a, **k)\n'
+        '        from flask import g, request\n'
+        '        import traceback\n'
+        '        from pgadmin.cdeadmin.endpoints import service as _endpoint_service\n'
+        '        _call = _endpoint_service.ProtectedColumnResolver.__call__\n'
+        '        def traced_call(self, *a, **k):\n'
+        '            try:\n'
+        '                return _call(self, *a, **k)\n'
+        '            except Exception:\n'
+        '                print("CREDENTIAL-RESOLVER " + repr(a[:1]), flush=True)\n'
+        '                traceback.print_exc()\n'
+        '                try:\n'
+        '                    from pgadmin.utils.master_password import get_crypt_key\n'
+        '                    from pgadmin.utils.crypto import decrypt\n'
+        '                    from pgadmin.model import Server\n'
+        '                    key = get_crypt_key()\n'
+        '                    row = Server.query.filter_by(id=int(a[0].split(":")[1])).first()\n'
+        '                    print("  key present:", key[0], "key tail:", str(key[1])[-4:], "ciphertext:", bool(row and row.password))\n'
+        '                    decrypt(row.password, key[1])\n'
+        '                    print("  decrypt with that key: ok")\n'
+        '                except Exception as inner:\n'
+        '                    print("  inner:", type(inner).__name__, str(inner)[:160], flush=True)\n'
+        '                raise\n'
+        '        _endpoint_service.ProtectedColumnResolver.__call__ = traced_call\n'
+        '        import cProfile, pstats, io\n'
+        '        watched = os.environ.get("CDEADMIN_DEMO_PROFILE", "")\n'
+        '        def begin():\n'
+        '            g._demo_t0 = time.perf_counter()\n'
+        '            if watched and watched in request.path:\n'
+        '                g._demo_profile = cProfile.Profile()\n'
+        '                g._demo_profile.enable()\n'
+        '        def end(response):\n'
+        '            profile = getattr(g, "_demo_profile", None)\n'
+        '            if profile is not None:\n'
+        '                profile.disable()\n'
+        '                out = io.StringIO()\n'
+        '                pstats.Stats(profile, stream=out).sort_stats("cumulative").print_stats(45)\n'
+        '                print("PROFILE " + request.path + "\\n" + out.getvalue(), flush=True)\n'
+        '            took = time.perf_counter() - getattr(g, "_demo_t0", time.perf_counter())\n'
+        '            if took > float(os.environ.get("CDEADMIN_DEMO_TIMING")):\n'
+        '                print(f"SLOW {took:.2f}s {request.method} {request.path} {response.status_code}", flush=True)\n'
+        '            return response\n'
+        '        app.before_request_funcs.setdefault(None, []).insert(0, begin)\n'
+        '        app.after_request_funcs.setdefault(None, []).insert(0, end)\n'
+        '        return app\n'
+        '    pgadmin.create_app = create_app\n'
         'target = os.environ.get("CDEADMIN_DEMO_ENTRY", "CDEadmin.py")\n'
         'if target == "register":\n'
-        f'    sys.argv = ["register_demo_profiles.py", "--user", config.DESKTOP_USER]\n'
+        f'    sys.argv = ["register_demo_profiles.py", "--user", config.DESKTOP_USER] + (["--engines", os.environ["CDEADMIN_DEMO_ENGINES"]] if os.environ.get("CDEADMIN_DEMO_ENGINES") else [])\n'
         f'    runpy.run_path({str(DEMO / "register_demo_profiles.py")!r}, run_name="__main__")\n'
+        'elif target == "credentials":\n'
+        f'    sys.argv = ["demo_credentials.py", config.DESKTOP_USER, {DEMO_SECRET!r}]\n'
+        f'    runpy.run_path({str(ROOT / "tools/development/demo_credentials.py")!r}, run_name="__main__")\n'
         'elif target == "init":\n'
         '    # The application creates its configuration database when it first starts; do that without serving.\n'
         '    os.environ["PGADMIN_SERVER_MODE"] = "OFF"\n'
@@ -203,8 +258,10 @@ def environment(launcher):
     return env
 
 
-def run_entry(launcher, entry):
+def run_entry(launcher, entry, engines=None):
     env = dict(environment(launcher), CDEADMIN_DEMO_ENTRY=entry)
+    if engines:
+        env['CDEADMIN_DEMO_ENGINES'] = ','.join(engines)
     return subprocess.run([PYTHON, str(launcher)], cwd=ROOT / 'web', env=env).returncode
 
 
@@ -223,7 +280,7 @@ def free_port():
         return probe.getsockname()[1]
 
 
-def start_application(mode, master_password, register):
+def start_application(mode, master_password, register, engines=None, timing=None, profile=None):
     record = running()
     if record:
         say(f'The application is already running ({record["mode"]}, pid {record["pid"]}). Use restart or down.')
@@ -236,9 +293,17 @@ def start_application(mode, master_password, register):
             return 1
     if register:
         say('== registering the demonstration connection profiles (idempotent; backs up the configuration first)')
-        if run_entry(launcher, 'register') != 0:
+        if run_entry(launcher, 'register', engines) != 0:
             say('Profile registration failed (see the output above); starting the application anyway.')
+    if register and vault_path() == str(APPLICATION / 'user_configuration.fdb'):
+        say('== saving the demonstration passwords (encrypted under the demo vault key) so connecting does not prompt')
+        if run_entry(launcher, 'credentials', engines) != 0:
+            say('Saving the demonstration passwords failed (see the output above); connections will prompt.')
     env = environment(launcher)
+    if timing:
+        env['CDEADMIN_DEMO_TIMING'] = str(timing)
+        if profile:
+            env['CDEADMIN_DEMO_PROFILE'] = profile
     LOG_FILE.parent.mkdir(parents=True, exist_ok=True)
     log = LOG_FILE.open('ab')
     if mode == 'electron':
@@ -272,26 +337,10 @@ def start_application(mode, master_password, register):
         if time.monotonic() - begun > 8:
             break
         time.sleep(1)
-    if mode == 'web':
-        unlock_demo_vault()
     say(f'The application is running ({mode}, pid {process.pid}): {address}. Log: {LOG_FILE}')
+    if vault_path() == str(APPLICATION / 'user_configuration.fdb'):
+        say(DEMO_VAULT_NOTE.format(user=desktop_user()))
     return 0
-
-
-def unlock_demo_vault():
-    """Unlock the demo vault through the application's own desktop-unlock route (the Electron splash does the same), so
-    the Data viewer and SQL editor, which need the vault, work in the browser. Only the demo's own vault is unlocked."""
-    if vault_path() != str(APPLICATION / 'user_configuration.fdb'):
-        say('A chosen vault is in use: sign in to it yourself; it was not unlocked.')
-        return
-    body = json.dumps({'username': desktop_user(), 'password': DEMO_SECRET, 'database_key': DEMO_SECRET}).encode()
-    request = urllib.request.Request(f'http://127.0.0.1:{PORT}/authenticate/desktop_unlock?key={KEY}', data=body,
-                                     headers={'Content-Type': 'application/json'})
-    try:
-        urllib.request.urlopen(request, timeout=60).read()
-        say('The demo vault is unlocked.')
-    except OSError as error:
-        say(f'Could not unlock the demo vault ({error}); the Data viewer will refuse until it is unlocked.')
 
 
 def stop_application():
@@ -330,7 +379,9 @@ def main():
     up.add_argument('--mode', choices=('electron', 'web'), default='electron')
     up.add_argument('--engines', default='core', help='core (default), files, all, or NAME,NAME')
     up.add_argument('--no-seed', action='store_true')
+    up.add_argument('--profile', help='with --timing: print a cProfile of every request whose path contains this text')
     up.add_argument('--no-register', action='store_true')
+    up.add_argument('--timing', type=float, nargs='?', const=0.3, help='log requests slower than SECONDS (default 0.3) as SLOW lines in the log')
     up.add_argument('--vault', help='use this existing user_configuration.fdb instead of a new demo vault (a backup copy is taken first)')
     up.add_argument('--master-password', action='store_true', help='require a master password, as a real install does')
     down = commands.add_parser('down', help='stop the application (and engines)')
@@ -356,7 +407,7 @@ def main():
         failures = start_engines(resolve(args.engines), not args.no_seed)
         if failures:
             say('These engines did not come up: ' + ', '.join(failures) + ' (the rest are running)')
-        return start_application(args.mode, args.master_password, not args.no_register) or (1 if failures else 0)
+        return start_application(args.mode, args.master_password, not args.no_register, resolve(args.engines), args.timing, args.profile) or (1 if failures else 0)
     if args.action == 'down':
         stop_application()
         if args.all:

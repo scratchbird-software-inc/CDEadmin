@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import copy
 import json
+import time
 from pathlib import Path
 
 from pgadmin.cdeadmin.providers import BUILTIN_PACKAGES
@@ -315,7 +316,49 @@ def _interface_descriptor(registration, experience, adapter, display_name):
     }
 
 
+_PROFILE_CACHE = {'key': None, 'profiles': None, 'checked': 0.0}
+_PROFILE_RECHECK_SECONDS = 2.0  # how long the source files are trusted unchanged; clear_profile_cache() forces a rebuild
+
+
+def _source_fingerprint():
+    """What the profiles are built from: every provider manifest and UI descriptor file, by size and mtime."""
+    root = Path(__file__).parents[1]
+    stamps = [id(BUILTIN_PACKAGES)]
+    for base in (root / 'providers', root / 'ui_descriptors'):
+        for path in sorted(base.rglob('*.json')):
+            try:
+                status = path.stat()
+            except OSError:
+                continue
+            stamps.append((str(path), status.st_mtime_ns, status.st_size))
+    return tuple(stamps)
+
+
 def _load_profiles():
+    """The active profiles, built once and rebuilt only when a manifest or descriptor file changes.
+
+    A request resolves a profile for every node it returns (the MariaDB connector expansion did so 33 times and
+    spent about ten seconds rebuilding and deep-copying all of them each time). The returned tuple is shared:
+    callers must not change it; ``registration_profiles`` and the lookups hand out copies.
+    """
+    now = time.monotonic()
+    if (_PROFILE_CACHE['profiles'] is not None and
+            now - _PROFILE_CACHE['checked'] < _PROFILE_RECHECK_SECONDS):
+        return _PROFILE_CACHE['profiles']
+    key = _source_fingerprint()
+    if _PROFILE_CACHE['key'] != key:
+        _PROFILE_CACHE['profiles'] = _build_profiles()
+        _PROFILE_CACHE['key'] = key
+    _PROFILE_CACHE['checked'] = time.monotonic()
+    return _PROFILE_CACHE['profiles']
+
+
+def clear_profile_cache():
+    """Forget the built profiles (tests that rewrite manifests or descriptors call this)."""
+    _PROFILE_CACHE.update(key=None, profiles=None, checked=0.0)
+
+
+def _build_profiles():
     provider_root = Path(__file__).parents[1] / 'providers'
     profiles = []
     for relative_path, _module_name in BUILTIN_PACKAGES:
@@ -516,7 +559,7 @@ def registration_profiles():
 
 def default_registration_profile():
     """Return the one manifest-declared default registration profile."""
-    return next(item for item in registration_profiles() if item['default'])
+    return copy.deepcopy(next(item for item in _load_profiles() if item['default']))
 
 
 def registration_profile(profile_id=None):
@@ -524,9 +567,9 @@ def registration_profile(profile_id=None):
     if profile_id is None:
         return default_registration_profile()
     profile_id = _required(profile_id, 'profile_id')
-    for item in registration_profiles():
+    for item in _load_profiles():
         if item['profile_id'] == profile_id:
-            return item
+            return copy.deepcopy(item)
     raise EndpointRegistrationError(
         'endpoint profile is not active for registration'
     )
@@ -536,7 +579,7 @@ def registration_interfaces(engine_id):
     """Return every selectable native interface for one logical engine."""
     engine_id = _required(engine_id, 'engine_id')
     return tuple(
-        item for item in registration_profiles()
+        copy.deepcopy(item) for item in _load_profiles()
         if item['engine_id'] == engine_id
     )
 
@@ -557,17 +600,17 @@ def registration_interface(engine_id, interface_id):
 
 def registration_profile_for_endpoint(endpoint):
     """Resolve persisted exact or preserved-legacy endpoint presentation."""
-    profiles = registration_profiles()
+    profiles = _load_profiles()
     for item in profiles:
         if item['profile_id'] == endpoint.profile_id:
-            return item
+            return copy.deepcopy(item)
     matches = [
         item for item in profiles
         if item['provider_id'] == endpoint.provider_id and
         item['workflow'] == 'legacy_preserved'
     ]
     if len(matches) == 1:
-        return matches[0]
+        return copy.deepcopy(matches[0])
     # Preserve presentation and routing safety if a provider is disabled after
     # registration.  Provider-managed endpoints must never fall through to
     # the PostgreSQL workflow merely because their package is unavailable.
