@@ -40,6 +40,7 @@ GROUPS = {
     'files': ['sqlite', 'duckdb'],
 }
 PORT = 5051
+DEMO_SECRET = 'CDEadminDemo-2026!'  # the demo vault's password and database key (a disposable fixture, same as the engines')
 KEY = 'cdeadmin-demo'  # the web mode's access key: desktop mode has no login, so this is its only gate
 
 
@@ -271,8 +272,26 @@ def start_application(mode, master_password, register):
         if time.monotonic() - begun > 8:
             break
         time.sleep(1)
+    if mode == 'web':
+        unlock_demo_vault()
     say(f'The application is running ({mode}, pid {process.pid}): {address}. Log: {LOG_FILE}')
     return 0
+
+
+def unlock_demo_vault():
+    """Unlock the demo vault through the application's own desktop-unlock route (the Electron splash does the same), so
+    the Data viewer and SQL editor, which need the vault, work in the browser. Only the demo's own vault is unlocked."""
+    if vault_path() != str(APPLICATION / 'user_configuration.fdb'):
+        say('A chosen vault is in use: sign in to it yourself; it was not unlocked.')
+        return
+    body = json.dumps({'username': desktop_user(), 'password': DEMO_SECRET, 'database_key': DEMO_SECRET}).encode()
+    request = urllib.request.Request(f'http://127.0.0.1:{PORT}/authenticate/desktop_unlock?key={KEY}', data=body,
+                                     headers={'Content-Type': 'application/json'})
+    try:
+        urllib.request.urlopen(request, timeout=60).read()
+        say('The demo vault is unlocked.')
+    except OSError as error:
+        say(f'Could not unlock the demo vault ({error}); the Data viewer will refuse until it is unlocked.')
 
 
 def stop_application():
