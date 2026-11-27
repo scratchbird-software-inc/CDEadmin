@@ -118,6 +118,29 @@ def stop_engines(names):
 
 # --- the application -----------------------------------------------------------------------------------------
 
+def vault_path():
+    """The user-configuration vault in use: the demo's own unless --vault chose another (kept in vault.txt)."""
+    try:
+        chosen = (STATE / 'vault.txt').read_text(encoding='utf-8').strip()
+    except OSError:
+        chosen = ''
+    return chosen or str(APPLICATION / 'user_configuration.fdb')
+
+
+def choose_vault(path):
+    """Use an existing vault. A copy is taken first, once per file, because the application writes to it."""
+    import shutil
+    source = Path(path).expanduser().resolve()
+    if not source.is_file():
+        raise SystemExit(f'No such vault file: {source}')
+    STATE.mkdir(parents=True, exist_ok=True)
+    copy = STATE / f'vault-backup-{source.name}.{time.strftime("%Y%m%dT%H%M%S")}'
+    if not list(STATE.glob(f'vault-backup-{source.name}.*')):
+        shutil.copy2(source, copy)
+        say(f'Backed up {source} to {copy}')
+    (STATE / 'vault.txt').write_text(str(source), encoding='utf-8')
+
+
 def settings(master_password):
     folder = str(APPLICATION)
     return {'SERVER_MODE': False, 'DEBUG': False, 'TESTING': False, 'DATA_DIR': folder,
@@ -127,6 +150,7 @@ def settings(master_password):
             'LOG_FILE': f'{folder}/cdeadmin.log', 'SESSION_DB_PATH': f'{folder}/sessions',
             'STORAGE_DIR': f'{folder}/storage', 'AZURE_CREDENTIAL_CACHE_DIR': f'{folder}/azure',
             'KERBEROS_CCACHE_DIR': f'{folder}/kerberos', 'MASTER_PASSWORD_REQUIRED': bool(master_password),
+            'USER_CONFIGURATION_DATABASE_PATH': vault_path(), 'USER_CONFIGURATION_DATABASE_DSN': None,
             'ALLOW_SAVE_PASSWORD': True, 'USER_CONFIG_LOGIN_REQUIRED': False,
             'DEFAULT_SERVER': '127.0.0.1', 'DEFAULT_SERVER_PORT': PORT}
 
@@ -275,12 +299,14 @@ def main():
     up.add_argument('--engines', default='core', help='core (default), files, all, or NAME,NAME')
     up.add_argument('--no-seed', action='store_true')
     up.add_argument('--no-register', action='store_true')
+    up.add_argument('--vault', help='use this existing user_configuration.fdb instead of a new demo vault (a backup copy is taken first)')
     up.add_argument('--master-password', action='store_true', help='require a master password, as a real install does')
     down = commands.add_parser('down', help='stop the application (and engines)')
     down.add_argument('--engines', action='store_true', help='also stop the engines this tool started')
     down.add_argument('--all', action='store_true', help='also stop every demonstration engine')
     restart = commands.add_parser('restart', help='restart the application only')
     restart.add_argument('--mode', choices=('electron', 'web'))
+    restart.add_argument('--vault', help='use this existing user_configuration.fdb (see up --vault); "demo" returns to the demo vault')
     commands.add_parser('status')
     logs = commands.add_parser('logs')
     logs.add_argument('-f', action='store_true')
@@ -289,6 +315,11 @@ def main():
     engines.add_argument('selection', nargs='?', default='core')
     engines.add_argument('--no-seed', action='store_true')
     args = parser.parse_args()
+    if args.action in ('up', 'restart') and getattr(args, 'vault', None):
+        if args.vault == 'demo':
+            (STATE / 'vault.txt').unlink(missing_ok=True)
+        else:
+            choose_vault(args.vault)
     if args.action == 'up':
         failures = start_engines(resolve(args.engines), not args.no_seed)
         if failures:
