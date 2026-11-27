@@ -561,7 +561,8 @@ export function toBackendDraft(form, draft, {mode='create', baseline=null}={}) {
         continue; // unchanged fields are not part of the ALTER set, required or not (the target names the object)
       }
       const target = field.backend_field_id || field.field_id;
-      const bracket = target.match(/^([a-z0-9_]+)\[([a-z0-9_]+)=([a-z0-9_]+)\]$/i);
+      // The discriminator may hold spaces (PRIMARY KEY, FOREIGN KEY): Firebird's table form splits one backend list by kind.
+      const bracket = target.match(/^([a-z0-9_]+)\[([a-z0-9_]+)=([^\]]+)\]$/i);
       if(bracket) {
         const [, list, key, discriminator] = bracket;
         out[list] = (out[list] || []).concat((Array.isArray(value) ? value : []).map((row) => ({[key]: discriminator, ...stripMeta(row)})));

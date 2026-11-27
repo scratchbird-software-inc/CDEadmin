@@ -166,7 +166,9 @@ def settings(master_password):
             'STORAGE_DIR': f'{folder}/storage', 'AZURE_CREDENTIAL_CACHE_DIR': f'{folder}/azure',
             'KERBEROS_CCACHE_DIR': f'{folder}/kerberos', 'MASTER_PASSWORD_REQUIRED': bool(master_password),
             'USER_CONFIGURATION_DATABASE_PATH': vault_path(), 'USER_CONFIGURATION_DATABASE_DSN': None,
-            'ALLOW_SAVE_PASSWORD': True, 'USE_OS_SECRET_STORAGE': False, 'USER_CONFIG_LOGIN_REQUIRED': True,
+            'ALLOW_SAVE_PASSWORD': True, 'USE_OS_SECRET_STORAGE': False,
+            'SEND_FILE_MAX_AGE_DEFAULT': 0,
+            'USER_CONFIG_LOGIN_REQUIRED': True,
             'DESKTOP_USER': desktop_user(), 'DEFAULT_SERVER': '127.0.0.1', 'DEFAULT_SERVER_PORT': PORT}
 
 

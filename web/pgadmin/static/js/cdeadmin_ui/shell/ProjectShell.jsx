@@ -518,6 +518,7 @@ function FloatingSubFormPortal({
           surfaceName={instance.title}
         >
           <InstanceWorkAreaScope
+            key={instance.instanceId}
             instanceId={instance.instanceId}
             setInstanceSubsections={setInstanceSubsections}
           >
@@ -4434,7 +4435,10 @@ export function ProjectWorkbenchFrame({fallbackArea3 = null}) {
                           resetKey={`${activeDockedItem.instanceId}:work`}
                           surfaceName={activeDockedItem.title}
                         >
+                          {/* keyed by tab: two editors of the same kind otherwise share one component and the
+                              second opens with the first one's draft (Create Procedure showed an open package) */}
                           <InstanceWorkAreaScope
+                            key={activeDockedItem.instanceId}
                             instanceId={activeDockedItem.instanceId}
                             setInstanceSubsections={shell.setInstanceSubsections}
                           >

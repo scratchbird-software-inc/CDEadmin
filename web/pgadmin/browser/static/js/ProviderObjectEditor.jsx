@@ -459,6 +459,17 @@ const CATEGORY_MAP = {
  * the shape ObjectExplorer consumes. Returns [] until the bundle has arrived
  * (the first request starts the fetch) or when the kind declares nothing.
  */
+/**
+ * Start loading an endpoint's UI descriptors as soon as it is ready. The context menu is built synchronously and
+ * adds its Create/Edit/Drop entries only from a loaded bundle, so a bundle that was first requested by the first
+ * right-click left that first menu without them (a Firebird database showed no Create at all until an editor had
+ * been opened).
+ */
+export function prefetchEngineDescriptors(itemData, item) {
+  const context = treeContext(itemData, item);
+  if(context) cachedDescriptorBundle(context.api, context.engine, context.version);
+}
+
 export function familyEditorContextActions(itemData, item) {
   // A provider-tree server node offers the engine's server-scope operations
   // (reload configuration, restore points, WAL replay control) from the

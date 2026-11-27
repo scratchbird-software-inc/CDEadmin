@@ -465,7 +465,11 @@
               "value": "CURRENT_TRANSACTION",
               "label": "Current Transaction"
             }
-          ]
+          ],
+          "visible_when": {
+            "field": "has_default",
+            "equals": true
+          }
         },
         {
           "field_id": "default_value",
@@ -473,7 +477,18 @@
           "control": "text",
           "required": false,
           "record_key": "default_source",
-          "record_pattern": "^\\s*DEFAULT\\s+(.*)$"
+          "record_pattern": "^\\s*DEFAULT\\s+(.*)$",
+          "visible_when": {
+            "field": "default_kind",
+            "in": [
+              "TEXT",
+              "BINARY",
+              "NUMBER",
+              "DATE",
+              "TIME",
+              "TIMESTAMP"
+            ]
+          }
         },
         {
           "field_id": "time_precision",
@@ -481,7 +496,16 @@
           "control": "number",
           "required": false,
           "detail": true,
-          "help": "Optional fractional digits, 0–3; empty uses the native default."
+          "help": "Optional fractional digits, 0–3; empty uses the native default.",
+          "visible_when": {
+            "field": "default_kind",
+            "in": [
+              "CURRENT_TIME",
+              "CURRENT_TIMESTAMP",
+              "LOCALTIME",
+              "LOCALTIMESTAMP"
+            ]
+          }
         },
         {
           "field_id": "domain",
@@ -489,7 +513,13 @@
           "control": "text",
           "required": true,
           "help": "For DOMAIN only.",
-          "record_key": "type_editor.domain"
+          "record_key": "type_editor.domain",
+          "visible_when": {
+            "field": "data_type",
+            "in": [
+              "DOMAIN"
+            ]
+          }
         },
         {
           "field_id": "length",
@@ -498,7 +528,18 @@
           "required": true,
           "default": 1,
           "help": "Character/binary types only.",
-          "record_key": "type_editor.length"
+          "record_key": "type_editor.length",
+          "visible_when": {
+            "field": "data_type",
+            "in": [
+              "CHAR",
+              "VARCHAR",
+              "NCHAR",
+              "NCHAR VARYING",
+              "BINARY",
+              "VARBINARY"
+            ]
+          }
         },
         {
           "field_id": "precision",
@@ -506,7 +547,16 @@
           "control": "number",
           "required": false,
           "help": "NUMERIC/DECIMAL: 1–38; FLOAT: 1–53; DECFLOAT: 16 or 34.",
-          "record_key": "type_editor.precision"
+          "record_key": "type_editor.precision",
+          "visible_when": {
+            "field": "data_type",
+            "in": [
+              "NUMERIC",
+              "DECIMAL",
+              "FLOAT",
+              "DECFLOAT"
+            ]
+          }
         },
         {
           "field_id": "scale",
@@ -515,7 +565,14 @@
           "required": false,
           "default": 0,
           "help": "NUMERIC/DECIMAL only.",
-          "record_key": "type_editor.scale"
+          "record_key": "type_editor.scale",
+          "visible_when": {
+            "field": "data_type",
+            "in": [
+              "NUMERIC",
+              "DECIMAL"
+            ]
+          }
         },
         {
           "field_id": "blob_subtype",
@@ -524,7 +581,13 @@
           "required": false,
           "default": 0,
           "help": "0 binary, 1 text, or a native custom subtype.",
-          "record_key": "type_editor.blob_subtype"
+          "record_key": "type_editor.blob_subtype",
+          "visible_when": {
+            "field": "data_type",
+            "in": [
+              "BLOB"
+            ]
+          }
         },
         {
           "field_id": "segment_size",
@@ -532,7 +595,13 @@
           "control": "number",
           "required": false,
           "help": "Optional segment size, 0–65535.",
-          "record_key": "type_editor.segment_size"
+          "record_key": "type_editor.segment_size",
+          "visible_when": {
+            "field": "data_type",
+            "in": [
+              "BLOB"
+            ]
+          }
         },
         {
           "field_id": "character_set",
@@ -540,7 +609,15 @@
           "control": "text",
           "required": false,
           "help": "Optional for CHAR, VARCHAR and text BLOB.",
-          "record_key": "type_editor.character_set"
+          "record_key": "type_editor.character_set",
+          "visible_when": {
+            "field": "data_type",
+            "in": [
+              "CHAR",
+              "VARCHAR",
+              "BLOB"
+            ]
+          }
         },
         {
           "field_id": "time_zone",
@@ -558,7 +635,14 @@
               "label": "With Time Zone"
             }
           ],
-          "record_key": "type_editor.time_zone"
+          "record_key": "type_editor.time_zone",
+          "visible_when": {
+            "field": "data_type",
+            "in": [
+              "TIME",
+              "TIMESTAMP"
+            ]
+          }
         },
         {
           "field_id": "expression",
@@ -668,7 +752,31 @@
             }
           ],
           "required": false,
-          "record_key": "array_dimensions"
+          "record_key": "array_dimensions",
+          "visible_when": {
+            "field": "data_type",
+            "in": [
+              "SMALLINT",
+              "INTEGER",
+              "BIGINT",
+              "INT128",
+              "NUMERIC",
+              "DECIMAL",
+              "FLOAT",
+              "DOUBLE PRECISION",
+              "DECFLOAT",
+              "BOOLEAN",
+              "DATE",
+              "TIME",
+              "TIMESTAMP",
+              "CHAR",
+              "VARCHAR",
+              "NCHAR",
+              "NCHAR VARYING",
+              "BINARY",
+              "VARBINARY"
+            ]
+          }
         },
         {
           "field_id": "constraints",

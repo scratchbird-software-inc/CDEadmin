@@ -17,7 +17,8 @@ import { AllPermissionTypes } from '../../../../static/js/constants';
 import endpointProfiles from 'pgadmin.cdeadmin.endpoint_profiles';
 import {openProviderObject} from '../../../../static/js/ProviderContextMenu';
 import {
-  LEGACY_REGISTRATION_RETIRED, LIFECYCLE_EDIT_ENGINES, reportServerEditorFailure, tryOpenServerForm,
+  LEGACY_REGISTRATION_RETIRED, LIFECYCLE_EDIT_ENGINES, prefetchEngineDescriptors, reportServerEditorFailure,
+  tryOpenServerForm,
 } from '../../../../static/js/ProviderObjectEditor';
 import {
   beforeOpenProviderDatabase, providerEndpointSessionReady,
@@ -750,6 +751,8 @@ define('pgadmin.node.server', [
               }
               data.is_password_saved = response.data.is_password_saved;
               data.cde_session_authenticated = true;
+              // Load the engine's descriptors now: the context menus add their create/edit/drop entries from them.
+              prefetchEngineDescriptors(data, item);
               // Re-enable server actions that were gated solely on endpoint verification,
               // while respecting any engine-level database create_form restriction.
               const verifiedProfile = endpointProfiles?.get?.(data.cde_profile_id);
