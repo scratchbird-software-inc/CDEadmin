@@ -359,7 +359,10 @@ export function openFamilyDrop(itemData, item) {
     ]);
     const dropForm = (nativeForms?.operations || []).find((op) => op.operation_id === 'drop');
     const rawFields = Array.isArray(dropForm?.fields) ? dropForm.fields : [];
-    const hasTypedConfirmation = rawFields.some((f) => f.field_id === 'confirmation');
+    // A drop is destructive, so the object's name is always typed to confirm. Whether the provider's native form
+    // lists a `confirmation` field is not a reason to skip it: for a table it lists no form at all while the plan still
+    // requires the typed name, so the dialog showed "Confirmation is required" and nothing to enter, and no object
+    // could be dropped.
     const targetName = target?.display_name || itemData.label || itemData._label;
     const labelTitle = bundle ? kindTitle(bundle, itemData.cde_resource_kind) : itemData.cde_resource_kind;
     const operation = {
@@ -367,7 +370,7 @@ export function openFamilyDrop(itemData, item) {
       resource_kind: itemData.cde_resource_kind,
       title: gettext('Drop %s', labelTitle),
       tier: 2,
-      confirmation: hasTypedConfirmation ? 'typed_name' : 'simple',
+      confirmation: 'typed_name',
       fields: rawFields,
       form_id: dropForm?.form_id || `${itemData.cde_resource_kind}.drop`,
     };
