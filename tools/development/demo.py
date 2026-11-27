@@ -141,6 +141,19 @@ def choose_vault(path):
     (STATE / 'vault.txt').write_text(str(source), encoding='utf-8')
 
 
+def desktop_user():
+    """The desktop user the demo configuration database holds (a vault sign-in renames it); a new one is cdeadmin@localhost."""
+    import sqlite3
+    try:
+        with sqlite3.connect(f'file:{APPLICATION / "cdeadmin.db"}?mode=ro', uri=True) as database:
+            row = database.execute('SELECT email FROM user ORDER BY id LIMIT 1').fetchone()
+        if row and row[0]:
+            return row[0]
+    except sqlite3.Error:
+        pass
+    return 'cdeadmin@localhost'
+
+
 def settings(master_password):
     folder = str(APPLICATION)
     return {'SERVER_MODE': False, 'DEBUG': False, 'TESTING': False, 'DATA_DIR': folder,
@@ -152,7 +165,7 @@ def settings(master_password):
             'KERBEROS_CCACHE_DIR': f'{folder}/kerberos', 'MASTER_PASSWORD_REQUIRED': bool(master_password),
             'USER_CONFIGURATION_DATABASE_PATH': vault_path(), 'USER_CONFIGURATION_DATABASE_DSN': None,
             'ALLOW_SAVE_PASSWORD': True, 'USER_CONFIG_LOGIN_REQUIRED': False,
-            'DEFAULT_SERVER': '127.0.0.1', 'DEFAULT_SERVER_PORT': PORT}
+            'DESKTOP_USER': desktop_user(), 'DEFAULT_SERVER': '127.0.0.1', 'DEFAULT_SERVER_PORT': PORT}
 
 
 def write_launcher(master_password):
