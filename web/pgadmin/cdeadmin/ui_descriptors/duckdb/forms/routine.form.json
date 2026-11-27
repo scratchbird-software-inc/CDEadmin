@@ -38,7 +38,10 @@
           "help": "Omit for a required parameter."
         }
       ],
-      "help": "Macro parameters in order."
+      "help": "Macro parameters in order.",
+      "modes": [
+        "create"
+      ]
     },
     {
       "field_id": "expression",
@@ -47,7 +50,10 @@
       "control": "code",
       "language": "sql",
       "required": true,
-      "help": "Enter the expression or SELECT, not CREATE."
+      "help": "Enter the expression or SELECT, not CREATE.",
+      "modes": [
+        "create"
+      ]
     },
     {
       "field_id": "source",
@@ -67,7 +73,10 @@
       "tab": "Options",
       "control": "boolean",
       "required": false,
-      "default": false
+      "default": false,
+      "modes": [
+        "create"
+      ]
     },
     {
       "field_id": "complete_definition_confirmed",

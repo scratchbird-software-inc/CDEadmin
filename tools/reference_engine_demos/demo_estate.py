@@ -117,6 +117,8 @@ CONTAINERS = {
                 "MYSQL_DATABASE": "cdeadmin_demo",
                 "MYSQL_USER": "cdeadmin_demo",
                 "MYSQL_PASSWORD": PASSWORD},
+        # The demo account is not SUPER: with binary logging on it could not create a stored function otherwise.
+        "args": ("--log-bin-trust-function-creators=1",),
         "volumes": (("cdeadmin-demo-mysql", "/var/lib/mysql"),),
     },
     "mariadb": {
@@ -127,7 +129,7 @@ CONTAINERS = {
                 "MARIADB_USER": "cdeadmin_demo",
                 "MARIADB_PASSWORD": PASSWORD},
         "args": ("--log-bin=mariadb-bin", "--server-id=1",
-                 "--binlog-format=ROW"),
+                 "--binlog-format=ROW", "--log-bin-trust-function-creators=1"),
         "volumes": (("cdeadmin-demo-mariadb", "/var/lib/mysql"),),
     },
     "clickhouse": {
