@@ -258,6 +258,12 @@ def test_comment_only_alter_never_touches_the_header_or_body():
         'COMMENT ON PACKAGE ' + QUOTED + " IS 'note'"]
     assert packages.compile_operation('alter', {'description': ''}, TARGET) == [
         'COMMENT ON PACKAGE ' + QUOTED + ' IS NULL']
+    # The validation path may fill absent fields with None / the SQL SECURITY default.
+    assert packages.compile_operation('alter', {'description': 'n', 'header': None, 'sql_security': 'INHERIT'}, TARGET) == [
+        'COMMENT ON PACKAGE ' + QUOTED + " IS 'n'"]
+    # A changed SQL SECURITY without a header cannot be applied alone.
+    with pytest.raises(RelationalClientError):
+        packages.compile_operation('alter', {'description': 'n', 'sql_security': 'DEFINER'}, TARGET)
     # No comment, no header: nothing to alter, so the existing refusal stands.
     with pytest.raises(RelationalClientError):
         packages.compile_operation('alter', {}, TARGET)

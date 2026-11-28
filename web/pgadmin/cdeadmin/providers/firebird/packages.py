@@ -100,7 +100,8 @@ def compile_operation(operation, draft, target=None):
         return [prefix + ' PACKAGE BODY ' + quoted + ' AS ' +
                 source(draft.get('body'), 'Package body')]
     if (operation == 'alter' and 'description' in draft and
-            'header' not in draft and 'sql_security' not in draft):
+            draft.get('header') in (None, '') and
+            draft.get('sql_security') in (None, '', 'INHERIT')):
         # A comment-only edit: ALTER PACKAGE replaces the header and Firebird drops the body with it, so the
         # header is neither resent nor required.
         return compile_operation('comment', {'description': draft['description']},
