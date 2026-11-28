@@ -71,3 +71,14 @@ describe('initialDraft number control', () => {
     expect(init(form, {mode: 'alter', record: {position: ''}}).position).toBe(0);
   });
 });
+
+describe('reference_within', () => {
+  const {fieldOptions} = require('../../../pgadmin/static/js/cdeadmin_ui/objects/descriptors');
+  const field = {field_id: 'value', control: 'reference', reference_kind: 'column', reference_within: {field: 'table'}};
+  const context = {resources: {column: [
+    {display_name: 'A', display_path: ['QA_T', 'A']}, {display_name: 'ID', display_path: ['ASSETS', 'ID']}]}};
+  it('offers only the columns of the table chosen in the other field', () => {
+    expect(fieldOptions(field, {context, draft: {table: 'QA_T'}}).map((o) => o.label)).toEqual(['A']);
+    expect(fieldOptions(field, {context, draft: {}})).toEqual([]);
+  });
+});

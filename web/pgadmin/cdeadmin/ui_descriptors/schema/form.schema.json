@@ -280,6 +280,19 @@
             "equals"
           ]
         },
+        "reference_within": {
+          "type": "object",
+          "description": "for control=reference: offer only resources directly under the object chosen in another field of the same form (the columns of the table picked in a Table field); nothing is offered until that field has a value",
+          "additionalProperties": false,
+          "properties": {
+            "field": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "field"
+          ]
+        },
         "reference_scope": {
           "type": "object",
           "description": "for control=reference: offer only resources sharing the first target_path_prefix display_path segments with the target resource",

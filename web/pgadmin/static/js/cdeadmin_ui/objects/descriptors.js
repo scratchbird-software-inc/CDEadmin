@@ -298,7 +298,12 @@ export function fieldOptions(field, {context={}, draft={}, resourceKind}={}) {
     }
   }
   if(field.control === 'reference' && field.reference_kind) {
-    const rows = (context.resources?.[field.reference_kind] || []).filter((row) => referenceOffered(field, row, context));
+    const within = field.reference_within?.field;
+    const owner = within ? draft?.[within] : undefined;
+    const rows = (context.resources?.[field.reference_kind] || []).filter((row) => referenceOffered(field, row, context))
+      // Offered only under the object chosen in another field (the columns of the index's table); none until it is chosen.
+      .filter((row) => !within || (Boolean(owner) && Array.isArray(row.display_path) &&
+        row.display_path.slice(0, -1).join('.') === owner));
     return rows.map((row) => ({value: referenceValue(field, row), label: row.display_name ?? row.label ?? String(row)}));
   }
   return [];

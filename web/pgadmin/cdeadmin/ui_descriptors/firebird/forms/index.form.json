@@ -48,7 +48,10 @@
           "label": "Column",
           "control": "reference",
           "required": true,
-          "reference_kind": "column"
+          "reference_kind": "column",
+          "reference_within": {
+            "field": "table"
+          }
         }
       ],
       "required": true,
