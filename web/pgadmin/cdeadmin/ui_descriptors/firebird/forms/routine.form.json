@@ -52,7 +52,8 @@
         "field": "variant",
         "equals": "function"
       },
-      "record_key": "return_type_sql"
+      "record_key": "return_type_sql",
+      "submit_unchanged_with_siblings": true
     },
     {
       "field_id": "description",
@@ -96,7 +97,8 @@
           "procedure",
           "function"
         ]
-      }
+      },
+      "submit_unchanged_with_siblings": true
     },
     {
       "field_id": "return_parameters",
@@ -127,7 +129,8 @@
       "visible_when": {
         "field": "variant",
         "equals": "procedure"
-      }
+      },
+      "submit_unchanged_with_siblings": true
     },
     {
       "field_id": "body",
@@ -145,7 +148,8 @@
           "procedure",
           "function"
         ]
-      }
+      },
+      "submit_unchanged_with_siblings": true
     },
     {
       "field_id": "package_body",

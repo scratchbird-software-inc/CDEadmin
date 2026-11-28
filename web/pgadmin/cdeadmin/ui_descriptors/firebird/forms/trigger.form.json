@@ -56,7 +56,8 @@
           "label": "Instead Of"
         }
       ],
-      "record_key": "trigger_timing"
+      "record_key": "trigger_timing",
+      "submit_unchanged_with_siblings": true
     },
     {
       "field_id": "events",
@@ -72,7 +73,8 @@
         "trigger_events",
         "table"
       ],
-      "record_key": "trigger_events"
+      "record_key": "trigger_events",
+      "submit_unchanged_with_siblings": true
     },
     {
       "field_id": "active",
@@ -90,7 +92,8 @@
           }
         ],
         "default": true
-      }
+      },
+      "submit_unchanged_with_siblings": true
     },
     {
       "field_id": "position",
@@ -98,7 +101,8 @@
       "tab": "General",
       "control": "number",
       "required": false,
-      "default": 0
+      "default": 0,
+      "submit_unchanged_with_siblings": true
     },
     {
       "field_id": "body",
@@ -109,7 +113,8 @@
       "required": true,
       "help": "Enter only the trigger body, not CREATE TRIGGER.",
       "record_key": "metadata_source",
-      "record_pattern": "^\\s*AS\\s+(.*)$"
+      "record_pattern": "^\\s*AS\\s+(.*)$",
+      "submit_unchanged_with_siblings": true
     }
   ],
   "notes": "Drafted by tools/draft_ui_descriptors.py from the provider's effective create/alter forms; field ids, options and visibility are the provider's own. Review tab placement, finish typing any keyvalue field listed under gaps, split combined constraint grids, then set status complete after a verified round trip. Reviewed by tools/review_ui_descriptors.py: table picker; trigger events typed as a multiselect from dialect.trigger_events. Round-tripped against Firebird 5.0.3 by tools/tests/test_ui_descriptor_roundtrip_firebird.py (create, re-inspect pre-fill, alter)."

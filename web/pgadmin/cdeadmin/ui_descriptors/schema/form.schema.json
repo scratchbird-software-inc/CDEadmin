@@ -407,6 +407,10 @@
           "type": "boolean",
           "description": "In alter mode the field is sent even when it is unchanged, for a provider operation that replaces a whole definition and needs its parts together (a Firebird package header with its SQL SECURITY)"
         },
+        "submit_unchanged_with_siblings": {
+          "type": "boolean",
+          "description": "In alter mode the field is sent unchanged only when another field carrying this flag changed, for a provider operation that replaces a whole definition (a Firebird routine: parameters, return type and body) but must not recompile it for a comment-only edit"
+        },
         "item_kind": {
           "enum": [
             "record",

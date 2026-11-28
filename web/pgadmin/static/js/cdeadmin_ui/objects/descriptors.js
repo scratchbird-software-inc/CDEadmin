@@ -558,6 +558,11 @@ function emptyValue(value) {
 /** Map a UI draft onto the provider's field ids (backend_field_id) for plan/apply. */
 export function toBackendDraft(form, draft, {mode='create', baseline=null}={}) {
   const out = {};
+  // A whole-definition alter (a Firebird routine) needs its parts together, but a comment-only edit must not resend them.
+  const sameAsBaseline = (field) => JSON.stringify(draft[field.field_id] ?? null) === JSON.stringify(baseline?.[field.field_id] ?? null);
+  const definitionChanged = mode === 'alter' && Boolean(baseline) && (form.tabs || []).some((tab) =>
+    activeFields(tab.fields, {mode, draft}).some((field) => field.submit_unchanged_with_siblings &&
+      Object.hasOwn(draft, field.field_id) && !sameAsBaseline(field)));
   for(const tab of form.tabs || []) {
     for(const field of activeFields(tab.fields, {mode, draft})) {
       if(!Object.hasOwn(draft, field.field_id) || field.ui_only || field.readonly) continue;
@@ -572,7 +577,7 @@ export function toBackendDraft(form, draft, {mode='create', baseline=null}={}) {
         }
         continue;
       }
-      if(mode === 'alter' && baseline && !field.submit_unchanged &&
+      if(mode === 'alter' && baseline && !field.submit_unchanged && !(field.submit_unchanged_with_siblings && definitionChanged) &&
           JSON.stringify(value ?? null) === JSON.stringify(baseline[field.field_id] ?? null)) {
         continue; // unchanged fields are not part of the ALTER set, required or not (the target names the object)
       }

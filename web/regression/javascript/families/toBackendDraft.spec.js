@@ -46,3 +46,18 @@ describe('submit_unchanged in alter mode', () => {
       .toEqual({sql_security: 'INVOKER'});
   });
 });
+
+describe('submit_unchanged_with_siblings in alter mode', () => {
+  const {toBackendDraft: build} = require('../../../pgadmin/static/js/cdeadmin_ui/objects/descriptors');
+  const form = {tabs: [{fields: [{field_id: 'returns', control: 'text', submit_unchanged_with_siblings: true},
+    {field_id: 'body', control: 'code', submit_unchanged_with_siblings: true},
+    {field_id: 'description', control: 'text'}]}]};
+  const baseline = {returns: 'INTEGER', body: 'BEGIN RETURN 7; END', description: 'old'};
+  it('sends the whole definition when one part changed', () => {
+    expect(build(form, {...baseline, body: 'BEGIN RETURN 8; END'}, {mode: 'alter', baseline}))
+      .toEqual({returns: 'INTEGER', body: 'BEGIN RETURN 8; END'});
+  });
+  it('sends only the comment for a comment-only edit', () => {
+    expect(build(form, {...baseline, description: 'new'}, {mode: 'alter', baseline})).toEqual({description: 'new'});
+  });
+});
