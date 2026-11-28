@@ -51,7 +51,8 @@
           "reference_kind": "column",
           "reference_within": {
             "field": "table"
-          }
+          },
+          "reference_value": "display_name"
         }
       ],
       "required": true,
