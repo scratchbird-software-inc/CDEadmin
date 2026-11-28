@@ -323,6 +323,18 @@
           },
           "description": "path into the provider catalog/dialect for dynamic options"
         },
+        "option_values_from_reference": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["field", "reference_kind", "path"],
+          "properties": {
+            "field": {"type": "string", "description": "the reference field (same row or form) naming the object whose values are offered"},
+            "reference_kind": {"type": "string"},
+            "path": {"type": "array", "items": {"type": "string"}, "description": "path from that object's resource row to a list"},
+            "pluck": {"type": "string", "description": "key read from each object in the list (default name)"}
+          },
+          "description": "offer values read from the object chosen in another reference field, for example the columns of a referenced table"
+        },
         "default": {},
         "default_path": {
           "type": "array",

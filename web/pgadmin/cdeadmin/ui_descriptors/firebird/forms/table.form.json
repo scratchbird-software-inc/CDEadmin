@@ -1110,7 +1110,19 @@
           "label": "Referenced columns",
           "control": "multiselect",
           "required": true,
-          "help": "Columns of the referenced table, in key order."
+          "help": "Columns of the referenced table, in key order.",
+          "record_key": "referenced_columns",
+          "option_values_from_reference": {
+            "field": "references_table",
+            "reference_kind": "table",
+            "path": [
+              "extensions",
+              "firebird",
+              "native",
+              "columns"
+            ],
+            "pluck": "name"
+          }
         }
       ],
       "record_key": "constraints",

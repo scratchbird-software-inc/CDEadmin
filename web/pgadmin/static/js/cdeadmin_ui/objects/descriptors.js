@@ -266,6 +266,19 @@ export function fieldOptions(field, {context={}, draft={}, resourceKind}={}) {
     return field.options.filter((option) => optionOffered(option, context, draft) ||
       (current !== undefined && option?.value === current));
   }
+  const from = field.option_values_from_reference;
+  if(from) {
+    // Values of the object chosen in another reference field (the columns of the referenced table).
+    const chosen = draft?.[from.field];
+    const row = chosen ? (context.resources?.[from.reference_kind] || []).find((candidate) =>
+      candidate.display_name === chosen || candidate.resource_id === chosen ||
+      (Array.isArray(candidate.display_path) && candidate.display_path.join('.') === chosen)) : undefined;
+    const list = row ? readPath(row, from.path) : undefined;
+    return Array.isArray(list) ? list.map((item) => {
+      const value = item !== null && typeof item === 'object' ? item[from.pluck || 'name'] : item;
+      return {value, label: String(value)};
+    }).filter((option) => option.value !== undefined && option.value !== null) : [];
+  }
   const path = field.option_values_path;
   if(Array.isArray(path) && path.length) {
     const [head, ...rest] = path;

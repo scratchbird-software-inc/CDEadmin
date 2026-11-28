@@ -3132,6 +3132,20 @@ def _resources(connection, request):
                         'delete_rule': str(delete_rule or '').strip() or None,
                     })
 
+        for constraint_name, referenced_field in catalog_rows(
+                'SELECT TRIM(TRAILING FROM RC.RDB$CONSTRAINT_NAME), '
+                'TRIM(TRAILING FROM S.RDB$FIELD_NAME) '
+                'FROM RDB$REF_CONSTRAINTS RC JOIN '
+                'RDB$RELATION_CONSTRAINTS UQ ON '
+                'UQ.RDB$CONSTRAINT_NAME = RC.RDB$CONST_NAME_UQ JOIN '
+                'RDB$INDEX_SEGMENTS S ON S.RDB$INDEX_NAME = UQ.RDB$INDEX_NAME '
+                'ORDER BY 1, S.RDB$FIELD_POSITION', 'referenced columns'):
+            # The key columns of the referenced table, in key order: an editor shows them beside the foreign key.
+            for constraint in objects_named(constraint_name):
+                if constraint['resource_kind'] == 'constraint':
+                    constraint.setdefault('native', {}).setdefault('referenced_columns', []).append(
+                        str(referenced_field).rstrip(' '))
+
         for constraint_name, trigger_name, check_source in catalog_rows(
             'SELECT TRIM(TRAILING FROM CC.RDB$CONSTRAINT_NAME), '
             'TRIM(TRAILING FROM T.RDB$TRIGGER_NAME), T.RDB$TRIGGER_SOURCE '
