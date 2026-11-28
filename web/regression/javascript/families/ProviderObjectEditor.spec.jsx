@@ -1,7 +1,7 @@
 import pgAdmin from 'sources/pgadmin';
 import {providerTreeContextActions} from 'pgbrowser/ProviderContextMenu';
 import {
-  familyEditorContextActions, operationTarget, providerEndpointUrl, refreshProviderListing, tryOpenFamilyEditor,
+  familyEditorContextActions, openFamilyCreate, operationTarget, providerEndpointUrl, refreshProviderListing, tryOpenFamilyEditor,
 } from 'pgbrowser/ProviderObjectEditor';
 import {descriptorClient, resetDescriptorClient} from '../../../pgadmin/static/js/cdeadmin_ui/objects';
 import {loadEngineBundle} from './familyFixtures';
@@ -183,6 +183,17 @@ describe('family editor tree glue', () => {
     expect(sent.map((entry) => entry[0])).toEqual(['resource_page', 'resource_refresh']);
     expect(sent[1][1]).toEqual({generation: 'g7', database_target_id: 'db-1'});
     expect(pgAdmin.Browser.Events.trigger).toHaveBeenCalledWith('pgadmin:browser:tree:refresh', 'server', expect.anything());
+  });
+
+  it('starts a create form opened under a table on that table', async () => {
+    await primeBundle('firebird');
+    const triggers = {...groupData, cde_resource_kind: 'trigger', label: 'triggers'};
+    installTree({server: {data: serverData}, table: {data: tableData, parent: 'server'},
+      group: {data: triggers, parent: 'table'}});
+    expect(openFamilyCreate(triggers, 'group', 'trigger')).toMatch(/^id-object-editor-/);
+    const content = pgAdmin.Browser.docker.default_workspace.openTab.mock.calls.at(-1)[0].content;
+    const props = content.props.children.props;
+    expect(props.initialRecord).toEqual({relation: 'ORDERS', navigator_parent_resource_id: 'tbl-1'});
   });
 
   it('never opens a Server-family form for an inventory resource: it edits the registration', async () => {

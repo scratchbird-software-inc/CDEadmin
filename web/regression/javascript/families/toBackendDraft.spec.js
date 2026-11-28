@@ -61,3 +61,13 @@ describe('submit_unchanged_with_siblings in alter mode', () => {
     expect(build(form, {...baseline, description: 'new'}, {mode: 'alter', baseline})).toEqual({description: 'new'});
   });
 });
+
+describe('initialDraft number control', () => {
+  const {initialDraft: init} = require('../../../pgadmin/static/js/cdeadmin_ui/objects/descriptors');
+  it('turns a numeric text value from a native record into a number', () => {
+    const form = {tabs: [{fields: [{field_id: 'position', control: 'number', default: 0}]}]};
+    expect(init(form, {mode: 'alter', record: {position: '3'}}).position).toBe(3);
+    expect(init(form, {mode: 'alter', record: {}}).position).toBe(0);
+    expect(init(form, {mode: 'alter', record: {position: ''}}).position).toBe(0);
+  });
+});

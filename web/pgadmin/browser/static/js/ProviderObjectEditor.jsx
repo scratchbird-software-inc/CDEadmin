@@ -324,6 +324,22 @@ function resolveAncestorSchemaName(itemData, item) {
   return null;
 }
 
+/** The table or view a create form was opened under, so its Table field starts on it (a trigger or index group). */
+function resolveAncestorRelation(itemData, item) {
+  const tree = pgAdmin?.Browser?.tree;
+  if (!tree || !item) return null;
+  let cursor = item;
+  for (let depth = 0; depth < 6 && cursor && tree.hasParent?.(cursor); depth++) {
+    cursor = tree.parent(cursor);
+    const data = tree.itemData?.(cursor);
+    if (data?._type === 'cde_resource' && ['table', 'view'].includes(data.cde_resource_kind)) {
+      return {name: data.label || data._label || null, resourceId: data.cde_resource_id || null};
+    }
+    if (data?._type === 'cde_database_target' || data?._type === 'server') break;
+  }
+  return null;
+}
+
 function resolveDatabaseTargetId(itemData, item) {
   if (itemData?.cde_database_target_id) return itemData.cde_database_target_id;
   if (itemData?._type === 'cde_database_target' && itemData.target_id) return itemData.target_id;
@@ -352,9 +368,12 @@ function openEditorPanel({context, itemData, item, resourceKind, resourceId, mod
   const title = gettext('%s — %s', modeVerb, displayName);
   const onAuthRequired = () => promptEndpointVerification(context.endpoint.item, resolvedDbTargetId);
   const ancestorSchema = mode === 'create' ? resolveAncestorSchemaName(itemData, item) : null;
-  const initialRecord = ancestorSchema
-    ? {parent: ancestorSchema, schema: ancestorSchema, basensp: ancestorSchema}
-    : {};
+  const ancestorRelation = mode === 'create' ? resolveAncestorRelation(itemData, item) : null;
+  const initialRecord = {
+    ...(ancestorSchema ? {parent: ancestorSchema, schema: ancestorSchema, basensp: ancestorSchema} : {}),
+    ...(ancestorRelation?.name ? {relation: ancestorRelation.name} : {}),
+    ...(ancestorRelation?.resourceId ? {navigator_parent_resource_id: ancestorRelation.resourceId} : {}),
+  };
   const content = <ErrorBoundary>
     <ProviderObjectEditorHost api={context.api} endpointUrl={endpointUrl} engine={context.engine}
       version={context.version} versionSupport={context.versionSupport} resourceId={resourceId} resourceKind={resourceKind}
