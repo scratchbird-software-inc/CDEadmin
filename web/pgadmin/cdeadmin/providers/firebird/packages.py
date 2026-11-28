@@ -69,7 +69,7 @@ def compile_operation(operation, draft, target=None):
         'create_or_alter': {'name', 'header', 'sql_security'},
         'recreate': {'header', 'sql_security', 'body', 'description',
                      'confirmation'},
-        'alter': {'header', 'sql_security'},
+        'alter': {'header', 'sql_security', 'description'},
         'create_body': {'body'}, 'replace_body': {'body'},
         'drop_body': {'confirmation'}, 'drop': {'confirmation'},
         'comment': {'description'},
@@ -108,6 +108,9 @@ def compile_operation(operation, draft, target=None):
     result = [prefix + ' PACKAGE ' + quoted + (
         '' if security == 'INHERIT' else ' SQL SECURITY ' + security) +
         ' AS ' + source(draft.get('header'), 'Package header')]
+    if operation == 'alter' and 'description' in draft:
+        result.extend(compile_operation('comment', {'description': draft['description']},
+                                        {'resource_kind': 'package', 'display_name': name}))
     if operation in {'create', 'recreate'}:
         selected = {'resource_kind': 'package', 'display_name': name}
         if draft.get('body') not in (None, ''):
@@ -152,6 +155,10 @@ def form(operation, field):
                                'Empty removes the comment.', ''),
                        'initial_value_path': ['description'],
                        'submit_unchanged': True})
+    if operation == 'alter':
+        # No default and not submitted unless edited: changing the header must not clear the comment.
+        fields.append({**field('description', 'Comment', 'multiline', False, 'Empty removes the comment.'),
+                       'initial_value_path': ['description']})
     if operation in {'drop', 'drop_body', 'recreate'}:
         fields.append(field(
             'confirmation', 'Confirm package name', 'text', True,

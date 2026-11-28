@@ -35,6 +35,7 @@ from . import mariadb_packages, mariadb_partitions, mariadb_server_objects
 from . import mysql_events, mysql_program_objects, mysql_group_replication, mysql_components, mysql_constraints, mysql_views, mysql_object_changes, mysql_roles, mysql_resource_groups, mysql_server_operations, mysql_tablespaces, mysql_partitions, mysql_replication
 from .firebird import mappings as firebird_mappings
 from .firebird import columns as firebird_columns
+from .firebird import comments as firebird_comments
 from .firebird import column_order as firebird_column_order
 from .firebird import character_metadata as firebird_character_metadata
 from .firebird import external_functions as firebird_external_functions
@@ -662,6 +663,7 @@ class RelationalAdministration:
                         operation['title'] = operation['form']['title']
                     self._structured_record_controls(operation['form'])
                     self._routine_record_controls(operation['form'])
+                    self._firebird_comment_only_alter(kind, operation_id, operation['form'])
                     if kind == 'privilege' and operation_id in {
                         'grant', 'revoke',
                     }:
@@ -1171,13 +1173,15 @@ class RelationalAdministration:
                 key for key, item in draft.items()
                 if key in admitted and item not in {None, ''}
             }
+            if draft.get('description') is not None:
+                supplied.add('description')  # empty text is a change: it removes the comment
             if not supplied:
                 errors.append({
                     'field_id': None,
                     'code': 'firebird_database_change_required',
                     'message': 'Select at least one Firebird database change.',
                 })
-            unknown = set(draft).difference(admitted)
+            unknown = set(draft).difference(admitted | {'description'})
             if unknown:
                 errors.append({
                     'field_id': None,
@@ -4543,12 +4547,38 @@ class RelationalAdministration:
             ):
                 return self._compile_database_create(request)
             compiled = {'statements': self._compile_create(request)}
+            if (self.dialect.engine_id == 'firebird' and
+                    request['resource_kind'] in firebird_comments.KINDS and
+                    (request['draft'].get('options') or {}).get('description') not in (None, '')):
+                compiled['statements'] = list(compiled['statements']) + [{
+                    'source': firebird_comments.statement(
+                        request['resource_kind'], request['draft'].get('name'),
+                        request['draft']['options']['description']),
+                    'parameters': ()}]
             if self.dialect.engine_id == 'firebird':
                 compiled['warnings'] = firebird_tables.warnings(request)
             if request['resource_kind'] == 'database':
                 compiled['endpoint_database'] = request['draft']['name']
             return compiled
         if operation == 'alter':
+            draft = request.get('draft') or {}
+            if (self.dialect.engine_id == 'firebird' and
+                    request['resource_kind'] in firebird_comments.KINDS and
+                    'comment_change' in draft):
+                statements = []
+                if draft.get('changes') or draft.get('definition'):
+                    statements.extend(self._compile_alter(request))
+                statements.append({
+                    'source': firebird_comments.statement(
+                        request['resource_kind'],
+                        (request.get('target_resource') or {}).get('display_name'),
+                        draft['comment_change']),
+                    'parameters': ()})
+                return {'statements': statements}
+            if (self.dialect.engine_id == 'firebird' and
+                    request['resource_kind'] in firebird_comments.KINDS and not (
+                        draft.get('changes') or draft.get('definition'))):
+                raise RelationalClientError('Change the definition or the comment')
             return {'statements': self._compile_alter(request)}
         if operation == 'rename':
             compiled = {'statements': [self._compile_rename(request)]}
@@ -5480,6 +5510,10 @@ class RelationalAdministration:
                     options.update(properties)
             value['options'] = options
         elif operation == 'alter':
+            if (self.dialect.engine_id == 'firebird' and
+                    kind in firebird_comments.KINDS and 'description' in value):
+                # A comment is its own COMMENT ON statement, not part of the object's ALTER.
+                value['comment_change'] = value.pop('description')
             if kind == 'table':
                 # alter_columns and constraints are carried so _compile_alter
                 # refuses them by name rather than dropping them unread.
@@ -5496,8 +5530,9 @@ class RelationalAdministration:
                     key: value.pop(key)
                     for key in (
                         'default_charset', 'linger_seconds', 'drop_linger',
-                        'default_sql_security',
-                    ) if key in value and value[key] not in {None, ''}
+                        'default_sql_security', 'description',
+                    ) if key in value and value[key] is not None and (
+                        key == 'description' or value[key] != '')
                 }
             elif kind == 'database' and self.dialect.engine_id == 'sqlite':
                 value['changes'] = {
@@ -5582,7 +5617,8 @@ class RelationalAdministration:
                 }
             elif kind == 'exception' and (
                     self.dialect.engine_id == 'firebird'):
-                value['changes'] = {'message': value.pop('message')}
+                value['changes'] = ({'message': value.pop('message')}
+                                    if 'message' in value else {})
             elif kind == 'publication' and (
                     self.dialect.engine_id == 'firebird'):
                 value['changes'] = {
@@ -5630,6 +5666,23 @@ class RelationalAdministration:
         return value
 
     def _form(self, kind, operation):
+        form = self._form_without_comment(kind, operation)
+        if (self.dialect.engine_id == 'firebird' and kind in firebird_comments.KINDS and
+                operation in {'create', 'alter'} and isinstance(form, Mapping) and
+                'description' not in [item['field_id'] for item in form.get('fields', ())]):
+            form = {**form, 'fields': [*form['fields'],
+                                       firebird_comments.field(self._field, kind, operation == 'create')]}
+        return form
+
+    def _firebird_comment_only_alter(self, kind, operation_id, form):
+        """Only what is edited is sent, so a comment-only alter must not need the definition resent (or defaults);
+        an alteration with neither is refused when it is compiled."""
+        if (self.dialect.engine_id == 'firebird' and kind in firebird_comments.KINDS and
+                operation_id == 'alter' and isinstance(form, dict)):
+            form['fields'] = [{key: value for key, value in item.items() if key != 'default'} | {'required': False}
+                              for item in form['fields']]
+
+    def _form_without_comment(self, kind, operation):
         if self.dialect.engine_id == 'mariadb' and operation in mariadb_server_objects.OPERATIONS.get(kind, ()):
             return mariadb_server_objects.form(kind, operation, self._field)
         if self.dialect.engine_id == 'mariadb' and kind == 'package' and operation in mariadb_packages.OPERATIONS:
@@ -7613,14 +7666,20 @@ class RelationalAdministration:
                         'Firebird SQL security mode is invalid'
                     )
                 clauses.append(f'SET DEFAULT SQL SECURITY {security}')
-            if not clauses:
+            statements = ([{'source': 'ALTER DATABASE ' + ' '.join(clauses), 'parameters': ()}]
+                          if clauses else [])
+            if 'description' in changes:
+                if not isinstance(changes['description'], str):
+                    raise RelationalClientError('A comment must be text')
+                statements.append({
+                    'source': 'COMMENT ON DATABASE IS ' + (
+                        self._literal(changes['description']) if changes['description'] else 'NULL'),
+                    'parameters': ()})
+            if not statements:
                 raise RelationalClientError(
                     'Firebird database alteration has no structured changes'
                 )
-            return [{
-                'source': 'ALTER DATABASE ' + ' '.join(clauses),
-                'parameters': (),
-            }]
+            return statements
         if kind == 'role' and self.dialect.engine_id == 'firebird':
             if ('drop_system_privileges' in changes and not isinstance(
                     changes['drop_system_privileges'], bool)):

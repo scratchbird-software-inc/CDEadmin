@@ -574,7 +574,9 @@
   "trigger order must be NONE, FOLLOWS or PRECEDES",
   "user alteration has no changes",
   "view query must be one statement",
-  "view query must begin with SELECT or WITH"
+  "view query must begin with SELECT or WITH",
+  "A comment must be text",
+  "Change the definition or the comment"
  ],
  "unreviewed": []
 }

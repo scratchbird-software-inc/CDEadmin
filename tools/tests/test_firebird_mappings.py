@@ -196,10 +196,12 @@ def test_catalog_is_idempotent_and_forms_are_native_and_prefilled():
         assert alter['title'] == ('Alter global mapping' if
                                   kind == mappings.KINDS[1] else
                                   'Alter local mapping')
-        assert all(field['initial_value_path'][0] == 'mapping_draft'
-                   for field in alter['form']['fields'])
-        assert all(field['submit_unchanged'] is True
-                   for field in alter['form']['fields'])
+        # The comment is its own COMMENT ON, read from the object's description and sent only when edited.
+        definition = [field for field in alter['form']['fields'] if field['field_id'] != 'description']
+        assert all(field['initial_value_path'][0] == 'mapping_draft' for field in definition)
+        assert all(field['submit_unchanged'] is True for field in definition)
+        comment = next(field for field in alter['form']['fields'] if field['field_id'] == 'description')
+        assert comment['initial_value_path'] == ['description'] and not comment.get('submit_unchanged')
         assert 'privileges' not in descriptor['editor']['sections']
 
 

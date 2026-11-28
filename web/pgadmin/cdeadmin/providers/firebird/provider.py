@@ -2270,17 +2270,18 @@ def _resources(connection, request):
         database_catalog_rows = catalog_rows(
             'SELECT TRIM(TRAILING FROM D.RDB$CHARACTER_SET_NAME), '
             'TRIM(TRAILING FROM C.RDB$DEFAULT_COLLATE_NAME), D.RDB$LINGER, '
-            'D.RDB$SQL_SECURITY FROM RDB$DATABASE D '
+            'D.RDB$SQL_SECURITY, CAST(LEFT(D.RDB$DESCRIPTION, 8000) AS VARCHAR(8000)) FROM RDB$DATABASE D '
             'LEFT JOIN RDB$CHARACTER_SETS C ON '
             'C.RDB$CHARACTER_SET_NAME = D.RDB$CHARACTER_SET_NAME',
             'database defaults',
         )
         if database_catalog_rows:
-            charset, collation, linger, sql_security = database_catalog_rows[0]
+            charset, collation, linger, sql_security, comment = database_catalog_rows[0]
             database_native.update({
                 'default_character_set': charset,
                 'default_collation': collation,
                 'linger_seconds': linger,
+                'description': comment,
                 'default_sql_security': (
                     None if sql_security is None else
                     'DEFINER' if bool(sql_security) else 'INVOKER'

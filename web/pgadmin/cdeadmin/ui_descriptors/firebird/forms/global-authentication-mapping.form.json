@@ -135,6 +135,15 @@
       "control": "text",
       "required": false,
       "help": "Empty preserves the original source name. Do not enter *."
+    },
+    {
+      "field_id": "description",
+      "label": "Comment",
+      "tab": "General",
+      "control": "text",
+      "required": false,
+      "help": "Stored with the object (COMMENT ON MAPPING). Empty removes the comment.",
+      "record_key": "description"
     }
   ],
   "notes": "Firebird global-authentication-mapping engine_object form aligned with provider visual_admin contract (owner direction 2026-10-29, ui_unified_design.rst decision 15)."

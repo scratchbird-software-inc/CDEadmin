@@ -22,6 +22,15 @@
       ]
     },
     {
+      "field_id": "description",
+      "label": "Comment",
+      "tab": "General",
+      "control": "text",
+      "required": false,
+      "help": "Stored with the object (COMMENT ON EXCEPTION). Empty removes the comment.",
+      "record_key": "description"
+    },
+    {
       "field_id": "message",
       "label": "Exception message",
       "tab": "General",

@@ -38,3 +38,24 @@ def test_table_alter_field_has_no_default_so_unrelated_alters_do_not_clear_it():
         made.append(item); return item
     tables.fields(field, False)
     assert 'default' not in [m for m in made if m['field_id'] == 'description'][0]
+
+
+def test_generic_kinds_compile_comment_on_statements_and_clear_with_empty_text():
+    from pgadmin.cdeadmin.providers.firebird import comments
+    assert comments.statement('view', 'V', 'x') == 'COMMENT ON VIEW "V" IS \'x\''
+    assert comments.statement('trigger', 'T', '') == 'COMMENT ON TRIGGER "T" IS NULL'
+    for kind in ('procedure', 'function', 'index', 'exception'):
+        assert comments.statement(kind, 'N', None).startswith('COMMENT ON ' + kind.upper())
+
+
+def test_other_modules_append_the_comment_after_the_object_change():
+    from pgadmin.cdeadmin.providers.firebird import character_metadata, external_functions, mappings, packages
+    assert character_metadata.compile_operation('character-set', 'alter', {'default_collation': 'ASCII', 'description': 'd'},
+                                                {'display_name': 'ASCII'})[1] == 'COMMENT ON CHARACTER SET "ASCII" IS \'d\''
+    assert external_functions.compile_operation('alter', {'alter_target': 'BOTH', 'entrypoint': 'e', 'module_name': 'm',
+                                                          'description': 'd'}, {'display_name': 'F'})[-1].startswith('COMMENT ON FUNCTION')
+    draft = {'using_mode': 'PLUGIN', 'plugin': 'Srp', 'from_type': 'USER', 'from_name': 'u', 'to_type': 'USER'}
+    assert mappings.compile_mapping('authentication-mapping', 'alter', {**draft, 'description': 'd'},
+                                    {'display_name': 'M'})[-1].startswith('COMMENT ON MAPPING')
+    assert len(mappings.compile_mapping('authentication-mapping', 'alter', draft, {'display_name': 'M'})) == 1
+    assert packages.compile_operation('alter', {'header': 'BEGIN END', 'description': 'd'}, {'resource_kind': 'package', 'display_name': 'P'})[-1].startswith('COMMENT ON PACKAGE')

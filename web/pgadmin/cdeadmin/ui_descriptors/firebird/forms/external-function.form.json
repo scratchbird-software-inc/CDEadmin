@@ -44,9 +44,7 @@
       "tab": "General",
       "control": "text",
       "required": false,
-      "modes": [
-        "create"
-      ]
+      "record_key": "description"
     },
     {
       "field_id": "alter_target",

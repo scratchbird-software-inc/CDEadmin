@@ -29,6 +29,15 @@
       "initial_value_path": [
         "default_collation"
       ]
+    },
+    {
+      "field_id": "description",
+      "label": "Comment",
+      "tab": "General",
+      "control": "text",
+      "required": false,
+      "help": "Stored with the object (COMMENT ON CHARACTER SET). Empty removes the comment.",
+      "record_key": "description"
     }
   ],
   "notes": "Firebird character-set engine_object form aligned with provider visual_admin contract (owner direction 2026-10-29, ui_unified_design.rst decision 15)."

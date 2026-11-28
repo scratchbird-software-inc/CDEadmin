@@ -19,6 +19,15 @@
       "required": true
     },
     {
+      "field_id": "description",
+      "label": "Comment",
+      "tab": "General",
+      "control": "text",
+      "required": false,
+      "help": "Stored with the object (COMMENT ON TRIGGER). Empty removes the comment.",
+      "record_key": "description"
+    },
+    {
       "field_id": "table",
       "label": "Table",
       "tab": "General",

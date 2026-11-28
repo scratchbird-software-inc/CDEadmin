@@ -76,7 +76,7 @@ def compile_operation(kind, operation, draft, target=None):
                    'accent_sensitivity', 'specific_attributes', 'description'}
     else:
         allowed = {'comment': {'description'}, 'drop': {'confirmation'},
-                   'alter': {'default_collation'}}[operation]
+                   'alter': {'default_collation', 'description'}}[operation]
     if set(draft) - allowed:
         raise RelationalClientError('Unknown character metadata form fields')
     name = (draft.get('name') if operation == 'create' else
@@ -92,8 +92,12 @@ def compile_operation(kind, operation, draft, target=None):
             raise RelationalClientError('Confirm the exact collation name')
         return ['DROP ' + object_sql]
     if operation == 'alter':
-        return ['ALTER ' + object_sql + ' SET DEFAULT COLLATION ' +
-                identifier(draft.get('default_collation'))]
+        statements = ['ALTER ' + object_sql + ' SET DEFAULT COLLATION ' +
+                      identifier(draft.get('default_collation'))]
+        if 'description' in draft:
+            statements.extend(compile_operation(kind, 'comment', {'description': draft['description']},
+                                                {'display_name': name}))
+        return statements
     source = 'CREATE ' + object_sql + ' FOR ' + identifier(
         draft.get('character_set'))
     mode = draft.get('source_mode', 'EXISTING')
@@ -190,7 +194,10 @@ def form(kind, operation, field):
                            'Changes the default in this database; does not '
                            'change existing column definitions.'),
                    'initial_value_path': ['default_collation'],
-                   'submit_unchanged': True}]
+                   'submit_unchanged': True},
+                  # Not submitted unless edited, so changing the collation does not clear the comment.
+                  {**field('description', 'Comment', 'multiline', False, 'Empty removes the comment.'),
+                   'initial_value_path': ['description']}]
     elif operation == 'comment':
         fields = [{**field('description', 'Comment', 'multiline', False,
                            'Empty removes the comment.', ''),

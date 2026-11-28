@@ -43,8 +43,9 @@ def test_a_firebird_package_is_altered_by_header_and_sql_security_together():
     alter = fields('firebird', 'package', 'alter')
     assert alter['header']['submit_unchanged'] is True and alter['sql_security']['submit_unchanged'] is True
     assert alter['header']['record_key'] == 'header_source'
-    # the body and the comment are separate provider operations, not part of an alter
-    assert 'package_body' not in alter and 'description' not in alter
+    # the body is a separate provider operation; the comment is part of an alter but never submitted unless edited
+    assert 'package_body' not in alter and 'description' in alter
+    assert not alter['description'].get('submit_unchanged')
     create = fields('firebird', 'package', 'create')
     assert create['package_body']['backend_field_id'] == 'body'
     # parameters belong to procedures and functions, never to a package

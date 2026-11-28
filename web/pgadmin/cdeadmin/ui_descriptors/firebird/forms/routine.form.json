@@ -60,15 +60,9 @@
       "tab": "General",
       "control": "text",
       "required": false,
-      "help": "Empty removes the comment.",
+      "help": "Stored with the object (COMMENT ON). Empty removes the comment.",
       "group": "Package",
-      "visible_when": {
-        "field": "variant",
-        "equals": "package"
-      },
-      "modes": [
-        "create"
-      ]
+      "record_key": "description"
     },
     {
       "field_id": "parameters",

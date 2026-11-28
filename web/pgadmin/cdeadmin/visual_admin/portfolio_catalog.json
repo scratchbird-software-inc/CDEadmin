@@ -174,7 +174,8 @@
         {"field_id": "default_charset", "label": "Default character set", "control": "text", "required": false, "max_length": 63},
         {"field_id": "linger_seconds", "label": "Linger time in seconds", "control": "number", "required": false, "minimum": 0, "maximum": 2147483647},
         {"field_id": "drop_linger", "label": "Drop the configured linger time", "control": "boolean", "required": false, "default": false},
-        {"field_id": "default_sql_security", "label": "Default SQL security", "control": "select", "required": false, "options": [{"value": "DEFINER", "label": "Definer"}, {"value": "INVOKER", "label": "Invoker"}]}
+        {"field_id": "default_sql_security", "label": "Default SQL security", "control": "select", "required": false, "options": [{"value": "DEFINER", "label": "Definer"}, {"value": "INVOKER", "label": "Invoker"}]},
+        {"field_id": "description", "label": "Comment", "control": "text", "required": false, "max_length": 32767}
       ]
     },
     "firebird_database_drop": {

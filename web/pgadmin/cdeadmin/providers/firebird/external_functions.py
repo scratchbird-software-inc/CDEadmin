@@ -69,7 +69,7 @@ def compile_operation(operation, draft, target=None):
         'create': {'name', 'arguments', 'return_mode', 'return_parameter',
                    'return_mechanism', 'entrypoint', 'module_name',
                    'description'} | {'return_' + key for key in TYPE_KEYS},
-        'alter': {'alter_target', 'entrypoint', 'module_name'},
+        'alter': {'alter_target', 'entrypoint', 'module_name', 'description'},
         'comment': {'description'}, 'drop': {'confirmation'},
     }[operation]
     if set(draft) - allowed:
@@ -97,6 +97,8 @@ def compile_operation(operation, draft, target=None):
                     draft.get(key), clause)
             elif draft.get(key) not in (None, ''):
                 raise RelationalClientError('UDF alteration fields conflict')
+        if 'description' in draft:
+            return [source] + compile_operation('comment', {'description': draft['description']}, target)
         return [source]
     arguments = draft.get('arguments', [])
     if not isinstance(arguments, list) or len(arguments) > 15:
@@ -253,6 +255,10 @@ def form(operation, field):
             fields.append(item)
         if operation == 'create':
             fields.append(field('description', 'Comment', 'multiline'))
+        else:
+            # Not submitted unless edited, so changing the binding does not clear the comment.
+            fields.append({**field('description', 'Comment', 'multiline', False, 'Empty removes the comment.'),
+                           'initial_value_path': ['description']})
     return {'form_id': 'firebird.external-function.' + operation,
             'title': operation.title() + ' legacy external function',
             'fields': fields}

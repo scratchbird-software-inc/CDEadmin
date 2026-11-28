@@ -109,8 +109,9 @@ def test_forms_have_exact_task_identity_and_no_compound_mutation(operation):
     assert form['form_id'] == 'firebird.package.' + operation
     assert len(fields) == len(form['fields'])
     if operation == 'alter':
-        assert set(fields) == {'header', 'sql_security'}
+        assert set(fields) == {'header', 'sql_security', 'description'}
         assert 'marked invalid' in fields['header']['help']
+        assert not fields['description'].get('submit_unchanged') and 'default' not in fields['description']
     if operation == 'create':
         assert fields['body']['required'] is False
     if operation in {'create_body', 'replace_body'}:

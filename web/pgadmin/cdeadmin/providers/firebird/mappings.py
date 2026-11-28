@@ -106,8 +106,13 @@ def compile_mapping(kind, operation, draft, target=None):
         destination += ' ' + identifier(draft['to_name'])
     verb = {'create': 'CREATE', 'alter': 'ALTER',
             'create_or_alter': 'CREATE OR ALTER'}[operation]
-    return [f'{verb} {object_sql} USING {using} FROM {source} '
-            f'TO {destination}']
+    statements = [f'{verb} {object_sql} USING {using} FROM {source} '
+                  f'TO {destination}']
+    if operation == 'alter' and 'description' in draft or (
+            operation != 'alter' and draft.get('description') not in (None, '')):
+        statements.extend(compile_mapping(kind, 'comment', {'description': draft['description']},
+                                          {'display_name': name}))
+    return statements
 
 
 def form(kind, operation, field):
@@ -176,6 +181,10 @@ def form(kind, operation, field):
                 item['initial_value_path'] = [
                     'mapping_draft', item['field_id']]
                 item['submit_unchanged'] = True
+        # Not submitted when unedited on alter, so changing the mapping does not clear the comment.
+        fields.append({**field('description', 'Comment', 'multiline', False,
+                               'Empty removes the comment.', '' if operation != 'alter' else None),
+                       **({'initial_value_path': ['description']} if operation == 'alter' else {})})
     return {'form_id': f'firebird.{kind}.{operation}',
             'title': operation.replace('_', ' ').title() + ' ' + (
                 'global mapping' if kind == KINDS[1] else 'local mapping'),
