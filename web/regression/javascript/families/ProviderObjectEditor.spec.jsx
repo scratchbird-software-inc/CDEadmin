@@ -8,7 +8,8 @@ import {loadEngineBundle} from './familyFixtures';
 
 jest.mock('sources/api_instance', () => () => ({
   get: jest.fn(async (url) => ({data: {success: 1, data: {__url: url}}})),
-  post: jest.fn(async () => ({data: {success: 1, data: {}}})),
+  post: jest.fn(async (url, payload) => (globalThis.__postOverride ?
+    globalThis.__postOverride(url, payload) : {data: {success: 1, data: {}}})),
 }));
 
 const serverData = {_type: 'server', _id: 7, cde_endpoint: true, cde_engine_id: 'firebird', cde_profile_id: 'firebird-native',
@@ -143,6 +144,27 @@ describe('family editor tree glue', () => {
       expect.objectContaining({id: panel, title: 'Edit — ORDERS'}), 'id-main', 'middle');
     expect(await tryOpenFamilyEditor({...tableData, cde_resource_kind: 'service-operation'}, 'table')).toBe(false);
     expect(await tryOpenFamilyEditor({_type: 'server'}, 'server')).toBe(false);
+  });
+
+  it('tells the user and refreshes the tree instead of opening an editor on an object that no longer exists', async () => {
+    await primeBundle('firebird');
+    pgAdmin.Browser.notifier.alert = jest.fn();
+    pgAdmin.Browser.Events = {trigger: jest.fn()};
+    const actions = [];
+    globalThis.__postOverride = async (url, payload) => {
+      actions.push(payload.action);
+      if(payload.action === 'resource_inspect') throw new Error('gone');
+      return {data: {success: 1, data: {generation: 'g1'}}};
+    };
+    try {
+      expect(await tryOpenFamilyEditor(tableData, 'table')).toBeNull();
+    } finally {
+      delete globalThis.__postOverride;
+    }
+    expect(actions).toEqual(['resource_inspect', 'resource_page', 'resource_refresh']);
+    expect(pgAdmin.Browser.docker.default_workspace.openTab).not.toHaveBeenCalled();
+    expect(pgAdmin.Browser.notifier.alert).toHaveBeenCalledWith('Object not found', expect.stringContaining('ORDERS'));
+    expect(pgAdmin.Browser.Events.trigger).toHaveBeenCalledWith('pgadmin:browser:tree:refresh', 'server', expect.anything());
   });
 
   it('never opens a Server-family form for an inventory resource: it edits the registration', async () => {

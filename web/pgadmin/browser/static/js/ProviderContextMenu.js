@@ -877,6 +877,8 @@ export async function openProviderObject(itemData, item) {
   // provider workspace remains the fallback until every kind has an editor.
   const opened = await tryOpenFamilyEditor(itemData, item);
   if (opened) return opened;
+  // null: the object no longer exists and the user was told; do not fall through to other surfaces.
+  if (opened === null) return false;
   const inspected = await tryOpenFamilyEditor(itemData, item, {mode: 'inspect'});
   if (inspected) return inspected;
   const menu = providerContextMenuItems(itemData, item)?.find(

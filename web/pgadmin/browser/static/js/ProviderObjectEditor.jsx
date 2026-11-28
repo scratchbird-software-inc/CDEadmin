@@ -202,6 +202,45 @@ function refreshNode(item, {parent=false, openIfClosed=false}={}) {
   pgAdmin.Browser.Events?.trigger?.('pgadmin:browser:tree:refresh', target, {openIfClosed});
 }
 
+/**
+ * Check that a tree object still exists before anything opens on it. The tree is a snapshot, so an object dropped or
+ * renamed elsewhere stays listed until refreshed; opening it then failed with a generic provider error. When the
+ * provider cannot read the object, tell the user plainly and refresh the owning group so the tree shows the finding.
+ * Resolves true when the object is present.
+ */
+export async function confirmResourceExists(context, itemData, item) {
+  if(itemData?._type !== 'cde_resource' || !itemData.cde_resource_id) return true;
+  const serverNode = pgAdmin.Browser.Nodes.server;
+  const targetId = resolveDatabaseTargetId(itemData, item);
+  const endpointUrl = providerEndpointUrl(serverNode, context.endpoint.item, context.endpoint.data, targetId);
+  const onAuthRequired = () => promptEndpointVerification(context.endpoint.item, targetId);
+  const post = makePost(context.api, endpointUrl, targetId, {onAuthRequired});
+  try {
+    const found = await post({action: 'resource_inspect', request: {resource_id: itemData.cde_resource_id}});
+    if(found) return true;
+  } catch {
+    // Fall through: an unreadable object is reported below.
+  }
+  const name = itemData.label || itemData._label || itemData.cde_resource_id;
+  // The server keeps the catalog listing until it is told to reload it, so refreshing the tree alone would list the
+  // missing object again: invalidate the server's listing first.
+  try {
+    const page = await post({action: 'resource_page', request: {}});
+    if(page?.generation) {
+      await post({action: 'resource_refresh', request: {generation: page.generation,
+        ...(targetId ? {database_target_id: targetId} : {})}});
+    }
+  } catch {
+    // The tree still refreshes below; the dialog already explains the object is gone.
+  }
+  pgAdmin.Browser.notifier.alert(gettext('Object not found'), gettext(
+    '%s "%s" no longer exists in the database, or it can no longer be read. It may have been dropped or renamed ' +
+    'by another session. The tree has been refreshed to show what is there now.',
+    itemData.cde_resource_kind, name));
+  refreshNode(item, {parent: true});
+  return false;
+}
+
 function hasProjectShellMounted() {
   return typeof document !== 'undefined' &&
     Boolean(document.querySelector('[data-cdeadmin-qa-key="project-shell-backdrop"]'));
@@ -320,6 +359,8 @@ export async function tryOpenFamilyEditor(itemData, item, {mode='alter'}={}) {
     return false;
   }
   if(!nodeEditorAvailable(bundle, itemData.cde_resource_kind, itemData, mode)) return false;
+  // The editor is claimed (not handed to the legacy workspace) even when the object turned out to be gone.
+  if(!(await confirmResourceExists(context, itemData, item))) return null;
   return openEditorPanel({context, itemData, item, resourceKind: itemData.cde_resource_kind,
     resourceId: itemData.cde_resource_id, mode, displayName: itemData.label || itemData._label});
 }
@@ -352,6 +393,7 @@ export function openFamilyDrop(itemData, item) {
     mount.remove();
   };
   const run = async () => {
+    if(!(await confirmResourceExists(context, itemData, item))) { close(); return; }
     const [target, bundle, nativeForms] = await Promise.all([
       operationTarget(post, itemData),
       descriptorClient(context.api).bundle(context.engine, {version: context.version}).catch(() => null),
@@ -408,6 +450,7 @@ export function openDescriptorOperation(itemData, item, operation) {
     mount.remove();
   };
   const run = async () => {
+    if(itemData._type === 'cde_resource' && !(await confirmResourceExists(context, itemData, item))) { close(); return; }
     // Reference pickers and dialect lists need the same option context the
     // object editor builds; without it every picker in the dialog was empty.
     const [target, bundle, resources] = await Promise.all([
