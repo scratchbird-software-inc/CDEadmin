@@ -35,6 +35,29 @@ a client library alone is insufficient. Select the owned runtime root through
 loader diagnostics, OS permissions, quarantine/signing and architecture issues
 must be tested on their actual host; Linux evidence does not establish them.
 
+Running the Firebird test suite
+-------------------------------
+
+The Firebird pytest files create real embedded databases and need the same
+runtime selection as the application. Run them from the repository root with
+``FIREBIRD``, ``LD_LIBRARY_PATH`` (``DYLD_LIBRARY_PATH`` on macOS, ``PATH`` on
+Windows) and ``CDEADMIN_FIREBIRD_CLIENT_LIBRARY`` selecting one complete
+Firebird 5.0.4 runtime::
+
+    R=/path/to/firebird-5.0.4
+    export FIREBIRD=$R LD_LIBRARY_PATH=$R/lib \
+        CDEADMIN_FIREBIRD_CLIENT_LIBRARY=$R/lib/libfbclient.so.5.0.4
+    python -m pytest tools/tests/test_firebird*.py \
+        tools/tests/test_ui_descriptor_security_firebird_live.py
+
+Without them the embedded attachment fails (status code 335544375), and a full
+run reports well over a hundred failures and errors across the embedded
+boundary, route isolation, query limit, failed-query cleanup, limbo, external
+data source pool and service-user files. Those are environment failures, not
+product defects. With a complete runtime the Firebird files pass (11,364 passed,
+1 skipped on Linux x86-64, 2026-11-28). Do not read failures from a run made
+without the runtime selected as evidence about the provider.
+
 Portable native driver gate
 ---------------------------
 
