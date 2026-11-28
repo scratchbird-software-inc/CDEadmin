@@ -39,7 +39,14 @@ Running the Firebird test suite
 -------------------------------
 
 The Firebird pytest files create real embedded databases and need the same
-runtime selection as the application. Run them from the repository root with
+runtime selection as the application. On Linux the reference runtime installs
+itself: ``python tools/development/firebird_runtime.py`` extracts Firebird 5.0.4
+from the official image into ``.devstate/firebird-runtime/5.0.4`` (ignored by
+Git), checks its pinned client-library hash and proves it with an embedded
+database; ``eval "$(python tools/development/firebird_runtime.py --env)"``
+exports the variables below. Docker is needed once, for the extraction.
+Windows and macOS use the vendor distribution instead. Run the tests from the
+repository root with
 ``FIREBIRD``, ``LD_LIBRARY_PATH`` (``DYLD_LIBRARY_PATH`` on macOS, ``PATH`` on
 Windows) and ``CDEADMIN_FIREBIRD_CLIENT_LIBRARY`` selecting one complete
 Firebird 5.0.4 runtime::
