@@ -157,8 +157,11 @@ class ContextMenuTests(unittest.TestCase):
         self.assertEqual([], resource_group_context_actions(
             profile('firebird'), 'table', catalog, system=True))
         catalog['objects'][0]['operations'][0]['native_supported'] = False
-        self.assertEqual([], resource_group_context_actions(
-            profile('firebird'), 'table', catalog))
+        # Without creation the group still offers Refresh, which reloads the server's cached listing.
+        remaining = resource_group_context_actions(
+            profile('firebird'), 'table', catalog, database_target_id='db1')
+        self.assertEqual(['refresh_listing'], [a['handler'] for a in remaining])
+        self.assertEqual({'database_target_id': 'db1'}, remaining[0]['arguments'])
 
     def test_object_labels_identify_target_and_create_stays_on_group(self):
         catalog = {'objects': [{'resource_kind': 'table', 'title': 'Table',

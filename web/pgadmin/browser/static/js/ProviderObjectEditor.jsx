@@ -241,6 +241,33 @@ export async function confirmResourceExists(context, itemData, item) {
   return false;
 }
 
+/**
+ * Reload a branch from the database: the server keeps the catalog listing it last read, so objects changed outside
+ * this session stay listed (or unlisted) until it is told to reload. Then refresh the tree below the node.
+ */
+export async function refreshProviderListing(itemData, item) {
+  const context = treeContext(itemData, item);
+  if(!context) return false;
+  const serverNode = pgAdmin.Browser.Nodes.server;
+  const targetId = resolveDatabaseTargetId(itemData, item);
+  const endpointUrl = providerEndpointUrl(serverNode, context.endpoint.item, context.endpoint.data, targetId);
+  const onAuthRequired = () => promptEndpointVerification(context.endpoint.item, targetId);
+  const post = makePost(context.api, endpointUrl, targetId, {onAuthRequired});
+  try {
+    const page = await post({action: 'resource_page', request: {}});
+    if(page?.generation) {
+      await post({action: 'resource_refresh', request: {generation: page.generation,
+        ...(targetId ? {database_target_id: targetId} : {})}});
+    }
+  } catch(error) {
+    pgAdmin.Browser.notifier.error(gettext('The listing could not be reloaded: %s', error?.message || error));
+    return false;
+  }
+  // A leaf object refreshes its owning group; groups and databases refresh themselves.
+  refreshNode(item, {});
+  return true;
+}
+
 function hasProjectShellMounted() {
   return typeof document !== 'undefined' &&
     Boolean(document.querySelector('[data-cdeadmin-qa-key="project-shell-backdrop"]'));

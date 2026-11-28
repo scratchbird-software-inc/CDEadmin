@@ -240,6 +240,8 @@ def test_new_member_uses_parent_header_not_standalone_creation(kind):
     actions = resource_group_context_actions(
         {'engine_id': 'firebird'}, kind, menu_catalog(),
         database_target_id='owned-db', parent_resource=parent)
+    # The group also offers Refresh; creation itself is the one package-header task.
+    actions = [a for a in actions if a['handler'] != 'refresh_listing']
     assert len(actions) == 1
     assert actions[0]['arguments'] == {
         'resource_id': 'pkg-id', 'resource_kind': 'package',

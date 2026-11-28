@@ -49,6 +49,8 @@ _HANDLERS = frozenset({
     'open_firebird_docker',
     'open_firebird_dashboard_editor',
     'refresh_node',
+    # Reload the server's cached catalog listing for the node's database, then the tree.
+    'refresh_listing',
     # Inherited PostgreSQL utilities (backup, restore, import/export, psql)
     # opened from a provider-tree node; arguments.tool names the utility.
     'open_inherited_tool',
@@ -1227,6 +1229,7 @@ def database_target_context_actions(
                 macro=mutation != 'destructive',
             ))
     actions.extend(_to_diagram(engine_id, 'database', base))
+    actions.extend(_refresh_listing(engine_id, 'database', target_id))
     return actions
 
 
@@ -1244,10 +1247,34 @@ def _to_diagram(engine_id, scope, base):
         mutation='none', arguments=dict(base))]
 
 
+def _refresh_listing(engine_id, scope, database_target_id=None):
+    """Reload the cached catalog listing; the tree lists what the server last read."""
+    return [_action(
+        f'{scope}.{engine_id}.refresh_listing', 'Refresh', 'refresh_listing',
+        icon='action.refresh', group='information', priority=95,
+        description='Reload this branch from the database.',
+        arguments={'database_target_id': database_target_id}
+        if database_target_id else {},
+    )]
+
+
 def resource_group_context_actions(profile, resource_kind, visual_catalog,
                                    *, database_target_id=None,
                                    parent_resource=None, system=False):
     """Creation belongs to a presentation group, never a fabricated object."""
+    actions = _resource_group_creation_actions(
+        profile, resource_kind, visual_catalog,
+        database_target_id=database_target_id,
+        parent_resource=parent_resource, system=system)
+    engine_id = str(profile.get('engine_id') or '').strip()
+    if system or not engine_id:
+        return actions
+    return actions + _refresh_listing(engine_id, 'resource_group', database_target_id)
+
+
+def _resource_group_creation_actions(profile, resource_kind, visual_catalog,
+                                     *, database_target_id=None,
+                                     parent_resource=None, system=False):
     if system:
         return []
     engine_id = str(profile.get('engine_id') or '').strip()

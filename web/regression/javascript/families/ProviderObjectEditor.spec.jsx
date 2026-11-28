@@ -1,7 +1,7 @@
 import pgAdmin from 'sources/pgadmin';
 import {providerTreeContextActions} from 'pgbrowser/ProviderContextMenu';
 import {
-  familyEditorContextActions, operationTarget, providerEndpointUrl, tryOpenFamilyEditor,
+  familyEditorContextActions, operationTarget, providerEndpointUrl, refreshProviderListing, tryOpenFamilyEditor,
 } from 'pgbrowser/ProviderObjectEditor';
 import {descriptorClient, resetDescriptorClient} from '../../../pgadmin/static/js/cdeadmin_ui/objects';
 import {loadEngineBundle} from './familyFixtures';
@@ -164,6 +164,24 @@ describe('family editor tree glue', () => {
     expect(actions).toEqual(['resource_inspect', 'resource_page', 'resource_refresh']);
     expect(pgAdmin.Browser.docker.default_workspace.openTab).not.toHaveBeenCalled();
     expect(pgAdmin.Browser.notifier.alert).toHaveBeenCalledWith('Object not found', expect.stringContaining('ORDERS'));
+    expect(pgAdmin.Browser.Events.trigger).toHaveBeenCalledWith('pgadmin:browser:tree:refresh', 'server', expect.anything());
+  });
+
+  it('Refresh reloads the server listing for the database, then the tree below the node', async () => {
+    await primeBundle('firebird');
+    pgAdmin.Browser.Events = {trigger: jest.fn()};
+    const sent = [];
+    globalThis.__postOverride = async (url, payload) => {
+      sent.push([payload.action, payload.request]);
+      return {data: {success: 1, data: {generation: 'g7'}}};
+    };
+    try {
+      expect(await refreshProviderListing(tableData, 'table')).toBe(true);
+    } finally {
+      delete globalThis.__postOverride;
+    }
+    expect(sent.map((entry) => entry[0])).toEqual(['resource_page', 'resource_refresh']);
+    expect(sent[1][1]).toEqual({generation: 'g7', database_target_id: 'db-1'});
     expect(pgAdmin.Browser.Events.trigger).toHaveBeenCalledWith('pgadmin:browser:tree:refresh', 'server', expect.anything());
   });
 
