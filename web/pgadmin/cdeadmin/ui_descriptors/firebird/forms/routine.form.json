@@ -65,7 +65,10 @@
       "visible_when": {
         "field": "variant",
         "equals": "package"
-      }
+      },
+      "modes": [
+        "create"
+      ]
     },
     {
       "field_id": "parameters",
@@ -92,6 +95,13 @@
       "record_filter": {
         "key": "mode",
         "equals": "input"
+      },
+      "visible_when": {
+        "field": "variant",
+        "in": [
+          "procedure",
+          "function"
+        ]
       }
     },
     {
@@ -119,6 +129,10 @@
       "record_filter": {
         "key": "mode",
         "equals": "output"
+      },
+      "visible_when": {
+        "field": "variant",
+        "equals": "procedure"
       }
     },
     {
@@ -130,7 +144,33 @@
       "required": true,
       "help": "Enter only the procedure body, not a CREATE command.",
       "record_key": "metadata_source",
-      "record_pattern": "^\\s*(?:AS\\s+)?(.*)$"
+      "record_pattern": "^\\s*(?:AS\\s+)?(.*)$",
+      "visible_when": {
+        "field": "variant",
+        "in": [
+          "procedure",
+          "function"
+        ]
+      }
+    },
+    {
+      "field_id": "package_body",
+      "label": "Package body",
+      "tab": "Definition",
+      "control": "code",
+      "language": "sql",
+      "required": false,
+      "help": "Complete BEGIN ... END package body, including private declarations and routine implementations. Leave empty to create only the header. An existing body is changed with Recreate package body.",
+      "group": "Package",
+      "backend_field_id": "body",
+      "record_key": "body_source",
+      "modes": [
+        "create"
+      ],
+      "visible_when": {
+        "field": "variant",
+        "equals": "package"
+      }
     },
     {
       "field_id": "header",
@@ -144,7 +184,9 @@
       "visible_when": {
         "field": "variant",
         "equals": "package"
-      }
+      },
+      "record_key": "header_source",
+      "submit_unchanged": true
     },
     {
       "field_id": "sql_security",
@@ -172,7 +214,9 @@
       "visible_when": {
         "field": "variant",
         "equals": "package"
-      }
+      },
+      "record_key": "package_sql_security",
+      "submit_unchanged": true
     }
   ],
   "notes": "Drafted by tools/draft_ui_descriptors.py from the provider's effective create/alter forms; field ids, options and visibility are the provider's own. Review tab placement, finish typing any keyvalue field listed under gaps, split combined constraint grids, then set status complete after a verified round trip. Round-tripped against Firebird 5.0.3 by tools/tests/test_ui_descriptor_roundtrip_firebird.py (create, re-inspect pre-fill, alter)."

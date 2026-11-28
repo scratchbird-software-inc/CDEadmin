@@ -351,7 +351,9 @@ export function initialDraft(form, {mode='create', record={}}={}) {
     for(const field of tab.fields) {
       if(field.modes && !field.modes.includes(mode)) continue;
       const backendId = field.backend_field_id || field.field_id;
-      let existing = recordValue(field, record);
+      // `record_derive` reads the state of an existing object; a new object has none, so its own default stands
+      // (MariaDB's new-user form preselected "Unchanged", which the provider refuses on create).
+      let existing = (mode === 'create' && field.record_derive) ? undefined : recordValue(field, record);
       if(existing === undefined) existing = readDotted(record, backendId);
       const smartDefault = resolveSmartDefault(field);
       if(existing !== undefined && !(existing === '' && smartDefault !== undefined)) {
@@ -557,7 +559,8 @@ export function toBackendDraft(form, draft, {mode='create', baseline=null}={}) {
         }
         continue;
       }
-      if(mode === 'alter' && baseline && JSON.stringify(value ?? null) === JSON.stringify(baseline[field.field_id] ?? null)) {
+      if(mode === 'alter' && baseline && !field.submit_unchanged &&
+          JSON.stringify(value ?? null) === JSON.stringify(baseline[field.field_id] ?? null)) {
         continue; // unchanged fields are not part of the ALTER set, required or not (the target names the object)
       }
       const target = field.backend_field_id || field.field_id;

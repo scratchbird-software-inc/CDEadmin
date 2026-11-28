@@ -37,3 +37,15 @@ def test_a_mariadb_role_form_has_no_host():
 def test_sqlite_and_duckdb_column_creation_does_not_offer_unique():
     for engine in ('sqlite', 'duckdb'):
         assert 'unique' not in fields(engine, 'column', 'create')
+
+
+def test_a_firebird_package_is_altered_by_header_and_sql_security_together():
+    alter = fields('firebird', 'package', 'alter')
+    assert alter['header']['submit_unchanged'] is True and alter['sql_security']['submit_unchanged'] is True
+    assert alter['header']['record_key'] == 'header_source'
+    # the body and the comment are separate provider operations, not part of an alter
+    assert 'package_body' not in alter and 'description' not in alter
+    create = fields('firebird', 'package', 'create')
+    assert create['package_body']['backend_field_id'] == 'body'
+    # parameters belong to procedures and functions, never to a package
+    assert create['parameters']['visible_when']['in'] == ['procedure', 'function']

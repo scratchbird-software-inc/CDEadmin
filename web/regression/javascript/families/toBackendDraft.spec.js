@@ -20,3 +20,29 @@ describe('toBackendDraft merges kind-split lists', () => {
     expect(out.constraints[2]).toMatchObject({columns: ['OWNER'], references_table: 'T'});
   });
 });
+
+describe('initialDraft in create mode', () => {
+  const {initialDraft} = require('../../../pgadmin/static/js/cdeadmin_ui/objects/descriptors');
+  const field = {field_id: 'authentication_mode', control: 'select', default: 'PASSWORD',
+    options: [{value: 'UNCHANGED'}, {value: 'PASSWORD'}], record_derive: {cases: [], default: 'UNCHANGED'}};
+  const form = {tabs: [{fields: [field]}]};
+  it('uses the field default, not the value derived from an existing record', () => {
+    expect(initialDraft(form, {mode: 'create'}).authentication_mode).toBe('PASSWORD');
+  });
+  it('still derives the value from the inspected record when altering', () => {
+    expect(initialDraft(form, {mode: 'alter', record: {}}).authentication_mode).toBe('UNCHANGED');
+  });
+});
+
+describe('submit_unchanged in alter mode', () => {
+  const {toBackendDraft: build} = require('../../../pgadmin/static/js/cdeadmin_ui/objects/descriptors');
+  const form = {tabs: [{fields: [{field_id: 'header', control: 'code'},
+    {field_id: 'sql_security', control: 'select', submit_unchanged: true}]}]};
+  it('sends a field flagged submit_unchanged with the changed ones, and leaves other unchanged fields out', () => {
+    const baseline = {header: 'H', sql_security: 'INHERIT'};
+    expect(build(form, {header: 'H2', sql_security: 'INHERIT'}, {mode: 'alter', baseline}))
+      .toEqual({header: 'H2', sql_security: 'INHERIT'});
+    expect(build(form, {header: 'H', sql_security: 'INVOKER'}, {mode: 'alter', baseline}))
+      .toEqual({sql_security: 'INVOKER'});
+  });
+});

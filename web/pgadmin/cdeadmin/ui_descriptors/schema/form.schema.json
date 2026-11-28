@@ -391,6 +391,10 @@
           "type": "boolean",
           "description": "Pre-fill as true when the record value is non-zero/non-empty (e.g. primary_key_position)"
         },
+        "submit_unchanged": {
+          "type": "boolean",
+          "description": "In alter mode the field is sent even when it is unchanged, for a provider operation that replaces a whole definition and needs its parts together (a Firebird package header with its SQL SECURITY)"
+        },
         "item_kind": {
           "enum": [
             "record",
