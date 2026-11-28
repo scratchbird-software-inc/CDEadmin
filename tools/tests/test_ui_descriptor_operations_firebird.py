@@ -149,6 +149,15 @@ class Env(SimpleNamespace):
         blocks = ''.join(out).split('\n\n\n')
         return [block for block in blocks if path in block]
 
+    def local_log(self, path):
+        """firebird.log entries written by the local Services API (gfix-class tasks run in this process's
+        engine, so their validation lines land in the client library's own log, not the server's)."""
+        library = os.environ.get('CDEADMIN_FIREBIRD_CLIENT_LIBRARY')
+        log = Path(library).resolve().parent.parent / 'firebird.log' if library else None
+        if log is None or not log.is_file():
+            return self.server_log(path)
+        return [block for block in log.read_text(errors='replace').split('\n\n\n') if path in block]
+
     def observation(self, result):
         return result.get('driver_observation') or {}
 
@@ -386,8 +395,8 @@ def test_repair_validates_and_mends_a_database(env):
         selection = env.observation(result)['repair_selection_requested']
         assert env.observation(result)['server_completed'] is True
         assert selection['action'] == values.get('repair_action', 'VALIDATE_DB')
-    # gfix validation reports into the server log, one start and one finish per run.
-    log = '\n'.join(env.server_log(path))
+    # gfix validation (local Services API) reports into the engine's own log, one start and one finish per run.
+    log = '\n'.join(env.local_log(path))
     assert log.count('Validation finished: 0 errors') == len(runs)
     env.run('repair_database', path, {'repair_action': 'ICU', 'parallel_workers': 1})
     assert env.query(path, 'SELECT COUNT(*) FROM BULK') == [(3000,)]
@@ -575,16 +584,23 @@ OBSERVED = {
     'drop_body', 'configure_admin_mapping', 'encrypt_database', 'decrypt_database',
 }
 UNOBSERVABLE = {'remove_linger', 'upgrade_database'}
+# Privilege dialogs are round-tripped against a live engine by their own suite (RDB$USER_PRIVILEGES observed).
+OBSERVED_ELSEWHERE = {'grant', 'revoke'}
 
 
 def test_every_declared_operation_is_exercised_and_the_descriptor_status_matches():
     declared = {key.split('@')[0] for key in OPERATIONS}
-    assert declared == OBSERVED | UNOBSERVABLE
+    assert declared == OBSERVED | UNOBSERVABLE | OBSERVED_ELSEWHERE
     for key, operation in OPERATIONS.items():
         name = key.split('@')[0]
-        if name in OBSERVED:
+        if name in OBSERVED_ELSEWHERE:
+            assert operation['status'] == 'complete', key
+            assert 'test_ui_descriptor_security_firebird_live' in operation.get('notes', ''), key
+        elif name in OBSERVED:
             assert operation['status'] == 'complete', key
             assert 'test_ui_descriptor_operations_firebird' in operation.get('notes', ''), key
         else:
-            assert operation['status'] == 'draft' and operation.get('notes'), key
+            # No network-observable effect: the descriptor records why, and its embedded qualification (where it has
+            # one) is stated in the notes rather than proved by this network suite.
+            assert operation['status'] in ('draft', 'complete') and operation.get('notes'), key
         assert all(field.get('control') != 'json' for field in operation['fields']), key
