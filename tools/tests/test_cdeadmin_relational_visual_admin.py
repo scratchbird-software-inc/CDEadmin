@@ -449,7 +449,8 @@ class RelationalVisualAdministrationTests(unittest.TestCase):
                     if administration.dialect.engine_id == 'firebird':
                         if obj['resource_kind'] == 'function':
                             self.assertNotIn('return_parameters', fields)
-                            self.assertTrue(fields['returns']['required'])
+                            # An alter may edit only the comment, so nothing is required there.
+                            self.assertEqual(operation['operation_id'] == 'create', fields['returns']['required'])
                         else:
                             self.assertNotIn('returns', fields)
                             self.assertIn('array_editor',
