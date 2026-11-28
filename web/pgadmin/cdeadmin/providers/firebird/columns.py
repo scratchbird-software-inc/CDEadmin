@@ -14,7 +14,7 @@ from .mappings import identifier, literal
 
 ACTIONS = ('POSITION', 'SET NOT NULL', 'DROP NOT NULL', 'SET DEFAULT',
            'DROP DEFAULT', 'TYPE', 'COMPUTED', 'TYPE COMPUTED',
-           'IDENTITY', 'DROP IDENTITY')
+           'IDENTITY', 'DROP IDENTITY', 'COMMENT')
 TYPES = ('SMALLINT', 'INTEGER', 'BIGINT', 'INT128', 'NUMERIC', 'DECIMAL',
          'FLOAT', 'DOUBLE PRECISION', 'DECFLOAT', 'BOOLEAN', 'DATE', 'TIME',
          'TIMESTAMP', 'CHAR', 'VARCHAR', 'NCHAR', 'NCHAR VARYING',
@@ -53,6 +53,7 @@ def alteration_context(column, relation, *, primary_key=False, array=False):
             allowed.append('TYPE')
         if identity:
             allowed.extend(['IDENTITY', 'DROP IDENTITY'])
+        allowed.append('COMMENT')
     result = {'allowed_actions': [item for item in ACTIONS if item in allowed],
               'primary_key_member': primary_key, 'array': array,
               'relation_type': relation.get('relation_type')}
@@ -177,6 +178,22 @@ def compile_create(draft):
             definition(draft))
 
 
+def comment_statement(table, column, description):
+    """COMMENT ON COLUMN for one column; empty text removes the comment (Firebird stores it as NULL)."""
+    if description is not None and not isinstance(description, str):
+        raise RelationalClientError('A column comment must be text')
+    return ('COMMENT ON COLUMN ' + identifier(table) + '.' + identifier(column) + ' IS ' +
+            ('NULL' if description in (None, '') else literal(description)))
+
+
+def compile_create_statements(draft):
+    """ADD COLUMN, then its comment when one was given."""
+    statements = [compile_create(draft)]
+    if draft.get('description') not in (None, ''):
+        statements.append(comment_statement(draft.get('table'), draft.get('name'), draft['description']))
+    return statements
+
+
 def creation_form(field):
     fields = [field('table', 'Table', 'text', True),
               field('name', 'Column name', 'text', True),
@@ -271,6 +288,8 @@ def creation_form(field):
     constraints.update(json_type='array', array_editor={
         'item_kind': 'object', 'fields': children}, visible_when=stored)
     fields.append(constraints)
+    fields.append(field('description', 'Comment', 'multiline', False,
+                        'Stored with the column (COMMENT ON COLUMN). Empty stores no comment.', ''))
     return {'form_id': 'firebird.column.create',
             'title': 'Create Firebird column', 'fields': fields}
 
@@ -379,6 +398,8 @@ def compile_column(operation, draft, path):
     action = draft.get('action')
     if operation != 'alter' or action not in ACTIONS:
         raise RelationalClientError('Choose a Firebird column alteration')
+    if action == 'COMMENT':
+        return comment_statement(path[0], path[1], draft.get('description', ''))
     if action == 'POSITION':
         clause = 'POSITION ' + integer(draft.get('position'), 1, 32767,
                                        'Column position')
@@ -453,6 +474,9 @@ def form(operation, field):
             item['visible_when'] = {'field_id': 'action', 'in': actions}
             fields.append(item)
 
+        add('description', 'Comment', 'multiline', ['COMMENT'], False, '',
+            help_text='Stored with the column (COMMENT ON COLUMN). Empty removes the comment.')
+        fields[-1]['initial_value_path'] = ['description']
         add('position', 'Position (one-based)', 'number',
             ['POSITION'], True, 1)
         fields[-1]['initial_value_path'] = ['alteration', 'position']

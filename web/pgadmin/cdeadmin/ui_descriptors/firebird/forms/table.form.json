@@ -71,6 +71,15 @@
       }
     },
     {
+      "field_id": "description",
+      "label": "Comment",
+      "tab": "General",
+      "control": "text",
+      "required": false,
+      "help": "Stored with the table (COMMENT ON TABLE). Empty stores no comment.",
+      "record_key": "description"
+    },
+    {
       "field_id": "on_commit",
       "label": "Temporary row retention",
       "tab": "General",
@@ -125,6 +134,13 @@
           "label": "Column name",
           "control": "text",
           "required": true
+        },
+        {
+          "field_id": "description",
+          "label": "Comment",
+          "control": "text",
+          "required": false,
+          "help": "Stored with the column (COMMENT ON COLUMN). A comment on an existing column is changed in the column editor."
         },
         {
           "field_id": "data_type",

@@ -13,8 +13,10 @@ from .mappings import identifier, literal
 
 TABLE_TYPES = ('PERSISTENT', 'GLOBAL TEMPORARY', 'EXTERNAL')
 CREATE_KEYS = ('table_type', 'on_commit', 'external_file', 'sql_security',
-               'publication')
-ALTER_KEYS = ('sql_security', 'publication')
+               'publication', 'description')
+ALTER_KEYS = ('sql_security', 'publication', 'description')
+# RECREATE restores no comments (its warning says so), so it takes the creation keys without the comment.
+RECREATE_KEYS = tuple(key for key in CREATE_KEYS if key != 'description')
 
 
 def warnings(request):
@@ -80,6 +82,20 @@ def create(name, definitions, options):
     return sql
 
 
+def comment_statements(name, description, columns=()):
+    """COMMENT ON TABLE, then COMMENT ON COLUMN for each new column that has one (empty text stores no comment)."""
+    statements = []
+    if description is not None and not isinstance(description, str):
+        raise RelationalClientError('A table comment must be text')
+    if description not in (None, ''):
+        statements.append('COMMENT ON TABLE ' + identifier(name) + ' IS ' + literal(description))
+    from .columns import comment_statement
+    for column in columns or ():
+        if isinstance(column, Mapping) and column.get('description') not in (None, ''):
+            statements.append(comment_statement(name, column.get('name'), column['description']))
+    return statements
+
+
 def alterations(name, changes):
     clauses = []
     security = changes.get('sql_security', 'UNCHANGED')
@@ -94,8 +110,14 @@ def alterations(name, changes):
         raise RelationalClientError('Invalid Firebird publication state')
     if publication != 'UNCHANGED':
         clauses.append(publication + ' PUBLICATION')
-    return ['ALTER TABLE ' + identifier(name) + ' ' + clause
-            for clause in clauses]
+    statements = ['ALTER TABLE ' + identifier(name) + ' ' + clause for clause in clauses]
+    if 'description' in changes:
+        description = changes['description']
+        if description is not None and not isinstance(description, str):
+            raise RelationalClientError('A table comment must be text')
+        statements.append('COMMENT ON TABLE ' + identifier(name) + ' IS ' +
+                          ('NULL' if description in (None, '') else literal(description)))
+    return statements
 
 
 def fields(field, creating):
@@ -134,4 +156,7 @@ def fields(field, creating):
         publication['visible_when'] = {'field_id': 'table_type',
                                        'in': ['PERSISTENT', 'EXTERNAL']}
     fields.append(publication)
+    fields.append(field('description', 'Comment', 'multiline', False,
+                        'Stored with the table (COMMENT ON TABLE). Empty stores no comment.',
+                        '' if creating else None))
     return fields

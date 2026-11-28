@@ -21,6 +21,7 @@ from . import stream_leases
 from .query_parameters import normalize_parameters
 from .query_limits import query_row_limit
 from .query_dialect import DialectCursor, requested_dialect
+from .error_diagnostics import describe_codes
 from .service_connection import effective_service_role, service_authentication
 from .transaction_sql import (
     start_native_transaction, starts_transaction, transaction_command,
@@ -602,6 +603,7 @@ class FirebirdQueryClient(RelationalDBAPIClient):
                               'statement; close this session.'
                               if cleanup_failed
                               else 'Firebird query did not complete.')) +
+                    (' ' + describe_codes(codes) if codes else '') +
                     ' ' + QUERY_FAILURE_NOTICE
                 ),
                 'error_type': type(exc).__name__,

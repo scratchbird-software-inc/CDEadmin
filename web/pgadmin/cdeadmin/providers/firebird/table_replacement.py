@@ -14,7 +14,7 @@ WARNING = (
 
 def compile_operation(draft, target, column_definition, constraint_definition):
     if (not isinstance(draft, Mapping) or
-            set(draft) - {*tables.CREATE_KEYS, 'columns', 'constraints',
+            set(draft) - {*tables.RECREATE_KEYS, 'columns', 'constraints',
                           'confirmation'}):
         raise RelationalClientError('Unknown Firebird table recreation fields')
     if (not isinstance(target, Mapping) or
@@ -48,7 +48,7 @@ def compile_operation(draft, target, column_definition, constraint_definition):
 def form(field):
     return {
         'form_id': 'firebird.table.recreate', 'title': 'Recreate table',
-        'fields': tables.fields(field, True) + [
+        'fields': [item for item in tables.fields(field, True) if item['field_id'] != 'description'] + [
             field('columns', 'Columns', 'json', True,
                   'Full definitions. Native columns use column_mode, '
                   'data_type, constraints and has_default/default_kind/'

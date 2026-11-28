@@ -46,3 +46,34 @@ def status_codes(error, attribute='gds_codes'):
            for value in values):
         return ()
     return tuple(values)
+
+
+# What the common Firebird status codes mean, from Firebird's own fixed message texts (they carry no statement text,
+# unlike the full native message, which can echo SQL, names or values and is therefore not shown).
+STATUS_CODE_MEANINGS = {
+    335544569: 'Dynamic SQL error',
+    335544436: 'SQL error',
+    335544634: 'Token unknown: the SQL has a word or symbol where it is not allowed (text in a string needs single '
+               'quotes)',
+    335544578: 'Column unknown',
+    335544580: 'Table unknown',
+    335544665: 'Violation of a PRIMARY or UNIQUE key constraint',
+    335544466: 'Violation of a FOREIGN KEY constraint',
+    335544347: 'Validation error for a column (NOT NULL or CHECK)',
+    335544351: 'Unsuccessful metadata update',
+    335544345: 'Lock conflict on a no-wait transaction',
+    335544721: 'Network error',
+}
+
+
+def describe_codes(codes):
+    """Fixed readable meanings for the admitted codes, in order, without repeats; unknown codes are only listed."""
+    meanings = []
+    for code in codes:
+        meaning = STATUS_CODE_MEANINGS.get(code)
+        if meaning and meaning not in meanings:
+            meanings.append(meaning)
+    if not codes:
+        return ''
+    text = 'Firebird status codes ' + ', '.join(str(code) for code in codes)
+    return text + (': ' + '; '.join(meanings) if meanings else '') + '.'

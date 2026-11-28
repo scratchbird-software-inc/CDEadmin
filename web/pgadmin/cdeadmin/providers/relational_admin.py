@@ -4220,9 +4220,9 @@ class RelationalAdministration:
         if (self.dialect.engine_id == 'firebird' and
                 request['resource_kind'] == 'column' and
                 operation == 'create' and 'column_mode' in request['draft']):
-            return {'statements': [{
-                'source': firebird_columns.compile_create(request['draft']),
-                'parameters': ()}]}
+            return {'statements': [
+                {'source': sql, 'parameters': ()} for sql in
+                firebird_columns.compile_create_statements(request['draft'])]}
         if (self.dialect.engine_id == 'firebird' and
                 request['resource_kind'] == 'column' and
                 operation in {'alter', 'comment'}):
@@ -7041,6 +7041,11 @@ class RelationalAdministration:
                       self.dialect.engine_id == 'firebird' else
                       f'CREATE TABLE {qualified} ({", ".join(definitions)})' +
                       self._table_option_clauses(options))
+            if self.dialect.engine_id == 'firebird':
+                comments = firebird_tables.comment_statements(name, options.get('description'), columns)
+                if comments:
+                    return [{'source': source, 'parameters': ()}] + [
+                        {'source': sql, 'parameters': ()} for sql in comments]
         elif kind in {'view', 'materialized-view'}:
             query = self._query_body(draft.get('definition'))
             command = (
@@ -8001,6 +8006,12 @@ class RelationalAdministration:
                     ),
                     'parameters': (),
                 })
+                if self.dialect.engine_id == 'firebird' and item.get('description') not in (None, ''):
+                    statements.append({
+                        'source': firebird_columns.comment_statement(
+                            self._target_path(request['target_resource'])[0], item.get('name'),
+                            item['description']),
+                        'parameters': ()})
             for name in changes.get('drop_columns', []):
                 drop_keyword = ('DROP' if
                                 self.dialect.engine_id == 'firebird' else

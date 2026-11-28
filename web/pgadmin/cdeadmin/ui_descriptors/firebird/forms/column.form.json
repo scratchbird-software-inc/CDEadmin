@@ -99,6 +99,10 @@
         {
           "value": "DROP IDENTITY",
           "label": "Drop Identity"
+        },
+        {
+          "value": "COMMENT",
+          "label": "Comment"
         }
       ],
       "option_values_path": [
@@ -109,6 +113,36 @@
       "modes": [
         "alter"
       ]
+    },
+    {
+      "field_id": "description",
+      "label": "Comment",
+      "tab": "General",
+      "control": "text",
+      "required": false,
+      "help": "Stored with the column (COMMENT ON COLUMN). Empty stores no comment.",
+      "modes": [
+        "create"
+      ]
+    },
+    {
+      "field_id": "comment_text",
+      "label": "Comment",
+      "tab": "General",
+      "control": "text",
+      "required": false,
+      "help": "Stored with the column (COMMENT ON COLUMN). Empty removes the comment.",
+      "backend_field_id": "description",
+      "record_key": "description",
+      "modes": [
+        "alter"
+      ],
+      "visible_when": {
+        "field": "action",
+        "in": [
+          "COMMENT"
+        ]
+      }
     },
     {
       "field_id": "column_mode",
@@ -264,7 +298,7 @@
       "tab": "Definition",
       "control": "number",
       "required": false,
-      "help": "Optional fractional digits, 0\u20133; empty uses the native default.",
+      "help": "Optional fractional digits, 0–3; empty uses the native default.",
       "visible_when": {
         "field": "default_kind",
         "in": [
@@ -432,7 +466,7 @@
       "tab": "Definition",
       "control": "number",
       "required": false,
-      "help": "NUMERIC/DECIMAL: 1\u201338; FLOAT: 1\u201353; DECFLOAT: 16 or 34.",
+      "help": "NUMERIC/DECIMAL: 1–38; FLOAT: 1–53; DECFLOAT: 16 or 34.",
       "initial_value_path": [
         "type_editor",
         "precision"
@@ -495,7 +529,7 @@
       "tab": "Definition",
       "control": "number",
       "required": false,
-      "help": "Optional segment size, 0\u201365535.",
+      "help": "Optional segment size, 0–65535.",
       "initial_value_path": [
         "type_editor",
         "segment_size"
