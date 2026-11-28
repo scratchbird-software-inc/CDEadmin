@@ -814,7 +814,7 @@ class RelationalVisualAdministrationTests(unittest.TestCase):
         self.assertEqual('engine-profile', alter['form_authority'])
         self.assertEqual([
             'default_charset', 'linger_seconds', 'drop_linger',
-            'default_sql_security',
+            'default_sql_security', 'description',
         ], [field['field_id'] for field in alter['form']['fields']])
         target = {
             'resource_id': 'database:inventory.fdb',

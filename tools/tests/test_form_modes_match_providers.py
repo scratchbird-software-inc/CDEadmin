@@ -41,7 +41,10 @@ def test_sqlite_and_duckdb_column_creation_does_not_offer_unique():
 
 def test_a_firebird_package_is_altered_by_header_and_sql_security_together():
     alter = fields('firebird', 'package', 'alter')
-    assert alter['header']['submit_unchanged'] is True and alter['sql_security']['submit_unchanged'] is True
+    # sent together only when one of them changes: ALTER PACKAGE replaces the header and drops the body, so a
+    # comment-only edit must not resend either
+    assert alter['header']['submit_unchanged_with_siblings'] is True and alter['sql_security']['submit_unchanged_with_siblings'] is True
+    assert not alter['header'].get('submit_unchanged')
     assert alter['header']['record_key'] == 'header_source'
     # the body is a separate provider operation; the comment is part of an alter but never submitted unless edited
     assert 'package_body' not in alter and 'description' in alter

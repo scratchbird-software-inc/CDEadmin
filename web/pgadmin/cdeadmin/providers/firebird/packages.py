@@ -99,6 +99,12 @@ def compile_operation(operation, draft, target=None):
         prefix = 'CREATE' if operation == 'create_body' else 'RECREATE'
         return [prefix + ' PACKAGE BODY ' + quoted + ' AS ' +
                 source(draft.get('body'), 'Package body')]
+    if (operation == 'alter' and 'description' in draft and
+            'header' not in draft and 'sql_security' not in draft):
+        # A comment-only edit: ALTER PACKAGE replaces the header and Firebird drops the body with it, so the
+        # header is neither resent nor required.
+        return compile_operation('comment', {'description': draft['description']},
+                                 {'resource_kind': 'package', 'display_name': name})
     security = draft.get('sql_security', 'INHERIT')
     if security not in ('INHERIT', 'INVOKER', 'DEFINER'):
         raise RelationalClientError('Choose a native SQL SECURITY setting')
@@ -131,13 +137,13 @@ def form(operation, field):
         fields.append(field('name', 'Package name', 'text', True))
     if operation in {'create', 'alter', 'create_or_alter', 'recreate'}:
         fields.extend([
-            {**field('header', 'Public header', 'code', True,
+            {**field('header', 'Public header', 'code', operation != 'alter',
                      HEADER_WARNING if operation in {
                          'alter', 'create_or_alter'} else
                      'Complete BEGIN ... END public declarations. The body '
                      'can be created separately.'),
              'initial_value_path': ['header_source']},
-            {**field('sql_security', 'SQL SECURITY', 'select', True,
+            {**field('sql_security', 'SQL SECURITY', 'select', operation != 'alter',
                      'Inherit uses the database default.', default='INHERIT',
                      options=('INHERIT', 'INVOKER', 'DEFINER')),
              'initial_value_path': ['package_sql_security']},

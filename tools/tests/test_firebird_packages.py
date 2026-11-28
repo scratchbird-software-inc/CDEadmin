@@ -250,3 +250,21 @@ def test_new_member_uses_parent_header_not_standalone_creation(kind):
     assert resource_group_context_actions(
         {'engine_id': 'firebird'}, kind, menu_catalog(),
         parent_resource=parent, system=True) == []
+
+
+def test_comment_only_alter_never_touches_the_header_or_body():
+    """ALTER PACKAGE replaces the header and Firebird drops the body with it, so a comment edit sends only COMMENT ON."""
+    assert packages.compile_operation('alter', {'description': 'note'}, TARGET) == [
+        'COMMENT ON PACKAGE ' + QUOTED + " IS 'note'"]
+    assert packages.compile_operation('alter', {'description': ''}, TARGET) == [
+        'COMMENT ON PACKAGE ' + QUOTED + ' IS NULL']
+    # No comment, no header: nothing to alter, so the existing refusal stands.
+    with pytest.raises(RelationalClientError):
+        packages.compile_operation('alter', {}, TARGET)
+
+
+def test_alter_form_requires_neither_header_nor_security_so_a_comment_can_be_edited_alone():
+    fields = {item['field_id']: item for item in packages.form('alter', ADMINISTRATION._field)['fields']}
+    assert not fields['header']['required'] and not fields['sql_security']['required']
+    created = {item['field_id']: item for item in packages.form('create', ADMINISTRATION._field)['fields']}
+    assert created['header']['required']

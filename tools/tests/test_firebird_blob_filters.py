@@ -135,7 +135,8 @@ def test_empty_database_has_separate_filter_and_udf_creation_groups():
     actions = resource_group_context_actions(
         {'engine_id': 'firebird'}, 'blob-filter', catalog,
         database_target_id='owned-database')
-    assert len(actions) == 1
+    # Creation, then the group's Refresh (reloads the server's cached listing).
+    assert [a['handler'] for a in actions] == ['open_workspace', 'refresh_listing']
     assert actions[0]['label'] == 'New BLOB filter'
     assert actions[0]['arguments']['database_target_id'] == 'owned-database'
     assert 'resource_id' not in actions[0]['arguments']
