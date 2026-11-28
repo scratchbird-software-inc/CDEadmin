@@ -184,7 +184,7 @@
         "equals": "package"
       },
       "record_key": "header_source",
-      "submit_unchanged": true
+      "submit_unchanged_with_siblings": true
     },
     {
       "field_id": "sql_security",
@@ -214,7 +214,7 @@
         "equals": "package"
       },
       "record_key": "package_sql_security",
-      "submit_unchanged": true
+      "submit_unchanged_with_siblings": true
     }
   ],
   "notes": "Drafted by tools/draft_ui_descriptors.py from the provider's effective create/alter forms; field ids, options and visibility are the provider's own. Review tab placement, finish typing any keyvalue field listed under gaps, split combined constraint grids, then set status complete after a verified round trip. Round-tripped against Firebird 5.0.3 by tools/tests/test_ui_descriptor_roundtrip_firebird.py (create, re-inspect pre-fill, alter)."

@@ -15,11 +15,14 @@
       "field_id": "table",
       "label": "Table",
       "tab": "General",
-      "control": "text",
+      "control": "reference",
       "required": true,
       "modes": [
         "create"
-      ]
+      ],
+      "reference_kind": "table",
+      "reference_value": "display_name",
+      "record_key": "relation"
     },
     {
       "field_id": "name",
