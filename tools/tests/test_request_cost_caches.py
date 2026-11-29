@@ -120,3 +120,29 @@ def test_contract_validation_can_skip_its_copy_and_rechecks_the_schema_file_only
     for _ in range(50):
         runtime._shared_schema()
     assert len(stats) <= 1
+
+
+def test_sensitive_key_cache_agrees_with_the_uncached_rule():
+    from pgadmin.cdeadmin.security import redaction as r
+    def rule(label, extras=()):
+        label = str(label).casefold()
+        extras = {str(item).casefold() for item in extras}
+        if label in r.REFERENCE_KEYS:
+            return label in extras
+        return label in r.SENSITIVE_KEYS or label in extras or label.endswith(r.SENSITIVE_SUFFIXES)
+    keys = ['password', 'Password', 'db_password', 'token', 'x_token', 'evidence_reference', 'secret_reference',
+            'configuration_reference', 'name', 'position', 'api_key', 'my_secret', 'tokens', 'Authorization', '']
+    for key in keys:
+        assert r.is_sensitive_key(key) == rule(key), key
+        assert r.is_sensitive_key(key, ['evidence_reference']) == rule(key, ['evidence_reference']), key
+
+
+def test_a_shallow_mapping_copy_is_independent_at_the_top_level_only():
+    from pgadmin.cdeadmin.sdk.actual_engine import _mapping
+    source = {'a': 1, 'nested': {'k': [1]}}
+    shallow = _mapping(source, deep=False)
+    shallow['a'] = 2
+    assert source['a'] == 1 and shallow['nested'] is source['nested']
+    deep = _mapping(source)
+    deep['nested']['k'].append(2)
+    assert source['nested'] == {'k': [1]}

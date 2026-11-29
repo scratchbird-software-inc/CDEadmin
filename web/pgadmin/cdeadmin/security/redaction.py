@@ -12,6 +12,7 @@
 from __future__ import annotations
 
 import copy
+import functools
 import json
 import re
 from typing import Mapping
@@ -55,8 +56,18 @@ def _json_safe(value):
     return copy.deepcopy(value)
 
 
+@functools.lru_cache(maxsize=8192)
+def _plain_key_is_sensitive(label):
+    return (
+        label in SENSITIVE_KEYS or label.endswith(SENSITIVE_SUFFIXES)
+    ) and label not in REFERENCE_KEYS
+
+
 def is_sensitive_key(value, extra_keys=()):
     label = str(value).casefold()
+    if not extra_keys:
+        # Catalog metadata repeats the same few dozen key names thousands of times.
+        return _plain_key_is_sensitive(label)
     extras = {str(item).casefold() for item in extra_keys} if extra_keys else ()
     if label in REFERENCE_KEYS:
         return label in extras

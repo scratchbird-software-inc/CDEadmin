@@ -55,9 +55,11 @@ class RuntimeIdentityError(PilotProviderError):
     """The connected runtime is outside the declared provider profile."""
 
 
-def _mapping(value: object, name='request') -> dict[str, Any]:
+def _mapping(value: object, name='request', *, deep=True) -> dict[str, Any]:
+    """A copy of a request or DTO. ``deep=False`` copies the top level only, for a caller that reads the
+    nested values into new structures of its own and never keeps or changes them."""
     if isinstance(value, Mapping):
-        return copy.deepcopy(dict(value))
+        return copy.deepcopy(dict(value)) if deep else dict(value)
     to_dict = getattr(value, 'to_dict', None)
     if callable(to_dict):
         return copy.deepcopy(to_dict())
@@ -776,8 +778,9 @@ class ActualEnginePilotProvider:
         }
         return payload
 
-    def _resource(self, native, parent_id=None):
-        native = _mapping(native, 'native resource')
+    def _resource(self, native, parent_id=None, identity=None):
+        # A listing passes the provider identity it read once; a lone inspection reads it here.
+        native = _mapping(native, 'native resource', deep=False)
         kind = _required(native.get('resource_kind'), 'resource_kind')
         common_virtual = {
             'language-profile', 'tool', 'security-descriptor',
@@ -802,7 +805,7 @@ class ActualEnginePilotProvider:
                 'authority_path must be a non-empty array'
             )
         return {
-            'identity': self._identity(),
+            'identity': dict(identity) if identity is not None else self._identity(),
             'endpoint_id': self.context.endpoint_id,
             'resource_id': resource_id,
             'identity_kind': 'provider-native-id',
@@ -837,8 +840,9 @@ class ActualEnginePilotProvider:
         resources = self.client.list_resources(payload)
         if not isinstance(resources, (list, tuple)):
             raise PilotProviderError('client resource result must be an array')
+        identity = self._identity() if resources else None
         return [
-            self._resource(item, payload.get('resource_id'))
+            self._resource(item, payload.get('resource_id'), identity)
             for item in resources
         ]
 

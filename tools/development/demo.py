@@ -224,6 +224,8 @@ def write_launcher(master_password):
         '                profile.disable()\n'
         '                out = io.StringIO()\n'
         '                pstats.Stats(profile, stream=out).sort_stats("cumulative").print_stats(45)\n'
+        '                out.write("\\n== by time spent in the function itself ==\\n")\n'
+        '                pstats.Stats(profile, stream=out).sort_stats("tottime").print_stats(30)\n'
         '                print("PROFILE " + request.path + "\\n" + out.getvalue(), flush=True)\n'
         '            took = time.perf_counter() - getattr(g, "_demo_t0", time.perf_counter())\n'
         '            if took > float(os.environ.get("CDEADMIN_DEMO_TIMING")):\n'
