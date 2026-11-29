@@ -14,6 +14,7 @@ import tempfile
 from pathlib import Path
 from unittest import mock
 
+import test_cdeadmin_relational_providers  # noqa: F401,E402  (puts the web tree and the pgadmin package on sys.path)
 from pgadmin.about import _format_utc_and_local, _resolve_build_metadata
 
 
