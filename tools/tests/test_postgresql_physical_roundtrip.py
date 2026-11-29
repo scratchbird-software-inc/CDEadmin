@@ -385,8 +385,10 @@ def test_column_then_table_rename_with_explicit_mapping(env):
     _, plan = env.review(rt.edit_vocabulary(diagram, table, physical_name='kid', rename_from='child'))
     assert operations(plan) == ['rename_relation']
     env.settle(plan)
-    assert env.connection.execute("SELECT count(*) FROM information_schema.columns WHERE table_schema = %s AND table_name = 'kid' AND column_name = 'memo'",
-                                  (env.schema,)).fetchone() == (1,)
+    # int(): importing pgadmin's psycopg3 driver (as other test files do) registers process-wide loaders
+    # that return bigint (count) as text, so the value's type depends on test order.
+    assert int(env.connection.execute("SELECT count(*) FROM information_schema.columns WHERE table_schema = %s AND table_name = 'kid' AND column_name = 'memo'",
+                                      (env.schema,)).fetchone()[0]) == 1
 
 
 def test_combined_table_and_column_rename_is_blocked_not_guessed(env):
