@@ -330,6 +330,24 @@ def resource_children(resources, state, visual_catalog=None):
     kind = state.get('resource_kind')
     if not isinstance(kind, str) or not kind:
         raise ProviderNavigatorError('navigator resource kind is required')
+    # An object has children when some other object's path extends its path and that object either names no
+    # navigator parent or names this one. Indexing every proper prefix of every path once answers that for each
+    # object by lookup (scanning all objects for each object made a group of thousands quadratic).
+    child_of_any = set()
+    child_of_named = set()
+    for other in prepared:
+        other_path = tuple(other['_navigator_path'])
+        if len(other_path) < 2:
+            continue
+        other_native = resource_native(other['_source'])
+        named = 'navigator_parent_resource_id' in other_native
+        for size in range(1, len(other_path)):
+            if not named:
+                child_of_any.add(other_path[:size])
+            elif isinstance(other_native['navigator_parent_resource_id'], str):
+                # Resource identities are text, so any other kind of value can never name an object.
+                child_of_named.add((other_path[:size],
+                                    other_native['navigator_parent_resource_id']))
     values = []
     for item in prepared:
         path = tuple(item['_navigator_path'])
@@ -339,14 +357,8 @@ def resource_children(resources, state, visual_catalog=None):
             parent_path
         ) + 1 or path[:len(parent_path)] != parent_path:
             continue
-        has_children = any(
-            len(other['_navigator_path']) > len(path) and
-            tuple(other['_navigator_path'][:len(path)]) == path
-            and resource_native(other['_source']).get(
-                'navigator_parent_resource_id', item['resource_id']) ==
-            item['resource_id']
-            for other in prepared
-        )
+        has_children = (path in child_of_any or
+                        (path, item['resource_id']) in child_of_named)
         has_children = has_children or bool(_empty_group_kinds(
             resources, {**state, 'scope': 'resource',
                         'resource_id': item['resource_id']}, visual_catalog))

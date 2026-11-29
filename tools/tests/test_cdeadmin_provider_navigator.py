@@ -263,6 +263,36 @@ class ProviderNavigatorTests(unittest.TestCase):
                             and brute(v['display_path']) == (scope == 'system')}
                 self.assertEqual(expected, labels, (t, scope))
 
+    def test_children_flags_match_a_brute_force_scan_with_named_navigator_parents(self):
+        # has_children is decided from an index of path prefixes; compare it with scanning every other object.
+        import random
+        rng = random.Random(11)
+        values = []
+        for t in range(30):
+            table = resource(f't{t}', 'table', f'T{t}', [f'T{t}'])
+            values.append(table)
+            for c in range(rng.randint(0, 4)):
+                column = resource(f'c{t}_{c}', 'column', f'C{c}', [f'T{t}', f'C{c}'])
+                roll = rng.random()
+                if roll < 0.25:
+                    column['native'] = {'navigator_parent_resource_id': f't{t}'}
+                elif roll < 0.4:
+                    column['native'] = {'navigator_parent_resource_id': f't{(t + 1) % 30}'}
+                elif roll < 0.5:
+                    column['native'] = {'navigator_parent_resource_id': None}
+                values.append(column)
+        nodes = resource_children(values, {'scope': 'kind', 'resource_kind': 'table'})
+        def brute(table):
+            tid = table['resource_id']
+            path = tuple(table['display_path'])
+            return any(
+                len(o['display_path']) > len(path) and tuple(o['display_path'][:len(path)]) == path
+                and (o.get('native') or {}).get('navigator_parent_resource_id', tid) == tid
+                for o in values)
+        flags = {n['resource_id']: n['has_children'] for n in nodes}
+        for table in (v for v in values if v['resource_kind'] == 'table'):
+            self.assertEqual(brute(table), flags[table['resource_id']], table['resource_id'])
+
     def test_server_labels_represent_hosts_not_connection_profile_names(self):
         for host in ('127.0.0.1', '::1', '[::1]', 'localhost'):
             self.assertEqual(
