@@ -189,7 +189,8 @@ class ResourceExplorerService:
     @staticmethod
     def _resource(payload: Mapping[str, Any]) -> dict[str, Any]:
         try:
-            return redact(validate_contract('Resource', payload))
+            # redact builds a new structure, so validation need not copy the payload first.
+            return redact(validate_contract('Resource', payload, copy_result=False))
         except ContractValidationError as exc:
             raise ResourceAccessError(
                 'provider returned an invalid resource'

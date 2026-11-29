@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import copy
 import json
+import time
 from pathlib import Path
 from typing import Any, Collection, Mapping
 
@@ -37,7 +38,10 @@ def load_contract_schema() -> dict[str, Any]:
     return json.loads(SCHEMA_PATH.read_text(encoding='utf-8'))
 
 
-_SHARED_SCHEMA = {'stamp': None, 'schema': None}
+# The file is looked at again at most this often: a request validates thousands of contracts, and a stat of
+# the same file for each one added up to a tenth of a database open.
+_SCHEMA_RECHECK_SECONDS = 1.0
+_SHARED_SCHEMA = {'stamp': None, 'schema': None, 'checked': 0.0}
 
 
 def _shared_schema() -> dict[str, Any]:
@@ -47,29 +51,36 @@ def _shared_schema() -> dict[str, Any]:
     of contracts, each of which used to read and parse the whole file. ``load_contract_schema`` still returns a
     fresh copy for callers that keep or change it.
     """
+    now = time.monotonic()
+    if _SHARED_SCHEMA['schema'] is not None and now - _SHARED_SCHEMA['checked'] < _SCHEMA_RECHECK_SECONDS:
+        return _SHARED_SCHEMA['schema']
     status = SCHEMA_PATH.stat()
     stamp = (status.st_mtime_ns, status.st_size)
     if _SHARED_SCHEMA['stamp'] != stamp:
         _SHARED_SCHEMA['schema'] = load_contract_schema()
         _SHARED_SCHEMA['stamp'] = stamp
+    _SHARED_SCHEMA['checked'] = now
     return _SHARED_SCHEMA['schema']
 
 
+_TYPE_CHECKS = {
+    'array': lambda item: isinstance(item, list),
+    'boolean': lambda item: isinstance(item, bool),
+    'integer': lambda item: (
+        isinstance(item, int) and not isinstance(item, bool)
+    ),
+    'null': lambda item: item is None,
+    'number': lambda item: (
+        isinstance(item, (int, float)) and not isinstance(item, bool)
+    ),
+    'object': lambda item: isinstance(item, Mapping),
+    'string': lambda item: isinstance(item, str),
+}
+
+
 def _matches_type(value: Any, expected: str) -> bool:
-    type_checks = {
-        'array': lambda item: isinstance(item, list),
-        'boolean': lambda item: isinstance(item, bool),
-        'integer': lambda item: (
-            isinstance(item, int) and not isinstance(item, bool)
-        ),
-        'null': lambda item: item is None,
-        'number': lambda item: (
-            isinstance(item, (int, float)) and not isinstance(item, bool)
-        ),
-        'object': lambda item: isinstance(item, Mapping),
-        'string': lambda item: isinstance(item, str),
-    }
-    return expected in type_checks and type_checks[expected](value)
+    check = _TYPE_CHECKS.get(expected)
+    return check is not None and check(value)
 
 
 def _resolve(schema: Mapping[str, Any], node: Mapping[str, Any]):
@@ -166,15 +177,20 @@ def _validate_semantics(
 
 def validate_contract(
         name: str, payload: Mapping[str, Any],
-        schema: Mapping[str, Any] | None = None) -> dict[str, Any]:
-    """Validate and return a defensive copy without dropping extensions."""
+        schema: Mapping[str, Any] | None = None, *,
+        copy_result: bool = True) -> dict[str, Any]:
+    """Validate and return a defensive copy without dropping extensions.
+
+    ``copy_result=False`` returns the payload itself (as a dict) for a caller that builds its own new structure
+    from the result straight away, so a second deep copy of a large payload is not made.
+    """
     contract = schema or _shared_schema()
     definitions = contract.get('$defs', {})
     if name not in definitions:
         raise ContractValidationError(f'unknown contract type {name!r}')
     _validate_node(contract, definitions[name], payload, name)
     _validate_semantics(name, payload, contract)
-    return copy.deepcopy(dict(payload))
+    return copy.deepcopy(dict(payload)) if copy_result else dict(payload)
 
 
 def admit_capability(

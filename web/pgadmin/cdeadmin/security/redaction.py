@@ -40,7 +40,14 @@ _ASSIGNMENT = re.compile(
 _BEARER = re.compile(r'(?i)\bBearer\s+[A-Za-z0-9._~+/=-]+')
 
 
+_PLAIN_SCALARS = (type(None), bool, int, float)
+
+
 def _json_safe(value):
+    # None, booleans and numbers are immutable and always serialisable: a catalog of thousands of resources has
+    # many of them, and a dump and a deep copy of each told nothing.
+    if type(value) in _PLAIN_SCALARS:
+        return value
     try:
         json.dumps(value)
     except (TypeError, ValueError):
@@ -50,7 +57,7 @@ def _json_safe(value):
 
 def is_sensitive_key(value, extra_keys=()):
     label = str(value).casefold()
-    extras = {str(item).casefold() for item in extra_keys}
+    extras = {str(item).casefold() for item in extra_keys} if extra_keys else ()
     if label in REFERENCE_KEYS:
         return label in extras
     return (
@@ -62,9 +69,14 @@ def is_sensitive_key(value, extra_keys=()):
 def redact_text(value, secret_values=()):
     """Redact common credential forms and explicit canaries from text."""
     text = str(value)
-    text = _URI_USERINFO.sub(r'\g<scheme>[REDACTED]@', text)
-    text = _ASSIGNMENT.sub(lambda match: f'{match.group(1)}={REDACTED}', text)
-    text = _BEARER.sub(f'Bearer {REDACTED}', text)
+    # Each pattern needs a literal the text must contain; most catalog strings contain none of them, so the
+    # substitutions run only when their literal is present (the result is the same as running them always).
+    if '://' in text:
+        text = _URI_USERINFO.sub(r'\g<scheme>[REDACTED]@', text)
+    if '=' in text:
+        text = _ASSIGNMENT.sub(lambda match: f'{match.group(1)}={REDACTED}', text)
+    if 'bearer' in text.casefold():
+        text = _BEARER.sub(f'Bearer {REDACTED}', text)
     for secret in secret_values:
         if isinstance(secret, bytes):
             try:

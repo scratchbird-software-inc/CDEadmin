@@ -73,3 +73,50 @@ def test_a_positive_vault_answer_is_remembered_and_a_negative_one_is_not(tmp_pat
     assert vault.is_vault_initialized() is True and opened == []  # no connection for a remembered vault
     (tmp_path / 'v.fdb').unlink()
     assert vault.is_vault_initialized() is False  # a vault that is gone is not reported
+
+
+def test_redaction_fast_paths_give_the_same_result_as_the_full_path():
+    from pgadmin.cdeadmin.security.redaction import redact, redact_text
+    secret = 'Bearer abc.def password=hunter2 postgres://user:pw@host/db'
+    assert redact_text(secret) == 'Bearer [REDACTED] password=[REDACTED] postgres://[REDACTED]@host/db'
+    # Text with none of the trigger literals is returned unchanged; a lower-case bearer is still found.
+    assert redact_text('plain column name') == 'plain column name'
+    assert redact_text('a bearer xyz') == 'a Bearer [REDACTED]'
+    value = {'n': 1, 'f': 1.5, 'b': True, 'none': None, 'password': 'x', 'a_token': 'y',
+             'nested': [{'k': 2, 'url': 'mysql://u:p@h/d'}, ('t', 3)], 'obj': object}
+    result = redact(value)
+    assert result['n'] == 1 and result['f'] == 1.5 and result['b'] is True and result['none'] is None
+    assert result['password'] == '[REDACTED]' and result['a_token'] == '[REDACTED]'
+    assert result['nested'][0] == {'k': 2, 'url': 'mysql://[REDACTED]@h/d'} and result['nested'][1] == ['t', 3]
+    assert isinstance(result['obj'], str)
+    # The copy is still independent of the input.
+    source = {'list': [1, 2]}
+    copied = redact(source)
+    copied['list'].append(3)
+    assert source == {'list': [1, 2]}
+
+
+def test_contract_validation_can_skip_its_copy_and_rechecks_the_schema_file_only_now_and_then(monkeypatch):
+    from pgadmin.cdeadmin.contracts.v1 import runtime
+    payload = {'identity': {}}
+    # An invalid payload is refused either way; the copy flag only changes what a valid one returns.
+    for flag in (True, False):
+        try:
+            runtime.validate_contract('Resource', payload, copy_result=flag)
+        except runtime.ContractValidationError:
+            pass
+        else:
+            raise AssertionError('an empty resource must be refused')
+    stats = []
+    original = runtime.SCHEMA_PATH.stat
+    class Counting:
+        def __init__(self, path):
+            self.path = path
+        def stat(self):
+            stats.append(1)
+            return original()
+    monkeypatch.setattr(runtime, 'SCHEMA_PATH', Counting(runtime.SCHEMA_PATH))
+    runtime._SHARED_SCHEMA['checked'] = 0.0
+    for _ in range(50):
+        runtime._shared_schema()
+    assert len(stats) <= 1
