@@ -250,11 +250,13 @@ or unknown action is 400.
 8. Not done yet
 ---------------
 
-* The Library surface exists (``BILibrarySurface.jsx``, opened from the BI Library
-  activity and the Tools and View menus) with its Library and View control tabs,
-  but they are a local tab bar, not yet the shared TiB framework, and the three
-  new icons (``move_to``, ``pin``, ``tag``) await licence review. "Open in new
-  tab" is not provided: the shell has no new-tab concept for designs.
+* The Library surface exists (``BILibrarySurface.jsx``) as the application
+  ``bi-library``, opened from the Tools and View menus. Its Library and View tabs
+  are on the shared Tabbed Icon Bar (``libraryTib.js``). The three new icons
+  (``move_to``, ``pin``, ``tag``) await licence review and use stand-in icons.
+  "Open in new tab" is not provided: the shell has no new-tab concept for
+  designs. Search is a toggle that shows a search box, because the bar has no
+  text-field control.
 * The other BI surfaces (``bi_ui_specification.rst``).
 * Moving pgAdmin's ``cdeadmin.db`` (deferred by the owner).
 * The seed and upgrade scripts in ``tools/reference_engine_demos`` open the

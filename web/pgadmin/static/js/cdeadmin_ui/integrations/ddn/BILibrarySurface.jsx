@@ -10,21 +10,21 @@
 /*
  * BI Library surface (bi_ui_specification.rst 6.1): collections on the left,
  * the items of the selected collection (or the trash) on the right, with the
- * "Library" and "View" control tabs. All state lives in the design store; this
- * surface only calls the library routes. When no project is given it offers a
- * project picker.
+ * "Library" and "View" tabs of the shared Tabbed Icon Bar, which this surface
+ * registers with the shell (libraryTib.js). All state lives in the design
+ * store; this surface only calls the library routes. When no project is given
+ * it offers a project picker.
  */
 
-import {useCallback, useEffect, useMemo, useState} from 'react';
+import {useCallback, useEffect, useMemo, useRef, useState} from 'react';
 import PropTypes from 'prop-types';
 import {Box, Stack} from '../../primitives/Layout';
 import {Banner} from '../../feedback/Indicators';
 import {Button} from '../../primitives/Button';
-import {SplitButton, SegmentedControl} from '../../primitives/AdvancedControls';
 import {TextField} from '../../primitives/Field';
 import {Checkbox, Select} from '../../primitives/Choice';
 import {TreeRow} from '../../navigation/AdvancedNavigation';
-import {Tab} from '../../navigation/TabsAndBreadcrumbs';
+import {useProjectInstanceScope, useProjectShell} from '../../shell/ProjectShell';
 import {Dialog} from '../../overlays/Dialog';
 import {EmptyState} from '../../feedback/EmptyState';
 import {ProgressOverlay} from '../../feedback/ProgressOverlay';
@@ -37,29 +37,12 @@ import {
   visibleItems,
 } from './libraryModel';
 import {openBIDesign, requestBIDesignCreate} from './BIDesignsNavigator';
+import {buildLibraryTiB} from './libraryTib';
 
 const WRITABLE = new Set(['owner', 'manager', 'editor']);
 const MANAGE = new Set(['owner', 'manager']);
 const ROOT = '';
 const ALL = '\u0000all';
-const NEW_ITEMS = [
-  {value: 'question', label: 'Question'},
-  {value: 'sql', label: 'SQL query'},
-  {value: 'dashboard', label: 'Dashboard'},
-  {value: 'collection', label: 'Collection'},
-];
-
-function Group({label, children}) {
-  return (
-    <Box role="group" aria-label={label}
-      sx={{display: 'flex', alignItems: 'center', gap: 0.5, pr: 1, mr: 1, borderRight: '1px solid var(--sr-border-subtle)'}}>
-      {children}
-      <span style={{fontSize: '0.7rem', color: 'var(--sr-text-secondary)'}}>{label}</span>
-    </Box>
-  );
-}
-Group.propTypes = {label: PropTypes.string, children: PropTypes.node};
-
 function download(name, text) {
   const url = URL.createObjectURL(new Blob([text], {type: 'text/plain'}));
   const link = document.createElement('a');
@@ -74,6 +57,10 @@ export function BILibrarySurface({
   projectClient: suppliedProjects, onOpenDesign = openBIDesign, onCreateDesign = requestBIDesignCreate,
   onImport = requestBIDesignCreate,
 }) {
+  const shell = useProjectShell();
+  const shellRef = useRef(shell);
+  shellRef.current = shell;
+  const instId = useProjectInstanceScope()?.instanceId || '';
   const client = useMemo(() => supplied ?? new LibraryClient(), [supplied]);
   const designClient = useMemo(() => suppliedDesign ?? new DesignStoreClient(), [suppliedDesign]);
   const projectClient = useMemo(() => suppliedProjects ?? new ProjectAssetClient(), [suppliedProjects]);
@@ -85,7 +72,7 @@ export function BILibrarySurface({
   const canEdit = WRITABLE.has(access);
   const canDelete = MANAGE.has(access);
 
-  const [tab, setTab] = useState('library');
+  const [searchOpen, setSearchOpen] = useState(false);
   const [presentation, setPresentation] = useState('table');
   const [columns, setColumns] = useState([...DEFAULT_COLUMNS]);
   const [tree, setTree] = useState([]);
@@ -209,8 +196,58 @@ export function BILibrarySurface({
     if(value === 'collection') setDialog({type: 'create', name: '', description: ''});
     else onCreateDesign(value);
   };
+  const applyFilter = (id) => {
+    if(id === 'bookmarked') setBookmarkedOnly((cur) => !cur);
+    else if(id.startsWith('kind:')) setKind((cur) => cur === id.slice(5) ? '' : id.slice(5));
+    else if(id.startsWith('tag:')) setTagFilter((cur) => cur === id.slice(4) ? '' : id.slice(4));
+  };
   const pills = statusPills({path, count: shown.length, selected: selectedItems.length, sort,
     kinds: kind ? [kind] : [], trashed: trashView});
+
+  // The Library and View tabs: rebuilt from current state and registered with the shell.
+  const handlersRef = useRef({});
+  handlersRef.current = {
+    create: onNew,
+    open: () => onOpenDesign(projectId, chosen[0]),
+    rename: () => setDialog({type: 'rename', name: collection.name}),
+    moveTo: () => setDialog({type: 'move', destination: ROOT, target: chosen.length ? 'items' : 'collection'}),
+    duplicate: () => eachChosen((item) => client.duplicate(projectId, item.id)),
+    pin: () => eachChosen((item) => client.pin(projectId, item.id, !item.pinned)),
+    bookmark: () => eachChosen((item) => client.bookmark(projectId, item.id, !item.bookmarked)),
+    tags: () => setDialog({type: 'tag', tag: ''}),
+    trash: () => (chosen.length ?
+      eachChosen((item) => client.trash(projectId, item.id)) :
+      run(() => client.trashCollection(projectId, collection.id), false)),
+    restore: () => (chosen.length ?
+      eachChosen((item) => client.restore(projectId, item.id)) :
+      run(() => client.restoreCollection(projectId, trashedCollection.id), false)),
+    deletePermanently: () => setDialog({type: chosen.length ? 'delete-item' : 'delete-collection', confirm: ''}),
+    importBundle: () => onImport(),
+    exportChosen,
+    setPresentation, toggleSearch: () => setSearchOpen((cur) => !cur), applyFilter, clearFilters, setSort,
+    toggleProperties: () => setShowProperties((cur) => !cur), toggleTrash: () => setTrashView((cur) => !cur),
+    columns: () => setDialog({type: 'columns'}),
+  };
+  const statusText = pills.join('  |  ');
+  const tibState = {
+    canEdit, canDelete, trashView, presentation, searchOpen, showProperties, sort, kind, tag: tagFilter,
+    bookmarkedOnly, allTags, filtersActive, hasCollection: !!collection,
+    hasTrashedCollection: !!trashedCollection, chosenCount: chosen.length,
+  };
+  const tibKey = JSON.stringify(tibState);
+  useEffect(() => {
+    const current = shellRef.current;
+    if(!current?.updateInstance || !instId) return;
+    const proxy = Object.fromEntries(Object.keys(handlersRef.current).map(
+      (name) => [name, (...args) => handlersRef.current[name](...args)]));
+    const {actions, ribbonTabs} = buildLibraryTiB({pfx: `bi-library.${instId}`, state: tibState, handlers: proxy});
+    current.updateInstance(instId, {
+      actions, ribbonTabs, ribbonMode: 'ms-grouped', useUnderTabs: true,
+      renderStatus: () => <span aria-label="Status">{statusText}</span>,
+    });
+  // tibKey stands for tibState, which is rebuilt on every render.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [instId, tibKey, statusText]);
 
   const cell = (item, id) => ({
     title: `${item.pinned ? '★ ' : ''}${item.bookmarked ? '⚐ ' : ''}${item.title}`,
@@ -221,99 +258,18 @@ export function BILibrarySurface({
   return (
     <Box component="section" aria-label="BI Library"
       sx={{height: '100%', minHeight: 0, display: 'flex', flexDirection: 'column'}}>
-      <Box role="tablist" aria-label="BI Library controls"
-        sx={{display: 'flex', gap: 0.5, px: 1, pt: 0.5, flexShrink: 0}}>
-        <Tab label="Library" active={tab === 'library'} onActivate={() => setTab('library')} />
-        <Tab label="View" active={tab === 'view'} onActivate={() => setTab('view')} />
-        {!suppliedProject && (
-          <Box sx={{ml: 'auto', minWidth: 200}}>
-            <Select label="Project" value={chosenProject} onChange={setChosenProject}
-              options={projects.map((p) => ({value: p.project_id, label: p.name}))} />
-          </Box>
-        )}
-      </Box>
-
-      {tab === 'library' && (
-        <Box role="toolbar" aria-label="Library commands"
-          sx={{display: 'flex', alignItems: 'flex-start', flexWrap: 'wrap', gap: 0.5, p: 0.75, flexShrink: 0,
-            borderBottom: '1px solid var(--sr-border-subtle)'}}>
-          <Group label="Create">
-            <SplitButton options={NEW_ITEMS} disabled={!canEdit || trashView} onClick={() => onNew('question')}
-              onSelect={onNew} label="New item types">New</SplitButton>
-            <Button disabled={!canEdit || trashView}
-              onClick={() => setDialog({type: 'create', name: '', description: ''})}>New collection</Button>
-          </Group>
-          <Group label="Open">
-            <Button disabled={chosen.length !== 1 || trashView}
-              onClick={() => onOpenDesign(projectId, chosen[0])}>Open</Button>
-          </Group>
-          <Group label="Organise">
-            <Button disabled={!canEdit || !collection || trashView}
-              onClick={() => setDialog({type: 'rename', name: collection.name})}>Rename</Button>
-            <Button disabled={!canEdit || trashView || (!chosen.length && !collection)}
-              onClick={() => setDialog({type: 'move', destination: ROOT, target: chosen.length ? 'items' : 'collection'})}>
-              Move to...</Button>
-            <Button disabled={!canEdit || chosen.length !== 1 || trashView}
-              onClick={() => eachChosen((item) => client.duplicate(projectId, item.id))}>Duplicate</Button>
-            <Button disabled={!canEdit || !chosen.length || trashView}
-              onClick={() => eachChosen((item) => client.pin(projectId, item.id, !item.pinned))}>Pin</Button>
-            <Button disabled={!chosen.length || trashView}
-              onClick={() => eachChosen((item) => client.bookmark(projectId, item.id, !item.bookmarked))}>
-              Bookmark</Button>
-            <Button disabled={!canEdit || !chosen.length || trashView}
-              onClick={() => setDialog({type: 'tag', tag: ''})}>Tags...</Button>
-          </Group>
-          <Group label="Trash">
-            {!trashView && (
-              <Button disabled={!canEdit || (!chosen.length && !collection)}
-                onClick={() => (chosen.length ?
-                  eachChosen((item) => client.trash(projectId, item.id)) :
-                  run(() => client.trashCollection(projectId, collection.id), false))}>Move to trash</Button>
-            )}
-            {trashView && (
-              <>
-                <Button disabled={!canEdit || (!chosen.length && !trashedCollection)}
-                  onClick={() => (chosen.length ?
-                    eachChosen((item) => client.restore(projectId, item.id)) :
-                    run(() => client.restoreCollection(projectId, trashedCollection.id), false))}>Restore</Button>
-                <Button disabled={!canDelete || (chosen.length !== 1 && !trashedCollection) || chosen.length > 1}
-                  onClick={() => setDialog({type: chosen.length ? 'delete-item' : 'delete-collection', confirm: ''})}>
-                  Delete permanently</Button>
-              </>
-            )}
-          </Group>
-          <Group label="Exchange">
-            <Button disabled={!canEdit} onClick={() => onImport()}>Import...</Button>
-            <Button disabled={!chosen.length || trashView} onClick={exportChosen}>Export...</Button>
-          </Group>
-        </Box>
-      )}
-
-      {tab === 'view' && (
-        <Box role="toolbar" aria-label="View commands"
-          sx={{display: 'flex', alignItems: 'flex-end', flexWrap: 'wrap', gap: 0.75, p: 0.75, flexShrink: 0,
-            borderBottom: '1px solid var(--sr-border-subtle)'}}>
-          <Group label="Presentation">
-            <SegmentedControl value={presentation} onChange={setPresentation}
-              options={[{value: 'table', label: 'Table'}, {value: 'cards', label: 'Cards'}]} />
-          </Group>
-          <Group label="Find & Filter">
-            <TextField label="Search" value={search} onChange={(e) => setSearch(e.target.value)} />
-            <Select label="Type" value={kind} onChange={setKind}
-              options={[{value: '', label: 'All types'}, ...ITEM_KINDS.map((k) => ({value: k, label: k}))]} />
-            <Select label="Tag" value={tagFilter} onChange={setTagFilter}
-              options={[{value: '', label: 'Any tag'}, ...allTags.map((t) => ({value: t, label: t}))]} />
-            <Checkbox label="Bookmarked" checked={bookmarkedOnly} onChange={setBookmarkedOnly} />
-            <Select label="Sort" value={sort} onChange={setSort}
-              options={SORTS.map((s) => ({value: s, label: s}))} />
-            <Button disabled={!filtersActive} onClick={clearFilters}>Clear filters</Button>
-          </Group>
-          <Group label="Show">
-            <Checkbox label="Properties" checked={showProperties}
-              onChange={setShowProperties} />
-            <Checkbox label="Trash" checked={trashView} onChange={setTrashView} />
-            <Button onClick={() => setDialog({type: 'columns'})}>Visible columns</Button>
-          </Group>
+      {(!suppliedProject || searchOpen) && (
+        <Box sx={{display: 'flex', gap: 1, p: 1, alignItems: 'flex-end', flexShrink: 0,
+          borderBottom: '1px solid var(--sr-border-subtle)'}}>
+          {!suppliedProject && (
+            <Box sx={{minWidth: 200}}>
+              <Select label="Project" value={chosenProject} onChange={setChosenProject}
+                options={projects.map((p) => ({value: p.project_id, label: p.name}))} />
+            </Box>
+          )}
+          {searchOpen && (
+            <TextField autoFocus label="Search" value={search} onChange={(e) => setSearch(e.target.value)} />
+          )}
         </Box>
       )}
 
@@ -405,9 +361,6 @@ export function BILibrarySurface({
           </Box>
         )}
       </Box>
-
-      <Box aria-label="Status" sx={{px: 1, py: 0.5, fontSize: '0.75rem', flexShrink: 0,
-        borderTop: '1px solid var(--sr-border-subtle)'}}>{pills.join('  |  ')}</Box>
 
       <Dialog open={!!dialog}
         title={{create: 'New collection', rename: 'Rename collection', move: 'Move to', tag: 'Tags',

@@ -140,6 +140,23 @@ export const CANONICAL_APPLICATION_SURFACES = Object.freeze({
       },
     ],
   },
+  'bi-library': {
+    menuName: 'design',
+    menuLabel: 'Analytics',
+    menuIndex: 30,
+    defaultMenuActions: ['bi-library.new', 'bi-library.open', 'bi-library.import'],
+    defaultTabs: [
+      {
+        id: 'bi-library-library',
+        label: 'Library',
+        groups: [
+          {id: 'create', label: 'Create', actions: ['bi-library.new', 'bi-library.new_collection']},
+          {id: 'open', label: 'Open', actions: ['bi-library.open']},
+          {id: 'exchange', label: 'Exchange', actions: ['bi-library.import', 'bi-library.export']},
+        ],
+      },
+    ],
+  },
   'screen-mesh-designer': {
     menuName: 'design',
     menuLabel: 'Wireframe',

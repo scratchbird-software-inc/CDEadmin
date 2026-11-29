@@ -81,6 +81,7 @@ export {
   BI_CHART_TYPE_OPTIONS,
   BIDesignerSurface,
 } from './BIDesignerSurface';
+export {BILibrarySurface} from './BILibrarySurface';
 export {
   BI_DESIGN_CREATE_EVENT,
   BI_DESIGN_OPEN_EVENT,

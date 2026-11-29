@@ -171,6 +171,7 @@ const CANONICAL_APP_IDS = Object.freeze([
   'erd-designer',
   'cube-designer',
   'bi-designer',
+  'bi-library',
   'screen-mesh-designer',
   'schema-compare',
   'project-explorer',

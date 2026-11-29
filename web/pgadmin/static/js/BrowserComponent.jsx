@@ -99,6 +99,7 @@ import {
   requestCubeCreate,
   BIDesignerSurface,
   BIDesignsNavigator,
+  BILibrarySurface,
   BI_DESIGN_OPEN_EVENT,
   requestBIDesignCreate,
   ScreenMeshDesignerSurface,
@@ -4170,6 +4171,17 @@ function Layouts({browser: _browser, platform, topBarMode = 'menu'}) {
           />
         ),
         renderRightDrawer: inspectorRightDrawer,
+      };
+    }
+
+    if (appId === 'bi-library') {
+      // The surface registers its Library and View tabs itself (libraryTib.js).
+      return {
+        title: sequence > 1 ? `${appMeta.label} #${sequence}` : appMeta.label,
+        supportsLeftDrawer: false,
+        supportsRightDrawer: false,
+        supportsTabbedIconBar: true,
+        renderWorkArea: () => <BILibrarySurface />,
       };
     }
 
