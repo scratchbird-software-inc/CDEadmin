@@ -381,6 +381,10 @@ describe('ObjectDashboardSurface, Historic Vault Windows, Deep Stats & Rich Prop
     // Verify zero involuntary deep_refresh calls occurred on initial selection!
     expect(fetchCalls.some((c) => c.url.includes('deep_refresh'))).toBe(false);
 
+    // Selecting a node computes its snapshot once, not once per effect (two identical requests used to run at once).
+    const snapshotCalls = fetchCalls.filter((c) => c.url.includes('/cdeadmin/api/object_dashboard/snapshot'));
+    expect(snapshotCalls.length).toBe(1);
+
     // 2. Click "30 Days" on the historic window ribbon control -> queries 30d 5m rollups!
     const seg30d = document.querySelector('.sr-island-3b [aria-label="30 Days"]');
     expect(seg30d).toBeTruthy();

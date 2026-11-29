@@ -427,7 +427,13 @@ export default function ObjectDashboardSurface({
     void fetchSnapshot(historyWindow, true);
   }, [querySignature]);
 
+  // The window selector refreshes the snapshot when it changes. The first effect above already fetched it on mount
+  // and whenever the bound object changes, so this one must not repeat that request (two identical snapshots were
+  // computed at once every time a node was selected).
+  const windowFetchedRef = useRef(historyWindow);
   useEffect(() => {
+    if (windowFetchedRef.current === historyWindow) return;
+    windowFetchedRef.current = historyWindow;
     void fetchSnapshot(historyWindow, false);
   }, [historyWindow]);
 
