@@ -415,7 +415,7 @@ class CubeDesignerTests(unittest.TestCase):
 
     def test_accept_applies_to_store_and_detects_active_drift_and_git(self):
         with tempfile.TemporaryDirectory() as tmp:
-            store = DesignStore(f'{tmp}/designs.db')
+            store = DesignStore(f'{tmp}/designs.fdb')
             sem_repo = _MemorySemanticRepo()
             sem_svc = SemanticModelService(repository=sem_repo)
             sync = CubeDesignSync(store, semantic_service=sem_svc)
@@ -530,7 +530,7 @@ class CubeDesignerTests(unittest.TestCase):
             app.secret_key = 'test-cube-secret'
             app.config['TESTING'] = True
             app.config['LOGIN_DISABLED'] = True
-            app.config['CDEADMIN_DESIGN_STORE_PATH'] = f'{tmp}/designs.db'
+            app.config['CDEADMIN_DESIGN_STORE_PATH'] = f'{tmp}/designs.fdb'
             sem_svc = SemanticModelService(repository=_MemorySemanticRepo())
             app.extensions[SEMANTIC_SERVICE_EXTENSION_KEY] = sem_svc
             init_routes_app(app)
@@ -1033,7 +1033,7 @@ class CubeDesignerTests(unittest.TestCase):
             app.secret_key = 'test-cube-interchange'
             app.config['TESTING'] = True
             app.config['LOGIN_DISABLED'] = True
-            app.config['CDEADMIN_DESIGN_STORE_PATH'] = f'{tmp}/designs.db'
+            app.config['CDEADMIN_DESIGN_STORE_PATH'] = f'{tmp}/designs.fdb'
             app.extensions[SEMANTIC_SERVICE_EXTENSION_KEY] = (
                 SemanticModelService(repository=_MemorySemanticRepo())
             )

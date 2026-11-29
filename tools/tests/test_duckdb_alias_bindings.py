@@ -1,11 +1,11 @@
 """Durable binding invalidation from acknowledged/uncertain native alias facts."""
 from copy import deepcopy
-import sqlite3
 from types import SimpleNamespace
 
 import pytest
 import test_cdeadmin_relational_providers  # noqa: F401
 from test_design_store import SAMPLE_DDN
+from pgadmin.cdeadmin.design_store.firebird_connection import open_database
 from pgadmin.cdeadmin.design_store import DesignStore, DesignStoreConflict, is_uuid7
 from pgadmin.cdeadmin.workspace.duckdb_alias_bindings import record_binding_notice
 
@@ -14,11 +14,14 @@ RESOURCE = 'duckdb:["table","Before","main","data"]'
 
 @pytest.fixture
 def rig(tmp_path):
-    store = DesignStore(db_path=tmp_path / 'designs.db')
+    store = DesignStore(db_path=tmp_path / 'designs.fdb')
     design = store.create_design(project_id='owned-alias', key='bindings', kind='erd',
         title='Owned alias binding checks', ddn_text=SAMPLE_DDN, actor_id=7)
-    with sqlite3.connect(store.db_path) as connection:
-        elements = [row[0] for row in connection.execute('SELECT id FROM element WHERE design_id=? ORDER BY id', (design['id'],))]
+    connection, _created = open_database(store.db_path)
+    try:
+        elements = [row[0] for row in connection.execute('SELECT id FROM element WHERE design_id=? ORDER BY id', (design['id'],)).fetchall()]
+    finally:
+        connection.close()
     identity = store.register_resource_identity(engine='duckdb', endpoint_id='ep',
         database_target_id='target', resource_kind='table', resource_id=RESOURCE)
     rows = []
@@ -63,13 +66,24 @@ def test_confirmation_survives_replayed_receipt_and_store_recreation(rig):
 
 
 def test_local_record_failure_is_atomic_and_native_acknowledgement_survives(rig):
-    with sqlite3.connect(rig.store.db_path) as connection:
-        connection.execute("CREATE TRIGGER reject_notice BEFORE INSERT ON catalog_binding_notice BEGIN SELECT RAISE(ABORT,'owned test'); END")
+    connection, _created = open_database(rig.store.db_path)
+    try:
+        connection.execute("CREATE EXCEPTION owned_test 'owned test'")
+        connection.commit()
+        connection.execute("CREATE TRIGGER reject_notice FOR catalog_binding_notice ACTIVE BEFORE INSERT POSITION 0 AS BEGIN EXCEPTION owned_test; END")
+        connection.commit()
+    finally:
+        connection.close()
     result = notify(rig)
     assert result['native_acknowledged'] and result['binding_notice']['status'] == 'unconfirmed'
     assert result['binding_notice']['native_retry'] is False
     assert set(states(rig).values()) == {'valid'}
-    with sqlite3.connect(rig.store.db_path) as connection: connection.execute('DROP TRIGGER reject_notice')
+    connection, _created = open_database(rig.store.db_path)
+    try:
+        connection.execute('DROP TRIGGER reject_notice')
+        connection.commit()
+    finally:
+        connection.close()
     assert notify(rig)['binding_notice']['affected_bindings'] == 2
 
 

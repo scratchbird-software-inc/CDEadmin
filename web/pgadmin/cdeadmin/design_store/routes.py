@@ -99,13 +99,13 @@ def _resolve_app_store_path(app) -> str | None:
         if default_init and sqlite_dir != os.path.dirname(
             os.path.abspath(str(default_init))
         ):
-            return os.path.join(sqlite_dir, 'designs.db')
+            return os.path.join(sqlite_dir, 'designs.fdb')
     if data_dir_cfg:
         data_dir = os.path.abspath(str(data_dir_cfg))
         if default_init and data_dir != os.path.dirname(
             os.path.abspath(str(default_init))
         ):
-            return os.path.join(data_dir, 'designs.db')
+            return os.path.join(data_dir, 'designs.fdb')
     return str(cfg_path) if cfg_path else None
 
 
@@ -159,7 +159,7 @@ def _check_project_access(
         access = state.get('access') or 'viewer'
     except Exception:
         # If the project is not registered in legacy project_assets, allow
-        # authenticated user access scoped by project_id in designs.db.
+        # authenticated user access scoped by project_id in designs.fdb.
         return 'owner'
     if _ACCESS_RANK.get(access, 0) < _ACCESS_RANK.get(needed, 1):
         raise DesignStoreForbidden(

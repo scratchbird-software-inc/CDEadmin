@@ -20,6 +20,7 @@ import hashlib
 import json
 from pathlib import Path
 import re
+import shutil
 import sqlite3
 import sys
 import time
@@ -40,6 +41,7 @@ from pgadmin.cdeadmin.design_store.bi_ddn import (  # noqa: E402
 )
 from pgadmin.cdeadmin.design_store.identifiers import uuid7  # noqa: E402
 from pgadmin.cdeadmin.design_store.schema import apply_schema  # noqa: E402
+from pgadmin.cdeadmin.design_store.firebird_connection import Connection, open_database  # noqa: E402
 from pgadmin.cdeadmin.design_store.screen_mesh_ddn import (  # noqa: E402
     default_screen_mesh_model,
     screen_mesh_to_ddn,
@@ -52,7 +54,7 @@ from pgadmin.cdeadmin.design_store.shared_ddn import (  # noqa: E402
 
 
 DEFAULT_CONFIG_DB = Path.home() / ".cdeadmin" / "cdeadmin.db"
-DEFAULT_DESIGNS_DB = Path.home() / ".cdeadmin" / "designs.db"
+DEFAULT_DESIGNS_DB = Path.home() / ".cdeadmin" / "designs.fdb"
 DEFAULT_DB_PATH = "/var/lib/firebird/data/frappe_suite.fdb"
 
 
@@ -816,8 +818,7 @@ def seed_projects_and_bindings(
     if designs_db.is_file():
         ts = time.strftime("%Y%m%dT%H%M%SZ", time.gmtime())
         dbak = designs_db.with_name(f"{designs_db.name}.projects-seed-{ts}.bak")
-        with sqlite3.connect(designs_db) as src, sqlite3.connect(dbak) as dst:
-            src.backup(dst)
+        shutil.copy2(designs_db, dbak)  # a Firebird file: copy it while no one has it open
 
     # Outgoing FK map: source_table -> list of ForeignKeySpec
     fks_by_source: dict[str, list[suite_gen.ForeignKeySpec]] = defaultdict(list)
@@ -890,9 +891,8 @@ def seed_projects_and_bindings(
     now_sql = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S")
 
     # Open both SQLite stores and populate atomically
-    dconn = sqlite3.connect(designs_db, timeout=30.0)
-    dconn.execute("PRAGMA foreign_keys = ON")
-    apply_schema(dconn, is_sqlite=True)
+    dconn, _created = open_database(designs_db)
+    apply_schema(dconn)
 
     cconn = sqlite3.connect(config_db, timeout=30.0)
     cconn.execute("PRAGMA foreign_keys = ON")
@@ -1382,7 +1382,7 @@ def seed_projects_and_bindings(
 
 
 def _upsert_simple_design(
-    dconn: sqlite3.Connection,
+    dconn: Connection,
     *,
     project_key: str,
     design_key: str,
@@ -1787,7 +1787,7 @@ def _build_single_screen_mesh_bundle(
 
 def _seed_project_screen_meshes(
     *,
-    dconn: sqlite3.Connection,
+    dconn: Connection,
     cconn: sqlite3.Connection,
     pkey: str,
     puuid: str,
@@ -1918,7 +1918,7 @@ def _seed_project_screen_meshes(
 
 def _seed_showcase_virtual_items(
     *,
-    dconn: sqlite3.Connection,
+    dconn: Connection,
     cconn: sqlite3.Connection,
     pkey: str,
     puuid: str,

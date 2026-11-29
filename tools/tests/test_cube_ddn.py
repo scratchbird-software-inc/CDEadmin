@@ -571,7 +571,7 @@ class CubeDDNAndExtensionsTests(unittest.TestCase):
     def test_extensions_and_http_routes_end_to_end(self):
         """Test all 4 cube_extensions entry points directly and via Flask API."""
         with tempfile.TemporaryDirectory() as tmp:
-            db_path = f'{tmp}/designs.db'
+            db_path = f'{tmp}/designs.fdb'
             sample_sqlite = f'{tmp}/warehouse.sqlite'
             with sqlite3.connect(sample_sqlite) as wh:
                 wh.execute(

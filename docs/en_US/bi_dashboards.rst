@@ -180,7 +180,7 @@ Unified DDN BI dashboard designer, kiosk server and importers (2026-11-10)
 
 ``pgadmin.cdeadmin.design_store.bi_ddn`` and
 ``cdeadmin_ui/integrations/ddn/BIDesignerSurface.jsx`` implement the
-task-specific DDN BI dashboard designer on ``designs.db``:
+task-specific DDN BI dashboard designer on ``designs.fdb``:
 
 * **Composed DDN views and wiring**: Dashboards render tabs via
   ``panels.composed@1`` and card/filter lineage via ``bi.analytics@1`` in the

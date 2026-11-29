@@ -16,7 +16,7 @@ Implements the 2026-11-08 and 2026-11-10 owner decisions (E1-E10):
 - E2: Unified SBsql-shaped structured query model shared by BI questions and
   the visual SQL builder, with multi-table joins, fan-out warnings,
   ``sql_to_question`` fidelity reporting and bound-parameter SQL generation.
-- E3: Both ``question`` and ``dashboard`` designs live in ``designs.db`` and
+- E3: Both ``question`` and ``dashboard`` designs live in ``designs.fdb`` and
   Git; dashboards reference questions by design ID; users, grants, recipients
   and secrets never enter DDN text; saved filter values are flagged for review.
 - E4: Accepting a question or dashboard version makes it active without
@@ -3846,44 +3846,6 @@ def _parse_metabase_entries(
 # Runtime Outward Effects & Remote Dashboard Server Store Helpers (E4, E9)
 # ---------------------------------------------------------------------------
 
-_RUNTIME_BI_DDL = """
-CREATE TABLE IF NOT EXISTS bi_outward_effect (
-    id TEXT PRIMARY KEY,
-    design_id TEXT NOT NULL REFERENCES design(id) ON DELETE CASCADE,
-    version INTEGER NOT NULL,
-    effect_kind TEXT NOT NULL
-        CHECK (effect_kind IN ('subscription', 'embed', 'dashboard_server')),
-    enabled INTEGER NOT NULL DEFAULT 0,
-    publisher_user_id INTEGER,
-    reviewed_by INTEGER NOT NULL,
-    reviewed_at TEXT NOT NULL,
-    config_json TEXT NOT NULL,
-    exposure_diff_json TEXT NOT NULL
-);
-
-CREATE INDEX IF NOT EXISTS ix_bi_outward_effect_design
-    ON bi_outward_effect (design_id, effect_kind);
-
-CREATE TABLE IF NOT EXISTS bi_device_token_registry (
-    token_id TEXT PRIMARY KEY,
-    design_id TEXT NOT NULL REFERENCES design(id) ON DELETE CASCADE,
-    publication_id TEXT NOT NULL
-        REFERENCES bi_outward_effect(id) ON DELETE CASCADE,
-    device_label TEXT NOT NULL,
-    token_hash TEXT NOT NULL UNIQUE,
-    locked_filters_json TEXT NOT NULL,
-    created_by INTEGER NOT NULL,
-    created_at TEXT NOT NULL,
-    expires_at TEXT,
-    last_used_at TEXT,
-    revoked_at TEXT
-);
-
-CREATE INDEX IF NOT EXISTS ix_bi_device_token_registry_design
-    ON bi_device_token_registry (design_id, publication_id);
-"""
-
-
 def _hash_device_token(token: str) -> str:
     """Return SHA-256 hex digest of a device token (never store raw token)."""
     return hashlib.sha256(str(token).encode('utf-8')).hexdigest()
@@ -3928,12 +3890,9 @@ def _device_token_row_to_public(
 
 
 def _ensure_bi_runtime_tables(store: DesignStore) -> None:
-    conn = store._connect()
-    try:
-        conn.executescript(_RUNTIME_BI_DDL)
-        conn.commit()
-    finally:
-        conn.close()
+    """The outward-effect and device-token tables belong to the store schema;
+    opening the store creates them, so this only makes sure it has been opened."""
+    store.initialize()
 
 
 def _compute_outward_exposure_diff(
@@ -4515,34 +4474,22 @@ class BIDesignSync:
 
         conn = self.store._connect()
         try:
-            conn.execute(
-                """
-                INSERT INTO bi_outward_effect (
-                    id, design_id, version, effect_kind, enabled,
-                    publisher_user_id, reviewed_by, reviewed_at,
-                    config_json, exposure_diff_json
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-                ON CONFLICT(id) DO UPDATE SET
-                    version = excluded.version,
-                    enabled = excluded.enabled,
-                    publisher_user_id = excluded.publisher_user_id,
-                    reviewed_by = excluded.reviewed_by,
-                    reviewed_at = excluded.reviewed_at,
-                    config_json = excluded.config_json,
-                    exposure_diff_json = excluded.exposure_diff_json
-                """,
-                (
-                    effect_id,
-                    design_id,
-                    int(active_ver),
-                    effect_kind,
-                    1 if enabled else 0,
-                    publisher_user_id,
-                    reviewer_id,
-                    now,
-                    _json_str(cfg_dict),
-                    _json_str(exposure_diff),
-                ),
+            conn.upsert(
+                'bi_outward_effect',
+                {'id': effect_id},
+                {
+                    'version': int(active_ver),
+                    'enabled': 1 if enabled else 0,
+                    'publisher_user_id': publisher_user_id,
+                    'reviewed_by': reviewer_id,
+                    'reviewed_at': now,
+                    'config_json': _json_str(cfg_dict),
+                    'exposure_diff_json': _json_str(exposure_diff),
+                },
+                insert_only={
+                    'design_id': design_id,
+                    'effect_kind': effect_kind,
+                },
             )
             conn.commit()
         finally:
@@ -6130,7 +6077,7 @@ class BIDesignSync:
         Reads either an explicit JSON export ``bundle`` or live rows from
         ``bi_service`` / ``dashboard_service`` in ``cdeadmin.db`` without
         mutating or deleting legacy configuration-database rows. Every item is
-        written to ``designs.db`` as ``Draft`` with an explicit loss report.
+        written to ``designs.fdb`` as ``Draft`` with an explicit loss report.
         """
         raw_payload: dict[str, Any]
         if bundle and isinstance(bundle, Mapping) and (
@@ -6343,7 +6290,7 @@ def convert_legacy_bi_question(
             'severity': 'info',
             'detail': (
                 f"Legacy collection_id {raw_question['collection_id']!r} "
-                f"replaced by project scope in designs.db."
+                f"replaced by project scope in designs.fdb."
             ),
         })
 
@@ -6538,7 +6485,7 @@ def convert_legacy_bi_dashboard(
             'severity': 'info',
             'detail': (
                 f"Legacy collection_id {raw_dashboard['collection_id']!r} "
-                f"replaced by project scope in designs.db."
+                f"replaced by project scope in designs.fdb."
             ),
         })
 

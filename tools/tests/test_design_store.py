@@ -7,7 +7,7 @@
 #
 ##########################################################################
 
-"""Regression tests for the ScratchRobin DDN design store (designs.db)."""
+"""Regression tests for the ScratchRobin DDN design store (designs.fdb)."""
 
 from __future__ import annotations
 
@@ -19,6 +19,10 @@ import subprocess
 import duckdb
 import pytest
 
+from pgadmin.cdeadmin.design_store.firebird_connection import (
+    IntegrityError,
+    open_database,
+)
 from pgadmin.cdeadmin.design_store import (
     MAX_BLOB_BYTES,
     DesignStore,
@@ -122,7 +126,7 @@ def test_uuid7_format_monotonicity_and_deterministic_backfill():
 
 
 def test_store_schema_and_immutability_trigger(tmp_path):
-    db_file = tmp_path / 'designs.db'
+    db_file = tmp_path / 'designs.fdb'
     store = DesignStore(db_path=db_file)
     created = store.create_design(
         project_id='proj-1',
@@ -145,16 +149,20 @@ def test_store_schema_and_immutability_trigger(tmp_path):
         'id',
     }
 
-    conn = sqlite3.connect(str(db_file))
+    conn, _created = open_database(db_file)
     try:
         cols = {
-            row[1]
-            for row in conn.execute('PRAGMA table_info(design_version)')
+            str(row['name']).strip().lower()
+            for row in conn.execute(
+                'SELECT TRIM(RDB$FIELD_NAME) AS name '
+                'FROM RDB$RELATION_FIELDS '
+                "WHERE TRIM(RDB$RELATION_NAME) = 'DESIGN_VERSION'"
+            ).fetchall()
         }
         assert 'ddn_text' in cols
         assert 'layout_text' not in cols
         with pytest.raises(
-            sqlite3.IntegrityError,
+            IntegrityError,
             match='design_version content is immutable',
         ):
             conn.execute(
@@ -166,7 +174,7 @@ def test_store_schema_and_immutability_trigger(tmp_path):
 
 
 def test_save_points_acceptance_conflicts_rollback_and_branch(tmp_path):
-    store = DesignStore(db_path=tmp_path / 'designs.db')
+    store = DesignStore(db_path=tmp_path / 'designs.fdb')
     design = store.create_design(
         project_id='proj-cube',
         key='sales-cube',
@@ -249,7 +257,7 @@ def test_save_points_acceptance_conflicts_rollback_and_branch(tmp_path):
 
 
 def test_resource_identity_rename_drop_suspect_and_confirmation(tmp_path):
-    store = DesignStore(db_path=tmp_path / 'designs.db')
+    store = DesignStore(db_path=tmp_path / 'designs.fdb')
     res = store.register_resource_identity(
         engine='sqlite',
         endpoint_id='ep-1',
@@ -322,7 +330,7 @@ def test_resource_identity_rename_drop_suspect_and_confirmation(tmp_path):
 
 
 def test_asset_blob_cap_git_sync_dependencies_deployments_and_fts(tmp_path):
-    store = DesignStore(db_path=tmp_path / 'designs.db')
+    store = DesignStore(db_path=tmp_path / 'designs.fdb')
     png_bytes = b'\x89PNG\r\n\x1a\nfake-screenshot-payload'
     blob = store.put_blob('image/png', png_bytes)
     assert len(blob['sha256']) == 64
@@ -416,7 +424,7 @@ def test_asset_blob_cap_git_sync_dependencies_deployments_and_fts(tmp_path):
 
 
 def test_live_sqlite_and_duckdb_physical_erd_bridge(tmp_path):
-    store = DesignStore(db_path=tmp_path / 'designs.db')
+    store = DesignStore(db_path=tmp_path / 'designs.fdb')
 
     # 1. Live SQLite catalog -> physical ERD workspace -> DesignStore -> DDN
     sqlite_path = tmp_path / 'demo_sqlite.db'
@@ -514,7 +522,7 @@ def test_live_sqlite_and_duckdb_physical_erd_bridge(tmp_path):
 
 
 def test_firebird_and_mysql_family_physical_erd_bridge(tmp_path):
-    store = DesignStore(db_path=tmp_path / 'designs.db')
+    store = DesignStore(db_path=tmp_path / 'designs.fdb')
 
     # Firebird 5 physical ERD fixture
     fb_resources = [
@@ -699,7 +707,7 @@ def test_firebird_and_mysql_family_physical_erd_bridge(tmp_path):
 
 
 def test_delete_design_and_optimistic_head_version(tmp_path):
-    store = DesignStore(tmp_path / 'designs.db')
+    store = DesignStore(tmp_path / 'designs.fdb')
     created = store.create_design(
         project_id='proj-del',
         key='ephemeral-erd',
@@ -725,3 +733,51 @@ def test_delete_design_and_optimistic_head_version(tmp_path):
     assert store.search('orders', project_id='proj-del') == []
     with pytest.raises(DesignStoreNotFound):
         store.delete_design(did)
+
+
+def test_legacy_sqlite_file_is_refused_and_imported_beside_a_new_fdb(tmp_path):
+    import sqlite3 as legacy_sqlite  # the legacy file format only
+
+    from pgadmin.cdeadmin.design_store.schema import TABLES
+
+    legacy = tmp_path / 'designs.db'
+    source = legacy_sqlite.connect(legacy)
+    source.executescript(
+        'CREATE TABLE design (id TEXT PRIMARY KEY, kind TEXT, project_id TEXT, key TEXT,'
+        ' title TEXT, active_version INTEGER, head_version INTEGER, created_by INTEGER,'
+        ' created_at TEXT, updated_by INTEGER, updated_at TEXT);'
+        'CREATE TABLE design_version (design_id TEXT, version INTEGER, base_version INTEGER,'
+        ' status TEXT, ddn_text TEXT, ddn_sha256 TEXT, dialect_version TEXT, note TEXT,'
+        ' actor_id INTEGER, saved_at TEXT, origin TEXT, loss_report TEXT,'
+        ' PRIMARY KEY (design_id, version));'
+        'CREATE TABLE asset_blob (sha256 TEXT PRIMARY KEY, media_type TEXT, bytes BLOB,'
+        ' size INTEGER, created_at TEXT);'
+        "INSERT INTO design VALUES ('d-1','erd','p','k','Old design',NULL,1,5,'t',5,'t');"
+        "INSERT INTO design_version VALUES ('d-1',1,NULL,'draft','ddn text é','h','ddn-next-1',"
+        "'n',5,'t','local',NULL);"
+        "INSERT INTO asset_blob VALUES ('s','image/png',x'0001ff',3,'t');"
+        # a design_version row the new schema rejects (status not allowed)
+        "INSERT INTO design_version VALUES ('d-1',2,1,'bogus','x','h','ddn-next-1','n',5,'t',"
+        "'local',NULL);"
+    )
+    source.commit()
+    source.close()
+
+    with pytest.raises(DesignStoreError, match='legacy SQLite'):
+        DesignStore(db_path=legacy).list_designs(project_id='p')
+
+    store = DesignStore(db_path=tmp_path / 'designs.fdb')
+    store.initialize()
+    report = store.legacy_import_report
+    assert report['tables']['design'] == {'legacy_rows': 1, 'imported': 1}
+    assert report['tables']['design_version'] == {'legacy_rows': 2, 'imported': 1}
+    assert report['tables']['asset_blob']['imported'] == 1
+    assert not report['complete'] and report['skipped'][0]['table'] == 'design_version'
+    assert store.get_blob('s')['bytes'] == b'\x00\x01\xff'
+    assert [d['title'] for d in store.list_designs(project_id='p')] == ['Old design']
+    assert (tmp_path / 'designs.fdb.legacy-import.json').is_file()
+    assert legacy.is_file()  # the old file is left as it was
+    again = DesignStore(db_path=tmp_path / 'designs.fdb')
+    again.initialize()
+    assert again.legacy_import_report is None  # never imported twice
+    assert [t for t, _ in TABLES][0] == 'store_meta'

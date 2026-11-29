@@ -2,7 +2,7 @@
 
 Provides:
 - ``manage_bi_device_tokens``: list, mint and revoke display-only remote
-  dashboard-server device tokens persisted as SHA-256 hashes in ``designs.db``.
+  dashboard-server device tokens persisted as SHA-256 hashes in ``designs.fdb``.
 - ``render_bi_kiosk_html_response`` (``SR-F-030034``): standalone chromeless
   display-only HTML viewer supporting header, query or ``#token=`` URL-fragment
   authentication, narrowing-only filter enforcement, auto-refresh countdown and

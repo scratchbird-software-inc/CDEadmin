@@ -161,7 +161,7 @@ def settings(master_password):
     return {'SERVER_MODE': False, 'DEBUG': False, 'TESTING': False, 'DATA_DIR': folder,
             'SQLITE_PATH': f'{folder}/cdeadmin.db', 'CONFIG_DATABASE_URI': '',
             'CDEADMIN_OPERATION_STORE_PATH': f'{folder}/operations.json',
-            'CDEADMIN_DESIGN_STORE_PATH': f'{folder}/designs.db',
+            'CDEADMIN_DESIGN_STORE_PATH': f'{folder}/designs.fdb',
             'LOG_FILE': f'{folder}/cdeadmin.log', 'SESSION_DB_PATH': f'{folder}/sessions',
             'STORAGE_DIR': f'{folder}/storage', 'AZURE_CREDENTIAL_CACHE_DIR': f'{folder}/azure',
             'KERBEROS_CCACHE_DIR': f'{folder}/kerberos', 'MASTER_PASSWORD_REQUIRED': bool(master_password),

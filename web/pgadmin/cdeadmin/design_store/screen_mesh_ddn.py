@@ -25,7 +25,7 @@ Implements the 2026-11-08, 2026-11-09 and 2026-11-10 owner decisions (F1-F4):
   (and optional QA screenshot manifests) as ``Draft`` screen meshes.
 - F4: Destructively replaces stored ``asset_blob`` screenshot bytes on region
   redaction so unredacted screenshot bytes are never retained in
-  ``designs.db``.
+  ``designs.fdb``.
 """
 
 from __future__ import annotations
@@ -88,7 +88,7 @@ LOGICAL_BINDING_KINDS = frozenset({
     'screen',
 })
 
-# Maps logical screen-mesh binding kinds onto designs.db binding.target_kind
+# Maps logical screen-mesh binding kinds onto designs.fdb binding.target_kind
 # and DDN context element roles.
 _BINDING_TARGET_MAP: dict[str, tuple[str, str, str]] = {
     'table': ('resource', 'table', 'binds'),
@@ -1724,7 +1724,7 @@ def descriptor_form_to_screen_mesh(
 
 
 class ScreenMeshSync:
-    """Coordinates ``screen`` designs in ``designs.db`` with DDN & blobs."""
+    """Coordinates ``screen`` designs in ``designs.fdb`` with DDN & blobs."""
 
     def __init__(
         self,
@@ -1739,7 +1739,7 @@ class ScreenMeshSync:
         design_id: str,
         mesh: Mapping[str, Any],
     ) -> list[dict[str, Any]]:
-        """Synchronize authoritative binding rows in ``designs.db`` (A5/A6).
+        """Synchronize authoritative binding rows in ``designs.fdb`` (A5/A6).
 
         Preserves existing ``suspect`` / ``unknown`` validity state when the
         same ``(element_id, target_kind, target_ref)`` binding already exists,

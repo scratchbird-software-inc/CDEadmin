@@ -10,7 +10,7 @@
 """Live engine & production create_app() qualification for DDN designers.
 
 Covers owner decisions A2, A5-A7, C3, E1-E2, and F1 across:
-- Production ``pgadmin.create_app()`` mounting ``designs.db`` in ``DATA_DIR``
+- Production ``pgadmin.create_app()`` mounting ``designs.fdb`` in ``DATA_DIR``
 - Live SQLite (stdlib ``sqlite3``)
 - Live DuckDB (``duckdb``)
 - Live Firebird embedded (``firebird.driver.create_database``)
@@ -290,7 +290,7 @@ def _capture_live_mysql_family_resources(
 
 
 def test_production_create_app_mounts_design_store_in_data_dir(tmp_path):
-    """Verify real pgadmin.create_app() wires designs.db and HTTP routes."""
+    """Verify real pgadmin.create_app() wires designs.fdb and HTTP routes."""
     data = tmp_path / 'data'
     for sub in ('sessions', 'storage', 'azure'):
         (data / sub).mkdir(parents=True, exist_ok=True)
@@ -358,8 +358,8 @@ def test_production_create_app_mounts_design_store_in_data_dir(tmp_path):
     )
     assert completed.returncode == 0, completed.stderr[-2000:]
     out = json.loads(completed.stdout.strip().splitlines()[-1])
-    assert out['db_path'] == str(data / 'designs.db')
-    assert (data / 'designs.db').is_file()
+    assert out['db_path'] == str(data / 'designs.fdb')
+    assert (data / 'designs.fdb').is_file()
     assert out['forms_status'] == 200
     assert out['forms_count'] >= 122
     assert out['erd_status'] == 200
@@ -368,7 +368,7 @@ def test_production_create_app_mounts_design_store_in_data_dir(tmp_path):
 
 def test_live_sqlite_duckdb_and_firebird_embedded_qualification(tmp_path):
     """Qualify ERD, conversion, BI SBsql, Cube and Screen Mesh on 3 engines."""
-    store = DesignStore(db_path=tmp_path / 'designs.db')
+    store = DesignStore(db_path=tmp_path / 'designs.fdb')
     proc = StoreDDNProcess(store)
     mesh_sync = ScreenMeshSync(store, proc)
     cube_sync = CubeDesignSync(store, proc)
@@ -686,7 +686,7 @@ def test_live_firebird5_network_readonly_qualification(tmp_path):
     """Read-only live qualification against Firebird 5.0.4 on port 53050."""
     import firebird.driver as fbd
 
-    store = DesignStore(db_path=tmp_path / 'designs.db')
+    store = DesignStore(db_path=tmp_path / 'designs.fdb')
     dsn = '127.0.0.1/53050:/var/lib/firebird/data/cdeadmin_demo.fdb'
     conn = fbd.connect(dsn, user='SYSDBA', password=DEMO_PASSWORD)
     try:
@@ -755,7 +755,7 @@ def test_live_mysql_and_mariadb_readonly_qualification(tmp_path, engine, port):
 
     import mysql.connector
 
-    store = DesignStore(db_path=tmp_path / f'{engine}_designs.db')
+    store = DesignStore(db_path=tmp_path / f'{engine}_designs.fdb')
     conn = mysql.connector.connect(
         host='127.0.0.1',
         port=port,

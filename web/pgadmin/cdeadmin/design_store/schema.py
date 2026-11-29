@@ -7,13 +7,14 @@
 #
 ##########################################################################
 
-"""Portable relational schema for the ScratchRobin design store (designs.db).
+"""Firebird schema for the ScratchRobin design store (designs.fdb).
 
 Owner decisions, 2026-11-10:
 - A1: UUIDv7 identifiers for design, element, binding and resource_identity.
-- A2: Separate ``designs.db`` in ``DATA_DIR``, portable SQL schema.
+- A2: Separate ``designs.fdb`` in ``DATA_DIR`` (Firebird since 2026-11-29;
+  it was a SQLite ``designs.db``), portable SQL schema.
 - A3: Layout stays inside ``ddn_text`` (no separate layout_text column).
-- A4: ``asset_blob`` table in ``designs.db``, content-addressed by SHA-256,
+- A4: ``asset_blob`` table in ``designs.fdb``, content-addressed by SHA-256,
   16 MiB cap, linked via ``design_asset``.
 - A5: ``binding`` table is authoritative for state (valid/suspect/unknown);
   DDN carries the target reference.
@@ -65,348 +66,373 @@ GIT_SYNC_STATES = (
 
 MAX_BLOB_BYTES = 16 * 1024 * 1024  # 16 MiB (Owner decision A4)
 
-PORTABLE_DDL = (
-    """
-    CREATE TABLE IF NOT EXISTS design (
-        id              TEXT PRIMARY KEY,
-        kind            TEXT NOT NULL CHECK (
-                            kind IN (
-                                'erd', 'cube', 'question', 'dashboard',
-                                'screen', 'screen_flow',
-                                'monitoring_dashboard'
-                            )
-                        ),
-        project_id      TEXT NOT NULL,
-        key             TEXT NOT NULL,
-        title           TEXT NOT NULL,
-        active_version  INTEGER NULL,
+#: Schema version recorded in ``store_meta``; bump with each added step.
+SCHEMA_VERSION = 2
+
+#: Page size for new files.  Compound unique keys over UTF-8 text need the
+#: larger index key limit this gives (4 KiB instead of 2 KiB).
+PAGE_SIZE = 16384
+
+_KINDS_SQL = ', '.join(f"'{kind}'" for kind in DESIGN_KINDS)
+_STATUS_SQL = ', '.join(f"'{status}'" for status in SAVE_POINT_STATUSES)
+_BINDING_STATE_SQL = ', '.join(f"'{state}'" for state in BINDING_STATES)
+_TARGET_KIND_SQL = ', '.join(f"'{kind}'" for kind in TARGET_KINDS)
+_SYNC_SQL = ', '.join(f"'{state}'" for state in GIT_SYNC_STATES)
+
+#: Tables in dependency order: (name, DDL).  ``ddn_text`` and report columns
+#: are text BLOBs because VARCHAR is limited to 32 KB in Firebird.  Times are
+#: ISO-8601 UTC strings, as before, so stored values are portable.
+TABLES: tuple[tuple[str, str], ...] = (
+    ('store_meta', """
+    CREATE TABLE store_meta (
+        meta_key    VARCHAR(80) NOT NULL PRIMARY KEY,
+        meta_value  VARCHAR(400) NOT NULL
+    )"""),
+    ('design', f"""
+    CREATE TABLE design (
+        id              VARCHAR(36) NOT NULL PRIMARY KEY,
+        kind            VARCHAR(30) NOT NULL
+                        CHECK (kind IN ({_KINDS_SQL})),
+        project_id      VARCHAR(100) NOT NULL,
+        key             VARCHAR(200) NOT NULL,
+        title           VARCHAR(400) NOT NULL,
+        active_version  INTEGER,
         head_version    INTEGER NOT NULL CHECK (head_version >= 1),
         created_by      INTEGER NOT NULL,
-        created_at      TEXT NOT NULL,
+        created_at      VARCHAR(40) NOT NULL,
         updated_by      INTEGER NOT NULL,
-        updated_at      TEXT NOT NULL,
+        updated_at      VARCHAR(40) NOT NULL,
         UNIQUE (project_id, key)
-    )
-    """,
-    """
-    CREATE TABLE IF NOT EXISTS design_version (
-        design_id       TEXT NOT NULL
+    )"""),
+    ('design_version', f"""
+    CREATE TABLE design_version (
+        design_id       VARCHAR(36) NOT NULL
                         REFERENCES design(id) ON DELETE CASCADE,
         version         INTEGER NOT NULL CHECK (version >= 1),
-        base_version    INTEGER NULL,
-        status          TEXT NOT NULL CHECK (
-                            status IN (
-                                'draft', 'in_progress',
-                                'in_review', 'accepted'
-                            )
-                        ),
-        ddn_text        TEXT NOT NULL,
-        ddn_sha256      TEXT NOT NULL,
-        dialect_version TEXT NOT NULL DEFAULT 'ddn-next-1',
-        note            TEXT NOT NULL DEFAULT '',
+        base_version    INTEGER,
+        status          VARCHAR(20) NOT NULL
+                        CHECK (status IN ({_STATUS_SQL})),
+        ddn_text        BLOB SUB_TYPE TEXT NOT NULL,
+        ddn_sha256      VARCHAR(64) NOT NULL,
+        dialect_version VARCHAR(40) DEFAULT 'ddn-next-1' NOT NULL,
+        note            VARCHAR(8000) DEFAULT '' NOT NULL,
         actor_id        INTEGER NOT NULL,
-        saved_at        TEXT NOT NULL,
-        origin          TEXT NOT NULL DEFAULT 'local',
-        loss_report     TEXT NULL,
+        saved_at        VARCHAR(40) NOT NULL,
+        origin          VARCHAR(200) DEFAULT 'local' NOT NULL,
+        loss_report     BLOB SUB_TYPE TEXT,
         PRIMARY KEY (design_id, version)
-    )
-    """,
-    """
-    CREATE TABLE IF NOT EXISTS acceptance (
-        design_id       TEXT NOT NULL,
+    )"""),
+    ('acceptance', """
+    CREATE TABLE acceptance (
+        design_id       VARCHAR(36) NOT NULL,
         version         INTEGER NOT NULL,
         accepted_by     INTEGER NOT NULL,
-        accepted_at     TEXT NOT NULL,
-        approval_ref    TEXT NULL,
-        returned_by     INTEGER NULL,
-        returned_at     TEXT NULL,
-        return_status   TEXT NULL CHECK (
-                            return_status IS NULL OR
-                            return_status IN ('in_review', 'in_progress')
-                        ),
+        accepted_at     VARCHAR(40) NOT NULL,
+        approval_ref    VARCHAR(400),
+        returned_by     INTEGER,
+        returned_at     VARCHAR(40),
+        return_status   VARCHAR(20)
+                        CHECK (return_status IS NULL OR
+                               return_status IN ('in_review', 'in_progress')),
         PRIMARY KEY (design_id, version),
         FOREIGN KEY (design_id, version)
-            REFERENCES design_version(design_id, version)
-            ON DELETE CASCADE
-    )
-    """,
-    """
-    CREATE TABLE IF NOT EXISTS element (
-        id              TEXT PRIMARY KEY,
-        design_id       TEXT NOT NULL
+            REFERENCES design_version(design_id, version) ON DELETE CASCADE
+    )"""),
+    ('element', """
+    CREATE TABLE element (
+        id              VARCHAR(36) NOT NULL PRIMARY KEY,
+        design_id       VARCHAR(36) NOT NULL
                         REFERENCES design(id) ON DELETE CASCADE,
-        role            TEXT NOT NULL,
-        name            TEXT NOT NULL,
+        role            VARCHAR(100) NOT NULL,
+        name            VARCHAR(400) NOT NULL,
         first_version   INTEGER NOT NULL CHECK (first_version >= 1),
-        removed_version INTEGER NULL,
+        removed_version INTEGER,
         UNIQUE (design_id, id)
-    )
-    """,
-    """
-    CREATE TABLE IF NOT EXISTS binding (
-        id                        TEXT PRIMARY KEY,
-        design_id                 TEXT NOT NULL
+    )"""),
+    ('binding', f"""
+    CREATE TABLE binding (
+        id                        VARCHAR(36) NOT NULL PRIMARY KEY,
+        design_id                 VARCHAR(36) NOT NULL
                                   REFERENCES design(id) ON DELETE CASCADE,
-        element_id                TEXT NOT NULL
+        element_id                VARCHAR(36) NOT NULL
                                   REFERENCES element(id) ON DELETE CASCADE,
-        target_kind               TEXT NOT NULL CHECK (
-                                      target_kind IN (
-                                          'resource', 'element', 'question',
-                                          'measure', 'dashboard', 'collector'
-                                      )
-                                  ),
-        target_ref                TEXT NOT NULL,
-        target_engine             TEXT NULL,
-        target_endpoint_id        TEXT NULL,
-        target_database_target_id TEXT NULL,
-        state                     TEXT NOT NULL CHECK (
-                                      state IN ('valid', 'suspect', 'unknown')
-                                  ),
-        state_reason              TEXT NULL,
-        confirmed_by              INTEGER NULL,
-        confirmed_at              TEXT NULL,
+        target_kind               VARCHAR(20) NOT NULL
+                                  CHECK (target_kind IN ({_TARGET_KIND_SQL})),
+        target_ref                VARCHAR(400) NOT NULL,
+        target_engine             VARCHAR(60),
+        target_endpoint_id        VARCHAR(100),
+        target_database_target_id VARCHAR(100),
+        state                     VARCHAR(10) NOT NULL
+                                  CHECK (state IN ({_BINDING_STATE_SQL})),
+        state_reason              VARCHAR(2000),
+        confirmed_by              INTEGER,
+        confirmed_at              VARCHAR(40),
         UNIQUE (design_id, element_id, target_kind, target_ref)
-    )
-    """,
-    """
-    CREATE TABLE IF NOT EXISTS catalog_binding_notice (
-        id                    TEXT PRIMARY KEY,
-        engine                TEXT NOT NULL,
-        endpoint_id           TEXT NOT NULL,
-        database_target_id    TEXT NOT NULL,
-        event_key             TEXT NOT NULL,
-        resource_digest       TEXT NOT NULL,
+    )"""),
+    ('catalog_binding_notice', """
+    CREATE TABLE catalog_binding_notice (
+        id                    VARCHAR(36) NOT NULL PRIMARY KEY,
+        engine                VARCHAR(60) NOT NULL,
+        endpoint_id           VARCHAR(100) NOT NULL,
+        database_target_id    VARCHAR(100) NOT NULL,
+        event_key             VARCHAR(400) NOT NULL,
+        resource_digest       VARCHAR(64) NOT NULL,
         affected_bindings     INTEGER NOT NULL,
-        created_at            TEXT NOT NULL,
+        created_at            VARCHAR(40) NOT NULL,
         UNIQUE (engine, endpoint_id, database_target_id, event_key)
-    )
-    """,
-    """
-    CREATE TABLE IF NOT EXISTS resource_identity (
-        id                 TEXT PRIMARY KEY,
-        engine             TEXT NOT NULL,
-        endpoint_id        TEXT NOT NULL,
-        database_target_id TEXT NOT NULL,
-        resource_kind      TEXT NOT NULL,
-        resource_id        TEXT NOT NULL,
-        previous_ids       TEXT NOT NULL DEFAULT '[]',
-        last_seen_at       TEXT NOT NULL,
+    )"""),
+    ('resource_identity', """
+    CREATE TABLE resource_identity (
+        id                 VARCHAR(36) NOT NULL PRIMARY KEY,
+        engine             VARCHAR(60) NOT NULL,
+        endpoint_id        VARCHAR(100) NOT NULL,
+        database_target_id VARCHAR(100) NOT NULL,
+        resource_kind      VARCHAR(100) NOT NULL,
+        resource_id        VARCHAR(400) NOT NULL,
+        previous_ids       BLOB SUB_TYPE TEXT,
+        last_seen_at       VARCHAR(40) NOT NULL,
         UNIQUE (engine, endpoint_id, database_target_id, resource_id)
-    )
-    """,
-    """
-    CREATE TABLE IF NOT EXISTS design_dependency (
-        design_id            TEXT NOT NULL,
+    )"""),
+    ('design_dependency', """
+    CREATE TABLE design_dependency (
+        design_id            VARCHAR(36) NOT NULL,
         version              INTEGER NOT NULL,
-        depends_on_design_id TEXT NOT NULL
-                             REFERENCES design(id) ON DELETE RESTRICT,
-        depends_on_version   INTEGER NULL,
+        depends_on_design_id VARCHAR(36) NOT NULL
+                             REFERENCES design(id),
+        depends_on_version   INTEGER,
         PRIMARY KEY (design_id, version, depends_on_design_id),
         FOREIGN KEY (design_id, version)
-            REFERENCES design_version(design_id, version)
-            ON DELETE CASCADE
-    )
-    """,
-    """
-    CREATE TABLE IF NOT EXISTS target_deployment (
-        design_id          TEXT NOT NULL
+            REFERENCES design_version(design_id, version) ON DELETE CASCADE
+    )"""),
+    ('target_deployment', """
+    CREATE TABLE target_deployment (
+        design_id          VARCHAR(36) NOT NULL
                            REFERENCES design(id) ON DELETE CASCADE,
-        engine             TEXT NOT NULL,
-        endpoint_id        TEXT NOT NULL,
-        database_target_id TEXT NOT NULL,
+        engine             VARCHAR(60) NOT NULL,
+        endpoint_id        VARCHAR(100) NOT NULL,
+        database_target_id VARCHAR(100) NOT NULL,
         deployed_version   INTEGER NOT NULL,
-        plan_sha256        TEXT NOT NULL,
-        target_fingerprint TEXT NOT NULL,
+        plan_sha256        VARCHAR(64) NOT NULL,
+        target_fingerprint VARCHAR(200) NOT NULL,
         applied_by         INTEGER NOT NULL,
-        applied_at         TEXT NOT NULL,
+        applied_at         VARCHAR(40) NOT NULL,
         PRIMARY KEY (design_id, engine, endpoint_id, database_target_id),
         FOREIGN KEY (design_id, deployed_version)
             REFERENCES design_version(design_id, version)
-    )
-    """,
-    """
-    CREATE TABLE IF NOT EXISTS git_link (
-        design_id           TEXT PRIMARY KEY
+    )"""),
+    ('git_link', f"""
+    CREATE TABLE git_link (
+        design_id           VARCHAR(36) NOT NULL PRIMARY KEY
                             REFERENCES design(id) ON DELETE CASCADE,
-        repository          TEXT NOT NULL,
-        path                TEXT NOT NULL,
-        branch              TEXT NOT NULL DEFAULT 'main',
-        last_pushed_version INTEGER NULL,
-        last_pushed_commit  TEXT NULL,
-        last_pushed_sha256  TEXT NULL,
-        last_pulled_commit  TEXT NULL,
-        last_pulled_sha256  TEXT NULL,
-        sync_state          TEXT NOT NULL CHECK (
-                                sync_state IN (
-                                    'synced', 'modified',
-                                    'out_of_sync', 'conflict'
-                                )
-                            )
-    )
-    """,
-    """
-    CREATE TABLE IF NOT EXISTS asset_blob (
-        sha256      TEXT PRIMARY KEY,
-        media_type  TEXT NOT NULL,
-        bytes       BLOB NOT NULL,
-        size        INTEGER NOT NULL CHECK (
-                        size >= 0 AND size <= 16777216
-                    ),
-        created_at  TEXT NOT NULL
-    )
-    """,
-    """
-    CREATE TABLE IF NOT EXISTS design_asset (
-        design_id   TEXT NOT NULL,
+        repository          VARCHAR(1000) NOT NULL,
+        path                VARCHAR(1000) NOT NULL,
+        branch              VARCHAR(200) DEFAULT 'main' NOT NULL,
+        last_pushed_version INTEGER,
+        last_pushed_commit  VARCHAR(80),
+        last_pushed_sha256  VARCHAR(64),
+        last_pulled_commit  VARCHAR(80),
+        last_pulled_sha256  VARCHAR(64),
+        sync_state          VARCHAR(20) NOT NULL
+                            CHECK (sync_state IN ({_SYNC_SQL}))
+    )"""),
+    ('asset_blob', f"""
+    CREATE TABLE asset_blob (
+        sha256      VARCHAR(64) NOT NULL PRIMARY KEY,
+        media_type  VARCHAR(200) NOT NULL,
+        bytes       BLOB SUB_TYPE BINARY NOT NULL,
+        size        INTEGER NOT NULL
+                    CHECK (size >= 0 AND size <= {MAX_BLOB_BYTES}),
+        created_at  VARCHAR(40) NOT NULL
+    )"""),
+    ('design_asset', """
+    CREATE TABLE design_asset (
+        design_id   VARCHAR(36) NOT NULL,
         version     INTEGER NOT NULL,
-        path        TEXT NOT NULL,
-        sha256      TEXT NOT NULL
-                    REFERENCES asset_blob(sha256) ON DELETE RESTRICT,
+        path        VARCHAR(400) NOT NULL,
+        sha256      VARCHAR(64) NOT NULL REFERENCES asset_blob(sha256),
         PRIMARY KEY (design_id, version, path),
         FOREIGN KEY (design_id, version)
-            REFERENCES design_version(design_id, version)
-            ON DELETE CASCADE
-    )
-    """,
-    """
-    CREATE INDEX IF NOT EXISTS idx_design_project_kind
-        ON design(project_id, kind)
-    """,
-    """
-    CREATE INDEX IF NOT EXISTS idx_element_design
-        ON element(design_id, role)
-    """,
-    """
-    CREATE INDEX IF NOT EXISTS idx_binding_target
-        ON binding(target_kind, target_ref, state)
-    """,
-    """
-    CREATE INDEX IF NOT EXISTS idx_binding_scope
-        ON binding(
-            target_engine, target_endpoint_id, target_database_target_id
-        )
-    """,
+            REFERENCES design_version(design_id, version) ON DELETE CASCADE
+    )"""),
+    # -- BI library (schema version 2; owner decisions of 2026-11-29) ------
+    ('library_collection', """
+    CREATE TABLE library_collection (
+        id             VARCHAR(36) NOT NULL PRIMARY KEY,
+        project_id     VARCHAR(100) NOT NULL,
+        parent_id      VARCHAR(36) REFERENCES library_collection(id),
+        name           VARCHAR(200) NOT NULL,
+        description    VARCHAR(2000) DEFAULT '' NOT NULL,
+        kind           VARCHAR(10) DEFAULT 'shared' NOT NULL
+                       CHECK (kind IN ('shared', 'personal')),
+        owner_user_id  INTEGER,
+        sort_order     INTEGER DEFAULT 0 NOT NULL,
+        created_by     INTEGER NOT NULL,
+        created_at     VARCHAR(40) NOT NULL,
+        updated_by     INTEGER NOT NULL,
+        updated_at     VARCHAR(40) NOT NULL,
+        trashed_at     VARCHAR(40),
+        trashed_by     INTEGER,
+        trashed_with   VARCHAR(36)
+    )"""),
+    ('library_item', """
+    CREATE TABLE library_item (
+        design_id      VARCHAR(36) NOT NULL PRIMARY KEY
+                       REFERENCES design(id) ON DELETE CASCADE,
+        project_id     VARCHAR(100) NOT NULL,
+        collection_id  VARCHAR(36) REFERENCES library_collection(id),
+        sort_order     INTEGER DEFAULT 0 NOT NULL,
+        pinned         SMALLINT DEFAULT 0 NOT NULL
+                       CHECK (pinned IN (0, 1)),
+        trashed_at     VARCHAR(40),
+        trashed_by     INTEGER,
+        trashed_from   VARCHAR(36),
+        trashed_with   VARCHAR(36)
+    )"""),
+    ('library_tag', """
+    CREATE TABLE library_tag (
+        id             VARCHAR(36) NOT NULL PRIMARY KEY,
+        project_id     VARCHAR(100) NOT NULL,
+        name           VARCHAR(100) NOT NULL,
+        created_by     INTEGER NOT NULL,
+        created_at     VARCHAR(40) NOT NULL,
+        UNIQUE (project_id, name)
+    )"""),
+    ('library_item_tag', """
+    CREATE TABLE library_item_tag (
+        design_id      VARCHAR(36) NOT NULL
+                       REFERENCES design(id) ON DELETE CASCADE,
+        tag_id         VARCHAR(36) NOT NULL
+                       REFERENCES library_tag(id) ON DELETE CASCADE,
+        PRIMARY KEY (design_id, tag_id)
+    )"""),
+    # -- BI reviewed outward effects and dashboard-server devices ----------
+    # Runtime tables with no design-version history (owner decision A8); they
+    # were created lazily by bi_ddn and now belong to the one schema.
+    ('bi_outward_effect', """
+    CREATE TABLE bi_outward_effect (
+        id                 VARCHAR(36) NOT NULL PRIMARY KEY,
+        design_id          VARCHAR(36) NOT NULL
+                           REFERENCES design(id) ON DELETE CASCADE,
+        version            INTEGER NOT NULL,
+        effect_kind        VARCHAR(20) NOT NULL
+                           CHECK (effect_kind IN ('subscription', 'embed',
+                                                  'dashboard_server')),
+        enabled            SMALLINT DEFAULT 0 NOT NULL,
+        publisher_user_id  INTEGER,
+        reviewed_by        INTEGER NOT NULL,
+        reviewed_at        VARCHAR(40) NOT NULL,
+        config_json        BLOB SUB_TYPE TEXT NOT NULL,
+        exposure_diff_json BLOB SUB_TYPE TEXT NOT NULL
+    )"""),
+    ('bi_device_token_registry', """
+    CREATE TABLE bi_device_token_registry (
+        token_id            VARCHAR(36) NOT NULL PRIMARY KEY,
+        design_id           VARCHAR(36) NOT NULL
+                            REFERENCES design(id) ON DELETE CASCADE,
+        publication_id      VARCHAR(36) NOT NULL
+                            REFERENCES bi_outward_effect(id) ON DELETE CASCADE,
+        device_label        VARCHAR(200) NOT NULL,
+        token_hash          VARCHAR(64) NOT NULL UNIQUE,
+        locked_filters_json BLOB SUB_TYPE TEXT NOT NULL,
+        created_by          INTEGER NOT NULL,
+        created_at          VARCHAR(40) NOT NULL,
+        expires_at          VARCHAR(40),
+        last_used_at        VARCHAR(40),
+        revoked_at          VARCHAR(40)
+    )"""),
 )
 
-SQLITE_TRIGGERS_AND_FTS = (
-    """
-    CREATE TRIGGER IF NOT EXISTS trg_design_version_immutable
-    BEFORE UPDATE ON design_version
-    FOR EACH ROW
-    WHEN (
-        OLD.design_id != NEW.design_id OR
-        OLD.version != NEW.version OR
-         COALESCE(OLD.base_version, -1) != COALESCE(NEW.base_version, -1) OR
-        OLD.ddn_text != NEW.ddn_text OR
-        OLD.ddn_sha256 != NEW.ddn_sha256 OR
-        OLD.dialect_version != NEW.dialect_version OR
-        OLD.note != NEW.note OR
-        OLD.actor_id != NEW.actor_id OR
-        OLD.saved_at != NEW.saved_at OR
-        OLD.origin != NEW.origin OR
-        COALESCE(OLD.loss_report, '') != COALESCE(NEW.loss_report, '')
-    )
+#: Secondary indexes, created with their tables' first appearance.
+INDEXES: tuple[tuple[str, str], ...] = (
+    ('idx_design_project_kind', 'CREATE INDEX idx_design_project_kind ON design(project_id, kind)'),
+    ('idx_element_design', 'CREATE INDEX idx_element_design ON element(design_id, role)'),
+    ('idx_binding_target', 'CREATE INDEX idx_binding_target ON binding(target_kind, target_ref, state)'),
+    ('idx_binding_scope', 'CREATE INDEX idx_binding_scope ON binding(target_engine, target_endpoint_id, target_database_target_id)'),
+    ('idx_libcoll_parent', 'CREATE INDEX idx_libcoll_parent ON library_collection(project_id, parent_id)'),
+    ('idx_libitem_collection', 'CREATE INDEX idx_libitem_collection ON library_item(collection_id, trashed_at)'),
+    ('idx_libitem_project', 'CREATE INDEX idx_libitem_project ON library_item(project_id, trashed_at)'),
+    ('idx_bi_effect_design', 'CREATE INDEX idx_bi_effect_design ON bi_outward_effect(design_id, effect_kind)'),
+    ('idx_bi_token_design', 'CREATE INDEX idx_bi_token_design ON bi_device_token_registry(design_id, publication_id)'),
+    ('idx_libtag_item', 'CREATE INDEX idx_libtag_item ON library_item_tag(tag_id)'),
+)
+
+#: Saved versions are immutable; only their status may change.  Text blobs
+#: are compared with IS DISTINCT FROM.
+TRIGGERS: tuple[tuple[str, str], ...] = (
+    ('trg_design_version_immutable', """
+    CREATE TRIGGER trg_design_version_immutable
+    FOR design_version
+    ACTIVE BEFORE UPDATE POSITION 0
+    AS
     BEGIN
-        SELECT RAISE(
-            ABORT,
-            'design_version content is immutable; save a new version'
-        );
-    END
-    """,
-    """
-    CREATE VIRTUAL TABLE IF NOT EXISTS design_version_fts USING fts5(
-        design_id UNINDEXED,
-        version UNINDEXED,
-        ddn_text,
-        note,
-        content='design_version',
-        content_rowid='rowid'
-    )
-    """,
-    """
-    CREATE TRIGGER IF NOT EXISTS trg_design_version_fts_ai
-    AFTER INSERT ON design_version
-    BEGIN
-        INSERT INTO design_version_fts(
-            rowid, design_id, version, ddn_text, note
-        )
-        VALUES (
-            new.rowid, new.design_id, new.version, new.ddn_text, new.note
-        );
-    END
-    """,
-    """
-    CREATE TRIGGER IF NOT EXISTS trg_design_version_fts_ad
-    AFTER DELETE ON design_version
-    BEGIN
-        INSERT INTO design_version_fts(
-            design_version_fts, rowid, design_id, version, ddn_text, note
-        )
-        VALUES (
-            'delete', old.rowid, old.design_id, old.version,
-            old.ddn_text, old.note
-        );
-    END
-    """,
-    """
-    CREATE VIRTUAL TABLE IF NOT EXISTS element_fts USING fts5(
-        id UNINDEXED,
-        design_id UNINDEXED,
-        role,
-        name,
-        content='element',
-        content_rowid='rowid'
-    )
-    """,
-    """
-    CREATE TRIGGER IF NOT EXISTS trg_element_fts_ai
-    AFTER INSERT ON element
-    BEGIN
-        INSERT INTO element_fts(rowid, id, design_id, role, name)
-        VALUES (new.rowid, new.id, new.design_id, new.role, new.name);
-    END
-    """,
-    """
-    CREATE TRIGGER IF NOT EXISTS trg_element_fts_ad
-    AFTER DELETE ON element
-    BEGIN
-        INSERT INTO element_fts(
-            element_fts, rowid, id, design_id, role, name
-        )
-        VALUES (
-            'delete', old.rowid, old.id, old.design_id, old.role, old.name
-        );
-    END
-    """,
-    """
-    CREATE TRIGGER IF NOT EXISTS trg_element_fts_au
-    AFTER UPDATE OF role, name ON element
-    BEGIN
-        INSERT INTO element_fts(
-            element_fts, rowid, id, design_id, role, name
-        )
-        VALUES (
-            'delete', old.rowid, old.id, old.design_id, old.role, old.name
-        );
-        INSERT INTO element_fts(rowid, id, design_id, role, name)
-        VALUES (new.rowid, new.id, new.design_id, new.role, new.name);
-    END
-    """,
+        IF (old.design_id IS DISTINCT FROM new.design_id
+            OR old.version IS DISTINCT FROM new.version
+            OR old.base_version IS DISTINCT FROM new.base_version
+            OR old.ddn_sha256 IS DISTINCT FROM new.ddn_sha256
+            OR old.dialect_version IS DISTINCT FROM new.dialect_version
+            OR old.note IS DISTINCT FROM new.note
+            OR old.actor_id IS DISTINCT FROM new.actor_id
+            OR old.saved_at IS DISTINCT FROM new.saved_at
+            OR old.origin IS DISTINCT FROM new.origin
+            OR old.ddn_text IS DISTINCT FROM new.ddn_text
+            OR old.loss_report IS DISTINCT FROM new.loss_report) THEN
+            EXCEPTION design_version_immutable;
+    END"""),
+)
+
+EXCEPTIONS: tuple[tuple[str, str], ...] = (
+    ('design_version_immutable',
+     "CREATE EXCEPTION design_version_immutable "
+     "'design_version content is immutable; save a new version'"),
 )
 
 
-def apply_schema(connection, *, is_sqlite: bool = True) -> None:
-    """Create all design-store tables, indexes, triggers and FTS tables."""
-    cursor = connection.cursor()
-    try:
-        if is_sqlite:
-            cursor.execute('PRAGMA foreign_keys = ON')
-            cursor.execute('PRAGMA journal_mode = WAL')
-        for statement in PORTABLE_DDL:
-            cursor.execute(statement)
-        if is_sqlite:
-            for statement in SQLITE_TRIGGERS_AND_FTS:
-                cursor.execute(statement)
-        connection.commit()
-    finally:
-        cursor.close()
+def _existing(connection, query: str) -> set[str]:
+    return {
+        str(row[0]).strip().lower() for row in connection.execute(query).fetchall()
+    }
+
+
+def apply_schema(connection) -> list[str]:
+    """Create whatever the store needs and is missing; return what was added.
+
+    Safe to run on every open: tables, indexes, the exception and triggers are
+    each checked by name, so a store created at an earlier schema version gains
+    the newer tables (the BI library) without touching existing ones.
+    """
+    from .firebird_connection import table_names
+
+    created: list[str] = []
+    have = table_names(connection)
+    for name, ddl in TABLES:
+        if name not in have:
+            connection.execute(ddl)
+            created.append(name)
+    connection.commit()  # new objects are visible to later statements only after this
+    indexes = _existing(
+        connection, 'SELECT RDB$INDEX_NAME FROM RDB$INDICES'
+    )
+    for name, ddl in INDEXES:
+        if name not in indexes:
+            connection.execute(ddl)
+    exceptions = _existing(
+        connection, 'SELECT RDB$EXCEPTION_NAME FROM RDB$EXCEPTIONS'
+    )
+    for name, ddl in EXCEPTIONS:
+        if name not in exceptions:
+            connection.execute(ddl)
+    connection.commit()
+    triggers = _existing(
+        connection, 'SELECT RDB$TRIGGER_NAME FROM RDB$TRIGGERS'
+    )
+    for name, ddl in TRIGGERS:
+        if name not in triggers:
+            connection.execute(ddl)
+    connection.commit()
+    connection.execute(
+        'UPDATE OR INSERT INTO store_meta (meta_key, meta_value) '
+        "VALUES ('schema_version', ?) MATCHING (meta_key)",
+        (str(SCHEMA_VERSION),),
+    )
+    connection.commit()
+    return created

@@ -7,13 +7,13 @@
 #
 ##########################################################################
 
-"""SQLite-first design store service (designs.db) for DDN-based tools.
+"""Firebird design store service (designs.fdb) for DDN-based tools.
 
 Implements DESIGN-STORE-PROPOSAL.md with the 2026-11-10 owner decisions:
 - A1: UUIDv7 identifiers for design, element, binding and resource_identity.
-- A2: Separate ``designs.db`` in ``DATA_DIR``.
+- A2: Separate ``designs.fdb`` in ``DATA_DIR``.
 - A3: Visual layout inside ``ddn_text``.
-- A4: ``asset_blob`` table in ``designs.db``, SHA-256 keyed, 16 MiB cap.
+- A4: ``asset_blob`` table in ``designs.fdb``, SHA-256 keyed, 16 MiB cap.
 - A5: ``binding`` table authoritative for validity state; DDN carries target.
 - A6: Mark bindings ``suspect`` on target rename/drop until user confirms.
 - A7: Retain every version (no automatic pruning).
@@ -27,7 +27,6 @@ import json
 import os
 from pathlib import Path
 import re
-import sqlite3
 import subprocess
 import threading
 from datetime import datetime, timezone
@@ -43,6 +42,12 @@ from .ddn_elements import (
     workspace_to_ddn_text,
 )
 from .identifiers import is_uuid7, uuid7
+from .firebird_connection import (
+    Connection,
+    IntegrityError,
+    open_database,
+)
+from .legacy_import import import_into_new_store
 from .schema import (
     BINDING_STATES,
     DESIGN_KINDS,
@@ -97,23 +102,46 @@ def _utc_now() -> str:
     return datetime.now(timezone.utc).isoformat()
 
 
+def _store_dir() -> str | None:
+    """The folder that holds the local Firebird files, when one is configured."""
+    sqlite_path = getattr(config, 'SQLITE_PATH', None)
+    data_dir = getattr(config, 'DATA_DIR', None)
+    if sqlite_path and data_dir:
+        # The configuration database may live apart from DATA_DIR.
+        sqlite_dir = os.path.dirname(os.path.abspath(sqlite_path))
+        if sqlite_dir != os.path.abspath(data_dir):
+            return sqlite_dir
+    return str(data_dir) if data_dir else None
+
+
 def default_store_path() -> str:
-    """Resolve the default ``designs.db`` path in ``DATA_DIR``."""
+    """Resolve the default ``designs.fdb`` path (a Firebird file)."""
     explicit = os.environ.get('CDEADMIN_DESIGN_STORE_PATH')
     if explicit:
         return explicit
     cfg_path = getattr(config, 'CDEADMIN_DESIGN_STORE_PATH', None)
-    sqlite_path = getattr(config, 'SQLITE_PATH', None)
-    data_dir = getattr(config, 'DATA_DIR', None)
-    if sqlite_path and data_dir:
-        sqlite_dir = os.path.dirname(os.path.abspath(sqlite_path))
-        if sqlite_dir != os.path.abspath(data_dir):
-            return os.path.join(sqlite_dir, 'designs.db')
     if cfg_path:
         return str(cfg_path)
-    if data_dir:
-        return os.path.join(str(data_dir), 'designs.db')
+    folder = _store_dir()
+    if folder:
+        return os.path.join(folder, 'designs.fdb')
     raise DesignStoreError('Design store path is not configured')
+
+
+def _refuse_sqlite_file(path: str) -> None:
+    """A legacy SQLite file at the store path is never opened as the store."""
+    try:
+        with open(path, 'rb') as handle:
+            header = handle.read(16)
+    except OSError:
+        return
+    if header.startswith(b'SQLite format 3'):
+        raise DesignStoreError(
+            f'{path} is a legacy SQLite design store. The design store is now '
+            'a Firebird file named designs.fdb; point CDEADMIN_DESIGN_STORE_PATH '
+            'at designs.fdb (an existing designs.db beside it is imported once '
+            'and left untouched).'
+        )
 
 
 class DesignStore:
@@ -125,26 +153,34 @@ class DesignStore:
         )
         self._lock = threading.RLock()
         self._initialized = False
+        self.legacy_import_report: dict[str, Any] | None = None
 
-    def _connect(self) -> sqlite3.Connection:
-        if self.db_path != ':memory:':
-            parent = os.path.dirname(os.path.abspath(self.db_path))
-            if parent and not os.path.isdir(parent):
-                os.makedirs(parent, mode=0o700, exist_ok=True)
-        conn = sqlite3.connect(self.db_path, timeout=30.0)
-        conn.row_factory = sqlite3.Row
-        conn.execute('PRAGMA foreign_keys = ON')
-        if not self._initialized or self.db_path == ':memory:':
-            apply_schema(conn, is_sqlite=True)
+    def _connect(self) -> Connection:
+        """Open the Firebird store, creating or upgrading its schema once."""
+        _refuse_sqlite_file(self.db_path)
+        conn, created = open_database(self.db_path)
+        if not self._initialized:
+            try:
+                apply_schema(conn)
+                if created:
+                    # A new store beside a legacy SQLite designs.db takes its rows.
+                    self.legacy_import_report = import_into_new_store(
+                        conn, self.db_path
+                    )
+            except Exception:
+                conn.close()
+                raise
             self._initialized = True
         return conn
 
     def initialize(self) -> None:
         """Ensure the store schema is created and ready."""
+        if self._initialized:
+            return
         with self._lock:
             conn = self._connect()
             try:
-                apply_schema(conn, is_sqlite=True)
+                apply_schema(conn)
             finally:
                 conn.close()
 
@@ -254,7 +290,7 @@ class DesignStore:
                 result = self._read_design(conn, did, version=1)
                 result['allocated_id_map'] = id_map
                 return result
-            except sqlite3.IntegrityError as exc:
+            except IntegrityError as exc:
                 conn.rollback()
                 raise DesignStoreConflict(str(exc)) from exc
             finally:
@@ -440,7 +476,7 @@ class DesignStore:
                 result['allocated_id_map'] = id_map
                 result['recorded_conflicts'] = conflicts
                 return result
-            except sqlite3.IntegrityError as exc:
+            except IntegrityError as exc:
                 conn.rollback()
                 raise DesignStoreConflict(str(exc)) from exc
             finally:
@@ -514,23 +550,18 @@ class DesignStore:
                         f'expected {expected_head_version}, '
                         f'actual {row["head_version"]}'
                     )
-                blob_rows = []
-                if conn.execute(
-                    "SELECT 1 FROM sqlite_master WHERE type='table' "
-                    "AND name='design_asset'"
-                ).fetchone():
-                    blob_rows = [
-                        r['sha256']
-                        for r in conn.execute(
-                            'SELECT DISTINCT sha256 FROM design_asset '
-                            'WHERE design_id = ?',
-                            (design_id,),
-                        ).fetchall()
-                    ]
+                blob_rows = [
+                    r['sha256']
+                    for r in conn.execute(
+                        'SELECT DISTINCT sha256 FROM design_asset '
+                        'WHERE design_id = ?',
+                        (design_id,),
+                    ).fetchall()
+                ]
                 conn.execute('DELETE FROM design WHERE id = ?', (design_id,))
                 for sha in blob_rows:
                     still_ref = conn.execute(
-                        'SELECT 1 FROM design_asset WHERE sha256 = ? LIMIT 1',
+                        'SELECT FIRST 1 1 FROM design_asset WHERE sha256 = ?',
                         (sha,),
                     ).fetchone()
                     if still_ref is None:
@@ -751,21 +782,17 @@ class DesignStore:
                     "WHERE design_id = ? AND version = ?",
                     (design_id, version),
                 )
-                conn.execute(
-                    """
-                    INSERT INTO acceptance (
-                        design_id, version, accepted_by, accepted_at,
-                        approval_ref, returned_by, returned_at, return_status
-                    ) VALUES (?, ?, ?, ?, ?, NULL, NULL, NULL)
-                    ON CONFLICT(design_id, version) DO UPDATE SET
-                        accepted_by = excluded.accepted_by,
-                        accepted_at = excluded.accepted_at,
-                        approval_ref = excluded.approval_ref,
-                        returned_by = NULL,
-                        returned_at = NULL,
-                        return_status = NULL
-                    """,
-                    (design_id, version, actor_id, now, approval_ref),
+                conn.upsert(
+                    'acceptance',
+                    {'design_id': design_id, 'version': version},
+                    {
+                        'accepted_by': actor_id,
+                        'accepted_at': now,
+                        'approval_ref': approval_ref,
+                        'returned_by': None,
+                        'returned_at': None,
+                        'return_status': None,
+                    },
                 )
                 conn.execute(
                     """
@@ -833,7 +860,7 @@ class DesignStore:
                     """
                     SELECT version FROM design_version
                     WHERE design_id = ? AND status = 'accepted'
-                    ORDER BY version DESC LIMIT 1
+                    ORDER BY version DESC ROWS 1
                     """,
                     (design_id,),
                 ).fetchone()
@@ -971,7 +998,6 @@ class DesignStore:
         with self._lock:
             conn = self._connect()
             try:
-                conn.execute('BEGIN IMMEDIATE')
                 old = conn.execute(
                     'SELECT * FROM catalog_binding_notice WHERE engine=? '
                     'AND endpoint_id=? AND database_target_id=? AND event_key=?', scope,
@@ -1422,33 +1448,21 @@ class DesignStore:
                         f'Version {deployed_version} of design {design_id!r} '
                         f'was not found'
                     )
-                conn.execute(
-                    """
-                    INSERT INTO target_deployment (
-                        design_id, engine, endpoint_id, database_target_id,
-                        deployed_version, plan_sha256, target_fingerprint,
-                        applied_by, applied_at
-                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
-                    ON CONFLICT(
-                        design_id, engine, endpoint_id, database_target_id
-                    ) DO UPDATE SET
-                        deployed_version = excluded.deployed_version,
-                        plan_sha256 = excluded.plan_sha256,
-                        target_fingerprint = excluded.target_fingerprint,
-                        applied_by = excluded.applied_by,
-                        applied_at = excluded.applied_at
-                    """,
-                    (
-                        design_id,
-                        engine,
-                        str(endpoint_id),
-                        str(database_target_id),
-                        deployed_version,
-                        plan_sha256,
-                        target_fingerprint,
-                        applied_by,
-                        now,
-                    ),
+                conn.upsert(
+                    'target_deployment',
+                    {
+                        'design_id': design_id,
+                        'engine': engine,
+                        'endpoint_id': str(endpoint_id),
+                        'database_target_id': str(database_target_id),
+                    },
+                    {
+                        'deployed_version': deployed_version,
+                        'plan_sha256': plan_sha256,
+                        'target_fingerprint': target_fingerprint,
+                        'applied_by': applied_by,
+                        'applied_at': now,
+                    },
                 )
                 conn.commit()
                 row = conn.execute(
@@ -1503,14 +1517,15 @@ class DesignStore:
         with self._lock:
             conn = self._connect()
             try:
-                conn.execute(
-                    """
-                    INSERT INTO asset_blob (
-                        sha256, media_type, bytes, size, created_at
-                    ) VALUES (?, ?, ?, ?, ?)
-                    ON CONFLICT(sha256) DO NOTHING
-                    """,
-                    (digest, media_type.strip(), raw, size, now),
+                conn.insert_if_absent(
+                    'asset_blob',
+                    {'sha256': digest},
+                    {
+                        'media_type': media_type.strip(),
+                        'bytes': raw,
+                        'size': size,
+                        'created_at': now,
+                    },
                 )
                 conn.commit()
                 return {
@@ -1571,14 +1586,11 @@ class DesignStore:
                     raise DesignStoreNotFound(
                         f'Asset blob {sha256!r} was not found'
                     )
-                conn.execute(
-                    """
-                    INSERT INTO design_asset (design_id, version, path, sha256)
-                    VALUES (?, ?, ?, ?)
-                    ON CONFLICT(design_id, version, path) DO UPDATE SET
-                        sha256 = excluded.sha256
-                    """,
-                    (design_id, version, path.strip(), sha256),
+                conn.upsert(
+                    'design_asset',
+                    {'design_id': design_id, 'version': version,
+                     'path': path.strip()},
+                    {'sha256': sha256},
                 )
                 conn.commit()
                 return {
@@ -1643,7 +1655,7 @@ class DesignStore:
         row on ``design_id`` that referenced ``old_sha256`` (plus ``(design_id,
         version, path)``) to ``new_sha256``, and deletes ``old_sha256`` from
         ``asset_blob`` when no ``design_asset`` row references it so unredacted
-        screenshot bytes are never retained in ``designs.db``.
+        screenshot bytes are never retained in ``designs.fdb``.
         """
         if not isinstance(media_type, str) or not media_type.strip():
             raise DesignStoreError('media_type is required')
@@ -1665,23 +1677,21 @@ class DesignStore:
         with self._lock:
             conn = self._connect()
             try:
-                conn.execute(
-                    """
-                    INSERT INTO asset_blob (
-                        sha256, media_type, bytes, size, created_at
-                    ) VALUES (?, ?, ?, ?, ?)
-                    ON CONFLICT(sha256) DO NOTHING
-                    """,
-                    (new_sha256, media_type.strip(), raw, size, now),
+                conn.insert_if_absent(
+                    'asset_blob',
+                    {'sha256': new_sha256},
+                    {
+                        'media_type': media_type.strip(),
+                        'bytes': raw,
+                        'size': size,
+                        'created_at': now,
+                    },
                 )
-                conn.execute(
-                    """
-                    INSERT INTO design_asset (design_id, version, path, sha256)
-                    VALUES (?, ?, ?, ?)
-                    ON CONFLICT(design_id, version, path) DO UPDATE SET
-                        sha256 = excluded.sha256
-                    """,
-                    (design_id, int(version), clean_path, new_sha256),
+                conn.upsert(
+                    'design_asset',
+                    {'design_id': design_id, 'version': int(version),
+                     'path': clean_path},
+                    {'sha256': new_sha256},
                 )
                 if old_sha256 and old_sha256 != new_sha256:
                     conn.execute(
@@ -1879,26 +1889,15 @@ class DesignStore:
                     raise DesignStoreNotFound(
                         f'Design {design_id!r} was not found'
                     )
-                conn.execute(
-                    """
-                    INSERT INTO git_link (
-                        design_id, repository, path, branch,
-                        last_pushed_version, last_pushed_commit,
-                        last_pushed_sha256, last_pulled_commit,
-                        last_pulled_sha256, sync_state
-                    ) VALUES (?, ?, ?, ?, NULL, NULL, NULL, NULL, NULL,
-                              'modified')
-                    ON CONFLICT(design_id) DO UPDATE SET
-                        repository = excluded.repository,
-                        path = excluded.path,
-                        branch = excluded.branch
-                    """,
-                    (
-                        design_id,
-                        repository.strip(),
-                        path.strip(),
-                        (branch or 'main').strip(),
-                    ),
+                conn.upsert(
+                    'git_link',
+                    {'design_id': design_id},
+                    {
+                        'repository': repository.strip(),
+                        'path': path.strip(),
+                        'branch': (branch or 'main').strip(),
+                    },
+                    insert_only={'sync_state': 'modified'},
                 )
                 conn.commit()
                 row = conn.execute(
@@ -2157,51 +2156,42 @@ class DesignStore:
         project_id: str | None = None,
         kind: str | None = None,
     ) -> list[dict[str, Any]]:
-        """Search designs across DDN text, notes and element names via FTS5."""
+        """Search designs by title, key, element names, notes and DDN text.
+
+        Firebird has no built-in full-text index, so this is a case-insensitive
+        ``CONTAINING`` match of every word: against the title, key and element
+        names of the design, and the note and DDN text of its head version.
+        Older versions are not searched.
+        """
         if not isinstance(query, str) or not query.strip():
             return []
-        tokens = [
-            re.sub(r'[^A-Za-z0-9_]', '', part)
-            for part in query.strip().split()
-        ]
-        tokens = [tok for tok in tokens if tok]
+        tokens = [re.sub(r'[^\w\-]', '', part) for part in query.strip().split()]
+        tokens = [tok for tok in tokens if tok][:8]
         if not tokens:
             return []
-        fts_query = ' AND '.join(f'"{tok}"*' for tok in tokens)
-
+        clause = (
+            '(d.title CONTAINING ? OR d.key CONTAINING ? '
+            'OR EXISTS (SELECT 1 FROM element e WHERE e.design_id = d.id '
+            'AND e.removed_version IS NULL AND e.name CONTAINING ?) '
+            'OR EXISTS (SELECT 1 FROM design_version v '
+            'WHERE v.design_id = d.id AND v.version = d.head_version '
+            'AND (v.note CONTAINING ? OR v.ddn_text CONTAINING ?)))'
+        )
+        sql = 'SELECT d.* FROM design d WHERE ' + ' AND '.join([clause] * len(tokens))
+        params: list[Any] = []
+        for token in tokens:
+            params.extend([token] * 5)
+        if project_id:
+            sql += ' AND d.project_id = ?'
+            params.append(project_id)
+        if kind:
+            sql += ' AND d.kind = ?'
+            params.append(kind)
+        sql += ' ORDER BY d.updated_at DESC'
         with self._lock:
             conn = self._connect()
             try:
-                rows = conn.execute(
-                    """
-                    SELECT DISTINCT d.*
-                    FROM design d
-                    LEFT JOIN design_version_fts vf
-                      ON vf.design_id = d.id
-                    LEFT JOIN element_fts ef
-                      ON ef.design_id = d.id
-                    WHERE (
-                        d.id IN (
-                            SELECT design_id FROM design_version_fts
-                            WHERE design_version_fts MATCH ?
-                        )
-                        OR d.id IN (
-                            SELECT design_id FROM element_fts
-                            WHERE element_fts MATCH ?
-                        )
-                    )
-                    ORDER BY d.updated_at DESC
-                    """,
-                    (fts_query, fts_query),
-                ).fetchall()
-                results = []
-                for row in rows:
-                    if project_id and row['project_id'] != project_id:
-                        continue
-                    if kind and row['kind'] != kind:
-                        continue
-                    results.append(dict(row))
-                return results
+                return [dict(row) for row in conn.execute(sql, params).fetchall()]
             finally:
                 conn.close()
 
@@ -2211,7 +2201,7 @@ class DesignStore:
 
     @staticmethod
     def _existing_element_maps(
-        conn: sqlite3.Connection,
+        conn: Connection,
         design_id: str,
     ) -> tuple[dict[str, dict[str, Any]], dict[str, str]]:
         erows = conn.execute(
@@ -2237,7 +2227,7 @@ class DesignStore:
 
     @staticmethod
     def _upsert_resource_identity(
-        conn: sqlite3.Connection,
+        conn: Connection,
         *,
         engine: str,
         endpoint_id: str,
@@ -2291,7 +2281,7 @@ class DesignStore:
 
     def _sync_elements_and_bindings(
         self,
-        conn: sqlite3.Connection,
+        conn: Connection,
         *,
         design_id: str,
         version: int,
@@ -2416,7 +2406,7 @@ class DesignStore:
 
     @staticmethod
     def _read_design(
-        conn: sqlite3.Connection,
+        conn: Connection,
         design_id: str,
         *,
         version: int | None = None,

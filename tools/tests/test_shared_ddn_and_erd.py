@@ -198,7 +198,7 @@ def _sample_erd_ddn() -> str:
 
 
 def test_server_layered_layout_pinned_nodes_and_tiling(tmp_path):
-    store = DesignStore(db_path=tmp_path / 'designs.db')
+    store = DesignStore(db_path=tmp_path / 'designs.fdb')
     proc = StoreDDNProcess(store)
 
     created = store.create_design(
@@ -247,7 +247,7 @@ def test_server_layered_layout_pinned_nodes_and_tiling(tmp_path):
 
 
 def test_acceptance_policy_a9_and_design_inclusion_pinning_a10(tmp_path):
-    store = DesignStore(db_path=tmp_path / 'designs.db')
+    store = DesignStore(db_path=tmp_path / 'designs.fdb')
     proc = StoreDDNProcess(store)
 
     shared_dim = store.create_design(
@@ -475,7 +475,7 @@ def test_design_store_flask_routes_end_to_end(tmp_path):
     app.secret_key = 'test-secret-key'
     app.config['TESTING'] = True
     app.config['LOGIN_DISABLED'] = True
-    app.config['CDEADMIN_DESIGN_STORE_PATH'] = str(tmp_path / 'routes.db')
+    app.config['CDEADMIN_DESIGN_STORE_PATH'] = str(tmp_path / 'routes.fdb')
     init_routes_app(app)
 
     client = app.test_client()
@@ -726,7 +726,7 @@ def test_live_sqlite_and_duckdb_erd_roundtrip_and_alter_preview(tmp_path):
     )
     from pgadmin.cdeadmin.workspace import duckdb_erd, sqlite_erd
 
-    store = DesignStore(db_path=tmp_path / 'live_erd.db')
+    store = DesignStore(db_path=tmp_path / 'live_erd.fdb')
 
     # 1. Live SQLite catalog -> physical ERD import -> alter plan preview
     sq_file = tmp_path / 'sample.sqlite'

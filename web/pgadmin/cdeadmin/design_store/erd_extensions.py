@@ -21,7 +21,7 @@ Implements:
 - Alter-plan 4-category risk classification, Flyway/Liquibase/Atlas/SQL
   migration wrappers, native OperationBus review submission (awaiting_approval)
   and Multi-Target Deployment Environment Matrix (Dev/Staging/Prod) joined
-  with designs.db target_deployment (SR-F-030013 & SR-F-030014).
+  with designs.fdb target_deployment (SR-F-030013 & SR-F-030014).
 """
 
 from __future__ import annotations
@@ -3362,7 +3362,7 @@ def _build_environment_matrix(
                 'applied_at': None,
             })
 
-    # Include any additional custom target_deployment rows recorded in designs.db
+    # Include any additional custom target_deployment rows recorded in designs.fdb
     for row in recorded:
         tup = (
             str(row['engine']),

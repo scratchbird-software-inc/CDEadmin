@@ -356,7 +356,7 @@ REFERENCE_TOPICS: dict[str, dict[str, Any]] = {
             {
                 'id': 'ddn',
                 'title': 'DDN (Diagram Design Notation)',
-                'definition': 'Text-first versioned design notation stored in designs.db and Git powering ERD, Cube, BI, and Screen Mesh designers.',
+                'definition': 'Text-first versioned design notation stored in designs.fdb (Firebird) and Git powering ERD, Cube, BI, and Screen Mesh designers.',
             },
             {
                 'id': 'floating-subform',

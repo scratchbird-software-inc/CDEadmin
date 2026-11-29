@@ -19,7 +19,7 @@ Covers:
 3. ``build_screen_mesh_field_spec`` ("Field table" specification & exporter,
    SR-F-030022): joining screens, controls, ``ui.grid`` columns, ``ui.region``
    hotspots, and ``navigation`` links against authoritative ``binding`` rows,
-   project physical ERD tables/columns in ``designs.db``, and ``catalog_metadata``
+   project physical ERD tables/columns in ``designs.fdb``, and ``catalog_metadata``
    with Markdown, CSV, HTML, and JSON exports + HTTP routes.
 4. ``compare_screen_mesh_screenshots`` ("Compare with newer screenshot",
    SR-F-030021): Pillow + pure-Python PNG diffing, dimension change detection,
@@ -249,7 +249,7 @@ class ScreenMeshDDNAndExtensionsTests(unittest.TestCase):
     def test_trace_screenshot_regions_to_mesh_inference_and_bindings(self):
         """SR-F-030021: Trace as mesh infers roles, bounds, grid cols & bindings."""
         with tempfile.TemporaryDirectory() as tmp:
-            store = DesignStore(Path(tmp) / 'designs.db')
+            store = DesignStore(Path(tmp) / 'designs.fdb')
             proc = StoreDDNProcess(store)
 
             # Seed a physical ERD in the same project so ui.grid column inference
@@ -480,7 +480,7 @@ class ScreenMeshDDNAndExtensionsTests(unittest.TestCase):
     def test_build_screen_mesh_field_spec_joins_bindings_erd_and_exports(self):
         """SR-F-030022: Field specification table joins bindings + ERD + exports."""
         with tempfile.TemporaryDirectory() as tmp:
-            store = DesignStore(Path(tmp) / 'designs.db')
+            store = DesignStore(Path(tmp) / 'designs.fdb')
             proc = StoreDDNProcess(store)
 
             erd_ddn = build_four_level_erd_ddn(
@@ -694,7 +694,7 @@ class ScreenMeshDDNAndExtensionsTests(unittest.TestCase):
     def test_compare_screen_mesh_screenshots_pillow_pure_python_and_replace(self):
         """SR-F-030021: Compare newer screenshot flags affected regions & replaces."""
         with tempfile.TemporaryDirectory() as tmp:
-            store = DesignStore(Path(tmp) / 'designs.db')
+            store = DesignStore(Path(tmp) / 'designs.fdb')
             proc = StoreDDNProcess(store)
             sync = ScreenMeshSync(store, proc)
 
@@ -835,7 +835,7 @@ class ScreenMeshDDNAndExtensionsTests(unittest.TestCase):
     def test_http_routes_for_trace_field_spec_and_compare_screenshot(self):
         """End-to-end Flask API verification for the 3 Screen Mesh extension routes."""
         with tempfile.TemporaryDirectory() as tmp:
-            app = _make_test_app(Path(tmp) / 'routes_designs.db')
+            app = _make_test_app(Path(tmp) / 'routes_designs.fdb')
             client = app.test_client()
 
             scr_id = uuid7()

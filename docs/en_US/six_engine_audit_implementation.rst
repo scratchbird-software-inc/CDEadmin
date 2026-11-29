@@ -2306,7 +2306,7 @@ acknowledgement and separate rediscovery verification. A completed/uncertain
 receipt is read without redispatch. Only the caller commits/rolls back its
 pending database work; that decision cannot restore the old alias. Design
 bindings referring to old catalog identities are marked ``suspect`` in the
-authoritative ``designs.db`` binding table, scoped by engine, endpoint and
+authoritative ``designs.fdb`` binding table, scoped by engine, endpoint and
 database target, including bindings through stable resource-identity UUIDs.
 The native dispatch-receipt publisher records this notice before executing
 SET ALIAS; failure to record the notice prevents native dispatch. Native

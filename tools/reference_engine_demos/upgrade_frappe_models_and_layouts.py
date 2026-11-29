@@ -57,6 +57,8 @@ if "pgadmin" not in sys.modules:
 import generate_frappe_firebird_suite as suite_gen  # noqa: E402
 import seed_frappe_suite_projects as proj_seed  # noqa: E402
 
+from pgadmin.cdeadmin.design_store.firebird_connection import Connection, open_database  # noqa: E402
+from pgadmin.cdeadmin.design_store.schema import apply_schema  # noqa: E402
 from pgadmin.cdeadmin.design_store import (  # noqa: E402
     apply_layout_to_ddn_text,
     build_four_level_erd_ddn,
@@ -70,7 +72,7 @@ from pgadmin.cdeadmin.design_store.robin_scene_engine import (  # noqa: E402
 
 
 DEFAULT_CONFIG_DB = Path.home() / ".cdeadmin" / "cdeadmin.db"
-DEFAULT_DESIGNS_DB = Path.home() / ".cdeadmin" / "designs.db"
+DEFAULT_DESIGNS_DB = Path.home() / ".cdeadmin" / "designs.fdb"
 MAX_UNIFIED_ERD_TABLES = 140
 
 FOUNDATION_TABLES = [
@@ -349,7 +351,7 @@ def _build_rich_four_level_ddn(
 
 
 def _seed_analytics_project(
-    dconn: sqlite3.Connection,
+    dconn: Connection,
     cconn: sqlite3.Connection,
     endpoints: dict[str, dict[str, str]],
     user_id: int,
@@ -744,10 +746,8 @@ def upgrade_all_models(
     now_sql = now_dt.strftime("%Y-%m-%d %H:%M:%S")
 
     cconn = sqlite3.connect(config_db, timeout=60.0)
-    dconn = sqlite3.connect(designs_db, timeout=60.0)
-    dconn.execute("PRAGMA journal_mode=WAL")
-    dconn.execute("PRAGMA synchronous=NORMAL")
-    dconn.execute("PRAGMA foreign_keys=OFF")
+    dconn, _created = open_database(designs_db)
+    apply_schema(dconn)
 
     upgraded_erds = 0
     removed_sparse_parts = 0

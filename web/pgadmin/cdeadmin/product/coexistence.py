@@ -133,7 +133,7 @@ def isolated_profile(profile, environment=None, home=None, identity=None):
             data, 'cdeadmin-operations.json', windows=windows
         ),
         'CDEADMIN_DESIGN_STORE_PATH': _join(
-            data, 'designs.db', windows=windows
+            data, 'designs.fdb', windows=windows
         ),
         'SESSION_DB_PATH': _join(data, 'sessions', windows=windows),
         'STORAGE_DIR': _join(data, 'storage', windows=windows),

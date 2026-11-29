@@ -51,6 +51,8 @@ if "pgadmin" not in sys.modules:
     pkg.__path__ = [str(WEB_DIR / "pgadmin")]
     sys.modules["pgadmin"] = pkg
 
+from pgadmin.cdeadmin.design_store.firebird_connection import Connection, open_database  # noqa: E402
+from pgadmin.cdeadmin.design_store.schema import apply_schema  # noqa: E402
 from pgadmin.cdeadmin.design_store import (  # noqa: E402
     dashboard_to_ddn,
     default_dashboard_model,
@@ -76,7 +78,7 @@ DEFAULT_DONOR_ROOT = Path(os.environ.get(
     "CDEADMIN_FRAPPE_DONOR_ROOT",
     Path.home() / "Sandbox" / "donor_release_acquisition" / "frappe"))
 DEFAULT_CDEADMIN_DB = Path.home() / ".cdeadmin" / "cdeadmin.db"
-DEFAULT_DESIGNS_DB = Path.home() / ".cdeadmin" / "designs.db"
+DEFAULT_DESIGNS_DB = Path.home() / ".cdeadmin" / "designs.fdb"
 
 
 def _sha256(text: str) -> str:
@@ -273,7 +275,7 @@ def _upsert_validated_asset(
 
 
 def _upsert_design_with_versions(
-    dconn: sqlite3.Connection,
+    dconn: Connection,
     *,
     project_key: str,
     design_key: str,
@@ -367,7 +369,7 @@ def _upsert_design_with_versions(
 
 
 def seed_pillar_1_cubes(
-    dconn: sqlite3.Connection,
+    dconn: Connection,
     cconn: sqlite3.Connection,
     *,
     projects_by_key: dict[str, str],
@@ -1380,7 +1382,7 @@ def seed_pillar_1_cubes(
 
 
 def seed_pillar_2_bi_dashboards_alerts_and_embeds(
-    dconn: sqlite3.Connection,
+    dconn: Connection,
     cconn: sqlite3.Connection,
     *,
     donor_root: Path,
@@ -1767,13 +1769,10 @@ def seed_pillar_2_bi_dashboards_alerts_and_embeds(
 
         # Record design_dependency links (dashboard -> each question) so Cross-Design Where-Used shines!
         for q_did in q_ids_for_dash:
-            dconn.execute(
-                """
-                INSERT OR IGNORE INTO design_dependency (
-                  design_id, version, depends_on_design_id, depends_on_version
-                ) VALUES (?, 1, ?, 1)
-                """,
-                (d_did, q_did),
+            dconn.insert_if_absent(
+                "design_dependency",
+                {"design_id": d_did, "version": 1, "depends_on_design_id": q_did},
+                {"depends_on_version": 1},
             )
             dep_count += 1
 
@@ -1880,7 +1879,7 @@ def seed_pillar_2_bi_dashboards_alerts_and_embeds(
 
 
 def seed_pillar_4_erd_lifecycle_and_deployments(
-    dconn: sqlite3.Connection,
+    dconn: Connection,
     *,
     endpoints: dict[str, dict[str, str]],
     user_id: int,
@@ -1910,13 +1909,11 @@ def seed_pillar_4_erd_lifecycle_and_deployments(
         """
     ).fetchall()
     for did, ver, dkey in accepted_rows:
-        dconn.execute(
-            """
-            INSERT OR IGNORE INTO acceptance (
-              design_id, version, accepted_by, accepted_at, approval_ref
-            ) VALUES (?, ?, ?, ?, ?)
-            """,
-            (did, ver, user_id, now_iso, f"git:refs/reviews/{dkey}/v{ver}"),
+        dconn.insert_if_absent(
+            "acceptance",
+            {"design_id": did, "version": ver},
+            {"accepted_by": user_id, "accepted_at": now_iso,
+             "approval_ref": f"git:refs/reviews/{dkey}/v{ver}"},
         )
         acceptances += 1
 
@@ -3851,7 +3848,8 @@ def main() -> int:
     now_sql = now_dt.strftime("%Y-%m-%d %H:%M:%S")
 
     cconn = sqlite3.connect(args.cdeadmin_db, timeout=30.0)
-    dconn = sqlite3.connect(args.designs_db, timeout=30.0)
+    dconn, _created = open_database(args.designs_db)
+    apply_schema(dconn)
     try:
         user_row = cconn.execute("SELECT id FROM user ORDER BY id LIMIT 1").fetchone()
         user_id = int(user_row[0]) if user_row else 1

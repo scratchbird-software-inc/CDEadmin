@@ -7,7 +7,7 @@
 #
 ##########################################################################
 
-"""ScratchRobin versioned DDN design store (designs.db)."""
+"""ScratchRobin versioned DDN design store (designs.fdb)."""
 
 from .bi_ddn import (
     ACTION_BUTTON_KINDS,
@@ -68,6 +68,8 @@ from .ddn_elements import (
     workspace_to_ddn_text,
 )
 from .identifiers import deterministic_uuid7, is_uuid7, uuid7
+from .library import LibraryService
+from .result_store import ResultStore
 from .schema import (
     BINDING_STATES,
     DESIGN_KINDS,
@@ -136,6 +138,8 @@ from .shared_ddn import (
 )
 
 __all__ = (
+    'LibraryService',
+    'ResultStore',
     'ACCESS_MODES',
     'ACTION_BUTTON_KINDS',
     'AGGREGATION_GRID_PROFILE',

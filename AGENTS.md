@@ -127,30 +127,44 @@ Owner decisions, 2026-11-09:
   (grid, dropdown, radio, tabs), control-to-data bindings, regions on an
   image, screen-to-screen navigation, dimensional (cube) elements, and
   BI question and dashboard content.
-- For the initial uses, the local server-side store is SQLite, not JSON
-  documents, with DDN import and export. The planned move to SBsql comes
-  later.
+- For the initial uses, the local server-side store is Firebird (see the
+  2026-11-29 amendment below), not JSON documents, with DDN import and
+  export. The planned move to SBsql comes later.
 - A full storage redesign is needed across all of these items: BI
   questions and dashboards, ERD and data models, the screen mesh designer
   and the cube designer. Today each keeps JSON documents in the
-  configuration database; the redesign gives them one store (SQLite first)
+  configuration database; the redesign gives them one store (Firebird first)
   holding the DDN current state, its versions and save points, bindings by
   element identity, and DDN import and export. The redesign is planned
   before any of the four designers is implemented.
+
+Owner amendment, 2026-11-29 (local storage, query language, licence): all
+local application files are Firebird databases (`.fdb`); SQLite is no longer
+the local application store, so the design store is `designs.fdb`. The
+application configuration stays in the local configuration database
+(`user_configuration.fdb`); BI result sets and refresh sets are kept in a
+further Firebird database, separate from configuration. PSQL (Firebird
+procedural SQL) is the query language until ScratchBirdSQL replaces it. The
+SQLite engine remains a supported target engine for users' own databases;
+this concerns ScratchRobin's own store only. Existing SQLite `designs.db`
+data needs a migration to `designs.fdb`. Everything created for this project
+(code, documents, designs, icons and other assets) is under the PostgreSQL
+Licence; material that cannot be offered under it is not used, and any third
+party item needs its licence and attribution recorded before it is referenced.
 
 Owner decisions, 2026-11-10 (design store and physical ERD):
 - Design, element, binding and resource-identity identifiers in the new
   design store use UUIDv7 (time-ordered, written into DDN text as `id`);
   legacy tables keep uuid4.
-- The local SQLite design store lives in a separate `designs.db` file in
-  `DATA_DIR`, with a portable schema so an external database or SBsql can
+- The local design store lives in a separate `designs.fdb` Firebird file in
+  `DATA_DIR` (amended 2026-11-29; was a SQLite `designs.db`), with a portable schema so an external database or SBsql can
   host it later.
 - Visual layout stays inside the main `ddn_text` document rather than a
   separate layout column or sidecar file.
 - Binary attachments (such as screen-mesh screenshots) are stored in an
-  `asset_blob` table in `designs.db`, content-addressed by SHA-256 with a
+  `asset_blob` table in `designs.fdb`, content-addressed by SHA-256 with a
   16 MiB per-blob cap.
-- The `binding` table in `designs.db` is authoritative for binding validity
+- The `binding` table in `designs.fdb` is authoritative for binding validity
   state (`valid`, `suspect`, `unknown`), while the DDN text carries the
   target reference; when a bound catalog target is renamed or dropped,
   affected bindings are marked `suspect` until confirmed by a user.
@@ -337,7 +351,7 @@ Owner decisions, 2026-11-10 (BI questions and dashboards):
   retiring the separate ad-hoc builder model while keeping `sql_to_question`
   fidelity reporting (`exact`, `lossy`, `none`) and keeping filter values as
   bound parameters when viewing or opening dialect SQL.
-- Store both questions and dashboards in DDN (`designs.db` and Git), with
+- Store both questions and dashboards in DDN (`designs.fdb` and Git), with
   dashboards referencing questions by design ID; exclude users, grants,
   recipients and secrets from DDN text, and flag saved filter values for
   review.
@@ -392,7 +406,7 @@ Owner decisions, 2026-11-10 (screen mesh designer):
   meshes.
 - Destructively replace the stored `asset_blob` image when redacting regions on
   a screenshot so unredacted screenshot bytes are never retained in
-  `designs.db`.
+  `designs.fdb`.
 
 ## Dashboard viewer, collector and history separation
 

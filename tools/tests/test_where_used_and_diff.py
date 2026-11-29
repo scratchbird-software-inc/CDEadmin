@@ -30,7 +30,7 @@ from pgadmin.cdeadmin.design_store.where_used import (
 
 
 def test_checkpoint_diff_tracks_added_modified_and_removed_ddn_elements(tmp_path: Path):
-    store = DesignStore(db_path=tmp_path / 'designs.db')
+    store = DesignStore(db_path=tmp_path / 'designs.fdb')
     proc = StoreDDNProcess(store)
 
     ddn_v1 = build_four_level_erd_ddn(
@@ -98,7 +98,7 @@ def test_checkpoint_diff_tracks_added_modified_and_removed_ddn_elements(tmp_path
 
 
 def test_cross_design_where_used_spans_erd_cube_bi_and_screen_mesh(tmp_path: Path):
-    store = DesignStore(db_path=tmp_path / 'designs.db')
+    store = DesignStore(db_path=tmp_path / 'designs.fdb')
     proc = StoreDDNProcess(store)
 
     # 1. Cube bound to work_orders

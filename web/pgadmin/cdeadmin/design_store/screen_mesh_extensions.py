@@ -17,7 +17,7 @@ Implements:
 - ``build_screen_mesh_field_spec`` ("Field table" specification & exporter,
   SR-F-030022): joins every screen, control, ``ui.grid`` column, ``ui.region``
   hotspot and ``navigation`` link against authoritative ``binding`` rows in
-  ``designs.db``, project physical ERD designs, and optional catalog metadata,
+  ``designs.fdb``, project physical ERD designs, and optional catalog metadata,
   formatting Markdown, CSV, HTML and JSON developer handoff specifications.
 - ``compare_screen_mesh_screenshots`` ("Compare with newer screenshot",
   SR-F-030021): computes pixel & bounding-box diffs between a stored

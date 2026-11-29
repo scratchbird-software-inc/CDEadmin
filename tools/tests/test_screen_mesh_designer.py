@@ -14,13 +14,13 @@ from __future__ import annotations
 import base64
 import json
 from pathlib import Path
-import sqlite3
 import subprocess
 import tempfile
 import unittest
 
 from flask import Flask
 
+from pgadmin.cdeadmin.design_store.firebird_connection import open_database
 from pgadmin.cdeadmin.design_store import (
     ALL_WIREFRAME_ROLES,
     WIREFRAME_PROFILE,
@@ -323,7 +323,7 @@ class ScreenMeshDesignerBackendTests(unittest.TestCase):
     def test_suspect_bindings_on_catalog_rename_and_usage_queries(self):
         """A5/A6: catalog rename marks control/region bindings suspect."""
         with tempfile.TemporaryDirectory() as tmp:
-            store = DesignStore(Path(tmp) / 'designs.db')
+            store = DesignStore(Path(tmp) / 'designs.fdb')
             proc = StoreDDNProcess(store)
             sync = ScreenMeshSync(store, proc)
 
@@ -420,7 +420,7 @@ class ScreenMeshDesignerBackendTests(unittest.TestCase):
         )
 
         with tempfile.TemporaryDirectory() as tmp:
-            store = DesignStore(Path(tmp) / 'designs.db')
+            store = DesignStore(Path(tmp) / 'designs.fdb')
             sync = ScreenMeshSync(store)
 
             qa_png = build_solid_png(width=400, height=260)
@@ -481,7 +481,7 @@ class ScreenMeshDesignerBackendTests(unittest.TestCase):
     def test_f4_destructive_screenshot_redaction_purges_unredacted_bytes(self):
         """F4: redacting a screenshot replaces & purges original blob bytes."""
         with tempfile.TemporaryDirectory() as tmp:
-            db_path = Path(tmp) / 'designs.db'
+            db_path = Path(tmp) / 'designs.fdb'
             store = DesignStore(db_path)
             sync = ScreenMeshSync(store)
 
@@ -533,8 +533,8 @@ class ScreenMeshDesignerBackendTests(unittest.TestCase):
             )
 
             # Prove old_sha256 row AND raw sensitive_png bytes are absent from
-            # designs.db
-            conn = sqlite3.connect(str(db_path))
+            # designs.fdb
+            conn, _created = open_database(db_path)
             try:
                 old_count = conn.execute(
                     'SELECT COUNT(*) FROM asset_blob WHERE sha256 = ?',
@@ -552,7 +552,7 @@ class ScreenMeshDesignerBackendTests(unittest.TestCase):
     def test_http_routes_create_import_save_screenshot_redact_and_usage(self):
         """HTTP routes cover Screen Mesh create, import, redact and usage."""
         with tempfile.TemporaryDirectory() as tmp:
-            app = _make_test_app(Path(tmp) / 'designs.db')
+            app = _make_test_app(Path(tmp) / 'designs.fdb')
             client = app.test_client()
 
             # 1. List SR-F descriptor forms filtered by engine

@@ -95,7 +95,7 @@ def _verify_ddn_zero_diagnostics(ddn_text: str) -> dict:
 
 
 def test_import_erd_sql_dbml_and_live_sqlite_catalog(tmp_path):
-    store = DesignStore(db_path=tmp_path / 'designs.db')
+    store = DesignStore(db_path=tmp_path / 'designs.fdb')
     proc = StoreDDNProcess(store)
 
     # 1. Clean-room SQL DDL import
@@ -261,7 +261,7 @@ def test_import_erd_sql_dbml_and_live_sqlite_catalog(tmp_path):
 
 
 def test_four_level_crud_sketch_look_and_whiteboard_promotion(tmp_path):
-    store = DesignStore(db_path=tmp_path / 'designs.db')
+    store = DesignStore(db_path=tmp_path / 'designs.fdb')
     proc = StoreDDNProcess(store)
 
     # Start with a blank ERD whiteboard
@@ -435,7 +435,7 @@ def test_four_level_crud_sketch_look_and_whiteboard_promotion(tmp_path):
 
 
 def test_naming_standards_check_waivers_and_auto_fix(tmp_path):
-    store = DesignStore(db_path=tmp_path / 'designs.db')
+    store = DesignStore(db_path=tmp_path / 'designs.fdb')
     proc = StoreDDNProcess(store)
 
     imp = import_erd_external(
@@ -524,7 +524,7 @@ def test_naming_standards_check_waivers_and_auto_fix(tmp_path):
 
 
 def test_alter_plan_risks_migrations_operation_bus_and_env_matrix(tmp_path):
-    store = DesignStore(db_path=tmp_path / 'designs.db')
+    store = DesignStore(db_path=tmp_path / 'designs.fdb')
     proc = StoreDDNProcess(store)
     bus = OperationBus()
 
@@ -725,7 +725,7 @@ def test_erd_phase1_and_phase2_flask_routes_end_to_end(tmp_path):
     app.secret_key = 'erd-ext-test-key'
     app.config['TESTING'] = True
     app.config['LOGIN_DISABLED'] = True
-    app.config['CDEADMIN_DESIGN_STORE_PATH'] = str(tmp_path / 'erd_routes.db')
+    app.config['CDEADMIN_DESIGN_STORE_PATH'] = str(tmp_path / 'erd_routes.fdb')
     init_routes_app(app)
     client = app.test_client()
 

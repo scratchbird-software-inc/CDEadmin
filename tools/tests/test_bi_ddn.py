@@ -14,13 +14,13 @@ from __future__ import annotations
 import hashlib
 import json
 from pathlib import Path
-import sqlite3
 import subprocess
 import tempfile
 import unittest
 
 from flask import Flask
 
+from pgadmin.cdeadmin.design_store.firebird_connection import open_database
 from pgadmin.cdeadmin.design_store import (
     BIDesignSync,
     DesignStore,
@@ -165,7 +165,7 @@ class BIDDNPhase1And2Tests(unittest.TestCase):
 
     def test_device_token_fleet_persistence_and_kiosk_viewer_routes(self):
         with tempfile.TemporaryDirectory() as tmp:
-            db_path = f'{tmp}/designs.db'
+            db_path = f'{tmp}/designs.fdb'
             app = Flask(__name__)
             app.secret_key = 'test-bi-kiosk-fleet-secret'
             app.config['TESTING'] = True
@@ -301,8 +301,9 @@ class BIDDNPhase1And2Tests(unittest.TestCase):
                 mint_data['kiosk_url'],
             )
 
-            # Verify raw token is NEVER stored in SQLite, only SHA-256 hash
-            raw_conn = sqlite3.connect(db_path)
+            # Verify raw token is NEVER stored in the Firebird store, only
+            # its SHA-256 hash
+            raw_conn, _created = open_database(db_path)
             try:
                 reg_rows = raw_conn.execute(
                     'SELECT token_id, token_hash FROM bi_device_token_registry'
@@ -312,7 +313,14 @@ class BIDDNPhase1And2Tests(unittest.TestCase):
                     raw_token.encode('utf-8')
                 ).hexdigest()
                 self.assertEqual(reg_rows[0][1], expected_hash)
-                dump_text = '\n'.join(raw_conn.iterdump())
+                dump_text = '\n'.join(
+                    str(dict(row))
+                    for table in ('bi_device_token_registry',
+                                  'bi_outward_effect', 'design_version')
+                    for row in raw_conn.execute(
+                        f'SELECT * FROM {table}'
+                    ).fetchall()
+                )
                 self.assertNotIn(raw_token, dump_text)
             finally:
                 raw_conn.close()

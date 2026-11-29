@@ -472,7 +472,7 @@ class BIDesignerBackendTests(unittest.TestCase):
 
     def test_e4_acceptance_outward_review_and_git_roundtrip(self):
         with tempfile.TemporaryDirectory() as tmp:
-            store = DesignStore(f'{tmp}/designs.db')
+            store = DesignStore(f'{tmp}/designs.fdb')
             sync = BIDesignSync(store)
 
             q_created = sync.create_question(
@@ -580,7 +580,7 @@ class BIDesignerBackendTests(unittest.TestCase):
 
     def test_e8_byok_ai_draft_and_agent_boundary(self):
         with tempfile.TemporaryDirectory() as tmp:
-            store = DesignStore(f'{tmp}/designs.db')
+            store = DesignStore(f'{tmp}/designs.fdb')
             sync = BIDesignSync(store)
             sync.create_question(
                 project_id='p1',
@@ -632,7 +632,7 @@ class BIDesignerBackendTests(unittest.TestCase):
 
     def test_e9_remote_dashboard_server_and_narrowing_device_tokens(self):
         with tempfile.TemporaryDirectory() as tmp:
-            store = DesignStore(f'{tmp}/designs.db')
+            store = DesignStore(f'{tmp}/designs.fdb')
             sync = BIDesignSync(store, token_secret='kiosk-hmac-key')
             q = sync.create_question(
                 project_id='p1', key='q1', title='Q1', actor_id=1
@@ -703,7 +703,7 @@ class BIDesignerBackendTests(unittest.TestCase):
 
     def test_e10_superset_zip_and_metabase_bundle_importers(self):
         with tempfile.TemporaryDirectory() as tmp:
-            store = DesignStore(f'{tmp}/designs.db')
+            store = DesignStore(f'{tmp}/designs.fdb')
             sync = BIDesignSync(store)
 
             # Build an in-memory Apache Superset YAML/JSON export ZIP
@@ -876,7 +876,7 @@ class BIDesignerBackendTests(unittest.TestCase):
             app.secret_key = 'test-bi-route-secret'
             app.config['TESTING'] = True
             app.config['LOGIN_DISABLED'] = True
-            app.config['CDEADMIN_DESIGN_STORE_PATH'] = f'{tmp}/designs.db'
+            app.config['CDEADMIN_DESIGN_STORE_PATH'] = f'{tmp}/designs.fdb'
             init_routes_app(app)
 
             client = app.test_client()
@@ -1250,7 +1250,7 @@ class BIDesignerBackendTests(unittest.TestCase):
             app.secret_key = 'test-e6-secret'
             app.config['TESTING'] = True
             app.config['LOGIN_DISABLED'] = True
-            app.config['CDEADMIN_DESIGN_STORE_PATH'] = f'{tmp}/designs.db'
+            app.config['CDEADMIN_DESIGN_STORE_PATH'] = f'{tmp}/designs.fdb'
             bus = OperationBus()
             app.extensions['cdeadmin_operation_bus'] = bus
             store = init_routes_app(app)
@@ -1445,7 +1445,7 @@ class BIDesignerBackendTests(unittest.TestCase):
             app.secret_key = 'test-e7-secret'
             app.config['TESTING'] = True
             app.config['LOGIN_DISABLED'] = True
-            app.config['CDEADMIN_DESIGN_STORE_PATH'] = f'{tmp}/designs.db'
+            app.config['CDEADMIN_DESIGN_STORE_PATH'] = f'{tmp}/designs.fdb'
             fake_host = _FakeMonitoringHost()
             app.extensions['cdeadmin_postgresql_monitoring_host'] = fake_host
             store = init_routes_app(app)
