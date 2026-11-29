@@ -19,7 +19,6 @@ import {Dialog} from '../overlays/Dialog';
 import {StatusBadge} from '../status/StatusBadge';
 import {Icon} from '../icons/Icon';
 import UnifiedDataGrid from '../data/UnifiedDataGrid';
-import {DDNViewerSurface} from '../integrations/ddn/DDNViewerSurface';
 
 const SERIES_COLORS = [
   '#2563eb',
@@ -330,13 +329,11 @@ function buildFallbackSnapshotFromNode(nodeData) {
       series: [],
       retention_policy: {raw_hours: 24, rollup_5m_days: 30, rollup_1h_days: 365},
     },
-    ddn: {ddn_text: '', scene: null},
     deep_stats: {available_actions: [], cached: null},
     reports: [],
     customization: {
       show_comment_banner: true,
       show_kpi_strip: true,
-      show_ddn_topology: true,
       show_historic_charts: true,
       show_storage_and_rankings: true,
       show_deep_stats: true,
@@ -952,37 +949,6 @@ export default function ObjectDashboardSurface({
           </div>
         )}
 
-        {/* 5. Shared DDN Topology & Architecture Overview */}
-        {cust.show_ddn_topology !== false && payload.ddn?.ddn_text && (
-          <div
-            data-cdeadmin-qa-key="object-dashboard-ddn-card"
-            style={{
-              border: '1px solid var(--sr-border-default)',
-              borderRadius: 10,
-              overflow: 'hidden',
-              background: 'var(--sr-surface-default, var(--sr-island-bg))',
-            }}
-          >
-            <div
-              style={{
-                padding: '8px 14px',
-                borderBottom: '1px solid var(--sr-border-default)',
-                fontWeight: 600,
-                fontSize: '0.84rem',
-              }}
-            >
-              {gettext('DDN Architecture & Object Neighborhood')}
-            </div>
-            <div style={{height: 250, minHeight: 220}}>
-              <DDNViewerSurface
-                files={{'dashboard.ddn': payload.ddn.ddn_text}}
-                initialScene={payload.ddn.scene || null}
-                showViewSelector={false}
-              />
-            </div>
-          </div>
-        )}
-
         {/* 6. Explicit On-Demand Deep Statistics (Zero Automatic Query Churn) */}
         {cust.show_deep_stats !== false &&
           (deepStats.available_actions?.length > 0 || deepStats.cached) && (
@@ -1138,7 +1104,6 @@ export default function ObjectDashboardSurface({
             ['show_kpi_strip', gettext('Show Bounded Capacity & KPI Strip')],
             ['show_historic_charts', gettext('Show Historic Time-Series Graphs')],
             ['show_storage_and_rankings', gettext('Show Storage Composition & Top-N Rankings')],
-            ['show_ddn_topology', gettext('Show DDN Architecture & Neighborhood Diagram')],
             ['show_deep_stats', gettext('Show On-Demand Deep Statistics Panel')],
             ['show_diagnostic_reports', gettext('Show Diagnostic Report Grids')],
           ].map(([field, label]) => (

@@ -237,7 +237,7 @@ describe('ObjectDashboardSurface, Historic Vault Windows, Deep Stats & Rich Prop
                 },
               ],
             },
-            ddn: {ddn_text: '', scene: null},
+            ddn: {ddn_text: 'ddn 1.0\n', scene: {}},
             deep_stats: {
               available_actions: [{id: 'exact_row_count', label: 'Exact Row Count'}],
               cached: null,
@@ -377,6 +377,9 @@ describe('ObjectDashboardSurface, Historic Vault Windows, Deep Stats & Rich Prop
     expect(screen.getByText('Relation Storage Composition')).toBeInTheDocument();
     expect(screen.getByText('Row Cardinality & Dead Tuples')).toBeInTheDocument();
     expect(screen.getByText('Index Scan Activity & Unused Index Check')).toBeInTheDocument();
+    // The dashboard no longer carries the DDN architecture / object neighbourhood section, even when the payload has DDN text.
+    expect(document.querySelector('[data-cdeadmin-qa-key="object-dashboard-ddn-card"]')).toBeNull();
+    expect(screen.queryByText(/DDN Architecture/)).not.toBeInTheDocument();
 
     // Verify zero involuntary deep_refresh calls occurred on initial selection!
     expect(fetchCalls.some((c) => c.url.includes('deep_refresh'))).toBe(false);
