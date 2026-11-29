@@ -2302,4 +2302,17 @@ def _register_routes(app, project_asset_service) -> None:
 
         return invoke(_compile)
 
+    from .library_routes import add_library_routes
+
+    add_library_routes(
+        api,
+        request=request,
+        login_required=pga_login_required,
+        principal=principal,
+        check_access=lambda uid, roles, project_id, needed: _check_project_access(
+            project_asset_service, uid, roles, project_id, needed
+        ),
+        invoke=invoke,
+    )
+
     app.register_blueprint(api)

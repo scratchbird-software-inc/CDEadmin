@@ -122,3 +122,69 @@ def test_permanent_collection_delete_needs_trash_and_exact_name(rig):
         'collections': 1, 'designs': 1}
     assert lib.list_collections(P, include_trashed=True) == []
     assert store.list_designs(project_id=P) == []
+
+
+def _client(tmp_path):
+    from flask import Flask
+    from pgadmin.cdeadmin.design_store.routes import init_app as init_routes_app
+
+    app = Flask(__name__)
+    app.secret_key = 'test-secret-key'
+    app.config['TESTING'] = True
+    app.config['LOGIN_DISABLED'] = True
+    app.config['CDEADMIN_DESIGN_STORE_PATH'] = str(tmp_path / 'routes.fdb')
+    init_routes_app(app)
+    return app.test_client()
+
+
+def test_library_routes_end_to_end_and_project_scoping(tmp_path):
+    client = _client(tmp_path)
+    base = '/cdeadmin/api/projects/p1/library'
+
+    def ok(res):
+        assert res.status_code == 200, res.get_json()
+        return res.get_json()['data']
+
+    design = ok(client.post('/cdeadmin/api/projects/p1/designs', json={
+        'key': 'q1', 'kind': 'question', 'title': 'Revenue', 'ddn_text': SAMPLE_DDN}))
+    other = ok(client.post('/cdeadmin/api/projects/p2/designs', json={
+        'key': 'q1', 'kind': 'question', 'title': 'Other', 'ddn_text': SAMPLE_DDN}))
+
+    top = ok(client.post(f'{base}/collections', json={'name': 'Finance'}))
+    sub = ok(client.post(f'{base}/collections', json={'name': 'EMEA', 'parent_id': top['id']}))
+    tree = ok(client.get(f'{base}/collections?tree=1'))
+    assert tree[0]['name'] == 'Finance' and tree[0]['children'][0]['id'] == sub['id']
+    assert client.post(f'{base}/collections', json={'name': 'Finance'}).status_code == 409
+    renamed = ok(client.patch(f'{base}/collections/{sub["id"]}', json={'name': 'Europe'}))
+    assert renamed['name'] == 'Europe'
+
+    ok(client.post(f'{base}/items/{design["id"]}/place', json={'collection_id': sub['id']}))
+    assert [i['id'] for i in ok(client.get(f'{base}/items?collection={sub["id"]}'))] == [design['id']]
+    assert ok(client.get(f'{base}/items?collection=')) == []  # nothing left at the root
+    ok(client.post(f'{base}/items/{design["id"]}/tag', json={'tag': 'kpi'}))
+    assert [t['name'] for t in ok(client.get(f'{base}/tags'))] == ['kpi']
+    assert len(ok(client.get(f'{base}/items?tag=kpi&kind=question'))) == 1
+    ok(client.post(f'{base}/items/{design["id"]}/pin', json={'pinned': True}))
+    assert ok(client.get(f'{base}/items'))[0]['pinned'] == 1
+
+    # another project's design and collection are not reachable through this one
+    assert client.post(f'{base}/items/{other["id"]}/trash').status_code == 404
+    other_coll = ok(client.post('/cdeadmin/api/projects/p2/library/collections', json={'name': 'X'}))
+    assert client.patch(f'{base}/collections/{other_coll["id"]}', json={'name': 'Y'}).status_code == 404
+    assert client.post(f'{base}/items/{design["id"]}/place',
+                       json={'collection_id': other_coll['id']}).status_code == 404
+    assert client.post(f'{base}/items/{design["id"]}/bogus').status_code == 400
+
+    ok(client.post(f'{base}/items/{design["id"]}/trash'))
+    assert ok(client.get(f'{base}/items')) == []
+    assert len(ok(client.get(f'{base}/items?trashed=1'))) == 1
+    wrong = client.delete(f'{base}/items/{design["id"]}', json={'confirm_title': 'revenue'})
+    assert wrong.status_code == 400
+    ok(client.post(f'{base}/items/{design["id"]}/restore'))
+    ok(client.post(f'{base}/collections/{top["id"]}/trash'))
+    assert ok(client.get(f'{base}/collections')) == []
+    ok(client.post(f'{base}/collections/{top["id"]}/restore'))
+    ok(client.post(f'{base}/items/{design["id"]}/trash'))
+    ok(client.delete(f'{base}/items/{design["id"]}', json={'confirm_title': 'Revenue'}))
+    assert ok(client.patch(f'{base}/tags/kpi', json={'name': 'metrics'}))['name'] == 'metrics'
+    assert ok(client.delete(f'{base}/tags/metrics'))['deleted'] is True

@@ -192,11 +192,59 @@ about one minute except 35 ``acceptance`` rows whose design version does not
 exist in the old file (a defect of the old data, which SQLite did not enforce).
 The report lists them.
 
-7. Not done yet
+7. Library HTTP routes
+----------------------
+
+``design_store/library_routes.py``, registered on the design-store blueprint (so
+the same login, project access and error mapping apply). Base path
+``/cdeadmin/api/projects/<project_id>/library``. Eight routes; the pinned startup
+route count moved from 1505 to 1513.
+
+.. list-table::
+   :header-rows: 1
+   :widths: 40 14 46
+
+   * - Route
+     - Access
+     - Purpose
+   * - ``GET collections`` (``?tree=1``, ``?include_trashed=1``)
+     - viewer
+     - List collections or the nested tree, each with its live item count.
+   * - ``POST collections``
+     - editor
+     - Create (``name``, ``parent_id``, ``description``, ``kind``).
+   * - ``PATCH collections/<id>``
+     - editor
+     - Rename, re-describe or move (``parent_id`` empty = root).
+   * - ``POST collections/<id>/trash`` and ``/restore``
+     - editor
+     - Trash or restore a collection with what went with it.
+   * - ``DELETE collections/<id>``
+     - manager
+     - Permanent delete of a trashed collection; body ``confirm_name``.
+   * - ``GET items`` (``?collection=``, ``?kind=``, ``?tag=``, ``?trashed=1``)
+     - viewer
+     - List items; an empty ``collection`` means the root.
+   * - ``POST items/<design_id>/<action>``
+     - editor
+     - ``place`` (``collection_id``), ``pin``, ``trash``, ``restore``, ``tag``,
+       ``untag`` (``tag``).
+   * - ``DELETE items/<design_id>``
+     - manager
+     - Permanent delete of a trashed item; body ``confirm_title``.
+   * - ``GET tags``, ``PATCH tags/<name>``, ``DELETE tags/<name>``
+     - viewer / editor
+     - List with item counts, rename, delete.
+
+A collection or design in a URL must belong to the project in the URL; otherwise
+the answer is 404. A repeated name among siblings, a restore that would collide,
+or an action on something in the wrong state is 409; a wrong typed confirmation
+or unknown action is 400.
+
+8. Not done yet
 ---------------
 
-* HTTP routes, the Library surface, and the other BI surfaces
-  (``bi_ui_specification.rst``).
+* The Library surface and the other BI surfaces (``bi_ui_specification.rst``).
 * Moving pgAdmin's ``cdeadmin.db`` (deferred by the owner).
 * The seed and upgrade scripts in ``tools/reference_engine_demos`` open the
   Firebird store but have not been run end to end against their data; they also

@@ -72,6 +72,28 @@ class LibraryService:
             raise DesignStoreNotFound(f'Collection {collection_id!r} was not found')
         return row
 
+    def get_collection(self, collection_id: str) -> dict[str, Any]:
+        with self.store._lock:
+            conn = self.store._connect()
+            try:
+                return dict(self._collection(conn, collection_id))
+            finally:
+                conn.close()
+
+    def design_project(self, design_id: str) -> str:
+        """The project a design belongs to (for access checks by id)."""
+        with self.store._lock:
+            conn = self.store._connect()
+            try:
+                row = conn.execute(
+                    'SELECT project_id FROM design WHERE id = ?', (design_id,)
+                ).fetchone()
+                if row is None:
+                    raise DesignStoreNotFound(f'Design {design_id!r} was not found')
+                return row['project_id']
+            finally:
+                conn.close()
+
     @staticmethod
     def _sibling_exists(conn, project_id, parent_id, name, exclude=None) -> bool:
         sql = (
