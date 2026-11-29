@@ -64,6 +64,6 @@ try:
     print(json.dumps({'native_version':sqlite3.sqlite_version,'policy':name,'result':result,'higher_request':with_peer}))
 finally:client.close()
 '''
-    result=subprocess.run([sys.executable,'-B','-c',code,name,str(tmp_path)],env=dict(os.environ,PYTHONPATH=str(Path(__file__).parent)+os.pathsep+os.environ.get('PYTHONPATH','')),text=True,capture_output=True,timeout=30)
+    result=subprocess.run([sys.executable,'-B','-c',code,name,str(tmp_path)],env=dict(os.environ,PYTHONPATH=os.pathsep.join([str(Path(__file__).parent),str(Path(__file__).parent.parent),os.environ.get('PYTHONPATH','')])),text=True,capture_output=True,timeout=30)
     assert result.returncode==0,result.stdout+result.stderr
     proof=json.loads(result.stdout.strip().splitlines()[-1]);assert proof['policy']==name
