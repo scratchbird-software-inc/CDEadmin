@@ -24,7 +24,8 @@ import json
 import inspect
 import uuid
 from dataclasses import dataclass
-from typing import Any, Mapping
+from collections.abc import Mapping
+from typing import Any
 
 from pgadmin.cdeadmin.visual_admin import ProviderVisualAdministration, VisualAdminValidationError
 from pgadmin.cdeadmin.sdk.browse import BrowseUnavailable, native_of

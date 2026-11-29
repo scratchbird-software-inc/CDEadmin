@@ -15,7 +15,8 @@ import copy
 import json
 import time
 from pathlib import Path
-from typing import Any, Collection, Mapping
+from collections.abc import Collection, Mapping
+from typing import Any
 
 
 SCHEMA_PATH = Path(__file__).with_name('contract.schema.json')

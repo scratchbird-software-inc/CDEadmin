@@ -18,7 +18,8 @@ import json
 import threading
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, Mapping
+from collections.abc import Mapping
+from typing import Any
 from uuid import UUID, uuid5
 
 from pgadmin.cdeadmin.contracts.v1.runtime import (

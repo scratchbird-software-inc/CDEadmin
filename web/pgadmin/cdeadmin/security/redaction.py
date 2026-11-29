@@ -15,7 +15,7 @@ import copy
 import functools
 import json
 import re
-from typing import Mapping
+from collections.abc import Mapping
 
 
 REDACTED = '[REDACTED]'
