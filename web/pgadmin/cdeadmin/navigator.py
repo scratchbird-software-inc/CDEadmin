@@ -282,9 +282,14 @@ def resource_children(resources, state, visual_catalog=None):
                     for size in range(1, len(item['_navigator_path'])))
     ]
 
+    # An object is a system object when its path starts with a system path. Looking each prefix of its path up in a
+    # set gives that answer without comparing it with every system path (thousands of objects against hundreds of
+    # system paths made every tree expansion quadratic).
+    system_path_set = set(system_paths)
+
     def is_system(item):
         path = tuple(item['_navigator_path'])
-        return any(path[:len(prefix)] == prefix for prefix in system_paths)
+        return any(path[:size] in system_path_set for size in range(len(path) + 1))
 
     system_folder = []
     if scope == 'database' and not state.get('object_scope') and system_paths:

@@ -219,6 +219,50 @@ class ProviderNavigatorTests(unittest.TestCase):
             'parent_path': ['CUSTOMERS']})
         self.assertEqual(['CHECK_FK'], [item['label'] for item in children])
 
+    def test_system_membership_matches_a_brute_force_prefix_rule_on_a_large_catalog(self):
+        # A system object is one whose path starts with a system object's path; the set lookup that decides it
+        # must give the same split as comparing against every system path.
+        import random
+        rng = random.Random(7)
+        values = []
+        for t in range(40):
+            table = resource(f't{t}', 'table', f'T{t}', [f'T{t}'])
+            if t % 5 == 0:
+                table['native'] = {'system_object': True}
+            values.append(table)
+            for c in range(6):
+                column = resource(f'c{t}_{c}', 'column', f'C{c}', [f'T{t}', f'C{c}'])
+                if rng.random() < 0.15:
+                    column['native'] = {'system_object': True}
+                values.append(column)
+        every_path = {tuple(v['display_path']) for v in values}
+        # A system object whose owner is itself listed stays with that owner; only the outermost ones start a
+        # system branch.
+        system_paths = [tuple(v['display_path']) for v in values
+                        if (v.get('native') or {}).get('system_object')
+                        and not any(tuple(v['display_path'][:size]) in every_path
+                                    for size in range(1, len(v['display_path'])))]
+        def brute(path):
+            return any(tuple(path[:len(p)]) == p for p in system_paths)
+        for scope in ('system', None):
+            state = {'scope': 'kind', 'resource_kind': 'table'}
+            if scope:
+                state['object_scope'] = scope
+            labels = {item['label'] for item in resource_children(values, state)}
+            expected = {v['display_name'] for v in values if v['resource_kind'] == 'table'
+                        and brute(v['display_path']) == (scope == 'system')}
+            self.assertEqual(expected, labels)
+        for t in range(0, 40, 7):
+            for scope in ('system', None):
+                state = {'scope': 'kind', 'resource_kind': 'column', 'parent_path': [f'T{t}']}
+                if scope:
+                    state['object_scope'] = scope
+                labels = {item['label'] for item in resource_children(values, state)}
+                expected = {v['display_name'] for v in values if v['resource_kind'] == 'column'
+                            and v['display_path'][0] == f'T{t}'
+                            and brute(v['display_path']) == (scope == 'system')}
+                self.assertEqual(expected, labels, (t, scope))
+
     def test_server_labels_represent_hosts_not_connection_profile_names(self):
         for host in ('127.0.0.1', '::1', '[::1]', 'localhost'):
             self.assertEqual(
