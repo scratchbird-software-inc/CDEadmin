@@ -13,10 +13,14 @@ Engine-Scoped Tree/Context-Menu Placement, and Provider Security Catalogs.
 
 from __future__ import annotations
 
+from pathlib import Path
+import sys
 from types import SimpleNamespace
 
 import pytest
 from flask import Flask
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / 'web'))  # the real pgadmin package, whatever ran before
 
 from pgadmin.browser.server_groups.servers import (
     _CDE_SERVER_SCOPE_TARGET,

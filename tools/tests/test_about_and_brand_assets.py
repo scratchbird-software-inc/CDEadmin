@@ -10,11 +10,13 @@
 """Regression tests for About build metadata and official brand assets."""
 
 import json
+import sys
 import tempfile
 from pathlib import Path
 from unittest import mock
 
-import test_cdeadmin_relational_providers  # noqa: F401,E402  (puts the web tree and the pgadmin package on sys.path)
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / 'web'))  # the real pgadmin package, whatever ran before
+
 from pgadmin.about import _format_utc_and_local, _resolve_build_metadata
 
 
