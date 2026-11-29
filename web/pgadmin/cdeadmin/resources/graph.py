@@ -16,7 +16,7 @@ import binascii
 import copy
 import json
 import threading
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 from collections.abc import Mapping
 from typing import Any
@@ -54,6 +54,16 @@ class _CacheEntry:
     resources: tuple[dict[str, Any], ...]
 
 
+@dataclass
+class _RawEntry:
+    """A provider listing whose structure was checked but whose resources are admitted one at a time."""
+    generation: str
+    raw: tuple[dict[str, Any], ...]
+    by_id: dict[str, dict[str, Any]]
+    projections: tuple[dict[str, Any], ...] | None = None
+    admitted: dict[str, dict[str, Any]] = field(default_factory=dict)
+
+
 class GenerationAwareResourceCache:
     """Cache resource pages without sharing endpoint generations."""
 
@@ -61,6 +71,7 @@ class GenerationAwareResourceCache:
         self._epochs: dict[str, int] = {}
         self._pages: dict[tuple[str, str], _CacheEntry] = {}
         self._resources: dict[tuple[str, str], dict[str, Any]] = {}
+        self._raw: dict[tuple[str, str], _RawEntry] = {}
         self._lock = threading.RLock()
 
     def generation(self, context) -> str:
@@ -80,6 +91,26 @@ class GenerationAwareResourceCache:
             if entry is None or entry.generation != generation:
                 return None
             return entry.resources
+
+    def peek_raw(self, context, parent: ResourceRef):
+        generation = self.generation(context)
+        with self._lock:
+            entry = self._raw.get((context.cache_namespace, parent.resource_id))
+            return entry if entry is not None and entry.generation == generation else None
+
+    def put_raw(self, context, parent: ResourceRef, raw, by_id) -> '_RawEntry':
+        entry = _RawEntry(self.generation(context), tuple(raw), by_id)
+        with self._lock:
+            self._raw[(context.cache_namespace, parent.resource_id)] = entry
+        return entry
+
+    def remember(self, context, entry: '_RawEntry', resource) -> None:
+        """Make an admitted resource known to inspection, unless the generation has moved on."""
+        with self._lock:
+            if entry.generation != self.generation(context):
+                return
+            entry.admitted[resource['resource_id']] = resource
+            self._resources[(context.cache_namespace, resource['resource_id'])] = resource
 
     def page(self, context, parent: ResourceRef):
         cached = self.peek_page(context, parent)
@@ -122,6 +153,10 @@ class GenerationAwareResourceCache:
             }
             self._resources = {
                 key: value for key, value in self._resources.items()
+                if key[0] != namespace
+            }
+            self._raw = {
+                key: value for key, value in self._raw.items()
                 if key[0] != namespace
             }
         return self.generation(context)
@@ -244,7 +279,7 @@ class ResourceExplorerService:
             provider_request = copy.deepcopy(parent)
             if provider_route is not None:
                 provider_request['route'] = copy.deepcopy(provider_route)
-            raw = binding.instance.list_resources(provider_request)
+            raw = self._raw_listing(context, parent_ref, binding, provider_request)
             resources = self._admit_children(context, parent_ref, raw)
             generation = self.cache.put(
                 context, parent_ref, resources, already_owned=True,
@@ -283,12 +318,87 @@ class ResourceExplorerService:
             provider_request = copy.deepcopy(parent)
             if provider_route is not None:
                 provider_request['route'] = copy.deepcopy(provider_route)
-            raw = binding.instance.list_resources(provider_request)
+            raw = self._raw_listing(context, parent_ref, binding, provider_request)
             resources = self._admit_children(context, parent_ref, raw)
             generation = self.cache.put(
                 context, parent_ref, resources, already_owned=True,
             )
         return generation, resources
+
+    def list_navigation(
+        self, context, parent_payload: Mapping[str, Any], *,
+        provider_route: Mapping[str, Any] | None = None,
+    ):
+        """Return (generation, projections, admit) for building a tree level.
+
+        The provider's whole listing is read once and its structure checked (endpoint, parent, unique identity), but
+        validating and redacting every resource is done only for those the tree shows: ``projections`` carry just what
+        the navigator reads, and ``admit(resource_id)`` returns the fully admitted resource. A resource that the tree
+        never shows is never admitted here; the eager paths (``list_page``, ``list_all_readonly``) still admit all.
+        """
+        from pgadmin.cdeadmin.navigator import navigation_projection
+        parent = self._resource(parent_payload)
+        parent_ref = self._ref(parent)
+        self._require_endpoint(context, parent_ref)
+        binding = self._binding_for_resources(self.provider_registry, context)
+        self._ensure_contributions(binding)
+        generation = self.cache.generation(context)
+        page = self.cache.peek_page(context, parent_ref)
+        if page is not None:
+            by_id = {item['resource_id']: item for item in page}
+            return generation, tuple(navigation_projection(item) for item in page), by_id.__getitem__
+        entry = self.cache.peek_raw(context, parent_ref)
+        if entry is None:
+            provider_request = copy.deepcopy(parent)
+            if provider_route is not None:
+                provider_request['route'] = copy.deepcopy(provider_route)
+            raw = binding.instance.list_resources(provider_request)
+            entry = self.cache.put_raw(
+                context, parent_ref, *self._check_raw(context, parent_ref, raw))
+            generation = entry.generation
+        if entry.projections is None:
+            entry.projections = tuple(navigation_projection(item) for item in entry.raw)
+
+        def admit(resource_id):
+            done = entry.admitted.get(resource_id)
+            if done is not None:
+                return done
+            resource = self._resource(entry.by_id[resource_id])
+            self.cache.remember(context, entry, resource)
+            return resource
+        return entry.generation, entry.projections, admit
+
+    def _raw_listing(self, context, parent_ref, binding, provider_request):
+        """The provider's listing, reusing one already read for the tree in this generation."""
+        entry = self.cache.peek_raw(context, parent_ref)
+        if entry is not None:
+            return entry.raw
+        return binding.instance.list_resources(provider_request)
+
+    def _check_raw(self, context, parent_ref, raw):
+        """The structural checks admission makes for every child, without admitting any."""
+        if not isinstance(raw, (list, tuple)):
+            raise ResourceAccessError(
+                'provider resource listing must be an array'
+            )
+        by_id = {}
+        for item in raw:
+            if not isinstance(item, Mapping) or not isinstance(item.get('resource_id'), str):
+                raise ResourceAccessError('provider returned an invalid resource')
+            if item.get('endpoint_id') != context.endpoint_id:
+                raise ResourceAccessError(
+                    'resource does not belong to the active endpoint'
+                )
+            if item.get('parent_resource_id') != parent_ref.resource_id:
+                raise ResourceAccessError(
+                    'provider child does not name the requested parent'
+                )
+            if item['resource_id'] in by_id:
+                raise ResourceAccessError(
+                    'provider returned duplicate resource identity'
+                )
+            by_id[item['resource_id']] = item
+        return raw, by_id
 
     def inspect(
         self, context, ref: ResourceRef, *,

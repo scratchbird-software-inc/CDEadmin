@@ -633,6 +633,38 @@ class ProviderWorkspaceService:
             ),
         }
 
+    def tree_snapshot(self, server, database_target_id=Ellipsis):
+        """The resource set for one tree branch, validated and redacted only for what the tree shows.
+
+        Same scoping as ``navigator_snapshot``, but ``resources`` are projections of what the navigator reads and
+        ``admit(resource_id)`` returns the fully admitted resource for a node that will be sent to the browser.
+        An explorer service without lazy listing falls back to the complete admitted set.
+        """
+        if not hasattr(self.resource_service, 'list_navigation'):
+            snapshot = self.navigator_snapshot(server, database_target_id=database_target_id)
+            by_id = {item['resource_id']: item for item in snapshot['resources']}
+            return {**snapshot, 'admit': by_id.__getitem__}
+        if database_target_id == 'cdeadmin-server-scope':
+            database_target_id = None
+        context, endpoint, root = self.endpoint_service.workspace(
+            server, database_target_id=database_target_id,
+        )
+        binding = self.endpoint_service.provider_registry.resolve(context)
+        describe_admin = getattr(
+            binding.instance, 'visual_admin_descriptor', None
+        )
+        generation, projections, admit = self.resource_service.list_navigation(
+            context, root, provider_route=endpoint['route'],
+        )
+        return {
+            'generation': generation,
+            'resources': list(projections),
+            'admit': admit,
+            'visual_admin': (
+                describe_admin() if callable(describe_admin) else None
+            ),
+        }
+
     def refresh_resources(self, server, request):
         """Refresh only this endpoint's resource generation."""
         if not isinstance(request, dict) or set(request).difference({

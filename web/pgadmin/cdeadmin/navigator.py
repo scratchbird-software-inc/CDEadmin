@@ -414,6 +414,46 @@ def _empty_group_kinds(resources, state, catalog):
     return result
 
 
+# The native fields the tree reads to decide structure. Everything else in a resource (properties, DDL, statistics)
+# is only needed when an object is opened, so the tree is built from a projection of the provider's raw listing and
+# only the objects it actually shows are validated and redacted in full. A field the navigator starts to read must be
+# added here; the tree comparison tool (tools/development/demo_tree_snapshot.py) shows any difference.
+NAVIGATION_NATIVE_KEYS = (
+    'system_object', 'navigator_parent_resource_id', 'navigator_scope', 'scope', 'level', 'path', 'database_name',
+)
+
+
+def navigation_projection(resource):
+    """The part of a provider resource the tree uses, with its names redacted like an admitted resource's."""
+    from pgadmin.cdeadmin.security.redaction import redact_text
+    native = resource_native(resource)
+    projected = {
+        'resource_id': resource.get('resource_id'),
+        'resource_kind': resource.get('resource_kind'),
+        'display_name': redact_text(resource['display_name']) if isinstance(
+            resource.get('display_name'), str) else resource.get('display_name'),
+        'display_path': [redact_text(part) if isinstance(part, str) else part
+                         for part in resource['display_path']]
+        if isinstance(resource.get('display_path'), list) else resource.get('display_path'),
+        'native': {key: native[key] for key in NAVIGATION_NATIVE_KEYS if key in native},
+    }
+    extensions = resource.get('extensions')
+    if isinstance(extensions, dict):
+        kept = {}
+        for name, extension in extensions.items():
+            if not isinstance(extension, dict):
+                continue
+            part = {}
+            if isinstance(extension.get('native'), dict):
+                part['native'] = {key: extension['native'][key] for key in ('path', 'database_name')
+                                  if key in extension['native']}
+            if name == 'cdeadmin' and 'navigator_scope' in extension:
+                part['navigator_scope'] = extension['navigator_scope']
+            kept[name] = part
+        projected['extensions'] = kept
+    return projected
+
+
 def resource_native(resource):
     """Read native metadata from a raw client or admitted provider DTO."""
     if isinstance(resource.get('native'), dict):
@@ -617,4 +657,5 @@ __all__ = (
     'ProviderNavigatorError', 'database_entries',
     'decode_navigator_state', 'encode_navigator_state', 'kind_label',
     'is_loopback_server', 'resource_children', 'server_display_name',
+    'NAVIGATION_NATIVE_KEYS', 'navigation_projection',
 )

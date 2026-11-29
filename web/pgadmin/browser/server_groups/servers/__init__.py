@@ -613,6 +613,7 @@ def _cde_legacy_route(gid, resource):
 def _cde_resource_nodes(gid, sid, profile, state, snapshot):
     """Convert provider-neutral navigator presentations to browser nodes."""
     nodes = []
+    known_ids = {item['resource_id'] for item in snapshot['resources']}
     base_state = {
         key: state[key] for key in (
             'target_id', 'database', 'display_name', 'object_scope', 'virtual_branch'
@@ -662,15 +663,15 @@ def _cde_resource_nodes(gid, sid, profile, state, snapshot):
                     profile, value['resource_kind'],
                     snapshot.get('visual_admin'),
                     database_target_id=base_state.get('target_id'),
-                    parent_resource=next((item for item in
-                                          snapshot['resources']
-                                          if item['resource_id'] ==
-                                          state.get('resource_id')), None),
+                    parent_resource=(
+                        snapshot['admit'](state['resource_id'])
+                        if state.get('resource_id') in known_ids else None),
                     system=child_state.get('object_scope') == 'system',
                 ),
             })
             continue
-        resource = value['resource']
+        # The navigator worked from a projection; what goes to the browser is the fully admitted resource.
+        resource = snapshot['admit'](value['resource_id'])
         child_state = {
             **base_state,
             'scope': 'resource',
@@ -3407,7 +3408,7 @@ class ServerNode(PGChildNodeView):
                             )
                         if not entry['legacy']:
                             database_target_id = entry['target_id']
-                    snapshot = service.navigator_snapshot(
+                    snapshot = service.tree_snapshot(
                         server, database_target_id=database_target_id,
                     )
                     payload = _cde_resource_nodes(

@@ -372,6 +372,103 @@ class ResourceExplorerTests(unittest.TestCase):
         )
         self.assertNotIn('resource-token-canary', repr(page.to_dict()))
 
+    def test_a_tree_listing_admits_only_the_resources_it_is_asked_for(self):
+        original = self.provider.list_resources
+
+        def with_canaries(request):
+            rows = original(request)
+            for row in rows:
+                row['extensions']['access_token'] = 'tree-token-canary'
+            return rows
+
+        self.provider.list_resources = with_canaries
+        admissions = []
+        real = ResourceExplorerService._resource
+
+        def counting(payload):
+            admissions.append(payload['resource_id'])
+            return real(payload)
+
+        ResourceExplorerService._resource = staticmethod(counting)
+        try:
+            generation, projections, admit = self.service.list_navigation(self.ctx, self.parent)
+            listed = [item['resource_id'] for item in projections]
+            self.assertEqual(5, len(listed))
+            # Only the parent was admitted to build the listing; no child has been validated or redacted yet.
+            self.assertEqual(1, len(admissions))
+            self.assertNotIn('tree-token-canary', repr(projections))
+            shown = admit(listed[2])
+            self.assertEqual(2, len(admissions))
+            self.assertEqual('[REDACTED]', shown['extensions']['access_token'])
+            self.assertIs(shown, admit(listed[2]))
+            self.assertEqual(2, len(admissions))
+        finally:
+            ResourceExplorerService._resource = staticmethod(real)
+        self.assertEqual(1, self.provider.list_calls)
+        # What the tree admitted can be inspected; one it did not admit is still unknown.
+        known = ResourceRef(self.ctx.endpoint_id, listed[2])
+        self.assertEqual(listed[2], self.service.inspect(self.ctx, known)['resource_id'])
+        with self.assertRaises(ResourceAccessError):
+            self.service.inspect(self.ctx, ResourceRef(self.ctx.endpoint_id, listed[3]))
+        self.assertEqual(generation, self.service.cache.generation(self.ctx))
+
+    def test_a_tree_listing_and_the_eager_listing_share_one_provider_read(self):
+        _, projections, _ = self.service.list_navigation(self.ctx, self.parent)
+        page = self.first_page()
+        self.assertEqual(5, page.total_count)
+        self.assertEqual(1, self.provider.list_calls)
+        _, again, admit = self.service.list_navigation(self.ctx, self.parent)
+        self.assertEqual(1, self.provider.list_calls)
+        self.assertEqual([p['resource_id'] for p in projections], [p['resource_id'] for p in again])
+        self.assertEqual(page.items[0]['resource_id'],
+                         admit(page.items[0]['resource_id'])['resource_id'])
+
+    def test_a_tree_listing_applies_the_same_structure_checks_as_the_eager_one(self):
+        original = self.provider.list_resources
+        for label, change in (
+                ('endpoint', lambda item: item.update(endpoint_id=str(uuid.uuid4()))),
+                ('parent', lambda item: item.update(parent_resource_id='another-parent')),
+                ('identity', lambda item: item.update(resource_id=None))):
+            def broken(request, change=change):
+                rows = original(request)
+                change(rows[0])
+                return rows
+            self.provider.list_resources = broken
+            self.service.invalidate(self.ctx)
+            with self.assertRaises(ResourceAccessError, msg=label):
+                self.service.list_navigation(self.ctx, self.parent)
+
+        def duplicated(request):
+            rows = original(request)
+            rows[1]['resource_id'] = rows[0]['resource_id']
+            return rows
+        self.provider.list_resources = duplicated
+        self.service.invalidate(self.ctx)
+        with self.assertRaises(ResourceAccessError):
+            self.service.list_navigation(self.ctx, self.parent)
+
+    def test_a_resource_the_tree_shows_must_still_be_a_valid_resource(self):
+        original = self.provider.list_resources
+
+        def one_invalid(request):
+            rows = original(request)
+            del rows[1]['display_name']
+            return rows
+        self.provider.list_resources = one_invalid
+        _, projections, admit = self.service.list_navigation(self.ctx, self.parent)
+        self.assertEqual(5, len(projections))
+        with self.assertRaises(ResourceAccessError):
+            admit(projections[1]['resource_id'])
+        # The eager listing still refuses the whole set.
+        with self.assertRaises(ResourceAccessError):
+            self.first_page()
+
+    def test_invalidation_drops_a_tree_listing(self):
+        self.service.list_navigation(self.ctx, self.parent)
+        self.service.invalidate(self.ctx)
+        self.service.list_navigation(self.ctx, self.parent)
+        self.assertEqual(2, self.provider.list_calls)
+
     def test_unknown_resource_cannot_be_inspected_or_invoked(self):
         unknown = ResourceRef(self.ctx.endpoint_id, 'opaque:unknown')
         with self.assertRaises(ResourceAccessError):
