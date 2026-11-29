@@ -67,7 +67,7 @@ GIT_SYNC_STATES = (
 MAX_BLOB_BYTES = 16 * 1024 * 1024  # 16 MiB (Owner decision A4)
 
 #: Schema version recorded in ``store_meta``; bump with each added step.
-SCHEMA_VERSION = 2
+SCHEMA_VERSION = 3
 
 #: Page size for new files.  Compound unique keys over UTF-8 text need the
 #: larger index key limit this gives (4 KiB instead of 2 KiB).
@@ -304,6 +304,14 @@ TABLES: tuple[tuple[str, str], ...] = (
         tag_id         VARCHAR(36) NOT NULL
                        REFERENCES library_tag(id) ON DELETE CASCADE,
         PRIMARY KEY (design_id, tag_id)
+    )"""),
+    ('library_bookmark', """
+    CREATE TABLE library_bookmark (
+        design_id      VARCHAR(36) NOT NULL
+                       REFERENCES design(id) ON DELETE CASCADE,
+        user_id        INTEGER NOT NULL,
+        created_at     VARCHAR(40) NOT NULL,
+        PRIMARY KEY (design_id, user_id)
     )"""),
     # -- BI reviewed outward effects and dashboard-server devices ----------
     # Runtime tables with no design-version history (owner decision A8); they

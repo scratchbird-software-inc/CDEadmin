@@ -188,3 +188,23 @@ def test_library_routes_end_to_end_and_project_scoping(tmp_path):
     ok(client.delete(f'{base}/items/{design["id"]}', json={'confirm_title': 'Revenue'}))
     assert ok(client.patch(f'{base}/tags/kpi', json={'name': 'metrics'}))['name'] == 'metrics'
     assert ok(client.delete(f'{base}/tags/metrics'))['deleted'] is True
+
+
+def test_duplicate_bookmark_and_tags_in_listing(rig):
+    _store, lib, design = rig
+    a = design('alpha')
+    coll = lib.create_collection(project_id=P, name='Ops', actor_id=1)
+    lib.place_item(a['id'], collection_id=coll['id'], actor_id=1)
+    lib.tag_item(a['id'], 'finance', project_id=P, actor_id=1)
+    copy1 = lib.duplicate_item(a['id'], actor_id=1)
+    copy2 = lib.duplicate_item(a['id'], actor_id=1)
+    assert copy1['key'] == 'alpha-copy' and copy2['key'] == 'alpha-copy-2'
+    assert copy1['title'] == 'Alpha (copy)' and copy1['version']['status'] == 'draft'
+    in_ops = {i['id'] for i in lib.list_items(P, collection_id=coll['id'])}
+    assert in_ops == {a['id'], copy1['id'], copy2['id']}
+    lib.set_bookmark(a['id'], user_id=7)
+    rows = {i['id']: i for i in lib.list_items(P, user_id=7)}
+    assert rows[a['id']]['bookmarked'] and rows[a['id']]['tags'] == ['finance']
+    assert not {i['id']: i for i in lib.list_items(P, user_id=8)}[a['id']]['bookmarked']
+    lib.set_bookmark(a['id'], user_id=7, on=False)
+    assert not {i['id']: i for i in lib.list_items(P, user_id=7)}[a['id']]['bookmarked']

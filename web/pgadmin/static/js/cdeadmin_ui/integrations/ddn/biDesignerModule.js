@@ -14,8 +14,11 @@ import {DESIGN_STORE_SERVICE_ID} from './erdModule';
 import {DesignStoreClient} from './sharedDesignLibrary';
 import {BIDesignerSurface} from './BIDesignerSurface';
 import {BIDesignsNavigator, requestBIDesignCreate} from './BIDesignsNavigator';
+import {BILibrarySurface} from './BILibrarySurface';
+import {LibraryClient} from './libraryClient';
 
 export const BI_DESIGNER_MODULE_ID = 'cdeadmin.bi_designer';
+export const BI_LIBRARY_SURFACE_ID = 'bi.library';
 export const BI_QUESTION_DESIGN_ASSET_TYPE = 'cdeadmin.design.question';
 export const BI_DASHBOARD_DESIGN_ASSET_TYPE = 'cdeadmin.design.dashboard';
 
@@ -67,6 +70,22 @@ export function biDesignerModuleDefinition() {
     serviceRequirements: [PROJECT_ASSET_SERVICE_ID, DESIGN_STORE_SERVICE_ID],
     contributions: {
       surfaces: [
+        {
+          id: BI_LIBRARY_SURFACE_ID,
+          title: 'BI Library',
+          iconKey: 'tool.bi',
+          readOnly: false,
+          editable: true,
+          detachable: true,
+          duplicable: false,
+          fullscreen: true,
+          restore: async (descriptor, context) =>
+            React.createElement(BILibrarySurface, {
+              projectId: descriptor.projectId,
+              access: context.access ?? 'viewer',
+              client: context.libraryClient ?? new LibraryClient(),
+            }),
+        },
         {
           id: 'diagram.bi.designer',
           title: 'BI Question & Dashboard Designer',
@@ -135,6 +154,39 @@ export function biDesignerModuleDefinition() {
           },
         },
         {
+          id: 'bi.library.show',
+          label: 'BI Library',
+          description: 'Browse BI questions, dashboards and models in collections, with tags and a trash.',
+          iconKey: 'tool.bi',
+          surfaces: ['tools', 'view'],
+          execute: (_args, context) => {
+            if (typeof context.showActivity !== 'function') {
+              throw new Error('Workbench activity authority is unavailable.');
+            }
+            return context.showActivity('activity.bi_library');
+          },
+        },
+        {
+          id: 'bi.library.open',
+          label: 'BI Library',
+          description: 'Find, organise and open BI items in collections, with tags and a trash.',
+          iconKey: 'tool.bi',
+          surfaces: ['toolbar'],
+          validateArguments: (args) => args && typeof args.projectId === 'string' ?
+            true : 'A projectId is required.',
+          execute: (args, context) => {
+            if (typeof context.openSurface !== 'function') {
+              throw new Error('Workbench surface opening authority is unavailable.');
+            }
+            return context.openSurface(
+              BI_LIBRARY_SURFACE_ID,
+              {toolInstanceId: `${BI_LIBRARY_SURFACE_ID}:${args.projectId}`,
+                projectId: args.projectId, title: args.title ?? 'BI Library'},
+              {access: args.access ?? 'viewer'}
+            );
+          },
+        },
+        {
           id: 'bi.designer.open',
           label: 'Open in BI Designer',
           description:
@@ -188,6 +240,14 @@ export function biDesignerModuleDefinition() {
         ),
       ],
       activity: [
+        {
+          id: 'activity.bi_library',
+          label: 'BI Library',
+          iconKey: 'tool.bi',
+          priority: 55,
+          surfaceId: BI_LIBRARY_SURFACE_ID,
+          render: () => React.createElement(BILibrarySurface),
+        },
         {
           id: 'activity.bi_designs',
           label: 'BI Questions & Dashboards',

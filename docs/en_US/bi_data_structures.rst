@@ -49,7 +49,7 @@ migrations and is a separate project.
 2. The design store (``designs.fdb``)
 -------------------------------------
 
-Schema version 2, created and upgraded by ``design_store/schema.py``. A store
+Schema version 3 (adds ``library_bookmark``), created and upgraded by ``design_store/schema.py``. A store
 created at an earlier version gains new tables on open; existing tables are not
 touched.
 
@@ -105,6 +105,10 @@ trash with a typed permanent delete; the hierarchy lives in the design store.
      - ``id``, ``project_id``, ``name`` (unique per project), created by and at.
    * - ``library_item_tag``
      - ``design_id``, ``tag_id`` (primary key together; both cascade).
+   * - ``library_bookmark``
+     - ``design_id``, ``user_id`` (primary key together; cascades with the design),
+       ``created_at``. A bookmark is personal: any viewer may set their own, and
+       item listings report ``bookmarked`` for the calling user only.
 
 Library state is not design state. Filing, tagging, pinning and trashing never
 create a design version and never change DDN. Only the permanent delete reaches
@@ -228,7 +232,9 @@ route count moved from 1505 to 1513.
    * - ``POST items/<design_id>/<action>``
      - editor
      - ``place`` (``collection_id``), ``pin``, ``trash``, ``restore``, ``tag``,
-       ``untag`` (``tag``).
+       ``untag`` (``tag``), ``duplicate`` (a draft copy with fresh element
+       identities, filed beside the original), ``bookmark`` (``on``; viewer
+       access). Item listings also carry each item's ``tags``.
    * - ``DELETE items/<design_id>``
      - manager
      - Permanent delete of a trashed item; body ``confirm_title``.
@@ -244,7 +250,12 @@ or unknown action is 400.
 8. Not done yet
 ---------------
 
-* The Library surface and the other BI surfaces (``bi_ui_specification.rst``).
+* The Library surface exists (``BILibrarySurface.jsx``, opened from the BI Library
+  activity and the Tools and View menus) with its Library and View control tabs,
+  but they are a local tab bar, not yet the shared TiB framework, and the three
+  new icons (``move_to``, ``pin``, ``tag``) await licence review. "Open in new
+  tab" is not provided: the shell has no new-tab concept for designs.
+* The other BI surfaces (``bi_ui_specification.rst``).
 * Moving pgAdmin's ``cdeadmin.db`` (deferred by the owner).
 * The seed and upgrade scripts in ``tools/reference_engine_demos`` open the
   Firebird store but have not been run end to end against their data; they also

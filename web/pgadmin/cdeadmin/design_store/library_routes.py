@@ -26,7 +26,7 @@ from .service import DesignStoreError, DesignStoreNotFound
 
 _BASE = '/cdeadmin/api/projects/<project_id>/library'
 _COLLECTION_ACTIONS = ('trash', 'restore')
-_ITEM_ACTIONS = ('place', 'trash', 'restore', 'tag', 'untag', 'pin')
+_ITEM_ACTIONS = ('place', 'trash', 'restore', 'tag', 'untag', 'pin', 'duplicate', 'bookmark')
 
 
 def add_library_routes(
@@ -139,8 +139,10 @@ def add_library_routes(
         where: dict[str, Any] = {}
         if 'collection' in args:  # an empty value means the root
             where['collection_id'] = args.get('collection') or None
+        uid, _roles = principal()
         return invoke(lambda store, _p: library(store).list_items(
             project_id,
+            user_id=uid,
             kinds=kinds,
             tag=args.get('tag') or None,
             trashed=args.get('trashed') in ('1', 'true'),
@@ -150,7 +152,8 @@ def add_library_routes(
     @api.route(f'{_BASE}/items/<design_id>/<action>', methods=['POST'])
     @login_required
     def library_item_action(project_id: str, design_id: str, action: str):
-        uid = guard(project_id, 'editor')
+        # A bookmark is personal, so a viewer may set their own.
+        uid = guard(project_id, 'viewer' if action == 'bookmark' else 'editor')
         data = body()
 
         def run(store, _p):
@@ -172,6 +175,10 @@ def add_library_routes(
                     actor_id=uid,
                     pinned=bool(data.get('pinned', True)),
                 )
+            if action == 'bookmark':
+                return lib.set_bookmark(design_id, user_id=uid, on=bool(data.get('on', True)))
+            if action == 'duplicate':
+                return lib.duplicate_item(design_id, actor_id=uid)
             if action == 'trash':
                 return lib.trash_item(design_id, actor_id=uid)
             if action == 'restore':

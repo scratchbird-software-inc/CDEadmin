@@ -62,7 +62,7 @@ describe('Tools menu module commands', () => {
   it('lists only commands that start from the menu', () => {
     const onTools = commands().filter((command) => command.surfaces.includes('tools'))
       .map((command) => command.id).sort();
-    expect(onTools).toEqual(['bi.designer.new', 'bi.designer.show',
+    expect(onTools).toEqual(['bi.designer.new', 'bi.designer.show', 'bi.library.show',
       'cube.designer.new', 'cube.designer.show',
       'ddn.diagrams.new', 'ddn.diagrams.show', 'erd.designer.new',
       'erd.designer.show', 'schema_compare.session.create',

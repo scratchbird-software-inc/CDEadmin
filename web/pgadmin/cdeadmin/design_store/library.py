@@ -25,6 +25,7 @@ from __future__ import annotations
 
 from typing import Any, Iterable
 
+from .ddn_elements import inspect_ddn_text
 from .identifiers import uuid7
 from .service import (
     DesignStore,
@@ -442,6 +443,7 @@ class LibraryService:
         tag: str | None = None,
         include_unplaced: bool = True,
         trashed: bool = False,
+        user_id: int | None = None,
     ) -> list[dict[str, Any]]:
         """Items of a project: one collection, the root, a tag, or the trash.
 
@@ -479,9 +481,79 @@ class LibraryService:
         with self.store._lock:
             conn = self.store._connect()
             try:
-                return [dict(r) for r in conn.execute(sql, params).fetchall()]
+                rows = [dict(r) for r in conn.execute(sql, params).fetchall()]
+                tags: dict[str, list[str]] = {}
+                for r in conn.execute(
+                    'SELECT it.design_id, t.name FROM library_item_tag it '
+                    'JOIN library_tag t ON t.id = it.tag_id '
+                    'JOIN design d ON d.id = it.design_id '
+                    'WHERE d.project_id = ? ORDER BY t.name', (project_id,)
+                ).fetchall():
+                    tags.setdefault(r['design_id'], []).append(r['name'])
+                marked: set[str] = set()
+                if user_id is not None:
+                    marked = {r['design_id'] for r in conn.execute(
+                        'SELECT b.design_id FROM library_bookmark b '
+                        'JOIN design d ON d.id = b.design_id '
+                        'WHERE d.project_id = ? AND b.user_id = ?',
+                        (project_id, user_id)).fetchall()}
+                for row in rows:
+                    row['tags'] = tags.get(row['id'], [])
+                    row['bookmarked'] = row['id'] in marked
+                return rows
             finally:
                 conn.close()
+
+    def set_bookmark(self, design_id: str, *, user_id: int, on: bool = True) -> dict[str, Any]:
+        """Bookmark (or un-bookmark) a design for one user; personal, not shared."""
+        uid = _actor(user_id)
+        with self.store._lock:
+            conn = self.store._connect()
+            try:
+                if conn.execute('SELECT id FROM design WHERE id = ?', (design_id,)).fetchone() is None:
+                    raise DesignStoreNotFound(f'Design {design_id!r} was not found')
+                if on:
+                    conn.insert_if_absent(
+                        'library_bookmark', {'design_id': design_id, 'user_id': uid},
+                        {'created_at': _utc_now()})
+                else:
+                    conn.execute('DELETE FROM library_bookmark WHERE design_id = ? AND user_id = ?',
+                                 (design_id, uid))
+                conn.commit()
+                return {'design_id': design_id, 'bookmarked': bool(on)}
+            finally:
+                conn.close()
+
+    def duplicate_item(self, design_id: str, *, actor_id: int) -> dict[str, Any]:
+        """Copy a design's head version into a new draft beside it in the library."""
+        actor = _actor(actor_id)
+        source = self.store.get_design(design_id)
+        version = source.get('version') or source.get('head') or {}
+        text = version.get('ddn_text') or source.get('ddn_text')
+        if text is None:
+            raise DesignStoreError('The design has no text to copy')
+        base_key, title = source['key'], source['title']
+        # Element identities are global, so the copy needs its own.
+        for element in inspect_ddn_text(text)['elements']:
+            text = text.replace(element['id'], uuid7())
+        placed = next((r for r in self.list_items(source['project_id'])
+                       if r['id'] == design_id), None)
+        for n in range(1, 100):
+            suffix = '-copy' if n == 1 else f'-copy-{n}'
+            try:
+                created = self.store.create_design(
+                    project_id=source['project_id'], key=f'{base_key}{suffix}',
+                    kind=source['kind'],
+                    title=f'{title} (copy)' if n == 1 else f'{title} (copy {n})',
+                    ddn_text=text, actor_id=actor, status='draft',
+                    note=f'Duplicate of {title}')
+            except DesignStoreConflict:
+                continue
+            new_id = created['id'] if 'id' in created else created['design_id']
+            if placed and placed['collection_id']:
+                self.place_item(new_id, collection_id=placed['collection_id'], actor_id=actor)
+            return created
+        raise DesignStoreConflict('Too many copies of this design already exist')
 
     def trash_item(self, design_id: str, *, actor_id: int) -> dict[str, Any]:
         actor = _actor(actor_id)
