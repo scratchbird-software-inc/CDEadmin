@@ -30,6 +30,20 @@ class UIDescriptorError(RuntimeError):
 
 
 _TEXT_CACHE = {}
+_SHARED = {}
+_SHARED_GUARD = threading.Lock()
+
+
+def _stamp(paths):
+    """Size and modification time of each file; a missing file counts as absent."""
+    rows = []
+    for path in paths:
+        try:
+            status = path.stat()
+        except FileNotFoundError:
+            continue
+        rows.append((str(path), status.st_mtime_ns, status.st_size))
+    return tuple(rows)
 
 
 def _descriptor_text(path: Path):
@@ -104,20 +118,29 @@ class UIDescriptorService:
 
     def __init__(self, root: Path = ROOT):
         self.root = root
-        self._lock = threading.RLock()
-        self._families = None
-        self._engines: dict[str, dict] = {}
+        # Many callers construct a service per call. Instances over the same folder share what was loaded, so a
+        # request resolves each engine once; every use checks the files' size and modification time, so an edited
+        # descriptor is read again (a MariaDB catalog request built the same bundle 54 times, 1.1 s).
+        with _SHARED_GUARD:
+            shared = _SHARED.setdefault(str(root), {'lock': threading.RLock(), 'families': None, 'engines': {}})
+        self._shared = shared
+        self._lock = shared['lock']
+
+    def _family_stamp(self):
+        return _stamp(sorted((self.root / 'families').glob('*.family.json')))
 
     # -- loading -----------------------------------------------------------
     def families(self) -> dict:
         with self._lock:
-            if self._families is None:
+            stamp = self._family_stamp()
+            cached = self._shared['families']
+            if cached is None or cached[0] != stamp:
                 families = {}
                 for path in sorted((self.root / 'families').glob('*.family.json')):
                     doc = _load_json(path)
                     families[doc['family']] = doc
-                self._families = families
-            return self._families
+                cached = self._shared['families'] = (stamp, families)
+            return cached[1]
 
     def engine_ids(self) -> list[str]:
         return sorted(
@@ -129,10 +152,11 @@ class UIDescriptorService:
     def engine(self, engine_id: str) -> dict:
         """Return the resolved bundle for one engine (cached)."""
         with self._lock:
-            cached = self._engines.get(engine_id)
-            if cached is not None:
-                return cached
             folder = self.root / engine_id
+            stamp = (self._family_stamp(), _stamp(sorted(folder.glob('*.json')) + sorted((folder / 'forms').glob('*.form.json'))))
+            cached = self._shared['engines'].get(engine_id)
+            if cached is not None and cached[0] == stamp:
+                return cached[1]
             if not (folder / 'capabilities.json').exists():
                 raise UIDescriptorError(f'no UI descriptors for engine {engine_id!r}')
             bundle = {
@@ -155,7 +179,7 @@ class UIDescriptorService:
                 form = _load_json(path)
                 bundle['forms'][form_key(form)] = self._resolve_form(form)
             bundle['kinds'] = self._kind_index(bundle)
-            self._engines[engine_id] = bundle
+            self._shared['engines'][engine_id] = (stamp, bundle)
             return bundle
 
     def refusal_messages(self, engine_id) -> dict:
@@ -167,8 +191,8 @@ class UIDescriptorService:
 
     def invalidate(self):
         with self._lock:
-            self._families = None
-            self._engines.clear()
+            self._shared['families'] = None
+            self._shared['engines'].clear()
 
     # -- resolution --------------------------------------------------------
     def _resolve_form(self, form: dict) -> dict:

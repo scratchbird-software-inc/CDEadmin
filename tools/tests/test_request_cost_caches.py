@@ -146,3 +146,23 @@ def test_a_shallow_mapping_copy_is_independent_at_the_top_level_only():
     deep = _mapping(source)
     deep['nested']['k'].append(2)
     assert source['nested'] == {'k': [1]}
+
+
+def test_descriptor_services_over_one_folder_share_the_resolved_bundle_and_notice_edits(tmp_path):
+    import shutil
+    from pgadmin.cdeadmin.ui_descriptors import UIDescriptorService, ROOT as descriptor_root
+    for name in ('families', 'sqlite'):
+        shutil.copytree(descriptor_root / name, tmp_path / name)
+    first = UIDescriptorService(tmp_path).engine('sqlite')
+    assert UIDescriptorService(tmp_path).engine('sqlite') is first  # one build for the many per-call services
+    changed = tmp_path / 'sqlite' / 'capabilities.json'
+    document = json.loads(changed.read_text())
+    document['cost_cache_probe'] = True
+    changed.write_text(json.dumps(document))
+    after = UIDescriptorService(tmp_path).engine('sqlite')
+    assert after is not first and after['capabilities']['cost_cache_probe'] is True
+    # a family file edit rebuilds the engine bundles built on it
+    family = next((tmp_path / 'families').glob('*.family.json'))
+    kept = UIDescriptorService(tmp_path).engine('sqlite')
+    family.write_text(family.read_text() + ' ')
+    assert UIDescriptorService(tmp_path).engine('sqlite') is not kept
