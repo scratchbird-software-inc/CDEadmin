@@ -15,7 +15,24 @@ from pgadmin.cdeadmin.workspace.firebird_catalog_import import read_catalog
 from pgadmin.cdeadmin.workspace.service import ProviderWorkspaceError
 from test_sqlite_schema_virtual_creation import Context, workspace
 
-CASES = [(module, failure) for module in ('fts4', 'fts5')
+def _fts5_insttoken_available():
+    """FTS5 ``insttoken`` arrived with the 3.53 reference runtime; older libraries refuse it."""
+    with closing(sqlite3.connect(':memory:')) as probe:
+        try:
+            probe.execute('CREATE VIRTUAL TABLE probe USING fts5(body)')
+            probe.execute("INSERT INTO probe(probe, rank) VALUES('insttoken', 1)")
+            return True
+        except sqlite3.Error:
+            return False
+
+
+NEEDS_INSTTOKEN = pytest.mark.skipif(
+    not _fts5_insttoken_available(),
+    reason='not run: needs the SQLite 3.53.0 reference runtime (FTS5 insttoken); set LD_LIBRARY_PATH to '
+           'tools/reference_engine_demos/runtime/sqlite-tracked/3.53.0/lib')
+
+CASES = [pytest.param(module, failure, marks=NEEDS_INSTTOKEN if module == 'fts5' else ())
+         for module in ('fts4', 'fts5')
          for failure in (None, 'stale', 'rollback', 'denied', 'lost_commit', 'postimage', 'busy')]
 CASES += [('fts3', None)]
 
