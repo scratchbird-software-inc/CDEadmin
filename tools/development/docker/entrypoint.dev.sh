@@ -24,7 +24,7 @@ fi
 export PGADMIN_SETUP_EMAIL="${CDEADMIN_DEFAULT_EMAIL:-developer@example.com}"
 export PGADMIN_SETUP_PASSWORD="${CDEADMIN_DEFAULT_PASSWORD:-CDEadminDev-2026!}"
 
-if [[ ! -f "${ROOT}/.devstate/application/cdeadmin.db" ]]; then
+if [[ ! -f "${ROOT}/.devstate/application/cdeadmin.fdb" ]]; then
     echo "Initializing CDEadmin configuration database..."
     "${VENV}" "${WEB}/setup.py" setup-db
 fi

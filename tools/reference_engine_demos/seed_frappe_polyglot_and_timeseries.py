@@ -1747,7 +1747,7 @@ def build_duckdb_lakehouse(
 def register_polyglot_endpoints(
     sqlite_path: Path, duckdb_path: Path, user_email: str = "cdeadmin@localhost"
 ) -> dict[str, dict[str, str]]:
-    """Idempotently register SQLite Edge and DuckDB Lakehouse endpoints in cdeadmin.db."""
+    """Idempotently register SQLite Edge and DuckDB Lakehouse endpoints in the configuration store."""
     if str(WEB_DIR) not in sys.path:
         sys.path.insert(0, str(WEB_DIR))
     os.environ.setdefault("PGADMIN_SERVER_MODE", "OFF")
@@ -1775,7 +1775,7 @@ def register_polyglot_endpoints(
 
         user = User.query.filter_by(email=user_email).first() or User.query.first()
         if user is None:
-            raise RuntimeError("No CDEadmin user found in cdeadmin.db")
+            raise RuntimeError("No CDEadmin user found in the configuration store")
 
         group = (
             ServerGroup.query.filter_by(user_id=user.id)

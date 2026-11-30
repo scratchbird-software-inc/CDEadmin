@@ -5,8 +5,8 @@
 Creates parent and child projects across every Frappe application, sub-suite,
 and accounting/domain sub-section (enforcing strict DAG acyclicity), links
 every table used by each application/sub-section (owned tables + foreign-key
-referenced master tables) in both ``cdeadmin.db`` (``cde_project``,
-``cde_project_asset``, ``cde_project_asset_revision``) and ``designs.db``
+referenced master tables) in both ``cdeadmin.fdb`` (``cde_project``,
+``cde_project_asset``, ``cde_project_asset_revision``) and ``designs.fdb``
 (``design``, ``design_version``, ``element``, ``binding``,
 ``resource_identity``).
 """
@@ -21,7 +21,6 @@ import json
 from pathlib import Path
 import re
 import shutil
-import sqlite3
 import sys
 import time
 import uuid
@@ -39,6 +38,7 @@ from pgadmin.cdeadmin.design_store.bi_ddn import (  # noqa: E402
     default_question_model,
     question_to_ddn,
 )
+from config_store import DEFAULT_CONFIG_DB, FIRST_USER_SQL, config_path, open_config  # noqa: E402
 from pgadmin.cdeadmin.design_store.identifiers import uuid7  # noqa: E402
 from pgadmin.cdeadmin.design_store.schema import apply_schema  # noqa: E402
 from pgadmin.cdeadmin.design_store.firebird_connection import Connection, open_database  # noqa: E402
@@ -53,7 +53,6 @@ from pgadmin.cdeadmin.design_store.shared_ddn import (  # noqa: E402
 )
 
 
-DEFAULT_CONFIG_DB = Path.home() / ".cdeadmin" / "cdeadmin.db"
 DEFAULT_DESIGNS_DB = Path.home() / ".cdeadmin" / "designs.fdb"
 DEFAULT_DB_PATH = "/var/lib/firebird/data/frappe_suite.fdb"
 
@@ -577,35 +576,34 @@ def verify_acyclic_hierarchy(parent_by_key: dict[str, str | None]) -> None:
 def upgrade_and_prepare_config_db(
     config_db: Path, db_path: str
 ) -> tuple[int, str, str]:
-    """Backup cdeadmin.db, apply cde_project.parent_project_id if needed, and return (user_id, endpoint_id, target_id)."""
+    """Backup the configuration store, register the suite, and return (user_id, endpoint_id, target_id).
+
+    The Firebird store is created at the head revision, so it already has
+    ``cde_project.parent_project_id``; a store older than that is refused.
+    """
+    config_db = config_path(config_db)
     ts = time.strftime("%Y%m%dT%H%M%SZ", time.gmtime())
     bak = config_db.with_name(f"{config_db.name}.projects-seed-{ts}.bak")
-    with sqlite3.connect(config_db) as src, sqlite3.connect(bak) as dst:
-        src.backup(dst)
+    shutil.copy2(config_db, bak)  # a Firebird file: copy it while no one has it open
 
     reg = suite_gen.register_in_scratchrobin_config(config_db, db_path)
     if not reg.get("registered"):
         raise RuntimeError(f"Failed to register {db_path}: {reg}")
 
-    with sqlite3.connect(config_db) as conn:
-        cur = conn.cursor()
-        cols = {r[1] for r in cur.execute("PRAGMA table_info(cde_project)").fetchall()}
-        if "parent_project_id" not in cols:
-            cur.execute(
-                "ALTER TABLE cde_project ADD COLUMN parent_project_id VARCHAR(36) "
-                "REFERENCES cde_project(id) ON DELETE SET NULL"
+    conn = open_config(config_db)
+    try:
+        row = conn.execute("SELECT version_num FROM alembic_version").fetchone()
+        if not row or row[0] != "cde_project_hierarchy_v1":
+            raise RuntimeError(
+                "The configuration store is not at revision cde_project_hierarchy_v1 "
+                f"(found {row[0] if row else None}); start ScratchRobin to upgrade it first"
             )
-            cur.execute(
-                "CREATE INDEX IF NOT EXISTS ix_cde_project_parent "
-                "ON cde_project (parent_project_id)"
-            )
-        cur.execute("UPDATE version SET value = 61 WHERE name = 'ConfigDB' AND value < 61")
-        cur.execute("UPDATE alembic_version SET version_num = 'cde_project_hierarchy_v1'")
-        user_row = cur.execute("SELECT id FROM user ORDER BY id LIMIT 1").fetchone()
+        user_row = conn.execute(FIRST_USER_SQL).fetchone()
         if not user_row:
-            raise RuntimeError("No user found in cdeadmin.db")
+            raise RuntimeError("No user found in the configuration store")
         user_id = int(user_row[0])
-        conn.commit()
+    finally:
+        conn.close()
 
     return user_id, str(reg["endpoint_id"]), str(reg["target_id"])
 
@@ -890,18 +888,17 @@ def seed_projects_and_bindings(
     now_iso = datetime.now(timezone.utc).isoformat()
     now_sql = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S")
 
-    # Open both SQLite stores and populate atomically
+    # Open both Firebird stores and populate atomically
     dconn, _created = open_database(designs_db)
     apply_schema(dconn)
 
-    cconn = sqlite3.connect(config_db, timeout=30.0)
-    cconn.execute("PRAGMA foreign_keys = ON")
+    cconn = open_config(config_db)
 
     total_bindings = 0
     total_assets = 0
 
     try:
-        # 1. Upsert all 2,939 tables in designs.db resource_identity
+        # 1. Upsert all 2,939 tables in designs.fdb resource_identity
         for tname in sorted(tables_by_name.keys()):
             res_ref = f"table:{tname}"
             existing_ri = dconn.execute(
@@ -954,7 +951,7 @@ def seed_projects_and_bindings(
                       id, user_id, parent_project_id, project_key, name,
                       description, classification_reference, permission_reference,
                       source_control_eligible, revision, created_at, updated_at
-                    ) VALUES (?, ?, ?, ?, ?, ?, 'internal', NULL, 1, 0, ?, ?)
+                    ) VALUES (?, ?, ?, ?, ?, ?, 'internal', NULL, TRUE, 0, ?, ?)
                     """,
                     (
                         puuid,
@@ -1126,7 +1123,7 @@ def seed_projects_and_bindings(
                 ),
             )
 
-            # Bind EVERY table used by this project (both diagrammed & overflow tables!) in designs.db
+            # Bind EVERY table used by this project (both diagrammed & overflow tables!) in designs.fdb
             for tname in all_project_tables:
                 eid = elem_id_by_table.get(tname) or uuid7()
                 dconn.execute(
@@ -1788,7 +1785,7 @@ def _build_single_screen_mesh_bundle(
 def _seed_project_screen_meshes(
     *,
     dconn: Connection,
-    cconn: sqlite3.Connection,
+    cconn: Connection,
     pkey: str,
     puuid: str,
     pname: str,
@@ -1919,7 +1916,7 @@ def _seed_project_screen_meshes(
 def _seed_showcase_virtual_items(
     *,
     dconn: Connection,
-    cconn: sqlite3.Connection,
+    cconn: Connection,
     pkey: str,
     puuid: str,
     pname: str,
@@ -2144,7 +2141,7 @@ def _seed_showcase_virtual_items(
 
 
 def _upsert_project_asset(
-    cconn: sqlite3.Connection,
+    cconn: Connection,
     *,
     project_uuid: str,
     user_id: int,
@@ -2198,7 +2195,7 @@ def _upsert_project_asset(
               classification_reference, source_control_eligible,
               editor_capable, viewer_capable, validation_state,
               validation_details, created_at, updated_at
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 1, 1, ?, ?, '[]', ?, NULL, 'internal', ?, 1, 1, 'valid', '[]', ?, ?)
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 1, 1, ?, ?, '[]', ?, NULL, 'internal', ?, TRUE, TRUE, 'valid', '[]', ?, ?)
             """,
             (
                 aid,
@@ -2212,7 +2209,7 @@ def _upsert_project_asset(
                 content_json,
                 meta_json,
                 rb_json,
-                1 if source_control_eligible else 0,
+                bool(source_control_eligible),
                 now_sql,
                 now_sql,
             ),

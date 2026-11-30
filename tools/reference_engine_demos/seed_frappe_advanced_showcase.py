@@ -11,7 +11,7 @@
 """Seed Pillars 1, 2, 4, and 5 of the Frappe Enterprise Suite Showcase:
 
 1. Dimensional Cubes (cube.dimensional@1 in designs.db + active runtime
-   cde_semantic_model & cde_semantic_model_revision in cdeadmin.db).
+   cde_semantic_model & cde_semantic_model_revision in cdeadmin.fdb).
 2. Donor-derived BI Questions, 12 multi-tab Composed BI Dashboards
    (panels.composed@1), reviewed bi_outward_effect switches, runtime
    cde_bi_alert threshold alerts, and cde_bi_embed signed embeds.
@@ -34,7 +34,6 @@ import hashlib
 import json
 import os
 from pathlib import Path
-import sqlite3
 import sys
 from types import ModuleType
 import uuid
@@ -51,6 +50,7 @@ if "pgadmin" not in sys.modules:
     pkg.__path__ = [str(WEB_DIR / "pgadmin")]
     sys.modules["pgadmin"] = pkg
 
+from config_store import DEFAULT_CONFIG_DB, FIRST_USER_SQL, open_config  # noqa: E402
 from pgadmin.cdeadmin.design_store.firebird_connection import Connection, open_database  # noqa: E402
 from pgadmin.cdeadmin.design_store.schema import apply_schema  # noqa: E402
 from pgadmin.cdeadmin.design_store import (  # noqa: E402
@@ -77,7 +77,6 @@ from pgadmin.cdeadmin.workspace.assets import (  # noqa: E402
 DEFAULT_DONOR_ROOT = Path(os.environ.get(
     "CDEADMIN_FRAPPE_DONOR_ROOT",
     Path.home() / "Sandbox" / "donor_release_acquisition" / "frappe"))
-DEFAULT_CDEADMIN_DB = Path.home() / ".cdeadmin" / "cdeadmin.db"
 DEFAULT_DESIGNS_DB = Path.home() / ".cdeadmin" / "designs.fdb"
 
 
@@ -108,7 +107,7 @@ def _resource_ref(
     }
 
 
-def _lookup_endpoints(cconn: sqlite3.Connection) -> dict[str, dict[str, str]]:
+def _lookup_endpoints(cconn: Connection) -> dict[str, dict[str, str]]:
     rows = cconn.execute(
         """
         SELECT ep.experience_family, ep.id, t.id, t.database
@@ -138,11 +137,11 @@ def _lookup_endpoints(cconn: sqlite3.Connection) -> dict[str, dict[str, str]]:
                 "database": db_path,
             }
     if "firebird" not in out:
-        raise RuntimeError("frappe_suite.fdb target was not found in cdeadmin.db")
+        raise RuntimeError("frappe_suite.fdb target was not found in cdeadmin.fdb")
     return out
 
 
-def _project_uuid_map(cconn: sqlite3.Connection) -> dict[str, str]:
+def _project_uuid_map(cconn: Connection) -> dict[str, str]:
     return {
         r[0]: r[1]
         for r in cconn.execute("SELECT project_key, id FROM cde_project").fetchall()
@@ -150,7 +149,7 @@ def _project_uuid_map(cconn: sqlite3.Connection) -> dict[str, str]:
 
 
 def _upsert_validated_asset(
-    cconn: sqlite3.Connection,
+    cconn: Connection,
     *,
     project_key: str,
     project_uuid: str,
@@ -201,9 +200,9 @@ def _upsert_validated_asset(
                 validated["resource_bindings"],
                 validated["permission_reference"],
                 validated["classification_reference"],
-                1 if validated["source_control_eligible"] else 0,
-                1 if validated["editor_capable"] else 0,
-                1 if validated["viewer_capable"] else 0,
+                bool(validated["source_control_eligible"]),
+                bool(validated["editor_capable"]),
+                bool(validated["viewer_capable"]),
                 validated["validation_state"],
                 validated["validation_details"],
                 now_sql,
@@ -239,9 +238,9 @@ def _upsert_validated_asset(
                 validated["resource_bindings"],
                 validated["permission_reference"],
                 validated["classification_reference"],
-                1 if validated["source_control_eligible"] else 0,
-                1 if validated["editor_capable"] else 0,
-                1 if validated["viewer_capable"] else 0,
+                bool(validated["source_control_eligible"]),
+                bool(validated["editor_capable"]),
+                bool(validated["viewer_capable"]),
                 validated["validation_state"],
                 validated["validation_details"],
                 now_sql,
@@ -370,7 +369,7 @@ def _upsert_design_with_versions(
 
 def seed_pillar_1_cubes(
     dconn: Connection,
-    cconn: sqlite3.Connection,
+    cconn: Connection,
     *,
     projects_by_key: dict[str, str],
     endpoints: dict[str, dict[str, str]],
@@ -1383,7 +1382,7 @@ def seed_pillar_1_cubes(
 
 def seed_pillar_2_bi_dashboards_alerts_and_embeds(
     dconn: Connection,
-    cconn: sqlite3.Connection,
+    cconn: Connection,
     *,
     donor_root: Path,
     projects_by_key: dict[str, str],
@@ -1831,7 +1830,7 @@ def seed_pillar_2_bi_dashboards_alerts_and_embeds(
             now_sql=now_sql,
         )
 
-    # Seed runtime cde_bi_alert & cde_bi_embed rows in cdeadmin.db
+    # Seed runtime cde_bi_alert & cde_bi_embed rows in cdeadmin.fdb
     cconn.execute("DELETE FROM cde_bi_alert WHERE name LIKE 'Frappe Showcase:%'")
     cconn.execute("DELETE FROM cde_bi_embed WHERE name LIKE 'Frappe Showcase:%'")
     alert_specs = [
@@ -1847,7 +1846,7 @@ def seed_pillar_2_bi_dashboards_alerts_and_embeds(
               resource_revision, status, breach_state, pending_notify,
               consecutive_failures, schedule_anchor, revision, definition,
               created_at, updated_at
-            ) VALUES (?, ?, ?, ?, ?, 'question', ?, 1, 'active', ?, 0, 0, ?, 1, ?, ?, ?)
+            ) VALUES (?, ?, ?, ?, ?, 'question', ?, 1, 'active', ?, FALSE, 0, ?, 1, ?, ?, ?)
             """,
             (str(uuid.uuid4()), user_id, fb_ep, a_kind, a_name, q_id, b_state, now_sql, a_def, now_sql, now_sql),
         )
@@ -2001,7 +2000,7 @@ def seed_pillar_4_erd_lifecycle_and_deployments(
 
 
 def seed_pillar_5_all_13_platform_modules(
-    cconn: sqlite3.Connection,
+    cconn: Connection,
     *,
     projects_by_key: dict[str, str],
     endpoints: dict[str, dict[str, str]],
@@ -3839,7 +3838,7 @@ def seed_pillar_5_all_13_platform_modules(
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--donor-root", type=Path, default=DEFAULT_DONOR_ROOT)
-    parser.add_argument("--cdeadmin-db", type=Path, default=DEFAULT_CDEADMIN_DB)
+    parser.add_argument("--cdeadmin-db", type=Path, default=DEFAULT_CONFIG_DB)
     parser.add_argument("--designs-db", type=Path, default=DEFAULT_DESIGNS_DB)
     args = parser.parse_args()
 
@@ -3847,11 +3846,11 @@ def main() -> int:
     now_iso = now_dt.isoformat()
     now_sql = now_dt.strftime("%Y-%m-%d %H:%M:%S")
 
-    cconn = sqlite3.connect(args.cdeadmin_db, timeout=30.0)
+    cconn = open_config(args.cdeadmin_db)
     dconn, _created = open_database(args.designs_db)
     apply_schema(dconn)
     try:
-        user_row = cconn.execute("SELECT id FROM user ORDER BY id LIMIT 1").fetchone()
+        user_row = cconn.execute(FIRST_USER_SQL).fetchone()
         user_id = int(user_row[0]) if user_row else 1
         endpoints = _lookup_endpoints(cconn)
         projects_by_key = _project_uuid_map(cconn)

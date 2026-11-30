@@ -144,15 +144,21 @@ def choose_vault(path):
 
 
 def desktop_user():
-    """The desktop user the demo configuration database holds (a vault sign-in renames it); a new one is cdeadmin@localhost."""
-    import sqlite3
-    try:
-        with sqlite3.connect(f'file:{APPLICATION / "cdeadmin.db"}?mode=ro', uri=True) as database:
-            row = database.execute('SELECT email FROM user ORDER BY id LIMIT 1').fetchone()
-        if row and row[0]:
-            return row[0]
-    except sqlite3.Error:
-        pass
+    """The desktop user the demo configuration store holds (a vault sign-in renames it); a new one is cdeadmin@localhost."""
+    store = APPLICATION / 'cdeadmin.fdb'
+    if store.is_file():
+        try:
+            sys.path.insert(0, str(ROOT / 'tools/reference_engine_demos'))
+            from config_store import FIRST_USER_SQL, open_config
+            connection = open_config(store)
+            try:
+                row = connection.execute(FIRST_USER_SQL.replace('id FROM', 'email FROM')).fetchone()
+            finally:
+                connection.close()
+            if row and row[0]:
+                return row[0]
+        except BaseException:  # no Firebird runtime in this interpreter, or a locked file
+            pass
     return 'cdeadmin@localhost'
 
 
@@ -290,7 +296,7 @@ def start_application(mode, master_password, register, engines=None, timing=None
         say(f'The application is already running ({record["mode"]}, pid {record["pid"]}). Use restart or down.')
         return 0
     launcher = write_launcher(master_password)
-    if not (APPLICATION / 'cdeadmin.db').exists():
+    if not (APPLICATION / 'cdeadmin.fdb').exists():
         say('== creating the demo configuration database')
         if run_entry(launcher, 'init') != 0:
             say('Could not create the configuration database (see the output above).')

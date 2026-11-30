@@ -25,7 +25,7 @@ import json
 import os
 from pathlib import Path
 import re
-import sqlite3
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -2556,31 +2556,33 @@ def register_in_scratchrobin_config(
     config_db: Path, db_path: str
 ) -> dict[str, object]:
     """Idempotently register frappe_suite.fdb under existing Firebird server endpoint."""
+    from config_store import config_path, open_config
+
+    config_db = config_path(config_db)
     if not config_db.is_file():
         return {"registered": False, "reason": f"{config_db} not found"}
 
     timestamp = time.strftime("%Y%m%dT%H%M%SZ", time.gmtime())
     backup_path = config_db.with_name(f"{config_db.name}.frappe-suite-{timestamp}.bak")
-    with sqlite3.connect(config_db) as src, sqlite3.connect(backup_path) as dst:
-        src.backup(dst)
+    shutil.copy2(config_db, backup_path)  # a Firebird file: copy it while no one has it open
 
     display_name = Path(db_path).name
     now_str = time.strftime("%Y-%m-%d %H:%M:%S", time.gmtime())
 
-    with sqlite3.connect(config_db) as conn:
-        cur = conn.cursor()
+    conn = open_config(config_db)
+    try:
+        cur = conn
         row = cur.execute(
             """
-            SELECT ep.id, s.id, s.name
+            SELECT FIRST 1 ep.id, s.id, s.name
             FROM cde_endpoint ep
             JOIN server s ON s.id = ep.legacy_server_id
             WHERE ep.experience_family = 'firebird' OR s.maintenance_db LIKE '%.fdb%'
             ORDER BY s.id
-            LIMIT 1
             """
         ).fetchone()
         if row is None:
-            return {"registered": False, "reason": "No Firebird endpoint found in cdeadmin.db"}
+            return {"registered": False, "reason": "No Firebird endpoint found in the configuration store"}
         endpoint_id, server_id, server_name = row
 
         existing = cur.execute(
@@ -2596,7 +2598,7 @@ def register_in_scratchrobin_config(
             cur.execute(
                 """
                 UPDATE cde_endpoint_database_target
-                SET display_name = ?, active = 1, updated_at = ?
+                SET display_name = ?, active = TRUE, updated_at = ?
                 WHERE id = ?
                 """,
                 (display_name, now_str, target_id),
@@ -2610,12 +2612,14 @@ def register_in_scratchrobin_config(
                   id, endpoint_id, display_name, database,
                   configuration, active, created_at, updated_at,
                   registration_user, registration_password, registration_credentials
-                ) VALUES (?, ?, ?, ?, '{}', 1, ?, ?, NULL, NULL, 0)
+                ) VALUES (?, ?, ?, ?, '{}', TRUE, ?, ?, NULL, NULL, FALSE)
                 """,
                 (target_id, endpoint_id, display_name, db_path, now_str, now_str),
             )
             action = "inserted"
         conn.commit()
+    finally:
+        conn.close()
 
     return {
         "registered": True,
@@ -2644,7 +2648,7 @@ def main() -> int:
         "--register-config-db",
         type=Path,
         default=None,
-        help="Optional ScratchRobin cdeadmin.db path to register frappe_suite.fdb",
+        help="Optional ScratchRobin cdeadmin.fdb path to register frappe_suite.fdb",
     )
     parser.add_argument("--dry-run", action="store_true")
     parser.add_argument("--drop-existing", action="store_true")

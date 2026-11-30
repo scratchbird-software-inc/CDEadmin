@@ -8,7 +8,7 @@
 #
 ##########################################################################
 
-"""Upgrade all ERD & task models in designs.db / cdeadmin.db for host-tiled rendering:
+"""Upgrade all ERD & task models in designs.fdb / cdeadmin.fdb for host-tiled rendering:
 
 1. Removes any empty test leftover (such as ERD_VERIFICATION in analytics) and
    populates analytics with a complete 4-level Polyglot Lakehouse & Macro ERD
@@ -34,7 +34,6 @@ from datetime import datetime, timezone
 import hashlib
 import json
 from pathlib import Path
-import sqlite3
 import sys
 import time
 from types import ModuleType
@@ -68,12 +67,12 @@ from pgadmin.cdeadmin.design_store import (  # noqa: E402
     screen_mesh_to_ddn,
     uuid7,
 )
+from config_store import DEFAULT_CONFIG_DB, FIRST_USER_SQL, open_config  # noqa: E402
 from pgadmin.cdeadmin.design_store.robin_scene_engine import (  # noqa: E402
     compile_robin_scene,
 )
 
 
-DEFAULT_CONFIG_DB = Path.home() / ".cdeadmin" / "cdeadmin.db"
 DEFAULT_DESIGNS_DB = Path.home() / ".cdeadmin" / "designs.fdb"
 MAX_UNIFIED_ERD_TABLES = 140
 
@@ -90,7 +89,7 @@ def _sha256(text: str) -> str:
     return hashlib.sha256(text.encode("utf-8")).hexdigest()
 
 
-def _lookup_endpoints(cconn: sqlite3.Connection) -> dict[str, dict[str, str]]:
+def _lookup_endpoints(cconn: Connection) -> dict[str, dict[str, str]]:
     rows = cconn.execute(
         """
         SELECT ep.experience_family, ep.id, t.id, t.database
@@ -354,7 +353,7 @@ def _build_rich_four_level_ddn(
 
 def _seed_analytics_project(
     dconn: Connection,
-    cconn: sqlite3.Connection,
+    cconn: Connection,
     endpoints: dict[str, dict[str, str]],
     user_id: int,
     now_iso: str,
@@ -791,7 +790,7 @@ def upgrade_all_models(
     now_iso = now_dt.isoformat()
     now_sql = now_dt.strftime("%Y-%m-%d %H:%M:%S")
 
-    cconn = sqlite3.connect(config_db, timeout=60.0)
+    cconn = open_config(config_db)
     dconn, _created = open_database(designs_db)
     apply_schema(dconn)
     set_aside = _set_aside_version_children(dconn, designs_db)
@@ -800,7 +799,7 @@ def upgrade_all_models(
     removed_sparse_parts = 0
 
     try:
-        user_row = cconn.execute("SELECT id FROM user ORDER BY id LIMIT 1").fetchone()
+        user_row = cconn.execute(FIRST_USER_SQL).fetchone()
         user_id = int(user_row[0]) if user_row else 1
         endpoints = _lookup_endpoints(cconn)
         fb_ep = endpoints["firebird"]
