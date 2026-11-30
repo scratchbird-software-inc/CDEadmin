@@ -22,7 +22,7 @@ def _build_test_app(tmp_path):
     app.config['TESTING'] = True
     app.config['DATA_DIR'] = str(tmp_path)
     app_config_module.SERVER_MODE = False
-    store = init_app(app, db_path=os.path.join(str(tmp_path), 'shell_settings.db'))
+    store = init_app(app, db_path=os.path.join(str(tmp_path), 'shell_settings.fdb'))
     return app, store
 
 
@@ -400,3 +400,20 @@ def test_global_tib_config_sections_and_action_definitions_persistence(tmp_path)
 
 
 
+
+
+def test_legacy_sqlite_settings_are_imported_once_and_left_untouched(tmp_path):
+    import sqlite3
+    from pgadmin.cdeadmin.workspace.shell_authority import ShellAuthorityStore
+    legacy = tmp_path / 'shell_settings.db'
+    con = sqlite3.connect(legacy)
+    con.execute('CREATE TABLE shell_kv (scope TEXT, key TEXT, value_json TEXT, updated_at TEXT, PRIMARY KEY (scope, key))')
+    con.execute("INSERT INTO shell_kv VALUES ('s', 'k', '{\"a\": 1}', '2026-01-01')")
+    con.commit(); con.close()
+    before = legacy.read_bytes()
+    store = ShellAuthorityStore(str(tmp_path / 'shell_settings.fdb'))
+    assert store._get_json('s', 'k', None) == {'a': 1}
+    store._put_json('s', 'k', {'a': 2})
+    again = ShellAuthorityStore(str(tmp_path / 'shell_settings.fdb'))   # no second import
+    assert again._get_json('s', 'k', None) == {'a': 2}
+    assert legacy.read_bytes() == before

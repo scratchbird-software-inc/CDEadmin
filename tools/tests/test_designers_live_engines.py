@@ -353,7 +353,9 @@ def test_production_create_app_mounts_design_store_in_data_dir(tmp_path):
                     'CDEADMIN_DESIGN_STORE_PATH',
                 )
             },
-            'PYTHONPATH': os.pathsep.join([str(tmp_path), str(ROOT / 'web')]),
+            'PYTHONPATH': os.pathsep.join(
+                [str(tmp_path), str(ROOT / 'web'),
+                 *filter(None, [os.environ.get('PYTHONPATH')])]),
         },
     )
     assert completed.returncode == 0, completed.stderr[-2000:]

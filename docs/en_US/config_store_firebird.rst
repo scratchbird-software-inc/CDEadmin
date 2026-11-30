@@ -8,7 +8,7 @@ stores (surface layouts, SQL snippets, quick queries) are already imported into
 ``user_configuration.fdb``.
 
 What it holds: 66 SQLAlchemy tables (servers, users and roles, project assets,
-endpoints, the first-pass BI, report delivery, semantic models), 73 Alembic
+endpoints, the first-pass BI, report delivery, semantic models), 72 Alembic
 migrations inherited from pgAdmin.
 
 Dialect
@@ -55,10 +55,16 @@ Remaining work, in order
 ------------------------
 
 #. (Done.) In-tree dialect, the four model adjustments, licence recorded.
-#. Migrations: the dialect ships no Alembic implementation. A new store is
-   created from the models as one baseline revision and stamped; later schema
-   changes use a small Firebird Alembic implementation. The 73 inherited
-   revisions are not replayed on Firebird.
+#. (Done, with one gap.) Migrations: ``config_store/alembic_impl.py`` is a small
+   Firebird Alembic implementation (no wrapping transaction; the version table
+   is committed before it is used; ``ADD`` / ``DROP`` without ``COLUMN``), and
+   ``config_store/baseline.py`` creates a new store from the models in one step
+   and stamps the head revision (``cde_project_hierarchy_v1``), refusing a store
+   that already has tables. The 72 inherited revisions are not replayed on
+   Firebird. Tested: baseline and stamp, and a later migration that creates a
+   table and adds and drops a column. Not yet tested: the application's own
+   ``migrations/env.py`` on Firebird (it now commits at the end for Firebird),
+   which needs the switch below, and operations beyond add/drop column.
 #. Review the 28 raw-SQL sites outside the provider code (``PRAGMA``,
    ``sqlite_master``, ``INSERT OR``, ``ON CONFLICT``, ``text()`` queries) and
    the SQLite-specific connection set-up in ``pgadmin/__init__.py``.
@@ -72,3 +78,71 @@ Firebird for this store yet. Firebird reserved words (``value``, ``database``,
 ``user``, ``position``...) are quoted by SQLAlchemy Core and the ORM, but any
 hand-written SQL that names such a column must quote it; the raw-SQL review
 covers that.
+
+Starting the application on a Firebird store
+============================================
+
+When ``CONFIG_DATABASE_URI`` names a ``firebird`` store and the store has no
+version row, ``create_app`` calls ``config_store.bootstrap.bootstrap_firebird_store``
+instead of the migration chain.  It builds the tables from the models, stamps
+the head revision, and writes the starting rows (``config_store/seed.py``):
+the schema version, the ``Administrator`` and ``User`` roles, the three signing
+keys, the 22 macro key bindings, the first user with its ``Servers`` group, and
+the editor preference categories.  The seed was checked against a fresh SQLite
+store built by the real chain.  A second start finds the version row and opens
+the store as it is.
+
+``delete_adhoc_servers`` resets the ``server`` identity with
+``ALTER TABLE ... RESTART WITH`` on Firebird.
+
+Shell settings
+==============
+
+``workspace/shell_authority.py`` now keeps its key/value settings in
+``shell_settings.fdb`` through the design store's Firebird connection layer.
+On first open it copies the rows of an existing ``shell_settings.db`` once and
+only reads that file.
+
+Importing an existing ``cdeadmin.db``
+=====================================
+
+::
+
+    python -m pgadmin.cdeadmin.config_store.importer ~/.cdeadmin/cdeadmin.db NEW.fdb
+
+The SQLite file is opened read-only and never changed.  The target must not
+exist; a failed import removes it.  The source must be at the head migration
+revision (otherwise start the application on it once so it upgrades).  Rows
+keep their ids, JSON/boolean/date columns convert through the model types, and
+a NULL in a column the models declare NOT NULL takes the model default and is
+reported.  Identity counters continue after the highest imported id and row
+counts are compared table by table.  The report lists tables and columns that
+exist on only one side.
+
+Checked against a copy of the real store: 3158 rows in 28 tables, one repaired
+NULL (``server.shared``), and the application opened the result with the same
+user and roles.
+
+Boolean columns whose model check is ``flag >= 0 AND flag <= 1`` get no check on
+Firebird: its native BOOLEAN cannot be compared with integers and already holds
+only true or false.
+
+Not yet done: the default still points at ``cdeadmin.db`` (switching it, and
+running the full suite on Firebird); ``migrations/env.py`` has not run a real
+upgrade on Firebird.
+
+Default store and startup budget
+================================
+
+With no ``CONFIG_DATABASE_URI`` the application now uses ``<SQLITE_PATH stem>.fdb``
+(``config_store/default_store.py``).  If only the SQLite file exists it is
+imported once and left untouched; ``CDEADMIN_CONFIG_STORE=sqlite`` keeps the
+SQLite store (needed to upgrade a file older than the head revision before
+its import).  The first build runs with asynchronous writes and then returns
+the file to forced writes; with forced writes the 66 tables took about 5 s on a
+real disk and pushed startup past its 8 s budget.
+
+Loading the embedded Firebird engine into the application process adds about
+38 MiB (measured: 203 MiB before, 241 MiB after).  The startup memory budget in
+``tools/cdeadmin_quality_policy.json`` was raised from 240000 to 262144 KiB for
+that reason; the wall-time and route-count budgets are unchanged.

@@ -47,3 +47,210 @@ def test_keys_are_bounded_and_the_boolean_default_applies(engine):
     with engine.begin() as conn:
         conn.execute(keys.insert().values(name='k', value='v'))
         assert conn.execute(select(keys.c.value).where(keys.c.name == 'k')).scalar() == 'v'
+
+
+def _store(tmp_path):
+    return create_engine(config_store_url(tmp_path / 'baseline.fdb'))
+
+
+def test_baseline_creates_the_models_and_stamps_the_head_revision(tmp_path):
+    from pgadmin.cdeadmin.config_store.baseline import create_baseline, current_revision, head_revision
+    eng = _store(tmp_path)
+    try:
+        head = create_baseline(eng, db.metadata)
+        assert head == head_revision() and current_revision(eng) == head
+        assert head == 'cde_project_hierarchy_v1'  # update when a migration is added
+        with pytest.raises(RuntimeError):            # never rebuilds a store that has tables
+            create_baseline(eng, db.metadata)
+    finally:
+        eng.dispose()
+
+
+def test_a_later_migration_runs_on_the_firebird_store(tmp_path):
+    """Alembic add/drop column and the version table work through the Firebird implementation."""
+    from alembic import command
+    from alembic.config import Config
+    from pgadmin.cdeadmin.config_store import alembic_impl  # noqa: F401
+    from pgadmin.cdeadmin.config_store.baseline import current_revision
+
+    url = config_store_url(tmp_path / 'migrated.fdb')
+    scripts = tmp_path / 'scripts'
+    (scripts / 'versions').mkdir(parents=True)
+    (scripts / 'script.py.mako').write_text(
+        '"""${message}"""\nrevision = ${repr(up_revision)}\ndown_revision = ${repr(down_revision)}\n'
+        '\ndef upgrade():\n    pass\n\ndef downgrade():\n    pass\n')
+    (scripts / 'env.py').write_text(
+        'from alembic import context\nfrom sqlalchemy import create_engine\n'
+        'engine = create_engine(context.config.get_main_option("sqlalchemy.url"))\n'
+        'with engine.connect() as connection:\n'
+        '    context.configure(connection=connection)\n'
+        '    context.run_migrations()\n'
+        '    connection.commit()\n')
+    (scripts / 'versions' / 'r1.py').write_text(
+        'import sqlalchemy as sa\nfrom alembic import op\n'
+        'revision = "r1"\ndown_revision = None\n'
+        'def upgrade():\n'
+        '    op.create_table("t", sa.Column("id", sa.Integer, primary_key=True))\n'
+        'def downgrade():\n    pass\n')
+    (scripts / 'versions' / 'r2.py').write_text(
+        'import sqlalchemy as sa\nfrom alembic import op\n'
+        'revision = "r2"\ndown_revision = "r1"\n'
+        'def upgrade():\n'
+        '    op.add_column("t", sa.Column("note", sa.String(40)))\n'
+        '    op.add_column("t", sa.Column("gone", sa.Integer))\n'
+        '    op.drop_column("t", "gone")\n'
+        'def downgrade():\n    pass\n')
+    cfg = Config()
+    cfg.set_main_option('script_location', str(scripts))
+    cfg.set_main_option('sqlalchemy.url', url.replace('%', '%%'))
+    command.upgrade(cfg, 'head')
+    eng = create_engine(url)
+    try:
+        assert current_revision(eng) == 'r2'
+        assert [c['name'] for c in inspect(eng).get_columns('t')] == ['id', 'note']
+    finally:
+        eng.dispose()
+
+
+def test_the_real_env_py_upgrades_a_firebird_store(tmp_path):
+    """``web/migrations/env.py`` itself runs a new revision and keeps its stamp."""
+    import shutil
+    from pathlib import Path
+    import flask
+    import flask_migrate
+    from pgadmin.cdeadmin.config_store import alembic_impl  # noqa: F401
+    from pgadmin.cdeadmin.config_store.baseline import (
+        create_baseline, current_revision, head_revision)
+    from pgadmin.cdeadmin.config_store.firebird_dialect import register as register_dialect
+
+    register_dialect()
+    url = config_store_url(tmp_path / 'upgrade.fdb')
+    eng = create_engine(url)
+    try:
+        head = create_baseline(eng, db.metadata)
+    finally:
+        eng.dispose()
+
+    folder = tmp_path / 'migrations'
+    shutil.copytree(Path(__file__).resolve().parents[2] / 'web' / 'migrations', folder,
+                    ignore=shutil.ignore_patterns('__pycache__'))
+    (folder / 'versions' / 'zz_next.py').write_text(
+        'import sqlalchemy as sa\nfrom alembic import op\n'
+        'revision = "zz_next"\ndown_revision = %r\n'
+        'def upgrade():\n'
+        '    op.add_column("servergroup", sa.Column("zz_note", sa.String(40)))\n'
+        'def downgrade():\n    pass\n' % head)
+
+    app = flask.Flask('upgrade')
+    app.config['SQLALCHEMY_DATABASE_URI'] = url
+    app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
+    db.init_app(app)
+    from flask_migrate import Migrate
+    Migrate(app, db)
+    with app.app_context():
+        flask.g.x_arg = []
+        flask.g.migrate_in_one_transaction = False
+        flask_migrate.upgrade(str(folder))
+        db.engine.dispose()
+
+    eng = create_engine(url)
+    try:
+        assert current_revision(eng) == 'zz_next'
+        assert 'zz_note' in [c['name'] for c in inspect(eng).get_columns("servergroup")]
+    finally:
+        eng.dispose()
+
+
+def test_seed_writes_the_rows_a_fresh_install_starts_with(tmp_path):
+    from sqlalchemy.orm import Session
+    from pgadmin.model import (Keys, Macros, ModulePreference, PreferenceCategory,
+                               Role, ServerGroup, User, Version)
+    from pgadmin.cdeadmin.config_store.baseline import create_baseline
+    from pgadmin.cdeadmin.config_store.seed import seed_baseline
+
+    eng = create_engine(config_store_url(tmp_path / 'seed.fdb'))
+    try:
+        create_baseline(eng, db.metadata)
+        with Session(eng) as session:
+            seed_baseline(session, schema_version=61, email='a@b.co', password_hash='$pbkdf2-sha512$x')
+            session.commit()
+        with Session(eng) as session:
+            assert session.get(Version, 'ConfigDB').value == 61
+            roles = {r.name: r for r in session.query(Role)}
+            assert set(roles) == {'Administrator', 'User'}
+            assert roles['User'].permissions == ['object_register_server', 'tools_q']
+            assert {k.name for k in session.query(Keys)} == {
+                'CSRF_SESSION_KEY', 'SECRET_KEY', 'SECURITY_PASSWORD_SALT'}
+            assert session.query(Macros).count() == 22
+            user = session.query(User).one()
+            assert (user.username, user.auth_source, user.active) == ('a@b.co', 'internal', True)
+            assert [r.name for r in user.roles] == ['Administrator']
+            assert session.query(ServerGroup).one().name == 'Servers'
+            assert session.query(ModulePreference).one().name == 'editor'
+            assert session.query(PreferenceCategory).count() == 3
+    finally:
+        eng.dispose()
+
+
+def _sqlite_store_at_head(path):
+    from sqlalchemy.orm import Session
+    from alembic.runtime.migration import MigrationContext
+    from pgadmin.cdeadmin.config_store.baseline import head_revision
+    from pgadmin.cdeadmin.config_store.seed import seed_baseline
+    src = create_engine(f'sqlite:///{path}')
+    db.metadata.create_all(src)
+    with src.begin() as conn:
+        conn.execute(text('CREATE TABLE alembic_version (version_num VARCHAR(32) NOT NULL PRIMARY KEY)'))
+        conn.execute(text('INSERT INTO alembic_version VALUES (:v)'), {'v': head_revision()})
+    with Session(src) as session:
+        seed_baseline(session, schema_version=61, email='a@b.co', password_hash='$pbkdf2-sha512$x')
+        session.commit()
+    return src
+
+
+def test_import_copies_a_sqlite_store_keeping_ids_and_repairing_nulls(tmp_path):
+    from pgadmin.cdeadmin.config_store.importer import import_into_new_store
+    src = _sqlite_store_at_head(tmp_path / 'old.db')
+    with src.begin() as conn:
+        server = db.metadata.tables['server']
+        conn.execute(server.insert().values(
+            id=7, user_id=1, servergroup_id=1, name='old', port=5432, username='u',
+            save_password=0, use_ssh_tunnel=0, tunnel_authentication=0, tunnel_prompt_password=0,
+            shared=False, connection_params={'k': 1}))
+    src.dispose()
+    before = (tmp_path / 'old.db').read_bytes()
+    report = import_into_new_store(tmp_path / 'old.db', tmp_path / 'new.fdb')
+    assert report.copied['server'] == 1 and report.repaired == {}
+    assert (tmp_path / 'old.db').read_bytes() == before
+    eng = create_engine(config_store_url(tmp_path / 'new.fdb'))
+    try:
+        with eng.connect() as conn:
+            row = conn.execute(select(db.metadata.tables['server'])).one()
+            assert row.id == 7 and row.shared is False and row.connection_params == {'k': 1}
+            assert conn.execute(select(db.metadata.tables['user'].c.username)).scalar() == 'a@b.co'
+            # a new row continues after the highest imported id
+            conn.execute(db.metadata.tables['servergroup'].insert().values(user_id=1, name='more'))
+            assert conn.execute(select(db.metadata.tables['servergroup'].c.id).order_by(
+                db.metadata.tables['servergroup'].c.id.desc())).first()[0] == 2
+    finally:
+        eng.dispose()
+
+
+def test_import_refuses_an_older_revision_and_an_existing_target(tmp_path):
+    from pgadmin.cdeadmin.config_store.importer import ImportRefused, import_into_new_store
+    src = _sqlite_store_at_head(tmp_path / 'old.db')
+    with src.begin() as conn:
+        conn.execute(text("UPDATE alembic_version SET version_num = 'older'"))
+    src.dispose()
+    with pytest.raises(ImportRefused, match='older'):
+        import_into_new_store(tmp_path / 'old.db', tmp_path / 'n.fdb')
+    assert not (tmp_path / 'n.fdb').exists()
+    (tmp_path / 'there.fdb').write_bytes(b'x')
+    with pytest.raises(ImportRefused, match='already exists'):
+        import_into_new_store(tmp_path / 'old.db', tmp_path / 'there.fdb')
+
+
+def test_a_null_in_a_not_null_column_takes_the_model_default():
+    from pgadmin.cdeadmin.config_store.importer import _fill_for
+    assert _fill_for(db.metadata.tables['server'].c.shared) is False
+    assert _fill_for(db.metadata.tables['cde_endpoint_database_target'].c.registration_credentials) is False

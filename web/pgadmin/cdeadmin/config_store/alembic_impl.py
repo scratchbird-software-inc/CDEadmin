@@ -1,0 +1,56 @@
+# SPDX-License-Identifier: PostgreSQL
+"""Alembic support for the Firebird configuration store.
+
+``sqlalchemy-firebird`` ships no Alembic implementation.  This one covers what
+migrations of the configuration store need: Firebird DDL is committed before
+it can be used (so migrations are not wrapped in one transaction), and its
+``ALTER TABLE`` takes ``ADD`` / ``DROP`` without the ``COLUMN`` keyword.
+Operations Firebird cannot express in place (changing a column's nullability
+by ``ALTER COLUMN ... SET``, for example) are not provided here; a migration
+that needs one adds them when it is written.
+"""
+
+from __future__ import annotations
+
+from alembic.ddl.base import (
+    AddColumn, DropColumn, alter_table, format_column_name,
+)
+from alembic.ddl.impl import DefaultImpl
+from sqlalchemy.ext.compiler import compiles
+
+from .firebird_dialect import DIALECT_NAME
+
+
+class ScratchRobinFirebirdImpl(DefaultImpl):
+    __dialect__ = DIALECT_NAME
+    transactional_ddl = False
+
+    def start_migrations(self) -> None:
+        """Create the version table and commit it before anything uses it.
+
+        Firebird cannot use a table in the transaction that created it, and
+        Alembic creates the version table and inserts the first revision in one.
+        """
+        from alembic.runtime.migration import MigrationContext
+
+        table = self.context_opts.get('version_table', 'alembic_version')
+        MigrationContext.configure(
+            connection=self.connection, opts={'version_table': table}
+        )._ensure_version_table()
+        self.connection.commit()
+
+
+@compiles(AddColumn, DIALECT_NAME)
+def _add_column(element, compiler, **kw):
+    return '%s ADD %s' % (
+        alter_table(compiler, element.table_name, element.schema),
+        compiler.get_column_specification(element.column, **kw),
+    )
+
+
+@compiles(DropColumn, DIALECT_NAME)
+def _drop_column(element, compiler, **kw):
+    return '%s DROP %s' % (
+        alter_table(compiler, element.table_name, element.schema),
+        format_column_name(compiler, element.column.name),
+    )

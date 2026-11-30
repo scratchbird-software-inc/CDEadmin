@@ -13,8 +13,11 @@ same way as for the design store.
 
 from __future__ import annotations
 
+import re
+
+from sqlalchemy import Boolean
 from sqlalchemy.dialects import registry
-from sqlalchemy_firebird.base import FBTypeCompiler
+from sqlalchemy_firebird.base import FBDDLCompiler, FBTypeCompiler
 from sqlalchemy_firebird.firebird import FBDialect_firebird
 
 DIALECT_NAME = 'firebird.scratchrobin'
@@ -25,7 +28,24 @@ class ScratchRobinTypeCompiler(FBTypeCompiler):
         return self.visit_TEXT(type_, **kw)
 
 
+_ZERO_ONE = re.compile(r'^\s*(\w+)\s*>=\s*0\s+AND\s+\1\s*<=\s*1\s*$', re.I)
+
+
+class ScratchRobinDDLCompiler(FBDDLCompiler):
+    def visit_check_constraint(self, constraint, **kw):
+        # ``flag >= 0 AND flag <= 1`` guards a 0/1 column on SQLite; a native
+        # Firebird BOOLEAN already holds only true/false and cannot be
+        # compared with integers, so the check is left out for such columns.
+        match = _ZERO_ONE.match(str(constraint.sqltext))
+        table = getattr(constraint, 'table', None)
+        if match and table is not None and match.group(1) in table.c \
+                and isinstance(table.c[match.group(1)].type, Boolean):
+            return None
+        return super().visit_check_constraint(constraint, **kw)
+
+
 class ScratchRobinFirebirdDialect(FBDialect_firebird):
+    ddl_compiler = ScratchRobinDDLCompiler
     name = DIALECT_NAME
     supports_statement_cache = True
     type_compiler_cls = ScratchRobinTypeCompiler
@@ -43,19 +63,57 @@ def register() -> None:
 register()
 
 
+def _firebird(path):
+    from pgadmin.cdeadmin.design_store.firebird_connection import _driver, default_lock_dir
+    return _driver(default_lock_dir(path))
+
+
+def create_store_file(path) -> None:
+    """Create an empty store file with asynchronous writes, for the initial build.
+
+    Building 66 tables with forced writes costs about 5 s on a real disk.  The
+    build ends with ``make_synchronous`` (bootstrap and importer both call it).
+    """
+    from pathlib import Path
+    import os
+
+    target = Path(path)
+    target.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+    fbd = _firebird(target)
+    options = fbd.driver_config.db_defaults
+    saved = options.page_size.value, options.forced_writes.value
+    options.page_size.value, options.forced_writes.value = 16384, False
+    saved_umask = os.umask(0o077)
+    try:
+        fbd.create_database(str(target), user='SYSDBA', charset='UTF8').close()
+    finally:
+        os.umask(saved_umask)
+        options.page_size.value, options.forced_writes.value = saved
+    if os.name != 'nt':
+        os.chmod(target, 0o600)
+
+
+def make_synchronous(path) -> None:
+    """Return a store file to forced (durable) writes."""
+    from firebird.driver import DbWriteMode
+
+    fbd = _firebird(path)
+    with fbd.connect_server('', user='SYSDBA') as services:
+        services.database.set_write_mode(database=str(path), mode=DbWriteMode.SYNC)
+
+
 def config_store_url(path, *, user: str = 'sysdba', password: str = 'masterkey') -> str:
     """URL of an embedded configuration store file, creating the file if needed.
 
-    The file is created with the 16 KiB page the models' keys need.  The
-    embedded engine does not check the password; ``user`` only names the owner.
+    The file is created with the 16 KiB page the models' keys need and with
+    asynchronous writes until ``make_synchronous`` is called after the first
+    build.  The embedded engine does not check the password; ``user`` only
+    names the owner.
     """
     from pathlib import Path
 
-    from pgadmin.cdeadmin.design_store.firebird_connection import open_database
-
     target = Path(path)
     if not target.exists():
-        connection, _created = open_database(target)
-        connection.close()
+        create_store_file(target)
     register()
     return f'firebird+scratchrobin://{user}:{password}@/{target}?charset=UTF8'

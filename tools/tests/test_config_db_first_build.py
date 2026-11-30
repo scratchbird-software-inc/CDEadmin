@@ -10,6 +10,8 @@ import json
 import os
 from pathlib import Path
 import sqlite3
+
+import pytest
 import subprocess
 import sys
 
@@ -20,7 +22,11 @@ ROOT = Path(__file__).resolve().parents[2]
 MAXIMUM_FIRST_START_TRANSACTIONS = 10
 
 
-def _start(directory, **environment):
+def _start(directory, *, store='sqlite', **environment):
+    # These tests cover the SQLite store, still available as an opt-out; the
+    # default Firebird store is covered by test_default_store_is_firebird.
+    if store == 'sqlite':
+        environment.setdefault('CDEADMIN_CONFIG_STORE', 'sqlite')
     data = directory / 'data'
     for name in ('sessions', 'storage', 'azure'):
         (data / name).mkdir(parents=True, exist_ok=True)
@@ -52,10 +58,11 @@ def _start(directory, **environment):
         env={**{name: value for name, value in os.environ.items()
                 if name != 'FLASK_RUN_FROM_CLI'},
              **environment, 'ISOLATED': json.dumps(isolated),
-             'PYTHONPATH': os.pathsep.join([str(directory),
-                                            str(ROOT / 'web')])})
+             'PYTHONPATH': os.pathsep.join(
+                 [str(directory), str(ROOT / 'web'),
+                  *filter(None, [os.environ.get('PYTHONPATH')])])})
     assert completed.returncode == 0, completed.stderr[-2000:]
-    return data / 'pgadmin4.db', json.loads(
+    return data / ('pgadmin4.db' if store == 'sqlite' else 'pgadmin4.fdb'), json.loads(
         completed.stdout.strip().splitlines()[-1])
 
 
@@ -90,3 +97,12 @@ def test_migration_tooling_loads_only_when_a_migration_runs(tmp_path):
     # Under the flask command line the `flask db` commands need it at once.
     _database, command_line = _start(tmp_path, FLASK_RUN_FROM_CLI='true')
     assert command_line['migrate'] is True
+
+
+def test_default_store_is_firebird(tmp_path):
+    pytest.importorskip('sqlalchemy_firebird')
+    database, first = _start(tmp_path, store='firebird')
+    assert database.is_file() and not (tmp_path / 'data' / 'pgadmin4.db').exists()
+    assert first['migrate'] is False      # no inherited migration chain ran
+    _database, later = _start(tmp_path, store='firebird')
+    assert later == {'migrate': False, 'alembic': False}

@@ -67,8 +67,9 @@ from regression import test_setup
 from regression.feature_utils.app_starter import AppStarter
 
 # Delete SQLite db file if exists
-if os.path.isfile(config.TEST_SQLITE_PATH):
-    os.remove(config.TEST_SQLITE_PATH)
+for _stale in (config.TEST_SQLITE_PATH, os.path.splitext(config.TEST_SQLITE_PATH)[0] + '.fdb'):
+    if os.path.isfile(_stale):
+        os.remove(_stale)
 
 os.environ["PGADMIN_TESTING_MODE"] = "1"
 

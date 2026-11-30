@@ -354,10 +354,20 @@ def create_app(app_name=None):
     ##########################################################################
     # Setup authentication
     ##########################################################################
+    from pgadmin.cdeadmin.config_store import default_store
+    if not config.CONFIG_DATABASE_URI and not default_store.uses_legacy_sqlite():
+        # The local configuration store is Firebird (owner direction
+        # 2026-11-29); CDEADMIN_CONFIG_STORE=sqlite keeps the old file.
+        config.CONFIG_DATABASE_URI = default_store.default_store_uri(
+            config.SQLITE_PATH)
     if config.CONFIG_DATABASE_URI is not None and \
             len(config.CONFIG_DATABASE_URI) > 0:
         app.config['SQLALCHEMY_DATABASE_URI'] = \
             normalize_database_uri(config.CONFIG_DATABASE_URI)
+        if app.config['SQLALCHEMY_DATABASE_URI'].startswith('firebird'):
+            from pgadmin.cdeadmin.config_store.firebird_dialect import (
+                register as register_firebird_store)
+            register_firebird_store()
     else:
         app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///{0}?timeout={1}' \
             .format(config.SQLITE_PATH.replace('\\', '/'),
@@ -513,7 +523,14 @@ def create_app(app_name=None):
         # If version not available, user must have aborted. Tables are not
         # created and so its an empty db
         if get_version() == -1:
-            db_upgrade(app)
+            if db.engine.dialect.name.startswith('firebird'):
+                # A Firebird store starts from the models, not the
+                # inherited SQLite/PostgreSQL migration chain.
+                from pgadmin.cdeadmin.config_store.bootstrap import (
+                    bootstrap_firebird_store)
+                bootstrap_firebird_store(app, db, CURRENT_SCHEMA_VERSION)
+            else:
+                db_upgrade(app)
         else:
             schema_version = get_version()
 

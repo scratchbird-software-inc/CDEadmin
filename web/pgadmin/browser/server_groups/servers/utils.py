@@ -714,6 +714,20 @@ def delete_adhoc_servers(sid=None):
         db.session.commit()
 
         # Reset the sequence again
+        if db.engine.dialect.name.startswith('firebird'):
+            with db.engine.connect() as connection:
+                next_id = connection.execute(text(
+                    'SELECT COALESCE(MAX(id), 0) + 1 FROM server'
+                )).scalar()
+                # DDL goes through the DBAPI cursor: the driver cannot report
+                # an affected-row count for it.
+                cursor = connection.connection.cursor()
+                cursor.execute(
+                    'ALTER TABLE server ALTER COLUMN id '
+                    'RESTART WITH {0}'.format(int(next_id)))
+                cursor.close()
+                connection.commit()
+            return
         if config.CONFIG_DATABASE_URI is not None and \
                 len(config.CONFIG_DATABASE_URI) > 0:
             query = ("SELECT setval(pg_get_serial_sequence('server', "

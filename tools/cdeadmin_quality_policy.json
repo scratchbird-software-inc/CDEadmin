@@ -42,7 +42,7 @@
       "darwin:arm64": 12.0,
       "win32:AMD64": 35.0
     },
-    "max_rss_kib_maximum": 240000,
+    "max_rss_kib_maximum": 262144,
     "max_rss_kib_platform_maximum": {
       "darwin": 256000
     },

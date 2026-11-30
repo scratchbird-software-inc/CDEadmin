@@ -103,6 +103,11 @@ def run_migrations_online():
     try:
         with context.begin_transaction():
             context.run_migrations()
+        if engine.dialect.name.startswith('firebird'):
+            # Firebird DDL is not transactional here (see
+            # pgadmin/cdeadmin/config_store/alembic_impl.py); keep the
+            # revision stamps that the last step wrote.
+            connection.commit()
     finally:
         connection.close()
 

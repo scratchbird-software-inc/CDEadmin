@@ -398,11 +398,11 @@ def _default_db_path(app: Any = None) -> str:
     if not cfg_dir:
         cfg_dir = os.path.join(tempfile.gettempdir(), 'scratchrobin-shell')
     os.makedirs(cfg_dir, exist_ok=True)
-    return os.path.join(cfg_dir, 'shell_settings.db')
+    return os.path.join(cfg_dir, 'shell_settings.fdb')
 
 
 class ShellAuthorityStore:
-    """SQLite-backed store for shell authorization, global settings, and app settings."""
+    """Firebird-backed store (``shell_settings.fdb``) for shell authorization, global settings, and app settings."""
 
     def __init__(self, db_path: str) -> None:
         self.db_path = db_path
@@ -411,24 +411,49 @@ class ShellAuthorityStore:
         self._server_actions: dict[str, Callable[[dict[str, Any], str], Any]] = {}
         self._register_builtin_server_actions()
 
-    def _connect(self) -> sqlite3.Connection:
-        conn = sqlite3.connect(self.db_path)
-        conn.row_factory = sqlite3.Row
-        return conn
+    def _connect(self):
+        from pgadmin.cdeadmin.design_store.firebird_connection import open_database
+        connection, _created = open_database(self.db_path)
+        return connection
 
     def _init_schema(self) -> None:
-        with self._connect() as conn:
-            conn.executescript(
-                """
-                CREATE TABLE IF NOT EXISTS shell_kv (
-                    scope TEXT NOT NULL,
-                    key TEXT NOT NULL,
-                    value_json TEXT NOT NULL,
-                    updated_at TEXT NOT NULL,
-                    PRIMARY KEY (scope, key)
-                );
-                """
-            )
+        conn = self._connect()
+        try:
+            from pgadmin.cdeadmin.design_store.firebird_connection import table_names
+            if 'shell_kv' not in table_names(conn):
+                conn.execute(
+                    'CREATE TABLE shell_kv ('
+                    'scope_name VARCHAR(255) NOT NULL, '
+                    'item_key VARCHAR(255) NOT NULL, '
+                    'value_json BLOB SUB_TYPE TEXT NOT NULL, '
+                    'updated_at VARCHAR(40) NOT NULL, '
+                    'PRIMARY KEY (scope_name, item_key))')
+                conn.commit()   # DDL is committed before first use
+            legacy = os.path.splitext(self.db_path)[0] + '.db'
+            if os.path.exists(legacy):
+                self._import_legacy(conn, legacy)
+        finally:
+            conn.close()
+
+    @staticmethod
+    def _import_legacy(conn, legacy: str) -> None:
+        """Copy rows from the former SQLite file once; it is only read."""
+        if conn.execute('SELECT 1 FROM shell_kv ROWS 1').fetchone():
+            return
+        source = sqlite3.connect(f'file:{legacy}?mode=ro', uri=True)
+        try:
+            try:
+                rows = source.execute(
+                    'SELECT scope, key, value_json, updated_at FROM shell_kv').fetchall()
+            except sqlite3.Error:
+                return
+        finally:
+            source.close()
+        for scope, key, value_json, updated_at in rows:
+            conn.execute(
+                'INSERT INTO shell_kv (scope_name, item_key, value_json, updated_at) '
+                'VALUES (?, ?, ?, ?)', (scope, key, value_json, updated_at))
+        conn.commit()
 
     def _register_builtin_server_actions(self) -> None:
         self.register_server_action(
@@ -464,7 +489,7 @@ class ShellAuthorityStore:
     def _get_json(self, scope: str, key: str, default: Any) -> Any:
         with self._connect() as conn:
             row = conn.execute(
-                'SELECT value_json FROM shell_kv WHERE scope = ? AND key = ?',
+                'SELECT value_json FROM shell_kv WHERE scope_name = ? AND item_key = ?',
                 (scope, key),
             ).fetchone()
         if not row:
@@ -477,16 +502,9 @@ class ShellAuthorityStore:
     def _put_json(self, scope: str, key: str, value: Any) -> None:
         payload = json.dumps(value, sort_keys=True)
         with self._connect() as conn:
-            conn.execute(
-                """
-                INSERT INTO shell_kv (scope, key, value_json, updated_at)
-                VALUES (?, ?, ?, ?)
-                ON CONFLICT(scope, key) DO UPDATE SET
-                    value_json = excluded.value_json,
-                    updated_at = excluded.updated_at
-                """,
-                (scope, key, payload, _now_iso()),
-            )
+            conn.upsert('shell_kv', {'scope_name': scope, 'item_key': key},
+                        {'value_json': payload, 'updated_at': _now_iso()})
+            conn.commit()
 
     def get_global_settings(self) -> dict[str, Any]:
         default_zoom = {
