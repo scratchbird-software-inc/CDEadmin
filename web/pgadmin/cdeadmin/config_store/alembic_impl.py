@@ -4,16 +4,18 @@
 ``sqlalchemy-firebird`` ships no Alembic implementation.  This one covers what
 migrations of the configuration store need: Firebird DDL is committed before
 it can be used (so migrations are not wrapped in one transaction), and its
-``ALTER TABLE`` takes ``ADD`` / ``DROP`` without the ``COLUMN`` keyword.
-Operations Firebird cannot express in place (changing a column's nullability
-by ``ALTER COLUMN ... SET``, for example) are not provided here; a migration
-that needs one adds them when it is written.
+``ALTER TABLE`` takes ``ADD`` / ``DROP`` without the ``COLUMN`` keyword, and
+renames a column with ``ALTER COLUMN old TO new``.  Nullability, type and
+default changes use Alembic's own ``ALTER COLUMN`` statements, which Firebird 3
+and later accept.  Firebird cannot rename a table; a migration that needs that
+creates the new table, copies the rows and drops the old one, so asking for a
+rename fails with that explanation instead of a syntax error.
 """
 
 from __future__ import annotations
 
 from alembic.ddl.base import (
-    AddColumn, DropColumn, alter_table, format_column_name,
+    AddColumn, ColumnName, DropColumn, RenameTable, alter_table, format_column_name,
 )
 from alembic.ddl.impl import DefaultImpl
 from sqlalchemy.ext.compiler import compiles
@@ -54,3 +56,19 @@ def _drop_column(element, compiler, **kw):
         alter_table(compiler, element.table_name, element.schema),
         format_column_name(compiler, element.column.name),
     )
+
+
+@compiles(ColumnName, DIALECT_NAME)
+def _rename_column(element, compiler, **kw):
+    return '%s ALTER COLUMN %s TO %s' % (
+        alter_table(compiler, element.table_name, element.schema),
+        format_column_name(compiler, element.column_name),
+        format_column_name(compiler, element.newname),
+    )
+
+
+@compiles(RenameTable, DIALECT_NAME)
+def _rename_table(element, compiler, **kw):
+    raise NotImplementedError(
+        'Firebird cannot rename a table (%s): create the new table, copy the '
+        'rows and drop the old one' % element.table_name)

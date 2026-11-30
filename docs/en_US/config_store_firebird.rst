@@ -55,16 +55,19 @@ Remaining work, in order
 ------------------------
 
 #. (Done.) In-tree dialect, the four model adjustments, licence recorded.
-#. (Done, with one gap.) Migrations: ``config_store/alembic_impl.py`` is a small
+#. (Done.) Migrations: ``config_store/alembic_impl.py`` is a small
    Firebird Alembic implementation (no wrapping transaction; the version table
    is committed before it is used; ``ADD`` / ``DROP`` without ``COLUMN``), and
    ``config_store/baseline.py`` creates a new store from the models in one step
    and stamps the head revision (``cde_project_hierarchy_v1``), refusing a store
    that already has tables. The 72 inherited revisions are not replayed on
-   Firebird. Tested: baseline and stamp, and a later migration that creates a
-   table and adds and drops a column. Not yet tested: the application's own
-   ``migrations/env.py`` on Firebird (it now commits at the end for Firebird),
-   which needs the switch below, and operations beyond add/drop column.
+   Firebird. Tested: baseline and stamp; a later migration that creates a table
+   and adds, drops and renames columns, changes a column's type, nullability and
+   default, and creates and drops indexes and unique constraints; the real
+   ``migrations/env.py`` running a new revision on a bootstrapped store (it
+   commits at the end for Firebird). A column rename uses ``ALTER COLUMN old TO
+   new``. Firebird cannot rename a table, so asking for that fails with an
+   explanation: create the new table, copy the rows and drop the old one.
 #. Review the 28 raw-SQL sites outside the provider code (``PRAGMA``,
    ``sqlite_master``, ``INSERT OR``, ``ON CONFLICT``, ``text()`` queries) and
    the SQLite-specific connection set-up in ``pgadmin/__init__.py``.
@@ -127,9 +130,11 @@ Boolean columns whose model check is ``flag >= 0 AND flag <= 1`` get no check on
 Firebird: its native BOOLEAN cannot be compared with integers and already holds
 only true or false.
 
-Not yet done: the default still points at ``cdeadmin.db`` (switching it, and
-running the full suite on Firebird); ``migrations/env.py`` has not run a real
-upgrade on Firebird.
+Tools and gates reach a store file directly through ``config_store/local_access.py``
+(``open_existing`` never creates a store; ``config_transaction`` commits on
+success; ``snapshot`` copies the committed state with the service backup and
+restore, so it is consistent while the application has the file open). The
+demo seed scripts and the qualification gates use it.
 
 Default store and startup budget
 ================================

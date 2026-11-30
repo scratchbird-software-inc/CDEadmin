@@ -52,14 +52,14 @@ export function buildLibraryTiB({pfx, state: s, handlers: h}) {
     {enabled: one && live, hint: gettext('Open the item in its surface')});
   const rename = reg('rename', 'action.edit', gettext('Rename'), () => h.rename(),
     {enabled: s.canEdit && live && s.hasCollection, hint: gettext('Rename the selected collection')});
-  const moveTo = reg('move_to', 'action.move', gettext('Move to...'), () => h.moveTo(),
+  const moveTo = reg('move_to', 'action.move_to', gettext('Move to...'), () => h.moveTo(),
     {enabled: s.canEdit && live && (some || s.hasCollection)});
   const duplicate = reg('duplicate', 'tib.record_duplicate', gettext('Duplicate'), () => h.duplicate(),
     {enabled: s.canEdit && live && one});
   const pin = reg('pin', 'action.pin', gettext('Pin'), () => h.pin(), {enabled: s.canEdit && live && some});
   const bookmark = reg('bookmark', 'tib.bookmark', gettext('Bookmark'), () => h.bookmark(),
     {enabled: live && some, hint: gettext('Bookmark for yourself')});
-  const tags = reg('tags', 'action.section_tags', gettext('Tags...'), () => h.tags(), {enabled: s.canEdit && live && some});
+  const tags = reg('tags', 'action.tag', gettext('Tags...'), () => h.tags(), {enabled: s.canEdit && live && some});
   const trash = reg('trash', 'tib.record_delete', gettext('Move to trash'), () => h.trash(),
     {enabled: s.canEdit && live && (some || s.hasCollection)});
   const restore = reg('restore', 'tib.record_revert', gettext('Restore'), () => h.restore(),

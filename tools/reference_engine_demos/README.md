@@ -182,7 +182,7 @@ state and native post-state, and removes all exact disposable files:
 source environment.sh
 CDEADMIN_FIREBIRD_DEMO_PASSWORD='CDEadminDemo-2026!' \
   python3 ../cdeadmin_firebird_ui_completed_orchestrator.py \
-    --source-config-db /path/to/qa/runtime/cdeadmin.db \
+    --source-config-db /path/to/qa/runtime/cdeadmin.fdb \
     --desktop-user qa.cdeadmin@example.com \
     --database-root /var/lib/firebird/data \
     --client-library runtime/firebird/lib/libfbclient.so.5.0.4 \

@@ -100,14 +100,45 @@ def test_a_later_migration_runs_on_the_firebird_store(tmp_path):
         '    op.add_column("t", sa.Column("gone", sa.Integer))\n'
         '    op.drop_column("t", "gone")\n'
         'def downgrade():\n    pass\n')
+    (scripts / 'versions' / 'r3.py').write_text(
+        'import sqlalchemy as sa\nfrom alembic import op\n'
+        'revision = "r3"\ndown_revision = "r2"\n'
+        'def upgrade():\n'
+        '    op.alter_column("t", "note", existing_type=sa.String(40), type_=sa.String(80))\n'
+        '    op.alter_column("t", "note", existing_type=sa.String(80), nullable=False,\n'
+        '                    existing_server_default=None, server_default="n/a")\n'
+        '    op.alter_column("t", "note", existing_type=sa.String(80), existing_nullable=False,\n'
+        '                    server_default=None)\n'
+        '    op.alter_column("t", "note", existing_type=sa.String(80), nullable=True)\n'
+        '    op.alter_column("t", "note", existing_type=sa.String(80), new_column_name="remark")\n'
+        '    op.create_index("ix_t_remark", "t", ["remark"])\n'
+        '    op.drop_index("ix_t_remark", table_name="t")\n'
+        '    op.create_unique_constraint("uq_t_remark", "t", ["remark"])\n'
+        '    op.drop_constraint("uq_t_remark", "t", type_="unique")\n'
+        'def downgrade():\n    pass\n')
+    (scripts / 'versions' / 'r4.py').write_text(
+        'from alembic import op\n'
+        'revision = "r4"\ndown_revision = "r3"\n'
+        'def upgrade():\n    op.rename_table("t", "t2")\n'
+        'def downgrade():\n    pass\n')
     cfg = Config()
     cfg.set_main_option('script_location', str(scripts))
     cfg.set_main_option('sqlalchemy.url', url.replace('%', '%%'))
-    command.upgrade(cfg, 'head')
+    command.upgrade(cfg, 'r3')
     eng = create_engine(url)
     try:
-        assert current_revision(eng) == 'r2'
-        assert [c['name'] for c in inspect(eng).get_columns('t')] == ['id', 'note']
+        assert current_revision(eng) == 'r3'
+        columns = {c['name']: c for c in inspect(eng).get_columns('t')}
+        assert list(columns) == ['id', 'remark']                    # added, dropped, renamed
+        assert columns['remark']['type'].length == 80 and columns['remark']['nullable']
+        assert inspect(eng).get_indexes('t') == []
+    finally:
+        eng.dispose()
+    with pytest.raises(NotImplementedError, match='cannot rename a table'):
+        command.upgrade(cfg, 'r4')
+    eng = create_engine(url)
+    try:
+        assert current_revision(eng) == 'r3'                        # the failed step left the stamp
     finally:
         eng.dispose()
 

@@ -2315,4 +2315,23 @@ def _register_routes(app, project_asset_service) -> None:
         invoke=invoke,
     )
 
+    from .result_routes import add_result_routes
+
+    def is_administrator() -> bool:
+        import config
+        if not getattr(config, 'SERVER_MODE', True):
+            return True  # desktop mode: the one user administers
+        has_role = getattr(current_user, 'has_role', None)
+        return bool(has_role and has_role('Administrator'))
+
+    add_result_routes(
+        api,
+        request=request,
+        current_app=current_app,
+        login_required=pga_login_required,
+        principal=principal,
+        is_administrator=is_administrator,
+        invoke=invoke,
+    )
+
     app.register_blueprint(api)

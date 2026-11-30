@@ -269,6 +269,36 @@ function EmbeddedHostIcon(props) {
   );
 }
 
+// Original glyphs drawn for ScratchRobin (PostgreSQL Licence), used by the BI library.
+function MoveToIcon(props) {
+  return (
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" {...props}>
+      <path d="M4 9V6.5A1.5 1.5 0 0 1 5.5 5H10l1.6 2h6.9A1.5 1.5 0 0 1 20 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 17.5V15" />
+      <line x1="2" y1="12" x2="12" y2="12" />
+      <polyline points="9 9 12 12 9 15" />
+    </svg>
+  );
+}
+
+function PinIcon(props) {
+  return (
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" {...props}>
+      <circle cx="12" cy="8" r="4.5" />
+      <circle cx="12" cy="8" r="1.4" fill="currentColor" stroke="none" />
+      <line x1="12" y1="12.5" x2="12" y2="21" />
+    </svg>
+  );
+}
+
+function TagIcon(props) {
+  return (
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" {...props}>
+      <path d="M4 4h8.2a2 2 0 0 1 1.4.6l6.2 6.2a2 2 0 0 1 0 2.8l-5.6 5.6a2 2 0 0 1-2.8 0L4.6 12.6A2 2 0 0 1 4 11.2V4z" />
+      <circle cx="8.5" cy="8.5" r="1.3" fill="currentColor" stroke="none" />
+    </svg>
+  );
+}
+
 function SectionTagIcon(props) {
   return (
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" {...props}>
@@ -1523,6 +1553,7 @@ const ACTION_COMPONENTS = Object.freeze({
   menu: MenuCircleIcon,
   monitor: StatisticsBarChartIcon,
   move: ArrowAllDirectionIcon,
+  move_to: MoveToIcon,
   move_down: MoveDownIcon,
   move_up: MoveUpIcon,
   naming_standards: NamingStandardsIcon,
@@ -1541,6 +1572,7 @@ const ACTION_COMPONENTS = Object.freeze({
   paste: PasteIcon,
   pause: QueryPauseIcon,
   perspective: PerspectiveEyeIcon,
+  pin: PinIcon,
   pin_node: PinNodeIcon,
   play: PlayCircleIcon,
   preferences: CustomizeSlidersIcon,
@@ -1569,6 +1601,7 @@ const ACTION_COMPONENTS = Object.freeze({
   section_indexes: SectionIndexesIcon,
   section_operations: SectionOperationsIcon,
   section_tags: SectionTagIcon,
+  tag: TagIcon,
   security: ShieldUserIcon,
   select_marquee: SelectMarqueeIcon,
   select_pointer: SelectPointerIcon,
@@ -1771,6 +1804,10 @@ function componentDefinition(
   });
 }
 
+// Drawn for ScratchRobin, not taken from Hugeicons.
+const ORIGINAL_ACTION_ICONS = new Set(['move_to', 'pin', 'tag']);
+const ORIGINAL_OPTIONS = Object.freeze({license: 'PostgreSQL', attribution: 'ScratchBird Software Inc.'});
+
 const BUILTIN_DEFINITIONS = [
   ...ENGINE_IDS.map((id)=>definition(
     `engine.${id}`, ICON_CATEGORIES.ENGINE, `icon-engine-type-${id}`,
@@ -1933,7 +1970,8 @@ const BUILTIN_DEFINITIONS = [
     'tool.ai', ICON_CATEGORIES.TOOL, CommandLineIcon, 'AI Database Assistant'
   ),
   ...Object.entries(ACTION_COMPONENTS).map(([name, component])=>componentDefinition(
-    `action.${name}`, ICON_CATEGORIES.ACTION, component
+    `action.${name}`, ICON_CATEGORIES.ACTION, component, undefined,
+    ORIGINAL_ACTION_ICONS.has(name) ? ORIGINAL_OPTIONS : {}
   )),
   ...Object.entries(STATUS_CLASSES).map(([name, className])=>definition(
     `status.${name}`, ICON_CATEGORIES.STATUS, className

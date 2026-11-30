@@ -21,6 +21,12 @@ import {
 } from 'sources/cdeadmin_ui/icons/registry';
 
 describe('CDEadmin semantic icon registry', () => {
+  it.each(['move_to', 'pin', 'tag'])('draws the BI library %s icon for ScratchRobin under the PostgreSQL Licence', (name) => {
+    expect(resolveIconDefinition('action.' + name)).toEqual(expect.objectContaining({
+      key: 'action.' + name, kind: 'component', license: 'PostgreSQL',
+      attribution: 'ScratchBird Software Inc.'}));
+  });
+
   it.each(['shadow', 'storage-file'])('resolves the native %s object icon', (kind) => {
     const canonical = 'object.' + kind.replaceAll('-', '_');
     expect(resolveIconDefinition('object.' + kind)).toEqual(

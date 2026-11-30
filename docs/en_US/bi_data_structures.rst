@@ -278,23 +278,53 @@ the answer is 404. A repeated name among siblings, a restore that would collide,
 or an action on something in the wrong state is 409; a wrong typed confirmation
 or unknown action is 400.
 
+7a. Result allowance HTTP routes
+--------------------------------
+
+Saved results belong to the user who ran the question, so the allowance (the
+``result_limit`` rows of ``bi_results.fdb``) is per user and not per project. The
+routes are under ``/cdeadmin/api/results``. In desktop mode the one user
+administers; in server mode an administrator is a user with the Administrator
+role.
+
+.. list-table::
+   :header-rows: 1
+
+   * - Route
+     - Who
+     - Effect
+   * - ``GET usage`` (``?user_id=``)
+     - you; another user: administrator
+     - Bytes used, the allowance that applies and the result count.
+   * - ``PUT limit``
+     - administrator
+     - Set a user's allowance (``user_id``) or the default for everyone (omit
+       it); ``limit_bytes`` null removes the override; a negative number is 400.
+   * - ``DELETE`` (body ``confirm`` = ``CLEAR``)
+     - you; another user (``user_id``): administrator
+     - Delete the user's saved results (never one still running) and report the
+       bytes freed.
+
 8. Not done yet
 ---------------
 
 * The Library surface exists (``BILibrarySurface.jsx``) as the application
   ``bi-library``, opened from the Tools and View menus. Its Library and View tabs
-  are on the shared Tabbed Icon Bar (``libraryTib.js``). The three new icons
-  (``move_to``, ``pin``, ``tag``) await licence review and use stand-in icons.
+  are on the shared Tabbed Icon Bar (``libraryTib.js``). The Move to, Pin and Tag
+  icons are original ScratchRobin glyphs under the PostgreSQL Licence
+  (``action.move_to``, ``action.pin``, ``action.tag``).
   "Open in new tab" is not provided: the shell has no new-tab concept for
   designs. Search is a toggle that shows a search box, because the bar has no
   text-field control.
 * The other BI surfaces (``bi_ui_specification.rst``).
-* Moving pgAdmin's ``cdeadmin.db`` (deferred by the owner).
+* The result allowance has HTTP routes (section 7a) but no screen yet.
 * The three demo scripts in ``tools/reference_engine_demos`` were run end to end
   against scratch copies (184 projects, 610 designs). The upgrade script needed
   a fix: Firebird enforces the keys from acceptance, dependency, deployment and
   asset rows to saved versions, which SQLite did not, so it now sets those rows
   aside, rewrites the versions, and puts back the rows whose version still
-  exists (counts verified identical). They still also write ``cdeadmin.db``.
+  exists (counts verified identical). They now read and write the Firebird
+  configuration store (``cdeadmin.fdb``) as well; the generator's container
+  steps and the polyglot seed were not run.
 * A result-set policy per question.
 * Per-project quotas for ``bi_results.fdb``.
