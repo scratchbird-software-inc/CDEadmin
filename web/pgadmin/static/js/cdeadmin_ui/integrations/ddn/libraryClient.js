@@ -129,6 +129,20 @@ export class LibraryClient {
       `${this.base(projectId)}/items/${seg(designId)}`, {data: {confirm_title: confirmTitle}}));
   }
 
+  trashUsage(projectId, {all = false} = {}) {
+    return call(() => this.api.get(`${this.base(projectId)}/trash${all ? '?all=1' : ''}`));
+  }
+
+  emptyTrash(projectId, {userId = null} = {}) {
+    return call(() => this.api.post(`${this.base(projectId)}/trash/empty`,
+      {confirm: 'EMPTY', ...(userId === null ? {} : {user_id: userId})}));
+  }
+
+  setTrashLimit(projectId, {userId = null, limitBytes = null}) {
+    return call(() => this.api.put(`${this.base(projectId)}/trash/limit`,
+      {user_id: userId, limit_bytes: limitBytes}));
+  }
+
   tags(projectId) {
     return call(() => this.api.get(`${this.base(projectId)}/tags`));
   }

@@ -67,6 +67,11 @@ export function buildLibraryTiB({pfx, state: s, handlers: h}) {
   const del = reg('delete', 'tib.cat_drop_object', gettext('Delete permanently'), () => h.deletePermanently(),
     {enabled: s.canDelete && s.trashView && (one || (!some && s.hasTrashedCollection)),
       hint: gettext('Remove for good; you must type its name')});
+  const empty = reg('empty', 'tib.cat_drop_object', gettext('Empty trash'), () => h.emptyTrash(),
+    {enabled: s.canEdit && s.trashView && s.hasOwnTrash,
+      hint: gettext('Permanently delete everything you have in the trash')});
+  const limits = reg('trash_limits', 'action.settings', gettext('Trash limits...'), () => h.trashLimits(),
+    {enabled: s.canDelete, hint: gettext('See who is using the trash, empty it, and set allowances')});
   const importId = reg('import', 'tib.bi_import_bundle', gettext('Import...'), () => h.importBundle(),
     {enabled: s.canEdit, hint: gettext('Import DDN, a Superset ZIP or a Metabase export')});
   const exportId = reg('export', 'tib.ddn_export', gettext('Export...'), () => h.exportChosen(),
@@ -105,7 +110,7 @@ export function buildLibraryTiB({pfx, state: s, handlers: h}) {
         {id: 'open', label: gettext('Open'), controls: [{id: open, actionId: open, size: 'large'}]},
         {id: 'organise', label: gettext('Organise'), controls: [rename, moveTo, duplicate, pin, bookmark, tags]},
         {id: 'trash', label: gettext('Trash'), controls: [
-          {id: trash, actionId: trash, size: 'large'}, restore, del]},
+          {id: trash, actionId: trash, size: 'large'}, restore, del, empty, limits]},
         {id: 'exchange', label: gettext('Exchange'), controls: [
           {id: importId, actionId: importId, size: 'large'}, exportId]},
       ],

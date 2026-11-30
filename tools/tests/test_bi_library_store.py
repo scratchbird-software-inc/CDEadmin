@@ -208,3 +208,74 @@ def test_duplicate_bookmark_and_tags_in_listing(rig):
     assert not {i['id']: i for i in lib.list_items(P, user_id=8)}[a['id']]['bookmarked']
     lib.set_bookmark(a['id'], user_id=7, on=False)
     assert not {i['id']: i for i in lib.list_items(P, user_id=7)}[a['id']]['bookmarked']
+
+
+def test_trash_quota_blocks_then_frees_by_empty_or_restore(rig):
+    store, lib, design = rig
+    from pgadmin.cdeadmin.design_store.library_trash import TrashCan, TrashQuotaExceeded
+    can = TrashCan(store)
+    a, b = design('alpha'), design('beta')
+    size = lib.store.get_design(a['id'])['version']['ddn_text'].encode().__len__()
+    assert can.usage(P, 1)['limit_bytes'] > size  # the default is generous
+    can.set_limit(P, user_id=None, limit_bytes=size + 10, actor_id=1)   # project default
+    can.set_limit(P, user_id=2, limit_bytes=size * 5, actor_id=1)       # one user's own limit
+    lib.trash_item(a['id'], actor_id=1)
+    assert can.usage(P, 1)['used_bytes'] == size and can.usage(P, 1)['items'] == 1
+    with pytest.raises(TrashQuotaExceeded):          # user 1 is full
+        lib.trash_item(b['id'], actor_id=1)
+    lib.trash_item(b['id'], actor_id=2)              # user 2 has more room
+    assert [u['user_id'] for u in can.usage_by_user(P)] == [1, 2]
+    lib.restore_item(a['id'], actor_id=1)            # restoring frees the space
+    assert can.usage(P, 1)['used_bytes'] == 0
+    lib.trash_item(a['id'], actor_id=1)
+    assert all('bytes' in i and 'trashed_by' in i for i in lib.list_items(P, trashed=True))
+    result = can.empty(P, user_id=1)                 # emptying only touches that user's items
+    assert result['items'] == 1 and result['freed_bytes'] == size
+    with pytest.raises(DesignStoreNotFound):
+        store.get_design(a['id'])
+    assert store.get_design(b['id'])['id'] == b['id']
+    can.set_limit(P, user_id=2, limit_bytes=None, actor_id=1)    # drop the override
+    assert can.usage(P, 2)['limit_bytes'] == size + 10
+
+
+def test_collection_trash_is_charged_to_the_user_and_blocked_over_limit(rig):
+    store, lib, design = rig
+    from pgadmin.cdeadmin.design_store.library_trash import TrashCan, TrashQuotaExceeded
+    coll = lib.create_collection(project_id=P, name='Ops', actor_id=1)
+    a = design('alpha')
+    lib.place_item(a['id'], collection_id=coll['id'], actor_id=1)
+    can = TrashCan(store)
+    can.set_limit(P, user_id=None, limit_bytes=1, actor_id=1)
+    with pytest.raises(TrashQuotaExceeded):
+        lib.trash_collection(coll['id'], actor_id=1)
+    assert lib.list_items(P, collection_id=coll['id'])           # nothing was trashed
+    can.set_limit(P, user_id=1, limit_bytes=10**9, actor_id=1)
+    lib.trash_collection(coll['id'], actor_id=1)
+    assert can.usage(P, 1)['items'] == 1 and can.usage(P, 1)['collections'] == 1
+    emptied = can.empty(P, user_id=1)
+    assert emptied['items'] == 1 and emptied['collections'] == 1 and emptied['freed_bytes'] > 0
+    assert lib.list_collections(P, include_trashed=True) == []
+
+
+def test_trash_routes_usage_empty_and_limit(tmp_path):
+    client = _client(tmp_path)
+    base = '/cdeadmin/api/projects/p1/library'
+
+    def ok(res):
+        assert res.status_code == 200, res.get_json()
+        return res.get_json()['data']
+
+    d = ok(client.post('/cdeadmin/api/projects/p1/designs', json={
+        'key': 'q1', 'kind': 'question', 'title': 'Revenue', 'ddn_text': SAMPLE_DDN}))
+    ok(client.post(f'{base}/items/{d["id"]}/trash'))
+    usage = ok(client.get(f'{base}/trash'))['mine']
+    assert usage['items'] == 1 and usage['used_bytes'] > 0 and usage['limit_bytes'] > 0
+    assert ok(client.get(f'{base}/trash?all=1'))['users'][0]['items'] == 1
+    ok(client.put(f'{base}/trash/limit', json={'limit_bytes': 1}))          # project default
+    other = ok(client.post('/cdeadmin/api/projects/p1/designs', json={
+        'key': 'q2', 'kind': 'question', 'title': 'Other', 'ddn_text': SAMPLE_DDN}))
+    assert client.post(f'{base}/items/{other["id"]}/trash').status_code == 409   # over the limit
+    assert client.post(f'{base}/trash/empty', json={}).status_code == 400        # must type EMPTY
+    assert ok(client.post(f'{base}/trash/empty', json={'confirm': 'EMPTY'}))['items'] == 1
+    assert ok(client.get(f'{base}/trash'))['mine']['items'] == 0
+    assert client.put(f'{base}/trash/limit', json={'limit_bytes': -5}).status_code == 400

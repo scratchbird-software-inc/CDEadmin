@@ -19,8 +19,9 @@ export const COLUMNS = Object.freeze([
   {id: 'tags', label: 'Tags'},
   {id: 'version', label: 'Version'},
   {id: 'updated', label: 'Last edited'},
+  {id: 'size', label: 'Size'},
 ]);
-export const DEFAULT_COLUMNS = Object.freeze(['title', 'kind', 'tags', 'version', 'updated']);
+export const DEFAULT_COLUMNS = Object.freeze(['title', 'kind', 'tags', 'version', 'updated', 'size']);
 export const SORTS = Object.freeze(['edited', 'title', 'kind']);
 
 /** Depth-first rows [{id, name, parentId, depth, path, node}]. */
@@ -76,11 +77,25 @@ export function visibleItems(items, {search = '', kinds = [], tag = '', bookmark
   return rows.sort((a, b) => (Number(!!b.pinned) - Number(!!a.pinned)) || order(a, b));
 }
 
+/** 1536 -> "1.5 KB". */
+export function formatBytes(bytes) {
+  const n = Number(bytes) || 0;
+  if(n < 1024) return `${n} B`;
+  const units = ['KB', 'MB', 'GB', 'TB'];
+  let value = n / 1024;
+  let i = 0;
+  while(value >= 1024 && i < units.length - 1) { value /= 1024; i += 1; }
+  return `${value >= 10 ? Math.round(value) : Math.round(value * 10) / 10} ${units[i]}`;
+}
+
 /** The status-line pills of the spec (6.1). */
-export function statusPills({path, count, selected, sort, kinds, trashed}) {
+export function statusPills({path, count, selected, sort, kinds, trashed, trashUsage = null}) {
   const pills = [`BI Library · ${path.length ? path.join(' / ') : 'All items'}`,
     `${count} items · ${selected} selected`, `Sort: ${sort}`];
   if(kinds.length) pills.push(`Filter: ${kinds.join(', ')}`);
-  if(trashed) pills.push('Trash');
+  if(trashed) {
+    pills.push(trashUsage ?
+      `Trash: ${formatBytes(trashUsage.used_bytes)} of ${formatBytes(trashUsage.limit_bytes)}` : 'Trash');
+  }
   return pills;
 }

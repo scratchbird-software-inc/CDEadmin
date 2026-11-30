@@ -34,12 +34,18 @@ from typing import Any, Iterable, Sequence
 
 from .firebird_connection import Connection, open_database, table_names
 from .identifiers import uuid7
-from .service import DesignStoreError, DesignStoreNotFound, _utc_now
+from .service import DesignStoreConflict, DesignStoreError, DesignStoreNotFound, _utc_now
 
-SCHEMA_VERSION = 1
+SCHEMA_VERSION = 2
 CHUNK_ROWS = 1000
 DEFAULT_RETENTION_DAYS = 7
 DEFAULT_BYTE_BUDGET = 512 * 1024 * 1024
+DEFAULT_USER_LIMIT = 256 * 1024 * 1024
+DEFAULT_LIMIT_USER = 0  # result_limit row that holds the default allowance
+
+
+class ResultQuotaExceeded(DesignStoreConflict):
+    """Storing a result would take its owner over their result allowance."""
 
 RESULT_STATES = ('running', 'complete', 'failed', 'expired')
 RUN_STATES = ('queued', 'running', 'complete', 'partial', 'failed', 'cancelled')
@@ -114,6 +120,13 @@ TABLES: tuple[tuple[str, str], ...] = (
         created_at       VARCHAR(40) NOT NULL,
         completed_at     VARCHAR(40),
         expires_at       VARCHAR(40)
+    )"""),
+    ('result_limit', """
+    CREATE TABLE result_limit (
+        user_id        INTEGER NOT NULL PRIMARY KEY,
+        limit_bytes    BIGINT NOT NULL,
+        updated_by     INTEGER NOT NULL,
+        updated_at     VARCHAR(40) NOT NULL
     )"""),
     ('result_chunk', """
     CREATE TABLE result_chunk (
@@ -228,12 +241,23 @@ class ResultStore:
                 total = size = chunk_no = 0
                 chunk: list[Any] = []
                 truncated = 0
+                # The owner's allowance counts their live results; an equal
+                # result this one replaces is not counted against them.
+                allowance = headroom = None
+                if created_by is not None:
+                    allowance = self._limit_for(conn, created_by)
+                    headroom = allowance - self._used_by(
+                        conn, created_by, replacing=(design_id, int(design_version), params_sha256))
 
                 def flush() -> None:
                     nonlocal chunk, chunk_no, size
                     if not chunk:
                         return
                     text = _json(chunk)
+                    if headroom is not None and size + len(text.encode('utf-8')) > headroom:
+                        raise ResultQuotaExceeded(
+                            f'Not enough result space: the allowance is {allowance} bytes. '
+                            'Clear some saved results first.')
                     conn.execute(
                         'INSERT INTO result_chunk (result_set_id, chunk_no, '
                         'chunk_rows, rows_json) VALUES (?, ?, ?, ?)',
@@ -270,6 +294,74 @@ class ResultStore:
             except Exception:
                 conn.rollback()
                 raise
+            finally:
+                conn.close()
+
+    # -- per-user allowance ---------------------------------------------------
+
+    @staticmethod
+    def _limit_for(conn: Connection, user_id: int) -> int:
+        for who in (user_id, DEFAULT_LIMIT_USER):
+            row = conn.execute('SELECT limit_bytes FROM result_limit WHERE user_id = ?',
+                               (who,)).fetchone()
+            if row is not None:
+                return int(row['limit_bytes'])
+        return DEFAULT_USER_LIMIT
+
+    @staticmethod
+    def _used_by(conn: Connection, user_id: int, replacing: tuple | None = None) -> int:
+        sql = ("SELECT COALESCE(SUM(byte_size), 0) AS n FROM result_set "
+               "WHERE created_by = ? AND state = 'complete'")
+        params: list[Any] = [user_id]
+        if replacing is not None:
+            sql += (' AND NOT (design_id = ? AND design_version = ? AND params_sha256 = ?)')
+            params += list(replacing)
+        return int(conn.execute(sql, params).fetchone()['n'])
+
+    def usage(self, user_id: int) -> dict[str, Any]:
+        """Bytes of saved results a user owns, their allowance and their result count."""
+        with self._lock:
+            conn = self._connect()
+            try:
+                count = conn.execute(
+                    "SELECT COUNT(*) AS n FROM result_set WHERE created_by = ? "
+                    "AND state = 'complete'", (user_id,)).fetchone()['n']
+                return {'user_id': user_id, 'used_bytes': self._used_by(conn, user_id),
+                        'limit_bytes': self._limit_for(conn, user_id), 'results': int(count)}
+            finally:
+                conn.close()
+
+    def set_limit(self, *, user_id: int | None, limit_bytes: int | None, actor_id: int) -> dict[str, Any]:
+        """Set a user's allowance, or the default when ``user_id`` is None; None removes it."""
+        who = DEFAULT_LIMIT_USER if user_id is None else int(user_id)
+        if limit_bytes is not None and (isinstance(limit_bytes, bool)
+                                        or not isinstance(limit_bytes, int) or limit_bytes < 0):
+            raise DesignStoreError('limit_bytes must be a whole number of bytes, 0 or more')
+        with self._lock:
+            conn = self._connect()
+            try:
+                if limit_bytes is None:
+                    conn.execute('DELETE FROM result_limit WHERE user_id = ?', (who,))
+                else:
+                    conn.upsert('result_limit', {'user_id': who},
+                                {'limit_bytes': limit_bytes, 'updated_by': actor_id,
+                                 'updated_at': _utc_now()})
+                conn.commit()
+                return {'user_id': user_id, 'limit_bytes': self._limit_for(conn, who)}
+            finally:
+                conn.close()
+
+    def clear_results(self, *, user_id: int) -> dict[str, int]:
+        """Delete a user's own saved results (never one still running); returns what was freed."""
+        with self._lock:
+            conn = self._connect()
+            try:
+                freed = self._used_by(conn, user_id)
+                removed = conn.execute(
+                    "DELETE FROM result_set WHERE created_by = ? AND state <> 'running'",
+                    (user_id,)).rowcount
+                conn.commit()
+                return {'removed': int(removed), 'freed_bytes': freed}
             finally:
                 conn.close()
 

@@ -38,6 +38,10 @@ function fakeClient() {
     restoreCollection: jest.fn(async () => ({})),
     deleteCollection: jest.fn(async () => ({})),
     collections: jest.fn(async () => [{id: 'tc', name: 'Old', trashed_at: 'x'}]),
+    trashUsage: jest.fn(async () => ({mine: {used_bytes: 2048, limit_bytes: 1048576, items: 2, collections: 1},
+      users: [{user_id: 7, used_bytes: 4096, limit_bytes: 1048576, items: 1, collections: 0}]})),
+    setTrashLimit: jest.fn(async () => ({})),
+    emptyTrash: jest.fn(async () => ({})),
   };
 }
 
@@ -49,7 +53,7 @@ const invoke = async (suffix, detail) => { await act(async () => { await action(
 describe('library TiB definition', () => {
   const state = {canEdit: true, canDelete: false, trashView: false, presentation: 'table', searchOpen: false,
     showProperties: false, sort: 'edited', kind: '', tag: '', bookmarkedOnly: false, allTags: ['finance'],
-    filtersActive: false, hasCollection: false, hasTrashedCollection: false, chosenCount: 0};
+    filtersActive: false, hasCollection: false, hasTrashedCollection: false, chosenCount: 0, hasOwnTrash: true};
   const handlers = new Proxy({}, {get: () => jest.fn()});
 
   it('has the Library and View tabs with the specified groups', () => {
@@ -67,6 +71,9 @@ describe('library TiB definition', () => {
     expect(status({...state, trashView: true, chosenCount: 1}, 'delete')).toBe('disabled');  // not a manager
     expect(status({...state, trashView: true, chosenCount: 1, canDelete: true}, 'delete')).toBe('enabled');
     expect(status({...state, trashView: true, chosenCount: 1}, 'trash')).toBe('disabled');
+    expect(status(state, 'empty')).toBe('disabled');  // only inside the trash
+    expect(status({...state, trashView: true}, 'empty')).toBe('enabled');
+    expect(status({...state, trashView: true, hasOwnTrash: false}, 'empty')).toBe('disabled');
   });
 });
 
@@ -143,5 +150,51 @@ describe('BILibrarySurface on the shared TiB', () => {
     const buttons = screen.getAllByRole('button', {name: 'Delete permanently'});
     fireEvent.click(buttons[buttons.length - 1]);
     await waitFor(() => expect(client.deleteCollection).toHaveBeenCalledWith('p', 'tc', 'Old'));
+  });
+
+  it('shows the trash allowance and empties your trash after typing EMPTY', async () => {
+    const client = fakeClient();
+    const Themed = withTheme(BILibrarySurface);
+    render(<Themed projectId="p" access="editor" client={client} />);
+    await screen.findByText(/Revenue/);
+    await invoke('trash_view');
+    await screen.findByText('Old (collection)');
+    expect(mockShell.updateInstance.mock.calls.at(-1)[1].renderStatus().props.children).toContain('Trash: 2 KB of 1 MB');
+    await invoke('empty');
+    const confirm = await screen.findByLabelText(/Type "EMPTY" to confirm/);
+    fireEvent.change(confirm, {target: {value: 'EMPTY'}});
+    const buttons = screen.getAllByRole('button', {name: 'Empty trash'});
+    fireEvent.click(buttons[buttons.length - 1]);
+    await waitFor(() => expect(client.emptyTrash).toHaveBeenCalledWith('p'));
+  });
+
+  it('lets a project owner see usage, set limits and empty another user\'s trash (two clicks)', async () => {
+    const client = fakeClient();
+    const Themed = withTheme(BILibrarySurface);
+    render(<Themed projectId="p" access="owner" client={client} />);
+    await screen.findByText(/Revenue/);
+    await invoke('trash_view');
+    await screen.findByText('Old (collection)');
+    await invoke('trash_limits');
+    expect(client.trashUsage).toHaveBeenCalledWith('p', {all: true});
+    await screen.findByText(/User 7: 4 KB of 1 MB/);
+    fireEvent.change(screen.getByLabelText('Limit (MB)'), {target: {value: '2'}});
+    fireEvent.click(screen.getByRole('button', {name: 'Set limit'}));
+    await waitFor(() => expect(client.setTrashLimit).toHaveBeenCalledWith('p', {userId: 7, limitBytes: 2097152}));
+    fireEvent.change(screen.getByLabelText('Project default (MB)'), {target: {value: '5'}});
+    fireEvent.click(screen.getByRole('button', {name: 'Set default'}));
+    await waitFor(() => expect(client.setTrashLimit).toHaveBeenCalledWith('p', {limitBytes: 5242880}));
+    fireEvent.click(await screen.findByRole('button', {name: 'Empty'}));
+    expect(client.emptyTrash).not.toHaveBeenCalled();           // armed, not yet done
+    fireEvent.click(await screen.findByRole('button', {name: 'Confirm empty'}));
+    await waitFor(() => expect(client.emptyTrash).toHaveBeenCalledWith('p', {userId: 7}));
+  });
+
+  it('keeps the limits action for managers and out of reach of editors', async () => {
+    const client = fakeClient();
+    const Themed = withTheme(BILibrarySurface);
+    render(<Themed projectId="p" access="editor" client={client} />);
+    await screen.findByText(/Revenue/);
+    expect(action('trash_limits').status).toBe('disabled');
   });
 });

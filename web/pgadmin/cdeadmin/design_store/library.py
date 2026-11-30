@@ -27,6 +27,7 @@ from typing import Any, Iterable
 
 from .ddn_elements import inspect_ddn_text
 from .identifiers import uuid7
+from .library_trash import check_quota, design_bytes
 from .service import (
     DesignStore,
     DesignStoreConflict,
@@ -275,6 +276,10 @@ class LibraryService:
                         'SELECT trashed_at FROM library_collection WHERE id = ?', (i,)
                     ).fetchone()['trashed_at'] is None
                 ]
+                held = [r['design_id'] for cid in ids for r in conn.execute(
+                    'SELECT design_id FROM library_item WHERE collection_id = ? '
+                    'AND trashed_at IS NULL', (cid,)).fetchall()]
+                check_quota(conn, row['project_id'], actor, design_bytes(conn, held))
                 items = 0
                 for cid in ids:
                     conn.execute(
@@ -452,7 +457,7 @@ class LibraryService:
         sql = (
             'SELECT d.id, d.kind, d.key, d.title, d.head_version, d.active_version, '
             'd.updated_at, i.collection_id, COALESCE(i.pinned, 0) AS pinned, '
-            'i.trashed_at, i.trashed_from '
+            'i.trashed_at, i.trashed_by, i.trashed_from '
             'FROM design d LEFT JOIN library_item i ON i.design_id = d.id '
             'WHERE d.project_id = ?'
         )
@@ -498,6 +503,8 @@ class LibraryService:
                         'WHERE d.project_id = ? AND b.user_id = ?',
                         (project_id, user_id)).fetchall()}
                 for row in rows:
+                    if trashed:
+                        row['bytes'] = design_bytes(conn, [row['id']])
                     row['tags'] = tags.get(row['id'], [])
                     row['bookmarked'] = row['id'] in marked
                 return rows
@@ -571,6 +578,8 @@ class LibraryService:
                 ).fetchone()
                 if item is not None and item['trashed_at']:
                     raise DesignStoreConflict('The item is already in the trash')
+                check_quota(conn, design['project_id'], actor,
+                            design_bytes(conn, [design_id]))
                 conn.upsert(
                     'library_item',
                     {'design_id': design_id},

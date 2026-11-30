@@ -543,4 +543,17 @@ describe('BrowserComponent DDN designer open-event wiring', () => {
       u4();
     });
   });
+  it('opens a BI design through the supplied tab opener, like a data view, instead of the dock', () => {
+    const ensureHost = jest.fn();
+    const openBI = jest.fn();
+    const unbind = bindDesignerOpenEvents(ensureHost, jest.fn(), window, {bi: openBI});
+    try {
+      openBIDesign('proj-a', {id: 'q-1', kind: 'question', title: 'Revenue'});
+      expect(openBI).toHaveBeenCalledWith(
+        {projectId: 'proj-a', designId: 'q-1', kind: 'question', title: 'Revenue'});
+      expect(ensureHost).not.toHaveBeenCalled();
+    } finally {
+      unbind();
+    }
+  });
 });

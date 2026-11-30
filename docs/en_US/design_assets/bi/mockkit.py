@@ -3,6 +3,9 @@
 Mockups are static HTML with fixture data. They show layout, regions, controls and wording for review; they are not
 runtime code and do not establish that any function works. Icons are simple stand-ins drawn here; the real icons
 come from the application registry (each control carries the registry key it would use in its tooltip).
+
+Licence: the stand-in glyphs below were drawn for this project and are under the PostgreSQL Licence, like everything
+created for it. They are not the proposed production icons, which have not been created.
 """
 import html
 

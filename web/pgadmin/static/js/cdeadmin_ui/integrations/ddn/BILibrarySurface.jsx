@@ -33,8 +33,8 @@ import {ProjectAssetClient} from '../../projects/ProjectAssetClient';
 import {LibraryClient} from './libraryClient';
 import {DesignStoreClient} from './sharedDesignLibrary';
 import {
-  COLUMNS, DEFAULT_COLUMNS, ITEM_KINDS, SORTS, breadcrumb, findNode, flattenTree, moveTargets, statusPills,
-  visibleItems,
+  COLUMNS, DEFAULT_COLUMNS, breadcrumb, findNode, flattenTree, formatBytes, moveTargets,
+  statusPills, visibleItems,
 } from './libraryModel';
 import {openBIDesign, requestBIDesignCreate} from './BIDesignsNavigator';
 import {buildLibraryTiB} from './libraryTib';
@@ -78,6 +78,7 @@ export function BILibrarySurface({
   const [tree, setTree] = useState([]);
   const [items, setItems] = useState([]);
   const [trashedCollections, setTrashedCollections] = useState([]);
+  const [trashUsage, setTrashUsage] = useState(null);
   const [selectedCollection, setSelectedCollection] = useState(ALL);
   const [selectedItems, setSelectedItems] = useState([]);
   const [selectedTrashed, setSelectedTrashed] = useState('');
@@ -109,9 +110,11 @@ export function BILibrarySurface({
     try {
       const query = {trashed: trashView};
       if(selectedCollection !== ALL) query.collection = selectedCollection || null;
-      const [nextTree, nextItems, all] = await Promise.all([
+      const [nextTree, nextItems, all, usage] = await Promise.all([
         client.tree(projectId), client.items(projectId, query),
-        trashView ? client.collections(projectId, {includeTrashed: true}) : Promise.resolve([])]);
+        trashView ? client.collections(projectId, {includeTrashed: true}) : Promise.resolve([]),
+        client.trashUsage(projectId)]);
+      setTrashUsage(usage?.mine ?? null);
       setTree(nextTree || []);
       setItems(nextItems || []);
       setTrashedCollections((all || []).filter((c) => c.trashed_at));
@@ -176,6 +179,7 @@ export function BILibrarySurface({
         Promise.all(chosen.map((item) => client.place(projectId, item.id, d.destination || null))));
     }
     if(d.type === 'tag') return run(() => Promise.all(chosen.map((item) => client.tag(projectId, item.id, d.tag))));
+    if(d.type === 'empty') return run(() => client.emptyTrash(projectId));
     if(d.type === 'delete-item') return run(() => client.deleteItem(projectId, chosen[0].id, d.confirm));
     if(d.type === 'delete-collection') {
       return run(() => client.deleteCollection(projectId, trashedCollection.id, d.confirm));
@@ -184,13 +188,32 @@ export function BILibrarySurface({
   };
 
   const confirmTarget = dialog?.type === 'delete-item' ? chosen[0]?.title :
-    dialog?.type === 'delete-collection' ? trashedCollection?.name : '';
-  const typedDelete = dialog?.type === 'delete-item' || dialog?.type === 'delete-collection';
+    dialog?.type === 'delete-collection' ? trashedCollection?.name : dialog?.type === 'empty' ? 'EMPTY' : '';
+  const typedDelete = ['delete-item', 'delete-collection', 'empty'].includes(dialog?.type);
   const moveOptions = dialog?.type === 'move' ? [
     {value: ROOT, label: 'Library root'},
     ...(dialog.target === 'collection' ? moveTargets(tree, collection.id) : rows)
       .map((r) => ({value: r.id, label: `${'  '.repeat(r.depth)}${r.name}`})),
   ] : [];
+
+  const MIB = 1024 * 1024;
+  const loadLimits = async (reset = false) => {
+    const data = await client.trashUsage(projectId, {all: true});
+    setDialog((cur) => ({
+      type: 'limits', defaultMb: '', userMb: {}, ...(!reset && cur?.type === 'limits' ? cur : {}),
+      users: data.users || [], armed: '',
+    }));
+  };
+  const openLimits = async () => {
+    setDialogError('');
+    try { await loadLimits(true); } catch(err) { setError(err.message); }
+  };
+  const limitAction = async (fn) => {
+    setBusy(true);
+    setDialogError('');
+    try { await fn(); await loadLimits(); await refresh(); } catch(err) { setDialogError(err.message); } finally { setBusy(false); }
+  };
+  const mbToBytes = (mb) => Math.round(Number(mb) * MIB);
 
   const onNew = (value) => {
     if(value === 'collection') setDialog({type: 'create', name: '', description: ''});
@@ -202,7 +225,7 @@ export function BILibrarySurface({
     else if(id.startsWith('tag:')) setTagFilter((cur) => cur === id.slice(4) ? '' : id.slice(4));
   };
   const pills = statusPills({path, count: shown.length, selected: selectedItems.length, sort,
-    kinds: kind ? [kind] : [], trashed: trashView});
+    kinds: kind ? [kind] : [], trashed: trashView, trashUsage});
 
   // The Library and View tabs: rebuilt from current state and registered with the shell.
   const handlersRef = useRef({});
@@ -221,6 +244,8 @@ export function BILibrarySurface({
     restore: () => (chosen.length ?
       eachChosen((item) => client.restore(projectId, item.id)) :
       run(() => client.restoreCollection(projectId, trashedCollection.id), false)),
+    emptyTrash: () => setDialog({type: 'empty', confirm: ''}),
+    trashLimits: () => openLimits(),
     deletePermanently: () => setDialog({type: chosen.length ? 'delete-item' : 'delete-collection', confirm: ''}),
     importBundle: () => onImport(),
     exportChosen,
@@ -233,6 +258,7 @@ export function BILibrarySurface({
     canEdit, canDelete, trashView, presentation, searchOpen, showProperties, sort, kind, tag: tagFilter,
     bookmarkedOnly, allTags, filtersActive, hasCollection: !!collection,
     hasTrashedCollection: !!trashedCollection, chosenCount: chosen.length,
+    hasOwnTrash: !!(trashUsage && (trashUsage.items || trashUsage.collections)),
   };
   const tibKey = JSON.stringify(tibState);
   useEffect(() => {
@@ -246,13 +272,13 @@ export function BILibrarySurface({
       renderStatus: () => <span aria-label="Status">{statusText}</span>,
     });
   // tibKey stands for tibState, which is rebuilt on every render.
-  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [instId, tibKey, statusText]);
 
   const cell = (item, id) => ({
     title: `${item.pinned ? '★ ' : ''}${item.bookmarked ? '⚐ ' : ''}${item.title}`,
     kind: item.kind, tags: (item.tags || []).join(', '), version: `v${item.head_version}`,
     updated: String(item.updated_at || '').slice(0, 10),
+    size: item.bytes === undefined ? '' : formatBytes(item.bytes),
   })[id];
 
   return (
@@ -365,17 +391,17 @@ export function BILibrarySurface({
       <Dialog open={!!dialog}
         title={{create: 'New collection', rename: 'Rename collection', move: 'Move to', tag: 'Tags',
           columns: 'Visible columns', 'delete-item': 'Delete permanently',
-          'delete-collection': 'Delete permanently'}[dialog?.type] || ''}
-        size="small" busy={busy} validationError={dialogError}
-        onClose={() => !busy && setDialog(null)} defaultAction={dialog?.type === 'columns' ? () => setDialog(null) : submit}
-        actions={dialog?.type === 'columns' ? (
+          'delete-collection': 'Delete permanently', empty: 'Empty trash', limits: 'Trash limits'}[dialog?.type] || ''}
+        size={dialog?.type === 'limits' ? 'medium' : 'small'} busy={busy} validationError={dialogError}
+        onClose={() => !busy && setDialog(null)} defaultAction={['columns', 'limits'].includes(dialog?.type) ? () => setDialog(null) : submit}
+        actions={['columns', 'limits'].includes(dialog?.type) ? (
           <Button intent="primary" onClick={() => setDialog(null)}>Close</Button>
         ) : (
           <>
             <Button disabled={busy} onClick={() => setDialog(null)}>Cancel</Button>
             <Button intent={typedDelete ? 'danger' : 'primary'} loading={busy}
               disabled={typedDelete && dialog.confirm !== confirmTarget}
-              onClick={submit}>{typedDelete ? 'Delete permanently' : 'OK'}</Button>
+              onClick={submit}>{dialog?.type === 'empty' ? 'Empty trash' : typedDelete ? 'Delete permanently' : 'OK'}</Button>
           </>
         )}>
         {dialog && (
@@ -400,12 +426,55 @@ export function BILibrarySurface({
               <Checkbox key={c.id} label={c.label} checked={columns.includes(c.id)} disabled={c.locked}
                 onChange={(on) => setColumns((cur) => on ? [...cur, c.id] : cur.filter((x) => x !== c.id))} />
             ))}
+            {dialog.type === 'limits' && (
+              <Stack gap="standard">
+                <span>Allowance is the size of the saved designs a user has in the trash. Over the limit, trashing is refused; nothing is deleted automatically.</span>
+                {access === 'owner' && (
+                  <Box sx={{display: 'flex', gap: 1, alignItems: 'flex-end'}}>
+                    <TextField label="Project default (MB)" value={dialog.defaultMb}
+                      onChange={(e) => field('defaultMb', e.target.value)} />
+                    <Button disabled={busy || !(Number(dialog.defaultMb) >= 0) || dialog.defaultMb === ''}
+                      onClick={() => limitAction(() => client.setTrashLimit(projectId,
+                        {limitBytes: mbToBytes(dialog.defaultMb)}))}>Set default</Button>
+                    <Button disabled={busy} onClick={() => limitAction(() => client.setTrashLimit(projectId, {}))}>
+                      Reset default</Button>
+                  </Box>
+                )}
+                {!dialog.users.length && <span>Nobody has anything in the trash.</span>}
+                {dialog.users.map((u) => (
+                  <Box key={u.user_id} role="group" aria-label={`User ${u.user_id}`}
+                    sx={{display: 'flex', gap: 1, alignItems: 'flex-end', flexWrap: 'wrap'}}>
+                    <span style={{minWidth: 220}}>User {u.user_id}: {formatBytes(u.used_bytes)} of {formatBytes(u.limit_bytes)}
+                      {' '}({u.items} item(s), {u.collections} collection(s))</span>
+                    {access === 'owner' && (
+                      <>
+                        <TextField label="Limit (MB)" value={dialog.userMb[u.user_id] ?? ''}
+                          onChange={(e) => field('userMb', {...dialog.userMb, [u.user_id]: e.target.value})} />
+                        <Button disabled={busy || (dialog.userMb[u.user_id] ?? '') === '' ||
+                          !(Number(dialog.userMb[u.user_id]) >= 0)}
+                        onClick={() => limitAction(() => client.setTrashLimit(projectId,
+                          {userId: u.user_id, limitBytes: mbToBytes(dialog.userMb[u.user_id])}))}>
+                          Set limit</Button>
+                      </>
+                    )}
+                    <Button intent={dialog.armed === u.user_id ? 'danger' : undefined}
+                      disabled={busy || !(u.items || u.collections)}
+                      onClick={() => (dialog.armed === u.user_id ?
+                        limitAction(() => client.emptyTrash(projectId, {userId: u.user_id})) :
+                        field('armed', u.user_id))}>
+                      {dialog.armed === u.user_id ? 'Confirm empty' : 'Empty'}</Button>
+                  </Box>
+                ))}
+              </Stack>
+            )}
             {typedDelete && (
               <>
                 <Banner status="warning">
                   {dialog.type === 'delete-item' ?
                     'This removes the design and all of its versions. It cannot be undone.' :
-                    'This removes the collection and what was trashed with it. It cannot be undone.'}
+                    dialog.type === 'empty' ?
+                      `This permanently deletes the ${trashUsage?.items ?? 0} item(s) and ${trashUsage?.collections ?? 0} collection(s) you trashed, freeing ${formatBytes(trashUsage?.used_bytes)}. It cannot be undone.` :
+                      'This removes the collection and what was trashed with it. It cannot be undone.'}
                 </Banner>
                 <TextField autoFocus label={`Type "${confirmTarget}" to confirm`} value={dialog.confirm}
                   onChange={(e) => field('confirm', e.target.value)} />

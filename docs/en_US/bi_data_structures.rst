@@ -49,7 +49,7 @@ migrations and is a separate project.
 2. The design store (``designs.fdb``)
 -------------------------------------
 
-Schema version 3 (adds ``library_bookmark``), created and upgraded by ``design_store/schema.py``. A store
+Schema version 4 (adds ``library_bookmark`` and ``library_trash_limit``), created and upgraded by ``design_store/schema.py``. A store
 created at an earlier version gains new tables on open; existing tables are not
 touched.
 
@@ -105,6 +105,9 @@ trash with a typed permanent delete; the hierarchy lives in the design store.
      - ``id``, ``project_id``, ``name`` (unique per project), created by and at.
    * - ``library_item_tag``
      - ``design_id``, ``tag_id`` (primary key together; both cascade).
+   * - ``library_trash_limit``
+     - ``project_id``, ``user_id`` (``0`` = project default), ``limit_bytes``,
+       ``updated_by``, ``updated_at``; primary key ``(project_id, user_id)``.
    * - ``library_bookmark``
      - ``design_id``, ``user_id`` (primary key together; cascades with the design),
        ``created_at``. A bookmark is personal: any viewer may set their own, and
@@ -126,8 +129,18 @@ Trash rules (``design_store/library.py``)
 * A restore that would create a duplicate sibling name is refused.
 * Permanent delete requires the item or collection to be in the trash already
   and the exact title or name to be typed. It cannot be undone.
-* There is no automatic purge of the trash; a retention period is an open
-  decision.
+* The trash has no timed purge. Instead each user has a trash allowance
+  (owner decision, 2026-11-29): it counts the bytes of saved design text of the
+  items that user trashed (trashing a collection charges the user who did it),
+  never the live items. A trash action that would exceed it is refused (409)
+  and nothing is deleted automatically. The user restores items to free space,
+  or empties their trash (permanent; typed ``EMPTY``). A manager may empty
+  another user's trash. The limit is the user's own limit in the project, else
+  the project default, else 256 MiB; a project owner sets either
+  (``library_trash_limit``, user ``0`` = project default). The Library's
+  "Trash limits..." dialog (managers and owners) lists each user's usage, empties
+  a user's trash (two clicks) and, for owners, sets the limits; the item table
+  has a Size column that fills in for trashed items.
 
 4. Result and refresh sets (``bi_results.fdb``)
 -----------------------------------------------
@@ -140,6 +153,14 @@ Trash rules (``design_store/library.py``)
   ``columns_json``, ``total_rows``, ``byte_size``, ``truncated``, ``state``
   (``running``, ``complete``, ``failed``, ``expired``), ``expires_at``, and the
   ``refresh_run_id`` that made it.
+* ``result_limit``: a per-user allowance (user ``0`` = the default, 256 MiB), like the
+  trash allowance (owner decision, 2026-11-29). It counts the bytes of the user's own
+  complete results (``created_by``); a result that would not fit is refused whole
+  (``ResultQuotaExceeded``) and never partly stored, and an equal result that a new
+  one replaces is not counted twice. Nothing is deleted automatically: the user
+  clears their own results (``clear_results``) to free space. Results with no owner
+  are not limited. There are no HTTP routes for results yet, so limits are set
+  through the service until those routes exist.
 * ``result_chunk``: the rows as JSON in chunks of 1,000, so a page can be read
   without loading the set.
 * ``refresh_set``: a named group of questions refreshed together; ``enabled``
@@ -201,8 +222,8 @@ The report lists them.
 
 ``design_store/library_routes.py``, registered on the design-store blueprint (so
 the same login, project access and error mapping apply). Base path
-``/cdeadmin/api/projects/<project_id>/library``. Eight routes; the pinned startup
-route count moved from 1505 to 1513.
+``/cdeadmin/api/projects/<project_id>/library``. Eleven routes; the pinned startup
+route count moved from 1505 to 1516.
 
 .. list-table::
    :header-rows: 1
@@ -238,6 +259,16 @@ route count moved from 1505 to 1513.
    * - ``DELETE items/<design_id>``
      - manager
      - Permanent delete of a trashed item; body ``confirm_title``.
+   * - ``GET trash`` (``?all=1``)
+     - viewer (``all``: manager)
+     - Your trash usage and limit; with ``all``, every user's.
+   * - ``POST trash/empty``
+     - editor (another user: manager)
+     - Permanently delete what a user trashed; body ``confirm`` = ``EMPTY``.
+   * - ``PUT trash/limit``
+     - owner
+     - Set a user's allowance (``user_id``) or the project default (omit it);
+       ``limit_bytes`` null removes the override.
    * - ``GET tags``, ``PATCH tags/<name>``, ``DELETE tags/<name>``
      - viewer / editor
      - List with item counts, rename, delete.
@@ -259,8 +290,11 @@ or unknown action is 400.
   text-field control.
 * The other BI surfaces (``bi_ui_specification.rst``).
 * Moving pgAdmin's ``cdeadmin.db`` (deferred by the owner).
-* The seed and upgrade scripts in ``tools/reference_engine_demos`` open the
-  Firebird store but have not been run end to end against their data; they also
-  write to ``cdeadmin.db``.
-* A trash retention period and a result-set policy per question.
+* The three demo scripts in ``tools/reference_engine_demos`` were run end to end
+  against scratch copies (184 projects, 610 designs). The upgrade script needed
+  a fix: Firebird enforces the keys from acceptance, dependency, deployment and
+  asset rows to saved versions, which SQLite did not, so it now sets those rows
+  aside, rewrites the versions, and puts back the rows whose version still
+  exists (counts verified identical). They still also write ``cdeadmin.db``.
+* A result-set policy per question.
 * Per-project quotas for ``bi_results.fdb``.

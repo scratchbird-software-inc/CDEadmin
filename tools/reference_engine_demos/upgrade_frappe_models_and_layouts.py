@@ -57,7 +57,9 @@ if "pgadmin" not in sys.modules:
 import generate_frappe_firebird_suite as suite_gen  # noqa: E402
 import seed_frappe_suite_projects as proj_seed  # noqa: E402
 
-from pgadmin.cdeadmin.design_store.firebird_connection import Connection, open_database  # noqa: E402
+from pgadmin.cdeadmin.design_store.firebird_connection import (  # noqa: E402
+    Connection, IntegrityError, open_database,
+)
 from pgadmin.cdeadmin.design_store.schema import apply_schema  # noqa: E402
 from pgadmin.cdeadmin.design_store import (  # noqa: E402
     apply_layout_to_ddn_text,
@@ -676,6 +678,50 @@ def _seed_analytics_project(
     )
 
 
+#: Tables that reference a saved version. SQLite did not enforce these keys, so
+#: this script rewrote versions freely; Firebird does, so the rows are set
+#: aside, versions are rewritten, and the rows whose version still exists are
+#: put back. A JSON copy is kept beside the store in case the run is cut short.
+VERSION_CHILD_TABLES = ("acceptance", "design_dependency", "target_deployment", "design_asset")
+
+
+def _set_aside_version_children(dconn, designs_db: Path) -> dict[str, list[dict[str, Any]]]:
+    saved: dict[str, list[dict[str, Any]]] = {}
+    for table in VERSION_CHILD_TABLES:
+        saved[table] = [dict(row) for row in dconn.execute(f"SELECT * FROM {table}").fetchall()]
+    backup = designs_db.with_name(designs_db.name + ".version-children.json")
+    backup.write_text(json.dumps(saved, default=str), encoding="utf-8")
+    for table in reversed(VERSION_CHILD_TABLES):
+        dconn.execute(f"DELETE FROM {table}")
+    dconn.commit()
+    return saved
+
+
+def _restore_version_children(dconn, saved: dict[str, list[dict[str, Any]]]) -> dict[str, int]:
+    live = {(r[0], r[1]) for r in dconn.execute("SELECT design_id, version FROM design_version").fetchall()}
+    counts: dict[str, int] = {}
+    for table in VERSION_CHILD_TABLES:
+        restored = 0
+        for row in saved[table]:
+            owner = (row.get("design_id"), row.get("version"))
+            if "version" in row and owner not in live:
+                continue
+            if "version" not in row and row.get("design_id") not in {k[0] for k in live}:
+                continue
+            columns = list(row)
+            try:
+                dconn.execute(
+                    f"INSERT INTO {table} ({', '.join(columns)}) VALUES ({', '.join('?' for _ in columns)})",
+                    tuple(row[c] for c in columns),
+                )
+                restored += 1
+            except IntegrityError:
+                pass  # the run already recreated this row
+        counts[table] = restored
+    return counts
+
+
+
 def upgrade_all_models(
     *,
     donor_root: Path,
@@ -748,6 +794,7 @@ def upgrade_all_models(
     cconn = sqlite3.connect(config_db, timeout=60.0)
     dconn, _created = open_database(designs_db)
     apply_schema(dconn)
+    set_aside = _set_aside_version_children(dconn, designs_db)
 
     upgraded_erds = 0
     removed_sparse_parts = 0
@@ -1072,6 +1119,7 @@ def upgrade_all_models(
                 now_sql=now_sql,
             )
 
+        _restore_version_children(dconn, set_aside)
         dconn.commit()
         cconn.commit()
 

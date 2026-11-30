@@ -100,7 +100,6 @@ import {
   BIDesignerSurface,
   BIDesignsNavigator,
   BILibrarySurface,
-  BI_DESIGN_OPEN_EVENT,
   requestBIDesignCreate,
   ScreenMeshDesignerSurface,
   ScreenMeshesNavigator,
@@ -2336,7 +2335,7 @@ DesignerApplicationWorkArea.propTypes = {
   instanceId: PropTypes.string.isRequired,
   SurfaceComponent: PropTypes.elementType.isRequired,
   client: PropTypes.object.isRequired,
-  openEvent: PropTypes.string.isRequired,
+  openEvent: PropTypes.string,
   onCreate: PropTypes.func,
   emptyMessage: PropTypes.string.isRequired,
   createLabel: PropTypes.string.isRequired,
@@ -2346,7 +2345,7 @@ DesignerApplicationWorkArea.propTypes = {
 };
 
 export function bindDesignerOpenEvents(
-  ensureSurfaceHost, notifyError, targetWindow = window
+  ensureSurfaceHost, notifyError, targetWindow = window, openers = {}
 ) {
   const handlers = [
     [
@@ -2371,7 +2370,7 @@ export function bindDesignerOpenEvents(
     ],
     [
       'cdeadmin:bi-design-open',
-      (event) => ensureSurfaceHost().open('diagram.bi.designer', {
+      (event) => openers.bi ? openers.bi(event.detail) : ensureSurfaceHost().open('diagram.bi.designer', {
         toolInstanceId:
           `diagram.bi.designer:${event.detail.projectId}:${event.detail.designId}`,
         restoreRef: event.detail.designId,
@@ -3765,11 +3764,43 @@ function Layouts({browser: _browser, platform, topBarMode = 'menu'}) {
     window.addEventListener('cdeadmin:lineage-open', open);
     return () => window.removeEventListener('cdeadmin:lineage-open', open);
   }, [ensureSurfaceHost, pgAdmin]);
+  // A BI question or dashboard opens in its own tab, the way a Data Navigator
+  // data view does: one tab per design, focused again if it is already open.
+  const openBIDesignTab = useCallback((detail = {}) => {
+    const shellApi = window.__scratchrobinProjectShellRef?.current;
+    if (!shellApi?.openInlineTab || !detail.projectId || !detail.designId) return undefined;
+    const panelId = `bi-design:${detail.projectId}:${detail.designId}`;
+    if ((shellApi.instances || []).some((i) => i.instanceId === panelId)) {
+      return shellApi.focusInstance(panelId);
+    }
+    return shellApi.openInlineTab({
+      instanceId: panelId,
+      appId: 'bi-designer',
+      title: detail.title || gettext('BI Design'),
+      iconKey: detail.kind === 'dashboard' ? 'tool.bi' : 'tool.data-explorer',
+      closable: true,
+      supportsLeftDrawer: true,
+      supportsRightDrawer: true,
+      supportsTabbedIconBar: true,
+      meta: {isCustomInlineTab: true, projectId: detail.projectId, designId: detail.designId},
+      renderLeftDrawer: () => <BIDesignsNavigator client={designStoreClient} />,
+      renderWorkArea: () => (
+        <BIDesignerSurface
+          client={designStoreClient}
+          projectId={detail.projectId}
+          designId={detail.designId}
+          {...(detail.kind ? {initialKind: detail.kind} : {})}
+        />
+      ),
+      renderRightDrawer: () => <InspectorHost />,
+    });
+  }, [designStoreClient]);
   useEffect(() => bindDesignerOpenEvents(
     ensureSurfaceHost,
     (message) => pgAdmin.Browser.notifier.error(message),
-    window
-  ), [ensureSurfaceHost, pgAdmin]);
+    window,
+    {bi: openBIDesignTab}
+  ), [ensureSurfaceHost, openBIDesignTab, pgAdmin]);
   const openAsset = async (project, asset) => {
     try {
       if(asset.asset_type === NOTEBOOK_TYPE) {
@@ -4213,7 +4244,6 @@ function Layouts({browser: _browser, platform, topBarMode = 'menu'}) {
             instanceId={inst.instanceId}
             SurfaceComponent={BIDesignerSurface}
             client={designStoreClient}
-            openEvent={BI_DESIGN_OPEN_EVENT}
             onCreate={requestBIDesignCreate}
             emptyMessage={gettext(
               'Select an existing BI question or dashboard in the Left Side Drawer or create a new Draft design to begin.'

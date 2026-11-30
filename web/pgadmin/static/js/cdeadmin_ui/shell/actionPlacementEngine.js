@@ -152,7 +152,22 @@ export const CANONICAL_APPLICATION_SURFACES = Object.freeze({
         groups: [
           {id: 'create', label: 'Create', actions: ['bi-library.new', 'bi-library.new_collection']},
           {id: 'open', label: 'Open', actions: ['bi-library.open']},
+          {id: 'organise', label: 'Organise', actions: [
+            'bi-library.rename', 'bi-library.move_to', 'bi-library.duplicate', 'bi-library.pin',
+            'bi-library.bookmark', 'bi-library.tags']},
+          {id: 'trash', label: 'Trash', actions: ['bi-library.trash', 'bi-library.restore', 'bi-library.delete', 'bi-library.empty', 'bi-library.trash_limits']},
           {id: 'exchange', label: 'Exchange', actions: ['bi-library.import', 'bi-library.export']},
+        ],
+      },
+      {
+        id: 'bi-library-view',
+        label: 'View',
+        groups: [
+          {id: 'presentation', label: 'Presentation', actions: ['bi-library.presentation']},
+          {id: 'find', label: 'Find & Filter', actions: [
+            'bi-library.search', 'bi-library.filters', 'bi-library.clear_filters', 'bi-library.sort']},
+          {id: 'show', label: 'Show', actions: [
+            'bi-library.properties', 'bi-library.trash_view', 'bi-library.columns']},
         ],
       },
     ],

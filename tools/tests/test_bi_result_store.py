@@ -70,3 +70,38 @@ def test_refresh_set_members_policy_and_runs(store):
     assert store.record_run(saved['id'], state='complete', run_id=run['id'])['id'] == run['id']
     with pytest.raises(DesignStoreError):
         store.record_run(saved['id'], state='bogus')
+
+
+def test_per_user_result_allowance_blocks_and_clearing_frees(store):
+    from pgadmin.cdeadmin.design_store.result_store import ResultQuotaExceeded
+    rows = [[i, 'x' * 20] for i in range(200)]
+    small = store.store_result(design_id=uuid7(), design_version=1, params_sha256='a',
+                               columns=['i', 's'], rows=rows, created_by=1)
+    size = small['byte_size']
+    store.set_limit(user_id=None, limit_bytes=size + 100, actor_id=9)     # default allowance
+    store.set_limit(user_id=2, limit_bytes=size * 10, actor_id=9)         # one user's own
+    assert store.usage(1) == {'user_id': 1, 'used_bytes': size, 'limit_bytes': size + 100, 'results': 1}
+    with pytest.raises(ResultQuotaExceeded):                  # user 1 is full; nothing half-stored
+        store.store_result(design_id=uuid7(), design_version=1, params_sha256='b',
+                           columns=['i', 's'], rows=rows, created_by=1)
+    assert store.usage(1)['results'] == 1
+    store.store_result(design_id=uuid7(), design_version=1, params_sha256='c',
+                       columns=['i', 's'], rows=rows, created_by=2)       # user 2 has room
+    assert store.usage(2)['used_bytes'] == size
+    # an equal result replaces the user's own older one, so it is not counted twice
+    d = uuid7()
+    again1 = store.store_result(design_id=d, design_version=1, params_sha256='z',
+                                columns=['i', 's'], rows=[[1, 'y']], created_by=2)
+    store.store_result(design_id=d, design_version=1, params_sha256='z',
+                       columns=['i', 's'], rows=[[2, 'y']], created_by=2)
+    assert again1['byte_size'] > 0
+    freed = store.clear_results(user_id=1)
+    assert freed['removed'] == 1 and freed['freed_bytes'] == size
+    assert store.usage(1)['used_bytes'] == 0
+    store.set_limit(user_id=2, limit_bytes=None, actor_id=9)
+    assert store.usage(2)['limit_bytes'] == size + 100
+    with pytest.raises(DesignStoreError):
+        store.set_limit(user_id=1, limit_bytes=-1, actor_id=9)
+    # results with no owner (e.g. internal) are never limited
+    store.store_result(design_id=uuid7(), design_version=1, params_sha256='n',
+                       columns=['i', 's'], rows=rows * 5)

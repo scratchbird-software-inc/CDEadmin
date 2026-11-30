@@ -22,6 +22,7 @@ from __future__ import annotations
 from typing import Any, Callable
 
 from .library import LibraryService
+from .library_trash import TrashCan
 from .service import DesignStoreError, DesignStoreNotFound
 
 _BASE = '/cdeadmin/api/projects/<project_id>/library'
@@ -204,6 +205,44 @@ def add_library_routes(
                 design_id, confirm_title=str(data.get('confirm_title') or ''),
                 actor_id=uid)
         return invoke(run)
+
+    @api.route(f'{_BASE}/trash', methods=['GET'])
+    @login_required
+    def library_trash(project_id: str):
+        uid = guard(project_id, 'viewer')
+        everyone = request.args.get('all') in ('1', 'true')
+        if everyone:
+            guard(project_id, 'manager')
+        return invoke(lambda store, _p: {
+            'mine': TrashCan(store).usage(project_id, uid),
+            **({'users': TrashCan(store).usage_by_user(project_id)} if everyone else {}),
+        })
+
+    @api.route(f'{_BASE}/trash/empty', methods=['POST'])
+    @login_required
+    def library_trash_empty(project_id: str):
+        uid = guard(project_id, 'editor')
+        data = body()
+        target = data.get('user_id')
+        target = uid if target in (None, '') else int(target)
+        if target != uid:
+            guard(project_id, 'manager')  # a manager may empty another user's trash
+
+        def run(store, _p):
+            if data.get('confirm') != 'EMPTY':
+                raise DesignStoreError('Type EMPTY to empty the trash permanently')
+            return TrashCan(store).empty(project_id, user_id=target)
+        return invoke(run)
+
+    @api.route(f'{_BASE}/trash/limit', methods=['PUT'])
+    @login_required
+    def library_trash_limit(project_id: str):
+        uid = guard(project_id, 'owner')
+        data = body()
+        target = data.get('user_id')
+        return invoke(lambda store, _p: TrashCan(store).set_limit(
+            project_id, user_id=None if target in (None, '') else int(target),
+            limit_bytes=data.get('limit_bytes'), actor_id=uid))
 
     @api.route(f'{_BASE}/tags', methods=['GET'])
     @login_required
