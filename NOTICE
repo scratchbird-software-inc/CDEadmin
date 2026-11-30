@@ -59,3 +59,13 @@ The optional Python-3.10-or-later PostgreSQL grammar functionality uses pglast
 includes libpg_query/PostgreSQL code and separate third-party notices. Preserve
 the dependency's license and bundled notices when packaging it; the application
 license does not replace those terms. No pglast source is vendored here.
+
+sqlalchemy-firebird notice
+==========================
+
+The configuration store uses the `sqlalchemy-firebird` dialect (version 2.2),
+Copyright 2005-2023 SQLAlchemy authors and contributors, distributed under the
+MIT licence. The in-tree dialect in
+`web/pgadmin/cdeadmin/config_store/firebird_dialect.py` extends it. The MIT
+licence text and the package's AUTHORS file accompany the installed package and
+must be included in derived distributions.

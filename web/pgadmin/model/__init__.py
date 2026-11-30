@@ -467,7 +467,7 @@ class DebuggerFunctionArguments(db.Model, UserScopedMixin):
 class Process(db.Model, UserScopedMixin):
     """Define the Process table."""
     __tablename__ = 'process'
-    pid = db.Column(db.String(), nullable=False, primary_key=True)
+    pid = db.Column(db.String(255), nullable=False, primary_key=True)
     user_id = db.Column(
         db.Integer,
         db.ForeignKey(USER_ID),
@@ -493,7 +493,8 @@ class Process(db.Model, UserScopedMixin):
 class Keys(db.Model):
     """Define the keys table."""
     __tablename__ = 'keys'
-    name = db.Column(db.String(), nullable=False, primary_key=True)
+    # Bounded: an unbounded string is a BLOB on Firebird and cannot be a key.
+    name = db.Column(db.String(255), nullable=False, primary_key=True)
     value = db.Column(db.String(), nullable=False)
 
 
@@ -507,7 +508,7 @@ class QueryHistoryModel(db.Model, UserScopedMixin):
     sid = db.Column(
         db.Integer(), db.ForeignKey(SERVER_ID), nullable=False,
         primary_key=True)
-    dbname = db.Column(db.String(), nullable=False, primary_key=True)
+    dbname = db.Column(db.String(255), nullable=False, primary_key=True)
     query_info = db.Column(PgAdminDbBinaryString(), nullable=False)
     last_updated_flag = db.Column(db.String(), nullable=False)
 
@@ -844,7 +845,7 @@ class CDEProjectAsset(db.Model, UserScopedMixin):
     asset_key = db.Column(db.String(256), nullable=False)
     asset_type = db.Column(db.String(64), nullable=False)
     name = db.Column(db.String(256), nullable=False)
-    path = db.Column(db.String(1024), nullable=False)
+    path = db.Column(db.String(512), nullable=False)
     schema_name = db.Column(db.String(128), nullable=False)
     schema_version = db.Column(db.Integer(), nullable=False, default=1)
     version = db.Column(db.Integer(), nullable=False, default=0)
@@ -2117,7 +2118,7 @@ class EndpointDatabaseTarget(db.Model):
     registration_user = db.Column(db.String(255), nullable=True)
     registration_password = db.Column(db.String(), nullable=True)
     registration_credentials = db.Column(
-        db.Boolean(), nullable=False, default=False, server_default='0')
+        db.Boolean(), nullable=False, default=False, server_default=db.false())
     active = db.Column(db.Boolean(), nullable=False, default=False)
     created_at = db.Column(
         db.DateTime(), nullable=False, server_default=db.func.now()
