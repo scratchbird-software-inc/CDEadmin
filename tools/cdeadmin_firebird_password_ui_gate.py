@@ -10,7 +10,6 @@ import argparse
 import json
 import os
 from pathlib import Path
-import sqlite3
 import subprocess
 import sys
 import tempfile
@@ -29,6 +28,7 @@ from tools.cdeadmin_ui_evidence import (
     visible_named_control, wait_for_tree_item,
 )
 from selenium.webdriver.support.ui import WebDriverWait
+from tools.cdeadmin_gate_config import config_transaction  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -40,11 +40,11 @@ def browser_case(options, route, plugin, users, evidence, profile_check=None):
     with tempfile.TemporaryDirectory(prefix='owned-password-',
                                      dir=evidence) as temp:
         directory = Path(temp)
-        database = directory / 'configuration.db'
+        database = directory / 'configuration.fdb'
         _snapshot_config(options.source_config_db, database)
-        with sqlite3.connect(database) as connection:
+        with config_transaction(database) as connection:
             rows = connection.execute('''SELECT s.id, s.servergroup_id, e.id,
-                r.id FROM server s JOIN user u ON u.id=s.user_id
+                r.id FROM server s JOIN "user" u ON u.id=s.user_id
                 JOIN cde_endpoint e ON e.legacy_server_id=s.id
                 JOIN cde_endpoint_route r ON r.endpoint_id=e.id
                 WHERE u.email=? AND e.profile_id='firebird-native'
@@ -57,7 +57,7 @@ def browser_case(options, route, plugin, users, evidence, profile_check=None):
             connection.execute('UPDATE cde_endpoint_route SET configuration=? '
                                'WHERE id=?', (json.dumps(selected), route_id))
             connection.execute('''UPDATE server SET username=?, password=NULL,
-                save_password=0, host='127.0.0.1', port=? WHERE id=?''',
+                save_password = FALSE, host='127.0.0.1', port=? WHERE id=?''',
                                (users[0][0], route['port'], server))
             connection.execute('DELETE FROM cde_endpoint_database_target '
                                'WHERE endpoint_id=?', (endpoint,))
@@ -168,7 +168,7 @@ def browser_case(options, route, plugin, users, evidence, profile_check=None):
                     'password': rejected_password, 'save_password': True})
                 assert rejected['status'] == 401
                 assert rejected_password not in json.dumps(rejected)
-                with sqlite3.connect(database) as connection:
+                with config_transaction(database) as connection:
                     assert connection.execute(
                         'SELECT password, save_password FROM server '
                         'WHERE id=?', (server,)).fetchone() == (None, 0)
@@ -180,7 +180,7 @@ def browser_case(options, route, plugin, users, evidence, profile_check=None):
                 response = prompt(users[0][1], save=True)
                 assert response['status'] == 200
                 assert response['body']['data']['connected_as'] == users[0][0]
-                with sqlite3.connect(database) as connection:
+                with config_transaction(database) as connection:
                     stored = connection.execute(
                         'SELECT username, password, save_password FROM server '
                         'WHERE id=?', (server,)).fetchone()
@@ -197,7 +197,7 @@ def browser_case(options, route, plugin, users, evidence, profile_check=None):
                 confirm.click()
 
                 def disconnected(_browser):
-                    with sqlite3.connect(database) as connection:
+                    with config_transaction(database) as connection:
                         return connection.execute(
                             'SELECT verification_state FROM '
                             'cde_endpoint_runtime_identity '
@@ -211,7 +211,7 @@ def browser_case(options, route, plugin, users, evidence, profile_check=None):
                 assert response['status'] == 200
                 assert response['body']['data']['connected_as'] == users[1][0]
                 assert not response['body']['data']['uses_default_user']
-                with sqlite3.connect(database) as connection:
+                with config_transaction(database) as connection:
                     assert connection.execute(
                         'SELECT username, password, save_password FROM server '
                         'WHERE id=?', (server,)).fetchone() == stored
@@ -228,7 +228,7 @@ def browser_case(options, route, plugin, users, evidence, profile_check=None):
                 assert request('verify_endpoint', 'POST')['status'] == 401
                 response = prompt(users[0][1])
                 assert response['status'] == 200
-                with sqlite3.connect(database) as connection:
+                with config_transaction(database) as connection:
                     credentials = connection.execute(
                         'SELECT password, save_password '
                         'FROM server WHERE id=?', (server,)).fetchone()

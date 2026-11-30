@@ -10,7 +10,6 @@ rejected trusted selection, not that Windows authentication works on Linux.
 import argparse
 import json
 from pathlib import Path
-import sqlite3
 import sys
 
 from tools.cdeadmin_firebird_password_gate import run as native_run
@@ -20,6 +19,7 @@ from tools.cdeadmin_firebird_ui_form_gate import screenshot
 from tools.cdeadmin_ui_evidence import (
     invoke_context_action, visible_named_control,
 )
+from tools.cdeadmin_gate_config import config_transaction  # noqa: E402
 
 
 def native_boundary(route, users):
@@ -39,7 +39,7 @@ def check_platform(context):
         raise RuntimeError('This evidence gate requires Linux')
 
     def stored():
-        with sqlite3.connect(context.database) as connection:
+        with config_transaction(context.database) as connection:
             return json.loads(connection.execute(
                 'SELECT configuration FROM cde_endpoint_route WHERE id=?',
                 (context.route_id,)).fetchone()[0])

@@ -25,6 +25,7 @@ import tempfile
 import time
 from datetime import datetime, timezone
 from pathlib import Path
+from tools.cdeadmin_gate_config import config_transaction, snapshot  # noqa: E402
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -132,15 +133,15 @@ def _prepare_database(source, target, attached):
 
 
 def _retarget_config(database, desktop_user, target_database, attached):
-    with sqlite3.connect(database) as connection:
+    with config_transaction(database) as connection:
         rows = connection.execute(
             """
             SELECT s.id, e.id, t.id, r.id, r.configuration
               FROM server AS s
-              JOIN user AS u ON u.id = s.user_id
+              JOIN "user" AS u ON u.id = s.user_id
               JOIN cde_endpoint AS e ON e.legacy_server_id = s.id
               JOIN cde_endpoint_database_target AS t
-                ON t.endpoint_id = e.id AND t.active = 1
+                ON t.endpoint_id = e.id AND t.active = TRUE
               JOIN cde_endpoint_route AS r
                 ON r.endpoint_id = e.id AND r.priority = 0
              WHERE u.email = ? AND e.profile_id = 'sqlite-native'
@@ -173,7 +174,7 @@ def _retarget_config(database, desktop_user, target_database, attached):
         connection.execute(
             """
             UPDATE cde_endpoint_database_target
-               SET display_name = ?, database = ?, active = 1,
+               SET display_name = ?, database = ?, active = TRUE,
                    updated_at = CURRENT_TIMESTAMP
              WHERE id = ? AND endpoint_id = ?
             """,
@@ -226,10 +227,10 @@ def run(options):
         temporary_root = Path(temporary)
         data_dir = temporary_root / 'runtime'
         data_dir.mkdir()
-        config_database = data_dir / 'cdeadmin.db'
+        config_database = data_dir / 'cdeadmin.fdb'
         database = temporary_root / 'cdeadmin_sqlite_ui.sqlite'
         attached = temporary_root / 'cdeadmin_sqlite_archive.sqlite'
-        shutil.copy2(options.source_config_db, config_database)
+        snapshot(options.source_config_db, config_database)
         _prepare_database(options.source_database, database, attached)
         _retarget_config(
             config_database, options.desktop_user, database, attached

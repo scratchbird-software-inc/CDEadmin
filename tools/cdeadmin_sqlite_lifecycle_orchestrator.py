@@ -22,6 +22,7 @@ import sys
 import tempfile
 from datetime import datetime, timezone
 from pathlib import Path
+from tools.cdeadmin_gate_config import snapshot  # noqa: E402
 
 if __package__:
     from .cdeadmin_sqlite_ui_orchestrator import (
@@ -92,10 +93,10 @@ def run(options):
         temporary_root = Path(temporary)
         data_dir = temporary_root / 'runtime'
         data_dir.mkdir()
-        config_database = data_dir / 'cdeadmin.db'
+        config_database = data_dir / 'cdeadmin.fdb'
         database = temporary_root / 'cdeadmin_sqlite_ui.sqlite'
         attached = temporary_root / 'cdeadmin_sqlite_archive.sqlite'
-        shutil.copy2(options.source_config_db, config_database)
+        snapshot(options.source_config_db, config_database)
         _prepare_database(options.source_database, database, attached)
         _retarget_config(
             config_database, options.desktop_user, database, attached

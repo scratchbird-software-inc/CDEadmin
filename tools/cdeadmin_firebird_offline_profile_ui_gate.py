@@ -12,7 +12,6 @@ import os
 from pathlib import Path
 import socket
 import shutil
-import sqlite3
 import subprocess
 import sys
 import tempfile
@@ -34,13 +33,14 @@ from tools.cdeadmin_ui_evidence import (  # noqa: E402
 )
 from selenium.webdriver.common.keys import Keys  # noqa: E402
 from selenium.webdriver.support.ui import WebDriverWait  # noqa: E402
+from tools.cdeadmin_gate_config import config_transaction  # noqa: E402
 
 
 def prepare_copy(database, user, port):
-    with closing(sqlite3.connect(database)) as connection, connection:
+    with config_transaction(database) as connection:
         rows = connection.execute('''
             SELECT s.id, e.id, r.id, r.configuration
-            FROM server s JOIN user u ON u.id = s.user_id
+            FROM server s JOIN "user" u ON u.id = s.user_id
             JOIN cde_endpoint e ON e.legacy_server_id = s.id
             JOIN cde_endpoint_route r ON r.endpoint_id = e.id
             WHERE u.email = ? AND e.profile_id = 'firebird-native'
@@ -53,7 +53,7 @@ def prepare_copy(database, user, port):
         route.pop('database', None)
         route.update(host='127.0.0.1', port=port)
         connection.execute('''UPDATE server SET name = 'Offline Firebird QA',
-            host = '127.0.0.1', port = ?, password = NULL, save_password = 0
+            host = '127.0.0.1', port = ?, password = NULL, save_password = FALSE
             WHERE id = ?''', (port, server))
         connection.execute('''DELETE FROM cde_endpoint_database_target
             WHERE endpoint_id = ?''', (endpoint,))
@@ -73,7 +73,7 @@ def run(options):
     driver = process = None
     with tempfile.TemporaryDirectory(prefix='cdeadmin-offline-') as temp:
         directory = Path(temp)
-        database = directory / 'cdeadmin.db'
+        database = directory / 'cdeadmin.fdb'
         _snapshot_config(options.source_config_db, database)
         # Bound but not listening: unavailable without touching a running demo.
         log_path = evidence / 'server.log'
@@ -132,7 +132,7 @@ def run(options):
                 control.click()
 
                 def saved(_browser):
-                    with closing(sqlite3.connect(database)) as connection, connection:
+                    with config_transaction(database) as connection:
                         return connection.execute(
                             'SELECT host FROM server WHERE id = ?',
                             (server,)).fetchone() == ('127.0.0.10',)
@@ -144,7 +144,7 @@ def run(options):
                 ''')
                 if label != 'localhost':
                     raise AssertionError('Post-save server label changed')
-                with closing(sqlite3.connect(database)) as connection, connection:
+                with config_transaction(database) as connection:
                     count = connection.execute('''SELECT count(*) FROM
                         cde_endpoint_database_target WHERE endpoint_id = ?''',
                                                (endpoint,)).fetchone()[0]
@@ -176,7 +176,7 @@ def run(options):
                 remove.click()
 
                 def removed(_browser):
-                    with closing(sqlite3.connect(database)) as connection, connection:
+                    with config_transaction(database) as connection:
                         return connection.execute(
                             'SELECT id FROM server WHERE id = ?',
                             (server,)).fetchone() is None
@@ -244,7 +244,7 @@ def run(options):
                 save.click()
 
                 def registered(_browser):
-                    with closing(sqlite3.connect(database)) as connection, connection:
+                    with config_transaction(database) as connection:
                         row = connection.execute('''SELECT s.host, e.id
                             FROM server s JOIN cde_endpoint e
                             ON e.legacy_server_id = s.id

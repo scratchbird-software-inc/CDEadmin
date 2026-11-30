@@ -1,12 +1,13 @@
 """The UI oracle reads the saved endpoint without escaping its fixture."""
 
 import json
-import sqlite3
 from types import SimpleNamespace
 from unittest.mock import MagicMock, Mock
 
 import pytest
 
+from fb_config_fixture import build_config
+from tools.cdeadmin_gate_config import config_transaction
 from tools import cdeadmin_firebird_database_lifecycle_ui_gate as gate
 from pgadmin.cdeadmin.providers.form_contracts import (
     _database_contract, _DATABASE_SPECS,
@@ -15,14 +16,15 @@ from pgadmin.cdeadmin.providers.form_contracts import (
 
 @pytest.fixture
 def saved_profile(tmp_path):
-    path = tmp_path / 'owned-config.db'
-    with sqlite3.connect(path) as connection:
-        connection.executescript('''
+    path = tmp_path / 'owned-config.fdb'
+    build_config(path, '''
             CREATE TABLE cde_endpoint_route (
-              id TEXT, endpoint_id TEXT, priority INTEGER, configuration TEXT);
+              id VARCHAR(100), endpoint_id VARCHAR(100), priority INTEGER,
+              configuration VARCHAR(2000));
             CREATE TABLE cde_endpoint_database_target (
-              id TEXT, endpoint_id TEXT);
-        ''')
+              id VARCHAR(100), endpoint_id VARCHAR(100))
+    ''')
+    with config_transaction(path) as connection:
         connection.execute('INSERT INTO cde_endpoint_database_target VALUES '
                            '(?, ?)', ('owned-target', 'owned-endpoint'))
         for name, endpoint, priority, host in (

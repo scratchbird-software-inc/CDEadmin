@@ -8,7 +8,6 @@ with their native clients. Only disposable application/engine fixtures change.
 import argparse
 import json
 from pathlib import Path
-import sqlite3
 
 from tools.cdeadmin_firebird_password_gate import run as native_run
 from tools.cdeadmin_firebird_password_ui_gate import browser_case
@@ -18,11 +17,12 @@ from tools.cdeadmin_ui_evidence import (
     invoke_context_action, visible_named_control,
 )
 from selenium.webdriver.common.keys import Keys
+from tools.cdeadmin_gate_config import config_transaction  # noqa: E402
 
 
 def profile_checks(context):
     def stored():
-        with sqlite3.connect(context.database) as connection:
+        with config_transaction(context.database) as connection:
             return json.loads(connection.execute(
                 'SELECT configuration FROM cde_endpoint_route WHERE id=?',
                 (context.route_id,)).fetchone()[0])

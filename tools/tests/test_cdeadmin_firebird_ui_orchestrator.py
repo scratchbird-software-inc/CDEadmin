@@ -8,13 +8,13 @@
 ##########################################################################
 
 import json
-import shutil
-import sqlite3
 from types import SimpleNamespace
 from unittest.mock import Mock
 
 import pytest
 
+from fb_config_fixture import build_config
+from tools.cdeadmin_gate_config import config_transaction, snapshot
 from tools.cdeadmin_firebird_ui_orchestrator import gate_command
 from tools.cdeadmin_firebird_ui_completed_orchestrator import _retarget_config
 from pgadmin.cdeadmin.providers.firebird.provider import ADMINISTRATION
@@ -26,42 +26,48 @@ from tools.cdeadmin_provider_object_form_gate import (
 
 @pytest.mark.parametrize('role', [None, '', 'CDE_OWNED_DEFAULT_ROLE'])
 def test_role_retarget_changes_only_isolated_configuration(tmp_path, role):
-    source = tmp_path / 'source.db'
-    isolated = tmp_path / 'isolated.db'
-    with sqlite3.connect(source) as connection:
-        connection.executescript('''
-            CREATE TABLE user (id INTEGER, email TEXT);
-            CREATE TABLE server (id INTEGER, user_id INTEGER, name TEXT,
-                host TEXT, port INTEGER, username TEXT, role TEXT);
+    source = tmp_path / 'source.fdb'
+    isolated = tmp_path / 'isolated.fdb'
+    build_config(source, '''
+            CREATE TABLE "user" (id INTEGER, email VARCHAR(200));
+            CREATE TABLE server (id INTEGER, user_id INTEGER, name VARCHAR(200),
+                host VARCHAR(200), port INTEGER, username VARCHAR(200),
+                role VARCHAR(200));
             CREATE TABLE cde_endpoint (id INTEGER, legacy_server_id INTEGER,
-                profile_id TEXT);
+                profile_id VARCHAR(100));
             CREATE TABLE cde_endpoint_database_target (id INTEGER,
-                endpoint_id INTEGER, active INTEGER, display_name TEXT,
-                database TEXT, updated_at TEXT);
+                endpoint_id INTEGER, active BOOLEAN, display_name VARCHAR(200),
+                database VARCHAR(500), updated_at TIMESTAMP);
             CREATE TABLE cde_endpoint_route (id INTEGER, endpoint_id INTEGER,
-                priority INTEGER, configuration TEXT);
+                priority INTEGER, configuration VARCHAR(2000));
             CREATE TABLE cde_endpoint_runtime_identity (endpoint_id INTEGER,
-                verification_state TEXT, verified_runtime_family TEXT,
-                verified_runtime_version TEXT);
-            INSERT INTO user VALUES (1, 'qa@example.invalid');
+                verification_state VARCHAR(50),
+                verified_runtime_family VARCHAR(50),
+                verified_runtime_version VARCHAR(50));
+            INSERT INTO "user" VALUES (1, 'qa@example.invalid');
             INSERT INTO server VALUES (1, 1, 'original', 'original', 3050,
                 'ORIGINAL_USER', 'ORIGINAL_ROLE');
             INSERT INTO cde_endpoint VALUES (2, 1, 'firebird-native');
             INSERT INTO cde_endpoint_database_target VALUES (
-                3, 2, 1, 'original', '/data/original.fdb', NULL);
+                3, 2, TRUE, 'original', '/data/original.fdb', NULL);
             INSERT INTO cde_endpoint_runtime_identity
-                VALUES (2, NULL,NULL,NULL);
-        ''')
+                VALUES (2, NULL,NULL,NULL)
+    ''')
+    with config_transaction(source) as connection:
         connection.execute('INSERT INTO cde_endpoint_route VALUES (4,2,0,?)', (
             json.dumps({'host': 'original', 'role': 'ORIGINAL_ROLE'}),))
-    original = source.read_bytes()
-    shutil.copy2(source, isolated)
+    with config_transaction(source) as connection:
+        before = [tuple(r) for r in connection.execute(
+            'SELECT configuration FROM cde_endpoint_route')]
+    snapshot(source, isolated)
     _retarget_config(isolated, 'qa@example.invalid', '/data/owned.fdb',
                      'owned.fdb', 53051, endpoint_user='SYSDBA',
                      endpoint_role=role)
-    assert source.read_bytes() == original
+    with config_transaction(source) as connection:
+        assert [tuple(r) for r in connection.execute(
+            'SELECT configuration FROM cde_endpoint_route')] == before
     expected = 'ORIGINAL_ROLE' if role is None else role
-    with sqlite3.connect(isolated) as connection:
+    with config_transaction(isolated) as connection:
         route = json.loads(connection.execute(
             'SELECT configuration FROM cde_endpoint_route').fetchone()[0])
         assert route['role'] == expected

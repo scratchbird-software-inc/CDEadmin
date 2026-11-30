@@ -22,7 +22,6 @@ import argparse
 import hashlib
 import json
 import os
-import sqlite3
 import sys
 import traceback
 import uuid
@@ -54,6 +53,7 @@ from pgadmin.cdeadmin.endpoints import EndpointService  # noqa: E402
 from pgadmin.cdeadmin.providers.firebird.provider import (  # noqa: E402
     _route_arguments, _initialize_connection,
 )
+from tools.cdeadmin_gate_config import config_transaction  # noqa: E402
 
 
 ENGINE_ID = 'firebird'
@@ -347,7 +347,7 @@ def _rounding_capture(driver, wait, folder, evidence, *, server=False):
 
 
 def _saved_route(options, target_id):
-    with sqlite3.connect(options.config_db) as connection:
+    with config_transaction(options.config_db) as connection:
         rows = connection.execute(
             'SELECT r.id, r.priority, r.configuration '
             'FROM cde_endpoint_route r JOIN cde_endpoint_database_target t '

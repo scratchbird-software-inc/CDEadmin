@@ -255,7 +255,7 @@ def run(options):
         temporary_root = Path(temporary)
         data_dir = temporary_root / 'runtime'
         data_dir.mkdir()
-        config_database = data_dir / 'cdeadmin.db'
+        config_database = data_dir / 'cdeadmin.fdb'
         _snapshot_config(options.source_config_db, config_database)
         database_label = server_path(options.database).name
         _retarget_config(

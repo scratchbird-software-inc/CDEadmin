@@ -18,7 +18,6 @@ import json
 import os
 import shutil
 import socket
-import sqlite3
 import subprocess
 import sys
 import tempfile
@@ -27,6 +26,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 import duckdb
+from tools.cdeadmin_gate_config import config_transaction, snapshot  # noqa: E402
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -168,15 +168,15 @@ def _prepare_database(source, target, attached, import_directory):
 
 
 def _retarget_config(database, desktop_user, target_database, attached):
-    with sqlite3.connect(database) as connection:
+    with config_transaction(database) as connection:
         rows = connection.execute(
             """
             SELECT s.id, e.id, t.id, r.id, r.configuration
               FROM server AS s
-              JOIN user AS u ON u.id = s.user_id
+              JOIN "user" AS u ON u.id = s.user_id
               JOIN cde_endpoint AS e ON e.legacy_server_id = s.id
               JOIN cde_endpoint_database_target AS t
-                ON t.endpoint_id = e.id AND t.active = 1
+                ON t.endpoint_id = e.id AND t.active = TRUE
               JOIN cde_endpoint_route AS r
                 ON r.endpoint_id = e.id AND r.priority = 0
              WHERE u.email = ? AND e.profile_id = 'duckdb-native'
@@ -215,7 +215,7 @@ def _retarget_config(database, desktop_user, target_database, attached):
             """
             UPDATE cde_endpoint_database_target
                SET display_name = ?, database = ?, configuration = ?,
-                   active = 1,
+                   active = TRUE,
                    updated_at = CURRENT_TIMESTAMP
              WHERE id = ? AND endpoint_id = ?
             """,
@@ -246,17 +246,17 @@ def _retarget_config(database, desktop_user, target_database, attached):
             "SELECT id FROM preferences WHERE name = 'show_connector_duckdb'"
         ).fetchone()
         owner = connection.execute(
-            'SELECT id FROM user WHERE email = ?', (desktop_user,)
+            'SELECT id FROM "user" WHERE email = ?', (desktop_user,)
         ).fetchone()
         if connector is None or owner is None:
             raise RuntimeError('QA configuration lacks DuckDB connector visibility metadata')
         updated = connection.execute(
-            'UPDATE user_preferences SET value = ? WHERE pid = ? AND uid = ?',
+            'UPDATE user_preferences SET "value" = ? WHERE pid = ? AND uid = ?',
             ('True', connector[0], owner[0]),
         ).rowcount
         if updated == 0:
             connection.execute(
-                'INSERT INTO user_preferences (pid, uid, value) VALUES (?, ?, ?)',
+                'INSERT INTO user_preferences (pid, uid, "value") VALUES (?, ?, ?)',
                 (connector[0], owner[0], 'True'),
             )
         connection.commit()
@@ -297,12 +297,12 @@ def run(options):
         temporary_root = Path(temporary)
         data_dir = temporary_root / 'runtime'
         data_dir.mkdir()
-        config_database = data_dir / 'cdeadmin.db'
+        config_database = data_dir / 'cdeadmin.fdb'
         database = temporary_root / 'cdeadmin_duckdb_ui.duckdb'
         attached = temporary_root / 'cdeadmin_duckdb_archive.duckdb'
         import_directory = temporary_root / 'duckdb-import-fixture'
         export_directory = temporary_root / 'duckdb-browser-export'
-        shutil.copy2(options.source_config_db, config_database)
+        snapshot(options.source_config_db, config_database)
         _prepare_database(
             options.source_database, database, attached, import_directory
         )

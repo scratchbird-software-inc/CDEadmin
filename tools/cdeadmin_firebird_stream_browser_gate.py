@@ -10,7 +10,6 @@ import hashlib
 import json
 import os
 from pathlib import Path
-import sqlite3
 import subprocess
 import sys
 import tempfile
@@ -25,6 +24,7 @@ from tools.cdeadmin_firebird_recovery_browser_gate import (
     browser_binary, ensure_data_explorer, expand, complete_endpoint_prompt,
     run_local, _route_arguments,
 )
+from tools.cdeadmin_gate_config import config_transaction  # noqa: E402
 
 PICKER = '''
 window.ownedFiles = [];
@@ -108,12 +108,12 @@ def qualify(options, native, admin, route, accounts, evidence, root,
         selected['charset'] = options.attachment_charset
     with tempfile.TemporaryDirectory(prefix='fb-app-') as temporary:
         directory = Path(temporary)
-        database = directory / 'configuration.db'
+        database = directory / 'configuration.fdb'
         email, group, registrations = configuration(
             options.source_config, database, [selected])
         registration = registrations[0]
         # Keep the private fixture from discovering unrelated saved endpoints.
-        with sqlite3.connect(database) as copied:
+        with config_transaction(database) as copied:
             copied.execute('DELETE FROM server WHERE id<>?',
                            (registration['id'],))
         port = _free_port()

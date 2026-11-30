@@ -11,7 +11,6 @@ import json
 import os
 from pathlib import Path
 import shutil
-import sqlite3
 import subprocess
 import sys
 import tempfile
@@ -37,6 +36,7 @@ from tools.cdeadmin_ui_evidence import (  # noqa: E402
 from selenium.webdriver.common.keys import Keys  # noqa: E402
 from selenium.webdriver.support.ui import WebDriverWait  # noqa: E402
 from selenium.common.exceptions import TimeoutException  # noqa: E402
+from tools.cdeadmin_gate_config import config_transaction  # noqa: E402
 
 
 def run(options):
@@ -47,9 +47,9 @@ def run(options):
     with tempfile.TemporaryDirectory(
             prefix='owned-embedded-ui-', dir=evidence) as temp:
         directory = Path(temp)
-        configuration = directory / 'cdeadmin.db'
+        configuration = directory / 'cdeadmin.fdb'
         _snapshot_config(options.source_config_db, configuration)
-        with sqlite3.connect(configuration) as connection:
+        with config_transaction(configuration) as connection:
             connection.execute('''DELETE FROM server WHERE id IN (
                 SELECT legacy_server_id FROM cde_endpoint
                 WHERE experience_family = 'firebird')''')
@@ -148,7 +148,7 @@ def run(options):
                 screenshot(driver, evidence / 'local-access.png')
 
                 def publication_counts():
-                    with sqlite3.connect(configuration) as connection:
+                    with config_transaction(configuration) as connection:
                         return {table: connection.execute(
                             f'SELECT count(*) FROM {table}').fetchone()[0]
                             for table in (
@@ -172,7 +172,7 @@ def run(options):
                     screenshot(driver, evidence / 'missing-runtime.png')
                     assert publication_counts() == initial_publication
                     result['failed_verification_published_nothing'] = True
-                    with sqlite3.connect(configuration) as connection:
+                    with config_transaction(configuration) as connection:
                         assert connection.execute('''SELECT count(*)
                             FROM server s JOIN cde_endpoint e
                             ON e.legacy_server_id = s.id
@@ -211,7 +211,7 @@ def run(options):
                     save.click()
 
                 def verified(_browser):
-                    with sqlite3.connect(configuration) as connection:
+                    with config_transaction(configuration) as connection:
                         row = connection.execute('''SELECT e.id,
                             i.verification_state, s.password, s.save_password
                             FROM cde_endpoint e JOIN server s
@@ -346,7 +346,7 @@ def run(options):
                 save.click()
 
                 def edited(_browser):
-                    with sqlite3.connect(configuration) as connection:
+                    with config_transaction(configuration) as connection:
                         return connection.execute('''SELECT s.name
                             FROM server s JOIN cde_endpoint e
                             ON e.legacy_server_id = s.id
@@ -380,7 +380,7 @@ def run(options):
                 remove.click()
 
                 def removed(_browser):
-                    with sqlite3.connect(configuration) as connection:
+                    with config_transaction(configuration) as connection:
                         return connection.execute('''SELECT count(*)
                             FROM server s JOIN cde_endpoint e
                             ON e.legacy_server_id = s.id

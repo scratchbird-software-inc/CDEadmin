@@ -8,7 +8,6 @@ import argparse
 import hashlib
 import json
 from pathlib import Path
-import sqlite3
 
 from selenium.webdriver.common.keys import Keys
 from tools.cdeadmin_firebird_password_gate import run
@@ -17,6 +16,7 @@ from tools.cdeadmin_firebird_ui_form_gate import screenshot_form_pages
 from tools.cdeadmin_ui_evidence import (
     fill_fields, invoke_context_action, visible_named_control,
 )
+from tools.cdeadmin_gate_config import config_transaction  # noqa: E402
 
 
 def profile_checks(context):
@@ -29,7 +29,7 @@ def profile_checks(context):
             'css selector', selector) if element.is_displayed()), None)
 
     def stored():
-        with sqlite3.connect(context.database) as database:
+        with config_transaction(context.database) as database:
             return json.loads(database.execute(
                 'SELECT configuration FROM cde_endpoint_route WHERE id=?',
                 (context.route_id,)).fetchone()[0])

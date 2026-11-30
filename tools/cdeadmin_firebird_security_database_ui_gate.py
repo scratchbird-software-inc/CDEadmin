@@ -8,7 +8,6 @@ their native clients. No changes to demo engines or original user profiles.
 import argparse
 import json
 from pathlib import Path
-import sqlite3
 
 from tools.cdeadmin_firebird_service_security_gate import run
 from tools.cdeadmin_firebird_password_ui_gate import browser_case
@@ -17,6 +16,7 @@ from tools.cdeadmin_ui_evidence import (
     invoke_context_action, visible_named_control,
 )
 from selenium.webdriver.common.keys import Keys
+from tools.cdeadmin_gate_config import config_transaction  # noqa: E402
 
 
 def profile_check(context, alias):
@@ -46,7 +46,7 @@ def profile_check(context, alias):
     button.click()
 
     def saved(_browser):
-        with sqlite3.connect(context.database) as connection:
+        with config_transaction(context.database) as connection:
             route = json.loads(connection.execute(
                 'SELECT configuration FROM cde_endpoint_route WHERE id=?',
                 (context.route_id,)).fetchone()[0])

@@ -84,6 +84,16 @@ class Row:
     def get(self, key: str, default: Any = None) -> Any:
         return self[key] if key in self else default
 
+    def __eq__(self, other: object) -> bool:
+        if isinstance(other, Row):
+            return self._values == other._values
+        if isinstance(other, (tuple, list)):
+            return self._values == tuple(other)
+        return NotImplemented
+
+    def __hash__(self) -> int:
+        return hash(self._values)
+
     def __repr__(self) -> str:
         return f'Row({dict(zip(self._names, self._values))!r})'
 
@@ -227,10 +237,13 @@ class Connection:
     # -- transactions -----------------------------------------------------
 
     def commit(self) -> None:
-        self._native.commit()
+        # Nothing to commit when the last statement already ended the transaction.
+        if self._native.main_transaction.is_active():
+            self._native.commit()
 
     def rollback(self) -> None:
-        self._native.rollback()
+        if self._native.main_transaction.is_active():
+            self._native.rollback()
 
     def close(self) -> None:
         if self._closed:

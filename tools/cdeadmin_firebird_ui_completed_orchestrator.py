@@ -25,7 +25,6 @@ import hashlib
 import json
 import os
 import socket
-import sqlite3
 import subprocess
 import sys
 import tempfile
@@ -56,6 +55,7 @@ from tools.cdeadmin_firebird_ui_form_gate import (  # noqa: E402
     NORMAL_COMPLETION_ORDER,
 )
 from tools.cdeadmin_ui_evidence import browser_binary  # noqa: E402
+from tools.cdeadmin_gate_config import config_transaction, snapshot  # noqa: E402
 
 
 def arguments(argv=None):
@@ -121,35 +121,21 @@ def _wait_for_server(process, port, timeout=45.0):
 
 
 def _snapshot_config(source, destination):
-    """Copy committed SQLite state, including WAL, without writing source."""
-    descriptor = os.open(destination, os.O_CREAT | os.O_EXCL | os.O_WRONLY,
-                         0o600)
-    os.close(descriptor)
-    try:
-        from pgadmin.cdeadmin.operations.fileio import private_file
-        private_file(destination)
-        uri = source.resolve().as_uri() + '?mode=ro'
-        with closing(sqlite3.connect(uri, uri=True)) as reader:
-            with closing(sqlite3.connect(destination)) as writer:
-                reader.backup(writer)
-                if writer.execute('PRAGMA quick_check').fetchone() != ('ok',):
-                    raise RuntimeError('QA configuration snapshot is invalid')
-    except Exception:
-        destination.unlink(missing_ok=True)
-        raise
+    """Copy the committed state of the Firebird configuration store, without writing the source."""
+    return snapshot(source, destination)
 
 
 def _retarget_config(database, desktop_user, target_database, target_label,
                      firebird_port, endpoint_user=None, endpoint_role=None):
-    with closing(sqlite3.connect(database)) as connection, connection:
+    with config_transaction(database) as connection:
         row = connection.execute(
             """
             SELECT s.id, e.id, t.id, r.id, r.configuration
               FROM server AS s
-              JOIN user AS u ON u.id = s.user_id
+              JOIN "user" AS u ON u.id = s.user_id
               JOIN cde_endpoint AS e ON e.legacy_server_id = s.id
               JOIN cde_endpoint_database_target AS t
-                ON t.endpoint_id = e.id AND t.active = 1
+                ON t.endpoint_id = e.id AND t.active = TRUE
               JOIN cde_endpoint_route AS r
                 ON r.endpoint_id = e.id AND r.priority = 0
              WHERE u.email = ? AND e.profile_id = 'firebird-native'
@@ -189,7 +175,7 @@ def _retarget_config(database, desktop_user, target_database, target_label,
         connection.execute(
             """
             UPDATE cde_endpoint_database_target
-               SET display_name = ?, database = ?, active = 1,
+               SET display_name = ?, database = ?, active = TRUE,
                    updated_at = CURRENT_TIMESTAMP
              WHERE id = ? AND endpoint_id = ?
             """,
@@ -414,7 +400,7 @@ def run(options):
             temporary_root = Path(temporary)
             data_dir = temporary_root / 'runtime'
             data_dir.mkdir()
-            config_database = data_dir / 'cdeadmin.db'
+            config_database = data_dir / 'cdeadmin.fdb'
             _snapshot_config(options.source_config_db, config_database)
             _retarget_config(
                 config_database, options.desktop_user, paths['primary'],

@@ -13,7 +13,6 @@ from dataclasses import replace
 import hashlib
 import json
 from pathlib import Path
-import sqlite3
 import traceback
 from types import SimpleNamespace
 import uuid
@@ -35,6 +34,7 @@ from pgadmin.cdeadmin.core import (
 )
 from pgadmin.cdeadmin.providers.firebird.provider import FirebirdProvider
 from pgadmin.cdeadmin.sdk.relational import RelationalClientError
+from tools.cdeadmin_gate_config import config_transaction  # noqa: E402
 
 
 def registered(client):
@@ -199,7 +199,7 @@ def profile_checks(context):
     target = attached['body']['data']['active_target_id']
 
     def stored():
-        with sqlite3.connect(context.database) as db:
+        with config_transaction(context.database) as db:
             return db.execute('SELECT configuration FROM cde_endpoint_route '
                               'WHERE id=?', (context.route_id,)).fetchone()[0]
 

@@ -26,7 +26,6 @@ import os
 import secrets
 import shutil
 import socket
-import sqlite3
 import subprocess
 import sys
 import tempfile
@@ -36,6 +35,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 import mysql.connector
+from tools.cdeadmin_gate_config import config_transaction, snapshot  # noqa: E402
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -208,12 +208,12 @@ def _seed_mysql(port, password):
 
 
 def _retarget_config(database, desktop_user, mysql_port, tool_workspace):
-    with sqlite3.connect(database) as connection:
+    with config_transaction(database) as connection:
         row = connection.execute(
             """
             SELECT s.id, e.id, r.id, r.configuration
               FROM server AS s
-              JOIN user AS u ON u.id = s.user_id
+              JOIN "user" AS u ON u.id = s.user_id
               JOIN cde_endpoint AS e ON e.legacy_server_id = s.id
               JOIN cde_endpoint_route AS r
                 ON r.endpoint_id = e.id AND r.priority = 0
@@ -240,7 +240,7 @@ def _retarget_config(database, desktop_user, mysql_port, tool_workspace):
         connection.execute(
             "UPDATE server SET name = 'localhost', host = '127.0.0.1', "
             'port = ?, username = \'root\', maintenance_db = NULL, '
-            'password = NULL, save_password = 0 WHERE id = ?',
+            'password = NULL, save_password = FALSE WHERE id = ?',
             (mysql_port, server_id),
         )
         connection.execute(
@@ -253,7 +253,7 @@ def _retarget_config(database, desktop_user, mysql_port, tool_workspace):
         # are the capability locators through which verify_server installs the
         # one-run password in the process-local secret resolver.
         connection.execute(
-            'UPDATE cde_endpoint_database_target SET active = 0 '
+            'UPDATE cde_endpoint_database_target SET active = FALSE '
             'WHERE endpoint_id = ?', (endpoint_id,),
         )
         target = connection.execute(
@@ -270,7 +270,7 @@ def _retarget_config(database, desktop_user, mysql_port, tool_workspace):
         if target:
             connection.execute(
                 'UPDATE cde_endpoint_database_target SET display_name = ?, '
-                'configuration = ?, active = 1, '
+                'configuration = ?, active = TRUE, '
                 'updated_at = CURRENT_TIMESTAMP WHERE id = ?',
                 (DATABASE, configuration, target_id),
             )
@@ -278,7 +278,7 @@ def _retarget_config(database, desktop_user, mysql_port, tool_workspace):
             connection.execute(
                 'INSERT INTO cde_endpoint_database_target '
                 '(id, endpoint_id, display_name, database, configuration, '
-                'active) VALUES (?, ?, ?, ?, ?, 1)',
+                'active) VALUES (?, ?, ?, ?, ?, TRUE)',
                 (target_id, endpoint_id, DATABASE, DATABASE, configuration),
             )
         connection.execute(
@@ -351,8 +351,8 @@ def run(options):
         tool_workspace.mkdir(parents=True, exist_ok=False)
         data_dir = temporary_root / 'runtime'
         data_dir.mkdir()
-        config_database = data_dir / 'cdeadmin.db'
-        shutil.copy2(options.source_config_db, config_database)
+        config_database = data_dir / 'cdeadmin.fdb'
+        snapshot(options.source_config_db, config_database)
         try:
             _run([
                 'docker', 'run', '-d', '--rm', '--name', container,

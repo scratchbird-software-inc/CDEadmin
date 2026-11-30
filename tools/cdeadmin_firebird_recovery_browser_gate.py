@@ -12,7 +12,6 @@ import json
 import os
 from pathlib import Path
 import secrets
-import sqlite3
 import subprocess
 import sys
 import tempfile
@@ -33,19 +32,19 @@ from selenium import webdriver
 from selenium.webdriver.chrome.service import Service
 from selenium.webdriver.common.keys import Keys
 from selenium.webdriver.support.ui import WebDriverWait
+from tools.cdeadmin_gate_config import config_transaction  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 
 
 def configuration(source, target, routes):
     _snapshot_config(source, target)
-    with sqlite3.connect(target) as db:
-        db.row_factory = sqlite3.Row
+    with config_transaction(target) as db:
         original = db.execute('''
-            SELECT s.id, s.servergroup_id, e.id AS endpoint,
-            u.email FROM server s JOIN user u ON u.id=s.user_id
+            SELECT FIRST 1 s.id, s.servergroup_id, e.id AS endpoint,
+            u.email FROM server s JOIN "user" u ON u.id=s.user_id
             JOIN cde_endpoint e ON e.legacy_server_id=s.id
-            WHERE e.profile_id='firebird-native' ORDER BY s.id LIMIT 1'''
+            WHERE e.profile_id='firebird-native' ORDER BY s.id'''
                               ).fetchone()
         if original is None:
             raise ValueError('A source Firebird registration is required')
@@ -130,7 +129,7 @@ def browser_checks(options, native, admin, route, accounts, evidence, root):
             handle.commit()
     with tempfile.TemporaryDirectory(prefix='recovery-browser-') as tmp:
         directory = Path(tmp)
-        database = directory / 'configuration.db'
+        database = directory / 'configuration.fdb'
         user, group, registrations = configuration(
             options.source_config, database, routes)
         port = _free_port()

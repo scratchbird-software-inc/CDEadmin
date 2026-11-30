@@ -1,62 +1,83 @@
-"""Private, consistent configuration snapshots for Firebird live UI gates."""
+"""Private, consistent configuration snapshots for the live UI gates (Firebird store)."""
 
-import sqlite3
+import os
 import stat
-from contextlib import closing
 
 import pytest
 
-from tools.cdeadmin_firebird_ui_completed_orchestrator import _snapshot_config
+import test_cdeadmin_relational_providers  # noqa: F401
+
+pytest.importorskip('firebird.driver', reason='needs the Firebird driver')
+from pgadmin.cdeadmin.config_store.local_access import (  # noqa: E402
+    config_path, config_transaction, open_existing, snapshot)
+from pgadmin.cdeadmin.design_store.firebird_connection import open_database  # noqa: E402
 
 
-@pytest.mark.parametrize('journal', ['delete', 'wal'])
-def test_snapshot_includes_commits_but_not_pending_writes(tmp_path, journal):
-    source = tmp_path / ('source # config.db' if __import__('os').name == 'nt' else 'source ? # config.db')
-    target = tmp_path / 'snapshot.db'
-    with closing(sqlite3.connect(source)) as writer:
-        writer.execute(f'PRAGMA journal_mode={journal}')
-        writer.execute('PRAGMA wal_autocheckpoint=0')
-        writer.execute('CREATE TABLE example (value TEXT)')
-        writer.execute("INSERT INTO example VALUES ('committed')")
-        writer.commit()
-        writer.execute("INSERT INTO example VALUES ('pending')")
-        before = source.read_bytes()
-        _snapshot_config(source, target)
-        assert source.read_bytes() == before
-        from pgadmin.cdeadmin.operations.fileio import has_private_file_permissions
-        assert has_private_file_permissions(target)
-        with closing(sqlite3.connect(target)) as snapshot:
-            assert snapshot.execute('SELECT * FROM example').fetchall() == [
-                ('committed',)]
-            assert snapshot.execute('PRAGMA integrity_check').fetchone() == (
-                'ok',)
-            snapshot.execute("UPDATE example SET value='isolated'")
-            snapshot.commit()
+def _store(path):
+    connection, _ = open_database(path)
+    connection.execute('CREATE TABLE example (note VARCHAR(20))')
+    connection.commit()
+    connection.execute("INSERT INTO example VALUES ('committed')")
+    connection.commit()
+    return connection
+
+
+def test_snapshot_includes_commits_but_not_pending_writes(tmp_path):
+    source, target = tmp_path / 'source.fdb', tmp_path / 'snapshot.fdb'
+    writer = _store(source)
+    try:
+        writer.execute("INSERT INTO example VALUES ('pending')")   # not committed
+        snapshot(source, target)
+        assert stat.S_IMODE(os.stat(target).st_mode) == 0o600
+        with config_transaction(target) as copy:
+            assert [tuple(r) for r in copy.execute('SELECT note FROM example')] == [('committed',)]
+            copy.execute("UPDATE example SET note = 'isolated'")   # commits on exit
         writer.rollback()
-        assert writer.execute('SELECT * FROM example').fetchall() == [
-            ('committed',)]
+        assert [tuple(r) for r in writer.execute('SELECT note FROM example')] == [('committed',)]
+        with config_transaction(target) as copy:
+            assert [tuple(r) for r in copy.execute('SELECT note FROM example')] == [('isolated',)]
+    finally:
+        writer.close()
 
 
 def test_snapshot_does_not_create_missing_source(tmp_path):
-    source, target = tmp_path / 'missing.db', tmp_path / 'snapshot.db'
-    with pytest.raises(sqlite3.OperationalError):
-        _snapshot_config(source, target)
-    assert not source.exists()
-    assert not target.exists()
+    source, target = tmp_path / 'missing.fdb', tmp_path / 'snapshot.fdb'
+    with pytest.raises(FileNotFoundError):
+        snapshot(source, target)
+    assert not source.exists() and not target.exists()
 
 
 def test_snapshot_does_not_overwrite_existing_destination(tmp_path):
-    source, target = tmp_path / 'source.db', tmp_path / 'existing.db'
+    source, target = tmp_path / 'source.fdb', tmp_path / 'existing.fdb'
+    _store(source).close()
     target.write_bytes(b'preserve existing file')
     with pytest.raises(FileExistsError):
-        _snapshot_config(source, target)
+        snapshot(source, target)
     assert target.read_bytes() == b'preserve existing file'
 
 
 def test_snapshot_removes_invalid_partial_copy(tmp_path):
-    source, target = tmp_path / 'source.db', tmp_path / 'snapshot.db'
-    source.write_bytes(b'not a SQLite database')
-    with pytest.raises(sqlite3.DatabaseError):
-        _snapshot_config(source, target)
+    source, target = tmp_path / 'source.fdb', tmp_path / 'snapshot.fdb'
+    source.write_bytes(b'not a Firebird database')
+    with pytest.raises(Exception):
+        snapshot(source, target)
     assert not target.exists()
-    assert source.read_bytes() == b'not a SQLite database'
+    assert source.read_bytes() == b'not a Firebird database'
+
+
+def test_open_existing_never_creates_and_maps_the_old_name(tmp_path):
+    with pytest.raises(FileNotFoundError):
+        open_existing(tmp_path / 'cdeadmin.db')
+    assert not (tmp_path / 'cdeadmin.fdb').exists()
+    assert config_path(tmp_path / 'cdeadmin.db') == tmp_path / 'cdeadmin.fdb'
+
+
+def test_config_transaction_rolls_back_on_error(tmp_path):
+    source = tmp_path / 'source.fdb'
+    _store(source).close()
+    with pytest.raises(RuntimeError):
+        with config_transaction(source) as connection:
+            connection.execute("INSERT INTO example VALUES ('lost')")
+            raise RuntimeError('stop')
+    with config_transaction(source) as connection:
+        assert [tuple(r) for r in connection.execute('SELECT note FROM example')] == [('committed',)]

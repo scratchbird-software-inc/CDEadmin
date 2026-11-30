@@ -38,6 +38,7 @@ from selenium.webdriver.common.by import By
 from selenium.webdriver.common.keys import Keys
 from selenium.webdriver.support import expected_conditions as expected
 from selenium.webdriver.support.ui import WebDriverWait
+from tools.cdeadmin_gate_config import config_transaction  # noqa: E402
 
 if __package__:
     from .cdeadmin_firebird_ui_form_gate import (
@@ -394,7 +395,7 @@ def _catalog_forms(driver):
 
 
 def _target_rows(config_db):
-    with sqlite3.connect(config_db) as connection:
+    with config_transaction(config_db) as connection:
         rows = connection.execute(
             """
             SELECT t.id, t.display_name, t.database, t.configuration,
