@@ -528,7 +528,11 @@ function DataGridWidgetSvg({widget}) {
   );
 }
 
-function BiCardWidgetSvg({widget}) {
+/*
+ * A chart card of a BI document. `onSelectMark` is optional: when given, each mark (bar, point, slice, row) is a button that reports
+ * `{widgetId, label, value, index}`, and `selectedMark` (a label) keeps that mark at full strength while the others are dimmed.
+ */
+function BiCardWidgetSvg({widget, onSelectMark = null, selectedMark = ''}) {
   const {
     x,
     y,
@@ -540,6 +544,30 @@ function BiCardWidgetSvg({widget}) {
     markdown,
     rows = [],
   } = widget;
+
+  const markProps = (p, idx) => {
+    if (!onSelectMark) return {};
+    const select = (evt) => {
+      evt.stopPropagation();
+      onSelectMark({widgetId: widget.id, label: p.label, value: p.value, index: idx});
+    };
+    return {
+      role: 'button',
+      tabIndex: 0,
+      'aria-label': `${p.label}: ${p.value}`,
+      'aria-pressed': selectedMark === p.label,
+      'data-mark-label': p.label,
+      style: {cursor: 'pointer'},
+      onClick: select,
+      onKeyDown: (evt) => {
+        if (evt.key === 'Enter' || evt.key === ' ') {
+          evt.preventDefault();
+          select(evt);
+        }
+      },
+    };
+  };
+  const markOpacity = (p) => (selectedMark && selectedMark !== p.label ? 0.35 : 1);
 
   const padX = x + 18;
   const bodyY = y + 48;
@@ -648,8 +676,8 @@ function BiCardWidgetSvg({widget}) {
           strokeLinejoin="round"
         />
         {pts.map((p, idx) => (
-          <g key={idx}>
-            <circle cx={p.px} cy={p.py} r={3.5} fill="#1d4ed8" />
+          <g key={idx} opacity={markOpacity(p)} {...markProps(p, idx)}>
+            <circle cx={p.px} cy={p.py} r={onSelectMark ? 5 : 3.5} fill="#1d4ed8" />
             {idx % Math.max(1, Math.ceil(pts.length / 6)) === 0 && (
               <text
                 x={p.px}
@@ -692,6 +720,8 @@ function BiCardWidgetSvg({widget}) {
               fill={CHART_COLORS[idx % CHART_COLORS.length]}
               stroke="#ffffff"
               strokeWidth={1.5}
+              opacity={markOpacity(p)}
+              {...markProps(p, idx)}
             />
           );
         })}
@@ -724,7 +754,7 @@ function BiCardWidgetSvg({widget}) {
     content = (
       <g>
         {numericPairs.slice(0, Math.floor(bodyH / 24)).map((p, idx) => (
-          <g key={idx}>
+          <g key={idx} opacity={markOpacity(p)} {...markProps(p, idx)}>
             <line
               x1={padX}
               y1={bodyY + (idx + 1) * 24}
@@ -783,7 +813,7 @@ function BiCardWidgetSvg({widget}) {
           const bx = padX + idx * slotW + (slotW - barW) / 2;
           const by = bodyY + chartH - bh;
           return (
-            <g key={idx}>
+            <g key={idx} opacity={markOpacity(b)} {...markProps(b, idx)}>
               <rect
                 x={bx}
                 y={by}
@@ -1146,6 +1176,8 @@ export function RobinTiledCanvas({
   selectedNodeId = '',
   onSelectNode,
   onSelectEdge,
+  onSelectMark = null,
+  selectedMark = '',
   onToggleField,
   onCreateFieldJoin,
   onRemoveNode,
@@ -1669,7 +1701,7 @@ export function RobinTiledCanvas({
               return <DataGridWidgetSvg key={w.id} widget={w} />;
             }
             if (w.widget_kind === 'bi_card') {
-              return <BiCardWidgetSvg key={w.id} widget={w} />;
+              return <BiCardWidgetSvg key={w.id} widget={w} onSelectMark={onSelectMark} selectedMark={selectedMark} />;
             }
             if (w.widget_kind === 'screen_frame') {
               return <ScreenFrameWidgetSvg key={w.id} widget={w} />;
@@ -2127,6 +2159,8 @@ RobinTiledCanvas.propTypes = {
   selectedNodeId: PropTypes.string,
   onSelectNode: PropTypes.func,
   onSelectEdge: PropTypes.func,
+  onSelectMark: PropTypes.func,
+  selectedMark: PropTypes.string,
   onToggleField: PropTypes.func,
   onCreateFieldJoin: PropTypes.func,
   onRemoveNode: PropTypes.func,

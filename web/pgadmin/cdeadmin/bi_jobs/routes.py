@@ -178,7 +178,7 @@ def init_app(app) -> None:
     def display_ddn_route(job_id, name):
         """The DDN document of a display, built from its datasource's current rows."""
         def go():
-            from .display import MAX_ROWS, aggregate_rows, apply_filters, viewer_ddn
+            from .display import MAX_ROWS, aggregate_rows, apply_filters, category_of, viewer_ddn
             j = service().get(uid(), job_id)
             display = next((d for d in j['displays'] if d['name'] == name), None)
             if display is None:
@@ -192,7 +192,7 @@ def init_app(app) -> None:
                 raise BIJobError('filters must be JSON', path='filters')
             filtered = apply_filters(chosen if isinstance(chosen, dict) else {}, data['columns'], data['rows'])
             columns, rows = aggregate_rows(display.get('aggregate'), data['columns'], filtered)
-            return {'ddn_text': viewer_ddn(display, columns, rows), 'display': display,
+            return {'ddn_text': viewer_ddn(display, columns, rows), 'display': display, 'category': category_of(display, columns, rows),
                     'row_count': len(rows), 'stale': bool(data.get('stale')), 'state': data.get('state')}
         return respond(go)
 

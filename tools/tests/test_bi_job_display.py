@@ -4,7 +4,7 @@ import decimal
 
 import pytest
 
-from pgadmin.cdeadmin.bi_jobs.display import CHART_TYPES, column_types, display_ddn, normalize_display, viewer_ddn, aggregate_rows
+from pgadmin.cdeadmin.bi_jobs.display import CHART_TYPES, column_types, display_ddn, normalize_display, viewer_ddn, aggregate_rows, category_of
 from pgadmin.cdeadmin.bi_jobs.errors import BIJobError
 from pgadmin.cdeadmin.design_store.ddn_elements import inspect_ddn_text
 
@@ -154,3 +154,24 @@ def test_without_a_group_column_the_whole_datasource_is_reduced_to_one_value():
     assert d['aggregate'] == {'function': 'count'}
     cols, out = aggregate_rows(d['aggregate'], ['status', 'qty'], rows)
     assert viewer_ddn(d, cols, out)
+
+
+def test_a_display_chooses_what_a_click_on_its_marks_does():
+    base = {'name': 'a', 'chart_type': 'bar', 'datasources': ['orders']}
+    assert 'click' not in normalize_display(base, SOURCES)                                  # cross-filtering is the default and not stored
+    assert normalize_display(dict(base, click='highlight'), SOURCES)['click'] == 'highlight'
+    assert normalize_display(dict(base, click='none'), SOURCES)['click'] == 'none'
+    with pytest.raises(BIJobError, match='click behaviour'):
+        normalize_display(dict(base, click='drill'), SOURCES)
+
+
+def test_the_category_of_a_display_is_the_column_its_marks_stand_for():
+    cols = ['work_order_id', 'technician', 'summary', 'priority']
+    rows = [[1001, 'Ada', 'inspect', 3], [1002, 'Grace', 'seal', 2]]
+    plain = normalize_display({'name': 't', 'chart_type': 'table', 'datasources': ['orders']}, SOURCES)
+    assert category_of(plain, cols, rows) == 'technician'                                    # the first text column leads the card
+    mapped = normalize_display({'name': 'm', 'chart_type': 'bar', 'datasources': ['orders'], 'mapping': {'x': 'summary', 'y': 'priority'}}, SOURCES)
+    assert category_of(mapped, cols, rows) == 'summary'
+    grouped = normalize_display({'name': 'g', 'chart_type': 'bar', 'datasources': ['orders'], 'aggregate': {'group_by': 'technician', 'function': 'count'}}, SOURCES)
+    assert category_of(grouped, ['technician', 'count'], [['Ada', 1], ['Grace', 1]]) == 'technician'
+    assert category_of(plain, ['_locally_edited'], []) is None and category_of(plain, [], []) is None

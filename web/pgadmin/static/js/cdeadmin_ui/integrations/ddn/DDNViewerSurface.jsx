@@ -86,6 +86,8 @@ export function DDNViewerSurface(props) {
     liveData,
     selectedNodeId = '',
     onSelectNode,
+    onSelectMark,
+    selectedMark = '',
     editable = false,
     onPinNode,
   } = props;
@@ -611,6 +613,8 @@ export function DDNViewerSurface(props) {
             onRequestTiles={handleRequestTiles}
             selectedNodeId={selectedNodeId}
             onSelectNode={onSelectNode}
+            onSelectMark={onSelectMark}
+            selectedMark={selectedMark}
             editable={editable}
             onPinNode={onPinNode}
             canvasApiRef={canvasApiRef}
@@ -649,6 +653,8 @@ DDNViewerSurface.propTypes = {
   liveData: PropTypes.array,
   selectedNodeId: PropTypes.string,
   onSelectNode: PropTypes.func,
+  onSelectMark: PropTypes.func,
+  selectedMark: PropTypes.string,
   editable: PropTypes.bool,
   onPinNode: PropTypes.func,
   executeCommand: PropTypes.func,

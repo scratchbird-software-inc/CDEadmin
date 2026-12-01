@@ -31,6 +31,8 @@ from .datasource import reject_credentials
 from .errors import BIJobError
 
 CHART_TYPES = tuple(CHART_PROFILE_MAP)
+#: What a click on a mark of a display does on a dashboard: filter the other cards, only emphasise the mark, or nothing.
+CLICK_MODES = ('cross_filter', 'highlight', 'none')
 MAX_ROWS = 2000
 _NAME = re.compile(r'^[A-Za-z_][A-Za-z0-9_ .-]{0,119}$')
 
@@ -53,6 +55,9 @@ def normalize_display(raw: Mapping, datasource_names: Sequence[str]) -> dict:
         raise BIJobError(f'unknown datasource {sources[0]}', path='display.datasources')
     mapping = dict(raw.get('mapping') or {})
     aggregate = _normalize_aggregate(raw.get('aggregate'))
+    click = str(raw.get('click') or 'cross_filter')
+    if click not in CLICK_MODES:
+        raise BIJobError(f'click behaviour must be one of {", ".join(CLICK_MODES)}', path='display.click')
     out = {
         'id': str(raw.get('id') or ''), 'name': name, 'kind': 'chart' if chart not in ('table', 'pivot') else 'table',
         'chart_type': chart, 'datasources': sources,
@@ -62,6 +67,8 @@ def normalize_display(raw: Mapping, datasource_names: Sequence[str]) -> dict:
     }
     if aggregate:
         out['aggregate'] = aggregate
+    if click != 'cross_filter':
+        out['click'] = click
     return out
 
 
@@ -174,6 +181,36 @@ def display_ddn(display: Mapping, columns: Sequence[str], rows: Sequence[Sequenc
 VIEWER_ROWS = 24
 
 
+def _layout(display: Mapping, shown: Sequence[str], types: Sequence[str]) -> tuple[list[int], list[int], list[int]]:
+    """Which columns are dimensions and measures in a display's chart, and in what order the card reads them.
+
+    The card reads the first dimension as the category and the last measure as the value, so the mapping decides the order:
+    X leads (a dimension, even when numeric), Y closes the measures.
+    """
+    mapping = display.get('mapping') or {}
+    for key in ('x', 'y'):
+        if mapping.get(key) and mapping[key] not in shown:
+            raise BIJobError(f'column {mapping[key]} is not in the datasource', path=f'display.mapping.{key}')
+    x = shown.index(mapping['x']) if mapping.get('x') else None
+    y = shown.index(mapping['y']) if mapping.get('y') else None
+    dim_ix = ([x] if x is not None else []) + [i for i, t in enumerate(types) if t == 'text' and i != x]
+    meas_ix = [i for i, t in enumerate(types) if t == 'number' and i != x and i != y]
+    if y is not None and y not in dim_ix:
+        meas_ix.append(y)
+    return dim_ix, meas_ix, dim_ix + meas_ix
+
+
+def category_of(display: Mapping, columns: Sequence[str], rows: Sequence[Sequence[Any]]) -> str | None:
+    """The column a click on a mark of the display stands for: the first column the card reads (its category), if any."""
+    shown = [c for c in columns if not str(c).startswith('_')]
+    if not shown:
+        return None
+    keep = [i for i, c in enumerate(columns) if c in shown]
+    types = column_types(shown, [[r[i] for i in keep] for r in rows[:VIEWER_ROWS]])
+    order = _layout(display, shown, types)[2]
+    return shown[order[0]] if order else None
+
+
 def viewer_ddn(display: Mapping, columns: Sequence[str], rows: Sequence[Sequence[Any]]) -> str:
     """The document the shared DDN viewer draws for a display.
 
@@ -186,18 +223,7 @@ def viewer_ddn(display: Mapping, columns: Sequence[str], rows: Sequence[Sequence
     data_rows = [[r[i] for i in keep] for r in rows[:VIEWER_ROWS]]
     types = column_types(shown, data_rows)
     mapping = display.get('mapping') or {}
-    for key in ('x', 'y'):
-        if mapping.get(key) and mapping[key] not in shown:
-            raise BIJobError(f'column {mapping[key]} is not in the datasource', path=f'display.mapping.{key}')
-    # The card reads the first dimension as the category and the last measure as the value, so the mapping decides the order:
-    # X leads (a dimension, even when numeric), Y closes the measures.
-    x = shown.index(mapping['x']) if mapping.get('x') else None
-    y = shown.index(mapping['y']) if mapping.get('y') else None
-    dim_ix = ([x] if x is not None else []) + [i for i, t in enumerate(types) if t == 'text' and i != x]
-    meas_ix = [i for i, t in enumerate(types) if t == 'number' and i != x and i != y]
-    if y is not None and y not in dim_ix:
-        meas_ix.append(y)
-    order = dim_ix + meas_ix
+    dim_ix, meas_ix, order = _layout(display, shown, types)
     alias = re.sub(r'[^A-Za-z0-9_]', '_', display['datasources'][0]) or 'data'
     dims = [{'column': [alias, shown[i]], 'alias': shown[i]} for i in dim_ix]
     measures = [{'function': 'sum', 'column': [alias, shown[i]], 'alias': shown[i]} for i in meas_ix]

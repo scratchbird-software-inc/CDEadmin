@@ -21,7 +21,7 @@ import {Button} from '../../primitives/Button';
 import {TextField} from '../../primitives/Field';
 import {Select} from '../../primitives/Choice';
 import {Dialog} from '../../overlays/Dialog';
-import {AGGREGATE_FUNCTIONS, CHART_TYPES, displayFromState, stateFromDisplay} from './jobModel';
+import {AGGREGATE_FUNCTIONS, CHART_TYPES, CLICK_MODES, displayFromState, stateFromDisplay} from './jobModel';
 
 export function DisplayDialog({open, job, display, onSave, onClose, busy = false, error = ''}) {
   const datasources = job?.datasources || [];
@@ -58,6 +58,7 @@ export function DisplayDialog({open, job, display, onSave, onClose, busy = false
           options={datasources.map((d) => ({value: d.name, label: `${d.name} (${d.mode})`}))}
           helperText={datasources.length ? '' : gettext('Add a datasource to the job first.')} />
         <Select label={gettext('Display as')} value={s.chartType} onChange={(v) => set('chartType', v)} options={CHART_TYPES} />
+        <Select label={gettext('When a mark is clicked on a dashboard')} value={s.click || 'cross_filter'} onChange={(v) => set('click', v)} options={CLICK_MODES} />
         <Box sx={{display: 'flex', gap: 1}}>
           <Select label={gettext('Summarise with')} value={s.aggFunction}
             onChange={(v) => { set('aggFunction', v); set('x', ''); set('y', ''); if (!v) { set('groupBy', ''); set('aggValue', ''); } }}

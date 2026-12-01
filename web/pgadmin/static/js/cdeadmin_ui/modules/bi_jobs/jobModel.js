@@ -229,7 +229,7 @@ export function displayFromState(s) {
   if (s.x) mapping.x = s.x;
   if (s.y) mapping.y = s.y;
   return {id: s.id || undefined, name: s.name.trim(), title: (s.title || '').trim() || s.name.trim(), chart_type: s.chartType,
-    datasources: s.datasource ? [s.datasource] : [], mapping,
+    datasources: s.datasource ? [s.datasource] : [], mapping, ...(s.click && s.click !== 'cross_filter' ? {click: s.click} : {}),
     ...(s.aggFunction ? {aggregate: {...(s.groupBy ? {group_by: s.groupBy} : {}), function: s.aggFunction, ...(s.aggValue && s.aggFunction !== 'count' ? {value: s.aggValue} : {})}} : {})};
 }
 
@@ -241,7 +241,7 @@ export const AGGREGATE_FUNCTIONS = [
 export function stateFromDisplay(d, firstDatasource = '') {
   return {id: d?.id || '', name: d?.name || '', title: d?.title || '', chartType: d?.chart_type || 'bar',
     datasource: d?.datasources?.[0] || firstDatasource, x: d?.mapping?.x || '', y: d?.mapping?.y || '',
-    groupBy: d?.aggregate?.group_by || '', aggFunction: d?.aggregate?.function || '', aggValue: d?.aggregate?.value || ''};
+    click: d?.click || 'cross_filter', groupBy: d?.aggregate?.group_by || '', aggFunction: d?.aggregate?.function || '', aggValue: d?.aggregate?.value || ''};
 }
 
 /** Dashboard dialog state to the API form; filters are the chosen columns. */
@@ -353,4 +353,53 @@ export function stateFromJoin(ds, job) {
     .map((o) => ({...o, on: chosen.has(`${o.source}.${o.column}`), as: chosen.get(`${o.source}.${o.column}`) || o.as}));
   return {name: ds.name, description: ds.description || '', left: ds.derived.base, right: j.source, type: j.type, cardinality: j.cardinality,
     pairs: j.on.map((c) => ({left: c.left.column, right: c.right.column})), outputs};
+}
+
+export const CLICK_MODES = [
+  {value: 'cross_filter', label: gettext('Filter the other cards')}, {value: 'highlight', label: gettext('Only highlight it')},
+  {value: 'none', label: gettext('Nothing')},
+];
+
+/** Dashboard interaction state: cross filters by column (`{column: {value, source}}`) and highlighted marks by display. */
+export const NO_INTERACTION = {cross: {}, highlight: {}};
+
+/** What a click on a mark does, by the display's own setting (cross-filtering when it has none). */
+export function applyMarkClick(state, {display, column, value}) {
+  const mode = display.click || 'cross_filter';
+  const label = String(value);
+  if (mode === 'none') return state;
+  if (mode === 'highlight') {
+    const highlight = {...state.highlight};
+    if (highlight[display.name] === label) delete highlight[display.name]; else highlight[display.name] = label;
+    return {...state, highlight};
+  }
+  if (!column) return state;
+  const cross = {...state.cross};
+  if (cross[column] && cross[column].value === label && cross[column].source === display.name) delete cross[column];
+  else cross[column] = {value: label, source: display.name};
+  return {...state, cross};
+}
+
+export function removeCrossFilter(state, column) {
+  const cross = {...state.cross};
+  delete cross[column];
+  return {...state, cross};
+}
+
+/** The filters a display is drawn with: the dashboard's own choices, then every cross filter except the ones its own marks made. */
+export function filtersFor(displayName, choices, state) {
+  const out = {...choices};
+  Object.entries(state.cross).forEach(([column, f]) => { if (f.source !== displayName) out[column] = [f.value]; });
+  return out;
+}
+
+/** The mark of a display to keep at full strength: its own cross filter, or the one it highlights. */
+export function selectedMarkFor(display, state) {
+  const own = Object.values(state.cross).find((f) => f.source === display.name);
+  return own ? own.value : (state.highlight[display.name] || '');
+}
+
+/** The chips under the dashboard's filter bar, one per active cross filter. */
+export function crossFilterChips(state) {
+  return Object.entries(state.cross).map(([column, f]) => ({column, value: f.value, source: f.source, text: `${column} = ${f.value}`}));
 }

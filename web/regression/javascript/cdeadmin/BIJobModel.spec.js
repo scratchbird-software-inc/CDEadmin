@@ -129,7 +129,7 @@ describe('BI job displays', () => {
     const d = displayFromState({name: ' Orders ', title: '', chartType: 'bar', datasource: 'orders', x: 'status', y: ''});
     expect(d).toEqual({id: undefined, name: 'Orders', title: 'Orders', chart_type: 'bar', datasources: ['orders'], mapping: {x: 'status'}});
     const back = stateFromDisplay({id: 'i', name: 'Orders', title: 'T', chart_type: 'line', datasources: ['orders'], mapping: {x: 'a', y: 'b'}});
-    expect(back).toEqual({id: 'i', name: 'Orders', title: 'T', chartType: 'line', datasource: 'orders', x: 'a', y: 'b', groupBy: '', aggFunction: '', aggValue: ''});
+    expect(back).toEqual({id: 'i', name: 'Orders', title: 'T', chartType: 'line', datasource: 'orders', x: 'a', y: 'b', click: 'cross_filter', groupBy: '', aggFunction: '', aggValue: ''});
     expect(stateFromDisplay(null, 'first').datasource).toBe('first');
   });
 
@@ -250,5 +250,50 @@ describe('BI job join builder model', () => {
   it('summarises a joined datasource by the state of its inputs', () => {
     expect(cacheSummary({mode: 'joined', inputs: [{name: 'a', state: 'current'}, {name: 'b', state: 'current'}]})).toMatch(/inputs current/);
     expect(cacheSummary({mode: 'joined', inputs: [{name: 'a', state: 'current'}, {name: 'b', state: 'current', stale: true}]})).toMatch(/b: stale/);
+  });
+});
+
+describe('BI dashboard interaction', () => {
+  const {NO_INTERACTION, applyMarkClick, removeCrossFilter, filtersFor, selectedMarkFor, crossFilterChips, displayFromState, stateFromDisplay} =
+    require('sources/cdeadmin_ui/modules/bi_jobs/jobModel');
+  const a = {name: 'By status'};
+  const b = {name: 'Orders', click: 'highlight'};
+  const none = {name: 'Total', click: 'none'};
+
+  it('cross-filters by default, and a second click on the same mark takes the filter off', () => {
+    let st = applyMarkClick(NO_INTERACTION, {display: a, column: 'status', value: 'open'});
+    expect(crossFilterChips(st)).toEqual([{column: 'status', value: 'open', source: 'By status', text: 'status = open'}]);
+    st = applyMarkClick(st, {display: a, column: 'status', value: 'closed'});
+    expect(st.cross.status.value).toBe('closed');
+    expect(applyMarkClick(st, {display: a, column: 'status', value: 'closed'}).cross).toEqual({});
+  });
+
+  it('draws every other card with the cross filter but not the card that made it', () => {
+    const st = applyMarkClick(NO_INTERACTION, {display: a, column: 'status', value: 'open'});
+    expect(filtersFor('Orders', {technician: ['Ada']}, st)).toEqual({technician: ['Ada'], status: ['open']});
+    expect(filtersFor('By status', {technician: ['Ada']}, st)).toEqual({technician: ['Ada']});
+    expect(selectedMarkFor(a, st)).toBe('open');
+    expect(selectedMarkFor(b, st)).toBe('');
+  });
+
+  it('only highlights, or does nothing, when the display says so', () => {
+    const st = applyMarkClick(NO_INTERACTION, {display: b, column: 'technician', value: 'Ada'});
+    expect(st.cross).toEqual({});
+    expect(selectedMarkFor(b, st)).toBe('Ada');
+    expect(selectedMarkFor(b, applyMarkClick(st, {display: b, column: 'technician', value: 'Ada'}))).toBe('');
+    expect(applyMarkClick(NO_INTERACTION, {display: none, column: 'x', value: 'y'})).toBe(NO_INTERACTION);
+  });
+
+  it('removes one chip and keeps the rest', () => {
+    let st = applyMarkClick(NO_INTERACTION, {display: a, column: 'status', value: 'open'});
+    st = applyMarkClick(st, {display: a, column: 'technician', value: 'Ada'});
+    expect(Object.keys(removeCrossFilter(st, 'status').cross)).toEqual(['technician']);
+  });
+
+  it('keeps the click setting in the display form only when it is not the default', () => {
+    expect(displayFromState({name: 'x', chartType: 'bar', datasource: 'o', click: 'cross_filter'}).click).toBeUndefined();
+    expect(displayFromState({name: 'x', chartType: 'bar', datasource: 'o', click: 'none'}).click).toBe('none');
+    expect(stateFromDisplay({name: 'x', click: 'highlight', datasources: ['o']}).click).toBe('highlight');
+    expect(stateFromDisplay({name: 'x', datasources: ['o']}).click).toBe('cross_filter');
   });
 });

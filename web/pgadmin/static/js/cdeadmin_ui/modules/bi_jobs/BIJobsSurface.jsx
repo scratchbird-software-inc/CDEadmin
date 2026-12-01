@@ -38,7 +38,7 @@ import {ExportDialog} from './ExportDialog';
 import {ConvertDialog} from './ConvertDialog';
 import {JoinDialog} from './JoinDialog';
 import {ProjectAssetClient} from '../../projects/ProjectAssetClient';
-import {downloadBundle, joinInputs, projectChoices} from './jobModel';
+import {NO_INTERACTION, applyMarkClick, crossFilterChips, downloadBundle, filtersFor, joinInputs, projectChoices, removeCrossFilter, selectedMarkFor} from './jobModel';
 import {filterChoices} from './jobModel';
 import {JOB_TYPES, buildNavigatorTree, cacheSummary, statusTone} from './jobModel';
 import {buildJobsTiB} from './jobsTib';
@@ -73,6 +73,7 @@ export function BIJobsSurface({client: supplied}) {
   const [typedFilters, setTypedFilters] = useState({});
   const [filterOptions, setFilterOptions] = useState({});
   const [projects, setProjects] = useState([]);
+  const [inter, setInter] = useState(NO_INTERACTION);
   const [error, setError] = useState('');
   const [dialog, setDialog] = useState(null);
   const [dialogError, setDialogError] = useState('');
@@ -108,7 +109,7 @@ export function BIJobsSurface({client: supplied}) {
   }, [client]);
 
   useEffect(() => { loadJobs(); }, [loadJobs]);
-  useEffect(() => { loadJob(selectedId); setSelectedDs(''); setData(null); setSelectedDisplay(''); setSelectedDashboard(''); setTypedFilters({}); }, [selectedId, loadJob]);
+  useEffect(() => { loadJob(selectedId); setSelectedDs(''); setData(null); setSelectedDisplay(''); setSelectedDashboard(''); setTypedFilters({}); setInter(NO_INTERACTION); }, [selectedId, loadJob]);
 
   const run = async (fn, {close = true} = {}) => {
     setBusy(true);
@@ -319,7 +320,7 @@ export function BIJobsSurface({client: supplied}) {
                 <Box component="table" sx={{width: '100%', borderCollapse: 'collapse'}}>
                   <thead><tr>{[gettext('Name'), gettext('Displays'), gettext('Filters')].map((h) => <th key={h} style={cell}>{h}</th>)}</tr></thead>
                   <tbody>{job.dashboards.map((b) => (
-                    <tr key={b.name} onClick={() => { setSelectedDashboard(b.name); setTypedFilters({}); }} aria-selected={selectedDashboard === b.name}
+                    <tr key={b.name} onClick={() => { setSelectedDashboard(b.name); setTypedFilters({}); setInter(NO_INTERACTION); }} aria-selected={selectedDashboard === b.name}
                       style={{cursor: 'pointer', background: selectedDashboard === b.name ? 'var(--sr-selection, #dbeafe)' : 'transparent'}}>
                       <td style={cell}><b>{b.name}</b></td><td style={cell}>{b.displays.join(', ')}</td><td style={cell}>{b.filters.map((f) => f.label).join(', ')}</td>
                     </tr>
@@ -337,11 +338,25 @@ export function BIJobsSurface({client: supplied}) {
                       ))}
                     </Box>
                   )}
+                  {crossFilterChips(inter).length > 0 && (
+                    <Box sx={{display: 'flex', gap: 1, flexWrap: 'wrap', mb: 1, alignItems: 'center'}} aria-label={gettext('Cross filters')}>
+                      {crossFilterChips(inter).map((c) => (
+                        <Box key={c.column} sx={{display: 'inline-flex', alignItems: 'center', gap: 0.5, padding: '2px 8px', borderRadius: 12, fontSize: '0.75rem',
+                          background: 'var(--sr-selection, #dbeafe)'}}>
+                          <span>{c.text}</span>
+                          <button type="button" aria-label={`${gettext('Remove')} ${c.text}`} onClick={() => setInter((cur) => removeCrossFilter(cur, c.column))}
+                            style={{border: 'none', background: 'transparent', cursor: 'pointer'}}>×</button>
+                        </Box>
+                      ))}
+                      <Button onClick={() => setInter(NO_INTERACTION)}>{gettext('Clear')}</Button>
+                    </Box>
+                  )}
                   <Box sx={{display: 'grid', gap: 1, gridTemplateColumns: `repeat(${dashboard.columns}, minmax(0, 1fr))`}}>
                     {dashboard.displays.map((n) => {
                       const shown = job.displays.find((d) => d.name === n);
                       return shown ? <DisplayView key={n} client={client} jobId={job.job_id} display={shown} refreshKey={viewKey}
-                        filters={filterChoices(typedFilters)} height={260} /> : null;
+                        filters={filtersFor(n, filterChoices(typedFilters), inter)} height={260} selectedMark={selectedMarkFor(shown, inter)}
+                        onMark={(shown.click || 'cross_filter') === 'none' ? null : (m) => setInter((cur) => applyMarkClick(cur, {display: shown, ...m}))} /> : null;
                     })}
                   </Box>
                 </Box>
