@@ -1302,6 +1302,30 @@ def _client_library_identity(module):
     }
 
 
+def _loaded_library_path(name):
+    """The file a loaded client library really is.
+
+    A library the driver found through the dynamic loader's search path is
+    named without a directory ('libfbclient.so.2'); resolving that name
+    against the working directory would name a file that does not exist, so
+    look it up among the files this process has mapped.
+    """
+    name = str(name)
+    if os.path.dirname(name):
+        return os.path.realpath(name)
+    stem = name.split('.so')[0] + '.so'
+    try:
+        with open('/proc/self/maps', encoding='utf-8') as maps:
+            for line in maps:
+                parts = line.split(None, 5)
+                path = parts[5].strip() if len(parts) == 6 else ''
+                if path.startswith('/') and os.path.basename(path).startswith(stem):
+                    return os.path.realpath(path)
+    except OSError:
+        pass
+    return os.path.realpath(name)
+
+
 def _configure_client_library(module):
     """Select the configured Firebird client before the API is initialized."""
     client_library = os.environ.get(
@@ -1314,7 +1338,7 @@ def _configure_client_library(module):
             'Configured Firebird client library was not found'
         )
     loaded = module.fbapi.has_api()
-    if loaded and os.path.realpath(
+    if loaded and _loaded_library_path(
             module.get_api().client_library_name) != os.path.realpath(
                 client_library):
         raise RelationalClientError(

@@ -43,6 +43,24 @@ function unwrap(response) {
   return response?.data?.data;
 }
 
+// A save route answers with the saved design directly, or nested under `saved`
+// (the BI routes: {saved: {design}, question}); either way the new version is
+// the one to reload. Reading only `res.design` left the session on the old head
+// version after a BI save, so the next save was refused as stale.
+export function savedVersionOf(res) {
+  const candidates = [
+    res?.design?.version?.version,
+    res?.saved?.design?.version?.version,
+    res?.saved?.version?.version,
+    res?.version?.version,
+    res?.design?.head_version,
+    res?.saved?.design?.head_version,
+    res?.head_version,
+  ];
+  const found = candidates.find((v) => Number.isInteger(v) && v > 0);
+  return found ?? null;
+}
+
 export class DesignStoreClientError extends Error {
   constructor(error) {
     const response = error?.response?.data;
@@ -1486,8 +1504,9 @@ export class SharedDDNTaskController {
       note,
       allow_conflict_note: allowConflictNote,
     });
-    await this.load({version: res.design.version.version});
-    this._emit({type: 'saved', version: res.design.version.version});
+    const savedVersion = savedVersionOf(res);
+    await this.load(savedVersion ? {version: savedVersion} : {});
+    this._emit({type: 'saved', version: savedVersion});
     return this.state();
   }
 
@@ -1779,8 +1798,9 @@ export class SharedDDNTaskController {
         note,
       }
     );
-    await this.load({version: res.design.version.version});
-    this._emit({type: 'saved', version: res.design.version.version});
+    const savedVersion = savedVersionOf(res);
+    await this.load(savedVersion ? {version: savedVersion} : {});
+    this._emit({type: 'saved', version: savedVersion});
     return res;
   }
 
@@ -1855,8 +1875,9 @@ export class SharedDDNTaskController {
       status,
       note,
     });
-    await this.load({version: res.design.version.version});
-    this._emit({type: 'saved', version: res.design.version.version});
+    const savedVersion = savedVersionOf(res);
+    await this.load(savedVersion ? {version: savedVersion} : {});
+    this._emit({type: 'saved', version: savedVersion});
     return res;
   }
 
@@ -1932,8 +1953,9 @@ export class SharedDDNTaskController {
         note,
       }
     );
-    await this.load({version: res.design.version.version});
-    this._emit({type: 'saved', version: res.design.version.version});
+    const savedVersion = savedVersionOf(res);
+    await this.load(savedVersion ? {version: savedVersion} : {});
+    this._emit({type: 'saved', version: savedVersion});
     return res;
   }
 

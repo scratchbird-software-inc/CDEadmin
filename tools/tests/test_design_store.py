@@ -781,3 +781,16 @@ def test_legacy_sqlite_file_is_refused_and_imported_beside_a_new_fdb(tmp_path):
     again.initialize()
     assert again.legacy_import_report is None  # never imported twice
     assert [t for t, _ in TABLES][0] == 'store_meta'
+
+
+def test_list_designs_accepts_several_kinds_at_once(tmp_path):
+    """The BI library asks for 'question,dashboard'; that is a list of kinds, not one kind."""
+    store = DesignStore(db_path=tmp_path / 'designs.fdb')
+    for key, kind in (('a', 'cube'), ('b', 'cube'), ('c', 'erd')):
+        store.create_design(project_id='p', key=key, kind=kind, title=key, ddn_text=SAMPLE_DDN, actor_id=10)
+    keys = lambda kind: sorted(d['key'] for d in store.list_designs(project_id='p', kind=kind))
+    assert keys('cube') == ['a', 'b']
+    assert keys('cube,erd') == ['a', 'b', 'c']
+    assert keys('erd, cube') == ['a', 'b', 'c']
+    assert keys('screen_mesh,erd') == ['c']
+    assert keys(None) == ['a', 'b', 'c']

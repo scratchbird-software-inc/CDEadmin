@@ -586,9 +586,19 @@ class DesignStore:
         if project_id is not None:
             clauses.append('d.project_id = ?')
             params.append(project_id)
-        if kind is not None:
+        kinds = (
+            [k.strip() for k in kind.split(',') if k.strip()]
+            if isinstance(kind, str) else []
+        )
+        if len(kinds) == 1:
             clauses.append('d.kind = ?')
-            params.append(kind)
+            params.append(kinds[0])
+        elif kinds:
+            # The library asks for several kinds at once ('question,dashboard').
+            clauses.append(
+                'd.kind IN (' + ', '.join('?' for _ in kinds) + ')'
+            )
+            params.extend(kinds)
         where_sql = (
             'WHERE ' + ' AND '.join(clauses) if clauses else ''
         )
