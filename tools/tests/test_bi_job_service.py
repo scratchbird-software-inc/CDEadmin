@@ -1,0 +1,208 @@
+"""BI jobs in the Firebird configuration store: lifecycle, connections, datasources, revisions, deprecation."""
+import pytest
+import test_cdeadmin_relational_providers  # noqa: F401
+
+pytest.importorskip('sqlalchemy_firebird', reason='needs the sqlalchemy-firebird dialect (requirements.txt)')
+from sqlalchemy import create_engine
+from sqlalchemy.orm import Session
+from pgadmin.model import User, db
+from pgadmin.cdeadmin.config_store.baseline import create_baseline
+from pgadmin.cdeadmin.config_store.firebird_dialect import config_store_url
+from pgadmin.cdeadmin.config_store.seed import seed_baseline
+from pgadmin.cdeadmin.bi_jobs import statuses as st
+from pgadmin.cdeadmin.bi_jobs.errors import BIJobError
+from pgadmin.cdeadmin.bi_jobs.service import BIJobService, JobConflict, JobFrozen, JobNotFound
+
+
+@pytest.fixture(scope='module')
+def folder(tmp_path_factory):
+    # Firebird fixes its lock directory for the process by the first file opened: keep every test file in one folder.
+    return tmp_path_factory.mktemp('bijobs')
+
+
+@pytest.fixture()
+def env(folder):
+    import uuid
+    eng = create_engine(config_store_url(folder / f'cfg-{uuid.uuid4().hex[:8]}.fdb'))
+    create_baseline(eng, db.metadata)
+    session = Session(eng)
+    seed_baseline(session, schema_version=62, email='a@b.co', password_hash='x')
+    session.commit()
+    other = User(email='c@d.co', username='c@d.co', password='x', active=True, auth_source='ldap')
+    session.add(other)
+    session.commit()
+    first = session.query(User).filter_by(email='a@b.co').one().id
+    purged = []
+    service = BIJobService(session, purge_cache=lambda job_id, ds: purged.append((job_id, ds['name'])))
+    yield service, first, other.id, purged
+    session.close()
+    eng.dispose()
+
+
+CONN = {'connection_ref': '7:main', 'server_id': 7, 'database_target_id': 'tgt1', 'label': 'pg-prod / sales', 'engine': 'PostgreSQL',
+        'account_name': 'sales_ro', 'database_name': 'sales'}
+DS = {'name': 'orders', 'mode': 'cached', 'connection_ref': '7:main', 'object': {'kind': 'table', 'name': 'public.orders'},
+      'columns': [{'name': 'order_id', 'primary_key': True}, {'name': 'amount'}],
+      'cache': {'refresh': {'triggers': [{'kind': 'interval', 'seconds': 900}]}}}
+
+
+def ready(service, user):
+    job = service.create(user, name='Sales overview', description='d')
+    service.set_connections(user, job['job_id'], [CONN])
+    service.set_datasource(user, job['job_id'], DS)
+    service.set_display(user, job['job_id'], {'name': 'Orders', 'kind': 'chart', 'profile': 'chart.basic@1', 'datasources': ['orders']})
+    return service.get(user, job['job_id'])
+
+
+def test_a_new_job_is_private_local_and_starts_at_wip(env):
+    service, user, other, _ = env
+    job = service.create(user, name='  Sales overview  ', tags=['weekly'])
+    assert (job['name'], job['type'], job['status'], job['revision'], job['frozen']) == ('Sales overview', 'private_local', 'WIP', 1, False)
+    assert job['tags'] == ['weekly'] and job['run_as'] == {'mode': 'current_user', 'account_ref': None}
+    with pytest.raises(BIJobError, match='needs a name'):
+        service.create(user, name=' ')
+    with pytest.raises(BIJobError, match='beta'):
+        service.create(user, name='x', type='public_common')
+    assert [j['job_id'] for j in service.list(user)] == [job['job_id']]
+    assert service.list(other) == []
+    with pytest.raises(JobNotFound):
+        service.get(other, job['job_id'])                     # a job belongs to its owner until the Common Store exists
+
+
+def test_connections_datasources_and_displays(env):
+    service, user, _, purged = env
+    job = ready(service, user)
+    assert [c['label'] for c in job['connections']] == ['pg-prod / sales']
+    assert job['datasources'][0]['name'] == 'orders' and job['datasources'][0]['cache']['refresh']['triggers'][0]['seconds'] == 900
+    assert job['displays'][0]['datasources'] == ['orders']
+    with pytest.raises(BIJobError, match='job\'s connections'):
+        service.set_datasource(user, job['job_id'], dict(DS, name='x', connection_ref='9:other'))
+    with pytest.raises(BIJobError, match='unknown datasource'):
+        service.set_display(user, job['job_id'], {'name': 'Bad', 'datasources': ['nope']})
+    with pytest.raises(BIJobError, match='datasources still use'):
+        service.set_connections(user, job['job_id'], [])
+    with pytest.raises(BIJobError, match='displays still use'):
+        service.remove_datasource(user, job['job_id'], 'orders')
+    local = {'name': 'region_groups', 'mode': 'local', 'writable': True, 'columns': [{'name': 'region', 'type': 'varchar(20)', 'primary_key': True}]}
+    after = service.set_datasource(user, job['job_id'], local)
+    assert {d['name'] for d in after['datasources']} == {'orders', 'region_groups'}
+    service.remove_datasource(user, job['job_id'], 'region_groups')
+    assert purged == [(job['job_id'], 'region_groups')]
+
+
+def test_no_credential_is_ever_stored(env):
+    service, user, _, _ = env
+    job = service.create(user, name='j')
+    with pytest.raises(BIJobError, match='never holds credentials'):
+        service.set_connections(user, job['job_id'], [dict(CONN, password='secret')])
+    with pytest.raises(BIJobError, match='never holds credentials'):
+        service.update(user, job['job_id'], {'parameters': [{'name': 'p', 'token': 'x'}]})
+    with pytest.raises(BIJobError, match='never holds credentials'):
+        service.set_display(user, job['job_id'], {'name': 'd', 'options': {'api_key': 'x'}})
+
+
+def test_optimistic_version_check(env):
+    service, user, _, _ = env
+    job = service.create(user, name='j')
+    updated = service.update(user, job['job_id'], {'description': 'new'}, expected_version=job['version'])
+    assert updated['version'] == job['version'] + 1
+    with pytest.raises(JobConflict):
+        service.update(user, job['job_id'], {'description': 'stale'}, expected_version=job['version'])
+
+
+def test_the_status_lifecycle_with_checks(env):
+    service, user, _, _ = env
+    job = ready(service, user)
+    jid = job['job_id']
+    assert service.move_status(user, jid, 'DRAFT')['status'] == 'DRAFT'
+    names = {c['name']: c for c in service.checks(user, jid)}
+    assert names['Every display resolves to a datasource']['ok'] and names['No credentials in the job file']['ok']
+    assert service.move_status(user, jid, 'PENDING')['status'] == 'PENDING'
+    assert service.move_status(user, jid, 'DRAFT')['status'] == 'DRAFT'           # sent back
+    service.move_status(user, jid, 'PENDING')
+    approved = service.move_status(user, jid, 'APPROVED')
+    assert approved['status'] == 'APPROVED' and approved['frozen'] and approved['deprecation_proposal'] is None
+    with pytest.raises(JobFrozen):
+        service.update(user, jid, {'description': 'edit'})
+    with pytest.raises(JobFrozen):
+        service.set_datasource(user, jid, dict(DS, name='more'))
+    with pytest.raises(st.StatusError):
+        service.move_status(user, jid, 'DRAFT')
+
+
+def test_a_failing_check_blocks_review(env):
+    service, user, _, _ = env
+    job = service.create(user, name='j')
+    service.set_connections(user, job['job_id'], [CONN])
+    service.set_datasource(user, job['job_id'], dict(DS, identity='as_user', account_ref='svc'))     # no project yet
+    service.move_status(user, job['job_id'], 'DRAFT')
+    with pytest.raises(st.StatusError, match='needs an attached project'):
+        service.move_status(user, job['job_id'], 'PENDING')
+    service.attach_project(user, job['job_id'], 'proj-1')
+    assert service.move_status(user, job['job_id'], 'PENDING')['status'] == 'PENDING'
+
+
+def test_a_policy_can_forbid_a_move(env):
+    service, user, _, _ = env
+    service.policy = st.DenyPolicy({'status:PENDING->APPROVED'})
+    job = ready(service, user)
+    for target in ('DRAFT', 'PENDING'):
+        service.move_status(user, job['job_id'], target)
+    with pytest.raises(st.StatusError, match='Policy'):
+        service.move_status(user, job['job_id'], 'APPROVED')
+
+
+def test_a_revision_goes_through_the_process_and_the_old_job_is_deprecated(env):
+    service, user, _, _ = env
+    job = ready(service, user)
+    jid = job['job_id']
+    for target in ('DRAFT', 'PENDING', 'APPROVED'):
+        service.move_status(user, jid, target)
+    with pytest.raises(st.StatusError, match='approved job has revisions'):
+        service.new_revision(user, service.create(user, name='other')['job_id'])
+    rev = service.new_revision(user, jid)
+    assert rev['status'] == 'WIP' and rev['revision'] == 2 and rev['revision_of'] == {'job_id': jid, 'revision': 1}
+    assert rev['job_id'] != jid and [c['label'] for c in rev['connections']] == ['pg-prod / sales'] and rev['datasources'][0]['name'] == 'orders'
+    for target in ('DRAFT', 'PENDING'):
+        service.move_status(user, rev['job_id'], target)
+    done = service.move_status(user, rev['job_id'], 'APPROVED')
+    proposal = done['deprecation_proposal']
+    assert proposal['job_id'] == jid and proposal['replacement_job_id'] == rev['job_id']
+    old = service.confirm_deprecation(user, jid, target_kind='replacement', replacement_job_id=rev['job_id'], reason='newer')
+    assert old['deprecated'] == {'target_kind': 'replacement', 'replacement_job_id': rev['job_id'], 'reason': 'newer'}
+    live = {j['job_id'] for j in service.list(user, include_deprecated=False)}
+    assert rev['job_id'] in live and jid not in live
+    with pytest.raises(JobFrozen):
+        service.delete(user, jid)                                          # approved jobs are deprecated, never deleted
+
+
+def test_archive_deprecation_and_its_rules(env):
+    service, user, _, _ = env
+    job = ready(service, user)
+    with pytest.raises(BIJobError, match='only an approved job'):
+        service.confirm_deprecation(user, job['job_id'], target_kind='archive')
+    for target in ('DRAFT', 'PENDING', 'APPROVED'):
+        service.move_status(user, job['job_id'], target)
+    assert service.confirm_deprecation(user, job['job_id'], target_kind='archive')['deprecated']['target_kind'] == 'archive'
+    with pytest.raises(st.StatusError):
+        service.confirm_deprecation(user, job['job_id'], target_kind='replacement')       # a replacement needs its job
+
+
+def test_delete_removes_a_job_its_connections_and_its_caches(env):
+    service, user, _, purged = env
+    job = ready(service, user)
+    service.delete(user, job['job_id'])
+    assert service.list(user) == [] and purged == [(job['job_id'], 'orders')]
+    with pytest.raises(JobNotFound):
+        service.get(user, job['job_id'])
+
+
+def test_run_as_and_project_link(env):
+    service, user, _, _ = env
+    job = service.create(user, name='j')
+    assert service.set_run_as(user, job['job_id'], 'as_user', 'svc-reporting')['run_as'] == {'mode': 'as_user', 'account_ref': 'svc-reporting'}
+    with pytest.raises(BIJobError, match='service account'):
+        service.set_run_as(user, job['job_id'], 'as_user')
+    assert service.set_run_as(user, job['job_id'], 'current_user')['run_as']['account_ref'] is None
+    assert service.attach_project(user, job['job_id'], 'proj-9')['project_ref'] == 'proj-9'
+    assert service.list(user, project_ref='proj-9')[0]['job_id'] == job['job_id']

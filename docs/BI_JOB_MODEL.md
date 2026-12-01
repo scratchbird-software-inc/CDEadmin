@@ -277,7 +277,22 @@ in English, so long strings and other languages are checked against the catalogs
 | Subscriptions, embeds and dashboard-server publication are separate reviewed switches | Unchanged; they attach to displays |
 | Secrets never in DDN text | Unchanged and extended to the Common Store |
 
-## 13. Phasing (proposed)
+## 13. Phasing and implementation status
+
+Implementation began 2026-12-01 after approval. Status by phase (update as work lands):
+
+| Phase | Status |
+| --- | --- |
+| 2. Storage | **Done**: `bi_jobs/` package; tables `cde_bi_job`, `cde_bi_job_connection`, `cde_bi_job_deprecation` (migration `cde_bi_jobs_v1`, schema 62, applied to the demo store); local BI database `bi_local.fdb` (`local_store.py`) |
+| 3. Connections and datasources | Datasource and cache validation done (`datasource.py`, `type_map.py`); **connection picker, datasource dialog and live preview not started** (needs the HTTP routes and the remote reader) |
+| 4. Jobs | Job service done (`service.py`: lifecycle, status workflow, revisions, deprecation, run-as, project link); **navigator, status dialog and conversion of existing questions and dashboards not started** |
+| 5. Cache engine | Engine done and tested on Firebird (`cache_engine.py`: replace and keyed refresh, snapshots, retention, size, first pull, drift, redaction, stale marker, failure policy, local tables, overlay edits); **refresh scheduling, server-event listening and the remote reader not started** |
+| 6. Displays | Not started |
+| 7. Kafka forms | Not started |
+| 8. Git, DDN import/export, project attachment | Not started |
+| 9. Beta items | Not in this stage |
+
+Original proposed order:
 
 1. Approve this specification; mock-ups of each dialog and navigator.
 2. Local BI database and configuration-store tables for jobs, connections, datasources and cache settings.

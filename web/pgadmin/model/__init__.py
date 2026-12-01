@@ -40,7 +40,9 @@ import config
 # (migration cde_user_preference_text_v1).
 # 61 (2026-11-15): cde_project.parent_project_id hierarchical project DAG
 # (migration cde_project_hierarchy_v1).
-SCHEMA_VERSION = 61
+# 62 (2026-12-01): BI jobs, their saved connections and deprecation records
+# (migration cde_bi_jobs_v1).
+SCHEMA_VERSION = 62
 
 ##########################################################################
 #
@@ -2473,3 +2475,84 @@ class UserMFA(db.Model, UserScopedMixin):
         'User',
         backref=db.backref('user', cascade=CASCADE_STR)
     )
+
+
+class BIJob(db.Model):
+    """A BI job: the user's questions, datasources and displays (docs/BI_JOB_MODEL.md).
+
+    ``model_json`` holds the normalised job (datasources, displays, parameters).  It never holds a credential or a
+    connection detail: connections are rows of ``cde_bi_job_connection`` and credentials stay in the vault.
+    """
+    __tablename__ = 'cde_bi_job'
+    __table_args__ = (
+        db.CheckConstraint(
+            "type IN ('private_local', 'private_common', 'private_shared', "
+            "'public_common')", name='ck_cde_bi_job_type'),
+        db.CheckConstraint(
+            "status IN ('WIP', 'DRAFT', 'PENDING', 'APPROVED')",
+            name='ck_cde_bi_job_status'),
+        db.Index('ix_cde_bi_job_owner', 'user_id', 'type'),
+        db.Index('ix_cde_bi_job_project', 'project_ref'),
+    )
+    id = db.Column(db.String(36), primary_key=True)
+    user_id = db.Column(
+        db.Integer, db.ForeignKey(USER_ID, ondelete='CASCADE'), nullable=False)
+    type = db.Column(db.String(16), nullable=False, default='private_local')
+    name = db.Column(db.String(256), nullable=False)
+    description = db.Column(db.Text(), nullable=False, default='')
+    status = db.Column(db.String(10), nullable=False, default='WIP')
+    revision = db.Column(db.Integer, nullable=False, default=1)
+    revision_of_job_id = db.Column(db.String(36), nullable=True)
+    revision_of_revision = db.Column(db.Integer, nullable=True)
+    project_ref = db.Column(db.String(80), nullable=True)
+    collection = db.Column(db.String(512), nullable=False, default='')
+    language = db.Column(db.String(16), nullable=False, default='en')
+    run_as_mode = db.Column(db.String(16), nullable=False,
+                            default='current_user')
+    run_as_account_ref = db.Column(db.String(80), nullable=True)
+    model_json = db.Column(db.Text(), nullable=False, default='{}')
+    created_at = db.Column(db.DateTime(), nullable=False)
+    updated_at = db.Column(db.DateTime(), nullable=False)
+    version = db.Column(db.Integer, nullable=False, default=1)
+    __mapper_args__ = {
+        'version_id_col': version,
+        'version_id_generator': False,
+    }
+
+
+class BIJobConnection(db.Model):
+    """A connection a job uses, chosen from the connections open in the Data Navigator."""
+    __tablename__ = 'cde_bi_job_connection'
+    __table_args__ = (
+        db.UniqueConstraint('job_id', 'connection_ref',
+                            name='uq_cde_bi_job_connection'),
+    )
+    id = db.Column(db.String(36), primary_key=True)
+    job_id = db.Column(
+        db.String(36), db.ForeignKey('cde_bi_job.id', ondelete='CASCADE'),
+        nullable=False)
+    connection_ref = db.Column(db.String(120), nullable=False)
+    server_id = db.Column(db.Integer, nullable=True)
+    database_target_id = db.Column(db.String(36), nullable=True)
+    label = db.Column(db.String(256), nullable=False, default='')
+    engine = db.Column(db.String(64), nullable=False, default='')
+    account_name = db.Column(db.String(128), nullable=False, default='')
+    database_name = db.Column(db.String(256), nullable=False, default='')
+
+
+class BIJobDeprecation(db.Model):
+    """The project's record that an approved job is retired (never part of the job's DDN)."""
+    __tablename__ = 'cde_bi_job_deprecation'
+    __table_args__ = (
+        db.CheckConstraint(
+            "target_kind IN ('replacement', 'archive')",
+            name='ck_cde_bi_job_deprecation_kind'),
+    )
+    job_id = db.Column(db.String(36), primary_key=True)
+    job_revision = db.Column(db.Integer, nullable=False, default=1)
+    target_kind = db.Column(db.String(16), nullable=False)
+    replacement_job_id = db.Column(db.String(36), nullable=True)
+    replacement_revision = db.Column(db.Integer, nullable=True)
+    reason = db.Column(db.String(500), nullable=False, default='')
+    confirmed_by = db.Column(db.Integer, nullable=True)
+    created_at = db.Column(db.DateTime(), nullable=False)

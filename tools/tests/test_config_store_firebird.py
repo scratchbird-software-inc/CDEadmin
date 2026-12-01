@@ -59,7 +59,7 @@ def test_baseline_creates_the_models_and_stamps_the_head_revision(tmp_path):
     try:
         head = create_baseline(eng, db.metadata)
         assert head == head_revision() and current_revision(eng) == head
-        assert head == 'cde_project_hierarchy_v1'  # update when a migration is added
+        assert head == 'cde_bi_jobs_v1'  # update when a migration is added
         with pytest.raises(RuntimeError):            # never rebuilds a store that has tables
             create_baseline(eng, db.metadata)
     finally:
@@ -285,3 +285,10 @@ def test_a_null_in_a_not_null_column_takes_the_model_default():
     from pgadmin.cdeadmin.config_store.importer import _fill_for
     assert _fill_for(db.metadata.tables['server'].c.shared) is False
     assert _fill_for(db.metadata.tables['cde_endpoint_database_target'].c.registration_credentials) is False
+
+
+def test_the_application_upgrade_environment_registers_the_firebird_alembic_impl():
+    """The upgrade run by the application loads migrations/env.py, not the baseline module: it must register the impl itself."""
+    from pathlib import Path
+    env = (Path(__file__).resolve().parents[2] / 'web/migrations/env.py').read_text(encoding='utf-8')
+    assert 'from pgadmin.cdeadmin.config_store import alembic_impl' in env

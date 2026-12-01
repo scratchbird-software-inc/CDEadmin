@@ -1,0 +1,329 @@
+##########################################################################
+#
+# CDEadmin - Multi-engine Database Administration
+#
+# Copyright (C) 2013 - 2026, The pgAdmin Development Team
+# This software is released under the PostgreSQL Licence
+#
+##########################################################################
+
+"""Jobs, their connections and deprecation records in the configuration store (docs/BI_JOB_MODEL.md).
+
+``BIJobService`` works over a SQLAlchemy session (``db.session`` in the application, any ``Session`` in tests).  It owns:
+the job lifecycle (WIP, DRAFT, PENDING, APPROVED; an approved job is frozen), saved connections, datasources and
+displays, revisions made from an approved job, and the project's deprecation record.  It never stores a credential.
+"""
+
+from __future__ import annotations
+
+import copy
+import datetime
+import json
+import uuid
+from typing import Any, Mapping
+
+from . import statuses as st
+from .checks import review_checks
+from .datasource import normalize_datasource, reject_credentials
+from .errors import BIJobError
+
+JOB_TYPES = ('private_local', 'private_common', 'private_shared', 'public_common')
+RUN_AS = ('current_user', 'as_user')
+MAX_JSON = 4 * 1024 * 1024
+
+
+class JobNotFound(BIJobError):
+    pass
+
+
+class JobConflict(BIJobError):
+    """The job was changed by someone else since it was read."""
+
+
+class JobFrozen(BIJobError):
+    """An approved job cannot be edited."""
+
+
+def _now():
+    return datetime.datetime.now(datetime.timezone.utc).replace(tzinfo=None, microsecond=0)
+
+
+class BIJobService:
+    def __init__(self, session, *, policy: st.Policy | None = None, purge_cache=None):
+        from pgadmin.model import BIJob, BIJobConnection, BIJobDeprecation
+        self.s = session
+        self.Job, self.Conn, self.Dep = BIJob, BIJobConnection, BIJobDeprecation
+        self.policy = policy or st.Policy()
+        self.purge_cache = purge_cache                    # callable(job_id, datasource) when a job's caches are dropped
+
+    # ---- reading ----------------------------------------------------------------------------------------------------
+    def _row(self, user_id, job_id, *, for_write=False):
+        row = self.s.get(self.Job, job_id)
+        if row is None or row.user_id != user_id:          # sharing arrives with the Common Store (beta)
+            raise JobNotFound('job not found', path=str(job_id))
+        return row
+
+    def _connections(self, job_id):
+        return [{'connection_ref': c.connection_ref, 'server_id': c.server_id, 'database_target_id': c.database_target_id,
+                 'label': c.label, 'engine': c.engine, 'account_name': c.account_name, 'database_name': c.database_name}
+                for c in self.s.query(self.Conn).filter_by(job_id=job_id).order_by(self.Conn.label).all()]
+
+    def _public(self, row, *, detail=True) -> dict:
+        model = json.loads(row.model_json or '{}')
+        out = {'job_id': row.id, 'name': row.name, 'description': row.description, 'type': row.type, 'status': row.status,
+               'revision': row.revision, 'revision_of': ({'job_id': row.revision_of_job_id, 'revision': row.revision_of_revision}
+                                                         if row.revision_of_job_id else None),
+               'project_ref': row.project_ref, 'collection': row.collection, 'language': row.language,
+               'run_as': {'mode': row.run_as_mode, 'account_ref': row.run_as_account_ref}, 'version': row.version,
+               'tags': model.get('tags', []), 'created_at': row.created_at, 'updated_at': row.updated_at,
+               'frozen': row.status == st.APPROVED}
+        dep = self.s.get(self.Dep, row.id)
+        out['deprecated'] = None if dep is None else {
+            'target_kind': dep.target_kind, 'replacement_job_id': dep.replacement_job_id, 'reason': dep.reason}
+        if detail:
+            out.update({'datasources': model.get('datasources', []), 'displays': model.get('displays', []),
+                        'parameters': model.get('parameters', []), 'connections': self._connections(row.id)})
+        return out
+
+    def get(self, user_id, job_id) -> dict:
+        return self._public(self._row(user_id, job_id))
+
+    def list(self, user_id, *, type=None, status=None, project_ref=None, include_deprecated=True) -> list[dict]:
+        q = self.s.query(self.Job).filter_by(user_id=user_id)
+        if type:
+            q = q.filter_by(type=type)
+        if status:
+            q = q.filter_by(status=status)
+        if project_ref:
+            q = q.filter_by(project_ref=project_ref)
+        jobs = [self._public(r, detail=False) for r in q.order_by(self.Job.updated_at.desc()).all()]
+        return jobs if include_deprecated else [j for j in jobs if not j['deprecated']]
+
+    # ---- writing ----------------------------------------------------------------------------------------------------
+    def _save_model(self, row, model):
+        text = json.dumps(model, sort_keys=True, default=str)
+        if len(text) > MAX_JSON:
+            raise BIJobError('the job is too large')
+        row.model_json = text
+        row.updated_at = _now()
+        row.version = (row.version or 1) + 1
+
+    def _editable(self, user_id, job_id, expected_version=None):
+        row = self._row(user_id, job_id)
+        if row.status == st.APPROVED:
+            raise JobFrozen('an approved job is frozen: make a new revision instead', path=job_id)
+        if expected_version is not None and int(expected_version) != row.version:
+            raise JobConflict(f'job version is {row.version}, expected {expected_version}', path=job_id)
+        return row
+
+    def create(self, user_id, *, name, type='private_local', description='', project_ref=None, collection='', tags=(),
+               language='en') -> dict:
+        name = str(name or '').strip()
+        if not name:
+            raise BIJobError('a job needs a name', path='name')
+        if type not in JOB_TYPES:
+            raise BIJobError(f'type must be one of {", ".join(JOB_TYPES)}', path='type')
+        if type != 'private_local':
+            raise BIJobError('jobs kept in the Common Store arrive with the beta; create a private local job', path='type')
+        now = _now()
+        row = self.Job(id=str(uuid.uuid4()), user_id=user_id, type=type, name=name[:256], description=str(description or ''),
+                       status=st.WIP, revision=1, project_ref=project_ref, collection=str(collection or ''), language=language,
+                       run_as_mode='current_user', created_at=now, updated_at=now, version=1,
+                       model_json=json.dumps({'datasources': [], 'displays': [], 'parameters': [], 'tags': list(tags)}))
+        self.s.add(row)
+        self.s.commit()
+        return self._public(row)
+
+    def update(self, user_id, job_id, patch: Mapping, *, expected_version=None) -> dict:
+        row = self._editable(user_id, job_id, expected_version)
+        reject_credentials(patch)
+        for key in ('name', 'description', 'collection', 'language'):
+            if key in patch:
+                setattr(row, key, str(patch[key] or ''))
+        if 'name' in patch and not row.name.strip():
+            raise BIJobError('a job needs a name', path='name')
+        model = json.loads(row.model_json or '{}')
+        if 'tags' in patch:
+            model['tags'] = [str(t) for t in patch['tags']]
+        if 'parameters' in patch:
+            model['parameters'] = [dict(p) for p in patch['parameters']]
+        self._save_model(row, model)
+        self.s.commit()
+        return self._public(row)
+
+    def set_connections(self, user_id, job_id, connections, *, expected_version=None) -> dict:
+        row = self._editable(user_id, job_id, expected_version)
+        wanted = {}
+        for i, raw in enumerate(connections or []):
+            reject_credentials(raw, f'connections[{i}]')
+            ref = str(raw.get('connection_ref') or '').strip()
+            if not ref:
+                raise BIJobError('a connection needs a reference', path=f'connections[{i}].connection_ref')
+            wanted[ref] = raw
+        model = json.loads(row.model_json or '{}')
+        in_use = {d['connection_ref'] for d in model.get('datasources', []) if d.get('connection_ref')}
+        removed = in_use - set(wanted)
+        if removed:
+            raise BIJobError(f'datasources still use: {", ".join(sorted(removed))}', path='connections')
+        existing = {c.connection_ref: c for c in self.s.query(self.Conn).filter_by(job_id=job_id).all()}
+        for ref, c in existing.items():
+            if ref not in wanted:
+                self.s.delete(c)
+        for ref, raw in wanted.items():
+            c = existing.get(ref) or self.Conn(id=str(uuid.uuid4()), job_id=job_id, connection_ref=ref)
+            c.server_id = raw.get('server_id')
+            c.database_target_id = raw.get('database_target_id')
+            c.label, c.engine = str(raw.get('label') or ref)[:256], str(raw.get('engine') or '')[:64]
+            c.account_name, c.database_name = str(raw.get('account_name') or '')[:128], str(raw.get('database_name') or '')[:256]
+            self.s.add(c)
+        self._save_model(row, model)
+        self.s.commit()
+        return self._public(row)
+
+    def set_datasource(self, user_id, job_id, raw: Mapping, *, expected_version=None) -> dict:
+        row = self._editable(user_id, job_id, expected_version)
+        ds = normalize_datasource(raw)
+        refs = {c.connection_ref for c in self.s.query(self.Conn).filter_by(job_id=job_id).all()}
+        if ds.get('connection_ref') and ds['connection_ref'] not in refs:
+            raise BIJobError('choose one of the job\'s connections first', path='datasource.connection_ref')
+        model = json.loads(row.model_json or '{}')
+        others = [d for d in model.get('datasources', []) if d['name'] != ds['name']]
+        model['datasources'] = others + [ds]
+        self._save_model(row, model)
+        self.s.commit()
+        return self._public(row)
+
+    def remove_datasource(self, user_id, job_id, name, *, expected_version=None) -> dict:
+        row = self._editable(user_id, job_id, expected_version)
+        model = json.loads(row.model_json or '{}')
+        used = [d['name'] for d in model.get('displays', []) if name in (d.get('datasources') or [])]
+        if used:
+            raise BIJobError(f'displays still use it: {", ".join(used)}', path=name)
+        gone = [d for d in model.get('datasources', []) if d['name'] == name]
+        model['datasources'] = [d for d in model.get('datasources', []) if d['name'] != name]
+        self._save_model(row, model)
+        self.s.commit()
+        if self.purge_cache:
+            for d in gone:
+                self.purge_cache(job_id, d)
+        return self._public(row)
+
+    def set_display(self, user_id, job_id, display: Mapping, *, expected_version=None) -> dict:
+        row = self._editable(user_id, job_id, expected_version)
+        reject_credentials(display, 'display')
+        name = str(display.get('name') or '').strip()
+        if not name:
+            raise BIJobError('a display needs a name', path='display.name')
+        model = json.loads(row.model_json or '{}')
+        known = {d['name'] for d in model.get('datasources', [])}
+        missing = [r for r in display.get('datasources') or [] if r not in known]
+        if missing:
+            raise BIJobError(f'unknown datasource {missing[0]}', path='display.datasources')
+        entry = copy.deepcopy(dict(display))
+        entry['name'] = name
+        entry.setdefault('id', str(uuid.uuid4()))
+        model['displays'] = [d for d in model.get('displays', []) if d['id'] != entry['id'] and d['name'] != name] + [entry]
+        self._save_model(row, model)
+        self.s.commit()
+        return self._public(row)
+
+    def set_run_as(self, user_id, job_id, mode, account_ref=None, *, expected_version=None) -> dict:
+        row = self._editable(user_id, job_id, expected_version)
+        if mode not in RUN_AS:
+            raise BIJobError(f'run as must be one of {", ".join(RUN_AS)}', path='run_as.mode')
+        if mode == 'as_user' and not account_ref:
+            raise BIJobError('"as user" needs a registered service account', path='run_as.account_ref')
+        row.run_as_mode, row.run_as_account_ref = mode, (account_ref if mode == 'as_user' else None)
+        self._save_model(row, json.loads(row.model_json or '{}'))
+        self.s.commit()
+        return self._public(row)
+
+    # ---- status, revisions, location, deprecation -------------------------------------------------------------------
+    def checks(self, user_id, job_id) -> list[dict]:
+        job = self.get(user_id, job_id)
+        return [{'name': c.name, 'ok': c.ok, 'severity': c.severity, 'detail': c.detail} for c in review_checks(job)]
+
+    def move_status(self, user_id, job_id, target, *, comment='') -> dict:
+        row = self._row(user_id, job_id)
+        job = self._public(row)
+        new = st.move(job, target, user=user_id, policy=self.policy, checks=review_checks)
+        row.status = new
+        self._save_model(row, json.loads(row.model_json or '{}'))
+        self.s.commit()
+        out = self._public(row)
+        out['deprecation_proposal'] = None
+        proposal = st.propose_deprecation(out) if new == st.APPROVED else None
+        if proposal:
+            out['deprecation_proposal'] = {'job_id': proposal.job_id, 'revision': proposal.revision, 'target_kind': proposal.target_kind,
+                                           'replacement_job_id': proposal.replacement_job_id, 'reason': proposal.reason}
+        return out
+
+    def new_revision(self, user_id, job_id) -> dict:
+        row = self._row(user_id, job_id)
+        fields = st.new_revision(self._public(row), user=user_id, policy=self.policy)
+        now = _now()
+        copy_row = self.Job(
+            id=str(uuid.uuid4()), user_id=user_id, type=row.type, name=row.name, description=row.description, status=fields['status'],
+            revision=fields['revision'], revision_of_job_id=row.id, revision_of_revision=fields['revision_of']['revision'],
+            project_ref=row.project_ref, collection=row.collection, language=row.language, run_as_mode='current_user',
+            run_as_account_ref=None, model_json=row.model_json, created_at=now, updated_at=now, version=1)
+        self.s.add(copy_row)
+        for c in self.s.query(self.Conn).filter_by(job_id=job_id).all():
+            self.s.add(self.Conn(id=str(uuid.uuid4()), job_id=copy_row.id, connection_ref=c.connection_ref, server_id=c.server_id,
+                                 database_target_id=c.database_target_id, label=c.label, engine=c.engine, account_name=c.account_name,
+                                 database_name=c.database_name))
+        self.s.commit()
+        return self._public(copy_row)
+
+    def move_type(self, user_id, job_id, new_type) -> dict:
+        row = self._row(user_id, job_id)
+        if new_type not in JOB_TYPES:
+            raise BIJobError(f'type must be one of {", ".join(JOB_TYPES)}', path='type')
+        if new_type != 'private_local':
+            raise BIJobError('moving a job to the Common Store arrives with the beta', path='type')
+        if not self.policy.allows(user_id, f'type:{row.type}->{new_type}', self._public(row, detail=False)):
+            raise st.StatusError('Policy does not allow this move')
+        row.type = new_type
+        row.updated_at = _now()
+        self.s.commit()
+        return self._public(row)
+
+    def attach_project(self, user_id, job_id, project_ref) -> dict:
+        row = self._row(user_id, job_id)                   # attaching records a link; an approved job's content is unchanged
+        row.project_ref = str(project_ref) if project_ref else None
+        row.updated_at = _now()
+        self.s.commit()
+        return self._public(row)
+
+    def confirm_deprecation(self, user_id, job_id, *, target_kind, replacement_job_id=None, reason='') -> dict:
+        row = self._row(user_id, job_id)
+        if row.status != st.APPROVED:
+            raise BIJobError('only an approved job is deprecated', path=job_id)
+        st.Deprecation(job_id, row.revision, target_kind, replacement_job_id)      # validates the target before any lookup
+        repl = None
+        if target_kind == 'replacement':
+            repl = self._row(user_id, replacement_job_id)
+            if repl.status != st.APPROVED:
+                raise BIJobError('the replacement must be approved', path='replacement_job_id')
+        if not self.policy.allows(user_id, 'deprecate', self._public(row, detail=False)):
+            raise st.StatusError('Policy does not allow deprecation')
+        dep = st.Deprecation(job_id, row.revision, target_kind, replacement_job_id, repl.revision if repl else None, reason)
+        record = self.s.get(self.Dep, job_id) or self.Dep(job_id=job_id)
+        record.job_revision, record.target_kind = dep.revision, dep.target_kind
+        record.replacement_job_id, record.replacement_revision = dep.replacement_job_id, dep.replacement_revision
+        record.reason, record.confirmed_by, record.created_at = dep.reason[:500], user_id, _now()
+        self.s.add(record)
+        self.s.commit()
+        return self._public(row)
+
+    def delete(self, user_id, job_id) -> None:
+        row = self._row(user_id, job_id)
+        if row.status == st.APPROVED:
+            raise JobFrozen('an approved job is deprecated, not deleted', path=job_id)
+        model = json.loads(row.model_json or '{}')
+        self.s.query(self.Conn).filter_by(job_id=job_id).delete()
+        self.s.delete(row)
+        self.s.commit()
+        if self.purge_cache:
+            for d in model.get('datasources', []):
+                self.purge_cache(job_id, d)

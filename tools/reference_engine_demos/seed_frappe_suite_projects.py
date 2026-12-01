@@ -593,9 +593,9 @@ def upgrade_and_prepare_config_db(
     conn = open_config(config_db)
     try:
         row = conn.execute("SELECT version_num FROM alembic_version").fetchone()
-        if not row or row[0] != "cde_project_hierarchy_v1":
+        if not row or row[0] != "cde_bi_jobs_v1":
             raise RuntimeError(
-                "The configuration store is not at revision cde_project_hierarchy_v1 "
+                "The configuration store is not at revision cde_bi_jobs_v1 "
                 f"(found {row[0] if row else None}); start ScratchRobin to upgrade it first"
             )
         user_row = conn.execute(FIRST_USER_SQL).fetchone()

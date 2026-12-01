@@ -11,6 +11,10 @@ from alembic import context
 from sqlalchemy import engine_from_config, event, pool
 import logging
 
+# Registers Alembic's implementation for the Firebird configuration store. Without it the application's own upgrade
+# fails with KeyError: 'firebird.scratchrobin' the first time a migration has to run on a Firebird store.
+from pgadmin.cdeadmin.config_store import alembic_impl  # noqa: F401
+
 # this is the Alembic Config object, which provides
 # access to the values within the .ini file in use.
 config = context.config
