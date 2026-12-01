@@ -83,6 +83,10 @@ export class BIJobsClient {
     return call(() => this.api.get(`${ROOT}/${seg(jobId)}/displays/${seg(name)}/ddn${query}`));
   }
 
+  filterValues(jobId, name) {
+    return call(() => this.api.get(`${ROOT}/${seg(jobId)}/dashboards/${seg(name)}/filter-values`));
+  }
+
   saveDashboard(jobId, dashboard, expectedVersion = null) {
     return call(() => this.api.put(`${ROOT}/${seg(jobId)}/dashboards`, {dashboard, expected_version: expectedVersion}));
   }

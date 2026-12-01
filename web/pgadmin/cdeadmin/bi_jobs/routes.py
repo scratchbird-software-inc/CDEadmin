@@ -199,6 +199,29 @@ def init_app(app) -> None:
                     'row_count': len(rows), 'stale': bool(data.get('stale')), 'state': data.get('state')}
         return respond(go)
 
+    @route('/<job_id>/dashboards/<name>/filter-values', methods=['GET'])
+    def dashboard_filter_values(job_id, name):
+        """The distinct values of each of a dashboard's filter columns, read from the datasources its displays use."""
+        def go():
+            from .display import MAX_ROWS, distinct_values
+            j = service().get(uid(), job_id)
+            board = next((b for b in j.get('dashboards', []) if b['name'] == name), None)
+            if board is None:
+                raise JobNotFound('dashboard not found', path=name)
+            used = []
+            for n in board['displays']:
+                shown = next((d for d in j['displays'] if d['name'] == n), None)
+                if shown and shown['datasources'][0] not in used:
+                    used.append(shown['datasources'][0])
+            values = {f['column']: [] for f in board['filters']}
+            for source in used:
+                ds = datasource(j, source)
+                data = remote(j, ds, 'bi_job_preview', {'limit': 200}) if ds['mode'] == 'live' else engine().read(job_id, ds, limit=MAX_ROWS)
+                for column, found in distinct_values(list(values), data['columns'], data['rows']).items():
+                    values[column] = sorted(set(values[column]) | set(found))[:200]
+            return {'values': values}
+        return respond(go)
+
     @route('/<job_id>/run-as', methods=['PUT'])
     def run_as(job_id):
         b = body()

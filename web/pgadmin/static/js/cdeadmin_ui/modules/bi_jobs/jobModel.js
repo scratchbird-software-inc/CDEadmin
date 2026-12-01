@@ -250,11 +250,11 @@ export function stateFromDashboard(b) {
     filters: (b?.filters || []).map((f) => f.column)};
 }
 
-/** The filter values typed by the viewer (comma separated) as the API's choice lists; empty entries are dropped. */
-export function filterChoices(typed) {
+/** The chosen filter values as the API's choice lists: a list is kept as is, a single value is one choice; empty ones are dropped. */
+export function filterChoices(chosen) {
   const out = {};
-  Object.entries(typed || {}).forEach(([column, text]) => {
-    const values = String(text || '').split(',').map((v) => v.trim()).filter(Boolean);
+  Object.entries(chosen || {}).forEach(([column, value]) => {
+    const values = (Array.isArray(value) ? value : [value]).map((v) => String(v ?? '').trim()).filter(Boolean);
     if (values.length) out[column] = values;
   });
   return out;

@@ -155,8 +155,8 @@ describe('BI job dashboards', () => {
       .toEqual({id: 'i', name: 'Ops', title: 'Ops', displays: ['a'], columns: 3, filters: ['status']});
   });
 
-  it('turns typed filter text into choice lists and drops empty ones', () => {
-    expect(filterChoices({status: ' open, closed ,', owner: '  '})).toEqual({status: ['open', 'closed']});
+  it('turns chosen filter values into choice lists, keeping commas in a value and dropping empty ones', () => {
+    expect(filterChoices({status: 'open, soon', owner: '  ', team: ['a', ' ', 'b']})).toEqual({status: ['open, soon'], team: ['a', 'b']});
   });
 
   it('offers the columns of the datasources the chosen displays use', () => {

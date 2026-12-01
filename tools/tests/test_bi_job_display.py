@@ -136,3 +136,10 @@ def test_dashboards_compose_displays_and_filters_pick_rows():
     assert apply_filters({'status': 'open'}, cols, rows) == [['open', 1], ['open', 3]]
     assert apply_filters({'status': ['closed', 'open'], 'n': 2}, cols, rows) == [['closed', 2]]
     assert apply_filters({'missing': 'x', 'status': ''}, cols, rows) == rows        # unknown column and empty choice are ignored
+
+
+def test_distinct_values_feed_the_filter_choices():
+    from pgadmin.cdeadmin.bi_jobs.display import distinct_values
+    rows = [['open', 1], ['closed', 2], ['open', 3], [None, 4], ['', 5]]
+    assert distinct_values(['status', 'missing'], ['status', 'n'], rows) == {'status': ['closed', 'open']}
+    assert distinct_values(['n'], ['status', 'n'], rows, limit=2) == {'n': ['1', '2']}

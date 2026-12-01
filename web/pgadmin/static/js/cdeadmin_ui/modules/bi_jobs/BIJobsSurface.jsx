@@ -21,6 +21,7 @@ import {Box, Stack} from '../../primitives/Layout';
 import {Banner} from '../../feedback/Indicators';
 import {Button} from '../../primitives/Button';
 import {TextField} from '../../primitives/Field';
+import {Select} from '../../primitives/Choice';
 import {ExplorerTreeEntryRow} from '../../projects/ProjectExplorer';
 import {useProjectInstanceScope, useProjectShell} from '../../shell/ProjectShell';
 import {Dialog} from '../../overlays/Dialog';
@@ -64,6 +65,7 @@ export function BIJobsSurface({client: supplied}) {
   const [viewKey, setViewKey] = useState(0);
   const [selectedDashboard, setSelectedDashboard] = useState('');
   const [typedFilters, setTypedFilters] = useState({});
+  const [filterOptions, setFilterOptions] = useState({});
   const [error, setError] = useState('');
   const [dialog, setDialog] = useState(null);
   const [dialogError, setDialogError] = useState('');
@@ -121,6 +123,13 @@ export function BIJobsSurface({client: supplied}) {
   const datasource = job?.datasources.find((d) => d.name === selectedDs) || null;
   const display = job?.displays.find((d) => d.name === selectedDisplay) || null;
   const dashboard = job?.dashboards?.find((d) => d.name === selectedDashboard) || null;
+  useEffect(() => {
+    setFilterOptions({});
+    if (!job || !dashboard || !dashboard.filters.length) return undefined;
+    let live = true;
+    client.filterValues(job.job_id, dashboard.name).then((r) => { if (live) setFilterOptions(r.values || {}); }).catch(() => {});
+    return () => { live = false; };
+  }, [client, job?.job_id, dashboard?.name, viewKey]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const showRows = useCallback(async (name = selectedDs) => {
     if (!job || !name) return;
@@ -308,9 +317,9 @@ export function BIJobsSurface({client: supplied}) {
                   {dashboard.filters.length > 0 && (
                     <Box sx={{display: 'flex', gap: 1, flexWrap: 'wrap', mb: 1}}>
                       {dashboard.filters.map((f) => (
-                        <TextField key={f.column} label={f.label} value={typedFilters[f.column] || ''}
-                          onChange={(e) => setTypedFilters((cur) => ({...cur, [f.column]: e.target.value}))}
-                          helperText={gettext('Values, separated by commas')} />
+                        <Select key={f.column} label={f.label} value={typedFilters[f.column] || ''}
+                          onChange={(v) => setTypedFilters((cur) => ({...cur, [f.column]: v}))}
+                          options={[{value: '', label: gettext('(all)')}, ...(filterOptions[f.column] || []).map((v) => ({value: v, label: v}))]} />
                       ))}
                     </Box>
                   )}

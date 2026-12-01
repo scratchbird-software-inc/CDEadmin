@@ -255,3 +255,13 @@ def apply_filters(values: Mapping, columns: Sequence[str], rows: Sequence[Sequen
         if wanted and column in columns:
             tests.append((list(columns).index(column), set(wanted)))
     return [r for r in rows if all(str(r[i]) in wanted for i, wanted in tests)]
+
+
+def distinct_values(wanted: Sequence[str], columns: Sequence[str], rows: Sequence[Sequence[Any]], *, limit: int = 200) -> dict:
+    """The distinct non-empty values (as text, sorted) of the wanted columns that the datasource has."""
+    out = {}
+    for column in wanted:
+        if column in columns:
+            i = list(columns).index(column)
+            out[column] = sorted({str(r[i]) for r in rows if r[i] not in (None, '')})[:limit]
+    return out
