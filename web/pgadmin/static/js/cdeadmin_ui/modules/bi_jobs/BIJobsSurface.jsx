@@ -174,7 +174,7 @@ export function BIJobsSurface({client: supplied}) {
     newDisplay: () => setDialog({type: 'display', display: null}),
     editDisplay: () => display && setDialog({type: 'display', display}),
     removeDisplay: () => display && setDialog({type: 'remove_display'}),
-    importSuperset: () => setDialog({type: 'import'}),
+    importBundle: () => setDialog({type: 'import'}),
     newDashboard: () => setDialog({type: 'dashboard', dashboard: null}),
     editDashboard: () => dashboard && setDialog({type: 'dashboard', dashboard}),
     removeDashboard: () => dashboard && setDialog({type: 'remove_dashboard'}),
@@ -371,8 +371,8 @@ export function BIJobsSurface({client: supplied}) {
 
       <ImportDialog open={dialog?.type === 'import'} job={job} busy={busy} error={dialog?.type === 'import' ? dialogError : ''}
         onClose={() => setDialog(null)}
-        onCheck={async (file, ref) => { let r = null; await run(async () => { r = await client.importSuperset(job.job_id, file, ref, false); }, {close: false}); return r; }}
-        onImport={(file, ref) => run(async () => { const r = await client.importSuperset(job.job_id, file, ref, true); updated(r.job); })} />
+        onCheck={async (source, file, ref) => { let r = null; await run(async () => { r = await client.importBundle(job.job_id, source, file, ref, false); }, {close: false}); return r; }}
+        onImport={(source, file, ref) => run(async () => { const r = await client.importBundle(job.job_id, source, file, ref, true); updated(r.job); })} />
 
       <DashboardDialog open={dialog?.type === 'dashboard'} job={job} dashboard={dialog?.dashboard} busy={busy}
         error={dialog?.type === 'dashboard' ? dialogError : ''} onClose={() => setDialog(null)}

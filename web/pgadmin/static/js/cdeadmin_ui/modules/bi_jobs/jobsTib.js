@@ -63,8 +63,8 @@ export function buildJobsTiB({pfx, state: s, handlers: h}) {
   const editDashboard = reg('edit_dashboard', 'action.edit', gettext('Edit dashboard'), () => h.editDashboard(), {enabled: editable && s.hasDashboard});
   const removeDashboard = reg('remove_dashboard', 'tib.record_delete', gettext('Remove dashboard'), () => h.removeDashboard(), {enabled: editable && s.hasDashboard});
 
-  const importSuperset = reg('import_superset', 'tib.import_data', gettext('Import from Superset'), () => h.importSuperset(),
-    {enabled: editable && s.hasConnection, hint: gettext('Bring in the datasets, charts and dashboards of an Apache Superset export')});
+  const importBundle = reg('import_bundle', 'tib.import_data', gettext('Import dashboards'), () => h.importBundle(),
+    {enabled: editable && s.hasConnection, hint: gettext('Bring in the questions, charts and dashboards of a Superset or Metabase export')});
 
   const ribbonTabs = [
     {
@@ -73,7 +73,7 @@ export function buildJobsTiB({pfx, state: s, handlers: h}) {
       groups: [
         {id: 'job', label: gettext('Job'), controls: [{id: newJob, actionId: newJob, size: 'large'}, refreshList, remove]},
         {id: 'status', label: gettext('Status'), controls: [{id: status, actionId: status, size: 'large'}]},
-        {id: 'import', label: gettext('Import'), controls: [{id: importSuperset, actionId: importSuperset, size: 'large'}]},
+        {id: 'import', label: gettext('Import'), controls: [{id: importBundle, actionId: importBundle, size: 'large'}]},
       ],
     },
     {

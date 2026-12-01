@@ -18,21 +18,14 @@ is used, and the archive is size-checked before anything is read.
 
 from __future__ import annotations
 
-import io
 import posixpath
 import re
-import zipfile
 from typing import Any, Mapping
-
-import yaml
 
 from .datasource import normalize_datasource
 from .display import normalize_dashboard, normalize_display
 from .errors import BIJobError
-
-MAX_FILES = 500
-MAX_TOTAL_BYTES = 32 * 1024 * 1024
-MAX_ENTRY_BYTES = 8 * 1024 * 1024
+from .import_common import IDENT as _IDENT, MAX_TOTAL_BYTES, NAME as _DISPLAY_NAME, Report as _Report, clean_name as _clean_name, load_yaml, safe_zip
 KINDS = ('Dashboard', 'Slice', 'SqlaTable', 'Database', 'assets')
 
 #: Superset visualisation type to the job's display type.
@@ -47,7 +40,6 @@ VIZ = {
 }
 _AGG = {'COUNT': 'count', 'SUM': 'sum', 'AVG': 'avg', 'MIN': 'min', 'MAX': 'max'}
 _SIMPLE_METRIC = re.compile(r'^\s*(count|sum|avg|min|max)\s*\(\s*(\*|1|"?([A-Za-z_][A-Za-z0-9_]*)"?)\s*\)\s*$', re.I)
-_IDENT = re.compile(r'^[A-Za-z_][A-Za-z0-9_]*$')
 #: Chart options that only style a chart; they are summarised rather than listed one by one.
 _STYLE = ('color_scheme', 'show_legend', 'legendType', 'legendOrientation', 'legendMargin', 'rich_tooltip', 'tooltipTimeFormat',
           'y_axis_format', 'x_axis_time_format', 'xAxisLabelRotation', 'zoomable', 'show_value', 'stack', 'opacity', 'markerEnabled',
@@ -58,69 +50,26 @@ _STYLE = ('color_scheme', 'show_legend', 'legendType', 'legendOrientation', 'leg
           'show_extra_controls', 'label_type', 'number_format', 'show_labels', 'labels_outside', 'donut', 'innerRadius', 'outerRadius')
 
 
-class _Report:
-    """Collects the loss report: what was imported with changes, and what was not imported."""
-
-    def __init__(self):
-        self.items: list[dict] = []
-
-    def add(self, kind: str, name: str, message: str, level: str = 'lost') -> None:
-        self.items.append({'level': level, 'kind': kind, 'name': name, 'message': message})
-
-
-def _clean_name(raw: Any, fallback: str, taken: set, pattern: re.Pattern, allow_space: bool) -> str:
-    text = re.sub(r'[^A-Za-z0-9_ .-]' if allow_space else r'[^A-Za-z0-9_]', '_', str(raw or '').strip()) or fallback
-    if not re.match(r'[A-Za-z_]', text):
-        text = '_' + text
-    text = text[:100]
-    name, n = text, 2
-    while name.lower() in taken or not pattern.match(name):
-        name, n = f'{text}_{n}', n + 1
-    taken.add(name.lower())
-    return name
-
-
 def read_bundle(data: bytes) -> dict:
     """Read the YAML documents of a Superset export ZIP, by kind.  Raises ``BIJobError`` for anything that is not a safe export."""
-    try:
-        archive = zipfile.ZipFile(io.BytesIO(data))
-    except (zipfile.BadZipFile, ValueError):
-        raise BIJobError('this is not a ZIP archive', path='bundle')
-    infos = [i for i in archive.infolist() if not i.is_dir()]
-    if len(infos) > MAX_FILES or sum(i.file_size for i in infos) > MAX_TOTAL_BYTES or any(i.file_size > MAX_ENTRY_BYTES for i in infos):
-        raise BIJobError('the archive is too large to import', path='bundle')
-    names = {}
-    for info in infos:
-        clean = posixpath.normpath(info.filename.replace('\\', '/'))
-        if clean.startswith('/') or clean.startswith('..') or '/../' in f'/{clean}/':
-            raise BIJobError('the archive holds an unsafe path', path=info.filename)
-        names[clean] = info
+    archive, names = safe_zip(data)
     meta_path = next((n for n in sorted(names, key=len) if posixpath.basename(n) == 'metadata.yaml'), None)
     if meta_path is None:
         raise BIJobError('metadata.yaml is missing: this is not a Superset export', path='bundle')
     root = posixpath.dirname(meta_path)
-
-    def load(path):
-        try:
-            doc = yaml.safe_load(archive.read(names[path]).decode('utf-8'))
-        except (yaml.YAMLError, UnicodeDecodeError):
-            raise BIJobError('a file in the archive is not valid YAML', path=path)
-        return doc
-
-    meta = load(meta_path)
+    meta = load_yaml(archive, names, meta_path)
     if not isinstance(meta, Mapping) or str(meta.get('type') or '') not in KINDS:
         raise BIJobError('metadata.yaml does not describe a Superset export', path=meta_path)
     out = {'version': str(meta.get('version') or ''), 'databases': [], 'datasets': [], 'charts': [], 'dashboards': [], 'skipped': []}
-    folders = {'databases': 'databases', 'datasets': 'datasets', 'charts': 'charts', 'dashboards': 'dashboards'}
     for path in sorted(names):
         if path == meta_path or not path.endswith(('.yaml', '.yml')):
             continue
         rel = posixpath.relpath(path, root) if root else path
         top = rel.split('/', 1)[0]
-        if top not in folders:
+        if top not in ('databases', 'datasets', 'charts', 'dashboards'):
             out['skipped'].append(rel)
             continue
-        doc = load(path)
+        doc = load_yaml(archive, names, path)
         if isinstance(doc, Mapping):
             out[top].append(dict(doc, _file=rel))
         else:
@@ -189,7 +138,7 @@ def _chart_to_display(chart: Mapping, source: Mapping, taken: set, report: _Repo
     params = chart.get('params') if isinstance(chart.get('params'), Mapping) else {}
     saved = {m['metric_name']: m for m in (source['dataset'].get('metrics') or []) if m.get('metric_name')}
     columns = {c['name'] for c in source['datasource']['columns']}
-    display: dict[str, Any] = {'name': _clean_name(label, 'display', taken, re.compile(r'^[A-Za-z_][A-Za-z0-9_ .-]{0,119}$'), True),
+    display: dict[str, Any] = {'name': _clean_name(label, 'display', taken, _DISPLAY_NAME, True),
                                'title': label, 'chart_type': VIZ[viz], 'datasources': [source['datasource']['name']]}
     if chart.get('description'):
         display['description'] = str(chart['description'])
@@ -314,7 +263,7 @@ def plan_import(bundle: Mapping, connection_ref: str, existing: Mapping | None =
                 report.add('dashboard', label, f'filter "{native.get("name") or native.get("id")}" ({native.get("filterType")}) was not imported')
         try:
             dashboards.append(normalize_dashboard({
-                'name': _clean_name(label, 'dashboard', taken_board, re.compile(r'^[A-Za-z_][A-Za-z0-9_ .-]{0,119}$'), True),
+                'name': _clean_name(label, 'dashboard', taken_board, _DISPLAY_NAME, True),
                 'title': label, 'displays': shown, 'columns': min(widest, 4), 'filters': filters}, shown))
         except BIJobError as exc:
             report.add('dashboard', label, f'not imported: {exc}', 'skipped')

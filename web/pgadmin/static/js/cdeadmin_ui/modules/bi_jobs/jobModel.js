@@ -225,7 +225,7 @@ export function displayFromState(s) {
   if (s.y) mapping.y = s.y;
   return {id: s.id || undefined, name: s.name.trim(), title: (s.title || '').trim() || s.name.trim(), chart_type: s.chartType,
     datasources: s.datasource ? [s.datasource] : [], mapping,
-    ...(s.groupBy ? {aggregate: {group_by: s.groupBy, function: s.aggFunction || 'count', ...(s.aggValue ? {value: s.aggValue} : {})}} : {})};
+    ...(s.aggFunction ? {aggregate: {...(s.groupBy ? {group_by: s.groupBy} : {}), function: s.aggFunction, ...(s.aggValue && s.aggFunction !== 'count' ? {value: s.aggValue} : {})}} : {})};
 }
 
 export const AGGREGATE_FUNCTIONS = [
@@ -236,7 +236,7 @@ export const AGGREGATE_FUNCTIONS = [
 export function stateFromDisplay(d, firstDatasource = '') {
   return {id: d?.id || '', name: d?.name || '', title: d?.title || '', chartType: d?.chart_type || 'bar',
     datasource: d?.datasources?.[0] || firstDatasource, x: d?.mapping?.x || '', y: d?.mapping?.y || '',
-    groupBy: d?.aggregate?.group_by || '', aggFunction: d?.aggregate?.function || 'count', aggValue: d?.aggregate?.value || ''};
+    groupBy: d?.aggregate?.group_by || '', aggFunction: d?.aggregate?.function || '', aggValue: d?.aggregate?.value || ''};
 }
 
 /** Dashboard dialog state to the API form; filters are the chosen columns. */

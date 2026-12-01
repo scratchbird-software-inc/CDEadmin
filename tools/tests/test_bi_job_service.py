@@ -257,3 +257,17 @@ def test_superset_import_applies_in_one_step_and_dry_run_changes_nothing(env):
     assert [d['name'] for d in again['job']['dashboards']] == ['Ops board', 'Ops board_2']
     with pytest.raises(BIJobError, match='job\'s connections'):
         service.import_superset(user, jid, bundle(), 'not-a-connection')
+
+
+def test_metabase_import_goes_through_the_same_checked_additive_path(env):
+    from test_bi_metabase_import import serialization
+    service, user, _, _ = env
+    jid = ready(service, user)['job_id']
+    ref = service.s.query(service.Conn).filter_by(job_id=jid).first().connection_ref
+    dry = service.import_bundle(user, jid, 'metabase', serialization(), ref, apply=False)
+    assert dry['job'] is None and dry['counts'] == {'datasources': 1, 'displays': 3, 'dashboards': 1}
+    done = service.import_bundle(user, jid, 'metabase', serialization(), ref)
+    assert [d['name'] for d in done['job']['dashboards']] == ['Sales board']
+    assert any(d.get('aggregate') == {'function': 'sum', 'value': 'TOTAL'} for d in done['job']['displays'])
+    with pytest.raises(BIJobError, match='superset or metabase'):
+        service.import_bundle(user, jid, 'tableau', b'', ref)

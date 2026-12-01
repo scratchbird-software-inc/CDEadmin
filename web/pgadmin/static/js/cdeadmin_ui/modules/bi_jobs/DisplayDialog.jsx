@@ -59,12 +59,13 @@ export function DisplayDialog({open, job, display, onSave, onClose, busy = false
           helperText={datasources.length ? '' : gettext('Add a datasource to the job first.')} />
         <Select label={gettext('Display as')} value={s.chartType} onChange={(v) => set('chartType', v)} options={CHART_TYPES} />
         <Box sx={{display: 'flex', gap: 1}}>
-          <Select label={gettext('Group by')} value={s.groupBy} onChange={(v) => { set('groupBy', v); set('x', ''); set('y', ''); }}
-            options={withBlank(columns)} helperText={gettext('Leave automatic to draw the rows as they are.')} />
-          {s.groupBy && <Select label={gettext('Summarise with')} value={s.aggFunction} onChange={(v) => set('aggFunction', v)} options={AGGREGATE_FUNCTIONS} />}
-          {s.groupBy && s.aggFunction !== 'count' && <Select label={gettext('Of column')} value={s.aggValue} onChange={(v) => set('aggValue', v)} options={withBlank(columns)} />}
+          <Select label={gettext('Summarise with')} value={s.aggFunction}
+            onChange={(v) => { set('aggFunction', v); set('x', ''); set('y', ''); if (!v) { set('groupBy', ''); set('aggValue', ''); } }}
+            options={[{value: '', label: gettext('(rows as they are)')}, ...AGGREGATE_FUNCTIONS]} />
+          {s.aggFunction && s.aggFunction !== 'count' && <Select label={gettext('Of column')} value={s.aggValue} onChange={(v) => set('aggValue', v)} options={withBlank(columns)} />}
+          {s.aggFunction && <Select label={gettext('Per group of')} value={s.groupBy} onChange={(v) => set('groupBy', v)} options={[{value: '', label: gettext('(one value for all rows)')}, ...columns]} />}
         </Box>
-        {!isTable && !s.groupBy && (
+        {!isTable && !s.aggFunction && (
           <Box sx={{display: 'flex', gap: 1}}>
             <Select label={gettext('X (category or time)')} value={s.x} onChange={(v) => set('x', v)} options={withBlank(columns)} />
             <Select label={gettext('Y (measure)')} value={s.y} onChange={(v) => set('y', v)} options={withBlank(columns)} />

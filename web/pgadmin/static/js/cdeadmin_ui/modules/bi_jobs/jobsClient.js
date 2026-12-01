@@ -87,13 +87,13 @@ export class BIJobsClient {
     return call(() => this.api.get(`${ROOT}/${seg(jobId)}/dashboards/${seg(name)}/filter-values`));
   }
 
-  /** Imports (or, with apply false, only checks) an Apache Superset export ZIP into the job. */
-  importSuperset(jobId, file, connectionRef, apply = true) {
+  /** Imports (or, with apply false, only checks) a Superset or Metabase export into the job; source is 'superset' or 'metabase'. */
+  importBundle(jobId, source, file, connectionRef, apply = true) {
     const form = new FormData();
     form.append('bundle', file);
     form.append('connection_ref', connectionRef);
     form.append('apply', apply ? '1' : '0');
-    return call(() => this.api.post(`${ROOT}/${seg(jobId)}/import/superset`, form, {headers: {'Content-Type': 'multipart/form-data'}}));
+    return call(() => this.api.post(`${ROOT}/${seg(jobId)}/import/${seg(source)}`, form, {headers: {'Content-Type': 'multipart/form-data'}}));
   }
 
   saveDashboard(jobId, dashboard, expectedVersion = null) {

@@ -8,7 +8,7 @@
 //////////////////////////////////////////////////////////////
 
 /*
- * Import of an Apache Superset export ZIP into the job (docs/BI_JOB_MODEL.md). "Check" reads the file and shows what would be
+ * Import of a Superset or Metabase export into the job (docs/BI_JOB_MODEL.md). "Check" reads the file and shows what would be
  * imported and what would not, without changing the job; "Import" then applies it. Nothing is dropped without a line in the report.
  */
 
@@ -26,31 +26,34 @@ const LEVEL_LABEL = {lost: gettext('Not imported'), skipped: gettext('Left out')
 
 export function ImportDialog({open, job, onCheck, onImport, onClose, busy = false, error = ''}) {
   const connections = job?.connections || [];
+  const [source, setSource] = useState('superset');
   const [file, setFile] = useState(null);
   const [ref, setRef] = useState('');
   const [result, setResult] = useState(null);
 
   useEffect(() => {
-    if (open) { setFile(null); setResult(null); setRef(connections[0]?.connection_ref || ''); }
+    if (open) { setSource('superset'); setFile(null); setResult(null); setRef(connections[0]?.connection_ref || ''); }
   }, [open]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const check = async () => { setResult(await onCheck(file, ref)); };
+  const check = async () => { setResult(await onCheck(source, file, ref)); };
   const summary = result ? summariseImport(result) : null;
 
   return (
-    <Dialog open={open} title={gettext('Import from Superset')} size="large" busy={busy} validationError={error} onClose={onClose}
+    <Dialog open={open} title={gettext('Import dashboards')} size="large" busy={busy} validationError={error} onClose={onClose}
       actions={(
         <>
           <Button disabled={busy} onClick={onClose}>{gettext('Close')}</Button>
           <Button disabled={busy || !file || !ref} onClick={check}>{gettext('Check file')}</Button>
           <Button intent="primary" loading={busy} disabled={!result || !summary.total}
-            onClick={() => onImport(file, ref)}>{gettext('Import')}</Button>
+            onClick={() => onImport(source, file, ref)}>{gettext('Import')}</Button>
         </>
       )}>
       <Stack gap="standard">
+        <Select label={gettext('Export from')} value={source} onChange={(v) => { setSource(v); setResult(null); }}
+          options={[{value: 'superset', label: gettext('Apache Superset (ZIP)')}, {value: 'metabase', label: gettext('Metabase (serialization ZIP or API JSON)')}]} />
         <Box component="label" sx={{fontSize: '0.8125rem'}}>
-          {gettext('Superset export (.zip)')}
-          <input type="file" accept=".zip,application/zip" style={{display: 'block', marginTop: 4}}
+          {gettext('Export file')}
+          <input type="file" accept=".zip,.json,application/zip,application/json" style={{display: 'block', marginTop: 4}}
             onChange={(e) => { setFile(e.target.files?.[0] || null); setResult(null); }} />
         </Box>
         <Select label={gettext('Read the data through connection')} value={ref} onChange={(v) => { setRef(v); setResult(null); }}

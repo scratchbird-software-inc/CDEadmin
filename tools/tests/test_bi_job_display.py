@@ -114,7 +114,7 @@ def test_rows_are_grouped_and_reduced_by_a_typed_aggregate():
 
 
 def test_aggregate_is_validated():
-    for bad, msg in (({'function': 'sum', 'value': 'q'}, 'group column'), ({'group_by': 'a', 'function': 'median'}, 'function'),
+    for bad, msg in (({'group_by': 'a', 'function': 'median'}, 'function'), ({'function': 'sum'}, 'value column'),
                      ({'group_by': 'a', 'function': 'sum'}, 'value column')):
         with pytest.raises(BIJobError, match=msg):
             normalize_display({'name': 'a', 'datasources': ['orders'], 'aggregate': bad}, SOURCES)
@@ -143,3 +143,14 @@ def test_distinct_values_feed_the_filter_choices():
     rows = [['open', 1], ['closed', 2], ['open', 3], [None, 4], ['', 5]]
     assert distinct_values(['status', 'missing'], ['status', 'n'], rows) == {'status': ['closed', 'open']}
     assert distinct_values(['n'], ['status', 'n'], rows, limit=2) == {'n': ['1', '2']}
+
+
+def test_without_a_group_column_the_whole_datasource_is_reduced_to_one_value():
+    rows = [['open', 3], ['closed', 1], ['open', '4'], ['closed', None]]
+    assert aggregate_rows({'function': 'sum', 'value': 'qty'}, ['status', 'qty'], rows) == (['sum_qty'], [[8]])
+    assert aggregate_rows({'function': 'count'}, ['status', 'qty'], rows) == (['count'], [[4]])
+    assert aggregate_rows({'function': 'avg', 'value': 'qty'}, ['status', 'qty'], []) == (['avg_qty'], [[None]])
+    d = normalize_display({'name': 'k', 'chart_type': 'kpi', 'datasources': ['orders'], 'aggregate': {'function': 'count'}}, SOURCES)
+    assert d['aggregate'] == {'function': 'count'}
+    cols, out = aggregate_rows(d['aggregate'], ['status', 'qty'], rows)
+    assert viewer_ddn(d, cols, out)

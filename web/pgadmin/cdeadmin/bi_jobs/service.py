@@ -256,8 +256,19 @@ class BIJobService:
         return self._public(row)
 
     def import_superset(self, user_id, job_id, data: bytes, connection_ref: str, *, apply: bool = True, expected_version=None) -> dict:
-        """Import a Superset export bundle into the job; ``apply=False`` returns the plan and loss report without changing the job."""
-        from .superset_import import plan_import, read_bundle
+        return self.import_bundle(user_id, job_id, 'superset', data, connection_ref, apply=apply, expected_version=expected_version)
+
+    def import_bundle(self, user_id, job_id, source: str, data: bytes, connection_ref: str, *, apply: bool = True,
+                      expected_version=None) -> dict:
+        """Import another BI tool's export (``superset`` or ``metabase``) into the job.
+
+        ``apply=False`` returns the plan and loss report without changing the job.  Imports only add: names are made distinct.
+        """
+        from . import metabase_import, superset_import
+        reader = {'superset': superset_import, 'metabase': metabase_import}.get(source)
+        if reader is None:
+            raise BIJobError('the source must be superset or metabase', path='source')
+        plan_import, read_bundle = reader.plan_import, reader.read_bundle
         row = self._editable(user_id, job_id, expected_version)
         refs = {c.connection_ref for c in self.s.query(self.Conn).filter_by(job_id=job_id).all()}
         if connection_ref not in refs:
