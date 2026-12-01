@@ -168,7 +168,7 @@ def init_app(app) -> None:
     def display_ddn_route(job_id, name):
         """The DDN document of a display, built from its datasource's current rows."""
         def go():
-            from .display import MAX_ROWS, viewer_ddn
+            from .display import MAX_ROWS, aggregate_rows, viewer_ddn
             j = service().get(uid(), job_id)
             display = next((d for d in j['displays'] if d['name'] == name), None)
             if display is None:
@@ -179,8 +179,9 @@ def init_app(app) -> None:
                 data = remote(j, ds, 'bi_job_preview', {'limit': min(limit, 200)})
             else:
                 data = engine().read(job_id, ds, limit=limit)
-            return {'ddn_text': viewer_ddn(display, data['columns'], data['rows']), 'display': display,
-                    'row_count': len(data['rows']), 'stale': bool(data.get('stale')), 'state': data.get('state')}
+            columns, rows = aggregate_rows(display.get('aggregate'), data['columns'], data['rows'])
+            return {'ddn_text': viewer_ddn(display, columns, rows), 'display': display,
+                    'row_count': len(rows), 'stale': bool(data.get('stale')), 'state': data.get('state')}
         return respond(go)
 
     @route('/<job_id>/run-as', methods=['PUT'])

@@ -21,7 +21,7 @@ import {Button} from '../../primitives/Button';
 import {TextField} from '../../primitives/Field';
 import {Select} from '../../primitives/Choice';
 import {Dialog} from '../../overlays/Dialog';
-import {CHART_TYPES, displayFromState, stateFromDisplay} from './jobModel';
+import {AGGREGATE_FUNCTIONS, CHART_TYPES, displayFromState, stateFromDisplay} from './jobModel';
 
 export function DisplayDialog({open, job, display, onSave, onClose, busy = false, error = ''}) {
   const datasources = job?.datasources || [];
@@ -58,7 +58,13 @@ export function DisplayDialog({open, job, display, onSave, onClose, busy = false
           options={datasources.map((d) => ({value: d.name, label: `${d.name} (${d.mode})`}))}
           helperText={datasources.length ? '' : gettext('Add a datasource to the job first.')} />
         <Select label={gettext('Display as')} value={s.chartType} onChange={(v) => set('chartType', v)} options={CHART_TYPES} />
-        {!isTable && (
+        <Box sx={{display: 'flex', gap: 1}}>
+          <Select label={gettext('Group by')} value={s.groupBy} onChange={(v) => { set('groupBy', v); set('x', ''); set('y', ''); }}
+            options={withBlank(columns)} helperText={gettext('Leave automatic to draw the rows as they are.')} />
+          {s.groupBy && <Select label={gettext('Summarise with')} value={s.aggFunction} onChange={(v) => set('aggFunction', v)} options={AGGREGATE_FUNCTIONS} />}
+          {s.groupBy && s.aggFunction !== 'count' && <Select label={gettext('Of column')} value={s.aggValue} onChange={(v) => set('aggValue', v)} options={withBlank(columns)} />}
+        </Box>
+        {!isTable && !s.groupBy && (
           <Box sx={{display: 'flex', gap: 1}}>
             <Select label={gettext('X (category or time)')} value={s.x} onChange={(v) => set('x', v)} options={withBlank(columns)} />
             <Select label={gettext('Y (measure)')} value={s.y} onChange={(v) => set('y', v)} options={withBlank(columns)} />

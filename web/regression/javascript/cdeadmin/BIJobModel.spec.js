@@ -129,11 +129,18 @@ describe('BI job displays', () => {
     const d = displayFromState({name: ' Orders ', title: '', chartType: 'bar', datasource: 'orders', x: 'status', y: ''});
     expect(d).toEqual({id: undefined, name: 'Orders', title: 'Orders', chart_type: 'bar', datasources: ['orders'], mapping: {x: 'status'}});
     const back = stateFromDisplay({id: 'i', name: 'Orders', title: 'T', chart_type: 'line', datasources: ['orders'], mapping: {x: 'a', y: 'b'}});
-    expect(back).toEqual({id: 'i', name: 'Orders', title: 'T', chartType: 'line', datasource: 'orders', x: 'a', y: 'b'});
+    expect(back).toEqual({id: 'i', name: 'Orders', title: 'T', chartType: 'line', datasource: 'orders', x: 'a', y: 'b', groupBy: '', aggFunction: 'count', aggValue: ''});
     expect(stateFromDisplay(null, 'first').datasource).toBe('first');
   });
 
   it('offers the chart types the server draws', () => {
     expect(CHART_TYPES.map((c) => c.value)).toEqual(expect.arrayContaining(['table', 'bar', 'line', 'pie', 'kpi']));
+  });
+
+  it('carries the grouping into the API form and back', () => {
+    const d = displayFromState({name: 'g', chartType: 'bar', datasource: 'orders', x: '', y: '', groupBy: 'status', aggFunction: 'sum', aggValue: 'qty'});
+    expect(d.aggregate).toEqual({group_by: 'status', function: 'sum', value: 'qty'});
+    expect(displayFromState({name: 'g', chartType: 'bar', datasource: 'orders', groupBy: ''}).aggregate).toBeUndefined();
+    expect(stateFromDisplay({name: 'g', aggregate: d.aggregate, datasources: ['orders']})).toMatchObject({groupBy: 'status', aggFunction: 'sum', aggValue: 'qty'});
   });
 });

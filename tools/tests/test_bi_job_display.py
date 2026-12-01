@@ -4,7 +4,7 @@ import decimal
 
 import pytest
 
-from pgadmin.cdeadmin.bi_jobs.display import CHART_TYPES, column_types, display_ddn, normalize_display, viewer_ddn
+from pgadmin.cdeadmin.bi_jobs.display import CHART_TYPES, column_types, display_ddn, normalize_display, viewer_ddn, aggregate_rows
 from pgadmin.cdeadmin.bi_jobs.errors import BIJobError
 from pgadmin.cdeadmin.design_store.ddn_elements import inspect_ddn_text
 
@@ -100,3 +100,23 @@ def test_the_mapping_decides_which_column_is_the_category_and_which_the_value():
     numeric_x = normalize_display({'name': 'n', 'chart_type': 'line', 'datasources': ['orders'], 'mapping': {'x': 'work_order_id', 'y': 'priority'}}, SOURCES)
     q2 = ddn_to_question(viewer_ddn(numeric_x, cols, [[1001, 'Ada', 'inspect', 3]]))['question']
     assert q2['preview_rows'][0][0] == '1001' and q2['preview_rows'][0][-1] == 3
+
+
+def test_rows_are_grouped_and_reduced_by_a_typed_aggregate():
+    cols = ['status', 'qty']
+    rows = [['open', 3], ['closed', 1], ['open', '4'], ['closed', None], [None, 5]]
+    d = normalize_display({'name': 'a', 'chart_type': 'bar', 'datasources': ['orders'],
+                           'aggregate': {'group_by': 'status', 'function': 'sum', 'value': 'qty'}}, SOURCES)
+    assert aggregate_rows(d['aggregate'], cols, rows) == (['status', 'sum_qty'], [['closed', 1], ['open', 7], [None, 5]])
+    assert aggregate_rows({'group_by': 'status', 'function': 'count'}, cols, rows)[1] == [['closed', 2], ['open', 2], [None, 1]]
+    assert aggregate_rows({'group_by': 'status', 'function': 'avg', 'value': 'qty'}, cols, rows)[1][1] == ['open', 3.5]
+    assert aggregate_rows({}, cols, rows) == (cols, [list(r) for r in rows])
+
+
+def test_aggregate_is_validated():
+    for bad, msg in (({'function': 'sum', 'value': 'q'}, 'group column'), ({'group_by': 'a', 'function': 'median'}, 'function'),
+                     ({'group_by': 'a', 'function': 'sum'}, 'value column')):
+        with pytest.raises(BIJobError, match=msg):
+            normalize_display({'name': 'a', 'datasources': ['orders'], 'aggregate': bad}, SOURCES)
+    with pytest.raises(BIJobError, match='not in the datasource'):
+        aggregate_rows({'group_by': 'nope', 'function': 'count'}, ['a'], [[1]])

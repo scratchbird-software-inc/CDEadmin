@@ -52,6 +52,7 @@ def normalize_display(raw: Mapping, datasource_names: Sequence[str]) -> dict:
     if sources[0] not in datasource_names:
         raise BIJobError(f'unknown datasource {sources[0]}', path='display.datasources')
     mapping = dict(raw.get('mapping') or {})
+    aggregate = _normalize_aggregate(raw.get('aggregate'))
     out = {
         'id': str(raw.get('id') or ''), 'name': name, 'kind': 'chart' if chart not in ('table', 'pivot') else 'table',
         'chart_type': chart, 'datasources': sources,
@@ -59,7 +60,60 @@ def normalize_display(raw: Mapping, datasource_names: Sequence[str]) -> dict:
         'title': str(raw.get('title') or name)[:200], 'description': str(raw.get('description') or '')[:2000],
         'row_limit': min(int(raw.get('row_limit') or MAX_ROWS), MAX_ROWS),
     }
+    if aggregate:
+        out['aggregate'] = aggregate
     return out
+
+
+AGGREGATES = ('count', 'sum', 'avg', 'min', 'max')
+
+
+def _normalize_aggregate(raw: Any) -> dict:
+    """``{group_by, function, value}``: group the rows by a column and reduce another with a function (empty when absent)."""
+    if not raw:
+        return {}
+    if not isinstance(raw, Mapping):
+        raise BIJobError('aggregate must be an object', path='display.aggregate')
+    group = str(raw.get('group_by') or '').strip()
+    function = str(raw.get('function') or 'count').lower()
+    value = str(raw.get('value') or '').strip()
+    if not group:
+        raise BIJobError('aggregate needs a group column', path='display.aggregate.group_by')
+    if function not in AGGREGATES:
+        raise BIJobError(f'aggregate function must be one of {", ".join(AGGREGATES)}', path='display.aggregate.function')
+    if function != 'count' and not value:
+        raise BIJobError(f'{function} needs a value column', path='display.aggregate.value')
+    return {'group_by': group, 'function': function, **({'value': value} if value else {})}
+
+
+def aggregate_rows(aggregate: Mapping, columns: Sequence[str], rows: Sequence[Sequence[Any]]) -> tuple[list[str], list[list[Any]]]:
+    """Group ``rows`` by ``group_by`` and reduce ``value`` with ``function``; the result columns are the group and the measure."""
+    if not aggregate:
+        return list(columns), [list(r) for r in rows]
+    names = list(columns)
+    group, function, value = aggregate['group_by'], aggregate['function'], aggregate.get('value')
+    for key, column in (('group_by', group), ('value', value)):
+        if column and column not in names:
+            raise BIJobError(f'column {column} is not in the datasource', path=f'display.aggregate.{key}')
+    gi = names.index(group)
+    vi = names.index(value) if value else None
+    groups: dict[Any, list[Any]] = {}
+    for row in rows:
+        groups.setdefault(row[gi], []).append(row[vi] if vi is not None else 1)
+    measure = f'{function}_{value}' if value and function != 'count' else 'count'
+    out = []
+    for key, values in groups.items():
+        if function == 'count':
+            result: Any = len(values) if vi is None else sum(1 for v in values if v is not None)
+        else:
+            numbers = [float(v) for v in values if _is_number(v)]
+            result = None if not numbers else {'sum': sum(numbers), 'avg': sum(numbers) / len(numbers),
+                                               'min': min(numbers), 'max': max(numbers)}[function]
+            if result is not None and float(result).is_integer():
+                result = int(result)
+        out.append([key, result])
+    out.sort(key=lambda r: (r[0] is None, str(r[0])))
+    return [group, measure], out
 
 
 def _is_number(value: Any) -> bool:

@@ -224,10 +224,17 @@ export function displayFromState(s) {
   if (s.x) mapping.x = s.x;
   if (s.y) mapping.y = s.y;
   return {id: s.id || undefined, name: s.name.trim(), title: (s.title || '').trim() || s.name.trim(), chart_type: s.chartType,
-    datasources: s.datasource ? [s.datasource] : [], mapping};
+    datasources: s.datasource ? [s.datasource] : [], mapping,
+    ...(s.groupBy ? {aggregate: {group_by: s.groupBy, function: s.aggFunction || 'count', ...(s.aggValue ? {value: s.aggValue} : {})}} : {})};
 }
+
+export const AGGREGATE_FUNCTIONS = [
+  {value: 'count', label: gettext('Count')}, {value: 'sum', label: gettext('Sum')}, {value: 'avg', label: gettext('Average')},
+  {value: 'min', label: gettext('Minimum')}, {value: 'max', label: gettext('Maximum')},
+];
 
 export function stateFromDisplay(d, firstDatasource = '') {
   return {id: d?.id || '', name: d?.name || '', title: d?.title || '', chartType: d?.chart_type || 'bar',
-    datasource: d?.datasources?.[0] || firstDatasource, x: d?.mapping?.x || '', y: d?.mapping?.y || ''};
+    datasource: d?.datasources?.[0] || firstDatasource, x: d?.mapping?.x || '', y: d?.mapping?.y || '',
+    groupBy: d?.aggregate?.group_by || '', aggFunction: d?.aggregate?.function || 'count', aggValue: d?.aggregate?.value || ''};
 }
