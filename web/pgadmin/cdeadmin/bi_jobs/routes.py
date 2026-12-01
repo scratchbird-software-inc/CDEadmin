@@ -16,6 +16,7 @@ user's own connection through the workspace service, so no route ever handles a 
 
 from __future__ import annotations
 
+import json
 import os
 from typing import Any
 
@@ -160,6 +161,15 @@ def init_app(app) -> None:
         b = body()
         return respond(lambda: service().set_display(uid(), job_id, b.get('display') or {}, expected_version=b.get('expected_version')))
 
+    @route('/<job_id>/dashboards', methods=['PUT'])
+    def dashboards(job_id):
+        b = body()
+        return respond(lambda: service().set_dashboard(uid(), job_id, b.get('dashboard') or {}, expected_version=b.get('expected_version')))
+
+    @route('/<job_id>/dashboards/<name>', methods=['DELETE'])
+    def dashboard_remove(job_id, name):
+        return respond(lambda: service().remove_dashboard(uid(), job_id, name, expected_version=body().get('expected_version')))
+
     @route('/<job_id>/displays/<name>', methods=['DELETE'])
     def display_remove(job_id, name):
         return respond(lambda: service().remove_display(uid(), job_id, name, expected_version=body().get('expected_version')))
@@ -168,7 +178,7 @@ def init_app(app) -> None:
     def display_ddn_route(job_id, name):
         """The DDN document of a display, built from its datasource's current rows."""
         def go():
-            from .display import MAX_ROWS, aggregate_rows, viewer_ddn
+            from .display import MAX_ROWS, aggregate_rows, apply_filters, viewer_ddn
             j = service().get(uid(), job_id)
             display = next((d for d in j['displays'] if d['name'] == name), None)
             if display is None:
@@ -179,7 +189,12 @@ def init_app(app) -> None:
                 data = remote(j, ds, 'bi_job_preview', {'limit': min(limit, 200)})
             else:
                 data = engine().read(job_id, ds, limit=limit)
-            columns, rows = aggregate_rows(display.get('aggregate'), data['columns'], data['rows'])
+            try:
+                chosen = json.loads(request.args.get('filters') or '{}')
+            except ValueError:
+                raise BIJobError('filters must be JSON', path='filters')
+            filtered = apply_filters(chosen if isinstance(chosen, dict) else {}, data['columns'], data['rows'])
+            columns, rows = aggregate_rows(display.get('aggregate'), data['columns'], filtered)
             return {'ddn_text': viewer_ddn(display, columns, rows), 'display': display,
                     'row_count': len(rows), 'stale': bool(data.get('stale')), 'state': data.get('state')}
         return respond(go)

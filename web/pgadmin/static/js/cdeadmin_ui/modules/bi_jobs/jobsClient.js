@@ -78,8 +78,17 @@ export class BIJobsClient {
     return call(() => this.api.delete(`${ROOT}/${seg(jobId)}/displays/${seg(name)}`, {data: {expected_version: expectedVersion}}));
   }
 
-  displayDdn(jobId, name) {
-    return call(() => this.api.get(`${ROOT}/${seg(jobId)}/displays/${seg(name)}/ddn`));
+  displayDdn(jobId, name, filters = {}) {
+    const query = Object.keys(filters).length ? `?filters=${encodeURIComponent(JSON.stringify(filters))}` : '';
+    return call(() => this.api.get(`${ROOT}/${seg(jobId)}/displays/${seg(name)}/ddn${query}`));
+  }
+
+  saveDashboard(jobId, dashboard, expectedVersion = null) {
+    return call(() => this.api.put(`${ROOT}/${seg(jobId)}/dashboards`, {dashboard, expected_version: expectedVersion}));
+  }
+
+  removeDashboard(jobId, name, expectedVersion = null) {
+    return call(() => this.api.delete(`${ROOT}/${seg(jobId)}/dashboards/${seg(name)}`, {data: {expected_version: expectedVersion}}));
   }
 
   checks(jobId) { return call(() => this.api.get(`${ROOT}/${seg(jobId)}/checks`)); }

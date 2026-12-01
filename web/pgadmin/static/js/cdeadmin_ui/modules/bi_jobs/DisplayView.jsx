@@ -20,7 +20,7 @@ import {Banner} from '../../feedback/Indicators';
 import {DDNViewerSurface} from '../../integrations/ddn/DDNViewerSurface';
 import {DesignStoreClient} from '../../integrations/ddn/sharedDesignLibrary';
 
-export function DisplayView({client, jobId, display, refreshKey = 0}) {
+export function DisplayView({client, jobId, display, refreshKey = 0, filters = {}, height = 360}) {
   const [doc, setDoc] = useState(null);
   const [error, setError] = useState('');
   const designClient = useMemo(() => new DesignStoreClient(), []);
@@ -29,17 +29,17 @@ export function DisplayView({client, jobId, display, refreshKey = 0}) {
     let live = true;
     setDoc(null);
     setError('');
-    client.displayDdn(jobId, display.name).then((data) => { if (live) setDoc(data); })
+    client.displayDdn(jobId, display.name, filters).then((data) => { if (live) setDoc(data); })
       .catch((e) => { if (live) setError(e.message); });
     return () => { live = false; };
-  }, [client, jobId, display.name, display.chart_type, JSON.stringify(display.mapping), refreshKey]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [client, jobId, display.name, display.chart_type, JSON.stringify(display.mapping), JSON.stringify(display.aggregate), JSON.stringify(filters), refreshKey]); // eslint-disable-line react-hooks/exhaustive-deps
 
   if (error) return <Banner status="error">{error}</Banner>;
   if (!doc) return <Box sx={{fontSize: '0.8125rem'}}>{gettext('Loading…')}</Box>;
   return (
     <Box>
       {doc.stale && <Banner status="warning">{gettext('The data is stale: its last refresh failed or is older than the stale limit.')}</Banner>}
-      <Box sx={{height: 360, border: '1px solid var(--sr-border-subtle)'}}>
+      <Box sx={{height, border: '1px solid var(--sr-border-subtle)'}}>
         <DDNViewerSurface files={{'display.ddn': doc.ddn_text}} entry="display.ddn" view="display_view" client={designClient}
           showViewSelector={false} />
       </Box>
@@ -53,4 +53,6 @@ DisplayView.propTypes = {
   jobId: PropTypes.string.isRequired,
   display: PropTypes.object.isRequired,
   refreshKey: PropTypes.number,
+  filters: PropTypes.object,
+  height: PropTypes.number,
 };

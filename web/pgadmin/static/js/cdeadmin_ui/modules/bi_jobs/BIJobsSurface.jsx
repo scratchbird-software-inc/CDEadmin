@@ -31,6 +31,8 @@ import {DatasourceDialog} from './DatasourceDialog';
 import {JobStatusDialog} from './JobStatusDialog';
 import {DisplayDialog} from './DisplayDialog';
 import {DisplayView} from './DisplayView';
+import {DashboardDialog} from './DashboardDialog';
+import {filterChoices} from './jobModel';
 import {JOB_TYPES, buildNavigatorTree, cacheSummary, statusTone} from './jobModel';
 import {buildJobsTiB} from './jobsTib';
 
@@ -60,6 +62,8 @@ export function BIJobsSurface({client: supplied}) {
   const [data, setData] = useState(null);
   const [selectedDisplay, setSelectedDisplay] = useState('');
   const [viewKey, setViewKey] = useState(0);
+  const [selectedDashboard, setSelectedDashboard] = useState('');
+  const [typedFilters, setTypedFilters] = useState({});
   const [error, setError] = useState('');
   const [dialog, setDialog] = useState(null);
   const [dialogError, setDialogError] = useState('');
@@ -95,7 +99,7 @@ export function BIJobsSurface({client: supplied}) {
   }, [client]);
 
   useEffect(() => { loadJobs(); }, [loadJobs]);
-  useEffect(() => { loadJob(selectedId); setSelectedDs(''); setData(null); setSelectedDisplay(''); }, [selectedId, loadJob]);
+  useEffect(() => { loadJob(selectedId); setSelectedDs(''); setData(null); setSelectedDisplay(''); setSelectedDashboard(''); setTypedFilters({}); }, [selectedId, loadJob]);
 
   const run = async (fn, {close = true} = {}) => {
     setBusy(true);
@@ -116,6 +120,7 @@ export function BIJobsSurface({client: supplied}) {
   const updated = (next) => { setJob(next); loadJobs(); loadJob(next.job_id); };
   const datasource = job?.datasources.find((d) => d.name === selectedDs) || null;
   const display = job?.displays.find((d) => d.name === selectedDisplay) || null;
+  const dashboard = job?.dashboards?.find((d) => d.name === selectedDashboard) || null;
 
   const showRows = useCallback(async (name = selectedDs) => {
     if (!job || !name) return;
@@ -159,13 +164,16 @@ export function BIJobsSurface({client: supplied}) {
     newDisplay: () => setDialog({type: 'display', display: null}),
     editDisplay: () => display && setDialog({type: 'display', display}),
     removeDisplay: () => display && setDialog({type: 'remove_display'}),
+    newDashboard: () => setDialog({type: 'dashboard', dashboard: null}),
+    editDashboard: () => dashboard && setDialog({type: 'dashboard', dashboard}),
+    removeDashboard: () => dashboard && setDialog({type: 'remove_dashboard'}),
   };
   const handlersRef = useRef(handlers);
   handlersRef.current = handlers;
 
   const tibState = {
     hasJob: !!job, frozen: !!job?.frozen, hasConnection: !!job?.connections.length, hasDatasource: !!datasource,
-    cached: datasource?.mode === 'cached', hasDatasourceAny: !!job?.datasources.length, hasDisplay: !!display,
+    cached: datasource?.mode === 'cached', hasDatasourceAny: !!job?.datasources.length, hasDisplay: !!display, hasDisplayAny: !!job?.displays.length, hasDashboard: !!dashboard,
   };
   const statusText = job ? [job.name, job.status, `v${job.revision}`, `${job.connections.length} ${gettext('connections')}`,
     `${job.datasources.length} ${gettext('datasources')}`].join('  |  ') : gettext('BI Jobs');
@@ -279,6 +287,43 @@ export function BIJobsSurface({client: supplied}) {
               )}
               {display && <DisplayView client={client} jobId={job.job_id} display={display} refreshKey={viewKey} />}
 
+              <Box sx={{display: 'flex', alignItems: 'center', justifyContent: 'space-between', mt: 1}}>
+                <Box sx={{fontWeight: 600}}>{gettext('Dashboards')}</Box>
+                <Button disabled={job.frozen || !job.displays.length} onClick={handlers.newDashboard}>{gettext('New dashboard…')}</Button>
+              </Box>
+              {!(job.dashboards || []).length && <Box sx={{fontSize: '0.8125rem', color: 'var(--sr-text-muted)'}}>{gettext('No dashboard yet. A dashboard shows several displays together, with filters.')}</Box>}
+              {(job.dashboards || []).length > 0 && (
+                <Box component="table" sx={{width: '100%', borderCollapse: 'collapse'}}>
+                  <thead><tr>{[gettext('Name'), gettext('Displays'), gettext('Filters')].map((h) => <th key={h} style={cell}>{h}</th>)}</tr></thead>
+                  <tbody>{job.dashboards.map((b) => (
+                    <tr key={b.name} onClick={() => { setSelectedDashboard(b.name); setTypedFilters({}); }} aria-selected={selectedDashboard === b.name}
+                      style={{cursor: 'pointer', background: selectedDashboard === b.name ? 'var(--sr-selection, #dbeafe)' : 'transparent'}}>
+                      <td style={cell}><b>{b.name}</b></td><td style={cell}>{b.displays.join(', ')}</td><td style={cell}>{b.filters.map((f) => f.label).join(', ')}</td>
+                    </tr>
+                  ))}</tbody>
+                </Box>
+              )}
+              {dashboard && (
+                <Box>
+                  {dashboard.filters.length > 0 && (
+                    <Box sx={{display: 'flex', gap: 1, flexWrap: 'wrap', mb: 1}}>
+                      {dashboard.filters.map((f) => (
+                        <TextField key={f.column} label={f.label} value={typedFilters[f.column] || ''}
+                          onChange={(e) => setTypedFilters((cur) => ({...cur, [f.column]: e.target.value}))}
+                          helperText={gettext('Values, separated by commas')} />
+                      ))}
+                    </Box>
+                  )}
+                  <Box sx={{display: 'grid', gap: 1, gridTemplateColumns: `repeat(${dashboard.columns}, minmax(0, 1fr))`}}>
+                    {dashboard.displays.map((n) => {
+                      const shown = job.displays.find((d) => d.name === n);
+                      return shown ? <DisplayView key={n} client={client} jobId={job.job_id} display={shown} refreshKey={viewKey}
+                        filters={filterChoices(typedFilters)} height={260} /> : null;
+                    })}
+                  </Box>
+                </Box>
+              )}
+
               {data && (
                 <>
                   <Box sx={{fontWeight: 600, mt: 1}}>{`${gettext('Rows')}: ${data.name}`}</Box>
@@ -313,6 +358,10 @@ export function BIJobsSurface({client: supplied}) {
         error={dialog?.type === 'display' ? dialogError : ''} onClose={() => setDialog(null)}
         onSave={(d) => run(async () => { updated(await client.saveDisplay(job.job_id, d, job.version)); setSelectedDisplay(d.name); })} />
 
+      <DashboardDialog open={dialog?.type === 'dashboard'} job={job} dashboard={dialog?.dashboard} busy={busy}
+        error={dialog?.type === 'dashboard' ? dialogError : ''} onClose={() => setDialog(null)}
+        onSave={(d) => run(async () => { updated(await client.saveDashboard(job.job_id, d, job.version)); setSelectedDashboard(d.name); })} />
+
       <Dialog open={dialog?.type === 'new_job'} title={gettext('New job')} size="small" busy={busy} validationError={dialogError}
         onClose={() => setDialog(null)} defaultAction={submitNewJob}
         actions={(<><Button disabled={busy} onClick={() => setDialog(null)}>{gettext('Cancel')}</Button>
@@ -326,11 +375,13 @@ export function BIJobsSurface({client: supplied}) {
         )}
       </Dialog>
 
-      <Dialog open={dialog?.type === 'delete_job' || dialog?.type === 'remove_datasource' || dialog?.type === 'remove_display'} size="small" busy={busy} validationError={dialogError}
-        title={dialog?.type === 'delete_job' ? gettext('Delete job') : (dialog?.type === 'remove_display' ? gettext('Remove display') : gettext('Remove datasource'))} onClose={() => setDialog(null)}
+      <Dialog open={dialog?.type === 'delete_job' || dialog?.type === 'remove_datasource' || dialog?.type === 'remove_display' || dialog?.type === 'remove_dashboard'} size="small" busy={busy} validationError={dialogError}
+        title={dialog?.type === 'delete_job' ? gettext('Delete job') : (dialog?.type === 'remove_display' ? gettext('Remove display') : (dialog?.type === 'remove_dashboard' ? gettext('Remove dashboard') : gettext('Remove datasource')))} onClose={() => setDialog(null)}
         actions={(<><Button disabled={busy} onClick={() => setDialog(null)}>{gettext('Cancel')}</Button>
           <Button intent="danger" loading={busy} onClick={() => run(async () => {
-            if (dialog.type === 'delete_job') { await client.remove(job.job_id); setSelectedId(''); await loadJobs(); } else if (dialog.type === 'remove_display') {
+            if (dialog.type === 'delete_job') { await client.remove(job.job_id); setSelectedId(''); await loadJobs(); } else if (dialog.type === 'remove_dashboard') {
+              updated(await client.removeDashboard(job.job_id, dashboard.name, job.version)); setSelectedDashboard('');
+            } else if (dialog.type === 'remove_display') {
               updated(await client.removeDisplay(job.job_id, display.name, job.version)); setSelectedDisplay('');
             } else {
               updated(await client.removeDatasource(job.job_id, datasource.name, job.version)); setSelectedDs(''); setData(null);
@@ -338,7 +389,7 @@ export function BIJobsSurface({client: supplied}) {
           })}>{gettext('Delete')}</Button></>)}>
         <Box>{dialog?.type === 'delete_job'
           ? `${gettext('Delete')} “${job?.name}”? ${gettext('Its private caches are removed too. This cannot be undone.')}`
-          : (dialog?.type === 'remove_display' ? `${gettext('Remove')} “${display?.name}”?` : `${gettext('Remove')} “${datasource?.name}”? ${gettext('Its local cache is removed.')}`)}</Box>
+          : (dialog?.type === 'remove_display' ? `${gettext('Remove')} “${display?.name}”?` : dialog?.type === 'remove_dashboard' ? `${gettext('Remove')} “${dashboard?.name}”?` : `${gettext('Remove')} “${datasource?.name}”? ${gettext('Its local cache is removed.')}`)}</Box>
       </Dialog>
     </Box>
   );

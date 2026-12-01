@@ -144,3 +144,25 @@ describe('BI job displays', () => {
     expect(stateFromDisplay({name: 'g', aggregate: d.aggregate, datasources: ['orders']})).toMatchObject({groupBy: 'status', aggFunction: 'sum', aggValue: 'qty'});
   });
 });
+
+describe('BI job dashboards', () => {
+  const {dashboardFromState, stateFromDashboard, filterChoices, dashboardColumns} = require('sources/cdeadmin_ui/modules/bi_jobs/jobModel');
+
+  it('round-trips the dialog state', () => {
+    const d = dashboardFromState({name: ' Ops ', title: '', displays: ['a'], columns: '3', filters: ['status']});
+    expect(d).toEqual({id: undefined, name: 'Ops', title: 'Ops', displays: ['a'], columns: 3, filters: [{column: 'status'}]});
+    expect(stateFromDashboard({id: 'i', name: 'Ops', title: 'Ops', displays: ['a'], columns: 3, filters: [{column: 'status'}]}))
+      .toEqual({id: 'i', name: 'Ops', title: 'Ops', displays: ['a'], columns: 3, filters: ['status']});
+  });
+
+  it('turns typed filter text into choice lists and drops empty ones', () => {
+    expect(filterChoices({status: ' open, closed ,', owner: '  '})).toEqual({status: ['open', 'closed']});
+  });
+
+  it('offers the columns of the datasources the chosen displays use', () => {
+    const job = {displays: [{name: 'a', datasources: ['x']}, {name: 'b', datasources: ['y']}],
+      datasources: [{name: 'x', columns: [{name: 'status'}, {name: 'n'}]}, {name: 'y', columns: [{name: 'status'}, {name: 'owner'}]}]};
+    expect(dashboardColumns(job, ['a'])).toEqual(['status', 'n']);
+    expect(dashboardColumns(job, ['a', 'b'])).toEqual(['status', 'n', 'owner']);
+  });
+});

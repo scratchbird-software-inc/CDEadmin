@@ -58,6 +58,11 @@ export function buildJobsTiB({pfx, state: s, handlers: h}) {
   const editDisplay = reg('edit_display', 'action.edit', gettext('Edit display'), () => h.editDisplay(), {enabled: editable && s.hasDisplay});
   const removeDisplay = reg('remove_display', 'tib.record_delete', gettext('Remove display'), () => h.removeDisplay(), {enabled: editable && s.hasDisplay});
 
+  const newDashboard = reg('new_dashboard', 'tib.new', gettext('New dashboard'), () => h.newDashboard(),
+    {enabled: editable && s.hasDisplayAny, hint: gettext('Show several displays together with filters')});
+  const editDashboard = reg('edit_dashboard', 'action.edit', gettext('Edit dashboard'), () => h.editDashboard(), {enabled: editable && s.hasDashboard});
+  const removeDashboard = reg('remove_dashboard', 'tib.record_delete', gettext('Remove dashboard'), () => h.removeDashboard(), {enabled: editable && s.hasDashboard});
+
   const ribbonTabs = [
     {
       id: `${pfx}.tab.job`,
@@ -84,7 +89,8 @@ export function buildJobsTiB({pfx, state: s, handlers: h}) {
     {
       id: `${pfx}.tab.displays`,
       label: gettext('Displays'),
-      groups: [{id: 'display', label: gettext('Display'), controls: [{id: newDisplay, actionId: newDisplay, size: 'large'}, editDisplay, removeDisplay]}],
+      groups: [{id: 'display', label: gettext('Display'), controls: [{id: newDisplay, actionId: newDisplay, size: 'large'}, editDisplay, removeDisplay]},
+        {id: 'dashboard', label: gettext('Dashboard'), controls: [{id: newDashboard, actionId: newDashboard, size: 'large'}, editDashboard, removeDashboard]}],
     },
   ];
   return {actions, ribbonTabs};

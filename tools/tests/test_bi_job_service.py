@@ -224,3 +224,17 @@ def test_displays_are_validated_and_replaced_by_name(env):
     assert service.remove_display(user, jid, 'Orders')['displays'] == []
     with pytest.raises(JobNotFound):
         service.remove_display(user, jid, 'Orders')
+
+
+def test_dashboards_are_stored_and_protect_their_displays(env):
+    service, user, _, _ = env
+    jid = ready(service, user)['job_id']
+    service.set_display(user, jid, {'name': 'Orders', 'chart_type': 'table', 'datasources': ['orders']})
+    after = service.set_dashboard(user, jid, {'name': 'Ops', 'displays': ['Orders']})
+    assert [b['name'] for b in after['dashboards']] == ['Ops']
+    again = service.set_dashboard(user, jid, {'name': 'Ops', 'displays': ['Orders'], 'columns': 1})
+    assert len(again['dashboards']) == 1 and again['dashboards'][0]['id'] == after['dashboards'][0]['id']
+    with pytest.raises(BIJobError, match='dashboards still show'):
+        service.remove_display(user, jid, 'Orders')
+    assert service.remove_dashboard(user, jid, 'Ops')['dashboards'] == []
+    assert service.remove_display(user, jid, 'Orders')['displays'] == []

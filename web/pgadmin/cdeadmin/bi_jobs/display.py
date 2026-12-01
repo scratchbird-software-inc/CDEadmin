@@ -214,3 +214,44 @@ def viewer_ddn(display: Mapping, columns: Sequence[str], rows: Sequence[Sequence
         sbsql={'from': {'relation': ['job', display['datasources'][0]], 'alias': alias}, 'columns': dims, 'measures': measures, 'limit': VIEWER_ROWS},
         visualization={'type': display['chart_type'], 'settings': settings}, preview_rows=preview)
     return question_to_ddn(model)[0]
+
+
+MAX_DASHBOARD_DISPLAYS = 24
+
+
+def normalize_dashboard(raw: Mapping, display_names: Sequence[str]) -> dict:
+    """A dashboard composes displays of the job in a grid and offers column filters over their datasources."""
+    if not isinstance(raw, Mapping):
+        raise BIJobError('a dashboard must be an object', path='dashboard')
+    reject_credentials(raw, 'dashboard')
+    name = str(raw.get('name') or '').strip()
+    if not _NAME.match(name):
+        raise BIJobError('a dashboard needs a name (letters, digits, space, dot, dash or underscore)', path='dashboard.name')
+    shown = [str(d) for d in (raw.get('displays') or [])]
+    if not shown or len(shown) > MAX_DASHBOARD_DISPLAYS or len(set(shown)) != len(shown):
+        raise BIJobError(f'a dashboard shows 1 to {MAX_DASHBOARD_DISPLAYS} different displays', path='dashboard.displays')
+    for d in shown:
+        if d not in display_names:
+            raise BIJobError(f'unknown display {d}', path='dashboard.displays')
+    columns = int(raw.get('columns') or 2)
+    if not 1 <= columns <= 4:
+        raise BIJobError('a dashboard has 1 to 4 columns', path='dashboard.columns')
+    filters, seen = [], set()
+    for f in raw.get('filters') or []:
+        column = str((f or {}).get('column') or '').strip()
+        if not column or column in seen:
+            raise BIJobError('each filter needs its own column', path='dashboard.filters')
+        seen.add(column)
+        filters.append({'column': column, 'label': str(f.get('label') or column)[:80]})
+    return {'id': str(raw.get('id') or ''), 'name': name, 'title': str(raw.get('title') or name)[:200],
+            'displays': shown, 'columns': columns, 'filters': filters}
+
+
+def apply_filters(values: Mapping, columns: Sequence[str], rows: Sequence[Sequence[Any]]) -> list:
+    """Keep rows whose value in each filtered column is one of the chosen values; a filter on a column the datasource lacks is ignored."""
+    tests = []
+    for column, chosen in (values or {}).items():
+        wanted = [str(v) for v in (chosen if isinstance(chosen, (list, tuple)) else [chosen]) if v not in (None, '')]
+        if wanted and column in columns:
+            tests.append((list(columns).index(column), set(wanted)))
+    return [r for r in rows if all(str(r[i]) in wanted for i, wanted in tests)]

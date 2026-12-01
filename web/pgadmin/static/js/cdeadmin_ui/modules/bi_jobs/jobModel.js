@@ -238,3 +238,32 @@ export function stateFromDisplay(d, firstDatasource = '') {
     datasource: d?.datasources?.[0] || firstDatasource, x: d?.mapping?.x || '', y: d?.mapping?.y || '',
     groupBy: d?.aggregate?.group_by || '', aggFunction: d?.aggregate?.function || 'count', aggValue: d?.aggregate?.value || ''};
 }
+
+/** Dashboard dialog state to the API form; filters are the chosen columns. */
+export function dashboardFromState(s) {
+  return {id: s.id || undefined, name: s.name.trim(), title: (s.title || '').trim() || s.name.trim(), displays: s.displays,
+    columns: Number(s.columns) || 2, filters: (s.filters || []).map((column) => ({column}))};
+}
+
+export function stateFromDashboard(b) {
+  return {id: b?.id || '', name: b?.name || '', title: b?.title || '', displays: b?.displays || [], columns: b?.columns || 2,
+    filters: (b?.filters || []).map((f) => f.column)};
+}
+
+/** The filter values typed by the viewer (comma separated) as the API's choice lists; empty entries are dropped. */
+export function filterChoices(typed) {
+  const out = {};
+  Object.entries(typed || {}).forEach(([column, text]) => {
+    const values = String(text || '').split(',').map((v) => v.trim()).filter(Boolean);
+    if (values.length) out[column] = values;
+  });
+  return out;
+}
+
+/** Columns a dashboard can filter on: those of the datasources its displays use. */
+export function dashboardColumns(job, displayNames) {
+  const sources = new Set((job?.displays || []).filter((d) => displayNames.includes(d.name)).flatMap((d) => d.datasources || []));
+  const names = [];
+  (job?.datasources || []).filter((d) => sources.has(d.name)).forEach((d) => (d.columns || []).forEach((c) => { if (!names.includes(c.name)) names.push(c.name); }));
+  return names;
+}

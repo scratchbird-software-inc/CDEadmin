@@ -81,7 +81,7 @@ class BIJobService:
         out['deprecated'] = None if dep is None else {
             'target_kind': dep.target_kind, 'replacement_job_id': dep.replacement_job_id, 'reason': dep.reason}
         if detail:
-            out.update({'datasources': model.get('datasources', []), 'displays': model.get('displays', []),
+            out.update({'datasources': model.get('datasources', []), 'displays': model.get('displays', []), 'dashboards': model.get('dashboards', []),
                         'parameters': model.get('parameters', []), 'connections': self._connections(row.id)})
         return out
 
@@ -225,7 +225,32 @@ class BIJobService:
         model = json.loads(row.model_json or '{}')
         if not any(d['name'] == name for d in model.get('displays', [])):
             raise JobNotFound('display not found', path=name)
+        used = [b['name'] for b in model.get('dashboards', []) if name in b.get('displays', [])]
+        if used:
+            raise BIJobError(f'dashboards still show it: {", ".join(used)}', path=name)
         model['displays'] = [d for d in model.get('displays', []) if d['name'] != name]
+        self._save_model(row, model)
+        self.s.commit()
+        return self._public(row)
+
+    def set_dashboard(self, user_id, job_id, dashboard: Mapping, *, expected_version=None) -> dict:
+        from .display import normalize_dashboard
+        row = self._editable(user_id, job_id, expected_version)
+        model = json.loads(row.model_json or '{}')
+        entry = normalize_dashboard(dashboard, [d['name'] for d in model.get('displays', [])])
+        previous = next((b for b in model.get('dashboards', []) if b.get('id') == dashboard.get('id') or b['name'] == entry['name']), None)
+        entry['id'] = (previous or {}).get('id') or str(dashboard.get('id') or uuid.uuid4())
+        model['dashboards'] = [b for b in model.get('dashboards', []) if b['id'] != entry['id'] and b['name'] != entry['name']] + [entry]
+        self._save_model(row, model)
+        self.s.commit()
+        return self._public(row)
+
+    def remove_dashboard(self, user_id, job_id, name, *, expected_version=None) -> dict:
+        row = self._editable(user_id, job_id, expected_version)
+        model = json.loads(row.model_json or '{}')
+        if not any(b['name'] == name for b in model.get('dashboards', [])):
+            raise JobNotFound('dashboard not found', path=name)
+        model['dashboards'] = [b for b in model.get('dashboards', []) if b['name'] != name]
         self._save_model(row, model)
         self.s.commit()
         return self._public(row)

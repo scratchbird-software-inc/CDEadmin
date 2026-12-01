@@ -203,7 +203,10 @@ export const CANONICAL_APPLICATION_SURFACES = Object.freeze({
       {
         id: 'bi-jobs-displays',
         label: 'Displays',
-        groups: [{id: 'display', label: 'Display', actions: ['bi-jobs.new_display', 'bi-jobs.edit_display', 'bi-jobs.remove_display']}],
+        groups: [
+          {id: 'display', label: 'Display', actions: ['bi-jobs.new_display', 'bi-jobs.edit_display', 'bi-jobs.remove_display']},
+          {id: 'dashboard', label: 'Dashboard', actions: ['bi-jobs.new_dashboard', 'bi-jobs.edit_dashboard', 'bi-jobs.remove_dashboard']},
+        ],
       },
     ],
   },

@@ -16,3 +16,4 @@ export {JOBS_APPLICATION, buildJobsTiB} from './jobsTib';
 export * from './jobModel';
 export {DisplayDialog} from './DisplayDialog';
 export {DisplayView} from './DisplayView';
+export {DashboardDialog} from './DashboardDialog';

@@ -120,3 +120,19 @@ def test_aggregate_is_validated():
             normalize_display({'name': 'a', 'datasources': ['orders'], 'aggregate': bad}, SOURCES)
     with pytest.raises(BIJobError, match='not in the datasource'):
         aggregate_rows({'group_by': 'nope', 'function': 'count'}, ['a'], [[1]])
+
+
+def test_dashboards_compose_displays_and_filters_pick_rows():
+    from pgadmin.cdeadmin.bi_jobs.display import apply_filters, normalize_dashboard
+    d = normalize_dashboard({'name': 'Ops', 'displays': ['a', 'b'], 'columns': 3, 'filters': [{'column': 'status'}]}, ['a', 'b', 'c'])
+    assert d['columns'] == 3 and d['filters'] == [{'column': 'status', 'label': 'status'}] and d['title'] == 'Ops'
+    for bad, msg in (({'name': 'x', 'displays': []}, 'different displays'), ({'name': 'x', 'displays': ['z']}, 'unknown display'),
+                     ({'name': 'x', 'displays': ['a'], 'columns': 9}, '1 to 4'),
+                     ({'name': 'x', 'displays': ['a'], 'filters': [{'column': 'c'}, {'column': 'c'}]}, 'own column')):
+        with pytest.raises(BIJobError, match=msg):
+            normalize_dashboard(bad, ['a', 'b'])
+    rows = [['open', 1], ['closed', 2], ['open', 3]]
+    cols = ['status', 'n']
+    assert apply_filters({'status': 'open'}, cols, rows) == [['open', 1], ['open', 3]]
+    assert apply_filters({'status': ['closed', 'open'], 'n': 2}, cols, rows) == [['closed', 2]]
+    assert apply_filters({'missing': 'x', 'status': ''}, cols, rows) == rows        # unknown column and empty choice are ignored
