@@ -56,7 +56,9 @@ def env(tmp_path):
     clock = Clock()
     reader = FakeReader(COLS, rows(5))
     store = LocalBiStore(tmp_path / 'bi_local.fdb')
-    return CacheEngine(store, reader, clock=clock), reader, clock
+    yield CacheEngine(store, reader, clock=clock), reader, clock
+    import gc
+    gc.collect()                       # close any leaked Firebird attachment while its file still exists
 
 
 def table_exists(engine, name):

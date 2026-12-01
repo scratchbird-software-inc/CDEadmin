@@ -160,6 +160,29 @@ def init_app(app) -> None:
         b = body()
         return respond(lambda: service().set_display(uid(), job_id, b.get('display') or {}, expected_version=b.get('expected_version')))
 
+    @route('/<job_id>/displays/<name>', methods=['DELETE'])
+    def display_remove(job_id, name):
+        return respond(lambda: service().remove_display(uid(), job_id, name, expected_version=body().get('expected_version')))
+
+    @route('/<job_id>/displays/<name>/ddn', methods=['GET'])
+    def display_ddn_route(job_id, name):
+        """The DDN document of a display, built from its datasource's current rows."""
+        def go():
+            from .display import MAX_ROWS, viewer_ddn
+            j = service().get(uid(), job_id)
+            display = next((d for d in j['displays'] if d['name'] == name), None)
+            if display is None:
+                raise JobNotFound('display not found', path=name)
+            ds = datasource(j, display['datasources'][0])
+            limit = display.get('row_limit', MAX_ROWS)
+            if ds['mode'] == 'live':
+                data = remote(j, ds, 'bi_job_preview', {'limit': min(limit, 200)})
+            else:
+                data = engine().read(job_id, ds, limit=limit)
+            return {'ddn_text': viewer_ddn(display, data['columns'], data['rows']), 'display': display,
+                    'row_count': len(data['rows']), 'stale': bool(data.get('stale')), 'state': data.get('state')}
+        return respond(go)
+
     @route('/<job_id>/run-as', methods=['PUT'])
     def run_as(job_id):
         b = body()

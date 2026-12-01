@@ -29,6 +29,8 @@ import {BIJobsClient} from './jobsClient';
 import {ConnectionsDialog} from './ConnectionsDialog';
 import {DatasourceDialog} from './DatasourceDialog';
 import {JobStatusDialog} from './JobStatusDialog';
+import {DisplayDialog} from './DisplayDialog';
+import {DisplayView} from './DisplayView';
 import {JOB_TYPES, buildNavigatorTree, cacheSummary, statusTone} from './jobModel';
 import {buildJobsTiB} from './jobsTib';
 
@@ -56,6 +58,8 @@ export function BIJobsSurface({client: supplied}) {
   const [cacheRows, setCacheRows] = useState({});
   const [selectedDs, setSelectedDs] = useState('');
   const [data, setData] = useState(null);
+  const [selectedDisplay, setSelectedDisplay] = useState('');
+  const [viewKey, setViewKey] = useState(0);
   const [error, setError] = useState('');
   const [dialog, setDialog] = useState(null);
   const [dialogError, setDialogError] = useState('');
@@ -91,7 +95,7 @@ export function BIJobsSurface({client: supplied}) {
   }, [client]);
 
   useEffect(() => { loadJobs(); }, [loadJobs]);
-  useEffect(() => { loadJob(selectedId); setSelectedDs(''); setData(null); }, [selectedId, loadJob]);
+  useEffect(() => { loadJob(selectedId); setSelectedDs(''); setData(null); setSelectedDisplay(''); }, [selectedId, loadJob]);
 
   const run = async (fn, {close = true} = {}) => {
     setBusy(true);
@@ -111,6 +115,7 @@ export function BIJobsSurface({client: supplied}) {
 
   const updated = (next) => { setJob(next); loadJobs(); loadJob(next.job_id); };
   const datasource = job?.datasources.find((d) => d.name === selectedDs) || null;
+  const display = job?.displays.find((d) => d.name === selectedDisplay) || null;
 
   const showRows = useCallback(async (name = selectedDs) => {
     if (!job || !name) return;
@@ -132,6 +137,7 @@ export function BIJobsSurface({client: supplied}) {
       if (result.outcome === 'failed') setError(`${datasource.name}: ${result.error}`);
       await loadJob(job.job_id);
       await showRows(datasource.name);
+      setViewKey((k) => k + 1);
     } catch (e) {
       setError(e.message);
     } finally {
@@ -150,13 +156,16 @@ export function BIJobsSurface({client: supplied}) {
     removeDatasource: () => datasource && setDialog({type: 'remove_datasource'}),
     refreshData,
     showRows: () => showRows(),
+    newDisplay: () => setDialog({type: 'display', display: null}),
+    editDisplay: () => display && setDialog({type: 'display', display}),
+    removeDisplay: () => display && setDialog({type: 'remove_display'}),
   };
   const handlersRef = useRef(handlers);
   handlersRef.current = handlers;
 
   const tibState = {
     hasJob: !!job, frozen: !!job?.frozen, hasConnection: !!job?.connections.length, hasDatasource: !!datasource,
-    cached: datasource?.mode === 'cached',
+    cached: datasource?.mode === 'cached', hasDatasourceAny: !!job?.datasources.length, hasDisplay: !!display,
   };
   const statusText = job ? [job.name, job.status, `v${job.revision}`, `${job.connections.length} ${gettext('connections')}`,
     `${job.datasources.length} ${gettext('datasources')}`].join('  |  ') : gettext('BI Jobs');
@@ -252,6 +261,24 @@ export function BIJobsSurface({client: supplied}) {
                 </Box>
               )}
 
+              <Box sx={{display: 'flex', alignItems: 'center', justifyContent: 'space-between', mt: 1}}>
+                <Box sx={{fontWeight: 600}}>{gettext('Displays')}</Box>
+                <Button disabled={job.frozen || !job.datasources.length} onClick={handlers.newDisplay}>{gettext('New display…')}</Button>
+              </Box>
+              {!job.displays.length && <Box sx={{fontSize: '0.8125rem', color: 'var(--sr-text-muted)'}}>{gettext('No display yet. A display draws a datasource as a table, chart or KPI.')}</Box>}
+              {job.displays.length > 0 && (
+                <Box component="table" sx={{width: '100%', borderCollapse: 'collapse'}}>
+                  <thead><tr>{[gettext('Name'), gettext('Display as'), gettext('Datasource')].map((h) => <th key={h} style={cell}>{h}</th>)}</tr></thead>
+                  <tbody>{job.displays.map((d) => (
+                    <tr key={d.name} onClick={() => setSelectedDisplay(d.name)} aria-selected={selectedDisplay === d.name}
+                      style={{cursor: 'pointer', background: selectedDisplay === d.name ? 'var(--sr-selection, #dbeafe)' : 'transparent'}}>
+                      <td style={cell}><b>{d.name}</b></td><td style={cell}>{d.chart_type}</td><td style={cell}>{(d.datasources || []).join(', ')}</td>
+                    </tr>
+                  ))}</tbody>
+                </Box>
+              )}
+              {display && <DisplayView client={client} jobId={job.job_id} display={display} refreshKey={viewKey} />}
+
               {data && (
                 <>
                   <Box sx={{fontWeight: 600, mt: 1}}>{`${gettext('Rows')}: ${data.name}`}</Box>
@@ -282,6 +309,10 @@ export function BIJobsSurface({client: supplied}) {
         onMoved={(next) => { updated(next); setDialog(null); }}
         onNewRevision={(next) => { loadJobs(); setSelectedId(next.job_id); setDialog(null); }} />
 
+      <DisplayDialog open={dialog?.type === 'display'} job={job} display={dialog?.display} busy={busy}
+        error={dialog?.type === 'display' ? dialogError : ''} onClose={() => setDialog(null)}
+        onSave={(d) => run(async () => { updated(await client.saveDisplay(job.job_id, d, job.version)); setSelectedDisplay(d.name); })} />
+
       <Dialog open={dialog?.type === 'new_job'} title={gettext('New job')} size="small" busy={busy} validationError={dialogError}
         onClose={() => setDialog(null)} defaultAction={submitNewJob}
         actions={(<><Button disabled={busy} onClick={() => setDialog(null)}>{gettext('Cancel')}</Button>
@@ -295,17 +326,19 @@ export function BIJobsSurface({client: supplied}) {
         )}
       </Dialog>
 
-      <Dialog open={dialog?.type === 'delete_job' || dialog?.type === 'remove_datasource'} size="small" busy={busy} validationError={dialogError}
-        title={dialog?.type === 'delete_job' ? gettext('Delete job') : gettext('Remove datasource')} onClose={() => setDialog(null)}
+      <Dialog open={dialog?.type === 'delete_job' || dialog?.type === 'remove_datasource' || dialog?.type === 'remove_display'} size="small" busy={busy} validationError={dialogError}
+        title={dialog?.type === 'delete_job' ? gettext('Delete job') : (dialog?.type === 'remove_display' ? gettext('Remove display') : gettext('Remove datasource'))} onClose={() => setDialog(null)}
         actions={(<><Button disabled={busy} onClick={() => setDialog(null)}>{gettext('Cancel')}</Button>
           <Button intent="danger" loading={busy} onClick={() => run(async () => {
-            if (dialog.type === 'delete_job') { await client.remove(job.job_id); setSelectedId(''); await loadJobs(); } else {
+            if (dialog.type === 'delete_job') { await client.remove(job.job_id); setSelectedId(''); await loadJobs(); } else if (dialog.type === 'remove_display') {
+              updated(await client.removeDisplay(job.job_id, display.name, job.version)); setSelectedDisplay('');
+            } else {
               updated(await client.removeDatasource(job.job_id, datasource.name, job.version)); setSelectedDs(''); setData(null);
             }
           })}>{gettext('Delete')}</Button></>)}>
         <Box>{dialog?.type === 'delete_job'
           ? `${gettext('Delete')} “${job?.name}”? ${gettext('Its private caches are removed too. This cannot be undone.')}`
-          : `${gettext('Remove')} “${datasource?.name}”? ${gettext('Its local cache is removed.')}`}</Box>
+          : (dialog?.type === 'remove_display' ? `${gettext('Remove')} “${display?.name}”?` : `${gettext('Remove')} “${datasource?.name}”? ${gettext('Its local cache is removed.')}`)}</Box>
       </Dialog>
     </Box>
   );

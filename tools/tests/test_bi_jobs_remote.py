@@ -109,6 +109,8 @@ def lite(tmp_path):
         return {'columns': [d[0] for d in cur.description], 'rows': cur.fetchall()}
     yield run
     conn.close()
+    import gc
+    gc.collect()
 
 
 def test_the_catalog_lists_objects_and_columns(lite):

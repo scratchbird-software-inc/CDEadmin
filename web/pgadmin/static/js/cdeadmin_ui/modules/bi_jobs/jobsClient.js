@@ -70,6 +70,18 @@ export class BIJobsClient {
       {data: {expected_version: expectedVersion}}));
   }
 
+  saveDisplay(jobId, display, expectedVersion = null) {
+    return call(() => this.api.put(`${ROOT}/${seg(jobId)}/displays`, {display, expected_version: expectedVersion}));
+  }
+
+  removeDisplay(jobId, name, expectedVersion = null) {
+    return call(() => this.api.delete(`${ROOT}/${seg(jobId)}/displays/${seg(name)}`, {data: {expected_version: expectedVersion}}));
+  }
+
+  displayDdn(jobId, name) {
+    return call(() => this.api.get(`${ROOT}/${seg(jobId)}/displays/${seg(name)}/ddn`));
+  }
+
   checks(jobId) { return call(() => this.api.get(`${ROOT}/${seg(jobId)}/checks`)); }
   moveStatus(jobId, target, comment = '') {
     return call(() => this.api.post(`${ROOT}/${seg(jobId)}/status`, {target, comment}));

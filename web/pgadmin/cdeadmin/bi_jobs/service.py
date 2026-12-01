@@ -209,20 +209,23 @@ class BIJobService:
         return self._public(row)
 
     def set_display(self, user_id, job_id, display: Mapping, *, expected_version=None) -> dict:
+        from .display import normalize_display
         row = self._editable(user_id, job_id, expected_version)
-        reject_credentials(display, 'display')
-        name = str(display.get('name') or '').strip()
-        if not name:
-            raise BIJobError('a display needs a name', path='display.name')
         model = json.loads(row.model_json or '{}')
-        known = {d['name'] for d in model.get('datasources', [])}
-        missing = [r for r in display.get('datasources') or [] if r not in known]
-        if missing:
-            raise BIJobError(f'unknown datasource {missing[0]}', path='display.datasources')
-        entry = copy.deepcopy(dict(display))
-        entry['name'] = name
-        entry.setdefault('id', str(uuid.uuid4()))
-        model['displays'] = [d for d in model.get('displays', []) if d['id'] != entry['id'] and d['name'] != name] + [entry]
+        entry = normalize_display(display, [d['name'] for d in model.get('datasources', [])])
+        previous = next((d for d in model.get('displays', []) if d.get('id') == display.get('id') or d['name'] == entry['name']), None)
+        entry['id'] = (previous or {}).get('id') or str(display.get('id') or uuid.uuid4())
+        model['displays'] = [d for d in model.get('displays', []) if d['id'] != entry['id'] and d['name'] != entry['name']] + [entry]
+        self._save_model(row, model)
+        self.s.commit()
+        return self._public(row)
+
+    def remove_display(self, user_id, job_id, name, *, expected_version=None) -> dict:
+        row = self._editable(user_id, job_id, expected_version)
+        model = json.loads(row.model_json or '{}')
+        if not any(d['name'] == name for d in model.get('displays', [])):
+            raise JobNotFound('display not found', path=name)
+        model['displays'] = [d for d in model.get('displays', []) if d['name'] != name]
         self._save_model(row, model)
         self.s.commit()
         return self._public(row)

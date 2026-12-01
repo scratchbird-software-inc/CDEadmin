@@ -37,6 +37,8 @@ def env(folder):
     yield service, first, other.id, purged
     session.close()
     eng.dispose()
+    import gc
+    gc.collect()                       # close any leaked Firebird attachment while its file still exists
 
 
 CONN = {'connection_ref': '7:main', 'server_id': 7, 'database_target_id': 'tgt1', 'label': 'pg-prod / sales', 'engine': 'PostgreSQL',
@@ -206,3 +208,19 @@ def test_run_as_and_project_link(env):
     assert service.set_run_as(user, job['job_id'], 'current_user')['run_as']['account_ref'] is None
     assert service.attach_project(user, job['job_id'], 'proj-9')['project_ref'] == 'proj-9'
     assert service.list(user, project_ref='proj-9')[0]['job_id'] == job['job_id']
+
+
+def test_displays_are_validated_and_replaced_by_name(env):
+    service, user, _, _ = env
+    job = ready(service, user)
+    jid = job['job_id']
+    after = service.set_display(user, jid, {'name': 'Orders', 'chart_type': 'bar', 'datasources': ['orders'], 'mapping': {'x': 'order_id'}})
+    assert [d['name'] for d in after['displays']] == ['Orders'] and after['displays'][0]['chart_type'] == 'bar'
+    first_id = after['displays'][0]['id']
+    again = service.set_display(user, jid, {'name': 'Orders', 'chart_type': 'line', 'datasources': ['orders']})
+    assert len(again['displays']) == 1 and again['displays'][0]['id'] == first_id and again['displays'][0]['chart_type'] == 'line'
+    with pytest.raises(BIJobError, match='chart type'):
+        service.set_display(user, jid, {'name': 'X', 'chart_type': 'nope', 'datasources': ['orders']})
+    assert service.remove_display(user, jid, 'Orders')['displays'] == []
+    with pytest.raises(JobNotFound):
+        service.remove_display(user, jid, 'Orders')

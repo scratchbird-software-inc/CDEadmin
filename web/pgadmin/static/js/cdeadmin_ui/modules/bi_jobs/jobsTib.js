@@ -53,6 +53,11 @@ export function buildJobsTiB({pfx, state: s, handlers: h}) {
   const showRows = reg('show_rows', 'tib.data', gettext('Show rows'), () => h.showRows(),
     {enabled: s.hasDatasource, hint: gettext('Show the first rows of the selected datasource')});
 
+  const newDisplay = reg('new_display', 'tib.new', gettext('New display'), () => h.newDisplay(),
+    {enabled: editable && s.hasDatasourceAny, hint: gettext('Draw a datasource as a table, chart or KPI')});
+  const editDisplay = reg('edit_display', 'action.edit', gettext('Edit display'), () => h.editDisplay(), {enabled: editable && s.hasDisplay});
+  const removeDisplay = reg('remove_display', 'tib.record_delete', gettext('Remove display'), () => h.removeDisplay(), {enabled: editable && s.hasDisplay});
+
   const ribbonTabs = [
     {
       id: `${pfx}.tab.job`,
@@ -75,6 +80,11 @@ export function buildJobsTiB({pfx, state: s, handlers: h}) {
           {id: newDatasource, actionId: newDatasource, size: 'large'}, editDatasource, removeDatasource, showRows]},
         {id: 'cache', label: gettext('Cache'), controls: [{id: refreshData, actionId: refreshData, size: 'large'}]},
       ],
+    },
+    {
+      id: `${pfx}.tab.displays`,
+      label: gettext('Displays'),
+      groups: [{id: 'display', label: gettext('Display'), controls: [{id: newDisplay, actionId: newDisplay, size: 'large'}, editDisplay, removeDisplay]}],
     },
   ];
   return {actions, ribbonTabs};

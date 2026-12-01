@@ -1,0 +1,80 @@
+/////////////////////////////////////////////////////////////
+//
+// CDEadmin - Multi-engine Database Administration
+//
+// Copyright (C) 2013 - 2026, The pgAdmin Development Team
+// This software is released under the PostgreSQL Licence
+//
+//////////////////////////////////////////////////////////////
+
+/*
+ * A display: a datasource of the job drawn as a table, chart or KPI by the shared DDN viewer (docs/BI_JOB_MODEL.md). This is
+ * the first slice (one datasource, chart type and column mapping); the Metabase and Superset option families are added to the
+ * same display as typed properties.
+ */
+
+import {useEffect, useMemo, useState} from 'react';
+import PropTypes from 'prop-types';
+import gettext from 'sources/gettext';
+import {Stack, Box} from '../../primitives/Layout';
+import {Button} from '../../primitives/Button';
+import {TextField} from '../../primitives/Field';
+import {Select} from '../../primitives/Choice';
+import {Dialog} from '../../overlays/Dialog';
+import {CHART_TYPES, displayFromState, stateFromDisplay} from './jobModel';
+
+export function DisplayDialog({open, job, display, onSave, onClose, busy = false, error = ''}) {
+  const datasources = job?.datasources || [];
+  const [s, setS] = useState(() => stateFromDisplay(null));
+  const set = (key, value) => setS((cur) => ({...cur, [key]: value}));
+
+  useEffect(() => {
+    if (open) setS(stateFromDisplay(display, datasources[0]?.name || ''));
+  }, [open, display]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const columns = useMemo(() => {
+    const ds = datasources.find((d) => d.name === s.datasource);
+    return (ds?.columns || []).map((c) => ({value: c.name, label: c.name}));
+  }, [datasources, s.datasource]);
+  const withBlank = (list) => [{value: '', label: gettext('(automatic)')}, ...list];
+  const isTable = s.chartType === 'table' || s.chartType === 'pivot';
+
+  return (
+    <Dialog open={open} title={display ? `${gettext('Display')}: ${display.name}` : gettext('New display')} size="medium" busy={busy}
+      validationError={error} onClose={onClose}
+      actions={(
+        <>
+          <Button disabled={busy} onClick={onClose}>{gettext('Cancel')}</Button>
+          <Button intent="primary" loading={busy} disabled={!s.name.trim() || !s.datasource} onClick={() => onSave(displayFromState(s))}>
+            {gettext('Save display')}
+          </Button>
+        </>
+      )}>
+      <Stack gap="standard">
+        <TextField autoFocus required label={gettext('Name')} value={s.name} onChange={(e) => set('name', e.target.value)} />
+        <TextField label={gettext('Title')} value={s.title} onChange={(e) => set('title', e.target.value)}
+          helperText={gettext('Shown above the display. Leave empty to use the name.')} />
+        <Select label={gettext('Datasource')} value={s.datasource} onChange={(v) => { set('datasource', v); set('x', ''); set('y', ''); }}
+          options={datasources.map((d) => ({value: d.name, label: `${d.name} (${d.mode})`}))}
+          helperText={datasources.length ? '' : gettext('Add a datasource to the job first.')} />
+        <Select label={gettext('Display as')} value={s.chartType} onChange={(v) => set('chartType', v)} options={CHART_TYPES} />
+        {!isTable && (
+          <Box sx={{display: 'flex', gap: 1}}>
+            <Select label={gettext('X (category or time)')} value={s.x} onChange={(v) => set('x', v)} options={withBlank(columns)} />
+            <Select label={gettext('Y (measure)')} value={s.y} onChange={(v) => set('y', v)} options={withBlank(columns)} />
+          </Box>
+        )}
+      </Stack>
+    </Dialog>
+  );
+}
+
+DisplayDialog.propTypes = {
+  open: PropTypes.bool,
+  job: PropTypes.object,
+  display: PropTypes.object,
+  onSave: PropTypes.func.isRequired,
+  onClose: PropTypes.func.isRequired,
+  busy: PropTypes.bool,
+  error: PropTypes.string,
+};

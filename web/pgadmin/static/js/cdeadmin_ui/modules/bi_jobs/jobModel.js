@@ -22,6 +22,13 @@ export const JOB_TYPES = [
   {id: 'public_common', label: gettext('Public common'), available: false},
 ];
 
+export const CHART_TYPES = [
+  {value: 'table', label: gettext('Table')}, {value: 'bar', label: gettext('Bar')}, {value: 'line', label: gettext('Line')},
+  {value: 'area', label: gettext('Area')}, {value: 'pie', label: gettext('Pie')}, {value: 'scatter', label: gettext('Scatter')},
+  {value: 'kpi', label: gettext('KPI')}, {value: 'metric', label: gettext('Gauge')}, {value: 'funnel', label: gettext('Funnel')},
+  {value: 'histogram', label: gettext('Histogram')}, {value: 'timeline', label: gettext('Timeline')}, {value: 'pivot', label: gettext('Pivot')},
+];
+
 export const JOB_STATUSES = ['WIP', 'DRAFT', 'PENDING', 'APPROVED'];
 export const MODES = [
   {value: 'live', label: gettext('Live: query the remote engine on use')},
@@ -209,4 +216,18 @@ export function buildNavigatorTree(jobs, expanded) {
     });
   }
   return {root, rows};
+}
+
+/** A display's dialog state to the API form (one datasource in this version). */
+export function displayFromState(s) {
+  const mapping = {};
+  if (s.x) mapping.x = s.x;
+  if (s.y) mapping.y = s.y;
+  return {id: s.id || undefined, name: s.name.trim(), title: (s.title || '').trim() || s.name.trim(), chart_type: s.chartType,
+    datasources: s.datasource ? [s.datasource] : [], mapping};
+}
+
+export function stateFromDisplay(d, firstDatasource = '') {
+  return {id: d?.id || '', name: d?.name || '', title: d?.title || '', chartType: d?.chart_type || 'bar',
+    datasource: d?.datasources?.[0] || firstDatasource, x: d?.mapping?.x || '', y: d?.mapping?.y || ''};
 }

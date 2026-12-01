@@ -121,3 +121,19 @@ describe('BI job navigator tree', () => {
     expect(rows[1].inode).toBe(false);
   });
 });
+
+describe('BI job displays', () => {
+  const {displayFromState, stateFromDisplay, CHART_TYPES} = require('sources/cdeadmin_ui/modules/bi_jobs/jobModel');
+
+  it('builds the API form of a display from the dialog state and back', () => {
+    const d = displayFromState({name: ' Orders ', title: '', chartType: 'bar', datasource: 'orders', x: 'status', y: ''});
+    expect(d).toEqual({id: undefined, name: 'Orders', title: 'Orders', chart_type: 'bar', datasources: ['orders'], mapping: {x: 'status'}});
+    const back = stateFromDisplay({id: 'i', name: 'Orders', title: 'T', chart_type: 'line', datasources: ['orders'], mapping: {x: 'a', y: 'b'}});
+    expect(back).toEqual({id: 'i', name: 'Orders', title: 'T', chartType: 'line', datasource: 'orders', x: 'a', y: 'b'});
+    expect(stateFromDisplay(null, 'first').datasource).toBe('first');
+  });
+
+  it('offers the chart types the server draws', () => {
+    expect(CHART_TYPES.map((c) => c.value)).toEqual(expect.arrayContaining(['table', 'bar', 'line', 'pie', 'kpi']));
+  });
+});

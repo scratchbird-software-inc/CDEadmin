@@ -1,0 +1,56 @@
+/////////////////////////////////////////////////////////////
+//
+// CDEadmin - Multi-engine Database Administration
+//
+// Copyright (C) 2013 - 2026, The pgAdmin Development Team
+// This software is released under the PostgreSQL Licence
+//
+//////////////////////////////////////////////////////////////
+
+/*
+ * Draws a display with the shared DDN viewer. The server builds the DDN document from the datasource's current rows; the viewer
+ * compiles and draws it, so a job's displays use the same underlying viewer as every other module.
+ */
+
+import {useEffect, useMemo, useState} from 'react';
+import PropTypes from 'prop-types';
+import gettext from 'sources/gettext';
+import {Box} from '../../primitives/Layout';
+import {Banner} from '../../feedback/Indicators';
+import {DDNViewerSurface} from '../../integrations/ddn/DDNViewerSurface';
+import {DesignStoreClient} from '../../integrations/ddn/sharedDesignLibrary';
+
+export function DisplayView({client, jobId, display, refreshKey = 0}) {
+  const [doc, setDoc] = useState(null);
+  const [error, setError] = useState('');
+  const designClient = useMemo(() => new DesignStoreClient(), []);
+
+  useEffect(() => {
+    let live = true;
+    setDoc(null);
+    setError('');
+    client.displayDdn(jobId, display.name).then((data) => { if (live) setDoc(data); })
+      .catch((e) => { if (live) setError(e.message); });
+    return () => { live = false; };
+  }, [client, jobId, display.name, display.chart_type, JSON.stringify(display.mapping), refreshKey]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  if (error) return <Banner status="error">{error}</Banner>;
+  if (!doc) return <Box sx={{fontSize: '0.8125rem'}}>{gettext('Loading…')}</Box>;
+  return (
+    <Box>
+      {doc.stale && <Banner status="warning">{gettext('The data is stale: its last refresh failed or is older than the stale limit.')}</Banner>}
+      <Box sx={{height: 360, border: '1px solid var(--sr-border-subtle)'}}>
+        <DDNViewerSurface files={{'display.ddn': doc.ddn_text}} entry="display.ddn" view="display_view" client={designClient}
+          showViewSelector={false} />
+      </Box>
+      <Box sx={{fontSize: '0.75rem', color: 'var(--sr-text-muted)', mt: 0.5}}>{`${doc.row_count} ${gettext('rows')}`}</Box>
+    </Box>
+  );
+}
+
+DisplayView.propTypes = {
+  client: PropTypes.object.isRequired,
+  jobId: PropTypes.string.isRequired,
+  display: PropTypes.object.isRequired,
+  refreshKey: PropTypes.number,
+};

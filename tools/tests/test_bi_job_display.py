@@ -1,0 +1,102 @@
+"""Displays of a job: validation and the DDN document drawn by the shared viewer."""
+import datetime
+import decimal
+
+import pytest
+
+from pgadmin.cdeadmin.bi_jobs.display import CHART_TYPES, column_types, display_ddn, normalize_display, viewer_ddn
+from pgadmin.cdeadmin.bi_jobs.errors import BIJobError
+from pgadmin.cdeadmin.design_store.ddn_elements import inspect_ddn_text
+
+SOURCES = ['orders', 'customers']
+
+
+def test_a_display_binds_one_datasource_to_a_chart_type():
+    d = normalize_display({'name': 'Orders by status', 'chart_type': 'bar', 'datasources': ['orders'], 'mapping': {'x': 'status', 'y': 'n'}}, SOURCES)
+    assert d['chart_type'] == 'bar' and d['kind'] == 'chart' and d['mapping'] == {'x': 'status', 'y': 'n'} and d['title'] == 'Orders by status'
+    assert normalize_display({'name': 't', 'chart_type': 'table', 'datasources': ['orders']}, SOURCES)['kind'] == 'table'
+    assert 'bar' in CHART_TYPES and 'pie' in CHART_TYPES and 'kpi' in CHART_TYPES
+
+
+@pytest.mark.parametrize('bad,match', [
+    ({'name': '', 'chart_type': 'bar', 'datasources': ['orders']}, 'needs a name'),
+    ({'name': 'x', 'chart_type': 'sunburst3d', 'datasources': ['orders']}, 'chart type'),
+    ({'name': 'x', 'chart_type': 'bar', 'datasources': []}, 'one datasource'),
+    ({'name': 'x', 'chart_type': 'bar', 'datasources': ['orders', 'customers']}, 'one datasource'),
+    ({'name': 'x', 'chart_type': 'bar', 'datasources': ['nope']}, 'unknown datasource'),
+    ({'name': 'x', 'chart_type': 'bar', 'datasources': ['orders'], 'password': 'p'}, 'never holds credentials')])
+def test_a_bad_display_is_refused(bad, match):
+    with pytest.raises(BIJobError, match=match):
+        normalize_display(bad, SOURCES)
+
+
+def test_column_types_are_read_from_the_values():
+    assert column_types(['a', 'b', 'c'], [['x', 1, '2.5'], ['y', 2, None]]) == ['text', 'number', 'number']
+    assert column_types(['a'], [[True]]) == ['text']                    # a boolean is not a measure
+    assert column_types(['a'], []) == ['text']
+
+
+def rows():
+    return [['open', 2, decimal.Decimal('12.50'), datetime.date(2026, 11, 1)], ['closed', 1, None, datetime.date(2026, 11, 2)]]
+
+
+def test_the_document_has_the_data_and_a_view_in_the_charts_profile():
+    d = normalize_display({'name': 'Orders by status', 'chart_type': 'bar', 'datasources': ['orders']}, SOURCES)
+    text = display_ddn(d, ['status', 'n', 'amount', 'day'], rows())
+    assert text.startswith('version ddn-next-1') and 'view "display_view" as "chart.basic@1"' in text
+    assert 'mark "bar"' in text and 'x "status"' in text and 'y "n"' in text
+    assert 'item 12.5' in text and 'item "2026-11-01"' in text
+    info = inspect_ddn_text(text)                                       # the repo's own DDN reader accepts it
+    assert [v['id'] for v in info['views']] == ['display_view']
+
+
+def test_mapping_picks_the_columns_and_refuses_an_unknown_one():
+    d = normalize_display({'name': 'm', 'chart_type': 'line', 'datasources': ['orders'], 'mapping': {'x': 'day', 'y': 'amount'}}, SOURCES)
+    assert 'x "day"' in display_ddn(d, ['status', 'n', 'amount', 'day'], rows())
+    bad = dict(d, mapping={'x': 'missing'})
+    with pytest.raises(BIJobError, match='not in the datasource'):
+        display_ddn(bad, ['status', 'n'], rows())
+
+
+def test_a_table_and_a_kpi_use_their_own_profiles_and_internal_columns_stay_out():
+    t = normalize_display({'name': 't', 'chart_type': 'table', 'datasources': ['orders']}, SOURCES)
+    text = display_ddn(t, ['status', 'n', '_locally_edited'], [['open', 1, False]])
+    assert 'as "table.records@1"' in text and '_locally_edited' not in text
+    k = normalize_display({'name': 'k', 'chart_type': 'kpi', 'datasources': ['orders']}, SOURCES)
+    assert 'as "chart.gauge@1"' in display_ddn(k, ['total'], [[184220]])
+
+
+def test_an_empty_result_still_makes_a_valid_document():
+    d = normalize_display({'name': 'e', 'chart_type': 'bar', 'datasources': ['orders']}, SOURCES)
+    assert inspect_ddn_text(display_ddn(d, ['status', 'n'], []))['views']
+
+
+def test_the_viewer_document_is_drawn_as_a_chart_card_by_the_scene_engine():
+    from pgadmin.cdeadmin.design_store.robin_scene_engine import compile_robin_scene
+    d = normalize_display({'name': 'Priority', 'chart_type': 'bar', 'datasources': ['orders'], 'mapping': {'x': 'status', 'y': 'n'}}, SOURCES)
+    text = viewer_ddn(d, ['status', 'n', '_locally_edited'], [['open', 3, False], ['closed', 1, False], ['scheduled', 2, True]])
+    scene = compile_robin_scene(text, view_id='question_chart')
+    assert scene['summary']['widget_count'] == 1
+    from pgadmin.cdeadmin.design_store.bi_ddn import ddn_to_question
+    q = ddn_to_question(text)['question']
+    assert q['visualization'] == {'type': 'bar', 'settings': {'x': 'status', 'y': 'n'}}
+    assert q['preview_rows'] == [['open', 3], ['closed', 1], ['scheduled', 2]]       # internal columns stay out; text first, numbers after
+
+
+def test_a_datasource_with_nothing_numeric_is_counted():
+    d = normalize_display({'name': 'Who', 'chart_type': 'bar', 'datasources': ['orders']}, SOURCES)
+    from pgadmin.cdeadmin.design_store.bi_ddn import ddn_to_question
+    q = ddn_to_question(viewer_ddn(d, ['name', 'city'], [['Acme', 'Paris'], ['Bolt', 'Lyon']]))['question']
+    assert q['preview_rows'] == [['Acme', 'Paris', 1], ['Bolt', 'Lyon', 1]]
+    assert q['query']['sbsql']['measures'][0]['function'] == 'count'
+
+
+def test_the_mapping_decides_which_column_is_the_category_and_which_the_value():
+    from pgadmin.cdeadmin.design_store.bi_ddn import ddn_to_question
+    d = normalize_display({'name': 'm', 'chart_type': 'bar', 'datasources': ['orders'], 'mapping': {'x': 'summary', 'y': 'priority'}}, SOURCES)
+    cols = ['work_order_id', 'technician', 'summary', 'priority']
+    q = ddn_to_question(viewer_ddn(d, cols, [[1001, 'Ada', 'inspect', 3], [1002, 'Grace', 'seal', 2]]))['question']
+    assert q['preview_rows'] == [['inspect', 'Ada', 1001, 3], ['seal', 'Grace', 1002, 2]]      # X first, Y last
+    numeric_x = normalize_display({'name': 'n', 'chart_type': 'line', 'datasources': ['orders'], 'mapping': {'x': 'work_order_id', 'y': 'priority'}}, SOURCES)
+    q2 = ddn_to_question(viewer_ddn(numeric_x, cols, [[1001, 'Ada', 'inspect', 3]]))['question']
+    assert q2['preview_rows'][0][0] == '1001' and q2['preview_rows'][0][-1] == 3

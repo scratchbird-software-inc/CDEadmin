@@ -1,0 +1,162 @@
+##########################################################################
+#
+# CDEadmin - Multi-engine Database Administration
+#
+# Copyright (C) 2013 - 2026, The pgAdmin Development Team
+# This software is released under the PostgreSQL Licence
+#
+##########################################################################
+
+"""Displays of a job (docs/BI_JOB_MODEL.md section 5 and 10 of the DDN change request).
+
+A display is a configured DDN surface over one or more datasources of the job.  This first slice binds one datasource to a
+chart, table or KPI view with a column mapping; the server turns the datasource's rows into a DDN document (a ``data`` block
+and a view in the profile of the chosen chart) that the shared DDN viewer draws.  The full Metabase and Superset option set is
+added as typed properties on these views, family by family.  A display never holds a credential or a connection detail.
+"""
+
+from __future__ import annotations
+
+import datetime
+import decimal
+import re
+from typing import Any, Mapping, Sequence
+
+from pgadmin.cdeadmin.design_store.bi_ddn import (
+    CHART_PROFILE_MAP, DEFAULT_DIALECT, _chart_projection_options, _emit_chart_view, _emit_data_block, default_question_model,
+    question_to_ddn,
+)
+
+from .datasource import reject_credentials
+from .errors import BIJobError
+
+CHART_TYPES = tuple(CHART_PROFILE_MAP)
+MAX_ROWS = 2000
+_NAME = re.compile(r'^[A-Za-z_][A-Za-z0-9_ .-]{0,119}$')
+
+
+def normalize_display(raw: Mapping, datasource_names: Sequence[str]) -> dict:
+    """Validate a display against the job's datasources and return its normalised form."""
+    if not isinstance(raw, Mapping):
+        raise BIJobError('a display must be an object', path='display')
+    reject_credentials(raw, 'display')
+    name = str(raw.get('name') or '').strip()
+    if not _NAME.match(name):
+        raise BIJobError('a display needs a name (letters, digits, space, dot, dash or underscore)', path='display.name')
+    chart = str(raw.get('chart_type') or 'table')
+    if chart not in CHART_PROFILE_MAP:
+        raise BIJobError(f'chart type must be one of {", ".join(CHART_TYPES)}', path='display.chart_type')
+    sources = [str(s) for s in (raw.get('datasources') or [])]
+    if len(sources) != 1:
+        raise BIJobError('a display uses one datasource in this version', path='display.datasources')
+    if sources[0] not in datasource_names:
+        raise BIJobError(f'unknown datasource {sources[0]}', path='display.datasources')
+    mapping = dict(raw.get('mapping') or {})
+    out = {
+        'id': str(raw.get('id') or ''), 'name': name, 'kind': 'chart' if chart not in ('table', 'pivot') else 'table',
+        'chart_type': chart, 'datasources': sources,
+        'mapping': {k: str(mapping[k]) for k in ('x', 'y') if mapping.get(k)},
+        'title': str(raw.get('title') or name)[:200], 'description': str(raw.get('description') or '')[:2000],
+        'row_limit': min(int(raw.get('row_limit') or MAX_ROWS), MAX_ROWS),
+    }
+    return out
+
+
+def _is_number(value: Any) -> bool:
+    if isinstance(value, bool) or value is None:
+        return False
+    if isinstance(value, (int, float, decimal.Decimal)):
+        return True
+    if isinstance(value, str):
+        try:
+            float(value)
+            return value.strip() != ''
+        except ValueError:
+            return False
+    return False
+
+
+def column_types(columns: Sequence[str], rows: Sequence[Sequence[Any]]) -> list[str]:
+    """``number`` when every present value is numeric, otherwise ``text``."""
+    out = []
+    for index in range(len(columns)):
+        values = [r[index] for r in rows if index < len(r) and r[index] is not None]
+        out.append('number' if values and all(_is_number(v) for v in values) else 'text')
+    return out
+
+
+def _cell(value: Any, kind: str) -> Any:
+    if value is None:
+        return 0 if kind == 'number' else ''
+    if kind == 'number':
+        number = float(value)
+        return int(number) if number.is_integer() else number
+    if isinstance(value, (datetime.datetime, datetime.date)):
+        return value.isoformat()
+    return str(value)
+
+
+def display_ddn(display: Mapping, columns: Sequence[str], rows: Sequence[Sequence[Any]]) -> str:
+    """The DDN document of a display: a ``data`` block of the rows and a view in the chart's profile."""
+    shown = [c for c in columns if not str(c).startswith('_')]
+    keep = [i for i, c in enumerate(columns) if c in shown]
+    data_rows = [[r[i] for i in keep] for r in rows[:display.get('row_limit', MAX_ROWS)]]
+    types = column_types(shown, data_rows)
+    cols = [{'id': name, 'type': kind} for name, kind in zip(shown, types)]
+    body = [[f'r_{n + 1}', *[_cell(v, types[i]) for i, v in enumerate(row)]] for n, row in enumerate(data_rows)]
+    data_columns = [{'id': 'row_id', 'type': 'text'}, *cols]
+    mapping = display.get('mapping') or {}
+    for key in ('x', 'y'):
+        if mapping.get(key) and mapping[key] not in shown:
+            raise BIJobError(f'column {mapping[key]} is not in the datasource', path=f'display.mapping.{key}')
+    profile, options = _chart_projection_options(display['chart_type'], data_columns, mapping)
+    lines = [f'version {DEFAULT_DIALECT}', f'// ScratchRobin BI job display: {display["name"]}', '']
+    lines.extend(_emit_data_block('display_data', data_columns, body))
+    lines.extend(_emit_chart_view('display_view', display.get('title') or display['name'], profile, 'display_data', options))
+    return '\n'.join(lines).rstrip() + '\n'
+
+
+#: The viewer draws a chart card for a BI question document; it shows at most this many rows of it.
+VIEWER_ROWS = 24
+
+
+def viewer_ddn(display: Mapping, columns: Sequence[str], rows: Sequence[Sequence[Any]]) -> str:
+    """The document the shared DDN viewer draws for a display.
+
+    The viewer's scene engine turns a BI question document into a chart card, so the display is written in that shape: text columns
+    become the question's dimensions and numeric columns its measures, and the rows are the preview.  The plain chart view of
+    ``display_ddn`` is the export form.
+    """
+    shown = [c for c in columns if not str(c).startswith('_')]
+    keep = [i for i, c in enumerate(columns) if c in shown]
+    data_rows = [[r[i] for i in keep] for r in rows[:VIEWER_ROWS]]
+    types = column_types(shown, data_rows)
+    mapping = display.get('mapping') or {}
+    for key in ('x', 'y'):
+        if mapping.get(key) and mapping[key] not in shown:
+            raise BIJobError(f'column {mapping[key]} is not in the datasource', path=f'display.mapping.{key}')
+    # The card reads the first dimension as the category and the last measure as the value, so the mapping decides the order:
+    # X leads (a dimension, even when numeric), Y closes the measures.
+    x = shown.index(mapping['x']) if mapping.get('x') else None
+    y = shown.index(mapping['y']) if mapping.get('y') else None
+    dim_ix = ([x] if x is not None else []) + [i for i, t in enumerate(types) if t == 'text' and i != x]
+    meas_ix = [i for i, t in enumerate(types) if t == 'number' and i != x and i != y]
+    if y is not None and y not in dim_ix:
+        meas_ix.append(y)
+    order = dim_ix + meas_ix
+    alias = re.sub(r'[^A-Za-z0-9_]', '_', display['datasources'][0]) or 'data'
+    dims = [{'column': [alias, shown[i]], 'alias': shown[i]} for i in dim_ix]
+    measures = [{'function': 'sum', 'column': [alias, shown[i]], 'alias': shown[i]} for i in meas_ix]
+    if not dims and not measures:
+        raise BIJobError('the datasource has no columns to draw', path='display')
+    counted = not measures                                      # nothing numeric: count the rows instead
+    if counted:
+        measures = [{'function': 'count', 'column': [alias, shown[0]], 'alias': 'rows'}]
+    preview = [[(str(r[i]) if i in dim_ix else _cell(r[i], types[i])) if r[i] is not None else ('' if i in dim_ix else 0) for i in order]
+               + ([1] if counted else []) for r in data_rows]
+    settings = {k: mapping[k] for k in ('x', 'y') if mapping.get(k)}
+    model = default_question_model(
+        display.get('title') or display['name'], endpoint_id='job-display',
+        sbsql={'from': {'relation': ['job', display['datasources'][0]], 'alias': alias}, 'columns': dims, 'measures': measures, 'limit': VIEWER_ROWS},
+        visualization={'type': display['chart_type'], 'settings': settings}, preview_rows=preview)
+    return question_to_ddn(model)[0]

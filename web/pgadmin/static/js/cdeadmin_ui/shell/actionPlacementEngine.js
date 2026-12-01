@@ -200,6 +200,11 @@ export const CANONICAL_APPLICATION_SURFACES = Object.freeze({
           {id: 'cache', label: 'Cache', actions: ['bi-jobs.refresh_data']},
         ],
       },
+      {
+        id: 'bi-jobs-displays',
+        label: 'Displays',
+        groups: [{id: 'display', label: 'Display', actions: ['bi-jobs.new_display', 'bi-jobs.edit_display', 'bi-jobs.remove_display']}],
+      },
     ],
   },
   'screen-mesh-designer': {
