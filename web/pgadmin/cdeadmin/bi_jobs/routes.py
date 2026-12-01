@@ -237,6 +237,16 @@ def init_app(app) -> None:
                                            apply=request.form.get('apply', '1') != '0')
         return respond(go)
 
+    @route('/<job_id>/convert/legacy', methods=['POST'])
+    def convert_legacy(job_id):
+        """Convert a project's earlier BI questions and dashboards into this job (JSON ``project_id``, ``connection_ref``, ``apply``)."""
+        b = body()
+
+        def go():
+            return service().convert_legacy(uid(), job_id, legacy_designs(str(b.get('project_id') or '')), str(b.get('connection_ref') or ''),
+                                            apply=bool(b.get('apply', True)), expected_version=b.get('expected_version'))
+        return respond(go)
+
     @route('/<job_id>/export/<target>', methods=['POST'])
     def export_bundle(job_id, target):
         """The job as a Superset export bundle: JSON with the base64 ZIP, its file name, counts and the loss report."""
@@ -297,6 +307,11 @@ def init_app(app) -> None:
                                                       'values': b.get('values')}))
 
     # ---- caches -----------------------------------------------------------------------------------------------------
+    def legacy_designs(project_id):
+        from pgadmin.cdeadmin.design_store.service import store_for_app as design_store_for_app
+        from .legacy_read import read_legacy_designs
+        return read_legacy_designs(design_store_for_app(current_app), project_id)
+
     def engine():
         return CacheEngine(store_for_app(current_app))
 

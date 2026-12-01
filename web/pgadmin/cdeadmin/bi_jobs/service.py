@@ -276,6 +276,25 @@ class BIJobService:
         model = json.loads(row.model_json or '{}')
         existing = {key: [x['name'] for x in model.get(key, [])] for key in ('datasources', 'displays', 'dashboards')}
         plan = plan_import(read_bundle(data), connection_ref, existing)
+        return self._finish_plan(row, model, plan, apply)
+
+    def convert_legacy(self, user_id, job_id, designs: list, connection_ref: str, *, apply: bool = True, expected_version=None) -> dict:
+        """Convert the earlier BI questions and dashboards (``designs``: ``{design_id, kind, name, model}``) into this job.
+
+        Additive, like an import; the earlier designs are not touched.  ``apply=False`` returns the plan and loss report only.
+        """
+        from .legacy_convert import plan_conversion
+        row = self._editable(user_id, job_id, expected_version)
+        refs = {c.connection_ref for c in self.s.query(self.Conn).filter_by(job_id=job_id).all()}
+        if connection_ref not in refs:
+            raise BIJobError('choose one of the job\'s connections for the converted datasources', path='connection_ref')
+        model = json.loads(row.model_json or '{}')
+        existing = {key: [x['name'] for x in model.get(key, [])] for key in ('datasources', 'displays', 'dashboards')}
+        plan = plan_conversion([d for d in designs if d['kind'] == 'question'], [d for d in designs if d['kind'] == 'dashboard'],
+                               connection_ref, existing)
+        return self._finish_plan(row, model, plan, apply)
+
+    def _finish_plan(self, row, model: dict, plan: dict, apply: bool) -> dict:
         counts = {k: len(plan[k]) for k in ('datasources', 'displays', 'dashboards')}
         if apply:
             for key in ('datasources', 'displays', 'dashboards'):

@@ -287,3 +287,20 @@ def test_export_bundle_returns_a_readable_zip_and_refuses_unknown_targets(env):
     assert mb['counts']['charts'] == 1 and any('/cards/' in n for n in mb_names)
     with pytest.raises(BIJobError, match='target'):
         service.export_bundle(user, jid, 'tableau')
+
+
+def test_conversion_of_earlier_designs_is_additive_and_checks_the_connection(env):
+    from test_bi_legacy_convert import item, question, sb
+    service, user, _, _ = env
+    jid = ready(service, user)['job_id']
+    ref = service.s.query(service.Conn).filter_by(job_id=jid).first().connection_ref
+    q = question('Orders by status', sb({'function': 'count', 'column': None, 'alias': 'n'}))
+    designs = [dict(item('q1', 'Orders by status', q), kind='question')]
+    dry = service.convert_legacy(user, jid, designs, ref, apply=False)
+    assert dry['job'] is None and dry['counts'] == {'datasources': 1, 'displays': 1, 'dashboards': 0}
+    done = service.convert_legacy(user, jid, designs, ref)
+    assert [d['name'] for d in done['job']['displays']][-1] == 'Orders by status' and done['applied']
+    again = service.convert_legacy(user, jid, designs, ref)
+    assert [d['name'] for d in again['job']['displays']][-1] == 'Orders by status_2'
+    with pytest.raises(BIJobError, match='job\'s connections'):
+        service.convert_legacy(user, jid, designs, 'nope')

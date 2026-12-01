@@ -19,3 +19,4 @@ export {DisplayView} from './DisplayView';
 export {DashboardDialog} from './DashboardDialog';
 export {ImportDialog} from './ImportDialog';
 export {ExportDialog} from './ExportDialog';
+export {ConvertDialog} from './ConvertDialog';

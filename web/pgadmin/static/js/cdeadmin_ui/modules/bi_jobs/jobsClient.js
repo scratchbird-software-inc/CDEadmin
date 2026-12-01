@@ -96,6 +96,11 @@ export class BIJobsClient {
     return call(() => this.api.post(`${ROOT}/${seg(jobId)}/import/${seg(source)}`, form, {headers: {'Content-Type': 'multipart/form-data'}}));
   }
 
+  /** Converts a project's earlier BI questions and dashboards into the job (or, with apply false, only checks). */
+  convertLegacy(jobId, projectId, connectionRef, apply = true) {
+    return call(() => this.api.post(`${ROOT}/${seg(jobId)}/convert/legacy`, {project_id: projectId, connection_ref: connectionRef, apply}));
+  }
+
   /** The job as an export bundle for another BI tool: {filename, content_b64, size, counts, report}. */
   exportBundle(jobId, target) {
     return call(() => this.api.post(`${ROOT}/${seg(jobId)}/export/${seg(target)}`, {}));

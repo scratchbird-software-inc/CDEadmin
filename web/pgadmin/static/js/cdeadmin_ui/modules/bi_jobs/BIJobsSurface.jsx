@@ -35,7 +35,9 @@ import {DisplayView} from './DisplayView';
 import {DashboardDialog} from './DashboardDialog';
 import {ImportDialog} from './ImportDialog';
 import {ExportDialog} from './ExportDialog';
-import {downloadBundle} from './jobModel';
+import {ConvertDialog} from './ConvertDialog';
+import {ProjectAssetClient} from '../../projects/ProjectAssetClient';
+import {downloadBundle, projectChoices} from './jobModel';
 import {filterChoices} from './jobModel';
 import {JOB_TYPES, buildNavigatorTree, cacheSummary, statusTone} from './jobModel';
 import {buildJobsTiB} from './jobsTib';
@@ -69,6 +71,7 @@ export function BIJobsSurface({client: supplied}) {
   const [selectedDashboard, setSelectedDashboard] = useState('');
   const [typedFilters, setTypedFilters] = useState({});
   const [filterOptions, setFilterOptions] = useState({});
+  const [projects, setProjects] = useState([]);
   const [error, setError] = useState('');
   const [dialog, setDialog] = useState(null);
   const [dialogError, setDialogError] = useState('');
@@ -178,6 +181,10 @@ export function BIJobsSurface({client: supplied}) {
     removeDisplay: () => display && setDialog({type: 'remove_display'}),
     importBundle: () => setDialog({type: 'import'}),
     exportBundle: () => setDialog({type: 'export'}),
+    convertLegacy: () => {
+      setDialog({type: 'convert'});
+      new ProjectAssetClient().listProjects().then((list) => setProjects(projectChoices(list))).catch(() => setProjects([]));
+    },
     newDashboard: () => setDialog({type: 'dashboard', dashboard: null}),
     editDashboard: () => dashboard && setDialog({type: 'dashboard', dashboard}),
     removeDashboard: () => dashboard && setDialog({type: 'remove_dashboard'}),
@@ -375,6 +382,11 @@ export function BIJobsSurface({client: supplied}) {
       <ExportDialog open={dialog?.type === 'export'} busy={busy} error={dialog?.type === 'export' ? dialogError : ''} onClose={() => setDialog(null)}
         onPrepare={async (target) => { let r = null; await run(async () => { r = await client.exportBundle(job.job_id, target); }, {close: false}); return r; }}
         onDownload={(result) => downloadBundle(result)} />
+
+      <ConvertDialog open={dialog?.type === 'convert'} job={job} projects={projects} busy={busy} error={dialog?.type === 'convert' ? dialogError : ''}
+        onClose={() => setDialog(null)}
+        onCheck={async (project, ref) => { let r = null; await run(async () => { r = await client.convertLegacy(job.job_id, project, ref, false); }, {close: false}); return r; }}
+        onConvert={(project, ref) => run(async () => { const r = await client.convertLegacy(job.job_id, project, ref, true); updated(r.job); })} />
 
       <ImportDialog open={dialog?.type === 'import'} job={job} busy={busy} error={dialog?.type === 'import' ? dialogError : ''}
         onClose={() => setDialog(null)}

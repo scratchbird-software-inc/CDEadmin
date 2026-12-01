@@ -69,6 +69,9 @@ export function buildJobsTiB({pfx, state: s, handlers: h}) {
   const exportBundle = reg('export_bundle', 'tib.export_data', gettext('Export dashboards'), () => h.exportBundle(),
     {enabled: s.hasJob && s.hasDisplayAny, hint: gettext('Save the job as a Superset or Metabase export file')});
 
+  const convertLegacy = reg('convert_legacy', 'tib.import_data', gettext('Convert earlier BI designs'), () => h.convertLegacy(),
+    {enabled: editable && s.hasConnection, hint: gettext('Copy the questions and dashboards of the earlier BI module into this job')});
+
   const ribbonTabs = [
     {
       id: `${pfx}.tab.job`,
@@ -76,7 +79,7 @@ export function buildJobsTiB({pfx, state: s, handlers: h}) {
       groups: [
         {id: 'job', label: gettext('Job'), controls: [{id: newJob, actionId: newJob, size: 'large'}, refreshList, remove]},
         {id: 'status', label: gettext('Status'), controls: [{id: status, actionId: status, size: 'large'}]},
-        {id: 'import', label: gettext('Import'), controls: [{id: importBundle, actionId: importBundle, size: 'large'}, exportBundle]},
+        {id: 'import', label: gettext('Import'), controls: [{id: importBundle, actionId: importBundle, size: 'large'}, exportBundle, convertLegacy]},
       ],
     },
     {

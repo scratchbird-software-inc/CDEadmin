@@ -291,3 +291,12 @@ export function downloadBundle(result, doc = document) {
   link.remove();
   URL.revokeObjectURL(url);
 }
+
+/** Project choices for the conversion dialog from the project list (a list, or an object holding one). */
+export function projectChoices(list) {
+  const items = Array.isArray(list) ? list : (list?.projects || list?.data || []);
+  return items.map((p) => {
+    const value = p.project_key || p.project_id || p.key || p.id;
+    return {value, label: p.name || p.title || value};
+  }).filter((p) => p.value);
+}

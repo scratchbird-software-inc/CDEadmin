@@ -200,3 +200,14 @@ describe('BI job export download', () => {
     expect(global.URL.revokeObjectURL).toHaveBeenCalledWith('blob:x');
   });
 });
+
+describe('BI job conversion project choices', () => {
+  const {projectChoices} = require('sources/cdeadmin_ui/modules/bi_jobs/jobModel');
+
+  it('reads a list or a wrapped list and prefers the project key', () => {
+    expect(projectChoices([{id: 'uuid-1', project_key: 'analytics', name: 'Analytics'}, {id: 'p2', title: 'Two'}, {project_id: 'analytics2', name: 'Analytics BI'}, {}]))
+      .toEqual([{value: 'analytics', label: 'Analytics'}, {value: 'p2', label: 'Two'}, {value: 'analytics2', label: 'Analytics BI'}]);
+    expect(projectChoices({projects: [{key: 'k'}]})).toEqual([{value: 'k', label: 'k'}]);
+    expect(projectChoices(null)).toEqual([]);
+  });
+});
