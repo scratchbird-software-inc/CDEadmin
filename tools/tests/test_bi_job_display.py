@@ -4,7 +4,7 @@ import decimal
 
 import pytest
 
-from pgadmin.cdeadmin.bi_jobs.display import CHART_TYPES, column_types, display_ddn, normalize_display, viewer_ddn, aggregate_rows, category_of
+from pgadmin.cdeadmin.bi_jobs.display import CHART_TYPES, column_types, display_ddn, normalize_display, viewer_ddn, aggregate_rows, category_of, detail_rows
 from pgadmin.cdeadmin.bi_jobs.errors import BIJobError
 from pgadmin.cdeadmin.design_store.ddn_elements import inspect_ddn_text
 
@@ -175,3 +175,16 @@ def test_the_category_of_a_display_is_the_column_its_marks_stand_for():
     grouped = normalize_display({'name': 'g', 'chart_type': 'bar', 'datasources': ['orders'], 'aggregate': {'group_by': 'technician', 'function': 'count'}}, SOURCES)
     assert category_of(grouped, ['technician', 'count'], [['Ada', 1], ['Grace', 1]]) == 'technician'
     assert category_of(plain, ['_locally_edited'], []) is None and category_of(plain, [], []) is None
+
+
+def test_drill_through_returns_the_ungrouped_rows_under_every_active_filter():
+    cols = ['technician', 'status', 'priority', '_locally_edited']
+    rows = [['Ada', 'open', 3, False], ['Ada', 'closed', 1, False], ['Grace', 'open', 2, True], ['Ada', 'open', 5, False]]
+    out = detail_rows({'technician': ['Ada'], 'status': ['open']}, cols, rows)
+    assert out['columns'] == ['technician', 'status', 'priority'] and out['rows'] == [['Ada', 'open', 3], ['Ada', 'open', 5]]
+    assert out['row_count'] == 2 and not out['truncated'] and out['applied'] == {'technician': ['Ada'], 'status': ['open']} and out['ignored'] == []
+    assert detail_rows({}, cols, rows)['row_count'] == 4                                              # no filter: all rows
+    assert detail_rows({'technician': ['Ada'], 'region': ['EU'], 'status': ['']}, cols, rows)['ignored'] == ['region']
+    assert detail_rows({'technician': ['Ada']}, cols, rows, limit=1) == dict(detail_rows({'technician': ['Ada']}, cols, rows, limit=1),
+                                                                             rows=[['Ada', 'open', 3]], row_count=3, truncated=True)
+    assert detail_rows({}, cols, rows, limit=0)['rows'] != [] and len(detail_rows({}, cols, rows * 600, limit=5000)['rows']) == 1000

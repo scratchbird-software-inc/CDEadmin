@@ -21,3 +21,4 @@ export {ImportDialog} from './ImportDialog';
 export {ExportDialog} from './ExportDialog';
 export {ConvertDialog} from './ConvertDialog';
 export {JoinDialog} from './JoinDialog';
+export {DrillDialog} from './DrillDialog';

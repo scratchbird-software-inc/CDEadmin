@@ -20,7 +20,7 @@ import {Banner} from '../../feedback/Indicators';
 import {DDNViewerSurface} from '../../integrations/ddn/DDNViewerSurface';
 import {DesignStoreClient} from '../../integrations/ddn/sharedDesignLibrary';
 
-export function DisplayView({client, jobId, display, refreshKey = 0, filters = {}, height = 360, selectedMark = '', onMark = null}) {
+export function DisplayView({client, jobId, display, refreshKey = 0, filters = {}, height = 360, selectedMark = '', onMark = null, onDrill = null}) {
   const [doc, setDoc] = useState(null);
   const [error, setError] = useState('');
   const designClient = useMemo(() => new DesignStoreClient(), []);
@@ -44,7 +44,10 @@ export function DisplayView({client, jobId, display, refreshKey = 0, filters = {
           showViewSelector={false}
           onSelectMark={onMark && doc.category ? (m) => onMark({column: doc.category, value: m.label}) : undefined} selectedMark={selectedMark} />
       </Box>
-      <Box sx={{fontSize: '0.75rem', color: 'var(--sr-text-muted)', mt: 0.5}}>{`${doc.row_count} ${gettext('rows')}`}</Box>
+      <Box sx={{fontSize: '0.75rem', color: 'var(--sr-text-muted)', mt: 0.5, display: 'flex', gap: 1, alignItems: 'center'}}>
+        <span>{`${doc.row_count} ${gettext('rows')}`}</span>
+        {onDrill && <button type="button" onClick={() => onDrill({display, category: doc.category})} style={{border: 'none', background: 'transparent', cursor: 'pointer', textDecoration: 'underline', color: 'inherit'}}>{gettext('Show rows')}</button>}
+      </Box>
     </Box>
   );
 }
@@ -58,4 +61,5 @@ DisplayView.propTypes = {
   height: PropTypes.number,
   selectedMark: PropTypes.string,
   onMark: PropTypes.func,
+  onDrill: PropTypes.func,
 };

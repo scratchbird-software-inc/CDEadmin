@@ -403,3 +403,11 @@ export function selectedMarkFor(display, state) {
 export function crossFilterChips(state) {
   return Object.entries(state.cross).map(([column, f]) => ({column, value: f.value, source: f.source, text: `${column} = ${f.value}`}));
 }
+
+/** The filters of a drill-through from a card: the dashboard's choices, every cross filter (this card's own included) and its highlighted mark. */
+export function drillFilters(display, choices, state, category) {
+  const out = filtersFor('', choices, state);
+  const mark = state.highlight[display.name];
+  if (mark && category) out[category] = [mark];
+  return out;
+}

@@ -291,3 +291,22 @@ def distinct_values(wanted: Sequence[str], columns: Sequence[str], rows: Sequenc
             i = list(columns).index(column)
             out[column] = sorted({str(r[i]) for r in rows if r[i] not in (None, '')})[:limit]
     return out
+
+
+MAX_DRILL_ROWS = 1000
+
+
+def detail_rows(filters: Mapping, columns: Sequence[str], rows: Sequence[Sequence[Any]], *, limit: int = 200) -> dict:
+    """The underlying rows of a display for a drill-through: the datasource's rows under every active filter, as they are (not grouped).
+
+    Internal columns (those starting with ``_``) are left out.  ``applied`` lists the filters that matched a column of the datasource;
+    ``ignored`` those that did not, so the dialog can say what it could and could not carry over.
+    """
+    limit = max(1, min(int(limit or 200), MAX_DRILL_ROWS))
+    shown = [c for c in columns if not str(c).startswith('_')]
+    keep = [i for i, c in enumerate(columns) if c in shown]
+    chosen = {c: v for c, v in (filters or {}).items() if v not in (None, '', [])}
+    applied = {c: v for c, v in chosen.items() if c in shown}
+    matched = apply_filters(applied, columns, rows)
+    return {'columns': shown, 'rows': [[r[i] for i in keep] for r in matched[:limit]], 'row_count': len(matched), 'truncated': len(matched) > limit,
+            'applied': applied, 'ignored': sorted(set(chosen) - set(applied))}

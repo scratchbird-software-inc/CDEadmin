@@ -297,3 +297,24 @@ describe('BI dashboard interaction', () => {
     expect(stateFromDisplay({name: 'x', datasources: ['o']}).click).toBe('cross_filter');
   });
 });
+
+describe('BI drill-through context', () => {
+  const {NO_INTERACTION, applyMarkClick, drillFilters} = require('sources/cdeadmin_ui/modules/bi_jobs/jobModel');
+  const a = {name: 'By technician'};
+  const hl = {name: 'Orders', click: 'highlight'};
+
+  it('carries the dashboard choices and every cross filter, including the card own selection', () => {
+    const st = applyMarkClick(applyMarkClick(NO_INTERACTION, {display: a, column: 'technician', value: 'Ada'}), {display: {name: 'By status'}, column: 'status', value: 'open'});
+    expect(drillFilters(a, {region: ['EU']}, st, 'technician')).toEqual({region: ['EU'], technician: ['Ada'], status: ['open']});
+  });
+
+  it('adds the mark a highlight-only card has selected, on the column its marks stand for', () => {
+    const st = applyMarkClick(NO_INTERACTION, {display: hl, column: 'technician', value: 'Grace'});
+    expect(drillFilters(hl, {}, st, 'technician')).toEqual({technician: ['Grace']});
+    expect(drillFilters(hl, {}, st, null)).toEqual({});
+  });
+
+  it('is the dashboard context alone when nothing is selected', () => {
+    expect(drillFilters(a, {region: ['EU']}, NO_INTERACTION, 'technician')).toEqual({region: ['EU']});
+  });
+});

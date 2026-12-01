@@ -37,8 +37,9 @@ import {ImportDialog} from './ImportDialog';
 import {ExportDialog} from './ExportDialog';
 import {ConvertDialog} from './ConvertDialog';
 import {JoinDialog} from './JoinDialog';
+import {DrillDialog} from './DrillDialog';
 import {ProjectAssetClient} from '../../projects/ProjectAssetClient';
-import {NO_INTERACTION, applyMarkClick, crossFilterChips, downloadBundle, filtersFor, joinInputs, projectChoices, removeCrossFilter, selectedMarkFor} from './jobModel';
+import {NO_INTERACTION, applyMarkClick, crossFilterChips, downloadBundle, filtersFor, joinInputs, projectChoices, removeCrossFilter, selectedMarkFor, drillFilters} from './jobModel';
 import {filterChoices} from './jobModel';
 import {JOB_TYPES, buildNavigatorTree, cacheSummary, statusTone} from './jobModel';
 import {buildJobsTiB} from './jobsTib';
@@ -74,6 +75,7 @@ export function BIJobsSurface({client: supplied}) {
   const [filterOptions, setFilterOptions] = useState({});
   const [projects, setProjects] = useState([]);
   const [inter, setInter] = useState(NO_INTERACTION);
+  const [drill, setDrill] = useState(null);
   const [error, setError] = useState('');
   const [dialog, setDialog] = useState(null);
   const [dialogError, setDialogError] = useState('');
@@ -125,6 +127,14 @@ export function BIJobsSurface({client: supplied}) {
     } finally {
       setBusy(false);
     }
+  };
+
+  // Drill-through: the rows under a card under the whole active filter context.
+  const openDrill = ({display: shown, category}) => {
+    setDrill({display: shown, result: null, error: ''});
+    client.displayDetail(job.job_id, shown.name, drillFilters(shown, filterChoices(typedFilters), inter, category))
+      .then((result) => setDrill((cur) => (cur ? {...cur, result} : cur)))
+      .catch((e) => setDrill((cur) => (cur ? {...cur, error: e.message} : cur)));
   };
 
   const updated = (next) => { setJob(next); loadJobs(); loadJob(next.job_id); };
@@ -356,7 +366,8 @@ export function BIJobsSurface({client: supplied}) {
                       const shown = job.displays.find((d) => d.name === n);
                       return shown ? <DisplayView key={n} client={client} jobId={job.job_id} display={shown} refreshKey={viewKey}
                         filters={filtersFor(n, filterChoices(typedFilters), inter)} height={260} selectedMark={selectedMarkFor(shown, inter)}
-                        onMark={(shown.click || 'cross_filter') === 'none' ? null : (m) => setInter((cur) => applyMarkClick(cur, {display: shown, ...m}))} /> : null;
+                        onMark={(shown.click || 'cross_filter') === 'none' ? null : (m) => setInter((cur) => applyMarkClick(cur, {display: shown, ...m}))}
+                        onDrill={openDrill} /> : null;
                     })}
                   </Box>
                 </Box>
@@ -400,6 +411,8 @@ export function BIJobsSurface({client: supplied}) {
       <ExportDialog open={dialog?.type === 'export'} busy={busy} error={dialog?.type === 'export' ? dialogError : ''} onClose={() => setDialog(null)}
         onPrepare={async (target) => { let r = null; await run(async () => { r = await client.exportBundle(job.job_id, target); }, {close: false}); return r; }}
         onDownload={(result) => downloadBundle(result)} />
+
+      <DrillDialog open={!!drill} display={drill?.display} result={drill?.result} error={drill?.error || ''} onClose={() => setDrill(null)} />
 
       <JoinDialog open={dialog?.type === 'join'} job={job} datasource={dialog?.datasource} busy={busy} error={dialog?.type === 'join' ? dialogError : ''}
         onClose={() => setDialog(null)} onPreview={(def) => client.joinSql(job.job_id, def)}

@@ -111,6 +111,12 @@ export class BIJobsClient {
     return call(() => this.api.post(`${ROOT}/${seg(jobId)}/export/${seg(target)}`, {}));
   }
 
+  /** Drill-through: the rows under a display, filtered by every active filter, not grouped. */
+  displayDetail(jobId, name, filters = {}, limit = 200) {
+    const query = `?limit=${limit}${Object.keys(filters).length ? `&filters=${encodeURIComponent(JSON.stringify(filters))}` : ''}`;
+    return call(() => this.api.get(`${ROOT}/${seg(jobId)}/displays/${seg(name)}/detail${query}`));
+  }
+
   saveDashboard(jobId, dashboard, expectedVersion = null) {
     return call(() => this.api.put(`${ROOT}/${seg(jobId)}/dashboards`, {dashboard, expected_version: expectedVersion}));
   }

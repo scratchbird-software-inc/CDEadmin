@@ -196,6 +196,25 @@ def init_app(app) -> None:
                     'row_count': len(rows), 'stale': bool(data.get('stale')), 'state': data.get('state')}
         return respond(go)
 
+    @route('/<job_id>/displays/<name>/detail', methods=['GET'])
+    def display_detail(job_id, name):
+        """Drill-through: the rows under a display, filtered by every active filter (query ``filters``), not grouped."""
+        def go():
+            from .display import MAX_DRILL_ROWS, MAX_ROWS, detail_rows
+            j = service().get(uid(), job_id)
+            display = next((d for d in j['displays'] if d['name'] == name), None)
+            if display is None:
+                raise JobNotFound('display not found', path=name)
+            try:
+                chosen = json.loads(request.args.get('filters') or '{}')
+            except ValueError:
+                raise BIJobError('filters must be JSON', path='filters')
+            data = read_rows(j, datasource(j, display['datasources'][0]), MAX_ROWS)
+            out = detail_rows(chosen if isinstance(chosen, dict) else {}, data['columns'], data['rows'],
+                              limit=min(request.args.get('limit', 200, type=int), MAX_DRILL_ROWS))
+            return dict(out, stale=bool(data.get('stale')), state=data.get('state'), warnings=data.get('warnings') or [])
+        return respond(go)
+
     @route('/<job_id>/dashboards/<name>/filter-values', methods=['GET'])
     def dashboard_filter_values(job_id, name):
         """The distinct values of each of a dashboard's filter columns, read from the datasources its displays use."""
