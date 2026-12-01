@@ -288,3 +288,27 @@ def test_purge_removes_tables_snapshots_and_edits(env):
     table = engine.status('job1', d)['table_name']
     engine.purge('job1', d)
     assert not table_exists(engine, table) and engine.snapshots(cache_id_for('job1', d)) == []
+
+
+def test_text_values_from_the_result_boundary_are_converted_to_the_column_type(env):
+    engine, reader, clock = env
+    reader.data = [{'order_id': '7', 'region': 'EMEA', 'amount': '12.50', 'updated_at': '2026-11-03T10:15:00'}]
+    out = engine.refresh('job1', ds())
+    assert out['outcome'] == 'ok'
+    row = engine.read('job1', ds())['rows'][0]
+    assert row[0] == 7 and float(row[2]) == 12.5 and row[3] == datetime.datetime(2026, 11, 3, 10, 15)
+    reader.data = [{'order_id': 'seven', 'region': 'EMEA', 'amount': '1', 'updated_at': None}]
+    bad = engine.refresh('job1', ds())
+    assert bad['outcome'] == 'failed' and 'does not fit' in bad['error'] and bad['state'] == 'stale'
+
+
+def test_a_timestamp_with_a_time_zone_is_kept_as_the_same_instant(env):
+    engine, reader, clock = env
+    reader.cols = [{'name': 'order_id', 'type': 'integer', 'primary_key': True}, {'name': 'at', 'type': 'timestamptz'}]
+    reader.data = [{'order_id': 1, 'at': '2026-11-03 10:15:00+02:00'}, {'order_id': 2, 'at': '2026-11-03T10:15:00Z'}]
+    d = normalize_datasource({'name': 'z', 'mode': 'cached', 'connection_ref': 'c', 'object': {'kind': 'table', 'name': 'z'},
+                              'columns': [{'name': 'order_id'}, {'name': 'at'}]})
+    out = engine.refresh('job1', d)
+    assert out['outcome'] == 'ok', out
+    got = {r[0]: r[1] for r in engine.read('job1', d)['rows']}
+    assert got[1].astimezone(datetime.timezone.utc).hour == 8 and got[2].astimezone(datetime.timezone.utc).hour == 10

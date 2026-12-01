@@ -1,0 +1,267 @@
+##########################################################################
+#
+# CDEadmin - Multi-engine Database Administration
+#
+# Copyright (C) 2013 - 2026, The pgAdmin Development Team
+# This software is released under the PostgreSQL Licence
+#
+##########################################################################
+
+"""HTTP routes of the BI job layer: ``/cdeadmin/api/bi/jobs`` (docs/BI_JOB_MODEL.md).
+
+Every route needs a signed-in user and works only on that user's own jobs.  Catalog, preview and refresh run over the
+user's own connection through the workspace service, so no route ever handles a credential.  Responses are
+``{success: 1, data}`` or ``{success: 0, errormsg}``, like the design store.
+"""
+
+from __future__ import annotations
+
+import os
+from typing import Any
+
+from . import statuses as st
+from .cache_engine import CacheEngine, cache_id_for
+from .errors import BIJobError
+from .local_store import LocalBiStore
+from .service import BIJobService, JobConflict, JobFrozen, JobNotFound
+
+PREFIX = '/cdeadmin/api/bi/jobs'
+STORE_KEY = 'cdeadmin_bi_local_store'
+SERVICE_KEY = 'cdeadmin_bi_job_service'
+
+
+def local_store_path(app) -> str:
+    explicit = os.environ.get('CDEADMIN_BI_LOCAL_PATH') or app.config.get('CDEADMIN_BI_LOCAL_PATH')
+    if explicit:
+        return str(explicit)
+    data_dir = app.config.get('DATA_DIR') or os.path.expanduser('~/.cdeadmin')
+    return os.path.join(str(data_dir), 'bi_local.fdb')
+
+
+def store_for_app(app) -> LocalBiStore:
+    store = app.extensions.get(STORE_KEY)
+    if store is None:
+        store = app.extensions[STORE_KEY] = LocalBiStore(local_store_path(app))
+    return store
+
+
+def init_app(app) -> None:
+    """Register the blueprint (idempotent).  The local BI database is opened on first use."""
+    from flask import Blueprint, current_app, jsonify, request
+    from flask_security import current_user
+    from pgadmin.user_login_check import pga_login_required
+
+    if 'cdeadmin_bi_jobs' in app.blueprints:
+        return
+    api = Blueprint('cdeadmin_bi_jobs', __name__)
+
+    def uid() -> int:
+        return int(current_user.id)
+
+    def service() -> BIJobService:
+        from pgadmin.model import db
+        svc = BIJobService(db.session, purge_cache=lambda job_id, ds: _purge(job_id, ds))
+        return svc
+
+    def _purge(job_id, ds):
+        if ds.get('mode') in ('cached', 'local'):
+            CacheEngine(store_for_app(current_app)).purge(job_id, ds)
+
+    def respond(callback):
+        try:
+            return jsonify(success=1, data=callback())
+        except JobNotFound as exc:
+            return jsonify(success=0, errormsg=str(exc)), 404
+        except (JobConflict, JobFrozen, st.StatusError) as exc:
+            return jsonify(success=0, errormsg=str(exc)), 409
+        except BIJobError as exc:
+            return jsonify(success=0, errormsg=str(exc), path=exc.path), 400
+        except Exception as exc:
+            if type(exc).__name__ == 'EndpointRegistrationError' and 'verified' in str(exc):
+                return jsonify(success=0, code='connection_not_open',
+                               errormsg='The connection is not open. Open it in the Data Navigator, then try again.'), 409
+            if type(exc).__name__ == 'ProviderWorkspaceError':
+                return jsonify(success=0, errormsg=str(exc)), 400
+            current_app.logger.exception('Unexpected BI job failure')
+            return jsonify(success=0, errormsg='BI job request failed.'), 500
+
+    def body() -> dict[str, Any]:
+        return request.get_json(silent=True) or {}
+
+    def server_for(server_id):
+        from pgadmin.model import Server
+        server = Server.query.filter_by(id=int(server_id), user_id=uid()).first()
+        if server is None:
+            raise JobNotFound('connection not found', path=str(server_id))
+        return server
+
+    def workspace():
+        from pgadmin.cdeadmin.workspace.service import service_for_app as provider_workspace_for_app
+        return provider_workspace_for_app(current_app)
+
+    def datasource(job, name):
+        for d in job['datasources']:
+            if d['name'] == name:
+                return d
+        raise JobNotFound('datasource not found', path=name)
+
+    def remote(job, ds, action, extra=None):
+        conn = next((c for c in job['connections'] if c['connection_ref'] == ds.get('connection_ref')), None)
+        if conn is None or conn.get('server_id') is None:
+            raise BIJobError('the datasource has no open connection', path=ds['name'])
+        req = dict(extra or {}, datasource=ds, job_id=job['job_id'])
+        return workspace().bi_action(server_for(conn['server_id']), action, req)
+
+    def route(rule, **kw):
+        def deco(fn):
+            return api.route(PREFIX + rule, **kw)(pga_login_required(fn))
+        return deco
+
+    # ---- jobs -----------------------------------------------------------------------------------------------------
+    @route('', methods=['GET', 'POST'])
+    def jobs():
+        if request.method == 'GET':
+            a = request.args
+            return respond(lambda: service().list(uid(), type=a.get('type'), status=a.get('status'),
+                                                  project_ref=a.get('project'),
+                                                  include_deprecated=a.get('deprecated', '1') != '0'))
+        b = body()
+        return respond(lambda: service().create(uid(), name=b.get('name'), type=b.get('type', 'private_local'),
+                                                description=b.get('description', ''), project_ref=b.get('project_ref'),
+                                                collection=b.get('collection', ''), tags=b.get('tags') or (),
+                                                language=b.get('language', 'en')))
+
+    @route('/<job_id>', methods=['GET', 'PUT', 'DELETE'])
+    def job(job_id):
+        if request.method == 'GET':
+            return respond(lambda: service().get(uid(), job_id))
+        if request.method == 'DELETE':
+            return respond(lambda: service().delete(uid(), job_id) or {'deleted': True})
+        b = body()
+        return respond(lambda: service().update(uid(), job_id, {k: v for k, v in b.items() if k != 'expected_version'},
+                                                expected_version=b.get('expected_version')))
+
+    @route('/<job_id>/connections', methods=['PUT'])
+    def connections(job_id):
+        b = body()
+        return respond(lambda: service().set_connections(uid(), job_id, b.get('connections') or [],
+                                                         expected_version=b.get('expected_version')))
+
+    @route('/<job_id>/datasources/<name>', methods=['PUT', 'DELETE'])
+    def datasource_route(job_id, name):
+        b = body()
+        if request.method == 'DELETE':
+            return respond(lambda: service().remove_datasource(uid(), job_id, name, expected_version=b.get('expected_version')))
+        return respond(lambda: service().set_datasource(uid(), job_id, dict(b.get('datasource') or {}, name=name),
+                                                        expected_version=b.get('expected_version')))
+
+    @route('/<job_id>/displays', methods=['PUT'])
+    def displays(job_id):
+        b = body()
+        return respond(lambda: service().set_display(uid(), job_id, b.get('display') or {}, expected_version=b.get('expected_version')))
+
+    @route('/<job_id>/run-as', methods=['PUT'])
+    def run_as(job_id):
+        b = body()
+        return respond(lambda: service().set_run_as(uid(), job_id, b.get('mode'), b.get('account_ref'),
+                                                    expected_version=b.get('expected_version')))
+
+    # ---- status, revision, location, deprecation --------------------------------------------------------------------
+    @route('/<job_id>/checks', methods=['GET'])
+    def checks(job_id):
+        return respond(lambda: service().checks(uid(), job_id))
+
+    @route('/<job_id>/status', methods=['POST'])
+    def status(job_id):
+        b = body()
+        return respond(lambda: service().move_status(uid(), job_id, b.get('target'), comment=b.get('comment', '')))
+
+    @route('/<job_id>/revision', methods=['POST'])
+    def revision(job_id):
+        return respond(lambda: service().new_revision(uid(), job_id))
+
+    @route('/<job_id>/type', methods=['PUT'])
+    def type_route(job_id):
+        return respond(lambda: service().move_type(uid(), job_id, body().get('type')))
+
+    @route('/<job_id>/project', methods=['PUT'])
+    def project(job_id):
+        return respond(lambda: service().attach_project(uid(), job_id, body().get('project_ref')))
+
+    @route('/<job_id>/deprecation', methods=['POST'])
+    def deprecation(job_id):
+        b = body()
+        return respond(lambda: service().confirm_deprecation(uid(), job_id, target_kind=b.get('target_kind'),
+                                                             replacement_job_id=b.get('replacement_job_id'),
+                                                             reason=b.get('reason', '')))
+
+    # ---- the connection: catalog and preview over the user's own connection ---------------------------------------
+    @route('/catalog', methods=['POST'])
+    def catalog_route():
+        b = body()
+        return respond(lambda: workspace().bi_action(server_for(b.get('server_id')), 'bi_job_catalog', {}))
+
+    @route('/columns', methods=['POST'])
+    def columns_route():
+        b = body()
+        return respond(lambda: workspace().bi_action(server_for(b.get('server_id')), 'bi_job_columns',
+                                                     {'name': b.get('name'), 'schema': b.get('schema')}))
+
+    @route('/preview', methods=['POST'])
+    def preview_route():
+        b = body()
+        return respond(lambda: workspace().bi_action(server_for(b.get('server_id')), 'bi_job_preview',
+                                                     {'datasource': b.get('datasource'), 'limit': b.get('limit'),
+                                                      'values': b.get('values')}))
+
+    # ---- caches -----------------------------------------------------------------------------------------------------
+    def engine():
+        return CacheEngine(store_for_app(current_app))
+
+    @route('/<job_id>/datasources/<name>/cache', methods=['GET'])
+    def cache_status(job_id, name):
+        def go():
+            j = service().get(uid(), job_id)
+            ds = datasource(j, name)
+            if ds['mode'] == 'live':
+                return {'mode': 'live'}
+            e = engine()
+            row = e.status(job_id, ds)
+            row['log'] = e.log(row['cache_id'], 20)
+            row['snapshots'] = e.snapshots(row['cache_id'])
+            row.pop('schema_json', None)
+            row.pop('settings_json', None)
+            return row
+        return respond(go)
+
+    @route('/<job_id>/datasources/<name>/cache/refresh', methods=['POST'])
+    def cache_refresh(job_id, name):
+        def go():
+            j = service().get(uid(), job_id)
+            ds = datasource(j, name)
+            if ds['mode'] != 'cached':
+                raise BIJobError('only a cached datasource is refreshed', path=name)
+            return remote(j, ds, 'bi_job_refresh', {'trigger': 'manual', 'values': body().get('values')})
+        return respond(go)
+
+    @route('/<job_id>/datasources/<name>/rows', methods=['GET'])
+    def rows(job_id, name):
+        def go():
+            j = service().get(uid(), job_id)
+            ds = datasource(j, name)
+            if ds['mode'] == 'live':
+                return remote(j, ds, 'bi_job_preview', {'limit': request.args.get('limit', 50, type=int)})
+            return engine().read(job_id, ds, limit=request.args.get('limit', 200, type=int))
+        return respond(go)
+
+    @route('/<job_id>/datasources/<name>/write', methods=['POST'])
+    def write(job_id, name):
+        def go():
+            j = service().get(uid(), job_id)
+            if j['frozen']:
+                raise JobFrozen('an approved job is frozen', path=job_id)
+            b = body()
+            return engine().write(job_id, datasource(j, name), b.get('kind'), b.get('values') or {}, user=str(current_user.email or ''))
+        return respond(go)
+
+    app.register_blueprint(api)

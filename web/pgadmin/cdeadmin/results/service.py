@@ -400,6 +400,17 @@ class ResultService:
             )
             return stored.descriptor.metadata()
 
+    def raw_records(self, result_id, *, endpoint_id=None):
+        """The admitted records of a result, unrendered: ``(schema, records)``.
+
+        For server-side consumers (the BI cache) that need every admitted row. The result is still bounded by the
+        admission limits, and the caller releases it.
+        """
+        stored = self._stored(result_id)
+        self._require_endpoint(stored, endpoint_id)
+        descriptor = stored.descriptor
+        return copy.deepcopy(descriptor.schema), tuple(descriptor.records)
+
     def render(
         self, result_id, *, page_size=None, cursor=None,
         preferred_renderer=None, endpoint_id=None,

@@ -193,6 +193,7 @@ class CacheEngine:
         if max_rows and on_limit == 'stop':
             cap = min(cap, max_rows) if cap else max_rows
         names = [c['name'] for c in local_cols]
+        types = {c['name']: c['type'] for c in local_cols}
         since = None
         if not rebuild and cache['refresh'].get('incremental_column'):
             since = self._max_value(cat['table_name'], cache['refresh']['incremental_column'])
@@ -215,7 +216,7 @@ class CacheEngine:
                     partial = True
                     message = f'stopped at the limit of {cap} rows'
                     break
-                values = [_clean(row.get(n)) for n in names]
+                values = [_coerce(row.get(n), types[n]) for n in names]
                 size += sum(len(str(v)) for v in values)
                 loaded += 1
                 batch.append(values + [now])
@@ -493,6 +494,42 @@ class CacheEngine:
             conn.commit()
         finally:
             conn.close()
+
+
+def _coerce(value, fb_type: str):
+    """A value as it arrives (the typed result boundary delivers many types as text) to the Firebird column's type."""
+    import datetime as _dt
+    import decimal
+    if value is None or not isinstance(value, str):
+        return _clean(value)
+    base = fb_type.split('(')[0].strip().upper()
+    text = value.strip()
+    try:
+        if base in ('INTEGER', 'SMALLINT', 'BIGINT', 'INT128'):
+            return int(text) if text != '' else None
+        if base in ('NUMERIC', 'DECIMAL'):
+            return decimal.Decimal(text) if text != '' else None
+        if base in ('FLOAT', 'DOUBLE PRECISION'):
+            return float(text) if text != '' else None
+        if base == 'BOOLEAN':
+            return text.lower() in ('1', 't', 'true', 'yes', 'y') if text != '' else None
+        if base == 'DATE':
+            return _dt.date.fromisoformat(text[:10]) if text != '' else None
+        if base in ('TIMESTAMP', 'TIMESTAMP WITH TIME ZONE'):
+            if text == '':
+                return None
+            moment = _dt.datetime.fromisoformat(text.replace('Z', '+00:00'))
+            if base == 'TIMESTAMP':
+                return moment.replace(tzinfo=None) if moment.tzinfo is None else moment.astimezone(_dt.timezone.utc).replace(tzinfo=None)
+            # Firebird needs a *named* zone on a value with a time zone; an offset has none, so keep the instant in UTC
+            from firebird.driver.types import get_timezone      # the driver's own named zones (zoneinfo ones carry no driver name)
+            utc = get_timezone('UTC')
+            return (moment.replace(tzinfo=utc) if moment.tzinfo is None else moment.astimezone(utc))
+        if base in ('TIME', 'TIME WITH TIME ZONE'):
+            return _dt.time.fromisoformat(text).replace(tzinfo=None) if text != '' else None
+    except ValueError:
+        raise BIJobError(f'a value does not fit its column type {fb_type}: {text[:40]!r}') from None
+    return value
 
 
 def _local_type(declared) -> str:

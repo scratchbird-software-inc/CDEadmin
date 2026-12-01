@@ -17,6 +17,7 @@ the endpoint provider and are returned as opaque contract presentations.
 from __future__ import annotations
 
 import base64
+import contextlib
 import copy
 import hashlib
 import json
@@ -3409,6 +3410,9 @@ class ProviderWorkspaceService:
         if action == 'bi_collection_delete':
             return service.delete_collection(
                 user_id, request.get('collection_id'), endpoint_id)
+        if action.startswith('bi_job_'):
+            return self._bi_job_action(server, action, request, context,
+                                       _endpoint)
         if action in self._BI_SHARING_ACTIONS:
             return self._bi_sharing_action(service, action, request,
                                            user_id, endpoint_id)
@@ -3461,6 +3465,93 @@ class ProviderWorkspaceService:
         return self._bi_extended_action(
             service, action, request, context, _endpoint, user_id,
             endpoint_id, qid, revision)
+
+    # BI jobs: catalog, preview and cache refresh over the user's own connection -------------------------------------
+    @contextlib.contextmanager
+    def _bi_job_run(self, context, endpoint, provider):
+        """Yield ``(run, engine)``: a read-only ``run(sql, params)`` over one session of the caller's connection.
+
+        The session is the caller's (the same one the SQL Editor opens), so a job never lends out anyone's credentials.
+        Only SELECT statements are accepted; the statements come from ``bi_jobs.query`` and ``bi_jobs.catalog``.
+        """
+        descriptor = provider.semantic_model_descriptor()
+        language, engine = descriptor.get('language_profile'), descriptor.get('engine_id')
+        if not language or not engine:
+            raise ProviderWorkspaceError('this connection has no query language for BI jobs')
+        studio = self.studio_service
+        opened = studio.open_session(context, endpoint, language)
+        session_id = opened['provider_session']['session_id']
+
+        def run(sql, params):
+            text = str(sql).lstrip()
+            if not text.upper().startswith('SELECT') or ';' in text:
+                raise ProviderWorkspaceError('BI jobs run only single SELECT statements')
+            submitted = studio.execute(context, session_id, sql, parameters=list(params or []) or None)
+            occurrence_id = submitted['occurrence_id']
+            polled = None
+            for _ in range(2000):
+                polled = studio.poll(context, occurrence_id)
+                if polled['operation']['terminal']:
+                    break
+                time.sleep(0.02)
+            else:
+                try:
+                    studio.request_cancel(context, occurrence_id)
+                except Exception:
+                    pass
+                raise ProviderWorkspaceError('the query timed out and cancellation was requested')
+            result = polled.get('result')
+            if not result:
+                raise ProviderWorkspaceError('the query returned no result')
+            renderer = provider.select_renderer(copy.deepcopy(result))
+            descriptor = studio.admit_result(context, occurrence_id, renderer.get('capability_ids', ()))
+            result_id = descriptor['result_id']
+            try:
+                schema, records = self.result_service.raw_records(result_id, endpoint_id=context.endpoint_id)
+            finally:
+                try:
+                    self.result_service.release(result_id, endpoint_id=context.endpoint_id)
+                except Exception:
+                    pass
+            columns = [c.get('name') if isinstance(c, dict) else str(c) for c in (schema or {}).get('columns', [])]
+            rows = [tuple(r.get(c) for c in columns) if isinstance(r, dict) else tuple(r) for r in records]
+            return {'columns': columns, 'rows': rows}
+        try:
+            yield run, engine
+        finally:
+            try:
+                studio.close_session(context, session_id)
+            except Exception:
+                pass
+
+    def _bi_job_action(self, server, action, request, context, endpoint):
+        from flask import current_app
+        from pgadmin.cdeadmin.bi_jobs import remote_reader as rr
+        from pgadmin.cdeadmin.bi_jobs.datasource import normalize_datasource
+        from pgadmin.cdeadmin.bi_jobs.errors import BIJobError
+        binding = self.endpoint_service.provider_registry.resolve(context)
+        try:
+            with self._bi_job_run(context, endpoint, binding.instance) as (run, engine):
+                if action == 'bi_job_catalog':
+                    return {'engine': engine, 'objects': rr.list_objects(run, engine)}
+                if action == 'bi_job_columns':
+                    schema, name = rr.split_name(str(request.get('name') or ''))
+                    return {'engine': engine, 'columns': rr.describe_object(run, engine, request.get('schema') or schema, name)}
+                if action == 'bi_job_preview':
+                    ds = normalize_datasource(request.get('datasource'))
+                    return dict(rr.preview(run, ds, engine, limit=request.get('limit', rr.PREVIEW_ROWS),
+                                           values=request.get('values')), engine=engine)
+                if action == 'bi_job_refresh':
+                    from pgadmin.cdeadmin.bi_jobs.cache_engine import CacheEngine
+                    ds = normalize_datasource(request.get('datasource'))
+                    from pgadmin.cdeadmin.bi_jobs.routes import store_for_app as bi_local_store
+                    store = bi_local_store(current_app)
+                    engine_obj = CacheEngine(store, rr.QueryReader(run, engine, values=request.get('values')))
+                    result = engine_obj.refresh(str(request.get('job_id') or ''), ds, trigger=str(request.get('trigger') or 'manual'))
+                    return dict(result, engine=engine)
+        except BIJobError as exc:
+            raise ProviderWorkspaceError(str(exc)) from None
+        raise ProviderWorkspaceError('BI job action is unavailable')
 
     def _bi_alert_action(self, server, action, request, context, endpoint,
                          user_id, endpoint_id):
@@ -5654,6 +5745,8 @@ def init_app(
     project_assets = asset_service(app)
     service.firebird_design_assets = FirebirdDesignAssets(project_assets)
     service.design_store = init_design_store_routes(app, project_assets)
+    from pgadmin.cdeadmin.bi_jobs.routes import init_app as init_bi_job_routes
+    init_bi_job_routes(app)
     service.design_process = design_process_for_app(app)
     import atexit
     atexit.register(service.firebird_events.close)

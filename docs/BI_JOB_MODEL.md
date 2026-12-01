@@ -284,9 +284,9 @@ Implementation began 2026-12-01 after approval. Status by phase (update as work 
 | Phase | Status |
 | --- | --- |
 | 2. Storage | **Done**: `bi_jobs/` package; tables `cde_bi_job`, `cde_bi_job_connection`, `cde_bi_job_deprecation` (migration `cde_bi_jobs_v1`, schema 62, applied to the demo store); local BI database `bi_local.fdb` (`local_store.py`) |
-| 3. Connections and datasources | Datasource and cache validation done (`datasource.py`, `type_map.py`); **connection picker, datasource dialog and live preview not started** (needs the HTTP routes and the remote reader) |
+| 3. Connections and datasources | Backend **done**: datasource and cache validation, type map, SQL builder and per-engine catalog queries (PostgreSQL, MySQL, MariaDB, Firebird, SQLite, DuckDB, checked on the live demo engines), remote reader with windowed paging, workspace actions `bi_job_catalog`, `bi_job_columns`, `bi_job_preview`, `bi_job_refresh`, and the routes under `/cdeadmin/api/bi/jobs` (jobs, connections, datasources, displays, run-as, status, revision, type, project, deprecation, cache status, refresh, rows, write). Verified end to end in the demo app: PostgreSQL to the local Firebird BI database. A connection must be open (verified) first. **Connection picker and datasource dialog (React) not started.** Pulls of a SELECTable procedure work on PostgreSQL and Firebird only |
 | 4. Jobs | Job service done (`service.py`: lifecycle, status workflow, revisions, deprecation, run-as, project link); **navigator, status dialog and conversion of existing questions and dashboards not started** |
-| 5. Cache engine | Engine done and tested on Firebird (`cache_engine.py`: replace and keyed refresh, snapshots, retention, size, first pull, drift, redaction, stale marker, failure policy, local tables, overlay edits); **refresh scheduling, server-event listening and the remote reader not started** |
+| 5. Cache engine | Engine done and tested on Firebird (`cache_engine.py`: replace and keyed refresh, snapshots, retention, size, first pull, drift, redaction, stale marker, failure policy, local tables, overlay edits); **refresh scheduling and server-event listening not started** (a refresh runs on request) |
 | 6. Displays | Not started |
 | 7. Kafka forms | Not started |
 | 8. Git, DDN import/export, project attachment | Not started |
