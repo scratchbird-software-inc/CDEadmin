@@ -182,3 +182,31 @@ export function connectionRowFromEntry(entry, node = {}) {
     label: entry.label, engine: entry.engine || '', account_name: node.username || '', database_name: node.db || '',
   };
 }
+
+/**
+ * The navigator's tree as plain nodes in the shape the Data Navigator's row expects (depth, parent, children, expanded):
+ * "My jobs" at the top, the job types under it, the jobs under their type. Only the visible rows are returned.
+ */
+export function buildNavigatorTree(jobs, expanded) {
+  const open = (id) => expanded.has(id);
+  const root = {id: 'my-jobs', label: gettext('My jobs'), depth: 1, inode: true, has_children: true, expanded: open('my-jobs'),
+    icon_key: 'object.user', object_type: 'group', children: [], parent: null};
+  JOB_TYPES.forEach((type) => {
+    const mine = jobs.filter((j) => j.type === type.id);
+    const node = {id: `type:${type.id}`, label: type.available ? type.label : `${type.label} (${gettext('beta')})`, depth: 2,
+      inode: mine.length > 0, has_children: mine.length > 0, expanded: open(`type:${type.id}`), icon_key: 'object.schema',
+      object_type: 'group', info_label: type.available ? String(mine.length) : '', children: [], parent: root,
+      disabled: !type.available, typeId: type.id};
+    mine.forEach((job) => node.children.push({id: job.job_id, label: job.name, depth: 3, inode: false, has_children: false,
+      icon_key: 'tool.bi', object_type: 'job', info_label: job.status, children: [], parent: node, job}));
+    root.children.push(node);
+  });
+  const rows = [root];
+  if (root.expanded) {
+    root.children.forEach((node) => {
+      rows.push(node);
+      if (node.expanded) node.children.forEach((leaf) => rows.push(leaf));
+    });
+  }
+  return {root, rows};
+}

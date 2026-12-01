@@ -91,3 +91,33 @@ describe('BI job model', () => {
     expect(next.map((c) => [c.name, c.use, c.redacted])).toEqual([['a', true, true], ['b', false, false], ['c', true, false]]);
   });
 });
+
+describe('BI job navigator tree', () => {
+  const {buildNavigatorTree} = require('sources/cdeadmin_ui/modules/bi_jobs/jobModel');
+  const jobs = [{job_id: 'a', name: 'Sales overview', status: 'DRAFT', type: 'private_local'},
+    {job_id: 'b', name: 'Regional margins', status: 'WIP', type: 'private_local'}];
+
+  it('lists my jobs, the four types and the jobs under their type', () => {
+    const open = buildNavigatorTree(jobs, new Set(['my-jobs', 'type:private_local']));
+    expect(open.rows.map((r) => [r.depth, r.label])).toEqual([
+      [1, 'My jobs'], [2, 'Private local'], [3, 'Sales overview'], [3, 'Regional margins'],
+      [2, 'Private common (beta)'], [2, 'Private shared (beta)'], [2, 'Public common (beta)']]);
+    const leaf = open.rows[2];
+    expect(leaf.parent.id).toBe('type:private_local');
+    expect(leaf.parent.parent.id).toBe('my-jobs');
+    expect(leaf.job.job_id).toBe('a');
+    expect(open.rows[1].info_label).toBe('2');
+    expect(open.rows[4].disabled).toBe(true);
+  });
+
+  it('hides what a collapsed node contains', () => {
+    expect(buildNavigatorTree(jobs, new Set(['my-jobs'])).rows.map((r) => r.label)).toEqual([
+      'My jobs', 'Private local', 'Private common (beta)', 'Private shared (beta)', 'Public common (beta)']);
+    expect(buildNavigatorTree(jobs, new Set()).rows.map((r) => r.label)).toEqual(['My jobs']);
+  });
+
+  it('a type with no jobs has nothing to open', () => {
+    const rows = buildNavigatorTree([], new Set(['my-jobs'])).rows;
+    expect(rows[1].inode).toBe(false);
+  });
+});

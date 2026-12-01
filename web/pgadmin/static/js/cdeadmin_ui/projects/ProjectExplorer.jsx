@@ -142,7 +142,7 @@ CompactToolbarIconButton.propTypes = {
  * `.file-name`, and `.text-muted` DOM & stylesheet contract as Data Navigator
  * (`FileTreeItem` + `reactaspen.override.js`).
  */
-function ExplorerTreeEntryRow({
+export function ExplorerTreeEntryRow({
   node,
   activeNode,
   branchStepX = 20,

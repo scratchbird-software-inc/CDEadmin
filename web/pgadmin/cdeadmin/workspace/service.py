@@ -3514,7 +3514,8 @@ class ProviderWorkspaceService:
                 except Exception:
                     pass
             columns = [c.get('name') if isinstance(c, dict) else str(c) for c in (schema or {}).get('columns', [])]
-            rows = [tuple(r.get(c) for c in columns) if isinstance(r, dict) else tuple(r) for r in records]
+            rows = [(tuple(r[c] for c in columns) if all(c in r for c in columns) else tuple(r.values()))
+                    if isinstance(r, dict) else tuple(r) for r in records]
             return {'columns': columns, 'rows': rows}
         try:
             yield run, engine

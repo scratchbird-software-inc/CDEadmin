@@ -21,16 +21,15 @@ import {Box, Stack} from '../../primitives/Layout';
 import {Banner} from '../../feedback/Indicators';
 import {Button} from '../../primitives/Button';
 import {TextField} from '../../primitives/Field';
-import {TreeRow} from '../../navigation/AdvancedNavigation';
+import {ExplorerTreeEntryRow} from '../../projects/ProjectExplorer';
 import {useProjectInstanceScope, useProjectShell} from '../../shell/ProjectShell';
 import {Dialog} from '../../overlays/Dialog';
 import {EmptyState} from '../../feedback/EmptyState';
-import {Icon} from '../../icons';
 import {BIJobsClient} from './jobsClient';
 import {ConnectionsDialog} from './ConnectionsDialog';
 import {DatasourceDialog} from './DatasourceDialog';
 import {JobStatusDialog} from './JobStatusDialog';
-import {JOB_TYPES, cacheSummary, statusTone} from './jobModel';
+import {JOB_TYPES, buildNavigatorTree, cacheSummary, statusTone} from './jobModel';
 import {buildJobsTiB} from './jobsTib';
 
 const cell = {padding: '4px 8px', borderBottom: '1px solid var(--sr-border-subtle)', textAlign: 'left', fontSize: '0.8125rem'};
@@ -62,6 +61,7 @@ export function BIJobsSurface({client: supplied}) {
   const [dialogError, setDialogError] = useState('');
   const [busy, setBusy] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [expanded, setExpanded] = useState(() => new Set(['my-jobs', 'type:private_local']));
 
   const loadJobs = useCallback(async () => {
     try {
@@ -171,7 +171,13 @@ export function BIJobsSurface({client: supplied}) {
   // tibKey stands for tibState, which is rebuilt on every render.
   }, [instId, tibKey, statusText]);
 
-  const byType = (type) => jobs.filter((j) => j.type === type);
+  const nav = useMemo(() => buildNavigatorTree(jobs, expanded), [jobs, expanded]);
+  const activeNode = nav.rows.find((r) => r.id === selectedId) || null;
+  const toggleNode = (node) => setExpanded((cur) => {
+    const next = new Set(cur);
+    if (next.has(node.id)) next.delete(node.id); else next.add(node.id);
+    return next;
+  });
 
   const submitNewJob = () => run(async () => {
     const created = await client.create({name: dialog.name, description: dialog.description});
@@ -183,19 +189,16 @@ export function BIJobsSurface({client: supplied}) {
     <Box component="section" aria-label={gettext('BI Jobs')} sx={{height: '100%', minHeight: 0, display: 'flex', flexDirection: 'column'}}>
       {error && <Box sx={{p: 1}}><Banner status="error" onClose={() => setError('')}>{error}</Banner></Box>}
       <Box sx={{display: 'flex', flex: 1, minHeight: 0}}>
-        <Box role="tree" aria-label={gettext('Jobs')} sx={{width: 260, flexShrink: 0, overflow: 'auto', borderRight: '1px solid var(--sr-border-subtle)'}}>
-          <TreeRow level={1} label={gettext('My jobs')} icon={<Icon iconKey="object.user" decorative />} onSelect={() => {}} />
-          {JOB_TYPES.map((t) => (
-            <Box key={t.id}>
-              <TreeRow level={2} label={t.available ? t.label : `${t.label} (${gettext('beta')})`}
-                trailing={t.available ? String(byType(t.id).length) : ''} icon={<Icon iconKey="object.schema" decorative />}
-                onSelect={() => {}} />
-              {byType(t.id).map((j) => (
-                <TreeRow key={j.job_id} level={3} label={j.name} selected={selectedId === j.job_id} trailing={j.status}
-                  icon={<Icon iconKey="tool.bi" decorative />} onSelect={() => setSelectedId(j.job_id)} />
-              ))}
-            </Box>
-          ))}
+        <Box sx={{width: 260, flexShrink: 0, display: 'flex', flexDirection: 'column', borderRight: '1px solid var(--sr-border-subtle)'}}>
+          <Box sx={{px: 1.5, py: 1, fontWeight: 700, borderBottom: '1px solid var(--sr-border-subtle)'}}>{gettext('BI Navigator')}</Box>
+          <Box className="file-tree" role="tree" aria-label={gettext('Jobs')} sx={{flex: 1, overflow: 'auto', display: 'flex', flexDirection: 'column'}}>
+            {nav.rows.map((node) => (
+              <ExplorerTreeEntryRow key={node.id} node={node} activeNode={activeNode}
+                onToggle={toggleNode}
+                onSelect={(n) => (n.job ? setSelectedId(n.id) : (n.inode && toggleNode(n)))}
+                onActivate={(n) => n.job && setSelectedId(n.id)} />
+            ))}
+          </Box>
         </Box>
 
         <Box sx={{flex: 1, overflow: 'auto', p: 1.5}}>

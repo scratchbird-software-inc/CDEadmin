@@ -20,20 +20,21 @@ _SYSTEM_MY = "('mysql', 'information_schema', 'performance_schema', 'sys')"
 #: kinds: table, view, procedure.  Rows are (schema, name, kind).
 OBJECTS_SQL = {
     'postgresql': (
-        "SELECT table_schema, table_name, CASE table_type WHEN 'VIEW' THEN 'view' ELSE 'table' END FROM information_schema.tables "
-        f"WHERE table_schema NOT IN {_SYSTEM_PG} AND table_schema NOT LIKE 'pg_toast%' "
+        "SELECT table_schema AS schema_name, table_name AS object_name, CASE table_type WHEN 'VIEW' THEN 'view' ELSE 'table' END AS object_kind "
+        f"FROM information_schema.tables WHERE table_schema NOT IN {_SYSTEM_PG} AND table_schema NOT LIKE 'pg_toast%' "
         "UNION ALL SELECT routine_schema, routine_name, 'procedure' FROM information_schema.routines "
         f"WHERE routine_type = 'FUNCTION' AND data_type IN ('record', 'USER-DEFINED', 'TABLE') AND routine_schema NOT IN {_SYSTEM_PG} "
         "ORDER BY 1, 2"),
-    'mysql': ("SELECT table_schema, table_name, CASE table_type WHEN 'VIEW' THEN 'view' ELSE 'table' END FROM information_schema.tables "
+    'mysql': ("SELECT table_schema AS schema_name, table_name AS object_name, CASE table_type WHEN 'VIEW' THEN 'view' ELSE 'table' END AS object_kind FROM information_schema.tables "
               f"WHERE table_schema NOT IN {_SYSTEM_MY} ORDER BY 1, 2"),
     'firebird': (
         "SELECT '' AS S, TRIM(RDB$RELATION_NAME) AS N, CASE WHEN RDB$VIEW_BLR IS NULL THEN 'table' ELSE 'view' END AS K FROM RDB$RELATIONS "
         "WHERE COALESCE(RDB$SYSTEM_FLAG, 0) = 0 "
         "UNION ALL SELECT '', TRIM(RDB$PROCEDURE_NAME), 'procedure' FROM RDB$PROCEDURES "
         "WHERE COALESCE(RDB$SYSTEM_FLAG, 0) = 0 AND COALESCE(RDB$PROCEDURE_OUTPUTS, 0) > 0 ORDER BY 1, 2"),
-    'sqlite': ("SELECT 'main', name, type FROM sqlite_master WHERE type IN ('table', 'view') AND name NOT LIKE 'sqlite_%' ORDER BY 2"),
-    'duckdb': ("SELECT table_schema, table_name, CASE table_type WHEN 'VIEW' THEN 'view' ELSE 'table' END FROM information_schema.tables "
+    'sqlite': ("SELECT 'main' AS schema_name, name AS object_name, type AS object_kind FROM sqlite_master "
+               "WHERE type IN ('table', 'view') AND name NOT LIKE 'sqlite_%' ORDER BY 2"),
+    'duckdb': ("SELECT table_schema AS schema_name, table_name AS object_name, CASE table_type WHEN 'VIEW' THEN 'view' ELSE 'table' END AS object_kind FROM information_schema.tables "
                "WHERE table_schema NOT IN ('information_schema', 'pg_catalog') ORDER BY 1, 2"),
 }
 OBJECTS_SQL['mariadb'] = OBJECTS_SQL['mysql']
@@ -53,27 +54,30 @@ def objects_sql(dialect: str) -> tuple[str, list]:
 def columns_sql(dialect: str, schema: str, name: str) -> tuple[str, list]:
     """(sql, params) returning one row per column, ordered; see ``normalize_columns`` for the row layout."""
     if dialect == 'postgresql':
-        return ("SELECT c.column_name, c.data_type, c.character_maximum_length, c.numeric_precision, c.numeric_scale, c.is_nullable, "
+        return ("SELECT c.column_name AS col_name, c.data_type AS col_type, c.character_maximum_length AS col_length, c.numeric_precision AS col_precision, c.numeric_scale AS col_scale, c.is_nullable AS col_nullable, "
                 "EXISTS (SELECT 1 FROM information_schema.table_constraints t JOIN information_schema.key_column_usage k "
                 "ON k.constraint_name = t.constraint_name AND k.table_schema = t.table_schema AND k.table_name = t.table_name "
                 "WHERE t.constraint_type = 'PRIMARY KEY' AND t.table_schema = c.table_schema AND t.table_name = c.table_name "
-                "AND k.column_name = c.column_name) FROM information_schema.columns c "
+                "AND k.column_name = c.column_name) AS col_pk FROM information_schema.columns c "
                 "WHERE c.table_schema = %s AND c.table_name = %s ORDER BY c.ordinal_position"), [schema or 'public', name]
     if dialect in ('mysql', 'mariadb'):
-        return ("SELECT column_name, column_type, NULL, NULL, NULL, is_nullable, column_key = 'PRI' FROM information_schema.columns "
+        return ("SELECT column_name AS col_name, column_type AS col_type, NULL AS col_length, NULL AS col_precision, NULL AS col_scale, is_nullable AS col_nullable, "
+                "column_key = 'PRI' AS col_pk FROM information_schema.columns "
                 "WHERE table_schema = %s AND table_name = %s ORDER BY ordinal_position"), [schema, name]
     if dialect == 'firebird':
-        return ("SELECT TRIM(rf.RDB$FIELD_NAME), f.RDB$FIELD_TYPE, f.RDB$CHARACTER_LENGTH, f.RDB$FIELD_PRECISION, f.RDB$FIELD_SCALE, "
-                "CASE WHEN COALESCE(rf.RDB$NULL_FLAG, 0) = 1 THEN 'NO' ELSE 'YES' END, "
+        return ("SELECT TRIM(rf.RDB$FIELD_NAME) AS col_name, f.RDB$FIELD_TYPE AS col_type, f.RDB$CHARACTER_LENGTH AS col_length, f.RDB$FIELD_PRECISION AS col_precision, f.RDB$FIELD_SCALE AS col_scale, "
+                "CASE WHEN COALESCE(rf.RDB$NULL_FLAG, 0) = 1 THEN 'NO' ELSE 'YES' END AS col_nullable, "
                 "(SELECT COUNT(*) FROM RDB$RELATION_CONSTRAINTS rc JOIN RDB$INDEX_SEGMENTS s ON s.RDB$INDEX_NAME = rc.RDB$INDEX_NAME "
                 "WHERE rc.RDB$RELATION_NAME = rf.RDB$RELATION_NAME AND rc.RDB$CONSTRAINT_TYPE = 'PRIMARY KEY' "
-                "AND s.RDB$FIELD_NAME = rf.RDB$FIELD_NAME), f.RDB$FIELD_SUB_TYPE "
+                "AND s.RDB$FIELD_NAME = rf.RDB$FIELD_NAME) AS col_pk, f.RDB$FIELD_SUB_TYPE AS col_subtype "
                 "FROM RDB$RELATION_FIELDS rf JOIN RDB$FIELDS f ON f.RDB$FIELD_NAME = rf.RDB$FIELD_SOURCE "
                 "WHERE rf.RDB$RELATION_NAME = ? ORDER BY rf.RDB$FIELD_POSITION"), [name]
     if dialect == 'sqlite':
-        return 'SELECT name, type, NULL, NULL, NULL, CASE WHEN "notnull" = 1 THEN \'NO\' ELSE \'YES\' END, pk > 0 FROM pragma_table_info(?)', [name]
+        return ('SELECT name AS col_name, type AS col_type, NULL AS col_length, NULL AS col_precision, NULL AS col_scale, '
+                'CASE WHEN "notnull" = 1 THEN \'NO\' ELSE \'YES\' END AS col_nullable, pk > 0 AS col_pk FROM pragma_table_info(?)'), [name]
     if dialect == 'duckdb':
-        return ("SELECT column_name, data_type, NULL, NULL, NULL, is_nullable, FALSE FROM information_schema.columns "
+        return ("SELECT column_name AS col_name, data_type AS col_type, NULL AS col_length, NULL AS col_precision, NULL AS col_scale, is_nullable AS col_nullable, "
+                "FALSE AS col_pk FROM information_schema.columns "
                 "WHERE table_schema = ? AND table_name = ? ORDER BY ordinal_position"), [schema or 'main', name]
     raise BIJobError(f'unsupported engine {dialect!r}')
 

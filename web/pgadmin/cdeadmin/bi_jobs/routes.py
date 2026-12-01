@@ -265,3 +265,44 @@ def init_app(app) -> None:
         return respond(go)
 
     app.register_blueprint(api)
+    if (app.config.get('CDEADMIN_BI_REFRESH_SCHEDULER', not app.config.get('TESTING'))
+            and not os.environ.get('CDEADMIN_BI_NO_SCHEDULER')):
+        start_scheduler(app)
+
+
+def start_scheduler(app):
+    """Refresh due cached datasources while the application runs (docs/BI_JOB_MODEL.md 5.1; alpha: not headless)."""
+    from .scheduler import RefreshScheduler
+    if app.extensions.get('cdeadmin_bi_scheduler'):
+        return app.extensions['cdeadmin_bi_scheduler']
+
+    def jobs():
+        from pgadmin.model import BIJob, db
+        with app.app_context():
+            svc = BIJobService(db.session)
+            for row in db.session.query(BIJob).filter(BIJob.model_json.like('%"cached"%')).all():
+                yield row.user_id, svc._public(row)
+
+    def status(job_id, ds):
+        return CacheEngine(store_for_app(app)).status(job_id, ds)
+
+    def refresh(user_id, job, ds):
+        from pgadmin.model import Server
+        from pgadmin.cdeadmin.workspace.service import service_for_app
+        conn = next((c for c in job['connections'] if c['connection_ref'] == ds.get('connection_ref')), None)
+        if conn is None or conn.get('server_id') is None:
+            return
+        with app.test_request_context():
+            server = Server.query.filter_by(id=int(conn['server_id']), user_id=user_id).first()
+            if server is not None:
+                service_for_app(app).bi_action(server, 'bi_job_refresh', {'datasource': ds, 'job_id': job['job_id'], 'trigger': 'schedule'})
+
+    def on_error(key, error):
+        if type(error).__name__ == 'EndpointRegistrationError':     # the connection is not open: skip quietly, try next time
+            return
+        app.logger.warning('BI job refresh of %s failed: %s', key, error)
+
+    scheduler = RefreshScheduler(jobs, status, refresh, tick=15.0, on_error=on_error)
+    app.extensions['cdeadmin_bi_scheduler'] = scheduler
+    scheduler.start()
+    return scheduler

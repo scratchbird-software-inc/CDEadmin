@@ -175,3 +175,13 @@ def test_flags_that_arrive_as_text_are_read_correctly():
     rows = [('a', 'integer', None, None, None, 'NO', 'true'), ('b', 'integer', None, None, None, 'YES', 'false'),
             ('c', 'integer', None, None, None, 'YES', 'f'), ('d', 'integer', None, None, None, 'YES', 1), ('e', 'integer', None, None, None, 'YES', 0)]
     assert [c['primary_key'] for c in catalog.normalize_columns('sqlite', rows)] == [True, False, False, True, False]
+
+
+def test_every_catalog_column_has_a_stable_name():
+    """Result records are keyed by column name; an unnamed expression would collapse into another column."""
+    import re
+    for dialect in catalog.OBJECTS_SQL:
+        first = re.split(r'\bUNION ALL\b', catalog.objects_sql(dialect)[0])[0]
+        assert len(re.findall(r'\bAS\b', first.split(' FROM ')[0], flags=re.I)) >= 3, dialect
+        cols = catalog.columns_sql(dialect, 's', 't')[0]
+        assert len(re.findall(r'\bAS\b', cols.split(' FROM information_schema')[0].split(' FROM RDB$RELATION_FIELDS')[0], flags=re.I)) >= 6, dialect
