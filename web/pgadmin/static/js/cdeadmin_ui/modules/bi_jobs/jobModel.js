@@ -411,3 +411,9 @@ export function drillFilters(display, choices, state, category) {
   if (mark && category) out[category] = [mark];
   return out;
 }
+
+/** "approved by <who> on <date>" for an approved job that has an approval record; empty otherwise. */
+export function approvalText(job) {
+  const a = job?.status === 'APPROVED' ? job.approval : null;
+  return a ? `${gettext('approved by')} ${a.by} ${gettext('on')} ${String(a.at || '').slice(0, 10)}` : '';
+}

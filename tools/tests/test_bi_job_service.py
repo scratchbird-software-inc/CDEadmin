@@ -392,3 +392,21 @@ def test_a_job_file_goes_out_and_comes_back_through_the_service(env):
     assert done['job']['status'] == 'WIP' and done['job']['datasources'][0]['connection_ref'] == '8:main' and done['job']['displays'][0]['name'] == 'Orders'
     with pytest.raises(BIJobError, match='not a ScratchRobin job file'):
         service.import_bundle(user, other, 'ddn', b'nothing', '8:main')
+
+
+def test_approving_a_job_records_who_and_when_and_a_new_revision_starts_without_it(env):
+    import base64
+    service, user, _, _ = env
+    jid = ready(service, user)['job_id']
+    assert service.get(user, jid)['approval'] is None
+    for target in ('DRAFT', 'PENDING'):
+        assert service.move_status(user, jid, target)['approval'] is None                     # nothing is recorded before approval
+    approved = service.move_status(user, jid, 'APPROVED', comment='checked the numbers')
+    approval = approved['approval']
+    assert approval['by'] == 'a@b.co' and approval['comment'] == 'checked the numbers' and approval['at'].startswith('20')
+    assert service.get(user, jid)['approval'] == approval                                    # kept with the frozen job
+    out = service.export_bundle(user, jid, 'ddn')
+    assert b'a@b.co' in base64.b64decode(out['content_b64']) and any('approved by a@b.co' in r['message'] for r in out['report'])
+    rev = service.new_revision(user, jid)
+    assert rev['status'] == 'WIP' and rev['approval'] is None
+    assert service.get(user, jid)['approval'] == approval                                    # the approved original is untouched

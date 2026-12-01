@@ -39,7 +39,7 @@ import {ConvertDialog} from './ConvertDialog';
 import {JoinDialog} from './JoinDialog';
 import {DrillDialog} from './DrillDialog';
 import {ProjectAssetClient} from '../../projects/ProjectAssetClient';
-import {NO_INTERACTION, applyMarkClick, crossFilterChips, downloadBundle, filtersFor, joinInputs, projectChoices, removeCrossFilter, selectedMarkFor, drillFilters} from './jobModel';
+import {NO_INTERACTION, approvalText, applyMarkClick, crossFilterChips, downloadBundle, filtersFor, joinInputs, projectChoices, removeCrossFilter, selectedMarkFor, drillFilters} from './jobModel';
 import {filterChoices} from './jobModel';
 import {JOB_TYPES, buildNavigatorTree, cacheSummary, statusTone} from './jobModel';
 import {buildJobsTiB} from './jobsTib';
@@ -210,7 +210,7 @@ export function BIJobsSurface({client: supplied}) {
     cached: datasource?.mode === 'cached', hasDatasourceAny: !!job?.datasources.length, hasDisplay: !!display, hasDisplayAny: !!job?.displays.length, hasDashboard: !!dashboard,
   };
   const statusText = job ? [job.name, job.status, `v${job.revision}`, `${job.connections.length} ${gettext('connections')}`,
-    `${job.datasources.length} ${gettext('datasources')}`].join('  |  ') : gettext('BI Jobs');
+    `${job.datasources.length} ${gettext('datasources')}`, approvalText(job)].filter(Boolean).join('  |  ') : gettext('BI Jobs');
   const tibKey = JSON.stringify(tibState);
   useEffect(() => {
     const current = shellRef.current;

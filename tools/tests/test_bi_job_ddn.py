@@ -73,7 +73,7 @@ def test_no_credential_or_installation_detail_is_in_the_file():
     assert orders['identity'] == 'current_user' and orders['security'] == {'policies': []}
     messages = [r['message'] for r in info['report']]
     assert any('service account is installation-specific' in m for m in messages) and any('policies are held outside' in m for m in messages)
-    assert any('only the label, engine and database name' in m for m in messages) and any('who approved it and when are not stored' in m for m in messages)
+    assert any('only the label, engine and database name' in m for m in messages)
 
 
 def test_a_round_trip_keeps_datasources_displays_dashboards_and_joins():
@@ -109,9 +109,21 @@ def test_a_connection_the_target_job_has_is_kept_and_any_other_reads_through_the
     assert any('no connection of this job matches it' in r['message'] for r in other['report'])
 
 
-def test_an_approved_job_is_added_as_content_and_the_file_status_is_only_reported():
-    plan = plan_import(read_bundle(export_job(make_job('APPROVED'))[0]), '9:other', connections=[])
-    assert any('the file shows status APPROVED' in r['message'] for r in plan['report'])
+def test_an_approved_job_carries_who_approved_it_and_when_and_importing_it_approves_nothing():
+    job = make_job('APPROVED')
+    job['approval'] = {'by': 'dalton', 'at': '2026-12-01T10:00:00', 'comment': 'ready'}
+    data, info = export_job(job)
+    assert read_bundle(data)['job']['approval'] == {'by': 'dalton', 'at': '2026-12-01T10:00:00', 'comment': 'ready'}
+    assert any('approved by dalton at 2026-12-01T10:00:00' in r['message'] for r in info['report'])
+    plan = plan_import(read_bundle(data), '9:other', connections=[])
+    message = next(r['message'] for r in plan['report'] if 'the file shows status APPROVED' in r['message'])
+    assert 'approved by dalton' in message and 'is not approved by the file' in message
+    assert 'approval' not in read_bundle(export_job(make_job('PENDING'))[0])['job']                  # only an approved job has one
+
+
+def test_an_approved_job_from_before_approvals_were_recorded_says_so():
+    _, info = export_job(make_job('APPROVED'))
+    assert any('no approval record exists' in r['message'] for r in info['report'])
 
 
 def test_what_cannot_be_read_is_refused_or_reported():

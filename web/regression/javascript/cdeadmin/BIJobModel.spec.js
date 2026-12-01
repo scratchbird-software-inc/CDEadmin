@@ -321,3 +321,14 @@ describe('BI drill-through context', () => {
     expect(drillFilters(a, {region: ['EU']}, NO_INTERACTION, 'technician')).toEqual({region: ['EU']});
   });
 });
+
+describe('BI job approval text', () => {
+  const {approvalText} = require('sources/cdeadmin_ui/modules/bi_jobs/jobModel');
+
+  it('names who approved a job and the day, only for an approved job with a record', () => {
+    expect(approvalText({status: 'APPROVED', approval: {by: 'dalton', at: '2026-12-01T10:00:00'}})).toBe('approved by dalton on 2026-12-01');
+    expect(approvalText({status: 'APPROVED', approval: null})).toBe('');
+    expect(approvalText({status: 'PENDING', approval: {by: 'x', at: '2026-12-01T10:00:00'}})).toBe('');
+    expect(approvalText(null)).toBe('');
+  });
+});

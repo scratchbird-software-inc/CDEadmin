@@ -73,11 +73,15 @@ def export_job(job: Mapping) -> tuple[bytes, dict]:
         datasources.append(entry)
     if job.get('run_as', {}).get('mode') == 'as_user':
         report.add('job', job['name'], 'the run-as service account is not exported', 'info')
-    report.add('job', job['name'], f'status {job["status"]} is recorded as {st.DDN_STATUS[job["status"]]}; who approved it and when are not stored with the job yet', 'info')
+    approval = job.get('approval') if job['status'] == st.APPROVED else None
+    report.add('job', job['name'], f'status {job["status"]} is recorded as {st.DDN_STATUS[job["status"]]}' + (
+        f'; approved by {approval["by"]} at {approval["at"]}' if approval else
+        ('; no approval record exists for it (it was approved before approvals were recorded)' if job['status'] == st.APPROVED else '')), 'info')
 
     envelope = {'bi_kind': 'job', 'format': FORMAT, 'job': {
         'job_id': job['job_id'], 'name': job['name'], 'description': job.get('description') or '', 'tags': job.get('tags') or [],
         'language': job.get('language') or '', 'status': job['status'], 'ddn_status': st.DDN_STATUS[job['status']], 'revision': job['revision'],
+        **({'approval': {k: approval[k] for k in ('by', 'at', 'comment') if k in approval}} if approval else {}),
         'connections': connections, 'datasources': datasources, 'displays': job.get('displays', []), 'dashboards': job.get('dashboards', []),
         'parameters': job.get('parameters', [])}}
 
@@ -149,7 +153,9 @@ def plan_import(bundle: Mapping, connection_ref: str, existing: Mapping | None =
     taken_display = {n.lower() for n in existing.get('displays', [])}
     taken_board = {n.lower() for n in existing.get('dashboards', [])}
     if job.get('status') not in (None, st.WIP):
-        report.add('job', str(job.get('name')), f'the file shows status {job.get("status")}; the content is added to this job, which keeps its own status', 'info')
+        by = job.get('approval') or {}
+        report.add('job', str(job.get('name')), f'the file shows status {job.get("status")}' + (f', approved by {by.get("by")} at {by.get("at")}' if by else '') +
+                   '; the content is added to this job, which keeps its own status and is not approved by the file', 'info')
 
     by_key = {c['key']: c for c in job.get('connections', [])}
     local = {(str(c.get('label') or '').lower(), str(c.get('engine') or '').lower()): c['connection_ref'] for c in connections or []}

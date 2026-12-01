@@ -78,6 +78,7 @@ class BIJobService:
                'tags': model.get('tags', []), 'created_at': row.created_at, 'updated_at': row.updated_at,
                'frozen': row.status == st.APPROVED}
         dep = self.s.get(self.Dep, row.id)
+        out['approval'] = model.get('approval')
         out['deprecated'] = None if dep is None else {
             'target_kind': dep.target_kind, 'replacement_job_id': dep.replacement_job_id, 'reason': dep.reason}
         if detail:
@@ -391,7 +392,10 @@ class BIJobService:
         job = self._public(row)
         new = st.move(job, target, user=user_id, policy=self.policy, checks=review_checks)
         row.status = new
-        self._save_model(row, json.loads(row.model_json or '{}'))
+        model = json.loads(row.model_json or '{}')
+        if new == st.APPROVED:                            # the job is frozen from here, so this is the record of its approval
+            model['approval'] = {'by': self._approver(user_id), 'at': _now().isoformat(), 'comment': str(comment or '')[:500]}
+        self._save_model(row, model)
         self.s.commit()
         out = self._public(row)
         out['deprecation_proposal'] = None
@@ -401,15 +405,23 @@ class BIJobService:
                                            'replacement_job_id': proposal.replacement_job_id, 'reason': proposal.reason}
         return out
 
+    def _approver(self, user_id) -> str:
+        """Who is recorded as having approved: the user's sign-in name."""
+        from pgadmin.model import User
+        user = self.s.get(User, user_id)
+        return str(getattr(user, 'username', None) or getattr(user, 'email', None) or user_id)
+
     def new_revision(self, user_id, job_id) -> dict:
         row = self._row(user_id, job_id)
         fields = st.new_revision(self._public(row), user=user_id, policy=self.policy)
         now = _now()
+        revised = json.loads(row.model_json or '{}')
+        revised.pop('approval', None)                       # a new revision starts unapproved
         copy_row = self.Job(
             id=str(uuid.uuid4()), user_id=user_id, type=row.type, name=row.name, description=row.description, status=fields['status'],
             revision=fields['revision'], revision_of_job_id=row.id, revision_of_revision=fields['revision_of']['revision'],
             project_ref=row.project_ref, collection=row.collection, language=row.language, run_as_mode='current_user',
-            run_as_account_ref=None, model_json=row.model_json, created_at=now, updated_at=now, version=1)
+            run_as_account_ref=None, model_json=json.dumps(revised, sort_keys=True, default=str), created_at=now, updated_at=now, version=1)
         self.s.add(copy_row)
         for c in self.s.query(self.Conn).filter_by(job_id=job_id).all():
             self.s.add(self.Conn(id=str(uuid.uuid4()), job_id=copy_row.id, connection_ref=c.connection_ref, server_id=c.server_id,
