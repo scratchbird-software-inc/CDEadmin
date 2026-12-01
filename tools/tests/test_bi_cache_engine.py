@@ -314,3 +314,26 @@ def test_a_timestamp_with_a_time_zone_is_kept_as_the_same_instant(env):
     assert out['outcome'] == 'ok', out
     got = {r[0]: r[1] for r in engine.read('job1', d)['rows']}
     assert got[1].astimezone(datetime.timezone.utc).hour == 8 and got[2].astimezone(datetime.timezone.utc).hour == 10
+
+
+def test_two_refreshes_of_the_same_cache_at_once_do_not_fail_each_other(env):
+    """A manual refresh can overlap the scheduler's: the second waits for the first instead of colliding on the cache table."""
+    import threading
+    import time
+    engine, reader, clock = env
+    inner = reader.rows
+
+    def slow_rows(d, **kw):
+        time.sleep(0.4)
+        return inner(d, **kw)
+    reader.rows = slow_rows
+    d = ds()
+    results = []
+    other = CacheEngine(engine.store, reader, clock=clock)              # routes build a fresh engine per request, so the guard cannot live on one
+    threads = [threading.Thread(target=lambda e=e: results.append(e.refresh('job1', d))) for e in (engine, other)]
+    for t in threads:
+        t.start()
+    for t in threads:
+        t.join(30)
+    assert sorted(r['outcome'] for r in results) == ['ok', 'ok'], results
+    assert engine.status('job1', d)['state'] == 'current' and engine.read('job1', d)['rows'][0][0] == 1

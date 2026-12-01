@@ -269,7 +269,7 @@ def test_metabase_import_goes_through_the_same_checked_additive_path(env):
     done = service.import_bundle(user, jid, 'metabase', serialization(), ref)
     assert [d['name'] for d in done['job']['dashboards']] == ['Sales board']
     assert any(d.get('aggregate') == {'function': 'sum', 'value': 'TOTAL'} for d in done['job']['displays'])
-    with pytest.raises(BIJobError, match='superset or metabase'):
+    with pytest.raises(BIJobError, match='superset, metabase or ddn'):
         service.import_bundle(user, jid, 'tableau', b'', ref)
 
 
@@ -373,3 +373,22 @@ def test_an_input_of_a_join_cannot_be_removed_and_the_preview_shows_the_sql(env)
     service.remove_display(user, jid, 'J')
     names = [d['name'] for d in service.remove_datasource(user, jid, 'orders_vs_targets')['datasources']]
     assert names == ['orders', 'targets'] and service.remove_datasource(user, jid, 'targets')['datasources'][0]['name'] == 'orders'
+
+
+def test_a_job_file_goes_out_and_comes_back_through_the_service(env):
+    import base64
+    service, user, _, _ = env
+    jid = ready(service, user)['job_id']
+    service.set_display(user, jid, {'name': 'Orders', 'chart_type': 'table', 'datasources': ['orders']})
+    out = service.export_bundle(user, jid, 'ddn')
+    data = base64.b64decode(out['content_b64'])
+    assert out['filename'].endswith('.ddn') and out['media_type'] == 'text/plain' and data.startswith(b'version ddn-next-1')
+    assert b'pg-prod' in data and b'sales_ro' not in data                                         # the connection label, never its account
+    other = service.create(user, name='Copy')['job_id']
+    service.set_connections(user, other, [dict(CONN, connection_ref='8:main', label='another')])
+    dry = service.import_bundle(user, other, 'ddn', data, '8:main', apply=False)
+    assert dry['job'] is None and dry['counts'] == {'datasources': 1, 'displays': 1, 'dashboards': 0}
+    done = service.import_bundle(user, other, 'ddn', data, '8:main')
+    assert done['job']['status'] == 'WIP' and done['job']['datasources'][0]['connection_ref'] == '8:main' and done['job']['displays'][0]['name'] == 'Orders'
+    with pytest.raises(BIJobError, match='not a ScratchRobin job file'):
+        service.import_bundle(user, other, 'ddn', b'nothing', '8:main')

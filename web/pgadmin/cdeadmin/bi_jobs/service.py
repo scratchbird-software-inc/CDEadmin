@@ -317,10 +317,10 @@ class BIJobService:
 
         ``apply=False`` returns the plan and loss report without changing the job.  Imports only add: names are made distinct.
         """
-        from . import metabase_import, superset_import
-        reader = {'superset': superset_import, 'metabase': metabase_import}.get(source)
+        from . import job_ddn, metabase_import, superset_import
+        reader = {'superset': superset_import, 'metabase': metabase_import, 'ddn': job_ddn}.get(source)
         if reader is None:
-            raise BIJobError('the source must be superset or metabase', path='source')
+            raise BIJobError('the source must be superset, metabase or ddn', path='source')
         plan_import, read_bundle = reader.plan_import, reader.read_bundle
         row = self._editable(user_id, job_id, expected_version)
         refs = {c.connection_ref for c in self.s.query(self.Conn).filter_by(job_id=job_id).all()}
@@ -328,7 +328,8 @@ class BIJobService:
             raise BIJobError('choose one of the job\'s connections for the imported datasources', path='connection_ref')
         model = json.loads(row.model_json or '{}')
         existing = {key: [x['name'] for x in model.get(key, [])] for key in ('datasources', 'displays', 'dashboards')}
-        plan = plan_import(read_bundle(data), connection_ref, existing)
+        extra = {'connections': self._connections(job_id)} if source == 'ddn' else {}
+        plan = plan_import(read_bundle(data), connection_ref, existing, **extra)
         return self._finish_plan(row, model, plan, apply)
 
     def convert_legacy(self, user_id, job_id, designs: list, connection_ref: str, *, apply: bool = True, expected_version=None) -> dict:
@@ -362,10 +363,10 @@ class BIJobService:
     def export_bundle(self, user_id, job_id, target: str) -> dict:
         """Export the job as another BI tool's bundle (``superset`` or ``metabase``): ``{filename, content_b64, counts, report}``.  Read-only."""
         import base64
-        from . import metabase_export, superset_export
-        exporter = {'superset': superset_export.export_job, 'metabase': metabase_export.export_job}.get(target)
+        from . import job_ddn, metabase_export, superset_export
+        exporter = {'superset': superset_export.export_job, 'metabase': metabase_export.export_job, 'ddn': job_ddn.export_job}.get(target)
         if exporter is None:
-            raise BIJobError('the target must be superset or metabase', path='target')
+            raise BIJobError('the target must be superset, metabase or ddn', path='target')
         data, info = exporter(self.get(user_id, job_id))
         return {**info, 'content_b64': base64.b64encode(data).decode('ascii'), 'size': len(data)}
 

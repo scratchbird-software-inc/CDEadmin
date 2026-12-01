@@ -28,6 +28,7 @@ from __future__ import annotations
 import datetime
 import hashlib
 import json
+import threading
 from typing import Any, Callable, Iterable, Mapping, Protocol
 
 from .errors import BIJobError
@@ -39,6 +40,18 @@ LOADED_AT = '_BI_LOADED_AT'
 SEQ = '_BI_SEQ'
 BATCH = 500
 STATES = ('empty', 'refreshing', 'current', 'stale', 'partial', 'failed')
+
+
+# A route builds a new CacheEngine for every request, so the guards that keep two threads (a manual refresh and the scheduler) from working
+# on the same cache at once live here, shared by every engine of the process.
+_REFRESH_LOCKS: dict[str, threading.Lock] = {}
+_GUARD = threading.Lock()
+_ENSURE = threading.Lock()
+
+
+def _refresh_lock(key: str) -> threading.Lock:
+    with _GUARD:
+        return _REFRESH_LOCKS.setdefault(key, threading.Lock())
 
 
 class SchemaDrift(BIJobError):
@@ -89,7 +102,7 @@ class CacheEngine:
 
     def ensure(self, job_id: str, ds: Mapping) -> dict:
         cache_id = cache_id_for(job_id, ds)
-        with self.store.lock:
+        with _ENSURE, self.store.lock:
             conn = self.store.connect()
             try:
                 row = self._row(conn, cache_id)
@@ -137,10 +150,15 @@ class CacheEngine:
 
     # ---- refresh ----------------------------------------------------------------------------------------------------
     def refresh(self, job_id: str, ds: Mapping, *, trigger: str = 'manual') -> dict:
+        """Refresh a cached datasource.  Two refreshes of the same cache never run together: the second waits for the first."""
         if ds['mode'] != 'cached':
             raise BIJobError('only a cached datasource is refreshed', path=ds['name'])
         if self.reader is None:
             raise BIJobError('no remote reader is available', path=ds['name'])
+        with _refresh_lock(f'{getattr(self.store, "path", "")}:{cache_id_for(job_id, ds)}'):
+            return self._refresh(job_id, ds, trigger)
+
+    def _refresh(self, job_id: str, ds: Mapping, trigger: str) -> dict:
         cat = self.ensure(job_id, ds)
         cache_id, cache = cat['cache_id'], ds['cache']
         started = self.clock()

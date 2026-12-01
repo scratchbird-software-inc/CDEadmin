@@ -50,10 +50,10 @@ export function ImportDialog({open, job, onCheck, onImport, onClose, busy = fals
       )}>
       <Stack gap="standard">
         <Select label={gettext('Export from')} value={source} onChange={(v) => { setSource(v); setResult(null); }}
-          options={[{value: 'superset', label: gettext('Apache Superset (ZIP)')}, {value: 'metabase', label: gettext('Metabase (serialization ZIP or API JSON)')}]} />
+          options={[{value: 'superset', label: gettext('Apache Superset (ZIP)')}, {value: 'metabase', label: gettext('Metabase (serialization ZIP or API JSON)')}, {value: 'ddn', label: gettext('Job file (DDN)')}]} />
         <Box component="label" sx={{fontSize: '0.8125rem'}}>
           {gettext('Export file')}
-          <input type="file" accept=".zip,.json,application/zip,application/json" style={{display: 'block', marginTop: 4}}
+          <input type="file" accept=".zip,.json,.ddn,application/zip,application/json,text/plain" style={{display: 'block', marginTop: 4}}
             onChange={(e) => { setFile(e.target.files?.[0] || null); setResult(null); }} />
         </Box>
         <Select label={gettext('Read the data through connection')} value={ref} onChange={(v) => { setRef(v); setResult(null); }}

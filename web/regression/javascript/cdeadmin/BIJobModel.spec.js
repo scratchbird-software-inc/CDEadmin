@@ -197,6 +197,9 @@ describe('BI job export download', () => {
     downloadBundle({content_b64: btoa('PK-bytes'), filename: 'job_export.zip'}, doc);
     expect(clicked).toEqual(['job_export.zip']);
     expect(made[0].size).toBe(8);
+    expect(made[0].type).toBe('application/zip');
+    downloadBundle({content_b64: btoa('version'), filename: 'job.ddn', media_type: 'text/plain'}, doc);
+    expect(made[1].type).toBe('text/plain');
     expect(global.URL.revokeObjectURL).toHaveBeenCalledWith('blob:x');
   });
 });
