@@ -288,12 +288,12 @@ class BIJobService:
         return {'applied': apply, 'counts': counts, 'report': plan['report'], 'job': self._public(row) if apply else None}
 
     def export_bundle(self, user_id, job_id, target: str) -> dict:
-        """Export the job as another BI tool's bundle (``superset``): ``{filename, content_b64, counts, report}``.  Read-only."""
+        """Export the job as another BI tool's bundle (``superset`` or ``metabase``): ``{filename, content_b64, counts, report}``.  Read-only."""
         import base64
-        from . import superset_export
-        exporter = {'superset': superset_export.export_job}.get(target)
+        from . import metabase_export, superset_export
+        exporter = {'superset': superset_export.export_job, 'metabase': metabase_export.export_job}.get(target)
         if exporter is None:
-            raise BIJobError('the target must be superset', path='target')
+            raise BIJobError('the target must be superset or metabase', path='target')
         data, info = exporter(self.get(user_id, job_id))
         return {**info, 'content_b64': base64.b64encode(data).decode('ascii'), 'size': len(data)}
 

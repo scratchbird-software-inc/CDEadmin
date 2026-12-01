@@ -1,0 +1,101 @@
+##########################################################################
+# CDEadmin - Multi-engine Database Administration
+# Copyright (C) 2013 - 2026, The pgAdmin Development Team
+# This software is released under the PostgreSQL Licence
+##########################################################################
+"""Metabase serialization export: no credentials, stable ids, and a round trip through the importer."""
+
+import io
+import zipfile
+
+import yaml
+from test_bi_superset_export import job
+
+from pgadmin.cdeadmin.bi_jobs.metabase_export import export_job
+from pgadmin.cdeadmin.bi_jobs.metabase_import import plan_import, read_bundle
+
+
+def files(data):
+    with zipfile.ZipFile(io.BytesIO(data)) as z:
+        return {n.split('/', 1)[1]: yaml.safe_load(z.read(n)) for n in z.namelist()}
+
+
+def lines(info, level=None):
+    return [r['message'] for r in info['report'] if level is None or r['level'] == level]
+
+
+def by_model(f, model):
+    return [v for v in f.values() if v.get('serdes/meta', [{}])[-1].get('model') == model]
+
+
+def test_the_bundle_has_the_serialization_files_and_no_credentials():
+    data, info = export_job(job())
+    f = files(data)
+    assert info['counts'] == {'datasets': 1, 'charts': 4, 'dashboards': 1}
+    db = by_model(f, 'Database')[0]
+    assert db['name'] == 'Demo SQLite' and db['engine'] == 'sqlite' and 'details' not in db and 'secret-account' not in str(f)
+    table = by_model(f, 'Table')[0]
+    assert table['name'] == 'work_orders' and table['schema'] == 'main' and table['db_id'] == 'Demo SQLite'
+    fields = {v['name']: v for v in sorted(by_model(f, 'Field'), key=lambda v: v['position'])}
+    assert list(fields) == ['status', 'technician', 'priority'] and fields['priority']['base_type'] == 'type/Integer'
+    assert fields['status']['table_id'] == ['Demo SQLite', 'main', 'work_orders']
+    assert [m['model'] for m in fields['status']['serdes/meta']] == ['Database', 'Schema', 'Table', 'Field']
+    assert len(by_model(f, 'Collection')) == 1 and len(by_model(f, 'Card')) == 4 and len(by_model(f, 'Dashboard')) == 1
+
+
+def test_questions_use_name_path_references_and_the_right_display():
+    f = files(export_job(job())[0])
+    cards = {c['name']: c for c in by_model(f, 'Card')}
+    bar = cards['Orders by status']
+    assert bar['display'] == 'bar' and bar['dataset_query']['type'] == 'query'
+    q = bar['dataset_query']['query']
+    path = ['Demo SQLite', 'main', 'work_orders']
+    assert q['source-table'] == path and q['aggregation'] == [['count']] and q['breakout'] == [['field', path + ['status'], None]] and q['limit'] == 50
+    kpi = cards['Total priority']
+    assert kpi['display'] == 'scalar' and kpi['dataset_query']['query']['aggregation'] == [['sum', ['field', path + ['priority'], None]]]
+    assert cards['All orders']['display'] == 'table' and 'aggregation' not in cards['All orders']['dataset_query']['query']
+
+
+def test_what_metabase_cannot_hold_is_reported():
+    _, info = export_job(job())
+    assert any('local (cache-only) datasource' in m for m in lines(info, 'skipped')) and any('"graph" has no Metabase equivalent' in m for m in lines(info, 'skipped'))
+    assert any('no connection details are included' in m for m in lines(info, 'info')) and any('sum of priority per status' in m for m in lines(info))
+    assert any('filter "nowhere" matches no exported table' in m for m in lines(info))
+
+
+def test_dashboard_layout_and_filter_mappings_are_written():
+    f = files(export_job(job())[0])
+    board = by_model(f, 'Dashboard')[0]
+    assert board['parameters'][0]['name'] == 'Technician' and board['parameters'][0]['type'] == 'string/='
+    cards = board['dashcards']
+    assert [(c['row'], c['col'], c['size_x']) for c in cards] == [(0, 0, 12), (0, 12, 12), (6, 0, 12)]
+    assert cards[0]['parameter_mappings'][0]['target'] == ['dimension', ['field', ['Demo SQLite', 'main', 'work_orders', 'technician'], None]]
+    ids = {c['entity_id'] for c in by_model(f, 'Card')}
+    assert {c['card_id'] for c in cards} <= ids and all(len(i) == 21 for i in ids)
+
+
+def test_ids_are_stable_between_exports():
+    assert files(export_job(job())[0]) == files(export_job(job())[0])
+
+
+def test_a_round_trip_through_the_importer_keeps_charts_grouping_and_dashboard():
+    plan = plan_import(read_bundle(export_job(job())[0]), '20:main')
+    by = {d['title']: d for d in plan['displays']}
+    assert by['Orders by status']['chart_type'] == 'bar' and by['Orders by status']['aggregate'] == {'group_by': 'status', 'function': 'count'}
+    assert by['Orders by status']['row_limit'] == 50
+    assert by['Total priority']['chart_type'] == 'kpi' and by['Total priority']['aggregate'] == {'function': 'sum', 'value': 'priority'}
+    assert by['All orders']['chart_type'] == 'table'
+    ds = plan['datasources'][0]
+    assert ds['object']['name'] == 'main.work_orders' and [c['name'] for c in ds['columns']] == ['status', 'technician', 'priority']
+    board = plan['dashboards'][0]
+    assert board['title'] == 'Work board' and board['columns'] == 2 and board['filters'] == [{'column': 'technician', 'label': 'Technician'}]
+    assert board['displays'] == ['Orders by status', 'Total priority', 'All orders']
+
+
+def test_a_table_without_a_schema_round_trips():
+    j = job()
+    j['datasources'][0]['object'] = {'kind': 'table', 'name': 'work_orders'}
+    f = files(export_job(j)[0])
+    assert by_model(f, 'Table')[0]['schema'] is None
+    plan = plan_import(read_bundle(export_job(j)[0]), '20:main')
+    assert plan['datasources'][0]['object']['name'] == 'work_orders' and len(plan['displays']) == 4

@@ -67,7 +67,7 @@ export function buildJobsTiB({pfx, state: s, handlers: h}) {
     {enabled: editable && s.hasConnection, hint: gettext('Bring in the questions, charts and dashboards of a Superset or Metabase export')});
 
   const exportBundle = reg('export_bundle', 'tib.export_data', gettext('Export dashboards'), () => h.exportBundle(),
-    {enabled: s.hasJob && s.hasDisplayAny, hint: gettext('Save the job as a Superset export file')});
+    {enabled: s.hasJob && s.hasDisplayAny, hint: gettext('Save the job as a Superset or Metabase export file')});
 
   const ribbonTabs = [
     {

@@ -43,7 +43,7 @@ export function ExportDialog({open, onPrepare, onDownload, onClose, busy = false
       )}>
       <Stack gap="standard">
         <Select label={gettext('Export for')} value={target} onChange={(v) => { setTarget(v); setResult(null); }}
-          options={[{value: 'superset', label: gettext('Apache Superset (ZIP)')}]}
+          options={[{value: 'superset', label: gettext('Apache Superset (ZIP)')}, {value: 'metabase', label: gettext('Metabase (serialization ZIP)')}]}
           helperText={gettext('The file holds no credentials; connection addresses are placeholders to set in the other tool.')} />
         {summary && (
           <Box>

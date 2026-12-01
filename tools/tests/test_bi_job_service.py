@@ -282,5 +282,8 @@ def test_export_bundle_returns_a_readable_zip_and_refuses_unknown_targets(env):
     names = zipfile.ZipFile(io.BytesIO(base64.b64decode(out['content_b64']))).namelist()
     assert out['filename'].endswith('.zip') and out['counts']['charts'] == 1 and any(n.endswith('metadata.yaml') for n in names)
     assert out['size'] > 0
+    mb = service.export_bundle(user, jid, 'metabase')
+    mb_names = zipfile.ZipFile(io.BytesIO(base64.b64decode(mb['content_b64']))).namelist()
+    assert mb['counts']['charts'] == 1 and any('/cards/' in n for n in mb_names)
     with pytest.raises(BIJobError, match='target'):
         service.export_bundle(user, jid, 'tableau')
