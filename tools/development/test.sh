@@ -22,6 +22,10 @@ fi
 eval "$("$python" "$root/tools/development/firebird_runtime.py" --env)"
 sqlite_lib="$root/tools/reference_engine_demos/runtime/sqlite-tracked/3.53.0/lib"
 export LD_LIBRARY_PATH="$sqlite_lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+# The SQLite configuration helper that ``dev.sh sqlite-config`` builds into .venv/lib.
+for helper in "$root"/.venv/lib/_cdeadmin_dbconfig*.so; do
+    [[ -f "$helper" ]] && export CDEADMIN_SQLITE_CONFIG_LIBRARY="${CDEADMIN_SQLITE_CONFIG_LIBRARY:-$helper}"
+done
 export PYTHONPATH="$root/web:$root/tools/tests${PYTHONPATH:+:$PYTHONPATH}"
 cd "$root"
 # Keep a test's temporary directory only when it fails: a full run writes

@@ -17,6 +17,12 @@ try:
 except ImportError:  # run without web/ on the path: the tests that need it fail on their own
     pass
 
+# Tests import helper modules that live beside them in tools/ (for example
+# ui_descriptor_roundtrip); without this a file run on its own cannot be collected.
+_TOOLS = str(Path(__file__).resolve().parents[1])
+if _TOOLS not in sys.path:
+    sys.path.insert(0, _TOOLS)
+
 _RUNTIME = Path(__file__).resolve().parents[1] / 'reference_engine_demos/runtime'
 
 # Native schema binding needs a CLI built from exactly this interpreter's
