@@ -248,6 +248,9 @@ def write_launcher(master_password):
         'elif target == "credentials":\n'
         f'    sys.argv = ["demo_credentials.py", config.DESKTOP_USER, {DEMO_SECRET!r}]\n'
         f'    runpy.run_path({str(ROOT / "tools/development/demo_credentials.py")!r}, run_name="__main__")\n'
+        'elif target == "bi_samples":\n'
+        f'    sys.argv = ["seed_bi_samples.py", config.DESKTOP_USER]\n'
+        f'    runpy.run_path({str(ROOT / "tools/development/seed_bi_samples.py")!r}, run_name="__main__")\n'
         'elif target == "init":\n'
         '    # The application creates its configuration database when it first starts; do that without serving.\n'
         '    os.environ["PGADMIN_SERVER_MODE"] = "OFF"\n'
@@ -295,6 +298,7 @@ def start_application(mode, master_password, register, engines=None, timing=None
     if record:
         say(f'The application is already running ({record["mode"]}, pid {record["pid"]}). Use restart or down.')
         return 0
+    vault_user = desktop_user()  # read before the application starts: a running one holds the store's lock
     launcher = write_launcher(master_password)
     if not (APPLICATION / 'cdeadmin.fdb').exists():
         say('== creating the demo configuration database')
@@ -309,6 +313,10 @@ def start_application(mode, master_password, register, engines=None, timing=None
         say('== saving the demonstration passwords (encrypted under the demo vault key) so connecting does not prompt')
         if run_entry(launcher, 'credentials', engines) != 0:
             say('Saving the demonstration passwords failed (see the output above); connections will prompt.')
+    if register:
+        say('== adding the sample BI questions and dashboard (skipped where they already exist)')
+        if run_entry(launcher, 'bi_samples') != 0:
+            say('Seeding the sample BI designs failed (see the output above); starting the application anyway.')
     env = environment(launcher)
     if timing:
         env['CDEADMIN_DEMO_TIMING'] = str(timing)
@@ -349,7 +357,7 @@ def start_application(mode, master_password, register, engines=None, timing=None
         time.sleep(1)
     say(f'The application is running ({mode}, pid {process.pid}): {address}. Log: {LOG_FILE}')
     if vault_path() == str(APPLICATION / 'user_configuration.fdb'):
-        say(DEMO_VAULT_NOTE.format(user=desktop_user()))
+        say(DEMO_VAULT_NOTE.format(user=vault_user))
     return 0
 
 
