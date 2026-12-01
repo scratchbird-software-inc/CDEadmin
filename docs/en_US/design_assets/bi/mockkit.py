@@ -8,6 +8,7 @@ Licence: the stand-in glyphs below were drawn for this project and are under the
 created for it. They are not the proposed production icons, which have not been created.
 """
 import html
+import re
 
 CSS = """
 :root{--backdrop:#dce6f2;--island:#fff;--island-border:#b8c7dc;--drawer:#f8fafc;--radius:12px;--ctl:7px;--accent:#0f62fe;
@@ -76,6 +77,42 @@ svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.6;stroke
 :root[data-tone=dark] .note{background:#2b2610;border-color:#6b5a14;color:#f3e3a0}
 .cap-bar{position:fixed;left:0;right:0;bottom:0;height:26px;background:#eef3f9;color:#33475b;font:12px Arial,sans-serif;padding:5px 12px;border-top:1px solid #c7d4e4;z-index:9}
 .wrap{position:relative;min-height:0}
+
+/* Data Navigator look (owner review 2026-12-01): icon-only TiB buttons in captioned group boxes; navigator with a toolbar row,
+   breadcrumb arrows, circled toggles, tree lines and a full-width selected row. Measured from the running Data Navigator. */
+.groups{padding:6px 8px 6px;min-height:0;gap:6px;overflow:hidden}
+.g{border:1px solid #9fb7dc;border-radius:6px;padding:0;overflow:hidden;background:rgba(15,98,254,.04);border-right:1px solid #9fb7dc}
+.g:last-child{border:1px solid #9fb7dc}
+.g .row{padding:5px 6px;gap:4px;align-items:center;flex:none}
+.g .cap{background:var(--strip);border-top:1px solid var(--line);color:var(--accent);font-size:11px;padding:2px 8px}
+.btn{width:32px;height:32px;min-width:0;padding:0;flex-direction:row;justify-content:center;align-items:center;background:rgba(15,98,254,.12);border:1px solid #9fb7dc;border-radius:4px}
+.btn span{display:none}.btn svg{width:20px;height:20px}.btn.sm{width:24px;height:24px}.btn.sm svg{width:15px;height:15px}
+.btn.on{background:var(--accent);color:#fff;border-color:var(--accent)}.btn.dis{opacity:.4}
+.stack{flex-direction:row;flex-wrap:wrap;width:52px;gap:2px}
+.ntool{display:flex;gap:5px;padding:5px 8px 4px;border-bottom:1px solid var(--line)}
+.ntool .nt{width:22px;height:22px;border-radius:5px;display:grid;place-items:center;color:var(--accent)}
+.ntool .nt svg{width:15px;height:15px}.ntool .nt.on{background:var(--accent);color:#fff}
+.crumb{display:flex;gap:4px;align-items:center;color:var(--muted);padding:5px 10px}
+
+/* Data Navigator tree (measured from the running app): 30px rows, one 20px column per depth, 16px circled toggle with a 2px
+   border, rounded elbow connectors, full-width active row. Rows are clickable in the mockups (expand, collapse, select). */
+:root{--tl:rgba(71,85,105,.78);--tsel:#dbeafe;--thov:#eff6ff}
+:root[data-tone=dark]{--tl:rgba(148,163,184,.8);--tsel:#263a5e;--thov:#1e2a42}
+.tree{padding:2px 0;overflow:auto;flex:1}
+.tree .n{display:flex;align-items:center;height:30px;padding:0 6px 0 4px;white-space:nowrap;position:relative;cursor:default;gap:0;border-radius:0}
+.tree .n.hid{display:none}.tree .n:hover{background:var(--thov)}.tree .n.sel{background:var(--tsel);font-weight:400}
+.tree .sg{width:20px;height:30px;flex:none;position:relative}
+.tree .sg.v::before,.tree .sg.t::before{content:"";position:absolute;left:9px;top:0;bottom:0;border-left:2px solid var(--tl)}
+.tree .sg.t::after{content:"";position:absolute;left:9px;top:14px;width:11px;border-top:2px solid var(--tl)}
+.tree .sg.e::before{content:"";position:absolute;left:9px;top:0;height:15px;width:11px;border-left:2px solid var(--tl);border-bottom:2px solid var(--tl);border-bottom-left-radius:7px}
+.tree .slot{width:20px;height:30px;flex:none;position:relative;display:grid;place-items:center}
+.tree .slot.stem::after{content:"";position:absolute;left:9px;top:23px;bottom:0;border-left:2px solid var(--tl)}
+.tree .tg{width:16px;height:16px;border:2px solid var(--tl);border-radius:50%;background:var(--island);color:var(--fg);padding:0;font:700 13px/1 Arial,sans-serif;display:grid;place-items:center;cursor:pointer;position:relative;z-index:1}
+.tree .tg:hover{border-color:var(--accent);color:var(--accent)}
+.tree .ico{width:20px;height:20px;margin:0 4px 0 2px;display:grid;place-items:center;flex:none;color:#64748b}
+.tree .ico svg{width:17px;height:17px}.tree .ico.k-db{color:#ca8a04}.tree .ico.k-table,.tree .ico.k-chart,.tree .ico.k-dash,.tree .ico.k-model,.tree .ico.k-metric{color:#2563eb}
+.tree .ico.k-user,.tree .ico.k-lock,.tree .ico.k-share{color:#0d9488}.tree .ico.k-star{color:#d97706}.tree .ico.k-trash{color:#dc2626}
+.tree .n .ct{margin-left:auto;color:var(--muted);font-size:11px}
 """
 
 # Stand-in glyphs: name -> inner SVG markup (24x24 viewBox, stroke icons).
@@ -173,14 +210,66 @@ def tib(tabs, active, groups_html, instance='BI #1'):
     return f'<div class="isl tib">{strip}{tb}<div class="groups">{groups_html}</div></div>'
 
 def node(label, icon='folder', depth=0, sel=False, open_=None, count=None):
-    ind = f' ind{depth}' if depth else ''
-    ex = '' if open_ is None else f'<span class="ex">{"−" if open_ else "+"}</span>'
     ct = f'<span class="ct">{e(count)}</span>' if count is not None else ''
-    return f'<div class="n{" sel" if sel else ""}{ind}">{ex}{ic(icon)}<span>{e(label)}</span>{ct}</div>'
+    tg = f'<button class="tg" aria-label="{"Collapse" if open_ else "Expand"}">{"\u2212" if open_ else "+"}</button>' if open_ is not None else ''
+    return (f'<div class="n{" sel" if sel else ""}" data-d="{depth}" data-o="{1 if open_ else 0}" data-t="{0 if open_ is None else 1}"><!--SG-->'
+            f'<span class="slot{{STEM}}">{tg}</span><span class="ico k-{icon}">{ic(icon)}</span><span>{e(label)}</span>{ct}</div>')
+
+
+def _tree(nodes_html):
+    """Adds the connector segments and the open-parent stem to a sequence of node() rows."""
+    rows = [r for r in re.split(r'(?=<div class="n[ "])', nodes_html) if r.strip()]
+    depth = [int(re.search(r'data-d="(\d+)"', r).group(1)) for r in rows]
+    opened = [('data-o="1"' in r and 'data-t="1"' in r) for r in rows]
+
+    def last(i):
+        for j in range(i + 1, len(rows)):
+            if depth[j] < depth[i]:
+                return True
+            if depth[j] == depth[i]:
+                return False
+        return True
+    out = []
+    for i, r in enumerate(rows):
+        d = depth[i]
+        segs = ''
+        anc = {}
+        for k in range(i - 1, -1, -1):          # nearest ancestor at each shallower depth
+            if depth[k] < d and (depth[k] + 1) not in anc and depth[k] + 1 <= d - 1:
+                anc[depth[k] + 1] = k
+        for c in range(d):
+            if c == d - 1:
+                segs += f'<span class="sg {"e" if last(i) else "t"}"></span>'
+            else:
+                a = anc.get(c + 1)
+                segs += f'<span class="sg{" v" if a is not None and not last(a) else ""}"></span>'
+        stem = ' stem' if opened[i] and i + 1 < len(rows) and depth[i + 1] > d else ''
+        out.append(r.replace('<!--SG-->', segs).replace('{STEM}', stem))
+    return ''.join(out)
+
 
 def left(title, crumb, nodes_html, extra=''):
-    return (f'<div class="isl left"><div class="dh"><span>{e(title)}</span>{ic("panel")}</div>'
-            f'<div class="crumb">{e(crumb)}</div><div class="tree">{nodes_html}</div>{extra}</div>')
+    tools = ''.join(f'<span class="nt{" on" if on else ""}">{ic(n)}</span>' for n, on in
+                    (('filter', True), ('db', False), ('table', False), ('search', True), ('sql', False), ('layers', True)))
+    crumb = ' <span>\u203a</span> '.join(c.strip() for c in crumb.replace(' > ', '>').split('>'))
+    return (f'<div class="isl left"><div class="dh"><span>{e(title)}</span>{ic("panel")}</div><div class="ntool">{tools}</div>'
+            f'<div class="crumb">{crumb}</div><div class="tree">{_tree(nodes_html)}</div>{extra}</div>')
+
+
+TREE_JS = """<script>(function(){
+function rows(t){return Array.prototype.slice.call(t.querySelectorAll('.n'));}
+function layout(t){var r=rows(t),hide=-1;r.forEach(function(n){var d=+n.dataset.d;
+ if(hide>=0&&d>hide){n.classList.add('hid');return;} hide=-1;n.classList.remove('hid');
+ if(n.dataset.t==='1'&&n.dataset.o==='0'){hide=d;}});
+ var vis=r.filter(function(n){return !n.classList.contains('hid');});
+ r.forEach(function(n){var s=n.querySelector('.slot');if(!s)return;var i=vis.indexOf(n);
+  var open=n.dataset.t==='1'&&n.dataset.o==='1'&&i>=0&&vis[i+1]&&+vis[i+1].dataset.d>+n.dataset.d;s.classList.toggle('stem',!!open);});}
+document.querySelectorAll('.tree').forEach(function(t){layout(t);
+ t.addEventListener('click',function(ev){var n=ev.target.closest('.n');if(!n)return;
+  var g=ev.target.closest('.tg');
+  if(g){n.dataset.o=n.dataset.o==='1'?'0':'1';g.textContent=n.dataset.o==='1'?'\u2212':'+';layout(t);return;}
+  rows(t).forEach(function(x){x.classList.remove('sel');});n.classList.add('sel');});});
+})();</script>"""
 
 def status(*pills):
     out = ''
@@ -220,7 +309,7 @@ def page(title, caption, menus, dock_active, tib_html, left_html, work_html, rig
             f'<meta name="viewport" content="width=device-width,initial-scale=1"><style>{CSS}</style></head><body>{top}'
             f'<div class="body">{dock}<div class="area3">{tib_html}<div class="main wrap">{left_html}'
             f'<div class="isl work">{work_html}</div>{right}{overlay}{nt}</div>{status_html}</div></div>'
-            f'<div class="cap-bar">MOCKUP · fixture data · {e(caption)}</div></body></html>')
+            f'<div class="cap-bar">MOCKUP · fixture data · {e(caption)}</div>{TREE_JS}</body></html>')
 
 # ---- chart stand-ins (pure SVG, theme coloured) -------------------------------------------------
 PAL = ['var(--c1)', 'var(--c2)', 'var(--c3)', 'var(--c4)', 'var(--c5)', 'var(--c6)', 'var(--c7)', 'var(--c8)']

@@ -432,8 +432,8 @@ def index():
             'h1{font-size:26px}.note{border-left:4px solid #41769f;background:#fff;padding:12px;line-height:1.6;margin:12px 0}.gal{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}'
             '.tile{display:block;text-decoration:none;color:inherit;background:#fff;border:1px solid #b5c9df;border-radius:7px;padding:12px}.tile b{display:block;margin-bottom:5px;color:#205d89}'
             '.tile small{color:#60758a;line-height:1.5}a{color:#205d89}</style></head><body><h1>BI module · review mockups</h1>'
-            '<div class="note">Draft for review, 2026-11-29. Mocked data; no database was used. The layout, drawers, tabbed icon bar, menus, islands and dialogs follow the Data Navigator. '
-            'Icons are stand-ins; the real ones come from the application registry (hover a control for its key). Nothing here is approved, and a mockup does not show that a function works. '
+            '<div class="note">Approved as design guidance by the owner, 2026-12-01. Mocked data; no database was used. The layout, drawers, tabbed icon bar, menus, islands and dialogs follow the Data Navigator. '
+            'Icons are stand-ins; the real ones come from the application registry (hover a control for its key). A mockup does not show that a function works. '
             'Documents: <a href="../../bi_ui_design_definition.rst">UI definition</a> · <a href="../../bi_ui_donor_review.rst">donor review</a> · <a href="../../bi_ui_specification.rst">specification</a>.</div>'
             f'<div class="gal">{li}</div></body></html>')
     write('index.html', html)

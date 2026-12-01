@@ -1,6 +1,6 @@
 # BI module review mockups
 
-Open [index.html](index.html). Draft for owner review, 2026-11-29; nothing here is approved.
+Open [index.html](index.html). Approved by the owner as design guidance, 2026-12-01 (the original pages 01 to 14 were drawn 2026-11-29; the job layer pages 15 to 23 on 2026-12-01).
 
 * Mockups are static HTML with fixture data, drawn in the Data Navigator's layout, tokens and dialog style.
   They show regions, controls and wording, not working functions. Icons are stand-ins; each control's tooltip
@@ -12,3 +12,8 @@ Open [index.html](index.html). Draft for owner review, 2026-11-29; nothing here 
 * `python3 build_mockups.py` rebuilds every page (`mockkit.py` holds the shared shell). After a design change,
   update `spec_data.py`; the specification tables were generated from it once and now need the same edit by hand.
 * Documents: `../../bi_ui_design_definition.rst`, `../../bi_ui_donor_review.rst`, `../../bi_ui_specification.rst`.
+
+* The navigator tree and the tabbed icon bar follow the running Data Navigator (owner review, 2026-12-01): 30 px rows, one
+  20 px column per depth, 16 px circled toggles, rounded elbow connectors, full-width selected row, icon-only buttons in
+  captioned groups. In the mockups the tree works: click a toggle to expand or collapse, click a row to select it.
+  `build_job_mockups.py` adds the job-layer pages (15 to 23) and `build_fr.py` the French copies in `fr/`.

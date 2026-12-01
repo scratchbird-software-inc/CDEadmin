@@ -378,6 +378,34 @@ Owner decisions, 2026-11-10 (BI questions and dashboards):
   bundles into Draft DDN with an explicit loss report (clean-room
   PostgreSQL-licensed implementations only).
 
+## BI jobs, datasources and displays (owner direction, approved 2026-12-01)
+
+The owning specification is `docs/BI_JOB_MODEL.md` (approved), with the mockups in
+`docs/en_US/design_assets/bi/` (pages 01 to 23, English and French) and the donor review and screen specifications
+`docs/en_US/bi_ui_*.rst`. This supersedes the earlier BI decisions that conflict with it: questions and dashboards are
+no longer separate designs; everything is in a **job**. Read the specification before changing BI. Summary:
+
+- Hierarchy: User, Type (private local, private common, private shared, public common), Job, Connections, DataSources,
+  Displays. Connections are chosen from the connections open in the Data Navigator and saved in the configuration store.
+- A datasource is a table, view or selectable procedure, and is **live**, **cached** (pulled with remote pushdown into the
+  local Firebird BI database; cross-connection joins always run locally on the cache, written as FirebirdSQL) or **local**
+  (cache-only, editable). Cache options: sharing, refresh by interval, schedule, server event, Kafka or manual,
+  retention, size, history, failure policy, protection. Kafka forms exist in the alpha; ingestion is beta.
+- **Write-back goes to the local BI database only, never to the originating remote database.** Writes to a cache that has a
+  remote source need keyed refresh and are kept as an overlay.
+- Job status WIP, DRAFT, PENDING, APPROVED (stored as DDN Draft, In-progress, In-review, Accepted). An approved job is frozen:
+  a new revision starts at WIP. DEPRECATED, with its pointer to a replacement or Archive, lives in the project, not in the DDN.
+  The DDN holds only the current display status; git holds history; a project keeps all its components in one repository.
+- Credentials never appear in DDN text, git or the Common Store: a job runs as the current user or, once approved and attached
+  to an approved project, as a registered service account. Row, column and domain security is policy held outside the job file.
+- The alpha supports everything Metabase and Superset support (import and export both ways are tested in the alpha), except
+  their enterprise-only features and free CSS or HTML. The Common Store (shared jobs) and replication into the cache are beta.
+- The BI navigator is the Data Navigator's tree component and the BI tabbed icon bars follow the Data Navigator (icon-only
+  buttons with localised hover text). Everything follows the colour modes, schemes and the 15 interface locales, switchable
+  without a restart. A job's own text is single-language.
+- New DDN needs are written as change requests **outside** this repository and the DDN directories (owner passes them on);
+  the current one is `/home/dcalford/ddn-change-requests/BI_DDN_CHANGE_REQUEST.md`.
+
 ## Screen and form design (owner direction, 2026-11-08)
 
 Screen mock-ups and forms are designed with a specialised DDN designer:

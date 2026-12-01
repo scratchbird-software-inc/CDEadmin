@@ -1,0 +1,366 @@
+# BI jobs, connections, datasources and displays: approved specification
+
+Status: **APPROVED by the owner, 2026-12-01** (specification, plan and mockups). Implementation follows the phasing in
+section 13. Draft 3 applied the owner's answers to Q-A to Q-L and N1 to N12. It builds on the approved mockups (`docs/en_US/design_assets/bi/`) and the existing BI documents
+(`bi_ui_donor_review.rst`, `bi_ui_specification.rst`, `bi_ui_design_definition.rst`); it adds the job, connection,
+datasource and cache layers they do not cover. PostgreSQL Licence. Open questions are in section 15.
+
+## 1. Modules
+
+ScratchRobin's modules work and act the same way but serve different purposes, and may share each other's data:
+
+```
+BI  <>  Data Navigator  <>  ERD  <>  Projects  <>  any other module
+```
+
+- BI uses the **Data Navigator's open connections** (section 4).
+- A BI job can be **attached to a project**; the project looks up the job's status (section 9).
+- The older ERD/data-design specification belongs to the ERD and data-design modules. It is not the BI
+  specification and is not reused for displays.
+
+## 2. Hierarchy
+
+```
+User -> Type -> Job -> Connections -> DataSources -> Displays
+```
+
+- **Type** is where and how a job is kept (section 8): *private local*, *private common*, *private shared*,
+  *public common*. Jobs are grouped by type in the navigator.
+- **Job** holds everything: all questions, queries, datasources and displays belong to a job.
+- **Connections**, **DataSources**, **Displays** are as described below. Each stage has its own navigator, editor
+  and viewer (section 11).
+
+## 3. What the DDN standard already provides
+
+**DDN is a storage medium**, like an xlsx or docx file: the features and options come from the software that reads,
+uses and writes it. Where BI needs something DDN cannot yet store, the need is written up in full in
+`/home/dcalford/ddn-change-requests/BI_DDN_CHANGE_REQUEST.md` (outside this repository and the DDN directories; the
+owner passes it to the DDN agents). Until the standard carries it, ScratchRobin's own capture holds the extension
+(`tools/dependency_patches/ddn-bi-analytics.md`).
+
+Read from `Diagram-Design-Notation/standard` (revision a0a26c62). The job's DDN builds on these; it does **not**
+use the DDN projects proof-of-concept code, and ScratchRobin extends its own capture where the dialect is short
+(the 2026-11-07 consumer-patch rule).
+
+| DDN feature | Where | Use in a job |
+| --- | --- | --- |
+| `source Name as host\|file\|calculation` with typed settings | `language/09`, `04` | A datasource becomes a DDN `source`; ScratchRobin is the `host` provider that supplies rows |
+| `data Name from Source` with `mapping`, `key`, `persist reference\|snapshot` | `language/09` | The bound data of a datasource. `persist snapshot` stores the last coherent rows with revision and capture time, which matches a cached datasource |
+| `update replace` (whole revision) and `update keyed` (needs a stable key) | `language/09` | Refresh by full copy or by key; the same two modes as the cache refresh |
+| Failure keeps the last good revision, marked **stale**; no revision is **unavailable**, never an empty success | `language/04`, `utilities/02` | The cache failure policy and the "stale since" markers |
+| A view fed by several sources carries an **input revision vector** | `utilities/02` | A display over several datasources shows which revision of each it is built on |
+| `document Name as dashboard` over diagrams, notes and datasets; dashboard stays live under its source bindings; responsive viewport | `language/09`, `CONTRACT` | A job's dashboard display |
+| `panels.composed@1` composition profile | `PROFILES` | Composes cards into a dashboard |
+| View surfaces `dynamic`, `tv-hd`, `tv-fhd`, `tv-2k`, `tv-qhd`, `tv-4k`, `tv-8k` with fit and scale | `codex/VIEW-SURFACES` | Dashboard sizing, including wall displays |
+| Status Draft, In-progress, In-review, Accepted; Accepted records date, time and user; an authorized user can return it to In-review or In-progress | `language/08` | See Q-A: relationship to the job statuses |
+| Delivery is a separate authorized operation; rendering never sends anything | `language/09` | Subscriptions, embeds and alerts stay separate reviewed switches |
+| AI output is only a proposal; it never sets acceptance | `language/09` | Unchanged |
+
+### Diagram and chart types the DDN supports (for displays)
+
+- **Charts (`chart.*`)**: basic (bar, line, area, pie, scatter), radar, funnel, gauge, candlestick, treemap,
+  sankey, quality, histogram, density, qq, quantile dot, dot plot, box plot, violin, beeswarm, top-k, tidy tree,
+  radial tree, circle pack, sunburst, packed bubble, heatmap, density heatmap, calendar, parallel coordinates,
+  word cloud, arc, force graph, edge bundle.
+- **Tables and matrices**: `table.records@1`, `matrix.heatmap`, `matrix.relations`, RACI, CRUD.
+- **Maps**: `geo.choropleth`, `geo.symbols`, `geo.outline`.
+- **Time**: `timeline.basic`.
+- **Panels and canvases**: `panels.basic`, `panels.composed`, scorecard and the business canvases.
+- **Diagrams** (usable as displays when a job shows structure, flow or topology): flow, DFD, UML (structure,
+  sequence, activity, state machine and others), BPMN, C4, SysML, ArchiMate, network and rack, mind map,
+  org/WBS trees, fault and event trees, Petri nets, ERD crow's foot and Chen.
+
+**Scope: everything Metabase and Superset support, in the alpha**, because import and export with both products is
+tested in the alpha. The full function set is the normalised list in `bi_ui_donor_review.rst` (sections 2.1 to 2.9,
+forms in section 3) and the screens in `bi_ui_specification.rst`. This overrides the earlier first-release chart list
+(maps, flows, small multiples and annotations were deferred; they are now in). Import and export formats are **both** Superset's ZIP of YAML and Metabase's serialization bundles and API JSON. Row and
+column (Domain-level) security is in scope (section 6). A separate **data movement and migration module** owns moving
+data; BI only manages its own cache, so the donor review's C14 and C17 are superseded for cached datasources only.
+Metabase's enterprise-only items (donor review section 8) are not in scope, because the open edition does not provide them. Each function is stored as
+typed properties; the properties DDN lacks are listed in the change request.
+
+## 4. Connections
+
+- The user **selects from the currently open connections** (those open in the Data Navigator). The dialog lists
+  them; the user does not type endpoint names.
+- The job's connection settings (which connection, database, default account) are **saved in the configuration
+  store** (the embedded Firebird database), so the job reopens later.
+- A job may use **several connections**; a connection may feed **several datasources**.
+- If a saved connection is not open when the job opens, the job shows it as *not connected* and offers to open it.
+  It does not silently run on another connection.
+
+## 5. DataSources
+
+A datasource is one **table, view or selectable procedure** on one connection, plus:
+
+- **Columns** used, and any column hidden or redacted.
+- **Filter** and **sort** (and a row limit).
+- **Account and credentials**, pre-populated from the current connection's settings (section 6).
+- **Mode**: *live* or *cached*.
+- For a selectable procedure: its input parameters, supplied by fixed values, job parameters or display filters.
+
+### Local (cache-only)
+
+A third mode: the datasource exists **only in the local BI database**, with no remote source and no refresh. Typical use: a
+lookup or mapping table the user keeps by hand (region groups, targets, labels). It is created from a column list the
+user defines, or from a file or a one-time copy, and it can be **edited and written to** by declared write actions
+(insert, update, delete forms). It joins to cached datasources locally like any other.
+
+### Live
+
+The query runs **immediately on the remote engine** and nothing is stored locally.
+
+### Cached
+
+The query runs on the remote engine (filter and sort pushed down so only the needed rows are pulled) and the result
+is **copied into the local BI database**. The display queries the local copy. Pushdown that the remote engine cannot
+express falls back to a wider pull plus a local filter, with a visible warning. **Joins across connections** are
+always local: every side is a cached datasource and the join runs in the local BI database. A join within one
+connection may stay remote.
+
+### Cache options
+
+| Option | Meaning |
+| --- | --- |
+| Sharing | Private to the job, or shareable with other jobs (section 5.2) |
+| Refresh | Interval; or an **event** (below); or manual only |
+| Refresh method | Full replacement, or incremental by a key or timestamp column (the DDN `replace` and `keyed` modes) |
+| Retention period | How long cached rows are kept |
+| Maximum table size | Rows and bytes, and what happens at the limit (stop and mark partial, or drop oldest) |
+| History | Keep earlier revisions, and how many or for how long |
+| Failure policy | Keep the last good copy and mark it stale; retry count and back-off; alert on repeated failure |
+| Stale threshold | Age after which a display shows the cache as stale |
+| Schema drift | When the remote table changes shape: stop and ask, or adapt the local structure |
+| Protection | Redacted columns never reach the cache; optional encryption at rest |
+| Quota | Per-user cache size limit; purge on job delete when private |
+| First pull limit | Row limit for the first load, with an option to continue |
+| Pause rule | Pause refresh while the remote connection is closed |
+
+#### 5.1 Refresh events
+
+A cached datasource can refresh on: an **interval**; a **schedule**; a **server-published event** that the remote
+engine raises from server-side code and a client listens for (Firebird events today, SBsql events in the beta);
+a **Kafka topic** message; or a **manual** trigger. A datasource may list several.
+
+#### 5.2 Shared caches
+
+A shared cache is one local copy several jobs read. Its identity is the connection, the object, the column set and
+the filter. Two jobs asking for the same identity share it; a different filter or column set is a different cache.
+The cache is pulled with a stated account (section 6), so sharing it does not widen who can see the remote data
+beyond what that account could already read. **[Q-E]**
+
+### 5.3 Kafka
+
+The structures and forms for Kafka datasources (topic, consumer group, offset policy, key and value format, schema,
+mapping to columns, retention in the local BI database, the lag and last-message indicators) are built for review
+in the **alpha**. The ingestion itself is **beta**.
+
+## 6. Credentials and running identity
+
+| Setting | Meaning |
+| --- | --- |
+| **Current user** | The job runs with the credentials of the user who opened it |
+| **As user** | The job runs as a named **service account**, used when a project is approved; the service account has its own credentials |
+
+- Pre-populated from the current connection's account when the datasource is created.
+- Credentials live in the configuration store, encrypted under the vault key, and **never in the job's DDN text**
+  and never in git. In the Common Store a job keeps only the connection reference and the running-identity
+  choice; each user resolves *current user* with their own credentials, and a service account's credentials are
+  held under its own protection. **[Q-C]**
+
+## 7. Local BI database
+
+- A Firebird database, separate from the configuration store (decided 2026-11-29).
+- For each cached datasource the system **creates the table structures** that hold the data, from the remote
+  metadata, with a type map from the remote engine to Firebird and an explicit choice for any lossy type.
+- It holds cache history, refresh logs and, in the beta, live-received Kafka data.
+- Cross-connection joins, local filters and aggregations run here, **written in FirebirdSQL** (PSQL). SBsql is an
+  expansion of FirebirdSQL, so the beta changes are small; the SQL is produced by one translation layer, not
+  scattered. Remote queries are still written in each remote engine's own dialect from the shared query model.
+- Firebird is the local and remote system engine for the alpha; **SBsql replaces it in the beta**, so every
+  structure is created through a portable layer, not engine-specific SQL scattered in the UI.
+
+## 8. Job types, locations and status
+
+| Type | Kept | Visible to |
+| --- | --- | --- |
+| Private local | Local store only | The user |
+| Private common | Common Store | The user |
+| Private shared | Common Store | The user and named users |
+| Public common | Common Store | Everyone with access to the Common Store |
+
+- The **Common Store** is an optional remote database. **Beta, not alpha.** Jobs are pushed to it, pulled from it,
+  or used directly from it. Firebird now, SBsql in the beta.
+- **Status** (owner definitions):
+
+  | Status | Meaning |
+  | --- | --- |
+  | WIP | Work in progress; only partially implemented |
+  | DRAFT | Implemented far enough to be considered shareable |
+  | PENDING | Pending review (in review); may be sent back to DRAFT, or approved |
+  | APPROVED | Accepted; ready for use and production; **frozen** |
+  | DEPRECATED | Kept in the **project**, not the job file: a retired approved job, with a pointer to its replacement or to Archive |
+
+  An **approved job is never edited**. A new copy or revision is made from it and goes through WIP, DRAFT, PENDING and
+  APPROVED again; when the revision is approved the project marks the old job DEPRECATED. The DDN stores only the job's
+  current display status; **git holds the history**.
+
+  A job's status and type can change, subject to **policy**: the policies set by whoever set up the Common Store.
+  One person who does everything themselves is allowed everything their policy allows; with no Common Store, a
+  single local user may make every change.
+- **Git** may retain a job's history; the job's DDN is the file. A project keeps **all of its components together**
+  (jobs and the other modules' items) in one repository. Git is configured at three levels: an application default,
+  a **project-wide** setting, and **project-specific overrides**; the most specific wins. Commits happen on status
+  change and on an explicit commit, not on every save. There is no per-job override.
+- The navigator shows the user's own jobs, common jobs and shared jobs, grouped by type.
+- ScratchRobin does not provide concurrent editing. Changes made by others are detected when a job is saved or
+  moved, as for the other designers.
+
+## 9. Projects
+
+A job can be attached to a project. The project stores the job's identity and reads its **status** (and, once
+approved, whether it runs as a service account). The job does not need the project to run. The project's own
+status never overrides the job's.
+
+## 10. Job file (DDN)
+
+The job's DDN is its data and the file format for git and import/export. It holds:
+
+- the `source` and `data` declarations of each datasource (without credentials),
+- the display views and dashboard document, with their presentation properties,
+- the job's status and, for APPROVED, who approved it and when.
+
+It does **not** hold: credentials, cache contents, refresh logs, or runtime state. Those live in the configuration
+store and the local BI database. **[Q-F]**
+
+## 11. Navigators, editors and viewers by stage
+
+| Stage | Navigator | Editor | Viewer |
+| --- | --- | --- | --- |
+| Type | Types as groups (private local, private common, private shared, public common) | Move a job between types | Counts and status per type |
+| Job | Jobs in a type, filter by status | Job properties: name, status, type, sharing, project, git | Job summary |
+| Connections | Connections in the job | **Connections dialog**: choose among the open connections | Connection state |
+| DataSources | Datasources by connection | **Datasource dialog**: object, columns, filter, sort, account, mode, cache options, events | Data preview, row count, last refresh, stale state |
+| Displays | Displays in the job | Display designer on the shared DDN libraries (all chart, table, map and diagram profiles above) | Display viewer |
+
+Ribbon buttons are icon-only with language-specific hover text. The icons now in place were generated as
+placeholders and **must be reviewed and replaced** (tracked in `BI_QA_REVIEW.md`, U4).
+
+## 11b. Display options and internationalisation
+
+BI inherits the Data Navigator's shell, tokens and rules (`data_navigator_surfaces.rst` DN-14, `bi_ui_design_definition.rst`
+sections 3 and 9). The job layer must meet the same requirements; the rebuilt mockups show light and dark tones only,
+in English, so long strings and other languages are checked against the catalogs at implementation.
+
+| Requirement | Meaning for jobs |
+| --- | --- |
+| **Colour modes and schemes** | Every job screen, dialog and display follows the active light or dark tone, the selected colour scheme and custom palettes, and the chosen fonts. Chart series, status pills, stale and error markers take colours from semantic tokens, never fixed values |
+| **Language, changed on the fly** | All labels, hover text, dialog text, status names, cache and refresh options, check results and error messages come from the i18n catalogs (`<id>.text` and `<id>.hint` keys) and refresh when the interface language changes, with no restart. The Data Navigator catalogs cover 15 locales: en, zh_Hans_CN, zh_Hant_TW, cs, fr, de, id, it, ja, ko, pl, pt_BR, ru, es, sv. New job strings are added to all of them; a missing string falls back to English and is reported |
+| **Not translated** | Database identifiers, stored values, stored comments, connection and datasource names, and the author's own titles and descriptions |
+| **Stored values stay canonical** | A status is stored as one value (WIP, DRAFT, PENDING, APPROVED) and only its label is localised; the DDN never holds a translated label |
+| **Dates, numbers, time zones** | Timestamps, numbers and durations in lists, "last refresh" and "stale since" follow the user's locale; schedules store a time zone and show it; display number and date formats follow the display's own format settings, then the locale |
+| **Zoom and density** | Per-area zoom (70 to 160 percent) and panel gap (0 to 24 px) apply to every job surface |
+| **Accessibility** | Every icon-only button has an `aria-label` and the same keyboard path as its menu action; status and stale markers never rely on colour alone; high-contrast and reduced-motion settings are honoured |
+| **Right-to-left** | Not verified in either donor product, so not claimed. Layout uses logical (start and end) properties so a right-to-left language can be tested later |
+| **Display surfaces** | A dashboard display respects the DDN view surfaces (dynamic and the TV presets) and the scheme in force; a wall display can fix its tone and language independently of the operator's |
+| **Authored content language** | Alpha: a job's own text (titles, descriptions, card text) is single-language, with a `language` property on the job. Metabase's content translation is enterprise-only and excluded |
+
+## 12. What this replaces in earlier decisions
+
+| Earlier decision (AGENTS.md) | Effect |
+| --- | --- |
+| Questions and dashboards are separate designs; a dashboard references questions by design ID | Replaced: everything is in a job |
+| Version status Draft / In-progress / In-review / Accepted | Job status is WIP / DRAFT / PENDING / APPROVED; see Q-A for the relationship to DDN's four statuses |
+| BI result sets in a separate Firebird database | Consistent: that is the local BI database |
+| One SBsql-shaped query model for questions and the visual SQL builder | Kept as the way a datasource query is written and translated per engine |
+| No BI write-back in the first release; imported monitoring cards are static | Unchanged |
+| Subscriptions, embeds and dashboard-server publication are separate reviewed switches | Unchanged; they attach to displays |
+| Secrets never in DDN text | Unchanged and extended to the Common Store |
+
+## 13. Phasing (proposed)
+
+1. Approve this specification; mock-ups of each dialog and navigator.
+2. Local BI database and configuration-store tables for jobs, connections, datasources and cache settings.
+3. Connection picker (open connections) and datasource dialog with live preview. Closes QA items U1-U3.
+4. Job model, type-grouped navigator, status fields (local only); convert the existing questions and dashboards.
+5. Cache engine: structure creation, pushdown pull, refresh by interval, schedule and server event, retention, size
+   limit, history, sharing, local cross-connection joins.
+6. Display designer: Metabase/Superset option set on the shared DDN libraries.
+7. Kafka structures and forms for alpha review.
+8. Git history; DDN import and export; project attachment.
+9. Beta: Common Store, sharing, Kafka ingestion, SBsql, and **replication into the cache** for specific engines.
+
+## 14. Decisions recorded (owner, 2026-12-01)
+
+| Ref | Decision |
+| --- | --- |
+| Q-A to Q-L | As in draft 3: statuses; policy from the Common Store setup; service accounts; refresh while the app is open; shared cache identity; design in DDN and runtime outside; everything Metabase and Superset support; convert existing content; cross-connection joins local as FirebirdSQL; snapshot history; project reads status, last run, last refresh |
+| Q1 | The Type is the top level of the navigator, with collections nested inside it |
+| Q2 | An approved job is never returned. A new copy or revision goes through the process; the old one becomes DEPRECATED in the project, with a pointer to its replacement or to Archive. The DDN keeps only the current display status; git holds history |
+| Q3 | WIP is stored as DDN Draft, DRAFT as DDN In-progress; the interface shows WIP and DRAFT |
+| Q5 | Row, column and Domain-level security is in; SBsql supports it |
+| Q6 | Both Metabase formats (serialization bundles and API JSON), and Superset's ZIP of YAML |
+| Q7 | The Superset extras are in, except free CSS |
+| Q8 | The data movement and migration module is separate; BI manages only its cache |
+| Q9 | No per-job git override: a project keeps all its components together in one repository |
+| Q10 | DDN requests are written to a directory outside this repository and the DDN directories; the owner passes them to the DDN agents |
+| Q11 | New mockups drawn: `docs/en_US/design_assets/bi/15` to `23` (see section 16) |
+
+## 15. Resolved and open questions
+
+Resolved (owner, 2026-12-01):
+
+| Ref | Decision |
+| --- | --- |
+| N1 | **Write-back is in, to the local BI database only.** A datasource can be **cache-only** (a local lookup table with no remote source) and editable, and a cache may be written to. Writes **never go to the originating remote database**: I had proposed that and the owner did not expect it, so it stays out. Off by default; every write action is declared and reviewed |
+| N2 | A new revision of an approved job starts at **WIP** |
+| N3 | On approval of a revision the project proposes deprecating the old job and an authorised user confirms; subscriptions, embeds, alerts and project links then move to the replacement |
+| N4 | Security rules are named policies in the policy store (Common Store, or the configuration store when local), referenced by datasources; user attributes come from the security setup; a shared cache is shareable only between viewers covered by the same policies |
+| N5 | A job with no project gets a personal default project and repository, created on first use |
+| N6 | Replication into the cache is **later** (beta) |
+| N7 | There are no sample exports. They are created from the local clones of Metabase and Superset (`~/Sandbox/donor_release_acquisition/metabase` and `/superset`): run each product, build sample content, export it, and keep the files as test fixtures |
+| N8 | **Match the Data Navigator**: toolbar buttons are icon-only (hover text names the action) in captioned group boxes; the BI navigator has the same toolbar row, breadcrumb arrows, circled toggles, tree lines and full-width selection. The mockup kit now follows this and every page was rebuilt. In the application the BI navigator uses the **same tree component** as the Data Navigator, not a copy |
+
+Resolved (owner, 2026-12-01, second round):
+
+| Ref | Decision |
+| --- | --- |
+| N9 | Writes to a cache that has a remote source are allowed only when it refreshes **by key**. Local edits are kept as an overlay merged on read, marked "locally edited", and survive refreshes; a full-replace refresh is refused while overlay edits exist. Cache-only datasources have no such limit |
+| N10 | A Metabase action that writes to the original database is imported **disabled**, with a loss-report line, and the user is offered a retarget to a cache-only datasource |
+| N11 | A job's own text is **single-language** in the alpha, with a `language` property on the job |
+| N12 | The mockup kit has a language switch: every page has an EN / FR chip and French copies in `design_assets/bi/fr/` (built by `build_fr.py` from `mockup_fr.py`) |
+
+Open: none. Remaining before approval is your review of the mockups in both languages (section 16), then the fixtures
+plan below.
+
+Findings from the French review (apply when building the forms): stack radio options vertically instead of one wrapped
+line (the Mode field on the cache tab); let status pills and the status bar wrap or truncate with a tooltip; allow
+labels about 30 percent longer than English; keep fixed-width columns for statuses wide enough for "EN ATTENTE" and
+"APPROUVÉ".
+
+### Import and export fixtures (from N7)
+
+1. Start Metabase and Superset from the local clones (Docker or source) against throwaway databases, using the BI
+   samples' demo data.
+2. Build matching sample content in each: questions of every chart type, a dashboard with filters, tabs, cross-filter
+   and drill, a model, a metric, an alert and a subscription.
+3. Export: Superset ZIP of YAML; Metabase serialization bundle (the clone's own serialization code, as the paid
+   edition's exporter is not in the open build) and Metabase API JSON.
+4. Keep the exports under `tools/tests/fixtures/bi_interchange/` with a README naming product, version and source
+   commit; write the converters against them and report what each fixture loses.
+
+## 16. Mockups
+
+Drawn in the approved kit, `docs/en_US/design_assets/bi/` (open `index.html`; rebuild with `build_job_mockups.py`):
+
+| Page | Shows |
+| --- | --- |
+| `15-job-library.html` | Types as groups, job list with status and project, job properties |
+| `16-job-status.html`, `16b-job-deprecate.html` | Status move with checks and the revision rule; deprecation recorded in the project |
+| `17-connections.html` | Choosing among the open Data Navigator connections |
+| `18-datasource-source.html` | Connection, table, view or procedure, preview |
+| `19-datasource-cache.html` | Live or cached, sharing, retention, size, history, local structure, drift |
+| `20-datasource-refresh.html` | Interval, schedule, server event, Kafka, manual; failure policy |
+| `21-datasource-account.html` | Current user or service account; row and column rules |
+| `22-kafka-datasource.html` | Kafka source form (alpha form only) |
+| `23-join-builder.html` | Cross-connection join run locally as FirebirdSQL |
