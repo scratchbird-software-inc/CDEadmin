@@ -117,6 +117,27 @@ def _surface_facts(native):
     return native
 
 
+
+_JSON_TYPE_CODES = (114, 3802)  # json, jsonb
+
+
+def _decode_json_columns(observation):
+    """pgAdmin's driver hands json and jsonb columns back as text. Observation
+    rows are structured values, so decode those columns by their declared type
+    (never by guessing from the text)."""
+    names = [column['name'] for column in observation.get('columns', ())
+             if column.get('type_code') in _JSON_TYPE_CODES]
+    if not names:
+        return observation
+    rows = []
+    for row in observation.get('rows', ()):
+        row = dict(row)
+        for name in names:
+            if isinstance(row.get(name), str):
+                row[name] = json.loads(row[name])
+        rows.append(row)
+    return dict(observation, rows=rows)
+
 class PostgreSQLProviderError(RuntimeError):
     """A PostgreSQL provider operation cannot be completed safely."""
 
@@ -957,6 +978,8 @@ class PostgreSQLProvider:
                     raise PostgreSQLProviderError('PostgreSQL large-object write verification failed before commit')
             if compiled.get('observation_statement'):
                 observed, observation = connection.execute_dict(compiled['observation_statement'])
+                if observed:
+                    observation = _decode_json_columns(observation)
                 if not observed:
                     raise PostgreSQLProviderError('Native administrative readback failed before commit')
             if autocommit:

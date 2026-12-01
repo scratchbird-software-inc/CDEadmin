@@ -8,6 +8,8 @@ from pgadmin.cdeadmin.providers.postgresql.provider import PostgreSQLProvider,Po
 from pgadmin.cdeadmin.providers.postgresql.columns import facts
 from ui_descriptor_roundtrip import engine_operations,operation_draft
 
+pytestmark = pytest.mark.usefixtures('native_psycopg_types')
+
 live=pytest.mark.skipif(SETTINGS is None,reason='Owned PostgreSQL qualification fixture not selected')
 
 

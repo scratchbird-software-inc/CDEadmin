@@ -289,6 +289,8 @@ def test_a_hostile_object_name_is_one_quoted_identifier(live, roles):
 from pgadmin.cdeadmin.providers.postgresql.privileges import (  # noqa: E402
     ACL_COLUMNS, DEFAULT_FAMILY, OBJECTS as _OBJECTS, apply_default_acl, default_acl)
 
+pytestmark = pytest.mark.usefixtures('native_psycopg_types')
+
 
 def test_a_null_acl_becomes_the_default_and_is_flagged():
     native, raw = {}, {'relacl': None, 'owner_name': 'alice'}

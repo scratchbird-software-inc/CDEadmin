@@ -17,6 +17,8 @@ from pgadmin.cdeadmin.workspace.postgresql_host_tool_jobs import PostgreSQLHostT
 from pgadmin.cdeadmin.workspace.mysql_binlog_jobs import digest
 from ui_descriptor_roundtrip import engine_operations, operation_draft
 
+pytestmark = pytest.mark.usefixtures('native_psycopg_types')
+
 BIN = os.environ.get('CDEADMIN_POSTGRESQL_HOST_TOOL_TEST_BIN')
 
 

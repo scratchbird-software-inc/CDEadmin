@@ -377,17 +377,31 @@ def _proxy_round_trip(env, names):
 
 
 def test_a_non_administrator_is_told_the_account_catalog_was_unreadable():
-    """The demo account (documented in the project's demo profile) holds no rights on mysql.*: the
-    provider must report that failure by name, which the descriptor's access notice matches."""
+    """An account that holds no rights on mysql.* (a throw-away account made here, so the
+    result does not depend on what the shared demo account has been granted) must have the
+    failure reported by name, which the descriptor's access notice matches."""
     import mysql.connector
-    from pgadmin.cdeadmin.providers.mysql_family.provider import MYSQL_PROFILE, _create_client
-    from tools.mysql_driver_gate_support import provider_access
-    settings = {'host': '127.0.0.1', 'port': PORT, 'user': 'cdeadmin_demo', 'database': SCHEMA}
+    tag = uuid.uuid4().hex[:8]
+    account, secret = f'sr_plain_{tag}', uuid.uuid4().hex
     try:
-        mysql.connector.connect(**settings, password='CDEadminDemo-2026!').close()
+        root = mysql.connector.connect(host='127.0.0.1', port=PORT, user='root', password=_root_password(), autocommit=True)
     except Exception as error:  # noqa: BLE001
         pytest.skip(f'MySQL demo is not reachable: {error}')
-    route, permissions = provider_access({**settings, 'ssl': False}, password='CDEadminDemo-2026!')
+    cursor = root.cursor()
+    cursor.execute(f"CREATE USER `{account}`@`%` IDENTIFIED BY '{secret}'")
+    cursor.execute(f'GRANT SELECT ON `{SCHEMA}`.* TO `{account}`@`%`')
+    try:
+        _check_unreadable_account_catalog(account, secret)
+    finally:
+        cursor.execute(f'DROP USER IF EXISTS `{account}`@`%`')
+        root.close()
+
+
+def _check_unreadable_account_catalog(account, secret):
+    from pgadmin.cdeadmin.providers.mysql_family.provider import MYSQL_PROFILE, _create_client
+    from tools.mysql_driver_gate_support import provider_access
+    settings = {'host': '127.0.0.1', 'port': PORT, 'user': account, 'database': SCHEMA}
+    route, permissions = provider_access({**settings, 'ssl': False}, password=secret)
     client = _create_client(MYSQL_PROFILE, permissions, SimpleNamespace(pool_namespace='nonadmin-' + uuid.uuid4().hex[:6]))
     try:
         resources = client.list_resources({'route': route})
@@ -398,6 +412,5 @@ def test_a_non_administrator_is_told_the_account_catalog_was_unreadable():
     notice, = _security()['access_notices']
     matching = [f for f in failures if f.get('category') == notice['match']['category']
                 and f.get('catalog_object') in notice['match']['catalog_object']]
-    if not matching:
-        pytest.skip('the demo account can read mysql.user (privileges were changed on the shared demo)')
+    assert matching, failures
     assert not [r for r in resources if r['resource_kind'] == 'user'], 'an unreadable catalog must not list users'

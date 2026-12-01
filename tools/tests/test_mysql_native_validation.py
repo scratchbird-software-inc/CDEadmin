@@ -29,6 +29,12 @@ def test_surface_description_releases_native_statement_when_metadata_cannot_be_r
     assert client._uncertain_sessions == {id(handle)}
 
 
+@pytest.fixture(autouse=True)
+def no_grammar_library(monkeypatch):
+    """These cases exercise the native PREPARE path; a configured grammar library selects another."""
+    monkeypatch.delenv('CDEADMIN_MYSQL_PARSER_LIBRARY', raising=False)
+
+
 def owned(database='odd`雪'):
     source, observer, connect, peer, query = setup()
     variables = query.fetchall.return_value

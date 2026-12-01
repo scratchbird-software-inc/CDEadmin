@@ -319,8 +319,10 @@ class Connection:
     def execute_dict(self, statement, parameters=None, **_kwargs):
         with self.conn.cursor() as cursor:
             cursor.execute(statement, parameters)
-            columns = [column.name for column in cursor.description or []]
-            return True, {'rows': [dict(zip(columns, row)) for row in cursor.fetchall()] if columns else []}
+            description = cursor.description or []
+            columns = [column.name for column in description]
+            return True, {'columns': [{'name': column.name, 'type_code': column.type_code} for column in description],
+                          'rows': [dict(zip(columns, row)) for row in cursor.fetchall()] if columns else []}
 
     def execute_void(self, statement, **_kwargs):
         with self.conn.cursor() as cursor:
@@ -1702,6 +1704,8 @@ def run_server_scope(live, kind, operation_id, draft, native=None):
 
 
 from pgadmin.cdeadmin.providers.postgresql.cluster import role_facts as role_facts_of  # noqa: E402
+
+pytestmark = pytest.mark.usefixtures('native_psycopg_types')
 
 
 def role_native(name):

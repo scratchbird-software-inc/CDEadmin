@@ -7,6 +7,8 @@ import sqlite3
 import subprocess
 import sys
 
+import pytest
+
 # Several tools under tools/ install a bare stand-in ``pgadmin`` package when the
 # real one is not loaded yet, to avoid its start-up work. If one of them is
 # imported first, ``from pgadmin import create_app`` later fails for the whole
@@ -88,3 +90,29 @@ def pytest_make_parametrize_id(config, val, argname):
         digest = hashlib.sha256(raw).hexdigest()[:16]
         return f'{argname}-{type(val).__name__}-{len(val)}-{digest}'
     return None
+
+
+try:  # psycopg's adapter map as it is before pgAdmin's driver registers text loaders on it
+    import psycopg
+    from psycopg.adapt import AdaptersMap
+    _PRISTINE_ADAPTERS = AdaptersMap(template=psycopg.adapters)
+except ImportError:
+    _PRISTINE_ADAPTERS = None
+
+
+@pytest.fixture
+def native_psycopg_types(monkeypatch):
+    """Connections opened by a live test see PostgreSQL's own Python types.
+
+    pgAdmin's driver registers text loaders for integers, arrays and JSON on
+    psycopg's global adapter map when it is imported, so in a full run a test
+    that opens its own connection would receive strings. A connection given an
+    explicit context (the provider stand-in passes the global one) is untouched.
+    """
+    import psycopg
+    connect = psycopg.connect
+
+    def native(*args, **kwargs):
+        kwargs.setdefault('context', _PRISTINE_ADAPTERS)
+        return connect(*args, **kwargs)
+    monkeypatch.setattr(psycopg, 'connect', native)

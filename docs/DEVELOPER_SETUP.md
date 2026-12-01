@@ -380,6 +380,43 @@ make verify TIERS=live ENGINES=postgresql,firebird,mariadb
 make verify TIERS=browser                 # headless browser mount verification
 ```
 
+### Live-engine stage (PostgreSQL, MariaDB, MySQL, Firebird)
+
+The live tests skip unless their `CDEADMIN_*` variables point at real servers.
+`tools/development/live_engines.sh` builds a disposable set (separate from the
+shared demo containers, so tests may create and drop objects freely):
+
+```bash
+bash tools/development/live_engines.sh up      # needs Docker and the pinned images pulled
+source .devstate/live/env.sh                   # exports the CDEADMIN_* variables
+bash tools/development/test.sh -q -rsfE tools/tests
+bash tools/development/live_engines.sh down    # removes the containers and .devstate/live
+```
+
+What the script arranges, and why:
+
+- **Same-path directories.** Host and container see `pgfiles`, `pgts` and `fbdata`
+  at identical paths, because tests write a file on one side and read it on the other.
+- **MariaDB accounts.** `root` is passwordless (the native management fixtures need
+  it, plus database `owned_management`, `--log-bin=sr-owned` and a role grant); the
+  round-trip tests use the password account `sr_admin`.
+- **Native tools** (`mariadb-dump`, `mysqlbinlog`, PostgreSQL's `initdb` and its ICU
+  libraries) are copied out of the pinned images into `.devstate/live/bin`.
+- **MySQL grammar library.** `mysql_9.7.so` and `libmysql_deps.so` must sit in one
+  directory (`$ORIGIN` lookup); `CDEADMIN_MYSQL_PARSER_LIBRARY` points at it.
+- **Firebird source.** The 5.0.4 source release is downloaded to `.devstate/live/fbsrc`
+  for the inventory tests (`CDEADMIN_FIREBIRD_SOURCE_ROOT`).
+- **Patched pglast.** PostgreSQL parser-option tests need the patched build made by
+  `tools.cdeadmin_build_postgresql_parser` (output outside the repository), installed
+  into `.venv`. Check with `.venv/bin/python -c "import pglast; print(pglast.__file__)"`
+  after any `.venv` rebuild; the `dev.sh python` stage does not guarantee it.
+
+Expected skips after a full live run (all deliberate): the SQLite STRICT case
+(applies only to SQLite older than 3.37), `CDEADMIN_DONOR_ROOT` (an opt-in audit of
+an external checkout), the MariaDB shutdown test (it stops the server; set
+`CDEADMIN_MARIADB_SHUTDOWN_RECEIPT` and run it last against a disposable server),
+and the roundtrip tests of engines not yet in scope.
+
 ---
 
 ## 7. Quick Troubleshooting Reference

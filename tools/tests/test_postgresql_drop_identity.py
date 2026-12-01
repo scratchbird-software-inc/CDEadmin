@@ -18,6 +18,8 @@ from pgadmin.cdeadmin.providers.postgresql.provider import PostgreSQLProvider, P
 from pgadmin.cdeadmin.core import EndpointContext
 from test_ui_descriptor_operations_postgresql import Driver, Permissions, LEGACY_DRIVER_TYPE
 
+pytestmark = pytest.mark.usefixtures('native_psycopg_types')
+
 SETTINGS = json.loads(os.environ.get('CDEADMIN_POSTGRESQL_DROP_TEST') or 'null')
 live = pytest.mark.skipif(SETTINGS is None, reason='CDEADMIN_POSTGRESQL_DROP_TEST is not set')
 
