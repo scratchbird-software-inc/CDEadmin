@@ -25,6 +25,7 @@ import SQLConnections, {
   useSQLConnections,
 } from './cdeadmin_ui/editors/SQLConnections';
 import FormReference from './cdeadmin_ui/navigation/FormReference';
+import {BIJobsSurface} from './cdeadmin_ui/modules/bi_jobs';
 import FirebirdIsql from './Dialogs/FirebirdIsql';
 import getApiInstance from './api_instance';
 import {translateShell} from './cdeadmin_ui/shell/shellMenuI18n';
@@ -4202,6 +4203,17 @@ function Layouts({browser: _browser, platform, topBarMode = 'menu'}) {
           />
         ),
         renderRightDrawer: inspectorRightDrawer,
+      };
+    }
+
+    if (appId === 'bi-jobs') {
+      // The surface registers its Job, Connections and DataSources tabs itself (jobsTib.js).
+      return {
+        title: sequence > 1 ? `${appMeta.label} #${sequence}` : appMeta.label,
+        supportsLeftDrawer: false,
+        supportsRightDrawer: false,
+        supportsTabbedIconBar: true,
+        renderWorkArea: () => <BIJobsSurface />,
       };
     }
 

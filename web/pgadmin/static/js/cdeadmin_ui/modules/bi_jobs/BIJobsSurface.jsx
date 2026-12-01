@@ -1,0 +1,311 @@
+/////////////////////////////////////////////////////////////
+//
+// CDEadmin - Multi-engine Database Administration
+//
+// Copyright (C) 2013 - 2026, The pgAdmin Development Team
+// This software is released under the PostgreSQL Licence
+//
+//////////////////////////////////////////////////////////////
+
+/*
+ * BI Jobs (docs/BI_JOB_MODEL.md, approved 2026-12-01): the user's jobs grouped by type, a job's connections and
+ * datasources, and a view of a datasource's rows. The Tabbed Icon Bar (jobsTib.js) is registered with the shell. The
+ * connection picker and datasource dialog replace typing schema, table and endpoint names by hand. All state is in the
+ * configuration store and the local BI database; this surface only calls the job routes.
+ */
+
+import {useCallback, useEffect, useMemo, useRef, useState} from 'react';
+import PropTypes from 'prop-types';
+import gettext from 'sources/gettext';
+import {Box, Stack} from '../../primitives/Layout';
+import {Banner} from '../../feedback/Indicators';
+import {Button} from '../../primitives/Button';
+import {TextField} from '../../primitives/Field';
+import {TreeRow} from '../../navigation/AdvancedNavigation';
+import {useProjectInstanceScope, useProjectShell} from '../../shell/ProjectShell';
+import {Dialog} from '../../overlays/Dialog';
+import {EmptyState} from '../../feedback/EmptyState';
+import {Icon} from '../../icons';
+import {BIJobsClient} from './jobsClient';
+import {ConnectionsDialog} from './ConnectionsDialog';
+import {DatasourceDialog} from './DatasourceDialog';
+import {JobStatusDialog} from './JobStatusDialog';
+import {JOB_TYPES, cacheSummary, statusTone} from './jobModel';
+import {buildJobsTiB} from './jobsTib';
+
+const cell = {padding: '4px 8px', borderBottom: '1px solid var(--sr-border-subtle)', textAlign: 'left', fontSize: '0.8125rem'};
+const TONE = {neutral: 'var(--sr-text-muted)', warning: 'var(--sr-warning)', success: 'var(--sr-success)'};
+
+function StatusPill({status}) {
+  return (
+    <Box component="span" sx={{px: 1, py: '1px', borderRadius: 999, fontSize: '0.75rem', fontWeight: 600,
+      border: `1px solid ${TONE[statusTone(status)]}`, color: TONE[statusTone(status)]}}>{status}</Box>
+  );
+}
+StatusPill.propTypes = {status: PropTypes.string.isRequired};
+
+export function BIJobsSurface({client: supplied}) {
+  const shell = useProjectShell();
+  const shellRef = useRef(shell);
+  shellRef.current = shell;
+  const instId = useProjectInstanceScope()?.instanceId || '';
+  const client = useMemo(() => supplied ?? new BIJobsClient(), [supplied]);
+
+  const [jobs, setJobs] = useState([]);
+  const [selectedId, setSelectedId] = useState('');
+  const [job, setJob] = useState(null);
+  const [cacheRows, setCacheRows] = useState({});
+  const [selectedDs, setSelectedDs] = useState('');
+  const [data, setData] = useState(null);
+  const [error, setError] = useState('');
+  const [dialog, setDialog] = useState(null);
+  const [dialogError, setDialogError] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [loading, setLoading] = useState(false);
+
+  const loadJobs = useCallback(async () => {
+    try {
+      setJobs((await client.list()) || []);
+    } catch (e) {
+      setError(e.message);
+    }
+  }, [client]);
+
+  const loadJob = useCallback(async (id) => {
+    if (!id) { setJob(null); return; }
+    setLoading(true);
+    try {
+      const next = await client.get(id);
+      setJob(next);
+      const states = {};
+      await Promise.all(next.datasources.filter((d) => d.mode !== 'live').map(async (d) => {
+        try { states[d.name] = {mode: d.mode, ...(await client.cacheStatus(id, d.name))}; } catch (e) { states[d.name] = {mode: d.mode, state: 'unknown'}; }
+      }));
+      setCacheRows(states);
+    } catch (e) {
+      setError(e.message);
+      setJob(null);
+    } finally {
+      setLoading(false);
+    }
+  }, [client]);
+
+  useEffect(() => { loadJobs(); }, [loadJobs]);
+  useEffect(() => { loadJob(selectedId); setSelectedDs(''); setData(null); }, [selectedId, loadJob]);
+
+  const run = async (fn, {close = true} = {}) => {
+    setBusy(true);
+    setDialogError('');
+    try {
+      await fn();
+      if (close) setDialog(null);
+      return true;
+    } catch (e) {
+      setDialogError(e.message);
+      if (!close) setError(e.message);
+      return false;
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const updated = (next) => { setJob(next); loadJobs(); loadJob(next.job_id); };
+  const datasource = job?.datasources.find((d) => d.name === selectedDs) || null;
+
+  const showRows = useCallback(async (name = selectedDs) => {
+    if (!job || !name) return;
+    setError('');
+    try {
+      setData({name, ...(await client.rows(job.job_id, name, 50))});
+    } catch (e) {
+      setData(null);
+      setError(e.message);
+    }
+  }, [client, job, selectedDs]);
+
+  const refreshData = async () => {
+    if (!job || !datasource) return;
+    setBusy(true);
+    setError('');
+    try {
+      const result = await client.refresh(job.job_id, datasource.name);
+      if (result.outcome === 'failed') setError(`${datasource.name}: ${result.error}`);
+      await loadJob(job.job_id);
+      await showRows(datasource.name);
+    } catch (e) {
+      setError(e.message);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const handlers = {
+    newJob: () => setDialog({type: 'new_job', name: '', description: ''}),
+    refreshJobs: () => loadJobs(),
+    deleteJob: () => job && setDialog({type: 'delete_job'}),
+    status: () => job && setDialog({type: 'status'}),
+    chooseConnections: () => setDialog({type: 'connections'}),
+    newDatasource: () => setDialog({type: 'datasource', datasource: null}),
+    editDatasource: () => datasource && setDialog({type: 'datasource', datasource}),
+    removeDatasource: () => datasource && setDialog({type: 'remove_datasource'}),
+    refreshData,
+    showRows: () => showRows(),
+  };
+  const handlersRef = useRef(handlers);
+  handlersRef.current = handlers;
+
+  const tibState = {
+    hasJob: !!job, frozen: !!job?.frozen, hasConnection: !!job?.connections.length, hasDatasource: !!datasource,
+    cached: datasource?.mode === 'cached',
+  };
+  const statusText = job ? [job.name, job.status, `v${job.revision}`, `${job.connections.length} ${gettext('connections')}`,
+    `${job.datasources.length} ${gettext('datasources')}`].join('  |  ') : gettext('BI Jobs');
+  const tibKey = JSON.stringify(tibState);
+  useEffect(() => {
+    const current = shellRef.current;
+    if (!current?.updateInstance || !instId) return;
+    const proxy = Object.fromEntries(Object.keys(handlersRef.current).map((name) => [name, (...args) => handlersRef.current[name](...args)]));
+    const {actions, ribbonTabs} = buildJobsTiB({pfx: `bi-jobs.${instId}`, state: tibState, handlers: proxy});
+    current.updateInstance(instId, {actions, ribbonTabs, ribbonMode: 'ms-grouped', useUnderTabs: true,
+      renderStatus: () => <span aria-label="Status">{statusText}</span>});
+  // tibKey stands for tibState, which is rebuilt on every render.
+  }, [instId, tibKey, statusText]);
+
+  const byType = (type) => jobs.filter((j) => j.type === type);
+
+  const submitNewJob = () => run(async () => {
+    const created = await client.create({name: dialog.name, description: dialog.description});
+    await loadJobs();
+    setSelectedId(created.job_id);
+  });
+
+  return (
+    <Box component="section" aria-label={gettext('BI Jobs')} sx={{height: '100%', minHeight: 0, display: 'flex', flexDirection: 'column'}}>
+      {error && <Box sx={{p: 1}}><Banner status="error" onClose={() => setError('')}>{error}</Banner></Box>}
+      <Box sx={{display: 'flex', flex: 1, minHeight: 0}}>
+        <Box role="tree" aria-label={gettext('Jobs')} sx={{width: 260, flexShrink: 0, overflow: 'auto', borderRight: '1px solid var(--sr-border-subtle)'}}>
+          <TreeRow level={1} label={gettext('My jobs')} icon={<Icon iconKey="object.user" decorative />} onSelect={() => {}} />
+          {JOB_TYPES.map((t) => (
+            <Box key={t.id}>
+              <TreeRow level={2} label={t.available ? t.label : `${t.label} (${gettext('beta')})`}
+                trailing={t.available ? String(byType(t.id).length) : ''} icon={<Icon iconKey="object.schema" decorative />}
+                onSelect={() => {}} />
+              {byType(t.id).map((j) => (
+                <TreeRow key={j.job_id} level={3} label={j.name} selected={selectedId === j.job_id} trailing={j.status}
+                  icon={<Icon iconKey="tool.bi" decorative />} onSelect={() => setSelectedId(j.job_id)} />
+              ))}
+            </Box>
+          ))}
+        </Box>
+
+        <Box sx={{flex: 1, overflow: 'auto', p: 1.5}}>
+          {!job && !loading && (
+            <EmptyState message={jobs.length ? gettext('Select a job in the list, or create a new one.') : gettext('No jobs yet. Create a job to bring data from your connections together.')}
+              action={<Button intent="primary" onClick={handlers.newJob}>{gettext('New job')}</Button>} />
+          )}
+          {job && (
+            <Stack gap="standard">
+              <Box sx={{display: 'flex', alignItems: 'center', gap: 1}}>
+                <Box component="h2" sx={{m: 0, fontSize: '1.1rem'}}>{job.name}</Box>
+                <StatusPill status={job.status} />
+                <Box sx={{fontSize: '0.8125rem', color: 'var(--sr-text-muted)'}}>
+                  {`v${job.revision} · ${JOB_TYPES.find((t) => t.id === job.type)?.label || job.type}${job.project_ref ? ` · ${gettext('project')} ${job.project_ref}` : ''}`}
+                  {job.frozen ? ` · ${gettext('frozen: make a new revision to change it')}` : ''}
+                </Box>
+              </Box>
+              {job.description && <Box sx={{fontSize: '0.8125rem'}}>{job.description}</Box>}
+
+              <Box sx={{display: 'flex', alignItems: 'center', justifyContent: 'space-between'}}>
+                <Box sx={{fontWeight: 600}}>{gettext('Connections')}</Box>
+                <Button disabled={job.frozen} onClick={handlers.chooseConnections}>{gettext('Choose connections…')}</Button>
+              </Box>
+              {!job.connections.length && <Box sx={{fontSize: '0.8125rem', color: 'var(--sr-text-muted)'}}>{gettext('No connection yet. Open a connection in the Data Navigator, then choose it here.')}</Box>}
+              {job.connections.length > 0 && (
+                <Box component="table" sx={{width: '100%', borderCollapse: 'collapse'}}>
+                  <thead><tr>{[gettext('Connection'), gettext('Engine'), gettext('Account'), gettext('Database')].map((h) => <th key={h} style={cell}>{h}</th>)}</tr></thead>
+                  <tbody>{job.connections.map((c) => (
+                    <tr key={c.connection_ref}><td style={cell}><b>{c.label}</b></td><td style={cell}>{c.engine}</td><td style={cell}>{c.account_name}</td><td style={cell}>{c.database_name}</td></tr>
+                  ))}</tbody>
+                </Box>
+              )}
+
+              <Box sx={{display: 'flex', alignItems: 'center', justifyContent: 'space-between', mt: 1}}>
+                <Box sx={{fontWeight: 600}}>{gettext('DataSources')}</Box>
+                <Button disabled={job.frozen || !job.connections.length} onClick={handlers.newDatasource}>{gettext('New datasource…')}</Button>
+              </Box>
+              {!job.datasources.length && <Box sx={{fontSize: '0.8125rem', color: 'var(--sr-text-muted)'}}>{gettext('No datasource yet.')}</Box>}
+              {job.datasources.length > 0 && (
+                <Box component="table" sx={{width: '100%', borderCollapse: 'collapse'}}>
+                  <thead><tr>{[gettext('Name'), gettext('Mode'), gettext('Connection'), gettext('Object'), gettext('State')].map((h) => <th key={h} style={cell}>{h}</th>)}</tr></thead>
+                  <tbody>{job.datasources.map((d) => (
+                    <tr key={d.name} onClick={() => { setSelectedDs(d.name); showRows(d.name); }} aria-selected={selectedDs === d.name}
+                      style={{cursor: 'pointer', background: selectedDs === d.name ? 'var(--sr-selection, #dbeafe)' : 'transparent'}}>
+                      <td style={cell}><b>{d.name}</b></td><td style={cell}>{d.mode}</td>
+                      <td style={cell}>{job.connections.find((c) => c.connection_ref === d.connection_ref)?.label || (d.mode === 'local' ? '—' : d.connection_ref)}</td>
+                      <td style={cell}>{d.object ? d.object.name : gettext('local table')}</td>
+                      <td style={cell}>{cacheSummary(cacheRows[d.name] || {mode: d.mode})}</td>
+                    </tr>
+                  ))}</tbody>
+                </Box>
+              )}
+
+              {data && (
+                <>
+                  <Box sx={{fontWeight: 600, mt: 1}}>{`${gettext('Rows')}: ${data.name}`}</Box>
+                  <Box sx={{overflow: 'auto', maxHeight: 280, border: '1px solid var(--sr-border-subtle)'}}>
+                    <Box component="table" sx={{width: '100%', borderCollapse: 'collapse'}}>
+                      <thead><tr>{data.columns.filter((c) => c !== '_locally_edited').map((c) => <th key={c} style={cell}>{c}</th>)}</tr></thead>
+                      <tbody>{data.rows.map((r, i) => (
+                        <tr key={i} style={data.columns.includes('_locally_edited') && r[r.length - 1] ? {background: 'rgba(217, 119, 6, 0.12)'} : undefined}>
+                          {r.slice(0, data.columns.filter((c) => c !== '_locally_edited').length).map((v, j) => <td key={j} style={cell}>{v === null || v === undefined ? '' : String(v)}</td>)}
+                        </tr>
+                      ))}</tbody>
+                    </Box>
+                  </Box>
+                </>
+              )}
+            </Stack>
+          )}
+        </Box>
+      </Box>
+
+      <ConnectionsDialog open={dialog?.type === 'connections'} saved={job?.connections || []} busy={busy}
+        onClose={() => setDialog(null)}
+        onSave={(rows) => run(async () => updated(await client.setConnections(job.job_id, rows, job.version)))} />
+      <DatasourceDialog open={dialog?.type === 'datasource'} job={job} datasource={dialog?.datasource} client={client} busy={busy}
+        error={dialog?.type === 'datasource' ? dialogError : ''} onClose={() => setDialog(null)}
+        onSave={(ds) => run(async () => { updated(await client.saveDatasource(job.job_id, ds, job.version)); setSelectedDs(ds.name); })} />
+      <JobStatusDialog open={dialog?.type === 'status'} job={job} client={client} onClose={() => setDialog(null)}
+        onMoved={(next) => { updated(next); setDialog(null); }}
+        onNewRevision={(next) => { loadJobs(); setSelectedId(next.job_id); setDialog(null); }} />
+
+      <Dialog open={dialog?.type === 'new_job'} title={gettext('New job')} size="small" busy={busy} validationError={dialogError}
+        onClose={() => setDialog(null)} defaultAction={submitNewJob}
+        actions={(<><Button disabled={busy} onClick={() => setDialog(null)}>{gettext('Cancel')}</Button>
+          <Button intent="primary" loading={busy} disabled={!dialog?.name?.trim()} onClick={submitNewJob}>{gettext('Create')}</Button></>)}>
+        {dialog?.type === 'new_job' && (
+          <Stack gap="standard">
+            <TextField autoFocus required label={gettext('Name')} value={dialog.name} onChange={(e) => setDialog({...dialog, name: e.target.value})} />
+            <TextField label={gettext('Description')} value={dialog.description} onChange={(e) => setDialog({...dialog, description: e.target.value})} />
+            <Box sx={{fontSize: '0.75rem', color: 'var(--sr-text-muted)'}}>{gettext('A new job is private and local, and starts as WIP.')}</Box>
+          </Stack>
+        )}
+      </Dialog>
+
+      <Dialog open={dialog?.type === 'delete_job' || dialog?.type === 'remove_datasource'} size="small" busy={busy} validationError={dialogError}
+        title={dialog?.type === 'delete_job' ? gettext('Delete job') : gettext('Remove datasource')} onClose={() => setDialog(null)}
+        actions={(<><Button disabled={busy} onClick={() => setDialog(null)}>{gettext('Cancel')}</Button>
+          <Button intent="danger" loading={busy} onClick={() => run(async () => {
+            if (dialog.type === 'delete_job') { await client.remove(job.job_id); setSelectedId(''); await loadJobs(); } else {
+              updated(await client.removeDatasource(job.job_id, datasource.name, job.version)); setSelectedDs(''); setData(null);
+            }
+          })}>{gettext('Delete')}</Button></>)}>
+        <Box>{dialog?.type === 'delete_job'
+          ? `${gettext('Delete')} “${job?.name}”? ${gettext('Its private caches are removed too. This cannot be undone.')}`
+          : `${gettext('Remove')} “${datasource?.name}”? ${gettext('Its local cache is removed.')}`}</Box>
+      </Dialog>
+    </Box>
+  );
+}
+
+BIJobsSurface.propTypes = {client: PropTypes.object};

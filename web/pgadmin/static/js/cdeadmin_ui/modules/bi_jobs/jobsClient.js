@@ -1,0 +1,98 @@
+/////////////////////////////////////////////////////////////
+//
+// CDEadmin - Multi-engine Database Administration
+//
+// Copyright (C) 2013 - 2026, The pgAdmin Development Team
+// This software is released under the PostgreSQL Licence
+//
+//////////////////////////////////////////////////////////////
+
+import getApiInstance from 'sources/api_instance';
+
+const ROOT = '/cdeadmin/api/bi/jobs';
+
+export class BIJobsClientError extends Error {
+  constructor(error) {
+    const response = error?.response?.data;
+    super(response?.errormsg || error?.message || 'The BI job request failed.');
+    this.name = 'BIJobsClientError';
+    this.status = error?.response?.status ?? 0;
+    this.code = response?.code || '';
+    this.path = response?.path || '';
+    this.cause = error;
+  }
+}
+
+const seg = (value) => encodeURIComponent(String(value));
+const unwrap = (response) => response?.data?.data;
+
+async function call(fn) {
+  try {
+    return unwrap(await fn());
+  } catch (error) {
+    throw new BIJobsClientError(error);
+  }
+}
+
+/** Transport for the BI job routes (pgadmin/cdeadmin/bi_jobs/routes.py). It never carries a credential. */
+export class BIJobsClient {
+  constructor(api = getApiInstance()) {
+    this.api = api;
+  }
+
+  list({type, status, project, includeDeprecated = true} = {}) {
+    const q = new URLSearchParams();
+    if (type) q.set('type', type);
+    if (status) q.set('status', status);
+    if (project) q.set('project', project);
+    if (!includeDeprecated) q.set('deprecated', '0');
+    const suffix = q.toString() ? `?${q}` : '';
+    return call(() => this.api.get(`${ROOT}${suffix}`));
+  }
+
+  create(job) { return call(() => this.api.post(ROOT, job)); }
+  get(jobId) { return call(() => this.api.get(`${ROOT}/${seg(jobId)}`)); }
+  update(jobId, patch) { return call(() => this.api.put(`${ROOT}/${seg(jobId)}`, patch)); }
+  remove(jobId) { return call(() => this.api.delete(`${ROOT}/${seg(jobId)}`)); }
+
+  setConnections(jobId, connections, expectedVersion = null) {
+    return call(() => this.api.put(`${ROOT}/${seg(jobId)}/connections`,
+      {connections, expected_version: expectedVersion}));
+  }
+
+  saveDatasource(jobId, datasource, expectedVersion = null) {
+    return call(() => this.api.put(`${ROOT}/${seg(jobId)}/datasources/${seg(datasource.name)}`,
+      {datasource, expected_version: expectedVersion}));
+  }
+
+  removeDatasource(jobId, name, expectedVersion = null) {
+    return call(() => this.api.delete(`${ROOT}/${seg(jobId)}/datasources/${seg(name)}`,
+      {data: {expected_version: expectedVersion}}));
+  }
+
+  checks(jobId) { return call(() => this.api.get(`${ROOT}/${seg(jobId)}/checks`)); }
+  moveStatus(jobId, target, comment = '') {
+    return call(() => this.api.post(`${ROOT}/${seg(jobId)}/status`, {target, comment}));
+  }
+  newRevision(jobId) { return call(() => this.api.post(`${ROOT}/${seg(jobId)}/revision`, {})); }
+
+  // The connection: catalog and preview run on the user's own open connection.
+  catalog(serverId) { return call(() => this.api.post(`${ROOT}/catalog`, {server_id: serverId})); }
+  columns(serverId, name) { return call(() => this.api.post(`${ROOT}/columns`, {server_id: serverId, name})); }
+  preview(serverId, datasource, limit = 5, values = null) {
+    return call(() => this.api.post(`${ROOT}/preview`, {server_id: serverId, datasource, limit, values}));
+  }
+
+  cacheStatus(jobId, name) {
+    return call(() => this.api.get(`${ROOT}/${seg(jobId)}/datasources/${seg(name)}/cache`));
+  }
+  refresh(jobId, name, values = null) {
+    return call(() => this.api.post(`${ROOT}/${seg(jobId)}/datasources/${seg(name)}/cache/refresh`, {values}));
+  }
+  rows(jobId, name, limit = 50) {
+    return call(() => this.api.get(`${ROOT}/${seg(jobId)}/datasources/${seg(name)}/rows?limit=${Number(limit)}`));
+  }
+  write(jobId, name, kind, values) {
+    return call(() => this.api.post(`${ROOT}/${seg(jobId)}/datasources/${seg(name)}/write`, {kind, values}));
+  }
+}

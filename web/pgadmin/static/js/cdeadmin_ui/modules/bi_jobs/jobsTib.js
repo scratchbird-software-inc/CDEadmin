@@ -1,0 +1,81 @@
+/////////////////////////////////////////////////////////////
+//
+// CDEadmin - Multi-engine Database Administration
+//
+// Copyright (C) 2013 - 2026, The pgAdmin Development Team
+// This software is released under the PostgreSQL Licence
+//
+//////////////////////////////////////////////////////////////
+
+/*
+ * The BI Jobs actions and Tabbed Icon Bar (tabs Job, Connections, DataSources; docs/BI_JOB_MODEL.md section 11 and
+ * mockups 15 to 23) for the shared shell. Pure: the surface passes its state and handlers and hands the result to
+ * shell.updateInstance(). Buttons are icon-only; their text is the localised hover text.
+ */
+
+import gettext from 'sources/gettext';
+import {T_ACTION_STATUS, T_ACTION_TARGET_KIND} from '../../actions/t_actions';
+
+export const JOBS_APPLICATION = 'bi-jobs';
+
+export function buildJobsTiB({pfx, state: s, handlers: h}) {
+  const actions = [];
+  const reg = (suffix, icon, text, invoke, {enabled = true, hint} = {}) => {
+    const id = `${pfx}.${suffix}`;
+    actions.push({
+      id, icon, application: JOBS_APPLICATION, defaultText: text, defaultHint: hint || text, focusScoped: true,
+      status: enabled ? T_ACTION_STATUS.ENABLED : T_ACTION_STATUS.DISABLED,
+      target: {kind: T_ACTION_TARGET_KIND.CLIENT, invoke},
+    });
+    return id;
+  };
+  const editable = s.hasJob && !s.frozen;
+
+  const newJob = reg('new_job', 'tib.new', gettext('New job'), () => h.newJob(),
+    {hint: gettext('Create a private local job')});
+  const refreshList = reg('refresh_jobs', 'tib.refresh', gettext('Refresh the job list'), () => h.refreshJobs());
+  const remove = reg('delete_job', 'tib.record_delete', gettext('Delete job'), () => h.deleteJob(),
+    {enabled: editable, hint: gettext('Delete the job and its private caches')});
+  const status = reg('status', 'action.properties', gettext('Job status'), () => h.status(),
+    {enabled: s.hasJob, hint: gettext('Move the job between WIP, DRAFT, PENDING and APPROVED, or make a new revision')});
+
+  const chooseConnections = reg('connections', 'tib.connection_details', gettext('Choose connections'), () => h.chooseConnections(),
+    {enabled: editable, hint: gettext('Choose among the connections open in the Data Navigator')});
+
+  const newDatasource = reg('new_datasource', 'tib.new', gettext('New datasource'), () => h.newDatasource(),
+    {enabled: editable && s.hasConnection, hint: gettext('A table, view or selectable procedure of a connection, or a local table')});
+  const editDatasource = reg('edit_datasource', 'action.edit', gettext('Edit datasource'), () => h.editDatasource(),
+    {enabled: editable && s.hasDatasource});
+  const removeDatasource = reg('remove_datasource', 'tib.record_delete', gettext('Remove datasource'), () => h.removeDatasource(),
+    {enabled: editable && s.hasDatasource});
+  const refreshData = reg('refresh_data', 'tib.refresh', gettext('Refresh now'), () => h.refreshData(),
+    {enabled: s.hasJob && s.cached, hint: gettext('Copy the remote rows into the local BI database now')});
+  const showRows = reg('show_rows', 'tib.data', gettext('Show rows'), () => h.showRows(),
+    {enabled: s.hasDatasource, hint: gettext('Show the first rows of the selected datasource')});
+
+  const ribbonTabs = [
+    {
+      id: `${pfx}.tab.job`,
+      label: gettext('Job'),
+      groups: [
+        {id: 'job', label: gettext('Job'), controls: [{id: newJob, actionId: newJob, size: 'large'}, refreshList, remove]},
+        {id: 'status', label: gettext('Status'), controls: [{id: status, actionId: status, size: 'large'}]},
+      ],
+    },
+    {
+      id: `${pfx}.tab.connections`,
+      label: gettext('Connections'),
+      groups: [{id: 'connections', label: gettext('Connections'), controls: [{id: chooseConnections, actionId: chooseConnections, size: 'large'}]}],
+    },
+    {
+      id: `${pfx}.tab.datasources`,
+      label: gettext('DataSources'),
+      groups: [
+        {id: 'datasource', label: gettext('DataSource'), controls: [
+          {id: newDatasource, actionId: newDatasource, size: 'large'}, editDatasource, removeDatasource, showRows]},
+        {id: 'cache', label: gettext('Cache'), controls: [{id: refreshData, actionId: refreshData, size: 'large'}]},
+      ],
+    },
+  ];
+  return {actions, ribbonTabs};
+}

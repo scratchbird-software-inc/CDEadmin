@@ -1,0 +1,93 @@
+import {
+  cacheSummary, columnsFromCatalog, connectionRefFor, connectionRowFromEntry, datasourceFromState, emptyDatasourceState,
+  stateFromDatasource, triggerLabel,
+} from 'sources/cdeadmin_ui/modules/bi_jobs/jobModel';
+
+describe('BI job model', () => {
+  it('names a connection by server and database target, never by host or credential', () => {
+    expect(connectionRefFor({serverId: 18, databaseTargetId: ''})).toBe('18:main');
+    expect(connectionRefFor({serverId: 7, databaseTargetId: 'tgt1'})).toBe('7:tgt1');
+    const row = connectionRowFromEntry({serverId: 18, databaseTargetId: '', label: 'pg / sales', engine: 'PostgreSQL'},
+      {username: 'sales_ro', db: 'sales'});
+    expect(row).toEqual({connection_ref: '18:main', server_id: 18, database_target_id: null, label: 'pg / sales',
+      engine: 'PostgreSQL', account_name: 'sales_ro', database_name: 'sales'});
+    expect(JSON.stringify(row)).not.toMatch(/password|secret|token/i);
+  });
+
+  it('builds the API form of a cached datasource', () => {
+    const s = emptyDatasourceState('18:main');
+    Object.assign(s, {name: 'orders', objectName: 'service.work_orders', limit: '1000',
+      columns: [{name: 'id', type: 'integer', use: true, redacted: false, primaryKey: true},
+        {name: 'note', type: 'text', use: false, redacted: false, primaryKey: false}],
+      filter: [{column: 'status', op: 'in', value: 'open, scheduled'}, {column: 'closed_at', op: 'is_null', value: ''}],
+      sort: [{column: 'id', direction: 'desc'}], policies: 'region_rows, hide_amount'});
+    s.cache = {...s.cache, share: 'shareable', retentionDays: '30', maxRows: '5000', onLimit: 'drop_oldest', snapshots: '2',
+      method: 'keyed', key: 'id', incremental: 'updated_at', stale: '3600',
+      triggers: [{kind: 'interval', seconds: '900'}, {kind: 'event', event: 'ORDERS_CHANGED'}, {kind: 'manual'}]};
+    const ds = datasourceFromState(s);
+    expect(ds.object).toEqual({kind: 'table', name: 'service.work_orders'});
+    expect(ds.columns.map((c) => c.name)).toEqual(['id']);                      // an unused column is left out
+    expect(ds.filter).toEqual({all: [{column: 'status', op: 'in', value: ['open', 'scheduled']}, {column: 'closed_at', op: 'is_null'}]});
+    expect(ds.sort).toEqual([{column: 'id', direction: 'desc'}]);
+    expect(ds.security.policies).toEqual(['region_rows', 'hide_amount']);
+    expect(ds.cache.refresh).toEqual({method: 'keyed', key: ['id'], incremental_column: 'updated_at',
+      triggers: [{kind: 'interval', seconds: 900}, {kind: 'event', event: 'ORDERS_CHANGED'}, {kind: 'manual'}]});
+    expect(ds.cache.max_size).toEqual({rows: 5000, on_limit: 'drop_oldest'});
+    expect(ds.cache.history).toEqual({snapshots: 2});
+    expect(ds.limit).toBe(1000);
+    expect(JSON.stringify(ds)).not.toMatch(/password|secret|token|host/i);
+  });
+
+  it('a live datasource has no cache and a local one has no remote connection', () => {
+    const live = emptyDatasourceState('c');
+    Object.assign(live, {name: 'v', mode: 'live', objectKind: 'view', objectName: 'open_orders'});
+    expect(datasourceFromState(live).cache).toBeUndefined();
+    const local = emptyDatasourceState('');
+    Object.assign(local, {name: 'groups', mode: 'local', writable: true,
+      columns: [{name: 'region', type: 'varchar(20)', use: false, redacted: false, primaryKey: true}]});
+    const ds = datasourceFromState(local);
+    expect(ds.connection_ref).toBeUndefined();
+    expect(ds.object).toBeUndefined();
+    expect(ds.columns).toEqual([{name: 'region', type: 'varchar(20)', redacted: false, primary_key: true}]);
+    expect(ds.writable).toBe(true);
+  });
+
+  it('as user carries only the account reference', () => {
+    const s = emptyDatasourceState('c');
+    Object.assign(s, {name: 'x', objectName: 't', identity: 'as_user', accountRef: ' svc-reporting '});
+    const ds = datasourceFromState(s);
+    expect(ds.identity).toBe('as_user');
+    expect(ds.account_ref).toBe('svc-reporting');
+  });
+
+  it('round-trips a saved datasource through the dialog state', () => {
+    const saved = {name: 'orders', mode: 'cached', connection_ref: '18:main', object: {kind: 'table', name: 'public.orders'},
+      columns: [{name: 'id', type: 'integer', primary_key: true}], filter: {all: [{column: 'a', op: 'gt', value: 5}]},
+      sort: [], limit: 10, identity: 'current_user', security: {policies: []}, writable: false,
+      cache: {share: 'private', refresh: {method: 'replace', key: [], incremental_column: null, triggers: [{kind: 'manual'}]},
+        retention_days: 30, max_size: {rows: 100, on_limit: 'stop'}, history: {snapshots: 1}, failure: {retries: 2, backoff_seconds: 60, alert_after: 2},
+        schema_drift: 'adapt', protect: {encrypt: true}}};
+    const again = datasourceFromState(stateFromDatasource(saved));
+    expect(again.object).toEqual(saved.object);
+    expect(again.cache.retention_days).toBe(30);
+    expect(again.cache.schema_drift).toBe('adapt');
+    expect(again.cache.protect.encrypt).toBe(true);
+    expect(again.filter).toEqual({all: [{column: 'a', op: 'gt', value: 5}]});
+  });
+
+  it('describes triggers and caches for people', () => {
+    expect(triggerLabel({kind: 'interval', seconds: 900})).toBe('every 900 seconds');
+    expect(triggerLabel({kind: 'schedule', cron: '0 6 * * 1-5', time_zone: 'America/Toronto'})).toBe('0 6 * * 1-5 (America/Toronto)');
+    expect(cacheSummary({mode: 'live'})).toBe('queried on use');
+    expect(cacheSummary({mode: 'cached', state: 'current', num_rows: 4})).toBe('current · 4 rows');
+    expect(cacheSummary({mode: 'cached', state: 'current', stale: true, num_rows: 4})).toBe('stale · 4 rows');
+  });
+
+  it('keeps the user\'s choices when the remote columns are read again', () => {
+    const first = columnsFromCatalog([{name: 'a', type: 'int', primary_key: true}, {name: 'b', type: 'text'}]);
+    first[1].use = false;
+    first[0].redacted = true;
+    const next = columnsFromCatalog([{name: 'a', type: 'int', primary_key: true}, {name: 'b', type: 'text'}, {name: 'c', type: 'int'}], first);
+    expect(next.map((c) => [c.name, c.use, c.redacted])).toEqual([['a', true, true], ['b', false, false], ['c', true, false]]);
+  });
+});

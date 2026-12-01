@@ -172,6 +172,36 @@ export const CANONICAL_APPLICATION_SURFACES = Object.freeze({
       },
     ],
   },
+  'bi-jobs': {
+    menuName: 'design',
+    menuLabel: 'Analytics',
+    menuIndex: 31,
+    defaultMenuActions: ['bi-jobs.new_job', 'bi-jobs.connections', 'bi-jobs.new_datasource'],
+    defaultTabs: [
+      {
+        id: 'bi-jobs-job',
+        label: 'Job',
+        groups: [
+          {id: 'job', label: 'Job', actions: ['bi-jobs.new_job', 'bi-jobs.refresh_jobs', 'bi-jobs.delete_job']},
+          {id: 'status', label: 'Status', actions: ['bi-jobs.status']},
+        ],
+      },
+      {
+        id: 'bi-jobs-connections',
+        label: 'Connections',
+        groups: [{id: 'connections', label: 'Connections', actions: ['bi-jobs.connections']}],
+      },
+      {
+        id: 'bi-jobs-datasources',
+        label: 'DataSources',
+        groups: [
+          {id: 'datasource', label: 'DataSource', actions: [
+            'bi-jobs.new_datasource', 'bi-jobs.edit_datasource', 'bi-jobs.remove_datasource', 'bi-jobs.show_rows']},
+          {id: 'cache', label: 'Cache', actions: ['bi-jobs.refresh_data']},
+        ],
+      },
+    ],
+  },
   'screen-mesh-designer': {
     menuName: 'design',
     menuLabel: 'Wireframe',

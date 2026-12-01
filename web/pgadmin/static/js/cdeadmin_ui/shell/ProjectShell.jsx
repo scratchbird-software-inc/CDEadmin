@@ -160,6 +160,15 @@ export const DEFAULT_PROJECT_APPLICATIONS = Object.freeze([
     defaultLeftOpen: false,
   }),
   Object.freeze({
+    id: 'bi-jobs',
+    label: 'BI Jobs',
+    iconKey: 'tool.bi',
+    supportsLeftDrawer: false,
+    supportsRightDrawer: false,
+    supportsTabbedIconBar: true,
+    defaultLeftOpen: false,
+  }),
+  Object.freeze({
     id: 'screen-mesh-designer',
     label: 'Screen Mesh Designer',
     iconKey: 'tool.screen-mesh',

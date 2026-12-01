@@ -1,0 +1,184 @@
+/////////////////////////////////////////////////////////////
+//
+// CDEadmin - Multi-engine Database Administration
+//
+// Copyright (C) 2013 - 2026, The pgAdmin Development Team
+// This software is released under the PostgreSQL Licence
+//
+//////////////////////////////////////////////////////////////
+
+/*
+ * Pure helpers for the BI job screens (docs/BI_JOB_MODEL.md): labels, the shape of a datasource in the dialog, and its
+ * conversion to and from the API form. No React and no network. A datasource never carries a credential: it names a
+ * connection reference and an identity choice.
+ */
+
+import gettext from 'sources/gettext';
+
+export const JOB_TYPES = [
+  {id: 'private_local', label: gettext('Private local'), available: true},
+  {id: 'private_common', label: gettext('Private common'), available: false},
+  {id: 'private_shared', label: gettext('Private shared'), available: false},
+  {id: 'public_common', label: gettext('Public common'), available: false},
+];
+
+export const JOB_STATUSES = ['WIP', 'DRAFT', 'PENDING', 'APPROVED'];
+export const MODES = [
+  {value: 'live', label: gettext('Live: query the remote engine on use')},
+  {value: 'cached', label: gettext('Cached: copy into the local BI database')},
+  {value: 'local', label: gettext('Local: a table kept only here, editable')},
+];
+export const OBJECT_KINDS = [
+  {value: 'table', label: gettext('Table')},
+  {value: 'view', label: gettext('View')},
+  {value: 'procedure', label: gettext('Selectable procedure')},
+];
+export const FILTER_OPS = [
+  {value: 'eq', label: '='}, {value: 'ne', label: '<>'}, {value: 'gt', label: '>'}, {value: 'gte', label: '>='},
+  {value: 'lt', label: '<'}, {value: 'lte', label: '<='}, {value: 'like', label: 'LIKE'}, {value: 'in', label: 'IN'},
+  {value: 'is_null', label: 'IS NULL'}, {value: 'not_null', label: 'IS NOT NULL'},
+];
+export const TRIGGER_KINDS = [
+  {value: 'interval', label: gettext('Interval')},
+  {value: 'schedule', label: gettext('Schedule')},
+  {value: 'event', label: gettext('Server event')},
+  {value: 'kafka', label: gettext('Kafka topic (beta)')},
+  {value: 'manual', label: gettext('Manual')},
+];
+
+/** A connection reference the job stores: server and database target, never a host or a credential. */
+export function connectionRefFor(entry) {
+  return `${entry.serverId}:${entry.databaseTargetId || 'main'}`;
+}
+
+export function statusTone(status) {
+  return {WIP: 'neutral', DRAFT: 'warning', PENDING: 'warning', APPROVED: 'success'}[status] || 'neutral';
+}
+
+const toInt = (value) => {
+  const n = parseInt(value, 10);
+  return Number.isFinite(n) && n > 0 ? n : null;
+};
+
+/** The dialog's starting state for a new datasource on a connection. */
+export function emptyDatasourceState(connectionRef = '') {
+  return {
+    name: '', mode: 'cached', connectionRef, objectKind: 'table', objectName: '', columns: [],
+    filter: [], sort: [], limit: '', identity: 'current_user', accountRef: '', policies: '',
+    cache: {
+      share: 'private', retentionDays: '', maxRows: '', onLimit: 'stop', snapshots: '0', stale: '', drift: 'stop',
+      method: 'replace', key: '', incremental: '', triggers: [{kind: 'manual'}], retries: '3', backoff: '300',
+      alertAfter: '3', encrypt: false, firstPull: '',
+    },
+    writable: false,
+  };
+}
+
+/** A saved datasource (API form) back to the dialog's state. */
+export function stateFromDatasource(ds) {
+  const base = emptyDatasourceState(ds.connection_ref || '');
+  const cache = ds.cache || {};
+  const refresh = cache.refresh || {};
+  return {
+    ...base, name: ds.name, mode: ds.mode, objectKind: ds.object?.kind || 'table', objectName: ds.object?.name || '',
+    columns: (ds.columns || []).map((c) => ({name: c.name, type: c.type || '', use: !c.hidden, redacted: !!c.redacted,
+      primaryKey: !!c.primary_key})),
+    filter: flattenFilter(ds.filter), sort: (ds.sort || []).map((s) => ({column: s.column, direction: s.direction})),
+    limit: ds.limit ? String(ds.limit) : '', identity: ds.identity || 'current_user', accountRef: ds.account_ref || '',
+    policies: ((ds.security || {}).policies || []).join(', '), writable: !!ds.writable,
+    cache: ds.mode === 'cached' ? {
+      ...base.cache, share: cache.share || 'private', retentionDays: cache.retention_days ? String(cache.retention_days) : '',
+      maxRows: cache.max_size?.rows ? String(cache.max_size.rows) : '', onLimit: cache.max_size?.on_limit || 'stop',
+      snapshots: String(cache.history?.snapshots || 0), stale: cache.stale_after_seconds ? String(cache.stale_after_seconds) : '',
+      drift: cache.schema_drift || 'stop', method: refresh.method || 'replace', key: (refresh.key || []).join(', '),
+      incremental: refresh.incremental_column || '', triggers: refresh.triggers?.length ? refresh.triggers : [{kind: 'manual'}],
+      retries: String(cache.failure?.retries ?? 3), backoff: String(cache.failure?.backoff_seconds ?? 300),
+      alertAfter: String(cache.failure?.alert_after ?? 3), encrypt: !!cache.protect?.encrypt,
+      firstPull: cache.first_pull_limit ? String(cache.first_pull_limit) : '',
+    } : base.cache,
+  };
+}
+
+function flattenFilter(filter) {
+  if (!filter) return [];
+  const list = filter.all || filter.any || [filter];
+  return list.filter((c) => c.column).map((c) => ({column: c.column, op: c.op, value: c.value === undefined ? '' : c.value}));
+}
+
+const splitList = (text) => String(text || '').split(',').map((s) => s.trim()).filter(Boolean);
+
+/** The dialog's state to the API form (docs/BI_JOB_MODEL.md section 5). */
+export function datasourceFromState(s) {
+  const ds = {name: s.name.trim(), mode: s.mode, identity: s.identity, security: {policies: splitList(s.policies)}};
+  if (s.identity === 'as_user') ds.account_ref = s.accountRef.trim();
+  ds.columns = s.columns.filter((c) => c.use || s.mode === 'local').map((c) => ({
+    name: c.name, type: c.type || undefined, redacted: !!c.redacted, primary_key: !!c.primaryKey}));
+  if (s.mode !== 'local') {
+    ds.connection_ref = s.connectionRef;
+    ds.object = {kind: s.objectKind, name: s.objectName.trim()};
+    const conds = s.filter.filter((c) => c.column).map((c) => ({column: c.column, op: c.op,
+      ...(c.op === 'is_null' || c.op === 'not_null' ? {} : {value: c.op === 'in' ? splitList(c.value) : c.value})}));
+    ds.filter = conds.length ? {all: conds} : null;
+    ds.sort = s.sort.filter((x) => x.column).map((x) => ({column: x.column, direction: x.direction}));
+    const limit = toInt(s.limit);
+    if (limit) ds.limit = limit;
+  }
+  if (s.mode === 'cached') {
+    const c = s.cache;
+    ds.writable = s.writable;
+    ds.cache = {
+      share: c.share,
+      refresh: {method: c.method, key: splitList(c.key), incremental_column: c.incremental.trim() || null,
+        triggers: c.triggers.map(cleanTrigger)},
+      retention_days: toInt(c.retentionDays),
+      max_size: {rows: toInt(c.maxRows), on_limit: c.onLimit},
+      history: {snapshots: parseInt(c.snapshots, 10) || 0},
+      failure: {retries: parseInt(c.retries, 10) || 0, backoff_seconds: parseInt(c.backoff, 10) || 0,
+        alert_after: parseInt(c.alertAfter, 10) || 0},
+      stale_after_seconds: toInt(c.stale), schema_drift: c.drift, protect: {encrypt: !!c.encrypt},
+      first_pull_limit: toInt(c.firstPull),
+    };
+  }
+  if (s.mode === 'local') ds.writable = s.writable;
+  return ds;
+}
+
+function cleanTrigger(t) {
+  const out = {kind: t.kind};
+  if (t.kind === 'interval') out.seconds = parseInt(t.seconds, 10) || 0;
+  if (t.kind === 'schedule') { out.cron = String(t.cron || '').trim(); out.time_zone = t.time_zone || 'UTC'; }
+  if (t.kind === 'event') out.event = String(t.event || '').trim();
+  if (t.kind === 'kafka') out.topic = String(t.topic || '').trim();
+  return out;
+}
+
+export function triggerLabel(t) {
+  if (t.kind === 'interval') return gettext('every %s seconds').replace('%s', t.seconds);
+  if (t.kind === 'schedule') return `${t.cron} (${t.time_zone || 'UTC'})`;
+  if (t.kind === 'event') return `${gettext('event')} ${t.event}`;
+  if (t.kind === 'kafka') return `${gettext('Kafka')} ${t.topic}`;
+  return gettext('manual');
+}
+
+/** One line for a datasource's cache: its state, size and age. */
+export function cacheSummary(row) {
+  if (!row || row.mode === 'live') return gettext('queried on use');
+  const state = row.stale ? gettext('stale') : (row.state || 'empty');
+  return `${state} · ${row.num_rows ?? 0} ${gettext('rows')}`;
+}
+
+/** Local mode lists its own columns; any other mode takes them from the remote object. */
+export function columnsFromCatalog(remote, previous = []) {
+  const known = new Map(previous.map((c) => [c.name, c]));
+  return remote.map((c) => ({name: c.name, type: c.type, primaryKey: !!c.primary_key,
+    use: known.has(c.name) ? known.get(c.name).use : true, redacted: known.get(c.name)?.redacted || false}));
+}
+
+/** Entries of the Data Navigator's connection registry, as the job's connection rows. */
+export function connectionRowFromEntry(entry, node = {}) {
+  return {
+    connection_ref: connectionRefFor(entry), server_id: Number(entry.serverId),
+    database_target_id: entry.databaseTargetId ? String(entry.databaseTargetId) : null,
+    label: entry.label, engine: entry.engine || '', account_name: node.username || '', database_name: node.db || '',
+  };
+}
