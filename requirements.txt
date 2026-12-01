@@ -77,6 +77,8 @@ pytz==2026.*
 # 2.0.x builds against PyO3 with a Python 3.13 maximum. Native Windows
 # CPython 3.14 requires the 3.x wheels; qualify terminal behavior on Windows.
 pywinpty==3.0.5; sys_platform=="win32"
+# Reads Apache Superset export bundles for the BI import (yaml.safe_load only; MIT, see NOTICE).
+PyYAML==6.0.3
 qrcode[pil]==8.*
 setuptools==84.*
 SQLAlchemy==2.*

@@ -184,6 +184,7 @@ export const CANONICAL_APPLICATION_SURFACES = Object.freeze({
         groups: [
           {id: 'job', label: 'Job', actions: ['bi-jobs.new_job', 'bi-jobs.refresh_jobs', 'bi-jobs.delete_job']},
           {id: 'status', label: 'Status', actions: ['bi-jobs.status']},
+          {id: 'import', label: 'Import', actions: ['bi-jobs.import_superset']},
         ],
       },
       {

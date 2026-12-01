@@ -69,3 +69,12 @@ MIT licence. The in-tree dialect in
 `web/pgadmin/cdeadmin/config_store/firebird_dialect.py` extends it. The MIT
 licence text and the package's AUTHORS file accompany the installed package and
 must be included in derived distributions.
+
+PyYAML notice
+=============
+
+The BI import of Apache Superset export bundles reads YAML with PyYAML 6.0.3
+(https://pyyaml.org), Copyright (c) 2017-2021 Ingy döt Net and 2006-2016 Kirill
+Simonov, distributed under the MIT licence. Only `yaml.safe_load` is used. The MIT
+licence text accompanies the installed package and must be included in derived
+distributions.

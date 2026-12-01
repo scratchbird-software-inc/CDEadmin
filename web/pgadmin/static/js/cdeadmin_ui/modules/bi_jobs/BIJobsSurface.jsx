@@ -33,6 +33,7 @@ import {JobStatusDialog} from './JobStatusDialog';
 import {DisplayDialog} from './DisplayDialog';
 import {DisplayView} from './DisplayView';
 import {DashboardDialog} from './DashboardDialog';
+import {ImportDialog} from './ImportDialog';
 import {filterChoices} from './jobModel';
 import {JOB_TYPES, buildNavigatorTree, cacheSummary, statusTone} from './jobModel';
 import {buildJobsTiB} from './jobsTib';
@@ -173,6 +174,7 @@ export function BIJobsSurface({client: supplied}) {
     newDisplay: () => setDialog({type: 'display', display: null}),
     editDisplay: () => display && setDialog({type: 'display', display}),
     removeDisplay: () => display && setDialog({type: 'remove_display'}),
+    importSuperset: () => setDialog({type: 'import'}),
     newDashboard: () => setDialog({type: 'dashboard', dashboard: null}),
     editDashboard: () => dashboard && setDialog({type: 'dashboard', dashboard}),
     removeDashboard: () => dashboard && setDialog({type: 'remove_dashboard'}),
@@ -366,6 +368,11 @@ export function BIJobsSurface({client: supplied}) {
       <DisplayDialog open={dialog?.type === 'display'} job={job} display={dialog?.display} busy={busy}
         error={dialog?.type === 'display' ? dialogError : ''} onClose={() => setDialog(null)}
         onSave={(d) => run(async () => { updated(await client.saveDisplay(job.job_id, d, job.version)); setSelectedDisplay(d.name); })} />
+
+      <ImportDialog open={dialog?.type === 'import'} job={job} busy={busy} error={dialog?.type === 'import' ? dialogError : ''}
+        onClose={() => setDialog(null)}
+        onCheck={async (file, ref) => { let r = null; await run(async () => { r = await client.importSuperset(job.job_id, file, ref, false); }, {close: false}); return r; }}
+        onImport={(file, ref) => run(async () => { const r = await client.importSuperset(job.job_id, file, ref, true); updated(r.job); })} />
 
       <DashboardDialog open={dialog?.type === 'dashboard'} job={job} dashboard={dialog?.dashboard} busy={busy}
         error={dialog?.type === 'dashboard' ? dialogError : ''} onClose={() => setDialog(null)}

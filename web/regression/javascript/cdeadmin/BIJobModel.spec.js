@@ -166,3 +166,20 @@ describe('BI job dashboards', () => {
     expect(dashboardColumns(job, ['a', 'b'])).toEqual(['status', 'n', 'owner']);
   });
 });
+
+describe('BI job import summary', () => {
+  const {summariseImport} = require('sources/cdeadmin_ui/modules/bi_jobs/jobModel');
+
+  it('groups the report by level and counts what would be imported', () => {
+    const r = summariseImport({counts: {datasources: 1, displays: 2, dashboards: 1}, report: [
+      {level: 'info', kind: 'database', name: 'd', message: 'm'}, {level: 'lost', kind: 'chart', name: 'c', message: 'x'},
+      {level: 'lost', kind: 'chart', name: 'c2', message: 'y'}]});
+    expect(r.total).toBe(4);
+    expect(r.groups.map((g) => [g.level, g.items.length])).toEqual([['lost', 2], ['info', 1]]);
+  });
+
+  it('reports an empty result as nothing to import', () => {
+    expect(summariseImport({counts: {}, report: []}).total).toBe(0);
+    expect(summariseImport(null).groups).toEqual([]);
+  });
+});

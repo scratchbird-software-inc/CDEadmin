@@ -238,3 +238,22 @@ def test_dashboards_are_stored_and_protect_their_displays(env):
         service.remove_display(user, jid, 'Orders')
     assert service.remove_dashboard(user, jid, 'Ops')['dashboards'] == []
     assert service.remove_display(user, jid, 'Orders')['displays'] == []
+
+
+def test_superset_import_applies_in_one_step_and_dry_run_changes_nothing(env):
+    from test_bi_superset_import import bundle
+    service, user, _, _ = env
+    job = ready(service, user)
+    jid = job['job_id']
+    ref = service.s.query(service.Conn).filter_by(job_id=jid).first().connection_ref
+    before = service.get(user, jid)
+    dry = service.import_superset(user, jid, bundle(), ref, apply=False)
+    assert dry['applied'] is False and dry['counts']['dashboards'] == 1 and dry['job'] is None
+    assert service.get(user, jid)['datasources'] == before['datasources']
+    done = service.import_superset(user, jid, bundle(), ref)
+    assert done['applied'] and [d['name'] for d in done['job']['dashboards']] == ['Ops board']
+    assert all(d.get('id') for d in done['job']['displays'])
+    again = service.import_superset(user, jid, bundle(), ref)                       # imports are additive; names stay distinct
+    assert [d['name'] for d in again['job']['dashboards']] == ['Ops board', 'Ops board_2']
+    with pytest.raises(BIJobError, match='job\'s connections'):
+        service.import_superset(user, jid, bundle(), 'not-a-connection')

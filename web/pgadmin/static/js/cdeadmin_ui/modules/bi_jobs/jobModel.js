@@ -267,3 +267,14 @@ export function dashboardColumns(job, displayNames) {
   (job?.datasources || []).filter((d) => sources.has(d.name)).forEach((d) => (d.columns || []).forEach((c) => { if (!names.includes(c.name)) names.push(c.name); }));
   return names;
 }
+
+/** The import result as a headline and the report lines grouped by level (not imported, left out, notes). */
+export function summariseImport(result) {
+  const counts = result?.counts || {};
+  const total = (counts.datasources || 0) + (counts.displays || 0) + (counts.dashboards || 0);
+  const groups = ['lost', 'skipped', 'info']
+    .map((level) => ({level, items: (result?.report || []).filter((r) => r.level === level)}))
+    .filter((g) => g.items.length);
+  const text = `${counts.datasources || 0} ${gettext('datasources')}, ${counts.displays || 0} ${gettext('displays')}, ${counts.dashboards || 0} ${gettext('dashboards')}`;
+  return {total, groups, text};
+}

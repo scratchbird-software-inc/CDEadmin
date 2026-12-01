@@ -255,6 +255,27 @@ class BIJobService:
         self.s.commit()
         return self._public(row)
 
+    def import_superset(self, user_id, job_id, data: bytes, connection_ref: str, *, apply: bool = True, expected_version=None) -> dict:
+        """Import a Superset export bundle into the job; ``apply=False`` returns the plan and loss report without changing the job."""
+        from .superset_import import plan_import, read_bundle
+        row = self._editable(user_id, job_id, expected_version)
+        refs = {c.connection_ref for c in self.s.query(self.Conn).filter_by(job_id=job_id).all()}
+        if connection_ref not in refs:
+            raise BIJobError('choose one of the job\'s connections for the imported datasources', path='connection_ref')
+        model = json.loads(row.model_json or '{}')
+        existing = {key: [x['name'] for x in model.get(key, [])] for key in ('datasources', 'displays', 'dashboards')}
+        plan = plan_import(read_bundle(data), connection_ref, existing)
+        counts = {k: len(plan[k]) for k in ('datasources', 'displays', 'dashboards')}
+        if apply:
+            for key in ('datasources', 'displays', 'dashboards'):
+                for item in plan[key]:
+                    if key != 'datasources':
+                        item['id'] = item.get('id') or str(uuid.uuid4())
+                model[key] = model.get(key, []) + plan[key]
+            self._save_model(row, model)
+            self.s.commit()
+        return {'applied': apply, 'counts': counts, 'report': plan['report'], 'job': self._public(row) if apply else None}
+
     def set_run_as(self, user_id, job_id, mode, account_ref=None, *, expected_version=None) -> dict:
         row = self._editable(user_id, job_id, expected_version)
         if mode not in RUN_AS:

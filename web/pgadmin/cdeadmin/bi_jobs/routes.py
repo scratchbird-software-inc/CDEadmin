@@ -222,6 +222,21 @@ def init_app(app) -> None:
             return {'values': values}
         return respond(go)
 
+    @route('/<job_id>/import/superset', methods=['POST'])
+    def import_superset(job_id):
+        """Import an Apache Superset export ZIP (multipart field ``bundle``, form fields ``connection_ref`` and ``apply``)."""
+        def go():
+            from .superset_import import MAX_TOTAL_BYTES
+            upload = request.files.get('bundle')
+            if upload is None:
+                raise BIJobError('attach the Superset export ZIP', path='bundle')
+            data = upload.stream.read(MAX_TOTAL_BYTES + 1)
+            if len(data) > MAX_TOTAL_BYTES:
+                raise BIJobError('the file is too large to import', path='bundle')
+            return service().import_superset(uid(), job_id, data, request.form.get('connection_ref') or '',
+                                             apply=request.form.get('apply', '1') != '0')
+        return respond(go)
+
     @route('/<job_id>/run-as', methods=['PUT'])
     def run_as(job_id):
         b = body()
