@@ -72,6 +72,9 @@ export function buildJobsTiB({pfx, state: s, handlers: h}) {
   const convertLegacy = reg('convert_legacy', 'tib.import_data', gettext('Convert earlier BI designs'), () => h.convertLegacy(),
     {enabled: editable && s.hasConnection, hint: gettext('Copy the questions and dashboards of the earlier BI module into this job')});
 
+  const newJoin = reg('new_join', 'tib.new', gettext('Join builder'), () => h.newJoin(),
+    {enabled: editable && s.joinable, hint: gettext('Join cached datasources on the local cache')});
+
   const ribbonTabs = [
     {
       id: `${pfx}.tab.job`,
@@ -92,7 +95,7 @@ export function buildJobsTiB({pfx, state: s, handlers: h}) {
       label: gettext('DataSources'),
       groups: [
         {id: 'datasource', label: gettext('DataSource'), controls: [
-          {id: newDatasource, actionId: newDatasource, size: 'large'}, editDatasource, removeDatasource, showRows]},
+          {id: newDatasource, actionId: newDatasource, size: 'large'}, newJoin, editDatasource, removeDatasource, showRows]},
         {id: 'cache', label: gettext('Cache'), controls: [{id: refreshData, actionId: refreshData, size: 'large'}]},
       ],
     },

@@ -31,6 +31,7 @@ import json
 from typing import Any, Callable, Iterable, Mapping, Protocol
 
 from .errors import BIJobError
+from .join_engine import build_join_sql, right_key_sql
 from .local_store import LocalBiStore, quote, utcnow
 from .type_map import TypeChoiceNeeded, plan_columns
 
@@ -474,6 +475,58 @@ class CacheEngine:
         out_rows = [[r.get(n) for n in names] + [tuple(r.get(k) for k in key_cols) in edited] for r in rows]
         return {'columns': names + ['_locally_edited'], 'rows': out_rows, 'state': cat['state'], 'locally_edited': len(edited),
                 'stale': _is_stale(cat, ds, self.clock()), 'last_success_at': cat.get('last_success_at')}
+
+    # ---- joins ------------------------------------------------------------------------------------------------------
+    def read_joined(self, job_id: str, ds: Mapping, sources: Mapping[str, Mapping], *, limit: int | None = None) -> dict:
+        """Rows of a joined datasource, computed in the local BI database over the cached copies of its inputs (FirebirdSQL).
+
+        Inputs with row or column security, and hidden or redacted columns, are refused rather than joined around; local edits of an
+        input are not part of the join and are reported, as are repeated join keys that would multiply rows.
+        """
+        derived = ds['derived']
+        cats: dict[str, dict] = {}
+        for name in derived['inputs']:
+            src = sources.get(name)
+            if src is None or src.get('mode') not in ('cached', 'local'):
+                raise BIJobError(f'join input {name} must be a cached or local datasource', path=ds['name'])
+            if (src.get('security') or {}).get('policies'):
+                raise BIJobError(f'datasource {name} has row or column security and cannot be joined yet', path=ds['name'])
+            cats[name] = self.ensure_local(job_id, src) if src['mode'] == 'local' else self.ensure(job_id, src)
+        for c in derived['select']:
+            col = next((x for x in sources[c['source']].get('columns', []) if x['name'] == c['column']), None)
+            if col is not None and (col.get('hidden') or col.get('redacted')):
+                raise BIJobError(f'column {c["column"]} of {c["source"]} is hidden or redacted and cannot be an output column', path=ds['name'])
+        names = [c['as'] for c in derived['select']]
+        empty = [n for n, cat in cats.items() if not cat.get('table_name')]
+        if empty:
+            return {'columns': names + ['_locally_edited'], 'rows': [], 'state': 'empty', 'stale': False, 'locally_edited': 0,
+                    'warnings': [{'kind': 'empty', 'source': n, 'message': f'datasource {n} has no data yet; refresh it'} for n in empty]}
+        schema = {n: [c['name'] for c in json.loads(cat['schema_json'])] for n, cat in cats.items()}
+        table = {n: cat['table_name'] for n, cat in cats.items()}
+        sql = build_join_sql(derived, schema.__getitem__, table.__getitem__, limit=limit)
+        warnings: list[dict] = []
+        for n, cat in cats.items():
+            edits = self._edit_count(cat['cache_id'])
+            if edits:
+                warnings.append({'kind': 'local_edits', 'source': n, 'message': f'{edits} local edit(s) of {n} are not included in the join'})
+        conn = self.store.connect()
+        try:
+            for j in derived['joins']:
+                repeated = int(conn.execute(right_key_sql(j, schema.__getitem__, table.__getitem__)).fetchone()[0])
+                if repeated and j['cardinality'] != 'many_to_many' and j['cardinality'] != 'one_to_many':
+                    declared = j['cardinality'] != 'undeclared'
+                    warnings.append({'kind': 'fan_out', 'source': j['source'], 'message': (
+                        f'{repeated} key value(s) of {j["source"]} occur more than once, so rows of the left side repeat'
+                        + (f' (declared {j["cardinality"].replace("_to_", " to ")})' if declared else ''))})
+            rows = [[_plain_value(r[n]) for n in names] + [False] for r in conn.execute(sql).fetchall()]
+        finally:
+            conn.close()
+        stale = any(_is_stale(cat, sources[n], self.clock()) for n, cat in cats.items())
+        state = next((cat['state'] for cat in cats.values() if cat['state'] != 'current'), 'current')
+        if stale:
+            warnings.append({'kind': 'stale', 'source': '', 'message': 'at least one input is stale'})
+        return {'columns': names + ['_locally_edited'], 'rows': rows, 'state': state, 'stale': stale, 'locally_edited': 0, 'warnings': warnings,
+                'sql': sql}
 
     # ---- removal ----------------------------------------------------------------------------------------------------
     def purge(self, job_id: str, ds: Mapping) -> None:

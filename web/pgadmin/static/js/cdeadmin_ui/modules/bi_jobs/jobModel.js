@@ -169,6 +169,11 @@ export function triggerLabel(t) {
 
 /** One line for a datasource's cache: its state, size and age. */
 export function cacheSummary(row) {
+  if (row?.mode === 'joined') {
+    const inputs = row.inputs || [];
+    const bad = inputs.find((i) => i.stale || (i.state && i.state !== 'current'));
+    return `${gettext('computed on use')} · ${bad ? `${bad.name}: ${bad.stale ? gettext('stale') : bad.state}` : gettext('inputs current')}`;
+  }
   if (!row || row.mode === 'live') return gettext('queried on use');
   const state = row.stale ? gettext('stale') : (row.state || 'empty');
   return `${state} · ${row.num_rows ?? 0} ${gettext('rows')}`;
@@ -299,4 +304,53 @@ export function projectChoices(list) {
     const value = p.project_key || p.project_id || p.key || p.id;
     return {value, label: p.name || p.title || value};
   }).filter((p) => p.value);
+}
+
+export const JOIN_TYPES = [
+  {value: 'inner', label: gettext('Inner (matching rows only)')}, {value: 'left', label: gettext('Left (all rows of the left side)')},
+  {value: 'right', label: gettext('Right (all rows of the right side)')}, {value: 'full', label: gettext('Full (all rows of both)')},
+];
+
+export const CARDINALITIES = [
+  {value: 'undeclared', label: gettext('Not declared')}, {value: 'many_to_one', label: gettext('Many to one (safe)')},
+  {value: 'one_to_one', label: gettext('One to one')}, {value: 'one_to_many', label: gettext('One to many (repeats left rows)')},
+  {value: 'many_to_many', label: gettext('Many to many (repeats rows)')},
+];
+
+/** The datasources a join can read: cached or local ones that list their columns. */
+export function joinInputs(job) {
+  return (job?.datasources || []).filter((d) => (d.mode === 'cached' || d.mode === 'local') && (d.columns || []).length);
+}
+
+/** Output column choices for a left and a right datasource; a column name used twice is prefixed by its datasource. */
+export function joinOutputs(left, right) {
+  const all = [left, right].filter(Boolean).flatMap((d) => (d.columns || []).filter((c) => !c.hidden && !c.redacted).map((c) => ({source: d.name, column: c.name})));
+  const count = {};
+  all.forEach((o) => { count[o.column] = (count[o.column] || 0) + 1; });
+  return all.map((o) => ({...o, as: count[o.column] > 1 ? `${o.source}_${o.column}` : o.column, on: true}));
+}
+
+/** The join dialog state as a datasource definition (one join of a right datasource to a left one). */
+export function joinFromState(s) {
+  return {name: s.name.trim(), description: (s.description || '').trim(), mode: 'joined', derived: {
+    kind: 'join', base: s.left,
+    joins: [{source: s.right, type: s.type, cardinality: s.cardinality,
+      on: (s.pairs || []).filter((p) => p.left && p.right).map((p) => ({left: {source: s.left, column: p.left}, right: {source: s.right, column: p.right}}))}],
+    select: (s.outputs || []).filter((o) => o.on).map((o) => ({source: o.source, column: o.column, as: o.as || o.column})),
+  }};
+}
+
+export function stateFromJoin(ds, job) {
+  const inputs = joinInputs(job);
+  if (!ds) {
+    const [left, right] = inputs;
+    return {name: '', description: '', left: left?.name || '', right: right?.name || '', type: 'left', cardinality: 'undeclared',
+      pairs: [{left: '', right: ''}], outputs: joinOutputs(left, right)};
+  }
+  const j = ds.derived.joins[0];
+  const chosen = new Map(ds.derived.select.map((c) => [`${c.source}.${c.column}`, c.as]));
+  const outputs = joinOutputs(inputs.find((d) => d.name === ds.derived.base), inputs.find((d) => d.name === j.source))
+    .map((o) => ({...o, on: chosen.has(`${o.source}.${o.column}`), as: chosen.get(`${o.source}.${o.column}`) || o.as}));
+  return {name: ds.name, description: ds.description || '', left: ds.derived.base, right: j.source, type: j.type, cardinality: j.cardinality,
+    pairs: j.on.map((c) => ({left: c.left.column, right: c.right.column})), outputs};
 }

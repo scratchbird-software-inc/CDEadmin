@@ -211,3 +211,44 @@ describe('BI job conversion project choices', () => {
     expect(projectChoices(null)).toEqual([]);
   });
 });
+
+describe('BI job join builder model', () => {
+  const {joinInputs, joinOutputs, joinFromState, stateFromJoin, cacheSummary} = require('sources/cdeadmin_ui/modules/bi_jobs/jobModel');
+  const orders = {name: 'orders', mode: 'cached', columns: [{name: 'region'}, {name: 'amount'}, {name: 'secret', hidden: true}]};
+  const targets = {name: 'targets', mode: 'local', columns: [{name: 'region'}, {name: 'target'}]};
+  const live = {name: 'lookup', mode: 'live', columns: [{name: 'a'}]};
+  const bare = {name: 'bare', mode: 'cached', columns: []};
+  const job = {datasources: [orders, targets, live, bare]};
+
+  it('offers only cached or local datasources that list their columns', () => {
+    expect(joinInputs(job).map((d) => d.name)).toEqual(['orders', 'targets']);
+  });
+
+  it('proposes output columns, skipping hidden ones and prefixing a name used twice', () => {
+    expect(joinOutputs(orders, targets).map((o) => o.as)).toEqual(['orders_region', 'amount', 'targets_region', 'target']);
+    expect(joinOutputs(orders, null).map((o) => o.column)).toEqual(['region', 'amount']);
+  });
+
+  it('builds the datasource definition from complete conditions and chosen outputs only', () => {
+    const s = {...stateFromJoin(null, job), name: ' orders_vs_targets ', pairs: [{left: 'region', right: 'region'}, {left: '', right: ''}]};
+    s.outputs = s.outputs.map((o) => ({...o, on: o.column !== 'amount'}));
+    const def = joinFromState(s);
+    expect(def.mode).toBe('joined');
+    expect(def.name).toBe('orders_vs_targets');
+    expect(def.derived.joins).toEqual([{source: 'targets', type: 'left', cardinality: 'undeclared',
+      on: [{left: {source: 'orders', column: 'region'}, right: {source: 'targets', column: 'region'}}]}]);
+    expect(def.derived.select.map((c) => c.as)).toEqual(['orders_region', 'targets_region', 'target']);
+  });
+
+  it('reads a saved join back into the dialog state', () => {
+    const def = joinFromState({...stateFromJoin(null, job), name: 'j', pairs: [{left: 'region', right: 'region'}], type: 'inner', cardinality: 'many_to_one'});
+    const back = stateFromJoin({...def, derived: {...def.derived, inputs: ['orders', 'targets']}}, job);
+    expect(back).toMatchObject({name: 'j', left: 'orders', right: 'targets', type: 'inner', cardinality: 'many_to_one', pairs: [{left: 'region', right: 'region'}]});
+    expect(back.outputs.every((o) => o.on)).toBe(true);
+  });
+
+  it('summarises a joined datasource by the state of its inputs', () => {
+    expect(cacheSummary({mode: 'joined', inputs: [{name: 'a', state: 'current'}, {name: 'b', state: 'current'}]})).toMatch(/inputs current/);
+    expect(cacheSummary({mode: 'joined', inputs: [{name: 'a', state: 'current'}, {name: 'b', state: 'current', stale: true}]})).toMatch(/b: stale/);
+  });
+});

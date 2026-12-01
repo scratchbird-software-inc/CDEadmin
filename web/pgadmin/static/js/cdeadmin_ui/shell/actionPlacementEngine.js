@@ -197,7 +197,7 @@ export const CANONICAL_APPLICATION_SURFACES = Object.freeze({
         label: 'DataSources',
         groups: [
           {id: 'datasource', label: 'DataSource', actions: [
-            'bi-jobs.new_datasource', 'bi-jobs.edit_datasource', 'bi-jobs.remove_datasource', 'bi-jobs.show_rows']},
+            'bi-jobs.new_datasource', 'bi-jobs.new_join', 'bi-jobs.edit_datasource', 'bi-jobs.remove_datasource', 'bi-jobs.show_rows']},
           {id: 'cache', label: 'Cache', actions: ['bi-jobs.refresh_data']},
         ],
       },

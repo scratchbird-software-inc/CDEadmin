@@ -182,16 +182,66 @@ class BIJobService:
 
     def set_datasource(self, user_id, job_id, raw: Mapping, *, expected_version=None) -> dict:
         row = self._editable(user_id, job_id, expected_version)
-        ds = normalize_datasource(raw)
+        model = json.loads(row.model_json or '{}')
+        ds = self._resolve_join(model, raw)
         refs = {c.connection_ref for c in self.s.query(self.Conn).filter_by(job_id=job_id).all()}
         if ds.get('connection_ref') and ds['connection_ref'] not in refs:
             raise BIJobError('choose one of the job\'s connections first', path='datasource.connection_ref')
-        model = json.loads(row.model_json or '{}')
         others = [d for d in model.get('datasources', []) if d['name'] != ds['name']]
         model['datasources'] = others + [ds]
         self._save_model(row, model)
         self.s.commit()
         return self._public(row)
+
+    def _resolve_join(self, model: dict, raw: Mapping) -> dict:
+        """Normalise a datasource; a joined one is also checked against the job's other datasources and given its column types."""
+        ds = normalize_datasource(raw)
+        if ds['mode'] != 'joined':
+            return ds
+        sources = {d['name']: d for d in model.get('datasources', []) if d['name'] != ds['name']}
+        d = ds['derived']
+        for name in d['inputs']:
+            src = sources.get(name)
+            if src is None:
+                raise BIJobError(f'datasource {name} is not in this job', path=f'datasource.derived.{name}')
+            if src['mode'] == 'live':
+                raise BIJobError(f'{name} is live: a join across connections runs on the local cache, so every input must be cached', path=name)
+            if src['mode'] == 'joined':
+                raise BIJobError(f'{name} is itself a join; join its inputs instead', path=name)
+            if (src.get('security') or {}).get('policies'):
+                raise BIJobError(f'{name} has row or column security and cannot be joined yet', path=name)
+            if not src.get('columns'):
+                raise BIJobError(f'{name} has no column list yet; refresh it or choose its columns first', path=name)
+
+        def column(side):
+            found = next((c for c in sources[side['source']]['columns'] if c['name'] == side['column']), None)
+            if found is None:
+                raise BIJobError(f'column {side["column"]} is not in datasource {side["source"]}', path=f'{side["source"]}.{side["column"]}')
+            return found
+
+        for j in d['joins']:
+            for c in j['on']:
+                column(c['left'])
+                column(c['right'])
+        typed = []
+        for c in d['select']:
+            found = column(c)
+            if found.get('hidden') or found.get('redacted'):
+                raise BIJobError(f'column {c["column"]} of {c["source"]} is hidden or redacted and cannot be an output column', path=c['as'])
+            typed.append({'name': c['as'], 'type': found.get('type') or '', 'hidden': False, 'redacted': False, 'nullable': True, 'primary_key': False})
+        ds['columns'] = typed
+        return ds
+
+    def preview_join(self, user_id, job_id, raw: Mapping) -> dict:
+        """The FirebirdSQL a join definition runs, and its output columns, without saving it."""
+        from .join_engine import build_join_sql
+        row = self._row(user_id, job_id)
+        model = json.loads(row.model_json or '{}')
+        ds = self._resolve_join(model, dict(raw, mode='joined'))
+        sources = {d['name']: d for d in model.get('datasources', [])}
+        schema = lambda name: [c['name'] for c in sources[name]['columns']]      # noqa: E731
+        return {'sql': build_join_sql(ds['derived'], schema, lambda name: name, readable=True), 'columns': ds['columns'],
+                'derived': ds['derived']}
 
     def remove_datasource(self, user_id, job_id, name, *, expected_version=None) -> dict:
         row = self._editable(user_id, job_id, expected_version)
@@ -199,6 +249,9 @@ class BIJobService:
         used = [d['name'] for d in model.get('displays', []) if name in (d.get('datasources') or [])]
         if used:
             raise BIJobError(f'displays still use it: {", ".join(used)}', path=name)
+        joined = [d['name'] for d in model.get('datasources', []) if name in (d.get('derived') or {}).get('inputs', []) and d['name'] != name]
+        if joined:
+            raise BIJobError(f'joined datasources still use it: {", ".join(joined)}', path=name)
         gone = [d for d in model.get('datasources', []) if d['name'] == name]
         model['datasources'] = [d for d in model.get('datasources', []) if d['name'] != name]
         self._save_model(row, model)

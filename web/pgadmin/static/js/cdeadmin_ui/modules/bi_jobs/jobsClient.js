@@ -96,6 +96,11 @@ export class BIJobsClient {
     return call(() => this.api.post(`${ROOT}/${seg(jobId)}/import/${seg(source)}`, form, {headers: {'Content-Type': 'multipart/form-data'}}));
   }
 
+  /** The FirebirdSQL and output columns of a join definition, checked against the job; nothing is saved. */
+  joinSql(jobId, datasource) {
+    return call(() => this.api.post(`${ROOT}/${seg(jobId)}/joins/sql`, {datasource}));
+  }
+
   /** Converts a project's earlier BI questions and dashboards into the job (or, with apply false, only checks). */
   convertLegacy(jobId, projectId, connectionRef, apply = true) {
     return call(() => this.api.post(`${ROOT}/${seg(jobId)}/convert/legacy`, {project_id: projectId, connection_ref: connectionRef, apply}));

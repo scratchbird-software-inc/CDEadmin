@@ -185,10 +185,7 @@ def init_app(app) -> None:
                 raise JobNotFound('display not found', path=name)
             ds = datasource(j, display['datasources'][0])
             limit = display.get('row_limit', MAX_ROWS)
-            if ds['mode'] == 'live':
-                data = remote(j, ds, 'bi_job_preview', {'limit': min(limit, 200)})
-            else:
-                data = engine().read(job_id, ds, limit=limit)
+            data = read_rows(j, ds, limit)
             try:
                 chosen = json.loads(request.args.get('filters') or '{}')
             except ValueError:
@@ -216,7 +213,7 @@ def init_app(app) -> None:
             values = {f['column']: [] for f in board['filters']}
             for source in used:
                 ds = datasource(j, source)
-                data = remote(j, ds, 'bi_job_preview', {'limit': 200}) if ds['mode'] == 'live' else engine().read(job_id, ds, limit=MAX_ROWS)
+                data = read_rows(j, ds, MAX_ROWS)
                 for column, found in distinct_values(list(values), data['columns'], data['rows']).items():
                     values[column] = sorted(set(values[column]) | set(found))[:200]
             return {'values': values}
@@ -307,6 +304,15 @@ def init_app(app) -> None:
                                                       'values': b.get('values')}))
 
     # ---- caches -----------------------------------------------------------------------------------------------------
+    def read_rows(j, ds, limit):
+        """Rows of a datasource of the job: queried live, joined locally, or read from its cache."""
+        if ds['mode'] == 'live':
+            return remote(j, ds, 'bi_job_preview', {'limit': min(limit, 200)})
+        if ds['mode'] == 'joined':
+            sources = {d['name']: d for d in j['datasources']}
+            return engine().read_joined(j['job_id'], ds, sources, limit=limit)
+        return engine().read(j['job_id'], ds, limit=limit)
+
     def legacy_designs(project_id):
         from pgadmin.cdeadmin.design_store.service import store_for_app as design_store_for_app
         from .legacy_read import read_legacy_designs
@@ -314,6 +320,12 @@ def init_app(app) -> None:
 
     def engine():
         return CacheEngine(store_for_app(current_app))
+
+    @route('/<job_id>/joins/sql', methods=['POST'])
+    def join_sql(job_id):
+        """The FirebirdSQL and output columns of a join definition, checked against the job's datasources; nothing is saved."""
+        b = body()
+        return respond(lambda: service().preview_join(uid(), job_id, b.get('datasource') or {}))
 
     @route('/<job_id>/datasources/<name>/cache', methods=['GET'])
     def cache_status(job_id, name):
@@ -323,6 +335,10 @@ def init_app(app) -> None:
             if ds['mode'] == 'live':
                 return {'mode': 'live'}
             e = engine()
+            if ds['mode'] == 'joined':
+                by = {d['name']: d for d in j['datasources']}
+                inputs = [dict(e.status(job_id, by[n]), name=n) for n in ds['derived']['inputs'] if by.get(n, {}).get('mode') in ('cached', 'local')]
+                return {'mode': 'joined', 'inputs': [{k: i.get(k) for k in ('name', 'state', 'stale', 'last_success_at', 'num_rows')} for i in inputs]}
             row = e.status(job_id, ds)
             row['log'] = e.log(row['cache_id'], 20)
             row['snapshots'] = e.snapshots(row['cache_id'])
@@ -346,9 +362,7 @@ def init_app(app) -> None:
         def go():
             j = service().get(uid(), job_id)
             ds = datasource(j, name)
-            if ds['mode'] == 'live':
-                return remote(j, ds, 'bi_job_preview', {'limit': request.args.get('limit', 50, type=int)})
-            return engine().read(job_id, ds, limit=request.args.get('limit', 200, type=int))
+            return read_rows(j, ds, request.args.get('limit', 50 if ds['mode'] == 'live' else 200, type=int))
         return respond(go)
 
     @route('/<job_id>/datasources/<name>/write', methods=['POST'])

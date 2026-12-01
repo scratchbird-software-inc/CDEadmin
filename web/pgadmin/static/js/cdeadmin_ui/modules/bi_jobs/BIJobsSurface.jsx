@@ -36,8 +36,9 @@ import {DashboardDialog} from './DashboardDialog';
 import {ImportDialog} from './ImportDialog';
 import {ExportDialog} from './ExportDialog';
 import {ConvertDialog} from './ConvertDialog';
+import {JoinDialog} from './JoinDialog';
 import {ProjectAssetClient} from '../../projects/ProjectAssetClient';
-import {downloadBundle, projectChoices} from './jobModel';
+import {downloadBundle, joinInputs, projectChoices} from './jobModel';
 import {filterChoices} from './jobModel';
 import {JOB_TYPES, buildNavigatorTree, cacheSummary, statusTone} from './jobModel';
 import {buildJobsTiB} from './jobsTib';
@@ -172,7 +173,8 @@ export function BIJobsSurface({client: supplied}) {
     status: () => job && setDialog({type: 'status'}),
     chooseConnections: () => setDialog({type: 'connections'}),
     newDatasource: () => setDialog({type: 'datasource', datasource: null}),
-    editDatasource: () => datasource && setDialog({type: 'datasource', datasource}),
+    editDatasource: () => datasource && setDialog({type: datasource.mode === 'joined' ? 'join' : 'datasource', datasource}),
+    newJoin: () => setDialog({type: 'join', datasource: null}),
     removeDatasource: () => datasource && setDialog({type: 'remove_datasource'}),
     refreshData,
     showRows: () => showRows(),
@@ -193,7 +195,7 @@ export function BIJobsSurface({client: supplied}) {
   handlersRef.current = handlers;
 
   const tibState = {
-    hasJob: !!job, frozen: !!job?.frozen, hasConnection: !!job?.connections.length, hasDatasource: !!datasource,
+    hasJob: !!job, frozen: !!job?.frozen, hasConnection: !!job?.connections.length, hasDatasource: !!datasource, joinable: joinInputs(job).length >= 2,
     cached: datasource?.mode === 'cached', hasDatasourceAny: !!job?.datasources.length, hasDisplay: !!display, hasDisplayAny: !!job?.displays.length, hasDashboard: !!dashboard,
   };
   const statusText = job ? [job.name, job.status, `v${job.revision}`, `${job.connections.length} ${gettext('connections')}`,
@@ -282,8 +284,8 @@ export function BIJobsSurface({client: supplied}) {
                     <tr key={d.name} onClick={() => { setSelectedDs(d.name); showRows(d.name); }} aria-selected={selectedDs === d.name}
                       style={{cursor: 'pointer', background: selectedDs === d.name ? 'var(--sr-selection, #dbeafe)' : 'transparent'}}>
                       <td style={cell}><b>{d.name}</b></td><td style={cell}>{d.mode}</td>
-                      <td style={cell}>{job.connections.find((c) => c.connection_ref === d.connection_ref)?.label || (d.mode === 'local' ? '—' : d.connection_ref)}</td>
-                      <td style={cell}>{d.object ? d.object.name : gettext('local table')}</td>
+                      <td style={cell}>{job.connections.find((c) => c.connection_ref === d.connection_ref)?.label || (d.mode === 'local' || d.mode === 'joined' ? '—' : d.connection_ref)}</td>
+                      <td style={cell}>{d.object ? d.object.name : (d.derived ? `${gettext('join of')} ${d.derived.inputs.join(' + ')}` : gettext('local table'))}</td>
                       <td style={cell}>{cacheSummary(cacheRows[d.name] || {mode: d.mode})}</td>
                     </tr>
                   ))}</tbody>
@@ -348,6 +350,7 @@ export function BIJobsSurface({client: supplied}) {
               {data && (
                 <>
                   <Box sx={{fontWeight: 600, mt: 1}}>{`${gettext('Rows')}: ${data.name}`}</Box>
+                  {(data.warnings || []).map((w, i) => <Banner key={i} status="warning">{w.message}</Banner>)}
                   <Box sx={{overflow: 'auto', maxHeight: 280, border: '1px solid var(--sr-border-subtle)'}}>
                     <Box component="table" sx={{width: '100%', borderCollapse: 'collapse'}}>
                       <thead><tr>{data.columns.filter((c) => c !== '_locally_edited').map((c) => <th key={c} style={cell}>{c}</th>)}</tr></thead>
@@ -382,6 +385,10 @@ export function BIJobsSurface({client: supplied}) {
       <ExportDialog open={dialog?.type === 'export'} busy={busy} error={dialog?.type === 'export' ? dialogError : ''} onClose={() => setDialog(null)}
         onPrepare={async (target) => { let r = null; await run(async () => { r = await client.exportBundle(job.job_id, target); }, {close: false}); return r; }}
         onDownload={(result) => downloadBundle(result)} />
+
+      <JoinDialog open={dialog?.type === 'join'} job={job} datasource={dialog?.datasource} busy={busy} error={dialog?.type === 'join' ? dialogError : ''}
+        onClose={() => setDialog(null)} onPreview={(def) => client.joinSql(job.job_id, def)}
+        onSave={(def) => run(async () => { updated(await client.saveDatasource(job.job_id, def, job.version)); setSelectedDs(def.name); })} />
 
       <ConvertDialog open={dialog?.type === 'convert'} job={job} projects={projects} busy={busy} error={dialog?.type === 'convert' ? dialogError : ''}
         onClose={() => setDialog(null)}

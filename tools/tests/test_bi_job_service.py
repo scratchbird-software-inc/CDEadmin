@@ -304,3 +304,72 @@ def test_conversion_of_earlier_designs_is_additive_and_checks_the_connection(env
     assert [d['name'] for d in again['job']['displays']][-1] == 'Orders by status_2'
     with pytest.raises(BIJobError, match='job\'s connections'):
         service.convert_legacy(user, jid, designs, 'nope')
+
+
+def joined_raw(**over):
+    d = {'kind': 'join', 'base': 'orders', 'joins': [{'source': 'targets', 'type': 'left', 'cardinality': 'many_to_one',
+                                                       'on': [{'left': {'source': 'orders', 'column': 'order_id'}, 'right': {'source': 'targets', 'column': 'order_id'}}]}],
+         'select': [{'source': 'orders', 'column': 'amount'}, {'source': 'targets', 'column': 'target'}]}
+    d.update(over)
+    return {'name': 'orders_vs_targets', 'mode': 'joined', 'derived': d}
+
+
+def test_a_joined_datasource_is_checked_against_the_jobs_datasources(env):
+    service, user, _, _ = env
+    jid = ready(service, user)['job_id']
+    with pytest.raises(BIJobError, match='not in this job'):
+        service.set_datasource(user, jid, joined_raw())
+    service.set_datasource(user, jid, {'name': 'targets', 'mode': 'cached', 'connection_ref': '7:main', 'object': {'kind': 'table', 'name': 'public.targets'},
+                                       'columns': [{'name': 'order_id', 'type': 'integer'}, {'name': 'target', 'type': 'integer'}]})
+    ok = service.set_datasource(user, jid, joined_raw())
+    j = next(d for d in ok['datasources'] if d['name'] == 'orders_vs_targets')
+    assert j['mode'] == 'joined' and j['derived']['inputs'] == ['orders', 'targets'] and j['connection_ref'] is None
+    assert [(c['name'], c['type']) for c in j['columns']] == [('amount', ''), ('target', 'integer')]              # types come from the inputs
+    with pytest.raises(BIJobError, match='not in datasource'):
+        service.set_datasource(user, jid, joined_raw(select=[{'source': 'orders', 'column': 'nope'}]))
+    with pytest.raises(BIJobError, match='not in datasource'):
+        service.set_datasource(user, jid, joined_raw(joins=[dict(joined_raw()['derived']['joins'][0], on=[
+            {'left': {'source': 'orders', 'column': 'order_id'}, 'right': {'source': 'targets', 'column': 'missing'}}])]))
+
+
+def test_a_live_input_security_or_a_joined_input_cannot_be_joined(env):
+    service, user, _, _ = env
+    jid = ready(service, user)['job_id']
+    base = {'connection_ref': '7:main', 'object': {'kind': 'table', 'name': 'public.targets'}, 'columns': [{'name': 'order_id', 'type': 'integer'}, {'name': 'target'}]}
+    service.set_datasource(user, jid, dict(base, name='targets', mode='live'))
+    with pytest.raises(BIJobError, match='is live'):
+        service.set_datasource(user, jid, joined_raw())
+    service.set_datasource(user, jid, dict(base, name='targets', mode='cached', security={'policies': ['eu_only']}))
+    with pytest.raises(BIJobError, match='row or column security'):
+        service.set_datasource(user, jid, joined_raw())
+    service.set_datasource(user, jid, dict(base, name='targets', mode='cached', columns=[{'name': 'order_id'}, {'name': 'target', 'hidden': True}]))
+    with pytest.raises(BIJobError, match='hidden or redacted'):
+        service.set_datasource(user, jid, joined_raw())
+    service.set_datasource(user, jid, dict(base, name='targets', mode='cached'))
+    service.set_datasource(user, jid, joined_raw())
+    nested = joined_raw(base='orders_vs_targets', joins=[{'source': 'orders', 'on': [
+        {'left': {'source': 'orders_vs_targets', 'column': 'amount'}, 'right': {'source': 'orders', 'column': 'order_id'}}]}],
+        select=[{'source': 'orders_vs_targets', 'column': 'amount'}])
+    nested['name'] = 'nested'
+    with pytest.raises(BIJobError, match='is itself a join'):
+        service.set_datasource(user, jid, nested)
+
+
+def test_an_input_of_a_join_cannot_be_removed_and_the_preview_shows_the_sql(env):
+    service, user, _, _ = env
+    jid = ready(service, user)['job_id']
+    service.set_datasource(user, jid, {'name': 'targets', 'mode': 'cached', 'connection_ref': '7:main', 'object': {'kind': 'table', 'name': 'public.targets'},
+                                       'columns': [{'name': 'order_id', 'type': 'integer'}, {'name': 'target'}]})
+    preview = service.preview_join(user, jid, joined_raw())
+    assert preview['sql'].startswith('SELECT "orders"."amount" AS "amount", "targets"."target" AS "target"\nFROM "orders" "orders"\nLEFT JOIN "targets"')
+    assert [c['name'] for c in preview['columns']] == ['amount', 'target']
+    assert [d['name'] for d in service.get(user, jid)['datasources']] == ['orders', 'targets']                  # nothing was saved
+    service.set_datasource(user, jid, joined_raw())
+    with pytest.raises(BIJobError, match='joined datasources still use it: orders_vs_targets'):
+        service.remove_datasource(user, jid, 'targets')
+    service.set_display(user, jid, {'name': 'J', 'chart_type': 'table', 'datasources': ['orders_vs_targets']})
+    with pytest.raises(BIJobError, match='displays still use it'):
+        service.remove_datasource(user, jid, 'orders_vs_targets')
+    service.remove_display(user, jid, 'J')
+    names = [d['name'] for d in service.remove_datasource(user, jid, 'orders_vs_targets')['datasources']]
+    assert names == ['orders', 'targets'] and service.remove_datasource(user, jid, 'targets')['datasources'][0]['name'] == 'orders'

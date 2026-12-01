@@ -24,7 +24,10 @@ from typing import Any, Mapping
 
 from .errors import BIJobError
 
-MODES = ('live', 'cached', 'local')
+MODES = ('live', 'cached', 'local', 'joined')
+JOIN_TYPES = ('inner', 'left', 'right', 'full')
+CARDINALITIES = ('undeclared', 'many_to_one', 'one_to_one', 'one_to_many', 'many_to_many')
+MAX_JOINS = 4
 OBJECT_KINDS = ('table', 'view', 'procedure')
 IDENTITIES = ('current_user', 'as_user')
 TRIGGER_KINDS = ('interval', 'schedule', 'event', 'kafka', 'manual')
@@ -180,6 +183,69 @@ def normalize_columns(raw, path='columns') -> list[dict]:
     return out
 
 
+def _side(raw, path) -> dict:
+    if not isinstance(raw, Mapping):
+        raise BIJobError('a join condition needs both sides', path=path)
+    return {'source': _ident(raw.get('source'), f'{path}.source', 'datasource'), 'column': _ident(raw.get('column'), f'{path}.column', 'column')}
+
+
+def _normalize_joined(raw: Mapping, out: dict, path: str) -> dict:
+    """A joined datasource: derived from other datasources of the job and computed in the local BI database (never stored remotely).
+
+    ``derived`` is ``{kind: 'join', base, joins: [{source, type, cardinality, on: [{left, right}]}], select: [{source, column, as}]}``.
+    The inputs and column types are checked against the job's other datasources by the service.
+    """
+    if raw.get('connection_ref') or raw.get('object') or raw.get('cache') or raw.get('writable'):
+        raise BIJobError('a joined datasource has no connection, object, cache or write actions of its own', path=path)
+    if (raw.get('security') or {}).get('policies'):
+        raise BIJobError('a joined datasource cannot carry row or column security', path=f'{path}.security')
+    d = raw.get('derived')
+    if not isinstance(d, Mapping) or d.get('kind', 'join') != 'join':
+        raise BIJobError('a joined datasource needs a join definition', path=f'{path}.derived')
+    base = _ident(d.get('base'), f'{path}.derived.base', 'left datasource')
+    joins_raw = d.get('joins') or []
+    if not 1 <= len(joins_raw) <= MAX_JOINS:
+        raise BIJobError(f'a join joins 1 to {MAX_JOINS} datasources to the first one', path=f'{path}.derived.joins')
+    joins, seen = [], {base}
+    for i, j in enumerate(joins_raw):
+        jp = f'{path}.derived.joins[{i}]'
+        if not isinstance(j, Mapping):
+            raise BIJobError('a join must be an object', path=jp)
+        source = _ident(j.get('source'), f'{jp}.source', 'datasource')
+        if source in seen:
+            raise BIJobError(f'datasource {source} is already part of the join', path=f'{jp}.source')
+        on = [{'left': _side(c.get('left'), f'{jp}.on[{k}].left'), 'right': _side(c.get('right'), f'{jp}.on[{k}].right')}
+              for k, c in enumerate(j.get('on') or [])]
+        if not on:
+            raise BIJobError('a join needs at least one matching pair of columns', path=f'{jp}.on')
+        for k, c in enumerate(on):
+            if c['right']['source'] != source or c['left']['source'] not in seen:
+                raise BIJobError('the right side must be the joined datasource and the left side an earlier one', path=f'{jp}.on[{k}]')
+        seen.add(source)
+        joins.append({'source': source, 'type': _enum(j.get('type'), JOIN_TYPES, f'{jp}.type', 'inner'), 'on': on,
+                      'cardinality': _enum(j.get('cardinality'), CARDINALITIES, f'{jp}.cardinality', 'undeclared')})
+    select, aliases = [], set()
+    for i, c in enumerate(d.get('select') or []):
+        sp = f'{path}.derived.select[{i}]'
+        side = _side(c, sp)
+        if side['source'] not in seen:
+            raise BIJobError('an output column must come from a datasource of the join', path=sp)
+        alias = _ident(c.get('as') or side['column'], f'{sp}.as', 'column name')
+        if alias.upper() in aliases:
+            raise BIJobError(f'duplicate output column {alias}', path=f'{sp}.as')
+        aliases.add(alias.upper())
+        select.append({**side, 'as': alias})
+    if not select:
+        raise BIJobError('choose at least one output column', path=f'{path}.derived.select')
+    known = {c.get('name'): c.get('type') for c in raw.get('columns') or [] if isinstance(c, Mapping)}
+    out.update({'connection_ref': None, 'object': None, 'cache': None, 'writable': False, 'write_actions': [], 'filter': None, 'sort': [],
+                'limit': None, 'parameters': [], 'identity': 'current_user', 'account_ref': None, 'security': {'policies': []},
+                'derived': {'kind': 'join', 'base': base, 'inputs': [base] + [j['source'] for j in joins], 'joins': joins, 'select': select},
+                'columns': [{'name': c['as'], 'type': str(known.get(c['as'], '')), 'hidden': False, 'redacted': False,
+                             'nullable': True, 'primary_key': False} for c in select]})
+    return out
+
+
 def normalize_write_actions(raw, columns: list[dict], path='write.actions') -> list[dict]:
     names = {c['name'] for c in columns}
     pk = [c['name'] for c in columns if c['primary_key']]
@@ -205,6 +271,8 @@ def normalize_datasource(raw: Mapping, *, path: str = 'datasource') -> dict:
     mode = _enum(raw.get('mode'), MODES, f'{path}.mode')
     name = _ident(raw.get('name'), f'{path}.name')
     out: dict[str, Any] = {'name': name, 'mode': mode, 'description': str(raw.get('description') or '')}
+    if mode == 'joined':
+        return _normalize_joined(raw, out, path)
     columns = normalize_columns(raw.get('columns'), f'{path}.columns')
     if mode == 'local':
         if raw.get('connection_ref') or raw.get('object'):

@@ -91,8 +91,8 @@ def export_job(job: Mapping) -> tuple[bytes, dict]:
     files: dict[str, Any] = {}
     sources = {}
     for ds in job.get('datasources', []):
-        if ds.get('mode') == 'local' or not ds.get('object'):
-            report.add('datasource', ds['name'], 'a local (cache-only) datasource has no table in a database; it was not exported', 'skipped')
+        if ds.get('mode') in ('local', 'joined') or not ds.get('object'):
+            report.add('datasource', ds['name'], ('a joined datasource is computed locally' if ds.get('mode') == 'joined' else 'a local (cache-only) datasource has no table in a database') + '; it was not exported', 'skipped')
             continue
         sources[ds['name']] = ds
     used_db = {}
