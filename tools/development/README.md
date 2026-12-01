@@ -191,6 +191,10 @@ Linux, run `uv python install 3.14` and set the variable to the output of
 virtual environment. Preserve the variable for later `dev.sh` commands.
 The separate `python3.14t` build is still an unqualified full-product
 target; see the [Python runtime policy](../../docs/en_US/python_runtime_policy.rst).
+Running the whole test suite with no skips needs the reference interpreter
+(`dev.sh interpreter`, below), not a managed one, and `bash
+tools/development/test.sh` to run it: the script sets `LD_LIBRARY_PATH` to the
+tracked SQLite 3.53.0 library and selects the pinned Firebird 5.0.4 runtime.
 For SQLite, confirm that the selected interpreter reports exactly SQLite
 3.53.0 before running its provider tests. A managed Python build can embed a
 different SQLite version; see the

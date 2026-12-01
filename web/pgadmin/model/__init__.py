@@ -207,14 +207,14 @@ class User(db.Model, UserMixin):
     __tablename__ = 'user'
     id = db.Column(db.Integer, primary_key=True)
     email = db.Column(db.String(256), nullable=True)
-    username = db.Column(db.String(64), unique=True, nullable=False)
+    username = db.Column(db.String(64), unique=True, nullable=False, server_default='')
     password = db.Column(PgAdminDbBinaryString())
     active = db.Column(db.Boolean(), nullable=False)
     confirmed_at = db.Column(db.DateTime())
     masterpass_check = db.Column(PgAdminDbBinaryString())
     roles = db.relationship('Role', secondary=roles_users,
                             backref=db.backref('users', lazy='dynamic'))
-    auth_source = db.Column(db.String(16), unique=True, nullable=False)
+    auth_source = db.Column(db.String(16), unique=True, nullable=False, server_default='internal')
     # fs_uniquifier is required by flask-security-too >= 4.
     fs_uniquifier = db.Column(db.String(255), unique=True, nullable=False,
                               default=(lambda _: uuid.uuid4().hex))
@@ -319,7 +319,8 @@ class Server(db.Model, UserScopedMixin):
     save_password = db.Column(
         db.Integer(),
         db.CheckConstraint('save_password >= 0 AND save_password <= 1'),
-        nullable=False
+        nullable=False,
+        server_default='0'
     )
     role = db.Column(db.String(64), nullable=True)
     comment = db.Column(db.String(1024), nullable=True)
@@ -334,7 +335,8 @@ class Server(db.Model, UserScopedMixin):
     use_ssh_tunnel = db.Column(
         db.Integer(),
         db.CheckConstraint('use_ssh_tunnel >= 0 AND use_ssh_tunnel <= 1'),
-        nullable=False
+        nullable=False,
+        server_default='0'
     )
     tunnel_host = db.Column(db.String(128), nullable=True)
     tunnel_port = db.Column(
@@ -346,17 +348,21 @@ class Server(db.Model, UserScopedMixin):
         db.Integer(),
         db.CheckConstraint('tunnel_authentication >= 0 AND '
                            'tunnel_authentication <= 1'),
-        nullable=False
+        nullable=False,
+        server_default='0'
     )
     tunnel_identity_file = db.Column(db.String(64), nullable=True)
     tunnel_prompt_password = db.Column(
         db.Integer(), db.CheckConstraint(
             'tunnel_prompt_password >= 0 AND tunnel_prompt_password <= 1'),
-        nullable=False
+        nullable=False,
+        server_default='0'
     )
     tunnel_password = db.Column(PgAdminDbBinaryString())
     tunnel_keep_alive = db.Column(db.Integer(), nullable=True, default=0)
-    shared = db.Column(db.Boolean(), nullable=False)
+    shared = db.Column(
+        db.Boolean(), nullable=False, server_default=db.false()
+    )
     shared_username = db.Column(db.String(64), nullable=True)
     kerberos_conn = db.Column(db.Boolean(), nullable=False, default=0)
     cloud_status = db.Column(db.Integer(), nullable=False, default=0)
@@ -481,8 +487,8 @@ class Process(db.Model, UserScopedMixin):
     end_time = db.Column(db.String(), nullable=True)
     exit_code = db.Column(db.Integer(), nullable=True)
     acknowledge = db.Column(db.String(), nullable=True)
-    utility_pid = db.Column(db.Integer, nullable=False)
-    process_state = db.Column(db.Integer, nullable=False)
+    utility_pid = db.Column(db.Integer, nullable=False, server_default='0')
+    process_state = db.Column(db.Integer, nullable=False, server_default='0')
     server_id = db.Column(
         db.Integer,
         db.ForeignKey('server.id'),
@@ -970,7 +976,8 @@ class SharedServer(db.Model, UserScopedMixin):
     save_password = db.Column(
         db.Integer(),
         db.CheckConstraint('save_password >= 0 AND save_password <= 1'),
-        nullable=False
+        nullable=False,
+        server_default='0'
     )
     role = db.Column(db.String(64), nullable=True)
     comment = db.Column(db.String(1024), nullable=True)
@@ -981,7 +988,8 @@ class SharedServer(db.Model, UserScopedMixin):
     use_ssh_tunnel = db.Column(
         db.Integer(),
         db.CheckConstraint('use_ssh_tunnel >= 0 AND use_ssh_tunnel <= 1'),
-        nullable=False
+        nullable=False,
+        server_default='0'
     )
     tunnel_host = db.Column(db.String(128), nullable=True)
     tunnel_port = db.Column(
@@ -993,17 +1001,21 @@ class SharedServer(db.Model, UserScopedMixin):
         db.Integer(),
         db.CheckConstraint('tunnel_authentication >= 0 AND '
                            'tunnel_authentication <= 1'),
-        nullable=False
+        nullable=False,
+        server_default='0'
     )
     tunnel_identity_file = db.Column(db.String(64), nullable=True)
     tunnel_prompt_password = db.Column(
         db.Integer(), db.CheckConstraint(
             'tunnel_prompt_password >= 0 AND tunnel_prompt_password <= 1'),
-        nullable=False
+        nullable=False,
+        server_default='0'
     )
     tunnel_password = db.Column(PgAdminDbBinaryString())
     tunnel_keep_alive = db.Column(db.Integer(), nullable=True)
-    shared = db.Column(db.Boolean(), nullable=False)
+    shared = db.Column(
+        db.Boolean(), nullable=False, server_default=db.false()
+    )
     connection_params = db.Column(MutableDict.as_mutable(types.JSON))
     prepare_threshold = db.Column(db.Integer(), nullable=True)
     passexec_cmd = db.Column(db.Text(), nullable=True)

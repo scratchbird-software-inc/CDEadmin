@@ -6,9 +6,20 @@ from copy import deepcopy
 import re
 
 from ...sdk import RelationalClientError
-from ...workspace.mysql_physical import safe_expression
 from .mariadb_catalog import identifier as quote_identifier
 from .mysql_table_options import default_sql
+
+
+def safe_expression(text, mode, label='expression'):
+    """``workspace.mysql_physical.safe_expression``, imported when first used.
+
+    Importing it at module level made the package a cycle: ``mysql_physical``
+    reaches ``providers.mysql_family`` (through ``mysql_schema_plan``), whose
+    ``__init__`` loads this module.  Whichever of the two was imported first
+    failed unless the other had already loaded.
+    """
+    from ...workspace.mysql_physical import safe_expression as checked
+    return checked(text, mode, label)
 
 TEXT_OPTIONS = {
     'engine': 'ENGINE',

@@ -44,7 +44,28 @@ class ScratchRobinDDLCompiler(FBDDLCompiler):
         return super().visit_check_constraint(constraint, **kw)
 
 
+class ScratchRobinExecutionContext(FBDialect_firebird.execution_ctx_cls):
+    """Read a statement's row count without failing for DDL.
+
+    SQLAlchemy 2.1 asks the cursor for ``rowcount`` right after any statement
+    that returns no rows.  The Firebird driver answers from the statement's
+    record counts, which a DDL statement does not have ("Result code does not
+    match request code"), so ``CREATE TABLE`` through SQLAlchemy failed.  The
+    count is taken here, where a failure means "no count": -1, DB-API's value
+    for that.
+    """
+
+    def post_exec(self):
+        super().post_exec()
+        if getattr(self, '_rowcount', None) is None and self.cursor.description is None:
+            try:
+                self._rowcount = self.cursor.rowcount
+            except Exception:
+                self._rowcount = -1
+
+
 class ScratchRobinFirebirdDialect(FBDialect_firebird):
+    execution_ctx_cls = ScratchRobinExecutionContext
     ddl_compiler = ScratchRobinDDLCompiler
     name = DIALECT_NAME
     supports_statement_cache = True

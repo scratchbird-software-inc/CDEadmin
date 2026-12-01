@@ -70,16 +70,17 @@ sudo apt install -y \
    corepack enable
    ```
 2. **Select or Build CPython 3.14**:
-   - **Fast setup (via `uv` or system Python 3.14):**
+   - **Reference interpreter (required to run the whole test suite):** CPython 3.14.8 built with `_sqlite3` linked to the tracked SQLite 3.53.0 library. The SQLite native-helper tests, the 3.53.0 keyword observation and the FTS5 `insttoken` tests cannot run on a managed Python, which embeds its own SQLite:
+     ```bash
+     bash tools/development/dev.sh interpreter      # downloads the hash-pinned source; about an hour with optimisation
+     export SCRATCHROBIN_PYTHON="$PWD/.native/python/bin/python3.14"
+     ```
+   - **Fast setup (via `uv` or system Python 3.14), for application development only.** The SQLite helper and 3.53.0 tests are skipped or fail on it:
      ```bash
      uv python install 3.14
      export SCRATCHROBIN_PYTHON="$(uv python find 3.14)"
      ```
-   - **Full SQLite 3.53.0 dynamic-link reference interpreter (optional, required only for the multi-version SQLite C-helper qualification matrix):**
-     ```bash
-     bash tools/development/dev.sh interpreter
-     export SCRATCHROBIN_PYTHON="$PWD/.native/python/bin/python3.14"
-     ```
+   - To replace an existing `.venv` with one built on the reference interpreter, move the old one aside (`mv .venv .venv.old`), run `dev.sh python` with `SCRATCHROBIN_PYTHON` set as above, check it, then delete `.venv.old`.
 3. **OpenSearch Kernel Parameter (recommended if testing OpenSearch):**
    ```bash
    sysctl vm.max_map_count
@@ -334,7 +335,29 @@ When onboarding a new database engine (or adding a new protocol profile) into Sc
 
 ## 6. Running Tests & Verification Gates
 
-Always activate `.venv` and refresh DDN before running tests directly:
+### Required versions
+
+| Component | Version | Why it matters |
+| --- | --- | --- |
+| CPython | 3.14.8 built by `dev.sh interpreter` | `_sqlite3` must map exactly the tracked SQLite file; the DuckDB proof records the cp314 binary hash |
+| SQLite | 3.53.0 (`tools/reference_engine_demos/runtime/sqlite-tracked/3.53.0`) | Reference profile; native helpers and headers are built against it. `conftest.py` selects them by `sqlite3.sqlite_version` |
+| Firebird runtime | 5.0.4 (`tools/development/firebird_runtime.py`) | Client library and embedded engine for the default configuration store and the Firebird tests |
+| firebird-driver / sqlalchemy-firebird | 1.10.11 / 2.2.* | Configuration store access |
+| pglast | 8.5 (native-options patch applied by the build) | PostgreSQL grammar tests |
+| pypdf | 6.20.1 (`web/regression/requirements.txt`) | PDF renderer tests |
+| duckdb | 1.5.2 | Dialect proof hashes are for this wheel |
+| mariadb / mysql-connector-python | 1.1.14 patched wheel / 26.7.0 rebuilt | Built by `dev.sh python`; stock wheels fail the connector checks |
+| pytest | 9.2.0 | Installed by `dev.sh python` |
+
+### Settings
+
+`bash tools/development/test.sh [pytest arguments]` sets what a run needs, so it
+does not depend on your shell: the tracked SQLite library first on
+`LD_LIBRARY_PATH`, the Firebird runtime variables (`FIREBIRD`,
+`CDEADMIN_FIREBIRD_CLIENT_LIBRARY`), and `PYTHONPATH=web:tools/tests`. Use it
+instead of calling pytest directly.
+
+Always refresh DDN before running tests directly:
 
 ```bash
 source .venv/bin/activate
@@ -344,8 +367,8 @@ bash tools/development/dev.sh ddn
 python3 tools/cdeadmin_product_identity.py --source .
 python3 -m unittest tools.tests.test_cdeadmin_product_identity
 
-# 2. Targeted Python unit tests (note PYTHONPATH=web):
-PYTHONPATH=web python3 -m pytest tools/tests/test_reference_engine_demos.py
+# 2. Targeted Python unit tests (sets LD_LIBRARY_PATH, the Firebird runtime and PYTHONPATH):
+bash tools/development/test.sh tools/tests/test_reference_engine_demos.py
 
 # 3. Targeted Frontend Jest suites:
 (cd web && corepack yarn test regression/javascript/cdeadmin/ProjectShell.spec.jsx)
@@ -366,7 +389,8 @@ make verify TIERS=browser                 # headless browser mount verification
 | `manage.py: error: Run configure first to set application paths.` | Run `bash tools/development/dev.sh configure` and `bash tools/development/dev.sh init` before `dev.sh run` or `dev.sh register`. |
 | `chrome-sandbox is not configured correctly ... exited with signal SIGTRAP` | Run `sudo chown root:root runtime/node_modules/electron/dist/chrome-sandbox && sudo chmod 4755 runtime/node_modules/electron/dist/chrome-sandbox`. Never use `--no-sandbox`. |
 | `FileNotFoundError` / DDN refresh failure during `dev.sh frontend` or `dev.sh ddn` | Clone `https://github.com/scratchbird-software-inc/Diagram-Design-Notation.git` into `../Diagram-Design-Notation` (or set `SCRATCHROBIN_DDN_SOURCE`). |
-| `ModuleNotFoundError: No module named 'config'` when running `pytest` | Prefix direct pytest calls with `PYTHONPATH=web .venv/bin/python3 -m pytest ...`. |
+| `ModuleNotFoundError: No module named 'config'` when running `pytest` | Run tests with `bash tools/development/test.sh ...`, which sets `PYTHONPATH` and the library paths. |
+| SQLite helper tests skip, or FTS5 `insttoken` is refused | The interpreter's SQLite is not the tracked 3.53.0 file (a managed Python embeds its own). Build the reference interpreter (`dev.sh interpreter`) and recreate `.venv` from it. |
 | Server container is `running` in `dev.sh status`, but `cdeadmin_demo` tables are missing | Starting a container only launches the engine; run `bash tools/development/dev.sh seed <engine>` and `verify <engine>`. |
 | OpenSearch exits immediately on startup | Check `sysctl vm.max_map_count`; set `sudo sysctl -w vm.max_map_count=262144`. |
 | TiFlash refuses to start or TiKV stores get OOM-killed | `tidb_tiflash` requires `>= 12 GiB` Docker memory; stop unused engines first (`bash tools/development/dev.sh stop all`). |

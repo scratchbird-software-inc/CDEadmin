@@ -80,6 +80,12 @@ pywinpty==3.0.5; sys_platform=="win32"
 qrcode[pil]==8.*
 setuptools==84.*
 SQLAlchemy==2.*
+# The default local configuration store is a Firebird file (see
+# docs/en_US/config_store_firebird.rst). sqlalchemy-firebird needs
+# firebird-driver, pinned here to the same version as the reference-engine
+# demos, and a Firebird 5 client and embedded engine at run time
+# (tools/development/firebird_runtime.py installs the pinned 5.0.4 runtime).
+firebird-driver==1.10.11
 sqlalchemy-firebird==2.2.*
 sqlparse==0.*
 sshtunnel==0.*

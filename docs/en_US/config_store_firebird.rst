@@ -136,6 +136,18 @@ success; ``snapshot`` copies the committed state with the service backup and
 restore, so it is consistent while the application has the file open). The
 demo seed scripts and the qualification gates use it.
 
+Requirements
+============
+
+The default store needs, at run time, ``firebird-driver==1.10.11`` and
+``sqlalchemy-firebird==2.2.*`` (both pinned in ``requirements.txt``) and a
+Firebird 5 client library with the embedded engine. The application looks for
+the runtime that ``tools/development/firebird_runtime.py`` installs
+(``.devstate/firebird-runtime/5.0.4``) and otherwise uses ``FIREBIRD`` and
+``CDEADMIN_FIREBIRD_CLIENT_LIBRARY``. Tests run through
+``tools/development/test.sh``, which sets those and the SQLite library path;
+see ``docs/DEVELOPER_SETUP.md`` for the version table.
+
 Default store and startup budget
 ================================
 

@@ -7,6 +7,16 @@ import sqlite3
 import subprocess
 import sys
 
+# Several tools under tools/ install a bare stand-in ``pgadmin`` package when the
+# real one is not loaded yet, to avoid its start-up work. If one of them is
+# imported first, ``from pgadmin import create_app`` later fails for the whole
+# session, so which tests fail would depend on file order. Load the real
+# package first; the stand-ins only act when it is absent.
+try:
+    import pgadmin  # noqa: F401
+except ImportError:  # run without web/ on the path: the tests that need it fail on their own
+    pass
+
 _RUNTIME = Path(__file__).resolve().parents[1] / 'reference_engine_demos/runtime'
 
 # Native schema binding needs a CLI built from exactly this interpreter's

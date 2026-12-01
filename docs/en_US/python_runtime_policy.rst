@@ -93,6 +93,24 @@ not replace each provider's live or platform qualification. Existing Python
    the measurement creates its fresh application database. With the
    default tmpfs ``/tmp`` the startup test passes in about 3 seconds.
 
+.. note::
+
+   Added 2026-11-30 (test environment). A run with no skips needs the reference
+   interpreter, not a managed one: ``dev.sh interpreter`` builds CPython 3.14.8
+   linked to the tracked SQLite 3.53.0, and ``dev.sh python`` builds ``.venv``
+   from it (installing the patched MariaDB wheel and the rebuilt MySQL
+   connector, then ``pip check``). On a managed CPython 3.14.6 ``.venv`` the
+   native-helper SQLite suites skip (their selection requires exactly one mapped
+   libsqlite3, and a static SQLite maps none), and the FTS5 ``insttoken``
+   tests fail on any SQLite below 3.53 (they now skip with that reason).
+   ``tools/development/test.sh`` runs pytest with the tracked SQLite library
+   first on ``LD_LIBRARY_PATH`` and the pinned Firebird 5.0.4 runtime selected.
+   Versions that tests assert on: pglast 8.5, pypdf 6.20.1 (PDF renderer),
+   duckdb 1.5.2 (its cp314 binary hash is part of the dialect proof), pytest
+   9.2.0, firebird-driver 1.10.11 and sqlalchemy-firebird 2.2.*. The default
+   configuration store needs the Firebird driver and a Firebird 5 embedded
+   engine at run time; ``requirements.txt`` pins the driver for that reason.
+
 The root requirement set did **not** install under Linux CPython 3.14.6t.
 ``pymilvus==2.6.5`` depends on ``orjson``; the selected ``orjson==3.13.0``
 source build rejects free-threaded Python explicitly. ``psycopg[c]`` is also
