@@ -271,3 +271,16 @@ def test_metabase_import_goes_through_the_same_checked_additive_path(env):
     assert any(d.get('aggregate') == {'function': 'sum', 'value': 'TOTAL'} for d in done['job']['displays'])
     with pytest.raises(BIJobError, match='superset or metabase'):
         service.import_bundle(user, jid, 'tableau', b'', ref)
+
+
+def test_export_bundle_returns_a_readable_zip_and_refuses_unknown_targets(env):
+    import base64, io, zipfile
+    service, user, _, _ = env
+    jid = ready(service, user)['job_id']
+    service.set_display(user, jid, {'name': 'Orders', 'chart_type': 'table', 'datasources': ['orders']})
+    out = service.export_bundle(user, jid, 'superset')
+    names = zipfile.ZipFile(io.BytesIO(base64.b64decode(out['content_b64']))).namelist()
+    assert out['filename'].endswith('.zip') and out['counts']['charts'] == 1 and any(n.endswith('metadata.yaml') for n in names)
+    assert out['size'] > 0
+    with pytest.raises(BIJobError, match='target'):
+        service.export_bundle(user, jid, 'tableau')

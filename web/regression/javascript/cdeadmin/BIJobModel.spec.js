@@ -184,3 +184,19 @@ describe('BI job import summary', () => {
     expect(summariseImport(null).groups).toEqual([]);
   });
 });
+
+describe('BI job export download', () => {
+  const {downloadBundle} = require('sources/cdeadmin_ui/modules/bi_jobs/jobModel');
+
+  it('saves the base64 bundle under its file name and releases the object URL', () => {
+    const made = [];
+    global.URL.createObjectURL = jest.fn((blob) => { made.push(blob); return 'blob:x'; });
+    global.URL.revokeObjectURL = jest.fn();
+    const clicked = [];
+    const doc = {createElement: () => ({click() { clicked.push(this.download); }, remove() {}}), body: {appendChild: jest.fn()}};
+    downloadBundle({content_b64: btoa('PK-bytes'), filename: 'job_export.zip'}, doc);
+    expect(clicked).toEqual(['job_export.zip']);
+    expect(made[0].size).toBe(8);
+    expect(global.URL.revokeObjectURL).toHaveBeenCalledWith('blob:x');
+  });
+});

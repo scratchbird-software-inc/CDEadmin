@@ -278,3 +278,16 @@ export function summariseImport(result) {
   const text = `${counts.datasources || 0} ${gettext('datasources')}, ${counts.displays || 0} ${gettext('displays')}, ${counts.dashboards || 0} ${gettext('dashboards')}`;
   return {total, groups, text};
 }
+
+/** Starts the browser download of an exported bundle (a base64 ZIP from the server). */
+export function downloadBundle(result, doc = document) {
+  const bytes = Uint8Array.from(atob(result.content_b64), (c) => c.charCodeAt(0));
+  const url = URL.createObjectURL(new Blob([bytes], {type: 'application/zip'}));
+  const link = doc.createElement('a');
+  link.href = url;
+  link.download = result.filename;
+  doc.body.appendChild(link);
+  link.click();
+  link.remove();
+  URL.revokeObjectURL(url);
+}

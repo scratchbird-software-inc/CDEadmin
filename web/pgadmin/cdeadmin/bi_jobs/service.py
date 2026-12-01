@@ -287,6 +287,16 @@ class BIJobService:
             self.s.commit()
         return {'applied': apply, 'counts': counts, 'report': plan['report'], 'job': self._public(row) if apply else None}
 
+    def export_bundle(self, user_id, job_id, target: str) -> dict:
+        """Export the job as another BI tool's bundle (``superset``): ``{filename, content_b64, counts, report}``.  Read-only."""
+        import base64
+        from . import superset_export
+        exporter = {'superset': superset_export.export_job}.get(target)
+        if exporter is None:
+            raise BIJobError('the target must be superset', path='target')
+        data, info = exporter(self.get(user_id, job_id))
+        return {**info, 'content_b64': base64.b64encode(data).decode('ascii'), 'size': len(data)}
+
     def set_run_as(self, user_id, job_id, mode, account_ref=None, *, expected_version=None) -> dict:
         row = self._editable(user_id, job_id, expected_version)
         if mode not in RUN_AS:

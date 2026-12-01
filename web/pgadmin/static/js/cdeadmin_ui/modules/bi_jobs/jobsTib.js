@@ -66,6 +66,9 @@ export function buildJobsTiB({pfx, state: s, handlers: h}) {
   const importBundle = reg('import_bundle', 'tib.import_data', gettext('Import dashboards'), () => h.importBundle(),
     {enabled: editable && s.hasConnection, hint: gettext('Bring in the questions, charts and dashboards of a Superset or Metabase export')});
 
+  const exportBundle = reg('export_bundle', 'tib.export_data', gettext('Export dashboards'), () => h.exportBundle(),
+    {enabled: s.hasJob && s.hasDisplayAny, hint: gettext('Save the job as a Superset export file')});
+
   const ribbonTabs = [
     {
       id: `${pfx}.tab.job`,
@@ -73,7 +76,7 @@ export function buildJobsTiB({pfx, state: s, handlers: h}) {
       groups: [
         {id: 'job', label: gettext('Job'), controls: [{id: newJob, actionId: newJob, size: 'large'}, refreshList, remove]},
         {id: 'status', label: gettext('Status'), controls: [{id: status, actionId: status, size: 'large'}]},
-        {id: 'import', label: gettext('Import'), controls: [{id: importBundle, actionId: importBundle, size: 'large'}]},
+        {id: 'import', label: gettext('Import'), controls: [{id: importBundle, actionId: importBundle, size: 'large'}, exportBundle]},
       ],
     },
     {

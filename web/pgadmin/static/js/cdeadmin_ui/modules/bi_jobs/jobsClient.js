@@ -96,6 +96,11 @@ export class BIJobsClient {
     return call(() => this.api.post(`${ROOT}/${seg(jobId)}/import/${seg(source)}`, form, {headers: {'Content-Type': 'multipart/form-data'}}));
   }
 
+  /** The job as an export bundle for another BI tool: {filename, content_b64, size, counts, report}. */
+  exportBundle(jobId, target) {
+    return call(() => this.api.post(`${ROOT}/${seg(jobId)}/export/${seg(target)}`, {}));
+  }
+
   saveDashboard(jobId, dashboard, expectedVersion = null) {
     return call(() => this.api.put(`${ROOT}/${seg(jobId)}/dashboards`, {dashboard, expected_version: expectedVersion}));
   }

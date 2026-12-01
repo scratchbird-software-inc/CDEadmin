@@ -237,6 +237,11 @@ def init_app(app) -> None:
                                            apply=request.form.get('apply', '1') != '0')
         return respond(go)
 
+    @route('/<job_id>/export/<target>', methods=['POST'])
+    def export_bundle(job_id, target):
+        """The job as a Superset export bundle: JSON with the base64 ZIP, its file name, counts and the loss report."""
+        return respond(lambda: service().export_bundle(uid(), job_id, target))
+
     @route('/<job_id>/run-as', methods=['PUT'])
     def run_as(job_id):
         b = body()
