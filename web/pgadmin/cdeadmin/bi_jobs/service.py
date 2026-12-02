@@ -44,15 +44,21 @@ class JobFrozen(BIJobError):
     """An approved job cannot be edited."""
 
 
+def _vault_key():
+    from pgadmin.utils.master_password import get_crypt_key
+    return get_crypt_key()
+
+
 def _now():
     return datetime.datetime.now(datetime.timezone.utc).replace(tzinfo=None, microsecond=0)
 
 
 class BIJobService:
-    def __init__(self, session, *, policy: st.Policy | None = None, purge_cache=None, git_root=None):
-        from pgadmin.model import BIGitSetting, BIJob, BIJobConnection, BIJobDeprecation
+    def __init__(self, session, *, policy: st.Policy | None = None, purge_cache=None, git_root=None, crypt_key=None):
+        from pgadmin.model import BIGitCredential, BIGitSetting, BIJob, BIJobConnection, BIJobDeprecation
         self.s = session
-        self.Job, self.Conn, self.Dep, self.GitSetting = BIJob, BIJobConnection, BIJobDeprecation, BIGitSetting
+        self.Job, self.Conn, self.Dep, self.GitSetting, self.GitCredential = BIJob, BIJobConnection, BIJobDeprecation, BIGitSetting, BIGitCredential
+        self.crypt_key = crypt_key or _vault_key        # callable -> (available, key): the key derived from the user's unlocked configuration vault
         self.git_root = git_root                          # where the managed Git repositories live (None: only configured repositories)
         self.policy = policy or st.Policy()
         self.purge_cache = purge_cache                    # callable(job_id, datasource) when a job's caches are dropped
@@ -486,9 +492,104 @@ class BIJobService:
             root = git_store.ensure_repository(path, settings['branch'], create=False)
         except BIJobError:
             if managed:
-                return {'enabled': True, 'repository': str(path), 'path': rel, 'commits': []}
+                return {'enabled': True, 'repository': str(path), 'path': rel, 'commits': [], 'remote': '', 'can_sync': False}
             raise
-        return {'enabled': True, 'repository': str(root), 'path': rel, 'commits': git_store.history(root, rel, limit)}
+        return {'enabled': True, 'repository': str(root), 'path': rel, 'commits': git_store.history(root, rel, limit),
+                'remote': settings['remote'], 'can_sync': bool(settings['remote'] and settings['repository'])}
+
+    # ---- Git credentials and remote operations --------------------------------------------------------------------------
+    def _key(self) -> str:
+        present, key = self.crypt_key()
+        if not present or not key:
+            raise BIJobError('the credential vault is locked; unlock it and try again', path='git.credentials')
+        return key
+
+    def save_git_credential(self, user_id, host: str, username: str, secret: str, kind: str = 'token') -> dict:
+        """Save (or replace) the user's credential for one Git host.  The secret is encrypted under the vault key and never returned."""
+        from pgadmin.utils.crypto import encrypt
+        from . import git_store
+        host = str(host or '').strip().lower()
+        if not git_store._HOST.match(host):
+            raise BIJobError('give the host name only, such as git.example.com', path='git.credentials.host')
+        username = str(username or '').strip()
+        if len(username) > 256 or any(ord(c) < 32 or ord(c) == 127 for c in username):
+            raise BIJobError('the user name is not valid', path='git.credentials.username')
+        if kind not in ('token', 'password'):
+            raise BIJobError('the kind must be token or password', path='git.credentials.kind')
+        if not isinstance(secret, str) or not secret or len(secret) > 4096 or any(c in secret for c in '\x00\r\n'):
+            raise BIJobError('the token or password is empty or not valid', path='git.credentials.secret')
+        cipher = encrypt(secret, self._key())
+        row = self.s.query(self.GitCredential).filter_by(user_id=user_id, host=host).one_or_none()
+        now = _now()
+        if row is None:
+            row = self.GitCredential(id=str(uuid.uuid4()), user_id=user_id, host=host, created_at=now)
+            self.s.add(row)
+        row.username, row.kind, row.secret, row.updated_at = username, kind, cipher, now
+        self.s.commit()
+        return self._credential_view(row)
+
+    @staticmethod
+    def _credential_view(row) -> dict:
+        return {'host': row.host, 'username': row.username, 'kind': row.kind, 'updated_at': row.updated_at.isoformat() if row.updated_at else None}
+
+    def git_credentials(self, user_id) -> list[dict]:
+        """The user's saved credentials, without their secrets."""
+        return [self._credential_view(r) for r in self.s.query(self.GitCredential).filter_by(user_id=user_id).order_by(self.GitCredential.host).all()]
+
+    def delete_git_credential(self, user_id, host: str) -> None:
+        row = self.s.query(self.GitCredential).filter_by(user_id=user_id, host=str(host or '').strip().lower()).one_or_none()
+        if row is None:
+            raise JobNotFound('no credential is saved for that host', path=str(host))
+        self.s.delete(row)
+        self.s.commit()
+
+    def _credential(self, user_id, remote: Mapping) -> dict | None:
+        """The user's credential for an https remote's host, decrypted for one command; ``None`` for a local remote or when none is saved."""
+        if remote['kind'] != 'https':
+            return None
+        row = self.s.query(self.GitCredential).filter_by(user_id=user_id, host=remote['host']).one_or_none()
+        if row is None:
+            return None
+        from pgadmin.utils.crypto import decrypt
+        try:
+            secret = decrypt(row.secret, self._key())
+            secret = secret.decode('utf-8') if isinstance(secret, bytes) else secret
+        except BIJobError:
+            raise
+        except Exception:                                  # noqa: BLE001 - say nothing about why
+            raise BIJobError('the saved credential could not be unlocked', path='git.credentials') from None
+        return {'username': row.username, 'secret': secret}
+
+    def clone_repository(self, user_id, url: str, folder: str, branch: str = 'main') -> dict:
+        """Clone a remote repository into a new or empty folder, using the user's saved credential for its host.  Nothing is changed in the settings."""
+        from . import git_store
+        remote = git_store.validate_remote(url)
+        branch = git_store.normalize_settings({'branch': branch})['branch']
+        return git_store.clone(remote, folder, branch, credential=self._credential(user_id, remote))
+
+    def _remote_target(self, row):
+        from . import git_store
+        settings = self.effective_git(row.project_ref)
+        if not settings['enabled']:
+            raise BIJobError('Git history is not turned on for this job (see the application or project Git settings)', path='git')
+        if not settings['repository']:
+            raise BIJobError('a remote needs a repository folder of your own; the repositories ScratchRobin keeps itself stay on this machine', path='git.repository')
+        if not settings['remote']:
+            raise BIJobError('no remote is set in the Git settings', path='git.remote')
+        remote = git_store.validate_remote(settings['remote'])
+        return remote, git_store.ensure_repository(settings['repository'], settings['branch'], create=False), settings['branch']
+
+    def git_pull(self, user_id, job_id) -> dict:
+        """Bring the job's repository up to date with its remote, by fast-forward only."""
+        from . import git_store
+        remote, root, branch = self._remote_target(self._row(user_id, job_id))
+        return dict(git_store.pull(root, remote, branch, credential=self._credential(user_id, remote)), repository=str(root), remote=remote['url'])
+
+    def git_push(self, user_id, job_id) -> dict:
+        """Send the job's repository branch to its remote.  Never forced; only on the user's request, never as part of a status change."""
+        from . import git_store
+        remote, root, branch = self._remote_target(self._row(user_id, job_id))
+        return dict(git_store.push(root, remote, branch, credential=self._credential(user_id, remote)), repository=str(root), remote=remote['url'])
 
     def _approver(self, user_id) -> str:
         """Who is recorded as having approved: the user's sign-in name."""

@@ -422,12 +422,24 @@ export function approvalText(job) {
 export function gitStateFromSettings(s) {
   const v = s || {};
   return {enabled: !!v.enabled, repository: v.repository || '', branch: v.branch || 'main', directory: v.directory ?? 'jobs',
-    commitOnStatus: v.commit_on_status ?? true};
+    commitOnStatus: v.commit_on_status ?? true, remote: v.remote || ''};
 }
 
 export function gitSettingsFromState(st) {
   return {enabled: !!st.enabled, repository: (st.repository || '').trim(), branch: (st.branch || '').trim() || 'main',
-    directory: (st.directory || '').trim(), commit_on_status: !!st.commitOnStatus};
+    directory: (st.directory || '').trim(), commit_on_status: !!st.commitOnStatus, remote: (st.remote || '').trim()};
+}
+
+/** What to tell the user after a pull or a push. */
+export function syncNote(kind, result) {
+  if (kind === 'pull') return result.state === 'updated' ? gettext('Brought up to date with the remote.') : gettext('Already up to date.');
+  return result.state === 'pushed' ? gettext('Sent to the remote.') : gettext('Nothing new to send.');
+}
+
+/** The host a remote address is for (empty for a folder), to suggest it when a credential is added. */
+export function remoteHost(remote) {
+  const m = /^https:\/\/([^/:@]+)/i.exec(String(remote || '').trim());
+  return m ? m[1].toLowerCase() : '';
 }
 
 /** A commit as one line of the history: the short id, the day, and the status and approver it recorded. */

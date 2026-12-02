@@ -26,7 +26,7 @@ def env(folder):
     eng = create_engine(config_store_url(folder / f'cfg-{uuid.uuid4().hex[:8]}.fdb'))
     create_baseline(eng, db.metadata)
     session = Session(eng)
-    seed_baseline(session, schema_version=63, email='a@b.co', password_hash='x')
+    seed_baseline(session, schema_version=64, email='a@b.co', password_hash='x')
     session.commit()
     other = User(email='c@d.co', username='c@d.co', password='x', active=True, auth_source='ldap')
     session.add(other)
@@ -427,7 +427,7 @@ def test_git_settings_are_stored_per_scope_and_the_most_specific_scope_wins(env)
     service.set_git_settings('project', 'sales', {'repository': '/repos/sales', 'commit_on_status': False})
     service.set_git_settings('project_override', 'sales', {'directory': 'bi'})
     assert service.git_settings('application') == {'enabled': True, 'repository': '/repos/all', 'directory': 'jobs'}
-    assert service.effective_git('sales') == {'enabled': True, 'repository': '/repos/sales', 'branch': 'main', 'directory': 'bi', 'commit_on_status': False}
+    assert service.effective_git('sales') == {'enabled': True, 'repository': '/repos/sales', 'branch': 'main', 'directory': 'bi', 'commit_on_status': False, 'remote': ''}
     assert service.effective_git('other')['repository'] == '/repos/all' and service.effective_git(None)['directory'] == 'jobs'
     service.set_git_settings('project', 'sales', {'branch': 'release'})                           # a scope is replaced as a whole
     assert service.git_settings('project', 'sales') == {'branch': 'release'}
@@ -509,3 +509,110 @@ def test_only_the_owner_can_commit_or_read_the_history_of_a_job(env, tmp_path):
         service.commit_to_git(other_user, jid)
     with pytest.raises(JobNotFound):
         service.git_history(other_user, jid)
+
+
+# ---- Git credentials and remote operations -------------------------------------------------------------------------------
+KEY = 'a-test-vault-key-0123456789abcdef'
+
+
+def _bare(path):
+    import subprocess
+    subprocess.run(['git', 'init', '--bare', '--initial-branch', 'main', str(path)], capture_output=True, check=True)
+    return path
+
+
+def test_a_git_credential_is_the_users_own_encrypted_and_never_returned(env):
+    service, user, other, _ = env
+    service.crypt_key = lambda: (True, KEY)
+    saved = service.save_git_credential(user, 'Git.Example.com', 'dalton', 'S3CRET-TOKEN', 'token')
+    assert saved == {'host': 'git.example.com', 'username': 'dalton', 'kind': 'token', 'updated_at': saved['updated_at']} and 'S3CRET' not in str(saved)
+    assert 'S3CRET' not in str(service.git_credentials(user))
+    stored = service.s.query(service.GitCredential).one().secret
+    assert b'S3CRET-TOKEN' not in (stored if isinstance(stored, bytes) else str(stored).encode())                # encrypted at rest
+    assert service._credential(user, {'kind': 'https', 'host': 'git.example.com'}) == {'username': 'dalton', 'secret': 'S3CRET-TOKEN'}
+    assert service._credential(other, {'kind': 'https', 'host': 'git.example.com'}) is None                        # it belongs to this user alone
+    assert service._credential(user, {'kind': 'local', 'host': None}) is None and service._credential(user, {'kind': 'https', 'host': 'other.example.org'}) is None
+    service.save_git_credential(user, 'git.example.com', 'dalton2', 'NEW-SECRET', 'password')                      # one per user and host: replaced
+    assert [(c['host'], c['username'], c['kind']) for c in service.git_credentials(user)] == [('git.example.com', 'dalton2', 'password')]
+    assert service._credential(user, {'kind': 'https', 'host': 'git.example.com'})['secret'] == 'NEW-SECRET'
+    service.delete_git_credential(user, 'git.example.com')
+    assert service.git_credentials(user) == []
+    with pytest.raises(JobNotFound):
+        service.delete_git_credential(user, 'git.example.com')
+
+
+def test_git_credentials_are_refused_when_invalid_or_the_vault_is_locked_or_the_key_is_wrong(env):
+    service, user, _, _ = env
+    service.crypt_key = lambda: (True, KEY)
+    for args, message in ((('https://git.example.com', 'u', 's', 'token'), 'host name only'), (('git.example.com', 'u', 's', 'cookie'), 'token or password'),
+                          (('git.example.com', 'u', '', 'token'), 'empty or not valid'), (('git.example.com', 'u', 'a\nb', 'token'), 'empty or not valid'),
+                          (('git.example.com', 'u\nx', 's', 'token'), 'user name is not valid')):
+        with pytest.raises(BIJobError, match=message):
+            service.save_git_credential(user, *args)
+    service.save_git_credential(user, 'git.example.com', 'u', 'secret', 'token')
+    service.crypt_key = lambda: (False, None)
+    with pytest.raises(BIJobError, match='vault is locked'):
+        service.save_git_credential(user, 'git.example.com', 'u', 'secret', 'token')
+    with pytest.raises(BIJobError, match='vault is locked'):
+        service._credential(user, {'kind': 'https', 'host': 'git.example.com'})
+    service.crypt_key = lambda: (True, 'a-different-vault-key-0123456789ab')
+    with pytest.raises(BIJobError, match='could not be unlocked') as caught:
+        service._credential(user, {'kind': 'https', 'host': 'git.example.com'})
+    assert 'secret' not in str(caught.value)
+
+
+def test_a_job_repository_is_pulled_and_pushed_only_on_request_and_never_by_a_status_change(env, tmp_path):
+    import subprocess
+    service, user, _, _ = env
+    remote = _bare(tmp_path / 'origin.git')
+    work = tmp_path / 'work'
+    jid = ready(service, user)['job_id']
+    subprocess.run(['git', 'init', '--initial-branch', 'main', str(work)], capture_output=True, check=True)
+    service.set_git_settings('application', '', {'enabled': True, 'repository': str(work), 'remote': str(remote)})
+    moved = service.move_status(user, jid, 'DRAFT')                                                              # commits locally ...
+    assert moved['git']['state'] == 'committed'
+    tip = subprocess.run(['git', '-C', str(remote), 'rev-parse', '--verify', '-q', 'main'], capture_output=True, text=True)
+    assert tip.returncode != 0                                                                                    # ... and sent nothing anywhere
+    assert service.git_push(user, jid)['state'] == 'pushed'
+    assert subprocess.run(['git', '-C', str(remote), 'log', '--format=%s', 'main'], capture_output=True, text=True).stdout.strip().startswith(f'job(Sales overview): status DRAFT')
+    assert service.git_push(user, jid)['state'] == 'current'
+    other = tmp_path / 'other'
+    cloned = service.clone_repository(user, str(remote), str(other))
+    assert cloned['branch'] == 'main' and (other / 'jobs' / f'{jid}.ddn').exists()
+    service.set_git_settings('application', '', {'enabled': True, 'repository': str(other), 'remote': str(remote)})
+    assert service.git_pull(user, jid)['state'] == 'current'
+
+
+def test_remote_operations_say_what_is_missing(env, tmp_path):
+    service, user, _, _ = env
+    jid = ready(service, user)['job_id']
+    with pytest.raises(BIJobError, match='not turned on'):
+        service.git_push(user, jid)
+    service.set_git_settings('application', '', {'enabled': True})
+    with pytest.raises(BIJobError, match='repository folder of your own'):
+        service.git_push(user, jid)                                                                               # a managed repository is local-only
+    work = tmp_path / 'w'
+    service.set_git_settings('application', '', {'enabled': True, 'repository': str(work)})
+    with pytest.raises(BIJobError, match='no remote is set'):
+        service.git_pull(user, jid)
+    service.set_git_settings('application', '', {'enabled': True, 'repository': str(work), 'remote': str(tmp_path / 'origin.git')})
+    with pytest.raises(BIJobError, match='does not exist'):
+        service.git_pull(user, jid)
+
+
+def test_the_saved_credential_for_the_remotes_host_is_what_reaches_git(env, tmp_path, monkeypatch):
+    from pgadmin.cdeadmin.bi_jobs import git_store
+    service, user, _, _ = env
+    service.crypt_key = lambda: (True, KEY)
+    jid = ready(service, user)['job_id']
+    work = tmp_path / 'w'
+    import subprocess
+    subprocess.run(['git', 'init', '--initial-branch', 'main', str(work)], capture_output=True, check=True)
+    seen = []
+    monkeypatch.setattr(git_store, 'push', lambda root, remote, branch, credential=None: seen.append((remote['url'], credential)) or {'state': 'pushed', 'branch': branch})
+    service.set_git_settings('application', '', {'enabled': True, 'repository': str(work), 'remote': 'https://git.example.com/team/jobs.git'})
+    service.git_push(user, jid)
+    service.save_git_credential(user, 'git.example.com', 'dalton', 'S3CRET', 'token')
+    service.git_push(user, jid)
+    service.save_git_credential(user, 'other.example.org', 'x', 'WRONG-HOST', 'token')
+    assert seen == [('https://git.example.com/team/jobs.git', None), ('https://git.example.com/team/jobs.git', {'username': 'dalton', 'secret': 'S3CRET'})]

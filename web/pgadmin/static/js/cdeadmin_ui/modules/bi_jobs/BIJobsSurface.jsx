@@ -40,7 +40,7 @@ import {JoinDialog} from './JoinDialog';
 import {DrillDialog} from './DrillDialog';
 import {GitHistoryDialog, GitSettingsDialog} from './GitDialogs';
 import {ProjectAssetClient} from '../../projects/ProjectAssetClient';
-import {NO_INTERACTION, approvalText, applyMarkClick, crossFilterChips, downloadBundle, filtersFor, joinInputs, projectChoices, removeCrossFilter, selectedMarkFor, drillFilters, gitProblem} from './jobModel';
+import {NO_INTERACTION, approvalText, applyMarkClick, crossFilterChips, downloadBundle, filtersFor, joinInputs, projectChoices, removeCrossFilter, selectedMarkFor, drillFilters, gitProblem, syncNote} from './jobModel';
 import {filterChoices} from './jobModel';
 import {JOB_TYPES, buildNavigatorTree, cacheSummary, statusTone} from './jobModel';
 import {buildJobsTiB} from './jobsTib';
@@ -80,6 +80,8 @@ export function BIJobsSurface({client: supplied}) {
   const [gitInfo, setGitInfo] = useState(null);
   const [gitLog, setGitLog] = useState(null);
   const [gitNote, setGitNote] = useState('');
+  const [gitCreds, setGitCreds] = useState([]);
+  const [gitSettingsNote, setGitSettingsNote] = useState('');
   const [error, setError] = useState('');
   const [dialog, setDialog] = useState(null);
   const [dialogError, setDialogError] = useState('');
@@ -197,7 +199,11 @@ export function BIJobsSurface({client: supplied}) {
     editDisplay: () => display && setDialog({type: 'display', display}),
     removeDisplay: () => display && setDialog({type: 'remove_display'}),
     importBundle: () => setDialog({type: 'import'}),
-    gitSettings: () => { setDialog({type: 'git_settings'}); setGitInfo(null); client.gitSettings().then(setGitInfo).catch((e) => setDialogError(e.message)); },
+    gitSettings: () => {
+      setDialog({type: 'git_settings'}); setGitInfo(null); setGitSettingsNote('');
+      client.gitSettings().then(setGitInfo).catch((e) => setDialogError(e.message));
+      client.gitCredentials().then(setGitCreds).catch(() => setGitCreds([]));
+    },
     gitHistory: () => {
       setDialog({type: 'git_history'}); setGitLog(null); setGitNote('');
       client.gitHistory(job.job_id).then(setGitLog).catch((e) => setDialogError(e.message));
@@ -421,11 +427,27 @@ export function BIJobsSurface({client: supplied}) {
         onPrepare={async (target) => { let r = null; await run(async () => { r = await client.exportBundle(job.job_id, target); }, {close: false}); return r; }}
         onDownload={(result) => downloadBundle(result)} />
 
-      <GitSettingsDialog open={dialog?.type === 'git_settings'} info={gitInfo} busy={busy} error={dialog?.type === 'git_settings' ? dialogError : ''} onClose={() => setDialog(null)}
-        onSave={(settings) => run(async () => { await client.saveGitSettings(settings); })} />
+      <GitSettingsDialog open={dialog?.type === 'git_settings'} info={gitInfo} credentials={gitCreds} note={gitSettingsNote} busy={busy}
+        error={dialog?.type === 'git_settings' ? dialogError : ''} onClose={() => setDialog(null)}
+        onSave={(settings) => run(async () => { await client.saveGitSettings(settings); })}
+        onSaveCredential={({host, username, secret, kind}) => run(async () => {
+          const saved = await client.saveGitCredential(host, username, secret, kind);
+          setGitCreds(await client.gitCredentials());
+          setGitSettingsNote(`${gettext('Credential saved for')} ${saved.host}`);
+        }, {close: false})}
+        onDeleteCredential={(host) => run(async () => { await client.deleteGitCredential(host); setGitCreds(await client.gitCredentials()); }, {close: false})}
+        onClone={async ({url, folder, branch}) => run(async () => {
+          const cloned = await client.gitClone(url, folder, branch);
+          setGitSettingsNote(`${gettext('Cloned into')} ${cloned.repository}. ${gettext('Press Save to use it for the history of jobs.')}`);
+        }, {close: false})} />
 
       <GitHistoryDialog open={dialog?.type === 'git_history'} job={job} history={gitLog} busy={busy} note={gitNote} error={dialog?.type === 'git_history' ? dialogError : ''}
         onClose={() => setDialog(null)}
+        onSync={(kind) => run(async () => {
+          const result = kind === 'pull' ? await client.gitPull(job.job_id) : await client.gitPush(job.job_id);
+          setGitNote(syncNote(kind, result));
+          setGitLog(await client.gitHistory(job.job_id));
+        }, {close: false})}
         onCommit={(message) => run(async () => {
           const result = await client.gitCommit(job.job_id, message);
           setGitNote(result.state === 'unchanged' ? gettext('Nothing changed since the last commit.') : `${gettext('Committed')} ${String(result.commit).slice(0, 8)}`);

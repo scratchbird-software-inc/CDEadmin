@@ -256,6 +256,38 @@ def init_app(app) -> None:
             return {'application': service().set_git_settings('application', '', body().get('settings') or {})}
         return respond(go)
 
+    @route('/git/credentials', methods=['GET'])
+    def git_credentials():
+        """The signed-in user's saved Git credentials: host, user name and kind.  A secret is never returned."""
+        return respond(lambda: service().git_credentials(uid()))
+
+    @route('/git/credentials', methods=['PUT'])
+    def git_credential_save():
+        """Save the signed-in user's credential for one Git host, encrypted under the vault key."""
+        b = body()
+        return respond(lambda: service().save_git_credential(uid(), b.get('host'), b.get('username'), b.get('secret'), b.get('kind') or 'token'))
+
+    @route('/git/credentials/<host>', methods=['DELETE'])
+    def git_credential_delete(host):
+        def go():
+            service().delete_git_credential(uid(), host)
+            return {'deleted': host}
+        return respond(go)
+
+    @route('/git/clone', methods=['POST'])
+    def git_clone():
+        """Clone a remote repository into a new or empty folder, on the user's request, using the user's saved credential for its host."""
+        b = body()
+        return respond(lambda: service().clone_repository(uid(), b.get('url'), b.get('folder'), b.get('branch') or 'main'))
+
+    @route('/<job_id>/git/pull', methods=['POST'])
+    def git_pull(job_id):
+        return respond(lambda: service().git_pull(uid(), job_id))
+
+    @route('/<job_id>/git/push', methods=['POST'])
+    def git_push(job_id):
+        return respond(lambda: service().git_push(uid(), job_id))
+
     @route('/<job_id>/git/commit', methods=['POST'])
     def git_commit(job_id):
         """Commit the job's DDN file to its repository (local only; nothing is pushed)."""

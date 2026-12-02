@@ -21,18 +21,23 @@ import {TextField} from '../../primitives/Field';
 import {Checkbox} from '../../primitives/Choice';
 import {Dialog} from '../../overlays/Dialog';
 import {Banner} from '../../feedback/Indicators';
-import {commitLine, gitSettingsFromState, gitStateFromSettings} from './jobModel';
+import {commitLine, gitSettingsFromState, gitStateFromSettings, remoteHost} from './jobModel';
 
 const cell = {padding: '3px 8px', borderBottom: '1px solid var(--sr-border-subtle)', textAlign: 'left', fontSize: '0.8125rem', whiteSpace: 'nowrap'};
 
-export function GitSettingsDialog({open, info, onSave, onClose, busy = false, error = ''}) {
+export function GitSettingsDialog({open, info, credentials = [], note = '', onSave, onSaveCredential, onDeleteCredential, onClone, onClose, busy = false, error = ''}) {
   const [s, setS] = useState(() => gitStateFromSettings(null));
+  const [cred, setCred] = useState({host: '', username: '', secret: '', kind: 'token'});
+  const [clone, setClone] = useState({url: '', folder: '', branch: 'main'});
   const set = (key, value) => setS((cur) => ({...cur, [key]: value}));
-  useEffect(() => { if (open) setS(gitStateFromSettings(info?.application)); }, [open, info]);
+  useEffect(() => {
+    if (open) { setS(gitStateFromSettings(info?.application)); setCred({host: '', username: '', secret: '', kind: 'token'}); setClone({url: '', folder: '', branch: 'main'}); }
+  }, [open, info]);
   const admin = !!info?.administrator;
+  const suggested = remoteHost(s.remote);
 
   return (
-    <Dialog open={open} title={gettext('Git settings')} size="medium" busy={busy} validationError={error} onClose={onClose}
+    <Dialog open={open} title={gettext('Git settings')} size="large" busy={busy} validationError={error} onClose={onClose}
       actions={(
         <>
           <Button disabled={busy} onClick={onClose}>{gettext('Cancel')}</Button>
@@ -40,27 +45,57 @@ export function GitSettingsDialog({open, info, onSave, onClose, busy = false, er
         </>
       )}>
       <Stack gap="standard">
-        <Banner status="info">{gettext('This is the application default. A project can set its own, and a project override wins over both. Commits stay on this machine: nothing is ever pushed.')}</Banner>
+        <Banner status="info">{gettext('This is the application default. A project can set its own, and a project override wins over both. Commits stay on this machine until you press Push on a job.')}</Banner>
+        {note && <Banner status="info">{note}</Banner>}
         {!admin && <Banner status="warning">{gettext('Only an administrator can change the application Git settings.')}</Banner>}
         <Checkbox label={gettext('Keep the history of jobs in Git')} checked={s.enabled} onChange={(on) => set('enabled', on)} />
         <TextField label={gettext('Repository folder')} value={s.repository} onChange={(e) => set('repository', e.target.value)}
-          helperText={gettext('An existing Git repository, as a full path. Leave empty and ScratchRobin keeps its own: one for each project, and a personal one for a job without a project.')} />
+          helperText={gettext('An existing Git repository, as a full path. Leave empty and ScratchRobin keeps its own (one for each project, and a personal one for a job without a project); those stay on this machine.')} />
+        <TextField label={gettext('Remote')} value={s.remote} onChange={(e) => set('remote', e.target.value)}
+          helperText={gettext('Where Pull and Push go: an https:// address, or the full path of a repository folder (a shared drive). Only used with a repository folder of your own. Never put a user name or password in it.')} />
         <Box sx={{display: 'flex', gap: 1}}>
           <TextField label={gettext('Branch')} value={s.branch} onChange={(e) => set('branch', e.target.value)} />
           <TextField label={gettext('Folder in the repository')} value={s.directory} onChange={(e) => set('directory', e.target.value)} />
         </Box>
         <Checkbox label={gettext('Commit when a job changes status')} checked={s.commitOnStatus} onChange={(on) => set('commitOnStatus', on)} />
+
+        <Box sx={{fontWeight: 600}}>{gettext('Your saved credentials')}</Box>
+        <Banner status="info">{gettext('These are yours alone. They are kept encrypted in your own configuration database, are used only when you press Clone, Pull or Push, and are never shown again, written to a file or put in a job.')}</Banner>
+        {credentials.length === 0 && <Box sx={{fontSize: '0.8125rem'}}>{gettext('None saved. A public repository needs none.')}</Box>}
+        {credentials.map((c) => (
+          <Box key={c.host} sx={{display: 'flex', gap: 1, alignItems: 'center', fontSize: '0.8125rem'}}>
+            <b>{c.host}</b><span>{c.username || gettext('(no user name)')}</span><span>{c.kind === 'token' ? gettext('token') : gettext('password')}</span>
+            <Button disabled={busy} onClick={() => onDeleteCredential(c.host)}>{gettext('Remove')}</Button>
+          </Box>
+        ))}
+        <Box sx={{display: 'flex', gap: 1, alignItems: 'flex-end'}}>
+          <TextField label={gettext('Host')} value={cred.host} placeholder={suggested} onChange={(e) => setCred({...cred, host: e.target.value})} />
+          <TextField label={gettext('User name')} value={cred.username} onChange={(e) => setCred({...cred, username: e.target.value})} />
+          <TextField label={gettext('Token or password')} type="password" autoComplete="new-password" value={cred.secret} onChange={(e) => setCred({...cred, secret: e.target.value})} />
+          <Button disabled={busy || !(cred.host || suggested) || !cred.secret}
+            onClick={() => { onSaveCredential({...cred, host: cred.host || suggested}); setCred({host: '', username: '', secret: '', kind: 'token'}); }}>{gettext('Save credential')}</Button>
+        </Box>
+
+        <Box sx={{fontWeight: 600}}>{gettext('Clone an existing repository')}</Box>
+        <Box sx={{display: 'flex', gap: 1, alignItems: 'flex-end'}}>
+          <TextField label={gettext('Address or folder')} value={clone.url} onChange={(e) => setClone({...clone, url: e.target.value})} />
+          <TextField label={gettext('Clone into (new or empty folder)')} value={clone.folder} onChange={(e) => setClone({...clone, folder: e.target.value})} />
+          <TextField label={gettext('Branch')} value={clone.branch} onChange={(e) => setClone({...clone, branch: e.target.value})} />
+          <Button disabled={busy || !clone.url || !clone.folder}
+            onClick={async () => { if (await onClone(clone)) { setS((cur) => ({...cur, repository: clone.folder.trim(), remote: clone.url.trim(), branch: clone.branch.trim() || 'main'})); } }}>{gettext('Clone')}</Button>
+        </Box>
       </Stack>
     </Dialog>
   );
 }
 
 GitSettingsDialog.propTypes = {
-  open: PropTypes.bool, info: PropTypes.object, onSave: PropTypes.func.isRequired, onClose: PropTypes.func.isRequired,
-  busy: PropTypes.bool, error: PropTypes.string,
+  open: PropTypes.bool, info: PropTypes.object, credentials: PropTypes.array, note: PropTypes.string, onSave: PropTypes.func.isRequired,
+  onSaveCredential: PropTypes.func.isRequired, onDeleteCredential: PropTypes.func.isRequired, onClone: PropTypes.func.isRequired,
+  onClose: PropTypes.func.isRequired, busy: PropTypes.bool, error: PropTypes.string,
 };
 
-export function GitHistoryDialog({open, job, history, onCommit, onClose, busy = false, error = '', note = ''}) {
+export function GitHistoryDialog({open, job, history, onCommit, onSync, onClose, busy = false, error = '', note = ''}) {
   const [message, setMessage] = useState('');
   useEffect(() => { if (open) setMessage(''); }, [open]);
   const rows = (history?.commits || []).map(commitLine);
@@ -70,6 +105,10 @@ export function GitHistoryDialog({open, job, history, onCommit, onClose, busy = 
       actions={(
         <>
           <Button disabled={busy} onClick={onClose}>{gettext('Close')}</Button>
+          <Button disabled={busy || !history?.can_sync} title={history?.can_sync ? history.remote : gettext('Set a repository folder and a remote in the Git settings')}
+            onClick={() => onSync('pull')}>{gettext('Pull')}</Button>
+          <Button disabled={busy || !history?.can_sync} title={history?.can_sync ? history.remote : gettext('Set a repository folder and a remote in the Git settings')}
+            onClick={() => onSync('push')}>{gettext('Push')}</Button>
           <Button intent="primary" loading={busy} disabled={!history?.enabled} onClick={() => onCommit(message)}>{gettext('Commit now')}</Button>
         </>
       )}>
@@ -103,6 +142,6 @@ export function GitHistoryDialog({open, job, history, onCommit, onClose, busy = 
 }
 
 GitHistoryDialog.propTypes = {
-  open: PropTypes.bool, job: PropTypes.object, history: PropTypes.object, onCommit: PropTypes.func.isRequired, onClose: PropTypes.func.isRequired,
+  open: PropTypes.bool, job: PropTypes.object, history: PropTypes.object, onCommit: PropTypes.func.isRequired, onSync: PropTypes.func.isRequired, onClose: PropTypes.func.isRequired,
   busy: PropTypes.bool, error: PropTypes.string, note: PropTypes.string,
 };

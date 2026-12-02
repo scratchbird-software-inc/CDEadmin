@@ -14,23 +14,36 @@ application default, a project's setting and a project's override - and the most
 setting.  Everything here is **local**: it runs ``git`` with a short allow-list of local subcommands, never ``push``, ``pull``, ``fetch`` or
 ``clone``, with repository hooks switched off and with no prompt for credentials.  Publishing a repository is a separate, deliberate act
 that is not part of this module.  A configured repository must already exist; only the managed default repositories are created.
+
+The operations that do reach another repository - clone, pull, push - are a separate, tiny set (``NETWORK``) that only ever runs when a
+user asks.  They accept an ``https://`` address or the full path of a repository folder and nothing else (no ``ssh``, ``git``, ``file`` or
+``ext::`` transport), ignore the user's and the system's Git configuration, never rewrite history (pull is fast-forward only, push is
+never forced) and never put a credential in a command line, a file or the repository: a saved credential reaches Git only through a
+prompt answer from a throw-away helper that answers for the one expected host.
 """
 
 from __future__ import annotations
 
 import os
 import re
+import shutil
+import stat
 import subprocess
+import tempfile
 from pathlib import Path
 from typing import Any, Mapping
+from urllib.parse import urlsplit
 
 from .datasource import reject_credentials
 from .errors import BIJobError
 
 SCOPES = ('application', 'project', 'project_override')
-DEFAULTS = {'enabled': False, 'repository': '', 'branch': 'main', 'directory': 'jobs', 'commit_on_status': True}
+DEFAULTS = {'enabled': False, 'repository': '', 'branch': 'main', 'directory': 'jobs', 'commit_on_status': True, 'remote': ''}
 #: The only ``git`` subcommands this module runs: all are local, none contacts another repository.
 ALLOWED = frozenset({'init', 'rev-parse', 'symbolic-ref', 'add', 'status', 'commit', 'log'})
+#: The only subcommands that reach another repository; each runs only on a user's request.
+NETWORK = frozenset({'clone', 'pull', 'push', 'ls-remote'})
+_HOST = re.compile(r'^[a-z0-9]([a-z0-9.-]{0,251}[a-z0-9])?$')
 _BRANCH = re.compile(r'^[A-Za-z0-9][A-Za-z0-9._/-]{0,99}$')
 _TIMEOUT = 30
 
@@ -59,6 +72,8 @@ def normalize_settings(raw: Mapping) -> dict:
         if not _BRANCH.match(branch) or '..' in branch or branch.endswith(('/', '.lock')):
             raise BIJobError('the branch name is not valid', path='git.branch')
         out['branch'] = branch
+    if 'remote' in raw:
+        out['remote'] = validate_remote(raw['remote'], must_exist=False)['url'] if str(raw['remote'] or '').strip() else ''
     if 'directory' in raw:
         directory = str(raw['directory'] or '').strip().strip('/')
         parts = directory.split('/') if directory else []
@@ -174,3 +189,135 @@ def managed_repository(root: Path | str, project_ref: str | None, user_id: Any) 
     """The repository kept by the product itself when the settings name none: one per project, or a personal one for a job without a project."""
     return Path(root) / (f'project-{safe_name(project_ref)}' if project_ref else f'user-{safe_name(user_id)}')
 
+
+
+# ---- remote repositories --------------------------------------------------------------------------------------------------
+def validate_remote(value: Any, *, must_exist: bool = True) -> dict:
+    """A remote as ``{kind, url, host}``: an ``https://`` address, or the full path of a repository folder (``host`` is ``None``).
+
+    Anything else - ``http``, ``ssh``, ``git``, ``file``, ``ext::`` and friends - is refused, as is an address with a user or password in it
+    (credentials are never part of an address) and one that could be read as an option.
+    """
+    url = str(value or '').strip()
+    if not url or len(url) > 2048 or url.startswith('-') or any(ord(c) < 32 or ord(c) == 127 for c in url):
+        raise BIJobError('the remote is empty, too long or has characters that are not allowed', path='git.remote')
+    if url.lower().startswith('https://'):
+        if any(c.isspace() for c in url):
+            raise BIJobError('the https address must not contain spaces', path='git.remote')
+        parts = urlsplit(url)
+        host = (parts.hostname or '').lower()
+        if parts.username or parts.password or '@' in parts.netloc:
+            raise BIJobError('an address must not contain a user or password; save the credential instead', path='git.remote')
+        if not _HOST.match(host) or parts.fragment or parts.query or not parts.path.strip('/'):
+            raise BIJobError('the https address is not valid (it needs a host and a repository path)', path='git.remote')
+        try:
+            port = parts.port
+        except ValueError:
+            raise BIJobError('the port in the address is not valid', path='git.remote')
+        return {'kind': 'https', 'url': f'https://{host}{":" + str(port) if port else ""}{parts.path}', 'host': host}
+    if os.path.isabs(url):                      # a folder on this machine or a shared drive: it can never name a transport
+        if must_exist and not Path(url).is_dir():
+            raise BIJobError(f'the repository folder {url} does not exist', path='git.remote')
+        return {'kind': 'local', 'url': url, 'host': None}
+    raise BIJobError('the remote must be an https:// address or the full path of a repository folder', path='git.remote')
+
+
+_ASKPASS = """#!/bin/sh
+# Answers Git's credential prompts from the environment of this one command, and only for the host it was started for.
+case "$1" in
+  *"$SR_GIT_HOST"*) ;;
+  *) exit 1 ;;
+esac
+case "$1" in
+  Username*|*sername*) printf '%s\\n' "$SR_GIT_USERNAME" ;;
+  *) printf '%s\\n' "$SR_GIT_SECRET" ;;
+esac
+"""
+
+
+def _net(cwd: Path, remote: Mapping, *args: str, credential: Mapping | None = None, timeout: int = 120) -> subprocess.CompletedProcess:
+    """Run one allow-listed network command for a user's request.
+
+    The user's and the system's Git configuration are ignored; only the protocol this remote needs is allowed; credential helpers are
+    switched off; and a credential is offered only through a throw-away prompt helper that answers for the remote's host alone.
+    """
+    if not args or args[0] not in NETWORK:
+        raise BIJobError(f'git {args[0] if args else ""} is not a permitted operation', path='git')
+    protocol = {'https': 'protocol.https.allow=always', 'local': 'protocol.file.allow=always'}[remote['kind']]
+    options = ['-c', f'core.hooksPath={os.devnull}', '-c', 'protocol.allow=never', '-c', protocol, '-c', 'http.followRedirects=false',
+               '-c', 'credential.helper=', '-c', 'transfer.fsckObjects=true', '-c', 'core.fsmonitor=false', '-c', 'core.sshCommand=false']
+    env = dict(os.environ, GIT_TERMINAL_PROMPT='0', GIT_OPTIONAL_LOCKS='0', LC_ALL='C', GIT_CONFIG_NOSYSTEM='1', GIT_CONFIG_GLOBAL=os.devnull,
+               GIT_ASKPASS='', SSH_ASKPASS='', GIT_PROTOCOL_FROM_USER='1')
+    for name in ('GIT_DIR', 'GIT_WORK_TREE', 'GIT_INDEX_FILE', 'GIT_SSH', 'GIT_SSH_COMMAND', 'GIT_PROXY_COMMAND', 'GIT_EXEC_PATH'):
+        env.pop(name, None)
+    helper_dir = None
+    try:
+        if credential and remote['kind'] == 'https':
+            if os.name == 'nt':
+                raise BIJobError('saved credentials for remote Git operations are not available on this platform yet', path='git.credentials')
+            helper_dir = tempfile.mkdtemp(prefix='sr-askpass-')
+            helper = Path(helper_dir) / 'askpass.sh'
+            helper.write_text(_ASKPASS)
+            helper.chmod(stat.S_IRWXU)
+            env.update(GIT_ASKPASS=str(helper), SR_GIT_HOST=remote['host'], SR_GIT_USERNAME=credential.get('username') or 'git',
+                       SR_GIT_SECRET=credential['secret'])
+        try:
+            done = subprocess.run(['git', *options, *args], cwd=str(cwd), capture_output=True, text=True, timeout=timeout, env=env, check=False)
+        except FileNotFoundError:
+            raise BIJobError('git is not installed on this machine', path='git')
+        except subprocess.TimeoutExpired:
+            raise BIJobError('the remote did not answer in time', path='git')
+    finally:
+        if helper_dir:
+            shutil.rmtree(helper_dir, ignore_errors=True)
+    if done.returncode != 0:
+        detail = (done.stderr or done.stdout).strip()
+        secret = (credential or {}).get('secret')
+        if secret:
+            detail = detail.replace(secret, '***')
+        raw = '\n'.join(x for x in (done.stderr, done.stdout) if x).replace(secret, '***') if secret else '\n'.join(x for x in (done.stderr, done.stdout) if x)
+        detail = ' '.join(line for line in detail.splitlines() if not line.startswith('hint:'))
+        error = BIJobError(f'git {args[0]} failed: {detail[:400]}', path='git')
+        error.raw = raw                      # Git's own words, for recognising what went wrong; the user sees ``detail`` without its advice
+        raise error
+    return done
+
+
+def clone(remote: Mapping, destination: str | Path, branch: str, *, credential: Mapping | None = None) -> dict:
+    """Clone ``remote`` (one branch) into an empty or new folder; returns the folder and the commit it is at."""
+    dest = Path(destination)
+    if not dest.is_absolute():
+        raise BIJobError('choose the full path of the folder to clone into', path='git.repository')
+    if dest.exists() and (not dest.is_dir() or any(dest.iterdir())):
+        raise BIJobError(f'{dest} already exists and is not empty', path='git.repository')
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    _net(dest.parent, remote, 'clone', '--template=', '--single-branch', '--branch', branch, '--origin', 'origin', '--', remote['url'], str(dest),
+         credential=credential)
+    root = ensure_repository(dest, branch, create=False)
+    return {'repository': str(root), 'branch': branch, 'commit': _git(root, 'rev-parse', 'HEAD', check=False).stdout.strip() or None}
+
+
+def pull(root: Path, remote: Mapping, branch: str, *, credential: Mapping | None = None) -> dict:
+    """Bring ``branch`` up to the remote's, only by fast-forward: it never merges, rebases or overwrites local work."""
+    before = _git(root, 'rev-parse', 'HEAD', check=False).stdout.strip() or None
+    try:
+        _net(root, remote, 'pull', '--ff-only', '--no-rebase', '--no-edit', '--no-recurse-submodules', '--', remote['url'], branch, credential=credential)
+    except BIJobError as exc:
+        if re.search(r'fast-forward|diverging', getattr(exc, 'raw', str(exc)), re.I):
+            raise BIJobError('both this repository and the remote have new commits, and ScratchRobin never merges or rewrites history for you; '
+                             'bring the remote\'s changes in with Git yourself, or push from a fresh clone', path='git') from None
+        raise
+    after = _git(root, 'rev-parse', 'HEAD', check=False).stdout.strip() or None
+    return {'state': 'current' if before == after else 'updated', 'before': before, 'after': after, 'branch': branch}
+
+
+def push(root: Path, remote: Mapping, branch: str, *, credential: Mapping | None = None) -> dict:
+    """Send ``branch`` to the remote's branch of the same name.  Never forced: a remote that moved on is refused, and the user pulls first."""
+    try:
+        done = _net(root, remote, 'push', '--porcelain', '--no-follow-tags', '--', remote['url'], f'{branch}:refs/heads/{branch}', credential=credential)
+    except BIJobError as exc:
+        if re.search(r'rejected|non-fast-forward|fetch first|stale info', getattr(exc, 'raw', str(exc))):
+            raise BIJobError('the remote has commits you do not have; pull first, then push', path='git') from None
+        raise
+    flags = {line.split('\t')[0].strip() for line in done.stdout.splitlines() if '\t' in line}
+    return {'state': 'current' if flags and flags <= {'='} else 'pushed', 'branch': branch}

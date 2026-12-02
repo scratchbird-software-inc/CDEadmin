@@ -42,7 +42,7 @@ import config
 # (migration cde_project_hierarchy_v1).
 # 62 (2026-12-01): BI jobs, their saved connections and deprecation records
 # (migration cde_bi_jobs_v1).
-SCHEMA_VERSION = 63
+SCHEMA_VERSION = 64
 
 ##########################################################################
 #
@@ -2575,4 +2575,25 @@ class BIGitSetting(db.Model):
     scope = db.Column(db.String(16), nullable=False)
     scope_ref = db.Column(db.String(80), nullable=False, default='')
     settings_json = db.Column(db.Text(), nullable=False, default='{}')
+    updated_at = db.Column(db.DateTime(), nullable=False)
+
+
+class BIGitCredential(db.Model):
+    """A user's credential for one Git host, used only when that user asks for a clone, pull or push.
+
+    It belongs to the user, not to a job or a project: it is never part of a job file, a repository or a shared store.  The secret is
+    encrypted with the key derived from the user's unlocked configuration vault, and no API returns it.
+    """
+    __tablename__ = 'cde_bi_git_credential'
+    __table_args__ = (
+        db.UniqueConstraint('user_id', 'host', name='uq_cde_bi_git_credential'),
+        db.CheckConstraint("kind IN ('token', 'password')", name='ck_cde_bi_git_credential_kind'),
+    )
+    id = db.Column(db.String(36), primary_key=True)
+    user_id = db.Column(db.Integer, db.ForeignKey('user.id', ondelete='CASCADE'), nullable=False)
+    host = db.Column(db.String(255), nullable=False)
+    username = db.Column(db.String(256), nullable=False, default='')
+    kind = db.Column(db.String(16), nullable=False, default='token')
+    secret = db.Column(PgAdminDbBinaryString(), nullable=False)
+    created_at = db.Column(db.DateTime(), nullable=False)
     updated_at = db.Column(db.DateTime(), nullable=False)

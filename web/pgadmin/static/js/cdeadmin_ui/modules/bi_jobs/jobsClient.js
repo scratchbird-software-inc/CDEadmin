@@ -126,6 +126,32 @@ export class BIJobsClient {
     return call(() => this.api.put(`${ROOT}/git/settings`, {settings}));
   }
 
+  /** The signed-in user's saved Git credentials (host, user name, kind); a secret is never returned. */
+  gitCredentials() {
+    return call(() => this.api.get(`${ROOT}/git/credentials`));
+  }
+
+  saveGitCredential(host, username, secret, kind = 'token') {
+    return call(() => this.api.put(`${ROOT}/git/credentials`, {host, username, secret, kind}));
+  }
+
+  deleteGitCredential(host) {
+    return call(() => this.api.delete(`${ROOT}/git/credentials/${seg(host)}`));
+  }
+
+  /** Clones a remote repository into a new or empty folder, on the user's request. */
+  gitClone(url, folder, branch = 'main') {
+    return call(() => this.api.post(`${ROOT}/git/clone`, {url, folder, branch}));
+  }
+
+  gitPull(jobId) {
+    return call(() => this.api.post(`${ROOT}/${seg(jobId)}/git/pull`, {}));
+  }
+
+  gitPush(jobId) {
+    return call(() => this.api.post(`${ROOT}/${seg(jobId)}/git/push`, {}));
+  }
+
   /** Commits the job's DDN file to its repository (local only; nothing is pushed). */
   gitCommit(jobId, message = '') {
     return call(() => this.api.post(`${ROOT}/${seg(jobId)}/git/commit`, {message}));

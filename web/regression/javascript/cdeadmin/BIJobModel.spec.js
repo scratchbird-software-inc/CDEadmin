@@ -337,14 +337,14 @@ describe('BI job Git dialogs model', () => {
   const {gitStateFromSettings, gitSettingsFromState, commitLine} = require('sources/cdeadmin_ui/modules/bi_jobs/jobModel');
 
   it('shows the defaults for settings that were never stored and keeps what was', () => {
-    expect(gitStateFromSettings(null)).toEqual({enabled: false, repository: '', branch: 'main', directory: 'jobs', commitOnStatus: true});
+    expect(gitStateFromSettings(null)).toEqual({enabled: false, repository: '', branch: 'main', directory: 'jobs', commitOnStatus: true, remote: ''});
     expect(gitStateFromSettings({enabled: true, repository: '/r', directory: '', commit_on_status: false}))
-      .toEqual({enabled: true, repository: '/r', branch: 'main', directory: '', commitOnStatus: false});
+      .toEqual({enabled: true, repository: '/r', branch: 'main', directory: '', commitOnStatus: false, remote: ''});
   });
 
   it('sends every setting, trimmed, and falls back to main for an empty branch', () => {
     expect(gitSettingsFromState({enabled: true, repository: ' /r ', branch: ' ', directory: ' bi ', commitOnStatus: true}))
-      .toEqual({enabled: true, repository: '/r', branch: 'main', directory: 'bi', commit_on_status: true});
+      .toEqual({enabled: true, repository: '/r', branch: 'main', directory: 'bi', commit_on_status: true, remote: ''});
   });
 
   it('turns a commit into one history line', () => {
@@ -362,5 +362,29 @@ describe('BI job Git problem after a status change', () => {
     expect(gitProblem({git: {state: 'committed'}})).toBe('');
     expect(gitProblem({git: null})).toBe('');
     expect(gitProblem(null)).toBe('');
+  });
+});
+
+describe('BI job Git remote model', () => {
+  const {gitStateFromSettings, gitSettingsFromState, syncNote, remoteHost} = require('sources/cdeadmin_ui/modules/bi_jobs/jobModel');
+
+  it('carries the remote through the settings form, trimmed, and shows none by default', () => {
+    expect(gitStateFromSettings(null).remote).toBe('');
+    expect(gitStateFromSettings({remote: 'https://h.example.com/a.git'}).remote).toBe('https://h.example.com/a.git');
+    expect(gitSettingsFromState({enabled: true, repository: '/r', branch: 'main', directory: 'jobs', commitOnStatus: true, remote: ' https://h.example.com/a.git '}).remote)
+      .toBe('https://h.example.com/a.git');
+  });
+
+  it('says what a pull or a push did', () => {
+    expect(syncNote('pull', {state: 'updated'})).toMatch(/Brought up to date/);
+    expect(syncNote('pull', {state: 'current'})).toMatch(/Already up to date/);
+    expect(syncNote('push', {state: 'pushed'})).toMatch(/Sent to the remote/);
+    expect(syncNote('push', {state: 'current'})).toMatch(/Nothing new to send/);
+  });
+
+  it('suggests the host of an https remote and nothing for a folder', () => {
+    expect(remoteHost('https://Git.Example.com:8443/team/jobs.git')).toBe('git.example.com');
+    expect(remoteHost('/srv/repos/jobs.git')).toBe('');
+    expect(remoteHost('')).toBe('');
   });
 });

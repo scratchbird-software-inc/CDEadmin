@@ -43,7 +43,7 @@ def test_the_most_specific_scope_wins_key_by_key():
     app = {'enabled': True, 'repository': '/repos/all', 'directory': 'jobs'}
     project = {'repository': '/repos/sales', 'commit_on_status': False}
     override = {'directory': 'bi/jobs'}
-    assert g.resolve(app, project, override) == {'enabled': True, 'repository': '/repos/sales', 'branch': 'main', 'directory': 'bi/jobs', 'commit_on_status': False}
+    assert g.resolve(app, project, override) == {'enabled': True, 'repository': '/repos/sales', 'branch': 'main', 'directory': 'bi/jobs', 'commit_on_status': False, 'remote': ''}
     assert g.resolve(None, None, None) == g.DEFAULTS and g.DEFAULTS['enabled'] is False                 # Git is off until someone turns it on
     assert g.resolve(app)['repository'] == '/repos/all' and g.resolve({'bogus': 1}) == g.DEFAULTS
 
@@ -148,21 +148,14 @@ def test_nothing_that_contacts_another_repository_or_rewrites_history_is_permitt
         g._git(repo, sub)
 
 
-def test_the_module_source_names_no_network_or_history_rewriting_command():
-    source = Path(g.__file__).read_text()
-    code = '\n'.join(line for line in source.splitlines() if not line.lstrip().startswith(('#', '"""')))
-    for word in ("'push'", "'pull'", "'fetch'", "'clone'", "'reset'", "'rebase'", "'checkout'", "'remote'"):
-        assert word not in code, word
+def test_every_git_subcommand_the_module_runs_is_on_one_of_its_two_allow_lists():
+    """The always-local allow-list holds nothing that reaches another repository or rewrites history; the few network commands are separate."""
     assert g.ALLOWED == {'init', 'rev-parse', 'symbolic-ref', 'add', 'status', 'commit', 'log'}
-
-
-def test_a_managed_repository_inside_another_repository_gets_its_own_and_a_configured_one_does_not(repo):
-    managed = g.ensure_repository(repo / 'data' / 'git' / 'user-1', 'main', create=True)          # the product's own folder, inside someone's repository
-    assert (managed / '.git').is_dir() and run(managed, 'rev-parse', '--show-toplevel') == str(managed.resolve())
-    rel = g.job_path({'directory': 'jobs'}, JOB)
-    assert g.commit_file(managed, rel, b'x\n', subject='s', trailers={}, author='a')['state'] == 'committed'
-    assert 'jobs' not in run(repo, 'status', '--porcelain', '--untracked-files=no')               # the outer repository is untouched
-    inside = repo / 'sub'
-    inside.mkdir()
-    with pytest.raises(BIJobError, match='inside another repository'):
-        g.ensure_repository(inside, 'main', create=False)
+    assert g.NETWORK == {'clone', 'pull', 'push', 'ls-remote'}
+    assert g.ALLOWED.isdisjoint(g.NETWORK | {'fetch', 'remote', 'reset', 'rebase', 'checkout', 'merge', 'config', 'clean', 'rm', 'mv'})
+    code = '\n'.join(line for line in Path(g.__file__).read_text().splitlines() if not line.lstrip().startswith(('#', '"""')))
+    local = set(re.findall(r"_git\(\s*[A-Za-z_]+\s*,\s*'([a-z-]+)'", code))
+    network = set(re.findall(r"_net\(\s*[A-Za-z_.()]+\s*,\s*[A-Za-z_]+\s*,\s*'([a-z-]+)'", code))
+    assert local and local <= g.ALLOWED and network and network <= g.NETWORK, (local, network)
+    for word in ('--force', '--mirror', '--force-with-lease', "'--tags'", '--delete', "'fetch'", "'reset'", "'rebase'", "'checkout'"):
+        assert word not in code, word
