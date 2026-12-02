@@ -6,6 +6,7 @@
 """Metabase serialization export: no credentials, stable ids, and a round trip through the importer."""
 
 import io
+import json
 import zipfile
 
 import yaml
@@ -101,9 +102,38 @@ def test_a_table_without_a_schema_round_trips():
     assert plan['datasources'][0]['object']['name'] == 'work_orders' and len(plan['displays']) == 4
 
 
-def test_display_options_that_this_export_cannot_carry_are_reported():
+OPTIONS = {'sort': 'value_desc', 'top_n': 3, 'show_values': True, 'color': '#112233', 'number_format': {'decimals': 2, 'prefix': '$'}}
+
+
+def with_options(options, name='By status'):
     j = job()
-    j['displays'][0]['options'] = {'sort': 'value_desc', 'top_n': 3}
-    _, info = export_job(j)
-    assert any('display options' in r['message'] and r['name'] == 'By status' and r['level'] == 'info' for r in info['report'])
-    assert not any('display options' in r['message'] and r['name'] == 'All' for r in info['report'])                  # only the display that has some
+    next(d for d in j['displays'] if d['name'] == name)['options'] = options
+    return j
+
+
+def test_display_options_are_written_as_the_questions_own_sort_limit_and_chart_settings():
+    f = files(export_job(with_options(OPTIONS))[0])
+    card = next(c for c in by_model(f, 'Card') if c['name'] == 'Orders by status')
+    q = card['dataset_query']['query']
+    assert q['order-by'] == [['desc', ['aggregation', 0]]] and q['limit'] == 3                        # the limit is the top N
+    s = card['visualization_settings']
+    assert s['graph.show_values'] is True and s['series_settings'] == {'count': {'color': '#112233'}}
+    assert s['column_settings'] == {json.dumps(['name', 'count']): {'decimals': 2, 'prefix': '$'}}
+
+
+def test_a_sort_by_label_and_a_sort_with_nothing_to_sort_are_handled():
+    f = files(export_job(with_options({'sort': 'label_asc'}))[0])
+    card = next(c for c in by_model(f, 'Card') if c['name'] == 'Orders by status')
+    assert card['dataset_query']['query']['order-by'] == [['asc', ['field', ['Demo SQLite', 'main', 'work_orders', 'status'], None]]]
+    _, info = export_job(with_options({'sort': 'value_desc'}, name='All'))
+    assert any('sort needs a grouping column' in r['message'] and r['name'] == 'All' for r in info['report'])
+
+
+def test_options_survive_a_round_trip_through_the_importer():
+    plan = plan_import(read_bundle(export_job(with_options(OPTIONS))[0]), '20:main')
+    bar = next(d for d in plan['displays'] if d['title'] == 'Orders by status')
+    assert bar['options'] == {'sort': 'value_desc', 'top_n': 3, 'show_values': True, 'color': '#112233', 'number_format': {'prefix': '$', 'decimals': 2}} \
+        or bar['options'] == {'sort': 'value_desc', 'top_n': 3, 'color': '#112233', 'number_format': {'decimals': 2, 'prefix': '$'}}
+    assert bar['row_limit'] == 2000
+    by_label = plan_import(read_bundle(export_job(with_options({'sort': 'label_desc'}))[0]), '20:main')
+    assert next(d for d in by_label['displays'] if d['title'] == 'Orders by status')['options']['sort'] == 'label_desc'

@@ -114,9 +114,33 @@ def test_a_round_trip_keeps_the_order_of_the_displays():
     assert [d['title'] for d in plan['displays']] == ['Orders by status', 'Total priority', 'All orders']      # the job's own order
 
 
-def test_display_options_that_this_export_cannot_carry_are_reported():
+OPTIONS = {'sort': 'value_desc', 'top_n': 3, 'show_values': False, 'number_format': {'decimals': 2}}
+
+
+def with_options(options, name='By status'):
     j = job()
-    j['displays'][0]['options'] = {'sort': 'value_desc', 'top_n': 3}
-    _, info = export_job(j)
-    assert any('display options' in r['message'] and r['name'] == 'By status' and r['level'] == 'info' for r in info['report'])
-    assert not any('display options' in r['message'] and r['name'] == 'All' for r in info['report'])                  # only the display that has some
+    next(d for d in j['displays'] if d['name'] == name)['options'] = options
+    return j
+
+
+def test_display_options_are_written_as_superset_chart_params():
+    f = files(export_job(with_options(OPTIONS))[0])
+    chart = next(v for k, v in f.items() if k.startswith('charts/') and v['slice_name'] == 'Orders by status')
+    assert chart['params']['show_value'] is False and chart['params']['y_axis_format'] == ',.2f'
+    assert chart['params']['x_axis_sort'] == 'count' and chart['params']['x_axis_sort_asc'] is False and chart['params']['row_limit'] == 3        # the top N
+
+
+def test_options_that_a_superset_chart_cannot_hold_are_named_and_the_rest_is_still_written():
+    _, info = export_job(with_options({'color': '#112233', 'number_format': {'decimals': 1, 'suffix': ' wo'}}))
+    notes = [r['message'] for r in info['report'] if r['name'] == 'By status']
+    assert any('single colour' in n for n in notes) and any('after the number' in n for n in notes)
+    assert not any('display options' in r['message'] for r in info['report'])                      # no blanket "not carried" any more
+
+
+def test_options_survive_a_round_trip_through_the_importer():
+    plan = plan_import(read_bundle(export_job(with_options(OPTIONS))[0]), '20:main')
+    bar = next(d for d in plan['displays'] if d['title'] == 'Orders by status')
+    assert bar['options'] == {'sort': 'value_desc', 'top_n': 3, 'show_values': False, 'number_format': {'decimals': 2}}
+    assert bar['row_limit'] == 2000                                                                  # the row limit became the top N: the cap on raw rows is back to the default
+    shown = plan_import(read_bundle(export_job(with_options({'show_values': True, 'sort': 'label_asc'}))[0]), '20:main')
+    assert next(d for d in shown['displays'] if d['title'] == 'Orders by status')['options'] == {'sort': 'label_asc'}      # showing values is the default: not stored

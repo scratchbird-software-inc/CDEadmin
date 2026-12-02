@@ -31,6 +31,7 @@ from typing import Any, Mapping
 from .datasource import normalize_datasource
 from .display import normalize_dashboard, normalize_display
 from .errors import BIJobError
+from .option_map import metabase_options
 from .import_common import IDENT, MAX_TOTAL_BYTES, NAME, Report, clean_name, load_yaml, safe_zip
 
 #: Metabase ``display`` to the job's display type; the second value is a note when the mapping is approximate.
@@ -213,10 +214,26 @@ def parse_query(card: Mapping) -> dict:
         notes.append('joins were not imported; the display uses the first table only')
     if stage.get('expressions'):
         notes.append('custom columns were not imported')
-    if stage.get('order-by'):
-        notes.append('sorting was not imported')
     return {'kind': 'mbql', 'table_ref': stage.get('source-table'), 'aggs': stage.get('aggregation') or [],
-            'breakouts': stage.get('breakout') or [], 'limit': stage.get('limit'), 'notes': notes}
+            'breakouts': stage.get('breakout') or [], 'limit': stage.get('limit'), 'order_by': stage.get('order-by') or [], 'notes': notes}
+
+
+def _sort_of(order_by: list, category: str | None, meta: Meta) -> tuple[str | None, str | None]:
+    """The display sort of a question's first ``order-by`` (by its aggregation, or by its grouping column) and a note for what was not carried."""
+    if not order_by:
+        return None, None
+    entry = order_by[0]
+    if not isinstance(entry, list) or len(entry) < 2 or entry[0] not in ('asc', 'desc'):
+        return None, 'the sorting could not be read and was not imported'
+    expr = entry[-1]
+    extra = ' (only the first sort is carried)' if len(order_by) > 1 else ''
+    if isinstance(expr, list) and expr and expr[0] == 'aggregation':
+        return f'value_{entry[0]}', extra and f'additional sorting was not imported{extra}'
+    ref = _fieldref(expr)
+    resolved = meta.field(ref[0]) if ref else None
+    if resolved is not None and category is not None and resolved[1] == category:
+        return f'label_{entry[0]}', extra and f'additional sorting was not imported{extra}'
+    return None, f'sorting by {resolved[1] if resolved else "a column"} was not imported'
 
 
 def _display_for(card: Mapping, query: dict, meta: Meta, label: str, report: Report) -> dict | None:
@@ -265,10 +282,23 @@ def _display_for(card: Mapping, query: dict, meta: Meta, label: str, report: Rep
         report.add('question', label, note)
     if card.get('parameters'):
         report.add('question', label, 'question parameters were not imported')
-    if card.get('visualization_settings'):
-        report.add('question', label, f'{len(card["visualization_settings"])} chart option(s) were not imported', 'info')
-    if query.get('limit'):
+    settings = card.get('visualization_settings') or {}
+    agg_name = out.get('aggregate', {}).get('function')
+    options, option_notes, used = metabase_options(settings, kind, agg_name)
+    sort, sort_note = _sort_of(query.get('order_by') or [], breakouts[0] if breakouts else None, meta)
+    for note in option_notes + ([sort_note] if sort_note else []):
+        report.add('question', label, note)
+    if sort:
+        options['sort'] = sort
+    if query.get('limit') and sort and sort.startswith('value') and out.get('aggregate'):
+        options['top_n'] = min(int(query['limit']), 500)               # sorted by the aggregation, a limit is the top N of the groups
+    elif query.get('limit'):
         out['row_limit'] = int(query['limit'])
+    if options:
+        out['options'] = options
+    left = [k for k in settings if k not in used]
+    if left:
+        report.add('question', label, f'{len(left)} chart option(s) were not imported', 'info')
     return out
 
 
@@ -342,6 +372,7 @@ def plan_import(bundle: Mapping, connection_ref: str, existing: Mapping | None =
         raw = {'name': clean_name(label, 'display', taken_display, NAME, True), 'title': label, 'chart_type': made['chart_type'],
                'datasources': [source['name']], **({'aggregate': made['aggregate']} if made.get('aggregate') else {}),
                **({'row_limit': made['row_limit']} if made.get('row_limit') else {}),
+               **({'options': made['options']} if made.get('options') else {}),
                **({'description': str(card['description'])} if card.get('description') else {})}
         try:
             shown = normalize_display(raw, [source['name']])

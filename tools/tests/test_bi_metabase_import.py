@@ -191,3 +191,37 @@ def test_a_bare_equals_operator_as_metabase_writes_it_is_read_as_text():
         z.writestr('collections/c.yaml', raw)
     card = read_bundle(buf.getvalue())['cards'][0]
     assert card['dataset_query']['stages'][0]['filters'] == [['=', {}, 1]]
+
+
+def test_chart_settings_and_sorting_of_a_metabase_question_become_display_options():
+    """Settings as Metabase's own serialization baseline writes them (series colour, a currency column format, value labels), plus an order-by and a limit."""
+    settings = {'graph.show_values': True, 'graph.x_axis.title_text': 'Status', 'series_settings': {'sum': {'color': '#509EE3', 'display': 'line'}},
+                'column_settings': {'["name","sum"]': {'currency': 'USD', 'currency_style': 'symbol', 'decimals': 2, 'number_style': 'currency'}}}
+    stage = {'aggregation': [['sum', {}, fld('TOTAL')]], 'breakout': [fld('STATUS', 'type/Text')],
+             'order-by': [['desc', {}, ['aggregation', {}, 'u1']]], 'limit': 5}
+    files = {'databases/d/schemas/p/tables/orders/fields/total.yaml': {'name': 'TOTAL', 'table_id': T, 'database_type': 'DOUBLE', 'database_position': 0},
+             'databases/d/schemas/p/tables/orders/fields/status.yaml': {'name': 'STATUS', 'table_id': T, 'database_type': 'VARCHAR', 'database_position': 1},
+             'collections/q.yaml': card('Top statuses', 'bar', stage, 'C-TOP', visualization_settings=settings)}
+    p = plan_import(read_bundle(zipped(files)), '20:main')
+    d = p['displays'][0]
+    assert d['options'] == {'sort': 'value_desc', 'top_n': 5, 'color': '#509ee3', 'number_format': {'prefix': '$', 'decimals': 2}}      # showing values is the default
+    assert d['row_limit'] == 2000
+    note = next(r['message'] for r in p['report'] if r['name'] == 'Top statuses' and 'chart option' in r['message'])
+    assert note.startswith('1 chart option(s)')                                                                  # only the axis title was left out
+
+
+def test_a_sort_by_the_grouping_column_and_one_that_cannot_be_carried_are_told_apart():
+    def run(order_by):
+        stage = {'aggregation': [['count', {}]], 'breakout': [fld('STATUS', 'type/Text')], 'order-by': order_by}
+        files = {'databases/d/schemas/p/tables/orders/fields/status.yaml': {'name': 'STATUS', 'table_id': T, 'database_type': 'VARCHAR', 'database_position': 0},
+                 'databases/d/schemas/p/tables/orders/fields/total.yaml': {'name': 'TOTAL', 'table_id': T, 'database_type': 'DOUBLE', 'database_position': 1},
+                 'collections/q.yaml': card('Q', 'bar', stage, 'C-Q')}
+        return plan_import(read_bundle(zipped(files)), '20:main')
+    label = run([['asc', {}, fld('STATUS', 'type/Text')]])
+    assert label['displays'][0]['options']['sort'] == 'label_asc'
+    other = run([['asc', {}, fld('TOTAL')]])
+    assert 'sort' not in other['displays'][0]['options'] and any('sorting by TOTAL was not imported' in r['message'] for r in other['report'])
+    two = run([['desc', {}, ['aggregation', {}, 'u']], ['asc', {}, fld('STATUS', 'type/Text')]])
+    assert two['displays'][0]['options']['sort'] == 'value_desc' and any('additional sorting' in r['message'] for r in two['report'])
+    legacy = run([['desc', ['aggregation', 0]]])                                                                # the older query form
+    assert legacy['displays'][0]['options']['sort'] == 'value_desc'

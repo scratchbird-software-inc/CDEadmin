@@ -25,6 +25,7 @@ from typing import Any, Mapping
 import yaml
 
 from .import_common import Report
+from .option_map import superset_params
 
 VERSION = '1.0.0'
 _NAMESPACE = uuid.UUID('6f1c7c3e-5d0e-4a39-9f0e-2d7b8b1a9c11')
@@ -80,6 +81,14 @@ def _params(display: Mapping, datasource: Mapping, report: Report) -> dict:
         else:
             report.add('display', name, 'it draws the rows as they are; Superset charts need a grouping and a metric, so it was exported as a table', 'info')
             params.update({'viz_type': 'table', 'query_mode': 'raw', 'all_columns': columns})
+    options = display.get('options') or {}
+    if options:
+        first = (params.get('metrics') or [params.get('metric')] or [None])[0]
+        written, notes = superset_params(options, 'table' if params.get('viz_type') == 'table' else chart, (first or {}).get('label'),
+                                         agg.get('group_by') or (display.get('mapping') or {}).get('x'))
+        params.update(written)
+        for note in notes:
+            report.add('display', name, note)
     return params
 
 
@@ -131,8 +140,6 @@ def export_job(job: Mapping) -> tuple[bytes, dict]:
             report.add('display', name, 'its datasource was not exported; the display was not exported', 'skipped')
             continue
         params = _params(display, source, report)
-        if display.get('options'):
-            report.add('display', name, 'its display options (sort, top N, number format, colour, value labels) are not part of this export yet', 'info')
         chart_uuid = _id(job_id, 'chart', name)
         params['datasource'] = f'{len(charts) + 1}__table'
         files[f'charts/{len(charts) + 1:03d}_{name}.yaml'] = {

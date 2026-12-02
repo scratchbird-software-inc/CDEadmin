@@ -1,0 +1,242 @@
+##########################################################################
+#
+# CDEadmin - Multi-engine Database Administration
+#
+# Copyright (C) 2013 - 2026, The pgAdmin Development Team
+# This software is released under the PostgreSQL Licence
+#
+##########################################################################
+
+"""Display options (``display.options``) to and from the chart settings of Superset and Metabase.
+
+Each function returns what it could carry and a list of plain-language notes for what it could not, so an import or export can put every
+loss in its report.  Nothing here is guessed: a setting that has no equivalent is left out and named, never approximated silently.
+
+* Superset keeps one number format per chart as a d3 format string (``,d``, ``,.2f``, ``$,.2f``, ``.2%``, ``.3s``) in ``y_axis_format`` or
+  ``number_format``, the value labels in ``show_value`` and the sort of the x axis in ``x_axis_sort`` / ``x_axis_sort_asc``.
+* Metabase keeps number formats per column in ``column_settings`` (``number_style``, ``decimals``, ``prefix``, ``suffix``, ``currency``), value
+  labels in ``graph.show_values`` and one colour per series in ``series_settings``; sorting is in the question's ``order-by``.
+"""
+
+from __future__ import annotations
+
+import json
+import re
+from typing import Any, Mapping
+
+_D3 = re.compile(r'^(?P<cur>\$)?(?P<comma>,)?(?:\.(?P<prec>\d+))?(?P<type>[dfs%r])?$')
+_CURRENCY = {'USD': '$', 'EUR': '€', 'GBP': '£', 'JPY': '¥', 'CNY': '¥', 'INR': '₹', 'CAD': 'CA$', 'AUD': 'A$', 'CHF': 'CHF ', 'KRW': '₩', 'BRL': 'R$', 'MXN': 'MX$'}
+_SMART = ('SMART_NUMBER', 'SMART_NUMBER_SIGNED', '~g', '')
+
+
+# ---- d3 number formats (Superset) -----------------------------------------------------------------------------------------
+def d3_to_format(fmt: Any) -> tuple[dict | None, str | None]:
+    """A d3 format string as a ``number_format`` and a note when it was not carried exactly.  ``None`` means the default format."""
+    text = str(fmt or '').strip()
+    if text in _SMART:
+        return None, None
+    m = _D3.match(text)
+    if not m or (not m['type'] and not m['prec'] and not m['cur'] and not m['comma']):
+        return None, f'number format "{text}" has no equivalent and was not imported'
+    kind, prec = m['type'], int(m['prec']) if m['prec'] is not None else None
+    out: dict[str, Any] = {}
+    note = None
+    if kind == 'd':
+        out['decimals'] = 0
+    elif kind == 'f':
+        out['decimals'] = prec if prec is not None else 6
+    elif kind == '%':
+        out['percent'] = True
+        out['decimals'] = prec if prec is not None else 0
+    elif kind == 's':                                      # SI prefix with N significant digits: close to the short form, not the same
+        out['compact'] = True
+        out['decimals'] = max((prec or 3) - 1, 0)
+        note = f'number format "{text}" (SI prefixes) was imported as the short form (1.5k, 2M), which is close but not identical'
+    elif kind == 'r':
+        return None, f'number format "{text}" (significant digits) has no equivalent and was not imported'
+    if m['cur']:
+        out['prefix'] = '$'
+    return out, note
+
+
+def format_to_d3(nf: Mapping | None) -> tuple[str | None, list[str]]:
+    """A ``number_format`` as a d3 format string, and a note for each part a d3 string cannot say (``None``: nothing to write)."""
+    if not nf:
+        return None, []
+    notes = []
+    prefix, suffix = nf.get('prefix', ''), nf.get('suffix', '')
+    cur = prefix == '$'
+    if prefix and not cur:
+        notes.append(f'the text "{prefix}" before the number cannot be written in a Superset number format')
+    if suffix:
+        notes.append(f'the text "{suffix}" after the number cannot be written in a Superset number format')
+    decimals = nf.get('decimals')
+    sign = '$' if prefix == '$' else ''
+    if nf.get('percent'):
+        return f',.{decimals if decimals is not None else 0}%', notes
+    if nf.get('compact'):
+        return f'.{(decimals if decimals is not None else 1) + 1}s', notes
+    if decimals is None:
+        return (f'{sign},.2f' if sign else None), notes               # no format chosen: the default, except that a currency sign needs digits
+    return (f'{sign},d' if decimals == 0 else f'{sign},.{decimals}f'), notes
+
+
+# ---- Superset --------------------------------------------------------------------------------------------------------------
+SUPERSET_OPTION_KEYS = ('show_value', 'y_axis_format', 'number_format', 'x_axis_sort', 'x_axis_sort_asc')
+
+
+def superset_options(params: Mapping, chart: str, category: str | None, metric_label: str | None) -> tuple[dict, list[str], set]:
+    """Options from a Superset chart's ``params``: ``(options, notes, keys used)``.  ``category`` is the grouping column of the display."""
+    options: dict[str, Any] = {}
+    notes: list[str] = []
+    used: set[str] = set()
+    if chart in ('bar', 'line', 'area', 'scatter') and 'show_value' in params:
+        used.add('show_value')
+        options['show_values'] = bool(params['show_value'])
+    elif chart in ('bar', 'line', 'area', 'scatter'):
+        options['show_values'] = False                      # Superset shows no value labels unless asked; this card shows them unless told not to
+    fmt = params.get('number_format') if chart in ('pie', 'funnel') else params.get('y_axis_format')
+    if 'y_axis_format' in params:
+        used.add('y_axis_format')
+    if 'number_format' in params:
+        used.add('number_format')
+    if fmt:
+        parsed, note = d3_to_format(fmt)
+        if parsed:
+            options['number_format'] = parsed
+        if note:
+            notes.append(note)
+    sort_key = params.get('x_axis_sort')
+    if sort_key is not None:
+        used |= {'x_axis_sort', 'x_axis_sort_asc'}
+        ascending = bool(params.get('x_axis_sort_asc', True))
+        if metric_label and str(sort_key) == metric_label:
+            options['sort'] = 'value_asc' if ascending else 'value_desc'
+        elif category and str(sort_key) == category:
+            options['sort'] = 'label_asc' if ascending else 'label_desc'
+        else:
+            notes.append(f'sorting by "{sort_key}" was not imported')
+    return options, notes, used
+
+
+def superset_params(options: Mapping, chart: str, metric_label: str | None, category: str | None) -> tuple[dict, list[str]]:
+    """Chart ``params`` for a display's options, and a note for each option a Superset chart cannot hold."""
+    params: dict[str, Any] = {}
+    notes: list[str] = []
+    if chart in ('bar', 'line', 'area', 'scatter'):
+        params['show_value'] = options.get('show_values', True)
+    fmt, lost = format_to_d3(options.get('number_format'))
+    notes += lost
+    if fmt:
+        params['number_format' if chart in ('pie', 'funnel') else 'y_axis_format'] = fmt
+    sort = options.get('sort')
+    if sort and chart in ('bar', 'line', 'area', 'scatter'):
+        target = metric_label if sort.startswith('value') else category
+        if target:
+            params['x_axis_sort'] = target
+            params['x_axis_sort_asc'] = sort.endswith('asc')
+        else:
+            notes.append('its sort needs a grouping column and a metric to name, and has none')
+    elif sort and chart in ('pie', 'funnel'):
+        if sort.startswith('value'):
+            params['sort_by_metric'] = True
+        else:
+            notes.append('a pie chart cannot be sorted by its labels in Superset')
+    elif sort:
+        notes.append('this chart type cannot be sorted in Superset')
+    if options.get('top_n'):
+        params['row_limit'] = int(options['top_n'])         # with the sort above, the row limit is the top N
+    if options.get('color'):
+        notes.append('a single colour for the chart cannot be written (Superset charts use named colour schemes)')
+    if options.get('show_values') is False and chart not in ('bar', 'line', 'area', 'scatter'):
+        notes.append('hiding the value labels is not carried for this chart type')
+    return params, notes
+
+
+# ---- Metabase --------------------------------------------------------------------------------------------------------------
+def _column_setting(settings: Mapping, agg_name: str | None) -> Mapping | None:
+    """The ``column_settings`` entry of the aggregation column (keys are JSON text such as ``["name","sum"]``)."""
+    entries = settings.get('column_settings') or {}
+    if not isinstance(entries, Mapping):
+        return None
+    for key, value in entries.items():
+        try:
+            parsed = json.loads(key)
+        except (TypeError, ValueError):
+            continue
+        if isinstance(parsed, list) and len(parsed) == 2 and parsed[0] == 'name' and parsed[1] == agg_name and isinstance(value, Mapping):
+            return value
+    return None
+
+
+def metabase_options(settings: Mapping, display: str, agg_name: str | None) -> tuple[dict, list[str], set]:
+    """Options from a Metabase question's ``visualization_settings``: ``(options, notes, keys used)``."""
+    options: dict[str, Any] = {}
+    notes: list[str] = []
+    used: set[str] = set()
+    if display in ('bar', 'row', 'line', 'area', 'combo', 'waterfall', 'scatter'):
+        used.add('graph.show_values')
+        options['show_values'] = bool(settings.get('graph.show_values'))      # Metabase shows no value labels unless asked
+    series = settings.get('series_settings')
+    if isinstance(series, Mapping) and agg_name in series and isinstance(series[agg_name], Mapping):
+        color = series[agg_name].get('color')
+        used.add('series_settings')
+        if isinstance(color, str) and re.fullmatch(r'#[0-9a-fA-F]{6}', color) and display not in ('pie', 'funnel'):
+            options['color'] = color.lower()
+    column = _column_setting(settings, agg_name)
+    if column:
+        used.add('column_settings')
+        nf: dict[str, Any] = {}
+        style = column.get('number_style')
+        if style == 'percent':
+            nf['percent'] = True
+        elif style == 'scientific':
+            notes.append('scientific number notation was not imported')
+        elif style == 'currency':
+            code = str(column.get('currency') or 'USD')
+            symbol = _CURRENCY.get(code)
+            if symbol is None:
+                nf['prefix'] = f'{code} '
+            elif column.get('currency_style', 'symbol') == 'symbol':
+                nf['prefix'] = symbol
+            else:
+                nf['prefix'] = f'{code} '
+        if isinstance(column.get('decimals'), int) and not isinstance(column['decimals'], bool) and 0 <= column['decimals'] <= 6:
+            nf['decimals'] = column['decimals']
+        for key in ('prefix', 'suffix'):
+            if column.get(key):
+                nf[key] = str(column[key])[:8 if key == 'prefix' else 12]
+        if column.get('scale') not in (None, 1, 1.0):
+            notes.append('the number scale of the format was not imported')
+        if nf:
+            options['number_format'] = nf
+    if settings.get('scalar.compact_primary_number') in (True, 'true'):
+        used.add('scalar.compact_primary_number')
+        options.setdefault('number_format', {})['compact'] = True
+    return options, notes, used
+
+
+def metabase_settings(options: Mapping, agg_name: str | None) -> tuple[dict, list[str]]:
+    """``visualization_settings`` for a display's options, and a note for each option a Metabase question cannot hold in them."""
+    settings: dict[str, Any] = {}
+    notes: list[str] = []
+    if 'show_values' in options:
+        settings['graph.show_values'] = bool(options['show_values'])
+    if options.get('color') and agg_name:
+        settings['series_settings'] = {agg_name: {'color': options['color']}}
+    nf = options.get('number_format')
+    if nf and agg_name:
+        column: dict[str, Any] = {}
+        if nf.get('percent'):
+            column['number_style'] = 'percent'
+        if nf.get('decimals') is not None:
+            column['decimals'] = nf['decimals']
+        if nf.get('prefix'):
+            column['prefix'] = nf['prefix']
+        if nf.get('suffix'):
+            column['suffix'] = nf['suffix']
+        if column:
+            settings['column_settings'] = {json.dumps(['name', agg_name]): column}
+        if nf.get('compact'):
+            settings['scalar.compact_primary_number'] = True
+    return settings, notes

@@ -28,6 +28,7 @@ from typing import Any, Mapping
 import yaml
 
 from .import_common import Report
+from .option_map import metabase_settings
 
 #: The job's display type to Metabase's ``display``; the second value is a note when the mapping is approximate.
 DISPLAY = {'table': ('table', ''), 'pivot': ('pivot', ''), 'bar': ('bar', ''), 'line': ('line', ''), 'area': ('area', ''),
@@ -78,8 +79,8 @@ def _field(path: list, **opts) -> list:
     return ['field', path, opts or None]
 
 
-def _query(display: Mapping, table_path: list, db_name: str, columns: list, report: Report) -> tuple[str, dict] | None:
-    """The Metabase ``display`` and ``dataset_query`` of a display, in the older query form."""
+def _query(display: Mapping, table_path: list, db_name: str, columns: list, report: Report) -> tuple[str, dict, dict]:
+    """The Metabase ``display``, ``dataset_query`` and ``visualization_settings`` of a display, in the older query form."""
     chart = display['chart_type']
     kind, approx = DISPLAY[chart]
     name = display['name']
@@ -107,7 +108,22 @@ def _query(display: Mapping, table_path: list, db_name: str, columns: list, repo
             report.add('display', name, 'it draws the rows as they are; Metabase charts need a grouping and an aggregation, so it was exported as a table', 'info')
     if display.get('row_limit'):
         query['limit'] = int(display['row_limit'])
-    return kind, {'type': 'query', 'database': db_name, 'query': query}
+    options = display.get('options') or {}
+    sort = options.get('sort')
+    if sort:
+        grouped = query.get('breakout')
+        if sort.startswith('value') and query.get('aggregation'):
+            query['order-by'] = [[sort.split('_')[1], ['aggregation', 0]]]
+        elif sort.startswith('label') and grouped:
+            query['order-by'] = [[sort.split('_')[1], grouped[0]]]
+        else:
+            report.add('display', name, 'its sort needs a grouping column and an aggregation, and has none, so it was not exported')
+    if options.get('top_n'):
+        query['limit'] = int(options['top_n'])              # with the sort above, the limit is the top N
+    settings, notes = metabase_settings(options, (query.get('aggregation') or [[None]])[0][0])
+    for note in notes:
+        report.add('display', name, note)
+    return kind, {'type': 'query', 'database': db_name, 'query': query}, settings
 
 
 def export_job(job: Mapping) -> tuple[bytes, dict]:
@@ -163,15 +179,13 @@ def export_job(job: Mapping) -> tuple[bytes, dict]:
         if source is None:
             report.add('display', name, 'its datasource was not exported; the display was not exported', 'skipped')
             continue
-        kind, dq = _query(display, source['path'], source['db'], list(source['columns']), report)
-        if display.get('options'):
-            report.add('display', name, 'its display options (sort, top N, number format, colour, value labels) are not part of this export yet', 'info')
+        kind, dq, settings = _query(display, source['path'], source['db'], list(source['columns']), report)
         eid = _entity(job_id, 'card', name)
         title = display.get('title') or name
         files[f'{root}/cards/{eid}_{_slug(title)}.yaml'] = {
             'name': title, 'description': display.get('description') or None, 'entity_id': eid, 'collection_id': collection_id,
             'display': kind, 'type': 'question', 'archived': False, 'parameters': [], 'parameter_mappings': [], 'dataset_query': dq,
-            'visualization_settings': {}, 'serdes/meta': [{'id': eid, 'label': _slug(title), 'model': 'Card'}]}
+            'visualization_settings': settings, 'serdes/meta': [{'id': eid, 'label': _slug(title), 'model': 'Card'}]}
         cards[name] = {'id': eid, 'source': source}
     if job.get('parameters'):
         report.add('job', job['name'], 'job parameters are not part of a Metabase export and were not exported')

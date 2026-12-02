@@ -155,3 +155,26 @@ def test_the_builtin_count_metric_is_a_row_count():
         'slice_name': 'Count by status', 'viz_type': 'pie', 'uuid': C1, 'dataset_uuid': DS, 'params': {'groupby': ['status'], 'metric': 'count'}}})
     pie = next(d for d in p['displays'] if d['title'] == 'Count by status')
     assert pie['aggregate'] == {'group_by': 'status', 'function': 'count'}
+
+
+def test_value_labels_number_format_and_sort_of_a_superset_chart_become_display_options():
+    chart = {'slice_name': 'Qty', 'viz_type': 'echarts_timeseries_bar', 'uuid': C1, 'dataset_uuid': DS,
+             'params': {'x_axis': 'status', 'metrics': [{'expressionType': 'SIMPLE', 'aggregate': 'SUM', 'column': {'column_name': 'qty'}, 'label': 'SUM(qty)'}],
+                        'show_value': True, 'y_axis_format': '$,.2f', 'x_axis_sort': 'SUM(qty)', 'x_axis_sort_asc': False, 'row_limit': 5,
+                        'color_scheme': 'supersetColors', 'zoomable': True}}
+    p = plan(extra={'charts/by_status.yaml': chart})
+    d = next(x for x in p['displays'] if x['title'] == 'Qty')
+    assert d['options'] == {'sort': 'value_desc', 'top_n': 5, 'number_format': {'prefix': '$', 'decimals': 2}}      # showing values is the default
+    assert d['row_limit'] == 2000                                                                                   # the limit is the top N now
+    note = next(r['message'] for r in p['report'] if r['name'] == 'Qty' and r['message'].startswith('options not imported'))
+    assert 'color_scheme' in note and 'show_value' not in note and 'y_axis_format' not in note                  # what was carried is not reported as lost
+
+
+def test_a_superset_chart_without_value_labels_imports_with_them_off_and_unknown_formats_are_named():
+    chart = {'slice_name': 'Plain', 'viz_type': 'pie', 'uuid': C1, 'dataset_uuid': DS, 'params': {'groupby': ['status'], 'metric': 'count', 'number_format': '.4r'}}
+    p = plan(extra={'charts/by_status.yaml': chart})
+    pie = next(x for x in p['displays'] if x['title'] == 'Plain')
+    assert 'options' not in pie and any('".4r"' in r['message'] and 'not imported' in r['message'] for r in p['report'])
+    bar = {'slice_name': 'Bars', 'viz_type': 'echarts_timeseries_bar', 'uuid': C1, 'dataset_uuid': DS, 'params': {'x_axis': 'status', 'metrics': ['count']}}
+    shown = next(x for x in plan(extra={'charts/by_status.yaml': bar})['displays'] if x['title'] == 'Bars')
+    assert shown['options'] == {'show_values': False}                                                              # Superset shows none unless asked
