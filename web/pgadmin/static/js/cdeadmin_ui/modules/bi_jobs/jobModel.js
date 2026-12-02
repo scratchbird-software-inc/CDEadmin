@@ -216,27 +216,42 @@ export function connectionRowFromEntry(entry, node = {}) {
  * The navigator's tree as plain nodes in the shape the Data Navigator's row expects (depth, parent, children, expanded):
  * "My jobs" at the top, the job types under it, the jobs under their type. Only the visible rows are returned.
  */
+/** Groups still waiting for their phase (the Cube connection point, phase 9). */
 const FUTURE_GROUPS = [
-  {id: 'collections', label: gettext('Collections'), icon: 'object.schema'},
-  {id: 'favourites', label: gettext('Favourites'), icon: 'object.user'},
-  {id: 'recents', label: gettext('Recents'), icon: 'tib.history'},
-  {id: 'shared', label: gettext('Shared with me'), icon: 'object.user'},
   {id: 'models', label: gettext('Models'), icon: 'object.cube'},
-  {id: 'trash', label: gettext('Trash'), icon: 'tib.record_delete'},
 ];
 
-export function buildNavigatorTree(jobs, expanded) {
+function jobLeaf(job, depth, parent, extra = {}) {
+  return {id: `${extra.prefix || ''}${job.job_id}`, jobId: job.job_id, label: job.name, depth, inode: false, has_children: false, icon_key: 'tool.bi',
+    object_type: extra.objectType || 'job',
+    info_label: extra.info ?? (job.deprecated ? gettext('DEPRECATED') : (job.is_owner === false ? `${job.status} · ${job.level}` : job.status)),
+    children: [], parent, job};
+}
+
+/**
+ * The Library navigator (docs/ANALYTICS_MODULE.md 4.1, AN-LIB-01, 15, 17, 23): "My jobs" with the job types under it, then Collections,
+ * Favourites, Recents, Shared with me and Trash, each a view over the same jobs; Models waits for the Cube connection point (phase 9).
+ * `library` carries what the server knows beyond the jobs: ``{collections, recents, trashed}``. A job's ``collection_id``, ``pinned``,
+ * ``bookmarked`` and ``is_owner`` come with the job. Only the visible rows are returned.
+ */
+export function buildNavigatorTree(jobs, expanded, library = {}) {
   const open = (id) => expanded.has(id);
+  const collections = library.collections || [];
+  const recents = library.recents || [];
+  const trashed = library.trashed || [];
+  const mine = jobs.filter((j) => j.is_owner !== false);
+  const byRecent = new Map(recents.map((id, i) => [id, i]));
+  const pinnedFirst = (list) => [...list].sort((a, b) => Number(Boolean(b.pinned)) - Number(Boolean(a.pinned)));
+
   const root = {id: 'my-jobs', label: gettext('My jobs'), depth: 1, inode: true, has_children: true, expanded: open('my-jobs'),
     icon_key: 'object.user', object_type: 'group', children: [], parent: null};
   JOB_TYPES.forEach((type) => {
-    const mine = jobs.filter((j) => j.type === type.id);
+    const ofType = pinnedFirst(mine.filter((j) => j.type === type.id));
     const node = {id: `type:${type.id}`, label: type.available ? type.label : `${type.label} (${gettext('beta')})`, depth: 2,
-      inode: mine.length > 0, has_children: mine.length > 0, expanded: open(`type:${type.id}`), icon_key: 'object.schema',
-      object_type: 'group', info_label: type.available ? String(mine.length) : '', children: [], parent: root,
+      inode: ofType.length > 0, has_children: ofType.length > 0, expanded: open(`type:${type.id}`), icon_key: 'object.schema',
+      object_type: 'group', info_label: type.available ? String(ofType.length) : '', children: [], parent: root,
       disabled: !type.available, typeId: type.id};
-    mine.forEach((job) => node.children.push({id: job.job_id, label: job.name, depth: 3, inode: false, has_children: false,
-      icon_key: 'tool.bi', object_type: 'job', info_label: job.deprecated ? gettext('DEPRECATED') : job.status, children: [], parent: node, job}));
+    ofType.forEach((job) => node.children.push(jobLeaf(job, 3, node)));
     root.children.push(node);
   });
   const rows = [root];
@@ -246,11 +261,42 @@ export function buildNavigatorTree(jobs, expanded) {
       if (node.expanded) node.children.forEach((leaf) => rows.push(leaf));
     });
   }
-  // The other groups of docs/ANALYTICS_MODULE.md 4.1. Each is a view over the same jobs and is greyed until its phase is built
-  // (collections, favourites, recents, sharing and trash: phase 4; models: the Cube connection point, phase 9).
-  const groups = [root, ...FUTURE_GROUPS.map((g) => ({id: `group:${g.id}`, label: g.label, depth: 1, inode: false, has_children: false,
-    expanded: false, icon_key: g.icon, object_type: 'group', info_label: '', children: [], parent: null, disabled: true, groupId: g.id}))];
-  return {root, groups, rows: [...rows, ...groups.slice(1)]};
+
+  const group = (id, label, icon, children, info = '') => {
+    const node = {id: `group:${id}`, label, depth: 1, inode: children.length > 0, has_children: children.length > 0, expanded: open(`group:${id}`),
+      icon_key: icon, object_type: 'group', info_label: info, children: [], parent: null, groupId: id};
+    children.forEach((c) => { c.parent = node; node.children.push(c); });
+    rows.push(node);
+    if (node.expanded) {
+      const walk = (kids) => kids.forEach((k) => { rows.push(k); if (k.expanded && k.children) walk(k.children); });
+      walk(node.children);
+    }
+    return node;
+  };
+
+  // Collections: a tree of folders; a job sits in one. Folders the user may see, whoever owns them.
+  const placeIn = (parentId, depth, parentNode) => collections.filter((c) => (c.parent_id || null) === parentId).map((c) => {
+    const node = {id: `collection:${c.collection_id}`, collectionId: c.collection_id, label: c.name, depth, inode: true, has_children: true,
+      expanded: open(`collection:${c.collection_id}`), icon_key: 'object.schema', object_type: 'collection', info_label: c.level === 'manage' ? '' : c.level,
+      children: [], parent: parentNode, collection: c};
+    node.children = [...placeIn(c.collection_id, depth + 1, node),
+      ...pinnedFirst(jobs.filter((j) => j.collection_id === c.collection_id)).map((j) => jobLeaf(j, depth + 1, node, {prefix: `c:${c.collection_id}:`}))];
+    node.inode = node.has_children = node.children.length > 0;
+    return node;
+  });
+  const filed = jobs.filter((j) => j.collection_id).length;
+  group('collections', gettext('Collections'), 'object.schema', placeIn(null, 2, null), filed ? String(filed) : '');
+  group('favourites', gettext('Favourites'), 'object.user',
+    jobs.filter((j) => j.bookmarked).map((j) => jobLeaf(j, 2, null, {prefix: 'f:'})), String(jobs.filter((j) => j.bookmarked).length || ''));
+  group('recents', gettext('Recents'), 'tib.history',
+    jobs.filter((j) => byRecent.has(j.job_id)).sort((a, b) => byRecent.get(a.job_id) - byRecent.get(b.job_id)).map((j) => jobLeaf(j, 2, null, {prefix: 'r:'})));
+  const shared = jobs.filter((j) => j.is_owner === false);
+  group('shared', gettext('Shared with me'), 'object.user', shared.map((j) => jobLeaf(j, 2, null, {prefix: 's:'})), String(shared.length || ''));
+  FUTURE_GROUPS.forEach((g) => rows.push({id: `group:${g.id}`, label: g.label, depth: 1, inode: false, has_children: false, expanded: false,
+    icon_key: g.icon, object_type: 'group', info_label: '', children: [], parent: null, disabled: true, groupId: g.id}));
+  group('trash', gettext('Trash'), 'tib.record_delete',
+    trashed.map((j) => jobLeaf(j, 2, null, {prefix: 't:', objectType: 'trashed_job', info: gettext('trashed')})), String(trashed.length || ''));
+  return {root, rows};
 }
 
 /** A display's dialog state to the API form (one datasource in this version). */

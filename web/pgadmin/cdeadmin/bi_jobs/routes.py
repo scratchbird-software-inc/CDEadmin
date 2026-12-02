@@ -24,6 +24,7 @@ from . import statuses as st
 from .cache_engine import CacheEngine, cache_id_for
 from .errors import BIJobError, NotPermitted
 from .local_store import LocalBiStore
+from .library import BIJobLibrary
 from .service import BIJobService, JobConflict, JobFrozen, JobNotFound
 
 PREFIX = '/cdeadmin/api/bi/jobs'
@@ -64,6 +65,22 @@ def init_app(app) -> None:
         svc = BIJobService(db.session, purge_cache=lambda job_id, ds: _purge(job_id, ds),
                            git_root=os.path.join(os.path.dirname(local_store_path(current_app)), 'git'), project_access=project_access)
         return svc
+
+    def library() -> BIJobLibrary:
+        return BIJobLibrary(service())
+
+    def fetch(job_id):
+        """The job as the caller may read it, with its caches scoped to the caller.
+
+        A cache holds rows pulled with someone's credentials.  The owner's are the owner's alone (AN-SHR-09, owner decision
+        2026-12-02): anyone else reads and refreshes a private copy of their own, keyed by user, and never a shared one."""
+        job = service().get(uid(), job_id)
+        if job.get('is_owner', True):
+            return job
+        scoped = dict(job, job_id=f"{job['job_id']}~u{uid()}")
+        scoped['datasources'] = [dict(d, cache=dict(d['cache'], share='private')) if isinstance(d.get('cache'), dict) else d
+                                 for d in job['datasources']]
+        return scoped
 
     def project_access(project_key):
         """The signed-in user's access level to a project (viewer, editor, manager, owner), or None."""
@@ -189,7 +206,7 @@ def init_app(app) -> None:
         """The DDN document of a display, built from its datasource's current rows."""
         def go():
             from .display import MAX_ROWS, aggregate_rows, apply_filters, category_of, viewer_ddn
-            j = service().get(uid(), job_id)
+            j = fetch(job_id)
             display = next((d for d in j['displays'] if d['name'] == name), None)
             if display is None:
                 raise JobNotFound('display not found', path=name)
@@ -211,7 +228,7 @@ def init_app(app) -> None:
         """Drill-through: the rows under a display, filtered by every active filter (query ``filters``), not grouped."""
         def go():
             from .display import MAX_DRILL_ROWS, MAX_ROWS, detail_rows
-            j = service().get(uid(), job_id)
+            j = fetch(job_id)
             display = next((d for d in j['displays'] if d['name'] == name), None)
             if display is None:
                 raise JobNotFound('display not found', path=name)
@@ -230,7 +247,7 @@ def init_app(app) -> None:
         """The distinct values of each of a dashboard's filter columns, read from the datasources its displays use."""
         def go():
             from .display import MAX_ROWS, distinct_values
-            j = service().get(uid(), job_id)
+            j = fetch(job_id)
             board = next((b for b in j.get('dashboards', []) if b['name'] == name), None)
             if board is None:
                 raise JobNotFound('dashboard not found', path=name)
@@ -325,6 +342,7 @@ def init_app(app) -> None:
     def import_bundle(job_id, source):
         """Import a Superset or Metabase export (multipart field ``bundle``, form fields ``connection_ref`` and ``apply``)."""
         def go():
+            service().require_level(uid(), job_id, 'edit', 'change')   # before any input is read
             from .import_common import MAX_TOTAL_BYTES
             upload = request.files.get('bundle')
             if upload is None:
@@ -342,6 +360,7 @@ def init_app(app) -> None:
         b = body()
 
         def go():
+            service().require_level(uid(), job_id, 'edit', 'change')   # before any input is read: no access looks like a missing job
             return service().convert_legacy(uid(), job_id, legacy_designs(str(b.get('project_id') or '')), str(b.get('connection_ref') or ''),
                                             apply=bool(b.get('apply', True)), expected_version=b.get('expected_version'))
         return respond(go)
@@ -428,7 +447,7 @@ def init_app(app) -> None:
         def go():
             request_body = b.get('request') or {}
             op = request_body.get('operation')
-            j = service().get(uid(), job_id)
+            j = fetch(job_id)
             if op == 'options':
                 return lq.options_for_job(j['datasources'])
             if op == 'parse':
@@ -484,7 +503,7 @@ def init_app(app) -> None:
     @route('/<job_id>/datasources/<name>/cache', methods=['GET'])
     def cache_status(job_id, name):
         def go():
-            j = service().get(uid(), job_id)
+            j = fetch(job_id)
             ds = datasource(j, name)
             if ds['mode'] == 'live':
                 return {'mode': 'live'}
@@ -504,7 +523,7 @@ def init_app(app) -> None:
     @route('/<job_id>/datasources/<name>/cache/refresh', methods=['POST'])
     def cache_refresh(job_id, name):
         def go():
-            j = service().get(uid(), job_id)
+            j = fetch(job_id)
             ds = datasource(j, name)
             if ds['mode'] != 'cached':
                 raise BIJobError('only a cached datasource is refreshed', path=name)
@@ -514,7 +533,7 @@ def init_app(app) -> None:
     @route('/<job_id>/datasources/<name>/rows', methods=['GET'])
     def rows(job_id, name):
         def go():
-            j = service().get(uid(), job_id)
+            j = fetch(job_id)
             ds = datasource(j, name)
             return read_rows(j, ds, request.args.get('limit', 50 if ds['mode'] == 'live' else 200, type=int))
         return respond(go)
@@ -522,12 +541,172 @@ def init_app(app) -> None:
     @route('/<job_id>/datasources/<name>/write', methods=['POST'])
     def write(job_id, name):
         def go():
-            j = service().get(uid(), job_id)
+            j = fetch(job_id)
+            service().require_level(uid(), job_id, 'edit', 'edit the data of')
             if j['frozen']:
                 raise JobFrozen('an approved job is frozen', path=job_id)
             b = body()
-            return engine().write(job_id, datasource(j, name), b.get('kind'), b.get('values') or {}, user=str(current_user.email or ''))
+            return engine().write(j['job_id'], datasource(j, name), b.get('kind'), b.get('values') or {}, user=str(current_user.email or ''))
         return respond(go)
+
+
+    # ---- library: collections, placement, tags, pins, recents, trash (AN-LIB) -------------------------------------------
+    @route('/library/items', methods=['GET'])
+    def library_items():
+        a = request.args
+        return respond(lambda: library().items(uid(), text=a.get('text', ''), tag=a.get('tag') or None,
+                                               bookmarked=a.get('bookmarked') == '1', collection_id=a.get('collection') if 'collection' in a else None,
+                                               include_archived=a.get('archived', '1') != '0', sort=a.get('sort', 'edited')))
+
+    @route('/library/overview', methods=['GET'])
+    def library_overview():
+        def go():
+            lib = library()
+            return {'collections': lib.collections(uid()), 'tags': lib.tag_counts(uid()), 'recents': lib.recents(uid()),
+                    'trash': {'used': lib.trash_used(uid()), 'limit': lib.trash_limit(uid()), 'count': len(lib.trashed(uid()))}}
+        return respond(go)
+
+    @route('/collections', methods=['POST'])
+    def collection_create():
+        b = body()
+        return respond(lambda: library().create_collection(uid(), name=b.get('name'), parent_id=b.get('parent_id'),
+                                                           description=b.get('description', '')))
+
+    @route('/collections/<collection_id>', methods=['PUT', 'DELETE'])
+    def collection_item(collection_id):
+        if request.method == 'DELETE':
+            return respond(lambda: library().delete_collection(uid(), collection_id) or {'deleted': True})
+        b = body()
+
+        def go():
+            lib, out = library(), None
+            if 'name' in b:
+                out = lib.rename_collection(uid(), collection_id, b['name'])
+            if 'parent_id' in b:
+                out = lib.move_collection(uid(), collection_id, b['parent_id'])
+            if out is None:
+                raise BIJobError('send a name or a parent_id')
+            return out
+        return respond(go)
+
+    @route('/<job_id>/placement', methods=['PUT'])
+    def job_placement(job_id):
+        return respond(lambda: library().move_job(uid(), job_id, body().get('collection_id')))
+
+    @route('/<job_id>/rename', methods=['POST'])
+    def job_rename(job_id):
+        return respond(lambda: library().rename_job(uid(), job_id, body().get('name')))
+
+    @route('/<job_id>/duplicate', methods=['POST'])
+    def job_duplicate(job_id):
+        return respond(lambda: library().duplicate_job(uid(), job_id, body().get('name')))
+
+    @route('/<job_id>/tags', methods=['POST'])
+    def job_tag_add(job_id):
+        return respond(lambda: library().add_tag(uid(), job_id, body().get('tag')))
+
+    @route('/<job_id>/tags/<tag>', methods=['DELETE'])
+    def job_tag_remove(job_id, tag):
+        return respond(lambda: library().remove_tag(uid(), job_id, tag))
+
+    @route('/tags/rename', methods=['POST'])
+    def tag_rename():
+        b = body()
+        return respond(lambda: {'changed': library().rename_tag(uid(), b.get('old'), b.get('new'))})
+
+    @route('/tags/delete', methods=['POST'])
+    def tag_delete():
+        return respond(lambda: {'changed': library().delete_tag(uid(), body().get('tag'))})
+
+    @route('/<job_id>/flags', methods=['PUT'])
+    def job_flags(job_id):
+        b = body()
+        return respond(lambda: library().set_flag(uid(), job_id, b.get('flag'), b.get('on')))
+
+    @route('/<job_id>/opened', methods=['POST'])
+    def job_opened(job_id):
+        return respond(lambda: library().opened(uid(), job_id) or {'ok': True})
+
+    @route('/trash', methods=['GET'])
+    def trash_list():
+        return respond(lambda: library().trashed(uid()))
+
+    @route('/trash/limit', methods=['PUT'])
+    def trash_limit():
+        return respond(lambda: {'limit': library().set_trash_limit(uid(), body().get('trash_bytes'))})
+
+    @route('/trash/empty', methods=['POST'])
+    def trash_empty():
+        return respond(lambda: {'deleted': library().empty_trash(uid(), body().get('confirm'))})
+
+    @route('/<job_id>/trash', methods=['POST'])
+    def job_trash(job_id):
+        return respond(lambda: library().trash(uid(), job_id))
+
+    @route('/<job_id>/restore', methods=['POST'])
+    def job_restore(job_id):
+        return respond(lambda: library().restore(uid(), job_id))
+
+    @route('/<job_id>/delete-permanently', methods=['POST'])
+    def job_delete_permanently(job_id):
+        return respond(lambda: library().delete_permanently(uid(), job_id, body().get('confirm')) or {'deleted': True})
+
+    # ---- sharing: levels, grants, inheritance, owner, principals, audit (AN-SHR) ---------------------------------------
+    def sharing(go):
+        """Sharing answers through BIAccess; its errors are BIErrors: unavailable is 404, a missing level 403, a bad request 400."""
+        from pgadmin.cdeadmin.bi.access import BIPermissionDenied
+        from pgadmin.cdeadmin.bi.models import BIError
+
+        def run():
+            try:
+                return go(service().access.access)
+            except BIPermissionDenied as exc:
+                raise NotPermitted(str(exc)) from None
+            except BIError as exc:
+                if 'unavailable' in str(exc):
+                    raise JobNotFound(str(exc)) from None
+                raise BIJobError(str(exc)) from None
+        return respond(run)
+
+    @route('/principals', methods=['GET'])
+    def principals():
+        a = request.args
+        return sharing(lambda acc: {'items': acc.search_principals(uid(), a.get('text', ''), a.getlist('kind') or None, a.get('limit', 20, type=int))})
+
+    for kind, base in (('job', '/<rid>'), ('collection', '/collections/<rid>')):
+        def make(kind, base):
+            suffix = kind
+
+            @route(base + '/access', methods=['GET'], endpoint=f'access_{suffix}')
+            def access_get(rid):
+                return sharing(lambda acc: acc.effective_access(uid(), kind, 'bi-jobs', rid))
+
+            @route(base + '/grants', methods=['GET', 'POST'], endpoint=f'grants_{suffix}')
+            def grants(rid):
+                if request.method == 'GET':
+                    return sharing(lambda acc: acc.list_grants(uid(), kind, 'bi-jobs', rid))
+                b = body()
+                return sharing(lambda acc: acc.add_grant(uid(), kind, 'bi-jobs', rid, b.get('principal_type'), b.get('principal_id'), b.get('level')))
+
+            @route(base + '/grants/<grant_id>', methods=['PUT', 'DELETE'], endpoint=f'grant_{suffix}')
+            def grant(rid, grant_id):
+                if request.method == 'DELETE':
+                    return sharing(lambda acc: acc.remove_grant(uid(), kind, 'bi-jobs', rid, grant_id))
+                return sharing(lambda acc: acc.update_grant(uid(), kind, 'bi-jobs', rid, grant_id, body().get('level')))
+
+            @route(base + '/inherit', methods=['PUT'], endpoint=f'inherit_{suffix}')
+            def inherit(rid):
+                return sharing(lambda acc: acc.set_inherit(uid(), kind, 'bi-jobs', rid, body().get('inherit')))
+
+            @route(base + '/owner', methods=['POST'], endpoint=f'owner_{suffix}')
+            def owner(rid):
+                b = body()
+                return sharing(lambda acc: acc.transfer_owner(uid(), kind, 'bi-jobs', rid, b.get('owner_id'), b.get('confirm')))
+
+            @route(base + '/audit', methods=['GET'], endpoint=f'audit_{suffix}')
+            def audit(rid):
+                return sharing(lambda acc: {'items': acc.audit_trail(uid(), kind, 'bi-jobs', rid)})
+        make(kind, base)
 
     app.register_blueprint(api)
     if (app.config.get('CDEADMIN_BI_REFRESH_SCHEDULER', not app.config.get('TESTING'))

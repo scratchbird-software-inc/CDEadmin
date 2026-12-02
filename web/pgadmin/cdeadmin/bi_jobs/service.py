@@ -75,6 +75,15 @@ def _now():
     return datetime.datetime.now(datetime.timezone.utc).replace(tzinfo=None, microsecond=0)
 
 
+
+def _redacted(datasource: Mapping) -> dict:
+    """A datasource as a view-level reader sees it: a query's SQL text and model are replaced by a marker (AN-SHR-07)."""
+    obj = datasource.get('object') or {}
+    if obj.get('kind') != 'query':
+        return dict(datasource)
+    return {**datasource, 'object': {'kind': 'query', 'name': obj.get('name'), 'redacted': True}}
+
+
 class BIJobService:
     def __init__(self, session, *, policy: st.Policy | None = None, purge_cache=None, git_root=None, crypt_key=None, project_access=None):
         from pgadmin.model import BIGitCredential, BIGitSetting, BIJob, BIJobConnection, BIJobDeprecation
@@ -85,12 +94,25 @@ class BIJobService:
         self.git_root = git_root                          # where the managed Git repositories live (None: only configured repositories)
         self.policy = policy or st.Policy()
         self.purge_cache = purge_cache                    # callable(job_id, datasource) when a job's caches are dropped
+        from .access import JobAccess
+        # AD-3: levels on jobs.  The project role of the acting user maps onto a level (project_access answers for them).
+        self.access = JobAccess(session, project_access=lambda ref, uid: self.project_access(ref) if self.project_access else None)
 
     # ---- reading ----------------------------------------------------------------------------------------------------
-    def _row(self, user_id, job_id, *, for_write=False):
+    def _row(self, user_id, job_id, minimum='view', action=None):
+        """The job row when the user has at least ``minimum`` access (view, edit, manage); otherwise it looks like a missing job
+        (no view access) or answers 403 (view but not enough).  Docs: ANALYTICS_MODULE.md AD-3."""
+        from ..bi.access import BIPermissionDenied
+        from ..bi.models import BIError
         row = self.s.get(self.Job, job_id)
-        if row is None or row.user_id != user_id:          # sharing arrives with the Common Store (beta)
+        if row is None:
             raise JobNotFound('job not found', path=str(job_id))
+        try:
+            self.access.require(user_id, job_id, minimum, action)
+        except BIPermissionDenied as exc:
+            raise NotPermitted(str(exc)) from None
+        except BIError:
+            raise JobNotFound('job not found', path=str(job_id)) from None
         return row
 
     def _connections(self, job_id):
@@ -98,7 +120,7 @@ class BIJobService:
                  'label': c.label, 'engine': c.engine, 'account_name': c.account_name, 'database_name': c.database_name}
                 for c in self.s.query(self.Conn).filter_by(job_id=job_id).order_by(self.Conn.label).all()]
 
-    def _public(self, row, *, detail=True) -> dict:
+    def _public(self, row, *, detail=True, viewer=None) -> dict:
         model = json.loads(row.model_json or '{}')
         out = {'job_id': row.id, 'name': row.name, 'description': row.description, 'type': row.type, 'status': row.status,
                'revision': row.revision, 'revision_of': ({'job_id': row.revision_of_job_id, 'revision': row.revision_of_revision}
@@ -111,10 +133,22 @@ class BIJobService:
         out['approval'] = model.get('approval')
         out['deprecated'] = None if dep is None else {
             'target_kind': dep.target_kind, 'replacement_job_id': dep.replacement_job_id, 'reason': dep.reason}
+        out['tags'] = self._tags(row.id, model.get('tags', []))
+        if viewer is not None:
+            level = self.access.level(viewer, row.id)
+            out.update({'level': level, 'is_owner': row.user_id == viewer})
         if detail:
-            out.update({'datasources': model.get('datasources', []), 'displays': model.get('displays', []), 'dashboards': model.get('dashboards', []),
+            datasources = model.get('datasources', [])
+            if viewer is not None and out['level'] == 'view':
+                datasources = [_redacted(d) for d in datasources]           # AN-SHR-07: a viewer never sees a query's SQL or model
+            out.update({'datasources': datasources, 'displays': model.get('displays', []), 'dashboards': model.get('dashboards', []),
                         'parameters': model.get('parameters', []), 'connections': self._connections(row.id)})
         return out
+
+    def _tags(self, job_id, legacy=()):
+        from pgadmin.model import BIJobTag
+        rows = [r.tag for r in self.s.query(BIJobTag).filter_by(job_id=job_id).order_by(BIJobTag.tag).all()]
+        return sorted(set(rows) | {str(t) for t in legacy})
 
     def jobs_of_project(self, user_id, project_ref) -> list[dict]:
         """What a project reads of the user's jobs attached to it: identity, status, approval and whether each is retired.  Never their content."""
@@ -122,18 +156,33 @@ class BIJobService:
         keep = ('job_id', 'name', 'type', 'status', 'revision', 'approval', 'deprecated', 'frozen', 'updated_at')
         return [{k: j[k] for k in keep} | {'run_as': j['run_as']['mode']} for j in self.list(user_id, project_ref=project_ref)]
 
-    def get(self, user_id, job_id) -> dict:
-        return self._public(self._row(user_id, job_id))
+    def require_level(self, user_id, job_id, minimum, action=None):
+        """Raise unless the user holds at least ``minimum`` on the job (routes that act on data use this)."""
+        self._row(user_id, job_id, minimum, action)
 
-    def list(self, user_id, *, type=None, status=None, project_ref=None, include_deprecated=True) -> list[dict]:
-        q = self.s.query(self.Job).filter_by(user_id=user_id)
+    def get(self, user_id, job_id) -> dict:
+        return self._public(self._row(user_id, job_id), viewer=user_id)
+
+    def list(self, user_id, *, type=None, status=None, project_ref=None, include_deprecated=True, trashed=False) -> list[dict]:
+        """The jobs the user may see: their own, those granted to them or a role of theirs, and those of a project they belong to.
+        A trashed job is listed only for its owner, and only when ``trashed`` is asked for."""
+        from pgadmin.model import BIJobTrash
+        visible = self.access.visible_ids(user_id)
+        gone = {t.job_id for t in self.s.query(BIJobTrash).all()}
+        q = self.s.query(self.Job)
         if type:
             q = q.filter_by(type=type)
         if status:
             q = q.filter_by(status=status)
         if project_ref:
             q = q.filter_by(project_ref=project_ref)
-        jobs = [self._public(r, detail=False) for r in q.order_by(self.Job.updated_at.desc()).all()]
+        jobs = []
+        for r in q.order_by(self.Job.updated_at.desc()).all():
+            if r.id not in visible or (r.id in gone) != trashed or (trashed and r.user_id != user_id):
+                continue
+            out = self._public(r, detail=False, viewer=user_id)
+            out['level'] = visible[r.id]
+            jobs.append(out)
         return jobs if include_deprecated else [j for j in jobs if not j['deprecated']]
 
     # ---- writing ----------------------------------------------------------------------------------------------------
@@ -146,7 +195,7 @@ class BIJobService:
         row.version = (row.version or 1) + 1
 
     def _editable(self, user_id, job_id, expected_version=None):
-        row = self._row(user_id, job_id)
+        row = self._row(user_id, job_id, 'edit')
         if row.status == st.APPROVED:
             raise JobFrozen('an approved job is frozen: make a new revision instead', path=job_id)
         if expected_version is not None and int(expected_version) != row.version:
@@ -413,6 +462,7 @@ class BIJobService:
         """Export the job as another BI tool's bundle (``superset`` or ``metabase``): ``{filename, content_b64, counts, report}``.  Read-only."""
         import base64
         from . import job_ddn, metabase_export, superset_export
+        self._row(user_id, job_id, 'edit', 'export')              # an export carries the SQL a viewer must not see
         exporter = {'superset': superset_export.export_job, 'metabase': metabase_export.export_job, 'ddn': job_ddn.export_job}.get(target)
         if exporter is None:
             raise BIJobError('the target must be superset, metabase or ddn', path='target')
@@ -420,6 +470,7 @@ class BIJobService:
         return {**info, 'content_b64': base64.b64encode(data).decode('ascii'), 'size': len(data)}
 
     def set_run_as(self, user_id, job_id, mode, account_ref=None, *, expected_version=None) -> dict:
+        self._row(user_id, job_id, 'manage', 'change the run-as identity of')     # it names whose account the job runs as
         row = self._editable(user_id, job_id, expected_version)
         if mode not in RUN_AS:
             raise BIJobError(f'run as must be one of {", ".join(RUN_AS)}', path='run_as.mode')
@@ -436,7 +487,9 @@ class BIJobService:
         return [{'name': c.name, 'ok': c.ok, 'severity': c.severity, 'detail': c.detail} for c in review_checks(job)]
 
     def move_status(self, user_id, job_id, target, *, comment='') -> dict:
-        row = self._row(user_id, job_id)
+        # requesting approval needs edit; approving, which freezes the job, needs manage (AD-3)
+        row = self._row(user_id, job_id, 'manage' if target == st.APPROVED else 'edit',
+                        'approve' if target == st.APPROVED else 'change the status of')
         job = self._public(row)
         new = st.move(job, target, user=user_id, policy=self.policy, checks=review_checks)
         row.status = new
@@ -532,7 +585,7 @@ class BIJobService:
         """Commit the job's DDN file to its repository (local only; never pushed).  ``state`` is ``committed`` or ``unchanged``."""
         import hashlib
         from . import git_store, job_ddn
-        row = self._row(user_id, job_id)
+        row = self._row(user_id, job_id, 'edit')
         settings, path, managed, rel = self._git_target(row, user_id)
         root = git_store.ensure_repository(path, settings['branch'], create=managed)
         job = self._public(row)
@@ -546,7 +599,7 @@ class BIJobService:
 
     def _auto_commit(self, user_id, job_id, trigger: str):
         """The commit that follows a status change when it is switched on; a failure is reported and never undoes the change."""
-        row = self._row(user_id, job_id)
+        row = self._row(user_id, job_id, 'edit')
         settings = self.effective_git(row.project_ref)
         if not (settings['enabled'] and settings['commit_on_status']):
             return None
@@ -561,7 +614,7 @@ class BIJobService:
         The new job starts at WIP with the same connections, and its content is read through the ordinary job-file import.
         """
         from . import git_store
-        row = self._row(user_id, job_id)
+        row = self._row(user_id, job_id, 'edit', 'restore from the history of')       # past content carries the SQL a viewer must not see
         settings, path, _, rel = self._git_target(row, user_id)
         data = git_store.read_at(git_store.ensure_repository(path, settings['branch'], create=False), rel, commit)
         connections = self._connections(job_id)
@@ -678,13 +731,13 @@ class BIJobService:
     def git_pull(self, user_id, job_id) -> dict:
         """Bring the job's repository up to date with its remote, by fast-forward only."""
         from . import git_store
-        remote, root, branch = self._remote_target(self._row(user_id, job_id))
+        remote, root, branch = self._remote_target(self._row(user_id, job_id, 'manage', 'push or pull'))
         return dict(git_store.pull(root, remote, branch, credential=self._credential(user_id, remote)), repository=str(root), remote=remote['url'])
 
     def git_push(self, user_id, job_id) -> dict:
         """Send the job's repository branch to its remote.  Never forced; only on the user's request, never as part of a status change."""
         from . import git_store
-        remote, root, branch = self._remote_target(self._row(user_id, job_id))
+        remote, root, branch = self._remote_target(self._row(user_id, job_id, 'manage', 'push or pull'))
         return dict(git_store.push(root, remote, branch, credential=self._credential(user_id, remote)), repository=str(root), remote=remote['url'])
 
     def _approver(self, user_id) -> str:
@@ -694,7 +747,7 @@ class BIJobService:
         return str(getattr(user, 'username', None) or getattr(user, 'email', None) or user_id)
 
     def new_revision(self, user_id, job_id) -> dict:
-        row = self._row(user_id, job_id)
+        row = self._row(user_id, job_id, 'edit')
         fields = st.new_revision(self._public(row), user=user_id, policy=self.policy)
         now = _now()
         revised = json.loads(row.model_json or '{}')
@@ -713,7 +766,7 @@ class BIJobService:
         return self._public(copy_row)
 
     def move_type(self, user_id, job_id, new_type) -> dict:
-        row = self._row(user_id, job_id)
+        row = self._row(user_id, job_id, 'manage', 'change the type of')
         if new_type not in JOB_TYPES:
             raise BIJobError(f'type must be one of {", ".join(JOB_TYPES)}', path='type')
         if new_type != 'private_local':
@@ -737,7 +790,7 @@ class BIJobService:
 
     def attach_project(self, user_id, job_id, project_ref) -> dict:
         """Attach the job to a project (or, with no project, detach it).  Attaching needs editor access to the project."""
-        row = self._row(user_id, job_id)                   # attaching records a link; an approved job's content is unchanged
+        row = self._row(user_id, job_id, 'manage', 'attach a project to')                   # attaching records a link; an approved job's content is unchanged
         ref = str(project_ref or '').strip()
         if ref and not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9_.-]{0,79}', ref):
             raise BIJobError('the project is not valid', path='project_ref')
@@ -748,7 +801,7 @@ class BIJobService:
         return self._public(row)
 
     def confirm_deprecation(self, user_id, job_id, *, target_kind, replacement_job_id=None, reason='') -> dict:
-        row = self._row(user_id, job_id)
+        row = self._row(user_id, job_id, 'manage', 'retire')
         if row.status != st.APPROVED:
             raise BIJobError('only an approved job is deprecated', path=job_id)
         st.Deprecation(job_id, row.revision, target_kind, replacement_job_id)      # validates the target before any lookup
@@ -769,13 +822,14 @@ class BIJobService:
         return self._public(row)
 
     def delete(self, user_id, job_id) -> None:
-        row = self._row(user_id, job_id)
+        row = self._row(user_id, job_id, 'manage', 'delete')
         if row.status == st.APPROVED:
             raise JobFrozen('an approved job is deprecated, not deleted', path=job_id)
         model = json.loads(row.model_json or '{}')
         self.s.query(self.Conn).filter_by(job_id=job_id).delete()
         self.s.delete(row)
         self.s.commit()
+        self.access.access.purge('job', job_id)                  # its grants and inheritance override go with it
         if self.purge_cache:
             for d in model.get('datasources', []):
                 self.purge_cache(job_id, d)

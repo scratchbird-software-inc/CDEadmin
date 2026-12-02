@@ -42,7 +42,8 @@ import config
 # (migration cde_project_hierarchy_v1).
 # 62 (2026-12-01): BI jobs, their saved connections and deprecation records
 # (migration cde_bi_jobs_v1).
-SCHEMA_VERSION = 64
+# 65 (2026-12-02): BI job library organisation and sharing (migration cde_bi_jobs_v4).
+SCHEMA_VERSION = 65
 
 ##########################################################################
 #
@@ -2538,6 +2539,132 @@ class BIJobConnection(db.Model):
     engine = db.Column(db.String(64), nullable=False, default='')
     account_name = db.Column(db.String(128), nullable=False, default='')
     database_name = db.Column(db.String(256), nullable=False, default='')
+
+
+class BIJobCollection(db.Model):
+    """A folder for jobs (docs/ANALYTICS_MODULE.md AN-LIB-01, AD-2): owner-scoped, nested, grantable."""
+    __tablename__ = 'cde_bi_job_collection'
+    __table_args__ = (
+        db.Index('ix_cde_bi_job_collection_parent', 'user_id', 'parent_id'),
+    )
+    id = db.Column(db.String(36), primary_key=True)
+    user_id = db.Column(
+        db.Integer, db.ForeignKey(USER_ID, ondelete='CASCADE'), nullable=False)
+    parent_id = db.Column(
+        db.String(36),
+        db.ForeignKey('cde_bi_job_collection.id', ondelete='CASCADE'),
+        nullable=True)
+    name = db.Column(db.String(256), nullable=False)
+    description = db.Column(db.Text(), nullable=False, default='')
+    created_at = db.Column(db.DateTime(), nullable=False)
+    updated_at = db.Column(db.DateTime(), nullable=False)
+
+
+class BIJobPlacement(db.Model):
+    """Which collection holds a job.  Kept off the job row: filing a job never changes its revision or version (AN-LIB-21)."""
+    __tablename__ = 'cde_bi_job_placement'
+    job_id = db.Column(
+        db.String(36), db.ForeignKey('cde_bi_job.id', ondelete='CASCADE'),
+        primary_key=True)
+    collection_id = db.Column(
+        db.String(36),
+        db.ForeignKey('cde_bi_job_collection.id', ondelete='SET NULL'),
+        nullable=True)
+
+
+class BIJobTag(db.Model):
+    """A tag on a job; organisation only, never part of the job's revision."""
+    __tablename__ = 'cde_bi_job_tag'
+    job_id = db.Column(
+        db.String(36), db.ForeignKey('cde_bi_job.id', ondelete='CASCADE'),
+        primary_key=True)
+    tag = db.Column(db.String(64), primary_key=True)
+
+
+class BIJobUserState(db.Model):
+    """One user's pin, bookmark and last opening of a job (a viewer may bookmark, AN-LIB-15)."""
+    __tablename__ = 'cde_bi_job_user_state'
+    user_id = db.Column(
+        db.Integer, db.ForeignKey(USER_ID, ondelete='CASCADE'),
+        primary_key=True)
+    job_id = db.Column(
+        db.String(36), db.ForeignKey('cde_bi_job.id', ondelete='CASCADE'),
+        primary_key=True)
+    pinned = db.Column(db.Boolean(), nullable=False, default=False)
+    bookmarked = db.Column(db.Boolean(), nullable=False, default=False)
+    last_opened_at = db.Column(db.DateTime(), nullable=True)
+
+
+class BIJobTrash(db.Model):
+    """A job in the owner's trash.  An approved job is never trashed: it is archived (AN-LIB-18)."""
+    __tablename__ = 'cde_bi_job_trash'
+    job_id = db.Column(
+        db.String(36), db.ForeignKey('cde_bi_job.id', ondelete='CASCADE'),
+        primary_key=True)
+    trashed_by = db.Column(db.Integer, nullable=True)
+    trashed_at = db.Column(db.DateTime(), nullable=False)
+    size_bytes = db.Column(db.Integer, nullable=False, default=0)
+
+
+class BIJobLimit(db.Model):
+    """A per-user allowance (AN-LIB-19); no row means the default."""
+    __tablename__ = 'cde_bi_job_limit'
+    user_id = db.Column(
+        db.Integer, db.ForeignKey(USER_ID, ondelete='CASCADE'),
+        primary_key=True)
+    trash_bytes = db.Column(db.BigInteger, nullable=False)
+
+
+class BIJobGrant(db.Model):
+    """A level (view, edit, manage) on a job or a job collection for one user or one role (AD-3)."""
+    __tablename__ = 'cde_bi_job_grant'
+    __table_args__ = (
+        db.CheckConstraint(
+            "resource_type IN ('job', 'collection')",
+            name='ck_cde_bi_job_grant_resource'),
+        db.CheckConstraint(
+            "level IN ('view', 'edit', 'manage')",
+            name='ck_cde_bi_job_grant_level'),
+        db.CheckConstraint(
+            '(principal_user_id IS NOT NULL AND principal_role_id IS NULL)'
+            ' OR (principal_user_id IS NULL AND principal_role_id IS NOT NULL)',
+            name='ck_cde_bi_job_grant_principal'),
+        db.Index('ix_cde_bi_job_grant_resource', 'resource_type', 'resource_id'),
+        db.Index('ix_cde_bi_job_grant_user', 'principal_user_id'),
+        db.Index('ix_cde_bi_job_grant_role', 'principal_role_id'),
+    )
+    id = db.Column(db.String(36), primary_key=True)
+    resource_type = db.Column(db.String(16), nullable=False)
+    resource_id = db.Column(db.String(36), nullable=False)
+    principal_user_id = db.Column(
+        db.Integer, db.ForeignKey(USER_ID, ondelete='CASCADE'), nullable=True)
+    principal_role_id = db.Column(
+        db.Integer, db.ForeignKey('role.id', ondelete='CASCADE'),
+        nullable=True)
+    level = db.Column(db.String(8), nullable=False)
+    created_by = db.Column(
+        db.Integer, db.ForeignKey(USER_ID, ondelete='SET NULL'),
+        nullable=True)
+    created_at = db.Column(db.DateTime(), nullable=False)
+
+
+class BIJobAccessOverride(db.Model):
+    """The resource does not inherit collection grants."""
+    __tablename__ = 'cde_bi_job_access_override'
+    __table_args__ = (
+        db.CheckConstraint(
+            "resource_type IN ('job', 'collection')",
+            name='ck_cde_bi_job_override_resource'),
+        db.UniqueConstraint('resource_type', 'resource_id',
+                            name='uq_cde_bi_job_override'),
+    )
+    id = db.Column(db.String(36), primary_key=True)
+    resource_type = db.Column(db.String(16), nullable=False)
+    resource_id = db.Column(db.String(36), nullable=False)
+    created_by = db.Column(
+        db.Integer, db.ForeignKey(USER_ID, ondelete='SET NULL'),
+        nullable=True)
+    created_at = db.Column(db.DateTime(), nullable=False)
 
 
 class BIJobDeprecation(db.Model):

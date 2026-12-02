@@ -19,7 +19,8 @@ const JOBS = [
 
 function stubClient() {
   const none = () => Promise.resolve([]);
-  return {list: () => Promise.resolve(JOBS), get: () => new Promise(() => {}), listCaches: none, gitSettings: none};
+  return {libraryItems: () => Promise.resolve(JOBS), libraryOverview: () => Promise.resolve({collections: [], tags: [], recents: [], trash: {count: 0}}),
+    trashList: none, get: () => new Promise(() => {}), listCaches: none, gitSettings: none};
 }
 
 describe('BI navigator tree', () => {
@@ -35,7 +36,7 @@ describe('BI navigator tree', () => {
   it('lays its job rows out one under another, not stacked by the global file-tree rule', async () => {
     const Themed = withTheme(BIJobsSurface);
     const {container} = render(<Themed client={stubClient()} />);
-    await waitFor(() => expect(screen.getAllByRole('treeitem').length).toBeGreaterThan(2));
+    await waitFor(() => expect(screen.getAllByRole('treeitem').some((r) => /Sales analysis/.test(r.textContent))).toBe(true));
     const tree = container.querySelector('.file-tree');
     const rows = screen.getAllByRole('treeitem');
     rows.forEach((row) => {

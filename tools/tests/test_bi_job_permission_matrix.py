@@ -1,0 +1,259 @@
+"""The permission matrix of the job routes (docs/ANALYTICS_MODULE.md P4 acceptance, AD-3).
+
+Every route of the BI jobs blueprint has a recorded decision in ``MATRIX``; a route added without one fails the first test.
+The second test calls each job route as the owner, a manager, an editor and a viewer by grant, a user with no access, and the
+three project roles, on a fresh job each time, and checks that a call is allowed exactly when the level is high enough: a missing
+level answers 403 (the caller can see the job), no access answers 404 as if the job did not exist.
+"""
+import pytest
+import test_cdeadmin_relational_providers  # noqa: F401
+
+pytest.importorskip('sqlalchemy_firebird', reason='needs the sqlalchemy-firebird dialect (requirements.txt)')
+import uuid
+from types import SimpleNamespace
+
+from flask import Flask
+from sqlalchemy import create_engine
+from sqlalchemy.orm import Session
+from pgadmin.model import Role, User, db
+from pgadmin.cdeadmin.config_store.baseline import create_baseline
+from pgadmin.cdeadmin.config_store.firebird_dialect import config_store_url
+from pgadmin.cdeadmin.config_store.seed import seed_baseline
+
+PREFIX = '/cdeadmin/api/bi/jobs'
+# 'view' < 'edit' < 'manage' are levels on the job.  Other decisions: 'self' = acts on the caller's own things only (their jobs,
+# settings, credentials), 'server' = needs one of the caller's own connections (a server of another user is "not found"),
+# 'project' = decided by the caller's role in the named project.
+MATRIX = {
+    ('GET', ''): 'self', ('POST', ''): 'self',
+    ('DELETE', '/<job_id>'): 'manage', ('GET', '/<job_id>'): 'view', ('PUT', '/<job_id>'): 'edit',
+    ('GET', '/<job_id>/checks'): 'view', ('PUT', '/<job_id>/connections'): 'edit',
+    ('POST', '/<job_id>/convert/legacy'): 'edit', ('PUT', '/<job_id>/dashboards'): 'edit',
+    ('DELETE', '/<job_id>/dashboards/<name>'): 'edit', ('GET', '/<job_id>/dashboards/<name>/filter-values'): 'view',
+    ('DELETE', '/<job_id>/datasources/<name>'): 'edit', ('PUT', '/<job_id>/datasources/<name>'): 'edit',
+    ('GET', '/<job_id>/datasources/<name>/cache'): 'view', ('POST', '/<job_id>/datasources/<name>/cache/refresh'): 'view',
+    ('GET', '/<job_id>/datasources/<name>/rows'): 'view', ('POST', '/<job_id>/datasources/<name>/write'): 'edit',
+    ('POST', '/<job_id>/delete-permanently'): 'manage', ('POST', '/<job_id>/deprecation'): 'manage',
+    ('PUT', '/<job_id>/displays'): 'edit', ('DELETE', '/<job_id>/displays/<name>'): 'edit',
+    ('GET', '/<job_id>/displays/<name>/ddn'): 'view', ('GET', '/<job_id>/displays/<name>/detail'): 'view',
+    ('POST', '/<job_id>/duplicate'): 'edit', ('POST', '/<job_id>/export/<target>'): 'edit', ('PUT', '/<job_id>/flags'): 'view',
+    ('POST', '/<job_id>/git/commit'): 'edit', ('GET', '/<job_id>/git/history'): 'view', ('POST', '/<job_id>/git/pull'): 'manage',
+    ('POST', '/<job_id>/git/push'): 'manage', ('POST', '/<job_id>/git/restore'): 'edit',
+    ('POST', '/<job_id>/import/<source>'): 'edit', ('POST', '/<job_id>/joins/sql'): 'view', ('POST', '/<job_id>/opened'): 'view',
+    ('PUT', '/<job_id>/placement'): 'edit', ('PUT', '/<job_id>/project'): 'manage', ('POST', '/<job_id>/query/builder'): 'view',
+    ('POST', '/<job_id>/rename'): 'edit', ('POST', '/<job_id>/restore'): 'manage', ('POST', '/<job_id>/revision'): 'edit',
+    ('PUT', '/<job_id>/run-as'): 'manage', ('POST', '/<job_id>/status'): 'edit', ('POST', '/<job_id>/tags'): 'edit',
+    ('DELETE', '/<job_id>/tags/<tag>'): 'edit', ('POST', '/<job_id>/trash'): 'manage', ('PUT', '/<job_id>/type'): 'manage',
+    ('GET', '/<rid>/access'): 'view', ('GET', '/<rid>/audit'): 'manage', ('GET', '/<rid>/grants'): 'manage',
+    ('POST', '/<rid>/grants'): 'manage', ('DELETE', '/<rid>/grants/<grant_id>'): 'manage', ('PUT', '/<rid>/grants/<grant_id>'): 'manage',
+    ('PUT', '/<rid>/inherit'): 'manage', ('POST', '/<rid>/owner'): 'manage',
+    ('GET', '/by-project/<project_ref>'): 'project',
+    ('POST', '/catalog'): 'server', ('POST', '/columns'): 'server', ('POST', '/preview'): 'server', ('POST', '/query/remote'): 'server',
+    ('POST', '/collections'): 'self', ('DELETE', '/collections/<collection_id>'): 'manage', ('PUT', '/collections/<collection_id>'): 'edit',
+    ('GET', '/collections/<rid>/access'): 'view', ('GET', '/collections/<rid>/audit'): 'manage',
+    ('GET', '/collections/<rid>/grants'): 'manage', ('POST', '/collections/<rid>/grants'): 'manage',
+    ('DELETE', '/collections/<rid>/grants/<grant_id>'): 'manage', ('PUT', '/collections/<rid>/grants/<grant_id>'): 'manage',
+    ('PUT', '/collections/<rid>/inherit'): 'manage', ('POST', '/collections/<rid>/owner'): 'manage',
+    ('POST', '/git/clone'): 'self', ('GET', '/git/credentials'): 'self', ('PUT', '/git/credentials'): 'self',
+    ('DELETE', '/git/credentials/<host>'): 'self', ('GET', '/git/projects/<project_ref>'): 'project',
+    ('PUT', '/git/projects/<project_ref>'): 'project', ('GET', '/git/settings'): 'self', ('PUT', '/git/settings'): 'self',
+    ('GET', '/library/items'): 'self', ('GET', '/library/overview'): 'self', ('GET', '/principals'): 'self',
+    ('POST', '/tags/delete'): 'self', ('POST', '/tags/rename'): 'self', ('GET', '/trash'): 'self', ('POST', '/trash/empty'): 'self',
+    ('PUT', '/trash/limit'): 'self',
+}
+RANK = {'view': 1, 'edit': 2, 'manage': 3}
+
+
+def routes(app):
+    out = set()
+    for rule in app.url_map.iter_rules():
+        if rule.endpoint.startswith('cdeadmin_bi_jobs'):
+            for method in rule.methods - {'HEAD', 'OPTIONS'}:
+                out.add((method, rule.rule[len(PREFIX):]))
+    return out
+
+
+@pytest.fixture(scope='module')
+def folder(tmp_path_factory):
+    return tmp_path_factory.mktemp('bijobmatrix')
+
+
+@pytest.fixture()
+def world(folder, monkeypatch):
+    import pgadmin.cdeadmin.bi_jobs.routes as routes_module
+    import pgadmin.model as model
+    import pgadmin.user_login_check as login
+    import flask_security
+    eng = create_engine(config_store_url(folder / f'cfg-{uuid.uuid4().hex[:8]}.fdb'))
+    create_baseline(eng, db.metadata)
+    session = Session(eng)
+    seed_baseline(session, schema_version=65, email='a@b.co', password_hash='x')
+    session.commit()
+    team = Role(name='team', description='')
+    session.add(team)
+    users = {}
+    for name in ('owner', 'manager', 'editor', 'viewer', 'nobody', 'pviewer', 'peditor', 'pmanager'):
+        u = User(email=f'{name}@x.co', username=name, password='x', active=True, auth_source=f'src-{name}')
+        session.add(u)
+        users[name] = u
+    session.commit()
+    for u in users.values():
+        u.roles.append(team)
+    session.commit()
+    ids = {k: v.id for k, v in users.items()}
+    who = {'id': ids['owner']}
+    project_roles = {}
+    monkeypatch.setattr(login, 'pga_login_required', lambda f: f)
+    class Current:
+        id = property(lambda self: who['id'])
+        email = property(lambda self: 'x@x.co')
+        roles = []
+    monkeypatch.setattr(flask_security, 'current_user', Current())
+    monkeypatch.setattr(model, 'db', SimpleNamespace(session=session))
+    base = routes_module.BIJobService
+
+    def with_projects(*a, **k):
+        k['project_access'] = lambda ref: project_roles.get((ref, who['id']))
+        return base(*a, **k)
+    monkeypatch.setattr(routes_module, 'BIJobService', with_projects)
+    app = Flask('matrix')
+    app.config.update(TESTING=True, CDEADMIN_BI_LOCAL_PATH=str(folder / f'local-{uuid.uuid4().hex[:6]}.fdb'),
+                      CDEADMIN_BI_REFRESH_SCHEDULER=False)
+    routes_module.init_app(app)
+    yield app, session, ids, who, project_roles, base
+    session.close()
+    eng.dispose()
+    import gc
+    gc.collect()
+
+
+def test_every_route_has_a_recorded_decision(world):
+    app, *_ = world
+    found = routes(app)
+    assert found - set(MATRIX) == set(), 'a route has no permission decision in MATRIX'
+    assert set(MATRIX) - found == set(), 'MATRIX names a route that no longer exists'
+
+
+CONN = {'connection_ref': '7:main', 'server_id': 7, 'database_target_id': None, 'label': 'pg / sales', 'engine': 'PostgreSQL',
+        'account_name': 'ro', 'database_name': 'sales'}
+DS = {'name': 'orders', 'mode': 'cached', 'connection_ref': '7:main', 'object': {'kind': 'table', 'name': 'public.orders'},
+      'columns': [{'name': 'order_id', 'primary_key': True}], 'cache': {'refresh': {'triggers': [{'kind': 'manual'}]}}}
+
+
+def job_routes():
+    return sorted((m, r) for (m, r), need in MATRIX.items() if need in RANK and not r.startswith('/collections'))
+
+
+def test_each_job_route_is_allowed_exactly_when_the_level_is_high_enough(world):
+    app, session, u, who, project_roles, base = world
+    service = base(session)
+    client = app.test_client()
+    principals = {  # name -> (level it holds, how it holds it)
+        'owner': 3, 'manager': 3, 'editor': 2, 'viewer': 1, 'nobody': 0, 'pviewer': 1, 'peditor': 2, 'pmanager': 3}
+
+    def fresh(project='proj'):
+        job = service.create(u['owner'], name=f'J{uuid.uuid4().hex[:6]}')['job_id']
+        service.set_connections(u['owner'], job, [CONN])
+        service.set_datasource(u['owner'], job, DS)
+        service.set_display(u['owner'], job, {'name': 'Orders', 'kind': 'chart', 'profile': 'chart.basic@1', 'datasources': ['orders']})
+        row = session.get(service.Job, job)
+        row.project_ref = project
+        session.commit()
+        for name, level in (('manager', 'manage'), ('editor', 'edit'), ('viewer', 'view')):
+            service.access.access.add_grant(u['owner'], 'job', 'bi-jobs', job, 'user', u[name], level)
+        return job
+    project_roles.update({('proj', u['pviewer']): 'viewer', ('proj', u['peditor']): 'editor', ('proj', u['pmanager']): 'manager'})
+    wrong = []
+    for method, rule in job_routes():
+        need = RANK[MATRIX[(method, rule)]]
+        for name, level in principals.items():
+            if '/git/' in rule and name.startswith('p'):
+                continue                                                  # an unattached job has no project role to map
+            job = fresh(None if '/git/' in rule else 'proj')       # Git of a project job also needs a project role (project assets)
+            who['id'] = u[name]
+            path = (PREFIX + rule).replace('<job_id>', job).replace('<rid>', job).replace('<name>', 'orders') \
+                .replace('<tag>', 't').replace('<grant_id>', 'g').replace('<target>', 'ddn').replace('<source>', 'ddn')
+            body = {'name': 'N', 'tag': 't', 'flag': 'pinned', 'on': True, 'confirm': 'x', 'target': 'DRAFT', 'level': 'view'}
+            response = client.open(path, method=method, json=body)
+            message = (response.get_json(silent=True) or {}).get('errormsg', '')
+            denied = response.status_code == 403 or (response.status_code == 404 and (
+                message.endswith('job not found') or message.endswith('job is unavailable')))
+            expected_denied = level < need
+            if level == 0 and not denied:
+                wrong.append((method, rule, name, 'no access was allowed', response.status_code, message))
+            elif level and expected_denied != denied:
+                wrong.append((method, rule, name, f'level {level} need {need}', response.status_code, message))
+            if level == 0 and response.status_code != 404:
+                wrong.append((method, rule, name, 'no access must look like a missing job', response.status_code, message))
+    for item in wrong:
+        print('VIOLATION', item)
+    assert wrong == []
+
+
+QUERY_DS = {'name': 'ranked', 'mode': 'live', 'connection_ref': '7:main',
+            'object': {'kind': 'query', 'sql': 'SELECT id FROM secret_table'}, 'columns': [{'name': 'id'}]}
+MODEL_DS = {'name': 'built', 'mode': 'live', 'run': 'remote', 'connection_ref': '7:main',
+            'object': {'kind': 'query', 'model': {'query': {'selects': [{'from': {'source': {'relation': ['secret_table']}}}]}}},
+            'columns': [{'name': 'id'}]}
+
+
+def test_a_viewer_never_sees_the_sql_or_model_of_a_query_datasource_and_an_editor_does(world):
+    app, session, u, who, project_roles, base = world
+    service = base(session)
+    client = app.test_client()
+    job = service.create(u['owner'], name='Queries')['job_id']
+    service.set_connections(u['owner'], job, [CONN])
+    service.set_datasource(u['owner'], job, QUERY_DS)
+    service.set_datasource(u['owner'], job, MODEL_DS)
+    service.access.access.add_grant(u['owner'], 'job', 'bi-jobs', job, 'user', u['viewer'], 'view')
+    service.access.access.add_grant(u['owner'], 'job', 'bi-jobs', job, 'user', u['editor'], 'edit')
+    seen = {}
+    for name in ('owner', 'editor', 'viewer'):
+        who['id'] = u[name]
+        data = client.get(f'{PREFIX}/{job}').get_json()['data']
+        seen[name] = {d['name']: d['object'] for d in data['datasources']}
+        assert data['level'] == {'owner': 'manage', 'editor': 'edit', 'viewer': 'view'}[name]
+    assert seen['viewer']['ranked'] == {'kind': 'query', 'name': 'ranked', 'redacted': True}
+    assert seen['viewer']['built'] == {'kind': 'query', 'name': 'built', 'redacted': True}
+    assert seen['owner']['ranked']['sql'] == 'SELECT id FROM secret_table' and 'model' in seen['editor']['built']
+    who['id'] = u['viewer']
+    assert 'secret_table' not in client.get(f'{PREFIX}/{job}').get_data(as_text=True)
+
+
+def test_someone_elses_cache_is_never_read_or_shared_the_viewer_gets_a_copy_of_their_own(world):
+    app, session, u, who, project_roles, base = world
+    service = base(session)
+    client = app.test_client()
+    job = service.create(u['owner'], name='Cached')['job_id']
+    service.set_connections(u['owner'], job, [CONN])
+    service.set_datasource(u['owner'], job, dict(DS, cache={'share': 'shareable', 'refresh': {'triggers': [{'kind': 'manual'}]}}))
+    service.access.access.add_grant(u['owner'], 'job', 'bi-jobs', job, 'user', u['viewer'], 'view')
+    ids = {}
+    for name in ('owner', 'viewer'):
+        who['id'] = u[name]
+        ids[name] = client.get(f'{PREFIX}/{job}/datasources/orders/cache').get_json()['data']['cache_id']
+    assert ids['owner'].startswith('S') and ids['viewer'].startswith('J') and ids['owner'] != ids['viewer']   # a shareable cache is never shared with a viewer
+
+
+def test_a_connection_of_another_user_is_not_found(world, monkeypatch):
+    """``server_for`` looks a server up by id AND owner: someone else's server id answers "not found", never a connection."""
+    import pgadmin.model as model
+    app, session, u, who, *_ = world
+    registered = [SimpleNamespace(id=5, user_id=u['owner'])]
+
+    class Query:
+        @staticmethod
+        def filter_by(**kw):
+            return SimpleNamespace(first=lambda: next((s for s in registered if all(getattr(s, k) == v for k, v in kw.items())), None))
+    monkeypatch.setattr(model, 'Server', SimpleNamespace(query=Query), raising=False)
+    import pgadmin.cdeadmin.workspace.service as workspace_service
+
+    def never(*a, **k):
+        raise AssertionError('the workspace was reached with a server the caller does not own')
+    monkeypatch.setattr(workspace_service, 'service_for_app', lambda app: SimpleNamespace(bi_action=never, sql_builder=never))
+    client = app.test_client()
+    who['id'] = u['viewer']
+    for path in ('/catalog', '/columns', '/preview', '/query/remote'):
+        for server_id in (5, 987654):                      # the owner's server, and one that does not exist
+            response = client.post(PREFIX + path, json={'server_id': server_id, 'request': {'operation': 'options'}, 'datasource': {}})
+            assert response.status_code == 404 and 'connection not found' in response.get_json()['errormsg'], (path, server_id)

@@ -110,7 +110,8 @@ describe('BI job navigator tree', () => {
     expect(open.rows[1].info_label).toBe('2');
     expect(open.rows[4].disabled).toBe(true);
     expect(open.rows[7].groupId).toBe('collections');
-    expect(open.rows[7].disabled).toBe(true);
+    expect(open.rows[7].disabled).toBeUndefined();                           // the library groups are active since phase 4
+    expect(open.rows[11].disabled).toBe(true);                               // Models waits for the Cube connection point
   });
 
   it('shows a deprecated job as DEPRECATED, not as its approved status', () => {
@@ -126,6 +127,27 @@ describe('BI job navigator tree', () => {
       'Collections', 'Favourites', 'Recents', 'Shared with me', 'Models', 'Trash']);
     expect(buildNavigatorTree(jobs, new Set()).rows.map((r) => r.label)).toEqual([
       'My jobs', 'Collections', 'Favourites', 'Recents', 'Shared with me', 'Models', 'Trash']);
+  });
+
+  it('shows collections as a tree with their jobs, and favourites, recents, shared jobs and the trash as views over the same jobs', () => {
+    const lib = {collections: [{collection_id: 'c1', parent_id: null, name: 'Sales', level: 'manage'},
+      {collection_id: 'c2', parent_id: 'c1', name: 'EMEA', level: 'manage'}],
+    recents: ['b', 'a'], trashed: [{job_id: 't', name: 'Old', status: 'WIP', type: 'private_local'}]};
+    const all = [{...jobs[0], collection_id: 'c2', is_owner: true, level: 'manage'},
+      {...jobs[1], bookmarked: true, pinned: true, is_owner: true, level: 'manage'},
+      {job_id: 'g', name: 'Granted', status: 'DRAFT', type: 'private_local', is_owner: false, level: 'view'}];
+    const open = new Set(['group:collections', 'collection:c1', 'collection:c2', 'group:favourites', 'group:recents', 'group:shared', 'group:trash']);
+    const rows = buildNavigatorTree(all, open, lib).rows;
+    const labels = rows.filter((r) => r.depth > 1 || r.groupId).map((r) => `${r.depth}:${r.label}`);
+    expect(labels).toEqual(['1:Collections', '2:Sales', '3:EMEA', '4:Sales overview', '1:Favourites', '2:Regional margins', '1:Recents',
+      '2:Regional margins', '2:Sales overview', '1:Shared with me', '2:Granted', '1:Models', '1:Trash', '2:Old']);
+    const granted = rows.find((r) => r.jobId === 'g');
+    expect(granted.info_label).toBe('DRAFT · view');                          // a shared job shows the level the user holds
+    expect(rows.find((r) => r.jobId === 't').object_type).toBe('trashed_job');
+    expect(rows.find((r) => r.id === 'group:collections').info_label).toBe('1');
+    // my own jobs by type never list a job someone else shared with me
+    const mine = buildNavigatorTree(all, new Set(['my-jobs', 'type:private_local']), lib).rows.filter((r) => r.object_type === 'job' && r.depth === 3);
+    expect(mine.map((r) => r.label)).toEqual(['Regional margins', 'Sales overview']);   // pinned first
   });
 
   it('a type with no jobs has nothing to open', () => {

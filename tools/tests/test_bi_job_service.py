@@ -715,7 +715,9 @@ def test_a_project_reads_the_identity_and_status_of_its_jobs_and_never_their_con
     assert rows['Second']['status'] == 'WIP' and rows['Second']['run_as'] == 'current_user' and rows['Second']['deprecated'] is None
     for r in rows.values():
         assert not ({'datasources', 'displays', 'dashboards', 'connections', 'parameters'} & set(r))      # status and identity only
-    assert service.jobs_of_project(other_user, 'sales') == []                                    # and only the caller's own jobs
+    # a member of the project sees the jobs attached to it at the level their project role maps to (AD-3), identity and status only
+    assert {r['name'] for r in service.jobs_of_project(other_user, 'sales')} == {'Sales overview', 'Second'}
+    assert [r['name'] for r in service.jobs_of_project(other_user, 'mine')] == ['Elsewhere']
     with pytest.raises(NotPermitted):
         service.jobs_of_project(user, 'nobody-knows')
 

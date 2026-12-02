@@ -222,4 +222,58 @@ export class BIJobsClient {
   write(jobId, name, kind, values) {
     return call(() => this.api.post(`${ROOT}/${seg(jobId)}/datasources/${seg(name)}/write`, {kind, values}));
   }
+
+  // ---- library: the list, collections, tags, pins, recents, trash (docs/ANALYTICS_MODULE.md AN-LIB) ------------------------
+  libraryItems({text, tag, bookmarked, collection, sort, archived = true} = {}) {
+    const q = new URLSearchParams();
+    if (text) q.set('text', text);
+    if (tag) q.set('tag', tag);
+    if (bookmarked) q.set('bookmarked', '1');
+    if (collection !== undefined && collection !== null) q.set('collection', collection);
+    if (sort) q.set('sort', sort);
+    if (!archived) q.set('archived', '0');
+    return call(() => this.api.get(`${ROOT}/library/items${q.toString() ? `?${q}` : ''}`));
+  }
+  libraryOverview() { return call(() => this.api.get(`${ROOT}/library/overview`)); }
+  trashList() { return call(() => this.api.get(`${ROOT}/trash`)); }
+  createCollection(name, parentId = null, description = '') {
+    return call(() => this.api.post(`${ROOT}/collections`, {name, parent_id: parentId, description}));
+  }
+  updateCollection(collectionId, patch) { return call(() => this.api.put(`${ROOT}/collections/${seg(collectionId)}`, patch)); }
+  deleteCollection(collectionId) { return call(() => this.api.delete(`${ROOT}/collections/${seg(collectionId)}`)); }
+  moveJob(jobId, collectionId) { return call(() => this.api.put(`${ROOT}/${seg(jobId)}/placement`, {collection_id: collectionId})); }
+  renameJob(jobId, name) { return call(() => this.api.post(`${ROOT}/${seg(jobId)}/rename`, {name})); }
+  duplicateJob(jobId, name = null) { return call(() => this.api.post(`${ROOT}/${seg(jobId)}/duplicate`, {name})); }
+  addTag(jobId, tag) { return call(() => this.api.post(`${ROOT}/${seg(jobId)}/tags`, {tag})); }
+  removeTag(jobId, tag) { return call(() => this.api.delete(`${ROOT}/${seg(jobId)}/tags/${seg(tag)}`)); }
+  renameTag(oldTag, newTag) { return call(() => this.api.post(`${ROOT}/tags/rename`, {old: oldTag, new: newTag})); }
+  deleteTag(tag) { return call(() => this.api.post(`${ROOT}/tags/delete`, {tag})); }
+  setFlag(jobId, flag, on) { return call(() => this.api.put(`${ROOT}/${seg(jobId)}/flags`, {flag, on})); }
+  opened(jobId) { return call(() => this.api.post(`${ROOT}/${seg(jobId)}/opened`, {})); }
+  trashJob(jobId) { return call(() => this.api.post(`${ROOT}/${seg(jobId)}/trash`, {})); }
+  restoreJob(jobId) { return call(() => this.api.post(`${ROOT}/${seg(jobId)}/restore`, {})); }
+  deletePermanently(jobId, confirm) { return call(() => this.api.post(`${ROOT}/${seg(jobId)}/delete-permanently`, {confirm})); }
+  emptyTrash(confirm) { return call(() => this.api.post(`${ROOT}/trash/empty`, {confirm})); }
+  setTrashLimit(bytes) { return call(() => this.api.put(`${ROOT}/trash/limit`, {trash_bytes: bytes})); }
+
+  // ---- sharing: levels, grants, inheritance, owner, principals, audit (AN-SHR). kind is 'job' or 'collection' -----------------
+  _sharing(kind, id) { return kind === 'collection' ? `${ROOT}/collections/${seg(id)}` : `${ROOT}/${seg(id)}`; }
+  access(kind, id) { return call(() => this.api.get(`${this._sharing(kind, id)}/access`)); }
+  grants(kind, id) { return call(() => this.api.get(`${this._sharing(kind, id)}/grants`)); }
+  addGrant(kind, id, principalType, principalId, level) {
+    return call(() => this.api.post(`${this._sharing(kind, id)}/grants`, {principal_type: principalType, principal_id: principalId, level}));
+  }
+  updateGrant(kind, id, grantId, level) { return call(() => this.api.put(`${this._sharing(kind, id)}/grants/${seg(grantId)}`, {level})); }
+  removeGrant(kind, id, grantId) { return call(() => this.api.delete(`${this._sharing(kind, id)}/grants/${seg(grantId)}`)); }
+  setInherit(kind, id, inherit) { return call(() => this.api.put(`${this._sharing(kind, id)}/inherit`, {inherit})); }
+  transferOwner(kind, id, ownerId, confirm) {
+    return call(() => this.api.post(`${this._sharing(kind, id)}/owner`, {owner_id: ownerId, confirm}));
+  }
+  audit(kind, id) { return call(() => this.api.get(`${this._sharing(kind, id)}/audit`)); }
+  principals(text = '', kinds = []) {
+    const q = new URLSearchParams();
+    if (text) q.set('text', text);
+    kinds.forEach((k) => q.append('kind', k));
+    return call(() => this.api.get(`${ROOT}/principals${q.toString() ? `?${q}` : ''}`));
+  }
 }

@@ -31,6 +31,8 @@ import {BIJobsClient} from './jobsClient';
 import {ConnectionsDialog} from './ConnectionsDialog';
 import {DatasourceDialog} from './DatasourceDialog';
 import {JobStatusDialog} from './JobStatusDialog';
+import {CollectionDialog, MoveDialog, TagsDialog, TypedConfirmDialog} from './LibraryDialogs';
+import {ShareDialog} from './ShareDialog';
 import {DisplayDialog} from './DisplayDialog';
 import {DisplayView} from './DisplayView';
 import {DashboardDialog} from './DashboardDialog';
@@ -67,6 +69,9 @@ export function BIJobsSurface({client: supplied}) {
   const client = useMemo(() => supplied ?? new BIJobsClient(), [supplied]);
 
   const [jobs, setJobs] = useState([]);
+  const [library, setLibrary] = useState({collections: [], tags: [], recents: [], trash: {count: 0}, trashed: []});
+  const [selectedNodeId, setSelectedNodeId] = useState('');
+  const [selectedCollection, setSelectedCollection] = useState('');
   const [selectedId, setSelectedId] = useState('');
   const [job, setJob] = useState(null);
   const [cacheRows, setCacheRows] = useState({});
@@ -96,7 +101,9 @@ export function BIJobsSurface({client: supplied}) {
 
   const loadJobs = useCallback(async () => {
     try {
-      setJobs((await client.list()) || []);
+      const [items, overview, trashed] = await Promise.all([client.libraryItems(), client.libraryOverview(), client.trashList()]);
+      setJobs(items || []);
+      setLibrary({...overview, trashed: trashed || []});
     } catch (e) {
       setError(e.message);
     }
@@ -108,6 +115,7 @@ export function BIJobsSurface({client: supplied}) {
     try {
       const next = await client.get(id);
       setJob(next);
+      if (next.level && client.opened) client.opened(id).catch(() => {});      // Recents (AN-LIB-17); organisation, never a revision
       const states = {};
       await Promise.all(next.datasources.filter((d) => d.mode !== 'live').map(async (d) => {
         try { states[d.name] = {mode: d.mode, ...(await client.cacheStatus(id, d.name))}; } catch (e) { states[d.name] = {mode: d.mode, state: 'unknown'}; }
@@ -196,10 +204,25 @@ export function BIJobsSurface({client: supplied}) {
     }
   };
 
+  const selectedCollectionRow = library.collections.find((x) => x.collection_id === selectedCollection);
   const handlers = {
     newJob: () => setDialog({type: 'new_job', name: '', description: ''}),
     refreshJobs: () => loadJobs(),
     deleteJob: () => job && setDialog({type: 'delete_job'}),
+    newCollection: () => setDialog({type: 'collection', collection: null}),
+    editCollection: () => { const c = library.collections.find((x) => x.collection_id === selectedCollection); if (c) setDialog({type: 'collection', collection: c}); },
+    moveJob: () => job && setDialog({type: 'move', job: jobs.find((j) => j.job_id === job.job_id) || job}),
+    renameJob: () => job && setDialog({type: 'rename', name: job.name}),
+    editTags: () => setDialog({type: 'tags'}),
+    togglePin: () => job && run(async () => { await client.setFlag(job.job_id, 'pinned', !listed?.pinned); await loadJobs(); }, {close: false}),
+    toggleBookmark: () => job && run(async () => { await client.setFlag(job.job_id, 'bookmarked', !listed?.bookmarked); await loadJobs(); }, {close: false}),
+    duplicateJob: () => job && run(async () => { const copy = await client.duplicateJob(job.job_id); await loadJobs(); setSelectedId(copy.job_id); }, {close: false}),
+    trashJob: () => job && setDialog({type: 'delete_job'}),
+    restoreJob: () => job && run(async () => { await client.restoreJob(job.job_id); await loadJobs(); }, {close: false}),
+    deletePermanently: () => job && setDialog({type: 'delete_permanently'}),
+    emptyTrash: () => setDialog({type: 'empty_trash'}),
+    shareJob: () => (selectedCollectionRow ? setDialog({type: 'share', kind: 'collection', resource: {collection_id: selectedCollectionRow.collection_id, name: selectedCollectionRow.name}})
+      : job && setDialog({type: 'share', kind: 'job', resource: job})),
     status: () => job && setDialog({type: 'status'}),
     chooseConnections: () => setDialog({type: 'connections'}),
     newDatasource: () => setDialog({type: 'datasource', datasource: null}),
@@ -243,7 +266,10 @@ export function BIJobsSurface({client: supplied}) {
   const handlersRef = useRef(handlers);
   handlersRef.current = handlers;
 
+  const listed = job ? jobs.find((j) => j.job_id === job.job_id) || (library.trashed || []).find((j) => j.job_id === job.job_id) : null;
   const tibState = {
+    level: job?.level, pinned: !!listed?.pinned, bookmarked: !!listed?.bookmarked, trashed: !!job && !jobs.some((j) => j.job_id === job.job_id),
+    trashCount: library.trash?.count || 0, hasCollection: !!selectedCollectionRow, collectionLevel: selectedCollectionRow?.level, hasLibrary: true,
     hasJob: !!job, hasProject: !!job?.project_ref, frozen: !!job?.frozen, hasConnection: !!job?.connections.length, hasDatasource: !!datasource, joinable: joinInputs(job).length >= 2,
     cached: datasource?.mode === 'cached', hasDatasourceAny: !!job?.datasources.length, hasDisplay: !!display, hasDisplayAny: !!job?.displays.length, hasDashboard: !!dashboard,
   };
@@ -260,8 +286,14 @@ export function BIJobsSurface({client: supplied}) {
   // tibKey stands for tibState, which is rebuilt on every render.
   }, [instId, tibKey, statusText]);
 
-  const nav = useMemo(() => buildNavigatorTree(jobs, expanded), [jobs, expanded]);
-  const activeNode = nav.rows.find((r) => r.id === selectedId) || null;
+  const nav = useMemo(() => buildNavigatorTree(jobs, expanded, library), [jobs, expanded, library]);
+  const activeNode = nav.rows.find((r) => r.id === selectedNodeId) || nav.rows.find((r) => r.id === selectedId) || null;
+  const selectNode = (n) => {
+    setSelectedNodeId(n.id);
+    if (n.job) { setSelectedCollection(''); setSelectedId(n.jobId || n.id); return; }
+    setSelectedCollection(n.collectionId || '');
+    if (n.inode) toggleNode(n);
+  };
   const toggleNode = (node) => setExpanded((cur) => {
     const next = new Set(cur);
     if (next.has(node.id)) next.delete(node.id); else next.add(node.id);
@@ -313,8 +345,8 @@ export function BIJobsSurface({client: supplied}) {
               {nav.rows.map((node) => (
                 <ExplorerTreeEntryRow key={node.id} node={node} activeNode={activeNode}
                   onToggle={toggleNode}
-                  onSelect={(n) => (n.job ? setSelectedId(n.id) : (n.inode && toggleNode(n)))}
-                  onActivate={(n) => n.job && setSelectedId(n.id)} />
+                  onSelect={selectNode}
+                  onActivate={(n) => n.job && selectNode(n)} />
               ))}
             </section>
           </Box>
@@ -553,6 +585,56 @@ export function BIJobsSurface({client: supplied}) {
         </Stack>
       </Dialog>
 
+      <CollectionDialog open={dialog?.type === 'collection'} collection={dialog?.collection} collections={library.collections} busy={busy}
+        error={dialog?.type === 'collection' ? dialogError : ''} onClose={() => setDialog(null)}
+        onSave={(v) => run(async () => {
+          if (dialog.collection) {
+            const id = dialog.collection.collection_id;
+            if (v.name !== dialog.collection.name) await client.updateCollection(id, {name: v.name});
+            if ((v.parent_id || null) !== (dialog.collection.parent_id || null)) await client.updateCollection(id, {parent_id: v.parent_id});
+          } else {
+            await client.createCollection(v.name, v.parent_id);
+          }
+          await loadJobs();
+        })} />
+
+      <MoveDialog open={dialog?.type === 'move'} job={dialog?.job} collections={library.collections} busy={busy}
+        error={dialog?.type === 'move' ? dialogError : ''} onClose={() => setDialog(null)}
+        onSave={(collectionId) => run(async () => { await client.moveJob(dialog.job.job_id, collectionId); await loadJobs(); })} />
+
+      <TagsDialog open={dialog?.type === 'tags'} job={listed ? {...listed, tags: job?.tags || listed.tags} : job} tags={library.tags || []}
+        canEdit={job ? job.level !== 'view' : false} busy={busy} error={dialog?.type === 'tags' ? dialogError : ''} onClose={() => setDialog(null)}
+        onAdd={(t) => run(async () => { await client.addTag(job.job_id, t); await loadJob(job.job_id); await loadJobs(); }, {close: false})}
+        onRemove={(t) => run(async () => { await client.removeTag(job.job_id, t); await loadJob(job.job_id); await loadJobs(); }, {close: false})}
+        onRename={(a, b) => run(async () => { await client.renameTag(a, b); if (job) await loadJob(job.job_id); await loadJobs(); }, {close: false})}
+        onDelete={(t) => run(async () => { await client.deleteTag(t); if (job) await loadJob(job.job_id); await loadJobs(); }, {close: false})} />
+
+      <ShareDialog open={dialog?.type === 'share'} kind={dialog?.kind || 'job'} resource={dialog?.resource} client={client} onClose={() => setDialog(null)}
+        onChanged={() => { loadJobs(); if (job) loadJob(job.job_id); }} />
+
+      <TypedConfirmDialog open={dialog?.type === 'delete_permanently'} title={gettext('Delete permanently')} word={job?.name || ''}
+        message={gettext('This deletes the job, its private caches and its sharing for good. It cannot be undone.')} actionLabel={gettext('Delete permanently')}
+        busy={busy} error={dialog?.type === 'delete_permanently' ? dialogError : ''} onClose={() => setDialog(null)}
+        onConfirm={(typed) => run(async () => { await client.deletePermanently(job.job_id, typed); setSelectedId(''); await loadJobs(); })} />
+
+      <TypedConfirmDialog open={dialog?.type === 'empty_trash'} title={gettext('Empty trash')} word="EMPTY"
+        message={`${library.trash?.count || 0} ${gettext('job(s) in the trash are deleted for good. This cannot be undone.')}`} actionLabel={gettext('Empty trash')}
+        busy={busy} error={dialog?.type === 'empty_trash' ? dialogError : ''} onClose={() => setDialog(null)}
+        onConfirm={(typed) => run(async () => { await client.emptyTrash(typed); setSelectedId(''); await loadJobs(); })} />
+
+      <Dialog open={dialog?.type === 'rename'} title={gettext('Rename job')} size="small" busy={busy} validationError={dialog?.type === 'rename' ? dialogError : ''}
+        onClose={() => setDialog(null)}
+        actions={(<><Button disabled={busy} onClick={() => setDialog(null)}>{gettext('Cancel')}</Button>
+          <Button intent="primary" loading={busy} disabled={!dialog?.name?.trim()}
+            onClick={() => run(async () => { await client.renameJob(job.job_id, dialog.name.trim()); await loadJob(job.job_id); await loadJobs(); })}>{gettext('Rename')}</Button></>)}>
+        {dialog?.type === 'rename' && (
+          <Stack gap="standard">
+            <TextField autoFocus required label={gettext('Name')} value={dialog.name} onChange={(e) => setDialog({...dialog, name: e.target.value})} />
+            <Box sx={{fontSize: '0.75rem', color: 'var(--sr-text-muted)'}}>{gettext('The job keeps its identity and its place in Git. An approved job is renamed by a new revision.')}</Box>
+          </Stack>
+        )}
+      </Dialog>
+
       <Dialog open={dialog?.type === 'new_job'} title={gettext('New job')} size="small" busy={busy} validationError={dialogError}
         onClose={() => setDialog(null)} defaultAction={submitNewJob}
         actions={(<><Button disabled={busy} onClick={() => setDialog(null)}>{gettext('Cancel')}</Button>
@@ -567,19 +649,19 @@ export function BIJobsSurface({client: supplied}) {
       </Dialog>
 
       <Dialog open={dialog?.type === 'delete_job' || dialog?.type === 'remove_datasource' || dialog?.type === 'remove_display' || dialog?.type === 'remove_dashboard'} size="small" busy={busy} validationError={dialogError}
-        title={dialog?.type === 'delete_job' ? gettext('Delete job') : (dialog?.type === 'remove_display' ? gettext('Remove display') : (dialog?.type === 'remove_dashboard' ? gettext('Remove dashboard') : gettext('Remove datasource')))} onClose={() => setDialog(null)}
+        title={dialog?.type === 'delete_job' ? gettext('Move to trash') : (dialog?.type === 'remove_display' ? gettext('Remove display') : (dialog?.type === 'remove_dashboard' ? gettext('Remove dashboard') : gettext('Remove datasource')))} onClose={() => setDialog(null)}
         actions={(<><Button disabled={busy} onClick={() => setDialog(null)}>{gettext('Cancel')}</Button>
           <Button intent="danger" loading={busy} onClick={() => run(async () => {
-            if (dialog.type === 'delete_job') { await client.remove(job.job_id); setSelectedId(''); await loadJobs(); } else if (dialog.type === 'remove_dashboard') {
+            if (dialog.type === 'delete_job') { await client.trashJob(job.job_id); setSelectedId(''); await loadJobs(); } else if (dialog.type === 'remove_dashboard') {
               updated(await client.removeDashboard(job.job_id, dashboard.name, job.version)); setSelectedDashboard('');
             } else if (dialog.type === 'remove_display') {
               updated(await client.removeDisplay(job.job_id, display.name, job.version)); setSelectedDisplay('');
             } else {
               updated(await client.removeDatasource(job.job_id, datasource.name, job.version)); setSelectedDs(''); setData(null);
             }
-          })}>{gettext('Delete')}</Button></>)}>
+          })}>{dialog?.type === 'delete_job' ? gettext('Move to trash') : gettext('Delete')}</Button></>)}>
         <Box>{dialog?.type === 'delete_job'
-          ? `${gettext('Delete')} “${job?.name}”? ${gettext('Its private caches are removed too. This cannot be undone.')}`
+          ? `${gettext('Move')} “${job?.name}” ${gettext('to the trash? You can restore it until you delete it permanently or empty the trash. An approved job is archived through its deprecation instead.')}`
           : (dialog?.type === 'remove_display' ? `${gettext('Remove')} “${display?.name}”?` : dialog?.type === 'remove_dashboard' ? `${gettext('Remove')} “${dashboard?.name}”?` : `${gettext('Remove')} “${datasource?.name}”? ${gettext('Its local cache is removed.')}`)}</Box>
       </Dialog>
     </Box>
