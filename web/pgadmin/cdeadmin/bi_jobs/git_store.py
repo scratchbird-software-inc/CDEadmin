@@ -40,7 +40,7 @@ from .errors import BIJobError
 SCOPES = ('application', 'project', 'project_override')
 DEFAULTS = {'enabled': False, 'repository': '', 'branch': 'main', 'directory': 'jobs', 'commit_on_status': True, 'remote': ''}
 #: The only ``git`` subcommands this module runs: all are local, none contacts another repository.
-ALLOWED = frozenset({'init', 'rev-parse', 'symbolic-ref', 'add', 'status', 'commit', 'log'})
+ALLOWED = frozenset({'init', 'rev-parse', 'symbolic-ref', 'add', 'status', 'commit', 'log', 'cat-file'})
 #: The only subcommands that reach another repository; each runs only on a user's request.
 NETWORK = frozenset({'clone', 'pull', 'push', 'ls-remote'})
 _HOST = re.compile(r'^[a-z0-9]([a-z0-9.-]{0,251}[a-z0-9])?$')
@@ -99,7 +99,7 @@ def job_path(settings: Mapping, job_id: str) -> str:
     return f'{directory}/{job_id}.ddn' if directory else f'{job_id}.ddn'
 
 
-def _git(repo: Path, *args: str, check: bool = True, config: Mapping[str, str] | None = None) -> subprocess.CompletedProcess:
+def _git(repo: Path, *args: str, check: bool = True, config: Mapping[str, str] | None = None, binary: bool = False) -> subprocess.CompletedProcess:
     """Run one allow-listed local git command in ``repo``: no shell, no hooks, no credential prompt.
 
     ``config`` sets one-off options for this command only (the commit author); the subcommand checked against the allow-list is ``args[0]``.
@@ -112,13 +112,15 @@ def _git(repo: Path, *args: str, check: bool = True, config: Mapping[str, str] |
     options = [x for k, v in {'core.hooksPath': os.devnull, **(config or {})}.items() for x in ('-c', f'{k}={v}')]
     command = ['git', '-C', str(repo), *options, *args]
     try:
-        done = subprocess.run(command, capture_output=True, text=True, timeout=_TIMEOUT, env=env, check=False)
+        done = subprocess.run(command, capture_output=True, text=not binary, timeout=_TIMEOUT, env=env, check=False)
     except FileNotFoundError:
         raise BIJobError('git is not installed on this machine', path='git')
     except subprocess.TimeoutExpired:
         raise BIJobError('git did not answer in time', path='git')
     if check and done.returncode != 0:
-        raise BIJobError(f'git {args[0]} failed: {(done.stderr or done.stdout).strip()[:300]}', path='git')
+        said = done.stderr if done.stderr else done.stdout
+        said = said.decode('utf-8', 'replace') if isinstance(said, bytes) else said
+        raise BIJobError(f'git {args[0]} failed: {said.strip()[:300]}', path='git')
     return done
 
 
@@ -178,6 +180,21 @@ def history(root: Path, rel: str, limit: int = 50) -> list[dict]:
         out.append({'commit': fields[0].strip(), 'at': fields[1], 'author': fields[2], 'subject': fields[3], 'status': trailers.get('Job-Status', ''),
                     'revision': trailers.get('Job-Revision', ''), 'approved_by': trailers.get('Approved-By', '')})
     return out
+
+
+_COMMIT = re.compile(r'^[0-9a-f]{7,40}$')
+
+
+def read_at(root: Path, rel: str, commit: str) -> bytes:
+    """The job file exactly as it was at ``commit``.  Only a commit that changed this very file can be read back."""
+    commit = str(commit or '').strip().lower()
+    if not _COMMIT.match(commit):
+        raise BIJobError('the commit is not valid', path='git.commit')
+    changed = _git(root, 'log', '--format=%H', '--max-count=500', '--', rel, check=False).stdout.split()
+    full = next((h for h in changed if h.startswith(commit)), None)
+    if full is None:
+        raise BIJobError('that commit did not change this job', path='git.commit')
+    return _git(root, 'cat-file', 'blob', f'{full}:{rel}', binary=True).stdout
 
 
 def safe_name(text: str) -> str:

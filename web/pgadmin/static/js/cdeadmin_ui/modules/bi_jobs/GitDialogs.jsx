@@ -95,7 +95,7 @@ GitSettingsDialog.propTypes = {
   onClose: PropTypes.func.isRequired, busy: PropTypes.bool, error: PropTypes.string,
 };
 
-export function GitHistoryDialog({open, job, history, onCommit, onSync, onClose, busy = false, error = '', note = ''}) {
+export function GitHistoryDialog({open, job, history, onCommit, onSync, onRestore, onClose, busy = false, error = '', note = ''}) {
   const [message, setMessage] = useState('');
   useEffect(() => { if (open) setMessage(''); }, [open]);
   const rows = (history?.commits || []).map(commitLine);
@@ -123,12 +123,13 @@ export function GitHistoryDialog({open, job, history, onCommit, onSync, onClose,
             {rows.length > 0 && (
               <Box sx={{overflow: 'auto', maxHeight: 320, border: '1px solid var(--sr-border-subtle)'}}>
                 <Box component="table" sx={{width: '100%', borderCollapse: 'collapse'}}>
-                  <thead><tr>{[gettext('Commit'), gettext('Day'), gettext('Status'), gettext('Revision'), gettext('Approved by'), gettext('Author'), gettext('Subject')]
+                  <thead><tr>{[gettext('Commit'), gettext('Day'), gettext('Status'), gettext('Revision'), gettext('Approved by'), gettext('Author'), gettext('Subject'), '']
                     .map((h) => <th key={h} style={cell}>{h}</th>)}</tr></thead>
-                  <tbody>{rows.map((r) => (
+                  <tbody>{rows.map((r, i) => (
                     <tr key={r.short + r.day}>
                       <td style={cell}><code>{r.short}</code></td><td style={cell}>{r.day}</td><td style={cell}>{r.status}</td><td style={cell}>{r.revision}</td>
                       <td style={cell}>{r.approvedBy}</td><td style={cell}>{r.author}</td><td style={cell}>{r.subject}</td>
+                      <td style={cell}><Button disabled={busy} onClick={() => onRestore(history.commits[i].commit)}>{gettext('Restore as new job')}</Button></td>
                     </tr>
                   ))}</tbody>
                 </Box>
@@ -142,6 +143,6 @@ export function GitHistoryDialog({open, job, history, onCommit, onSync, onClose,
 }
 
 GitHistoryDialog.propTypes = {
-  open: PropTypes.bool, job: PropTypes.object, history: PropTypes.object, onCommit: PropTypes.func.isRequired, onSync: PropTypes.func.isRequired, onClose: PropTypes.func.isRequired,
+  open: PropTypes.bool, job: PropTypes.object, history: PropTypes.object, onCommit: PropTypes.func.isRequired, onSync: PropTypes.func.isRequired, onRestore: PropTypes.func.isRequired, onClose: PropTypes.func.isRequired,
   busy: PropTypes.bool, error: PropTypes.string, note: PropTypes.string,
 };

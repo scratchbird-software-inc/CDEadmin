@@ -443,6 +443,12 @@ export function BIJobsSurface({client: supplied}) {
 
       <GitHistoryDialog open={dialog?.type === 'git_history'} job={job} history={gitLog} busy={busy} note={gitNote} error={dialog?.type === 'git_history' ? dialogError : ''}
         onClose={() => setDialog(null)}
+        onRestore={(commit) => run(async () => {
+          const restored = await client.gitRestore(job.job_id, commit);
+          await loadJobs();
+          setSelectedId(restored.job.job_id);
+          setDialog(null);
+        })}
         onSync={(kind) => run(async () => {
           const result = kind === 'pull' ? await client.gitPull(job.job_id) : await client.gitPush(job.job_id);
           setGitNote(syncNote(kind, result));

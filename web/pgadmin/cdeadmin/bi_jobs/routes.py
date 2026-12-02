@@ -293,6 +293,11 @@ def init_app(app) -> None:
         """Commit the job's DDN file to its repository (local only; nothing is pushed)."""
         return respond(lambda: service().commit_to_git(uid(), job_id, trigger='manual', message=str(body().get('message') or '')[:200]))
 
+    @route('/<job_id>/git/restore', methods=['POST'])
+    def git_restore(job_id):
+        """Bring the job back as it was at a commit of its history, as a new job."""
+        return respond(lambda: service().restore_from_git(uid(), job_id, str(body().get('commit') or '')))
+
     @route('/<job_id>/git/history', methods=['GET'])
     def git_history(job_id):
         return respond(lambda: service().git_history(uid(), job_id, request.args.get('limit', 50, type=int)))

@@ -150,7 +150,7 @@ def test_nothing_that_contacts_another_repository_or_rewrites_history_is_permitt
 
 def test_every_git_subcommand_the_module_runs_is_on_one_of_its_two_allow_lists():
     """The always-local allow-list holds nothing that reaches another repository or rewrites history; the few network commands are separate."""
-    assert g.ALLOWED == {'init', 'rev-parse', 'symbolic-ref', 'add', 'status', 'commit', 'log'}
+    assert g.ALLOWED == {'init', 'rev-parse', 'symbolic-ref', 'add', 'status', 'commit', 'log', 'cat-file'}
     assert g.NETWORK == {'clone', 'pull', 'push', 'ls-remote'}
     assert g.ALLOWED.isdisjoint(g.NETWORK | {'fetch', 'remote', 'reset', 'rebase', 'checkout', 'merge', 'config', 'clean', 'rm', 'mv'})
     code = '\n'.join(line for line in Path(g.__file__).read_text().splitlines() if not line.lstrip().startswith(('#', '"""')))
@@ -159,3 +159,20 @@ def test_every_git_subcommand_the_module_runs_is_on_one_of_its_two_allow_lists()
     assert local and local <= g.ALLOWED and network and network <= g.NETWORK, (local, network)
     for word in ('--force', '--mirror', '--force-with-lease', "'--tags'", '--delete', "'fetch'", "'reset'", "'rebase'", "'checkout'"):
         assert word not in code, word
+
+
+# ---- reading a job file back ---------------------------------------------------------------------------------------------
+def test_a_job_file_can_be_read_back_exactly_as_it_was_at_a_commit_of_its_own_history(repo):
+    rel = g.job_path({'directory': 'jobs'}, JOB)
+    other = g.job_path({'directory': 'jobs'}, '99999999-aaaa-4bbb-8ccc-ddddeeeeffff')
+    first = g.commit_file(repo, rel, 'one: é\n'.encode(), subject='one', trailers={}, author='a')['commit']
+    foreign = g.commit_file(repo, other, b'other\n', subject='other', trailers={}, author='a')['commit']
+    second = g.commit_file(repo, rel, b'two\n', subject='two', trailers={}, author='a')['commit']
+    assert g.read_at(repo, rel, first) == 'one: é\n'.encode()                                      # bytes, not re-encoded text
+    assert g.read_at(repo, rel, second) == b'two\n' and g.read_at(repo, rel, first[:7]) == 'one: é\n'.encode()
+    assert g.read_at(repo, rel, first.upper()) == 'one: é\n'.encode()
+    for bad, message in (('', 'not valid'), ('abc', 'not valid'), ('zzzzzzzz', 'not valid'), ('HEAD', 'not valid'), (first + '; rm -rf /', 'not valid'),
+                         ('0' * 40, 'did not change this job'), (foreign, 'did not change this job')):
+        with pytest.raises(BIJobError, match=message):
+            g.read_at(repo, rel, bad)
+    assert 'cat-file' in g.ALLOWED and g.ALLOWED.isdisjoint({'show', 'checkout', 'restore', 'reset'})

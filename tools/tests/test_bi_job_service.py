@@ -616,3 +616,44 @@ def test_the_saved_credential_for_the_remotes_host_is_what_reaches_git(env, tmp_
     service.git_push(user, jid)
     service.save_git_credential(user, 'other.example.org', 'x', 'WRONG-HOST', 'token')
     assert seen == [('https://git.example.com/team/jobs.git', None), ('https://git.example.com/team/jobs.git', {'username': 'dalton', 'secret': 'S3CRET'})]
+
+
+def test_a_job_is_restored_from_its_history_as_a_new_job_and_the_original_is_untouched(env, tmp_path):
+    service, user, other_user, _ = env
+    jid = ready(service, user)['job_id']
+    service.set_git_settings('application', '', {'enabled': True, 'repository': str(_git_repo(tmp_path / 'r')), 'commit_on_status': False})
+    first = service.commit_to_git(user, jid, message='with Orders')['commit']
+    service.set_display(user, jid, {'name': 'Second', 'chart_type': 'table', 'datasources': ['orders']})
+    service.update(user, jid, {'description': 'changed since'})
+    service.commit_to_git(user, jid, message='with Second')
+    before = service.get(user, jid)
+    restored = service.restore_from_git(user, jid, first[:10])
+    new = restored['job']
+    assert new['job_id'] != jid and new['name'] == f'Sales overview (restored {first[:8]})' and new['status'] == 'WIP' and restored['commit'] == first[:8]
+    assert [d['name'] for d in new['displays']] == ['Orders'] and [d['name'] for d in new['datasources']] == ['orders']          # the older content
+    assert [c['connection_ref'] for c in new['connections']] == ['7:main'] and new['datasources'][0]['connection_ref'] == '7:main'
+    assert restored['counts'] == {'datasources': 1, 'displays': 1, 'dashboards': 0}
+    after = service.get(user, jid)
+    assert after['version'] == before['version'] and [d['name'] for d in after['displays']] == ['Orders', 'Second']             # the original is as it was
+    for target in ('DRAFT', 'PENDING', 'APPROVED'):
+        service.move_status(user, jid, target)
+    assert service.restore_from_git(user, jid, first)['job']['status'] == 'WIP'                                                   # an approved job can be restored from too
+    assert service.get(user, jid)['status'] == 'APPROVED'
+    with pytest.raises(JobNotFound):
+        service.restore_from_git(other_user, jid, first)
+
+
+def test_a_restore_that_cannot_be_done_leaves_no_job_behind(env, tmp_path):
+    service, user, _, _ = env
+    jid = ready(service, user)['job_id']
+    service.set_git_settings('application', '', {'enabled': True, 'repository': str(_git_repo(tmp_path / 'r')), 'commit_on_status': False})
+    commit = service.commit_to_git(user, jid)['commit']
+    names = lambda: sorted(j['name'] for j in service.list(user))                              # noqa: E731
+    before = names()
+    with pytest.raises(BIJobError, match='did not change this job'):
+        service.restore_from_git(user, jid, '0' * 40)
+    service.s.query(service.Conn).filter_by(job_id=jid).delete()
+    service.s.commit()
+    with pytest.raises(BIJobError, match='no connection to read'):
+        service.restore_from_git(user, jid, commit)
+    assert names() == before                                                                    # nothing was created by the refused attempts

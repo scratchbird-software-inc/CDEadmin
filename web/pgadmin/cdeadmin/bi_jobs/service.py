@@ -480,6 +480,28 @@ class BIJobService:
         except Exception as exc:                          # noqa: BLE001 - Git trouble must not block a status move
             return {'state': 'failed', 'error': str(exc)}
 
+    def restore_from_git(self, user_id, job_id, commit: str) -> dict:
+        """Bring a job back as it was at a commit of its history, as a NEW job; the job itself is not changed (an approved one stays frozen).
+
+        The new job starts at WIP with the same connections, and its content is read through the ordinary job-file import.
+        """
+        from . import git_store
+        row = self._row(user_id, job_id)
+        settings, path, _, rel = self._git_target(row, user_id)
+        data = git_store.read_at(git_store.ensure_repository(path, settings['branch'], create=False), rel, commit)
+        connections = self._connections(job_id)
+        if not connections:
+            raise BIJobError('this job has no connection to read the restored datasources through; add one first', path='connections')
+        short = str(commit).strip()[:8]
+        new_id = self.create(user_id, name=f'{row.name} (restored {short})'[:256], description=row.description)['job_id']
+        try:
+            self.set_connections(user_id, new_id, connections)
+            result = self.import_bundle(user_id, new_id, 'ddn', data, connections[0]['connection_ref'])
+        except Exception:
+            self.delete(user_id, new_id)                    # a failed restore leaves nothing behind
+            raise
+        return {'job': result['job'], 'report': result['report'], 'counts': result['counts'], 'commit': short}
+
     def git_history(self, user_id, job_id, limit: int = 50) -> dict:
         """The commits that changed the job's file; empty when Git is off or the repository does not exist yet."""
         from . import git_store

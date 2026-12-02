@@ -144,6 +144,11 @@ export class BIJobsClient {
     return call(() => this.api.post(`${ROOT}/git/clone`, {url, folder, branch}));
   }
 
+  /** Brings the job back as it was at a commit of its history, as a new job; returns {job, report, counts, commit}. */
+  gitRestore(jobId, commit) {
+    return call(() => this.api.post(`${ROOT}/${seg(jobId)}/git/restore`, {commit}));
+  }
+
   gitPull(jobId) {
     return call(() => this.api.post(`${ROOT}/${seg(jobId)}/git/pull`, {}));
   }
