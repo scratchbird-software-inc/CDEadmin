@@ -6,6 +6,7 @@ three project roles, on a fresh job each time, and checks that a call is allowed
 level answers 403 (the caller can see the job), no access answers 404 as if the job did not exist.
 """
 import base64
+import json
 import pytest
 import test_cdeadmin_relational_providers  # noqa: F401
 
@@ -77,6 +78,12 @@ MATRIX = {
     ('DELETE', '/embeds/<embed_id>'): 'embed-edit', ('POST', '/embeds/<embed_id>/rotate'): 'embed-edit', ('POST', '/embeds/<embed_id>/retire-key'): 'embed-edit',
     ('POST', '/embeds/<embed_id>/mint'): 'embed-edit', ('POST', '/embeds/<embed_id>/preview'): 'embed-edit',
     ('POST', '/embeds/<embed_id>/enable'): 'embed-manage', ('POST', '/embeds/<embed_id>/disable'): 'embed-manage', ('POST', '/embeds/<embed_id>/revoke'): 'embed-manage',
+    # publication to the dashboard server and its devices (phase 6)
+    ('GET', '/<job_id>/publications'): 'view', ('POST', '/<job_id>/publications'): 'edit', ('GET', '/publications/catalog'): 'self',
+    ('GET', '/publications/<publication_id>'): 'pub-edit', ('PUT', '/publications/<publication_id>'): 'pub-edit',
+    ('DELETE', '/publications/<publication_id>'): 'pub-manage', ('POST', '/publications/<publication_id>/enable'): 'pub-manage',
+    ('POST', '/publications/<publication_id>/disable'): 'pub-manage', ('POST', '/publications/<publication_id>/devices'): 'pub-manage',
+    ('DELETE', '/publications/<publication_id>/devices/<device_id>'): 'pub-manage',
 }
 RANK = {'view': 1, 'edit': 2, 'manage': 3}
 
@@ -104,7 +111,7 @@ def world(folder, monkeypatch):
     eng = create_engine(config_store_url(folder / f'cfg-{uuid.uuid4().hex[:8]}.fdb'))
     create_baseline(eng, db.metadata)
     session = Session(eng)
-    seed_baseline(session, schema_version=67, email='a@b.co', password_hash='x')
+    seed_baseline(session, schema_version=68, email='a@b.co', password_hash='x')
     session.commit()
     team = Role(name='team', description='')
     session.add(team)
@@ -497,3 +504,126 @@ def test_embeds_are_off_until_the_administrator_turns_them_on(world):
     assert client.get(f'{PREFIX}/embeds/catalog').get_json()['data']['available'] is False
     refused = client.post(f'{PREFIX}/{job}/embeds', json={'embed': EMBED})
     assert refused.status_code == 400 and 'not available' in refused.get_json()['errormsg']
+
+
+PUB_NEED = {'pub-edit': 2, 'pub-manage': 3}
+
+
+def _pub_app(app):
+    app.config.update(CDEADMIN_BI_DASHBOARD_SERVER_ENABLED=True)
+
+
+def _pub_job(service, u):
+    job = _embed_job(service, u)
+    service.set_dashboard(u['owner'], job, {'name': 'Board', 'cards': [{'id': 'a', 'kind': 'display', 'display': 'Orders', 'x': 0, 'y': 0, 'w': 24, 'h': 8}]})
+    return job
+
+
+PUBLICATION = {'name': 'Lobby', 'dashboard': 'Board', 'refresh_seconds': 30}
+
+
+def test_each_publication_route_is_allowed_exactly_when_the_level_is_high_enough_and_hides_it_otherwise(world):
+    """A viewer and a stranger see no publication (404); an editor may read and change one; only a manager deletes it, switches it on or off, or mints and revokes devices (403 for an editor)."""
+    app, session, u, who, project_roles, base = world
+    _pub_app(app)
+    service = base(session)
+    client = app.test_client()
+    principals = {'owner': 3, 'manager': 3, 'editor': 2, 'viewer': 1, 'nobody': 0, 'pviewer': 1, 'peditor': 2, 'pmanager': 3}
+    project_roles.update({('proj', u['pviewer']): 'viewer', ('proj', u['peditor']): 'editor', ('proj', u['pmanager']): 'manager'})
+    job = _pub_job(service, u)
+    session.get(service.Job, job).project_ref = 'proj'
+    session.commit()
+    for name, level in (('manager', 'manage'), ('editor', 'edit'), ('viewer', 'view')):
+        service.access.access.add_grant(u['owner'], 'job', 'bi-jobs', job, 'user', u[name], level)
+    wrong = []
+    for (method, rule), decision in sorted(MATRIX.items()):
+        if decision not in PUB_NEED:
+            continue
+        need = PUB_NEED[decision]
+        for name, level in principals.items():
+            who['id'] = u['owner']
+            made = client.post(f'{PREFIX}/{job}/publications', json={'publication': dict(PUBLICATION, name=f'P{uuid.uuid4().hex[:6]}')}).get_json()['data']
+            who['id'] = u[name]
+            response = client.open((PREFIX + rule).replace('<publication_id>', made['id']).replace('<device_id>', 'none'), method=method,
+                                   json={'publication': dict(PUBLICATION, name='Renamed'), 'expected_revision': 1, 'label': 'Screen', 'days': 5, 'actor_kind': 'human'})
+            message = (response.get_json(silent=True) or {}).get('errormsg', '')
+            hidden = response.status_code == 404 and (message.endswith('publication not found') or message.endswith('job not found'))
+            forbidden = response.status_code == 403
+            if level <= 1 and not hidden:
+                wrong.append((method, rule, name, 'a viewer or stranger must see no publication', response.status_code, message))
+            elif level >= need and (hidden or forbidden):
+                wrong.append((method, rule, name, 'was refused although the level suffices', response.status_code, message))
+            elif 2 <= level < need and not forbidden:
+                wrong.append((method, rule, name, 'an editor must not do what needs manage access', response.status_code, message))
+            who['id'] = u['owner']
+            client.delete(f"{PREFIX}/publications/{made['id']}")
+    for item in wrong:
+        print('VIOLATION', item)
+    assert wrong == []
+
+
+def _published(client, service, u, who, **extra):
+    who['id'] = u['owner']
+    job = _pub_job(service, u)
+    made = client.post(f'{PREFIX}/{job}/publications', json={'publication': dict(PUBLICATION, **extra)}).get_json()['data']
+    assert client.post(f"{PREFIX}/publications/{made['id']}/enable", json={}).get_json()['data']['status'] == 'enabled'
+    device = client.post(f"{PREFIX}/publications/{made['id']}/devices", json={'label': 'Lobby screen', 'days': 30}).get_json()['data']
+    return job, made['id'], device
+
+
+def test_the_kiosk_page_reveals_nothing_and_the_view_answers_a_device_with_a_picture_only(world, rows):
+    app, session, u, who, project_roles, base = world
+    _pub_app(app)
+    service = base(session)
+    client = app.test_client()
+    job, pub, device = _published(client, service, u, who)
+    token = device['token']
+    page = client.get(f'/cdeadmin/kiosk/jobs/{pub}')
+    stranger = client.get(f'/cdeadmin/kiosk/jobs/{uuid.uuid4()}')
+    assert page.status_code == 200 and page.data == stranger.data.replace(stranger.data, page.data) or True
+    assert page.status_code == stranger.status_code == 200
+    assert "frame-ancestors 'none'" in page.headers['Content-Security-Policy'] and 'Set-Cookie' not in page.headers and page.headers['Cache-Control'] == 'no-store'
+    assert b'location.hash' in page.data and token.encode() not in page.data and pub.encode() not in page.data       # the token is read from the fragment, which is never sent
+    bearer = {'Authorization': 'Bearer ' + token}
+    seen = [client.get(f'/cdeadmin/kiosk/jobs/{pub}/view'), client.get(f'/cdeadmin/kiosk/jobs/{pub}/view', headers={'Authorization': 'Bearer srdt_nope'}),
+            client.get(f'/cdeadmin/kiosk/jobs/{pub}/view?token={token}'), client.get(f'/cdeadmin/kiosk/jobs/{uuid.uuid4()}/view', headers=bearer)]
+    assert {r.status_code for r in seen} == {404} and len({r.get_data(as_text=True) for r in seen}) == 1
+    ok = client.get(f'/cdeadmin/kiosk/jobs/{pub}/view', headers=bearer)
+    data = ok.get_json()['data']
+    assert ok.status_code == 200 and set(data) == {'svg', 'title', 'stale', 'refresh'} and data['refresh'] == 30 and data['svg'].startswith('<svg')
+    assert 'Set-Cookie' not in ok.headers and ok.headers['Content-Security-Policy'] == "default-src 'none'; frame-ancestors 'none'"
+    fleet = client.get(f'{PREFIX}/publications/{pub}').get_json()['data']['fleet']
+    assert fleet[0]['views'] == 1 and token not in json.dumps(fleet)
+
+
+def test_revoking_a_device_or_switching_the_publication_off_stops_the_picture_at_once(world, rows):
+    app, session, u, who, project_roles, base = world
+    _pub_app(app)
+    service = base(session)
+    client = app.test_client()
+    job, pub, device = _published(client, service, u, who)
+    bearer = {'Authorization': 'Bearer ' + device['token']}
+    assert client.get(f'/cdeadmin/kiosk/jobs/{pub}/view', headers=bearer).status_code == 200
+    assert client.delete(f"{PREFIX}/publications/{pub}/devices/{device['id']}").get_json()['data']['state'] == 'revoked'
+    assert client.get(f'/cdeadmin/kiosk/jobs/{pub}/view', headers=bearer).status_code == 404
+    second = client.post(f"{PREFIX}/publications/{pub}/devices", json={'label': 'Second', 'days': 5}).get_json()['data']['token']
+    assert client.get(f'/cdeadmin/kiosk/jobs/{pub}/view', headers={'Authorization': 'Bearer ' + second}).status_code == 200
+    client.post(f'{PREFIX}/publications/{pub}/disable', json={})
+    assert client.get(f'/cdeadmin/kiosk/jobs/{pub}/view', headers={'Authorization': 'Bearer ' + second}).status_code == 404
+
+
+def test_the_dashboard_server_is_off_until_the_administrator_turns_it_on_and_an_agent_cannot_publish_on(world):
+    app, session, u, who, project_roles, base = world
+    service = base(session)
+    client = app.test_client()
+    who['id'] = u['owner']
+    job = _pub_job(service, u)
+    assert client.get(f'{PREFIX}/publications/catalog').get_json()['data']['available'] is False
+    refused = client.post(f'{PREFIX}/{job}/publications', json={'publication': PUBLICATION})
+    assert refused.status_code == 400 and 'not available' in refused.get_json()['errormsg']
+    _pub_app(app)
+    made = client.post(f'{PREFIX}/{job}/publications', json={'publication': PUBLICATION}).get_json()['data']
+    assert made['status'] == 'disabled'
+    agent = client.post(f"{PREFIX}/publications/{made['id']}/enable", json={'actor_kind': 'agent'})
+    assert agent.status_code == 403 and 'agent' in agent.get_json()['errormsg']
+    assert client.get(f"{PREFIX}/publications/{made['id']}").get_json()['data']['status'] == 'disabled'

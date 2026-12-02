@@ -100,6 +100,24 @@ def embeds_for_app(app, session):
     return JobEmbedService(session, jobs, jobs.access, ring, lambda user_id: owner_reader(app, user_id, CacheEngine(store_for_app(app))), config=config, limiters=limits)
 
 
+def publications_for_app(app, session):
+    """The publication service of this application, over ``session``; the request budgets live in the application."""
+    from ..bi.embeds import TokenBuckets
+    from .publications import DEFAULTS, JobPublicationService
+    from .runner import owner_reader
+    config = {'enabled': bool(app.config.get('CDEADMIN_BI_DASHBOARD_SERVER_ENABLED', False))}
+    for key, name in (('max_devices', 'CDEADMIN_BI_DASHBOARD_SERVER_MAX_DEVICES'), ('max_device_days', 'CDEADMIN_BI_DASHBOARD_SERVER_MAX_DEVICE_DAYS'),
+                      ('ip_rate', 'CDEADMIN_BI_DASHBOARD_SERVER_IP_RATE'), ('device_rate', 'CDEADMIN_BI_DASHBOARD_SERVER_DEVICE_RATE')):
+        if name in app.config:
+            config[key] = app.config[name]
+    limits = app.extensions.get('cdeadmin_bi_job_kiosk_limits')
+    if limits is None:
+        merged = {**DEFAULTS, **config}
+        limits = app.extensions['cdeadmin_bi_job_kiosk_limits'] = (TokenBuckets(*merged['ip_rate']), TokenBuckets(*merged['device_rate']))
+    jobs = BIJobService(session, project_access_for=project_level_for(app))
+    return JobPublicationService(session, jobs, jobs.access, lambda user_id: owner_reader(app, user_id, CacheEngine(store_for_app(app))), config=config, limiters=limits)
+
+
 def init_app(app) -> None:
     """Register the blueprint (idempotent).  The local BI database is opened on first use."""
     from flask import Blueprint, current_app, jsonify, request
@@ -954,6 +972,50 @@ def init_app(app) -> None:
 
     from . import embed_public
     embed_public.register(app, embeds)
+    # -- publication to the dashboard server and its devices (docs/ANALYTICS_MODULE.md AN-DASH-10, AN-DLV-12, AN-DLV-13) ----------------------------------
+    def publications():
+        from pgadmin.model import db
+        return publications_for_app(current_app, db.session)
+
+    @route('/publications/catalog', methods=['GET'])
+    def publication_catalog():
+        return respond(lambda: publications().catalog())
+
+    @route('/<job_id>/publications', methods=['GET', 'POST'])
+    def job_publications(job_id):
+        if request.method == 'GET':
+            return respond(lambda: {'items': publications().list(uid(), job_id)})
+        return respond(lambda: publications().create(uid(), job_id, body().get('publication') or {}))
+
+    @route('/publications/<publication_id>', methods=['GET', 'PUT', 'DELETE'])
+    def publication_one(publication_id):
+        if request.method == 'GET':
+            return respond(lambda: publications().get(uid(), publication_id))
+        if request.method == 'DELETE':
+            return respond(lambda: publications().delete(uid(), publication_id))
+        b = body()
+        return respond(lambda: publications().update(uid(), publication_id, b.get('expected_revision'), b.get('publication') or {}))
+
+    @route('/publications/<publication_id>/enable', methods=['POST'])
+    def publication_enable(publication_id):
+        """Turn the publication on.  A person with manage access only; a caller that declares itself an agent is refused."""
+        return respond(lambda: publications().enable(uid(), publication_id, actor_kind=str(body().get('actor_kind') or 'human')))
+
+    @route('/publications/<publication_id>/disable', methods=['POST'])
+    def publication_disable(publication_id):
+        return respond(lambda: publications().disable(uid(), publication_id))
+
+    @route('/publications/<publication_id>/devices', methods=['POST'])
+    def publication_device_mint(publication_id):
+        b = body()
+        return respond(lambda: publications().mint_device(uid(), publication_id, b.get('label'), b.get('days'), b.get('filters')))
+
+    @route('/publications/<publication_id>/devices/<device_id>', methods=['DELETE'])
+    def publication_device_revoke(publication_id, device_id):
+        return respond(lambda: publications().revoke_device(uid(), publication_id, device_id))
+
+    from . import kiosk_public
+    kiosk_public.register(app, publications)
     app.register_blueprint(api)
     if (app.config.get('CDEADMIN_BI_REFRESH_SCHEDULER', not app.config.get('TESTING'))
             and not os.environ.get('CDEADMIN_BI_NO_SCHEDULER')):

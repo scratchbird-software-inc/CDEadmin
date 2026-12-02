@@ -460,7 +460,7 @@ class ProfileMigrationSourceTests(unittest.TestCase):
         model_source = MODEL_PATH.read_text(encoding='utf-8')
         migration_source = MIGRATION_PATH.read_text(encoding='utf-8')
         # 61 since 2026-11-15: cde_project.parent_project_id DAG hierarchy.
-        self.assertRegex(model_source, r'SCHEMA_VERSION\s*=\s*67\b')
+        self.assertRegex(model_source, r'SCHEMA_VERSION\s*=\s*68\b')
         self.assertIn(
             "__tablename__ = 'cde_profile_migration_run'", model_source
         )
@@ -490,9 +490,9 @@ class ProfileMigrationSourceTests(unittest.TestCase):
                 revisions.add(revision.group(1))
             if predecessor:
                 predecessors.add(predecessor.group(1))
-        # One linear head; cde_bi_jobs_v6 since 2026-12-02.
+        # One linear head; cde_bi_jobs_v7 since 2026-12-02.
         self.assertEqual(
-            {'cde_bi_jobs_v6'},
+            {'cde_bi_jobs_v7'},
             revisions - predecessors,
         )
 

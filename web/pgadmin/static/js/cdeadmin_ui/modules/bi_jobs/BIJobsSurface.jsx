@@ -35,6 +35,7 @@ import {CollectionDialog, MoveDialog, TagsDialog, TypedConfirmDialog} from './Li
 import {ShareDialog} from './ShareDialog';
 import {DeliveryDialog, NotificationsDialog} from './DeliveryDialog';
 import {EmbedDialog} from './EmbedDialog';
+import {PublicationDialog} from './PublicationDialog';
 import {CompareDialog, UsageDialog} from './InspectDialogs';
 import {DisplayDialog} from './DisplayDialog';
 import {DisplayView} from './DisplayView';
@@ -252,6 +253,7 @@ export function BIJobsSurface({client: supplied}) {
     newSubscription: () => job && setDialog({type: 'delivery', start: 'new_subscription'}),
     showNotifications: () => setDialog({type: 'notifications'}),
     manageEmbeds: () => job && setDialog({type: 'embeds'}),
+    managePublications: () => job && setDialog({type: 'publications'}),
     status: () => job && setDialog({type: 'status'}),
     chooseConnections: () => setDialog({type: 'connections'}),
     newDatasource: () => setDialog({type: 'datasource', datasource: null}),
@@ -615,6 +617,7 @@ export function BIJobsSurface({client: supplied}) {
         onChanged={() => { loadJobs(); if (job) loadJob(job.job_id); }} />
 
       <DeliveryDialog open={dialog?.type === 'delivery'} job={job} client={client} start={dialog?.start} onClose={() => setDialog(null)} onChanged={loadUnread} />
+      <PublicationDialog open={dialog?.type === 'publications'} job={job} client={client} onClose={() => setDialog(null)} />
       <EmbedDialog open={dialog?.type === 'embeds'} job={job} client={client} onClose={() => setDialog(null)} />
       <NotificationsDialog open={dialog?.type === 'notifications'} client={client} onClose={() => setDialog(null)} onChanged={loadUnread} />
 

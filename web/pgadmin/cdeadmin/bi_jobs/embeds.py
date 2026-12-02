@@ -91,6 +91,47 @@ def normalize_embed(raw: Any, job: Mapping, caps: Mapping) -> dict:
     return out
 
 
+def display_widget(job: Mapping, display: Mapping, filters: Mapping, reader, max_rows: int) -> dict:
+    """The widget of one display (the card the picture draws) and its table, under the result policy and the filters."""
+    from pgadmin.cdeadmin.design_store.robin_scene_engine import compile_robin_scene
+    from .display import viewer_ddn
+    capped = dict(display, row_limit=min(display.get('row_limit', max_rows), max_rows))
+    table = display_table(reader, job, capped, filters)
+    widget = compile_robin_scene(viewer_ddn(capped, table['columns'], table['rows']), view_id=None)['widgets'][0]
+    if widget.get('widget_kind') == 'data_grid':                       # a table display: the header row, then the rows
+        widget = {'chart_type': 'table', 'rows': [list(widget.get('headers') or table['columns'])] + [list(r) for r in widget.get('rows') or []],
+                  'settings': widget.get('settings')}
+    return {'widget': widget, 'table': table}
+
+
+def render_target(job: Mapping, target_kind: str, target_name: str, filters: Mapping, reader, *, show_title: bool = True, border: bool = True, theme: str = 'auto',
+                  max_rows: int = 1000, width: float | None = None, height: float | None = None) -> dict:
+    """The picture of a display or a dashboard of ``job`` (already scoped to the user it runs as): ``{svg, title, rows, stale}``.  Shared by embeds and publications."""
+    theme = 'light' if theme == 'auto' else theme
+    if target_kind == 'display':
+        display = find(job['displays'], target_name, 'display')
+        made = display_widget(job, display, filters, reader, max_rows)
+        w = made['widget']
+        svg = card_svg(display['name'] if show_title else '', w['chart_type'], w['rows'], w.get('settings'), width=width or 960.0, height=height or 540.0, theme=theme,
+                       show_title=show_title, border=border)
+        return {'svg': svg, 'title': display['name'], 'rows': made['table']['row_count'], 'stale': made['table']['stale']}
+    board = find(job.get('dashboards') or [], target_name, 'dashboard')
+    cards, stale, total = [], False, 0
+    for card in (board.get('cards') or [])[:MAX_DASHBOARD_CARDS]:
+        base = {'x': card.get('x', 0), 'y': card.get('y', 0), 'w': card.get('w', 12), 'h': card.get('h', 8), 'title': card.get('title') or card.get('display') or ''}
+        if card.get('kind') == 'text':
+            cards.append(dict(base, kind='text', markdown=card.get('text') or ''))
+            continue
+        if card.get('kind') != 'display' or not card.get('display'):
+            continue
+        display = find(job['displays'], card['display'], 'display')
+        made = display_widget(job, display, filters, reader, max_rows)
+        stale, total = stale or made['table']['stale'], total + made['table']['row_count']
+        w = made['widget']
+        cards.append(dict(base, kind='display', title=base['title'] if card.get('title') else display['name'], chart_type=w['chart_type'], rows=w['rows'], settings=w.get('settings')))
+    return {'svg': dashboard_svg(board['name'], cards, theme, show_title, border), 'title': board['name'], 'rows': total, 'stale': stale}
+
+
 class _Session(SimpleNamespace):
     """What a verified token grants for one request."""
 
@@ -495,53 +536,14 @@ class JobEmbedService:
     def _job(self, session: _Session) -> dict:
         return scoped_job(self.jobs.get(session.owner_id, session.row.job_id), session.owner_id)
 
-    def _display_widget(self, job: Mapping, display: Mapping, filters: Mapping, reader, max_rows: int) -> dict:
-        from pgadmin.cdeadmin.design_store.robin_scene_engine import compile_robin_scene
-        from .display import viewer_ddn
-        capped = dict(display, row_limit=min(display.get('row_limit', max_rows), max_rows))
-        table = display_table(reader, job, capped, filters)
-        widget = compile_robin_scene(viewer_ddn(capped, table['columns'], table['rows']), view_id=None)['widgets'][0]
-        if widget.get('widget_kind') == 'data_grid':                       # a table display: the header row, then the rows
-            widget = {'chart_type': 'table', 'rows': [list(widget.get('headers') or table['columns'])] + [list(r) for r in widget.get('rows') or []],
-                      'settings': widget.get('settings')}
-        return {'widget': widget, 'table': table}
-
     def view(self, session: _Session, viewer_filters: Mapping | None = None, *, width: float | None = None, height: float | None = None) -> dict:
         """The picture of the embed: ``{svg, title, rows, stale}``.  Runs as the owner, under the result policy; the picture carries no row that the display hides."""
         definition, row = session.definition, session.row
-        job, reader = self._job(session), self.read_rows_for(session.owner_id)
-        filters = self._effective(session, viewer_filters)
-        shown, theme = definition['display'], definition['display']['theme']
-        theme = 'light' if theme == 'auto' else theme
+        shown = definition['display']
         try:
-            if row.target_kind == 'display':
-                display = find(job['displays'], row.target_name, 'display')
-                made = self._display_widget(job, display, filters, reader, int(definition['max_rows']))
-                w = made['widget']
-                svg = card_svg(display['name'] if shown['title'] else '', w['chart_type'], w['rows'], w.get('settings'), width=width or 960.0, height=height or 540.0,
-                               theme=theme, show_title=shown['title'], border=shown['border'])
-                out = {'svg': svg, 'title': display['name'], 'rows': made['table']['row_count'], 'stale': made['table']['stale']}
-            else:
-                board = find(job.get('dashboards') or [], row.target_name, 'dashboard')
-                cards, stale, total = [], False, 0
-                for card in (board.get('cards') or [])[:MAX_DASHBOARD_CARDS]:
-                    base = {'x': card.get('x', 0), 'y': card.get('y', 0), 'w': card.get('w', 12), 'h': card.get('h', 8), 'title': card.get('title') or card.get('display') or ''}
-                    if card.get('kind') == 'text':
-                        cards.append(dict(base, kind='text', markdown=card.get('text') or ''))
-                        continue
-                    if card.get('kind') != 'display' or not card.get('display'):
-                        continue
-                    display = find(job['displays'], card['display'], 'display')
-                    made = self._display_widget(job, display, filters, reader, int(definition['max_rows']))
-                    stale, total = stale or made['table']['stale'], total + made['table']['row_count']
-                    w = made['widget']
-                    cards.append(dict(base, kind='display', title=base['title'] if card.get('title') else display['name'], chart_type=w['chart_type'], rows=w['rows'],
-                                      settings=w.get('settings')))
-                out = {'svg': dashboard_svg(board['name'], cards, theme, shown['title'], shown['border']), 'title': board['name'], 'rows': total, 'stale': stale}
-        except (BIJobError, JobNotFound) as exc:
-            self._count(row.id, errors=1)
-            raise EmbedDenied('run_failed') from exc
-        except Exception as exc:
+            out = render_target(self._job(session), row.target_kind, row.target_name, self._effective(session, viewer_filters), self.read_rows_for(session.owner_id),
+                                show_title=shown['title'], border=shown['border'], theme=shown['theme'], max_rows=int(definition['max_rows']), width=width, height=height)
+        except Exception as exc:                                    # whatever went wrong, the caller learns nothing: it is counted and logged by the caller
             self._count(row.id, errors=1)
             raise EmbedDenied('run_failed') from exc
         self._count(row.id, views=1, runs=1)
@@ -570,4 +572,4 @@ def _parse(value: Any) -> datetime | None:
     return _naive(datetime.fromisoformat(str(value).replace('Z', '+00:00')))
 
 
-__all__ = ['JobEmbedService', 'normalize_embed', 'DEFAULTS']
+__all__ = ['JobEmbedService', 'normalize_embed', 'DEFAULTS', 'render_target', 'display_widget']

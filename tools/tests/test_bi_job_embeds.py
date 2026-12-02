@@ -46,7 +46,7 @@ def env(folder):
     eng = create_engine(config_store_url(folder / f'cfg-{uuid.uuid4().hex[:8]}.fdb'))
     create_baseline(eng, db.metadata)
     s = Session(eng)
-    seed_baseline(s, schema_version=67, email='a@b.co', password_hash='x')
+    seed_baseline(s, schema_version=68, email='a@b.co', password_hash='x')
     s.commit()
     team = Role(name='team', description='')
     s.add(team)

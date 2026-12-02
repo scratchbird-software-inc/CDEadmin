@@ -25,7 +25,7 @@ export const TIB_HANDLERS = Object.freeze([
   'newDashboard', 'editDashboard', 'removeDashboard',
   'newCollection', 'editCollection', 'moveJob', 'renameJob', 'editTags', 'togglePin', 'toggleBookmark', 'duplicateJob', 'trashJob',
   'restoreJob', 'deletePermanently', 'emptyTrash', 'shareJob', 'showUsage', 'compareRevision',
-  'manageDeliveries', 'newAlert', 'newSubscription', 'showNotifications', 'manageEmbeds',
+  'manageDeliveries', 'newAlert', 'newSubscription', 'showNotifications', 'manageEmbeds', 'managePublications',
 ]);
 
 export function buildJobsTiB({pfx, state: s, handlers: h}) {
@@ -131,6 +131,8 @@ export function buildJobsTiB({pfx, state: s, handlers: h}) {
     {enabled: canEdit && (s.hasDisplayAny || s.hasDashboard), hint: gettext('Send a display or dashboard on a schedule')});
   const manageEmbeds = reg('job.embeds', 'tib.connection_details', gettext('Embeds'), () => h.manageEmbeds(),
     {enabled: s.hasJob && !s.trashed, hint: gettext('Signed, short-lived embeds of a display or dashboard; each is off until a manager switches it on')});
+  const managePublications = reg('job.publications', 'tib.data', gettext('Dashboard server'), () => h.managePublications(),
+    {enabled: s.hasJob && !s.trashed, hint: gettext('Show a dashboard on remote devices, display only; each publication is off until a manager switches it on')});
   const notifications = reg('job.notifications', 'tib.refresh', s.unread > 0 ? `${gettext('Notifications')} (${s.unread})` : gettext('Notifications'), () => h.showNotifications(),
     {hint: gettext('Messages from your alerts and subscriptions; the number is how many are unread')});
 
@@ -168,7 +170,7 @@ export function buildJobsTiB({pfx, state: s, handlers: h}) {
         {id: 'exchange', label: gettext('Exchange'), controls: [{id: importBundle, actionId: importBundle, size: 'large'}, exportBundle, convertLegacy]},
         {id: 'inspect', label: gettext('Inspect'), controls: [{id: showUsage, actionId: showUsage, size: 'large'}, compareRevision]},
         {id: 'project', label: gettext('Project'), controls: [{id: attachProject, actionId: attachProject, size: 'large'}]},
-        {id: 'deliver', label: gettext('Deliver'), controls: [{id: newAlert, actionId: newAlert, size: 'large'}, newSubscription, manageDeliveries, manageEmbeds, notifications]},
+        {id: 'deliver', label: gettext('Deliver'), controls: [{id: newAlert, actionId: newAlert, size: 'large'}, newSubscription, manageDeliveries, manageEmbeds, managePublications, notifications]},
         {id: 'git', label: gettext('Git'), controls: [{id: gitHistory, actionId: gitHistory, size: 'large'}, gitSettings, projectGit]},
       ],
     },
@@ -250,7 +252,8 @@ export function buildAnalyticsMenus(pfx) {
       item('job.new_alert', gettext('New alert'), 'tib.new', 7),
       item('job.new_subscription', gettext('New subscription'), 'tib.new', 8),
       item('job.embeds', gettext('Embeds'), 'tib.connection_details', 9),
-      item('job.notifications', gettext('Notifications'), 'tib.refresh', 10),
+      item('job.publications', gettext('Dashboard server'), 'tib.data', 10),
+      item('job.notifications', gettext('Notifications'), 'tib.refresh', 11),
       item('library.import', gettext('Import dashboards'), 'tib.import_data', 10),
       item('library.export', gettext('Export dashboards'), 'tib.export_data', 20),
       item('job.convert', gettext('Convert earlier designs'), 'tib.import_data', 30),

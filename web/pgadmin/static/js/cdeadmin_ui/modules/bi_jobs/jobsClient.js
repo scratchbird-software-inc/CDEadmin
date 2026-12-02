@@ -307,6 +307,15 @@ export class BIJobsClient {
   removeEmbed(id) { return call(() => this.api.delete(`${ROOT}/embeds/${seg(id)}`)); }
   embedAction(id, action, body = {}) { return call(() => this.api.post(`${ROOT}/embeds/${seg(id)}/${action}`, body)); }   // enable, disable, rotate, retire-key, revoke, mint, preview
   embedStats(id, days = 7) { return call(() => this.api.get(`${ROOT}/embeds/${seg(id)}/stats?days=${days}`)); }
+  publicationCatalog() { return call(() => this.api.get(`${ROOT}/publications/catalog`)); }
+  publications(jobId) { return call(() => this.api.get(`${ROOT}/${seg(jobId)}/publications`)); }
+  publication(id) { return call(() => this.api.get(`${ROOT}/publications/${seg(id)}`)); }
+  createPublication(jobId, publication) { return call(() => this.api.post(`${ROOT}/${seg(jobId)}/publications`, {publication})); }
+  updatePublication(id, expectedRevision, publication) { return call(() => this.api.put(`${ROOT}/publications/${seg(id)}`, {expected_revision: expectedRevision, publication})); }
+  removePublication(id) { return call(() => this.api.delete(`${ROOT}/publications/${seg(id)}`)); }
+  publicationAction(id, action) { return call(() => this.api.post(`${ROOT}/publications/${seg(id)}/${action}`, {})); }       // enable, disable
+  mintDevice(id, label, days, filters) { return call(() => this.api.post(`${ROOT}/publications/${seg(id)}/devices`, {label, days, filters})); }
+  revokeDevice(id, deviceId) { return call(() => this.api.delete(`${ROOT}/publications/${seg(id)}/devices/${seg(deviceId)}`)); }
   markNotificationsRead(ids = null) { return call(() => this.api.post(`${ROOT}/deliveries/notifications/read`, {ids})); }
   principals(text = '', kinds = []) {
     const q = new URLSearchParams();

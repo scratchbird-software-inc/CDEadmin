@@ -45,7 +45,8 @@ import config
 # 65 (2026-12-02): BI job library organisation and sharing (migration cde_bi_jobs_v4).
 # 66 (2026-12-02): BI job delivery: alerts and subscriptions on a job's displays and dashboards (migration cde_bi_jobs_v5).
 # 67 (2026-12-02): BI job embeds: signed, off-by-default embeds of a job's display or dashboard (migration cde_bi_jobs_v6).
-SCHEMA_VERSION = 67
+# 68 (2026-12-02): BI job publications to the dashboard server and their devices (migration cde_bi_jobs_v7).
+SCHEMA_VERSION = 68
 
 ##########################################################################
 #
@@ -2824,6 +2825,57 @@ class BIJobEmbedDay(db.Model):
     views = db.Column(db.Integer, nullable=False, default=0)
     runs = db.Column(db.Integer, nullable=False, default=0)
     errors = db.Column(db.Integer, nullable=False, default=0)
+
+
+class BIJobPublication(db.Model):
+    """A dashboard of a job published to the dashboard server: a display-only viewer for devices (AN-DASH-10, AN-DLV-12).
+
+    ``status`` is the reviewed outward-effect switch.  It runs under the publishing identity ``publisher_id``, chosen at publication: a person (the one who
+    published), through their open connections.  Row, column and domain security are not applied here; they wait for SBsql.
+    """
+    __tablename__ = 'cde_bi_job_publication'
+    __table_args__ = (
+        db.UniqueConstraint('job_id', 'name', name='uq_cde_bi_job_publication_name'),
+        db.CheckConstraint("status IN ('disabled', 'enabled')", name='ck_cde_bi_job_publication_status'),
+        db.Index('ix_cde_bi_job_publication_job', 'job_id'),
+    )
+    id = db.Column(db.String(36), primary_key=True)
+    job_id = db.Column(
+        db.String(36), db.ForeignKey('cde_bi_job.id', ondelete='CASCADE'), nullable=False)
+    publisher_id = db.Column(
+        db.Integer, db.ForeignKey(USER_ID, ondelete='CASCADE'), nullable=False)
+    name = db.Column(db.String(256), nullable=False)
+    dashboard_name = db.Column(db.String(256), nullable=False)
+    status = db.Column(db.String(16), nullable=False, default='disabled')
+    disabled_reason = db.Column(db.String(48), nullable=True)
+    switched_by = db.Column(db.Integer, nullable=True)
+    switched_at = db.Column(db.DateTime(), nullable=True)
+    revision = db.Column(db.Integer, nullable=False, default=1)
+    definition = db.Column(db.Text(), nullable=False)
+    created_at = db.Column(db.DateTime(), nullable=False)
+    updated_at = db.Column(db.DateTime(), nullable=False)
+
+
+class BIJobDevice(db.Model):
+    """A device of a publication.  Only the SHA-256 of its token is kept; the token is shown once, when it is made."""
+    __tablename__ = 'cde_bi_job_device'
+    __table_args__ = (
+        db.UniqueConstraint('token_hash', name='uq_cde_bi_job_device_token'),
+        db.Index('ix_cde_bi_job_device_publication', 'publication_id'),
+    )
+    id = db.Column(db.String(36), primary_key=True)
+    publication_id = db.Column(
+        db.String(36), db.ForeignKey('cde_bi_job_publication.id', ondelete='CASCADE'), nullable=False)
+    label = db.Column(db.String(128), nullable=False)
+    token_hash = db.Column(db.String(64), nullable=False)
+    token_prefix = db.Column(db.String(12), nullable=False)
+    filters = db.Column(db.Text(), nullable=False, default='{}')
+    expires_at = db.Column(db.DateTime(), nullable=False)
+    created_by = db.Column(db.Integer, nullable=True)
+    created_at = db.Column(db.DateTime(), nullable=False)
+    last_seen_at = db.Column(db.DateTime(), nullable=True)
+    views = db.Column(db.Integer, nullable=False, default=0)
+    revoked_at = db.Column(db.DateTime(), nullable=True)
 
 
 class BIJobDeprecation(db.Model):
