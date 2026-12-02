@@ -2034,6 +2034,9 @@ Storage and language (owner clarification, 2026-11-29)
 ----------------
 
 Every control above cites a donor function ID or a Data Navigator decision. A control with no reference is a defect.
+Verified 2026-12-02 by ``tools/generate_analytics_traceability.py`` against ``spec_data.py``: the surface, tab, group and control counts
+below are correct; the 54 forms are 51 assigned to surfaces plus FM52 to FM54 (Application Settings or deferred, now Analytics
+Settings). The new counts are generated into ``design_assets/bi/analytics_traceability.md``.
 Counts in this draft:
 
 * Surfaces: 7; TiB tabs: 18; groups: 68; controls: 213.

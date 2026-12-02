@@ -17,3 +17,10 @@ Open [index.html](index.html). Approved by the owner as design guidance, 2026-12
   20 px column per depth, 16 px circled toggles, rounded elbow connectors, full-width selected row, icon-only buttons in
   captioned groups. In the mockups the tree works: click a toggle to expand or collapse, click a row to select it.
   `build_job_mockups.py` adds the job-layer pages (15 to 23) and `build_fr.py` the French copies in `fr/`.
+
+* **Analytics module pages 24 to 32** (approved specification `docs/ANALYTICS_MODULE.md`, 2026-12-02): `build_analytics_mockups.py` draws pages
+  24 to 31 (Library over jobs, query builder stages and windows, dashboard grid designer, Deliver alerts and embeds, Share, Monitor) and
+  `mockup_fr_analytics.py` holds their French strings. Page 32 and `analytics_traceability.md` are **generated** from the specification by
+  `tools/generate_analytics_traceability.py` (decision AD-13): never edit them by hand; run
+  `python3 tools/generate_analytics_traceability.py --check` to see whether they are up to date. Rebuild order:
+  `build_mockups.py`, `build_job_mockups.py`, `build_analytics_mockups.py`, then `build_fr.py`.

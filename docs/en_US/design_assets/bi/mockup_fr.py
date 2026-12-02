@@ -183,3 +183,10 @@ FRAGMENTS = {
     'last refresh': 'dernière actualisation', ' connections': ' connexions', ' datasources': ' sources de données',
     ' (beta)': ' (bêta)',
 }
+
+# Analytics module mockups (pages 24 to 31); existing entries win
+from mockup_fr_analytics import EXACT as _AE, FRAGMENTS as _AF  # noqa: E402
+for _k, _v in _AE.items():
+    EXACT.setdefault(_k, _v)
+for _k, _v in _AF.items():
+    FRAGMENTS.setdefault(_k, _v)

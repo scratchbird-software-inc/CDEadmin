@@ -73,11 +73,11 @@ def build(path):
 
 
 if __name__ == '__main__':
-    pages = [p for p in sorted(glob.glob(os.path.join(HERE, '*.html'))) if os.path.basename(p) not in ('index.html', '14-tib-sheet.html')]
+    pages = [p for p in sorted(glob.glob(os.path.join(HERE, '*.html'))) if os.path.basename(p) not in ('index.html', '14-tib-sheet.html', '32-analytics-tib-sheet.html')]
     for p in pages:
         build(p)
     print('built', len(pages), 'French pages')
-    job_pages = [os.path.basename(p) for p in pages if re.match(r'(1[5-9]|2\d)', os.path.basename(p))]
+    job_pages = [os.path.basename(p) for p in pages if re.match(r'(1[5-9]|[23]\d)', os.path.basename(p))]
     for name in job_pages:
         left = sorted(t for t in untranslated.get(name, ()) if re.search('[A-Za-z]{3}', t))
         print(name, len(left))

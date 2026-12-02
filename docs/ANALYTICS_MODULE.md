@@ -100,7 +100,7 @@ display in another job is a new display or a copy, never a reference (owner, AD-
 | **Display editor** | one display: datasource, query, mapping, options, preview; Edit/Explore toggle (D2) | Question surface of the designer; Jobs display dialog |
 | **Dashboard designer and viewer** | grid layout, tabs, filters, interaction; presentation and TV | Dashboard designer; Jobs dashboard dialog and viewer |
 | **Query builder** | structured query with CTEs and windows, or SQL text, for a query datasource | both SQL builders for analytics use (section 8) |
-| **Delivery** | alerts, subscriptions, embeds, publication, devices | Subscriptions & Alerts, Embed Switch, Dashboard Server |
+| **Delivery** (the Deliver tab of the job workspace) | alerts, subscriptions, embeds, publication, devices | Subscriptions & Alerts, Embed Switch, Dashboard Server |
 | **Models** | semantic models (retained unchanged) | `bi.models` |
 | **Monitor** | usage and health of Analytics (D11) | none (new) |
 
@@ -196,7 +196,7 @@ The job model owns the detail; each row is *Keep* with the job model section nam
 | AN-Q-04 | SQL to structured conversion with fidelity `exact` / `lossy` / `none` and a loss list | DES `sql_to_bi_question_model`; WSB `convert.py` | built | Adapt | Query builder > Import SQL; widened for CTEs and windows (SQ-14) |
 | AN-Q-05 | Parameters: id, name, type (string, integer, number, boolean, date, datetime, array), required, default; bound, never spliced | DES `paramRows`; WSB `validate_parameters` | built | Adapt | Job-level Parameters tab; dashboards map filters to them (AN-DASH-14) |
 | AN-Q-06 | Saved-filter-value review flags | DES `collect_saved_filter_value_flags` | built | Keep | Job Checks; a flag blocks nothing but shows at approval |
-| AN-Q-07 | Visualisation types | DES 14 profiles (`CHART_TYPE_OPTIONS`); WSB 8; JOBS 14; D6 decision 19 first release; job model "everything Metabase and Superset support" | built (3 different sets) | Replace | One catalogue (decision AD-6): the union, mapped to DDN chart profiles; table, pivot, number/KPI, trend, progress, gauge, bar, line, area, combo, scatter, waterfall, pie, donut, funnel, treemap, heatmap, box plot, histogram, timeline, graph, vector-neighbours; maps, flows, small multiples, forecast, annotations as in the job model scope |
+| AN-Q-07 | Visualisation types | DES 14 profiles (`CHART_TYPE_OPTIONS`); WSB 8; JOBS 14; D6 decision 19 first release; job model "everything Metabase and Superset support" | built (3 different sets) | Replace | One catalogue, fixed in section 14.1 (decision AD-6): 23 types in tier 1 and 6 in tier 2; the older type names stay as aliases for import and conversion |
 | AN-Q-08 | Display options: sort, top N, number format, colour, value labels, conditional formatting, axis titles, value scale, goal line, several series (stacked, grouped, 100%, lines), legend | JOBS | built | Keep | Display editor > Options |
 | AN-Q-09 | Axis and number formatters: standard, currency (USD, EUR, GBP, CAD), percent, compact; date grain auto/day/week/month/quarter/year | DES `visualization_format` | built (DES) | Adapt | Merges into display options; currency list widens (AD-12); date grain added to JOBS options |
 | AN-Q-10 | Accessible data table toggle | DES `showAccessibleTable` | built (DES) | Keep | Display editor and viewer; also in embeds and kiosk |
@@ -432,22 +432,64 @@ same component mounted in two places.
 
 ### 9.2 Tabbed icon bars (3 to 4 tabs per surface, icon-only buttons with localised hover text)
 
-| Surface | Tabs and groups |
+Machine-readable on purpose (`tools/generate_analytics_traceability.py` reads it): a surface's tabs are separated by ` // `; a tab is
+`Name: group; group`; a group is `Name (control, control)`, or just `Name` when the group is a single control. A surface marked
+*unchanged* keeps its own tabs and controls (counted as tabs only).
+
+| Surface | Tabs, groups and controls |
 | --- | --- |
-| Library | **Library**: Create (new job, new collection), Open, Organise (rename, move to, duplicate, pin, bookmark, tags), Trash (trash, restore, delete, empty, limits), Exchange (import, export). **View**: Presentation, Find & Filter (search, filters, sort), Show (properties, trash view, columns) |
-| Job workspace | **Job**: Job (new, refresh, remove), State (status, approve), Import/Export, Project, Git (history, settings, project settings). **Data**: Connections, DataSources (new, query, join, refresh, write). **Display**: Display, Dashboard. **Deliver**: Alerts, Subscriptions, Embeds, Publication, Devices |
-| Display editor | **Display**, **Query** (builder, SQL, preview, lineage), **Format & Layout** (options, result policy), **Share & Export** |
-| Dashboard designer / viewer | Designer: **Design**, **Filters & Interaction**, **Layout & Format**, **Review & Approve**. Viewer: **Dashboard**, **Share & Export** |
-| Models (unchanged) | Model, Fields, Metrics & Segments, Review & Accept |
-| Monitor | **Monitor** |
+| Library | Library: Create (New job, New collection); Open; Organise (Rename, Move to, Duplicate, Pin, Bookmark, Tags); Trash (Trash, Restore, Delete, Empty, Limits); Exchange (Import, Export) // View: Presentation (Table, Cards); Find & Filter (Search, Filters, Clear filters, Sort); Show (Properties, Trash view, Columns) |
+| Job workspace | Job: Job (New job, Refresh, Remove); State (Status, Approve, New revision, Send back); Exchange (Import, Export, Convert earlier designs); Project (Attach to project); Git (History, Settings, Project settings) // Data: Connections (Choose connections, Test, Remove); DataSources (New datasource, New query, Edit, Preview, Duplicate, Remove); Cache (Refresh now, Cache options, Clear cache); Combine (Join builder, Kafka source); Write (Edit local rows) // Display: Display (New display, Open editor, Duplicate, Remove); Dashboard (New dashboard, Open designer, Remove) // Deliver: Alerts (New alert, Test, Mute, Re-arm); Subscriptions (New subscription, Run now); Embeds (New embed, Rotate key, Revoke); Publication (Publish, Mint device token, Revoke device) |
+| Display editor | Display: Data (Datasource, Mapping); Chart (Type, Options, Conditional formatting); Mode (Edit, Explore) // Query: Builder (Stages, Windows, Expressions); SQL (SQL text, Preview SQL, Open in SQL Editor); Check (Run, Explain, Lineage, Parameters) // Format & Layout: Format (Number format, Axis titles, Scale, Goal, Series, Legend); Result policy (Redact columns, Export, Cache time, Page size); Accessibility (Accessible table) // Share & Export: Share; Export (Export data, Export image); Deliver (Alert, Subscription) |
+| Dashboard designer | Design: Cards (Add display, Add text, Add metric panel, Add action); Layout (Grid, Tabs, Presets); History (Undo, Redo) // Filters & Interaction: Filters (Add filter, Pin, Mapping); Interaction (Click behaviour, Auto-apply, Drill context) // Layout & Format: Format (Tab, Title, Markdown); Presentation (Presentation, TV preset) // Review & Approve: Review (Checks, Where used, Compare revisions); Approve (Approve, Send back) |
+| Dashboard viewer | Dashboard: View (Refresh all, Fullscreen, Auto-refresh); Filters (Apply, Clear, Cross filters); Drill (Show rows) // Share & Export: Share; Export (Export data, Export image, Print); Present (Presentation, Kiosk) |
+| Models (unchanged) | Model // Fields // Metrics & Segments // Review & Accept |
+| Monitor | Monitor: Refresh (Refresh state, Retry); Schedules (Queue, Pause, Resume); Delivery (Failures, Notifications); Allowance (Trash, Results) |
+
+*Delivery* is the **Deliver** tab of the job workspace; the forms of the earlier Delivery surface map to it.
 
 ### 9.3 Forms and identifiers
 
-Every form id `FM01`–`FM54` and every `SR-F-nnnnnn` reference keeps its id and moves to the surface that now owns its function
-(AN-NAV-06). The traceability counts in `bi_ui_specification.rst` (surfaces, tabs, groups, controls, menus, forms) are unverified
-today and are regenerated from this section at phase 0 (decision AD-13 covers where the generated table lives). New forms are
-numbered after FM54. The mockup kit (`docs/en_US/design_assets/bi/`, pages 01 to 23) gets new pages for the Library over jobs, the
-query builder with CTE and window stages, the dashboard grid designer, Delivery and Monitor (pages 24 onward, English and French).
+Every form id `FM01`–`FM54` keeps its id and moves to the surface that owns its function: Library → Library; Question → Display
+editor; Dashboard Viewer → Dashboard viewer; Dashboard Designer → Dashboard designer; Model → Models; Delivery → Job workspace
+(Deliver); BI Monitor → Monitor. `SR-F-nnnnnn` references are assigned when a form is built. The traceability counts of the
+earlier specification are regenerated by the tool (AD-13), which first *verifies* the old counts against `spec_data.py`.
+
+New forms, numbered after FM54 (also read by the tool):
+
+| Form | Name | Surface |
+| --- | --- | --- |
+| FM55 | Job status | Job workspace |
+| FM56 | Connections | Job workspace |
+| FM57 | Datasource (source, mode and cache, refresh, account and security) | Job workspace |
+| FM58 | Join builder | Job workspace |
+| FM59 | Kafka datasource | Job workspace |
+| FM60 | Display | Display editor |
+| FM61 | Dashboard | Dashboard designer |
+| FM62 | Import dashboards | Job workspace |
+| FM63 | Export dashboards | Job workspace |
+| FM64 | Convert earlier designs | Job workspace |
+| FM65 | Drill rows | Dashboard viewer |
+| FM66 | Git settings | Job workspace |
+| FM67 | Git history | Job workspace |
+| FM68 | Project | Job workspace |
+| FM69 | Project Git settings | Job workspace |
+| FM70 | Query builder stage | Display editor |
+| FM71 | Window specification | Display editor |
+| FM72 | Query datasource | Job workspace |
+| FM73 | Share | Library |
+| FM74 | Alert | Job workspace |
+| FM75 | Subscription | Job workspace |
+| FM76 | Embed | Job workspace |
+| FM77 | Publication and device tokens | Job workspace |
+| FM78 | Tag manager | Library |
+| FM79 | Collection | Library |
+| FM80 | Result policy | Display editor |
+| FM81 | Revision compare | Dashboard designer |
+
+The mockup kit (`docs/en_US/design_assets/bi/`, pages 01 to 23) gets new pages 24 to 32 for the Library over jobs, the query builder
+with CTE and window stages, the dashboard grid designer, Delivery, Share, Monitor and the generated tabbed-bar sheet (English and
+French).
 
 ## 10. Connection points to Models and Cubes (nothing changes there)
 
@@ -523,7 +565,7 @@ decided in the stronger form shown. All fifteen are answered.
 | AD-3 | One permission model | **Agreed.** Object-level levels on jobs and collections (section 6); project roles map onto them |
 | AD-4 | One local BI database | **Agreed.** `bi_local.fdb` absorbs `bi_results.fdb` |
 | AD-5 | Public links | **Agreed.** None in the alpha; signed embeds only; D12 revisited in the beta |
-| AD-6 | Final chart catalogue | **Agreed.** The union of the designer's 14, the 19 of D6 and the job model's scope, mapped to DDN profiles; list fixed at phase 0 |
+| AD-6 | Final chart catalogue | **Agreed.** The union of the designer's 14, the 19 of D6 and the job model's scope, mapped to DDN profiles; **list fixed in section 14.1** |
 | AD-7 | Dashboard layout | **Agreed.** 24-column grid editor; the 1 to 4 column layout becomes a preset |
 | AD-8 | Action buttons | **Agreed.** Defer remote write actions; allow only actions on local tables under N1, through the native-operation review |
 | AD-9 | Reporting boundary | **Agreed.** Analytics delivers analysis content; Reporting owns report documents and may reuse the delivery engine |
@@ -533,6 +575,21 @@ decided in the stronger form shown. All fifteen are answered.
 | AD-13 | Where the generated traceability tables live | **Agreed (recommendation).** A tool reads section 9 and prints the surface, tab, group, control, menu and form counts and the form-to-surface table into `docs/en_US/design_assets/bi/`; the numbers are never hand-edited, so they cannot drift from this specification |
 | AD-14 | Canonical query model | **Agreed.** Extend the SQL Editor neutral model (`sqlmodel@2`); `sbsql@1` becomes read-only legacy |
 | AD-15 | When the legacy surfaces are retired | **Agreed.** Phase 7, after the conversion report shows no unconverted legacy content or after the owner accepts the losses |
+
+### 14.1 Chart catalogue (AD-6, fixed at phase 0, 2026-12-02)
+
+The union of the designer's 14 profiles, the 19 types of owner answer D6 and the job model's scope, each mapped to a DDN chart
+profile. Older names stay valid as aliases when importing and converting (`kpi` and `metric` → *number*; `bar` with horizontal
+orientation → *row*).
+
+| Tier | Types |
+| --- | --- |
+| **1: built in phase 5** (23) | table, pivot, number, trend, progress, gauge, bar, row, line, area, combo, waterfall, scatter, pie, donut, funnel, treemap, heatmap, box plot, histogram, timeline, graph, vector-neighbours |
+| **2: in the alpha scope of the job model; each needs a DDN dialect expansion request first** (6) | map (region), map (pin), flow (Sankey), small multiples, forecast, annotations |
+
+Tier 2 items are tracked as sub-rows of AN-Q-07 when their DDN change request exists (the request goes outside this repository, as
+for the other DDN needs). Maps, flows, small multiples, forecast and annotations were deferred by D6 and are brought in by the
+job model's "everything Metabase and Superset support" scope; nothing is dropped.
 
 ## 15. Implementation plan
 
@@ -551,6 +608,13 @@ exit criteria, and no phase starts before the previous one's gate is passed.
 | **P7 Conversion and retirement** | conversion widened to every legacy question and dashboard (CTE and window forms now expressible); a conversion report over the seeded legacy content; legacy surfaces, ids and importers retired; docs updated | conversion report accepted by the owner; no `bi-designer`, `bi-library` or legacy `bi` ids left; matrix complete |
 | **P8 Monitor, settings, residuals** | Monitor surface, Analytics Settings, allowance screens, remaining Common-Store-independent rows | all rows Keep/Adapt built or explicitly Deferred with an owner decision |
 | **P9 Cube (separate decision)** | cube explorer and cube datasource; the Cube designer itself is a separate specification | not in this implementation |
+
+**Status of the phases (updated as they complete).**
+
+| Phase | Status |
+| --- | --- |
+| P0 Specification and design | **Complete, 2026-12-02.** Approval and decisions AD-1 to AD-15 recorded; chart catalogue fixed (14.1); AGENTS and plan documents updated; BI documents added to the index; mockup pages 24 to 31 (English and French) and generated page 32; `tools/check_analytics_parity.py` and `tools/generate_analytics_traceability.py` pass. The generator verified the earlier counts: surfaces 7, tabs 18, groups 68 and controls 213 are right; the 54 forms are 51 assigned to surfaces plus FM52–FM54 (now Analytics Settings). Not done and not part of P0: test references on the parity rows (they are added as rows are built) |
+| P1 to P9 | not started |
 
 Dependencies: P2 before P3 and P7; P1 before P4 to P6; P4 before the sharing parts of P6; P7 last. The work order within a phase
 is specification, then descriptors, then backend, then interface, then tests (AGENTS: specification first).
