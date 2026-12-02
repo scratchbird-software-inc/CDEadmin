@@ -205,7 +205,7 @@ def init_app(app) -> None:
     def display_ddn_route(job_id, name):
         """The DDN document of a display, built from its datasource's current rows."""
         def go():
-            from .display import MAX_ROWS, aggregate_rows, apply_filters, apply_result_policy, category_of, viewer_ddn
+            from .display import MAX_ROWS, aggregate_rows, apply_date_grain, apply_filters, apply_result_policy, category_of, viewer_ddn
             j = fetch(job_id)
             display = next((d for d in j['displays'] if d['name'] == name), None)
             if display is None:
@@ -219,6 +219,7 @@ def init_app(app) -> None:
             except ValueError:
                 raise BIJobError('filters must be JSON', path='filters')
             filtered = apply_filters(chosen if isinstance(chosen, dict) else {}, data['columns'], data['rows'])
+            filtered = apply_date_grain(display, data['columns'], filtered)
             columns, rows = aggregate_rows(display.get('aggregate'), data['columns'], filtered)
             return {'ddn_text': viewer_ddn(display, columns, rows), 'display': display, 'category': category_of(display, columns, rows),
                     'row_count': len(rows), 'stale': bool(data.get('stale')), 'state': data.get('state')}
@@ -240,7 +241,7 @@ def init_app(app) -> None:
             data = read_rows(j, datasource(j, display['datasources'][0]), MAX_ROWS)
             data = dict(data, **dict(zip(('columns', 'rows'), apply_result_policy(display.get('result_policy'), data['columns'], data['rows']))))
             out = detail_rows(chosen if isinstance(chosen, dict) else {}, data['columns'], data['rows'],
-                              limit=min(request.args.get('limit', 200, type=int), MAX_DRILL_ROWS))
+                              limit=min(request.args.get('limit', (display.get('result_policy') or {}).get('page_size', 200), type=int), MAX_DRILL_ROWS))
             return dict(out, stale=bool(data.get('stale')), state=data.get('state'), warnings=data.get('warnings') or [])
         return respond(go)
 
@@ -267,6 +268,25 @@ def init_app(app) -> None:
             rows = apply_filters(chosen if isinstance(chosen, dict) else {}, columns, rows)
             keep = [i for i, c in enumerate(columns) if not str(c).startswith('_')]
             return export_result([columns[i] for i in keep], [[r[i] for i in keep] for r in rows], fmt, display['name'])
+        return respond(go)
+
+    @route('/<job_id>/usage', methods=['GET'])
+    def job_usage(job_id):
+        """Where a datasource, display or dashboard of the job is used (query ``kind`` and ``name``)."""
+        from .usage import where_used
+        return respond(lambda: where_used(service().get(uid(), job_id), request.args.get('kind', ''), request.args.get('name', '')))
+
+    @route('/<job_id>/compare', methods=['GET'])
+    def job_compare(job_id):
+        """What changed from another revision of the job (query ``with``, default the revision it was made from) to this one."""
+        def go():
+            from .usage import compare_jobs
+            new = service().get(uid(), job_id)
+            other = request.args.get('with') or (new.get('revision_of') or {}).get('job_id')
+            if not other:
+                raise BIJobError('this job has no earlier revision; name the job to compare with', path='with')
+            old = service().get(uid(), other)                 # the caller must be allowed to read both
+            return dict(compare_jobs(old, new), old={'job_id': other, 'revision': old['revision']}, new={'job_id': job_id, 'revision': new['revision']})
         return respond(go)
 
     @route('/<job_id>/dashboards/<name>/filter-values', methods=['GET'])

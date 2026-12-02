@@ -129,6 +129,13 @@ export class BIJobsClient {
     return call(() => this.api.get(`${ROOT}/${seg(jobId)}/displays/${seg(name)}/export?${q}`));
   }
 
+  usage(jobId, kind, name) {
+    return call(() => this.api.get(`${ROOT}/${seg(jobId)}/usage?${new URLSearchParams({kind, name})}`));
+  }
+  compare(jobId, withJobId = null) {
+    return call(() => this.api.get(`${ROOT}/${seg(jobId)}/compare${withJobId ? `?${new URLSearchParams({with: withJobId})}` : ''}`));
+  }
+
   displayDetail(jobId, name, filters = {}, limit = 200) {
     const query = `?limit=${limit}${Object.keys(filters).length ? `&filters=${encodeURIComponent(JSON.stringify(filters))}` : ''}`;
     return call(() => this.api.get(`${ROOT}/${seg(jobId)}/displays/${seg(name)}/detail${query}`));

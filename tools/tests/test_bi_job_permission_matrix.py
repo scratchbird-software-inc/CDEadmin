@@ -27,7 +27,7 @@ PREFIX = '/cdeadmin/api/bi/jobs'
 MATRIX = {
     ('GET', ''): 'self', ('POST', ''): 'self',
     ('DELETE', '/<job_id>'): 'manage', ('GET', '/<job_id>'): 'view', ('PUT', '/<job_id>'): 'edit',
-    ('GET', '/<job_id>/checks'): 'view', ('PUT', '/<job_id>/connections'): 'edit',
+    ('GET', '/<job_id>/checks'): 'view', ('GET', '/<job_id>/usage'): 'view', ('GET', '/<job_id>/compare'): 'view', ('PUT', '/<job_id>/connections'): 'edit',
     ('POST', '/<job_id>/convert/legacy'): 'edit', ('PUT', '/<job_id>/dashboards'): 'edit',
     ('DELETE', '/<job_id>/dashboards/<name>'): 'edit', ('GET', '/<job_id>/dashboards/<name>/filter-values'): 'view',
     ('DELETE', '/<job_id>/datasources/<name>'): 'edit', ('PUT', '/<job_id>/datasources/<name>'): 'edit',

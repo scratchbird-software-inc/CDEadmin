@@ -24,7 +24,7 @@ export const TIB_HANDLERS = Object.freeze([
   'editDatasource', 'removeDatasource', 'showRows', 'refreshData', 'newDisplay', 'editDisplay', 'removeDisplay',
   'newDashboard', 'editDashboard', 'removeDashboard',
   'newCollection', 'editCollection', 'moveJob', 'renameJob', 'editTags', 'togglePin', 'toggleBookmark', 'duplicateJob', 'trashJob',
-  'restoreJob', 'deletePermanently', 'emptyTrash', 'shareJob',
+  'restoreJob', 'deletePermanently', 'emptyTrash', 'shareJob', 'showUsage', 'compareRevision',
 ]);
 
 export function buildJobsTiB({pfx, state: s, handlers: h}) {
@@ -122,6 +122,11 @@ export function buildJobsTiB({pfx, state: s, handlers: h}) {
   const shareJob = reg('job.share', 'object.user', gettext('Share'), () => h.shareJob(),
     {enabled: (s.hasJob && !s.trashed) || s.hasCollection, hint: gettext('Who may view, edit or manage this job or collection, and its owner')});
 
+  const showUsage = reg('job.usage', 'tib.data', gettext('Where used'), () => h.showUsage(),
+    {enabled: s.hasDatasource || s.hasDisplay || s.hasDashboard, hint: gettext('What depends on the selected datasource, display or dashboard')});
+  const compareRevision = reg('job.compare', 'tib.history', gettext('Compare with the earlier revision'), () => h.compareRevision(),
+    {enabled: s.hasJob && s.hasEarlier, hint: gettext('Datasources, displays and dashboards added, removed or changed since the revision this one was made from')});
+
   const libNew = reg('library.new_job', 'tib.new', gettext('New job'), () => h.newJob(),
     {hint: gettext('Create a private local job')});
   const libImport = reg('library.import', 'tib.import_data', gettext('Import dashboards'), () => h.importBundle(),
@@ -149,6 +154,7 @@ export function buildJobsTiB({pfx, state: s, handlers: h}) {
         {id: 'job', label: gettext('Job'), controls: [{id: newJob, actionId: newJob, size: 'large'}, refreshList, remove]},
         {id: 'state', label: gettext('State'), controls: [{id: status, actionId: status, size: 'large'}, {id: shareJob, actionId: shareJob}]},
         {id: 'exchange', label: gettext('Exchange'), controls: [{id: importBundle, actionId: importBundle, size: 'large'}, exportBundle, convertLegacy]},
+        {id: 'inspect', label: gettext('Inspect'), controls: [{id: showUsage, actionId: showUsage, size: 'large'}, compareRevision]},
         {id: 'project', label: gettext('Project'), controls: [{id: attachProject, actionId: attachProject, size: 'large'}]},
         {id: 'git', label: gettext('Git'), controls: [{id: gitHistory, actionId: gitHistory, size: 'large'}, gitSettings, projectGit]},
       ],
@@ -215,6 +221,8 @@ export function buildAnalyticsMenus(pfx) {
       item('display.remove', gettext('Remove display'), 'tib.record_delete', 80),
     ]},
     {name: 'analytics-view', label: gettext('View'), index: 30, items: [
+      item('job.usage', gettext('Where used'), 'tib.data', 5),
+      item('job.compare', gettext('Compare with the earlier revision'), 'tib.history', 6),
       item('data.preview', gettext('Show rows'), 'tib.data', 10),
       item('data.refresh_now', gettext('Refresh now'), 'tib.refresh', 20),
     ]},

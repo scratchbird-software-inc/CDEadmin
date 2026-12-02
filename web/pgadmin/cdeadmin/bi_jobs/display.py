@@ -90,6 +90,7 @@ def normalize_display(raw: Mapping, datasource_names: Sequence[str]) -> dict:
 
 
 AGGREGATES = ('count', 'sum', 'avg', 'min', 'max')
+DATE_GRAINS = ('auto', 'day', 'week', 'month', 'quarter', 'year')
 
 
 def normalize_options(raw: Any) -> dict:
@@ -103,7 +104,7 @@ def normalize_options(raw: Any) -> dict:
     if not isinstance(raw, Mapping):
         raise BIJobError('options must be an object', path='display.options')
     reject_credentials(raw, 'display.options')
-    unknown = sorted(set(raw) - {'sort', 'top_n', 'number_format', 'show_values', 'color', 'conditional_formatting', 'x_title', 'y_title', 'y_min', 'y_max', 'goal', 'stack', 'legend'})
+    unknown = sorted(set(raw) - {'sort', 'top_n', 'number_format', 'show_values', 'color', 'conditional_formatting', 'x_title', 'y_title', 'y_min', 'y_max', 'goal', 'stack', 'legend', 'date_grain'})
     if unknown:
         raise BIJobError(f'unknown display option: {", ".join(unknown)}', path='display.options')
     out: dict[str, Any] = {}
@@ -185,6 +186,11 @@ def normalize_options(raw: Any) -> dict:
                 fmt[key] = True
         if fmt:
             out['number_format'] = fmt
+    grain = str(raw.get('date_grain') or 'auto')
+    if grain not in DATE_GRAINS:
+        raise BIJobError(f'date_grain must be one of {", ".join(DATE_GRAINS)}', path='display.options.date_grain')
+    if grain != 'auto':
+        out['date_grain'] = grain
     rules = normalize_rules(raw.get('conditional_formatting'))
     if rules:
         out['conditional_formatting'] = rules
@@ -264,6 +270,40 @@ def export_result(columns: Sequence[str], rows: Sequence[Sequence[Any]], fmt: st
     else:
         raise BIJobError(f'export format must be one of {", ".join(RESULT_FORMATS)}', path='format')
     return {'filename': f'{safe}.{fmt}', 'mime': mime, 'content_b64': base64.b64encode(data).decode('ascii'), 'rows': len(rows)}
+
+
+def bucket_date(value: Any, grain: str) -> Any:
+    """A date or ISO date text as the label of its day, ISO week (Monday), month, quarter or year; anything else is returned as it is."""
+    if grain in (None, '', 'auto'):
+        return value
+    if isinstance(value, datetime.datetime):
+        day = value.date()
+    elif isinstance(value, datetime.date):
+        day = value
+    else:
+        try:
+            day = datetime.date.fromisoformat(str(value)[:10])
+        except ValueError:
+            return value
+    if grain == 'day':
+        return day.isoformat()
+    if grain == 'week':
+        return (day - datetime.timedelta(days=day.weekday())).isoformat()
+    if grain == 'month':
+        return f'{day.year:04d}-{day.month:02d}'
+    if grain == 'quarter':
+        return f'{day.year:04d}-Q{(day.month - 1) // 3 + 1}'
+    return f'{day.year:04d}'
+
+
+def apply_date_grain(display: Mapping, columns: Sequence[str], rows: Sequence[Sequence[Any]]) -> list[list[Any]]:
+    """Group dates before the display is drawn: the category column (the group-by column, or X) is replaced by its bucket label."""
+    grain = (display.get('options') or {}).get('date_grain')
+    column = (display.get('aggregate') or {}).get('group_by') or (display.get('mapping') or {}).get('x')
+    if not grain or column not in columns:
+        return [list(r) for r in rows]
+    i = list(columns).index(column)
+    return [[bucket_date(v, grain) if k == i else v for k, v in enumerate(r)] for r in rows]
 
 
 def _number_or_none(value: Any) -> float | None:

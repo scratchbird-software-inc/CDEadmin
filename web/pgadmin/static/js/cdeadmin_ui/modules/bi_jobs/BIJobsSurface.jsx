@@ -33,6 +33,7 @@ import {DatasourceDialog} from './DatasourceDialog';
 import {JobStatusDialog} from './JobStatusDialog';
 import {CollectionDialog, MoveDialog, TagsDialog, TypedConfirmDialog} from './LibraryDialogs';
 import {ShareDialog} from './ShareDialog';
+import {CompareDialog, UsageDialog} from './InspectDialogs';
 import {DisplayDialog} from './DisplayDialog';
 import {DisplayView} from './DisplayView';
 import {DashboardDialog} from './DashboardDialog';
@@ -222,6 +223,11 @@ export function BIJobsSurface({client: supplied}) {
     restoreJob: () => job && run(async () => { await client.restoreJob(job.job_id); await loadJobs(); }, {close: false}),
     deletePermanently: () => job && setDialog({type: 'delete_permanently'}),
     emptyTrash: () => setDialog({type: 'empty_trash'}),
+    showUsage: () => {
+      const target = display ? ['display', display.name] : dashboard ? ['dashboard', dashboard.name] : datasource ? ['datasource', datasource.name] : null;
+      if (target) run(async () => setDialog({type: 'usage', usage: await client.usage(job.job_id, ...target)}), {close: false});
+    },
+    compareRevision: () => job && run(async () => setDialog({type: 'compare', diff: await client.compare(job.job_id)}), {close: false}),
     shareJob: () => (selectedCollectionRow ? setDialog({type: 'share', kind: 'collection', resource: {collection_id: selectedCollectionRow.collection_id, name: selectedCollectionRow.name}})
       : job && setDialog({type: 'share', kind: 'job', resource: job})),
     status: () => job && setDialog({type: 'status'}),
@@ -269,7 +275,7 @@ export function BIJobsSurface({client: supplied}) {
 
   const listed = job ? jobs.find((j) => j.job_id === job.job_id) || (library.trashed || []).find((j) => j.job_id === job.job_id) : null;
   const tibState = {
-    level: job?.level, pinned: !!listed?.pinned, bookmarked: !!listed?.bookmarked, trashed: !!job && !jobs.some((j) => j.job_id === job.job_id),
+    hasEarlier: !!job?.revision_of, level: job?.level, pinned: !!listed?.pinned, bookmarked: !!listed?.bookmarked, trashed: !!job && !jobs.some((j) => j.job_id === job.job_id),
     trashCount: library.trash?.count || 0, hasCollection: !!selectedCollectionRow, collectionLevel: selectedCollectionRow?.level, hasLibrary: true,
     hasJob: !!job, hasProject: !!job?.project_ref, frozen: !!job?.frozen, hasConnection: !!job?.connections.length, hasDatasource: !!datasource, joinable: joinInputs(job).length >= 2,
     cached: datasource?.mode === 'cached', hasDatasourceAny: !!job?.datasources.length, hasDisplay: !!display, hasDisplayAny: !!job?.displays.length, hasDashboard: !!dashboard,
@@ -578,6 +584,9 @@ export function BIJobsSurface({client: supplied}) {
         onRemove={(t) => run(async () => { await client.removeTag(job.job_id, t); await loadJob(job.job_id); await loadJobs(); }, {close: false})}
         onRename={(a, b) => run(async () => { await client.renameTag(a, b); if (job) await loadJob(job.job_id); await loadJobs(); }, {close: false})}
         onDelete={(t) => run(async () => { await client.deleteTag(t); if (job) await loadJob(job.job_id); await loadJobs(); }, {close: false})} />
+
+      <UsageDialog open={dialog?.type === 'usage'} usage={dialog?.usage} onClose={() => setDialog(null)} />
+      <CompareDialog open={dialog?.type === 'compare'} diff={dialog?.diff} onClose={() => setDialog(null)} />
 
       <ShareDialog open={dialog?.type === 'share'} kind={dialog?.kind || 'job'} resource={dialog?.resource} client={client} onClose={() => setDialog(null)}
         onChanged={() => { loadJobs(); if (job) loadJob(job.job_id); }} />

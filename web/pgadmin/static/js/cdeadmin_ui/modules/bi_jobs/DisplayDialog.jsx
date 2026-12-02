@@ -23,15 +23,18 @@ import {TextField} from '../../primitives/Field';
 import {Checkbox, Select} from '../../primitives/Choice';
 import {Dialog} from '../../overlays/Dialog';
 import {MultiSelect} from '../../primitives/AdvancedControls';
-import {AGGREGATE_FUNCTIONS, CHART_TYPES, CLICK_MODES, EXPORT_FORMATS, RULE_OPERATORS, SORT_CHOICES, STACK_CHOICES, displayFromState, newRule, ruleColumns, ruleNeeds, stateFromDisplay} from './jobModel';
+import {canRedo, canUndo, history, record, redo, undo} from './dashboardLayout';
+import {AGGREGATE_FUNCTIONS, CHART_TYPES, CLICK_MODES, CURRENCIES, DATE_GRAIN_CHOICES, EXPORT_FORMATS, currencyOfPrefix, RULE_OPERATORS, SORT_CHOICES, STACK_CHOICES, displayFromState, newRule, ruleColumns, ruleNeeds, stateFromDisplay} from './jobModel';
 
 export function DisplayDialog({open, job, display, onSave, onClose, busy = false, error = ''}) {
   const datasources = job?.datasources || [];
-  const [s, setS] = useState(() => stateFromDisplay(null));
-  const set = (key, value) => setS((cur) => ({...cur, [key]: value}));
+  // Undo and redo (AN-Q-16): every change is a step; a change after an undo drops what was undone.
+  const [h, setH] = useState(() => history(stateFromDisplay(null)));
+  const s = h.present;
+  const set = (key, value) => setH((cur) => record(cur, {...cur.present, [key]: value}));
 
   useEffect(() => {
-    if (open) setS(stateFromDisplay(display, datasources[0]?.name || ''));
+    if (open) setH(history(stateFromDisplay(display, datasources[0]?.name || '')));
   }, [open, display]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const columns = useMemo(() => {
@@ -47,6 +50,8 @@ export function DisplayDialog({open, job, display, onSave, onClose, busy = false
       validationError={error} onClose={onClose}
       actions={(
         <>
+          <Button disabled={!canUndo(h)} aria-label={gettext('Undo')} onClick={() => setH(undo)}>{gettext('Undo')}</Button>
+          <Button disabled={!canRedo(h)} aria-label={gettext('Redo')} onClick={() => setH(redo)}>{gettext('Redo')}</Button>
           <Button disabled={busy} onClick={onClose}>{gettext('Cancel')}</Button>
           <Button intent="primary" loading={busy} disabled={!s.name.trim() || !s.datasource} onClick={() => onSave(displayFromState(s))}>
             {gettext('Save display')}
@@ -88,6 +93,11 @@ export function DisplayDialog({open, job, display, onSave, onClose, busy = false
           </Box>
         )}
         <Box sx={{display: 'flex', gap: 1, alignItems: 'flex-end'}}>
+          <Select label={gettext('Currency')} value={currencyOfPrefix(s.prefix)}
+            onChange={(code) => { const c = CURRENCIES.find((x) => x.code === code); if (c) { set('prefix', c.symbol); set('decimals', c.decimals); } else set('prefix', ''); }}
+            options={[{value: '', label: gettext('(none)')}, ...CURRENCIES.map((c) => ({value: c.code, label: `${c.code} ${c.symbol.trim()}`}))]}
+            helperText={gettext('Sets the symbol and the decimals; change them below if you need to')} />
+          <Select label={gettext('Group dates by')} value={s.dateGrain} onChange={(v) => set('dateGrain', v)} options={DATE_GRAIN_CHOICES} />
           <TextField label={gettext('Decimals')} type="number" value={String(s.decimals)} onChange={(e) => set('decimals', e.target.value)} helperText={gettext('Empty chooses')} />
           <TextField label={gettext('Before the number')} value={s.prefix} onChange={(e) => set('prefix', e.target.value)} />
           <TextField label={gettext('After the number')} value={s.suffix} onChange={(e) => set('suffix', e.target.value)} />

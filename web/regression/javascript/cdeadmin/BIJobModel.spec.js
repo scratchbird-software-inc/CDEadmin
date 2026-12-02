@@ -163,7 +163,7 @@ describe('BI job displays', () => {
     const d = displayFromState({name: ' Orders ', title: '', chartType: 'bar', datasource: 'orders', x: 'status', y: ''});
     expect(d).toEqual({id: undefined, name: 'Orders', title: 'Orders', chart_type: 'bar', datasources: ['orders'], mapping: {x: 'status'}});
     const back = stateFromDisplay({id: 'i', name: 'Orders', title: 'T', chart_type: 'line', datasources: ['orders'], mapping: {x: 'a', y: 'b'}});
-    expect(back).toEqual({id: 'i', name: 'Orders', title: 'T', chartType: 'line', datasource: 'orders', x: 'a', y: 'b', click: 'cross_filter', groupBy: '', seriesBy: '', aggFunction: '', aggValue: '', sort: 'none', topN: '', showValues: true, color: '', decimals: '', prefix: '', suffix: '', compact: false, percent: false, yMin: '', yMax: '', goalValue: '', goalLabel: '', stack: 'stacked', legend: true, xTitle: '', yTitle: '', rules: [], redact: [], exportAllowed: false, exportFormats: [], cacheTtl: 300, pageSize: 100});
+    expect(back).toEqual({dateGrain: 'auto', id: 'i', name: 'Orders', title: 'T', chartType: 'line', datasource: 'orders', x: 'a', y: 'b', click: 'cross_filter', groupBy: '', seriesBy: '', aggFunction: '', aggValue: '', sort: 'none', topN: '', showValues: true, color: '', decimals: '', prefix: '', suffix: '', compact: false, percent: false, yMin: '', yMax: '', goalValue: '', goalLabel: '', stack: 'stacked', legend: true, xTitle: '', yTitle: '', rules: [], redact: [], exportAllowed: false, exportFormats: [], cacheTtl: 300, pageSize: 100});
     expect(stateFromDisplay(null, 'first').datasource).toBe('first');
   });
 

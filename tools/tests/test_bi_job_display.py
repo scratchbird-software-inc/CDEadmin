@@ -541,3 +541,70 @@ def test_redaction_removes_the_columns_before_anything_else_and_an_export_never_
     assert b'<svg' in base64.b64decode(export_result(['a'], [[1]], 'svg', 'x')['content_b64'])
     with pytest.raises(BIJobError, match='csv, json'):
         export_result(['a'], [], 'docx', 'x')
+
+
+def test_every_chart_type_the_display_offers_is_written_as_ddn_the_shared_libraries_accept():
+    from pgadmin.cdeadmin.bi_jobs.display import CHART_TYPES, normalize_display, viewer_ddn
+    from test_bi_job_ddn import inspect_ddn_text
+    columns, rows = ['region', 'amount'], [['EMEA', 10], ['APAC', 7], ['AMER', 3]]
+    for kind in ('donut', 'gauge', 'progress', 'number', 'trend', 'funnel', 'pie', 'line'):
+        assert kind in CHART_TYPES
+        display = normalize_display({'name': 'D', 'datasources': ['orders'], 'chart_type': kind, 'mapping': {'x': 'region', 'y': 'amount'}}, ['orders'])
+        assert inspect_ddn_text(viewer_ddn(display, columns, rows)), kind
+
+
+def test_dates_are_grouped_by_day_week_month_quarter_or_year_before_a_display_is_drawn():
+    import datetime
+    from pgadmin.cdeadmin.bi_jobs.display import aggregate_rows, apply_date_grain, bucket_date, normalize_options
+    d = datetime.date(2026, 5, 20)                                                  # a Wednesday
+    assert [bucket_date(d, g) for g in ('auto', 'day', 'week', 'month', 'quarter', 'year')] == [d, '2026-05-20', '2026-05-18', '2026-05', '2026-Q2', '2026']
+    assert bucket_date('2026-12-31T23:00:00', 'quarter') == '2026-Q4' and bucket_date('n/a', 'month') == 'n/a' and bucket_date(None, 'year') is None
+    assert normalize_options({'date_grain': 'month'}) == {'date_grain': 'month'} and normalize_options({'date_grain': 'auto'}) == {}
+    with pytest.raises(BIJobError, match='date_grain'):
+        normalize_options({'date_grain': 'decade'})
+    display = {'aggregate': {'function': 'sum', 'group_by': 'day', 'value': 'amount'}, 'options': {'date_grain': 'month'}}
+    rows = [['2026-01-03', 5], ['2026-01-20', 7], ['2026-02-01', 1]]
+    grouped = apply_date_grain(display, ['day', 'amount'], rows)
+    assert aggregate_rows(display['aggregate'], ['day', 'amount'], grouped)[1] == [['2026-01', 12], ['2026-02', 1]]
+    assert apply_date_grain({'aggregate': {'group_by': 'zzz'}, 'options': {'date_grain': 'month'}}, ['day'], [['2026-01-03']]) == [['2026-01-03']]
+
+
+# -- where used, and revision compare (AN-DASH-16, AN-VER-05, AN-VER-06) ------------------------------------------------------------------
+def _job():
+    from pgadmin.cdeadmin.bi_jobs.display import normalize_dashboard
+    displays = [{'name': 'By region', 'datasources': ['orders']}, {'name': 'Targets', 'datasources': ['joined']}, {'name': 'Lonely', 'datasources': ['notes']}]
+    board = normalize_dashboard({'name': 'Ops', 'cards': [{'kind': 'display', 'display': 'By region'}, {'kind': 'display', 'display': 'Targets'}],
+                                 'filters': [{'column': 'r', 'targets': ['By region']}]}, [d['name'] for d in displays])
+    legacy = {'name': 'Old', 'displays': ['Lonely']}
+    return {'datasources': [{'name': 'orders'}, {'name': 'targets'}, {'name': 'joined', 'derived': {'inputs': ['orders', 'targets']}},
+                            {'name': 'ranked', 'inputs': ['orders']}, {'name': 'notes'}],
+            'displays': displays, 'dashboards': [board, legacy]}
+
+
+def test_where_used_names_the_datasources_displays_and_dashboards_that_depend_on_a_part():
+    from pgadmin.cdeadmin.bi_jobs.usage import where_used
+    job = _job()
+    used = lambda kind, name: [(u['kind'], u['name'], u['how']) for u in where_used(job, kind, name)['used_by']]       # noqa: E731
+    assert used('datasource', 'orders') == [('datasource', 'joined', 'join of it'), ('datasource', 'ranked', 'query reads it'),
+                                            ('display', 'By region', 'draws it'), ('dashboard', 'Ops', 'through a display')]
+    assert used('display', 'By region') == [('dashboard', 'Ops', '1 card(s)')]
+    assert used('display', 'Lonely') == [('dashboard', 'Old', 'shows it')]
+    assert used('datasource', 'targets') == [('datasource', 'joined', 'join of it')]
+    assert used('dashboard', 'Ops') == []
+    with pytest.raises(BIJobError, match='no display named'):
+        where_used(job, 'display', 'zzz')
+    with pytest.raises(BIJobError, match='kind must be'):
+        where_used(job, 'card', 'x')
+
+
+def test_a_revision_compare_lists_added_removed_and_changed_parts_by_name_and_ignores_stamps():
+    from pgadmin.cdeadmin.bi_jobs.usage import compare_jobs
+    old = {'name': 'Sales', 'datasources': [{'name': 'a', 'limit': 10, 'version': 1}, {'name': 'b'}], 'displays': [{'name': 'd', 'chart_type': 'bar'}],
+           'dashboards': [], 'parameters': []}
+    new = {'name': 'Sales', 'datasources': [{'name': 'a', 'limit': 20, 'version': 9}, {'name': 'c'}], 'displays': [{'name': 'd', 'chart_type': 'line',
+           'title': 'T'}], 'dashboards': [{'name': 'x'}], 'parameters': [{'name': 'p'}]}
+    diff = compare_jobs(old, new)
+    assert diff['datasources'] == {'added': ['c'], 'removed': ['b'], 'changed': [{'name': 'a', 'keys': ['limit']}]}
+    assert diff['displays']['changed'] == [{'name': 'd', 'keys': ['chart_type', 'title']}] and diff['dashboards']['added'] == ['x']
+    assert diff['parameters_changed'] is True and diff['identical'] is False and diff['job'] == []
+    assert compare_jobs(old, dict(old))['identical'] is True

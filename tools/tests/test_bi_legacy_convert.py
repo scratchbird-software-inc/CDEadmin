@@ -86,10 +86,12 @@ def test_a_dashboard_keeps_card_order_layout_and_equality_filters():
                                {'id': 'f2', 'name': 'Range', 'operator': 'between', 'targets': [{'card_id': 'c1', 'field': 'status'}]}])
     p = convert([item('q1', 'A', q1), item('q2', 'B', q2)], [item('d1', 'Ops', board)])
     b = p['dashboards'][0]
-    assert b['title'] == 'Ops' and b['displays'] == ['A', 'B'] and b['columns'] == 2
-    assert b['filters'] == [{'column': 'technician', 'label': 'Technician'}]
+    assert b['title'] == 'Ops' and b['displays'] == ['A', 'B']
+    assert b['filters'] == [{'column': 'technician', 'label': 'Technician', 'type': 'values', 'widget': 'select'}]
+    assert [(c['kind'], c.get('display'), c['x'], c['y']) for c in b['cards']] == [('display', 'A', 0, 0), ('display', 'B', 12, 0), ('display', 'A', 0, 8), ('text', None, 0, 24)]
+    assert b['cards'][3]['text'] == 'x'                                                  # the text card is kept, no longer dropped
     dm = messages(p, 'dashboard')
-    assert any('1 text or metric panel card(s)' in m for m in dm) and any('filter "Range" was not converted' in m for m in dm)
+    assert any('filter "Range" was not converted' in m for m in dm) and not any('text or metric panel' in m for m in dm)
 
 
 def test_a_card_that_draws_a_question_differently_gets_its_own_display():
@@ -132,3 +134,21 @@ def test_designs_are_read_from_a_real_design_store_and_converted(tmp_path_factor
     assert len(store.list_designs(project_id='analytics')) == 2                         # the originals are untouched
     with pytest.raises(BIJobError, match='choose the project'):
         read_legacy_designs(store, '')
+
+
+def test_tabs_text_metric_panels_and_links_are_kept_and_html_stays_plain_text():
+    q1 = question('A', sb({'function': 'count', 'column': None, 'alias': 'n'}, columns=('status', 'technician')))
+    board = dashboard('Ops', [card('c1', 'q1', y=0, x=0), {'id': 't', 'type': 'text', 'tab_id': 'notes', 'text': {'markdown': '# Hi <b>there</b>'}},
+                              {'id': 'm', 'type': 'metric_panel', 'tab_id': 'notes', 'metric_panel': {'snapshot_mode': 'static', 'rows': [['CPU', '42%'], ['Disk', '7%']]}}],
+                      tabs=[{'id': 'main', 'name': 'Main'}, {'id': 'notes', 'name': 'Notes'}])
+    board['links'] = [{'label': 'Docs', 'url': 'https://example.com'}, {'label': 'Bad', 'url': 'javascript:alert(1)'}]
+    p = convert([item('q1', 'A', q1)], [item('d1', 'Ops', board)])
+    b = p['dashboards'][0]
+    assert [t['title'] for t in b['tabs']] == ['Main', 'Notes'] and b['links'] == [{'label': 'Docs', 'href': 'https://example.com'}]
+    notes = [c for c in b['cards'] if c['tab'] == 'notes']
+    texts = [c for c in notes if c['kind'] == 'text']
+    metrics = [c for c in notes if c['kind'] == 'metric']
+    assert len(texts) == 1 and texts[0]['text'] == '# Hi &lt;b>there&lt;/b>'
+    assert sorted((c['title'], c['value'], c['static']) for c in metrics) == [('CPU', '42%', True), ('Disk', '7%', True)]
+    dm = messages(p, 'dashboard')
+    assert any('raw HTML' in m for m in dm) and any('not an http or https' in m for m in dm)

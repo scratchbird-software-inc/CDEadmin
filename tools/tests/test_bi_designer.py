@@ -64,7 +64,8 @@ def _verify_ddn_texts_with_node(documents: dict[str, str]) -> dict[str, dict]:
         "const verifier = mod.createVerifier(\n"
         "  mod.createCompleteRuntimeOptions()\n"
         ");\n"
-        "const docs = JSON.parse(process.argv[2]);\n"
+        "import { readFileSync } from 'node:fs';\n"
+        "const docs = JSON.parse(readFileSync(0, 'utf8'));\n"
         "const out = {};\n"
         "for (const [k, text] of Object.entries(docs)) {\n"
         "  const res = verifier.verifySources({ 'design.ddn': text });\n"
@@ -77,8 +78,8 @@ def _verify_ddn_texts_with_node(documents: dict[str, str]) -> dict[str, dict]:
         "process.stdout.write(JSON.stringify(out));\n"
     )
     proc = subprocess.run(
-        ['node', '--input-type=module', '-e', script, str(verifier),
-         json.dumps(documents)],
+        ['node', '--input-type=module', '-e', script, str(verifier)],
+        input=json.dumps(documents),                      # on stdin: more chart types than one argument can hold
         check=True,
         capture_output=True,
         text=True,

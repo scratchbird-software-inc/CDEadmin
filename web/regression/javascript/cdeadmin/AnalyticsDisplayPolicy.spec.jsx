@@ -89,3 +89,40 @@ describe('display view', () => {
     expect(await screen.findByText('export is off for this display, or not in this format')).toBeInTheDocument();
   });
 });
+
+describe('number formats and date grain', () => {
+  const {CURRENCIES, currencyOfPrefix, optionsFromState, optionsToState} = require('sources/cdeadmin_ui/modules/bi_jobs/jobModel');
+
+  it('offers a wide currency list and finds a currency again only when its symbol is unique', () => {
+    expect(CURRENCIES.length).toBeGreaterThan(15);
+    expect(CURRENCIES.find((c) => c.code === 'JPY')).toMatchObject({symbol: '¥', decimals: 0});
+    expect(currencyOfPrefix('€')).toBe('EUR');
+    expect(currencyOfPrefix('kr ')).toBe('');                                        // SEK, NOK and DKK share it: not guessed
+    expect(currencyOfPrefix('')).toBe('');
+  });
+
+  it('sends a date grain only when it is not the automatic one, and reads it back', () => {
+    expect(optionsFromState({dateGrain: 'month', showValues: true})).toMatchObject({date_grain: 'month'});
+    expect(optionsFromState({dateGrain: 'auto', showValues: true})).not.toHaveProperty('date_grain');
+    expect(optionsToState({date_grain: 'quarter'}).dateGrain).toBe('quarter');
+    expect(optionsToState({}).dateGrain).toBe('auto');
+  });
+});
+
+describe('display editor undo and redo', () => {
+  const Dialog = withTheme(DisplayDialog);
+  it('steps back and forward through changes, and a new change after an undo drops what was undone', () => {
+    render(<Dialog open job={{datasources: [{name: 'orders', mode: 'cached', columns: [{name: 'a'}]}]}} display={null} onSave={jest.fn()} onClose={jest.fn()} />);
+    const name = () => screen.getByLabelText(/^Name/);
+    expect(screen.getByRole('button', {name: 'Undo'})).toBeDisabled();
+    fireEvent.change(name(), {target: {value: 'One'}});
+    fireEvent.change(name(), {target: {value: 'Two'}});
+    fireEvent.click(screen.getByRole('button', {name: 'Undo'}));
+    expect(name()).toHaveValue('One');
+    fireEvent.click(screen.getByRole('button', {name: 'Redo'}));
+    expect(name()).toHaveValue('Two');
+    fireEvent.click(screen.getByRole('button', {name: 'Undo'}));
+    fireEvent.change(name(), {target: {value: 'Three'}});
+    expect(screen.getByRole('button', {name: 'Redo'})).toBeDisabled();
+  });
+});

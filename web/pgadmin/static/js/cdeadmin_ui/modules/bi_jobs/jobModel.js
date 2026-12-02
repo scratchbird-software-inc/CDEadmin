@@ -27,6 +27,8 @@ export const CHART_TYPES = [
   {value: 'area', label: gettext('Area')}, {value: 'pie', label: gettext('Pie')}, {value: 'scatter', label: gettext('Scatter')},
   {value: 'kpi', label: gettext('KPI')}, {value: 'metric', label: gettext('Gauge')}, {value: 'funnel', label: gettext('Funnel')},
   {value: 'histogram', label: gettext('Histogram')}, {value: 'timeline', label: gettext('Timeline')}, {value: 'pivot', label: gettext('Pivot')},
+  {value: 'donut', label: gettext('Donut')}, {value: 'gauge', label: gettext('Gauge')}, {value: 'progress', label: gettext('Progress')},
+  {value: 'number', label: gettext('Number')}, {value: 'trend', label: gettext('Trend')},
 ];
 
 export const JOB_STATUSES = ['WIP', 'DRAFT', 'PENDING', 'APPROVED'];
@@ -461,8 +463,25 @@ export const SORT_CHOICES = [
 ];
 
 /** The presentation options of the display dialog as the API's `options`: only what the user set, so the defaults stay unstored. */
+/** Currencies offered for a number format (AD-12): the symbol goes before the number, with the decimals the currency uses. */
+export const CURRENCIES = [
+  ['USD', '$', 2], ['EUR', '€', 2], ['GBP', '£', 2], ['CAD', 'CA$', 2], ['AUD', 'A$', 2], ['NZD', 'NZ$', 2], ['CHF', 'CHF ', 2], ['JPY', '¥', 0],
+  ['CNY', 'CN¥', 2], ['HKD', 'HK$', 2], ['SGD', 'S$', 2], ['KRW', '₩', 0], ['INR', '₹', 2], ['MXN', 'MX$', 2], ['BRL', 'R$', 2], ['ZAR', 'R ', 2],
+  ['SEK', 'kr ', 2], ['NOK', 'kr ', 2], ['DKK', 'kr ', 2], ['ILS', '₪', 2],
+].map(([code, symbol, decimals]) => ({code, symbol, decimals}));
+
+/** The currency whose symbol is the number's prefix, when there is exactly one such (the codes sharing a symbol are not guessed). */
+export function currencyOfPrefix(prefix) {
+  const found = CURRENCIES.filter((c) => c.symbol === prefix);
+  return found.length === 1 ? found[0].code : '';
+}
+
+export const DATE_GRAIN_CHOICES = [{value: 'auto', label: gettext('As they are')}, {value: 'day', label: gettext('Day')}, {value: 'week', label: gettext('Week')},
+  {value: 'month', label: gettext('Month')}, {value: 'quarter', label: gettext('Quarter')}, {value: 'year', label: gettext('Year')}];
+
 export function optionsFromState(s) {
   const out = {};
+  if (s.dateGrain && s.dateGrain !== 'auto') out.date_grain = s.dateGrain;
   if (s.sort && s.sort !== 'none') out.sort = s.sort;
   if (String(s.topN || '').trim() !== '') out.top_n = Number(s.topN);
   if (s.showValues === false) out.show_values = false;
@@ -509,7 +528,7 @@ export function policyToState(p) {
 export function optionsToState(o) {
   const v = o || {};
   const nf = v.number_format || {};
-  return {sort: v.sort || 'none', topN: v.top_n ?? '', showValues: v.show_values !== false, stack: v.stack || 'stacked', legend: v.legend !== false, color: v.color || '', yMin: v.y_min ?? '', yMax: v.y_max ?? '', goalValue: v.goal ? v.goal.value : '', goalLabel: v.goal?.label || '', xTitle: v.x_title || '', yTitle: v.y_title || '', decimals: nf.decimals ?? '',
+  return {dateGrain: v.date_grain || 'auto', sort: v.sort || 'none', topN: v.top_n ?? '', showValues: v.show_values !== false, stack: v.stack || 'stacked', legend: v.legend !== false, color: v.color || '', yMin: v.y_min ?? '', yMax: v.y_max ?? '', goalValue: v.goal ? v.goal.value : '', goalLabel: v.goal?.label || '', xTitle: v.x_title || '', yTitle: v.y_title || '', decimals: nf.decimals ?? '',
     prefix: nf.prefix || '', suffix: nf.suffix || '', compact: !!nf.compact, percent: !!nf.percent,
     rules: (v.conditional_formatting || []).map((r) => ({column: r.column, operator: r.operator, value: String(r.value ?? ''), value2: String(r.value2 ?? ''), color: r.color, row: !!r.row}))};
 }

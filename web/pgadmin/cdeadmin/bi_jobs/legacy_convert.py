@@ -18,6 +18,8 @@ the old module, not to a Data Navigator connection.
 
 from __future__ import annotations
 
+import re
+
 from typing import Any, Mapping, Sequence
 
 from .datasource import normalize_datasource
@@ -143,12 +145,41 @@ def plan_conversion(questions: Sequence[Mapping], dashboards: Sequence[Mapping],
         model = item['model']
         label = str(item.get('name') or model.get('name') or item['design_id'])
         cards = sorted(model.get('cards') or [], key=lambda c: (c.get('tab_id') or '', (c.get('layout') or {}).get('y', 0), (c.get('layout') or {}).get('x', 0)))
-        shown, bands, cols_used = [], {}, set()
-        card_display: dict[str, str] = {}
-        text_cards = missing = 0
+        shown, cols_used = [], set()
+        new_cards: list[dict] = []
+        tab_ids = {}
+        tabs = []
+        for t in model.get('tabs') or []:
+            tid = re.sub(r'[^a-z0-9_-]+', '-', str(t.get('id') or t.get('name') or 'tab').lower()).strip('-')[:24] or 'tab'
+            if tid not in {x['id'] for x in tabs} and len(tabs) < 16:
+                tabs.append({'id': tid, 'title': str(t.get('name') or t.get('title') or tid)[:80]})
+                tab_ids[str(t.get('id'))] = tid
+        first_tab = tabs[0]['id'] if tabs else 'main'
+
+        def at(card, **extra):
+            lay = card.get('layout') or {}
+            where = {k: int(lay[k]) for k in ('x', 'y', 'w', 'h') if isinstance(lay.get(k), (int, float))}
+            return {**where, 'tab': tab_ids.get(str(card.get('tab_id')), first_tab), **extra}
+        missing = html_cleaned = metric_rows = live_bound = 0
         for card in cards:
+            if card.get('type') == 'text':
+                markdown = str((card.get('text') or {}).get('markdown') or '').strip()
+                if markdown:
+                    clean = re.sub(r'<(?=[A-Za-z/!?])', '&lt;', markdown)[:20000]
+                    html_cleaned += clean != markdown
+                    new_cards.append({'kind': 'text', 'text': clean, **at(card)})
+                continue
+            if card.get('type') == 'metric_panel':
+                panel = card.get('metric_panel') or {}
+                live_bound += panel.get('snapshot_mode') == 'collector_read_only'
+                for row in (panel.get('rows') or [])[:12]:
+                    values = list(row.values()) if isinstance(row, dict) else list(row)
+                    if len(values) >= 2:
+                        metric_rows += 1                      # a metric panel is a static snapshot, one card per measure (owner decision 2026-11-10)
+                        new_cards.append({'kind': 'metric', 'title': str(values[0])[:80], 'value': str(values[1])[:40], 'source': 'imported monitoring snapshot',
+                                          'tab': tab_ids.get(str(card.get('tab_id')), first_tab)})
+                continue
             if card.get('type') != 'question':
-                text_cards += 1
                 continue
             qid = (card.get('question') or {}).get('question_design_id')
             base = displays.get(qid)
@@ -167,16 +198,16 @@ def plan_conversion(questions: Sequence[Mapping], dashboards: Sequence[Mapping],
                     shown_display = base
             if shown_display['name'] not in shown:
                 shown.append(shown_display['name'])
-                band = ((card.get('tab_id') or ''), (card.get('layout') or {}).get('y', 0))
-                bands[band] = bands.get(band, 0) + 1
-                card_display[card['id']] = shown_display['name']
-                cols_used |= {c['name'] for s in sources.values() if s['name'] in shown_display['datasources'] for c in s['columns']}
-        if text_cards:
-            report.add('dashboard', label, f'{text_cards} text or metric panel card(s) are not converted')
+            new_cards.append({'kind': 'display', 'display': shown_display['name'], **at(card)})
+            cols_used |= {c['name'] for s in sources.values() if s['name'] in shown_display['datasources'] for c in s['columns']}
+        if html_cleaned:
+            report.add('dashboard', label, f'raw HTML in {html_cleaned} text card(s) was kept as plain text')
+        if metric_rows:
+            report.add('dashboard', label, f'{metric_rows} monitoring measure(s) became static metric cards (snapshots, not live values)', 'info')
+        if live_bound:
+            report.add('dashboard', label, f'{live_bound} live collector binding(s) were not converted; the snapshot values were kept')
         if missing:
             report.add('dashboard', label, f'{missing} question(s) were not converted and are missing from the dashboard')
-        if len(model.get('tabs') or []) > 1:
-            report.add('dashboard', label, 'tabs are flattened into one page')
         if not shown:
             report.add('dashboard', label, 'no question of this dashboard could be converted; dashboard not converted', 'skipped')
             continue
@@ -187,12 +218,22 @@ def plan_conversion(questions: Sequence[Mapping], dashboards: Sequence[Mapping],
                 filters.append({'column': column, 'label': str(f.get('name') or column)})
             else:
                 report.add('dashboard', label, f'filter "{f.get("name") or f.get("id")}" was not converted')
-        if model.get('links') or model.get('action_buttons'):
-            report.add('dashboard', label, 'links and action buttons are not converted')
+        links = [{'label': str(l.get('label') or l.get('title') or l.get('url') or l.get('href'))[:80], 'href': str(l.get('url') or l.get('href'))}
+                 for l in (model.get('links') or []) if isinstance(l, dict) and re.match(r'^https?://', str(l.get('url') or l.get('href') or ''))][:64]
+        if len(links) != len(model.get('links') or []):
+            report.add('dashboard', label, 'a link that is not an http or https address was not converted')
+        if model.get('action_buttons'):
+            report.add('dashboard', label, 'action buttons are not converted')
+        spec = {'name': clean_name(label, 'dashboard', taken_board, NAME, True), 'title': label, 'tabs': tabs or None, 'cards': new_cards,
+                'filters': filters, 'links': links}
         try:
-            boards.append(normalize_dashboard({
-                'name': clean_name(label, 'dashboard', taken_board, NAME, True), 'title': label, 'displays': shown,
-                'columns': max(1, min(max(bands.values() or [1]), 4)), 'filters': filters}, shown))
+            try:
+                boards.append(normalize_dashboard(spec, shown))
+            except BIJobError as exc:
+                if 'overlap' not in str(exc) and 'ends at column' not in str(exc):
+                    raise
+                report.add('dashboard', label, 'the earlier card positions could not be kept; the cards were placed again')
+                boards.append(normalize_dashboard(dict(spec, cards=[{k: v for k, v in c.items() if k not in ('x', 'y', 'w', 'h')} for c in new_cards]), shown))
         except BIJobError as exc:
             report.add('dashboard', label, f'not converted: {exc}', 'skipped')
     return {'datasources': list(sources.values()), 'displays': list(displays.values()), 'dashboards': boards, 'report': report.items}
