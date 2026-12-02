@@ -118,6 +118,20 @@ def publications_for_app(app, session):
     return JobPublicationService(session, jobs, jobs.access, lambda user_id: owner_reader(app, user_id, CacheEngine(store_for_app(app))), config=config, limiters=limits)
 
 
+def ai_for_app(app, session):
+    """The AI draft service of this application: off unless the administrator sets CDEADMIN_BI_AI_ENABLED; only the hosts of CDEADMIN_BI_AI_HOSTS and the built-in providers are reachable."""
+    from ..bi.embeds import TokenBuckets
+    from .ai.drafting import DEFAULTS, AiDraftService
+    from .ai.registry import HostPolicy
+    limiter = app.extensions.get('cdeadmin_bi_ai_limiter')
+    if limiter is None:
+        limiter = app.extensions['cdeadmin_bi_ai_limiter'] = TokenBuckets(*app.config.get('CDEADMIN_BI_AI_RATE', DEFAULTS['rate']))
+    jobs = BIJobService(session, project_access_for=project_level_for(app))
+    transport = app.extensions.get('cdeadmin_bi_ai_transport')
+    policy = HostPolicy(bool(app.config.get('CDEADMIN_BI_AI_ENABLED', False)), app.config.get('CDEADMIN_BI_AI_HOSTS', {}))
+    return AiDraftService(session, jobs, jobs.access, policy, transport, limiter=limiter)
+
+
 def init_app(app) -> None:
     """Register the blueprint (idempotent).  The local BI database is opened on first use."""
     from flask import Blueprint, current_app, jsonify, request
@@ -969,6 +983,28 @@ def init_app(app) -> None:
     @route('/embeds/<embed_id>/stats', methods=['GET'])
     def embed_stats(embed_id):
         return respond(lambda: {'items': embeds().stats(uid(), embed_id, request.args.get('days', 7, type=int))})
+
+    # -- AI drafting: providers and a draft of one display; it never saves anything (docs/ANALYTICS_MODULE.md AN-AI-01) ----------------------------------
+    def ai():
+        from pgadmin.model import db
+        return ai_for_app(current_app, db.session)
+
+    @route('/ai/providers', methods=['GET', 'POST'])
+    def ai_providers():
+        if request.method == 'GET':
+            return respond(lambda: ai().providers(uid()))
+        return respond(lambda: ai().save_provider(uid(), body().get('provider') or {}))
+
+    @route('/ai/providers/<provider_id>', methods=['DELETE'])
+    def ai_provider_remove(provider_id):
+        return respond(lambda: ai().remove_provider(uid(), provider_id))
+
+    @route('/<job_id>/ai/draft', methods=['POST'])
+    def ai_draft(job_id):
+        """Draft one display.  The provider key comes in the X-AI-Key header, is used for this request only, and is never stored, logged or returned."""
+        b = body()
+        key = request.headers.get('X-AI-Key', '')
+        return respond(lambda: ai().draft(uid(), job_id, b.get('prompt'), b.get('provider'), b.get('model'), key))
 
     from . import embed_public
     embed_public.register(app, embeds)

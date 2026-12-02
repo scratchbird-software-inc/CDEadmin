@@ -316,6 +316,11 @@ export class BIJobsClient {
   publicationAction(id, action) { return call(() => this.api.post(`${ROOT}/publications/${seg(id)}/${action}`, {})); }       // enable, disable
   mintDevice(id, label, days, filters) { return call(() => this.api.post(`${ROOT}/publications/${seg(id)}/devices`, {label, days, filters})); }
   revokeDevice(id, deviceId) { return call(() => this.api.delete(`${ROOT}/publications/${seg(id)}/devices/${seg(deviceId)}`)); }
+  aiProviders() { return call(() => this.api.get(`${ROOT}/ai/providers`)); }
+  saveAiProvider(provider) { return call(() => this.api.post(`${ROOT}/ai/providers`, {provider})); }
+  removeAiProvider(id) { return call(() => this.api.delete(`${ROOT}/ai/providers/${seg(id)}`)); }
+  /** The key travels in a header for this one request: it is never put in a URL or a body, and the server never stores or returns it. */
+  aiDraft(jobId, body, key) { return call(() => this.api.post(`${ROOT}/${seg(jobId)}/ai/draft`, body, {headers: key ? {'X-AI-Key': key} : {}})); }
   markNotificationsRead(ids = null) { return call(() => this.api.post(`${ROOT}/deliveries/notifications/read`, {ids})); }
   principals(text = '', kinds = []) {
     const q = new URLSearchParams();

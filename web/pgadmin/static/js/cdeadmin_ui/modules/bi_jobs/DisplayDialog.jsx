@@ -26,7 +26,7 @@ import {MultiSelect} from '../../primitives/AdvancedControls';
 import {canRedo, canUndo, history, record, redo, undo} from './dashboardLayout';
 import {AGGREGATE_FUNCTIONS, CHART_TYPES, CLICK_MODES, CURRENCIES, DATE_GRAIN_CHOICES, EXPORT_FORMATS, currencyOfPrefix, RULE_OPERATORS, SORT_CHOICES, STACK_CHOICES, displayFromState, newRule, ruleColumns, ruleNeeds, stateFromDisplay} from './jobModel';
 
-export function DisplayDialog({open, job, display, onSave, onClose, busy = false, error = ''}) {
+export function DisplayDialog({open, job, display, onSave, onClose, busy = false, error = '', draft = false}) {
   const datasources = job?.datasources || [];
   // Undo and redo (AN-Q-16): every change is a step; a change after an undo drops what was undone.
   const [h, setH] = useState(() => history(stateFromDisplay(null)));
@@ -46,7 +46,7 @@ export function DisplayDialog({open, job, display, onSave, onClose, busy = false
   const hasAxes = ['bar', 'row', 'line', 'area', 'combo', 'waterfall', 'pareto', 'scatter', 'bubble'].includes(s.chartType);
 
   return (
-    <Dialog open={open} title={display ? `${gettext('Display')}: ${display.name}` : gettext('New display')} size="medium" busy={busy}
+    <Dialog open={open} title={draft ? `${gettext('Draft from AI, review before saving')}: ${display?.name || ''}` : display ? `${gettext('Display')}: ${display.name}` : gettext('New display')} size="medium" busy={busy}
       validationError={error} onClose={onClose}
       actions={(
         <>

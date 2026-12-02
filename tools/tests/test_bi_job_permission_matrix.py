@@ -84,6 +84,8 @@ MATRIX = {
     ('DELETE', '/publications/<publication_id>'): 'pub-manage', ('POST', '/publications/<publication_id>/enable'): 'pub-manage',
     ('POST', '/publications/<publication_id>/disable'): 'pub-manage', ('POST', '/publications/<publication_id>/devices'): 'pub-manage',
     ('DELETE', '/publications/<publication_id>/devices/<device_id>'): 'pub-manage',
+    # AI drafting: providers are the caller's own; a draft needs edit access to the job (phase 6)
+    ('GET', '/ai/providers'): 'self', ('POST', '/ai/providers'): 'self', ('DELETE', '/ai/providers/<provider_id>'): 'self', ('POST', '/<job_id>/ai/draft'): 'edit',
 }
 RANK = {'view': 1, 'edit': 2, 'manage': 3}
 
@@ -111,7 +113,7 @@ def world(folder, monkeypatch):
     eng = create_engine(config_store_url(folder / f'cfg-{uuid.uuid4().hex[:8]}.fdb'))
     create_baseline(eng, db.metadata)
     session = Session(eng)
-    seed_baseline(session, schema_version=68, email='a@b.co', password_hash='x')
+    seed_baseline(session, schema_version=69, email='a@b.co', password_hash='x')
     session.commit()
     team = Role(name='team', description='')
     session.add(team)
@@ -627,3 +629,25 @@ def test_the_dashboard_server_is_off_until_the_administrator_turns_it_on_and_an_
     agent = client.post(f"{PREFIX}/publications/{made['id']}/enable", json={'actor_kind': 'agent'})
     assert agent.status_code == 403 and 'agent' in agent.get_json()['errormsg']
     assert client.get(f"{PREFIX}/publications/{made['id']}").get_json()['data']['status'] == 'disabled'
+
+
+def test_ai_is_off_until_enabled_a_draft_needs_edit_access_and_the_key_header_is_never_echoed(world):
+    app, session, u, who, project_roles, base = world
+    service = base(session)
+    client = app.test_client()
+    who['id'] = u['owner']
+    job = _embed_job(service, u)
+    listing = client.get(f'{PREFIX}/ai/providers').get_json()['data']
+    assert listing['enabled'] is False and 'CDEADMIN_BI_AI_ENABLED' in listing['reason'] and {p['id'] for p in listing['items']} >= {'anthropic', 'kimi', 'ollama'}
+    key = 'sk-matrix-SECRET-999'
+    refused = client.post(f'{PREFIX}/{job}/ai/draft', json={'prompt': 'amount by region', 'provider': 'anthropic', 'model': ''}, headers={'X-AI-Key': key})
+    assert refused.status_code == 400 and 'CDEADMIN_BI_AI_ENABLED' in refused.get_json()['errormsg'] and key not in refused.get_data(as_text=True)
+    saved = client.post(f'{PREFIX}/ai/providers', json={'provider': {'id': 'gw', 'family': 'openai.chat@1', 'base_url': 'https://llm.corp.example/v1', 'models': ['m']}})
+    assert saved.status_code == 200 and saved.get_json()['data']['available'] is False
+    bad = client.post(f'{PREFIX}/ai/providers', json={'provider': {'id': 'gw2', 'family': 'openai.chat@1', 'base_url': 'https://llm.corp.example/v1', 'api_key': key}})
+    assert bad.status_code == 400 and key not in bad.get_data(as_text=True)
+    who['id'] = u['nobody']
+    assert client.get(f'{PREFIX}/ai/providers').get_json()['data']['items'][-1]['id'] != 'gw'                     # another user does not see it
+    assert client.delete(f'{PREFIX}/ai/providers/gw').status_code == 404
+    who['id'] = u['owner']
+    assert client.delete(f'{PREFIX}/ai/providers/gw').get_json()['data'] == {'removed': 'gw'}

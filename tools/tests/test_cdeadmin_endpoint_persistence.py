@@ -93,7 +93,7 @@ class EndpointPersistenceSourceTests(unittest.TestCase):
     def test_model_version_and_tables_are_declared(self):
         source = MODEL_PATH.read_text(encoding='utf-8')
         # 61 since 2026-11-15: cde_project.parent_project_id DAG hierarchy.
-        self.assertRegex(source, r'SCHEMA_VERSION\s*=\s*68\b')
+        self.assertRegex(source, r'SCHEMA_VERSION\s*=\s*69\b')
         for table in (
             'cde_endpoint',
             'cde_endpoint_runtime_identity',
@@ -136,9 +136,9 @@ class EndpointPersistenceSourceTests(unittest.TestCase):
                 revisions.add(revision.group(1))
             if predecessor:
                 predecessors.add(predecessor.group(1))
-        # One linear head; cde_bi_jobs_v7 since 2026-12-02.
+        # One linear head; cde_bi_jobs_v8 since 2026-12-02.
         self.assertEqual(
-            {'cde_bi_jobs_v7'},
+            {'cde_bi_jobs_v8'},
             revisions - predecessors,
         )
 

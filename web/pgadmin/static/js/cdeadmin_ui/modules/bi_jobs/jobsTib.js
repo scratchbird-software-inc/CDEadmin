@@ -25,7 +25,7 @@ export const TIB_HANDLERS = Object.freeze([
   'newDashboard', 'editDashboard', 'removeDashboard',
   'newCollection', 'editCollection', 'moveJob', 'renameJob', 'editTags', 'togglePin', 'toggleBookmark', 'duplicateJob', 'trashJob',
   'restoreJob', 'deletePermanently', 'emptyTrash', 'shareJob', 'showUsage', 'compareRevision',
-  'manageDeliveries', 'newAlert', 'newSubscription', 'showNotifications', 'manageEmbeds', 'managePublications',
+  'manageDeliveries', 'newAlert', 'newSubscription', 'showNotifications', 'manageEmbeds', 'managePublications', 'draftWithAi',
 ]);
 
 export function buildJobsTiB({pfx, state: s, handlers: h}) {
@@ -71,6 +71,8 @@ export function buildJobsTiB({pfx, state: s, handlers: h}) {
   const editDisplay = reg('display.edit', 'action.edit', gettext('Edit display'), () => h.editDisplay(), {enabled: editable && s.hasDisplay});
   const removeDisplay = reg('display.remove', 'tib.record_delete', gettext('Remove display'), () => h.removeDisplay(), {enabled: editable && s.hasDisplay});
 
+  const aiDraft = reg('display.ai_draft', 'tib.new', gettext('Draft with AI'), () => h.draftWithAi(),
+    {enabled: canEdit && !s.frozen && s.hasDatasourceAny && !!s.aiAvailable, hint: gettext('Ask an AI provider to draft a display; you review it before anything is saved. Only column names and your request are sent.')});
   const newDashboard = reg('dashboard.new', 'tib.new', gettext('New dashboard'), () => h.newDashboard(),
     {enabled: editable && s.hasDisplayAny, hint: gettext('Show several displays together with filters')});
   const editDashboard = reg('dashboard.edit', 'action.edit', gettext('Edit dashboard'), () => h.editDashboard(), {enabled: editable && s.hasDashboard});
@@ -188,7 +190,7 @@ export function buildJobsTiB({pfx, state: s, handlers: h}) {
     {
       id: `${pfx}.tab.display`,
       label: gettext('Display'),
-      groups: [{id: 'display', label: gettext('Display'), controls: [{id: newDisplay, actionId: newDisplay, size: 'large'}, editDisplay, removeDisplay]},
+      groups: [{id: 'display', label: gettext('Display'), controls: [{id: newDisplay, actionId: newDisplay, size: 'large'}, editDisplay, removeDisplay, ...(s.aiAvailable ? [aiDraft] : [])]},
         {id: 'dashboard', label: gettext('Dashboard'), controls: [{id: newDashboard, actionId: newDashboard, size: 'large'}, editDashboard, removeDashboard]}],
     },
   ];
@@ -234,6 +236,7 @@ export function buildAnalyticsMenus(pfx) {
       item('display.new', gettext('New display'), 'tib.new', 60),
       item('display.edit', gettext('Edit display'), 'action.edit', 70),
       item('display.remove', gettext('Remove display'), 'tib.record_delete', 80),
+      item('display.ai_draft', gettext('Draft with AI'), 'tib.new', 90),
     ]},
     {name: 'analytics-view', label: gettext('View'), index: 30, items: [
       item('job.usage', gettext('Where used'), 'tib.cmp_right_target', 5),

@@ -36,6 +36,8 @@ import {ShareDialog} from './ShareDialog';
 import {DeliveryDialog, NotificationsDialog} from './DeliveryDialog';
 import {EmbedDialog} from './EmbedDialog';
 import {PublicationDialog} from './PublicationDialog';
+import {AiDraftDialog} from './AiDraftDialog';
+import {aiAvailable} from './aiModel';
 import {CompareDialog, UsageDialog} from './InspectDialogs';
 import {DisplayDialog} from './DisplayDialog';
 import {DisplayView} from './DisplayView';
@@ -99,6 +101,7 @@ export function BIJobsSurface({client: supplied}) {
   const [gitSettingsNote, setGitSettingsNote] = useState('');
   const [error, setError] = useState('');
   const [dialog, setDialog] = useState(null);
+  const [aiCatalog, setAiCatalog] = useState(null);   // which AI providers may be used on this server (AN-AI-01); the control is hidden when none
   const [unread, setUnread] = useState(0);              // unread in-app notifications of the signed-in user (AN-DLV-07)
   const [dialogError, setDialogError] = useState('');
   const [busy, setBusy] = useState(false);
@@ -136,6 +139,11 @@ export function BIJobsSurface({client: supplied}) {
   }, [client]);
 
   useEffect(() => { loadJobs(); }, [loadJobs]);
+  useEffect(() => {
+    (async () => {
+      try { setAiCatalog(await client.aiProviders()); } catch (e) { setAiCatalog(null); }      // AI is optional: a failed lookup only hides its control
+    })();
+  }, [client]);
   const loadUnread = useCallback(async () => {
     try {
       const r = await client.notifications(true);
@@ -254,6 +262,7 @@ export function BIJobsSurface({client: supplied}) {
     showNotifications: () => setDialog({type: 'notifications'}),
     manageEmbeds: () => job && setDialog({type: 'embeds'}),
     managePublications: () => job && setDialog({type: 'publications'}),
+    draftWithAi: () => job && setDialog({type: 'ai'}),
     status: () => job && setDialog({type: 'status'}),
     chooseConnections: () => setDialog({type: 'connections'}),
     newDatasource: () => setDialog({type: 'datasource', datasource: null}),
@@ -302,7 +311,7 @@ export function BIJobsSurface({client: supplied}) {
     hasEarlier: !!job?.revision_of, level: job?.level, pinned: !!listed?.pinned, bookmarked: !!listed?.bookmarked, trashed: !!job && !jobs.some((j) => j.job_id === job.job_id),
     trashCount: library.trash?.count || 0, hasCollection: !!selectedCollectionRow, collectionLevel: selectedCollectionRow?.level, hasLibrary: true,
     hasJob: !!job, hasProject: !!job?.project_ref, frozen: !!job?.frozen, hasConnection: !!job?.connections.length, hasDatasource: !!datasource, joinable: joinInputs(job).length >= 2,
-    cached: datasource?.mode === 'cached', hasDatasourceAny: !!job?.datasources.length, hasDisplay: !!display, hasDisplayAny: !!job?.displays.length, hasDashboard: !!dashboard, unread,
+    cached: datasource?.mode === 'cached', hasDatasourceAny: !!job?.datasources.length, hasDisplay: !!display, hasDisplayAny: !!job?.displays.length, hasDashboard: !!dashboard, unread, aiAvailable: aiAvailable(aiCatalog),
   };
   const statusText = job ? [job.name, job.status, `v${job.revision}`, `${job.connections.length} ${gettext('connections')}`,
     `${job.datasources.length} ${gettext('datasources')}`, projectText(job, projectChoices(allProjects)), approvalText(job)].filter(Boolean).join('  |  ') : gettext('Analytics');
@@ -505,7 +514,7 @@ export function BIJobsSurface({client: supplied}) {
         onMoved={(next) => { updated(next); setDialog(null); setError(gitProblem(next)); }}
         onNewRevision={(next) => { loadJobs(); setSelectedId(next.job_id); setDialog(null); }} />
 
-      <DisplayDialog open={dialog?.type === 'display'} job={job} display={dialog?.display} busy={busy}
+      <DisplayDialog open={dialog?.type === 'display'} job={job} display={dialog?.display} draft={!!dialog?.draft} busy={busy}
         error={dialog?.type === 'display' ? dialogError : ''} onClose={() => setDialog(null)}
         onSave={(d) => run(async () => { updated(await client.saveDisplay(job.job_id, d, job.version)); setSelectedDisplay(d.name); })} />
 
@@ -617,6 +626,8 @@ export function BIJobsSurface({client: supplied}) {
         onChanged={() => { loadJobs(); if (job) loadJob(job.job_id); }} />
 
       <DeliveryDialog open={dialog?.type === 'delivery'} job={job} client={client} start={dialog?.start} onClose={() => setDialog(null)} onChanged={loadUnread} />
+      <AiDraftDialog open={dialog?.type === 'ai'} job={job} client={client} onClose={() => setDialog(null)} onProvidersChanged={setAiCatalog}
+        onOpenDraft={(d) => setDialog({type: 'display', display: d, draft: true})} />
       <PublicationDialog open={dialog?.type === 'publications'} job={job} client={client} onClose={() => setDialog(null)} />
       <EmbedDialog open={dialog?.type === 'embeds'} job={job} client={client} onClose={() => setDialog(null)} />
       <NotificationsDialog open={dialog?.type === 'notifications'} client={client} onClose={() => setDialog(null)} onChanged={loadUnread} />

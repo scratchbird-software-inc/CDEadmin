@@ -46,7 +46,8 @@ import config
 # 66 (2026-12-02): BI job delivery: alerts and subscriptions on a job's displays and dashboards (migration cde_bi_jobs_v5).
 # 67 (2026-12-02): BI job embeds: signed, off-by-default embeds of a job's display or dashboard (migration cde_bi_jobs_v6).
 # 68 (2026-12-02): BI job publications to the dashboard server and their devices (migration cde_bi_jobs_v7).
-SCHEMA_VERSION = 68
+# 69 (2026-12-02): user-defined AI provider records for Analytics drafting; never a key (migration cde_bi_jobs_v8).
+SCHEMA_VERSION = 69
 
 ##########################################################################
 #
@@ -2876,6 +2877,19 @@ class BIJobDevice(db.Model):
     last_seen_at = db.Column(db.DateTime(), nullable=True)
     views = db.Column(db.Integer, nullable=False, default=0)
     revoked_at = db.Column(db.DateTime(), nullable=True)
+
+
+class BIAiProvider(db.Model):
+    """A user's own AI provider record for Analytics drafting (AN-AI-01): family, base address, models.  It never holds a key; a key is given with each request and never stored."""
+    __tablename__ = 'cde_bi_ai_provider'
+    __table_args__ = (db.UniqueConstraint('user_id', 'slug', name='uq_cde_bi_ai_provider'),)
+    id = db.Column(db.String(36), primary_key=True)
+    user_id = db.Column(
+        db.Integer, db.ForeignKey(USER_ID, ondelete='CASCADE'), nullable=False)
+    slug = db.Column(db.String(40), nullable=False)
+    definition = db.Column(db.Text(), nullable=False)
+    created_at = db.Column(db.DateTime(), nullable=False)
+    updated_at = db.Column(db.DateTime(), nullable=False)
 
 
 class BIJobDeprecation(db.Model):

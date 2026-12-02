@@ -15,7 +15,7 @@ import {buildJobsTiB, buildAnalyticsMenus, TIB_HANDLERS, JOBS_APPLICATION} from 
 import {DEFAULT_PROJECT_APPLICATIONS} from 'sources/cdeadmin_ui/shell/ProjectShell';
 
 const ALL_ON = {hasJob: true, hasProject: true, frozen: false, hasConnection: true, hasDatasource: true, joinable: true, cached: true,
-  hasDatasourceAny: true, hasDisplay: true, hasDisplayAny: true, hasDashboard: true};
+  hasDatasourceAny: true, hasDisplay: true, hasDisplayAny: true, hasDashboard: true, aiAvailable: true};      // with AI available every action is a ribbon control; without it the AI action is registered for its menu item only
 
 function handlerSet() {
   const calls = [];
