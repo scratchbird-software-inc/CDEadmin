@@ -123,15 +123,93 @@ engine's own meaning: checked 2026-11-08, MySQL 9.7.0 treats it as an
 escape unless ``sql_mode`` includes ``NO_BACKSLASH_ESCAPES``, and MariaDB
 12.2.2 treats it as an escape in both modes.
 
-Limits
-======
+What the generator can write
+============================
 
-The builder writes column references, values, aggregates and window functions only. Correction of
-2026-12-02: it has CTEs (including ``RECURSIVE``, ``MATERIALIZED`` and ``CYCLE`` where an engine allows them) and
-window functions with ``PARTITION BY`` and a single ``ORDER BY`` column, as select columns only. It has no arithmetic, other
-functions, ``CASE``, casts, subqueries or derived tables, window frames, named ``WINDOW`` clauses, ``lag``/``lead`` and the
-other offset and value functions, ``HAVING`` on windows or ``QUALIFY``; and it does not keep a query once the dialog is
-closed. Edit the statement in the editor for anything else.
+The generator behind the dialog (``sdk/sql_builder.py``, model ``sqlmodel@2``) writes, on every engine that has them: arithmetic,
+concatenation, ``CASE``, ``COALESCE``, ``NULLIF``, casts and a short per-engine list of functions; ``BETWEEN``, ``LIKE``,
+``IN`` lists and subqueries, ``EXISTS``, ``IS DISTINCT FROM``; derived tables, ``VALUES`` lists and ``LATERAL``; multiple CTEs,
+recursive ones (the anchor must come first), ``MATERIALIZED``, ``SEARCH`` and ``CYCLE``; set operations; and window functions
+(ranking, ``lag``/``lead``, ``first_value``, ``last_value``, ``nth_value``, aggregates) with ``PARTITION BY``, ``ORDER BY``,
+``ROWS``/``RANGE``/``GROUPS`` frames, ``EXCLUDE``, ``IGNORE NULLS``, named ``WINDOW`` clauses and ``QUALIFY`` (native on DuckDB,
+a derived table elsewhere). Values are bound as parameters and are never written into the text. Each option below was run on the
+engine named, by ``tools/sql_probes.py``; an option an engine lacks is refused with its reason.
 
-The Analytics module specification (``docs/ANALYTICS_MODULE.md``, section 8) requires full CTE and window support, a single
-query model and generator, and the same builder in the SQL Editor and in Analytics query datasources.
+.. begin generated capability table
+
+====================================================  ===========  ======  =====  =======  ==========  ========
+Option                                                SQLite       DuckDB  MySQL  MariaDB  PostgreSQL  Firebird
+====================================================  ===========  ======  =====  =======  ==========  ========
+Common table expressions (WITH)                       yes          yes     yes    yes      yes         yes     
+Recursive common table expressions                    yes          yes     yes    yes      yes         yes     
+MATERIALIZED and NOT MATERIALIZED                     yes          yes     no     no       yes         no      
+Recursive CTE cycle detection (CYCLE)                 no           no      no     no       yes         no      
+SELECT DISTINCT                                       yes          yes     yes    yes      yes         yes     
+DISTINCT ON                                           no           yes     no     no       yes         no      
+Inner join                                            yes          yes     yes    yes      yes         yes     
+Left outer join                                       yes          yes     yes    yes      yes         yes     
+Right outer join                                      from 3.45.1  yes     yes    yes      yes         yes     
+Full outer join                                       from 3.45.1  yes     no     no       yes         yes     
+Cross join                                            yes          yes     yes    yes      yes         yes     
+Natural join                                          yes          yes     yes    yes      yes         yes     
+Join on equal column names (USING)                    yes          yes     yes    yes      yes         yes     
+WHERE                                                 yes          yes     yes    yes      yes         yes     
+OR conditions                                         yes          yes     yes    yes      yes         yes     
+Aggregate functions                                   yes          yes     yes    yes      yes         yes     
+Aggregates of distinct values                         yes          yes     yes    yes      yes         yes     
+Window functions (OVER)                               yes          yes     yes    yes      yes         yes     
+Window PARTITION BY                                   yes          yes     yes    yes      yes         yes     
+Window ORDER BY                                       yes          yes     yes    yes      yes         yes     
+GROUP BY                                              yes          yes     yes    yes      yes         yes     
+GROUP BY ROLLUP                                       no           yes     yes    yes      yes         no      
+GROUP BY CUBE                                         no           yes     no     no       yes         no      
+GROUP BY GROUPING SETS                                no           yes     no     no       yes         no      
+GROUP BY ALL                                          no           yes     no     no       no          no      
+HAVING                                                yes          yes     yes    yes      yes         yes     
+ORDER BY                                              yes          yes     yes    yes      yes         yes     
+NULLS FIRST and NULLS LAST                            yes          yes     yes    yes      yes         yes     
+LIMIT                                                 yes          yes     yes    yes      yes         yes     
+OFFSET                                                yes          yes     yes    yes      yes         yes     
+UNION                                                 yes          yes     yes    yes      yes         yes     
+UNION ALL                                             yes          yes     yes    yes      yes         yes     
+INTERSECT                                             yes          yes     yes    yes      yes         no      
+EXCEPT                                                yes          yes     yes    yes      yes         no      
+INTERSECT ALL                                         no           yes     yes    yes      yes         no      
+EXCEPT ALL                                            no           yes     yes    yes      yes         no      
+Parenthesised set operands                            no           yes     yes    yes      yes         yes     
+Recursive CTE ordering (SEARCH)                       no           no      no     no       yes         no      
+WITH inside a derived table or subquery               yes          yes     yes    yes      yes         yes     
+Derived tables (subquery in FROM)                     yes          yes     yes    yes      yes         yes     
+VALUES lists                                          no           yes     yes    yes      yes         no      
+LATERAL derived tables                                no           yes     yes    no       yes         yes     
+Function calls                                        yes          yes     yes    yes      yes         yes     
+CAST                                                  yes          yes     yes    yes      yes         yes     
+Scalar subqueries, EXISTS and IN (subquery)           yes          yes     yes    yes      yes         yes     
+Case-insensitive LIKE (ILIKE)                         no           yes     no     no       yes         no      
+IS DISTINCT FROM                                      yes          yes     no     no       yes         yes     
+Aggregate FILTER (WHERE ...)                          yes          yes     no     no       yes         yes     
+Window lag, lead, first_value, last_value, nth_value  yes          yes     yes    yes      yes         yes     
+Window lag and lead with an offset default            yes          yes     yes    no       yes         yes     
+Window percent_rank, cume_dist, ntile                 yes          yes     yes    yes      yes         yes     
+Window frames (ROWS)                                  yes          yes     yes    yes      yes         yes     
+RANGE frames                                          yes          yes     yes    yes      yes         yes     
+GROUPS frames                                         yes          yes     no     no       yes         no      
+Frame EXCLUDE                                         yes          yes     no     no       yes         no      
+IGNORE NULLS                                          no           yes     no     no       no          no      
+Named windows (WINDOW clause)                         yes          yes     yes    yes      yes         yes     
+Filtering on window results (QUALIFY)                 yes          yes     yes    yes      yes         yes     
+====================================================  ===========  ======  =====  =======  ==========  ========
+
+* SQLite: 2026-12-02: each option run on sqlite 3.53.0 by tools/sql_probes.py; other versions were not run.
+* DuckDB: 2026-12-02: each option run on duckdb 1.5.2 by tools/sql_probes.py; other versions were not run.
+* MySQL: 2026-12-02: each option run on mysql 9.7.0 by tools/sql_probes.py; other versions were not run.
+* MariaDB: 2026-12-02: each option run on mariadb 12.2.2-MariaDB-ubu2404-log by tools/sql_probes.py; other versions were not run.
+* PostgreSQL: 2026-12-02: each option run on postgresql 18.3 (Debian 18.3-1.pgdg13+1) by tools/sql_probes.py; other versions were not run.
+* Firebird: 2026-12-02: each option run on firebird 5.0.4 by tools/sql_probes.py; other versions were not run.
+
+.. end generated capability table
+
+The dialog itself still offers the earlier subset (column references, values, aggregates, window functions with ``PARTITION BY``
+and one ``ORDER BY`` column, CTEs); the Analytics query builder (``docs/ANALYTICS_MODULE.md``, phase 3) is the same component in
+the SQL Editor and in Analytics, and offers all of the above. It does not keep a query once the dialog is closed. Edit the
+statement in the editor for anything else.

@@ -409,7 +409,7 @@
     }
   ],
   "sql_builder": {
-    "verified": "2026-11-08: each option run on DuckDB 1.5.2, the tested version; versions from the 1.1.0 floor up to it were not run.",
+    "verified": "2026-12-02: each option run on duckdb 1.5.2 by tools/sql_probes.py; other versions were not run. Earlier runs: 2026-11-08: each option run on DuckDB 1.5.2, the tested version; versions from the 1.1.0 floor up to it were not run.",
     "relation_kinds": [
       "table",
       "view"
@@ -516,6 +516,79 @@
         "available": true
       },
       "set.except": {
+        "available": true
+      },
+      "set.intersect_all": {
+        "available": true
+      },
+      "set.except_all": {
+        "available": true
+      },
+      "set.parenthesised": {
+        "available": true
+      },
+      "cte.search": {
+        "available": false,
+        "reason": "DuckDB has no Recursive CTE ordering (SEARCH)."
+      },
+      "cte.derived": {
+        "available": true
+      },
+      "source.derived": {
+        "available": true
+      },
+      "source.values": {
+        "available": true
+      },
+      "source.lateral": {
+        "available": true
+      },
+      "function": {
+        "available": true
+      },
+      "cast": {
+        "available": true
+      },
+      "subquery": {
+        "available": true
+      },
+      "predicate.ilike": {
+        "available": true
+      },
+      "predicate.distinct_from": {
+        "available": true
+      },
+      "aggregate.filter": {
+        "available": true
+      },
+      "window.value": {
+        "available": true
+      },
+      "window.lag_default": {
+        "available": true
+      },
+      "window.rank_extra": {
+        "available": true
+      },
+      "window.frame": {
+        "available": true
+      },
+      "window.frame.range": {
+        "available": true
+      },
+      "window.frame.groups": {
+        "available": true
+      },
+      "window.frame.exclude": {
+        "available": true
+      },
+      "window.ignore_nulls": {
+        "available": true
+      },
+      "window.named": {
+        "available": true
+      },
+      "qualify": {
         "available": true
       }
     }

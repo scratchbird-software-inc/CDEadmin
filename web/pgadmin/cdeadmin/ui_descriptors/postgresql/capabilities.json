@@ -1052,5 +1052,194 @@
         }
       ]
     }
-  ]
+  ],
+  "sql_builder": {
+    "verified": "2026-12-02: each option run on postgresql 18.3 (Debian 18.3-1.pgdg13+1) by tools/sql_probes.py; other versions were not run.",
+    "relation_kinds": [
+      "table",
+      "partitioned-table",
+      "partition",
+      "view",
+      "materialized-view",
+      "foreign-table"
+    ],
+    "options": {
+      "cte": {
+        "available": true
+      },
+      "cte.recursive": {
+        "available": true
+      },
+      "cte.materialized": {
+        "available": true
+      },
+      "cte.cycle": {
+        "available": true
+      },
+      "distinct": {
+        "available": true
+      },
+      "distinct_on": {
+        "available": true
+      },
+      "join.inner": {
+        "available": true
+      },
+      "join.left": {
+        "available": true
+      },
+      "join.right": {
+        "available": true
+      },
+      "join.full": {
+        "available": true
+      },
+      "join.cross": {
+        "available": true
+      },
+      "join.natural": {
+        "available": true
+      },
+      "join.using": {
+        "available": true
+      },
+      "where": {
+        "available": true
+      },
+      "where.or": {
+        "available": true
+      },
+      "aggregate": {
+        "available": true
+      },
+      "aggregate.distinct": {
+        "available": true
+      },
+      "window": {
+        "available": true
+      },
+      "window.partition_by": {
+        "available": true
+      },
+      "window.order_by": {
+        "available": true
+      },
+      "group_by": {
+        "available": true
+      },
+      "group_by.rollup": {
+        "available": true
+      },
+      "group_by.cube": {
+        "available": true
+      },
+      "group_by.grouping_sets": {
+        "available": true
+      },
+      "group_by.all": {
+        "available": false,
+        "reason": "PostgreSQL has no GROUP BY ALL."
+      },
+      "having": {
+        "available": true
+      },
+      "order_by": {
+        "available": true
+      },
+      "order_by.nulls": {
+        "available": true
+      },
+      "limit": {
+        "available": true
+      },
+      "offset": {
+        "available": true
+      },
+      "set.union": {
+        "available": true
+      },
+      "set.union_all": {
+        "available": true
+      },
+      "set.intersect": {
+        "available": true
+      },
+      "set.except": {
+        "available": true
+      },
+      "set.intersect_all": {
+        "available": true
+      },
+      "set.except_all": {
+        "available": true
+      },
+      "set.parenthesised": {
+        "available": true
+      },
+      "cte.search": {
+        "available": true
+      },
+      "cte.derived": {
+        "available": true
+      },
+      "source.derived": {
+        "available": true
+      },
+      "source.values": {
+        "available": true
+      },
+      "source.lateral": {
+        "available": true
+      },
+      "function": {
+        "available": true
+      },
+      "cast": {
+        "available": true
+      },
+      "subquery": {
+        "available": true
+      },
+      "predicate.ilike": {
+        "available": true
+      },
+      "predicate.distinct_from": {
+        "available": true
+      },
+      "aggregate.filter": {
+        "available": true
+      },
+      "window.value": {
+        "available": true
+      },
+      "window.lag_default": {
+        "available": true
+      },
+      "window.rank_extra": {
+        "available": true
+      },
+      "window.frame": {
+        "available": true
+      },
+      "window.frame.range": {
+        "available": true
+      },
+      "window.frame.groups": {
+        "available": true
+      },
+      "window.frame.exclude": {
+        "available": true
+      },
+      "window.ignore_nulls": {
+        "available": false,
+        "reason": "PostgreSQL has no IGNORE NULLS."
+      },
+      "window.named": {
+        "available": true
+      },
+      "qualify": {
+        "available": true
+      }
+    }
+  }
 }

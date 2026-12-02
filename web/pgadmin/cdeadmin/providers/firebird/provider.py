@@ -72,6 +72,7 @@ from .embedded import (
     embedded_route, reject_embedded_service, require_attachment_mode,
 )
 from .. import browse_builders
+from ...sdk import sql_dialects
 
 
 PROFILE = PilotProfile(
@@ -240,6 +241,9 @@ def _ensure_firebird_host_keepalive():
 class FirebirdProvider(NativeEditorProvider, ActualEnginePilotProvider):
     # Browse data (owner direction 2026-11-06).
     _browse_text = browse_builders.firebird
+    # SQL builder (docs/ANALYTICS_MODULE.md SQ-11).
+    _sql_builder_names = browse_builders.firebird_names
+    _sql_builder_dialect = sql_dialects.FIREBIRD
     def __init__(self, context, permissions, client, *, profile=PROFILE):
         embedded = context.target_adapter_id == 'firebird-embedded-client'
         if embedded and 'network' in context.effective_permissions:

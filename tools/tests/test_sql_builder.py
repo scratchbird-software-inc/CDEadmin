@@ -159,7 +159,8 @@ def test_every_offering_engine_declares_every_option():
                       DESCRIPTORS.glob('*/capabilities.json')
                       if 'sql_builder' in json.loads(path.read_text()))
     # MySQL and MariaDB: tools/tests/test_sql_builder_mysql_family.py.
-    assert offering == ['duckdb', 'mariadb', 'mysql', 'sqlite']
+    assert offering == ['duckdb', 'firebird', 'mariadb', 'mysql',
+                        'postgresql', 'sqlite']
     for engine in offering:
         assert list(declared(engine)['options']) == list(OPTION_IDS)
         for option, entry in declared(engine)['options'].items():
@@ -177,7 +178,8 @@ def test_sqlite_options_follow_the_connected_runtime():
     for option in ('window', 'window.partition_by', 'window.order_by'):
         assert new[option]['available'], option
     duck = options('duckdb', '1.5.2')
-    assert {k for k, v in duck.items() if not v['available']} == {'cte.cycle'}
+    assert {k for k, v in duck.items() if not v['available']} == {
+        'cte.cycle', 'cte.search'}
 
 
 @pytest.mark.parametrize('rows', [sqlite_rows, duckdb_rows])
@@ -333,7 +335,7 @@ def test_the_server_refuses_a_gated_join_for_an_older_runtime():
                                     'columns': ['id']}]
     with pytest.raises(ProviderWorkspaceError, match='not available'):
         ProviderWorkspaceService.sql_builder(
-            _service('5.0.4', 'firebird-native'), None,
+            _service('25.1', 'cockroachdb-native'), None,
             {'operation': 'options'})
     with pytest.raises(ProviderWorkspaceError, match='invalid'):
         ProviderWorkspaceService.sql_builder(

@@ -453,10 +453,10 @@ def main():
         if args.rebuild:
             os.environ['CDEADMIN_BI_REBUILD'] = '1'
         say('== adding the BI review jobs (jobs that already exist are left alone)')
-        status = run_entry(write_launcher(False), 'bi_jobs')
-        if status != 0:
+        seed_status = run_entry(write_launcher(False), 'bi_jobs')
+        if seed_status != 0:
             say('Seeding the BI review jobs failed (see the output above); starting the application anyway.')
-        return start_application(mode, False, False) or status
+        return start_application(mode, False, False) or seed_status
     if args.action == 'status':
         status()
         return 0

@@ -138,6 +138,13 @@ def firebird(self, resource, native, catalog, language):
     return sql_select(columns, resource['display_path'], names)
 
 
+def firebird_names(provider):
+    """Firebird 5.0.4 names (also the SQL builder's): bare when regular and
+    not reserved, otherwise delimited."""
+    from .firebird.identifiers import query_names
+    return query_names()
+
+
 def mysql_names(provider):
     """MySQL-family names (also the SQL builder's).
 

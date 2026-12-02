@@ -22,6 +22,7 @@ from ..native_editor import NativeEditorProvider
 from ..embedded_route import duckdb_arguments
 from ..embedded_route import contained_database
 from .. import browse_builders
+from ...sdk import sql_dialects
 
 
 PROFILE = PilotProfile(
@@ -150,6 +151,7 @@ class DuckDBPilotProvider(NativeEditorProvider, ActualEnginePilotProvider):
     # Browse data (owner direction 2026-11-06).
     _browse_text = browse_builders.duckdb
     _sql_builder_names = browse_builders.duckdb_names
+    _sql_builder_dialect = sql_dialects.DUCKDB
 
     def read_visual_admin_rows(self, request):
         execution = request.get('_row_read_execution') if isinstance(request, dict) else None

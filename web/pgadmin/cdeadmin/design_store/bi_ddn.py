@@ -57,6 +57,7 @@ import zipfile
 
 from pgadmin.cdeadmin.bi.convert import sql_to_question
 from pgadmin.cdeadmin.sdk import sql_builder as sdk_sql_builder
+from pgadmin.cdeadmin.sdk import sql_dialects
 from pgadmin.cdeadmin.semantic_models.models import (
     CHART_TYPES,
     PARAMETER_TYPES,
@@ -763,8 +764,16 @@ def analyze_sbsql_fanout(
 
 def sbsql_to_sql_builder_model(
     sbsql_query: Mapping[str, Any],
+    *,
+    binder: Callable[[str, Any], Mapping[str, Any]] | None = None,
+    filters: list[tuple[Mapping[str, Any], str, Any]] | None = None,
 ) -> dict[str, Any]:
-    """Project unified SBsql onto ``cdeadmin/sdk/sql_builder.py``."""
+    """Project unified SBsql onto ``cdeadmin/sdk/sql_builder.py``.
+
+    With ``binder`` (and the ``filters`` resolved by ``resolve_filters``)
+    every filter value becomes a parameter node the binder returns, so the
+    generator writes a placeholder and never the value.
+    """
     q = normalize_sbsql_query(sbsql_query)
     select_cols: list[dict[str, Any]] = []
     for col in q['columns']:
@@ -845,7 +854,29 @@ def sbsql_to_sql_builder_model(
         builder_joins.append(bjoin)
 
     where_terms: list[dict[str, Any]] = []
-    for flt in q['filters']:
+    for flt, pname, val in (filters if binder is not None else ()):
+        col_expr = {'column': list(flt['column'])}
+        op = flt['operator']
+        if op in ('is_null', 'is_not_null'):
+            where_terms.append({op: col_expr})
+        elif op in ('in', 'not_in'):
+            items = val if isinstance(val, list) else [val]
+            if not items:
+                continue
+            where_terms.append({'in': {
+                'expr': col_expr, 'values': [binder(pname, i) for i in items],
+                **({'negate': True} if op == 'not_in' else {})}})
+        elif op == 'between':
+            if not isinstance(val, list) or len(val) != 2:
+                raise DesignStoreError('BETWEEN filter requires 2 values')
+            where_terms.append({'between': {
+                'expr': col_expr, 'low': binder(f'{pname}_lo', val[0]),
+                'high': binder(f'{pname}_hi', val[1])}})
+        else:
+            where_terms.append({'compare': {
+                'left': col_expr, 'op': _OPERATOR_SQL[op],
+                'right': binder(pname, val)}})
+    for flt in (q['filters'] if binder is None else ()):
         col_expr = {'column': list(flt['column'])}
         op = flt['operator']
         if op in ('is_null', 'is_not_null'):
@@ -1176,103 +1207,13 @@ def compile_bi_question_sql(
     sbsql = normalize_sbsql_query(qspec.get('sbsql') or qspec)
     fanout_warnings = analyze_sbsql_fanout(sbsql)
 
-    def qident(name: str) -> str:
-        return _quote_sql_ident(name, eng)
-
-    def qcol(parts: list[str]) -> str:
-        return '.'.join(qident(p) for p in parts)
-
-    def qrel(parts: list[str]) -> str:
-        if eng == 'firebird':
-            return qident(parts[-1])
-        return '.'.join(qident(p) for p in parts)
-
-    select_exprs: list[str] = []
-    for col in sbsql['columns']:
-        select_exprs.append(f"{qcol(col['column'])} AS {qident(col['alias'])}")
-    for meas in sbsql['measures']:
-        fn = meas['function']
-        if fn == 'count_distinct':
-            inner = f"COUNT(DISTINCT {qcol(meas['column'])})"
-        elif meas['column'] is None:
-            inner = 'COUNT(*)'
-        else:
-            inner = f"{fn.upper()}({qcol(meas['column'])})"
-        select_exprs.append(f"{inner} AS {qident(meas['alias'])}")
-    for win in sbsql.get('windows') or []:
-        wfn = win['function']
-        if wfn in sdk_sql_builder.RANKING_WINDOWS:
-            wcall = f'{wfn.upper()}()'
-        elif wfn == 'count_distinct':
-            wcall = f"COUNT(DISTINCT {qcol(win['column'])})"
-        elif win['column'] is None:
-            wcall = 'COUNT(*)'
-        else:
-            wcall = f"{wfn.upper()}({qcol(win['column'])})"
-        over_clauses: list[str] = []
-        if win.get('partition_by'):
-            over_clauses.append(
-                'PARTITION BY '
-                + ', '.join(qcol(p) for p in win['partition_by'])
-            )
-        if win.get('order_by'):
-            over_clauses.append(
-                'ORDER BY '
-                + ', '.join(
-                    f"{qcol(o['column'])} {o['direction'].upper()}"
-                    for o in win['order_by']
-                )
-            )
-        select_exprs.append(
-            f"{wcall} OVER ({' '.join(over_clauses)}) AS "
-            f"{qident(win['alias'])}"
-        )
-
-    head = 'SELECT DISTINCT' if sbsql['distinct'] else 'SELECT'
-    lines = [
-        head,
-        '  ' + ',\n  '.join(select_exprs),
-        f"FROM {qrel(sbsql['from']['relation'])} AS "
-        f"{qident(sbsql['from']['alias'])}",
-    ]
-
-    for join in sbsql['joins']:
-        jkw = sdk_sql_builder.JOINS[join['type']]
-        jtarget = (
-            f"{qrel(join['relation'])} AS {qident(join['alias'])}"
-        )
-        if join['type'] in ('cross', 'natural'):
-            lines.append(f'  {jkw} {jtarget}')
-        elif join.get('using'):
-            ucols = ', '.join(qident(u) for u in join['using'])
-            lines.append(f'  {jkw} {jtarget} USING ({ucols})')
-        else:
-            on_sql = ' AND '.join(
-                f"{qcol(c['left'])} {c['op']} {qcol(c['right'])}"
-                for c in join['on']
-            )
-            lines.append(f'  {jkw} {jtarget} ON {on_sql}')
-
-    where_clauses: list[str] = []
-    p_counter = 0
-
-    def bind_val(hint: str, val: Any) -> str:
-        nonlocal p_counter
-        p_counter += 1
-        key = f'{_safe_ident(hint, "p")}_{p_counter}'
-        bound_params[key] = val
-        return f':{key}'
-
+    # Filters whose parameter has no value (and is not required) drop out.
+    resolved: list[tuple[Mapping[str, Any], str, Any]] = []
     for flt in sbsql['filters']:
-        lhs = qcol(flt['column'])
         op = flt['operator']
-        if op == 'is_null':
-            where_clauses.append(f'{lhs} IS NULL')
+        if op in ('is_null', 'is_not_null'):
+            resolved.append((flt, flt['column'][-1], None))
             continue
-        if op == 'is_not_null':
-            where_clauses.append(f'{lhs} IS NOT NULL')
-            continue
-
         if flt.get('parameter'):
             pname = flt['parameter']
             val = (
@@ -1285,83 +1226,77 @@ def compile_bi_question_sql(
         else:
             pname = flt['column'][-1]
             val = flt.get('value')
+        resolved.append((flt, pname, val))
 
-        if op in ('in', 'not_in'):
-            items = val if isinstance(val, list) else [val]
-            if not items:
-                continue
-            phs = ', '.join(bind_val(pname, item) for item in items)
-            kw = 'NOT IN' if op == 'not_in' else 'IN'
-            where_clauses.append(f'{lhs} {kw} ({phs})')
-        elif op == 'between':
-            if not isinstance(val, list) or len(val) != 2:
-                raise DesignStoreError('BETWEEN filter requires 2 values')
-            ph_lo = bind_val(f'{pname}_lo', val[0])
-            ph_hi = bind_val(f'{pname}_hi', val[1])
-            where_clauses.append(f'{lhs} BETWEEN {ph_lo} AND {ph_hi}')
-        else:
-            sql_op = _OPERATOR_SQL[op]
-            ph = bind_val(pname, val)
-            where_clauses.append(f'{lhs} {sql_op} {ph}')
+    counter = 0
 
-    if where_clauses:
-        lines.append('WHERE ' + ' AND '.join(where_clauses))
+    def bind(hint: str, value: Any) -> dict[str, Any]:
+        nonlocal counter
+        counter += 1
+        key = f'{_safe_ident(hint, "p")}_{counter}'
+        bound_params[key] = value
+        kind = ('integer' if isinstance(value, int) and
+                not isinstance(value, bool) else
+                'number' if isinstance(value, float) else
+                'boolean' if isinstance(value, bool) else 'text')
+        return {'param': {'name': key, 'type': kind}}
 
-    gb = sbsql['group_by']
-    if gb['kind'] == 'all' and eng == 'duckdb':
-        lines.append('GROUP BY ALL')
-    elif gb['columns']:
-        gb_items = ', '.join(qcol(c) for c in gb['columns'])
-        if gb['kind'] == 'rollup':
-            if eng in ('mysql', 'mariadb'):
-                lines.append(f'GROUP BY {gb_items} WITH ROLLUP')
-            elif eng in ('postgresql', 'duckdb'):
-                lines.append(f'GROUP BY ROLLUP ({gb_items})')
-            else:
-                lines.append(f'GROUP BY {gb_items}')
-        elif gb['kind'] == 'cube' and eng in ('postgresql', 'duckdb'):
-            lines.append(f'GROUP BY CUBE ({gb_items})')
-        else:
-            lines.append(f'GROUP BY {gb_items}')
-
-    if sbsql['order_by']:
-        ord_parts = []
-        for o in sbsql['order_by']:
-            target = (
-                qcol(o['expr'])
-                if isinstance(o['expr'], list)
-                else qident(o['expr'])
-            )
-            ord_parts.append(f"{target} {o['direction'].upper()}")
-        lines.append('ORDER BY ' + ', '.join(ord_parts))
-
-    if sbsql['limit'] is not None:
-        if eng == 'firebird':
-            lines.append(f"ROWS 1 TO {sbsql['limit']}")
-        else:
-            lines.append(f"LIMIT {sbsql['limit']}")
-
-    # Validate single-table/multi-join structure against sdk.sql_builder too
-    # when operators are standard builder operators, confirming model parity.
-    builder_projection = sbsql_to_sql_builder_model(sbsql)
-    sdk_sql_builder.build(
+    builder_projection = sbsql_to_sql_builder_model(
+        _engine_group_forms(sbsql, eng), binder=bind, filters=resolved)
+    # Firebird names relations by their last path part.
+    if eng == 'firebird':
+        select = builder_projection['query']['selects'][0]
+        select['from']['source']['relation'] = (
+            select['from']['source']['relation'][-1:])
+        for join in select.get('joins', ()):
+            join['source']['relation'] = join['source']['relation'][-1:]
+    sql, named = sdk_sql_builder.build_with_params(
         builder_projection,
-        lambda ident: qident(ident),
+        lambda ident: _quote_sql_ident(ident, eng),
         _all_builder_options_enabled(),
-        dialect=(
-            {'rollup': 'with_rollup', 'text': 'mysql'}
-            if eng in ('mysql', 'mariadb')
-            else None
-        ),
+        _compile_dialect(eng),
+        {key: value for key, value in bound_params.items()},
     )
-
     return {
         'dialect': eng,
-        'sql': '\n'.join(lines),
+        'sql': sql,
         'bound_params': bound_params,
         'builder_model': builder_projection,
         'fanout_warnings': fanout_warnings,
     }
+
+
+def _compile_dialect(eng: str) -> dict[str, Any]:
+    """The one generator's forms for ``eng``, with ``:name`` placeholders.
+
+    The generator is ``cdeadmin/sdk/sql_builder.py`` (docs/ANALYTICS_MODULE.md
+    SQ-02); this table is only which of its dialects an engine name picks.
+    """
+    forms = {
+        'sqlite': sql_dialects.SQLITE, 'duckdb': sql_dialects.DUCKDB,
+        'mysql': sql_dialects.MYSQL, 'mariadb': sql_dialects.MARIADB,
+        'postgresql': sql_dialects.POSTGRESQL,
+        'firebird': sql_dialects.FIREBIRD,
+    }[eng]
+    dialect = {**forms, 'placeholder': 'named'}
+    if eng in ('mysql', 'mariadb'):
+        dialect.update({'text': 'mysql', 'rollup': 'with_rollup'})
+    return dialect
+
+
+def _engine_group_forms(sbsql: Mapping[str, Any], eng: str) -> dict[str, Any]:
+    """The earlier compiler wrote a plain GROUP BY where an engine has no
+    ROLLUP, CUBE or GROUP BY ALL; keep that for saved questions."""
+    group = dict(sbsql['group_by'])
+    kind = group['kind']
+    has = {
+        'rollup': eng in ('mysql', 'mariadb', 'postgresql', 'duckdb'),
+        'cube': eng in ('postgresql', 'duckdb'),
+        'all': eng == 'duckdb',
+    }
+    if kind in has and not has[kind]:
+        group['kind'] = 'columns'
+    return {**sbsql, 'group_by': group}
 
 
 def execute_bi_question_connection(

@@ -1635,7 +1635,7 @@
     }
   ],
   "sql_builder": {
-    "verified": "2026-11-08: each option run on MySQL 9.7.0 (the declared version range); CUBE and GROUPING SETS are refused as not supported (error 6033).",
+    "verified": "2026-12-02: each option run on mysql 9.7.0 by tools/sql_probes.py; other versions were not run. Earlier runs: 2026-11-08: each option run on MySQL 9.7.0 (the declared version range); CUBE and GROUPING SETS are refused as not supported (error 6033).",
     "relation_kinds": [
       "table",
       "view"
@@ -1730,8 +1730,7 @@
         "available": true
       },
       "order_by.nulls": {
-        "available": false,
-        "reason": "MySQL has no NULLS FIRST or NULLS LAST."
+        "available": true
       },
       "limit": {
         "available": true
@@ -1749,6 +1748,85 @@
         "available": true
       },
       "set.except": {
+        "available": true
+      },
+      "set.intersect_all": {
+        "available": true
+      },
+      "set.except_all": {
+        "available": true
+      },
+      "set.parenthesised": {
+        "available": true
+      },
+      "cte.search": {
+        "available": false,
+        "reason": "MySQL has no Recursive CTE ordering (SEARCH)."
+      },
+      "cte.derived": {
+        "available": true
+      },
+      "source.derived": {
+        "available": true
+      },
+      "source.values": {
+        "available": true
+      },
+      "source.lateral": {
+        "available": true
+      },
+      "function": {
+        "available": true
+      },
+      "cast": {
+        "available": true
+      },
+      "subquery": {
+        "available": true
+      },
+      "predicate.ilike": {
+        "available": false,
+        "reason": "MySQL has no Case-insensitive LIKE (ILIKE)."
+      },
+      "predicate.distinct_from": {
+        "available": false,
+        "reason": "MySQL has no IS DISTINCT FROM."
+      },
+      "aggregate.filter": {
+        "available": false,
+        "reason": "MySQL has no Aggregate FILTER (WHERE ...)."
+      },
+      "window.value": {
+        "available": true
+      },
+      "window.lag_default": {
+        "available": true
+      },
+      "window.rank_extra": {
+        "available": true
+      },
+      "window.frame": {
+        "available": true
+      },
+      "window.frame.range": {
+        "available": true
+      },
+      "window.frame.groups": {
+        "available": false,
+        "reason": "MySQL has no GROUPS frames."
+      },
+      "window.frame.exclude": {
+        "available": false,
+        "reason": "MySQL 9.7.0 does not support frame EXCLUDE."
+      },
+      "window.ignore_nulls": {
+        "available": false,
+        "reason": "MySQL has no IGNORE NULLS."
+      },
+      "window.named": {
+        "available": true
+      },
+      "qualify": {
         "available": true
       }
     }

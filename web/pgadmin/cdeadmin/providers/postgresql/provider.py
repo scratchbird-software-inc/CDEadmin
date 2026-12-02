@@ -2374,6 +2374,21 @@ class PostgreSQLProvider:
         state.row_snapshot = None
         return {'applied': len(queries)}
 
+    def sql_builder_names(self):
+        """How the SQL builder writes names: the keyword-aware quoting the
+        Browse data route uses, so both write the same text."""
+        from pgadmin.utils.driver.psycopg3 import Driver
+        return lambda name: Driver.qtIdent(None, str(name))
+
+    def sql_builder_dialect(self):
+        from ...sdk import sql_dialects
+        return dict(sql_dialects.POSTGRESQL)
+
+    @property
+    def profile(self):
+        from .contracts import PROFILE
+        return PROFILE
+
     def browse_source(self, request, catalog=()):
         """Browse data (owner direction 2026-11-06) for the provider tree
         (M6, 2026-11-11): editor text reading every column of one relation,

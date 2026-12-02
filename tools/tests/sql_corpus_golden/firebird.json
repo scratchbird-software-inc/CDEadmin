@@ -1,0 +1,150 @@
+{
+ "running_total": {
+  "refused": false,
+  "sql": "SELECT\n  \"region\",\n  \"mon\",\n  \"amount\",\n  sum(\"amount\") OVER (PARTITION BY \"region\" ORDER BY \"mon\" ASC, \"id\" ASC ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) AS \"running\"\nFROM \"sbc_sales\"\nORDER BY \"region\" ASC, \"mon\" ASC, \"id\" ASC"
+ },
+ "moving_average_rows_frame": {
+  "refused": false,
+  "sql": "SELECT\n  \"mon\",\n  avg(CAST(\"amount\" AS DOUBLE PRECISION)) OVER (ORDER BY \"mon\" ASC ROWS BETWEEN 1 PRECEDING AND CURRENT ROW) AS \"ma\"\nFROM \"sbc_sales\"\nWHERE \"region\" = 'north'\nORDER BY \"mon\" ASC"
+ },
+ "top_n_per_group_qualify": {
+  "refused": false,
+  "sql": "SELECT \"region\", \"id\", \"amount\"\nFROM (\n    SELECT\n      \"region\" AS \"region\",\n      \"id\" AS \"id\",\n      \"amount\" AS \"amount\",\n      row_number() OVER (PARTITION BY \"region\" ORDER BY \"amount\" DESC, \"id\" ASC) AS \"__q1\"\n    FROM \"sbc_sales\"\n) AS \"q\"\nWHERE \"__q1\" <= 2\nORDER BY \"region\" ASC, \"amount\" DESC, \"id\" ASC"
+ },
+ "period_over_period_lag": {
+  "refused": false,
+  "sql": "SELECT\n  \"region\",\n  \"mon\",\n  \"amount\",\n  lag(\"amount\") OVER (PARTITION BY \"region\" ORDER BY \"mon\" ASC) AS \"previous\"\nFROM \"sbc_sales\"\nORDER BY \"region\" ASC, \"mon\" ASC"
+ },
+ "ntile_buckets": {
+  "refused": false,
+  "sql": "SELECT\n  \"id\",\n  \"amount\",\n  ntile(3) OVER (ORDER BY \"amount\" DESC, \"id\" ASC) AS \"bucket\"\nFROM \"sbc_sales\"\nORDER BY \"id\" ASC"
+ },
+ "percent_of_total": {
+  "refused": false,
+  "sql": "SELECT\n  \"id\",\n  ROUND((((1.0e0 * CAST(\"amount\" AS DOUBLE PRECISION)) / sum(\"amount\") OVER ()) * 100), 2) AS \"pct\"\nFROM \"sbc_sales\"\nORDER BY \"id\" ASC"
+ },
+ "recursive_org_tree": {
+  "refused": false,
+  "sql": "WITH RECURSIVE\n  \"tree\" (\"id\", \"depth\") AS (\n    SELECT\n      \"id\",\n      0\n    FROM \"sbc_staff\"\n    WHERE \"manager_id\" IS NULL\n    UNION ALL\n    SELECT\n      \"s\".\"id\",\n      (\"tree\".\"depth\" + 1)\n    FROM \"sbc_staff\" AS \"s\"\n      JOIN \"tree\" ON \"s\".\"manager_id\" = \"tree\".\"id\"\n  )\nSELECT\n  \"id\",\n  \"depth\"\nFROM \"tree\"\nORDER BY \"id\" ASC"
+ },
+ "recursive_date_series": {
+  "refused": false,
+  "sql": "WITH RECURSIVE\n  \"days\" (\"d\") AS (\n    SELECT\n      CAST('2026-01-01' AS DATE)\n    FROM \"sbc_staff\"\n    WHERE \"id\" = 1\n    UNION ALL\n    SELECT\n      DATEADD(1 DAY TO \"d\")\n    FROM \"days\"\n    WHERE \"d\" < CAST('2026-01-05' AS DATE)\n  )\nSELECT\n  \"d\"\nFROM \"days\"\nORDER BY \"d\" ASC"
+ },
+ "rank_and_dense_rank_ties": {
+  "refused": false,
+  "sql": "SELECT\n  \"id\",\n  \"amount\",\n  rank() OVER (ORDER BY \"amount\" DESC) AS \"r\",\n  dense_rank() OVER (ORDER BY \"amount\" DESC) AS \"dr\"\nFROM \"sbc_sales\"\nORDER BY \"id\" ASC"
+ },
+ "cumulative_distribution": {
+  "refused": false,
+  "sql": "SELECT\n  \"id\",\n  ROUND(percent_rank() OVER (ORDER BY \"amount\" ASC), 4) AS \"pr\",\n  ROUND(cume_dist() OVER (ORDER BY \"amount\" ASC), 4) AS \"cd\"\nFROM \"sbc_sales\"\nORDER BY \"id\" ASC"
+ },
+ "first_and_last_value_whole_partition": {
+  "refused": false,
+  "sql": "SELECT\n  \"id\",\n  \"region\",\n  first_value(\"amount\") OVER (PARTITION BY \"region\" ORDER BY \"mon\" ASC) AS \"first\",\n  last_value(\"amount\") OVER (PARTITION BY \"region\" ORDER BY \"mon\" ASC ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING) AS \"last\"\nFROM \"sbc_sales\"\nORDER BY \"id\" ASC"
+ },
+ "lead_next_period": {
+  "refused": false,
+  "sql": "SELECT\n  \"id\",\n  lead(\"amount\", 1) OVER (PARTITION BY \"region\" ORDER BY \"mon\" ASC) AS \"next\"\nFROM \"sbc_sales\"\nORDER BY \"id\" ASC"
+ },
+ "named_window_shared": {
+  "refused": false,
+  "sql": "SELECT\n  \"id\",\n  row_number() OVER \"w\" AS \"n\",\n  sum(\"amount\") OVER \"w\" AS \"running\"\nFROM \"sbc_sales\"\nWINDOW \"w\" AS (PARTITION BY \"region\" ORDER BY \"mon\" ASC)\nORDER BY \"id\" ASC"
+ },
+ "window_over_aggregate": {
+  "refused": false,
+  "sql": "SELECT\n  \"region\",\n  sum(\"amount\") AS \"total\",\n  rank() OVER (ORDER BY sum(\"amount\") DESC) AS \"place\"\nFROM \"sbc_sales\"\nGROUP BY \"region\"\nORDER BY \"region\" ASC"
+ },
+ "cte_chain": {
+  "refused": false,
+  "sql": "WITH\n  \"per_region\" AS (\n    SELECT\n      \"region\",\n      sum(\"amount\") AS \"total\"\n    FROM \"sbc_sales\"\n    GROUP BY \"region\"\n  ),\n  \"big\" AS (\n    SELECT\n      \"region\",\n      \"total\"\n    FROM \"per_region\"\n    WHERE \"total\" > 300\n  )\nSELECT\n  \"region\",\n  \"total\"\nFROM \"big\"\nORDER BY \"region\" ASC"
+ },
+ "cte_joined_to_table": {
+  "refused": false,
+  "sql": "WITH\n  \"totals\" AS (\n    SELECT\n      \"customer_id\",\n      sum(\"amount\") AS \"total\"\n    FROM \"sbc_orders\"\n    GROUP BY \"customer_id\"\n  )\nSELECT\n  \"c\".\"name\",\n  \"t\".\"total\"\nFROM \"sbc_customers\" AS \"c\"\n  LEFT JOIN \"totals\" AS \"t\" ON \"t\".\"customer_id\" = \"c\".\"id\"\nORDER BY \"c\".\"id\" ASC"
+ },
+ "derived_table": {
+  "refused": false,
+  "sql": "SELECT\n  \"d\".\"region\",\n  \"d\".\"total\"\nFROM (\n    SELECT\n      \"region\" AS \"region\",\n      sum(\"amount\") AS \"total\"\n    FROM \"sbc_sales\"\n    GROUP BY \"region\"\n) AS \"d\"\nWHERE \"d\".\"total\" >= 300\nORDER BY \"d\".\"region\" ASC"
+ },
+ "scalar_subquery": {
+  "refused": false,
+  "sql": "SELECT\n  \"id\",\n  (SELECT\n  max(\"amount\")\nFROM \"sbc_sales\") AS \"top\"\nFROM \"sbc_staff\"\nWHERE \"id\" = 1"
+ },
+ "exists_filter": {
+  "refused": false,
+  "sql": "SELECT\n  \"c\".\"id\"\nFROM \"sbc_customers\" AS \"c\"\nWHERE EXISTS (SELECT\n  1\nFROM \"sbc_orders\" AS \"o\"\nWHERE \"o\".\"customer_id\" = \"c\".\"id\")\nORDER BY \"id\" ASC"
+ },
+ "in_subquery": {
+  "refused": false,
+  "sql": "SELECT\n  \"id\"\nFROM \"sbc_customers\"\nWHERE \"id\" IN (SELECT\n  \"customer_id\"\nFROM \"sbc_orders\")\nORDER BY \"id\" ASC"
+ },
+ "case_when_buckets": {
+  "refused": false,
+  "sql": "SELECT\n  \"id\",\n  CASE WHEN \"amount\" >= 150 THEN CAST('high' AS VARCHAR(4)) WHEN \"amount\" >= 80 THEN CAST('mid' AS VARCHAR(4)) ELSE CAST('low' AS VARCHAR(4)) END AS \"band\"\nFROM \"sbc_sales\"\nORDER BY \"id\" ASC"
+ },
+ "coalesce_and_nullif": {
+  "refused": false,
+  "sql": "SELECT\n  \"id\",\n  COALESCE(\"region\", 'none') AS \"region\",\n  NULLIF(\"region\", 'north') AS \"not_north\"\nFROM \"sbc_customers\"\nORDER BY \"id\" ASC"
+ },
+ "concatenation": {
+  "refused": false,
+  "sql": "SELECT\n  \"id\",\n  (\"product\" || '-' || \"region\") AS \"tag\"\nFROM \"sbc_sales\"\nWHERE \"id\" <= 3\nORDER BY \"id\" ASC"
+ },
+ "cast_and_arithmetic_division": {
+  "refused": false,
+  "sql": "SELECT\n  \"id\",\n  ROUND(((1.0e0 * \"amount\") / 7), 3) AS \"q\",\n  CAST(\"amount\" AS VARCHAR(4000)) AS \"as_text\"\nFROM \"sbc_sales\"\nWHERE \"id\" <= 3\nORDER BY \"id\" ASC"
+ },
+ "union_and_except_sets": {
+  "refused": true,
+  "sql": "EXCEPT is not available here: Firebird has only UNION: no INTERSECT or EXCEPT."
+ },
+ "intersect_sets": {
+  "refused": true,
+  "sql": "INTERSECT is not available here: Firebird has only UNION: no INTERSECT or EXCEPT."
+ },
+ "having_filter": {
+  "refused": false,
+  "sql": "SELECT\n  \"region\",\n  sum(\"amount\") AS \"total\"\nFROM \"sbc_sales\"\nGROUP BY \"region\"\nHAVING sum(\"amount\") > 350\nORDER BY \"region\" ASC"
+ },
+ "rollup_subtotals": {
+  "refused": true,
+  "sql": "GROUP BY ROLLUP is not available here: Firebird has no GROUP BY ROLLUP."
+ },
+ "count_distinct": {
+  "refused": false,
+  "sql": "SELECT\n  \"region\",\n  count(DISTINCT \"product\") AS \"products\"\nFROM \"sbc_sales\"\nGROUP BY \"region\"\nORDER BY \"region\" ASC"
+ },
+ "filtered_aggregate": {
+  "refused": false,
+  "sql": "SELECT\n  \"region\",\n  sum(\"amount\") FILTER (WHERE \"mon\" > 2) AS \"late\"\nFROM \"sbc_sales\"\nGROUP BY \"region\"\nORDER BY \"region\" ASC"
+ },
+ "between_and_like": {
+  "refused": false,
+  "sql": "SELECT\n  \"id\"\nFROM \"sbc_sales\"\nWHERE (\"mon\" BETWEEN 2 AND 3 AND \"product\" LIKE 'p%')\nORDER BY \"id\" ASC"
+ },
+ "bound_parameters": {
+  "refused": false,
+  "sql": "SELECT\n  \"id\"\nFROM \"sbc_sales\"\nWHERE (\"region\" = ? AND \"amount\" > ?)\nORDER BY \"id\" ASC"
+ },
+ "percent_in_text_with_parameter": {
+  "refused": false,
+  "sql": "SELECT\n  \"id\"\nFROM \"sbc_sales\"\nWHERE \"product\" LIKE ?\nORDER BY \"id\" ASC"
+ },
+ "nulls_last_ordering": {
+  "refused": false,
+  "sql": "SELECT\n  \"id\",\n  \"region\"\nFROM \"sbc_customers\"\nORDER BY \"region\" ASC NULLS LAST, \"id\" ASC"
+ },
+ "limit_offset_paging": {
+  "refused": false,
+  "sql": "SELECT\n  \"id\"\nFROM \"sbc_sales\"\nORDER BY \"id\" ASC\nOFFSET 4 ROWS\nFETCH FIRST 3 ROWS ONLY"
+ },
+ "group_by_expression": {
+  "refused": false,
+  "sql": "SELECT\n  CASE WHEN \"mon\" <= 2 THEN CAST('H1' AS VARCHAR(2)) ELSE CAST('H2' AS VARCHAR(2)) END AS \"half\",\n  sum(\"amount\") AS \"total\"\nFROM \"sbc_sales\"\nGROUP BY CASE WHEN \"mon\" <= 2 THEN CAST('H1' AS VARCHAR(2)) ELSE CAST('H2' AS VARCHAR(2)) END\nORDER BY \"half\" ASC"
+ },
+ "cte_inside_derived_table": {
+  "refused": false,
+  "sql": "SELECT\n  \"d\".\"region\",\n  \"d\".\"amount\"\nFROM (\n    WITH\n      \"c\" AS (\n        SELECT\n          \"region\" AS \"region\",\n          \"amount\" AS \"amount\"\n        FROM \"sbc_sales\"\n      )\n    SELECT\n      \"region\",\n      \"amount\"\n    FROM \"c\"\n    WHERE \"amount\" > 150\n) AS \"d\"\nORDER BY \"d\".\"region\" ASC"
+ }
+}

@@ -27,6 +27,7 @@ from ..relational_admin import (
 )
 from ..embedded_route import contained_database, sqlite_arguments
 from .. import browse_builders
+from ...sdk import sql_dialects
 
 
 def _declared_version_range():
@@ -347,6 +348,7 @@ class SQLiteProvider(NativeEditorProvider, ActualEnginePilotProvider):
     # Browse data (owner direction 2026-11-06).
     _browse_text = browse_builders.sqlite
     _sql_builder_names = browse_builders.sqlite_names
+    _sql_builder_dialect = sql_dialects.SQLITE
 
     def read_visual_admin_rows(self, request):
         execution = request.get('_row_read_execution') if isinstance(request, dict) else None

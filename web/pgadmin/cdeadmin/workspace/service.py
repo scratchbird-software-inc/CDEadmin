@@ -2909,6 +2909,7 @@ class ProviderWorkspaceService:
         from ..sdk.sql_builder import (
             build,
             build_stage_preview,
+            build_with_params,
             relations,
             resolve_options,
         )
@@ -2918,7 +2919,8 @@ class ProviderWorkspaceService:
         op = request.get('operation')
         allowed_by_op = {
             'options': {'operation', 'model', 'database_target_id'},
-            'source': {'operation', 'model', 'database_target_id'},
+            'source': {'operation', 'model', 'values', 'database_target_id'},
+            'parse': {'operation', 'sql', 'database_target_id'},
             'ddn': {
                 'operation',
                 'model',
@@ -2951,9 +2953,23 @@ class ProviderWorkspaceService:
             names = provider.sql_builder_names()
         except Exception as exc:
             raise ProviderWorkspaceError(str(exc)) from None
+        if op == 'parse':
+            # SQL text to the model (SQ-14): what it cannot read is reported
+            # with a fidelity of 'none', never guessed.
+            from ..sdk.sql_parser import parse
+            return parse(request.get('sql'))
         if op == 'source':
             # SqlBuilderError reaches the user: the workspace route returns
             # its text (the option and why), unlike other workspace errors.
+            if request.get('values') is not None:
+                if not isinstance(request['values'], dict):
+                    raise ProviderWorkspaceError(
+                        'SQL builder request is invalid')
+                source, bound = build_with_params(
+                    request.get('model'), names, available,
+                    provider.sql_builder_dialect(), request['values'])
+                return {'source': source, 'parameters': bound,
+                        'language_profile': provider.profile.language_profile}
             source = build(request.get('model'), names, available,
                            provider.sql_builder_dialect())
             return {'source': source,

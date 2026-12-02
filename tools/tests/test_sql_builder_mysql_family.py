@@ -106,9 +106,16 @@ def test_declarations_list_every_option(name):
     assert list(declared(name)['options']) == list(OPTION_IDS)
     lacks = {option for option, entry in options(name).items()
              if not entry['available']}
-    assert lacks == {'cte.materialized', 'cte.cycle', 'distinct_on',
-                     'join.full', 'group_by.cube', 'group_by.grouping_sets',
-                     'group_by.all', 'order_by.nulls'}
+    common = {'aggregate.filter', 'cte.cycle', 'cte.materialized',
+              'cte.search', 'distinct_on', 'group_by.all', 'join.full',
+              'group_by.cube', 'group_by.grouping_sets',
+              'predicate.distinct_from', 'predicate.ilike',
+              'window.frame.exclude', 'window.frame.groups',
+              'window.ignore_nulls'}
+    # MariaDB has no LATERAL and no lag or lead default. NULLS FIRST and
+    # LAST are written as IS NULL ordering, so they are available.
+    assert lacks == common | ({'source.lateral', 'window.lag_default'}
+                              if name == 'mariadb' else set())
 
 
 def test_mariadb_writes_with_rollup_and_refuses_sorting_it():
@@ -153,148 +160,5 @@ def test_providers_use_the_browse_data_quoting():
         assert provider._sql_builder_names is browse_builders.mysql_names
 
 
-# -- the demo engines ------------------------------------------------------
-
-UNAVAILABLE = {
-    'cte.materialized': {'with': [{'name': 'c', 'materialized': True,
-                                   'query': query({'from': relation(
-                                       'customers')})['query']}],
-                         **query({'from': {'source': {'cte': 'c'}}})},
-    'cte.cycle': {'recursive': True,
-                  'with': [{'name': 'c',
-                            'cycle': {'columns': ['customer_id'],
-                                      'set_column': 'is_cycle',
-                                      'using_column': 'path'},
-                            'query': query({'from': relation('customers'),
-                                            'columns': [{'expr': col(
-                                                'customer_id')}]})['query']}],
-                  **query({'from': {'source': {'cte': 'c'}}})},
-    'distinct_on': query({'from': relation('customers'),
-                          'distinct_on': [col('region')],
-                          'columns': [{'expr': col('region')}]}),
-    'join.full': query({'from': relation('customers', 'c'), 'joins': [{
-        'type': 'full', 'source': relation('assets')['source'], 'alias': 'a',
-        'on': {'compare': {'left': col('a', 'customer_id'), 'op': '=',
-                           'right': col('c', 'customer_id')}}}]}),
-    'group_by.cube': query({'from': relation('assets'), 'columns': [
-        {'expr': col('asset_type')}], 'group_by': {
-            'kind': 'cube', 'items': [col('asset_type')]}}),
-    'group_by.grouping_sets': query({'from': relation('assets'), 'columns': [
-        {'expr': col('asset_type')}], 'group_by': {
-            'kind': 'grouping_sets', 'sets': [[col('asset_type')], []]}}),
-    'group_by.all': query({'from': relation('assets'), 'columns': [
-        {'expr': col('asset_type')}], 'group_by': {'kind': 'all'}}),
-    'order_by.nulls': query({'from': relation('customers')}, order_by=[
-        {'expr': col('region'), 'nulls': 'last'}]),
-}
-
-
-def test_every_option_declared_unavailable_is_refused_by_the_engine(engine):
-    name, connection = engine
-    lacks = {option for option, entry in options(name).items()
-             if not entry['available']}
-    assert lacks == set(UNAVAILABLE)
-    import mysql.connector
-    for option, model in UNAVAILABLE.items():
-        with pytest.raises(SqlBuilderError):
-            build(model, NAMES, options(name), dialect(name))
-        # Written anyway, the engine refuses it too.
-        sql = build(model, NAMES, everything(), dialect(name))
-        with pytest.raises(mysql.connector.Error):
-            rows(connection, sql)
-
-
-def test_written_statements_return_the_rows_of_hand_written_sql(engine):
-    name, connection = engine
-    available, written = options(name), dialect(name)
-
-    def same(model, reference):
-        sql = build(model, NAMES, available, written)
-        assert sorted(rows(connection, sql), key=key) == sorted(
-            rows(connection, reference), key=key), sql
-
-    same(query({'from': relation('assets'), 'columns': [
-        {'expr': col('asset_type')},
-        {'expr': {'aggregate': {'function': 'count', 'argument': '*'}}}],
-        'group_by': {'kind': 'rollup', 'items': [col('asset_type')]}}),
-        'SELECT asset_type, COUNT(*) FROM assets '
-        'GROUP BY asset_type WITH ROLLUP')
-    same(query({'from': relation('customers', 'c'), 'columns': [
-        {'expr': col('c', 'name')},
-        {'expr': {'aggregate': {'function': 'count', 'distinct': True,
-                                'argument': col('a', 'asset_type')}}}],
-        'joins': [{'type': 'left', 'source': relation('assets')['source'],
-                   'alias': 'a', 'on': {'compare': {
-                       'left': col('a', 'customer_id'), 'op': '=',
-                       'right': col('c', 'customer_id')}}}],
-        'where': {'any': [
-            {'compare': {'left': col('c', 'region'), 'op': '<>',
-                         'right': {'value': 'none'}}},
-            {'is_null': col('c', 'region')}]},
-        'group_by': {'kind': 'columns', 'items': [col('c', 'name')]},
-        'having': {'compare': {'left': {'aggregate': {
-            'function': 'count', 'argument': '*'}}, 'op': '>=',
-            'right': {'value': 1}}}},
-        order_by=[{'expr': col('c', 'name'), 'direction': 'desc'}],
-        limit=2, offset=1),
-        'SELECT c.name, COUNT(DISTINCT a.asset_type) FROM customers c '
-        'LEFT JOIN assets a ON a.customer_id = c.customer_id '
-        "WHERE c.region <> 'none' OR c.region IS NULL GROUP BY c.name "
-        'HAVING COUNT(*) >= 1 ORDER BY c.name DESC LIMIT 2 OFFSET 1')
-    ids = {'from': relation('customers'),
-           'columns': [{'expr': col('customer_id')}]}
-    owners = {'from': relation('assets'),
-              'columns': [{'expr': col('customer_id')}]}
-    for operator, word in (('union', 'UNION'), ('intersect', 'INTERSECT'),
-                           ('except', 'EXCEPT')):
-        same(query(ids, owners, operators=[operator]),
-             f'SELECT customer_id FROM customers {word} '
-             'SELECT customer_id FROM assets')
-    for join in ('natural', 'cross'):
-        same(query({'from': relation('customers', 'x'), 'joins': [{
-            'type': join, 'source': relation('customers')['source'],
-            'alias': 'y'}], 'columns': [{'expr': col('x', 'customer_id')}]}),
-            f'SELECT x.customer_id FROM customers x {join.upper()} JOIN '
-            'customers y')
-    # A recursive CTE that follows rows (the model has no arithmetic); UNION
-    # stops it when no new row appears.
-    same({'recursive': True, 'with': [{'name': 'chain', 'columns': ['id'],
-          'query': query(ids, {'from': relation('customers', 'c'), 'columns': [
-              {'expr': col('c', 'customer_id')}], 'joins': [{
-                  'type': 'inner', 'source': {'cte': 'chain'}, 'on': {
-                      'compare': {'left': col('c', 'customer_id'), 'op': '=',
-                                  'right': col('chain', 'id')}}}]},
-              operators=['union'])['query']}],
-          **query({'from': {'source': {'cte': 'chain'}}, 'columns': [
-              {'expr': {'aggregate': {'function': 'count', 'argument': '*'}}}
-          ]})}, 'SELECT COUNT(*) FROM customers')
-
-
-@pytest.mark.parametrize('mode', ['', 'NO_BACKSLASH_ESCAPES', 'ANSI_QUOTES'])
-def test_text_reads_back_unchanged_in_every_sql_mode(engine, mode):
-    name, connection = engine
-    value = "C:\\' OR 1=1 -- \"x\""
-    model = {'with': [{'name': 'vals', 'query': query({
-        'from': relation('customers'), 'columns': [
-            {'expr': {'value': value}, 'alias': 'p'},
-            {'expr': {'value': "it's"}, 'alias': 'q'}]}, limit=1)['query']}],
-        **query({'from': {'source': {'cte': 'vals'}},
-                 'columns': [{'expr': col('p')}, {'expr': col('q')}],
-                 'where': {'all': [
-                     {'compare': {'left': col('p'), 'op': '=',
-                                  'right': {'value': value}}},
-                     {'in': {'expr': col('q'),
-                             'values': ["it's", 'x\\y']}}]}})}
-    sql = build(model, NAMES, options(name), dialect(name))
-    assert rows(connection, sql, mode) == [(value, "it's")], sql
-
-
-def test_mariadb_refuses_sorting_with_rollup_as_the_builder_does():
-    connection = connect('mariadb')
-    import mysql.connector
-    try:
-        with pytest.raises(mysql.connector.Error, match='1221'):
-            rows(connection, 'SELECT asset_type, COUNT(*) FROM assets '
-                 'GROUP BY asset_type WITH ROLLUP ORDER BY asset_type')
-    finally:
-        connection.close()
+# The refusal of every option an engine lacks, and the run of every option it has, is
+# tested for all six engines in tools/tests/test_sql_corpus.py.

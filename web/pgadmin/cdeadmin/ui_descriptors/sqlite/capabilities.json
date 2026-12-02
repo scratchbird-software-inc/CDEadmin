@@ -346,7 +346,7 @@
     }
   ],
   "sql_builder": {
-    "verified": "2026-11-08: each option run on the tracked SQLite 3.35.0 and 3.45.1 runtimes; 3.35.0 refuses RIGHT and FULL joins, both refuse DISTINCT ON and ROLLUP.",
+    "verified": "2026-12-02: each option run on sqlite 3.53.0 by tools/sql_probes.py; other versions were not run. Earlier runs: 2026-11-08: each option run on the tracked SQLite 3.35.0 and 3.45.1 runtimes; 3.35.0 refuses RIGHT and FULL joins, both refuse DISTINCT ON and ROLLUP.",
     "relation_kinds": [
       "table",
       "view",
@@ -468,6 +468,86 @@
         "available": true
       },
       "set.except": {
+        "available": true
+      },
+      "set.intersect_all": {
+        "available": false,
+        "reason": "SQLite has no INTERSECT ALL."
+      },
+      "set.except_all": {
+        "available": false,
+        "reason": "SQLite has no EXCEPT ALL."
+      },
+      "set.parenthesised": {
+        "available": false,
+        "reason": "SQLite has no Parenthesised set operands."
+      },
+      "cte.search": {
+        "available": false,
+        "reason": "SQLite has no Recursive CTE ordering (SEARCH)."
+      },
+      "cte.derived": {
+        "available": true
+      },
+      "source.derived": {
+        "available": true
+      },
+      "source.values": {
+        "available": false,
+        "reason": "SQLite has no VALUES lists."
+      },
+      "source.lateral": {
+        "available": false,
+        "reason": "SQLite has no LATERAL derived tables."
+      },
+      "function": {
+        "available": true
+      },
+      "cast": {
+        "available": true
+      },
+      "subquery": {
+        "available": true
+      },
+      "predicate.ilike": {
+        "available": false,
+        "reason": "SQLite has no Case-insensitive LIKE (ILIKE)."
+      },
+      "predicate.distinct_from": {
+        "available": true
+      },
+      "aggregate.filter": {
+        "available": true
+      },
+      "window.value": {
+        "available": true
+      },
+      "window.lag_default": {
+        "available": true
+      },
+      "window.rank_extra": {
+        "available": true
+      },
+      "window.frame": {
+        "available": true
+      },
+      "window.frame.range": {
+        "available": true
+      },
+      "window.frame.groups": {
+        "available": true
+      },
+      "window.frame.exclude": {
+        "available": true
+      },
+      "window.ignore_nulls": {
+        "available": false,
+        "reason": "SQLite has no IGNORE NULLS."
+      },
+      "window.named": {
+        "available": true
+      },
+      "qualify": {
         "available": true
       }
     }

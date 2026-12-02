@@ -34,6 +34,7 @@ from .administration import MySQLAdministration, HANDLERS
 from .mariadb_administration import MariaDBAdministration
 from . import surface_row_read, surface_xa
 from .. import browse_builders
+from ...sdk import sql_dialects
 
 
 MYSQL_PROFILE = PilotProfile(
@@ -1936,7 +1937,7 @@ class MySQLPilotProvider(NativeEditorProvider, ActualEnginePilotProvider):
     # SQL builder (owner direction 2026-11-08: MySQL and MariaDB next).
     # MySQL 9.7.0 accepts the standard GROUP BY ROLLUP (...) form.
     _sql_builder_names = browse_builders.mysql_names
-    _sql_builder_dialect = {'text': 'mysql'}
+    _sql_builder_dialect = {'text': 'mysql', **sql_dialects.MYSQL}
     def __init__(self, context, permissions, client):
         super().__init__(context, permissions, client, MYSQL_PROFILE)
 
@@ -2110,6 +2111,7 @@ class MariaDBPilotProvider(NativeEditorProvider, ActualEnginePilotProvider):
     # (error 1221).
     _sql_builder_names = browse_builders.mysql_names
     _sql_builder_dialect = {
+        **sql_dialects.MARIADB,
         'text': 'mysql', 'rollup': 'with_rollup',
         'rollup_order_by': 'MariaDB cannot sort a WITH ROLLUP result with '
                            'ORDER BY.'}
