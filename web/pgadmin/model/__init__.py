@@ -43,7 +43,8 @@ import config
 # 62 (2026-12-01): BI jobs, their saved connections and deprecation records
 # (migration cde_bi_jobs_v1).
 # 65 (2026-12-02): BI job library organisation and sharing (migration cde_bi_jobs_v4).
-SCHEMA_VERSION = 65
+# 66 (2026-12-02): BI job delivery: alerts and subscriptions on a job's displays and dashboards (migration cde_bi_jobs_v5).
+SCHEMA_VERSION = 66
 
 ##########################################################################
 #
@@ -2665,6 +2666,94 @@ class BIJobAccessOverride(db.Model):
         db.Integer, db.ForeignKey(USER_ID, ondelete='SET NULL'),
         nullable=True)
     created_at = db.Column(db.DateTime(), nullable=False)
+
+
+class BIJobDelivery(db.Model):
+    """A threshold alert or a scheduled snapshot subscription on one display or dashboard of a job (AN-DLV-01, AN-DLV-02).
+
+    ``definition`` is the validated JSON (schedule, condition, channels, filters).  ``switch_state`` is the reviewed
+    outward-effect switch (AN-DLV-13): nothing is evaluated for delivery or sent while it is ``off``, and approving a job
+    never turns it on.  Runs happen as the owner (``user_id``) while the application is open, like the cache refresh.
+    """
+    __tablename__ = 'cde_bi_job_delivery'
+    __table_args__ = (
+        db.UniqueConstraint('job_id', 'kind', 'name', name='uq_cde_bi_job_delivery_name'),
+        db.CheckConstraint("kind IN ('alert', 'subscription')", name='ck_cde_bi_job_delivery_kind'),
+        db.CheckConstraint("target_kind IN ('display', 'dashboard')", name='ck_cde_bi_job_delivery_target'),
+        db.CheckConstraint("status IN ('active', 'paused')", name='ck_cde_bi_job_delivery_status'),
+        db.CheckConstraint("breach_state IN ('unknown', 'ok', 'breach')", name='ck_cde_bi_job_delivery_breach'),
+        db.CheckConstraint("switch_state IN ('off', 'on')", name='ck_cde_bi_job_delivery_switch'),
+        db.Index('ix_cde_bi_job_delivery_job', 'job_id'),
+        db.Index('ix_cde_bi_job_delivery_due', 'switch_state', 'status', 'next_run_at'),
+    )
+    id = db.Column(db.String(36), primary_key=True)
+    job_id = db.Column(
+        db.String(36), db.ForeignKey('cde_bi_job.id', ondelete='CASCADE'), nullable=False)
+    user_id = db.Column(
+        db.Integer, db.ForeignKey(USER_ID, ondelete='CASCADE'), nullable=False)
+    endpoint_id = db.Column(
+        db.String(36), db.ForeignKey(ENDPOINT_ID, ondelete='SET NULL'), nullable=True)
+    kind = db.Column(db.String(16), nullable=False)
+    name = db.Column(db.String(256), nullable=False)
+    target_kind = db.Column(db.String(16), nullable=False)
+    target_name = db.Column(db.String(256), nullable=False)
+    status = db.Column(db.String(16), nullable=False, default='active')
+    pause_reason = db.Column(db.String(48), nullable=True)
+    paused_at = db.Column(db.DateTime(), nullable=True)
+    muted_until = db.Column(db.DateTime(), nullable=True)
+    breach_state = db.Column(db.String(16), nullable=False, default='unknown')
+    pending_notify = db.Column(db.Boolean(), nullable=False, default=False)
+    last_value = db.Column(db.Text(), nullable=True)
+    last_evaluated_at = db.Column(db.DateTime(), nullable=True)
+    last_fired_at = db.Column(db.DateTime(), nullable=True)
+    consecutive_failures = db.Column(db.Integer, nullable=False, default=0)
+    schedule_anchor = db.Column(db.DateTime(), nullable=False)
+    next_run_at = db.Column(db.DateTime(), nullable=True)
+    switch_state = db.Column(db.String(8), nullable=False, default='off')
+    switched_by = db.Column(db.Integer, nullable=True)
+    switched_at = db.Column(db.DateTime(), nullable=True)
+    revision = db.Column(db.Integer, nullable=False, default=1)
+    definition = db.Column(db.Text(), nullable=False)
+    created_at = db.Column(db.DateTime(), nullable=False)
+    updated_at = db.Column(db.DateTime(), nullable=False)
+
+
+class BIJobDeliveryEvent(db.Model):
+    """One evaluation or send of a delivery: what happened, and the state of each channel."""
+    __tablename__ = 'cde_bi_job_delivery_event'
+    __table_args__ = (db.Index('ix_cde_bi_job_delivery_event', 'delivery_id', 'created_at'),)
+    id = db.Column(db.String(36), primary_key=True)
+    delivery_id = db.Column(
+        db.String(36), db.ForeignKey('cde_bi_job_delivery.id', ondelete='CASCADE'), nullable=False)
+    trigger = db.Column(db.String(16), nullable=False)
+    outcome = db.Column(db.String(24), nullable=False)
+    fired = db.Column(db.Boolean(), nullable=False, default=False)
+    suppressed = db.Column(db.String(24), nullable=True)
+    job_version = db.Column(db.Integer, nullable=True)
+    value = db.Column(db.Text(), nullable=True)
+    deliveries = db.Column(db.Text(), nullable=False, default='[]')
+    error_class = db.Column(db.String(64), nullable=True)
+    error_message = db.Column(db.String(300), nullable=True)
+    created_at = db.Column(db.DateTime(), nullable=False)
+
+
+class BIJobNotification(db.Model):
+    """An in-app notification of one user from a delivery (AN-DLV-07); the shell badge counts the unread ones."""
+    __tablename__ = 'cde_bi_job_notification'
+    __table_args__ = (db.Index('ix_cde_bi_job_notification_user', 'user_id', 'read_at'),)
+    id = db.Column(db.String(36), primary_key=True)
+    user_id = db.Column(
+        db.Integer, db.ForeignKey(USER_ID, ondelete='CASCADE'), nullable=False)
+    job_id = db.Column(
+        db.String(36), db.ForeignKey('cde_bi_job.id', ondelete='CASCADE'), nullable=False)
+    delivery_id = db.Column(
+        db.String(36), db.ForeignKey('cde_bi_job_delivery.id', ondelete='CASCADE'), nullable=False)
+    kind = db.Column(db.String(16), nullable=False)
+    title = db.Column(db.String(256), nullable=False)
+    body = db.Column(db.Text(), nullable=False)
+    data = db.Column(db.Text(), nullable=False, default='{}')
+    created_at = db.Column(db.DateTime(), nullable=False)
+    read_at = db.Column(db.DateTime(), nullable=True)
 
 
 class BIJobDeprecation(db.Model):

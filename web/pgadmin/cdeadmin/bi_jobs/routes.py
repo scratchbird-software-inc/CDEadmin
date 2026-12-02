@@ -50,6 +50,33 @@ def store_for_app(app) -> LocalBiStore:
     return store
 
 
+def project_level_for(app):
+    """``(project key, user id) -> that user's access level to the project`` (viewer, editor, manager, owner) or None, for any user."""
+    def level(project_key, user_id):
+        from pgadmin.model import User
+        from pgadmin.cdeadmin.workspace.assets import service_for_app as assets_for_app
+        user = User.query.filter_by(id=user_id).first()
+        if user is None:
+            return None
+        _, found = assets_for_app(app).repository.accessible_project(user.id, tuple(role.id for role in user.roles), project_key)
+        return found
+    return level
+
+
+def delivery_for_app(app, session):
+    """The delivery service of this application, over ``session``: its profiles and webhook hosts come from the application configuration."""
+    from pgadmin.cdeadmin.report_delivery import APP_EXTENSION_KEY as DELIVERY_KEY
+    from ..bi.webhook import WebhookChannel
+    from .access import SessionDirectory
+    from .delivery import JobDeliveryService
+    from .runner import owner_reader
+    jobs = BIJobService(session, project_access_for=project_level_for(app))
+    webhook = WebhookChannel(app.config.get('CDEADMIN_BI_WEBHOOK_HOSTS', {}), timeout=app.config.get('CDEADMIN_BI_WEBHOOK_TIMEOUT', 5))
+    return JobDeliveryService(
+        session, jobs, jobs.access, SessionDirectory(session), lambda user_id: owner_reader(app, user_id, CacheEngine(store_for_app(app))),
+        delivery=app.extensions.get(DELIVERY_KEY), webhook=webhook, external=app.config.get('CDEADMIN_BI_EXTERNAL_RECIPIENTS', {}))
+
+
 def init_app(app) -> None:
     """Register the blueprint (idempotent).  The local BI database is opened on first use."""
     from flask import Blueprint, current_app, jsonify, request
@@ -66,7 +93,8 @@ def init_app(app) -> None:
     def service() -> BIJobService:
         from pgadmin.model import db
         svc = BIJobService(db.session, purge_cache=lambda job_id, ds: _purge(job_id, ds),
-                           git_root=os.path.join(os.path.dirname(local_store_path(current_app)), 'git'), project_access=project_access)
+                           git_root=os.path.join(os.path.dirname(local_store_path(current_app)), 'git'), project_access=project_access,
+                           project_access_for=project_level_for(current_app))
         return svc
 
     def library() -> BIJobLibrary:
@@ -77,13 +105,8 @@ def init_app(app) -> None:
 
         A cache holds rows pulled with someone's credentials.  The owner's are the owner's alone (AN-SHR-09, owner decision
         2026-12-02): anyone else reads and refreshes a private copy of their own, keyed by user, and never a shared one."""
-        job = service().get(uid(), job_id)
-        if job.get('is_owner', True):
-            return job
-        scoped = dict(job, job_id=f"{job['job_id']}~u{uid()}")
-        scoped['datasources'] = [dict(d, cache=dict(d['cache'], share='private')) if isinstance(d.get('cache'), dict) else d
-                                 for d in job['datasources']]
-        return scoped
+        from .runner import scoped_job
+        return scoped_job(service().get(uid(), job_id), uid())
 
     def project_access(project_key):
         """The signed-in user's access level to a project (viewer, editor, manager, owner), or None."""
@@ -220,12 +243,10 @@ def init_app(app) -> None:
             ttl = (display.get('result_policy') or {}).get('cache_ttl', DEFAULT_TTL)
 
             def compute():
-                ds = datasource(j, display['datasources'][0])
-                data = read_rows(j, ds, display.get('row_limit', MAX_ROWS))
-                data = dict(data, **dict(zip(('columns', 'rows'), apply_result_policy(display.get('result_policy'), data['columns'], data['rows']))))   # redaction first: a filter on a hidden column is ignored
-                filtered = apply_filters(chosen if isinstance(chosen, dict) else {}, data['columns'], data['rows'])
-                filtered = apply_date_grain(display, data['columns'], filtered)
-                columns, rows = aggregate_rows(display.get('aggregate'), data['columns'], filtered)
+                from .runner import display_table
+                table = display_table(read_rows, j, display, chosen)
+                columns, rows = table['columns'], table['rows']
+                data = {'stale': table['stale'], 'state': table['state']}
                 ddn_text = viewer_ddn(display, columns, rows)
                 # ScratchRobin draws the document itself, on the host: the scene is laid out and cut into tiles here (robin_scene_engine), so the
                 # browser only paints the tiles it is sent; it never runs the DDN project's example runtime.
@@ -775,6 +796,80 @@ def init_app(app) -> None:
                 return sharing(lambda acc: {'items': acc.audit_trail(uid(), kind, 'bi-jobs', rid)})
         make(kind, base)
 
+    # -- delivery: alerts and subscriptions (docs/ANALYTICS_MODULE.md AN-DLV, phase 6) ----------------------------------------------------------
+    def delivery():
+        from pgadmin.model import db
+        return delivery_for_app(current_app, db.session)
+
+    @route('/deliveries/catalog', methods=['GET'])
+    def delivery_catalog():
+        return respond(lambda: delivery().catalog(uid()))
+
+    @route('/deliveries/schedule-preview', methods=['POST'])
+    def delivery_schedule_preview():
+        return respond(lambda: {'next': delivery().preview_schedule(body().get('schedule'), int(body().get('count') or 5))})
+
+    @route('/deliveries/notifications', methods=['GET'])
+    def delivery_notifications():
+        return respond(lambda: delivery().notifications(uid(), unread_only=request.args.get('unread') == '1', limit=request.args.get('limit', 50, type=int)))
+
+    @route('/deliveries/notifications/read', methods=['POST'])
+    def delivery_notifications_read():
+        return respond(lambda: delivery().mark_read(uid(), body().get('ids')))
+
+    @route('/<job_id>/deliveries', methods=['GET', 'POST'])
+    def job_deliveries(job_id):
+        if request.method == 'GET':
+            return respond(lambda: {'items': delivery().list(uid(), job_id)})
+        return respond(lambda: delivery().create(uid(), job_id, body().get('delivery') or {}))
+
+    @route('/deliveries/<delivery_id>', methods=['GET', 'PUT', 'DELETE'])
+    def delivery_one(delivery_id):
+        if request.method == 'GET':
+            return respond(lambda: delivery().get(uid(), delivery_id))
+        if request.method == 'DELETE':
+            return respond(lambda: delivery().delete(uid(), delivery_id))
+        b = body()
+        return respond(lambda: delivery().update(uid(), delivery_id, b.get('expected_revision'), b.get('delivery') or {}))
+
+    @route('/deliveries/<delivery_id>/switch', methods=['POST'])
+    def delivery_switch(delivery_id):
+        """Turn the outward effect on or off.  A person with manage access only; a caller that declares itself an agent is refused."""
+        b = body()
+        return respond(lambda: delivery().set_switch(uid(), delivery_id, bool(b.get('on')), actor_kind=str(b.get('actor_kind') or 'human')))
+
+    @route('/deliveries/<delivery_id>/test', methods=['POST'])
+    def delivery_test(delivery_id):
+        return respond(lambda: delivery().test(uid(), delivery_id))
+
+    @route('/deliveries/<delivery_id>/run', methods=['POST'])
+    def delivery_run(delivery_id):
+        return respond(lambda: delivery().run_now(uid(), delivery_id))
+
+    @route('/deliveries/<delivery_id>/mute', methods=['POST'])
+    def delivery_mute(delivery_id):
+        return respond(lambda: delivery().mute(uid(), delivery_id, body().get('minutes')))
+
+    @route('/deliveries/<delivery_id>/unmute', methods=['POST'])
+    def delivery_unmute(delivery_id):
+        return respond(lambda: delivery().unmute(uid(), delivery_id))
+
+    @route('/deliveries/<delivery_id>/rearm', methods=['POST'])
+    def delivery_rearm(delivery_id):
+        return respond(lambda: delivery().rearm(uid(), delivery_id))
+
+    @route('/deliveries/<delivery_id>/pause', methods=['POST'])
+    def delivery_pause(delivery_id):
+        return respond(lambda: delivery().pause(uid(), delivery_id))
+
+    @route('/deliveries/<delivery_id>/resume', methods=['POST'])
+    def delivery_resume(delivery_id):
+        return respond(lambda: delivery().resume(uid(), delivery_id))
+
+    @route('/deliveries/<delivery_id>/history', methods=['GET'])
+    def delivery_history(delivery_id):
+        return respond(lambda: {'items': delivery().history(uid(), delivery_id, request.args.get('limit', 50, type=int))})
+
     app.register_blueprint(api)
     if (app.config.get('CDEADMIN_BI_REFRESH_SCHEDULER', not app.config.get('TESTING'))
             and not os.environ.get('CDEADMIN_BI_NO_SCHEDULER')):
@@ -834,7 +929,16 @@ def start_scheduler(app):
         lambda u, j, d, sid: native_events(u, j, d, {'action': 'poll', 'subscription_id': sid}),
         lambda u, j, d, sid: native_events(u, j, d, {'action': 'stop', 'subscription_id': sid}),
         lambda u, j, d: refresh(u, j, d, 'event'), on_error=on_error)
-    scheduler = RefreshScheduler(jobs, status, refresh, tick=15.0, on_error=on_error, also=watcher.run_once)
+    def deliver_due():
+        """Run the alerts and subscriptions that are due, as their owners (docs/ANALYTICS_MODULE.md AN-DLV-05)."""
+        from pgadmin.model import db
+        with app.app_context():
+            delivery_for_app(app, db.session).run_due()
+
+    def tick():
+        watcher.run_once()
+        deliver_due()
+    scheduler = RefreshScheduler(jobs, status, refresh, tick=15.0, on_error=on_error, also=tick)
     app.extensions['cdeadmin_bi_scheduler'] = scheduler
     scheduler.start()
     return scheduler

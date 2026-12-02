@@ -60,6 +60,16 @@ MATRIX = {
     ('GET', '/library/items'): 'self', ('GET', '/library/overview'): 'self', ('GET', '/principals'): 'self',
     ('POST', '/tags/delete'): 'self', ('POST', '/tags/rename'): 'self', ('GET', '/trash'): 'self', ('POST', '/trash/empty'): 'self',
     ('PUT', '/trash/limit'): 'self',
+    # delivery (phase 6): the routes of one job are decided by the level on the job; the routes of one delivery by `delivery-*` below
+    ('GET', '/<job_id>/deliveries'): 'view', ('POST', '/<job_id>/deliveries'): 'edit',
+    ('GET', '/deliveries/catalog'): 'self', ('POST', '/deliveries/schedule-preview'): 'self',
+    ('GET', '/deliveries/notifications'): 'self', ('POST', '/deliveries/notifications/read'): 'self',
+    ('GET', '/deliveries/<delivery_id>'): 'delivery-view', ('GET', '/deliveries/<delivery_id>/history'): 'delivery-view',
+    ('PUT', '/deliveries/<delivery_id>'): 'delivery-edit', ('DELETE', '/deliveries/<delivery_id>'): 'delivery-edit',
+    ('POST', '/deliveries/<delivery_id>/test'): 'delivery-edit', ('POST', '/deliveries/<delivery_id>/run'): 'delivery-edit',
+    ('POST', '/deliveries/<delivery_id>/mute'): 'delivery-edit', ('POST', '/deliveries/<delivery_id>/unmute'): 'delivery-edit',
+    ('POST', '/deliveries/<delivery_id>/rearm'): 'delivery-edit', ('POST', '/deliveries/<delivery_id>/pause'): 'delivery-edit',
+    ('POST', '/deliveries/<delivery_id>/resume'): 'delivery-edit', ('POST', '/deliveries/<delivery_id>/switch'): 'delivery-manage',
 }
 RANK = {'view': 1, 'edit': 2, 'manage': 3}
 
@@ -87,7 +97,7 @@ def world(folder, monkeypatch):
     eng = create_engine(config_store_url(folder / f'cfg-{uuid.uuid4().hex[:8]}.fdb'))
     create_baseline(eng, db.metadata)
     session = Session(eng)
-    seed_baseline(session, schema_version=65, email='a@b.co', password_hash='x')
+    seed_baseline(session, schema_version=66, email='a@b.co', password_hash='x')
     session.commit()
     team = Role(name='team', description='')
     session.add(team)
@@ -114,6 +124,7 @@ def world(folder, monkeypatch):
 
     def with_projects(*a, **k):
         k['project_access'] = lambda ref: project_roles.get((ref, who['id']))
+        k['project_access_for'] = lambda ref, uid: project_roles.get((ref, uid))
         return base(*a, **k)
     monkeypatch.setattr(routes_module, 'BIJobService', with_projects)
     app = Flask('matrix')
@@ -257,3 +268,73 @@ def test_a_connection_of_another_user_is_not_found(world, monkeypatch):
         for server_id in (5, 987654):                      # the owner's server, and one that does not exist
             response = client.post(PREFIX + path, json={'server_id': server_id, 'request': {'operation': 'options'}, 'datasource': {}})
             assert response.status_code == 404 and 'connection not found' in response.get_json()['errormsg'], (path, server_id)
+
+
+DELIVERY_NEED = {'delivery-view': 2, 'delivery-edit': 2, 'delivery-manage': 3}      # the level on the job; the delivery's own creator also passes the first two
+
+
+def test_each_delivery_route_is_allowed_exactly_when_the_level_is_high_enough_and_hides_it_otherwise(world):
+    """Delivery routes (docs/ANALYTICS_MODULE.md AN-DLV): a viewer and a stranger see no delivery that is not theirs (404, like a missing job), an
+    editor may change one, and only a manager switches its outward effect on (403 for an editor)."""
+    app, session, u, who, project_roles, base = world
+    service = base(session)
+    client = app.test_client()
+    principals = {'owner': 3, 'manager': 3, 'editor': 2, 'viewer': 1, 'nobody': 0, 'pviewer': 1, 'peditor': 2, 'pmanager': 3}
+    project_roles.update({('proj', u['pviewer']): 'viewer', ('proj', u['peditor']): 'editor', ('proj', u['pmanager']): 'manager'})
+    job = service.create(u['owner'], name='Deliveries')['job_id']
+    service.set_connections(u['owner'], job, [CONN])
+    service.set_datasource(u['owner'], job, DS)
+    service.set_display(u['owner'], job, {'name': 'Orders', 'chart_type': 'table', 'datasources': ['orders']})
+    session.get(service.Job, job).project_ref = 'proj'
+    session.commit()
+    for name, level in (('manager', 'manage'), ('editor', 'edit'), ('viewer', 'view')):
+        service.access.access.add_grant(u['owner'], 'job', 'bi-jobs', job, 'user', u[name], level)
+    wrong = []
+    for (method, rule), decision in sorted(MATRIX.items()):
+        if decision not in DELIVERY_NEED:
+            continue
+        for name, level in principals.items():
+            who['id'] = u['owner']
+            made = client.post(f'{PREFIX}/{job}/deliveries', json={'delivery': {
+                'kind': 'alert', 'name': f'A{uuid.uuid4().hex[:6]}', 'target': {'kind': 'display', 'name': 'Orders'},
+                'schedule': {'expression': '0 8 * * *', 'timezone': 'UTC'}, 'channels': [{'type': 'in_app', 'recipients': [{'type': 'self'}]}],
+                'condition': {'type': 'results', 'state': 'exist'}}}).get_json()['data']
+            who['id'] = u[name]
+            response = client.open((PREFIX + rule).replace('<delivery_id>', made['id']), method=method,
+                                   json={'on': True, 'minutes': 5, 'expected_revision': 1, 'delivery': {}})
+            message = (response.get_json(silent=True) or {}).get('errormsg', '')
+            hidden = response.status_code == 404 and (message.endswith('delivery not found') or message.endswith('job not found'))
+            forbidden = response.status_code == 403
+            if level == 0 and not hidden:
+                wrong.append((method, rule, name, 'a stranger must see no delivery', response.status_code, message))
+            elif level == 1 and not hidden:
+                wrong.append((method, rule, name, 'a viewer must not see another one\'s delivery', response.status_code, message))
+            elif level >= 2 and level >= DELIVERY_NEED[decision] and (hidden or forbidden):
+                wrong.append((method, rule, name, 'was refused although the level suffices', response.status_code, message))
+            elif level >= 2 and level < DELIVERY_NEED[decision] and not forbidden:
+                wrong.append((method, rule, name, 'an editor must not switch an outward effect on', response.status_code, message))
+            who['id'] = u['owner']
+            client.delete(f"{PREFIX}/deliveries/{made['id']}")                  # the per-user cap (50) is real, so each case cleans up after itself
+    for item in wrong:
+        print('VIOLATION', item)
+    assert wrong == []
+
+
+def test_the_switch_refuses_a_caller_that_declares_itself_an_agent_and_nothing_else_turns_it_on(world):
+    app, session, u, who, project_roles, base = world
+    service = base(session)
+    client = app.test_client()
+    job = service.create(u['owner'], name='Switch')['job_id']
+    service.set_connections(u['owner'], job, [CONN])
+    service.set_datasource(u['owner'], job, DS)
+    service.set_display(u['owner'], job, {'name': 'Orders', 'chart_type': 'table', 'datasources': ['orders']})
+    who['id'] = u['owner']
+    made = client.post(f'{PREFIX}/{job}/deliveries', json={'delivery': {
+        'kind': 'alert', 'name': 'A', 'target': {'kind': 'display', 'name': 'Orders'}, 'schedule': {'expression': '0 8 * * *', 'timezone': 'UTC'},
+        'channels': [{'type': 'in_app', 'recipients': [{'type': 'self'}]}], 'condition': {'type': 'results', 'state': 'exist'}}}).get_json()['data']
+    assert made['switch']['state'] == 'off'
+    agent = client.post(f"{PREFIX}/deliveries/{made['id']}/switch", json={'on': True, 'actor_kind': 'agent'})
+    assert agent.status_code == 403 and 'agent' in agent.get_json()['errormsg']
+    assert client.get(f"{PREFIX}/deliveries/{made['id']}").get_json()['data']['switch']['state'] == 'off'
+    person = client.post(f"{PREFIX}/deliveries/{made['id']}/switch", json={'on': True})
+    assert person.get_json()['data']['switch']['state'] == 'on'

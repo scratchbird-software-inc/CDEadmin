@@ -100,7 +100,7 @@ def _redacted(datasource: Mapping) -> dict:
 
 
 class BIJobService:
-    def __init__(self, session, *, policy: st.Policy | None = None, purge_cache=None, git_root=None, crypt_key=None, project_access=None):
+    def __init__(self, session, *, policy: st.Policy | None = None, purge_cache=None, git_root=None, crypt_key=None, project_access=None, project_access_for=None):
         from pgadmin.model import BIGitCredential, BIGitSetting, BIJob, BIJobConnection, BIJobDeprecation
         self.s = session
         self.Job, self.Conn, self.Dep, self.GitSetting, self.GitCredential = BIJob, BIJobConnection, BIJobDeprecation, BIGitSetting, BIGitCredential
@@ -111,7 +111,11 @@ class BIJobService:
         self.purge_cache = purge_cache                    # callable(job_id, datasource) when a job's caches are dropped
         from .access import JobAccess
         # AD-3: levels on jobs.  The project role of the acting user maps onto a level (project_access answers for them).
-        self.access = JobAccess(session, project_access=lambda ref, uid: self.project_access(ref) if self.project_access else None)
+        # ``project_access_for(ref, user_id)`` answers for any user (delivery asks about owners and recipients, with no signed-in user at all);
+        # ``project_access(ref)`` answers only for the signed-in one and is the earlier form.
+        self.project_access_for = project_access_for
+        self.access = JobAccess(session, project_access=lambda ref, uid: (self.project_access_for(ref, uid) if self.project_access_for
+                                                                          else self.project_access(ref) if self.project_access else None))
 
     # ---- reading ----------------------------------------------------------------------------------------------------
     def _row(self, user_id, job_id, minimum='view', action=None):
