@@ -10,7 +10,7 @@ from pgadmin.cdeadmin.config_store.baseline import create_baseline
 from pgadmin.cdeadmin.config_store.firebird_dialect import config_store_url
 from pgadmin.cdeadmin.config_store.seed import seed_baseline
 from pgadmin.cdeadmin.bi_jobs import statuses as st
-from pgadmin.cdeadmin.bi_jobs.errors import BIJobError
+from pgadmin.cdeadmin.bi_jobs.errors import BIJobError, NotPermitted
 from pgadmin.cdeadmin.bi_jobs.service import BIJobService, JobConflict, JobFrozen, JobNotFound
 
 
@@ -657,3 +657,94 @@ def test_a_restore_that_cannot_be_done_leaves_no_job_behind(env, tmp_path):
     with pytest.raises(BIJobError, match='no connection to read'):
         service.restore_from_git(user, jid, commit)
     assert names() == before                                                                    # nothing was created by the refused attempts
+
+
+# ---- project attachment --------------------------------------------------------------------------------------------------
+LEVELS = {'sales': 'editor', 'readonly': 'viewer', 'lead': 'manager', 'mine': 'owner'}
+
+
+def test_a_job_attaches_only_to_a_project_the_user_may_add_to_and_detaches_freely(env):
+    service, user, _, _ = env
+    service.project_access = LEVELS.get
+    jid = ready(service, user)['job_id']
+    assert service.attach_project(user, jid, 'sales')['project_ref'] == 'sales'
+    assert service.attach_project(user, jid, 'mine')['project_ref'] == 'mine'
+    for denied in ('readonly', 'someone-elses', 'nonexistent'):
+        with pytest.raises(NotPermitted, match='editor access'):
+            service.attach_project(user, jid, denied)
+    assert service.get(user, jid)['project_ref'] == 'mine'                                       # a refused attach changes nothing
+    for bad in ('../x', 'a b', '-x', 'x' * 81):
+        with pytest.raises(BIJobError, match='not valid'):
+            service.attach_project(user, jid, bad)
+    assert service.attach_project(user, jid, '')['project_ref'] is None                          # detaching needs no project access
+    service.project_access = lambda key: None
+    assert service.attach_project(user, jid, None)['project_ref'] is None
+
+
+def test_a_job_that_lost_its_project_stops_using_the_projects_repository(env, tmp_path):
+    service, user, _, _ = env
+    service.project_access = LEVELS.get
+    service.git_root = tmp_path / 'managed'
+    service.set_git_settings('application', '', {'enabled': True})
+    jid = ready(service, user)['job_id']
+    service.attach_project(user, jid, 'sales')
+    assert service.commit_to_git(user, jid)['repository'].endswith('project-sales')
+    service.project_access = {'sales': 'viewer'}.get                                              # the user's access was reduced meanwhile
+    with pytest.raises(NotPermitted, match='editor access'):
+        service.commit_to_git(user, jid)
+    assert service.move_status(user, jid, 'DRAFT')['git']['state'] == 'failed'                   # reported, and the move stood
+    assert service.get(user, jid)['status'] == 'DRAFT'
+    service.attach_project(user, jid, None)
+    assert service.commit_to_git(user, jid)['repository'].endswith(f'user-{user}')              # detached: back to the personal repository
+
+
+def test_a_project_reads_the_identity_and_status_of_its_jobs_and_never_their_content(env):
+    service, user, other_user, _ = env
+    service.project_access = LEVELS.get
+    a = ready(service, user)['job_id']
+    b = service.create(user, name='Second')['job_id']
+    elsewhere = service.create(user, name='Elsewhere')['job_id']
+    service.attach_project(user, a, 'sales')
+    service.attach_project(user, b, 'sales')
+    service.attach_project(user, elsewhere, 'mine')
+    for target in ('DRAFT', 'PENDING', 'APPROVED'):
+        service.move_status(user, a, target)
+    rows = {r['name']: r for r in service.jobs_of_project(user, 'sales')}
+    assert set(rows) == {'Sales overview', 'Second'}                                             # only the jobs attached to that project
+    assert rows['Sales overview']['status'] == 'APPROVED' and rows['Sales overview']['frozen'] and rows['Sales overview']['approval']['by'] == 'a@b.co'
+    assert rows['Second']['status'] == 'WIP' and rows['Second']['run_as'] == 'current_user' and rows['Second']['deprecated'] is None
+    for r in rows.values():
+        assert not ({'datasources', 'displays', 'dashboards', 'connections', 'parameters'} & set(r))      # status and identity only
+    assert service.jobs_of_project(other_user, 'sales') == []                                    # and only the caller's own jobs
+    with pytest.raises(NotPermitted):
+        service.jobs_of_project(user, 'nobody-knows')
+
+
+def test_a_wrong_key_or_a_damaged_credential_is_never_taken_for_a_secret(env):
+    """The product's encryption does not authenticate, so a wrong key yields random bytes; the sealed check value must catch it every time."""
+    import base64
+    import os
+    from pgadmin.cdeadmin.bi_jobs.service import _seal, _unseal
+    from pgadmin.utils.crypto import decrypt, encrypt
+    service, user, _, _ = env
+    assert _unseal(_seal('S3CRET')) == 'S3CRET' and _unseal(_seal('a:b:c')) == 'a:b:c' and _unseal(_seal('é€')) == 'é€'
+    wrong = 0
+    for n in range(400):                                            # short secrets are the ones whose garbage can decode as text
+        cipher = encrypt(_seal('tok'), KEY)
+        try:
+            _unseal(decrypt(cipher, f'{n:04d}-a-different-key-0123456789abcdef'))
+            wrong += 1
+        except BIJobError:
+            pass
+    assert wrong == 0
+    for damaged in (b'', b'sr1:', b'sr1:0000:x', b'plain-secret', bytes([255, 254, 253]), os.urandom(40)):
+        with pytest.raises(BIJobError, match='could not be unlocked'):
+            _unseal(damaged)
+    service.crypt_key = lambda: (True, KEY)
+    service.save_git_credential(user, 'git.example.com', 'u', 'tok', 'token')
+    row = service.s.query(service.GitCredential).one()
+    raw = base64.b64decode(row.secret if isinstance(row.secret, bytes) else str(row.secret).encode())
+    row.secret = base64.b64encode(raw[:-1] + bytes([raw[-1] ^ 1]))                    # one flipped bit in the stored value
+    service.s.commit()
+    with pytest.raises(BIJobError, match='could not be unlocked'):
+        service._credential(user, {'kind': 'https', 'host': 'git.example.com'})

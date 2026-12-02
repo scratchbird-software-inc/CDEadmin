@@ -80,6 +80,9 @@ export function buildJobsTiB({pfx, state: s, handlers: h}) {
   const gitHistory = reg('git_history', 'tib.history', gettext('Git history'), () => h.gitHistory(),
     {enabled: s.hasJob, hint: gettext('The commits of this job, and a commit on request')});
 
+  const attachProject = reg('attach_project', 'tib.connection_details', gettext('Project'), () => h.attachProject(),
+    {enabled: s.hasJob, hint: gettext('Attach this job to a project, or detach it')});
+
   const ribbonTabs = [
     {
       id: `${pfx}.tab.job`,
@@ -88,6 +91,7 @@ export function buildJobsTiB({pfx, state: s, handlers: h}) {
         {id: 'job', label: gettext('Job'), controls: [{id: newJob, actionId: newJob, size: 'large'}, refreshList, remove]},
         {id: 'status', label: gettext('Status'), controls: [{id: status, actionId: status, size: 'large'}]},
         {id: 'import', label: gettext('Import'), controls: [{id: importBundle, actionId: importBundle, size: 'large'}, exportBundle, convertLegacy]},
+        {id: 'project', label: gettext('Project'), controls: [{id: attachProject, actionId: attachProject, size: 'large'}]},
         {id: 'git', label: gettext('Git'), controls: [{id: gitHistory, actionId: gitHistory, size: 'large'}, gitSettings]},
       ],
     },

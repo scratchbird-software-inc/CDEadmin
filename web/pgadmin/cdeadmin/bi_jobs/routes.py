@@ -62,8 +62,15 @@ def init_app(app) -> None:
     def service() -> BIJobService:
         from pgadmin.model import db
         svc = BIJobService(db.session, purge_cache=lambda job_id, ds: _purge(job_id, ds),
-                           git_root=os.path.join(os.path.dirname(local_store_path(current_app)), 'git'))
+                           git_root=os.path.join(os.path.dirname(local_store_path(current_app)), 'git'), project_access=project_access)
         return svc
+
+    def project_access(project_key):
+        """The signed-in user's access level to a project (viewer, editor, manager, owner), or None."""
+        from pgadmin.cdeadmin.workspace.assets import service_for_app as assets_for_app
+        _, level = assets_for_app(current_app).repository.accessible_project(
+            current_user.id, tuple(role.id for role in current_user.roles), project_key)
+        return level
 
     def _purge(job_id, ds):
         if ds.get('mode') in ('cached', 'local'):
@@ -355,6 +362,11 @@ def init_app(app) -> None:
     @route('/<job_id>/type', methods=['PUT'])
     def type_route(job_id):
         return respond(lambda: service().move_type(uid(), job_id, body().get('type')))
+
+    @route('/by-project/<project_ref>', methods=['GET'])
+    def jobs_of_project(project_ref):
+        """What a project reads of the signed-in user's jobs attached to it: identity and status, never content."""
+        return respond(lambda: service().jobs_of_project(uid(), project_ref))
 
     @route('/<job_id>/project', methods=['PUT'])
     def project(job_id):

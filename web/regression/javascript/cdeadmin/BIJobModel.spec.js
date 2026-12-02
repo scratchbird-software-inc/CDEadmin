@@ -388,3 +388,23 @@ describe('BI job Git remote model', () => {
     expect(remoteHost('')).toBe('');
   });
 });
+
+describe('BI job project attachment model', () => {
+  const {attachableProjects, projectText} = require('sources/cdeadmin_ui/modules/bi_jobs/jobModel');
+  const list = [{project_id: 'sales', name: 'Regional Sales', access: 'editor'}, {project_id: 'ro', name: 'Read only', access: 'viewer'},
+    {project_id: 'mine', name: 'Mine', access: 'owner'}, {project_id: 'lead', name: 'Lead', access: 'manager'}, {name: 'No key', access: 'owner'}, {project_id: 'x'}];
+
+  it('offers only the projects the user may add to', () => {
+    expect(attachableProjects(list).map((p) => p.value)).toEqual(['sales', 'mine', 'lead']);
+    expect(attachableProjects({projects: list}).length).toBe(3);
+    expect(attachableProjects(null)).toEqual([]);
+  });
+
+  it('names the project in the status line, by its name when known', () => {
+    const known = [{value: 'sales', label: 'Regional Sales'}];
+    expect(projectText({project_ref: 'sales'}, known)).toBe('project Regional Sales');
+    expect(projectText({project_ref: 'gone'}, known)).toBe('project gone');
+    expect(projectText({project_ref: null}, known)).toBe('');
+    expect(projectText(null)).toBe('');
+  });
+});

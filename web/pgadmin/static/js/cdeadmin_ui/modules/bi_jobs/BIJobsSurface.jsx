@@ -39,8 +39,9 @@ import {ConvertDialog} from './ConvertDialog';
 import {JoinDialog} from './JoinDialog';
 import {DrillDialog} from './DrillDialog';
 import {GitHistoryDialog, GitSettingsDialog} from './GitDialogs';
+import {ProjectDialog} from './ProjectDialog';
 import {ProjectAssetClient} from '../../projects/ProjectAssetClient';
-import {NO_INTERACTION, approvalText, applyMarkClick, crossFilterChips, downloadBundle, filtersFor, joinInputs, projectChoices, removeCrossFilter, selectedMarkFor, drillFilters, gitProblem, syncNote} from './jobModel';
+import {NO_INTERACTION, approvalText, applyMarkClick, crossFilterChips, downloadBundle, filtersFor, joinInputs, projectChoices, removeCrossFilter, selectedMarkFor, drillFilters, gitProblem, syncNote, attachableProjects, projectText} from './jobModel';
 import {filterChoices} from './jobModel';
 import {JOB_TYPES, buildNavigatorTree, cacheSummary, statusTone} from './jobModel';
 import {buildJobsTiB} from './jobsTib';
@@ -81,6 +82,7 @@ export function BIJobsSurface({client: supplied}) {
   const [gitLog, setGitLog] = useState(null);
   const [gitNote, setGitNote] = useState('');
   const [gitCreds, setGitCreds] = useState([]);
+  const [allProjects, setAllProjects] = useState([]);
   const [gitSettingsNote, setGitSettingsNote] = useState('');
   const [error, setError] = useState('');
   const [dialog, setDialog] = useState(null);
@@ -199,6 +201,10 @@ export function BIJobsSurface({client: supplied}) {
     editDisplay: () => display && setDialog({type: 'display', display}),
     removeDisplay: () => display && setDialog({type: 'remove_display'}),
     importBundle: () => setDialog({type: 'import'}),
+    attachProject: () => {
+      setDialog({type: 'project'});
+      new ProjectAssetClient().listProjects().then((list) => setAllProjects(Array.isArray(list) ? list : (list?.projects || list?.data || []))).catch(() => setAllProjects([]));
+    },
     gitSettings: () => {
       setDialog({type: 'git_settings'}); setGitInfo(null); setGitSettingsNote('');
       client.gitSettings().then(setGitInfo).catch((e) => setDialogError(e.message));
@@ -225,7 +231,7 @@ export function BIJobsSurface({client: supplied}) {
     cached: datasource?.mode === 'cached', hasDatasourceAny: !!job?.datasources.length, hasDisplay: !!display, hasDisplayAny: !!job?.displays.length, hasDashboard: !!dashboard,
   };
   const statusText = job ? [job.name, job.status, `v${job.revision}`, `${job.connections.length} ${gettext('connections')}`,
-    `${job.datasources.length} ${gettext('datasources')}`, approvalText(job)].filter(Boolean).join('  |  ') : gettext('BI Jobs');
+    `${job.datasources.length} ${gettext('datasources')}`, projectText(job, projectChoices(allProjects)), approvalText(job)].filter(Boolean).join('  |  ') : gettext('BI Jobs');
   const tibKey = JSON.stringify(tibState);
   useEffect(() => {
     const current = shellRef.current;
@@ -426,6 +432,9 @@ export function BIJobsSurface({client: supplied}) {
       <ExportDialog open={dialog?.type === 'export'} busy={busy} error={dialog?.type === 'export' ? dialogError : ''} onClose={() => setDialog(null)}
         onPrepare={async (target) => { let r = null; await run(async () => { r = await client.exportBundle(job.job_id, target); }, {close: false}); return r; }}
         onDownload={(result) => downloadBundle(result)} />
+
+      <ProjectDialog open={dialog?.type === 'project'} job={job} projects={attachableProjects(allProjects)} busy={busy} error={dialog?.type === 'project' ? dialogError : ''}
+        onClose={() => setDialog(null)} onSave={(ref) => run(async () => { updated(await client.attachProject(job.job_id, ref)); })} />
 
       <GitSettingsDialog open={dialog?.type === 'git_settings'} info={gitInfo} credentials={gitCreds} note={gitSettingsNote} busy={busy}
         error={dialog?.type === 'git_settings' ? dialogError : ''} onClose={() => setDialog(null)}

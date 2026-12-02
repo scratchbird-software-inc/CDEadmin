@@ -101,6 +101,16 @@ export class BIJobsClient {
     return call(() => this.api.post(`${ROOT}/${seg(jobId)}/joins/sql`, {datasource}));
   }
 
+  /** Attaches the job to a project (an empty project detaches it).  Needs editor access to the project. */
+  attachProject(jobId, projectRef) {
+    return call(() => this.api.put(`${ROOT}/${seg(jobId)}/project`, {project_ref: projectRef || ''}));
+  }
+
+  /** What a project reads of the user's jobs attached to it: identity and status, never content. */
+  jobsOfProject(projectRef) {
+    return call(() => this.api.get(`${ROOT}/by-project/${seg(projectRef)}`));
+  }
+
   /** Converts a project's earlier BI questions and dashboards into the job (or, with apply false, only checks). */
   convertLegacy(jobId, projectId, connectionRef, apply = true) {
     return call(() => this.api.post(`${ROOT}/${seg(jobId)}/convert/legacy`, {project_id: projectId, connection_ref: connectionRef, apply}));

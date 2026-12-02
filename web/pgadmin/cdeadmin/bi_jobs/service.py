@@ -18,14 +18,16 @@ from __future__ import annotations
 
 import copy
 import datetime
+import hashlib
 import json
+import re
 import uuid
 from typing import Any, Mapping
 
 from . import statuses as st
 from .checks import review_checks
 from .datasource import normalize_datasource, reject_credentials
-from .errors import BIJobError
+from .errors import BIJobError, NotPermitted
 
 JOB_TYPES = ('private_local', 'private_common', 'private_shared', 'public_common')
 RUN_AS = ('current_user', 'as_user')
@@ -44,6 +46,26 @@ class JobFrozen(BIJobError):
     """An approved job cannot be edited."""
 
 
+def _seal(secret: str) -> str:
+    """The secret with a check value in front of it, ready to be encrypted.
+
+    The product's encryption (AES in CFB8 mode) does not authenticate: a wrong key or a damaged value decrypts to random bytes instead of
+    failing.  The check value lets a wrong key or damage be told from a real secret, every time.
+    """
+    return 'sr1:' + hashlib.sha256(secret.encode('utf-8')).hexdigest()[:32] + ':' + secret
+
+
+def _unseal(plain) -> str:
+    try:
+        text = plain.decode('utf-8') if isinstance(plain, bytes) else plain
+        tag, check, secret = text.split(':', 2)
+        if tag == 'sr1' and check == hashlib.sha256(secret.encode('utf-8')).hexdigest()[:32]:
+            return secret
+    except (UnicodeDecodeError, ValueError, AttributeError):
+        pass
+    raise BIJobError('the saved credential could not be unlocked', path='git.credentials')
+
+
 def _vault_key():
     from pgadmin.utils.master_password import get_crypt_key
     return get_crypt_key()
@@ -54,11 +76,12 @@ def _now():
 
 
 class BIJobService:
-    def __init__(self, session, *, policy: st.Policy | None = None, purge_cache=None, git_root=None, crypt_key=None):
+    def __init__(self, session, *, policy: st.Policy | None = None, purge_cache=None, git_root=None, crypt_key=None, project_access=None):
         from pgadmin.model import BIGitCredential, BIGitSetting, BIJob, BIJobConnection, BIJobDeprecation
         self.s = session
         self.Job, self.Conn, self.Dep, self.GitSetting, self.GitCredential = BIJob, BIJobConnection, BIJobDeprecation, BIGitSetting, BIGitCredential
         self.crypt_key = crypt_key or _vault_key        # callable -> (available, key): the key derived from the user's unlocked configuration vault
+        self.project_access = project_access            # callable(project key) -> the user's access level to it, or None; not set: not checked (tests, headless)
         self.git_root = git_root                          # where the managed Git repositories live (None: only configured repositories)
         self.policy = policy or st.Policy()
         self.purge_cache = purge_cache                    # callable(job_id, datasource) when a job's caches are dropped
@@ -92,6 +115,12 @@ class BIJobService:
             out.update({'datasources': model.get('datasources', []), 'displays': model.get('displays', []), 'dashboards': model.get('dashboards', []),
                         'parameters': model.get('parameters', []), 'connections': self._connections(row.id)})
         return out
+
+    def jobs_of_project(self, user_id, project_ref) -> list[dict]:
+        """What a project reads of the user's jobs attached to it: identity, status, approval and whether each is retired.  Never their content."""
+        self._require_project(project_ref, 'viewer')
+        keep = ('job_id', 'name', 'type', 'status', 'revision', 'approval', 'deprecated', 'frozen', 'updated_at')
+        return [{k: j[k] for k in keep} | {'run_as': j['run_as']['mode']} for j in self.list(user_id, project_ref=project_ref)]
 
     def get(self, user_id, job_id) -> dict:
         return self._public(self._row(user_id, job_id))
@@ -444,6 +473,7 @@ class BIJobService:
 
     def _git_target(self, row, user_id):
         from . import git_store
+        self._require_project(row.project_ref, 'editor')           # a job that lost its project must not keep writing into the project's repository
         settings = self.effective_git(row.project_ref)
         if not settings['enabled']:
             raise BIJobError('Git history is not turned on for this job (see the application or project Git settings)', path='git')
@@ -540,7 +570,7 @@ class BIJobService:
             raise BIJobError('the kind must be token or password', path='git.credentials.kind')
         if not isinstance(secret, str) or not secret or len(secret) > 4096 or any(c in secret for c in '\x00\r\n'):
             raise BIJobError('the token or password is empty or not valid', path='git.credentials.secret')
-        cipher = encrypt(secret, self._key())
+        cipher = encrypt(_seal(secret), self._key())
         row = self.s.query(self.GitCredential).filter_by(user_id=user_id, host=host).one_or_none()
         now = _now()
         if row is None:
@@ -574,8 +604,7 @@ class BIJobService:
             return None
         from pgadmin.utils.crypto import decrypt
         try:
-            secret = decrypt(row.secret, self._key())
-            secret = secret.decode('utf-8') if isinstance(secret, bytes) else secret
+            secret = _unseal(decrypt(row.secret, self._key()))
         except BIJobError:
             raise
         except Exception:                                  # noqa: BLE001 - say nothing about why
@@ -651,9 +680,24 @@ class BIJobService:
         self.s.commit()
         return self._public(row)
 
+    _ACCESS_RANK = {'viewer': 1, 'editor': 2, 'manager': 3, 'owner': 4}
+
+    def _require_project(self, project_ref, minimum: str = 'editor') -> None:
+        """The signed-in user must hold at least ``minimum`` access to the project; checked wherever a job uses the project's shared things."""
+        if not project_ref or self.project_access is None:
+            return
+        level = self.project_access(project_ref)
+        if self._ACCESS_RANK.get(level, 0) < self._ACCESS_RANK[minimum]:
+            raise NotPermitted(f'you do not have {minimum} access to project {project_ref}')
+
     def attach_project(self, user_id, job_id, project_ref) -> dict:
+        """Attach the job to a project (or, with no project, detach it).  Attaching needs editor access to the project."""
         row = self._row(user_id, job_id)                   # attaching records a link; an approved job's content is unchanged
-        row.project_ref = str(project_ref) if project_ref else None
+        ref = str(project_ref or '').strip()
+        if ref and not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9_.-]{0,79}', ref):
+            raise BIJobError('the project is not valid', path='project_ref')
+        self._require_project(ref, 'editor')
+        row.project_ref = ref or None
         row.updated_at = _now()
         self.s.commit()
         return self._public(row)

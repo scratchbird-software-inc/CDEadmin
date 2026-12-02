@@ -453,3 +453,20 @@ export function gitProblem(moved) {
   const g = moved?.git;
   return g && g.state === 'failed' ? `${gettext('The status changed, but the history in Git was not updated')}: ${g.error}` : '';
 }
+
+/** The projects a job can be attached to: those the user may add to (editor access or more). */
+export function attachableProjects(list) {
+  const items = Array.isArray(list) ? list : (list?.projects || list?.data || []);
+  const rank = {viewer: 1, editor: 2, manager: 3, owner: 4};
+  return items.filter((p) => (rank[p.access] || 0) >= rank.editor).map((p) => {
+    const value = p.project_key || p.project_id || p.key || p.id;
+    return {value, label: p.name || p.title || value};
+  }).filter((p) => p.value);
+}
+
+/** The project of a job as shown in the status line ("project <name>"), or nothing. */
+export function projectText(job, projects = []) {
+  if (!job?.project_ref) return '';
+  const known = (projects || []).find((p) => p.value === job.project_ref);
+  return `${gettext('project')} ${known ? known.label : job.project_ref}`;
+}
