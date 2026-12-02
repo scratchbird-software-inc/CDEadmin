@@ -477,6 +477,39 @@ class BIJobService:
         self.s.commit()
         return clean
 
+    def project_git(self, project_ref: str, *, administrator: bool = False) -> dict:
+        """What a project's Git settings say at each scope and what is in force, and which of them the signed-in user may change."""
+        ref = self._project_ref(project_ref)
+        self._require_project(ref, 'viewer')
+        level = self._ACCESS_RANK.get(self.project_access(ref) if self.project_access else 'owner', 0)
+        return {'project_ref': ref, 'application': self.git_settings('application'), 'project': self.git_settings('project', ref),
+                'override': self.git_settings('project_override', ref), 'effective': self.effective_git(ref),
+                'can_edit_project': level >= self._ACCESS_RANK['manager'], 'can_edit_override': bool(administrator),
+                'can_set_repository': bool(administrator)}
+
+    def set_project_git(self, project_ref: str, scope: str, raw: Mapping, *, administrator: bool = False) -> dict:
+        """Replace one project scope.  A key that is not given is inherited.  The project setting needs manager access to the project;
+        the project override and the repository folder (a path on this machine's disk) are for an administrator."""
+        ref = self._project_ref(project_ref)
+        if scope not in ('project', 'project_override'):
+            raise BIJobError('the scope must be project or project_override', path='scope')
+        if scope == 'project_override':
+            if not administrator:
+                raise NotPermitted('only an administrator may change a project override')
+        else:
+            self._require_project(ref, 'manager')
+        if isinstance(raw, Mapping) and 'repository' in raw and not administrator:
+            raise NotPermitted('only an administrator may choose the repository folder')
+        self.set_git_settings(scope, ref, raw)
+        return self.project_git(ref, administrator=administrator)
+
+    @staticmethod
+    def _project_ref(project_ref) -> str:
+        ref = str(project_ref or '').strip()
+        if not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9_.-]{0,79}', ref):
+            raise BIJobError('the project is not valid', path='project_ref')
+        return ref
+
     def effective_git(self, project_ref: str | None = None) -> dict:
         """The settings in force: the application default, overridden by the project's setting, overridden by the project's override."""
         from . import git_store

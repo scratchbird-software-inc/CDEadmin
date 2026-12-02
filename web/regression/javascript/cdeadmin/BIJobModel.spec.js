@@ -502,3 +502,27 @@ describe('BI series form', () => {
     expect(optionsFromState(optionsToState({}))).toEqual({});
   });
 });
+
+describe('BI project Git settings form', () => {
+  const {projectGitState, projectGitSettings} = require('sources/cdeadmin_ui/modules/bi_jobs/jobModel');
+  const info = {project: {branch: 'release', enabled: false}, override: {branch: 'locked'}, effective: {enabled: false, repository: '', branch: 'locked', directory: 'jobs', commit_on_status: true, remote: ''}};
+
+  it('shows a key as inheriting unless the scope sets it, with the value in force beside it', () => {
+    const p = projectGitState(info, 'project');
+    expect(p.branch).toEqual({inherit: false, value: 'release'});
+    expect(p.enabled).toEqual({inherit: false, value: false});
+    expect(p.directory).toEqual({inherit: true, value: 'jobs'});
+    expect(p.commit_on_status).toEqual({inherit: true, value: true});
+    expect(projectGitState(info, 'project_override').branch).toEqual({inherit: false, value: 'locked'});
+    expect(projectGitState(info, 'project_override').enabled.inherit).toBe(true);
+    expect(projectGitState(null, 'project').repository).toEqual({inherit: true, value: ''});
+  });
+
+  it('saves only the keys that do not inherit, typed, so the rest follow the scope below', () => {
+    const state = projectGitState(info, 'project');
+    state.directory = {inherit: false, value: ' bi/ '};
+    state.branch = {inherit: true, value: 'release'};
+    expect(projectGitSettings(state)).toEqual({enabled: false, directory: 'bi/'});
+    expect(projectGitSettings(projectGitState(null, 'project'))).toEqual({});
+  });
+});

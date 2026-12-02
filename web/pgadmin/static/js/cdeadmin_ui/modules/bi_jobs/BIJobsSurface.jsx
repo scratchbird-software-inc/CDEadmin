@@ -38,7 +38,7 @@ import {ExportDialog} from './ExportDialog';
 import {ConvertDialog} from './ConvertDialog';
 import {JoinDialog} from './JoinDialog';
 import {DrillDialog} from './DrillDialog';
-import {GitHistoryDialog, GitSettingsDialog} from './GitDialogs';
+import {GitHistoryDialog, GitSettingsDialog, ProjectGitDialog} from './GitDialogs';
 import {ProjectDialog} from './ProjectDialog';
 import {ProjectAssetClient} from '../../projects/ProjectAssetClient';
 import {NO_INTERACTION, approvalText, applyMarkClick, crossFilterChips, downloadBundle, filtersFor, joinInputs, projectChoices, removeCrossFilter, selectedMarkFor, drillFilters, gitProblem, syncNote, attachableProjects, projectText} from './jobModel';
@@ -79,6 +79,7 @@ export function BIJobsSurface({client: supplied}) {
   const [inter, setInter] = useState(NO_INTERACTION);
   const [drill, setDrill] = useState(null);
   const [gitInfo, setGitInfo] = useState(null);
+  const [projectGitInfo, setProjectGitInfo] = useState(null);
   const [gitLog, setGitLog] = useState(null);
   const [gitNote, setGitNote] = useState('');
   const [gitCreds, setGitCreds] = useState([]);
@@ -210,6 +211,11 @@ export function BIJobsSurface({client: supplied}) {
       client.gitSettings().then(setGitInfo).catch((e) => setDialogError(e.message));
       client.gitCredentials().then(setGitCreds).catch(() => setGitCreds([]));
     },
+    projectGit: () => {
+      if (!job?.project_ref) return;
+      setDialog({type: 'project_git'}); setProjectGitInfo(null);
+      client.projectGit(job.project_ref).then(setProjectGitInfo).catch((e) => setDialogError(e.message));
+    },
     gitHistory: () => {
       setDialog({type: 'git_history'}); setGitLog(null); setGitNote('');
       client.gitHistory(job.job_id).then(setGitLog).catch((e) => setDialogError(e.message));
@@ -227,7 +233,7 @@ export function BIJobsSurface({client: supplied}) {
   handlersRef.current = handlers;
 
   const tibState = {
-    hasJob: !!job, frozen: !!job?.frozen, hasConnection: !!job?.connections.length, hasDatasource: !!datasource, joinable: joinInputs(job).length >= 2,
+    hasJob: !!job, hasProject: !!job?.project_ref, frozen: !!job?.frozen, hasConnection: !!job?.connections.length, hasDatasource: !!datasource, joinable: joinInputs(job).length >= 2,
     cached: datasource?.mode === 'cached', hasDatasourceAny: !!job?.datasources.length, hasDisplay: !!display, hasDisplayAny: !!job?.displays.length, hasDashboard: !!dashboard,
   };
   const statusText = job ? [job.name, job.status, `v${job.revision}`, `${job.connections.length} ${gettext('connections')}`,
@@ -435,6 +441,9 @@ export function BIJobsSurface({client: supplied}) {
 
       <ProjectDialog open={dialog?.type === 'project'} job={job} projects={attachableProjects(allProjects)} busy={busy} error={dialog?.type === 'project' ? dialogError : ''}
         onClose={() => setDialog(null)} onSave={(ref) => run(async () => { updated(await client.attachProject(job.job_id, ref)); })} />
+
+      <ProjectGitDialog open={dialog?.type === 'project_git'} info={projectGitInfo} busy={busy} error={dialog?.type === 'project_git' ? dialogError : ''} onClose={() => setDialog(null)}
+        onSave={(scope, settings) => run(async () => { setProjectGitInfo(await client.saveProjectGit(job.project_ref, scope, settings)); }, {close: false})} />
 
       <GitSettingsDialog open={dialog?.type === 'git_settings'} info={gitInfo} credentials={gitCreds} note={gitSettingsNote} busy={busy}
         error={dialog?.type === 'git_settings' ? dialogError : ''} onClose={() => setDialog(null)}

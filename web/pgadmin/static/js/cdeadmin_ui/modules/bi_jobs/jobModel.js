@@ -527,6 +527,26 @@ export function gitSettingsFromState(st) {
     directory: (st.directory || '').trim(), commit_on_status: !!st.commitOnStatus, remote: (st.remote || '').trim()};
 }
 
+export const GIT_KEYS = ['enabled', 'repository', 'remote', 'branch', 'directory', 'commit_on_status'];
+
+/** The form state of one project scope: each key either inherits or has its own value (shown, when inheriting, from what is in force). */
+export function projectGitState(info, scope) {
+  const stored = (scope === 'project_override' ? info?.override : info?.project) || {};
+  const effective = info?.effective || {};
+  return Object.fromEntries(GIT_KEYS.map((k) => [k, {inherit: !(k in stored), value: k in stored ? stored[k] : effective[k] ?? (k === 'enabled' || k === 'commit_on_status' ? false : '')}]));
+}
+
+/** The settings to save for a scope: only the keys that do not inherit, so every other key follows the scope below it. */
+export function projectGitSettings(state) {
+  const out = {};
+  GIT_KEYS.forEach((k) => {
+    const f = state?.[k];
+    if (!f || f.inherit) return;
+    out[k] = (k === 'enabled' || k === 'commit_on_status') ? !!f.value : String(f.value ?? '').trim();
+  });
+  return out;
+}
+
 /** What to tell the user after a pull or a push. */
 export function syncNote(kind, result) {
   if (kind === 'pull') return result.state === 'updated' ? gettext('Brought up to date with the remote.') : gettext('Already up to date.');

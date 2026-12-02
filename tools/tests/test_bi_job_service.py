@@ -763,3 +763,33 @@ def test_a_server_event_trigger_needs_a_firebird_connection_with_a_registered_da
     service.set_connections(user, job['job_id'], [dict(firebird, database_target_id=None)])
     with pytest.raises(BIJobError, match='registered database'):
         service.set_datasource(user, job['job_id'], dict(DS, name='again', **event))
+
+
+def test_project_git_settings_follow_who_may_change_what(env):
+    service, user, _, _ = env
+    service.project_access = {'sales': 'manager', 'ops': 'editor', 'hr': 'viewer'}.get
+    service.set_git_settings('application', '', {'enabled': True, 'branch': 'main'})
+    # a manager sets the project scope; keys left out are inherited
+    got = service.set_project_git('sales', 'project', {'branch': 'release', 'directory': 'bi'})
+    assert got['project'] == {'branch': 'release', 'directory': 'bi'} and got['effective']['branch'] == 'release' and got['effective']['enabled'] is True
+    assert got['can_edit_project'] and not got['can_edit_override'] and not got['can_set_repository']
+    # replacing the scope without a key hands that key back to the application default
+    assert service.set_project_git('sales', 'project', {'directory': 'bi'})['effective']['branch'] == 'main'
+    # the repository folder, the override and a project the user may not manage are refused
+    with pytest.raises(NotPermitted, match='repository folder'):
+        service.set_project_git('sales', 'project', {'repository': '/srv/anywhere'})
+    with pytest.raises(NotPermitted, match='project override'):
+        service.set_project_git('sales', 'project_override', {'enabled': False})
+    with pytest.raises(NotPermitted, match='manager access'):
+        service.set_project_git('ops', 'project', {'branch': 'x'})
+    with pytest.raises(NotPermitted, match='viewer access'):
+        service.project_git('unknown')
+    assert service.project_git('hr')['can_edit_project'] is False
+    # an administrator sets the repository and the override, and the override wins
+    admin = service.set_project_git('sales', 'project_override', {'branch': 'locked', 'repository': '/srv/repo'}, administrator=True)
+    assert admin['effective']['branch'] == 'locked' and admin['effective']['repository'] == '/srv/repo' and admin['can_set_repository']
+    for bad, msg in (('../x', 'project is not valid'), ('', 'project is not valid')):
+        with pytest.raises(BIJobError, match=msg):
+            service.project_git(bad)
+    with pytest.raises(BIJobError, match='scope must be'):
+        service.set_project_git('sales', 'application', {})

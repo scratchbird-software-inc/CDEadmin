@@ -263,6 +263,18 @@ def init_app(app) -> None:
             return {'application': service().set_git_settings('application', '', body().get('settings') or {})}
         return respond(go)
 
+    @route('/git/projects/<project_ref>', methods=['GET'])
+    def git_project(project_ref):
+        """A project's Git settings at each scope, those in force, and what the signed-in user may change."""
+        return respond(lambda: service().project_git(project_ref, administrator=bool(current_user.has_role('Administrator'))))
+
+    @route('/git/projects/<project_ref>', methods=['PUT'])
+    def git_project_put(project_ref):
+        """Replace the project setting (project managers) or the project override (administrators); a key left out is inherited."""
+        b = body()
+        return respond(lambda: service().set_project_git(project_ref, b.get('scope'), b.get('settings') or {},
+                                                         administrator=bool(current_user.has_role('Administrator'))))
+
     @route('/git/credentials', methods=['GET'])
     def git_credentials():
         """The signed-in user's saved Git credentials: host, user name and kind.  A secret is never returned."""

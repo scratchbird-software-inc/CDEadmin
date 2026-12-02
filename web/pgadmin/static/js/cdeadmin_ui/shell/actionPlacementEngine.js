@@ -186,7 +186,7 @@ export const CANONICAL_APPLICATION_SURFACES = Object.freeze({
           {id: 'status', label: 'Status', actions: ['bi-jobs.status']},
           {id: 'import', label: 'Import', actions: ['bi-jobs.import_bundle', 'bi-jobs.export_bundle', 'bi-jobs.convert_legacy']},
           {id: 'project', label: 'Project', actions: ['bi-jobs.attach_project']},
-          {id: 'git', label: 'Git', actions: ['bi-jobs.git_history', 'bi-jobs.git_settings']},
+          {id: 'git', label: 'Git', actions: ['bi-jobs.git_history', 'bi-jobs.git_settings', 'bi-jobs.project_git']},
         ],
       },
       {

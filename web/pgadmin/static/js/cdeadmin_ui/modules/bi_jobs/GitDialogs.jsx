@@ -21,7 +21,7 @@ import {TextField} from '../../primitives/Field';
 import {Checkbox} from '../../primitives/Choice';
 import {Dialog} from '../../overlays/Dialog';
 import {Banner} from '../../feedback/Indicators';
-import {commitLine, gitSettingsFromState, gitStateFromSettings, remoteHost} from './jobModel';
+import {GIT_KEYS, commitLine, gitSettingsFromState, gitStateFromSettings, projectGitSettings, projectGitState, remoteHost} from './jobModel';
 
 const cell = {padding: '3px 8px', borderBottom: '1px solid var(--sr-border-subtle)', textAlign: 'left', fontSize: '0.8125rem', whiteSpace: 'nowrap'};
 
@@ -94,6 +94,66 @@ GitSettingsDialog.propTypes = {
   onSaveCredential: PropTypes.func.isRequired, onDeleteCredential: PropTypes.func.isRequired, onClone: PropTypes.func.isRequired,
   onClose: PropTypes.func.isRequired, busy: PropTypes.bool, error: PropTypes.string,
 };
+
+const GIT_LABELS = {
+  enabled: gettext('Keep the history of jobs in Git'), repository: gettext('Repository folder'), remote: gettext('Remote'),
+  branch: gettext('Branch'), directory: gettext('Folder in the repository'), commit_on_status: gettext('Commit when a job changes status'),
+};
+
+/*
+ * The Git settings of one project at its two scopes. Each setting either inherits (follows the scope below it: the application default, then the
+ * project setting) or has its own value. The project setting is for project managers; the project override, which wins over both, and the
+ * repository folder (a path on this machine's disk) are for an administrator.
+ */
+export function ProjectGitDialog({open, info, onSave, onClose, busy = false, error = ''}) {
+  const [scope, setScope] = useState('project');
+  const [s, setS] = useState(() => projectGitState(null, 'project'));
+  useEffect(() => { if (open) { setScope('project'); setS(projectGitState(info, 'project')); } }, [open, info]);
+  const pick = (next) => { setScope(next); setS(projectGitState(info, next)); };
+  const setField = (key, patch) => setS((cur) => ({...cur, [key]: {...cur[key], ...patch}}));
+  const canEdit = scope === 'project' ? !!info?.can_edit_project : !!info?.can_edit_override;
+  const locked = (key) => !canEdit || (key === 'repository' && !info?.can_set_repository);
+
+  return (
+    <Dialog open={open} title={`${gettext('Project Git settings')}: ${info?.project_ref || ''}`} size="large" busy={busy} validationError={error} onClose={onClose}
+      actions={(
+        <>
+          <Button disabled={busy} onClick={onClose}>{gettext('Cancel')}</Button>
+          <Button intent="primary" loading={busy} disabled={!canEdit} onClick={() => onSave(scope, projectGitSettings(s))}>{gettext('Save')}</Button>
+        </>
+      )}>
+      <Stack gap="standard">
+        <Box sx={{display: 'flex', gap: 1}}>
+          <Button disabled={busy || scope === 'project'} onClick={() => pick('project')}>{gettext('Project setting')}</Button>
+          <Button disabled={busy || scope === 'project_override'} onClick={() => pick('project_override')}>{gettext('Project override')}</Button>
+        </Box>
+        <Banner status="info">{scope === 'project'
+          ? gettext('A setting that inherits follows the application default. Project managers can change the project setting.')
+          : gettext('The override wins over the project setting. A setting that inherits follows the project setting. Only an administrator can change it.')}</Banner>
+        {!canEdit && <Banner status="warning">{scope === 'project'
+          ? gettext('You need manager access to this project to change its Git settings.') : gettext('Only an administrator can change a project override.')}</Banner>}
+        {GIT_KEYS.map((key) => {
+          const f = s[key];
+          const boolean = key === 'enabled' || key === 'commit_on_status';
+          return (
+            <Box key={key} sx={{display: 'flex', gap: 2, alignItems: 'flex-end'}}>
+              <Checkbox label={gettext('Inherit')} checked={f.inherit} disabled={locked(key)} onChange={(on) => setField(key, {inherit: on})} />
+              {boolean
+                ? <Checkbox label={GIT_LABELS[key]} checked={!!f.value} disabled={f.inherit || locked(key)} onChange={(on) => setField(key, {value: on})} />
+                : <TextField label={GIT_LABELS[key]} value={String(f.value ?? '')} disabled={f.inherit || locked(key)} onChange={(e) => setField(key, {value: e.target.value})}
+                  helperText={key === 'repository' && !info?.can_set_repository ? gettext('Only an administrator can choose the folder') : ''} />}
+            </Box>
+          );
+        })}
+        <Box sx={{fontSize: '0.8125rem', color: 'var(--sr-text-muted)'}}>
+          {`${gettext('In force now')}: ${info?.effective?.enabled ? gettext('on') : gettext('off')}, ${info?.effective?.repository || gettext('managed repository')}, ${gettext('branch')} ${info?.effective?.branch || ''}`}
+        </Box>
+      </Stack>
+    </Dialog>
+  );
+}
+
+ProjectGitDialog.propTypes = {open: PropTypes.bool, info: PropTypes.object, onSave: PropTypes.func.isRequired, onClose: PropTypes.func.isRequired, busy: PropTypes.bool, error: PropTypes.string};
 
 export function GitHistoryDialog({open, job, history, onCommit, onSync, onRestore, onClose, busy = false, error = '', note = ''}) {
   const [message, setMessage] = useState('');

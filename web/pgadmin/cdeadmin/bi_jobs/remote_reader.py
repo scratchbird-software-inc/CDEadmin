@@ -72,7 +72,11 @@ class QueryReader:
         return describe_object(self.run, self.dialect, schema, name)
 
     def rows(self, ds: Mapping, *, columns: list[str], since: Any = None, limit: int | None = None) -> Iterator[dict]:
-        """Every row, read in windows so a large table never exceeds what one result may hold."""
+        """Every row, read in windows so a large table never exceeds what one result may hold.
+
+        A window may come back with fewer rows than asked for when the result boundary cuts it short (a 5000-row window of a 300-row
+        table returned 44), so a short window is not the end: the next one starts after the rows received, and an empty one ends it.
+        """
         cache = ds.get('cache') or {}
         keys = list(cache.get('refresh', {}).get('key') or []) or [c['name'] for c in ds.get('columns') or [] if c.get('primary_key')]
         keys = [k for k in keys if k in columns] or None
@@ -87,5 +91,5 @@ class QueryReader:
             for row in rows:
                 yield dict(zip(columns, row))
             fetched += len(rows)
-            if len(rows) < want:
+            if not rows:                    # only an empty page ends the table: a result may hold fewer rows than asked for (its own size limit)
                 return

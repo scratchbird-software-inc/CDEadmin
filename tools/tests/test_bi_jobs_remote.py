@@ -169,8 +169,26 @@ def test_a_large_table_is_read_in_windows(lite, tmp_path):
     reader = QueryReader(run, 'sqlite', window=10)
     got = [r['order_id'] for r in reader.rows(big, columns=['order_id'])]
     assert got == sorted(got) and len(got) == 3 + conn_rows
-    assert len(seen) == 3 and 'LIMIT 10 OFFSET 0' in seen[0] and 'LIMIT 10 OFFSET 20' in seen[2]
+    assert len(seen) == 4 and 'LIMIT 10 OFFSET 0' in seen[0] and 'LIMIT 10 OFFSET 20' in seen[2] and 'OFFSET 26' in seen[3]       # an empty window ends it
     assert len([r for r in QueryReader(run, 'sqlite', window=10).rows(big, columns=['order_id'], limit=12)]) == 12
+
+
+def test_a_result_that_holds_fewer_rows_than_asked_for_does_not_end_the_table(lite):
+    """The studio's result boundary may cut a window short (a 5000-row window of a 300-row table came back with 44): read on until a window is empty."""
+    fixture_conn = lite.__closure__[0].cell_contents
+    fixture_conn.executemany('INSERT INTO orders (order_id, customer_id, amount) VALUES (?, 1, 1)', [(100 + i,) for i in range(40)])
+    big = normalize_datasource({'name': 'orders', 'mode': 'live', 'connection_ref': 'c', 'object': {'kind': 'table', 'name': 'orders'},
+                                'columns': [{'name': 'order_id', 'primary_key': True}]})
+    asked = []
+
+    def capped(sql, params):
+        asked.append(sql)
+        result = lite(sql, params)
+        return {'columns': result['columns'], 'rows': result['rows'][:7]}              # never more than 7 rows, whatever was asked
+    got = [r['order_id'] for r in QueryReader(capped, 'sqlite', window=1000).rows(big, columns=['order_id'])]
+    assert got == sorted(got) and len(got) == len(set(got)) == 43                        # 3 rows were there already
+    assert len(asked) == 8                                                              # 6 windows of 7, one of 1 and one empty
+    assert len([r for r in QueryReader(capped, 'sqlite', window=1000).rows(big, columns=['order_id'], limit=10)]) == 10
 
 
 def test_flags_that_arrive_as_text_are_read_correctly():

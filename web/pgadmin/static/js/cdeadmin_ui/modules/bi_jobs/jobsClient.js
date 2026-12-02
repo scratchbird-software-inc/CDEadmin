@@ -136,6 +136,15 @@ export class BIJobsClient {
     return call(() => this.api.put(`${ROOT}/git/settings`, {settings}));
   }
 
+  /** A project's Git settings at each scope, those in force, and what the signed-in user may change. */
+  projectGit(projectRef) {
+    return call(() => this.api.get(`${ROOT}/git/projects/${seg(projectRef)}`));
+  }
+
+  saveProjectGit(projectRef, scope, settings) {
+    return call(() => this.api.put(`${ROOT}/git/projects/${seg(projectRef)}`, {scope, settings}));
+  }
+
   /** The signed-in user's saved Git credentials (host, user name, kind); a secret is never returned. */
   gitCredentials() {
     return call(() => this.api.get(`${ROOT}/git/credentials`));

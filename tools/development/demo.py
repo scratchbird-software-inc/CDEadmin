@@ -4,6 +4,7 @@
     demo.sh up [--mode electron|web] [--engines core|all|NAME,NAME] [--no-seed] [--no-register] [--master-password]
     demo.sh down [--engines] [--all]       stop the application; with --engines also the engines this tool started
     demo.sh restart                         stop and start the application only (engines stay up)
+    demo.sh seed-bi                         add the BI review jobs to the demo (stops and starts the application)
     demo.sh status                          the application and every engine
     demo.sh logs [-f]                       the application log
     demo.sh engines start|stop|status [core|all|NAME,NAME]
@@ -251,6 +252,9 @@ def write_launcher(master_password):
         'elif target == "bi_samples":\n'
         f'    sys.argv = ["seed_bi_samples.py", config.DESKTOP_USER]\n'
         f'    runpy.run_path({str(ROOT / "tools/development/seed_bi_samples.py")!r}, run_name="__main__")\n'
+        'elif target == "bi_jobs":\n'
+        f'    sys.argv = ["seed_bi_jobs.py", config.DESKTOP_USER]\n'
+        f'    runpy.run_path({str(ROOT / "tools/development/seed_bi_jobs.py")!r}, run_name="__main__")\n'
         'elif target == "init":\n'
         '    # The application creates its configuration database when it first starts; do that without serving.\n'
         '    os.environ["PGADMIN_SERVER_MODE"] = "OFF"\n'
@@ -408,6 +412,9 @@ def main():
     restart = commands.add_parser('restart', help='restart the application only')
     restart.add_argument('--mode', choices=('electron', 'web'))
     restart.add_argument('--vault', help='use this existing user_configuration.fdb (see up --vault); "demo" returns to the demo vault')
+    seed = commands.add_parser('seed-bi', help='stop the application, add the BI review jobs (idempotent), start it again')
+    seed.add_argument('--mode', choices=('electron', 'web'))
+    seed.add_argument('--rebuild', action='store_true', help='delete and recreate the seeded jobs that are not approved')
     commands.add_parser('status')
     logs = commands.add_parser('logs')
     logs.add_argument('-f', action='store_true')
@@ -439,6 +446,17 @@ def main():
         mode = args.mode or (record or {}).get('mode', 'electron')
         stop_application()
         return start_application(mode, False, False)
+    if args.action == 'seed-bi':
+        record = running()
+        mode = args.mode or (record or {}).get('mode', 'electron')
+        stop_application()                                      # the embedded configuration database is held by one process at a time
+        if args.rebuild:
+            os.environ['CDEADMIN_BI_REBUILD'] = '1'
+        say('== adding the BI review jobs (jobs that already exist are left alone)')
+        status = run_entry(write_launcher(False), 'bi_jobs')
+        if status != 0:
+            say('Seeding the BI review jobs failed (see the output above); starting the application anyway.')
+        return start_application(mode, False, False) or status
     if args.action == 'status':
         status()
         return 0

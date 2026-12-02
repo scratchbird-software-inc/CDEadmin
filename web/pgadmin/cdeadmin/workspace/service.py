@@ -3503,6 +3503,9 @@ class ProviderWorkspaceService:
             result = polled.get('result')
             if not result:
                 raise ProviderWorkspaceError('the query returned no result')
+            if result.get('result_kind') == 'columnar':
+                # A columnar result (DuckDB) arrives without rows here: reading it as records would show an empty catalog and "no columns".
+                raise ProviderWorkspaceError(f'BI jobs cannot read columnar results ({engine}) yet; use a connection that returns rows')
             renderer = provider.select_renderer(copy.deepcopy(result))
             descriptor = studio.admit_result(context, occurrence_id, renderer.get('capability_ids', ()))
             result_id = descriptor['result_id']
