@@ -36,6 +36,8 @@ def measure_name(aggregate: Mapping | None) -> str | None:
     return 'count' if aggregate['function'] == 'count' or not aggregate.get('value') else f'{aggregate["function"]}_{aggregate["value"]}'
 
 
+MAX_TITLE = 80
+_AXIS_CHARTS = ('bar', 'row', 'line', 'area', 'combo', 'waterfall', 'scatter')
 _HEX = re.compile(r'^#[0-9a-fA-F]{6}$')
 _MB_OPS = {'<': '<', '>': '>', '<=': '<=', '>=': '>=', '=': '=', '!=': '!=', 'is-null': 'is_empty', 'not-null': 'not_empty', 'contains': 'contains',
            'starts-with': 'starts_with', 'ends-with': 'ends_with'}
@@ -97,7 +99,7 @@ def format_to_d3(nf: Mapping | None) -> tuple[str | None, list[str]]:
 
 
 # ---- Superset --------------------------------------------------------------------------------------------------------------
-SUPERSET_OPTION_KEYS = ('show_value', 'y_axis_format', 'number_format', 'x_axis_sort', 'x_axis_sort_asc', 'conditional_formatting')
+SUPERSET_OPTION_KEYS = ('show_value', 'y_axis_format', 'number_format', 'x_axis_sort', 'x_axis_sort_asc', 'conditional_formatting', 'x_axis_title', 'y_axis_title')
 
 
 def superset_rules(entries: Any, names: Mapping[str, str]) -> tuple[list[dict], list[str]]:
@@ -149,6 +151,11 @@ def superset_options(params: Mapping, chart: str, category: str | None, metric_l
     options: dict[str, Any] = {}
     notes: list[str] = []
     used: set[str] = set()
+    if chart in _AXIS_CHARTS:
+        for key, name in (('x_title', 'x_axis_title'), ('y_title', 'y_axis_title')):
+            used.add(name) if name in params else None
+            if isinstance(params.get(name), str) and params[name].strip():
+                options[key] = params[name].strip()[:MAX_TITLE]
     if params.get('conditional_formatting') and chart in ('table', 'pivot'):
         used.add('conditional_formatting')
         rules, rule_notes = superset_rules(params['conditional_formatting'], {metric_label: measure} if metric_label and measure else {})
@@ -219,6 +226,10 @@ def superset_params(options: Mapping, chart: str, metric_label: str | None, cate
         notes.append('this chart type cannot be sorted in Superset')
     if options.get('top_n'):
         params['row_limit'] = int(options['top_n'])         # with the sort above, the row limit is the top N
+    if chart in _AXIS_CHARTS:
+        for key, name in (('x_title', 'x_axis_title'), ('y_title', 'y_axis_title')):
+            if options.get(key):
+                params[name] = options[key]
     if options.get('color'):
         notes.append('a single colour for the chart cannot be written (Superset charts use named colour schemes)')
     if options.get('show_values') is False and chart not in ('bar', 'line', 'area', 'scatter'):
@@ -294,6 +305,11 @@ def metabase_options(settings: Mapping, display: str, agg_name: str | None, meas
         notes += rule_notes
         if rules:
             options['conditional_formatting'] = rules
+    if display in _AXIS_CHARTS:
+        for key, name in (('x_title', 'graph.x_axis.title_text'), ('y_title', 'graph.y_axis.title_text')):
+            used.add(name) if name in settings else None
+            if isinstance(settings.get(name), str) and settings[name].strip():
+                options[key] = settings[name].strip()[:MAX_TITLE]
     if display in ('bar', 'row', 'line', 'area', 'combo', 'waterfall', 'scatter'):
         used.add('graph.show_values')
         options['show_values'] = bool(settings.get('graph.show_values'))      # Metabase shows no value labels unless asked
@@ -345,6 +361,9 @@ def metabase_settings(options: Mapping, agg_name: str | None, measure: str | Non
         notes += rule_notes
         if entries:
             settings['table.column_formatting'] = entries
+    for key, name in (('x_title', 'graph.x_axis.title_text'), ('y_title', 'graph.y_axis.title_text')):
+        if options.get(key):
+            settings[name] = options[key]
     if 'show_values' in options:
         settings['graph.show_values'] = bool(options['show_values'])
     if options.get('color') and agg_name:

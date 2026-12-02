@@ -129,7 +129,7 @@ describe('BI job displays', () => {
     const d = displayFromState({name: ' Orders ', title: '', chartType: 'bar', datasource: 'orders', x: 'status', y: ''});
     expect(d).toEqual({id: undefined, name: 'Orders', title: 'Orders', chart_type: 'bar', datasources: ['orders'], mapping: {x: 'status'}});
     const back = stateFromDisplay({id: 'i', name: 'Orders', title: 'T', chart_type: 'line', datasources: ['orders'], mapping: {x: 'a', y: 'b'}});
-    expect(back).toEqual({id: 'i', name: 'Orders', title: 'T', chartType: 'line', datasource: 'orders', x: 'a', y: 'b', click: 'cross_filter', groupBy: '', aggFunction: '', aggValue: '', sort: 'none', topN: '', showValues: true, color: '', decimals: '', prefix: '', suffix: '', compact: false, percent: false, rules: []});
+    expect(back).toEqual({id: 'i', name: 'Orders', title: 'T', chartType: 'line', datasource: 'orders', x: 'a', y: 'b', click: 'cross_filter', groupBy: '', aggFunction: '', aggValue: '', sort: 'none', topN: '', showValues: true, color: '', decimals: '', prefix: '', suffix: '', compact: false, percent: false, xTitle: '', yTitle: '', rules: []});
     expect(stateFromDisplay(null, 'first').datasource).toBe('first');
   });
 
@@ -471,5 +471,13 @@ describe('BI table conditional formatting form', () => {
       {column: 'status', operator: 'contains', value: 'open', value2: '', color: '#00ff00', row: true}]);
     expect(displayFromState(state).options).toEqual(display.options);
     expect(optionsFromState(optionsToState(undefined))).toEqual({});
+  });
+});
+
+describe('BI axis title form', () => {
+  const {optionsFromState, optionsToState} = require('sources/cdeadmin_ui/modules/bi_jobs/jobModel');
+  it('round-trips and leaves empty titles out', () => {
+    expect(optionsFromState({...optionsToState({x_title: ' Tech ', y_title: 'Orders'})})).toEqual({x_title: 'Tech', y_title: 'Orders'});
+    expect(optionsFromState({...optionsToState({}), xTitle: '  '})).toEqual({});
   });
 });

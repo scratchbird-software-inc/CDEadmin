@@ -204,10 +204,9 @@ def test_chart_settings_and_sorting_of_a_metabase_question_become_display_option
              'collections/q.yaml': card('Top statuses', 'bar', stage, 'C-TOP', visualization_settings=settings)}
     p = plan_import(read_bundle(zipped(files)), '20:main')
     d = p['displays'][0]
-    assert d['options'] == {'sort': 'value_desc', 'top_n': 5, 'color': '#509ee3', 'number_format': {'prefix': '$', 'decimals': 2}}      # showing values is the default
+    assert d['options'] == {'sort': 'value_desc', 'top_n': 5, 'color': '#509ee3', 'x_title': 'Status', 'number_format': {'prefix': '$', 'decimals': 2}}      # showing values is the default
     assert d['row_limit'] == 2000
-    note = next(r['message'] for r in p['report'] if r['name'] == 'Top statuses' and 'chart option' in r['message'])
-    assert note.startswith('1 chart option(s)')                                                                  # only the axis title was left out
+    assert not [r for r in p['report'] if r['name'] == 'Top statuses' and 'chart option' in r['message']]      # the axis title is carried now, nothing is left out
 
 
 def test_a_sort_by_the_grouping_column_and_one_that_cannot_be_carried_are_told_apart():

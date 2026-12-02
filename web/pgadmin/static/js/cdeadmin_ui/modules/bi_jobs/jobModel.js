@@ -368,6 +368,8 @@ export function optionsFromState(s) {
   if (String(s.topN || '').trim() !== '') out.top_n = Number(s.topN);
   if (s.showValues === false) out.show_values = false;
   if ((s.color || '').trim()) out.color = s.color.trim();
+  if ((s.xTitle || '').trim()) out.x_title = s.xTitle.trim();
+  if ((s.yTitle || '').trim()) out.y_title = s.yTitle.trim();
   const nf = {};
   if (String(s.decimals ?? '').trim() !== '') nf.decimals = Number(s.decimals);
   if (s.prefix) nf.prefix = s.prefix;
@@ -383,7 +385,7 @@ export function optionsFromState(s) {
 export function optionsToState(o) {
   const v = o || {};
   const nf = v.number_format || {};
-  return {sort: v.sort || 'none', topN: v.top_n ?? '', showValues: v.show_values !== false, color: v.color || '', decimals: nf.decimals ?? '',
+  return {sort: v.sort || 'none', topN: v.top_n ?? '', showValues: v.show_values !== false, color: v.color || '', xTitle: v.x_title || '', yTitle: v.y_title || '', decimals: nf.decimals ?? '',
     prefix: nf.prefix || '', suffix: nf.suffix || '', compact: !!nf.compact, percent: !!nf.percent,
     rules: (v.conditional_formatting || []).map((r) => ({column: r.column, operator: r.operator, value: String(r.value ?? ''), value2: String(r.value2 ?? ''), color: r.color, row: !!r.row}))};
 }

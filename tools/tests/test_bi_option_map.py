@@ -174,3 +174,14 @@ def test_superset_rules_in_and_out():
     assert len(params['conditional_formatting']) == 2 and any('compares text' in n for n in out_notes)
     assert 'conditional_formatting' not in m.superset_params({'conditional_formatting': options['conditional_formatting']}, 'bar', 'x', 'y')[0]
     assert any('applies to tables' in n for n in m.superset_params({'conditional_formatting': options['conditional_formatting']}, 'bar', 'x', 'y')[1])
+
+
+def test_axis_titles_in_and_out_of_both_tools():
+    o, _, used = m.superset_options({'x_axis_title': ' Tech ', 'y_axis_title': 'Orders'}, 'bar', 'x', 'y')
+    assert o == {'x_title': 'Tech', 'y_title': 'Orders', 'show_values': False} and {'x_axis_title', 'y_axis_title'} <= used
+    assert m.superset_params({'x_title': 'Tech', 'y_title': 'Orders'}, 'bar', 'y', 'x')[0]['y_axis_title'] == 'Orders'
+    assert 'x_axis_title' not in m.superset_params({'x_title': 'Tech'}, 'pie', 'y', 'x')[0]
+    o, _, used = m.metabase_options({'graph.x_axis.title_text': 'Tech', 'graph.y_axis.title_text': 'Orders'}, 'bar', 'count')
+    assert o == {'x_title': 'Tech', 'y_title': 'Orders', 'show_values': False} and 'graph.y_axis.title_text' in used
+    s, _ = m.metabase_settings({'x_title': 'Tech', 'y_title': 'Orders'}, 'count')
+    assert s['graph.x_axis.title_text'] == 'Tech' and s['graph.y_axis.title_text'] == 'Orders'

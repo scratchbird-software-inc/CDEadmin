@@ -334,3 +334,11 @@ def test_the_fills_follow_the_rows_as_they_are_sorted_and_cut_and_reach_the_grid
     assert grid['widget_kind'] == 'data_grid' and grid['headers'] == ['status', 'sum_qty']
     assert grid['rows'] == [['open', 12], ['closed', 12]] or grid['rows'][0][1] >= grid['rows'][1][1]                 # largest first, cut to two
     assert grid['settings']['cell_fills'] == [[None, '#ffcc00'] if r[1] > 10 else [None, None] for r in grid['rows']]
+
+
+def test_axis_titles_are_short_single_lines_and_reach_the_card_settings():
+    assert opts(x_title=' Tech ', y_title='Orders') == {'x_title': 'Tech', 'y_title': 'Orders'}
+    assert opts(x_title='  ') is None
+    for bad in ('x' * 81, 'a\nb'):
+        with pytest.raises(BIJobError, match='line of text'):
+            opts(y_title=bad)

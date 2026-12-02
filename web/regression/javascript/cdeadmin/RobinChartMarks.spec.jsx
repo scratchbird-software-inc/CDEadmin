@@ -155,3 +155,21 @@ describe('BI table grid', () => {
     expect(container.querySelector('[data-mark-label="Ada"]').getAttribute('opacity')).toBe('0.35');
   });
 });
+
+describe('BI chart axis titles', () => {
+  const show = (chartType, settings) => {
+    const scene = sceneWith(chartType, [['a', 1], ['b', 2]]);
+    const w = scene.loaded_tiles['0:0'].widgets.find((x) => x.chart_type) || scene.loaded_tiles['0:0'].widgets[0];
+    w.settings = settings;
+    return render(<RobinTiledCanvas scene={scene} loadedTiles={scene.loaded_tiles} onRequestTiles={() => {}} />);
+  };
+  it('writes the titles under and beside a bar chart', () => {
+    const {container} = show('bar', {x_title: 'Technician', y_title: 'Orders'});
+    expect(container.querySelector('[data-axis-title="x"]').textContent).toBe('Technician');
+    expect(container.querySelector('[data-axis-title="y"]').getAttribute('transform')).toMatch(/^rotate\(-90/);
+  });
+  it('draws none when not set, and none on a pie', () => {
+    expect(show('bar', {}).container.querySelectorAll('[data-axis-title]').length).toBe(0);
+    expect(show('pie', {x_title: 'x'}).container.querySelectorAll('[data-axis-title]').length).toBe(0);
+  });
+});

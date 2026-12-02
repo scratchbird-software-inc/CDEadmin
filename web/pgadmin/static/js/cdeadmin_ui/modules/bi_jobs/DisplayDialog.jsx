@@ -38,6 +38,7 @@ export function DisplayDialog({open, job, display, onSave, onClose, busy = false
   }, [datasources, s.datasource]);
   const withBlank = (list) => [{value: '', label: gettext('(automatic)')}, ...list];
   const isTable = s.chartType === 'table' || s.chartType === 'pivot';
+  const hasAxes = ['bar', 'row', 'line', 'area', 'combo', 'waterfall', 'scatter'].includes(s.chartType);
 
   return (
     <Dialog open={open} title={display ? `${gettext('Display')}: ${display.name}` : gettext('New display')} size="medium" busy={busy}
@@ -64,6 +65,12 @@ export function DisplayDialog({open, job, display, onSave, onClose, busy = false
           <TextField label={gettext('Only the first')} type="number" value={String(s.topN)} onChange={(e) => set('topN', e.target.value)} helperText={gettext('Empty shows them all')} />
           <TextField label={gettext('Colour')} value={s.color} placeholder="#2563eb" onChange={(e) => set('color', e.target.value)} helperText={gettext('Empty uses the palette')} />
         </Box>
+        {hasAxes && (
+          <Box sx={{display: 'flex', gap: 1}}>
+            <TextField label={gettext('Title under the chart')} value={s.xTitle} inputProps={{maxLength: 80}} onChange={(e) => set('xTitle', e.target.value)} />
+            <TextField label={gettext('Title beside the chart')} value={s.yTitle} inputProps={{maxLength: 80}} onChange={(e) => set('yTitle', e.target.value)} />
+          </Box>
+        )}
         <Box sx={{display: 'flex', gap: 1, alignItems: 'flex-end'}}>
           <TextField label={gettext('Decimals')} type="number" value={String(s.decimals)} onChange={(e) => set('decimals', e.target.value)} helperText={gettext('Empty chooses')} />
           <TextField label={gettext('Before the number')} value={s.prefix} onChange={(e) => set('prefix', e.target.value)} />

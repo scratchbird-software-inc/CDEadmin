@@ -566,6 +566,8 @@ function DataGridWidgetSvg({widget, onSelectMark = null, selectedMark = ''}) {
   );
 }
 
+const AXIS_CHART_TYPES = ['bar', 'row', 'line', 'area', 'combo', 'waterfall', 'scatter'];
+
 /*
  * A chart card of a BI document. `onSelectMark` is optional: when given, each mark (bar, point, slice, row) is a button that reports
  * `{widgetId, label, value, index}`, and `selectedMark` (a label) keeps that mark at full strength while the others are dimmed.
@@ -614,6 +616,7 @@ function BiCardWidgetSvg({widget, onSelectMark = null, selectedMark = ''}) {
 
   const padX = x + 18;
   const bodyY = y + 48;
+  const axisTitle = (text) => String(text || '').slice(0, 80);
   const bodyW = Math.max(120, width - 36);
   const bodyH = Math.max(56, height - 64);
 
@@ -934,6 +937,16 @@ function BiCardWidgetSvg({widget, onSelectMark = null, selectedMark = ''}) {
         {String(chartType || cardType || 'chart').toUpperCase()}
       </text>
       {content}
+      {AXIS_CHART_TYPES.includes(chartType) && axisTitle(settings.x_title) && (
+        <text x={x + width / 2} y={y + height - 5} textAnchor="middle" fontSize={10.5} fill="#475569" data-axis-title="x">
+          {axisTitle(settings.x_title)}
+        </text>
+      )}
+      {AXIS_CHART_TYPES.includes(chartType) && axisTitle(settings.y_title) && (
+        <text transform={`rotate(-90 ${x + 11} ${y + 48 + bodyH / 2})`} x={x + 11} y={y + 48 + bodyH / 2} textAnchor="middle" fontSize={10.5} fill="#475569" data-axis-title="y">
+          {axisTitle(settings.y_title)}
+        </text>
+      )}
     </g>
   );
 }
