@@ -14,7 +14,7 @@
 
 import PropTypes from 'prop-types';
 import gettext from 'sources/gettext';
-import {Box} from '../../primitives/Layout';
+import {Box} from './BiBox';
 import {Button} from '../../primitives/Button';
 import {Dialog} from '../../overlays/Dialog';
 import {Banner} from '../../feedback/Indicators';

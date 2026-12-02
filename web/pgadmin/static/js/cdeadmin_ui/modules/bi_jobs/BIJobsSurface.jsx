@@ -17,7 +17,8 @@
 import {useCallback, useEffect, useMemo, useRef, useState} from 'react';
 import PropTypes from 'prop-types';
 import gettext from 'sources/gettext';
-import {Box, Stack} from '../../primitives/Layout';
+import {Stack} from '../../primitives/Layout';
+import {Box} from './BiBox';
 import {Banner} from '../../feedback/Indicators';
 import {Button} from '../../primitives/Button';
 import {TextField} from '../../primitives/Field';
@@ -269,13 +270,17 @@ export function BIJobsSurface({client: supplied}) {
       <Box sx={{display: 'flex', flex: 1, minHeight: 0}}>
         <Box sx={{width: 260, flexShrink: 0, display: 'flex', flexDirection: 'column', borderRight: '1px solid var(--sr-border-subtle)'}}>
           <Box sx={{px: 1.5, py: 1, fontWeight: 700, borderBottom: '1px solid var(--sr-border-subtle)'}}>{gettext('BI Navigator')}</Box>
-          <Box className="file-tree" role="tree" aria-label={gettext('Jobs')} sx={{flex: 1, overflow: 'auto', display: 'flex', flexDirection: 'column'}}>
-            {nav.rows.map((node) => (
-              <ExplorerTreeEntryRow key={node.id} node={node} activeNode={activeNode}
-                onToggle={toggleNode}
-                onSelect={(n) => (n.job ? setSelectedId(n.id) : (n.inode && toggleNode(n)))}
-                onActivate={(n) => n.job && setSelectedId(n.id)} />
-            ))}
+          {/* The rows sit in a <section>, as in the Project Navigator: the global rule `.file-tree > div` makes every direct div child of a
+              .file-tree an absolutely positioned full-height box, which stacked all the rows on top of each other. */}
+          <Box className="file-tree" role="tree" aria-label={gettext('Jobs')} sx={{flex: 1, overflow: 'auto', position: 'relative', minHeight: 120, display: 'flex', flexDirection: 'column'}}>
+            <section role="presentation" style={{display: 'flex', flexDirection: 'column', width: '100%'}}>
+              {nav.rows.map((node) => (
+                <ExplorerTreeEntryRow key={node.id} node={node} activeNode={activeNode}
+                  onToggle={toggleNode}
+                  onSelect={(n) => (n.job ? setSelectedId(n.id) : (n.inode && toggleNode(n)))}
+                  onActivate={(n) => n.job && setSelectedId(n.id)} />
+              ))}
+            </section>
           </Box>
         </Box>
 

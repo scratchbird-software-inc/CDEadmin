@@ -90,6 +90,7 @@ export function DDNViewerSurface(props) {
     selectedMark = '',
     editable = false,
     onPinNode,
+    canvasMinHeight,
   } = props;
 
   const callbacks = useRef(props);
@@ -619,6 +620,7 @@ export function DDNViewerSurface(props) {
             onPinNode={onPinNode}
             canvasApiRef={canvasApiRef}
             ariaLabel="DDN diagram"
+            {...(canvasMinHeight !== undefined ? {minHeight: canvasMinHeight} : {})}
           />
         )}
         {presentation && (
@@ -648,6 +650,7 @@ DDNViewerSurface.propTypes = {
   initialScene: PropTypes.object,
   client: PropTypes.object,
   presentation: PropTypes.bool,
+  canvasMinHeight: PropTypes.number,
   viewSelection: PropTypes.bool,
   showViewSelector: PropTypes.bool,
   liveData: PropTypes.array,

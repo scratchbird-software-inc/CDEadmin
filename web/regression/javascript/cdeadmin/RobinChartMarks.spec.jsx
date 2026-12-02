@@ -232,3 +232,41 @@ describe('BI chart series', () => {
     expect(draw('pie', {}).container.querySelectorAll('[data-legend]').length).toBe(0);
   });
 });
+
+describe('BI card fit to its viewer', () => {
+  const real = global.ResizeObserver;
+  let fire;
+  beforeEach(() => {
+    global.ResizeObserver = class {
+      constructor(cb) { fire = (rect) => cb([{contentRect: rect}]); }
+      observe() {}
+      unobserve() {}
+      disconnect() {}
+    };
+  });
+  afterEach(() => { global.ResizeObserver = real; });
+  const zoomOf = (container) => Number(/scale\(([\d.]+)\)/.exec([...container.querySelectorAll('g[transform]')].map((g) => g.getAttribute('transform')).find((t) => /^translate\([^)]*\) scale\(/.test(t)))[1]);
+
+  it('fits to the size the container reports, not to the default size it assumed before that', async () => {
+    const {container} = show('bar');
+    const before = zoomOf(container);                                  // the default 960 x 620 viewport: a 600 x 400 scene
+    expect(before).toBeCloseTo(1.15, 2);
+    const {act} = require('@testing-library/react');
+    act(() => fire({width: 500, height: 300}));
+    const after = zoomOf(container);
+    expect(after).toBeCloseTo(Math.min((500 - 48) / 600, (300 - 48) / 400), 2);          // the whole card fits the short viewer
+    expect(after).toBeLessThan(before);
+  });
+});
+
+describe('BI card viewer minimum height', () => {
+  beforeAll(() => { global.ResizeObserver = global.ResizeObserver || class { observe() {} unobserve() {} disconnect() {} }; });
+  const render2 = (props) => {
+    const scene = sceneWith('bar', ROWS);
+    return render(<RobinTiledCanvas scene={scene} loadedTiles={scene.loaded_tiles} onRequestTiles={() => {}} {...props} />);
+  };
+  it('keeps 300px by default and lets a host with a box of its own take it away', () => {
+    expect(render2({}).container.querySelector('[aria-label="DDN diagram"]').style.minHeight).toBe('300px');
+    expect(render2({minHeight: 0}).container.querySelector('[aria-label="DDN diagram"]').style.minHeight).toMatch(/^0(px)?$/);
+  });
+});

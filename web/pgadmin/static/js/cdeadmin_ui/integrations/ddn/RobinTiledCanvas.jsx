@@ -1370,9 +1370,11 @@ export function RobinTiledCanvas({
   onPinNode,
   canvasApiRef = null,
   ariaLabel = 'DDN diagram',
+  minHeight = 300,
 }) {
   const containerRef = useRef(null);
   const [viewportSize, setViewportSize] = useState({width: 960, height: 620});
+  const [measured, setMeasured] = useState(false);              // false until the container reports its real size
   const [camera, setCamera] = useState({x: 0, y: 0, zoom: 1});
   const [hoveredNodeId, setHoveredNodeId] = useState('');
   const [hoveredFieldTarget, setHoveredFieldTarget] = useState(null);
@@ -1389,6 +1391,7 @@ export function RobinTiledCanvas({
       const rect = entries[0]?.contentRect;
       if (rect && rect.width > 40 && rect.height > 40) {
         setViewportSize({width: rect.width, height: rect.height});
+        setMeasured(true);
       }
     });
     obs.observe(el);
@@ -1441,6 +1444,13 @@ export function RobinTiledCanvas({
       fitWorkarea();
     }
   }, [scene, loadedTiles, fitWorkarea]);
+
+  // The first fit may have been made for the default viewport size, before the container reported its own (a short dashboard card showed
+  // only the top of its chart): fit again once, when the real size is first known.
+  useEffect(() => {
+    if (measured && scene) fitWorkarea();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [measured]);
 
   // Stream missing spatial tiles intersecting the current camera + 1-tile prefetch margin
   useEffect(() => {
@@ -1658,7 +1668,7 @@ export function RobinTiledCanvas({
         position: 'relative',
         width: '100%',
         height: '100%',
-        minHeight: 300,
+        minHeight,                       // a host with a box of its own sets this to 0, so the fit uses the height that is really visible
         overflow: 'hidden',
         bgcolor: '#f8fafc',
         userSelect: 'none',

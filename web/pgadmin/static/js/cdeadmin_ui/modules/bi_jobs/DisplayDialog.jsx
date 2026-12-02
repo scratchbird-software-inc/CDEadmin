@@ -16,7 +16,8 @@
 import {useEffect, useMemo, useState} from 'react';
 import PropTypes from 'prop-types';
 import gettext from 'sources/gettext';
-import {Stack, Box} from '../../primitives/Layout';
+import {Stack} from '../../primitives/Layout';
+import {Box} from './BiBox';
 import {Button} from '../../primitives/Button';
 import {TextField} from '../../primitives/Field';
 import {Checkbox, Select} from '../../primitives/Choice';

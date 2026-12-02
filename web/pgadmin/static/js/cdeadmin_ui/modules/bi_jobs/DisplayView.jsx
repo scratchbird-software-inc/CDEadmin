@@ -15,7 +15,7 @@
 import {useEffect, useMemo, useState} from 'react';
 import PropTypes from 'prop-types';
 import gettext from 'sources/gettext';
-import {Box} from '../../primitives/Layout';
+import {Box} from './BiBox';
 import {Banner} from '../../feedback/Indicators';
 import {DDNViewerSurface} from '../../integrations/ddn/DDNViewerSurface';
 import {DesignStoreClient} from '../../integrations/ddn/sharedDesignLibrary';
@@ -41,7 +41,7 @@ export function DisplayView({client, jobId, display, refreshKey = 0, filters = {
       {doc.stale && <Banner status="warning">{gettext('The data is stale: its last refresh failed or is older than the stale limit.')}</Banner>}
       <Box sx={{height, border: '1px solid var(--sr-border-subtle)'}}>
         <DDNViewerSurface files={{'display.ddn': doc.ddn_text}} entry="display.ddn" view="display_view" client={designClient}
-          showViewSelector={false}
+          showViewSelector={false} canvasMinHeight={0}
           onSelectMark={onMark && doc.category ? (m) => onMark({column: doc.category, value: m.label}) : undefined} selectedMark={selectedMark} />
       </Box>
       <Box sx={{fontSize: '0.75rem', color: 'var(--sr-text-muted)', mt: 0.5, display: 'flex', gap: 1, alignItems: 'center'}}>
