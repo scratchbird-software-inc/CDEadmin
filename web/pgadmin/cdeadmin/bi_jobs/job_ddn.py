@@ -23,11 +23,10 @@ from __future__ import annotations
 
 import json
 import re
+import uuid
 from typing import Any, Mapping
 
-from pgadmin.cdeadmin.design_store.bi_ddn import (
-    _alloc_id, _emit_bi_companion_record, _emit_data_block, _json_str, _q,
-)
+from pgadmin.cdeadmin.design_store.bi_ddn import _emit_bi_companion_record, _emit_data_block, _json_str, _q
 from pgadmin.cdeadmin.design_store.ddn_elements import DEFAULT_DIALECT, _extract_x_record, _parse_blocks
 
 from . import statuses as st
@@ -39,6 +38,7 @@ from .import_common import IDENT, MAX_TOTAL_BYTES, NAME, Report, clean_name
 MODULE = 'scratchrobin.bi.job@1'
 FORMAT = 1
 _PRIVATE = ('connection_ref', 'account_ref')
+_NAMESPACE = uuid.UUID('3f1a6a52-0b0e-4d6f-9a3c-5d6f1e7b2c10')
 
 
 def _slug(text: str) -> str:
@@ -85,15 +85,15 @@ def export_job(job: Mapping) -> tuple[bytes, dict]:
         'connections': connections, 'datasources': datasources, 'displays': job.get('displays', []), 'dashboards': job.get('dashboards', []),
         'parameters': job.get('parameters', [])}}
 
-    ids: dict[str, str] = {}
     lines = [f'version {DEFAULT_DIALECT}', f'// ScratchRobin module: {MODULE}', f'// Job: {job["name"].replace(chr(10), " ")}', '']
     for ds in job.get('datasources', []):
         cols = [{'id': c['name'], 'type': 'number' if re.match(r'(?i)(int|num|dec|float|double|real|bigint|small)', c.get('type') or '') else 'text'}
                 for c in ds.get('columns', [])]
         lines.extend(_emit_data_block(ds['name'], cols, []))
-    root_id = _alloc_id(ids, 'job:root')
+    # Element ids come from the job's identity, so the same job always gives the same bytes: Git then sees a change only when there is one.
+    root_id = str(uuid.uuid5(_NAMESPACE, f'{job["job_id"]}:root'))
     lines.extend([f'element {_q(root_id)} as "saved_view"', '    with', f'        id {_q(root_id)}', f'        title {_q(job["name"])}', ''])
-    _emit_bi_companion_record(lines, _alloc_id(ids, 'record:job:root'), module_name=MODULE, block_kind='job_root', subject_id=root_id,
+    _emit_bi_companion_record(lines, str(uuid.uuid5(_NAMESPACE, f'{job["job_id"]}:record')), module_name=MODULE, block_kind='job_root', subject_id=root_id,
                               logical_name=job['name'], fields={'envelope_json': _json_str(envelope)})
     text = '\n'.join(lines) + '\n'
     counts = {'datasets': len(datasources), 'charts': len(envelope['job']['displays']), 'dashboards': len(envelope['job']['dashboards'])}

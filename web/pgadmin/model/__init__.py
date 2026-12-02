@@ -42,7 +42,7 @@ import config
 # (migration cde_project_hierarchy_v1).
 # 62 (2026-12-01): BI jobs, their saved connections and deprecation records
 # (migration cde_bi_jobs_v1).
-SCHEMA_VERSION = 62
+SCHEMA_VERSION = 63
 
 ##########################################################################
 #
@@ -2556,3 +2556,23 @@ class BIJobDeprecation(db.Model):
     reason = db.Column(db.String(500), nullable=False, default='')
     confirmed_by = db.Column(db.Integer, nullable=True)
     created_at = db.Column(db.DateTime(), nullable=False)
+
+
+class BIGitSetting(db.Model):
+    """Git settings of BI jobs at one scope: the application default, a project's setting, or a project's override.
+
+    The most specific scope wins per key (docs/BI_JOB_MODEL.md, section 8).  There is no per-job scope.  The settings name a repository
+    and a branch; they never hold a credential.
+    """
+    __tablename__ = 'cde_bi_git_setting'
+    __table_args__ = (
+        db.UniqueConstraint('scope', 'scope_ref', name='uq_cde_bi_git_setting'),
+        db.CheckConstraint(
+            "scope IN ('application', 'project', 'project_override')",
+            name='ck_cde_bi_git_setting_scope'),
+    )
+    id = db.Column(db.String(36), primary_key=True)
+    scope = db.Column(db.String(16), nullable=False)
+    scope_ref = db.Column(db.String(80), nullable=False, default='')
+    settings_json = db.Column(db.Text(), nullable=False, default='{}')
+    updated_at = db.Column(db.DateTime(), nullable=False)

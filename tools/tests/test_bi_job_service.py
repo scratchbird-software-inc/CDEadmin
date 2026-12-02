@@ -26,7 +26,7 @@ def env(folder):
     eng = create_engine(config_store_url(folder / f'cfg-{uuid.uuid4().hex[:8]}.fdb'))
     create_baseline(eng, db.metadata)
     session = Session(eng)
-    seed_baseline(session, schema_version=62, email='a@b.co', password_hash='x')
+    seed_baseline(session, schema_version=63, email='a@b.co', password_hash='x')
     session.commit()
     other = User(email='c@d.co', username='c@d.co', password='x', active=True, auth_source='ldap')
     session.add(other)
@@ -410,3 +410,102 @@ def test_approving_a_job_records_who_and_when_and_a_new_revision_starts_without_
     rev = service.new_revision(user, jid)
     assert rev['status'] == 'WIP' and rev['approval'] is None
     assert service.get(user, jid)['approval'] == approval                                    # the approved original is untouched
+
+
+# ---- Git history ---------------------------------------------------------------------------------------------------------
+def _git_repo(path):
+    import subprocess
+    path.mkdir(parents=True)
+    subprocess.run(['git', 'init', '--initial-branch', 'main', str(path)], capture_output=True, check=True)
+    return path
+
+
+def test_git_settings_are_stored_per_scope_and_the_most_specific_scope_wins(env):
+    service, user, _, _ = env
+    assert service.effective_git('sales')['enabled'] is False                                    # off until someone turns it on
+    service.set_git_settings('application', 'ignored', {'enabled': True, 'repository': '/repos/all', 'directory': 'jobs'})
+    service.set_git_settings('project', 'sales', {'repository': '/repos/sales', 'commit_on_status': False})
+    service.set_git_settings('project_override', 'sales', {'directory': 'bi'})
+    assert service.git_settings('application') == {'enabled': True, 'repository': '/repos/all', 'directory': 'jobs'}
+    assert service.effective_git('sales') == {'enabled': True, 'repository': '/repos/sales', 'branch': 'main', 'directory': 'bi', 'commit_on_status': False}
+    assert service.effective_git('other')['repository'] == '/repos/all' and service.effective_git(None)['directory'] == 'jobs'
+    service.set_git_settings('project', 'sales', {'branch': 'release'})                           # a scope is replaced as a whole
+    assert service.git_settings('project', 'sales') == {'branch': 'release'}
+    with pytest.raises(BIJobError, match='scope must be one of'):
+        service.set_git_settings('job', 'x', {})
+    with pytest.raises(BIJobError, match='needs the project'):
+        service.set_git_settings('project', '', {})
+    with pytest.raises(BIJobError, match='credential'):
+        service.set_git_settings('application', '', {'token': 'x'})
+
+
+def test_a_job_is_committed_to_its_repository_with_status_and_approver_and_listed_in_its_history(env, tmp_path):
+    import subprocess
+    service, user, _, _ = env
+    jid = ready(service, user)['job_id']
+    with pytest.raises(BIJobError, match='not turned on'):
+        service.commit_to_git(user, jid)
+    assert service.git_history(user, jid) == {'enabled': False, 'commits': []}
+    repo = _git_repo(tmp_path / 'sales-repo')
+    service.set_git_settings('application', '', {'enabled': True, 'repository': str(repo), 'commit_on_status': False})
+    first = service.commit_to_git(user, jid, message='first save')
+    assert first['state'] == 'committed' and first['path'] == f'jobs/{jid}.ddn' and first['repository'] == str(repo)
+    assert (repo / first['path']).read_text().startswith('version ddn-next-1')
+    assert service.commit_to_git(user, jid)['state'] == 'unchanged'
+    service.update(user, jid, {'description': 'changed'})
+    for target in ('DRAFT', 'PENDING'):
+        assert service.move_status(user, jid, target)['git'] is None                              # status commits are off here
+    service.commit_to_git(user, jid, trigger='manual')
+    service.move_status(user, jid, 'APPROVED', comment='ok')
+    approved = service.commit_to_git(user, jid, trigger='approved')
+    log = service.git_history(user, jid)
+    assert log['enabled'] and log['path'] == first['path'] and [c['status'] for c in log['commits']] == ['APPROVED', 'PENDING', 'WIP']
+    assert log['commits'][0]['commit'] == approved['commit'] and log['commits'][0]['approved_by'] == 'a@b.co' and log['commits'][-1]['subject'].endswith('first save [WIP]')
+    assert subprocess.run(['git', '-C', str(repo), 'remote'], capture_output=True, text=True).stdout.strip() == ''     # nothing was ever pushed anywhere
+
+
+def test_a_status_change_commits_when_switched_on_and_a_git_failure_never_blocks_it(env, tmp_path):
+    service, user, _, _ = env
+    jid = ready(service, user)['job_id']
+    repo = _git_repo(tmp_path / 'repo')
+    service.set_git_settings('application', '', {'enabled': True, 'repository': str(repo)})       # commit_on_status defaults to on
+    moved = service.move_status(user, jid, 'DRAFT')
+    assert moved['status'] == 'DRAFT' and moved['git']['state'] == 'committed' and moved['git']['trigger'] == 'status DRAFT'
+    assert [c['status'] for c in service.git_history(user, jid)['commits']] == ['DRAFT']
+    service.set_git_settings('application', '', {'enabled': True, 'repository': str(tmp_path / 'missing')})
+    blocked = service.move_status(user, jid, 'PENDING')
+    assert blocked['status'] == 'PENDING' and blocked['git']['state'] == 'failed' and 'does not exist' in blocked['git']['error']
+    assert service.get(user, jid)['status'] == 'PENDING'                                         # the move stood
+    service.set_git_settings('application', '', {'enabled': True, 'repository': str(repo), 'commit_on_status': False})
+    assert service.move_status(user, jid, 'DRAFT')['git'] is None
+
+
+def test_without_a_repository_the_product_keeps_one_per_project_or_a_personal_one(env, tmp_path):
+    service, user, _, _ = env
+    service.git_root = tmp_path / 'managed'
+    service.set_git_settings('application', '', {'enabled': True})
+    alone = ready(service, user)['job_id']
+    result = service.commit_to_git(user, alone)
+    assert result['repository'] == str(tmp_path / 'managed' / f'user-{user}') and result['state'] == 'committed'
+    attached = service.create(user, name='In a project')['job_id']
+    service.attach_project(user, attached, 'regional-sales')
+    assert service.commit_to_git(user, attached)['repository'] == str(tmp_path / 'managed' / 'project-regional-sales')
+    other = service.create(user, name='Second in the project')['job_id']
+    service.attach_project(user, other, 'regional-sales')
+    service.commit_to_git(user, other)                                                           # a project keeps its components in one repository
+    assert len(service.git_history(user, attached)['commits']) == 1 and len(service.git_history(user, other)['commits']) == 1
+    assert (tmp_path / 'managed' / 'project-regional-sales' / 'jobs' / f'{attached}.ddn').exists()
+    assert (tmp_path / 'managed' / 'project-regional-sales' / 'jobs' / f'{other}.ddn').exists()
+    service.git_root = None
+    with pytest.raises(BIJobError, match='no managed repository location'):
+        service.commit_to_git(user, alone)
+
+
+def test_only_the_owner_can_commit_or_read_the_history_of_a_job(env, tmp_path):
+    service, user, other_user, _ = env
+    jid = ready(service, user)['job_id']
+    service.set_git_settings('application', '', {'enabled': True, 'repository': str(_git_repo(tmp_path / 'r'))})
+    with pytest.raises(JobNotFound):
+        service.commit_to_git(other_user, jid)
+    with pytest.raises(JobNotFound):
+        service.git_history(other_user, jid)

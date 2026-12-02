@@ -332,3 +332,35 @@ describe('BI job approval text', () => {
     expect(approvalText(null)).toBe('');
   });
 });
+
+describe('BI job Git dialogs model', () => {
+  const {gitStateFromSettings, gitSettingsFromState, commitLine} = require('sources/cdeadmin_ui/modules/bi_jobs/jobModel');
+
+  it('shows the defaults for settings that were never stored and keeps what was', () => {
+    expect(gitStateFromSettings(null)).toEqual({enabled: false, repository: '', branch: 'main', directory: 'jobs', commitOnStatus: true});
+    expect(gitStateFromSettings({enabled: true, repository: '/r', directory: '', commit_on_status: false}))
+      .toEqual({enabled: true, repository: '/r', branch: 'main', directory: '', commitOnStatus: false});
+  });
+
+  it('sends every setting, trimmed, and falls back to main for an empty branch', () => {
+    expect(gitSettingsFromState({enabled: true, repository: ' /r ', branch: ' ', directory: ' bi ', commitOnStatus: true}))
+      .toEqual({enabled: true, repository: '/r', branch: 'main', directory: 'bi', commit_on_status: true});
+  });
+
+  it('turns a commit into one history line', () => {
+    expect(commitLine({commit: 'abcdef0123456789', at: '2026-12-02T10:00:00+00:00', status: 'APPROVED', revision: '2', approved_by: 'dalton', author: 'dalton', subject: 's'}))
+      .toEqual({short: 'abcdef01', day: '2026-12-02', status: 'APPROVED', revision: '2', approvedBy: 'dalton', author: 'dalton', subject: 's'});
+    expect(commitLine({}).short).toBe('');
+  });
+});
+
+describe('BI job Git problem after a status change', () => {
+  const {gitProblem} = require('sources/cdeadmin_ui/modules/bi_jobs/jobModel');
+
+  it('says so when the commit after a status change failed, and is silent otherwise', () => {
+    expect(gitProblem({git: {state: 'failed', error: 'x is not a Git repository'}})).toMatch(/history in Git was not updated: x is not a Git repository/);
+    expect(gitProblem({git: {state: 'committed'}})).toBe('');
+    expect(gitProblem({git: null})).toBe('');
+    expect(gitProblem(null)).toBe('');
+  });
+});

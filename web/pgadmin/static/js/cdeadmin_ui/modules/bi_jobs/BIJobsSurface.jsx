@@ -38,8 +38,9 @@ import {ExportDialog} from './ExportDialog';
 import {ConvertDialog} from './ConvertDialog';
 import {JoinDialog} from './JoinDialog';
 import {DrillDialog} from './DrillDialog';
+import {GitHistoryDialog, GitSettingsDialog} from './GitDialogs';
 import {ProjectAssetClient} from '../../projects/ProjectAssetClient';
-import {NO_INTERACTION, approvalText, applyMarkClick, crossFilterChips, downloadBundle, filtersFor, joinInputs, projectChoices, removeCrossFilter, selectedMarkFor, drillFilters} from './jobModel';
+import {NO_INTERACTION, approvalText, applyMarkClick, crossFilterChips, downloadBundle, filtersFor, joinInputs, projectChoices, removeCrossFilter, selectedMarkFor, drillFilters, gitProblem} from './jobModel';
 import {filterChoices} from './jobModel';
 import {JOB_TYPES, buildNavigatorTree, cacheSummary, statusTone} from './jobModel';
 import {buildJobsTiB} from './jobsTib';
@@ -76,6 +77,9 @@ export function BIJobsSurface({client: supplied}) {
   const [projects, setProjects] = useState([]);
   const [inter, setInter] = useState(NO_INTERACTION);
   const [drill, setDrill] = useState(null);
+  const [gitInfo, setGitInfo] = useState(null);
+  const [gitLog, setGitLog] = useState(null);
+  const [gitNote, setGitNote] = useState('');
   const [error, setError] = useState('');
   const [dialog, setDialog] = useState(null);
   const [dialogError, setDialogError] = useState('');
@@ -193,6 +197,11 @@ export function BIJobsSurface({client: supplied}) {
     editDisplay: () => display && setDialog({type: 'display', display}),
     removeDisplay: () => display && setDialog({type: 'remove_display'}),
     importBundle: () => setDialog({type: 'import'}),
+    gitSettings: () => { setDialog({type: 'git_settings'}); setGitInfo(null); client.gitSettings().then(setGitInfo).catch((e) => setDialogError(e.message)); },
+    gitHistory: () => {
+      setDialog({type: 'git_history'}); setGitLog(null); setGitNote('');
+      client.gitHistory(job.job_id).then(setGitLog).catch((e) => setDialogError(e.message));
+    },
     exportBundle: () => setDialog({type: 'export'}),
     convertLegacy: () => {
       setDialog({type: 'convert'});
@@ -401,7 +410,7 @@ export function BIJobsSurface({client: supplied}) {
         error={dialog?.type === 'datasource' ? dialogError : ''} onClose={() => setDialog(null)}
         onSave={(ds) => run(async () => { updated(await client.saveDatasource(job.job_id, ds, job.version)); setSelectedDs(ds.name); })} />
       <JobStatusDialog open={dialog?.type === 'status'} job={job} client={client} onClose={() => setDialog(null)}
-        onMoved={(next) => { updated(next); setDialog(null); }}
+        onMoved={(next) => { updated(next); setDialog(null); setError(gitProblem(next)); }}
         onNewRevision={(next) => { loadJobs(); setSelectedId(next.job_id); setDialog(null); }} />
 
       <DisplayDialog open={dialog?.type === 'display'} job={job} display={dialog?.display} busy={busy}
@@ -411,6 +420,17 @@ export function BIJobsSurface({client: supplied}) {
       <ExportDialog open={dialog?.type === 'export'} busy={busy} error={dialog?.type === 'export' ? dialogError : ''} onClose={() => setDialog(null)}
         onPrepare={async (target) => { let r = null; await run(async () => { r = await client.exportBundle(job.job_id, target); }, {close: false}); return r; }}
         onDownload={(result) => downloadBundle(result)} />
+
+      <GitSettingsDialog open={dialog?.type === 'git_settings'} info={gitInfo} busy={busy} error={dialog?.type === 'git_settings' ? dialogError : ''} onClose={() => setDialog(null)}
+        onSave={(settings) => run(async () => { await client.saveGitSettings(settings); })} />
+
+      <GitHistoryDialog open={dialog?.type === 'git_history'} job={job} history={gitLog} busy={busy} note={gitNote} error={dialog?.type === 'git_history' ? dialogError : ''}
+        onClose={() => setDialog(null)}
+        onCommit={(message) => run(async () => {
+          const result = await client.gitCommit(job.job_id, message);
+          setGitNote(result.state === 'unchanged' ? gettext('Nothing changed since the last commit.') : `${gettext('Committed')} ${String(result.commit).slice(0, 8)}`);
+          setGitLog(await client.gitHistory(job.job_id));
+        }, {close: false})} />
 
       <DrillDialog open={!!drill} display={drill?.display} result={drill?.result} error={drill?.error || ''} onClose={() => setDrill(null)} />
 

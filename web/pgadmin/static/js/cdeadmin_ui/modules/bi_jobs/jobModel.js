@@ -417,3 +417,27 @@ export function approvalText(job) {
   const a = job?.status === 'APPROVED' ? job.approval : null;
   return a ? `${gettext('approved by')} ${a.by} ${gettext('on')} ${String(a.at || '').slice(0, 10)}` : '';
 }
+
+/** The Git settings dialog state from the stored application settings (defaults for any key not set). */
+export function gitStateFromSettings(s) {
+  const v = s || {};
+  return {enabled: !!v.enabled, repository: v.repository || '', branch: v.branch || 'main', directory: v.directory ?? 'jobs',
+    commitOnStatus: v.commit_on_status ?? true};
+}
+
+export function gitSettingsFromState(st) {
+  return {enabled: !!st.enabled, repository: (st.repository || '').trim(), branch: (st.branch || '').trim() || 'main',
+    directory: (st.directory || '').trim(), commit_on_status: !!st.commitOnStatus};
+}
+
+/** A commit as one line of the history: the short id, the day, and the status and approver it recorded. */
+export function commitLine(c) {
+  return {short: String(c.commit || '').slice(0, 8), day: String(c.at || '').slice(0, 10), status: c.status || '', revision: c.revision || '',
+    approvedBy: c.approved_by || '', author: c.author || '', subject: c.subject || ''};
+}
+
+/** What to tell the user when a status change went through but the commit that follows it did not (empty when there is nothing to tell). */
+export function gitProblem(moved) {
+  const g = moved?.git;
+  return g && g.state === 'failed' ? `${gettext('The status changed, but the history in Git was not updated')}: ${g.error}` : '';
+}

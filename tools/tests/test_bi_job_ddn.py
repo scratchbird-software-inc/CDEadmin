@@ -142,3 +142,13 @@ def test_what_cannot_be_read_is_refused_or_reported():
     assert plan['displays'] == [] and sum('its datasource was not imported' in r['message'] for r in plan['report']) == 2      # both displays lose their data
     assert plan['dashboards'] == [] and any('no display of this dashboard could be imported' in r['message'] for r in plan['report'])
     assert 'orders_vs_targets' not in [d['name'] for d in plan['datasources']]                   # a join whose input is missing is not imported either
+
+
+def test_the_same_job_always_gives_the_same_file_and_a_change_changes_it():
+    assert export_job(make_job())[0] == export_job(make_job())[0]                                  # no random ids: Git sees only real changes
+    changed = make_job()
+    changed['description'] = 'Weekly, revised'
+    assert export_job(changed)[0] != export_job(make_job())[0]
+    other = make_job()
+    other['job_id'] = 'job-2'
+    assert export_job(other)[0] != export_job(make_job())[0]

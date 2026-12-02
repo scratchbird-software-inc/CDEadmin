@@ -22,3 +22,4 @@ export {ExportDialog} from './ExportDialog';
 export {ConvertDialog} from './ConvertDialog';
 export {JoinDialog} from './JoinDialog';
 export {DrillDialog} from './DrillDialog';
+export {GitSettingsDialog, GitHistoryDialog} from './GitDialogs';

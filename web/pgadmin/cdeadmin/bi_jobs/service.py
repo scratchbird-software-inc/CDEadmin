@@ -49,10 +49,11 @@ def _now():
 
 
 class BIJobService:
-    def __init__(self, session, *, policy: st.Policy | None = None, purge_cache=None):
-        from pgadmin.model import BIJob, BIJobConnection, BIJobDeprecation
+    def __init__(self, session, *, policy: st.Policy | None = None, purge_cache=None, git_root=None):
+        from pgadmin.model import BIGitSetting, BIJob, BIJobConnection, BIJobDeprecation
         self.s = session
-        self.Job, self.Conn, self.Dep = BIJob, BIJobConnection, BIJobDeprecation
+        self.Job, self.Conn, self.Dep, self.GitSetting = BIJob, BIJobConnection, BIJobDeprecation, BIGitSetting
+        self.git_root = git_root                          # where the managed Git repositories live (None: only configured repositories)
         self.policy = policy or st.Policy()
         self.purge_cache = purge_cache                    # callable(job_id, datasource) when a job's caches are dropped
 
@@ -398,12 +399,96 @@ class BIJobService:
         self._save_model(row, model)
         self.s.commit()
         out = self._public(row)
+        out['git'] = self._auto_commit(user_id, job_id, f'status {new}')
         out['deprecation_proposal'] = None
         proposal = st.propose_deprecation(out) if new == st.APPROVED else None
         if proposal:
             out['deprecation_proposal'] = {'job_id': proposal.job_id, 'revision': proposal.revision, 'target_kind': proposal.target_kind,
                                            'replacement_job_id': proposal.replacement_job_id, 'reason': proposal.reason}
         return out
+
+    # ---- Git history -------------------------------------------------------------------------------------------------
+    def git_settings(self, scope: str, scope_ref: str = '') -> dict:
+        """The settings stored at one scope (only the keys that scope sets)."""
+        row = self.s.query(self.GitSetting).filter_by(scope=scope, scope_ref=scope_ref or '').one_or_none()
+        return json.loads(row.settings_json) if row else {}
+
+    def set_git_settings(self, scope: str, scope_ref: str, raw: Mapping) -> dict:
+        """Replace the settings of one scope (``application``, ``project`` or ``project_override``); there is no per-job scope."""
+        from . import git_store
+        if scope not in git_store.SCOPES:
+            raise BIJobError(f'the scope must be one of {", ".join(git_store.SCOPES)}', path='scope')
+        scope_ref = '' if scope == 'application' else str(scope_ref or '').strip()
+        if scope != 'application' and not scope_ref:
+            raise BIJobError('a project setting needs the project', path='scope_ref')
+        clean = git_store.normalize_settings(raw)
+        row = self.s.query(self.GitSetting).filter_by(scope=scope, scope_ref=scope_ref).one_or_none()
+        if row is None:
+            row = self.GitSetting(id=str(uuid.uuid4()), scope=scope, scope_ref=scope_ref, settings_json='{}', updated_at=_now())
+            self.s.add(row)
+        row.settings_json, row.updated_at = json.dumps(clean, sort_keys=True), _now()
+        self.s.commit()
+        return clean
+
+    def effective_git(self, project_ref: str | None = None) -> dict:
+        """The settings in force: the application default, overridden by the project's setting, overridden by the project's override."""
+        from . import git_store
+        return git_store.resolve(self.git_settings('application'), self.git_settings('project', project_ref) if project_ref else None,
+                                 self.git_settings('project_override', project_ref) if project_ref else None)
+
+    def _git_target(self, row, user_id):
+        from . import git_store
+        settings = self.effective_git(row.project_ref)
+        if not settings['enabled']:
+            raise BIJobError('Git history is not turned on for this job (see the application or project Git settings)', path='git')
+        managed = not settings['repository']
+        if managed and self.git_root is None:
+            raise BIJobError('no repository is set and no managed repository location is available', path='git.repository')
+        path = git_store.managed_repository(self.git_root, row.project_ref, user_id) if managed else settings['repository']
+        return settings, path, managed, git_store.job_path(settings, row.id)
+
+    def commit_to_git(self, user_id, job_id, *, trigger: str = 'manual', message: str = '') -> dict:
+        """Commit the job's DDN file to its repository (local only; never pushed).  ``state`` is ``committed`` or ``unchanged``."""
+        import hashlib
+        from . import git_store, job_ddn
+        row = self._row(user_id, job_id)
+        settings, path, managed, rel = self._git_target(row, user_id)
+        root = git_store.ensure_repository(path, settings['branch'], create=managed)
+        job = self._public(row)
+        data, _ = job_ddn.export_job(job)
+        trailers = {'Job-Id': row.id, 'Job-Revision': row.revision, 'Job-Status': row.status, 'DDN-SHA256': hashlib.sha256(data).hexdigest()}
+        if row.status == st.APPROVED and job.get('approval'):
+            trailers['Approved-By'] = job['approval']['by']
+        subject = f'job({row.name}): {str(message).strip() or trigger} [{row.status}]'
+        result = git_store.commit_file(root, rel, data, subject=subject, trailers=trailers, author=self._approver(user_id))
+        return dict(result, repository=str(root), branch=settings['branch'], trigger=trigger)
+
+    def _auto_commit(self, user_id, job_id, trigger: str):
+        """The commit that follows a status change when it is switched on; a failure is reported and never undoes the change."""
+        row = self._row(user_id, job_id)
+        settings = self.effective_git(row.project_ref)
+        if not (settings['enabled'] and settings['commit_on_status']):
+            return None
+        try:
+            return self.commit_to_git(user_id, job_id, trigger=trigger)
+        except Exception as exc:                          # noqa: BLE001 - Git trouble must not block a status move
+            return {'state': 'failed', 'error': str(exc)}
+
+    def git_history(self, user_id, job_id, limit: int = 50) -> dict:
+        """The commits that changed the job's file; empty when Git is off or the repository does not exist yet."""
+        from . import git_store
+        row = self._row(user_id, job_id)
+        settings = self.effective_git(row.project_ref)
+        if not settings['enabled']:
+            return {'enabled': False, 'commits': []}
+        _, path, managed, rel = self._git_target(row, user_id)
+        try:
+            root = git_store.ensure_repository(path, settings['branch'], create=False)
+        except BIJobError:
+            if managed:
+                return {'enabled': True, 'repository': str(path), 'path': rel, 'commits': []}
+            raise
+        return {'enabled': True, 'repository': str(root), 'path': rel, 'commits': git_store.history(root, rel, limit)}
 
     def _approver(self, user_id) -> str:
         """Who is recorded as having approved: the user's sign-in name."""

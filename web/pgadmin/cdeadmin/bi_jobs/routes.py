@@ -22,7 +22,7 @@ from typing import Any
 
 from . import statuses as st
 from .cache_engine import CacheEngine, cache_id_for
-from .errors import BIJobError
+from .errors import BIJobError, NotPermitted
 from .local_store import LocalBiStore
 from .service import BIJobService, JobConflict, JobFrozen, JobNotFound
 
@@ -61,7 +61,8 @@ def init_app(app) -> None:
 
     def service() -> BIJobService:
         from pgadmin.model import db
-        svc = BIJobService(db.session, purge_cache=lambda job_id, ds: _purge(job_id, ds))
+        svc = BIJobService(db.session, purge_cache=lambda job_id, ds: _purge(job_id, ds),
+                           git_root=os.path.join(os.path.dirname(local_store_path(current_app)), 'git'))
         return svc
 
     def _purge(job_id, ds):
@@ -73,6 +74,8 @@ def init_app(app) -> None:
             return jsonify(success=1, data=callback())
         except JobNotFound as exc:
             return jsonify(success=0, errormsg=str(exc)), 404
+        except NotPermitted as exc:
+            return jsonify(success=0, errormsg=str(exc)), 403
         except (JobConflict, JobFrozen, st.StatusError) as exc:
             return jsonify(success=0, errormsg=str(exc)), 409
         except BIJobError as exc:
@@ -237,6 +240,30 @@ def init_app(app) -> None:
                     values[column] = sorted(set(values[column]) | set(found))[:200]
             return {'values': values}
         return respond(go)
+
+    @route('/git/settings', methods=['GET'])
+    def git_settings():
+        """The application-wide Git default as stored, and the settings in force for a job without a project."""
+        return respond(lambda: {'application': service().git_settings('application'), 'effective': service().effective_git(None),
+                                'administrator': bool(current_user.has_role('Administrator'))})
+
+    @route('/git/settings', methods=['PUT'])
+    def git_settings_put():
+        """Replace the application-wide Git default (administrators only).  Project scopes are not editable over HTTP yet."""
+        def go():
+            if not current_user.has_role('Administrator'):
+                raise NotPermitted('only an administrator may change the application Git settings')
+            return {'application': service().set_git_settings('application', '', body().get('settings') or {})}
+        return respond(go)
+
+    @route('/<job_id>/git/commit', methods=['POST'])
+    def git_commit(job_id):
+        """Commit the job's DDN file to its repository (local only; nothing is pushed)."""
+        return respond(lambda: service().commit_to_git(uid(), job_id, trigger='manual', message=str(body().get('message') or '')[:200]))
+
+    @route('/<job_id>/git/history', methods=['GET'])
+    def git_history(job_id):
+        return respond(lambda: service().git_history(uid(), job_id, request.args.get('limit', 50, type=int)))
 
     @route('/<job_id>/import/<source>', methods=['POST'])
     def import_bundle(job_id, source):

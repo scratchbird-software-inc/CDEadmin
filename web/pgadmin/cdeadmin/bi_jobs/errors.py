@@ -10,6 +10,10 @@
 """Errors of the BI job layer."""
 
 
+class NotPermitted(PermissionError):
+    """The signed-in user may not change this setting (for example the application-wide Git default)."""
+
+
 class BIJobError(ValueError):
     """A job, datasource or cache setting is invalid."""
 

@@ -117,6 +117,24 @@ export class BIJobsClient {
     return call(() => this.api.get(`${ROOT}/${seg(jobId)}/displays/${seg(name)}/detail${query}`));
   }
 
+  /** The application-wide Git default as stored, the settings in force for a job without a project, and whether the user may change them. */
+  gitSettings() {
+    return call(() => this.api.get(`${ROOT}/git/settings`));
+  }
+
+  saveGitSettings(settings) {
+    return call(() => this.api.put(`${ROOT}/git/settings`, {settings}));
+  }
+
+  /** Commits the job's DDN file to its repository (local only; nothing is pushed). */
+  gitCommit(jobId, message = '') {
+    return call(() => this.api.post(`${ROOT}/${seg(jobId)}/git/commit`, {message}));
+  }
+
+  gitHistory(jobId, limit = 50) {
+    return call(() => this.api.get(`${ROOT}/${seg(jobId)}/git/history?limit=${limit}`));
+  }
+
   saveDashboard(jobId, dashboard, expectedVersion = null) {
     return call(() => this.api.put(`${ROOT}/${seg(jobId)}/dashboards`, {dashboard, expected_version: expectedVersion}));
   }
