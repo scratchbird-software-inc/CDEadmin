@@ -125,7 +125,7 @@ def test_aggregate_is_validated():
 def test_dashboards_compose_displays_and_filters_pick_rows():
     from pgadmin.cdeadmin.bi_jobs.display import apply_filters, normalize_dashboard
     d = normalize_dashboard({'name': 'Ops', 'displays': ['a', 'b'], 'columns': 3, 'filters': [{'column': 'status'}]}, ['a', 'b', 'c'])
-    assert d['columns'] == 3 and d['filters'] == [{'column': 'status', 'label': 'status'}] and d['title'] == 'Ops'
+    assert d['columns'] == 3 and d['filters'] == [{'column': 'status', 'label': 'status', 'type': 'values', 'widget': 'select'}] and d['title'] == 'Ops'
     for bad, msg in (({'name': 'x', 'displays': []}, 'different displays'), ({'name': 'x', 'displays': ['z']}, 'unknown display'),
                      ({'name': 'x', 'displays': ['a'], 'columns': 9}, '1 to 4'),
                      ({'name': 'x', 'displays': ['a'], 'filters': [{'column': 'c'}, {'column': 'c'}]}, 'own column')):
@@ -406,3 +406,138 @@ def test_only_the_largest_series_are_kept_and_the_rest_counted():
     triples = [['c', f's{i}', i + 1] for i in range(11)]
     s = _series_of(triples, ['c'], {'function': 'sum'})
     assert len(s['names']) == 8 and s['names'][0] == 's10' and s['cut'] == 3
+
+
+# -- dashboard v2: tabs, a 24-column grid, text and metric cards, filters that keep their settings, links (AN-DASH-01 to 08) ------
+def test_the_earlier_dashboard_form_becomes_cards_in_columns_and_a_card_form_keeps_its_layout():
+    from pgadmin.cdeadmin.bi_jobs.display import normalize_dashboard
+    old = normalize_dashboard({'name': 'Ops', 'displays': ['a', 'b', 'c'], 'columns': 2}, ['a', 'b', 'c'])
+    assert [(c['display'], c['x'], c['y'], c['w'], c['h']) for c in old['cards']] == [('a', 0, 0, 12, 8), ('b', 12, 0, 12, 8), ('c', 0, 8, 12, 8)]
+    assert old['displays'] == ['a', 'b', 'c'] and old['tabs'] == [{'id': 'main', 'title': 'Main'}] and old['links'] == [] and old['auto_refresh'] == 0
+    again = normalize_dashboard(old, ['a', 'b', 'c'])
+    assert again == old                                                       # normalising is stable
+
+
+def test_cards_stay_inside_the_grid_do_not_overlap_and_unplaced_cards_find_a_free_place():
+    from pgadmin.cdeadmin.bi_jobs.display import normalize_dashboard
+    names = ['a', 'b']
+    board = lambda *cards, **extra: normalize_dashboard({'name': 'B', 'cards': list(cards), **extra}, names)   # noqa: E731
+    d = lambda name, **at: {'kind': 'display', 'display': name, **at}                                           # noqa: E731
+    placed = board(d('a', x=0, y=0, w=24, h=6), d('b'))
+    assert [(c['display'], c['x'], c['y'], c['w'], c['h']) for c in placed['cards']] == [('a', 0, 0, 24, 6), ('b', 0, 6, 12, 8)]
+    for bad, message in [([d('a', x=20, y=0, w=8, h=4)], 'ends at column 24'), ([d('a', x=0, y=0, w=12, h=4), d('b', x=6, y=2, w=12, h=4)], 'overlap'),
+                         ([d('a', x=0, y=0, w=0, h=4)], 'from 1 to 24'), ([d('nope')], 'unknown display'), ([], '1 to 100 cards'),
+                         ([{'kind': 'text', 'text': 'hi'}], 'at least one display')]:
+        with pytest.raises(BIJobError, match=message):
+            board(*bad)
+    two_tabs = board(d('a', x=0, y=0, w=12, h=4, tab='one'), d('b', x=0, y=0, w=12, h=4, tab='two'), tabs=[{'id': 'one'}, {'id': 'two', 'title': 'Two'}])
+    assert [t['title'] for t in two_tabs['tabs']] == ['one', 'Two']           # the same place on different tabs is fine
+    with pytest.raises(BIJobError, match='unknown tab'):
+        board(d('a', tab='three'))
+    with pytest.raises(BIJobError, match='1 to 16 tabs'):
+        board(d('a'), tabs=[{'id': f't{i}'} for i in range(17)])
+
+
+def test_text_cards_are_markdown_without_html_and_metric_panels_are_static_snapshots():
+    from pgadmin.cdeadmin.bi_jobs.display import normalize_dashboard
+    base = {'name': 'B', 'cards': [{'kind': 'display', 'display': 'a'}]}
+    text = normalize_dashboard(dict(base, cards=base['cards'] + [{'kind': 'text', 'text': '# Title\n\n*notes*'}]), ['a'])
+    assert text['cards'][-1]['text'].startswith('# Title')
+    for bad, message in [({'kind': 'text', 'text': '<script>x</script>'}, 'raw HTML'), ({'kind': 'text', 'text': 'x' * 20001}, '1 to 20000'),
+                         ({'kind': 'text', 'text': '  '}, '1 to 20000'), ({'kind': 'metric', 'title': 'CPU'}, 'needs a title and a value')]:
+        with pytest.raises(BIJobError, match=message):
+            normalize_dashboard(dict(base, cards=base['cards'] + [bad]), ['a'])
+    metric = normalize_dashboard(dict(base, cards=base['cards'] + [{'kind': 'metric', 'title': 'CPU', 'value': '42', 'unit': '%', 'as_of': '2026-12-02'}]), ['a'])
+    assert metric['cards'][-1]['static'] is True and metric['cards'][-1]['value'] == '42'
+    assert len(normalize_dashboard(dict(base, cards=[{'kind': 'display', 'display': 'a'}] + [{'kind': 'text', 'text': 't', 'x': 0, 'y': i * 2, 'w': 1, 'h': 1}
+                                                                                           for i in range(99)]), ['a'])['cards']) == 100
+
+
+def test_a_filter_keeps_its_type_widget_default_pin_and_targets_through_a_save():
+    from pgadmin.cdeadmin.bi_jobs.display import normalize_dashboard
+    board = {'name': 'B', 'displays': ['a', 'b'], 'filters': [
+        {'column': 'region', 'label': 'Region', 'type': 'values', 'widget': 'multi', 'default': ['EMEA'], 'pinned': True, 'targets': ['a']},
+        {'column': 'amount', 'type': 'number', 'widget': 'range', 'default': '10'}, {'column': 'name', 'type': 'text'}]}
+    saved = normalize_dashboard(board, ['a', 'b'])
+    assert saved['filters'][0] == {'column': 'region', 'label': 'Region', 'type': 'values', 'widget': 'multi', 'default': ['EMEA'], 'pinned': True,
+                                   'targets': ['a']}
+    assert saved['filters'][2]['widget'] == 'search'
+    assert normalize_dashboard(saved, ['a', 'b'])['filters'] == saved['filters']       # saving what was loaded changes nothing (QA defect)
+    for bad, message in [({'column': 'x', 'type': 'number', 'widget': 'select'}, 'range'), ({'column': 'x', 'type': 'wide'}, 'filter type'),
+                         ({'column': 'x', 'targets': ['zzz']}, 'unknown display'), ({'column': ''}, 'its own column')]:
+        with pytest.raises(BIJobError, match=message):
+            normalize_dashboard(dict(board, filters=[bad]), ['a', 'b'])
+
+
+def test_links_are_web_addresses_and_auto_refresh_is_one_of_the_fixed_choices():
+    from pgadmin.cdeadmin.bi_jobs.display import normalize_dashboard
+    d = normalize_dashboard({'name': 'B', 'displays': ['a'], 'auto_refresh': 60, 'links': [{'label': 'Docs', 'href': 'https://example.com/x'}, {'href': 'http://a.b'}]}, ['a'])
+    assert d['auto_refresh'] == 60 and d['links'][1]['label'] == 'http://a.b'
+    for bad in ({'links': [{'href': 'javascript:alert(1)'}]}, {'links': [{'href': 'https://a.b/"x'}]}, {'auto_refresh': 7}):
+        with pytest.raises(BIJobError):
+            normalize_dashboard(dict({'name': 'B', 'displays': ['a']}, **bad), ['a'])
+    with pytest.raises(BIJobError, match='at most 64'):
+        normalize_dashboard({'name': 'B', 'displays': ['a'], 'links': [{'href': f'https://a.b/{i}'} for i in range(65)]}, ['a'])
+
+
+def test_importing_renames_the_displays_of_cards_and_filter_targets_and_drops_cards_of_displays_that_were_left_out():
+    from pgadmin.cdeadmin.bi_jobs.display import normalize_dashboard, rename_displays
+    board = normalize_dashboard({'name': 'B', 'cards': [{'kind': 'display', 'display': 'a'}, {'kind': 'display', 'display': 'b'}, {'kind': 'text', 'text': 't'}],
+                                 'filters': [{'column': 'r', 'targets': ['a', 'b']}]}, ['a', 'b'])
+    moved = rename_displays(board, {'a': 'a_2'})
+    assert [c.get('display') for c in moved['cards'] if c['kind'] == 'display'] == ['a_2', 'b'] and moved['filters'][0]['targets'] == ['a_2', 'b']
+    assert board['cards'][0]['display'] == 'a'                                       # the original is untouched
+
+
+def test_filters_choose_values_search_text_and_range_over_numbers_and_dates():
+    from pgadmin.cdeadmin.bi_jobs.display import apply_filters
+    cols = ['region', 'name', 'amount', 'day']
+    rows = [['EMEA', 'Ada Lovelace', 10, '2026-01-05'], ['APAC', 'Bo', 20, '2026-02-10'], ['EMEA', 'Cy Ada', 30, '2026-03-15'], [None, None, None, None]]
+    f = lambda **kw: [r[1] for r in apply_filters(kw, cols, rows)]                                       # noqa: E731
+    assert f(region=['EMEA']) == ['Ada Lovelace', 'Cy Ada'] and f(region='APAC') == ['Bo']                 # values, as before
+    assert f(name={'contains': 'ADA'}) == ['Ada Lovelace', 'Cy Ada']                                        # a search ignores case
+    assert f(amount={'from': 15}) == ['Bo', 'Cy Ada'] and f(amount={'to': '20'}) == ['Ada Lovelace', 'Bo'] and f(amount={'from': 11, 'to': 25}) == ['Bo']
+    assert f(day={'from': '2026-02-01', 'to': '2026-02-28'}) == ['Bo'] and f(day={'to': '2026-02-10'}) == ['Ada Lovelace', 'Bo']
+    assert f(region=['EMEA'], amount={'from': 20}) == ['Cy Ada']                                            # every filter must hold
+    assert f(region=[], name={'contains': ''}, amount={}, nosuch=['x']) == ['Ada Lovelace', 'Bo', 'Cy Ada', None]   # empty and unknown filters are ignored
+
+
+# -- the result policy: redaction, export, cache time and page size (AN-Q-11, AN-RES-01, AN-RES-02) ---------------------------------------
+def test_a_result_policy_is_typed_keeps_only_what_differs_from_the_defaults_and_exports_are_off_unless_allowed():
+    from pgadmin.cdeadmin.bi_jobs.display import normalize_display, normalize_result_policy
+    assert normalize_result_policy(None) == {} and normalize_result_policy({'cache_ttl': 300, 'page_size': 100, 'export': {'allowed': False}}) == {}
+    p = normalize_result_policy({'redact': ['ssn', 'ssn', ' '], 'export': {'allowed': True, 'formats': ['csv', 'xlsx', 'csv']}, 'cache_ttl': 60, 'page_size': 25})
+    assert p == {'redact': ['ssn'], 'export': {'allowed': True, 'formats': ['csv', 'xlsx']}, 'cache_ttl': 60, 'page_size': 25}
+    for bad, message in [({'export': {'allowed': True, 'formats': []}}, 'at least one'), ({'export': {'allowed': True, 'formats': ['docx']}}, 'csv, json'),
+                         ({'cache_ttl': 86401}, '0 to 86400'), ({'page_size': 501}, '1 to 500'), ({'nope': 1}, 'redact, export'), ({'cache_ttl': 'x'}, 'whole number')]:
+        with pytest.raises(BIJobError, match=message):
+            normalize_result_policy(bad)
+    shown = normalize_display({'name': 'D', 'datasources': ['orders'], 'result_policy': {'redact': ['ssn']}}, ['orders'])
+    assert shown['result_policy'] == {'redact': ['ssn']}
+
+
+def test_redaction_removes_the_columns_before_anything_else_and_an_export_never_runs_a_cell_as_a_formula():
+    import base64
+    import datetime
+    import decimal
+    import io
+    from pgadmin.cdeadmin.bi_jobs.display import apply_filters, apply_result_policy, export_result
+    cols, rows = ['name', 'ssn', 'amount'], [['Ada', '111', 5], ['Bo', '222', 7]]
+    shown, kept = apply_result_policy({'redact': ['ssn']}, cols, rows)
+    assert shown == ['name', 'amount'] and kept == [['Ada', 5], ['Bo', 7]]
+    assert apply_filters({'ssn': ['111']}, shown, kept) == kept                         # a filter on a hidden column is ignored, so it cannot be probed
+    assert apply_result_policy(None, cols, rows) == (cols, rows)
+    data = [['=cmd|calc', decimal.Decimal('1.5'), datetime.date(2026, 1, 2)], ['+x', None, None]]
+    csv_out = export_result(['a', 'b', 'c'], data, 'csv', 'My report!')
+    text = base64.b64decode(csv_out['content_b64']).decode()
+    assert csv_out['filename'] == 'My_report.csv' and csv_out['rows'] == 2
+    assert text.splitlines() == ['a,b,c', "'=cmd|calc,1.5,2026-01-02", "'+x,,"]
+    assert base64.b64decode(export_result(['a'], [[1], [2]], 'jsonl', 'x')['content_b64']).decode().splitlines() == ['{"a": 1}', '{"a": 2}']
+    assert base64.b64decode(export_result(['a'], [[1]], 'json', 'x')['content_b64']).decode() == '[{"a": 1}]'
+    import zipfile
+    sheet = zipfile.ZipFile(io.BytesIO(base64.b64decode(export_result(['a', 'b'], [['=x', 2]], 'xlsx', 'x')['content_b64']))).read('xl/worksheets/sheet1.xml').decode()
+    assert 't="inlineStr"' in sheet and '<f>' not in sheet                                      # text stays text: the shared writer never makes a formula
+    assert base64.b64decode(export_result(['a'], [[1]], 'pdf', 'x')['content_b64']).startswith(b'%PDF')
+    assert b'<svg' in base64.b64decode(export_result(['a'], [[1]], 'svg', 'x')['content_b64'])
+    with pytest.raises(BIJobError, match='csv, json'):
+        export_result(['a'], [], 'docx', 'x')

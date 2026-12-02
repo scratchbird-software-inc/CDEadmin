@@ -205,7 +205,7 @@ def init_app(app) -> None:
     def display_ddn_route(job_id, name):
         """The DDN document of a display, built from its datasource's current rows."""
         def go():
-            from .display import MAX_ROWS, aggregate_rows, apply_filters, category_of, viewer_ddn
+            from .display import MAX_ROWS, aggregate_rows, apply_filters, apply_result_policy, category_of, viewer_ddn
             j = fetch(job_id)
             display = next((d for d in j['displays'] if d['name'] == name), None)
             if display is None:
@@ -213,6 +213,7 @@ def init_app(app) -> None:
             ds = datasource(j, display['datasources'][0])
             limit = display.get('row_limit', MAX_ROWS)
             data = read_rows(j, ds, limit)
+            data = dict(data, **dict(zip(('columns', 'rows'), apply_result_policy(display.get('result_policy'), data['columns'], data['rows']))))   # redaction first: a filter on a hidden column is ignored
             try:
                 chosen = json.loads(request.args.get('filters') or '{}')
             except ValueError:
@@ -227,7 +228,7 @@ def init_app(app) -> None:
     def display_detail(job_id, name):
         """Drill-through: the rows under a display, filtered by every active filter (query ``filters``), not grouped."""
         def go():
-            from .display import MAX_DRILL_ROWS, MAX_ROWS, detail_rows
+            from .display import MAX_DRILL_ROWS, MAX_ROWS, apply_result_policy, detail_rows
             j = fetch(job_id)
             display = next((d for d in j['displays'] if d['name'] == name), None)
             if display is None:
@@ -237,9 +238,35 @@ def init_app(app) -> None:
             except ValueError:
                 raise BIJobError('filters must be JSON', path='filters')
             data = read_rows(j, datasource(j, display['datasources'][0]), MAX_ROWS)
+            data = dict(data, **dict(zip(('columns', 'rows'), apply_result_policy(display.get('result_policy'), data['columns'], data['rows']))))
             out = detail_rows(chosen if isinstance(chosen, dict) else {}, data['columns'], data['rows'],
                               limit=min(request.args.get('limit', 200, type=int), MAX_DRILL_ROWS))
             return dict(out, stale=bool(data.get('stale')), state=data.get('state'), warnings=data.get('warnings') or [])
+        return respond(go)
+
+    @route('/<job_id>/displays/<name>/export', methods=['GET'])
+    def display_export(job_id, name):
+        """The rows of a display as a file, under the filters of the viewer.  Off unless the display's result policy allows the format; the
+        policy's redacted columns are never in the file (AN-RES-01, AN-RES-02)."""
+        def go():
+            from .display import MAX_ROWS, apply_filters, apply_result_policy, export_result
+            j = fetch(job_id)
+            display = next((d for d in j['displays'] if d['name'] == name), None)
+            if display is None:
+                raise JobNotFound('display not found', path=name)
+            policy = display.get('result_policy') or {}
+            fmt = request.args.get('format', 'csv')
+            if not (policy.get('export') or {}).get('allowed') or fmt not in policy['export']['formats']:
+                raise NotPermitted('export is off for this display, or not in this format')
+            try:
+                chosen = json.loads(request.args.get('filters') or '{}')
+            except ValueError:
+                raise BIJobError('filters must be JSON', path='filters')
+            data = read_rows(j, datasource(j, display['datasources'][0]), display.get('row_limit', MAX_ROWS))
+            columns, rows = apply_result_policy(policy, data['columns'], data['rows'])
+            rows = apply_filters(chosen if isinstance(chosen, dict) else {}, columns, rows)
+            keep = [i for i, c in enumerate(columns) if not str(c).startswith('_')]
+            return export_result([columns[i] for i in keep], [[r[i] for i in keep] for r in rows], fmt, display['name'])
         return respond(go)
 
     @route('/<job_id>/dashboards/<name>/filter-values', methods=['GET'])

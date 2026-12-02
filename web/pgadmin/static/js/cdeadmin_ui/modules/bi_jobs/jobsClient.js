@@ -122,6 +122,13 @@ export class BIJobsClient {
   }
 
   /** Drill-through: the rows under a display, filtered by every active filter, not grouped. */
+  // A display's rows as a file (csv, json, jsonl, xlsx, svg, pdf); the server refuses it unless the display's result policy allows the format.
+  exportDisplay(jobId, name, format, filters = {}) {
+    const q = new URLSearchParams({format});
+    if (Object.keys(filters).length) q.set('filters', JSON.stringify(filters));
+    return call(() => this.api.get(`${ROOT}/${seg(jobId)}/displays/${seg(name)}/export?${q}`));
+  }
+
   displayDetail(jobId, name, filters = {}, limit = 200) {
     const query = `?limit=${limit}${Object.keys(filters).length ? `&filters=${encodeURIComponent(JSON.stringify(filters))}` : ''}`;
     return call(() => this.api.get(`${ROOT}/${seg(jobId)}/displays/${seg(name)}/detail${query}`));

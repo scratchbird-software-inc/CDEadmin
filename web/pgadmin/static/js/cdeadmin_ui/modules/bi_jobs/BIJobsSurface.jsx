@@ -36,6 +36,7 @@ import {ShareDialog} from './ShareDialog';
 import {DisplayDialog} from './DisplayDialog';
 import {DisplayView} from './DisplayView';
 import {DashboardDialog} from './DashboardDialog';
+import {DashboardView} from './DashboardView';
 import {ImportDialog} from './ImportDialog';
 import {ExportDialog} from './ExportDialog';
 import {ConvertDialog} from './ConvertDialog';
@@ -438,39 +439,8 @@ export function BIJobsSurface({client: supplied}) {
                 </Box>
               )}
               {dashboard && (
-                <Box>
-                  {dashboard.filters.length > 0 && (
-                    <Box sx={{display: 'flex', gap: 1, flexWrap: 'wrap', mb: 1}}>
-                      {dashboard.filters.map((f) => (
-                        <Select key={f.column} label={f.label} value={typedFilters[f.column] || ''}
-                          onChange={(v) => setTypedFilters((cur) => ({...cur, [f.column]: v}))}
-                          options={[{value: '', label: gettext('(all)')}, ...(filterOptions[f.column] || []).map((v) => ({value: v, label: v}))]} />
-                      ))}
-                    </Box>
-                  )}
-                  {crossFilterChips(inter).length > 0 && (
-                    <Box sx={{display: 'flex', gap: 1, flexWrap: 'wrap', mb: 1, alignItems: 'center'}} aria-label={gettext('Cross filters')}>
-                      {crossFilterChips(inter).map((c) => (
-                        <Box key={c.column} sx={{display: 'inline-flex', alignItems: 'center', gap: 0.5, padding: '2px 8px', borderRadius: 12, fontSize: '0.75rem',
-                          background: 'var(--sr-selection, #dbeafe)'}}>
-                          <span>{c.text}</span>
-                          <button type="button" aria-label={`${gettext('Remove')} ${c.text}`} onClick={() => setInter((cur) => removeCrossFilter(cur, c.column))}
-                            style={{border: 'none', background: 'transparent', cursor: 'pointer'}}>×</button>
-                        </Box>
-                      ))}
-                      <Button onClick={() => setInter(NO_INTERACTION)}>{gettext('Clear')}</Button>
-                    </Box>
-                  )}
-                  <Box sx={{display: 'grid', gap: 1, gridTemplateColumns: `repeat(${dashboard.columns}, minmax(0, 1fr))`}}>
-                    {dashboard.displays.map((n) => {
-                      const shown = job.displays.find((d) => d.name === n);
-                      return shown ? <DisplayView key={n} client={client} jobId={job.job_id} display={shown} refreshKey={viewKey}
-                        filters={filtersFor(n, filterChoices(typedFilters), inter)} height={260} selectedMark={selectedMarkFor(shown, inter)}
-                        onMark={(shown.click || 'cross_filter') === 'none' ? null : (m) => setInter((cur) => applyMarkClick(cur, {display: shown, ...m}))}
-                        onDrill={openDrill} /> : null;
-                    })}
-                  </Box>
-                </Box>
+                <DashboardView client={client} job={job} dashboard={dashboard} viewKey={viewKey} typedFilters={typedFilters} setTypedFilters={setTypedFilters}
+                  filterOptions={filterOptions} inter={inter} setInter={setInter} onDrill={openDrill} />
               )}
 
               {data && (

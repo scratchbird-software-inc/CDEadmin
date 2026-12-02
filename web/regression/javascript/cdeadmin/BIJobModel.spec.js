@@ -163,7 +163,7 @@ describe('BI job displays', () => {
     const d = displayFromState({name: ' Orders ', title: '', chartType: 'bar', datasource: 'orders', x: 'status', y: ''});
     expect(d).toEqual({id: undefined, name: 'Orders', title: 'Orders', chart_type: 'bar', datasources: ['orders'], mapping: {x: 'status'}});
     const back = stateFromDisplay({id: 'i', name: 'Orders', title: 'T', chart_type: 'line', datasources: ['orders'], mapping: {x: 'a', y: 'b'}});
-    expect(back).toEqual({id: 'i', name: 'Orders', title: 'T', chartType: 'line', datasource: 'orders', x: 'a', y: 'b', click: 'cross_filter', groupBy: '', seriesBy: '', aggFunction: '', aggValue: '', sort: 'none', topN: '', showValues: true, color: '', decimals: '', prefix: '', suffix: '', compact: false, percent: false, yMin: '', yMax: '', goalValue: '', goalLabel: '', stack: 'stacked', legend: true, xTitle: '', yTitle: '', rules: []});
+    expect(back).toEqual({id: 'i', name: 'Orders', title: 'T', chartType: 'line', datasource: 'orders', x: 'a', y: 'b', click: 'cross_filter', groupBy: '', seriesBy: '', aggFunction: '', aggValue: '', sort: 'none', topN: '', showValues: true, color: '', decimals: '', prefix: '', suffix: '', compact: false, percent: false, yMin: '', yMax: '', goalValue: '', goalLabel: '', stack: 'stacked', legend: true, xTitle: '', yTitle: '', rules: [], redact: [], exportAllowed: false, exportFormats: [], cacheTtl: 300, pageSize: 100});
     expect(stateFromDisplay(null, 'first').datasource).toBe('first');
   });
 
@@ -183,11 +183,17 @@ describe('BI job displays', () => {
 describe('BI job dashboards', () => {
   const {dashboardFromState, stateFromDashboard, filterChoices, dashboardColumns} = require('sources/cdeadmin_ui/modules/bi_jobs/jobModel');
 
-  it('round-trips the dialog state', () => {
-    const d = dashboardFromState({name: ' Ops ', title: '', displays: ['a'], columns: '3', filters: ['status']});
-    expect(d).toEqual({id: undefined, name: 'Ops', title: 'Ops', displays: ['a'], columns: 3, filters: [{column: 'status'}]});
-    expect(stateFromDashboard({id: 'i', name: 'Ops', title: 'Ops', displays: ['a'], columns: 3, filters: [{column: 'status'}]}))
-      .toEqual({id: 'i', name: 'Ops', title: 'Ops', displays: ['a'], columns: 3, filters: ['status']});
+  it('round-trips the designer state and keeps every setting of a filter through a save', () => {
+    const saved = {id: 'i', name: 'Ops', title: 'Ops', columns: 2, tabs: [{id: 'main', title: 'Main'}, {id: 'two', title: 'Two'}],
+      cards: [{id: 'c1', kind: 'display', display: 'a', tab: 'main', x: 0, y: 0, w: 12, h: 8}, {id: 'c2', kind: 'text', text: 'hi', tab: 'two', x: 0, y: 0, w: 24, h: 3}],
+      filters: [{column: 'status', label: 'State', type: 'values', widget: 'multi', default: ['open'], pinned: true, targets: ['a']}],
+      links: [{label: 'Docs', href: 'https://example.com'}], auto_refresh: 60};
+    const state = stateFromDashboard(saved);
+    expect(state).toMatchObject({tabs: saved.tabs, cards: saved.cards, links: saved.links, autoRefresh: 60});
+    expect(dashboardFromState(state)).toEqual({...saved, columns: 2});                         // a save changes nothing (QA defect: it overwrote filters)
+    expect(dashboardFromState({name: ' Ops ', title: '', tabs: [], cards: [], filters: [], links: [], autoRefresh: 0})).toMatchObject({name: 'Ops', title: 'Ops'});
+    expect(stateFromDashboard(null).tabs).toEqual([{id: 'main', title: 'Main'}]);
+    expect(stateFromDashboard({name: 'x', filters: [{column: 'c'}]}).filters).toEqual([{column: 'c', label: 'c', type: 'values', widget: 'select'}]);
   });
 
   it('turns chosen filter values into choice lists, keeping commas in a value and dropping empty ones', () => {

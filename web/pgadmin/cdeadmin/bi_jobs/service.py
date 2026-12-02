@@ -76,6 +76,21 @@ def _now():
 
 
 
+def _upgraded_dashboards(model: Mapping) -> list:
+    """The job's dashboards in the card form: one saved in the earlier form (displays and columns) is read as cards in columns."""
+    from .display import normalize_dashboard
+    names = [d['name'] for d in model.get('displays', [])]
+    out = []
+    for board in model.get('dashboards', []):
+        if board.get('cards') is None:
+            try:
+                board = normalize_dashboard(board, names)
+            except BIJobError:                             # a dashboard that no longer fits is shown as saved, never dropped
+                pass
+        out.append(board)
+    return out
+
+
 def _redacted(datasource: Mapping) -> dict:
     """A datasource as a view-level reader sees it: a query's SQL text and model are replaced by a marker (AN-SHR-07)."""
     obj = datasource.get('object') or {}
@@ -141,7 +156,7 @@ class BIJobService:
             datasources = model.get('datasources', [])
             if viewer is not None and out['level'] == 'view':
                 datasources = [_redacted(d) for d in datasources]           # AN-SHR-07: a viewer never sees a query's SQL or model
-            out.update({'datasources': datasources, 'displays': model.get('displays', []), 'dashboards': model.get('dashboards', []),
+            out.update({'datasources': datasources, 'displays': model.get('displays', []), 'dashboards': _upgraded_dashboards(model),
                         'parameters': model.get('parameters', []), 'connections': self._connections(row.id)})
         return out
 

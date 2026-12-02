@@ -31,7 +31,7 @@ from pgadmin.cdeadmin.design_store.ddn_elements import DEFAULT_DIALECT, _extract
 
 from . import statuses as st
 from .datasource import normalize_datasource
-from .display import normalize_dashboard, normalize_display
+from .display import normalize_dashboard, normalize_display, rename_displays
 from .errors import BIJobError
 from .import_common import IDENT, MAX_TOTAL_BYTES, NAME, Report, clean_name
 
@@ -216,8 +216,11 @@ def plan_import(bundle: Mapping, connection_ref: str, existing: Mapping | None =
             report.add('dashboard', label, 'no display of this dashboard could be imported; dashboard not imported', 'skipped')
             continue
         try:
-            boards.append(normalize_dashboard(dict({k: v for k, v in board.items() if k != 'id'}, name=clean_name(label, 'dashboard', taken_board, NAME, True),
-                                                   displays=shown), shown))
+            moved = rename_displays({k: v for k, v in board.items() if k != 'id'}, display_names)
+            if moved.get('cards') is not None:               # a card of a display that was not imported goes; text and metric cards stay
+                moved['cards'] = [c for c in moved['cards'] if c.get('kind', 'display') != 'display' or c['display'] in shown]
+            moved['filters'] = [dict(f, targets=[t for t in f.get('targets', []) if t in shown]) for f in moved.get('filters', [])]
+            boards.append(normalize_dashboard(dict(moved, name=clean_name(label, 'dashboard', taken_board, NAME, True), displays=shown), shown))
         except BIJobError as exc:
             report.add('dashboard', label, f'not imported: {exc}', 'skipped')
     if job.get('parameters'):

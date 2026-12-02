@@ -22,7 +22,8 @@ import {Button} from '../../primitives/Button';
 import {TextField} from '../../primitives/Field';
 import {Checkbox, Select} from '../../primitives/Choice';
 import {Dialog} from '../../overlays/Dialog';
-import {AGGREGATE_FUNCTIONS, CHART_TYPES, CLICK_MODES, RULE_OPERATORS, SORT_CHOICES, STACK_CHOICES, displayFromState, newRule, ruleColumns, ruleNeeds, stateFromDisplay} from './jobModel';
+import {MultiSelect} from '../../primitives/AdvancedControls';
+import {AGGREGATE_FUNCTIONS, CHART_TYPES, CLICK_MODES, EXPORT_FORMATS, RULE_OPERATORS, SORT_CHOICES, STACK_CHOICES, displayFromState, newRule, ruleColumns, ruleNeeds, stateFromDisplay} from './jobModel';
 
 export function DisplayDialog({open, job, display, onSave, onClose, busy = false, error = ''}) {
   const datasources = job?.datasources || [];
@@ -119,6 +120,24 @@ export function DisplayDialog({open, job, display, onSave, onClose, busy = false
             <Button disabled={s.rules.length >= 20} onClick={() => set('rules', [...s.rules, newRule()])}>{gettext('Add rule')}</Button>
           </Box>
         )}
+        <Box sx={{fontWeight: 600}}>{gettext('Result policy')}</Box>
+        <MultiSelect label={gettext('Columns nobody may see or export')} size="small" options={columns}
+          value={columns.filter((c) => s.redact.includes(c.value))} isOptionEqualToValue={(a, b) => a.value === b.value}
+          onChange={(next) => set('redact', next.map((x) => x.value))}
+          helperText={gettext('A redacted column is removed before anything is drawn, paged or exported; a filter on it is ignored.')} />
+        <Checkbox label={gettext('Allow readers to export the result')} checked={s.exportAllowed} onChange={(on) => set('exportAllowed', on)} />
+        {s.exportAllowed && (
+          <Box sx={{display: 'flex', gap: 2, flexWrap: 'wrap'}} role="group" aria-label={gettext('Export formats')}>
+            {EXPORT_FORMATS.map((f) => (
+              <Checkbox key={f} label={f} checked={s.exportFormats.includes(f)}
+                onChange={(on) => set('exportFormats', on ? [...s.exportFormats, f] : s.exportFormats.filter((x) => x !== f))} />
+            ))}
+          </Box>
+        )}
+        <Box sx={{display: 'flex', gap: 1}}>
+          <TextField label={gettext('Reuse a result for (seconds)')} type="number" value={String(s.cacheTtl)} onChange={(e) => set('cacheTtl', e.target.value)} helperText={gettext('0 to 86400; 300 by default')} />
+          <TextField label={gettext('Rows per page')} type="number" value={String(s.pageSize)} onChange={(e) => set('pageSize', e.target.value)} helperText={gettext('1 to 500; 100 by default')} />
+        </Box>
         <Select label={gettext('When a mark is clicked on a dashboard')} value={s.click || 'cross_filter'} onChange={(v) => set('click', v)} options={CLICK_MODES} />
         <Box sx={{display: 'flex', gap: 1}}>
           <Select label={gettext('Summarise with')} value={s.aggFunction}

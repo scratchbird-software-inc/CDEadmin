@@ -67,6 +67,7 @@ def normalize_display(raw: Mapping, datasource_names: Sequence[str]) -> dict:
     mapping = dict(raw.get('mapping') or {})
     aggregate = _normalize_aggregate(raw.get('aggregate'))
     options = normalize_options(raw.get('options'))
+    policy = normalize_result_policy(raw.get('result_policy'))
     click = str(raw.get('click') or 'cross_filter')
     if click not in CLICK_MODES:
         raise BIJobError(f'click behaviour must be one of {", ".join(CLICK_MODES)}', path='display.click')
@@ -83,6 +84,8 @@ def normalize_display(raw: Mapping, datasource_names: Sequence[str]) -> dict:
         out['click'] = click
     if options:
         out['options'] = options
+    if policy:
+        out['result_policy'] = policy
     return out
 
 
@@ -186,6 +189,81 @@ def normalize_options(raw: Any) -> dict:
     if rules:
         out['conditional_formatting'] = rules
     return out
+
+
+RESULT_FORMATS = ('csv', 'json', 'jsonl', 'xlsx', 'svg', 'pdf')       # AN-RES-01; xlsx, svg and pdf come from the one export service of results/
+DEFAULT_CACHE_TTL = 300
+DEFAULT_PAGE_SIZE = 100
+
+
+def normalize_result_policy(raw: Any) -> dict:
+    """What a display lets a reader take from its result (AN-Q-11, AN-RES-01, AN-RES-02): columns that are never shown or exported, whether the
+    result may be exported and in which formats (off unless the author allows it), how long a computed result may be reused and the page size."""
+    if not raw:
+        return {}
+    if not isinstance(raw, Mapping) or set(raw) - {'redact', 'export', 'cache_ttl', 'page_size'}:
+        raise BIJobError('a result policy takes redact, export, cache_ttl and page_size', path='display.result_policy')
+    out: dict[str, Any] = {}
+    redact = [str(c).strip() for c in (raw.get('redact') or []) if str(c).strip()]
+    if redact:
+        out['redact'] = list(dict.fromkeys(redact))
+    export = raw.get('export')
+    if export:
+        if not isinstance(export, Mapping) or set(export) - {'allowed', 'formats'}:
+            raise BIJobError('export takes allowed and formats', path='display.result_policy.export')
+        formats = [str(f) for f in (export.get('formats') or [])]
+        bad = [f for f in formats if f not in RESULT_FORMATS]
+        if bad or (export.get('allowed') and not formats):
+            raise BIJobError(f'export formats are {", ".join(RESULT_FORMATS)}; allow at least one', path='display.result_policy.export.formats')
+        if export.get('allowed'):
+            out['export'] = {'allowed': True, 'formats': list(dict.fromkeys(formats))}
+    if raw.get('cache_ttl') not in (None, ''):
+        ttl = _whole(raw['cache_ttl'], 'display.result_policy.cache_ttl', 0, 86400)
+        if ttl != DEFAULT_CACHE_TTL:
+            out['cache_ttl'] = ttl
+    if raw.get('page_size') not in (None, ''):
+        size = _whole(raw['page_size'], 'display.result_policy.page_size', 1, 500)
+        if size != DEFAULT_PAGE_SIZE:
+            out['page_size'] = size
+    return out
+
+
+def apply_result_policy(policy: Mapping | None, columns: Sequence[str], rows: Sequence[Sequence[Any]]) -> tuple[list[str], list[list[Any]]]:
+    """The columns and rows a reader may have: redacted columns are gone before anything else is done with the result."""
+    hidden = set((policy or {}).get('redact') or [])
+    keep = [i for i, c in enumerate(columns) if c not in hidden]
+    return [columns[i] for i in keep], [[r[i] for i in keep] for r in rows]
+
+
+def export_result(columns: Sequence[str], rows: Sequence[Sequence[Any]], fmt: str, name: str) -> dict:
+    """The result as a file: ``{filename, mime, content_b64, rows}``.  csv escapes leading = + - @ so a spreadsheet never runs a cell as a formula."""
+    import base64
+    import csv
+    import io
+    import json
+    safe = re.sub(r'[^A-Za-z0-9_.-]+', '_', name).strip('_') or 'result'
+
+    def plain(v):
+        return v.isoformat() if isinstance(v, (datetime.date, datetime.datetime)) else (float(v) if isinstance(v, decimal.Decimal) else v)
+    if fmt == 'csv':
+        buf = io.StringIO()
+        writer = csv.writer(buf)
+        writer.writerow([str(c) for c in columns])
+        for r in rows:
+            writer.writerow(["'" + v if isinstance(v, str) and v[:1] in ('=', '+', '-', '@', '\t', '\r') else ('' if v is None else plain(v)) for v in r])
+        data, mime = buf.getvalue().encode('utf-8'), 'text/csv'
+    elif fmt in ('json', 'jsonl'):
+        records = [dict(zip(columns, [plain(v) for v in r])) for r in rows]
+        text = json.dumps(records, ensure_ascii=False) if fmt == 'json' else '\n'.join(json.dumps(x, ensure_ascii=False) for x in records)
+        data, mime = text.encode('utf-8'), 'application/json' if fmt == 'json' else 'application/x-ndjson'
+    elif fmt in ('xlsx', 'svg', 'pdf'):
+        from pgadmin.cdeadmin.results.renderers import export_tabular      # the export service Reporting shares: bounded and formula-safe
+        data = export_tabular({'schema': {'columns': [{'name': str(c)} for c in columns]}}, [[plain(v) for v in r] for r in rows], fmt)
+        mime = {'xlsx': 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', 'svg': 'image/svg+xml', 'pdf': 'application/pdf'}[fmt]
+        data = data.encode('utf-8') if isinstance(data, str) else bytes(data)
+    else:
+        raise BIJobError(f'export format must be one of {", ".join(RESULT_FORMATS)}', path='format')
+    return {'filename': f'{safe}.{fmt}', 'mime': mime, 'content_b64': base64.b64encode(data).decode('ascii'), 'rows': len(rows)}
 
 
 def _number_or_none(value: Any) -> float | None:
@@ -536,44 +614,263 @@ def viewer_ddn(display: Mapping, columns: Sequence[str], rows: Sequence[Sequence
 
 
 MAX_DASHBOARD_DISPLAYS = 24
+GRID_COLUMNS = 24                                   # the dashboard grid (docs/ANALYTICS_MODULE.md AN-DASH-03, AD-7)
+MAX_CARDS = 100
+MAX_TABS = 16
+MAX_LINKS = 64
+MAX_TEXT = 20000
+MAX_CARD_HEIGHT = 48
+DEFAULT_CARD_W, DEFAULT_CARD_H = 12, 8
+CARD_KINDS = ('display', 'text', 'metric')
+FILTER_TYPES = ('values', 'text', 'number', 'date')
+FILTER_WIDGETS = ('select', 'multi', 'search', 'range')
+_WIDGETS_OF = {'values': ('select', 'multi'), 'text': ('search',), 'number': ('range',), 'date': ('range',)}
+AUTO_REFRESH = (0, 30, 60, 300, 900, 1800, 3600)    # seconds; 0 is off
+_ID = re.compile(r'^[a-z0-9][a-z0-9_-]{0,23}$')
+_HTML = re.compile(r'<\s*[A-Za-z/!?]')
+_LINK = re.compile(r'^https?://[^\s<>"\']{1,500}$', re.IGNORECASE)
+
+
+def _whole(value: Any, path: str, low: int, high: int) -> int:
+    if isinstance(value, bool) or not isinstance(value, (int, float)) or int(value) != value or not low <= int(value) <= high:
+        raise BIJobError(f'must be a whole number from {low} to {high}', path=path)
+    return int(value)
+
+
+def _line(value: Any, path: str, limit: int) -> str:
+    text = str(value or '').strip()
+    if len(text) > limit or any(ord(c) < 32 for c in text):
+        raise BIJobError(f'is one line of at most {limit} characters', path=path)
+    return text
+
+
+def place_cards(cards: Sequence[Mapping]) -> list[dict]:
+    """Give every card without a position the first free place on its tab (row by row, 12 wide, 8 high); a placed card is untouched."""
+    placed = [dict(c) for c in cards]
+    taken: dict[str, list[tuple[int, int, int, int]]] = {}
+    for c in placed:
+        if all(k in c for k in ('x', 'y', 'w', 'h')):
+            taken.setdefault(c.get('tab') or 'main', []).append((c['x'], c['y'], c['w'], c['h']))
+    for c in placed:
+        if all(k in c for k in ('x', 'y', 'w', 'h')):
+            continue
+        w, h = int(c.get('w') or DEFAULT_CARD_W), int(c.get('h') or DEFAULT_CARD_H)
+        w = max(1, min(w, GRID_COLUMNS))
+        used = taken.setdefault(c.get('tab') or 'main', [])
+        y = 0
+        while True:
+            for x in range(0, GRID_COLUMNS - w + 1):
+                if not any(x < ux + uw and ux < x + w and y < uy + uh and uy < y + h for ux, uy, uw, uh in used):
+                    c.update(x=x, y=y, w=w, h=h)
+                    used.append((x, y, w, h))
+                    break
+            else:
+                y += 1
+                continue
+            break
+    return placed
+
+
+def _tab(raw: Any, i: int) -> dict:
+    if not isinstance(raw, Mapping):
+        raise BIJobError('a tab must be an object', path=f'dashboard.tabs[{i}]')
+    tab_id = str(raw.get('id') or '').strip().lower()
+    if not _ID.match(tab_id):
+        raise BIJobError('a tab id is 1 to 24 characters: a-z, 0-9, dash or underscore', path=f'dashboard.tabs[{i}].id')
+    return {'id': tab_id, 'title': _line(raw.get('title') or tab_id, f'dashboard.tabs[{i}].title', 80) or tab_id}
+
+
+def _card(raw: Any, i: int, display_names: Sequence[str], tabs: Sequence[str]) -> dict:
+    path = f'dashboard.cards[{i}]'
+    if not isinstance(raw, Mapping):
+        raise BIJobError('a card must be an object', path=path)
+    kind = str(raw.get('kind') or ('display' if raw.get('display') else ''))
+    if kind not in CARD_KINDS:
+        raise BIJobError(f'a card is one of {", ".join(CARD_KINDS)}', path=f'{path}.kind')
+    out: dict[str, Any] = {'id': str(raw.get('id') or f'c{i + 1}'), 'kind': kind, 'tab': str(raw.get('tab') or tabs[0])}
+    if not _ID.match(out['id']):
+        raise BIJobError('a card id is 1 to 24 characters: a-z, 0-9, dash or underscore', path=f'{path}.id')
+    if out['tab'] not in tabs:
+        raise BIJobError(f'unknown tab {out["tab"]}', path=f'{path}.tab')
+    for key, low, high in (('x', 0, GRID_COLUMNS - 1), ('y', 0, 10000), ('w', 1, GRID_COLUMNS), ('h', 1, MAX_CARD_HEIGHT)):
+        if raw.get(key) is not None:
+            out[key] = _whole(raw[key], f'{path}.{key}', low, high)
+    if 'x' in out and 'w' in out and out['x'] + out['w'] > GRID_COLUMNS:
+        raise BIJobError(f'a card ends at column {GRID_COLUMNS} at most', path=f'{path}.w')
+    if kind == 'display':
+        name = str(raw.get('display') or '')
+        if name not in display_names:
+            raise BIJobError(f'unknown display {name}', path=f'{path}.display')
+        out['display'] = name
+        click = str(raw.get('click') or 'inherit')
+        if click != 'inherit' and click not in CLICK_MODES:
+            raise BIJobError(f'click behaviour must be inherit or one of {", ".join(CLICK_MODES)}', path=f'{path}.click')
+        if click != 'inherit':
+            out['click'] = click
+    elif kind == 'text':
+        text = str(raw.get('text') or '')
+        if not text.strip() or len(text) > MAX_TEXT:
+            raise BIJobError(f'a text card holds 1 to {MAX_TEXT} characters', path=f'{path}.text')
+        if _HTML.search(text):
+            raise BIJobError('a text card is markdown: raw HTML is not allowed', path=f'{path}.text')
+        out['text'] = text
+    else:
+        # A metric panel is a static snapshot (owner decision 2026-11-10): it never claims a live value.
+        out.update(title=_line(raw.get('title'), f'{path}.title', 80), value=_line(raw.get('value'), f'{path}.value', 40),
+                   unit=_line(raw.get('unit'), f'{path}.unit', 20), source=_line(raw.get('source'), f'{path}.source', 120),
+                   as_of=_line(raw.get('as_of'), f'{path}.as_of', 40), static=True)
+        if not out['title'] or not out['value']:
+            raise BIJobError('a metric panel needs a title and a value', path=path)
+    if raw.get('title') and kind != 'metric':
+        out['title'] = _line(raw['title'], f'{path}.title', 120)
+    return out
+
+
+def _filter(raw: Any, i: int, display_names: Sequence[str]) -> dict:
+    path = f'dashboard.filters[{i}]'
+    if not isinstance(raw, Mapping):
+        raise BIJobError('a filter must be an object', path=path)
+    column = str(raw.get('column') or '').strip()
+    if not column:
+        raise BIJobError('each filter needs its own column', path=path)
+    ftype = str(raw.get('type') or 'values')
+    if ftype not in FILTER_TYPES:
+        raise BIJobError(f'filter type must be one of {", ".join(FILTER_TYPES)}', path=f'{path}.type')
+    widget = str(raw.get('widget') or _WIDGETS_OF[ftype][0])
+    if widget not in _WIDGETS_OF[ftype]:
+        raise BIJobError(f'a {ftype} filter uses {" or ".join(_WIDGETS_OF[ftype])}', path=f'{path}.widget')
+    out: dict[str, Any] = {'column': column, 'label': _line(raw.get('label') or column, f'{path}.label', 80) or column, 'type': ftype, 'widget': widget}
+    if raw.get('default') not in (None, '', []):
+        default = raw['default']
+        items = default if isinstance(default, (list, tuple)) else [default]
+        if len(items) > 50 or any(not isinstance(v, (str, int, float)) or isinstance(v, bool) or len(str(v)) > 200 for v in items):
+            raise BIJobError('a default is up to 50 short values', path=f'{path}.default')
+        out['default'] = [str(v) for v in items] if isinstance(default, (list, tuple)) else str(default)
+    if raw.get('pinned'):
+        out['pinned'] = True                       # the author pins the value; otherwise a filter is the viewer's own (AN-DASH-04)
+    targets = [str(t) for t in (raw.get('targets') or [])]
+    for t in targets:
+        if t not in display_names:
+            raise BIJobError(f'unknown display {t}', path=f'{path}.targets')
+    if targets:
+        out['targets'] = list(dict.fromkeys(targets))
+    return out
 
 
 def normalize_dashboard(raw: Mapping, display_names: Sequence[str]) -> dict:
-    """A dashboard composes displays of the job in a grid and offers column filters over their datasources."""
+    """A dashboard: tabs, a 24-column grid of cards (a display, markdown text or a static metric panel), filters and links.
+
+    The earlier form (``displays`` and 1 to 4 ``columns``) is still read: it becomes cards laid out row by row. ``displays`` is always the
+    list of the display cards, so exports and importers that know only displays keep working. Saving a filter keeps its type, widget,
+    default, pin and targets (the earlier designer overwrote them, QA defect).
+    """
     if not isinstance(raw, Mapping):
         raise BIJobError('a dashboard must be an object', path='dashboard')
     reject_credentials(raw, 'dashboard')
     name = str(raw.get('name') or '').strip()
     if not _NAME.match(name):
         raise BIJobError('a dashboard needs a name (letters, digits, space, dot, dash or underscore)', path='dashboard.name')
-    shown = [str(d) for d in (raw.get('displays') or [])]
-    if not shown or len(shown) > MAX_DASHBOARD_DISPLAYS or len(set(shown)) != len(shown):
-        raise BIJobError(f'a dashboard shows 1 to {MAX_DASHBOARD_DISPLAYS} different displays', path='dashboard.displays')
-    for d in shown:
-        if d not in display_names:
-            raise BIJobError(f'unknown display {d}', path='dashboard.displays')
+    tabs_raw = raw.get('tabs')
+    tabs = [_tab(t, i) for i, t in enumerate(tabs_raw)] if tabs_raw else [{'id': 'main', 'title': 'Main'}]
+    if len(tabs) > MAX_TABS or len({t['id'] for t in tabs}) != len(tabs):
+        raise BIJobError(f'a dashboard has 1 to {MAX_TABS} tabs with different ids', path='dashboard.tabs')
+    tab_ids = [t['id'] for t in tabs]
     columns = int(raw.get('columns') or 2)
     if not 1 <= columns <= 4:
         raise BIJobError('a dashboard has 1 to 4 columns', path='dashboard.columns')
+    if raw.get('cards') is not None:
+        cards_raw = list(raw['cards'])
+    else:                                                      # the earlier form: one display card per display, in columns
+        shown = [str(d) for d in (raw.get('displays') or [])]
+        if not shown or len(shown) > MAX_DASHBOARD_DISPLAYS or len(set(shown)) != len(shown):
+            raise BIJobError(f'a dashboard shows 1 to {MAX_DASHBOARD_DISPLAYS} different displays', path='dashboard.displays')
+        width = GRID_COLUMNS // columns
+        cards_raw = [{'kind': 'display', 'display': d, 'id': f'c{i + 1}', 'tab': tab_ids[0], 'x': (i % columns) * width, 'y': (i // columns) * DEFAULT_CARD_H,
+                      'w': width, 'h': DEFAULT_CARD_H} for i, d in enumerate(shown)]
+    if not cards_raw or len(cards_raw) > MAX_CARDS:
+        raise BIJobError(f'a dashboard has 1 to {MAX_CARDS} cards', path='dashboard.cards')
+    cards = place_cards([_card(c, i, display_names, tab_ids) for i, c in enumerate(cards_raw)])
+    if len({c['id'] for c in cards}) != len(cards):
+        raise BIJobError('two cards have the same id', path='dashboard.cards')
+    for tab in tab_ids:                                        # no two cards of a tab overlap
+        placed = [c for c in cards if c['tab'] == tab]
+        for i, a in enumerate(placed):
+            for b in placed[i + 1:]:
+                if a['x'] < b['x'] + b['w'] and b['x'] < a['x'] + a['w'] and a['y'] < b['y'] + b['h'] and b['y'] < a['y'] + a['h']:
+                    raise BIJobError(f'cards {a["id"]} and {b["id"]} overlap', path='dashboard.cards')
+    cards.sort(key=lambda c: (tab_ids.index(c['tab']), c['y'], c['x']))
+    displays = list(dict.fromkeys(c['display'] for c in cards if c['kind'] == 'display'))
+    if not displays:
+        raise BIJobError('a dashboard shows at least one display', path='dashboard.cards')
     filters, seen = [], set()
-    for f in raw.get('filters') or []:
-        column = str((f or {}).get('column') or '').strip()
-        if not column or column in seen:
+    for i, f in enumerate(raw.get('filters') or []):
+        item = _filter(f, i, displays)
+        if item['column'] in seen:
             raise BIJobError('each filter needs its own column', path='dashboard.filters')
-        seen.add(column)
-        filters.append({'column': column, 'label': str(f.get('label') or column)[:80]})
-    return {'id': str(raw.get('id') or ''), 'name': name, 'title': str(raw.get('title') or name)[:200],
-            'displays': shown, 'columns': columns, 'filters': filters}
+        seen.add(item['column'])
+        filters.append(item)
+    links = []
+    for i, link in enumerate(raw.get('links') or []):
+        # the key is ``href``: a job never holds a key named url (it could be a connection detail, see datasource.FORBIDDEN_KEYS)
+        href = str((link or {}).get('href') or '').strip()
+        if not _LINK.match(href):
+            raise BIJobError('a link is an http or https address', path=f'dashboard.links[{i}].href')
+        links.append({'label': _line((link or {}).get('label') or href, f'dashboard.links[{i}].label', 80) or href, 'href': href})
+    if len(links) > MAX_LINKS:
+        raise BIJobError(f'a dashboard has at most {MAX_LINKS} links', path='dashboard.links')
+    refresh = int(raw.get('auto_refresh') or 0)
+    if refresh not in AUTO_REFRESH:
+        raise BIJobError(f'auto refresh is one of {", ".join(str(r) for r in AUTO_REFRESH)} seconds', path='dashboard.auto_refresh')
+    return {'id': str(raw.get('id') or ''), 'name': name, 'title': str(raw.get('title') or name)[:200], 'displays': displays, 'columns': columns,
+            'tabs': tabs, 'cards': cards, 'filters': filters, 'links': links, 'auto_refresh': refresh}
+
+
+def rename_displays(board: Mapping, mapping: Mapping[str, str]) -> dict:
+    """The dashboard with its display names changed (cards and filter targets), for imports that rename displays."""
+    out = dict(board)
+    out['displays'] = [mapping.get(d, d) for d in board.get('displays', [])]
+    if board.get('cards') is not None:
+        out['cards'] = [dict(c, display=mapping.get(c['display'], c['display'])) if c.get('kind', 'display') == 'display' else dict(c)
+                        for c in board['cards']]
+    out['filters'] = [dict(f, targets=[mapping.get(t, t) for t in f['targets']]) if f.get('targets') else dict(f) for f in board.get('filters', [])]
+    return out
+
+
+def _num(value: Any) -> float | None:
+    try:
+        number = float(str(value).replace(',', '.')) if not isinstance(value, bool) else None
+    except (TypeError, ValueError):
+        return None
+    return number if number is not None and number == number and abs(number) != float('inf') else None
+
+
+def _holds_filter(chosen: Any, cell: Any) -> bool:
+    """One filter test. A list or a single value keeps the rows whose cell is one of them; ``{'contains': text}`` is a case-insensitive search;
+    ``{'from': a, 'to': b}`` is a range over numbers, or over ISO dates and times as text (either end may be missing)."""
+    if isinstance(chosen, Mapping):
+        if 'contains' in chosen:
+            return str(chosen['contains']).casefold() in str(cell if cell is not None else '').casefold()
+        low, high = chosen.get('from'), chosen.get('to')
+        numeric = all(_num(v) is not None for v in (low, high) if v not in (None, '')) and _num(cell) is not None
+        if numeric:
+            value = _num(cell)
+            return (low in (None, '') or value >= _num(low)) and (high in (None, '') or value <= _num(high))
+        text = str(cell if cell is not None else '')
+        return bool(text) and (low in (None, '') or text >= str(low)) and (high in (None, '') or text[:len(str(high))] <= str(high))
+    wanted = [str(v) for v in (chosen if isinstance(chosen, (list, tuple)) else [chosen]) if v not in (None, '')]
+    return not wanted or str(cell) in set(wanted)
+
+
+def _usable(chosen: Any) -> bool:
+    if isinstance(chosen, Mapping):
+        return any(chosen.get(k) not in (None, '') for k in ('contains', 'from', 'to'))
+    return any(v not in (None, '') for v in (chosen if isinstance(chosen, (list, tuple)) else [chosen]))
 
 
 def apply_filters(values: Mapping, columns: Sequence[str], rows: Sequence[Sequence[Any]]) -> list:
-    """Keep rows whose value in each filtered column is one of the chosen values; a filter on a column the datasource lacks is ignored."""
-    tests = []
-    for column, chosen in (values or {}).items():
-        wanted = [str(v) for v in (chosen if isinstance(chosen, (list, tuple)) else [chosen]) if v not in (None, '')]
-        if wanted and column in columns:
-            tests.append((list(columns).index(column), set(wanted)))
-    return [r for r in rows if all(str(r[i]) in wanted for i, wanted in tests)]
+    """Keep the rows that satisfy every filter (see ``_holds_filter``); a filter on a column the datasource lacks, or with no value, is ignored."""
+    tests = [(list(columns).index(column), chosen) for column, chosen in (values or {}).items() if column in columns and _usable(chosen)]
+    return [r for r in rows if all(_holds_filter(chosen, r[i]) for i, chosen in tests)]
 
 
 def distinct_values(wanted: Sequence[str], columns: Sequence[str], rows: Sequence[Sequence[Any]], *, limit: int = 200) -> dict:

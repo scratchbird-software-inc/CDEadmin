@@ -53,7 +53,7 @@ def test_the_file_is_ddn_text_that_the_dialect_accepts_and_holds_the_job():
     job = read_bundle(text.encode())['job']
     assert job['name'] == 'Sales overview' and job['status'] == 'WIP' and job['ddn_status'] == 'draft' and job['revision'] == 2
     assert [d['name'] for d in job['datasources']] == ['orders', 'targets', 'orders_vs_targets']
-    assert [d['name'] for d in job['displays']] == ['By region', 'Targets'] and job['dashboards'][0]['filters'] == [{'column': 'region', 'label': 'region'}]
+    assert [d['name'] for d in job['displays']] == ['By region', 'Targets'] and job['dashboards'][0]['filters'] == [{'column': 'region', 'label': 'region', 'type': 'values', 'widget': 'select'}]
 
 
 def test_each_job_status_is_written_as_its_ddn_status():

@@ -35,7 +35,7 @@ MATRIX = {
     ('GET', '/<job_id>/datasources/<name>/rows'): 'view', ('POST', '/<job_id>/datasources/<name>/write'): 'edit',
     ('POST', '/<job_id>/delete-permanently'): 'manage', ('POST', '/<job_id>/deprecation'): 'manage',
     ('PUT', '/<job_id>/displays'): 'edit', ('DELETE', '/<job_id>/displays/<name>'): 'edit',
-    ('GET', '/<job_id>/displays/<name>/ddn'): 'view', ('GET', '/<job_id>/displays/<name>/detail'): 'view',
+    ('GET', '/<job_id>/displays/<name>/ddn'): 'view', ('GET', '/<job_id>/displays/<name>/detail'): 'view', ('GET', '/<job_id>/displays/<name>/export'): 'view',
     ('POST', '/<job_id>/duplicate'): 'edit', ('POST', '/<job_id>/export/<target>'): 'edit', ('PUT', '/<job_id>/flags'): 'view',
     ('POST', '/<job_id>/git/commit'): 'edit', ('GET', '/<job_id>/git/history'): 'view', ('POST', '/<job_id>/git/pull'): 'manage',
     ('POST', '/<job_id>/git/push'): 'manage', ('POST', '/<job_id>/git/restore'): 'edit',

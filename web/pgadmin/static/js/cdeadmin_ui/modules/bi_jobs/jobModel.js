@@ -307,6 +307,7 @@ export function displayFromState(s) {
   return {id: s.id || undefined, name: s.name.trim(), title: (s.title || '').trim() || s.name.trim(), chart_type: s.chartType,
     datasources: s.datasource ? [s.datasource] : [], mapping, ...(s.click && s.click !== 'cross_filter' ? {click: s.click} : {}),
     ...(Object.keys(optionsFromState(s)).length ? {options: optionsFromState(s)} : {}),
+    ...(Object.keys(policyFromState(s)).length ? {result_policy: policyFromState(s)} : {}),
     ...(s.aggFunction ? {aggregate: {...(s.groupBy ? {group_by: s.groupBy} : {}), ...(s.groupBy && s.seriesBy ? {series_by: s.seriesBy} : {}), function: s.aggFunction, ...(s.aggValue && s.aggFunction !== 'count' ? {value: s.aggValue} : {})}} : {})};
 }
 
@@ -318,26 +319,48 @@ export const AGGREGATE_FUNCTIONS = [
 export function stateFromDisplay(d, firstDatasource = '') {
   return {id: d?.id || '', name: d?.name || '', title: d?.title || '', chartType: d?.chart_type || 'bar',
     datasource: d?.datasources?.[0] || firstDatasource, x: d?.mapping?.x || '', y: d?.mapping?.y || '',
-    click: d?.click || 'cross_filter', ...optionsToState(d?.options), groupBy: d?.aggregate?.group_by || '', seriesBy: d?.aggregate?.series_by || '', aggFunction: d?.aggregate?.function || '', aggValue: d?.aggregate?.value || ''};
+    click: d?.click || 'cross_filter', ...optionsToState(d?.options), ...policyToState(d?.result_policy), groupBy: d?.aggregate?.group_by || '', seriesBy: d?.aggregate?.series_by || '', aggFunction: d?.aggregate?.function || '', aggValue: d?.aggregate?.value || ''};
 }
 
 /** Dashboard dialog state to the API form; filters are the chosen columns. */
 export function dashboardFromState(s) {
-  return {id: s.id || undefined, name: s.name.trim(), title: (s.title || '').trim() || s.name.trim(), displays: s.displays,
-    columns: Number(s.columns) || 2, filters: (s.filters || []).map((column) => ({column}))};
+  const out = {id: s.id || undefined, name: s.name.trim(), title: (s.title || '').trim() || s.name.trim(), tabs: s.tabs, cards: s.cards,
+    filters: s.filters, links: s.links || [], auto_refresh: Number(s.autoRefresh) || 0};
+  if (s.columns) out.columns = s.columns;
+  return out;
 }
 
+/** The designer's state from a saved dashboard (always the card form: the server reads the earlier form as cards in columns). */
 export function stateFromDashboard(b) {
-  return {id: b?.id || '', name: b?.name || '', title: b?.title || '', displays: b?.displays || [], columns: b?.columns || 2,
-    filters: (b?.filters || []).map((f) => f.column)};
+  return {id: b?.id || '', name: b?.name || '', title: b?.title || '', columns: b?.columns || 2,
+    tabs: b?.tabs?.length ? b.tabs : [{id: 'main', title: 'Main'}], cards: b?.cards || [],
+    filters: (b?.filters || []).map((f) => ({type: 'values', widget: 'select', label: f.column, ...f})),
+    links: b?.links || [], autoRefresh: b?.auto_refresh || 0};
 }
 
 /** The chosen filter values as the API's choice lists: a list is kept as is, a single value is one choice; empty ones are dropped. */
 export function filterChoices(chosen) {
   const out = {};
   Object.entries(chosen || {}).forEach(([column, value]) => {
+    if (value && typeof value === 'object' && !Array.isArray(value)) {      // a search or a range: kept as it is when it says anything
+      const kept = Object.fromEntries(Object.entries(value).map(([k, v]) => [k, String(v ?? '').trim()]).filter(([, v]) => v));
+      if (Object.keys(kept).length) out[column] = kept;
+      return;
+    }
     const values = (Array.isArray(value) ? value : [value]).map((v) => String(v ?? '').trim()).filter(Boolean);
     if (values.length) out[column] = values;
+  });
+  return out;
+}
+
+/** What a filter control holds when the dashboard opens: the author's default of each filter. */
+export function defaultFilterValues(dashboard) {
+  const out = {};
+  (dashboard?.filters || []).forEach((f) => {
+    if (f.default === undefined || f.default === null || f.default === '') return;
+    if (f.widget === 'search') out[f.column] = {contains: String(f.default)};
+    else if (f.widget === 'range') { const [from, to] = String(f.default).split(/\s*\.\.\s*|\s*,\s*/); out[f.column] = {from: from || '', to: to || ''}; }
+    else out[f.column] = f.widget === 'multi' ? [].concat(f.default) : String(f.default);
   });
   return out;
 }
@@ -466,6 +489,23 @@ export function optionsFromState(s) {
   return out;
 }
 
+export const EXPORT_FORMATS = ['csv', 'json', 'jsonl', 'xlsx', 'svg', 'pdf'];
+
+/** The display's result policy (AN-Q-11) from the dialog's fields; only what differs from the defaults is sent. */
+export function policyFromState(s) {
+  const out = {};
+  if ((s.redact || []).length) out.redact = s.redact;
+  if (s.exportAllowed && (s.exportFormats || []).length) out.export = {allowed: true, formats: s.exportFormats};
+  if (String(s.cacheTtl ?? '').trim() !== '' && Number(s.cacheTtl) !== 300) out.cache_ttl = Number(s.cacheTtl);
+  if (String(s.pageSize ?? '').trim() !== '' && Number(s.pageSize) !== 100) out.page_size = Number(s.pageSize);
+  return out;
+}
+
+export function policyToState(p) {
+  const v = p || {};
+  return {redact: v.redact || [], exportAllowed: Boolean(v.export?.allowed), exportFormats: v.export?.formats || [], cacheTtl: v.cache_ttl ?? 300, pageSize: v.page_size ?? 100};
+}
+
 export function optionsToState(o) {
   const v = o || {};
   const nf = v.number_format || {};
@@ -560,8 +600,12 @@ export function removeCrossFilter(state, column) {
 }
 
 /** The filters a display is drawn with: the dashboard's own choices, then every cross filter except the ones its own marks made. */
-export function filtersFor(displayName, choices, state) {
-  const out = {...choices};
+export function filtersFor(displayName, choices, state, dashboard = null) {
+  const out = {};
+  const targeted = new Map((dashboard?.filters || []).filter((f) => f.targets && f.targets.length).map((f) => [f.column, f.targets]));
+  Object.entries(choices).forEach(([column, value]) => {
+    if (!targeted.has(column) || targeted.get(column).includes(displayName)) out[column] = value;   // a filter with targets reaches only those displays
+  });
   Object.entries(state.cross).forEach(([column, f]) => { if (f.source !== displayName) out[column] = [f.value]; });
   return out;
 }
