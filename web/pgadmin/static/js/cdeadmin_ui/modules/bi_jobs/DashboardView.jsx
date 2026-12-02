@@ -28,6 +28,8 @@ import {cardsOfTab, gridStyle} from './dashboardLayout';
 import {applyMarkClick, crossFilterChips, filterChoices, filtersFor, removeCrossFilter, selectedMarkFor, defaultFilterValues, NO_INTERACTION} from './jobModel';
 
 export const ROW_PX = 28;
+/** Presentation sizes for a wall screen: the grid rows and the text grow by the factor (AN-DASH-09). */
+export const TV_PRESETS = [{value: '1', label: gettext('Normal size')}, {value: '1.5', label: gettext('TV 1080p')}, {value: '2', label: gettext('TV 4K')}];
 const chipStyle = {display: 'inline-flex', alignItems: 'center', gap: 0.5, padding: '2px 8px', borderRadius: 12, fontSize: '0.75rem', background: 'var(--sr-selection, #dbeafe)'};
 
 function FilterControl({filter, value, options, onChange}) {
@@ -63,6 +65,8 @@ export function DashboardView({client, job, dashboard, viewKey = 0, typedFilters
   const [tab, setTab] = useState(dashboard.tabs?.[0]?.id || 'main');
   const [full, setFull] = useState(false);
   const [present, setPresent] = useState(false);
+  const [scale, setScale] = useState('1');
+  const factor = present ? Number(scale) || 1 : 1;
   const [tick, setTick] = useState(0);
   const refresh = dashboard.auto_refresh || 0;
 
@@ -89,6 +93,7 @@ export function DashboardView({client, job, dashboard, viewKey = 0, typedFilters
         <Box sx={{fontWeight: 700, flex: 1}}>{dashboard.title || dashboard.name}</Box>
         {refresh > 0 && <span style={{fontSize: '0.75rem'}}>{`${gettext('Refreshes every')} ${refresh >= 60 ? `${refresh / 60} ${gettext('min')}` : `${refresh} s`}`}</span>}
         <Button aria-label={full ? gettext('Leave full screen') : gettext('Full screen')} onClick={() => setFull(!full)}>{full ? gettext('Leave full screen') : gettext('Full screen')}</Button>
+        {present && <Select label={gettext('Screen size')} value={scale} onChange={setScale} options={TV_PRESETS} />}
         <Button aria-pressed={present} onClick={() => setPresent(!present)}>{present ? gettext('Show controls') : gettext('Presentation')}</Button>
       </Box>
       {!present && (dashboard.links || []).length > 0 && (
@@ -125,7 +130,7 @@ export function DashboardView({client, job, dashboard, viewKey = 0, typedFilters
           <Button onClick={() => setInter(NO_INTERACTION)}>{gettext('Clear')}</Button>
         </Box>
       )}
-      <Box role="region" aria-label={gettext('Dashboard grid')} sx={{display: 'grid', gap: '8px', gridTemplateColumns: 'repeat(24, minmax(0, 1fr))', gridAutoRows: `${ROW_PX}px`}}>
+      <Box role="region" aria-label={gettext('Dashboard grid')} sx={{display: 'grid', gap: '8px', gridTemplateColumns: 'repeat(24, minmax(0, 1fr))', gridAutoRows: `${ROW_PX * factor}px`, fontSize: `${factor}em`}}>
         {cards.map((c) => {
           const style = {...gridStyle(c), minWidth: 0, overflow: 'hidden'};
           if (c.kind === 'text') return <Box key={c.id} sx={style}><MarkdownView text={c.text} /></Box>;
@@ -146,7 +151,7 @@ export function DashboardView({client, job, dashboard, viewKey = 0, typedFilters
           return (
             <Box key={c.id} sx={style}>
               <DisplayView client={client} jobId={job.job_id} display={shown} refreshKey={viewKey + tick}
-                filters={filtersFor(shown.name, choices, inter, dashboard)} height={Math.max(120, c.h * ROW_PX - 28)} selectedMark={selectedMarkFor(shown, inter)}
+                filters={filtersFor(shown.name, choices, inter, dashboard)} height={Math.max(120, c.h * ROW_PX * factor - 28)} selectedMark={selectedMarkFor(shown, inter)}
                 onMark={click === 'none' ? null : (m) => setInter((cur) => applyMarkClick(cur, {display: {...shown, click}, ...m}))} onDrill={onDrill} />
             </Box>
           );

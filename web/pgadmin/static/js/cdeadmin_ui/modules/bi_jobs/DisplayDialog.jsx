@@ -43,7 +43,7 @@ export function DisplayDialog({open, job, display, onSave, onClose, busy = false
   }, [datasources, s.datasource]);
   const withBlank = (list) => [{value: '', label: gettext('(automatic)')}, ...list];
   const isTable = s.chartType === 'table' || s.chartType === 'pivot';
-  const hasAxes = ['bar', 'row', 'line', 'area', 'combo', 'waterfall', 'scatter'].includes(s.chartType);
+  const hasAxes = ['bar', 'row', 'line', 'area', 'combo', 'waterfall', 'pareto', 'scatter', 'bubble'].includes(s.chartType);
 
   return (
     <Dialog open={open} title={display ? `${gettext('Display')}: ${display.name}` : gettext('New display')} size="medium" busy={busy}
@@ -161,6 +161,8 @@ export function DisplayDialog({open, job, display, onSave, onClose, busy = false
           <Box sx={{display: 'flex', gap: 1}}>
             <Select label={gettext('X (category or time)')} value={s.x} onChange={(v) => set('x', v)} options={withBlank(columns)} />
             <Select label={gettext('Y (measure)')} value={s.y} onChange={(v) => set('y', v)} options={withBlank(columns)} />
+            {s.chartType === 'bubble' && <Select label={gettext('Size of the bubble')} value={s.size} onChange={(v) => set('size', v)} options={withBlank(columns)} />}
+            {s.chartType === 'heatmap' && <Select label={gettext('Rows of the grid (series)')} value={s.series} onChange={(v) => set('series', v)} options={withBlank(columns)} />}
           </Box>
         )}
       </Stack>

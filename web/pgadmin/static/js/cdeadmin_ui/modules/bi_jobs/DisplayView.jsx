@@ -62,7 +62,7 @@ export function DisplayView({client, jobId, display, refreshKey = 0, filters = {
     <Box>
       {doc.stale && <Banner status="warning">{gettext('The data is stale: its last refresh failed or is older than the stale limit.')}</Banner>}
       <Box sx={{height, border: '1px solid var(--sr-border-subtle)'}}>
-        <DDNViewerSurface files={{'display.ddn': doc.ddn_text}} entry="display.ddn" view="display_view" client={designClient}
+        <DDNViewerSurface files={{'display.ddn': doc.ddn_text}} entry="display.ddn" view={doc.scene?.view_id} initialScene={doc.scene} client={designClient}
           showViewSelector={false} canvasMinHeight={0}
           onSelectMark={onMark && doc.category ? (m) => onMark({column: doc.category, value: m.label}) : undefined} selectedMark={selectedMark} />
       </Box>

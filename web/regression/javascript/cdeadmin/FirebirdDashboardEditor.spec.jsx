@@ -91,6 +91,23 @@ describe('separate Firebird dashboard draft editor', () => {
     unmount();
     expect(remove).toHaveBeenCalled();
   });
+  it('imports the dashboard into Analytics as a job of static metric panels, and shows what the server says', async () => {
+    api.post = jest.fn(async () => ({data: {data: {name: 'firebird dashboard', report: ['1 measure(s) of database had no value and were left out']}}}));
+    const opened = jest.fn();
+    window.addEventListener('scratchrobin:open-app-surface', opened);
+    try {
+      render(<Component serverId={7} targetId="db" panelId="editor" />);
+      await screen.findByRole('button', {name: 'Save test draft'});
+      expect(screen.queryByRole('button', {name: 'Open in BI Designer'})).not.toBeInTheDocument();           // the earlier designer is no longer the hand-off
+      fireEvent.click(screen.getByRole('button', {name: 'Import into Analytics'}));
+      await waitFor(() => expect(api.post).toHaveBeenCalledWith('/cdeadmin/api/bi/jobs/import/monitoring', {
+        ddn_text: expect.stringContaining('observations'), title: 'firebird dashboard'}));
+      expect(await screen.findByText(/Imported as the job "firebird dashboard" \(WIP\)\. 1 measure\(s\) of database had no value/)).toBeInTheDocument();
+      expect(opened.mock.calls[0][0].detail.appId).toBe('analytics');
+    } finally {
+      window.removeEventListener('scratchrobin:open-app-surface', opened);
+    }
+  });
   it('seeds PostgreSQL catalog identities without storing observed metric values', async () => {
     loadDDNLibraries.mockResolvedValue(libraries);
     api.get.mockResolvedValueOnce({

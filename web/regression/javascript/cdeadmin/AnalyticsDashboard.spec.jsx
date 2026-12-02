@@ -36,7 +36,7 @@ describe('dashboard designer', () => {
     const onSave = jest.fn();
     render(<Designer open job={JOB} dashboard={null} onSave={onSave} onClose={jest.fn()} />);
     fireEvent.change(screen.getByLabelText(/^Name/), {target: {value: 'Ops'}});
-    expect(screen.getByRole('button', {name: 'Save dashboard'})).toBeDisabled();                    // a dashboard shows at least one display
+    expect(screen.getByRole('button', {name: 'Save dashboard'})).toBeDisabled();                    // a dashboard has at least one card
     fireEvent.click(screen.getByRole('button', {name: 'Add display card'}));
     fireEvent.click(screen.getByRole('button', {name: 'Add text card'}));
     fireEvent.click(screen.getByRole('button', {name: 'Add metric panel'}));
@@ -82,6 +82,26 @@ describe('dashboard designer', () => {
     expect(within(screen.getByRole('group', {name: 'Selected card'})).getByText('x 0, y 1, 11 wide, 4 high')).toBeInTheDocument();
     fireEvent.click(within(screen.getByRole('group', {name: 'Selected card'})).getByRole('button', {name: 'Remove card'}));
     expect(screen.queryByRole('button', {name: 'By region (display)'})).not.toBeInTheDocument();
+  });
+
+  it('drags a card by whole grid cells and its corner to resize, refuses a drop onto another card, and the buttons stay the way without a pointer', () => {
+    const board = {name: 'B', tabs: [{id: 'main', title: 'Main'}], filters: [], links: [],
+      cards: [{id: 'a', kind: 'display', display: 'By region', tab: 'main', x: 0, y: 0, w: 6, h: 4}, {id: 'b', kind: 'display', display: 'Table', tab: 'main', x: 12, y: 0, w: 6, h: 4}]};
+    render(<Designer open job={JOB} dashboard={board} onSave={jest.fn()} onClose={jest.fn()} />);
+    const grid = screen.getByRole('group', {name: 'Dashboard grid'});
+    grid.getBoundingClientRect = () => ({width: 244, height: 300, left: 0, top: 0, right: 244, bottom: 300});            // 24 columns of 10 px
+    const card = screen.getByRole('button', {name: 'By region (display)'});
+    fireEvent.pointerDown(card, {clientX: 5, clientY: 5});
+    fireEvent.pointerUp(grid, {clientX: 35, clientY: 5 + 48});                                                    // 3 columns right, 2 rows down
+    const info = () => within(screen.getByRole('group', {name: 'Selected card'})).getByText(/^x \d+/).textContent;
+    expect(info()).toBe('x 3, y 2, 6 wide, 4 high');
+    fireEvent.pointerDown(card.querySelector('[data-resize-handle="a"]'), {clientX: 100, clientY: 100});
+    fireEvent.pointerUp(grid, {clientX: 120, clientY: 100});                                                      // two columns wider
+    expect(info()).toBe('x 3, y 2, 8 wide, 4 high');
+    fireEvent.pointerDown(card, {clientX: 5, clientY: 5});
+    fireEvent.pointerUp(grid, {clientX: 95, clientY: 5});                                                         // 9 columns right: onto card b
+    expect(screen.getByText('The card would leave the grid or cover another card.')).toBeInTheDocument();
+    expect(info()).toBe('x 3, y 2, 8 wide, 4 high');
   });
 
   it('opens a saved filter with its type, control, default, pin and targets as they were', () => {
@@ -157,6 +177,31 @@ describe('dashboard viewer', () => {
     } finally {
       jest.useRealTimers();
     }
+  });
+});
+
+describe('presentation on a wall screen', () => {
+  const View = withTheme(DashboardView);
+  const board = {id: 'd', name: 'Ops', tabs: [{id: 'main', title: 'Main'}], filters: [], links: [],
+    cards: [{id: 'a', kind: 'display', display: 'By region', tab: 'main', x: 0, y: 0, w: 12, h: 8}]};
+  function Wall() {
+    const [typed, setTyped] = useState({});
+    return <View client={{}} job={JOB} dashboard={board} typedFilters={typed} setTypedFilters={setTyped} setInter={() => {}} />;
+  }
+
+  it('offers screen sizes only in presentation mode and makes the grid rows taller by the chosen factor', () => {
+    seen.length = 0;
+    render(<Wall />);
+    const grid = () => screen.getByRole('region', {name: 'Dashboard grid'});
+    expect(screen.queryByRole('combobox', {name: 'Screen size'})).not.toBeInTheDocument();
+    expect(grid().style.gridAutoRows).toBe('28px');
+    fireEvent.click(screen.getByRole('button', {name: 'Presentation'}));
+    fireEvent.mouseDown(screen.getByRole('combobox', {name: 'Screen size'}));
+    const popup = screen.getAllByRole('listbox').find((el) => !el.getAttribute('aria-label'));
+    fireEvent.click(within(popup).getByRole('option', {name: 'TV 4K'}));
+    expect(grid().style.gridAutoRows).toBe('56px');
+    fireEvent.click(screen.getByRole('button', {name: 'Show controls'}));
+    expect(grid().style.gridAutoRows).toBe('28px');                                       // leaving presentation returns to normal size
   });
 });
 

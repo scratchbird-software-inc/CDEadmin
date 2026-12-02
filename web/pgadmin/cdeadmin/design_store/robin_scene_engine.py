@@ -1167,6 +1167,20 @@ def _slice_scene_into_tiles(
     return manifest_tiles, tiles_by_coord
 
 
+def _with_host_marks(widget: dict[str, Any]) -> dict[str, Any]:
+    """Give a chart card the marks the host computed for it (bi_chart_marks); the canvas only paints them (owner direction 2026-12-02)."""
+    from .bi_chart_marks import compute_marks
+    if widget.get('widget_kind') != 'bi_card' or widget.get('card_type') not in (None, 'question'):
+        return widget
+    body_w = max(120.0, float(widget['width']) - 36.0)
+    body_h = max(56.0, float(widget['height']) - 64.0)
+    marks = compute_marks(str(widget.get('chart_type') or ''), widget.get('rows') or [], widget.get('settings') or {}, body_w, body_h)
+    if marks is not None:
+        widget['marks'] = marks
+        widget['body'] = {'w': body_w, 'h': body_h}
+    return widget
+
+
 def _compile_bi_scene_widgets(
     ddn_text: str, module_hint: str
 ) -> tuple[str, list[dict[str, Any]], list[dict[str, Any]]]:
@@ -1212,7 +1226,7 @@ def _compile_bi_scene_widgets(
             'width': 880.0,
             'height': 500.0,
         }]
-        return 'question_main', views, widgets
+        return 'question_main', views, [_with_host_marks(w) for w in widgets]
 
     parsed = ddn_to_dashboard(ddn_text)
     dash = parsed.get('dashboard', parsed)
@@ -1274,7 +1288,7 @@ def _compile_bi_scene_widgets(
             'width': round(ww, 2),
             'height': round(wh, 2),
         })
-    return 'dashboard_composed', views, widgets
+    return 'dashboard_composed', views, [_with_host_marks(w) for w in widgets]
 
 
 def _compile_screen_mesh_scene(

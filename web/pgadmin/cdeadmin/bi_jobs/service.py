@@ -473,6 +473,15 @@ class BIJobService:
             self.s.commit()
         return {'applied': apply, 'counts': counts, 'report': plan['report'], 'job': self._public(row) if apply else None}
 
+    def import_monitoring(self, user_id, ddn_text: str, title: str = '') -> dict:
+        """A new WIP job holding a monitoring dashboard as static metric cards (AN-DASH-13).  ``report`` says what was left out."""
+        from .monitoring_import import monitoring_dashboard
+        plan = monitoring_dashboard(ddn_text, title)
+        job = self.create(user_id, name=plan['name'], description=f'Imported monitoring snapshot{(" observed " + plan["observed_at"]) if plan["observed_at"] else ""}. '
+                                                                'The values are a snapshot, not live.')
+        saved = self.set_dashboard(user_id, job['job_id'], {'name': plan['name'][:100], 'title': plan['title'], 'cards': plan['cards']})
+        return dict(saved, report=plan['report'])
+
     def export_bundle(self, user_id, job_id, target: str) -> dict:
         """Export the job as another BI tool's bundle (``superset`` or ``metabase``): ``{filename, content_b64, counts, report}``.  Read-only."""
         import base64

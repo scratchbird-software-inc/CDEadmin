@@ -87,9 +87,9 @@ export function buildJobsTiB({pfx, state: s, handlers: h}) {
   const newJoin = reg('data.join_builder', 'tib.new', gettext('Join builder'), () => h.newJoin(),
     {enabled: editable && s.joinable, hint: gettext('Join cached datasources on the local cache')});
 
-  const gitSettings = reg('job.git_settings', 'action.properties', gettext('Git settings'), () => h.gitSettings(),
+  const gitSettings = reg('job.git_settings', 'tib.git_sync', gettext('Git settings'), () => h.gitSettings(),
     {hint: gettext('Where the history of jobs is kept in Git (application default)')});
-  const projectGit = reg('job.project_git', 'action.properties', gettext('Project Git settings'), () => h.projectGit(),
+  const projectGit = reg('job.project_git', 'tib.git_sync', gettext('Project Git settings'), () => h.projectGit(),
     {enabled: s.hasJob && s.hasProject, hint: gettext('The Git settings of the job\'s project, and which of them follow the application default')});
   const gitHistory = reg('job.git_history', 'tib.history', gettext('Git history'), () => h.gitHistory(),
     {enabled: s.hasJob, hint: gettext('The commits of this job, and a commit on request')});
@@ -97,23 +97,23 @@ export function buildJobsTiB({pfx, state: s, handlers: h}) {
   const attachProject = reg('job.attach_project', 'tib.connection_details', gettext('Project'), () => h.attachProject(),
     {enabled: s.hasJob, hint: gettext('Attach this job to a project, or detach it')});
 
-  const newCollection = reg('library.new_collection', 'tib.new', gettext('New collection'), () => h.newCollection(),
+  const newCollection = reg('library.new_collection', 'tib.cat_create_object', gettext('New collection'), () => h.newCollection(),
     {hint: gettext('A folder for jobs; collections nest up to 16 deep')});
-  const editCollection = reg('library.edit_collection', 'action.edit', gettext('Rename or move collection'), () => h.editCollection(),
+  const editCollection = reg('library.edit_collection', 'tib.metadata', gettext('Rename or move collection'), () => h.editCollection(),
     {enabled: s.hasCollection && s.collectionLevel !== 'view'});
-  const moveJob = reg('library.move', 'action.edit', gettext('Move to a collection'), () => h.moveJob(),
+  const moveJob = reg('library.move', 'tib.jump_row', gettext('Move to a collection'), () => h.moveJob(),
     {enabled: canEdit, hint: gettext('File the job in a collection; filing never changes its revision')});
-  const renameJob = reg('library.rename', 'action.edit', gettext('Rename job'), () => h.renameJob(),
+  const renameJob = reg('library.rename', 'tib.metadata', gettext('Rename job'), () => h.renameJob(),
     {enabled: canEdit && !s.frozen, hint: gettext('An approved job is renamed by a new revision')});
-  const editTags = reg('library.tags', 'action.properties', gettext('Tags'), () => h.editTags(),
+  const editTags = reg('library.tags', 'tib.fields', gettext('Tags'), () => h.editTags(),
     {enabled: s.hasJob || s.hasLibrary, hint: gettext('Add or remove tags of the job; rename or delete a tag across the library')});
-  const togglePin = reg('library.pin', 'tib.refresh', s.pinned ? gettext('Unpin') : gettext('Pin'), () => h.togglePin(),
+  const togglePin = reg('library.pin', 'tib.freeze_column', s.pinned ? gettext('Unpin') : gettext('Pin'), () => h.togglePin(),
     {enabled: s.hasJob && !s.trashed, hint: gettext('A pinned job stays at the top of its list (your own setting)')});
-  const toggleBookmark = reg('library.bookmark', 'tib.refresh', s.bookmarked ? gettext('Remove bookmark') : gettext('Bookmark'), () => h.toggleBookmark(),
+  const toggleBookmark = reg('library.bookmark', 'tib.bookmark', s.bookmarked ? gettext('Remove bookmark') : gettext('Bookmark'), () => h.toggleBookmark(),
     {enabled: s.hasJob && !s.trashed, hint: gettext('Add the job to your Favourites; a viewer may bookmark')});
-  const duplicateJob = reg('library.duplicate', 'tib.new', gettext('Duplicate job'), () => h.duplicateJob(),
+  const duplicateJob = reg('library.duplicate', 'tib.copy', gettext('Duplicate job'), () => h.duplicateJob(),
     {enabled: canEdit, hint: gettext('A copy you own: new id, status WIP, no approval, empty caches')});
-  const restoreJob = reg('library.restore', 'tib.refresh', gettext('Restore from trash'), () => h.restoreJob(),
+  const restoreJob = reg('library.restore', 'tib.autorefresh', gettext('Restore from trash'), () => h.restoreJob(),
     {enabled: s.hasJob && s.trashed, hint: gettext('Put the job back in the library')});
   const deletePermanently = reg('library.delete_permanently', 'tib.record_delete', gettext('Delete permanently'), () => h.deletePermanently(),
     {enabled: s.hasJob && s.trashed, hint: gettext('Delete the trashed job for good; type its name to confirm')});
@@ -122,9 +122,9 @@ export function buildJobsTiB({pfx, state: s, handlers: h}) {
   const shareJob = reg('job.share', 'object.user', gettext('Share'), () => h.shareJob(),
     {enabled: (s.hasJob && !s.trashed) || s.hasCollection, hint: gettext('Who may view, edit or manage this job or collection, and its owner')});
 
-  const showUsage = reg('job.usage', 'tib.data', gettext('Where used'), () => h.showUsage(),
+  const showUsage = reg('job.usage', 'tib.cmp_right_target', gettext('Where used'), () => h.showUsage(),
     {enabled: s.hasDatasource || s.hasDisplay || s.hasDashboard, hint: gettext('What depends on the selected datasource, display or dashboard')});
-  const compareRevision = reg('job.compare', 'tib.history', gettext('Compare with the earlier revision'), () => h.compareRevision(),
+  const compareRevision = reg('job.compare', 'tib.cmp_run', gettext('Compare with the earlier revision'), () => h.compareRevision(),
     {enabled: s.hasJob && s.hasEarlier, hint: gettext('Datasources, displays and dashboards added, removed or changed since the revision this one was made from')});
 
   const libNew = reg('library.new_job', 'tib.new', gettext('New job'), () => h.newJob(),
@@ -194,19 +194,19 @@ export function buildAnalyticsMenus(pfx) {
       item('job.status', gettext('Job status'), 'action.properties', 30),
       item('job.attach_project', gettext('Project'), 'tib.connection_details', 40),
       item('job.git_history', gettext('Git history'), 'tib.history', 50),
-      item('job.git_settings', gettext('Git settings'), 'action.properties', 60),
-      item('job.project_git', gettext('Project Git settings'), 'action.properties', 70),
+      item('job.git_settings', gettext('Git settings'), 'tib.git_sync', 60),
+      item('job.project_git', gettext('Project Git settings'), 'tib.git_sync', 70),
       item('library.open_earlier', gettext('Open earlier designs'), 'tib.history', 80),
-      item('library.new_collection', gettext('New collection'), 'tib.new', 12),
-      item('library.duplicate', gettext('Duplicate job'), 'tib.new', 14),
-      item('library.move', gettext('Move to a collection'), 'action.edit', 16),
-      item('library.rename', gettext('Rename job'), 'action.edit', 17),
-      item('library.edit_collection', gettext('Rename or move collection'), 'action.edit', 18),
-      item('library.tags', gettext('Tags'), 'action.properties', 19),
-      item('library.pin', gettext('Pin'), 'tib.refresh', 22),
-      item('library.bookmark', gettext('Bookmark'), 'tib.refresh', 24),
+      item('library.new_collection', gettext('New collection'), 'tib.cat_create_object', 12),
+      item('library.duplicate', gettext('Duplicate job'), 'tib.copy', 14),
+      item('library.move', gettext('Move to a collection'), 'tib.jump_row', 16),
+      item('library.rename', gettext('Rename job'), 'tib.metadata', 17),
+      item('library.edit_collection', gettext('Rename or move collection'), 'tib.metadata', 18),
+      item('library.tags', gettext('Tags'), 'tib.fields', 19),
+      item('library.pin', gettext('Pin'), 'tib.freeze_column', 22),
+      item('library.bookmark', gettext('Bookmark'), 'tib.bookmark', 24),
       item('job.remove', gettext('Move to trash'), 'tib.record_delete', 90),
-      item('library.restore', gettext('Restore from trash'), 'tib.refresh', 92),
+      item('library.restore', gettext('Restore from trash'), 'tib.autorefresh', 92),
       item('library.delete_permanently', gettext('Delete permanently'), 'tib.record_delete', 94),
       item('library.empty_trash', gettext('Empty trash'), 'tib.record_delete', 96),
     ]},
@@ -221,8 +221,8 @@ export function buildAnalyticsMenus(pfx) {
       item('display.remove', gettext('Remove display'), 'tib.record_delete', 80),
     ]},
     {name: 'analytics-view', label: gettext('View'), index: 30, items: [
-      item('job.usage', gettext('Where used'), 'tib.data', 5),
-      item('job.compare', gettext('Compare with the earlier revision'), 'tib.history', 6),
+      item('job.usage', gettext('Where used'), 'tib.cmp_right_target', 5),
+      item('job.compare', gettext('Compare with the earlier revision'), 'tib.cmp_run', 6),
       item('data.preview', gettext('Show rows'), 'tib.data', 10),
       item('data.refresh_now', gettext('Refresh now'), 'tib.refresh', 20),
     ]},

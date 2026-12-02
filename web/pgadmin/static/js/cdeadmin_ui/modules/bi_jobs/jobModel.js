@@ -28,7 +28,10 @@ export const CHART_TYPES = [
   {value: 'kpi', label: gettext('KPI')}, {value: 'metric', label: gettext('Gauge')}, {value: 'funnel', label: gettext('Funnel')},
   {value: 'histogram', label: gettext('Histogram')}, {value: 'timeline', label: gettext('Timeline')}, {value: 'pivot', label: gettext('Pivot')},
   {value: 'donut', label: gettext('Donut')}, {value: 'gauge', label: gettext('Gauge')}, {value: 'progress', label: gettext('Progress')},
-  {value: 'number', label: gettext('Number')}, {value: 'trend', label: gettext('Trend')},
+  {value: 'number', label: gettext('Number')}, {value: 'trend', label: gettext('Trend')}, {value: 'row', label: gettext('Row (horizontal bar)')},
+  {value: 'heatmap', label: gettext('Heatmap')}, {value: 'boxplot', label: gettext('Box plot')}, {value: 'treemap', label: gettext('Treemap')},
+  {value: 'combo', label: gettext('Combo (bars and lines)')}, {value: 'waterfall', label: gettext('Waterfall')}, {value: 'pareto', label: gettext('Pareto')},
+  {value: 'bubble', label: gettext('Bubble')},
 ];
 
 export const JOB_STATUSES = ['WIP', 'DRAFT', 'PENDING', 'APPROVED'];
@@ -306,6 +309,8 @@ export function displayFromState(s) {
   const mapping = {};
   if (s.x) mapping.x = s.x;
   if (s.y) mapping.y = s.y;
+  if (s.size) mapping.size = s.size;
+  if (s.series) mapping.series = s.series;
   return {id: s.id || undefined, name: s.name.trim(), title: (s.title || '').trim() || s.name.trim(), chart_type: s.chartType,
     datasources: s.datasource ? [s.datasource] : [], mapping, ...(s.click && s.click !== 'cross_filter' ? {click: s.click} : {}),
     ...(Object.keys(optionsFromState(s)).length ? {options: optionsFromState(s)} : {}),
@@ -320,7 +325,7 @@ export const AGGREGATE_FUNCTIONS = [
 
 export function stateFromDisplay(d, firstDatasource = '') {
   return {id: d?.id || '', name: d?.name || '', title: d?.title || '', chartType: d?.chart_type || 'bar',
-    datasource: d?.datasources?.[0] || firstDatasource, x: d?.mapping?.x || '', y: d?.mapping?.y || '',
+    datasource: d?.datasources?.[0] || firstDatasource, x: d?.mapping?.x || '', y: d?.mapping?.y || '', size: d?.mapping?.size || '', series: d?.mapping?.series || '',
     click: d?.click || 'cross_filter', ...optionsToState(d?.options), ...policyToState(d?.result_policy), groupBy: d?.aggregate?.group_by || '', seriesBy: d?.aggregate?.series_by || '', aggFunction: d?.aggregate?.function || '', aggValue: d?.aggregate?.value || ''};
 }
 

@@ -74,7 +74,7 @@ def normalize_display(raw: Mapping, datasource_names: Sequence[str]) -> dict:
     out = {
         'id': str(raw.get('id') or ''), 'name': name, 'kind': 'chart' if chart not in ('table', 'pivot') else 'table',
         'chart_type': chart, 'datasources': sources,
-        'mapping': {k: str(mapping[k]) for k in ('x', 'y') if mapping.get(k)},
+        'mapping': {k: str(mapping[k]) for k in ('x', 'y', 'size', 'series') if mapping.get(k)},
         'title': str(raw.get('title') or name)[:200], 'description': str(raw.get('description') or '')[:2000],
         'row_limit': min(int(raw.get('row_limit') or MAX_ROWS), MAX_ROWS),
     }
@@ -578,6 +578,30 @@ def _layout(display: Mapping, shown: Sequence[str], types: Sequence[str]) -> tup
     return dim_ix, meas_ix, dim_ix + meas_ix
 
 
+def _point_columns(display: Mapping, shown: list[str], rows: list[list[Any]], types: list[str]):
+    """Rows of a scatter or bubble as (x, y, size, label): the numeric columns the mapping names, else the first three numeric ones."""
+    mapping = display.get('mapping') or {}
+    numeric = [c for c, t in zip(shown, types) if t == 'number']
+    for key in ('x', 'y', 'size'):
+        if mapping.get(key) and mapping[key] not in shown:
+            raise BIJobError(f'column {mapping[key]} is not in the datasource', path=f'display.mapping.{key}')
+    x = mapping.get('x') or (numeric[0] if numeric else None)
+    rest = [c for c in numeric if c != x]
+    y = mapping.get('y') or (rest[0] if rest else None)
+    size = mapping.get('size') or next((c for c in rest if c != y), None)
+    if not x or not y:
+        raise BIJobError('a scatter or bubble chart needs two numeric columns: X and Y', path='display.mapping')
+    label = next((c for c, t in zip(shown, types) if t == 'text'), None)
+    chosen = [c for c in (x, y, size, label) if c]
+    ix = [shown.index(c) for c in chosen]
+    new_rows = [[r[i] for i in ix] for r in rows]
+    new_shown = list(chosen)
+    new_types = [types[i] for i in ix]
+    dim_ix = [i for i, c in enumerate(new_shown) if c == label] if label else []
+    meas_ix = [i for i in range(len(new_shown)) if i not in dim_ix]
+    return new_rows, new_shown, new_types, dim_ix, meas_ix, list(range(len(new_shown)))
+
+
 def _number(value: Any) -> float:
     try:
         return float(value)
@@ -624,7 +648,10 @@ def viewer_ddn(display: Mapping, columns: Sequence[str], rows: Sequence[Sequence
     all_rows = [[r[i] for i in keep] for r in rows]
     types = column_types(shown, all_rows)
     mapping = display.get('mapping') or {}
-    dim_ix, meas_ix, order = _layout(display, shown, types)
+    if display.get('chart_type') in ('scatter', 'bubble'):
+        all_rows, shown, types, dim_ix, meas_ix, order = _point_columns(display, shown, all_rows, types)
+    else:
+        dim_ix, meas_ix, order = _layout(display, shown, types)
     options = display.get('options') or {}
     data_rows = _arrange(all_rows, order, options)[:VIEWER_ROWS]            # arranged before the card's row limit, so "top 5" is the real top 5
     alias = re.sub(r'[^A-Za-z0-9_]', '_', display['datasources'][0]) or 'data'
@@ -840,8 +867,6 @@ def normalize_dashboard(raw: Mapping, display_names: Sequence[str]) -> dict:
                     raise BIJobError(f'cards {a["id"]} and {b["id"]} overlap', path='dashboard.cards')
     cards.sort(key=lambda c: (tab_ids.index(c['tab']), c['y'], c['x']))
     displays = list(dict.fromkeys(c['display'] for c in cards if c['kind'] == 'display'))
-    if not displays:
-        raise BIJobError('a dashboard shows at least one display', path='dashboard.cards')
     filters, seen = [], set()
     for i, f in enumerate(raw.get('filters') or []):
         item = _filter(f, i, displays)

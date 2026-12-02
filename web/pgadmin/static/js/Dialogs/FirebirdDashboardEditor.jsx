@@ -21,6 +21,8 @@ export default function FirebirdDashboardEditor({serverId, targetId, panelId, en
   const [sourceVersion, setSourceVersion] = useState(0);
   const [publicationVersion, setPublicationVersion] = useState(0);
   const [publishing, setPublishing] = useState(false);
+  const [importing, setImporting] = useState(false);
+  const [imported, setImported] = useState('');
   const [ready, setReady] = useState(false);
   const controller = useRef(null);
   const saving = useRef(false);
@@ -116,6 +118,19 @@ export default function FirebirdDashboardEditor({serverId, targetId, panelId, en
       setError(err.response?.data?.errormsg || err.message || 'Dashboard publication failed.');
     } finally { if(acquired) { setPublishing(false); saving.current = false; } }
   };
+  // The dashboard as static metric panels in a new Analytics job (AN-DASH-13): a snapshot of the values, never live, with no binding or credential.
+  const importIntoAnalytics = async () => {
+    setImporting(true); setError(''); setImported('');
+    try {
+      const text = snapshot?.files?.[snapshot?.entry || 'dashboard.ddn'] || Object.values(snapshot?.files || {})[0] || '';
+      const response = await getApiInstance().post('/cdeadmin/api/bi/jobs/import/monitoring', {ddn_text: text, title: `${engine} dashboard`});
+      const job = response.data.data;
+      setImported(`Imported as the job "${job.name}" (WIP).${(job.report || []).length ? ` ${job.report.join(' ')}` : ''}`);
+      window.dispatchEvent(new CustomEvent('scratchrobin:open-app-surface', {detail: {appId: 'analytics', payload: {}}}));
+    } catch(err) {
+      setError(err.response?.data?.errormsg || err.message || 'The dashboard could not be imported.');
+    } finally { setImporting(false); }
+  };
   const exportSVG = (svg) => {
     const url = URL.createObjectURL(new Blob([svg], {type: 'image/svg+xml'}));
     const link = document.createElement('a');
@@ -127,14 +142,11 @@ export default function FirebirdDashboardEditor({serverId, targetId, panelId, en
     <FormReference formKey={`${engine}-dashboard-editor`} />
     <Alert severity="info">Saving preserves a draft. Publish a saved revision to use its layout in the read-only dashboard. Metric values come from authorized collectors; publishing does not change collection.</Alert>
     <Box sx={{display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 1}}>
-      <Button variant="outlined" onClick={() => {
-        window.dispatchEvent(new CustomEvent('scratchrobin:open-app-surface', {
-          detail: {appId: 'bi-designer', engine, serverId, targetId, snapshot},
-        }));
-      }}>Open in BI Designer</Button>
+      <Button variant="outlined" disabled={importing} onClick={importIntoAnalytics}>Import into Analytics</Button>
       <Button disabled={!ready || !sourceVersion || publishing} onClick={publish}>Publish saved revision</Button>
       <span>{publicationVersion ? `Published revision ${publicationVersion}` : 'Standard dashboard is active'}</span>
     </Box>
+    {imported && <Alert severity="success">{imported}</Alert>}
     {error && <Alert severity="error">{error}</Alert>}
     {definition && (typeof DDNViewerSurface === 'function' ? (
       <Box sx={{flex: 1, minHeight: 320, overflow: 'auto'}}>

@@ -18,6 +18,7 @@ import {
 import PropTypes from 'prop-types';
 import {Box} from '../../primitives/Layout';
 import {chosenColor, contrastText, makeNumberFormatter, shade} from './chartFormat';
+import {HostMarks} from './HostMarks';
 
 const CARD_HEADER_H = 38;
 const FIELD_ROW_H = 22;
@@ -666,7 +667,10 @@ function BiCardWidgetSvg({widget, onSelectMark = null, selectedMark = ''}) {
   );
 
   let content = null;
-  if (cardType === 'text' || (markdown && !rows.length)) {
+  if (Array.isArray(widget.marks)) {
+    // The host computed this card's marks (bi_chart_marks.py); they are only painted here.
+    content = <HostMarks marks={widget.marks} x={padX} y={bodyY} markProps={markProps} markOpacity={markOpacity} />;
+  } else if (cardType === 'text' || (markdown && !rows.length)) {
     const lines = String(markdown || title || '')
       .replace(/^#+\s*/gm, '')
       .split(/\r?\n/)

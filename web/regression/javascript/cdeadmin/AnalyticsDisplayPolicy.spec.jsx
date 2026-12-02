@@ -126,3 +126,13 @@ describe('display editor undo and redo', () => {
     expect(screen.getByRole('button', {name: 'Redo'})).toBeDisabled();
   });
 });
+
+describe('chart types the host draws', () => {
+  const {CHART_TYPES, displayFromState, stateFromDisplay} = require('sources/cdeadmin_ui/modules/bi_jobs/jobModel');
+  it('offers combo, waterfall, pareto and bubble, and keeps the size and series columns of a mapping', () => {
+    const values = CHART_TYPES.map((t) => t.value);
+    ['combo', 'waterfall', 'pareto', 'bubble', 'donut', 'gauge', 'progress', 'number', 'trend', 'row', 'heatmap', 'boxplot', 'treemap', 'funnel'].forEach((t) => expect(values).toContain(t));
+    const display = {name: 'B', datasources: ['o'], chart_type: 'bubble', mapping: {x: 'a', y: 'b', size: 'n', series: 's'}};
+    expect(displayFromState(stateFromDisplay(display)).mapping).toEqual({x: 'a', y: 'b', size: 'n', series: 's'});
+  });
+});

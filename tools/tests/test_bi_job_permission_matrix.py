@@ -49,7 +49,7 @@ MATRIX = {
     ('PUT', '/<rid>/inherit'): 'manage', ('POST', '/<rid>/owner'): 'manage',
     ('GET', '/by-project/<project_ref>'): 'project',
     ('POST', '/catalog'): 'server', ('POST', '/columns'): 'server', ('POST', '/preview'): 'server', ('POST', '/query/remote'): 'server',
-    ('POST', '/collections'): 'self', ('DELETE', '/collections/<collection_id>'): 'manage', ('PUT', '/collections/<collection_id>'): 'edit',
+    ('POST', '/collections'): 'self', ('POST', '/import/monitoring'): 'self', ('DELETE', '/collections/<collection_id>'): 'manage', ('PUT', '/collections/<collection_id>'): 'edit',
     ('GET', '/collections/<rid>/access'): 'view', ('GET', '/collections/<rid>/audit'): 'manage',
     ('GET', '/collections/<rid>/grants'): 'manage', ('POST', '/collections/<rid>/grants'): 'manage',
     ('DELETE', '/collections/<rid>/grants/<grant_id>'): 'manage', ('PUT', '/collections/<rid>/grants/<grant_id>'): 'manage',

@@ -426,8 +426,7 @@ def test_cards_stay_inside_the_grid_do_not_overlap_and_unplaced_cards_find_a_fre
     placed = board(d('a', x=0, y=0, w=24, h=6), d('b'))
     assert [(c['display'], c['x'], c['y'], c['w'], c['h']) for c in placed['cards']] == [('a', 0, 0, 24, 6), ('b', 0, 6, 12, 8)]
     for bad, message in [([d('a', x=20, y=0, w=8, h=4)], 'ends at column 24'), ([d('a', x=0, y=0, w=12, h=4), d('b', x=6, y=2, w=12, h=4)], 'overlap'),
-                         ([d('a', x=0, y=0, w=0, h=4)], 'from 1 to 24'), ([d('nope')], 'unknown display'), ([], '1 to 100 cards'),
-                         ([{'kind': 'text', 'text': 'hi'}], 'at least one display')]:
+                         ([d('a', x=0, y=0, w=0, h=4)], 'from 1 to 24'), ([d('nope')], 'unknown display'), ([], '1 to 100 cards')]:
         with pytest.raises(BIJobError, match=message):
             board(*bad)
     two_tabs = board(d('a', x=0, y=0, w=12, h=4, tab='one'), d('b', x=0, y=0, w=12, h=4, tab='two'), tabs=[{'id': 'one'}, {'id': 'two', 'title': 'Two'}])
@@ -547,7 +546,7 @@ def test_every_chart_type_the_display_offers_is_written_as_ddn_the_shared_librar
     from pgadmin.cdeadmin.bi_jobs.display import CHART_TYPES, normalize_display, viewer_ddn
     from test_bi_job_ddn import inspect_ddn_text
     columns, rows = ['region', 'amount'], [['EMEA', 10], ['APAC', 7], ['AMER', 3]]
-    for kind in ('donut', 'gauge', 'progress', 'number', 'trend', 'funnel', 'pie', 'line'):
+    for kind in ('donut', 'gauge', 'progress', 'number', 'trend', 'funnel', 'pie', 'line', 'row', 'heatmap', 'boxplot', 'treemap'):
         assert kind in CHART_TYPES
         display = normalize_display({'name': 'D', 'datasources': ['orders'], 'chart_type': kind, 'mapping': {'x': 'region', 'y': 'amount'}}, ['orders'])
         assert inspect_ddn_text(viewer_ddn(display, columns, rows)), kind
@@ -608,3 +607,86 @@ def test_a_revision_compare_lists_added_removed_and_changed_parts_by_name_and_ig
     assert diff['displays']['changed'] == [{'name': 'd', 'keys': ['chart_type', 'title']}] and diff['dashboards']['added'] == ['x']
     assert diff['parameters_changed'] is True and diff['identical'] is False and diff['job'] == []
     assert compare_jobs(old, dict(old))['identical'] is True
+
+
+def test_a_display_is_laid_out_and_cut_into_tiles_on_the_host_not_in_the_browser():
+    """ScratchRobin's own scene engine draws the display document (the DDN project's example runtime is not used)."""
+    from pgadmin.cdeadmin.bi_jobs.display import normalize_display, viewer_ddn
+    from pgadmin.cdeadmin.design_store.robin_scene_engine import compile_robin_scene, slice_scene_response
+    for kind in ('bar', 'pie', 'line', 'funnel', 'gauge', 'table', 'heatmap', 'treemap', 'boxplot'):
+        display = normalize_display({'name': 'D', 'datasources': ['o'], 'chart_type': kind, 'mapping': {'x': 'region', 'y': 'amount'}}, ['o'])
+        scene = slice_scene_response(compile_robin_scene(viewer_ddn(display, ['region', 'amount'], [['EMEA', 10], ['APAC', 7]]), view_id=None, tile_size=1024))
+        assert scene['view_id'] and scene['tile_size'] == 1024 and scene['canvas_bounds'] and scene['tile_index'], kind
+        assert scene['loaded_tiles'] and set(scene['loaded_tiles']) <= {t['coord'] if isinstance(t, dict) else t for t in scene['tile_index']}, kind
+
+
+def test_the_analytics_modules_never_load_the_ddn_projects_example_runtime():
+    """The viewer is ScratchRobin's own (DDNViewerSurface over robin_scene_engine): no file of the Analytics modules imports the DDN runtime."""
+    import pathlib
+    root = pathlib.Path(__file__).resolve().parents[2] / 'web/pgadmin/static/js/cdeadmin_ui/modules/bi_jobs'
+    bad = [f.name for f in root.glob('*.js*') if any(t in f.read_text() for t in ('@ddn/', 'vendor/ddn', 'ddn-standalone', 'createCompleteRuntime'))]
+    assert bad == []
+
+
+# -- every chart type is drawn by the host: the scene carries its marks (owner direction 2026-12-02) -----------------------------------------
+def _marks(kind, columns, rows, **mapping):
+    from pgadmin.cdeadmin.bi_jobs.display import normalize_display, viewer_ddn
+    from pgadmin.cdeadmin.design_store.robin_scene_engine import compile_robin_scene
+    display = normalize_display({'name': 'D', 'datasources': ['o'], 'chart_type': kind, 'mapping': mapping}, ['o'])
+    scene = compile_robin_scene(viewer_ddn(display, columns, rows), view_id=None)
+    widget = scene['widgets'][0]
+    return widget, widget.get('marks')
+
+
+def test_each_chart_type_that_the_canvas_does_not_draw_itself_arrives_with_host_computed_marks():
+    from pgadmin.cdeadmin.design_store.bi_chart_marks import HOST_DRAWN
+    rows = [['EMEA', 120, 30], ['APAC', 80, 20], ['AMER', 55, 15], ['LATAM', 40, 9]]
+    for kind in sorted(set(HOST_DRAWN) - {'scatter', 'bubble'}):
+        widget, marks = _marks(kind, ['region', 'amount', 'cost'], rows)
+        assert marks and {m['kind'] for m in marks} <= {'rect', 'path', 'circle', 'line', 'text'}, kind
+        assert widget['body']['w'] > 120, kind
+    for kind in ('bar', 'line', 'area', 'pie', 'table'):
+        assert _marks(kind, ['region', 'amount'], rows)[1] is None                       # these keep the canvas's own drawing
+
+
+def test_bubble_and_scatter_use_the_numeric_columns_the_mapping_names_and_size_the_bubbles_by_value():
+    rows = [['a', 1, 10, 100], ['b', 2, 20, 400], ['c', 3, 15, 25]]
+    _, marks = _marks('bubble', ['name', 'x', 'y', 'n'], rows, x='x', y='y', size='n')
+    circles = sorted((m for m in marks if m['kind'] == 'circle'), key=lambda m: m['cx'])
+    assert [c['label'] for c in circles] == ['a', 'b', 'c'] and [c['value'] for c in circles] == [10, 20, 15]
+    assert circles[1]['r'] > circles[0]['r'] > circles[2]['r']                             # 400 > 100 > 25
+    _, plain = _marks('scatter', ['x', 'y'], [[1, 5], [2, 9]])
+    assert {c['r'] for c in plain if c['kind'] == 'circle'} == {4}
+    with pytest.raises(BIJobError, match='two numeric columns'):
+        _marks('scatter', ['name', 'x'], [['a', 1]])
+
+
+def test_waterfall_runs_a_total_and_steps_reset_at_a_total_row():
+    from pgadmin.cdeadmin.design_store.bi_chart_marks import compute_marks
+    marks = compute_marks('waterfall', [['Start', 100, 'delta'], ['Up', 50, 'delta'], ['Down', -30, 'delta'], ['End', 0, 'total']], {}, 600, 300)
+    rects = [m for m in marks if m['kind'] == 'rect' and 'label' in m]
+    assert [(r['label'], r['value'], r['fill']) for r in rects] == [('Start', 100, '#16a34a'), ('Up', 50, '#16a34a'), ('Down', -30, '#dc2626'), ('End', 120.0, '#475569')]
+    up, down = rects[1], rects[2]
+    assert down['y'] < up['y'] + up['h'] and abs(down['y'] - up['y']) < up['h']          # the decrease starts where the increase ended
+
+
+def test_the_numbers_the_marks_are_computed_from_are_right():
+    from pgadmin.cdeadmin.design_store.bi_chart_marks import box_summary, compute_marks, fmt
+    b = box_summary([1, 2, 3, 4, 5, 6, 7, 8, 9, 100])
+    assert (b['q1'], b['median'], b['q3']) == (3.25, 5.5, 7.75) and b['outliers'] == [100] and b['high'] == 9           # R-7 quartiles, Tukey whiskers
+    pareto = compute_marks('pareto', [['a', 50], ['b', 30], ['c', 20]], {}, 600, 300)
+    assert [m['label'] for m in pareto if m['kind'] == 'rect' and 'label' in m] == ['a', 'b', 'c'] and any('50%' == m.get('text') for m in pareto)
+    hist = compute_marks('histogram', [[v] for v in (1, 1, 2, 2, 2, 9)], {'bins': 2}, 600, 300)
+    assert [m['value'] for m in hist if m['kind'] == 'rect' and 'label' in m] == [5, 1]
+    donut = compute_marks('donut', [['a', 1], ['b', 3]], {}, 600, 300)
+    assert [m['value'] for m in donut if m['kind'] == 'path'] == [1, 3]
+    tree = [m for m in compute_marks('treemap', [['a', 6], ['b', 3], ['c', 1]], {}, 200, 200) if m['kind'] == 'rect']
+    areas = {m['label']: m['w'] * m['h'] for m in tree}
+    assert areas['a'] > areas['b'] > areas['c'] and abs(sum(areas.values()) - 196 * 196) < 0.1 * 196 * 196
+    assert fmt(1500, {'number_format': {'compact': True, 'prefix': '$', 'decimals': 1}}) == '$1.5k' and fmt(0.25, {'number_format': {'percent': True}}) == '25%'
+    gauge = compute_marks('gauge', [['load', 40]], {'y_max': 80}, 400, 300)
+    assert any(m['kind'] == 'text' and m['text'] == '40' for m in gauge)
+    combo = compute_marks('combo', [['a', 10, 5], ['b', 20, 8]], {'layers': [{'mark': 'bar'}, {'mark': 'area'}]}, 600, 300)
+    assert {m['kind'] for m in combo} >= {'rect', 'path', 'circle'}
+    tr = compute_marks('trend', [['Jan', 100], ['Feb', 125]], {}, 400, 200)
+    assert any('▲' in m.get('text', '') and '25.0%' in m.get('text', '') for m in tr)

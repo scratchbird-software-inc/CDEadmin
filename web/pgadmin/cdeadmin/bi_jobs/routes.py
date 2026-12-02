@@ -27,7 +27,10 @@ from .local_store import LocalBiStore
 from .library import BIJobLibrary
 from .service import BIJobService, JobConflict, JobFrozen, JobNotFound
 
+from .result_cache import DEFAULT_TTL, ResultCache, make_key
+
 PREFIX = '/cdeadmin/api/bi/jobs'
+RESULTS = ResultCache()                   # the display results of this process; a refresh or a write drops a job's entries
 STORE_KEY = 'cdeadmin_bi_local_store'
 SERVICE_KEY = 'cdeadmin_bi_job_service'
 
@@ -210,19 +213,28 @@ def init_app(app) -> None:
             display = next((d for d in j['displays'] if d['name'] == name), None)
             if display is None:
                 raise JobNotFound('display not found', path=name)
-            ds = datasource(j, display['datasources'][0])
-            limit = display.get('row_limit', MAX_ROWS)
-            data = read_rows(j, ds, limit)
-            data = dict(data, **dict(zip(('columns', 'rows'), apply_result_policy(display.get('result_policy'), data['columns'], data['rows']))))   # redaction first: a filter on a hidden column is ignored
             try:
                 chosen = json.loads(request.args.get('filters') or '{}')
             except ValueError:
                 raise BIJobError('filters must be JSON', path='filters')
-            filtered = apply_filters(chosen if isinstance(chosen, dict) else {}, data['columns'], data['rows'])
-            filtered = apply_date_grain(display, data['columns'], filtered)
-            columns, rows = aggregate_rows(display.get('aggregate'), data['columns'], filtered)
-            return {'ddn_text': viewer_ddn(display, columns, rows), 'display': display, 'category': category_of(display, columns, rows),
-                    'row_count': len(rows), 'stale': bool(data.get('stale')), 'state': data.get('state')}
+            ttl = (display.get('result_policy') or {}).get('cache_ttl', DEFAULT_TTL)
+
+            def compute():
+                ds = datasource(j, display['datasources'][0])
+                data = read_rows(j, ds, display.get('row_limit', MAX_ROWS))
+                data = dict(data, **dict(zip(('columns', 'rows'), apply_result_policy(display.get('result_policy'), data['columns'], data['rows']))))   # redaction first: a filter on a hidden column is ignored
+                filtered = apply_filters(chosen if isinstance(chosen, dict) else {}, data['columns'], data['rows'])
+                filtered = apply_date_grain(display, data['columns'], filtered)
+                columns, rows = aggregate_rows(display.get('aggregate'), data['columns'], filtered)
+                ddn_text = viewer_ddn(display, columns, rows)
+                # ScratchRobin draws the document itself, on the host: the scene is laid out and cut into tiles here (robin_scene_engine), so the
+                # browser only paints the tiles it is sent; it never runs the DDN project's example runtime.
+                from pgadmin.cdeadmin.design_store.robin_scene_engine import compile_robin_scene, slice_scene_response
+                scene = slice_scene_response(compile_robin_scene(ddn_text, view_id=None, tile_size=1024))
+                return {'ddn_text': ddn_text, 'scene': scene, 'display': display, 'category': category_of(display, columns, rows),
+                        'row_count': len(rows), 'stale': bool(data.get('stale')), 'state': data.get('state')}
+            result, reused = RESULTS.run(make_key(j['job_id'], uid(), display, chosen, j.get('version')), ttl, compute, bypass=request.args.get('fresh') == '1')
+            return dict(result, reused=reused)
         return respond(go)
 
     @route('/<job_id>/displays/<name>/detail', methods=['GET'])
@@ -269,6 +281,12 @@ def init_app(app) -> None:
             keep = [i for i, c in enumerate(columns) if not str(c).startswith('_')]
             return export_result([columns[i] for i in keep], [[r[i] for i in keep] for r in rows], fmt, display['name'])
         return respond(go)
+
+    @route('/import/monitoring', methods=['POST'])
+    def import_monitoring():
+        """A monitoring dashboard (its DDN, ``ddn_text``) as a new job of static metric cards.  Nothing live, no binding, no credential."""
+        b = body()
+        return respond(lambda: service().import_monitoring(uid(), str(b.get('ddn_text') or ''), str(b.get('title') or '')))
 
     @route('/<job_id>/usage', methods=['GET'])
     def job_usage(job_id):
@@ -574,6 +592,7 @@ def init_app(app) -> None:
             ds = datasource(j, name)
             if ds['mode'] != 'cached':
                 raise BIJobError('only a cached datasource is refreshed', path=name)
+            RESULTS.drop_job(j['job_id'])
             return remote(j, ds, 'bi_job_refresh', {'trigger': 'manual', 'values': body().get('values')})
         return respond(go)
 
@@ -593,6 +612,7 @@ def init_app(app) -> None:
             if j['frozen']:
                 raise JobFrozen('an approved job is frozen', path=job_id)
             b = body()
+            RESULTS.drop_job(j['job_id'])
             return engine().write(j['job_id'], datasource(j, name), b.get('kind'), b.get('values') or {}, user=str(current_user.email or ''))
         return respond(go)
 

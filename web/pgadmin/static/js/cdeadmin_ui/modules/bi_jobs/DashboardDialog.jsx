@@ -14,7 +14,7 @@
  * lets a card leave it or cover another, and the server checks the same rules on save.
  */
 
-import {useEffect, useMemo, useState} from 'react';
+import {useEffect, useMemo, useRef, useState} from 'react';
 import PropTypes from 'prop-types';
 import gettext from 'sources/gettext';
 import {Stack} from '../../primitives/Layout';
@@ -55,6 +55,8 @@ export function DashboardDialog({open, job, dashboard, onSave, onClose, busy = f
   const [note, setNote] = useState('');
   const [newDisplay, setNewDisplay] = useState('');
   const s = h.present;
+  const gridRef = useRef(null);
+  const drag = useRef(null);
   const edit = (patch) => setH((cur) => record(cur, {...cur.present, ...patch}));
 
   useEffect(() => {
@@ -86,8 +88,28 @@ export function DashboardDialog({open, job, dashboard, onSave, onClose, busy = f
   };
   const patchCard = (patch) => edit({cards: s.cards.map((c) => (c.id === selected ? {...c, ...patch} : c))});
   const patchFilter = (i, patch) => edit({filters: s.filters.map((f, j) => (j === i ? {...f, ...patch} : f))});
+  // Dragging a card (or its corner) moves (or resizes) it by whole grid cells; the buttons below do the same, so nothing needs a pointer.
+  const cell = () => {
+    const box = gridRef.current?.getBoundingClientRect?.();
+    return {w: box && box.width ? (box.width - 4) / GRID_COLUMNS : 0, h: 24};
+  };
+  const startDrag = (event, c, mode) => {
+    event.stopPropagation();
+    drag.current = {id: c.id, mode, x: event.clientX, y: event.clientY};
+    setSelected(c.id);
+  };
+  const endDrag = (event) => {
+    const d = drag.current;
+    drag.current = null;
+    if (!d) return;
+    const size = cell();
+    if (!size.w) return;
+    const dx = Math.round((event.clientX - d.x) / size.w);
+    const dy = Math.round((event.clientY - d.y) / size.h);
+    if (dx || dy) apply(d.mode === 'resize' ? resizeCard(s.cards, d.id, dx, dy) : moveCard(s.cards, d.id, dx, dy));
+  };
   const submit = () => onSave(dashboardFromState(s));
-  const valid = s.name.trim() && shownDisplays.length > 0;
+  const valid = s.name.trim() && s.cards.length > 0;                      // a dashboard of text and metric panels alone is a dashboard
 
   return (
     <Dialog open={open} title={dashboard ? `${gettext('Dashboard')}: ${dashboard.name}` : gettext('New dashboard')} size="large" busy={busy}
@@ -139,14 +161,17 @@ export function DashboardDialog({open, job, dashboard, onSave, onClose, busy = f
               <Button onClick={() => add('metric')}>{gettext('Add metric panel')}</Button>
               <span style={hint}>{`${s.cards.length}/100 ${gettext('cards')}`}</span>
             </Box>
-            <Box role="group" aria-label={gettext('Dashboard grid')}
+            <Box role="group" aria-label={gettext('Dashboard grid')} ref={gridRef} onPointerUp={endDrag}
               sx={{display: 'grid', gap: '2px', gridTemplateColumns: `repeat(${GRID_COLUMNS}, minmax(0, 1fr))`, gridAutoRows: '22px', border: '1px solid var(--sr-border-subtle)',
                 p: '2px', minHeight: rows * 22, background: 'var(--sr-surface-sunken, #f4f4f4)'}}>
               {inTab.map((c) => (
                 <Box key={c.id} component="button" type="button" aria-label={`${cardLabel(c)} (${c.kind})`} aria-pressed={selected === c.id} onClick={() => setSelected(c.id)}
-                  sx={{...gridStyle(c), border: selected === c.id ? '2px solid var(--sr-accent, #0f62fe)' : '1px solid var(--sr-border-subtle)', background: 'var(--sr-surface, #fff)',
+                  onPointerDown={(e) => startDrag(e, c, 'move')}
+                  sx={{...gridStyle(c), position: 'relative', touchAction: 'none', border: selected === c.id ? '2px solid var(--sr-accent, #0f62fe)' : '1px solid var(--sr-border-subtle)', background: 'var(--sr-surface, #fff)',
                     overflow: 'hidden', fontSize: '0.75rem', textAlign: 'left', cursor: 'pointer', p: '2px 4px'}}>
                   <b>{cardLabel(c)}</b><br /><span style={hint}>{c.kind === 'display' ? (job?.displays.find((d) => d.name === c.display)?.chart_type || '') : c.kind}</span>
+                  <span role="presentation" data-resize-handle={c.id} onPointerDown={(e) => startDrag(e, c, 'resize')}
+                    style={{position: 'absolute', right: 0, bottom: 0, width: 10, height: 10, cursor: 'nwse-resize', background: 'var(--sr-accent, #0f62fe)'}} />
                 </Box>
               ))}
             </Box>

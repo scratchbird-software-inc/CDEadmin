@@ -147,6 +147,7 @@ export function BIJobsSurface({client: supplied}) {
     setDialogError('');
     try {
       await fn();
+      setError('');                                        // the next successful action clears the last error (QA defect U5)
       if (close) setDialog(null);
       return true;
     } catch (e) {
@@ -296,6 +297,7 @@ export function BIJobsSurface({client: supplied}) {
   const nav = useMemo(() => buildNavigatorTree(jobs, expanded, library), [jobs, expanded, library]);
   const activeNode = nav.rows.find((r) => r.id === selectedNodeId) || nav.rows.find((r) => r.id === selectedId) || null;
   const selectNode = (n) => {
+    setError('');
     setSelectedNodeId(n.id);
     if (n.job) { setSelectedCollection(''); setSelectedId(n.jobId || n.id); return; }
     setSelectedCollection(n.collectionId || '');

@@ -106,6 +106,14 @@ CHART_PROFILE_MAP: dict[str, tuple[str, str | None]] = {
     'progress': ('chart.gauge@1', 'gauge'),
     'number': ('chart.gauge@1', 'gauge'),
     'trend': ('chart.basic@1', 'line'),
+    'combo': ('chart.basic@1', 'bar'),         # layers of bar, line, area and point marks on one value axis
+    'waterfall': ('chart.basic@1', 'bar'),     # transform waterfall
+    'pareto': ('chart.basic@1', 'bar'),        # transform pareto
+    'bubble': ('chart.basic@1', 'point'),      # a point mark with a size
+    'row': ('chart.basic@1', 'bar'),            # a horizontal bar: DDN states no orientation option yet, so it draws as a bar (see the change request)
+    'heatmap': ('chart.heatmap@1', 'heatmap'),
+    'boxplot': ('chart.boxplot@1', 'boxplot'),
+    'treemap': ('chart.treemap@1', 'treemap'),
     'histogram': ('chart.histogram@1', 'histogram'),
     'timeline': ('timeline.basic@1', None),
     'graph': ('chart.force@1', 'force'),
@@ -2331,6 +2339,9 @@ def _chart_projection_options(
     opts: dict[str, Any] = {'x': x_col, 'y': y_col}
     if mark:
         opts['mark'] = mark
+    extra = (settings or {}).get('projection')
+    if isinstance(extra, Mapping):                 # chart operations and layers the display asks for (transform, step, layers, size...)
+        opts.update(copy.deepcopy(dict(extra)))
     return profile, opts
 
 
@@ -2441,6 +2452,12 @@ def _emit_chart_view(
             lines.append(f'                {key} {_q(val)}')
         elif isinstance(val, (int, float, bool)):
             lines.append(f'                {key} {json.dumps(val)}')
+        elif isinstance(val, list) and val and all(isinstance(v, Mapping) for v in val):
+            lines.append(f'                {key}')              # layers: one item per layer, each with its own mark and measure
+            for entry in val:
+                lines.append('                    item')
+                for k2, v2 in entry.items():
+                    lines.append(f'                        {k2} {_q(v2) if isinstance(v2, str) else json.dumps(v2)}')
     lines.append('')
     return lines
 

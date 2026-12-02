@@ -91,3 +91,18 @@ describe('Analytics application', () => {
     });
   });
 });
+
+describe('Analytics ribbon icons (QA defect U4)', () => {
+  it('gives the organise, trash, share and inspect commands a glyph each, not one shared glyph', () => {
+    const {buildJobsTiB, TIB_HANDLERS} = require('sources/cdeadmin_ui/modules/bi_jobs/jobsTib');
+    const handlers = Object.fromEntries(TIB_HANDLERS.map((n) => [n, () => {}]));
+    const {actions} = buildJobsTiB({pfx: 'a', state: {hasJob: true, level: 'manage', hasConnection: true}, handlers});
+    const own = actions.filter((a) => /^a\.(library\.(move|rename|edit_collection|tags|pin|bookmark|duplicate|restore|delete_permanently|empty_trash|new_collection)|job\.(usage|compare|share|git_history))$/.test(a.id));
+    expect(own.length).toBe(15);
+    const byIcon = {};
+    own.forEach((a) => { (byIcon[a.icon] = byIcon[a.icon] || []).push(a.id); });
+    // rename and collection rename are the same verb on different things, and the two trash deletions share the delete glyph
+    const shared = Object.values(byIcon).filter((ids) => ids.length > 1).map((ids) => ids.sort()).sort();
+    expect(shared).toEqual([['a.library.delete_permanently', 'a.library.empty_trash'], ['a.library.edit_collection', 'a.library.rename']].sort());
+  });
+});
