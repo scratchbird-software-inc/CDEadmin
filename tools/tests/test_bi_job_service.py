@@ -748,3 +748,18 @@ def test_a_wrong_key_or_a_damaged_credential_is_never_taken_for_a_secret(env):
     service.s.commit()
     with pytest.raises(BIJobError, match='could not be unlocked'):
         service._credential(user, {'kind': 'https', 'host': 'git.example.com'})
+
+
+def test_a_server_event_trigger_needs_a_firebird_connection_with_a_registered_database(env):
+    service, user, _, _ = env
+    job = ready(service, user)
+    event = {'cache': {'refresh': {'triggers': [{'kind': 'event', 'event': 'ORDERS_CHANGED'}]}}}
+    with pytest.raises(BIJobError, match='needs a Firebird connection'):
+        service.set_datasource(user, job['job_id'], dict(DS, **event))                      # the fixture connection is PostgreSQL
+    firebird = dict(CONN, engine='Firebird (embedded)')
+    service.set_connections(user, job['job_id'], [firebird])
+    saved = service.set_datasource(user, job['job_id'], dict(DS, **event))
+    assert saved['datasources'][0]['cache']['refresh']['triggers'][0]['event'] == 'ORDERS_CHANGED'
+    service.set_connections(user, job['job_id'], [dict(firebird, database_target_id=None)])
+    with pytest.raises(BIJobError, match='registered database'):
+        service.set_datasource(user, job['job_id'], dict(DS, name='again', **event))

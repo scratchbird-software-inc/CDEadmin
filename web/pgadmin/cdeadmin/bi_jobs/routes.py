@@ -492,7 +492,7 @@ def start_scheduler(app):
     def status(job_id, ds):
         return CacheEngine(store_for_app(app)).status(job_id, ds)
 
-    def refresh(user_id, job, ds):
+    def refresh(user_id, job, ds, trigger='schedule'):
         from pgadmin.model import Server
         from pgadmin.cdeadmin.workspace.service import service_for_app
         conn = next((c for c in job['connections'] if c['connection_ref'] == ds.get('connection_ref')), None)
@@ -501,14 +501,35 @@ def start_scheduler(app):
         with app.test_request_context():
             server = Server.query.filter_by(id=int(conn['server_id']), user_id=user_id).first()
             if server is not None:
-                service_for_app(app).bi_action(server, 'bi_job_refresh', {'datasource': ds, 'job_id': job['job_id'], 'trigger': 'schedule'})
+                service_for_app(app).bi_action(server, 'bi_job_refresh', {'datasource': ds, 'job_id': job['job_id'], 'trigger': trigger})
 
     def on_error(key, error):
         if type(error).__name__ == 'EndpointRegistrationError':     # the connection is not open: skip quietly, try next time
             return
         app.logger.warning('BI job refresh of %s failed: %s', key, error)
 
-    scheduler = RefreshScheduler(jobs, status, refresh, tick=15.0, on_error=on_error)
+    from .event_watcher import EventWatcher
+
+    def native_events(user_id, job, ds, payload):
+        """Run a native Firebird event action for the datasource's connection, as its owner."""
+        from pgadmin.model import Server
+        from pgadmin.cdeadmin.workspace.service import service_for_app
+        conn = next((c for c in job['connections'] if c['connection_ref'] == ds.get('connection_ref')), None)
+        if conn is None or conn.get('server_id') is None or not conn.get('database_target_id'):
+            raise ValueError('an event trigger needs a connection with a registered database')
+        with app.test_request_context():
+            server = Server.query.filter_by(id=int(conn['server_id']), user_id=user_id).first()
+            if server is None:
+                raise ValueError('the connection of the datasource no longer exists')
+            return service_for_app(app).firebird_event_action(server, {**payload, 'database_target_id': conn['database_target_id']})
+
+    watcher = EventWatcher(
+        jobs,
+        lambda u, j, d, names: native_events(u, j, d, {'action': 'start', 'names': names}),
+        lambda u, j, d, sid: native_events(u, j, d, {'action': 'poll', 'subscription_id': sid}),
+        lambda u, j, d, sid: native_events(u, j, d, {'action': 'stop', 'subscription_id': sid}),
+        lambda u, j, d: refresh(u, j, d, 'event'), on_error=on_error)
+    scheduler = RefreshScheduler(jobs, status, refresh, tick=15.0, on_error=on_error, also=watcher.run_once)
     app.extensions['cdeadmin_bi_scheduler'] = scheduler
     scheduler.start()
     return scheduler

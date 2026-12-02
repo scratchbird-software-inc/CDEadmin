@@ -224,11 +224,23 @@ class BIJobService:
         refs = {c.connection_ref for c in self.s.query(self.Conn).filter_by(job_id=job_id).all()}
         if ds.get('connection_ref') and ds['connection_ref'] not in refs:
             raise BIJobError('choose one of the job\'s connections first', path='datasource.connection_ref')
+        self._check_events(job_id, ds)
         others = [d for d in model.get('datasources', []) if d['name'] != ds['name']]
         model['datasources'] = others + [ds]
         self._save_model(row, model)
         self.s.commit()
         return self._public(row)
+
+    def _check_events(self, job_id: str, ds: dict) -> None:
+        """A server event is a Firebird feature today: refuse an event trigger on another engine instead of saving one that never fires."""
+        from .event_watcher import event_names
+        if not event_names(ds):
+            return
+        conn = self.s.query(self.Conn).filter_by(job_id=job_id, connection_ref=ds.get('connection_ref')).first()
+        if conn is None or 'firebird' not in (conn.engine or '').lower():
+            raise BIJobError('a server event trigger needs a Firebird connection (other engines publish no events yet)', path='datasource.cache.refresh')
+        if not conn.database_target_id:
+            raise BIJobError('a server event trigger needs a connection with a registered database', path='datasource.cache.refresh')
 
     def _resolve_join(self, model: dict, raw: Mapping) -> dict:
         """Normalise a datasource; a joined one is also checked against the job's other datasources and given its column types."""

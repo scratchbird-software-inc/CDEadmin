@@ -79,8 +79,9 @@ class RefreshScheduler:
     """
 
     def __init__(self, jobs: Callable[[], Iterable], status: Callable, refresh: Callable, *, tick: float = 15.0,
-                 clock: Callable[[], datetime.datetime] | None = None, on_error: Callable | None = None):
+                 clock: Callable[[], datetime.datetime] | None = None, on_error: Callable | None = None, also: Callable | None = None):
         self.jobs, self.status, self.refresh_one, self.tick = jobs, status, refresh, tick
+        self.also = also                                  # another pass on each tick (the event watcher)
         self.clock = clock or (lambda: datetime.datetime.now(datetime.timezone.utc))
         self.on_error = on_error or (lambda *a: None)
         self._stop = threading.Event()
@@ -120,8 +121,16 @@ class RefreshScheduler:
                     self.run_once()
                 except Exception as error:
                     self.on_error(('scheduler', ''), error)
+                if self.also is not None:
+                    try:
+                        self.also()
+                    except Exception as error:
+                        self.on_error(('events', ''), error)
         self._thread = threading.Thread(target=loop, name='bi-job-refresh', daemon=True)
         self._thread.start()
 
     def stop(self) -> None:
         self._stop.set()
+        close = getattr(self.also, '__self__', None)
+        if close is not None and hasattr(close, 'close'):
+            close.close()
