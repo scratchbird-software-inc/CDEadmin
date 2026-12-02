@@ -33,6 +33,9 @@ from .errors import BIJobError
 CHART_TYPES = tuple(CHART_PROFILE_MAP)
 #: What a click on a mark of a display does on a dashboard: filter the other cards, only emphasise the mark, or nothing.
 CLICK_MODES = ('cross_filter', 'highlight', 'none')
+SORTS = ('none', 'value_desc', 'value_asc', 'label_asc', 'label_desc')
+MAX_TOP_N = 500
+_COLOR = re.compile(r'^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$')
 MAX_ROWS = 2000
 _NAME = re.compile(r'^[A-Za-z_][A-Za-z0-9_ .-]{0,119}$')
 
@@ -55,6 +58,7 @@ def normalize_display(raw: Mapping, datasource_names: Sequence[str]) -> dict:
         raise BIJobError(f'unknown datasource {sources[0]}', path='display.datasources')
     mapping = dict(raw.get('mapping') or {})
     aggregate = _normalize_aggregate(raw.get('aggregate'))
+    options = normalize_options(raw.get('options'))
     click = str(raw.get('click') or 'cross_filter')
     if click not in CLICK_MODES:
         raise BIJobError(f'click behaviour must be one of {", ".join(CLICK_MODES)}', path='display.click')
@@ -69,10 +73,75 @@ def normalize_display(raw: Mapping, datasource_names: Sequence[str]) -> dict:
         out['aggregate'] = aggregate
     if click != 'cross_filter':
         out['click'] = click
+    if options:
+        out['options'] = options
     return out
 
 
 AGGREGATES = ('count', 'sum', 'avg', 'min', 'max')
+
+
+def normalize_options(raw: Any) -> dict:
+    """The typed presentation options of a display; only what differs from the defaults is kept.
+
+    ``sort`` and ``top_n`` arrange the categories; ``number_format`` (decimals, prefix, suffix, compact, percent), ``show_values`` and a single ``color``
+    change how the chart card draws.  Anything else is refused: options are typed, never free text.
+    """
+    if not raw:
+        return {}
+    if not isinstance(raw, Mapping):
+        raise BIJobError('options must be an object', path='display.options')
+    reject_credentials(raw, 'display.options')
+    unknown = sorted(set(raw) - {'sort', 'top_n', 'number_format', 'show_values', 'color'})
+    if unknown:
+        raise BIJobError(f'unknown display option: {", ".join(unknown)}', path='display.options')
+    out: dict[str, Any] = {}
+    sort = str(raw.get('sort') or 'none')
+    if sort not in SORTS:
+        raise BIJobError(f'sort must be one of {", ".join(SORTS)}', path='display.options.sort')
+    if sort != 'none':
+        out['sort'] = sort
+    top = raw.get('top_n')
+    if top not in (None, ''):
+        if isinstance(top, bool) or not isinstance(top, (int, float)) or int(top) != top or not 1 <= int(top) <= MAX_TOP_N:
+            raise BIJobError(f'top_n must be a whole number from 1 to {MAX_TOP_N}', path='display.options.top_n')
+        out['top_n'] = int(top)
+    if 'show_values' in raw:
+        if not isinstance(raw['show_values'], bool):
+            raise BIJobError('show_values must be true or false', path='display.options.show_values')
+        if raw['show_values'] is False:
+            out['show_values'] = False
+    color = str(raw.get('color') or '').strip()
+    if color:
+        if not _COLOR.match(color):
+            raise BIJobError('color must be a hex colour such as #2563eb', path='display.options.color')
+        if len(color) == 4:
+            color = '#' + ''.join(c * 2 for c in color[1:])
+        out['color'] = color.lower()
+    nf = raw.get('number_format')
+    if nf:
+        if not isinstance(nf, Mapping) or set(nf) - {'decimals', 'prefix', 'suffix', 'compact', 'percent'}:
+            raise BIJobError('number_format takes decimals, prefix, suffix, compact and percent', path='display.options.number_format')
+        fmt: dict[str, Any] = {}
+        decimals = nf.get('decimals')
+        if decimals not in (None, ''):
+            if isinstance(decimals, bool) or not isinstance(decimals, (int, float)) or int(decimals) != decimals or not 0 <= int(decimals) <= 6:
+                raise BIJobError('decimals must be a whole number from 0 to 6', path='display.options.number_format.decimals')
+            fmt['decimals'] = int(decimals)
+        for key, limit in (('prefix', 8), ('suffix', 12)):
+            text = str(nf.get(key) or '')
+            if len(text) > limit or any(ord(c) < 32 or ord(c) == 127 for c in text):
+                raise BIJobError(f'{key} is at most {limit} characters', path=f'display.options.number_format.{key}')
+            if text:
+                fmt[key] = text
+        for key in ('compact', 'percent'):
+            if key in nf and not isinstance(nf[key], bool):
+                raise BIJobError(f'{key} must be true or false', path=f'display.options.number_format.{key}')
+            if nf.get(key):
+                fmt[key] = True
+        if fmt:
+            out['number_format'] = fmt
+    return out
 
 
 def _normalize_aggregate(raw: Any) -> dict:
@@ -200,6 +269,25 @@ def _layout(display: Mapping, shown: Sequence[str], types: Sequence[str]) -> tup
     return dim_ix, meas_ix, dim_ix + meas_ix
 
 
+def _number(value: Any) -> float:
+    try:
+        return float(value)
+    except (TypeError, ValueError):
+        return 0.0
+
+
+def _arrange(rows: Sequence[Sequence[Any]], order: Sequence[int], options: Mapping) -> list:
+    """The rows sorted and cut as the display's options say: by the category the card reads first, or by its value (the second column)."""
+    out = [list(r) for r in rows]
+    sort = options.get('sort') or 'none'
+    if sort != 'none' and order:
+        if sort.startswith('value') and len(order) > 1:
+            out.sort(key=lambda r: _number(r[order[1]]), reverse=sort == 'value_desc')
+        elif sort.startswith('label'):
+            out.sort(key=lambda r: '' if r[order[0]] is None else str(r[order[0]]).lower(), reverse=sort == 'label_desc')
+    return out[:options['top_n']] if options.get('top_n') else out
+
+
 def category_of(display: Mapping, columns: Sequence[str], rows: Sequence[Sequence[Any]]) -> str | None:
     """The column a click on a mark of the display stands for: the first column the card reads (its category), if any."""
     shown = [c for c in columns if not str(c).startswith('_')]
@@ -220,10 +308,12 @@ def viewer_ddn(display: Mapping, columns: Sequence[str], rows: Sequence[Sequence
     """
     shown = [c for c in columns if not str(c).startswith('_')]
     keep = [i for i, c in enumerate(columns) if c in shown]
-    data_rows = [[r[i] for i in keep] for r in rows[:VIEWER_ROWS]]
-    types = column_types(shown, data_rows)
+    all_rows = [[r[i] for i in keep] for r in rows]
+    types = column_types(shown, all_rows)
     mapping = display.get('mapping') or {}
     dim_ix, meas_ix, order = _layout(display, shown, types)
+    options = display.get('options') or {}
+    data_rows = _arrange(all_rows, order, options)[:VIEWER_ROWS]            # arranged before the card's row limit, so "top 5" is the real top 5
     alias = re.sub(r'[^A-Za-z0-9_]', '_', display['datasources'][0]) or 'data'
     dims = [{'column': [alias, shown[i]], 'alias': shown[i]} for i in dim_ix]
     measures = [{'function': 'sum', 'column': [alias, shown[i]], 'alias': shown[i]} for i in meas_ix]
@@ -235,6 +325,7 @@ def viewer_ddn(display: Mapping, columns: Sequence[str], rows: Sequence[Sequence
     preview = [[(str(r[i]) if i in dim_ix else _cell(r[i], types[i])) if r[i] is not None else ('' if i in dim_ix else 0) for i in order]
                + ([1] if counted else []) for r in data_rows]
     settings = {k: mapping[k] for k in ('x', 'y') if mapping.get(k)}
+    settings.update({k: options[k] for k in ('number_format', 'show_values', 'color') if k in options})      # how the card draws
     model = default_question_model(
         display.get('title') or display['name'], endpoint_id='job-display',
         sbsql={'from': {'relation': ['job', display['datasources'][0]], 'alias': alias}, 'columns': dims, 'measures': measures, 'limit': VIEWER_ROWS},

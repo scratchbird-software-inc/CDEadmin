@@ -99,3 +99,11 @@ def test_a_table_without_a_schema_round_trips():
     assert by_model(f, 'Table')[0]['schema'] is None
     plan = plan_import(read_bundle(export_job(j)[0]), '20:main')
     assert plan['datasources'][0]['object']['name'] == 'work_orders' and len(plan['displays']) == 4
+
+
+def test_display_options_that_this_export_cannot_carry_are_reported():
+    j = job()
+    j['displays'][0]['options'] = {'sort': 'value_desc', 'top_n': 3}
+    _, info = export_job(j)
+    assert any('display options' in r['message'] and r['name'] == 'By status' and r['level'] == 'info' for r in info['report'])
+    assert not any('display options' in r['message'] and r['name'] == 'All' for r in info['report'])                  # only the display that has some

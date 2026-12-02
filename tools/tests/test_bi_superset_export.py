@@ -112,3 +112,11 @@ def test_a_round_trip_keeps_the_order_of_the_displays():
     j['displays'] = [d for d in j['displays'] if d['name'] in ('All', 'By status', 'Total priority')]
     plan = plan_import(read_bundle(export_job(j)[0]), '20:main')
     assert [d['title'] for d in plan['displays']] == ['Orders by status', 'Total priority', 'All orders']      # the job's own order
+
+
+def test_display_options_that_this_export_cannot_carry_are_reported():
+    j = job()
+    j['displays'][0]['options'] = {'sort': 'value_desc', 'top_n': 3}
+    _, info = export_job(j)
+    assert any('display options' in r['message'] and r['name'] == 'By status' and r['level'] == 'info' for r in info['report'])
+    assert not any('display options' in r['message'] and r['name'] == 'All' for r in info['report'])                  # only the display that has some

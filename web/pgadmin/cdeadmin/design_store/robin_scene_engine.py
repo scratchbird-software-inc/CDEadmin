@@ -1187,6 +1187,7 @@ def _compile_bi_scene_widgets(
             'title': q.get('name') or 'BI Question',
             'subtitle': q.get('raw_sql') or '',
             'rows': rows[:24],
+            'settings': dict((q.get('visualization') or {}).get('settings') or {}),      # how the card draws: number format, colour, value labels
             'x': 48.0,
             'y': 48.0,
             'width': 880.0,

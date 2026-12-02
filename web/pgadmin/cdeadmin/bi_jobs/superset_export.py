@@ -131,6 +131,8 @@ def export_job(job: Mapping) -> tuple[bytes, dict]:
             report.add('display', name, 'its datasource was not exported; the display was not exported', 'skipped')
             continue
         params = _params(display, source, report)
+        if display.get('options'):
+            report.add('display', name, 'its display options (sort, top N, number format, colour, value labels) are not part of this export yet', 'info')
         chart_uuid = _id(job_id, 'chart', name)
         params['datasource'] = f'{len(charts) + 1}__table'
         files[f'charts/{len(charts) + 1:03d}_{name}.yaml'] = {

@@ -63,3 +63,44 @@ describe('BI chart card marks', () => {
     expect(container.querySelector('[data-mark-label="closed"]').getAttribute('aria-pressed')).toBe('true');
   });
 });
+
+describe('BI chart card settings', () => {
+  function withSettings(settings, rows = [['open', 1500], ['closed', 5]], chart = 'bar') {
+    const scene = sceneWith(chart, rows);
+    scene.loaded_tiles['0:0'].widgets[0].settings = settings;
+    return render(<RobinTiledCanvas scene={scene} loadedTiles={scene.loaded_tiles} onRequestTiles={() => {}} />);
+  }
+  const texts = (container) => [...container.querySelectorAll('text')].map((t) => t.textContent);
+
+  it('draws as it always did when the card has no settings', () => {
+    const {container} = withSettings(undefined);
+    expect(texts(container)).toEqual(expect.arrayContaining(['1.5k', '5']));
+    expect(container.querySelectorAll('rect[fill="#ffffff"]').length).toBeGreaterThan(0);
+  });
+
+  it('writes the values with the chosen number format', () => {
+    const {container} = withSettings({number_format: {decimals: 1, suffix: ' wo'}}, [['open', 12], ['closed', 5]]);
+    expect(texts(container)).toEqual(expect.arrayContaining(['12.0 wo', '5.0 wo']));
+  });
+
+  it('hides the value labels when asked and keeps the category labels', () => {
+    const {container} = withSettings({show_values: false});
+    expect(texts(container)).not.toContain('1.5k');
+    expect(texts(container)).toEqual(expect.arrayContaining(['open', 'closed']));
+  });
+
+  it('paints every bar in the chosen colour, and ignores a colour that is not a hex colour', () => {
+    const {container} = withSettings({color: '#112233'});
+    const fills = [...container.querySelectorAll('rect[rx="4"]')].map((r) => r.getAttribute('fill'));
+    expect(fills.length).toBe(2);
+    expect(new Set(fills)).toEqual(new Set(['#112233']));
+    const bad = withSettings({color: 'url(#evil)'});
+    const badFills = [...bad.container.querySelectorAll('rect[rx="4"]')].map((r) => r.getAttribute('fill'));
+    expect(badFills.some((f) => String(f).includes('evil'))).toBe(false);
+  });
+
+  it('writes a headline number with the chosen format', () => {
+    const {container} = withSettings({number_format: {prefix: '$', decimals: 0}}, [['total', 4210]], 'kpi');
+    expect(texts(container)).toContain('$4,210');
+  });
+});

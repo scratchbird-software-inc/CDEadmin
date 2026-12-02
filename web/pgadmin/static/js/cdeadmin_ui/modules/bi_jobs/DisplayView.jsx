@@ -32,7 +32,7 @@ export function DisplayView({client, jobId, display, refreshKey = 0, filters = {
     client.displayDdn(jobId, display.name, filters).then((data) => { if (live) setDoc(data); })
       .catch((e) => { if (live) setError(e.message); });
     return () => { live = false; };
-  }, [client, jobId, display.name, display.chart_type, JSON.stringify(display.mapping), JSON.stringify(display.aggregate), JSON.stringify(filters), refreshKey]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [client, jobId, display.name, display.chart_type, JSON.stringify(display.mapping), JSON.stringify(display.aggregate), JSON.stringify(display.options), JSON.stringify(filters), refreshKey]); // eslint-disable-line react-hooks/exhaustive-deps
 
   if (error) return <Banner status="error">{error}</Banner>;
   if (!doc) return <Box sx={{fontSize: '0.8125rem'}}>{gettext('Loading…')}</Box>;

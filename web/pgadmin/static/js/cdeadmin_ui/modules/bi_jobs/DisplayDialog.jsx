@@ -19,9 +19,9 @@ import gettext from 'sources/gettext';
 import {Stack, Box} from '../../primitives/Layout';
 import {Button} from '../../primitives/Button';
 import {TextField} from '../../primitives/Field';
-import {Select} from '../../primitives/Choice';
+import {Checkbox, Select} from '../../primitives/Choice';
 import {Dialog} from '../../overlays/Dialog';
-import {AGGREGATE_FUNCTIONS, CHART_TYPES, CLICK_MODES, displayFromState, stateFromDisplay} from './jobModel';
+import {AGGREGATE_FUNCTIONS, CHART_TYPES, CLICK_MODES, SORT_CHOICES, displayFromState, stateFromDisplay} from './jobModel';
 
 export function DisplayDialog({open, job, display, onSave, onClose, busy = false, error = ''}) {
   const datasources = job?.datasources || [];
@@ -58,6 +58,22 @@ export function DisplayDialog({open, job, display, onSave, onClose, busy = false
           options={datasources.map((d) => ({value: d.name, label: `${d.name} (${d.mode})`}))}
           helperText={datasources.length ? '' : gettext('Add a datasource to the job first.')} />
         <Select label={gettext('Display as')} value={s.chartType} onChange={(v) => set('chartType', v)} options={CHART_TYPES} />
+        <Box sx={{fontWeight: 600}}>{gettext('Options')}</Box>
+        <Box sx={{display: 'flex', gap: 1}}>
+          <Select label={gettext('Sort')} value={s.sort} onChange={(v) => set('sort', v)} options={SORT_CHOICES} />
+          <TextField label={gettext('Only the first')} type="number" value={String(s.topN)} onChange={(e) => set('topN', e.target.value)} helperText={gettext('Empty shows them all')} />
+          <TextField label={gettext('Colour')} value={s.color} placeholder="#2563eb" onChange={(e) => set('color', e.target.value)} helperText={gettext('Empty uses the palette')} />
+        </Box>
+        <Box sx={{display: 'flex', gap: 1, alignItems: 'flex-end'}}>
+          <TextField label={gettext('Decimals')} type="number" value={String(s.decimals)} onChange={(e) => set('decimals', e.target.value)} helperText={gettext('Empty chooses')} />
+          <TextField label={gettext('Before the number')} value={s.prefix} onChange={(e) => set('prefix', e.target.value)} />
+          <TextField label={gettext('After the number')} value={s.suffix} onChange={(e) => set('suffix', e.target.value)} />
+        </Box>
+        <Box sx={{display: 'flex', gap: 2}}>
+          <Checkbox label={gettext('Short form (1.5k, 2M)')} checked={s.compact} onChange={(on) => set('compact', on)} />
+          <Checkbox label={gettext('As a percent')} checked={s.percent} onChange={(on) => set('percent', on)} />
+          <Checkbox label={gettext('Show the values on the chart')} checked={s.showValues} onChange={(on) => set('showValues', on)} />
+        </Box>
         <Select label={gettext('When a mark is clicked on a dashboard')} value={s.click || 'cross_filter'} onChange={(v) => set('click', v)} options={CLICK_MODES} />
         <Box sx={{display: 'flex', gap: 1}}>
           <Select label={gettext('Summarise with')} value={s.aggFunction}

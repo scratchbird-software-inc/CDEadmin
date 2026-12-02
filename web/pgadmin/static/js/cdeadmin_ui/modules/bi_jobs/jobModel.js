@@ -230,6 +230,7 @@ export function displayFromState(s) {
   if (s.y) mapping.y = s.y;
   return {id: s.id || undefined, name: s.name.trim(), title: (s.title || '').trim() || s.name.trim(), chart_type: s.chartType,
     datasources: s.datasource ? [s.datasource] : [], mapping, ...(s.click && s.click !== 'cross_filter' ? {click: s.click} : {}),
+    ...(Object.keys(optionsFromState(s)).length ? {options: optionsFromState(s)} : {}),
     ...(s.aggFunction ? {aggregate: {...(s.groupBy ? {group_by: s.groupBy} : {}), function: s.aggFunction, ...(s.aggValue && s.aggFunction !== 'count' ? {value: s.aggValue} : {})}} : {})};
 }
 
@@ -241,7 +242,7 @@ export const AGGREGATE_FUNCTIONS = [
 export function stateFromDisplay(d, firstDatasource = '') {
   return {id: d?.id || '', name: d?.name || '', title: d?.title || '', chartType: d?.chart_type || 'bar',
     datasource: d?.datasources?.[0] || firstDatasource, x: d?.mapping?.x || '', y: d?.mapping?.y || '',
-    click: d?.click || 'cross_filter', groupBy: d?.aggregate?.group_by || '', aggFunction: d?.aggregate?.function || '', aggValue: d?.aggregate?.value || ''};
+    click: d?.click || 'cross_filter', ...optionsToState(d?.options), groupBy: d?.aggregate?.group_by || '', aggFunction: d?.aggregate?.function || '', aggValue: d?.aggregate?.value || ''};
 }
 
 /** Dashboard dialog state to the API form; filters are the chosen columns. */
@@ -353,6 +354,35 @@ export function stateFromJoin(ds, job) {
     .map((o) => ({...o, on: chosen.has(`${o.source}.${o.column}`), as: chosen.get(`${o.source}.${o.column}`) || o.as}));
   return {name: ds.name, description: ds.description || '', left: ds.derived.base, right: j.source, type: j.type, cardinality: j.cardinality,
     pairs: j.on.map((c) => ({left: c.left.column, right: c.right.column})), outputs};
+}
+
+export const SORT_CHOICES = [
+  {value: 'none', label: gettext('In the order of the data')}, {value: 'value_desc', label: gettext('Largest first')}, {value: 'value_asc', label: gettext('Smallest first')},
+  {value: 'label_asc', label: gettext('A to Z')}, {value: 'label_desc', label: gettext('Z to A')},
+];
+
+/** The presentation options of the display dialog as the API's `options`: only what the user set, so the defaults stay unstored. */
+export function optionsFromState(s) {
+  const out = {};
+  if (s.sort && s.sort !== 'none') out.sort = s.sort;
+  if (String(s.topN || '').trim() !== '') out.top_n = Number(s.topN);
+  if (s.showValues === false) out.show_values = false;
+  if ((s.color || '').trim()) out.color = s.color.trim();
+  const nf = {};
+  if (String(s.decimals ?? '').trim() !== '') nf.decimals = Number(s.decimals);
+  if (s.prefix) nf.prefix = s.prefix;
+  if (s.suffix) nf.suffix = s.suffix;
+  if (s.compact) nf.compact = true;
+  if (s.percent) nf.percent = true;
+  if (Object.keys(nf).length) out.number_format = nf;
+  return out;
+}
+
+export function optionsToState(o) {
+  const v = o || {};
+  const nf = v.number_format || {};
+  return {sort: v.sort || 'none', topN: v.top_n ?? '', showValues: v.show_values !== false, color: v.color || '', decimals: nf.decimals ?? '',
+    prefix: nf.prefix || '', suffix: nf.suffix || '', compact: !!nf.compact, percent: !!nf.percent};
 }
 
 export const CLICK_MODES = [

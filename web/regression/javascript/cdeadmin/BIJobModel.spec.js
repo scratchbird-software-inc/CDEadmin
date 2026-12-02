@@ -129,7 +129,7 @@ describe('BI job displays', () => {
     const d = displayFromState({name: ' Orders ', title: '', chartType: 'bar', datasource: 'orders', x: 'status', y: ''});
     expect(d).toEqual({id: undefined, name: 'Orders', title: 'Orders', chart_type: 'bar', datasources: ['orders'], mapping: {x: 'status'}});
     const back = stateFromDisplay({id: 'i', name: 'Orders', title: 'T', chart_type: 'line', datasources: ['orders'], mapping: {x: 'a', y: 'b'}});
-    expect(back).toEqual({id: 'i', name: 'Orders', title: 'T', chartType: 'line', datasource: 'orders', x: 'a', y: 'b', click: 'cross_filter', groupBy: '', aggFunction: '', aggValue: ''});
+    expect(back).toEqual({id: 'i', name: 'Orders', title: 'T', chartType: 'line', datasource: 'orders', x: 'a', y: 'b', click: 'cross_filter', groupBy: '', aggFunction: '', aggValue: '', sort: 'none', topN: '', showValues: true, color: '', decimals: '', prefix: '', suffix: '', compact: false, percent: false});
     expect(stateFromDisplay(null, 'first').datasource).toBe('first');
   });
 
@@ -406,5 +406,31 @@ describe('BI job project attachment model', () => {
     expect(projectText({project_ref: 'gone'}, known)).toBe('project gone');
     expect(projectText({project_ref: null}, known)).toBe('');
     expect(projectText(null)).toBe('');
+  });
+});
+
+describe('BI display options form', () => {
+  const {optionsFromState, optionsToState, displayFromState, stateFromDisplay} = require('sources/cdeadmin_ui/modules/bi_jobs/jobModel');
+
+  it('stores nothing for the defaults', () => {
+    expect(optionsFromState(optionsToState(undefined))).toEqual({});
+    expect(displayFromState({name: 'x', chartType: 'bar', datasource: 'o', ...optionsToState(undefined)}).options).toBeUndefined();
+  });
+
+  it('builds the typed options from what the user set, as numbers where they are numbers', () => {
+    const state = {...optionsToState(undefined), sort: 'value_desc', topN: '5', color: ' #112233 ', showValues: false, decimals: '0', prefix: '$', compact: true};
+    expect(optionsFromState(state)).toEqual({sort: 'value_desc', top_n: 5, show_values: false, color: '#112233', number_format: {decimals: 0, prefix: '$', compact: true}});
+  });
+
+  it('shows zero decimals as a choice, not as unset', () => {
+    expect(optionsFromState({...optionsToState(undefined), decimals: 0}).number_format).toEqual({decimals: 0});
+    expect(optionsFromState({...optionsToState(undefined), decimals: ''}).number_format).toBeUndefined();
+  });
+
+  it('round-trips through the display form', () => {
+    const display = {name: 'x', datasources: ['o'], chart_type: 'bar', options: {sort: 'label_asc', top_n: 3, number_format: {decimals: 2, suffix: ' %', percent: true}}};
+    const state = stateFromDisplay(display);
+    expect(state).toMatchObject({sort: 'label_asc', topN: 3, decimals: 2, suffix: ' %', percent: true, showValues: true, compact: false});
+    expect(displayFromState(state).options).toEqual(display.options);
   });
 });

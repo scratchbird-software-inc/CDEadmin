@@ -164,6 +164,8 @@ def export_job(job: Mapping) -> tuple[bytes, dict]:
             report.add('display', name, 'its datasource was not exported; the display was not exported', 'skipped')
             continue
         kind, dq = _query(display, source['path'], source['db'], list(source['columns']), report)
+        if display.get('options'):
+            report.add('display', name, 'its display options (sort, top N, number format, colour, value labels) are not part of this export yet', 'info')
         eid = _entity(job_id, 'card', name)
         title = display.get('title') or name
         files[f'{root}/cards/{eid}_{_slug(title)}.yaml'] = {

@@ -17,6 +17,7 @@ import {
 } from 'react';
 import PropTypes from 'prop-types';
 import {Box} from '../../primitives/Layout';
+import {chosenColor, makeNumberFormatter, shade} from './chartFormat';
 
 const CARD_HEADER_H = 38;
 const FIELD_ROW_H = 22;
@@ -569,6 +570,11 @@ function BiCardWidgetSvg({widget, onSelectMark = null, selectedMark = ''}) {
   };
   const markOpacity = (p) => (selectedMark && selectedMark !== p.label ? 0.35 : 1);
 
+  const settings = widget.settings || {};
+  const fmt = makeNumberFormatter(settings.number_format);
+  const showValues = settings.show_values !== false;
+  const picked = chosenColor(settings);                      // one colour for bars, a line and its area; a pie keeps its palette
+
   const padX = x + 18;
   const bodyY = y + 48;
   const bodyW = Math.max(120, width - 36);
@@ -630,7 +636,7 @@ function BiCardWidgetSvg({widget, onSelectMark = null, selectedMark = ''}) {
           fontWeight={800}
           fill="#1d4ed8"
         >
-          {primary.value.toLocaleString()}
+          {fmt.full(primary.value)}
         </text>
         <text
           x={padX}
@@ -666,18 +672,18 @@ function BiCardWidgetSvg({widget, onSelectMark = null, selectedMark = ''}) {
           strokeWidth={1}
         />
         {chartType === 'area' && (
-          <path d={areaPath} fill="#3b82f6" fillOpacity={0.16} />
+          <path d={areaPath} fill={picked || '#3b82f6'} fillOpacity={0.16} />
         )}
         <path
           d={linePath}
           fill="none"
-          stroke="#2563eb"
+          stroke={picked || '#2563eb'}
           strokeWidth={2.4}
           strokeLinejoin="round"
         />
         {pts.map((p, idx) => (
           <g key={idx} opacity={markOpacity(p)} {...markProps(p, idx)}>
-            <circle cx={p.px} cy={p.py} r={onSelectMark ? 5 : 3.5} fill="#1d4ed8" />
+            <circle cx={p.px} cy={p.py} r={onSelectMark ? 5 : 3.5} fill={picked ? shade(picked, -0.25) : '#1d4ed8'} />
             {idx % Math.max(1, Math.ceil(pts.length / 6)) === 0 && (
               <text
                 x={p.px}
@@ -741,7 +747,7 @@ function BiCardWidgetSvg({widget, onSelectMark = null, selectedMark = ''}) {
               fontSize={10.5}
               fill="#334155"
             >
-              {`${p.label.slice(0, 18)} (${p.value.toLocaleString()})`}
+              {`${p.label.slice(0, 18)} (${fmt.full(p.value)})`}
             </text>
           </g>
         ))}
@@ -778,7 +784,7 @@ function BiCardWidgetSvg({widget, onSelectMark = null, selectedMark = ''}) {
               fontWeight={600}
               fill="#0f172a"
             >
-              {p.value.toLocaleString()}
+              {fmt.full(p.value)}
             </text>
           </g>
         ))}
@@ -820,8 +826,9 @@ function BiCardWidgetSvg({widget, onSelectMark = null, selectedMark = ''}) {
                 width={barW}
                 height={bh}
                 rx={4}
-                fill={CHART_COLORS[idx % CHART_COLORS.length]}
+                fill={picked || CHART_COLORS[idx % CHART_COLORS.length]}
               />
+              {showValues && (
               <text
                 x={bx + barW / 2}
                 y={by - 4}
@@ -830,8 +837,9 @@ function BiCardWidgetSvg({widget, onSelectMark = null, selectedMark = ''}) {
                 fontWeight={600}
                 fill="#334155"
               >
-                {b.value >= 1000 ? `${(b.value / 1000).toFixed(1)}k` : b.value}
+                {fmt.short(b.value)}
               </text>
+              )}
               <text
                 x={bx + barW / 2}
                 y={bodyY + chartH + 14}

@@ -188,3 +188,67 @@ def test_drill_through_returns_the_ungrouped_rows_under_every_active_filter():
     assert detail_rows({'technician': ['Ada']}, cols, rows, limit=1) == dict(detail_rows({'technician': ['Ada']}, cols, rows, limit=1),
                                                                              rows=[['Ada', 'open', 3]], row_count=3, truncated=True)
     assert detail_rows({}, cols, rows, limit=0)['rows'] != [] and len(detail_rows({}, cols, rows * 600, limit=5000)['rows']) == 1000
+
+
+# ---- presentation options -------------------------------------------------------------------------------------------------
+def opts(**o):
+    return normalize_display({'name': 'o', 'chart_type': 'bar', 'datasources': ['orders'], 'options': o}, SOURCES).get('options')
+
+
+def test_options_are_typed_and_only_what_differs_from_the_defaults_is_kept():
+    assert opts() is None and opts(sort='none', top_n='', show_values=True, color='', number_format={}) is None
+    assert opts(sort='value_desc', top_n=5, show_values=False, color='#ABC') == {'sort': 'value_desc', 'top_n': 5, 'show_values': False, 'color': '#aabbcc'}
+    assert opts(color='#2563EB') == {'color': '#2563eb'}
+    assert opts(number_format={'decimals': 2, 'prefix': '$', 'suffix': ' k', 'compact': True, 'percent': False}) == {
+        'number_format': {'decimals': 2, 'prefix': '$', 'suffix': ' k', 'compact': True}}
+    assert opts(number_format={'decimals': 0}) == {'number_format': {'decimals': 0}}                    # zero decimals is a choice, not "unset"
+    for bad, message in ((dict(sort='random'), 'sort must be'), (dict(top_n=0), 'top_n must be'), (dict(top_n=501), 'top_n must be'), (dict(top_n=2.5), 'top_n must be'),
+                         (dict(top_n=True), 'top_n must be'), (dict(show_values='yes'), 'true or false'), (dict(color='blue'), 'hex colour'),
+                         (dict(color='#12345'), 'hex colour'), (dict(font='big'), 'unknown display option'), (dict(number_format={'decimals': 9}), 'decimals'),
+                         (dict(number_format={'prefix': 'x' * 9}), 'prefix is at most 8'), (dict(number_format={'prefix': 'a\nb'}), 'prefix'),
+                         (dict(number_format={'locale': 'fr'}), 'takes decimals'), (dict(number_format={'compact': 'yes'}), 'true or false'), (dict(token='x'), 'credential')):
+        with pytest.raises(BIJobError, match=message):
+            opts(**bad)
+    with pytest.raises(BIJobError, match='must be an object'):
+        normalize_display({'name': 'o', 'chart_type': 'bar', 'datasources': ['orders'], 'options': 'big'}, SOURCES)
+
+
+def card_rows(display, columns, rows):
+    from pgadmin.cdeadmin.design_store.bi_ddn import ddn_to_question
+    q = ddn_to_question(viewer_ddn(display, columns, rows))['question']
+    return q['preview_rows'], q['visualization']['settings']
+
+
+def test_categories_are_sorted_and_cut_before_the_card_takes_its_first_rows():
+    cols = ['status', 'n']
+    rows = [[f's{i:02d}', (i * 7) % 31] for i in range(40)]                                              # more rows than the card draws
+    base = {'name': 'b', 'chart_type': 'bar', 'datasources': ['orders']}
+    plain, _ = card_rows(normalize_display(base, SOURCES), cols, rows)
+    assert [r[0] for r in plain][:3] == ['s00', 's01', 's02'] and len(plain) == 24
+    top, _ = card_rows(normalize_display(dict(base, options={'sort': 'value_desc', 'top_n': 5}), SOURCES), cols, rows)
+    expected = sorted(rows, key=lambda r: -r[1])[:5]
+    assert [r[1] for r in top] == [r[1] for r in expected] and len(top) == 5                              # the true top five of all 40, not of the first 24
+    low, _ = card_rows(normalize_display(dict(base, options={'sort': 'value_asc', 'top_n': 3}), SOURCES), cols, rows)
+    assert [r[1] for r in low] == sorted(r[1] for r in rows)[:3]
+    az, _ = card_rows(normalize_display(dict(base, options={'sort': 'label_desc', 'top_n': 2}), SOURCES), cols, rows)
+    assert [r[0] for r in az] == ['s39', 's38']
+    text, _ = card_rows(normalize_display(dict(base, options={'sort': 'label_asc'}), SOURCES), cols, [['b', 1], ['A', 2], ['c', 3], [None, 4]])
+    assert [r[0] for r in text] == ['', 'A', 'b', 'c']                                                      # case-insensitive, an empty label first
+
+
+def test_how_the_card_draws_travels_with_the_chart_and_the_mapping_is_kept():
+    d = normalize_display({'name': 'm', 'chart_type': 'bar', 'datasources': ['orders'], 'mapping': {'x': 'status', 'y': 'n'},
+                           'options': {'sort': 'value_desc', 'top_n': 3, 'color': '#112233', 'show_values': False,
+                                       'number_format': {'decimals': 1, 'suffix': ' units'}}}, SOURCES)
+    _, settings = card_rows(d, ['status', 'n'], [['a', 1], ['b', 2]])
+    assert settings == {'x': 'status', 'y': 'n', 'color': '#112233', 'show_values': False, 'number_format': {'decimals': 1, 'suffix': ' units'}}
+    _, plain = card_rows(normalize_display({'name': 'p', 'chart_type': 'bar', 'datasources': ['orders']}, SOURCES), ['status', 'n'], [['a', 1]])
+    assert plain == {}                                                                                      # sorting and top_n are applied, not sent
+
+
+def test_the_scene_engine_hands_the_card_its_settings():
+    from pgadmin.cdeadmin.design_store.robin_scene_engine import compile_robin_scene
+    d = normalize_display({'name': 'm', 'chart_type': 'bar', 'datasources': ['orders'], 'options': {'color': '#112233', 'number_format': {'percent': True}}}, SOURCES)
+    scene = compile_robin_scene(viewer_ddn(d, ['status', 'n'], [['a', 1], ['b', 2]]), view_id='question_chart')
+    widgets = [w for t in scene['tiles_by_coord'].values() for w in t.get('widgets', [])]
+    assert widgets and widgets[0]['settings'] == {'color': '#112233', 'number_format': {'percent': True}}
