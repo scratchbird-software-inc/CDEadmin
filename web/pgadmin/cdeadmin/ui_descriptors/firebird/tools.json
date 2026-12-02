@@ -447,17 +447,17 @@
       }
     },
     {
-      "command_id": "endpoint.{engine_id}.bi_questions",
+      "command_id": "endpoint.{engine_id}.analytics",
       "scope": "endpoint",
-      "label": "BI questions...",
-      "description": "Collections, the visual query builder, saved questions and their revision history.",
+      "label": "Analytics...",
+      "description": "Jobs, datasources, displays and dashboards over this connection, with the library, sharing and delivery.",
       "handler": "open_tool",
       "slot": "after_verify",
-      "icon": "tool.data-explorer",
+      "icon": "tool.bi",
       "group": "information",
       "priority": 72,
       "arguments": {
-        "surface": "bi.questions"
+        "surface": "analytics"
       },
       "enabled_when": [
         "verified"

@@ -219,7 +219,7 @@ export function buildNavigatorTree(jobs, expanded) {
       object_type: 'group', info_label: type.available ? String(mine.length) : '', children: [], parent: root,
       disabled: !type.available, typeId: type.id};
     mine.forEach((job) => node.children.push({id: job.job_id, label: job.name, depth: 3, inode: false, has_children: false,
-      icon_key: 'tool.bi', object_type: 'job', info_label: job.status, children: [], parent: node, job}));
+      icon_key: 'tool.bi', object_type: 'job', info_label: job.deprecated ? gettext('DEPRECATED') : job.status, children: [], parent: node, job}));
     root.children.push(node);
   });
   const rows = [root];

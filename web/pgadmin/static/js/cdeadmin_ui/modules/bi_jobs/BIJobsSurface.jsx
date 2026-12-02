@@ -45,7 +45,7 @@ import {ProjectAssetClient} from '../../projects/ProjectAssetClient';
 import {NO_INTERACTION, approvalText, applyMarkClick, crossFilterChips, downloadBundle, filtersFor, joinInputs, projectChoices, removeCrossFilter, selectedMarkFor, drillFilters, gitProblem, syncNote, attachableProjects, projectText} from './jobModel';
 import {filterChoices} from './jobModel';
 import {JOB_TYPES, buildNavigatorTree, cacheSummary, statusTone} from './jobModel';
-import {buildJobsTiB} from './jobsTib';
+import {buildJobsTiB, buildAnalyticsMenus} from './jobsTib';
 
 const cell = {padding: '4px 8px', borderBottom: '1px solid var(--sr-border-subtle)', textAlign: 'left', fontSize: '0.8125rem'};
 const TONE = {neutral: 'var(--sr-text-muted)', warning: 'var(--sr-warning)', success: 'var(--sr-success)'};
@@ -246,7 +246,7 @@ export function BIJobsSurface({client: supplied}) {
     if (!current?.updateInstance || !instId) return;
     const proxy = Object.fromEntries(Object.keys(handlersRef.current).map((name) => [name, (...args) => handlersRef.current[name](...args)]));
     const {actions, ribbonTabs} = buildJobsTiB({pfx: `analytics.${instId}`, state: tibState, handlers: proxy});
-    current.updateInstance(instId, {actions, ribbonTabs, ribbonMode: 'ms-grouped', useUnderTabs: true,
+    current.updateInstance(instId, {actions, ribbonTabs, menus: buildAnalyticsMenus(`analytics.${instId}`), ribbonMode: 'ms-grouped', useUnderTabs: true,
       renderStatus: () => <span aria-label="Status">{statusText}</span>});
   // tibKey stands for tibState, which is rebuilt on every render.
   }, [instId, tibKey, statusText]);

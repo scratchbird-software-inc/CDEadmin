@@ -257,6 +257,7 @@ const ACTIVITY_APP_SURFACE = Object.freeze({
 });
 
 const SURFACE_APP_TARGETS = Object.freeze({
+  analytics: {appId: 'analytics'},
   'bi.questions': {appId: 'bi-designer', openEvent: BI_DESIGN_OPEN_EVENT},
   'design.bi': {appId: 'bi-designer', openEvent: BI_DESIGN_OPEN_EVENT},
   'erd.models': {appId: 'erd-designer', openEvent: ERD_MODEL_OPEN_EVENT},

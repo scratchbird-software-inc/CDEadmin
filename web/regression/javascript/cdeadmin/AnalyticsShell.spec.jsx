@@ -11,7 +11,7 @@
 
 import fs from 'fs';
 import path from 'path';
-import {buildJobsTiB, TIB_HANDLERS, JOBS_APPLICATION} from 'sources/cdeadmin_ui/modules/bi_jobs/jobsTib';
+import {buildJobsTiB, buildAnalyticsMenus, TIB_HANDLERS, JOBS_APPLICATION} from 'sources/cdeadmin_ui/modules/bi_jobs/jobsTib';
 import {DEFAULT_PROJECT_APPLICATIONS} from 'sources/cdeadmin_ui/shell/ProjectShell';
 
 const ALL_ON = {hasJob: true, hasProject: true, frozen: false, hasConnection: true, hasDatasource: true, joinable: true, cached: true,
@@ -66,5 +66,28 @@ describe('Analytics application', () => {
       expect(src).toMatch(new RegExp(`'id': '${id}',\\s*'launcher': False`));
     });
     expect(src).toMatch(/'id': 'analytics',/);
+  });
+
+  it('has the menu set of the specification, and every menu item names a registered action', () => {
+    const {handlers} = handlerSet();
+    const {actions} = buildJobsTiB({pfx: 'analytics.i1', state: ALL_ON, handlers});
+    const ids = new Set(actions.map((a) => a.id));
+    const menus = buildAnalyticsMenus('analytics.i1');
+    expect(menus.map((m) => [m.index, m.label])).toEqual([[10, 'Library'], [20, 'Edit'], [30, 'View'], [45, 'Dashboard'], [50, 'Share & Deliver']]);
+    menus.flatMap((m) => m.items).forEach((it) => expect(ids.has(it.actionId)).toBe(true));
+  });
+
+  it('every engine offers one Analytics context menu entry on its connection', () => {
+    const dir = path.resolve(__dirname, '../../../pgadmin/cdeadmin/ui_descriptors');
+    const engines = fs.readdirSync(dir).filter((d) => fs.existsSync(path.join(dir, d, 'tools.json')));
+    expect(engines.length).toBe(13);
+    engines.forEach((engine) => {
+      const tools = JSON.parse(fs.readFileSync(path.join(dir, engine, 'tools.json'), 'utf8')).tools;
+      const entry = tools.filter((t) => t.command_id === 'endpoint.{engine_id}.analytics');
+      expect(entry).toHaveLength(1);
+      expect(entry[0].label).toBe('Analytics...');
+      expect(entry[0].arguments.surface).toBe('analytics');
+      expect(tools.filter((t) => t.label === 'BI questions...')).toHaveLength(0);
+    });
   });
 });

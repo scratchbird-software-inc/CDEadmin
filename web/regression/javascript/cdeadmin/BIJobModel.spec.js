@@ -113,6 +113,13 @@ describe('BI job navigator tree', () => {
     expect(open.rows[7].disabled).toBe(true);
   });
 
+  it('shows a deprecated job as DEPRECATED, not as its approved status', () => {
+    const rows = buildNavigatorTree([{job_id: 'x', name: 'Executive KPIs', status: 'APPROVED', type: 'private_local', deprecated: {reason: 'Replaced'}},
+      {job_id: 'y', name: 'Executive KPIs', status: 'APPROVED', type: 'private_local', deprecated: null}], new Set(['my-jobs', 'type:private_local'])).rows;
+    expect(rows[2].info_label).toBe('DEPRECATED');
+    expect(rows[3].info_label).toBe('APPROVED');
+  });
+
   it('hides what a collapsed node contains', () => {
     expect(buildNavigatorTree(jobs, new Set(['my-jobs'])).rows.map((r) => r.label)).toEqual([
       'My jobs', 'Private local', 'Private common (beta)', 'Private shared (beta)', 'Public common (beta)',

@@ -12,7 +12,7 @@ export {BIJobsSurface} from './BIJobsSurface';
 export {ConnectionsDialog} from './ConnectionsDialog';
 export {DatasourceDialog} from './DatasourceDialog';
 export {JobStatusDialog} from './JobStatusDialog';
-export {JOBS_APPLICATION, buildJobsTiB} from './jobsTib';
+export {JOBS_APPLICATION, buildJobsTiB, buildAnalyticsMenus} from './jobsTib';
 export * from './jobModel';
 export {DisplayDialog} from './DisplayDialog';
 export {DisplayView} from './DisplayView';

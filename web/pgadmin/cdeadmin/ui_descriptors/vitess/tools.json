@@ -4,6 +4,23 @@
   "notes": "Security manager and DDN design tool openers for the Object Explorer context menu.",
   "tools": [
     {
+      "command_id": "endpoint.{engine_id}.analytics",
+      "scope": "endpoint",
+      "label": "Analytics...",
+      "description": "Jobs, datasources, displays and dashboards over this connection, with the library, sharing and delivery.",
+      "handler": "open_tool",
+      "slot": "after_verify",
+      "icon": "tool.bi",
+      "group": "information",
+      "priority": 72,
+      "arguments": {
+        "surface": "analytics"
+      },
+      "enabled_when": [
+        "verified"
+      ]
+    },
+    {
       "command_id": "database.vitess.design_erd",
       "scope": "database",
       "label": "Design from this database...",

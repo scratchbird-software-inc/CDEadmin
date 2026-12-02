@@ -66,7 +66,7 @@ def test_tools_are_openers_with_unique_ids_and_do_not_duplicate_native_operation
     assert len(rows) == len(set(ids)) == 39
     # Six shared design/BI openers augment the 33 engine-specific tools (including the two security.manager openers).
     assert {row['command_id'] for row in rows if '{engine_id}' in row['command_id']} == {
-        'endpoint.{engine_id}.bi_questions',
+        'endpoint.{engine_id}.analytics',
         'database.{engine_id}.design_erd',
         'resource.{engine_id}.table.design_cube',
         'resource.{engine_id}.table.design_bi_question',

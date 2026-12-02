@@ -141,3 +141,49 @@ export function buildJobsTiB({pfx, state: s, handlers: h}) {
   ];
   return {actions, ribbonTabs};
 }
+
+/**
+ * The application's menus (docs/ANALYTICS_MODULE.md 9.1): Library (10), Edit (20), View (30), Dashboard (45) and Share & Deliver (50).
+ * The Query menu (40) belongs to the display editor and the query builder and arrives with them (phases 3 and 5); Share and
+ * Deliver items arrive with phases 4 and 6. Every item names a registered action, so each has a handler.
+ */
+export function buildAnalyticsMenus(pfx) {
+  const item = (suffix, label, iconKey, index) => ({id: `${pfx}.${suffix}`, actionId: `${pfx}.${suffix}`, label, iconKey, index});
+  return [
+    {name: 'analytics-library', label: gettext('Library'), index: 10, items: [
+      item('library.new_job', gettext('New job'), 'tib.new', 10),
+      item('job.refresh', gettext('Refresh the job list'), 'tib.refresh', 20),
+      item('job.status', gettext('Job status'), 'action.properties', 30),
+      item('job.attach_project', gettext('Project'), 'tib.connection_details', 40),
+      item('job.git_history', gettext('Git history'), 'tib.history', 50),
+      item('job.git_settings', gettext('Git settings'), 'action.properties', 60),
+      item('job.project_git', gettext('Project Git settings'), 'action.properties', 70),
+      item('library.open_earlier', gettext('Open earlier designs'), 'tib.history', 80),
+      item('job.remove', gettext('Delete job'), 'tib.record_delete', 90),
+    ]},
+    {name: 'analytics-edit', label: gettext('Edit'), index: 20, items: [
+      item('data.connections', gettext('Choose connections'), 'tib.connection_details', 10),
+      item('data.new_datasource', gettext('New datasource'), 'tib.new', 20),
+      item('data.edit_datasource', gettext('Edit datasource'), 'action.edit', 30),
+      item('data.remove_datasource', gettext('Remove datasource'), 'tib.record_delete', 40),
+      item('data.join_builder', gettext('Join builder'), 'tib.new', 50),
+      item('display.new', gettext('New display'), 'tib.new', 60),
+      item('display.edit', gettext('Edit display'), 'action.edit', 70),
+      item('display.remove', gettext('Remove display'), 'tib.record_delete', 80),
+    ]},
+    {name: 'analytics-view', label: gettext('View'), index: 30, items: [
+      item('data.preview', gettext('Show rows'), 'tib.data', 10),
+      item('data.refresh_now', gettext('Refresh now'), 'tib.refresh', 20),
+    ]},
+    {name: 'analytics-dashboard', label: gettext('Dashboard'), index: 45, items: [
+      item('dashboard.new', gettext('New dashboard'), 'tib.new', 10),
+      item('dashboard.edit', gettext('Edit dashboard'), 'action.edit', 20),
+      item('dashboard.remove', gettext('Remove dashboard'), 'tib.record_delete', 30),
+    ]},
+    {name: 'analytics-share', label: gettext('Share & Deliver'), index: 50, items: [
+      item('library.import', gettext('Import dashboards'), 'tib.import_data', 10),
+      item('library.export', gettext('Export dashboards'), 'tib.export_data', 20),
+      item('job.convert', gettext('Convert earlier designs'), 'tib.import_data', 30),
+    ]},
+  ];
+}
