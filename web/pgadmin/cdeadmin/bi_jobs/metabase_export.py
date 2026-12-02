@@ -28,7 +28,7 @@ from typing import Any, Mapping
 import yaml
 
 from .import_common import Report
-from .option_map import metabase_settings
+from .option_map import measure_name, metabase_settings
 
 #: The job's display type to Metabase's ``display``; the second value is a note when the mapping is approximate.
 DISPLAY = {'table': ('table', ''), 'pivot': ('pivot', ''), 'bar': ('bar', ''), 'line': ('line', ''), 'area': ('area', ''),
@@ -120,7 +120,7 @@ def _query(display: Mapping, table_path: list, db_name: str, columns: list, repo
             report.add('display', name, 'its sort needs a grouping column and an aggregation, and has none, so it was not exported')
     if options.get('top_n'):
         query['limit'] = int(options['top_n'])              # with the sort above, the limit is the top N
-    settings, notes = metabase_settings(options, (query.get('aggregation') or [[None]])[0][0])
+    settings, notes = metabase_settings(options, (query.get('aggregation') or [[None]])[0][0], measure_name(agg))
     for note in notes:
         report.add('display', name, note)
     return kind, {'type': 'query', 'database': db_name, 'query': query}, settings

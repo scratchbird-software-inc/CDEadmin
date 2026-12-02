@@ -375,6 +375,8 @@ export function optionsFromState(s) {
   if (s.compact) nf.compact = true;
   if (s.percent) nf.percent = true;
   if (Object.keys(nf).length) out.number_format = nf;
+  const rules = rulesFromState(s.rules);
+  if (rules.length) out.conditional_formatting = rules;
   return out;
 }
 
@@ -382,7 +384,58 @@ export function optionsToState(o) {
   const v = o || {};
   const nf = v.number_format || {};
   return {sort: v.sort || 'none', topN: v.top_n ?? '', showValues: v.show_values !== false, color: v.color || '', decimals: nf.decimals ?? '',
-    prefix: nf.prefix || '', suffix: nf.suffix || '', compact: !!nf.compact, percent: !!nf.percent};
+    prefix: nf.prefix || '', suffix: nf.suffix || '', compact: !!nf.compact, percent: !!nf.percent,
+    rules: (v.conditional_formatting || []).map((r) => ({column: r.column, operator: r.operator, value: String(r.value ?? ''), value2: String(r.value2 ?? ''), color: r.color, row: !!r.row}))};
+}
+
+export const RULE_OPERATORS = [
+  {value: '>', label: gettext('is greater than')}, {value: '>=', label: gettext('is at least')}, {value: '<', label: gettext('is less than')},
+  {value: '<=', label: gettext('is at most')}, {value: '=', label: gettext('is')}, {value: '!=', label: gettext('is not')},
+  {value: 'between', label: gettext('is between')}, {value: 'contains', label: gettext('contains')}, {value: 'starts_with', label: gettext('starts with')},
+  {value: 'ends_with', label: gettext('ends with')}, {value: 'is_empty', label: gettext('is empty')}, {value: 'not_empty', label: gettext('is not empty')},
+];
+const NUMERIC_RULES = ['>', '>=', '<', '<=', 'between'];
+const NO_VALUE_RULES = ['is_empty', 'not_empty'];
+
+export function newRule() {
+  return {column: '', operator: '>', value: '', value2: '', color: '#fde68a', row: false};
+}
+
+/** Whether a rule of this operator takes a value, and a second one. */
+export function ruleNeeds(operator) {
+  return {value: !NO_VALUE_RULES.includes(operator), value2: operator === 'between'};
+}
+
+/** The columns a table's rules can name: what the table shows, which for a summary is its grouping column and its measure. */
+export function ruleColumns(state, datasource) {
+  if (state?.aggFunction) {
+    const measure = state.aggFunction === 'count' || !state.aggValue ? 'count' : `${state.aggFunction}_${state.aggValue}`;
+    return [...(state.groupBy ? [state.groupBy] : []), measure];
+  }
+  return (datasource?.columns || []).map((c) => c.name);
+}
+
+/** The API's rules from the dialog's: a rule that is not complete yet is left out, and numbers are sent as numbers. */
+export function rulesFromState(rules) {
+  const out = [];
+  (rules || []).forEach((r) => {
+    if (!r.column || !r.color || !r.operator) return;
+    const rule = {column: r.column, operator: r.operator, color: String(r.color).trim()};
+    if (NUMERIC_RULES.includes(r.operator)) {
+      if (String(r.value).trim() === '' || Number.isNaN(Number(r.value))) return;
+      rule.value = Number(r.value);
+      if (r.operator === 'between') {
+        if (String(r.value2).trim() === '' || Number.isNaN(Number(r.value2))) return;
+        rule.value2 = Number(r.value2);
+      }
+    } else if (!NO_VALUE_RULES.includes(r.operator)) {
+      if (String(r.value).trim() === '') return;
+      rule.value = String(r.value);
+    }
+    if (r.row) rule.row = true;
+    out.push(rule);
+  });
+  return out;
 }
 
 export const CLICK_MODES = [

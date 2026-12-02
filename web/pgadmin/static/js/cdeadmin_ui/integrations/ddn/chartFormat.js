@@ -72,3 +72,11 @@ export function shade(hex, amount) {
   };
   return `#${[16, 8, 0].map((s) => part(s).toString(16).padStart(2, '0')).join('')}`;
 }
+
+/** Text colour that stays readable on a hex background: dark on a light fill, white on a dark one. */
+export function contrastText(hex) {
+  const c = typeof hex === 'string' && /^#[0-9a-fA-F]{6}$/.test(hex) ? parseInt(hex.slice(1), 16) : null;
+  if (c === null) return '#1e293b';
+  const [r, g, b] = [(c >> 16) & 255, (c >> 8) & 255, c & 255];
+  return (r * 299 + g * 587 + b * 114) / 1000 >= 140 ? '#0f172a' : '#ffffff';
+}

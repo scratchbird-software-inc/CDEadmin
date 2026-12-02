@@ -17,7 +17,7 @@ import {
 } from 'react';
 import PropTypes from 'prop-types';
 import {Box} from '../../primitives/Layout';
-import {chosenColor, makeNumberFormatter, shade} from './chartFormat';
+import {chosenColor, contrastText, makeNumberFormatter, shade} from './chartFormat';
 
 const CARD_HEADER_H = 38;
 const FIELD_ROW_H = 22;
@@ -415,10 +415,43 @@ export function serializeRobinSceneToSvg(scene, tilesOverride = null) {
   return out.join('');
 }
 
-function DataGridWidgetSvg({widget}) {
+/*
+ * A grid of rows and columns. A BI table adds three optional things in its `settings`: `number_format` for numeric cells, `cell_fills` (a fill
+ * colour per cell, from its conditional formatting) and, when the host passes `onSelectMark`, rows that can be clicked and a `selectedMark`
+ * (the first cell's text) that keeps its row at full strength while the others are dimmed. Without them it draws as it always did.
+ */
+function DataGridWidgetSvg({widget, onSelectMark = null, selectedMark = ''}) {
   const {x, y, width, height, title, headers = [], rows = []} = widget;
   const colCount = Math.max(1, headers.length);
   const colW = (width - 24) / colCount;
+  const settings = widget.settings || {};
+  const fmt = makeNumberFormatter(settings.number_format);
+  const fills = Array.isArray(settings.cell_fills) ? settings.cell_fills : [];
+  const cellText = (cell) => (typeof cell === 'number' && settings.number_format ? fmt.full(cell) : String(cell ?? ''));
+  const rowMark = (row, ri) => {
+    if (!onSelectMark) return {};
+    const label = String((row || [])[0] ?? '');
+    const value = [...(row || [])].reverse().find((c) => typeof c === 'number') ?? ri + 1;
+    const select = (evt) => {
+      evt.stopPropagation();
+      onSelectMark({widgetId: widget.id, label, value, index: ri});
+    };
+    return {
+      role: 'button',
+      tabIndex: 0,
+      'aria-label': `${label}: ${value}`,
+      'aria-pressed': selectedMark === label,
+      'data-mark-label': label,
+      style: {cursor: 'pointer'},
+      onClick: select,
+      onKeyDown: (evt) => {
+        if (evt.key === 'Enter' || evt.key === ' ') {
+          evt.preventDefault();
+          select(evt);
+        }
+      },
+    };
+  };
   return (
     <g>
       <rect
@@ -464,8 +497,9 @@ function DataGridWidgetSvg({widget}) {
       {rows.map((row, ri) => {
         const ry = y + 78 + ri * 34;
         if (ry + 28 > y + height) return null;
+        const label = String((row || [])[0] ?? '');
         return (
-          <g key={`r-${ri}`}>
+          <g key={`r-${ri}`} opacity={onSelectMark && selectedMark && selectedMark !== label ? 0.35 : 1} {...rowMark(row, ri)}>
             {ri % 2 === 1 && (
               <rect
                 x={x + 12}
@@ -484,7 +518,8 @@ function DataGridWidgetSvg({widget}) {
               strokeWidth={1}
             />
             {(row || []).map((cell, ci) => {
-              const text = String(cell ?? '');
+              const text = cellText(cell);
+              const fill = chosenColor({color: fills[ri] && fills[ri][ci]});
               const isBadge =
                 ci > 0 && text !== '—' && widget.id === 'cube-usage-matrix-widget';
               return isBadge ? (
@@ -510,16 +545,18 @@ function DataGridWidgetSvg({widget}) {
                   </text>
                 </g>
               ) : (
-                <text
-                  key={`c-${ri}-${ci}`}
-                  x={x + 20 + ci * colW}
-                  y={ry + 20}
-                  fontSize={11}
-                  fontWeight={ci === 0 ? 600 : 400}
-                  fill={text === '—' ? '#94a3b8' : '#1e293b'}
-                >
-                  {text.slice(0, 28)}
-                </text>
+                <g key={`c-${ri}-${ci}`}>
+                  {fill && <rect x={x + 14 + ci * colW} y={ry + 2} width={Math.max(8, colW - 4)} height={28} rx={3} fill={fill} />}
+                  <text
+                    x={x + 20 + ci * colW}
+                    y={ry + 20}
+                    fontSize={11}
+                    fontWeight={ci === 0 ? 600 : 400}
+                    fill={fill ? contrastText(fill) : (text === '—' ? '#94a3b8' : '#1e293b')}
+                  >
+                    {text.slice(0, 28)}
+                  </text>
+                </g>
               );
             })}
           </g>
@@ -1706,7 +1743,7 @@ export function RobinTiledCanvas({
           {/* 3. Specialized Task Widgets (BI Charts/Dashboards, Cube Matrix/Grid, Screen Frames) */}
           {visibleScene.widgets.map((w) => {
             if (w.widget_kind === 'data_grid') {
-              return <DataGridWidgetSvg key={w.id} widget={w} />;
+              return <DataGridWidgetSvg key={w.id} widget={w} onSelectMark={onSelectMark} selectedMark={selectedMark} />;
             }
             if (w.widget_kind === 'bi_card') {
               return <BiCardWidgetSvg key={w.id} widget={w} onSelectMark={onSelectMark} selectedMark={selectedMark} />;

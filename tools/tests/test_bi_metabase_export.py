@@ -137,3 +137,21 @@ def test_options_survive_a_round_trip_through_the_importer():
     assert bar['row_limit'] == 2000
     by_label = plan_import(read_bundle(export_job(with_options({'sort': 'label_desc'}))[0]), '20:main')
     assert next(d for d in by_label['displays'] if d['title'] == 'Orders by status')['options']['sort'] == 'label_desc'
+
+
+RULES = [{'column': 'priority', 'operator': '>=', 'value': 3, 'color': '#ffcc00', 'row': True}, {'column': 'priority', 'operator': 'between', 'value': 1, 'value2': 2, 'color': '#00ccff'},
+         {'column': 'status', 'operator': 'contains', 'value': 'open', 'color': '#112233'}, {'column': 'status', 'operator': 'is_empty', 'color': '#445566'}]
+
+
+def test_table_rules_round_trip_and_a_between_rule_is_named():
+    data, info = export_job(with_options({'conditional_formatting': RULES}, name='All'))
+    card = next(c for c in by_model(files(data), 'Card') if c['name'] == 'All orders')
+    entries = card['visualization_settings']['table.column_formatting']
+    assert [e['operator'] for e in entries] == ['>=', 'contains', 'is-null'] and entries[0]['highlight_row'] is True
+    assert any('between on priority' in r['message'] and r['name'] == 'All' for r in info['report'])
+    plan = plan_import(read_bundle(data), '20:main')
+    back = next(d for d in plan['displays'] if d['title'] == 'All orders')
+    assert back['options']['conditional_formatting'] == [                                         # the between rule could not be carried, the others came back as they were
+        {'column': 'priority', 'operator': '>=', 'value': 3, 'color': '#ffcc00', 'row': True},
+        {'column': 'status', 'operator': 'contains', 'value': 'open', 'color': '#112233'},
+        {'column': 'status', 'operator': 'is_empty', 'color': '#445566'}]

@@ -31,7 +31,7 @@ from typing import Any, Mapping
 from .datasource import normalize_datasource
 from .display import normalize_dashboard, normalize_display
 from .errors import BIJobError
-from .option_map import metabase_options
+from .option_map import measure_name, metabase_options
 from .import_common import IDENT, MAX_TOTAL_BYTES, NAME, Report, clean_name, load_yaml, safe_zip
 
 #: Metabase ``display`` to the job's display type; the second value is a note when the mapping is approximate.
@@ -284,7 +284,7 @@ def _display_for(card: Mapping, query: dict, meta: Meta, label: str, report: Rep
         report.add('question', label, 'question parameters were not imported')
     settings = card.get('visualization_settings') or {}
     agg_name = out.get('aggregate', {}).get('function')
-    options, option_notes, used = metabase_options(settings, kind, agg_name)
+    options, option_notes, used = metabase_options(settings, kind, agg_name, measure_name(out.get('aggregate')))
     sort, sort_note = _sort_of(query.get('order_by') or [], breakouts[0] if breakouts else None, meta)
     for note in option_notes + ([sort_note] if sort_note else []):
         report.add('question', label, note)

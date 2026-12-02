@@ -7,7 +7,7 @@
 //
 //////////////////////////////////////////////////////////////
 
-import {chosenColor, formatNumber, makeNumberFormatter, shade} from 'sources/cdeadmin_ui/integrations/ddn/chartFormat';
+import {chosenColor, contrastText, formatNumber, makeNumberFormatter, shade} from 'sources/cdeadmin_ui/integrations/ddn/chartFormat';
 
 describe('chart number formats', () => {
   it('keeps the card as it always looked when there is no format', () => {
@@ -56,5 +56,19 @@ describe('chart colour', () => {
     expect(shade('#808080', -0.5)).toBe('#404040');
     expect(shade('#000000', 1)).toBe('#ffffff');
     expect(shade('#ff0000', 0)).toBe('#ff0000');
+  });
+});
+
+describe('text colour on a fill', () => {
+  it('is dark on a light fill and white on a dark one', () => {
+    expect(contrastText('#fde68a')).toBe('#0f172a');
+    expect(contrastText('#ffffff')).toBe('#0f172a');
+    expect(contrastText('#7f1d1d')).toBe('#ffffff');
+    expect(contrastText('#000000')).toBe('#ffffff');
+  });
+
+  it('falls back to the normal text colour for anything that is not a hex colour', () => {
+    expect(contrastText('red')).toBe('#1e293b');
+    expect(contrastText(null)).toBe('#1e293b');
   });
 });

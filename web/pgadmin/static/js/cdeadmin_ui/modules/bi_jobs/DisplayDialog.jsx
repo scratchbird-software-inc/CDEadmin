@@ -21,7 +21,7 @@ import {Button} from '../../primitives/Button';
 import {TextField} from '../../primitives/Field';
 import {Checkbox, Select} from '../../primitives/Choice';
 import {Dialog} from '../../overlays/Dialog';
-import {AGGREGATE_FUNCTIONS, CHART_TYPES, CLICK_MODES, SORT_CHOICES, displayFromState, stateFromDisplay} from './jobModel';
+import {AGGREGATE_FUNCTIONS, CHART_TYPES, CLICK_MODES, RULE_OPERATORS, SORT_CHOICES, displayFromState, newRule, ruleColumns, ruleNeeds, stateFromDisplay} from './jobModel';
 
 export function DisplayDialog({open, job, display, onSave, onClose, busy = false, error = ''}) {
   const datasources = job?.datasources || [];
@@ -74,6 +74,29 @@ export function DisplayDialog({open, job, display, onSave, onClose, busy = false
           <Checkbox label={gettext('As a percent')} checked={s.percent} onChange={(on) => set('percent', on)} />
           <Checkbox label={gettext('Show the values on the chart')} checked={s.showValues} onChange={(on) => set('showValues', on)} />
         </Box>
+        {isTable && (
+          <Box>
+            <Box sx={{fontWeight: 600, mb: 0.5}}>{gettext('Conditional formatting')}</Box>
+            {s.rules.length === 0 && <Box sx={{fontSize: '0.8125rem', color: 'var(--sr-text-muted)'}}>{gettext('No rule yet. The first rule that applies to a cell colours it.')}</Box>}
+            {s.rules.map((r, i) => {
+              const needs = ruleNeeds(r.operator);
+              const setRule = (patch) => set('rules', s.rules.map((x, k) => (k === i ? {...x, ...patch} : x)));
+              const names = ruleColumns(s, datasources.find((d) => d.name === s.datasource));
+              return (
+                <Box key={i} sx={{display: 'flex', gap: 1, alignItems: 'flex-end', flexWrap: 'wrap', mb: 0.5}}>
+                  <Select label={gettext('Column')} value={r.column} onChange={(v) => setRule({column: v})} options={[...(names.includes(r.column) || !r.column ? [] : [{value: r.column, label: r.column}]), ...names.map((n) => ({value: n, label: n}))]} />
+                  <Select label={gettext('When it')} value={r.operator} onChange={(v) => setRule({operator: v})} options={RULE_OPERATORS} />
+                  {needs.value && <TextField label={needs.value2 ? gettext('From') : gettext('Value')} value={r.value} onChange={(e) => setRule({value: e.target.value})} />}
+                  {needs.value2 && <TextField label={gettext('To')} value={r.value2} onChange={(e) => setRule({value2: e.target.value})} />}
+                  <TextField label={gettext('Colour')} value={r.color} placeholder="#fde68a" onChange={(e) => setRule({color: e.target.value})} />
+                  <Checkbox label={gettext('Whole row')} checked={r.row} onChange={(on) => setRule({row: on})} />
+                  <Button onClick={() => set('rules', s.rules.filter((_, k) => k !== i))}>{gettext('Remove')}</Button>
+                </Box>
+              );
+            })}
+            <Button disabled={s.rules.length >= 20} onClick={() => set('rules', [...s.rules, newRule()])}>{gettext('Add rule')}</Button>
+          </Box>
+        )}
         <Select label={gettext('When a mark is clicked on a dashboard')} value={s.click || 'cross_filter'} onChange={(v) => set('click', v)} options={CLICK_MODES} />
         <Box sx={{display: 'flex', gap: 1}}>
           <Select label={gettext('Summarise with')} value={s.aggFunction}

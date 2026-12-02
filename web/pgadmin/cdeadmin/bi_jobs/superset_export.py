@@ -25,7 +25,7 @@ from typing import Any, Mapping
 import yaml
 
 from .import_common import Report
-from .option_map import superset_params
+from .option_map import measure_name, superset_params
 
 VERSION = '1.0.0'
 _NAMESPACE = uuid.UUID('6f1c7c3e-5d0e-4a39-9f0e-2d7b8b1a9c11')
@@ -85,7 +85,7 @@ def _params(display: Mapping, datasource: Mapping, report: Report) -> dict:
     if options:
         first = (params.get('metrics') or [params.get('metric')] or [None])[0]
         written, notes = superset_params(options, 'table' if params.get('viz_type') == 'table' else chart, (first or {}).get('label'),
-                                         agg.get('group_by') or (display.get('mapping') or {}).get('x'))
+                                         agg.get('group_by') or (display.get('mapping') or {}).get('x'), measure_name(agg))
         params.update(written)
         for note in notes:
             report.add('display', name, note)

@@ -252,3 +252,85 @@ def test_the_scene_engine_hands_the_card_its_settings():
     scene = compile_robin_scene(viewer_ddn(d, ['status', 'n'], [['a', 1], ['b', 2]]), view_id='question_chart')
     widgets = [w for t in scene['tiles_by_coord'].values() for w in t.get('widgets', [])]
     assert widgets and widgets[0]['settings'] == {'color': '#112233', 'number_format': {'percent': True}}
+
+
+# ---- conditional formatting ----------------------------------------------------------------------------------------------
+from pgadmin.cdeadmin.bi_jobs.display import cell_fills, normalize_rules       # noqa: E402
+
+
+def rules_of(*rules):
+    return opts(conditional_formatting=list(rules))['conditional_formatting']
+
+
+def test_rules_are_typed_and_normalised():
+    assert rules_of({'column': 'priority', 'operator': '>', 'value': '100', 'color': '#FDE'}) == [
+        {'column': 'priority', 'operator': '>', 'value': 100, 'color': '#ffddee'}]
+    assert rules_of({'column': 'p', 'operator': 'between', 'value': 1.5, 'value2': 9, 'color': '#112233', 'row': True}) == [
+        {'column': 'p', 'operator': 'between', 'value': 1.5, 'value2': 9, 'color': '#112233', 'row': True}]
+    assert rules_of({'column': 's', 'operator': 'contains', 'value': 'open', 'color': '#112233'})[0]['value'] == 'open'
+    assert rules_of({'column': 's', 'operator': 'is_empty', 'color': '#112233'}) == [{'column': 's', 'operator': 'is_empty', 'color': '#112233'}]
+    assert rules_of({'column': 'n', 'operator': '=', 'value': '7', 'color': '#112233'})[0]['value'] == 7           # a number stays a number for =
+    assert rules_of({'column': 'n', 'operator': '=', 'value': 'open', 'color': '#112233'})[0]['value'] == 'open'
+    assert opts(conditional_formatting=[]) is None
+    for bad, message in (({'operator': '>', 'value': 1, 'color': '#112233'}, 'column it colours'), ({'column': 'p', 'operator': 'like', 'color': '#112233'}, 'operator must be'),
+                         ({'column': 'p', 'operator': '>', 'value': 'x', 'color': '#112233'}, 'compares with a number'), ({'column': 'p', 'operator': '>', 'value': 1, 'color': 'red'}, 'hex colour'),
+                         ({'column': 'p', 'operator': 'between', 'value': 1, 'color': '#112233'}, 'two numbers'), ({'column': 'p', 'operator': 'contains', 'color': '#112233'}, 'compares with a value'),
+                         ({'column': 'p', 'operator': '>', 'value': 1, 'color': '#112233', 'font': 'big'}, 'takes column'), ({'column': 'p', 'operator': '>', 'value': 1, 'color': '#112233', 'row': 'yes'}, 'true or false')):
+        with pytest.raises(BIJobError, match=message):
+            rules_of(bad)
+    with pytest.raises(BIJobError, match='at most 20'):
+        normalize_rules([{'column': 'p', 'operator': '>', 'value': 1, 'color': '#112233'}] * 21)
+    with pytest.raises(BIJobError, match='list of at most'):
+        normalize_rules('all red')
+
+
+HEAD = ['technician', 'status', 'priority']
+ROWS = [['Ada', 'open', 3], ['Grace', 'closed', 12], ['Katherine', '', 7]]
+
+
+def fills(*rules):
+    return cell_fills(normalize_rules(list(rules)), HEAD, ROWS)
+
+
+def rule(column, operator, value=None, color='#ff0000', **more):
+    return dict(column=column, operator=operator, value=value, color=color, **more)
+
+
+def test_the_first_rule_that_holds_decides_each_cell_and_numbers_compare_as_numbers():
+    assert fills(rule('priority', '>', 5)) == [[None, None, None], [None, None, '#ff0000'], [None, None, '#ff0000']]
+    assert fills(rule('priority', '>', 10, '#00ff00'), rule('priority', '>', 5, '#0000ff'))[1][2] == '#00ff00'          # the earlier rule wins
+    assert fills(rule('priority', '>', 10, '#00ff00'), rule('priority', '>', 5, '#0000ff'))[2][2] == '#0000ff'
+    assert fills(rule('priority', 'between', 3, '#aabbcc', value2=7))[0][2] == '#aabbcc' and fills(rule('priority', 'between', 7, value2=3))[2][2] == '#ff0000'   # either order, inclusive
+    assert fills(rule('priority', '<=', 3))[0][2] == '#ff0000' and fills(rule('priority', '!=', 3))[0][2] is None
+    assert fills(rule('priority', '=', 12))[1][2] == '#ff0000'
+    assert fills(rule('priority', '>', 5))[0][1] is None                                                               # only that column's cells
+    assert fills(rule('status', '>', 1)) is None                                                                       # text is not greater than a number
+
+
+def test_text_rules_are_not_case_sensitive_and_empty_cells_can_be_found():
+    assert [r[1] for r in fills(rule('status', 'contains', 'OPE'))] == ['#ff0000', None, None]
+    assert [r[0] for r in fills(rule('technician', 'starts_with', 'g'))] == [None, '#ff0000', None]
+    assert [r[0] for r in fills(rule('technician', 'ends_with', 'NE'))] == [None, None, '#ff0000']
+    assert [r[1] for r in fills(rule('status', 'is_empty'))] == [None, None, '#ff0000'] and [r[1] for r in fills(rule('status', 'not_empty'))] == ['#ff0000', '#ff0000', None]
+    assert [r[1] for r in fills(rule('status', '=', 'CLOSED'))] == [None, '#ff0000', None]
+
+
+def test_a_row_rule_colours_the_whole_row_and_a_rule_for_a_missing_column_is_ignored():
+    f = fills(rule('priority', '>', 10, row=True))
+    assert f[1] == ['#ff0000'] * 3 and f[0] == [None] * 3
+    assert fills(rule('nowhere', '>', 1)) is None and cell_fills([], HEAD, ROWS) is None and fills() is None
+    mixed = fills(rule('status', '=', 'closed', '#111111'), rule('priority', '>', 10, '#222222', row=True))
+    assert mixed[1] == ['#222222', '#111111', '#222222']                                                                # the earlier rule wins its own cell
+
+
+def test_the_fills_follow_the_rows_as_they_are_sorted_and_cut_and_reach_the_grid_widget():
+    from pgadmin.cdeadmin.design_store.robin_scene_engine import compile_robin_scene
+    d = normalize_display({'name': 't', 'chart_type': 'table', 'datasources': ['orders'], 'aggregate': {'group_by': 'status', 'function': 'sum', 'value': 'qty'},
+                           'options': {'sort': 'value_desc', 'top_n': 2, 'conditional_formatting': [rule('sum_qty', '>', 10, '#ffcc00')]}}, SOURCES)
+    cols, rows = aggregate_rows(d['aggregate'], ['status', 'qty'], [['open', 3], ['closed', 12], ['open', 9], ['done', 1]])
+    text = viewer_ddn(d, cols, rows)
+    scene = compile_robin_scene(text, view_id='question_chart')
+    grid = next(w for t in scene['tiles_by_coord'].values() for w in t.get('widgets', []))
+    assert grid['widget_kind'] == 'data_grid' and grid['headers'] == ['status', 'sum_qty']
+    assert grid['rows'] == [['open', 12], ['closed', 12]] or grid['rows'][0][1] >= grid['rows'][1][1]                 # largest first, cut to two
+    assert grid['settings']['cell_fills'] == [[None, '#ffcc00'] if r[1] > 10 else [None, None] for r in grid['rows']]

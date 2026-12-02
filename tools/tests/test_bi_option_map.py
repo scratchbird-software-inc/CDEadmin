@@ -115,3 +115,62 @@ def test_options_become_metabase_settings_that_read_back_the_same():
     back, _, _ = m.metabase_options(settings, 'bar', 'sum')
     assert back == options
     assert m.metabase_settings({}, 'sum') == ({}, [])
+
+
+# ---- conditional formatting ----------------------------------------------------------------------------------------------
+def test_metabase_single_rules_become_rules_and_colour_ranges_are_named():
+    """The rules are written as Metabase's own baseline (a formatted products table) has them."""
+    entries = [{'color': '#84BB4C', 'columns': ['PRICE'], 'highlight_row': False, 'operator': '>', 'type': 'single', 'value': 100},
+               {'color': '#ED6E6E', 'columns': ['PRICE', 'RATING'], 'highlight_row': True, 'operator': '<', 'type': 'single', 'value': 20},
+               {'colors': ['#ED6E6E', '#F9CF48', '#84BB4C'], 'columns': ['RATING'], 'type': 'range', 'min_type': None, 'max_type': None},
+               {'color': '#111111', 'columns': ['STATUS'], 'operator': 'is-null', 'type': 'single', 'highlight_row': False},
+               {'color': '#222222', 'columns': ['STATUS'], 'operator': 'does-not-contain', 'type': 'single', 'value': 'x'},
+               {'color': 'red', 'columns': ['STATUS'], 'operator': '=', 'type': 'single', 'value': 'x'}]
+    options, notes, used = m.metabase_options({'table.column_formatting': entries}, 'table', None)
+    rules = options['conditional_formatting']
+    assert rules[0] == {'column': 'PRICE', 'operator': '>', 'color': '#84bb4c', 'row': False, 'value': 100}
+    assert [(r['column'], r['row']) for r in rules[1:3]] == [('PRICE', True), ('RATING', True)]               # one rule per column
+    assert rules[3] == {'column': 'STATUS', 'operator': 'is_empty', 'color': '#111111', 'row': False} and len(rules) == 4
+    assert used == {'table.column_formatting'}
+    assert any('colour range on RATING' in n for n in notes) and any('does-not-contain' in n for n in notes) and any('(=)' in n for n in notes)
+
+
+def test_a_measure_named_by_the_tool_is_renamed_to_the_column_the_table_shows():
+    options, _, _ = m.metabase_options({'table.column_formatting': [{'type': 'single', 'columns': ['sum'], 'operator': '>', 'value': 5, 'color': '#112233'}]},
+                                       'table', 'sum', 'sum_priority')
+    assert options['conditional_formatting'][0]['column'] == 'sum_priority'
+    back, _ = m.metabase_settings({'conditional_formatting': [dict(column='sum_priority', operator='>', value=5, color='#112233')]}, 'sum', 'sum_priority')
+    assert back['table.column_formatting'][0]['columns'] == ['sum']
+    assert m.measure_name({'function': 'sum', 'value': 'priority'}) == 'sum_priority' and m.measure_name({'function': 'count'}) == 'count' and m.measure_name(None) is None
+
+
+def test_rules_become_metabase_table_formatting_and_what_it_cannot_say_is_named():
+    rules = [dict(column='p', operator='>=', value=3, color='#112233', row=True), dict(column='s', operator='contains', value='open', color='#445566'),
+             dict(column='s', operator='not_empty', color='#778899'), dict(column='p', operator='between', value=1, value2=2, color='#aabbcc')]
+    settings, notes = m.metabase_settings({'conditional_formatting': rules}, None)
+    entries = settings['table.column_formatting']
+    assert entries[0] == {'type': 'single', 'columns': ['p'], 'operator': '>=', 'color': '#112233', 'highlight_row': True, 'value': 3}
+    assert entries[1]['operator'] == 'contains' and entries[2] == {'type': 'single', 'columns': ['s'], 'operator': 'not-null', 'color': '#778899', 'highlight_row': False}
+    assert len(entries) == 3 and any('between on p' in n for n in notes)
+    back, _, _ = m.metabase_options(settings, 'table', None)
+    assert [(r['column'], r['operator']) for r in back['conditional_formatting']] == [('p', '>='), ('s', 'contains'), ('s', 'not_empty')]
+
+
+def test_superset_rules_in_and_out():
+    entries = [{'column': 'priority', 'operator': '>', 'targetValue': 100, 'colorScheme': '#ACE1C4', 'toAllRow': False, 'toTextColor': False},
+               {'column': 'SUM(qty)', 'operator': '<=x<=', 'targetValueLeft': 1, 'targetValueRight': 9, 'colorScheme': '#FFDDEE', 'toAllRow': True, 'toTextColor': True},
+               {'column': 'priority', 'operator': '<x<', 'targetValueLeft': 1, 'targetValueRight': 9, 'colorScheme': '#FFFFFF'},
+               {'column': 'priority', 'operator': '==', 'targetValue': 3, 'colorScheme': 'rgba(1,2,3,1)'}]
+    options, notes, used = m.superset_options({'conditional_formatting': entries}, 'table', None, 'SUM(qty)', 'sum_qty')
+    assert options['conditional_formatting'] == [
+        {'column': 'priority', 'color': '#ace1c4', 'row': False, 'operator': '>', 'value': 100},
+        {'column': 'sum_qty', 'color': '#ffddee', 'row': True, 'operator': 'between', 'value': 1, 'value2': 9}]          # the metric label became the column
+    assert used == {'conditional_formatting'}
+    assert any('colours the text' in n for n in notes) and any('"<x<"' in n for n in notes) and any('not a hex colour' in n for n in notes)
+    params, out_notes = m.superset_params({'conditional_formatting': options['conditional_formatting'] + [dict(column='s', operator='contains', value='a', color='#112233')]},
+                                          'table', 'SUM(qty)', None, 'sum_qty')
+    assert params['conditional_formatting'][1] == {'column': 'SUM(qty)', 'colorScheme': '#ffddee', 'toAllRow': True, 'toTextColor': False,
+                                                   'operator': '<=x<=', 'targetValueLeft': 1, 'targetValueRight': 9}
+    assert len(params['conditional_formatting']) == 2 and any('compares text' in n for n in out_notes)
+    assert 'conditional_formatting' not in m.superset_params({'conditional_formatting': options['conditional_formatting']}, 'bar', 'x', 'y')[0]
+    assert any('applies to tables' in n for n in m.superset_params({'conditional_formatting': options['conditional_formatting']}, 'bar', 'x', 'y')[1])

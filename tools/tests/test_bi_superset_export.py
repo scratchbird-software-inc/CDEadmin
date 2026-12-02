@@ -144,3 +144,19 @@ def test_options_survive_a_round_trip_through_the_importer():
     assert bar['row_limit'] == 2000                                                                  # the row limit became the top N: the cap on raw rows is back to the default
     shown = plan_import(read_bundle(export_job(with_options({'show_values': True, 'sort': 'label_asc'}))[0]), '20:main')
     assert next(d for d in shown['displays'] if d['title'] == 'Orders by status')['options'] == {'sort': 'label_asc'}      # showing values is the default: not stored
+
+
+RULES = [{'column': 'priority', 'operator': '>=', 'value': 3, 'color': '#ffcc00', 'row': True}, {'column': 'priority', 'operator': 'between', 'value': 1, 'value2': 2, 'color': '#00ccff'},
+         {'column': 'status', 'operator': 'contains', 'value': 'open', 'color': '#112233'}]
+
+
+def test_table_rules_round_trip_and_a_text_rule_is_named():
+    j = with_options({'conditional_formatting': RULES}, name='All')
+    data, info = export_job(j)
+    f = files(data)
+    table = next(v for v in f.values() if isinstance(v, dict) and v.get('slice_name') == 'All orders')
+    assert [e['column'] for e in table['params']['conditional_formatting']] == ['priority', 'priority'] and table['params']['conditional_formatting'][0]['toAllRow'] is True
+    assert any('compares text' in r['message'] and r['name'] == 'All' for r in info['report'])
+    plan = plan_import(read_bundle(data), '20:main')
+    back = next(d for d in plan['displays'] if d['title'] == 'All orders')
+    assert back['options']['conditional_formatting'] == RULES[:2] and not any('conditional_formatting' in r['message'] for r in plan['report'])

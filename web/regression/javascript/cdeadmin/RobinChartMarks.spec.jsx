@@ -104,3 +104,54 @@ describe('BI chart card settings', () => {
     expect(texts(container)).toContain('$4,210');
   });
 });
+
+describe('BI table grid', () => {
+  function gridScene(rows, settings, headers = ['technician', 'priority']) {
+    const scene = sceneWith('bar', []);
+    scene.loaded_tiles['0:0'].widgets = [{id: 'g1', widget_kind: 'data_grid', title: 'Work orders', headers, rows, settings, x: 20, y: 20, width: 480, height: 300}];
+    return scene;
+  }
+  function showGrid(rows, settings, props = {}) {
+    const scene = gridScene(rows, settings);
+    return render(<RobinTiledCanvas scene={scene} loadedTiles={scene.loaded_tiles} onRequestTiles={() => {}} {...props} />);
+  }
+  const ROWS2 = [['Ada', 7], ['Grace', 12], ['Katherine', 1234.5]];
+  const texts = (container) => [...container.querySelectorAll('text')].map((t) => t.textContent);
+
+  it('draws a plain grid as it always did', () => {
+    const {container} = showGrid(ROWS2, undefined);
+    expect(texts(container)).toEqual(expect.arrayContaining(['technician', 'priority', 'Ada', '7', 'Grace', '12']));
+    expect(container.querySelectorAll('rect[rx="3"]').length).toBe(0);
+  });
+
+  it('colours the cells it is told to, with a text colour that stays readable', () => {
+    const {container} = showGrid(ROWS2, {cell_fills: [[null, '#fde68a'], [null, '#7f1d1d'], [null, null]]});
+    const filled = [...container.querySelectorAll('rect[rx="3"]')].map((r) => r.getAttribute('fill'));
+    expect(filled).toEqual(['#fde68a', '#7f1d1d']);
+    const white = [...container.querySelectorAll('text')].filter((t) => t.getAttribute('fill') === '#ffffff').map((t) => t.textContent);
+    const dark = [...container.querySelectorAll('text')].filter((t) => t.getAttribute('fill') === '#0f172a').map((t) => t.textContent);
+    expect(white).toEqual(['12']);                                                       // on the dark red
+    expect(dark).toEqual(['7']);                                                         // on the light yellow
+  });
+
+  it('ignores a fill that is not a plain hex colour', () => {
+    const {container} = showGrid(ROWS2, {cell_fills: [[null, 'url(#x)'], ['red', 'javascript:1'], [null, null]]});
+    expect(container.querySelectorAll('rect[rx="3"]').length).toBe(0);
+  });
+
+  it('writes the numeric cells with the number format, and text cells untouched', () => {
+    const {container} = showGrid(ROWS2, {number_format: {decimals: 1, prefix: '$'}});
+    expect(texts(container)).toEqual(expect.arrayContaining(['$7.0', '$12.0', '$1,234.5', 'Ada']));
+  });
+
+  it('has rows that report a click and dim the others, only when the host asks', () => {
+    const plain = showGrid(ROWS2, undefined);
+    expect(plain.container.querySelectorAll('[data-mark-label]').length).toBe(0);
+    const picked = [];
+    const {container} = showGrid(ROWS2, undefined, {onSelectMark: (m) => picked.push(m), selectedMark: 'Grace'});
+    fireEvent.click(container.querySelector('[data-mark-label="Ada"]'));
+    expect(picked).toEqual([{widgetId: 'g1', label: 'Ada', value: 7, index: 0}]);
+    expect(container.querySelector('[data-mark-label="Grace"]').getAttribute('opacity')).toBe('1');
+    expect(container.querySelector('[data-mark-label="Ada"]').getAttribute('opacity')).toBe('0.35');
+  });
+});

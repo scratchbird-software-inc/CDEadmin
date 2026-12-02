@@ -25,7 +25,7 @@ from typing import Any, Mapping
 from .datasource import normalize_datasource
 from .display import normalize_dashboard, normalize_display
 from .errors import BIJobError
-from .option_map import superset_options
+from .option_map import measure_name, superset_options
 from .import_common import IDENT as _IDENT, MAX_TOTAL_BYTES, NAME as _DISPLAY_NAME, Report as _Report, clean_name as _clean_name, load_yaml, safe_zip
 KINDS = ('Dashboard', 'Slice', 'SqlaTable', 'Database', 'assets')
 
@@ -169,14 +169,15 @@ def _chart_to_display(chart: Mapping, source: Mapping, taken: set, report: _Repo
         report.add('chart', label, 'chart filters were not imported')
     metric = metrics[0] if metrics else None
     metric_label = metric if isinstance(metric, str) else (metric or {}).get('label') if isinstance(metric, Mapping) else None
-    options, option_notes, used = superset_options(params, display['chart_type'], (display.get('aggregate') or {}).get('group_by'), metric_label)
+    options, option_notes, used = superset_options(params, display['chart_type'], (display.get('aggregate') or {}).get('group_by'), metric_label,
+                                                 measure_name(display.get('aggregate')))
     for note in option_notes:
         report.add('chart', label, note)
     if options.get('sort', '').startswith('value') and display.get('aggregate') and display.get('row_limit'):
         options['top_n'] = min(display.pop('row_limit'), 500)          # sorted by the metric, a row limit is the top N of the groups
     if options:
         display['options'] = options
-    other = sorted(k for k in params if k not in _STYLE and k not in (
+    other = sorted(k for k in params if k not in _STYLE and k not in used and k not in (
         'x_axis', 'groupby', 'metrics', 'metric', 'row_limit', 'adhoc_filters', 'where', 'having', 'all_columns', 'columns', 'query_mode'))
     styled = [k for k in params if k in _STYLE and k not in used and params[k] not in (None, '', [], {}, False)]
     if other or styled:

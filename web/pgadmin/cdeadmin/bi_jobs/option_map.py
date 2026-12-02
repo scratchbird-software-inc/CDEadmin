@@ -29,6 +29,21 @@ _CURRENCY = {'USD': '$', 'EUR': '€', 'GBP': '£', 'JPY': '¥', 'CNY': '¥', 'I
 _SMART = ('SMART_NUMBER', 'SMART_NUMBER_SIGNED', '~g', '')
 
 
+def measure_name(aggregate: Mapping | None) -> str | None:
+    """The name of a summary's measure column in a display's table: ``count``, or the function and the column (``sum_priority``)."""
+    if not aggregate:
+        return None
+    return 'count' if aggregate['function'] == 'count' or not aggregate.get('value') else f'{aggregate["function"]}_{aggregate["value"]}'
+
+
+_HEX = re.compile(r'^#[0-9a-fA-F]{6}$')
+_MB_OPS = {'<': '<', '>': '>', '<=': '<=', '>=': '>=', '=': '=', '!=': '!=', 'is-null': 'is_empty', 'not-null': 'not_empty', 'contains': 'contains',
+           'starts-with': 'starts_with', 'ends-with': 'ends_with'}
+_MB_OPS_OUT = {v: k for k, v in _MB_OPS.items()}
+_SS_OPS = {'<': '<', '>': '>', '<=': '<=', '>=': '>=', '==': '=', '!=': '!='}
+_SS_OPS_OUT = {v: k for k, v in _SS_OPS.items()}
+
+
 # ---- d3 number formats (Superset) -----------------------------------------------------------------------------------------
 def d3_to_format(fmt: Any) -> tuple[dict | None, str | None]:
     """A d3 format string as a ``number_format`` and a note when it was not carried exactly.  ``None`` means the default format."""
@@ -82,14 +97,64 @@ def format_to_d3(nf: Mapping | None) -> tuple[str | None, list[str]]:
 
 
 # ---- Superset --------------------------------------------------------------------------------------------------------------
-SUPERSET_OPTION_KEYS = ('show_value', 'y_axis_format', 'number_format', 'x_axis_sort', 'x_axis_sort_asc')
+SUPERSET_OPTION_KEYS = ('show_value', 'y_axis_format', 'number_format', 'x_axis_sort', 'x_axis_sort_asc', 'conditional_formatting')
 
 
-def superset_options(params: Mapping, chart: str, category: str | None, metric_label: str | None) -> tuple[dict, list[str], set]:
+def superset_rules(entries: Any, names: Mapping[str, str]) -> tuple[list[dict], list[str]]:
+    """Conditional formatting of a Superset table as rules, and a note for each entry that was not carried exactly."""
+    rules: list[dict] = []
+    notes: list[str] = []
+    for entry in entries if isinstance(entries, list) else []:
+        if not isinstance(entry, Mapping):
+            continue
+        column, op = str(entry.get('column') or ''), str(entry.get('operator') or '')
+        color = entry.get('colorScheme')
+        if not column or not isinstance(color, str) or not _HEX.match(color):
+            notes.append(f'a formatting rule on "{column or "?"}" uses a colour that is not a hex colour and was not imported')
+            continue
+        rule: dict[str, Any] = {'column': names.get(column, column), 'color': color.lower(), 'row': bool(entry.get('toAllRow'))}
+        if op in _SS_OPS and entry.get('targetValue') is not None:
+            rule.update(operator=_SS_OPS[op], value=entry['targetValue'])
+        elif op == '<=x<=' and entry.get('targetValueLeft') is not None and entry.get('targetValueRight') is not None:
+            rule.update(operator='between', value=entry['targetValueLeft'], value2=entry['targetValueRight'])
+        else:
+            notes.append(f'the formatting rule "{op}" on {column} has no equivalent and was not imported')
+            continue
+        if entry.get('toTextColor'):
+            notes.append(f'a rule on {column} colours the text in Superset; it was imported as a cell colour')
+        rules.append(rule)
+    return rules, notes
+
+
+def superset_rule_entries(rules: list, names: Mapping[str, str]) -> tuple[list[dict], list[str]]:
+    """Rules as the ``conditional_formatting`` of a Superset table: it compares numbers only, so a text rule is named and left out."""
+    out: list[dict] = []
+    notes: list[str] = []
+    for r in rules:
+        column = names.get(r['column'], r['column'])
+        entry: dict[str, Any] = {'column': column, 'colorScheme': r['color'], 'toAllRow': bool(r.get('row')), 'toTextColor': False}
+        if r['operator'] in _SS_OPS_OUT and isinstance(r.get('value'), (int, float)):
+            entry.update(operator=_SS_OPS_OUT[r['operator']], targetValue=r['value'])
+        elif r['operator'] == 'between':
+            entry.update(operator='<=x<=', targetValueLeft=r['value'], targetValueRight=r['value2'])
+        else:
+            notes.append(f'a formatting rule ({r["operator"]} on {r["column"]}) compares text, which Superset cannot colour, and was not exported')
+            continue
+        out.append(entry)
+    return out, notes
+
+
+def superset_options(params: Mapping, chart: str, category: str | None, metric_label: str | None, measure: str | None = None) -> tuple[dict, list[str], set]:
     """Options from a Superset chart's ``params``: ``(options, notes, keys used)``.  ``category`` is the grouping column of the display."""
     options: dict[str, Any] = {}
     notes: list[str] = []
     used: set[str] = set()
+    if params.get('conditional_formatting') and chart in ('table', 'pivot'):
+        used.add('conditional_formatting')
+        rules, rule_notes = superset_rules(params['conditional_formatting'], {metric_label: measure} if metric_label and measure else {})
+        notes += rule_notes
+        if rules:
+            options['conditional_formatting'] = rules
     if chart in ('bar', 'line', 'area', 'scatter') and 'show_value' in params:
         used.add('show_value')
         options['show_values'] = bool(params['show_value'])
@@ -119,10 +184,18 @@ def superset_options(params: Mapping, chart: str, category: str | None, metric_l
     return options, notes, used
 
 
-def superset_params(options: Mapping, chart: str, metric_label: str | None, category: str | None) -> tuple[dict, list[str]]:
+def superset_params(options: Mapping, chart: str, metric_label: str | None, category: str | None, measure: str | None = None) -> tuple[dict, list[str]]:
     """Chart ``params`` for a display's options, and a note for each option a Superset chart cannot hold."""
     params: dict[str, Any] = {}
     notes: list[str] = []
+    if options.get('conditional_formatting'):
+        if chart in ('table', 'pivot'):
+            entries, rule_notes = superset_rule_entries(options['conditional_formatting'], {measure: metric_label} if measure and metric_label else {})
+            notes += rule_notes
+            if entries:
+                params['conditional_formatting'] = entries
+        else:
+            notes.append('conditional formatting applies to tables, and this chart type has none')
     if chart in ('bar', 'line', 'area', 'scatter'):
         params['show_value'] = options.get('show_values', True)
     fmt, lost = format_to_d3(options.get('number_format'))
@@ -169,11 +242,58 @@ def _column_setting(settings: Mapping, agg_name: str | None) -> Mapping | None:
     return None
 
 
-def metabase_options(settings: Mapping, display: str, agg_name: str | None) -> tuple[dict, list[str], set]:
+def metabase_rules(entries: Any, names: Mapping[str, str]) -> tuple[list[dict], list[str]]:
+    """``table.column_formatting`` of a Metabase table as rules, and a note for each entry that was not carried."""
+    rules: list[dict] = []
+    notes: list[str] = []
+    for entry in entries if isinstance(entries, list) else []:
+        if not isinstance(entry, Mapping):
+            continue
+        columns = [str(c) for c in entry.get('columns') or []]
+        if entry.get('type') != 'single':
+            notes.append(f'a colour range on {", ".join(columns) or "columns"} (a gradient) was not imported')
+            continue
+        op = _MB_OPS.get(str(entry.get('operator')))
+        color = entry.get('color')
+        if op is None or not isinstance(color, str) or not _HEX.match(color):
+            notes.append(f'a formatting rule ({entry.get("operator")}) on {", ".join(columns) or "columns"} has no equivalent and was not imported')
+            continue
+        for column in columns:
+            rule: dict[str, Any] = {'column': names.get(column, column), 'operator': op, 'color': color.lower(), 'row': bool(entry.get('highlight_row'))}
+            if op not in ('is_empty', 'not_empty'):
+                rule['value'] = entry.get('value')
+            rules.append(rule)
+    return rules, notes
+
+
+def metabase_rule_entries(rules: list, names: Mapping[str, str]) -> tuple[list[dict], list[str]]:
+    """Rules as Metabase's ``table.column_formatting``; a range test (between) has no single-rule form there, so it is named and left out."""
+    out: list[dict] = []
+    notes: list[str] = []
+    for r in rules:
+        op = _MB_OPS_OUT.get(r['operator'])
+        if op is None:
+            notes.append(f'a formatting rule (between on {r["column"]}) has no equivalent in a Metabase table and was not exported')
+            continue
+        entry: dict[str, Any] = {'type': 'single', 'columns': [names.get(r['column'], r['column'])], 'operator': op, 'color': r['color'],
+                                 'highlight_row': bool(r.get('row'))}
+        if r['operator'] not in ('is_empty', 'not_empty'):
+            entry['value'] = r['value']
+        out.append(entry)
+    return out, notes
+
+
+def metabase_options(settings: Mapping, display: str, agg_name: str | None, measure: str | None = None) -> tuple[dict, list[str], set]:
     """Options from a Metabase question's ``visualization_settings``: ``(options, notes, keys used)``."""
     options: dict[str, Any] = {}
     notes: list[str] = []
     used: set[str] = set()
+    if settings.get('table.column_formatting') and display in ('table', 'pivot', 'object'):
+        used.add('table.column_formatting')
+        rules, rule_notes = metabase_rules(settings['table.column_formatting'], {agg_name: measure} if agg_name and measure else {})
+        notes += rule_notes
+        if rules:
+            options['conditional_formatting'] = rules
     if display in ('bar', 'row', 'line', 'area', 'combo', 'waterfall', 'scatter'):
         used.add('graph.show_values')
         options['show_values'] = bool(settings.get('graph.show_values'))      # Metabase shows no value labels unless asked
@@ -216,10 +336,15 @@ def metabase_options(settings: Mapping, display: str, agg_name: str | None) -> t
     return options, notes, used
 
 
-def metabase_settings(options: Mapping, agg_name: str | None) -> tuple[dict, list[str]]:
+def metabase_settings(options: Mapping, agg_name: str | None, measure: str | None = None) -> tuple[dict, list[str]]:
     """``visualization_settings`` for a display's options, and a note for each option a Metabase question cannot hold in them."""
     settings: dict[str, Any] = {}
     notes: list[str] = []
+    if options.get('conditional_formatting'):
+        entries, rule_notes = metabase_rule_entries(options['conditional_formatting'], {measure: agg_name} if measure and agg_name else {})
+        notes += rule_notes
+        if entries:
+            settings['table.column_formatting'] = entries
     if 'show_values' in options:
         settings['graph.show_values'] = bool(options['show_values'])
     if options.get('color') and agg_name:

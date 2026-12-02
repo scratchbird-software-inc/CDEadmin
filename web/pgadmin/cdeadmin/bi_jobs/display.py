@@ -35,6 +35,10 @@ CHART_TYPES = tuple(CHART_PROFILE_MAP)
 CLICK_MODES = ('cross_filter', 'highlight', 'none')
 SORTS = ('none', 'value_desc', 'value_asc', 'label_asc', 'label_desc')
 MAX_TOP_N = 500
+MAX_RULES = 20
+RULE_OPERATORS = ('>', '>=', '<', '<=', '=', '!=', 'between', 'contains', 'starts_with', 'ends_with', 'is_empty', 'not_empty')
+_NUMERIC_OPS = ('>', '>=', '<', '<=', 'between')
+_TEXT_OPS = ('contains', 'starts_with', 'ends_with')
 _COLOR = re.compile(r'^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$')
 MAX_ROWS = 2000
 _NAME = re.compile(r'^[A-Za-z_][A-Za-z0-9_ .-]{0,119}$')
@@ -92,7 +96,7 @@ def normalize_options(raw: Any) -> dict:
     if not isinstance(raw, Mapping):
         raise BIJobError('options must be an object', path='display.options')
     reject_credentials(raw, 'display.options')
-    unknown = sorted(set(raw) - {'sort', 'top_n', 'number_format', 'show_values', 'color'})
+    unknown = sorted(set(raw) - {'sort', 'top_n', 'number_format', 'show_values', 'color', 'conditional_formatting'})
     if unknown:
         raise BIJobError(f'unknown display option: {", ".join(unknown)}', path='display.options')
     out: dict[str, Any] = {}
@@ -141,7 +145,118 @@ def normalize_options(raw: Any) -> dict:
                 fmt[key] = True
         if fmt:
             out['number_format'] = fmt
+    rules = normalize_rules(raw.get('conditional_formatting'))
+    if rules:
+        out['conditional_formatting'] = rules
     return out
+
+
+def _number_or_none(value: Any) -> float | None:
+    if isinstance(value, bool) or value is None or value == '':
+        return None
+    try:
+        number = float(value)
+    except (TypeError, ValueError):
+        return None
+    return number if number == number and abs(number) != float('inf') else None
+
+
+def normalize_rules(raw: Any) -> list[dict]:
+    """Conditional formatting rules of a table: each colours the cells of one column (or, with ``row``, the whole row) when its test holds.
+
+    A rule is ``{column, operator, value, value2, color, row}``; the first rule that holds for a cell decides its colour.  Numbers are compared
+    as numbers, text as text; a rule whose column is not in the table is simply never applied.
+    """
+    if not raw:
+        return []
+    if not isinstance(raw, (list, tuple)) or len(raw) > MAX_RULES:
+        raise BIJobError(f'conditional formatting is a list of at most {MAX_RULES} rules', path='display.options.conditional_formatting')
+    out = []
+    for i, rule in enumerate(raw):
+        path = f'display.options.conditional_formatting[{i}]'
+        if not isinstance(rule, Mapping) or set(rule) - {'column', 'operator', 'value', 'value2', 'color', 'row'}:
+            raise BIJobError('a rule takes column, operator, value, value2, color and row', path=path)
+        column = str(rule.get('column') or '').strip()
+        if not column or len(column) > 128 or any(ord(c) < 32 for c in column):
+            raise BIJobError('a rule needs the column it colours', path=f'{path}.column')
+        operator = str(rule.get('operator') or '')
+        if operator not in RULE_OPERATORS:
+            raise BIJobError(f'the operator must be one of {", ".join(RULE_OPERATORS)}', path=f'{path}.operator')
+        color = str(rule.get('color') or '').strip()
+        if not _COLOR.match(color):
+            raise BIJobError('a rule needs a hex colour such as #fde68a', path=f'{path}.color')
+        if len(color) == 4:
+            color = '#' + ''.join(c * 2 for c in color[1:])
+        entry: dict[str, Any] = {'column': column, 'operator': operator, 'color': color.lower()}
+        if operator in _NUMERIC_OPS:
+            value = _number_or_none(rule.get('value'))
+            if value is None:
+                raise BIJobError('this operator compares with a number', path=f'{path}.value')
+            entry['value'] = int(value) if value == int(value) else value
+            if operator == 'between':
+                high = _number_or_none(rule.get('value2'))
+                if high is None:
+                    raise BIJobError('between needs two numbers', path=f'{path}.value2')
+                entry['value2'] = int(high) if high == int(high) else high
+        elif operator in ('=', '!=') or operator in _TEXT_OPS:
+            text = rule.get('value')
+            if text is None or isinstance(text, bool) or str(text) == '' or len(str(text)) > 200:
+                raise BIJobError('this operator compares with a value of up to 200 characters', path=f'{path}.value')
+            number = _number_or_none(text)
+            entry['value'] = (int(number) if number == int(number) else number) if number is not None and operator in ('=', '!=') else str(text)
+        if rule.get('row'):
+            if not isinstance(rule['row'], bool):
+                raise BIJobError('row must be true or false', path=f'{path}.row')
+            entry['row'] = True
+        out.append(entry)
+    return out
+
+
+def _holds(rule: Mapping, cell: Any) -> bool:
+    op, want = rule['operator'], rule.get('value')
+    if op == 'is_empty':
+        return cell is None or str(cell) == ''
+    if op == 'not_empty':
+        return not (cell is None or str(cell) == '')
+    if op in _TEXT_OPS:
+        text, needle = str('' if cell is None else cell).lower(), str(want).lower()
+        return needle in text if op == 'contains' else text.startswith(needle) if op == 'starts_with' else text.endswith(needle)
+    have = _number_or_none(cell)
+    if op in ('=', '!='):
+        same = have is not None and isinstance(want, (int, float)) and have == float(want) if isinstance(want, (int, float)) \
+            else str('' if cell is None else cell).lower() == str(want).lower()
+        return same if op == '=' else not same
+    if have is None:
+        return False
+    if op == 'between':
+        low, high = sorted((float(want), float(rule['value2'])))
+        return low <= have <= high
+    want = float(want)
+    return {'>': have > want, '>=': have >= want, '<': have < want, '<=': have <= want}[op]
+
+
+def cell_fills(rules: Sequence[Mapping], headers: Sequence[str], rows: Sequence[Sequence[Any]]) -> list[list[str | None]] | None:
+    """The fill colour of every cell of the rows, from the first rule that holds for it; ``None`` when no cell is coloured."""
+    if not rules:
+        return None
+    index = {h: i for i, h in enumerate(headers)}
+    fills: list[list[str | None]] = []
+    painted = False
+    for row in rows:
+        line: list[str | None] = []
+        for header in headers:
+            color = None
+            for rule in rules:                                  # in order: the first rule that holds for this cell decides
+                column = index.get(rule['column'])
+                if column is None or (not rule.get('row') and rule['column'] != header):
+                    continue
+                if _holds(rule, row[column] if column < len(row) else None):
+                    color = rule['color']
+                    break
+            line.append(color)
+        painted = painted or any(line)
+        fills.append(line)
+    return fills if painted else None
 
 
 def _normalize_aggregate(raw: Any) -> dict:
@@ -326,6 +441,9 @@ def viewer_ddn(display: Mapping, columns: Sequence[str], rows: Sequence[Sequence
                + ([1] if counted else []) for r in data_rows]
     settings = {k: mapping[k] for k in ('x', 'y') if mapping.get(k)}
     settings.update({k: options[k] for k in ('number_format', 'show_values', 'color') if k in options})      # how the card draws
+    fills = cell_fills(options.get('conditional_formatting') or [], [d['alias'] for d in dims] + [m['alias'] for m in measures], preview)
+    if fills:
+        settings['cell_fills'] = fills
     model = default_question_model(
         display.get('title') or display['name'], endpoint_id='job-display',
         sbsql={'from': {'relation': ['job', display['datasources'][0]], 'alias': alias}, 'columns': dims, 'measures': measures, 'limit': VIEWER_ROWS},

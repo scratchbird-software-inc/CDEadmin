@@ -129,7 +129,7 @@ describe('BI job displays', () => {
     const d = displayFromState({name: ' Orders ', title: '', chartType: 'bar', datasource: 'orders', x: 'status', y: ''});
     expect(d).toEqual({id: undefined, name: 'Orders', title: 'Orders', chart_type: 'bar', datasources: ['orders'], mapping: {x: 'status'}});
     const back = stateFromDisplay({id: 'i', name: 'Orders', title: 'T', chart_type: 'line', datasources: ['orders'], mapping: {x: 'a', y: 'b'}});
-    expect(back).toEqual({id: 'i', name: 'Orders', title: 'T', chartType: 'line', datasource: 'orders', x: 'a', y: 'b', click: 'cross_filter', groupBy: '', aggFunction: '', aggValue: '', sort: 'none', topN: '', showValues: true, color: '', decimals: '', prefix: '', suffix: '', compact: false, percent: false});
+    expect(back).toEqual({id: 'i', name: 'Orders', title: 'T', chartType: 'line', datasource: 'orders', x: 'a', y: 'b', click: 'cross_filter', groupBy: '', aggFunction: '', aggValue: '', sort: 'none', topN: '', showValues: true, color: '', decimals: '', prefix: '', suffix: '', compact: false, percent: false, rules: []});
     expect(stateFromDisplay(null, 'first').datasource).toBe('first');
   });
 
@@ -432,5 +432,44 @@ describe('BI display options form', () => {
     const state = stateFromDisplay(display);
     expect(state).toMatchObject({sort: 'label_asc', topN: 3, decimals: 2, suffix: ' %', percent: true, showValues: true, compact: false});
     expect(displayFromState(state).options).toEqual(display.options);
+  });
+});
+
+
+describe('BI table conditional formatting form', () => {
+  const {newRule, ruleNeeds, ruleColumns, rulesFromState, optionsFromState, optionsToState, displayFromState, stateFromDisplay} =
+    require('sources/cdeadmin_ui/modules/bi_jobs/jobModel');
+  const rule = (over) => ({...newRule(), column: 'priority', ...over});
+
+  it('sends numbers as numbers and leaves out a rule that is not complete yet', () => {
+    expect(rulesFromState([rule({operator: '>', value: '100'})])).toEqual([{column: 'priority', operator: '>', color: '#fde68a', value: 100}]);
+    expect(rulesFromState([rule({operator: 'between', value: '1', value2: '9', row: true})])).toEqual([{column: 'priority', operator: 'between', color: '#fde68a', value: 1, value2: 9, row: true}]);
+    expect(rulesFromState([rule({operator: 'contains', value: 'open'}), rule({operator: 'is_empty'})]).map((r) => r.value)).toEqual(['open', undefined]);
+    for (const incomplete of [rule({column: ''}), rule({color: ''}), rule({value: ''}), rule({value: 'abc'}), rule({operator: 'between', value: '1', value2: ''}), rule({operator: 'contains', value: ' '})]) {
+      expect(rulesFromState([incomplete])).toEqual([]);
+    }
+  });
+
+  it('knows which operators take a value, and a second one', () => {
+    expect(ruleNeeds('>')).toEqual({value: true, value2: false});
+    expect(ruleNeeds('between')).toEqual({value: true, value2: true});
+    expect(ruleNeeds('is_empty')).toEqual({value: false, value2: false});
+  });
+
+  it('offers the columns the table shows: its own, or for a summary the grouping column and the measure', () => {
+    const ds = {columns: [{name: 'technician'}, {name: 'priority'}]};
+    expect(ruleColumns({aggFunction: ''}, ds)).toEqual(['technician', 'priority']);
+    expect(ruleColumns({aggFunction: 'sum', aggValue: 'priority', groupBy: 'technician'}, ds)).toEqual(['technician', 'sum_priority']);
+    expect(ruleColumns({aggFunction: 'count', groupBy: ''}, ds)).toEqual(['count']);
+  });
+
+  it('round-trips through the display form, keeping zero and text values', () => {
+    const display = {name: 't', datasources: ['o'], chart_type: 'table', options: {conditional_formatting: [
+      {column: 'priority', operator: '>=', value: 0, color: '#ffcc00'}, {column: 'status', operator: 'contains', value: 'open', color: '#00ff00', row: true}]}};
+    const state = stateFromDisplay(display);
+    expect(state.rules).toEqual([{column: 'priority', operator: '>=', value: '0', value2: '', color: '#ffcc00', row: false},
+      {column: 'status', operator: 'contains', value: 'open', value2: '', color: '#00ff00', row: true}]);
+    expect(displayFromState(state).options).toEqual(display.options);
+    expect(optionsFromState(optionsToState(undefined))).toEqual({});
   });
 });

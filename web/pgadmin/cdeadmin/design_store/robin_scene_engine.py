@@ -1179,6 +1179,25 @@ def _compile_bi_scene_widgets(
         vis_type = (q.get('visualization') or {}).get('type') or 'bar'
         rows = q.get('preview_rows') or []
         views = [{'id': 'question_main', 'profile': f'chart.{vis_type}@1', 'title': q.get('name') or 'Question'}]
+        if vis_type in ('table', 'pivot'):
+            # A table is a grid of all its columns, not a two-column chart card: the columns are the question's dimensions then its measures.
+            sb = ((q.get('query') or {}).get('sbsql')) or {}
+            headers = [str(c.get('alias') or (c.get('column') or ['?'])[-1]) for c in sb.get('columns') or []] + \
+                      [str(m.get('alias') or 'value') for m in sb.get('measures') or []]
+            width = max(len(r) for r in rows) if rows else 0
+            headers = (headers + [f'column {i + 1}' for i in range(len(headers), width)])[:max(width, len(headers))]
+            return 'question_main', views, [{
+                'id': 'bi-question-card',
+                'widget_kind': 'data_grid',
+                'title': q.get('name') or 'BI Question',
+                'headers': headers,
+                'rows': rows[:24],
+                'settings': dict((q.get('visualization') or {}).get('settings') or {}),
+                'x': 48.0,
+                'y': 48.0,
+                'width': 880.0,
+                'height': 500.0,
+            }]
         widgets = [{
             'id': 'bi-question-card',
             'widget_kind': 'bi_card',
