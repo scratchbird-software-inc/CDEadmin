@@ -129,7 +129,7 @@ describe('BI job displays', () => {
     const d = displayFromState({name: ' Orders ', title: '', chartType: 'bar', datasource: 'orders', x: 'status', y: ''});
     expect(d).toEqual({id: undefined, name: 'Orders', title: 'Orders', chart_type: 'bar', datasources: ['orders'], mapping: {x: 'status'}});
     const back = stateFromDisplay({id: 'i', name: 'Orders', title: 'T', chart_type: 'line', datasources: ['orders'], mapping: {x: 'a', y: 'b'}});
-    expect(back).toEqual({id: 'i', name: 'Orders', title: 'T', chartType: 'line', datasource: 'orders', x: 'a', y: 'b', click: 'cross_filter', groupBy: '', aggFunction: '', aggValue: '', sort: 'none', topN: '', showValues: true, color: '', decimals: '', prefix: '', suffix: '', compact: false, percent: false, yMin: '', yMax: '', goalValue: '', goalLabel: '', xTitle: '', yTitle: '', rules: []});
+    expect(back).toEqual({id: 'i', name: 'Orders', title: 'T', chartType: 'line', datasource: 'orders', x: 'a', y: 'b', click: 'cross_filter', groupBy: '', seriesBy: '', aggFunction: '', aggValue: '', sort: 'none', topN: '', showValues: true, color: '', decimals: '', prefix: '', suffix: '', compact: false, percent: false, yMin: '', yMax: '', goalValue: '', goalLabel: '', stack: 'stacked', legend: true, xTitle: '', yTitle: '', rules: []});
     expect(stateFromDisplay(null, 'first').datasource).toBe('first');
   });
 
@@ -488,5 +488,17 @@ describe('BI scale and goal form', () => {
     const o = {y_min: 0, y_max: 100, goal: {value: 75, label: 'Target'}};
     expect(optionsFromState(optionsToState(o))).toEqual(o);
     expect(optionsFromState({...optionsToState({}), yMin: 'x', goalValue: ' '})).toEqual({});
+  });
+});
+
+describe('BI series form', () => {
+  const {displayFromState, stateFromDisplay, optionsFromState, optionsToState} = require('sources/cdeadmin_ui/modules/bi_jobs/jobModel');
+  it('sends the series column only with a grouping, and keeps non-default stack and legend only', () => {
+    const base = stateFromDisplay({name: 'd', datasources: ['o'], chart_type: 'bar', aggregate: {group_by: 'tech', series_by: 'status', function: 'count'}, options: {stack: 'grouped', legend: false}});
+    expect(base.seriesBy).toBe('status');
+    expect(displayFromState(base).aggregate).toEqual({group_by: 'tech', series_by: 'status', function: 'count'});
+    expect(displayFromState(base).options).toEqual({stack: 'grouped', legend: false});
+    expect(displayFromState({...base, groupBy: ''}).aggregate.series_by).toBeUndefined();
+    expect(optionsFromState(optionsToState({}))).toEqual({});
   });
 });

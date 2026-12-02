@@ -161,8 +161,12 @@ def _chart_to_display(chart: Mapping, source: Mapping, taken: set, report: _Repo
             report.add('chart', label, f'metric column {function[1]} is not a column of the datasource; grouping not imported')
         else:
             display['aggregate'] = {'group_by': groups[0], 'function': function[0], **({'value': function[1]} if function[1] else {})}
-        if len(groups) > 1:
-            report.add('chart', label, f'additional group-by columns not imported: {", ".join(groups[1:4])}')
+        rest = groups[1:]
+        if rest and display['chart_type'] in ('bar', 'line', 'area') and display.get('aggregate') and rest[0] in columns:
+            display['aggregate']['series_by'] = rest[0]                  # the second group-by splits each category into series
+            rest = rest[1:]
+        if rest:
+            report.add('chart', label, f'additional group-by columns not imported: {", ".join(rest[:3])}')
         if len(metrics) > 1:
             report.add('chart', label, f'{len(metrics) - 1} additional metric(s) not imported')
     if params.get('adhoc_filters') or params.get('where') or params.get('having'):
@@ -170,7 +174,7 @@ def _chart_to_display(chart: Mapping, source: Mapping, taken: set, report: _Repo
     metric = metrics[0] if metrics else None
     metric_label = metric if isinstance(metric, str) else (metric or {}).get('label') if isinstance(metric, Mapping) else None
     options, option_notes, used = superset_options(params, display['chart_type'], (display.get('aggregate') or {}).get('group_by'), metric_label,
-                                                 measure_name(display.get('aggregate')))
+                                                 measure_name(display.get('aggregate')), bool((display.get('aggregate') or {}).get('series_by')))
     for note in option_notes:
         report.add('chart', label, note)
     if options.get('sort', '').startswith('value') and display.get('aggregate') and display.get('row_limit'):

@@ -194,3 +194,41 @@ describe('BI chart scale and goal', () => {
     expect(heights({y_min: 10}).h[0]).toBe(4);              // the smallest bar is at the floor
   });
 });
+
+describe('BI chart series', () => {
+  const SERIES = {names: ['open', 'closed'], categories: ['Ada', 'Grace'], values: [[3, 1], [1, 3]], additive: true};
+  const draw = (chartType, settings, extra = {}) => {
+    const scene = sceneWith(chartType, [['Ada', 4], ['Grace', 4]]);
+    const w = scene.loaded_tiles['0:0'].widgets.find((x) => x.chart_type) || scene.loaded_tiles['0:0'].widgets[0];
+    w.settings = {series: SERIES, ...settings};
+    return render(<RobinTiledCanvas scene={scene} loadedTiles={scene.loaded_tiles} onRequestTiles={() => {}} onSelectMark={() => {}} {...extra} />);
+  };
+  const rects = (c, label) => [...c.querySelectorAll(`[data-mark-label="${label}"] rect`)].map((r) => Number(r.getAttribute('height')));
+  it('stacks the series of a category into one bar with a legend', () => {
+    const {container} = draw('bar', {});
+    const [a, b] = rects(container, 'Ada');
+    expect(a / b).toBeCloseTo(3, 1);
+    expect([...container.querySelectorAll('[data-legend]')].map((g) => g.getAttribute('data-legend'))).toEqual(['open', 'closed']);
+  });
+  it('stacks to 100% so both categories are equally tall', () => {
+    const {container} = draw('bar', {stack: 'percent'});
+    const total = (l) => rects(container, l).reduce((t, h) => t + h, 0);
+    expect(total('Ada')).toBeCloseTo(total('Grace'), 3);
+  });
+  it('places series side by side when grouped, and hides the legend when told', () => {
+    const {container} = draw('bar', {stack: 'grouped', legend: false});
+    const xs = [...container.querySelectorAll('[data-mark-label="Ada"] rect')].map((r) => Number(r.getAttribute('x')));
+    expect(xs[1]).toBeGreaterThan(xs[0]);
+    expect(container.querySelectorAll('[data-legend]').length).toBe(0);
+  });
+  it('draws one line per series and keeps rows clickable by category', () => {
+    const picked = [];
+    const {container} = draw('line', {}, {onSelectMark: (m) => picked.push(m)});
+    expect(container.querySelectorAll('path[stroke]').length).toBeGreaterThanOrEqual(2);
+    fireEvent.click(container.querySelector('[data-mark-label="Grace"]'));
+    expect(picked[0]).toMatchObject({label: 'Grace', value: 4});
+  });
+  it('draws a pie from the totals as before', () => {
+    expect(draw('pie', {}).container.querySelectorAll('[data-legend]').length).toBe(0);
+  });
+});

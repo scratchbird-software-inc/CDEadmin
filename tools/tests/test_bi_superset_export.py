@@ -160,3 +160,14 @@ def test_table_rules_round_trip_and_a_text_rule_is_named():
     plan = plan_import(read_bundle(data), '20:main')
     back = next(d for d in plan['displays'] if d['title'] == 'All orders')
     assert back['options']['conditional_formatting'] == RULES[:2] and not any('conditional_formatting' in r['message'] for r in plan['report'])
+
+
+def test_a_series_split_round_trips_with_its_stack_and_legend():
+    j = with_options({'stack': 'percent', 'legend': False}, name='All')
+    d = next(x for x in j['displays'] if x['name'] == 'All')
+    d.update(chart_type='bar', aggregate={'group_by': 'technician', 'series_by': 'status', 'function': 'count'})
+    data, _ = export_job(j)
+    chart = next(v for v in files(data).values() if isinstance(v, dict) and v.get('slice_name') == 'All orders')
+    assert chart['params']['x_axis'] == 'technician' and chart['params']['groupby'] == ['status'] and chart['params']['stack'] == 'Expand' and chart['params']['show_legend'] is False
+    back = next(d for d in plan_import(read_bundle(data), '20:main')['displays'] if d['title'] == 'All orders')
+    assert back['aggregate'] == {'group_by': 'technician', 'series_by': 'status', 'function': 'count'} and back['options'] == {'stack': 'percent', 'legend': False}

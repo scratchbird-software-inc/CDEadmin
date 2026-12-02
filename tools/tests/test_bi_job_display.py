@@ -351,3 +351,58 @@ def test_scale_and_goal_are_typed():
                      ({'goal': {'value': 1, 'color': 'red'}}, 'takes a value')):
         with pytest.raises(BIJobError, match=msg):
             opts(**bad)
+
+
+# ---- series --------------------------------------------------------------------------------------------------------------
+SPLIT = {'group_by': 'status', 'series_by': 'tech', 'function': 'sum', 'value': 'qty'}
+SPLIT_COLS = ['status', 'tech', 'sum_qty']
+SPLIT_ROWS = [['open', 'Ada', 3], ['open', 'Grace', 4], ['closed', 'Ada', 5], ['open', 'Ada', 1], ['done', 'Katherine', 2]]
+
+
+def test_a_series_column_needs_a_different_grouping_column():
+    d = normalize_display({'name': 't', 'chart_type': 'bar', 'datasources': ['orders'], 'aggregate': SPLIT}, SOURCES)
+    assert d['aggregate']['series_by'] == 'tech'
+    for bad in ({'series_by': 'tech', 'function': 'count'}, {'group_by': 'tech', 'series_by': 'tech', 'function': 'count'}):
+        with pytest.raises(BIJobError, match='series column'):
+            normalize_display({'name': 't', 'chart_type': 'bar', 'datasources': ['orders'], 'aggregate': bad}, SOURCES)
+
+
+def test_the_split_is_reduced_per_category_and_series_and_stack_options_are_typed():
+    cols, rows = aggregate_rows(SPLIT, ['status', 'tech', 'qty', 'x'][:3], SPLIT_ROWS)
+    assert cols == SPLIT_COLS and rows == [['closed', 'Ada', 5], ['done', 'Katherine', 2], ['open', 'Ada', 4], ['open', 'Grace', 4]]
+    with pytest.raises(BIJobError, match='not in the datasource'):
+        aggregate_rows(dict(SPLIT, series_by='nowhere'), ['status', 'tech', 'qty'], SPLIT_ROWS)
+    assert opts(stack='grouped', legend=False) == {'stack': 'grouped', 'legend': False} and opts(stack='stacked', legend=True) is None
+    with pytest.raises(BIJobError, match='stack must'):
+        opts(stack='wide')
+    with pytest.raises(BIJobError, match='legend must'):
+        opts(legend='no')
+
+
+def split_scene(options=None, function='sum', **more):
+    from pgadmin.cdeadmin.design_store.robin_scene_engine import compile_robin_scene
+    d = normalize_display({'name': 't', 'chart_type': 'bar', 'datasources': ['orders'], 'aggregate': dict(SPLIT, function=function), 'options': options or {}, **more}, SOURCES)
+    cols, rows = aggregate_rows(d['aggregate'], ['status', 'tech', 'qty'], SPLIT_ROWS)
+    scene = compile_robin_scene(viewer_ddn(d, cols, rows), view_id='question_chart')
+    return next(w for t in scene['tiles_by_coord'].values() for w in t.get('widgets', []))
+
+
+def test_the_card_gets_category_totals_as_rows_and_the_series_apart():
+    w = split_scene()
+    assert w['rows'] == [['closed', 5], ['done', 2], ['open', 8]]                         # the totals: marks, sorting and cross filtering work on these
+    s = w['settings']['series']
+    assert s['categories'] == ['closed', 'done', 'open'] and s['additive'] is True and s['cut'] == 0
+    assert s['names'] == ['Ada', 'Grace', 'Katherine'] and s['values'] == [[5, 0, 4], [0, 0, 4], [0, 2, 0]]
+
+
+def test_sorting_and_top_n_apply_to_the_category_totals_and_non_additive_functions_flag_it():
+    w = split_scene({'sort': 'value_desc', 'top_n': 2})
+    assert [r[0] for r in w['rows']] == ['open', 'closed'] and w['settings']['series']['categories'] == ['open', 'closed']
+    assert split_scene(function='avg')['settings']['series']['additive'] is False
+
+
+def test_only_the_largest_series_are_kept_and_the_rest_counted():
+    from pgadmin.cdeadmin.bi_jobs.display import _series_of
+    triples = [['c', f's{i}', i + 1] for i in range(11)]
+    s = _series_of(triples, ['c'], {'function': 'sum'})
+    assert len(s['names']) == 8 and s['names'][0] == 's10' and s['cut'] == 3

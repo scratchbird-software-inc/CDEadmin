@@ -70,7 +70,7 @@ def _params(display: Mapping, datasource: Mapping, report: Report) -> dict:
             if group and chart in ('kpi', 'metric'):
                 report.add('display', name, 'a single-value chart has no grouping in Superset; the grouping was left out')
         else:
-            params.update({'metrics': [metric], **({'x_axis': group} if group else {}), 'groupby': []})
+            params.update({'metrics': [metric], **({'x_axis': group} if group else {}), 'groupby': [agg['series_by']] if agg.get('series_by') else []})
     else:
         mapping = display.get('mapping') or {}
         if chart in ('table', 'pivot'):
@@ -82,10 +82,10 @@ def _params(display: Mapping, datasource: Mapping, report: Report) -> dict:
             report.add('display', name, 'it draws the rows as they are; Superset charts need a grouping and a metric, so it was exported as a table', 'info')
             params.update({'viz_type': 'table', 'query_mode': 'raw', 'all_columns': columns})
     options = display.get('options') or {}
-    if options:
+    if options or agg.get('series_by'):
         first = (params.get('metrics') or [params.get('metric')] or [None])[0]
         written, notes = superset_params(options, 'table' if params.get('viz_type') == 'table' else chart, (first or {}).get('label'),
-                                         agg.get('group_by') or (display.get('mapping') or {}).get('x'), measure_name(agg))
+                                         agg.get('group_by') or (display.get('mapping') or {}).get('x'), measure_name(agg), bool(agg.get('series_by')))
         params.update(written)
         for note in notes:
             report.add('display', name, note)

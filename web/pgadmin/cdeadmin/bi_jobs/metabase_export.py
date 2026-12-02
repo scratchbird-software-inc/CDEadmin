@@ -97,7 +97,7 @@ def _query(display: Mapping, table_path: list, db_name: str, columns: list, repo
             if kind in ('scalar', 'gauge'):
                 report.add('display', name, 'a single-value chart has no grouping in Metabase; the grouping was left out')
             else:
-                query['breakout'] = [col(agg['group_by'])]
+                query['breakout'] = [col(agg['group_by'])] + ([col(agg['series_by'])] if agg.get('series_by') else [])
     elif kind not in ('table', 'pivot'):
         if mapping.get('x') and mapping.get('y') and kind not in ('pie', 'scalar', 'gauge', 'funnel'):
             query['aggregation'] = [['sum', col(mapping['y'])]]
@@ -120,7 +120,7 @@ def _query(display: Mapping, table_path: list, db_name: str, columns: list, repo
             report.add('display', name, 'its sort needs a grouping column and an aggregation, and has none, so it was not exported')
     if options.get('top_n'):
         query['limit'] = int(options['top_n'])              # with the sort above, the limit is the top N
-    settings, notes = metabase_settings(options, (query.get('aggregation') or [[None]])[0][0], measure_name(agg))
+    settings, notes = metabase_settings(options, (query.get('aggregation') or [[None]])[0][0], measure_name(agg), bool(agg.get('series_by')) and kind == 'bar')
     for note in notes:
         report.add('display', name, note)
     return kind, {'type': 'query', 'database': db_name, 'query': query}, settings

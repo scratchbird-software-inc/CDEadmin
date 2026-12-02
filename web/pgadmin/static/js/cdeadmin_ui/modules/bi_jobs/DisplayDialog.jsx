@@ -21,7 +21,7 @@ import {Button} from '../../primitives/Button';
 import {TextField} from '../../primitives/Field';
 import {Checkbox, Select} from '../../primitives/Choice';
 import {Dialog} from '../../overlays/Dialog';
-import {AGGREGATE_FUNCTIONS, CHART_TYPES, CLICK_MODES, RULE_OPERATORS, SORT_CHOICES, displayFromState, newRule, ruleColumns, ruleNeeds, stateFromDisplay} from './jobModel';
+import {AGGREGATE_FUNCTIONS, CHART_TYPES, CLICK_MODES, RULE_OPERATORS, SORT_CHOICES, STACK_CHOICES, displayFromState, newRule, ruleColumns, ruleNeeds, stateFromDisplay} from './jobModel';
 
 export function DisplayDialog({open, job, display, onSave, onClose, busy = false, error = ''}) {
   const datasources = job?.datasources || [];
@@ -65,6 +65,12 @@ export function DisplayDialog({open, job, display, onSave, onClose, busy = false
           <TextField label={gettext('Only the first')} type="number" value={String(s.topN)} onChange={(e) => set('topN', e.target.value)} helperText={gettext('Empty shows them all')} />
           <TextField label={gettext('Colour')} value={s.color} placeholder="#2563eb" onChange={(e) => set('color', e.target.value)} helperText={gettext('Empty uses the palette')} />
         </Box>
+        {hasAxes && s.seriesBy && s.chartType === 'bar' && (
+          <Box sx={{display: 'flex', gap: 1, alignItems: 'flex-end'}}>
+            <Select label={gettext('Series are')} value={s.stack} onChange={(v) => set('stack', v)} options={STACK_CHOICES} />
+            <Checkbox label={gettext('Show the legend')} checked={s.legend} onChange={(on) => set('legend', on)} />
+          </Box>
+        )}
         {hasAxes && (
           <Box sx={{display: 'flex', gap: 1}}>
             <TextField label={gettext('Title under the chart')} value={s.xTitle} inputProps={{maxLength: 80}} onChange={(e) => set('xTitle', e.target.value)} />
@@ -115,10 +121,11 @@ export function DisplayDialog({open, job, display, onSave, onClose, busy = false
         <Select label={gettext('When a mark is clicked on a dashboard')} value={s.click || 'cross_filter'} onChange={(v) => set('click', v)} options={CLICK_MODES} />
         <Box sx={{display: 'flex', gap: 1}}>
           <Select label={gettext('Summarise with')} value={s.aggFunction}
-            onChange={(v) => { set('aggFunction', v); set('x', ''); set('y', ''); if (!v) { set('groupBy', ''); set('aggValue', ''); } }}
+            onChange={(v) => { set('aggFunction', v); set('x', ''); set('y', ''); if (!v) { set('groupBy', ''); set('seriesBy', ''); set('aggValue', ''); } }}
             options={[{value: '', label: gettext('(rows as they are)')}, ...AGGREGATE_FUNCTIONS]} />
           {s.aggFunction && s.aggFunction !== 'count' && <Select label={gettext('Of column')} value={s.aggValue} onChange={(v) => set('aggValue', v)} options={withBlank(columns)} />}
-          {s.aggFunction && <Select label={gettext('Per group of')} value={s.groupBy} onChange={(v) => set('groupBy', v)} options={[{value: '', label: gettext('(one value for all rows)')}, ...columns]} />}
+          {s.aggFunction && <Select label={gettext('Per group of')} value={s.groupBy} onChange={(v) => { set('groupBy', v); if (!v) set('seriesBy', ''); }} options={[{value: '', label: gettext('(one value for all rows)')}, ...columns]} />}
+          {s.aggFunction && s.groupBy && !isTable && ['bar', 'line', 'area'].includes(s.chartType) && <Select label={gettext('Split into series by')} value={s.seriesBy} onChange={(v) => set('seriesBy', v)} options={[{value: '', label: gettext('(no split)')}, ...columns.filter((c) => (c.value ?? c) !== s.groupBy)]} />}
         </Box>
         {!isTable && !s.aggFunction && (
           <Box sx={{display: 'flex', gap: 1}}>

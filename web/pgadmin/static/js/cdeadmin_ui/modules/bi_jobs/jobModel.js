@@ -231,7 +231,7 @@ export function displayFromState(s) {
   return {id: s.id || undefined, name: s.name.trim(), title: (s.title || '').trim() || s.name.trim(), chart_type: s.chartType,
     datasources: s.datasource ? [s.datasource] : [], mapping, ...(s.click && s.click !== 'cross_filter' ? {click: s.click} : {}),
     ...(Object.keys(optionsFromState(s)).length ? {options: optionsFromState(s)} : {}),
-    ...(s.aggFunction ? {aggregate: {...(s.groupBy ? {group_by: s.groupBy} : {}), function: s.aggFunction, ...(s.aggValue && s.aggFunction !== 'count' ? {value: s.aggValue} : {})}} : {})};
+    ...(s.aggFunction ? {aggregate: {...(s.groupBy ? {group_by: s.groupBy} : {}), ...(s.groupBy && s.seriesBy ? {series_by: s.seriesBy} : {}), function: s.aggFunction, ...(s.aggValue && s.aggFunction !== 'count' ? {value: s.aggValue} : {})}} : {})};
 }
 
 export const AGGREGATE_FUNCTIONS = [
@@ -242,7 +242,7 @@ export const AGGREGATE_FUNCTIONS = [
 export function stateFromDisplay(d, firstDatasource = '') {
   return {id: d?.id || '', name: d?.name || '', title: d?.title || '', chartType: d?.chart_type || 'bar',
     datasource: d?.datasources?.[0] || firstDatasource, x: d?.mapping?.x || '', y: d?.mapping?.y || '',
-    click: d?.click || 'cross_filter', ...optionsToState(d?.options), groupBy: d?.aggregate?.group_by || '', aggFunction: d?.aggregate?.function || '', aggValue: d?.aggregate?.value || ''};
+    click: d?.click || 'cross_filter', ...optionsToState(d?.options), groupBy: d?.aggregate?.group_by || '', seriesBy: d?.aggregate?.series_by || '', aggFunction: d?.aggregate?.function || '', aggValue: d?.aggregate?.value || ''};
 }
 
 /** Dashboard dialog state to the API form; filters are the chosen columns. */
@@ -367,6 +367,8 @@ export function optionsFromState(s) {
   if (s.sort && s.sort !== 'none') out.sort = s.sort;
   if (String(s.topN || '').trim() !== '') out.top_n = Number(s.topN);
   if (s.showValues === false) out.show_values = false;
+  if (s.stack && s.stack !== 'stacked') out.stack = s.stack;
+  if (s.legend === false) out.legend = false;
   if ((s.color || '').trim()) out.color = s.color.trim();
   ['yMin', 'yMax'].forEach((k) => {
     if (String(s[k] ?? '').trim() !== '' && !Number.isNaN(Number(s[k]))) out[k === 'yMin' ? 'y_min' : 'y_max'] = Number(s[k]);
@@ -391,7 +393,7 @@ export function optionsFromState(s) {
 export function optionsToState(o) {
   const v = o || {};
   const nf = v.number_format || {};
-  return {sort: v.sort || 'none', topN: v.top_n ?? '', showValues: v.show_values !== false, color: v.color || '', yMin: v.y_min ?? '', yMax: v.y_max ?? '', goalValue: v.goal ? v.goal.value : '', goalLabel: v.goal?.label || '', xTitle: v.x_title || '', yTitle: v.y_title || '', decimals: nf.decimals ?? '',
+  return {sort: v.sort || 'none', topN: v.top_n ?? '', showValues: v.show_values !== false, stack: v.stack || 'stacked', legend: v.legend !== false, color: v.color || '', yMin: v.y_min ?? '', yMax: v.y_max ?? '', goalValue: v.goal ? v.goal.value : '', goalLabel: v.goal?.label || '', xTitle: v.x_title || '', yTitle: v.y_title || '', decimals: nf.decimals ?? '',
     prefix: nf.prefix || '', suffix: nf.suffix || '', compact: !!nf.compact, percent: !!nf.percent,
     rules: (v.conditional_formatting || []).map((r) => ({column: r.column, operator: r.operator, value: String(r.value ?? ''), value2: String(r.value2 ?? ''), color: r.color, row: !!r.row}))};
 }
@@ -418,7 +420,7 @@ export function ruleNeeds(operator) {
 export function ruleColumns(state, datasource) {
   if (state?.aggFunction) {
     const measure = state.aggFunction === 'count' || !state.aggValue ? 'count' : `${state.aggFunction}_${state.aggValue}`;
-    return [...(state.groupBy ? [state.groupBy] : []), measure];
+    return [...(state.groupBy ? [state.groupBy] : []), ...(state.groupBy && state.seriesBy ? [state.seriesBy] : []), measure];
   }
   return (datasource?.columns || []).map((c) => c.name);
 }
@@ -445,6 +447,10 @@ export function rulesFromState(rules) {
   });
   return out;
 }
+
+export const STACK_CHOICES = [
+  {value: 'stacked', label: gettext('Stacked')}, {value: 'grouped', label: gettext('Side by side')}, {value: 'percent', label: gettext('Stacked to 100%')},
+];
 
 export const CLICK_MODES = [
   {value: 'cross_filter', label: gettext('Filter the other cards')}, {value: 'highlight', label: gettext('Only highlight it')},

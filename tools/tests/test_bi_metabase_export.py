@@ -155,3 +155,14 @@ def test_table_rules_round_trip_and_a_between_rule_is_named():
         {'column': 'priority', 'operator': '>=', 'value': 3, 'color': '#ffcc00', 'row': True},
         {'column': 'status', 'operator': 'contains', 'value': 'open', 'color': '#112233'},
         {'column': 'status', 'operator': 'is_empty', 'color': '#445566'}]
+
+
+def test_a_series_split_round_trips_as_a_second_breakout_and_a_stack_type():
+    j = with_options({'stack': 'grouped'}, name='All')
+    d = next(x for x in j['displays'] if x['name'] == 'All')
+    d.update(chart_type='bar', aggregate={'group_by': 'technician', 'series_by': 'status', 'function': 'count'})
+    data, _ = export_job(j)
+    card = next(c for c in by_model(files(data), 'Card') if c['name'] == 'All orders')
+    assert len(card['dataset_query']['query']['breakout']) == 2 and card['visualization_settings']['stackable.stack_type'] is None
+    back = next(d for d in plan_import(read_bundle(data), '20:main')['displays'] if d['title'] == 'All orders')
+    assert back['aggregate'] == {'group_by': 'technician', 'series_by': 'status', 'function': 'count'} and back['options'] == {'stack': 'grouped', 'show_values': False}      # Metabase shows no value labels unless asked

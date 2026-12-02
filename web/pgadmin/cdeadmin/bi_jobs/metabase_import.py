@@ -276,15 +276,19 @@ def _display_for(card: Mapping, query: dict, meta: Meta, label: str, report: Rep
                 out['columns'].append(resolved[1])
         if len(aggs) > 1:
             report.add('question', label, f'{len(aggs) - 1} additional aggregation(s) not imported')
-    if len(breakouts) > 1:
-        report.add('question', label, f'additional grouping columns not imported: {", ".join(breakouts[1:4])}')
+    rest = breakouts[1:]
+    if rest and out.get('aggregate') and out['chart_type'] in ('bar', 'line', 'area') and out['aggregate'].get('group_by'):
+        out['aggregate']['series_by'] = rest[0]                      # the second breakout splits each category into series
+        rest = rest[1:]
+    if rest:
+        report.add('question', label, f'additional grouping columns not imported: {", ".join(rest[:3])}')
     for note in query['notes']:
         report.add('question', label, note)
     if card.get('parameters'):
         report.add('question', label, 'question parameters were not imported')
     settings = card.get('visualization_settings') or {}
     agg_name = out.get('aggregate', {}).get('function')
-    options, option_notes, used = metabase_options(settings, kind, agg_name, measure_name(out.get('aggregate')))
+    options, option_notes, used = metabase_options(settings, kind, agg_name, measure_name(out.get('aggregate')), bool((out.get('aggregate') or {}).get('series_by')))
     sort, sort_note = _sort_of(query.get('order_by') or [], breakouts[0] if breakouts else None, meta)
     for note in option_notes + ([sort_note] if sort_note else []):
         report.add('question', label, note)
@@ -366,7 +370,7 @@ def plan_import(bundle: Mapping, connection_ref: str, existing: Mapping | None =
             report.add('question', label, 'its table was not imported; question not imported', 'skipped')
             continue
         if made.get('aggregate') and any(made['aggregate'].get(k) and made['aggregate'][k] not in {c['name'] for c in source['columns']}
-                                         for k in ('group_by', 'value')):
+                                         for k in ('group_by', 'series_by', 'value')):
             report.add('question', label, 'a column used for grouping is not a column of the datasource; grouping not imported')
             made.pop('aggregate')
         raw = {'name': clean_name(label, 'display', taken_display, NAME, True), 'title': label, 'chart_type': made['chart_type'],

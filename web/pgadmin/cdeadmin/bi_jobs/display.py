@@ -36,6 +36,9 @@ CLICK_MODES = ('cross_filter', 'highlight', 'none')
 SORTS = ('none', 'value_desc', 'value_asc', 'label_asc', 'label_desc')
 MAX_TOP_N = 500
 MAX_RULES = 20
+MAX_SERIES = 8
+MAX_CATEGORIES = 12
+STACKS = ('stacked', 'grouped', 'percent')
 MAX_TITLE = 80
 RULE_OPERATORS = ('>', '>=', '<', '<=', '=', '!=', 'between', 'contains', 'starts_with', 'ends_with', 'is_empty', 'not_empty')
 _NUMERIC_OPS = ('>', '>=', '<', '<=', 'between')
@@ -97,7 +100,7 @@ def normalize_options(raw: Any) -> dict:
     if not isinstance(raw, Mapping):
         raise BIJobError('options must be an object', path='display.options')
     reject_credentials(raw, 'display.options')
-    unknown = sorted(set(raw) - {'sort', 'top_n', 'number_format', 'show_values', 'color', 'conditional_formatting', 'x_title', 'y_title', 'y_min', 'y_max', 'goal'})
+    unknown = sorted(set(raw) - {'sort', 'top_n', 'number_format', 'show_values', 'color', 'conditional_formatting', 'x_title', 'y_title', 'y_min', 'y_max', 'goal', 'stack', 'legend'})
     if unknown:
         raise BIJobError(f'unknown display option: {", ".join(unknown)}', path='display.options')
     out: dict[str, Any] = {}
@@ -130,6 +133,15 @@ def normalize_options(raw: Any) -> dict:
                 raise BIJobError(f'{key} is a line of text of up to {MAX_TITLE} characters', path=f'display.options.{key}')
             if title:
                 out[key] = title
+    if raw.get('stack') not in (None, '', 'stacked'):
+        if raw['stack'] not in STACKS:
+            raise BIJobError(f'stack must be one of {", ".join(STACKS)}', path='display.options.stack')
+        out['stack'] = raw['stack']                             # stacked is the default and is not stored
+    if 'legend' in raw:
+        if not isinstance(raw['legend'], bool):
+            raise BIJobError('legend must be true or false', path='display.options.legend')
+        if raw['legend'] is False:
+            out['legend'] = False
     for key in ('y_min', 'y_max'):
         if raw.get(key) is not None and raw.get(key) != '':
             number = _number_or_none(raw[key])
@@ -297,7 +309,10 @@ def _normalize_aggregate(raw: Any) -> dict:
         raise BIJobError(f'aggregate function must be one of {", ".join(AGGREGATES)}', path='display.aggregate.function')
     if function != 'count' and not value:
         raise BIJobError(f'{function} needs a value column', path='display.aggregate.value')
-    return {**({'group_by': group} if group else {}), 'function': function, **({'value': value} if value else {})}
+    series = str(raw.get('series_by') or '').strip()
+    if series and (not group or series == group):
+        raise BIJobError('a series column needs a different grouping column', path='display.aggregate.series_by')
+    return {**({'group_by': group} if group else {}), **({'series_by': series} if series else {}), 'function': function, **({'value': value} if value else {})}
 
 
 def _reduce(function: str, values: Sequence[Any], counting_rows: bool) -> Any:
@@ -316,7 +331,8 @@ def aggregate_rows(aggregate: Mapping, columns: Sequence[str], rows: Sequence[Se
         return list(columns), [list(r) for r in rows]
     names = list(columns)
     group, function, value = aggregate.get('group_by'), aggregate['function'], aggregate.get('value')
-    for key, column in (('group_by', group), ('value', value)):
+    series = aggregate.get('series_by')
+    for key, column in (('group_by', group), ('series_by', series), ('value', value)):
         if column and column not in names:
             raise BIJobError(f'column {column} is not in the datasource', path=f'display.aggregate.{key}')
     vi = names.index(value) if value else None
@@ -324,6 +340,14 @@ def aggregate_rows(aggregate: Mapping, columns: Sequence[str], rows: Sequence[Se
     if not group:
         return [measure], [[_reduce(function, [r[vi] if vi is not None else 1 for r in rows], vi is None)]]
     gi = names.index(group)
+    if series:
+        si = names.index(series)
+        cells: dict[tuple, list[Any]] = {}
+        for row in rows:
+            cells.setdefault((row[gi], row[si]), []).append(row[vi] if vi is not None else 1)
+        triples = [[g, sr, _reduce(function, values, vi is None)] for (g, sr), values in cells.items()]
+        triples.sort(key=lambda r: (r[0] is None, str(r[0]), r[1] is None, str(r[1])))
+        return [group, series, measure], triples
     groups: dict[Any, list[Any]] = {}
     for row in rows:
         groups.setdefault(row[gi], []).append(row[vi] if vi is not None else 1)
@@ -390,6 +414,33 @@ def display_ddn(display: Mapping, columns: Sequence[str], rows: Sequence[Sequenc
 VIEWER_ROWS = 24
 
 
+def _category_totals(function: str, triples: Sequence[Sequence[Any]]) -> list[list[Any]]:
+    """One row per category: the sum of its series for count and sum, the largest of them for avg, min and max (which do not add up)."""
+    totals: dict[Any, list[float]] = {}
+    for category, _series, value in triples:
+        totals.setdefault(category, []).append(_number(value))
+    out = []
+    for category, values in totals.items():
+        total = sum(values) if function in ('count', 'sum') else max(values)
+        out.append([category, int(total) if float(total).is_integer() else total])
+    return out
+
+
+def _series_of(triples: Sequence[Sequence[Any]], categories: Sequence[Any], aggregate: Mapping) -> dict | None:
+    """The series of a split display for the categories the card shows: ``{names, categories, values[series][category], cut}``."""
+    shown = [str(c) for c in list(categories)[:MAX_CATEGORIES]]
+    by_series: dict[str, dict[str, float]] = {}
+    for category, name, value in triples:
+        by_series.setdefault('' if name is None else str(name), {})[('' if category is None else str(category))] = _number(value)
+    ranked = sorted(by_series, key=lambda n: (-sum(by_series[n].get(c, 0.0) for c in shown), n))
+    kept = ranked[:MAX_SERIES]
+    if not kept or not shown:
+        return None
+    clean = lambda v: int(v) if float(v).is_integer() else v      # noqa: E731
+    return {'names': kept, 'categories': shown, 'values': [[clean(by_series[n].get(c, 0.0)) for c in shown] for n in kept], 'cut': len(ranked) - len(kept),
+            'additive': aggregate['function'] in ('count', 'sum')}
+
+
 def _layout(display: Mapping, shown: Sequence[str], types: Sequence[str]) -> tuple[list[int], list[int], list[int]]:
     """Which columns are dimensions and measures in a display's chart, and in what order the card reads them.
 
@@ -446,6 +497,10 @@ def viewer_ddn(display: Mapping, columns: Sequence[str], rows: Sequence[Sequence
     become the question's dimensions and numeric columns its measures, and the rows are the preview.  The plain chart view of
     ``display_ddn`` is the export form.
     """
+    triples = None
+    if (display.get('aggregate') or {}).get('series_by') and len(columns) == 3:
+        triples = [list(r) for r in rows]                       # (category, series, value): the card is given category totals and the series apart
+        rows, columns = _category_totals(display['aggregate']['function'], triples), [columns[0], columns[2]]
     shown = [c for c in columns if not str(c).startswith('_')]
     keep = [i for i, c in enumerate(columns) if c in shown]
     all_rows = [[r[i] for i in keep] for r in rows]
@@ -465,7 +520,11 @@ def viewer_ddn(display: Mapping, columns: Sequence[str], rows: Sequence[Sequence
     preview = [[(str(r[i]) if i in dim_ix else _cell(r[i], types[i])) if r[i] is not None else ('' if i in dim_ix else 0) for i in order]
                + ([1] if counted else []) for r in data_rows]
     settings = {k: mapping[k] for k in ('x', 'y') if mapping.get(k)}
-    settings.update({k: options[k] for k in ('number_format', 'show_values', 'color', 'x_title', 'y_title', 'y_min', 'y_max', 'goal') if k in options})      # how the card draws
+    settings.update({k: options[k] for k in ('number_format', 'show_values', 'color', 'x_title', 'y_title', 'y_min', 'y_max', 'goal', 'stack', 'legend') if k in options})      # how the card draws
+    if triples is not None:
+        series = _series_of(triples, [r[0] for r in preview], display['aggregate'])
+        if series:
+            settings['series'] = series
     fills = cell_fills(options.get('conditional_formatting') or [], [d['alias'] for d in dims] + [m['alias'] for m in measures], preview)
     if fills:
         settings['cell_fills'] = fills

@@ -566,6 +566,7 @@ function DataGridWidgetSvg({widget, onSelectMark = null, selectedMark = ''}) {
   );
 }
 
+const SERIES_CHART_TYPES = ['bar', 'line', 'area'];
 const AXIS_CHART_TYPES = ['bar', 'row', 'line', 'area', 'combo', 'waterfall', 'scatter'];
 
 /*
@@ -614,11 +615,15 @@ function BiCardWidgetSvg({widget, onSelectMark = null, selectedMark = ''}) {
   const showValues = settings.show_values !== false;
   const picked = chosenColor(settings);                      // one colour for bars, a line and its area; a pie keeps its palette
 
+  const seriesData = settings.series && Array.isArray(settings.series.names) && Array.isArray(settings.series.values) && SERIES_CHART_TYPES.includes(chartType)
+    ? settings.series : null;
+  const legendH = seriesData && settings.legend !== false ? 18 : 0;          // a row of swatches under the title strip
+
   const padX = x + 18;
-  const bodyY = y + 48;
+  const bodyY = y + 48 + legendH;
   const axisTitle = (text) => String(text || '').slice(0, 80);
   const bodyW = Math.max(120, width - 36);
-  const bodyH = Math.max(56, height - 64);
+  const bodyH = Math.max(56, height - 64 - legendH);
 
   const numericPairs = rows
     .map((r, idx) => {
@@ -704,6 +709,108 @@ function BiCardWidgetSvg({widget, onSelectMark = null, selectedMark = ''}) {
         >
           {primary.label}
         </text>
+      </g>
+    );
+  } else if (seriesData && (seriesData.categories || []).length) {
+    // A split display: the same categories drawn once per series, stacked, side by side, as 100% or as one line each.
+    const names = seriesData.names;
+    const cats = seriesData.categories;
+    const vals = seriesData.values;
+    const color = (i) => CHART_COLORS[i % CHART_COLORS.length];
+    const additive = seriesData.additive !== false;
+    const mode = chartType === 'bar' ? (!additive && settings.stack !== 'grouped' ? 'grouped' : settings.stack || 'stacked') : 'lines';
+    const totals = cats.map((_, ci) => (additive ? vals.reduce((t, row) => t + (Number(row[ci]) || 0), 0) : Math.max(0, ...vals.map((row) => Number(row[ci]) || 0))));
+    const chartH = Math.max(48, bodyH - 26);
+    const usable = chartH - 18;
+    const base = bodyY + chartH;
+    const dataMax = mode === 'grouped' || mode === 'lines'
+      ? Math.max(1, ...vals.flat().map((v) => Number(v) || 0))
+      : Math.max(1, ...totals);
+    const slotW = bodyW / Math.max(1, cats.length);
+    const mark = (ci) => ({label: cats[ci], value: totals[ci]});
+    let marks = null;
+    if (mode === 'lines') {
+      const stepX = bodyW / Math.max(1, cats.length - 1);
+      const at = (ci, v) => [padX + (cats.length > 1 ? ci * stepX : bodyW / 2), base - fraction(Number(v) || 0, dataMax) * usable];
+      marks = (
+        <g>
+          {names.map((n, si) => (
+            <path key={`l-${si}`} fill={chartType === 'area' ? color(si) : 'none'} fillOpacity={0.12} stroke={color(si)} strokeWidth={2}
+              d={`M ${cats.map((_, ci) => at(ci, vals[si][ci]).map((n2) => n2.toFixed(1)).join(' ')).join(' L ')}${chartType === 'area' ? ` L ${at(cats.length - 1, 0)[0].toFixed(1)} ${base} L ${at(0, 0)[0].toFixed(1)} ${base} Z` : ''}`} />
+          ))}
+          {cats.map((c, ci) => (
+            <g key={`c-${ci}`} opacity={markOpacity(mark(ci))} {...markProps(mark(ci), ci)}>
+              {names.map((n, si) => {
+                const [px, py] = at(ci, vals[si][ci]);
+                return <circle key={`p-${si}`} cx={px} cy={py} r={3.5} fill={color(si)} />;
+              })}
+            </g>
+          ))}
+        </g>
+      );
+    } else {
+      const grouped = mode === 'grouped';
+      const barW = grouped ? Math.max(4, Math.min(28, (slotW * 0.8) / names.length)) : Math.max(10, Math.min(48, slotW * 0.64));
+      marks = (
+        <g>
+          {cats.map((c, ci) => {
+            let cum = 0;
+            const left = padX + ci * slotW + (slotW - (grouped ? barW * names.length : barW)) / 2;
+            return (
+              <g key={`c-${ci}`} opacity={markOpacity(mark(ci))} {...markProps(mark(ci), ci)}>
+                {names.map((n, si) => {
+                  const v = Math.max(0, Number(vals[si][ci]) || 0);
+                  let lo = 0;
+                  let hi = 0;
+                  if (grouped) {
+                    hi = fraction(v, dataMax);
+                  } else if (mode === 'percent') {
+                    lo = totals[ci] > 0 ? cum / totals[ci] : 0;
+                    hi = totals[ci] > 0 ? (cum + v) / totals[ci] : 0;
+                  } else {
+                    lo = fraction(cum, dataMax);
+                    hi = fraction(cum + v, dataMax);
+                  }
+                  cum += v;
+                  const h = Math.max(0, (hi - lo) * usable);
+                  return h > 0 ? (
+                    <rect key={`s-${si}`} x={left + (grouped ? si * barW : 0)} y={base - hi * usable} width={barW - (grouped ? 1 : 0)} height={h} fill={color(si)}>
+                      <title>{`${n}: ${v}`}</title>
+                    </rect>
+                  ) : null;
+                })}
+                {showValues && !grouped && (
+                  <text x={left + barW / 2} y={base - (mode === 'percent' ? usable : fraction(totals[ci], dataMax) * usable) - 4} textAnchor="middle" fontSize={9.5} fontWeight={600} fill="#334155">
+                    {mode === 'percent' ? '100%' : fmt.short(totals[ci])}
+                  </text>
+                )}
+              </g>
+            );
+          })}
+        </g>
+      );
+    }
+    let legendX = padX;
+    content = (
+      <g>
+        <line x1={padX} y1={base} x2={padX + bodyW} y2={base} stroke="#cbd5e1" strokeWidth={1} />
+        {mode !== 'percent' && goalLine(base, usable, dataMax, fmt.full(goal ? goal.value : 0))}
+        {marks}
+        {cats.map((c, ci) => (
+          <text key={`t-${ci}`} x={padX + (mode === 'lines' && cats.length > 1 ? ci * (bodyW / (cats.length - 1)) : ci * slotW + slotW / 2)} y={base + 14} textAnchor="middle" fontSize={9.5} fill="#64748b">
+            {c.slice(0, 10)}
+          </text>
+        ))}
+        {legendH > 0 && names.map((n, si) => {
+          const lx = legendX;
+          legendX += Math.min(n.length, 18) * 6 + 26;
+          return (
+            <g key={`g-${si}`} data-legend={n}>
+              <rect x={lx} y={y + 44} width={9} height={9} rx={2} fill={color(si)} />
+              <text x={lx + 13} y={y + 52} fontSize={10} fill="#334155">{n.slice(0, 18)}</text>
+            </g>
+          );
+        })}
       </g>
     );
   } else if (

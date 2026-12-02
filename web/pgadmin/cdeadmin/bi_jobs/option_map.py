@@ -146,7 +146,8 @@ def superset_rule_entries(rules: list, names: Mapping[str, str]) -> tuple[list[d
     return out, notes
 
 
-def superset_options(params: Mapping, chart: str, category: str | None, metric_label: str | None, measure: str | None = None) -> tuple[dict, list[str], set]:
+def superset_options(params: Mapping, chart: str, category: str | None, metric_label: str | None, measure: str | None = None,
+                     split: bool = False) -> tuple[dict, list[str], set]:
     """Options from a Superset chart's ``params``: ``(options, notes, keys used)``.  ``category`` is the grouping column of the display."""
     options: dict[str, Any] = {}
     notes: list[str] = []
@@ -156,6 +157,15 @@ def superset_options(params: Mapping, chart: str, category: str | None, metric_l
             used.add(name) if name in params else None
             if isinstance(params.get(name), str) and params[name].strip():
                 options[key] = params[name].strip()[:MAX_TITLE]
+    if split and chart in ('bar', 'line', 'area'):
+        stack = params.get('stack', params.get('bar_stacked'))
+        used |= {k for k in ('stack', 'bar_stacked', 'show_legend') if k in params}
+        if chart == 'bar':
+            kind = 'percent' if stack == 'Expand' else 'stacked' if stack in (True, 'Stack', 'Stream') else 'grouped'
+            if kind != 'stacked':
+                options['stack'] = kind
+        if params.get('show_legend') is False:
+            options['legend'] = False
     bounds = params.get('y_axis_bounds')
     if chart in _AXIS_CHARTS and isinstance(bounds, (list, tuple)) and len(bounds) == 2:
         used.add('y_axis_bounds')
@@ -199,7 +209,8 @@ def superset_options(params: Mapping, chart: str, category: str | None, metric_l
     return options, notes, used
 
 
-def superset_params(options: Mapping, chart: str, metric_label: str | None, category: str | None, measure: str | None = None) -> tuple[dict, list[str]]:
+def superset_params(options: Mapping, chart: str, metric_label: str | None, category: str | None, measure: str | None = None,
+                    split: bool = False) -> tuple[dict, list[str]]:
     """Chart ``params`` for a display's options, and a note for each option a Superset chart cannot hold."""
     params: dict[str, Any] = {}
     notes: list[str] = []
@@ -240,6 +251,11 @@ def superset_params(options: Mapping, chart: str, metric_label: str | None, cate
                 params[name] = options[key]
         if 'y_min' in options or 'y_max' in options:
             params['y_axis_bounds'] = [options.get('y_min'), options.get('y_max')]
+    if split and chart in ('bar', 'line', 'area'):
+        if chart == 'bar':
+            params['stack'] = {'stacked': 'Stack', 'percent': 'Expand'}.get(options.get('stack', 'stacked'))
+        if options.get('legend') is False:
+            params['show_legend'] = False
     if options.get('goal'):
         notes.append('a goal line is an annotation layer in Superset and was not exported')
     if options.get('color'):
@@ -306,7 +322,8 @@ def metabase_rule_entries(rules: list, names: Mapping[str, str]) -> tuple[list[d
     return out, notes
 
 
-def metabase_options(settings: Mapping, display: str, agg_name: str | None, measure: str | None = None) -> tuple[dict, list[str], set]:
+def metabase_options(settings: Mapping, display: str, agg_name: str | None, measure: str | None = None,
+                     split: bool = False) -> tuple[dict, list[str], set]:
     """Options from a Metabase question's ``visualization_settings``: ``(options, notes, keys used)``."""
     options: dict[str, Any] = {}
     notes: list[str] = []
@@ -322,6 +339,12 @@ def metabase_options(settings: Mapping, display: str, agg_name: str | None, meas
             used.add(name) if name in settings else None
             if isinstance(settings.get(name), str) and settings[name].strip():
                 options[key] = settings[name].strip()[:MAX_TITLE]
+    if split and display == 'bar':
+        if 'stackable.stack_type' in settings:
+            used.add('stackable.stack_type')
+            kind = {'stacked': 'stacked', 'normalized': 'percent', None: 'grouped'}.get(settings['stackable.stack_type'])
+            if kind and kind != 'stacked':
+                options['stack'] = kind
     if display in _AXIS_CHARTS:
         for key, name in (('y_min', 'graph.y_axis.min'), ('y_max', 'graph.y_axis.max')):
             value = settings.get(name)
@@ -380,7 +403,7 @@ def metabase_options(settings: Mapping, display: str, agg_name: str | None, meas
     return options, notes, used
 
 
-def metabase_settings(options: Mapping, agg_name: str | None, measure: str | None = None) -> tuple[dict, list[str]]:
+def metabase_settings(options: Mapping, agg_name: str | None, measure: str | None = None, split: bool = False) -> tuple[dict, list[str]]:
     """``visualization_settings`` for a display's options, and a note for each option a Metabase question cannot hold in them."""
     settings: dict[str, Any] = {}
     notes: list[str] = []
@@ -392,6 +415,10 @@ def metabase_settings(options: Mapping, agg_name: str | None, measure: str | Non
     for key, name in (('x_title', 'graph.x_axis.title_text'), ('y_title', 'graph.y_axis.title_text')):
         if options.get(key):
             settings[name] = options[key]
+    if split:
+        settings['stackable.stack_type'] = {'stacked': 'stacked', 'percent': 'normalized', 'grouped': None}[options.get('stack', 'stacked')]
+        if options.get('legend') is False:
+            notes.append('hiding the legend is not carried to Metabase')
     if 'y_min' in options or 'y_max' in options:
         settings['graph.y_axis.auto_range'] = False
         if 'y_min' in options:
