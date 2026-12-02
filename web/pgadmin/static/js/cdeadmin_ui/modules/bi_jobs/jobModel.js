@@ -368,6 +368,12 @@ export function optionsFromState(s) {
   if (String(s.topN || '').trim() !== '') out.top_n = Number(s.topN);
   if (s.showValues === false) out.show_values = false;
   if ((s.color || '').trim()) out.color = s.color.trim();
+  ['yMin', 'yMax'].forEach((k) => {
+    if (String(s[k] ?? '').trim() !== '' && !Number.isNaN(Number(s[k]))) out[k === 'yMin' ? 'y_min' : 'y_max'] = Number(s[k]);
+  });
+  if (String(s.goalValue ?? '').trim() !== '' && !Number.isNaN(Number(s.goalValue))) {
+    out.goal = {value: Number(s.goalValue), ...((s.goalLabel || '').trim() ? {label: s.goalLabel.trim()} : {})};
+  }
   if ((s.xTitle || '').trim()) out.x_title = s.xTitle.trim();
   if ((s.yTitle || '').trim()) out.y_title = s.yTitle.trim();
   const nf = {};
@@ -385,7 +391,7 @@ export function optionsFromState(s) {
 export function optionsToState(o) {
   const v = o || {};
   const nf = v.number_format || {};
-  return {sort: v.sort || 'none', topN: v.top_n ?? '', showValues: v.show_values !== false, color: v.color || '', xTitle: v.x_title || '', yTitle: v.y_title || '', decimals: nf.decimals ?? '',
+  return {sort: v.sort || 'none', topN: v.top_n ?? '', showValues: v.show_values !== false, color: v.color || '', yMin: v.y_min ?? '', yMax: v.y_max ?? '', goalValue: v.goal ? v.goal.value : '', goalLabel: v.goal?.label || '', xTitle: v.x_title || '', yTitle: v.y_title || '', decimals: nf.decimals ?? '',
     prefix: nf.prefix || '', suffix: nf.suffix || '', compact: !!nf.compact, percent: !!nf.percent,
     rules: (v.conditional_formatting || []).map((r) => ({column: r.column, operator: r.operator, value: String(r.value ?? ''), value2: String(r.value2 ?? ''), color: r.color, row: !!r.row}))};
 }

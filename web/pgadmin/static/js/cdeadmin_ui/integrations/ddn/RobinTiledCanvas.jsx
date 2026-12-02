@@ -637,6 +637,24 @@ function BiCardWidgetSvg({widget, onSelectMark = null, selectedMark = ''}) {
     })
     .slice(0, 12);
 
+  // The value scale: a chosen minimum (default 0) and maximum (default the largest value); a goal is a dashed line on the same scale.
+  const yMin = Number.isFinite(settings.y_min) ? settings.y_min : 0;
+  const yMax = Number.isFinite(settings.y_max) ? settings.y_max : null;
+  const fraction = (v, dataMax) => {
+    const span = (yMax ?? dataMax) - yMin;
+    return span > 0 ? Math.min(1, Math.max(0, (v - yMin) / span)) : 0;
+  };
+  const goal = settings.goal && Number.isFinite(settings.goal.value) ? settings.goal : null;
+  const goalLine = (baseY, usable, dataMax, label) => {
+    if (!goal) return null;
+    const gy = baseY - fraction(goal.value, dataMax) * usable;
+    return (
+      <g data-goal="true">
+        <line x1={padX} y1={gy} x2={padX + bodyW} y2={gy} stroke="#dc2626" strokeWidth={1.2} strokeDasharray="5 4" />
+        <text x={padX + bodyW} y={gy - 3} textAnchor="end" fontSize={9.5} fill="#b91c1c">{String(goal.label || label).slice(0, 40)}</text>
+      </g>
+    );
+  };
   const maxVal = Math.max(
     1,
     ...numericPairs.map((p) => Math.abs(p.value))
@@ -696,7 +714,7 @@ function BiCardWidgetSvg({widget, onSelectMark = null, selectedMark = ''}) {
     const stepX = bodyW / Math.max(1, numericPairs.length - 1);
     const pts = numericPairs.map((p, idx) => ({
       px: padX + idx * stepX,
-      py: bodyY + chartH - (Math.max(0, p.value) / maxVal) * (chartH - 16),
+      py: bodyY + chartH - fraction(p.value, maxVal) * (chartH - 16),
       ...p,
     }));
     const linePath = `M ${pts.map((p) => `${p.px.toFixed(1)} ${p.py.toFixed(1)}`).join(' L ')}`;
@@ -711,6 +729,7 @@ function BiCardWidgetSvg({widget, onSelectMark = null, selectedMark = ''}) {
           stroke="#cbd5e1"
           strokeWidth={1}
         />
+        {goalLine(bodyY + chartH, chartH - 16, maxVal, fmt.full(goal ? goal.value : 0))}
         {chartType === 'area' && (
           <path d={areaPath} fill={picked || '#3b82f6'} fillOpacity={0.16} />
         )}
@@ -854,8 +873,9 @@ function BiCardWidgetSvg({widget, onSelectMark = null, selectedMark = ''}) {
           stroke="#cbd5e1"
           strokeWidth={1}
         />
+        {goalLine(bodyY + chartH, chartH - 18, localMax, fmt.full(goal ? goal.value : 0))}
         {bars.map((b, idx) => {
-          const bh = Math.max(4, (Math.max(0, b.value) / localMax) * (chartH - 18));
+          const bh = Math.max(4, fraction(b.value, localMax) * (chartH - 18));
           const bx = padX + idx * slotW + (slotW - barW) / 2;
           const by = bodyY + chartH - bh;
           return (

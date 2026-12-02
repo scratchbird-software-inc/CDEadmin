@@ -185,3 +185,16 @@ def test_axis_titles_in_and_out_of_both_tools():
     assert o == {'x_title': 'Tech', 'y_title': 'Orders', 'show_values': False} and 'graph.y_axis.title_text' in used
     s, _ = m.metabase_settings({'x_title': 'Tech', 'y_title': 'Orders'}, 'count')
     assert s['graph.x_axis.title_text'] == 'Tech' and s['graph.y_axis.title_text'] == 'Orders'
+
+
+def test_scale_and_goal_in_and_out_of_both_tools():
+    o, _, used = m.superset_options({'y_axis_bounds': [0, 100]}, 'bar', 'x', 'y')
+    assert o['y_min'] == 0 and o['y_max'] == 100 and 'y_axis_bounds' in used
+    assert m.superset_options({'y_axis_bounds': [None, 50]}, 'bar', 'x', 'y')[0]['y_max'] == 50
+    p, n = m.superset_params({'y_min': 5, 'goal': {'value': 9}}, 'bar', 'y', 'x')
+    assert p['y_axis_bounds'] == [5, None] and any('goal line' in x for x in n)
+    s, _ = m.metabase_settings({'y_min': 0, 'y_max': 10, 'goal': {'value': 7, 'label': 'T'}}, 'count')
+    assert (s['graph.y_axis.auto_range'], s['graph.y_axis.min'], s['graph.y_axis.max'], s['graph.goal_value'], s['graph.goal_label']) == (False, 0, 10, 7, 'T')
+    o, _, used = m.metabase_options(s, 'bar', 'count')
+    assert (o['y_min'], o['y_max'], o['goal']) == (0, 10, {'value': 7, 'label': 'T'}) and 'graph.goal_value' in used
+    assert 'y_min' not in m.metabase_options({'graph.y_axis.min': 3}, 'bar', 'count')[0]       # a bound is only taken when the range is manual

@@ -99,7 +99,7 @@ def format_to_d3(nf: Mapping | None) -> tuple[str | None, list[str]]:
 
 
 # ---- Superset --------------------------------------------------------------------------------------------------------------
-SUPERSET_OPTION_KEYS = ('show_value', 'y_axis_format', 'number_format', 'x_axis_sort', 'x_axis_sort_asc', 'conditional_formatting', 'x_axis_title', 'y_axis_title')
+SUPERSET_OPTION_KEYS = ('show_value', 'y_axis_format', 'number_format', 'x_axis_sort', 'x_axis_sort_asc', 'conditional_formatting', 'x_axis_title', 'y_axis_title', 'y_axis_bounds')
 
 
 def superset_rules(entries: Any, names: Mapping[str, str]) -> tuple[list[dict], list[str]]:
@@ -156,6 +156,14 @@ def superset_options(params: Mapping, chart: str, category: str | None, metric_l
             used.add(name) if name in params else None
             if isinstance(params.get(name), str) and params[name].strip():
                 options[key] = params[name].strip()[:MAX_TITLE]
+    bounds = params.get('y_axis_bounds')
+    if chart in _AXIS_CHARTS and isinstance(bounds, (list, tuple)) and len(bounds) == 2:
+        used.add('y_axis_bounds')
+        low, high = (b if isinstance(b, (int, float)) and not isinstance(b, bool) else None for b in bounds)
+        if low is not None:
+            options['y_min'] = low
+        if high is not None and (low is None or high > low):
+            options['y_max'] = high
     if params.get('conditional_formatting') and chart in ('table', 'pivot'):
         used.add('conditional_formatting')
         rules, rule_notes = superset_rules(params['conditional_formatting'], {metric_label: measure} if metric_label and measure else {})
@@ -230,6 +238,10 @@ def superset_params(options: Mapping, chart: str, metric_label: str | None, cate
         for key, name in (('x_title', 'x_axis_title'), ('y_title', 'y_axis_title')):
             if options.get(key):
                 params[name] = options[key]
+        if 'y_min' in options or 'y_max' in options:
+            params['y_axis_bounds'] = [options.get('y_min'), options.get('y_max')]
+    if options.get('goal'):
+        notes.append('a goal line is an annotation layer in Superset and was not exported')
     if options.get('color'):
         notes.append('a single colour for the chart cannot be written (Superset charts use named colour schemes)')
     if options.get('show_values') is False and chart not in ('bar', 'line', 'area', 'scatter'):
@@ -310,6 +322,22 @@ def metabase_options(settings: Mapping, display: str, agg_name: str | None, meas
             used.add(name) if name in settings else None
             if isinstance(settings.get(name), str) and settings[name].strip():
                 options[key] = settings[name].strip()[:MAX_TITLE]
+    if display in _AXIS_CHARTS:
+        for key, name in (('y_min', 'graph.y_axis.min'), ('y_max', 'graph.y_axis.max')):
+            value = settings.get(name)
+            if name in settings:
+                used.add(name)
+            if isinstance(value, (int, float)) and not isinstance(value, bool) and settings.get('graph.y_axis.auto_range') is False:
+                options[key] = value
+        if 'graph.y_axis.auto_range' in settings:
+            used.add('graph.y_axis.auto_range')
+        if 'y_min' in options and 'y_max' in options and options['y_min'] >= options['y_max']:
+            del options['y_max']
+        if settings.get('graph.show_goal') and isinstance(settings.get('graph.goal_value'), (int, float)):
+            options['goal'] = {'value': settings['graph.goal_value']}
+            if isinstance(settings.get('graph.goal_label'), str) and settings['graph.goal_label'].strip():
+                options['goal']['label'] = settings['graph.goal_label'].strip()[:MAX_TITLE]
+        used |= {k for k in ('graph.show_goal', 'graph.goal_value', 'graph.goal_label') if k in settings}
     if display in ('bar', 'row', 'line', 'area', 'combo', 'waterfall', 'scatter'):
         used.add('graph.show_values')
         options['show_values'] = bool(settings.get('graph.show_values'))      # Metabase shows no value labels unless asked
@@ -364,6 +392,17 @@ def metabase_settings(options: Mapping, agg_name: str | None, measure: str | Non
     for key, name in (('x_title', 'graph.x_axis.title_text'), ('y_title', 'graph.y_axis.title_text')):
         if options.get(key):
             settings[name] = options[key]
+    if 'y_min' in options or 'y_max' in options:
+        settings['graph.y_axis.auto_range'] = False
+        if 'y_min' in options:
+            settings['graph.y_axis.min'] = options['y_min']
+        if 'y_max' in options:
+            settings['graph.y_axis.max'] = options['y_max']
+    if options.get('goal'):
+        settings['graph.show_goal'] = True
+        settings['graph.goal_value'] = options['goal']['value']
+        if options['goal'].get('label'):
+            settings['graph.goal_label'] = options['goal']['label']
     if 'show_values' in options:
         settings['graph.show_values'] = bool(options['show_values'])
     if options.get('color') and agg_name:

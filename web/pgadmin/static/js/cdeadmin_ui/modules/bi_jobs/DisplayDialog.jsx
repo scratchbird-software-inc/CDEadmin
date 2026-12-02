@@ -71,6 +71,14 @@ export function DisplayDialog({open, job, display, onSave, onClose, busy = false
             <TextField label={gettext('Title beside the chart')} value={s.yTitle} inputProps={{maxLength: 80}} onChange={(e) => set('yTitle', e.target.value)} />
           </Box>
         )}
+        {hasAxes && (
+          <Box sx={{display: 'flex', gap: 1}}>
+            <TextField label={gettext('Lowest value shown')} type="number" value={String(s.yMin)} onChange={(e) => set('yMin', e.target.value)} helperText={gettext('Empty starts at 0')} />
+            <TextField label={gettext('Highest value shown')} type="number" value={String(s.yMax)} onChange={(e) => set('yMax', e.target.value)} helperText={gettext('Empty fits the data')} />
+            <TextField label={gettext('Goal line at')} type="number" value={String(s.goalValue)} onChange={(e) => set('goalValue', e.target.value)} />
+            <TextField label={gettext('Goal label')} value={s.goalLabel} inputProps={{maxLength: 80}} onChange={(e) => set('goalLabel', e.target.value)} />
+          </Box>
+        )}
         <Box sx={{display: 'flex', gap: 1, alignItems: 'flex-end'}}>
           <TextField label={gettext('Decimals')} type="number" value={String(s.decimals)} onChange={(e) => set('decimals', e.target.value)} helperText={gettext('Empty chooses')} />
           <TextField label={gettext('Before the number')} value={s.prefix} onChange={(e) => set('prefix', e.target.value)} />

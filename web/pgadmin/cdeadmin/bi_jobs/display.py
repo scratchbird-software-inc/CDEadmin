@@ -97,7 +97,7 @@ def normalize_options(raw: Any) -> dict:
     if not isinstance(raw, Mapping):
         raise BIJobError('options must be an object', path='display.options')
     reject_credentials(raw, 'display.options')
-    unknown = sorted(set(raw) - {'sort', 'top_n', 'number_format', 'show_values', 'color', 'conditional_formatting', 'x_title', 'y_title'})
+    unknown = sorted(set(raw) - {'sort', 'top_n', 'number_format', 'show_values', 'color', 'conditional_formatting', 'x_title', 'y_title', 'y_min', 'y_max', 'goal'})
     if unknown:
         raise BIJobError(f'unknown display option: {", ".join(unknown)}', path='display.options')
     out: dict[str, Any] = {}
@@ -130,6 +130,23 @@ def normalize_options(raw: Any) -> dict:
                 raise BIJobError(f'{key} is a line of text of up to {MAX_TITLE} characters', path=f'display.options.{key}')
             if title:
                 out[key] = title
+    for key in ('y_min', 'y_max'):
+        if raw.get(key) is not None and raw.get(key) != '':
+            number = _number_or_none(raw[key])
+            if number is None:
+                raise BIJobError(f'{key} is a number', path=f'display.options.{key}')
+            out[key] = int(number) if number == int(number) else number
+    if 'y_min' in out and 'y_max' in out and out['y_min'] >= out['y_max']:
+        raise BIJobError('the lowest value must be below the highest', path='display.options.y_min')
+    goal = raw.get('goal')
+    if goal:
+        if not isinstance(goal, Mapping) or set(goal) - {'value', 'label'}:
+            raise BIJobError('a goal takes a value and a label', path='display.options.goal')
+        value = _number_or_none(goal.get('value'))
+        label = str(goal.get('label') or '').strip()
+        if value is None or len(label) > MAX_TITLE or any(ord(c) < 32 for c in label):
+            raise BIJobError(f'a goal needs a number and may have a label of up to {MAX_TITLE} characters', path='display.options.goal')
+        out['goal'] = {'value': int(value) if value == int(value) else value, **({'label': label} if label else {})}
     nf = raw.get('number_format')
     if nf:
         if not isinstance(nf, Mapping) or set(nf) - {'decimals', 'prefix', 'suffix', 'compact', 'percent'}:
@@ -448,7 +465,7 @@ def viewer_ddn(display: Mapping, columns: Sequence[str], rows: Sequence[Sequence
     preview = [[(str(r[i]) if i in dim_ix else _cell(r[i], types[i])) if r[i] is not None else ('' if i in dim_ix else 0) for i in order]
                + ([1] if counted else []) for r in data_rows]
     settings = {k: mapping[k] for k in ('x', 'y') if mapping.get(k)}
-    settings.update({k: options[k] for k in ('number_format', 'show_values', 'color', 'x_title', 'y_title') if k in options})      # how the card draws
+    settings.update({k: options[k] for k in ('number_format', 'show_values', 'color', 'x_title', 'y_title', 'y_min', 'y_max', 'goal') if k in options})      # how the card draws
     fills = cell_fills(options.get('conditional_formatting') or [], [d['alias'] for d in dims] + [m['alias'] for m in measures], preview)
     if fills:
         settings['cell_fills'] = fills

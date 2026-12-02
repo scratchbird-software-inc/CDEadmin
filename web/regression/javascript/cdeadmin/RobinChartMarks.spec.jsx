@@ -173,3 +173,24 @@ describe('BI chart axis titles', () => {
     expect(show('pie', {x_title: 'x'}).container.querySelectorAll('[data-axis-title]').length).toBe(0);
   });
 });
+
+describe('BI chart scale and goal', () => {
+  const heights = (settings) => {
+    const scene = sceneWith('bar', [['a', 10], ['b', 20]]);
+    const w = scene.loaded_tiles['0:0'].widgets.find((x) => x.chart_type) || scene.loaded_tiles['0:0'].widgets[0];
+    w.settings = settings;
+    const {container} = render(<RobinTiledCanvas scene={scene} loadedTiles={scene.loaded_tiles} onRequestTiles={() => {}} onSelectMark={() => {}} />);
+    return {container, h: [...container.querySelectorAll('[data-mark-label] rect')].map((r) => Number(r.getAttribute('height')))};
+  };
+  it('scales bars to the chosen highest value and draws a goal line', () => {
+    const auto = heights({}).h;
+    const fixed = heights({y_max: 40, goal: {value: 30, label: 'Target'}});
+    expect(fixed.h[1]).toBeLessThan(auto[1]);
+    expect(fixed.h[1] / fixed.h[0]).toBeCloseTo(2, 0);
+    expect(fixed.container.querySelector('[data-goal]').textContent).toBe('Target');
+    expect(heights({}).container.querySelector('[data-goal]')).toBeNull();
+  });
+  it('lets a raised minimum shorten the bars', () => {
+    expect(heights({y_min: 10}).h[0]).toBe(4);              // the smallest bar is at the floor
+  });
+});

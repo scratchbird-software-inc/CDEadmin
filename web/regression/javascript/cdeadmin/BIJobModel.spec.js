@@ -129,7 +129,7 @@ describe('BI job displays', () => {
     const d = displayFromState({name: ' Orders ', title: '', chartType: 'bar', datasource: 'orders', x: 'status', y: ''});
     expect(d).toEqual({id: undefined, name: 'Orders', title: 'Orders', chart_type: 'bar', datasources: ['orders'], mapping: {x: 'status'}});
     const back = stateFromDisplay({id: 'i', name: 'Orders', title: 'T', chart_type: 'line', datasources: ['orders'], mapping: {x: 'a', y: 'b'}});
-    expect(back).toEqual({id: 'i', name: 'Orders', title: 'T', chartType: 'line', datasource: 'orders', x: 'a', y: 'b', click: 'cross_filter', groupBy: '', aggFunction: '', aggValue: '', sort: 'none', topN: '', showValues: true, color: '', decimals: '', prefix: '', suffix: '', compact: false, percent: false, xTitle: '', yTitle: '', rules: []});
+    expect(back).toEqual({id: 'i', name: 'Orders', title: 'T', chartType: 'line', datasource: 'orders', x: 'a', y: 'b', click: 'cross_filter', groupBy: '', aggFunction: '', aggValue: '', sort: 'none', topN: '', showValues: true, color: '', decimals: '', prefix: '', suffix: '', compact: false, percent: false, yMin: '', yMax: '', goalValue: '', goalLabel: '', xTitle: '', yTitle: '', rules: []});
     expect(stateFromDisplay(null, 'first').datasource).toBe('first');
   });
 
@@ -479,5 +479,14 @@ describe('BI axis title form', () => {
   it('round-trips and leaves empty titles out', () => {
     expect(optionsFromState({...optionsToState({x_title: ' Tech ', y_title: 'Orders'})})).toEqual({x_title: 'Tech', y_title: 'Orders'});
     expect(optionsFromState({...optionsToState({}), xTitle: '  '})).toEqual({});
+  });
+});
+
+describe('BI scale and goal form', () => {
+  const {optionsFromState, optionsToState} = require('sources/cdeadmin_ui/modules/bi_jobs/jobModel');
+  it('round-trips a scale and a goal, keeping zero', () => {
+    const o = {y_min: 0, y_max: 100, goal: {value: 75, label: 'Target'}};
+    expect(optionsFromState(optionsToState(o))).toEqual(o);
+    expect(optionsFromState({...optionsToState({}), yMin: 'x', goalValue: ' '})).toEqual({});
   });
 });

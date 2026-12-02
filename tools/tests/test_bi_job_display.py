@@ -342,3 +342,12 @@ def test_axis_titles_are_short_single_lines_and_reach_the_card_settings():
     for bad in ('x' * 81, 'a\nb'):
         with pytest.raises(BIJobError, match='line of text'):
             opts(y_title=bad)
+
+
+def test_scale_and_goal_are_typed():
+    assert opts(y_min='0', y_max=100.5, goal={'value': '75', 'label': ' Target '}) == {'y_min': 0, 'y_max': 100.5, 'goal': {'value': 75, 'label': 'Target'}}
+    assert opts(goal={'value': 3}) == {'goal': {'value': 3}}
+    for bad, msg in (({'y_min': 'x'}, 'is a number'), ({'y_min': 5, 'y_max': 5}, 'below the highest'), ({'goal': {'label': 'a'}}, 'needs a number'),
+                     ({'goal': {'value': 1, 'color': 'red'}}, 'takes a value')):
+        with pytest.raises(BIJobError, match=msg):
+            opts(**bad)
