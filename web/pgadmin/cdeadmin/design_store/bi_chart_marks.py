@@ -201,7 +201,7 @@ def _scatter(rows, w, h, settings, *, bubble=False):
     return marks
 
 
-def _donut(items, w, h, settings):
+def _donut(items, w, h, settings, inner=0.55):
     total = sum(max(v, 0) for _, v in items) or 1.0
     r = min(w * 0.5, h) / 2 - 8
     cx, cy = w * 0.32, h / 2
@@ -209,9 +209,10 @@ def _donut(items, w, h, settings):
     for i, (label, v) in enumerate(items):
         sweep = max(v, 0) / total * 2 * math.pi
         if sweep > 0:
-            marks.append(_path(_arc(cx, cy, r, r * 0.55, angle, angle + sweep), fill=_colour({}, i), label=label, value=v))
+            marks.append(_path(_arc(cx, cy, r, r * inner, angle, angle + sweep), fill=_colour({}, i), label=label, value=v))
         angle += sweep
-    marks.append(_text(cx, cy + 5, fmt(total, settings), size=15, weight=700, anchor='middle'))
+    if inner:
+        marks.append(_text(cx, cy + 5, fmt(total, settings), size=15, weight=700, anchor='middle'))
     for i, (label, v) in enumerate(items[:12]):
         marks += [_rect(w * 0.62, 10 + i * 20, 10, 10, _colour({}, i), rx=2), _text(w * 0.62 + 16, 19 + i * 20, f'{_short(label, 18)} ({fmt(v, settings)})', size=10.5)]
     return marks

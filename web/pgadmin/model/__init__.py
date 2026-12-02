@@ -44,7 +44,8 @@ import config
 # (migration cde_bi_jobs_v1).
 # 65 (2026-12-02): BI job library organisation and sharing (migration cde_bi_jobs_v4).
 # 66 (2026-12-02): BI job delivery: alerts and subscriptions on a job's displays and dashboards (migration cde_bi_jobs_v5).
-SCHEMA_VERSION = 66
+# 67 (2026-12-02): BI job embeds: signed, off-by-default embeds of a job's display or dashboard (migration cde_bi_jobs_v6).
+SCHEMA_VERSION = 67
 
 ##########################################################################
 #
@@ -2754,6 +2755,75 @@ class BIJobNotification(db.Model):
     data = db.Column(db.Text(), nullable=False, default='{}')
     created_at = db.Column(db.DateTime(), nullable=False)
     read_at = db.Column(db.DateTime(), nullable=True)
+
+
+class BIJobEmbed(db.Model):
+    """A signed embed of one display or dashboard of a job (AN-DLV-08 to AN-DLV-10, AD-5: no public links).
+
+    ``status`` is the reviewed outward-effect switch: ``disabled`` until a person with manage access enables it, ``revoked`` for good once its keys are
+    destroyed.  Runs happen as the owner (``user_id``) while the application is open.
+    """
+    __tablename__ = 'cde_bi_job_embed'
+    __table_args__ = (
+        db.UniqueConstraint('job_id', 'name', name='uq_cde_bi_job_embed_name'),
+        db.CheckConstraint("target_kind IN ('display', 'dashboard')", name='ck_cde_bi_job_embed_target'),
+        db.CheckConstraint("status IN ('disabled', 'enabled', 'revoked')", name='ck_cde_bi_job_embed_status'),
+        db.Index('ix_cde_bi_job_embed_job', 'job_id'),
+    )
+    id = db.Column(db.String(36), primary_key=True)
+    job_id = db.Column(
+        db.String(36), db.ForeignKey('cde_bi_job.id', ondelete='CASCADE'), nullable=False)
+    user_id = db.Column(
+        db.Integer, db.ForeignKey(USER_ID, ondelete='CASCADE'), nullable=False)
+    name = db.Column(db.String(256), nullable=False)
+    target_kind = db.Column(db.String(16), nullable=False)
+    target_name = db.Column(db.String(256), nullable=False)
+    status = db.Column(db.String(16), nullable=False, default='disabled')
+    disabled_reason = db.Column(db.String(48), nullable=True)
+    switched_by = db.Column(db.Integer, nullable=True)
+    switched_at = db.Column(db.DateTime(), nullable=True)
+    expires_at = db.Column(db.DateTime(), nullable=True)
+    revision = db.Column(db.Integer, nullable=False, default=1)
+    definition = db.Column(db.Text(), nullable=False)
+    created_at = db.Column(db.DateTime(), nullable=False)
+    updated_at = db.Column(db.DateTime(), nullable=False)
+
+
+class BIJobEmbedKey(db.Model):
+    """A signing secret of an embed, encrypted under the worker key ring; one ``current`` and at most one ``previous`` (key rotation)."""
+    __tablename__ = 'cde_bi_job_embed_key'
+    __table_args__ = (
+        db.UniqueConstraint('embed_id', 'kid', name='uq_cde_bi_job_embed_key'),
+        db.CheckConstraint("slot IN ('current', 'previous')", name='ck_cde_bi_job_embed_key_slot'),
+    )
+    id = db.Column(db.String(36), primary_key=True)
+    embed_id = db.Column(
+        db.String(36), db.ForeignKey('cde_bi_job_embed.id', ondelete='CASCADE'), nullable=False)
+    kid = db.Column(db.String(32), nullable=False)
+    slot = db.Column(db.String(16), nullable=False)
+    key_id = db.Column(db.String(64), nullable=False)
+    encrypted_value = db.Column(db.Text(), nullable=False)
+    created_at = db.Column(db.DateTime(), nullable=False)
+
+
+class BIJobEmbedJti(db.Model):
+    """A one-time token id that has been opened (replay protection)."""
+    __tablename__ = 'cde_bi_job_embed_jti'
+    embed_id = db.Column(
+        db.String(36), db.ForeignKey('cde_bi_job_embed.id', ondelete='CASCADE'), primary_key=True)
+    jti = db.Column(db.String(64), primary_key=True)
+    expires_at = db.Column(db.DateTime(), nullable=False)
+
+
+class BIJobEmbedDay(db.Model):
+    """Daily counts of an embed (never the viewer, never a row)."""
+    __tablename__ = 'cde_bi_job_embed_day'
+    embed_id = db.Column(
+        db.String(36), db.ForeignKey('cde_bi_job_embed.id', ondelete='CASCADE'), primary_key=True)
+    day = db.Column(db.String(10), primary_key=True)
+    views = db.Column(db.Integer, nullable=False, default=0)
+    runs = db.Column(db.Integer, nullable=False, default=0)
+    errors = db.Column(db.Integer, nullable=False, default=0)
 
 
 class BIJobDeprecation(db.Model):

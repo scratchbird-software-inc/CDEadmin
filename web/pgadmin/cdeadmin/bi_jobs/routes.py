@@ -77,6 +77,29 @@ def delivery_for_app(app, session):
         delivery=app.extensions.get(DELIVERY_KEY), webhook=webhook, external=app.config.get('CDEADMIN_BI_EXTERNAL_RECIPIENTS', {}))
 
 
+def embeds_for_app(app, session):
+    """The embed service of this application, over ``session``.  Its settings use the earlier module's names, so one setting governs both; the request
+    budgets live in the application, not in the request."""
+    from pgadmin.cdeadmin.report_scheduler.crypto import WorkerKeyRing
+    from ..bi.embeds import TokenBuckets
+    from .access import SessionDirectory  # noqa: F401  (the access object of the job service carries its own directory)
+    from .embeds import DEFAULTS, JobEmbedService
+    from .runner import owner_reader
+    config = {'enabled': bool(app.config.get('CDEADMIN_BI_EMBED_ENABLED', False)), 'allow_downloads': bool(app.config.get('CDEADMIN_BI_EMBED_ALLOW_DOWNLOADS', False))}
+    for key, name in (('max_token_lifetime', 'CDEADMIN_BI_EMBED_MAX_TOKEN_LIFETIME'), ('clock_skew', 'CDEADMIN_BI_EMBED_CLOCK_SKEW'),
+                      ('max_rows', 'CDEADMIN_BI_EMBED_MAX_ROWS'), ('max_embeds_per_user', 'CDEADMIN_BI_EMBED_MAX_PER_USER'), ('ip_rate', 'CDEADMIN_BI_EMBED_IP_RATE'),
+                      ('embed_rate', 'CDEADMIN_BI_EMBED_RATE')):
+        if name in app.config:
+            config[key] = app.config[name]
+    limits = app.extensions.get('cdeadmin_bi_job_embed_limits')
+    if limits is None:
+        merged = {**DEFAULTS, **config}
+        limits = app.extensions['cdeadmin_bi_job_embed_limits'] = (TokenBuckets(*merged['ip_rate']), TokenBuckets(*merged['embed_rate']))
+    jobs = BIJobService(session, project_access_for=project_level_for(app))
+    ring = WorkerKeyRing(app.config.get('CDEADMIN_REPORT_WORKER_KEYS', {}), app.config.get('CDEADMIN_REPORT_WORKER_ACTIVE_KEY_ID'))
+    return JobEmbedService(session, jobs, jobs.access, ring, lambda user_id: owner_reader(app, user_id, CacheEngine(store_for_app(app))), config=config, limiters=limits)
+
+
 def init_app(app) -> None:
     """Register the blueprint (idempotent).  The local BI database is opened on first use."""
     from flask import Blueprint, current_app, jsonify, request
@@ -870,6 +893,67 @@ def init_app(app) -> None:
     def delivery_history(delivery_id):
         return respond(lambda: {'items': delivery().history(uid(), delivery_id, request.args.get('limit', 50, type=int))})
 
+    # -- embeds: signed, off by default (docs/ANALYTICS_MODULE.md AN-DLV-08 to AN-DLV-10, AN-DLV-13) --------------------------------------------------
+    def embeds():
+        from pgadmin.model import db
+        return embeds_for_app(current_app, db.session)
+
+    @route('/embeds/catalog', methods=['GET'])
+    def embed_catalog():
+        return respond(lambda: embeds().catalog())
+
+    @route('/<job_id>/embeds', methods=['GET', 'POST'])
+    def job_embeds(job_id):
+        if request.method == 'GET':
+            return respond(lambda: {'items': embeds().list(uid(), job_id)})
+        return respond(lambda: embeds().create(uid(), job_id, body().get('embed') or {}))
+
+    @route('/embeds/<embed_id>', methods=['GET', 'PUT', 'DELETE'])
+    def embed_one(embed_id):
+        if request.method == 'GET':
+            return respond(lambda: embeds().get(uid(), embed_id))
+        if request.method == 'DELETE':
+            return respond(lambda: embeds().delete(uid(), embed_id))
+        b = body()
+        return respond(lambda: embeds().update(uid(), embed_id, b.get('expected_revision'), b.get('embed') or {}))
+
+    @route('/embeds/<embed_id>/enable', methods=['POST'])
+    def embed_enable(embed_id):
+        """Turn the embed on.  A person with manage access only; a caller that declares itself an agent is refused."""
+        return respond(lambda: embeds().enable(uid(), embed_id, actor_kind=str(body().get('actor_kind') or 'human')))
+
+    @route('/embeds/<embed_id>/disable', methods=['POST'])
+    def embed_disable(embed_id):
+        return respond(lambda: embeds().disable(uid(), embed_id))
+
+    @route('/embeds/<embed_id>/revoke', methods=['POST'])
+    def embed_revoke(embed_id):
+        return respond(lambda: embeds().revoke(uid(), embed_id))
+
+    @route('/embeds/<embed_id>/rotate', methods=['POST'])
+    def embed_rotate(embed_id):
+        return respond(lambda: embeds().rotate(uid(), embed_id))
+
+    @route('/embeds/<embed_id>/retire-key', methods=['POST'])
+    def embed_retire_key(embed_id):
+        return respond(lambda: embeds().retire_previous_key(uid(), embed_id))
+
+    @route('/embeds/<embed_id>/mint', methods=['POST'])
+    def embed_mint(embed_id):
+        b = body()
+        return respond(lambda: embeds().mint(uid(), embed_id, b.get('params'), b.get('claims'), b.get('ttl_seconds')))
+
+    @route('/embeds/<embed_id>/preview', methods=['POST'])
+    def embed_preview(embed_id):
+        b = body()
+        return respond(lambda: embeds().preview(uid(), embed_id, b.get('params'), b.get('claims')))
+
+    @route('/embeds/<embed_id>/stats', methods=['GET'])
+    def embed_stats(embed_id):
+        return respond(lambda: {'items': embeds().stats(uid(), embed_id, request.args.get('days', 7, type=int))})
+
+    from . import embed_public
+    embed_public.register(app, embeds)
     app.register_blueprint(api)
     if (app.config.get('CDEADMIN_BI_REFRESH_SCHEDULER', not app.config.get('TESTING'))
             and not os.environ.get('CDEADMIN_BI_NO_SCHEDULER')):

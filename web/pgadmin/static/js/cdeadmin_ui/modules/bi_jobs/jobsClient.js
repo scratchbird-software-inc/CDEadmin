@@ -284,6 +284,30 @@ export class BIJobsClient {
     return call(() => this.api.post(`${this._sharing(kind, id)}/owner`, {owner_id: ownerId, confirm}));
   }
   audit(kind, id) { return call(() => this.api.get(`${this._sharing(kind, id)}/audit`)); }
+
+  // ---- delivery: alerts and subscriptions (AN-DLV) ----------------------------------------------------------------------------
+  deliveryCatalog() { return call(() => this.api.get(`${ROOT}/deliveries/catalog`)); }
+  deliveries(jobId) { return call(() => this.api.get(`${ROOT}/${seg(jobId)}/deliveries`)); }
+  delivery(id) { return call(() => this.api.get(`${ROOT}/deliveries/${seg(id)}`)); }
+  createDelivery(jobId, delivery) { return call(() => this.api.post(`${ROOT}/${seg(jobId)}/deliveries`, {delivery})); }
+  updateDelivery(id, expectedRevision, delivery) { return call(() => this.api.put(`${ROOT}/deliveries/${seg(id)}`, {expected_revision: expectedRevision, delivery})); }
+  removeDelivery(id) { return call(() => this.api.delete(`${ROOT}/deliveries/${seg(id)}`)); }
+  switchDelivery(id, on) { return call(() => this.api.post(`${ROOT}/deliveries/${seg(id)}/switch`, {on})); }
+  testDelivery(id) { return call(() => this.api.post(`${ROOT}/deliveries/${seg(id)}/test`, {})); }
+  runDelivery(id) { return call(() => this.api.post(`${ROOT}/deliveries/${seg(id)}/run`, {})); }
+  deliveryAction(id, action, body = {}) { return call(() => this.api.post(`${ROOT}/deliveries/${seg(id)}/${action}`, body)); }   // mute, unmute, rearm, pause, resume
+  deliveryHistory(id) { return call(() => this.api.get(`${ROOT}/deliveries/${seg(id)}/history`)); }
+  schedulePreview(schedule, count = 5) { return call(() => this.api.post(`${ROOT}/deliveries/schedule-preview`, {schedule, count})); }
+  notifications(unreadOnly = false) { return call(() => this.api.get(`${ROOT}/deliveries/notifications${unreadOnly ? '?unread=1' : ''}`)); }
+  embedCatalog() { return call(() => this.api.get(`${ROOT}/embeds/catalog`)); }
+  embeds(jobId) { return call(() => this.api.get(`${ROOT}/${seg(jobId)}/embeds`)); }
+  embed(id) { return call(() => this.api.get(`${ROOT}/embeds/${seg(id)}`)); }
+  createEmbed(jobId, embed) { return call(() => this.api.post(`${ROOT}/${seg(jobId)}/embeds`, {embed})); }
+  updateEmbed(id, expectedRevision, embed) { return call(() => this.api.put(`${ROOT}/embeds/${seg(id)}`, {expected_revision: expectedRevision, embed})); }
+  removeEmbed(id) { return call(() => this.api.delete(`${ROOT}/embeds/${seg(id)}`)); }
+  embedAction(id, action, body = {}) { return call(() => this.api.post(`${ROOT}/embeds/${seg(id)}/${action}`, body)); }   // enable, disable, rotate, retire-key, revoke, mint, preview
+  embedStats(id, days = 7) { return call(() => this.api.get(`${ROOT}/embeds/${seg(id)}/stats?days=${days}`)); }
+  markNotificationsRead(ids = null) { return call(() => this.api.post(`${ROOT}/deliveries/notifications/read`, {ids})); }
   principals(text = '', kinds = []) {
     const q = new URLSearchParams();
     if (text) q.set('text', text);

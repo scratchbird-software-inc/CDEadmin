@@ -25,6 +25,7 @@ export const TIB_HANDLERS = Object.freeze([
   'newDashboard', 'editDashboard', 'removeDashboard',
   'newCollection', 'editCollection', 'moveJob', 'renameJob', 'editTags', 'togglePin', 'toggleBookmark', 'duplicateJob', 'trashJob',
   'restoreJob', 'deletePermanently', 'emptyTrash', 'shareJob', 'showUsage', 'compareRevision',
+  'manageDeliveries', 'newAlert', 'newSubscription', 'showNotifications', 'manageEmbeds',
 ]);
 
 export function buildJobsTiB({pfx, state: s, handlers: h}) {
@@ -122,6 +123,17 @@ export function buildJobsTiB({pfx, state: s, handlers: h}) {
   const shareJob = reg('job.share', 'object.user', gettext('Share'), () => h.shareJob(),
     {enabled: (s.hasJob && !s.trashed) || s.hasCollection, hint: gettext('Who may view, edit or manage this job or collection, and its owner')});
 
+  const manageDeliveries = reg('job.deliveries', 'tib.history', gettext('Alerts and subscriptions'), () => h.manageDeliveries(),
+    {enabled: s.hasJob && !s.trashed, hint: gettext('Alerts and scheduled subscriptions of this job; each is off until a manager switches it on')});
+  const newAlert = reg('job.new_alert', 'tib.new', gettext('New alert'), () => h.newAlert(),
+    {enabled: canEdit && s.hasDisplayAny, hint: gettext('Send a message when a display crosses a threshold')});
+  const newSubscription = reg('job.new_subscription', 'tib.new', gettext('New subscription'), () => h.newSubscription(),
+    {enabled: canEdit && (s.hasDisplayAny || s.hasDashboard), hint: gettext('Send a display or dashboard on a schedule')});
+  const manageEmbeds = reg('job.embeds', 'tib.connection_details', gettext('Embeds'), () => h.manageEmbeds(),
+    {enabled: s.hasJob && !s.trashed, hint: gettext('Signed, short-lived embeds of a display or dashboard; each is off until a manager switches it on')});
+  const notifications = reg('job.notifications', 'tib.refresh', s.unread > 0 ? `${gettext('Notifications')} (${s.unread})` : gettext('Notifications'), () => h.showNotifications(),
+    {hint: gettext('Messages from your alerts and subscriptions; the number is how many are unread')});
+
   const showUsage = reg('job.usage', 'tib.cmp_right_target', gettext('Where used'), () => h.showUsage(),
     {enabled: s.hasDatasource || s.hasDisplay || s.hasDashboard, hint: gettext('What depends on the selected datasource, display or dashboard')});
   const compareRevision = reg('job.compare', 'tib.cmp_run', gettext('Compare with the earlier revision'), () => h.compareRevision(),
@@ -156,6 +168,7 @@ export function buildJobsTiB({pfx, state: s, handlers: h}) {
         {id: 'exchange', label: gettext('Exchange'), controls: [{id: importBundle, actionId: importBundle, size: 'large'}, exportBundle, convertLegacy]},
         {id: 'inspect', label: gettext('Inspect'), controls: [{id: showUsage, actionId: showUsage, size: 'large'}, compareRevision]},
         {id: 'project', label: gettext('Project'), controls: [{id: attachProject, actionId: attachProject, size: 'large'}]},
+        {id: 'deliver', label: gettext('Deliver'), controls: [{id: newAlert, actionId: newAlert, size: 'large'}, newSubscription, manageDeliveries, manageEmbeds, notifications]},
         {id: 'git', label: gettext('Git'), controls: [{id: gitHistory, actionId: gitHistory, size: 'large'}, gitSettings, projectGit]},
       ],
     },
@@ -233,6 +246,11 @@ export function buildAnalyticsMenus(pfx) {
     ]},
     {name: 'analytics-share', label: gettext('Share & Deliver'), index: 50, items: [
       item('job.share', gettext('Share'), 'object.user', 5),
+      item('job.deliveries', gettext('Alerts and subscriptions'), 'tib.history', 6),
+      item('job.new_alert', gettext('New alert'), 'tib.new', 7),
+      item('job.new_subscription', gettext('New subscription'), 'tib.new', 8),
+      item('job.embeds', gettext('Embeds'), 'tib.connection_details', 9),
+      item('job.notifications', gettext('Notifications'), 'tib.refresh', 10),
       item('library.import', gettext('Import dashboards'), 'tib.import_data', 10),
       item('library.export', gettext('Export dashboards'), 'tib.export_data', 20),
       item('job.convert', gettext('Convert earlier designs'), 'tib.import_data', 30),

@@ -33,6 +33,8 @@ import {DatasourceDialog} from './DatasourceDialog';
 import {JobStatusDialog} from './JobStatusDialog';
 import {CollectionDialog, MoveDialog, TagsDialog, TypedConfirmDialog} from './LibraryDialogs';
 import {ShareDialog} from './ShareDialog';
+import {DeliveryDialog, NotificationsDialog} from './DeliveryDialog';
+import {EmbedDialog} from './EmbedDialog';
 import {CompareDialog, UsageDialog} from './InspectDialogs';
 import {DisplayDialog} from './DisplayDialog';
 import {DisplayView} from './DisplayView';
@@ -96,6 +98,7 @@ export function BIJobsSurface({client: supplied}) {
   const [gitSettingsNote, setGitSettingsNote] = useState('');
   const [error, setError] = useState('');
   const [dialog, setDialog] = useState(null);
+  const [unread, setUnread] = useState(0);              // unread in-app notifications of the signed-in user (AN-DLV-07)
   const [dialogError, setDialogError] = useState('');
   const [busy, setBusy] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -132,6 +135,19 @@ export function BIJobsSurface({client: supplied}) {
   }, [client]);
 
   useEffect(() => { loadJobs(); }, [loadJobs]);
+  const loadUnread = useCallback(async () => {
+    try {
+      const r = await client.notifications(true);
+      setUnread(r?.unread || 0);
+    } catch (e) {
+      // the badge is a convenience: a failed poll leaves the last count and never breaks the surface
+    }
+  }, [client]);
+  useEffect(() => {
+    loadUnread();
+    const timer = setInterval(loadUnread, 60000);
+    return () => clearInterval(timer);
+  }, [loadUnread]);
 
   // "New query datasource" from the table menu or the SQL Editor: ask which job takes it, then open the datasource dialog.
   const [intent, setIntent] = useState(() => takePendingIntent());
@@ -231,6 +247,11 @@ export function BIJobsSurface({client: supplied}) {
     compareRevision: () => job && run(async () => setDialog({type: 'compare', diff: await client.compare(job.job_id)}), {close: false}),
     shareJob: () => (selectedCollectionRow ? setDialog({type: 'share', kind: 'collection', resource: {collection_id: selectedCollectionRow.collection_id, name: selectedCollectionRow.name}})
       : job && setDialog({type: 'share', kind: 'job', resource: job})),
+    manageDeliveries: () => job && setDialog({type: 'delivery', start: 'list'}),
+    newAlert: () => job && setDialog({type: 'delivery', start: 'new_alert'}),
+    newSubscription: () => job && setDialog({type: 'delivery', start: 'new_subscription'}),
+    showNotifications: () => setDialog({type: 'notifications'}),
+    manageEmbeds: () => job && setDialog({type: 'embeds'}),
     status: () => job && setDialog({type: 'status'}),
     chooseConnections: () => setDialog({type: 'connections'}),
     newDatasource: () => setDialog({type: 'datasource', datasource: null}),
@@ -279,7 +300,7 @@ export function BIJobsSurface({client: supplied}) {
     hasEarlier: !!job?.revision_of, level: job?.level, pinned: !!listed?.pinned, bookmarked: !!listed?.bookmarked, trashed: !!job && !jobs.some((j) => j.job_id === job.job_id),
     trashCount: library.trash?.count || 0, hasCollection: !!selectedCollectionRow, collectionLevel: selectedCollectionRow?.level, hasLibrary: true,
     hasJob: !!job, hasProject: !!job?.project_ref, frozen: !!job?.frozen, hasConnection: !!job?.connections.length, hasDatasource: !!datasource, joinable: joinInputs(job).length >= 2,
-    cached: datasource?.mode === 'cached', hasDatasourceAny: !!job?.datasources.length, hasDisplay: !!display, hasDisplayAny: !!job?.displays.length, hasDashboard: !!dashboard,
+    cached: datasource?.mode === 'cached', hasDatasourceAny: !!job?.datasources.length, hasDisplay: !!display, hasDisplayAny: !!job?.displays.length, hasDashboard: !!dashboard, unread,
   };
   const statusText = job ? [job.name, job.status, `v${job.revision}`, `${job.connections.length} ${gettext('connections')}`,
     `${job.datasources.length} ${gettext('datasources')}`, projectText(job, projectChoices(allProjects)), approvalText(job)].filter(Boolean).join('  |  ') : gettext('Analytics');
@@ -592,6 +613,10 @@ export function BIJobsSurface({client: supplied}) {
 
       <ShareDialog open={dialog?.type === 'share'} kind={dialog?.kind || 'job'} resource={dialog?.resource} client={client} onClose={() => setDialog(null)}
         onChanged={() => { loadJobs(); if (job) loadJob(job.job_id); }} />
+
+      <DeliveryDialog open={dialog?.type === 'delivery'} job={job} client={client} start={dialog?.start} onClose={() => setDialog(null)} onChanged={loadUnread} />
+      <EmbedDialog open={dialog?.type === 'embeds'} job={job} client={client} onClose={() => setDialog(null)} />
+      <NotificationsDialog open={dialog?.type === 'notifications'} client={client} onClose={() => setDialog(null)} onChanged={loadUnread} />
 
       <TypedConfirmDialog open={dialog?.type === 'delete_permanently'} title={gettext('Delete permanently')} word={job?.name || ''}
         message={gettext('This deletes the job, its private caches and its sharing for good. It cannot be undone.')} actionLabel={gettext('Delete permanently')}

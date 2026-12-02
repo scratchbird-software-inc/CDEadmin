@@ -266,11 +266,34 @@ class JobDeliveryService:
     def catalog(self, user_id: int) -> dict:
         """What a delivery form offers: the channel types, operators, formats and the schedule presets."""
         from ..bi.alert_models import AGAINST, AGGREGATES, CHANNEL_TYPES, OPERATORS
-        return {'kinds': list(KINDS), 'targets': list(TARGETS), 'channels': list(CHANNEL_TYPES), 'operators': list(OPERATORS),
+        profiles = []
+        sender = self.channels.delivery
+        if sender is not None:
+            try:
+                profiles = sender.catalog().get('profiles', [])                      # secret-free: id, label, kind, formats
+            except Exception:
+                profiles = []
+        hooks = []
+        if self.channels.webhook is not None:
+            try:
+                hooks = self.channels.webhook.catalog()
+            except Exception:
+                hooks = []
+        return {'endpoints': self._endpoints(user_id), 'profiles': profiles, 'webhook_hosts': hooks,
+                'kinds': list(KINDS), 'targets': list(TARGETS), 'channels': list(CHANNEL_TYPES), 'operators': list(OPERATORS),
                 'aggregates': list(AGGREGATES), 'against': list(AGAINST), 'fire_on': list(FIRE_ON), 'formats': list(SUBSCRIPTION_FORMATS),
                 'max_channels': MAX_CHANNELS, 'mute_minutes': [int(MIN_MUTE.total_seconds() // 60), int(MAX_MUTE.total_seconds() // 60)],
                 'presets': [{'id': 'hourly', 'expression': '0 * * * *'}, {'id': 'daily', 'expression': '0 8 * * *'},
                             {'id': 'weekdays', 'expression': '0 8 * * 1-5'}, {'id': 'weekly', 'expression': '0 8 * * 1'}]}
+
+    def _endpoints(self, user_id: int) -> list[dict]:
+        """The caller's own endpoints, which hold the delivery profiles a delivery may name: ``[{id, label}]``."""
+        from pgadmin.model import EndpointProfile, Server
+        out = []
+        for row in self.s.query(EndpointProfile).filter(EndpointProfile.user_id == user_id).all():
+            server = self.s.get(Server, row.legacy_server_id) if row.legacy_server_id else None
+            out.append({'id': row.id, 'label': server.name if server is not None else row.id[:8]})
+        return sorted(out, key=lambda e: e['label'].casefold())
 
     def preview_schedule(self, value: Any, count: int = 5) -> list[str]:
         schedule = _wrap(validate_schedule, value)

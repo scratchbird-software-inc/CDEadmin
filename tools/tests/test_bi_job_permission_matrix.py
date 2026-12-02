@@ -5,6 +5,7 @@ The second test calls each job route as the owner, a manager, an editor and a vi
 three project roles, on a fresh job each time, and checks that a call is allowed exactly when the level is high enough: a missing
 level answers 403 (the caller can see the job), no access answers 404 as if the job did not exist.
 """
+import base64
 import pytest
 import test_cdeadmin_relational_providers  # noqa: F401
 
@@ -70,6 +71,12 @@ MATRIX = {
     ('POST', '/deliveries/<delivery_id>/mute'): 'delivery-edit', ('POST', '/deliveries/<delivery_id>/unmute'): 'delivery-edit',
     ('POST', '/deliveries/<delivery_id>/rearm'): 'delivery-edit', ('POST', '/deliveries/<delivery_id>/pause'): 'delivery-edit',
     ('POST', '/deliveries/<delivery_id>/resume'): 'delivery-edit', ('POST', '/deliveries/<delivery_id>/switch'): 'delivery-manage',
+    # embeds (phase 6): the routes of one job by level on the job; the routes of one embed by `embed-*` below
+    ('GET', '/<job_id>/embeds'): 'view', ('POST', '/<job_id>/embeds'): 'edit', ('GET', '/embeds/catalog'): 'self',
+    ('GET', '/embeds/<embed_id>'): 'embed-edit', ('GET', '/embeds/<embed_id>/stats'): 'embed-edit', ('PUT', '/embeds/<embed_id>'): 'embed-edit',
+    ('DELETE', '/embeds/<embed_id>'): 'embed-edit', ('POST', '/embeds/<embed_id>/rotate'): 'embed-edit', ('POST', '/embeds/<embed_id>/retire-key'): 'embed-edit',
+    ('POST', '/embeds/<embed_id>/mint'): 'embed-edit', ('POST', '/embeds/<embed_id>/preview'): 'embed-edit',
+    ('POST', '/embeds/<embed_id>/enable'): 'embed-manage', ('POST', '/embeds/<embed_id>/disable'): 'embed-manage', ('POST', '/embeds/<embed_id>/revoke'): 'embed-manage',
 }
 RANK = {'view': 1, 'edit': 2, 'manage': 3}
 
@@ -97,7 +104,7 @@ def world(folder, monkeypatch):
     eng = create_engine(config_store_url(folder / f'cfg-{uuid.uuid4().hex[:8]}.fdb'))
     create_baseline(eng, db.metadata)
     session = Session(eng)
-    seed_baseline(session, schema_version=66, email='a@b.co', password_hash='x')
+    seed_baseline(session, schema_version=67, email='a@b.co', password_hash='x')
     session.commit()
     team = Role(name='team', description='')
     session.add(team)
@@ -338,3 +345,155 @@ def test_the_switch_refuses_a_caller_that_declares_itself_an_agent_and_nothing_e
     assert client.get(f"{PREFIX}/deliveries/{made['id']}").get_json()['data']['switch']['state'] == 'off'
     person = client.post(f"{PREFIX}/deliveries/{made['id']}/switch", json={'on': True})
     assert person.get_json()['data']['switch']['state'] == 'on'
+
+
+EMBED_NEED = {'embed-edit': 2, 'embed-manage': 3}
+WORKER_KEYS = {'k1': base64.b64encode(bytes(range(32))).decode()}
+
+
+@pytest.fixture()
+def rows(monkeypatch):
+    """The public tests read rows from a fixed reader: the datasources of this app are caches that were never filled."""
+    import pgadmin.cdeadmin.bi_jobs.runner as runner
+    monkeypatch.setattr(runner, 'owner_reader', lambda app, user_id, engine: (
+        lambda job, ds, limit: {'columns': ['order_id', 'amount'], 'rows': [[1, 60], [2, 70]], 'stale': False, 'state': 'fresh'}))
+
+
+def _embed_app(app):
+    app.config.update(CDEADMIN_BI_EMBED_ENABLED=True, CDEADMIN_REPORT_WORKER_KEYS=WORKER_KEYS, CDEADMIN_REPORT_WORKER_ACTIVE_KEY_ID='k1')
+
+
+def _embed_job(service, u):
+    job = service.create(u['owner'], name='Embeds')['job_id']
+    service.set_connections(u['owner'], job, [CONN])
+    service.set_datasource(u['owner'], job, DS)
+    service.set_display(u['owner'], job, {'name': 'Orders', 'chart_type': 'table', 'datasources': ['orders']})
+    return job
+
+
+EMBED = {'name': 'E', 'target': {'kind': 'display', 'name': 'Orders'}, 'origins': ['https://intranet.example.org'], 'parameters': []}
+
+
+def test_each_embed_route_is_allowed_exactly_when_the_level_is_high_enough_and_hides_it_otherwise(world):
+    """A viewer and a stranger see no embed (404, like a missing job); an editor may change one; only a manager enables, disables or revokes it (403 for an editor)."""
+    app, session, u, who, project_roles, base = world
+    _embed_app(app)
+    service = base(session)
+    client = app.test_client()
+    principals = {'owner': 3, 'manager': 3, 'editor': 2, 'viewer': 1, 'nobody': 0, 'pviewer': 1, 'peditor': 2, 'pmanager': 3}
+    project_roles.update({('proj', u['pviewer']): 'viewer', ('proj', u['peditor']): 'editor', ('proj', u['pmanager']): 'manager'})
+    job = _embed_job(service, u)
+    session.get(service.Job, job).project_ref = 'proj'
+    session.commit()
+    for name, level in (('manager', 'manage'), ('editor', 'edit'), ('viewer', 'view')):
+        service.access.access.add_grant(u['owner'], 'job', 'bi-jobs', job, 'user', u[name], level)
+    wrong = []
+    for (method, rule), decision in sorted(MATRIX.items()):
+        if decision not in EMBED_NEED and decision != 'embed-edit':
+            continue
+        need = EMBED_NEED.get(decision, 2)
+        for name, level in principals.items():
+            who['id'] = u['owner']
+            made = client.post(f'{PREFIX}/{job}/embeds', json={'embed': dict(EMBED, name=f'E{uuid.uuid4().hex[:6]}')}).get_json()['data']
+            who['id'] = u[name]
+            response = client.open((PREFIX + rule).replace('<embed_id>', made['id']), method=method,
+                                   json={'embed': dict(EMBED, name='Renamed'), 'expected_revision': 1, 'ttl_seconds': 60, 'actor_kind': 'human'})
+            message = (response.get_json(silent=True) or {}).get('errormsg', '')
+            hidden = response.status_code == 404 and (message.endswith('embed not found') or message.endswith('job not found'))
+            forbidden = response.status_code == 403
+            if level <= 1 and not hidden:
+                wrong.append((method, rule, name, 'a viewer or stranger must see no embed', response.status_code, message))
+            elif level >= need and (hidden or forbidden):
+                wrong.append((method, rule, name, 'was refused although the level suffices', response.status_code, message))
+            elif 2 <= level < need and not forbidden:
+                wrong.append((method, rule, name, 'an editor must not switch an embed on, off or revoke it', response.status_code, message))
+            who['id'] = u['owner']
+            client.delete(f"{PREFIX}/embeds/{made['id']}")
+    for item in wrong:
+        print('VIOLATION', item)
+    assert wrong == []
+
+
+def _enabled_embed(client, service, u, who, **extra):
+    who['id'] = u['owner']
+    job = _embed_job(service, u)
+    made = client.post(f'{PREFIX}/{job}/embeds', json={'embed': dict(EMBED, **extra)}).get_json()['data']
+    assert client.post(f"{PREFIX}/embeds/{made['id']}/enable", json={}).get_json()['data']['status'] == 'enabled'
+    token = client.post(f"{PREFIX}/embeds/{made['id']}/mint", json={'ttl_seconds': 120}).get_json()['data']['token']
+    return job, made['id'], token
+
+
+def test_the_public_embed_endpoint_sets_no_cookie_answers_every_failure_alike_and_shows_only_the_picture(world, rows):
+    app, session, u, who, project_roles, base = world
+    _embed_app(app)
+    service = base(session)
+    client = app.test_client()
+    job, embed, token = _enabled_embed(client, service, u, who)
+    public = f'/cdeadmin/embed/jobs/{embed}'
+    page = client.get(f'{public}/frame?token={token}')
+    assert page.status_code == 200 and b'Embedded content' in page.data
+    csp = page.headers['Content-Security-Policy']
+    assert "frame-ancestors https://intranet.example.org" in csp and "default-src 'none'" in csp and 'unsafe' not in csp and 'img-src data:' in csp
+    assert page.headers['Cache-Control'] == 'no-store' and page.headers['X-Content-Type-Options'] == 'nosniff' and 'Set-Cookie' not in page.headers
+    assert token.encode() not in page.data                                                       # the token is never written into the page
+    seen = []
+    for attempt in (f'{public}/view', f'{public}/frame?token=junk', f'/cdeadmin/embed/jobs/{uuid.uuid4()}/view'):
+        got = client.get(attempt, headers={'Authorization': 'Bearer ' + token} if attempt.startswith('/cdeadmin/embed/jobs/') and embed not in attempt else {})   # no token; a bad token; a token of another embed
+        seen.append((got.status_code, got.get_data(as_text=True)))
+    assert {status for status, _ in seen} == {404} and len({text for _, text in seen}) == 1       # the same refusal, whatever the reason
+    ok = client.get(f'{public}/view', headers={'Authorization': 'Bearer ' + token})
+    assert ok.status_code == 200 and 'Set-Cookie' not in ok.headers and ok.headers['Content-Security-Policy'] == "default-src 'none'; frame-ancestors 'none'"
+    assert set(ok.get_json()['data']) == {'svg', 'title', 'stale'} and ok.get_json()['data']['svg'].startswith('<svg')
+    assert client.get(f'{public}/view?token={token}').status_code == 404                           # the data call takes the token in a header only
+
+
+def test_a_one_time_token_opens_the_page_and_the_first_data_call_once_and_the_page_never_reaches_the_applications_cookies(world, rows):
+    app, session, u, who, project_roles, base = world
+    _embed_app(app)
+    service = base(session)
+    client = app.test_client()
+    who['id'] = u['owner']
+    job = _embed_job(service, u)
+    made = client.post(f'{PREFIX}/{job}/embeds', json={'embed': dict(EMBED, require_jti=True)}).get_json()['data']
+    client.post(f"{PREFIX}/embeds/{made['id']}/enable", json={})
+    token = client.post(f"{PREFIX}/embeds/{made['id']}/mint", json={}).get_json()['data']['token']
+    public = f"/cdeadmin/embed/jobs/{made['id']}"
+    bearer = {'Authorization': 'Bearer ' + token}
+    assert client.get(f'{public}/view', headers=bearer).status_code == 404                      # never opened: nothing runs
+    assert client.get(f'{public}/frame?token={token}').status_code == 200
+    assert client.get(f'{public}/view?first=1', headers=bearer).status_code == 200              # the first data call consumes the one-time id
+    assert client.get(f'{public}/frame?token={token}').status_code == 404                       # so the page cannot be opened again with it
+    assert client.get(f'{public}/view?first=1', headers=bearer).status_code == 404              # a replay of the opening call
+    assert client.get(f'{public}/view', headers=bearer).status_code == 200                      # later calls of an opened token continue
+    client.set_cookie('session', 'app-cookie')
+    leaked = client.get(f'{public}/view', headers=bearer)
+    assert 'Set-Cookie' not in leaked.headers
+
+
+def test_a_viewer_with_a_valid_token_is_rate_limited_and_a_request_outside_the_declared_parameters_is_a_400(world, rows):
+    app, session, u, who, project_roles, base = world
+    _embed_app(app)
+    app.config['CDEADMIN_BI_EMBED_IP_RATE'] = (4, 0.0001)
+    app.extensions.pop('cdeadmin_bi_job_embed_limits', None)
+    service = base(session)
+    client = app.test_client()
+    job, embed, token = _enabled_embed(client, service, u, who)
+    public = f'/cdeadmin/embed/jobs/{embed}'
+    bearer = {'Authorization': 'Bearer ' + token}
+    assert client.get(f'{public}/view?filters=%5B1%5D', headers=bearer).status_code == 400
+    assert client.get(f'{public}/view?filters=not-json', headers=bearer).status_code == 400
+    codes = [client.get(f'{public}/view', headers=bearer).status_code for _ in range(4)]
+    assert 429 in codes and 'Retry-After' in client.get(f'{public}/view', headers=bearer).headers
+    app.config.pop('CDEADMIN_BI_EMBED_IP_RATE')
+    app.extensions.pop('cdeadmin_bi_job_embed_limits', None)
+
+
+def test_embeds_are_off_until_the_administrator_turns_them_on(world):
+    app, session, u, who, project_roles, base = world
+    service = base(session)
+    client = app.test_client()
+    who['id'] = u['owner']
+    job = _embed_job(service, u)
+    assert client.get(f'{PREFIX}/embeds/catalog').get_json()['data']['available'] is False
+    refused = client.post(f'{PREFIX}/{job}/embeds', json={'embed': EMBED})
+    assert refused.status_code == 400 and 'not available' in refused.get_json()['errormsg']

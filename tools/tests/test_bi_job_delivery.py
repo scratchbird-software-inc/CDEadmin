@@ -87,7 +87,7 @@ def env(folder):
     eng = create_engine(config_store_url(folder / f'cfg-{uuid.uuid4().hex[:8]}.fdb'))
     create_baseline(eng, db.metadata)
     s = Session(eng)
-    seed_baseline(s, schema_version=66, email='a@b.co', password_hash='x')
+    seed_baseline(s, schema_version=67, email='a@b.co', password_hash='x')
     s.commit()
     team = Role(name='team', description='')
     s.add(team)
@@ -503,3 +503,16 @@ def test_a_schedule_cannot_run_more_often_than_every_five_minutes_and_a_user_has
     delivery.create(u['owner'], jid, alert(name='Two'))
     with pytest.raises(BIJobError, match='at most 2'):
         delivery.create(u['owner'], jid, alert(name='Three'))
+
+
+def test_the_catalog_lists_the_callers_endpoints_and_the_secret_free_profiles(env):
+    delivery, service, s, u, state, clock, sender, hook = env
+    sender.catalog = lambda: {'profiles': [{'profile_id': 'smtp-main', 'label': 'Mail', 'kind': 'smtp', 'allowed_formats': ['csv']}]}
+    hook.catalog = lambda: [{'host': 'hooks.example', 'label': 'Hooks'}]
+    from pgadmin.model import EndpointProfile
+    s.query(EndpointProfile).filter_by(id='e1').update({'user_id': u['owner']})
+    s.commit()
+    mine = delivery.catalog(u['owner'])
+    assert mine['endpoints'] == [{'id': 'e1', 'label': 'e1'[:8]}] and mine['profiles'][0]['profile_id'] == 'smtp-main'
+    assert mine['webhook_hosts'] == [{'host': 'hooks.example', 'label': 'Hooks'}] and 'password' not in json.dumps(mine)
+    assert delivery.catalog(u['ann'])['endpoints'] == []                                 # another user's endpoints are not offered
