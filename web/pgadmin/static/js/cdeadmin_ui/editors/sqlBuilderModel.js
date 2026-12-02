@@ -17,7 +17,23 @@
  * the server; nothing here names an engine.
  */
 
+import {
+  ExprError, UnsupportedInForm, emptyGroup, fromCondition, fromExpr, fromNamedWindow, namedWindowModel, toCondition, toExpr,
+} from './queryExpr';
+
+export {UnsupportedInForm};
+
 export class BuilderDraftError extends Error {}
+
+/* An expression-form error is a builder error: the form shows both the same way. */
+function guarded(call) {
+  try {
+    return call();
+  } catch(error) {
+    if(error instanceof ExprError) throw new BuilderDraftError(error.message);
+    throw error;
+  }
+}
 
 let keyCounter = 0;
 export function newKey(prefix='k') {
@@ -82,7 +98,7 @@ export function emptyColumn(kind='column') {
 
 export function emptyJoin(source='') {
   return {key: newKey('j'), type: 'inner', source, alias: '', mode: 'on', using: [],
-    on: {key: newKey('c'), left: emptyOperand(), op: '=', right: emptyOperand('column')}};
+    on: {key: newKey('c'), left: emptyOperand(), op: '=', right: emptyOperand('column')}, onTree: emptyGroup()};
 }
 
 export function emptyOrder() {
@@ -92,7 +108,9 @@ export function emptyOrder() {
 export function emptySelect(source='') {
   return {key: newKey('s'), source, alias: '', distinct: false, distinctOn: [],
     columns: [], joins: [], where: {combine: 'all', items: []},
-    group: {kind: '', columns: [], sets: []}, having: {combine: 'all', items: []}};
+    group: {kind: '', columns: [], sets: []}, having: {combine: 'all', items: []},
+    // the expression-form parts (SQ-09, SQ-10): named windows, QUALIFY, and a nested filter tree beside the flat one
+    windows: [], qualify: emptyGroup(), filter: emptyGroup(), havingTree: emptyGroup()};
 }
 
 export function emptyCompound(source='') {
@@ -205,6 +223,8 @@ export function columnChoices(select, columnsOf) {
 // -- the model ------------------------------------------------------------
 function operandModel(operand, label) {
   switch(operand.kind) {
+  case 'expr':
+    return guarded(() => toExpr(operand.expr, label));
   case 'column':
     if(!operand.column) throw new BuilderDraftError(`${label}: choose a column.`);
     return {column: JSON.parse(operand.column)};
@@ -290,6 +310,10 @@ function selectModel(select, label) {
       if(join.mode === 'using') {
         if(!join.using.length) throw new BuilderDraftError(`${name}: choose the shared columns.`);
         entry.using = [...join.using];
+      } else if(join.mode === 'tree') {
+        const tree = guarded(() => toCondition(join.onTree, `${name} ON`));
+        if(!tree) throw new BuilderDraftError(`${name}: add a condition to ON.`);
+        entry.on = tree;
       } else {
         entry.on = conditionModel(join.on, name);
       }
@@ -315,7 +339,20 @@ function selectModel(select, label) {
     model.group_by = group;
   }
   const having = conditionsModel(select.having, `${label} HAVING`);
-  if(having) model.having = having;
+  const havingTree = select.havingTree && select.havingTree.items.length ?
+    guarded(() => toCondition(select.havingTree, `${label} HAVING`)) : undefined;
+  if(having || havingTree) model.having = having && havingTree ? {all: [having, havingTree]} : (having || havingTree);
+  if(select.filter && select.filter.items.length) {
+    const nested = guarded(() => toCondition(select.filter, `${label} filter`));
+    if(nested) model.where = model.where ? {all: [model.where, nested]} : nested;
+  }
+  if(select.windows?.length) {
+    model.windows = guarded(() => select.windows.map((window) => namedWindowModel(window)));
+  }
+  if(select.qualify && select.qualify.items.length) {
+    const qualify = guarded(() => toCondition(select.qualify, `${label} QUALIFY`));
+    if(qualify) model.qualify = qualify;
+  }
   return model;
 }
 
@@ -509,4 +546,95 @@ export function describeFlowStages(draft) {
     cycle: false,
   });
   return stages;
+}
+
+
+// -- model to draft -----------------------------------------------------
+/* A saved model back into the form. What the form cannot edit raises UnsupportedInForm, naming it, so the builder shows the
+ * query read-only rather than dropping part of it. */
+function fromSource(source) {
+  if(source.relation) return relationSource(source.relation);
+  if(source.cte) return cteSource(source.cte);
+  throw new UnsupportedInForm('Derived tables, VALUES lists and LATERAL sources are not edited by the form yet.');
+}
+
+function fromOperandColumn(model, label) {
+  const ref = fromExpr(model);
+  if(ref.kind !== 'column') throw new UnsupportedInForm(`${label} is not a plain column.`);
+  return ref.column;
+}
+
+function fromSelect(model) {
+  const known = ['distinct', 'distinct_on', 'columns', 'from', 'joins', 'where', 'group_by', 'having', 'windows', 'qualify'];
+  const extra = Object.keys(model).filter((key) => !known.includes(key));
+  if(extra.length) throw new UnsupportedInForm(`A SELECT has ${extra.join(', ')}, which the form does not edit.`);
+  const select = emptySelect(fromSource(model.from.source));
+  select.alias = model.from.alias || '';
+  select.distinct = Boolean(model.distinct);
+  select.distinctOn = (model.distinct_on || []).map((item) => fromOperandColumn(item, 'DISTINCT ON'));
+  select.columns = (model.columns || []).map((column) => (Object.keys(column).includes('all') ? emptyColumn('all') : {
+    ...emptyColumn('expr'), expr: fromExpr(column.expr), alias: column.alias || ''}));
+  select.joins = (model.joins || []).map((join) => {
+    const entry = emptyJoin(fromSource(join.source));
+    entry.type = join.type;
+    entry.alias = join.alias || '';
+    if(join.using) {
+      entry.mode = 'using';
+      entry.using = [...join.using];
+    } else if(join.on) {
+      entry.mode = 'tree';
+      entry.onTree = {kind: 'group', combine: 'all', negate: false, items: [fromCondition(join.on)]};
+    }
+    return entry;
+  });
+  if(model.where) select.filter = {kind: 'group', combine: 'all', negate: false, items: [fromCondition(model.where)]};
+  if(model.group_by) {
+    const group = model.group_by;
+    select.group = {kind: group.kind, columns: (group.items || []).map((item) => fromOperandColumn(item, 'A grouping item')),
+      sets: (group.sets || []).map((set) => set.map((item) => fromOperandColumn(item, 'A grouping item')))};
+  }
+  if(model.having) select.havingTree = {kind: 'group', combine: 'all', negate: false, items: [fromCondition(model.having)]};
+  select.windows = (model.windows || []).map(fromNamedWindow);
+  if(model.qualify) select.qualify = {kind: 'group', combine: 'all', negate: false, items: [fromCondition(model.qualify)]};
+  return select;
+}
+
+function fromCompound(model) {
+  const known = ['selects', 'operators', 'order_by', 'limit', 'offset'];
+  const extra = Object.keys(model).filter((key) => !known.includes(key));
+  if(extra.length) throw new UnsupportedInForm(`A query has ${extra.join(', ')}, which the form does not edit.`);
+  return {
+    selects: model.selects.map(fromSelect),
+    operators: [...(model.operators || [])],
+    order: (model.order_by || []).map((item) => ({key: newKey('r'), operand: {...emptyOperand('column'), kind: 'expr',
+      expr: fromExpr(item.expr)}, direction: item.direction || 'asc', nulls: item.nulls || ''})),
+    limit: model.limit === undefined ? '' : String(model.limit),
+    offset: model.offset === undefined ? '' : String(model.offset),
+  };
+}
+
+export function fromModel(model) {
+  if(!model || typeof model !== 'object' || !model.query) throw new UnsupportedInForm('There is no query to edit.');
+  const known = ['model', 'with', 'recursive', 'query'];
+  const extra = Object.keys(model).filter((key) => !known.includes(key));
+  if(extra.length) throw new UnsupportedInForm(`The query has ${extra.join(', ')}, which the form does not edit.`);
+  const draft = emptyDraft('');
+  draft.recursive = Boolean(model.recursive);
+  draft.ctes = (model.with || []).map((item) => {
+    const extraKeys = Object.keys(item).filter((key) => !['name', 'columns', 'materialized', 'cycle', 'query'].includes(key));
+    if(extraKeys.length) throw new UnsupportedInForm(`The WITH item ${item.name} has ${extraKeys.join(', ')}, which the form does not edit.`);
+    const cte = emptyCte(item.name, '');
+    cte.columns = (item.columns || []).join(', ');
+    cte.materialized = item.materialized === undefined ? '' : (item.materialized ? 'yes' : 'no');
+    if(item.cycle) {
+      cte.cycleEnabled = true;
+      cte.cycleColumns = item.cycle.columns.join(', ');
+      cte.cycleSetColumn = item.cycle.set_column;
+      cte.cycleUsingColumn = item.cycle.using_column;
+    }
+    cte.query = fromCompound(item.query);
+    return cte;
+  });
+  draft.query = fromCompound(model.query);
+  return draft;
 }

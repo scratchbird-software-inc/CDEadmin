@@ -410,9 +410,56 @@ def init_app(app) -> None:
                                                      {'datasource': b.get('datasource'), 'limit': b.get('limit'),
                                                       'values': b.get('values')}))
 
+    @route('/query/remote', methods=['POST'])
+    def query_builder_remote():
+        """The builder's requests for a query that runs on a connection: the workspace ``sql_builder`` action of that
+        connection (its options, catalog and dialect), the same one the SQL Editor uses."""
+        b = body()
+        return respond(lambda: workspace().sql_builder(server_for(b.get('server_id')), b.get('request') or {}))
+
+    # ---- the query builder over the job's own datasources (SQ-15, SQ-17) ----------------------------------------------
+    @route('/<job_id>/query/builder', methods=['POST'])
+    def query_builder(job_id):
+        """The builder's requests for a query that runs locally: its options and tables are the job's cached datasources,
+        and it is written in the local database's FirebirdSQL.  Same operations as the workspace ``sql_builder`` action."""
+        from . import local_query as lq
+        b = body()
+
+        def go():
+            request_body = b.get('request') or {}
+            op = request_body.get('operation')
+            j = service().get(uid(), job_id)
+            if op == 'options':
+                return lq.options_for_job(j['datasources'])
+            if op == 'parse':
+                from pgadmin.cdeadmin.sdk.sql_parser import parse
+                return parse(request_body.get('sql'))
+            if op == 'ddn':
+                from pgadmin.cdeadmin.workspace.query_builder_ddn import build_query_builder_ddn
+                return build_query_builder_ddn(request_body.get('model'), join_cardinalities=request_body.get('join_cardinalities'))
+            model = request_body.get('model')
+            if op == 'source':
+                return {'source': lq.readable_source(model, lq.relations_of(model)), 'language_profile': 'firebird-sql'}
+            if op == 'preview_stage':
+                stage = request_body.get('stage')
+                sliced = lq.stage_model(model, stage)
+                sources = {d['name']: d for d in j['datasources']}
+                ds = {'name': 'preview', 'mode': 'live', 'run': 'local', 'inputs': lq.relations_of(sliced),
+                      'object': {'kind': 'query', 'name': 'preview', 'model': sliced}}
+                result = engine().read_query(j['job_id'], ds, sources, limit=min(int(request_body.get('limit') or 50), 100))
+                return {'stage': stage, 'source': lq.readable_source(sliced, ds['inputs']), 'language_profile': 'firebird-sql',
+                        'columns': [{'name': n} for n in result['columns']], 'rows': result['rows'],
+                        'row_count': len(result['rows']), 'truncated': any(w['kind'] == 'row_cap' for w in result.get('warnings', [])),
+                        'warnings': result.get('warnings', [])}
+            raise BIJobError('the builder request is invalid')
+        return respond(go)
+
     # ---- caches -----------------------------------------------------------------------------------------------------
     def read_rows(j, ds, limit):
         """Rows of a datasource of the job: queried live, joined locally, or read from its cache."""
+        if ds.get('run') == 'local':                     # a query over the cached copies of other datasources (SQ-17)
+            sources = {d['name']: d for d in j['datasources']}
+            return engine().read_query(j['job_id'], ds, sources, limit=min(limit, 5000))
         if ds['mode'] == 'live':
             return remote(j, ds, 'bi_job_preview', {'limit': min(limit, 200)})
         if ds['mode'] == 'joined':

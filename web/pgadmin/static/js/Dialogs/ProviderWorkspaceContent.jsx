@@ -114,6 +114,7 @@ const FirebirdScript = lazySurface(() => import('./FirebirdScript'), 'FirebirdSc
 const FirebirdQueryPlan = lazySurface(() => import('./FirebirdQueryPlan'), 'FirebirdQueryPlan');
 const FirebirdResultStream = lazySurface(() => import('./FirebirdResultStream'), 'FirebirdResultStream');
 const FirebirdRecoveryGroup = lazySurface(() => import('./FirebirdRecoveryGroup'), 'FirebirdRecoveryGroup');
+import {serverIdFromEndpointUrl} from '../cdeadmin_ui/modules/bi_jobs/queryIntent';
 const SqlBuilderDialog = lazySurface(() => import('../cdeadmin_ui/editors/SqlBuilderDialog'), 'SqlBuilderDialog');
 const DataEditSurface = lazySurface(() => import('../cdeadmin_ui/surfaces/DataEditSurface'), 'DataEditSurface');
 const SqlEditorSurface = lazySurface(() => import('../cdeadmin_ui/surfaces/SqlEditorSurface'), 'SqlEditorSurface');
@@ -6779,6 +6780,7 @@ export default function ProviderWorkspaceContent({
           languageProfile={languageProfile || workspace.languages?.[0]?.language_profile || ''}
           activeLanguage={activeLanguage}
           databaseTargetId={queryDatabaseTargetId}
+          serverId={serverIdFromEndpointUrl(endpointUrl)}
           targetResource={dedicatedSqlTargetResource}
           resources={resourcePage?.items || []}
           initialScriptKind={

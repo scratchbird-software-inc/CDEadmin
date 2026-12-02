@@ -18,6 +18,7 @@ form listed here is a form that engine ran.
 # MySQL and MariaDB text rules and ROLLUP forms stay with their providers
 # (mysql_family/provider.py); these add the SQL Analytics forms they share.
 _MYSQL_FORMS = {
+    'explain': 'EXPLAIN',
     'concat': 'function', 'nulls': 'emulate', 'placeholder': 'format',
     'cast_types': {
         'integer': 'SIGNED', 'bigint': 'SIGNED', 'smallint': 'SIGNED',
@@ -32,6 +33,7 @@ MYSQL = {**_MYSQL_FORMS, 'values': 'row'}
 MARIADB = dict(_MYSQL_FORMS)
 
 POSTGRESQL = {
+    'explain': 'EXPLAIN',
     'integer_division': 'cast', 'placeholder': 'format',
     'offset_needs_limit': False,
     'cast_types': {'text': 'TEXT'},
@@ -44,6 +46,7 @@ POSTGRESQL = {
 }
 
 SQLITE = {
+    'explain': 'EXPLAIN QUERY PLAN',
     'integer_division': 'cast', 'placeholder': 'qmark',
     'cast_types': {'double': 'REAL', 'text': 'TEXT', 'timestamp': 'TEXT',
                    'date': 'TEXT',
@@ -60,6 +63,7 @@ SQLITE = {
 }
 
 DUCKDB = {
+    'explain': 'EXPLAIN',
     'qualify': 'native', 'placeholder': 'qmark', 'ignore_nulls': 'inside',
     'cast_types': {'text': 'VARCHAR'},
     'functions': {

@@ -8,6 +8,7 @@
 //////////////////////////////////////////////////////////////
 
 import {setQuickQueryShortcut, useQuickQueryShortcuts} from '../editors/QuickQueryShortcuts';
+import {postIntent as postQueryDatasourceIntent} from '../modules/bi_jobs/queryIntent';
 import {
   useCallback,
   useEffect,
@@ -272,6 +273,7 @@ export default function SqlEditorSurface({
   languageProfile = '',
   activeLanguage = null,
   databaseTargetId = null,
+  serverId = 0,
   targetResource = null,
   resources = EMPTY_ARRAY,
   initialScriptKind = '',
@@ -1888,19 +1890,17 @@ export default function SqlEditorSurface({
     }
 
     if (saveKind === 'bi_question') {
+      // A query datasource of an Analytics job (the earlier Draft BI Question entry closed here, 2026-12-02).
       if (typeof window !== 'undefined') {
         window.dispatchEvent(
-          new CustomEvent('scratchrobin:open-app-surface', {
-            detail: {
-              appId: 'bi-designer',
-              payload: {
-                title: saveTitle || gettext('Draft BI Question'),
-                draft_sql: chosenSql,
-                database_target_id: databaseTargetId,
-              },
-            },
-          })
+          new CustomEvent('scratchrobin:open-app-surface', {detail: {appId: 'analytics', payload: {}}})
         );
+        postQueryDatasourceIntent({
+          design_shortcut: 'query_datasource_from_sql',
+          sql: chosenSql,
+          title: saveTitle || gettext('Query datasource'),
+          endpointId: serverId,
+        });
       }
       setSaveModalOpen(false);
       return;
@@ -1996,6 +1996,7 @@ export default function SqlEditorSurface({
     saveSnippetId,
     saveTagsText,
     saveTitle,
+    serverId,
     saveUseSelection,
     selectionText,
     terminator,
@@ -4004,7 +4005,7 @@ export default function SqlEditorSurface({
     const saveBiQuestionId = reg(
       'save_bi_question',
       'tool.bi',
-      gettext('Save as BI Question…'),
+      gettext('New query datasource…'),
       () => handlersRef.current.openSaveDialog('bi_question', false)
     );
     const exportDataId = reg('export_data', 'action.export', gettext('Export Data…'), () => {
@@ -5843,7 +5844,7 @@ export default function SqlEditorSurface({
               ['quick_query', gettext('Quick Query (+ Display Layout)')],
               ['snippet', gettext('Tagged SQL Snippet')],
               ['sql_file', gettext('Download .sql File')],
-              ['bi_question', gettext('Draft BI Question')],
+              ['bi_question', gettext('Analytics query datasource')],
             ].map(([kid, lbl]) => (
               <Button
                 key={kid}

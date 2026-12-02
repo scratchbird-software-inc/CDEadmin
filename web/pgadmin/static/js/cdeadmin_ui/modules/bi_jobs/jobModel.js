@@ -39,6 +39,11 @@ export const OBJECT_KINDS = [
   {value: 'table', label: gettext('Table')},
   {value: 'view', label: gettext('View')},
   {value: 'procedure', label: gettext('Selectable procedure')},
+  {value: 'query', label: gettext('Query built with the query builder')},
+];
+export const QUERY_RUNS = [
+  {value: 'remote', label: gettext('On the connection: the remote engine runs it')},
+  {value: 'local', label: gettext('Locally: over cached copies of this job\'s datasources')},
 ];
 export const FILTER_OPS = [
   {value: 'eq', label: '='}, {value: 'ne', label: '<>'}, {value: 'gt', label: '>'}, {value: 'gte', label: '>='},
@@ -78,6 +83,7 @@ export function emptyDatasourceState(connectionRef = '') {
       alertAfter: '3', encrypt: false, firstPull: '',
     },
     writable: false,
+    queryModel: null, queryRun: 'remote', queryInputs: [], querySource: '',
   };
 }
 
@@ -93,6 +99,7 @@ export function stateFromDatasource(ds) {
     filter: flattenFilter(ds.filter), sort: (ds.sort || []).map((s) => ({column: s.column, direction: s.direction})),
     limit: ds.limit ? String(ds.limit) : '', identity: ds.identity || 'current_user', accountRef: ds.account_ref || '',
     policies: ((ds.security || {}).policies || []).join(', '), writable: !!ds.writable,
+    queryModel: ds.object?.model || null, queryRun: ds.run || 'remote', queryInputs: ds.inputs || [], querySource: ds.object?.sql || '',
     cache: ds.mode === 'cached' ? {
       ...base.cache, share: cache.share || 'private', retentionDays: cache.retention_days ? String(cache.retention_days) : '',
       maxRows: cache.max_size?.rows ? String(cache.max_size.rows) : '', onLimit: cache.max_size?.on_limit || 'stop',
@@ -129,6 +136,16 @@ export function datasourceFromState(s) {
     ds.sort = s.sort.filter((x) => x.column).map((x) => ({column: x.column, direction: x.direction}));
     const limit = toInt(s.limit);
     if (limit) ds.limit = limit;
+    if (s.objectKind === 'query') {
+      ds.object = {kind: 'query', name: ds.name, ...(s.queryModel ? {model: s.queryModel} : {sql: s.querySource})};
+      ds.run = s.queryRun;
+      if (s.queryRun === 'local') {                 // computed when read, over the cached copies: no connection, never cached itself
+        ds.mode = 'live';
+        ds.connection_ref = '';
+        ds.inputs = s.queryInputs;
+        delete ds.filter; delete ds.sort; delete ds.limit;
+      }
+    }
   }
   if (s.mode === 'cached') {
     const c = s.cache;

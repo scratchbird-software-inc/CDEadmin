@@ -287,8 +287,51 @@ def build_query_builder_ddn(
             {'datatype': datatype},
         )
 
-    def ensure_source_node(source_spec: Any) -> tuple[str, str, bool]:
+    derived_seq = 0
+    wrapper_seq = 0
+
+    def derived_node(source_spec: Mapping[str, Any], alias: str) -> str:
+        """One node for a derived table (SQ-16), fed by its own sources."""
+        nonlocal derived_seq
+        derived_seq += 1
+        nid = f'qdrv_{derived_seq}_{_slug(alias, "derived")}'
+        raw = source_spec.get('derived')
+        inner = raw if isinstance(raw, Mapping) else {}
+        selects = [
+            sel for sel in (inner.get('selects') or [])
+            if isinstance(sel, Mapping)
+        ]
+        notes = []
+        if len(selects) > 1:
+            notes.append(f'{len(selects)} SELECT branches')
+        fields = select_fields(nid, selects[0] if selects else {}, extra=notes)
+        title = f'Derived table {alias}' if alias else 'Derived table'
+        node_sources.append(
+            ddn_source.relation_object(
+                nid, title, 'view', f'uid:{nid}',
+                {'node_kind': 'derived'}, fields, MODULE,
+            )
+        )
+        node_ids.append(nid)
+        for sel in selects:
+            wire_select_inputs(sel, nid)
+        stages.append({
+            'id': f'derived:{derived_seq}', 'node_id': nid, 'kind': 'derived',
+            'index': derived_seq - 1, 'name': alias or None, 'label': title,
+            'recursive': False, 'materialized': None, 'has_cycle': False,
+            'previewable': False,
+        })
+        return nid
+
+    def ensure_source_node(
+        source_spec: Any, alias: str = ''
+    ) -> tuple[str, str, bool]:
         """Return ``(node_id, display_name, is_cte_ref)`` for FROM/JOIN."""
+        if isinstance(source_spec, Mapping) and 'derived' in source_spec:
+            return (
+                derived_node(source_spec, alias),
+                f'derived {alias}'.strip(), False,
+            )
         if isinstance(source_spec, Mapping) and 'cte' in source_spec:
             cname = str(source_spec.get('cte') or '').strip()
             if cname and cname in cte_nodes:
@@ -412,30 +455,67 @@ def build_query_builder_ddn(
         sel: Mapping[str, Any],
         target_node_id: str,
         self_cte_name: str | None = None,
+        self_node: str | None = None,
     ) -> bool:
-        """Connect FROM and JOIN sources of ``sel`` into ``target_node_id``."""
+        """Connect FROM and JOIN sources of ``sel`` into ``target_node_id``.
+
+        A select with ``qualify`` is a window wrapper (SQ-10, SQ-16): its own
+        node sits between the sources and the target.
+        """
+        nonlocal wrapper_seq
+        into = target_node_id
+        if sel.get('qualify') is not None:
+            wrapper_seq += 1
+            into = f'qwin_{wrapper_seq}'
+            wfields = [
+                alloc_field(into, 'QUALIFY predicate on window results',
+                            'filter'),
+            ]
+            for c_item in (sel.get('columns') or [])[:6]:
+                if isinstance(c_item, Mapping) and isinstance(
+                        c_item.get('expr'), Mapping) and \
+                        'window' in c_item['expr']:
+                    wfields.append(alloc_field(
+                        into, _expr_summary(c_item['expr']), 'window'))
+            node_sources.append(
+                ddn_source.relation_object(
+                    into, 'Window wrapper (QUALIFY)', 'view', f'uid:{into}',
+                    {'node_kind': 'window_wrapper'}, wfields, MODULE,
+                )
+            )
+            node_ids.append(into)
+            add_edge(into, target_node_id, 'QUALIFY', 'qualify')
+            stages.append({
+                'id': f'window:{wrapper_seq}', 'node_id': into,
+                'kind': 'window', 'index': wrapper_seq - 1, 'name': None,
+                'label': 'Window wrapper (QUALIFY)', 'recursive': False,
+                'materialized': None, 'has_cycle': False,
+                'previewable': False,
+            })
         self_ref = False
         raw_from = sel.get('from')
         from_obj = raw_from if isinstance(raw_from, Mapping) else {}
-        src_id, src_label, _ = ensure_source_node(from_obj.get('source'))
         alias = str(from_obj.get('alias') or '').strip()
-        if self_cte_name and src_id == target_node_id:
+        src_id, src_label, _ = ensure_source_node(
+            from_obj.get('source'), alias)
+        if self_cte_name and src_id == (self_node or target_node_id):
             self_ref = True
             edge_lbl = (
                 f'RECURSIVE FROM ({alias})' if alias else 'RECURSIVE FROM'
             )
         else:
             edge_lbl = f'FROM AS {alias}' if alias else 'FROM'
-        add_edge(src_id, target_node_id, edge_lbl, 'from')
+        add_edge(src_id, into, edge_lbl, 'from')
 
         for j_item in sel.get('joins') or []:
             if not isinstance(j_item, Mapping):
                 continue
             jtype = str(j_item.get('type') or 'inner').lower()
             jkw = sdk_sql_builder.JOINS.get(jtype, 'JOIN')
-            jsrc_id, jsrc_label, _ = ensure_source_node(j_item.get('source'))
             jalias = str(j_item.get('alias') or '').strip()
-            if self_cte_name and jsrc_id == target_node_id:
+            jsrc_id, jsrc_label, _ = ensure_source_node(
+                j_item.get('source'), jalias)
+            if self_cte_name and jsrc_id == (self_node or target_node_id):
                 self_ref = True
             warn_tag = (
                 ' [fan-out!]'
@@ -447,7 +527,7 @@ def build_query_builder_ddn(
                 if jalias
                 else f'{jkw}{warn_tag}'
             )
-            add_edge(jsrc_id, target_node_id, jlbl, f'join.{jtype}')
+            add_edge(jsrc_id, into, jlbl, f'join.{jtype}')
         return self_ref
 
     # 1. CTE stages
@@ -514,9 +594,29 @@ def build_query_builder_ddn(
         node_ids.append(cte_nid)
 
         self_referenced = False
-        for csel in cselects:
+        for csel_idx, csel in enumerate(cselects):
+            target = cte_nid
+            if len(cselects) > 1:
+                # one node per set operand (SQ-16): anchor, recursive member...
+                target = f'qcteb_{idx + 1}_{csel_idx + 1}'
+                node_sources.append(
+                    ddn_source.relation_object(
+                        target, f'{display_name}: SELECT branch '
+                        f'#{csel_idx + 1}', 'view', f'uid:{target}',
+                        {'node_kind': 'select_branch',
+                         'branch_index': csel_idx},
+                        select_fields(target, csel), MODULE,
+                    )
+                )
+                node_ids.append(target)
+                op = cops[csel_idx - 1] if 0 < csel_idx <= len(cops) else ''
+                add_edge(
+                    target, cte_nid,
+                    sdk_sql_builder.SET_OPERATORS.get(op, op.upper())
+                    if csel_idx else 'First SELECT', 'set_op')
             if wire_select_inputs(
-                csel, cte_nid, self_cte_name=raw_name or None
+                csel, target, self_cte_name=raw_name or None,
+                self_node=cte_nid,
             ):
                 self_referenced = True
 

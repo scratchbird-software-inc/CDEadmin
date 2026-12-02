@@ -76,7 +76,7 @@ export function sqlEditorActionHints() {
     conn_info: gettext('Inspect the database connection bound to this editor'),
     open_sql_file: gettext('Load SQL text from a file'),
     save_snippet_sel: gettext('Save the selected SQL as a tagged snippet'),
-    save_bi_question: gettext('Save the current query as a BI question'),
+    save_bi_question: gettext('Add the current query to an Analytics job as a query datasource'),
     export_xlsx_ods: gettext('Export results as an Excel or OpenDocument spreadsheet'),
     export_pdf: gettext('Export results as a PDF report'),
   };

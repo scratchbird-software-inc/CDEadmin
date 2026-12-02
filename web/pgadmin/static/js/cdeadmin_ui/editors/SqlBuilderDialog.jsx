@@ -31,76 +31,18 @@ import {
   RANKING_WINDOWS, SET_OPERATORS, WINDOWS, available, columnChoices,
   columnResolver, cteSource, describeFlowStages, emptyColumn, emptyCondition,
   emptyCte, emptyDraft, emptyJoin, emptyOrder, emptySelect, outputColumns,
-  relationSource, toModel, toPartialFlowModel, toStageModel, unavailableReason,
+  UnsupportedInForm, fromModel, relationSource, toModel, toPartialFlowModel, toStageModel, unavailableReason,
 } from './sqlBuilderModel';
+import {
+  ALL_EXPRESSION_KINDS, ConditionTreeEditor, ExpressionEditor, OverEditor,
+} from './QueryExprEditors';
+import {emptyExpr, emptyGroup, emptyNamedWindow} from './queryExpr';
+import {
+  ColumnPicker, GatedButton, Row, Section, gated, gatedField, refLabel, removeAt, replaceAt, withStale,
+} from './queryBuilderParts';
 
 function requestError(error) {
   return error?.response?.data?.errormsg || error?.message || 'The SQL builder request failed.';
-}
-
-function replaceAt(list, index, value) {
-  return list.map((item, position) => position === index ? value : item);
-}
-
-function removeAt(list, index) {
-  return list.filter((_item, position) => position !== index);
-}
-
-/* A menu choice the connection lacks: disabled, and labelled with the
- * reason. */
-function gated(options, id, label) {
-  return available(options, id) ? {disabled: false, label} :
-    {disabled: true, label: `${label} (${unavailableReason(options, id)})`};
-}
-
-/* A field the connection lacks: disabled, with the reason as helper text. */
-function gatedField(options, id) {
-  return available(options, id) ? {disabled: false} :
-    {disabled: true, helperText: unavailableReason(options, id)};
-}
-
-function Section({title, children}) {
-  return <Box component="fieldset" sx={{border: '1px solid', borderColor: 'divider', m: 0, mb: 1,
-    p: 1, display: 'grid', gap: 1, minWidth: 0}}>
-    <Box component="legend" sx={{px: 0.5, fontWeight: 600}}>{title}</Box>
-    {children}
-  </Box>;
-}
-Section.propTypes = {title: PropTypes.node, children: PropTypes.node};
-
-function Row({children}) {
-  return <Box sx={{display: 'flex', gap: 1, alignItems: 'center', flexWrap: 'wrap',
-    '& > .MuiFormControl-root': {minWidth: 140}}}>{children}</Box>;
-}
-Row.propTypes = {children: PropTypes.node};
-
-function GatedButton({options, option, onClick, children, disabled=false}) {
-  const reason = option ? unavailableReason(options, option) : '';
-  return <Button size="small" disabled={disabled || Boolean(reason)} onClick={onClick}
-    title={reason || undefined}>{children}{reason ? ` (${reason})` : ''}</Button>;
-}
-GatedButton.propTypes = {options: PropTypes.object, option: PropTypes.string,
-  onClick: PropTypes.func, children: PropTypes.node, disabled: PropTypes.bool};
-
-/* A chosen value the sources no longer offer (an alias or CTE was renamed)
- * stays visible, marked, so the form never hides what it will write. */
-function withStale(choices, values, describe) {
-  const stale = values.filter((value) => value && !choices.some((item) => item.value === value));
-  return [...choices, ...stale.map((value) => ({value, label: `${describe(value)} (no longer available)`}))];
-}
-
-function refLabel(value) {
-  try {
-    return JSON.parse(value).join('.');
-  } catch {
-    return value;
-  }
-}
-
-function ColumnPicker({label, value, choices, onChange, disabled=false, helperText, allowEmpty=false}) {
-  const baseChoices = allowEmpty ? [{value: '', label: 'None'}, ...choices] : choices;
-  return <Select size="small" label={label} value={value} disabled={disabled}
-    helperText={helperText} options={withStale(baseChoices, [value], refLabel)} onChange={onChange} />;
 }
 
 function SourcePicker({label, value, sources, onChange}) {
@@ -110,10 +52,6 @@ function SourcePicker({label, value, sources, onChange}) {
 }
 SourcePicker.propTypes = {label: PropTypes.string, value: PropTypes.string,
   sources: PropTypes.array, onChange: PropTypes.func};
-ColumnPicker.propTypes = {label: PropTypes.string, value: PropTypes.string,
-  choices: PropTypes.array, onChange: PropTypes.func, disabled: PropTypes.bool,
-  helperText: PropTypes.node, allowEmpty: PropTypes.bool};
-
 function ColumnsPicker({label, value, choices, onChange, disabled=false, helperText}) {
   const offered = withStale(choices, value, refLabel);
   const selected = offered.filter((item) => value.includes(item.value));
@@ -249,11 +187,14 @@ function JoinEditor({label, join, onChange, onRemove, sources, columnsOf, choice
     {!plain && <Row>
       <Select size="small" label={`${label} match`} value={join.mode}
         options={[{value: 'on', label: 'ON condition'},
+          {value: 'tree', label: 'ON (nested conditions)'},
           {value: 'using', ...gated(options, 'join.using', 'USING shared columns')}]}
         onChange={(mode) => set({mode})} />
     </Row>}
     {!plain && join.mode === 'on' && <ConditionEditor label={`${label} ON`} condition={join.on}
       choices={choices} options={options} leftKinds={['column']} onChange={(on) => set({on})} />}
+    {!plain && join.mode === 'tree' && <ConditionTreeEditor label={`${label} ON`} node={join.onTree || emptyGroup()}
+      choices={choices} options={options} onChange={(onTree) => set({onTree})} />}
     {!plain && join.mode === 'using' && <ColumnsPicker label={`${label} USING`} value={join.using}
       choices={shared} onChange={(using) => set({using})} />}
   </Box>;
@@ -290,6 +231,37 @@ function GroupEditor({label, group, onChange, choices, options}) {
 GroupEditor.propTypes = {label: PropTypes.string, group: PropTypes.object, onChange: PropTypes.func,
   choices: PropTypes.array, options: PropTypes.object};
 
+/* The named windows (WINDOW clause) of a SELECT and its QUALIFY filter on window results. */
+function WindowsPanel({label, select, choices, options, onChange}) {
+  const set = (patch) => onChange({...select, ...patch});
+  const windows = select.windows || [];
+  const names = windows.map((window) => window.name.trim()).filter(Boolean);
+  return <Section title="Windows and QUALIFY">
+    {windows.map((window, index) => <Box key={index} sx={{display: 'grid', gap: 0.5}}>
+      <Row>
+        <TextField size="small" label={`${label} window ${index + 1} name`} value={window.name}
+          onChange={(event) => set({windows: replaceAt(windows, index, {...window, name: event.target.value})})} />
+        <Button size="small" onClick={() => set({windows: removeAt(windows, index)})}>
+          Remove window {index + 1}</Button>
+      </Row>
+      <OverEditor label={`${label} window ${index + 1}`} spec={window} choices={choices} options={options}
+        windowNames={names.filter((name) => name !== window.name.trim())}
+        onChange={(next) => set({windows: replaceAt(windows, index, {...window, ...next})})} />
+    </Box>)}
+    <Box><GatedButton options={options} option="window.named"
+      onClick={() => set({windows: [...windows, emptyNamedWindow(`w${windows.length + 1}`)]})}>
+      Add named window</GatedButton></Box>
+    <Box component="small" sx={{color: 'text.secondary'}}>
+      QUALIFY filters on window results; a window function is never allowed in WHERE or HAVING.</Box>
+    {available(options, 'qualify') ?
+      <ConditionTreeEditor label={`${label} QUALIFY`} node={select.qualify || emptyGroup()} choices={choices}
+        options={options} allowWindow onChange={(qualify) => set({qualify})} /> :
+      <Box component="small" sx={{color: 'text.secondary'}}>{unavailableReason(options, 'qualify')}</Box>}
+  </Section>;
+}
+WindowsPanel.propTypes = {label: PropTypes.string, select: PropTypes.object, choices: PropTypes.array,
+  options: PropTypes.object, onChange: PropTypes.func};
+
 function SelectEditor({label, select, onChange, scope}) {
   const {options, sources, columnsOf} = scope;
   const set = (patch) => onChange({...select, ...patch});
@@ -319,16 +291,24 @@ function SelectEditor({label, select, onChange, scope}) {
       {select.columns.length === 0 && <Box component="small" sx={{color: 'text.secondary'}}>
         No columns chosen: every column (*) is read.</Box>}
       {select.columns.map((column, index) => <Row key={column.key}>
+        {column.kind === 'expr' ? <ExpressionEditor label={`${label} column ${index + 1}`} node={column.expr}
+          choices={choices} options={options} kinds={ALL_EXPRESSION_KINDS}
+          windowNames={(select.windows || []).map((window) => window.name.trim()).filter(Boolean)}
+          onChange={(expr) => set({columns: replaceAt(select.columns, index, {...column, expr})})} /> :
         <OperandEditor label={`${label} column ${index + 1}`} operand={column} choices={choices}
           options={options} kinds={['column', 'aggregate', 'window', 'text', 'number', 'null', 'all']}
-          onChange={(next) => set({columns: replaceAt(select.columns, index, {...column, ...next})})} />
+          onChange={(next) => set({columns: replaceAt(select.columns, index, {...column, ...next})})} />}
         {column.kind !== 'all' && <TextField size="small" label={`${label} column ${index + 1} alias`}
           value={column.alias} onChange={(event) => set({columns: replaceAt(select.columns, index,
             {...column, alias: event.target.value})})} />}
         <Button size="small" onClick={() => set({columns: removeAt(select.columns, index)})}>Remove</Button>
       </Row>)}
-      <Box><Button size="small" onClick={() => set({columns: [...select.columns, emptyColumn()]})}>
-        Add column</Button></Box>
+      <Row>
+        <Button size="small" onClick={() => set({columns: [...select.columns, emptyColumn()]})}>
+          Add column</Button>
+        <Button size="small" onClick={() => set({columns: [...select.columns,
+          {...emptyColumn('expr'), expr: emptyExpr('column')}]})}>Add expression</Button>
+      </Row>
     </Section>
     <ConditionList title="WHERE" label={`${label} condition`} group={select.where} choices={choices}
       options={options} option="where" leftKinds={['column']} newLeft="column"
@@ -338,6 +318,13 @@ function SelectEditor({label, select, onChange, scope}) {
     <ConditionList title="HAVING" label={`${label} HAVING`} group={select.having} choices={choices}
       options={options} option="having" leftKinds={['aggregate', 'column']} newLeft="aggregate"
       onChange={(having) => set({having})} />
+    <Section title="More filters (nested AND / OR)">
+      <ConditionTreeEditor label={`${label} filter`} node={select.filter || emptyGroup()} choices={choices}
+        options={options} onChange={(filter) => set({filter})} />
+      <ConditionTreeEditor label={`${label} HAVING group`} node={select.havingTree || emptyGroup()} choices={choices}
+        options={options} allowAggregate onChange={(havingTree) => set({havingTree})} />
+    </Section>
+    <WindowsPanel label={label} select={select} choices={choices} options={options} onChange={onChange} />
   </Box>;
 }
 SelectEditor.propTypes = {label: PropTypes.string, select: PropTypes.object, onChange: PropTypes.func,
@@ -413,7 +400,7 @@ function sourceOptions(relations, ctes) {
   ...ctes.map((cte) => ({value: cteSource(cte.name), label: `${cte.name} (WITH)`}))];
 }
 
-export default function SqlBuilderDialog({open, onClose, post, onInsert}) {
+export default function SqlBuilderDialog({open, onClose, post, onInsert, onApply, initialModel, title = 'Build a query'}) {
   const [info, setInfo] = useState(null);
   const [loadError, setLoadError] = useState('');
   const [draft, setDraft] = useState(null);
@@ -424,6 +411,8 @@ export default function SqlBuilderDialog({open, onClose, post, onInsert}) {
   const [stagePreview, setStagePreview] = useState(null);
   const [showSystemObjects, setShowSystemObjects] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [importText, setImportText] = useState('');
+  const [importNote, setImportNote] = useState(null);
   // The dialog shows errors above the form; after a click at the bottom of
   // a long form, bring the message into view.
   const top = useRef(null);
@@ -434,7 +423,7 @@ export default function SqlBuilderDialog({open, onClose, post, onInsert}) {
   useEffect(() => {
     if(!open) return undefined;
     let active = true;
-    setInfo(null); setLoadError(''); setError(''); setPreview('');
+    setInfo(null); setLoadError(''); setError(''); setPreview(''); setImportNote(null); setImportText('');
     setDdnFlow(null); setStagePreview(null); setFocusedStage('__query__');
     setShowSystemObjects(false);
     post({action: 'sql_builder', request: {operation: 'options'}})
@@ -442,7 +431,16 @@ export default function SqlBuilderDialog({open, onClose, post, onInsert}) {
         if(!active) return;
         setInfo(result);
         const first = result?.relations?.find((item) => !item.system_object) || result?.relations?.[0];
-        setDraft(emptyDraft(first ? relationSource(first.path) : ''));
+        const blank = emptyDraft(first ? relationSource(first.path) : '');
+        if(!initialModel) { setDraft(blank); return; }
+        try {
+          setDraft(fromModel(initialModel));
+        } catch(failure) {
+          if(!(failure instanceof UnsupportedInForm)) throw failure;
+          setDraft(blank);
+          setImportNote({status: 'warning', text: `The form cannot edit this saved query: ${failure.message} ` +
+            'Applying a new query here replaces it.'});
+        }
       })
       .catch((failure) => {if(active) setLoadError(requestError(failure));});
     return () => {active = false;};
@@ -501,6 +499,25 @@ export default function SqlBuilderDialog({open, onClose, post, onInsert}) {
       setBusy(false);
     }
   };
+  const explain = async () => {
+    setError('');
+    let model;
+    try {
+      model = toModel(draft);
+    } catch(failure) {
+      setError(failure instanceof BuilderDraftError ? failure.message : `The form could not be read: ${failure.message}`);
+      return;
+    }
+    setBusy(true);
+    try {
+      const result = await post({action: 'sql_builder', request: {operation: 'explain', model}});
+      setStagePreview({...result, stage: 'Plan'});
+    } catch(failure) {
+      setError(requestError(failure));
+    } finally {
+      setBusy(false);
+    }
+  };
   const write = async () => {
     setError('');
     let model;
@@ -525,6 +542,39 @@ export default function SqlBuilderDialog({open, onClose, post, onInsert}) {
     const written = await write();
     if(written) setPreview(written.source);
   };
+  const importSql = async () => {
+    setError('');
+    setBusy(true);
+    try {
+      const result = await post({action: 'sql_builder', request: {operation: 'parse', sql: importText}});
+      if(result.fidelity === 'none' || !result.model) {
+        setImportNote({status: 'error', text: `This SQL cannot be read into the form: ${result.reason || 'it is not supported.'}`});
+        return;
+      }
+      try {
+        setDraft(fromModel(result.model));
+      } catch(failure) {
+        if(!(failure instanceof UnsupportedInForm)) throw failure;
+        setImportNote({status: 'warning', text: `The SQL was read, but the form cannot edit it: ${failure.message}`});
+        return;
+      }
+      const losses = (result.losses || []).map((item) => item.detail || String(item)).join(' ');
+      setImportNote({status: result.fidelity === 'exact' ? 'info' : 'warning',
+        text: result.fidelity === 'exact' ? 'The SQL was read into the form without loss.' :
+          `The SQL was read with some loss. ${losses}`});
+      setPreview('');
+    } catch(failure) {
+      setError(requestError(failure));
+    } finally {
+      setBusy(false);
+    }
+  };
+  const apply = async () => {
+    const written = await write();
+    if(!written) return;
+    onApply({model: toModel(draft), source: written.source, languageProfile: written.language_profile});
+    onClose();
+  };
   const insert = async () => {
     const written = await write();
     if(!written) return;
@@ -532,12 +582,14 @@ export default function SqlBuilderDialog({open, onClose, post, onInsert}) {
     onClose();
   };
   const setCte = (index, next) => setDraft((current) => ({...current, ctes: replaceAt(current.ctes, index, next)}));
-  return <Dialog open={open} title="Build a query" size="large" busy={busy}
+  return <Dialog open={open} title={title} size="large" busy={busy}
     onClose={() => !busy && onClose()} validationError={error || loadError}
     actions={<>
       <Button disabled={busy} onClick={onClose}>Cancel</Button>
       <Button disabled={busy || !draft} onClick={showPreview}>Preview SQL</Button>
-      <Button intent="primary" loading={busy} disabled={!draft} onClick={insert}>Insert into editor</Button>
+      {info?.explain && <Button disabled={busy || !draft} onClick={explain}>Explain</Button>}
+      {onApply ? <Button intent="primary" loading={busy} disabled={!draft} onClick={apply}>Use this query</Button> :
+        <Button intent="primary" loading={busy} disabled={!draft} onClick={insert}>Insert into editor</Button>}
     </>}>
     <div ref={top} />
     <FormReference formKey="sql-builder" />
@@ -547,6 +599,15 @@ export default function SqlBuilderDialog({open, onClose, post, onInsert}) {
         The query is written in this connection&apos;s SQL and put in the editor; nothing is run unless
         you request a bounded stage preview. Options this connection lacks are disabled with the reason
         {info.runtime_version ? ` (runtime ${info.runtime_version})` : ''}.
+      </Box>
+      {importNote && <Banner status={importNote.status}>{importNote.text}</Banner>}
+      <Box component="details" aria-label="Read existing SQL">
+        <summary>Read existing SQL into the form</summary>
+        <Box sx={{display: 'grid', gap: 0.5, mt: 0.5}}>
+          <TextField size="small" label="SQL to read" multiline minRows={3} value={importText}
+            onChange={(event) => setImportText(event.target.value)} />
+          <Box><Button size="small" disabled={busy || !importText.trim()} onClick={importSql}>Read into form</Button></Box>
+        </Box>
       </Box>
       <Box component="details" aria-label="Options for this connection">
         <summary>Options for this connection</summary>
@@ -715,5 +776,8 @@ SqlBuilderDialog.propTypes = {
   open: PropTypes.bool.isRequired,
   onClose: PropTypes.func.isRequired,
   post: PropTypes.func.isRequired,
-  onInsert: PropTypes.func.isRequired,
+  onInsert: PropTypes.func,
+  onApply: PropTypes.func,
+  initialModel: PropTypes.object,
+  title: PropTypes.string,
 };

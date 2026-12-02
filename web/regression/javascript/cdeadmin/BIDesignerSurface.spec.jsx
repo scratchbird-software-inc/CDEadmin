@@ -7,6 +7,7 @@
 //
 //////////////////////////////////////////////////////////////
 
+import {takePendingIntent} from 'sources/cdeadmin_ui/modules/bi_jobs/queryIntent';
 import {useEffect, useRef} from 'react';
 import {
   act,
@@ -657,28 +658,15 @@ describe('Task-specific BI Questions & Dashboards Designer (Phase 1 & Phase 2)',
       );
     });
 
-    // 2. Clicking "Save as BI Question…" in SQLConnections opens BIDesignsNavigator pre-populated
+    // 2. "Save as BI Question…" in SQLConnections now hands the SQL to Analytics as a query datasource intent
+    //    (2026-12-02: the earlier designer entry point closed in phase 3).
     fireEvent.click(
       screen.getByRole('button', {name: /Save as BI Question…/i})
     );
-    const sqlImportDialog = await screen.findByRole('dialog');
-    expect(within(sqlImportDialog).getByText(/SR-F-030035/)).toBeInTheDocument();
-    fireEvent.click(
-      within(sqlImportDialog).getByRole('button', {name: /^Continue$/i})
-    );
-    await waitFor(() => {
-      expect(designClient.biSqlBridge).toHaveBeenCalledWith(
-        'analytics',
-        expect.objectContaining({
-          action: 'from_sql',
-          sql: 'SELECT region, SUM(amount) FROM orders GROUP BY region',
-        })
-      );
-      expect(designClient.createBiQuestion).toHaveBeenCalled();
+    expect(takePendingIntent()).toMatchObject({
+      kind: 'sql',
+      sql: 'SELECT region, SUM(amount) FROM orders GROUP BY region',
     });
-    await waitFor(() =>
-      expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
-    );
 
     // 3. File-picker Superset bundle import (zero raw JSON paste textarea)
     fireEvent.click(screen.getByRole('button', {name: /New BI design…/i}));

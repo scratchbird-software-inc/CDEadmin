@@ -23,9 +23,11 @@ import {Button} from '../../primitives/Button';
 import {TextField} from '../../primitives/Field';
 import {Checkbox, Select} from '../../primitives/Choice';
 import {Dialog} from '../../overlays/Dialog';
+import {MultiSelect} from '../../primitives/AdvancedControls';
+import SqlBuilderDialog from '../../editors/SqlBuilderDialog';
 import {Banner} from '../../feedback/Indicators';
 import {
-  FILTER_OPS, MODES, OBJECT_KINDS, TRIGGER_KINDS, columnsFromCatalog, datasourceFromState, emptyDatasourceState,
+  FILTER_OPS, MODES, OBJECT_KINDS, QUERY_RUNS, TRIGGER_KINDS, columnsFromCatalog, datasourceFromState, emptyDatasourceState,
   stateFromDatasource, triggerLabel,
 } from './jobModel';
 
@@ -70,6 +72,9 @@ export function DatasourceDialog({open, job, datasource, client, onSave, onClose
   const connection = connections.find((c) => c.connection_ref === s.connectionRef);
   const serverId = connection?.server_id;
   const local = s.mode === 'local';
+  const isQuery = s.objectKind === 'query' && !local;
+  const queryLocal = isQuery && s.queryRun === 'local';
+  const [builderOpen, setBuilderOpen] = useState(false);
   const set = useCallback((key, value) => setS((cur) => ({...cur, [key]: value})), []);
   const setCache = (key, value) => setS((cur) => ({...cur, cache: {...cur.cache, [key]: value}}));
 
@@ -84,13 +89,13 @@ export function DatasourceDialog({open, job, datasource, client, onSave, onClose
   }, [open, datasource]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
-    if (!open || local || !serverId) { setObjects([]); return undefined; }
+    if (!open || local || isQuery || !serverId) { setObjects([]); return undefined; }
     let live = true;
     setNote('');
     client.catalog(serverId).then((data) => { if (live) setObjects(data.objects || []); })
       .catch((e) => { if (live) { setObjects([]); setNote(e.message); } });
     return () => { live = false; };
-  }, [open, local, serverId, client]);
+  }, [open, local, isQuery, serverId, client]);
 
   const shown = useMemo(() => objects.filter((o) => o.kind === s.objectKind &&
     o.qualified.toLowerCase().includes(search.toLowerCase())), [objects, s.objectKind, search]);
@@ -124,6 +129,20 @@ export function DatasourceDialog({open, job, datasource, client, onSave, onClose
     }
   };
 
+  const builderPost = useCallback((payload) => (queryLocal ? client.localBuilder(job?.job_id, payload.request) :
+    client.remoteBuilder(serverId, payload.request)), [queryLocal, client, job, serverId]);
+  const applyQuery = async ({model, source}) => {
+    setS((cur) => ({...cur, queryModel: model, querySource: '', writtenSql: source}));
+    if (queryLocal || !serverId) return;
+    try {                                  // the result's own column names, so the Columns tab and the cache know them
+      const written = datasourceFromState({...s, name: s.name || 'preview', mode: 'live', queryModel: model, columns: []});
+      const data = await client.preview(serverId, written, 1);
+      setS((cur) => ({...cur, columns: data.columns.map((name) => ({name, type: '', use: true, redacted: false, primaryKey: false}))}));
+    } catch (e) {
+      setNote(e.message);
+    }
+  };
+  const cachedInputs = (job?.datasources || []).filter((d) => ['cached', 'local'].includes(d.mode) && d.name !== s.name);
   const columnNames = s.columns.map((c) => c.name);
   const colOptions = columnNames.map((n) => ({value: n, label: n}));
   const submit = () => onSave(datasourceFromState(s));
@@ -144,7 +163,39 @@ export function DatasourceDialog({open, job, datasource, client, onSave, onClose
         <TextField label={gettext('Name in this job')} value={s.name} onChange={(e) => set('name', e.target.value)}
           helperText={gettext('Displays and joins refer to this name.')} />
         <Select label={gettext('Mode')} value={s.mode} options={MODES} onChange={(v) => set('mode', v)} />
-        {!local && (
+        {isQuery && (
+          <>
+            <Select label={gettext('Object type')} value={s.objectKind} options={OBJECT_KINDS} onChange={(v) => set('objectKind', v)} />
+            <Select label={gettext('Where the query runs')} value={s.queryRun} options={QUERY_RUNS}
+              onChange={(v) => set('queryRun', v)} />
+            {!queryLocal && (
+              <Select label={gettext('Connection')} value={s.connectionRef} onChange={(v) => set('connectionRef', v)}
+                options={connections.map((c) => ({value: c.connection_ref, label: `${c.label} (${c.engine})`}))}
+                helperText={connections.length ? '' : gettext('Choose the job\'s connections first.')} />
+            )}
+            {queryLocal && (
+              <MultiSelect label={gettext('Cached datasources the query reads')} size="small"
+                options={cachedInputs.map((d) => ({value: d.name, label: d.name}))}
+                value={cachedInputs.filter((d) => s.queryInputs.includes(d.name)).map((d) => ({value: d.name, label: d.name}))}
+                isOptionEqualToValue={(a, b) => a.value === b.value}
+                onChange={(next) => set('queryInputs', next.map((item) => item.value))}
+                helperText={gettext('A local query reads cached or local datasources by name, in the local BI database (FirebirdSQL).')} />
+            )}
+            <Box sx={{display: 'flex', gap: 1, alignItems: 'center'}}>
+              <Button disabled={queryLocal ? false : !serverId} onClick={() => setBuilderOpen(true)}>
+                {s.queryModel ? gettext('Edit the query...') : gettext('Build the query...')}
+              </Button>
+              {!queryLocal && <Button disabled={!s.queryModel || !serverId || working} loading={working} onClick={preview}>{gettext('Preview')}</Button>}
+              <span style={hint}>{gettext('The query is written for the engine that runs it; filter, sort and limit apply to its result.')}</span>
+            </Box>
+            {s.writtenSql && <Box component="pre" aria-label={gettext('Query as written')}
+              sx={{m: 0, p: 1, fontSize: '0.75rem', whiteSpace: 'pre-wrap', overflowWrap: 'anywhere', border: '1px solid var(--sr-border-subtle)'}}>{s.writtenSql}</Box>}
+            <ResultTable result={result} />
+            <SqlBuilderDialog open={builderOpen} post={builderPost} initialModel={s.queryModel || undefined} title={gettext('Build the query')}
+              onApply={applyQuery} onClose={() => setBuilderOpen(false)} />
+          </>
+        )}
+        {!local && !isQuery && (
           <>
             <Select label={gettext('Connection')} value={s.connectionRef} onChange={(v) => { set('connectionRef', v); set('objectName', ''); set('columns', []); }}
               options={connections.map((c) => ({value: c.connection_ref, label: `${c.label} (${c.engine})`}))}
@@ -197,7 +248,7 @@ export function DatasourceDialog({open, job, datasource, client, onSave, onClose
           </tbody>
         </Box>
         {local && <Button onClick={() => set('columns', [...s.columns, {name: '', type: 'varchar(100)', use: true, redacted: false, primaryKey: false}])}>{gettext('Add column')}</Button>}
-        {!local && !s.columns.length && <Box sx={hint}>{gettext('Choose an object on the Source tab to list its columns.')}</Box>}
+        {!local && !s.columns.length && <Box sx={hint}>{isQuery ? gettext('Build the query on the Source tab: its columns are read from its result.') : gettext('Choose an object on the Source tab to list its columns.')}</Box>}
         <Box sx={hint}>{gettext('A redacted column is never read from the remote engine, so it never reaches the cache.')}</Box>
         {s.mode !== 'live' && <Checkbox label={gettext('Allow edits to this datasource (kept in the local BI database; never written to the remote one)')}
           checked={s.writable} onChange={(on) => set('writable', on)} />}

@@ -617,6 +617,18 @@ def test_ddn_query_dataflow_admitted_and_stage_preview_executes():
     assert stage_res['rows'] == [[1, 5], [1, 7], [2, 3]]
     assert closed_sessions == ['s-preview']
 
+    # SQ-19: Explain writes the dialect's plan prefix over the generated SQL; an engine without one is refused.
+    explained = []
+    inner = svc.studio_service.execute
+    svc.studio_service.execute = lambda ctx, sid, sql, **kw: (explained.append(sql), inner(ctx, sid, 'SELECT 1 AS plan'))[1]
+    provider = svc.endpoint_service.provider_registry.resolve(None).instance
+    with pytest.raises(ProviderWorkspaceError, match='no plan statement'):
+        ProviderWorkspaceService.sql_builder(svc, None, {'operation': 'explain', 'model': multi_cte_model})
+    provider.sql_builder_dialect = lambda: {'explain': 'EXPLAIN QUERY PLAN'}
+    plan = ProviderWorkspaceService.sql_builder(svc, None, {'operation': 'explain', 'model': multi_cte_model})
+    assert explained[-1].startswith('EXPLAIN QUERY PLAN WITH') and plan['explain'] == 'EXPLAIN QUERY PLAN'
+    assert plan['columns'] == ['plan'] and plan['rows'] == [[1]]
+
 
 def test_relations_and_sql_surface_catalog_classify_system_objects():
     from pgadmin.cdeadmin.sdk.sql_builder import relations

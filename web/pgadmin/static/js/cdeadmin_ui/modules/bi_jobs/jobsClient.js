@@ -202,6 +202,10 @@ export class BIJobsClient {
   // The connection: catalog and preview run on the user's own open connection.
   catalog(serverId) { return call(() => this.api.post(`${ROOT}/catalog`, {server_id: serverId})); }
   columns(serverId, name) { return call(() => this.api.post(`${ROOT}/columns`, {server_id: serverId, name})); }
+  // The query builder (SQ-15): for a query that runs on a connection, and for one that runs locally over the job's caches.
+  remoteBuilder(serverId, request) { return call(() => this.api.post(`${ROOT}/query/remote`, {server_id: serverId, request})); }
+  localBuilder(jobId, request) { return call(() => this.api.post(`${ROOT}/${seg(jobId)}/query/builder`, {request})); }
+
   preview(serverId, datasource, limit = 5, values = null) {
     return call(() => this.api.post(`${ROOT}/preview`, {server_id: serverId, datasource, limit, values}));
   }

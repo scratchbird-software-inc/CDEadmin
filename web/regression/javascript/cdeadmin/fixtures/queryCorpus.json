@@ -1,0 +1,3158 @@
+[
+ {
+  "name": "running_total",
+  "model": {
+   "query": {
+    "selects": [
+     {
+      "from": {
+       "source": {
+        "relation": [
+         "sbc_sales"
+        ]
+       }
+      },
+      "columns": [
+       {
+        "expr": {
+         "column": [
+          "region"
+         ]
+        }
+       },
+       {
+        "expr": {
+         "column": [
+          "mon"
+         ]
+        }
+       },
+       {
+        "expr": {
+         "column": [
+          "amount"
+         ]
+        }
+       },
+       {
+        "expr": {
+         "window": {
+          "function": "sum",
+          "argument": {
+           "column": [
+            "amount"
+           ]
+          },
+          "partition_by": [
+           {
+            "column": [
+             "region"
+            ]
+           }
+          ],
+          "order_by": [
+           {
+            "expr": {
+             "column": [
+              "mon"
+             ]
+            }
+           },
+           {
+            "expr": {
+             "column": [
+              "id"
+             ]
+            }
+           }
+          ],
+          "frame": {
+           "unit": "rows",
+           "start": {
+            "unbounded_preceding": true
+           },
+           "end": {
+            "current_row": true
+           }
+          }
+         }
+        },
+        "alias": "running"
+       }
+      ]
+     }
+    ],
+    "operators": [],
+    "order_by": [
+     {
+      "expr": {
+       "column": [
+        "region"
+       ]
+      }
+     },
+     {
+      "expr": {
+       "column": [
+        "mon"
+       ]
+      }
+     },
+     {
+      "expr": {
+       "column": [
+        "id"
+       ]
+      }
+     }
+    ]
+   }
+  }
+ },
+ {
+  "name": "moving_average_rows_frame",
+  "model": {
+   "query": {
+    "selects": [
+     {
+      "from": {
+       "source": {
+        "relation": [
+         "sbc_sales"
+        ]
+       }
+      },
+      "where": {
+       "compare": {
+        "left": {
+         "column": [
+          "region"
+         ]
+        },
+        "op": "=",
+        "right": {
+         "value": "north"
+        }
+       }
+      },
+      "columns": [
+       {
+        "expr": {
+         "column": [
+          "mon"
+         ]
+        }
+       },
+       {
+        "expr": {
+         "window": {
+          "function": "avg",
+          "argument": {
+           "cast": {
+            "expr": {
+             "column": [
+              "amount"
+             ]
+            },
+            "type": "double"
+           }
+          },
+          "order_by": [
+           {
+            "expr": {
+             "column": [
+              "mon"
+             ]
+            }
+           }
+          ],
+          "frame": {
+           "unit": "rows",
+           "start": {
+            "preceding": 1
+           },
+           "end": {
+            "current_row": true
+           }
+          }
+         }
+        },
+        "alias": "ma"
+       }
+      ]
+     }
+    ],
+    "operators": [],
+    "order_by": [
+     {
+      "expr": {
+       "column": [
+        "mon"
+       ]
+      }
+     }
+    ]
+   }
+  }
+ },
+ {
+  "name": "top_n_per_group_qualify",
+  "model": {
+   "query": {
+    "selects": [
+     {
+      "from": {
+       "source": {
+        "relation": [
+         "sbc_sales"
+        ]
+       }
+      },
+      "columns": [
+       {
+        "expr": {
+         "column": [
+          "region"
+         ]
+        },
+        "alias": "region"
+       },
+       {
+        "expr": {
+         "column": [
+          "id"
+         ]
+        },
+        "alias": "id"
+       },
+       {
+        "expr": {
+         "column": [
+          "amount"
+         ]
+        },
+        "alias": "amount"
+       }
+      ],
+      "qualify": {
+       "compare": {
+        "left": {
+         "window": {
+          "function": "row_number",
+          "partition_by": [
+           {
+            "column": [
+             "region"
+            ]
+           }
+          ],
+          "order_by": [
+           {
+            "expr": {
+             "column": [
+              "amount"
+             ]
+            },
+            "direction": "desc"
+           },
+           {
+            "expr": {
+             "column": [
+              "id"
+             ]
+            }
+           }
+          ]
+         }
+        },
+        "op": "<=",
+        "right": {
+         "value": 2
+        }
+       }
+      }
+     }
+    ],
+    "operators": [],
+    "order_by": [
+     {
+      "expr": {
+       "column": [
+        "region"
+       ]
+      }
+     },
+     {
+      "expr": {
+       "column": [
+        "amount"
+       ]
+      },
+      "direction": "desc"
+     },
+     {
+      "expr": {
+       "column": [
+        "id"
+       ]
+      }
+     }
+    ]
+   }
+  }
+ },
+ {
+  "name": "period_over_period_lag",
+  "model": {
+   "query": {
+    "selects": [
+     {
+      "from": {
+       "source": {
+        "relation": [
+         "sbc_sales"
+        ]
+       }
+      },
+      "columns": [
+       {
+        "expr": {
+         "column": [
+          "region"
+         ]
+        }
+       },
+       {
+        "expr": {
+         "column": [
+          "mon"
+         ]
+        }
+       },
+       {
+        "expr": {
+         "column": [
+          "amount"
+         ]
+        }
+       },
+       {
+        "expr": {
+         "window": {
+          "function": "lag",
+          "argument": {
+           "column": [
+            "amount"
+           ]
+          },
+          "partition_by": [
+           {
+            "column": [
+             "region"
+            ]
+           }
+          ],
+          "order_by": [
+           {
+            "expr": {
+             "column": [
+              "mon"
+             ]
+            }
+           }
+          ]
+         }
+        },
+        "alias": "previous"
+       }
+      ]
+     }
+    ],
+    "operators": [],
+    "order_by": [
+     {
+      "expr": {
+       "column": [
+        "region"
+       ]
+      }
+     },
+     {
+      "expr": {
+       "column": [
+        "mon"
+       ]
+      }
+     }
+    ]
+   }
+  }
+ },
+ {
+  "name": "ntile_buckets",
+  "model": {
+   "query": {
+    "selects": [
+     {
+      "from": {
+       "source": {
+        "relation": [
+         "sbc_sales"
+        ]
+       }
+      },
+      "columns": [
+       {
+        "expr": {
+         "column": [
+          "id"
+         ]
+        }
+       },
+       {
+        "expr": {
+         "column": [
+          "amount"
+         ]
+        }
+       },
+       {
+        "expr": {
+         "window": {
+          "function": "ntile",
+          "n": 3,
+          "order_by": [
+           {
+            "expr": {
+             "column": [
+              "amount"
+             ]
+            },
+            "direction": "desc"
+           },
+           {
+            "expr": {
+             "column": [
+              "id"
+             ]
+            }
+           }
+          ]
+         }
+        },
+        "alias": "bucket"
+       }
+      ]
+     }
+    ],
+    "operators": [],
+    "order_by": [
+     {
+      "expr": {
+       "column": [
+        "id"
+       ]
+      }
+     }
+    ]
+   }
+  }
+ },
+ {
+  "name": "percent_of_total",
+  "model": {
+   "query": {
+    "selects": [
+     {
+      "from": {
+       "source": {
+        "relation": [
+         "sbc_sales"
+        ]
+       }
+      },
+      "columns": [
+       {
+        "expr": {
+         "column": [
+          "id"
+         ]
+        }
+       },
+       {
+        "expr": {
+         "func": {
+          "name": "round",
+          "args": [
+           {
+            "binary": {
+             "op": "*",
+             "left": {
+              "binary": {
+               "op": "/",
+               "left": {
+                "cast": {
+                 "expr": {
+                  "column": [
+                   "amount"
+                  ]
+                 },
+                 "type": "double"
+                }
+               },
+               "right": {
+                "window": {
+                 "function": "sum",
+                 "argument": {
+                  "column": [
+                   "amount"
+                  ]
+                 }
+                }
+               }
+              }
+             },
+             "right": {
+              "value": 100
+             }
+            }
+           },
+           {
+            "value": 2
+           }
+          ]
+         }
+        },
+        "alias": "pct"
+       }
+      ]
+     }
+    ],
+    "operators": [],
+    "order_by": [
+     {
+      "expr": {
+       "column": [
+        "id"
+       ]
+      }
+     }
+    ]
+   }
+  }
+ },
+ {
+  "name": "recursive_org_tree",
+  "model": {
+   "recursive": true,
+   "with": [
+    {
+     "name": "tree",
+     "columns": [
+      "id",
+      "depth"
+     ],
+     "query": {
+      "selects": [
+       {
+        "from": {
+         "source": {
+          "relation": [
+           "sbc_staff"
+          ]
+         }
+        },
+        "columns": [
+         {
+          "expr": {
+           "column": [
+            "id"
+           ]
+          }
+         },
+         {
+          "expr": {
+           "value": 0
+          }
+         }
+        ],
+        "where": {
+         "is_null": {
+          "column": [
+           "manager_id"
+          ]
+         }
+        }
+       },
+       {
+        "from": {
+         "source": {
+          "relation": [
+           "sbc_staff"
+          ]
+         },
+         "alias": "s"
+        },
+        "columns": [
+         {
+          "expr": {
+           "column": [
+            "s",
+            "id"
+           ]
+          }
+         },
+         {
+          "expr": {
+           "binary": {
+            "op": "+",
+            "left": {
+             "column": [
+              "tree",
+              "depth"
+             ]
+            },
+            "right": {
+             "value": 1
+            }
+           }
+          }
+         }
+        ],
+        "joins": [
+         {
+          "type": "inner",
+          "source": {
+           "cte": "tree"
+          },
+          "on": {
+           "compare": {
+            "left": {
+             "column": [
+              "s",
+              "manager_id"
+             ]
+            },
+            "op": "=",
+            "right": {
+             "column": [
+              "tree",
+              "id"
+             ]
+            }
+           }
+          }
+         }
+        ]
+       }
+      ],
+      "operators": [
+       "union_all"
+      ]
+     }
+    }
+   ],
+   "query": {
+    "selects": [
+     {
+      "from": {
+       "source": {
+        "cte": "tree"
+       }
+      },
+      "columns": [
+       {
+        "expr": {
+         "column": [
+          "id"
+         ]
+        }
+       },
+       {
+        "expr": {
+         "column": [
+          "depth"
+         ]
+        }
+       }
+      ]
+     }
+    ],
+    "operators": [],
+    "order_by": [
+     {
+      "expr": {
+       "column": [
+        "id"
+       ]
+      }
+     }
+    ]
+   }
+  }
+ },
+ {
+  "name": "recursive_date_series",
+  "model": {
+   "recursive": true,
+   "with": [
+    {
+     "name": "days",
+     "columns": [
+      "d"
+     ],
+     "query": {
+      "selects": [
+       {
+        "from": {
+         "source": {
+          "relation": [
+           "sbc_staff"
+          ]
+         }
+        },
+        "columns": [
+         {
+          "expr": {
+           "cast": {
+            "expr": {
+             "value": "2026-01-01"
+            },
+            "type": "date"
+           }
+          }
+         }
+        ],
+        "where": {
+         "compare": {
+          "left": {
+           "column": [
+            "id"
+           ]
+          },
+          "op": "=",
+          "right": {
+           "value": 1
+          }
+         }
+        }
+       },
+       {
+        "from": {
+         "source": {
+          "cte": "days"
+         }
+        },
+        "columns": [
+         {
+          "expr": {
+           "func": {
+            "name": "date_add_days",
+            "args": [
+             {
+              "column": [
+               "d"
+              ]
+             },
+             {
+              "value": 1
+             }
+            ]
+           }
+          }
+         }
+        ],
+        "where": {
+         "compare": {
+          "left": {
+           "column": [
+            "d"
+           ]
+          },
+          "op": "<",
+          "right": {
+           "cast": {
+            "expr": {
+             "value": "2026-01-05"
+            },
+            "type": "date"
+           }
+          }
+         }
+        }
+       }
+      ],
+      "operators": [
+       "union_all"
+      ]
+     }
+    }
+   ],
+   "query": {
+    "selects": [
+     {
+      "from": {
+       "source": {
+        "cte": "days"
+       }
+      },
+      "columns": [
+       {
+        "expr": {
+         "column": [
+          "d"
+         ]
+        }
+       }
+      ]
+     }
+    ],
+    "operators": [],
+    "order_by": [
+     {
+      "expr": {
+       "column": [
+        "d"
+       ]
+      }
+     }
+    ]
+   }
+  }
+ },
+ {
+  "name": "rank_and_dense_rank_ties",
+  "model": {
+   "query": {
+    "selects": [
+     {
+      "from": {
+       "source": {
+        "relation": [
+         "sbc_sales"
+        ]
+       }
+      },
+      "columns": [
+       {
+        "expr": {
+         "column": [
+          "id"
+         ]
+        }
+       },
+       {
+        "expr": {
+         "column": [
+          "amount"
+         ]
+        }
+       },
+       {
+        "expr": {
+         "window": {
+          "function": "rank",
+          "order_by": [
+           {
+            "expr": {
+             "column": [
+              "amount"
+             ]
+            },
+            "direction": "desc"
+           }
+          ]
+         }
+        },
+        "alias": "r"
+       },
+       {
+        "expr": {
+         "window": {
+          "function": "dense_rank",
+          "order_by": [
+           {
+            "expr": {
+             "column": [
+              "amount"
+             ]
+            },
+            "direction": "desc"
+           }
+          ]
+         }
+        },
+        "alias": "dr"
+       }
+      ]
+     }
+    ],
+    "operators": [],
+    "order_by": [
+     {
+      "expr": {
+       "column": [
+        "id"
+       ]
+      }
+     }
+    ]
+   }
+  }
+ },
+ {
+  "name": "cumulative_distribution",
+  "model": {
+   "query": {
+    "selects": [
+     {
+      "from": {
+       "source": {
+        "relation": [
+         "sbc_sales"
+        ]
+       }
+      },
+      "columns": [
+       {
+        "expr": {
+         "column": [
+          "id"
+         ]
+        }
+       },
+       {
+        "expr": {
+         "func": {
+          "name": "round",
+          "args": [
+           {
+            "window": {
+             "function": "percent_rank",
+             "order_by": [
+              {
+               "expr": {
+                "column": [
+                 "amount"
+                ]
+               }
+              }
+             ]
+            }
+           },
+           {
+            "value": 4
+           }
+          ]
+         }
+        },
+        "alias": "pr"
+       },
+       {
+        "expr": {
+         "func": {
+          "name": "round",
+          "args": [
+           {
+            "window": {
+             "function": "cume_dist",
+             "order_by": [
+              {
+               "expr": {
+                "column": [
+                 "amount"
+                ]
+               }
+              }
+             ]
+            }
+           },
+           {
+            "value": 4
+           }
+          ]
+         }
+        },
+        "alias": "cd"
+       }
+      ]
+     }
+    ],
+    "operators": [],
+    "order_by": [
+     {
+      "expr": {
+       "column": [
+        "id"
+       ]
+      }
+     }
+    ]
+   }
+  }
+ },
+ {
+  "name": "first_and_last_value_whole_partition",
+  "model": {
+   "query": {
+    "selects": [
+     {
+      "from": {
+       "source": {
+        "relation": [
+         "sbc_sales"
+        ]
+       }
+      },
+      "columns": [
+       {
+        "expr": {
+         "column": [
+          "id"
+         ]
+        }
+       },
+       {
+        "expr": {
+         "column": [
+          "region"
+         ]
+        }
+       },
+       {
+        "expr": {
+         "window": {
+          "function": "first_value",
+          "argument": {
+           "column": [
+            "amount"
+           ]
+          },
+          "partition_by": [
+           {
+            "column": [
+             "region"
+            ]
+           }
+          ],
+          "order_by": [
+           {
+            "expr": {
+             "column": [
+              "mon"
+             ]
+            }
+           }
+          ]
+         }
+        },
+        "alias": "first"
+       },
+       {
+        "expr": {
+         "window": {
+          "function": "last_value",
+          "argument": {
+           "column": [
+            "amount"
+           ]
+          },
+          "partition_by": [
+           {
+            "column": [
+             "region"
+            ]
+           }
+          ],
+          "order_by": [
+           {
+            "expr": {
+             "column": [
+              "mon"
+             ]
+            }
+           }
+          ],
+          "frame": {
+           "unit": "rows",
+           "start": {
+            "unbounded_preceding": true
+           },
+           "end": {
+            "unbounded_following": true
+           }
+          }
+         }
+        },
+        "alias": "last"
+       }
+      ]
+     }
+    ],
+    "operators": [],
+    "order_by": [
+     {
+      "expr": {
+       "column": [
+        "id"
+       ]
+      }
+     }
+    ]
+   }
+  }
+ },
+ {
+  "name": "lead_next_period",
+  "model": {
+   "query": {
+    "selects": [
+     {
+      "from": {
+       "source": {
+        "relation": [
+         "sbc_sales"
+        ]
+       }
+      },
+      "columns": [
+       {
+        "expr": {
+         "column": [
+          "id"
+         ]
+        }
+       },
+       {
+        "expr": {
+         "window": {
+          "function": "lead",
+          "argument": {
+           "column": [
+            "amount"
+           ]
+          },
+          "offset": 1,
+          "partition_by": [
+           {
+            "column": [
+             "region"
+            ]
+           }
+          ],
+          "order_by": [
+           {
+            "expr": {
+             "column": [
+              "mon"
+             ]
+            }
+           }
+          ]
+         }
+        },
+        "alias": "next"
+       }
+      ]
+     }
+    ],
+    "operators": [],
+    "order_by": [
+     {
+      "expr": {
+       "column": [
+        "id"
+       ]
+      }
+     }
+    ]
+   }
+  }
+ },
+ {
+  "name": "named_window_shared",
+  "model": {
+   "query": {
+    "selects": [
+     {
+      "from": {
+       "source": {
+        "relation": [
+         "sbc_sales"
+        ]
+       }
+      },
+      "windows": [
+       {
+        "name": "w",
+        "partition_by": [
+         {
+          "column": [
+           "region"
+          ]
+         }
+        ],
+        "order_by": [
+         {
+          "expr": {
+           "column": [
+            "mon"
+           ]
+          }
+         }
+        ]
+       }
+      ],
+      "columns": [
+       {
+        "expr": {
+         "column": [
+          "id"
+         ]
+        }
+       },
+       {
+        "expr": {
+         "window": {
+          "function": "row_number",
+          "window": "w"
+         }
+        },
+        "alias": "n"
+       },
+       {
+        "expr": {
+         "window": {
+          "function": "sum",
+          "argument": {
+           "column": [
+            "amount"
+           ]
+          },
+          "window": "w"
+         }
+        },
+        "alias": "running"
+       }
+      ]
+     }
+    ],
+    "operators": [],
+    "order_by": [
+     {
+      "expr": {
+       "column": [
+        "id"
+       ]
+      }
+     }
+    ]
+   }
+  }
+ },
+ {
+  "name": "window_over_aggregate",
+  "model": {
+   "query": {
+    "selects": [
+     {
+      "from": {
+       "source": {
+        "relation": [
+         "sbc_sales"
+        ]
+       }
+      },
+      "columns": [
+       {
+        "expr": {
+         "column": [
+          "region"
+         ]
+        }
+       },
+       {
+        "expr": {
+         "aggregate": {
+          "function": "sum",
+          "argument": {
+           "column": [
+            "amount"
+           ]
+          }
+         }
+        },
+        "alias": "total"
+       },
+       {
+        "expr": {
+         "window": {
+          "function": "rank",
+          "order_by": [
+           {
+            "expr": {
+             "aggregate": {
+              "function": "sum",
+              "argument": {
+               "column": [
+                "amount"
+               ]
+              }
+             }
+            },
+            "direction": "desc"
+           }
+          ]
+         }
+        },
+        "alias": "place"
+       }
+      ],
+      "group_by": {
+       "kind": "columns",
+       "items": [
+        {
+         "column": [
+          "region"
+         ]
+        }
+       ]
+      }
+     }
+    ],
+    "operators": [],
+    "order_by": [
+     {
+      "expr": {
+       "column": [
+        "region"
+       ]
+      }
+     }
+    ]
+   }
+  }
+ },
+ {
+  "name": "cte_chain",
+  "model": {
+   "with": [
+    {
+     "name": "per_region",
+     "query": {
+      "selects": [
+       {
+        "from": {
+         "source": {
+          "relation": [
+           "sbc_sales"
+          ]
+         }
+        },
+        "columns": [
+         {
+          "expr": {
+           "column": [
+            "region"
+           ]
+          }
+         },
+         {
+          "expr": {
+           "aggregate": {
+            "function": "sum",
+            "argument": {
+             "column": [
+              "amount"
+             ]
+            }
+           }
+          },
+          "alias": "total"
+         }
+        ],
+        "group_by": {
+         "kind": "columns",
+         "items": [
+          {
+           "column": [
+            "region"
+           ]
+          }
+         ]
+        }
+       }
+      ],
+      "operators": []
+     }
+    },
+    {
+     "name": "big",
+     "query": {
+      "selects": [
+       {
+        "from": {
+         "source": {
+          "cte": "per_region"
+         }
+        },
+        "columns": [
+         {
+          "expr": {
+           "column": [
+            "region"
+           ]
+          }
+         },
+         {
+          "expr": {
+           "column": [
+            "total"
+           ]
+          }
+         }
+        ],
+        "where": {
+         "compare": {
+          "left": {
+           "column": [
+            "total"
+           ]
+          },
+          "op": ">",
+          "right": {
+           "value": 300
+          }
+         }
+        }
+       }
+      ],
+      "operators": []
+     }
+    }
+   ],
+   "query": {
+    "selects": [
+     {
+      "from": {
+       "source": {
+        "cte": "big"
+       }
+      },
+      "columns": [
+       {
+        "expr": {
+         "column": [
+          "region"
+         ]
+        }
+       },
+       {
+        "expr": {
+         "column": [
+          "total"
+         ]
+        }
+       }
+      ]
+     }
+    ],
+    "operators": [],
+    "order_by": [
+     {
+      "expr": {
+       "column": [
+        "region"
+       ]
+      }
+     }
+    ]
+   }
+  }
+ },
+ {
+  "name": "cte_joined_to_table",
+  "model": {
+   "with": [
+    {
+     "name": "totals",
+     "query": {
+      "selects": [
+       {
+        "from": {
+         "source": {
+          "relation": [
+           "sbc_orders"
+          ]
+         }
+        },
+        "columns": [
+         {
+          "expr": {
+           "column": [
+            "customer_id"
+           ]
+          }
+         },
+         {
+          "expr": {
+           "aggregate": {
+            "function": "sum",
+            "argument": {
+             "column": [
+              "amount"
+             ]
+            }
+           }
+          },
+          "alias": "total"
+         }
+        ],
+        "group_by": {
+         "kind": "columns",
+         "items": [
+          {
+           "column": [
+            "customer_id"
+           ]
+          }
+         ]
+        }
+       }
+      ],
+      "operators": []
+     }
+    }
+   ],
+   "query": {
+    "selects": [
+     {
+      "from": {
+       "source": {
+        "relation": [
+         "sbc_customers"
+        ]
+       },
+       "alias": "c"
+      },
+      "columns": [
+       {
+        "expr": {
+         "column": [
+          "c",
+          "name"
+         ]
+        }
+       },
+       {
+        "expr": {
+         "column": [
+          "t",
+          "total"
+         ]
+        }
+       }
+      ],
+      "joins": [
+       {
+        "type": "left",
+        "source": {
+         "cte": "totals"
+        },
+        "alias": "t",
+        "on": {
+         "compare": {
+          "left": {
+           "column": [
+            "t",
+            "customer_id"
+           ]
+          },
+          "op": "=",
+          "right": {
+           "column": [
+            "c",
+            "id"
+           ]
+          }
+         }
+        }
+       }
+      ]
+     }
+    ],
+    "operators": [],
+    "order_by": [
+     {
+      "expr": {
+       "column": [
+        "c",
+        "id"
+       ]
+      }
+     }
+    ]
+   }
+  }
+ },
+ {
+  "name": "derived_table",
+  "model": {
+   "query": {
+    "selects": [
+     {
+      "from": {
+       "source": {
+        "derived": {
+         "query": {
+          "query": {
+           "selects": [
+            {
+             "from": {
+              "source": {
+               "relation": [
+                "sbc_sales"
+               ]
+              }
+             },
+             "columns": [
+              {
+               "expr": {
+                "column": [
+                 "region"
+                ]
+               },
+               "alias": "region"
+              },
+              {
+               "expr": {
+                "aggregate": {
+                 "function": "sum",
+                 "argument": {
+                  "column": [
+                   "amount"
+                  ]
+                 }
+                }
+               },
+               "alias": "total"
+              }
+             ],
+             "group_by": {
+              "kind": "columns",
+              "items": [
+               {
+                "column": [
+                 "region"
+                ]
+               }
+              ]
+             }
+            }
+           ],
+           "operators": []
+          }
+         }
+        }
+       },
+       "alias": "d"
+      },
+      "columns": [
+       {
+        "expr": {
+         "column": [
+          "d",
+          "region"
+         ]
+        }
+       },
+       {
+        "expr": {
+         "column": [
+          "d",
+          "total"
+         ]
+        }
+       }
+      ],
+      "where": {
+       "compare": {
+        "left": {
+         "column": [
+          "d",
+          "total"
+         ]
+        },
+        "op": ">=",
+        "right": {
+         "value": 300
+        }
+       }
+      }
+     }
+    ],
+    "operators": [],
+    "order_by": [
+     {
+      "expr": {
+       "column": [
+        "d",
+        "region"
+       ]
+      }
+     }
+    ]
+   }
+  }
+ },
+ {
+  "name": "scalar_subquery",
+  "model": {
+   "query": {
+    "selects": [
+     {
+      "from": {
+       "source": {
+        "relation": [
+         "sbc_staff"
+        ]
+       }
+      },
+      "columns": [
+       {
+        "expr": {
+         "column": [
+          "id"
+         ]
+        }
+       },
+       {
+        "expr": {
+         "subquery": {
+          "query": {
+           "selects": [
+            {
+             "from": {
+              "source": {
+               "relation": [
+                "sbc_sales"
+               ]
+              }
+             },
+             "columns": [
+              {
+               "expr": {
+                "aggregate": {
+                 "function": "max",
+                 "argument": {
+                  "column": [
+                   "amount"
+                  ]
+                 }
+                }
+               }
+              }
+             ]
+            }
+           ],
+           "operators": []
+          }
+         }
+        },
+        "alias": "top"
+       }
+      ],
+      "where": {
+       "compare": {
+        "left": {
+         "column": [
+          "id"
+         ]
+        },
+        "op": "=",
+        "right": {
+         "value": 1
+        }
+       }
+      }
+     }
+    ],
+    "operators": []
+   }
+  }
+ },
+ {
+  "name": "exists_filter",
+  "model": {
+   "query": {
+    "selects": [
+     {
+      "from": {
+       "source": {
+        "relation": [
+         "sbc_customers"
+        ]
+       },
+       "alias": "c"
+      },
+      "columns": [
+       {
+        "expr": {
+         "column": [
+          "c",
+          "id"
+         ]
+        }
+       }
+      ],
+      "where": {
+       "exists": {
+        "query": {
+         "selects": [
+          {
+           "from": {
+            "source": {
+             "relation": [
+              "sbc_orders"
+             ]
+            },
+            "alias": "o"
+           },
+           "columns": [
+            {
+             "expr": {
+              "value": 1
+             }
+            }
+           ],
+           "where": {
+            "compare": {
+             "left": {
+              "column": [
+               "o",
+               "customer_id"
+              ]
+             },
+             "op": "=",
+             "right": {
+              "column": [
+               "c",
+               "id"
+              ]
+             }
+            }
+           }
+          }
+         ],
+         "operators": []
+        }
+       }
+      }
+     }
+    ],
+    "operators": [],
+    "order_by": [
+     {
+      "expr": {
+       "column": [
+        "id"
+       ]
+      }
+     }
+    ]
+   }
+  }
+ },
+ {
+  "name": "in_subquery",
+  "model": {
+   "query": {
+    "selects": [
+     {
+      "from": {
+       "source": {
+        "relation": [
+         "sbc_customers"
+        ]
+       }
+      },
+      "columns": [
+       {
+        "expr": {
+         "column": [
+          "id"
+         ]
+        }
+       }
+      ],
+      "where": {
+       "in_subquery": {
+        "expr": {
+         "column": [
+          "id"
+         ]
+        },
+        "query": {
+         "query": {
+          "selects": [
+           {
+            "from": {
+             "source": {
+              "relation": [
+               "sbc_orders"
+              ]
+             }
+            },
+            "columns": [
+             {
+              "expr": {
+               "column": [
+                "customer_id"
+               ]
+              }
+             }
+            ]
+           }
+          ],
+          "operators": []
+         }
+        }
+       }
+      }
+     }
+    ],
+    "operators": [],
+    "order_by": [
+     {
+      "expr": {
+       "column": [
+        "id"
+       ]
+      }
+     }
+    ]
+   }
+  }
+ },
+ {
+  "name": "case_when_buckets",
+  "model": {
+   "query": {
+    "selects": [
+     {
+      "from": {
+       "source": {
+        "relation": [
+         "sbc_sales"
+        ]
+       }
+      },
+      "columns": [
+       {
+        "expr": {
+         "column": [
+          "id"
+         ]
+        }
+       },
+       {
+        "expr": {
+         "case": {
+          "whens": [
+           {
+            "when": {
+             "compare": {
+              "left": {
+               "column": [
+                "amount"
+               ]
+              },
+              "op": ">=",
+              "right": {
+               "value": 150
+              }
+             }
+            },
+            "then": {
+             "value": "high"
+            }
+           },
+           {
+            "when": {
+             "compare": {
+              "left": {
+               "column": [
+                "amount"
+               ]
+              },
+              "op": ">=",
+              "right": {
+               "value": 80
+              }
+             }
+            },
+            "then": {
+             "value": "mid"
+            }
+           }
+          ],
+          "else": {
+           "value": "low"
+          }
+         }
+        },
+        "alias": "band"
+       }
+      ]
+     }
+    ],
+    "operators": [],
+    "order_by": [
+     {
+      "expr": {
+       "column": [
+        "id"
+       ]
+      }
+     }
+    ]
+   }
+  }
+ },
+ {
+  "name": "coalesce_and_nullif",
+  "model": {
+   "query": {
+    "selects": [
+     {
+      "from": {
+       "source": {
+        "relation": [
+         "sbc_customers"
+        ]
+       }
+      },
+      "columns": [
+       {
+        "expr": {
+         "column": [
+          "id"
+         ]
+        }
+       },
+       {
+        "expr": {
+         "coalesce": [
+          {
+           "column": [
+            "region"
+           ]
+          },
+          {
+           "value": "none"
+          }
+         ]
+        },
+        "alias": "region"
+       },
+       {
+        "expr": {
+         "nullif": [
+          {
+           "column": [
+            "region"
+           ]
+          },
+          {
+           "value": "north"
+          }
+         ]
+        },
+        "alias": "not_north"
+       }
+      ]
+     }
+    ],
+    "operators": [],
+    "order_by": [
+     {
+      "expr": {
+       "column": [
+        "id"
+       ]
+      }
+     }
+    ]
+   }
+  }
+ },
+ {
+  "name": "concatenation",
+  "model": {
+   "query": {
+    "selects": [
+     {
+      "from": {
+       "source": {
+        "relation": [
+         "sbc_sales"
+        ]
+       }
+      },
+      "where": {
+       "compare": {
+        "left": {
+         "column": [
+          "id"
+         ]
+        },
+        "op": "<=",
+        "right": {
+         "value": 3
+        }
+       }
+      },
+      "columns": [
+       {
+        "expr": {
+         "column": [
+          "id"
+         ]
+        }
+       },
+       {
+        "expr": {
+         "concat": [
+          {
+           "column": [
+            "product"
+           ]
+          },
+          {
+           "value": "-"
+          },
+          {
+           "column": [
+            "region"
+           ]
+          }
+         ]
+        },
+        "alias": "tag"
+       }
+      ]
+     }
+    ],
+    "operators": [],
+    "order_by": [
+     {
+      "expr": {
+       "column": [
+        "id"
+       ]
+      }
+     }
+    ]
+   }
+  }
+ },
+ {
+  "name": "cast_and_arithmetic_division",
+  "model": {
+   "query": {
+    "selects": [
+     {
+      "from": {
+       "source": {
+        "relation": [
+         "sbc_sales"
+        ]
+       }
+      },
+      "where": {
+       "compare": {
+        "left": {
+         "column": [
+          "id"
+         ]
+        },
+        "op": "<=",
+        "right": {
+         "value": 3
+        }
+       }
+      },
+      "columns": [
+       {
+        "expr": {
+         "column": [
+          "id"
+         ]
+        }
+       },
+       {
+        "expr": {
+         "func": {
+          "name": "round",
+          "args": [
+           {
+            "binary": {
+             "op": "/",
+             "left": {
+              "column": [
+               "amount"
+              ]
+             },
+             "right": {
+              "value": 7
+             }
+            }
+           },
+           {
+            "value": 3
+           }
+          ]
+         }
+        },
+        "alias": "q"
+       },
+       {
+        "expr": {
+         "cast": {
+          "expr": {
+           "column": [
+            "amount"
+           ]
+          },
+          "type": "text"
+         }
+        },
+        "alias": "as_text"
+       }
+      ]
+     }
+    ],
+    "operators": [],
+    "order_by": [
+     {
+      "expr": {
+       "column": [
+        "id"
+       ]
+      }
+     }
+    ]
+   }
+  }
+ },
+ {
+  "name": "union_and_except_sets",
+  "model": {
+   "query": {
+    "selects": [
+     {
+      "from": {
+       "source": {
+        "relation": [
+         "sbc_customers"
+        ]
+       }
+      },
+      "columns": [
+       {
+        "expr": {
+         "column": [
+          "id"
+         ]
+        },
+        "alias": "x"
+       }
+      ]
+     },
+     {
+      "from": {
+       "source": {
+        "relation": [
+         "sbc_orders"
+        ]
+       }
+      },
+      "columns": [
+       {
+        "expr": {
+         "column": [
+          "customer_id"
+         ]
+        },
+        "alias": "x"
+       }
+      ]
+     },
+     {
+      "from": {
+       "source": {
+        "relation": [
+         "sbc_orders"
+        ]
+       }
+      },
+      "columns": [
+       {
+        "expr": {
+         "column": [
+          "customer_id"
+         ]
+        },
+        "alias": "x"
+       }
+      ],
+      "where": {
+       "compare": {
+        "left": {
+         "column": [
+          "amount"
+         ]
+        },
+        "op": ">",
+        "right": {
+         "value": 4
+        }
+       }
+      }
+     }
+    ],
+    "operators": [
+     "union",
+     "except"
+    ]
+   }
+  }
+ },
+ {
+  "name": "intersect_sets",
+  "model": {
+   "query": {
+    "selects": [
+     {
+      "from": {
+       "source": {
+        "relation": [
+         "sbc_customers"
+        ]
+       }
+      },
+      "columns": [
+       {
+        "expr": {
+         "column": [
+          "id"
+         ]
+        },
+        "alias": "x"
+       }
+      ]
+     },
+     {
+      "from": {
+       "source": {
+        "relation": [
+         "sbc_orders"
+        ]
+       }
+      },
+      "columns": [
+       {
+        "expr": {
+         "column": [
+          "customer_id"
+         ]
+        },
+        "alias": "x"
+       }
+      ]
+     }
+    ],
+    "operators": [
+     "intersect"
+    ]
+   }
+  }
+ },
+ {
+  "name": "having_filter",
+  "model": {
+   "query": {
+    "selects": [
+     {
+      "from": {
+       "source": {
+        "relation": [
+         "sbc_sales"
+        ]
+       }
+      },
+      "columns": [
+       {
+        "expr": {
+         "column": [
+          "region"
+         ]
+        }
+       },
+       {
+        "expr": {
+         "aggregate": {
+          "function": "sum",
+          "argument": {
+           "column": [
+            "amount"
+           ]
+          }
+         }
+        },
+        "alias": "total"
+       }
+      ],
+      "group_by": {
+       "kind": "columns",
+       "items": [
+        {
+         "column": [
+          "region"
+         ]
+        }
+       ]
+      },
+      "having": {
+       "compare": {
+        "left": {
+         "aggregate": {
+          "function": "sum",
+          "argument": {
+           "column": [
+            "amount"
+           ]
+          }
+         }
+        },
+        "op": ">",
+        "right": {
+         "value": 350
+        }
+       }
+      }
+     }
+    ],
+    "operators": [],
+    "order_by": [
+     {
+      "expr": {
+       "column": [
+        "region"
+       ]
+      }
+     }
+    ]
+   }
+  }
+ },
+ {
+  "name": "rollup_subtotals",
+  "model": {
+   "query": {
+    "selects": [
+     {
+      "from": {
+       "source": {
+        "relation": [
+         "sbc_sales"
+        ]
+       }
+      },
+      "columns": [
+       {
+        "expr": {
+         "column": [
+          "region"
+         ]
+        }
+       },
+       {
+        "expr": {
+         "aggregate": {
+          "function": "sum",
+          "argument": {
+           "column": [
+            "amount"
+           ]
+          }
+         }
+        },
+        "alias": "total"
+       }
+      ],
+      "group_by": {
+       "kind": "rollup",
+       "items": [
+        {
+         "column": [
+          "region"
+         ]
+        }
+       ]
+      }
+     }
+    ],
+    "operators": []
+   }
+  }
+ },
+ {
+  "name": "count_distinct",
+  "model": {
+   "query": {
+    "selects": [
+     {
+      "from": {
+       "source": {
+        "relation": [
+         "sbc_sales"
+        ]
+       }
+      },
+      "columns": [
+       {
+        "expr": {
+         "column": [
+          "region"
+         ]
+        }
+       },
+       {
+        "expr": {
+         "aggregate": {
+          "function": "count",
+          "argument": {
+           "column": [
+            "product"
+           ]
+          },
+          "distinct": true
+         }
+        },
+        "alias": "products"
+       }
+      ],
+      "group_by": {
+       "kind": "columns",
+       "items": [
+        {
+         "column": [
+          "region"
+         ]
+        }
+       ]
+      }
+     }
+    ],
+    "operators": [],
+    "order_by": [
+     {
+      "expr": {
+       "column": [
+        "region"
+       ]
+      }
+     }
+    ]
+   }
+  }
+ },
+ {
+  "name": "filtered_aggregate",
+  "model": {
+   "query": {
+    "selects": [
+     {
+      "from": {
+       "source": {
+        "relation": [
+         "sbc_sales"
+        ]
+       }
+      },
+      "columns": [
+       {
+        "expr": {
+         "column": [
+          "region"
+         ]
+        }
+       },
+       {
+        "expr": {
+         "aggregate": {
+          "function": "sum",
+          "argument": {
+           "column": [
+            "amount"
+           ]
+          },
+          "filter": {
+           "compare": {
+            "left": {
+             "column": [
+              "mon"
+             ]
+            },
+            "op": ">",
+            "right": {
+             "value": 2
+            }
+           }
+          }
+         }
+        },
+        "alias": "late"
+       }
+      ],
+      "group_by": {
+       "kind": "columns",
+       "items": [
+        {
+         "column": [
+          "region"
+         ]
+        }
+       ]
+      }
+     }
+    ],
+    "operators": [],
+    "order_by": [
+     {
+      "expr": {
+       "column": [
+        "region"
+       ]
+      }
+     }
+    ]
+   }
+  }
+ },
+ {
+  "name": "between_and_like",
+  "model": {
+   "query": {
+    "selects": [
+     {
+      "from": {
+       "source": {
+        "relation": [
+         "sbc_sales"
+        ]
+       }
+      },
+      "columns": [
+       {
+        "expr": {
+         "column": [
+          "id"
+         ]
+        }
+       }
+      ],
+      "where": {
+       "all": [
+        {
+         "between": {
+          "expr": {
+           "column": [
+            "mon"
+           ]
+          },
+          "low": {
+           "value": 2
+          },
+          "high": {
+           "value": 3
+          }
+         }
+        },
+        {
+         "like": {
+          "expr": {
+           "column": [
+            "product"
+           ]
+          },
+          "pattern": {
+           "value": "p%"
+          }
+         }
+        }
+       ]
+      }
+     }
+    ],
+    "operators": [],
+    "order_by": [
+     {
+      "expr": {
+       "column": [
+        "id"
+       ]
+      }
+     }
+    ]
+   }
+  }
+ },
+ {
+  "name": "bound_parameters",
+  "model": {
+   "query": {
+    "selects": [
+     {
+      "from": {
+       "source": {
+        "relation": [
+         "sbc_sales"
+        ]
+       }
+      },
+      "columns": [
+       {
+        "expr": {
+         "column": [
+          "id"
+         ]
+        }
+       }
+      ],
+      "where": {
+       "all": [
+        {
+         "compare": {
+          "left": {
+           "column": [
+            "region"
+           ]
+          },
+          "op": "=",
+          "right": {
+           "param": {
+            "name": "region"
+           }
+          }
+         }
+        },
+        {
+         "compare": {
+          "left": {
+           "column": [
+            "amount"
+           ]
+          },
+          "op": ">",
+          "right": {
+           "param": {
+            "name": "floor",
+            "type": "integer"
+           }
+          }
+         }
+        }
+       ]
+      }
+     }
+    ],
+    "operators": [],
+    "order_by": [
+     {
+      "expr": {
+       "column": [
+        "id"
+       ]
+      }
+     }
+    ]
+   }
+  }
+ },
+ {
+  "name": "percent_in_text_with_parameter",
+  "model": {
+   "query": {
+    "selects": [
+     {
+      "from": {
+       "source": {
+        "relation": [
+         "sbc_sales"
+        ]
+       }
+      },
+      "columns": [
+       {
+        "expr": {
+         "column": [
+          "id"
+         ]
+        }
+       }
+      ],
+      "where": {
+       "like": {
+        "expr": {
+         "column": [
+          "product"
+         ]
+        },
+        "pattern": {
+         "param": {
+          "name": "pattern"
+         }
+        }
+       }
+      }
+     }
+    ],
+    "operators": [],
+    "order_by": [
+     {
+      "expr": {
+       "column": [
+        "id"
+       ]
+      }
+     }
+    ]
+   }
+  }
+ },
+ {
+  "name": "nulls_last_ordering",
+  "model": {
+   "query": {
+    "selects": [
+     {
+      "from": {
+       "source": {
+        "relation": [
+         "sbc_customers"
+        ]
+       }
+      },
+      "columns": [
+       {
+        "expr": {
+         "column": [
+          "id"
+         ]
+        }
+       },
+       {
+        "expr": {
+         "column": [
+          "region"
+         ]
+        }
+       }
+      ]
+     }
+    ],
+    "operators": [],
+    "order_by": [
+     {
+      "expr": {
+       "column": [
+        "region"
+       ]
+      },
+      "nulls": "last"
+     },
+     {
+      "expr": {
+       "column": [
+        "id"
+       ]
+      }
+     }
+    ]
+   }
+  }
+ },
+ {
+  "name": "limit_offset_paging",
+  "model": {
+   "query": {
+    "selects": [
+     {
+      "from": {
+       "source": {
+        "relation": [
+         "sbc_sales"
+        ]
+       }
+      },
+      "columns": [
+       {
+        "expr": {
+         "column": [
+          "id"
+         ]
+        }
+       }
+      ]
+     }
+    ],
+    "operators": [],
+    "order_by": [
+     {
+      "expr": {
+       "column": [
+        "id"
+       ]
+      }
+     }
+    ],
+    "limit": 3,
+    "offset": 4
+   }
+  }
+ },
+ {
+  "name": "group_by_expression",
+  "model": {
+   "query": {
+    "selects": [
+     {
+      "from": {
+       "source": {
+        "relation": [
+         "sbc_sales"
+        ]
+       }
+      },
+      "columns": [
+       {
+        "expr": {
+         "case": {
+          "whens": [
+           {
+            "when": {
+             "compare": {
+              "left": {
+               "column": [
+                "mon"
+               ]
+              },
+              "op": "<=",
+              "right": {
+               "value": 2
+              }
+             }
+            },
+            "then": {
+             "value": "H1"
+            }
+           }
+          ],
+          "else": {
+           "value": "H2"
+          }
+         }
+        },
+        "alias": "half"
+       },
+       {
+        "expr": {
+         "aggregate": {
+          "function": "sum",
+          "argument": {
+           "column": [
+            "amount"
+           ]
+          }
+         }
+        },
+        "alias": "total"
+       }
+      ],
+      "group_by": {
+       "kind": "columns",
+       "items": [
+        {
+         "case": {
+          "whens": [
+           {
+            "when": {
+             "compare": {
+              "left": {
+               "column": [
+                "mon"
+               ]
+              },
+              "op": "<=",
+              "right": {
+               "value": 2
+              }
+             }
+            },
+            "then": {
+             "value": "H1"
+            }
+           }
+          ],
+          "else": {
+           "value": "H2"
+          }
+         }
+        }
+       ]
+      }
+     }
+    ],
+    "operators": [],
+    "order_by": [
+     {
+      "expr": {
+       "column": [
+        "half"
+       ]
+      }
+     }
+    ]
+   }
+  }
+ },
+ {
+  "name": "cte_inside_derived_table",
+  "model": {
+   "query": {
+    "selects": [
+     {
+      "from": {
+       "source": {
+        "derived": {
+         "query": {
+          "with": [
+           {
+            "name": "c",
+            "query": {
+             "selects": [
+              {
+               "from": {
+                "source": {
+                 "relation": [
+                  "sbc_sales"
+                 ]
+                }
+               },
+               "columns": [
+                {
+                 "expr": {
+                  "column": [
+                   "region"
+                  ]
+                 },
+                 "alias": "region"
+                },
+                {
+                 "expr": {
+                  "column": [
+                   "amount"
+                  ]
+                 },
+                 "alias": "amount"
+                }
+               ]
+              }
+             ],
+             "operators": []
+            }
+           }
+          ],
+          "query": {
+           "selects": [
+            {
+             "from": {
+              "source": {
+               "cte": "c"
+              }
+             },
+             "columns": [
+              {
+               "expr": {
+                "column": [
+                 "region"
+                ]
+               }
+              },
+              {
+               "expr": {
+                "column": [
+                 "amount"
+                ]
+               }
+              }
+             ],
+             "where": {
+              "compare": {
+               "left": {
+                "column": [
+                 "amount"
+                ]
+               },
+               "op": ">",
+               "right": {
+                "value": 150
+               }
+              }
+             }
+            }
+           ],
+           "operators": []
+          }
+         }
+        }
+       },
+       "alias": "d"
+      },
+      "columns": [
+       {
+        "expr": {
+         "column": [
+          "d",
+          "region"
+         ]
+        }
+       },
+       {
+        "expr": {
+         "column": [
+          "d",
+          "amount"
+         ]
+        }
+       }
+      ]
+     }
+    ],
+    "operators": [],
+    "order_by": [
+     {
+      "expr": {
+       "column": [
+        "d",
+        "region"
+       ]
+      }
+     }
+    ]
+   }
+  }
+ }
+]

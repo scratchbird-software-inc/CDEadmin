@@ -57,18 +57,18 @@
       }
     },
     {
-      "command_id": "resource.{engine_id}.table.design_bi_question",
+      "command_id": "resource.{engine_id}.table.new_query_datasource",
       "scope": "resource",
       "slot": "after_data",
-      "label": "New BI question from this table...",
-      "description": "Seed a Draft BI question structured query targeting this table.",
+      "label": "New query datasource from this table...",
+      "description": "Add a query datasource that reads this table to an Analytics job.",
       "handler": "open_tool",
       "icon": "tool.bi",
       "group": "object",
       "priority": 62,
       "arguments": {
-        "activity": "activity.bi-designs",
-        "design_shortcut": "bi_question_from_table"
+        "activity": "activity.analytics",
+        "design_shortcut": "query_datasource_from_table"
       },
       "when": {
         "resource_kinds": [

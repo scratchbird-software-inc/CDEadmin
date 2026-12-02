@@ -78,6 +78,34 @@ def database_workspace_tool_tabs(endpoint):
     })
 
 
+
+def _collect_columnar_page(pages, result):
+    """Keep each page of a columnar result once, by its row offset (a finished result repeats its last description)."""
+    if not result or result.get('result_kind') != 'columnar':
+        return
+    payload = result.get('payload') or {}
+    if payload.get('has_page') is False and not (result.get('schema') or {}).get('columns'):
+        return
+    pages.setdefault((payload.get('result_set_index', 0), payload.get('row_offset', 0)), result)
+
+
+def _columnar_rows(pages, result, engine):
+    """The columns and rows of a columnar result, read from the pages gathered while polling (AN-DS-10)."""
+    payload = result.get('payload') or {}
+    if payload.get('error'):
+        error = payload['error']
+        raise ProviderWorkspaceError(f"the query failed: {error.get('message') or error}")
+    ordered = [pages[key] for key in sorted(pages)]
+    last = [page for page in ordered if (page.get('payload') or {}).get('result_set_index', 0) == (
+        (ordered[-1].get('payload') or {}).get('result_set_index', 0))] if ordered else []
+    if not last:
+        return {'columns': [], 'rows': []}
+    described = (last[0].get('schema') or {}).get('columns', [])
+    columns = [c.get('name') if isinstance(c, dict) else str(c) for c in described]
+    types = [(c.get('native_type') or c.get('type') or '') if isinstance(c, dict) else '' for c in described]
+    rows = [tuple(row) for page in last for row in (page.get('payload') or {}).get('rows', [])]
+    return {'columns': columns, 'rows': rows, 'types': types}
+
 class ProviderWorkspaceService:
     """Mount explorer, studio and typed results for one endpoint."""
 
@@ -2934,6 +2962,7 @@ class ProviderWorkspaceService:
                 'limit',
                 'database_target_id',
             },
+            'explain': {'operation', 'model', 'database_target_id'},
         }
         if op not in allowed_by_op or (set(request) - allowed_by_op[op]):
             raise ProviderWorkspaceError('SQL builder request is invalid')
@@ -2982,6 +3011,19 @@ class ProviderWorkspaceService:
                 )
             except ValueError as exc:
                 raise ProviderWorkspaceError(str(exc)) from None
+        if op == 'explain':
+            # SQ-19: the engine's own plan for the statement the builder writes, where the engine has one. The statement is
+            # written by the one generator and prefixed with the dialect's EXPLAIN form; it is never run.
+            prefix = provider.sql_builder_dialect().get('explain')
+            if not prefix:
+                raise ProviderWorkspaceError(
+                    'This engine has no plan statement the builder can run; use the plan of its own tools.')
+            source = build(request.get('model'), names, available,
+                           provider.sql_builder_dialect())
+            plan = ProviderWorkspaceService._execute_sql_builder_preview(
+                self, context, endpoint, provider, f'{prefix} {source}', 500)
+            return {'source': source, 'explain': prefix,
+                    'language_profile': provider.profile.language_profile, **plan}
         if op == 'preview_stage':
             limit = request.get('limit', 50)
             if type(limit) is not int or not (1 <= limit <= 100):
@@ -3023,6 +3065,7 @@ class ProviderWorkspaceService:
             if continuation is None:
                 break
         return {'runtime_version': version, 'options': available,
+                'explain': bool(provider.sql_builder_dialect().get('explain')),
                 'relations': relations(
                     catalog, declared['relation_kinds'],
                     lambda resource: path_columns(resource, catalog))}
@@ -3057,8 +3100,10 @@ class ProviderWorkspaceService:
             )
             occurrence_id = submitted['occurrence_id']
             polled = None
+            pages = {}          # a columnar result (DuckDB) arrives as pages, one per poll
             for _ in range(200):
                 polled = studio.poll(context, occurrence_id)
+                _collect_columnar_page(pages, polled.get('result'))
                 op_state = polled.get('operation') or {}
                 if op_state.get('terminal'):
                     break
@@ -3086,6 +3131,15 @@ class ProviderWorkspaceService:
                 raise ProviderWorkspaceError(
                     'Stage preview completed without returning a result set.'
                 )
+            if raw_result.get('result_kind') == 'columnar':
+                read = _columnar_rows(pages, raw_result, 'duckdb')
+                rows = [list(row) for row in read['rows']]
+                return {
+                    'columns': read['columns'],
+                    'rows': rows[:limit],
+                    'row_count': min(len(rows), limit),
+                    'truncated': len(rows) > limit,
+                }
             if results is not None:
                 renderer = provider.select_renderer(copy.deepcopy(raw_result))
                 descriptor = studio.admit_result(
@@ -3505,8 +3559,10 @@ class ProviderWorkspaceService:
             submitted = studio.execute(context, session_id, sql, parameters=list(params or []) or None)
             occurrence_id = submitted['occurrence_id']
             polled = None
+            pages = {}          # columnar results (DuckDB) arrive as pages, one per poll
             for _ in range(2000):
                 polled = studio.poll(context, occurrence_id)
+                _collect_columnar_page(pages, polled.get('result'))
                 if polled['operation']['terminal']:
                     break
                 time.sleep(0.02)
@@ -3520,8 +3576,7 @@ class ProviderWorkspaceService:
             if not result:
                 raise ProviderWorkspaceError('the query returned no result')
             if result.get('result_kind') == 'columnar':
-                # A columnar result (DuckDB) arrives without rows here: reading it as records would show an empty catalog and "no columns".
-                raise ProviderWorkspaceError(f'BI jobs cannot read columnar results ({engine}) yet; use a connection that returns rows')
+                return _columnar_rows(pages, result, engine)
             renderer = provider.select_renderer(copy.deepcopy(result))
             descriptor = studio.admit_result(context, occurrence_id, renderer.get('capability_ids', ()))
             result_id = descriptor['result_id']
@@ -3532,10 +3587,12 @@ class ProviderWorkspaceService:
                     self.result_service.release(result_id, endpoint_id=context.endpoint_id)
                 except Exception:
                     pass
-            columns = [c.get('name') if isinstance(c, dict) else str(c) for c in (schema or {}).get('columns', [])]
+            described = (schema or {}).get('columns', [])
+            columns = [c.get('name') if isinstance(c, dict) else str(c) for c in described]
+            types = [(c.get('native_type') or c.get('type') or '') if isinstance(c, dict) else '' for c in described]
             rows = [(tuple(r[c] for c in columns) if all(c in r for c in columns) else tuple(r.values()))
                     if isinstance(r, dict) else tuple(r) for r in records]
-            return {'columns': columns, 'rows': rows}
+            return {'columns': columns, 'rows': rows, 'types': types}
         try:
             yield run, engine
         finally:
@@ -3544,6 +3601,38 @@ class ProviderWorkspaceService:
             except Exception:
                 pass
 
+    def _bi_written(self, endpoint, provider, datasource, values):
+        """A query datasource with its statement written for this connection (SQ-02: the one generator).
+
+        A structured query is written from the provider's own names, the engine's declared options and its dialect, with the
+        job's parameter values bound (never spliced). SQL text is the author's and is kept as it is. A datasource that is not a
+        query is returned unchanged.
+        """
+        from ..sdk.sql_builder import SqlBuilderError, build_with_params, resolve_options
+        obj = datasource.get('object') if isinstance(datasource, dict) else None
+        if not isinstance(obj, dict) or obj.get('kind') != 'query' or datasource.get('run') == 'local':
+            return datasource
+        if obj.get('model') is None:
+            return {**datasource, 'object': {**obj, 'written': (str(obj['sql']).strip().rstrip(';'), [])}}
+        declared = sql_builder_declaration(endpoint)
+        if not declared:
+            raise ProviderWorkspaceError('The SQL builder is not available for this connection.')
+        version = ((endpoint.get('verified_runtime') or {}).get('version') or
+                   (endpoint.get('declared_runtime') or {}).get('version'))
+        options = resolve_options(declared, version)
+        if obj['model'].get('with') and not options['cte.derived']['available']:
+            # a datasource is read as a derived table, and this engine takes no WITH inside one (SQ-08)
+            raise ProviderWorkspaceError(
+                'A query datasource with WITH cannot be read through this connection: ' +
+                options['cte.derived']['reason'] + ' Run it locally over cached copies, or write it without WITH.')
+        try:
+            written, bound = build_with_params(
+                obj['model'], provider.sql_builder_names(), options,
+                provider.sql_builder_dialect(), dict(values or {}))
+        except SqlBuilderError as exc:
+            raise ProviderWorkspaceError(str(exc)) from None
+        return {**datasource, 'object': {**obj, 'written': (written, list(bound or []))}}
+
     def _bi_job_action(self, server, action, request, context, endpoint):
         from flask import current_app
         from pgadmin.cdeadmin.bi_jobs import remote_reader as rr
@@ -3551,6 +3640,9 @@ class ProviderWorkspaceService:
         from pgadmin.cdeadmin.bi_jobs.errors import BIJobError
         binding = self.endpoint_service.provider_registry.resolve(context)
         try:
+            if isinstance(request.get('datasource'), dict):
+                request = dict(request, datasource=self._bi_written(
+                    endpoint, binding.instance, request['datasource'], request.get('values')))
             with self._bi_job_run(context, endpoint, binding.instance) as (run, engine):
                 if action == 'bi_job_catalog':
                     return {'engine': engine, 'objects': rr.list_objects(run, engine)}

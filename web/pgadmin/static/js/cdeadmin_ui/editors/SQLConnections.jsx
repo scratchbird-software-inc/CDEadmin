@@ -1,3 +1,4 @@
+import {postIntent as postQueryDatasourceIntent} from '../modules/bi_jobs/queryIntent';
 import {createContext, useCallback, useContext, useEffect, useRef, useState, useSyncExternalStore} from 'react';
 import PropTypes from 'prop-types';
 import {Box, MenuItem, TextField, Tabs, Tab} from '@mui/material';
@@ -259,19 +260,9 @@ export default function SQLConnections({instanceId = null}) {
 
   const handleSaveAsBiQuestion = useCallback(() => {
     const sql = String(readCurrentEditorSql() || '').trim();
-    const detail = {
-      activity: 'activity.bi-designs',
-      design_shortcut: 'bi_question_from_sql',
-      kind: 'question',
-      sql,
-    };
     if (typeof window !== 'undefined') {
-      window.__cdeadminPendingDesignShortcut = detail;
-      window.dispatchEvent(new CustomEvent('cdeadmin:design-shortcut', {detail}));
-      window.dispatchEvent(new CustomEvent('scratchrobin:open-app-surface', {
-        detail: {appId: 'bi-designer', payload: detail},
-      }));
-      window.pgAdmin?.Browser?.CDEadminCommandContext?.()?.showActivity?.('activity.bi-designs');
+      window.dispatchEvent(new CustomEvent('scratchrobin:open-app-surface', {detail: {appId: 'analytics', payload: {}}}));
+      postQueryDatasourceIntent({design_shortcut: 'query_datasource_from_sql', sql});
     }
   }, [readCurrentEditorSql]);
 

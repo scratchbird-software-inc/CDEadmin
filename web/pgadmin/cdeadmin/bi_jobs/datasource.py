@@ -28,7 +28,10 @@ MODES = ('live', 'cached', 'local', 'joined')
 JOIN_TYPES = ('inner', 'left', 'right', 'full')
 CARDINALITIES = ('undeclared', 'many_to_one', 'one_to_one', 'one_to_many', 'many_to_many')
 MAX_JOINS = 4
-OBJECT_KINDS = ('table', 'view', 'procedure')
+OBJECT_KINDS = ('table', 'view', 'procedure', 'query')
+QUERY_RUNS = ('remote', 'local')
+MAX_QUERY_MODEL_BYTES = 262144
+MAX_QUERY_SQL = 100000
 IDENTITIES = ('current_user', 'as_user')
 TRIGGER_KINDS = ('interval', 'schedule', 'event', 'kafka', 'manual')
 REFRESH_METHODS = ('replace', 'keyed')
@@ -246,6 +249,57 @@ def _normalize_joined(raw: Mapping, out: dict, path: str) -> dict:
     return out
 
 
+def _normalize_query_object(raw: Mapping, name: str, mode: str, path: str) -> dict | None:
+    """A query datasource (docs/ANALYTICS_MODULE.md SQ-18): ``object`` is ``{kind: 'query', model | sql}``.
+
+    ``model`` is a ``sqlmodel@2`` query, ``sql`` is read-only SQL text; exactly one.  ``run`` is ``remote`` (on the datasource's
+    connection) or ``local`` (in the local BI database over the cached copies named in ``inputs``, SQ-17); a local query has no
+    connection and is computed when read.  Returns None for an ordinary table, view or procedure datasource.
+    """
+    obj = raw.get('object')
+    if not isinstance(obj, Mapping) or obj.get('kind') != 'query':
+        if raw.get('run') or raw.get('inputs'):
+            raise BIJobError('run and inputs belong to a query datasource', path=path)
+        return None
+    model, sql = obj.get('model'), obj.get('sql')
+    if (model is None) == (sql is None):
+        raise BIJobError('a query datasource holds either a structured query or SQL text', path=f'{path}.object')
+    run = _enum(raw.get('run'), QUERY_RUNS, f'{path}.run', 'remote')
+    if model is not None:
+        import json
+        if not isinstance(model, Mapping) or not isinstance(model.get('query'), Mapping):
+            raise BIJobError('the structured query needs a query', path=f'{path}.object.model')
+        if len(json.dumps(model, default=str)) > MAX_QUERY_MODEL_BYTES:
+            raise BIJobError('the structured query is too large', path=f'{path}.object.model')
+        kept = {'kind': 'query', 'name': name, 'model': copy.deepcopy(dict(model))}
+    else:
+        if not isinstance(sql, str) or not sql.strip() or len(sql) > MAX_QUERY_SQL:
+            raise BIJobError(f'SQL text is required and limited to {MAX_QUERY_SQL} characters', path=f'{path}.object.sql')
+        from ..bi.models import BIError
+        from ..bi.sqltext import assert_read_only_select
+        try:
+            assert_read_only_select(sql)
+        except BIError as exc:
+            raise BIJobError(str(exc), path=f'{path}.object.sql') from None
+        kept = {'kind': 'query', 'name': name, 'sql': sql}
+    inputs: list[str] = []
+    if run == 'local':
+        if mode != 'live':
+            raise BIJobError('a query that runs locally is computed when read; keep its mode live', path=f'{path}.mode')
+        if raw.get('connection_ref'):
+            raise BIJobError('a query that runs locally has no connection', path=f'{path}.connection_ref')
+        if sql is not None:
+            raise BIJobError('a query that runs locally is structured: its table names are checked against the job', path=f'{path}.object')
+        inputs = [_ident(item, f'{path}.inputs', 'datasource') for item in (raw.get('inputs') or [])]
+        if not inputs:
+            raise BIJobError('name the cached datasources the query reads', path=f'{path}.inputs')
+        if name in inputs:
+            raise BIJobError('a query cannot read itself', path=f'{path}.inputs')
+    elif raw.get('inputs'):
+        raise BIJobError('inputs belong to a query that runs locally', path=f'{path}.inputs')
+    return {'object': kept, 'run': run, 'inputs': inputs}
+
+
 def normalize_write_actions(raw, columns: list[dict], path='write.actions') -> list[dict]:
     names = {c['name'] for c in columns}
     pk = [c['name'] for c in columns if c['primary_key']]
@@ -273,6 +327,7 @@ def normalize_datasource(raw: Mapping, *, path: str = 'datasource') -> dict:
     out: dict[str, Any] = {'name': name, 'mode': mode, 'description': str(raw.get('description') or '')}
     if mode == 'joined':
         return _normalize_joined(raw, out, path)
+    query = _normalize_query_object(raw, name, mode, path)
     columns = normalize_columns(raw.get('columns'), f'{path}.columns')
     if mode == 'local':
         if raw.get('connection_ref') or raw.get('object'):
@@ -282,16 +337,23 @@ def normalize_datasource(raw: Mapping, *, path: str = 'datasource') -> dict:
         if raw.get('cache', {}) and raw['cache'].get('refresh', {}).get('triggers'):
             raise BIJobError('a local datasource is never refreshed', path=f'{path}.cache')
         out.update({'columns': columns, 'connection_ref': None, 'object': None})
+    elif query is not None and query['run'] == 'local':
+        out.update({'connection_ref': None, 'object': query['object'], 'run': 'local', 'inputs': query['inputs'],
+                    'columns': columns})
     else:
         ref = str(raw.get('connection_ref') or '').strip()
         if not ref:
             raise BIJobError('choose a connection', path=f'{path}.connection_ref')
         obj = dict(raw.get('object') or {})
         out['connection_ref'] = ref
-        out['object'] = {'kind': _enum(obj.get('kind'), OBJECT_KINDS, f'{path}.object.kind'),
-                         'name': str(obj.get('name') or '').strip()}
-        if not out['object']['name']:
-            raise BIJobError('choose a table, view or procedure', path=f'{path}.object.name')
+        if query is not None:
+            out['object'] = query['object']
+            out['run'] = 'remote'
+        else:
+            out['object'] = {'kind': _enum(obj.get('kind'), OBJECT_KINDS, f'{path}.object.kind'),
+                             'name': str(obj.get('name') or '').strip()}
+            if not out['object']['name']:
+                raise BIJobError('choose a table, view or procedure', path=f'{path}.object.name')
         out['columns'] = columns
     # filter, sort, limit and parameters are the shared structured form; values are bound, never spliced
     out['filter'] = copy.deepcopy(raw.get('filter')) if raw.get('filter') is not None else None

@@ -100,7 +100,16 @@ def build_select(ds: Mapping, dialect: str, *, columns: list[str] | None = None,
     cols = columns or [c['name'] for c in ds.get('columns') or [] if not c.get('hidden') and not c.get('redacted')]
     select_list = ', '.join(quote(dialect, c) for c in cols) if cols else '*'
     params: list = []
-    if obj['kind'] == 'procedure':
+    if obj['kind'] == 'query':
+        # The query itself was written by the one generator (or is the author's read-only SQL) and arrives as text with its
+        # bound values: ``written`` = (sql, params).  It is read as a derived table, so filter, sort and paging apply to it
+        # like to a table.
+        written = obj.get('written')
+        if not written:
+            raise BIJobError('a query datasource is written for its connection before it is read')
+        params.extend(written[1])
+        source = f'({written[0]}) {quote(dialect, "q")}'
+    elif obj['kind'] == 'procedure':
         if dialect not in SELECTABLE_PROCEDURES:
             raise BIJobError(f'{dialect} has no selectable procedures; use a view or a table')
         args = []

@@ -69,7 +69,7 @@ def test_tools_are_openers_with_unique_ids_and_do_not_duplicate_native_operation
         'endpoint.{engine_id}.analytics',
         'database.{engine_id}.design_erd',
         'resource.{engine_id}.table.design_cube',
-        'resource.{engine_id}.table.design_bi_question',
+        'resource.{engine_id}.table.new_query_datasource',
         'resource.{engine_id}.table.design_screen_mesh',
         'resource.{engine_id}.table.where_used_designs',
     }

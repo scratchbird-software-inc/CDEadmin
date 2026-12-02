@@ -248,3 +248,21 @@ def test_the_route_reads_sql_and_writes_with_values():
     with pytest.raises(ProviderWorkspaceError, match='invalid'):
         ProviderWorkspaceService.sql_builder(service, None, {
             'operation': 'source', 'model': model, 'values': [7]})
+
+
+# -- SQ-16: one node per stage in the dataflow view ---------------------------
+def test_lineage_has_a_node_for_every_stage_kind():
+    """CTE, derived table, set operand and window wrapper are each a node (docs/ANALYTICS_MODULE.md SQ-16)."""
+    from sql_corpus import CORPUS
+    from pgadmin.cdeadmin.workspace.query_builder_ddn import build_query_builder_ddn
+    by_name = {entry['name']: entry['model'] for entry in CORPUS}
+    kinds = lambda name: [s['kind'] for s in build_query_builder_ddn(by_name[name])['stages']]  # noqa: E731
+    assert kinds('top_n_per_group_qualify') == ['window', 'final']
+    assert kinds('derived_table') == ['derived', 'final']
+    assert kinds('recursive_org_tree') == ['cte', 'final']
+    tree = build_query_builder_ddn(by_name['recursive_org_tree'])
+    assert tree['stages'][0]['recursive'] is True
+    text = ''.join(tree['files'].values()) if isinstance(tree.get('files'), dict) else str(tree)
+    assert 'SELECT branch #1' in text and 'SELECT branch #2' in text      # anchor and recursive member
+    for entry in CORPUS:                                                  # every corpus query draws
+        assert build_query_builder_ddn(entry['model'])['stages'][-1]['kind'] == 'final'

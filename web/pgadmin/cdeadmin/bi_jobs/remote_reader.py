@@ -63,6 +63,16 @@ class QueryReader:
 
     def columns(self, ds: Mapping) -> list[dict]:
         obj = ds['object']
+        if obj['kind'] == 'query':
+            # The columns of a query are what it returns: ask for none of its rows and read the result's own description.
+            sql, params = self._query_shape(ds)
+            result = self.run(sql, params)
+            names = list(result['columns'])
+            types = list(result.get('types') or [])
+            declared = {c['name']: c for c in ds.get('columns') or []}
+            return [{'name': n, 'type': (declared.get(n) or {}).get('type') or (types[i] if i < len(types) else ''),
+                     'hidden': False, 'redacted': False, 'nullable': True, 'primary_key': bool((declared.get(n) or {}).get('primary_key'))}
+                    for i, n in enumerate(names)]
         if obj['kind'] == 'procedure':                       # no catalog columns for a procedure: use the declared list
             declared = [c for c in ds.get('columns') or [] if c.get('type')]
             if not declared:
@@ -70,6 +80,14 @@ class QueryReader:
             return [dict(c) for c in declared]
         schema, name = split_name(obj['name'])
         return describe_object(self.run, self.dialect, schema, name)
+
+    def _query_shape(self, ds: Mapping) -> tuple[str, list]:
+        """``SELECT * FROM (<query>) q WHERE 1 = 0``: no rows, but the result's column description."""
+        from .query import quote
+        written = ds['object'].get('written')
+        if not written:
+            raise BIJobError('a query datasource is written for its connection before it is read')
+        return f'SELECT * FROM ({written[0]}) {quote(self.dialect, "q")} WHERE 1 = 0', list(written[1])
 
     def rows(self, ds: Mapping, *, columns: list[str], since: Any = None, limit: int | None = None) -> Iterator[dict]:
         """Every row, read in windows so a large table never exceeds what one result may hold.

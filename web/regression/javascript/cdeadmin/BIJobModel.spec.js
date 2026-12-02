@@ -537,4 +537,21 @@ describe('BI project Git settings form', () => {
     expect(projectGitSettings(state)).toEqual({enabled: false, directory: 'bi/'});
     expect(projectGitSettings(projectGitState(null, 'project'))).toEqual({});
   });
+
+  it('builds the API form of a query datasource, run on the connection or locally over the caches', () => {
+    const model = {query: {selects: [{from: {source: {relation: ['sales']}}}]}};
+    const remote = emptyDatasourceState('18:main');
+    Object.assign(remote, {name: 'top_sales', objectKind: 'query', queryModel: model, limit: '50'});
+    expect(datasourceFromState(remote)).toMatchObject({mode: 'cached', connection_ref: '18:main', run: 'remote', limit: 50,
+      object: {kind: 'query', name: 'top_sales', model}});
+    const local = {...emptyDatasourceState(''), name: 'ranked', objectKind: 'query', queryModel: model, queryRun: 'local',
+      queryInputs: ['sales'], limit: '50', filter: [{column: 'a', op: 'eq', value: '1'}]};
+    const ds = datasourceFromState(local);
+    expect(ds).toMatchObject({mode: 'live', connection_ref: '', run: 'local', inputs: ['sales'], object: {kind: 'query', model}});
+    expect(ds).not.toHaveProperty('limit');
+    expect(ds).not.toHaveProperty('filter');
+    expect(stateFromDatasource({...ds, columns: []})).toMatchObject({objectKind: 'query', queryRun: 'local',
+      queryInputs: ['sales'], queryModel: model});
+    expect(JSON.stringify(ds)).not.toMatch(/password|secret|token/i);
+  });
 });

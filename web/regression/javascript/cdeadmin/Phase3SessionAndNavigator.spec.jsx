@@ -7,6 +7,7 @@
 //
 //////////////////////////////////////////////////////////////
 
+import {QUERY_INTENT_EVENT} from 'sources/cdeadmin_ui/modules/bi_jobs/queryIntent';
 import {act, render} from '@testing-library/react';
 import pgAdmin from 'sources/pgadmin';
 import {
@@ -38,7 +39,6 @@ import {
 } from 'pgbrowser/ProviderContextMenu';
 import {resolveExplorerDescriptorVersion} from 'sources/tree/ObjectExplorer';
 import {
-  BI_DESIGN_OPEN_EVENT,
   CUBE_OPEN_EVENT,
   ERD_MODEL_OPEN_EVENT,
   SCREEN_MESH_OPEN_EVENT,
@@ -269,14 +269,14 @@ describe('Phase 3 session continuity, context menus, and descriptor guards', () 
     const onTab = (e) => tabEvents.push(e.detail);
     const onErd = (e) => erdEvents.push(e.detail);
     const onCube = (e) => cubeEvents.push(e.detail);
-    const onBi = (e) => biEvents.push(e.detail);
+    const onBi = (e) => biEvents.push(e.detail);   // the query datasource intent of the table entry
     const onMesh = (e) => meshEvents.push(e.detail);
 
     window.addEventListener('scratchrobin:open-app-surface', onSurface);
     window.addEventListener('scratchrobin:navigator-select-tab', onTab);
     window.addEventListener(ERD_MODEL_OPEN_EVENT, onErd);
     window.addEventListener(CUBE_OPEN_EVENT, onCube);
-    window.addEventListener(BI_DESIGN_OPEN_EVENT, onBi);
+    window.addEventListener(QUERY_INTENT_EVENT, onBi);
     window.addEventListener(SCREEN_MESH_OPEN_EVENT, onMesh);
 
     pgAdmin.Browser = pgAdmin.Browser || {};
@@ -322,11 +322,11 @@ describe('Phase 3 session continuity, context menus, and descriptor guards', () 
             arguments: {activity: 'activity.cubes', design_shortcut: 'cube_from_table'},
           }),
           action({
-            command_id: 'resource.firebird.design_bi',
-            label: 'New BI question from this table...',
+            command_id: 'resource.firebird.new_query_datasource',
+            label: 'New query datasource from this table...',
             handler: 'open_tool',
             menu_group: 'common',
-            arguments: {activity: 'activity.bi-designs', design_shortcut: 'bi_question_from_table'},
+            arguments: {activity: 'activity.analytics', design_shortcut: 'query_datasource_from_table', schema: 'main', table: 'orders'},
           }),
           action({
             command_id: 'resource.firebird.design_mesh',
@@ -349,20 +349,20 @@ describe('Phase 3 session continuity, context menus, and descriptor guards', () 
         expect.arrayContaining([
           'erd-designer',
           'cube-designer',
-          'bi-designer',
+          'analytics',
           'screen-mesh-designer',
         ])
       );
       expect(erdEvents.length).toBeGreaterThanOrEqual(1);
       expect(cubeEvents.length).toBeGreaterThanOrEqual(1);
-      expect(biEvents.length).toBeGreaterThanOrEqual(1);
+      expect(biEvents).toEqual([expect.objectContaining({kind: 'table', relation: ['main', 'orders']})]);
       expect(meshEvents.length).toBeGreaterThanOrEqual(1);
     } finally {
       window.removeEventListener('scratchrobin:open-app-surface', onSurface);
       window.removeEventListener('scratchrobin:navigator-select-tab', onTab);
       window.removeEventListener(ERD_MODEL_OPEN_EVENT, onErd);
       window.removeEventListener(CUBE_OPEN_EVENT, onCube);
-      window.removeEventListener(BI_DESIGN_OPEN_EVENT, onBi);
+      window.removeEventListener(QUERY_INTENT_EVENT, onBi);
       window.removeEventListener(SCREEN_MESH_OPEN_EVENT, onMesh);
     }
   });

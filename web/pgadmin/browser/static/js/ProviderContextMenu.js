@@ -17,6 +17,7 @@ import {
   providerEndpointUrl, refreshProviderListing, reportServerEditorFailure, tryOpenFamilyEditor, tryOpenServerForm,
 } from './ProviderObjectEditor';
 import {diagramChoices} from 'sources/cdeadmin_ui/integrations/ddn/toDiagramMenu';
+import {postIntent as postQueryDatasourceIntent} from 'sources/cdeadmin_ui/modules/bi_jobs/queryIntent';
 import {isObjectPermissionsSupported} from 'sources/cdeadmin_ui/surfaces/ObjectPropertiesInspector';
 import {
   BI_DESIGN_OPEN_EVENT,
@@ -235,10 +236,12 @@ const DESIGN_SHORTCUT_TARGETS = Object.freeze({
     openEvent: CUBE_OPEN_EVENT,
     requestCreate: requestCubeCreate,
   },
-  bi_question_from_table: {
-    appId: 'bi-designer',
-    openEvent: BI_DESIGN_OPEN_EVENT,
-    requestCreate: requestBIDesignCreate,
+  // The table entry creates a query datasource in an Analytics job (docs/ANALYTICS_MODULE.md section 5, AN-Q-01).
+  query_datasource_from_table: {
+    appId: 'analytics',
+    openEvent: null,
+    requestCreate: null,
+    postIntent: postQueryDatasourceIntent,
   },
   screen_mesh_from_table: {
     appId: 'screen-mesh-designer',
@@ -253,6 +256,7 @@ const ACTIVITY_APP_SURFACE = Object.freeze({
   'activity.cubes': 'cube-designer',
   'activity.bi': 'bi-designer',
   'activity.bi-designs': 'bi-designer',
+  'activity.analytics': 'analytics',
   'activity.screen-meshes': 'screen-mesh-designer',
 });
 
@@ -384,6 +388,7 @@ export function openRegisteredTool(surfaceId, endpoint, title, args = {}) {
         detail: {appId, payload},
       }));
       shortcutTarget?.requestCreate?.();
+      shortcutTarget?.postIntent?.(payload);
       if(shortcutTarget?.openEvent) {
         window.dispatchEvent(new CustomEvent(shortcutTarget.openEvent, {detail: payload}));
       }

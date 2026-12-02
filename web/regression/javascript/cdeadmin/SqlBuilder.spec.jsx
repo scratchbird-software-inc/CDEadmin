@@ -409,4 +409,92 @@ describe('SqlBuilderDialog', () => {
     fireEvent.mouseDown(screen.getByLabelText('Query FROM'));
     expect(await screen.findByRole('option', {name: 'MON$ATTACHMENTS (table)'})).toBeInTheDocument();
   });
+
+  it('builds a window with a frame, a named window, QUALIFY and a nested OR filter in the form', async () => {
+    const ids = [...OPTION_IDS, 'window.frame', 'window.named', 'window.value', 'qualify', 'where.or'];
+    const response = {...optionsResponse(), options: Object.fromEntries(ids.map((id) => [id, {label: id,
+      available: !LACKS[id], reason: LACKS[id] || ''}]))};
+    const post = jest.fn((payload) => Promise.resolve(payload.request.operation === 'options' ? response :
+      {source: 'SELECT 1', language_profile: 'sqlite-sql'}));
+    renderDialog(post);
+    await screen.findByRole('combobox', {name: 'Query FROM'});
+    // a window column
+    fireEvent.click(screen.getByRole('button', {name: 'Add expression'}));
+    let listbox = chooseIn('Query column 1 kind');
+    fireEvent.click(within(listbox).getByRole('option', {name: 'Window (OVER)'}));
+    listbox = chooseIn('Query column 1 window function');
+    fireEvent.click(within(listbox).getByRole('option', {name: 'row_number'}));
+    fireEvent.click(screen.getByRole('button', {name: 'Add partition'}));
+    listbox = chooseIn('Query column 1 partition 1');
+    fireEvent.click(within(listbox).getByRole('option', {name: 'customers.name'}));
+    fireEvent.click(screen.getByRole('button', {name: 'Add Query column 1 order'}));
+    listbox = chooseIn('Query column 1 order 1');
+    fireEvent.click(within(listbox).getByRole('option', {name: 'customers.id'}));
+    fireEvent.click(screen.getByRole('button', {name: 'Add frame'}));
+    // the filter tree and the windows panel are offered because the engine has them
+    expect(screen.getByRole('button', {name: 'Add condition to Query filter'})).toBeInTheDocument();
+    expect(screen.getByRole('button', {name: 'Add named window'})).toBeEnabled();
+    expect(screen.getByRole('button', {name: 'Add condition to Query QUALIFY'})).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', {name: 'Preview SQL'}));
+    await screen.findByLabelText('SQL preview');
+    const sent = post.mock.calls.map(([payload]) => payload.request).filter((request) => request.operation === 'source');
+    expect(sent[sent.length - 1].model.query.selects[0].columns).toEqual([{expr: {window: {
+      function: 'row_number', partition_by: [{column: ['customers', 'name']}],
+      order_by: [{expr: {column: ['customers', 'id']}, direction: 'asc'}],
+      frame: {unit: 'rows', start: {unbounded_preceding: true}, end: {current_row: true}}}}}]);
+  });
+
+  it('loads a saved model, applies an edited one, and reads pasted SQL into the form', async () => {
+    const saved = {query: {selects: [{from: {source: {relation: ['main', 'orders']}},
+      columns: [{expr: {column: ['orders', 'amount']}, alias: 'a'}]}]}};
+    const parsed = {fidelity: 'exact', losses: [], model: {query: {selects: [{from: {source: {relation: ['main', 'customers']}}}]}}};
+    const post = jest.fn((payload) => {
+      const {operation} = payload.request;
+      if(operation === 'options') return Promise.resolve(optionsResponse());
+      if(operation === 'parse') return Promise.resolve(parsed);
+      return Promise.resolve({source: 'SELECT 1', language_profile: 'firebird-sql'});
+    });
+    const onApply = jest.fn();
+    const Dialog = withTheme(SqlBuilderDialog);
+    render(<Dialog open post={post} onApply={onApply} onClose={jest.fn()} initialModel={saved} title="Edit query" />);
+    await screen.findByRole('combobox', {name: 'Query FROM'});
+    expect(screen.getByRole('combobox', {name: 'Query FROM'})).toHaveTextContent('main.orders');
+    expect(screen.getByRole('combobox', {name: 'Query column 1 kind'})).toHaveTextContent('Column');
+    fireEvent.click(screen.getByRole('button', {name: 'Use this query'}));
+    await waitFor(() => expect(onApply).toHaveBeenCalledWith({model: expect.objectContaining({query: expect.any(Object)}),
+      source: 'SELECT 1', languageProfile: 'firebird-sql'}));
+    expect(onApply.mock.calls[0][0].model.query.selects[0].columns).toEqual(saved.query.selects[0].columns);
+    fireEvent.change(screen.getByLabelText('SQL to read'), {target: {value: 'SELECT * FROM customers'}});
+    fireEvent.click(screen.getByRole('button', {name: 'Read into form'}));
+    expect(await screen.findByText('The SQL was read into the form without loss.')).toBeInTheDocument();
+    expect(screen.getByRole('combobox', {name: 'Query FROM'})).toHaveTextContent('main.customers');
+  });
+
+  it('says what the form cannot edit in a saved query instead of dropping it', async () => {
+    const saved = {query: {selects: [{from: {source: {derived: {query: {selects: []}}, alias: 'd'}}}]}};
+    const post = jest.fn().mockResolvedValue(optionsResponse());
+    const Dialog = withTheme(SqlBuilderDialog);
+    render(<Dialog open post={post} onApply={jest.fn()} onClose={jest.fn()} initialModel={saved} />);
+    expect(await screen.findByText(/The form cannot edit this saved query: Derived tables/)).toBeInTheDocument();
+  });
+
+  it('offers Explain only where the engine has a plan statement, and shows the plan rows', async () => {
+    const withPlan = jest.fn((payload) => {
+      const {operation} = payload.request;
+      if(operation === 'options') return Promise.resolve({...optionsResponse(), explain: true});
+      return Promise.resolve({source: 'SELECT 1', explain: 'EXPLAIN', columns: ['QUERY PLAN'], rows: [['Seq Scan on customers']],
+        row_count: 1, truncated: false});
+    });
+    const Dialog = withTheme(SqlBuilderDialog);
+    const {unmount} = render(<Dialog open post={withPlan} onInsert={jest.fn()} onClose={jest.fn()} />);
+    await screen.findByRole('combobox', {name: 'Query FROM'});
+    fireEvent.click(screen.getByRole('button', {name: 'Explain'}));
+    expect(await screen.findByText('Seq Scan on customers')).toBeInTheDocument();
+    expect(withPlan.mock.calls.map(([payload]) => payload.request.operation)).toEqual(['options', 'explain']);
+    unmount();
+    const without = jest.fn().mockResolvedValue(optionsResponse());
+    render(<Dialog open post={without} onInsert={jest.fn()} onClose={jest.fn()} />);
+    await screen.findByRole('combobox', {name: 'Query FROM'});
+    expect(screen.queryByRole('button', {name: 'Explain'})).not.toBeInTheDocument();
+  });
 });

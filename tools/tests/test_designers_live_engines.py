@@ -594,7 +594,7 @@ def test_live_sqlite_duckdb_and_firebird_embedded_qualification(tmp_path):
             fconn, q_fb, dialect='firebird', parameter_values={'st': 'open'}
         )
         assert exec_fb['rows'] == [['open', 7]]
-        assert 'ROWS 1 TO 5' in exec_fb['sql']
+        assert 'FETCH FIRST 5 ROWS ONLY' in exec_fb['sql']
     finally:
         fconn.close()
 

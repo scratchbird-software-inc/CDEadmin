@@ -145,13 +145,15 @@ LIMITS = {'ctes': 16, 'selects': 8, 'joins': 16, 'items': 200,
 # VALUES ROW(1, 2), ROW(3, 4)). ``ignore_nulls``: 'after' (LAG(x)
 # IGNORE NULLS OVER ...) or 'inside' (first_value(x IGNORE NULLS) OVER ...). ``placeholder``: 'qmark' (?) or
 # 'format' (%s) or 'named' (:name, values returned as a mapping) for
-# statements written with parameters.
+# statements written with parameters. ``explain``: the statement prefix that asks
+# the engine for a plan (None where the engine has none the builder can run).
 STANDARD_DIALECT = {'rollup': 'function', 'rollup_order_by': None,
                     'text': 'standard', 'concat': 'operator',
                     'limit': 'limit', 'qualify': 'wrap', 'nulls': 'native',
                     'offset_needs_limit': True, 'integer_division': 'none', 'values': 'standard',
                     'case_text': 'plain',
                     'ignore_nulls': 'after',
+                    'explain': None,
                     'cast_types': {}, 'functions': {},
                     'placeholder': 'qmark'}
 

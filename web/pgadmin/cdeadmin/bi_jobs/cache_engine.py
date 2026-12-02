@@ -33,6 +33,7 @@ from typing import Any, Callable, Iterable, Mapping, Protocol
 
 from .errors import BIJobError
 from .join_engine import build_join_sql, right_key_sql
+from .local_query import DEFAULT_ROW_CAP, build_local_query
 from .local_store import LocalBiStore, quote, utcnow
 from .type_map import TypeChoiceNeeded, plan_columns
 
@@ -545,6 +546,65 @@ class CacheEngine:
             warnings.append({'kind': 'stale', 'source': '', 'message': 'at least one input is stale'})
         return {'columns': names + ['_locally_edited'], 'rows': rows, 'state': state, 'stale': stale, 'locally_edited': 0, 'warnings': warnings,
                 'sql': sql}
+
+    # ---- local queries ---------------------------------------------------------------------------------------------
+    def read_query(self, job_id: str, ds: Mapping, sources: Mapping[str, Mapping], *, values: Mapping | None = None,
+                   limit: int | None = DEFAULT_ROW_CAP, timeout: float | None = None) -> dict:
+        """Rows of a query datasource that runs locally (SQ-17): the structured query, written in FirebirdSQL by the one
+        generator, over the cached copies of the datasources it names, with a row cap and a time limit (SQ-19, SQ-20).
+
+        An input that is not cached or local, one with row or column security, or one with a hidden or redacted column is refused
+        rather than read around.  Local edits of an input are not part of the query and are reported.
+        """
+        from ..sdk.query_guard import DEFAULT_TIMEOUT, Guard, QueryStopped, engine_cancel
+        obj = ds['object']
+        cats: dict[str, dict] = {}
+        for name in ds['inputs']:
+            src = sources.get(name)
+            if src is None or src.get('mode') not in ('cached', 'local'):
+                raise BIJobError(f'query input {name} must be a cached or local datasource', path=ds['name'])
+            if (src.get('security') or {}).get('policies'):
+                raise BIJobError(f'datasource {name} has row or column security and cannot be queried locally yet', path=ds['name'])
+            if any(c.get('hidden') or c.get('redacted') for c in src.get('columns', [])):
+                raise BIJobError(f'datasource {name} has hidden or redacted columns and cannot be queried locally yet', path=ds['name'])
+            cats[name] = self.ensure_local(job_id, src) if src['mode'] == 'local' else self.ensure(job_id, src)
+        empty = [n for n, cat in cats.items() if not cat.get('table_name')]
+        if empty:
+            return {'columns': [], 'rows': [], 'state': 'empty', 'stale': False, 'locally_edited': 0, 'engine': 'firebird',
+                    'warnings': [{'kind': 'empty', 'source': n, 'message': f'datasource {n} has no data yet; refresh it'} for n in empty]}
+        table = {n: cat['table_name'] for n, cat in cats.items()}
+        sql, params = build_local_query(obj['model'], ds['inputs'], table.__getitem__, values=values, limit=limit)
+        warnings = [{'kind': 'local_edits', 'source': n, 'message': f'{c} local edit(s) of {n} are not included in the query'}
+                    for n, cat in cats.items() if (c := self._edit_count(cat['cache_id']))]
+        conn = self.store.connect()
+        try:
+            native = conn._native                       # the driver's connection: exact column names, and its cancel call
+            guard = Guard(engine_cancel('firebird', native), timeout or DEFAULT_TIMEOUT)
+
+            def run():
+                cursor = native.cursor()
+                try:
+                    cursor.execute(sql, tuple(params))
+                    return [d[0] for d in cursor.description or ()], cursor.fetchall()
+                finally:
+                    cursor.close()
+            try:
+                names, fetched = guard.run(run)
+            except QueryStopped as exc:
+                raise BIJobError(str(exc) or 'the query was stopped') from None
+            except Exception as exc:                 # the engine's own refusal, such as its recursion depth limit
+                raise BIJobError(f'the local query failed: {str(exc).strip()[:300]}') from None
+            rows = [[_plain_value(item) for item in row] for row in fetched]
+        finally:
+            conn.close()
+        stale = any(_is_stale(cat, sources[n], self.clock()) for n, cat in cats.items())
+        state = next((cat['state'] for cat in cats.values() if cat['state'] != 'current'), 'current')
+        if stale:
+            warnings.append({'kind': 'stale', 'source': '', 'message': 'at least one input is stale'})
+        if limit and len(rows) >= limit:
+            warnings.append({'kind': 'row_cap', 'source': '', 'message': f'only the first {limit} rows are shown'})
+        return {'columns': names, 'rows': rows, 'state': state, 'stale': stale, 'locally_edited': 0, 'warnings': warnings,
+                'sql': sql, 'engine': 'firebird'}
 
     # ---- removal ----------------------------------------------------------------------------------------------------
     def purge(self, job_id: str, ds: Mapping) -> None:

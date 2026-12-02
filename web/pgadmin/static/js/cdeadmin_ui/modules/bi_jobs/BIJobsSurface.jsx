@@ -46,6 +46,7 @@ import {NO_INTERACTION, approvalText, applyMarkClick, crossFilterChips, download
 import {filterChoices} from './jobModel';
 import {JOB_TYPES, buildNavigatorTree, cacheSummary, statusTone} from './jobModel';
 import {buildJobsTiB, buildAnalyticsMenus} from './jobsTib';
+import {QUERY_INTENT_EVENT, connectionFor, presetDatasource, takePendingIntent} from './queryIntent';
 
 const cell = {padding: '4px 8px', borderBottom: '1px solid var(--sr-border-subtle)', textAlign: 'left', fontSize: '0.8125rem'};
 const TONE = {neutral: 'var(--sr-text-muted)', warning: 'var(--sr-warning)', success: 'var(--sr-success)'};
@@ -121,6 +122,14 @@ export function BIJobsSurface({client: supplied}) {
   }, [client]);
 
   useEffect(() => { loadJobs(); }, [loadJobs]);
+
+  // "New query datasource" from the table menu or the SQL Editor: ask which job takes it, then open the datasource dialog.
+  const [intent, setIntent] = useState(() => takePendingIntent());
+  useEffect(() => {
+    const onIntent = (event) => { setIntent(event?.detail || null); takePendingIntent(); };
+    window.addEventListener(QUERY_INTENT_EVENT, onIntent);
+    return () => window.removeEventListener(QUERY_INTENT_EVENT, onIntent);
+  }, []);
   useEffect(() => { loadJob(selectedId); setSelectedDs(''); setData(null); setSelectedDisplay(''); setSelectedDashboard(''); setTypedFilters({}); setInter(NO_INTERACTION); }, [selectedId, loadJob]);
 
   const run = async (fn, {close = true} = {}) => {
@@ -258,6 +267,32 @@ export function BIJobsSurface({client: supplied}) {
     if (next.has(node.id)) next.delete(node.id); else next.add(node.id);
     return next;
   });
+
+  // Which job takes the incoming query datasource: a WIP job (an approved job is frozen). The choice opens the datasource dialog.
+  const wipJobs = jobs.filter((j) => j.status === 'WIP');
+  const [intentJobId, setIntentJobId] = useState('');
+  useEffect(() => {
+    if (intent && !intentJobId && wipJobs.length === 1) setIntentJobId(wipJobs[0].job_id);
+  }, [intent, intentJobId, wipJobs.length]); // eslint-disable-line react-hooks/exhaustive-deps
+  const chooseIntentJob = (id) => { setIntentJobId(id); setSelectedId(id); };
+  useEffect(() => {
+    if (!intent || !intentJobId || job?.job_id !== intentJobId) return undefined;
+    let live = true;
+    (async () => {
+      let parsed = null;
+      if (intent.kind === 'sql' && connectionFor(job, intent)) {
+        try { parsed = await client.remoteBuilder(intent.serverId, {operation: 'parse', sql: intent.sql}); } catch { parsed = null; }
+      }
+      if (!live) return;
+      if (!connectionFor(job, intent)) {
+        setError(gettext('This job does not use the connection the query came from. Choose it under Connections, then pick the connection in the dialog.'));
+      }
+      setDialog({type: 'datasource', datasource: presetDatasource(intent, job, parsed)});
+      setIntent(null);
+      setIntentJobId('');
+    })();
+    return () => { live = false; };
+  }, [intent, intentJobId, job, client]);
 
   const submitNewJob = () => run(async () => {
     const created = await client.create({name: dialog.name, description: dialog.description});
@@ -503,6 +538,20 @@ export function BIJobsSurface({client: supplied}) {
       <DashboardDialog open={dialog?.type === 'dashboard'} job={job} dashboard={dialog?.dashboard} busy={busy}
         error={dialog?.type === 'dashboard' ? dialogError : ''} onClose={() => setDialog(null)}
         onSave={(d) => run(async () => { updated(await client.saveDashboard(job.job_id, d, job.version)); setSelectedDashboard(d.name); })} />
+
+      <Dialog open={Boolean(intent) && !intentJobId} title={gettext('Add a query datasource')} size="small"
+        onClose={() => { setIntent(null); }}
+        actions={(<><Button onClick={() => setIntent(null)}>{gettext('Cancel')}</Button>
+          <Button onClick={() => { setIntent(null); setDialog({type: 'new_job', name: '', description: ''}); }}>{gettext('New job...')}</Button></>)}>
+        <Stack gap="standard">
+          <Box>{intent?.kind === 'table' ?
+            gettext('The query datasource reads the table %s.').replace('%s', (intent?.relation || []).join('.')) :
+            gettext('The query datasource takes the SQL you wrote in the SQL Editor.')}</Box>
+          <Select label={gettext('Add it to the job')} value={intentJobId} onChange={chooseIntentJob}
+            options={wipJobs.map((j) => ({value: j.job_id, label: j.name}))}
+            helperText={wipJobs.length ? gettext('Only a job that is still WIP can take a new datasource.') : gettext('There is no WIP job yet: create one first.')} />
+        </Stack>
+      </Dialog>
 
       <Dialog open={dialog?.type === 'new_job'} title={gettext('New job')} size="small" busy={busy} validationError={dialogError}
         onClose={() => setDialog(null)} defaultAction={submitNewJob}
