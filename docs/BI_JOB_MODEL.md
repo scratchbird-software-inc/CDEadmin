@@ -5,6 +5,11 @@ section 13. Draft 3 applied the owner's answers to Q-A to Q-L and N1 to N12. It 
 (`bi_ui_donor_review.rst`, `bi_ui_specification.rst`, `bi_ui_design_definition.rst`); it adds the job, connection,
 datasource and cache layers they do not cover. PostgreSQL Licence. Open questions are in section 15.
 
+> **2026-12-02:** this document is now the **Jobs part** of the single Analytics module specification,
+> `docs/ANALYTICS_MODULE.md`, which adds the library, dashboards, delivery, sharing, SQL builder (CTEs and windows) and the full
+> parity matrix of the earlier BI designer and BI Library. Where the two documents disagree, section 13 of that document says which
+> wins. This document stays normative for jobs, connections, datasources, the cache, statuses, credentials, Git and import/export.
+
 ## 1. Modules
 
 ScratchRobin's modules work and act the same way but serve different purposes, and may share each other's data:
@@ -269,7 +274,7 @@ in English, so long strings and other languages are checked against the catalogs
 
 | Earlier decision (AGENTS.md) | Effect |
 | --- | --- |
-| Questions and dashboards are separate designs; a dashboard references questions by design ID | Replaced: everything is in a job |
+| Questions and dashboards are separate designs; a dashboard references questions by design ID | Replaced: everything is in a job. **2026-12-02:** the earlier designer, the BI Library and BI Jobs become one Analytics module (`docs/ANALYTICS_MODULE.md`), which carries the parity matrix of every earlier feature |
 | Version status Draft / In-progress / In-review / Accepted | Job status is WIP / DRAFT / PENDING / APPROVED; see Q-A for the relationship to DDN's four statuses |
 | BI result sets in a separate Firebird database | Consistent: that is the local BI database |
 | One SBsql-shaped query model for questions and the visual SQL builder | Kept as the way a datasource query is written and translated per engine |

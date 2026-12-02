@@ -126,8 +126,12 @@ escape unless ``sql_mode`` includes ``NO_BACKSLASH_ESCAPES``, and MariaDB
 Limits
 ======
 
-As of 2026-11-08 the builder writes column references, values and
-aggregates only. It has no arithmetic, other functions, ``CASE``,
-subqueries, ``IN`` lists or window functions, and it does not keep a query
-once the dialog is closed. Edit the statement in the editor for anything
-else.
+The builder writes column references, values, aggregates and window functions only. Correction of
+2026-12-02: it has CTEs (including ``RECURSIVE``, ``MATERIALIZED`` and ``CYCLE`` where an engine allows them) and
+window functions with ``PARTITION BY`` and a single ``ORDER BY`` column, as select columns only. It has no arithmetic, other
+functions, ``CASE``, casts, subqueries or derived tables, window frames, named ``WINDOW`` clauses, ``lag``/``lead`` and the
+other offset and value functions, ``HAVING`` on windows or ``QUALIFY``; and it does not keep a query once the dialog is
+closed. Edit the statement in the editor for anything else.
+
+The Analytics module specification (``docs/ANALYTICS_MODULE.md``, section 8) requires full CTE and window support, a single
+query model and generator, and the same builder in the SQL Editor and in Analytics query datasources.

@@ -259,7 +259,7 @@ Unified DDN BI question designer and SBsql query model (2026-11-10)
 ===================================================================
 
 Owner decisions (2026-11-10) place BI question and dashboard design on the
-unified ``designs.db`` SQLite design store and shared DDN libraries
+unified design store (``designs.db`` SQLite here; ``designs.fdb`` Firebird since the owner amendment of 2026-11-29) and shared DDN libraries
 (``pgadmin.cdeadmin.design_store.bi_ddn`` and
 ``cdeadmin_ui/integrations/ddn/BIDesignerSurface.jsx``):
 

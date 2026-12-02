@@ -406,6 +406,23 @@ no longer separate designs; everything is in a **job**. Read the specification b
 - New DDN needs are written as change requests **outside** this repository and the DDN directories (owner passes them on);
   the current one is `/home/dcalford/ddn-change-requests/BI_DDN_CHANGE_REQUEST.md`.
 
+## Analytics module (owner direction, 2026-12-02)
+
+BI Questions & Dashboards (the design-store designer), the BI Library and BI Jobs become **one Analytics module** with one
+application id, one launcher icon and one set of controls. The owning specification is `docs/ANALYTICS_MODULE.md` (approved 2026-12-02): read it, and `docs/MODULE_MAP.md`, before changing anything BI. Its section 5 is the parity matrix: every
+feature of the earlier BI surfaces has a row with a disposition, and a feature with no row is a defect in the specification.
+
+- The job model (`docs/BI_JOB_MODEL.md`) is the Jobs part of it and stays approved. Questions and dashboards are displays and
+  layouts inside a job; the designer's Draft/In progress/In review/Accepted names give way to WIP/DRAFT/PENDING/APPROVED.
+- The SQL builders must cover CTEs (including recursive) and window functions (frames, named windows, lag/lead, filtering on
+  window results). One query model, one generator, one builder component for the SQL Editor and for Analytics query
+  datasources (section 8, SQ-01 to SQ-24). Do not add features to the second, hand-written generator in `bi_ddn.py`.
+- Implement the specification in full once approved, in the phases of its section 15. **Leave the Cube designer, the Models view
+  and the other modules as they are**; they are only connected (section 10).
+- Row, column and domain security still waits for SBsql (2026-12-02): no application-level stand-in.
+- Module map (owner, 2026-12-02): Data & Engine Manager; Project Manager; Analytics (BI Questions, Cubes, Dashboards, Library,
+  Jobs); Design & Planning; Reporting; Data Developer; Health Reporter. Each gets its own specification.
+
 ## Screen and form design (owner direction, 2026-11-08)
 
 Screen mock-ups and forms are designed with a specialised DDN designer:

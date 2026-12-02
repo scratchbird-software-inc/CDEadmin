@@ -3,6 +3,10 @@
 Status: in progress. Started 2026-12-01 against the web interface only; Electron follows once the web
 interface works. PostgreSQL Licence.
 
+> **2026-12-02:** the BI Questions & Dashboards designer, the BI Library and BI Jobs are being merged into one Analytics module
+> (`docs/ANALYTICS_MODULE.md`). The open defects below (U1 to U8) are acceptance items there (its section 16); U1 to U3 are
+> already folded into the job model.
+
 ## Environment
 
 - Start: `eval "$(.venv/bin/python tools/development/firebird_runtime.py --env)"; bash tools/development/demo.sh up --mode web`

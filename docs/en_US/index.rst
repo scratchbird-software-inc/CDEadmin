@@ -117,6 +117,7 @@ upstream attribution.
    duckdb_functional_completion
    sqlite_functional_completion
    native_dialect_tooling
+   bi_data_structures
    bi_saved_questions
    bi_dashboards
    bi_permissions
@@ -126,3 +127,8 @@ upstream attribution.
    bi_dashboard_ui
    bi_models_view
    bi_ui_mysql_handoff
+   bi_ui_design_definition
+   bi_ui_donor_review
+   bi_ui_decision_sheet
+   bi_ui_specification
+   sql_builder

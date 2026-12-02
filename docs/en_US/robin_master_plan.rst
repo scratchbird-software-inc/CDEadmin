@@ -111,6 +111,10 @@ Stream C: BI editor (goal 3)
    unified design (panel dissolution). Done: the Models view of the BI module
    replaces it (:doc:`bi_models_view`); "Convert to subscription" waits for the
    alerts/subscriptions branch.
+#. C6 One Analytics module (owner direction 2026-12-02): the earlier designer, the BI Library and BI Jobs become a single
+   module with one set of controls, a full parity matrix of every earlier feature, and a SQL builder that covers CTEs and
+   window functions. Specification: ``docs/ANALYTICS_MODULE.md`` (approved 2026-12-02); implementation phases P0 to P8 in
+   its section 15. The Cube designer and the other modules are not changed by it.
 #. Gate: the same question and dashboard run on each of the six engines through the
    dialect contract; Jest and live round trips for builder state -> SQL -> result.
 

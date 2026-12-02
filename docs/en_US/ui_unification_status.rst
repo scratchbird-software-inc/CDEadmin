@@ -2143,3 +2143,12 @@ Not covered: the error classes MariaDB raises that do not pass through the plan 
 ``MariaDBGaleraError`` and similar; over 220 raise sites), Dolt, TiDB and Vitess (no ``describe_refusal``
 yet), the ``providers/mysql_*.py`` modules outside the family folder (not in the MySQL scope either), a
 ``SUPER`` that arrives through a role, and any browser click-through of MariaDB refusal sentences.
+
+Analytics module (2026-12-02)
+-----------------------------
+
+Owner direction: one Analytics module replaces the BI Questions & Dashboards designer, the BI Library and BI Jobs, with one set
+of controls, a full parity matrix and a SQL builder that covers CTEs and window functions; the Cube designer and the other
+modules stay as they are for now. Specification written and approved 2026-12-02: ``docs/ANALYTICS_MODULE.md`` (parity matrix in its
+section 5, SQL requirements SQ-01 to SQ-24 in section 8, phases P0 to P8 in section 15). Nothing implemented by it yet. Panel
+tracker and lint counts are unchanged by this entry.

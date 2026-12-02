@@ -4,6 +4,11 @@ BI module: screens, menus, tabbed icon bars and functions (specification)
 Status
 ------
 
+**Superseded in structure, 2026-12-02, by** ``docs/ANALYTICS_MODULE.md`` **(the single Analytics module).** Its seven surfaces,
+menus and tabs are replaced by that document's sections 4 and 9. This document stays normative for the *identifiers*: donor function
+IDs A01 to J14, form IDs FM01 to FM54, permission keys, Data Navigator IDs and the owner answers D1 to D12; the traceability counts
+in section 13 are regenerated from the new specification.
+
 Draft for owner review, 2026-11-29. **Nothing here is approved.** This is the "d" step
 of the BI UI work. It specifies the BI module's menus, tabbed icon bar (TiB) tabs and groups,
 drawers, sections, icons and functions, written in the vocabulary of
