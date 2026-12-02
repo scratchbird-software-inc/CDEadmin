@@ -564,6 +564,7 @@ export function ProjectVerticalDock({
           aria-label={launchAria}
         >
           {shell.authorizedApps
+            .filter((a) => a.launcher !== false)
             .filter((app) => app.showInSideMenu !== false)
             .map((app) => {
               const localizedAppTitle = translateShell(

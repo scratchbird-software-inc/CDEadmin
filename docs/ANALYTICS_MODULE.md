@@ -614,7 +614,8 @@ exit criteria, and no phase starts before the previous one's gate is passed.
 | Phase | Status |
 | --- | --- |
 | P0 Specification and design | **Complete, 2026-12-02.** Approval and decisions AD-1 to AD-15 recorded; chart catalogue fixed (14.1); AGENTS and plan documents updated; BI documents added to the index; mockup pages 24 to 31 (English and French) and generated page 32; `tools/check_analytics_parity.py` and `tools/generate_analytics_traceability.py` pass. The generator verified the earlier counts: surfaces 7, tabs 18, groups 68 and controls 213 are right; the 54 forms are 51 assigned to surfaces plus FM52–FM54 (now Analytics Settings). Not done and not part of P0: test references on the parity rows (they are added as rows are built) |
-| P1 to P9 | not started |
+| P1 Shell | **In progress.** Done: application `analytics` in the server catalogue, the shell catalogue, the role lists, the translations (15 locales) and the placement engine; the three earlier launchers kept but hidden (`launcher: false`); tabs Library, Job, Data, Display with `analytics.<surface>.<verb>` ids; navigator groups of 4.1 (greyed until their phases); handler coverage test. Not done: Display editor, dashboard designer and viewer, Monitor surfaces (their phases), the Share & Deliver and Query menus, context menu "Analytics..." for every engine, owner QA of navigator and viewer |
+| P2 to P9 | not started |
 
 Dependencies: P2 before P3 and P7; P1 before P4 to P6; P4 before the sharing parts of P6; P7 last. The work order within a phase
 is specification, then descriptors, then backend, then interface, then tests (AGENTS: specification first).

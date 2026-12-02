@@ -170,6 +170,7 @@ const CANONICAL_APP_IDS = Object.freeze([
   'sql-editor',
   'erd-designer',
   'cube-designer',
+  'analytics',
   'bi-designer',
   'bi-library',
   'bi-jobs',

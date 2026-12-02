@@ -140,75 +140,48 @@ export const CANONICAL_APPLICATION_SURFACES = Object.freeze({
       },
     ],
   },
-  'bi-library': {
+  analytics: {
     menuName: 'design',
     menuLabel: 'Analytics',
     menuIndex: 30,
-    defaultMenuActions: ['bi-library.new', 'bi-library.open', 'bi-library.import'],
+    defaultMenuActions: ['analytics.library.new_job', 'analytics.data.connections', 'analytics.data.new_datasource'],
     defaultTabs: [
       {
-        id: 'bi-library-library',
+        id: 'analytics-library',
         label: 'Library',
         groups: [
-          {id: 'create', label: 'Create', actions: ['bi-library.new', 'bi-library.new_collection']},
-          {id: 'open', label: 'Open', actions: ['bi-library.open']},
-          {id: 'organise', label: 'Organise', actions: [
-            'bi-library.rename', 'bi-library.move_to', 'bi-library.duplicate', 'bi-library.pin',
-            'bi-library.bookmark', 'bi-library.tags']},
-          {id: 'trash', label: 'Trash', actions: ['bi-library.trash', 'bi-library.restore', 'bi-library.delete', 'bi-library.empty', 'bi-library.trash_limits']},
-          {id: 'exchange', label: 'Exchange', actions: ['bi-library.import', 'bi-library.export']},
+          {id: 'create', label: 'Create', actions: ['analytics.library.new_job']},
+          {id: 'exchange', label: 'Exchange', actions: ['analytics.library.import', 'analytics.library.export', 'analytics.library.open_earlier']},
         ],
       },
       {
-        id: 'bi-library-view',
-        label: 'View',
-        groups: [
-          {id: 'presentation', label: 'Presentation', actions: ['bi-library.presentation']},
-          {id: 'find', label: 'Find & Filter', actions: [
-            'bi-library.search', 'bi-library.filters', 'bi-library.clear_filters', 'bi-library.sort']},
-          {id: 'show', label: 'Show', actions: [
-            'bi-library.properties', 'bi-library.trash_view', 'bi-library.columns']},
-        ],
-      },
-    ],
-  },
-  'bi-jobs': {
-    menuName: 'design',
-    menuLabel: 'Analytics',
-    menuIndex: 31,
-    defaultMenuActions: ['bi-jobs.new_job', 'bi-jobs.connections', 'bi-jobs.new_datasource'],
-    defaultTabs: [
-      {
-        id: 'bi-jobs-job',
+        id: 'analytics-job',
         label: 'Job',
         groups: [
-          {id: 'job', label: 'Job', actions: ['bi-jobs.new_job', 'bi-jobs.refresh_jobs', 'bi-jobs.delete_job']},
-          {id: 'status', label: 'Status', actions: ['bi-jobs.status']},
-          {id: 'import', label: 'Import', actions: ['bi-jobs.import_bundle', 'bi-jobs.export_bundle', 'bi-jobs.convert_legacy']},
-          {id: 'project', label: 'Project', actions: ['bi-jobs.attach_project']},
-          {id: 'git', label: 'Git', actions: ['bi-jobs.git_history', 'bi-jobs.git_settings', 'bi-jobs.project_git']},
+          {id: 'job', label: 'Job', actions: ['analytics.job.new', 'analytics.job.refresh', 'analytics.job.remove']},
+          {id: 'state', label: 'State', actions: ['analytics.job.status']},
+          {id: 'exchange', label: 'Exchange', actions: ['analytics.job.import', 'analytics.job.export', 'analytics.job.convert']},
+          {id: 'project', label: 'Project', actions: ['analytics.job.attach_project']},
+          {id: 'git', label: 'Git', actions: ['analytics.job.git_history', 'analytics.job.git_settings', 'analytics.job.project_git']},
         ],
       },
       {
-        id: 'bi-jobs-connections',
-        label: 'Connections',
-        groups: [{id: 'connections', label: 'Connections', actions: ['bi-jobs.connections']}],
-      },
-      {
-        id: 'bi-jobs-datasources',
-        label: 'DataSources',
+        id: 'analytics-data',
+        label: 'Data',
         groups: [
-          {id: 'datasource', label: 'DataSource', actions: [
-            'bi-jobs.new_datasource', 'bi-jobs.new_join', 'bi-jobs.edit_datasource', 'bi-jobs.remove_datasource', 'bi-jobs.show_rows']},
-          {id: 'cache', label: 'Cache', actions: ['bi-jobs.refresh_data']},
+          {id: 'connections', label: 'Connections', actions: ['analytics.data.connections']},
+          {id: 'datasource', label: 'DataSources', actions: [
+            'analytics.data.new_datasource', 'analytics.data.edit_datasource', 'analytics.data.preview', 'analytics.data.remove_datasource']},
+          {id: 'cache', label: 'Cache', actions: ['analytics.data.refresh_now']},
+          {id: 'combine', label: 'Combine', actions: ['analytics.data.join_builder']},
         ],
       },
       {
-        id: 'bi-jobs-displays',
-        label: 'Displays',
+        id: 'analytics-display',
+        label: 'Display',
         groups: [
-          {id: 'display', label: 'Display', actions: ['bi-jobs.new_display', 'bi-jobs.edit_display', 'bi-jobs.remove_display']},
-          {id: 'dashboard', label: 'Dashboard', actions: ['bi-jobs.new_dashboard', 'bi-jobs.edit_dashboard', 'bi-jobs.remove_dashboard']},
+          {id: 'display', label: 'Display', actions: ['analytics.display.new', 'analytics.display.edit', 'analytics.display.remove']},
+          {id: 'dashboard', label: 'Dashboard', actions: ['analytics.dashboard.new', 'analytics.dashboard.edit', 'analytics.dashboard.remove']},
         ],
       },
     ],

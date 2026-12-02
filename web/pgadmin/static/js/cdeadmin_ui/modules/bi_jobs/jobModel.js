@@ -199,6 +199,15 @@ export function connectionRowFromEntry(entry, node = {}) {
  * The navigator's tree as plain nodes in the shape the Data Navigator's row expects (depth, parent, children, expanded):
  * "My jobs" at the top, the job types under it, the jobs under their type. Only the visible rows are returned.
  */
+const FUTURE_GROUPS = [
+  {id: 'collections', label: gettext('Collections'), icon: 'object.schema'},
+  {id: 'favourites', label: gettext('Favourites'), icon: 'object.user'},
+  {id: 'recents', label: gettext('Recents'), icon: 'tib.history'},
+  {id: 'shared', label: gettext('Shared with me'), icon: 'object.user'},
+  {id: 'models', label: gettext('Models'), icon: 'object.cube'},
+  {id: 'trash', label: gettext('Trash'), icon: 'tib.record_delete'},
+];
+
 export function buildNavigatorTree(jobs, expanded) {
   const open = (id) => expanded.has(id);
   const root = {id: 'my-jobs', label: gettext('My jobs'), depth: 1, inode: true, has_children: true, expanded: open('my-jobs'),
@@ -220,7 +229,11 @@ export function buildNavigatorTree(jobs, expanded) {
       if (node.expanded) node.children.forEach((leaf) => rows.push(leaf));
     });
   }
-  return {root, rows};
+  // The other groups of docs/ANALYTICS_MODULE.md 4.1. Each is a view over the same jobs and is greyed until its phase is built
+  // (collections, favourites, recents, sharing and trash: phase 4; models: the Cube connection point, phase 9).
+  const groups = [root, ...FUTURE_GROUPS.map((g) => ({id: `group:${g.id}`, label: g.label, depth: 1, inode: false, has_children: false,
+    expanded: false, icon_key: g.icon, object_type: 'group', info_label: '', children: [], parent: null, disabled: true, groupId: g.id}))];
+  return {root, groups, rows: [...rows, ...groups.slice(1)]};
 }
 
 /** A display's dialog state to the API form (one datasource in this version). */

@@ -203,6 +203,7 @@ export function BIJobsSurface({client: supplied}) {
     editDisplay: () => display && setDialog({type: 'display', display}),
     removeDisplay: () => display && setDialog({type: 'remove_display'}),
     importBundle: () => setDialog({type: 'import'}),
+    openEarlier: () => shellRef.current?.openApplication?.('bi-designer'),
     attachProject: () => {
       setDialog({type: 'project'});
       new ProjectAssetClient().listProjects().then((list) => setAllProjects(Array.isArray(list) ? list : (list?.projects || list?.data || []))).catch(() => setAllProjects([]));
@@ -238,13 +239,13 @@ export function BIJobsSurface({client: supplied}) {
     cached: datasource?.mode === 'cached', hasDatasourceAny: !!job?.datasources.length, hasDisplay: !!display, hasDisplayAny: !!job?.displays.length, hasDashboard: !!dashboard,
   };
   const statusText = job ? [job.name, job.status, `v${job.revision}`, `${job.connections.length} ${gettext('connections')}`,
-    `${job.datasources.length} ${gettext('datasources')}`, projectText(job, projectChoices(allProjects)), approvalText(job)].filter(Boolean).join('  |  ') : gettext('BI Jobs');
+    `${job.datasources.length} ${gettext('datasources')}`, projectText(job, projectChoices(allProjects)), approvalText(job)].filter(Boolean).join('  |  ') : gettext('Analytics');
   const tibKey = JSON.stringify(tibState);
   useEffect(() => {
     const current = shellRef.current;
     if (!current?.updateInstance || !instId) return;
     const proxy = Object.fromEntries(Object.keys(handlersRef.current).map((name) => [name, (...args) => handlersRef.current[name](...args)]));
-    const {actions, ribbonTabs} = buildJobsTiB({pfx: `bi-jobs.${instId}`, state: tibState, handlers: proxy});
+    const {actions, ribbonTabs} = buildJobsTiB({pfx: `analytics.${instId}`, state: tibState, handlers: proxy});
     current.updateInstance(instId, {actions, ribbonTabs, ribbonMode: 'ms-grouped', useUnderTabs: true,
       renderStatus: () => <span aria-label="Status">{statusText}</span>});
   // tibKey stands for tibState, which is rebuilt on every render.
@@ -265,11 +266,11 @@ export function BIJobsSurface({client: supplied}) {
   });
 
   return (
-    <Box component="section" aria-label={gettext('BI Jobs')} sx={{height: '100%', minHeight: 0, display: 'flex', flexDirection: 'column'}}>
+    <Box component="section" aria-label={gettext('Analytics')} sx={{height: '100%', minHeight: 0, display: 'flex', flexDirection: 'column'}}>
       {error && <Box sx={{p: 1}}><Banner status="error" onClose={() => setError('')}>{error}</Banner></Box>}
       <Box sx={{display: 'flex', flex: 1, minHeight: 0}}>
         <Box sx={{width: 260, flexShrink: 0, display: 'flex', flexDirection: 'column', borderRight: '1px solid var(--sr-border-subtle)'}}>
-          <Box sx={{px: 1.5, py: 1, fontWeight: 700, borderBottom: '1px solid var(--sr-border-subtle)'}}>{gettext('BI Navigator')}</Box>
+          <Box sx={{px: 1.5, py: 1, fontWeight: 700, borderBottom: '1px solid var(--sr-border-subtle)'}}>{gettext('Analytics Navigator')}</Box>
           {/* The rows sit in a <section>, as in the Project Navigator: the global rule `.file-tree > div` makes every direct div child of a
               .file-tree an absolutely positioned full-height box, which stacked all the rows on top of each other. */}
           <Box className="file-tree" role="tree" aria-label={gettext('Jobs')} sx={{flex: 1, overflow: 'auto', position: 'relative', minHeight: 120, display: 'flex', flexDirection: 'column'}}>

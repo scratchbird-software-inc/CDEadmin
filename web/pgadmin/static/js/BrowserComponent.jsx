@@ -4206,8 +4206,8 @@ function Layouts({browser: _browser, platform, topBarMode = 'menu'}) {
       };
     }
 
-    if (appId === 'bi-jobs') {
-      // The surface registers its Job, Connections and DataSources tabs itself (jobsTib.js).
+    if (appId === 'analytics') {
+      // One Analytics application (docs/ANALYTICS_MODULE.md). The surface registers its Library, Job, Data and Display tabs itself (jobsTib.js).
       return {
         title: sequence > 1 ? `${appMeta.label} #${sequence}` : appMeta.label,
         supportsLeftDrawer: false,

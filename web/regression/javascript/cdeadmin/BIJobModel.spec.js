@@ -101,19 +101,24 @@ describe('BI job navigator tree', () => {
     const open = buildNavigatorTree(jobs, new Set(['my-jobs', 'type:private_local']));
     expect(open.rows.map((r) => [r.depth, r.label])).toEqual([
       [1, 'My jobs'], [2, 'Private local'], [3, 'Sales overview'], [3, 'Regional margins'],
-      [2, 'Private common (beta)'], [2, 'Private shared (beta)'], [2, 'Public common (beta)']]);
+      [2, 'Private common (beta)'], [2, 'Private shared (beta)'], [2, 'Public common (beta)'],
+      [1, 'Collections'], [1, 'Favourites'], [1, 'Recents'], [1, 'Shared with me'], [1, 'Models'], [1, 'Trash']]);
     const leaf = open.rows[2];
     expect(leaf.parent.id).toBe('type:private_local');
     expect(leaf.parent.parent.id).toBe('my-jobs');
     expect(leaf.job.job_id).toBe('a');
     expect(open.rows[1].info_label).toBe('2');
     expect(open.rows[4].disabled).toBe(true);
+    expect(open.rows[7].groupId).toBe('collections');
+    expect(open.rows[7].disabled).toBe(true);
   });
 
   it('hides what a collapsed node contains', () => {
     expect(buildNavigatorTree(jobs, new Set(['my-jobs'])).rows.map((r) => r.label)).toEqual([
-      'My jobs', 'Private local', 'Private common (beta)', 'Private shared (beta)', 'Public common (beta)']);
-    expect(buildNavigatorTree(jobs, new Set()).rows.map((r) => r.label)).toEqual(['My jobs']);
+      'My jobs', 'Private local', 'Private common (beta)', 'Private shared (beta)', 'Public common (beta)',
+      'Collections', 'Favourites', 'Recents', 'Shared with me', 'Models', 'Trash']);
+    expect(buildNavigatorTree(jobs, new Set()).rows.map((r) => r.label)).toEqual([
+      'My jobs', 'Collections', 'Favourites', 'Recents', 'Shared with me', 'Models', 'Trash']);
   });
 
   it('a type with no jobs has nothing to open', () => {

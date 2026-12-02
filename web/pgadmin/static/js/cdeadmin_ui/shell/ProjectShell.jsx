@@ -142,7 +142,17 @@ export const DEFAULT_PROJECT_APPLICATIONS = Object.freeze([
     defaultLeftOpen: true,
   }),
   Object.freeze({
+    id: 'analytics',
+    label: 'Analytics',
+    iconKey: 'tool.bi',
+    supportsLeftDrawer: false,
+    supportsRightDrawer: false,
+    supportsTabbedIconBar: true,
+    defaultLeftOpen: false,
+  }),
+  Object.freeze({
     id: 'bi-designer',
+    launcher: false,
     label: 'BI Questions & Dashboards',
     iconKey: 'tool.bi',
     supportsLeftDrawer: true,
@@ -152,6 +162,7 @@ export const DEFAULT_PROJECT_APPLICATIONS = Object.freeze([
   }),
   Object.freeze({
     id: 'bi-library',
+    launcher: false,
     label: 'BI Library',
     iconKey: 'tool.bi',
     supportsLeftDrawer: false,
@@ -161,6 +172,7 @@ export const DEFAULT_PROJECT_APPLICATIONS = Object.freeze([
   }),
   Object.freeze({
     id: 'bi-jobs',
+    launcher: false,
     label: 'BI Jobs',
     iconKey: 'tool.bi',
     supportsLeftDrawer: false,
@@ -2776,7 +2788,7 @@ export function ProjectShellProvider({
         callback: () => actionsRegistry.execute('shell.command_palette'),
       },
       {id: 'sep_apps', type: 'separator', index: 30},
-      ...authorizedApps.map((app, idx) => {
+      ...authorizedApps.filter((a) => a.launcher !== false).map((app, idx) => {
         const translatedAppLabel = translateShell(
           locale,
           `app.${app.id}.label`,
