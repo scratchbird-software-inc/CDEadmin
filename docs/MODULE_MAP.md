@@ -47,3 +47,7 @@ A master coordinator for many Robin instances is a separate product; Robin is it
 ## Audiences
 
 Who each module is for, and the order of targeting, is in `docs/AUDIENCE_AND_TARGETS.md` (working list, 2026-12-03).
+
+## Alpha 0.4 work order
+
+The combined plan that joins the module specifications (shared foundations, order of work, risks, the release gate) is `docs/ALPHA04_WORK_ORDER.md` (draft for owner review, 2026-12-03).
