@@ -45,7 +45,22 @@ provider metadata/data adapters, authorization, persistence and native-operation
 execution; DDN owns diagram/dashboard rendering and visual editing. Do not build
 another ERD or dashboard editor in ScratchRobin.
 
-Owner direction, 2026-11-07: the DDN software is a proof of concept. ScratchRobin
+Owner direction, 2026-12-02 (replaces the 2026-11-07 paragraph below, which was
+given after a ScratchRobin agent pushed server-side ScratchRobin code into DDN):
+DDN is a family of file formats (DDN, DDNA, DDNN) with standalone, client-only
+proof-of-concept tools; the proof-of-concept rendering is the approved display
+behaviour. **Never push ScratchRobin code into DDN**: no server, host-side
+rendering, tiling, design-store, adapter or authorization code. Where ScratchRobin
+needs data the DDN format cannot hold, that is a format expansion: the DDN project
+adds it to DDN itself (format specification plus client proof-of-concept support),
+in general form, without ScratchRobin, SBsql or ScratchBird-specific names, rules
+or policies. ScratchRobin follows the format; it does not reshape it. Until an
+expansion is released in DDN, carry it as a reviewed consumer patch as described
+below, and retire the patch when DDN releases the equivalent. Report needed
+expansions to the owner; do not open DDN changes on ScratchRobin's behalf.
+
+Owner direction, 2026-11-07 (superseded by 2026-12-02 above where they differ):
+the DDN software is a proof of concept. ScratchRobin
 is the concern; what it needs from DDN is either a rewrite or an expansion of its
 own DDN capture, with nothing pushed back to the DDN repository. The projects that
 use DDN are open source, so the changes remain source-available there. Make such
@@ -123,6 +138,8 @@ Owner decisions, 2026-11-09:
   where the DDN dialect cannot hold all the data those tasks need. Expand
   the dialect to hold it, as part of ScratchRobin's own DDN capture (the
   consumer-patch rule above), rather than keeping task data outside DDN.
+  (2026-12-02: these gaps are now format expansions that the DDN project adds
+  to DDN itself; consumer patches carry them only until DDN releases them.)
   Known gaps so far: wireframe controls beyond the seven-control stencil
   (grid, dropdown, radio, tabs), control-to-data bindings, regions on an
   image, screen-to-screen navigation, dimensional (cube) elements, and
