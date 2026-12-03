@@ -162,6 +162,20 @@ Every row is **in Alpha 0.4** (HR-D2, HR-D3). The disposition says how Robin pro
 | HR-NAG-IMP-04 | Import and export of state retention | Optional |
 | HR-NAG-IMP-05 | Distributed monitoring (several engines reporting to one) | Provided later through the master (HR-D7) |
 
+### 5.9 Containment hierarchy (HR-ORG; owner, 2026-12-03)
+
+The Monitor Navigator is a tree because the estate is nested: a database with a locking problem is in a server, which is in a rack, in a point of presence, in a division of a company, owned by a larger organisation. One machine can also be monitored for many states and only one may be failing, so the person drills in from the top to the exact detail.
+
+| ID | Capability | Note |
+| --- | --- | --- |
+| HR-ORG-01 | A **containment hierarchy with user-defined levels** (for example organisation, division, site or point of presence, rack, server, service or database) | Levels and their names are the user's; a small estate can have two levels |
+| HR-ORG-02 | **Status rolls up:** every parent shows the worst status of everything below it, with counts (1 critical of 240) | Unknown and stale are shown as such and roll up as their own state |
+| HR-ORG-03 | **Drill in** from the top to the failing object and its detail; the tree can be filtered to problems | The default view opens to the problems |
+| HR-ORG-04 | Containment is **separate from Nagios host groups and parents,** which keep their own meaning (groups for notification and reports; parents for reachability) | A host may be in several groups and one place in the hierarchy |
+| HR-ORG-05 | The hierarchy can be **filled from the asset registry** (racks, sites, servers) and edited by hand | `PM-AST`; changes show as differences, never silently overwrite |
+| HR-ORG-06 | The same hierarchy drives the **landscape diagrams** and the user dashboard's Machines tile | `docs/DESIGN_PLANNING.md` |
+| HR-ORG-07 | Reports and notifications can be scoped to a point in the hierarchy ("everything in this site") | Availability and alert reports by level |
+
 ## 6. Database-aware services (HR-DB, HR-D11)
 
 Built-in service types on Robin's own drivers, tied to the host that carries the database and usable in any Nagios object (service, dependency, escalation, report):

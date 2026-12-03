@@ -1315,7 +1315,7 @@ when built; those marked **reuse** already exist.
 * The ID columns (A01 ... J14, FM01 ... FM54) are referenced by
   :doc:`bi_ui_specification` so every menu, TiB control and surface traces back
   to a donor function or an owner decision.
-* Mockups (``design_assets/bi/``) show the surfaces that carry the most
+* Mockups (``design_assets/analytics/``) show the surfaces that carry the most
   forms: library, question designer, chart settings, dashboard viewer and
   designer, model editor, filter configuration, alert and publish dialogs.
 

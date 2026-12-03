@@ -32,7 +32,7 @@ authorisation; a measure that cannot be taken says so and is **never shown as ze
 | --- | --- | --- |
 | **Open** | The user signs in, or chooses "User Dashboard" | A page in the shell among the other tabs; every control available that the user's permissions allow |
 | **Resting** | The user chooses "Rest on dashboard", or the idle timeout expires | The dashboard covers the entire application area (side menu, drawers, tab bar and menus are hidden). Tiles keep refreshing. Nothing can be edited |
-| **Locked** | The user locks the session, or the lock timeout expires | As Resting, and a password is needed to leave it. Tiles show only what their locked setting allows. Collectors and alert delivery continue |
+| **Locked** | The user locks the session, or the lock timeout expires | **Only the work area, filling the whole window** (owner, 2026-12-03): no menu, icon bar, module launcher, drawers or status line. Tiles show only what their locked setting allows, drawn larger to fill the space. **Any click or key press opens the unlock dialog** (user name and password). Collectors and alert delivery continue |
 | **Minimised** | The window is minimised | The tray or taskbar item shows the worst current status colour and an unread count; refresh slows to the minimised rate; alerts still raise notifications |
 
 Leaving Resting or Locked returns to the tabs the user had open. After a crash or a restart Robin comes back **Locked** on the dashboard, not to an empty window.

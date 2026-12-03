@@ -14,7 +14,7 @@ of the BI UI work. It specifies the BI module's menus, tabbed icon bar (TiB) tab
 drawers, sections, icons and functions, written in the vocabulary of
 :doc:`bi_ui_design_definition` (the Data Navigator definition) and traced to the normalised donor
 functions and forms in :doc:`bi_ui_donor_review`. Mockups of the main screens are in
-``design_assets/bi/index.html``.
+``design_assets/analytics/index.html``.
 
 It applies the recorded owner decisions for BI (``AGENTS.md``, 2026-11-08 and 2026-11-10): questions
 and dashboards are DDN designs kept in the local Firebird design store (``designs.fdb``) and Git with directed save points and the statuses
@@ -2036,7 +2036,7 @@ Storage and language (owner clarification, 2026-11-29)
 Every control above cites a donor function ID or a Data Navigator decision. A control with no reference is a defect.
 Verified 2026-12-02 by ``tools/generate_analytics_traceability.py`` against ``spec_data.py``: the surface, tab, group and control counts
 below are correct; the 54 forms are 51 assigned to surfaces plus FM52 to FM54 (Application Settings or deferred, now Analytics
-Settings). The new counts are generated into ``design_assets/bi/analytics_traceability.md``.
+Settings). The new counts are generated into ``design_assets/analytics/analytics_traceability.md``.
 Counts in this draft:
 
 * Surfaces: 7; TiB tabs: 18; groups: 68; controls: 213.

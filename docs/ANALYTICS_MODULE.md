@@ -487,7 +487,7 @@ New forms, numbered after FM54 (also read by the tool):
 | FM80 | Result policy | Display editor |
 | FM81 | Revision compare | Dashboard designer |
 
-The mockup kit (`docs/en_US/design_assets/bi/`, pages 01 to 23) gets new pages 24 to 32 for the Library over jobs, the query builder
+The mockup kit (`docs/en_US/design_assets/analytics/`, pages 01 to 23) gets new pages 24 to 32 for the Library over jobs, the query builder
 with CTE and window stages, the dashboard grid designer, Delivery, Share, Monitor and the generated tabbed-bar sheet (English and
 French).
 
@@ -574,7 +574,7 @@ decided in the stronger form shown. All fifteen are answered.
 | AD-10 | Health Reporter boundary | **Agreed.** Analytics keeps imported monitoring panels (static) and its own Monitor surface; live infrastructure monitoring is Health Reporter's |
 | AD-11 | Certified and Suspect marks | **Agreed.** Keep both as display marks, set by a manager |
 | AD-12 | Currencies and number formats | **Agreed.** Follow the user's locale and a wider currency list than USD, EUR, GBP, CAD |
-| AD-13 | Where the generated traceability tables live | **Agreed (recommendation).** A tool reads section 9 and prints the surface, tab, group, control, menu and form counts and the form-to-surface table into `docs/en_US/design_assets/bi/`; the numbers are never hand-edited, so they cannot drift from this specification |
+| AD-13 | Where the generated traceability tables live | **Agreed (recommendation).** A tool reads section 9 and prints the surface, tab, group, control, menu and form counts and the form-to-surface table into `docs/en_US/design_assets/analytics/`; the numbers are never hand-edited, so they cannot drift from this specification |
 | AD-14 | Canonical query model | **Agreed.** Extend the SQL Editor neutral model (`sqlmodel@2`); `sbsql@1` becomes read-only legacy |
 | AD-15 | When the legacy surfaces are retired | **Agreed.** Phase 7, after the conversion report shows no unconverted legacy content or after the owner accepts the losses |
 

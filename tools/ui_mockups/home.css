@@ -1,0 +1,55 @@
+/* Module Home pattern (UI_PATTERNS.md): standard bands, then the module's own tiles. */
+.home{overflow:auto;flex:1;padding:12px 16px 16px;display:flex;flex-direction:column;gap:16px}
+.band>h3{margin:0 0 8px;font:600 11px/1.2 "Inter","Segoe UI",Arial,sans-serif;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);display:flex;justify-content:space-between}
+.band>h3 span{font-weight:400;text-transform:none;letter-spacing:0}
+.strip2{display:flex;gap:10px;flex-wrap:wrap}
+.kpi{background:var(--hover);border:1px solid var(--line);border-radius:10px;padding:8px 14px;min-width:118px}
+.kpi b{font-size:22px;line-height:1.1;display:block}.kpi small{color:var(--muted)}
+.kpi.warn b{color:var(--warn)}.kpi.bad b{color:var(--danger)}.kpi.ok b{color:var(--ok)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+.tile{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--island);display:flex;flex-direction:column;gap:4px}
+.tile .t{font-weight:600;display:flex;gap:6px;align-items:center}.tile .s{color:var(--muted);font-size:12px}
+.tile.start{cursor:pointer}.tile.start:hover{border-color:var(--accent);background:var(--accent-soft)}
+.tile .ic{width:26px;height:26px;border-radius:7px;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;flex:none}
+.tile .ic svg{width:16px;height:16px}
+.list .li{display:flex;gap:9px;align-items:center;padding:6px 2px;border-bottom:1px solid var(--line)}
+.list .li:last-child{border-bottom:0}.list .li .w{margin-left:auto;color:var(--muted);font-size:12px;white-space:nowrap}
+.list .li .why{color:var(--muted);font-size:12px}
+.dot{width:9px;height:9px;border-radius:50%;display:inline-block;flex:none}
+.dot.ok{background:var(--ok)}.dot.warn{background:var(--warn)}.dot.bad{background:var(--danger)}.dot.unk{background:#94a3b8}
+.two-col{display:grid;grid-template-columns:1.2fr 1fr;gap:16px}
+.spark{height:26px;display:flex;align-items:flex-end;gap:2px}.spark i{width:5px;background:var(--accent);opacity:.55;border-radius:1px}
+.tag{font-size:11px;border:1px solid var(--line);border-radius:99px;padding:1px 8px;color:var(--muted)}
+.tag.ok{color:var(--ok);border-color:var(--ok)}.tag.warn{color:var(--warn);border-color:var(--warn)}.tag.bad{color:var(--danger);border-color:var(--danger)}
+.edit-home{margin-left:auto;font-size:12px;color:var(--accent)}
+
+.lib,.board{overflow:auto;flex:1;font-size:12.5px}
+.lfs{display:flex;flex-direction:column;padding:6px 6px;border-bottom:1px solid var(--line)}
+.lf{display:flex;justify-content:space-between;padding:5px 8px;border-radius:6px;cursor:default}.lf:hover{background:var(--thov)}.lf.on{background:var(--tsel);font-weight:600}
+.lf .ct,.bh .ct{color:var(--muted);font-weight:400}
+.lrs{padding:4px 6px}.lr{display:flex;gap:8px;align-items:center;padding:6px 6px;border-bottom:1px solid var(--line)}
+.lr .s{color:var(--muted);font-size:11.5px}.lr .w{margin-left:auto;color:var(--muted);font-size:11.5px;white-space:nowrap}
+.bg{padding:4px 6px}.bh{display:flex;justify-content:space-between;font-weight:600;font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);padding:6px 6px 3px}
+.br{display:flex;gap:8px;align-items:center;padding:5px 8px;border-radius:6px}.br:hover{background:var(--thov)}.br .w{margin-left:auto;color:var(--muted);font-size:11.5px}
+.mini{display:flex;gap:3px;height:10px;border-radius:5px;overflow:hidden}.mini i{display:block}.mini .a{background:var(--ok)}.mini .b{background:var(--warn)}.mini .c{background:var(--danger)}.mini .d{background:#94a3b8}
+.bar{height:8px;border-radius:4px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;background:var(--accent)}
+.locked-note{background:var(--accent-soft);border:1px solid var(--island-border);border-radius:10px;padding:8px 12px;display:flex;gap:10px;align-items:center}
+.modes{display:flex;gap:6px}.modes span{border:1px solid var(--line);border-radius:99px;padding:2px 10px;font-size:12px}.modes .on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.redact{letter-spacing:2px;color:var(--muted)}
+.rowgap{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.chain{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.chain .env{border:1px solid var(--line);border-radius:8px;padding:6px 10px;min-width:110px}.chain .env b{display:block}.chain .arr{color:var(--muted)}
+
+/* Locked: nothing but the work area, filling the window; any click opens the unlock dialog. */
+body.fs-body{padding:0;display:block;overflow:hidden;background:var(--island)}
+.fs{position:fixed;inset:0;background:var(--island);overflow:auto;padding:28px 40px;cursor:pointer}
+.fs .home{padding:0;margin:0 auto;gap:26px;zoom:1.35}
+.fs .hint{position:fixed;left:0;right:0;bottom:14px;text-align:center;color:var(--muted);font-size:12px;pointer-events:none}
+.fs .kpi b{font-size:30px}.fs .tile .t{font-size:15px}
+.unlock-back{position:fixed;inset:0;background:rgba(15,23,42,.45);display:none;align-items:center;justify-content:center;z-index:9}
+.unlock-back.show{display:flex}
+.unlock{background:var(--island);border:1px solid var(--island-border);border-radius:14px;padding:20px 22px;width:340px;box-shadow:0 18px 50px rgba(0,0,0,.35);cursor:default}
+.unlock h2{margin:0 0 4px;font-size:16px}.unlock .s{color:var(--muted);font-size:12.5px;margin-bottom:12px}
+.unlock .f{border:1px solid var(--island-border);border-radius:8px;padding:8px 10px;margin-bottom:10px;background:var(--drawer)}
+.unlock .f small{display:block;color:var(--muted);font-size:11px}
+.unlock .go{background:var(--accent);color:#fff;border-radius:8px;padding:8px 14px;text-align:center;font-weight:600}
+.unlock .alt{text-align:center;margin-top:10px;color:var(--accent);font-size:12.5px}

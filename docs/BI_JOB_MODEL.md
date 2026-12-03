@@ -1,7 +1,7 @@
 # BI jobs, connections, datasources and displays: approved specification
 
 Status: **APPROVED by the owner, 2026-12-01** (specification, plan and mockups). Implementation follows the phasing in
-section 13. Draft 3 applied the owner's answers to Q-A to Q-L and N1 to N12. It builds on the approved mockups (`docs/en_US/design_assets/bi/`) and the existing BI documents
+section 13. Draft 3 applied the owner's answers to Q-A to Q-L and N1 to N12. It builds on the approved mockups (`docs/en_US/design_assets/analytics/`) and the existing BI documents
 (`bi_ui_donor_review.rst`, `bi_ui_specification.rst`, `bi_ui_design_definition.rst`); it adds the job, connection,
 datasource and cache layers they do not cover. PostgreSQL Licence. Open questions are in section 15.
 
@@ -326,7 +326,7 @@ Original proposed order:
 | Q8 | The data movement and migration module is separate; BI manages only its cache |
 | Q9 | No per-job git override: a project keeps all its components together in one repository |
 | Q10 | DDN requests are written to a directory outside this repository and the DDN directories; the owner passes them to the DDN agents |
-| Q11 | New mockups drawn: `docs/en_US/design_assets/bi/15` to `23` (see section 16) |
+| Q11 | New mockups drawn: `docs/en_US/design_assets/analytics/15` to `23` (see section 16) |
 
 ## 15. Resolved and open questions
 
@@ -350,7 +350,7 @@ Resolved (owner, 2026-12-01, second round):
 | N9 | Writes to a cache that has a remote source are allowed only when it refreshes **by key**. Local edits are kept as an overlay merged on read, marked "locally edited", and survive refreshes; a full-replace refresh is refused while overlay edits exist. Cache-only datasources have no such limit |
 | N10 | A Metabase action that writes to the original database is imported **disabled**, with a loss-report line, and the user is offered a retarget to a cache-only datasource |
 | N11 | A job's own text is **single-language** in the alpha, with a `language` property on the job |
-| N12 | The mockup kit has a language switch: every page has an EN / FR chip and French copies in `design_assets/bi/fr/` (built by `build_fr.py` from `mockup_fr.py`) |
+| N12 | The mockup kit has a language switch: every page has an EN / FR chip and French copies in `design_assets/analytics/fr/` (built by `build_fr.py` from `mockup_fr.py`) |
 
 Open: none. Remaining before approval is your review of the mockups in both languages (section 16), then the fixtures
 plan below.
@@ -373,7 +373,7 @@ labels about 30 percent longer than English; keep fixed-width columns for status
 
 ## 16. Mockups
 
-Drawn in the approved kit, `docs/en_US/design_assets/bi/` (open `index.html`; rebuild with `build_job_mockups.py`):
+Drawn in the approved kit, `docs/en_US/design_assets/analytics/` (open `index.html`; rebuild with `build_job_mockups.py`):
 
 | Page | Shows |
 | --- | --- |

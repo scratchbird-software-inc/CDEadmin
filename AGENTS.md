@@ -425,7 +425,7 @@ Owner decisions, 2026-11-10 (BI questions and dashboards):
 ## BI jobs, datasources and displays (owner direction, approved 2026-12-01)
 
 The owning specification is `docs/BI_JOB_MODEL.md` (approved), with the mockups in
-`docs/en_US/design_assets/bi/` (pages 01 to 23, English and French) and the donor review and screen specifications
+`docs/en_US/design_assets/analytics/` (pages 01 to 23, English and French) and the donor review and screen specifications
 `docs/en_US/bi_ui_*.rst`. This supersedes the earlier BI decisions that conflict with it: questions and dashboards are
 no longer separate designs; everything is in a **job**. Read the specification before changing BI. Summary:
 

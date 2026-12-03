@@ -9,7 +9,7 @@ the Data Navigator module is built and looks today, so the BI module can be
 specified in the same language. It is the "b" step of the BI UI work; the donor
 review (:doc:`bi_ui_donor_review`), the BI specification
 (:doc:`bi_ui_specification`) and the mockups
-(``design_assets/bi/index.html``) build on it.
+(``design_assets/analytics/index.html``) build on it.
 
 Sources, all in this repository: :doc:`data_navigator_surfaces` (DN-01 to DN-24),
 :doc:`project_shell_behaviour`, :doc:`compact_forms`, :doc:`ui_unified_design`,

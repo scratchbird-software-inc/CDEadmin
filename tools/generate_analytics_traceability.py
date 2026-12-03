@@ -2,11 +2,11 @@
 """Generate the Analytics traceability tables from the specification (docs/ANALYTICS_MODULE.md, decision AD-13).
 
 Reads section 9.2 (surfaces, tabs, groups, controls) and 9.3 (new forms) of the specification, and the earlier specification's
-structured data (docs/en_US/design_assets/bi/spec_data.py).  It first *verifies* the counts the earlier specification claimed
+structured data (docs/en_US/design_assets/analytics/spec_data.py).  It first *verifies* the counts the earlier specification claimed
 (7 surfaces, 18 tabs, 68 groups, 213 controls, 54 forms), then writes:
 
-    docs/en_US/design_assets/bi/analytics_traceability.md      counts, surface table, form-to-surface table
-    docs/en_US/design_assets/bi/32-analytics-tib-sheet.html    every tab, group and control of the new surfaces
+    docs/en_US/design_assets/analytics/analytics_traceability.md      counts, surface table, form-to-surface table
+    docs/en_US/design_assets/analytics/32-analytics-tib-sheet.html    every tab, group and control of the new surfaces
 
     python3 tools/generate_analytics_traceability.py            write both files
     python3 tools/generate_analytics_traceability.py --check    exit 1 when the files are not what the specification generates
@@ -21,7 +21,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 SPEC = ROOT / 'docs/ANALYTICS_MODULE.md'
-KIT = ROOT / 'docs/en_US/design_assets/bi'
+KIT = ROOT / 'docs/en_US/design_assets/analytics'
 OUT_MD = KIT / 'analytics_traceability.md'
 OUT_HTML = KIT / '32-analytics-tib-sheet.html'
 OLD_CLAIMED = {'surfaces': 7, 'tabs': 18, 'groups': 68, 'controls': 213, 'forms': 54}
