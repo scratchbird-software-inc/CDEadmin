@@ -9,6 +9,16 @@ import {
 } from 'sources/cdeadmin_ui/modules/data_contract';
 import usePreferences from '../../../pgadmin/preferences/static/js/store';
 
+jest.mock('sources/cdeadmin_ui/primitives/StructuredField', () => {
+  const React = require('react');
+  // The real editor has its own spec; here the screen is checked for what it sends,
+  // so the editor is a plain text box carrying the JSON.
+  const StructuredField = ({label, value, onChange}) => React.createElement('textarea',
+    {'aria-label': label, value: value ?? '', onChange});
+  return {StructuredField, default: StructuredField};
+});
+
+
 const resourceRef = {schema: 'cdeadmin.resource-ref.v1', provider: 'mongodb',
   canonical: 'cde-resource://mongodb/local/database/sales/collection/orders'};
 const element = {id: 'orders', name: 'Orders', logicalType: 'document', parentId: null,
@@ -220,7 +230,7 @@ describe('ContractWorkspace', () => {
   it('imports and exports version-declared ODCS without using the canonical preview as source', async () => {
     const onExport = jest.fn(); const {executeCommand} = mount('contract_editor', {}, {onExport});
     const source = {apiVersion: 'v3.1', kind: 'DataContract', name: 'Events', version: '7'};
-    fireEvent.change(screen.getByLabelText('ODCS source JSON'),
+    fireEvent.change(screen.getByLabelText('ODCS source'),
       {target: {value: JSON.stringify(source)}});
     expect(screen.getByLabelText('Canonical contract preview')).toHaveAttribute('readonly');
     fireEvent.click(screen.getByRole('button', {name: 'Import ODCS source'}));

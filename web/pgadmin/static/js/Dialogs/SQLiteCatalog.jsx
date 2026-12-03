@@ -11,6 +11,7 @@ import SQLiteColumnDesign from './SQLiteColumnDesign';
 import {compactFormSx} from '../cdeadmin_ui/foundations/compactFormLayout';
 import {NumberField, Stack} from '../cdeadmin_ui';
 import StructuredPayloadCard, {KeyValueJsonEditor} from '../cdeadmin_ui/modules/StructuredPayloadCard';
+import {StructuredField} from 'sources/cdeadmin_ui/primitives/StructuredField';
 
 function parseFtsObject(text) {
   try {
@@ -296,7 +297,7 @@ export default function SQLiteCatalog({post, databaseTargetId, resourceId}) {
             <TextField size="small" label="Rank function" disabled={busy || includeSystem || !parsedFts} value={parsedFts?.rank ?? ''} onChange={e => updateFtsField({rank: e.target.value || undefined})} sx={{minWidth: 180}} />
           </Stack>
           <KeyValueJsonEditor title="FTS parameters" disabled={busy || includeSystem} valueJson={ftsSettings} onChangeJson={setFtsSettings} />
-          <TextField multiline minRows={2} fullWidth label="Native FTS settings (JSON)" value={ftsSettings}
+          <StructuredField multiline minRows={2} fullWidth label="Native FTS settings" value={ftsSettings}
             disabled={busy || includeSystem} onChange={event => setFtsSettings(event.target.value)}
             helperText="FTS5: automerge, usermerge, crisismerge, deletemerge, pgsz, hashsize, rank, secure-delete, insttoken. FTS3/4: automerge. Values are checked and normalized by SQLite." />
         </Stack>

@@ -3,6 +3,16 @@ import {fireEvent, render, screen, waitFor} from '@testing-library/react';
 import SQLiteCatalog from 'sources/Dialogs/SQLiteCatalog';
 import {withTheme} from '../fake_theme';
 
+jest.mock('sources/cdeadmin_ui/primitives/StructuredField', () => {
+  const React = require('react');
+  // The real editor has its own spec; here the screen is checked for what it sends,
+  // so the editor is a plain text box carrying the JSON.
+  const StructuredField = ({label, value, onChange}) => React.createElement('textarea',
+    {'aria-label': label, value: value ?? '', onChange});
+  return {StructuredField, default: StructuredField};
+});
+
+
 jest.mock('sources/cdeadmin_ui/integrations/ddn', () => ({
   DDNViewerSurface: () => <div>SQLite DDN viewer</div>,
 }));
@@ -106,7 +116,7 @@ it('generates an FTS settings design for native preview and existing review cont
   render(<Component post={post} databaseTargetId="file" />);
   fireEvent.click(screen.getByRole('button', {name: 'Capture metadata'})); await screen.findByText('SQLite DDN viewer');
   fireEvent.click(screen.getByText('Native FTS configuration'));
-  fireEvent.change(screen.getByRole('textbox', {name: 'Native FTS settings (JSON)'}), {target: {value: '{"automerge":"8","rank":"bm25(2.0)"}'}});
+  fireEvent.change(screen.getByRole('textbox', {name: 'Native FTS settings'}), {target: {value: '{"automerge":"8","rank":"bm25(2.0)"}'}});
   fireEvent.click(screen.getByRole('button', {name: 'Generate FTS settings design'}));
   await waitFor(() => expect(screen.getByRole('button', {name: 'Preview native changes'})).toBeEnabled());
   expect(post).toHaveBeenLastCalledWith({action: 'sqlite_fts_configuration_design', request: {

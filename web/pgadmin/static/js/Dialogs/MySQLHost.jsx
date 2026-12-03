@@ -6,6 +6,7 @@ import UnifiedDataGrid from '../cdeadmin_ui/data/UnifiedDataGrid';
 import GridNavigation from '../cdeadmin_ui/data/GridNavigation';
 import {NumberField, Select as SrSelect, Stack} from '../cdeadmin_ui';
 import StructuredPayloadCard from '../cdeadmin_ui/modules/StructuredPayloadCard';
+import {StructuredField} from 'sources/cdeadmin_ui/primitives/StructuredField';
 
 const UPGRADE_SCHEMES=[
   {value:'mysql',label:'Classic MySQL (mysql)'},
@@ -149,7 +150,7 @@ export default function MySQLHost({post}) {
             <Box component="details">
               <summary style={{cursor:'pointer',fontSize:12,opacity:0.8}}>Advanced JSON overrides</summary>
               <Box sx={{mt:1}}>
-                <TextField multiline minRows={2} fullWidth label="Native upgrade-check connection JSON (no passwords)" helperText="Use a direct local socket or loopback connection on this SSH host. Native TLS file paths refer to that host." value={upgradeCheckConnection} onChange={change(setUpgradeCheckConnection)} />
+                <StructuredField multiline minRows={2} fullWidth label="Native upgrade-check connection (no passwords)" helperText="Use a direct local socket or loopback connection on this SSH host. Native TLS file paths refer to that host." value={upgradeCheckConnection} onChange={change(setUpgradeCheckConnection)} />
               </Box>
             </Box>
           </Stack>

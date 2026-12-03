@@ -2,6 +2,16 @@ import {fireEvent,render,screen,waitFor} from '@testing-library/react';
 import PostgresqlReplicationTemporarySlots from 'sources/Dialogs/PostgresqlReplicationTemporarySlots';
 import {withTheme} from '../fake_theme';
 import {startBrowserFileDownload} from 'sources/Dialogs/browserFileDownload';
+
+jest.mock('sources/cdeadmin_ui/primitives/StructuredField', () => {
+  const React = require('react');
+  // The real editor has its own spec; here the screen is checked for what it sends,
+  // so the editor is a plain text box carrying the JSON.
+  const StructuredField = ({label, value, onChange}) => React.createElement('textarea',
+    {'aria-label': label, value: value ?? '', onChange});
+  return {StructuredField, default: StructuredField};
+});
+
 jest.mock('sources/Dialogs/browserFileDownload',() => ({startBrowserFileDownload:jest.fn(() => jest.fn())}));
 
 const Component=withTheme(PostgresqlReplicationTemporarySlots);
@@ -93,7 +103,7 @@ it('reviews native stream feedback explicitly and keeps capture preview and deli
   fireEvent.change(screen.getByLabelText('Exact retained replication slot'),{target:{value:'sr_stream'}});
   expect(screen.getByLabelText('Acknowledge fsynced output to the native slot')).not.toBeChecked();
   fireEvent.click(screen.getByLabelText('Acknowledge fsynced output to the native slot'));
-  fireEvent.change(screen.getByLabelText('Native logical stream plugin options (JSON)'),{target:{value:'[{"name":"include-xids","value":"0"}]'}});
+  fireEvent.change(screen.getByLabelText('Native logical stream plugin options'),{target:{value:'[{"name":"include-xids","value":"0"}]'}});
   fireEvent.click(screen.getByRole('button',{name:'Review retained replication command'}));
   await screen.findByRole('button',{name:'Run reviewed replication command'},{timeout:15000});
   expect(post).toHaveBeenCalledWith({action:'postgresql_replication_temporary_command_review',request:{database_target_id:target,resource_id:'resource',operation:'logical_stream',options:{slot:'sr_stream',timeout_seconds:30,invalidate_snapshot:false,start_lsn:'0/0',max_messages:100,max_capture_bytes:16777216,max_duration_seconds:5,acknowledge_flush:true,plugin_options:[{name:'include-xids',value:'0'}]}}});
@@ -146,7 +156,7 @@ it('uses the original snapshot catalog, native COPY options and an explicit tran
   choose('Retained replication command','snapshot_inspect');
   choose('Original snapshot relation','7');await run();
   choose('Retained replication command','snapshot_copy');choose('Original snapshot COPY format','csv');
-  fireEvent.change(screen.getByLabelText('Native snapshot COPY TO options (JSON)'),{target:{value:'{"header":true,"force_quote":"all"}'}});
+  fireEvent.change(screen.getByLabelText('Native snapshot COPY TO options'),{target:{value:'{"header":true,"force_quote":"all"}'}});
   await run();
   expect(post).toHaveBeenCalledWith({action:'postgresql_replication_temporary_command_review',request:{database_target_id:target,resource_id:'resource',operation:'snapshot_copy',options:{timeout_seconds:30,invalidate_snapshot:false,relation_oid:'7',include_descendants:true,format:'csv',copy_options:{header:true,force_quote:'all'}}}});
   fireEvent.click(screen.getByRole('button',{name:'Preview original snapshot COPY bytes'}));

@@ -2,6 +2,16 @@ import {fireEvent,render,screen,waitFor} from '@testing-library/react';
 import MySQLSandboxes from 'sources/Dialogs/MySQLSandboxes';
 import {withTheme} from '../fake_theme';
 
+jest.mock('sources/cdeadmin_ui/primitives/StructuredField', () => {
+  const React = require('react');
+  // The real editor has its own spec; here the screen is checked for what it sends,
+  // so the editor is a plain text box carrying the JSON.
+  const StructuredField = ({label, value, onChange}) => React.createElement('textarea',
+    {'aria-label': label, value: value ?? '', onChange});
+  return {StructuredField, default: StructuredField};
+});
+
+
 const Component=withTheme(MySQLSandboxes);
 const catalog={version:'9.7.0',methods:{deploy:'deploy_sandbox_instance',stop:'stop_sandbox_instance',delete:'delete_sandbox_instance'},
   sandbox_directories:['/host/sandboxes'],deploy_options:['portx','mysqldOptions'],execution_scope:'ScratchRobin application execution host'};
@@ -11,7 +21,7 @@ it('reviews offline execution-host options and supplies the password only at exp
     {...review,state:'operation_returned',native_operation_outcome:'returned'}));
   render(<Component post={post} />);
   fireEvent.click(screen.getByRole('button',{name:'Load native sandbox capabilities'}));await screen.findByLabelText('Native sandbox method');
-  fireEvent.change(screen.getByLabelText('Native sandbox deployment options (JSON object)'),{target:{value:'{"portx":33101,"mysqldOptions":["max_connections=47"]}'}});
+  fireEvent.change(screen.getByLabelText('Native sandbox deployment options'),{target:{value:'{"portx":33101,"mysqldOptions":["max_connections=47"]}'}});
   fireEvent.click(screen.getByRole('button',{name:'Review native sandbox operation'}));await screen.findByLabelText('Native sandbox review');
   expect(post).toHaveBeenLastCalledWith({action:'mysql_sandbox_review',request:{options:{operation:'deploy',port:3310,
     sandbox_directory:'/host/sandboxes',native_options:{portx:33101,mysqldOptions:['max_connections=47']},timeout_seconds:300}}});

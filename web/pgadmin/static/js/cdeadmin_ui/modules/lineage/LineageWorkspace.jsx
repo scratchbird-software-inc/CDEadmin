@@ -18,6 +18,7 @@ import DataGrid from '../../data/PagedDataGrid';
 import GraphSurface from '../../visualization/GraphSurface';
 import StructuredPayloadCard from '../StructuredPayloadCard';
 import {LINEAGE_EDGE_TYPES} from './contracts';
+import {StructuredField} from '../../primitives/StructuredField';
 
 export const LINEAGE_SURFACES = Object.freeze([
   {id: 'lineage_explorer', title: 'Lineage Explorer'},
@@ -276,7 +277,7 @@ function IngestionStatus({session, invoke, onExport, service}) {
     <Box component="section" aria-label="OpenLineage interoperability"
       sx={{p: 1, borderTop: '1px solid', borderColor: 'divider'}}>
       {source.trim() && <Box sx={{mb: 1}}><StructuredPayloadCard compact title="Staged OpenLineage payload" value={source} showRawDisclosure={false} /></Box>}
-      <TextArea fullWidth rows={4} label="OpenLineage RunEvent JSON" value={source}
+      <StructuredField fullWidth rows={4} label="OpenLineage RunEvent" value={source}
         onChange={(event) => setSource(event.target.value)} />
       <Box sx={{display: 'flex', gap: 1, mt: 1}}>
         <Button disabled={!source.trim()} onClick={importEvents}>Import OpenLineage</Button>

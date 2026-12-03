@@ -10,6 +10,7 @@ import FirebirdERD from './FirebirdERD';
 import {compactFormSx} from '../cdeadmin_ui/foundations/compactFormLayout';
 import {Stack} from '../cdeadmin_ui';
 import StructuredPayloadCard, {KeyValueJsonEditor} from '../cdeadmin_ui/modules/StructuredPayloadCard';
+import {StructuredField} from 'sources/cdeadmin_ui/primitives/StructuredField';
 
 export default function DuckDBCatalog({post, databaseTargetId}) {
   const [result, setResult] = useState(null), [comparison, setComparison] = useState(null);
@@ -241,18 +242,18 @@ export default function DuckDBCatalog({post, databaseTargetId}) {
                 valueJson={addedColumnFillsJson} onChangeJson={setAddedColumnFillsJson} />
             </Stack>
           </Box>
-          <TextField size="small" label="Column renames JSON" value={columnRenamesJson} disabled={busy} sx={{minWidth: 220}}
+          <StructuredField size="small" label="Column renames" value={columnRenamesJson} disabled={busy} sx={{minWidth: 220}}
             onChange={event => setColumnRenamesJson(event.target.value)} />
-          <TextField size="small" label="Column conversions JSON" value={columnConversionsJson} disabled={busy} sx={{minWidth: 240}}
+          <StructuredField size="small" label="Column conversions" value={columnConversionsJson} disabled={busy} sx={{minWidth: 240}}
             onChange={event => setColumnConversionsJson(event.target.value)} />
-          <TextField size="small" label="Added column fills JSON" value={addedColumnFillsJson} disabled={busy} sx={{minWidth: 220}}
+          <StructuredField size="small" label="Added column fills" value={addedColumnFillsJson} disabled={busy} sx={{minWidth: 220}}
             onChange={event => setAddedColumnFillsJson(event.target.value)} />
         </> : <>
           <FormControlLabel label="Acknowledge macro metadata reset" control={<Checkbox checked={metadataResetAck} disabled={busy}
             onChange={event => setMetadataResetAck(event.target.checked)} />} />
           <FormControlLabel label="Confirm complete overload signature set" control={<Checkbox checked={completeSigConfirmed} disabled={busy}
             onChange={event => setCompleteSigConfirmed(event.target.checked)} />} />
-          <TextField size="small" label="Macro overload updates JSON" value={macroOverloadUpdatesJson} disabled={busy} sx={{minWidth: 320}}
+          <StructuredField size="small" label="Macro overload updates" value={macroOverloadUpdatesJson} disabled={busy} sx={{minWidth: 320}}
             onChange={event => setMacroOverloadUpdatesJson(event.target.value)} />
         </>}
         <Button disabled={busy || !preserveTargetId.trim()} onClick={stagePreservationSpec}>Stage preservation override</Button>

@@ -3,6 +3,7 @@ import PropTypes from 'prop-types';
 import {Alert,Box,Button,Checkbox,FormControlLabel,MenuItem,TextField} from '@mui/material';
 import FormReference from '../cdeadmin_ui/navigation/FormReference';
 import {startBrowserFileDownload} from './browserFileDownload';
+import {StructuredField} from 'sources/cdeadmin_ui/primitives/StructuredField';
 
 const active=state => ['dispatching','active','cancel_requested'].includes(state);
 const pending=state => ['queued_review','reviewing','queued_catalog','querying','queued_execute','active'].includes(state);
@@ -175,13 +176,13 @@ export default function PostgresqlReplicationTemporarySlots({post,endpointUrl}) 
         {operation==='snapshot_copy' && <>
           <FormControlLabel label="Include native relation descendants" control={<Checkbox checked={options.include_descendants} disabled={blocked} onChange={event => edit('include_descendants',event.target.checked)} />} />
           <TextField select size="small" label="Original snapshot COPY format" value={options.format} disabled={blocked} onChange={event => edit('format',event.target.value)}>{['binary','text','csv'].map(value => <MenuItem key={value} value={value}>{value}</MenuItem>)}</TextField>
-          <TextField size="small" multiline label="Native snapshot COPY TO options (JSON)" value={copyOptions} disabled={blocked} onChange={event => {setCopyOptions(event.target.value);setCommand(current => current?.state==='reviewed' ? null : current);setConfirmed(false);}} />
+          <StructuredField size="small" multiline label="Native snapshot COPY TO options" value={copyOptions} disabled={blocked} onChange={event => {setCopyOptions(event.target.value);setCommand(current => current?.state==='reviewed' ? null : current);setConfirmed(false);}} />
         </>}
         {operation==='logical_stream' && <>
           <Alert severity="warning">Captures exact native XLogData frames on this original backend. A capture bound can split transactions. Optional flush feedback can advance the slot only to fsynced data-start positions; server WAL-end hints and application apply positions are not acknowledged. Cancellation or a native error ends this backend. Unknown streams never replay.</Alert>
           <TextField size="small" label="Retained stream starting LSN" value={options.start_lsn} disabled={blocked} onChange={event => edit('start_lsn',event.target.value)} />
           {Object.entries({max_messages:'Retained stream maximum messages',max_capture_bytes:'Retained stream maximum artifact bytes',max_duration_seconds:'Retained stream capture seconds'}).map(([key,label]) => <TextField key={key} size="small" type="number" label={label} value={options[key] ?? ''} disabled={blocked} onChange={event => edit(key,event.target.value==='' ? null : Number(event.target.value))} />)}
-          <TextField size="small" multiline label="Native logical stream plugin options (JSON)" value={pluginOptions} disabled={blocked} onChange={event => {setPluginOptions(event.target.value);setCommand(current => current?.state==='reviewed' ? null : current);setConfirmed(false);}} />
+          <StructuredField size="small" multiline label="Native logical stream plugin options" value={pluginOptions} disabled={blocked} onChange={event => {setPluginOptions(event.target.value);setCommand(current => current?.state==='reviewed' ? null : current);setConfirmed(false);}} />
           <FormControlLabel label="Acknowledge fsynced output to the native slot" control={<Checkbox checked={options.acknowledge_flush} disabled={blocked} onChange={event => edit('acknowledge_flush',event.target.checked)} />} />
         </>}
         <FormControlLabel label="Allow invalidation of the current exported snapshot" control={<Checkbox checked={options.invalidate_snapshot} disabled={blocked} onChange={event => edit('invalidate_snapshot',event.target.checked)} />} />

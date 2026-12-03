@@ -74,8 +74,7 @@ function blank(kind) {
 function parse(text, shape) {
   try {
     if(String(text ?? '').trim()) {
-      const value = JSON.parse(text);
-      if(value && typeof value === 'object') return fromJson(value);
+      return fromJson(JSON.parse(text));
     }
   } catch {
     // An unreadable value starts again from empty rather than showing broken text.
@@ -136,7 +135,7 @@ function Node({node, onChange, disabled, depth}) {
           items: node.items.filter((other) => other.id !== item.id)})}>Remove</Button>
       </div>)}
       <Button disabled={disabled} onClick={() => onChange({...node,
-        items: [...node.items, blank(node.itemKind || 'group')]})}>Add item</Button>
+        items: [...node.items, blank('group')]})}>Add item</Button>
     </div>;
   }
   let control = null;
@@ -178,7 +177,8 @@ export function StructuredField({label, value, onChange, shape = 'group', disabl
   const commit = (next) => {
     setTree(next);
     const json = toJson(next);
-    const empty = Array.isArray(json) ? json.length === 0 : Object.keys(json).length === 0;
+    const empty = json && typeof json === 'object' &&
+      (Array.isArray(json) ? json.length === 0 : Object.keys(json).length === 0);
     const text = blankWhenEmpty && empty ? '' : JSON.stringify(json);
     lastEmitted.current = text;
     onChange({target: {value: text}});

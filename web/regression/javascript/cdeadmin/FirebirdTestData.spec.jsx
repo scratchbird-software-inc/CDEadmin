@@ -3,6 +3,16 @@ import {generatorTable, materializeTestData, parseRecipe, parseRecipeJSON, stage
 import FirebirdTestData from 'sources/Dialogs/FirebirdTestData';
 import {withTheme} from '../fake_theme';
 
+jest.mock('sources/cdeadmin_ui/primitives/StructuredField', () => {
+  const React = require('react');
+  // The real editor has its own spec; here the screen is checked for what it sends,
+  // so the editor is a plain text box carrying the JSON.
+  const StructuredField = ({label, value, onChange}) => React.createElement('textarea',
+    {'aria-label': label, value: value ?? '', onChange});
+  return {StructuredField, default: StructuredField};
+});
+
+
 const resource = name => ({resource_kind: 'table', resource_id: 'table:' + name, display_name: name, display_path: [name], native: {constraints: []}});
 const catalog = (name, foreignKeys=[]) => ({resource: resource(name), columns: [{name: 'ID', input_kind: 'integer', insertable: true}, {name: 'REF', input_kind: 'integer', insertable: true}],
   rows: [{values: {ID: '7', REF: '8'}}, {values: {ID: '9', REF: '10'}}], foreignKeys});
@@ -115,9 +125,9 @@ describe('Firebird generator dispatch and native transaction controls', () => {
     render(<Component resources={[resource('T')]} post={post} databaseTargetId="db" languageProfile="firebird-sql" />);
     fireEvent.click(screen.getByLabelText('T'));
     fireEvent.click(screen.getByRole('button', {name: 'Load table columns and existing samples'}));
-    await waitFor(() => expect(screen.getByLabelText('Test-data recipe JSON').value).toContain('scratchrobin.firebird.test-data'));
+    await waitFor(() => expect(screen.getByLabelText('Test-data recipe').value).toContain('scratchrobin.firebird.test-data'));
     expect(post.mock.calls.filter(([request]) => request.action === 'transaction_action').map(([request]) => request.transaction_action)).toEqual(['rollback']);
-    fireEvent.change(screen.getByLabelText('Test-data recipe JSON'), {target: {value: JSON.stringify(recipe([{table: 'T', count: 2, columns: {ID: sequence}}]))}});
+    fireEvent.change(screen.getByLabelText('Test-data recipe'), {target: {value: JSON.stringify(recipe([{table: 'T', count: 2, columns: {ID: sequence}}]))}});
     fireEvent.click(screen.getByRole('button', {name: 'Preview generated rows'}));
     expect(screen.getByRole('button', {name: 'Stage generated rows'})).toBeDisabled();
     fireEvent.click(screen.getByLabelText('I authorize staging these generated rows in this database'));

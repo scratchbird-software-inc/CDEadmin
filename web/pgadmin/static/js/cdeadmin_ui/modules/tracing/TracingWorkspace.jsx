@@ -274,13 +274,11 @@ function IngestionSampling({session, invoke, currentUser}) {
         {key: 'counts', name: 'Accepted / dropped / rejected / redacted'}]} />
     <Box component="fieldset"><legend>Trace source configuration</legend>
       <KeyValueJsonEditor title="Source parameters" valueJson={sourceText} onChangeJson={setSourceText} />
-      <TextArea label="Source JSON" value={sourceText} onChange={(event) => setSourceText(event.target.value)} />
       <Button disabled={!authoredEdit(session, currentUser, 'trace.configure_source')}
         onClick={() => call('trace.source.configure', sourceText)}>Validate and save source</Button>
     </Box>
     <Box component="fieldset"><legend>Sampling and sensitivity policy</legend>
       <KeyValueJsonEditor title="Sampling policy parameters" valueJson={policyText} onChangeJson={setPolicyText} />
-      <TextArea label="Sampling policy JSON" value={policyText} onChange={(event) => setPolicyText(event.target.value)} />
       <Button disabled={!authoredEdit(session, currentUser, 'trace.admin')}
         onClick={() => call('trace.sampling.update', policyText)}>Validate and save policy</Button>
     </Box>

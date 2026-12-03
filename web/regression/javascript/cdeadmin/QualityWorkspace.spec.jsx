@@ -8,6 +8,16 @@ import {QualityNavigator, QualityWorkspace, qualityInspector}
   from 'sources/cdeadmin_ui/modules/quality';
 import usePreferences from '../../../pgadmin/preferences/static/js/store';
 
+jest.mock('sources/cdeadmin_ui/primitives/StructuredField', () => {
+  const React = require('react');
+  // The real editor has its own spec; here the screen is checked for what it sends,
+  // so the editor is a plain text box carrying the JSON.
+  const StructuredField = ({label, value, onChange}) => React.createElement('textarea',
+    {'aria-label': label, value: value ?? '', onChange});
+  return {StructuredField, default: StructuredField};
+});
+
+
 const resourceRef = {schema: 'cdeadmin.resource-ref.v1', provider: 'firebird',
   canonical: 'cde-resource://firebird/local/table/orders'};
 const sampleRef = {schema: 'cdeadmin.external-ref.v1', id: 'sample:orders'};
@@ -110,7 +120,7 @@ describe('QualityWorkspace', () => {
     expect.any(Object));
     fireEvent.change(screen.getByLabelText('Selected rule name'),
       {target: {value: 'Order identifier present'}});
-    fireEvent.change(screen.getByLabelText('Rule parameters JSON'),
+    fireEvent.change(screen.getByLabelText('Rule parameters'),
       {target: {value: '{"column":"ORDER_ID"}'}});
     const consoleImplementation = console.error.getMockImplementation();
     console.error.mockImplementation(() => {});
@@ -145,13 +155,13 @@ describe('QualityWorkspace', () => {
     const {executeCommand} = mount('data_scope_slice_designer');
     fireEvent.change(screen.getByLabelText('Partition or slice identity'),
       {target: {value: 'FY2026'}});
-    fireEvent.change(screen.getByLabelText('Filter object JSON'),
+    fireEvent.change(screen.getByLabelText('Filter object'),
       {target: {value: '{"STATUS":"OPEN"}'}});
     fireEvent.click(screen.getByRole('button', {name: 'Apply current scope'}));
     expect(executeCommand).toHaveBeenCalledWith('quality.ruleset.create', {content:
       expect.objectContaining({defaultScope: expect.objectContaining({partition: 'FY2026',
         filter: {STATUS: 'OPEN'}})})}, expect.any(Object));
-    fireEvent.change(screen.getByLabelText('Filter object JSON'), {target: {value: '[1,2]'}});
+    fireEvent.change(screen.getByLabelText('Filter object'), {target: {value: '[1,2]'}});
     fireEvent.click(screen.getByRole('button', {name: 'Apply current scope'}));
     expect(screen.getByRole('alert')).toHaveTextContent('Filter must be a JSON object');
   });
@@ -201,10 +211,10 @@ describe('QualityWorkspace', () => {
     const resources = [{id: 'contract', label: 'Orders contract', type: 'data-contract',
       reference: contractRef}];
     const {executeCommand} = mount('schedule_actions', {}, {resources});
-    expect(screen.getByLabelText('Canonical schedule object JSON')).toHaveValue(
+    expect(screen.getByLabelText('Canonical schedule object')).toHaveValue(
       '{"cron":"0 2 * * *","timezone":"UTC"}');
     expect(screen.getByLabelText('Quality failure actions')).toBeVisible();
-    fireEvent.change(screen.getByLabelText('Canonical schedule object JSON'),
+    fireEvent.change(screen.getByLabelText('Canonical schedule object'),
       {target: {value: '{"cron":"0 3 * * *","timezone":"UTC"}'}});
     fireEvent.click(screen.getByRole('button', {name: 'Save schedule definition'}));
     expect(executeCommand).toHaveBeenCalledWith('quality.ruleset.create', {content:

@@ -6,6 +6,7 @@ import UnifiedDataGrid from '../cdeadmin_ui/data/UnifiedDataGrid';
 import GridNavigation from '../cdeadmin_ui/data/GridNavigation';
 import {NumberField, Stack} from '../cdeadmin_ui';
 import StructuredPayloadCard, {KeyValueJsonEditor} from '../cdeadmin_ui/modules/StructuredPayloadCard';
+import {StructuredField} from 'sources/cdeadmin_ui/primitives/StructuredField';
 
 function parseJsonObject(text) {
   try {
@@ -90,7 +91,7 @@ export default function MySQLSandboxes({post}) {
           <Box component="details">
             <summary style={{cursor:'pointer',fontSize:12,opacity:0.8}}>Advanced JSON overrides</summary>
             <Box sx={{mt:1}}>
-              <TextField fullWidth multiline minRows={4} label="Native sandbox deployment options (JSON object)" value={nativeOptions} disabled={busy}
+              <StructuredField fullWidth multiline minRows={4} label="Native sandbox deployment options" value={nativeOptions} disabled={busy}
                 helperText="Native mysqldOptions retains ordered option=value strings. portx defaults to ten times the classic port. Passwords are supplied separately at dispatch."
                 onChange={event=>{setNativeOptions(event.target.value);invalidate();}} />
             </Box>

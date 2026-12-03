@@ -4,6 +4,16 @@ import {Buffer} from 'buffer';
 import FirebirdDataImport from 'sources/Dialogs/FirebirdDataImport';
 import {withTheme} from '../fake_theme';
 
+jest.mock('sources/cdeadmin_ui/primitives/StructuredField', () => {
+  const React = require('react');
+  // The real editor has its own spec; here the screen is checked for what it sends,
+  // so the editor is a plain text box carrying the JSON.
+  const StructuredField = ({label, value, onChange}) => React.createElement('textarea',
+    {'aria-label': label, value: value ?? '', onChange});
+  return {StructuredField, default: StructuredField};
+});
+
+
 const preview = {source_sha256: 'file-digest', order: ['T'], counts: {T: 1},
   operations: [{table: 'T', row: 0, values: {ID: 42}, override_identity: true}],
   catalogs: {T: {resource: {resource_id: 'native-table', resource_kind: 'table', display_name: 'T'}}},
@@ -109,7 +119,7 @@ describe('Firebird data archive import', () => {
     const open = jest.fn();
     render(<Component post={post} generation="g" databaseTargetId="target" onOpenAllocation={open} />);
     await read();
-    fireEvent.change(screen.getByLabelText('Explicit row order (optional JSON)'), {target: {value: '[{"table":"T","row":0}]'}});
+    fireEvent.change(screen.getByLabelText('Explicit row order'), {target: {value: '[{"table":"T","row":0}]'}});
     fireEvent.click(screen.getByRole('button', {name: 'Preview data import'}));
     await screen.findByText(/preserve ID with OVERRIDING/);
     expect(post.mock.calls[0][0].request.row_order).toEqual([{table: 'T', row: 0}]);

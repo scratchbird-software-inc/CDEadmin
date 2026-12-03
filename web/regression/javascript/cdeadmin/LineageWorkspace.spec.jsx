@@ -9,6 +9,16 @@ import {
 } from 'sources/cdeadmin_ui/modules/lineage';
 import usePreferences from '../../../pgadmin/preferences/static/js/store';
 
+jest.mock('sources/cdeadmin_ui/primitives/StructuredField', () => {
+  const React = require('react');
+  // The real editor has its own spec; here the screen is checked for what it sends,
+  // so the editor is a plain text box carrying the JSON.
+  const StructuredField = ({label, value, onChange}) => React.createElement('textarea',
+    {'aria-label': label, value: value ?? '', onChange});
+  return {StructuredField, default: StructuredField};
+});
+
+
 const resourceRef = (id) => ({schema: 'cdeadmin.resource-ref.v1', provider: 'firebird',
   canonical: `cde-resource://firebird/local/%2F/table/${id}`});
 const evidence = {id: 'ev-one', origin: 'inferred', confidence: 0.6,
@@ -127,7 +137,7 @@ describe('LineageWorkspace', () => {
     expect(screen.getByText('firebird')).toBeVisible();
     const event = {eventType: 'COMPLETE', eventTime: '2026-09-11T12:00:00Z',
       run: {runId: 'run-one'}, job: {namespace: 'demo', name: 'copy'}};
-    fireEvent.change(screen.getByLabelText('OpenLineage RunEvent JSON'),
+    fireEvent.change(screen.getByLabelText('OpenLineage RunEvent'),
       {target: {value: JSON.stringify(event)}});
     fireEvent.click(screen.getByRole('button', {name: 'Import OpenLineage'}));
     expect(executeCommand).toHaveBeenCalledWith('lineage.import.openlineage',

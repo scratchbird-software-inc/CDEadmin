@@ -115,6 +115,7 @@ const FirebirdQueryPlan = lazySurface(() => import('./FirebirdQueryPlan'), 'Fire
 const FirebirdResultStream = lazySurface(() => import('./FirebirdResultStream'), 'FirebirdResultStream');
 const FirebirdRecoveryGroup = lazySurface(() => import('./FirebirdRecoveryGroup'), 'FirebirdRecoveryGroup');
 import {serverIdFromEndpointUrl} from '../cdeadmin_ui/modules/bi_jobs/queryIntent';
+import {StructuredField} from 'sources/cdeadmin_ui/primitives/StructuredField';
 const SqlBuilderDialog = lazySurface(() => import('../cdeadmin_ui/editors/SqlBuilderDialog'), 'SqlBuilderDialog');
 const DataEditSurface = lazySurface(() => import('../cdeadmin_ui/surfaces/DataEditSurface'), 'DataEditSurface');
 const SqlEditorSurface = lazySurface(() => import('../cdeadmin_ui/surfaces/SqlEditorSurface'), 'SqlEditorSurface');
@@ -2687,8 +2688,8 @@ function AnalyticDataBrowser({modelFamily, resources, post, setError,
     </Box>
     {['vector-analytic', 'search-analytic',
       'search-document-analytic'].includes(modelFamily) &&
-      <TextField fullWidth multiline
-        minRows={2} sx={{mt: 2}} label={gettext('Native filter (JSON)')}
+      <StructuredField fullWidth multiline
+        minRows={2} sx={{mt: 2}} label={gettext('Native filter')}
         value={filterSource}
         onChange={(event) => setFilterSource(event.target.value)} />}
     {containers.length === 0 && <Alert severity="info" sx={{mt: 2}}>
@@ -3492,7 +3493,7 @@ function DocumentDataGrid({catalog, resources, post, setError,
       {working && <CircularProgress size={24} />}
     </Box>
     <Box sx={{display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 240px), 1fr))', gap: 1, mt: 2}}>
-      <TextField multiline minRows={2} label={gettext('Filter builder (Extended JSON)')}
+      <StructuredField multiline minRows={2} label={gettext('Filter builder')}
         value={filterSource} onChange={(event) => setFilterSource(event.target.value)} />
       <TextField multiline minRows={2} label={gettext('Projection builder')}
         value={projectionSource} onChange={(event) => setProjectionSource(event.target.value)} />
@@ -3537,8 +3538,8 @@ function DocumentDataGrid({catalog, resources, post, setError,
     {diff && <Box component="pre" aria-label={gettext('Nested document diff')}
       sx={{mt: 2, maxHeight: 220, overflow: 'auto'}}>{JSON.stringify(diff, null, 2)}</Box>}
     {editMode && page && admitted('insert') && <Box sx={{mt: 2, display: 'flex', gap: 1}}>
-      <TextField fullWidth multiline minRows={4}
-        label={gettext('New document JSON')} value={newDocument}
+      <StructuredField fullWidth multiline minRows={4}
+        label={gettext('New document')} value={newDocument}
         disabled={working || Object.keys(edits).length > 0}
         onChange={(event) => setNewDocument(event.target.value)} />
       <Button disabled={working || Object.keys(edits).length > 0 || !newDocument.trim()}
@@ -3756,7 +3757,7 @@ function GraphDataStudio({catalog, resources, post, setError,
       <Box sx={{display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 220px), 24rem))', gap: 1, mt: 2}}>
         <TextField label={gettext('Labels (comma separated)')} disabled={working || Object.keys(edits).length > 0} value={labels}
           onChange={(event) => setLabels(event.target.value)} />
-        <TextField multiline minRows={3} label={gettext('Node properties JSON')} disabled={working || Object.keys(edits).length > 0}
+        <StructuredField multiline minRows={3} label={gettext('Node properties')} disabled={working || Object.keys(edits).length > 0}
           value={properties} onChange={(event) => setProperties(event.target.value)} />
         <Button disabled={working || Object.keys(edits).length > 0 || !target || !admitted(nodeDescriptor, 'insert')}
           onClick={insertNode}>{gettext('Create node')}</Button>
@@ -3794,7 +3795,7 @@ function GraphDataStudio({catalog, resources, post, setError,
           {entities.nodes.map((node) => <MenuItem key={node.element_id}
             value={node.element_id}>{node.element_id}</MenuItem>)}
         </TextField>
-        <TextField multiline minRows={3} label={gettext('Relationship properties JSON')} disabled={working || Object.keys(edits).length > 0}
+        <StructuredField multiline minRows={3} label={gettext('Relationship properties')} disabled={working || Object.keys(edits).length > 0}
           value={relationshipProperties}
           onChange={(event) => setRelationshipProperties(event.target.value)} />
         <Button disabled={working || Object.keys(edits).length > 0 || !target || !relationshipStart ||
@@ -6922,9 +6923,9 @@ export default function ProviderWorkspaceContent({
             helperText={activeLanguage?.parameter_hint ||
             gettext('Use a JSON object of parameter names and values.')}
             onChange={(event) => setParameterSource(event.target.value)} />
-          {languageProfile==='mysql-sql' && <TextField multiline minRows={2} maxRows={6}
+          {languageProfile==='mysql-sql' && <StructuredField multiline minRows={2} maxRows={6}
             value={mysqlAttributeSource} disabled={busy || scriptLocked || Boolean(occurrenceId)} sx={{mt:1}}
-            label={gettext('MySQL query attributes (JSON object)')}
+            label={gettext('MySQL query attributes')}
             helperText={gettext('Sent with each submitted query. Uses the exact-value encodings shown for query parameters.')}
             onChange={event=>setMySQLAttributeSource(event.target.value)} />}
           {languageProfile === 'firebird-sql' && <TextField select

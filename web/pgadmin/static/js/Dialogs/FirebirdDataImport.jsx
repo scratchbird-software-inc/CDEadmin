@@ -5,6 +5,7 @@ import {Alert, Box, Button, Checkbox, FormControlLabel, TextField} from '@mui/ma
 import FormReference from '../cdeadmin_ui/navigation/FormReference';
 import useFirebirdDataSession from './firebirdDataSession';
 import {stageTestData, firebirdTransactionIdle} from './firebirdTestDataHelpers';
+import {StructuredField} from 'sources/cdeadmin_ui/primitives/StructuredField';
 
 export default function FirebirdDataImport({post, generation, databaseTargetId, onCatalogRefresh, onOpenAllocation, disabled}) {
   const [allocations, setAllocations] = useState([]);
@@ -90,7 +91,7 @@ export default function FirebirdDataImport({post, generation, databaseTargetId, 
         disabled={disabled || busy || pending} onChange={load} />
     </Button>
     <span>{filename}</span>
-    <TextField label="Explicit row order (optional JSON)" multiline minRows={2} value={rowOrder}
+    <StructuredField label="Explicit row order" shape="list" multiline minRows={2} value={rowOrder}
       disabled={disabled || busy || pending} helperText={'Complete list, for example [{"table":"T","row":0}]. Rows are zero-based. Values and native constraints remain unchanged.'}
       onChange={event => {setRowOrder(event.target.value); setPreview(null); setConfirmed(false);}} />
     <Button disabled={disabled || busy || pending || !source || !generation} onClick={prepare}>Preview data import</Button>

@@ -23,6 +23,16 @@ import OperationDialog from 'sources/cdeadmin_ui/objects/OperationDialog';
 import FirebirdTestData from 'sources/Dialogs/FirebirdTestData';
 import {SchemaCompareWorkspace} from 'sources/cdeadmin_ui/modules/schema_compare';
 
+jest.mock('sources/cdeadmin_ui/primitives/StructuredField', () => {
+  const React = require('react');
+  // The real editor has its own spec; here the screen is checked for what it sends,
+  // so the editor is a plain text box carrying the JSON.
+  const StructuredField = ({label, value, onChange}) => React.createElement('textarea',
+    {'aria-label': label, value: value ?? '', onChange});
+  return {StructuredField, default: StructuredField};
+});
+
+
 describe('Firebird surfaced SQL, Data, Operation, Recipe & Schema Compare UX (FB-UI-08..FB-UI-16)', () => {
   it('FB-UI-08: renders native RDB$PROFILER report and MON$ attachment statistics in Metrics & Plan', () => {
     const ThemedView = withTheme(SqlProfilerAndStatsView);
@@ -236,7 +246,7 @@ describe('Firebird surfaced SQL, Data, Operation, Recipe & Schema Compare UX (FB
     );
     fireEvent.click(screen.getByRole('button', {name: 'Load server recipe'}));
     await waitFor(() =>
-      expect(screen.getByLabelText('Test-data recipe JSON').value).toContain('"seed": 7')
+      expect(screen.getByLabelText('Test-data recipe').value).toContain('"seed": 7')
     );
     fireEvent.click(screen.getByRole('button', {name: 'Save server recipe (v2)'}));
     await waitFor(() =>

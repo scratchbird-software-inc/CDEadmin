@@ -6,6 +6,7 @@ import UnifiedDataGrid from '../cdeadmin_ui/data/UnifiedDataGrid';
 import GridNavigation from '../cdeadmin_ui/data/GridNavigation';
 import {Stack} from '../cdeadmin_ui';
 import StructuredPayloadCard, {KeyValueJsonEditor} from '../cdeadmin_ui/modules/StructuredPayloadCard';
+import {StructuredField} from 'sources/cdeadmin_ui/primitives/StructuredField';
 
 function parseJsonArray(text) {
   try {
@@ -206,10 +207,10 @@ export default function MySQLTopologies({post:basePost}) {
         <Box component="details">
           <summary style={{cursor:'pointer',fontSize:12,opacity:0.8}}>Advanced JSON overrides</summary>
           <Stack gap={1} style={{marginTop:8}}>
-            <TextField fullWidth multiline minRows={4} label="Native topology arguments (JSON array)" value={argumentsText} disabled={busy}
+            <StructuredField fullWidth multiline minRows={4} label="Native topology arguments" shape="list" value={argumentsText} disabled={busy}
               helperText={'Native arguments: '+(operation?.arguments.join(', ') || 'none')+'. Optional arguments end in ?. Edit names for the selected native objects; integer digits are preserved.'}
               onChange={event=>{setArgumentsText(event.target.value);invalidate();if(operation?.account || operation?.bootstrap){setAccountPassword('');setAccountSecretReady(false);}}} />
-            <TextField fullWidth label="Native Cluster context options (JSON object)" value={contextOptions} disabled={busy || operation?.context!=='cluster'} onChange={event=>{setContextOptions(event.target.value);invalidate();}} />
+            <StructuredField fullWidth label="Native Cluster context options" value={contextOptions} disabled={busy || operation?.context!=='cluster'} onChange={event=>{setContextOptions(event.target.value);invalidate();}} />
           </Stack>
         </Box>
       </Stack>

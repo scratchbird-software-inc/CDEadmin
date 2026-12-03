@@ -14,6 +14,7 @@ import {Badge, Banner, ProgressBar, Skeleton} from '../../feedback/Indicators';
 import {EmptyState} from '../../feedback/EmptyState';
 import DataGrid from '../../data/PagedDataGrid';
 import StructuredPayloadCard, {KeyValueJsonEditor} from '../StructuredPayloadCard';
+import {StructuredField} from '../../primitives/StructuredField';
 
 export const ML_VECTOR_SURFACES = Object.freeze([
   {id: 'vector_explorer', title: 'Vector Explorer'}, {id: 'index_designer', title: 'Index Designer'},
@@ -136,7 +137,7 @@ function VectorSearchConsole({session, execute, currentUser}) {
       Explain</Button></Toolbar><TextArea label={mode === 'text' ? 'Query text' : 'Query vector JSON'}
       value={query} onChange={(event) => setQuery(event.target.value)} rows={3} />
     <Toolbar label="Vector search projection"><TextField label="Output fields (comma separated)" value={fields}
-      onChange={(event) => setFields(event.target.value)} /><TextField label="Filters JSON" value={filters}
+      onChange={(event) => setFields(event.target.value)} /><StructuredField label="Filters" value={filters}
       onChange={(event) => setFilters(event.target.value)} /></Toolbar>
     <Box sx={{px: 1, pb: 1}}><KeyValueJsonEditor title="Metadata filter predicates" valueJson={filters} onChangeJson={setFilters} /></Box>
     {error && <Banner status="error">{error}</Banner>}

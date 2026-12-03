@@ -21,6 +21,7 @@ import {
   QUALITY_ACTION_TYPES, QUALITY_SEVERITIES, QUALITY_SAMPLING_MODES,
   QUALITY_THRESHOLD_OPERATORS,
 } from './contracts';
+import {StructuredField} from '../../primitives/StructuredField';
 
 export const QUALITY_SURFACES = Object.freeze([
   {id: 'quality_overview', title: 'Quality Overview'},
@@ -175,9 +176,9 @@ function RuleDetailEditor({rule, session, invoke}) {
       onChange={(ratio) => update({ratio})} />
     <Checkbox label="Rule enabled" checked={draft.enabled}
       onChange={(enabled) => update({enabled})} />
-    <TextField label="Rule parameters JSON" value={draft.parameters}
+    <StructuredField label="Rule parameters" value={draft.parameters}
       onChange={(event) => update({parameters: event.target.value})} />
-    <TextField label="Provider-native rule details JSON" value={draft.nativeDetails}
+    <StructuredField label="Provider-native rule details" value={draft.nativeDetails}
       onChange={(event) => update({nativeDetails: event.target.value})} />
     <TextField label="Rule documentation" value={draft.documentation}
       onChange={(event) => update({documentation: event.target.value})} />
@@ -305,11 +306,11 @@ function ScopeDesigner({session, invoke, resources}) {
       sx={{p: 1, display: 'grid', gap: 1, gridTemplateColumns: 'repeat(2,minmax(240px,1fr))'}}>
       <TextField label="Partition or slice identity" value={partition}
         onChange={(event) => setPartition(event.target.value)} />
-      <TextField label="Filter object JSON" value={filterText}
+      <StructuredField label="Filter object" value={filterText}
         onChange={(event) => setFilterText(event.target.value)} />
-      <TextField label="Window object JSON" value={windowText}
+      <StructuredField label="Window object" value={windowText}
         onChange={(event) => setWindowText(event.target.value)} />
-      <TextField label="Provider-native scope details JSON" value={nativeText}
+      <StructuredField label="Provider-native scope details" value={nativeText}
         onChange={(event) => setNativeText(event.target.value)} />
     </Box>
     {!scope ? <EmptyState message="Choose a provider resource and bounded sampling policy." /> :
@@ -460,7 +461,7 @@ function ScheduleActions({session, invoke, resources}) {
   return <Box sx={{height: '100%', overflow: 'auto', p: 2}}>
     {error && <Banner status="error">{error}</Banner>}
     <Box component="h2">Schedule</Box>
-    <TextField label="Canonical schedule object JSON" value={scheduleText}
+    <StructuredField label="Canonical schedule object" value={scheduleText}
       onChange={(event) => setScheduleText(event.target.value)} />
     <Box sx={{display: 'flex', gap: 1, my: 1}}>
       <Button intent="primary" onClick={saveSchedule}>Save schedule definition</Button>
@@ -491,7 +492,7 @@ function ScheduleActions({session, invoke, resources}) {
       {action.type === 'call_command' && <TextField label="Registered command ID"
         value={action.commandId}
         onChange={(event) => setAction({...action, commandId: event.target.value})} />}
-      <TextField label="Action parameters JSON" value={action.parameters}
+      <StructuredField label="Action parameters" value={action.parameters}
         onChange={(event) => setAction({...action, parameters: event.target.value})} />
       <Checkbox label="Action enabled" checked={action.enabled}
         onChange={(enabled) => setAction({...action, enabled})} />

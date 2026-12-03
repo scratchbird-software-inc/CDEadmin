@@ -19,6 +19,7 @@ import GraphSurface from '../../visualization/GraphSurface';
 import StructuredPayloadCard, {KeyValueJsonEditor} from '../StructuredPayloadCard';
 import {createReplicationContent, validateFailoverPlan} from './contracts';
 import {topologyGraph} from './ReplicationEngine';
+import {StructuredField} from '../../primitives/StructuredField';
 
 export const REPLICATION_SURFACES = Object.freeze([
   {id: 'topology_explorer', title: 'Topology Explorer'},
@@ -285,23 +286,23 @@ function FailoverPlanner({session, invoke, currentUser}) {
         onChange={(value) => setDraft({...draft, candidateParticipantId: value})} />
       <TextField label="Provider-native target role" value={draft.targetRole}
         onChange={(event) => setDraft({...draft, targetRole: event.target.value})} />
-      <TextArea label="Preconditions JSON" value={draft.preconditions}
+      <StructuredField label="Preconditions" shape="list" value={draft.preconditions}
         onChange={(event) => setDraft({...draft, preconditions: event.target.value})} />
-      <TextArea label="Provider commands JSON" value={draft.commands}
+      <StructuredField label="Provider commands" shape="list" value={draft.commands}
         onChange={(event) => setDraft({...draft, commands: event.target.value})} />
-      <TextArea label="Expected topology JSON" value={draft.expectedTopology}
+      <StructuredField label="Expected topology" value={draft.expectedTopology}
         onChange={(event) => setDraft({...draft, expectedTopology: event.target.value})} />
-      <TextArea label="Verification JSON" value={draft.verification}
+      <StructuredField label="Verification" shape="list" value={draft.verification}
         onChange={(event) => setDraft({...draft, verification: event.target.value})} />
-      <TextArea label="Rollback JSON" value={draft.rollback}
+      <StructuredField label="Rollback" shape="list" value={draft.rollback}
         onChange={(event) => setDraft({...draft, rollback: event.target.value})} />
       <TextArea label="Data-loss risk" value={draft.dataLossRisk}
         onChange={(event) => setDraft({...draft, dataLossRisk: event.target.value})} />
-      <TextArea label="Estimated RPO JSON" value={draft.estimatedRPO}
+      <StructuredField label="Estimated RPO" value={draft.estimatedRPO}
         onChange={(event) => setDraft({...draft, estimatedRPO: event.target.value})} />
-      <TextArea label="Estimated RTO JSON" value={draft.estimatedRTO}
+      <StructuredField label="Estimated RTO" value={draft.estimatedRTO}
         onChange={(event) => setDraft({...draft, estimatedRTO: event.target.value})} />
-      <TextArea label="Provider-native failover details JSON" value={draft.nativeDetails}
+      <StructuredField label="Provider-native failover details" value={draft.nativeDetails}
         onChange={(event) => setDraft({...draft, nativeDetails: event.target.value})} />
       <Button disabled={!authoredEditAllowed(session, currentUser,
         'replication.plan_failover')}

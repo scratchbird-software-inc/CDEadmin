@@ -2,6 +2,16 @@ import {fireEvent,render,screen,waitFor} from '@testing-library/react';
 import MySQLTopologies from 'sources/Dialogs/MySQLTopologies';
 import {withTheme} from '../fake_theme';
 
+jest.mock('sources/cdeadmin_ui/primitives/StructuredField', () => {
+  const React = require('react');
+  // The real editor has its own spec; here the screen is checked for what it sends,
+  // so the editor is a plain text box carrying the JSON.
+  const StructuredField = ({label, value, onChange}) => React.createElement('textarea',
+    {'aria-label': label, value: value ?? '', onChange});
+  return {StructuredField, default: StructuredField};
+});
+
+
 const Component=withTheme(MySQLTopologies);
 const viewportHeight=window.innerHeight;
 beforeAll(()=>{window.innerHeight=1200;});
@@ -40,7 +50,7 @@ it('supplies bootstrap administrator credentials separately from native configur
   await screen.findByLabelText('Native topology method');fireEvent.mouseDown(screen.getByLabelText('Native topology method'));
   fireEvent.click(await screen.findByRole('option',{name:'instance.configure_cluster'}));
   fireEvent.click(screen.getByRole('button',{name:'Inspect topology seed'}));await screen.findByLabelText('Native topology seed');
-  fireEvent.change(screen.getByLabelText('Native topology arguments (JSON array)'),{target:{value:'[{"clusterAdmin":"bootstrap@%"}]'}});
+  fireEvent.change(screen.getByLabelText('Native topology arguments'),{target:{value:'[{"clusterAdmin":"bootstrap@%"}]'}});
   fireEvent.click(screen.getByLabelText('Set account password at dispatch'));
   fireEvent.change(screen.getByLabelText('Native account password'),{target:{value:'private-bootstrap'}});
   fireEvent.change(screen.getByLabelText('Confirm topology seed UUID'),{target:{value:'seed'}});
@@ -60,7 +70,7 @@ it('preserves raw native integer arguments and explicitly reviews and starts a t
   fireEvent.click(screen.getByRole('button',{name:'Load native topology methods'}));await screen.findByLabelText('Native topology method');
   fireEvent.mouseDown(screen.getByLabelText('Native topology method'));fireEvent.click(await screen.findByRole('option',{name:'cluster.set_option'}));
   fireEvent.click(screen.getByRole('button',{name:'Inspect topology seed'}));await screen.findByLabelText('Native topology seed');
-  fireEvent.change(screen.getByLabelText('Native topology arguments (JSON array)'),{target:{value:'["tag:wide",9223372036854775808]'}});
+  fireEvent.change(screen.getByLabelText('Native topology arguments'),{target:{value:'["tag:wide",9223372036854775808]'}});
   fireEvent.change(screen.getByLabelText('Confirm topology seed UUID'),{target:{value:'seed'}});
   fireEvent.click(screen.getByRole('button',{name:'Review native topology change'}));await screen.findByLabelText('Native topology review');
   expect(post).toHaveBeenLastCalledWith({action:'mysql_topology_review',request:{options:{operation:'cluster.set_option',
@@ -126,14 +136,14 @@ it('imports file text without parsing native numbers in JavaScript and binds the
   const text='{ "name":"routes", "wide":9223372036854775808 }';
   const bytes=new TextEncoder().encode(text);
   fireEvent.change(screen.getByLabelText('Routing guideline JSON file'),{target:{files:[{size:bytes.length,arrayBuffer:()=>Promise.resolve(bytes.buffer)}]}});
-  await waitFor(()=>expect(screen.getByLabelText('Native topology arguments (JSON array)').value).toBe('['+text+',{}]'));
+  await waitFor(()=>expect(screen.getByLabelText('Native topology arguments').value).toBe('['+text+',{}]'));
   fireEvent.click(screen.getByRole('button',{name:'Inspect topology seed'}));await screen.findByLabelText('Native topology seed');
   fireEvent.change(screen.getByLabelText('Confirm topology seed UUID'),{target:{value:'seed'}});
   fireEvent.click(screen.getByRole('button',{name:'Review native topology change'}));await screen.findByLabelText('Native topology review');
   expect(post.mock.calls.at(-1)[0].request.options.arguments_json).toBe('['+text+',{}]');
   fireEvent.mouseDown(screen.getByLabelText('Native topology method'));fireEvent.click(await screen.findByRole('option',{name:'cluster.guideline.rename'}));
   fireEvent.change(screen.getByLabelText('Native routing guideline name (empty selects active guideline)'),{target:{value:'old_routes'}});
-  fireEvent.change(screen.getByLabelText('Native topology arguments (JSON array)'),{target:{value:'["new_routes"]'}});
+  fireEvent.change(screen.getByLabelText('Native topology arguments'),{target:{value:'["new_routes"]'}});
   fireEvent.click(screen.getByRole('button',{name:'Review native topology change'}));
   await waitFor(()=>expect(post.mock.calls.at(-1)[0].request.options.guideline_name).toBe('old_routes'));
 });
@@ -142,10 +152,10 @@ it('rejects invalid UTF-8 file bytes without replacing characters or dispatching
   const post=jest.fn(()=>Promise.resolve(methods));
   render(<Component post={post} />);fireEvent.click(screen.getByRole('button',{name:'Load native topology methods'}));await screen.findByLabelText('Native topology method');
   fireEvent.mouseDown(screen.getByLabelText('Native topology method'));fireEvent.click(await screen.findByRole('option',{name:'cluster.import_routing_guideline'}));
-  const original=screen.getByLabelText('Native topology arguments (JSON array)').value;
+  const original=screen.getByLabelText('Native topology arguments').value;
   fireEvent.change(screen.getByLabelText('Routing guideline JSON file'),{target:{files:[{size:1,arrayBuffer:()=>Promise.resolve(new Uint8Array([255]).buffer)}]}});
   await screen.findByText(/must contain valid UTF-8/);
-  expect(screen.getByLabelText('Native topology arguments (JSON array)').value).toBe(original);
+  expect(screen.getByLabelText('Native topology arguments').value).toBe(original);
   expect(post.mock.calls.some(([value])=>value.action!=='mysql_topology_catalog')).toBe(false);
 });
 it('downloads native exported JSON text with its original whitespace and exact integer digits',async()=> {
@@ -178,7 +188,7 @@ it('keeps account passwords out of reviews and supplies them once at explicit di
   fireEvent.click(screen.getByRole('button',{name:'Load native topology methods'}));await screen.findByLabelText('Native topology method');
   fireEvent.mouseDown(screen.getByLabelText('Native topology method'));fireEvent.click(await screen.findByRole('option',{name:'cluster.setup_admin_account'}));
   fireEvent.click(screen.getByRole('button',{name:'Inspect topology seed'}));await screen.findByLabelText('Native topology seed');
-  fireEvent.change(screen.getByLabelText('Native topology arguments (JSON array)'),{target:{value:'[{"user":"admin","host":"%"}]'}});
+  fireEvent.change(screen.getByLabelText('Native topology arguments'),{target:{value:'[{"user":"admin","host":"%"}]'}});
   fireEvent.click(screen.getByRole('checkbox',{name:'Set account password at dispatch'}));
   fireEvent.change(screen.getByLabelText('Native account password'),{target:{value:'private-native-雪'}});
   fireEvent.change(screen.getByLabelText('Confirm topology seed UUID'),{target:{value:'seed'}});
@@ -208,7 +218,7 @@ it('offers native fanout SQL and keyword arguments without fabricating registere
   const post=jest.fn(()=>Promise.resolve(methods));
   render(<Component post={post} />);fireEvent.click(screen.getByRole('button',{name:'Load native topology methods'}));await screen.findByLabelText('Native topology method');
   fireEvent.mouseDown(screen.getByLabelText('Native topology method'));fireEvent.click(await screen.findByRole('option',{name:'cluster.execute'}));
-  expect(screen.getByLabelText('Native topology arguments (JSON array)').value).toBe(JSON.stringify(['SELECT @@server_uuid AS server_uuid','all'],null,2));
+  expect(screen.getByLabelText('Native topology arguments').value).toBe(JSON.stringify(['SELECT @@server_uuid AS server_uuid','all'],null,2));
 });
 it('uses the supported ClusterSet option instead of offering a Cluster tag',async()=> {
   const methods={operations:[...catalog.operations,{id:'cluster_set.set_option',context:'cluster_set',method:'set_option',
@@ -216,5 +226,5 @@ it('uses the supported ClusterSet option instead of offering a Cluster tag',asyn
   const post=jest.fn(()=>Promise.resolve(methods));
   render(<Component post={post} />);fireEvent.click(screen.getByRole('button',{name:'Load native topology methods'}));await screen.findByLabelText('Native topology method');
   fireEvent.mouseDown(screen.getByLabelText('Native topology method'));fireEvent.click(await screen.findByRole('option',{name:'cluster_set.set_option'}));
-  expect(screen.getByLabelText('Native topology arguments (JSON array)').value).toBe(JSON.stringify(['replicationAllowedHost','%'],null,2));
+  expect(screen.getByLabelText('Native topology arguments').value).toBe(JSON.stringify(['replicationAllowedHost','%'],null,2));
 });

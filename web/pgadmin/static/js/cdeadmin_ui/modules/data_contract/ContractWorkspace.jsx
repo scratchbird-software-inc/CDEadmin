@@ -18,6 +18,7 @@ import DataGrid from '../../data/PagedDataGrid';
 import {ScratchDiffTable} from '../../data/beautiful';
 import StructuredPayloadCard, {KeyValueJsonEditor} from '../StructuredPayloadCard';
 import {CONTRACT_STATUSES} from './contracts';
+import {StructuredField} from '../../primitives/StructuredField';
 
 export const CONTRACT_SURFACES = Object.freeze([
   {id: 'contract_explorer', title: 'Contract Explorer'},
@@ -229,7 +230,7 @@ function ContractEditor({session, invoke, service, currentUser}) {
           bindings: session.content.bindings.length,
         }} showRawDisclosure={false} />
       </Box>
-      <TextArea label="ODCS source JSON" rows={6} value={odcsSource}
+      <StructuredField label="ODCS source" rows={6} value={odcsSource}
         onChange={(event) => setOdcsSource(event.target.value)} />
       <TextArea label="Canonical contract preview" rows={6} InputProps={{readOnly: true}}
         value={JSON.stringify(session.content, null, 2)} />

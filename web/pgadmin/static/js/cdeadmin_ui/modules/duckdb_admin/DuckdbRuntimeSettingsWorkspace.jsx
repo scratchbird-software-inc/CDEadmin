@@ -20,6 +20,7 @@ import FormReference from '../../navigation/FormReference';
 import CodeEditor from '../../editors/CodeEditor';
 import UnifiedDataGrid from '../../data/UnifiedDataGrid';
 import {DuckdbSectionCard, createDuckdbWorkspaceCaller} from './duckdbAdminHelpers';
+import {StructuredField} from '../../primitives/StructuredField';
 
 const textVal = (e) => (e?.target ? e.target.value : String(e ?? ''));
 
@@ -453,8 +454,8 @@ export default function DuckdbRuntimeSettingsWorkspace({
                   options={EDITOR_OP_CHOICES}
                   onChange={setEditorOpId}
                 />
-                <TextField
-                  label={gettext('Task Parameters (JSON)')}
+                <StructuredField
+                  label="Task Parameters"
                   value={editorDraftJson}
                   onChange={(e) => setEditorDraftJson(textVal(e))}
                 />

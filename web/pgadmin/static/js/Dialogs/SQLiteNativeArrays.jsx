@@ -2,6 +2,7 @@ import {useEffect,useRef,useState} from 'react';
 import PropTypes from 'prop-types';
 import {Alert,Box,Button,Checkbox,FormControlLabel,MenuItem,TextField} from '@mui/material';
 import UnifiedDataGrid from '../cdeadmin_ui/data/UnifiedDataGrid';
+import {StructuredField} from 'sources/cdeadmin_ui/primitives/StructuredField';
 
 export default function SQLiteNativeArrays({post,ensureSession,sessionId,databaseTargetId,disabled,onBusyChange,onLoad}) {
   const [inventory,setInventory]=useState(null),[selected,setSelected]=useState(null),[page,setPage]=useState(0);
@@ -42,7 +43,7 @@ export default function SQLiteNativeArrays({post,ensureSession,sessionId,databas
         <TextField select size="small" label="Native array type" value={type} disabled={blocked} onChange={event => setType(event.target.value)}>
           {['int32','int64','double','text','blob'].map(name => <MenuItem key={name} value={name}>{name}</MenuItem>)}
         </TextField>
-        <TextField multiline minRows={3} size="small" label="Native array values (JSON)" value={values} disabled={blocked} onChange={event => setValues(event.target.value)} />
+        <StructuredField multiline minRows={3} size="small" label="Native array values" shape="list" value={values} disabled={blocked} onChange={event => setValues(event.target.value)} />
         <Button disabled={blocked || !inventory.helper_available} onClick={create}>Create native array</Button>
       </Box>
       <UnifiedDataGrid

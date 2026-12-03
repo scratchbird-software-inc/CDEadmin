@@ -5,6 +5,7 @@ import {Alert, Box, Button, Checkbox, FormControlLabel, TextField} from '@mui/ma
 import FormReference from '../cdeadmin_ui/navigation/FormReference';
 import useFirebirdDataSession from './firebirdDataSession';
 import {generatorTable, materializeTestData, parseRecipe, parseRecipeJSON, stageTestData, tableForeignKeys, firebirdTransactionIdle} from './firebirdTestDataHelpers';
+import {StructuredField} from 'sources/cdeadmin_ui/primitives/StructuredField';
 
 const save = (value, filename) => {
   const url = URL.createObjectURL(new Blob([JSON.stringify(value, null, 2)], {type: 'application/json'}));
@@ -172,7 +173,7 @@ export default function FirebirdTestData({resources, post, databaseTargetId, lan
     <Button disabled={busy || pending || !selected.length || selected.length > 32} onClick={load}>Load table columns and existing samples</Button>
     <Alert severity="info">Only discovered user tables are listed. Refresh the explorer for missing metadata. Each selected table supplies at most 200 existing rows. Sources: default; constant with value; sequential with decimal-string start/step; random-integer with decimal-string min/max; choice or file with typed values array; existing or generated with exact table/column. Optional nullPercent is 0–100. Change default sources before preview where native defaults are absent. Generated references use matching row positions across composite keys. Cycles require explicit NULL or existing values; constraints stay enabled.</Alert>
     {catalogs && <Box component="pre">{Object.entries(catalogs).map(([name, value]) => `${name}: ${value.rows.length} sampled rows${value.sampleLimited ? ' (limited)' : ''}\n`).join('')}</Box>}
-    <TextField label="Test-data recipe JSON" multiline minRows={10} fullWidth value={source}
+    <StructuredField label="Test-data recipe" multiline minRows={10} fullWidth value={source}
       disabled={busy || pending} onChange={event => change(event.target.value)} />
     <Box sx={{display: 'flex', alignItems: 'center', gap: 1, flexWrap: 'wrap'}}>
       <TextField size="small" label="Saved server recipe name" value={recipeId} disabled={busy || pending}

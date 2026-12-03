@@ -2,6 +2,16 @@ import {act, fireEvent, render, screen, waitFor} from '@testing-library/react';
 import DuckDBCatalog from 'sources/Dialogs/DuckDBCatalog';
 import {withTheme} from '../fake_theme';
 
+jest.mock('sources/cdeadmin_ui/primitives/StructuredField', () => {
+  const React = require('react');
+  // The real editor has its own spec; here the screen is checked for what it sends,
+  // so the editor is a plain text box carrying the JSON.
+  const StructuredField = ({label, value, onChange}) => React.createElement('textarea',
+    {'aria-label': label, value: value ?? '', onChange});
+  return {StructuredField, default: StructuredField};
+});
+
+
 let viewer;
 jest.mock('sources/cdeadmin_ui/integrations/ddn', () => ({
   DDNViewerSurface: props => {viewer = props; return <div>Native DDN viewer</div>;},
@@ -155,7 +165,7 @@ describe('DuckDB native catalog form', () => {
 
     fireEvent.click(screen.getByRole('checkbox', {name: 'Acknowledge conversion loss'}));
     fireEvent.click(screen.getByRole('checkbox', {name: 'Acknowledge catalog tag loss'}));
-    fireEvent.change(screen.getByRole('textbox', {name: 'Column conversions JSON'}), {
+    fireEvent.change(screen.getByRole('textbox', {name: 'Column conversions'}), {
       target: {value: '{"amount": "CAST(\\"amount\\" AS BIGINT)"}'},
     });
     fireEvent.click(screen.getByRole('button', {name: 'Stage preservation override'}));
