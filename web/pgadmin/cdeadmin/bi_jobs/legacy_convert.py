@@ -14,6 +14,11 @@ converts them into datasources, displays and dashboards of one job, with the sam
 over one relation becomes a display over a cached datasource, a dashboard becomes a dashboard of those displays.  The earlier designs are
 read only and stay untouched.  The caller chooses the job connection to read the data through, because a question's endpoint belongs to
 the old module, not to a Data Navigator connection.
+
+Phase 7 (docs/ANALYTICS_MODULE.md AN-MIG, AD-15) widens it to every question: a question over one table with at most one grouping and one measure stays a
+display over a cached table datasource (nothing is lost); anything richer (joins, filters, windows, having, sorting, several measures or groupings, saved SQL)
+becomes a *query datasource* whose structured query is the question read as ``sqlmodel@2`` (``design_store.sqlmodel_migration``), which expresses what the earlier
+form did and now also CTEs and windows.  What cannot be carried over is named in the report, and is never rewritten on a guess.
 """
 
 from __future__ import annotations
@@ -21,6 +26,9 @@ from __future__ import annotations
 import re
 
 from typing import Any, Mapping, Sequence
+
+from pgadmin.cdeadmin.design_store.bi_ddn import DesignStoreError
+from pgadmin.cdeadmin.design_store.sqlmodel_migration import migrate_query
 
 from .datasource import normalize_datasource
 from .display import normalize_dashboard, normalize_display
@@ -39,12 +47,87 @@ def _target_column(target: Mapping) -> str | None:
     return str(field) if field else None
 
 
+_ROW_LIMIT = 100000
+
+
+def _is_simple(q: Mapping) -> bool:
+    """One table, at most one grouping column and one supported measure, nothing else: the form the earlier converter already carried over without loss."""
+    query = q.get('query') or {}
+    if query.get('kind') == 'sql':
+        return False
+    sb = query.get('sbsql') or {}
+    if not (sb.get('from') or {}).get('relation'):
+        return False
+    measures = sb.get('measures') or []
+    if len(measures) > 1 or any(str(m.get('function')) not in _FUNCTIONS for m in measures):
+        return False
+    if len(sb.get('columns') or []) > 1 and measures:
+        return False
+    group = sb.get('group_by') or {}
+    implicit = not group or (group.get('kind') == 'columns' and [list(c) for c in group.get('columns') or []] == [list(c.get('column') or []) for c in sb.get('columns') or []])
+    return implicit and not (sb.get('joins') or sb.get('filters') or sb.get('where') or sb.get('windows') or sb.get('having') or sb.get('order_by') or sb.get('order')
+                             or sb.get('with') or sb.get('distinct') or q.get('parameters'))
+
+
+def _output_columns(sb: Mapping) -> list[str]:
+    """The names of the columns a structured question returns: its columns, then measures, then windows, by alias."""
+    names = []
+    for item in list(sb.get('columns') or []) + list(sb.get('measures') or []) + list(sb.get('windows') or []):
+        name = item.get('alias') or ((item.get('column') or [None])[-1] if isinstance(item.get('column'), (list, tuple)) else item.get('column'))
+        if name:
+            names.append(str(name))
+    return list(dict.fromkeys(names))
+
+
+def _rich_question(q: Mapping, label: str, connection_ref: str, taken_ds: set, report: Report) -> dict | None:
+    """A question that is more than one table, one grouping and one measure, as a query datasource and the chart over it; ``None`` (reported) when it cannot be held."""
+    query = q.get('query') or {}
+    is_sql = query.get('kind') == 'sql'
+    try:
+        migrated = migrate_query({'sql': query.get('raw_sql') or query.get('sql') or ''} if is_sql else {'sbsql': query.get('sbsql') or {}})
+    except (DesignStoreError, KeyError, TypeError, ValueError) as exc:
+        report.add('question', label, f'the question could not be read as a structured query: {exc}', 'skipped')
+        return None
+    for loss in migrated['loss']:
+        report.add('question', label, f'part of the query has no place in the new form and was left out: {loss}')
+    if is_sql:
+        columns: list[str] = []
+        obj: dict[str, Any] = {'kind': 'query', 'sql': migrated['sql']}
+        report.add('question', label, 'saved SQL became a query datasource; its columns are known after the first refresh', 'info')
+    else:
+        columns = _output_columns(query.get('sbsql') or {})
+        obj = {'kind': 'query', 'model': migrated['sqlmodel']}
+        report.add('question', label, 'converted to a query datasource: the question is read as a structured query (joins, filters, windows and sorting kept)', 'info')
+    params = []
+    for p in q.get('parameters') or []:
+        name = str((p or {}).get('name') or (p or {}).get('id') or '')
+        if IDENT.match(name):
+            params.append({'name': name, 'type': str(p.get('type') or 'string'), 'binding': {'kind': 'fixed'}, 'default': p.get('default')})
+        else:
+            report.add('question', label, f'a parameter whose name the job model cannot hold was left out: {name[:40]}')
+    if params:
+        report.add('question', label, f'{len(params)} parameter(s) kept as fixed values; bind them to dashboard filters in the editor', 'info')
+    raw = {'name': clean_name(label, 'datasource', taken_ds, IDENT, False), 'mode': 'cached', 'connection_ref': connection_ref, 'object': obj,
+           'columns': [{'name': c, 'type': ''} for c in columns if IDENT.match(c)], 'parameters': params}
+    sb_limit = (query.get('sbsql') or {}).get('limit')
+    try:
+        source = normalize_datasource(raw)
+    except BIJobError as exc:
+        report.add('question', label, f'not converted: {exc}', 'skipped')
+        return None
+    vis = q.get('visualization') or {}
+    settings = vis.get('settings') or {}
+    names = [c['name'] for c in source['columns']]
+    mapping = {k: str(settings[k]) for k in ('x', 'y') if settings.get(k) and str(settings[k]) in names}
+    chart = vis.get('type') or 'table'
+    if not mapping and chart not in ('table', 'pivot') and len(names) >= 2:
+        mapping = {'x': names[0], 'y': names[-1]}                         # the query already grouped: first column across, last measure up
+    return {'kind': 'query', 'source': source, 'chart_type': chart, 'mapping': mapping, 'row_limit': int(sb_limit) if sb_limit else None}
+
+
 def _question_display(q: Mapping, label: str, report: Report) -> dict | None:
     """The table, columns, aggregate and chart type of one old question; ``None`` (reported) when it cannot become a display."""
     query = q.get('query') or {}
-    if query.get('kind') == 'sql':
-        report.add('question', label, 'saved SQL question not imported; a datasource is a table, view or procedure', 'skipped')
-        return None
     sb = query.get('sbsql') or {}
     relation = (sb.get('from') or {}).get('relation') or []
     if not relation:
@@ -65,18 +148,6 @@ def _question_display(q: Mapping, label: str, report: Report) -> dict | None:
             out['aggregate'] = {**({'group_by': columns[0]} if columns else {}), 'function': fn, **({'value': value} if value and fn != 'count' else {})}
             if value:
                 out['columns'].append(value)
-        if len(measures) > 1:
-            report.add('question', label, f'{len(measures) - 1} additional measure(s) not converted')
-    if len(columns) > 1 and out.get('aggregate'):
-        report.add('question', label, f'additional grouping columns not converted: {", ".join(columns[1:4])}')
-    if sb.get('joins'):
-        report.add('question', label, 'joins were not converted; the display uses the first table only')
-    if sb.get('filters') or sb.get('where'):
-        report.add('question', label, 'question filters were not converted')
-    if sb.get('windows') or sb.get('having') or sb.get('order_by') or sb.get('order'):
-        report.add('question', label, 'windows, having and sorting were not converted')
-    if q.get('parameters'):
-        report.add('question', label, 'question parameters were not converted')
     if sb.get('limit'):
         out['row_limit'] = int(sb['limit'])
     settings = (q.get('visualization') or {}).get('settings') or {}
@@ -100,13 +171,14 @@ def plan_conversion(questions: Sequence[Mapping], dashboards: Sequence[Mapping],
     drafts: dict[str, tuple[Mapping, dict, str]] = {}
     for item in questions:
         label = str(item.get('name') or item['design_id'])
-        made = _question_display(item['model'], label, report)
+        made = _question_display(item['model'], label, report) if _is_simple(item['model']) else _rich_question(item['model'], label, connection_ref, taken_ds, report)
         if made:
             drafts[item['design_id']] = (item['model'], made, label)
 
     wanted: dict[str, list] = {}
     for _, made, _ in drafts.values():
-        wanted.setdefault(made['table'], []).extend(made['columns'])
+        if made.get('kind') != 'query':
+            wanted.setdefault(made['table'], []).extend(made['columns'])
     sources: dict[str, dict] = {}
     for table, cols in wanted.items():
         names = [c for c in dict.fromkeys(cols) if IDENT.match(c)]
@@ -121,14 +193,17 @@ def plan_conversion(questions: Sequence[Mapping], dashboards: Sequence[Mapping],
         except BIJobError as exc:
             report.add('table', table, f'not converted: {exc}', 'skipped')
 
+    for design_id, (_, made, _label) in drafts.items():
+        if made.get('kind') == 'query':
+            sources[f'#{design_id}'] = made['source']                       # so a dashboard filter can name a column of a query too
     displays: dict[str, dict] = {}
     for design_id, (_, made, label) in drafts.items():
-        source = sources.get(made['table'])
+        source = made['source'] if made.get('kind') == 'query' else sources.get(made['table'])
         if source is None:
             report.add('question', label, 'its table was not converted; question not converted', 'skipped')
             continue
         cols = {c['name'] for c in source['columns']}
-        agg = made.get('aggregate')
+        agg = None if made.get('kind') == 'query' else made.get('aggregate')
         if agg and any(agg.get(k) and agg[k] not in cols for k in ('group_by', 'value')):
             report.add('question', label, 'a grouping column cannot be held by the datasource; grouping not converted')
             agg = None
@@ -236,4 +311,6 @@ def plan_conversion(questions: Sequence[Mapping], dashboards: Sequence[Mapping],
                 boards.append(normalize_dashboard(dict(spec, cards=[{k: v for k, v in c.items() if k not in ('x', 'y', 'w', 'h')} for c in new_cards]), shown))
         except BIJobError as exc:
             report.add('dashboard', label, f'not converted: {exc}', 'skipped')
-    return {'datasources': list(sources.values()), 'displays': list(displays.values()), 'dashboards': boards, 'report': report.items}
+    used = {d['datasources'][0] for d in displays.values()}
+    kept = [d for d in sources.values() if d['object'].get('kind') != 'query' or d['name'] in used]       # a query nothing draws is not left behind
+    return {'datasources': kept, 'displays': list(displays.values()), 'dashboards': boards, 'report': report.items}

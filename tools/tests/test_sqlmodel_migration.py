@@ -96,3 +96,10 @@ def test_what_cannot_be_read_back_is_reported_as_a_loss():
         migrate_query('not a query')
 
 
+
+
+def test_a_between_filter_is_not_reported_as_a_loss():
+    """``between`` reads back as ``>=`` and ``<=``, which is the same query: the loss report must not say a part was left out (it would mislead the conversion report)."""
+    sbsql = {'from': {'relation': ['orders'], 'alias': 'o'}, 'columns': [{'column': ['o', 'status'], 'alias': 'status'}], 'measures': [],
+             'filters': [{'column': ['o', 'amount'], 'operator': 'between', 'value': [50, 250]}]}
+    assert migrate_query({'sbsql': sbsql})['loss'] == []

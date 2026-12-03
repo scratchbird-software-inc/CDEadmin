@@ -59,8 +59,13 @@ def migrate_query(raw: Mapping[str, Any]) -> dict[str, Any]:
 
 
 def _canonical(sbsql: Mapping[str, Any]) -> dict[str, Any]:
-    """A query with its comparison operators spelled one way (eq and =)."""
-    return {**sbsql, 'filters': [
-        {**item, 'operator': _OPERATOR_SQL.get(item['operator'],
-                                                item['operator'])}
-        for item in sbsql['filters']]}
+    """A query with its comparison operators spelled one way (eq and =), and ``between`` written as the two comparisons it means (``>=`` and ``<=``), which is how it reads back."""
+    filters: list[dict[str, Any]] = []
+    for item in sbsql['filters']:
+        operator = _OPERATOR_SQL.get(item['operator'], item['operator'])
+        value = item.get('value')
+        if str(operator).lower() == 'between' and isinstance(value, (list, tuple)) and len(value) == 2:
+            filters += [{**item, 'operator': '>=', 'value': value[0]}, {**item, 'operator': '<=', 'value': value[1]}]
+        else:
+            filters.append({**item, 'operator': operator})
+    return {**sbsql, 'filters': filters}

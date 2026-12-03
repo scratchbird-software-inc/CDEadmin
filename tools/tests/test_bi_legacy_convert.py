@@ -68,14 +68,55 @@ def test_measures_over_a_column_and_whole_table_values_are_kept():
     assert [c['name'] for c in p['datasources'][0]['columns']] == ['status', 'priority']          # one datasource shared by both questions
 
 
-def test_what_cannot_be_converted_is_reported_not_dropped():
+BROKEN = {'query': {'sbsql': {'from': {'relation': ['main', 't']}, 'joins': 'nope'}}, 'visualization': {'type': 'bar'}}      # a structured question the new form cannot read
+
+
+def test_saved_sql_and_a_measure_the_table_form_cannot_hold_become_query_datasources():
     sql = question('Hand SQL', raw_sql='select 1')
     many = question('Many', sb({'function': 'count_distinct', 'column': ['wo', 'status'], 'alias': 'd'}, columns=('status', 'technician')))
     p = convert([item('q1', 'Hand SQL', sql), item('q2', 'Many', many)])
-    assert any('saved SQL question not imported' in m for m in messages(p, 'question', 'skipped'))
-    assert any('"count_distinct" is not supported' in m for m in messages(p, 'question'))
-    assert [d['title'] for d in p['displays']] == ['Many'] and 'aggregate' not in p['displays'][0]
+    by = {d['title']: d for d in p['displays']}
+    assert set(by) == {'Hand SQL', 'Many'} and all(d['datasources'][0] != 'work_orders' for d in by.values())
+    hand = next(d for d in p['datasources'] if d['object'].get('sql'))
+    assert hand['object'] == {'kind': 'query', 'name': hand['name'], 'sql': 'select 1'} and hand['run'] == 'remote' and hand['mode'] == 'cached' and hand['connection_ref'] == '20:main'
+    grouped = next(d for d in p['datasources'] if d['object'].get('model'))
+    assert grouped['object']['model']['model'] == 'sqlmodel@2' and [c['name'] for c in grouped['columns']] == ['status', 'technician', 'd']
+    assert 'aggregate' not in by['Many'] and by['Many']['mapping'] == {'x': 'status', 'y': 'd'}               # the query already grouped
+    assert any('saved SQL became a query datasource' in m for m in messages(p, 'question', 'info'))
     assert any('alerts, subscriptions and embeds' in r['name'] for r in p['report'])
+
+
+def test_a_question_with_joins_filters_windows_and_sorting_keeps_all_of_it_in_its_query():
+    rich = {'from': {'relation': ['customers'], 'alias': 'c'}, 'columns': [{'column': ['c', 'region'], 'alias': 'region'}],
+            'measures': [{'function': 'sum', 'column': ['o', 'amount'], 'alias': 'total'}],
+            'windows': [{'function': 'rank', 'alias': 'place', 'partition_by': [], 'order_by': [{'column': ['o', 'amount'], 'direction': 'desc'}]}],
+            'joins': [{'type': 'left', 'relation': ['orders'], 'alias': 'o', 'on': [{'left': ['c', 'id'], 'op': '=', 'right': ['o', 'customer_id']}]}],
+            'filters': [{'column': ['o', 'status'], 'operator': 'eq', 'value': 'paid'}],
+            'group_by': {'kind': 'columns', 'columns': [['c', 'region']]}, 'order_by': [{'expr': ['c', 'region'], 'direction': 'asc'}], 'limit': 50}
+    p = convert([item('q1', 'Rich', question('Rich', rich, chart='bar'))])
+    ds = p['datasources'][0]
+    assert ds['object']['kind'] == 'query' and [c['name'] for c in ds['columns']] == ['region', 'total', 'place']
+    text = str(ds['object']['model'])
+    for part in ("'orders'", "'paid'", "'rank'", "'desc'", "'asc'"):
+        assert part in text                                                               # the join, the filter, the window and both sorts are in the query
+    d = p['displays'][0]
+    assert d['datasources'] == [ds['name']] and d['row_limit'] == 50 and d['mapping'] == {'x': 'region', 'y': 'place'}
+    assert not any('not converted' in m or 'left out' in m for m in messages(p, 'question'))
+    assert any('joins, filters, windows and sorting kept' in m for m in messages(p, 'question', 'info'))
+
+
+def test_question_parameters_are_kept_as_fixed_values_and_an_unusable_one_is_reported():
+    q = question('Param', sb({'function': 'count', 'column': None, 'alias': 'n'}, columns=('status', 'technician')))
+    q['parameters'] = [{'name': 'tech', 'type': 'string', 'default': 'ann'}, {'name': 'bad name!', 'type': 'string'}]
+    p = convert([item('q1', 'Param', q)])
+    assert p['datasources'][0]['parameters'] == [{'name': 'tech', 'type': 'string', 'binding': {'kind': 'fixed'}, 'default': 'ann'}]
+    assert any('1 parameter(s) kept as fixed values' in m for m in messages(p, 'question', 'info')) and any('bad name' in m for m in messages(p, 'question'))
+
+
+def test_a_question_that_cannot_be_held_is_skipped_with_the_reason_and_nothing_is_left_behind():
+    p = convert([item('q1', 'Broken', BROKEN)])
+    assert p['datasources'] == [] and p['displays'] == []
+    assert any('could not be read as a structured query' in m for m in messages(p, 'question', 'skipped'))
 
 
 def test_a_dashboard_keeps_card_order_layout_and_equality_filters():
@@ -104,9 +145,8 @@ def test_a_card_that_draws_a_question_differently_gets_its_own_display():
 
 
 def test_a_dashboard_whose_questions_cannot_convert_is_reported_and_names_stay_distinct():
-    sql = question('Hand SQL', raw_sql='select 1')
     board = dashboard('Ops', [card('c1', 'q1')])
-    p = convert([item('q1', 'Hand SQL', sql)], [item('d1', 'Ops', board)])
+    p = convert([item('q1', 'Broken', BROKEN)], [item('d1', 'Ops', board)])
     assert p['dashboards'] == [] and any('no question of this dashboard could be converted' in m for m in messages(p, 'dashboard', 'skipped'))
     q = question('A', sb({'function': 'count', 'column': None, 'alias': 'n'}))
     p = convert([item('q1', 'A', q)], existing={'datasources': ['work_orders'], 'displays': ['A']})
