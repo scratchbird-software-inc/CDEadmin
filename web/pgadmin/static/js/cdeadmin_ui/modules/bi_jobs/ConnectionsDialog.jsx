@@ -9,7 +9,7 @@
 
 /*
  * Choose the job's connections from the connections currently open in the Data Navigator
- * (docs/BI_JOB_MODEL.md section 4). The job keeps a reference (server and database target) and the account and database
+ * (docs/ANALYTICS_JOB_MODEL.md section 4). The job keeps a reference (server and database target) and the account and database
  * names for display; passwords stay in the vault. A saved connection that is not open now is listed as not connected and
  * is kept unless the user clears it.
  */

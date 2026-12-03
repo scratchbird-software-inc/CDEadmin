@@ -7,7 +7,7 @@
 #
 ##########################################################################
 
-"""BI alerts and subscriptions (docs/en_US/bi_alerts.rst).
+"""BI alerts and subscriptions (docs/en_US/analytics_alerts.rst).
 
 Pure condition and state-machine rules; webhook signing and SSRF refusals
 with a stubbed resolver and transport; and the service end to end on real

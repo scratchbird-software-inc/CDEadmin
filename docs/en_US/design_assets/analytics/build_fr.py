@@ -2,7 +2,7 @@
 
     python3 build_fr.py            # after build_mockups.py and build_job_mockups.py
 
-Purpose: review long French labels and the language switch before building (BI_JOB_MODEL 11b, N12). Interface text comes from
+Purpose: review long French labels and the language switch before building (ANALYTICS_JOB_MODEL 11b, N12). Interface text comes from
 mockup_fr.py; fixture data is not translated; numbers and dates use the French locale. Licence: PostgreSQL Licence.
 """
 import glob

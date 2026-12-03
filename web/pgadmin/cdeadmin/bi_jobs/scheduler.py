@@ -7,7 +7,7 @@
 #
 ##########################################################################
 
-"""Refresh of cached datasources on their interval and schedule triggers (docs/BI_JOB_MODEL.md section 5.1).
+"""Refresh of cached datasources on their interval and schedule triggers (docs/ANALYTICS_JOB_MODEL.md section 5.1).
 
 In the alpha a refresh runs only while ScratchRobin is open (owner decision, 2026-12-01): a small in-process runner wakes
 up periodically, asks which cached datasources are due, and refreshes each over its owner's open connection.  A connection

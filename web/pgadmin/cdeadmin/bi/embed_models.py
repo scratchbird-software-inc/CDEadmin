@@ -10,7 +10,7 @@
 """The embed definition: validation and pure helpers.
 
 An embed is the owner's declaration of what a signed token may do
-(docs/en_US/bi_embedding.rst).  Everything not declared here is refused:
+(docs/en_US/analytics_embedding.rst).  Everything not declared here is refused:
 a parameter that is not listed cannot be set by the token or the viewer, a
 claim that is not listed cannot be carried by a token, an origin that is not
 listed cannot frame the page, and a download is off unless switched on.

@@ -85,7 +85,7 @@ def _integration_failures(root):
             'spreadsheetml.sheet', 'image/svg+xml', 'application/pdf',
         ),
         # the retired SemanticModelWorkspace is the BI module's Models view
-        # (docs/en_US/bi_models_view.rst); the chart, dashboard and report
+        # (docs/en_US/analytics_models_view.rst); the chart, dashboard and report
         # builders were dropped in favour of BI questions and dashboards
         'web/pgadmin/static/js/Dialogs/ProviderWorkspaceContent.jsx': (
             'BIModelsTool',

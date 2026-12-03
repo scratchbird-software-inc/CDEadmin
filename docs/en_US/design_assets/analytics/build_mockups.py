@@ -76,7 +76,7 @@ def tib_spec(surface, active):
             groups_html += group(gname, *items)
     return tabs, groups_html
 
-def tib_for(surface, active, instance='BI #1'):
+def tib_for(surface, active, instance='Analytics #1'):
     tabs, g = tib_spec(surface, active)
     return tib(tabs, active, g, instance)
 
@@ -121,8 +121,8 @@ def m01():
             f'<span class="chip">Owner: any ▾</span><span class="chip">Tag ▾</span><span class="chip">Certified ▾</span></span></div>'
             f'<div style="overflow:auto;flex:1"><table class="grid"><tr><th></th><th>Name</th><th>Type</th><th>Collection</th><th>Owner</th><th>Version</th><th>Last edited</th></tr>{body}</table></div>'
             f'<div class="help">Drag an item onto a collection in the navigator to move it. Press Enter to open, Ctrl+Enter to open in a new tab.</div>')
-    html = page('BI Library', 'Library surface, Library tab (spec 6.1)', MENUS, 1, tib_for('library', 'Library'),
-                left('BI Navigator', 'Shared > Sales', nav_tree('Sales overview')), work, inspector_props(),
+    html = page('Analytics Library', 'Library surface, Library tab (spec 6.1)', MENUS, 1, tib_for('library', 'Library'),
+                left('Job Navigator', 'Shared > Sales', nav_tree('Sales overview')), work, inspector_props(),
                 status(*D.SURFACES['library']['status']), dock_icons=DOCK)
     write('01-library.html', html)
 
@@ -157,8 +157,8 @@ def fields_drawer():
             f'<div class="sub" style="margin:10px 0 2px;font-weight:700;font-size:12px">Fields</div>' + ''.join(row(*i) for i in items) + '</div>')
 
 def m02():
-    html = page('BI Question', 'Question surface, Question tab: Visualization above, Query below (spec 6.2)', MENUS, 1, tib_for('question', 'Question'),
-                left('BI Navigator', 'Shared > Sales', nav_tree('Revenue by region')), question_work(), fields_drawer(),
+    html = page('Analytics Question', 'Question surface, Question tab: Visualization above, Query below (spec 6.2)', MENUS, 1, tib_for('question', 'Question'),
+                left('Job Navigator', 'Shared > Sales', nav_tree('Revenue by region')), question_work(), fields_drawer(),
                 status(*D.SURFACES['question']['status']), dock_icons=DOCK)
     write('02-question.html', html)
 
@@ -180,8 +180,8 @@ def m03():
     work = (f'<div style="display:flex;align-items:center;gap:8px;padding:8px 12px;border-bottom:1px solid var(--line)"><b style="font-size:15px">Revenue by region</b><span class="chip">Draft v7</span></div>'
             f'<div class="card" style="flex:1;margin:10px"><div class="h"><span>Bar chart</span><span class="sub">Last 12 months</span></div><div class="b" style="display:flex;flex-direction:column;gap:6px">'
             f'<div style="flex:1;min-height:200px">{bars([84,61,47,39,28,19,12], labels=["EMEA","NA","APAC","LATAM","DACH","UK","ANZ"])}</div>{legend(["Revenue (k$)"])}</div></div>')
-    html = page('BI Visualize', 'Question surface, Visualize tab with chart settings in the right drawer (spec 6.2)', MENUS, 1, tib_for('question', 'Visualize'),
-                left('BI Navigator', 'Shared > Sales', nav_tree('Revenue by region')), work, settings_drawer(),
+    html = page('Analytics Visualize', 'Question surface, Visualize tab with chart settings in the right drawer (spec 6.2)', MENUS, 1, tib_for('question', 'Visualize'),
+                left('Job Navigator', 'Shared > Sales', nav_tree('Revenue by region')), work, settings_drawer(),
                 status(*D.SURFACES['question']['status']), dock_icons=DOCK)
     write('03-visualize.html', html)
 
@@ -200,8 +200,8 @@ def m04():
             f'<div style="display:grid;grid-template-columns:repeat(5,1fr);gap:8px">{cells}</div>'
             f'<div class="help">Bar: compares a measure across categories. Needs one category and one number. Your current settings that apply to Bar are kept.</div></div></div>')
     dlg = dialog('Choose a chart type', body, primary='Select', width=860)
-    html = page('BI Chart gallery', 'FM09 Chart type gallery over the Question surface (spec 7)', MENUS, 1, tib_for('question', 'Visualize'),
-                left('BI Navigator', 'Shared > Sales', nav_tree('Revenue by region')), question_work(), fields_drawer(),
+    html = page('Analytics Chart gallery', 'FM09 Chart type gallery over the Question surface (spec 7)', MENUS, 1, tib_for('question', 'Visualize'),
+                left('Job Navigator', 'Shared > Sales', nav_tree('Revenue by region')), question_work(), fields_drawer(),
                 status(*D.SURFACES['question']['status']), overlay=dlg, dock_icons=DOCK)
     write('04-chart-gallery.html', html)
 
@@ -232,8 +232,8 @@ def viewer_work(filters=True):
     return head + fb + tabs + f'<div style="padding:10px 12px;overflow:auto;flex:1">{dash_cards()}</div>'
 
 def m05(tone='light', name='05-dashboard-viewer.html'):
-    html = page('BI Dashboard Viewer', 'Dashboard Viewer, Dashboard tab (spec 6.3)' + (' · dark tone' if tone == 'dark' else ''), MENUS_DB, 1,
-                tib_for('viewer', 'Dashboard'), left('BI Navigator', 'Shared > Sales', nav_tree('Sales overview')), viewer_work(), None,
+    html = page('Analytics Dashboard Viewer', 'Dashboard Viewer, Dashboard tab (spec 6.3)' + (' · dark tone' if tone == 'dark' else ''), MENUS_DB, 1,
+                tib_for('viewer', 'Dashboard'), left('Job Navigator', 'Shared > Sales', nav_tree('Sales overview')), viewer_work(), None,
                 status(*D.SURFACES['viewer']['status']), tone=tone, dock_icons=DOCK)
     write(name, html)
 
@@ -257,8 +257,8 @@ def m06():
              + '<div style="font-weight:700;margin-top:4px">Click behaviour</div>' + field('When clicked', 'Cross-filter ▾', help_='Cross-filter (default), Highlight, Open target, or None.')
              + '<div style="font-weight:700;margin-top:4px">Filter mapping</div>'
              + '<table class="grid"><tr><th>Filter</th><th>Field</th></tr><tr><td>Date</td><td>Order date ✓</td></tr><tr><td>Region</td><td>Region ✓</td></tr><tr><td>Product</td><td><span style="color:var(--warn)">not mapped</span></td></tr></table></div>')
-    html = page('BI Dashboard Designer', 'Dashboard Designer, Design tab (spec 6.4)', ['Library', 'Edit', 'View', 'Dashboard', 'Share', 'Applications', 'Window', 'Help'], 1,
-                tib_for('designer', 'Design', instance='BI Designer #1'), left('BI Navigator', 'Shared > Sales', nav_tree('Sales overview')),
+    html = page('Analytics Dashboard Designer', 'Dashboard Designer, Design tab (spec 6.4)', ['Library', 'Edit', 'View', 'Dashboard', 'Share', 'Applications', 'Window', 'Help'], 1,
+                tib_for('designer', 'Design', instance='Analytics #1'), left('Job Navigator', 'Shared > Sales', nav_tree('Sales overview')),
                 head + dtabs + grid, right, status(*D.SURFACES['designer']['status']), dock_icons=DOCK,
                 note='Opened from the viewer\'s authorised <b>Edit dashboard</b>. Same library, drawers and design store; the viewer never offers these controls.')
     write('06-dashboard-designer.html', html)
@@ -277,8 +277,8 @@ def m06b():
               '<div>Accepting makes v13 the active dashboard. It does not switch on subscriptions, alerts or publications; those stay as they are and are reviewed separately.</div>'
               '<div style="display:flex;gap:8px"><span class="chip">Status: In review</span><span class="chip">Approver: Finance leads (permission bi.item.accept)</span></div>'
               '<div style="display:flex;gap:8px"><span class="b1">Return to draft</span><span class="b2">Accept version…</span></div></div></div></div>')
-    html = page('BI Designer Review', 'Dashboard Designer, Review & Accept tab (spec 6.4)', ['Library', 'Edit', 'View', 'Dashboard', 'Share', 'Applications', 'Window', 'Help'], 1,
-                tib_for('designer', 'Review & Accept', instance='BI Designer #1'), left('BI Navigator', 'Shared > Sales', nav_tree('Sales overview')), review, None,
+    html = page('Analytics Designer Review', 'Dashboard Designer, Review & Accept tab (spec 6.4)', ['Library', 'Edit', 'View', 'Dashboard', 'Share', 'Applications', 'Window', 'Help'], 1,
+                tib_for('designer', 'Review & Accept', instance='Analytics #1'), left('Job Navigator', 'Shared > Sales', nav_tree('Sales overview')), review, None,
                 status(*D.SURFACES['designer']['status']), dock_icons=DOCK)
     write('07-review-accept.html', html)
 
@@ -300,8 +300,8 @@ def m08():
               '<tr><td>Top products</td><td>Overview</td><td><span style="color:var(--muted)">choose…</span></td><td style="color:var(--warn)">not connected</td></tr></table>'
               '<div style="margin-top:8px"><span class="b1">Auto-connect matching fields</span></div></div></div>')
     dlg = dialog('Dashboard filters', body, primary='Save filters', width=980, tabs=None)
-    html = page('BI Filter configuration', 'FM29-FM30 Filter configuration over the Dashboard Designer (spec 7)', MENUS_DB, 1, tib_for('designer', 'Filters & Interaction', instance='BI Designer #1'),
-                left('BI Navigator', 'Shared > Sales', nav_tree('Sales overview')), viewer_work(), None, status(*D.SURFACES['designer']['status']), overlay=dlg, dock_icons=DOCK)
+    html = page('Analytics Filter configuration', 'FM29-FM30 Filter configuration over the Dashboard Designer (spec 7)', MENUS_DB, 1, tib_for('designer', 'Filters & Interaction', instance='Analytics #1'),
+                left('Job Navigator', 'Shared > Sales', nav_tree('Sales overview')), viewer_work(), None, status(*D.SURFACES['designer']['status']), overlay=dlg, dock_icons=DOCK)
     write('08-filter-configuration.html', html)
 
 # ---------------------------------------------------------------- 09 Model editor
@@ -319,8 +319,8 @@ def m09():
              + field('Display name', 'Revenue') + field('Meaning', 'Currency ▾', help_='Drives default formats and the filters offered.')
              + field('Number format', '$#,##0.00 ▾') + field('Description', 'Order value before tax', help_='Shown below the field when it has focus.')
              + field('Appears in', 'Everywhere ▾') + '</div>')
-    html = page('BI Model', 'Model surface, Model tab (spec 6.5)', ['Library', 'Edit', 'View', 'Share', 'Applications', 'Window', 'Help'], 1, tib_for('model', 'Model'),
-                left('BI Navigator', 'Models > Sales (orders)', nav_tree('model')), work, right, status(*D.SURFACES['model']['status']), dock_icons=DOCK)
+    html = page('Analytics Model', 'Model surface, Model tab (spec 6.5)', ['Library', 'Edit', 'View', 'Share', 'Applications', 'Window', 'Help'], 1, tib_for('model', 'Model'),
+                left('Job Navigator', 'Models > Sales (orders)', nav_tree('model')), work, right, status(*D.SURFACES['model']['status']), dock_icons=DOCK)
     write('09-model.html', html)
 
 # ---------------------------------------------------------------- 10 Delivery + subscription dialog
@@ -339,7 +339,7 @@ def m10(dialog_on=True):
            + '<div class="fld row"><div class="in" style="min-height:18px;width:18px;padding:0;justify-content:center">✓</div><label>Do not send if there is no data</label></div>'
            + '<div class="fld row"><div class="in" style="min-height:18px;width:18px;padding:0;justify-content:center"></div><label>Attach data as CSV for each table card</label></div>')
     dlg = dialog('Subscription · Sales overview', sub, primary='Save and switch on…', width=640, tabs=['Content', 'Schedule', 'Delivery', 'SQL / plan']) if dialog_on else ''
-    html = page('BI Delivery', 'Delivery surface and FM44 Subscription dialog (spec 6.6)', MENUS_DB, 1, tib_for('delivery', 'Delivery'), left('BI Navigator', 'Shared > Sales', nav_tree('Sales overview')),
+    html = page('Analytics Delivery', 'Delivery surface and FM44 Subscription dialog (spec 6.6)', MENUS_DB, 1, tib_for('delivery', 'Delivery'), left('Job Navigator', 'Shared > Sales', nav_tree('Sales overview')),
                 work, None, status(*D.SURFACES['delivery']['status']), overlay=dlg, dock_icons=DOCK)
     write('10-delivery-subscription.html', html)
 
@@ -352,8 +352,8 @@ def m11():
             + '<div class="two">' + field('Appearance', 'Follow site theme ▾') + field('Show title, tabs, filters', 'Title, tabs ▾') + '</div>'
             + '<div class="fld"><label>This is an outward effect</label><div class="hp">Publishing exposes this dashboard\'s data to people outside this application. It is recorded, can be revoked at once, and does not change when a new version is accepted until you review it.</div></div>')
     dlg = dialog('Publish · Sales overview', body, primary='Review and publish…', width=720, tabs=None)
-    html = page('BI Publish', 'FM42 Publish dialog over the Dashboard Viewer (spec 7)', MENUS_DB, 1, tib_for('viewer', 'Share & Export'),
-                left('BI Navigator', 'Shared > Sales', nav_tree('Sales overview')), viewer_work(), None, status(*D.SURFACES['viewer']['status']), overlay=dlg, dock_icons=DOCK)
+    html = page('Analytics Publish', 'FM42 Publish dialog over the Dashboard Viewer (spec 7)', MENUS_DB, 1, tib_for('viewer', 'Share & Export'),
+                left('Job Navigator', 'Shared > Sales', nav_tree('Sales overview')), viewer_work(), None, status(*D.SURFACES['viewer']['status']), overlay=dlg, dock_icons=DOCK)
     write('11-publish.html', html)
 
 # ---------------------------------------------------------------- 12 SQL + data stacked (shared surface content)
@@ -367,8 +367,8 @@ def m12():
     work = ('<div style="display:flex;align-items:center;gap:8px;padding:8px 12px;border-bottom:1px solid var(--line)"><b>Revenue by region</b><span class="chip">SQL mode</span>'
             '<span class="chip a">Conversion: exact</span></div><div style="display:flex;flex-direction:column;flex:1;min-height:0">'
             f'<div style="flex:1;display:flex;flex-direction:column;min-height:0;border-bottom:1px solid var(--line)">{sqltxt}</div><div style="flex:1;overflow:auto">{grid}</div></div>')
-    html = page('BI Question SQL', 'Question surface with SQL and Data stacked: the Data Navigator SQL Editor reused (spec 6.2, DN-07, DN-09)', MENUS, 1, tib_for('question', 'Question'),
-                left('BI Navigator', 'Shared > Sales', nav_tree('Revenue by region')), work, fields_drawer(),
+    html = page('Analytics Question SQL', 'Question surface with SQL and Data stacked: the Data Navigator SQL Editor reused (spec 6.2, DN-07, DN-09)', MENUS, 1, tib_for('question', 'Question'),
+                left('Job Navigator', 'Shared > Sales', nav_tree('Revenue by region')), work, fields_drawer(),
                 status('PostgreSQL 18.3 on pg-prod / sales', 'Draft v7', 'Rows 6 · 0.09 s', 'Parameters 1', 'Conversion exact'), dock_icons=DOCK)
     write('12-question-sql-data.html', html)
 
@@ -385,7 +385,7 @@ def m13():
               '<tr><td>Dashboard CSS</td><td style="color:var(--danger)">dropped: custom CSS is not supported</td></tr>'
               '<tr><td>Native filter scoping (2)</td><td style="color:var(--ok)">converted</td></tr></table>')
     dlg = dialog('Import bundle', body, primary='Import as Drafts', width=760)
-    html = page('BI Import', 'FM47 Import bundle over the Library (spec 7)', MENUS, 1, tib_for('library', 'Library'), left('BI Navigator', 'Shared > Sales', nav_tree('Sales')),
+    html = page('Analytics Import', 'FM47 Import bundle over the Library (spec 7)', MENUS, 1, tib_for('library', 'Library'), left('Job Navigator', 'Shared > Sales', nav_tree('Sales')),
                 '<div class="dh"><span>Shared / Sales</span></div><div class="help">Library list behind the dialog.</div>', inspector_props(), status(*D.SURFACES['library']['status']), overlay=dlg, dock_icons=DOCK)
     write('13-import.html', html)
 
@@ -402,15 +402,16 @@ def sheet():
                          + f'</div><div class="groups" style="min-height:84px;overflow-x:auto">{g}</div></div></div>')
         parts.append('<div class="cap" style="margin-bottom:18px">Status line: ' + ' · '.join(e(p) for p in s['status']) + '</div>')
     css = CSS.replace('body{', 'body.x{').replace('overflow:hidden}', '}', 1)
-    html = (f'<!doctype html><html lang="en" data-tone="light"><head><meta charset="utf-8"><title>BI TiB sheet</title><style>{CSS}'
+    html = (f'<!doctype html><html lang="en" data-tone="light"><head><meta charset="utf-8"><title>Analytics TiB sheet</title><style>{CSS}'
             'body{height:auto;overflow:auto;display:block;padding:18px 24px;max-width:1500px;margin:auto}h2{margin:26px 0 4px}.cap{font-size:12px;color:var(--muted);margin:6px 0 3px}'
-            f'</style></head><body><h1>BI tabbed icon bars: every surface, every tab</h1><p>Generated from the specification data. Hover a control to see its registry icon key; '
+            f'</style></head><body><h1>Analytics tabbed icon bars: every surface, every tab</h1><p>Generated from the specification data. Hover a control to see its registry icon key; '
             'icons here are stand-ins drawn for review. The real icons come from the three-tone catalogue; proposed new ones are listed in the specification (section 9).</p>'
             + ''.join(parts) + '<div class="cap-bar" style="position:static;margin-top:20px">TiB sheet · fixture labels · for review</div></body></html>')
     write('14-tib-sheet.html', html)
 
 def index():
     items = [
+        ('00-home.html', 'Home (opening tab)', 'The Analytics Home: jobs at a glance, needs attention, start something, pinned dashboards, refresh and delivery. Approved 3 December 2026.'),
         ('01-library.html', 'Library', 'Library surface: navigator, item list with filter chips, properties inspector. TiB tab Library.'),
         ('02-question.html', 'Question', 'Question surface: chart above, visual query builder below, Fields drawer. TiB tab Question.'),
         ('03-visualize.html', 'Question: Visualize', 'Visualize tab with chart settings in the right drawer.'),
@@ -428,13 +429,13 @@ def index():
         ('14-tib-sheet.html', 'TiB sheet (all tabs)', 'Every TiB tab of all seven surfaces, generated from the specification data.'),
     ]
     li = ''.join(f'<a class="tile" href="{f}"><b>{e(t)}</b><small>{e(d)}</small></a>' for f, t, d in items)
-    html = ('<!doctype html><html><head><meta charset="utf-8"><title>BI module mockups</title><style>body{font:15px Arial,sans-serif;margin:24px;background:#f5f8fc;color:#19364d;max-width:1200px}'
+    html = ('<!doctype html><html><head><meta charset="utf-8"><title>Analytics module mockups</title><style>body{font:15px Arial,sans-serif;margin:24px;background:#f5f8fc;color:#19364d;max-width:1200px}'
             'h1{font-size:26px}.note{border-left:4px solid #41769f;background:#fff;padding:12px;line-height:1.6;margin:12px 0}.gal{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}'
             '.tile{display:block;text-decoration:none;color:inherit;background:#fff;border:1px solid #b5c9df;border-radius:7px;padding:12px}.tile b{display:block;margin-bottom:5px;color:#205d89}'
-            '.tile small{color:#60758a;line-height:1.5}a{color:#205d89}</style></head><body><h1>BI module · review mockups</h1>'
+            '.tile small{color:#60758a;line-height:1.5}a{color:#205d89}</style></head><body><h1>Analytics module · review mockups</h1>'
             '<div class="note">Approved as design guidance by the owner, 2026-12-01. Mocked data; no database was used. The layout, drawers, tabbed icon bar, menus, islands and dialogs follow the Data Navigator. '
             'Icons are stand-ins; the real ones come from the application registry (hover a control for its key). A mockup does not show that a function works. '
-            'Documents: <a href="../../bi_ui_design_definition.rst">UI definition</a> · <a href="../../bi_ui_donor_review.rst">donor review</a> · <a href="../../bi_ui_specification.rst">specification</a>.</div>'
+            'Documents: <a href="../../analytics_ui_design_definition.rst">UI definition</a> · <a href="../../analytics_ui_donor_review.rst">donor review</a> · <a href="../../analytics_ui_specification.rst">specification</a>.</div>'
             f'<div class="gal">{li}</div></body></html>')
     write('index.html', html)
 

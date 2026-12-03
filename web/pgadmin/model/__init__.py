@@ -2483,7 +2483,7 @@ class UserMFA(db.Model, UserScopedMixin):
 
 
 class BIJob(db.Model):
-    """A BI job: the user's questions, datasources and displays (docs/BI_JOB_MODEL.md).
+    """A BI job: the user's questions, datasources and displays (docs/ANALYTICS_JOB_MODEL.md).
 
     ``model_json`` holds the normalised job (datasources, displays, parameters).  It never holds a credential or a
     connection detail: connections are rows of ``cde_bi_job_connection`` and credentials stay in the vault.
@@ -2913,7 +2913,7 @@ class BIJobDeprecation(db.Model):
 class BIGitSetting(db.Model):
     """Git settings of BI jobs at one scope: the application default, a project's setting, or a project's override.
 
-    The most specific scope wins per key (docs/BI_JOB_MODEL.md, section 8).  There is no per-job scope.  The settings name a repository
+    The most specific scope wins per key (docs/ANALYTICS_JOB_MODEL.md, section 8).  There is no per-job scope.  The settings name a repository
     and a branch; they never hold a credential.
     """
     __tablename__ = 'cde_bi_git_setting'

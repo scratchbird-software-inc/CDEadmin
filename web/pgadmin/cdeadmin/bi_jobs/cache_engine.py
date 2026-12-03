@@ -7,7 +7,7 @@
 #
 ##########################################################################
 
-"""Cached and local datasources in the local BI database (docs/BI_JOB_MODEL.md sections 5 and 7).
+"""Cached and local datasources in the local BI database (docs/ANALYTICS_JOB_MODEL.md sections 5 and 7).
 
 The engine pulls rows from a *remote reader* (an object with ``columns(ds)`` and ``rows(ds, ...)``, supplied by the caller
 so this module never touches a connection or a credential) into tables of ``bi_local.fdb``:

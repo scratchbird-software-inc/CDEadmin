@@ -7,7 +7,7 @@
 #
 ##########################################################################
 
-"""A job as a DDN file (docs/BI_JOB_MODEL.md, section 10): its data and the file format for git and import/export.
+"""A job as a DDN file (docs/ANALYTICS_JOB_MODEL.md, section 10): its data and the file format for git and import/export.
 
 The file holds the datasources (a ``data`` declaration of each one's columns, without rows) and one companion record carrying the whole
 job definition: datasources, displays, dashboards, parameters and the job's current status.  It holds **no credentials, cache contents,

@@ -151,7 +151,7 @@ class BIService:
 
     Every lookup goes through ``self.access`` (``BIAccess``), the single
     authorization point: owner = ``manage``, plus explicit grants and
-    inheritance (docs/en_US/bi_permissions.rst).
+    inheritance (docs/en_US/analytics_permissions.rst).
     """
 
     def __init__(self, semantic_service, repository=None, grants=None,

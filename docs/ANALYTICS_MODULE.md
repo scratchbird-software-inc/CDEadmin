@@ -17,14 +17,14 @@ implementation relies on it.
 
 | Document | Relationship |
 | --- | --- |
-| `docs/BI_JOB_MODEL.md` (approved 2026-12-01) | **Kept as the Jobs part of this specification** (sections 4 to 9 there stay normative for jobs, connections, datasources, cache, statuses, credentials, Git, import/export). Where it and this document disagree, section 13 here says which wins. |
-| `docs/en_US/bi_ui_specification.rst` (draft 2026-11-29) | **Superseded in structure** (its seven surfaces, menus and tabs are replaced by section 9). **Kept in identifiers**: donor function IDs A01–J14, form IDs FM01–FM54, permission keys, Data Navigator IDs DN-nn, owner answers D1–D12. |
-| `docs/en_US/bi_ui_donor_review.rst`, `bi_ui_decision_sheet.rst`, `bi_ui_design_definition.rst` | **Kept** as normative annexes for the function and form IDs and the owner answers. Dispositions change only where section 13 says. |
-| `docs/en_US/bi_saved_questions.rst`, `bi_dashboards.rst`, `bi_permissions.rst`, `bi_alerts.rst`, `bi_embedding.rst`, `bi_data_structures.rst` | **Kept** as the behaviour and schema reference of the existing backends, which the new module reuses (section 12). |
-| `docs/en_US/bi_dashboard_ui.rst`, `bi_query_builder_ui.rst` | **Retired with the legacy surfaces** (section 15, phase 7). Their gaps are rows in section 5. |
-| `docs/en_US/bi_models_view.rst`, Cube documents | **Kept unchanged.** Connection points only (section 10). |
+| `docs/ANALYTICS_JOB_MODEL.md` (approved 2026-12-01) | **Kept as the Jobs part of this specification** (sections 4 to 9 there stay normative for jobs, connections, datasources, cache, statuses, credentials, Git, import/export). Where it and this document disagree, section 13 here says which wins. |
+| `docs/en_US/analytics_ui_specification.rst` (draft 2026-11-29) | **Superseded in structure** (its seven surfaces, menus and tabs are replaced by section 9). **Kept in identifiers**: donor function IDs A01–J14, form IDs FM01–FM54, permission keys, Data Navigator IDs DN-nn, owner answers D1–D12. |
+| `docs/en_US/analytics_ui_donor_review.rst`, `analytics_ui_decision_sheet.rst`, `analytics_ui_design_definition.rst` | **Kept** as normative annexes for the function and form IDs and the owner answers. Dispositions change only where section 13 says. |
+| `docs/en_US/analytics_saved_questions.rst`, `analytics_dashboards.rst`, `analytics_permissions.rst`, `analytics_alerts.rst`, `analytics_embedding.rst`, `analytics_data_structures.rst` | **Kept** as the behaviour and schema reference of the existing backends, which the new module reuses (section 12). |
+| `docs/en_US/analytics_dashboard_ui.rst`, `analytics_query_builder_ui.rst` | **Retired with the legacy surfaces** (section 15, phase 7). Their gaps are rows in section 5. |
+| `docs/en_US/analytics_models_view.rst`, Cube documents | **Kept unchanged.** Connection points only (section 10). |
 | `docs/en_US/sql_builder.rst` | **Kept**, with its wrong "no window functions" limit corrected; its future is section 8 here. |
-| `docs/BI_QA_REVIEW.md` | **Kept as the defect tracker**; U1–U3 are folded into the job model, U4–U8 are acceptance items (section 16). |
+| `docs/ANALYTICS_QA_REVIEW.md` | **Kept as the defect tracker**; U1–U3 are folded into the job model, U4–U8 are acceptance items (section 16). |
 
 ## 2. Module map (owner, 2026-12-02)
 
@@ -140,8 +140,8 @@ F01–F17; dashboards G01–G18; sharing, embedding, export H01–H07; alerts I0
 | AN-LIB-04 | Sort: edited (default), title, kind; pinned always first | LIB `bi-library.sort` | built (LIB) | Keep | Library > View |
 | AN-LIB-05 | Presentation table or cards; double-click opens; multi-select | LIB `bi-library.presentation` | built (LIB) | Keep | Library > View > Presentation |
 | AN-LIB-06 | Column chooser (title, kind, tags, version, updated, size) | LIB `bi-library.columns` | built (LIB) | Adapt | Adds status, revision, project, last refresh |
-| AN-LIB-07 | Properties pane (title, type, key, versions, tags, edited) | LIB `bi-library.properties` | partial (read-only, no history/where-used) | Adapt | Inspector views Properties, Fields, History, Usage, Checks, Help (bi_ui_specification 6) |
-| AN-LIB-08 | Status pills: path, "N items, M selected", sort, filter, trash usage | LIB `statusPills`; bi_ui_specification 6.1 | built (LIB) | Keep | Status line |
+| AN-LIB-07 | Properties pane (title, type, key, versions, tags, edited) | LIB `bi-library.properties` | partial (read-only, no history/where-used) | Adapt | Inspector views Properties, Fields, History, Usage, Checks, Help (analytics_ui_specification 6) |
+| AN-LIB-08 | Status pills: path, "N items, M selected", sort, filter, trash usage | LIB `statusPills`; analytics_ui_specification 6.1 | built (LIB) | Keep | Status line |
 | AN-LIB-09 | New: question, dashboard, SQL query, collection | LIB `NEW_ITEMS`; DES navigator modes `new_question`, `new_dashboard`, `from_sql` | partial ("SQL query" loses its kind) | Replace | New job, New display, New dashboard, New query datasource, New collection (one New menu) |
 | AN-LIB-10 | Open (one selected item) | LIB `bi-library.open`; DES `bi.designer.open` | built | Keep | Library; opens the job workspace at that part |
 | AN-LIB-11 | Rename (collections only today) | LIB `bi-library.rename` | partial | Adapt | Rename job, display, dashboard, collection; job rename keeps its Git path (stable id) |
@@ -150,11 +150,11 @@ F01–F17; dashboards G01–G18; sharing, embedding, export H01–H07; alerts I0
 | AN-LIB-14 | Pin | LIB `bi-library.pin` | built | Keep | Library > Organise |
 | AN-LIB-15 | Bookmark, per user (a viewer may) | LIB `bi-library.bookmark` | built | Keep | Favourites group |
 | AN-LIB-16 | Tags: add; (untag route, rename, delete have no UI) | LIB `bi-library.tags`; routes `tags`, `untag` | partial | Adapt | Tag dialog gains remove, rename, delete (closes the gap) |
-| AN-LIB-17 | Recents | donor A-series; bi_ui_specification navigator group | none | Adapt | Recents group (new) |
+| AN-LIB-17 | Recents | donor A-series; analytics_ui_specification navigator group | none | Adapt | Recents group (new) |
 | AN-LIB-18 | Trash: move, restore, delete permanently with typed confirmation, empty trash (typed `EMPTY`) | LIB `bi-library.trash/.restore/.delete/.empty`; D5 | built | Keep | Library > Trash; an approved job cannot be deleted (job model), it is archived |
-| AN-LIB-19 | Per-user trash allowance (default 256 MiB, 409 when exceeded, no timed purge); limits dialog for owners | LIB `bi-library.trash_limits`; bi_data_structures | built | Keep | Library > Trash > Limits |
-| AN-LIB-20 | Result allowance per user (256 MiB) screen; per-project quota for the results store | bi_data_structures section 8 (not done) | none | Adapt | Monitor surface and Settings (AN-ADM-01) |
-| AN-LIB-21 | Library state never creates a design version | bi_data_structures decision | built | Keep | Same rule for jobs: organising never changes a revision |
+| AN-LIB-19 | Per-user trash allowance (default 256 MiB, 409 when exceeded, no timed purge); limits dialog for owners | LIB `bi-library.trash_limits`; analytics_data_structures | built | Keep | Library > Trash > Limits |
+| AN-LIB-20 | Result allowance per user (256 MiB) screen; per-project quota for the results store | analytics_data_structures section 8 (not done) | none | Adapt | Monitor surface and Settings (AN-ADM-01) |
+| AN-LIB-21 | Library state never creates a design version | analytics_data_structures decision | built | Keep | Same rule for jobs: organising never changes a revision |
 | AN-LIB-22 | Role gating: owner, manager, editor, viewer; delete needs owner or manager | LIB `canEdit`, `canDelete` | built | Adapt | Merged with sharing levels (AN-SHR-01, decision AD-3) |
 | AN-LIB-23 | "Shared with me" root; owned/shared split; collection search; include archived | WSB `collectionTree.js`, `bi_shared_with_me` | logic | Adapt | Shared with me group |
 | AN-LIB-24 | Export DDN per chosen item; import DDN, Superset ZIP, Metabase export | LIB export; import hint says three formats but the handler only starts a new design | partial | Adapt | Library > Exchange; import and export go through the job import/export (AN-IMP) |
@@ -177,7 +177,7 @@ The job model owns the detail; each row is *Keep* with the job model section nam
 | AN-DS-01 | Connections chosen from the connections open in the Data Navigator | JOBS | built | Keep | |
 | AN-DS-02 | Datasource modes live, cached, local (editable), joined (local FirebirdSQL join, fan-out warnings) | JOBS | built | Keep | |
 | AN-DS-03 | Cache options: refresh by interval, schedule, server event (Firebird), Kafka, manual; retention, size, history, failure policy | JOBS | built except Kafka | Keep | Kafka forms not built (AN-DS-07) |
-| AN-DS-04 | Write-back to the local BI database only; keyed overlay | JOBS; N1, N9 | built | Keep | |
+| AN-DS-04 | Write-back to the local Analytics database only; keyed overlay | JOBS; N1, N9 | built | Keep | |
 | AN-DS-05 | Shared cache by identity (connection, object, columns, filter) | job model 5.2 | none | Defer | Beta (Common Store) |
 | AN-DS-06 | DuckDB as a datasource engine | job model 3 | blocked: BI reader gets no rows from columnar results | Keep | Requirement stays; needs a DuckDB result adapter (AN-DS-10) |
 | AN-DS-07 | Kafka datasource forms (topic, group, offsets, format, schema, mapping, retention, lag); ingestion beta | job model 5.3 | none | Keep | Forms in the alpha |
@@ -201,15 +201,15 @@ The job model owns the detail; each row is *Keep* with the job model section nam
 | AN-Q-09 | Axis and number formatters: standard, currency (USD, EUR, GBP, CAD), percent, compact; date grain auto/day/week/month/quarter/year | DES `visualization_format` | built (DES) | Adapt | Merges into display options; currency list widens (AD-12); date grain added to JOBS options |
 | AN-Q-10 | Accessible data table toggle | DES `showAccessibleTable` | built (DES) | Keep | Display editor and viewer; also in embeds and kiosk |
 | AN-Q-11 | Result policy: redact columns, export on/off and formats, cache TTL 0..86400 (default 300), page size 1..500 | WSB `validate_result_policy` | logic (no UI) | Adapt | Display editor > Result policy (AN-RES) |
-| AN-Q-12 | Run against live data (defect U1); sample data clearly labelled | BI_QA_REVIEW U1; DES preview is sample only | none in DES | Replace | Job displays run on real caches or live (built); labelled preview where no data |
+| AN-Q-12 | Run against live data (defect U1); sample data clearly labelled | ANALYTICS_QA_REVIEW U1; DES preview is sample only | none in DES | Replace | Job displays run on real caches or live (built); labelled preview where no data |
 | AN-Q-13 | Compile to dialect SQL: SQL, bound parameters, fan-out warnings, six dialects | DES `compile_sql` | built | Keep | Display editor > View SQL; Query builder > Preview SQL |
 | AN-Q-14 | Open generated SQL in the SQL Editor (parameterised) | DES `handleOpenInSqlEditor` | built | Keep | Display editor > Open in SQL Editor |
 | AN-Q-15 | Query lineage / dataflow view | DES `query_ddn`, `renderQueryDataflow` | built | Keep | Display editor > Lineage; for CTE queries one stage per CTE (SQ-16) |
 | AN-Q-16 | Undo and redo of edits | DES `handleUndoBi/RedoBi` | built (DES) | Keep | Applies to every editor in the module |
-| AN-Q-17 | Edit / Explore toggle on one surface | D2; bi_ui_specification | none | Keep | Display editor |
+| AN-Q-17 | Edit / Explore toggle on one surface | D2; analytics_ui_specification | none | Keep | Display editor |
 | AN-Q-18 | Drill-through "Show rows" under the active filter context | JOBS; DES `drill_context` | built | Keep | Viewer |
-| AN-Q-19 | Editing a query resets its verification tier to draft | bi_saved_questions 2026-11-10 | built (WSB) | Keep | Job status rules cover it; a changed query on an approved job needs a new revision |
-| AN-Q-20 | Verification marks Draft, Accepted, Certified, Suspect | bi_ui_specification 6 | none | Adapt | Job status plus Certified/Suspect marks on displays (AD-11) |
+| AN-Q-19 | Editing a query resets its verification tier to draft | analytics_saved_questions 2026-11-10 | built (WSB) | Keep | Job status rules cover it; a changed query on an approved job needs a new revision |
+| AN-Q-20 | Verification marks Draft, Accepted, Certified, Suspect | analytics_ui_specification 6 | none | Adapt | Job status plus Certified/Suspect marks on displays (AD-11) |
 | AN-Q-21 | Time-intelligence, rollup totals, drill modes in a question | MDL query panel only | none for questions | Defer | Cube explorer (AN-MDL-04) |
 | AN-Q-22 | Semantic-model question kind (`query.kind semantic`) | WSB `semantic_to_query` | built (WSB, no UI) | Adapt | Cube datasource (AN-MDL-05) |
 
@@ -225,11 +225,11 @@ The job model owns the detail; each row is *Keep* with the job model section nam
 | AN-DASH-06 | Drill-through carries the full active filter context; the test uses a chosen card | DES (first card only); JOBS | partial | Adapt | Card picker added |
 | AN-DASH-07 | Text cards, safe markdown (no raw HTML) | `modules/bi/markdown.js` (used by another module) | logic | Adapt | Text card editor |
 | AN-DASH-08 | Links (max 64), fullscreen, auto-refresh choices, bounded concurrency 4 | WSB `dashboardViewer.js` | logic | Adapt | Viewer |
-| AN-DASH-09 | Presentation view and TV presets | bi_ui_specification; DDN view surfaces | partial | Adapt | Viewer > Presentation |
+| AN-DASH-09 | Presentation view and TV presets | analytics_ui_specification; DDN view surfaces | partial | Adapt | Viewer > Presentation |
 | AN-DASH-10 | Dashboard server and kiosk: display-only viewer mode, publication id, device tokens (hashed, narrowing-only fixed filters, expiry), mint/revoke, fleet | DES `bi_extensions`, routes `bi-server`, `kiosk`; D12 | built (DES) | Adapt | Delivery > Publication; runs under a publishing identity chosen at publication |
 | AN-DASH-11 | Metric panel cards: static monitoring snapshot, or read-only collector binding under the viewer's own authorisation | DES `collector-panel`; AGENTS 2026-11-10/11 | built (DES) | Keep | Imported monitoring panels stay static; live collector binding stays read-only |
 | AN-DASH-12 | Action buttons: update/insert/delete row, provider operation, through native-operation review, never direct | DES `action-review` | built (DES) | Defer | Conflicts with N1 (write-back local only); decision AD-8 |
-| AN-DASH-13 | Import a monitoring dashboard | bi_dashboard_ui; WSB `bi_dashboard_from_ddn` | built (WSB) | Keep | Import dialog; static snapshots |
+| AN-DASH-13 | Import a monitoring dashboard | analytics_dashboard_ui; WSB `bi_dashboard_from_ddn` | built (WSB) | Keep | Import dialog; static snapshots |
 | AN-DASH-14 | Filter-to-parameter mapping diagnostics | WSB `dashboardMapping.js` | logic | Adapt | Designer > Filters |
 | AN-DASH-15 | Dashboard export (DDN, Superset, Metabase) | JOBS; DES | built | Keep | Job export |
 | AN-DASH-16 | Dashboard comparison/where-used | DES `where_used` | built | Keep | Inspector > Usage |
@@ -245,7 +245,7 @@ The job model owns the detail; each row is *Keep* with the job model section nam
 | AN-EXEC-05 | Query timeout | none found | none | Adapt | Required (SQ-20): a per-query timeout and cancellation |
 | AN-RES-01 | Result export formats csv, json, jsonl, xlsx, svg, pdf; off unless the result policy allows it | WSB `bi_question_export` | built (no UI) | Adapt | Display editor and viewer > Export; one export service shared with Reporting |
 | AN-RES-02 | Column redaction in pages and exports; SQL text withheld below edit access | WSB | built | Keep | |
-| AN-RES-03 | Result store `bi_results.fdb` (result sets, chunks, refresh sets, limits) | bi_data_structures | built | Adapt | One local BI store (decision AD-4 on the `bi_results.fdb` / `bi_local.fdb` split) |
+| AN-RES-03 | Result store `bi_results.fdb` (result sets, chunks, refresh sets, limits) | analytics_data_structures | built | Adapt | One local BI store (decision AD-4 on the `bi_results.fdb` / `bi_local.fdb` split) |
 
 ### 5.6 Import, export and conversion (AN-IMP)
 
@@ -284,8 +284,8 @@ The job model owns the detail; each row is *Keep* with the job model section nam
 | AN-SHR-05 | Principal search limited to the caller's roles and co-members; admin sees all; no email addresses | WSB `bi_principal_search` | logic | Keep | Share dialog |
 | AN-SHR-06 | Audit list (grant, inherit, owner transfer) | WSB `bi_audit_list` | logic | Keep | Inspector > History / Settings |
 | AN-SHR-07 | View level sees redacted SQL; a card without access answers "no access" | WSB | built | Keep | Viewer |
-| AN-SHR-08 | Permission keys `bi.view`, `bi.question.create`, `bi.question.native`, `bi.dashboard.design`, `bi.model.edit`, `bi.item.accept`, `bi.deliver.manage`, `bi.publish.manage`, `bi.admin` | bi_ui_specification | none | Keep | Same keys, product-level permissions (decision AD-3) |
-| AN-SHR-09 | Run-as: shared content runs with the runner's own credentials; nothing lends the owner's connection | bi_permissions | built | Keep | |
+| AN-SHR-08 | Permission keys `bi.view`, `bi.question.create`, `bi.question.native`, `bi.dashboard.design`, `bi.model.edit`, `bi.item.accept`, `bi.deliver.manage`, `bi.publish.manage`, `bi.admin` | analytics_ui_specification | none | Keep | Same keys, product-level permissions (decision AD-3) |
+| AN-SHR-09 | Run-as: shared content runs with the runner's own credentials; nothing lends the owner's connection | analytics_permissions | built | Keep | |
 | AN-SHR-10 | Row, column and domain security | Q5 | none | Defer | Waits for SBsql |
 | AN-SHR-11 | Sharing between jobs of different users (Common Store types) | job model | none | Defer | Beta |
 
@@ -303,7 +303,7 @@ The job model owns the detail; each row is *Keep* with the job model section nam
 | AN-DLV-08 | Signed embeds: HS256 tokens (aud, exp, jti one-time, claims), key rotation, origin allow-list, themes, off by default | WSB `embeds.py`, public blueprint | built backend; no mounted UI | Keep | Delivery > Embeds; server mode only |
 | AN-DLV-09 | Embed parameter modes locked, editable, hidden (client also lists `off`) | WSB | built | Keep | Not a defect: the legacy client removes `off` before sending (it means not exposed); job embeds offer three modes only |
 | AN-DLV-10 | Embed hardening: exact `frame-ancestors`, cookies stripped, rate limits, whitelisted responses, daily counts only | WSB | built | Keep | Per-process rate limiter is a residual risk (verify before multi-process) |
-| AN-DLV-11 | Public link as a reviewed switch under Publish, off by default | D12 | none | Defer | Contradicts "no public links" in bi_permissions and bi_embedding (AD-5) |
+| AN-DLV-11 | Public link as a reviewed switch under Publish, off by default | D12 | none | Defer | Contradicts "no public links" in analytics_permissions and analytics_embedding (AD-5) |
 | AN-DLV-12 | Dashboard server publication and device fleet | DES | built | Adapt | Same as AN-DASH-10; under Publication |
 | AN-DLV-13 | Outward-effect switches (subscription, embed, dashboard server) reviewed by a human; agents cannot approve | DES `review_outward_effect` | built | Keep | Approving a job activates none of them |
 | AN-DLV-14 | Convert a model's scheduled report to a subscription | MDL TODO | none | Defer | After alerts/subscriptions are mounted |
@@ -320,8 +320,8 @@ The job model owns the detail; each row is *Keep* with the job model section nam
 | AN-MDL-05 | **Cube datasource**: choose measures and dimensions of a published model | WSB semantic question kind | logic | Adapt | After the module (phase 9) |
 | AN-AI-01 | BYOK AI drafting: searches existing items first; produces a draft or diff only; never accepts, merges or publishes; key never stored | DES `propose_ai_draft`; D10 | partial (no model call; placeholder) | Keep | TiB group hidden unless a key is configured |
 | AN-MON-01 | BI Monitor: usage and health of Analytics (refreshes, schedules, delivery, devices) | D11 | none | Adapt | Monitor surface |
-| AN-ADM-01 | BI Settings (donor J, FM52–FM54) | bi_ui_specification | none | Adapt | Settings page; includes quotas, delivery profiles |
-| AN-ADM-02 | Configuration keys (`CDEADMIN_BI_*`) | bi_alerts, bi_embedding | built | Keep | Listed in Settings |
+| AN-ADM-01 | BI Settings (donor J, FM52–FM54) | analytics_ui_specification | none | Adapt | Settings page; includes quotas, delivery profiles |
+| AN-ADM-02 | Configuration keys (`CDEADMIN_BI_*`) | analytics_alerts, analytics_embedding | built | Keep | Listed in Settings |
 
 ### 5.11 Interface (AN-NAV)
 
@@ -329,10 +329,10 @@ The job model owns the detail; each row is *Keep* with the job model section nam
 | --- | --- | --- | --- | --- | --- |
 | AN-NAV-01 | One application id `analytics`; one launcher icon; one Analytics menu group | three icons, menu ids `bi.*`, `bi-library.*`, `bi-jobs.*`, `bi-designer` | built (three) | Replace | Section 9 |
 | AN-NAV-02 | Menu items bound to handlers | DES menu ids `bi.palette.cards`, `.save_checkpoint`, `.history`, `.where_used` | inert (no command registered) | Replace | Each menu id has a handler or does not exist |
-| AN-NAV-03 | Context menu entry "BI questions..." on connections (five engines; MySQL missing) | bi_query_builder_ui; bi_ui_mysql_handoff | partial | Replace | "Analytics..." on every supported engine |
+| AN-NAV-03 | Context menu entry "BI questions..." on connections (five engines; MySQL missing) | analytics_query_builder_ui; analytics_ui_mysql_handoff | partial | Replace | "Analytics..." on every supported engine |
 | AN-NAV-04 | Navigator and toolbar match the Data Navigator (icon-only buttons with localised hover text, same tree) | N8 | built (Jobs) | Keep | |
 | AN-NAV-05 | Colour modes, schemes, 15 locales without restart | job model 11 | built | Keep | |
-| AN-NAV-06 | Forms carry `SR-F-nnnnnn` references; FM01–FM54 assigned | bi_ui_specification 7 | partial | Keep | Re-assigned to the surfaces of 4.2 (table in 9.3) |
+| AN-NAV-06 | Forms carry `SR-F-nnnnnn` references; FM01–FM54 assigned | analytics_ui_specification 7 | partial | Keep | Re-assigned to the surfaces of 4.2 (table in 9.3) |
 | AN-NAV-07 | Icons: placeholder ribbon icons replaced; new icons only with licence recorded (DN-24) | U4; spec 9 | partial | Keep | |
 | AN-NAV-08 | Mis-wired entry: the Questions tool surface passes the wrong props | inventory finding | broken | Replace | Gone with the legacy surface |
 
@@ -366,7 +366,7 @@ Proposed (decision AD-3): **object-level levels on jobs and collections are the 
 | Store | Holds | Notes |
 | --- | --- | --- |
 | Configuration store (`user_configuration.fdb` / `cdeadmin.fdb`) | jobs, connections, collections and grants, alerts, embeds, notifications, Git settings and credentials | tables already exist for jobs, Git, alerts, embeds, grants; library organisation for jobs is new (AD-2) |
-| Local BI database (`bi_local.fdb`) | cache tables, refresh logs, local editable tables, result sets and chunks | proposed to absorb `bi_results.fdb` (AD-4); one retention and allowance policy |
+| Local Analytics database (`bi_local.fdb`) | cache tables, refresh logs, local editable tables, result sets and chunks | proposed to absorb `bi_results.fdb` (AD-4); one retention and allowance policy |
 | Design store (`designs.fdb`) | legacy designs and their library tables until conversion is proven | read-only to the new module after phase 7; not deleted |
 | Git | job DDN history | never credentials |
 
@@ -406,7 +406,7 @@ same component mounted in two places.
 | SQ-14 | **SQL to model.** A parser covers single and compound selects, joins, `WHERE` with `OR`, `GROUP BY`, `HAVING`, `ORDER BY`, `LIMIT/OFFSET`, CTEs including recursive, window functions with frames and named windows, `CASE` and casts. What it cannot parse falls back to a raw-SQL query with fidelity `exact`, `lossy` or `none` and a list of the losses. Property test: for the supported subset, model → SQL → model is identity. |
 | SQ-15 | **The builder (one component).** Stage-based: a list of CTE stages (add, rename, reorder by dependency, mark recursive) plus the final select; per stage: sources and derived tables, joins, a column and expression editor, nested `AND`/`OR` filters, group by, having, a **Windows panel** (function, arguments, partition, order, frame, named windows), `qualify`, order, limit and offset; a set-operation composer; *Preview SQL*; per-stage row preview with a row cap; a dataflow view. Options an engine lacks are disabled with the reason. No JSON editing. Keyboard and screen-reader operable. Mounted in the SQL Editor and in the Analytics query datasource. |
 | SQ-16 | **Lineage.** The dataflow view draws one node per stage (CTE, derived table, set operand, window wrapper). |
-| SQ-17 | **Local queries.** A query datasource can run *remotely* on its connection or *locally* in the local BI database over cached copies of the job's datasources (FirebirdSQL, which has CTEs and windows); local queries are how a window or CTE is applied to cached data and to a join of several connections. The engine in use is shown. |
+| SQ-17 | **Local queries.** A query datasource can run *remotely* on its connection or *locally* in the local Analytics database over cached copies of the job's datasources (FirebirdSQL, which has CTEs and windows); local queries are how a window or CTE is applied to cached data and to a join of several connections. The engine in use is shown. |
 | SQ-18 | **Query datasource.** Kind `query`: structured (`sqlmodel@2`) or SQL text, with parameters, run remotely or locally (SQ-17), cached under the ordinary datasource cache rules, with the join fan-out analysis. It is a datasource: displays, dashboards and jobs use it like any other. |
 | SQ-19 | **Guard rails.** Row cap on every run, optional *Explain* tab where the engine supports it, and a visible warning for queries the fan-out analysis flags. |
 | SQ-20 | **Time and cancellation.** A per-query timeout (default 60 s, configurable) and a cancel action in the UI and API, for remote and local runs. The recursion guard of SQ-08 uses it. |
@@ -425,7 +425,7 @@ same component mounted in two places.
   inside Analytics (Library > Exchange > "Open earlier designs").
 * Action ids follow `analytics.<surface>.<verb>` (for example `analytics.library.new`, `analytics.display.run`). Every id in a menu
   or ribbon has a registered handler; an id with no handler is a failing test (closes AN-NAV-02).
-* Menus (bi_ui_specification pattern, indices kept): Library (10), Edit (20), View (30), Query (40, display editor and query builder
+* Menus (analytics_ui_specification pattern, indices kept): Library (10), Edit (20), View (30), Query (40, display editor and query builder
   only), Dashboard (45, designer and viewer), **Share & Deliver (50)**, then the merged Applications (60, adds *Analytics
   Settings...*), Window (70) and Help (80, adds Analytics Reference, Chart Reference, Expression and Window Function Reference,
   Keyboard Shortcuts).
@@ -544,11 +544,11 @@ the library's New menu loses the "SQL query" kind and its import handler does no
 | C5 | Donor items deferred or excluded (F07, F09, F15, B13, J03, G16, C14, C17) vs the alpha scope | **R**: in unless enterprise-only or free CSS/HTML; B13/J03 (security) wait for SBsql; G16 per AD-8 |
 | C6 | Public link as a reviewed switch (D12) vs "no public links" (permissions and embedding docs) | **P** AD-5: no public links in the alpha |
 | C7 | Row, column and domain security: in scope vs deferred | **R** (2026-12-02): in scope, enforcement waits for SBsql |
-| C8 | "No BI write-back in the first release" (AGENTS 2026-11-10) vs write-back to the local BI database (N1) vs action buttons through native-operation review (2026-11-11) | **R**: N1 (local only) is in; **P** AD-8: remote action buttons stay deferred |
+| C8 | "No BI write-back in the first release" (AGENTS 2026-11-10) vs write-back to the local Analytics database (N1) vs action buttons through native-operation review (2026-11-11) | **R**: N1 (local only) is in; **P** AD-8: remote action buttons stay deferred |
 | C9 | Collector bindings deferred (AGENTS) vs implemented read-only (2026-11-11) | the newer document and the code win: read-only bindings kept; monitoring dashboards stay display-only |
-| C10 | The seven surfaces of `bi_ui_specification` vs the job navigator | section 4.2 and 9 |
+| C10 | The seven surfaces of `analytics_ui_specification` vs the job navigator | section 4.2 and 9 |
 | C11 | `designs.db` (2026-11-10 notes) vs `designs.fdb` | `designs.fdb` (owner amendment 2026-11-29) |
-| C12 | `bi_results.fdb` vs `bi_local.fdb` | **P** AD-4: one local BI database |
+| C12 | `bi_results.fdb` vs `bi_local.fdb` | **P** AD-4: one local Analytics database |
 | C13 | AGENTS defers parent-child hierarchies, perspectives, translations, semi-additive measures and SML/Ossie; the Models document 2026-11-11 delivers them | the code and the later document win; AGENTS note to be updated when the Cube specification is revised (not in this work) |
 | C14 | Icon counts (decision sheet 52 vs specification 53; 255 vs 94 existing) | regenerate from the icon registry at phase 0 |
 | C15 | Question surface: one with Edit/Explore (D2, owner A) vs the decision sheet's suggestion of a separate viewer | D2 as answered: one surface |
@@ -565,7 +565,7 @@ decided in the stronger form shown. All fifteen are answered.
 | AD-1 | May a display be reused (referenced) by several jobs? | **No.** A display is not shared by reference between jobs; a new display or a copy may exist in a separate job. Sharing in the Common Store shares whole jobs |
 | AD-2 | Where do collections, tags, pins, bookmarks and trash of *jobs* live? | **Agreed (recommendation).** Configuration store (job-owned); the design-store library stays for legacy designs until conversion is proven |
 | AD-3 | One permission model | **Agreed.** Object-level levels on jobs and collections (section 6); project roles map onto them |
-| AD-4 | One local BI database | **Agreed.** `bi_local.fdb` absorbs `bi_results.fdb` |
+| AD-4 | One local Analytics database | **Agreed.** `bi_local.fdb` absorbs `bi_results.fdb` |
 | AD-5 | Public links | **Agreed.** None in the alpha; signed embeds only; D12 revisited in the beta |
 | AD-6 | Final chart catalogue | **Agreed.** The union of the designer's 14, the 19 of D6 and the job model's scope, mapped to DDN profiles; **list fixed in section 14.1** |
 | AD-7 | Dashboard layout | **Agreed.** 24-column grid editor; the 1 to 4 column layout becomes a preset |
@@ -636,7 +636,7 @@ is specification, then descriptors, then backend, then interface, then tests (AG
    test; refusal-only and stub tests do not count.
 3. **SQL.** The acceptance corpus SQ-23 passes on SQLite, DuckDB, MySQL, MariaDB, PostgreSQL and Firebird; engines that cannot
    run an option refuse it with the documented reason.
-4. **Legacy defects.** Section 12's list and BI_QA_REVIEW U4–U8 are closed.
+4. **Legacy defects.** Section 12's list and ANALYTICS_QA_REVIEW U4–U8 are closed.
 5. **Interface QA.** Navigator, dashboards, dialogs and every tabbed bar are reviewed by the owner in the running demo; the demo
    seeds (`demo.sh seed-bi`) are extended to exercise every row.
 6. **Nothing lost.** After conversion, every legacy design is either converted or listed in the conversion report with its loss and

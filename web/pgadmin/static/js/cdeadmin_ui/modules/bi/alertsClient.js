@@ -8,7 +8,7 @@
 //////////////////////////////////////////////////////////////
 
 /*
- * The alert and subscription actions (docs/en_US/bi_alerts.rst, "Actions") as
+ * The alert and subscription actions (docs/en_US/analytics_alerts.rst, "Actions") as
  * methods biClient.js mixes into the one BI client. `call(action, request)` is
  * the same unwrapping post the other BI methods use.
  */

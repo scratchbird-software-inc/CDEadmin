@@ -1,4 +1,4 @@
-"""Timed refresh of cached datasources (docs/BI_JOB_MODEL.md section 5.1)."""
+"""Timed refresh of cached datasources (docs/ANALYTICS_JOB_MODEL.md section 5.1)."""
 import datetime
 
 from pgadmin.cdeadmin.bi_jobs.datasource import normalize_datasource

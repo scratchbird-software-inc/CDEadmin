@@ -7,7 +7,7 @@
 #
 ##########################################################################
 
-"""Import of an Apache Superset export bundle into a job (docs/BI_JOB_MODEL.md, alpha scope).
+"""Import of an Apache Superset export bundle into a job (docs/ANALYTICS_JOB_MODEL.md, alpha scope).
 
 A Superset export is a ZIP of YAML files (``metadata.yaml``, ``databases/``, ``datasets/``, ``charts/``, ``dashboards/``) linked by
 UUID.  This clean-room reader maps what the job model can hold - datasets to datasources, charts to displays, dashboards to

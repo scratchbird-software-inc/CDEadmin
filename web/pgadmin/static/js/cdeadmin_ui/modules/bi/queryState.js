@@ -10,7 +10,7 @@
 /*
  * Builder state for BI saved questions: one pure reducer plus the two
  * conversions that connect it to the backend contract (docs/en_US/
- * bi_saved_questions.rst): toQuestion(state) produces the question document
+ * analytics_saved_questions.rst): toQuestion(state) produces the question document
  * the bi_* actions accept, fromQuestion(record) loads one. Nothing here
  * touches the DOM, the network or an engine identity.
  *

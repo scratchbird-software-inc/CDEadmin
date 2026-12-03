@@ -7,7 +7,7 @@
 #
 ##########################################################################
 
-"""Job status workflow (docs/BI_JOB_MODEL.md section 8, approved 2026-12-01).
+"""Job status workflow (docs/ANALYTICS_JOB_MODEL.md section 8, approved 2026-12-01).
 
 The job statuses are WIP, DRAFT, PENDING and APPROVED.  They are stored in the DDN as the four canonical DDN statuses
 (WIP = Draft, DRAFT = In-progress, PENDING = In-review, APPROVED = Accepted), so DDN's own meaning is unchanged and only

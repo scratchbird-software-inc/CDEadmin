@@ -9,7 +9,7 @@
 
 """Signed embedding of BI dashboards and questions.
 
-See ``docs/en_US/bi_embedding.rst`` (design, threat model, residual risks).
+See ``docs/en_US/analytics_embedding.rst`` (design, threat model, residual risks).
 
 Two halves share this module:
 

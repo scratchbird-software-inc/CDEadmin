@@ -424,7 +424,7 @@ Owner decisions, 2026-11-10 (BI questions and dashboards):
 
 ## BI jobs, datasources and displays (owner direction, approved 2026-12-01)
 
-The owning specification is `docs/BI_JOB_MODEL.md` (approved), with the mockups in
+The owning specification is `docs/ANALYTICS_JOB_MODEL.md` (approved), with the mockups in
 `docs/en_US/design_assets/analytics/` (pages 01 to 23, English and French) and the donor review and screen specifications
 `docs/en_US/bi_ui_*.rst`. This supersedes the earlier BI decisions that conflict with it: questions and dashboards are
 no longer separate designs; everything is in a **job**. Read the specification before changing BI. Summary:
@@ -432,10 +432,10 @@ no longer separate designs; everything is in a **job**. Read the specification b
 - Hierarchy: User, Type (private local, private common, private shared, public common), Job, Connections, DataSources,
   Displays. Connections are chosen from the connections open in the Data Navigator and saved in the configuration store.
 - A datasource is a table, view or selectable procedure, and is **live**, **cached** (pulled with remote pushdown into the
-  local Firebird BI database; cross-connection joins always run locally on the cache, written as FirebirdSQL) or **local**
+  local Firebird Analytics database; cross-connection joins always run locally on the cache, written as FirebirdSQL) or **local**
   (cache-only, editable). Cache options: sharing, refresh by interval, schedule, server event, Kafka or manual,
   retention, size, history, failure policy, protection. Kafka forms exist in the alpha; ingestion is beta.
-- **Write-back goes to the local BI database only, never to the originating remote database.** Writes to a cache that has a
+- **Write-back goes to the local Analytics database only, never to the originating remote database.** Writes to a cache that has a
   remote source need keyed refresh and are kept as an overlay.
 - Job status WIP, DRAFT, PENDING, APPROVED (stored as DDN Draft, In-progress, In-review, Accepted). An approved job is frozen:
   a new revision starts at WIP. DEPRECATED, with its pointer to a replacement or Archive, lives in the project, not in the DDN.
@@ -456,7 +456,7 @@ BI Questions & Dashboards (the design-store designer), the BI Library and BI Job
 application id, one launcher icon and one set of controls. The owning specification is `docs/ANALYTICS_MODULE.md` (approved 2026-12-02): read it, and `docs/MODULE_MAP.md`, before changing anything BI. Its section 5 is the parity matrix: every
 feature of the earlier BI surfaces has a row with a disposition, and a feature with no row is a defect in the specification.
 
-- The job model (`docs/BI_JOB_MODEL.md`) is the Jobs part of it and stays approved. Questions and dashboards are displays and
+- The job model (`docs/ANALYTICS_JOB_MODEL.md`) is the Jobs part of it and stays approved. Questions and dashboards are displays and
   layouts inside a job; the designer's Draft/In progress/In review/Accepted names give way to WIP/DRAFT/PENDING/APPROVED.
 - The SQL builders must cover CTEs (including recursive) and window functions (frames, named windows, lag/lead, filtering on
   window results). One query model, one generator, one builder component for the SQL Editor and for Analytics query

@@ -7,7 +7,7 @@
 #
 ##########################################################################
 
-"""BI sharing and permissions (docs/en_US/bi_permissions.rst).
+"""BI sharing and permissions (docs/en_US/analytics_permissions.rst).
 
 A matrix of owner / viewer / editor / manager / no-grant / role-member
 across direct grants, collection inheritance and overrides, dashboards with

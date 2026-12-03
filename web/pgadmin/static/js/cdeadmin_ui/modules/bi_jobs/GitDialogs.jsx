@@ -8,7 +8,7 @@
 //////////////////////////////////////////////////////////////
 
 /*
- * Git history of jobs (docs/BI_JOB_MODEL.md, section 8). The settings dialog edits the application-wide default; the history dialog shows
+ * Git history of jobs (docs/ANALYTICS_JOB_MODEL.md, section 8). The settings dialog edits the application-wide default; the history dialog shows
  * the commits that changed a job's file and commits it on request. Commits stay on this machine: nothing here pushes to anything.
  */
 

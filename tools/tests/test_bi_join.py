@@ -3,7 +3,7 @@
 # Copyright (C) 2013 - 2026, The pgAdmin Development Team
 # This software is released under the PostgreSQL Licence
 ##########################################################################
-"""Joined datasources: FirebirdSQL over the cached copies in the local BI database (docs/BI_JOB_MODEL.md, "Joins across connections")."""
+"""Joined datasources: FirebirdSQL over the cached copies in the local BI database (docs/ANALYTICS_JOB_MODEL.md, "Joins across connections")."""
 import gc
 
 import pytest

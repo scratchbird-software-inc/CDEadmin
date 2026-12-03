@@ -179,7 +179,7 @@ def analytics_home():
     work = f'<div class="home">{glance}{two(cont, attn)}{start}{pinned}{sched}{learn}</div>'
     tabs = tib('Analytics #1', [('Home', True), ('Library', False), ('View', False)], [
         group('Create', [('New job', 'new')], [('New display', 'chart'), ('New dashboard', 'grid')]),
-        group('Import', [('Import', 'import')], [('Template', 'book'), ('Convert earlier BI', 'refresh')]),
+        group('Import', [('Import', 'import')], [('Template', 'book'), ('Convert earlier dashboards', 'refresh')]),
         group('Customise', [('Edit Home', 'gear')], [('Reset Home', 'refresh')])])
     return page('Analytics: Home', ['Library', 'Edit', 'View', 'Dashboard', 'Share & Deliver', 'Applications', 'Window', 'Help'], 'Library', 2, tabs,
                 'Job Navigator', left, 'Home', work, status=('Analytics · Home', '15 jobs · 1 awaiting you'), cap=CAP + 'Analytics, Home tab (docs/UI_PATTERNS.md)')

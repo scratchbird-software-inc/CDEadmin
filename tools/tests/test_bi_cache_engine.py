@@ -1,4 +1,4 @@
-"""Cached and local datasources in the local BI database (docs/BI_JOB_MODEL.md sections 5 and 7), on a real Firebird file."""
+"""Cached and local datasources in the local BI database (docs/ANALYTICS_JOB_MODEL.md sections 5 and 7), on a real Firebird file."""
 import datetime
 
 import pytest

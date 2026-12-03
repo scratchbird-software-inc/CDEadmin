@@ -1,4 +1,4 @@
-"""French interface strings for the BI mockups (language-switch review; BI_JOB_MODEL 11b, N12).
+"""French interface strings for the BI mockups (language-switch review; ANALYTICS_JOB_MODEL 11b, N12).
 
 EXACT maps a whole text node (or tooltip) to its translation; FRAGMENTS maps a phrase found inside a longer text node.
 Only interface text is translated. Fixture data (job, collection, connection, table and column names, user names) is
@@ -10,8 +10,8 @@ EXACT = {
     # shell, menus, status
     'Applications': 'Applications', 'Window': 'Fenêtre', 'Help': 'Aide', 'Library': 'Bibliothèque', 'Edit': 'Édition',
     'View': 'Affichage', 'Query': 'Requête', 'Share': 'Partage', 'Light': 'Clair', 'Dark': 'Sombre', 'Settings': 'Paramètres',
-    'MOCKUP': 'MAQUETTE', 'BI Navigator': 'Navigateur BI', 'BI Library': 'Bibliothèque BI', 'Properties': 'Propriétés',
-    'BI #1': 'BI n° 1', 'BI Job #1': 'Tâche BI n° 1',
+    'MOCKUP': 'MAQUETTE', 'Job Navigator': 'Navigateur des tâches', 'Analytics Library': 'Bibliothèque Analytics', 'Properties': 'Propriétés',
+    'Analytics #1': 'Analytics n° 1',
     # navigator
     'Favourites': 'Favoris', 'Recent': 'Récents', 'Collections': 'Collections', 'Personal': 'Personnel', 'Shared': 'Partagé',
     'Models': 'Modèles', 'Metrics': 'Mesures', 'Data Sources': 'Sources de données', 'Trash': 'Corbeille',
@@ -103,7 +103,7 @@ EXACT = {
     'Filter and sort run on the remote engine, so only needed rows are pulled.': 'Le filtre et le tri s’exécutent sur le moteur distant : seules les lignes utiles sont extraites.',
     'The local table is created from the remote metadata. A lossy mapping needs an explicit choice.': 'La table locale est créée à partir des métadonnées distantes. Une conversion avec perte exige un choix explicite.',
     'The preview runs on the remote engine with the account chosen on the Account tab. Procedure parameters are entered on the Filter & sort tab.': 'L’aperçu s’exécute sur le moteur distant avec le compte choisi dans l’onglet Compte. Les paramètres de procédure se saisissent dans l’onglet Filtre et tri.',
-    '○ Live (query the remote engine on use)  ◉ Cached (copy into the local BI database)  ○ Local (cache-only table, editable)': '○ Direct (interroger le moteur distant à l’usage)  ◉ En cache (copie dans la base BI locale)  ○ Local (table de cache seul, modifiable)',
+    '○ Live (query the remote engine on use)  ◉ Cached (copy into the local Analytics database)  ○ Local (cache-only table, editable)': '○ Direct (interroger le moteur distant à l’usage)  ◉ En cache (copie dans la base Analytics locale)  ○ Local (table de cache seul, modifiable)',
     '◉ Private to this job  ○ Shareable with other jobs': '◉ Privé à cette tâche  ○ Partageable avec d’autres tâches',
     # refresh
     'Trigger': 'Déclencheur', 'Setting': 'Réglage', 'Interval': 'Intervalle', 'Schedule': 'Planification', 'Server event': 'Événement serveur',

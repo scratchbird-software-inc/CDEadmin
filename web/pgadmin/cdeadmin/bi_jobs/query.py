@@ -7,7 +7,7 @@
 #
 ##########################################################################
 
-"""Read-only SELECT statements for a datasource, per engine, with bound parameters (docs/BI_JOB_MODEL.md section 5).
+"""Read-only SELECT statements for a datasource, per engine, with bound parameters (docs/ANALYTICS_JOB_MODEL.md section 5).
 
 The datasource definition is the shared structured form (object, columns, filter, sort, limit); this module turns it into
 dialect SQL.  Names are quoted, never spliced as typed; every value is a bound parameter; the only statement produced is a

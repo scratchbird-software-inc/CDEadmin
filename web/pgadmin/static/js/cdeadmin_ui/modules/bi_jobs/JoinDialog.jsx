@@ -8,7 +8,7 @@
 //////////////////////////////////////////////////////////////
 
 /*
- * Join builder (docs/BI_JOB_MODEL.md, "Joins across connections"; mockup 23). A join runs on the local cache: every input must be a
+ * Join builder (docs/ANALYTICS_JOB_MODEL.md, "Joins across connections"; mockup 23). A join runs on the local cache: every input must be a
  * cached or local datasource. The FirebirdSQL it runs is generated and shown, never typed.
  */
 

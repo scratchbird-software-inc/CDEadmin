@@ -10,7 +10,7 @@
 """The unauthenticated surface of signed embedding.
 
 Deliberately the only unauthenticated BI code, and deliberately small.  See
-``docs/en_US/bi_embedding.rst`` ("Threat model").
+``docs/en_US/analytics_embedding.rst`` ("Threat model").
 
 * Nothing here reads or sets a cookie: a WSGI layer removes the ``Cookie``
   request header and any ``Set-Cookie`` response header for these paths, so

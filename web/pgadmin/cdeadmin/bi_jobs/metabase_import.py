@@ -7,7 +7,7 @@
 #
 ##########################################################################
 
-"""Import of Metabase questions and dashboards into a job (docs/BI_JOB_MODEL.md, alpha scope).
+"""Import of Metabase questions and dashboards into a job (docs/ANALYTICS_JOB_MODEL.md, alpha scope).
 
 Two inputs are read, both clean-room from the documented file shapes:
 

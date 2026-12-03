@@ -7,7 +7,7 @@
 #
 ##########################################################################
 
-"""Datasource and cache settings (docs/BI_JOB_MODEL.md sections 5 to 7, approved 2026-12-01).
+"""Datasource and cache settings (docs/ANALYTICS_JOB_MODEL.md sections 5 to 7, approved 2026-12-01).
 
 A datasource is a table, view or selectable procedure on one connection, with columns, filter, sort and the running
 identity, and a mode: ``live`` (queried on the remote engine on use), ``cached`` (copied into the local BI database) or
@@ -116,7 +116,7 @@ def normalize_trigger(raw: Mapping, path: str) -> dict:
 
 
 def normalize_cache(raw: Mapping | None, *, writable: bool = False, path: str = 'cache') -> dict:
-    """Cache options of a cached datasource, with defaults.  See BI_JOB_MODEL section 5."""
+    """Cache options of a cached datasource, with defaults.  See ANALYTICS_JOB_MODEL section 5."""
     raw = dict(raw or {})
     refresh = dict(raw.get('refresh') or {})
     method = _enum(refresh.get('method'), REFRESH_METHODS, f'{path}.refresh.method', 'replace')

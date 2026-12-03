@@ -8,7 +8,7 @@
 //////////////////////////////////////////////////////////////
 
 /*
- * Import of a Superset or Metabase export into the job (docs/BI_JOB_MODEL.md). "Check" reads the file and shows what would be
+ * Import of a Superset or Metabase export into the job (docs/ANALYTICS_JOB_MODEL.md). "Check" reads the file and shows what would be
  * imported and what would not, without changing the job; "Import" then applies it. Nothing is dropped without a line in the report.
  */
 

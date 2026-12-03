@@ -125,18 +125,18 @@ upstream attribution.
    duckdb_functional_completion
    sqlite_functional_completion
    native_dialect_tooling
-   bi_data_structures
-   bi_saved_questions
-   bi_dashboards
-   bi_permissions
-   bi_alerts
-   bi_embedding
-   bi_query_builder_ui
-   bi_dashboard_ui
-   bi_models_view
-   bi_ui_mysql_handoff
-   bi_ui_design_definition
-   bi_ui_donor_review
-   bi_ui_decision_sheet
-   bi_ui_specification
+   analytics_data_structures
+   analytics_saved_questions
+   analytics_dashboards
+   analytics_permissions
+   analytics_alerts
+   analytics_embedding
+   analytics_query_builder_ui
+   analytics_dashboard_ui
+   analytics_models_view
+   analytics_ui_mysql_handoff
+   analytics_ui_design_definition
+   analytics_ui_donor_review
+   analytics_ui_decision_sheet
+   analytics_ui_specification
    sql_builder

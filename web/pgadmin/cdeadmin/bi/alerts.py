@@ -9,7 +9,7 @@
 
 """Threshold alerts and scheduled subscriptions for BI content.
 
-See ``docs/en_US/bi_alerts.rst``.  An *alert* runs a saved question on a
+See ``docs/en_US/analytics_alerts.rst``.  An *alert* runs a saved question on a
 schedule and fires when a condition on the result holds; a *subscription*
 delivers a question or dashboard snapshot on a schedule.  Both are stored
 as one object (``BIAlert``), scheduled and leased by the report scheduler's

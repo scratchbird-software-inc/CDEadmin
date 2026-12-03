@@ -8,7 +8,7 @@
 //////////////////////////////////////////////////////////////
 
 /*
- * The bi_dashboard_* actions (docs/en_US/bi_dashboards.rst, "Actions") and
+ * The bi_dashboard_* actions (docs/en_US/analytics_dashboards.rst, "Actions") and
  * the stored-question run a drill-through needs, as methods that biClient.js
  * mixes into the one BI client. `call(action, request)` is the same
  * unwrapping post the question methods use.

@@ -7,7 +7,7 @@
 #
 ##########################################################################
 
-"""HTTP routes of the BI job layer: ``/cdeadmin/api/bi/jobs`` (docs/BI_JOB_MODEL.md).
+"""HTTP routes of the BI job layer: ``/cdeadmin/api/bi/jobs`` (docs/ANALYTICS_JOB_MODEL.md).
 
 Every route needs a signed-in user and works only on that user's own jobs.  Catalog, preview and refresh run over the
 user's own connection through the workspace service, so no route ever handles a credential.  Responses are
@@ -1059,7 +1059,7 @@ def init_app(app) -> None:
 
 
 def start_scheduler(app):
-    """Refresh due cached datasources while the application runs (docs/BI_JOB_MODEL.md 5.1; alpha: not headless)."""
+    """Refresh due cached datasources while the application runs (docs/ANALYTICS_JOB_MODEL.md 5.1; alpha: not headless)."""
     from .scheduler import RefreshScheduler
     if app.extensions.get('cdeadmin_bi_scheduler'):
         return app.extensions['cdeadmin_bi_scheduler']

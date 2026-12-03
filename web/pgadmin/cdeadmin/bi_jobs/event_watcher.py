@@ -7,7 +7,7 @@
 #
 ##########################################################################
 
-"""Refresh of cached datasources when the remote server publishes an event (docs/BI_JOB_MODEL.md section 5.1).
+"""Refresh of cached datasources when the remote server publishes an event (docs/ANALYTICS_JOB_MODEL.md section 5.1).
 
 Firebird events (``POST_EVENT`` from server-side code) are the only kind today.  While ScratchRobin is open, one native
 subscription per cached datasource listens for the event names of its ``event`` triggers, over the owner's own open connection;

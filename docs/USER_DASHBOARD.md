@@ -97,7 +97,7 @@ Per owner decision 3 the master is a **separate product**, not a mode of Robin. 
 * **Policy comes down, data goes up.** The master may set which connections and machines a Robin monitors, thresholds, who may unlock, and the locked defaults. Robin sends status and alert data the user's permissions and the master's policy allow, never credentials, queries or result data.
 * **One alert, not two.** An alert raised locally and centrally is one item with a shared identity, and acknowledgements are synchronised.
 * **Identity** is the organisation's, not a second password store: single sign-on where the master offers it, and the instance identity is revocable by the master.
-* The **expanded API** the master offers is the master product's to specify. Robin should list what it needs from it here, and the master team then answers: registration, policy fetch, status and alert push, acknowledgement, and the organisation views (fleet, machines, shared alerts). Dashboard clients across the organisation are served by the master, using the display-only viewer rules in `docs/BI_JOB_MODEL.md`.
+* The **expanded API** the master offers is the master product's to specify. Robin should list what it needs from it here, and the master team then answers: registration, policy fetch, status and alert push, acknowledgement, and the organisation views (fleet, machines, shared alerts). Dashboard clients across the organisation are served by the master, using the display-only viewer rules in `docs/ANALYTICS_JOB_MODEL.md`.
 * **Machines.** Monitoring machines and processes belongs to the Health Reporter module (`docs/MODULE_MAP.md`), which has no specification yet. The Organisation scope depends on it.
 
 ## 8. Security

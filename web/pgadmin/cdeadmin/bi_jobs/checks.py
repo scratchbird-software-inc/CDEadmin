@@ -7,7 +7,7 @@
 #
 ##########################################################################
 
-"""Review checks run before a job enters PENDING (docs/BI_JOB_MODEL.md section 8; DDN change request section 14)."""
+"""Review checks run before a job enters PENDING (docs/ANALYTICS_JOB_MODEL.md section 8; DDN change request section 14)."""
 
 from __future__ import annotations
 

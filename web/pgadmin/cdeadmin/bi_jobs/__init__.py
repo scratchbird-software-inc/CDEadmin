@@ -7,4 +7,4 @@
 #
 ##########################################################################
 
-"""BI jobs: connections, datasources, caches and displays (docs/BI_JOB_MODEL.md, approved 2026-12-01)."""
+"""BI jobs: connections, datasources, caches and displays (docs/ANALYTICS_JOB_MODEL.md, approved 2026-12-01)."""

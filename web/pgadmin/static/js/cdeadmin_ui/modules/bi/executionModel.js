@@ -10,7 +10,7 @@
 import {resultTable} from './chartData';
 
 /**
- * Read a bi_question_execute response (docs/en_US/bi_saved_questions.rst,
+ * Read a bi_question_execute response (docs/en_US/analytics_saved_questions.rst,
  * "Execution"): the first rendered page (`page.view_model`, `page.page`) of
  * the admitted result, the result id for further pages, the cache report and
  * the columns the question's result policy redacts.

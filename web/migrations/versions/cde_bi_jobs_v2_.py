@@ -9,7 +9,7 @@
 
 """Add the Git settings of BI jobs (application default, project setting, project override).
 
-Docs: docs/BI_JOB_MODEL.md (section 8).  One row holds the settings of one scope; the most specific scope wins per key.
+Docs: docs/ANALYTICS_JOB_MODEL.md (section 8).  One row holds the settings of one scope; the most specific scope wins per key.
 Bumps SCHEMA_VERSION to 63.
 
 Revision ID: cde_bi_jobs_v2

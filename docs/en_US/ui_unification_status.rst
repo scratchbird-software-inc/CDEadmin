@@ -531,7 +531,7 @@ list, get, create, update, enable, disable, rotate, retire_key, revoke, delete,
 mint, preview, check_token, stats). BI UI: Embed dialog on question and
 dashboard pages. Tests: ``tools/tests/test_cdeadmin_bi_embedding.py``; Jest
 ``embeds`` and ``EmbedDialog`` specs on fixtures generated from the real
-backend. See :doc:`bi_embedding` (threat model, residual risks, decisions).
+backend. See :doc:`analytics_embedding` (threat model, residual risks, decisions).
 
 BI alerts and subscriptions (2026-10-28)
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -555,7 +555,7 @@ builder, schedule picker with next-run preview, channel and recipient picker,
 test evaluate, history and mute. Tests:
 ``tools/tests/test_cdeadmin_bi_alerts.py`` (fake clock); Jest ``alerts`` and
 ``AlertsPanel`` specs on fixtures generated from the real backend. See
-:doc:`bi_alerts` (security model and residual risks).
+:doc:`analytics_alerts` (security model and residual risks).
 
 Semantic-model workspace retired (2026-10-28)
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -572,7 +572,7 @@ questions and BI dashboards through ``semantic_model_migrate`` (dry run by
 default, idempotent, model unchanged); reports and schedules stay in the model,
 run through ``report_scheduler`` and are read-only in the view. Capability map,
 dropped capabilities, the subscription TODO and owner decisions are in
-:doc:`bi_models_view`. No shared schema, family renderer or MySQL descriptor was
+:doc:`analytics_models_view`. No shared schema, family renderer or MySQL descriptor was
 edited. Counts from ``python3 tools/validate_ui_descriptors.py --counts``,
 before/after: JSON controls 297/297, MUI imports 244/244, engine-literal UI
 branches 111/111, engine panels in Dialogs 113/113, context-menu branches
@@ -598,7 +598,7 @@ redacted below edit, dashboard cards without question access answer
 root, permission-aware controls, read-only banner, redacted-SQL notice, "No
 access" card. Tests: ``tools/tests/test_cdeadmin_bi_permissions.py``; Jest
 ``sharing``, ``ShareDialog`` and ``SharedTool`` specs on fixtures generated from
-the real backend. See :doc:`bi_permissions` (residual risks included).
+the real backend. See :doc:`analytics_permissions` (residual risks included).
 
 PostgreSQL maintenance actions (2026-10-28)
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -1220,8 +1220,8 @@ through the shared chart wrapper, a SQL mode with SQL-to-question conversion,
 save, save as and revision history. A generic ``open_tool`` context-menu
 handler (``context_menu.py`` and ``ProviderContextMenu.js``) opens any
 registered surface; SQLite, DuckDB, Firebird, MariaDB and PostgreSQL declare the
-entry in ``tools.json``. MySQL awaits its owner (:doc:`bi_ui_mysql_handoff`).
-Structure, state model and gaps are in :doc:`bi_query_builder_ui`. No shared
+entry in ``tools.json``. MySQL awaits its owner (:doc:`analytics_ui_mysql_handoff`).
+Structure, state model and gaps are in :doc:`analytics_query_builder_ui`. No shared
 schema, form or family renderer was edited. Lint before/after: JSON297/297,
 MUI244/244, UI engine branches111/111, panels113/113, context-menu
 branches14/14.
@@ -1237,7 +1237,7 @@ archive, duplicate, search), the workspace has Edit and View modes, and
 ``bi_dashboard_from_ddn`` as an unsaved draft. Layout, filter mapping,
 cross-filter and drill-through logic are pure reducers with Jest specs
 against fixtures generated from the real backend validators. Structure, state
-model and gaps are in :doc:`bi_dashboard_ui`. No shared schema, form or family
+model and gaps are in :doc:`analytics_dashboard_ui`. No shared schema, form or family
 renderer was edited. Lint before/after: JSON297/297, MUI244/244, UI engine
 branches111/111, panels113/113, context-menu branches14/14.
 

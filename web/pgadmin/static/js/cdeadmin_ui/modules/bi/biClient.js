@@ -9,7 +9,7 @@
 
 /*
  * Thin wrapper over the endpoint's workspace action route for the bi_*
- * actions (docs/en_US/bi_saved_questions.rst). `post` is the function
+ * actions (docs/en_US/analytics_saved_questions.rst). `post` is the function
  * makePost() builds: it posts {action, request} and returns the unwrapped
  * data or throws the provider's message. Every request and response shape
  * the UI relies on is visible in this file and nowhere else.

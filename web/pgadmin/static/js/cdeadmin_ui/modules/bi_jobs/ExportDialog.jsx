@@ -8,7 +8,7 @@
 //////////////////////////////////////////////////////////////
 
 /*
- * Export of the job as another BI tool's bundle (docs/BI_JOB_MODEL.md). "Prepare" builds the bundle and shows what it holds and what it
+ * Export of the job as another BI tool's bundle (docs/ANALYTICS_JOB_MODEL.md). "Prepare" builds the bundle and shows what it holds and what it
  * cannot hold; "Download" saves the file. No credential or real connection address is ever in the file.
  */
 

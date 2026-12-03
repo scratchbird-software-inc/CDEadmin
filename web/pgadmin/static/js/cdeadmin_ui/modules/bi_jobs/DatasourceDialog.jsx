@@ -8,7 +8,7 @@
 //////////////////////////////////////////////////////////////
 
 /*
- * The datasource dialog (docs/BI_JOB_MODEL.md sections 5 to 7; mockups 18 to 21). A datasource is a table, view or
+ * The datasource dialog (docs/ANALYTICS_JOB_MODEL.md sections 5 to 7; mockups 18 to 21). A datasource is a table, view or
  * selectable procedure on one of the job's connections, with its columns, filter, sort, running identity, mode (live,
  * cached or local) and cache options. The object list comes from the connection's own catalog and the preview runs on the
  * user's open connection, so nothing is typed from memory and no credential is handled here.

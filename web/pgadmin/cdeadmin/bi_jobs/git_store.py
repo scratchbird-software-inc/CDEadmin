@@ -7,7 +7,7 @@
 #
 ##########################################################################
 
-"""Git history of jobs (docs/BI_JOB_MODEL.md, section 8).
+"""Git history of jobs (docs/ANALYTICS_JOB_MODEL.md, section 8).
 
 A job's DDN file is committed to a repository so that Git, not the file, holds its history.  Settings come from three scopes - the
 application default, a project's setting and a project's override - and the most specific scope wins per key; there is no per-job

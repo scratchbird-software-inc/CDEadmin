@@ -13,7 +13,7 @@ SURFACES = {}
 # ---------------------------------------------------------------- Library
 SURFACES['library'] = dict(
     title='Library', code='LIB',
-    purpose='Find, organise and open BI items: collections, questions, dashboards, models, metrics. The landing surface of the module.',
+    purpose='Find, organise and open Analytics items: collections, questions, dashboards, models, metrics. The landing surface of the module.',
     areas='One display area: the item list (table or card presentation). A second stacked area may show the selected item\'s preview.',
     content=['Items (list)', 'Preview', 'Usage (where used)', 'Trash'],
     presentation=['Table', 'Cards'],
@@ -45,14 +45,14 @@ SURFACES['library'] = dict(
                       C('Visible columns', 'visible_columns', 'S', 'B02')]),
         ]),
     ],
-    status=['BI Library · Shared / Sales', '24 items · 3 selected', 'Sort: Last edited', 'Filter: Dashboards', 'Trash: 2'],
+    status=['Analytics Library · Shared / Sales', '24 items · 3 selected', 'Sort: Last edited', 'Filter: Dashboards', 'Trash: 2'],
     forms=['FM01', 'FM02', 'FM03', 'FM04', 'FM05', 'FM06', 'FM07', 'FM08', 'FM47', 'FM48'],
 )
 
 # ---------------------------------------------------------------- Question
 SURFACES['question'] = dict(
     title='Question', code='QST',
-    purpose='Build, run, explore and save one question: a query shown as a chart or a table. Replaces the first-pass "BI questions" tool.',
+    purpose='Build, run, explore and save one question: a query shown as a chart or a table. Replaces the first-pass questions tool.',
     areas='One or two stacked display areas. Default: Visualization above, Query below when editing; one area when viewing.',
     content=['Visualization', 'Query (visual builder)', 'SQL', 'Data', 'Metadata', 'Messages'],
     presentation=['Chart', 'Grid', 'Mini-form', 'Full form', 'Hybrid'],
@@ -263,7 +263,7 @@ SURFACES['delivery'] = dict(
 
 # ---------------------------------------------------------------- Monitor
 SURFACES['monitor'] = dict(
-    title='BI Monitor', code='MON',
+    title='Analytics Monitor', code='MON',
     purpose='See what is slow, failing or stale: question runs, cache, refresh jobs. Read only except clearing the cache.',
     areas='Table in the first area; the selected run\'s detail in the second.',
     content=['Runs', 'Failing', 'Slow', 'Cache'],
@@ -320,9 +320,9 @@ MENUS = [
       ('Delivery Log', '', 'I05')]),
 ]
 MERGED = [
-    (60, 'Applications', 'Data Sources (project); Preferences (project); BI Settings... (Application Settings target)'),
+    (60, 'Applications', 'Data Sources (project); Preferences (project); Analytics Settings... (Application Settings target)'),
     (70, 'Window', 'Toolbars; Open Application List; User Dashboard; Close'),
-    (80, 'Help', 'BI Reference; Chart Reference; Expression Functions; Keyboard Shortcuts (existing items: SQL Reference, Database Engine Reference, Glossary, Help, About)'),
+    (80, 'Help', 'Analytics Reference; Chart Reference; Expression Functions; Keyboard Shortcuts (existing items: SQL Reference, Database Engine Reference, Glossary, Help, About)'),
 ]
 
 LEFT_DRAWER = [

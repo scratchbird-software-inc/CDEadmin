@@ -10,7 +10,7 @@
 /*
  * Filter mapping and editor diagnostics. A dashboard filter targets, per
  * question card, one parameter of the pinned question or one field of it
- * (docs/en_US/bi_dashboards.rst). The rules here mirror
+ * (docs/en_US/analytics_dashboards.rst). The rules here mirror
  * dashboard_models.check_mappings so the editor can warn before the server
  * refuses a save; the server stays authoritative.
  *

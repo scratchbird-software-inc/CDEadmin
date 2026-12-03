@@ -4,7 +4,7 @@
 
 Adds pages 15 to 23 beside the approved BI mockups (build_mockups.py is unchanged) and adds them to index.html.
 Static HTML with fixture data, drawn in the same kit. They show regions, controls and wording for review; they are not
-runtime code and do not show that any function works. Icons are stand-ins. Specification: docs/BI_JOB_MODEL.md.
+runtime code and do not show that any function works. Icons are stand-ins. Specification: docs/ANALYTICS_JOB_MODEL.md.
 Licence: PostgreSQL Licence.
 """
 import os
@@ -36,7 +36,7 @@ def tibs(active):
         'Displays': (group('Display', btn('New display', 'plus', 'display_new'), btn('Open designer', 'frame', 'display_open'),
                            btn('Duplicate', 'copy', 'display_duplicate'), btn('Delete', 'trash', 'display_delete'))),
     }[active]
-    return tib(JOB_TABS, active, g, instance='BI Job #1')
+    return tib(JOB_TABS, active, g, instance='Analytics #1')
 
 
 def job_tree(sel=None):
@@ -86,7 +86,7 @@ def job_page(name, caption, tab, work, dlg='', sel=None, right=None, pills=None,
         ('Description', 'Weekly revenue and orders by region')])
     pills = pills or [('Sales overview', ''), ('DRAFT', 'al'), ('Private local', ''), ('Project: Regional sales', ''), ('3 connections', ''), ('4 datasources', ''),
                       ('last refresh 09:42', 'ok')]
-    html = page(name, caption, MENUS, 1, tibs(tab), left('BI Navigator', 'My jobs > Private local', job_tree(sel)), work, right,
+    html = page(name, caption, MENUS, 1, tibs(tab), left('Job Navigator', 'My jobs > Private local', job_tree(sel)), work, right,
                 status(*pills), overlay=dlg, tone=tone, dock_icons=DOCK)
     write(name, html)
 
@@ -107,8 +107,8 @@ def m15():
             f'<div style="overflow:auto;flex:1"><table class="grid"><tr><th></th><th>Job</th><th>Type</th><th>Status</th><th>Project</th><th>Last edited</th></tr>{body}</table></div>'
             f'<div class="help">Jobs are grouped by type in the navigator: Private local, Private common, Private shared, Public common. '
             f'DEPRECATED is kept in the project, with a pointer to the replacement or to the archive; it is not part of the job file.</div>')
-    job_page('15-job-library.html', 'Job library grouped by type, with status and project (BI_JOB_MODEL 2, 8, 9)', 'Job', work, sel='job')
-    job_page('15b-job-library-dark.html', 'The same screen in the dark tone (BI_JOB_MODEL 11b)', 'Job', work, sel='job', tone='dark')
+    job_page('15-job-library.html', 'Job library grouped by type, with status and project (ANALYTICS_JOB_MODEL 2, 8, 9)', 'Job', work, sel='job')
+    job_page('15b-job-library-dark.html', 'The same screen in the dark tone (ANALYTICS_JOB_MODEL 11b)', 'Job', work, sel='job', tone='dark')
 
 
 # ------------------------------------------------------------------ 16 status, revision, deprecate
@@ -130,7 +130,7 @@ def m16():
               'When the revision is approved, the project marks the old job <b>DEPRECATED</b> and records either its replacement or Archive.</div>')
     dlg = dialog('Job status: Sales overview', body, primary='Move to PENDING', width=700)
     work = '<div class="dh"><span>My jobs / Private local</span></div><div class="help">Job list behind the dialog.</div>'
-    job_page('16-job-status.html', 'Status dialog: move, checks, revision rule (BI_JOB_MODEL 8; DDN change request R2)', 'Job', work, dlg=dlg, sel='job')
+    job_page('16-job-status.html', 'Status dialog: move, checks, revision rule (ANALYTICS_JOB_MODEL 8; DDN change request R2)', 'Job', work, dlg=dlg, sel='job')
 
 
 def m16b():
@@ -143,7 +143,7 @@ def m16b():
               'which was frozen when it was approved.</div>')
     dlg = dialog('Deprecate approved job (project record)', body, primary='Deprecate', width=640)
     work = '<div class="dh"><span>Project: Company</span></div><div class="help">Project components behind the dialog.</div>'
-    job_page('16b-job-deprecate.html', 'Deprecate: stored in the project, with a pointer to the replacement or Archive (BI_JOB_MODEL 8, 9)', 'Job', work, dlg=dlg)
+    job_page('16b-job-deprecate.html', 'Deprecate: stored in the project, with a pointer to the replacement or Archive (ANALYTICS_JOB_MODEL 8, 9)', 'Job', work, dlg=dlg)
 
 
 # ------------------------------------------------------------------ 17 connections
@@ -160,7 +160,7 @@ def m17():
             '<div class="help">A job opened later with a connection that is not open shows it as <b>not connected</b> and offers to open it; it never runs on another connection.</div>')
     dlg = dialog('Connections for this job', body, primary='Use selected', secondary='Cancel', width=820)
     work = '<div class="dh"><span>Connections</span></div><div class="help">Connection list behind the dialog.</div>'
-    job_page('17-connections.html', 'Connections dialog: choose among the open connections (BI_JOB_MODEL 4)', 'Connections', work, dlg=dlg)
+    job_page('17-connections.html', 'Connections dialog: choose among the open connections (ANALYTICS_JOB_MODEL 4)', 'Connections', work, dlg=dlg)
 
 
 # ------------------------------------------------------------------ 18-21 datasource dialog
@@ -191,11 +191,11 @@ def m18():
               '<tr><td>10243</td><td>AMER</td><td class="n">88.00</td><td>2026-11-30</td></tr><tr><td>10244</td><td>EMEA</td><td class="n">2,950.00</td><td>2026-12-01</td></tr>'
               '<tr><td>10245</td><td>AMER</td><td class="n">415.75</td><td>2026-12-01</td></tr></table>'
               '<div class="help">The preview runs on the remote engine with the account chosen on the Account tab. Procedure parameters are entered on the Filter & sort tab.</div>')
-    job_page('18-datasource-source.html', 'Datasource dialog, Source tab (BI_JOB_MODEL 5)', 'DataSources', ds_work(), dlg=ds_dialog(0, body), sel='ds')
+    job_page('18-datasource-source.html', 'Datasource dialog, Source tab (ANALYTICS_JOB_MODEL 5)', 'DataSources', ds_work(), dlg=ds_dialog(0, body), sel='ds')
 
 
 def m19():
-    body = ('<div class="two">' + field('Mode', '○ Live (query the remote engine on use)  ◉ Cached (copy into the local BI database)  ○ Local (cache-only table, editable)')
+    body = ('<div class="two">' + field('Mode', '○ Live (query the remote engine on use)  ◉ Cached (copy into the local Analytics database)  ○ Local (cache-only table, editable)')
             + field('Sharing', '◉ Private to this job  ○ Shareable with other jobs', help_='A shared cache is identified by connection, object, columns and filter.') + '</div>'
             + '<div class="two">' + field('Remote filter before the copy', 'order_date >= :since', help_='Filter and sort run on the remote engine, so only needed rows are pulled.')
             + field('First pull limit', '500,000 rows', help_='Then continue in the background.') + '</div>'
@@ -208,7 +208,7 @@ def m19():
               '<tr><td>amount numeric(12,2)</td><td>NUMERIC(12,2)</td><td></td></tr><tr><td>order_date timestamptz</td><td>TIMESTAMP</td><td style="color:var(--warn)">time zone dropped: choose UTC or keep as text</td></tr></table>'
               '<div class="help">The local table is created from the remote metadata. A lossy mapping needs an explicit choice.</div>'
             + '<div class="two">' + field('When the remote table changes shape', 'Stop and ask ▾') + field('Protection', '☑ Encrypt cached data at rest   ☑ Never cache redacted columns') + '</div>')
-    job_page('19-datasource-cache.html', 'Datasource dialog, Mode & cache tab (BI_JOB_MODEL 5; cache options)', 'DataSources', ds_work(), dlg=ds_dialog(4, body), sel='ds')
+    job_page('19-datasource-cache.html', 'Datasource dialog, Mode & cache tab (ANALYTICS_JOB_MODEL 5; cache options)', 'DataSources', ds_work(), dlg=ds_dialog(4, body), sel='ds')
 
 
 def m20():
@@ -223,7 +223,7 @@ def m20():
             + field('When a refresh fails', 'Keep the last good copy, show stale, retry 3 times, back off 5 min ▾') + '</div>'
             + '<div class="two">' + field('Pause while the connection is closed', '☑') + field('Alert after', '3 failed refreshes ▾') + '</div>'
             + '<div class="help">Event names come from the engine: Firebird events now, SBsql events in the beta. A server-published event is raised by code on the server; ScratchRobin only listens.</div>')
-    job_page('20-datasource-refresh.html', 'Datasource dialog, Refresh tab: interval, schedule, server event, Kafka, manual (BI_JOB_MODEL 5.1)', 'DataSources', ds_work(), dlg=ds_dialog(5, body), sel='ds')
+    job_page('20-datasource-refresh.html', 'Datasource dialog, Refresh tab: interval, schedule, server event, Kafka, manual (ANALYTICS_JOB_MODEL 5.1)', 'DataSources', ds_work(), dlg=ds_dialog(5, body), sel='ds')
 
 
 def m21():
@@ -238,7 +238,7 @@ def m21():
               '<tr><td>Hide amount</td><td>role Interns</td><td>column amount</td><td>cache (local)</td></tr></table>'
               '<div class="help">Rules are policy, held outside the job file and referenced by name. On a cached datasource the rule is applied locally when a viewer reads the cache; '
               'engines with their own row and column security apply it on the remote query.</div>')
-    job_page('21-datasource-account.html', 'Datasource dialog, Account and Security tabs: current user or service account, row and column rules (BI_JOB_MODEL 6)',
+    job_page('21-datasource-account.html', 'Datasource dialog, Account and Security tabs: current user or service account, row and column rules (ANALYTICS_JOB_MODEL 6)',
              'DataSources', ds_work(), dlg=ds_dialog(3, body), sel='ds')
 
 
@@ -256,7 +256,7 @@ def m22():
             + '<div class="three">' + field('Keep messages for', '7 days ▾') + field('Maximum size', '1,000,000 rows') + field('Warn when lag exceeds', '10,000 messages') + '</div>'
             + '<div class="help">Indicators shown on the datasource: lag, last message time, messages per minute, last error.</div>')
     dlg = dialog('Kafka datasource', body, primary='Save datasource', width=820)
-    job_page('22-kafka-datasource.html', 'Kafka datasource form (BI_JOB_MODEL 5.3; DDN change request R11)', 'DataSources', ds_work(), dlg=dlg)
+    job_page('22-kafka-datasource.html', 'Kafka datasource form (ANALYTICS_JOB_MODEL 5.3; DDN change request R11)', 'DataSources', ds_work(), dlg=dlg)
 
 
 # ------------------------------------------------------------------ 23 cross-connection join
@@ -272,7 +272,7 @@ def m23():
               '<div class="hp">Generated from the join builder. SBsql in the beta changes this text only slightly.</div></div>'
             + '<div class="two">' + field('Result is', '◉ A new datasource “orders_vs_targets” (local)  ○ Used only by one display') + field('Status', 'cache current for both inputs') + '</div>')
     dlg = dialog('Join builder', body, primary='Create datasource', width=820)
-    job_page('23-join-builder.html', 'Cross-connection join builder, run locally on the cache (BI_JOB_MODEL 5; Q-J)', 'DataSources', ds_work(), dlg=dlg)
+    job_page('23-join-builder.html', 'Cross-connection join builder, run locally on the cache (ANALYTICS_JOB_MODEL 5; Q-J)', 'DataSources', ds_work(), dlg=dlg)
 
 
 NEW = [
@@ -299,7 +299,7 @@ def index():
         s = s[:start] + s[s.index('</body>'):]
     tiles = ''.join(f'<a class="tile" href="{f}"><b>{e(t)}</b><small>{e(d)}</small></a>' for f, t, d in NEW)
     block = (marker + '<h2>Job layer (draft, 2026-12-01)</h2><div class="note">Added after the owner’s 2026-12-01 direction: types, jobs, connections, datasources, cache and run-as. '
-             'Specification: <a href="../../../BI_JOB_MODEL.md">BI_JOB_MODEL.md</a>. Approved (2026-12-01). Every page has an EN / FR chip; the French copies are in <code>fr/</code> (rebuild with <code>build_fr.py</code>). '
+             'Specification: <a href="../../../ANALYTICS_JOB_MODEL.md">ANALYTICS_JOB_MODEL.md</a>. Approved (2026-12-01). Every page has an EN / FR chip; the French copies are in <code>fr/</code> (rebuild with <code>build_fr.py</code>). '
              'Numbers and dates are shown in the French locale there; names from the fixture data are not translated.</div><div class="gal">' + tiles + '</div>')
     s = s.replace('</body>', block + '</body>')
     open(path, 'w', encoding='utf-8').write(s)

@@ -8,7 +8,7 @@
 ##########################################################################
 
 """Catalog queries for the datasource dialog: which tables, views and selectable procedures a connection offers, and the
-columns of one of them (docs/BI_JOB_MODEL.md section 5).  Read-only SELECTs against each engine's own catalog."""
+columns of one of them (docs/ANALYTICS_JOB_MODEL.md section 5).  Read-only SELECTs against each engine's own catalog."""
 
 from __future__ import annotations
 

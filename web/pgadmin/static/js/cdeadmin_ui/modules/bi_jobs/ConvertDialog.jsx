@@ -8,7 +8,7 @@
 //////////////////////////////////////////////////////////////
 
 /*
- * Conversion of a project's earlier BI questions and dashboards into this job (docs/BI_JOB_MODEL.md). "Check" shows what would be
+ * Conversion of a project's earlier BI questions and dashboards into this job (docs/ANALYTICS_JOB_MODEL.md). "Check" shows what would be
  * converted and what would not, without changing anything; "Convert" adds it to the job. The earlier designs are not touched.
  */
 

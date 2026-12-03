@@ -7,7 +7,7 @@
 #
 ##########################################################################
 
-"""Signed embed tokens (docs/en_US/bi_embedding.rst, "Tokens").
+"""Signed embed tokens (docs/en_US/analytics_embedding.rst, "Tokens").
 
 A token is a compact JWT-shaped string ``header.payload.signature`` signed
 with HMAC-SHA256 under a per-embed secret that only the embedding site's

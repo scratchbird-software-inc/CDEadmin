@@ -8,7 +8,7 @@
 //////////////////////////////////////////////////////////////
 
 /*
- * BI Jobs (docs/BI_JOB_MODEL.md, approved 2026-12-01): the user's jobs grouped by type, a job's connections and
+ * BI Jobs (docs/ANALYTICS_JOB_MODEL.md, approved 2026-12-01): the user's jobs grouped by type, a job's connections and
  * datasources, and a view of a datasource's rows. The Tabbed Icon Bar (jobsTib.js) is registered with the shell. The
  * connection picker and datasource dialog replace typing schema, table and endpoint names by hand. All state is in the
  * configuration store and the local BI database; this surface only calls the job routes.

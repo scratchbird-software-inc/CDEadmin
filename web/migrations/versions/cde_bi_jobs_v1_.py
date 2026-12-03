@@ -9,7 +9,7 @@
 
 """Add BI jobs, their saved connections and deprecation records.
 
-Docs: docs/BI_JOB_MODEL.md (approved 2026-12-01).  A job row holds the normalised job; connection rows are references
+Docs: docs/ANALYTICS_JOB_MODEL.md (approved 2026-12-01).  A job row holds the normalised job; connection rows are references
 chosen from the Data Navigator's open connections; deprecation rows are the project's record of a retired approved job.
 Bumps SCHEMA_VERSION to 62.
 

@@ -7,7 +7,7 @@
 #
 ##########################################################################
 
-"""Remote column types to FirebirdSQL types for the local BI database (docs/BI_JOB_MODEL.md section 7).
+"""Remote column types to FirebirdSQL types for the local BI database (docs/ANALYTICS_JOB_MODEL.md section 7).
 
 A type with no faithful Firebird equivalent is *lossy*: the datasource must carry an explicit choice for that column
 (``text``: keep it as text, or ``skip``: leave the column out).  Nothing is converted silently.

@@ -9,7 +9,7 @@
 
 """Add the per-user Git credentials of BI jobs.
 
-Docs: docs/BI_JOB_MODEL.md (section 8).  A credential belongs to one user and one Git host; its secret is stored encrypted with the key
+Docs: docs/ANALYTICS_JOB_MODEL.md (section 8).  A credential belongs to one user and one Git host; its secret is stored encrypted with the key
 derived from the user's configuration vault and is never returned by any API.  Bumps SCHEMA_VERSION to 64.
 
 Revision ID: cde_bi_jobs_v3

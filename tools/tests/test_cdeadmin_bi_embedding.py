@@ -7,7 +7,7 @@
 #
 ##########################################################################
 
-"""Signed BI embedding (docs/en_US/bi_embedding.rst).
+"""Signed BI embedding (docs/en_US/analytics_embedding.rst).
 
 Token rules in isolation, then the real unauthenticated blueprint over the
 real services and SQLite / DuckDB: the forging matrix, parameter locking,

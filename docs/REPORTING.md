@@ -29,7 +29,7 @@ Boundary already agreed with Analytics (`docs/ANALYTICS_MODULE.md` AD-9): Analyt
 4. **Outcome unknown is a state.** If a send may have gone but cannot be confirmed, it is recorded as *outcome unknown* and never retried automatically (existing delivery rule).
 5. **Credentials and secrets never appear in a template, a report or a log.**
 6. **One export service.** Tables and charts reuse the existing result-export service so the numbers equal what Analytics and the grids show.
-7. **A report text is single-language,** as job text is (`docs/BI_JOB_MODEL.md`); numbers, dates and currency follow the user's locale (AD-12). The designer interface is localised like the rest of Robin.
+7. **A report text is single-language,** as job text is (`docs/ANALYTICS_JOB_MODEL.md`); numbers, dates and currency follow the user's locale (AD-12). The designer interface is localised like the rest of Robin.
 8. **Descriptor-driven, design-system-only, plain language** (existing UI rules). No raw template text as a control; the designer is graphical.
 
 ## 3. What exists today, and what is missing

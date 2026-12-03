@@ -1,4 +1,4 @@
-"""Seed a review set of BI jobs into the development demonstration (docs/BI_JOB_MODEL.md).
+"""Seed a review set of BI jobs into the development demonstration (docs/ANALYTICS_JOB_MODEL.md).
 
 Run by ``demo.sh seed-bi`` inside the demo launcher (the application's settings are already applied, the application is stopped).
 It gives the reviewer every part of the BI interface something to show:

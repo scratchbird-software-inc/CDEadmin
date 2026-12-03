@@ -8,7 +8,7 @@
 //////////////////////////////////////////////////////////////
 
 /*
- * The signed-embedding actions (docs/en_US/bi_embedding.rst, "Management
+ * The signed-embedding actions (docs/en_US/analytics_embedding.rst, "Management
  * actions") as methods biClient.js mixes into the one BI client. `call` is the
  * same unwrapping post the other BI methods use. Creating or rotating returns
  * `{embed, secret}`; the secret is shown once and is never stored by the UI.

@@ -7,7 +7,7 @@
 #
 ##########################################################################
 
-"""Export of a job as an Apache Superset export bundle (docs/BI_JOB_MODEL.md, alpha scope).
+"""Export of a job as an Apache Superset export bundle (docs/ANALYTICS_JOB_MODEL.md, alpha scope).
 
 The ZIP holds the files Superset's own export writes (``metadata.yaml``, ``databases/``, ``datasets/``, ``charts/``, ``dashboards/``),
 linked by UUID.  Identifiers are derived from the job, so exporting twice gives the same UUIDs.  A job never holds a credential, and the

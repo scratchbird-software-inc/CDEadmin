@@ -1,4 +1,4 @@
-"""SQL building, catalog queries and the remote reader (docs/BI_JOB_MODEL.md section 5), with sqlite as a real engine."""
+"""SQL building, catalog queries and the remote reader (docs/ANALYTICS_JOB_MODEL.md section 5), with sqlite as a real engine."""
 import datetime
 import sqlite3
 

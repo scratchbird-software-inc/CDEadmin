@@ -8,7 +8,7 @@
 //////////////////////////////////////////////////////////////
 
 /*
- * The sharing actions (docs/en_US/bi_permissions.rst, "Actions") as methods
+ * The sharing actions (docs/en_US/analytics_permissions.rst, "Actions") as methods
  * biClient.js mixes into the one BI client. `call(action, request)` is the
  * same unwrapping post the other BI methods use. `type` is one of
  * 'collection', 'question' or 'dashboard'.

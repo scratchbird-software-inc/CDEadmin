@@ -8,7 +8,7 @@
 //////////////////////////////////////////////////////////////
 
 /*
- * Attach a job to a project (docs/BI_JOB_MODEL.md, section 9). The project keeps the job's identity and reads its status; the job does not need
+ * Attach a job to a project (docs/ANALYTICS_JOB_MODEL.md, section 9). The project keeps the job's identity and reads its status; the job does not need
  * the project to run. Only projects the user may add to are offered, and the server checks that again.
  */
 

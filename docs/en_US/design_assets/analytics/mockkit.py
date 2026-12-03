@@ -202,7 +202,7 @@ def seg(*items):
     out = ''.join(f'<div class="s{" on" if on else ""}" title="{e(t)}">{ic(i)}</div>' for i, t, on in items)
     return f'<div class="seg">{out}</div>'
 
-def tib(tabs, active, groups_html, instance='BI #1'):
+def tib(tabs, active, groups_html, instance='Analytics #1'):
     strip = (f'<div class="strip"><div class="q">{ic("new")}{ic("save")}{ic("undo")}{ic("redo")}</div>'
              f'<div class="inst">{e(instance)}<span class="x">{ic("x",12)}</span></div><div class="sp"></div>'
              f'<div class="cl">{ic("panel")}{ic("x")}</div></div>')

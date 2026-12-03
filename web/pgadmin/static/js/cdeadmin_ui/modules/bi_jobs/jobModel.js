@@ -8,7 +8,7 @@
 //////////////////////////////////////////////////////////////
 
 /*
- * Pure helpers for the BI job screens (docs/BI_JOB_MODEL.md): labels, the shape of a datasource in the dialog, and its
+ * Pure helpers for the BI job screens (docs/ANALYTICS_JOB_MODEL.md): labels, the shape of a datasource in the dialog, and its
  * conversion to and from the API form. No React and no network. A datasource never carries a credential: it names a
  * connection reference and an identity choice.
  */
@@ -126,7 +126,7 @@ function flattenFilter(filter) {
 
 const splitList = (text) => String(text || '').split(',').map((s) => s.trim()).filter(Boolean);
 
-/** The dialog's state to the API form (docs/BI_JOB_MODEL.md section 5). */
+/** The dialog's state to the API form (docs/ANALYTICS_JOB_MODEL.md section 5). */
 export function datasourceFromState(s) {
   const ds = {name: s.name.trim(), mode: s.mode, identity: s.identity, security: {policies: splitList(s.policies)}};
   if (s.identity === 'as_user') ds.account_ref = s.accountRef.trim();

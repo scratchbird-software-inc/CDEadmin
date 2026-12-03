@@ -8,7 +8,7 @@
 //////////////////////////////////////////////////////////////
 
 /*
- * Pure model of BI alerts and subscriptions (docs/en_US/bi_alerts.rst): the
+ * Pure model of BI alerts and subscriptions (docs/en_US/analytics_alerts.rst): the
  * draft behind the create/edit form, the conversion to the backend
  * definition, client-side validation, and the view models of the list, the
  * history and a dry run. The server validates every request again; nothing

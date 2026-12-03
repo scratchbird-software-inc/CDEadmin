@@ -138,7 +138,7 @@ The existing surfaces are kept: **Pipeline Designer, Mapping Editor, Schema Prop
 * **Preview** is bounded and read-only. **Runs** record rows read and written, errors, and an *outcome unknown* where a target step cannot be confirmed; reruns are safe by design (idempotency keys, or an explicit mode that says they are not).
 * **Lineage:** each run records its sources and targets for the Data Lineage module.
 * **Alerts:** a failed or stalled pipeline raises an attention item.
-* **Boundary:** data movement stays outside Analytics (`docs/BI_JOB_MODEL.md`); Analytics' own cache is separate.
+* **Boundary:** data movement stays outside Analytics (`docs/ANALYTICS_JOB_MODEL.md`); Analytics' own cache is separate.
 
 ### 9.3 Change capture (DD-CDC, DD-D5)
 

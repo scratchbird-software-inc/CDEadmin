@@ -9,7 +9,7 @@
 
 /*
  * The BI Library's actions and Tabbed Icon Bar ("Library" and "View" tabs,
- * bi_ui_specification.rst 6.1) for the shared shell. Pure: the surface passes
+ * analytics_ui_specification.rst 6.1) for the shared shell. Pure: the surface passes
  * its current state and handlers, and hands the result to
  * shell.updateInstance(). No React and no network here.
  */

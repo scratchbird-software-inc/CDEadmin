@@ -8,7 +8,7 @@
 //////////////////////////////////////////////////////////////
 
 /*
- * Pure model of BI sharing (docs/en_US/bi_permissions.rst): what an effective
+ * Pure model of BI sharing (docs/en_US/analytics_permissions.rst): what an effective
  * access level allows, and the reducer behind the Share dialog. The server is
  * the authority for every decision here; these functions only decide what the
  * UI offers, so a hidden or disabled control is a convenience, never a gate.

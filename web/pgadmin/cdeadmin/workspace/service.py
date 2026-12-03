@@ -3675,7 +3675,7 @@ class ProviderWorkspaceService:
 
     def _bi_alert_action(self, server, action, request, context, endpoint,
                          user_id, endpoint_id):
-        """Alerts, subscriptions and in-app notifications (bi_alerts.rst).
+        """Alerts, subscriptions and in-app notifications (analytics_alerts.rst).
 
         A dry run uses the caller's own interactive context; every real
         evaluation happens in the worker with the owner's delegation.
@@ -3695,7 +3695,7 @@ class ProviderWorkspaceService:
 
     def _bi_embed_action(self, server, action, request, user_id,
                          endpoint_id):
-        """Signed embedding management (bi_embedding.rst).
+        """Signed embedding management (analytics_embedding.rst).
 
         Authenticated like every ``bi_*`` action.  Only the unauthenticated
         blueprint in ``bi/embed_public.py`` serves the embedded views, and it

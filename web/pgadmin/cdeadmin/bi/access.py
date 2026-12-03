@@ -8,7 +8,7 @@
 ##########################################################################
 
 """Central authorization and sharing for BI collections, questions and
-dashboards (docs/en_US/bi_permissions.rst).
+dashboards (docs/en_US/analytics_permissions.rst).
 
 Every BI entry point asks ``BIAccess.require`` (one function) for the
 caller's *effective access* to a resource; nothing else decides who may see

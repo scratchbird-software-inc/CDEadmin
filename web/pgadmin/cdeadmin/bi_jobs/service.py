@@ -7,7 +7,7 @@
 #
 ##########################################################################
 
-"""Jobs, their connections and deprecation records in the configuration store (docs/BI_JOB_MODEL.md).
+"""Jobs, their connections and deprecation records in the configuration store (docs/ANALYTICS_JOB_MODEL.md).
 
 ``BIJobService`` works over a SQLAlchemy session (``db.session`` in the application, any ``Session`` in tests).  It owns:
 the job lifecycle (WIP, DRAFT, PENDING, APPROVED; an approved job is frozen), saved connections, datasources and

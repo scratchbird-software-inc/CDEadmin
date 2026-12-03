@@ -7,7 +7,7 @@
 #
 ##########################################################################
 
-"""Displays of a job (docs/BI_JOB_MODEL.md section 5 and 10 of the DDN change request).
+"""Displays of a job (docs/ANALYTICS_JOB_MODEL.md section 5 and 10 of the DDN change request).
 
 A display is a configured DDN surface over one or more datasources of the job.  This first slice binds one datasource to a
 chart, table or KPI view with a column mapping; the server turns the datasource's rows into a DDN document (a ``data`` block

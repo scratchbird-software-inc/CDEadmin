@@ -7,7 +7,7 @@
 #
 ##########################################################################
 
-"""The local query of a joined datasource (docs/BI_JOB_MODEL.md, "Joins across connections").
+"""The local query of a joined datasource (docs/ANALYTICS_JOB_MODEL.md, "Joins across connections").
 
 A join across connections runs in the local BI database over the cached copies, written in FirebirdSQL.  The text is produced here, in
 one place, so the beta change to SBsql touches this module only.  Every identifier comes from the job's own datasource and column names

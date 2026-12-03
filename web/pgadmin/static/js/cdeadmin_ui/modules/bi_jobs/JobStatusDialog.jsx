@@ -8,7 +8,7 @@
 //////////////////////////////////////////////////////////////
 
 /*
- * Move a job's status (docs/BI_JOB_MODEL.md section 8): WIP, DRAFT, PENDING, APPROVED. The dialog shows the review checks
+ * Move a job's status (docs/ANALYTICS_JOB_MODEL.md section 8): WIP, DRAFT, PENDING, APPROVED. The dialog shows the review checks
  * that run before PENDING; an error blocks the move, a warning does not. An approved job is frozen, so its only action is
  * a new revision.
  */

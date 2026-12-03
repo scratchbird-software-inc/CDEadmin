@@ -8,7 +8,7 @@
 //////////////////////////////////////////////////////////////
 
 /*
- * A display: a datasource of the job drawn as a table, chart or KPI by the shared DDN viewer (docs/BI_JOB_MODEL.md). This is
+ * A display: a datasource of the job drawn as a table, chart or KPI by the shared DDN viewer (docs/ANALYTICS_JOB_MODEL.md). This is
  * the first slice (one datasource, chart type and column mapping); the Metabase and Superset option families are added to the
  * same display as typed properties.
  */

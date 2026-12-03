@@ -8,7 +8,7 @@
 //////////////////////////////////////////////////////////////
 
 /*
- * Pure model of signed BI embedding (docs/en_US/bi_embedding.rst): the draft
+ * Pure model of signed BI embedding (docs/en_US/analytics_embedding.rst): the draft
  * behind the Embed dialog, its conversion to the backend definition, early
  * validation, the reducer of the embed list (including the signing secret,
  * which is held only until the dialog closes), the status text, the preview

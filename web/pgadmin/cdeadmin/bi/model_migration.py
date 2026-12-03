@@ -34,7 +34,7 @@ windows, rollup totals, drill modes) is reported as a *loss*; a lossy
 visualization is only migrated when the caller sets ``accept_loss``.
 
 Reports and schedules are not migrated.  Converting them to BI
-subscriptions is a documented TODO (docs/en_US/bi_models_view.rst): the
+subscriptions is a documented TODO (docs/en_US/analytics_models_view.rst): the
 alerts/subscriptions branch has not merged.
 """
 

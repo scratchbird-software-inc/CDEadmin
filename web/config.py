@@ -500,7 +500,7 @@ CDEADMIN_REPORT_MAX_LATENESS_SECONDS = 3600
 CDEADMIN_REPORT_WORKER_POLL_INTERVAL = 0.1
 CDEADMIN_REPORT_WORKER_MAX_POLLS = 600
 
-# Signed embedding of BI dashboards and questions (docs/en_US/bi_embedding.rst).
+# Signed embedding of BI dashboards and questions (docs/en_US/analytics_embedding.rst).
 # Off by default: while False the unauthenticated /cdeadmin/embed/ routes are not
 # registered and no embed can be enabled. Needs the worker key ring above (embed
 # signing secrets and the owner's delegated credentials are encrypted with it).
@@ -702,7 +702,7 @@ SESSION_COOKIE_HTTPONLY = True
 #########################################################################
 SESSION_SKIP_PATHS = [
     '/misc/ping',
-    # signed BI embeds never use a session (docs/en_US/bi_embedding.rst)
+    # signed BI embeds never use a session (docs/en_US/analytics_embedding.rst)
     '/cdeadmin/embed/'
 ]
 

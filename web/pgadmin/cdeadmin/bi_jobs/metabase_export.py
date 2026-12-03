@@ -7,7 +7,7 @@
 #
 ##########################################################################
 
-"""Export of a job as a Metabase serialization bundle (docs/BI_JOB_MODEL.md, alpha scope).
+"""Export of a job as a Metabase serialization bundle (docs/ANALYTICS_JOB_MODEL.md, alpha scope).
 
 The ZIP holds the YAML files of Metabase's serialization export: ``databases/`` (databases, tables and fields, referenced by name),
 and one collection with its ``cards/`` and ``dashboards/``.  Questions use the older query form with name-path field references, which

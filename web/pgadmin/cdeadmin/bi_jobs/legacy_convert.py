@@ -7,7 +7,7 @@
 #
 ##########################################################################
 
-"""Conversion of the earlier BI questions and dashboards into a job (docs/BI_JOB_MODEL.md, "Existing content").
+"""Conversion of the earlier BI questions and dashboards into a job (docs/ANALYTICS_JOB_MODEL.md, "Existing content").
 
 The first-pass BI module kept questions and dashboards as separate designs.  In the job model everything lives in a job, so this
 converts them into datasources, displays and dashboards of one job, with the same loss report the importers give: a structured question

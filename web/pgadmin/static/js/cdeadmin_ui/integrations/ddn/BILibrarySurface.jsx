@@ -8,7 +8,7 @@
 //////////////////////////////////////////////////////////////
 
 /*
- * BI Library surface (bi_ui_specification.rst 6.1): collections on the left,
+ * BI Library surface (analytics_ui_specification.rst 6.1): collections on the left,
  * the items of the selected collection (or the trash) on the right, with the
  * "Library" and "View" tabs of the shared Tabbed Icon Bar, which this surface
  * registers with the shell (libraryTib.js). All state lives in the design

@@ -7,7 +7,7 @@ page is the one place that says what each contains and where the edges are. Post
 | --- | --- | --- |
 | Data & Engine Manager | the data navigator, used for manual direct structure viewing and editing, and metrics | **`docs/DATA_ENGINE_MANAGER.md`** (draft for owner review, 2026-12-03); the two surfaces are in `docs/en_US/data_navigator_surfaces.rst` |
 | Project Manager | scheduling, sprint management, tasks, asset management, project charting; refined 2026-12-03: work and change tracking linked to Jira and equivalents, user-defined assets, automated incident reports | **`docs/PROJECT_MANAGER.md`** (draft for owner review, 2026-12-03) |
-| **Analytics** | BI Questions, Cubes, Dashboards, Library, Jobs | **`docs/ANALYTICS_MODULE.md`** (approved 2026-12-02); jobs part in `docs/BI_JOB_MODEL.md` |
+| **Analytics** | BI Questions, Cubes, Dashboards, Library, Jobs | **`docs/ANALYTICS_MODULE.md`** (approved 2026-12-02); jobs part in `docs/ANALYTICS_JOB_MODEL.md` |
 | Design & Planning | ERD, whiteboard, mind maps, DDN, documentation | **`docs/DESIGN_PLANNING.md`** (draft for owner review, 2026-12-03); ERD and DDN designer decisions are in `AGENTS.md` |
 | Reporting | report designer and export format setup, including automated reports | **`docs/REPORTING.md`** (draft for owner review, 2026-12-03) |
 | Data Developer | data import and export, database Git support, schema diff, screen mesh designer, data migration, CDC developer, replication | **`docs/DATA_DEVELOPER.md`** (draft for owner review, 2026-12-03) |

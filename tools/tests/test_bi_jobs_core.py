@@ -1,4 +1,4 @@
-"""BI job status workflow and datasource/cache validation (docs/BI_JOB_MODEL.md, approved 2026-12-01)."""
+"""BI job status workflow and datasource/cache validation (docs/ANALYTICS_JOB_MODEL.md, approved 2026-12-01)."""
 import pytest
 
 from pgadmin.cdeadmin.bi_jobs import statuses as st

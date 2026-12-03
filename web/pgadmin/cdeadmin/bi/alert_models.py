@@ -7,7 +7,7 @@
 #
 ##########################################################################
 
-"""Pure model of BI alerts and subscriptions (docs/en_US/bi_alerts.rst).
+"""Pure model of BI alerts and subscriptions (docs/en_US/analytics_alerts.rst).
 
 Validation of an alert definition, the condition metrics and comparisons,
 the edge / level firing state machine and the bounded message preview.

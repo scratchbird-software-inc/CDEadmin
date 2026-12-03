@@ -10,7 +10,7 @@
 """The local BI database (``bi_local.fdb``): a Firebird file, separate from the configuration store.
 
 It holds the catalog of caches, their snapshots and refresh logs, local-edit overlays, and the cache tables themselves
-(docs/BI_JOB_MODEL.md section 7).  It is opened like the design store: one embedded Firebird file created on first use.
+(docs/ANALYTICS_JOB_MODEL.md section 7).  It is opened like the design store: one embedded Firebird file created on first use.
 All SQL here is FirebirdSQL; SBsql in the beta is an expansion of it, and every statement goes through this module so the
 change is made in one place.
 """
