@@ -606,15 +606,16 @@ def handover_screen():
 
 work_screen(); plan_screen(); assets_screen(); import_screen(); incident_screen(); report_screen(); runbook_screen(); backup_screen(); access_screen(); handover_screen()
 
+M.status = "approved by the owner, 3 December 2026 (decisions 1 to 6 answered)"
 M.notes = """
-## Decisions for the owner
+## Decisions (owner answers, 3 December 2026)
 
-1. **Where do the systems-manager views and the handover log live?** Section 4 of the specification names five surfaces (Work, Plan, Assets, Incidents, Runbooks). These screens put backup proof and access review under **Assets** (as "Systems checks", reached from the Checks group), and the handover log under **Incidents**. Alternative: a sixth surface "Systems".
-2. **Incident and report on one surface?** The incident and its report draft are two views of the same surface (inner tabs Timeline / Report draft / Notes and links) rather than two surfaces. Confirm.
-3. **People in a single-user release.** PM-D13 makes 0.4 single-user, yet the fixtures show Priya, Marcus and D. Calford as owners and responders. Are people just names typed or picked from a local list (and does "who acknowledged" simply mean "which name the user chose")? The screens assume a local list of names.
-4. **Access review decisions.** The screens give each principal a Keep / Query / Not decided mark, a private note and a sign-off that is allowed when all are decided. The specification only says "a who-has-what report for sign-off, kept as a dated record". Confirm or cut.
-5. **Navigator additions.** The approved Home tree has no node for milestones or releases. The screens add "Milestones", "Releases" under the project, "Systems checks" under Assets and "Handover log" under Incidents.
-6. **Roadmap content.** The roadmap shows only local milestones, releases and windows (PM-WI-05). Tracker sprints are not drawn on it. Confirm that a linked ticket never appears as a roadmap bar in 0.4.
+1. **Systems views and the handover log:** backup proof and access review sit under Assets (Systems checks), the handover log under Incidents; five surfaces. **Decided (as drawn).**
+2. **Incident and report are one surface** with inner tabs (Timeline, Report draft, Notes and links). **Decided.**
+3. **People in the single-user release:** a local list of names; "who acknowledged" is the name the user chose; real users arrive with shared use (PM-D6). **Decided.**
+4. **Access review:** Keep / Query / Not decided per principal, a private note, and a sign-off when all are decided, kept as a dated record. **Decided (as drawn).**
+5. **Navigator additions accepted:** Milestones and Releases under the project, Systems checks under Assets, Handover log under Incidents; the Home tree is updated to match. **Decided.**
+6. **Roadmap shows local milestones, releases and windows only;** a linked ticket never appears as a roadmap bar in 0.4. **Decided.**
 
 ## Gaps found in the specification
 
@@ -718,13 +719,14 @@ def addtile_screen():
 
 
 customise_screen(); addtile_screen()
+U.status = "approved by the owner, 3 December 2026 (decisions 1 and 2 answered; 3 and 4 open)"
 U.notes = """
-## Decisions for the owner
+## Decisions (owner answers, 3 December 2026)
 
-1. **Tiles from other modules.** The Project Manager specification (section 11) says the dashboard shows my items, due dates, on-call, open incidents and expiring assets, but `docs/USER_DASHBOARD.md` section 5 lists no such tiles beyond "My work". The gallery offers "On call and due soon" and "Open incidents" as a proposal. Accept, or fold them into My work and Needs attention?
-2. **Customise as a mode of the dashboard or a separate designer tab?** The dashboard is display-only and edited in the designer. The mockup shows the designer as a surface tab of the User Dashboard module with an explicit "you are editing" banner and a Save; confirm.
-3. **Refresh values** per mode in the tile settings are fixtures; confirm the defaults (the specification gives intervals only as "slower"/"slowest").
-4. **Per-tile reset vs whole-dashboard reset**: both are shown; the specification says only that the standard dashboard can be reset.
+1. **Two new standard tiles, "On call and due soon" and "Open incidents"** (from Project Manager). **Decided (add both).**
+2. **Customise is a designer tab with an explicit "you are editing" banner and a Save;** the dashboard itself stays display-only. **Decided.**
+3. **Refresh values per mode** in the tile settings are fixtures; the defaults are not yet confirmed (the specification says only "slower" and "slowest"). **Open.**
+4. **Per-tile reset and whole-dashboard reset** are both shown. **Open (proposed).**
 
 ## Gaps found in the specification
 

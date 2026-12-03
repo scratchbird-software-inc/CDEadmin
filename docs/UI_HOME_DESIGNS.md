@@ -43,10 +43,10 @@ Each mockup is an HTML file (open it in a browser; the Light / Dark button switc
 Every module now has its main working screens, one folder per module, so a whole module can be reviewed at once. Open **`docs/en_US/design_assets/modules.html`** for all of them (Home first, then the working screens). Each module's generated specification table, owner decisions and gaps found in the specification are in:
 
 * `docs/UI_DATA_ENGINE_MANAGER_SCREENS.md` (10 screens; **approved by the owner 3 December 2026**, decisions in `docs/DATA_ENGINE_MANAGER.md` section 11b; the Data Viewer and SQL Editor galleries are referenced, not redrawn)
-* `docs/UI_PROJECT_MANAGER_SCREENS.md` (10 screens)
+* `docs/UI_PROJECT_MANAGER_SCREENS.md` (10 screens; **approved by the owner 3 December 2026**, decisions PM-D15 to PM-D21 in `docs/PROJECT_MANAGER.md` section 13b)
 * `docs/UI_HEALTH_REPORTER_SCREENS.md` (11 screens; **approved by the owner 3 December 2026**, decisions recorded in `docs/HEALTH_REPORTER.md` section 11b, attachments added as HR-ATT, shared capability in `docs/ATTACHMENTS.md`)
 * `docs/UI_REPORTING_SCREENS.md` (10 screens)
 * `docs/UI_DATA_DEVELOPER_SCREENS.md` (10 screens)
 * `docs/UI_DESIGN_PLANNING_SCREENS.md` (12 screens, including the cube designer)
-* `docs/UI_USER_DASHBOARD_SCREENS.md` (2 screens: customise and add tile)
+* `docs/UI_USER_DASHBOARD_SCREENS.md` (2 screens: customise and add tile; **approved 3 December 2026**)
 * Analytics: its 32 earlier screens plus the Home, in `design_assets/analytics/index.html`.

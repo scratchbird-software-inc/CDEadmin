@@ -140,13 +140,15 @@ def user_dashboard(locked=False):
     machines = band('Machines and processes', f'<div class="tile"><div class="t">{hide("db-host-3 · nightly-backup failed")}</div>'
                     f'<div class="s">{mini(212, 3, 1, 2)}</div><div class="s">218 monitored · 1 critical</div></div>')
     org = band('Organisation', '<div class="tile"><div class="t">No master registered</div><div class="s">Robin works on its own. An administrator can register it with an organisation master to see fleet status here.</div></div>')
+    pm_tiles = '' if locked else two(band('On call and due soon', lst([('ok', 'On call now: Priya', 'until Friday', ''), ('warn', 'Follow-up: add alert for backup duration', 'due Friday', ''), ('warn', 'Certificate renewal', 'in 12 days', '')])),
+                                     band('Open incidents', lst([('bad', 'INC-14 nightly-backup on db-host-3', 'resolved, report not written', 'today'), ('warn', 'INC-15 slow reports', 'investigating', '2 days')])))
     mywork = '' if locked else band('My work', lst([('ok', 'Follow-up: add alert for backup duration', 'due Friday', ''), ('unk', 'Draft: incident report INC-14', 'awaiting your edits', '')]))
     quick = '' if locked else band('Quick starts', tiles([('New SQL editor', 'for any connection', 'play'), ('New job', 'in Analytics', 'chart'), ('Start an incident', 'with a timeline', 'warn')]))
     if locked:
         work = f'<div class="home">{glance}{two(attn, running)}{health}{two(machines, org)}</div>'
         return fullscreen('User Dashboard (locked)', work, CAP + 'User dashboard, locked: only the work area; a click opens the unlock dialog (docs/USER_DASHBOARD.md section 3)')
     work = (f'<div class="home"><div class="rowgap">{modes}<span class="edit-home" style="margin-left:auto">Customise</span></div>{note}{session}{glance}'
-            f'{two(attn, running)}{health}{two(machines, org)}{mywork}{quick}</div>')
+            f'{two(attn, running)}{pm_tiles}{health}{two(machines, org)}{mywork}{quick}</div>')
     tabs = tib('User Dashboard', [('Dashboard', True), ('View', False)], [
         group('Mode', [('Rest on dashboard', 'pulse')], [('Lock Robin', 'lock'), ('Minimise to tray', 'grid')]),
         group('Customise', [('Edit tiles', 'gear')], [('Add tile', 'new'), ('Reset', 'refresh')]),
@@ -188,8 +190,10 @@ def analytics_home():
 
 # ---- Project Manager -----------------------------------------------------------------------------------------
 def pm_home():
-    nodes = [(0, 'open', 'Projects', 'folder', 3), (1, 'open', 'Estate operations', 'folder', ''), (2, 'leaf', 'Work', 'doc', 14), (2, 'leaf', 'Assets', 'db', 86),
-             (2, 'leaf', 'Incidents', 'user', 2), (2, 'leaf', 'Runbooks', 'doc', 9), (1, 'closed', 'Billing migration', 'folder', ''), (1, 'closed', 'Security reviews', 'folder', ''),
+    nodes = [(0, 'open', 'Projects', 'folder', 3), (1, 'open', 'Estate operations', 'folder', ''), (2, 'leaf', 'Work', 'doc', 14), (2, 'leaf', 'Milestones', 'flag', 4),
+             (2, 'leaf', 'Releases', 'flag', 2), (2, 'open', 'Assets', 'db', 86), (3, 'leaf', 'Systems checks', 'check', ''),
+             (2, 'open', 'Incidents', 'user', 2), (3, 'leaf', 'Handover log', 'doc', ''), (2, 'leaf', 'Runbooks', 'doc', 9),
+             (1, 'closed', 'Billing migration', 'folder', ''), (1, 'closed', 'Security reviews', 'folder', ''),
              (0, 'closed', 'Calendar', 'folder', ''), (0, 'closed', 'Linked trackers', 'folder', 1)]
     left = '<div class="ntool"><span class="nt on"></span><span class="nt"></span></div><div class="crumb">All projects</div>' + tree(nodes)
     glance = band('At a glance', strip([(14, 'Open items', ''), (3, 'Due this week', 'warn'), (2, 'Open incidents', 'bad'), (5, 'Expiring in 30 days', 'warn'), (86, 'Assets', ''), ('Priya', 'On call now', '')]))

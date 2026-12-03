@@ -195,6 +195,18 @@ reviewed-change records of `docs/DATA_ENGINE_MANAGER.md`. Change windows then jo
 
 All seven items listed in the first draft are answered (PM-D8 to PM-D14). Nothing is open in this specification except the items marked **verify** (the stores named in 8.2, and the extent of Git support for projects), which phase 1 settles, and the tracker list beyond the first four, which follows after Alpha 0.4.
 
+## 13b. Decisions from the screen review, 3 December 2026
+
+Owner answers on the working screens (`docs/UI_PROJECT_MANAGER_SCREENS.md`):
+
+* **PM-D15 Surfaces.** The five surfaces of section 4 stay. **Backup and restore proof, access review and the other systems checks sit under Assets** ("Systems checks"); **the handover log sits under Incidents.**
+* **PM-D16 Incident and report are one surface** with inner tabs (Timeline, Report draft, Notes and links).
+* **PM-D17 People in the single-user release** are a **local list of names**, typed or picked; "who acknowledged" means the name the user chose. Real users arrive with shared use (PM-D6).
+* **PM-D18 Access review:** each principal is marked Keep, Query or Not decided, with a private note; sign-off is allowed when all are decided; the result is kept as a dated record.
+* **PM-D19 Work Navigator:** under a project the nodes are Work, Milestones, Releases, Assets (with Systems checks), Incidents (with Handover log) and Runbooks.
+* **PM-D20 The roadmap shows local milestones, releases and windows only;** a linked ticket never appears as a roadmap bar in 0.4 (PM-WI-05).
+* **PM-D21 Two user-dashboard tiles** come from this module: "On call and due soon" and "Open incidents" (`docs/USER_DASHBOARD.md` section 5).
+
 ## 14. Implementation plan (proposed)
 
 Each phase is reviewed by the owner before the next.

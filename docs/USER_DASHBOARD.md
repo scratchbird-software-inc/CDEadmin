@@ -65,6 +65,8 @@ Proposed tiles for the owner to accept, cut or reorder. "Source today" is what I
 | **Database health** | One status tile per monitored connection with the engine's own headline measure; links to that database's own dashboard | `status` | Existing per-engine dashboards and collectors | Persistent history (today the trend history is in memory only) |
 | **Machines and processes** | Hosts and processes being monitored and which have failed | `status` | Nothing yet | The Health Reporter module and its collectors |
 | **My work** | Recent SQL, recent jobs, diagrams and projects; uncommitted project changes | `hidden` | SQL history, project store, job library | None known |
+| **On call and due soon** | Who is on call now, my work items due soon, renewals and expiries coming | `hidden` | Project Manager (`PM-SCH`, `PM-WI`, `PM-AST-08`) | Project Manager built; **owner, 2026-12-03** |
+| **Open incidents** | Open incidents with state and whether the report is written | `hidden` | Project Manager (`PM-INC`) | Project Manager built; **owner, 2026-12-03** |
 | **Change in flight** | Open schema-comparison or diagram plans awaiting review | `hidden` | Schema Comparison sessions | A list of open plans |
 | **Quick starts** | New query, new job, connect, open last project | not shown | Commands exist | None |
 | **Organisation** (only with a master) | Fleet status, machines, shared alerts, as served by the master | `status` | Nothing yet | The master (section 7) |
@@ -124,6 +126,8 @@ Per owner decision 3 the master is a **separate product**, not a mode of Robin. 
 4. **Quiet hours** are off by default; a *critical* item always notifies.
 5. **Master registration:** an administrator registers a Robin explicitly; until then the Organisation tile shows "No master registered" and how to register.
 6. **Tiles in Alpha 0.4:** every tile of section 5, including Database health, Machines and processes, persistent trends and Organisation. Risks to carry: Machines and processes depends on the Health Reporter engine being built; persistent trends depend on the shared history store (`docs/DATA_ENGINE_MANAGER.md` DM-MON-04); the Organisation tile depends on the master application's API, which does not exist yet, so in 0.4 Robin can only show its registration and empty states unless the master team defines the API in time.
+7. **Two tiles from Project Manager** (owner, 2026-12-03): *On call and due soon* and *Open incidents*, added to the standard dashboard (hidden when locked).
+8. **Customise is a designer tab** with an explicit "you are editing" banner and a Save; the dashboard itself stays display-only (owner, 2026-12-03).
 
 ## 11. Phases
 
