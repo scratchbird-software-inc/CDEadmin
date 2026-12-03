@@ -135,13 +135,6 @@ function CompareSetup({session, invoke, resources, assets, requestedPickerSide, 
             />
           ))}
         </Box>
-        <Box component="details" sx={{mt: 1}}>
-          <Box component="summary" sx={{cursor: 'pointer', fontSize: '0.75rem'}}>
-            {gettext('Options (JSON)')}
-          </Box>
-          <TextArea rows={4} fullWidth label={gettext('Options (JSON)')} readOnly
-            value={JSON.stringify(session.content.options, null, 2)} />
-        </Box>
       </Box>
       <Box sx={{mt: 2}}><Button intent="primary" disabled={busy ||
         !session.content.leftRef || !session.content.rightRef}
