@@ -243,7 +243,7 @@ The module is acceptable for Alpha 0.4 when, for each of the six engines, all of
 4. **Test data** lives in Data Developer (`docs/DATA_DEVELOPER.md` DD-TD).
 5. **Notebooks** stay in this module's SQL Editor; Project Manager links runbooks to them.
 6. **Inherited PostgreSQL utilities:** kept through the identity bridge for 0.4; replaced afterwards.
-7. **Metric history:** one shared local store with rollups, used by the database dashboards and Health Reporter (`docs/HEALTH_REPORTER.md` HR-D8), until ScratchBird history resumes.
+7. **Metric history:** one shared local store with rollups, used by the database dashboards and Health Reporter (`docs/HEALTH_REPORTER.md` HR-D8). It is the **standalone** store: Robin works without ScratchBird (`docs/SCRATCHBIRD_SUPPORT.md` SB-D8), and the stores move to ScratchBird's bundled embedded engine later.
 8. **Order of work:** set in the combined 0.4 work order. The size of item 1 is the main schedule risk.
 
 ## 12. Implementation plan (proposed)

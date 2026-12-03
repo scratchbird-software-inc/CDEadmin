@@ -2,9 +2,24 @@
 
 Thank you for your interest in contributing to CDEadmin.
 
-The project is currently in heavy development and is not accepting external
-contributions. Defects and security reports must be sent to CDEadmin's own
-project channels, not to the pgAdmin Development Team.
+ScratchRobin is developed in the open, and it is early: it is an alpha, it changes
+every day, and it promises nothing yet.
+
+**How it is made.** ScratchRobin is built with heavy AI assistance under human
+direction and review. We are moving to a process in which several AI models write
+changes and independently review each other's work, and a person reviews and merges
+every change. We say so plainly because you should know how software you are
+adopting is made.
+
+**Outside contributions are welcome,** under the PostgreSQL Licence. They go through
+the same review as everything else: independent review, then a human merge. When you
+contribute you confirm that the work is yours to give under that licence, and you say
+where any part of it came from, including any AI assistance and anything derived from
+another project. We do not accept code or text copied from projects whose licences are
+not compatible, or from private or confidential specifications.
+
+Defects and security reports must be sent to CDEadmin's own project channels, not to
+the pgAdmin Development Team (security reports: see SECURITY.md).
 
 Current work must follow these rules:
 
@@ -37,4 +52,4 @@ belong in this repository. ScratchBird source/specifications and donor-engine
 source trees are read-only research inputs.
 
 ---
-*Documentation last reviewed: 3 December 2026, for Alpha 0.4 (in preparation, not yet released). Checked for release-status wording only.*
+*Documentation last reviewed: 3 December 2026, for Alpha 0.4 (in preparation, not yet released). The contribution and AI-disclosure policy was set by the owner that day; the rules list below was checked for release-status wording only.*

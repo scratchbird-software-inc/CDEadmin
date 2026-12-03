@@ -20,6 +20,7 @@ It does not replace the specifications: each module's own phases and acceptance 
 | Reporting | `docs/REPORTING.md` | 13 | Export, delivery and scheduler exist; no document designer or writers | L | DOCX and ODT writers; five standard templates |
 | Data Developer | `docs/DATA_DEVELOPER.md` | 31 | Back ends exist; front-end frameworks have no engine adapters | **XL** | Seven areas; CDC for six engines; ETL |
 | Design & Planning | `docs/DESIGN_PLANNING.md` | 34 | ERD built; documentation, landscape, mind maps, notations new | L | DDN behaviours still to confirm |
+| ScratchBird support | `docs/SCRATCHBIRD_SUPPORT.md` | 15 requirements, 10 connector rows | **No ScratchBird engine support exists**; the Firebird provider is the template | L | A moving target; the ScratchBird project's interfaces (section 8 of that document) |
 | Cubes | `docs/CUBES.md` | 31 | First release built; six constructs, explorer, datasource, interchange and an endpoint new | **XL** | Both endpoint protocols |
 
 ## 2. Shared foundations
@@ -30,7 +31,7 @@ Several workstreams need the same pieces. Each is built **once**, by the workstr
 | --- | --- | --- | --- |
 | F1 | **Attention feed:** one feed that every module writes to; severity, seen, acknowledged; the tray or taskbar item and desktop notifications | User dashboard | Dashboard, Data & Engine Manager (dropped connection), Health Reporter (alerts), Project Manager (renewals, incidents), Data Developer (failed deploys, pipelines, lag), Reporting (reports awaiting sign-off), Analytics alerts |
 | F2 | **Connection state service and events:** defined, connected, failed, by engine, and a change event | Data & Engine Manager | F1, dashboard Connections tile, Project Manager (database assets, incidents), Health Reporter, Data Developer (environments) |
-| F3 | **Shared history store with rollups** (one local Firebird store) | Health Reporter | Database dashboards, dashboard trends, capacity (`PM-SYS-04`), Analytics data source |
+| F3 | **Shared history store with rollups** (one local embedded Firebird store; **the standalone store, not only an interim one**) | Health Reporter | Database dashboards, dashboard trends, capacity (`PM-SYS-04`), Analytics data source |
 | F4 | **Activity journal:** per-user record of queries run, changes applied, connections used, with times, no SQL text by default | Project Manager | Incident timeline, access review evidence pack, Reporting |
 | F5 | **Report engine:** template model, document writers (PDF, DOCX, ODT, Markdown, HTML), generated-versus-edited editor, sign-off, send preview, recipient allow-list | Reporting | Incident report, access review, asset register, estate summary, availability and health, data dictionary |
 | F6 | **Environment tags and promotion path** on connections | Data & Engine Manager | Data Developer, dashboard, production confirmation |
@@ -139,6 +140,7 @@ Ranked by how likely they are to move the gate. "Candidate cut" is a way to redu
 | 11 | **Analytics not yet closed** | P8 and the conversion acceptance are open and other work reads from it | Keep Analytics P8 in Wave 1; owner review of the conversion report | |
 | 12 | **DDN behaviours** | The profile ids exist; behaviours are to confirm | Wave 0 confirmation; fall back to "planned, not offered" (DP-D8) | The notation that is not ready |
 | 13 | **Human review is the bottleneck** | Two AI critics on every change (owner) means the human sees every change's packet; a 24/7 cycle can produce more packets than a person can review | Packets are short and evidence-based; a throttle pauses authors when the review backlog passes a set size (section 9.6); reviewers sample the diff on doubt | |
+| 15 | **ScratchBird is a moving target** | Under heavy development; Robin needs capability reporting, catalogue views and client guidance from the ScratchBird project that may not exist yet | Version gates; ask early (`SCRATCHBIRD_SUPPORT.md` section 8); show unknown, never supported | The distinctive management facilities |
 | 14 | **Correlated errors and licence limits** | Models from one family can share blind spots; subscription licences have usage windows and concurrency limits that a 24/7 plan can exhaust | Critics are from different model families from the author and from each other; evidence of runs is required; streams are sized to the licence limits | |
 
 **Candidate cuts in order of least harm** (for the owner's decision, not made): the XMLA interface and the live Analysis Services read; the Organisation tile; Health Reporter on Windows and macOS; CDC for Firebird, SQLite and DuckDB; passive intake; non-viable SQLite operations; mind maps; Chen and UML.
@@ -159,6 +161,10 @@ Alpha 0.4 is released when **every** item below holds. Each module's own accepta
 9. **Documentation:** the README, wiki and website are rewritten from `docs/AUDIENCE_AND_TARGETS.md`, with every claim marked available, in 0.4 or planned; `docs/DOCUMENTATION_STATUS.md` shows how current each document is; the findings list has no open item that contradicts a claim.
 10. **Platforms:** a platform is claimed only with its own team's evidence.
 11. **Honest labelling:** the product says Alpha 0.4, not for production use, promises nothing, and shows its build date and time.
+12. **Standalone:** Robin installs and runs completely with **no ScratchBird server or install, no master application and no external database server**; its local stores (`user_configuration`, designs, work, history) use the bundled embedded engine (embedded FirebirdSQL now, ScratchBird's embedded engine later), and the installer includes it for each platform with its licence recorded (owner, 2026-12-03).
+13. **ScratchBird native connector** passes its own acceptance list (`docs/SCRATCHBIRD_SUPPORT.md` section 10), and no non-public ScratchBird detail appears in any file.
+14. **Installable:** a person on Linux, Windows or macOS can install and run it **without building from source** (owner, 2026-12-03). A platform is claimed only with its own evidence.
+15. **Public and attributable:** the README and CONTRIBUTING state that development is AI-assisted with human review and say how contributions are handled; the changelog for the release says what it can do.
 
 ## 8. Checkpoints for the owner
 
@@ -236,6 +242,13 @@ A packet states what was *not* checked as plainly as what was.
 | **Platform machines** | Windows and macOS builds and checks, for the platform teams | Linux evidence does not qualify other platforms |
 | **Documentation machine** | Screenshots at 1280 by 1024 with the browser harness | Needs a stable display and a known demo state |
 
+### 9.8 Public development and releases (owner, 2026-12-03)
+
+* **Goal.** A go-to, open-source leverage tool for several professions, publicly viewed and adopted while it is being built (in the way DBeaver is), and ready for ScratchBird support (`docs/SCRATCHBIRD_SUPPORT.md`).
+* **Releases.** Named milestone releases (Alpha 0.4, 0.5 and so on), each **defined by what the product can do** and carrying a public changelog, plus continuous public builds from `master` for people who want the latest. No release is defined by a date.
+* **Installers are part of the completeness bar** (gate item 12).
+* **Contributions.** AI-assisted development is disclosed; outside contributions are accepted under the PostgreSQL Licence and go through the same two-critic review and human merge, with a provenance statement (`CONTRIBUTING.md`).
+
 ## 10. How this plan is kept current
 
 * Update this document at each checkpoint, and record the date in its header.
@@ -246,7 +259,7 @@ A packet states what was *not* checked as plainly as what was.
 
 1. **The team and the calendar:** known so far (owner, 2026-12-03): several AI models on professional licences, several machines, a 24/7 cycle, human review. Still needed: the inventory (which models and licences, their usage and concurrency limits, which machines), how many people review and for how many hours, and how many streams run in parallel. Without this there are no dates.
 2. **Ownership of the three long poles** (Health Reporter engine, draft operations, Data Developer adapters and streams).
-3. **The gate date,** or an instruction to size first and set the date after Wave 0.
+3. **Nothing about dates.** The owner has said the goal is the final product, not a timeframe (2026-12-03). This plan orders work by dependency and value, and measures progress by completeness against the gate, never by calendar.
 4. **The platform teams' schedule** for Windows and macOS.
 5. **Contact and timing for the master team's API** and for the DDN confirmations.
 6. **Who decides the cuts** and at which checkpoint.

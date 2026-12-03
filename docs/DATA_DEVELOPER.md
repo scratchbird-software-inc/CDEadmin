@@ -208,7 +208,7 @@ Every cell is **supported (S)**, **limited (L)** with its reason, **not viable (
 ## 13. Decisions answered, 2026-12-03
 
 1. **Applied-migration record:** a small table in the target database, **mirrored in Robin's store**, so drift between the two can be shown. It adds a table to the target, which the plan states.
-2. **File layout:** `schema/kind/name.sql`, one file per object in the engine's own SQL; engine-specific kinds in their own folders.
+2. **File layout:** `path/kind/name.sql`, one file per object in the engine's own SQL, where the path is the schema path (one segment for most engines, any depth for ScratchBird's recursive schemas); engine-specific kinds in their own folders. For ScratchBird a file carries the object's identity in its header (`docs/SCRATCHBIRD_SUPPORT.md` SB-REQ-05).
 3. **Seed and reference data in Git:** after 0.4.
 4. **Row-level data comparison:** after 0.4.
 5. **Masking rules in 0.4:** keep, null, fixed value, hash, fake value from a list, shuffle within the column, partial. **Name-based suggestions** in 0.4; content-based detection later.

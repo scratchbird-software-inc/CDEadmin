@@ -4,8 +4,8 @@
 
 A document is **reviewed** when it carries a line such as "Documentation last reviewed: 3 December 2026" and its content was checked against the development build on that date. A document with no such line has **not been checked for Alpha 0.4**, however recently it changed. "Days since change" counts from the last Git change to the report date.
 
-* Documents listed: **395**
-* Reviewed on the report date (or the day before): **44**
+* Documents listed: **396**
+* Reviewed on the report date (or the day before): **45**
 * Not reviewed for Alpha 0.4: **351**
 
 ## Start here
@@ -47,7 +47,7 @@ A document is **reviewed** when it carries a line such as "Documentation last re
 
 | Document | Last changed | Days since change | Last reviewed |
 | :--- | :--- | ---: | :--- |
-| `docs/ALPHA04_WORK_ORDER.md` | not in Git |  | 3 Dec 2026 |
+| `docs/SCRATCHBIRD_SUPPORT.md` | not in Git |  | 3 Dec 2026 |
 | `docs/AI_AGENT_TEST_ENVIRONMENT_SETUP.md` | 2026-11-14 | 19 | **not reviewed** |
 | `docs/how-to/README.md` | 2026-11-25 | 8 | **not reviewed** |
 | `docs/how-to/custom-datatypes-and-domains-overview.md` | 2026-11-25 | 8 | **not reviewed** |
@@ -64,6 +64,7 @@ A document is **reviewed** when it carries a line such as "Documentation last re
 | `docs/BI_JOB_MODEL.md` | 2026-12-02 | 1 | **not reviewed** |
 | `docs/BI_QA_REVIEW.md` | 2026-12-02 | 1 | **not reviewed** |
 | `docs/DDN_LAYOUT_REFERENCE_NOTES.md` | 2026-12-02 | 1 | 3 Dec 2026 |
+| `docs/ALPHA04_WORK_ORDER.md` | 2026-12-03 | 0 | 3 Dec 2026 |
 | `docs/ALPHA400_FINDINGS.md` | 2026-12-03 | 0 | 3 Dec 2026 |
 | `docs/ANALYTICS_MODULE.md` | 2026-12-03 | 0 | **not reviewed** |
 | `docs/AUDIENCE_AND_TARGETS.md` | 2026-12-03 | 0 | 3 Dec 2026 |

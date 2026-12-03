@@ -49,7 +49,7 @@ More pictures and walk-throughs are on the **[wiki tour](wiki/A-tour-of-ScratchR
 | **Fast stores and ledgers** | Redis, Apache Cassandra, FoundationDB, TiKV, Apache Ignite, immudb |
 | **Documents, graphs, search, vectors, time series** | MongoDB, Neo4j, OpenSearch, Milvus, InfluxDB |
 
-Robin is built for **ScratchBird**, our own database, and works with it through the same connections.
+Robin is being built for **ScratchBird**, our own database, and is meant to become its native console. **ScratchBird support is not in Robin yet:** it is planned for Alpha 0.4 (see [the specification](docs/SCRATCHBIRD_SUPPORT.md)). **Robin works fully on its own:** you do not need to install ScratchBird, and it keeps its own files in an embedded database that ships inside Robin (FirebirdSQL for now).
 
 ---
 
@@ -109,6 +109,10 @@ bash tools/development/dev.sh doctor
 bash tools/development/dev.sh python && bash tools/development/dev.sh frontend && bash tools/development/dev.sh clients
 make verify
 ```
+
+## How it is made
+
+ScratchRobin is built with heavy AI assistance under human direction and review, and we are moving to a process where several AI models write and independently review each other's changes before a person merges them. Outside contributions are welcome under the PostgreSQL Licence; see [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Licence, history and security
 

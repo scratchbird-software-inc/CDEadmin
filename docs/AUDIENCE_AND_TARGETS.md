@@ -24,6 +24,7 @@ Data & Engine Manager, Analytics, Design & Planning, Data Developer, Project Man
 | **Support manager** | In Alpha 0.4 scope | Incidents, the automated incident report, runbook on the alert, handover log, recurring causes | `docs/PROJECT_MANAGER.md` section 8.4 |
 | **Systems manager** | In Alpha 0.4 scope | Asset registry (replacing spreadsheets), version currency, backup and restore proof, access review, capacity | `docs/PROJECT_MANAGER.md` section 8.5 |
 | **Database administrator, database engineer** | Core user | The whole Data & Engine Manager | `docs/DATA_ENGINE_MANAGER.md` |
+| **ScratchBird users and evaluators** | Strategic (owner, 2026-12-03) | The native console for ScratchBird, and a compatibility lab for evaluating ScratchBird against the engine they run today. **Not built yet.** | `docs/SCRATCHBIRD_SUPPORT.md` |
 
 ## 4. The wider list (suggested 2026-12-03)
 

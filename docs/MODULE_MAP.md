@@ -51,3 +51,7 @@ Who each module is for, and the order of targeting, is in `docs/AUDIENCE_AND_TAR
 ## Alpha 0.4 work order
 
 The combined plan that joins the module specifications (shared foundations, order of work, risks, the release gate) is `docs/ALPHA04_WORK_ORDER.md` (draft for owner review, 2026-12-03).
+
+## ScratchBird support (owner, 2026-12-03)
+
+Robin supports ScratchBird as a first-class engine, starting from the Firebird provider as a template, and later offers a compatibility lab. See `docs/SCRATCHBIRD_SUPPORT.md`.
