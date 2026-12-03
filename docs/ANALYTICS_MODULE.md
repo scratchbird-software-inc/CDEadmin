@@ -491,6 +491,8 @@ The mockup kit (`docs/en_US/design_assets/bi/`, pages 01 to 23) gets new pages 2
 with CTE and window stages, the dashboard grid designer, Delivery, Share, Monitor and the generated tabbed-bar sheet (English and
 French).
 
+> **Amendment, 2026-12-03 (owner).** The **cube designer** moves to **Design & Planning** and is launched from Analytics > Cubes; **cube use** (the explorer, the cube datasource, time-intelligence displays) stays in Analytics, and a cube query endpoint is added. Rows AN-MDL-02, -04 and -05 and phase P9 are now governed by `docs/CUBES.md`. The Models view stays in Analytics unchanged.
+
 ## 10. Connection points to Models and Cubes (nothing changes there)
 
 * **Launch.** Analytics > Models opens the existing Models view (`bi.models`) and Analytics > Models > Cube designer opens the

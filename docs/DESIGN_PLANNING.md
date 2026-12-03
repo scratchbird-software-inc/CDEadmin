@@ -46,8 +46,10 @@ client tools are the **reference display**: where Robin's output differs from th
   4. **Whiteboard.**
   5. **Mind maps.**
   6. **Documents:** the data dictionary, element notes and Markdown documents.
+  7. **Cubes:** the cube designer (`docs/CUBES.md`).
 * **Right drawer:** properties, notes and history of the selected element.
-* **Other designers stay where they are:** the **cube designer** in Analytics, the **screen mesh designer** in Data Developer (paused with this module for the DDN team).
+* **The cube designer is hosted here** (owner, 2026-12-03; `docs/CUBES.md`): it appears in this module's Design Navigator and is launched from Analytics > Cubes. Cube *use* (explorer, datasource, displays) stays in Analytics.
+* **The screen mesh designer stays in Data Developer** (paused with this module for the DDN team).
 
 ## 4. Data models: the ERD designer (DP-ERD)
 
@@ -163,7 +165,7 @@ Owner, 2026-12-03: **all of the items this module needs are in DDN currently.** 
 | Project Manager | Mind-map branches link to items and assets; landscape elements bind to assets (hosts); runbooks and documents are project assets |
 | Health Reporter | Status overlay on landscape elements; hosts |
 | Reporting | Publishes the dictionary and documents; a data dictionary template |
-| Analytics | The cube designer stays there; models and datasources share the catalogue |
+| Analytics | Hosts cube *use* only; this module hosts the cube designer (`docs/CUBES.md`); models and datasources share the catalogue |
 | User dashboard | A landscape tile (display only) |
 | Master | Later: organisation landscapes and shared documents |
 

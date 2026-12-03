@@ -28,6 +28,10 @@ page is the one place that says what each contains and where the edges are. Post
 * **Cubes.** Listed under Analytics. The Cube designer and the Models view are unchanged and reachable from Analytics; the cube
   explorer and cube datasource are Analytics work after the module is in place (`ANALYTICS_MODULE.md` P9).
 
+## Cubes (owner decision, 2026-12-03)
+
+The cube **designer** is part of Design & Planning (Design Navigator), launched from Analytics. Cube **use** (explorer, cube datasource, time-intelligence displays, query endpoint) is Analytics. Reporting stays a separate module. See `docs/CUBES.md`.
+
 ## Cross-module rules that already exist
 
 Design system only; descriptors, not code branches; every mutating dialog has a plan or SQL tab; capability governs availability;
