@@ -44,7 +44,7 @@ Every module now has its main working screens, one folder per module, so a whole
 
 * `docs/UI_DATA_ENGINE_MANAGER_SCREENS.md` (10 screens; **approved by the owner 3 December 2026**, decisions in `docs/DATA_ENGINE_MANAGER.md` section 11b; the Data Viewer and SQL Editor galleries are referenced, not redrawn)
 * `docs/UI_PROJECT_MANAGER_SCREENS.md` (10 screens; **approved by the owner 3 December 2026**, decisions PM-D15 to PM-D21 in `docs/PROJECT_MANAGER.md` section 13b)
-* `docs/UI_HEALTH_REPORTER_SCREENS.md` (11 screens; **approved by the owner 3 December 2026**, decisions recorded in `docs/HEALTH_REPORTER.md` section 11b, attachments added as HR-ATT, shared capability in `docs/ATTACHMENTS.md`)
+* `docs/UI_HEALTH_REPORTER_SCREENS.md` (25 screens: 11 working screens plus 14 Nagios-parity screens, **all approved 3 December 2026**; decisions in `docs/HEALTH_REPORTER.md` sections 11b and 11c; originally 11 screens; **approved by the owner 3 December 2026**, decisions recorded in `docs/HEALTH_REPORTER.md` section 11b, attachments added as HR-ATT, shared capability in `docs/ATTACHMENTS.md`)
 * `docs/UI_REPORTING_SCREENS.md` (10 screens; **approved by the owner 3 December 2026**, decisions RP-D9 to RP-D16 in `docs/REPORTING.md` section 11b)
 * `docs/UI_DATA_DEVELOPER_SCREENS.md` (10 screens; **approved by the owner 3 December 2026**, decisions DD-D11 to DD-D18 in `docs/DATA_DEVELOPER.md` section 13b)
 * `docs/UI_DESIGN_PLANNING_SCREENS.md` (12 screens, including the cube designer; **approved by the owner 3 December 2026**, decisions DP-D10 to DP-D16 in `docs/DESIGN_PLANNING.md` section 9b)

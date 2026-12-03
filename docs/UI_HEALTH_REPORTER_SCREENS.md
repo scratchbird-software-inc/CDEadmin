@@ -17,6 +17,20 @@
 | Reports: availability | `18-availability-report.html` | Monitor Navigator | Display and schedule | Reports | Reports (Availability, Trends, Alerts); Display (Edit, Save, Share); Deliver (Schedule, Export, Preview) |
 | Engine | `19-engine.html` | Monitor Navigator | none | Engine | Engine (Status, Queue, Event log); Run (Check config, Pause, Resume); Settings (Settings, Retention) |
 | Configure: contacts, time periods, escalations | `20-contacts-periods-escalations.html` | Monitor Navigator | none | Configure | Objects (Host, Service, Group); People (Contact, Time period, Escalation); Exchange (Import, Export, Check config); Settings (Engine, Commands) |
+| Configure: host and service groups | `21-configure-groups.html` | Monitor Navigator | none | Configure | Objects (Host, Service, Group); People (Contact, Time period, Escalation); Exchange (Import, Export, Check config); Settings (Engine, Commands) |
+| Status: group overview, summary and grid | `22-group-views.html` | Monitor Navigator | none | Status | Lists (Problems, Hosts, Services); Views (Status map, Groups, Outages); Handle (Acknowledge, Downtime, Check now, Attach); Filter (Unhandled, Soft states) |
+| Configure: dependencies | `23-configure-dependencies.html` | Monitor Navigator | none | Configure | Objects (Host, Service, Group); People (Contact, Time period, Escalation); Exchange (Import, Export, Check config); Settings (Engine, Commands) |
+| Configure: commands and macros | `24-configure-commands.html` | Monitor Navigator | none | Configure | Objects (Host, Service, Group); People (Contact, Time period, Escalation); Exchange (Import, Export, Check config); Settings (Engine, Commands) |
+| Engine settings | `25-engine-settings.html` | Monitor Navigator | none | Engine | Engine (Status, Queue, Event log); Run (Check config, Pause, Resume); Settings (Settings, Retention) |
+| Configure: event handlers | `26-event-handlers.html` | Monitor Navigator | none | Configure | Objects (Host, Service, Group); People (Contact, Time period, Escalation); Exchange (Import, Export, Check config); Settings (Engine, Commands) |
+| Configuration viewer | `27-configuration-viewer.html` | Monitor Navigator | Relationships | Status | Lists (Problems, Hosts, Services); Views (Status map, Groups, Outages); Handle (Acknowledge, Downtime, Check now, Attach); Filter (Unhandled, Soft states) |
+| Reports: trends and histogram | `28-reports-trends-histogram.html` | Monitor Navigator | none | Reports | Reports (Availability, Trends, Alerts); Display (Edit, Save, Share); Deliver (Schedule, Export, Preview) |
+| Reports: alerts and notifications | `29-reports-alerts-notices.html` | Monitor Navigator | none | Reports | Reports (Availability, Trends, Alerts); Display (Edit, Save, Share); Deliver (Schedule, Export, Preview) |
+| Reports: performance graph | `30-reports-performance.html` | Monitor Navigator | none | Reports | Reports (Availability, Trends, Alerts); Display (Edit, Save, Share); Deliver (Schedule, Export, Preview) |
+| Engine: event log | `31-engine-event-log.html` | Monitor Navigator | none | Engine | Engine (Status, Queue, Event log); Run (Check config, Pause, Resume); Settings (Settings, Retention) |
+| Control: per-object switches | `32-control-per-object.html` | Monitor Navigator | Global switches | Control | Downtime (Schedule, Rack or group, Cancel); Problems (Acknowledge, Comment, Check now); Switches (Global, Per object) |
+| Engine: passive results and senders | `33-passive-intake.html` | Monitor Navigator | none | Engine | Engine (Status, Queue, Event log); Run (Check config, Pause, Resume); Settings (Settings, Retention) |
+| Export a Nagios configuration | `34-export-nagios.html` | none | none | Export | Export (Choose kinds, Preview, Report); Check (Read back, Compare); Exchange (Import, Export state) |
 
 ## What each screen is for
 
@@ -31,6 +45,20 @@
 * **Reports: availability** (`18-availability-report`): Nagios-style availability report (HR-NAG-REP-01, HR-D12, HR-ORG-07) as an Analytics display: editable, schedulable through Reporting; scoped by the containment tree; unknown and scheduled downtime kept separate.
 * **Engine** (`19-engine`): Engine surface (HR-NAG-VIEW-06, REP-06, CHK-11): process status, performance, scheduling queue and event log. The settings form (HR-NAG-CFG-14) is reached from here; not drawn in this set.
 * **Configure: contacts, time periods, escalations** (`20-contacts-periods-escalations`): Contacts, time periods and escalations (HR-NAG-CFG-05, 06, 07, 12; NOT-02, 03): the object list with a contact form, a calendar-style time period editor and an escalation, linked to Project Manager on-call (decision 5 of section 11).
+* **Configure: host and service groups** (`21-configure-groups`): Group object lists and the group form (HR-NAG-CFG-02 host groups, CFG-04 service groups): membership by pick-list, groups kept distinct from places (HR-ORG-04), where each group is used, and a plan line before saving. Objects view of the drawer (decision 9).
+* **Status: group overview, summary and grid** (`22-group-views`): Group views (HR-NAG-VIEW-03): overview, summary and grid for host and service groups; status as glyph plus word, unknown shown as unknown, a service that does not exist on a host shown as a dash. Containment view of the drawer (status screen).
+* **Configure: dependencies** (`23-configure-dependencies`): Host and service dependencies (HR-NAG-CFG-11, NOT-04, CHK-05): the rule in a plain sentence, what a failed parent holds back (checks or messages), a simulated effect table and the dependency view; distinguishes parents (UNREACHABLE) from dependencies.
+* **Configure: commands and macros** (`24-configure-commands`): Commands and macros (HR-NAG-CFG-08, 13; HR-D9): typed argument fields, macros as a pick list of named values, protected macros never shown, the command-definition permission, the execution-off notice and a try-it that shows what would run.
+* **Engine settings** (`25-engine-settings`): Engine settings form (HR-NAG-CFG-14; CHK-03, 11; CHK-06 freshness; CHK-09; HR-D8, D9): the main-configuration options grouped and explained in plain language, outward effects all off by default, and the unmapped or obsolete options listed with reasons. Reached from the Engine surface (screen 19).
+* **Configure: event handlers** (`26-event-handlers`): Event handlers (HR-NAG-EVT-01, 02; HR-D9): attach a reviewed command to a service or host state change, soft or hard, what it receives and where it runs, three gates (execution, handler switch, reviewed definition) and a result log that also records runs that did not happen.
+* **Configuration viewer** (`27-configuration-viewer`): Configuration viewer (HR-NAG-VIEW-07, CFG-09): read-only effective configuration of one object, every value with its source (set here, template, engine default), plain-language setting names, no raw text. Opened from the Configuration tab of a status screen (see 11).
+* **Reports: trends and histogram** (`28-reports-trends-histogram`): Trends and histogram of alerts (HR-NAG-REP-02, 03; HR-D12, decision 15): state-over-time bars with word and glyph legend, stacked alert counts per day, period, downtime handling and hard-states-only as option chips. Analytics displays.
+* **Reports: alerts and notifications** (`29-reports-alerts-notices`): Alert history and summary, and notification history (HR-NAG-REP-04, 05; NOT-05): counts, top problems, who was told and by what, and why a message was held back or failed. Analytics displays and lists with the same option chips.
+* **Reports: performance graph** (`30-reports-performance`): Performance graphs from performance data (HR-NAG-REP-07, CHK-07): a value over time with its warning and critical limits drawn and labelled, units, least and most, and rollup resolution; gaps are gaps. Analytics display.
+* **Engine: event log** (`31-engine-event-log`): Event log in full (HR-NAG-REP-06, NOT-05): alerts, notices (including held back and failed), checks, commands that ran or did not, and engine events, filterable, with the reason for a selected entry. Extends the short log on screen 19.
+* **Control: per-object switches** (`32-control-per-object`): Per-object enable and disable (HR-NAG-CTL-04): the Per object tab of Control; checks, notices, flap detection, event handler and passive results per host or service, with scope (object, its services, group), reason, optional switch-back time and what the status shows meanwhile.
+* **Engine: passive results and senders** (`33-passive-intake`): Passive intake (HR-NAG-CHK-06, HR-D14): listener off by default, one token per sender (shown once), which objects a sender may report on, what arrived and what was refused, and stale display: a check that stopped reporting shows “not heard since”, never OK.
+* **Export a Nagios configuration** (`34-export-nagios`): Export (HR-NAG-IMP-03, 02, 04; CFG-15; section 10): choose kinds and scope, preview the files, see what is not written and why (secrets, built-in services, Robin-only data), read-back check. Own screen without drawer, like the import (decision 16).
 
 ## Decisions (owner answers, 3 December 2026)
 
@@ -60,3 +88,50 @@ The mockups are **approved** by the owner (3 December 2026).
 * **Import mapping of main-configuration options**: which `nagios.cfg` options are mapped to engine settings, skipped or obsolete is not listed, so the wizard's wording for skipped options is provisional.
 * **Not drawn in this set** (parity rows still needing a screen): host and service groups (CFG-02, 04, 06) and group overview, summary and grid (VIEW-03), dependencies (CFG-11), commands and macros (CFG-08, 13), engine settings (CFG-14), event handlers (EVT-01), configuration viewer (VIEW-07), trends, histogram, alert and notification reports (REP-02 to 05, 07), export, passive intake and token senders (CHK-06, D14).
 * **Stale data**: how a check that stopped reporting (freshness, HR-NAG-CHK-06) looks is not specified; the screens show only "not yet checked".
+
+## Parity screens added (approved by the owner, 3 December 2026)
+
+Screens `21` to `34` were added after the owner's review found Nagios parity rows without a screen. Screens `10` to `20` are unchanged. All are drawn from fixture data; decisions 1 to 9 are answered; the screens are approved by the owner (3 December 2026).
+
+| Screen | Matrix rows |
+| --- | --- |
+| `21-configure-groups` | CFG-02, CFG-04 |
+| `22-group-views` | VIEW-03 |
+| `23-configure-dependencies` | CFG-11, NOT-04, CHK-05 |
+| `24-configure-commands` | CFG-08, CFG-13, HR-D9 |
+| `25-engine-settings` | CFG-14, CHK-03, CHK-11, CHK-09 |
+| `26-event-handlers` | EVT-01, EVT-02 |
+| `27-configuration-viewer` | VIEW-07, CFG-09 |
+| `28-reports-trends-histogram` | REP-02, REP-03 |
+| `29-reports-alerts-notices` | REP-04, REP-05, NOT-05 |
+| `30-reports-performance` | REP-07, CHK-07 |
+| `31-engine-event-log` | REP-06, NOT-05 |
+| `32-control-per-object` | CTL-04 |
+| `33-passive-intake` | CHK-06, HR-D14 |
+| `34-export-nagios` | IMP-03, IMP-02, IMP-04 |
+
+### Decisions (owner answers, 3 December 2026)
+
+1. **Try it for a command when execution is off:** "Show what would run" always works; "Run once" stays disabled until an administrator turns execution on. **Decided (as drawn).**
+2. **Event handlers need three gates:** command execution on, the handler switch on, and an approved command version; a changed command is a new draft until approved. **An administrator approves.** **Decided.**
+3. **Dependencies are shown beside parents, not merged;** a parent makes children UNREACHABLE, a dependency only holds back checks or messages. **Decided (as drawn).**
+4. **A passive check that stopped reporting** shows "UNKNOWN, STALE: not heard since <time>" and counts as unknown time in availability reports. **Decided.**
+5. **Checks switched off on one object** show UNKNOWN "checks off", never OK, and count as unknown time. **Decided.**
+6. **Export omits built-in database services with a note** (listed in the preview as not exported); containment is written as a custom field `_PLACE` (proposed). **Decided.**
+7. **The passive listener is off in the fixture** (off by default, HR-D14). **Decided.**
+8. **Export and Import have no left drawer.** **Decided.**
+9. **The full event log is on the Engine surface** (screen 31); the short log stays on screen 19. **Decided.**
+
+### New gaps found in the specification
+
+* **Group views (VIEW-03):** the specification does not say whether a group summary counts a flapping host as up or as a warning (decision 12 applies to roll-ups; the summary here follows it) nor how service groups appear in the grid.
+* **Dependencies:** execution-failure versus notification-failure criteria, inheritance through a chain and the dependency period are not described in section 5; the form assumes the Nagios meanings in plain words.
+* **Command permission model:** only "Define commands" exists (HR-D9). Approving a changed definition, running a command once, and turning on event handlers need named permissions.
+* **Event handler review state:** the "reviewed definition" requirement (this task) is not in HR-NAG-EVT-01; it needs a place in section 5.4 and in the command object (version, reviewer, date).
+* **Engine settings:** which `nagios.cfg` options are mapped, kept, skipped or obsolete is still not listed (repeats an earlier gap); the unmapped list drawn is an example.
+* **Freshness:** the unit of "expected every" for passive checks, the extra wait and what the state engine does at stale time (UNKNOWN, with or without a notice) are not specified.
+* **Passive intake:** the wire format, TLS certificate source, port, rate limits and the mapping from a token to allowed objects are not specified (HR-D14 gives only off by default and a token per sender).
+* **Per-object switches:** storage (configuration versus state), retention over restart and whether a switch-back time is allowed are not specified; the "Differs from global" filter is an assumption.
+* **Reports:** the Nagios options for trends (assumed states, zoom), histogram (statistics, breakdown by hour or weekday, soft states) and alert summary (report type, top-N) are not listed; the chips show likely ones.
+* **Export:** the file layout, handling of templates that use Robin-only fields, check commands for built-in services and the use of `_PLACE` are not specified in HR-NAG-IMP-03.
+* **Attachments:** none of these screens carry attachments; HR-ATT places them on item detail and on rack or site, and the group form has no photo area (not in HR-ATT-01 beyond "host or service group"). Confirm whether a group may have attachments.

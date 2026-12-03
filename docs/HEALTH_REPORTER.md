@@ -262,6 +262,18 @@ Owner answers on the working screens (`docs/UI_HEALTH_REPORTER_SCREENS.md`; the 
 16. **The import wizard has no left drawer.**
 17. **Still undecided:** the Nagios external command file (decision 2 above remains the working position; the tension with HR-D2 is unresolved).
 
+## 11c. Decisions from the parity-screen review, 3 December 2026
+
+Owner answers on the added parity screens (`docs/UI_HEALTH_REPORTER_SCREENS.md`, screens 21 to 34):
+
+* **HR-D17 Command "try it":** *Show what would run* (macros expanded, nothing run) is always available; *Run once* is available only when command execution is on (administrator, Engine settings).
+* **HR-D18 Event handlers** (HR-NAG-EVT-01) need three gates: command execution on, the handler switch on, and an **approved command version**. A changed command is a new draft that is not active until an **administrator** approves it.
+* **HR-D19 Dependencies are separate from parents:** a parent makes its children UNREACHABLE; a dependency only holds back checks or messages while the child keeps its last state and the log says why.
+* **HR-D20 Stale passive results:** a passive check that stops reporting shows **UNKNOWN, STALE: not heard since <time>**, never OK, and counts as **unknown time** in availability reports. Freshness is an engine setting with an extra wait per object.
+* **HR-D21 Checks switched off on one object** show **UNKNOWN "checks off"**, never OK, and count as unknown time.
+* **HR-D22 Export to Nagios format omits Robin-only items** (the built-in database services have no plugin); they are listed in the export preview as *not exported*. Containment is written as a custom field `_PLACE` (**proposed**).
+* **HR-D23 The passive listener is off by default** (HR-D14); the export and import wizards have no left drawer; the full event log is on the Engine surface.
+
 ## 12. Acceptance (proposed)
 
 1. **Import and round trip.** A set of real Nagios configurations (small, medium and one with templates, dependencies and escalations) imports with a report of anything changed, and exports to files Nagios Core accepts that behave the same.

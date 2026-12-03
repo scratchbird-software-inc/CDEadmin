@@ -621,6 +621,517 @@ M.screen('20-contacts-periods-escalations', 'Configure: contacts, time periods, 
          menu='Configure', status=('Health Reporter · Configure', 'Contact J. Okafor · saved'),
          purpose='Contacts, time periods and escalations (HR-NAG-CFG-05, 06, 07, 12; NOT-02, 03): the object list with a contact form, a calendar-style time period editor and an escalation, linked to Project Manager on-call (decision 5 of section 11).')
 
+# ======================================================================================================================
+# PARITY SCREENS 21-34 (draft for owner review): rows the owner's review found missing from the first eleven screens
+# ======================================================================================================================
+
+
+def objnav_x(sel=None, open_=()):
+    kids = {'Host groups': [('Database hosts', 'folder'), ('Web servers', 'folder'), ('Network gear', 'folder')],
+            'Service groups': [('Backups', 'folder'), ('Database health', 'folder'), ('Capacity', 'folder')],
+            'Commands': [('check_ping', 'folder'), ('check_disk_pct', 'folder'), ('notify-by-email', 'folder'), ('restart-backup-job', 'folder')],
+            'Dependencies': [('PostgreSQL → replication lag', 'star'), ('r12-tor-sw → rack R12 hosts', 'star'), ('bk-nas-1 → nightly-backup', 'star')],
+            'Hosts': [('db-host-3', 'server'), ('db-host-4', 'server'), ('db-host-9', 'server')],
+            'Services': [('nightly-backup on db-host-3', 'db'), ('Disk /data on db-host-3', 'db'), ('PostgreSQL on db-host-4', 'db')]}
+    cnt = {'Hosts': 40, 'Host groups': 6, 'Services': 178, 'Service groups': 3, 'Contacts': 9, 'Contact groups': 4, 'Time periods': 6,
+           'Commands': 31, 'Templates': 12, 'Dependencies': 3, 'Escalations': 2}
+    nodes = []
+    for name, n in cnt.items():
+        if name in open_:
+            nodes.append((0, 'open', name, 'folder', n))
+            nodes += [(1, 'leaf', k, ki, '') for k, ki in kids.get(name, [])]
+        else:
+            nodes.append((0, 'closed', name, 'folder', n))
+    nodes.append((0, 'leaf', 'Engine settings', 'folder', ''))
+    h = tree(nodes)
+    if sel:
+        h = tree_sel(h, sel)
+    return drawer_head('o') + h
+
+
+def gl(name, title=None):
+    """glyph-only status mark for dense grids (shape, not colour; legend gives the words)"""
+    cls, g = STATE[name]
+    return f'<span class="st {cls}" title="{e(title or name)}"><b>{g}</b></span>'
+
+
+def sub(t, h=''):
+    return f'<div class="sec2">{e(t)}' + (f' <span style="text-transform:none;letter-spacing:0;font-weight:400">· {e(h)}</span>' if h else '') + '</div>'
+
+
+def note(t):
+    return f'<div class="s" style="color:var(--muted);font-size:12px">{e(t)}</div>'
+
+
+def plan(text, extra=''):
+    return f'<div class="callout"><b>What saving changes</b> · {text}{extra}</div>'
+
+
+def xfer(avail, members, w=150):
+    def col(title, items, on):
+        rows = ''.join(f'<div style="padding:2px 8px;font-size:12.5px;border-bottom:1px solid var(--line)">{e(i)}</div>' for i in items)
+        return (f'<div style="flex:1;min-width:0;border:1px solid var(--island-border);border-radius:8px;background:var(--island);overflow:hidden">'
+                f'<div style="padding:3px 8px;font-size:11px;font-weight:700;color:var(--muted);background:var(--hover)">{e(title)}</div>{rows}</div>')
+    mid = '<div style="display:flex;flex-direction:column;gap:4px;justify-content:center"><span class="hbtn">Add ▸</span><span class="hbtn">◂ Remove</span></div>'
+    return f'<div style="display:flex;gap:6px;align-items:stretch">{col(f"Available hosts · {len(avail)} shown of 36", avail, 0)}{mid}{col(f"Members · {len(members)}", members, 1)}</div>'
+
+
+G_rep = [G('Reports', [('Availability', 'chart')], [('Trends', 'pulse'), ('Alerts', 'bell')]),
+         G('Display', [('Edit', 'gear')], [('Save', 'doc'), ('Share', 'user')]),
+         G('Deliver', [('Schedule', 'clock')], [('Export', 'export'), ('Preview', 'mail')])]
+G_eng = [G('Engine', [('Status', 'pulse')], [('Queue', 'clock'), ('Event log', 'doc')]),
+         G('Run', [('Check config', 'check')], [('Pause', 'stop'), ('Resume', 'play')]),
+         G('Settings', [('Settings', 'gear')], [('Retention', 'calendar')])]
+REPTABS = ['Availability', 'Trends', 'Histogram', 'Alerts', 'Notices', 'Performance']
+
+# ---------- 21 Groups ---------------------------------------------------------------------------------------------
+
+
+def groups_work():
+    head = (f'<div class="h1"><h2>Host group: Database hosts</h2>{tag("Saved · version 3")}<span class="spacer"></span>{hb("Revert", "refresh")}{hb("Save", "check", "p")}</div>')
+    hl = card('Host groups · 6', gridx(['Group', 'Hosts', 'Now'], [0, 46, 104], [
+        ['Database hosts', '4', S('CRITICAL', 'CRITICAL')], ['Web servers', '9', S('OK')], ['Network gear', '7', S('OK')],
+        ['Backup targets', '3', S('UNKNOWN', 'UNKNOWN')], ['Toronto', '24', S('CRITICAL', 'CRITICAL')], ['Montreal', '16', S('FLAPPING')]], sel=0), np=True)
+    sl = card('Service groups · 3', gridx(['Group', 'Services', 'Now'], [0, 62, 104], [
+        ['Backups', '6', S('CRITICAL', 'CRITICAL')], ['Database health', '22', S('WARNING')], ['Capacity', '41', S('WARNING')]]), np=True)
+    left = f'<div style="display:flex;flex-direction:column;gap:8px">{hl}{sl}</div>'
+    form = (fields(field('Name', 'Database hosts'), field('Description', 'Machines that carry a database'), field('Also include groups', 'none', 'select', 'A group can contain groups'), cols=3)
+            + sub('Members', 'pick from the list; nothing to type')
+            + xfer(['db-host-9', 'db-host-10', 'web-02', 'web-07'], ['db-host-3', 'db-host-4', 'db-host-5', 'bk-nas-1'])
+            + f'<div class="callout"><b>A group is not a place.</b> Groups are for notices, downtime, dependencies and reports. Sites and racks are in the Containment view.</div>')
+    used = card('Where this group is used · 5 places', gridx(['Used by', 'What for'], [190, 0], [
+        ['Contact group DBA on-call', 'Receives notices for these hosts'], ['Escalation nightly-backup', 'Applies to this group'],
+        ['Report: availability', 'Default scope']]), np=True)
+    svc = card('Service group: Backups · 6 services', gridx(['Host', 'Service', 'Now', 'Added by'], [90, 0, 112, 80], [
+        ['db-host-3', 'nightly-backup', S('CRITICAL'), 'J. Okafor'], ['db-host-4', 'nightly-backup', S('OK'), 'J. Okafor'],
+        ['bk-nas-1', 'Free space', S('NOT CHECKED', 'UNKNOWN'), 'import']])
+               + f'<div class="row2" style="padding:5px 10px">{hb("Add services", "plug")}{hb("Remove selected", "stop")}</div>', 'HR-NAG-CFG-04', np=True)
+    return pad(head, itabs(['Host groups 6', 'Service groups 3'], 0),
+               f'<div style="display:grid;grid-template-columns:290px 1fr;gap:10px;align-items:start">{left}<div style="display:flex;flex-direction:column;gap:6px">{form}</div></div>',
+               f'<div class="cols2" style="align-items:start">{used}{svc}</div>', plan('1 group, 4 memberships. No check, notice or state changes; reports and escalations pick the group up on the next engine reload.'), gap=7)
+
+
+M.screen('21-configure-groups', 'Configure: host and service groups', 'Configure', G_conf(), groups_work(), left=objnav_x('Database hosts', open_=('Host groups', 'Service groups')), menu='Configure',
+         status=('Health Reporter · Configure', 'Host group Database hosts · saved'),
+         purpose='Group object lists and the group form (HR-NAG-CFG-02 host groups, CFG-04 service groups): membership by pick-list, groups kept distinct from places (HR-ORG-04), where each group is used, and a plan line before saving. Objects view of the drawer (decision 9).')
+
+# ---------- 22 Group views ----------------------------------------------------------------------------------------
+
+
+def group_views():
+    tabs = ''
+    opts = toolbar(chips('Host groups', 'Service groups', on=0), '<span class="chip a">All 6 groups</span>', '<span class="chip">Problems only</span>', '<span class="chip a">Overview</span><span class="chip a">Summary</span><span class="chip a">Grid</span>', search='Find a group or host')
+    ov = card('Overview · each group with its hosts', (
+        '<div class="cols2">'
+        f'<div class="tpl"><b>Database hosts · {S("CRITICAL", "1 critical")}</b><small>db-host-3 {S("UP")} · 1 critical, 1 warning</small><small>db-host-4 {S("UP")} · db-host-5 {S("UP")} · all OK</small><small>bk-nas-1 {S("NOT CHECKED", "UNKNOWN")} · not yet checked</small></div>'
+        f'<div class="tpl"><b>Montreal · {S("FLAPPING")}</b><small>db-host-9 {S("UP")} is flapping · db-host-10 {S("UP")} · all OK</small><small>m2-sw {S("UP")} · all OK</small></div></div>'), 'HR-NAG-VIEW-03', np=False)
+    summ = card('Summary · counts per group', gridx(['Group', 'Hosts up', 'Down', 'Svc OK', 'Warn', 'Crit', 'Unknown'], [0, 76, 54, 72, 54, 54, 74], [
+        ['Database hosts', '4', '0', '17', '1', '1', '1'], ['Web servers', '9', '0', '52', '0', '0', '1'], ['Network gear', '7', '0', '21', '0', '0', '0'],
+        ['Backup targets', '2', '0', '5', '0', '0', '1'], ['Toronto', '24', '0', '121', '2', '1', '2'], ['Montreal (1 host flapping)', '15', '0', '52', '0', '0', '0']], num=(1, 2, 3, 4, 5, 6)), 'one row per group', np=True)
+    svcs = ['Ping', 'Disk', 'PostgreSQL', 'Replic.', 'Memory', 'CPU', 'Backup']
+    mat = [('db-host-3', ['UP', 'WARNING', 'OK', 'OK', 'OK', 'OK', 'CRITICAL']), ('db-host-4', ['UP', 'OK', 'OK', 'OK', 'OK', 'OK', 'OK']),
+           ('db-host-5', ['UP', 'OK', 'OK', 'OK', 'OK', 'OK', 'OK']), ('bk-nas-1', ['NOT CHECKED', 'NOT CHECKED', None, None, 'NOT CHECKED', 'NOT CHECKED', None])]
+    th = ''.join(f'<th>{e(s)}</th>' for s in svcs)
+    body = ''.join('<tr><td><b>' + h + '</b></td>' + ''.join('<td style="text-align:center">' + (gl(v) if v else '<span style="color:var(--muted)">—</span>') + '</td>' for v in vs) + '</tr>' for h, vs in mat)
+    grid = card('Grid · Database hosts × services', f'<div style="overflow:auto"><table class="grid tight"><thead><tr><th>Host</th>{th}</tr></thead><tbody>{body}</tbody></table></div>'
+                '<div class="leg" style="padding:6px 10px"><span>✓ OK or up</span><span>! warning</span><span>✕ critical</span><span>? not yet checked</span><span>— service not on this host</span></div>', 'click a cell to open the service · groups are not places: drill by place in the drawer', np=True)
+    return pad(opts, ov, summ, grid, gap=7)
+
+
+M.screen('22-group-views', 'Status: group overview, summary and grid', 'Status', G_status(), group_views(), left=nav('db-host-3 · 1'), menu='Monitor',
+         status=('Health Reporter · Status', 'Groups · 6 host groups · 3 service groups'),
+         purpose='Group views (HR-NAG-VIEW-03): overview, summary and grid for host and service groups; status as glyph plus word, unknown shown as unknown, a service that does not exist on a host shown as a dash. Containment view of the drawer (status screen).')
+
+# ---------- 23 Dependencies ---------------------------------------------------------------------------------------
+
+
+def dep_work():
+    head = f'<div class="h1"><h2>Dependency: PostgreSQL on db-host-4 → replication lag on db-host-3</h2>{tag("Saved · version 2")}<span class="spacer"></span>{hb("Revert", "refresh")}{hb("Save", "check", "p")}</div>'
+    lst = card('Dependencies · 3', gridx(['Parent → child', 'Kind'], [0, 60], [
+        [tx('PostgreSQL → Replication lag (db-host-3)', 270), 'Service'], [tx('r12-tor-sw → hosts in Rack R12', 270), 'Host'],
+        [tx('bk-nas-1 → nightly-backup (db-host-3)', 270), 'Service']], sel=0), 'HR-NAG-CFG-11', np=True)
+    form = ('<div class="callout" style="font-size:13px">When <b>PostgreSQL on db-host-4</b> is <b>critical or unknown</b>, hold back <b>checks</b> and <b>messages</b> for <b>Replication lag on db-host-3</b>.</div>'
+            + fields(field('Parent: the thing that must work first', 'PostgreSQL on db-host-4', 'select'), field('Child: the thing that depends on it', 'Replication lag on db-host-3', 'select'), cols=2)
+            + sub('The parent counts as failed when it is')
+            + '<div class="row2">' + check('Warning', False) + check('Critical', True) + check('Unknown', True) + check('Down or unreachable (host)', False) + '</div>'
+            + sub('What a failed parent holds back')
+            + '<div class="row2">' + check('Checks of the child (it is not tested while the parent has failed)', False) + '</div><div class="row2">' + check('Messages about the child', True) + '</div>'
+            + fields(field('Applies during', '24x7', 'select'), field('Also through the parent’s own dependencies', 'Yes', 'select'), cols=2))
+    # effect table
+    eff = card('What happens when the parent fails · simulated, nothing is changed', gridx(['If the parent is', 'Child state shown', 'Checks', 'Messages'], [220, 190, 110, 0], [
+        [f'<span>{S("CRITICAL")} or {S("UNKNOWN")}</span>', tx('Keeps its last state', 180), 'still run', '<b>held back</b>, one note in the log'],
+        [f'<span>{S("WARNING")} or {S("OK")}</span>', tx('As checked', 180), 'run', 'sent as usual']]), 'HR-NAG-NOT-04', np=True)
+    svg_ = (DEFS + node(20, 4, 230, 36, 'bk-nas-1', 'host · not yet checked', stroke='var(--muted)') + node(20, 76, 230, 36, 'nightly-backup · db-host-3', 'child', stroke='var(--danger)')
+            + edge(135, 40, 135, 76) + '<text x="145" y="62" font-size="10" fill="var(--muted)">holds back messages</text>' +
+            node(335, 4, 230, 36, 'PostgreSQL · db-host-4', 'parent · OK', stroke='var(--ok)') + node(335, 76, 230, 36, 'Replication lag · db-host-3', 'child', stroke='var(--accent)')
+            + edge(450, 40, 450, 76) + '<text x="460" y="62" font-size="10" fill="var(--muted)">holds back messages</text>' +
+            node(650, 4, 230, 36, 'r12-tor-sw', 'host · OK', stroke='var(--ok)') + node(650, 76, 230, 36, 'Rack R12 hosts', 'children', stroke='var(--accent)')
+            + edge(765, 40, 765, 76) + '<text x="775" y="62" font-size="10" fill="var(--muted)">holds back checks</text>')
+    svg_ = svg_.replace('<text ', '<text stroke="none" ')
+    dv = card('Dependency view · who waits for whom', canvas(svg_, w=900, h=124, height=112), 'host parents are set on the host form', np=True)
+    note_ = ('<div class="callout w"><b>Parents are not dependencies.</b> A down parent host (host form) makes children UNREACHABLE. A dependency leaves the child’s state and only holds back checks or messages.</div>')
+    return pad(head, f'<div style="display:grid;grid-template-columns:330px 1fr;gap:10px;align-items:start">{lst}<div style="display:flex;flex-direction:column;gap:6px">{form}</div></div>', eff, dv, note_,
+               plan('1 dependency. Nothing is tested again by saving. The engine reloads it at the next scheduled configuration load.'), gap=7)
+
+
+M.screen('23-configure-dependencies', 'Configure: dependencies', 'Configure', G_conf(), dep_work(), left=objnav_x('PostgreSQL → replication lag', open_=('Dependencies',)), menu='Configure',
+         status=('Health Reporter · Configure', 'Dependency · saved'),
+         purpose='Host and service dependencies (HR-NAG-CFG-11, NOT-04, CHK-05): the rule in a plain sentence, what a failed parent holds back (checks or messages), a simulated effect table and the dependency view; distinguishes parents (UNREACHABLE) from dependencies.')
+
+# ---------- 24 Commands and macros --------------------------------------------------------------------------------
+
+
+def cmd_work():
+    head = f'<div class="h1"><h2>Command: check_disk_pct</h2>{tag("Check command")}{tag("Plugin: monitoring-plugins", "")}<span class="spacer"></span>{hb("Revert", "refresh")}{hb("Save", "check", "p")}</div>'
+    lst = card('Commands · 31', gridx(['Command', 'Kind', 'Runs'], [0, 62, 70], [
+        ['check_ping', 'Check', 'plugin'], ['check_disk_pct', 'Check', 'plugin'], ['Database: backup age', 'Check', 'built in'], ['notify-by-email', 'Notify', 'built in'],
+        ['notify-by-sms', 'Notify', 'plugin'], ['restart-backup-job', 'Handler', 'plugin'], ['22 more …', '', '']], sel=1), 'HR-NAG-CFG-08', np=True)
+    gate = ('<div class="callout w"><b>Command execution is off</b> (administrator, Engine settings). Defining a command needs the <b>Define commands</b> permission; you have it. Built-in checks still run.</div>')
+    form = (sub('Kind and program')
+            + fields(field('Name', 'check_disk_pct'), field('Used as', 'Check command', 'select'), field('Program', 'check_disk', 'select', 'From /usr/lib/monitoring-plugins only'), cols=3)
+            + sub('Arguments', 'each is a named field, so a service using this command shows named boxes, not a text line')
+            + gridx(['Position', 'Name shown on the service', 'Kind', 'Default', 'Needed'], [58, 0, 80, 72, 60], [
+                ['1', 'Warn when free space is below', 'Percent', '15 %', 'yes'], ['2', 'Critical when free space is below', 'Percent', '10 %', 'yes'], ['3', 'Mount point', 'Text', '/', 'yes'], ['4', 'Ignore file system types', 'List', 'tmpfs', 'no']])
+            + f'<div class="row2">{hb("Add argument", "doc")}</div>')
+    mac = card('Values it can use (macros)', (
+        '<div class="row2">' + chips('Host', 'Service', 'Contact', 'Time', 'Your own', 'Protected', on=0) + '</div>'
+        + gridx(['Macro', 'Plain name', 'Example now'], [130, 0, 130], [
+            ['$HOSTNAME$', 'Host name', 'db-host-3'], ['$HOSTADDRESS$', 'Host address', '10.20.12.33'],
+            ['$ARG1$ … $ARG4$', 'The four arguments', '15, 10, /data, tmpfs'], ['$USER1$', 'Plugin folder (protected)', '••••• not shown']])), 'HR-NAG-CFG-13', np=True)
+    tryit = card('Try it · expand with a host', (
+        '<div class="row2">' + field('On host', 'db-host-3', 'select')
+        + f'{hb("Show what would run", "play", "p")}{hb("Run once", "play")}</div>'
+        '<div class="callout"><b>Would run</b> · check_disk with warning 15%, critical 10%, mount /data, ignoring tmpfs · values escaped for the shell · nothing was run</div>'
+        '<div class="callout w"><b>Run once is unavailable:</b> command execution is off. Every run, once on, is logged.</div>'), 'dry run always available', np=False)
+    return pad(head, gate, f'<div style="display:grid;grid-template-columns:260px 1fr;gap:10px;align-items:start">{lst}<div style="display:flex;flex-direction:column;gap:6px">{form}</div></div>', f'<div class="cols2" style="align-items:start">{mac}{tryit}</div>',
+               plan('1 command, used by 41 services; they take the new argument names at the next load. The program is looked up in the plugin folder only.'), gap=7)
+
+
+M.screen('24-configure-commands', 'Configure: commands and macros', 'Configure', G_conf(), cmd_work(), left=objnav_x('check_disk_pct', open_=('Commands',)), menu='Configure',
+         status=('Health Reporter · Configure', 'Command check_disk_pct · saved'),
+         purpose='Commands and macros (HR-NAG-CFG-08, 13; HR-D9): typed argument fields, macros as a pick list of named values, protected macros never shown, the command-definition permission, the execution-off notice and a try-it that shows what would run.')
+
+# ---------- 25 Engine settings -----------------------------------------------------------------------------------
+
+
+def f4(*items):
+    return '<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px 10px">' + ''.join(items) + '</div>'
+
+
+def eng_settings():
+    head = f'<div class="h1"><h2>Engine settings</h2>{tag("Saved · version 5")}<span class="sub">Whole engine · takes effect at the next load</span><span class="spacer"></span>{hb("Revert", "refresh")}{hb("Save", "check", "p")}</div>'
+    sw = lambda label, text, on=False: f'<div class="fld"><label>{e(label)}</label><div style="padding-top:6px">{check(text, on)}</div></div>'
+    s1 = sect('Checking', 'How long a check may take and how checks are spread out so the machine is not flooded.',
+              f4(field('Service check timeout', '60 seconds'), field('Host check timeout', '30 seconds'), field('Plugin timeout', '60 seconds'), field('Checks at the same time', 'Robin decides', 'select'),
+                 field('Spread first checks over', '5 minutes', 'select'), field('Collect results every', '10 seconds', 'select')))
+    s2 = sect('Remembering', 'What is kept, and for how long (HR-D8).',
+              f4(field('Full samples', '14 days'), field('Hourly summaries', '90 days'), field('Daily summaries', '2 years'), field('Event log', '90 days'),
+                 sw('Keep state over a restart', 'On', True), field('Performance data', 'Kept for graphs', 'select')))
+    s3 = sect('Stale results and flapping', 'A check that stops reporting is stale, never OK. Many state changes in a row become one flapping notice.',
+              f4(sw('Check freshness', 'On', True), field('Extra wait before stale', '30 seconds'), field('Show a stale check as', 'UNKNOWN (not heard)', 'select'), sw('Detect flapping', 'On', True),
+                 field('Hosts start / stop at', '30% / 15% changes'), field('Services start / stop at', '30% / 15% changes'), field('Looks back over', '21 checks')))
+    s5 = sect('Commands and outward effects', 'Everything that can run a program or leave this machine. Off until an administrator turns it on.',
+              f4(sw('Allow commands to run', 'Off: administrator only'), field('Plugin folders', '/usr/lib/monitoring-plugins +1', 'select'), sw('Event handlers', 'Off'),
+                 sw('Hand each result to a command', 'Off'), sw('Passive results listener', 'Off'), sw('Log every command run', 'Always on', True)))
+    unm = card('Nagios options Robin does not use · 9 listed', gridx(['Option', 'Why not used'], [250, 0], [
+        ['use_large_installation_tweaks, p1_file', 'Obsolete or Nagios internals with no equivalent'], ['check_result_path, temp_path, lock_file', 'Robin keeps results in its own store; not a daemon'],
+        ['command_file, check_external_commands', 'Action interface instead; command-file question is open (owner)']]),
+        'listed at import, never silently dropped', np=True)
+    return pad(head, f'<div style="display:flex;flex-direction:column">{s1}{s2}{s3}{s5}</div>', unm, gap=3)
+
+
+M.screen('25-engine-settings', 'Engine settings', 'Engine', G_eng, eng_settings(), left=objnav_x('Engine settings'), menu='Monitor',
+         status=('Health Reporter · Engine', 'Settings · saved'),
+         purpose='Engine settings form (HR-NAG-CFG-14; CHK-03, 11; CHK-06 freshness; CHK-09; HR-D8, D9): the main-configuration options grouped and explained in plain language, outward effects all off by default, and the unmapped or obsolete options listed with reasons. Reached from the Engine surface (screen 19).')
+
+# ---------- 26 Event handlers ------------------------------------------------------------------------------------
+
+
+def evh_work():
+    head = f'<div class="h1"><h2>Event handler: nightly-backup on db-host-3</h2>{S("NOT CHECKED", "NOT ACTIVE")}<span class="sub">Draft · awaiting review</span><span class="spacer"></span>{hb("Revert", "refresh")}{hb("Save draft", "check", "p")}</div>'
+    gate = ('<div class="callout b"><b>Nothing runs yet.</b> A handler runs only when (1) command execution is on, (2) the handler switch is on and (3) the command definition is approved. '
+            'Today: execution <b>off</b>, handlers <b>off</b>, definition <b>draft</b>.</div>')
+    when = (sub('When', 'the state change that starts it')
+            + '<div class="row2">' + check('Warning', False) + check('Critical', True) + check('Unknown', False) + check('Recovery', False) + '</div>'
+            + '<div class="row2">' + radio('Confirmed state only (hard)', True) + radio('Also first failed check (soft)', False) + '</div>'
+            + fields(field('Not more often than', 'once per 60 minutes', 'select'), field('Skip while in downtime', 'Yes', 'select'), cols=2))
+    what = (sub('What it runs', 'a reviewed command, never typed here')
+            + fields(field('Command', 'restart-backup-job', 'select'), field('Wait at most', '120 seconds'), field('Argument: Job name', 'orders-nightly'), field('Argument: Only if host is', 'UP', 'select'), cols=2)
+            + gridx(['Definition', 'Ver.', 'Review', 'By'], [130, 36, 106, 0], [
+                ['restart-backup-job', '2', S('NOT CHECKED', 'DRAFT'), 'J. Okafor (defined)'], ['restart-backup-job', '1', S('OK', 'APPROVED'), 'Admin (14 Nov)']]))
+    state_vals = card('Values handed to it', props([('State', 'CRITICAL · HARD · attempt 3 of 3'), ('Host', 'db-host-3'), ('Output', 'Backup 30 h old')]), 'HR-NAG-EVT-02', np=True)
+    scope = card('Scope', props([('This object', 'nightly-backup on db-host-3'), ('Also', 'Backups (service group): 6 services'), ('Global handler', 'none set')]), 'HR-NAG-EVT-01', np=True)
+    log = card('Result log · every attempt, including the ones that did not run', gridx(['When', 'Object', 'Change', 'Result'], [96, 190, 150, 0], [
+        ['09:12 today', tx('nightly-backup on db-host-3', 180), 'OK → CRITICAL hard', f'<span>{S("UNKNOWN", "NOT RUN")} execution is off</span>'],
+        ['03:14 today', tx('Disk /data on db-host-3', 180), 'OK → WARNING soft', f'<span>{S("UNKNOWN", "NOT RUN")} soft change, hard only</span>'],
+        ['28 Nov 03:20', tx('nightly-backup on db-host-4', 180), 'OK → CRITICAL hard', f'<span>{S("OK", "RAN")} exit 0 · 4.2 s · v1 approved</span>']]), 'kept with the event log', np=True)
+    return pad(head, gate, f'<div class="cols2" style="align-items:start"><div style="display:flex;flex-direction:column;gap:8px">{when}{scope}<div class="callout"><b>Where it runs:</b> on this Robin machine, as the Robin user, from the plugin folder /usr/lib/monitoring-plugins/handlers. Values are escaped for the shell.</div></div><div style="display:flex;flex-direction:column;gap:8px">{what}{state_vals}</div></div>', log,
+               plan('1 handler draft. It cannot run until command version 2 is approved and execution is on.'), gap=6)
+
+
+M.screen('26-event-handlers', 'Configure: event handlers', 'Configure', G_conf(), evh_work(), left=objnav_x('nightly-backup on db-host-3', open_=('Services',)), menu='Configure',
+         status=('Health Reporter · Configure', 'Event handler · draft, not active'),
+         purpose='Event handlers (HR-NAG-EVT-01, 02; HR-D9): attach a reviewed command to a service or host state change, soft or hard, what it receives and where it runs, three gates (execution, handler switch, reviewed definition) and a result log that also records runs that did not happen.')
+
+# ---------- 27 Configuration viewer ------------------------------------------------------------------------------
+
+
+def cfg_viewer():
+    head = (f'<div class="h1"><h2>Configuration: nightly-backup on db-host-3</h2>{tag("Service")}{tag("Read only")}<span class="spacer"></span>{hb("Edit this service", "gear", "p")}{hb("Compare with template", "list")}</div>')
+    chain = ('<div class="row2" style="flex-wrap:wrap;gap:6px">'
+             '<span class="tpl on"><b>This service</b><small>4 values set here</small></span><span>◂</span><span class="tpl"><b>Database: backup age</b><small>template · 9 values</small></span><span>◂</span>'
+             '<span class="tpl"><b>generic-service</b><small>template · 6 values</small></span><span>◂</span><span class="tpl"><b>Engine defaults</b><small>Engine settings</small></span></div>')
+    def row(label, val, src, ov=False):
+        return [label, f'<b>{e(val)}</b>' if ov else val, f'<span class="inh">{"set here" if ov else "◂ " + e(src)}</span>']
+    rows = ['Checking',
+            row('Check', 'Database: backup age (built in)', 'Database: backup age'), row('Warn when older than', '26 hours', '', True), row('Critical when older than', '30 hours', '', True),
+            row('How often', 'every 10 minutes', 'Database: backup age'), row('Retry after', '2 minutes', 'generic-service'), row('Confirm after', '3 failed checks', 'Database: backup age'),
+            row('Check during', '24x7', 'Database: backup age'),
+            'Who is told',
+            row('Contact groups', 'DBA on-call', 'Database: backup age'), row('Repeat every', '60 minutes', 'Database: backup age'), row('Escalation', 'nightly-backup: DBA lead', '', True),
+            'Other',
+            row('Flap detection', 'On · 30% / 15%', 'Engine defaults'), row('Custom: _RACK_UNIT', '22', '', True)]
+    g = gridx(['Setting', 'Effective value', 'Comes from'], [170, 0, 190], rows)
+    gc = card('Effective values · what the engine really uses', g, 'HR-NAG-VIEW-07, CFG-09', np=True)
+    return pad(head, chain,
+               toolbar(chips('All values', 'Set here only', 'Inherited only', on=0), search='Find a setting'), gc,
+               '<div class="callout">This is a read-only view. To change a value, edit the service, or edit the template to change every service that uses it (3 services use Database: backup age). No configuration text is shown or edited here.</div>', gap=7)
+
+
+def cfg_right():
+    return ('<div class="sec">Used by and uses</div>' + props([('Uses', 'Database: backup age'), ('Used by', 'nothing (a service)'), ('Host', 'db-host-3'), ('Groups', 'Backups'), ('Dependencies', 'bk-nas-1 → this')])
+            + '<div class="sec">Checks before use</div><div style="padding:4px 12px;font-size:12.5px;display:flex;flex-direction:column;gap:5px"><span>✓ Template chain complete</span><span>✓ Contact group has contacts</span><span>! Event handler not set</span></div>'
+            + '<div class="sec">Version</div>' + props([('Saved', 'version 7 · 2 Dec 16:40'), ('By', 'J. Okafor'), ('Imported', 'no')]))
+
+
+M.screen('27-configuration-viewer', 'Configuration viewer', 'Status', G_status(), cfg_viewer(), left=nav('nightly-backup ✕'), menu='Monitor', right_title='Relationships', right=cfg_right(),
+         status=('Health Reporter · Configuration viewer', 'nightly-backup on db-host-3 · read only'),
+         purpose='Configuration viewer (HR-NAG-VIEW-07, CFG-09): read-only effective configuration of one object, every value with its source (set here, template, engine default), plain-language setting names, no raw text. Opened from the Configuration tab of a status screen (see 11).')
+
+# ---------- 28 Trends and histogram -----------------------------------------------------------------------------
+
+
+def rep_chips(extra=()):
+    return toolbar('<span class="chip a">Toronto POP · all levels</span>', '<span class="chip a">Last 7 days</span>', '<span class="chip">Report period 24x7</span>',
+                   '<span class="chip">Scheduled downtime counts separately</span>', '<span class="chip a">Hard states only</span>', *extra)
+
+
+def trends_hist():
+    tabs = itabs(REPTABS, 1)
+    ticks = '<div class="ticks"><span>26 Nov</span><span>28 Nov</span><span>30 Nov</span><span>2 Dec</span><span>3 Dec</span></div>'
+    lab = lambda t: f'<span style="font-size:12px"><b>{e(t)}</b></span>'
+    tr = card('Trends · state over time', (
+        '<div style="display:grid;grid-template-columns:150px 1fr;gap:6px 10px;align-items:center">'
+        f'{lab("db-host-3")}{tstrip([("o", 99), ("c", 1)])}'
+        f'{lab("nightly-backup")}{tstrip([("o", 58), ("u", 2), ("o", 6), ("c", 4), ("o", 30)])}'
+        f'{lab("Disk /data")}{tstrip([("o", 22), ("w", 6), ("o", 40), ("w", 12), ("o", 20)])}'
+        f'{lab("web-07")}{tstrip([("o", 85), ("o", 10), ("o", 5)])}'
+        f'{lab("bk-nas-1 (new)")}{tstrip([("u", 100)])}</div>'
+        f'<div style="margin-left:160px">{ticks}</div>'
+        '<div class="leg"><span>✓ OK or up</span><span>! warning (hatched)</span><span>✕ critical (solid red)</span><span>? unknown or not yet checked (grey)</span></div>'
+        f'<div class="row2" style="font-size:12px"><span>Hover a bar for the time and the output. Selected:</span>{S("CRITICAL")}<span>nightly-backup, 30 Nov 03:14 to 30 Nov 07:02 (hard)</span></div>'), 'HR-NAG-REP-02')
+    # histogram: alerts per day, stacked
+    days = ['26 Nov', '27 Nov', '28 Nov', '29 Nov', '30 Nov', '1 Dec', '2 Dec', '3 Dec']
+    data = [(1, 0), (0, 0), (2, 1), (0, 0), (3, 1), (1, 0), (2, 0), (1, 1)]  # (warning, critical)
+    s = '<defs></defs>'
+    s += '<line x1="40" y1="130" x2="600" y2="130" stroke="var(--muted)"/><line x1="40" y1="10" x2="40" y2="130" stroke="var(--muted)"/>'
+    for i in range(4):
+        y = 130 - i * 30
+        s += f'<line x1="40" y1="{y}" x2="600" y2="{y}" stroke="var(--line)" stroke-dasharray="2 4"/><text stroke="none" x="34" y="{y+4}" text-anchor="end" font-size="10" fill="var(--muted)">{i*2}</text>'
+    for i, (w, c) in enumerate(data):
+        x = 56 + i * 68
+        hw, hc = w * 15, c * 15
+        s += f'<rect x="{x}" y="{130-hw}" width="38" height="{hw}" fill="#fcd34d" stroke="var(--warn)"/><rect x="{x}" y="{130-hw-hc}" width="38" height="{hc}" fill="var(--danger)"/>'
+        s += f'<text stroke="none" x="{x+19}" y="146" text-anchor="middle" font-size="10" fill="var(--muted)">{days[i]}</text>'
+        if w + c:
+            s += f'<text stroke="none" x="{x+19}" y="{126-hw-hc}" text-anchor="middle" font-size="10" font-weight="700" fill="var(--fg)">{w+c}</text>'
+    hist = card('Histogram of alerts · per day', canvas(s, w=620, h=152, height=170)
+                + '<div class="leg"><span>! warning alerts (amber, lower)</span><span>✕ critical alerts (red, on top)</span><span>Total 17 alerts in 7 days · busiest day <b>30 Nov</b> (4) · busiest host <b>db-host-3</b> (6)</span></div>'
+                + toolbar(chips('Per day', 'Per hour of day', 'Per weekday', on=0), '<span class="chip">Count: services and hosts</span>', '<span class="chip">Add soft states</span>'), 'HR-NAG-REP-03')
+    return pad(tabs, rep_chips(), tr, hist, '<div class="callout">Both are Analytics displays over the monitoring history: the same options as the availability report, kept as chips; edit or schedule them in Analytics.</div>', gap=7)
+
+
+M.screen('28-reports-trends-histogram', 'Reports: trends and histogram', 'Reports', G_rep, trends_hist(), left=nav('Toronto POP · 1'), menu='Reports',
+         status=('Health Reporter · Reports', 'Trends and histogram · Toronto POP · last 7 days'),
+         purpose='Trends and histogram of alerts (HR-NAG-REP-02, 03; HR-D12, decision 15): state-over-time bars with word and glyph legend, stacked alert counts per day, period, downtime handling and hard-states-only as option chips. Analytics displays.')
+
+# ---------- 29 Alerts and notices -------------------------------------------------------------------------------
+
+
+def alerts_notices():
+    tabs = itabs(REPTABS, 3)
+    summ = card('Alert summary · last 7 days', '<div class="leg" style="font-size:13px"><span><b>17</b> alerts</span><span>! <b>11</b> warning</span><span>✕ <b>6</b> critical</span><span>▲ <b>0</b> unreachable</span></div>'
+                + gridx(['Top problem', 'Alerts', 'Latest'], [0, 60, 130], [[tx('db-host-3 · nightly-backup', 280, True), '6', 'today 09:12'], [tx('db-host-3 · Disk /data', 280, True), '4', 'today 08:20'], [tx('db-host-9 · host', 280, True), '3', 'today 03:14']], num=(1,)),
+                'HR-NAG-REP-04', np=False)
+    al = card('Alert history', gridx(['Time', 'Status', 'Object', 'Type', 'What'], [86, 108, 0, 52, 150], [
+        ['today 09:12', S('CRITICAL'), tx('nightly-backup · db-host-3', 150), 'Hard', 'Backup 30 h old'], ['today 08:20', S('WARNING'), tx('Disk /data · db-host-3', 150), 'Hard', '88% used'],
+        ['today 03:14', S('FLAPPING'), tx('db-host-9', 150), 'Hard', 'Changing state'],
+        ['2 Dec 21:55', S('WARNING'), tx('Replication lag · db-host-3', 150), 'Hard', 'Behind 41 s']]), np=True)
+    nt = card('Notification history · who was told', gridx(['Time', 'About', 'Told', 'By', 'Result'], [86, 0, 100, 96, 130], [
+        ['today 09:12', tx('nightly-backup CRITICAL', 150), 'DBA on-call', 'tray, e-mail', S('OK', 'DELIVERED')],
+        ['today 09:12', tx('nightly-backup CRITICAL', 150), 'J. Okafor', 'e-mail', S('CRITICAL', 'FAILED')],
+        ['today 03:14', tx('db-host-9 FLAPPING', 150), 'Infra team', 'tray', S('OK', 'DELIVERED')],
+        ['2 Dec 21:55', tx('Replication lag WARNING', 150), '—', '—', S('UNKNOWN', 'HELD BACK')]], sel=None), 'HR-NAG-REP-05, NOT-05', np=True)
+    why = ('<div class="callout"><b>Held back, 2 Dec 21:55:</b> Replication lag WARNING was not sent: the dependency on PostgreSQL on db-host-4 held messages back. '
+           '<b>Failed, 09:12:</b> J. Okafor’s e-mail was refused by the mail server (“mailbox full”); the tray notice reached the DBA on-call.</div>')
+    return pad(tabs, rep_chips(['<span class="chip">All objects</span>']), summ, al, nt, why, gap=7)
+
+
+M.screen('29-reports-alerts-notices', 'Reports: alerts and notifications', 'Reports', G_rep, alerts_notices(), left=nav('Toronto POP · 1'), menu='Reports',
+         status=('Health Reporter · Reports', 'Alerts and notices · Toronto POP · last 7 days'),
+         purpose='Alert history and summary, and notification history (HR-NAG-REP-04, 05; NOT-05): counts, top problems, who was told and by what, and why a message was held back or failed. Analytics displays and lists with the same option chips.')
+
+# ---------- 30 Performance graphs ------------------------------------------------------------------------------
+
+
+def perf_work():
+    tabs = itabs(REPTABS, 5)
+    opts = toolbar(chips('Disk /data', 'PostgreSQL latency', 'CPU load', on=0), '<span class="chip a">db-host-3</span>', '<span class="chip a">Last 7 days</span>', '<span class="chip">Hourly summaries</span>', '<span class="chip">Show limits</span>')
+    pts = [46, 47, 47, 48, 50, 51, 52, 56, 60, 63, 66, 70, 72, 74, 77, 79, 81, 84, 87, 88, 88, 89]
+    x0, w, y0, hh = 50, 540, 190, 160
+    xs = [x0 + i * w / (len(pts) - 1) for i in range(len(pts))]
+    ys = [y0 - (p - 40) * hh / 60 for p in pts]
+    s = '<line x1="50" y1="190" x2="590" y2="190" stroke="var(--muted)"/><line x1="50" y1="30" x2="50" y2="190" stroke="var(--muted)"/>'
+    for v in (40, 60, 80, 100):
+        y = y0 - (v - 40) * hh / 60
+        s += f'<line x1="50" y1="{y}" x2="590" y2="{y}" stroke="var(--line)" stroke-dasharray="2 4"/><text stroke="none" x="44" y="{y+4}" text-anchor="end" font-size="10" fill="var(--muted)">{v}%</text>'
+    yw, yc = y0 - (85 - 40) * hh / 60, y0 - (92 - 40) * hh / 60
+    s += (f'<line x1="50" y1="{yw}" x2="590" y2="{yw}" stroke="var(--warn)" stroke-width="1.5" stroke-dasharray="6 3"/><text stroke="none" x="56" y="{yw+12}" font-size="10" fill="var(--fg)">warning at 85%</text>'
+          f'<line x1="50" y1="{yc}" x2="590" y2="{yc}" stroke="var(--danger)" stroke-width="1.5" stroke-dasharray="2 3"/><text stroke="none" x="56" y="{yc-4}" font-size="10" fill="var(--fg)">critical at 92%</text>')
+    s += '<polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="' + ' '.join(f'{x:.1f},{y:.1f}' for x, y in zip(xs, ys)) + '"/>'
+    s += f'<circle cx="{xs[-1]:.1f}" cy="{ys[-1]:.1f}" r="4" fill="var(--accent)"/><text stroke="none" x="{xs[-1]+8:.1f}" y="{ys[-1]+4:.1f}" font-size="10.5" font-weight="700" fill="var(--fg)">88%</text>'
+    for i, t in enumerate(['26 Nov', '28 Nov', '30 Nov', '2 Dec', '3 Dec']):
+        s += f'<text stroke="none" x="{50 + i*135}" y="206" text-anchor="middle" font-size="10" fill="var(--muted)">{t}</text>'
+    chart = card('Disk /data on db-host-3 · space used', canvas(s, w=620, h=216, height=250)
+                 + '<div class="leg"><span><b style="color:var(--accent)">━</b> used %</span><span>╌ warning limit</span><span>┈ critical limit</span><span>Full samples last 14 days; older shown as hourly averages</span></div>', 'HR-NAG-REP-07, CHK-07')
+    stats = card('Figures from the performance data', gridx(['Value', 'Now', 'Least', 'Most', 'Unit', 'Limits (warn / crit)'], [110, 56, 56, 56, 52, 0], [
+        ['Space used', '88', '46', '89', '%', '85 / 92'], ['Space free', '41', '40', '121', 'GB', '—'], ['Inodes used', '12', '11', '12', '%', '— / —']], num=(1, 2, 3)), np=True)
+    note_ = ('<div class="callout">Performance graphs are Analytics displays over the hourly and daily summaries; values are parsed from the plugin’s performance data after the “|” (units, limits, minimum and maximum). '
+             'A gap in the line means the check did not report; it is not drawn as a value.</div>')
+    return pad(tabs, opts, chart, stats, note_, gap=7)
+
+
+M.screen('30-reports-performance', 'Reports: performance graph', 'Reports', G_rep, perf_work(), left=nav('db-host-3 · 1'), menu='Reports',
+         status=('Health Reporter · Reports', 'Performance · Disk /data · last 7 days'),
+         purpose='Performance graphs from performance data (HR-NAG-REP-07, CHK-07): a value over time with its warning and critical limits drawn and labelled, units, least and most, and rollup resolution; gaps are gaps. Analytics display.')
+
+# ---------- 31 Event log ---------------------------------------------------------------------------------------
+
+
+def evlog():
+    head = f'<div class="h1"><h2>Event log</h2><span class="sub">Everything the engine did and decided · kept 90 days</span><span class="spacer"></span>{hb("Download as text", "export")}</div>'
+    tb = toolbar(chips('All', 'Alerts', 'Notices', 'Checks', 'Commands', 'Engine', on=0), '<span class="chip a">Today</span>', search='Find in the log')
+    rows = [
+        ['09:21:06', 'Check', tx('Forced check of db-host-3: UP', 400), 'J. Okafor'], ['09:12:41', 'Notice', tx('Sent to DBA on-call (tray, e-mail); e-mail to J. Okafor refused', 420), 'engine'],
+        ['09:12:40', 'Alert', tx('nightly-backup on db-host-3 is CRITICAL (hard, attempt 3 of 3)', 420), 'engine'], ['09:10:00', 'Alert', tx('nightly-backup on db-host-3 is CRITICAL (soft, 2 of 3)', 420), 'engine'],
+        ['08:55:02', 'Engine', tx('Configuration loaded; 218 checks scheduled', 420), 'engine'], ['08:20:11', 'Alert', tx('Disk /data on db-host-3 is WARNING (hard)', 420), 'engine'],
+        ['07:40:03', 'Alert', tx('db-host-9 recovered (UP, soft to hard)', 420), 'engine'], ['03:14:09', 'Command', tx('Event handler restart-backup-job not run: execution is off', 420), 'engine'],
+        ['03:14:08', 'Alert', tx('db-host-9 started flapping (34% over 21 checks)', 420), 'engine'], ['02:00:00', 'Notice', tx('Held back: Replication lag WARNING (dependency on PostgreSQL, db-host-4)', 420), 'engine'],
+        ['00:10:00', 'Engine', tx('History tidy-up finished: 412 MB kept', 420), 'engine']]
+    g = gridx(['Time', 'Kind', 'What happened', 'By'], [78, 84, 0, 84], rows, sel=1)
+    sel = card('Selected: 09:12:41 · notice', props([('About', 'nightly-backup on db-host-3, CRITICAL'), ('Told', 'DBA on-call · tray: delivered · e-mail: delivered'),
+                                                     ('Also', 'J. Okafor · e-mail: refused by the mail server (mailbox full)'), ('Why now', 'Hard state reached; first notice after 5 minutes down; contact group DBA on-call'),
+                                                     ('Not told', 'DBA leads: escalation starts at notice 3')]), 'HR-NAG-REP-06, NOT-05', np=True)
+    return pad(head, tb, g, sel, '<div class="callout">Entries that a person caused (forced check, acknowledgement, downtime) name the person. Commands that ran or were refused are always listed (HR-D9).</div>', gap=7)
+
+
+M.screen('31-engine-event-log', 'Engine: event log', 'Engine', G_eng, evlog(), left=nav(), menu='Monitor',
+         status=('Health Reporter · Engine', 'Event log · today'),
+         purpose='Event log in full (HR-NAG-REP-06, NOT-05): alerts, notices (including held back and failed), checks, commands that ran or did not, and engine events, filterable, with the reason for a selected entry. Extends the short log on screen 19.')
+
+# ---------- 32 Control: per object -------------------------------------------------------------------------------
+
+
+def per_obj():
+    tabs = itabs(['Downtime 4', 'Comments 7', 'Acknowledgements 1', 'Per object 5'], 3)
+    on = lambda: '<span class="tag ok">✓ on</span>'
+    off = lambda: '<span class="tag">✕ off</span>'
+    tb = toolbar(chips('Differs from global 5', 'All objects', on=0), '<span class="chip">Hosts and services</span>', search='Find an object')
+    g = gridx(['Object', 'Checks', 'Notices', 'Flapping', 'Handler', 'Passive', 'Status now'], [0, 62, 62, 70, 62, 62, 144], [
+        [tx('web-07', 120, True), on(), off(), on(), off(), off(), S('DOWNTIME')],
+        [tx('Swap · app-22', 120, True), on(), off(), on(), off(), off(), S('ACKNOWLEDGED')],
+        [tx('NTP · web-02', 120, True), off(), on(), on(), off(), off(), S('UNKNOWN', 'CHECKS OFF')],
+        [tx('db-host-9', 120, True), on(), on(), off(), off(), off(), S('FLAPPING')],
+        [tx('bk-nas-1 space', 120, True), off(), on(), on(), off(), on(), S('UNKNOWN', 'STALE')]], sel=2)
+    detail = card('Selected: NTP offset on web-02', (
+        '<div class="row2" style="gap:14px">' + check('Run checks on schedule', False) + check('Send notices', True) + check('Detect flapping', True) + check('Run the event handler', False) + check('Accept passive results', False) + '</div>'
+        + fields(field('Reason', 'NTP service being replaced; back on 8 Dec'), field('Switch back on', '8 Dec 2026 09:00', 'select', 'Optional; otherwise it stays off until someone turns it on'), cols=2)
+        + '<div class="callout w"><b>With checks off the service cannot be OK.</b> It shows as UNKNOWN “checks off” and is left out of availability as unknown time, not as up.</div>'
+        + '<div class="row2">' + radio('This object only', True) + radio('Also its services (4)', False) + radio('Group Web servers', False) + f'{hb("Apply", "check", "p")}{hb("Back to global", "refresh")}</div>'), 'HR-NAG-CTL-04', np=False)
+    who = card('Recent switch changes', gridx(['When', 'Who', 'What'], [84, 80, 0], [['2 Dec 14:10', 'A. Chen', 'NTP offset on web-02: checks off, back 8 Dec'], ['1 Dec 09:00', 'J. Okafor', 'db-host-9: flap detection off while the switch is replaced'], ['28 Nov', 'A. Chen', 'bk-nas-1 free space: passive on']]),
+               'in the activity journal', np=True)
+    return pad(tabs, tb, card('Per-object switches · 5 differ from the global setting', g, 'every switch says on or off', np=True), detail,
+               plan('1 object’s switches, recorded in the activity journal with who and why. Global switches (right) are not changed.'), gap=7)
+
+
+M.screen('32-control-per-object', 'Control: per-object switches', 'Control', G_ctl(), per_obj(), left=nav('web-02') if False else nav('Rack R12 · 1'), menu='Control',
+         right_title='Global switches', right=control_right(), status=('Health Reporter · Control', '5 objects differ from the global switches'),
+         purpose='Per-object enable and disable (HR-NAG-CTL-04): the Per object tab of Control; checks, notices, flap detection, event handler and passive results per host or service, with scope (object, its services, group), reason, optional switch-back time and what the status shows meanwhile.')
+
+# ---------- 33 Passive intake ------------------------------------------------------------------------------------
+
+
+def passive_work():
+    head = f'<div class="h1"><h2>Passive results</h2>{S("NOT CHECKED", "LISTENER OFF")}<span class="sub">Other systems push results to Robin · off by default · one token per sender (HR-D14)</span></div>'
+    lis = card('Listener', (
+        '<div class="sw" style="padding:2px 0"><div>Accept passive results<small>Opens a network port; needs the administrator permission; recorded in the activity journal</small></div><span class="tgl">Off</span></div>'
+        + fields(field('Listen on', '127.0.0.1 : 5667 (this machine only)', 'select'), field('Encryption', 'Required (certificate from the store)', 'select'), cols=2)), 'HR-NAG-CHK-06', np=False)
+    snd = card('Senders · one token each', gridx(['Sender', 'Token', 'May report on', 'Last used', 'State'], [130, 100, 0, 100, 110], [
+        ['Backup scheduler', 'sr-…c41f', tx('Backups group (6)', 140), '2 Dec 17:40', S('OK', 'ACTIVE')],
+        ['NAS firmware job', 'sr-…09ae', tx('bk-nas-1 free space', 140), '2 Dec 17:36', S('OK', 'ACTIVE')],
+        ['Old cron script', 'sr-…7720', tx('nothing, rotated out', 140), 'never', S('UNKNOWN', 'REVOKED')]], sel=0)
+        + f'<div class="row2" style="padding:6px 10px">{hb("New sender", "user", "p")}{hb("Rotate token", "refresh")}{hb("Revoke", "stop", "d")}<span class="s" style="font-size:11.5px;color:var(--muted)">A token is shown once when made, then only its end.</span></div>', 'token per sender', np=True)
+    arr = card('What arrived · the last traffic before the listener was switched off', gridx(['Time', 'Sender', 'About', 'Result', 'Accepted?'], [96, 130, 0, 110, 120], [
+        ['2 Dec 17:40', 'Backup scheduler', tx('nightly-backup · db-host-4', 160), S('OK'), S('OK', 'ACCEPTED')],
+        ['2 Dec 17:36', 'NAS firmware job', tx('bk-nas-1 free space', 160), S('WARNING'), S('OK', 'ACCEPTED')],
+        ['2 Dec 17:22', '(unknown token)', tx('nightly-backup · db-host-3', 160), '—', S('CRITICAL', 'REFUSED')]]), 'refusals say why in the detail', np=True)
+    fr = card('Freshness · passive services that stopped reporting', gridx(['Service', 'Expected every', 'Last result', 'Shown as'], [0, 110, 160, 250], [
+        [tx('nightly-backup · db-host-4', 190), '24 h + 30 s', '2 Dec 17:40 (OK)', S('UNKNOWN', 'STALE · not heard since 17:40')],
+        [tx('nightly-backup · db-host-5', 190), '24 h + 30 s', '2 Dec 17:05 (OK)', S('UNKNOWN', 'STALE · not heard since 17:05')],
+        [tx('bk-nas-1 free space', 190), '1 h + 30 s', '2 Dec 17:36 (WARNING)', S('UNKNOWN', 'STALE · not heard since 17:36')]]), 'a stale result is never shown as OK', np=True)
+    return pad(head, lis, snd, arr, fr, gap=7)
+
+
+M.screen('33-passive-intake', 'Engine: passive results and senders', 'Engine', G_eng, passive_work(), left=nav(), menu='Monitor',
+         status=('Health Reporter · Engine', 'Passive results · listener off · 2 senders active'),
+         purpose='Passive intake (HR-NAG-CHK-06, HR-D14): listener off by default, one token per sender (shown once), which objects a sender may report on, what arrived and what was refused, and stale display: a check that stopped reporting shows “not heard since”, never OK.')
+
+# ---------- 34 Export ---------------------------------------------------------------------------------------------
+
+
+def export_work():
+    w = wizard(['What to export', 'Check', 'Preview files', 'Write'], 2)
+    kinds = card('What to export', gridx(['', 'Kind', 'Objects'], [30, 0, 70], [
+        [check('', True), 'Hosts, host groups', '46'], [check('', True), 'Services, service groups', '181'], [check('', True), 'Contacts, contact groups', '13'],
+        [check('', True), 'Time periods, templates', '18'], [check('', True), 'Commands', '31'], [check('', True), 'Dependencies, escalations', '5'], [check('', True), 'Engine settings (main file)', '1']], num=(2,)),
+        'HR-NAG-IMP-03', np=True)
+    opts = card('Options', fields(field('Scope', 'Everything', 'select'), field('Format', 'Nagios Core object files', 'select'),
+                                  field('Files', 'one file per kind', 'select'), field('Write to', '…/nagios-export-2026-12-03', 'select'), cols=2)
+                + '<div class="row2">' + check('Also write state retention', False) + '</div>', 'HR-NAG-IMP-04 optional')
+    out = card('Files that will be written · 12', gridx(['File', 'Objects', 'Size'], [0, 120, 60], [
+        ['nagios.cfg', '14 options', '3 KB'], ['resource.cfg', '4 (values empty)', '1 KB'], ['hosts.cfg, hostgroups.cfg', '46', '24 KB'], ['services.cfg, servicegroups.cfg', '175 of 181', '97 KB'],
+        ['commands.cfg', '28 of 31', '9 KB'], ['contacts.cfg, timeperiods.cfg', '19', '7 KB'], ['templates, dependencies, escalations', '17', '6 KB']], num=(1, 2)), 'preview, nothing written yet', np=True)
+    out_not = card('Not written, and why', gridx(['Item', 'Reason'], [210, 0], [
+        ['6 built-in database services', 'No Nagios plugin exists (owner decision 6)'],
+        ['3 built-in notification commands', 'Written by program name only'],
+        ['Resource macro values', 'Protected: written empty'],
+        ['Credentials, tokens, attachments', 'Never exported'],
+        ['Containment (sites, racks)', 'Kept as custom field _PLACE']]), 'HR-NAG-IMP-02, section 10', np=True)
+    chk = card('Read-back check · Robin read its own files again, no Nagios Core needed', gridx(['Kind', 'In Robin', 'Written', 'Read back', 'Same?'], [0, 90, 90, 90, 110], [
+        ['Hosts and host groups', '46', '46', '46', S('OK', 'SAME')], ['Services and service groups (6 left out)', '181', '175', '175', S('OK', 'SAME')],
+        ['Commands (3 left out)', '31', '28', '28', S('OK', 'SAME')]], num=(1, 2, 3)), 'round trip, HR section 12', np=True)
+    foot = f'<div class="row2" style="border-top:1px solid var(--line);padding-top:8px">{hb("Back")}{hb("Save the report as text", "export")}<span class="spacer"></span>{hb("Write the files", "export", "p")}</div>'
+    return w + pad(f'<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><div style="display:flex;flex-direction:column;gap:8px">{kinds}{opts}</div><div style="display:flex;flex-direction:column;gap:8px">{out}{out_not}</div></div>', chk, foot, gap=7)
+
+
+M.screen('34-export-nagios', 'Export a Nagios configuration', 'Export', [
+    G('Export', [('Choose kinds', 'folder')], [('Preview', 'list'), ('Report', 'doc')]),
+    G('Check', [('Read back', 'check')], [('Compare', 'refresh')]),
+    G('Exchange', [('Import', 'import')], [('Export state', 'clock')])], export_work(), left=None, menu='Configure',
+    tib_tabs=[('Home', False), ('Export', True), ('View', False)], status=('Health Reporter · Export', 'Step 3 of 4 · 12 files · 9 objects not exported'),
+    work_title='Export a Nagios configuration',
+    purpose='Export (HR-NAG-IMP-03, 02, 04; CFG-15; section 10): choose kinds and scope, preview the files, see what is not written and why (secrets, built-in services, Robin-only data), read-back check. Own screen without drawer, like the import (decision 16).')
+
 # ---------- notes --------------------------------------------------------------------------------------------------
 M.status = "approved by the owner, 3 December 2026 (decisions 1 to 7 answered; 8 still open)"
 M.notes = """
@@ -652,6 +1163,54 @@ The mockups are **approved** by the owner (3 December 2026).
 * **Import mapping of main-configuration options**: which `nagios.cfg` options are mapped to engine settings, skipped or obsolete is not listed, so the wizard's wording for skipped options is provisional.
 * **Not drawn in this set** (parity rows still needing a screen): host and service groups (CFG-02, 04, 06) and group overview, summary and grid (VIEW-03), dependencies (CFG-11), commands and macros (CFG-08, 13), engine settings (CFG-14), event handlers (EVT-01), configuration viewer (VIEW-07), trends, histogram, alert and notification reports (REP-02 to 05, 07), export, passive intake and token senders (CHK-06, D14).
 * **Stale data**: how a check that stopped reporting (freshness, HR-NAG-CHK-06) looks is not specified; the screens show only "not yet checked".
+"""
+M.notes += """
+## Parity screens added (approved by the owner, 3 December 2026)
+
+Screens `21` to `34` were added after the owner's review found Nagios parity rows without a screen. Screens `10` to `20` are unchanged. All are drawn from fixture data; decisions 1 to 9 are answered; the screens are approved by the owner (3 December 2026).
+
+| Screen | Matrix rows |
+| --- | --- |
+| `21-configure-groups` | CFG-02, CFG-04 |
+| `22-group-views` | VIEW-03 |
+| `23-configure-dependencies` | CFG-11, NOT-04, CHK-05 |
+| `24-configure-commands` | CFG-08, CFG-13, HR-D9 |
+| `25-engine-settings` | CFG-14, CHK-03, CHK-11, CHK-09 |
+| `26-event-handlers` | EVT-01, EVT-02 |
+| `27-configuration-viewer` | VIEW-07, CFG-09 |
+| `28-reports-trends-histogram` | REP-02, REP-03 |
+| `29-reports-alerts-notices` | REP-04, REP-05, NOT-05 |
+| `30-reports-performance` | REP-07, CHK-07 |
+| `31-engine-event-log` | REP-06, NOT-05 |
+| `32-control-per-object` | CTL-04 |
+| `33-passive-intake` | CHK-06, HR-D14 |
+| `34-export-nagios` | IMP-03, IMP-02, IMP-04 |
+
+### Decisions (owner answers, 3 December 2026)
+
+1. **Try it for a command when execution is off:** "Show what would run" always works; "Run once" stays disabled until an administrator turns execution on. **Decided (as drawn).**
+2. **Event handlers need three gates:** command execution on, the handler switch on, and an approved command version; a changed command is a new draft until approved. **An administrator approves.** **Decided.**
+3. **Dependencies are shown beside parents, not merged;** a parent makes children UNREACHABLE, a dependency only holds back checks or messages. **Decided (as drawn).**
+4. **A passive check that stopped reporting** shows "UNKNOWN, STALE: not heard since <time>" and counts as unknown time in availability reports. **Decided.**
+5. **Checks switched off on one object** show UNKNOWN "checks off", never OK, and count as unknown time. **Decided.**
+6. **Export omits built-in database services with a note** (listed in the preview as not exported); containment is written as a custom field `_PLACE` (proposed). **Decided.**
+7. **The passive listener is off in the fixture** (off by default, HR-D14). **Decided.**
+8. **Export and Import have no left drawer.** **Decided.**
+9. **The full event log is on the Engine surface** (screen 31); the short log stays on screen 19. **Decided.**
+
+### New gaps found in the specification
+
+* **Group views (VIEW-03):** the specification does not say whether a group summary counts a flapping host as up or as a warning (decision 12 applies to roll-ups; the summary here follows it) nor how service groups appear in the grid.
+* **Dependencies:** execution-failure versus notification-failure criteria, inheritance through a chain and the dependency period are not described in section 5; the form assumes the Nagios meanings in plain words.
+* **Command permission model:** only "Define commands" exists (HR-D9). Approving a changed definition, running a command once, and turning on event handlers need named permissions.
+* **Event handler review state:** the "reviewed definition" requirement (this task) is not in HR-NAG-EVT-01; it needs a place in section 5.4 and in the command object (version, reviewer, date).
+* **Engine settings:** which `nagios.cfg` options are mapped, kept, skipped or obsolete is still not listed (repeats an earlier gap); the unmapped list drawn is an example.
+* **Freshness:** the unit of "expected every" for passive checks, the extra wait and what the state engine does at stale time (UNKNOWN, with or without a notice) are not specified.
+* **Passive intake:** the wire format, TLS certificate source, port, rate limits and the mapping from a token to allowed objects are not specified (HR-D14 gives only off by default and a token per sender).
+* **Per-object switches:** storage (configuration versus state), retention over restart and whether a switch-back time is allowed are not specified; the "Differs from global" filter is an assumption.
+* **Reports:** the Nagios options for trends (assumed states, zoom), histogram (statistics, breakdown by hour or weekday, soft states) and alert summary (report type, top-N) are not listed; the chips show likely ones.
+* **Export:** the file layout, handling of templates that use Robin-only fields, check commands for built-in services and the use of `_PLACE` are not specified in HR-NAG-IMP-03.
+* **Attachments:** none of these screens carry attachments; HR-ATT places them on item detail and on rack or site, and the group form has no photo area (not in HR-ATT-01 beyond "host or service group"). Confirm whether a group may have attachments.
 """
 
 if __name__ == '__main__':
