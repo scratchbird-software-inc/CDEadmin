@@ -313,7 +313,7 @@ export function ProjectHelpReferenceDialog({open, topic = '', onClose, fetchImpl
                 data-cdeadmin-qa-key="project-about-release-summary"
                 sx={{fontSize: '0.8rem', fontWeight: 600, color: 'var(--sr-accent, #0284c7)'}}
               >
-                {gettext('Release')}: {aboutInfo?.release || aboutInfo?.version || '0.325-alpha'}
+                {gettext('Release')}: {aboutInfo?.release || aboutInfo?.version || '0.4-alpha'}
                 {(aboutInfo?.build_datetime || aboutInfo?.build_timestamp_utc)
                   ? ` · ${gettext('Built')}: ${aboutInfo.build_datetime || aboutInfo.build_timestamp_utc}`
                   : ''}
@@ -343,7 +343,7 @@ export function ProjectHelpReferenceDialog({open, topic = '', onClose, fetchImpl
             }}
           >
             {[
-              [gettext('Release'), aboutInfo?.release || aboutInfo?.version || '0.325-alpha'],
+              [gettext('Release'), aboutInfo?.release || aboutInfo?.version || '0.4-alpha'],
               [
                 gettext('Build Date / Time'),
                 aboutInfo?.build_datetime || aboutInfo?.build_timestamp_utc || gettext('Development checkout'),

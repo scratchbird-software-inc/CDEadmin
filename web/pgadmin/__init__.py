@@ -234,6 +234,8 @@ def create_app(app_name=None):
     app = PgAdmin(__name__, static_url_path='/static')
     # Removes unwanted whitespace from render_template function
     app.jinja_env.trim_blocks = True
+    from pgadmin.about import build_time_label
+    app.jinja_env.globals['cde_build_time'] = build_time_label
     app.config.from_object(config)
     app.config.update(dict(PROPAGATE_EXCEPTIONS=True))
 

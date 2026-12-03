@@ -80,6 +80,13 @@ const StyledBox = styled(Box)(({theme}) => ({
     textTransform: 'uppercase',
     color: brandAccent,
   },
+  '& .BasePage-build': {
+    marginTop: '0.25rem',
+    fontWeight: 500,
+    letterSpacing: '0.06em',
+    textTransform: 'none',
+    opacity: 0.85,
+  },
   '& .BasePage-headline': {
     margin: '1rem 0',
     fontSize: '2.4rem',
@@ -219,7 +226,7 @@ function LockGlyph() {
   );
 }
 
-// '0.325-alpha' reads as 'Alpha 0.325'; a plain number is shown as it is.
+// '0.4-alpha' reads as 'Alpha 0.4'; a plain number is shown as it is.
 export function releaseLabel(productVersion) {
   if (!productVersion) return null;
   const [number, stage] = String(productVersion).split('-', 2);
@@ -239,7 +246,7 @@ SecurityButton.propTypes = {
   children: CustomPropTypes.children,
 };
 
-function BrandPanel({productVersion, qaKey}) {
+function BrandPanel({productVersion, buildTime, qaKey}) {
   const release = releaseLabel(productVersion);
   return (
     <Box component="aside" className='BasePage-brand'
@@ -256,6 +263,9 @@ function BrandPanel({productVersion, qaKey}) {
           {release ? gettext('Open-source project · %s', release) :
             gettext('Open-source project')}
         </p>
+        {buildTime && <p className='BasePage-eyebrow BasePage-build'>
+          {gettext('Built %s', buildTime)}
+        </p>}
         <h1 className='BasePage-headline'>
           {gettext('Many data engines. One administration console.')}
         </h1>
@@ -275,11 +285,12 @@ function BrandPanel({productVersion, qaKey}) {
 
 BrandPanel.propTypes = {
   productVersion: PropTypes.string,
+  buildTime: PropTypes.string,
   qaKey: PropTypes.string,
 };
 
 export default function BasePage({pageImage, title, subtitle, children, messages,
-  productVersion, brandQaKey}) {
+  productVersion, buildTime, brandQaKey}) {
   const snackbar = useSnackbar();
   useEffect(()=>{
     messages?.forEach((message)=>{
@@ -299,7 +310,7 @@ export default function BasePage({pageImage, title, subtitle, children, messages
   }, [messages]);
   return (
     <StyledBox>
-      <BrandPanel productVersion={productVersion} qaKey={brandQaKey} />
+      <BrandPanel productVersion={productVersion} buildTime={buildTime} qaKey={brandQaKey} />
       <Box component="main" className='BasePage-panel'>
         <Box className='BasePage-pageContent'>
           <div className='BasePage-tile' aria-hidden="true">
@@ -315,11 +326,13 @@ export default function BasePage({pageImage, title, subtitle, children, messages
 }
 
 BasePage.propTypes = {
+  buildTime: PropTypes.string,
   pageImage: CustomPropTypes.children,
   title: PropTypes.string,
   subtitle: PropTypes.string,
   children: CustomPropTypes.children,
   messages: PropTypes.arrayOf(PropTypes.array),
   productVersion: PropTypes.string,
+  buildTime: PropTypes.string,
   brandQaKey: PropTypes.string,
 };

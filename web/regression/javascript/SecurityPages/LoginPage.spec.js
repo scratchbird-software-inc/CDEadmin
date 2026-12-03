@@ -40,7 +40,8 @@ describe('LoginPage', ()=>{
       },
       oauth2Config: [],
       loginBanner: 'login banner',
-      productVersion: '0.325-alpha',
+      productVersion: '0.4-alpha',
+      buildTime: '2026-12-03 11:07 EST',
       vaultInitialized: false,
       vaultEngine: 'firebird-embedded',
     });
@@ -55,7 +56,8 @@ describe('LoginPage', ()=>{
     const brand = screen.getByRole('complementary', {name: 'About ScratchRobin'});
     expect(brand).toHaveAttribute('data-cdeadmin-qa-key',
       'security.login.product-identity');
-    expect(brand).toHaveTextContent('Open-source project · Alpha 0.325');
+    expect(brand).toHaveTextContent('Open-source project · Alpha 0.4');
+    expect(brand).toHaveTextContent('Built 2026-12-03 11:07 EST');
     expect(brand).toHaveTextContent(
       'Only a few of its supported platforms, and part of its functionality, are ready for review.');
     expect(brand).toHaveTextContent('ScratchBird Software Inc.');
@@ -151,7 +153,7 @@ describe('LoginPage', ()=>{
   });
 
   it('reads the release from the product version', ()=>{
-    expect(releaseLabel('0.325-alpha')).toBe('Alpha 0.325');
+    expect(releaseLabel('0.4-alpha')).toBe('Alpha 0.4');
     expect(releaseLabel('1.0')).toBe('1.0');
     expect(releaseLabel(undefined)).toBeNull();
   });

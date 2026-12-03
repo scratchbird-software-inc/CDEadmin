@@ -272,6 +272,8 @@ def main(argv=None):
         environment = dict(os.environ, NODE_ENV='production',
                            NODE_OPTIONS=f'--max-old-space-size={heap}')
         run(['corepack', 'yarn', 'webpacker'], ROOT / 'web', environment)
+        # The sign-in page and About dialog show when this build was made.
+        run(['node', ROOT / 'tools/write_build_info.mjs'], ROOT)
     elif args.action == 'ddn':
         ddn()
     elif args.action == 'sqlite-config':

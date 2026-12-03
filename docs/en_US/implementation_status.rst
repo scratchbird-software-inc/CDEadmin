@@ -23,8 +23,8 @@ Short version
 * **The release gate is still ahead.** The Analytics module is being finished
   now. The other modules are returned to afterwards and finished before the
   Alpha 0.4 release gate (see `State of the modules`_).
-* The program's version string in the source is still ``0.325-alpha``; the
-  public name for this release is Alpha 0.4.
+* The program now reports version ``0.4-alpha`` ("Alpha 0.4"). The sign-in page
+  shows the date and time the build was made under it, and so does Help, About.
 
 State of the modules
 ====================

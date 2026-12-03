@@ -25,3 +25,18 @@ describe('left drawer names', () => {
     expect(DRAWER_TITLE_BY_APP.analytics).toBe('Job Navigator');
   });
 });
+
+describe('surfaces hosted as Project Explorer instances', () => {
+  const {hostedSurfaceDrawerTitle} = require('sources/cdeadmin_ui/shell/ProjectShell');
+  it('names the drawer for the surface', () => {
+    expect(hostedSurfaceDrawerTitle({appId: 'project-explorer', leftDrawerTitle: 'Design Navigator'}))
+      .toBe('Design Navigator');
+    expect(hostedSurfaceDrawerTitle({appId: 'project-explorer', leftDrawerTitle: 'Data Quality'}))
+      .toBe('Data Quality');
+  });
+  it('leaves the real Project Explorer and other modules alone', () => {
+    expect(hostedSurfaceDrawerTitle({appId: 'project-explorer', leftDrawerTitle: 'Project Navigator'})).toBe('');
+    expect(hostedSurfaceDrawerTitle({appId: 'project-explorer'})).toBe('');
+    expect(hostedSurfaceDrawerTitle({appId: 'data-navigator', leftDrawerTitle: 'Data Navigator'})).toBe('');
+  });
+});

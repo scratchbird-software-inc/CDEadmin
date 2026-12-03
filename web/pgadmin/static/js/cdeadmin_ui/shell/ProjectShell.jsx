@@ -515,6 +515,15 @@ export function paletteMenuActionIds(menuRegistry) {
   return ids;
 }
 
+// A workbench surface (a saved design, Data Quality, ETL and so on) runs as a
+// Project Explorer instance but names its drawer for itself.
+const PROJECT_EXPLORER_TITLES = new Set(['Project Explorer', 'Project Navigator']);
+export function hostedSurfaceDrawerTitle(instance) {
+  if (instance?.appId !== 'project-explorer') return '';
+  const title = String(instance.leftDrawerTitle || '');
+  return title && !PROJECT_EXPLORER_TITLES.has(title) ? title : '';
+}
+
 export function useProjectShell() {
   return useContext(ProjectShellContext);
 }
@@ -4427,6 +4436,7 @@ export function ProjectWorkbenchFrame({fallbackArea3 = null}) {
                   <Box component="strong" sx={{fontSize: '0.8125rem'}}>
                     {DRAWER_TITLE_BY_APP[focusedInstance.appId] ?
                       gettext(DRAWER_TITLE_BY_APP[focusedInstance.appId]) :
+                      hostedSurfaceDrawerTitle(focusedInstance) ||
                       translateShell(
                         shell.locale,
                         `app.${focusedInstance.appId}.label`,

@@ -273,6 +273,8 @@ class SetupTests(unittest.TestCase):
                          ['corepack', 'yarn', 'webpacker'])
         self.assertEqual(run.call_args_list[2].args[2]['NODE_ENV'],
                          'production')
+        self.assertEqual(run.call_args_list[3].args[0],
+                         ['node', self.root / 'tools/write_build_info.mjs'])
 
     def test_ddn_refreshes_snapshot(self):
         with patch.object(manage, 'run') as run:

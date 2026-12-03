@@ -85,8 +85,8 @@ describe('Official ScratchBird CDE Family Brand Logos & About Box', () => {
       json: async () => ({
         data: {
           product_name: 'ScratchRobin',
-          release: '0.325-alpha',
-          version: '0.325-alpha',
+          release: '0.4-alpha',
+          version: '0.4-alpha',
           build_datetime: '2026-11-23 22:55:00 EST (2026-11-24T03:55:00Z)',
           build_timestamp_utc: '2026-11-24T03:55:00Z',
           commit_hash: '620cfa78a92cf5a0d02135eefcc337ea70c4590e',
@@ -110,7 +110,7 @@ describe('Official ScratchBird CDE Family Brand Logos & About Box', () => {
 
     await waitFor(() => expect(mockFetch).toHaveBeenCalledWith('/about/', expect.any(Object)));
     await screen.findByText('2026-11-23 22:55:00 EST (2026-11-24T03:55:00Z)');
-    expect(screen.getAllByText(/0\.325-alpha/).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/0\.4-alpha/).length).toBeGreaterThan(0);
     expect(screen.getByText('620cfa78a92cf5a0d02135eefcc337ea70c4590e')).toBeTruthy();
     expect(document.querySelector('[data-cdeadmin-qa-key="project-about-family-logos"]')).toBeTruthy();
   });

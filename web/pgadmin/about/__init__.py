@@ -58,7 +58,7 @@ def _resolve_build_metadata():
     commit_hash_file = web_root / 'commit_hash'
     bundle_file = web_root / 'pgadmin' / 'static' / 'js' / 'generated' / 'app.bundle.js'
 
-    release = getattr(config, 'CDEADMIN_VERSION', '0.325-alpha')
+    release = getattr(config, 'CDEADMIN_VERSION', '0.4-alpha')
     commit_hash = getattr(config, 'COMMIT_HASH', None)
     built_at_utc = ''
 
@@ -109,6 +109,19 @@ def _resolve_build_metadata():
         'build_timestamp_utc': built_at_utc or None,
         'build_datetime': build_datetime or None,
     }
+
+
+def build_time_label():
+    """The build date and time for the sign-in page, in the server's local time."""
+    stamp = _resolve_build_metadata().get('build_timestamp_utc')
+    if not stamp:
+        return ''
+    try:
+        dt_utc = datetime.datetime.strptime(stamp, '%Y-%m-%dT%H:%M:%SZ').replace(
+            tzinfo=datetime.timezone.utc)
+        return dt_utc.astimezone().strftime('%Y-%m-%d %H:%M %Z').strip()
+    except ValueError:
+        return ''
 
 
 class AboutModule(PgAdminModule):

@@ -6,10 +6,11 @@ Release Notes
 Alpha 0.4 (December 2026)
 =========================
 
-Alpha 0.4 is the first build released for everyone to try. It is an alpha: it
-is for people to play with, review and give feedback on, it promises nothing,
-and it is not for production use. The version string in the source is still
-``0.325-alpha``.
+Alpha 0.4 is in preparation and has not been released. When it is, it will be
+the first build released for everyone to try. It is an alpha: it is for people
+to play with, review and give feedback on, it promises nothing, and it is not
+for production use. The program reports its version as ``0.4-alpha`` and shows
+the date and time of the build on the sign-in page and in Help, About.
 
 * Six databases are supported: PostgreSQL, MySQL, MariaDB, Firebird (server and
   embedded), SQLite and DuckDB. The other 18 follow one at a time, each when it

@@ -23,7 +23,7 @@ const identityPath = path.join(
   'product_identity.json'
 );
 
-let release = '0.325-alpha';
+let release = '0.4-alpha';
 try {
   const identity = JSON.parse(fs.readFileSync(identityPath, 'utf8'));
   if (identity?.product?.version) {

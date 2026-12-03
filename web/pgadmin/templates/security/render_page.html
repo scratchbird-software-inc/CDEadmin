@@ -2,7 +2,8 @@
 {% block title %}{{ config.APP_NAME }}{% endblock %}
 {% set other_props = {
     'messages': get_flashed_messages(with_categories=true),
-    'productVersion': config.CDEADMIN_VERSION
+    'productVersion': config.CDEADMIN_VERSION,
+    'buildTime': cde_build_time()
 } %}
 {% block body %}
 <style>

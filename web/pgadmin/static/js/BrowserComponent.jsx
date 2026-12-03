@@ -2345,6 +2345,12 @@ DesignerApplicationWorkArea.propTypes = {
   initialKind: PropTypes.string,
 };
 
+// Surfaces of the design tools, whose left drawer is the Design Navigator.
+const DESIGN_SURFACE_IDS = new Set([
+  'diagram.erd.designer', 'diagram.cube.designer', 'diagram.screen_mesh.designer',
+  'diagram.bi.designer',
+]);
+
 export function bindDesignerOpenEvents(
   ensureSurfaceHost, notifyError, targetWindow = window, openers = {}
 ) {
@@ -3061,6 +3067,7 @@ export function ProjectShellDockerBridge({config = [], enabled = false, platform
         supportsRightDrawer: panelData.supportsRightDrawer !== false,
         supportsTabbedIconBar: panelData.supportsTabbedIconBar !== false,
         leftDrawerSharedKey: panelData.leftDrawerSharedKey || undefined,
+        leftDrawerTitle: panelData.leftDrawerTitle || undefined,
         actions: panelData.actions || [],
         ribbonTabs: panelData.ribbonTabs || [],
         menus: panelData.menus || [],
@@ -3298,6 +3305,10 @@ function Layouts({browser: _browser, platform, topBarMode = 'menu'}) {
           );
           return {
             appId: 'project-explorer',
+            // The drawer is named for the module: the design tools share the
+            // Design Navigator; any other module uses its own name.
+            leftDrawerTitle: DESIGN_SURFACE_IDS.has(surfaceId) ?
+              gettext('Design Navigator') : (descriptor.presentation?.title || undefined),
             supportsLeftDrawer: true,
             supportsRightDrawer: true,
             supportsTabbedIconBar: true,
