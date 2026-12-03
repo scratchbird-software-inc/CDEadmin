@@ -21,7 +21,7 @@ def spark(values):
 
 def dem_home():
     strip = ''.join([kpi(12, 'Connections defined'), kpi(9, 'Connected now', 'ok'), kpi(1, 'Dropped', 'bad'),
-                     kpi(2, 'Need verification', 'warn'), kpi(4, 'Engines in use'), kpi(1, 'Support ending soon', 'warn')])
+                     kpi(2, 'Need verification', 'warn'), kpi(6, 'Engines in use'), kpi(1, 'Support ending soon', 'warn')])
     cont = band('Continue where you left off', '<div class="list">' + ''.join([
         li('ok', 'Data: public.invoices', 'Orders · PostgreSQL 18.3', '12 min ago'),
         li('ok', 'SQL: month_end.sql', 'Billing · MySQL 9.7', 'yesterday'),
@@ -67,11 +67,12 @@ def dem_home():
     work = (f'<div class="home">{band("Connections at a glance", f"<div class=strip2>{strip}</div>")}'
             f'<div class="two-col">{cont}{attn}</div>{start}{health}<div class="two-col">{proof}{engines}</div>{learn}</div>')
     nodes = [
-        (0, 'open', 'Connectors', 'folder', 6), (1, 'open', 'PostgreSQL', 'folder', 2),
-        (2, 'open', 'Orders · 18.3', 'db', ''), (3, 'leaf', 'orders', 'db', ''), (3, 'leaf', 'analytics_dev', 'db', ''),
-        (2, 'closed', 'Reports · 13.14', 'db', ''), (1, 'open', 'MySQL', 'folder', 1),
-        (2, 'closed', 'Billing · dropped', 'db', ''), (1, 'closed', 'MariaDB', 'folder', 1), (1, 'closed', 'Firebird', 'folder', 1),
-        (1, 'closed', 'SQLite', 'folder', 1), (1, 'closed', 'DuckDB', 'folder', 1)]
+        (0, 'open', 'Connectors', 'folder', 12), (1, 'open', 'PostgreSQL', 'folder', 2),
+        (2, 'open', 'Orders · :5432 · 18.3', 'db', ''), (3, 'leaf', 'orders', 'db', ''), (3, 'leaf', 'analytics_dev', 'db', ''),
+        (2, 'closed', 'Reports · :5433 · 13.14', 'db', ''), (1, 'open', 'MySQL', 'folder', 2),
+        (2, 'closed', 'Billing · :3306 · dropped', 'db', ''), (2, 'closed', 'Inventory · :3307', 'db', ''),
+        (1, 'closed', 'MariaDB', 'folder', 1), (1, 'closed', 'Firebird', 'folder', 4),
+        (1, 'closed', 'SQLite', 'folder', 2), (1, 'closed', 'DuckDB', 'folder', 1)]
     left = ('<div class="ntool"><span class="nt on"></span><span class="nt"></span><span class="nt"></span><span class="nt"></span></div>'
             '<div class="crumb">All connections</div>' + tree(nodes))
     tab_html = tib('Data Navigator #1', [('Home', True), ('View', False)], [

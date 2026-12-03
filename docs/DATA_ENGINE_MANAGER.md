@@ -172,7 +172,7 @@ State: **Built** (code present and wired, from reading), **Partial**, **Gap** (n
 
 | ID | Capability | State | Where / note |
 | --- | --- | --- | --- |
-| DM-OPS-01 | Backup and restore: PostgreSQL host tools and continuity; MySQL and MariaDB native; SQLite online backup; Firebird local backup and restore | Built (back end) | DuckDB: only permission declarations and copy and dump modules seen: **verify** |
+| DM-OPS-01 | Backup and restore, **all native, over the engine's own protocol or library, with no host tools** (owner, 2026-12-03: PostgreSQL is native too): PostgreSQL (the existing host-tool path is retired for backup and restore when the native path is qualified; reach **verify**), MySQL and MariaDB native; SQLite online backup; Firebird local backup and restore | Built (back end) except PostgreSQL native | DuckDB: only permission declarations and copy and dump modules seen: **verify** |
 | DM-OPS-02 | Import and export per engine, including DDN-based transfer between database targets | Built (back end) | `workspace/transfer.py`, `*_data_import.py` |
 | DM-OPS-03 | Test-data generation | Partial | Back end for five engines; the surface is Data Developer's (decision 4) |
 | DM-OPS-04 | Maintenance operations (analyze, vacuum, check and others) | Built | Through operation dialogs; the draft operations are DM-EDIT-05 |
@@ -245,6 +245,29 @@ The module is acceptable for Alpha 0.4 when, for each of the six engines, all of
 6. **Inherited PostgreSQL utilities:** kept through the identity bridge for 0.4; replaced afterwards.
 7. **Metric history:** one shared local store with rollups, used by the database dashboards and Health Reporter (`docs/HEALTH_REPORTER.md` HR-D8). It is the **standalone** store: Robin works without ScratchBird (`docs/SCRATCHBIRD_SUPPORT.md` SB-D8), and the stores move to ScratchBird's bundled embedded engine later.
 8. **Order of work:** set in the combined 0.4 work order. The size of item 1 is the main schedule risk.
+
+## 11b. Decisions from the screen review, 3 December 2026
+
+Owner answers on the working screens (`docs/UI_DATA_ENGINE_MANAGER_SCREENS.md`):
+
+9. **Registering a connection has no SQL tab** because it changes no database; the rule "every mutating dialog has a plan or SQL tab" applies to changes to a database.
+10. **For operations that are native API calls** (SQLite online backup, Firebird service backup), the SQL tab shows the numbered native calls.
+11. **PostgreSQL backup and restore are native** (see DM-OPS-01), not host tools.
+12. **Version currency is a read-only list with advice only** (DM-VER-01); there is no upgrade planning. Who maintains the table of vendor support dates is **open**.
+13. **Session administration is in scope for 0.4** (DM-ADM below).
+14. **The dashboard viewer has no editing control;** editing is reached from the context menu under its permission.
+15. **Environment tags** are a short fixed set (Production, Staging, Development, Personal, Analysis) that the user can extend.
+
+### New requirements from these answers
+
+| ID | Requirement | Note |
+| --- | --- | --- |
+| DM-CONN-06 | **A connection is one engine instance as the engine itself defines it.** Firebird: **one per database**. MySQL and MariaDB: **one per host and port**, reaching every database on that instance (two instances on one machine with different ports or directories are two connections). SQLite and DuckDB: one per file. PostgreSQL: **assumed one per host and port** like MySQL (**confirm**). Counts on Home and the user dashboard use this unit | Owner, 2026-12-03 |
+| DM-ADM-01 | **Sessions and locks:** list sessions with state, current statement, duration, client and the **blocking chain**; a measure the engine does not report is shown as *not reported* | Per engine; start with PostgreSQL and extend |
+| DM-ADM-02 | **End a session** and **cancel a query** as reviewed operations: a stated consequence, an explicit acknowledgement, the plan on the SQL tab, and an unknown outcome shown as unknown | Permission-gated |
+| DM-ADM-03 | **Server status** (version, uptime, connections, key settings) on the same administration tab | Per engine |
+| DM-ADM-04 | The set of operations each engine offers is **declared in its descriptor**; an operation an engine cannot do is not offered | Never lowest common denominator |
+| DM-VER-01 | **Version currency:** a read-only estate list of each connection's engine version, the vendor's support state and an advice line; **no upgrade planning**; a version with no support entry shows *unknown* | Source of support dates **open** |
 
 ## 12. Implementation plan (proposed)
 

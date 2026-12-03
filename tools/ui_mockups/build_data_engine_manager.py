@@ -467,6 +467,7 @@ M.screen('19-versions-and-backup-proof', 'Versions and backup proof', 'Estate',
          purpose='Proposed. Version currency (Home needs-attention item) and per-database backup and restore-drill history (DM-OPS-06; PM-SYS-02) as one read-only estate list with advice. Unknown stays unknown.')
 
 # =====================================================================================================================
+M.status = "approved by the owner, 3 December 2026 (decisions 1 to 8 answered)"
 M.notes = '''
 ## Reference screens (already approved, not redrawn)
 
@@ -478,16 +479,16 @@ M.notes = '''
 
 Not drawn here and why: import wizard (DM-OPS-02, reachability per engine still **verify**, and the file-open and import paths are shared with Data Viewer), test data (lives in Data Developer, DD-TD, decision 4), schema comparison (Data Developer), visual SQL builder and notebooks (inside the SQL Editor gallery).
 
-## Decisions for the owner
+## Decisions (owner answers, 3 December 2026)
 
-1. **Does registering a connection need a SQL tab?** Saving a connection changes no database, so screens 11 and 12 have none. The rule "every mutating dialog has a SQL tab" is read as applying to the database. Confirm.
-2. **What does the SQL tab show for an operation that is a native API call, not SQL** (SQLite online backup, Firebird service backup)? Screen 15 shows the numbered native calls as comments plus the one real statement (the integrity check). Confirm, or require an engine-neutral "Plan" tab name.
-3. **PostgreSQL backup and restore.** DM-OPS-01 says "host tools". The 2026-11-13 direction bans bundled `pg_dump` and `pg_restore` and wants native backup over the wire. Screen 15 draws SQLite to stay inside that rule. Which is the 0.4 position for PostgreSQL?
-4. **Version currency.** Is it a read-only estate list (screen 19) with advice only, or does the module offer upgrade planning? Who maintains the lifecycle table of support dates, and how does an engine without an entry (DuckDB) show?
-5. **Session administration.** Ending a session and cancelling a query on every engine: in scope for 0.4 (needs a requirement ID, DM-ADM)? Screens 13 and 14 draw it for PostgreSQL only; the other engines' equivalents are not specified.
-6. **Dashboard edit entry.** The viewer shows no edit control; the text on screen 17 points to the context menu. Is the permission wording acceptable?
-7. **Connection counts.** Home shows 12 connections defined and 4 engines in use but the tree has 7 servers and 6 engines. Define the unit (server, database target, or file) before the figures are built.
-8. **Environment tag.** Is it free text, a fixed set (Production, Staging, Development, Personal, Analysis) or per-project? Screen 11 assumes a short fixed set the user can extend.
+1. **Registering a connection has no SQL tab** (it changes no database). **Decided (yes).**
+2. **For native API operations the SQL tab shows the native calls.** **Decided (yes).**
+3. **PostgreSQL backup and restore are native**, over the wire, with no host tools (DM-OPS-01 revised). **Decided.**
+4. **Version currency is a read-only list with advice only**, no upgrade planning (DM-VER-01). **Decided.** Who maintains the table of support dates is still open.
+5. **Session administration is in scope for 0.4** (new DM-ADM requirements). **Decided (yes).**
+6. **The dashboard viewer has no edit control; editing is reached from the context menu under its permission.** **Decided (yes).**
+7. **What a connection is** (DM-CONN-06): one per engine instance as the engine defines it: **one per database for Firebird, one per host and port for MySQL (all its databases are reached through it)**, one per file for SQLite and DuckDB. Two MySQL instances on one machine with different ports are two connections. **Decided.** The Home figures now follow from it (12 connections, 6 engines).
+8. **Environment tag:** a short fixed set the user can extend. **Agreed.**
 
 ## Gaps found in the specification
 
