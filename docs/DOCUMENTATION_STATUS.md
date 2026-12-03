@@ -47,8 +47,6 @@ A document is **reviewed** when it carries a line such as "Documentation last re
 
 | Document | Last changed | Days since change | Last reviewed |
 | :--- | :--- | ---: | :--- |
-| `docs/UI_HOME_DESIGNS.md` | not in Git |  | 3 Dec 2026 |
-| `docs/UI_PATTERNS.md` | not in Git |  | 3 Dec 2026 |
 | `docs/AI_AGENT_TEST_ENVIRONMENT_SETUP.md` | 2026-11-14 | 19 | **not reviewed** |
 | `docs/how-to/README.md` | 2026-11-25 | 8 | **not reviewed** |
 | `docs/how-to/custom-datatypes-and-domains-overview.md` | 2026-11-25 | 8 | **not reviewed** |
@@ -62,13 +60,13 @@ A document is **reviewed** when it carries a line such as "Documentation last re
 | `docs/how-to/sequences-generators-and-identities-overview.md` | 2026-11-25 | 8 | **not reviewed** |
 | `docs/how-to/visual-builder-cte-and-window-queries.md` | 2026-11-25 | 8 | **not reviewed** |
 | `docs/ANALYTICS_CONVERSION_REPORT.md` | 2026-12-02 | 1 | **not reviewed** |
-| `docs/BI_JOB_MODEL.md` | 2026-12-02 | 1 | **not reviewed** |
 | `docs/BI_QA_REVIEW.md` | 2026-12-02 | 1 | **not reviewed** |
 | `docs/DDN_LAYOUT_REFERENCE_NOTES.md` | 2026-12-02 | 1 | 3 Dec 2026 |
 | `docs/ALPHA04_WORK_ORDER.md` | 2026-12-03 | 0 | 3 Dec 2026 |
 | `docs/ALPHA400_FINDINGS.md` | 2026-12-03 | 0 | 3 Dec 2026 |
 | `docs/ANALYTICS_MODULE.md` | 2026-12-03 | 0 | **not reviewed** |
 | `docs/AUDIENCE_AND_TARGETS.md` | 2026-12-03 | 0 | 3 Dec 2026 |
+| `docs/BI_JOB_MODEL.md` | 2026-12-03 | 0 | **not reviewed** |
 | `docs/CUBES.md` | 2026-12-03 | 0 | 3 Dec 2026 |
 | `docs/DATA_DEVELOPER.md` | 2026-12-03 | 0 | 3 Dec 2026 |
 | `docs/DATA_ENGINE_MANAGER.md` | 2026-12-03 | 0 | 3 Dec 2026 |
@@ -79,6 +77,8 @@ A document is **reviewed** when it carries a line such as "Documentation last re
 | `docs/PROJECT_MANAGER.md` | 2026-12-03 | 0 | 3 Dec 2026 |
 | `docs/REPORTING.md` | 2026-12-03 | 0 | 3 Dec 2026 |
 | `docs/SCRATCHBIRD_SUPPORT.md` | 2026-12-03 | 0 | 3 Dec 2026 |
+| `docs/UI_HOME_DESIGNS.md` | 2026-12-03 | 0 | 3 Dec 2026 |
+| `docs/UI_PATTERNS.md` | 2026-12-03 | 0 | 3 Dec 2026 |
 | `docs/USER_DASHBOARD.md` | 2026-12-03 | 0 | 3 Dec 2026 |
 
 ## Manual pages (docs/en_US/)
@@ -408,15 +408,15 @@ Pages not yet reviewed, by kind: 114 ScratchRobin specification; 97 inherited pg
 | `docs/en_US/firebird_driver_development.rst` *(ScratchRobin specification)* | 2026-11-28 | 5 | **not reviewed** |
 | `docs/en_US/bi_dashboards.rst` *(ScratchRobin specification)* | 2026-11-29 | 4 | **not reviewed** |
 | `docs/en_US/bi_ui_decision_sheet.rst` *(ScratchRobin specification)* | 2026-11-29 | 4 | **not reviewed** |
-| `docs/en_US/bi_ui_design_definition.rst` *(ScratchRobin specification)* | 2026-11-29 | 4 | **not reviewed** |
-| `docs/en_US/bi_ui_donor_review.rst` *(ScratchRobin specification)* | 2026-11-29 | 4 | **not reviewed** |
 | `docs/en_US/six_engine_audit_implementation.rst` *(ScratchRobin specification)* | 2026-11-29 | 4 | **not reviewed** |
 | `docs/en_US/bi_data_structures.rst` *(ScratchRobin specification)* | 2026-11-30 | 3 | **not reviewed** |
 | `docs/en_US/config_store_firebird.rst` *(ScratchRobin specification)* | 2026-11-30 | 3 | **not reviewed** |
 | `docs/en_US/python_runtime_policy.rst` *(ScratchRobin specification)* | 2026-11-30 | 3 | **not reviewed** |
 | `docs/en_US/bi_saved_questions.rst` *(ScratchRobin specification)* | 2026-12-02 | 1 | **not reviewed** |
-| `docs/en_US/bi_ui_specification.rst` *(ScratchRobin specification)* | 2026-12-02 | 1 | **not reviewed** |
 | `docs/en_US/sql_builder.rst` *(ScratchRobin specification)* | 2026-12-02 | 1 | **not reviewed** |
+| `docs/en_US/bi_ui_design_definition.rst` *(ScratchRobin specification)* | 2026-12-03 | 0 | **not reviewed** |
+| `docs/en_US/bi_ui_donor_review.rst` *(ScratchRobin specification)* | 2026-12-03 | 0 | **not reviewed** |
+| `docs/en_US/bi_ui_specification.rst` *(ScratchRobin specification)* | 2026-12-03 | 0 | **not reviewed** |
 | `docs/en_US/cdeadmin_hard_fork.rst` | 2026-12-03 | 0 | 3 Dec 2026 |
 | `docs/en_US/connecting.rst` | 2026-12-03 | 0 | 3 Dec 2026 |
 | `docs/en_US/data_navigator_outstanding_work.rst` | 2026-12-03 | 0 | 3 Dec 2026 |

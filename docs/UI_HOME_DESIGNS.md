@@ -1,6 +1,6 @@
 # Module Home designs
 
-**Status: draft for owner review, 3 December 2026.** One Home mockup per module, built to the pattern in `docs/UI_PATTERNS.md`. All content is fixture data. **Approved by the owner on 3 December 2026:** the Data & Engine Manager Home (the model for the others), the open User dashboard, the Design & Planning Home, the Data Developer Home, the Health Reporter Home, the Project Manager Home and the Analytics Home. **Still proposals:** the locked User dashboard (revised, awaiting review) and Reporting (revised with template design status).
+**Status: approved by the owner, 3 December 2026.** One Home mockup per module, built to the pattern in `docs/UI_PATTERNS.md`. All content is fixture data. **All nine Homes are approved by the owner (3 December 2026):** Data & Engine Manager (the model for the others), User dashboard (open and locked), Analytics, Project Manager, Health Reporter, Reporting (with template design status), Data Developer and Design & Planning.
 
 *Documentation last reviewed: 3 December 2026, for Alpha 0.4 (in preparation, not yet released). This is a new document, written that day.*
 
