@@ -4,6 +4,13 @@
 Deployment
 *******************
 
+.. note::
+
+   Documentation last reviewed: 3 December 2026, for Alpha 0.4 (in preparation, not
+   yet released). Names and release status were checked on that date; the
+   technical detail was not re-verified. See ``docs/DOCUMENTATION_STATUS.md``.
+
+
 CDEadmin supports source/development execution, a packaged desktop runtime,
 production WSGI/web-server hosting and containers. Independent CDEadmin
 packages, signing keys and update feeds are required; pgAdmin package IDs,

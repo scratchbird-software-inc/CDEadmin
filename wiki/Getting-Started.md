@@ -2,7 +2,7 @@
 
 This page takes you from nothing to your first query. You will need about half an hour.
 
-> **Alpha 400 note.** Ready-made installers are not published yet, so for now you start Robin from the source or the demo script. That part is a little technical; ask a colleague who builds software if you are unsure. Once Robin is running, everything below needs no programming.
+> **Alpha 0.4 note (3 December 2026).** Alpha 0.4 is not released yet, and ready-made installers are not published, so for now you start Robin from the source or the demo script. That part is a little technical; ask a colleague who builds software if you are unsure. Once Robin is running, everything below needs no programming.
 
 ## 1. Get Robin running
 
@@ -29,7 +29,7 @@ Type your **user name**, **password** and **database key**, and choose your lang
 ![The main window](images/02-main-window.png)
 
 - The **left bar** has one button for each application: the Data Navigator, ERD & Data Modelling, Cube Designer, Analytics, Screen Mesh Designer, Schema Comparison and Project Explorer.
-- The **Applications** menu lists them all, with a line about each.
+- The **Applications** menu lists them all, with a line about each. The list is still changing: the applications are being gathered into modules (Analytics is the first to be finished), so names and places may move before Alpha 0.4.
 - **EN** changes the language, the **colour** button changes the colour scheme, and **Light / Dark** switches the look.
 
 ![The Applications menu](images/03-applications-menu.png)
@@ -74,3 +74,6 @@ Check the **connection name** and the **row limit** before running anything that
 - Take the **[tour](A-tour-of-ScratchRobin)**.
 - Build charts and dashboards in **[Analytics](Analytics)**.
 - If something is not working, see **[Troubleshooting](Troubleshooting)**.
+
+---
+*Documentation last reviewed: 3 December 2026, for Alpha 0.4 (in preparation, not yet released).*

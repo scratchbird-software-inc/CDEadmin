@@ -73,7 +73,7 @@ Every picture below is the real application at a normal screen size (1280 × 102
 **A new data source** can be a table, a view, a stored procedure or a local table.
 
 ![A dashboard](images/17-analytics-dashboard.png)
-**A dashboard** puts several charts together with filters. *(In this build the charts are small inside their cards; we know, and are fixing it.)*
+**A dashboard** puts several charts together with filters. *(In this build charts do not yet fill their cards; the funnel is the smallest. We know, and are fixing it.)*
 
 ## Designers
 
@@ -101,7 +101,7 @@ Right-click a table and choose **New cube from this table…** and Robin starts 
 **Data Lineage** traces where data comes from and goes to.
 
 ![Data Quality](images/38-data-quality.png)
-**Data Quality** holds rules and checks for your data. In Alpha 400 these workspaces open empty until you give them a scope or rules.
+**Data Quality** holds rules and checks for your data. In Alpha 0.4 these workspaces open empty until you give them a scope or rules.
 
 ## Make it yours
 
@@ -127,3 +127,6 @@ The **gear** at the bottom left opens **Configure**, the same settings as Prefer
 ## Not yet in this tour
 
 The other workspaces such as Data Contract Manager, CDC Designer, Distributed Tracing and Migration Planning, are left out for now: they open empty, or still show unfinished screens.
+
+---
+*Documentation last reviewed: 3 December 2026, for Alpha 0.4 (in preparation, not yet released).*

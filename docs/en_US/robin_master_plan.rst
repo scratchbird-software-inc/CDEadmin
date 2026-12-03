@@ -3,6 +3,14 @@
 ScratchRobin master plan: three goals
 =====================================
 
+.. note::
+
+   Documentation last reviewed: 3 December 2026. The status figures on this page
+   were last updated on 2 December 2026 (1 days earlier) and have **not** been re-baselined
+   for Alpha 0.4, so treat them as history. The current summary is
+   :doc:`implementation_status`.
+
+
 Owner goals, 2026-10-28:
 
 1. MySQL, MariaDB, Firebird, PostgreSQL, SQLite and DuckDB are fully supported:

@@ -31,3 +31,6 @@
 **Session** · a conversation between the SQL editor and one database connection.
 
 **WIP, DRAFT, PENDING, APPROVED** · the four stages of an Analytics job.
+
+---
+*Documentation last reviewed: 3 December 2026, for Alpha 0.4 (in preparation, not yet released).*

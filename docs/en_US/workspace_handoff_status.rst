@@ -1,6 +1,14 @@
 Data and SQL workspace continuation
 ==================================
 
+.. note::
+
+   Documentation last reviewed: 3 December 2026. The status figures on this page
+   were last updated on 17 November 2026 (16 days earlier) and have **not** been re-baselined
+   for Alpha 0.4, so treat them as history. The current summary is
+   :doc:`implementation_status`.
+
+
 This is an in-progress development checkpoint, not full native-engine or human
 presentation acceptance. It preserves the previously uncommitted data/SQL
 workspace work for continuation on the shared development branch.

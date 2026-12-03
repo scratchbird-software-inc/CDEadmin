@@ -4,6 +4,13 @@
 Repository and fork governance
 *****************************
 
+.. note::
+
+   Documentation last reviewed: 3 December 2026, for Alpha 0.4 (in preparation, not
+   yet released). Names and release status were checked on that date; the
+   technical detail was not re-verified. See ``docs/DOCUMENTATION_STATUS.md``.
+
+
 CDEadmin is independently developed from the pgAdmin 4 9.17 source baseline.
 It does not track an upstream remote, accept automatic upstream merges, submit
 changes to pgAdmin, or promise source compatibility. The retained commit

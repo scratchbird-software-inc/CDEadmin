@@ -431,3 +431,6 @@ and the roundtrip tests of engines not yet in scope.
 | Server container is `running` in `dev.sh status`, but `cdeadmin_demo` tables are missing | Starting a container only launches the engine; run `bash tools/development/dev.sh seed <engine>` and `verify <engine>`. |
 | OpenSearch exits immediately on startup | Check `sysctl vm.max_map_count`; set `sudo sysctl -w vm.max_map_count=262144`. |
 | TiFlash refuses to start or TiKV stores get OOM-killed | `tidb_tiflash` requires `>= 12 GiB` Docker memory; stop unused engines first (`bash tools/development/dev.sh stop all`). |
+
+---
+*Documentation last reviewed: 3 December 2026, for Alpha 0.4 (in preparation, not yet released). Checked: prerequisite versions (Python 3.14, Node 22, Go 1.25.5+) and the count of 29 pinned Docker images.*

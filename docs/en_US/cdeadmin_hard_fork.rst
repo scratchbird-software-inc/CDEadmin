@@ -2,6 +2,13 @@
 CDEadmin hard-fork status
 ***************************
 
+.. note::
+
+   Documentation last reviewed: 3 December 2026, for Alpha 0.4 (in preparation, not
+   yet released). Names and release status were checked on that date; the
+   technical detail was not re-verified. See ``docs/DOCUMENTATION_STATUS.md``.
+
+
 CDEadmin, formally **ScratchRobin CDE Admin**, is an independent hard fork of
 pgAdmin 4, based on pgAdmin 4 9.17.
 It is not pgAdmin 4 and is not affiliated with or endorsed by the pgAdmin

@@ -3,6 +3,14 @@
 UI unification status
 =====================
 
+.. note::
+
+   Documentation last reviewed: 3 December 2026. The status figures on this page
+   were last updated on 2 December 2026 (1 days earlier) and have **not** been re-baselined
+   for Alpha 0.4, so treat them as history. The current summary is
+   :doc:`implementation_status`.
+
+
 Tracker for :doc:`ui_unified_design`. Updated by whoever moves a form, operation
 or panel; counts are produced by ``python3 tools/validate_ui_descriptors.py --counts``
 (``make ui-descriptors-check``). This page records progress; it never certifies

@@ -3,16 +3,33 @@ Release Notes
 *************
 
 
+Alpha 0.4 (December 2026)
+=========================
+
+Alpha 0.4 is the first build released for everyone to try. It is an alpha: it
+is for people to play with, review and give feedback on, it promises nothing,
+and it is not for production use. The version string in the source is still
+``0.325-alpha``.
+
+* Six databases are supported: PostgreSQL, MySQL, MariaDB, Firebird (server and
+  embedded), SQLite and DuckDB. The other 18 follow one at a time, each when it
+  meets the same tests and requirements. See :doc:`implementation_status`.
+* New in this build: the ERD designer can import the live catalog of any of the
+  six databases; the interface scales itself to smaller windows; the Analytics
+  module (jobs, data sources, displays, dashboards) is one module; many labels
+  and messages were rewritten in plain language; raw JSON text boxes were
+  replaced by typed editors; known problems are listed in
+  ``docs/ALPHA400_FINDINGS.md``.
+* Not done: installers, signing, Windows and macOS qualification, and release
+  approval.
+
+Earlier history
+===============
+
 The entries below are the retained historical pgAdmin release notes through the
 9.17 source baseline. They document provenance and inherited PostgreSQL-provider
-behavior; they are not CDEadmin release notes and do not describe the current
-multi-engine implementation. CDEadmin is presently 0.1.0-dev and has no
-production release. See :doc:`implementation_status` for its current status.
-
-Owner direction, 2026-11-06: ScratchRobin (a CDEadmin, or CDE administration
-console) is now an open-source alpha release, version 0.325 (``0.325-alpha``).
-Only a few of its supported platforms and part of its functionality are ready
-for review. It is still not a production release.
+behavior; they are not ScratchRobin release notes and do not describe the
+current multi-engine implementation.
 
 .. toctree::
    :maxdepth: 1

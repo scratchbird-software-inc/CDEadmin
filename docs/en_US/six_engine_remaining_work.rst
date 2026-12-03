@@ -1,6 +1,14 @@
 Six-engine remaining work
 *************************
 
+.. note::
+
+   Documentation last reviewed: 3 December 2026. The status figures on this page
+   were last updated on 25 October 2026 (39 days earlier) and have **not** been re-baselined
+   for Alpha 0.4, so treat them as history. The current summary is
+   :doc:`implementation_status`.
+
+
 Status baseline: 2026-10-18, source ``ec52d652a``.
 
 This is the consolidated known remaining backlog for :doc:`six_engine_completion`.

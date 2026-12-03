@@ -35,3 +35,6 @@ Development reports, workplans and QA evidence belong under the external
 ``~/Sandbox/pgadmin4_work_area/`` workspace. Product code and documentation
 belong in this repository. ScratchBird source/specifications and donor-engine
 source trees are read-only research inputs.
+
+---
+*Documentation last reviewed: 3 December 2026, for Alpha 0.4 (in preparation, not yet released). Checked for release-status wording only.*

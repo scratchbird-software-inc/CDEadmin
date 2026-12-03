@@ -30,3 +30,6 @@ The GitHub wiki has a separate publication repository. The reviewed
 `website/` subtree is published at the root of the `gh-pages` branch using
 `tools/publish_website.sh`; GitHub Pages serves that branch at `/`.
 Documentation must not promote uncommitted features to shipped status.
+
+---
+*Documentation last reviewed: 3 December 2026, for Alpha 0.4 (in preparation, not yet released).*

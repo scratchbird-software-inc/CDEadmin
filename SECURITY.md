@@ -90,3 +90,6 @@ We deeply appreciate the efforts of security researchers and users who help us i
 
 The CDEadmin security contact is unassigned. The upstream
 `security@pgadmin.org` address is not a CDEadmin contact.
+
+---
+*Documentation last reviewed: 3 December 2026, for Alpha 0.4 (in preparation, not yet released). Checked for release-status wording only; no version is approved as a stable release.*

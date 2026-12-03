@@ -4,6 +4,13 @@
 Getting started
 ************************
 
+.. note::
+
+   Documentation last reviewed: 3 December 2026, for Alpha 0.4 (in preparation, not
+   yet released). Names and release status were checked on that date; the
+   technical detail was not re-verified. See ``docs/DOCUMENTATION_STATUS.md``.
+
+
 ScratchRobin CDE Admin can run as a browser application, behind a production
 web server, in a container, or through its desktop runtime. A packaged desktop
 build contains its Python application and browser runtime; an end user does not

@@ -1,6 +1,14 @@
 Data Navigator outstanding work
 ===============================
 
+.. note::
+
+   Documentation last reviewed: 3 December 2026. The status figures on this page
+   were last updated on 19 November 2026 (14 days earlier) and have **not** been re-baselined
+   for Alpha 0.4, so treat them as history. The current summary is
+   :doc:`implementation_status`.
+
+
 This checklist covers the Data Viewer and SQL Editor. Native execution,
 editable-row cancellation and the transaction controls have focused
 verification evidence in :doc:`data_navigator_surfaces`.

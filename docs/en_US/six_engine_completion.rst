@@ -1,6 +1,14 @@
 Six-engine product completion
 *****************************
 
+.. note::
+
+   Documentation last reviewed: 3 December 2026. The status figures on this page
+   were last updated on 29 October 2026 (35 days earlier) and have **not** been re-baselined
+   for Alpha 0.4, so treat them as history. The current summary is
+   :doc:`implementation_status`.
+
+
 Owner acceptance requirements, 2026-10-16
 =========================================
 

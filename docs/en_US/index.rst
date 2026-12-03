@@ -2,6 +2,13 @@
 ScratchRobin CDE Admin
 ***********************
 
+.. note::
+
+   Documentation last reviewed: 3 December 2026, for Alpha 0.4 (in preparation, not
+   yet released). Names and release status were checked on that date; the
+   technical detail was not re-verified. See ``docs/DOCUMENTATION_STATUS.md``.
+
+
 Welcome to ScratchRobin CDE Admin (CDEadmin), an independent hard fork of pgAdmin 4 9.17.
 CDEadmin is a provider-driven, multi-engine and multi-model administration environment for
 ScratchBird and independently managed database platforms. PostgreSQL remains
@@ -71,6 +78,7 @@ upstream attribution.
    appearance_settings
    interface_designer
    implementation_status
+   implementation_status_history
    python_runtime_policy
    native_packaging_and_driver_packs
    report_delivery

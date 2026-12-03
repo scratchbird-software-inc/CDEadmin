@@ -39,3 +39,6 @@ A diagram describes a structure; it does not contain your data. To recover a dat
 
 - [Working with different databases](Engine-Workflows)
 - [A tour of ScratchRobin](A-tour-of-ScratchRobin)
+
+---
+*Documentation last reviewed: 3 December 2026, for Alpha 0.4 (in preparation, not yet released).*

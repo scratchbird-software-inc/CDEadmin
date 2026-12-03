@@ -41,12 +41,11 @@ A few things to know:
 
 ## What is kept, and for how long
 
-In this alpha, the trend history is kept **in memory** while Robin runs, so it is lost when Robin stops. A permanent monitoring history (stored in ScratchBird) is planned but not part of Alpha 400. This is separate from your saved dashboards and your SQL history, which are kept.
+In this alpha, the trend history is kept **in memory** while Robin runs, so it is lost when Robin stops. A permanent monitoring history (stored in ScratchBird) is planned but not part of Alpha 0.4. This is separate from your saved dashboards and your SQL history, which are kept.
 
 ## Known problems in this alpha
 
-- The right-hand side of some dashboards is cut off at the window edge.
-- Chart cards in Analytics are drawn small.
+- Chart cards in Analytics do not yet fill their cards; the funnel chart is the smallest.
 
 The full list is in [the findings file](https://github.com/scratchbird-software-inc/CDEadmin/blob/master/docs/ALPHA400_FINDINGS.md).
 
@@ -55,3 +54,6 @@ The full list is in [the findings file](https://github.com/scratchbird-software-
 - [Working with different databases](Engine-Workflows)
 - [Analytics](Analytics)
 - [Troubleshooting](Troubleshooting)
+
+---
+*Documentation last reviewed: 3 December 2026, for Alpha 0.4 (in preparation, not yet released).*

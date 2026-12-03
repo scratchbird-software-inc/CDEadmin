@@ -35,3 +35,6 @@ Known problem in this build. Use **Show as a data table** under a card to see it
 ## Where do I report a problem?
 
 Open an issue on the [project page](https://github.com/scratchbird-software-inc/CDEadmin/issues), and see [the findings list](https://github.com/scratchbird-software-inc/CDEadmin/blob/master/docs/ALPHA400_FINDINGS.md) for what we already know. Please **do not paste passwords or keys** into an issue. For security problems, read [SECURITY.md](https://github.com/scratchbird-software-inc/CDEadmin/blob/master/SECURITY.md) and report privately.
+
+---
+*Documentation last reviewed: 3 December 2026, for Alpha 0.4 (in preparation, not yet released).*

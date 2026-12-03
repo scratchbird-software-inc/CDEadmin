@@ -1,5 +1,7 @@
 # Problems found while preparing the Alpha 400 documentation and screenshots
 
+*Documentation last reviewed: 3 December 2026, for Alpha 0.4 (in preparation, not yet released). This is the in-house findings list for the 400 release (public name: Alpha 0.4). It is a living list: fixes are recorded as they are made and new items are added at the end.*
+
 Started 2026-12-03 while driving the running demo at 1280x1024 to take screenshots. These are observations to come back and fix; none has been fixed yet, and none is a judgement on priority.
 Each item says where it was seen and what was expected. "Doc" items concern the README, website and wiki themselves. Add to the end; do not renumber.
 
@@ -119,3 +121,11 @@ Builds use an isolated read-only clone of DDN at the vendored revision `a0a26c62
 **Website (updated 2026-12-03):** `index.html` (with click-to-enlarge pictures), `whats-in-alpha-400.html` and `who-is-it-for.html`. The dated figures (419 changes in the 30 days to 3 December 2026, on 29 of those days, 139 in the last week) come from `git log` on `master` and must be refreshed with the screenshots. There are **no download links because there is no installer**; the pages say so.
 
 **Still open:** the product still says "Alpha 0.325" while the documents say Alpha 400 (owner: documents only); the frontend build is blocked by DDN's changes (finding 77), so the screen-mesh naming fix is unbuilt; nothing is committed since `78bcef0d2`, and nothing is published to `gh-pages` or the GitHub wiki.
+
+## Documentation review, 3 December 2026
+
+87. **Public naming decided (owner, 2026-12-03):** the public name is **Alpha 0.4**; "Alpha 400" and "the 400 release" are in-house names only. README, wiki, website and the manual pages were changed to say Alpha 0.4 and to say that it is **in preparation, not released**. The website page `whats-in-alpha-400.html` was renamed `whats-in-alpha-0-4.html` (the old address now redirects). The program itself still says `0.325-alpha` (sign-in page, About, `web/version.py`).
+88. **Documentation freshness report added:** `docs/DOCUMENTATION_STATUS.md`, written by `tools/doc_freshness.py`, lists every document with its last Git change, its age in days, and whether it carries a "Documentation last reviewed" line. On 3 December 2026 it listed 385 documents. The pages reviewed that day carry the line; 114 ScratchRobin specification pages in `docs/en_US` have **not** been reviewed for Alpha 0.4 (they are engine and design specifications with their own dates), 97 are inherited pgAdmin reference pages over a year old, and 119 are pgAdmin release history.
+89. **Corrected claims:** the ERD "Live Database Catalog" import had been described as checked against all six engines; it has been run through the interface only for PostgreSQL and SQLite (the other readers have tests). The ERD designer gets surface fixes only until the other modules are finished, then is tested against every supported database. Wiki and website "charts are clipped" notes now say charts do not yet fill their cards (funnel smallest). `release_notes.rst` no longer says "0.1.0-dev".
+90. **Screenshots retaken 2026-12-03 (drawer names and palette):** 15-17, 19, 21-26, 30, 31, 41, 43, 45 and 18 (command palette, now opened inside Analytics). **Still showing earlier panel titles and to be retaken:** 27 and 50 (cube designer), 28 and 51 (screen mesh designer), 37, 38 (lineage, quality: drawer still "Project Explorer"), 42 and 44 (Analytics new datasource, edit menu). 31 and any other open saved model still show "Project Explorer" in the left drawer because a saved design opens in the shared Project Explorer tab; per the module rule the drawer should say "Design Navigator" there (owner direction 2026-12-03), not yet done.
+

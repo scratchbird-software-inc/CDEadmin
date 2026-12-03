@@ -34,3 +34,6 @@ SQL history, saved dashboards and test-data recipes are kept. Query results are 
 - [Working with different databases](Engine-Workflows)
 - [Troubleshooting](Troubleshooting) (for example "No connection selected")
 - [Developer notes on the SQL dialects](https://github.com/scratchbird-software-inc/CDEadmin/blob/master/docs/en_US/native_dialect_tooling.rst)
+
+---
+*Documentation last reviewed: 3 December 2026, for Alpha 0.4 (in preparation, not yet released).*

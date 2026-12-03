@@ -18,7 +18,7 @@ Robin does not squeeze every database into one lowest-common-denominator shape. 
 
 ## The databases
 
-**Six databases are supported in this release.** They are the six we took all the way to the level of support we demand, which is why they are the ones we are releasing now. They are in the table below. This is still an alpha, so "supported" means a database has reached the level we are aiming for. It is not a promise that it will work for you.
+**Alpha 0.4 supports six databases.** They are the six we took all the way to the level of support we demand, which is why they are the ones we are releasing first. They are in the table below. This is still an alpha, so "supported" means a database has reached the level we are aiming for. It is not a promise that it will work for you.
 
 | Database | What is different about it |
 | :--- | :--- |
@@ -55,7 +55,7 @@ Backup, restore and changes to a table's structure use reviewed steps that name 
 
 ## Drawing a database
 
-You can read a registered database's tables into an entity-relationship diagram: right-click the database, choose **Database workspace**, then **Design from this database…**. This has been checked against Firebird, PostgreSQL, MySQL, MariaDB, SQLite and DuckDB.
+You can read a registered database's tables into an entity-relationship diagram: right-click the database, choose **Database workspace**, then **Design from this database…**. The reader exists for all six supported databases, but so far it has been run through the interface only for PostgreSQL and SQLite. The ERD designer is getting surface fixes only for the moment; it will be tested against every supported database when we return to it, so expect rough edges.
 
 ![A diagram read from a database](images/31-erd-frappe-books.png)
 
@@ -65,3 +65,6 @@ You can read a registered database's tables into an entity-relationship diagram:
 - [Dashboards and monitoring](Dashboards-and-Monitoring)
 - [SQL history and saved work](SQL-History-and-Saved-Work)
 - [Troubleshooting](Troubleshooting)
+
+---
+*Documentation last reviewed: 3 December 2026, for Alpha 0.4 (in preparation, not yet released).*

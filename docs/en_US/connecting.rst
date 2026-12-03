@@ -4,6 +4,13 @@
 Connecting to an engine
 *******************************
 
+.. note::
+
+   Documentation last reviewed: 3 December 2026, for Alpha 0.4 (in preparation, not
+   yet released). Names and release status were checked on that date; the
+   technical detail was not re-verified. See ``docs/DOCUMENTATION_STATUS.md``.
+
+
 CDEadmin connections are provider-owned. There is no global PostgreSQL-style
 server form and no assumption that a server has a default database.
 

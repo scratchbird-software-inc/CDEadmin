@@ -45,7 +45,7 @@ Open a job and scroll to **Dashboards**; the selected dashboard appears below th
 
 ![A dashboard in full screen](images/17-analytics-dashboard.png)
 
-> **Known problem in this build:** the charts are drawn small and are clipped inside their cards. See [the findings list](https://github.com/scratchbird-software-inc/CDEadmin/blob/master/docs/ALPHA400_FINDINGS.md).
+> **Known problem in this build (3 December 2026):** charts do not yet fill their cards. Bar, line and pie charts are much closer than they were, but the funnel and a few other kinds are still drawn small inside a large card. See [the findings list](https://github.com/scratchbird-software-inc/CDEadmin/blob/master/docs/ALPHA400_FINDINGS.md).
 
 ## Sharing and delivery
 
@@ -88,3 +88,6 @@ All of these are in the **Share & Deliver** menu:
 If you used the earlier Questions & Dashboards or Library tools, **Convert earlier designs** copies them into a job. ![Convert earlier BI designs](images/26-analytics-convert.png)
 
 Press **Check** first: it shows exactly what would be copied and what could not be carried over, and changes nothing. Press **Convert** only when you are happy.
+
+---
+*Documentation last reviewed: 3 December 2026, for Alpha 0.4 (in preparation, not yet released).*

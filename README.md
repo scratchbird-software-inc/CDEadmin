@@ -2,11 +2,13 @@
 
 **One window for many databases.** ScratchRobin (we call it **Robin**) lets you look at, query, design and monitor the data in many different database systems from a single application, without losing what makes each one different.
 
-*Alpha 400 · open source · PostgreSQL Licence · by ScratchBird Software Inc.*
+*Alpha 0.4 (in preparation) · open source · PostgreSQL Licence · by ScratchBird Software Inc.*
+
+**Documentation last reviewed: 3 December 2026.** Alpha 0.4 is not released yet. This page describes the development build as it stood on that date; if today is much later, expect it to be out of date. The [documentation status page](docs/DOCUMENTATION_STATUS.md) lists how old every document is.
 
 ![ScratchRobin showing a database's tables and a live query result](docs/screenshots/10-sql-editor.png)
 
-> **This is an alpha.** Alpha 400 is the first build we are making available to everyone. It is for people to play with, review and give feedback on. **It promises nothing and is not for production use.** Use disposable databases while you evaluate it, and tell us what you find, and read [What works today](#what-works-today).
+> **This will be an alpha.** Alpha 0.4 will be the first build we make available to everyone. It is for people to play with, review and give feedback on. **It promises nothing and is not for production use.** Use disposable databases while you evaluate it, and tell us what you find, and read [What works today](#what-works-today).
 
 ---
 
@@ -34,7 +36,7 @@ More pictures and walk-throughs are on the **[wiki tour](wiki/A-tour-of-ScratchR
 
 ## Which databases does it work with?
 
-**Six databases are supported in this release:** PostgreSQL, MySQL, MariaDB, Firebird (server and embedded), SQLite and DuckDB. These are the six we took all the way to the level of support we demand, which is why they are the ones we are releasing now. Each keeps its own commands, objects and rules: Robin does not force them into one lowest-common-denominator shape.
+**Alpha 0.4 supports six databases:** PostgreSQL, MySQL, MariaDB, Firebird (server and embedded), SQLite and DuckDB. These are the six we took all the way to the level of support we demand, which is why they are the ones we are releasing first. Each keeps its own commands, objects and rules: Robin does not force them into one lowest-common-denominator shape.
 
 **The other 18 follow one at a time.** We work on a single database until it passes the same tests and meets the same requirements as the first six, release its support, and then start the next. Until a database has had its turn it is not part of the supported set. The ones coming are listed below.
 
@@ -53,8 +55,11 @@ Robin is built for **ScratchBird**, our own database, and works with it through 
 
 ## What works today
 
-Alpha means unfinished. Here is the honest state:
+Alpha means unfinished, and this release is still being finished. Here is the honest state as of **3 December 2026**:
 
+- **The Analytics module is being finished now.** Jobs, data sources, displays, dashboards, a library with sharing, and alerts, e-mailed reports, embeds, a dashboard server and AI drafting (all switched off by default) are built. Still to do: the Monitor and settings screens, the cube explorer and cube data source, and retiring the older BI screens once the owner has accepted the conversion report.
+- **The other modules are finished next, before the Alpha 0.4 release gate:** the Data & Engine Manager (the Data Navigator and SQL Editor), Design & Planning (diagrams, ERD, DDN), Data Developer (import and export, schema comparison, screen mesh designer, CDC, replication) and the rest of the [module map](docs/MODULE_MAP.md). Project Manager, Reporting and Health Reporter are planned and do not have specifications yet.
+- **The ERD designer gets only surface fixes for now.** It will be tested against all supported databases when we return to it; until then, treat what the pictures show as a sample, not a promise. Reading a live catalog into a diagram has been run through the interface for PostgreSQL and SQLite only.
 - **Six databases are supported:** PostgreSQL, MySQL, MariaDB, Firebird, SQLite and DuckDB. The other 18 will be released one at a time, each when it meets the same tests and requirements. The [status table](docs/en_US/implementation_status.rst) says exactly what has been checked for each.
 - **Some screens are rough.** We keep a list of what we know is not right yet in [docs/ALPHA400_FINDINGS.md](docs/ALPHA400_FINDINGS.md). Please add to it.
 - **Nothing sends your data anywhere by itself.** Alerts, e-mailed reports, embedded dashboards, a dashboard server and AI drafting all exist but are **switched off** until a person with the right access turns each one on.

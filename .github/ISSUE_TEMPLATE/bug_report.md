@@ -36,7 +36,7 @@ If applicable, add screenshots to help explain your problem.
 
 **Desktop (please complete the following information):**
  - OS: [e.g. Windows 10, OSX monterey]
- - CDEadmin version/commit: [e.g. 0.1.0-dev / full commit ID]
+ - CDEadmin version/commit: [e.g. Alpha 0.4 (0.325-alpha) / full commit ID]
  - Engine and exact server version: [e.g. Firebird 5.0.4]
  - Provider/driver version:
  - Mode: [e.g Desktop or Server]
