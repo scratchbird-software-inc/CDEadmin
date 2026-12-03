@@ -1,0 +1,135 @@
+# User dashboard
+
+**Status: draft for owner review, 3 December 2026.** Not yet approved. Nothing here is built except the empty
+"User Dashboard" page that the shell shows today ("Select an application from the Side Menu..."). PostgreSQL Licence.
+
+*Documentation last reviewed: 3 December 2026, for Alpha 0.4 (in preparation, not yet released). This is a new specification, written that day.*
+
+## 1. What it is
+
+The user dashboard is the page Robin opens on and the page it rests on. It has three jobs, and one tile set serves all of them.
+
+| Use (owner, 2026-12-03) | What the dashboard is | What it must be good at |
+| --- | --- | --- |
+| **(a) Periodic tool**, started and stopped when needed | A launchpad | What needs my attention since I was last here; recent work; quick starts |
+| **(b) Resident application**, minimised or locked, running for weeks | A locked wallboard that grows to cover the whole application area and hides everything else; a password unlocks it | Calm, readable at a distance, cheap to run, tells me when something breaks |
+| **(c) Linked to a master**, one of many Robin instances across a company | The same dashboard with a wider scope: this instance, and what the master serves | Showing the organisation's databases and machines without making a local Robin depend on the master |
+
+Rules that already exist and apply here (from `AGENTS.md`): dashboards are **display-only**; layout and binding edits happen only in the separate dashboard designer,
+opened from an authorised menu item; collectors run on their own connections, **independent of viewers and user sessions**; collector access is not viewer
+authorisation; a measure that cannot be taken says so and is **never shown as zero**; credentials never appear in a design.
+
+## 2. Owner decisions, 2026-12-03
+
+1. **What a locked dashboard shows by default:** a **default standard dashboard** that the user can configure and customise. There is no separate "locked view": the locked dashboard is the user's dashboard, with a per-tile setting for what stays visible while locked (section 5).
+2. **Monitoring continues while locked.** Collectors keep running and alerts keep firing when the application is locked or minimised.
+3. **The master is a separate product:** effectively a headless, or limited-interface, Robin with an expanded API. Robin is a client of it, never the other way round, and a local Robin works fully without one.
+4. **Tray and notification alerts are in scope for Alpha 0.4.** Examples given: the Data & Engine Manager reporting that a connection has dropped; the monitoring module reporting that a process has failed on a machine being monitored.
+
+## 3. Modes
+
+| Mode | Shown when | Behaviour |
+| --- | --- | --- |
+| **Open** | The user signs in, or chooses "User Dashboard" | A page in the shell among the other tabs; every control available that the user's permissions allow |
+| **Resting** | The user chooses "Rest on dashboard", or the idle timeout expires | The dashboard covers the entire application area (side menu, drawers, tab bar and menus are hidden). Tiles keep refreshing. Nothing can be edited |
+| **Locked** | The user locks the session, or the lock timeout expires | As Resting, and a password is needed to leave it. Tiles show only what their locked setting allows. Collectors and alert delivery continue |
+| **Minimised** | The window is minimised | The tray or taskbar item shows the worst current status colour and an unread count; refresh slows to the minimised rate; alerts still raise notifications |
+
+Leaving Resting or Locked returns to the tabs the user had open. After a crash or a restart Robin comes back **Locked** on the dashboard, not to an empty window.
+
+## 4. The tile contract
+
+Every tile declares the following, so a tile can serve all modes and both scopes.
+
+| Field | Meaning |
+| --- | --- |
+| `scope` | `local` (this Robin) or `master` (served by the master). A tile may offer both and let the user choose |
+| `source` | The existing store or service the tile reads. A tile never runs a query against a user database on its own initiative; live checks of databases happen only through collectors the user has enabled |
+| `locked` | What shows while locked: `full`, `status` (a status colour and a count, no names or values) or `hidden`. The standard dashboard sets a default per tile; the user can change it per tile |
+| `freshness` | Every tile shows "as of <time>". If its source is unreachable it says so and keeps showing the last value marked stale; it does not show zero |
+| `permission` | The permission needed to see it; a tile the user may not see is absent, not blank |
+| `cost` | A refresh interval for Open, a slower one for Resting and Locked, the slowest for Minimised |
+| `attention` | Whether the tile can raise an attention item (section 6), and at what severity |
+| `action` | Where a click goes (the connection, job, alert or module the tile is about). Opening a tile while locked first needs the password |
+
+## 5. The default standard dashboard
+
+Proposed tiles for the owner to accept, cut or reorder. "Source today" is what I believe exists and **must be checked before build**; "needs" is new work.
+
+| Tile | Shows | `locked` (proposed) | Source today | Needs |
+| --- | --- | --- | --- | --- |
+| **Session** | Signed-in user, time signed in, last sign-in, lock state | `hidden` | Session service, shell lock state | A stored last-sign-in time per user |
+| **Connections** | Defined connections; connected now; failed or needing verification; by database type | `status` | Endpoint registrations and verification state | A live "connected" count that is independent of an open tree |
+| **Needs attention** | Alerts that fired, dropped connections, failed runs, approvals waiting for me, unread notifications | `status` | Analytics alerts and subscriptions (off by default), shell notifications | One attention feed that every module writes to (section 6) |
+| **Running now** | Running or just-finished refreshes, ETL and CDC runs, quality checks; state and duration | `status` | Analytics job runs; ETL, CDC and quality runs in their own stores | A common run-state summary read model |
+| **Database health** | One status tile per monitored connection with the engine's own headline measure; links to that database's own dashboard | `status` | Existing per-engine dashboards and collectors | Persistent history (today the trend history is in memory only) |
+| **Machines and processes** | Hosts and processes being monitored and which have failed | `status` | Nothing yet | The Health Reporter module and its collectors |
+| **My work** | Recent SQL, recent jobs, diagrams and projects; uncommitted project changes | `hidden` | SQL history, project store, job library | None known |
+| **Change in flight** | Open schema-comparison or diagram plans awaiting review | `hidden` | Schema Comparison sessions | A list of open plans |
+| **Quick starts** | New query, new job, connect, open last project | not shown | Commands exist | None |
+| **Organisation** (only with a master) | Fleet status, machines, shared alerts, as served by the master | `status` | Nothing yet | The master (section 7) |
+
+A user can add Analytics dashboards and charts as tiles, because those are displays. A user can remove tiles, move them, and set each tile's `locked`
+value. The standard dashboard is a normal dashboard design: it is edited in the dashboard designer, kept in the user's store, and can be reset to the default.
+
+## 6. Attention and tray alerts (in scope for Alpha 0.4)
+
+One **attention feed** receives items from every module. An item has: source module, severity (`info`, `warning`, `critical`), a one-line plain-language message,
+the object it is about, the time, whether it has been seen, whether it has been acknowledged, and where to go.
+
+Examples the owner gave, as the first two producers:
+
+* **Data & Engine Manager:** "Connection *Orders (PostgreSQL)* dropped." Cleared when the connection is re-established, with the clear shown in the feed.
+* **Monitoring (Health Reporter):** "Process *nightly-backup* failed on *db-host-3*." Needs the monitoring module; until it exists the example cannot be produced.
+
+Delivery:
+
+* The **tray or taskbar item** shows the worst unacknowledged severity as a colour and the unread count, in every mode.
+* A **desktop notification** is raised for `warning` and `critical` items while minimised or locked, with a quiet-hours setting and a per-source mute. While locked, the notification text follows the tile's `locked` setting (`status` shows "Robin: a connection dropped", not its name).
+* Items are **not removed** by being seen; acknowledging is a separate act and is recorded.
+* The mechanism differs on Linux, Windows and macOS. Linux is built and checked here; the platform teams must supply and qualify the others.
+
+## 7. The master
+
+Per owner decision 3 the master is a **separate product**, not a mode of Robin. This specification covers only what Robin needs from it.
+
+* **Robin is the client.** It registers with a master by an explicit user or administrator action, with a named identity for the instance. Nothing about a local Robin requires a master, and a master that is unreachable only makes the `master` tiles stale.
+* **Policy comes down, data goes up.** The master may set which connections and machines a Robin monitors, thresholds, who may unlock, and the locked defaults. Robin sends status and alert data the user's permissions and the master's policy allow, never credentials, queries or result data.
+* **One alert, not two.** An alert raised locally and centrally is one item with a shared identity, and acknowledgements are synchronised.
+* **Identity** is the organisation's, not a second password store: single sign-on where the master offers it, and the instance identity is revocable by the master.
+* The **expanded API** the master offers is the master product's to specify. Robin should list what it needs from it here, and the master team then answers: registration, policy fetch, status and alert push, acknowledgement, and the organisation views (fleet, machines, shared alerts). Dashboard clients across the organisation are served by the master, using the display-only viewer rules in `docs/BI_JOB_MODEL.md`.
+* **Machines.** Monitoring machines and processes belongs to the Health Reporter module (`docs/MODULE_MAP.md`), which has no specification yet. The Organisation scope depends on it.
+
+## 8. Security
+
+* **Locked means locked.** Leaving Resting or Locked needs the password. Locking does not discard work in progress; a tab with unsaved changes is kept, not closed.
+* Collectors keep their own connections while locked (owner decision 2). That means credentials needed for monitoring stay available to the collector process while the user interface is locked. The user sets which connections are monitored while locked; none are monitored while locked unless the user has enabled monitoring for them. The collector identity is never shown on the dashboard.
+* A locked dashboard never shows a value its tile marks `hidden`, in the window, the tray tooltip or a notification.
+* The dashboard never offers an administrative action. Actions open the relevant module, after unlocking.
+* No tile sends data anywhere by itself. Alerts, e-mail and the dashboard server remain separately switched, as already specified.
+* Row, column and domain security still waits for SBsql (`AGENTS.md`, 2026-12-02): no application-level stand-in here either.
+
+## 9. Resident-use requirements
+
+* **Cost.** Refresh intervals drop in Resting, Locked and Minimised; the dashboard stops redrawing when the window is hidden. A budget (processor and memory over seven days) is to be set and tested before the release gate.
+* **History.** Trend history must survive a restart. It is in memory today; the permanent store is the ScratchBird history work, which is on hold. Until then a resident Robin loses trends at every restart, and the dashboard says so.
+* **Long running.** A week of continuous running without growth in memory is a release-gate test.
+* **Restart.** Come back Locked on the dashboard (section 3).
+
+## 10. Open decisions
+
+1. The **default `locked` value for each tile** in section 5 is my proposal; the owner decides.
+2. **Idle and lock timeouts:** defaults, and whether an administrator or master can set a maximum.
+3. **While locked, which connections may be monitored:** all enabled, or only those the user marked.
+4. **Quiet hours and mute** defaults for notifications.
+5. **Master registration** flow and what an unregistered Robin shows in the Organisation tile.
+6. **Which tiles are in Alpha 0.4.** The tiles with no source today (Machines and processes, Organisation, persistent trends) depend on work outside the user dashboard.
+
+## 11. Phases
+
+1. **Frame:** the dashboard as a mode (Open, Resting, Locked, Minimised), the tile contract, the standard dashboard with Session, Connections, My work, Quick starts, and the designer edit path.
+2. **Attention:** the attention feed, the tray or taskbar item and desktop notifications, with the connection-dropped producer; Needs attention and Running now tiles.
+3. **Health:** Database health tiles on the existing collectors; persistent trends when the store exists.
+4. **Machines and the master:** Machines and processes with the Health Reporter; Organisation tiles and master registration when the master's API is specified.
+
+Each phase is reviewed by the owner before the next starts.

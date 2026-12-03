@@ -33,3 +33,9 @@ page is the one place that says what each contains and where the edges are. Post
 Design system only; descriptors, not code branches; every mutating dialog has a plan or SQL tab; capability governs availability;
 credentials never in content; the Data Navigator's tree, toolbar and tabbed-icon-bar patterns are shared; 15 interface locales and
 the colour modes switch without a restart.
+
+## User dashboard (owner direction, 2026-12-03)
+
+The user dashboard is shared by every module: it is the page Robin opens on and rests on (locked, minimised or covering the whole
+application area), and modules feed it tiles and attention items. Its specification is `docs/USER_DASHBOARD.md` (draft for owner review).
+A master coordinator for many Robin instances is a separate product; Robin is its client (section 7 of that document).
