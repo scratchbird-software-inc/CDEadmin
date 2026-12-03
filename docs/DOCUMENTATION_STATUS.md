@@ -12,34 +12,34 @@ A document is **reviewed** when it carries a line such as "Documentation last re
 
 | Document | Last changed | Days since change | Last reviewed |
 | :--- | :--- | ---: | :--- |
-| `SECURITY.md` | 2026-09-03 | 91 | 3 Dec 2026 |
-| `CONTRIBUTING.md` | 2026-10-09 | 55 | 3 Dec 2026 |
 | `README.md` | 2026-12-03 | 0 | 3 Dec 2026 |
+| `CONTRIBUTING.md` | 2026-12-03 | 0 | 3 Dec 2026 |
+| `SECURITY.md` | 2026-12-03 | 0 | 3 Dec 2026 |
 
 ## Wiki
 
 | Document | Last changed | Days since change | Last reviewed |
 | :--- | :--- | ---: | :--- |
 | `wiki/README.md` | 2026-10-14 | 50 | **not reviewed** |
-| `wiki/Development-and-Qualification.md` | 2026-10-28 | 36 | 3 Dec 2026 |
-| `wiki/Getting-Started.md` | 2026-12-02 | 1 | 3 Dec 2026 |
-| `wiki/Glossary.md` | 2026-12-02 | 1 | 3 Dec 2026 |
-| `wiki/Troubleshooting.md` | 2026-12-02 | 1 | 3 Dec 2026 |
 | `wiki/_Sidebar.md` | 2026-12-02 | 1 | **not reviewed** |
 | `wiki/A-tour-of-ScratchRobin.md` | 2026-12-03 | 0 | 3 Dec 2026 |
 | `wiki/Analytics.md` | 2026-12-03 | 0 | 3 Dec 2026 |
 | `wiki/Dashboards-and-Monitoring.md` | 2026-12-03 | 0 | 3 Dec 2026 |
+| `wiki/Development-and-Qualification.md` | 2026-12-03 | 0 | 3 Dec 2026 |
 | `wiki/Engine-Workflows.md` | 2026-12-03 | 0 | 3 Dec 2026 |
+| `wiki/Getting-Started.md` | 2026-12-03 | 0 | 3 Dec 2026 |
+| `wiki/Glossary.md` | 2026-12-03 | 0 | 3 Dec 2026 |
 | `wiki/Home.md` | 2026-12-03 | 0 | 3 Dec 2026 |
 | `wiki/SQL-History-and-Saved-Work.md` | 2026-12-03 | 0 | 3 Dec 2026 |
 | `wiki/Schema-Review.md` | 2026-12-03 | 0 | 3 Dec 2026 |
+| `wiki/Troubleshooting.md` | 2026-12-03 | 0 | 3 Dec 2026 |
 
 ## Website
 
 | Document | Last changed | Days since change | Last reviewed |
 | :--- | :--- | ---: | :--- |
-| `website/whats-in-alpha-0-4.html` | not in Git |  | 3 Dec 2026 |
 | `website/index.html` | 2026-12-03 | 0 | 3 Dec 2026 |
+| `website/whats-in-alpha-0-4.html` | 2026-12-03 | 0 | 3 Dec 2026 |
 | `website/whats-in-alpha-400.html` | 2026-12-03 | 0 | **not reviewed** |
 | `website/who-is-it-for.html` | 2026-12-03 | 0 | 3 Dec 2026 |
 
@@ -59,7 +59,6 @@ A document is **reviewed** when it carries a line such as "Documentation last re
 | `docs/how-to/postgresql-sequences-and-identities.md` | 2026-11-25 | 8 | **not reviewed** |
 | `docs/how-to/sequences-generators-and-identities-overview.md` | 2026-11-25 | 8 | **not reviewed** |
 | `docs/how-to/visual-builder-cte-and-window-queries.md` | 2026-11-25 | 8 | **not reviewed** |
-| `docs/DEVELOPER_SETUP.md` | 2026-12-01 | 2 | 3 Dec 2026 |
 | `docs/ANALYTICS_CONVERSION_REPORT.md` | 2026-12-02 | 1 | **not reviewed** |
 | `docs/ANALYTICS_MODULE.md` | 2026-12-02 | 1 | **not reviewed** |
 | `docs/BI_JOB_MODEL.md` | 2026-12-02 | 1 | **not reviewed** |
@@ -67,6 +66,7 @@ A document is **reviewed** when it carries a line such as "Documentation last re
 | `docs/DDN_LAYOUT_REFERENCE_NOTES.md` | 2026-12-02 | 1 | 3 Dec 2026 |
 | `docs/MODULE_MAP.md` | 2026-12-02 | 1 | **not reviewed** |
 | `docs/ALPHA400_FINDINGS.md` | 2026-12-03 | 0 | 3 Dec 2026 |
+| `docs/DEVELOPER_SETUP.md` | 2026-12-03 | 0 | 3 Dec 2026 |
 
 ## Manual pages (docs/en_US/)
 Pages not yet reviewed, by kind: 114 ScratchRobin specification; 97 inherited pgAdmin reference; 119 pgAdmin release history. "Inherited pgAdmin reference" pages are over a year old and describe pgAdmin, not ScratchRobin; "pgAdmin release history" pages are kept for provenance.
@@ -74,7 +74,6 @@ Pages not yet reviewed, by kind: 114 ScratchRobin specification; 97 inherited pg
 
 | Document | Last changed | Days since change | Last reviewed |
 | :--- | :--- | ---: | :--- |
-| `docs/en_US/implementation_status_history.rst` | not in Git |  | 3 Dec 2026 |
 | `docs/en_US/code_snippets.rst` *(inherited pgAdmin reference)* | 2016-06-07 | 3831 | **not reviewed** |
 | `docs/en_US/backup_and_restore.rst` *(inherited pgAdmin reference)* | 2019-03-08 | 2827 | **not reviewed** |
 | `docs/en_US/pgagent.rst` *(inherited pgAdmin reference)* | 2019-03-08 | 2827 | **not reviewed** |
@@ -309,11 +308,6 @@ Pages not yet reviewed, by kind: 114 ScratchRobin specification; 97 inherited pg
 | `docs/en_US/licence.rst` *(ScratchRobin specification)* | 2026-09-03 | 91 | **not reviewed** |
 | `docs/en_US/submitting_pull_requests.rst` *(ScratchRobin specification)* | 2026-09-03 | 91 | **not reviewed** |
 | `docs/en_US/report_delivery.rst` *(ScratchRobin specification)* | 2026-09-04 | 90 | **not reviewed** |
-| `docs/en_US/cdeadmin_hard_fork.rst` | 2026-09-10 | 84 | 3 Dec 2026 |
-| `docs/en_US/connecting.rst` | 2026-09-10 | 84 | 3 Dec 2026 |
-| `docs/en_US/deployment.rst` | 2026-09-10 | 84 | 3 Dec 2026 |
-| `docs/en_US/getting_started.rst` | 2026-09-10 | 84 | 3 Dec 2026 |
-| `docs/en_US/project_governance.rst` | 2026-09-10 | 84 | 3 Dec 2026 |
 | `docs/en_US/server_dialog.rst` *(ScratchRobin specification)* | 2026-09-10 | 84 | **not reviewed** |
 | `docs/en_US/tree_control.rst` *(ScratchRobin specification)* | 2026-09-10 | 84 | **not reviewed** |
 | `docs/en_US/login.rst` *(ScratchRobin specification)* | 2026-09-13 | 81 | **not reviewed** |
@@ -362,7 +356,6 @@ Pages not yet reviewed, by kind: 114 ScratchRobin specification; 97 inherited pg
 | `docs/en_US/mysql_router_hosts.rst` *(ScratchRobin specification)* | 2026-10-24 | 40 | **not reviewed** |
 | `docs/en_US/mysql_driver_development.rst` *(ScratchRobin specification)* | 2026-10-25 | 39 | **not reviewed** |
 | `docs/en_US/mysql_physical_backups.rst` *(ScratchRobin specification)* | 2026-10-25 | 39 | **not reviewed** |
-| `docs/en_US/six_engine_remaining_work.rst` | 2026-10-25 | 39 | 3 Dec 2026 |
 | `docs/en_US/mysql_functional_completion.rst` *(ScratchRobin specification)* | 2026-10-26 | 38 | **not reviewed** |
 | `docs/en_US/bi_alerts.rst` *(ScratchRobin specification)* | 2026-10-28 | 36 | **not reviewed** |
 | `docs/en_US/bi_dashboard_ui.rst` *(ScratchRobin specification)* | 2026-10-28 | 36 | **not reviewed** |
@@ -371,7 +364,6 @@ Pages not yet reviewed, by kind: 114 ScratchRobin specification; 97 inherited pg
 | `docs/en_US/bi_query_builder_ui.rst` *(ScratchRobin specification)* | 2026-10-28 | 36 | **not reviewed** |
 | `docs/en_US/bi_ui_mysql_handoff.rst` *(ScratchRobin specification)* | 2026-10-28 | 36 | **not reviewed** |
 | `docs/en_US/code_overview.rst` *(ScratchRobin specification)* | 2026-10-28 | 36 | **not reviewed** |
-| `docs/en_US/six_engine_completion.rst` | 2026-10-29 | 35 | 3 Dec 2026 |
 | `docs/en_US/sqlite_driver_development.rst` *(ScratchRobin specification)* | 2026-10-29 | 35 | **not reviewed** |
 | `docs/en_US/sqlite_functional_completion.rst` *(ScratchRobin specification)* | 2026-10-29 | 35 | **not reviewed** |
 | `docs/en_US/postgresql_wire_parity.rst` *(ScratchRobin specification)* | 2026-11-01 | 32 | **not reviewed** |
@@ -381,7 +373,6 @@ Pages not yet reviewed, by kind: 114 ScratchRobin specification; 97 inherited pg
 | `docs/en_US/user_interface.rst` *(ScratchRobin specification)* | 2026-11-05 | 28 | **not reviewed** |
 | `docs/en_US/compact_forms.rst` *(ScratchRobin specification)* | 2026-11-06 | 27 | **not reviewed** |
 | `docs/en_US/editgrid.rst` *(ScratchRobin specification)* | 2026-11-06 | 27 | **not reviewed** |
-| `docs/en_US/release_notes.rst` *(ScratchRobin specification)* | 2026-11-06 | 27 | **not reviewed** |
 | `docs/en_US/toolbar.rst` *(ScratchRobin specification)* | 2026-11-06 | 27 | **not reviewed** |
 | `docs/en_US/viewdata_filter.rst` *(ScratchRobin specification)* | 2026-11-06 | 27 | **not reviewed** |
 | `docs/en_US/erd_tool.rst` *(ScratchRobin specification)* | 2026-11-07 | 26 | **not reviewed** |
@@ -394,14 +385,11 @@ Pages not yet reviewed, by kind: 114 ScratchRobin specification; 97 inherited pg
 | `docs/en_US/bi_models_view.rst` *(ScratchRobin specification)* | 2026-11-11 | 22 | **not reviewed** |
 | `docs/en_US/ddn_adopted_runtime.rst` *(ScratchRobin specification)* | 2026-11-11 | 22 | **not reviewed** |
 | `docs/en_US/menu_bar.rst` *(ScratchRobin specification)* | 2026-11-11 | 22 | **not reviewed** |
-| `docs/en_US/implementation_status.rst` | 2026-11-12 | 21 | 3 Dec 2026 |
 | `docs/en_US/project_shell_behaviour.rst` *(ScratchRobin specification)* | 2026-11-12 | 21 | **not reviewed** |
 | `docs/en_US/ui_server_editor_retirement.rst` *(ScratchRobin specification)* | 2026-11-12 | 21 | **not reviewed** |
 | `docs/en_US/descriptor_gate_repairs.rst` *(ScratchRobin specification)* | 2026-11-14 | 19 | **not reviewed** |
 | `docs/en_US/native_packaging_and_driver_packs.rst` *(ScratchRobin specification)* | 2026-11-14 | 19 | **not reviewed** |
 | `docs/en_US/firebird_functional_completion.rst` *(ScratchRobin specification)* | 2026-11-16 | 17 | **not reviewed** |
-| `docs/en_US/workspace_handoff_status.rst` | 2026-11-17 | 16 | 3 Dec 2026 |
-| `docs/en_US/data_navigator_outstanding_work.rst` | 2026-11-19 | 14 | 3 Dec 2026 |
 | `docs/en_US/data_navigator_surfaces.rst` *(ScratchRobin specification)* | 2026-11-23 | 10 | **not reviewed** |
 | `docs/en_US/ui_unified_design.rst` *(ScratchRobin specification)* | 2026-11-27 | 6 | **not reviewed** |
 | `docs/en_US/firebird_driver_development.rst` *(ScratchRobin specification)* | 2026-11-28 | 5 | **not reviewed** |
@@ -415,7 +403,19 @@ Pages not yet reviewed, by kind: 114 ScratchRobin specification; 97 inherited pg
 | `docs/en_US/python_runtime_policy.rst` *(ScratchRobin specification)* | 2026-11-30 | 3 | **not reviewed** |
 | `docs/en_US/bi_saved_questions.rst` *(ScratchRobin specification)* | 2026-12-02 | 1 | **not reviewed** |
 | `docs/en_US/bi_ui_specification.rst` *(ScratchRobin specification)* | 2026-12-02 | 1 | **not reviewed** |
-| `docs/en_US/index.rst` | 2026-12-02 | 1 | 3 Dec 2026 |
-| `docs/en_US/robin_master_plan.rst` | 2026-12-02 | 1 | 3 Dec 2026 |
 | `docs/en_US/sql_builder.rst` *(ScratchRobin specification)* | 2026-12-02 | 1 | **not reviewed** |
-| `docs/en_US/ui_unification_status.rst` | 2026-12-02 | 1 | 3 Dec 2026 |
+| `docs/en_US/cdeadmin_hard_fork.rst` | 2026-12-03 | 0 | 3 Dec 2026 |
+| `docs/en_US/connecting.rst` | 2026-12-03 | 0 | 3 Dec 2026 |
+| `docs/en_US/data_navigator_outstanding_work.rst` | 2026-12-03 | 0 | 3 Dec 2026 |
+| `docs/en_US/deployment.rst` | 2026-12-03 | 0 | 3 Dec 2026 |
+| `docs/en_US/getting_started.rst` | 2026-12-03 | 0 | 3 Dec 2026 |
+| `docs/en_US/implementation_status.rst` | 2026-12-03 | 0 | 3 Dec 2026 |
+| `docs/en_US/implementation_status_history.rst` | 2026-12-03 | 0 | 3 Dec 2026 |
+| `docs/en_US/index.rst` | 2026-12-03 | 0 | 3 Dec 2026 |
+| `docs/en_US/project_governance.rst` | 2026-12-03 | 0 | 3 Dec 2026 |
+| `docs/en_US/release_notes.rst` *(ScratchRobin specification)* | 2026-12-03 | 0 | **not reviewed** |
+| `docs/en_US/robin_master_plan.rst` | 2026-12-03 | 0 | 3 Dec 2026 |
+| `docs/en_US/six_engine_completion.rst` | 2026-12-03 | 0 | 3 Dec 2026 |
+| `docs/en_US/six_engine_remaining_work.rst` | 2026-12-03 | 0 | 3 Dec 2026 |
+| `docs/en_US/ui_unification_status.rst` | 2026-12-03 | 0 | 3 Dec 2026 |
+| `docs/en_US/workspace_handoff_status.rst` | 2026-12-03 | 0 | 3 Dec 2026 |
