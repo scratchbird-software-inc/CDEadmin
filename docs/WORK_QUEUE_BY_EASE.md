@@ -1,6 +1,6 @@
 # Outstanding work, ordered by ease
 
-**Status: working list, 3 December 2026. Order proposed by Claude; not yet approved by the owner.**
+**Status: working list, 3 December 2026. Order proposed by Claude; not yet approved by the owner. Items 1 to 5 done on 3 December 2026.**
 
 *Documentation last reviewed: 3 December 2026, for Alpha 0.4 (in preparation, not yet released). New document, written that day.*
 
@@ -14,11 +14,11 @@
 
 | # | Item | What it produces | Needs from the owner |
 | --- | --- | --- | --- |
-| 1 | **One gap register.** Collect every "gap found" from the seven screen documents and the parity screens into one list with the proposed default for each | `docs/SPEC_GAP_REGISTER.md` | Nothing to start |
-| 2 | **Outward-effect switch register (F13).** Every feature that sends or listens, off by default: notifications, e-mail, commands, passive listener, endpoint, Git remotes, tracker writes, attachment sharing | One table, one owner module each | Nothing to start |
-| 3 | **Permission register (F11).** Every new permission named across the specifications, with a proposed name, who holds it by default and what it guards | One table | A review of the default roles |
-| 4 | **"Verify" checklist (Wave 0).** Every row marked verify, with how to check it (a query, a test, a file to read) | One checklist | Nothing to start |
-| 5 | **Status vocabulary.** The one list of status words and glyphs (UP, DOWN, UNREACHABLE, OK, WARNING, CRITICAL, UNKNOWN, STALE, FLAPPING, downtime, acknowledged, not checked, not reported) used by every module | A section in `docs/UI_PATTERNS.md` | Confirmation of the wording |
+| 1 (**done**: `docs/SPEC_GAP_REGISTER.md`) | **One gap register.** Collect every "gap found" from the seven screen documents and the parity screens into one list with the proposed default for each | `docs/SPEC_GAP_REGISTER.md` | Nothing to start |
+| 2 (**done**: `docs/OUTWARD_EFFECT_REGISTER.md`) | **Outward-effect switch register (F13).** Every feature that sends or listens, off by default: notifications, e-mail, commands, passive listener, endpoint, Git remotes, tracker writes, attachment sharing | One table, one owner module each | Nothing to start |
+| 3 (**done**: `docs/PERMISSION_REGISTER.md`) | **Permission register (F11).** Every new permission named across the specifications, with a proposed name, who holds it by default and what it guards | One table | A review of the default roles |
+| 4 (**done**: `docs/VERIFY_CHECKLIST.md`) | **"Verify" checklist (Wave 0).** Every row marked verify, with how to check it (a query, a test, a file to read) | One checklist | Nothing to start |
+| 5 (**done**: `docs/UI_PATTERNS.md section 8a`) | **Status vocabulary.** The one list of status words and glyphs (UP, DOWN, UNREACHABLE, OK, WARNING, CRITICAL, UNKNOWN, STALE, FLAPPING, downtime, acknowledged, not checked, not reported) used by every module | A section in `docs/UI_PATTERNS.md` | Confirmation of the wording |
 | 6 | **Small definitions with obvious defaults,** asked in batches of four as in the screen reviews: Project Manager (release, milestone, maintenance window, on-call rotation, starter statuses), Health Reporter ("unhandled", command permissions), Reporting (sign-off details, recipient fields), Data Developer (snapshot per engine, retention), Data & Engine Manager (registration fields per engine) | Specification rows | Your answers |
 
 ## Tier 2: small, self-contained code with tests

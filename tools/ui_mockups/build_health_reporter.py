@@ -61,8 +61,8 @@ MENUS = ['Monitor', 'Configure', 'Control', 'Reports', 'View', 'Applications', '
 M = Module('health_reporter', 'Health Reporter', menus=MENUS, dock=4, instance='Health Reporter #1', left_title='Monitor Navigator')
 
 # ---------- small helpers ----------------------------------------------------------------------------------------
-STATE = {'OK': ('ok', '✓'), 'UP': ('ok', '✓'), 'WARNING': ('warn', '!'), 'CRITICAL': ('bad', '✕'), 'DOWN': ('bad', '✕'),
-         'UNKNOWN': ('unk', '?'), 'UNREACHABLE': ('warn', '▲'), 'NOT CHECKED': ('unk', '…'), 'FLAPPING': ('warn', '≈'),
+STATE = {'OK': ('ok', '✓'), 'UP': ('ok', '✓'), 'WARNING': ('warn', '▲'), 'CRITICAL': ('bad', '✕'), 'DOWN': ('bad', '✕'),
+         'UNKNOWN': ('unk', '?'), 'UNREACHABLE': ('warn', '◇'), 'NOT CHECKED': ('unk', '…'), 'FLAPPING': ('warn', '≈'),
          'DOWNTIME': ('dt', '‖'), 'ACKNOWLEDGED': ('dt', '✔')}
 
 
@@ -150,7 +150,7 @@ def drawer_head(view):
 def nav(sel=None):
     nodes = [(0, 'open', 'Acme · 1 critical', 'folder', 218), (1, 'open', 'Retail · 1', 'folder', 142), (2, 'open', 'Toronto POP · 1', 'folder', 80),
              (3, 'open', 'Rack R12 · 1', 'folder', 18), (4, 'open', 'db-host-3 · 1', 'server', 6),
-             (5, 'leaf', 'nightly-backup ✕', 'db', ''), (5, 'leaf', 'Disk /data !', 'db', ''), (5, 'leaf', 'PostgreSQL ✓', 'db', ''),
+             (5, 'leaf', 'nightly-backup ✕', 'db', ''), (5, 'leaf', 'Disk /data ▲', 'db', ''), (5, 'leaf', 'PostgreSQL ✓', 'db', ''),
              (5, 'leaf', 'Replication lag ✓', 'db', ''), (5, 'leaf', 'Memory ✓', 'db', ''), (5, 'leaf', 'CPU load ✓', 'db', ''),
              (4, 'closed', 'db-host-4', 'server', 5), (3, 'closed', 'Rack R13', 'folder', 20),
              (2, 'open', 'Montreal POP · 1 flapping', 'folder', 62), (3, 'open', 'Rack M2', 'folder', 14), (4, 'closed', 'db-host-9 ≈', 'server', 5),
@@ -208,8 +208,8 @@ STAT = ('Health Reporter · {}', '218 monitored · 1 critical')
 
 # ---------- 10 Status -----------------------------------------------------------------------------------------------
 def status_work(selected=True):
-    hosts = card('Hosts · 40', sbar(39, 1) + '<div class="leg"><span>✓ <b>39</b> up</span><span>✕ <b>0</b> down</span><span>▲ <b>0</b> unreachable</span><span>≈ <b>1</b> flapping</span></div>', 'all checked')
-    svcs = card('Services · 178', sbar(173, 2, 1, 2) + '<div class="leg"><span>✓ <b>173</b> OK</span><span>! <b>2</b> warning</span><span>✕ <b>1</b> critical</span><span>? <b>2</b> unknown</span></div>', '2 not yet checked')
+    hosts = card('Hosts · 40', sbar(39, 1) + '<div class="leg"><span>✓ <b>39</b> up</span><span>✕ <b>0</b> down</span><span>◇ <b>0</b> unreachable</span><span>≈ <b>1</b> flapping</span></div>', 'all checked')
+    svcs = card('Services · 178', sbar(173, 2, 1, 2) + '<div class="leg"><span>✓ <b>173</b> OK</span><span>▲ <b>2</b> warning</span><span>✕ <b>1</b> critical</span><span>? <b>2</b> unknown</span></div>', '2 not yet checked')
     feat = card('Monitoring features', '<div class="leg"><span>Active checks <b>✓ on</b></span><span>Notifications <b>✓ on</b></span><span>Flap detection <b>✓ on</b></span></div>'
                 '<div class="leg"><span>Event handlers <b>off</b></span><span>Passive intake <b>off</b></span><span>Network outages <b>none</b></span></div>', 'engine running')
     cols = ['Status', 'Problem', 'Place', 'For', 'Try', 'Status information']
@@ -268,7 +268,7 @@ def host_detail():
         f'<span>Disk /data</span>{tstrip([("o", 91), ("w", 9)])}'
         f'<span>PostgreSQL</span>{tstrip([("o", 100)])}</div>'
         '<div class="ticks" style="margin-left:120px"><span>09:21 yesterday</span><span>21:00</span><span>03:00</span><span>09:21 now</span></div>'
-        '<div class="leg"><span>✓ OK</span><span>! warning (hatched)</span><span>✕ critical (solid red)</span><span>? unknown (grey)</span></div>'
+        '<div class="leg"><span>✓ OK</span><span>▲ warning (hatched)</span><span>✕ critical (solid red)</span><span>? unknown (grey)</span></div>'
         + f'<div class="row2" style="font-size:12px"><span>09:12 nightly-backup</span>{S("CRITICAL")}<span>· 08:20 Disk /data</span>{S("WARNING")}</div>'), 'full history in Reports')
     com = card('Comments · 2', gridx(['When', 'Who', 'Comment'], [90, 70, 0], [['08:02', 'J. Okafor', 'Disk /data: purge job runs tonight at 01:00'],
                                                                       ['yesterday', 'A. Chen', 'Rack R12 PDU swap planned for Friday']]) +
@@ -734,7 +734,7 @@ def group_views():
     th = ''.join(f'<th>{e(s)}</th>' for s in svcs)
     body = ''.join('<tr><td><b>' + h + '</b></td>' + ''.join('<td style="text-align:center">' + (gl(v) if v else '<span style="color:var(--muted)">—</span>') + '</td>' for v in vs) + '</tr>' for h, vs in mat)
     grid = card('Grid · Database hosts × services', f'<div style="overflow:auto"><table class="grid tight"><thead><tr><th>Host</th>{th}</tr></thead><tbody>{body}</tbody></table></div>'
-                '<div class="leg" style="padding:6px 10px"><span>✓ OK or up</span><span>! warning</span><span>✕ critical</span><span>? not yet checked</span><span>— service not on this host</span></div>', 'click a cell to open the service · groups are not places: drill by place in the drawer', np=True)
+                '<div class="leg" style="padding:6px 10px"><span>✓ OK or up</span><span>▲ warning</span><span>✕ critical</span><span>? not yet checked</span><span>— service not on this host</span></div>', 'click a cell to open the service · groups are not places: drill by place in the drawer', np=True)
     return pad(opts, ov, summ, grid, gap=7)
 
 
@@ -928,7 +928,7 @@ def trends_hist():
         f'{lab("web-07")}{tstrip([("o", 85), ("o", 10), ("o", 5)])}'
         f'{lab("bk-nas-1 (new)")}{tstrip([("u", 100)])}</div>'
         f'<div style="margin-left:160px">{ticks}</div>'
-        '<div class="leg"><span>✓ OK or up</span><span>! warning (hatched)</span><span>✕ critical (solid red)</span><span>? unknown or not yet checked (grey)</span></div>'
+        '<div class="leg"><span>✓ OK or up</span><span>▲ warning (hatched)</span><span>✕ critical (solid red)</span><span>? unknown or not yet checked (grey)</span></div>'
         f'<div class="row2" style="font-size:12px"><span>Hover a bar for the time and the output. Selected:</span>{S("CRITICAL")}<span>nightly-backup, 30 Nov 03:14 to 30 Nov 07:02 (hard)</span></div>'), 'HR-NAG-REP-02')
     # histogram: alerts per day, stacked
     days = ['26 Nov', '27 Nov', '28 Nov', '29 Nov', '30 Nov', '1 Dec', '2 Dec', '3 Dec']
@@ -946,7 +946,7 @@ def trends_hist():
         if w + c:
             s += f'<text stroke="none" x="{x+19}" y="{126-hw-hc}" text-anchor="middle" font-size="10" font-weight="700" fill="var(--fg)">{w+c}</text>'
     hist = card('Histogram of alerts · per day', canvas(s, w=620, h=152, height=170)
-                + '<div class="leg"><span>! warning alerts (amber, lower)</span><span>✕ critical alerts (red, on top)</span><span>Total 17 alerts in 7 days · busiest day <b>30 Nov</b> (4) · busiest host <b>db-host-3</b> (6)</span></div>'
+                + '<div class="leg"><span>▲ warning alerts (amber, lower)</span><span>✕ critical alerts (red, on top)</span><span>Total 17 alerts in 7 days · busiest day <b>30 Nov</b> (4) · busiest host <b>db-host-3</b> (6)</span></div>'
                 + toolbar(chips('Per day', 'Per hour of day', 'Per weekday', on=0), '<span class="chip">Count: services and hosts</span>', '<span class="chip">Add soft states</span>'), 'HR-NAG-REP-03')
     return pad(tabs, rep_chips(), tr, hist, '<div class="callout">Both are Analytics displays over the monitoring history: the same options as the availability report, kept as chips; edit or schedule them in Analytics.</div>', gap=7)
 
@@ -960,7 +960,7 @@ M.screen('28-reports-trends-histogram', 'Reports: trends and histogram', 'Report
 
 def alerts_notices():
     tabs = itabs(REPTABS, 3)
-    summ = card('Alert summary · last 7 days', '<div class="leg" style="font-size:13px"><span><b>17</b> alerts</span><span>! <b>11</b> warning</span><span>✕ <b>6</b> critical</span><span>▲ <b>0</b> unreachable</span></div>'
+    summ = card('Alert summary · last 7 days', '<div class="leg" style="font-size:13px"><span><b>17</b> alerts</span><span>▲ <b>11</b> warning</span><span>✕ <b>6</b> critical</span><span>◇ <b>0</b> unreachable</span></div>'
                 + gridx(['Top problem', 'Alerts', 'Latest'], [0, 60, 130], [[tx('db-host-3 · nightly-backup', 280, True), '6', 'today 09:12'], [tx('db-host-3 · Disk /data', 280, True), '4', 'today 08:20'], [tx('db-host-9 · host', 280, True), '3', 'today 03:14']], num=(1,)),
                 'HR-NAG-REP-04', np=False)
     al = card('Alert history', gridx(['Time', 'Status', 'Object', 'Type', 'What'], [86, 108, 0, 52, 150], [

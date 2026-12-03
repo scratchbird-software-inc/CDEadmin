@@ -1,0 +1,77 @@
+# Permission register (foundation F11)
+
+**Status: working register, 3 December 2026. Existing keys are quoted from the specifications and code; every key marked *proposed* is a Claude proposal that the owner has not approved.**
+
+*Documentation last reviewed: 3 December 2026, for Alpha 0.4 (in preparation, not yet released). New document, written that day from the specifications named in each row.*
+
+**What this is.** One list of every permission the specifications name or imply, so the "one permission review" in the work order (F11) has something to review. A permission here guards one action. The *default holder* column is a proposal for the standard roles; Robin 0.4 is single-user (PM-D6), so the one user holds every permission and the defaults matter when shared use arrives, and in the master.
+
+**Naming rule (proposed).** Keep every existing key unchanged (`bi.*`, `report.*`, `administer`, `secret_read`). New keys follow `<module>.<object>.<action>`, lower case, for example `hr.command.define`. Never rename an existing key to fit the rule.
+
+## Roles used in the defaults
+
+*Owner* (the person who owns the item), *Editor*, *Viewer*, *Administrator* (turns on outward effects; the key `administer`), *Approver* (named on a sign-off). These follow the Analytics levels view < edit < manage (AN-SHR-01) and the asset roles owner, viewer, editor (PM-AST-12).
+
+## Register
+
+| Key | State | Guards | Default holder (proposed) | Source |
+| --- | --- | --- | --- | --- |
+| `administer` | Existing (code) | Administrative actions and outward-effect switches | Administrator | `security/` code; F13 |
+| `secret_read` | Existing (code) | Reading a stored secret | Nobody by default; only a named service | `security/models.py` |
+| `bi.view` | Existing | Open Analytics items | Viewer | AN-SHR-08 |
+| `bi.question.create` | Existing | Create displays and queries | Editor | AN-SHR-08 |
+| `bi.question.native` | Existing | Write native SQL in a query | Editor | AN-SHR-08 |
+| `bi.dashboard.design` | Existing | Design dashboards | Editor | AN-SHR-08 |
+| `bi.model.edit` | Existing | Edit models | Editor | AN-SHR-08 |
+| `bi.item.accept` | Existing | Approve a job (APPROVED) | Approver | AN-SHR-08 |
+| `bi.deliver.manage` | Existing | Manage alerts and subscriptions | Administrator | AN-SHR-08 |
+| `bi.publish.manage` | Existing | Manage embeds and publication | Administrator | AN-SHR-08 |
+| `bi.admin` | Existing | Analytics administration | Administrator | AN-SHR-08 |
+| `report.template.edit` | Existing (named in spec) | Design or change a report template | Editor | RP-D8 |
+| `report.send` | Existing (named in spec) | Send a report | Owner of the report, when delivery is on | RP-D8 |
+| `report.signoff` | Existing (named in spec) | Approve a report when named | Approver | RP-D8 |
+| `report.template.approve` | Proposed | Approve a template (WIP to APPROVED) | Approver | Reporting gap: no permission to approve a *template* |
+| `report.recipients.approve` | Proposed | Approve a recipient domain | Administrator | RP-D7, RP-D12 |
+| `hr.command.define` | Named, key proposed | Define or change a monitoring command | Administrator | HR-D9 ("a specific permission to define commands") |
+| `hr.command.approve` | Proposed | Approve a changed command version for event handlers | Administrator | HR-D18 |
+| `hr.command.run_once` | Proposed | "Run once" on a command | Administrator | HR-D17 |
+| `hr.execution.enable` | Proposed | Turn command execution on (OE-01) | Administrator | HR-D9 |
+| `hr.control.acknowledge` | Proposed | Acknowledge a problem | Editor | HR gap: control permissions not specified |
+| `hr.control.downtime` | Proposed | Schedule or cancel downtime | Editor | same |
+| `hr.control.check_now` | Proposed | Force a check | Editor | same |
+| `hr.control.switches` | Proposed | Global and per-object enable or disable | Administrator | HR-NAG-CTL-04 |
+| `hr.config.edit` | Proposed | Edit hosts, services, groups, contacts, time periods | Editor | HR Configure |
+| `hr.passive.administer` | Proposed | Turn the passive listener on; create and rotate sender tokens | Administrator | HR-D14 |
+| `hr.config.import` | Proposed | Import or export a Nagios configuration | Administrator | HR-NAG-IMP |
+| `pm.asset.view`, `pm.asset.edit` | Proposed, per asset type | See or change assets of a type | Viewer, Owner | PM-AST-12 |
+| `pm.item.edit` | Proposed | Change work items and milestones | Editor | PM-WI |
+| `pm.incident.edit` | Proposed | Start, change and close incidents | Editor | PM-INC |
+| `pm.tracker.connect` | Proposed | Hold a tracker credential and connect | Administrator | F11 "tracker credentials" |
+| `pm.journal.view` | Proposed | View the activity journal | Owner (own entries); Administrator (all) | F11 "view journal"; PM section 8 |
+| `pm.accessreview.signoff` | Proposed | Sign off an access review | Approver | PM-D18 |
+| `dm.session.view` | Proposed | See sessions and blocking chains | Editor | DM-ADM-01 |
+| `dm.session.end` | Proposed | End a session or cancel a query | Administrator | DM-ADM-02 |
+| `dm.dashboard.edit` | Proposed | Open the dashboard editor from the context menu | Editor | DEM decision 14 |
+| `dm.backup.run`, `dm.restore.run` | Proposed | Backup and restore operations | Administrator | DM-OPS-01 |
+| Per-action provider permissions | Existing (code) | Each native action is checked before dispatch; the names live in the engine descriptors and must not be renamed | by role | DM-SEC-04 |
+| `dd.git.remote` | Proposed | Hold a Git remote credential; push and pull | Administrator | DD-GIT-07 |
+| `dd.deploy.production` | Proposed | Deploy to a production target | Administrator | DD-D13 |
+| `dd.pipeline.run` | Proposed | Schedule or run ETL, CDC and replication | Editor | DD-ETL, DD-CDC |
+| `cube.edit` | Proposed | Design a cube | Editor | CUBES |
+| `cube.accept` | Proposed | Accept a cube (becomes the active cube) | "Flexible, follows the security setup" | CUBES section 2 (not defined) |
+| `cube.endpoint.administer` | Proposed | Turn on and configure the query endpoint (OE-15) | Administrator | CB-END |
+| `attachment.attach`, `attachment.remove` | Proposed, separable | Attach to, or remove from, an item | Follows the item's permission | AT-11 |
+| `attachment.sensitive.view` | Proposed | See sensitive attachments | Owner; Administrator | AT-10 |
+| `ud.tile.<tile>` | Not defined | See a dashboard tile (a tile the user may not see is absent) | Each tile names its own | UD tile contract |
+| `ud.master.register` | Proposed | Register this Robin with a master | Administrator | UD section 7 |
+| `outward.enable.<id>` | Proposed | Switch on an outward effect from the register | Administrator | `docs/OUTWARD_EFFECT_REGISTER.md` |
+
+## Gaps found while compiling
+
+1. **Control permissions for Health Reporter** (acknowledge, downtime, forced check, global switches) are not specified; only *define commands* is named (HR-D9).
+2. **No permission to approve a report template**; only `report.signoff` for reports exists.
+3. **Who may accept a cube** is "flexible" in the specification; a key and a default are needed.
+4. **Dashboard tiles have no named permissions** (UD gap): the tile contract has a `permission` field but no values.
+5. **Two systems today:** Analytics has object levels and `bi.*` keys; the project library has project roles; the engine side checks per-action provider permissions. The work order calls for one permission review; the Analytics decision AD-3 already says one model for Analytics.
+6. **Single-user release:** every key is held by the one user; the register defaults describe shared use and the master, which is later (PM-D6).
+7. **Outward switches need a key** so that a user without it cannot turn one on (`outward.enable.<id>`, proposed); today they are said to need an administrator.

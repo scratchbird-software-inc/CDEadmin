@@ -86,6 +86,54 @@ The right drawer shows the selected item's properties, history or inspector; on 
 6. Home and every surface work at 1024 pixels wide and scale to smaller windows.
 7. Tests can open any surface from fixture data, and the mockup is the visual reference.
 
+## 8a. Status vocabulary (3 December 2026; the warning glyph is confirmed by the owner, the rest is proposed)
+
+Quality rule 5 says colour is never the only signal. This section is the one list of status marks every module uses, so the same state looks and reads the same in the tree, a list, a tile, a report and a notification. A mark is **a glyph and a word, with a colour as a third cue**. The glyph is the same in every language; the word is localised (rule 3); the colour is a theme token.
+
+### Health and operation states
+
+| State | Word | Glyph | Colour | Means | Used by |
+| --- | --- | --- | --- | --- | --- |
+| Good | OK, UP | ✓ | ok | Checked recently and fine | Every module |
+| Warning | WARNING | ▲ (**confirmed by the owner, 3 December 2026**) | warn | Needs attention, not yet failing | Every module |
+| Failed | CRITICAL (a check), DOWN (a host) | ✕ | bad | Failing now | Every module |
+| Unknown | UNKNOWN | ? | unknown (grey) | Robin does not know; **never shown as good** | Every module |
+| Not checked | NOT CHECKED | … | unknown | New or never run | Health Reporter, Data & Engine Manager |
+| Stale | STALE (with "not heard since <time>") | ? (dashed outline) | unknown | A result that should have arrived did not; counts as unknown time (HR-D20) | Health Reporter |
+| Checks off | CHECKS OFF | ? | unknown | Checking is switched off for this object; counts as unknown time (HR-D21) | Health Reporter |
+| Flapping | FLAPPING | ≈ | warn | Changing state too often; counts as a warning in roll-ups (HR decision 12) | Health Reporter |
+| Unreachable | UNREACHABLE | ◇ (provisional; applied in the Health Reporter mockups so it does not clash with ▲) | warn | A parent is down, so this cannot be reached | Health Reporter |
+| In downtime | DOWNTIME | ‖ | neutral | Planned maintenance | Health Reporter |
+| Acknowledged | ACKNOWLEDGED | to be settled (conflict 2) | neutral | A person has taken it | Health Reporter |
+| Idle or not applicable | (the reason in words, for example "not available for SQLite") | ○ | dim | The engine or object does not offer it | Data & Engine Manager, Data Developer |
+| Planned | PLANNED | ○ (dashed) | dim | Not offered yet; shown so people see what is coming | Engine list, notations |
+| Not reported | NOT REPORTED | ○ | dim | The engine does not report this measure | Data & Engine Manager |
+
+### Rules that go with the table
+
+1. **Unknown is never green.** Anything Robin cannot confirm (no backup recorded, a restore never tested, a stale check, a link not checked, an outcome not known) is UNKNOWN or NOT CHECKED, and in a report it is **unknown time**, not good time and not bad time.
+2. **A roll-up shows the worst state below it** with counts ("1 critical of 240"). Unknown is worse than good and better than failed unless a setting says otherwise.
+3. **A glyph never stands alone:** a list row or tile carries the word too. In a narrow space the word may move to the hover text, but never the glyph's meaning.
+4. **Diagrams** use shape plus word in place of the glyph where text is small (DP-D14): circle with tick, triangle, octagon with cross, hollow question mark, dashed clock.
+5. **Colour tokens** only (ok, warn, bad, unknown, neutral, dim); no module chooses its own colours, so the dark theme and the colour schemes work.
+
+### Other state sets (words only, not part of the health set)
+
+| Set | States | Where |
+| --- | --- | --- |
+| **Document status** | WIP, DRAFT, PENDING, APPROVED (stored as DDN Draft, In-progress, In-review, Accepted); DEPRECATED lives in the project, not the file | Analytics jobs, report templates, cubes, designs |
+| **A run or operation** | QUEUED, RUNNING, DONE, FAILED, **OUTCOME UNKNOWN** (never retried automatically: DD-D17, RP-D15) | Pipelines, deploy steps, sends, backups |
+| **A send** | SENT, BLOCKED (with the reason), FAILED, OUTCOME UNKNOWN | Reporting delivery log |
+| **A switch** | ON, OFF, DISABLED (with the reason it cannot be turned on) | Outward effects (`docs/OUTWARD_EFFECT_REGISTER.md`) |
+| **A connection** | CONNECTED, DROPPED (reconnecting), NEEDS VERIFICATION, NOT CONNECTED | Data & Engine Manager |
+
+### Conflicts between the approved mockups, to settle
+
+1. **The warning glyph. Settled (owner, 3 December 2026): ▲ for warning everywhere.** The Health Reporter mockups were changed to match (warning ▲); UNREACHABLE moved to ◇ so the two do not clash. Still to confirm: ◇ for unreachable.
+2. **Acknowledged looks like OK.** The Health Reporter screens use ✔ for acknowledged, which is too close to ✓ for OK. Proposed: a distinct glyph (for example ☑ or a speech-bubble mark).
+3. **Home and tile dots are colour-only.** The approved Home mockups mark list rows with a coloured dot and the meaning is in the text. Real implementation must add the glyph and word, as in the working screens.
+4. **Run and send states** are listed above from the screens; the full set for ETL runs (QUEUED, RUNNING and so on) is not yet in a specification (gap in `docs/UI_DATA_DEVELOPER_SCREENS.md`).
+
 ## 9. How the designs are made
 
 `tools/ui_mockups/build_all.py` writes the mockups from small descriptions, using the shell's chrome (`chrome.css`, `chrome.js`) and the Home pieces (`home.css`, `lib.py`). Each mockup is labelled as fixture data and kept in `docs/en_US/design_assets/<module>/`. A module's design document lists its surfaces with the spec table of section 6 and links its mockups.
