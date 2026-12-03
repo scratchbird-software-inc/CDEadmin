@@ -733,16 +733,18 @@ def s_cube_accept():
 
 s_erd(); s_compare(); s_diagram(); s_landscape(); s_rack(); s_whiteboard(); s_mindmap(); s_document(); s_dictionary(); s_cube_model(); s_cube_usage(); s_cube_accept()
 
+M.status = "approved by the owner, 3 December 2026 (decisions 1 to 8 answered)"
 M.notes = """
-## Decisions for the owner
+## Decisions (owner answers, 3 December 2026)
 
-1. **Twelve screens, not eleven.** The rack view and the three cube screens are separate so each stays readable. Merge the rack view into Landscape (as a Systems / Rack switch only) if fewer files are wanted.
-2. **Notation choice lives in the right drawer for diagrams, and in the work-area bar for the model designer.** Chen and UML class are shown as "planned, not offered" per DP-D9; confirm that listing them greyed is acceptable.
-3. **Compare is its own surface tab ("Compare")** rather than a dialog, because it holds a grid, a plan and a warning. Applying is never here: the button hands the plan to Data Developer's native-operation review.
-4. **Cube accept is disabled until the database changes are reviewed.** The specification says accept does not run them; confirm that accept should be blocked rather than allowed with a warning.
-5. **Status in diagrams uses shape plus word** (circle tick, triangle, octagon cross, hollow question mark, dashed clock) so colour is never the only signal.
-6. **Where-used and "Describe once"** are shown as one checkbox in the dictionary editor: one description applied to every column of the same domain. Confirm "domain" is the right grouping (same column name and type across tables, or an explicit shared domain element).
-7. **Surface tab names:** Models, Compare, Diagrams, Landscape, Whiteboard, Mind maps, Documents, Cubes. The approved Home shows "Models" as the only surface tab; with eight surfaces the TiB tab for a surface changes with the opened item (3 to 4 tabs rule kept).
+1. **The rack view stays a separate screen** from Landscape (twelve screens). **Decided.**
+2. **Chen and UML class are shown greyed** as "planned, not offered" (DP-D9). **Decided.**
+3. **Compare is its own surface tab,** never a dialog; applying hands the plan to the native-operation review. **Decided.**
+4. **Cube Accept is blocked** until the database changes are reviewed. **Decided.**
+5. **Diagram status uses shape plus word** so colour is never the only signal. **Decided.**
+6. **"Describe once" uses an explicit shared domain** element (for example "Email address"); suggestions are offered for columns with the same name and type. **Decided.**
+7. **Icon-bar tabs:** Home, the surface of the open item, View (3 to 4 tabs). **Decided.**
+8. **Details the mockups added that the specifications did not name** (whiteboard pen and sticky note, the `[[landscape:...]]` link syntax, the drift actions *Ignore* and *Keep as planned*) are **kept and recorded as proposed requirements**; the whiteboard items need the DDN team's confirmation. **Decided.**
 
 ## Gaps found in the specification
 

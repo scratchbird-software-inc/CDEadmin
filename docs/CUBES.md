@@ -29,7 +29,7 @@ Semi-additive measures were deferred in the first release and are not in the lis
 
 1. A cube's design is **DDN** (profile `cube.dimensional@1`, with the usage matrix as `matrix.relations@1` and the aggregation grid as `table.records@1`). It is kept in the design store and in Git; the **semantic-model store** holds the runtime cube.
 2. **Versions use save points** (Draft, In progress, In review, Accepted). **Accepted means applied:** accepting makes the version the active cube in the store. Earlier save points change nothing in use. **Drafts are invisible** to Analytics.
-3. Who may accept follows the security setup and is flexible.
+3. Who may accept follows the security setup and is flexible. **A cube cannot be accepted until its database changes have been reviewed** (owner, 2026-12-03; `docs/DESIGN_PLANNING.md` DP-D13).
 4. **Database changes** (for example materialised aggregates) are highlighted as changes and executed only through the native-operation review.
 5. **Leaving an accepted version** is the user's choice: roll back to an earlier accepted version, or start a new draft with a minor version bump.
 6. **No concurrent editing:** changes accepted by someone else are detected on save or accept, and the draft takes them in through a DDN diff.

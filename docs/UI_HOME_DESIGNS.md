@@ -38,7 +38,7 @@ Each mockup is an HTML file (open it in a browser; the Light / Dark button switc
 4. **Drawers:** the Health Reporter tree opens to problems first; the Reporting library and Data Developer board are shown with their filters and groups. Do these read well?
 5. **User dashboard:** is the locked variant what you expect, and should *Resting* look different from *Open* (full width, larger figures)?
 
-## Working screens (draft for owner review, 3 December 2026)
+## Working screens (approved by the owner for all six modules, 3 December 2026)
 
 Every module now has its main working screens, one folder per module, so a whole module can be reviewed at once. Open **`docs/en_US/design_assets/modules.html`** for all of them (Home first, then the working screens). Each module's generated specification table, owner decisions and gaps found in the specification are in:
 
@@ -47,6 +47,6 @@ Every module now has its main working screens, one folder per module, so a whole
 * `docs/UI_HEALTH_REPORTER_SCREENS.md` (11 screens; **approved by the owner 3 December 2026**, decisions recorded in `docs/HEALTH_REPORTER.md` section 11b, attachments added as HR-ATT, shared capability in `docs/ATTACHMENTS.md`)
 * `docs/UI_REPORTING_SCREENS.md` (10 screens; **approved by the owner 3 December 2026**, decisions RP-D9 to RP-D16 in `docs/REPORTING.md` section 11b)
 * `docs/UI_DATA_DEVELOPER_SCREENS.md` (10 screens; **approved by the owner 3 December 2026**, decisions DD-D11 to DD-D18 in `docs/DATA_DEVELOPER.md` section 13b)
-* `docs/UI_DESIGN_PLANNING_SCREENS.md` (12 screens, including the cube designer)
+* `docs/UI_DESIGN_PLANNING_SCREENS.md` (12 screens, including the cube designer; **approved by the owner 3 December 2026**, decisions DP-D10 to DP-D16 in `docs/DESIGN_PLANNING.md` section 9b)
 * `docs/UI_USER_DASHBOARD_SCREENS.md` (2 screens: customise and add tile; **approved 3 December 2026**)
 * Analytics: its 32 earlier screens plus the Home, in `design_assets/analytics/index.html`.

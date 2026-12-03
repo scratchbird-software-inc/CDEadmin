@@ -189,6 +189,26 @@ Owner, 2026-12-03: **all of the items this module needs are in DDN currently.** 
 6. **Maximum diagram size:** a stated node limit before tiling, fixed in phase 1 by measurement.
 7. **Documents in Git:** in the project's repository by default, with an exclude option per document.
 
+## 9b. Decisions from the screen review, 3 December 2026
+
+Owner answers on the working screens (`docs/UI_DESIGN_PLANNING_SCREENS.md`):
+
+* **DP-D10 The rack view is a separate screen** from the landscape (it uses `network.rack@1`).
+* **DP-D11 Notations that are not yet available** (Chen, UML class) are listed greyed as *planned, not offered* (DP-D9), never hidden.
+* **DP-D12 Compare is its own surface tab,** not a dialog. Applying never happens there: the plan goes to the native-operation review.
+* **DP-D13 A cube cannot be accepted until its database changes have been reviewed** (accept stays disabled until then; `docs/CUBES.md` section 2).
+* **DP-D14 Status on diagrams is shape plus word,** never colour alone.
+* **DP-D15 Describe once:** a description is shared through an **explicit shared domain** element (for example "Email address"); columns with the same name and type are *suggested* for the domain, never joined automatically.
+* **DP-D16 Icon-bar tabs:** Home, the surface of the open item, View (3 to 4 tabs).
+
+### Proposed requirements the mockups added (kept; to be confirmed)
+
+| ID | Requirement | Note |
+| --- | --- | --- |
+| DP-WB-P1 | A whiteboard offers a **freehand pen** and **sticky notes** beside name-only boxes and links | **Needs the DDN team to confirm** these exist in the DDN profile used; otherwise removed |
+| DP-DOC-P1 | A document links to a diagram, model, landscape or dictionary entry with a **link written in the text** (the mockup uses `[[landscape:name]]`); a broken link is shown as broken, not hidden | Syntax is a proposal |
+| DP-LAND-P1 | The drift overlay offers **Ignore** (do not show this difference again) and **Keep as planned** (drawn on purpose, not yet real) beside add and delete, each needing a person's confirmation (DP-LAND-04) | |
+
 ## 10. Implementation plan (proposed)
 
 Each phase is reviewed by the owner before the next. A phase that depends on a DDN behaviour still to be confirmed (section 6) starts when it is.
