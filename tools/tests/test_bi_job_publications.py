@@ -123,7 +123,7 @@ def test_nothing_is_available_until_the_administrator_switches_the_dashboard_ser
     pubs, service, s, u, *_ = env
     jid = job_with_board(service, u['owner'])
     pubs.config['enabled'] = False
-    assert pubs.catalog()['available'] is False and 'CDEADMIN_BI_DASHBOARD_SERVER_ENABLED' in pubs.catalog()['reason']
+    assert pubs.catalog()['available'] is False and 'Ask your administrator' in pubs.catalog()['reason'] and pubs.catalog()['admin_setting'] == 'CDEADMIN_BI_DASHBOARD_SERVER_ENABLED'
     with pytest.raises(BIJobError, match='not available'):
         pubs.create(u['owner'], jid, spec())
 

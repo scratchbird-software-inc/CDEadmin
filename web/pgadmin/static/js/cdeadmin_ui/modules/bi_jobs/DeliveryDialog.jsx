@@ -180,7 +180,7 @@ export function DeliveryDialog({open, job, client, start, onClose, onChanged}) {
     <Stack gap="standard">
       <Banner status="info">{gettext('Outward effects are off until switched on. Approving a job switches on nothing outward. Delivery is at most once; an unknown outcome is recorded, not retried.')}</Banner>
       <Box sx={row}>
-        <Button disabled={busy || !canEdit} onClick={() => { setForm(emptyDelivery('alert', job)); setView('edit'); }}>{gettext('New alert')}</Button>
+        <Button intent={items.length === 0 ? 'primary' : 'default'} disabled={busy || !canEdit} onClick={() => { setForm(emptyDelivery('alert', job)); setView('edit'); }}>{gettext('New alert')}</Button>
         <Button disabled={busy || !canEdit} onClick={() => { setForm(emptyDelivery('subscription', job)); setView('edit'); }}>{gettext('New subscription')}</Button>
         <Button disabled={busy || !current || !mine(current)} onClick={edit}>{gettext('Edit')}</Button>
         <Button disabled={busy || !current || !mine(current)} onClick={runTest}>{gettext('Test')}</Button>

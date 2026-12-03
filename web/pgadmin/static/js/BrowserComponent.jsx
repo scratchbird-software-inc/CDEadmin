@@ -3393,6 +3393,9 @@ function Layouts({browser: _browser, platform, topBarMode = 'menu'}) {
       typeof window === 'undefined' ||
       window.__scratchrobinShellSettings?.global?.ai_drafting_enabled !== false;
     return PLATFORM_MODULE_DEFINITIONS.filter((def) => {
+      // Schema Comparison is already listed as an application at the top of the
+      // Applications menu; listing it again here showed it twice.
+      if (def.slug === 'schema_compare') return false;
       if (def.aiGated && !aiEnabled) return false;
       if (def.requiredPermission && !t_actions.hasPermission(def.requiredPermission)) {
         return false;
@@ -3417,9 +3420,12 @@ function Layouts({browser: _browser, platform, topBarMode = 'menu'}) {
         defaultHint: gettext('Open %s workspace', def.label()),
         permission: def.requiredPermission || '',
         status:
-          def.aiGated &&
-          typeof window !== 'undefined' &&
-          window.__scratchrobinShellSettings?.global?.ai_drafting_enabled === false
+          // Schema Comparison is already an application in the menu; its module
+          // action stays registered but is not listed a second time.
+          def.slug === 'schema_compare' || (
+            def.aiGated &&
+            typeof window !== 'undefined' &&
+            window.__scratchrobinShellSettings?.global?.ai_drafting_enabled === false)
             ? T_ACTION_STATUS.INVISIBLE
             : T_ACTION_STATUS.ENABLED,
         target: {

@@ -120,7 +120,7 @@ export function PublicationDialog({open, job, client, onClose}) {
         <Banner status="info">{gettext('The dashboard server shows a dashboard on remote devices, display only. A publication runs as the person who publishes it and is off until a manager switches it on. A device holds a token that only narrows the view, and can be revoked at once.')}</Banner>
         {catalog && !catalog.available && <Banner status="warning">{catalog.reason || gettext('The dashboard server is not available.')}</Banner>}
         <Box sx={row}>
-          <Button disabled={busy || !canEdit || !catalog?.available || !(job?.dashboards || []).length} onClick={() => { setForm(emptyPublication(job)); setView('edit'); }}>{gettext('Publish a dashboard')}</Button>
+          <Button intent={items.length === 0 ? 'primary' : 'default'} disabled={busy || !canEdit || !catalog?.available || !(job?.dashboards || []).length} onClick={() => { setForm(emptyPublication(job)); setView('edit'); }}>{gettext('Publish a dashboard')}</Button>
           <Button disabled={busy || !current || !canEdit} onClick={() => { setForm(statePublication(detail || current)); setView('edit'); }}>{gettext('Edit')}</Button>
           <Button disabled={busy || !current || !canManage} intent={current?.status === 'enabled' ? 'default' : 'primary'}
             onClick={() => act(() => (current.status === 'enabled' ? client.publicationAction(current.id, 'disable') : client.publicationAction(current.id, 'enable')))}>

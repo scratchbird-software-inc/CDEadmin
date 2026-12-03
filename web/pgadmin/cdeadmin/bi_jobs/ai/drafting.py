@@ -106,7 +106,7 @@ class AiDraftService:
         mine = self._mine(user_id)
         items = [self._view(builtin(b['id']), built_in=True) for b in BUILTIN] + [self._view(r, built_in=False) for r in mine.values()]
         return {'enabled': self.policy.enabled, 'items': items, 'families': [{'id': f.id, 'label': f.label, 'needs_key': f.needs_key} for f in FAMILIES.values()],
-                'reason': None if self.policy.enabled else 'AI drafting is off: the administrator sets CDEADMIN_BI_AI_ENABLED.'}
+                'reason': None if self.policy.enabled else 'AI drafting is switched off on this server. Ask your administrator to turn it on.'}
 
     def save_provider(self, user_id: int, raw: Any) -> dict:
         record = validate_provider(raw)

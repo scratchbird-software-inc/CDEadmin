@@ -151,7 +151,7 @@ def test_a_good_record_takes_the_defaults_and_the_builtin_providers_are_valid_re
 
 def test_the_host_policy_is_off_by_default_allows_only_the_builtin_hosts_then_the_listed_ones_and_private_only_when_listed_so():
     record = builtin('anthropic')
-    assert HostPolicy(False).check(record)[0] is False and 'CDEADMIN_BI_AI_ENABLED' in HostPolicy(False).check(record)[1]
+    assert HostPolicy(False).check(record)[0] is False and 'Ask your administrator' in HostPolicy(False).check(record)[1]
     on = HostPolicy(True)
     assert on.check(record) == (True, None, False) and on.check(builtin('kimi'))[0] and on.check(builtin('gemini'))[0]
     custom = validate_provider({'id': 'gw', 'family': 'openai.chat@1', 'base_url': 'https://llm.corp.example/v1'})

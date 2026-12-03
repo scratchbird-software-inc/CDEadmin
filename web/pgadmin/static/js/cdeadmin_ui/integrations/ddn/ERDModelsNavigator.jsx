@@ -849,7 +849,12 @@ export function ERDModelsNavigator({
                     </Stack>
                   )}
 
-                  {importDraft.format === 'catalog' && (
+                  {importDraft.format === 'catalog' && importDraft.endpointUrl && importDraft.databaseTargetId && (
+                    <Banner status="info">
+                      {`Reading the tables, columns and keys of ${importDraft.databaseLabel || 'the selected database'} from its connection when you import. Nothing is changed in the database.`}
+                    </Banner>
+                  )}
+                  {importDraft.format === 'catalog' && !(importDraft.endpointUrl && importDraft.databaseTargetId) && (
                     <Stack gap="standard">
                       <FormGrid columns={2}>
                         <TextField

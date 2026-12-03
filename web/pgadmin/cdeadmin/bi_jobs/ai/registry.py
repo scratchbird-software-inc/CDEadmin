@@ -108,7 +108,7 @@ class HostPolicy:
     def check(self, record: Mapping) -> tuple[bool, str | None, bool]:
         """``(allowed, reason, allow_private)`` for a record's address."""
         if not self.enabled:
-            return False, 'AI drafting is off: the administrator sets CDEADMIN_BI_AI_ENABLED.', False
+            return False, 'AI drafting is switched off on this server. Ask your administrator to turn it on.', False
         scheme, host, port, _path = endpoint_of(record)
         listed = self.hosts.get(host)
         if listed is not None:

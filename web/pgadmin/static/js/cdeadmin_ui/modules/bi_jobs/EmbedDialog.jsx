@@ -118,7 +118,7 @@ export function EmbedDialog({open, job, client, onClose}) {
         <Banner status="info">{gettext('No public links: an embed is a signed, short-lived token, shown only where its allowed origins say, on a server where the administrator has switched embeds on. Each embed is off until a manager switches it on.')}</Banner>
         {catalog && !catalog.available && <Banner status="warning">{catalog.reason || gettext('Embeds are not available on this server.')}</Banner>}
         <Box sx={row}>
-          <Button disabled={busy || !canEdit || !catalog?.available} onClick={() => { setForm(emptyEmbed(job)); setView('edit'); }}>{gettext('New embed')}</Button>
+          <Button intent={items.length === 0 ? 'primary' : 'default'} disabled={busy || !canEdit || !catalog?.available} onClick={() => { setForm(emptyEmbed(job)); setView('edit'); }}>{gettext('New embed')}</Button>
           <Button disabled={busy || !current || !canEdit} onClick={() => act(async () => { setForm(stateFromEmbed(await client.embed(current.id))); setView('edit'); })}>{gettext('Edit')}</Button>
           <Button disabled={busy || !current || !canManage || current.status === 'revoked'} intent={current?.status === 'enabled' ? 'default' : 'primary'}
             onClick={() => act(() => (current.status === 'enabled' ? client.embedAction(current.id, 'disable') : client.embedAction(current.id, 'enable')))}>

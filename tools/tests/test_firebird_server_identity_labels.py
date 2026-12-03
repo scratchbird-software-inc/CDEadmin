@@ -24,3 +24,9 @@ def test_duplicate_address_registration_ids_remain_distinct():
 def test_existing_distinct_interface_labels_remain_readable():
     rows = labels([{'label': 'localhost', 'port': 5433, 'cde_profile_id': name} for name in ('ysql', 'ycql')])
     assert [item['label'] for item in rows] == ['localhost (YSQL)', 'localhost (YCQL)']
+
+
+def test_file_databases_are_told_apart_by_their_registration_name():
+    rows = labels([{'label': 'localhost', 'port': 1, 'cde_profile_id': 'firebird', '_id': str(i), 'cde_embedded_endpoint': True,
+                    'connection_profile_name': name} for i, name in ((20, 'Local SQLite Demo'), (27, 'Frappe Books (sample)'))])
+    assert [item['label'] for item in rows] == ['localhost · Local SQLite Demo (firebird)', 'localhost · Frappe Books (sample) (firebird)']

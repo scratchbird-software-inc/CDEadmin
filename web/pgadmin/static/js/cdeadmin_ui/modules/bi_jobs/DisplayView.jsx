@@ -21,7 +21,7 @@ import {DDNViewerSurface} from '../../integrations/ddn/DDNViewerSurface';
 import {DesignStoreClient} from '../../integrations/ddn/sharedDesignLibrary';
 import {downloadBundle} from './jobModel';
 
-export function DisplayView({client, jobId, display, refreshKey = 0, filters = {}, height = 360, selectedMark = '', onMark = null, onDrill = null}) {
+export function DisplayView({client, jobId, display, refreshKey = 0, filters = {}, height = 360, selectedMark = '', onMark = null, onDrill = null, compact = false}) {
   const [doc, setDoc] = useState(null);
   const [error, setError] = useState('');
   const [table, setTable] = useState(null);
@@ -63,7 +63,7 @@ export function DisplayView({client, jobId, display, refreshKey = 0, filters = {
       {doc.stale && <Banner status="warning">{gettext('The data is stale: its last refresh failed or is older than the stale limit.')}</Banner>}
       <Box sx={{height, border: '1px solid var(--sr-border-subtle)'}}>
         <DDNViewerSurface files={{'display.ddn': doc.ddn_text}} entry="display.ddn" view={doc.scene?.view_id} initialScene={doc.scene} client={designClient}
-          showViewSelector={false} canvasMinHeight={0}
+          showViewSelector={false} canvasMinHeight={0} compact={compact}
           onSelectMark={onMark && doc.category ? (m) => onMark({column: doc.category, value: m.label}) : undefined} selectedMark={selectedMark} />
       </Box>
       <Box sx={{fontSize: '0.75rem', color: 'var(--sr-text-muted)', mt: 0.5, display: 'flex', gap: 1, alignItems: 'center'}}>
@@ -98,6 +98,7 @@ DisplayView.propTypes = {
   refreshKey: PropTypes.number,
   filters: PropTypes.object,
   height: PropTypes.number,
+  compact: PropTypes.bool,
   selectedMark: PropTypes.string,
   onMark: PropTypes.func,
   onDrill: PropTypes.func,

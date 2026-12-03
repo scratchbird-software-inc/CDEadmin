@@ -176,6 +176,12 @@ def disambiguate_server_interfaces(server_nodes, profiles):
                 peers = [item for item in duplicates if item.get(
                     'cde_profile_id') == node.get('cde_profile_id')]
                 address = label
+                profile_name = str(node.get('connection_profile_name') or '').strip()
+                if len(peers) > 1 and node.get('cde_embedded_endpoint') and profile_name:
+                    # A file database has no real port, so a port and a registration
+                    # number say nothing; its own registration name does.
+                    node['label'] = f'{label} · {profile_name} ({interface_label})'
+                    continue
                 if len(peers) > 1:
                     port = node.get('port')
                     if isinstance(port, int) and not isinstance(port, bool):

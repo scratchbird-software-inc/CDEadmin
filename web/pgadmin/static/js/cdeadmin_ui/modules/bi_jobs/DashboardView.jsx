@@ -150,7 +150,7 @@ export function DashboardView({client, job, dashboard, viewKey = 0, typedFilters
           const click = c.click || shown.click || 'cross_filter';
           return (
             <Box key={c.id} sx={style}>
-              <DisplayView client={client} jobId={job.job_id} display={shown} refreshKey={viewKey + tick}
+              <DisplayView compact client={client} jobId={job.job_id} display={shown} refreshKey={viewKey + tick}
                 filters={filtersFor(shown.name, choices, inter, dashboard)} height={Math.max(120, c.h * ROW_PX * factor - 28)} selectedMark={selectedMarkFor(shown, inter)}
                 onMark={click === 'none' ? null : (m) => setInter((cur) => applyMarkClick(cur, {display: {...shown, click}, ...m}))} onDrill={onDrill} />
             </Box>

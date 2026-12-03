@@ -313,7 +313,7 @@ def test_ai_is_off_until_enabled_and_only_reaches_allowed_hosts(env):
     off = make(policy=HostPolicy(False, {CUSTOM_HOST: {}}))
     gateway(off, u['owner'], 'openai.chat@1')
     assert off.providers(u['owner'])['enabled'] is False and all(not p['available'] for p in off.providers(u['owner'])['items'])
-    with pytest.raises(BIJobError, match='CDEADMIN_BI_AI_ENABLED'):
+    with pytest.raises(BIJobError, match='Ask your administrator'):
         off.draft(u['owner'], jid, 'amount by region', 'gw', 'm1', KEY)
     unlisted = make(policy=HostPolicy(True))
     listing = {p['id']: p for p in unlisted.providers(u['owner'])['items']}

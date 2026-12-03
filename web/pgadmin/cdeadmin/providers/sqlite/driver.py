@@ -23,6 +23,21 @@ def error_identity(exc):
     }.items() if isinstance(item, (str, int))}
 
 
+def statement_error(exc):
+    """The identity of a failed statement plus SQLite's own words for it.
+
+    The editor shows ``message`` when there is one and only the bare type
+    ("OperationalError") otherwise.  The statement is the user's own, against
+    their own database, and SQLite's message names the object or column at
+    fault ("no such table: orders"), so it is bounded and shown.
+    """
+    identity = error_identity(exc)
+    message = str(exc).strip()
+    if message:
+        identity['message'] = message[:400]
+    return identity
+
+
 def uncertain_error(exc):
     code = getattr(exc, 'sqlite_errorcode', None)
     return code is None or (
@@ -159,7 +174,7 @@ class Execution:
                 buffered += 1
             self._put(self._page(columns, rows, offset, True, cursor.rowcount))
         except Exception as exc:
-            self.error = error_identity(exc)
+            self.error = statement_error(exc)
             self.uncertain = uncertain_error(exc)
         finally:
             ended = time.perf_counter()

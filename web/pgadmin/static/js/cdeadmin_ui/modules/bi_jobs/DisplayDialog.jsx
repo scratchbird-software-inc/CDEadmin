@@ -92,7 +92,8 @@ export function DisplayDialog({open, job, display, onSave, onClose, busy = false
             <TextField label={gettext('Goal label')} value={s.goalLabel} inputProps={{maxLength: 80}} onChange={(e) => set('goalLabel', e.target.value)} />
           </Box>
         )}
-        <Box sx={{display: 'flex', gap: 1, alignItems: 'flex-end'}}>
+        {/* Six number-format fields in one row left "Group dates by" three lines tall; let them wrap. */}
+        <Box sx={{display: 'flex', gap: 1, alignItems: 'flex-end', flexWrap: 'wrap', '& > *': {flex: '1 1 150px', minWidth: 140}}}>
           <Select label={gettext('Currency')} value={currencyOfPrefix(s.prefix)}
             onChange={(code) => { const c = CURRENCIES.find((x) => x.code === code); if (c) { set('prefix', c.symbol); set('decimals', c.decimals); } else set('prefix', ''); }}
             options={[{value: '', label: gettext('(none)')}, ...CURRENCIES.map((c) => ({value: c.code, label: `${c.code} ${c.symbol.trim()}`}))]}

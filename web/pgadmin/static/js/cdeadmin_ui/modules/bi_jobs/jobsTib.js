@@ -72,7 +72,11 @@ export function buildJobsTiB({pfx, state: s, handlers: h}) {
   const removeDisplay = reg('display.remove', 'tib.record_delete', gettext('Remove display'), () => h.removeDisplay(), {enabled: editable && s.hasDisplay});
 
   const aiDraft = reg('display.ai_draft', 'tib.new', gettext('Draft with AI'), () => h.draftWithAi(),
-    {enabled: canEdit && !s.frozen && s.hasDatasourceAny && !!s.aiAvailable, hint: gettext('Ask an AI provider to draft a display; you review it before anything is saved. Only column names and your request are sent.')});
+    {enabled: canEdit && !s.frozen && s.hasDatasourceAny && !!s.aiAvailable,
+      // A greyed-out item says why, not just what it would do.
+      hint: !s.aiAvailable ? gettext('AI drafting is switched off on this server. Ask your administrator to turn it on.') :
+        !s.hasDatasourceAny ? gettext('Add a data source first; the AI drafts a display from one.') :
+          gettext('Ask an AI provider to draft a display; you review it before anything is saved. Only column names and your request are sent.')});
   const newDashboard = reg('dashboard.new', 'tib.new', gettext('New dashboard'), () => h.newDashboard(),
     {enabled: editable && s.hasDisplayAny, hint: gettext('Show several displays together with filters')});
   const editDashboard = reg('dashboard.edit', 'action.edit', gettext('Edit dashboard'), () => h.editDashboard(), {enabled: editable && s.hasDashboard});

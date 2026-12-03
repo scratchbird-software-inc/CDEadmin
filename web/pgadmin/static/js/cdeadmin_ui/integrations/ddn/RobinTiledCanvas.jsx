@@ -1421,15 +1421,20 @@ export function RobinTiledCanvas({
     const cb = scene.canvas_bounds;
     const cw = Math.max(240, cb.width || 800);
     const ch = Math.max(180, cb.height || 520);
-    const vw = Math.max(320, viewportSize.width || 960);
-    const vh = Math.max(220, viewportSize.height || 620);
-    const scale = Math.min((vw - 48) / cw, (vh - 48) / ch);
+    // A host with a box of its own (a dashboard card: minHeight 0) is fitted to
+    // the size it really has, with a small margin; a full viewer keeps its
+    // default size floor, margin and minimum zoom.
+    const ownBox = minHeight === 0 && viewportSize.width > 0 && viewportSize.height > 0;
+    const vw = ownBox ? viewportSize.width : Math.max(320, viewportSize.width || 960);
+    const vh = ownBox ? viewportSize.height : Math.max(220, viewportSize.height || 620);
+    const margin = ownBox ? 12 : 48;
+    const scale = Math.min((vw - margin) / cw, (vh - margin) / ch);
     // Keep very large diagrams readable on initial open while centered nicely
-    const clampedZoom = Math.max(0.28, Math.min(1.15, scale));
+    const clampedZoom = Math.max(ownBox ? 0.05 : 0.28, Math.min(1.15, scale));
     const tx = (vw - cw * clampedZoom) / 2 - (cb.min_x || 0) * clampedZoom;
-    const ty = Math.max(18, (vh - ch * clampedZoom) / 2) - (cb.min_y || 0) * clampedZoom;
+    const ty = Math.max(ownBox ? 0 : 18, (vh - ch * clampedZoom) / 2) - (cb.min_y || 0) * clampedZoom;
     setCamera({x: tx, y: ty, zoom: clampedZoom});
-  }, [scene, viewportSize.height, viewportSize.width]);
+  }, [scene, minHeight, viewportSize.height, viewportSize.width]);
 
   // Reset overrides and auto-fit whenever a new model or view is loaded
   useEffect(() => {

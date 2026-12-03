@@ -7,6 +7,7 @@
 //
 //////////////////////////////////////////////////////////////
 
+import {takePendingDesignShortcuts} from 'sources/cdeadmin_ui/integrations/ddn/designShortcut';
 import {QUERY_INTENT_EVENT} from 'sources/cdeadmin_ui/modules/bi_jobs/queryIntent';
 import {act, render} from '@testing-library/react';
 import pgAdmin from 'sources/pgadmin';
@@ -353,10 +354,16 @@ describe('Phase 3 session continuity, context menus, and descriptor guards', () 
           'screen-mesh-designer',
         ])
       );
-      expect(erdEvents.length).toBeGreaterThanOrEqual(1);
-      expect(cubeEvents.length).toBeGreaterThanOrEqual(1);
+      // The designer shortcuts are handed to their navigators (designShortcut.js),
+      // with the clicked table's name; they no longer send an open event that
+      // names no design.
+      const posted = takePendingDesignShortcuts(['erd_from_database', 'cube_from_table', 'screen_mesh_from_table']);
+      expect(posted.map((item) => item.design_shortcut).sort()).toEqual(['cube_from_table', 'erd_from_database', 'screen_mesh_from_table']);
+      expect(posted.find((item) => item.design_shortcut === 'cube_from_table')).toEqual(expect.objectContaining({table: 'ORDERS'}));
+      expect(erdEvents).toEqual([]);
+      expect(cubeEvents).toEqual([]);
       expect(biEvents).toEqual([expect.objectContaining({kind: 'table', relation: ['main', 'orders']})]);
-      expect(meshEvents.length).toBeGreaterThanOrEqual(1);
+      expect(meshEvents).toEqual([]);
     } finally {
       window.removeEventListener('scratchrobin:open-app-surface', onSurface);
       window.removeEventListener('scratchrobin:navigator-select-tab', onTab);

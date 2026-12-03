@@ -460,3 +460,17 @@ def test_deadline_validation_is_owned_by_sqlite(tmp_path):
         errors = validate('backup', dict(draft, backup_timeout=value), {})
         codes = [error['code'] for error in errors]
         assert 'invalid_sqlite_backup_timeout' in codes
+
+
+def test_a_failed_statement_reports_sqlite_own_message():
+    """The editor showed only "OperationalError"; the message names what is wrong."""
+    import sqlite3
+    from pgadmin.cdeadmin.providers.sqlite.driver import statement_error
+    connection = sqlite3.connect(':memory:')
+    try:
+        connection.execute('SELECT * FROM missing_table')
+    except sqlite3.Error as exc:
+        error = statement_error(exc)
+    assert error['type'] == 'OperationalError'
+    assert 'no such table: missing_table' in error['message']
+    assert len(error['message']) <= 400

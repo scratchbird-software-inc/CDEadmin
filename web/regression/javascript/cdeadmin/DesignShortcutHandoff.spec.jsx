@@ -54,6 +54,20 @@ describe('design shortcut hand-off', () => {
   });
 });
 
+describe('catalog import from a known database', () => {
+  it('names the database and does not ask for an endpoint id or a file path', async () => {
+    postDesignShortcut({design_shortcut: 'erd_from_database', endpointId: 27, providerId: 'firebird',
+      endpointLabel: 'localhost', databaseLabel: 'cdeadmin_demo.fdb', endpointUrl: '/endpoint/27', database_target_id: 'db-1'});
+    const projectClient = {listProjects: jest.fn(async () => [{project_id: 'models', name: 'Models', access: 'owner'}]), createProject: jest.fn()};
+    const Nav = withTheme(ERDModelsNavigator);
+    render(<Nav projectClient={projectClient} designClient={{listDesigns: jest.fn(async () => [])}} onOpenModel={jest.fn()} />);
+    const dialog = await screen.findByRole('dialog', {name: /Import SQL DDL, DBML or Live Catalog/});
+    expect(within(dialog).getByText(/cdeadmin_demo\.fdb/)).toBeInTheDocument();
+    expect(within(dialog).queryByLabelText(/Registered Endpoint ID/)).not.toBeInTheDocument();
+    expect(within(dialog).queryByLabelText(/Local Database File Path/)).not.toBeInTheDocument();
+  });
+});
+
 describe('live catalog model read', () => {
   const {readCatalogModel} = require('sources/cdeadmin_ui/integrations/ddn/catalogModel');
 
@@ -81,5 +95,19 @@ describe('table shortcuts name the clicked table', () => {
     expect(tableShortcutFields('screen_mesh_from_table', {label: 'customers'}).table).toBe('customers');
     expect(tableShortcutFields('erd_from_database', {label: 'db'})).toEqual({});
     expect(tableShortcutFields('cube_from_table', {})).toEqual({});
+  });
+});
+
+describe('catalog read failures', () => {
+  const {readCatalogModel} = require('sources/cdeadmin_ui/integrations/ddn/catalogModel');
+
+  it('shows the reason the server gave instead of the bare status code', async () => {
+    const api = {post: jest.fn(async () => { const e = new Error('Request failed with status code 400'); e.response = {data: {errormsg: 'This connection has no catalog to read'}}; throw e; })};
+    await expect(readCatalogModel('/e', 'db', {api})).rejects.toThrow('This connection has no catalog to read');
+  });
+
+  it('falls back to the error message when the server gave none', async () => {
+    const api = {post: jest.fn(async () => { throw new Error('Network Error'); })};
+    await expect(readCatalogModel('/e', 'db', {api})).rejects.toThrow('Network Error');
   });
 });

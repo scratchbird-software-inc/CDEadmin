@@ -252,7 +252,8 @@ class JobEmbedService:
     def catalog(self) -> dict:
         return {'available': self.available, 'modes': list(MODES), 'themes': ['light', 'dark', 'auto'], 'max_token_lifetime': self.caps['max_token_lifetime'],
                 'downloads': bool(self.config['allow_downloads']), 'reason': None if self.available else
-                'Embeds are off: the administrator sets CDEADMIN_BI_EMBED_ENABLED and the worker key ring.'}
+                'Embeds are switched off on this server. Ask your administrator to turn them on.',
+                'admin_setting': None if self.available else 'CDEADMIN_BI_EMBED_ENABLED and the worker key ring'}
 
     def create(self, user_id: int, job_id: str, raw: Any) -> dict:
         job = self._require_job(user_id, job_id, 'edit')

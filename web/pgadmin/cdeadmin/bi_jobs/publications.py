@@ -175,7 +175,8 @@ class JobPublicationService:
     def catalog(self) -> dict:
         return {'available': self.available, 'themes': list(THEMES), 'refresh': [MIN_REFRESH, MAX_REFRESH], 'max_device_days': int(self.config['max_device_days']),
                 'identity': 'the person who publishes it', 'reason': None if self.available else
-                'The dashboard server is off: the administrator sets CDEADMIN_BI_DASHBOARD_SERVER_ENABLED.'}
+                'The dashboard server is switched off on this server. Ask your administrator to turn it on.',
+                'admin_setting': None if self.available else 'CDEADMIN_BI_DASHBOARD_SERVER_ENABLED'}
 
     def create(self, user_id: int, job_id: str, raw: Any) -> dict:
         job = self._require_job(user_id, job_id, 'edit')

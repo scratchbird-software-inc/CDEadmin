@@ -156,7 +156,7 @@ export function showEndpointVerification(
     // An explicit passwordless account (owner direction 2026-10-29) or a
     // saved endpoint password is verified first without prompting, falling
     // back to the credential dialog only if the server responds with 401.
-    if (profile?.requires_secret === false || nodeData.cde_passwordless || nodeData.is_password_saved) {
+    if (profile?.requires_secret === false || profile?.route_kind === 'embedded_file' || nodeData.cde_passwordless || nodeData.is_password_saved) {
     // Passwordless and conditionally-authenticated providers must first be
     // verified without fabricating a database password. If the retained
     // route activates an optional secret, the server responds with 401 and

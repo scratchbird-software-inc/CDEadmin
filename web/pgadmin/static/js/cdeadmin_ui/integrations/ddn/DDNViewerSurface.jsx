@@ -91,6 +91,9 @@ export function DDNViewerSurface(props) {
     editable = false,
     onPinNode,
     canvasMinHeight,
+    // A card inside a dashboard has its own export links; the Fit / zoom /
+    // diagnostics bar of a full viewer would only take its room.
+    compact = false,
   } = props;
 
   const callbacks = useRef(props);
@@ -539,7 +542,7 @@ export function DDNViewerSurface(props) {
     >
       <FormReference formKey="ddn-viewer" />
       {((presentation && viewSelection && options.length > 1) ||
-        !presentation) && (
+        (!presentation && !compact)) && (
         <Box
           component="header"
           sx={{display: 'flex', gap: 1, alignItems: 'center', p: 0.5}}
@@ -651,6 +654,7 @@ DDNViewerSurface.propTypes = {
   client: PropTypes.object,
   presentation: PropTypes.bool,
   canvasMinHeight: PropTypes.number,
+  compact: PropTypes.bool,
   viewSelection: PropTypes.bool,
   showViewSelector: PropTypes.bool,
   liveData: PropTypes.array,

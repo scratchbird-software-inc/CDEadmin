@@ -74,6 +74,20 @@ describe('provider endpoint verification', () => {
     expect(onSuccess).toHaveBeenCalledTimes(1);
   });
 
+  it('does not ask a file database for a password it does not have, even if the profile lists a secret', async () => {
+    const profile = jest.spyOn(endpointProfiles, 'get').mockReturnValue({
+      profile_id: 'sqlite-native', route_kind: 'embedded_file', requires_secret: true,
+    });
+    try {
+      const onSuccess = jest.fn();
+      showEndpointVerification('Verify Endpoint', node,
+        {cde_profile_id: 'sqlite-native', label: 'localhost'}, {}, {}, onSuccess, jest.fn());
+      await waitFor(() => expect(api.post).toHaveBeenCalledTimes(1));
+      expect(pgAdmin.Browser.notifier.showModal).not.toHaveBeenCalled();
+      expect(onSuccess).toHaveBeenCalledTimes(1);
+    } finally {profile.mockRestore();}
+  });
+
   it('prompts before verification when the provider requires a secret',
     () => {
       showEndpointVerification(

@@ -116,7 +116,7 @@ def test_nothing_is_available_until_the_administrator_switches_embeds_on_and_a_k
     embeds, service, s, u, *_ = env
     jid = make_job(service, u['owner'])
     embeds.config['enabled'] = False
-    assert embeds.catalog()['available'] is False and 'CDEADMIN_BI_EMBED_ENABLED' in embeds.catalog()['reason']
+    assert embeds.catalog()['available'] is False and 'Ask your administrator' in embeds.catalog()['reason'] and 'CDEADMIN_BI_EMBED_ENABLED' in embeds.catalog()['admin_setting']
     with pytest.raises(BIJobError, match='not available'):
         embeds.create(u['owner'], jid, definition())
     embeds.config['enabled'] = True

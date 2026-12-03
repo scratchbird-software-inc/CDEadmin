@@ -1126,16 +1126,16 @@ export function ScratchPreferencesDialog({
                     </div>
                   </SettingsGroup>
 
-                  <SettingsGroup title={gettext('Per-Area Interface & Icon Zoom (%)')}>
+                  <SettingsGroup title={gettext('Size of each part of the window (%)')}>
                     <div style={{display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10}}>
                       {[
-                        ['area_1', gettext('Area 1 — Top Menu (%)')],
-                        ['area_2', gettext('Area 2 — Side Menu (%)')],
-                        ['area_3b', gettext('Area 3b — Tabbed-Notebook-Bar (%)')],
-                        ['area_3e', gettext('Area 3e — Main Work Area (%)')],
-                        ['area_3a', gettext('Area 3a — Left Drawer (%)')],
-                        ['area_3c', gettext('Area 3c — Right Drawer (%)')],
-                        ['area_3d', gettext('Area 3d — Status Bar (%)')],
+                        ['area_1', gettext('Top menu size (%)')],
+                        ['area_2', gettext('Side menu size (%)')],
+                        ['area_3b', gettext('Tab bar size (%)')],
+                        ['area_3e', gettext('Main work area size (%)')],
+                        ['area_3a', gettext('Left panel size (%)')],
+                        ['area_3c', gettext('Right panel size (%)')],
+                        ['area_3d', gettext('Status bar size (%)')],
                       ].map(([areaKey, areaLabel]) => (
                         <NumberField
                           key={areaKey}
@@ -1507,11 +1507,11 @@ export function ScratchPreferencesDialog({
                         }}
                       />
                       {[
-                        ['area_3b', gettext('Area 3b — Tabbed-Notebook-Bar Zoom (%)')],
-                        ['area_3a', gettext('Area 3a — Left Drawer Zoom (%)')],
-                        ['area_3c', gettext('Area 3c — Right Drawer Zoom (%)')],
-                        ['area_3d', gettext('Area 3d — Status Bar Zoom (%)')],
-                        ['area_3e', gettext('Area 3e — Main Work Area Zoom (%)')],
+                        ['area_3b', gettext('Tab bar size (%)')],
+                        ['area_3a', gettext('Left panel size (%)')],
+                        ['area_3c', gettext('Right panel size (%)')],
+                        ['area_3d', gettext('Status bar size (%)')],
+                        ['area_3e', gettext('Main work area size (%)')],
                       ].map(([areaKey, areaLabel]) => (
                         <NumberField
                           key={areaKey}

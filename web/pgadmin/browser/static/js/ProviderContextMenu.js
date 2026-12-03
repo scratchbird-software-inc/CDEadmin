@@ -384,7 +384,7 @@ export function openRegisteredTool(surfaceId, endpoint, title, args = {}) {
         (itemData._type === 'cde_database_target' ? itemData._id : '') || '';
       payload.database_target_id = databaseTargetId;
       payload.databaseLabel = itemData.label || itemData.cde_database || '';
-      payload.endpointUrl = serverNode && endpoint.item ?
+      payload.endpointUrl = typeof serverNode?.generate_url === 'function' && endpoint.item ?
         providerEndpointUrl(serverNode, endpoint.item, endpoint.data, databaseTargetId) : '';
       delete payload.__itemData;
     }
