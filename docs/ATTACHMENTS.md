@@ -15,6 +15,7 @@ Owner, 3 December 2026: photos should attach to items ("many times a photo has b
 | AT-D3 | **Attachments are never executed and never leave Robin automatically.** Opening one is the person's action; sending one anywhere (e-mail, notification, export, report) is a separate, chosen step. Outward effects stay off by default. |
 | AT-D5 | **Limit: 50 MB per attachment** (owner, 2026-12-03). |
 | AT-D6 | **Stored in the existing content-addressed blob table** of the design store (`asset_blob` in `designs.fdb`, SHA-256), not in a separate attachment store (owner, 2026-12-03). |
+| AT-D8 | **Attachments are different from screenshots** (owner, 2026-12-03): the 16 MiB blob cap in `AGENTS.md` (2026-11-10) stays for screen-mesh screenshots; attachments carry their own **50 MB** limit in the same table. The two limits do not affect each other. |
 | AT-D7 | **Attachments are not kept in Git** (owner, 2026-12-03). There is no per-project option to include them. |
 | AT-D4 | **Attachments belong to the item**, follow the item's permissions, and are included when the item is exported, so leaving Robin is never a risk (as for PM-AST-05). |
 
@@ -30,7 +31,7 @@ Owner, 3 December 2026: photos should attach to items ("many times a photo has b
 | AT-06 | **Other file types** are accepted, except a default deny list of programs and scripts that an administrator can change | Reason: an attachment must never be a way to run code |
 | AT-07 | **Replace** an attachment with a newer file keeping the earlier version, and **remove** it (owner or administrator); both are recorded in the activity journal | |
 | AT-08 | **Size limit: 50 MB per attachment** (AT-D5), shown to the user before attaching; an administrator may set a lower limit and a total per item | A higher limit is not offered |
-| AT-09 | **Stored in the design store's content-addressed blob table** (AT-D6; the same file attached twice is kept once), **not in DDN text and not in Git** (AT-D7) | The design store's present 16 MiB blob cap (`AGENTS.md`, 2026-11-10) was set for screenshots; it must be raised for attachments or the limit handled per use, which needs an owner amendment to that rule |
+| AT-09 | **Stored in the design store's content-addressed blob table** (AT-D6; the same file attached twice is kept once), **not in DDN text and not in Git** (AT-D7) | The 16 MiB cap in `AGENTS.md` is for screenshots only (AT-D8); the table must apply the limit by use (screenshot or attachment) |
 | AT-10 | A **sensitive** flag on any attachment hides it from roles without the permission and leaves it out of reports and exports unless chosen | For example a server-room photo or a screen showing names |
 | AT-11 | Permission to **view**, **attach** and **remove** follows the item's permission, with attach and remove separable | Per module roles (PM-D6, HR-D9) |
 | AT-12 | **Search** attachments by title, note and file name from the module's own search; text inside documents is not searched in 0.4 | |
@@ -62,16 +63,17 @@ A database host `db-host-3` carries: a photo of the rack front, a photo of the c
 2. **Where the files live:** the existing content-addressed blob table (AT-D6).
 3. **Git:** attachments stay out of Git (AT-D7).
 
-**Needs the owner (follows from the answers)**
+4. **Blob cap:** screenshots keep 16 MiB; attachments have their own 50 MB limit in the same table (AT-D8). `AGENTS.md` is unchanged.
 
-* **Reconcile the blob cap.** `AGENTS.md` (2026-11-10) fixes the design store's blob cap at 16 MiB. Either raise the cap to cover 50 MB attachments, or keep 16 MiB for screen-mesh screenshots and let attachments carry their own 50 MB limit in the same table. I have not changed `AGENTS.md`.
+**Needs the owner**
+
 * **Size of the store.** Many 50 MB manuals can grow `designs.fdb` quickly: whether the table needs its own quota and a way to see what is using the space.
 
 **Still open (proposed values in the requirements above)**
 
-4. **Built-in viewers:** images, PDF and text built in (proposed); everything else saved or opened in the system's own application.
-5. **Deny list** of program and script types, and who may change it.
-6. **Location data in photos:** offer removal at attach time (proposed), or always remove?
-7. **Link checking:** only on request (proposed), or an optional scheduled check?
-8. **Scanning:** whether a malware-scan hook is offered for attached files.
-9. **Remote use:** attaching a photo from a phone while someone is at the rack (through the dashboard server or a mobile view) is wanted but not designed.
+5. **Built-in viewers:** images, PDF and text built in (proposed); everything else saved or opened in the system's own application.
+6. **Deny list** of program and script types, and who may change it.
+7. **Location data in photos:** offer removal at attach time (proposed), or always remove?
+8. **Link checking:** only on request (proposed), or an optional scheduled check?
+9. **Scanning:** whether a malware-scan hook is offered for attached files.
+10. **Remote use:** attaching a photo from a phone while someone is at the rack (through the dashboard server or a mobile view) is wanted but not designed.
