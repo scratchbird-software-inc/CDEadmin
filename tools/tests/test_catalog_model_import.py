@@ -30,3 +30,20 @@ def test_export_carries_the_model_only_when_requested(tmp_path):
     with catalog_model.requested():
         exported = build_export(items, **args)
     assert {t['name'] for t in exported['catalog_model']['tables']} == {'cust', 'line', 'ord', 'v'}
+
+
+def test_each_foreign_key_is_imported_once(tmp_path):
+    """A single-column key was drawn twice when fields also carried 'references'."""
+    model = catalog_model.build_model('sqlite', embedded.sqlite_items(tmp_path), embedded.PROV)
+    order = next(t for t in model['tables'] if t['name'] == 'ord')
+    assert all(field['references'] == '' for field in order['fields'])
+    tables, _loss = _introspect_catalog_tables({'tables': model['tables']}, default_engine='sqlite')
+    imported = next(t for t in tables if t['name'] == 'ord')
+    assert len(imported['foreign_keys']) == 2
+    assert sorted(fk['ref_table'] for fk in imported['foreign_keys']) == ['cust', 'line']
+
+
+def test_a_preserved_postgresql_registration_is_read_like_a_verified_one():
+    from pgadmin.cdeadmin.workspace.catalog_diagrams import ENGINES
+    assert ENGINES['postgresql-unverified-registration'] == ENGINES['postgresql-native'] == 'postgresql'
+    assert set(ENGINES.values()) == set(catalog_model.MODEL_ENGINES)

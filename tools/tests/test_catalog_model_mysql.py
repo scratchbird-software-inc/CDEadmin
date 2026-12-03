@@ -69,7 +69,7 @@ def test_model_shape(engine):
     lf = {x['name']: x for x in line['fields']}
     assert [x['name'] for x in line['fields']] == ['order_id', 'line_no', 'customer_id']
     assert lf['order_id']['pk'] and lf['line_no']['pk'] and not lf['customer_id']['pk']
-    assert lf['customer_id']['references'] == 'customer.id'
+    assert lf['customer_id']['references'] == ''  # foreign keys are carried only in foreign_keys (catalog_model.build_model)
     assert line['foreign_keys'] == [{'name': 'fk_cust', 'columns': ['customer_id'],
         'ref_table': 'customer', 'ref_columns': ['id'], 'on_delete': 'CASCADE', 'on_update': 'RESTRICT'}]
     assert line['indexes'] == [{'name': 'ix_cust', 'columns': ['customer_id'], 'unique': False}]

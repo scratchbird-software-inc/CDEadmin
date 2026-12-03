@@ -25,7 +25,10 @@ import hashlib
 ENGINES = {
     'firebird-native': 'firebird', 'firebird-embedded': 'firebird',
     'mysql-native': 'mysql', 'mariadb-native': 'mariadb',
-    'postgresql-native': 'postgresql', 'sqlite-native': 'sqlite',
+    # A PostgreSQL registration made through the preserved (inherited) path
+    # keeps this profile until it is verified; its provider catalog reads the same.
+    'postgresql-native': 'postgresql', 'postgresql-unverified-registration': 'postgresql',
+    'sqlite-native': 'sqlite',
     'duckdb-native': 'duckdb',
 }
 
@@ -34,6 +37,11 @@ def engine_of(server):
     profile = getattr(getattr(server, 'endpoint_profile', None),
                       'profile_id', None)
     return ENGINES.get(profile)
+
+
+def _profile_note(server):
+    profile = getattr(getattr(server, 'endpoint_profile', None), 'profile_id', None)
+    return f' (connection profile: {profile})' if profile else ' (no endpoint profile)'
 
 
 def _export(service, server, engine, target):
@@ -59,7 +67,7 @@ def catalog_diagram(service, server, request):
     target = request['database_target_id']
     engine = engine_of(server)
     if engine is None:
-        raise ValueError('This connection has no catalog diagram')
+        raise ValueError('This connection has no catalog diagram' + _profile_note(server))
     diagram = _export(service, server, engine, target).get('diagram') or {}
     if 'snapshot' not in diagram:
         raise ValueError(diagram.get('unavailable') or
@@ -142,7 +150,7 @@ def catalog_model(service, server, request):
     target = request['database_target_id']
     engine = engine_of(server)
     if engine is None:
-        raise ValueError('This connection has no catalog to read')
+        raise ValueError('This connection has no catalog to read' + _profile_note(server))
     with neutral.requested():
         exported = _export(service, server, engine, target)
     model = exported.get('catalog_model') or {}

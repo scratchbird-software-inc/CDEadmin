@@ -38,6 +38,7 @@ Contract, one entry per table or view in ``tables`` (sorted by schema, name):
       'indexes': [{'name': 'IX_ORDERS_DATE', 'columns': ['ORDER_DATE'], 'unique': False}],
     }
 
+Fields carry no ``references``: foreign keys are listed only in ``foreign_keys``.
 ``ref_table`` is the target's bare name; when the target is in another schema it
 is written ``schema.name``.  ``datatype`` is the engine's own type text, exact.
 Missing facts are left empty or false, never guessed; an unreadable table or a
@@ -71,6 +72,12 @@ def build_model(engine, items, provenance):
         raise ValueError('This connection has no catalog model')
     tables, warnings = build_tables(engine, items, provenance)
     tables = sorted(tables, key=lambda item: (item['schema'], item['name']))
+    for table in tables:
+        # The foreign keys are carried once, in foreign_keys; a field-level
+        # 'references' as well would make the ERD import draw each
+        # single-column key twice.
+        for field in table['fields']:
+            field['references'] = ''
     return {'engine': engine, 'tables': tables, 'warnings': list(warnings)}
 
 

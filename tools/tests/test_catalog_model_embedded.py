@@ -102,7 +102,7 @@ def test_duckdb_real_capture():
     assert [f['pk'] for f in t['line']['fields']] == [True, True]
     assert [(k['columns'], k['ref_table'], k['ref_columns'], k['on_delete']) for k in t['ord']['foreign_keys']] == [
         (['cid'], 'cust', ['id'], 'NO ACTION'), (['la', 'lb'], 'line', ['a', 'b'], 'NO ACTION')]
-    assert {f['name']: f['references'] for f in t['ord']['fields']}['cid'] == 'cust.id'
+    assert {f['name']: f['references'] for f in t['ord']['fields']}['cid'] == ''  # foreign keys are carried only in foreign_keys (catalog_model.build_model)
     assert t['ord']['indexes'] == [{'name': 'ix', 'columns': ['cid', 'd'], 'unique': False},
                                    {'name': 'ux', 'columns': ['d'], 'unique': True}]
     assert {f['name']: f for f in t['ord']['fields']}['d']['unique']
