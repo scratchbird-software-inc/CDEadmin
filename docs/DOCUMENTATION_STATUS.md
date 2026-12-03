@@ -4,8 +4,8 @@
 
 A document is **reviewed** when it carries a line such as "Documentation last reviewed: 3 December 2026" and its content was checked against the development build on that date. A document with no such line has **not been checked for Alpha 0.4**, however recently it changed. "Days since change" counts from the last Git change to the report date.
 
-* Documents listed: **391**
-* Reviewed on the report date (or the day before): **40**
+* Documents listed: **392**
+* Reviewed on the report date (or the day before): **41**
 * Not reviewed for Alpha 0.4: **351**
 
 ## Start here
@@ -47,7 +47,7 @@ A document is **reviewed** when it carries a line such as "Documentation last re
 
 | Document | Last changed | Days since change | Last reviewed |
 | :--- | :--- | ---: | :--- |
-| `docs/REPORTING.md` | not in Git |  | 3 Dec 2026 |
+| `docs/DATA_DEVELOPER.md` | not in Git |  | 3 Dec 2026 |
 | `docs/AI_AGENT_TEST_ENVIRONMENT_SETUP.md` | 2026-11-14 | 19 | **not reviewed** |
 | `docs/how-to/README.md` | 2026-11-25 | 8 | **not reviewed** |
 | `docs/how-to/custom-datatypes-and-domains-overview.md` | 2026-11-25 | 8 | **not reviewed** |
@@ -72,6 +72,7 @@ A document is **reviewed** when it carries a line such as "Documentation last re
 | `docs/HEALTH_REPORTER.md` | 2026-12-03 | 0 | 3 Dec 2026 |
 | `docs/MODULE_MAP.md` | 2026-12-03 | 0 | **not reviewed** |
 | `docs/PROJECT_MANAGER.md` | 2026-12-03 | 0 | 3 Dec 2026 |
+| `docs/REPORTING.md` | 2026-12-03 | 0 | 3 Dec 2026 |
 | `docs/USER_DASHBOARD.md` | 2026-12-03 | 0 | 3 Dec 2026 |
 
 ## Manual pages (docs/en_US/)
