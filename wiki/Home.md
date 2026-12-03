@@ -1,28 +1,31 @@
-# ScratchRobin documentation
+# Welcome to ScratchRobin
 
-ScratchRobin CDE Admin is a multi-engine database administration and development
-environment. It is currently **0.1.0-dev** and is not approved for production
-release. An engine appears in the explorer when its provider is registered;
-this does not mean every native workflow has completed end-to-end qualification.
+**ScratchRobin** (Robin for short) is one application for looking at, querying, designing and monitoring many different databases. You do not need to be a programmer to use it, though it helps to know what a database is.
 
-Start with [installation and a first connection](Getting-Started), then use the
-[engine workflow guide](Engine-Workflows) for the selected database. The shared
-SQL editor, object explorer and forms adapt to the exact provider and connection.
-They should not show another engine's unsupported features.
+> **Alpha 400** is the first build open to everyone. It is **not approved for production use**: try it on databases you can afford to lose, and tell us what is wrong.
 
-- [Schema diagrams and reviewed changes](Schema-Review)
-- [Dashboards and monitoring](Dashboards-and-Monitoring)
-- [SQL history and saved work](SQL-History-and-Saved-Work)
-- [Troubleshooting](Troubleshooting)
-- [Development and qualification](Development-and-Qualification)
+![ScratchRobin's SQL editor with a query and its results](images/10-sql-editor.png)
 
-The [dated implementation matrix](https://github.com/scratchbird-software-inc/CDEadmin/blob/master/docs/en_US/implementation_status.rst)
-separates source, local verification, CI and release approval. The
-[open-source site](https://scratchbird-software-inc.github.io/CDEadmin/) and
-[commercial product page](https://scratchbird.ca/robin) serve different
-purposes; neither changes a provider's qualification state.
+## Start here
 
-ScratchRobin is an independent hard fork of pgAdmin 4 9.17, not affiliated
-with or endorsed by the pgAdmin Development Team. See the repository
-[LICENSE](https://github.com/scratchbird-software-inc/CDEadmin/blob/master/LICENSE)
-and [NOTICE](https://github.com/scratchbird-software-inc/CDEadmin/blob/master/NOTICE).
+| If you want to… | Read |
+| :--- | :--- |
+| Install Robin and connect to your first database | **[Getting started](Getting-Started)** |
+| See what Robin looks like, screen by screen | **[A tour of ScratchRobin](A-tour-of-ScratchRobin)** |
+| Turn data into charts and dashboards | **[Analytics](Analytics)** |
+| Understand a word we used | **[Words explained](Glossary)** |
+| Fix a problem | **[Troubleshooting](Troubleshooting)** |
+
+## More guides
+
+[Engine workflows](Engine-Workflows) · [Schema diagrams and reviewed changes](Schema-Review) · [Dashboards and monitoring](Dashboards-and-Monitoring) · [SQL history and saved work](SQL-History-and-Saved-Work)
+
+*These four are still written for a technical reader; we are rewriting them for Alpha 400.*
+
+## For developers
+
+[Development and qualification](Development-and-Qualification) · [Developer setup](https://github.com/scratchbird-software-inc/CDEadmin/blob/master/docs/DEVELOPER_SETUP.md) · [Implementation status](https://github.com/scratchbird-software-inc/CDEadmin/blob/master/docs/en_US/implementation_status.rst)
+
+## About the project
+
+ScratchRobin is open source under the PostgreSQL Licence, made by ScratchBird Software Inc. It began as an independent hard fork of pgAdmin 4 (9.17) and is not affiliated with or endorsed by the pgAdmin Development Team. See the [LICENSE](https://github.com/scratchbird-software-inc/CDEadmin/blob/master/LICENSE) and [NOTICE](https://github.com/scratchbird-software-inc/CDEadmin/blob/master/NOTICE).

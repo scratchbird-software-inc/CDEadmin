@@ -1,35 +1,37 @@
 # Troubleshooting
 
-**The engine root appears but database objects do not.** Check that the exact
-endpoint and database/file are connected. A registered target may be visible
-before its native internals can be discovered. Use the endpoint's verification
-and connection actions; do not infer a successful attachment from a saved name.
+## I cannot sign in
 
-**The SQL editor has no active connection.** Open a database from the explorer,
-then select its engine-labelled connection in the shared editor. An editor tab
-can survive a disconnect; its old text does not imply a live session.
+- The sign-in asks for three things: your **user name**, your **password** and the **database key** that unlocks your saved connections. The demo prints all three when it starts.
+- If you see *You must sign in to view this resource*, the page timed out: sign in again.
 
-**A dashboard says unavailable.** Inspect the monitoring policy, collector
-credentials, selected target, lease and last completed sample. Monitoring uses
-an independent connection; it cannot observe a separate `:memory:` SQLite
-database as though it were the user's session. A heartbeat is not proof of a
-successful SQL transaction.
+## The SQL editor says "No connection selected"
 
-**A schema change is blocked.** Read the plan's exact native dependency or
-capability reason. Save a baseline, recapture the live catalog, and review
-explicit deletion intent. Do not bypass a refused native rebuild by editing
-the diagram alone.
+Click the **Connection** list and choose your database. The list only shows connections that are open; open the database in the Data Navigator first. (We know this is not obvious; it is on the [findings list](https://github.com/scratchbird-software-inc/CDEadmin/blob/master/docs/ALPHA400_FINDINGS.md).)
 
-**An operation times out or disconnects.** Check whether the result is unknown
-before retrying. A failed network response does not prove a native write rolled
-back. Inspect the provider receipt or rediscover the database; do not replay a
-potentially completed operation without its documented recovery path.
+## My query failed and all it says is "OperationalError"
 
-**A GitHub workflow did not start.** A run marked `startup_failure` without jobs
-does not contain application test results. Inspect repository Actions settings,
-runner availability and the run's startup diagnostics before changing test
-code. Keep local source/test revision and logs separate from CI claims.
+That is the database's error without its explanation. The usual cause is a misspelt table or column name. Check the names in the Data Navigator and try again. We are working on showing the full message.
 
-When filing a problem, include the form reference, provider/profile and native
-version, exact action, sanitized diagnostics, source revision and whether the
-outcome is known. Exclude passwords, connection secrets and sensitive SQL.
+## I opened an application and got a second copy
+
+Opening an application again currently makes a new tab (for example *Data Navigator #2*). Close the extra tab; this is a known problem.
+
+## A screen looks cut off
+
+Robin is designed for a normal laptop or desktop screen. If part of a panel is hidden, close the left drawer (the button at the top of the left bar) or widen the window.
+
+## Charts in a dashboard are small or cut off
+
+Known problem in this build. Use **Show as a data table** under a card to see its numbers, or **Export SVG** to save the chart.
+
+## A connection will not open
+
+- Check the host, port, user name and password in the connection's form.
+- Make sure the database is running and your computer can reach it.
+- For SQLite and DuckDB, the *file* must exist and be readable.
+- Some databases need extra programs (drivers) installed first; the developer setup guide lists them.
+
+## Where do I report a problem?
+
+Open an issue on the [project page](https://github.com/scratchbird-software-inc/CDEadmin/issues), and see [the findings list](https://github.com/scratchbird-software-inc/CDEadmin/blob/master/docs/ALPHA400_FINDINGS.md) for what we already know. Please **do not paste passwords or keys** into an issue. For security problems, read [SECURITY.md](https://github.com/scratchbird-software-inc/CDEadmin/blob/master/SECURITY.md) and report privately.

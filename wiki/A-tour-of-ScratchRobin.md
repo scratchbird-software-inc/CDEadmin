@@ -1,0 +1,64 @@
+# A tour of ScratchRobin
+
+Every picture below is the real application at a normal screen size (1024 × 768).
+
+## The window
+
+| | |
+| :--- | :--- |
+| ![Sign in](images/01-sign-in.png) **Sign in.** Unlock your saved connections. | ![Main window](images/02-main-window.png) **The main window.** Applications on the left, your work in the middle. |
+
+![The Applications menu](images/03-applications-menu.png)
+**The Applications menu** lists every tool with a one-line description. Press **Ctrl+K** for the **command palette**, which finds any action by typing a few letters:
+
+![The command palette](images/18-command-palette.png)
+
+## Connecting and exploring
+
+![Register a connection](images/05-register-connection.png)
+**Register a connection.** Each kind of database has its own form, with the fields that database really uses.
+
+![A database dashboard](images/07-database-dashboard-sqlite.png)
+**A database dashboard.** Size, health and history at a glance. The history is kept so you can see how things change.
+
+![A table's right-click menu](images/08-table-context-menu.png)
+**Right-click a table** to edit it, browse its data, draw it in a diagram, generate its SQL, or run maintenance.
+
+## Working with data
+
+![The data viewer](images/09-data-viewer.png)
+**The data viewer** shows real rows. Sort, page, search and (where the table allows it) edit; changes wait for you to save them. The bar at the bottom says how many rows were fetched, how long it took, and whether changes are staged.
+
+![The SQL editor](images/10-sql-editor.png)
+**The SQL editor** colours your query and shows the result underneath. Each connection gets its own session.
+
+## Designing and comparing
+
+![Schema comparison](images/12-schema-comparison.png)
+**Schema Comparison** shows what differs between two databases, two saved designs, or a database and a design, so you can review a change before it is made.
+
+![Project Explorer](images/13-project-explorer.png)
+**Project Explorer** keeps related work together: queries, diagrams and notes, and can keep them under version control.
+
+## Analytics
+
+![The Analytics library](images/15-analytics-library.png)
+**The Analytics library** lists your jobs and where each one is in its life: *WIP*, *DRAFT*, *PENDING* or *APPROVED*.
+
+![A job](images/16-analytics-job.png)
+**A job** says which databases it reads and which data sources it uses (and whether each is live or a stored copy).
+
+![A dashboard](images/17-analytics-dashboard.png)
+**A dashboard** puts several charts together with filters. *(In this build the charts are small inside their cards; we know, and are fixing it.)*
+
+## Make it yours
+
+![Dark mode](images/19-dark-mode.png)
+**Dark mode** and a choice of colour schemes, and Robin can show its screens in several languages.
+
+![Settings](images/20-settings.png)
+**Settings** are at the bottom left: *Application Settings* for Robin itself and *Global Settings*.
+
+## Not yet in this tour
+
+The ERD designer, Cube designer, Screen Mesh designer and the database dashboards for other engines are in Robin but not pictured here yet.

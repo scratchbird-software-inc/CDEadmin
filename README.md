@@ -1,22 +1,98 @@
-# ScratchRobin CDE Admin
+# ScratchRobin
 
-**ScratchRobin** (short name **Robin**; repository and code namespace `CDEadmin`) is a multi-engine, multi-model **Convergent Data Engine (CDE) administrator** and visual design studio for ScratchBird and independently operated database engines. It unifies native database administration, SQL and non-SQL query workspaces, schema comparison, ETL/CDC, data lineage, replication topology, tracing, and Diagram-Design-Notation (`ddn-next-1`) designers for ERD/data modelling, dimensional cubes, BI questions/dashboards, and screen meshes.
+**One window for many databases.** ScratchRobin (we call it **Robin**) lets you look at, query, design and monitor the data in many different database systems from a single application, without losing what makes each one different.
 
-- **Current Version**: `0.325-alpha` ([web/version.py](web/version.py) · [product_identity.json](web/pgadmin/cdeadmin/product/product_identity.json)) — pre-release; **24 engine connector roots / 27 provider profiles** in active qualification ([Status Matrix](docs/en_US/implementation_status.rst)).
-- **Provenance & Licence**: ScratchRobin is an independent hard fork of pgAdmin 4 9.17, distributed under the PostgreSQL Licence ([LICENSE](LICENSE) · [NOTICE](NOTICE) · [Hard-Fork Policy](docs/en_US/cdeadmin_hard_fork.rst)). It is not affiliated with or endorsed by the pgAdmin Development Team.
-- **Links**: [User Wiki](wiki/Home.md) · [Open-Source Site Source](website/index.html) · [ScratchRobin Product Page](https://scratchbird.ca/robin)
+*Alpha 400 · open source · PostgreSQL Licence · by ScratchBird Software Inc.*
+
+![ScratchRobin showing a database's tables and a live query result](docs/screenshots/10-sql-editor.png)
+
+> **Alpha software.** Alpha 400 is the first build we are making available to everyone. It is good enough to try and tell us what you think, and it is **not approved for production use**. Use disposable databases while you evaluate it, and read [What works today](#what-works-today).
 
 ---
 
-## Quick Start & Setup
+## What can I do with it?
 
-- **AI-Agent Automated Setup (Linux, Windows PowerShell/WSL2, macOS):**
-  Point your AI coding agent at **[docs/AI_AGENT_TEST_ENVIRONMENT_SETUP.md](docs/AI_AGENT_TEST_ENVIRONMENT_SETUP.md)**. It contains OS/version detection rules (`apt`/`dnf`/`pacman`, `glibc` checks, Windows PowerShell 5.1 & 7+, WSL2 vs Native x64, macOS Apple Silicon & Intel), all **29 pinned Docker images**, the full **users, roles, and passwords** catalog, test-database seeding, and ready-to-generate `start_robin` (Electron + Web Browser) and per-engine (`start | stop | status`) launcher scripts.
-- **Step-by-Step Developer Guides:**
-  [docs/DEVELOPER_SETUP.md](docs/DEVELOPER_SETUP.md) · [Linux / WSL2 / VM Guide](tools/development/README.md) · [Native Windows & macOS Guide](tools/development/NATIVE.md)
+| You want to… | Robin gives you… |
+| :--- | :--- |
+| **See what is in a database** | A tree of servers, databases, tables and more, with a live health dashboard for each. |
+| **Look at and edit data** | A spreadsheet-like viewer that shows the real rows, with sorting, paging and safe, reviewable edits. |
+| **Ask questions in SQL** | An editor with colour, a result grid, and a separate, clearly labelled session for each connection. |
+| **Draw and compare designs** | Entity-relationship diagrams you can build from a live database, and a comparison tool that shows exactly what differs between two schemas. |
+| **Turn data into answers** | **Analytics**: jobs made of data sources, charts and dashboards that you can filter, share and refresh. |
+| **Keep your work together** | Projects that keep queries, diagrams and notes together and can be kept under Git. |
+
+### A first look
+
+| | |
+| :--- | :--- |
+| ![Browse a table's rows](docs/screenshots/09-data-viewer.png) **Browse data.** Open any table and see its rows. | ![A database dashboard](docs/screenshots/07-database-dashboard-sqlite.png) **Know your database.** Every database has a dashboard with its size, health and history. |
+| ![Right-click menu on a table](docs/screenshots/08-table-context-menu.png) **Right-click for actions.** Browse, edit, draw a diagram, generate SQL. | ![Analytics jobs](docs/screenshots/15-analytics-library.png) **Analytics.** Keep your jobs in a library, with their status. |
+
+More pictures and walk-throughs are on the **[wiki tour](wiki/A-tour-of-ScratchRobin.md)**.
+
+---
+
+## Which databases does it work with?
+
+Robin knows how to talk to **24 database families**. Each keeps its own commands, objects and rules: Robin does not force them into one lowest-common-denominator shape.
+
+| Kind | Databases |
+| :--- | :--- |
+| **Everyday SQL** | PostgreSQL, MySQL, MariaDB, Firebird (server and embedded), SQLite, DuckDB, ClickHouse, Dolt, XTDB |
+| **Scale-out SQL** | CockroachDB, TiDB, Vitess, YugabyteDB |
+| **Fast stores and ledgers** | Redis, Apache Cassandra, FoundationDB, TiKV, Apache Ignite, immudb |
+| **Documents, graphs, search, vectors, time series** | MongoDB, Neo4j, OpenSearch, Milvus, InfluxDB |
+
+Robin is built for **ScratchBird**, our own database, and works with it through the same connections.
+
+---
+
+## What works today
+
+Alpha means unfinished. Here is the honest state:
+
+- **The best-tested databases** are the ones in the demo set: PostgreSQL, MySQL, MariaDB, Firebird, SQLite and DuckDB. The others are present but have had less testing; the [status table](docs/en_US/implementation_status.rst) says exactly what has been checked for each.
+- **Some screens are rough.** We keep a list of what we know is not right yet in [docs/ALPHA400_FINDINGS.md](docs/ALPHA400_FINDINGS.md). Please add to it.
+- **Nothing sends your data anywhere by itself.** Alerts, e-mailed reports, embedded dashboards, a dashboard server and AI drafting all exist but are **switched off** until a person with the right access turns each one on.
+- **Not ready for production.** Do not point it at a database you cannot afford to lose.
+
+---
+
+## Try it
+
+Installers are not published yet. Until they are, you build Robin from the source; the guide below is written step by step.
+
+1. **[Getting started](wiki/Getting-Started.md)**: install, connect to your first database, run your first query.
+2. **[Developer setup](docs/DEVELOPER_SETUP.md)**: the build instructions for Windows, macOS and Linux.
+3. **Want a ready-made demo?** `bash tools/development/demo.sh up` starts Robin with sample databases (Linux and WSL2).
+
+---
+
+## Learn more
+
+| | |
+| :--- | :--- |
+| 📖 **[Wiki](wiki/Home.md)** | Guides for people using Robin, with screenshots. |
+| 🧭 **[Tour](wiki/A-tour-of-ScratchRobin.md)** | A picture-by-picture walk through the application. |
+| ❓ **[Words explained](wiki/Glossary.md)** | What "connector", "job" and "DDN" mean. |
+| 🛠 **[Troubleshooting](wiki/Troubleshooting.md)** | When something does not work. |
+| 🌐 **[Project site](website/index.html)** · **[Product page](https://scratchbird.ca/robin)** | The public face of the project. |
+
+---
+
+## For developers and contributors
+
+Robin is a Python/Flask server with a React interface and an Electron desktop shell.
+
+- `web/` is the server, the interface and the tests (`web/CDEadmin.py` starts it). `web/pgadmin/cdeadmin/` holds the database adapters and workspaces.
+- `runtime/` is the desktop shell. `tools/` holds the development launchers, demo databases and checks. `docs/` holds the specifications and guides.
+- `master` is the shared development branch; the website is published from `gh-pages`, kept separate.
+- Start with [CONTRIBUTING.md](CONTRIBUTING.md), [docs/DEVELOPER_SETUP.md](docs/DEVELOPER_SETUP.md) and [tools/development/README.md](tools/development/README.md). The architecture is in [docs/en_US/cdeadmin_architecture.rst](docs/en_US/cdeadmin_architecture.rst); the Analytics design is in [docs/ANALYTICS_MODULE.md](docs/ANALYTICS_MODULE.md).
+- Diagrams use the open **Diagram Design Notation (DDN)** project; the build refreshes it for you (`bash tools/development/dev.sh ddn`).
+
+Minimal Linux / WSL2 build:
 
 ```bash
-# Minimal Linux / WSL2 (x86_64) build & check — clone both sibling repositories:
 git clone https://github.com/scratchbird-software-inc/CDEadmin.git
 git clone https://github.com/scratchbird-software-inc/Diagram-Design-Notation.git
 cd CDEadmin
@@ -25,59 +101,8 @@ bash tools/development/dev.sh python && bash tools/development/dev.sh frontend &
 make verify
 ```
 
----
+## Licence, history and security
 
-## Supported Engines & Core Capabilities
+ScratchRobin is released under the **PostgreSQL Licence** ([LICENSE](LICENSE), [NOTICE](NOTICE)). It began as an independent hard fork of **pgAdmin 4 (version 9.17)** and is not affiliated with or endorsed by the pgAdmin Development Team ([how we treat the fork](docs/en_US/cdeadmin_hard_fork.rst)).
 
-- **Relational & Analytical SQL**: PostgreSQL, Firebird (network & embedded), MySQL, MariaDB, SQLite, DuckDB, ClickHouse, Dolt, XTDB, and ScratchBird (native roadmap; legacy-protocol interfaces run through their native engine providers).
-- **Distributed SQL**: CockroachDB, TiDB, Vitess, YugabyteDB (YSQL & YCQL).
-- **Key-Value, Wide-Column & Ledger**: Redis, Apache Cassandra, FoundationDB, TiKV, Apache Ignite, immudb.
-- **Document, Graph, Search, Vector & Time-Series**: MongoDB, Neo4j, OpenSearch (native & SQL/PPL), Milvus, InfluxDB.
-- **Unified Workspaces**: DDN-powered ERD & Data Modelling, Cube Designer, BI Questions & Dashboards, Screen Mesh Designer, Schema Comparison, Visual Administration, ETL & CDC Designers, Data Lineage, Data Quality, Replication Topology, Distributed Tracing, Data Discovery, and Governed AI Drafting.
-
----
-
-## Documentation Map
-
-| Topic | Documentation |
-| :--- | :--- |
-| **AI Test Environment, Docker Images & Engine Passwords** | [docs/AI_AGENT_TEST_ENVIRONMENT_SETUP.md](docs/AI_AGENT_TEST_ENVIRONMENT_SETUP.md) |
-| **Developer Onboarding & Test Database Creation** | [docs/DEVELOPER_SETUP.md](docs/DEVELOPER_SETUP.md) |
-| **Platform Setup (Linux/WSL2 vs Native Windows/macOS)** | [tools/development/README.md](tools/development/README.md) · [tools/development/NATIVE.md](tools/development/NATIVE.md) |
-| **Reference Demo Estate & Per-Engine Lifecycle** | [tools/reference_engine_demos/README.md](tools/reference_engine_demos/README.md) |
-| **Product, Provider & Security Architecture** | [docs/en_US/cdeadmin_architecture.rst](docs/en_US/cdeadmin_architecture.rst) |
-| **UI Shell, Themes & Component Standards** | [web/pgadmin/static/js/cdeadmin_ui/ARCHITECTURE.md](web/pgadmin/static/js/cdeadmin_ui/ARCHITECTURE.md) |
-| **DDN Integration & Native Schema Roundtrip** | [docs/en_US/ddn_adopted_runtime.rst](docs/en_US/ddn_adopted_runtime.rst) · [docs/en_US/ddn_database_roundtrip.rst](docs/en_US/ddn_database_roundtrip.rst) |
-| **Implementation & Qualification Status Matrix** | [docs/en_US/implementation_status.rst](docs/en_US/implementation_status.rst) |
-| **Python 3.14+ Runtime Policy** | [docs/en_US/python_runtime_policy.rst](docs/en_US/python_runtime_policy.rst) |
-| **Security & Vulnerability Reporting** | [SECURITY.md](SECURITY.md) |
-| **User Wiki & Building Sphinx HTML Docs (`make docs`)** | [wiki/Home.md](wiki/Home.md) · [docs/en_US/index.rst](docs/en_US/index.rst) |
-
----
-
-## Repository Layout & Branch Policy
-
-- `web/` — Python/Flask server, React frontend, and tests (`web/CDEadmin.py` is the canonical launcher).
-- `web/pgadmin/cdeadmin/` — ScratchRobin provider adapters, UI descriptors, workspaces, and identity contracts.
-- `runtime/` — Electron desktop application shell (`corepack yarn start`).
-- `docs/` — Developer onboarding, AI setup playbook, architecture specs, and Sphinx documentation.
-- `tools/` — Development launchers (`dev.sh`, `native.py`), DDN refresh (`refresh_ddn.py`), demo estate, and verification gates.
-- `pkg/` — Platform packaging inputs (not yet approved for release signing).
-
-**Shared Branch & Build Gate**: `master` is the shared development branch (`gh-pages` is kept separate for static site output). Always refresh the public [Diagram-Design-Notation](https://github.com/scratchbird-software-inc/Diagram-Design-Notation) (`ddn-next-1`) capture before direct Webpack, pytest, or Jest runs via `bash tools/development/dev.sh ddn` (`dev.sh frontend` and `native.py` run this automatically).
-
----
-
-## Product identity and compatibility names
-
-User-facing surfaces identify the product as **ScratchRobin** (**Robin**) or **CDEadmin** with engine-neutral artwork; engine names appear only where describing that specific engine. Legacy internal symbols (`pgadmin` Python/JS namespaces, `web/pgAdmin4.py`, and selected `PGADMIN_` runtime variables) remain temporarily for extension and state compatibility; new code uses `CDEadmin`, `cdeadmin`, or `CDEADMIN_`. Verify identity compliance after UI, runtime, packaging, or documentation edits with:
-
-```bash
-python3 tools/cdeadmin_product_identity.py --source .
-```
-
----
-
-## Licence and Attribution
-
-ScratchRobin retains and modifies code from pgAdmin 4 (Copyright (C) 2013–2026, The pgAdmin Development Team) under the **PostgreSQL Licence**, and consumes standalone open `ddn-next-1` from [Diagram-Design-Notation](https://github.com/scratchbird-software-inc/Diagram-Design-Notation). Keep upstream copyright headers in inherited files; see [LICENSE](LICENSE) and [NOTICE](NOTICE) for full attribution. Report all ScratchRobin issues and security findings through ScratchRobin's own channels ([SECURITY.md](SECURITY.md)), never to upstream pgAdmin contacts.
+Found a security problem? Please read [SECURITY.md](SECURITY.md) and report it privately.
