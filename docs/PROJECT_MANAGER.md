@@ -1,0 +1,208 @@
+# Project Manager module specification
+
+**Status: draft for owner review, 3 December 2026. Not yet approved.** Written from the planning session of that date; its open items were answered the same day (section 13). Nothing in this document is implemented by it.
+PostgreSQL Licence.
+
+*Documentation last reviewed: 3 December 2026, for Alpha 0.4 (in preparation, not yet released). This is a new specification, written that day.*
+
+Owner words for the module (`docs/MODULE_MAP.md`, 2026-12-02): *"scheduling, sprint management, tasks, asset management, project charting."*
+Refined in the planning session of 2026-12-03: an **IT development manager, IT support manager and IT systems manager** tool, with hooks into Jira and its equivalents.
+
+## 1. Owner decisions, 2026-12-03
+
+| # | Decision |
+| --- | --- |
+| PM-D1 | **Hybrid system of record.** Local work items work on their own. When an external tracker is connected, the tracker stays the source of truth for the items it owns and Robin links to them. |
+| PM-D2 | **Development manager first.** Tracker priority follows that persona (section 6). Support and systems managers follow. |
+| PM-D3 | **Read and link only** for external trackers in Alpha 0.4. Robin never creates or changes a ticket in a tracker. |
+| PM-D4 | **Assets: anything the user wants to track.** The biggest problem to solve is people being forced to keep assets in spreadsheets. |
+| PM-D5 | **Automated incident reports are a core feature.** When something breaks at 3 a.m. and four hours go into fixing it, the report is mostly filled in from what Robin saw, then edited and sent by the responder. |
+| PM-D6 | **Local store first for assets and incidents; sharing across a team comes later, through the master** (`docs/USER_DASHBOARD.md` section 7). |
+| PM-D7 | **Starter asset types and spreadsheet import are in Alpha 0.4.** |
+| PM-D8 | **Incident start and report formats confirmed:** an acknowledged alert starts an incident automatically; a person can also start one by hand and add earlier activity afterwards. Reports go out as e-mail, PDF, Word or Markdown from a standard layout the organisation can change. |
+| PM-D9 | **Change management is out of Alpha 0.4.** |
+| PM-D10 | **Local work items are a simple list in 0.4** (owner, due date, status, links). Boards and sprints come from the linked tracker. |
+| PM-D11 | **Scheduling in 0.4:** the window calendar, on-call rotations and the roadmap chart. Renewal and expiry dates come with the asset registry. |
+| PM-D12 | **Activity journal always on, for the user's own activity,** kept 90 days (changeable), visible only to that user and to incident reports they start. |
+| PM-D13 | **Single-user in 0.4.** Each user has a local store; export and import hand data over until the master supports sharing. |
+| PM-D15 | **Support manager, Alpha 0.4:** runbook on the alert, on-call handover log, recurring causes, follow-up actions (section 8.4). Ticket queues and SLAs from ServiceNow, Jira Service Management and Zendesk come after 0.4. |
+| PM-D16 | **Systems manager, Alpha 0.4:** version currency, backup and restore proof, access review, capacity and growth (section 8.5). |
+| PM-D14 | **Storage:** a separate local Firebird store; Git holds project documents and templates only; asset and incident data is exported, never committed by default. |
+
+## 2. Principles
+
+1. **Not a Jira competitor.** Backlogs and sprint boards are commodity; Robin's advantage is that it knows the databases, designs, jobs and alerts. A work item, asset or incident links to the real thing.
+2. **Works alone.** Nothing here needs a tracker or a master. Connecting one adds, it never gates.
+3. **Link, cache, never copy as truth.** A linked ticket shows its status with an "as of" time and says so when its source is unreachable. Its content stays in the tracker.
+4. **Credentials** for a tracker live in the encrypted store, never in project files, Git or reports.
+5. **Nothing leaves by itself.** Sending a report is a separate, reviewed act; outward delivery stays switched off until a person with the right access turns it on (existing rule).
+6. **Honest provenance.** In a generated report, every filled-in line says where it came from (alert, receipt, history, person). Nothing is invented; a gap is shown as a gap.
+7. **Descriptor-driven, design-system-only, no raw JSON controls, plain language** (existing UI rules).
+
+## 3. Who it is for
+
+* **Development manager (first):** tasks, sprints and milestones linked to the team's tracker; releases and deployments; which database changes belong to which ticket; the team's open work.
+* **Support manager:** incidents, response times, recurring causes, runbooks, the on-call handover log, the incident report (section 8.4).
+* **Systems manager:** the estate (assets), renewals and expiries, version currency, backup proof, access review, capacity, maintenance windows, on-call (section 8.5).
+
+## 4. Structure of the module
+
+* **Left drawer: the Work Navigator.** Projects, then the project's work items, assets, incidents, releases and runbooks. It is named for the module, as the other modules' drawers are.
+* **Surfaces** (each a TiB sub-tab of one module, not a separate application):
+  1. **Work:** items, boards and sprints (local and linked).
+  2. **Plan:** milestones, a roadmap chart, calendar of windows and on-call.
+  3. **Assets:** the asset registry and its grid.
+  4. **Incidents:** the incident list, an incident's timeline and its report.
+  5. **Runbooks:** notebooks and documents linked to assets and incidents.
+* **Right drawer:** properties of the selected item, links, and history.
+* **Existing foundation:** the project store, project tree, project assets (including notebooks) and their Git handling already exist in the Project Explorer (`ProjectExplorer.jsx`, `workspace/assets.py`); the owner direction is one repository per project holding all its components (`AGENTS.md`). The extent of Git support is **verify**.
+
+## 5. Work items, planning and scheduling (PM-WI, PM-PLAN, PM-SCH)
+
+| ID | Capability | Note |
+| --- | --- | --- |
+| PM-WI-01 | Local work items as a simple list: title, description, type, status, owner, due date, labels, links | Statuses the user configures. **No local boards or sprints in 0.4** (PM-D10) |
+| PM-WI-02 | **Links** from an item to a database object, connection, design, job, alert, incident, asset, ticket or release | Link, not copy; the target's name and status show with "as of" |
+| PM-WI-03 | List and calendar views of items; saved filters. Linked tickets can be shown on a board **as the tracker defines it** (read only) | Reuse the grid |
+| PM-WI-04 | Milestones for local items; sprint membership of linked tickets is read from the tracker | No local sprints in 0.4 |
+| PM-WI-05 | Roadmap chart of milestones, releases and windows | **Alpha 0.4.** Rendered by the shared diagram libraries |
+| PM-SCH-01 | Calendar of maintenance windows, release dates and renewals | **Alpha 0.4.** Feeds the attention feed and the user dashboard. Change windows arrive with change management |
+| PM-SCH-02 | On-call rotations: who is on call when; shown on the dashboard and used to address attention items | **Alpha 0.4.** Rotation data is local; paging out is not in 0.4 |
+| PM-WI-06 | Team views: workload and due dates per person | Needs sharing; not in 0.4 (PM-D13) |
+
+## 6. Tracker integration: read and link (PM-LINK)
+
+* **A tracker provider model** matching the database provider model: one declaration per tracker (manifest, descriptor for its connection form, field map, permissions), so adding a tracker does not change shared code.
+* **Capabilities in 0.4:** connect (token or OAuth, stored encrypted), list projects and boards, search and read issues, read status, assignee, sprint and links, link an issue to a Robin object by its key, refresh on demand and on an interval. **No create, edit, transition or comment.**
+* **Order, following the development manager first:** Jira (Cloud and Data Center), GitHub Issues and Projects, GitLab Issues, Azure DevOps Boards. **Later:** ServiceNow, Jira Service Management, Zendesk, PagerDuty or Opsgenie for the support and systems managers.
+* A linked issue is stored as a **reference with a cached snapshot** (key, title, status, assignee, updated time, URL). The snapshot is for display and reports; it is never edited in Robin.
+* The tracker is also an **Analytics data source** (read-only), so ticket-age, throughput and SLA dashboards are ordinary Analytics jobs.
+* A tracker that is slow or down never blocks the module: items show their last snapshot, marked stale.
+
+## 7. Assets (PM-AST): replacing the spreadsheet
+
+The aim is that nobody needs a spreadsheet for assets. A spreadsheet is fast, free-form and shareable, so Robin must match that before it adds control.
+
+| ID | Capability | Note |
+| --- | --- | --- |
+| PM-AST-01 | **User-defined asset types:** a name and typed fields (text, number, date, choice, person, link to another asset, link to a connection or object, URL, file) | Changing a type later keeps existing data |
+| PM-AST-02 | **Starter types** the user may change or delete: server, database, certificate, licence, contract, domain, laptop | Alpha 0.4 |
+| PM-AST-03 | **Spreadsheet-style grid:** paste, fill down, multi-row edit, sort, filter, group, frozen columns, saved views | Reuses the Data Viewer grid and forms |
+| PM-AST-04 | **Import CSV and Excel** with a column-mapping step, preview, and a report of rows not imported | **Alpha 0.4 must-have** (PM-D7) |
+| PM-AST-05 | **Export CSV and Excel**, so leaving is never a risk | Alpha 0.4 |
+| PM-AST-06 | **Relationships:** an asset points to other assets, a connection, a project, a ticket or an incident | |
+| PM-AST-07 | **Database assets filled from the connections Robin knows** (engine, version, host, last seen), refreshed on request | Never overwrites a person's edit without showing the difference |
+| PM-AST-08 | **Dates that matter:** a date field can be marked as renewal or expiry; reminders go to the attention feed and the dashboard | |
+| PM-AST-09 | **History:** who changed which value and when; an asset can be restored to an earlier state | |
+| PM-AST-10 | **Attachments:** files kept with the asset, size-limited, stored content-addressed | |
+| PM-AST-11 | Bulk change with a preview of what will change | |
+| PM-AST-12 | Permissions per asset type; owner, viewer, editor | Shared use waits on PM-D6 |
+
+## 8. Incidents and the automated report (PM-INC, PM-REP)
+
+### 8.1 The incident record (PM-INC)
+
+An **incident** ties together an alert, a timeline, the people who worked it, and the report.
+
+* **Start.** An alert that a person acknowledges starts an incident automatically (assumed, section 13). A person can also start one by hand, and can add earlier activity afterwards ("I started before I pressed the button").
+* **Working it.** The responder marks states: *acknowledged, investigating, mitigated, resolved*, adds notes and links. The state changes are part of the timeline.
+* **Close.** Resolving ends the incident window and offers the draft report.
+
+### 8.2 What Robin records into the timeline (PM-INC-02)
+
+From the start of the incident window, Robin gathers entries from the stores that already exist, each with a time, an actor and a source:
+
+| Entry | Source today (to verify) |
+| --- | --- |
+| The alert that fired, its severity and value | Analytics alerts; the attention feed of `docs/USER_DASHBOARD.md` |
+| Who acknowledged and when; who resolved | The incident record itself |
+| Connections that dropped or recovered | Connection-state events (`docs/DATA_ENGINE_MANAGER.md` DM-CONN-07, to be built) |
+| Reviewed changes applied to a database, with their receipts and outcomes (including *outcome unknown*) | Native operation store, `cdeadmin/operations/` |
+| Queries and scripts run: the fact, engine, database, duration and outcome | SQL history `workspace/query_history.py` |
+| Jobs and refreshes that ran or failed | Analytics job runs; ETL, CDC and quality runs |
+| Metrics around the event (chart snapshots over the window) | Collectors and dashboards |
+| Notes and links the responder adds | The incident record |
+
+**Privacy.** SQL text, parameter values and credentials are **not** recorded in the timeline by default. The responder may include a specific statement, and doing so is itself recorded. Row data is never recorded. This follows the existing rule that history archives exclude SQL text and credentials.
+
+**New requirement:** an **activity journal** that records the above per user, with times, so that the timeline can be built. Today the pieces are separate stores. The journal must not expose one user's activity to another without permission.
+
+### 8.3 The report (PM-REP)
+
+* **Template.** A standard layout the organisation can change in the report designer (Reporting module): summary, impact, timeline, detection, response, cause, root cause, resolution, what went well and badly, follow-ups, links to tickets and assets, appendices (charts, receipts).
+* **Draft.** The fields Robin can fill are filled and marked with their source; the fields only a person can answer (impact, cause, root cause, follow-ups) are prompted. Durations (time to acknowledge, to mitigate, to resolve) are calculated.
+* **Edit.** The responder edits the draft in an editor; Robin keeps the generated text and the edits separate so a regenerate does not lose edits.
+* **Review and send.** Sending is a separate step that shows the recipients, the content and the format. Formats: e-mail body, PDF, Word, Markdown. Delivery uses the existing report delivery engine (`docs/en_US/report_delivery.rst`: authenticated SMTP or S3, idempotency key, no automatic retry, *outcome unknown* recorded when a result cannot be confirmed). Outward delivery stays switched off until enabled.
+* **Keep.** The final report is stored with the incident and can be linked from a ticket by its URL or key (linking, not writing to the tracker).
+* The same mechanism serves other automated reports the user defines (for example a weekly summary of incidents by cause).
+
+### 8.4 Support manager capabilities (PM-SUP, PM-D15)
+
+| ID | Capability | Note |
+| --- | --- | --- |
+| PM-SUP-01 | **Runbook on the alert.** An alert type, a connection or an asset can be linked to one or more runbooks (notebooks or documents). When the alert fires or the incident starts, the runbook opens beside it | Runbooks are project assets and can be kept in Git. Several runbooks per alert type, with a default |
+| PM-SUP-02 | **On-call handover log.** A shift log: what happened, what is still open, what the next person must know. Shown to the incoming on-call person, with open incidents and their state | Uses the on-call rotation (PM-SCH-02). Local in 0.4; shared later |
+| PM-SUP-03 | **Recurring causes.** Incident reports grouped by cause, database, asset and period, with counts and durations; a cause that recurs can be raised as a problem record | Needs the cause field of the report to be a choice with free text, so reports can be counted. Built as an Analytics job over the incident store |
+| PM-SUP-04 | **Follow-up actions.** Actions from an incident report become local work items linked to the incident, with owner and due date, and are tracked until done | Appear on the dashboard and in reminders |
+| PM-SUP-05 | Response-time figures (time to acknowledge, mitigate, resolve) per incident and over a period | Calculated from the timeline; used by PM-SUP-03 |
+
+### 8.5 Systems manager capabilities (PM-SYS, PM-D16)
+
+| ID | Capability | Needs | Note |
+| --- | --- | --- | --- |
+| PM-SYS-01 | **Version currency.** Each registered database's engine version against the project's support end date: a report, and a reminder before support ends | Engine version (known); support end dates (PostgreSQL's policy is already followed by owner decision; the others need a maintained table, **verify** source) | Shown on the database asset and on the dashboard |
+| PM-SYS-02 | **Backup and restore proof.** When each database was last backed up and when a restore was last tested, with who and the result | Recording of backup results and restore-drill results as asset history (Data & Engine Manager, DM-OPS-01, to be added); the recovery drills for several engines exist | A database with no recorded backup is shown as *unknown*, never as fine |
+| PM-SYS-03 | **Access review.** A periodic who-has-what report from the Security Manager (principals, roles, object grants) for sign-off, kept as a dated record | The Security Manager (DM-SEC-01) | **Not available for SQLite and DuckDB** (no principals); the report says so |
+| PM-SYS-04 | **Capacity and growth.** Size trends and a projected full date | Persistent metric history (DM-MON-04), **on hold** with the ScratchBird history work | Until then it shows only the history since Robin started and says so; no projection is shown from too little data |
+
+## 9. Change management (out of Alpha 0.4, PM-D9)
+
+Change records, approvals and a change calendar are natural here: a reviewed native change already has a plan, a receipt and an approver. They are **not** in Alpha 0.4.
+When they are added they should reuse the statuses WIP, DRAFT, PENDING, APPROVED, with approval following the user's security setup as for cubes and jobs, and the
+reviewed-change records of `docs/DATA_ENGINE_MANAGER.md`. Change windows then join the calendar.
+
+## 10. Storage
+
+* A local store following the 2026-11-29 amendment (local application files are Firebird databases): `work.fdb` in the data directory (PM-D14), holding items, assets and their history, incidents, timelines and reports. Attachments content-addressed with a size cap, as in the design store.
+* **Git:** project-owned documents (runbooks, report templates, notebooks) are project assets and can be committed with the project. Asset and incident data is not committed by default (it is operational data); an export is available.
+* No credentials in the store except in the encrypted credential store.
+
+## 11. Edges with other modules
+
+| Module | Edge |
+| --- | --- |
+| Health Reporter | Its alerts start incidents; process failures on monitored machines become timeline entries |
+| Data & Engine Manager | Connection events, receipts and history feed the timeline; database assets are filled from connections |
+| Design & Planning | Designs link to items and releases |
+| Data Developer | Schema comparison and migration plans link to items; a deployment is a release entry |
+| Analytics | The tracker and the asset registry are data sources; incident and ticket dashboards |
+| Reporting | Owns the report designer, templates and delivery used by 8.3 |
+| User dashboard | My items, due dates, on-call, open incidents, expiring assets |
+| Master | Later: shared assets, shared incidents, portfolio view, central tracker tokens |
+
+## 12. Acceptance (proposed, Alpha 0.4)
+
+1. A user with only a spreadsheet of assets imports it, maps its columns, and works in the grid without returning to the spreadsheet; exporting gives back an equivalent file.
+2. A Jira issue (and one from each other first-priority tracker) can be linked to a database object, shows its status with "as of", and survives the tracker being unreachable.
+3. An alert that is acknowledged starts an incident; after the responder works and resolves it, a draft report is produced in which every filled line names its source, and the responder can edit and send it.
+4. The incident timeline contains no SQL text or credentials unless a statement was deliberately included.
+5. Nothing is written to an external tracker; nothing is sent without a reviewed send step.
+6. A linked runbook opens when its alert fires; an incoming on-call person sees the handover log and open incidents; incident reports can be counted by cause; follow-up actions appear as tracked items.
+7. Version currency, backup and restore proof and access review show, for each registered database, a dated figure or *unknown*; capacity shows only what history exists and says so.
+8. Every label is plain language; the interface is installed on entry and removed on exit; the fifteen locales switch without a restart.
+
+## 13. Open decisions: answered 2026-12-03
+
+All seven items listed in the first draft are answered (PM-D8 to PM-D14). Nothing is open in this specification except the items marked **verify** (the stores named in 8.2, and the extent of Git support for projects), which phase 1 settles, and the tracker list beyond the first four, which follows after Alpha 0.4.
+
+## 14. Implementation plan (proposed)
+
+Each phase is reviewed by the owner before the next.
+
+1. **Foundations and verification:** the store `work.fdb`, project links, the Work Navigator drawer and the module shell; live check of every **verify** row.
+2. **Assets:** types, the grid, CSV and Excel import and export, history, dates and reminders. This is the first user-visible value.
+3. **Links and trackers:** the provider model; Jira first, then GitHub, GitLab and Azure DevOps; link and snapshot, read only.
+4. **Incidents:** the record, the activity journal, the timeline, the draft report, editing and sending through Reporting.
+5. **Support and systems capabilities:** runbook links, handover log, recurring causes, follow-up actions; version currency, backup and restore proof, access review, capacity (the last two after their dependencies).
+6. **Planning:** the local work list, milestones, the roadmap chart, the window calendar and on-call rotations.
+7. **After Alpha 0.4:** change management, team sharing through the master, ticket queues and SLAs from ServiceNow, Jira Service Management and Zendesk, and the remaining trackers.

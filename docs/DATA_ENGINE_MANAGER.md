@@ -1,0 +1,258 @@
+# Data & Engine Manager module specification
+
+**Status: draft for owner review, 3 December 2026. Not yet approved.** Nothing in this document is implemented by it. It is written from the code that exists, so it
+describes the module as it stands, names what is missing, and proposes what finishes it before the Alpha 0.4 release gate.
+PostgreSQL Licence.
+
+*Documentation last reviewed: 3 December 2026, for Alpha 0.4 (in preparation, not yet released). This is a new specification, written that day.*
+
+Owner words for the module (`docs/MODULE_MAP.md`, 2026-12-02): *"the data navigator, used for manual direct structure viewing and editing, and metrics."*
+In the shell it is the application `data-navigator` ("Data Navigator", default tab name "Data Navigator #"), with the SQL Editor as its second surface.
+
+**Evidence base.** Three read-only inventories made on 3 December 2026: the front end (`web/pgadmin/static/js`), the back end (`web/pgadmin/cdeadmin`), and the
+descriptor packages (`web/pgadmin/cdeadmin/ui_descriptors`, counted by script). Statements about what the code does are from reading it, not from running it. A row
+marked **verify** needs a live check before anyone relies on it.
+
+## 1. Documents this one owns, keeps and depends on
+
+| Document | Relationship |
+| --- | --- |
+| `docs/en_US/data_navigator_surfaces.rst` (approved 2026-11-17) | **Kept as the normative specification of the two surfaces**, Data Viewer and SQL Editor (DN-01 onward, its ledger and open decisions). This document does not repeat it; it adds the module around it. |
+| `docs/en_US/ui_unified_design.rst` (2026-10-25) | **Kept.** Object families, canonical tabs, descriptor-only forms, no raw JSON, design-system-only components. Every row here obeys it. |
+| `docs/en_US/compact_forms.rst`, `project_shell_behaviour.rst` | **Kept.** Presentation density and shell behaviour (module switching, menus, TiB). |
+| `docs/en_US/six_engine_completion.rst`, `six_engine_remaining_work.rst` | **Kept as the per-engine acceptance requirements** (catalog completeness, native features, completion, syntax checking, complete workflows). Their status figures are history (last baselined 18 October). |
+| `docs/en_US/monitoring_history.rst`, `firebird_dashboards.rst`, `firebird_dashboard_collectors.rst` | **Kept** for dashboards, collectors and history. |
+| `docs/en_US/ui_unification_status.rst` | **Kept as the tracker** of forms and operations moved to descriptors. |
+| `docs/USER_DASHBOARD.md` (draft, 2026-12-03) | **A neighbour.** This module feeds it connection state and attention items (section 8). |
+| `docs/MODULE_MAP.md` | Where the module is named and its edges proposed. |
+
+## 2. Scope
+
+**In the module:**
+* The connection model: connectors, servers or instances, database targets, verification and credentials.
+* Direct viewing and editing of structure (objects and their properties) and of data (rows) in a connected database.
+* The SQL Editor and its tools (completion, syntax checking, plans, history, snippets, notebooks, visual builder).
+* Per-database metrics: the server and database dashboards, and their history.
+* Native maintenance, backup and restore, import and export, and test data, as workflows reached from a node.
+* Security principals and grants (the Security Manager) as far as each engine supports them.
+
+**Outside it** (connection points only, section 9): analysis content (Analytics), diagrams and design (Design & Planning), schema comparison, CDC, replication and migration (Data Developer), custom hardware and service monitoring (Health Reporter), project scheduling (Project Manager).
+
+## 3. Principles (all already owner direction)
+
+1. **Native, never lowest common denominator.** Each engine shows its own objects, commands and rules; nothing is offered that the engine cannot do, and nothing it can do is hidden (`AGENTS.md`, 2026-10-29).
+2. **Descriptor driven.** Forms, operations, tools, tree layout and menus are declared in `ui_descriptors/<engine>/`, not coded as engine branches in shared UI.
+3. **Nothing mutates a database without review.** Every change is planned first (the SQL tab shows the plan), then applied; the result is a receipt. Unknown outcomes are recorded as unknown, not as failure or success.
+4. **Surfaced means reachable.** A backend operation without a descriptor entry and a menu path does not count as done.
+5. **No raw JSON as a control, no `@mui` imports in forms, no new panels.**
+6. **Display-only viewers.** Dashboards observe; editing layout or binding is in the separate dashboard designer. Collectors run on their own connections, independent of viewers.
+7. **Credentials** live in the encrypted store, never in designs, logs or plan previews.
+8. **Honest measures.** A measure that cannot be taken says so. It is never shown as zero.
+9. **One module, consistent environment.** Choosing the module installs its menus, tabbed icon bar, drawers and status line; leaving it removes them (DN-02).
+
+## 4. Structure of the module
+
+* **Left drawer: the Data Explorer.** Connectors, then servers or instances, then databases, then schemas and object groups. Branches load when opened.
+* **Work area: two surfaces** (Data Viewer, SQL Editor) plus object editors, operation dialogs and per-engine administration tabs opened from the tree.
+* **Right drawer:** the object inspector (Properties, Permissions and Grants, Structure, DDL/SQL, Dependencies) and History.
+* **Status line:** current activity and state.
+* **Tabbed icon bar:** the module's sections (the standard set defines 28 sections; the Data Navigator uses the catalogue, security, inspector, telemetry and connection sections among them).
+* **Views by node:** Dashboard, Properties, Statistics, SQL, Dependencies, Dependents, chosen by what the selected node is.
+
+## 5. Engine coverage today (descriptor packages, counted 3 December 2026)
+
+| Engine | Forms | Object kinds | Operations (complete / draft) | Tools declared | Security Manager |
+| --- | ---: | ---: | --- | ---: | --- |
+| PostgreSQL | 41 | 51 | 78 (38 / **40**) | 43 | yes |
+| MySQL | 28 | 36 | 123 (123 / 0) | 39 | yes |
+| MariaDB | 31 | 36 | 90 (90 / 0) | 27 | **no descriptor** |
+| Firebird (server and embedded) | 24 | 28 | 41 (41 / 0) | 49 | yes |
+| SQLite | 13 | 16 | 213 (100 / **113**) | 27 | descriptor yes; the Security Manager excludes embedded engines |
+| DuckDB | 15 | 16 | 34 (34 / 0) | 27 | descriptor yes; excluded as above |
+
+All forms are marked complete. "Draft" operations have a declaration but are not yet marked complete: they are the largest known gap in PostgreSQL (40 of 78) and SQLite (113 of 213).
+Seven of the other 18 connector groups (CockroachDB, Dolt, immudb, TiDB, Vitess, XTDB, YugabyteDB) have several forms and operations; the other 11 have only a server form. They are outside Alpha 0.4.
+
+Back-end providers exist for all six (catalog capture, execution with paging and plan checks, cancel, native operations, monitoring), with the most modules for Firebird (about 150) and PostgreSQL. SQL completion and syntax checking profiles exist for 27 language profiles.
+
+## 6. Feature matrix
+
+State: **Built** (code present and wired, from reading), **Partial**, **Gap** (not found), **Verify** (present but not confirmed working end to end). IDs are new and stable.
+
+### 6.1 Connections (DM-CONN)
+
+| ID | Capability | State | Where / note |
+| --- | --- | --- | --- |
+| DM-CONN-01 | Register, edit and remove a server or instance through the engine's own form | Built | `ServerRegistrationHost.jsx`; the legacy dialog is retired for every engine |
+| DM-CONN-02 | Several database targets per endpoint; attach, activate, update, disconnect, delete | Built | `workspace/service.py` `database_target_*` |
+| DM-CONN-03 | Verify an endpoint; saved or prompted credentials; silent first try for file databases | Built | `endpoints/service.py`, `Dialogs/index.jsx`. A prompt for a stored credential should never appear (finding 71, 83) |
+| DM-CONN-04 | Encrypted credential store; "connect as another user" is session-only | Built | `endpoints/credential_storage.py` |
+| DM-CONN-05 | Ordered routes and bounded failover before a session exists | Built | `endpoints/routing.py` |
+| DM-CONN-06 | Connection state icons and a connected count independent of an open tree | **Partial** | Icons and verification state exist; a count for the user dashboard needs a service |
+| DM-CONN-07 | A dropped connection raises an attention item | **Gap** | Needed by `docs/USER_DASHBOARD.md` section 6 |
+| DM-CONN-08 | Recently used connections and favourites | **Gap** | No favourites or recents in the tree |
+
+### 6.2 The Data Explorer tree (DM-TREE)
+
+| ID | Capability | State | Where / note |
+| --- | --- | --- | --- |
+| DM-TREE-01 | Connectors, servers, databases, schemas, object groups, lazy loading, retry of an empty branch | Built | `providerDatabaseTree.js`, `tree/ObjectExplorer` |
+| DM-TREE-02 | Connector visibility per user | Built | `show_connector_*` preferences |
+| DM-TREE-03 | Tag filter, Search Objects, refresh a branch, paged "load more" | Built | `ObjectExplorerFilter.jsx` |
+| DM-TREE-04 | Search across a database's objects by name and kind | Partial | Search Objects exists; its reach on every engine is **verify** |
+| DM-TREE-05 | Drawer named for the module | Built | "Data Navigator" |
+
+### 6.3 Menus and actions on a node (DM-MENU)
+
+| ID | Capability | State | Where / note |
+| --- | --- | --- | --- |
+| DM-MENU-01 | Context menu built from the node's declared actions, in 15 fixed categories, with only whitelisted handlers | Built | `ProviderContextMenu.js` |
+| DM-MENU-02 | Edit, inspect, drop, create (with child kinds) and tier 2 and 3 operations, disabled with a reason when the version cannot do them | Built | `familyEditorContextActions` |
+| DM-MENU-03 | Browse data, open SQL editor, generate SQL, where used, dependencies and dependents | Built | "Generate SQL" handlers were not traced: **verify** |
+| DM-MENU-04 | Design shortcuts: design from this database, add to diagram, new cube or screen mesh from a table, query datasource for Analytics | Built | `DESIGN_SHORTCUT_TARGETS` |
+| DM-MENU-05 | PostgreSQL utilities (backup, restore, import/export, psql, grant wizard, search, maintenance, debugger, schema diff) | Built for PostgreSQL | Run through inherited code and the legacy identity bridge |
+| DM-MENU-06 | Equivalent utilities for the other five engines | Partial | Per-engine admin workspaces and tools declared in `tools.json`; reachability of the inherited tools for non-PostgreSQL engines is **verify** |
+
+### 6.4 Object editors (DM-EDIT)
+
+| ID | Capability | State | Where / note |
+| --- | --- | --- | --- |
+| DM-EDIT-01 | Tabbed family editor from the descriptor, with validation, a SQL tab showing the exact plan, one-click apply, confirmation when the plan warns | Built | `ObjectEditor.jsx`. Inside a module tab the sections are on the icon bar |
+| DM-EDIT-02 | Tier 2 and 3 operation dialogs: plan, confirm, receipt, execution host, output | Built | `OperationDialog.jsx` |
+| DM-EDIT-03 | Read-only mode and native diff view | Built | |
+| DM-EDIT-04 | Bulk plan and apply | Built (back end) | `visual_admin_bulk_*`; front-end reach **verify** |
+| DM-EDIT-05 | Every operation complete (not draft) for the six engines | **Gap** | PostgreSQL 40 and SQLite 113 draft operations (section 5) |
+
+### 6.5 Data Viewer (DM-VIEW; normative in `data_navigator_surfaces.rst`)
+
+| ID | Capability | State | Where / note |
+| --- | --- | --- | --- |
+| DM-VIEW-01 | Paging, fetch limits, host or server sort and filter, multi-column sort, filter builder, Quick Find, column profile | Built | `DataEditSurface.jsx` |
+| DM-VIEW-02 | Edit rows: insert, duplicate, delete, set NULL, revert, undo and redo, paste a batch, staged changes with inspectable SQL | Built | |
+| DM-VIEW-03 | Row identity rules (primary key, database key, editable view, insert-only, read-only) | Built | Rows are edited only when identified for certain |
+| DM-VIEW-04 | Transactions: auto-commit toggle, commit, rollback | Built | |
+| DM-VIEW-05 | Display modes: grid, single form, mini-forms, hybrid split, hybrid on edit; column order, freeze, hide, formats, templates | Built | |
+| DM-VIEW-06 | Export (CSV, XLSX, ODS, PDF, JSON, SQL), copy as CSV, TSV, JSON, INSERT, UPDATE; import | Built | |
+| DM-VIEW-07 | Engine tools (BLOB editor, spatial, key-value and others) | Built | `Data*Tools.jsx` |
+
+### 6.6 SQL Editor (DM-SQL; normative in `data_navigator_surfaces.rst`)
+
+| ID | Capability | State | Where / note |
+| --- | --- | --- | --- |
+| DM-SQL-01 | Run a statement or script; cancel; explain and explain analyze with an engine plan view; format | Built | `SqlEditorSurface.jsx` |
+| DM-SQL-02 | Parameters, prepared statements, isolation levels, auto-commit, commit, rollback, prepared-transaction recovery | Built | |
+| DM-SQL-03 | Several result sets, fields, messages, filter and export | Built | |
+| DM-SQL-04 | History, quick queries, tagged snippets, open and save files | Built | `workspace/query_history.py`, `sql_surface_host.py` |
+| DM-SQL-05 | Visual SQL builder (one query model shared with Analytics) | Built | CTE and window-function coverage is Analytics work (`ANALYTICS_MODULE.md` section 8) |
+| DM-SQL-06 | SQL notebooks | Partial | UI exists; a store beyond a project asset and validator was not found: **verify** |
+| DM-SQL-07 | Predictive completion and syntax checking for each engine's dialect | Built (profiles) | `nativeCompletion.js`, `language_profiles.json`. Full coverage per `six_engine_completion.rst` PRODUCT-EDIT-01/02 is **verify** |
+| DM-SQL-08 | Choosing Run switches a single-panel layout to the results; a split layout stays split | Built | By design, owner 2026-12-03 |
+
+### 6.7 Inspector, status and icon bar (DM-INSP)
+
+| ID | Capability | State | Where / note |
+| --- | --- | --- | --- |
+| DM-INSP-01 | Right-drawer inspector with section filter; History view | Built | `ObjectPropertiesInspector.jsx` |
+| DM-INSP-02 | Status line with activity and state | Built | |
+| DM-INSP-03 | Tabbed icon bar for the module, installed and removed with focus | Built | `buildNavigatorSelectionConfig` |
+
+### 6.8 Metrics and dashboards (DM-MON)
+
+| ID | Capability | State | Where / note |
+| --- | --- | --- | --- |
+| DM-MON-01 | Server and database dashboard per engine, with time windows, deep statistics, auto-refresh and customisable sections | Built | `ObjectDashboardSurface.jsx` |
+| DM-MON-02 | Engine metric catalogues pinned per version | Built | `*_metrics_*.json` |
+| DM-MON-03 | Collectors on their own connections, independent of viewers | Built (back end) | `workspace/monitoring_host.py` |
+| DM-MON-04 | Persistent history | **Partial** | Written to an external destination only if `CDEADMIN_MONITORING_HISTORY` is set; otherwise the trend history is lost at restart. ScratchBird history work is on hold |
+| DM-MON-05 | A viewer for every engine's dashboard | **Gap / verify** | Only two viewer types are registered (`firebird_monitoring`, `relational_monitoring`); an engine naming another shows "No dashboard is configured" |
+| DM-MON-06 | Alerting on a metric or a dropped connection | **Gap** | Analytics has job-keyed alerts; no per-connection alert source. Needed for the tray alerts |
+| DM-MON-07 | A summary of every monitored connection for the user dashboard | **Gap** | Needs a read model over the existing collectors |
+
+### 6.9 Maintenance, data movement and test data (DM-OPS)
+
+| ID | Capability | State | Where / note |
+| --- | --- | --- | --- |
+| DM-OPS-01 | Backup and restore: PostgreSQL host tools and continuity; MySQL and MariaDB native; SQLite online backup; Firebird local backup and restore | Built (back end) | DuckDB: only permission declarations and copy and dump modules seen: **verify** |
+| DM-OPS-02 | Import and export per engine, including DDN-based transfer between database targets | Built (back end) | `workspace/transfer.py`, `*_data_import.py` |
+| DM-OPS-03 | Test-data generation | Partial | Back end for five engines; no clear front-end surface was found: **verify** |
+| DM-OPS-04 | Maintenance operations (analyze, vacuum, check and others) | Built | Through operation dialogs; the draft operations are DM-EDIT-05 |
+| DM-OPS-05 | Native operation record: events, evidence, idempotency keys, provider audit | Built | `cdeadmin/operations/` |
+| DM-OPS-06 | Record each backup and each restore drill (when, by whom, result, which database) so the Project Manager can show "backup and restore proof" (`PM-SYS-02`) | **Gap** | The operation record holds applied operations; a per-database backup and drill history is not a defined read model |
+
+### 6.10 Security Manager (DM-SEC)
+
+| ID | Capability | State | Where / note |
+| --- | --- | --- | --- |
+| DM-SEC-01 | Principals, role membership and object grants with plan, review and apply; passwords redacted in previews | Built | `workspace/security_authority.py` |
+| DM-SEC-02 | MariaDB security descriptor | **Gap** | No `security.json` |
+| DM-SEC-03 | Embedded engines (SQLite, DuckDB) | By design | The Security Manager excludes them; their files have no principals |
+| DM-SEC-04 | Provider permissions per action, checked before dispatch | Built | `endpoints/service.py` |
+
+## 7. Edges with other modules
+
+* **User dashboard.** This module supplies the *Connections* tile (defined, connected, failed, by engine), the *Database health* tiles (read model over collectors) and attention items (dropped connection first). Needs DM-CONN-06, DM-CONN-07, DM-MON-06, DM-MON-07.
+* **Analytics.** A table becomes a query datasource through the context menu (DM-MENU-04). Connections are the ones open here. The visual SQL builder and query model are shared.
+* **Design & Planning.** "Design from this database" and "add to diagram" start the ERD and designer tabs; those tabs have the Design Navigator drawer and their own menus, never this module's (owner, 2026-12-03). The ERD is getting surface fixes only until it is returned to.
+* **Data Developer.** Schema comparison, CDC, replication and migration have their own surfaces; this module only opens them.
+* **Health Reporter.** Machine and process monitoring is not part of this module. Database metrics are.
+* **Project Manager.** Saved queries, notebooks and diagrams are project assets and appear in the project tree.
+
+## 8. What the module must provide for the user dashboard (`docs/USER_DASHBOARD.md`)
+
+1. A **connection summary service**: defined, connected, failed or needing verification, by engine, without opening the tree.
+2. A **connection-state event stream** so a dropped connection can raise an attention item and clear when restored.
+3. A **health read model** over the existing collectors: one status and one headline measure per monitored connection, with "as of" time and unknown shown as unknown.
+4. **Persistence of that history** across restarts, which waits on the ScratchBird history work.
+5. For the Project Manager (`docs/PROJECT_MANAGER.md` section 8.5): per-database **backup and restore-drill history** (DM-OPS-06), the engine version and registered databases for **version currency**, and the principals and grants for the **access review** (DM-SEC-01).
+
+## 9. Acceptance (proposed)
+
+The module is acceptable for Alpha 0.4 when, for each of the six engines, all of the following hold. Each is judged per connection and workflow, not per element.
+
+1. **Catalog:** the tree reaches every object the native catalog holds for the kinds in the engine's descriptor (independent inventory comparison, as `six_engine_completion.rst` requires).
+2. **Structure editing:** every operation in the engine's `operations.json` is marked complete, is reachable from a menu, shows its plan, and has a recorded receipt in a live run.
+3. **Data:** the Data Viewer browses and edits an identified table, commits and rolls back, and refuses to edit what it cannot identify.
+4. **SQL:** the SQL Editor runs, cancels and explains, with completion and syntax checking for the engine's dialect.
+5. **Metrics:** the dashboard shows only what the engine measures, with history surviving a restart (or the page says it does not).
+6. **Connections:** a connection that drops is shown as dropped within a stated time, and a stored credential is never prompted for again.
+7. **Review:** no mutation reaches the database without a plan the user could read.
+8. **Interface:** every label is plain language; the menus, icon bar and drawers are installed on entry and removed on exit; the fifteen locales switch without a restart.
+
+## 10. Gaps to close before the release gate (from sections 5 and 6)
+
+| Gap | Rows |
+| --- | --- |
+| Complete the draft operations (PostgreSQL 40, SQLite 113) or remove them | DM-EDIT-05 |
+| A dashboard viewer for every engine, or an honest "no dashboard" per engine | DM-MON-05 |
+| Persistent metric history | DM-MON-04 |
+| Connection state service, events and alerts | DM-CONN-06, 07; DM-MON-06, 07 |
+| Recents and favourites in the tree | DM-CONN-08 |
+| MariaDB security descriptor | DM-SEC-02 |
+| Confirm reach of backup, restore, import and export for each engine; DuckDB backup and restore | DM-MENU-06, DM-OPS-01 |
+| Per-database backup and restore-drill history | DM-OPS-06 |
+| A front-end surface for test data | DM-OPS-03 |
+| Notebook storage | DM-SQL-06 |
+| Live check of every row marked **verify** | all |
+| The remaining inherited-code dependencies for PostgreSQL utilities | DM-MENU-05 |
+
+## 11. Decisions needed from the owner
+
+1. **Draft operations:** finish them all for 0.4, or ship with the draft ones hidden and counted as not done?
+2. **Dashboards without a viewer:** acceptable for 0.4 if the page says plainly that the engine has no dashboard yet?
+3. **Recents and favourites:** wanted in the Data Explorer, or only on the user dashboard?
+4. **Test data:** a surface in this module, or part of Data Developer?
+5. **Notebooks:** stay in this module's SQL Editor, or move to Project Manager?
+6. **Inherited PostgreSQL utilities:** keep using the inherited code through the identity bridge for 0.4, or replace it first?
+7. **Metric history:** which store until ScratchBird history resumes (the external archive, or a local Firebird file)?
+8. **Order of work** for sections 10 and 8, given Analytics is first (suggested order below).
+
+## 12. Implementation plan (proposed)
+
+Each phase is reviewed by the owner before the next starts, as for Analytics.
+
+1. **Verify.** Live check every **verify** row; record results here. No code changes.
+2. **Connection state.** The summary service, the state event stream and the attention items (DM-CONN-06, 07), with the user dashboard's first tiles.
+3. **Operations.** Close the draft operations per engine, starting with the engine the owner names first; add the MariaDB security descriptor.
+4. **Metrics.** Viewers or honest "none" per engine; history persistence; the health read model and alerts (DM-MON-04 to 07).
+5. **Reach.** Backup, restore, import, export and test data reachable from each engine's menu.
+6. **Acceptance.** Run section 9 for each of the six engines and record the evidence.

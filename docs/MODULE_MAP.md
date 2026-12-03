@@ -5,8 +5,8 @@ page is the one place that says what each contains and where the edges are. Post
 
 | Module | Contents (owner's words) | Specification |
 | --- | --- | --- |
-| Data & Engine Manager | the data navigator, used for manual direct structure viewing and editing, and metrics | to be written or updated |
-| Project Manager | scheduling, sprint management, tasks, asset management, project charting | to be written |
+| Data & Engine Manager | the data navigator, used for manual direct structure viewing and editing, and metrics | **`docs/DATA_ENGINE_MANAGER.md`** (draft for owner review, 2026-12-03); the two surfaces are in `docs/en_US/data_navigator_surfaces.rst` |
+| Project Manager | scheduling, sprint management, tasks, asset management, project charting; refined 2026-12-03: work and change tracking linked to Jira and equivalents, user-defined assets, automated incident reports | **`docs/PROJECT_MANAGER.md`** (draft for owner review, 2026-12-03) |
 | **Analytics** | BI Questions, Cubes, Dashboards, Library, Jobs | **`docs/ANALYTICS_MODULE.md`** (approved 2026-12-02); jobs part in `docs/BI_JOB_MODEL.md` |
 | Design & Planning | ERD, whiteboard, mind maps, DDN, documentation | to be written or updated (ERD and DDN designer decisions are in AGENTS.md) |
 | Reporting | report designer and export format setup, including automated reports | to be written |
@@ -39,3 +39,7 @@ the colour modes switch without a restart.
 The user dashboard is shared by every module: it is the page Robin opens on and rests on (locked, minimised or covering the whole
 application area), and modules feed it tiles and attention items. Its specification is `docs/USER_DASHBOARD.md` (draft for owner review).
 A master coordinator for many Robin instances is a separate product; Robin is its client (section 7 of that document).
+
+## Audiences
+
+Who each module is for, and the order of targeting, is in `docs/AUDIENCE_AND_TARGETS.md` (working list, 2026-12-03).
