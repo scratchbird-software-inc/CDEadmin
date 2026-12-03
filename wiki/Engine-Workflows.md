@@ -1,33 +1,67 @@
-# Engine workflows
+# Working with different databases
 
-The Data Explorer has 24 engine connector roots and 26 provider profiles.
-YugabyteDB YSQL/YCQL and OpenSearch native/SQL-PPL are distinct protocol
-profiles under their respective engine roots. A visible root is an inventory
-entry, not proof of full release qualification.
+ScratchRobin can talk to many kinds of database, and each kind keeps its own rules. This page explains what that means when you use it.
 
-Select the **exact** engine and endpoint before using the shared SQL editor.
-Its language, object completion, plans, transaction controls and result grid
-follow that connection. Native object trees, context menus and forms follow
-the selected engine's supported objects and version; they are not a least-common-
-denominator catalog.
+![The database kinds Robin offers](images/32-connectors.png)
 
-| Engine family | Starting point | Important distinction |
-| --- | --- | --- |
-| Firebird | [Functional contract](https://github.com/scratchbird-software-inc/CDEadmin/blob/master/docs/en_US/firebird_functional_completion.rst) | MGA transactions, service operations and database-level triggers are native Firebird features. |
-| PostgreSQL | [Functional contract](https://github.com/scratchbird-software-inc/CDEadmin/blob/master/docs/en_US/postgresql_functional_completion.rst) | Native schemas, OIDs, roles, privileges and version-specific object forms remain PostgreSQL-specific. |
-| MySQL | [Functional contract](https://github.com/scratchbird-software-inc/CDEadmin/blob/master/docs/en_US/mysql_functional_completion.rst) | Database/schema equivalence and MySQL-native administration apply. |
-| MariaDB | [Functional contract](https://github.com/scratchbird-software-inc/CDEadmin/blob/master/docs/en_US/mariadb_functional_completion.rst) | It has a separate provider and must be verified separately from MySQL. |
-| DuckDB | [Functional contract](https://github.com/scratchbird-software-inc/CDEadmin/blob/master/docs/en_US/duckdb_functional_completion.rst) | Registered files, attached catalogs and session-owned attachments are not remote servers. |
-| SQLite | [Functional contract](https://github.com/scratchbird-software-inc/CDEadmin/blob/master/docs/en_US/sqlite_functional_completion.rst) | A registered file is the database target; attached schemas are session-scoped. |
+## The idea: Robin follows the database you pick
 
-Other engines have provider-specific driver guides in
-[`docs/en_US`](https://github.com/scratchbird-software-inc/CDEadmin/tree/master/docs/en_US).
-Check the [dated status matrix](https://github.com/scratchbird-software-inc/CDEadmin/blob/master/docs/en_US/implementation_status.rst)
-and the selected provider's capability gate before treating a menu action as
-qualified. The native ScratchBird provider is deferred while reference-engine
-browser work is completed.
+When you choose a database, Robin changes to match it:
 
-For a row edit, first confirm that the grid has a proved native row identity;
-a read-only view or a row without a stable key may browse but must not offer a
-guessed update target. Backup, restore and schema changes use reviewed native
-workflows with exact endpoint and database/file scope.
+- the **SQL editor** uses that database's own language, checks your SQL against it and offers its own commands;
+- the **tree** on the left shows the kinds of things that database really has (a PostgreSQL schema, a Firebird trigger, an SQLite file) and nothing it does not have;
+- the **forms and right-click menus** offer what that database and version support.
+
+Robin does not squeeze every database into one lowest-common-denominator shape. That is why the menus differ from one database to the next.
+
+**Always check the connection name before you run or save anything.** It is shown at the bottom of the editor.
+
+## The databases
+
+**Six databases are supported in this release.** They are the six we took all the way to the level of support we demand, which is why they are the ones we are releasing now. They are in the table below. This is still an alpha, so "supported" means a database has reached the level we are aiming for. It is not a promise that it will work for you.
+
+| Database | What is different about it |
+| :--- | :--- |
+| **Firebird** | Uses its own transaction model, service operations (backup, repair) and triggers at the database level. |
+| **PostgreSQL** | Has schemas, roles and privileges of its own, and forms that change with the PostgreSQL version. |
+| **MySQL** | A "database" and a "schema" are the same thing. MySQL-specific administration applies. |
+| **MariaDB** | Looks like MySQL but is handled separately, so check it separately. |
+| **DuckDB** | A registered **file**, not a server. Files you attach during a session are part of that session only. |
+| **SQLite** | A registered **file** is the database. Anything attached is part of the session only. |
+
+**The other 18 follow one at a time** (for example ClickHouse, CockroachDB, Redis, MongoDB or Neo4j). We work on a single database until it passes the same tests and meets the same requirements as the first six, release its support, then start the next. Until a database has had its turn it is not part of the supported set. **We are starting with open-source databases** (all six above are), and we plan to add support for commercial databases during the beta period, one at a time and to the same standard. The [status table](https://github.com/scratchbird-software-inc/CDEadmin/blob/master/docs/en_US/implementation_status.rst) says what has been checked for each.
+
+## Connecting
+
+1. Open the **Data Navigator**, choose a database kind and press **Register…**.
+2. Fill in the form. Server databases ask for a host, port and account; SQLite and DuckDB ask for a file.
+3. Tick **Connect now?** to connect straight away.
+
+![Registering an SQLite file](images/05-register-connection.png)
+
+Some servers (MariaDB and MySQL) list their databases only after you register each one with **Register existing database…**.
+
+## Looking at data and changing it
+
+Right-click a table and choose **Browse data** to see its rows.
+
+![A table's rows](images/09-data-viewer.png)
+
+You can edit a row only when Robin can identify it for certain, normally through a primary key. A view, or a table with no key, can be browsed but not edited, because Robin will not guess which row you mean. Changes wait for you to save them.
+
+## Backups and structure changes
+
+Backup, restore and changes to a table's structure use reviewed steps that name the exact server and database or file. They are done with the database's own methods; read [Schema diagrams and reviewed changes](Schema-Review) before changing a structure.
+
+## Drawing a database
+
+You can read a registered database's tables into an entity-relationship diagram: right-click the database, choose **Database workspace**, then **Design from this database…**. This has been checked against Firebird, PostgreSQL, MySQL, MariaDB, SQLite and DuckDB.
+
+![A diagram read from a database](images/31-erd-frappe-books.png)
+
+## More
+
+- [A tour of ScratchRobin](A-tour-of-ScratchRobin)
+- [Dashboards and monitoring](Dashboards-and-Monitoring)
+- [SQL history and saved work](SQL-History-and-Saved-Work)
+- [Troubleshooting](Troubleshooting)

@@ -17,7 +17,7 @@ import {
   providerEndpointUrl, refreshProviderListing, reportServerEditorFailure, tryOpenFamilyEditor, tryOpenServerForm,
 } from './ProviderObjectEditor';
 import {diagramChoices} from 'sources/cdeadmin_ui/integrations/ddn/toDiagramMenu';
-import {postDesignShortcut} from 'sources/cdeadmin_ui/integrations/ddn/designShortcut';
+import {isTableShortcut, postDesignShortcut, tableShortcutFields} from 'sources/cdeadmin_ui/integrations/ddn/designShortcut';
 import {postIntent as postQueryDatasourceIntent} from 'sources/cdeadmin_ui/modules/bi_jobs/queryIntent';
 import {isObjectPermissionsSupported} from 'sources/cdeadmin_ui/surfaces/ObjectPropertiesInspector';
 import {
@@ -369,6 +369,12 @@ export function openRegisteredTool(surfaceId, endpoint, title, args = {}) {
       providerId: endpoint.data.cde_engine_id,
       endpointLabel: label,
     };
+    if(isTableShortcut(args.design_shortcut)) {
+      Object.assign(payload, tableShortcutFields(args.design_shortcut, args.__itemData));
+      // The menu label is not a title for the new design; the designer names it from the table.
+      delete payload.title;
+      delete payload.__itemData;
+    }
     if(args.design_shortcut === 'erd_from_database') {
       // The ERD import reads the live catalog through this endpoint and
       // database (the catalog_model action), whatever the engine.

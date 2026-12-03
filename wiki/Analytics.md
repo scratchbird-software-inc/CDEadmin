@@ -27,6 +27,18 @@ A **job** is a small project:
 | **PENDING** | Waiting for someone to approve it. |
 | **APPROVED** | Approved and frozen. To change it you start a new revision. |
 
+## Building displays
+
+A **display** is one chart, table or number. Choose a data source, how to show it (bar, line, area, pie, funnel, scatter, KPI, table and more), and set its options.
+
+![The display editor](images/41-analytics-display-editor.png)
+
+**Data sources** can be added from a table, view or procedure, or built by joining two stored sources.
+
+![A new data source](images/42-analytics-new-datasource.png)
+
+![The join builder](images/43-analytics-join-builder.png)
+
 ## Dashboards
 
 Open a job and scroll to **Dashboards**; the selected dashboard appears below the lists, with its filters (here *region*, *channel* and *status*) and **Full screen** and **Presentation** buttons.
@@ -43,6 +55,14 @@ You can give other people **view**, **edit** or **manage** access to a job. A pe
 - **Embeds**, which show one chart or dashboard inside another web page using short-lived signed links (there are no public links);
 - a **dashboard server** that shows a dashboard on a screen on the wall, display only, with a token you can revoke;
 - **AI drafting**, which asks an AI service you choose to suggest a chart. It sends only column names and your request (never your rows) and uses a key you type for that request, which is never stored.
+
+**Draft with AI** is in the **Edit** menu. It is greyed out until an administrator allows it, as in this picture.
+
+![The Edit menu, with Draft with AI switched off](images/44-analytics-edit-menu.png)
+
+**Notifications** (in the Share & Deliver menu) lists messages from your alerts and subscriptions.
+
+![Notifications](images/45-analytics-notifications.png)
 
 Each of these is **off** until a person turns it on, and approving a job never turns any of them on. Your administrator also has to allow them on the server.
 

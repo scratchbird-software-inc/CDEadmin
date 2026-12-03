@@ -38,3 +38,18 @@ export function takePendingDesignShortcuts(kinds) {
 export function resetDesignShortcutsForTests() {
   pending = [];
 }
+
+// The table-scoped shortcuts ("New cube / screen mesh from this table", "Where
+// used") name the clicked table so the designer can fill its dialog in.  The
+// menu label that opened them is not a title for the new design.
+const TABLE_SHORTCUTS = new Set(['cube_from_table', 'screen_mesh_from_table', 'where_used']);
+
+export function tableShortcutFields(shortcut, itemData) {
+  if(!TABLE_SHORTCUTS.has(shortcut)) return {};
+  const name = String(itemData?.label ?? '').trim();
+  return name ? {table: name, object_name: name} : {};
+}
+
+export function isTableShortcut(shortcut) {
+  return TABLE_SHORTCUTS.has(shortcut);
+}

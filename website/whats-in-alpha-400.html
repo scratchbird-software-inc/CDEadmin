@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="What the first open build of ScratchRobin, Alpha 400, can do today, what is switched off, what is missing, and how to get it. Current as of 3 December 2026.">
+  <meta name="theme-color" content="#09233a">
+  <title>What is in Alpha 400: ScratchRobin</title>
+  <link rel="icon" type="image/x-icon" href="assets/brand/favicon.ico">
+  <link rel="icon" type="image/svg+xml" href="assets/brand/scratchrobin.svg">
+  <link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="./" aria-label="ScratchRobin home">
+        <img class="brand-symbol" src="assets/brand/scratchrobin-dark.svg" alt="">
+        <span><strong>ScratchRobin</strong><small>Free and open source</small></span>
+      </a>
+      <nav aria-label="Primary navigation">
+        <a href="./">Home</a>
+        <a href="who-is-it-for.html">Who it is for</a>
+        <a href="whats-in-alpha-400.html">What is in Alpha 400</a>
+        <a class="nav-cta" href="https://github.com/scratchbird-software-inc/CDEadmin">Source code <span aria-hidden="true">↗</span></a>
+      </nav>
+    </div>
+  </header>
+  <main id="main">
+    <section class="page-top">
+      <div class="wrap narrow">
+        <p class="section-kicker">ALPHA 400 · AS OF 3 DECEMBER 2026</p>
+        <h1>What is in Alpha 400</h1>
+        <p class="page-lead">This is the first build we are opening up to everyone. It is an alpha: for playing with, reviewing and giving feedback on. It promises nothing. Here is a plain list of what it can do, what is switched off, and what is not there yet.</p>
+      </div>
+    </section>
+
+    <section class="prose-section">
+      <div class="wrap narrow prose">
+        <h2>How to get it</h2>
+        <p><strong>There is no installer and no download yet.</strong> For now you build and run it from the source code. That part is a little technical; once it is running you never need to touch code again.</p>
+        <ul>
+          <li><a href="https://github.com/scratchbird-software-inc/CDEadmin/wiki/Getting-Started">Getting started</a> takes you from nothing to your first query, step by step.</li>
+          <li><a href="https://github.com/scratchbird-software-inc/CDEadmin/blob/master/tools/development/README.md">The demo setup</a> starts Robin with sample databases already loaded, so you have something to look at straight away.</li>
+          <li><a href="https://github.com/scratchbird-software-inc/CDEadmin">The source code</a> is open under the PostgreSQL Licence.</li>
+        </ul>
+
+        <h2>What you can do with it</h2>
+        <ul>
+          <li><strong>Browse databases.</strong> A tree of servers, databases and tables for each supported database, with a right-click menu on everything. Open any table to see its rows.</li>
+          <li><strong>Ask in SQL.</strong> An editor that checks your SQL against the dialect of the connected database, with a result grid.</li>
+          <li><strong>Watch a database.</strong> A dashboard for each database with its version, size, cache and transaction figures, and charts of how they change. We have seen these working on Firebird, MariaDB, MySQL and SQLite.</li>
+          <li><strong>Draw a database.</strong> Read the tables, columns, keys and relationships of a live database into an entity-relationship diagram. This has been checked against PostgreSQL, MySQL, MariaDB, Firebird, SQLite and DuckDB.</li>
+          <li><strong>Compare and plan changes.</strong> Compare two databases or two versions of a design, and review every statement before anything runs.</li>
+          <li><strong>Analytics.</strong> Build jobs that bring data from one or more databases together, draw it as charts and tables (bar, line, area, pie, funnel, scatter, KPI and more), and put it on dashboards you can filter. Data sources can be live, a stored copy, or a local table, and you can join stored sources. You can import and export dashboards from other tools, and convert designs from the earlier Robin BI screens.</li>
+          <li><strong>Your own look.</strong> Light and dark, ten colour schemes, 15 languages you can switch between without a restart, and text and buttons that shrink to fit a smaller window.</li>
+        </ul>
+
+        <h2>Switched off until a person turns it on</h2>
+        <p>Anything that sends data out of Robin starts off, and an administrator or a person with the right access has to switch each one on:</p>
+        <ul>
+          <li>alerts and e-mailed or scheduled reports;</li>
+          <li>embedding a chart or dashboard in another web page;</li>
+          <li>the dashboard server, for showing a dashboard on a wall screen;</li>
+          <li>drafting a chart with an AI service (which would send only column names and your request, never your rows).</li>
+        </ul>
+
+        <h2>Which databases</h2>
+        <p>Six databases are supported in this release: <strong>PostgreSQL, MySQL, MariaDB, Firebird, SQLite and DuckDB</strong>. We took these six all the way to the level of support we demand, which is why they are the ones released now. Eighteen more follow one at a time, each when it meets the same tests and requirements. We are starting with open-source databases, and plan to add support for commercial databases during the beta period.</p>
+
+        <h2>What is not there yet, or is rough</h2>
+        <ul>
+          <li>No installers, and no download links.</li>
+          <li>Some screens are cramped, clipped or oddly labelled. Charts in Analytics dashboards are drawn small. Some screens still show raw technical fields.</li>
+          <li>The PostgreSQL database dashboard shows "not connected" for a server that is connected.</li>
+          <li>Parts of the Cube and Screen Mesh designers, and several of the other workspaces (data lineage, quality, ETL and more), are early and open empty.</li>
+          <li>Permanent monitoring history is not part of this build; trend charts are kept only while Robin runs.</li>
+          <li>The sign-in screen still says "Alpha 0.325". The wording elsewhere says Alpha 400.</li>
+        </ul>
+        <p>We keep a public, numbered list of every problem we find: <a href="https://github.com/scratchbird-software-inc/CDEadmin/blob/master/docs/ALPHA400_FINDINGS.md">the findings file</a>. If you find something that is not on it, please <a href="https://github.com/scratchbird-software-inc/CDEadmin/issues">tell us</a>.</p>
+
+        <p class="prose-note">Everything on this page was true on 3 December 2026. We change this project most days, so for the newest state look at the <a href="https://github.com/scratchbird-software-inc/CDEadmin/commits/master">change history</a>.</p>
+      </div>
+    </section>
+  </main>
+  <footer class="site-footer"><div class="wrap footer-inner"><span>ScratchRobin is free software under the PostgreSQL Licence. It began as an independent fork of pgAdmin 4 (9.17) and is not affiliated with the pgAdmin team. Figures and screenshots as of 3 December 2026.</span><span><a href="https://github.com/scratchbird-software-inc/CDEadmin/blob/master/LICENSE">Licence</a><a href="https://github.com/scratchbird-software-inc/CDEadmin/blob/master/NOTICE">Notices</a><a href="https://github.com/scratchbird-software-inc/CDEadmin/blob/master/SECURITY.md">Security</a></span></div></footer>
+</body>
+</html>

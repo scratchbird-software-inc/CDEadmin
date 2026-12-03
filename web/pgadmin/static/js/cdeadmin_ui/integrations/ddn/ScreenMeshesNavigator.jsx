@@ -168,15 +168,17 @@ function makeSeededTableMesh({
 
 function extractShortcutTableRef(detail = {}) {
   if (!detail || typeof detail !== 'object') return '';
-  if (detail.resource_id) return String(detail.resource_id).trim();
+  // A readable name ("main.orders") is what the "Seed from catalog table"
+  // field takes; the native resource id is only a last resort.
   if (detail.qualified_name) return String(detail.qualified_name).trim();
   if (detail.target_ref) return String(detail.target_ref).trim();
   if (detail.schema && (detail.table || detail.table_name || detail.name)) {
     return `${detail.schema}.${detail.table || detail.table_name || detail.name}`;
   }
-  return String(
-    detail.table || detail.table_name || detail.name || detail.label || ''
-  ).trim();
+  const named = String(detail.table || detail.table_name || detail.name || '').trim();
+  if (named) return named;
+  if (detail.resource_id) return String(detail.resource_id).trim();
+  return String(detail.label || '').trim();
 }
 
 export function ScreenMeshesNavigator({

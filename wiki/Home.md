@@ -2,7 +2,7 @@
 
 **ScratchRobin** (Robin for short) is one application for looking at, querying, designing and monitoring many different databases. You do not need to be a programmer to use it, though it helps to know what a database is.
 
-> **Alpha 400** is the first build open to everyone. It is **not approved for production use**: try it on databases you can afford to lose, and tell us what is wrong.
+> **Alpha 400** is the first build open to everyone. It is for playing with, reviewing and giving feedback on. **It promises nothing and is not for production use**: try it on databases you can afford to lose, and tell us what is wrong or missing.
 
 ![ScratchRobin's SQL editor with a query and its results](images/10-sql-editor.png)
 
@@ -20,7 +20,6 @@
 
 [Engine workflows](Engine-Workflows) · [Schema diagrams and reviewed changes](Schema-Review) · [Dashboards and monitoring](Dashboards-and-Monitoring) · [SQL history and saved work](SQL-History-and-Saved-Work)
 
-*These four are still written for a technical reader; we are rewriting them for Alpha 400.*
 
 ## For developers
 

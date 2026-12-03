@@ -6,7 +6,7 @@
 
 ![ScratchRobin showing a database's tables and a live query result](docs/screenshots/10-sql-editor.png)
 
-> **Alpha software.** Alpha 400 is the first build we are making available to everyone. It is good enough to try and tell us what you think, and it is **not approved for production use**. Use disposable databases while you evaluate it, and read [What works today](#what-works-today).
+> **This is an alpha.** Alpha 400 is the first build we are making available to everyone. It is for people to play with, review and give feedback on. **It promises nothing and is not for production use.** Use disposable databases while you evaluate it, and tell us what you find, and read [What works today](#what-works-today).
 
 ---
 
@@ -34,11 +34,15 @@ More pictures and walk-throughs are on the **[wiki tour](wiki/A-tour-of-ScratchR
 
 ## Which databases does it work with?
 
-Robin knows how to talk to **24 database families**. Each keeps its own commands, objects and rules: Robin does not force them into one lowest-common-denominator shape.
+**Six databases are supported in this release:** PostgreSQL, MySQL, MariaDB, Firebird (server and embedded), SQLite and DuckDB. These are the six we took all the way to the level of support we demand, which is why they are the ones we are releasing now. Each keeps its own commands, objects and rules: Robin does not force them into one lowest-common-denominator shape.
 
-| Kind | Databases |
+**The other 18 follow one at a time.** We work on a single database until it passes the same tests and meets the same requirements as the first six, release its support, and then start the next. Until a database has had its turn it is not part of the supported set. The ones coming are listed below.
+
+**We are starting with open-source databases.** All six above are open source. We plan to add support for commercial databases during the beta period, one at a time and to the same standard.
+
+| Kind | Coming next, as each one is ready |
 | :--- | :--- |
-| **Everyday SQL** | PostgreSQL, MySQL, MariaDB, Firebird (server and embedded), SQLite, DuckDB, ClickHouse, Dolt, XTDB |
+| **More everyday SQL** | ClickHouse, Dolt, XTDB |
 | **Scale-out SQL** | CockroachDB, TiDB, Vitess, YugabyteDB |
 | **Fast stores and ledgers** | Redis, Apache Cassandra, FoundationDB, TiKV, Apache Ignite, immudb |
 | **Documents, graphs, search, vectors, time series** | MongoDB, Neo4j, OpenSearch, Milvus, InfluxDB |
@@ -51,10 +55,10 @@ Robin is built for **ScratchBird**, our own database, and works with it through 
 
 Alpha means unfinished. Here is the honest state:
 
-- **The best-tested databases** are the ones in the demo set: PostgreSQL, MySQL, MariaDB, Firebird, SQLite and DuckDB. The others are present but have had less testing; the [status table](docs/en_US/implementation_status.rst) says exactly what has been checked for each.
+- **Six databases are supported:** PostgreSQL, MySQL, MariaDB, Firebird, SQLite and DuckDB. The other 18 will be released one at a time, each when it meets the same tests and requirements. The [status table](docs/en_US/implementation_status.rst) says exactly what has been checked for each.
 - **Some screens are rough.** We keep a list of what we know is not right yet in [docs/ALPHA400_FINDINGS.md](docs/ALPHA400_FINDINGS.md). Please add to it.
 - **Nothing sends your data anywhere by itself.** Alerts, e-mailed reports, embedded dashboards, a dashboard server and AI drafting all exist but are **switched off** until a person with the right access turns each one on.
-- **Not ready for production.** Do not point it at a database you cannot afford to lose.
+- **An alpha promises nothing.** "Supported" for a database means it has reached the level we are aiming for, not that you can depend on it yet. Do not point Robin at a database you cannot afford to lose. Your feedback is the point of this release: please open an [issue](https://github.com/scratchbird-software-inc/CDEadmin/issues).
 
 ---
 

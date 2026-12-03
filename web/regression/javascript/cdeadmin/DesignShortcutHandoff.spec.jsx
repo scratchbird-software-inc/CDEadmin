@@ -70,3 +70,16 @@ describe('live catalog model read', () => {
     await expect(readCatalogModel('/e', 'db', {api: {post: async () => ({data: {data: {}}})}})).rejects.toThrow(/could not be read/);
   });
 });
+
+describe('table shortcuts name the clicked table', () => {
+  const {tableShortcutFields, isTableShortcut} = require('sources/cdeadmin_ui/integrations/ddn/designShortcut');
+
+  it('adds the table name for the table-scoped shortcuts only', () => {
+    expect(isTableShortcut('cube_from_table')).toBe(true);
+    expect(isTableShortcut('erd_from_database')).toBe(false);
+    expect(tableShortcutFields('cube_from_table', {label: ' bi_sales '})).toEqual({table: 'bi_sales', object_name: 'bi_sales'});
+    expect(tableShortcutFields('screen_mesh_from_table', {label: 'customers'}).table).toBe('customers');
+    expect(tableShortcutFields('erd_from_database', {label: 'db'})).toEqual({});
+    expect(tableShortcutFields('cube_from_table', {})).toEqual({});
+  });
+});
