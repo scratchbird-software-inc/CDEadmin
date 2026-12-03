@@ -1,0 +1,239 @@
+# Health Reporter module specification
+
+**Status: draft for owner review, 3 December 2026. Not yet approved.** Written from the planning session of that date. Nothing in this document is implemented by it.
+PostgreSQL Licence.
+
+*Documentation last reviewed: 3 December 2026, for Alpha 0.4 (in preparation, not yet released). This is a new specification, written that day.*
+
+Owner words for the module (`docs/MODULE_MAP.md`, 2026-12-02): *"custom hardware and service monitoring in the class of Datadog, Dynatrace, New Relic,
+Prometheus and Grafana, Zabbix, Nagios Core and XI, Checkmk, PRTG, SolarWinds Observability, Netdata, LogicMonitor and Site24x7."*
+Refined in the planning session of 2026-12-03: **focused, leveraging existing tools.**
+
+## 1. Owner decisions, 2026-12-03
+
+| # | Decision |
+| --- | --- |
+| HR-D1 | **Focused.** Health Reporter monitors the machines and services that Robin's databases depend on, and ties them to those databases. It uses existing tools and formats for remote monitoring, and expands if there is demand. It does not try to be the whole Datadog or Zabbix class. |
+| HR-D2 | **The support rule.** If Robin offers support for a tool, it offers **all** of that tool's utilities, **without the painful text scripts** (a graphical interface instead), and **with import of that tool's existing configuration**. A tool whose feature list is not complete is not described as supported. |
+| HR-D3 | **Alpha 0.4 tool: Nagios Core only.** Its feature set is complete in 0.4 (section 5). Prometheus exporter reading follows after 0.4 and is not called supported until its own feature list is complete. |
+| HR-D4 | **Robin is the engine.** Robin schedules and runs the checks itself, keeps the states, and provides the graphical configuration. No Nagios server is needed. |
+| HR-D5 | **Target feature set: Nagios Core.** Nagios XI's extra features are not copied. |
+| HR-D6 | **Import and export of Nagios configuration:** import hosts, services, commands, contacts, time periods and templates from Nagios files, edit graphically, and export back to Nagios files so people can leave or run both. |
+| HR-D7 | **Checks run in Robin only** in 0.4, including while locked or minimised. The master application coordinates monitoring across the organisation later. |
+| HR-D8 | **History in a local store with rollups:** recent samples in full, older ones as hourly and daily summaries, with set retention. |
+| HR-D9 | **Command execution is off until an administrator enables it, and is restricted:** a specific permission to define commands; commands run only from configured plugin folders, as the Robin user, with macro values escaped and every run logged. |
+| HR-D10 | **Engines on Linux, Windows and macOS** in 0.4. The platform teams qualify the Windows and macOS engines (section 9). |
+| HR-D11 | **Database-aware checks are built in** as service types (section 6). |
+| HR-D12 | **Nagios-style reports are built on Analytics:** the monitoring history is an Analytics data source and the reports are displays over it. |
+| HR-D13 | **Prometheus exporters** are in the 0.4 source list (owner) but not offered as "supported" until complete (HR-D2); see section 8. |
+
+## 2. Principles
+
+1. **Clean room.** Nagios Core is GPL; Robin is under the PostgreSQL Licence. Nothing is copied from Nagios code, documentation text or its plugins. The configuration file format and the documented behaviour are reproduced from public descriptions, with the behaviour proved by tests (section 12). Third-party items need their licence and attribution recorded (`AGENTS.md`, 2026-11-29).
+2. **Plugins are not bundled.** The Nagios check plugins are separate programs, usually installed from the operating system's monitoring-plugins package. Robin runs the ones installed and does not ship them (`AGENTS.md`, 2026-11-13: no bundled vendor utilities, host binary path passthrough).
+3. **Graphical first.** Every Nagios object and option has a typed form control. No raw configuration text box; the text format exists only for import and export.
+4. **Honest states.** UNKNOWN and *stale* are real states, never shown as OK. A check that has not run shows "not yet checked".
+5. **Standalone.** Nothing requires the master. Passing results to a master is later.
+6. **Display-only dashboards; collectors independent of viewers** (existing direction). Checks keep running while Robin is locked or minimised.
+7. **Credentials** for remote checks live in the encrypted store, never in the configuration files or exports.
+8. **Nothing outward by itself.** Notifications that leave the machine (e-mail, commands) follow the same reviewed, switched-on rule as other outward effects.
+9. **Descriptor-driven, design-system-only, plain language** (existing UI rules).
+
+## 3. Structure of the module
+
+* **Left drawer: the Monitor Navigator.** Hosts and host groups, services and service groups, contacts, time periods, commands, templates. Status colours on each.
+* **Surfaces** (sub-tabs of one module):
+  1. **Status:** the tactical overview, host and service lists, problems, the map.
+  2. **Configure:** forms for every object; import and export.
+  3. **Control:** downtime, acknowledgements, comments, forced checks, enable and disable.
+  4. **Reports:** the Nagios-style reports as Analytics displays.
+  5. **Engine:** the monitoring process status, performance, scheduling queue and event log.
+* **Right drawer:** properties and history of the selected host or service.
+* **Existing foundation:** the collector and monitoring back end for databases (`workspace/monitoring_host.py`, `monitoring_fleet.py`, `monitoring_findings.py`, `monitoring_delegation.py`), the report scheduler and report delivery, dashboard definitions, and the Analytics display model. There is **no** machine, process or service monitoring today, and no check scheduler, plugin runner or alert evaluation.
+
+## 4. What Robin adds to Nagios
+
+* **Databases as first-class services** tied to the host that carries them (section 6).
+* **Plain-language forms** and validation instead of configuration text, with an explanation of each option.
+* **Reports as editable Analytics displays**, sharing and scheduling included.
+* **Incidents and on-call:** an alert starts an incident (Project Manager, `docs/PROJECT_MANAGER.md`); maintenance windows and on-call rotations from Project Manager apply (section 7).
+* **The attention feed, tray and user dashboard** (`docs/USER_DASHBOARD.md`), so a failure on a monitored machine reaches a person who has Robin minimised.
+
+## 5. Nagios Core parity matrix (HR-NAG)
+
+Every row is **in Alpha 0.4** (HR-D2, HR-D3). The disposition says how Robin provides it. "Form" means a typed graphical control. Rows are from the public description of Nagios Core; any feature found missing from this list is a defect in this document.
+
+### 5.1 Objects and configuration (HR-NAG-CFG)
+
+| ID | Nagios feature | Robin |
+| --- | --- | --- |
+| HR-NAG-CFG-01 | Hosts: address, parents, check command, check period, intervals, attempts, notifications, flapping, custom variables | Form; parents shown as a dependency tree |
+| HR-NAG-CFG-02 | Host groups | Form; membership by pick-list |
+| HR-NAG-CFG-03 | Services: host, description, check command and arguments, intervals, attempts, notifications, flapping, custom variables | Form; arguments as named fields per command |
+| HR-NAG-CFG-04 | Service groups | Form |
+| HR-NAG-CFG-05 | Contacts: addresses, notification options and periods, commands | Form; may link to a Robin user and to an on-call rotation |
+| HR-NAG-CFG-06 | Contact groups | Form |
+| HR-NAG-CFG-07 | Time periods, including exceptions and exclusions | Calendar-style editor |
+| HR-NAG-CFG-08 | Commands (check, notification, event handler) with macros | Form; macro picker; command subject to HR-D9 |
+| HR-NAG-CFG-09 | Templates with inheritance (use, register off) | Template objects; inherited values shown with their source |
+| HR-NAG-CFG-10 | Custom variables (`_NAME`) | Named custom fields |
+| HR-NAG-CFG-11 | Host and service dependencies | Form; shown in the dependency view |
+| HR-NAG-CFG-12 | Host and service escalations | Form |
+| HR-NAG-CFG-13 | Macros: standard, on-demand, custom, resource (`$USERn$`) | Macro reference in the form; resource macros held as protected values |
+| HR-NAG-CFG-14 | Main configuration options (intervals, timeouts, retention, logging, performance data, freshness, flap detection, event handlers, external commands) | **Engine settings** form with every option explained |
+| HR-NAG-CFG-15 | Configuration verification (the preflight check) | A "check configuration" action that lists errors and warnings in plain language |
+
+### 5.2 Checking (HR-NAG-CHK)
+
+| ID | Nagios feature | Robin |
+| --- | --- | --- |
+| HR-NAG-CHK-01 | Active host and service checks run on a schedule with intervals, retry intervals and check periods | The check scheduler |
+| HR-NAG-CHK-02 | Plugin interface: exit code 0, 1, 2, 3 and text output with optional performance data after a `|` | Plugin runner, run under HR-D9 |
+| HR-NAG-CHK-03 | Check timeouts and plugin timeouts | Engine settings |
+| HR-NAG-CHK-04 | Soft and hard states; maximum check attempts; retry logic | State engine |
+| HR-NAG-CHK-05 | Host reachability through parent hosts (UNREACHABLE) | Dependency-aware state engine |
+| HR-NAG-CHK-06 | Passive checks and freshness checking | Intake of passive results (section 11, decision) |
+| HR-NAG-CHK-07 | Performance data parsed and stored | Parsed into the history store; units, warning and critical values, minimum and maximum |
+| HR-NAG-CHK-08 | Flap detection with low and high thresholds and state-change history | State engine |
+| HR-NAG-CHK-09 | Obsessive-compulsive host and service processing | Provided for completeness (hands results to a command); off by default |
+| HR-NAG-CHK-10 | Remote execution (NRPE) client, and agents on Windows (NSClient++) reached through it | Built-in client; no agent of Robin's own |
+| HR-NAG-CHK-11 | Scheduling: initial spread, check latency, parallelisation, reaper | Engine settings and the scheduling queue view |
+
+### 5.3 Notifications and alert logic (HR-NAG-NOT)
+
+| ID | Nagios feature | Robin |
+| --- | --- | --- |
+| HR-NAG-NOT-01 | Notifications on down, unreachable, recovery, warning, critical, unknown, flapping and downtime events | Notification rules per contact; command-based delivery under HR-D9, plus the built-in tray and e-mail |
+| HR-NAG-NOT-02 | Notification intervals, first-notification delay, notification periods, and which states notify | Form |
+| HR-NAG-NOT-03 | Escalations | As HR-NAG-CFG-12 |
+| HR-NAG-NOT-04 | Suppression: downtime, acknowledgement, flapping, dependencies, disabled notifications | State engine |
+| HR-NAG-NOT-05 | Notification logs | Event log and notification report |
+
+### 5.4 Event handlers (HR-NAG-EVT)
+
+| ID | Nagios feature | Robin |
+| --- | --- | --- |
+| HR-NAG-EVT-01 | Global and per-object event handlers on state change | Form; commands under HR-D9, **off by default** |
+| HR-NAG-EVT-02 | Handlers run for soft and hard changes with state-type macros | State engine |
+
+### 5.5 Control: downtime, acknowledgements, comments, commands (HR-NAG-CTL)
+
+| ID | Nagios feature | Robin |
+| --- | --- | --- |
+| HR-NAG-CTL-01 | Scheduled downtime for hosts and services, fixed and flexible, with propagation to child hosts | Form; **linked to the Project Manager window calendar** |
+| HR-NAG-CTL-02 | Acknowledgements (sticky or not, with notification, persistent) | Buttons on the problem; the acknowledgement is also the first step of an incident |
+| HR-NAG-CTL-03 | Comments on hosts and services | Form |
+| HR-NAG-CTL-04 | Force an immediate check; enable or disable checks, notifications, flap detection, event handlers, passive checks, per object or globally | Buttons and a global control panel |
+| HR-NAG-CTL-05 | The external command interface (all named commands) | Provided as a Robin **action interface** with the same effects; a local file-style command intake only if the owner decides (section 11) |
+
+### 5.6 Status views (HR-NAG-VIEW)
+
+| ID | Nagios view | Robin |
+| --- | --- | --- |
+| HR-NAG-VIEW-01 | Tactical overview | The Status surface and a user dashboard tile |
+| HR-NAG-VIEW-02 | Host detail, service detail, problem views (unhandled, all) | Lists with filters, colours and sorting |
+| HR-NAG-VIEW-03 | Host group and service group overview, summary and grid | Group views |
+| HR-NAG-VIEW-04 | Status map (layout of hosts by parent) | Rendered by the shared diagram libraries; the old 3-D map is not copied |
+| HR-NAG-VIEW-05 | Network outages (hosts causing unreachable children) | Problems view |
+| HR-NAG-VIEW-06 | Comments, downtime, scheduling queue, process and performance information | Control and Engine surfaces |
+| HR-NAG-VIEW-07 | Configuration viewer | Read-only view of every object |
+
+### 5.7 Reports (HR-NAG-REP; HR-D12, built on Analytics)
+
+| ID | Nagios report | Robin |
+| --- | --- | --- |
+| HR-NAG-REP-01 | Availability for hosts, services and groups over a period, with scheduled downtime and assumed states | Analytics display |
+| HR-NAG-REP-02 | Trends (state over time) | Analytics display |
+| HR-NAG-REP-03 | Histogram of alerts | Analytics display |
+| HR-NAG-REP-04 | Alert history and alert summary | Analytics display and list |
+| HR-NAG-REP-05 | Notification history | Analytics display and list |
+| HR-NAG-REP-06 | Event log | Engine surface |
+| HR-NAG-REP-07 | Performance graphs from performance data | Analytics display over the rollups |
+
+### 5.8 Import, export and the ecosystem (HR-NAG-IMP)
+
+| ID | Capability | Robin |
+| --- | --- | --- |
+| HR-NAG-IMP-01 | Import object definition files (hosts, services, commands, contacts, time periods, groups, templates, dependencies, escalations) and the main configuration | Import with a preview and a plain-language report of anything not imported or changed |
+| HR-NAG-IMP-02 | Import resource macros | Held as protected values; never exported in clear |
+| HR-NAG-IMP-03 | Export the same objects back to files that Nagios Core accepts | Export; round-trip tests (section 12) |
+| HR-NAG-IMP-04 | Import and export of state retention | Optional |
+| HR-NAG-IMP-05 | Distributed monitoring (several engines reporting to one) | Provided later through the master (HR-D7) |
+
+## 6. Database-aware services (HR-DB, HR-D11)
+
+Built-in service types on Robin's own drivers, tied to the host that carries the database and usable in any Nagios object (service, dependency, escalation, report):
+
+* Connection up and latency.
+* Replication lag and replica state.
+* Backup age and last restore-drill result (shares data with `PM-SYS-02` and `DM-OPS-06`).
+* Long-running transactions, lock waits, session counts.
+* Disk and size growth for the database.
+* Version and support end date (`PM-SYS-01`).
+
+A database service and its host's services appear together, so "database slow while the host is out of memory" is one view.
+
+## 7. Connections to other modules
+
+| Module | Connection |
+| --- | --- |
+| Project Manager | Windows from the calendar become scheduled downtime; on-call rotations say who a notification addresses; an acknowledged alert starts an incident; runbooks open beside the alert; assets are the hosts (a host can link to its asset) |
+| Data & Engine Manager | Database metrics stay there; this module adds host metrics and joins them; connection state feeds the same attention feed |
+| Analytics | Owns the report displays; monitoring history is a data source (HR-D12) |
+| Reporting | Scheduled monitoring reports use the report scheduler and delivery |
+| User dashboard | Status tiles, problems, and the tray alert for a failure on a monitored machine |
+| Master | Later: aggregation across Robins, distributed monitoring, shared configuration |
+
+## 8. Prometheus (after Alpha 0.4)
+
+The owner included Prometheus exporters in the source list. Under HR-D2 it is not called supported until its feature list is complete. A separate parity matrix will be written for it (scraping, labels, queries, alert rules, recording rules, targets) before it is offered. Until then Robin may read an exporter's metrics as a plain check source **without** claiming Prometheus support.
+
+## 9. Platforms (HR-D10)
+
+* The check scheduler, state engine and store are one cross-platform engine in the Robin process, independent of the user interface.
+* **Linux:** built and checked here. **Windows and macOS:** the platform teams must supply and qualify the engine, the plugin-folder rules, the escaping of macro values for each shell, and the resident behaviour. Plugins that are Unix programs will not run on Windows; Windows targets are checked remotely (NRPE with NSClient++) or with Windows-native plugins the user installs.
+* No claim of Windows or macOS support is made until their evidence exists.
+
+## 10. Security
+
+* **Command execution is off until an administrator turns it on** (HR-D9); defining a command needs a specific permission; commands run only from configured folders; the Robin user runs them; macro values are escaped for the command's shell; every run is logged with who defined the command.
+* Credentials for NRPE, SSH-style access or SNMP-style access are in the encrypted store, referenced by id.
+* An exported configuration never contains a credential or a resource macro value.
+* Intake of passive results (HR-NAG-CHK-06) needs a network listener on the Robin machine: off by default, authenticated, with a token per sender (section 11).
+* Checks are read-only by design; event handlers that change things are the user's own commands under the rules above.
+* Row, column and domain security still waits for SBsql.
+
+## 11. Open decisions
+
+1. **Passive results.** Intake needs a listener (NSCA- or NRDP-style). In 0.4 with a token and off by default, or after 0.4?
+2. **External command interface.** Provide a local file or pipe that accepts Nagios external commands for compatibility, or only Robin's action interface?
+3. **Scale target for 0.4:** how many hosts and services must one Robin handle on a workstation (suggest 500 hosts and 5,000 services)?
+4. **Retention defaults** for full samples, hourly and daily summaries.
+5. **Contacts and Robin users:** are contacts always linked to users, or can they be plain addresses?
+6. **Plugin sourcing** on Windows and macOS: documented install of a monitoring-plugins package, or a recommended set?
+7. **Reference for conformance:** may the test suite run a real Nagios Core as a comparison (external, not shipped)?
+8. **The map.** Is the status map in 0.4, given the diagram work is paused for the ERD?
+
+## 12. Acceptance (proposed)
+
+1. **Import and round trip.** A set of real Nagios configurations (small, medium and one with templates, dependencies and escalations) imports with a report of anything changed, and exports to files Nagios Core accepts that behave the same.
+2. **Behaviour conformance.** For the same configuration and a scripted sequence of plugin results, Robin's soft and hard state changes, flapping, notifications, escalations, downtime effects and reachability decisions match a reference run of Nagios Core (the reference is an external test oracle, not shipped).
+3. **Parity.** Every row of section 5 is built, reachable from a menu, and has a test.
+4. **Database services.** Each service in section 6 works for each of the six supported engines, or says plainly that the engine cannot provide it.
+5. **Resident.** A seven-day run, minimised and locked, with a stated check load and bounded memory, keeps checking and delivers an alert to the tray.
+6. **Security.** With commands disabled nothing runs; with commands enabled only configured folders run; macro injection tests fail safely; an export contains no secrets.
+7. **Reports.** The availability, trend, histogram and alert reports match Nagios figures for the same history.
+8. **Interface.** Plain language everywhere; installed on entry and removed on exit; fifteen locales without a restart.
+
+## 13. Implementation plan (proposed)
+
+Each phase is reviewed by the owner before the next.
+
+1. **Engine core:** the object model, the store and rollups, the check scheduler, plugin runner under HR-D9, state engine (soft and hard, flapping, reachability), the Nagios parser and exporter.
+2. **Configure:** forms for every object, templates, the preflight check, import with report and export.
+3. **Status and control:** the Status surface, downtime, acknowledgements, comments, forced checks, the attention feed and the tray alert.
+4. **Notifications and escalations,** event handlers, the Project Manager links (windows, on-call, incidents, runbooks).
+5. **Database-aware services** for the six engines.
+6. **Reports** as Analytics displays; the Engine surface.
+7. **Platforms:** Windows and macOS engines with the platform teams.
+8. **Conformance and acceptance** (section 12). After Alpha 0.4: the Prometheus matrix, passive intake if deferred, and the master's distributed monitoring.

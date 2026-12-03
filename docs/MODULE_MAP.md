@@ -11,7 +11,7 @@ page is the one place that says what each contains and where the edges are. Post
 | Design & Planning | ERD, whiteboard, mind maps, DDN, documentation | to be written or updated (ERD and DDN designer decisions are in AGENTS.md) |
 | Reporting | report designer and export format setup, including automated reports | to be written |
 | Data Developer | data import and export, database Git support, schema diff, screen mesh designer, data migration, CDC developer, replication | to be written or updated |
-| Health Reporter | custom hardware and service monitoring in the class of Datadog, Dynatrace, New Relic, Prometheus and Grafana, Zabbix, Nagios Core and XI, Checkmk, PRTG, SolarWinds Observability, Netdata, LogicMonitor and Site24x7 | to be written |
+| Health Reporter | custom hardware and service monitoring in the class of Datadog, Dynatrace, New Relic, Prometheus and Grafana, Zabbix, Nagios Core and XI, Checkmk, PRTG, SolarWinds Observability, Netdata, LogicMonitor and Site24x7 | **`docs/HEALTH_REPORTER.md`** (draft for owner review, 2026-12-03) |
 
 ## Edges proposed so far (to be confirmed in each module's specification)
 
