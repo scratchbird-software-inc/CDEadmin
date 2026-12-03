@@ -121,7 +121,7 @@ State: **Built** (code present and wired, from reading), **Partial**, **Gap** (n
 | DM-EDIT-02 | Tier 2 and 3 operation dialogs: plan, confirm, receipt, execution host, output | Built | `OperationDialog.jsx` |
 | DM-EDIT-03 | Read-only mode and native diff view | Built | |
 | DM-EDIT-04 | Bulk plan and apply | Built (back end) | `visual_admin_bulk_*`; front-end reach **verify** |
-| DM-EDIT-05 | Every operation complete (not draft) for the six engines | **Gap** | PostgreSQL 40 and SQLite 113 draft operations (section 5) |
+| DM-EDIT-05 | Every operation complete (not draft) for the six engines | **Gap** | PostgreSQL 40 and SQLite 113 draft operations (section 5). **Owner: finish all before 0.4** |
 
 ### 6.5 Data Viewer (DM-VIEW; normative in `data_navigator_surfaces.rst`)
 
@@ -174,7 +174,7 @@ State: **Built** (code present and wired, from reading), **Partial**, **Gap** (n
 | --- | --- | --- | --- |
 | DM-OPS-01 | Backup and restore: PostgreSQL host tools and continuity; MySQL and MariaDB native; SQLite online backup; Firebird local backup and restore | Built (back end) | DuckDB: only permission declarations and copy and dump modules seen: **verify** |
 | DM-OPS-02 | Import and export per engine, including DDN-based transfer between database targets | Built (back end) | `workspace/transfer.py`, `*_data_import.py` |
-| DM-OPS-03 | Test-data generation | Partial | Back end for five engines; no clear front-end surface was found: **verify** |
+| DM-OPS-03 | Test-data generation | Partial | Back end for five engines; the surface is Data Developer's (decision 4) |
 | DM-OPS-04 | Maintenance operations (analyze, vacuum, check and others) | Built | Through operation dialogs; the draft operations are DM-EDIT-05 |
 | DM-OPS-05 | Native operation record: events, evidence, idempotency keys, provider audit | Built | `cdeadmin/operations/` |
 | DM-OPS-06 | Record each backup and each restore drill (when, by whom, result, which database) so the Project Manager can show "backup and restore proof" (`PM-SYS-02`) | **Gap** | The operation record holds applied operations; a per-database backup and drill history is not a defined read model |
@@ -235,16 +235,16 @@ The module is acceptable for Alpha 0.4 when, for each of the six engines, all of
 | Live check of every row marked **verify** | all |
 | The remaining inherited-code dependencies for PostgreSQL utilities | DM-MENU-05 |
 
-## 11. Decisions needed from the owner
+## 11. Decisions answered, 2026-12-03
 
-1. **Draft operations:** finish them all for 0.4, or ship with the draft ones hidden and counted as not done?
-2. **Dashboards without a viewer:** acceptable for 0.4 if the page says plainly that the engine has no dashboard yet?
-3. **Recents and favourites:** wanted in the Data Explorer, or only on the user dashboard?
-4. **Test data:** a surface in this module, or part of Data Developer?
-5. **Notebooks:** stay in this module's SQL Editor, or move to Project Manager?
-6. **Inherited PostgreSQL utilities:** keep using the inherited code through the identity bridge for 0.4, or replace it first?
-7. **Metric history:** which store until ScratchBird history resumes (the external archive, or a local Firebird file)?
-8. **Order of work** for sections 10 and 8, given Analytics is first (suggested order below).
+1. **Draft operations: finish them all before 0.4** (PostgreSQL 40, SQLite 113). Where an operation proves not viable for an engine, the limit and the reason are stated; nothing is dropped silently.
+2. **Dashboards:** every supported engine gets a viewer, or a plain statement that it has none and why.
+3. **Recents and favourites:** favourites in the Data Explorer tree; recents on the user dashboard.
+4. **Test data** lives in Data Developer (`docs/DATA_DEVELOPER.md` DD-TD).
+5. **Notebooks** stay in this module's SQL Editor; Project Manager links runbooks to them.
+6. **Inherited PostgreSQL utilities:** kept through the identity bridge for 0.4; replaced afterwards.
+7. **Metric history:** one shared local store with rollups, used by the database dashboards and Health Reporter (`docs/HEALTH_REPORTER.md` HR-D8), until ScratchBird history resumes.
+8. **Order of work:** set in the combined 0.4 work order. The size of item 1 is the main schedule risk.
 
 ## 12. Implementation plan (proposed)
 

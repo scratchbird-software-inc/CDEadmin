@@ -103,7 +103,7 @@ Per owner decision 3 the master is a **separate product**, not a mode of Robin. 
 ## 8. Security
 
 * **Locked means locked.** Leaving Resting or Locked needs the password. Locking does not discard work in progress; a tab with unsaved changes is kept, not closed.
-* Collectors keep their own connections while locked (owner decision 2). That means credentials needed for monitoring stay available to the collector process while the user interface is locked. The user sets which connections are monitored while locked; none are monitored while locked unless the user has enabled monitoring for them. The collector identity is never shown on the dashboard.
+* Collectors keep their own connections while locked (owner decision 2). That means credentials needed for monitoring stay available to the collector process while the user interface is locked. Only connections the user has marked for monitoring while locked are monitored while locked (owner, 2026-12-03). The collector identity is never shown on the dashboard.
 * A locked dashboard never shows a value its tile marks `hidden`, in the window, the tray tooltip or a notification.
 * The dashboard never offers an administrative action. Actions open the relevant module, after unlocking.
 * No tile sends data anywhere by itself. Alerts, e-mail and the dashboard server remain separately switched, as already specified.
@@ -112,18 +112,18 @@ Per owner decision 3 the master is a **separate product**, not a mode of Robin. 
 ## 9. Resident-use requirements
 
 * **Cost.** Refresh intervals drop in Resting, Locked and Minimised; the dashboard stops redrawing when the window is hidden. A budget (processor and memory over seven days) is to be set and tested before the release gate.
-* **History.** Trend history must survive a restart. It is in memory today; the permanent store is the ScratchBird history work, which is on hold. Until then a resident Robin loses trends at every restart, and the dashboard says so.
+* **History.** Trend history must survive a restart. It is in memory today. Until the ScratchBird history work resumes, one **shared local store with rollups** serves the database dashboards and Health Reporter (owner, 2026-12-03).
 * **Long running.** A week of continuous running without growth in memory is a release-gate test.
 * **Restart.** Come back Locked on the dashboard (section 3).
 
-## 10. Open decisions
+## 10. Decisions answered, 2026-12-03
 
-1. The **default `locked` value for each tile** in section 5 is my proposal; the owner decides.
-2. **Idle and lock timeouts:** defaults, and whether an administrator or master can set a maximum.
-3. **While locked, which connections may be monitored:** all enabled, or only those the user marked.
-4. **Quiet hours and mute** defaults for notifications.
-5. **Master registration** flow and what an unregistered Robin shows in the Organisation tile.
-6. **Which tiles are in Alpha 0.4.** The tiles with no source today (Machines and processes, Organisation, persistent trends) depend on work outside the user dashboard.
+1. **Locked defaults per tile:** as proposed in section 5.
+2. **Timeouts:** rest after 10 minutes, lock after 30 minutes by default; an administrator or the master can set a maximum.
+3. **Monitoring while locked:** only the connections the user has marked for it (opt-in per connection).
+4. **Quiet hours** are off by default; a *critical* item always notifies.
+5. **Master registration:** an administrator registers a Robin explicitly; until then the Organisation tile shows "No master registered" and how to register.
+6. **Tiles in Alpha 0.4:** every tile of section 5, including Database health, Machines and processes, persistent trends and Organisation. Risks to carry: Machines and processes depends on the Health Reporter engine being built; persistent trends depend on the shared history store (`docs/DATA_ENGINE_MANAGER.md` DM-MON-04); the Organisation tile depends on the master application's API, which does not exist yet, so in 0.4 Robin can only show its registration and empty states unless the master team defines the API in time.
 
 ## 11. Phases
 

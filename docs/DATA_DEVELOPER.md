@@ -205,19 +205,19 @@ Every cell is **supported (S)**, **limited (L)** with its reason, **not viable (
 9. **Limits:** for every cell of section 10, the product and the documentation say supported, limited or not viable, with the reason.
 10. Plain language everywhere; interface installed on entry and removed on exit; fifteen locales without a restart.
 
-## 13. Open decisions
+## 13. Decisions answered, 2026-12-03
 
-1. **Where the applied-migration record lives:** a table in the target database, or in Robin's store, or both? (A table in the target survives Robin; it also changes the target.)
-2. **File layout per engine** for the structure files, and how engine-specific kinds are named.
-3. **Seed and reference data in Git** (DD-GIT-09): in 0.4 or later?
-4. **Row-level data comparison** (compare the rows of two tables): in 0.4 or later?
-5. **Masking rule library** and whether personal-data detection (DD-TD-04) is in 0.4.
-6. **Which ETL transformations** are in 0.4 (the pipeline framework defines node families; confirm the list).
-7. **CDC delivery guarantees** to promise per engine, and the limits wording.
-8. **Failover:** confirm Robin only plans in 0.4.
-9. **Scale targets:** rows per run, table sizes, number of pipelines and flows on one Robin.
-10. **Windows and macOS:** the platform teams qualify these for the Git, file and long-running features.
-11. **Git remotes:** which authentication methods (token, SSH key) and how a key is stored.
+1. **Applied-migration record:** a small table in the target database, **mirrored in Robin's store**, so drift between the two can be shown. It adds a table to the target, which the plan states.
+2. **File layout:** `schema/kind/name.sql`, one file per object in the engine's own SQL; engine-specific kinds in their own folders.
+3. **Seed and reference data in Git:** after 0.4.
+4. **Row-level data comparison:** after 0.4.
+5. **Masking rules in 0.4:** keep, null, fixed value, hash, fake value from a list, shuffle within the column, partial. **Name-based suggestions** in 0.4; content-based detection later.
+6. **ETL transformations in 0.4:** filter, project, map, join, lookup, aggregate, sort, union.
+7. **CDC delivery:** at least once with a key for removing duplicates; ordering per table where the engine allows it, and the flow says where it does not (section 9.3 wording).
+8. **Failover:** Robin only plans; executing is a reviewed native operation per engine.
+9. **Scale:** default limits are set and shown in the product (a stated maximum of rows per run, pipelines and flows) and tested; the figures are fixed in phase 1 from measurement, not guessed here.
+10. **Windows and macOS:** qualified by the platform teams for the Git, file and long-running features before any claim.
+11. **Git remotes:** token and SSH key, held in the encrypted store, never in the repository.
 
 ## 14. Implementation plan (proposed)
 

@@ -138,16 +138,16 @@ A scheduled or event-triggered report **never sends on its own** unless the temp
 * **User dashboard:** reports awaiting review or sign-off, and schedules, as tiles and attention items.
 * **Master:** later, shared templates and organisation-wide styles.
 
-**Open decisions.**
-1. **Writers for DOCX and ODT.** Build small writers of our own, or add a library? Any new dependency needs its licence and attribution recorded first (`AGENTS.md`, 2026-11-29) and must be compatible with the PostgreSQL Licence.
-2. **Template file format** for Git: a text format of our own, with a documented schema. It is not DDN, which is for diagrams.
-3. **Signature.** A recorded approval (person, time, version), or a cryptographic signature on the file as well?
-4. **Accessible PDF** (tagged) in 0.4 or later.
-5. **Retention** of sent reports and of the send log.
-6. **Recipient lists** as named groups, and whether they link to Project Manager contacts.
-7. **Time zones** for schedules, and what "last week" means across zones.
-8. **Maximum report size** and what happens past it.
-9. **Object storage and print** exposure after 0.4.
+**Decisions answered, 2026-12-03.**
+1. **DOCX and ODT writers:** our own small writers (zipped XML) for the features templates need; no new dependency.
+2. **Template file format** for Git: our own documented text format with a schema. It is not DDN.
+3. **Signature:** a recorded approval (person, time, version) in 0.4; a cryptographic signature on the file later.
+4. **Accessible (tagged) PDF:** later.
+5. **Retention:** sent reports 2 years, the send log 1 year, each configurable.
+6. **Recipient lists:** named groups, with an optional link to Project Manager contacts.
+7. **Time zones:** a schedule stores its zone (default the user's); "last week" means the previous calendar week in that zone.
+8. **Maximum report size:** 50 MB by default, with a clear refusal past it.
+9. **Object storage and print:** after 0.4.
 
 ## 12. Acceptance (proposed, Alpha 0.4)
 

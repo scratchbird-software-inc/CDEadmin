@@ -17,6 +17,9 @@ versioned and accepted.
 | CB-D2 | **Reporting stays a separate module.** A cube pivot is an Analytics display that a report can embed; Reporting is documents (`docs/REPORTING.md`), not a cube tool. |
 | CB-D3 | **Modelling scope for Alpha 0.4**, beyond the first release: hierarchies and time intelligence; calculated measures and KPIs; parent-child and many-to-many; perspectives and translations. |
 | CB-D4 | **Interchange in 0.4:** SML export; Ossie export with an explicit loss report; import from other tools into a draft design with a loss report. |
+| CB-D6 | **Semi-additive measures are in 0.4** (the model layer already supports them). |
+| CB-D7 | **Endpoint protocols: both** an MDX or XMLA-style interface and a REST and JSON interface in 0.4. |
+| CB-D8 | **Importers in 0.4:** Mondrian schemas, dbt semantic definitions, Cube.js schemas, and **Microsoft Analysis Services Multidimensional and Tabular** (section 6). |
 | CB-D5 | **Cube use in 0.4:** the cube explorer; a cube as a datasource for jobs; time-intelligence displays; and **a query endpoint for other tools** (a new security surface, section 8). |
 
 The first release scope stays included (`AGENTS.md`, 2026-11-10): dimension entities (key, name, sort, attributes), role-playing dimensions with an `active` flag, measure groups and dimension usage, filtered measures, and aggregation and materialisation plans.
@@ -77,7 +80,7 @@ State: **Built**, **Partial**, **New** (not found), **Verify**.
 | CB-MOD-11 | **Many-to-many** relationships through a bridge table, with an allocation rule so totals are not double-counted | New | CB-D3 |
 | CB-MOD-12 | **Perspectives:** named subsets of a cube for an audience | New | CB-D3 |
 | CB-MOD-13 | **Translations** of names and captions | Verify | CB-D3; model layer has a translations key |
-| CB-MOD-14 | Semi-additive measures (balances over time) | Verify | Model layer has the aggregations; designer deferred; owner to decide (section 11) |
+| CB-MOD-14 | Semi-additive measures (balances over time) | Verify | In 0.4 (CB-D6): the model layer has the aggregations; the designer and explorer expose them, with engine limits stated |
 | CB-MOD-15 | **Security roles** with row filters and hidden measures or dimensions | Verify | Applied at compile (`filter_model_for_role`); designer exposure to confirm. Row, column and domain security beyond this waits for SBsql |
 | CB-MOD-16 | Parameters and default filters | Built | In the model |
 | CB-MOD-17 | Check a design against a live connection: do the tables, columns and keys exist | Built | |
@@ -89,7 +92,9 @@ State: **Built**, **Partial**, **New** (not found), **Verify**.
 | --- | --- | --- |
 | CB-IMP-01 | **SML export** of an accepted cube | First; the full set of constructs of section 5 that SML can express |
 | CB-IMP-02 | **Ossie export** | **Lossy, with an explicit loss report** naming every construct dropped or simplified |
-| CB-IMP-03 | **Import from other tools** (for example Mondrian schemas, Cube.js and dbt semantic definitions) into a **draft** design | Never into an accepted cube; a loss report lists what could not be carried; each importer is clean-room |
+| CB-IMP-03 | **Import** Mondrian schemas, dbt semantic definitions and Cube.js schemas into a **draft** design | Never into an accepted cube; a loss report lists what could not be carried; each importer is clean-room |
+| CB-IMP-05 | **Import Microsoft Analysis Services Multidimensional** cube definitions (the XML scripting language, ASSL) and **Tabular** models (JSON as TMSL or `model.bim`, and the TMDL text files) into a draft | From files. MDX calculated members and DAX measures are carried only where simple and are otherwise listed in the loss report. Exact format versions confirmed in phase 1 from Microsoft's published specifications; clean-room |
+| CB-IMP-06 | **Read a definition from a running Analysis Services server** over XMLA, read-only | In 0.4 if it shares the XMLA protocol code of the endpoint, otherwise after 0.4 (decision 2 below) |
 | CB-IMP-04 | Every export and import records its source, format version and the loss report with the design version | |
 
 Which importers are in 0.4 is open (section 11).
@@ -115,7 +120,7 @@ A new, outward-facing surface; it needs its own design before build. Requirement
 * **Switched off by default** and enabled by an administrator, like the other outward features.
 * **Limits:** query size, row limits, rate limits and time limits; a refused query says why.
 * **Audit:** who, what query, how many rows, when.
-* **Protocol:** open (section 11): an MDX or XMLA-style interface for existing tools, or a documented REST and JSON interface, or both.
+* **Protocols: both** (CB-D7): an MDX or XMLA-style interface for existing OLAP tools, and a documented REST and JSON interface. Both use the same compiler, security and limits. This makes the endpoint the largest and riskiest item in the cube plan, so it is built last.
 * **Capabilities** are reported, so a client sees which constructs and engines the endpoint supports.
 * The master application, when present, may front the endpoint for the organisation (`docs/USER_DASHBOARD.md` section 7).
 
@@ -147,17 +152,17 @@ The table is kept in the product and the documentation, and a new engine is adde
 | User dashboard | Cubes awaiting acceptance; pivot tiles (display only) |
 | Master | Later: shared cubes and a fronted endpoint |
 
-## 11. Open decisions
+## 11. Decisions answered, 2026-12-03
 
-1. **Semi-additive measures** (balances over time): include in 0.4, since the model already supports them?
-2. **Which importers** in 0.4 (Mondrian, Cube.js, dbt, others) and which exporters beyond SML and Ossie.
-3. **The endpoint protocol** (MDX or XMLA-style, REST and JSON, or both) and its authentication.
-4. **Time intelligence calendars:** which fiscal-year definitions to ship, and how a custom calendar is defined.
-5. **KPI status rules:** a fixed set of rules or user-defined.
-6. **Many-to-many allocation rules** to offer.
-7. **Hierarchy options:** ragged and unbalanced support in 0.4.
-8. **Scale:** members per dimension and cells per query the explorer and endpoint accept.
-9. **Move of the existing cube code:** the designer's routes and store move with the designer; confirm the Models view stays in Analytics unchanged.
+1. **Semi-additive measures:** in 0.4 (CB-D6).
+2. **Importers:** Mondrian, dbt, Cube.js and Microsoft Multidimensional and Tabular (CB-D8). Reading from a live Analysis Services server (CB-IMP-06) is in 0.4 only if it shares the endpoint's XMLA code. **Exporters:** SML and Ossie (CB-D4).
+3. **Endpoint protocol:** both (CB-D7).
+4. **Calendars:** Gregorian with the fiscal-year start month configurable; a custom calendar through a mapped date table.
+5. **KPI status rules:** a fixed set of threshold bands.
+6. **Many-to-many allocation:** split equally, weighted by a measure, or flag the double count.
+7. **Hierarchies:** ragged hierarchies are in 0.4.
+8. **Scale:** defaults of 1 million members per dimension and 1 million cells per explorer query, with the endpoint lower by default; stated in the product and tested.
+9. **Move of the existing cube code:** the designer's routes and store move with the designer; the Models view stays in Analytics unchanged.
 
 ## 12. Acceptance (proposed, Alpha 0.4)
 
@@ -165,8 +170,8 @@ The table is kept in the product and the documentation, and a new engine is adde
 2. The cube explorer shows the same numbers as the compiled SQL run directly, for each of the six engines, and says so when an engine cannot compute a construct.
 3. A job uses the cube as a datasource, with the role's row filters applied, and a dashboard shows its measures.
 4. Year-to-date and prior-period displays are correct against a hand-calculated reference.
-5. SML export of a cube round-trips to an equal definition; Ossie export lists everything it lost; an imported cube arrives as a draft with its loss report.
-6. The endpoint refuses unauthenticated and over-limit requests, returns the same results as the explorer for a permitted query, and records every request.
+5. SML export of a cube round-trips to an equal definition; Ossie export lists everything it lost; an imported cube (Mondrian, dbt, Cube.js, Microsoft Multidimensional or Tabular) arrives as a draft with its loss report.
+6. Both endpoint protocols refuse unauthenticated and over-limit requests, return the same results as the explorer for a permitted query, and record every request; an existing OLAP client connects through the XMLA-style interface.
 7. Aggregates are created only through the native-operation review, and the limits table of section 9 is complete.
 8. Plain language everywhere; each designer and view installed on entry and removed on exit; fifteen locales without a restart.
 
@@ -177,6 +182,6 @@ The scope is large: the first release is built, and 0.4 adds six modelling const
 1. **Verify and decide:** live check of every **verify**; fill the limits table; settle section 11; move the cube designer to Design & Planning.
 2. **Modelling:** hierarchies, calculated measures and KPIs, then time intelligence, then parent-child and many-to-many, then perspectives and translations, each with compiler support per engine.
 3. **Use:** the cube explorer, then the cube datasource, then time-intelligence displays.
-4. **Interchange:** SML export, Ossie export with the loss report, then importers.
+4. **Interchange:** SML export, Ossie export with the loss report, then importers (Mondrian, dbt, Cube.js, Microsoft Multidimensional and Tabular).
 5. **Endpoint:** design, then build, last, because it is a new security surface.
 6. **Acceptance** (section 12). Items that cannot be completed for an engine are listed as limited or not viable with the reason, not hidden.

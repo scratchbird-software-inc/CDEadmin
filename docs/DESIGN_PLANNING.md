@@ -179,15 +179,15 @@ Owner, 2026-12-03: **all of the items this module needs are in DDN currently.** 
 6. **Notations:** each of Chen, UML and the general diagrams is offered only if it works, and then renders the same as the DDN reference tools for the same input; otherwise it is listed as planned.
 7. Plain language everywhere; interface installed on entry and removed on exit; fifteen locales without a restart.
 
-## 9. Open decisions
+## 9. Decisions answered, 2026-12-03
 
-1. **Which general-diagram profiles** to offer from those listed in section 6, and which landscape profile (`network.basic@1`, `network.rack@1`, `c4.deployment@1` or `uml.deployment@1`) is the default.
-2. **Whiteboard as a separate asset** from the ERD's conceptual level, or only the conceptual level.
-3. **Sensitivity labels** in the dictionary: a fixed list, or the user's own.
-4. **Comment write-back limits** for SQLite and DuckDB (which have none natively) and Firebird versions.
-5. **Landscape auto-refresh** interval and whether the diagram redraws on a status change or only the colours.
-6. **Maximum diagram size** and the tiling threshold for landscapes.
-7. **Documents in Git:** all documents in the project's repository by default, or a choice per document.
+1. **Landscape default profile:** `network.basic@1` (racks from `network.rack@1` for physical layouts); the user may choose another per diagram. General-diagram profiles offered in 0.4: `flow.basic@1`, `flow.documented@2`, `c4.context@1`, `c4.container@1`, `c4.component@1`, `bpmn.process@1`, `state.flat@1`, `dfd.yourdon@1`, `archimate.basic@1` (confirm with the DDN team that each works in the shared libraries).
+2. **Whiteboard:** both the ERD's conceptual level and a stand-alone asset.
+3. **Sensitivity labels:** a default list (Public, Internal, Confidential, Restricted, Personal), which the user can extend.
+4. **Comment write-back:** native comments where the engine has them (PostgreSQL, MySQL, MariaDB, Firebird; DuckDB if its version supports comments); SQLite has none, so descriptions stay in the model and the limit is stated. Confirmed per engine in phase 1.
+5. **Landscape refresh:** colours update on a status change; the diagram redraws only when the topology changes.
+6. **Maximum diagram size:** a stated node limit before tiling, fixed in phase 1 by measurement.
+7. **Documents in Git:** in the project's repository by default, with an exclude option per document.
 
 ## 10. Implementation plan (proposed)
 

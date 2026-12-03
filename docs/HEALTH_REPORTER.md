@@ -25,6 +25,8 @@ Refined in the planning session of 2026-12-03: **focused, leveraging existing to
 | HR-D10 | **Engines on Linux, Windows and macOS** in 0.4. The platform teams qualify the Windows and macOS engines (section 9). |
 | HR-D11 | **Database-aware checks are built in** as service types (section 6). |
 | HR-D12 | **Nagios-style reports are built on Analytics:** the monitoring history is an Analytics data source and the reports are displays over it. |
+| HR-D14 | **Passive results in 0.4:** intake of check results pushed by other systems, on a listener that is **off by default** and authenticated by a **token per sender** (answers 2026-12-03, section 11). |
+| HR-D15 | **Scale target:** one Robin on a workstation handles **500 hosts and 5,000 services**, tested over a seven-day run. |
 | HR-D13 | **Prometheus exporters** are in the 0.4 source list (owner) but not offered as "supported" until complete (HR-D2); see section 8. |
 
 ## 2. Principles
@@ -124,7 +126,7 @@ Every row is **in Alpha 0.4** (HR-D2, HR-D3). The disposition says how Robin pro
 | HR-NAG-CTL-02 | Acknowledgements (sticky or not, with notification, persistent) | Buttons on the problem; the acknowledgement is also the first step of an incident |
 | HR-NAG-CTL-03 | Comments on hosts and services | Form |
 | HR-NAG-CTL-04 | Force an immediate check; enable or disable checks, notifications, flap detection, event handlers, passive checks, per object or globally | Buttons and a global control panel |
-| HR-NAG-CTL-05 | The external command interface (all named commands) | Provided as a Robin **action interface** with the same effects; a local file-style command intake only if the owner decides (section 11) |
+| HR-NAG-CTL-05 | The external command interface (all named commands) | Provided as a Robin **action interface** with the same effects. The local file or pipe intake is **not in 0.4** (decision 2, with the parity tension noted there) |
 
 ### 5.6 Status views (HR-NAG-VIEW)
 
@@ -203,16 +205,16 @@ The owner included Prometheus exporters in the source list. Under HR-D2 it is no
 * Checks are read-only by design; event handlers that change things are the user's own commands under the rules above.
 * Row, column and domain security still waits for SBsql.
 
-## 11. Open decisions
+## 11. Decisions answered, 2026-12-03
 
-1. **Passive results.** Intake needs a listener (NSCA- or NRDP-style). In 0.4 with a token and off by default, or after 0.4?
-2. **External command interface.** Provide a local file or pipe that accepts Nagios external commands for compatibility, or only Robin's action interface?
-3. **Scale target for 0.4:** how many hosts and services must one Robin handle on a workstation (suggest 500 hosts and 5,000 services)?
-4. **Retention defaults** for full samples, hourly and daily summaries.
-5. **Contacts and Robin users:** are contacts always linked to users, or can they be plain addresses?
-6. **Plugin sourcing** on Windows and macOS: documented install of a monitoring-plugins package, or a recommended set?
-7. **Reference for conformance:** may the test suite run a real Nagios Core as a comparison (external, not shipped)?
-8. **The map.** Is the status map in 0.4, given the diagram work is paused for the ERD?
+1. **Passive results:** in 0.4, off by default, token per sender (HR-D14).
+2. **External command interface** (a local file or pipe taking Nagios external commands): **not in 0.4.** Robin's action interface provides the same effects (HR-NAG-CTL-05). **Tension to resolve:** HR-D2 says a supported tool is supported in full. Until the file interface exists, Robin must not describe its Nagios support as complete; it says "Nagios Core compatible, except the external command file interface". The owner may prefer to include the interface in 0.4.
+3. **Scale target:** 500 hosts and 5,000 services (HR-D15).
+4. **Retention defaults:** full samples 14 days, hourly summaries 90 days, daily summaries 2 years, each configurable.
+5. **Contacts:** may be linked to a Robin user or be a plain address.
+6. **Plugin sourcing** on Windows and macOS: documented installation of the monitoring-plugins package for each system; Windows targets through NSClient++.
+7. **Conformance:** a real Nagios Core may be run as an external comparison in tests, never shipped.
+8. **Status map:** in 0.4, on `network.basic@1` with hosts and their parents.
 
 ## 12. Acceptance (proposed)
 
