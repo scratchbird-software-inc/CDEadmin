@@ -149,6 +149,19 @@ A scheduled or event-triggered report **never sends on its own** unless the temp
 8. **Maximum report size:** 50 MB by default, with a clear refusal past it.
 9. **Object storage and print:** after 0.4.
 
+## 11b. Decisions from the screen review, 3 December 2026
+
+Owner answers on the working screens (`docs/UI_REPORTING_SCREENS.md`):
+
+* **RP-D9 Generated and edited text** are marked by a bar, an outline and a word on each part ("Generated", "Edited by you"), never by colour alone; fields waiting for a person show as dashed amber boxes and gaps as dotted grey. The unit of marking is the block part: a paragraph, a table row or a field.
+* **RP-D10 Regenerate keeps the person's edits.** A banner counts what would change and names conflicts; for each conflict the person chooses *keep mine*, *take new* or *show both*. Nothing is overwritten.
+* **RP-D11 Sign-off is in order.** Each approval records the person, the time and the exact version; the person who generated a report cannot approve it when the template says so.
+* **RP-D12 The send preview is a dialog,** not a step that sends. It shows exactly what goes to whom; a recipient who is not approved is blocked with the reason; only an administrator can approve a domain.
+* **RP-D13 Standard templates are read-only.** A copy starts at WIP and has its own life; an option notifies the owner of the copy when the standard template changes.
+* **RP-D14 Scheduled and event-triggered runs produce drafts only.** The "send after sign-off" choice is shown disabled, with its reason, while automatic outward delivery is off.
+* **RP-D15 A send with an unknown result** is logged as *outcome unknown* with a Confirm action and is never retried automatically.
+* **RP-D16 Drawers:** the library drawer's filters change with the screen (templates, drafts, awaiting sign-off, scheduled, sent); the right drawer is the selected block's properties on the designer and the sources on the editor.
+
 ## 12. Acceptance (proposed, Alpha 0.4)
 
 1. A person with the design permission builds a template from blocks without typing code, previews it with real data, and saves it as a project asset.

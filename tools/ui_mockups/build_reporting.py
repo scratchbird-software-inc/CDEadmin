@@ -438,18 +438,19 @@ def s19():
 for f in (s10, s11, s12, s13, s14, s15, s16, s17, s18, s19):
     f()
 
+M.status = "approved by the owner, 3 December 2026 (decisions 1 to 9 answered)"
 M.notes = '''
-## Decisions for the owner
+## Decisions (owner answers, 3 December 2026)
 
-1. **Generated versus edited** is marked by a bar, an outline *and* a word on the part ("Generated", "Edited by you"), plus dashed amber boxes for fields waiting for a person, and dotted grey for gaps. The unit of marking is the block part (a paragraph, a table row, a prompted field), not single words.
-2. **Regenerate keeps edits.** A banner counts what would change and names conflicts; the person chooses per conflict (keep mine / take new / show both). Nothing is overwritten.
-3. **Sign-off is in order**, shows person, time and exact version, and the person who generated the report is barred from approving when the template says so (shown, with the rule).
-4. **Send preview is a dialog**, not a step that sends. Send names how many recipients will receive it and is disabled until sign-off is complete; a blocked recipient is shown with its reason and must be removed (only an administrator can approve a domain).
-5. **Standard templates are read-only.** A copy starts at WIP and has its own life; an option can notify the owner when the standard template changes.
-6. **Event and scheduled runs only make drafts**; the "send after sign-off" box is shown but disabled with its reason while automatic outward delivery is off.
-7. **Outcome unknown** is a send-log state with a *Confirm outcome* action, never retried.
-8. **Library drawer** filters change per screen (templates, drafts, awaiting sign-off, scheduled, sent).
-9. The right drawer is the properties of the selected block on the designer, and Sources on the editor.
+1. **Generated versus edited** is marked by a bar, an outline and a word on each part, with dashed amber boxes for fields waiting for a person and dotted grey for gaps; the unit is the block part (paragraph, table row, field). **Decided (as drawn).**
+2. **Regenerate keeps edits;** a banner counts the changes and names conflicts; per conflict the person chooses keep mine, take new or show both; nothing is overwritten. **Decided.**
+3. **Sign-off is in order,** showing person, time and exact version; the generator is barred from approving when the template says so. **Decided (as drawn).**
+4. **Send preview is a dialog,** not a step that sends; a blocked recipient is shown with its reason; only an administrator can approve a domain. **Decided.**
+5. **Standard templates are read-only;** a copy starts at WIP and has its own life; an option notifies the owner when the standard template changes. **Decided.**
+6. **Scheduled and event runs produce drafts only;** the "send after sign-off" box is disabled with its reason while automatic outward delivery is off. **Decided.**
+7. **Outcome unknown** is a send-log state with a Confirm action and is never retried. **Decided.**
+8. **Library filters change per screen.** **Decided.**
+9. **The right drawer** is the selected block's properties on the designer and Sources on the editor. **Decided.**
 
 ## Gaps found in the specification
 
