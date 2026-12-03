@@ -96,6 +96,19 @@ export const DEFAULT_AREA_ZOOM_PERCENT = Object.freeze({
   area_3e: 100,
 });
 
+// Interface scale for the window size.  The workbench is laid out for a
+// 1280 x 1024 canvas (owner direction 2026-12-03); in a smaller window the
+// fonts and controls of each area shrink in proportion, to a floor of 0.7, so
+// the menu bar, drawers and tabs still fit.  The width is the main driver; the
+// height only counts below 800.  A window at least 1280 x 800 is not scaled.
+export function autoScaleForViewport(width, height) {
+  const w = Number(width);
+  const h = Number(height);
+  if(!(w > 0) || !(h > 0)) return 1;
+  const scale = Math.min(1, Math.max(0.7, Math.min(w / 1280, h / 800)));
+  return Math.round(scale * 100) / 100;
+}
+
 export const DEFAULT_QUICK_ACCESS_IDS = Object.freeze([
   'shell.quick.new',
   'shell.quick.save',
@@ -2000,8 +2013,20 @@ export function ProjectShellProvider({
     return clampPanelGap(settings?.global?.panel_gap, DEFAULT_PANEL_GAP_PX);
   }, [focusedInstance, settings]);
 
+  const [viewportScale, setViewportScale] = useState(() =>
+    typeof window === 'undefined' ? 1 : autoScaleForViewport(window.innerWidth, window.innerHeight));
+  useEffect(() => {
+    if(typeof window === 'undefined') return undefined;
+    const onResize = () => setViewportScale(autoScaleForViewport(window.innerWidth, window.innerHeight));
+    window.addEventListener('resize', onResize);
+    return () => window.removeEventListener('resize', onResize);
+  }, []);
+
   const resolveAreaZoom = useCallback(
     (areaKey) => {
+      // The user's area zoom (percent) times the window-size scale; a user who
+      // sets global.auto_scale to false keeps exactly the percentages they set.
+      const windowScale = settings?.global?.auto_scale === false ? 1 : viewportScale;
       const appCfg =
         (focusedInstance && settings?.applications?.[focusedInstance.appId]) || null;
       const appZoomVal = appCfg?.area_zoom?.[areaKey];
@@ -2012,12 +2037,12 @@ export function ProjectShellProvider({
         Number.isFinite(Number(appZoomVal)) &&
         Number(appZoomVal) > 0
       ) {
-        return clampZoomPercent(appZoomVal, 100) / 100;
+        return Math.round(clampZoomPercent(appZoomVal, 100) * windowScale * 10) / 1000;
       }
       const globalZoomVal = settings?.global?.area_zoom?.[areaKey];
-      return clampZoomPercent(globalZoomVal, 100) / 100;
+      return Math.round(clampZoomPercent(globalZoomVal, 100) * windowScale * 10) / 1000;
     },
-    [focusedInstance, settings]
+    [focusedInstance, settings, viewportScale]
   );
 
   // Session Lock & Unlock

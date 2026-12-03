@@ -124,3 +124,41 @@ def _regions(host, endpoint_id, instance, port, target, database, relations):
             parent = region
         placed.append({**relation, 'region': parent})
     return regions, placed
+
+
+def catalog_model(service, server, request):
+    """One database's tables, columns and keys for the ERD designer's import.
+
+    The same authorised capture as ``catalog_diagram`` (so every registered
+    relational engine is read through its own provider); the result is the
+    neutral model of ``catalog_model.build_model``, not DDN.
+    """
+    from . import catalog_model as neutral
+    if (not isinstance(request, dict) or
+            set(request) != {'database_target_id'} or
+            not isinstance(request['database_target_id'], str) or
+            not request['database_target_id']):
+        raise ValueError('Select a registered database')
+    target = request['database_target_id']
+    engine = engine_of(server)
+    if engine is None:
+        raise ValueError('This connection has no catalog to read')
+    with neutral.requested():
+        exported = _export(service, server, engine, target)
+    model = exported.get('catalog_model') or {}
+    if 'tables' not in model:
+        raise ValueError(model.get('unavailable') or
+                         'This database has no tables or views to read')
+    context, endpoint, _root = service.endpoint_service.workspace(
+        server, database_target_id=target)
+    targets = service.endpoint_service.database_catalog(server)['targets']
+    database = next((item for item in targets
+                     if item['target_id'] == target), None)
+    return {
+        'engine': engine,
+        'database': {'id': target,
+                     'name': database['display_name'] if database else target},
+        'endpoint_id': str(context.endpoint_id),
+        'tables': model['tables'],
+        'warnings': list(model.get('warnings', [])),
+    }

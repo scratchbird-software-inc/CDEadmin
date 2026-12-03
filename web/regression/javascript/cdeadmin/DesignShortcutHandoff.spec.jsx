@@ -53,3 +53,20 @@ describe('design shortcut hand-off', () => {
     expect(takePendingDesignShortcuts(['erd_from_database'])).toEqual([]);
   });
 });
+
+describe('live catalog model read', () => {
+  const {readCatalogModel} = require('sources/cdeadmin_ui/integrations/ddn/catalogModel');
+
+  it('asks the endpoint for the catalog_model action of one database', async () => {
+    const post = jest.fn(async () => ({data: {data: {engine: 'firebird', tables: [{name: 'T'}], warnings: ['w']}}}));
+    const model = await readCatalogModel('/endpoint/7', 'db-1', {api: {post}});
+    expect(post).toHaveBeenCalledWith('/endpoint/7', {action: 'catalog_model', request: {database_target_id: 'db-1'}});
+    expect(model.tables).toEqual([{name: 'T'}]);
+    expect(model.warnings).toEqual(['w']);
+  });
+
+  it('refuses without a registered database and reports an unreadable catalog', async () => {
+    await expect(readCatalogModel('', 'db-1', {api: {post: jest.fn()}})).rejects.toThrow(/Choose a registered database/);
+    await expect(readCatalogModel('/e', 'db', {api: {post: async () => ({data: {data: {}}})}})).rejects.toThrow(/could not be read/);
+  });
+});

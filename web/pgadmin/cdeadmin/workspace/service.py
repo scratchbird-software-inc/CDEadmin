@@ -3237,6 +3237,14 @@ class ProviderWorkspaceService:
         except ValueError as error:
             raise ProviderWorkspaceError(str(error)) from None
 
+    def catalog_model(self, server, request):
+        """One database's tables and keys for the ERD designer's import."""
+        from .catalog_diagrams import catalog_model
+        try:
+            return catalog_model(self, server, request)
+        except ValueError as error:
+            raise ProviderWorkspaceError(str(error)) from None
+
     def native_forms(self, server, request):
         """The provider-native lifecycle forms of one resource kind.
 

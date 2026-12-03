@@ -34,6 +34,7 @@ import {DesignStoreClient} from './sharedDesignLibrary';
 
 export const ERD_MODEL_CREATE_EVENT = 'cdeadmin:erd-model-create';
 import {claimDesignShortcut, takePendingDesignShortcuts} from './designShortcut';
+import {readCatalogModel} from './catalogModel';
 
 export const ERD_MODEL_OPEN_EVENT = 'cdeadmin:erd-model-open';
 const NEW_PROJECT = '\u0000new-project';
@@ -267,6 +268,9 @@ export function ERDModelsNavigator({
         format: preset.format || 'sql',
         targetEngine: preset.targetEngine || 'postgresql',
         endpointId: String(preset.endpointId ?? ''),
+        endpointUrl: preset.endpointUrl ?? '',
+        databaseTargetId: preset.databaseTargetId ?? '',
+        databaseLabel: preset.databaseLabel ?? '',
         sqlitePath: preset.sqlitePath ?? '',
         sourceText: preset.sourceText ?? '',
         project: preset.projectId || cur.project || writable[0]?.project.project_id || NEW_PROJECT,
@@ -320,9 +324,12 @@ export function ERDModelsNavigator({
         format: 'catalog',
         endpointId: detail.endpointId || '',
         targetEngine: validEngine,
-        title: detail.endpointLabel
-          ? `${detail.endpointLabel} ERD`
+        title: detail.databaseLabel || detail.endpointLabel
+          ? `${detail.databaseLabel || detail.endpointLabel} ERD`
           : 'Imported Catalog ERD',
+        endpointUrl: detail.endpointUrl || '',
+        databaseTargetId: detail.database_target_id || '',
+        databaseLabel: detail.databaseLabel || '',
         projectId,
       });
     } else if (shortcut === 'where_used') {
@@ -471,6 +478,17 @@ export function ERDModelsNavigator({
             }))
           : undefined;
 
+      let liveTables;
+      let liveWarnings = [];
+      if (importDraft.format === 'catalog' && importDraft.endpointUrl && importDraft.databaseTargetId) {
+        // Read the live catalog of the chosen database through its provider.
+        const live = await readCatalogModel(importDraft.endpointUrl, importDraft.databaseTargetId);
+        liveTables = live.tables;
+        liveWarnings = live.warnings;
+        if (!liveTables.length) {
+          throw new Error('The database has no tables or views to import.');
+        }
+      }
       const res = await designClient.importErdExternal(projectId, {
         format: importDraft.format,
         title:
@@ -480,8 +498,15 @@ export function ERDModelsNavigator({
         source: importDraft.sourceText,
         endpoint_id: importDraft.endpointId.trim() || undefined,
         sqlite_path: importDraft.sqlitePath.trim() || undefined,
-        tables: catalogTables?.length ? catalogTables : undefined,
+        tables: liveTables ?? (catalogTables?.length ? catalogTables : undefined),
       });
+      if (liveWarnings.length && res?.loss_report) {
+        res.loss_report.items = [
+          ...liveWarnings.map((detail) => ({code: 'catalog_warning', severity: 'info', object: importDraft.databaseLabel || 'catalog', detail})),
+          ...(res.loss_report.items || []),
+        ];
+        res.loss_report.loss_count = res.loss_report.items.length;
+      }
       await refresh();
       setImportResult({projectId, ...res});
       setImportTab('report');

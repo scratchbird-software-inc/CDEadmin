@@ -1,6 +1,6 @@
 # A tour of ScratchRobin
 
-Every picture below is the real application at a normal screen size (1024 × 768).
+Every picture below is the real application at a normal screen size (1280 × 1024).
 
 ## The window
 
@@ -74,7 +74,7 @@ A finished model: **Frappe Books**, read from a SQLite database, with its tables
 ![Preferences](images/29-preferences.png)
 **Preferences** hold appearance, colour themes, fonts and keyboard shortcuts.
 
-**Settings** are at the bottom left: *Application Settings* for Robin itself and *Global Settings*.
+The **gear** at the bottom left opens **Configure**, the same settings as Preferences. Robin sizes its text and buttons to your window: at 1280 × 800 or larger it is full size, and in a smaller window it shrinks to fit.
 
 ## Not yet in this tour
 

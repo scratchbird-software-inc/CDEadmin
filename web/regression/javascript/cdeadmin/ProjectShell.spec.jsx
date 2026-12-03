@@ -216,6 +216,18 @@ function ShellHarness({
 }
 
 describe('Standardized ScratchRobin Project Shell & t_actions', () => {
+  // These specs test the manual per-area zoom; the automatic window-size scale
+  // (AutoScale.spec.js) is 1 at the 1280 x 1024 design size.
+  const realSize = {width: window.innerWidth, height: window.innerHeight};
+  beforeAll(() => {
+    window.innerWidth = 1280;
+    window.innerHeight = 1024;
+  });
+  afterAll(() => {
+    window.innerWidth = realSize.width;
+    window.innerHeight = realSize.height;
+  });
+
   beforeEach(() => {
     window.localStorage.clear();
     document.documentElement.removeAttribute('data-cde-theme');

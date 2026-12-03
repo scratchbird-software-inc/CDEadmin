@@ -228,6 +228,14 @@ def build_export(resources, *, endpoint_id, target_id, generation,
     if result['diagram'] and 'resource_mapping' in result['diagram']:
         result['diagram']['relations'] = diagram_relations(
             result['diagram'], items)
+    from . import catalog_model
+    if catalog_model.is_requested():
+        # The ERD designer's live-catalog import (catalog_model.py).
+        try:
+            result['catalog_model'] = catalog_model.build_model(
+                engine, items, provenance)
+        except (ValueError, KeyError, TypeError) as error:
+            result['catalog_model'] = {'unavailable': str(error) or 'The catalog model could not be built'}
     if multi:
         result['download_text'] = download
     return result

@@ -1,6 +1,6 @@
 # Problems found while preparing the Alpha 400 documentation and screenshots
 
-Started 2026-12-03 while driving the running demo at 1024x768 to take screenshots. These are observations to come back and fix; none has been fixed yet, and none is a judgement on priority.
+Started 2026-12-03 while driving the running demo at 1280x1024 to take screenshots. These are observations to come back and fix; none has been fixed yet, and none is a judgement on priority.
 Each item says where it was seen and what was expected. "Doc" items concern the README, website and wiki themselves. Add to the end; do not renumber.
 
 ## Documentation and naming
@@ -17,7 +17,7 @@ Each item says where it was seen and what was expected. "Doc" items concern the 
 7. **Registered servers in the demo are uneven.** PostgreSQL `localhost` shows a red cross (not connected) while its engine is running; MariaDB, MySQL and DuckDB have no registered server although MariaDB and MySQL engines are up.
 8. **Build noise:** Babel deoptimises `cdeadmin_ui/i18n/ui_catalogs.js` (over 500 KB) and webpack finishes "with 2 warnings"; the build takes about 5 minutes.
 
-## Interface (seen at 1024x768)
+## Interface (seen at 1280x1024)
 
 9. **Top menu wraps** in Analytics: "Library, Edit, View, Dashboard, Share & Deliver, Applications, Window" fill the bar and "Help" drops to a second line, pushing the work area down.
 10. **Content is clipped on the right** in the Data Navigator object dashboard (for example the "Database File Size" card and the "Table Columns" grid run off the edge of the panel) when the left drawer is open.
@@ -57,10 +57,18 @@ Each item says where it was seen and what was expected. "Doc" items concern the 
 44. **The ERD canvas opens at an unreadable scale.** A model shows its four levels (conceptual, logical, physical, deployment) stacked in one very tall diagram, "Fit" fits the width only, and the text at that scale cannot be read until zoomed three steps. The conceptual and logical levels also repeat every entity.
 45. **The ERD side panels are cramped at 1024 wide.** The left list repeats each entity once per level without saying which level, the right property panel is clipped on the right ("SALES_INVOICE_ITEM" cut off), and "Toggle Left Side Drawer" did not close the left panel in the test.
 46. **A registered file database must be connected from the server node's menu ("Connect to SQLite server...") after every restart**, and its tree row is below the fold of the virtualised tree until another server is collapsed.
+47. **FIXED (43): the ERD "Live Database Catalog" import now reads a registered database of every relational engine: Firebird, PostgreSQL, MariaDB, MySQL, SQLite and DuckDB.** A new `catalog_model` endpoint action (same authorised capture as To Diagram) returns a neutral table model built by one extractor per engine (`workspace/catalog_model*.py`); the import dialog calls it for the database that "Design from this database..." was started from, so no path or id is typed. Verified in the running app on SQLite (the Frappe Books sample: 8 tables and 2 views with keys and relations). **Not verified against a live server for the other five engines:** the Firebird, PostgreSQL, MariaDB and MySQL extractors are tested only with fixtures built to the captured shapes (and, for DuckDB and SQLite, with real captures); referential actions for MySQL/MariaDB and the Firebird schema name for 6.x are assumptions. A live run against each engine is still owed.
+48. **The DDN reference layout was reviewed** (`docs/DDN_LAYOUT_REFERENCE_NOTES.md`). ScratchRobin's layout, routing and measurement have not yet been compared with it; per AGENTS.md ours must be corrected where they differ. The reviewer found no ERD-specific layout in DDN (it uses the generic `layered` placement) and no specification yet that fixes another implementation's output.
+49. **ADDED: automatic interface scale for smaller windows.** The workbench is designed for 1280 x 1024; below 1280 x 800 the fonts and controls of every area shrink in proportion (to 0.7) on top of the user's per-area zoom (`autoScaleForViewport`, `global.auto_scale = false` turns it off). There is no Preferences control for it yet, only the stored setting. The earlier 1024-wide layout findings (8, 9, 45) must be re-checked with it.
+50. **The Applications menu lists "Schema Comparison" twice**, once among the main applications and again in the platform-modules group, with different descriptions.
+51. **The top menu bar does not take part in the automatic scale** (the side menu, drawers, tabs and work area do); at 1024 wide it still fits, but its text stays full size.
+52. **Running a query in the SQL Editor switches the layout to results only**, hiding the query; "SQL + Data" has to be chosen to see both.
+53. **The settings gear opens "Configure - ScratchRobin", which shows the same Appearance page as Preferences** (with the "Area 3b" labels, finding 33); two entry points, one page.
+54. **The Analytics dashboard charts are still drawn small inside their cards at 1280 x 1024** (about 250 px wide in a 300 px card, each with a clipped "0 diagnostics" label); the finding 23 defect is not caused by window size.
 
 ## Screenshots: taken, to retake, still to take
 
-**Taken (22 now, plus 27-31: 22 alerts, 23 share, 24 embeds, 25 dashboard server, 26 convert, plus 21 the Share & Deliver menu; first 16 at 1024x768, in `docs/screenshots`, copied by `tools/sync_doc_images.py` into `wiki/images` and `website/assets/screenshots`):** 01 sign-in, 02 main window, 03 Applications menu, 05 register a connection, 07 database dashboard (SQLite), 08 table right-click menu, 09 data viewer, 10 SQL editor, 12 schema comparison setup, 13 Project Explorer, 15 Analytics library, 16 Analytics job, 17 Analytics dashboard, 18 command palette, 19 dark mode, 20 settings menu.
+**Retaken at 1280x1024 on 2026-12-03 (the owner moved the canvas from 1024x768):** 01-03, 05, 07-10, 12-13, 15-31 except 06/11/14 (not taken). Earlier lists below were first taken at 1024x768. **Taken (22 now, plus 27-31: 22 alerts, 23 share, 24 embeds, 25 dashboard server, 26 convert, plus 21 the Share & Deliver menu; first 16 at 1280x1024, in `docs/screenshots`, copied by `tools/sync_doc_images.py` into `wiki/images` and `website/assets/screenshots`):** 01 sign-in, 02 main window, 03 Applications menu, 05 register a connection, 07 database dashboard (SQLite), 08 table right-click menu, 09 data viewer, 10 SQL editor, 12 schema comparison setup, 13 Project Explorer, 15 Analytics library, 16 Analytics job, 17 Analytics dashboard, 18 command palette, 19 dark mode, 20 settings menu.
 
 **Retake after a fix:** 17 (dashboard: finding 23, charts clipped); 19 (dark mode: finding 24, unreadable selected row; also use a screen without it); 02 (the main window is an empty "User Dashboard"; retake with something on it); 20 (the settings shot shows a menu, not a settings page).
 

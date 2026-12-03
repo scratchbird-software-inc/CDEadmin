@@ -369,6 +369,19 @@ export function openRegisteredTool(surfaceId, endpoint, title, args = {}) {
       providerId: endpoint.data.cde_engine_id,
       endpointLabel: label,
     };
+    if(args.design_shortcut === 'erd_from_database') {
+      // The ERD import reads the live catalog through this endpoint and
+      // database (the catalog_model action), whatever the engine.
+      const itemData = args.__itemData || {};
+      const databaseTargetId = args.database_target_id ||
+        itemData.cde_database_target_id ||
+        (itemData._type === 'cde_database_target' ? itemData._id : '') || '';
+      payload.database_target_id = databaseTargetId;
+      payload.databaseLabel = itemData.label || itemData.cde_database || '';
+      payload.endpointUrl = serverNode && endpoint.item ?
+        providerEndpointUrl(serverNode, endpoint.item, endpoint.data, databaseTargetId) : '';
+      delete payload.__itemData;
+    }
     if(typeof window !== 'undefined' && typeof window.dispatchEvent === 'function') {
       window.dispatchEvent(new CustomEvent('scratchrobin:open-app-surface', {
         detail: {appId, payload},
