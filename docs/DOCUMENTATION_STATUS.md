@@ -4,8 +4,8 @@
 
 A document is **reviewed** when it carries a line such as "Documentation last reviewed: 3 December 2026" and its content was checked against the development build on that date. A document with no such line has **not been checked for Alpha 0.4**, however recently it changed. "Days since change" counts from the last Git change to the report date.
 
-* Documents listed: **405**
-* Reviewed on the report date (or the day before): **54**
+* Documents listed: **406**
+* Reviewed on the report date (or the day before): **55**
 * Not reviewed for Alpha 0.4: **351**
 
 ## Start here
@@ -47,15 +47,7 @@ A document is **reviewed** when it carries a line such as "Documentation last re
 
 | Document | Last changed | Days since change | Last reviewed |
 | :--- | :--- | ---: | :--- |
-| `docs/ANALYTICS_JOB_MODEL.md` | not in Git |  | **not reviewed** |
-| `docs/ANALYTICS_QA_REVIEW.md` | not in Git |  | **not reviewed** |
-| `docs/UI_DATA_DEVELOPER_SCREENS.md` | not in Git |  | 3 Dec 2026 |
-| `docs/UI_DATA_ENGINE_MANAGER_SCREENS.md` | not in Git |  | 3 Dec 2026 |
-| `docs/UI_DESIGN_PLANNING_SCREENS.md` | not in Git |  | 3 Dec 2026 |
-| `docs/UI_HEALTH_REPORTER_SCREENS.md` | not in Git |  | 3 Dec 2026 |
-| `docs/UI_PROJECT_MANAGER_SCREENS.md` | not in Git |  | 3 Dec 2026 |
-| `docs/UI_REPORTING_SCREENS.md` | not in Git |  | 3 Dec 2026 |
-| `docs/UI_USER_DASHBOARD_SCREENS.md` | not in Git |  | 3 Dec 2026 |
+| `docs/ATTACHMENTS.md` | not in Git |  | 3 Dec 2026 |
 | `docs/AI_AGENT_TEST_ENVIRONMENT_SETUP.md` | 2026-11-14 | 19 | **not reviewed** |
 | `docs/how-to/README.md` | 2026-11-25 | 8 | **not reviewed** |
 | `docs/how-to/custom-datatypes-and-domains-overview.md` | 2026-11-25 | 8 | **not reviewed** |
@@ -68,11 +60,13 @@ A document is **reviewed** when it carries a line such as "Documentation last re
 | `docs/how-to/postgresql-sequences-and-identities.md` | 2026-11-25 | 8 | **not reviewed** |
 | `docs/how-to/sequences-generators-and-identities-overview.md` | 2026-11-25 | 8 | **not reviewed** |
 | `docs/how-to/visual-builder-cte-and-window-queries.md` | 2026-11-25 | 8 | **not reviewed** |
-| `docs/ANALYTICS_CONVERSION_REPORT.md` | 2026-12-02 | 1 | **not reviewed** |
 | `docs/DDN_LAYOUT_REFERENCE_NOTES.md` | 2026-12-02 | 1 | 3 Dec 2026 |
 | `docs/ALPHA04_WORK_ORDER.md` | 2026-12-03 | 0 | 3 Dec 2026 |
 | `docs/ALPHA400_FINDINGS.md` | 2026-12-03 | 0 | 3 Dec 2026 |
+| `docs/ANALYTICS_CONVERSION_REPORT.md` | 2026-12-03 | 0 | **not reviewed** |
+| `docs/ANALYTICS_JOB_MODEL.md` | 2026-12-03 | 0 | **not reviewed** |
 | `docs/ANALYTICS_MODULE.md` | 2026-12-03 | 0 | **not reviewed** |
+| `docs/ANALYTICS_QA_REVIEW.md` | 2026-12-03 | 0 | **not reviewed** |
 | `docs/AUDIENCE_AND_TARGETS.md` | 2026-12-03 | 0 | 3 Dec 2026 |
 | `docs/CUBES.md` | 2026-12-03 | 0 | 3 Dec 2026 |
 | `docs/DATA_DEVELOPER.md` | 2026-12-03 | 0 | 3 Dec 2026 |
@@ -84,8 +78,15 @@ A document is **reviewed** when it carries a line such as "Documentation last re
 | `docs/PROJECT_MANAGER.md` | 2026-12-03 | 0 | 3 Dec 2026 |
 | `docs/REPORTING.md` | 2026-12-03 | 0 | 3 Dec 2026 |
 | `docs/SCRATCHBIRD_SUPPORT.md` | 2026-12-03 | 0 | 3 Dec 2026 |
+| `docs/UI_DATA_DEVELOPER_SCREENS.md` | 2026-12-03 | 0 | 3 Dec 2026 |
+| `docs/UI_DATA_ENGINE_MANAGER_SCREENS.md` | 2026-12-03 | 0 | 3 Dec 2026 |
+| `docs/UI_DESIGN_PLANNING_SCREENS.md` | 2026-12-03 | 0 | 3 Dec 2026 |
+| `docs/UI_HEALTH_REPORTER_SCREENS.md` | 2026-12-03 | 0 | 3 Dec 2026 |
 | `docs/UI_HOME_DESIGNS.md` | 2026-12-03 | 0 | 3 Dec 2026 |
 | `docs/UI_PATTERNS.md` | 2026-12-03 | 0 | 3 Dec 2026 |
+| `docs/UI_PROJECT_MANAGER_SCREENS.md` | 2026-12-03 | 0 | 3 Dec 2026 |
+| `docs/UI_REPORTING_SCREENS.md` | 2026-12-03 | 0 | 3 Dec 2026 |
+| `docs/UI_USER_DASHBOARD_SCREENS.md` | 2026-12-03 | 0 | 3 Dec 2026 |
 | `docs/USER_DASHBOARD.md` | 2026-12-03 | 0 | 3 Dec 2026 |
 
 ## Manual pages (docs/en_US/)
@@ -94,20 +95,6 @@ Pages not yet reviewed, by kind: 114 ScratchRobin specification; 97 inherited pg
 
 | Document | Last changed | Days since change | Last reviewed |
 | :--- | :--- | ---: | :--- |
-| `docs/en_US/analytics_alerts.rst` *(ScratchRobin specification)* | not in Git |  | **not reviewed** |
-| `docs/en_US/analytics_dashboard_ui.rst` *(ScratchRobin specification)* | not in Git |  | **not reviewed** |
-| `docs/en_US/analytics_dashboards.rst` *(ScratchRobin specification)* | not in Git |  | **not reviewed** |
-| `docs/en_US/analytics_data_structures.rst` *(ScratchRobin specification)* | not in Git |  | **not reviewed** |
-| `docs/en_US/analytics_embedding.rst` *(ScratchRobin specification)* | not in Git |  | **not reviewed** |
-| `docs/en_US/analytics_models_view.rst` *(ScratchRobin specification)* | not in Git |  | **not reviewed** |
-| `docs/en_US/analytics_permissions.rst` *(ScratchRobin specification)* | not in Git |  | **not reviewed** |
-| `docs/en_US/analytics_query_builder_ui.rst` *(ScratchRobin specification)* | not in Git |  | **not reviewed** |
-| `docs/en_US/analytics_saved_questions.rst` *(ScratchRobin specification)* | not in Git |  | **not reviewed** |
-| `docs/en_US/analytics_ui_decision_sheet.rst` *(ScratchRobin specification)* | not in Git |  | **not reviewed** |
-| `docs/en_US/analytics_ui_design_definition.rst` *(ScratchRobin specification)* | not in Git |  | **not reviewed** |
-| `docs/en_US/analytics_ui_donor_review.rst` *(ScratchRobin specification)* | not in Git |  | **not reviewed** |
-| `docs/en_US/analytics_ui_mysql_handoff.rst` *(ScratchRobin specification)* | not in Git |  | **not reviewed** |
-| `docs/en_US/analytics_ui_specification.rst` *(ScratchRobin specification)* | not in Git |  | **not reviewed** |
 | `docs/en_US/code_snippets.rst` *(inherited pgAdmin reference)* | 2016-06-07 | 3831 | **not reviewed** |
 | `docs/en_US/backup_and_restore.rst` *(inherited pgAdmin reference)* | 2019-03-08 | 2827 | **not reviewed** |
 | `docs/en_US/pgagent.rst` *(inherited pgAdmin reference)* | 2019-03-08 | 2827 | **not reviewed** |
@@ -424,6 +411,20 @@ Pages not yet reviewed, by kind: 114 ScratchRobin specification; 97 inherited pg
 | `docs/en_US/config_store_firebird.rst` *(ScratchRobin specification)* | 2026-11-30 | 3 | **not reviewed** |
 | `docs/en_US/python_runtime_policy.rst` *(ScratchRobin specification)* | 2026-11-30 | 3 | **not reviewed** |
 | `docs/en_US/sql_builder.rst` *(ScratchRobin specification)* | 2026-12-02 | 1 | **not reviewed** |
+| `docs/en_US/analytics_alerts.rst` *(ScratchRobin specification)* | 2026-12-03 | 0 | **not reviewed** |
+| `docs/en_US/analytics_dashboard_ui.rst` *(ScratchRobin specification)* | 2026-12-03 | 0 | **not reviewed** |
+| `docs/en_US/analytics_dashboards.rst` *(ScratchRobin specification)* | 2026-12-03 | 0 | **not reviewed** |
+| `docs/en_US/analytics_data_structures.rst` *(ScratchRobin specification)* | 2026-12-03 | 0 | **not reviewed** |
+| `docs/en_US/analytics_embedding.rst` *(ScratchRobin specification)* | 2026-12-03 | 0 | **not reviewed** |
+| `docs/en_US/analytics_models_view.rst` *(ScratchRobin specification)* | 2026-12-03 | 0 | **not reviewed** |
+| `docs/en_US/analytics_permissions.rst` *(ScratchRobin specification)* | 2026-12-03 | 0 | **not reviewed** |
+| `docs/en_US/analytics_query_builder_ui.rst` *(ScratchRobin specification)* | 2026-12-03 | 0 | **not reviewed** |
+| `docs/en_US/analytics_saved_questions.rst` *(ScratchRobin specification)* | 2026-12-03 | 0 | **not reviewed** |
+| `docs/en_US/analytics_ui_decision_sheet.rst` *(ScratchRobin specification)* | 2026-12-03 | 0 | **not reviewed** |
+| `docs/en_US/analytics_ui_design_definition.rst` *(ScratchRobin specification)* | 2026-12-03 | 0 | **not reviewed** |
+| `docs/en_US/analytics_ui_donor_review.rst` *(ScratchRobin specification)* | 2026-12-03 | 0 | **not reviewed** |
+| `docs/en_US/analytics_ui_mysql_handoff.rst` *(ScratchRobin specification)* | 2026-12-03 | 0 | **not reviewed** |
+| `docs/en_US/analytics_ui_specification.rst` *(ScratchRobin specification)* | 2026-12-03 | 0 | **not reviewed** |
 | `docs/en_US/cdeadmin_hard_fork.rst` | 2026-12-03 | 0 | 3 Dec 2026 |
 | `docs/en_US/connecting.rst` | 2026-12-03 | 0 | 3 Dec 2026 |
 | `docs/en_US/data_navigator_outstanding_work.rst` | 2026-12-03 | 0 | 3 Dec 2026 |

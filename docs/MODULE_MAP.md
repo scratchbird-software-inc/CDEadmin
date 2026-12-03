@@ -32,6 +32,10 @@ page is the one place that says what each contains and where the edges are. Post
 
 The cube **designer** is part of Design & Planning (Design Navigator), launched from Analytics. Cube **use** (explorer, cube datasource, time-intelligence displays, query endpoint) is Analytics. Reporting stays a separate module. See `docs/CUBES.md`.
 
+## Shared capabilities
+
+* **Attachments** (owner, 2026-12-03): photos, documents of any kind and links, attached to items in every module: `docs/ATTACHMENTS.md`.
+
 ## Cross-module rules that already exist
 
 Design system only; descriptors, not code branches; every mutating dialog has a plan or SQL tab; capability governs availability;

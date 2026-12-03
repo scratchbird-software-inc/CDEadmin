@@ -94,7 +94,7 @@ The aim is that nobody needs a spreadsheet for assets. A spreadsheet is fast, fr
 | PM-AST-07 | **Database assets filled from the connections Robin knows** (engine, version, host, last seen), refreshed on request | Never overwrites a person's edit without showing the difference |
 | PM-AST-08 | **Dates that matter:** a date field can be marked as renewal or expiry; reminders go to the attention feed and the dashboard | |
 | PM-AST-09 | **History:** who changed which value and when; an asset can be restored to an earlier state | |
-| PM-AST-10 | **Attachments:** files kept with the asset, size-limited, stored content-addressed | |
+| PM-AST-10 | **Attachments:** photos, documents of any kind and links kept with the asset, by the shared capability in `docs/ATTACHMENTS.md` (owner, 2026-12-03); the same applies to incidents, work items, runbooks and releases | Shared capability |
 | PM-AST-11 | Bulk change with a preview of what will change | |
 | PM-AST-12 | Permissions per asset type; owner, viewer, editor | Shared use waits on PM-D6 |
 

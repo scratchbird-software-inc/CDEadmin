@@ -176,6 +176,24 @@ The Monitor Navigator is a tree because the estate is nested: a database with a 
 | HR-ORG-06 | The same hierarchy drives the **landscape diagrams** and the user dashboard's Machines tile | `docs/DESIGN_PLANNING.md` |
 | HR-ORG-07 | Reports and notifications can be scoped to a point in the hierarchy ("everything in this site") | Availability and alert reports by level |
 
+### 5.10 Attachments on items (HR-ATT; owner, 3 December 2026)
+
+**This is Health Reporter's use of the shared attachment capability in `docs/ATTACHMENTS.md`** (owner: one capability for every module, any kind of document or image, and links, for example a manual PDF or a vendor drivers page). The rules there apply; the rows below name the Health Reporter items and uses.
+
+Owner: *"We should allow images to be attached to items; many times a photo has been a godsend when explaining things to a remote tech."* Mockup: `docs/en_US/design_assets/health_reporter/11-host-detail.html` (Photos tab and card; Handle > Attach photo on every Status screen).
+
+| ID | Requirement | Note |
+| --- | --- | --- |
+| HR-ATT-01 | A **photo can be attached to any monitored item**: host, service, host or service group, and any level of the containment hierarchy (site, rack, and so on) | Typical uses: the rack front, cabling, a device label, a screen, a fault light |
+| HR-ATT-02 | Attach **photos, documents of any kind (for example a user-manual PDF) and links (for example a vendor drivers page)** by choosing a file, pasting or dragging in; each has a title or caption, who added it and when | Types, limits and the deny list are set in `docs/ATTACHMENTS.md` (AT-02, AT-06, AT-08) |
+| HR-ATT-03 | Photos **show as thumbnails** on the item's detail, on its rack or site, and open full size with the caption; they can be removed by their owner and by an administrator | Removing a photo is recorded in the activity journal |
+| HR-ATT-04 | A photo can be **added to a comment, an acknowledgement or a downtime** so the person handling it sees it in place | Comments keep their text; the photo is a linked attachment |
+| HR-ATT-05 | A photo can be **used in a report or an incident report** (Reporting image block) and **linked from an incident** (Project Manager) | The report names the photo and its date; a photo is never included in a send without the sender choosing it |
+| HR-ATT-06 | Photos are **stored in the local Robin store**, not in DDN or Git, and **never leave Robin automatically**: not in notifications, e-mail or exports unless the person chooses | Outward effects stay off by default (as for every outward effect in this module) |
+| HR-ATT-07 | A photo can be marked **sensitive** (for example a server room or a screen showing names); sensitive photos are hidden from roles without the permission and are left out of reports unless chosen | Location data in the file is offered for removal when the photo is attached (**proposed**) |
+
+**Decided (owner, 3 December 2026): one shared capability for every module,** specified in `docs/ATTACHMENTS.md`.
+
 ## 6. Database-aware services (HR-DB, HR-D11)
 
 Built-in service types on Robin's own drivers, tied to the host that carries the database and usable in any Nagios object (service, dependency, escalation, report):
@@ -229,6 +247,20 @@ The owner included Prometheus exporters in the source list. Under HR-D2 it is no
 6. **Plugin sourcing** on Windows and macOS: documented installation of the monitoring-plugins package for each system; Windows targets through NSClient++.
 7. **Conformance:** a real Nagios Core may be run as an external comparison in tests, never shipped.
 8. **Status map:** in 0.4, on `network.basic@1` with hosts and their parents.
+
+## 11b. Decisions from the screen review, 3 December 2026
+
+Owner answers on the working screens (`docs/UI_HEALTH_REPORTER_SCREENS.md`; the screens are approved):
+
+9. **Monitor Navigator:** one drawer with a Containment / Objects switch (resolves the difference between section 3 and HR-ORG).
+10. **Acknowledge offers to start an incident**, ticked by default for a CRITICAL or DOWN hard state and unticked for warnings; the incident is created only after Acknowledge is pressed.
+11. **Import continues past errors:** objects with errors are skipped, listed and can be re-imported.
+12. **A flapping host counts as a warning** in roll-ups and the Home figures while its Nagios state stays UP; the status word is FLAPPING.
+13. **Rack downtime includes dependent (child) hosts by default** and offers a Project Manager window link; fixed or flexible follows Nagios.
+14. **Attachments on items** (photos, documents, links; section 5.10, HR-ATT), as a shared capability for all modules (`docs/ATTACHMENTS.md`).
+15. **Reports are Analytics displays** with the Nagios options as chips (period, downtime handling, hard states only), not a separate options page.
+16. **The import wizard has no left drawer.**
+17. **Still undecided:** the Nagios external command file (decision 2 above remains the working position; the tension with HR-D2 is unresolved).
 
 ## 12. Acceptance (proposed)
 

@@ -12,6 +12,7 @@ import lib            # noqa: E402
 
 lib.ICONS['flag'] = '<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>'
 lib.ICONS['list'] = '<path d="M8 6h13M8 12h13M8 18h13M3 6h.5M3 12h.5M3 18h.5"/>'
+lib.ICONS['photo'] = '<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2"/><path d="M21 16l-5-5-8 8"/>'
 lib.ICONS['stop'] = '<circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/>'
 lib.ICONS['comment'] = '<path d="M4 5h16v11H9l-5 4z"/>'
 
@@ -185,7 +186,7 @@ def objnav(sel=None, open_=('Hosts',)):
 def G_status():
     return [G('Lists', [('Problems', 'warn')], [('Hosts', 'server'), ('Services', 'plug')]),
             G('Views', [('Status map', 'map')], [('Groups', 'grid'), ('Outages', 'pulse')]),
-            G('Handle', [('Acknowledge', 'check')], [('Downtime', 'calendar'), ('Check now', 'refresh')]),
+            G('Handle', [('Acknowledge', 'check')], [('Downtime', 'calendar'), ('Check now', 'refresh'), ('Attach', 'photo')]),
             G('Filter', [('Unhandled', 'bell')], [('Soft states', 'clock')])]
 
 
@@ -272,8 +273,19 @@ def host_detail():
     com = card('Comments · 2', gridx(['When', 'Who', 'Comment'], [90, 70, 0], [['08:02', 'J. Okafor', 'Disk /data: purge job runs tonight at 01:00'],
                                                                       ['yesterday', 'A. Chen', 'Rack R12 PDU swap planned for Friday']]) +
                f'<div class="row2" style="padding:6px 10px">{hb("Add comment", "comment")}</div>', np=True)
-    work = pad(head, itabs(['Overview', 'Services 6', 'History', 'Comments 2', 'Configuration'], 0),
-               f'<div style="display:grid;grid-template-columns:330px 1fr;gap:10px">{left_col}{right_col}</div>',
+    def thumb(label, sub, k):
+        art = {'a': '<rect x="10" y="8" width="60" height="44" rx="3" fill="#cbd5e1"/><rect x="16" y="14" width="48" height="6" fill="#64748b"/><rect x="16" y="24" width="48" height="6" fill="#64748b"/><rect x="16" y="34" width="48" height="6" fill="#0f62fe"/>',
+               'b': '<rect x="8" y="14" width="64" height="30" rx="3" fill="#94a3b8"/><circle cx="22" cy="29" r="5" fill="#22c55e"/><circle cx="38" cy="29" r="5" fill="#22c55e"/><circle cx="54" cy="29" r="5" fill="#f59e0b"/>',
+               'c': '<rect x="20" y="12" width="40" height="36" rx="2" fill="#e2e8f0" stroke="#64748b"/><path d="M26 22h28M26 30h28M26 38h18" stroke="#334155" stroke-width="2"/>'}[k]
+        return (f'<div style="width:84px"><svg viewBox="0 0 80 60" style="width:84px;height:58px;border:1px solid var(--island-border);border-radius:6px;background:var(--drawer)">{art}</svg>'
+                f'<div style="font-size:12px;font-weight:600">{label}</div><div style="font-size:11px;color:var(--muted)">{sub}</div></div>')
+    def doc_tile(label, sub, glyph):
+        return (f'<div style="width:84px"><div style="width:84px;height:58px;border:1px solid var(--island-border);border-radius:6px;background:var(--drawer);display:grid;place-items:center;font-weight:700;font-size:13px;color:var(--accent)">{glyph}</div>'
+                f'<div style="font-size:12px;font-weight:600">{label}</div><div style="font-size:11px;color:var(--muted)">{sub}</div></div>')
+    photos = card('Attachments · 5', '<div style="padding:6px 10px"><div class="row2" style="align-items:flex-start;gap:10px;flex-wrap:nowrap">' + thumb('Rack R12 front', 'J. Okafor · 2 Dec', 'a') + thumb('Cabling, switch side', 'A. Chen · 14 Nov', 'b') + thumb('Asset label', 'J. Okafor · 14 Nov', 'c') + doc_tile('User manual', 'PDF · 8.2 MB', 'PDF') + doc_tile('Drivers page', 'link · not checked', '↗') +
+                  f'</div><div class="row2" style="margin-top:8px;gap:10px">{hb("Attach", "photo")}<span class="sub">Photo, document or link. Never sent outside Robin unless you choose.</span></div></div>', 'photos, manuals, links', np=True)
+    work = pad(head, itabs(['Overview', 'Services 6', 'History', 'Comments 2', 'Attachments 5', 'Configuration'], 0),
+               f'<div style="display:grid;grid-template-columns:330px 1fr;gap:10px">{left_col}<div style="display:flex;flex-direction:column;gap:10px">{right_col}{photos}</div></div>',
                f'<div style="display:grid;grid-template-columns:1.25fr 1fr;gap:10px">{hist}{com}</div>', gap=9)
     return work
 
@@ -610,17 +622,21 @@ M.screen('20-contacts-periods-escalations', 'Configure: contacts, time periods, 
          purpose='Contacts, time periods and escalations (HR-NAG-CFG-05, 06, 07, 12; NOT-02, 03): the object list with a contact form, a calendar-style time period editor and an escalation, linked to Project Manager on-call (decision 5 of section 11).')
 
 # ---------- notes --------------------------------------------------------------------------------------------------
+M.status = "approved by the owner, 3 December 2026 (decisions 1 to 7 answered; 8 still open)"
 M.notes = """
-## Decisions for the owner
+## Decisions (owner answers, 3 December 2026)
 
-1. **Two views in the Monitor Navigator.** The drawer switches between *Containment* (HR-ORG: organisation to service, status rolled up) and *Objects* (hosts, groups, contacts, time periods, commands, templates, dependencies, escalations: spec section 3). Configure screens use the Objects view. Approve a single drawer with a two-way switch, or a separate drawer for configuration.
-2. **The incident offer in Acknowledge** is ticked by default for a CRITICAL or DOWN hard state and unticked for warnings. Approve the default, and whether the incident is only ever created after the acknowledgement is pressed (drawn that way).
-3. **Import continues past errors.** The wizard lets the person continue and skips objects with errors (listed, re-importable), rather than blocking the whole import. Approve or require zero errors.
-4. **A flapping host counts as a warning** in the roll-ups and the Home figures (as the approved Home already does), while its Nagios state stays UP. Approve the wording "FLAPPING".
-5. **Rack downtime includes dependants** by default (child hosts by parent) and offers a Project Manager window link; fixed or flexible follows Nagios. Approve the default.
-6. **Reports are Analytics displays with the Nagios options as chips** (period, downtime handling, hard states only) instead of a Nagios-style options page. Approve, or ask for a dedicated options dialog.
-7. **The import wizard has no left drawer** (it is a task of its own). Approve, or keep the navigator.
-8. **Open owner question, not decided here:** the Nagios *external command file*. The import wizard reports the setting as "not imported, the action interface does the same jobs" and Control offers every action as a button. If the owner includes the file in 0.4, the wizard line, the Engine surface and the engine settings change.
+1. **One drawer with a switch.** The Monitor Navigator switches between *Containment* and *Objects*; configuration screens use Objects. **Decided.**
+2. **Acknowledge offers an incident**, ticked by default for a CRITICAL or DOWN hard state, unticked for warnings, created only after Acknowledge is pressed. **Decided (yes).**
+3. **Import continues past errors:** skipped objects are listed and can be re-imported. **Decided.**
+4. **A flapping host counts as a warning** in roll-ups and Home figures; its Nagios state stays UP; wording "FLAPPING". **Decided (yes).**
+5. **Rack downtime includes dependants** by default and offers a Project Manager window link. **Decided (yes).**
+   **New requirement from this answer: attachments on items** (photos, documents of any kind and links; HR-ATT-01 to 07 in `docs/HEALTH_REPORTER.md`, shared capability in `docs/ATTACHMENTS.md`). The host detail has an Attachments tab and card, and a Handle > Attach control on every Status screen.
+6. **Reports are Analytics displays with the Nagios options as chips.** **Decided.**
+7. **The import wizard has no left drawer.** **Decided.**
+8. **Still undecided (owner):** the Nagios *external command file*. The wizard reports the setting as "not imported, the action interface does the same jobs"; Control offers every action as a button.
+
+The mockups are **approved** by the owner (3 December 2026).
 
 ## Gaps found in the specification
 

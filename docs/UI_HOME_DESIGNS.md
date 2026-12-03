@@ -44,7 +44,7 @@ Every module now has its main working screens, one folder per module, so a whole
 
 * `docs/UI_DATA_ENGINE_MANAGER_SCREENS.md` (10 screens; the Data Viewer and SQL Editor galleries are referenced, not redrawn)
 * `docs/UI_PROJECT_MANAGER_SCREENS.md` (10 screens)
-* `docs/UI_HEALTH_REPORTER_SCREENS.md` (11 screens)
+* `docs/UI_HEALTH_REPORTER_SCREENS.md` (11 screens; **approved by the owner 3 December 2026**, decisions recorded in `docs/HEALTH_REPORTER.md` section 11b, attachments added as HR-ATT, shared capability in `docs/ATTACHMENTS.md`)
 * `docs/UI_REPORTING_SCREENS.md` (10 screens)
 * `docs/UI_DATA_DEVELOPER_SCREENS.md` (10 screens)
 * `docs/UI_DESIGN_PLANNING_SCREENS.md` (12 screens, including the cube designer)

@@ -1,0 +1,77 @@
+# Attachments: a shared capability for every module
+
+**Status: draft specification, 3 December 2026. Direction from the owner; size limit, storage and Git decided on 3 December 2026; the remaining details are proposed, not yet approved.**
+
+*Documentation last reviewed: 3 December 2026, for Alpha 0.4 (in preparation, not yet released). New document, written that day.*
+
+Owner, 3 December 2026: photos should attach to items ("many times a photo has been a godsend when explaining things to a remote tech"), and the capability should be **shared by every module** and should **support attaching any kind of document or image**: for example, a system may have its user-manual PDFs attached, or a link to a drivers page.
+
+## 1. Decisions
+
+| ID | Decision |
+| --- | --- |
+| AT-D1 | **One attachment capability for all modules**, with one set of rules, one viewer and one place to manage attachments. A module declares which of its items accept attachments; it does not build its own. |
+| AT-D2 | **Three kinds:** an **image** (photo, screenshot, diagram), a **document** (PDF, Word, spreadsheet, text, Markdown and similar) and a **link** (a web address with a title and a note, for example a vendor drivers page). |
+| AT-D3 | **Attachments are never executed and never leave Robin automatically.** Opening one is the person's action; sending one anywhere (e-mail, notification, export, report) is a separate, chosen step. Outward effects stay off by default. |
+| AT-D5 | **Limit: 50 MB per attachment** (owner, 2026-12-03). |
+| AT-D6 | **Stored in the existing content-addressed blob table** of the design store (`asset_blob` in `designs.fdb`, SHA-256), not in a separate attachment store (owner, 2026-12-03). |
+| AT-D7 | **Attachments are not kept in Git** (owner, 2026-12-03). There is no per-project option to include them. |
+| AT-D4 | **Attachments belong to the item**, follow the item's permissions, and are included when the item is exported, so leaving Robin is never a risk (as for PM-AST-05). |
+
+## 2. Requirements
+
+| ID | Requirement | Note |
+| --- | --- | --- |
+| AT-01 | An item can have **any number of attachments**, shown as a list or as thumbnails, in a standard Attachments tab and card | The same control in every module |
+| AT-02 | **Attach** by choosing a file, pasting, or dragging in; a link by pasting an address | Each attachment has a title, a note, who added it and when |
+| AT-03 | **Images** show as thumbnails and open full size with their caption; the date taken is shown if the file holds it | **Proposed:** offer to remove location data from a photo when it is attached |
+| AT-04 | **Documents** show their name, type and size and open in a built-in viewer where one exists (PDF, images, text, Markdown), otherwise save or open in the system's own application by the person's choice | Which types have a built-in viewer is open (section 5) |
+| AT-05 | **Links** show their title and address; Robin does **not** fetch a link by itself. A "Check link" action on request reports reachable, moved or not found; until then the state is *not checked* | A link is data, not a command |
+| AT-06 | **Other file types** are accepted, except a default deny list of programs and scripts that an administrator can change | Reason: an attachment must never be a way to run code |
+| AT-07 | **Replace** an attachment with a newer file keeping the earlier version, and **remove** it (owner or administrator); both are recorded in the activity journal | |
+| AT-08 | **Size limit: 50 MB per attachment** (AT-D5), shown to the user before attaching; an administrator may set a lower limit and a total per item | A higher limit is not offered |
+| AT-09 | **Stored in the design store's content-addressed blob table** (AT-D6; the same file attached twice is kept once), **not in DDN text and not in Git** (AT-D7) | The design store's present 16 MiB blob cap (`AGENTS.md`, 2026-11-10) was set for screenshots; it must be raised for attachments or the limit handled per use, which needs an owner amendment to that rule |
+| AT-10 | A **sensitive** flag on any attachment hides it from roles without the permission and leaves it out of reports and exports unless chosen | For example a server-room photo or a screen showing names |
+| AT-11 | Permission to **view**, **attach** and **remove** follows the item's permission, with attach and remove separable | Per module roles (PM-D6, HR-D9) |
+| AT-12 | **Search** attachments by title, note and file name from the module's own search; text inside documents is not searched in 0.4 | |
+| AT-13 | **Use in other places:** an attachment can be linked from a comment, an acknowledgement, a downtime, an incident, a report (Reporting image block) or a runbook; the link names the attachment and shows its date | A report never includes an attachment without the author choosing it |
+| AT-14 | **Show where used:** an attachment shows which items link to it | |
+
+## 3. Where it is used
+
+| Module | Items that accept attachments | State |
+| --- | --- | --- |
+| Health Reporter | Hosts, services, groups, every level of the containment hierarchy, comments, acknowledgements, downtimes (HR-ATT-01 to 07, `docs/HEALTH_REPORTER.md` section 5.10) | Drawn in the approved mockups (host detail) |
+| Project Manager | Assets (PM-AST-10), incidents, work items, runbooks, releases | To be aligned with this document |
+| Design & Planning | Landscape elements, models, documents | Proposed |
+| Data & Engine Manager | Registered connections and servers (for example a manual or a runbook for a database) | Proposed |
+| Data Developer | Deployments and environments (for example an approval document) | Proposed |
+| Reporting | Uses attachments as image blocks and as report attachments (AT-13) | Proposed |
+
+Analytics jobs and dashboards are not listed: a job's content is its own DDN, and outward sharing there follows the Analytics delivery rules.
+
+## 4. Example
+
+A database host `db-host-3` carries: a photo of the rack front, a photo of the cabling, a photo of its asset label, the server's user manual as a PDF, and a link to the vendor's drivers page. A remote technician opens the host, sees the photos as thumbnails and the manual and the link in the list beside them, and no file is fetched or sent anywhere until someone chooses to.
+
+## 5. Decisions
+
+**Answered by the owner, 3 December 2026**
+
+1. **Size limit:** 50 MB per attachment (AT-D5).
+2. **Where the files live:** the existing content-addressed blob table (AT-D6).
+3. **Git:** attachments stay out of Git (AT-D7).
+
+**Needs the owner (follows from the answers)**
+
+* **Reconcile the blob cap.** `AGENTS.md` (2026-11-10) fixes the design store's blob cap at 16 MiB. Either raise the cap to cover 50 MB attachments, or keep 16 MiB for screen-mesh screenshots and let attachments carry their own 50 MB limit in the same table. I have not changed `AGENTS.md`.
+* **Size of the store.** Many 50 MB manuals can grow `designs.fdb` quickly: whether the table needs its own quota and a way to see what is using the space.
+
+**Still open (proposed values in the requirements above)**
+
+4. **Built-in viewers:** images, PDF and text built in (proposed); everything else saved or opened in the system's own application.
+5. **Deny list** of program and script types, and who may change it.
+6. **Location data in photos:** offer removal at attach time (proposed), or always remove?
+7. **Link checking:** only on request (proposed), or an optional scheduled check?
+8. **Scanning:** whether a malware-scan hook is offered for attached files.
+9. **Remote use:** attaching a photo from a phone while someone is at the rack (through the dashboard server or a mobile view) is wanted but not designed.
