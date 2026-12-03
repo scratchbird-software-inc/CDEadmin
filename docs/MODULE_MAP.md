@@ -9,7 +9,7 @@ page is the one place that says what each contains and where the edges are. Post
 | Project Manager | scheduling, sprint management, tasks, asset management, project charting; refined 2026-12-03: work and change tracking linked to Jira and equivalents, user-defined assets, automated incident reports | **`docs/PROJECT_MANAGER.md`** (draft for owner review, 2026-12-03) |
 | **Analytics** | BI Questions, Cubes, Dashboards, Library, Jobs | **`docs/ANALYTICS_MODULE.md`** (approved 2026-12-02); jobs part in `docs/BI_JOB_MODEL.md` |
 | Design & Planning | ERD, whiteboard, mind maps, DDN, documentation | to be written or updated (ERD and DDN designer decisions are in AGENTS.md) |
-| Reporting | report designer and export format setup, including automated reports | to be written |
+| Reporting | report designer and export format setup, including automated reports | **`docs/REPORTING.md`** (draft for owner review, 2026-12-03) |
 | Data Developer | data import and export, database Git support, schema diff, screen mesh designer, data migration, CDC developer, replication | to be written or updated |
 | Health Reporter | custom hardware and service monitoring in the class of Datadog, Dynatrace, New Relic, Prometheus and Grafana, Zabbix, Nagios Core and XI, Checkmk, PRTG, SolarWinds Observability, Netdata, LogicMonitor and Site24x7 | **`docs/HEALTH_REPORTER.md`** (draft for owner review, 2026-12-03) |
 

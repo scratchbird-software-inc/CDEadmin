@@ -1,0 +1,174 @@
+# Reporting module specification
+
+**Status: draft for owner review, 3 December 2026. Not yet approved.** Written from the planning session of that date. Nothing in this document is implemented by it.
+PostgreSQL Licence.
+
+*Documentation last reviewed: 3 December 2026, for Alpha 0.4 (in preparation, not yet released). This is a new specification, written that day.*
+
+Owner words for the module (`docs/MODULE_MAP.md`, 2026-12-02): *"report designer and export format setup, including automated reports."*
+Boundary already agreed with Analytics (`docs/ANALYTICS_MODULE.md` AD-9): Analytics owns analysis content and its delivery; **Reporting owns report documents** (layout, pagination, export format templates) and reuses the delivery engine and the one result-export service.
+
+## 1. Owner decisions, 2026-12-03
+
+| # | Decision |
+| --- | --- |
+| RP-D1 | **Document templates** for Alpha 0.4: narrative documents built from blocks (headings, text with fields, tables, charts, images, page breaks, sign-off, headers and footers). A pixel-perfect banded designer is not in 0.4. |
+| RP-D2 | **Output formats:** PDF, Word (DOCX), OpenDocument text (ODT), Markdown, HTML, and spreadsheet data (XLSX, ODS, CSV). |
+| RP-D3 | **Standard templates shipped with 0.4:** incident report (decided in `docs/PROJECT_MANAGER.md`), access review and audit evidence pack, asset register and expiries, estate summary for management, availability and health. |
+| RP-D4 | **Sign-off is optional per template.** Every generated narrative report is reviewed and sent as a separate step; a template may also require sign-off by named people, recorded with the report, using WIP, DRAFT, PENDING, APPROVED. |
+| RP-D5 | **Triggers in 0.4:** on demand, on a schedule, and on an event (for example an incident resolved). A data-condition trigger ("an asset expires within 30 days") comes after 0.4. |
+| RP-D6 | **Delivery in 0.4:** e-mail and save to a folder. Object storage and printing are not offered in the report interface in 0.4. |
+| RP-D7 | **Sensitivity:** template blocks can be flagged sensitive; the send step shows exactly what is included and who receives it; an administrator sets the approved recipient domains; every send is logged. |
+| RP-D8 | **Permissions:** a specific permission is needed to create or change a template. Anyone may generate a report from a template, but only with data they may already see. Sending needs its own permission. |
+
+## 2. Principles
+
+1. **Generated and edited stay separate.** The text Robin generates and the text a person adds are kept apart, so regenerating never loses an edit and the report shows what was generated and what was written.
+2. **Every filled line has a source.** A field filled from data shows where it came from; a gap is shown as a gap, never filled with a guess.
+3. **Nothing leaves by itself.** Generating is not sending. Sending is a reviewed act with its own permission, and outward delivery stays switched off until an administrator enables it (existing rule).
+4. **Outcome unknown is a state.** If a send may have gone but cannot be confirmed, it is recorded as *outcome unknown* and never retried automatically (existing delivery rule).
+5. **Credentials and secrets never appear in a template, a report or a log.**
+6. **One export service.** Tables and charts reuse the existing result-export service so the numbers equal what Analytics and the grids show.
+7. **A report text is single-language,** as job text is (`docs/BI_JOB_MODEL.md`); numbers, dates and currency follow the user's locale (AD-12). The designer interface is localised like the rest of Robin.
+8. **Descriptor-driven, design-system-only, plain language** (existing UI rules). No raw template text as a control; the designer is graphical.
+
+## 3. What exists today, and what is missing
+
+| Piece | Today | Where |
+| --- | --- | --- |
+| Result export: CSV, XLSX, ODS, PDF, JSON, SQL | Built | `cdeadmin/results/renderers.py` |
+| Delivery: authenticated SMTP and S3-compatible storage, idempotency key, durable occurrence record, no automatic retry, *outcome unknown* | Built | `cdeadmin/report_delivery/service.py`, `docs/en_US/report_delivery.rst` |
+| Scheduler with a worker and delegated credentials | Built | `cdeadmin/report_scheduler/` |
+| Analytics delivery: job-keyed alerts and subscriptions, signed embeds, publication (switched off by default) | Built | `cdeadmin/bi_jobs/` |
+| **Document template model and designer** | **Gap** | |
+| **Document writers for DOCX, ODT, Markdown and HTML** | **Gap** | Only data and PDF export exist |
+| **Generated-versus-edited editor, review and sign-off record** | **Gap** | |
+| **Event triggers** (an incident resolved) | **Gap** | Depends on the incident record |
+| **Folder delivery and the recipient allow-list** | **Gap** | Delivery profiles exist for SMTP and S3 only |
+
+## 4. Structure of the module
+
+* **Left drawer: the Report Navigator.** Templates (standard and own), reports (drafts, awaiting sign-off, sent), schedules, and delivery profiles.
+* **Surfaces** (sub-tabs of one module):
+  1. **Templates:** the document template designer.
+  2. **Reports:** generate, edit, review, sign off and send.
+  3. **Schedules and triggers.**
+  4. **Delivery:** profiles, approved recipients, the send log.
+* **Right drawer:** properties of the selected template or report, its sources, and its history.
+
+## 5. The template (RP-TPL)
+
+| ID | Capability | Note |
+| --- | --- | --- |
+| RP-TPL-01 | A template is an ordered list of **blocks**: heading, rich text with fields, table, chart, image, page break, sign-off, table of contents | Blocks are typed forms; fields are picked, not typed as code |
+| RP-TPL-02 | **Header and footer** with page numbers, report name, date, classification | |
+| RP-TPL-03 | **Styles:** fonts, sizes, colours, spacing, set once and used by blocks | Organisation style set can be shared |
+| RP-TPL-04 | **Parameters:** period, host or database group, asset type, person; asked for when generating and used by data blocks | |
+| RP-TPL-05 | **Data sources:** Analytics datasources and displays, Project Manager records (assets, incidents, items), Health Reporter results, Security Manager reports, and a connection's catalogue facts | Each block names its source; permissions apply to the person generating |
+| RP-TPL-06 | **Table blocks** with columns, sort, grouping, totals, number formats | Use the shared grid and format settings |
+| RP-TPL-07 | **Chart blocks** that embed an Analytics display | The same drawing as in Analytics; no second chart engine |
+| RP-TPL-08 | **Prompted fields**: text a person must supply (impact, cause, resolution), with guidance | Appear as empty, marked fields in the draft |
+| RP-TPL-09 | **Conditional blocks and repeats** (a section per host, shown only if there are problems) | Typed conditions, not code |
+| RP-TPL-10 | **Sensitive flag** on any block (RP-D7) | Shown in the designer and in the send preview |
+| RP-TPL-11 | **Versions and status** (WIP, DRAFT, PENDING, APPROVED) for templates | A sent report records the template version it used |
+| RP-TPL-12 | **Preview** with sample or real data | |
+| RP-TPL-13 | Templates are **project assets**, can be kept in Git, and exported and imported as files | Storage format to be decided (section 11) |
+
+## 6. Generating and editing a report (RP-RPT)
+
+* **Generate** runs the template's data blocks with the chosen parameters, as the signed-in person, and produces a **draft**.
+* **Edit** is a document editor over the draft. Generated parts are marked; the person can edit around them, fill prompted fields, add text and reorder blocks that allow it.
+* **Regenerate** refreshes the generated parts and keeps the person's edits; a conflict is shown, not overwritten.
+* **Review** shows what will be sent: the final document, the sensitive blocks, the recipients and the format.
+* **Sign-off** (when the template requires it): named people approve in order; each approval is recorded with person, time and the exact version approved. A signed report is frozen; a change creates a new version.
+* **Send** is a separate step with its own permission (section 8).
+* **Keep.** Every sent report is stored with its template version, parameters, data time, sources, recipients, and the delivery outcome.
+
+## 7. Formats (RP-FMT, RP-D2)
+
+| Format | Use | State |
+| --- | --- | --- |
+| PDF | Sending and filing | Data tables exist (`export_pdf`); the document layout is new |
+| Word (DOCX) | Editable outside Robin | New |
+| OpenDocument text (ODT) | Editable outside Robin | New |
+| Markdown | Git, tickets, wiki, e-mail body | New |
+| HTML | E-mail body, web | New |
+| XLSX, ODS, CSV | The numbers of the report's tables | Exist |
+
+Charts are included as images in the document formats. Tables remain real tables in DOCX, ODT, HTML and Markdown.
+New writers should be built on small, licence-compatible code; see section 11.
+
+## 8. Delivery, sensitivity and permissions
+
+* **Delivery in 0.4:** e-mail through the existing authenticated SMTP profile, and save to a chosen folder. The delivery engine's object-storage support stays in the engine but is not offered in the report interface in 0.4.
+* **Approved recipients.** An administrator sets the approved recipient addresses or domains. A send to anyone else is blocked, with the reason shown.
+* **The send preview** lists every sensitive block included and every recipient. The send is logged with who, when, what and to whom.
+* **Permissions:** `report.template.edit` to design; generate needs only the data access the person already has; `report.send` to send; `report.signoff` to approve when named. An approver cannot approve what they generated if the template forbids it.
+* **No secrets** in a report: credentials never appear, resource values are redacted, and SQL text is included only where the template deliberately includes it.
+* Row, column and domain security still waits for SBsql (`AGENTS.md`).
+
+## 9. Triggers and schedules (RP-TRG, RP-D5)
+
+| Trigger | Behaviour |
+| --- | --- |
+| On demand | A person picks a template and parameters and generates a draft |
+| On a schedule | Daily, weekly, monthly through the existing scheduler. The template says whether the result is only a draft awaiting review or is sent after sign-off |
+| On an event | An event starts generation of a draft for the right person. First event: **an incident resolved** (`docs/PROJECT_MANAGER.md`); others follow (alert fired, access review due) |
+| On a data condition | After Alpha 0.4 |
+
+A scheduled or event-triggered report **never sends on its own** unless the template is marked for automatic sending, an administrator has enabled automatic outward delivery, and any required sign-off is recorded.
+
+## 10. The standard templates (RP-LIB, RP-D3)
+
+| Template | Data from | Depends on |
+| --- | --- | --- |
+| **Incident report** | The incident record and timeline, with prompted fields for impact, cause, root cause, resolution, follow-ups | Project Manager (`PM-INC`, `PM-REP`); the activity journal |
+| **Access review and audit evidence pack** | Principals, roles and grants; the activity journal; change receipts; backup proof; sign-off block | Security Manager (`DM-SEC-01`, `PM-SYS-03`); not for SQLite and DuckDB, which have no principals, and the report says so |
+| **Asset register and expiries** | The asset registry, renewals and expiries | Project Manager (`PM-AST`) |
+| **Estate summary for management** | Databases and versions, support dates, backup proof, open incidents, recurring causes | `PM-SYS-01`, `PM-SYS-02`, `PM-SUP-03` |
+| **Availability and health** | Availability, alert history, trends, and notifications for a host, service or group | Health Reporter reports (`HR-NAG-REP`) |
+
+## 11. Edges and open decisions
+
+**Edges.**
+* **Analytics:** chart blocks embed Analytics displays; report data blocks use Analytics datasources; schedules and delivery share the engine. Reporting adds documents and does not duplicate dashboards.
+* **Project Manager:** incident, asset and item records are data; the incident event triggers a draft; reports can be attached to an incident and linked from a ticket by reference.
+* **Health Reporter:** monitoring reports are Analytics displays; Reporting embeds them.
+* **Data & Engine Manager and Security Manager:** catalogue facts and access data.
+* **User dashboard:** reports awaiting review or sign-off, and schedules, as tiles and attention items.
+* **Master:** later, shared templates and organisation-wide styles.
+
+**Open decisions.**
+1. **Writers for DOCX and ODT.** Build small writers of our own, or add a library? Any new dependency needs its licence and attribution recorded first (`AGENTS.md`, 2026-11-29) and must be compatible with the PostgreSQL Licence.
+2. **Template file format** for Git: a text format of our own, with a documented schema. It is not DDN, which is for diagrams.
+3. **Signature.** A recorded approval (person, time, version), or a cryptographic signature on the file as well?
+4. **Accessible PDF** (tagged) in 0.4 or later.
+5. **Retention** of sent reports and of the send log.
+6. **Recipient lists** as named groups, and whether they link to Project Manager contacts.
+7. **Time zones** for schedules, and what "last week" means across zones.
+8. **Maximum report size** and what happens past it.
+9. **Object storage and print** exposure after 0.4.
+
+## 12. Acceptance (proposed, Alpha 0.4)
+
+1. A person with the design permission builds a template from blocks without typing code, previews it with real data, and saves it as a project asset.
+2. The five standard templates generate from real data in the demo estate and each filled line names its source.
+3. Each report exports to PDF, DOCX, ODT, Markdown and HTML, and opens correctly in an independent viewer of each format (the DOCX in a word processor, the ODT in an open-source one).
+4. Regenerating keeps a person's edits; a conflict is shown.
+5. A template requiring sign-off cannot be sent until every named person has approved the exact version.
+6. A send to an unapproved recipient is blocked; the preview lists the sensitive blocks; a failed or unconfirmed send is recorded and not retried.
+7. A resolved incident produces its draft report for the responder and sends nothing.
+8. No secret or SQL text (unless deliberately included) appears in any report or log.
+9. Plain language everywhere; interface installed on entry and removed on exit; fifteen locales without a restart.
+
+## 13. Implementation plan (proposed)
+
+Each phase is reviewed by the owner before the next.
+
+1. **Foundations and decisions:** settle section 11; the module shell and the report store.
+2. **Template model and designer:** blocks, fields, parameters, styles, header and footer, preview.
+3. **Generation and writers:** data blocks, PDF layout, then DOCX, ODT, Markdown and HTML; table and chart blocks over the shared export service.
+4. **Edit, review and send:** the generated-versus-edited editor, sensitive flags, the send preview, approved recipients, e-mail and folder delivery, the send log.
+5. **Sign-off, schedules and events:** the sign-off workflow; scheduled reports; the incident-resolved trigger.
+6. **Standard templates** in the order: incident, access review and evidence pack, asset register, estate summary, availability and health.
+7. **Acceptance** (section 12). After Alpha 0.4: data-condition triggers, object storage and printing, shared templates through the master.
