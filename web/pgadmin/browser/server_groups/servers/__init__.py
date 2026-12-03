@@ -45,7 +45,7 @@ from pgadmin.browser.server_groups.servers.utils import \
      check_ssl_fields, get_db_restriction)
 from pgadmin.utils.constants import UNAUTH_REQ, MIMETYPE_APP_JS, \
     SERVER_CONNECTION_CLOSED, RESTRICTION_TYPE_SQL
-from sqlalchemy import or_
+from sqlalchemy import inspect as sa_inspect, or_
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import object_session
 from sqlalchemy.orm.attributes import flag_modified
@@ -2723,7 +2723,11 @@ class ServerNode(PGChildNodeView):
                 servergroup_id=data.get('gid', gid),
                 name=data.get('name'),
                 host=data.get('host', None),
-                port=data.get('port'),
+                # A file-based endpoint (SQLite, DuckDB, embedded Firebird) has no
+                # port, but the column is NOT NULL and checked to 1..65534: store
+                # the smallest valid value as an unused placeholder.
+                port=(data.get('port') if data.get('port') is not None
+                      else 1),
                 maintenance_db=data.get('db', None),
                 username=(
                     'embedded-process' if embedded_endpoint
@@ -3051,9 +3055,14 @@ class ServerNode(PGChildNodeView):
             db.session.rollback()
             return bad_request(errormsg=str(exc))
         except Exception as e:
+            # Only remove a row that was actually saved; deleting one whose
+            # insert failed raised "is not persisted" and hid the real error.
             if server:
-                db.session.delete(server)
-                db.session.commit()
+                if sa_inspect(server).persistent:
+                    db.session.delete(server)
+                    db.session.commit()
+                else:
+                    db.session.rollback()
 
             current_app.logger.exception(e)
             return make_json_response(

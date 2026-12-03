@@ -17,6 +17,7 @@ import {
   providerEndpointUrl, refreshProviderListing, reportServerEditorFailure, tryOpenFamilyEditor, tryOpenServerForm,
 } from './ProviderObjectEditor';
 import {diagramChoices} from 'sources/cdeadmin_ui/integrations/ddn/toDiagramMenu';
+import {postDesignShortcut} from 'sources/cdeadmin_ui/integrations/ddn/designShortcut';
 import {postIntent as postQueryDatasourceIntent} from 'sources/cdeadmin_ui/modules/bi_jobs/queryIntent';
 import {isObjectPermissionsSupported} from 'sources/cdeadmin_ui/surfaces/ObjectPropertiesInspector';
 import {
@@ -25,9 +26,7 @@ import {
   ERD_MODEL_OPEN_EVENT,
   SCREEN_MESH_OPEN_EVENT,
   requestBIDesignCreate,
-  requestCubeCreate,
   requestERDModelCreate,
-  requestScreenMeshCreate,
 } from 'sources/cdeadmin_ui/integrations/ddn';
 
 const ACTION_SCHEMA = 'cdeadmin.context-action.v1';
@@ -220,22 +219,13 @@ function showConnectorInformation(args, context) {
   return false;
 }
 
+// Each shortcut opens its designer application and is then handed to that
+// designer's navigator (see integrations/ddn/designShortcut.js), which opens
+// the matching create or import dialog filled in from the clicked node.
 const DESIGN_SHORTCUT_TARGETS = Object.freeze({
-  erd_from_database: {
-    appId: 'erd-designer',
-    openEvent: ERD_MODEL_OPEN_EVENT,
-    requestCreate: requestERDModelCreate,
-  },
-  where_used: {
-    appId: 'erd-designer',
-    openEvent: ERD_MODEL_OPEN_EVENT,
-    requestCreate: null,
-  },
-  cube_from_table: {
-    appId: 'cube-designer',
-    openEvent: CUBE_OPEN_EVENT,
-    requestCreate: requestCubeCreate,
-  },
+  erd_from_database: {appId: 'erd-designer', shortcut: true},
+  where_used: {appId: 'erd-designer', shortcut: true},
+  cube_from_table: {appId: 'cube-designer', shortcut: true},
   // The table entry creates a query datasource in an Analytics job (docs/ANALYTICS_MODULE.md section 5, AN-Q-01).
   query_datasource_from_table: {
     appId: 'analytics',
@@ -243,11 +233,7 @@ const DESIGN_SHORTCUT_TARGETS = Object.freeze({
     requestCreate: null,
     postIntent: postQueryDatasourceIntent,
   },
-  screen_mesh_from_table: {
-    appId: 'screen-mesh-designer',
-    openEvent: SCREEN_MESH_OPEN_EVENT,
-    requestCreate: requestScreenMeshCreate,
-  },
+  screen_mesh_from_table: {appId: 'screen-mesh-designer', shortcut: true},
 });
 
 const ACTIVITY_APP_SURFACE = Object.freeze({
@@ -387,6 +373,7 @@ export function openRegisteredTool(surfaceId, endpoint, title, args = {}) {
       window.dispatchEvent(new CustomEvent('scratchrobin:open-app-surface', {
         detail: {appId, payload},
       }));
+      if(shortcutTarget?.shortcut) postDesignShortcut(payload);
       shortcutTarget?.requestCreate?.();
       shortcutTarget?.postIntent?.(payload);
       if(shortcutTarget?.openEvent) {
@@ -918,19 +905,14 @@ function toDiagramEntry(menu, itemData, item) {
     providerId: itemData?.cde_provider_id || '', objectTypes: [itemData?._type || 'object'],
     children: [...listed, {id: `${menu.commandId}.new`, label: gettext('New diagram…'),
       iconKey: 'action.new', enabled: true, execute: () => {
-        const args = menu.commandArguments({itemData, item});
-        const payload = {
-          ...args,
-          providerId: itemData?.cde_engine_id || itemData?.cde_provider_id || '',
-          source: 'to_diagram',
-        };
-        if (typeof window !== 'undefined' && typeof window.dispatchEvent === 'function') {
-          window.dispatchEvent(new CustomEvent('scratchrobin:open-app-surface', {
-            detail: {appId: 'erd-designer', payload},
-          }));
-          requestERDModelCreate();
-          window.dispatchEvent(new CustomEvent(ERD_MODEL_OPEN_EVENT, {detail: payload}));
-          return true;
+        // A new diagram of the clicked database (or table's database): the ERD
+        // designer opens its catalog import for this endpoint.
+        const endpoint = serverSelection(item);
+        if(endpoint?.data) {
+          return openRegisteredTool('', endpoint, gettext('New diagram'), {
+            ...menu.commandArguments({itemData, item}),
+            design_shortcut: 'erd_from_database',
+          });
         }
         requestERDModelCreate();
         return true;

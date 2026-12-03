@@ -36,16 +36,58 @@ without a `ui_descriptors` entry does not count as surfaced. Do not introduce un
 
 ## Diagram-Design-Notation integration and freshness
 
-Owner-designated sister project:
+Owner-designated sister project (historical):
 `/home/dcalford/Sandbox/ScratchWeaver/project/ddn/`.
-Superseded by owner direction 2026-11-03 (below): the sister project is now the
-public `/home/dcalford/Sandbox/Diagram-Design-Notation/` repository.
+Superseded by owner direction 2026-11-03 (below): the DDN source is the public
+`Diagram-Design-Notation` repository
+(`/home/dcalford/Sandbox/Diagram-Design-Notation/`). ScratchWeaver's copy is not a
+source; never copy code from it.
 Use its tools for ERD and dashboard display and editing. ScratchRobin owns
 provider metadata/data adapters, authorization, persistence and native-operation
 execution; DDN owns diagram/dashboard rendering and visual editing. Do not build
 another ERD or dashboard editor in ScratchRobin.
 
-Owner direction, 2026-11-07: the DDN software is a proof of concept. ScratchRobin
+Owner direction, 2026-12-02 (supersedes the 2026-11-07 paragraph below where they
+differ). DDN is a family of file formats: DDN (diagrams and graphs, minimal
+animation, mostly SVG effects), DDNA (an optional extension that animates DDN
+elements) and DDNN (keeps bulky notes and text out of the core file, with embedded
+formatting such as a newline symbol, so text can change without disturbing the DDN
+file's formatting).
+- The DDN viewer, designer and verifier are standalone, client-rendered, client-only
+  proof-of-concept tools. **They are the reference display tools.** If
+  ScratchRobin's implementation (host-computed layout, tiling, SVG output or any
+  other rendering) shows something different from the client-side tools for the
+  same DDN/DDNA/DDNN input, ScratchRobin's code is wrong and must be corrected;
+  never "correct" the DDN code to match ScratchRobin. The DDN project is
+  documenting its layout, routing, measurement and drawing procedures and math;
+  follow them, and treat a difference you cannot explain from them as a finding to
+  report to the owner. Default geometry is exact and device-independent; files hold
+  only what is displayed and any deviation from the defaults. A DDN file is a
+  point-in-time record of its creation or last modification.
+- ScratchRobin may do things its own way, including host-computed layout and a
+  paged/tiled surface. That code never goes into the DDN repository: no server,
+  host-side rendering, tiling, design-store, adapter or authorization code.
+- Where ScratchRobin needs data the DDN format cannot hold, that is a format
+  expansion the DDN project adds to DDN itself, in general form, with no
+  ScratchRobin-, SBsql- or ScratchBird-specific names, rules or policies.
+  ScratchRobin follows the format; it does not reshape it. Until DDN releases an
+  expansion, carry it as a reviewed consumer patch; retire the patch when DDN
+  releases the equivalent, refresh as usual and record the change in the vendored
+  provenance manifest. Report needed expansions to the owner (describe the data to
+  be held, not the code); do not open DDN changes yourself.
+- Not a format change, so kept as a ScratchRobin consumer patch:
+  `ddn-registry-pack-cache`.
+- Layout storage: public DDN already has `position` and `pinned` appearance
+  properties; prefer them to the private `scratchrobin.layout` annotation so files
+  stay readable by other DDN software. Move data held in private annotation
+  namespaces (`scratchrobin.erd.model`, `scratchrobin.bi.*`,
+  `scratchrobin.cube.dimensional@1`, `scratchrobin.screen.mesh@1`) into the standard
+  format once DDN releases the matching expansions.
+- Production readiness is judged per connection, query, display or dashboard, not
+  per element.
+
+Owner direction, 2026-11-07 (superseded by 2026-12-02 where they differ): the DDN
+software is a proof of concept. ScratchRobin
 is the concern; what it needs from DDN is either a rewrite or an expansion of its
 own DDN capture, with nothing pushed back to the DDN repository. The projects that
 use DDN are open source, so the changes remain source-available there. Make such
@@ -77,7 +119,7 @@ webpack, pytest or Jest invocations bypass those entry points: run
 `bash tools/development/dev.sh ddn` (or `tools/refresh_ddn.py`) explicitly
 first and record it.
 
-Owner direction, 2026-10-28: migrate generation, dashboard generation and
+Owner direction, 2026-10-28 (historical; see 2026-11-03 for the current source): migrate generation, dashboard generation and
 DDN-to-native-metadata exchange to ScratchWeaver's standalone open DDN
 `ddn-next-1` utility API 1.0. The old dialect is incompatible. Consume only
 `project/ddn` and its public build dependencies; never consume commercial Weaver.
@@ -120,7 +162,9 @@ a tool its own rendering or its own DDN handling.
 
 Owner decisions, 2026-11-09:
 - The planning for the cube, ERD, BI and screen mesh designers found areas
-  where the DDN dialect cannot hold all the data those tasks need. Expand
+  where the DDN dialect cannot hold all the data those tasks need (annotated
+  2026-12-03: these gaps are now format expansions that the DDN project adds to DDN
+  itself; consumer patches carry them only until DDN releases them). Expand
   the dialect to hold it, as part of ScratchRobin's own DDN capture (the
   consumer-patch rule above), rather than keeping task data outside DDN.
   Known gaps so far: wireframe controls beyond the seven-control stencil

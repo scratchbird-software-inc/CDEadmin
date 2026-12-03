@@ -46,8 +46,25 @@ You can give other people **view**, **edit** or **manage** access to a job. A pe
 
 Each of these is **off** until a person turns it on, and approving a job never turns any of them on. Your administrator also has to allow them on the server.
 
-*These delivery features are new in Alpha 400 and are not pictured here yet.*
+All of these are in the **Share & Deliver** menu:
+
+![The Share & Deliver menu](images/21-share-and-deliver-menu.png)
+
+**Share** sets who may view, edit or manage the job.
+
+![Share a job](images/23-analytics-share.png)
+
+**Alerts and subscriptions** start switched off; the dialog says so, and "Switch on" is a separate, deliberate step.
+
+![Alerts and subscriptions](images/22-analytics-alerts.png)
+
+**Embeds** and the **Dashboard server** also need your administrator to allow them on the server first, and tell you when they have not.
+
+![Embeds](images/24-analytics-embeds.png)
+![Dashboard server](images/25-analytics-dashboard-server.png)
 
 ## Bringing in earlier work
 
-If you used the earlier Questions & Dashboards or Library tools, **Convert earlier designs** copies them into a job. Press **Check** first: it shows exactly what would be copied and what could not be carried over, and changes nothing. Press **Convert** only when you are happy.
+If you used the earlier Questions & Dashboards or Library tools, **Convert earlier designs** copies them into a job. ![Convert earlier BI designs](images/26-analytics-convert.png)
+
+Press **Check** first: it shows exactly what would be copied and what could not be carried over, and changes nothing. Press **Convert** only when you are happy.

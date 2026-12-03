@@ -557,3 +557,21 @@ describe('BrowserComponent DDN designer open-event wiring', () => {
     }
   });
 });
+
+describe('BrowserComponent designer open events without a design', () => {
+  it('ignores an open event that names no project or design instead of mounting an empty surface', () => {
+    const target = new EventTarget();
+    const open = jest.fn(() => Promise.resolve());
+    const notifyError = jest.fn();
+    const stop = bindDesignerOpenEvents(() => ({open}), notifyError, target);
+    for (const name of ['cdeadmin:erd-model-open', 'cdeadmin:cube-open', 'cdeadmin:bi-design-open', 'cdeadmin:screen-mesh-open']) {
+      target.dispatchEvent(new CustomEvent(name, {detail: {providerId: 'sqlite', source: 'to_diagram'}}));
+      target.dispatchEvent(new CustomEvent(name, {detail: {projectId: 'p1'}}));
+    }
+    expect(open).not.toHaveBeenCalled();
+    expect(notifyError).not.toHaveBeenCalled();
+    target.dispatchEvent(new CustomEvent('cdeadmin:erd-model-open', {detail: {projectId: 'p1', designId: 'd1', title: 'Model'}}));
+    expect(open).toHaveBeenCalledTimes(1);
+    stop();
+  });
+});

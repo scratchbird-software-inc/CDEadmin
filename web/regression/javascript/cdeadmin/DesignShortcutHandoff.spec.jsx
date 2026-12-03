@@ -1,0 +1,55 @@
+/////////////////////////////////////////////////////////////
+//
+// CDEadmin - Multi-engine Database Administration
+//
+// Copyright (C) 2013 - 2026, The pgAdmin Development Team
+// This software is released under the PostgreSQL Licence
+//
+//////////////////////////////////////////////////////////////
+
+import {render, screen, within} from '@testing-library/react';
+import {withTheme} from '../fake_theme';
+import {ERDModelsNavigator} from 'sources/cdeadmin_ui/integrations/ddn/ERDModelsNavigator';
+import {
+  DESIGN_SHORTCUT_EVENT, claimDesignShortcut, postDesignShortcut,
+  resetDesignShortcutsForTests, takePendingDesignShortcuts,
+} from 'sources/cdeadmin_ui/integrations/ddn/designShortcut';
+
+beforeEach(() => resetDesignShortcutsForTests());
+
+describe('design shortcut hand-off', () => {
+  it('keeps a posted shortcut until a navigator takes it, and only by kind', () => {
+    const erd = {design_shortcut: 'erd_from_database', endpointId: 4};
+    const cube = {design_shortcut: 'cube_from_table'};
+    postDesignShortcut(erd);
+    postDesignShortcut(cube);
+    expect(takePendingDesignShortcuts(['erd_from_database'])).toEqual([erd]);
+    expect(takePendingDesignShortcuts(['erd_from_database'])).toEqual([]);
+    expect(takePendingDesignShortcuts(['cube_from_table'])).toEqual([cube]);
+  });
+
+  it('is not replayed once a mounted navigator has claimed the event', () => {
+    const received = [];
+    const listener = (event) => { received.push(event.detail); claimDesignShortcut(event.detail); };
+    window.addEventListener(DESIGN_SHORTCUT_EVENT, listener);
+    const detail = {design_shortcut: 'cube_from_table'};
+    postDesignShortcut(detail);
+    window.removeEventListener(DESIGN_SHORTCUT_EVENT, listener);
+    expect(received).toEqual([detail]);
+    expect(takePendingDesignShortcuts(['cube_from_table'])).toEqual([]);
+  });
+
+  it('opens the catalog import for a database when the shortcut was posted before the ERD navigator mounted', async () => {
+    postDesignShortcut({design_shortcut: 'erd_from_database', endpointId: 27,
+      providerId: 'sqlite', endpointLabel: 'Frappe Books'});
+    const projectClient = {listProjects: jest.fn(async () => [{project_id: 'models', name: 'Models', access: 'owner'}]),
+      createProject: jest.fn()};
+    const designClient = {listDesigns: jest.fn(async () => [])};
+    const Nav = withTheme(ERDModelsNavigator);
+    render(<Nav projectClient={projectClient} designClient={designClient} onOpenModel={jest.fn()} />);
+    const dialog = await screen.findByRole('dialog', {name: /Import SQL DDL, DBML or Live Catalog/});
+    expect(within(dialog).getByDisplayValue('27')).toBeInTheDocument();
+    expect(within(dialog).getByDisplayValue('Frappe Books ERD')).toBeInTheDocument();
+    expect(takePendingDesignShortcuts(['erd_from_database'])).toEqual([]);
+  });
+});

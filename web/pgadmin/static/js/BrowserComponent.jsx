@@ -2391,9 +2391,15 @@ export function bindDesignerOpenEvents(
     ],
   ];
   const removers = handlers.map(([eventName, invoke]) => {
-    const listener = (event) => Promise.resolve(invoke(event)).catch(
-      (error) => notifyError?.(error.message)
-    );
+    const listener = (event) => {
+      // An open event that names no design (for example one sent while a new
+      // diagram is being created) has nothing to open; mounting the surface
+      // without ids only produced "projectId and designId are required".
+      if(!event?.detail?.projectId || !event?.detail?.designId) return undefined;
+      return Promise.resolve(invoke(event)).catch(
+        (error) => notifyError?.(error.message)
+      );
+    };
     targetWindow.addEventListener(eventName, listener);
     return () => targetWindow.removeEventListener(eventName, listener);
   });

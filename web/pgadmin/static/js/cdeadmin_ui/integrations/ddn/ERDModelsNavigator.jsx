@@ -7,7 +7,7 @@
 //
 //////////////////////////////////////////////////////////////
 
-import {useCallback, useEffect, useMemo, useState} from 'react';
+import {useCallback, useEffect, useMemo, useRef, useState} from 'react';
 import PropTypes from 'prop-types';
 import {Box, Stack} from '../../primitives/Layout';
 import {Icon} from '../../icons';
@@ -33,6 +33,8 @@ import {
 import {DesignStoreClient} from './sharedDesignLibrary';
 
 export const ERD_MODEL_CREATE_EVENT = 'cdeadmin:erd-model-create';
+import {claimDesignShortcut, takePendingDesignShortcuts} from './designShortcut';
+
 export const ERD_MODEL_OPEN_EVENT = 'cdeadmin:erd-model-open';
 const NEW_PROJECT = '\u0000new-project';
 const WRITABLE = new Set(['owner', 'manager', 'editor']);
@@ -264,10 +266,10 @@ export function ERDModelsNavigator({
         title: preset.title ?? '',
         format: preset.format || 'sql',
         targetEngine: preset.targetEngine || 'postgresql',
-        endpointId: preset.endpointId ?? '',
+        endpointId: String(preset.endpointId ?? ''),
         sqlitePath: preset.sqlitePath ?? '',
         sourceText: preset.sourceText ?? '',
-        project: cur.project || writable[0]?.project.project_id || NEW_PROJECT,
+        project: preset.projectId || cur.project || writable[0]?.project.project_id || NEW_PROJECT,
       }));
       setImportOpen(true);
     },
@@ -276,6 +278,9 @@ export function ERDModelsNavigator({
 
   useEffect(() => {
     refresh().then((loaded) => {
+      const firstProject = loaded.find(({project}) => WRITABLE.has(project.access))?.project.project_id;
+      takePendingDesignShortcuts(['erd_from_database', 'where_used'])
+        .forEach((detail) => designShortcutRef.current(detail, firstProject));
       if (takePendingCreate()) {
         const first = loaded.find(({project}) => WRITABLE.has(project.access));
         setDraft((cur) => ({
@@ -299,37 +304,48 @@ export function ERDModelsNavigator({
     return () => window.removeEventListener(ERD_MODEL_CREATE_EVENT, listener);
   }, [beginCreate]);
 
-  // Listen for provider context-menu shortcuts ('erd_from_database' & 'where_used')
+  // Provider context-menu shortcuts ('erd_from_database' & 'where_used').
+  const handleDesignShortcut = useCallback((detail, projectId) => {
+    const shortcut = detail?.design_shortcut;
+    if (shortcut === 'erd_from_database') {
+      const engineGuess = String(detail.providerId || 'postgresql')
+        .toLowerCase()
+        .replace(/^org\.cdeadmin\./, '');
+      const validEngine = IMPORT_ENGINE_OPTIONS.some(
+        (o) => o.value === engineGuess
+      )
+        ? engineGuess
+        : 'postgresql';
+      beginImport({
+        format: 'catalog',
+        endpointId: detail.endpointId || '',
+        targetEngine: validEngine,
+        title: detail.endpointLabel
+          ? `${detail.endpointLabel} ERD`
+          : 'Imported Catalog ERD',
+        projectId,
+      });
+    } else if (shortcut === 'where_used') {
+      setWhereUsedTarget(detail.targetRef || detail.endpointLabel || '');
+      setWhereUsedOpen(true);
+    }
+  }, [beginImport]);
+
   useEffect(() => {
     const onDesignShortcut = (evt) => {
-      const detail = evt?.detail || {};
-      const shortcut = detail.design_shortcut;
-      if (shortcut === 'erd_from_database') {
-        const engineGuess = String(detail.providerId || 'postgresql')
-          .toLowerCase()
-          .replace(/^org\.cdeadmin\./, '');
-        const validEngine = IMPORT_ENGINE_OPTIONS.some(
-          (o) => o.value === engineGuess
-        )
-          ? engineGuess
-          : 'postgresql';
-        beginImport({
-          format: 'catalog',
-          endpointId: detail.endpointId || '',
-          targetEngine: validEngine,
-          title: detail.endpointLabel
-            ? `${detail.endpointLabel} ERD`
-            : 'Imported Catalog ERD',
-        });
-      } else if (shortcut === 'where_used') {
-        setWhereUsedTarget(detail.targetRef || detail.endpointLabel || '');
-        setWhereUsedOpen(true);
-      }
+      claimDesignShortcut(evt?.detail);
+      handleDesignShortcut(evt?.detail || {});
     };
     window.addEventListener('cdeadmin:design-shortcut', onDesignShortcut);
     return () =>
       window.removeEventListener('cdeadmin:design-shortcut', onDesignShortcut);
-  }, [beginImport]);
+  }, [handleDesignShortcut]);
+
+  // A shortcut posted before this navigator was mounted is taken when the
+  // first project listing arrives.  The handler is held in a ref so that
+  // refreshing the list does not re-run the mount effect.
+  const designShortcutRef = useRef(handleDesignShortcut);
+  designShortcutRef.current = handleDesignShortcut;
 
   const resolveOrCreateProject = async (selectedProject, projIdRaw, projNameRaw) => {
     if (selectedProject !== NEW_PROJECT) return selectedProject;

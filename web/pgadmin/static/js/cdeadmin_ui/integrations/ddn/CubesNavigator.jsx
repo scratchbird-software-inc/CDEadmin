@@ -27,11 +27,12 @@ import {DesignStoreClient} from './sharedDesignLibrary';
 
 export const CUBE_CREATE_EVENT = 'cdeadmin:cube-create';
 export const CUBE_OPEN_EVENT = 'cdeadmin:cube-open';
+import {claimDesignShortcut, takePendingDesignShortcuts} from './designShortcut';
+
 export const DESIGN_SHORTCUT_EVENT = 'cdeadmin:design-shortcut';
 const NEW_PROJECT = '\u0000new-project';
 const WRITABLE = new Set(['owner', 'manager', 'editor']);
 let pendingCreate = false;
-let pendingShortcutDetail = null;
 
 export function requestCubeCreate() {
   pendingCreate = true;
@@ -45,9 +46,7 @@ function takePendingCreate() {
 }
 
 function takePendingShortcut() {
-  const detail = pendingShortcutDetail;
-  pendingShortcutDetail = null;
-  return detail;
+  return takePendingDesignShortcuts(['cube_from_table'])[0] ?? null;
 }
 
 export function openCubeDesign(projectId, design) {
@@ -310,7 +309,7 @@ export function CubesNavigator({
         return;
       }
       const prefill = extractShortcutDraft(detail);
-      pendingShortcutDetail = null;
+      claimDesignShortcut(event?.detail);
       beginCreate(prefill);
     };
     window.addEventListener(DESIGN_SHORTCUT_EVENT, onDesignShortcut);

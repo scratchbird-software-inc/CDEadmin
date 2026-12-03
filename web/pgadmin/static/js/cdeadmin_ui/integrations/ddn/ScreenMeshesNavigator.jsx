@@ -27,6 +27,8 @@ import {DesignStoreClient} from './sharedDesignLibrary';
 
 export const SCREEN_MESH_CREATE_EVENT = 'cdeadmin:screen-mesh-create';
 export const SCREEN_MESH_OPEN_EVENT = 'cdeadmin:screen-mesh-open';
+import {claimDesignShortcut, takePendingDesignShortcuts} from './designShortcut';
+
 export const DESIGN_SHORTCUT_EVENT = 'cdeadmin:design-shortcut';
 
 const NEW_PROJECT = '\u0000new-project';
@@ -36,6 +38,21 @@ let pendingCreate = false;
 // Valid 16x12 minimal RGB PNG used only when the user opts into a synthetic QA sample capture
 const SAMPLE_QA_PNG_BASE64 =
   'iVBORw0KGgoAAAANSUhEUgAAABAAAAAMCAYAAABr5z2BAAAAFElEQVR42mP4//8/AyUYtfBoGAAANBYM8f0t8rAAAAAElFTkSuQmCC';
+
+function meshShortcutDraft(detail) {
+  const tableRef = extractShortcutTableRef(detail) || 'main.records';
+  const shortTable = tableRef.split('.').filter(Boolean).pop() || 'Table';
+  return {
+    mode: 'new_mesh',
+    title: `${shortTable} Screen Mesh`,
+    seededTableRef: tableRef,
+    seededEngine: String(detail.providerId || detail.engine || ''),
+    seededEndpointId: String(detail.endpointId || detail.endpoint_id || ''),
+    seededDatabaseTargetId: String(
+      detail.database_target_id || detail.databaseId || ''
+    ),
+  };
+}
 
 export function requestScreenMeshCreate() {
   pendingCreate = true;
@@ -305,7 +322,17 @@ export function ScreenMeshesNavigator({
 
   useEffect(() => {
     refresh().then((loaded) => {
-      if (takePendingCreate()) {
+      const shortcut = takePendingDesignShortcuts(['screen_mesh_from_table'])[0];
+      if (shortcut) {
+        loadDescriptorCatalog();
+        const first = loaded.find(({project}) => WRITABLE.has(project.access));
+        setDraft((cur) => ({
+          ...cur,
+          ...meshShortcutDraft(shortcut),
+          project: first?.project.project_id || NEW_PROJECT,
+        }));
+        setOpen(true);
+      } else if (takePendingCreate()) {
         loadDescriptorCatalog();
         const first = loaded.find(({project}) => WRITABLE.has(project.access));
         setDraft((cur) => ({
@@ -335,18 +362,8 @@ export function ScreenMeshesNavigator({
       const shortcut =
         detail.design_shortcut || detail.shortcut || detail.action || '';
       if (shortcut !== 'screen_mesh_from_table') return;
-      const tableRef = extractShortcutTableRef(detail) || 'main.records';
-      const shortTable = tableRef.split('.').filter(Boolean).pop() || 'Table';
-      beginCreate({
-        mode: 'new_mesh',
-        title: `${shortTable} Screen Mesh`,
-        seededTableRef: tableRef,
-        seededEngine: String(detail.providerId || detail.engine || ''),
-        seededEndpointId: String(detail.endpointId || detail.endpoint_id || ''),
-        seededDatabaseTargetId: String(
-          detail.database_target_id || detail.databaseId || ''
-        ),
-      });
+      claimDesignShortcut(event?.detail);
+      beginCreate(meshShortcutDraft(detail));
     };
     window.addEventListener(DESIGN_SHORTCUT_EVENT, onShortcut);
     return () => window.removeEventListener(DESIGN_SHORTCUT_EVENT, onShortcut);

@@ -51,14 +51,31 @@ Every picture below is the real application at a normal screen size (1024 × 768
 ![A dashboard](images/17-analytics-dashboard.png)
 **A dashboard** puts several charts together with filters. *(In this build the charts are small inside their cards; we know, and are fixing it.)*
 
+## Designers
+
+![The ERD designer start page](images/30-erd-start.png)
+**ERD & Data Modelling** lists your data models; start a new one or import SQL, DBML or a live catalog.
+
+![A finished diagram: the Frappe Books sample](images/31-erd-frappe-books.png)
+A finished model: **Frappe Books**, read from a SQLite database, with its tables, columns, keys and relations shown at each modelling level.
+
+![The Cube Designer](images/27-cube-designer.png)
+**Cube Designer** builds the dimensions and measures behind a cube.
+
+![The Screen Mesh Designer](images/28-screen-mesh-designer.png)
+**Screen Mesh Designer** sketches screens as wireframes and links them to your data.
+
 ## Make it yours
 
 ![Dark mode](images/19-dark-mode.png)
 **Dark mode** and a choice of colour schemes, and Robin can show its screens in several languages.
 
 ![Settings](images/20-settings.png)
+![Preferences](images/29-preferences.png)
+**Preferences** hold appearance, colour themes, fonts and keyboard shortcuts.
+
 **Settings** are at the bottom left: *Application Settings* for Robin itself and *Global Settings*.
 
 ## Not yet in this tour
 
-The ERD designer, Cube designer, Screen Mesh designer and the database dashboards for other engines are in Robin but not pictured here yet.
+Pictures of a cube and a screen mesh at work, and the dashboards for other database engines, will be added once the demo has content for them.
