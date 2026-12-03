@@ -6,6 +6,7 @@ import {useEffect, useMemo, useState} from 'react';
 import PropTypes from 'prop-types';
 import {Box} from '../../primitives/Layout';
 import {Button} from '../../primitives/Button';
+import {StructuredField} from '../../primitives/StructuredField';
 import {NumberField, TextArea, TextField} from '../../primitives/Field';
 import {Checkbox, Select} from '../../primitives/Choice';
 import {SearchField} from '../../primitives/AdvancedControls';
@@ -218,7 +219,7 @@ function SourceCapture({session, invoke, currentUser, resources, credentialRefer
         onChangeJson={(nativeDetails) => setDraft({...draft, nativeDetails})} />
     </Box>
     <Box sx={{display: 'grid', gap: 1, gridTemplateColumns: 'repeat(3,minmax(180px,1fr))'}}>
-      <TextArea label="Source ResourceRef JSON" value={draft.resourceRef}
+      <StructuredField label="Source ResourceRef" blankWhenEmpty value={draft.resourceRef}
         onChange={(event) => setDraft({...draft, resourceRef: event.target.value})} />
       <Button onClick={() => setResourceOpen(true)}>Choose source resource</Button>
       <Button onClick={() => setCredentialOpen(true)}>Choose credential reference</Button>
@@ -235,7 +236,7 @@ function SourceCapture({session, invoke, currentUser, resources, credentialRefer
       <TextField label="Native start cursor/value" value={draft.startValue}
         disabled={draft.startKind === 'latest'}
         onChange={(event) => setDraft({...draft, startValue: event.target.value})} />
-      <TextArea label="Start-position native details JSON" value={draft.startNative}
+      <StructuredField label="Start-position native details" value={draft.startNative}
         onChange={(event) => setDraft({...draft, startNative: event.target.value})} />
       <Select label="Initial snapshot policy" value={draft.snapshotMode}
         options={CDC_SNAPSHOT_MODES.map((value) => ({value, label: value}))}
@@ -244,9 +245,9 @@ function SourceCapture({session, invoke, currentUser, resources, credentialRefer
         onChange={(event) => setDraft({...draft, snapshotConsistency: event.target.value})} />
       <NumberField label="Incremental batch size" value={draft.batchSize}
         onChange={(event) => setDraft({...draft, batchSize: event.target.value})} />
-      <TextArea label="Snapshot native details JSON" value={draft.snapshotNative}
+      <StructuredField label="Snapshot native details" value={draft.snapshotNative}
         onChange={(event) => setDraft({...draft, snapshotNative: event.target.value})} />
-      <TextArea label="Source native details JSON" value={draft.nativeDetails}
+      <StructuredField label="Source native details" value={draft.nativeDetails}
         onChange={(event) => setDraft({...draft, nativeDetails: event.target.value})} />
       <Box><Badge label={draft.credentialRef ? 'CredentialRef selected' : 'No credential reference'} />
         <Button intent="primary" disabled={!canAuthor(session, currentUser)} onClick={save}>
@@ -306,7 +307,7 @@ function EventMapping({session, invoke, currentUser, resources, credentialRefere
   return <Box sx={{height: '100%', display: 'flex', flexDirection: 'column', overflow: 'auto'}}>
     {error && <Banner status="error">{error}</Banner>}
     <Box sx={{display: 'grid', gap: 1, p: 1, gridTemplateColumns: 'repeat(4,minmax(180px,1fr))'}}>
-      <TextArea label="Sink ResourceRef JSON" value={sinkDraft.resourceRef}
+      <StructuredField label="Sink ResourceRef" blankWhenEmpty value={sinkDraft.resourceRef}
         onChange={(event) => setSinkDraft({...sinkDraft, resourceRef: event.target.value})} />
       <Button onClick={() => setResourceOpen(true)}>Choose sink resource</Button>
       <Button onClick={() => setCredentialOpen(true)}>Choose credential reference</Button>
@@ -315,13 +316,13 @@ function EventMapping({session, invoke, currentUser, resources, credentialRefere
       <Select label="Declared delivery guarantee" value={sinkDraft.guarantee}
         options={CDC_DELIVERY_GUARANTEES.map((value) => ({value, label: value}))}
         onChange={(value) => setSinkDraft({...sinkDraft, guarantee: value})} />
-      <TextArea label="Deduplication JSON" value={sinkDraft.deduplication}
+      <StructuredField label="Deduplication" value={sinkDraft.deduplication}
         onChange={(event) => setSinkDraft({...sinkDraft, deduplication: event.target.value})} />
-      <TextArea label="End-to-end proof JSON" value={sinkDraft.proof}
+      <StructuredField label="End-to-end proof" value={sinkDraft.proof}
         onChange={(event) => setSinkDraft({...sinkDraft, proof: event.target.value})} />
-      <TextArea label="Delivery native details JSON" value={sinkDraft.deliveryNative}
+      <StructuredField label="Delivery native details" value={sinkDraft.deliveryNative}
         onChange={(event) => setSinkDraft({...sinkDraft, deliveryNative: event.target.value})} />
-      <TextArea label="Sink native details JSON" value={sinkDraft.nativeDetails}
+      <StructuredField label="Sink native details" value={sinkDraft.nativeDetails}
         onChange={(event) => setSinkDraft({...sinkDraft, nativeDetails: event.target.value})} />
       <Button intent="primary" disabled={!canAuthor(session, currentUser)} onClick={saveSink}>
         Save sink and delivery</Button>
@@ -336,11 +337,11 @@ function EventMapping({session, invoke, currentUser, resources, credentialRefere
       onChange={(value) => setTransform({...transform, kind: value})} />
       <Checkbox label="Enabled" checked={transform.enabled}
         onChange={(value) => setTransform({...transform, enabled: value})} />
-      <TextArea label="Rules JSON" value={transform.rules}
+      <StructuredField label="Rules" value={transform.rules}
         onChange={(event) => setTransform({...transform, rules: event.target.value})} />
-      <TextArea label="Schema mapping JSON" value={transform.schemaMapping}
+      <StructuredField label="Schema mapping" value={transform.schemaMapping}
         onChange={(event) => setTransform({...transform, schemaMapping: event.target.value})} />
-      <TextArea label="Native details JSON" value={transform.nativeDetails}
+      <StructuredField label="Native details" value={transform.nativeDetails}
         onChange={(event) => setTransform({...transform, nativeDetails: event.target.value})} />
       <Button intent="primary" disabled={!canAuthor(session, currentUser) || !transform.id}
         onClick={saveTransform}>Save transform</Button>
@@ -397,9 +398,9 @@ function SchemaEvolution({session, invoke, service, currentUser}) {
         onChange={(event) => setChange({...change, detectedSchemaVersion: event.target.value})} />
       <TextArea label="Description" value={change.description}
         onChange={(event) => setChange({...change, description: event.target.value})} />
-      <TextArea label="Mapping JSON" value={change.mapping}
+      <StructuredField label="Mapping" value={change.mapping}
         onChange={(event) => setChange({...change, mapping: event.target.value})} />
-      <TextArea label="Native details JSON" value={change.nativeDetails}
+      <StructuredField label="Native details" value={change.nativeDetails}
         onChange={(event) => setChange({...change, nativeDetails: event.target.value})} />
       <Button intent="primary" disabled={!canAuthor(session, currentUser) || !change.id}
         onClick={save}>Save policy and change</Button>
@@ -462,7 +463,7 @@ function RunMonitor({session, invoke, currentUser}) {
         onChange={(event) => setAlert({...alert, maximum: event.target.value})} />
       <Checkbox label="Alert enabled" checked={alert.enabled}
         onChange={(value) => setAlert({...alert, enabled: value})} />
-      <TextArea label="Alert native details JSON" value={alert.nativeDetails}
+      <StructuredField label="Alert native details" value={alert.nativeDetails}
         onChange={(event) => setAlert({...alert, nativeDetails: event.target.value})} />
       <Button disabled={!canAuthor(session, currentUser) || !alert.id || alert.maximum === ''}
         onClick={saveAlert}>Save lag alert</Button>
@@ -537,14 +538,14 @@ function Replay({session, invoke, currentUser, resources}) {
         onChange={(event) => setDraft({...draft, to: event.target.value})} />
       <NumberField label="Estimated event count" value={draft.estimatedEventCount}
         onChange={(event) => setDraft({...draft, estimatedEventCount: event.target.value})} />
-      <TextArea label="Target ResourceRef JSON" value={draft.target}
+      <StructuredField label="Target ResourceRef" blankWhenEmpty value={draft.target}
         onChange={(event) => setDraft({...draft, target: event.target.value})} />
       <Button onClick={() => setResourceOpen(true)}>Choose replay target</Button>
       <TextArea label="Idempotency/dedup assessment" value={draft.idempotencyAssessment}
         onChange={(event) => setDraft({...draft, idempotencyAssessment: event.target.value})} />
       <TextArea label="Schema compatibility validation" value={draft.schemaCompatibility}
         onChange={(event) => setDraft({...draft, schemaCompatibility: event.target.value})} />
-      <TextArea label="Replay native details JSON" value={draft.nativeDetails}
+      <StructuredField label="Replay native details" value={draft.nativeDetails}
         onChange={(event) => setDraft({...draft, nativeDetails: event.target.value})} />
       <Checkbox label="Production target" checked={draft.production}
         onChange={(value) => setDraft({...draft, production: value,

@@ -6,6 +6,7 @@ import React, {useEffect, useMemo, useState} from 'react';
 import PropTypes from 'prop-types';
 import {Box} from '@mui/material';
 import {Button} from '../../primitives/Button';
+import {StructuredField} from '../../primitives/StructuredField';
 import {NumberField, TextArea, TextField} from '../../primitives/Field';
 import {Checkbox, Select} from '../../primitives/Choice';
 import {SearchField} from '../../primitives/AdvancedControls';
@@ -254,10 +255,10 @@ function PipelineDesigner({session, invoke, service, currentUser, onNavigate,
       <Select label="Node family" value={kind} options={ETL_NODE_FAMILIES.map((value) => ({
         value, label: value.replaceAll('_', ' ')}))} onChange={setKind} />
       <TextField label="Node name" value={name} onChange={(event) => setName(event.target.value)} />
-      <TextField label="ResourceRef JSON (provider nodes)" value={resourceRef}
+      <StructuredField label="ResourceRef (provider nodes)" blankWhenEmpty value={resourceRef}
         onChange={(event) => setResourceRef(event.target.value)} />
       <Button onClick={() => setResourcePicker(true)}>Select provider resource</Button>
-      <TextField label="Ports JSON (optional)" value={ports}
+      <StructuredField label="Ports (optional)" shape="list" value={ports}
         onChange={(event) => setPorts(event.target.value)} />
       <Button intent="primary" disabled={!canEdit} onClick={() => add()}>Add node</Button>
     </Box>
@@ -275,11 +276,11 @@ function PipelineDesigner({session, invoke, service, currentUser, onNavigate,
         options={['unknown', 'best_effort', 'at_most_once', 'at_least_once', 'exactly_once']
           .map((value) => ({value, label: value.replaceAll('_', ' ')}))}
         onChange={(value) => setEdgeDraft({...edgeDraft, deliveryGuarantee: value})} />
-      <TextField label="Edge partitioning JSON" value={edgeDraft.partitioning}
+      <StructuredField label="Edge partitioning" value={edgeDraft.partitioning}
         onChange={(event) => setEdgeDraft({...edgeDraft, partitioning: event.target.value})} />
-      <TextField label="Edge ordering JSON" value={edgeDraft.ordering}
+      <StructuredField label="Edge ordering" value={edgeDraft.ordering}
         onChange={(event) => setEdgeDraft({...edgeDraft, ordering: event.target.value})} />
-      <TextField label="Edge native details JSON" value={edgeDraft.nativeDetails}
+      <StructuredField label="Edge native details" value={edgeDraft.nativeDetails}
         onChange={(event) => setEdgeDraft({...edgeDraft, nativeDetails: event.target.value})} />
       <Button disabled={!canEdit || !edgeDraft.id || !edgeDraft.from || !edgeDraft.to}
         onClick={connect}>Connect typed ports</Button>
@@ -296,7 +297,7 @@ function PipelineDesigner({session, invoke, service, currentUser, onNavigate,
         onChange={(event) => setParameter({...parameter, default: event.target.value})} />
       <TextField label="Parameter description" value={parameter.description}
         onChange={(event) => setParameter({...parameter, description: event.target.value})} />
-      <TextField label="Parameter native details JSON" value={parameter.nativeDetails}
+      <StructuredField label="Parameter native details" value={parameter.nativeDetails}
         onChange={(event) => setParameter({...parameter, nativeDetails: event.target.value})} />
       <Checkbox label="Required parameter" checked={parameter.required}
         onChange={(value) => setParameter({...parameter, required: value})} />
@@ -316,7 +317,7 @@ function PipelineDesigner({session, invoke, service, currentUser, onNavigate,
         onChange={(event) => setTestDraft({...testDraft, id: event.target.value})} />
       <TextField label="Pipeline test name" value={testDraft.name}
         onChange={(event) => setTestDraft({...testDraft, name: event.target.value})} />
-      <TextArea label="Pipeline test definition JSON" value={testDraft.definition}
+      <StructuredField label="Pipeline test definition" value={testDraft.definition}
         onChange={(event) => setTestDraft({...testDraft, definition: event.target.value})} />
       <Button disabled={!canEdit || !testDraft.id} onClick={saveTest}>Save pipeline test</Button>
     </Box>
@@ -333,13 +334,13 @@ function PipelineDesigner({session, invoke, service, currentUser, onNavigate,
         options={ETL_EXECUTION_LOCATIONS.map((value) => ({value,
           label: value.replaceAll('_', ' ')}))}
         onChange={(value) => setNodeDraft({...nodeDraft, executionPreference: value})} />
-      <TextArea label="Node configuration JSON" value={nodeDraft.config}
+      <StructuredField label="Node configuration" value={nodeDraft.config}
         onChange={(event) => setNodeDraft({...nodeDraft, config: event.target.value})} />
-      <TextArea label="Node ResourceRef JSON" value={nodeDraft.resourceRef}
+      <StructuredField label="Node ResourceRef" blankWhenEmpty value={nodeDraft.resourceRef}
         onChange={(event) => setNodeDraft({...nodeDraft, resourceRef: event.target.value})} />
-      <TextArea label="Typed ports JSON" value={nodeDraft.ports}
+      <StructuredField label="Typed ports" shape="list" value={nodeDraft.ports}
         onChange={(event) => setNodeDraft({...nodeDraft, ports: event.target.value})} />
-      <TextArea label="Capability requirements JSON" value={nodeDraft.capabilityRequirements}
+      <StructuredField label="Capability requirements" shape="list" value={nodeDraft.capabilityRequirements}
         onChange={(event) => setNodeDraft({...nodeDraft,
           capabilityRequirements: event.target.value})} />
       <Select label="Error action" value={nodeDraft.errorAction}
@@ -349,13 +350,13 @@ function PipelineDesigner({session, invoke, service, currentUser, onNavigate,
       <NumberField label="Error maximum attempts" min={0} max={100}
         value={nodeDraft.errorMaximumAttempts} onChange={(event) => setNodeDraft({...nodeDraft,
           errorMaximumAttempts: event.target.value})} />
-      <TextArea label="Error target reference JSON" value={nodeDraft.errorTargetRef}
+      <StructuredField label="Error target reference" blankWhenEmpty value={nodeDraft.errorTargetRef}
         onChange={(event) => setNodeDraft({...nodeDraft, errorTargetRef: event.target.value})} />
-      <TextArea label="Retry policy JSON" value={nodeDraft.retryPolicy}
+      <StructuredField label="Retry policy" value={nodeDraft.retryPolicy}
         onChange={(event) => setNodeDraft({...nodeDraft, retryPolicy: event.target.value})} />
       <Checkbox label="Checkpoint enabled" checked={nodeDraft.checkpointEnabled}
         onChange={(value) => setNodeDraft({...nodeDraft, checkpointEnabled: value})} />
-      <TextArea label="Provider-native metadata JSON" value={nodeDraft.nativeDetails}
+      <StructuredField label="Provider-native metadata" value={nodeDraft.nativeDetails}
         onChange={(event) => setNodeDraft({...nodeDraft, nativeDetails: event.target.value})} />
       <Button intent="primary" disabled={!canEdit || !nodeDraft.name.trim()}
         onClick={saveNode}>Save selected node</Button>
@@ -457,7 +458,7 @@ function MappingEditor({session, invoke, currentUser}) {
           onChange={(event) => setTimezone(event.target.value)} />
         <TextField label="Encoding" value={encoding}
           onChange={(event) => setEncoding(event.target.value)} />
-        <TextArea label="Mapping native details JSON" value={nativeDetails}
+        <StructuredField label="Mapping native details" value={nativeDetails}
           onChange={(event) => setNativeDetails(event.target.value)} />
         <Checkbox label="Lossy conversion" checked={lossy} onChange={setLossy} />
         <Checkbox label="Loss explicitly acknowledged" checked={acknowledged}
@@ -508,7 +509,7 @@ function Preview({session, invoke, currentUser}) {
   return <Box sx={{height: '100%', display: 'flex', flexDirection: 'column'}}>
     <Toolbar label="ETL preview commands"><NumberField label="Record limit" value={limit}
       min={1} max={10000} onChange={(event) => setLimit(event.target.value)} />
-    <TextField label="Stream time/partition scope JSON" value={scope}
+    <StructuredField label="Stream time/partition scope" value={scope}
       onChange={(event) => setScope(event.target.value)} />
     <Button disabled={!permitted(currentUser, 'etl.preview') ||
       !permitted(currentUser, 'etl.view_samples') ||
@@ -567,13 +568,13 @@ function Deployment({session, invoke, currentUser}) {
         onChange={(event) => setName(event.target.value)} />
       <TextField label="Environment" value={environment}
         onChange={(event) => setEnvironment(event.target.value)} />
-      <TextArea label="Node/resource bindings JSON" value={bindings}
+      <StructuredField label="Node/resource bindings" shape="list" value={bindings}
         onChange={(event) => setBindings(event.target.value)} />
-      <TextArea label="Parameter bindings JSON (CredentialRefs for sensitive parameters)"
+      <StructuredField label="Parameter bindings (CredentialRefs for sensitive parameters)"
         value={parameters} onChange={(event) => setParameters(event.target.value)} />
-      <TextArea label="Deployment resource limits JSON" value={resourceLimits}
+      <StructuredField label="Deployment resource limits" value={resourceLimits}
         onChange={(event) => setResourceLimits(event.target.value)} />
-      <TextArea label="Deployment native details JSON" value={nativeDetails}
+      <StructuredField label="Deployment native details" value={nativeDetails}
         onChange={(event) => setNativeDetails(event.target.value)} />
       <Button intent="primary" disabled={!permitted(currentUser, 'etl.edit') || !id ||
         !environment} onClick={save}>Save authored deployment</Button>
@@ -603,7 +604,7 @@ function RunMonitor({session, invoke, currentUser}) {
     <Toolbar label="ETL run commands"><Select label="Deployment" value={deploymentId}
       options={session.content.deployments.map((item) => ({value: item.id, label: item.name}))}
       onChange={setDeploymentId} />
-    <TextField label="Runtime parameters JSON" value={parameters}
+    <StructuredField label="Runtime parameters" value={parameters}
       onChange={(event) => setParameters(event.target.value)} />
     <Button disabled={!permitted(currentUser, 'etl.execute') || !deploymentId ||
       session.state === 'background_task_active'} onClick={() => invoke('etl.run.start', {

@@ -126,8 +126,8 @@ export const PROJECT_NAVIGATION_MENU_CSS = `
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 32px;
-  height: 30px;
+  width: calc(32px * var(--sr-area1-zoom, 1));
+  height: calc(30px * var(--sr-area1-zoom, 1));
   padding: 0;
   margin-right: 2px;
   border: 1px solid var(--sr-nav-border);
@@ -155,15 +155,15 @@ export const PROJECT_NAVIGATION_MENU_CSS = `
   align-items: center;
   justify-content: center;
   gap: 5px;
-  height: 30px;
-  padding: 0 10px;
+  height: calc(30px * var(--sr-area1-zoom, 1));
+  padding: 0 calc(10px * var(--sr-area1-zoom, 1));
   margin: 0;
   border: 1px solid transparent;
   border-radius: 6px;
   background-color: transparent;
   color: var(--sr-nav-fg);
   font-family: inherit;
-  font-size: var(--cde-menu-font-size, 0.84375rem);
+  font-size: calc(var(--cde-menu-font-size, 0.84375rem) * var(--sr-area1-zoom, 1));
   font-weight: 500;
   line-height: 1;
   letter-spacing: -0.005em;
@@ -187,9 +187,9 @@ export const PROJECT_NAVIGATION_MENU_CSS = `
 }
 
 .sr-nav-trigger--utility {
-  height: 28px;
-  padding: 0 9px;
-  font-size: 0.78125rem;
+  height: calc(28px * var(--sr-area1-zoom, 1));
+  padding: 0 calc(9px * var(--sr-area1-zoom, 1));
+  font-size: calc(0.78125rem * var(--sr-area1-zoom, 1));
   font-weight: 600;
   border-color: var(--sr-nav-border);
   background-color: var(--sr-nav-icon-bg);
@@ -228,14 +228,14 @@ export const PROJECT_NAVIGATION_MENU_CSS = `
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  height: 28px;
-  padding: 0 10px;
+  height: calc(28px * var(--sr-area1-zoom, 1));
+  padding: 0 calc(10px * var(--sr-area1-zoom, 1));
   border: 1px solid var(--sr-nav-border);
   border-radius: 6px;
   background-color: var(--sr-nav-icon-bg);
   color: var(--sr-nav-fg);
   font-family: inherit;
-  font-size: 0.78125rem;
+  font-size: calc(0.78125rem * var(--sr-area1-zoom, 1));
   font-weight: 600;
   line-height: 1;
   cursor: pointer;

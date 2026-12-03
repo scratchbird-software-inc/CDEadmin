@@ -10,6 +10,15 @@ import {CDCNavigator, CDCWorkspace,
 import usePreferences from '../../../pgadmin/preferences/static/js/store';
 import {definition, event} from './CDCTestUtils';
 
+jest.mock('sources/cdeadmin_ui/primitives/StructuredField', () => {
+  const React = require('react');
+  // The real editor has its own spec; here the workspace is checked for the
+  // commands it sends, so the editor is a plain text box carrying JSON.
+  const StructuredField = ({label, value, onChange}) => React.createElement('textarea',
+    {'aria-label': label, value: value ?? '', onChange});
+  return {StructuredField, default: StructuredField};
+});
+
 const content = createCDCContent(definition({schemaEvolutionPolicy: {
   defaultAction: 'pause_and_review', nativeDetails: {}, changes: [{id: 'change-1',
     classification: 'additive_compatible', action: 'pause_and_review',
@@ -66,8 +75,8 @@ describe('CDCWorkspace', () => {
   });
 
   it.each([
-    ['cdc_designer', 'CDC flow'], ['source_capture', 'Source ResourceRef JSON'],
-    ['event_mapping', 'Sink ResourceRef JSON'], ['schema_evolution', 'Default policy'],
+    ['cdc_designer', 'CDC flow'], ['source_capture', 'Source ResourceRef'],
+    ['event_mapping', 'Sink ResourceRef'], ['schema_evolution', 'Default policy'],
     ['run_monitor', 'CDC run controls'], ['event_inspector', 'Bounded sample size'],
     ['replay', 'From source position/time'],
   ])('renders the complete %s surface', (surface, accessibleName) => {
@@ -117,7 +126,7 @@ describe('CDCWorkspace', () => {
     const {executeCommand} = mount('event_mapping');
     fireEvent.change(screen.getByLabelText('Transform ID'), {target: {value: 'redact-email'}});
     selectOption('Kind', 'redaction');
-    fireEvent.change(screen.getByLabelText('Rules JSON'),
+    fireEvent.change(screen.getByLabelText('Rules'),
       {target: {value: '{"path":"after.email"}'}});
     fireEvent.click(screen.getByRole('button', {name: 'Save transform'}));
     expect(executeCommand).toHaveBeenCalledWith('cdc.definition.create', {content:

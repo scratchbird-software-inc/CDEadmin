@@ -7,6 +7,15 @@ import {withTheme} from '../fake_theme';
 import {ETLNavigator, ETLWorkspace, etlInspector} from 'sources/cdeadmin_ui/modules/etl';
 import usePreferences from '../../../pgadmin/preferences/static/js/store';
 
+jest.mock('sources/cdeadmin_ui/primitives/StructuredField', () => {
+  const React = require('react');
+  // The real editor has its own spec; here the workspace is checked for the
+  // commands it sends, so the editor is a plain text box carrying JSON.
+  const StructuredField = ({label, value, onChange}) => React.createElement('textarea',
+    {'aria-label': label, value: value ?? '', onChange});
+  return {StructuredField, default: StructuredField};
+});
+
 const resource = (provider, name) => ({schema: 'cdeadmin.resource-ref.v1', provider,
   canonical: `cde-resource://${provider}/local/database/demo/${name}`});
 const field = {schema: 'cdeadmin.etl-schema-field.v1', id: 'id', name: 'ID',
@@ -142,11 +151,11 @@ describe('ETLWorkspace', () => {
     fireEvent.click(screen.getByRole('option', {name: /sink.in/}));
     console.error.mockImplementation(original); console.error.mockClear();
     fireEvent.change(screen.getByLabelText('Mapping policy'), {target: {value: 'by_name'}});
-    fireEvent.change(screen.getByLabelText('Edge partitioning JSON'),
+    fireEvent.change(screen.getByLabelText('Edge partitioning'),
       {target: {value: '{"keys":["tenant"]}'}});
-    fireEvent.change(screen.getByLabelText('Edge ordering JSON'),
+    fireEvent.change(screen.getByLabelText('Edge ordering'),
       {target: {value: '{"fields":["timestamp"]}'}});
-    fireEvent.change(screen.getByLabelText('Edge native details JSON'),
+    fireEvent.change(screen.getByLabelText('Edge native details'),
       {target: {value: '{"providerHint":"bulk"}'}});
     fireEvent.click(screen.getByRole('button', {name: 'Connect typed ports'}));
     expect(executeCommand).toHaveBeenCalledWith('etl.edge.connect', {edge:
@@ -162,7 +171,7 @@ describe('ETLWorkspace', () => {
     expect(executeCommand).toHaveBeenCalledWith('etl.pipeline.create', {content:
       expect.objectContaining({name: 'Revised orders', mode: 'batch'})}, expect.any(Object));
     fireEvent.change(screen.getByLabelText('Selected node name'), {target: {value: 'Read orders'}});
-    fireEvent.change(screen.getByLabelText('Node configuration JSON'),
+    fireEvent.change(screen.getByLabelText('Node configuration'),
       {target: {value: '{"predicate":"ACTIVE = 1"}'}});
     fireEvent.click(screen.getByLabelText('Checkpoint enabled'));
     fireEvent.click(screen.getByRole('button', {name: 'Save selected node'}));
@@ -176,7 +185,7 @@ describe('ETLWorkspace', () => {
     const {executeCommand} = mount();
     fireEvent.change(screen.getByLabelText('Pipeline test ID'), {target: {value: 'row-count'}});
     fireEvent.change(screen.getByLabelText('Pipeline test name'), {target: {value: 'Rows exist'}});
-    fireEvent.change(screen.getByLabelText('Pipeline test definition JSON'),
+    fireEvent.change(screen.getByLabelText('Pipeline test definition'),
       {target: {value: '{"minimum":1}'}});
     fireEvent.click(screen.getByRole('button', {name: 'Save pipeline test'}));
     expect(executeCommand).toHaveBeenCalledWith('etl.pipeline.create', {content:
@@ -195,7 +204,7 @@ describe('ETLWorkspace', () => {
     fireEvent.doubleClick(screen.getByRole('option', {name: /Orders source/}));
     await waitFor(() => expect(screen.queryByRole('dialog', {
       name: 'Select provider resource'})).not.toBeInTheDocument());
-    expect(screen.getByLabelText('ResourceRef JSON (provider nodes)').value)
+    expect(screen.getByLabelText('ResourceRef (provider nodes)').value)
       .toContain('cde-resource://firebird');
     fireEvent.change(screen.getByLabelText('Parameter ID'), {target: {value: 'password'}});
     fireEvent.click(screen.getByLabelText('Secret parameter'));
@@ -243,7 +252,7 @@ describe('ETLWorkspace', () => {
     expect(screen.getByLabelText('ETL preview data')).toBeVisible();
     expect(screen.getAllByText('false').length).toBeGreaterThan(0);
     fireEvent.change(screen.getByLabelText('Record limit'), {target: {value: '25'}});
-    fireEvent.change(screen.getByLabelText('Stream time/partition scope JSON'),
+    fireEvent.change(screen.getByLabelText('Stream time/partition scope'),
       {target: {value: '{"partition":0}'}});
     fireEvent.click(screen.getByRole('button', {name: 'Run bounded preview'}));
     expect(executeCommand).toHaveBeenCalledWith('etl.preview.run', {limit: 25,

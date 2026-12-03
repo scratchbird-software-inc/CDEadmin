@@ -374,16 +374,22 @@ export default function ObjectEditor({form, mode='create', resourceKind, record=
         ? gettext('This %s form is a draft: fields are listed, round-trip verification is pending.', gettext(form.family_title).toLowerCase())
         : gettext('This form is a skeleton; the engine descriptor has no fields yet.')}
     </Banner>}
-    {/* The sections are always listed here by name, also when the ribbon offers them as icons: the ribbon icons are
-        unlabelled until hovered, and a user who does not see a section cannot tell the form has it (a Firebird
-        procedure's Parameters and Procedure body were only reachable that way). */}
-    <Box role="tablist" aria-label={`${form.family_title} tabs`}
-      sx={{display: 'flex', flexWrap: 'wrap', borderBottom: '1px solid', borderColor: 'divider', px: 2.5}}>
-      {form.tabs.map((tab) => <Tab key={tab.tab} label={gettext(tab.title)} active={tab.tab === current?.tab}
-        attention={Boolean(tabErrors[tab.tab]) && (submitAttempted || touched)}
-        dirty={tab.tab === 'SQL' && planState.status === 'ready'}
-        onActivate={() => setActiveTab(tab.tab)} />)}
-    </Box>
+    {/* In a module tab the sections are icons on the module's icon bar (its own workflow, one place for
+        them); the current section's name is shown here so the person can tell where they are. A form
+        outside a module tab (no icon bar) lists its sections by name instead. */}
+    {hostedOnTabbedIconBar ?
+      <Box component="h3" data-cdeadmin-qa-key="object-editor.current-section"
+        sx={{m: 0, px: 3, py: 0.75, fontSize: '0.85rem', fontWeight: 600, borderBottom: '1px solid',
+          borderColor: 'divider'}}>
+        {currentTabTitle}
+      </Box> :
+      <Box role="tablist" aria-label={`${form.family_title} tabs`}
+        sx={{display: 'flex', flexWrap: 'wrap', borderBottom: '1px solid', borderColor: 'divider', px: 2.5}}>
+        {form.tabs.map((tab) => <Tab key={tab.tab} label={gettext(tab.title)} active={tab.tab === current?.tab}
+          attention={Boolean(tabErrors[tab.tab]) && (submitAttempted || touched)}
+          dirty={tab.tab === 'SQL' && planState.status === 'ready'}
+          onActivate={() => setActiveTab(tab.tab)} />)}
+      </Box>}
     <ScrollArea label={`${currentTabTitle} tab content`} sx={{flex: 1, minHeight: 0, px: 3, pt: 2, pb: 9}}>
       {current && <Box role="tabpanel" aria-label={currentTabTitle} data-cdeadmin-qa-key={`object-editor.tab.${current.tab}`}>
         {current.primitive === 'sql_preview' && <SqlTab planState={planState} canPlan={canPlan} errors={errors}

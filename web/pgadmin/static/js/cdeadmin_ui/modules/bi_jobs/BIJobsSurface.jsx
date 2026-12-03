@@ -378,7 +378,7 @@ export function BIJobsSurface({client: supplied}) {
       {error && <Box sx={{p: 1}}><Banner status="error" onClose={() => setError('')}>{error}</Banner></Box>}
       <Box sx={{display: 'flex', flex: 1, minHeight: 0}}>
         <Box sx={{width: 260, flexShrink: 0, display: 'flex', flexDirection: 'column', borderRight: '1px solid var(--sr-border-subtle)'}}>
-          <Box sx={{px: 1.5, py: 1, fontWeight: 700, borderBottom: '1px solid var(--sr-border-subtle)'}}>{gettext('Analytics Navigator')}</Box>
+          <Box sx={{px: 1.5, py: 1, fontWeight: 700, borderBottom: '1px solid var(--sr-border-subtle)'}}>{gettext('Job Navigator')}</Box>
           {/* The rows sit in a <section>, as in the Project Navigator: the global rule `.file-tree > div` makes every direct div child of a
               .file-tree an absolutely positioned full-height box, which stacked all the rows on top of each other. */}
           <Box className="file-tree" role="tree" aria-label={gettext('Jobs')} sx={{flex: 1, overflow: 'auto', position: 'relative', minHeight: 120, display: 'flex', flexDirection: 'column'}}>

@@ -163,7 +163,17 @@ function extractShortcutDraft(detail) {
   const endpointId = String(
     detail?.endpointId || detail?.endpoint_id || ''
   ).trim();
-  return {title, factTable: relation, endpointId};
+  const engine = cubeEngineFromProvider(detail?.providerId || detail?.engine);
+  return {title, factTable: relation, endpointId, engine};
+}
+
+const CUBE_ENGINES = ['postgresql', 'duckdb', 'sqlite', 'firebird', 'mysql', 'mariadb'];
+
+// The cube keeps the engine of the table it was made from, so the review
+// screens start on that dialect instead of PostgreSQL.
+export function cubeEngineFromProvider(providerId) {
+  const first = String(providerId || '').toLowerCase().split(/[-_ .]/)[0];
+  return CUBE_ENGINES.includes(first) ? first : '';
 }
 
 export function CubesNavigator({
@@ -192,6 +202,7 @@ export function CubesNavigator({
     projectId: 'analytics',
     projectName: 'Analytics Cubes',
     endpointId: '',
+    engine: '',
     modelId: '',
   });
   const [createError, setCreateError] = useState('');
@@ -257,6 +268,7 @@ export function CubesNavigator({
         title: prefill?.title ?? '',
         factTable: prefill?.factTable ?? '',
         endpointId: prefill?.endpointId ?? cur.endpointId,
+        engine: prefill?.engine ?? '',
         modelId: '',
         project: cur.project || writable[0]?.project.project_id || NEW_PROJECT,
       }));
@@ -277,6 +289,7 @@ export function CubesNavigator({
           title: prefill.title,
           factTable: prefill.factTable,
           endpointId: prefill.endpointId || cur.endpointId,
+          engine: prefill.engine || '',
           project: first?.project.project_id || NEW_PROJECT,
         }));
         setOpen(true);
@@ -356,6 +369,12 @@ export function CubesNavigator({
           draft.factTable,
           draft.endpointId.trim()
         );
+        if (seededModel && draft.engine) {
+          seededModel.annotations = {
+            ...(seededModel.annotations || {}),
+            source_engine: draft.engine,
+          };
+        }
         created = await designClient.createCubeDesign(projectId, {
           key: `${slugKey(trimmedTitle)}-${Date.now().toString(36)}`,
           title: trimmedTitle,

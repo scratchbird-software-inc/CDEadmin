@@ -51,7 +51,10 @@ export function Tab({
       style={{
         height: 'var(--cde-tab-height, 30px)',
         minWidth: 96,
-        maxWidth: 240,
+        maxWidth: 320,
+        // A tab keeps the width of its title; a row of tabs scrolls instead
+        // of squeezing every title into an ellipsis.
+        flex: '0 0 auto',
         display: 'flex',
         alignItems: 'center',
         gap: 6,

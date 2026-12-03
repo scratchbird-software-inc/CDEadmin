@@ -609,6 +609,11 @@ export function CubeDesignerSurface({
   );
 
   const cubeModel = cubePayload?.model || null;
+  // A cube made from a table starts its SQL review on that table's engine.
+  const sourceEngine = cubeModel?.annotations?.source_engine;
+  useEffect(() => {
+    if (ENGINE_OPTIONS.some((o) => o.value === sourceEngine)) setMatEngine(sourceEngine);
+  }, [sourceEngine]);
   const defaultSourceId = cubeModel?.sources?.[0]?.id || 'fact_rows';
   const currentDdnText =
     sessionState.workspace?.files?.[sessionState.workspace.entry] || '';

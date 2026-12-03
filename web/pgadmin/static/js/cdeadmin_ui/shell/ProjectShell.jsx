@@ -109,6 +109,19 @@ export function autoScaleForViewport(width, height) {
   return Math.round(scale * 100) / 100;
 }
 
+// The left drawer is named for the module's own work, not for the shared
+// project tree it may show: design tools open the Design Navigator, Analytics
+// the Job Navigator. A module not listed keeps the title its spec gives it.
+export const DRAWER_TITLE_BY_APP = Object.freeze({
+  'erd-designer': 'Design Navigator',
+  'cube-designer': 'Design Navigator',
+  'screen-mesh-designer': 'Design Navigator',
+  analytics: 'Job Navigator',
+  'bi-designer': 'Job Navigator',
+  'bi-library': 'Job Navigator',
+  'bi-jobs': 'Job Navigator',
+});
+
 export const DEFAULT_QUICK_ACCESS_IDS = Object.freeze([
   'shell.quick.new',
   'shell.quick.save',
@@ -461,6 +474,46 @@ function copyStylesToPopup(sourceDoc, targetDoc) {
 
 const ProjectShellContext = createContext(null);
 const ProjectInstanceScopeContext = createContext(null);
+
+// Every action id placed on a module's icon bar (its tabs, groups, stacked
+// controls and quick access). null when no module is focused.
+export function placedTibActionIdSet(spec) {
+  if (!spec) return null;
+  const ids = new Set();
+  const collect = (items = []) => {
+    items.forEach((item) => {
+      if (!item) return;
+      if (Array.isArray(item.controls) && item.type === 'stack') {
+        collect(item.controls);
+        return;
+      }
+      const id = typeof item === 'string' ? item : item.controlId || item.actionId || item.command || item.id;
+      if (id) ids.add(id);
+    });
+  };
+  (spec.ribbonTabs || []).forEach((tab) =>
+    (tab.groups || []).forEach((group) => collect(group.actions || group.controls || []))
+  );
+  collect(spec.quickAccess || []);
+  return ids;
+}
+
+// Ids of the actions the menus show right now (shell menus and the focused module's own).
+export function paletteMenuActionIds(menuRegistry) {
+  const ids = new Set();
+  const walk = (items = []) => items.forEach((item) => {
+    if (!item) return;
+    if (item.actionId) ids.add(item.actionId);
+    if (item.id) ids.add(item.id);
+    walk(item.items || item.submenu || []);
+  });
+  try {
+    walk(menuRegistry?.getMergedMenus?.() || []);
+  } catch {
+    // A menu registry that cannot list leaves the palette to the icon bar and shell commands.
+  }
+  return ids;
+}
 
 export function useProjectShell() {
   return useContext(ProjectShellContext);
@@ -1312,6 +1365,7 @@ export function ProjectShellProvider({
         appId: targetAppId,
         title: resolvedTitle,
         leftDrawerTitle:
+          (DRAWER_TITLE_BY_APP[targetAppId] ? gettext(DRAWER_TITLE_BY_APP[targetAppId]) : null) ||
           tabSpec.leftDrawerTitle ||
           parentAppInstance?.leftDrawerTitle ||
           fallbackLeftSpec?.leftDrawerTitle ||
@@ -3302,6 +3356,14 @@ export function ProjectShellProvider({
     ]
   );
 
+  // The palette offers what the focused module itself puts on its icon bar,
+  // not every standard command the shell has registered.
+  const placedTibActionIds = placedTibActionIdSet(
+    focusedInstance ? resolveInstanceNotebookBarSpec(focusedInstance, settings) : null
+  );
+
+  const paletteMenuIds = commandPaletteOpen ? paletteMenuActionIds(menuRegistry) : new Set();
+
   const activeAppLabel =
     catalogApps.find((a) => a.id === settingsDialog.appId)?.label ||
     settingsDialog.appId ||
@@ -3375,6 +3437,8 @@ export function ProjectShellProvider({
               commands={actionsRegistry
                 .list()
                 .filter((a) => a.status !== T_ACTION_STATUS.INVISIBLE)
+                .filter((a) => !placedTibActionIds || placedTibActionIds.has(a.id) ||
+                  a.id.startsWith('shell.') || paletteMenuIds.has(a.id))
                 .map((a) => ({
                   id: a.id,
                   label: a.text || a.defaultText || a.id,
@@ -4361,11 +4425,13 @@ export function ProjectWorkbenchFrame({fallbackArea3 = null}) {
                   }
                 >
                   <Box component="strong" sx={{fontSize: '0.8125rem'}}>
-                    {translateShell(
-                      shell.locale,
-                      `app.${focusedInstance.appId}.label`,
-                      gettext.retranslate(focusedInstance.leftDrawerTitle || focusedInstance.title)
-                    )}
+                    {DRAWER_TITLE_BY_APP[focusedInstance.appId] ?
+                      gettext(DRAWER_TITLE_BY_APP[focusedInstance.appId]) :
+                      translateShell(
+                        shell.locale,
+                        `app.${focusedInstance.appId}.label`,
+                        gettext.retranslate(focusedInstance.leftDrawerTitle || focusedInstance.title)
+                      )}
                   </Box>
                 </Toolbar>
                 <ScratchScrollArea fillViewport style={{flex: 1, minHeight: 0}}>
