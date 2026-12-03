@@ -219,6 +219,19 @@ Every cell is **supported (S)**, **limited (L)** with its reason, **not viable (
 10. **Windows and macOS:** qualified by the platform teams for the Git, file and long-running features before any claim.
 11. **Git remotes:** token and SSH key, held in the encrypted store, never in the repository.
 
+## 13b. Decisions from the screen review, 3 December 2026
+
+Owner answers on the working screens (`docs/UI_DATA_DEVELOPER_SCREENS.md`):
+
+* **DD-D11 Fixtures** are drawn on PostgreSQL; the right drawer names the engine whose limits apply to the selected project.
+* **DD-D12 A deploy starts with its safeguards as steps:** the window check, the snapshot and the drift check are steps 1 to 3 of the run, so a changed target fails at step 3 with its message (DD-DEP).
+* **DD-D13 Destructive steps are listed in their own card and run last;** the production confirmation acknowledges each one and the person types the target's display name (DD-D4, DD-D8).
+* **DD-D14 Outside the change window is a warning with a reason** the person records; the reason is kept in the receipt (DD-DEP-04; not a block).
+* **DD-D15 Drift is kept, not dropped.** An object that exists only in the database is shown as drift with the action *Keep*; dropping it is a separate destructive choice (a view filter is never deletion intent).
+* **DD-D16 Go back:** when no step of a stopped deploy ran, the screen says there is nothing to reverse and keeps the snapshot; a reverse plan is offered only after steps have been applied.
+* **DD-D17 An unknown outcome of a run** (pipeline, deploy step, capture flow) stays *unknown* and is never retried automatically.
+* **DD-D18 One Move data wizard** covers import, export and transfer (DD-IO), switched by chips.
+
 ## 14. Implementation plan (proposed)
 
 The scope is large: seven areas, and the front-end modules have no engine adapters yet. Each phase is reviewed by the owner before the next.

@@ -298,17 +298,18 @@ M.screen('19-replication', 'Replication', 'Replication', [
     left=streams('Replication: Orders replica'), work=work, right_title='Link and limits', right=right, menu='Data', status=('Data Developer · Replication', 'Orders replica · lag 1.2 s'),
     purpose='DD-REP: topology, lag history, conflict handling, failover as a plan only, and the not-viable statement for SQLite and DuckDB.')
 
+M.status = "approved by the owner, 3 December 2026 (decisions 1 to 8 answered)"
 M.notes = """
-## Decisions for the owner
+## Decisions (owner answers, 3 December 2026)
 
-1. **Engine for the fixtures.** Billing, Orders and the replicas are shown on PostgreSQL so one set of limits is visible; each screen's right drawer names its engine. Confirm, or ask for a second pass on Firebird.
-2. **Safeguards as the first deploy steps.** The window check, snapshot and drift check appear as steps 1 to 3 of the run, so "target changed since the plan" fails at step 3. The alternative is a separate pre-flight panel before step 1.
-3. **Destructive steps in their own card, run last.** They are acknowledged one by one in the production confirmation, and the typed name is the target's display name, not the host name.
-4. **Outside the window is a warning with a reason, not a block** (DD-DEP-04 says "warn or block"). Which is the default for Production?
-5. **Drift is kept, not dropped.** An object only in the database is shown as drift with the action Keep; dropping it is a separate, destructive choice. This follows "a view filter is never deletion intent".
-6. **Go back after a stopped deploy.** When no step ran, the screen says there is nothing to reverse and keeps the snapshot; the reverse plan is offered only when steps have been applied.
-7. **Unknown outcomes are shown as unknown** in pipeline runs and are never retried automatically.
-8. **One Move data wizard** for import, export and transfer, switched by chips; a separate Transfer wizard is the alternative.
+1. **Fixture engine:** PostgreSQL is enough; each screen's right drawer names the engine whose limits apply. **Decided.**
+2. **Safeguards are the first deploy steps** (window check, snapshot, drift check as steps 1 to 3). **Decided (as drawn).**
+3. **Destructive steps are in their own card, run last,** acknowledged one by one in the production confirmation; the typed name is the target's display name. **Decided (as drawn).**
+4. **Outside the change window is a warning with a recorded reason,** kept in the receipt. **Decided.**
+5. **Drift is kept, not dropped:** an object only in the database shows as drift with the action Keep. **Decided.**
+6. **Go back after a stopped deploy:** a reverse plan is offered only when steps were applied. **Decided.**
+7. **Unknown outcomes** in pipeline runs stay unknown and are never retried automatically. **Decided.**
+8. **One Move data wizard** for import, export and transfer. **Decided.**
 
 ## Gaps found in the specification
 
