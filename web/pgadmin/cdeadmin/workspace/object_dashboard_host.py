@@ -207,6 +207,13 @@ def _resolve_engine_info(server, fallback_engine_id: str = '') -> dict[str, Any]
         if ep is not None:
             workflow = 'provider_endpoint'
             profile_id = str(getattr(ep, 'profile_id', '') or '')
+            if profile_id == 'postgresql-unverified-registration':
+                # A PostgreSQL server registered through the preserved (inherited)
+                # path keeps this profile and is never "verified" as a provider
+                # endpoint: its connection is the inherited one, which the legacy
+                # runner uses.  Otherwise the dashboard says "not connected" for
+                # a server that is connected.
+                workflow = 'legacy_pg'
             try:
                 from pgadmin.cdeadmin.endpoints import registration_profiles
                 for prof in registration_profiles():
