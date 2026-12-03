@@ -4,8 +4,8 @@
 
 A document is **reviewed** when it carries a line such as "Documentation last reviewed: 3 December 2026" and its content was checked against the development build on that date. A document with no such line has **not been checked for Alpha 0.4**, however recently it changed. "Days since change" counts from the last Git change to the report date.
 
-* Documents listed: **406**
-* Reviewed on the report date (or the day before): **55**
+* Documents listed: **407**
+* Reviewed on the report date (or the day before): **56**
 * Not reviewed for Alpha 0.4: **351**
 
 ## Start here
@@ -47,6 +47,7 @@ A document is **reviewed** when it carries a line such as "Documentation last re
 
 | Document | Last changed | Days since change | Last reviewed |
 | :--- | :--- | ---: | :--- |
+| `docs/WORK_QUEUE_BY_EASE.md` | not in Git |  | 3 Dec 2026 |
 | `docs/AI_AGENT_TEST_ENVIRONMENT_SETUP.md` | 2026-11-14 | 19 | **not reviewed** |
 | `docs/how-to/README.md` | 2026-11-25 | 8 | **not reviewed** |
 | `docs/how-to/custom-datatypes-and-domains-overview.md` | 2026-11-25 | 8 | **not reviewed** |
