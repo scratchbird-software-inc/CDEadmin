@@ -25,6 +25,9 @@ Every picture below is the real application at a normal screen size (1280 × 102
 **A database dashboard.** Size, health and history at a glance. The history is kept so you can see how things change.
 
 ![A Firebird dashboard](images/47-firebird-database-dashboard.png)
+![A PostgreSQL dashboard](images/46-postgresql-server-dashboard.png)
+**PostgreSQL** shows uptime, connections, cache hit rate and charts of how they change.
+
 ![A MariaDB dashboard](images/48-mariadb-database-dashboard.png)
 **MariaDB** shows its buffer-pool hit rate, connections, character set and database size.
 
@@ -123,4 +126,4 @@ The **gear** at the bottom left opens **Configure**, the same settings as Prefer
 
 ## Not yet in this tour
 
-The PostgreSQL dashboard (it currently shows "not connected"), and the other workspaces such as Data Contract Manager, CDC Designer, Distributed Tracing and Migration Planning, are left out for now: they open empty, or still show unfinished screens.
+The other workspaces such as Data Contract Manager, CDC Designer, Distributed Tracing and Migration Planning, are left out for now: they open empty, or still show unfinished screens.

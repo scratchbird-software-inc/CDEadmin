@@ -11,6 +11,8 @@ Click a database in the Data Navigator and its dashboard opens: engine version, 
 
 ![A Firebird database dashboard](images/47-firebird-database-dashboard.png)
 
+![A PostgreSQL server dashboard](images/46-postgresql-server-dashboard.png)
+
 ![A MariaDB database dashboard](images/48-mariadb-database-dashboard.png)
 
 ![A MySQL database dashboard](images/49-mysql-database-dashboard.png)
@@ -44,7 +46,6 @@ In this alpha, the trend history is kept **in memory** while Robin runs, so it i
 ## Known problems in this alpha
 
 - The right-hand side of some dashboards is cut off at the window edge.
-- A PostgreSQL server that was registered through the older path shows as connected in the tree, but its dashboard says "not connected".
 - Chart cards in Analytics are drawn small.
 
 The full list is in [the findings file](https://github.com/scratchbird-software-inc/CDEadmin/blob/master/docs/ALPHA400_FINDINGS.md).
