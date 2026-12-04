@@ -16,6 +16,8 @@ from .approvals import ApprovalFailure, ApprovalService
 from .authorities import connector_authorities, small_authorities
 from .authorization import AIAuthorization, Authorities, DecisionLedger
 from .capability import CapabilityAdapter
+from .connection_access import ConnectionAccess, ConnectionAccessError
+from .database import DatabaseAdapter
 from .connectors import AdapterRegistry, ConnectorError, ConnectorService
 from .emergency import EmergencyControl, RunRegistry
 from .common import GovernanceError
@@ -39,6 +41,8 @@ VAULT_KEY = 'cdeadmin_ai_vault'
 PROVIDERS_KEY = 'cdeadmin_ai_providers'
 GATEWAY_KEY = 'cdeadmin_ai_gateway'
 CONNECTORS_KEY = 'cdeadmin_ai_connectors'
+ACCESS_KEY = 'cdeadmin_ai_connection_access'
+BROKER_KEY = 'cdeadmin_ai_session_broker'
 ADMIN_PERMISSION = 'ai.admin'
 
 
@@ -96,6 +100,14 @@ def gateway_for(app) -> ModelGateway:
     return app.extensions[GATEWAY_KEY]
 
 
+def access_for(app) -> ConnectionAccess:
+    """Which Data Manager connections the user gave the AI (see ``connection_access.py``)."""
+    if ACCESS_KEY not in app.extensions:
+        from pgadmin.cdeadmin.user_config_db import get_user_config_db
+        app.extensions[ACCESS_KEY] = ConnectionAccess(get_user_config_db())
+    return app.extensions[ACCESS_KEY]
+
+
 def connectors_for(app) -> ConnectorService:
     """The connector service with the host's adapters. Only ``cdeadmin_capability`` exists until a database adapter is built."""
     if CONNECTORS_KEY not in app.extensions:
@@ -110,6 +122,12 @@ def connectors_for(app) -> ConnectorService:
             @staticmethod
             def resolve(*args, **kwargs):
                 return vault_for(app).resolve(*args, **kwargs)
+        broker = app.extensions.get(BROKER_KEY)
+        if broker is not None:                 # the database adapter exists only where the Data Manager's broker is installed
+            adapters.register('database_provider', '1.0.0',
+                              lambda profile, connector_owner, user_id: DatabaseAdapter(
+                                  profile=profile, connector_owner=connector_owner, user_id=user_id, broker=broker,
+                                  access=access_for(app)))
         app.extensions[CONNECTORS_KEY] = ConnectorService(adapters, LazyVault())
     return app.extensions[CONNECTORS_KEY]
 
@@ -217,6 +235,8 @@ def init_app(app) -> None:
         except GatewayError as error:
             status = 403 if error.code in ('provider_not_allowed', 'locality_mismatch', 'not_permitted', 'model_disabled') else 502
             return jsonify(success=0, errormsg=str(error), code=error.code), status
+        except ConnectionAccessError as error:
+            return jsonify(success=0, errormsg=str(error)), 403
         except ConnectorError as error:
             return jsonify(success=0, errormsg=str(error)), 409
         except GovernanceError as error:
@@ -407,6 +427,33 @@ def init_app(app) -> None:
     for _name in ('enable', 'disable', 'revoke', 'refresh', 'health', 'view'):
         api.add_url_rule('/cdeadmin/ai/connectors/%s' % _name, endpoint='connector_%s' % _name, methods=['POST'],
                          view_func=pga_login_required(lambda name=_name: connector_action(name)))
+
+    # -- which connections the AI may use -------------------------------------------------------------------------------------
+    def own_connections():
+        """Only the signed-in person decides this: not the AI principal, and with the right to manage connectors."""
+        if 'ai.manage_connectors' not in _permissions(app, current_user):
+            raise ApprovalFailure('AUTHORIZATION_DENIED', 'The current user lacks ai.manage_connectors.')
+
+    @api.route('/cdeadmin/ai/connection-access', methods=['GET'])
+    @pga_login_required
+    def list_connection_access():
+        return answer(lambda: {'connections': access_for(app).listing(current_user.id)})
+
+    @api.route('/cdeadmin/ai/connection-access/<path:connection_ref>', methods=['PUT'])
+    @pga_login_required
+    def give_connection(connection_ref):
+        def work():
+            own_connections()
+            return access_for(app).grant(current_user.id, connection_ref)
+        return answer(work)
+
+    @api.route('/cdeadmin/ai/connection-access/<path:connection_ref>', methods=['DELETE'])
+    @pga_login_required
+    def take_connection_away(connection_ref):
+        def work():
+            own_connections()
+            return {'removed': access_for(app).revoke(current_user.id, connection_ref)}
+        return answer(work)
 
     # -- providers ---------------------------------------------------------------------------------------------------------
     @api.route('/cdeadmin/ai/providers', methods=['GET'])

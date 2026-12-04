@@ -38,8 +38,10 @@ export function createAIConnectorProfile(input) {
   policyRef: platformValue(input.policyRef, 'AI policy reference'),
   resourceScopeRefs: list(input.resourceScopeRefs ?? [], 'AI resource scopes'), state: input.state,
   capabilitySnapshotRef: optional(input.capabilitySnapshotRef, 'AI capability snapshot')});
-  if(DATABASE.has(value.connectorClass) && (!value.providerId || !value.connectionProfileRef ||
-      !value.credentialRef)) throw new TypeError('Database AI connectors require provider, connection and credential references.');
+  if(DATABASE.has(value.connectorClass) && (!value.providerId || !value.connectionProfileRef))
+    throw new TypeError('Database AI connectors require provider and connection references.');
+  // A credential is not required: the connection owns its credentials and the account's rights are the boundary
+  // (owner decision, 2026-12-04). The host refuses one on save; the page stays tolerant of older saved profiles.
   if(value.connectorClass === 'scratchbird_sbsql' && value.dialectId !== 'sbsql')
     throw new TypeError('ScratchBird native connectors require the SBsql dialect.');
   if(value.connectorClass === 'scratchbird_compatibility' && (!value.dialectId || !value.workareaSchemaRef))

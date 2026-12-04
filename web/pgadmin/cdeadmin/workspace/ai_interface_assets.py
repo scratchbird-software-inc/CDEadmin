@@ -173,12 +173,20 @@ def _connector(value):
     connector_class = value['connectorClass']
     if connector_class in {
             'database_provider', 'scratchbird_sbsql',
-            'scratchbird_compatibility'} and not all(
-                value.get(field) for field in (
-                    'providerId', 'connectionProfileRef', 'credentialRef')):
-        raise AIInterfaceAssetValidationError(
-            'database connector references are incomplete'
-        )
+            'scratchbird_compatibility'}:
+        # A database connector names a Data Manager connection; the connection
+        # owns its credentials and the account's rights are the boundary
+        # (owner decision, 2026-12-04). The AI holds no database credential.
+        if not all(value.get(field) for field in (
+                'providerId', 'connectionProfileRef')):
+            raise AIInterfaceAssetValidationError(
+                'database connector references are incomplete'
+            )
+        if value.get('credentialRef'):
+            raise AIInterfaceAssetValidationError(
+                'a database connector uses its connection\'s credentials and '
+                'holds none of its own'
+            )
     if (connector_class == 'scratchbird_sbsql' and
             value.get('dialectId') != 'sbsql'):
         raise AIInterfaceAssetValidationError(

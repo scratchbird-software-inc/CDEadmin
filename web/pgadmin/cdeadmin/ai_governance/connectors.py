@@ -95,12 +95,18 @@ class AdapterRegistry:
         with self._lock:
             return sorted(self._definitions)
 
-    def create(self, profile: dict[str, Any]):
+    def create(self, profile: dict[str, Any], user_id=None):
+        """An adapter for the profile. ``user_id`` goes only to a factory that asks for it (the database adapter does)."""
+        import inspect
         with self._lock:
             definition = self._definitions.get(profile['connectorClass'])
         if definition is None:
             return None
-        adapter = definition['factory'](profile=profile, connector_owner='ai-connector:%s' % profile['connectorId'])
+        arguments = {'profile': profile, 'connector_owner': 'ai-connector:%s' % profile['connectorId']}
+        parameters = inspect.signature(definition['factory']).parameters
+        if 'user_id' in parameters or any(p.kind is p.VAR_KEYWORD for p in parameters.values()):
+            arguments['user_id'] = user_id
+        adapter = definition['factory'](**arguments)
         missing = [name for name in ADAPTER_METHODS if not callable(getattr(adapter, name, None))]
         if missing:
             raise ConnectorError('AI connector adapter %s requires %s().' % (profile['connectorClass'], missing[0]))
@@ -201,7 +207,7 @@ class ConnectorService:
             record.profile['enabled'] = True
             self._set(record, 'validating')
             record.diagnostics = []
-            created = self.adapters.create(record.profile)
+            created = self.adapters.create(record.profile, user_id=user_id)
             if created is None:
                 return self._set(record, 'unconfigured', 'No %s adapter is installed.' % record.profile['connectorClass'])
             record.adapter, version = created

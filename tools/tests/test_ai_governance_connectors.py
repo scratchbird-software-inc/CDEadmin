@@ -163,6 +163,13 @@ def connector_profile(**override):
     return base
 
 
+def mcp_profile(**override):
+    base = connector_profile(connectorClass='mcp_generic', mcpEndpointRef='endpoint:mcp', mcpProtocolProfile='mcp-2025',
+                             providerId=None, connectionProfileRef=None)
+    base.update(override)
+    return base
+
+
 class World:
     def __init__(self, vault=None, script=None, clock=None, profile=None):
         self.script, self.adapters_made = script if script is not None else {}, []
@@ -173,6 +180,7 @@ class World:
             self.adapters_made.append(adapter)
             return adapter
         self.registry.register('database_provider', '1.0.0', factory)
+        self.registry.register('mcp_generic', '1.0.0', factory)
         self.service = ConnectorService(self.registry, vault, **({'clock': clock} if clock else {}))
         self.profile = profile or connector_profile()
         self.service.ensure(self.profile)
@@ -194,7 +202,7 @@ def db(tmp_path):
 def world(db):
     vault = AIVault(db, grants=KeyGrants())
     vault.put_secret(1, 'firebird', 'p@ssw0rd-DO-NOT-LEAK')
-    return World(vault, profile=connector_profile(credentialRef='cde-secret://ai/firebird'))
+    return World(vault, profile=mcp_profile(credentialRef='cde-secret://ai/firebird'))
 
 
 def test_the_state_machine_and_classes_come_from_the_specification():
@@ -250,7 +258,7 @@ def test_a_configuration_or_test_failure_closes_the_adapter_and_names_the_state(
 
 
 def test_a_degraded_dimension_leaves_the_connector_usable_but_degraded_and_an_adapter_that_raises_fails_closed(world):
-    world.script['dimensions'] = {'database_session_pool': 'unavailable'}
+    world.script['dimensions'] = {'transport': 'unavailable'}
     view = world.enable(user_id=1)
     assert view['state'] == 'degraded' and view['health']['ready'] is False
     world.script['dimensions'] = {}
@@ -261,19 +269,19 @@ def test_a_degraded_dimension_leaves_the_connector_usable_but_degraded_and_an_ad
 
 def test_the_credential_is_needed_and_a_missing_or_locked_one_stops_enabling(db):
     vault = AIVault(db, grants=KeyGrants())
-    w = World(vault, profile=connector_profile(credentialRef='cde-secret://ai/absent'))
+    w = World(vault, profile=mcp_profile(credentialRef='cde-secret://ai/absent'))
     view = w.enable(user_id=1)
     assert view['state'] == 'error' and 'not available' in ' '.join(view['diagnostics'])
-    none = World(None, profile=connector_profile(connectorId='c2', credentialRef='cde-secret://ai/x'))
+    none = World(None, profile=mcp_profile(connectorId='c2', credentialRef='cde-secret://ai/x'))
     assert none.service.enable('c2', user_id=1)['state'] == 'error'
 
 
 def test_no_adapter_installed_leaves_the_connector_unconfigured_and_says_so():
     w = World()
-    w.service.ensure(connector_profile(connectorId='c-mcp', connectorClass='mcp_generic', mcpEndpointRef='e', mcpProtocolProfile='p',
-                                       credentialRef=None, providerId=None, connectionProfileRef=None))
-    view = w.service.enable('c-mcp', user_id=1)
-    assert view['state'] == 'unconfigured' and 'No mcp_generic adapter is installed.' in view['diagnostics']
+    w.service.ensure(connector_profile(connectorId='c-ext', connectorClass='external_service', credentialRef=None,
+                                       providerId=None, connectionProfileRef=None))
+    view = w.service.enable('c-ext', user_id=1)
+    assert view['state'] == 'unconfigured' and 'No external_service adapter is installed.' in view['diagnostics']
 
 
 def test_a_prepared_operation_runs_once_and_only_if_current_and_unexpired(world):

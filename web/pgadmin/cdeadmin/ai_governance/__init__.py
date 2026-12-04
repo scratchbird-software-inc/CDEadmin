@@ -27,3 +27,5 @@ from .gateway import GatewayError, ModelGateway  # noqa: F401
 from .providers import AIProviders, ai_policy  # noqa: F401
 from .classification import classify  # noqa: F401
 from .connectors import AdapterRegistry, ConnectorError, ConnectorService  # noqa: F401
+from .connection_access import ConnectionAccess, ConnectionAccessError  # noqa: F401
+from .database import DatabaseAdapter, DatabaseAdapterError, language_for  # noqa: F401

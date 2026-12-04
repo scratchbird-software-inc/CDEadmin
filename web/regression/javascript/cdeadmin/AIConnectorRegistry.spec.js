@@ -90,8 +90,10 @@ describe('AI connector profile contract', () => {
   it('rejects invented fields, raw secrets, duplicates and incomplete class contracts', () => {
     expect(() => createAIConnectorProfile({...profile(), invented: true})).toThrow('unsupported field');
     expect(() => createAIConnectorProfile({...profile(), password: 'unsafe'})).toThrow('Raw credential');
-    expect(() => createAIConnectorProfile(profile('database_provider', {credentialRef: null})))
-      .toThrow('require provider, connection and credential');
+    expect(() => createAIConnectorProfile(profile('database_provider', {connectionProfileRef: null})))
+      .toThrow('require provider and connection');
+    // The connection owns its credentials (owner decision, 2026-12-04): none is required.
+    expect(createAIConnectorProfile(profile('database_provider', {credentialRef: null})).credentialRef).toBeNull();
     expect(() => createAIConnectorProfile(profile('scratchbird_sbsql', {dialectId: 'postgresql'})))
       .toThrow('require the SBsql dialect');
     expect(() => createAIConnectorProfile(profile('scratchbird_compatibility',

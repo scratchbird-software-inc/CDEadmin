@@ -63,7 +63,7 @@ def fixtures():
             'dialectId': 'firebird', 'workareaSchemaRef': None,
             'mcpEndpointRef': None, 'mcpProtocolProfile': None,
             'principalBinding': 'cdeadmin-ai',
-            'credentialRef': 'keyring:firebird', 'policyRef': 'data-main',
+            'credentialRef': None, 'policyRef': 'data-main',
             'resourceScopeRefs': ['resource:orders'],
             'state': 'unconfigured', 'capabilitySnapshotRef': None,
         },
