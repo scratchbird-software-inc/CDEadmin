@@ -1,6 +1,12 @@
 Persistent monitoring history
 =============================
 
+*Documentation last reviewed: 4 December 2026, for Alpha 0.4 (in preparation, not yet released). Checked against the code that day: the command-line tool and its two operations exist, the ``CDEADMIN_MONITORING_HISTORY`` setting and the ``history_enabled`` policy field are read by the monitoring code, and the history routes for Firebird and for MySQL and MariaDB exist. The archive, the maintenance, the downsampling and the transactions described were not run: owner direction, 2026-10-16, defers ScratchBird history qualification, so this page describes an implementation that is wired but not qualified.*
+
+.. note::
+
+   Two things this page does not cover. A history route also exists for PostgreSQL (``workspace/postgresql_monitoring_host.py``) and a DuckDB monitoring host exists; neither was checked here. And until the ScratchBird work resumes, the user dashboard's persistent trends are planned to use one shared local store with rollups (owner, 2026-12-03; ``docs/USER_DASHBOARD.md`` section 9), not this archive.
+
 Firebird network/embedded database-file collectors and MySQL/MariaDB server/database
 collectors can opt into a native
 ScratchBird archive with

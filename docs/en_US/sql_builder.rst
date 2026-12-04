@@ -6,6 +6,13 @@
 
 .. note::
 
+   Documentation last reviewed: 4 December 2026, for Alpha 0.4 (in preparation,
+   not yet released). The capability table at the end is generated from the engine
+   descriptors and was checked current (``python tools/generate_sql_builder_docs.py
+   --check``); the engine paragraphs and the list of engines that offer the button
+   were corrected to match it. The builder's behaviour was not re-run in the
+   interface.
+
    Owner direction, 2026-11-06 (option b): a visual SQL builder opened from
    the SQL tab writes a query into the editor. Owner direction, 2026-11-08:
    SQLite and DuckDB first, then MySQL and MariaDB. Added 2026-11-08.
@@ -18,8 +25,9 @@ Opening the builder
 ===================
 
 On the SQL tab of a connection whose engine offers the builder, click
-*Build query…* on the toolbar. As of 2026-11-08 the SQLite, DuckDB, MySQL
-and MariaDB connections offer it; on other connections the button is not
+*Build query…* on the toolbar. As of 4 December 2026 connections of the six
+engines in the table at the end of this page (SQLite, DuckDB, MySQL, MariaDB,
+PostgreSQL and Firebird) offer it; on other connections the button is not
 shown.
 
 The *Build a query* dialog (form reference SR-F-010017) reads the tables
@@ -34,7 +42,9 @@ is disabled, and the reason is shown with it: in the choice's label in a
 list, or under the field. *Options for this connection*, at the top of the
 dialog, lists all of them.
 
-The options are:
+The main options are the following; the table at the end of this page lists
+every option, including window functions, ``CYCLE`` and ``INTERSECT ALL``, and
+the answer of each engine:
 
 * common table expressions (``WITH``), ``RECURSIVE``, and ``MATERIALIZED`` or
   ``NOT MATERIALIZED``;
@@ -60,14 +70,19 @@ version of the connected server or library:
   them.
 * **DuckDB** has every option. It was checked on DuckDB 1.5.2 only.
 * **MySQL** has no ``MATERIALIZED`` common table expressions, ``DISTINCT
-  ON``, full joins, ``CUBE``, ``GROUPING SETS``, ``GROUP BY ALL`` or ``NULLS
-  FIRST``/``NULLS LAST``. It was checked on MySQL 9.7.0, the version
-  ScratchRobin supports.
+  ON``, full joins, ``CUBE``, ``GROUPING SETS`` or ``GROUP BY ALL``. It was
+  checked on MySQL 9.7.0, the version ScratchRobin supports.
 * **MariaDB** lacks the same options. ``ROLLUP`` is written ``GROUP BY ...
   WITH ROLLUP``, and MariaDB cannot sort such a result: a query that uses
   both ``ROLLUP`` and ``ORDER BY`` is refused with that reason. It was
   checked on MariaDB 12.2.2; the versions from 10.6.0 up to it were not
   checked.
+* **PostgreSQL** has every option except ``GROUP BY ALL``. It was checked on
+  PostgreSQL 18.3 only.
+* **Firebird** has no ``MATERIALIZED`` common table expressions, ``CYCLE``,
+  ``DISTINCT ON``, ``ROLLUP``, ``CUBE``, ``GROUPING SETS``, ``GROUP BY ALL``,
+  ``INTERSECT``, ``EXCEPT`` or ``INTERSECT ALL``. It was checked on Firebird
+  5.0.4 only.
 
 The server checks the options again when it writes the statement. If a
 query uses an option the connection lacks, the dialog shows the reason and

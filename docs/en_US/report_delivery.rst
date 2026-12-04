@@ -4,6 +4,8 @@
 Authenticated report delivery
 *****************************
 
+*Documentation last reviewed: 4 December 2026, for Alpha 0.4 (in preparation, not yet released). Checked against the code that day: every setting named exists, with the defaults stated (90 days, 10 minutes, a 30-day grant; the maximum lateness default is 3600 seconds), the two worker commands and their options exist, the profile keys are the ones the service reads, the grant envelope is AES-GCM, and the entry point `pgAdmin4:app` exists. The delivery, retry, cancellation and key-rotation behaviour described was not re-run.*
+
 CDEadmin can deliver an already generated, bounded and redacted result export
 through authenticated SMTP or S3-compatible object storage. Delivery profiles
 are server-side configuration. Semantic models and browser requests contain a

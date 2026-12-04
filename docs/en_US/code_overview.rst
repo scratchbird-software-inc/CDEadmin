@@ -6,6 +6,12 @@
 
 .. note::
 
+   Documentation last reviewed: 4 December 2026, for Alpha 0.4 (in preparation,
+   not yet released): the launcher and setup statements in this note were checked
+   (``web/CDEadmin.py``, ``web/pgAdmin4.py`` and ``web/setup.py`` exist); the
+   inherited text below the note describes pgAdmin and was not checked against
+   ScratchRobin.
+
    This page is inherited upstream pgAdmin reference material, retained for
    provenance. In CDEadmin the canonical launcher is **CDEadmin.py**
    (**pgAdmin4.py** remains a temporary compatibility entry point), and the

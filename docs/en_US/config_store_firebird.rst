@@ -1,15 +1,17 @@
 Moving the configuration store (cdeadmin.db) to Firebird
 ========================================================
 
-Status: first step done (2026-11-29): dialect and model changes in; nothing uses the store yet. Owner direction: ``cdeadmin.db`` becomes a
+*Documentation last reviewed: 4 December 2026, for Alpha 0.4 (in preparation, not yet released). Checked against the code that day: the files, counts, pins and the startup memory budget named below. The import, the bootstrap and the default-store switch were not re-run.*
+
+Status (4 December 2026): **the move is done in code**: the application's default configuration store is a Firebird file (see "Default store and startup budget" below). The page keeps the order in which it was done, so its early sections describe the first step as it was on 2026-11-29. Owner direction: ``cdeadmin.db`` becomes a
 Firebird database as soon as logically possible (``AGENTS.md``, 2026-11-29
 amendment). This is the last SQLite store of ScratchRobin's own; the smaller
 stores (surface layouts, SQL snippets, quick queries) are already imported into
 ``user_configuration.fdb``.
 
-What it holds: 66 SQLAlchemy tables (servers, users and roles, project assets,
+What it holds: 66 SQLAlchemy tables when the first step was written (servers, users and roles, project assets,
 endpoints, the first-pass BI, report delivery, semantic models), 72 Alembic
-migrations inherited from pgAdmin.
+migrations inherited from pgAdmin. Counted on 4 December 2026: 89 tables in the models and 80 migration files.
 
 Dialect
 -------
@@ -68,16 +70,15 @@ Remaining work, in order
    commits at the end for Firebird). A column rename uses ``ALTER COLUMN old TO
    new``. Firebird cannot rename a table, so asking for that fails with an
    explanation: create the new table, copy the rows and drop the old one.
-#. Review the 28 raw-SQL sites outside the provider code (``PRAGMA``,
+#. (Not re-verified on 4 December 2026.) Review the 28 raw-SQL sites outside the provider code (``PRAGMA``,
    ``sqlite_master``, ``INSERT OR``, ``ON CONFLICT``, ``text()`` queries) and
    the SQLite-specific connection set-up in ``pgadmin/__init__.py``.
-#. One-time import of an existing ``cdeadmin.db`` into the Firebird file (read
+#. (Done: ``config_store/importer.py``; see "Importing an existing ``cdeadmin.db``" below.) One-time import of an existing ``cdeadmin.db`` into the Firebird file (read
    only, with a report, as the design store's import does), keeping every id.
-#. Switch ``SQLITE_PATH`` and ``CONFIG_DATABASE_URI`` defaults, run the whole
+#. (Done: ``config_store/default_store.py``; see "Default store and startup budget" below.) Switch ``SQLITE_PATH`` and ``CONFIG_DATABASE_URI`` defaults, run the whole
    suite, and tell users how an existing store is migrated.
 
-Not yet done: everything after the first step. Nothing in the application uses
-Firebird for this store yet. Firebird reserved words (``value``, ``database``,
+Firebird reserved words (``value``, ``database``,
 ``user``, ``position``...) are quoted by SQLAlchemy Core and the ORM, but any
 hand-written SQL that names such a column must quote it; the raw-SQL review
 covers that.
