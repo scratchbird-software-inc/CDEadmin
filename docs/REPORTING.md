@@ -91,8 +91,8 @@ Boundary already agreed with Analytics (`docs/ANALYTICS_MODULE.md` AD-9): Analyt
 | PDF | Sending and filing | Data tables exist (`export_pdf`); the document layout is new |
 | Word (DOCX) | Editable outside Robin | New |
 | OpenDocument text (ODT) | Editable outside Robin | New |
-| Markdown | Git, tickets, wiki, e-mail body | New |
-| HTML | E-mail body, web | New |
+| Markdown | Git, tickets, wiki, e-mail body | **Writer built** (`report_engine/markdown.py`); the template and editor that feed it are new |
+| HTML | E-mail body, web | **Writer built** (`report_engine/html.py`); same note |
 | XLSX, ODS, CSV | The numbers of the report's tables | Exist |
 
 Charts are included as images in the document formats. Tables remain real tables in DOCX, ODT, HTML and Markdown.

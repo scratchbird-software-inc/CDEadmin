@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Incident report INC-14</title><style>body{font:15px/1.5 system-ui,Arial,sans-serif;max-width:48em;margin:2em auto;padding:0 1em;color:#111}h1,h2,h3,h4,h5{line-height:1.25}table{border-collapse:collapse;width:100%;margin:.5em 0}th,td{border:1px solid #888;padding:.25em .5em;text-align:left;vertical-align:top}th{background:#eee}td.num,th.num{text-align:right}figure{margin:1em 0}figure img{max-width:100%}.note{border:1px dashed #888;padding:.4em .7em;margin:.6em 0;color:#444}.meta{color:#444;font-size:.9em}.class{font-weight:700;border:1px solid #444;display:inline-block;padding:0 .5em;margin:.2em 0}.page-break{break-after:page;border:0;border-top:1px dotted #aaa}@media print{.page-break{border:0}}</style></head><body>
+<header><p class="class">Internal</p><h1>Incident report INC-14</h1><p class="meta">Template: Incident report v4 · Generated: 2026-12-03 09:40 · Data as of: 2026-12-03 09:30 · Author: J. Okafor</p></header>
+<main>
+<nav><ul style="list-style:none;padding:0"><li style="margin-left:0em"><a href="#h-summary">Summary</a></li><li style="margin-left:1em"><a href="#h-timeline">Timeline</a></li><li style="margin-left:0em"><a href="#h-impact">Impact</a></li><li style="margin-left:0em"><a href="#h-root-cause">Root cause</a></li><li style="margin-left:0em"><a href="#h-evidence">Evidence</a></li><li style="margin-left:0em"><a href="#h-sign-off">Sign-off</a></li></ul></nav>
+<h2 id="h-summary">Summary</h2>
+<p>On <strong>2 Dec</strong> the <code>nightly-backup</code> service on db-host-3 failed; it was <em>resolved</em> after 4 h.</p>
+<h3 id="h-timeline">Timeline</h3>
+<table><caption>What Robin saw</caption><thead><tr><th class="num">Time</th><th>Event</th><th>Source</th></tr></thead><tbody><tr><td class="num">02:00</td><td>Backup started</td><td>Job run</td></tr><tr><td class="num">02:41</td><td>Backup failed | disk full</td><td>Alert</td></tr></tbody></table>
+<h2 id="h-impact">Impact</h2>
+<p class="note"><strong>To be written:</strong> Who or what was affected, and for how long?</p>
+<h2 id="h-root-cause">Root cause</h2>
+<p>The /data volume filled.</p>
+<p class="note"><em>No access to this data</em></p>
+<h2 id="h-evidence">Evidence</h2>
+<figure><img src="data:image/png;base64,iVBORw0KGgoAAAAAAAAAAAAAAAAAAAAA" alt="Rack R12 front"><figcaption>Rack R12</figcaption></figure>
+<p class="note" role="img" aria-label="Backup duration"><strong>Chart unavailable:</strong> The display is not available</p>
+<hr class="page-break">
+<h2 id="h-sign-off">Sign-off</h2>
+<table><thead><tr><th>Order</th><th>Approver</th><th>Role</th><th>Decision</th><th>When</th><th>Version</th><th>Note</th></tr></thead><tbody><tr><td>1</td><td>A. Chen</td><td>DBA lead</td><td>Approved</td><td>2026-12-03 10:02</td><td>4</td><td></td></tr><tr><td>2</td><td>M. Diaz</td><td>Head of IT</td><td>Waiting</td><td></td><td></td><td></td></tr></tbody></table>
+</main>
+<footer><p class="meta">Template: Incident report v4 · Generated: 2026-12-03 09:40 · Data as of: 2026-12-03 09:30 · Author: J. Okafor</p><p class="class">Internal</p></footer>
+</body></html>
