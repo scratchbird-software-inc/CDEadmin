@@ -19,9 +19,8 @@ import PropTypes from 'prop-types';
 import {Box, ButtonBase} from '@mui/material';
 import gettext from 'sources/gettext';
 import {StatusMark} from '../status/StatusMark';
-import {STANDARD_TILES, tileView} from './tileContract';
+import {tileTitle} from './tileContract';
 import {allowsActions, allowsEditing} from './modes';
-import {defaultLayout, orderedTiles} from './layout';
 
 export function formatAsOf(iso) {
   const when = iso ? new Date(iso) : null;
@@ -87,7 +86,7 @@ Unavailable.propTypes = {view: PropTypes.object.isRequired};
 
 function SessionBand({view}) {
   const data = view.data || {};
-  return <Band title={gettext('You')} asOf={view.asOf}>
+  return <Band title={gettext('You')} asOf={view.as_of}>
     {view.state === 'unavailable' ? <Unavailable view={view} /> : (
       <Box sx={{display: 'flex', gap: 1.5, flexWrap: 'wrap'}}>
         <Figure value={data.name || '—'} label={gettext('Signed in')} />
@@ -107,10 +106,9 @@ function ConnectionsBand({view, large}) {
   // have a session open, so these three are not known, not zero.
   const tracked = data.sessions_reported !== false;
   const untracked = tracked ? undefined : gettext('not tracked yet');
-  const health = data.health || (view.state === 'ok' || view.state === 'stale'
-    ? (data.needs_attention > 0 ? 'warning' : 'ok') : 'unknown');
+  const health = data.health || 'unknown';          // the colour word is the host's
   return <>
-    <Band title={gettext('Connections at a glance')} asOf={view.asOf}
+    <Band title={gettext('Connections at a glance')} asOf={view.as_of}
       stale={view.state === 'stale'}>
       {view.state === 'unavailable' ? <Unavailable view={view} /> : (
         <Box sx={{display: 'flex', gap: 1.5, flexWrap: 'wrap', zoom: large ? 1.35 : 1}}>
@@ -215,7 +213,7 @@ function MyWorkBand({view, onAction, enabled}) {
   const favourites = recent.filter((entry) => entry.kind === 'favourite_connection');
   const used = recent.filter((entry) => entry.kind === 'recent_connection');
   const other = recent.filter((entry) => !['favourite_connection', 'recent_connection'].includes(entry.kind));
-  return <Band title={gettext('My work')} asOf={view.asOf}
+  return <Band title={gettext('My work')} asOf={view.as_of}
     stale={view.state === 'stale'}>
     {view.state === 'unavailable' ? <Unavailable view={view} /> : (
       recent.length === 0
@@ -242,7 +240,7 @@ function AttentionBand({view, enabled, onAcknowledge, onOpen}) {
   const data = view.data || {};
   const items = data.items || [];
   const summary = data.summary || {};
-  return <Band title={gettext('Needs attention')} asOf={view.asOf} stale={view.state === 'stale'}>
+  return <Band title={gettext('Needs attention')} asOf={view.as_of} stale={view.state === 'stale'}>
     {view.state === 'unavailable' ? <Unavailable view={view} /> : view.locked ? (
       <Box data-cdeadmin-qa-key="attention-status">
         <StatusMark state={SEVERITY_STATE[summary.worst] || 'ok'} kind="host" />
@@ -294,17 +292,17 @@ AttentionBand.propTypes = {
 };
 
 // A tile whose source is not built yet says what it waits on; it is never drawn as zero.
-function WaitingBand({tile, view}) {
-  return <Band title={tile.title()} asOf={view.asOf} stale={view.state === 'stale'}>
+function WaitingBand({view}) {
+  return <Band title={tileTitle(view.id)} asOf={view.as_of} stale={view.state === 'stale'}>
     {view.state === 'loading' ? null : <Unavailable view={view} />}
   </Band>;
 }
-WaitingBand.propTypes = {tile: PropTypes.object.isRequired, view: PropTypes.object.isRequired};
+WaitingBand.propTypes = {view: PropTypes.object.isRequired};
 
 // Decision 5: until an administrator registers a master the tile says so, and how.
 function OrganisationBand({view}) {
   const data = view.data || {};
-  return <Band title={gettext('Organisation')} asOf={view.asOf}>
+  return <Band title={gettext('Organisation')} asOf={view.as_of}>
     {view.state === 'unavailable' ? <Unavailable view={view} /> : view.locked ? (
       <Box sx={{color: 'text.secondary'}}>{gettext('No master registered')}</Box>
     ) : (
@@ -317,49 +315,39 @@ function OrganisationBand({view}) {
 }
 OrganisationBand.propTypes = {view: PropTypes.object.isRequired};
 
-// The page. `payload` is the server's answer ({tiles: {...}}), or null before the
-// first answer. `lastGood` maps a tile id to its last ok payload. `layout` is the
-// user's own order and hidden tiles; its locked views override each tile's default.
+// The page. `view` is what the host decided to show in this mode (web/pgadmin/cdeadmin/user_dashboard/view.py):
+// the tiles to draw, in the user's order, each already reduced to what its locked setting allows and each in one
+// of the states loading, ok, stale or unavailable. The page decides nothing about which tiles appear, in what
+// order, what they may show while locked, whether a value is stale, or how often to ask again: it draws the
+// answer. `unreachable` says the host could not be asked at all.
 export default function UserDashboard({
-  payload = null, mode = 'open', permissions = [], lockedOverride = null,
-  layout = null, lastGood = {}, onAction, onUnlockRequest, onCustomise,
+  view = null, mode = 'open', unreachable = false, onAction, onUnlockRequest, onCustomise,
   onAcknowledge,
 }) {
   const locked = mode === 'locked';
   const resting = mode === 'resting';
-  const mine = layout || defaultLayout(STANDARD_TILES);
-  const override = lockedOverride || mine.locked || {};
-  const byId = {};
-  const order = [];
-  orderedTiles(STANDARD_TILES, mine).forEach((tile) => {
-    const view = tileView(tile, payload?.tiles?.[tile.id], {
-      mode, permissions, lockedOverride: override, lastGood: lastGood[tile.id] || null,
-    });
-    if (view) {
-      byId[tile.id] = view;
-      order.push(tile);
-    }
-  });
+  const tiles = view?.tiles || [];
   const actionsEnabled = allowsActions(mode);
 
   const draw = (tile) => {
-    const view = byId[tile.id];
     switch (tile.id) {
-    case 'session': return <SessionBand key={tile.id} view={view} />;
-    case 'connections': return <ConnectionsBand key={tile.id} view={view} large={locked || resting} />;
-    case 'attention': return <AttentionBand key={tile.id} view={view} enabled={actionsEnabled}
+    case 'session': return <SessionBand key={tile.id} view={tile} />;
+    case 'connections': return <ConnectionsBand key={tile.id} view={tile} large={locked || resting} />;
+    case 'attention': return <AttentionBand key={tile.id} view={tile} enabled={actionsEnabled}
       onAcknowledge={onAcknowledge} onOpen={(item) => onAction?.('open_attention_item', item)} />;
-    case 'quick_starts': return <QuickStartsBand key={tile.id} view={view}
+    case 'quick_starts': return <QuickStartsBand key={tile.id} view={tile}
       onAction={onAction} enabled={actionsEnabled} />;
-    case 'my_work': return <MyWorkBand key={tile.id} view={view} onAction={onAction}
+    case 'my_work': return <MyWorkBand key={tile.id} view={tile} onAction={onAction}
       enabled={actionsEnabled} />;
-    case 'organisation': return <OrganisationBand key={tile.id} view={view} />;
-    default: return <WaitingBand key={tile.id} tile={tile} view={view} />;
+    case 'organisation': return <OrganisationBand key={tile.id} view={tile} />;
+    default: return <WaitingBand key={tile.id} view={tile} />;
     }
   };
   const body = <>
-    {order.map(draw)}
-    {!payload && <Box sx={{color: 'text.secondary'}}>{gettext('Loading…')}</Box>}
+    {tiles.map(draw)}
+    {!view && !unreachable && <Box sx={{color: 'text.secondary'}}>{gettext('Loading…')}</Box>}
+    {!view && unreachable && <Box sx={{color: 'text.secondary'}} data-cdeadmin-qa-key="dashboard-unreachable">
+      {gettext('The dashboard could not be reached.')}</Box>}
   </>;
 
   if (locked) {
@@ -400,9 +388,7 @@ export default function UserDashboard({
 }
 
 UserDashboard.propTypes = {
-  payload: PropTypes.object, mode: PropTypes.string,
-  permissions: PropTypes.array, lockedOverride: PropTypes.object,
-  layout: PropTypes.object, lastGood: PropTypes.object, onAction: PropTypes.func,
-  onUnlockRequest: PropTypes.func, onCustomise: PropTypes.func,
+  view: PropTypes.object, mode: PropTypes.string, unreachable: PropTypes.bool,
+  onAction: PropTypes.func, onUnlockRequest: PropTypes.func, onCustomise: PropTypes.func,
   onAcknowledge: PropTypes.func,
 };

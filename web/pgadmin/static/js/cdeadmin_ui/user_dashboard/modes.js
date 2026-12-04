@@ -20,13 +20,6 @@
 
 export const MODES = Object.freeze(['open', 'resting', 'locked', 'minimised']);
 
-// Refresh cost: the open interval is set per tile; the others are slower
-// (resting and locked) and slowest (minimised). The factors are placeholders
-// until the owner confirms the defaults (docs/SPEC_GAP_REGISTER.md, UD decision 3).
-export const REFRESH_FACTOR = Object.freeze({
-  open: 1, resting: 3, locked: 3, minimised: 12,
-});
-
 export function isMode(mode) {
   return MODES.includes(mode);
 }
@@ -35,12 +28,6 @@ export function isMode(mode) {
 // empty window; a fresh sign-in opens it.
 export function startMode({resumed = false} = {}) {
   return resumed ? 'locked' : 'open';
-}
-
-export function refreshSeconds(tile, mode) {
-  const base = Number(tile?.cost?.openSeconds);
-  if (!Number.isFinite(base) || base <= 0 || !isMode(mode)) return null;
-  return base * REFRESH_FACTOR[mode];
 }
 
 // Nothing can be edited except in the open mode; the menus, drawers and tab bar

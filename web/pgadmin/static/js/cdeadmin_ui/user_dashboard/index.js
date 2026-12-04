@@ -11,17 +11,11 @@ export {default as UserDashboard} from './UserDashboard';
 export {default as UserDashboardHost} from './UserDashboardHost';
 export {UserDashboardClient} from './userDashboardClient';
 export {
-  MODES, REFRESH_FACTOR, allowsActions, allowsEditing, isMode, reduceMode,
-  refreshSeconds, showsChrome, startMode,
+  MODES, allowsActions, allowsEditing, isMode, reduceMode, showsChrome, startMode,
 } from './modes';
-export {
-  LOCKED_VIEWS, SCOPES, STANDARD_TILES, connectionsHealth, tileById, tileView,
-  validateTile, visibleTiles,
-} from './tileContract';
+export {LOCKED_VIEWS, tileTitle} from './tileContract';
 export {default as CustomiseDashboard} from './CustomiseDashboard';
 export {
-  defaultLayout, moveTile, normaliseLayout, orderedTiles, sameLayout, setHidden,
-  setLockedView, setMuted, setQuietHours,
+  moveTile, sameLayout, setHidden, setLockedView, setMuted, setQuietHours,
 } from './layout';
-export {inQuietHours, notificationPlan, trayStatus} from './notifications';
 export {desktopAttention, useAttentionBridge} from './attentionBridge';

@@ -7,48 +7,46 @@
 //
 //////////////////////////////////////////////////////////////
 
+// The page draws what the host decided (the rules themselves are tested in
+// tools/tests/test_user_dashboard_view.py): these tests give it a view the way the host builds one and
+// check what is drawn, what a click does, and how the host is asked.
+
 import {act, fireEvent, render, screen, waitFor} from '@testing-library/react';
 import {withTheme} from '../fake_theme';
 import {
-  USER_DASHBOARD_TILES as TILES, UserDashboard, UserDashboardHost,
-  connectionsHealth, dashboardStartMode, dashboardTileView as tileView,
-  reduceDashboardMode as reduce, validateDashboardTile as validate,
+  UserDashboard, UserDashboardHost, dashboardStartMode, reduceDashboardMode as reduce,
 } from 'sources/cdeadmin_ui';
-import {
-  allowsActions, allowsEditing, refreshSeconds, showsChrome,
-} from 'sources/cdeadmin_ui/user_dashboard/modes';
-import {pollSeconds} from 'sources/cdeadmin_ui/user_dashboard/UserDashboardHost';
+import {allowsActions, allowsEditing, showsChrome} from 'sources/cdeadmin_ui/user_dashboard/modes';
 
 const AS_OF = '2026-12-03T12:00:00.000000Z';
-const tile = (id) => TILES.find((t) => t.id === id);
-
-const connections = (over = {}) => ({
-  status: 'ok', as_of: AS_OF, reason: null,
-  data: {
-    defined: 12, sessions_reported: true, connected: 9, dropped: 1, failed: 0, not_connected: 1,
-    needs_verification: 1, engines_in_use: 6, needs_attention: 2,
-    by_engine: {mysql: {dropped: 1}},
-    items: [{
-      id: 'connection:billing', severity: 'warning', message: 'Billing dropped its connection',
-      engine: 'mysql', environment_tag: 'Staging', last_error: 'server closed the connection',
-      since: '2026-12-03T11:56:00.000000Z', reconnecting: true,
-    }],
-    ...over,
-  },
+const tile = (id, state, data, extra = {}) => ({
+  id, state, as_of: AS_OF, locked: false, refresh_seconds: 10, ...(data === undefined ? {} : {data}), ...extra,
 });
 
-const payload = (over = {}) => ({
-  as_of: AS_OF,
-  tiles: {
-    session: {status: 'ok', as_of: AS_OF, reason: null, data: {
-      name: 'D. Calford', session_seconds: 11520, last_sign_in: '2026-12-01T18:00:00.000000Z'}},
-    connections: connections(),
-    quick_starts: {status: 'ok', as_of: AS_OF, reason: null, data: {actions: [
-      {id: 'new_query', title: 'New query', detail: 'In any connection'},
-      {id: 'connect', title: 'Connect', detail: 'To a database'}]}},
-    my_work: {status: 'unavailable', as_of: AS_OF, data: {}, reason: 'Recent work is not connected to this dashboard yet.'},
-    ...over,
-  },
+const connectionsData = (over = {}) => ({
+  defined: 12, sessions_reported: true, connected: 9, dropped: 1, failed: 0, not_connected: 1,
+  needs_verification: 1, engines_in_use: 6, needs_attention: 2,
+  by_engine: {mysql: {dropped: 1}},
+  items: [{
+    id: 'connection:billing', severity: 'warning', message: 'Billing dropped its connection',
+    engine: 'mysql', environment_tag: 'Staging', last_error: 'server closed the connection',
+    since: '2026-12-03T11:56:00.000000Z', reconnecting: true,
+  }],
+  ...over,
+});
+
+const standardTiles = (over = {}) => ({
+  session: tile('session', 'ok', {name: 'D. Calford', session_seconds: 11520, last_sign_in: '2026-12-01T18:00:00.000000Z'}),
+  connections: tile('connections', 'ok', connectionsData()),
+  quick_starts: tile('quick_starts', 'ok', {actions: [
+    {id: 'new_query', title: 'New query', detail: 'In any connection'},
+    {id: 'connect', title: 'Connect', detail: 'To a database'}]}),
+  my_work: tile('my_work', 'unavailable', undefined, {reason: 'Recent work is not connected to this dashboard yet.'}),
+  ...over,
+});
+// The host's answer: the tiles in the order to draw, plus what it decided about tray and polling.
+const viewOf = (tiles = standardTiles(), over = {}) => ({
+  as_of: AS_OF, mode: 'open', poll_seconds: 10, tiles: Object.values(tiles), tray: null, notifications: [], ...over,
 });
 
 describe('user dashboard modes', () => {
@@ -80,106 +78,37 @@ describe('user dashboard modes', () => {
     expect(['open', 'resting', 'locked', 'minimised'].filter(showsChrome)).toEqual(['open']);
     expect(['open', 'resting', 'locked', 'minimised'].filter(allowsActions)).toEqual(['open']);
   });
-
-  it('refreshes more slowly the less the window is used', () => {
-    const c = tile('connections');
-    expect([refreshSeconds(c, 'open'), refreshSeconds(c, 'resting'),
-      refreshSeconds(c, 'locked'), refreshSeconds(c, 'minimised')]).toEqual([10, 30, 30, 120]);
-    expect(refreshSeconds(c, 'nonsense')).toBeNull();
-    expect(pollSeconds('open')).toBe(10);
-    expect(pollSeconds('minimised')).toBe(120);
-  });
-});
-
-describe('the tile contract', () => {
-  it('refuses a tile that does not follow it', () => {
-    const good = {id: 't', scope: 'local', source: 's', locked: 'full', cost: {openSeconds: 5}};
-    expect(validate(good)).toBe(good);
-    expect(() => validate({...good, id: undefined})).toThrow(/id/);
-    expect(() => validate({...good, scope: 'cloud'})).toThrow(/scope/);
-    expect(() => validate({...good, locked: 'visible'})).toThrow(/locked/);
-    expect(() => validate({...good, cost: {openSeconds: 0}})).toThrow(/refresh/);
-    expect(() => validate({...good, source: undefined})).toThrow(/source/);
-  });
-
-  it('starts with the standard tiles, in order, and the locked defaults of the specification', () => {
-    expect(TILES.map((t) => t.id)).toEqual([
-      'session', 'connections', 'attention', 'running_now', 'database_health', 'machines', 'my_work', 'on_call',
-      'incidents', 'change_in_flight', 'quick_starts', 'organisation']);
-    expect(Object.fromEntries(TILES.map((t) => [t.id, t.locked]))).toEqual({
-      session: 'hidden', connections: 'status', attention: 'status', running_now: 'status', database_health: 'status',
-      machines: 'status', my_work: 'hidden', on_call: 'hidden', incidents: 'hidden', change_in_flight: 'hidden',
-      quick_starts: 'hidden', organisation: 'status'});
-  });
-
-  it('shows a tile as loading, ok, stale or unavailable', () => {
-    const c = tile('connections');
-    expect(tileView(c, undefined).state).toBe('loading');
-    const ok = tileView(c, connections());
-    expect([ok.state, ok.asOf, ok.data.defined]).toEqual(['ok', AS_OF, 12]);
-    const down = {status: 'unavailable', as_of: '2026-12-03T12:05:00.000000Z', reason: 'down'};
-    const stale = tileView(c, down, {lastGood: connections()});
-    expect(stale.state).toBe('stale');
-    expect(stale.data.defined).toBe(12);                   // the last value, not zero
-    expect(stale.asOf).toBe(AS_OF);                        // and when it was true
-    const none = tileView(c, down);
-    expect([none.state, none.reason, none.data]).toEqual(['unavailable', 'down', undefined]);
-  });
-
-  it('leaves out a tile the user may not see, and one that is hidden while locked', () => {
-    const guarded = {...tile('my_work'), permission: 'work.view'};
-    expect(tileView(guarded, payload().tiles.my_work, {permissions: []})).toBeNull();
-    expect(tileView(guarded, payload().tiles.my_work, {permissions: ['work.view']})).not.toBeNull();
-    expect(tileView(tile('session'), payload().tiles.session, {mode: 'locked'})).toBeNull();
-    expect(tileView(tile('session'), payload().tiles.session, {mode: 'open'})).not.toBeNull();
-    // the user may choose to show a hidden tile while locked
-    expect(tileView(tile('session'), payload().tiles.session,
-      {mode: 'locked', lockedOverride: {session: 'full'}}).data.name).toBe('D. Calford');
-  });
-
-  it('keeps only counts and a colour in the locked status view', () => {
-    const view = tileView(tile('connections'), connections(), {mode: 'locked'});
-    expect(view.locked).toBe(true);
-    expect(view.data.items).toEqual([]);
-    expect(view.data.by_engine).toBeUndefined();
-    expect(JSON.stringify(view.data)).not.toMatch(/Billing|mysql|server closed/);
-    expect([view.data.defined, view.data.connected, view.data.health]).toEqual([12, 9, 'warning']);
-  });
-
-  it('names the health of the connections from the counts and the items', () => {
-    expect(connectionsHealth(null)).toBe('unknown');
-    expect(connectionsHealth({defined: 0})).toBe('unknown');
-    expect(connectionsHealth({defined: 3, dropped: 0, failed: 0, needs_verification: 0, items: []})).toBe('ok');
-    expect(connectionsHealth({defined: 3, dropped: 1, failed: 0, needs_verification: 0, items: []})).toBe('warning');
-    expect(connectionsHealth({defined: 3, dropped: 1, items: [{severity: 'critical'}]})).toBe('failed');
-  });
 });
 
 describe('the user dashboard page', () => {
   const Page = withTheme(UserDashboard);
 
-  it('shows the tiles with their data, attention and the time they were read', () => {
-    render(<Page payload={payload()} />);
+  it('draws the tiles in the order the host gave, with their data and the time they were read', () => {
+    const {container} = render(<Page view={viewOf(standardTiles({
+      quick_starts: standardTiles().quick_starts, session: standardTiles().session}))} />);
     expect(screen.getByText('D. Calford')).toBeInTheDocument();
     expect(screen.getByText('3 h 12 m')).toBeInTheDocument();
     expect(screen.getByText('Connections at a glance')).toBeInTheDocument();
-    expect(screen.getByText('Billing dropped its connection')).toBeInTheDocument();
-    expect(screen.getByText(/server closed the connection/)).toBeInTheDocument();
-    expect(screen.getByText(/reconnecting/)).toBeInTheDocument();
     expect(screen.getAllByText(/as of/).length).toBeGreaterThanOrEqual(3);
-    // the attention item carries a word and a glyph, not a colour alone
-    expect(screen.getByText('WARNING')).toBeInTheDocument();
+    const titles = Array.from(container.querySelectorAll('section')).map((s) => s.firstChild.firstChild.textContent);
+    expect(titles.indexOf('You')).toBeLessThan(titles.indexOf('Connections at a glance'));
+  });
+
+  it('draws a tile the host left out of the view as absent, not blank', () => {
+    const tiles = standardTiles();
+    delete tiles.session;
+    render(<Page view={viewOf(tiles)} />);
+    expect(screen.queryByText('You')).not.toBeInTheDocument();
+    expect(screen.queryByText('D. Calford')).not.toBeInTheDocument();
   });
 
   it('lists favourites and recently used connections, and opens one on a click', () => {
-    const base = payload();
-    const withWork = {...base, tiles: {...base.tiles, my_work: {
-      status: 'ok', as_of: AS_OF, data: {recent: [
-        {kind: 'favourite_connection', title: 'Main ledger', engine: 'firebird', connection_id: 'c1'},
-        {kind: 'recent_connection', title: 'Local demo', engine: 'sqlite', connection_id: 'c2'},
-      ]}}}};
+    const work = tile('my_work', 'ok', {recent: [
+      {kind: 'favourite_connection', title: 'Main ledger', engine: 'firebird', connection_id: 'c1'},
+      {kind: 'recent_connection', title: 'Local demo', engine: 'sqlite', connection_id: 'c2'},
+    ]});
     const onAction = jest.fn();
-    render(<Page payload={withWork} onAction={onAction} />);
+    render(<Page view={viewOf(standardTiles({my_work: work}))} onAction={onAction} />);
     expect(screen.getByText('Favourites')).toBeInTheDocument();
     expect(screen.getByText('Recently used')).toBeInTheDocument();
     fireEvent.click(screen.getByText('Local demo'));
@@ -187,50 +116,54 @@ describe('the user dashboard page', () => {
   });
 
   it('does not open a connection from a resting page', () => {
-    const base = payload();
-    const withWork = {...base, tiles: {...base.tiles, my_work: {
-      status: 'ok', as_of: AS_OF, data: {recent: [
-        {kind: 'recent_connection', title: 'Local demo', engine: 'sqlite', connection_id: 'c2'}]}}}};
-    const onAction = jest.fn();
-    render(<Page payload={withWork} mode="resting" onAction={onAction} />);
+    const work = tile('my_work', 'ok', {recent: [
+      {kind: 'recent_connection', title: 'Local demo', engine: 'sqlite', connection_id: 'c2'}]});
+    render(<Page view={viewOf(standardTiles({my_work: work}))} mode="resting" onAction={jest.fn()} />);
     expect(screen.queryByRole('button', {name: 'Local demo'})).not.toBeInTheDocument();
   });
 
   it('says a tile is unavailable instead of showing zero or an empty list', () => {
-    render(<Page payload={payload()} />);
+    render(<Page view={viewOf()} />);
     expect(screen.getByText(/Recent work is not connected/)).toBeInTheDocument();
     expect(screen.getByText('not available', {exact: false})).toBeInTheDocument();
     expect(screen.queryByText('Nothing recent yet.')).not.toBeInTheDocument();
   });
 
-  it('keeps the last value of a dead source and marks it stale', () => {
-    const dead = {status: 'unavailable', as_of: AS_OF, data: {}, reason: 'The connection state could not be read.'};
-    render(<Page payload={payload({connections: dead})} lastGood={{connections: connections()}} />);
+  it('draws a stale tile with its last value marked stale, not zero', () => {
+    const stale = tile('connections', 'stale', connectionsData(), {reason: 'The connection state could not be read.'});
+    render(<Page view={viewOf(standardTiles({connections: stale}))} />);
     expect(screen.getByText('STALE')).toBeInTheDocument();
     expect(screen.getByText('12')).toBeInTheDocument();
   });
 
-  it('runs a quick start only when the mode allows actions', () => {
-    const onAction = jest.fn();
-    const {rerender} = render(<Page payload={payload()} onAction={onAction} />);
-    fireEvent.click(screen.getByText('New query'));
-    expect(onAction).toHaveBeenCalledWith('quick_start', 'new_query');
-    rerender(<Page payload={payload()} mode="resting" onAction={onAction} />);
-    expect(screen.getByText('New query').closest('button')).toBeDisabled();
-    // Minimised shows status only (decision 9): the quick starts are not drawn at all.
-    rerender(<Page payload={payload()} mode="minimised" onAction={onAction} />);
-    expect(screen.queryByText('New query')).not.toBeInTheDocument();
+  it('draws the attention items of the connections tile with a word and a glyph', () => {
+    render(<Page view={viewOf()} />);
+    expect(screen.getByText('Billing dropped its connection')).toBeInTheDocument();
+    expect(screen.getByText(/server closed the connection/)).toBeInTheDocument();
+    expect(screen.getByText(/reconnecting/)).toBeInTheDocument();
+    expect(screen.getByText('WARNING')).toBeInTheDocument();
   });
 
-  it('shows the locked view: counts only, no names, and any click asks to unlock', () => {
+  it('runs a quick start only when the mode allows actions', () => {
+    const onAction = jest.fn();
+    const {rerender} = render(<Page view={viewOf()} onAction={onAction} />);
+    fireEvent.click(screen.getByText('New query'));
+    expect(onAction).toHaveBeenCalledWith('quick_start', 'new_query');
+    rerender(<Page view={viewOf()} mode="resting" onAction={onAction} />);
+    expect(screen.getByText('New query').closest('button')).toBeDisabled();
+  });
+
+  it('draws the locked view the host reduced: counts only, no names, and any click asks to unlock', () => {
+    // The host left out session, quick starts and my work, and reduced connections to counts and a colour.
+    const reduced = tile('connections', 'ok', {
+      defined: 12, connected: 9, dropped: 1, failed: 0, needs_verification: 1, engines_in_use: 6,
+      sessions_reported: true, items: [], hidden: true, health: 'warning'}, {locked: true});
     const onUnlock = jest.fn();
-    render(<Page payload={payload()} mode="locked" onUnlockRequest={onUnlock} />);
+    render(<Page view={viewOf({connections: reduced})} mode="locked" onUnlockRequest={onUnlock} />);
     const root = screen.getByRole('button', {name: /Click anywhere to unlock/});
     expect(root).toHaveAttribute('data-mode', 'locked');
-    expect(screen.queryByText('D. Calford')).not.toBeInTheDocument();      // the session is hidden
-    expect(screen.queryByText('New query')).not.toBeInTheDocument();       // quick starts are hidden
-    expect(screen.queryByText(/Billing/)).not.toBeInTheDocument();         // no names
-    expect(screen.queryByText(/My work/)).not.toBeInTheDocument();
+    expect(screen.queryByText('D. Calford')).not.toBeInTheDocument();
+    expect(screen.queryByText(/Billing/)).not.toBeInTheDocument();
     expect(screen.getByText('12')).toBeInTheDocument();                    // the counts stay
     fireEvent.click(root);
     fireEvent.keyDown(root, {key: 'a'});
@@ -238,33 +171,34 @@ describe('the user dashboard page', () => {
   });
 
   it('does not claim zero connected until the session layer has reported', () => {
-    const untracked = connections({sessions_reported: false, connected: 0, dropped: 0, failed: 0, items: []});
-    render(<Page payload={payload({connections: untracked})} />);
+    const untracked = tile('connections', 'ok', connectionsData({
+      sessions_reported: false, connected: 0, dropped: 0, failed: 0, items: []}));
+    render(<Page view={viewOf(standardTiles({connections: untracked}))} />);
     expect(screen.getAllByText('not tracked yet', {exact: false})).toHaveLength(3);
     ['figure-Connected', 'figure-Dropped', 'figure-Failed'].forEach((key) => {
       expect(document.querySelector(`[data-cdeadmin-qa-key="${key}"]`).textContent).toBe('—');
     });
-    // what the dashboard does know stays
     expect(screen.getByText('12')).toBeInTheDocument();
     expect(screen.getByText('Need verification')).toBeInTheDocument();
   });
 
   it('rests: fills the area, shows the figures larger, runs no action, says how to leave', () => {
     const onAction = jest.fn();
-    render(<Page payload={payload()} mode="resting" onAction={onAction} />);
+    render(<Page view={viewOf()} mode="resting" onAction={onAction} />);
     const root = document.querySelector('[data-cdeadmin-qa-key="user-dashboard"]');
     expect(root).toHaveAttribute('data-mode', 'resting');
-    expect(screen.getByText('D. Calford')).toBeInTheDocument();          // unlike locked, nothing is hidden
-    expect(screen.getByText('Billing dropped its connection')).toBeInTheDocument();
+    expect(screen.getByText('D. Calford')).toBeInTheDocument();
     expect(screen.getByText('Click or press a key to return to your work.')).toBeInTheDocument();
-    expect(screen.getByText('New query').closest('button')).toBeDisabled();
     fireEvent.click(screen.getByText('New query'));
     expect(onAction).not.toHaveBeenCalled();
   });
 
-  it('shows loading before the first answer', () => {
-    render(<Page payload={null} />);
+  it('shows loading before the first answer, and says when the host cannot be reached at all', () => {
+    const {rerender} = render(<Page view={null} />);
     expect(screen.getByText('Loading…')).toBeInTheDocument();
+    rerender(<Page view={null} unreachable />);
+    expect(screen.getByText('The dashboard could not be reached.')).toBeInTheDocument();
+    expect(screen.queryByText('Loading…')).not.toBeInTheDocument();
   });
 });
 
@@ -272,29 +206,37 @@ describe('the host', () => {
   const Host = withTheme(UserDashboardHost);
   const noTimers = {setIntervalFn: jest.fn(() => 1), clearIntervalFn: jest.fn()};
 
-  it('loads the summary and draws it', async () => {
-    const client = {summary: jest.fn().mockResolvedValue(payload())};
+  it('asks the host for the mode it is in and draws the answer', async () => {
+    const client = {summary: jest.fn().mockResolvedValue(viewOf())};
     render(<Host client={client} {...noTimers} />);
     expect(await screen.findByText('D. Calford')).toBeInTheDocument();
     expect(client.summary).toHaveBeenCalledTimes(1);
+    expect(client.summary).toHaveBeenCalledWith('open', expect.objectContaining({notify: false, tzOffset: expect.any(Number)}));
   });
 
-  it('polls at the rate of its mode and stops when it goes away', async () => {
-    const client = {summary: jest.fn().mockResolvedValue(payload())};
+  it('polls at the rate the host names and stops when it goes away', async () => {
+    const client = {summary: jest.fn().mockResolvedValue(viewOf(standardTiles(), {mode: 'locked', poll_seconds: 30}))};
     const setIntervalFn = jest.fn(() => 7);
     const clearIntervalFn = jest.fn();
     const {unmount} = render(<Host client={client} mode="locked" setIntervalFn={setIntervalFn}
       clearIntervalFn={clearIntervalFn} />);
     await screen.findByText('12');
-    expect(setIntervalFn).toHaveBeenCalledWith(expect.any(Function), 30000);
+    await waitFor(() => expect(setIntervalFn).toHaveBeenCalledWith(expect.any(Function), 30000));
+    expect(client.summary).toHaveBeenCalledWith('locked', expect.any(Object));
     unmount();
     expect(clearIntervalFn).toHaveBeenCalledWith(7);
   });
 
-  it('keeps the last good data, marked stale, when a later answer fails', async () => {
-    const client = {summary: jest.fn()
-      .mockResolvedValueOnce(payload())
-      .mockRejectedValueOnce(new Error('network'))};
+  it('asks again in the new mode when the mode changes', async () => {
+    const client = {summary: jest.fn().mockResolvedValue(viewOf())};
+    const {rerender} = render(<Host client={client} {...noTimers} />);
+    await screen.findByText('12');
+    rerender(<Host client={client} mode="minimised" {...noTimers} />);
+    await waitFor(() => expect(client.summary).toHaveBeenCalledWith('minimised', expect.any(Object)));
+  });
+
+  it('keeps what was shown, marked stale, when the host cannot be reached', async () => {
+    const client = {summary: jest.fn().mockResolvedValueOnce(viewOf()).mockRejectedValueOnce(new Error('network'))};
     let tick;
     const setIntervalFn = jest.fn((fn) => { tick = fn; return 1; });
     render(<Host client={client} setIntervalFn={setIntervalFn} clearIntervalFn={jest.fn()} />);
@@ -302,6 +244,12 @@ describe('the host', () => {
     await act(async () => { await tick(); });
     await waitFor(() => expect(screen.getAllByText('STALE').length).toBeGreaterThan(0));
     expect(screen.getByText('12')).toBeInTheDocument();       // not zero
+  });
+
+  it('says it cannot reach the host when there is nothing to keep', async () => {
+    const client = {summary: jest.fn().mockRejectedValue(new Error('network'))};
+    render(<Host client={client} {...noTimers} />);
+    expect(await screen.findByText('The dashboard could not be reached.')).toBeInTheDocument();
   });
 });
 

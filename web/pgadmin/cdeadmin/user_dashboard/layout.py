@@ -23,23 +23,9 @@ from typing import Any
 LOCKED_VIEWS = ('full', 'status', 'hidden')
 SCOPE = 'dashboard_layout'
 
-#: The standard dashboard, in its default order, with each tile's default locked view (section 5).
-STANDARD_TILES = (
-    ('session', 'hidden'),
-    ('connections', 'status'),
-    ('attention', 'status'),
-    ('running_now', 'status'),
-    ('database_health', 'status'),
-    ('machines', 'status'),
-    ('my_work', 'hidden'),
-    ('on_call', 'hidden'),
-    ('incidents', 'hidden'),
-    ('change_in_flight', 'hidden'),
-    ('quick_starts', 'hidden'),
-    ('organisation', 'status'),
-)
-TILE_IDS = tuple(tile for tile, _ in STANDARD_TILES)
-DEFAULT_LOCKED = dict(STANDARD_TILES)
+# The standard dashboard, its order and each tile's default locked view are defined once, in ``tiles.py``.
+from .tiles import CATALOG, DEFAULT_LOCKED, TILE_IDS  # noqa: E402
+STANDARD_TILES = tuple((tile['id'], tile['locked']) for tile in CATALOG)
 
 _CLOCK = re.compile(r'^([01]\d|2[0-3]):[0-5]\d$')
 _SOURCE = re.compile(r'^[a-z][a-z0-9_]{0,59}$')

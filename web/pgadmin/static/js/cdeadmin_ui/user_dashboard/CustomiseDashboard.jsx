@@ -18,10 +18,9 @@ import {useState} from 'react';
 import PropTypes from 'prop-types';
 import {Box, ButtonBase} from '@mui/material';
 import gettext from 'sources/gettext';
-import {LOCKED_VIEWS} from './tileContract';
+import {LOCKED_VIEWS, tileTitle} from './tileContract';
 import {
-  moveTile, normaliseLayout, sameLayout, setHidden, setLockedView, setMuted,
-  setQuietHours,
+  moveTile, sameLayout, setHidden, setLockedView, setMuted, setQuietHours,
 } from './layout';
 
 const LOCKED_LABELS = {
@@ -40,16 +39,17 @@ const buttonSx = {
   fontSize: '0.85rem', bgcolor: 'background.paper',
 };
 
+// `layout` and `catalog` are the host's answer ({layout, catalog}): the user's layout, already completed
+// and checked, and the tiles that exist with their default locked view and whether the user may see them.
 export default function CustomiseDashboard({
-  tiles, layout, permissions = [], onSave, onReset, onClose,
+  catalog, layout, onSave, onReset, onClose,
 }) {
-  const saved = normaliseLayout(tiles, layout);
+  const saved = layout;
   const [draft, setDraft] = useState(saved);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
-  const byId = Object.fromEntries(tiles.map((tile) => [tile.id, tile]));
+  const byId = Object.fromEntries(catalog.map((tile) => [tile.id, tile]));
   const dirty = !sameLayout(draft, saved);
-  const permitted = (tile) => !tile.permission || new Set(permissions).has(tile.permission);
 
   const run = async (work) => {
     setBusy(true);
@@ -78,13 +78,13 @@ export default function CustomiseDashboard({
       {draft.order.map((id, index) => {
         const tile = byId[id];
         if (!tile) return null;
-        const allowed = permitted(tile);
+        const allowed = tile.permitted !== false;
         const hidden = draft.hidden.includes(id);
         const view = draft.locked[id] || tile.locked;
         return <Box component="li" key={id} sx={rowSx} data-cdeadmin-qa-key={`customise-row-${id}`}
           data-hidden={hidden ? 'true' : 'false'}>
           <Box sx={{flex: 1, opacity: hidden || !allowed ? 0.6 : 1}}>
-            {tile.title()}
+            {tileTitle(id)}
             {!allowed && <Box component="span" sx={{ml: 1, color: 'text.secondary', fontSize: '0.8rem'}}>
               {gettext('hidden: permission needed')}</Box>}
           </Box>
@@ -151,7 +151,7 @@ export default function CustomiseDashboard({
 }
 
 CustomiseDashboard.propTypes = {
-  tiles: PropTypes.array.isRequired, layout: PropTypes.object,
-  permissions: PropTypes.array, onSave: PropTypes.func.isRequired,
-  onReset: PropTypes.func.isRequired, onClose: PropTypes.func.isRequired,
+  catalog: PropTypes.array.isRequired, layout: PropTypes.object.isRequired,
+  onSave: PropTypes.func.isRequired, onReset: PropTypes.func.isRequired,
+  onClose: PropTypes.func.isRequired,
 };

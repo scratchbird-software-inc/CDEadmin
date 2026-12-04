@@ -16,9 +16,7 @@ place a calculation lives, or how code is written. PostgreSQL Licence.
 
 Recorded so it can be fixed; not a claim that it is fixed.
 
-* **EC-3, the user dashboard.** The decisions about what to notify (quiet hours, mutes, what a locked dashboard may say), the tray
-  colour and tooltip, and the layout helpers are computed in JavaScript (`web/pgadmin/static/js/cdeadmin_ui/user_dashboard/notifications.js`
-  and `layout.js`). They belong in the host, which would return the finished tray status and the notifications to show.
+* **EC-3, the user dashboard: fixed on 4 December 2026.** The decisions about what to notify, the tray, the tile rules and the layout application were computed in JavaScript and are now in the host (`web/pgadmin/cdeadmin/user_dashboard/tiles.py`, `alerts.py`, `view.py`; see `docs/USER_DASHBOARD.md` section 10d). The page keeps only interaction state and the words of the tiles. Other modules were not audited for this.
 * **EC-4.** The native ports of the PostgreSQL utilities (`web/pgadmin/cdeadmin/providers/postgresql/native_tools/bin/`) run
   their clients as Python threads, and say so; they are for checking a workload, not for measuring peak throughput.
 * **EC-1, Excel.** Excel import and export of assets is not built. The library that would do it, openpyxl, is MIT licensed and

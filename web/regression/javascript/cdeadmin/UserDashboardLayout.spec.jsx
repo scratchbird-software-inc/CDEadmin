@@ -7,165 +7,102 @@
 //
 //////////////////////////////////////////////////////////////
 
-// The user's layout, Customise, the attention feed on the page, and what the tray and
-// notifications say (docs/USER_DASHBOARD.md sections 5, 6 and 10).
+// Customise, the attention feed on the page, and what the page hands to the desktop shell
+// (docs/USER_DASHBOARD.md sections 5, 6 and 10). The decisions (order, hidden tiles, locked views,
+// tray, notifications) are the host's and are tested in tools/tests/test_user_dashboard_view.py.
 
 import {act, fireEvent, render, screen, waitFor, within} from '@testing-library/react';
 import {withTheme} from '../fake_theme';
 import UserDashboard from 'sources/cdeadmin_ui/user_dashboard/UserDashboard';
 import UserDashboardHost from 'sources/cdeadmin_ui/user_dashboard/UserDashboardHost';
 import CustomiseDashboard from 'sources/cdeadmin_ui/user_dashboard/CustomiseDashboard';
-import {STANDARD_TILES} from 'sources/cdeadmin_ui/user_dashboard/tileContract';
 import {
-  defaultLayout, moveTile, normaliseLayout, orderedTiles, setHidden, setLockedView, setMuted, setQuietHours,
+  moveTile, sameLayout, setHidden, setLockedView, setMuted, setQuietHours,
 } from 'sources/cdeadmin_ui/user_dashboard/layout';
-import {inQuietHours, notificationPlan, trayStatus} from 'sources/cdeadmin_ui/user_dashboard/notifications';
 
 const AS_OF = '2026-12-04T12:00:00.000000Z';
-const ids = (layout) => layout.order;
+const IDS = ['session', 'connections', 'attention', 'running_now', 'database_health', 'machines', 'my_work', 'on_call',
+  'incidents', 'change_in_flight', 'quick_starts', 'organisation'];
+const DEFAULT_LOCKED = {
+  session: 'hidden', connections: 'status', attention: 'status', running_now: 'status', database_health: 'status',
+  machines: 'status', my_work: 'hidden', on_call: 'hidden', incidents: 'hidden', change_in_flight: 'hidden',
+  quick_starts: 'hidden', organisation: 'status'};
+const catalog = () => IDS.map((id) => ({id, locked: DEFAULT_LOCKED[id], permission: null, permitted: true}));
+const layout = (over = {}) => ({
+  order: [...IDS], hidden: [], locked: {},
+  alerts: {quiet_hours: {enabled: false, start: '22:00', end: '07:00'}, muted_sources: []}, ...over,
+});
+const answer = (over = {}) => ({layout: layout(over), catalog: catalog()});
 
 const item = (over = {}) => ({
   id: 'i1', key: 'connection:a', source: 'connections', severity: 'warning', message: 'Orders dropped its connection',
   at: AS_OF, seen: false, acknowledged: false, cleared_at: null, clear_message: null,
   action: {open: 'connection', id: 'a'}, ...over,
 });
-
-const tiles = (items = [item()], over = {}) => ({
-  session: {status: 'ok', as_of: AS_OF, reason: null, data: {name: 'D. Calford', session_seconds: 60}},
-  connections: {status: 'ok', as_of: AS_OF, reason: null, data: {
-    defined: 3, sessions_reported: true, connected: 1, dropped: 1, failed: 0, needs_verification: 0,
-    engines_in_use: 2, needs_attention: 1, items: []}},
-  attention: {status: 'ok', as_of: AS_OF, reason: null, data: {
-    items, summary: {open: items.filter((i) => !i.cleared_at && !i.acknowledged).length, unread: 1, worst: 'warning'}}},
-  running_now: {status: 'unavailable', as_of: AS_OF, data: {}, reason: 'No run source reports to the dashboard yet.'},
-  database_health: {status: 'unavailable', as_of: AS_OF, data: {}, reason: 'No monitoring collector is feeding it.'},
-  machines: {status: 'unavailable', as_of: AS_OF, data: {}, reason: 'The Health Reporter is not built yet.'},
-  my_work: {status: 'ok', as_of: AS_OF, reason: null, data: {recent: []}},
-  on_call: {status: 'unavailable', as_of: AS_OF, data: {}, reason: 'The Project Manager is not built yet.'},
-  incidents: {status: 'unavailable', as_of: AS_OF, data: {}, reason: 'The Project Manager is not built yet.'},
-  change_in_flight: {status: 'unavailable', as_of: AS_OF, data: {}, reason: 'No list of open plans reports yet.'},
-  quick_starts: {status: 'ok', as_of: AS_OF, reason: null, data: {actions: [
-    {id: 'new_query', title: 'New query', detail: 'In any connection'}]}},
-  organisation: {status: 'ok', as_of: AS_OF, reason: null, data: {registered: false, how: 'An administrator registers this Robin.'}},
-  ...over,
+const tile = (id, state, data, extra = {}) => ({
+  id, state, as_of: AS_OF, locked: false, refresh_seconds: 10, ...(data === undefined ? {} : {data}), ...extra,
 });
-const payload = (items, over) => ({as_of: AS_OF, tiles: tiles(items, over)});
+const attentionTile = (items = [item()], extra = {}) => tile('attention', 'ok', {
+  items, summary: {open: items.filter((i) => !i.cleared_at && !i.acknowledged).length, unread: 1, worst: 'warning'}}, extra);
+const waiting = (id, reason) => tile(id, 'unavailable', undefined, {reason});
+const viewOf = (tiles, over = {}) => ({
+  as_of: AS_OF, mode: 'open', poll_seconds: 10, tray: null, notifications: [], tiles, ...over});
+const fullView = (over = {}) => viewOf([
+  tile('session', 'ok', {name: 'D. Calford', session_seconds: 60}),
+  tile('connections', 'ok', {defined: 3, sessions_reported: true, connected: 1, dropped: 1, failed: 0,
+    needs_verification: 0, engines_in_use: 2, needs_attention: 1, items: []}),
+  attentionTile(),
+  waiting('machines', 'The Health Reporter is not built yet.'),
+  waiting('on_call', 'The Project Manager is not built yet.'),
+  tile('quick_starts', 'ok', {actions: [{id: 'new_query', title: 'New query', detail: 'In any connection'}]}),
+  tile('organisation', 'ok', {registered: false, how: 'An administrator registers this Robin.'}),
+], over);
 
-describe('the layout', () => {
-  it('is the standard dashboard until the user changes it, and completes what the server sends', () => {
-    expect(ids(defaultLayout(STANDARD_TILES))).toEqual(STANDARD_TILES.map((t) => t.id));
-    const completed = normaliseLayout(STANDARD_TILES, {order: ['my_work', 'gone'], hidden: ['machines', 'gone'],
-      locked: {connections: 'full', session: 'big', gone: 'full'}});
-    expect(ids(completed)[0]).toBe('my_work');
-    expect(ids(completed)).toHaveLength(STANDARD_TILES.length);
-    expect(ids(completed)).not.toContain('gone');
-    expect(completed.hidden).toEqual(['machines']);
-    expect(completed.locked).toEqual({connections: 'full'});
-  });
-
+describe('editing the layout draft', () => {
   it('moves, hides and sets the locked view of a tile, but cannot resize one', () => {
-    let layout = defaultLayout(STANDARD_TILES);
-    layout = moveTile(layout, 'my_work', -6);
-    expect(ids(layout)[0]).toBe('my_work');
-    expect(moveTile(layout, 'my_work', -1)).toBe(layout);                 // already first
-    layout = setHidden(layout, 'machines', true);
-    expect(orderedTiles(STANDARD_TILES, layout).map((t) => t.id)).not.toContain('machines');
-    expect(orderedTiles(STANDARD_TILES, layout, {includeHidden: true}).map((t) => t.id)).toContain('machines');
-    layout = setLockedView(layout, 'session', 'status');
-    expect(layout.locked.session).toBe('status');
-    expect(setLockedView(layout, 'session', null).locked).toEqual({});
-    expect(() => setLockedView(layout, 'session', 'big')).toThrow(/full, status or hidden/);
-    expect(Object.keys(layout)).toEqual(['order', 'hidden', 'locked', 'alerts']);   // no sizes
+    let draft = layout();
+    draft = moveTile(draft, 'my_work', -6);
+    expect(draft.order[0]).toBe('my_work');
+    expect(moveTile(draft, 'my_work', -1)).toBe(draft);                     // already first
+    draft = setHidden(draft, 'machines', true);
+    expect(draft.hidden).toEqual(['machines']);
+    expect(setHidden(draft, 'machines', false).hidden).toEqual([]);
+    draft = setLockedView(draft, 'session', 'status');
+    expect(draft.locked.session).toBe('status');
+    expect(setLockedView(draft, 'session', null).locked).toEqual({});
+    expect(() => setLockedView(draft, 'session', 'big')).toThrow(/full, status or hidden/);
+    expect(Object.keys(draft)).toEqual(['order', 'hidden', 'locked', 'alerts']);   // no sizes
   });
 
-  it('keeps quiet hours and muted sources', () => {
-    let layout = setQuietHours(defaultLayout(STANDARD_TILES), {enabled: true, start: '23:00'});
-    expect(layout.alerts.quiet_hours).toEqual({enabled: true, start: '23:00', end: '07:00'});
-    layout = setMuted(setMuted(layout, 'connections', true), 'connections', true);
-    expect(layout.alerts.muted_sources).toEqual(['connections']);
-    expect(setMuted(layout, 'connections', false).alerts.muted_sources).toEqual([]);
-  });
-});
-
-describe('what the tray and notifications say', () => {
-  const now = new Date(2026, 11, 4, 12, 0);
-  const plan = (over) => notificationPlan({items: [item()], mode: 'minimised', alerts: {}, now, ...over});
-
-  it('carries the worst open unacknowledged severity and the unread count', () => {
-    expect(trayStatus({open: 3, unread: 2, worst: 'critical'}).worst).toBe('critical');
-    expect(trayStatus({open: 3, unread: 2, worst: 'critical'}).unread).toBe(2);
-    expect(trayStatus({open: 0, unread: 0, worst: null})).toEqual({worst: null, unread: 0, tooltip: 'Robin'});
-    expect(trayStatus({open: 2, unread: 1, worst: 'warning'}, {view: 'status'}).tooltip).toBe('Robin: something needs attention');
-    expect(trayStatus({open: 2, unread: 1, worst: 'warning'}, {view: 'hidden'})).toEqual({worst: null, unread: 0, tooltip: 'Robin'});
-  });
-
-  it('notifies only while minimised or locked, once per item, for warning and critical', () => {
-    expect(plan({mode: 'open'}).notifications).toEqual([]);
-    expect(plan({mode: 'resting'}).notifications).toEqual([]);
-    const first = plan({});
-    expect(first.notifications).toEqual([{severity: 'warning', title: 'Robin', body: 'Orders dropped its connection'}]);
-    expect(plan({announced: first.announced}).notifications).toEqual([]);                  // never twice
-    expect(plan({items: [item({severity: 'info'})]}).notifications).toEqual([]);
-    expect(plan({items: [item({cleared_at: AS_OF})]}).notifications).toEqual([]);
-    expect(plan({items: [item({acknowledged: true})]}).notifications).toEqual([]);
-  });
-
-  it('keeps the wording to the locked view of the attention tile', () => {
-    expect(plan({mode: 'locked', view: 'full'}).notifications[0].body).toBe('Orders dropped its connection');
-    expect(plan({mode: 'locked', view: 'status'}).notifications[0].body).toBe('Something needs attention');
-    const hidden = plan({mode: 'locked', view: 'hidden'});
-    expect(hidden.notifications).toEqual([]);                                              // says nothing at all
-    expect(hidden.announced.has('i1')).toBe(true);
-    expect(plan({mode: 'minimised', view: 'hidden'}).notifications).toHaveLength(1);       // locked rules apply only locked
-  });
-
-  it('honours quiet hours (a critical item always notifies) and per-source mutes', () => {
-    const quiet = {quiet_hours: {enabled: true, start: '22:00', end: '07:00'}};
-    const night = new Date(2026, 11, 4, 23, 30);
-    expect(plan({alerts: quiet, now: night}).notifications).toEqual([]);
-    expect(plan({alerts: quiet, now: night, items: [item({severity: 'critical'})]}).notifications).toHaveLength(1);
-    expect(plan({alerts: quiet, now}).notifications).toHaveLength(1);                      // noon is not quiet
-    expect(plan({alerts: {muted_sources: ['connections']}}).notifications).toEqual([]);
-    expect(plan({alerts: {muted_sources: ['connections']}, items: [item({severity: 'critical'})]}).notifications)
-      .toEqual([]);                                                                        // a mute is a mute
-  });
-
-  it('wraps quiet hours past midnight and treats equal times as no quiet hours', () => {
-    const q = {enabled: true, start: '22:00', end: '07:00'};
-    expect([inQuietHours(q, new Date(2026, 11, 4, 23, 0)), inQuietHours(q, new Date(2026, 11, 4, 6, 59)),
-      inQuietHours(q, new Date(2026, 11, 4, 7, 0)), inQuietHours(q, new Date(2026, 11, 4, 12, 0))])
-      .toEqual([true, true, false, false]);
-    expect(inQuietHours({enabled: true, start: '08:00', end: '08:00'}, new Date(2026, 11, 4, 8, 0))).toBe(false);
-    expect(inQuietHours({enabled: false, start: '22:00', end: '07:00'}, new Date(2026, 11, 4, 23, 0))).toBe(false);
-    expect(inQuietHours({enabled: true, start: '09:00', end: '17:00'}, new Date(2026, 11, 4, 12, 0))).toBe(true);
-  });
-
-  it('turns a burst into one notification', () => {
-    const many = ['a', 'b', 'c', 'd'].map((id) => item({id, key: `k${id}`}));
-    const out = plan({items: many});
-    expect(out.notifications).toEqual([{severity: 'warning', title: 'Robin', body: '4 things need attention'}]);
-    expect(out.announced.size).toBe(4);
+  it('keeps quiet hours and muted sources, and tells an edited draft from the saved one', () => {
+    let draft = setQuietHours(layout(), {enabled: true, start: '23:00'});
+    expect(draft.alerts.quiet_hours).toEqual({enabled: true, start: '23:00', end: '07:00'});
+    draft = setMuted(setMuted(draft, 'connections', true), 'connections', true);
+    expect(draft.alerts.muted_sources).toEqual(['connections']);
+    expect(setMuted(draft, 'connections', false).alerts.muted_sources).toEqual([]);
+    expect(sameLayout(layout(), layout())).toBe(true);
+    expect(sameLayout(layout(), draft)).toBe(false);
   });
 });
 
-describe('the page with a layout and the attention feed', () => {
+describe('the page with the attention feed', () => {
   const Page = withTheme(UserDashboard);
 
-  it('draws the tiles in the user order and leaves out a hidden one', () => {
-    const layout = setHidden(moveTile(defaultLayout(STANDARD_TILES), 'organisation', -11), 'machines', true);
-    const {container} = render(<Page payload={payload()} layout={layout} />);
+  it('draws the tiles in the order of the view and nothing the host left out', () => {
+    const view = viewOf([
+      tile('organisation', 'ok', {registered: false, how: 'ask'}), waiting('running_now', 'No run source reports.')]);
+    const {container} = render(<Page view={view} />);
     const titles = Array.from(container.querySelectorAll('section')).map((s) => s.firstChild.textContent);
     expect(titles[0]).toMatch(/Organisation/);
+    expect(titles[1]).toMatch(/Running now/);
     expect(screen.queryByText('Machines and processes')).not.toBeInTheDocument();
-    expect(screen.getByText('Running now')).toBeInTheDocument();
   });
 
   it('lists the feed, keeps a cleared item with its clearing line, and acknowledges on request', () => {
     const onAcknowledge = jest.fn();
-    render(<Page payload={payload([
-      item(), item({id: 'i2', key: 'connection:b', cleared_at: AS_OF, clear_message: 'Billing is connected again'})])}
-    onAcknowledge={onAcknowledge} />);
-    const rows = screen.getAllByTestId ? document.querySelectorAll('[data-cdeadmin-qa-key="attention-item"]') : [];
+    const items = [item(), item({id: 'i2', key: 'connection:b', cleared_at: AS_OF, clear_message: 'Billing is connected again'})];
+    render(<Page view={viewOf([attentionTile(items)])} onAcknowledge={onAcknowledge} />);
+    const rows = document.querySelectorAll('[data-cdeadmin-qa-key="attention-item"]');
     expect(rows).toHaveLength(2);
     expect(rows[1].getAttribute('data-cleared')).toBe('true');
     expect(within(rows[1]).getByText('Billing is connected again')).toBeInTheDocument();
@@ -174,38 +111,43 @@ describe('the page with a layout and the attention feed', () => {
     expect(onAcknowledge).toHaveBeenCalledWith('i1');
   });
 
-  it('offers no acknowledge or open while resting, and shows only a count while locked', () => {
-    const {rerender} = render(<Page payload={payload()} mode="resting" />);
+  it('opens an item the host linked, and offers no acknowledge or open while resting', () => {
+    const onAction = jest.fn();
+    const {rerender} = render(<Page view={viewOf([attentionTile()])} onAction={onAction} />);
+    fireEvent.click(screen.getByText('Open'));
+    expect(onAction).toHaveBeenCalledWith('open_attention_item', expect.objectContaining({id: 'i1'}));
+    rerender(<Page view={viewOf([attentionTile()])} mode="resting" onAction={onAction} />);
     expect(screen.queryByText('Acknowledge')).not.toBeInTheDocument();
-    rerender(<Page payload={payload()} mode="locked" />);
+    expect(screen.queryByText('Open')).not.toBeInTheDocument();
+  });
+
+  it('draws the locked count the host reduced it to, without the message', () => {
+    const reduced = tile('attention', 'ok', {items: [], hidden: true, summary: {open: 1, unread: 1, worst: 'warning'}},
+      {locked: true});
+    render(<Page view={viewOf([reduced])} mode="locked" />);
     expect(screen.getByText('1 need attention')).toBeInTheDocument();
-    expect(screen.queryByText(/Orders dropped/)).not.toBeInTheDocument();                  // no name, no message
+    expect(screen.queryByText(/Orders dropped/)).not.toBeInTheDocument();
   });
 
   it('says why a tile has nothing, never zero, and shows the organisation empty state', () => {
-    render(<Page payload={payload()} />);
+    render(<Page view={fullView()} />);
     expect(screen.getByText(/The Health Reporter is not built yet/)).toBeInTheDocument();
     expect(screen.getByText('On call and due soon')).toBeInTheDocument();
     expect(screen.getByText('No master registered')).toBeInTheDocument();
     expect(screen.getByText('An administrator registers this Robin.')).toBeInTheDocument();
   });
 
-  it('applies the user locked view over a tile default', () => {
-    const layout = setLockedView(defaultLayout(STANDARD_TILES), 'quick_starts', 'full');
-    render(<Page payload={payload()} mode="locked" layout={layout} />);
-    expect(screen.getByText('New query')).toBeInTheDocument();                             // was hidden by default
-    expect(screen.queryByText('D. Calford')).not.toBeInTheDocument();
-  });
-
-  it('offers Customise only when open', () => {
+  it('offers Customise only when open and the host gave a layout to edit', () => {
     const onCustomise = jest.fn();
-    const {rerender} = render(<Page payload={payload()} onCustomise={onCustomise} />);
+    const {rerender} = render(<Page view={fullView()} onCustomise={onCustomise} />);
     fireEvent.click(screen.getByText('Customise'));
     expect(onCustomise).toHaveBeenCalled();
     ['resting', 'locked', 'minimised'].forEach((mode) => {
-      rerender(<Page payload={payload()} mode={mode} onCustomise={onCustomise} />);
+      rerender(<Page view={fullView()} mode={mode} onCustomise={onCustomise} />);
       expect(screen.queryByText('Customise')).not.toBeInTheDocument();
     });
+    rerender(<Page view={fullView()} />);
+    expect(screen.queryByText('Customise')).not.toBeInTheDocument();
   });
 });
 
@@ -214,7 +156,7 @@ describe('Customise', () => {
   const open = (props = {}) => {
     const handlers = {onSave: jest.fn(() => Promise.resolve()), onReset: jest.fn(() => Promise.resolve()), onClose: jest.fn()};
     const merged = {...handlers, ...props};
-    render(<Customise tiles={STANDARD_TILES} layout={null} {...merged} />);
+    render(<Customise catalog={catalog()} layout={layout()} {...merged} />);
     return merged;
   };
   const key = (name) => document.querySelector(`[data-cdeadmin-qa-key="${name}"]`);
@@ -236,7 +178,7 @@ describe('Customise', () => {
   });
 
   it('cancels without saving and resets to the standard dashboard', async () => {
-    const {onSave, onReset, onClose} = open({layout: setHidden(defaultLayout(STANDARD_TILES), 'session', true)});
+    const {onSave, onReset, onClose} = open({layout: layout({hidden: ['session']})});
     fireEvent.click(key('customise-show-my_work'));
     fireEvent.click(key('customise-cancel'));
     expect(onSave).not.toHaveBeenCalled();
@@ -253,9 +195,9 @@ describe('Customise', () => {
     expect(onSave).not.toHaveBeenCalled();
   });
 
-  it('lists a tile the user may not see as hidden: permission needed, and keeps it editable if they get it', () => {
-    const guarded = STANDARD_TILES.map((tile) => (tile.id === 'incidents' ? {...tile, permission: 'incidents.view'} : tile));
-    open({tiles: guarded, permissions: []});
+  it('lists a tile the host says the user may not see as hidden: permission needed', () => {
+    const guarded = catalog().map((c) => (c.id === 'incidents' ? {...c, permission: 'incidents.view', permitted: false} : c));
+    open({catalog: guarded});
     expect(within(key('customise-row-incidents')).getByText('hidden: permission needed')).toBeInTheDocument();
     expect(key('customise-show-incidents')).toBeDisabled();
   });
@@ -276,48 +218,41 @@ describe('Customise', () => {
 describe('the host', () => {
   const Host = withTheme(UserDashboardHost);
   const client = (over = {}) => ({
-    summary: jest.fn(() => Promise.resolve(payload())),
-    layout: jest.fn(() => Promise.resolve(defaultLayout(STANDARD_TILES))),
-    saveLayout: jest.fn((layout) => Promise.resolve(layout)),
-    resetLayout: jest.fn(() => Promise.resolve(defaultLayout(STANDARD_TILES))),
-    markSeen: jest.fn(() => Promise.resolve({})),
+    summary: jest.fn(() => Promise.resolve(fullView())),
+    layout: jest.fn(() => Promise.resolve(answer())),
+    saveLayout: jest.fn((saved) => Promise.resolve({layout: saved, catalog: catalog()})),
+    resetLayout: jest.fn(() => Promise.resolve(answer())),
     acknowledge: jest.fn(() => Promise.resolve({})),
     ...over,
   });
   const idle = {setIntervalFn: () => 0, clearIntervalFn: () => {}};
 
-  it('applies the stored layout, edits it through Customise, and saves it', async () => {
-    const api = client({layout: jest.fn(() => Promise.resolve(
-      moveTile(defaultLayout(STANDARD_TILES), 'quick_starts', -10)))});
-    const {container} = render(<Host client={api} {...idle} />);
+  it('edits the layout through Customise, saves it through the host, and asks again', async () => {
+    const api = client();
+    render(<Host client={api} {...idle} />);
     await screen.findByText('Needs attention');
-    await waitFor(() => expect(container.querySelector('section').firstChild.textContent).toMatch(/Start something/));
-    fireEvent.click(screen.getByText('Customise'));
+    fireEvent.click(await screen.findByText('Customise'));
     expect(screen.getByText('Customise dashboard')).toBeInTheDocument();
     fireEvent.click(document.querySelector('[data-cdeadmin-qa-key="customise-show-session"]'));
     fireEvent.click(document.querySelector('[data-cdeadmin-qa-key="customise-save"]'));
     await waitFor(() => expect(api.saveLayout).toHaveBeenCalled());
     expect(api.saveLayout.mock.calls[0][0].hidden).toEqual(['session']);
     await screen.findByText('User Dashboard');
-    expect(screen.queryByText('You')).not.toBeInTheDocument();
+    await waitFor(() => expect(api.summary.mock.calls.length).toBeGreaterThan(1));
   });
 
-  it('marks the feed seen when open, and acknowledges through the server then reloads', async () => {
+  it('does not offer Customise when the layout could not be read', async () => {
+    render(<Host client={client({layout: jest.fn(() => Promise.reject(new Error('down')))})} {...idle} />);
+    expect(await screen.findByText('Needs attention')).toBeInTheDocument();
+    expect(screen.queryByText('Customise')).not.toBeInTheDocument();
+  });
+
+  it('acknowledges through the host then asks again', async () => {
     const api = client();
     render(<Host client={api} {...idle} />);
-    await waitFor(() => expect(api.markSeen).toHaveBeenCalled());
     fireEvent.click(await screen.findByText('Acknowledge'));
     await waitFor(() => expect(api.acknowledge).toHaveBeenCalledWith('i1'));
     await waitFor(() => expect(api.summary.mock.calls.length).toBeGreaterThan(1));
-  });
-
-  it('does not mark the feed seen while locked or minimised', async () => {
-    const api = client();
-    const {rerender} = render(<Host client={api} mode="locked" {...idle} />);
-    await waitFor(() => expect(api.summary).toHaveBeenCalled());
-    rerender(<Host client={api} mode="minimised" {...idle} />);
-    await waitFor(() => expect(api.summary.mock.calls.length).toBeGreaterThan(1));
-    expect(api.markSeen).not.toHaveBeenCalled();
   });
 
   it('closes Customise when the dashboard leaves the open mode', async () => {
@@ -329,43 +264,44 @@ describe('the host', () => {
     await waitFor(() => expect(screen.queryByText('Customise dashboard')).not.toBeInTheDocument());
   });
 
-  it('keeps the standard dashboard when the layout cannot be read', async () => {
-    render(<Host client={client({layout: jest.fn(() => Promise.reject(new Error('down')))})} {...idle} />);
-    expect(await screen.findByText('Needs attention')).toBeInTheDocument();
-  });
-
   describe('the desktop shell', () => {
     const desktop = () => ({setStatus: jest.fn(), notify: jest.fn()});
-    const answers = (first, second) => {
-      const queue = [first, second];
-      return client({summary: jest.fn(() => Promise.resolve(queue.length > 1 ? queue.shift() : queue[0]))});
-    };
-    const reload = async (api, ticks) => {
-      for (let i = 0; i < ticks; i += 1) {
-        await act(async () => { await api.summary(); });
-      }
-    };
+    const tray = {worst: 'warning', unread: 2, tooltip: 'Robin: 2 need attention'};
 
-    it('sets the tray in every mode and does not announce what was already there at start', async () => {
+    it('hands the shell the tray and notifications exactly as the host decided them, and asks for notifications', async () => {
       const bridge = desktop();
-      render(<Host client={client()} mode="minimised" bridge={bridge} {...idle} />);
-      await waitFor(() => expect(bridge.setStatus).toHaveBeenCalled());
-      expect(bridge.setStatus.mock.calls[0][0]).toMatchObject({worst: 'warning', unread: 1});
-      expect(bridge.notify).not.toHaveBeenCalled();
+      const api = client({summary: jest.fn(() => Promise.resolve(fullView({
+        tray, notifications: [{severity: 'warning', title: 'Robin', body: 'Orders dropped its connection'}]})))});
+      render(<Host client={api} mode="minimised" bridge={bridge} {...idle} />);
+      await waitFor(() => expect(bridge.setStatus).toHaveBeenCalledWith(tray));
+      expect(bridge.notify).toHaveBeenCalledWith({severity: 'warning', title: 'Robin', body: 'Orders dropped its connection'});
+      expect(api.summary).toHaveBeenCalledWith('minimised', expect.objectContaining({notify: true}));
     });
 
-    it('notifies about an item that arrives while minimised, once', async () => {
+    it('sends nothing without a tray from the host, and does not ask for notifications without a shell', async () => {
       const bridge = desktop();
-      const api = answers(payload([]), payload([item()]));
+      const api = client();
+      const {unmount} = render(<Host client={api} bridge={bridge} {...idle} />);
+      await screen.findByText('Needs attention');
+      expect(bridge.setStatus).not.toHaveBeenCalled();
+      expect(bridge.notify).not.toHaveBeenCalled();
+      unmount();
+      const plain = client();
+      render(<Host client={plain} {...idle} />);
+      await screen.findByText('Needs attention');
+      expect(plain.summary).toHaveBeenCalledWith('open', expect.objectContaining({notify: false}));
+    });
+
+    it('does not decide anything itself: a later view with no notifications sends none', async () => {
+      const bridge = desktop();
+      const queue = [fullView({tray, notifications: [{severity: 'warning', title: 'Robin', body: 'x'}]}), fullView({tray})];
+      const api = client({summary: jest.fn(() => Promise.resolve(queue.length > 1 ? queue.shift() : queue[0]))});
       let tick = () => {};
       render(<Host client={api} mode="minimised" bridge={bridge}
         setIntervalFn={(fn) => { tick = fn; return 1; }} clearIntervalFn={() => {}} />);
-      await waitFor(() => expect(bridge.setStatus).toHaveBeenCalled());
-      await act(async () => { tick(); });
       await waitFor(() => expect(bridge.notify).toHaveBeenCalledTimes(1));
-      expect(bridge.notify.mock.calls[0][0]).toMatchObject({severity: 'warning', body: 'Orders dropped its connection'});
       await act(async () => { tick(); });
-      await reload(api, 1);
+      await waitFor(() => expect(bridge.setStatus).toHaveBeenCalledTimes(2));
       expect(bridge.notify).toHaveBeenCalledTimes(1);
     });
   });

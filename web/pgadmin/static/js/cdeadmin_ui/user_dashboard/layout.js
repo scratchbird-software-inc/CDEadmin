@@ -7,50 +7,13 @@
 //
 //////////////////////////////////////////////////////////////
 
-// The user's own layout of the dashboard (docs/USER_DASHBOARD.md sections 5 and 10):
-// tile order, which tiles are hidden, and what each shows while locked. It carries no
-// data and no sizes (decision 11: tiles cannot be resized in 0.4). These are pure
-// functions; the server validates and keeps the layout.
+// Editing the user's own layout of the dashboard in the Customise view (docs/USER_DASHBOARD.md
+// sections 5 and 10): move a tile, show or hide it, set what it shows while locked, set quiet hours
+// and mutes. These only change the draft the person is editing. The host validates and keeps the
+// layout, completes it, orders the tiles, applies the hidden ones and the locked views
+// (web/pgadmin/cdeadmin/user_dashboard/layout.py, view.py).
 
 import {LOCKED_VIEWS} from './tileContract';
-
-export const DEFAULT_ALERTS = Object.freeze({
-  quiet_hours: {enabled: false, start: '22:00', end: '07:00'},
-  muted_sources: [],
-});
-
-export function defaultLayout(tiles) {
-  return {
-    order: tiles.map((tile) => tile.id), hidden: [], locked: {},
-    alerts: {quiet_hours: {...DEFAULT_ALERTS.quiet_hours}, muted_sources: []},
-  };
-}
-
-// A layout from the server, completed against the tiles this build knows: a tile it
-// does not mention goes to the end in its default place, and one it no longer has is
-// dropped.
-export function normaliseLayout(tiles, raw) {
-  const known = tiles.map((tile) => tile.id);
-  const base = defaultLayout(tiles);
-  const order = (raw?.order || []).filter((id) => known.includes(id));
-  return {
-    order: [...order, ...known.filter((id) => !order.includes(id))],
-    hidden: (raw?.hidden || []).filter((id) => known.includes(id)),
-    locked: Object.fromEntries(Object.entries(raw?.locked || {})
-      .filter(([id, view]) => known.includes(id) && LOCKED_VIEWS.includes(view))),
-    alerts: {
-      quiet_hours: {...base.alerts.quiet_hours, ...(raw?.alerts?.quiet_hours || {})},
-      muted_sources: [...(raw?.alerts?.muted_sources || [])],
-    },
-  };
-}
-
-// The tiles in the user's order, with the hidden ones left out unless asked for.
-export function orderedTiles(tiles, layout, {includeHidden = false} = {}) {
-  const byId = Object.fromEntries(tiles.map((tile) => [tile.id, tile]));
-  return layout.order.map((id) => byId[id]).filter(Boolean)
-    .filter((tile) => includeHidden || !layout.hidden.includes(tile.id));
-}
 
 export function moveTile(layout, id, delta) {
   const from = layout.order.indexOf(id);

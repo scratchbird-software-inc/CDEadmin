@@ -57,3 +57,5 @@ Attention feed and the tray (F1); the check engine and state engine (F8); the He
 ## How to work through it
 
 Take the items in order. Each one ends with a check that shows it works (a test, a generated file or a document the owner reads), and a commit. Items in Tier 1 that need an answer are asked in batches of four, as in the screen reviews. Move an item to a lower tier if opening it shows it is harder than estimated, and say so.
+
+**Done outside the numbered list (4 December 2026):** the user dashboard's decision logic moved from JavaScript to the host (`docs/USER_DASHBOARD.md` section 10d; `docs/ENGINEERING_CONSTRAINTS.md` EC-3).

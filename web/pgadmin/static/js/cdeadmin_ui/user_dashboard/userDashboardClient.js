@@ -19,11 +19,18 @@ export class UserDashboardClient {
     this.api = api;
   }
 
-  async summary() {
-    const response = await this.api.get(SUMMARY);
+  // The dashboard as the host decided to show it in `mode`: ordered tiles, tray, notifications. `notify`
+  // says a desktop shell is there to show notifications; the browser's offset from UTC (minutes) lets the
+  // host read quiet hours in the user's local time.
+  async summary(mode = 'open', {notify = false, tzOffset = null} = {}) {
+    const params = {mode};
+    if (notify) params.notify = 1;
+    if (Number.isInteger(tzOffset)) params.tz_offset = tzOffset;
+    const response = await this.api.get(SUMMARY, {params});
     return response?.data?.data || null;
   }
 
+  // {layout, catalog}: the user's layout, completed, and the tiles that exist.
   async layout() {
     const response = await this.api.get(LAYOUT);
     return response?.data?.data || null;
@@ -36,11 +43,6 @@ export class UserDashboardClient {
 
   async resetLayout() {
     const response = await this.api.delete(LAYOUT);
-    return response?.data?.data || null;
-  }
-
-  async markSeen(ids = null) {
-    const response = await this.api.post(`${ATTENTION}/seen`, ids ? {ids} : {});
     return response?.data?.data || null;
   }
 

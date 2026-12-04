@@ -91,6 +91,34 @@ def _feed(app):
     return feed
 
 
+def _state(app):
+    """What the dashboard remembers between requests, in this process: the last good answer of each tile and the
+    attention items each desktop has been told about."""
+    from .alerts import AnnouncedItems
+    from .view import LastGood
+    state = getattr(app, '_cdeadmin_dashboard_state', None)
+    if state is None:
+        state = {'last_good': LastGood(), 'announced': AnnouncedItems()}
+        app._cdeadmin_dashboard_state = state
+    return state
+
+
+def _local_now(tz_offset):
+    """The user's local time: the browser's offset from UTC in minutes (``Date.getTimezoneOffset``), else this host's."""
+    from datetime import datetime, timedelta, timezone
+    if tz_offset is None:
+        return datetime.now()
+    return (datetime.now(timezone.utc) - timedelta(minutes=tz_offset)).replace(tzinfo=None)
+
+
+def _layout_answer(layout):
+    from .tiles import CATALOG
+    # ``permitted`` is the host's answer; a tile the user may not see is listed as "hidden: permission needed" (decision 12).
+    return {'layout': layout, 'catalog': [
+        {'id': tile['id'], 'locked': tile['locked'], 'permission': tile['permission'], 'permitted': not tile['permission']}
+        for tile in CATALOG]}
+
+
 def init_app(app) -> None:
     """Register the blueprint (idempotent)."""
     from flask import Blueprint, jsonify
@@ -125,6 +153,8 @@ def init_app(app) -> None:
     @api.route('/cdeadmin/user_dashboard/summary', methods=['GET'])
     @pga_login_required
     def summary():
+        from flask import request
+        from .tiles import MODES
         from pgadmin.cdeadmin.connection_state.runtime import (
             apply_pending, service,
         )
@@ -143,9 +173,28 @@ def init_app(app) -> None:
             'last_sign_in': getattr(current_user, 'last_login_at', None),
             'signed_in_at': getattr(current_user, 'current_login_at', None),
         }
-        return jsonify(success=1, data=build_summary(
+        mode = request.args.get('mode', 'open')
+        if mode not in MODES:
+            return jsonify(success=0, errormsg='The mode is open, resting, locked or minimised'), 400
+        try:
+            tz_offset = int(request.args['tz_offset']) if 'tz_offset' in request.args else None
+        except ValueError:
+            return jsonify(success=0, errormsg='tz_offset is whole minutes'), 400
+        from .layout import get_layout
+        from .view import build_view
+        summary = build_summary(
             user=user, user_id=user_id, connection_state=states,
-            recent_work=lambda: my_work(user_id), attention_feed=_feed(app)))
+            recent_work=lambda: my_work(user_id), attention_feed=_feed(app))
+        state = _state(app)
+        answer = build_view(
+            summary, mode=mode, layout=get_layout(_shell_store(app), user_id), user_id=user_id,
+            last_good=state['last_good'], announced=state['announced'], now=_local_now(tz_offset),
+            notify=request.args.get('notify') in ('1', 'true'))
+        # Seeing the feed marks it seen (not acknowledged, and nothing is removed): only when the user is looking at it,
+        # that is the open mode with the Needs attention tile in their dashboard.
+        if mode == 'open' and any(tile['id'] == 'attention' and tile['state'] in ('ok', 'stale') for tile in answer['tiles']):
+            _feed(app).mark_seen(user_id)
+        return jsonify(success=1, data=answer)
 
     @api.route('/cdeadmin/connections/<int:server_id>/favourite',
                methods=['PUT'])
@@ -180,7 +229,7 @@ def init_app(app) -> None:
     @pga_login_required
     def get_layout_route():
         from .layout import get_layout
-        return jsonify(success=1, data=get_layout(_shell_store(app), current_user.id))
+        return jsonify(success=1, data=_layout_answer(get_layout(_shell_store(app), current_user.id)))
 
     @api.route('/cdeadmin/user_dashboard/layout', methods=['PUT'])
     @pga_login_required
@@ -191,13 +240,13 @@ def init_app(app) -> None:
             layout = put_layout(_shell_store(app), current_user.id, request.get_json(silent=True))
         except LayoutError as error:
             return jsonify(success=0, errormsg=str(error)), 400
-        return jsonify(success=1, data=layout)
+        return jsonify(success=1, data=_layout_answer(layout))
 
     @api.route('/cdeadmin/user_dashboard/layout', methods=['DELETE'])
     @pga_login_required
     def reset_layout_route():
         from .layout import reset_layout
-        return jsonify(success=1, data=reset_layout(_shell_store(app), current_user.id))
+        return jsonify(success=1, data=_layout_answer(reset_layout(_shell_store(app), current_user.id)))
 
     @api.route('/cdeadmin/user_dashboard/attention', methods=['GET'])
     @pga_login_required
