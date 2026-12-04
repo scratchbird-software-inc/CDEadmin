@@ -64,10 +64,15 @@ GIT_SYNC_STATES = (
     'conflict',
 )
 
-MAX_BLOB_BYTES = 16 * 1024 * 1024  # 16 MiB (Owner decision A4)
+MAX_BLOB_BYTES = 16 * 1024 * 1024  # 16 MiB (Owner decision A4): screenshots
+
+#: Attachments (docs/ATTACHMENTS.md AT-D5, AT-D8) have their own limit in the
+#: same table; the table's own check is the larger of the two and each use
+#: applies its own limit in code.  50 MiB, in the same unit as the cap above.
+MAX_ATTACHMENT_BYTES = 50 * 1024 * 1024
 
 #: Schema version recorded in ``store_meta``; bump with each added step.
-SCHEMA_VERSION = 4
+SCHEMA_VERSION = 5
 
 #: Page size for new files.  Compound unique keys over UTF-8 text need the
 #: larger index key limit this gives (4 KiB instead of 2 KiB).
@@ -240,9 +245,10 @@ TABLES: tuple[tuple[str, str], ...] = (
         sha256      VARCHAR(64) NOT NULL PRIMARY KEY,
         media_type  VARCHAR(200) NOT NULL,
         bytes       BLOB SUB_TYPE BINARY NOT NULL,
-        size        INTEGER NOT NULL
-                    CHECK (size >= 0 AND size <= {MAX_BLOB_BYTES}),
-        created_at  VARCHAR(40) NOT NULL
+        size        INTEGER NOT NULL,
+        created_at  VARCHAR(40) NOT NULL,
+        CONSTRAINT ck_asset_blob_size
+            CHECK (size >= 0 AND size <= {MAX_ATTACHMENT_BYTES})
     )"""),
     ('design_asset', """
     CREATE TABLE design_asset (
@@ -357,6 +363,47 @@ TABLES: tuple[tuple[str, str], ...] = (
         last_used_at        VARCHAR(40),
         revoked_at          VARCHAR(40)
     )"""),
+    # -- Attachments (schema version 5; docs/ATTACHMENTS.md) ---------------
+    ('attachment', f"""
+    CREATE TABLE attachment (
+        id              VARCHAR(36) NOT NULL PRIMARY KEY,
+        owner_kind      VARCHAR(60) NOT NULL,
+        owner_id        VARCHAR(200) NOT NULL,
+        kind            VARCHAR(10) NOT NULL
+                        CHECK (kind IN ('image', 'document', 'file', 'link')),
+        title           VARCHAR(300) NOT NULL,
+        note            VARCHAR(2000) DEFAULT '' NOT NULL,
+        file_name       VARCHAR(300),
+        media_type      VARCHAR(200),
+        sha256          VARCHAR(64) REFERENCES asset_blob(sha256),
+        size            INTEGER,
+        url             VARCHAR(2000),
+        link_state      VARCHAR(20) DEFAULT 'not_checked' NOT NULL
+                        CHECK (link_state IN ('not_checked', 'reachable',
+                                              'moved', 'not_found')),
+        link_checked_at VARCHAR(40),
+        taken_at        VARCHAR(40),
+        is_sensitive    SMALLINT DEFAULT 0 NOT NULL,
+        added_by        INTEGER NOT NULL,
+        added_at        VARCHAR(40) NOT NULL,
+        replaces_id     VARCHAR(36) REFERENCES attachment(id),
+        removed_at      VARCHAR(40),
+        removed_by      INTEGER,
+        CONSTRAINT ck_attachment_shape CHECK (
+            (kind = 'link' AND url IS NOT NULL AND sha256 IS NULL)
+            OR (kind <> 'link' AND sha256 IS NOT NULL AND url IS NULL))
+    )"""),
+    ('attachment_event', """
+    CREATE TABLE attachment_event (
+        id            VARCHAR(36) NOT NULL PRIMARY KEY,
+        attachment_id VARCHAR(36) NOT NULL REFERENCES attachment(id),
+        action        VARCHAR(20) NOT NULL
+                      CHECK (action IN ('added', 'replaced', 'removed',
+                                        'marked_sensitive', 'unmarked_sensitive',
+                                        'link_checked')),
+        occurred_at   VARCHAR(40) NOT NULL,
+        by_user_id    INTEGER NOT NULL
+    )"""),
 )
 
 #: Secondary indexes, created with their tables' first appearance.
@@ -370,6 +417,9 @@ INDEXES: tuple[tuple[str, str], ...] = (
     ('idx_libitem_project', 'CREATE INDEX idx_libitem_project ON library_item(project_id, trashed_at)'),
     ('idx_bi_effect_design', 'CREATE INDEX idx_bi_effect_design ON bi_outward_effect(design_id, effect_kind)'),
     ('idx_bi_token_design', 'CREATE INDEX idx_bi_token_design ON bi_device_token_registry(design_id, publication_id)'),
+    ('idx_attachment_owner', 'CREATE INDEX idx_attachment_owner ON attachment(owner_kind, owner_id, removed_at)'),
+    ('idx_attachment_sha', 'CREATE INDEX idx_attachment_sha ON attachment(sha256)'),
+    ('idx_attachment_event', 'CREATE INDEX idx_attachment_event ON attachment_event(attachment_id, occurred_at)'),
     ('idx_libtag_item', 'CREATE INDEX idx_libtag_item ON library_item_tag(tag_id)'),
 )
 
@@ -410,6 +460,30 @@ def _existing(connection, query: str) -> set[str]:
     }
 
 
+def _relax_blob_check(connection) -> None:
+    """Raise an older store's blob size check to the attachment ceiling.
+
+    Stores created before schema version 5 carry an unnamed check of 16 MiB on
+    ``asset_blob``.  It is replaced by the named check that allows attachments;
+    screenshots keep their own 16 MiB limit in code.  Safe to run every open.
+    """
+    rows = connection.execute(
+        "SELECT TRIM(RDB$CONSTRAINT_NAME) FROM RDB$RELATION_CONSTRAINTS "
+        "WHERE TRIM(RDB$RELATION_NAME) = 'ASSET_BLOB' "
+        "AND RDB$CONSTRAINT_TYPE = 'CHECK'"
+    ).fetchall()
+    names = {str(row[0]).strip().upper() for row in rows}
+    if 'CK_ASSET_BLOB_SIZE' in names:
+        return
+    for name in sorted(names):
+        connection.execute(f'ALTER TABLE asset_blob DROP CONSTRAINT {name}')
+    connection.execute(
+        'ALTER TABLE asset_blob ADD CONSTRAINT ck_asset_blob_size '
+        f'CHECK (size >= 0 AND size <= {MAX_ATTACHMENT_BYTES})'
+    )
+    connection.commit()
+
+
 def apply_schema(connection) -> list[str]:
     """Create whatever the store needs and is missing; return what was added.
 
@@ -426,6 +500,7 @@ def apply_schema(connection) -> list[str]:
             connection.execute(ddl)
             created.append(name)
     connection.commit()  # new objects are visible to later statements only after this
+    _relax_blob_check(connection)
     indexes = _existing(
         connection, 'SELECT RDB$INDEX_NAME FROM RDB$INDICES'
     )

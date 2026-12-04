@@ -67,6 +67,7 @@ from .ddn_elements import (
     sha256_text,
     workspace_to_ddn_text,
 )
+from .attachments import AttachmentRefused, AttachmentService
 from .identifiers import deterministic_uuid7, is_uuid7, uuid7
 from .library import LibraryService
 from .result_store import ResultStore
@@ -74,6 +75,7 @@ from .schema import (
     BINDING_STATES,
     DESIGN_KINDS,
     GIT_SYNC_STATES,
+    MAX_ATTACHMENT_BYTES,
     MAX_BLOB_BYTES,
     SAVE_POINT_STATUSES,
     TARGET_KINDS,
@@ -157,6 +159,8 @@ __all__ = (
     'CUBE_MODULE',
     'CUBE_PROFILE',
     'CUBE_VIEWS',
+    'AttachmentRefused',
+    'AttachmentService',
     'CubeDesignSync',
     'DEFAULT_LOGICAL_TYPE_MAPS',
     'DESIGN_KINDS',
@@ -167,6 +171,7 @@ __all__ = (
     'GLOBAL_TILE_CACHE',
     'LOGICAL_BINDING_KINDS',
     'LOGICAL_TYPES',
+    'MAX_ATTACHMENT_BYTES',
     'MAX_BLOB_BYTES',
     'METRIC_PANEL_SNAPSHOT_MODES',
     'NAVIGATION_ACTIONS',

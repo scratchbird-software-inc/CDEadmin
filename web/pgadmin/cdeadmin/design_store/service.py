@@ -1510,17 +1510,25 @@ class DesignStore:
     # Binary attachments: asset_blob and design_asset (A4: 16 MiB cap)
     # ------------------------------------------------------------------
 
-    def put_blob(self, media_type: str, data: bytes) -> dict[str, Any]:
-        """Store a binary attachment in asset_blob (<= 16 MiB, SHA-256 key)."""
+    def put_blob(
+        self, media_type: str, data: bytes, *, limit: int = MAX_BLOB_BYTES
+    ) -> dict[str, Any]:
+        """Store a binary in asset_blob (SHA-256 key).
+
+        ``limit`` is the largest size this use allows: screenshots keep the
+        16 MiB cap; attachments pass their own limit (docs/ATTACHMENTS.md AT-D8).
+        The table itself allows the larger of the two.
+        """
         if not isinstance(media_type, str) or not media_type.strip():
             raise DesignStoreError('media_type is required')
         if not isinstance(data, (bytes, bytearray, memoryview)):
             raise DesignStoreError('blob payload must be bytes')
         raw = bytes(data)
         size = len(raw)
-        if size > MAX_BLOB_BYTES:
+        if size > limit:
             raise DesignStoreError(
-                f'Blob size {size} exceeds the 16 MiB cap ({MAX_BLOB_BYTES})'
+                f'Blob size {size} exceeds the {limit // (1024 * 1024)} MiB '
+                f'cap ({limit})'
             )
         digest = hashlib.sha256(raw).hexdigest()
         now = _utc_now()

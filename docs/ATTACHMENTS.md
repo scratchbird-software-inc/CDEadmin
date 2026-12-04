@@ -13,7 +13,7 @@ Owner, 3 December 2026: photos should attach to items ("many times a photo has b
 | AT-D1 | **One attachment capability for all modules**, with one set of rules, one viewer and one place to manage attachments. A module declares which of its items accept attachments; it does not build its own. |
 | AT-D2 | **Three kinds:** an **image** (photo, screenshot, diagram), a **document** (PDF, Word, spreadsheet, text, Markdown and similar) and a **link** (a web address with a title and a note, for example a vendor drivers page). |
 | AT-D3 | **Attachments are never executed and never leave Robin automatically.** Opening one is the person's action; sending one anywhere (e-mail, notification, export, report) is a separate, chosen step. Outward effects stay off by default. |
-| AT-D5 | **Limit: 50 MB per attachment** (owner, 2026-12-03). |
+| AT-D5 | **Limit: 50 MB per attachment** (owner, 2026-12-03). Built as **50 MiB** (52,428,800 bytes), the same unit as the 16 MiB screenshot cap. |
 | AT-D6 | **Stored in the existing content-addressed blob table** of the design store (`asset_blob` in `designs.fdb`, SHA-256), not in a separate attachment store (owner, 2026-12-03). |
 | AT-D8 | **Attachments are different from screenshots** (owner, 2026-12-03): the 16 MiB blob cap in `AGENTS.md` (2026-11-10) stays for screen-mesh screenshots; attachments carry their own **50 MB** limit in the same table. The two limits do not affect each other. |
 | AT-D7 | **Attachments are not kept in Git** (owner, 2026-12-03). There is no per-project option to include them. |
@@ -77,3 +77,23 @@ A database host `db-host-3` carries: a photo of the rack front, a photo of the c
 8. **Link checking:** only on request (proposed), or an optional scheduled check?
 9. **Scanning:** whether a malware-scan hook is offered for attached files.
 10. **Remote use:** attaching a photo from a phone while someone is at the rack (through the dashboard server or a mobile view) is wanted but not designed.
+
+## 6. What is built (3 December 2026)
+
+**The backend** (`web/pgadmin/cdeadmin/design_store/attachments.py`, schema version 5; tests in `tools/tests/test_attachments.py`):
+
+* **Kinds** image, document, file and link (AT-02); the kind comes from what the bytes are, not the file name, so a program renamed to `.png` is not shown as a picture.
+* **Limit** 50 MiB per file (AT-D5). The design store's blob table keeps one table-level ceiling of 50 MiB; screenshots still stop at 16 MiB in code (AT-D8). A store made before this change is upgraded when it is opened (the old 16 MiB check is replaced) and keeps its data. The limit can be lowered by an administrator, never raised; an optional total per item.
+* **Deny list** (AT-06): program and script extensions, and programs recognised by their bytes (Windows, Linux, macOS, scripts, shortcuts). The list is a parameter so an administrator can change it; the bytes check stays.
+* **Links** (AT-05): http and https only; stored, never fetched. The state is *not checked* until a person asks; the service records the result of a check but does not make the request.
+* **Same file twice** is stored once (AT-D6). **Replace** keeps the earlier version; **remove** keeps the record with who and when (AT-07). Every change is an event (`attachment_event`) for the activity journal.
+* **Sensitive** attachments are left out of a list and refused on read unless the caller says it may see them (AT-10). The caller makes the permission check (AT-11); the service takes the answer and defaults to the safe one.
+* An item is named by an **owner kind** (module and item, for example `hr.host`, `pm.asset`) and an **owner id**; any module can attach to its own items without changes here.
+
+**Not built yet** (each needs the interface or another foundation):
+
+* The routes, the Attachments tab and card, drag-and-drop, paste, and the viewers (AT-01, AT-03, AT-04).
+* The permission keys (`attachment.attach`, `attachment.remove`, `attachment.sensitive.view`, `docs/PERMISSION_REGISTER.md`) and the administrator setting for the deny list (open decision 6).
+* The "Check link" request itself (an outward action under the register, OE-27).
+* Removing location data from a photo (AT-03, proposed), full-text search (AT-12), the "where used" view (AT-14), including attachments in an item's export (AT-D4), and a way to delete file bytes that no attachment refers to any more.
+* Journal integration (F4): the events are stored; nothing reads them yet.
