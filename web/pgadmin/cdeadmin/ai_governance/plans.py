@@ -403,6 +403,8 @@ class PlanLifecycle:
     def authority(self, operation, context, **detail) -> dict[str, Any]:
         """The ``planValidation`` authority: the operation is exactly a current step of the host's plan."""
         try:
+            if operation.get('plan') is None and operation.get('riskClass') in ('R0', 'R1'):
+                return {'allowed': True, 'reason': '', 'evidenceRef': 'ai-plan:bounded-direct'}   # a bounded direct read
             stored = context.get('storedPlan')
             reference = operation.get('plan')
             if not stored or not isinstance(reference, dict) or reference.get('planId') != stored['planId']:
@@ -425,7 +427,9 @@ class PlanLifecycle:
             return {'allowed': False, 'reason': str(error), 'evidenceRef': None}
 
     # -- runs ------------------------------------------------------------------------------------------------------------
-    def start_run(self, plan, *, approval_policy, user, context=None) -> dict[str, Any]:
+    def start_run(self, plan, *, approval_policy, user, context=None, continue_while_locked=False) -> dict[str, Any]:
+        if not isinstance(continue_while_locked, bool):
+            raise GovernanceError('continueWhileLocked must be boolean.')
         plan = validate_plan(plan)
         with self._lock:
             lifecycle = self.execution_snapshot(plan, approval_policy=approval_policy, user=user, context=context)
@@ -433,11 +437,13 @@ class PlanLifecycle:
             run_id, actor = uuid7(), str(user['id'])
             self._store.append('plan.run', actor, subject_id=plan['planId'], ref_id=run_id,
                                payload={'state': 'started', 'planKey': self.key(plan), 'owner': actor,
+                                        'continueWhileLocked': continue_while_locked,
                                         'startedAt': _stamp(self._clock()),
                                         'order': ordered_plan_step_ids(plan)})
             self._record(plan, 'plan.status', 'running', actor, runId=run_id)
             return {'schema': 'cdeadmin.ai-run-ref.v1', 'runId': run_id, 'planId': plan['planId'],
-                    'planRevision': plan['revision'], 'state': 'running', 'lifecycle': self.view(plan)}
+                    'planRevision': plan['revision'], 'state': 'running',
+                    'continueWhileLocked': continue_while_locked, 'lifecycle': self.view(plan)}
 
     def _run(self, run_id: str) -> dict[str, Any]:
         events = self._store.by_ref('plan.run', str(run_id))

@@ -138,6 +138,13 @@ class DecisionLedger:
                 'checks': checks, 'expires': now + ttl_seconds,
             }
 
+    def clear(self) -> int:
+        """Void every decision held (an emergency stop or a forced reauthorization)."""
+        with self._lock:
+            count = len(self._held)
+            self._held.clear()
+            return count
+
     def take(self, decision_id, user_id, command_id, arguments):
         """Consume the decision, or say why it cannot be used. A decision is used at most once."""
         with self._lock:

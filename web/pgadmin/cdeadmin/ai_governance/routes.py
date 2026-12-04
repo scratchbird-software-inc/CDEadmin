@@ -13,7 +13,9 @@
 from __future__ import annotations
 
 from .approvals import ApprovalFailure, ApprovalService
-from .authorization import AIAuthorization, Authorities
+from .authorities import small_authorities
+from .authorization import AIAuthorization, Authorities, DecisionLedger
+from .emergency import EmergencyControl, RunRegistry
 from .common import GovernanceError
 from .events import EventStore, StoredDecisionLog
 from .plans import PlanLifecycle
@@ -23,6 +25,9 @@ EXTENSION_KEY = 'cdeadmin_ai_authorization'
 EVENTS_KEY = 'cdeadmin_ai_events'
 APPROVALS_KEY = 'cdeadmin_ai_approvals'
 PLANS_KEY = 'cdeadmin_ai_plans'
+EMERGENCY_KEY = 'cdeadmin_ai_emergency'
+REGISTRY_KEY = 'cdeadmin_ai_runs'
+LEDGER_KEY = 'cdeadmin_ai_ledger'
 ADMIN_PERMISSION = 'ai.admin'
 
 
@@ -46,6 +51,27 @@ def plans_for(app) -> PlanLifecycle:
     return app.extensions[PLANS_KEY]
 
 
+def registry_for(app) -> RunRegistry:
+    """The runs in progress in this process."""
+    if REGISTRY_KEY not in app.extensions:
+        app.extensions[REGISTRY_KEY] = RunRegistry()
+    return app.extensions[REGISTRY_KEY]
+
+
+def ledger_for(app) -> DecisionLedger:
+    if LEDGER_KEY not in app.extensions:
+        app.extensions[LEDGER_KEY] = DecisionLedger()
+    return app.extensions[LEDGER_KEY]
+
+
+def emergency_for(app) -> EmergencyControl:
+    """The emergency record. Voiding held decisions on a forced reauthorization is wired here."""
+    if EMERGENCY_KEY not in app.extensions:
+        app.extensions[EMERGENCY_KEY] = EmergencyControl(
+            events_for(app), approvals_for(app), registry_for(app), on_reauthorize=ledger_for(app).clear)
+    return app.extensions[EMERGENCY_KEY]
+
+
 def authorization_for(app) -> AIAuthorization:
     """The one authorization authority of the process (it holds the single-use decisions).
 
@@ -53,8 +79,9 @@ def authorization_for(app) -> AIAuthorization:
     existing = app.extensions.get(EXTENSION_KEY)
     if existing is None:
         existing = app.extensions[EXTENSION_KEY] = AIAuthorization(
-            log=StoredDecisionLog(events_for(app)),
-            authorities=Authorities({'approvalValidation': approvals_for(app).authority,
+            log=StoredDecisionLog(events_for(app)), ledger=ledger_for(app),
+            authorities=Authorities({**small_authorities(), 'emergencyState': emergency_for(app).authority,
+                                     'approvalValidation': approvals_for(app).authority,
                                      'planValidation': plans_for(app).authority}))
     return existing
 
@@ -64,6 +91,18 @@ def _permissions(app, user) -> list[str]:
     store = app.extensions[SHELL_AUTHORITY_EXTENSION_KEY]
     username = getattr(user, 'username', None) or getattr(user, 'email', None) or ''
     return [str(item) for item in (store.resolve_user_authorization(username, user).get('permissions') or [])]
+
+
+def attach_lock_hook(app) -> None:
+    """Locking the user's store stops the runs that were not started to continue while locked.
+
+    Called by the application's own start-up, not by ``init_app``: it opens the process-wide store object, which
+    a test must not do by accident."""
+    try:
+        from pgadmin.cdeadmin.user_config_db import get_user_config_db
+        get_user_config_db().add_lock_listener(registry_for(app).on_lock)
+    except Exception:  # noqa: BLE001 - without the store there is nothing to lock
+        app.logger.exception('The AI lock hook could not be attached')
 
 
 def init_app(app) -> None:
@@ -168,7 +207,8 @@ def init_app(app) -> None:
             return jsonify(success=0, errormsg='A JSON object is required.'), 400
         return plan_request(body, lambda loaded, plans: plans.start_run(
             loaded['plan'], approval_policy=loaded['approvalPolicy'], user=human(),
-            context=body.get('context') if isinstance(body.get('context'), dict) else None))
+            context=body.get('context') if isinstance(body.get('context'), dict) else None,
+            continue_while_locked=body.get('continueWhileLocked', False)))
 
     @api.route('/cdeadmin/ai/runs/<run_id>/step', methods=['POST'])
     @pga_login_required
@@ -205,11 +245,47 @@ def init_app(app) -> None:
             if ADMIN_PERMISSION not in user['permissions']:
                 raise ApprovalFailure('AUTHORIZATION_DENIED', 'The current user lacks %s.' % ADMIN_PERMISSION)
             if body.get('all') is True:
-                epoch = approvals_for(app).advance_epoch(reason=body.get('reason'), initiator=str(user['id']))
-                return {'epoch': epoch}
+                state = emergency_for(app).invalidate_approvals(reason=body.get('reason'), user=user)
+                return {'epoch': state['approvalRevision']}
             done = approvals_for(app).invalidate(plan_id=body.get('planId'), approval_ids=body.get('approvalIds'),
                                                  reason=body.get('reason'), initiator=str(user['id']))
             return {'invalidated': done}
+        return answer(work)
+
+    @api.route('/cdeadmin/ai/emergency', methods=['GET'])
+    @pga_login_required
+    def emergency_state():
+        return answer(lambda: emergency_for(app).snapshot())
+
+    @api.route('/cdeadmin/ai/emergency', methods=['POST'])
+    @pga_login_required
+    def emergency_action():
+        body = body_of()
+        if body is None:
+            return jsonify(success=0, errormsg='A JSON object is required.'), 400
+
+        def work():
+            control, user, reason = emergency_for(app), human(), body.get('reason')
+            action = body.get('action')
+            if action == 'configure':
+                return control.configure(module_enabled=body.get('moduleEnabled'), writes_enabled=body.get('writesEnabled'),
+                                         standing_approvals_enabled=body.get('standingApprovalsEnabled'),
+                                         reason=reason, user=user)
+            if action == 'disable_all':
+                return control.disable_all(reason=reason, user=user, scope=body.get('scope'))
+            if action == 'disable_writes':
+                return control.disable_writes(reason=reason, user=user)
+            if action == 'invalidate_approvals':
+                return control.invalidate_approvals(reason=reason, user=user)
+            if action == 'force_reauthorization':
+                return control.force_reauthorization(reason, user)
+            if action == 'kill_runs':
+                return {'killed': control.kill_runs(reason=reason, user=user, scope=body.get('scope'))}
+            switches = {'models_disabled': control.set_models_disabled, 'agents_revoked': control.set_agents_revoked,
+                        'credentials_revoked': control.set_credentials_revoked, 'commands_disabled': control.set_commands_disabled}
+            if action in switches:
+                return switches[action](body.get('refs'), body.get('on'), reason, user)
+            raise GovernanceError('Unknown AI emergency action.')
         return answer(work)
 
     app.register_blueprint(api)

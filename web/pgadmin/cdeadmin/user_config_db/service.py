@@ -473,13 +473,33 @@ class UserConfigurationDatabase:
         with self._lock:
             return self._dek is not None and len(self._dek) == 32
 
+    def add_lock_listener(self, listener) -> None:
+        """Call ``listener()`` after the database is locked (the AI host stops what must not outlive the lock)."""
+        if not callable(listener):
+            raise TypeError('A lock listener must be callable.')
+        with self._lock:
+            listeners = getattr(self, '_lock_listeners', None)
+            if listeners is None:
+                listeners = self._lock_listeners = []
+            if listener not in listeners:
+                listeners.append(listener)
+
     def lock(self) -> None:
         """Zeroize the in-memory DEK and lock the configuration database."""
         with self._lock:
+            was_unlocked = self._dek is not None
             if self._dek is not None:
                 for idx in range(len(self._dek)):
                     self._dek[idx] = 0
                 self._dek = None
+            listeners = list(getattr(self, '_lock_listeners', ()))
+        if was_unlocked:
+            for listener in listeners:          # outside the lock: a listener may take its own time
+                try:
+                    listener()
+                except Exception:  # noqa: BLE001 - a failing listener must not leave the database unlocked
+                    import logging
+                    logging.getLogger(__name__).exception('A lock listener failed')
 
     def derived_session_crypt_key(self) -> str:
         """Return a deterministic 32-char key derived from DEK for runtime credential encryption."""
