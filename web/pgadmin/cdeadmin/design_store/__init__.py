@@ -67,6 +67,7 @@ from .ddn_elements import (
     sha256_text,
     workspace_to_ddn_text,
 )
+from .activity_journal import ActivityJournal, JournalError
 from .attachments import AttachmentRefused, AttachmentService
 from .identifiers import deterministic_uuid7, is_uuid7, uuid7
 from .library import LibraryService
@@ -159,6 +160,7 @@ __all__ = (
     'CUBE_MODULE',
     'CUBE_PROFILE',
     'CUBE_VIEWS',
+    'ActivityJournal',
     'AttachmentRefused',
     'AttachmentService',
     'CubeDesignSync',
@@ -189,6 +191,7 @@ __all__ = (
     'DesignStore',
     'DesignStoreConflict',
     'DesignStoreError',
+    'JournalError',
     'DesignStoreForbidden',
     'DesignStoreNotFound',
     'ServerTileCache',

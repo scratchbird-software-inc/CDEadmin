@@ -127,6 +127,19 @@ From the start of the incident window, Robin gathers entries from the stores tha
 
 **New requirement:** an **activity journal** that records the above per user, with times, so that the timeline can be built. Today the pieces are separate stores. The journal must not expose one user's activity to another without permission.
 
+### 8.2a The activity journal (PM-D12; built 3 December 2026)
+
+`web/pgadmin/cdeadmin/design_store/activity_journal.py` (foundation F4), its own Firebird file `activity_journal.fdb` beside the design store. Tests: `tools/tests/test_activity_journal.py`.
+
+* **Always on, for the user's own activity.** No switch turns it off; an entry can only be written for a signed-in user's own activity; a read takes the user's id and returns that user's entries only. There is no "clear".
+* **An entry** has a time (UTC, fixed width so text order is time order), a kind (`query.run`, `operation.applied`, `connection.dropped`, `job.refresh`, and so on), the module that wrote it, what it concerns (subject kind and id), engine and database, duration, an **outcome** (`ok`, `failed`, `cancelled`, `info` or `unknown`; unknown is never turned into ok or failed), a short summary, a reference to a receipt or run, and up to ten short details.
+* **No SQL text, parameter values, credentials or row data** (8.2). The summary and details are refused if they read as a statement or carry a credential (the SQL history's own credential patterns); detail names that could hold a secret (password, key, token, and similar) are refused. A bare category such as `SELECT` is allowed.
+* **A chosen statement.** The user may keep the text of one specific entry (up to 64 KiB, refused if it carries a credential); keeping it is itself an entry. Only the owner can read it back.
+* **Kept 90 days, changeable** per user from 1 to 365 days. `purge` deletes older entries and their statements, **except** entries inside a window shared with an incident, which are kept until the share is withdrawn.
+* **Visible only to that user and to incident reports they start.** The owner **shares a time window** with a named incident; the report reads the shared entries through that share, **without any statement text**. Sharing is itself an entry, and sharing again replaces the window.
+
+**Not built yet:** the producers. The SQL editor, the native operation receipts, the connection state service (F2), Analytics and ETL runs, the attachment events (`attachment_event`) and report sends do not write to the journal yet; each is a small call (`query_run`, `operation_applied`, `connection_event`, `job_run`, or `record`). The incident timeline and the access review evidence pack are the first readers. A scheduled purge, and a user setting for the retention, need the interface.
+
 ### 8.3 The report (PM-REP)
 
 * **Template.** A standard layout the organisation can change in the report designer (Reporting module): summary, impact, timeline, detection, response, cause, root cause, resolution, what went well and badly, follow-ups, links to tickets and assets, appendices (charts, receipts).

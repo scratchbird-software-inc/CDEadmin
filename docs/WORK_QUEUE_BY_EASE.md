@@ -42,7 +42,7 @@
 
 | # | Item | Notes |
 | --- | --- | --- |
-| 13 | **Activity journal (F4)** | Per-user record of queries, changes and connections, no SQL text by default; many modules read it |
+| 13 (**done**: `design_store/activity_journal.py`; the producers are not wired) | **Activity journal (F4)** | Per-user record of queries, changes and connections, no SQL text by default; many modules read it |
 | 14 | **Recents and favourites** (Data & Engine Manager) | Favourites in the tree; recents feed the user dashboard |
 | 15 | **User dashboard frame:** the four modes, the tile contract, and the Session, Connections, Quick starts and My work tiles | Needs F2 for Connections |
 | 16 | **Connection state service and events (F2)** | Defined, connected, failed, by engine, with a change event; the first producer for the attention feed |
