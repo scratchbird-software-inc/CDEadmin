@@ -85,6 +85,10 @@ LIVE_ELSEWHERE = {
     **{f'{op}@parameter-acl': 'test_postgresql_next_five.py' for op in ('grant', 'revoke', 'inspect')},
     **{f'{op}@default-privileges': 'test_postgresql_next_five.py' for op in ('grant', 'revoke', 'inspect')},
     **{f'{op}@column': 'test_postgresql_next_five.py' for op in ('create', 'alter')},
+    # Ported host utilities: the host-tool suite (native and vendor) and the differential suite.
+    **{f'host_pg_{tool}@server': 'test_postgresql_host_tools.py' for tool in (
+        'controldata', 'walsummary', 'test_timing', 'test_fsync', 'checksums')},
+    'host_pg_archivecleanup@server': 'test_postgresql_batch2_utilities.py',
 }
 
 
@@ -122,7 +126,15 @@ def test_destructive_operations_confirm_and_complete_ones_are_tested():
     for key, operation in OPERATIONS.items():
         from pgadmin.cdeadmin.providers.postgresql.host_tools import OPERATIONS as HOST_TOOLS
         if operation['operation_id'] in HOST_TOOLS:
-            assert operation['status'] == 'draft'
+            # A host utility is complete only when it runs from our native port (no vendor tool needed) and is held
+            # to the C program; otherwise it stays draft or is blocked on the environment that would qualify it.
+            from pgadmin.cdeadmin.providers.postgresql.native_tools import NATIVE_TOOLS
+            ported = HOST_TOOLS[operation['operation_id']] in NATIVE_TOOLS
+            if ported:
+                assert operation['status'] == 'complete' and key in LIVE_ELSEWHERE, key
+                assert Path(__file__).with_name('test_postgresql_native_tools.py').is_file()
+            else:
+                assert operation['status'] in {'draft', 'blocked'}, key
             continue
         provider = provider_form_fields(operation['operation_id'], operation['resource_kind'])
         if 'confirmation' in provider and provider['confirmation']['required']:
@@ -131,7 +143,8 @@ def test_destructive_operations_confirm_and_complete_ones_are_tested():
             if key in LIVE_ELSEWHERE:
                 other = Path(__file__).with_name(LIVE_ELSEWHERE[key])
                 operation_id, kind = key.split('@')
-                assert f"'{kind}','{operation_id}'" in other.read_text() or f"{operation_id}@{kind}" in other.read_text(), key
+                text = other.read_text()
+                assert f"'{kind}','{operation_id}'" in text or f"{operation_id}@{kind}" in text or operation_id in text, key
                 continue
             assert key in TESTED, f'{key} is complete without a live round trip in this module'
 

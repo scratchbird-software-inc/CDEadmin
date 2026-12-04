@@ -388,6 +388,8 @@ CDEADMIN_POSTGRESQL_WAL_ARCHIVE_ROOT = env('CDEADMIN_POSTGRESQL_WAL_ARCHIVE_ROOT
 CDEADMIN_POSTGRESQL_HOST_TOOL_MANIFEST = env('CDEADMIN_POSTGRESQL_HOST_TOOL_MANIFEST') or ''
 CDEADMIN_POSTGRESQL_HOST_TOOL_ROOT = env('CDEADMIN_POSTGRESQL_HOST_TOOL_ROOT') or ''
 CDEADMIN_POSTGRESQL_HOST_BINARY_PATH = env('CDEADMIN_POSTGRESQL_HOST_BINARY_PATH') or ''
+# Which executables run the ported host tools: native (our launchers, default), vendor, or auto.
+CDEADMIN_POSTGRESQL_HOST_TOOLS = env('CDEADMIN_POSTGRESQL_HOST_TOOLS') or 'native'
 
 # Native MySQL9.7 Shell archives on the application host. The operator chooses
 # storage and any mandatory deadline; browser requests cannot supply paths.

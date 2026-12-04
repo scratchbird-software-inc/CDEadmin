@@ -1,0 +1,437 @@
+#!/usr/bin/env python3
+# pg_checksums: enable, disable or verify data checksums in an offline PostgreSQL cluster.
+# Python port of PostgreSQL 18.3 src/bin/pg_checksums/pg_checksums.c, with the page checksum of
+# src/include/storage/checksum_impl.h and update_controlfile() of src/common/controldata_utils.c.
+# Portions Copyright (c) 1996-2026, PostgreSQL Global Development Group
+# Portions Copyright (c) 1994, The Regents of the University of California
+# (PostgreSQL Licence; see pgnative_common.py.)
+#
+# Pure Python: roughly one millisecond per 8 kB page, so very large clusters take correspondingly longer than
+# the C program. The page arithmetic is the documented algorithm and is verified against the C program.
+import ctypes
+import locale
+import os
+import stat
+import struct
+import sys
+import time
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import pgnative_common as common  # noqa: E402
+
+BLCKSZ = 8192
+RELSEG_SIZE = 131072
+PG_DATA_CHECKSUM_VERSION = 1
+N_SUMS = 32
+FNV_PRIME = 16777619
+MASK = 0xFFFFFFFF
+PG_TBLSPC_DIR = 'pg_tblspc'
+PG_TEMP_FILE_PREFIX = 'pgsql_tmp'
+BASE_OFFSETS = (
+    0x5B1F36E9, 0xB8525960, 0x02AB50AA, 0x1DE66D2A, 0x79FF467A, 0x9BB9F8A3, 0x217E7CD2, 0x83E13D2C,
+    0xF8D4474F, 0xE39EB970, 0x42C6AE16, 0x993216FA, 0x7B093B5D, 0x98DAFF3C, 0xF718902A, 0x0B1C9CDB,
+    0xE58F764B, 0x187636BC, 0x5D7B3BB1, 0xE73DE7DE, 0x92BEC979, 0xCCA6C0B2, 0x304A0979, 0x85AA43D4,
+    0x783125BB, 0x6CA8EAA2, 0xE407EAC6, 0x4B5CFC3E, 0x9FBF8C76, 0x15CA20BE, 0xF2CA9FD3, 0x959BD756)
+ROWS = struct.Struct('<%dI' % (BLCKSZ // 4))
+SKIP = (('pg_control', False), ('pg_filenode.map', False), ('pg_internal.init', True), ('PG_VERSION', False))
+
+counts = {'files': 0, 'files_written': 0, 'blocks': 0, 'blocks_written': 0, 'bad': 0}
+state = {'only': None, 'sync': True, 'verbose': False, 'progress': False, 'method': 'fsync', 'mode': 'check',
+         'total': 0, 'current': 0, 'last_report': 0, 'control': None}
+
+
+class Fatal(common.Fatal):
+    pass
+
+
+def page_checksum(page, blockno):
+    """pg_checksum_page(): the page is 8192 bytes with pd_checksum (offset 8) already zeroed."""
+    words = ROWS.unpack(page)
+    sums = list(BASE_OFFSETS)
+    prime = FNV_PRIME
+    for row in range(0, len(words), N_SUMS):
+        for lane in range(N_SUMS):
+            tmp = sums[lane] ^ words[row + lane]
+            sums[lane] = ((tmp * prime) & MASK) ^ (tmp >> 17)
+    for _ in range(2):
+        for lane in range(N_SUMS):
+            tmp = sums[lane]
+            sums[lane] = ((tmp * prime) & MASK) ^ (tmp >> 17)
+    result = 0
+    for value in sums:
+        result ^= value
+    result ^= blockno & MASK
+    return (result % 65535) + 1
+
+
+def usage(name):
+    print('%s enables, disables, or verifies data checksums in a PostgreSQL database cluster.\n' % name)
+    print('Usage:')
+    print('  %s [OPTION]... [DATADIR]' % name)
+    print('\nOptions:')
+    print(' [-D, --pgdata=]DATADIR    data directory')
+    print('  -c, --check              check data checksums (default)')
+    print('  -d, --disable            disable data checksums')
+    print('  -e, --enable             enable data checksums')
+    print('  -f, --filenode=FILENODE  check only relation with specified filenode')
+    print('  -N, --no-sync            do not wait for changes to be written safely to disk')
+    print('  -P, --progress           show progress information')
+    print('      --sync-method=METHOD set method for syncing files to disk')
+    print('  -v, --verbose            output verbose messages')
+    print('  -V, --version            output version information, then exit')
+    print('  -?, --help               show this help, then exit')
+    print('\nIf no data directory (DATADIR) is specified, the environment variable PGDATA\nis used.\n')
+    print('Report bugs to <pgsql-bugs@lists.postgresql.org>.')
+    print('PostgreSQL home page: <https://www.postgresql.org/>')
+
+
+def progress_report(finished):
+    now = int(time.time())
+    if now == state['last_report'] and not finished:
+        return
+    state['last_report'] = now
+    if state['current'] > state['total']:
+        state['total'] = state['current']
+    percent = state['current'] * 100 // state['total'] if state['total'] else 0
+    sys.stderr.write('%d/%d MB (%d%%) computed%s' % (
+        state['current'] // (1024 * 1024), state['total'] // (1024 * 1024), percent,
+        '\r' if (not finished and sys.stderr.isatty()) else '\n'))
+    sys.stderr.flush()
+
+
+def skipfile(name):
+    for item, prefix in SKIP:
+        # strncmp(item, name, len [+1 for the terminator when not a prefix match])
+        if (name.startswith(item) if prefix else name == item):
+            return True
+    return False
+
+
+def scan_file(path, segmentno):
+    mode = os.O_RDWR if state['mode'] == 'enable' else os.O_RDONLY
+    try:
+        handle = os.fdopen(os.open(path, mode), 'r+b' if state['mode'] == 'enable' else 'rb', buffering=0)
+    except OSError as error:
+        raise Fatal('could not open file "%s": %s' % (path, error.strerror))
+    counts['files'] += 1
+    written_in_file = 0
+    control = state['control']
+    blockno = 0
+    with handle:
+        while True:
+            try:
+                page = handle.read(BLCKSZ)
+            except OSError as error:
+                raise Fatal('could not read block %u in file "%s": %s' % (blockno, path, error.strerror))
+            if not page:
+                break
+            if len(page) != BLCKSZ:
+                raise Fatal('could not read block %u in file "%s": read %d of %d' % (blockno, path, len(page), BLCKSZ))
+            counts['blocks'] += 1
+            state['current'] += len(page)
+            upper = struct.unpack_from('<H', page, 14)[0]       # PageIsNew(): pd_upper == 0
+            if upper != 0:
+                stored = struct.unpack_from('<H', page, 8)[0]
+                zeroed = page[:8] + b'\0\0' + page[10:]
+                csum = page_checksum(zeroed, blockno + segmentno * RELSEG_SIZE)
+                if state['mode'] == 'check':
+                    if csum != stored:
+                        if control.data_checksum_version == PG_DATA_CHECKSUM_VERSION:
+                            common.log_error(PROG[0], 'checksum verification failed in file "%s", block %u: '
+                                             'calculated checksum %X but block contains %X' % (path, blockno, csum, stored))
+                        counts['bad'] += 1
+                elif state['mode'] == 'enable' and stored != csum:
+                    written_in_file += 1
+                    new_page = page[:8] + struct.pack('<H', csum) + page[10:]
+                    try:
+                        handle.seek(-BLCKSZ, os.SEEK_CUR)
+                        written = handle.write(new_page)
+                    except OSError as error:
+                        raise Fatal('could not write block %u in file "%s": %s' % (blockno, path, error.strerror))
+                    if written != BLCKSZ:
+                        raise Fatal('could not write block %u in file "%s": wrote %d of %d' % (blockno, path, written, BLCKSZ))
+                if state['progress']:
+                    progress_report(False)
+            blockno += 1
+    if state['verbose']:
+        if state['mode'] == 'check':
+            sys.stderr.write('%s: checksums verified in file "%s"\n' % (PROG[0], path))
+        if state['mode'] == 'enable':
+            sys.stderr.write('%s: checksums enabled in file "%s"\n' % (PROG[0], path))
+    if written_in_file > 0:
+        counts['files_written'] += 1
+        counts['blocks_written'] += written_in_file
+
+
+def scan_directory(basedir, subdir, sizeonly):
+    size = 0
+    path = '%s/%s' % (basedir, subdir)
+    try:
+        entries = list(os.scandir(path))
+    except OSError as error:
+        raise Fatal('could not open directory "%s": %s' % (path, error.strerror))
+    for entry in entries:
+        name = entry.name
+        if name.startswith(PG_TEMP_FILE_PREFIX) or name == '.DS_Store':
+            continue
+        full = '%s/%s' % (path, name)
+        try:
+            info = os.lstat(full)
+        except OSError as error:
+            raise Fatal('could not stat file "%s": %s' % (full, error.strerror))
+        if stat.S_ISREG(info.st_mode):
+            if skipfile(name):
+                continue
+            segmentno = 0
+            fnonly = name
+            if '.' in fnonly:
+                fnonly, segment = fnonly.split('.', 1)
+                digits = ''
+                for character in segment:
+                    if not character.isdigit():
+                        break
+                    digits += character
+                segmentno = int(digits) if digits else 0
+                if segmentno == 0:
+                    raise Fatal('invalid segment number %d in file name "%s"' % (segmentno, full))
+            if '_' in fnonly:
+                fnonly = fnonly.split('_', 1)[0]
+            if state['only'] and state['only'] != fnonly:
+                continue
+            size += info.st_size
+            if not sizeonly:
+                scan_file(full, segmentno)
+        elif stat.S_ISDIR(info.st_mode) or stat.S_ISLNK(info.st_mode):
+            if subdir.startswith(PG_TBLSPC_DIR):
+                version_dir = 'PG_18_%d' % state['control'].catalog_version_no
+                target = '%s/%s' % (full, version_dir)
+                try:
+                    os.lstat(target)
+                except OSError as error:
+                    raise Fatal('could not stat file "%s": %s' % (target, error.strerror))
+                size += scan_directory(full, version_dir, sizeonly)
+            else:
+                size += scan_directory(path, name, sizeonly)
+    return size
+
+
+def fsync_path(path, directory=False):
+    try:
+        descriptor = os.open(path, os.O_RDONLY | (os.O_DIRECTORY if directory else 0))
+    except OSError as error:
+        if directory and error.errno in (13, 21):
+            return
+        raise Fatal('could not open file "%s": %s' % (path, error.strerror))
+    try:
+        os.fsync(descriptor)
+    except OSError as error:
+        if not (directory and error.errno in (9, 22)):
+            raise Fatal('could not fsync file "%s": %s' % (path, error.strerror))
+    finally:
+        os.close(descriptor)
+
+
+def fsync_tree(root):
+    for directory, _dirs, files in os.walk(root, followlinks=False):
+        for name in files:
+            full = os.path.join(directory, name)
+            if os.path.islink(full) or not os.path.isfile(full):
+                continue
+            fsync_path(full)
+        fsync_path(directory, True)
+
+
+def sync_pgdata(data_dir, method):
+    if method == 'syncfs':
+        libc = ctypes.CDLL(None, use_errno=True)
+        targets = [data_dir]
+        tblspc = os.path.join(data_dir, PG_TBLSPC_DIR)
+        if os.path.isdir(tblspc):
+            targets += [os.path.join(tblspc, entry) for entry in sorted(os.listdir(tblspc))]
+        wal = os.path.join(data_dir, 'pg_wal')
+        if os.path.islink(wal):
+            targets.append(wal)
+        for target in targets:
+            descriptor = os.open(target, os.O_RDONLY)
+            try:
+                if libc.syncfs(descriptor) < 0:
+                    raise Fatal('syncfs failed for file system including file "%s": %s' % (
+                        target, os.strerror(ctypes.get_errno())))
+            finally:
+                os.close(descriptor)
+        return
+    fsync_tree(data_dir)
+    wal = os.path.join(data_dir, 'pg_wal')
+    if os.path.islink(wal):
+        fsync_tree(os.path.realpath(wal))
+    tblspc = os.path.join(data_dir, PG_TBLSPC_DIR)
+    if os.path.isdir(tblspc):
+        for entry in sorted(os.listdir(tblspc)):
+            link = os.path.join(tblspc, entry)
+            if os.path.islink(link):
+                fsync_tree(os.path.realpath(link))
+
+
+def update_controlfile(data_dir, control, do_sync):
+    control.time = int(time.time())
+    raw = bytes(bytearray(control))
+    control.crc = common.control_crc(raw)
+    raw = bytes(bytearray(control))
+    buffer = raw + bytes(8192 - len(raw))
+    path = os.path.join(data_dir, common.PG_CONTROL_FILE)
+    try:
+        descriptor = os.open(path, os.O_WRONLY)
+    except OSError as error:
+        raise Fatal('could not open file "%s": %s' % (path, error.strerror))
+    try:
+        try:
+            if os.write(descriptor, buffer) != len(buffer):
+                raise Fatal('could not write file "%s": %s' % (path, os.strerror(28)))
+        except OSError as error:
+            raise Fatal('could not write file "%s": %s' % (path, error.strerror))
+        if do_sync:
+            try:
+                os.fsync(descriptor)
+            except OSError as error:
+                raise Fatal('could not fsync file "%s": %s' % (path, error.strerror))
+    finally:
+        os.close(descriptor)
+
+
+def parse_int(value, option, minimum, maximum, name):
+    try:
+        number = int(value, 10)
+    except ValueError:
+        common.log_error(name, 'invalid value "%s" for option %s' % (value, option))
+        return False
+    if number < minimum or number > maximum:
+        common.log_error(name, '%s must be in range %d..%d' % (option, minimum, maximum))
+        return False
+    return True
+
+
+PROG = ['pg_checksums']
+
+
+def main(argv):
+    try:
+        locale.setlocale(locale.LC_ALL, '')
+    except locale.Error:
+        pass
+    name = PROG[0] = common.progname(argv)
+    if len(argv) > 1:
+        if argv[1] in ('--help', '-?'):
+            usage(name)
+            return 0
+        if argv[1] in ('--version', '-V'):
+            print('pg_checksums (PostgreSQL) ' + common.PG_VERSION)
+            return 0
+    parsed = common.parse(argv, 'cdD:ef:NPv', ['check', 'pgdata=', 'disable', 'enable', 'filenode=', 'no-sync',
+                                              'progress', 'verbose', 'sync-method='])
+    if parsed is None:
+        common.log_hint(name, 'Try "%s --help" for more information.' % name)
+        return 1
+    options, rest = parsed
+    data_dir = None
+    for option, value in options:
+        if option in ('-c', '--check'):
+            state['mode'] = 'check'
+        elif option in ('-d', '--disable'):
+            state['mode'] = 'disable'
+        elif option in ('-D', '--pgdata'):
+            data_dir = value
+        elif option in ('-e', '--enable'):
+            state['mode'] = 'enable'
+        elif option in ('-f', '--filenode'):
+            if not parse_int(value, '-f/--filenode', 0, 2147483647, name):
+                return 1
+            state['only'] = value
+        elif option in ('-N', '--no-sync'):
+            state['sync'] = False
+        elif option in ('-P', '--progress'):
+            state['progress'] = True
+        elif option in ('-v', '--verbose'):
+            state['verbose'] = True
+        elif option == '--sync-method':
+            if value not in ('fsync', 'syncfs'):
+                common.log_error(name, 'unrecognized sync method: %s' % value)
+                return 1
+            state['method'] = value
+    if data_dir is None:
+        if rest:
+            data_dir = rest.pop(0)
+        else:
+            data_dir = os.environ.get('PGDATA')
+        if data_dir is None:
+            common.log_error(name, 'no data directory specified')
+            common.log_hint(name, 'Try "%s --help" for more information.' % name)
+            return 1
+    if rest:
+        common.log_error(name, 'too many command-line arguments (first is "%s")' % rest[0])
+        common.log_hint(name, 'Try "%s --help" for more information.' % name)
+        return 1
+    if state['mode'] != 'check' and state['only']:
+        common.log_error(name, 'option -f/--filenode can only be used with --check')
+        common.log_hint(name, 'Try "%s --help" for more information.' % name)
+        return 1
+    try:
+        control, crc_ok = common.get_controlfile(data_dir, name)
+        state['control'] = control
+        if not crc_ok:
+            raise Fatal('pg_control CRC value is incorrect')
+        if control.pg_control_version != common.PG_CONTROL_VERSION:
+            raise Fatal('cluster is not compatible with this version of pg_checksums')
+        if control.blcksz != BLCKSZ:
+            common.log_error(name, 'database cluster is not compatible')
+            sys.stderr.write('%s: detail: The database cluster was initialized with block size %u, but pg_checksums '
+                             'was compiled with block size %u.\n' % (name, control.blcksz, BLCKSZ))
+            return 1
+        if control.state not in (1, 2):
+            raise Fatal('cluster must be shut down')
+        if control.data_checksum_version == 0 and state['mode'] == 'check':
+            raise Fatal('data checksums are not enabled in cluster')
+        if control.data_checksum_version == 0 and state['mode'] == 'disable':
+            raise Fatal('data checksums are already disabled in cluster')
+        if control.data_checksum_version > 0 and state['mode'] == 'enable':
+            raise Fatal('data checksums are already enabled in cluster')
+        if state['mode'] in ('check', 'enable'):
+            if state['progress']:
+                state['total'] = scan_directory(data_dir, 'global', True)
+                state['total'] += scan_directory(data_dir, 'base', True)
+                state['total'] += scan_directory(data_dir, PG_TBLSPC_DIR, True)
+            scan_directory(data_dir, 'global', False)
+            scan_directory(data_dir, 'base', False)
+            scan_directory(data_dir, PG_TBLSPC_DIR, False)
+            if state['progress']:
+                progress_report(True)
+            print('Checksum operation completed')
+            print('Files scanned:   %d' % counts['files'])
+            print('Blocks scanned:  %d' % counts['blocks'])
+            if state['mode'] == 'check':
+                print('Bad checksums:  %d' % counts['bad'])
+                print('Data checksum version: %u' % control.data_checksum_version)
+                if counts['bad'] > 0:
+                    sys.stdout.flush()
+                    return 1
+            else:
+                print('Files written:  %d' % counts['files_written'])
+                print('Blocks written: %d' % counts['blocks_written'])
+        if state['mode'] in ('enable', 'disable'):
+            control.data_checksum_version = PG_DATA_CHECKSUM_VERSION if state['mode'] == 'enable' else 0
+            if state['sync']:
+                sys.stderr.write('%s: syncing data directory\n' % name)
+                sync_pgdata(data_dir, state['method'])
+            sys.stderr.write('%s: updating control file\n' % name)
+            update_controlfile(data_dir, control, state['sync'])
+            if state['verbose']:
+                print('Data checksum version: %u' % control.data_checksum_version)
+            print('Checksums enabled in cluster' if state['mode'] == 'enable' else 'Checksums disabled in cluster')
+    except common.Fatal as error:
+        sys.stdout.flush()
+        common.log_error(name, str(error))
+        return 1
+    return 0
+
+
+if __name__ == '__main__':
+    sys.exit(main(sys.argv))

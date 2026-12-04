@@ -78,3 +78,13 @@ The BI import of Apache Superset export bundles reads YAML with PyYAML 6.0.3
 Simonov, distributed under the MIT licence. Only `yaml.safe_load` is used. The MIT
 licence text accompanies the installed package and must be included in derived
 distributions.
+
+Ported PostgreSQL utilities
+---------------------------
+
+web/pgadmin/cdeadmin/providers/postgresql/native_tools/bin contains Python ports of the PostgreSQL 18.3 programs
+pg_controldata, pg_test_timing, pg_test_fsync, pg_archivecleanup, pg_walsummary and pg_checksums (and the shared
+control-file, CRC-32C and page-checksum code they use). They are derived from PostgreSQL source:
+Portions Copyright (c) 1996-2026, PostgreSQL Global Development Group; Portions Copyright (c) 1994, The Regents of
+the University of California. Distributed under the PostgreSQL Licence; the notice is kept at the head of each file.
+

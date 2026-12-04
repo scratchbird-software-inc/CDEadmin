@@ -6,7 +6,7 @@
 
 An operation is `blocked` when it cannot be proven in the standard test environment. It is not dropped and it is not complete: the record below says what is missing, so that environment can be built and the operation then moved to `complete` with a real round trip (data & engine manager DM-EDIT-05).
 
-**10 blocked operation(s).**
+**14 blocked operation(s).**
 
 ## SQLite built with SQLITE_DEBUG (`sqlite-debug-build`)
 
@@ -30,6 +30,17 @@ The helper library (`_cdeadmin_dbconfig*`) that stages host-startup policy for t
 | --- | --- | --- |
 | sqlite | `set_connection_pragma_temp_store_directory` | Staging the host startup temp-store directory is proven by the startup-policy suite, which skips here because the native configuration helper is not built on this host. |
 | sqlite | `set_connection_pragma_data_store_directory` | The pragma exists only in a SQLite built for Windows; it is absent on this host, so the stated refusal is all that can be tested. |
+
+## A PostgreSQL server install, with its command-line tools, as the operator's tool directory (`postgresql-server-install-tools`)
+
+Operations that start, stop, bootstrap or convert servers run PostgreSQL's own `initdb`, `pg_upgrade`, `pg_rewind` and `pg_createsubscriber` through the optional host-binary path (the product bundles no vendor command-line tool and these cannot be ported without a built server). `tools/tests/test_postgresql_batch2_utilities.py` qualifies them live against the PostgreSQL 17 and 18 installs under /usr/lib/postgresql on the development host; a portable test environment that provides both majors is still to be built.
+
+| Engine | Operation | Why it is blocked |
+| --- | --- | --- |
+| postgresql | `host_initdb` | Needs the vendor tool (it cannot be ported without a built server), supplied by the operator's PostgreSQL install through the optional host-binary path. Proven live against the PostgreSQL 17 and 18 installs on the development host, but there is no portable test environment for it yet. |
+| postgresql | `host_pg_createsubscriber` | Needs the vendor tool (it cannot be ported without a built server), supplied by the operator's PostgreSQL install through the optional host-binary path. Proven live against the PostgreSQL 17 and 18 installs on the development host, but there is no portable test environment for it yet. |
+| postgresql | `host_pg_rewind` | Needs the vendor tool (it cannot be ported without a built server), supplied by the operator's PostgreSQL install through the optional host-binary path. Proven live against the PostgreSQL 17 and 18 installs on the development host, but there is no portable test environment for it yet. |
+| postgresql | `host_pg_upgrade` | Needs the vendor tool (it cannot be ported without a built server), supplied by the operator's PostgreSQL install through the optional host-binary path. Proven live against the PostgreSQL 17 and 18 installs on the development host, but there is no portable test environment for it yet. |
 
 ## A Windows host (`sqlite-windows-host`)
 

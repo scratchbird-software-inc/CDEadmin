@@ -33,6 +33,13 @@ ENVIRONMENTS = {
         'directory pragmas. `tools/development/native_assets.py` builds it (`build_sqlite_config`) into the '
         'owned runtime; it has not been built here, so `tools/tests/test_sqlite_startup_policy.py` skips. '
         'Building it and running that suite is the remaining proof.'),
+    'postgresql-server-install-tools': (
+        'A PostgreSQL server install, with its command-line tools, as the operator\'s tool directory',
+        'Operations that start, stop, bootstrap or convert servers run PostgreSQL\'s own `initdb`, `pg_upgrade`, '
+        '`pg_rewind` and `pg_createsubscriber` through the optional host-binary path (the product bundles no vendor '
+        'command-line tool and these cannot be ported without a built server). `tools/tests/test_postgresql_batch2_utilities.py` '
+        'qualifies them live against the PostgreSQL 17 and 18 installs under /usr/lib/postgresql on the development '
+        'host; a portable test environment that provides both majors is still to be built.'),
     'sqlite-windows-host': (
         'A Windows host',
         '`PRAGMA data_store_directory` exists only in a SQLite built for Windows; other platforms have no such '

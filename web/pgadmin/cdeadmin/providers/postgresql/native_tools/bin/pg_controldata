@@ -1,0 +1,157 @@
+#!/usr/bin/env python3
+# pg_controldata: report the contents of a cluster's pg_control file.
+# Python port of PostgreSQL 18.3 src/bin/pg_controldata/pg_controldata.c.
+# Portions Copyright (c) 1996-2026, PostgreSQL Global Development Group
+# Portions Copyright (c) 1994, The Regents of the University of California
+# (PostgreSQL Licence; see pgnative_common.py.)
+import locale
+import os
+import sys
+import time
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import pgnative_common as common  # noqa: E402
+
+LONG = ['pgdata=', 'help', 'version']
+
+
+def usage(name):
+    print('%s displays control information of a PostgreSQL database cluster.\n' % name)
+    print('Usage:')
+    print('  %s [OPTION] [DATADIR]\n' % name)
+    print('Options:')
+    print(' [-D, --pgdata=]DATADIR  data directory')
+    print('  -V, --version          output version information, then exit')
+    print('  -?, --help             show this help, then exit')
+    print('\nIf no data directory (DATADIR) is specified, the environment variable PGDATA\nis used.\n')
+
+
+def stamp(seconds):
+    try:
+        return time.strftime('%c', time.localtime(seconds))
+    except (OverflowError, ValueError, OSError):
+        return '???'
+
+
+def lsn(value):
+    return '%X/%X' % (value >> 32, value & 0xFFFFFFFF)
+
+
+def main(argv):
+    try:    # like set_pglocale_pgservice(): timestamps follow the process locale
+        locale.setlocale(locale.LC_ALL, '')
+    except locale.Error:
+        pass
+    name = common.progname(argv)
+    if len(argv) > 1:
+        if argv[1] in ('--help', '-?'):
+            usage(name)
+            return 0
+        if argv[1] in ('--version', '-V'):
+            print('pg_controldata (PostgreSQL) ' + common.PG_VERSION)
+            return 0
+    parsed = common.parse(argv, 'D:', ['pgdata='])
+    if parsed is None:
+        common.log_hint(name, 'Try "%s --help" for more information.' % name)
+        return 1
+    options, rest = parsed
+    data_dir = None
+    for option, value in options:
+        if option in ('-D', '--pgdata'):
+            data_dir = value
+    if data_dir is None:
+        data_dir = rest.pop(0) if rest else os.environ.get('PGDATA')
+    if rest:
+        common.log_error(name, 'too many command-line arguments (first is "%s")' % rest[0])
+        common.log_hint(name, 'Try "%s --help" for more information.' % name)
+        return 1
+    if data_dir is None:
+        common.log_error(name, 'no data directory specified')
+        common.log_hint(name, 'Try "%s --help" for more information.' % name)
+        return 1
+    try:
+        control, crc_ok = common.get_controlfile(data_dir, name)
+    except common.Fatal as error:
+        common.log_error(name, str(error))
+        return 1
+    if not crc_ok:
+        common.log_warning(name, 'calculated CRC checksum does not match value stored in control file')
+        common.log_detail(name, 'Either the control file is corrupt, or it has a different layout than this '
+                                'program is expecting.  The results below are untrustworthy.')
+    segsize = control.xlog_seg_size
+    if not common.is_valid_wal_segsize(segsize):
+        common.log_warning(name, 'invalid WAL segment size in control file (%d byte%s)' % (segsize, '' if segsize == 1 else 's'))
+        common.log_detail(name, 'The WAL segment size must be a power of two between 1 MB and 1 GB.')
+        common.log_detail(name, 'The file is corrupt and the results below are untrustworthy.')
+    checkpoint = control.checkPointCopy
+    if segsize > 0:
+        wal_file = common.xlog_file_name(checkpoint.ThisTimeLineID, checkpoint.redo // segsize, segsize)
+    else:
+        wal_file = '???'
+    nonce = ''.join('%02x' % byte for byte in control.mock_authentication_nonce)
+    state = common.DB_STATES[control.state] if 0 <= control.state < len(common.DB_STATES) else 'unrecognized status code'
+    levels = {0: 'minimal', 1: 'replica', 2: 'logical'}
+    wal_level = levels.get(control.wal_level, 'unrecognized "wal_level"')
+    onoff = lambda flag: 'on' if flag else 'off'
+    xid = checkpoint.nextXid.value
+    rows = [
+        ('pg_control version number', control.pg_control_version),
+        ('Catalog version number', control.catalog_version_no),
+        ('Database system identifier', control.system_identifier),
+        ('Database cluster state', state),
+        ('pg_control last modified', stamp(control.time)),
+        ('Latest checkpoint location', lsn(control.checkPoint)),
+        ("Latest checkpoint's REDO location", lsn(checkpoint.redo)),
+        ("Latest checkpoint's REDO WAL file", wal_file),
+        ("Latest checkpoint's TimeLineID", checkpoint.ThisTimeLineID),
+        ("Latest checkpoint's PrevTimeLineID", checkpoint.PrevTimeLineID),
+        ("Latest checkpoint's full_page_writes", onoff(checkpoint.fullPageWrites)),
+        ("Latest checkpoint's NextXID", '%u:%u' % (xid >> 32, xid & 0xFFFFFFFF)),
+        ("Latest checkpoint's NextOID", checkpoint.nextOid),
+        ("Latest checkpoint's NextMultiXactId", checkpoint.nextMulti),
+        ("Latest checkpoint's NextMultiOffset", checkpoint.nextMultiOffset),
+        ("Latest checkpoint's oldestXID", checkpoint.oldestXid),
+        ("Latest checkpoint's oldestXID's DB", checkpoint.oldestXidDB),
+        ("Latest checkpoint's oldestActiveXID", checkpoint.oldestActiveXid),
+        ("Latest checkpoint's oldestMultiXid", checkpoint.oldestMulti),
+        ("Latest checkpoint's oldestMulti's DB", checkpoint.oldestMultiDB),
+        ("Latest checkpoint's oldestCommitTsXid", checkpoint.oldestCommitTsXid),
+        ("Latest checkpoint's newestCommitTsXid", checkpoint.newestCommitTsXid),
+        ('Time of latest checkpoint', stamp(checkpoint.time)),
+        ('Fake LSN counter for unlogged rels', lsn(control.unloggedLSN)),
+        ('Minimum recovery ending location', lsn(control.minRecoveryPoint)),
+        ("Min recovery ending loc's timeline", control.minRecoveryPointTLI),
+        ('Backup start location', lsn(control.backupStartPoint)),
+        ('Backup end location', lsn(control.backupEndPoint)),
+        ('End-of-backup record required', 'yes' if control.backupEndRequired else 'no'),
+        ('wal_level setting', wal_level),
+        ('wal_log_hints setting', onoff(control.wal_log_hints)),
+        ('max_connections setting', control.MaxConnections),
+        ('max_worker_processes setting', control.max_worker_processes),
+        ('max_wal_senders setting', control.max_wal_senders),
+        ('max_prepared_xacts setting', control.max_prepared_xacts),
+        ('max_locks_per_xact setting', control.max_locks_per_xact),
+        ('track_commit_timestamp setting', onoff(control.track_commit_timestamp)),
+        ('Maximum data alignment', control.maxAlign),
+        ('Database block size', control.blcksz),
+        ('Blocks per segment of large relation', control.relseg_size),
+        ('WAL block size', control.xlog_blcksz),
+        ('Bytes per WAL segment', control.xlog_seg_size),
+        ('Maximum length of identifiers', control.nameDataLen),
+        ('Maximum columns in an index', control.indexMaxKeys),
+        ('Maximum size of a TOAST chunk', control.toast_max_chunk_size),
+        ('Size of a large-object chunk', control.loblksize),
+        ('Date/time type storage', '64-bit integers'),
+        ('Float8 argument passing', 'by value' if control.float8ByVal else 'by reference'),
+        ('Data page checksum version', control.data_checksum_version),
+        ('Default char data signedness', 'signed' if control.default_char_signedness else 'unsigned'),
+        ('Mock authentication nonce', nonce),
+    ]
+    # The original pads each label and its colon to column 38 (two labels fill it exactly, leaving no space).
+    for label, value in rows:
+        print('%-38s%s' % (label + ':', value))
+    return 0
+
+
+if __name__ == '__main__':
+    sys.exit(main(sys.argv))

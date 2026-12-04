@@ -22,8 +22,9 @@ pytestmark = pytest.mark.usefixtures('native_psycopg_types')
 BIN = os.environ.get('CDEADMIN_POSTGRESQL_HOST_TOOL_TEST_BIN')
 
 
-@pytest.fixture
-def native(tmp_path):
+@pytest.fixture(params=['native', 'vendor'])
+def native(tmp_path, request):
+    """Every host-tool test runs twice: with our ported launchers and with the vendor binaries."""
     if not BIN:
         pytest.skip('Explicit owned native host qualification required')
     path = tmp_path / 'cluster'
@@ -32,7 +33,8 @@ def native(tmp_path):
     endpoint = str(uuid.uuid4())
     filename = tmp_path / 'grants.json'
     filename.write_text(json.dumps(dict(format='scratchrobin.postgresql.host-tools@1', grants=[dict(endpoint_id=endpoint, clusters=[dict(id='owned', path=str(path))], summary_files=[])])))
-    tools = HostTools({name: str(Path(BIN) / name) for name in OPERATIONS.values()})
+    from pgadmin.cdeadmin.providers.postgresql.native_tools import resolve_paths
+    tools = HostTools(resolve_paths(OPERATIONS.values(), BIN, request.param))
     jobs = PostgreSQLHostToolJobs(tmp_path / 'receipts.json', tmp_path / 'jobs')
     n = SimpleNamespace(path=path, endpoint=endpoint, manifest=filename, tools=tools, jobs=jobs, workspace=jobs.prepare_scope(1, endpoint))
     try:
@@ -340,7 +342,7 @@ def test_host_tool_contract_is_exactly_the_native_typed_inventory():
     assert len(rows) == 13
     for row in rows:
         assert all(field['control'] in {'text','number','boolean','select','grid'} for field in row['fields'])
-        assert row['resource_kind'] == 'server' and row['status'] == 'draft'
+        assert row['resource_kind'] == 'server' and row['status'] in {'draft', 'complete', 'blocked'}
 
 
 def test_checksum_tablespace_grant_and_independent_native_values(native):

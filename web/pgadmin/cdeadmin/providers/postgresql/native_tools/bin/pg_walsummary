@@ -1,0 +1,189 @@
+#!/usr/bin/env python3
+# pg_walsummary: print the contents of WAL summary files.
+# Python port of PostgreSQL 18.3 src/bin/pg_walsummary/pg_walsummary.c and the reader half of
+# src/common/blkreftable.c (the block reference table file format).
+# Portions Copyright (c) 1996-2026, PostgreSQL Global Development Group
+# (PostgreSQL Licence; see pgnative_common.py.)
+import os
+import struct
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import pgnative_common as common  # noqa: E402
+
+BLOCKREFTABLE_MAGIC = 0x652B137B
+BLOCKS_PER_CHUNK = 1 << 16
+BLOCKS_PER_ENTRY = 16                                   # bits in a uint16
+MAX_ENTRIES_PER_CHUNK = BLOCKS_PER_CHUNK // BLOCKS_PER_ENTRY
+SERIALIZED_ENTRY = struct.Struct('<IIIiII')             # spc, db, rel, forknum, limit_block, nchunks
+INVALID_BLOCK = 0xFFFFFFFF
+FORK_NAMES = ('main', 'fsm', 'vm', 'init')
+
+
+class SummaryError(Exception):
+    pass
+
+
+class Reader(object):
+    """BlockRefTableReader: a CRC-ing sequential reader over one summary file."""
+
+    def __init__(self, handle, filename):
+        self.handle = handle
+        self.filename = filename
+        self.crc = 0xFFFFFFFF
+        self.chunk_size = []
+        self.total_chunks = 0
+        self.consumed = 0
+        self.chunk_data = ()
+        self.position = 0
+        magic = struct.unpack('<I', self.read(4))[0]
+        if magic != BLOCKREFTABLE_MAGIC:
+            raise SummaryError('file "%s" has wrong magic number: expected %u, found %u'
+                               % (filename, BLOCKREFTABLE_MAGIC, magic))
+
+    def read(self, length):
+        data = b''
+        while len(data) < length:
+            block = self.handle.read(length - len(data))
+            if not block:
+                raise SummaryError('file "%s" ends unexpectedly' % self.filename)
+            data += block
+        self.crc = common.crc32c(data, self.crc)
+        return data
+
+    def next_relation(self):
+        """Returns (spc, db, rel, forknum, limit_block) or None at the end (after checking the CRC)."""
+        raw = self.read(SERIALIZED_ENTRY.size)
+        if raw == bytes(SERIALIZED_ENTRY.size):
+            expected = common.crc32c_final(self.crc)
+            actual = struct.unpack('<I', self.handle_read_crc())[0]
+            if expected != actual:
+                raise SummaryError('file "%s" has wrong checksum: expected %08X, found %08X'
+                                   % (self.filename, expected, actual))
+            return None
+        spc, db, rel, fork, limit, nchunks = SERIALIZED_ENTRY.unpack(raw)
+        self.chunk_size = list(struct.unpack('<%dH' % nchunks, self.read(nchunks * 2))) if nchunks else []
+        self.total_chunks = nchunks
+        self.consumed = 0
+        self.position = 0
+        return spc, db, rel, fork, limit
+
+    def handle_read_crc(self):
+        data = b''
+        while len(data) < 4:
+            block = self.handle.read(4 - len(data))
+            if not block:
+                raise SummaryError('file "%s" ends unexpectedly' % self.filename)
+            data += block
+        return data
+
+    def blocks(self):
+        """All block numbers of the current relation fork (BlockRefTableReaderGetBlocks drained)."""
+        found = []
+        while True:
+            if self.consumed > 0:
+                chunkno = self.consumed - 1
+                size = self.chunk_size[chunkno]
+                if size == MAX_ENTRIES_PER_CHUNK:
+                    for offset in range(BLOCKS_PER_CHUNK):
+                        word = self.chunk_data[offset // BLOCKS_PER_ENTRY]
+                        if word & (1 << (offset % BLOCKS_PER_ENTRY)):
+                            found.append(chunkno * BLOCKS_PER_CHUNK + offset)
+                else:
+                    for offset in self.chunk_data[:size]:
+                        found.append(chunkno * BLOCKS_PER_CHUNK + offset)
+            if self.consumed == self.total_chunks:
+                return found
+            size = self.chunk_size[self.consumed]
+            self.chunk_data = struct.unpack('<%dH' % size, self.read(size * 2)) if size else ()
+            self.consumed += 1
+
+
+def help_text(name):
+    print('%s prints the contents of a WAL summary file.\n' % name)
+    print('Usage:')
+    print('  %s [OPTION]... FILE...' % name)
+    print('\nOptions:')
+    print('  -i, --individual          list block numbers individually, not as ranges')
+    print("  -q, --quiet               don't print anything, just parse the files")
+    print('  -V, --version             output version information, then exit')
+    print('  -?, --help                show this help, then exit')
+    print('\nReport bugs to <pgsql-bugs@lists.postgresql.org>.')
+    print('PostgreSQL home page: <https://www.postgresql.org/>')
+
+
+def dump(individual, quiet, locator, fork, limit, reader):
+    spc, db, rel = locator
+    name = FORK_NAMES[fork]
+    if limit != INVALID_BLOCK:
+        print('TS %u, DB %u, REL %u, FORK %s: limit %u' % (spc, db, rel, name, limit))
+    blocks = reader.blocks()
+    if quiet:
+        return
+    blocks.sort()
+    index = 0
+    while index < len(blocks):
+        start = end = blocks[index]
+        index += 1
+        if not individual:
+            while index < len(blocks) and blocks[index] == end + 1:
+                end += 1
+                index += 1
+        if start == end:
+            print('TS %u, DB %u, REL %u, FORK %s: block %u' % (spc, db, rel, name, start))
+        else:
+            print('TS %u, DB %u, REL %u, FORK %s: blocks %u..%u' % (spc, db, rel, name, start, end))
+
+
+def main(argv):
+    name = common.progname(argv)
+    if len(argv) > 1:
+        if argv[1] in ('--help', '-?'):
+            help_text(name)
+            return 0
+        if argv[1] in ('--version', '-V'):
+            print('pg_walsummary (PostgreSQL) ' + common.PG_VERSION)
+            return 0
+    parsed = common.parse(argv, 'iq', ['individual', 'quiet'])
+    if parsed is None:
+        common.log_hint(name, 'Try "%s --help" for more information.' % name)
+        return 1
+    options, files = parsed
+    individual = quiet = False
+    for option, _value in options:
+        if option in ('-i', '--individual'):
+            individual = True
+        elif option in ('-q', '--quiet'):
+            quiet = True
+    if not files:
+        common.log_error(name, 'no input files specified')
+        common.log_hint(name, 'Try "%s --help" for more information.' % name)
+        return 1
+    for filename in files:
+        try:
+            handle = open(filename, 'rb')
+        except OSError as error:
+            common.log_error(name, 'could not open file "%s": %s' % (filename, error.strerror))
+            return 1
+        try:
+            reader = Reader(handle, filename)
+            while True:
+                relation = reader.next_relation()
+                if relation is None:
+                    break
+                spc, db, rel, fork, limit = relation
+                dump(individual, quiet, (spc, db, rel), fork, limit, reader)
+        except SummaryError as error:
+            sys.stdout.flush()
+            common.log_error(name, str(error))
+            return 1
+        except OSError as error:
+            common.log_error(name, 'could not read file "%s": %s' % (filename, error.strerror))
+            return 1
+        finally:
+            handle.close()
+    return 0
+
+
+if __name__ == '__main__':
+    sys.exit(main(sys.argv))

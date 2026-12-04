@@ -1,0 +1,318 @@
+#!/usr/bin/env python3
+# pg_test_fsync: compare the cost of the WAL sync methods on a file system.
+# Python port of PostgreSQL 18.3 src/bin/pg_test_fsync/pg_test_fsync.c (the Linux/POSIX path).
+# Portions Copyright (c) 1996-2026, PostgreSQL Global Development Group
+# (PostgreSQL Licence; see pgnative_common.py.)
+import locale
+import os
+import signal
+import sys
+import time
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import pgnative_common as common  # noqa: E402
+
+XLOG_BLCKSZ = 8192
+XLOG_BLCKSZ_K = XLOG_BLCKSZ // 1024
+DEFAULT_XLOG_SEG_SIZE = 16 * 1024 * 1024
+FSYNC_FILENAME = './pg_test_fsync.out'
+UINT_MAX = 4294967295
+LABEL = '        %-30s'
+OPS = '%13.3f ops/sec  %6.0f usecs/op\n'
+
+state = {'filename': FSYNC_FILENAME, 'secs': 5, 'unlink': False, 'alarm': False, 'start': 0.0}
+
+
+class Die(Exception):
+    pass
+
+
+def die(message, error=None):
+    raise Die('%s: %s' % (message, os.strerror(error.errno) if error is not None and error.errno else 'error'))
+
+
+def out(text):
+    sys.stdout.write(text)
+    sys.stdout.flush()
+
+
+def aligned_buffer():
+    """A block-aligned buffer: O_DIRECT needs it (the C program aligns inside a static array)."""
+    import mmap
+    size = DEFAULT_XLOG_SEG_SIZE
+    buffer = mmap.mmap(-1, size)           # page-aligned anonymous memory
+    buffer.write(os.urandom(size))
+    return buffer
+
+
+def start_timer():
+    state['alarm'] = False
+    signal.alarm(state['secs'])
+    state['start'] = time.time()
+
+
+def stop_timer(ops):
+    stop = time.time()
+    total = stop - state['start']
+    out(OPS % (ops / total, (total / ops) * 1000000))
+
+
+def open_direct(path, flags, mode=0):
+    return os.open(path, flags | getattr(os, 'O_DIRECT', 0), mode)
+
+
+def pwrite(descriptor, buffer, count, offset):
+    # memoryview slices keep the start address, which O_DIRECT needs block aligned (a bytes slice would copy it).
+    try:
+        written = os.pwrite(descriptor, memoryview(buffer)[:count], offset)
+    except OSError as error:
+        die('write failed', error)
+    if written != count:
+        raise Die('write failed')
+
+
+def run_loop(body):
+    ops = 0
+    while not state['alarm']:
+        body()
+        ops += 1
+    return ops
+
+
+def test_open():
+    try:
+        descriptor = os.open(state['filename'], os.O_RDWR | os.O_CREAT, 0o600)
+    except OSError as error:
+        die('could not open output file', error)
+    state['unlink'] = True
+    try:
+        if os.write(descriptor, memoryview(FULL)[:DEFAULT_XLOG_SEG_SIZE]) != DEFAULT_XLOG_SEG_SIZE:
+            raise Die('write failed')
+        os.fsync(descriptor)
+    except OSError as error:
+        die('fsync failed' if isinstance(error, OSError) and error.errno else 'write failed', error)
+    finally:
+        os.close(descriptor)
+
+
+def writes_then(descriptor, writes_per_op, sync):
+    def body():
+        for index in range(writes_per_op):
+            pwrite(descriptor, BUF, XLOG_BLCKSZ, index * XLOG_BLCKSZ)
+        sync()
+    return body
+
+
+def test_sync(writes_per_op):
+    if writes_per_op == 1:
+        out('\nCompare file sync methods using one %dkB write:\n' % XLOG_BLCKSZ_K)
+    else:
+        out('\nCompare file sync methods using two %dkB writes:\n' % XLOG_BLCKSZ_K)
+    out('(in "wal_sync_method" preference order, except fdatasync is Linux\'s default)\n')
+    fs_warning = False
+    out(LABEL % 'open_datasync')
+    try:
+        descriptor = open_direct(state['filename'], os.O_RDWR | os.O_DSYNC)
+    except OSError:
+        out('%21s\n' % 'n/a*')
+        fs_warning = True
+    else:
+        try:
+            start_timer()
+            ops = run_loop(writes_then(descriptor, writes_per_op, lambda: None))
+            stop_timer(ops)
+        finally:
+            os.close(descriptor)
+    for label, flag, call in (('fdatasync', 0, os.fdatasync), ('fsync', 0, os.fsync)):
+        out(LABEL % label)
+        try:
+            descriptor = os.open(state['filename'], os.O_RDWR)
+        except OSError as error:
+            die('could not open output file', error)
+        try:
+            start_timer()
+            ops = run_loop(writes_then(descriptor, writes_per_op, lambda call=call, d=descriptor: call(d)))
+            stop_timer(ops)
+        finally:
+            os.close(descriptor)
+    out(LABEL % 'fsync_writethrough')
+    out('%21s\n' % 'n/a')                    # no F_FULLFSYNC / FlushFileBuffers on this platform
+    out(LABEL % 'open_sync')
+    try:
+        descriptor = open_direct(state['filename'], os.O_RDWR | os.O_SYNC)
+    except OSError:
+        out('%21s\n' % 'n/a*')
+        fs_warning = True
+    else:
+        try:
+            start_timer()
+            ops = run_loop(writes_then(descriptor, writes_per_op, lambda: None))
+            stop_timer(ops)
+        finally:
+            os.close(descriptor)
+    if fs_warning:
+        out('* This file system and its mount options do not support direct\n  I/O, e.g. ext4 in journaled mode.\n')
+
+
+def test_open_sync(message, writes_size):
+    out(LABEL % message)
+    try:
+        descriptor = open_direct(state['filename'], os.O_RDWR | os.O_SYNC)
+    except OSError:
+        out('%21s\n' % 'n/a*')
+        return
+    try:
+        def body():
+            for index in range(16 // writes_size):
+                pwrite(descriptor, BUF, writes_size * 1024, index * writes_size * 1024)
+        start_timer()
+        ops = run_loop(body)
+        stop_timer(ops)
+    finally:
+        os.close(descriptor)
+
+
+def test_open_syncs():
+    out('\nCompare open_sync with different write sizes:\n')
+    out('(This is designed to compare the cost of writing 16kB in different write\nopen_sync sizes.)\n')
+    test_open_sync(' 1 * 16kB open_sync write', 16)
+    test_open_sync(' 2 *  8kB open_sync writes', 8)
+    test_open_sync(' 4 *  4kB open_sync writes', 4)
+    test_open_sync(' 8 *  2kB open_sync writes', 2)
+    test_open_sync('16 *  1kB open_sync writes', 1)
+
+
+def test_file_descriptor_sync():
+    out('\nTest if fsync on non-write file descriptor is honored:\n')
+    out('(If the times are similar, fsync() can sync data written on a different\ndescriptor.)\n')
+    path = state['filename']
+
+    def open_rw():
+        try:
+            return os.open(path, os.O_RDWR)
+        except OSError as error:
+            die('could not open output file', error)
+
+    out(LABEL % 'write, fsync, close')
+
+    def first():
+        descriptor = open_rw()
+        try:
+            if os.write(descriptor, memoryview(BUF)[:XLOG_BLCKSZ]) != XLOG_BLCKSZ:
+                raise Die('write failed')
+            os.fsync(descriptor)
+        finally:
+            os.close(descriptor)
+        os.close(open_rw())
+    start_timer()
+    stop_timer(run_loop(first))
+    out(LABEL % 'write, close, fsync')
+
+    def second():
+        descriptor = open_rw()
+        try:
+            if os.write(descriptor, memoryview(BUF)[:XLOG_BLCKSZ]) != XLOG_BLCKSZ:
+                raise Die('write failed')
+        finally:
+            os.close(descriptor)
+        descriptor = open_rw()
+        try:
+            os.fsync(descriptor)
+        finally:
+            os.close(descriptor)
+    start_timer()
+    stop_timer(run_loop(second))
+
+
+def test_non_sync():
+    out("\nNon-sync'ed %dkB writes:\n" % XLOG_BLCKSZ_K)
+    out(LABEL % 'write')
+    try:
+        descriptor = os.open(state['filename'], os.O_RDWR)
+    except OSError as error:
+        die('could not open output file', error)
+    try:
+        start_timer()
+        ops = run_loop(lambda: pwrite(descriptor, BUF, XLOG_BLCKSZ, 0))
+        stop_timer(ops)
+    finally:
+        os.close(descriptor)
+
+
+def cleanup(_signal, _frame):
+    if state['unlink']:
+        try:
+            os.unlink(state['filename'])
+        except OSError:
+            pass
+    os.write(1, b'\n')
+    os._exit(1)
+
+
+def main(argv):
+    try:
+        locale.setlocale(locale.LC_ALL, '')
+    except locale.Error:
+        pass
+    name = common.progname(argv)
+    if len(argv) > 1:
+        if argv[1] in ('--help', '-?'):
+            print('Usage: %s [-f FILENAME] [-s SECS-PER-TEST]' % name)
+            return 0
+        if argv[1] in ('--version', '-V'):
+            print('pg_test_fsync (PostgreSQL) ' + common.PG_VERSION)
+            return 0
+    parsed = common.parse(argv, 'f:s:', ['filename=', 'secs-per-test='])
+    if parsed is None:
+        common.log_hint(name, 'Try "%s --help" for more information.' % name)
+        return 1
+    options, rest = parsed
+    for option, value in options:
+        if option in ('-f', '--filename'):
+            state['filename'] = value
+        elif option in ('-s', '--secs-per-test'):
+            text = value.strip()
+            if not text.isdigit() or int(text) > UINT_MAX:
+                common.log_error(name, 'invalid argument for option --secs-per-test')
+                common.log_hint(name, 'Try "%s --help" for more information.' % name)
+                return 1
+            state['secs'] = int(text)
+            if state['secs'] == 0:
+                common.log_error(name, '--secs-per-test must be in range %u..%u' % (1, UINT_MAX))
+                return 1
+    if rest:
+        common.log_error(name, 'too many command-line arguments (first is "%s")' % rest[0])
+        common.log_hint(name, 'Try "%s --help" for more information.' % name)
+        return 1
+    seconds = state['secs']
+    print('%u second per test' % seconds if seconds == 1 else '%u seconds per test' % seconds)
+    print('O_DIRECT supported on this platform for open_datasync and open_sync.' if hasattr(os, 'O_DIRECT')
+          else 'Direct I/O is not supported on this platform.')
+    signal.signal(signal.SIGINT, cleanup)
+    signal.signal(signal.SIGTERM, cleanup)
+    signal.signal(signal.SIGHUP, cleanup)
+    signal.signal(signal.SIGALRM, lambda _s, _f: state.__setitem__('alarm', True))
+    global BUF, FULL
+    BUF = aligned_buffer()
+    FULL = BUF
+    try:
+        test_open()
+        test_sync(1)
+        test_sync(2)
+        test_open_syncs()
+        test_file_descriptor_sync()
+        test_non_sync()
+        os.unlink(state['filename'])
+    except (Die, OSError) as error:
+        common.log_error(name, str(error) if isinstance(error, Die) else '%s: %s' % ('I/O failed', error.strerror))
+        if state['unlink']:
+            try:
+                os.unlink(state['filename'])
+            except OSError:
+                pass
+        return 1
+    return 0
+
+
+if __name__ == '__main__':
+    sys.exit(main(sys.argv))

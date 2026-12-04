@@ -1,0 +1,163 @@
+#!/usr/bin/env python3
+# pg_archivecleanup: remove older WAL files from a PostgreSQL archive.
+# Python port of PostgreSQL 18.3 src/bin/pg_archivecleanup/pg_archivecleanup.c.
+# Portions Copyright (c) 1996-2026, PostgreSQL Global Development Group
+# (PostgreSQL Licence; see pgnative_common.py.)
+import os
+import re
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import pgnative_common as common  # noqa: E402
+
+HEX = '0123456789ABCDEF'
+XLOG_FNAME_LEN = 24
+MAXPGPATH = 1024
+
+
+def span(name):
+    count = 0
+    for character in name:
+        if character not in HEX:
+            break
+        count += 1
+    return count
+
+
+def is_xlog_file_name(name):
+    return len(name) == XLOG_FNAME_LEN and span(name) == XLOG_FNAME_LEN
+
+
+def is_partial_xlog_file_name(name):
+    return len(name) == XLOG_FNAME_LEN + 8 and span(name) == XLOG_FNAME_LEN and name[XLOG_FNAME_LEN:] == '.partial'
+
+
+def is_backup_history_file_name(name):
+    return len(name) > XLOG_FNAME_LEN and span(name) == XLOG_FNAME_LEN and name.endswith('.backup')
+
+
+def trim_extension(name, extension):
+    if extension is None:
+        return name
+    if len(name) > len(extension) and name.endswith(extension):
+        return name[:-len(extension)] if extension else name
+    return name
+
+
+def usage(name):
+    print('%s removes older WAL files from PostgreSQL archives.\n' % name)
+    print('Usage:')
+    print('  %s [OPTION]... ARCHIVELOCATION OLDESTKEPTWALFILE' % name)
+    print('\nOptions:')
+    print('  -b, --clean-backup-history  clean up files including backup history files')
+    print('  -d, --debug                 generate debug output (verbose mode)')
+    print('  -n, --dry-run               dry run, show the names of the files that would be\n'
+          '                              removed')
+    print('  -V, --version               output version information, then exit')
+    print('  -x, --strip-extension=EXT   strip this extension before identifying files for\n'
+          '                              clean up')
+    print('  -?, --help                  show this help, then exit')
+    print('\nFor use as "archive_cleanup_command" in postgresql.conf:\n'
+          "  archive_cleanup_command = 'pg_archivecleanup [OPTION]... ARCHIVELOCATION %r'\n"
+          'e.g.\n'
+          "  archive_cleanup_command = 'pg_archivecleanup /mnt/server/archiverdir %r'")
+    print('\nOr for use as a standalone archive cleaner:\n'
+          'e.g.\n'
+          '  pg_archivecleanup /mnt/server/archiverdir 000000010000000000000010.00000020.backup')
+    print('\nReport bugs to <pgsql-bugs@lists.postgresql.org>.')
+    print('PostgreSQL home page: <https://www.postgresql.org/>')
+
+
+def main(argv):
+    name = common.progname(argv)
+    if len(argv) > 1:
+        if argv[1] in ('--help', '-?'):
+            usage(name)
+            return 0
+        if argv[1] in ('--version', '-V'):
+            print('pg_archivecleanup (PostgreSQL) ' + common.PG_VERSION)
+            return 0
+    parsed = common.parse(argv, 'bdnx:', ['clean-backup-history', 'debug', 'dry-run', 'strip-extension='])
+    if parsed is None:
+        common.log_hint(name, 'Try "%s --help" for more information.' % name)
+        return 2
+    options, rest = parsed
+    dry_run = clean_history = debug = False
+    extension = None
+    for option, value in options:
+        if option in ('-b', '--clean-backup-history'):
+            clean_history = True
+        elif option in ('-d', '--debug'):
+            debug = True
+        elif option in ('-n', '--dry-run'):
+            dry_run = True
+        elif option in ('-x', '--strip-extension'):
+            extension = value
+    if not rest:
+        common.log_error(name, 'must specify archive location')
+        common.log_hint(name, 'Try "%s --help" for more information.' % name)
+        return 2
+    location = rest.pop(0)
+    if not rest:
+        common.log_error(name, 'must specify oldest kept WAL file')
+        common.log_hint(name, 'Try "%s --help" for more information.' % name)
+        return 2
+    restart = rest.pop(0)
+    if rest:
+        common.log_error(name, 'too many command-line arguments')
+        common.log_hint(name, 'Try "%s --help" for more information.' % name)
+        return 2
+    if not os.path.isdir(location):
+        common.log_error(name, 'archive location "%s" does not exist' % location)
+        return 2
+    # SetWALFileNameForCleanup()
+    restart = trim_extension(restart, extension)
+    cleanup = None
+    if is_xlog_file_name(restart):
+        cleanup = restart
+    elif is_partial_xlog_file_name(restart):
+        match = re.match(r'([0-9A-Fa-f]{1,8})([0-9A-Fa-f]{8})([0-9A-Fa-f]{8})\.partial$', restart)
+        if match:
+            cleanup = '%08X%08X%08X' % tuple(int(part, 16) for part in match.groups())
+    elif is_backup_history_file_name(restart):
+        match = re.match(r'([0-9A-Fa-f]{8})([0-9A-Fa-f]{8})([0-9A-Fa-f]{8})\.([0-9A-Fa-f]{8})\.backup$', restart)
+        if match:
+            cleanup = '%08X%08X%08X' % tuple(int(part, 16) for part in match.groups()[:3])
+    if cleanup is None:
+        common.log_error(name, 'invalid file name argument')
+        common.log_hint(name, 'Try "%s --help" for more information.' % name)
+        return 2
+    if debug:
+        sys.stderr.write('%s: keeping WAL file "%s/%s" and later\n' % (name, location, cleanup))
+    # CleanupPriorWALFiles()
+    try:
+        entries = list(os.scandir(location))
+    except OSError as error:
+        common.log_error(name, 'could not open archive location "%s": %s' % (location, error.strerror))
+        return 1
+    for entry in entries:
+        walfile = trim_extension(entry.name[:MAXPGPATH - 1], extension)
+        if not (is_xlog_file_name(walfile) or is_partial_xlog_file_name(walfile)
+                or (clean_history and is_backup_history_file_name(walfile))):
+            continue
+        # The timeline (first 8 characters) is ignored: a parent timeline's segments are kept as needed.
+        if walfile[8:] >= cleanup[8:]:
+            continue
+        path = '%s/%s' % (location, entry.name)
+        if dry_run:
+            print(path)
+            if debug:
+                sys.stderr.write('%s: file "%s" would be removed\n' % (name, path))
+            continue
+        if debug:
+            sys.stderr.write('%s: removing file "%s"\n' % (name, path))
+        try:
+            os.unlink(path)
+        except OSError as error:
+            common.log_error(name, 'could not remove file "%s": %s' % (path, error.strerror))
+            return 1
+    return 0
+
+
+if __name__ == '__main__':
+    sys.exit(main(sys.argv))

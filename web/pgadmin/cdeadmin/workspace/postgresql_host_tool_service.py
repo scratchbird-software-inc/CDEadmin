@@ -53,9 +53,16 @@ def action(service, server, request, *, host_authorized=False):
         return {'status': jobs.get, 'cancel': jobs.cancel, 'reconcile': jobs.reconcile}[stage](request.get('job_id'), owner, endpoint)
     directory = current_app.config.get('CDEADMIN_POSTGRESQL_HOST_BINARY_PATH')
     if not directory:
-        directory = str(Path(paths_for_app(current_app)['pg_controldata']).parent)
-    paths = {name: str(Path(directory) / (name + ('.exe' if __import__('os').name == 'nt' else '')))
-             for name in OPERATIONS.values()}
+        try:
+            directory = str(Path(paths_for_app(current_app)['pg_controldata']).parent)
+        except Exception:  # noqa: BLE001 - no vendor tools installed: the native ports still serve
+            directory = None
+    # The ported tools run from our own native launchers unless the operator chooses vendor binaries
+    # (CDEADMIN_POSTGRESQL_HOST_TOOLS = native | vendor | auto, default native).
+    from ..providers.postgresql.native_tools import resolve_paths
+    paths = resolve_paths(OPERATIONS.values(), directory,
+                          current_app.config.get('CDEADMIN_POSTGRESQL_HOST_TOOLS') or 'native')
+    paths = {name: value for name, value in paths.items() if value}
     tools = HostTools(paths)
     workspace = jobs.prepare_scope(owner, endpoint)
     if stage == 'catalog':

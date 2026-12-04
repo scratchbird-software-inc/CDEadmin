@@ -1,0 +1,94 @@
+#!/usr/bin/env python3
+# pg_test_timing: measure the overhead of reading the system clock.
+# Python port of PostgreSQL 18.3 src/bin/pg_test_timing/pg_test_timing.c.
+# Portions Copyright (c) 1996-2026, PostgreSQL Global Development Group
+# (PostgreSQL Licence; see pgnative_common.py.)
+#
+# NOTE: this measures the clock read *as made from Python*, which adds interpreter overhead to every loop. The
+# figures describe this host's timer, not what the C program (and therefore a PostgreSQL backend) would see.
+import locale
+import os
+import sys
+import time
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import pgnative_common as common  # noqa: E402
+
+UINT_MAX = 4294967295
+
+
+def main(argv):
+    try:
+        locale.setlocale(locale.LC_ALL, '')
+    except locale.Error:
+        pass
+    name = common.progname(argv)
+    if len(argv) > 1:
+        if argv[1] in ('--help', '-?'):
+            print('Usage: %s [-d DURATION]' % name)
+            return 0
+        if argv[1] in ('--version', '-V'):
+            print('pg_test_timing (PostgreSQL) ' + common.PG_VERSION)
+            return 0
+    parsed = common.parse(argv, 'd:', ['duration='])
+    if parsed is None:
+        sys.stderr.write('Try "%s --help" for more information.\n' % name)
+        return 1
+    options, rest = parsed
+    duration = 3
+    for option, value in options:
+        if option in ('-d', '--duration'):
+            text = value.strip()
+            if not text.isdigit() or int(text) > UINT_MAX:
+                sys.stderr.write('%s: invalid argument for option --duration\n' % name)
+                sys.stderr.write('Try "%s --help" for more information.\n' % name)
+                return 1
+            duration = int(text)
+            if duration == 0:
+                sys.stderr.write('%s: --duration must be in range %u..%u\n' % (name, 1, UINT_MAX))
+                return 1
+    if rest:
+        sys.stderr.write('%s: too many command-line arguments (first is "%s")\n' % (name, rest[0]))
+        sys.stderr.write('Try "%s --help" for more information.\n' % name)
+        return 1
+    print('Testing timing overhead for %u second%s.' % (duration, '' if duration == 1 else 's'))
+    sys.stderr.write('%s: note: measured from Python, so each loop includes interpreter overhead; '
+                     'these figures are not comparable with the C program\'s.\n' % name)
+    sys.stdout.flush()
+    histogram = [0] * 32
+    total = duration * 1000000
+    now = time.monotonic_ns
+    start = now()
+    current = start // 1000
+    loops = 0
+    elapsed = 0
+    while elapsed < total:
+        previous = current
+        sample = now()
+        current = sample // 1000
+        diff = current - previous
+        if diff < 0:
+            sys.stderr.write('Detected clock going backwards in time.\n')
+            sys.stderr.write('Time warp: %d ms\n' % diff)
+            return 1
+        bits = 0
+        while diff:
+            diff >>= 1
+            bits += 1
+        histogram[min(bits, 31)] += 1
+        loops += 1
+        elapsed = (sample - start) // 1000
+    seconds = (now() - start) / 1e9
+    print('Per loop time including overhead: %0.2f ns' % (seconds * 1e9 / loops))
+    max_bit = 31
+    while max_bit > 0 and histogram[max_bit] == 0:
+        max_bit -= 1
+    print('Histogram of timing durations:')
+    print('%6s   %10s %10s' % ('< us', '% of total', 'count'))
+    for index in range(max_bit + 1):
+        print('%6d    %9.5f %10d' % (1 << index, histogram[index] * 100 / loops, histogram[index]))
+    return 0
+
+
+if __name__ == '__main__':
+    sys.exit(main(sys.argv))

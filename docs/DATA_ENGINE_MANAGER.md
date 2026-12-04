@@ -63,7 +63,7 @@ marked **verify** needs a live check before anyone relies on it.
 
 | Engine | Forms | Object kinds | Operations (complete / draft) | Tools declared | Security Manager |
 | --- | ---: | ---: | --- | ---: | --- |
-| PostgreSQL | 41 | 51 | 78 (65 / **13**) | 43 | yes |
+| PostgreSQL | 41 | 51 | 78 (71 / **3** / 4 blocked) | 43 | yes |
 | MySQL | 28 | 36 | 123 (123 / 0) | 39 | yes |
 | MariaDB | 31 | 36 | 90 (90 / 0) | 27 | **no descriptor** |
 | Firebird (server and embedded) | 24 | 28 | 41 (41 / 0) | 49 | yes |
@@ -78,6 +78,14 @@ Back-end providers exist for all six (catalog capture, execution with paging and
 ## 6. Feature matrix
 
 State: **Built** (code present and wired, from reading), **Partial**, **Gap** (not found), **Verify** (present but not confirmed working end to end). IDs are new and stable.
+
+### 6.0 Native ports of PostgreSQL host utilities (DM-EDIT-05, 4 December 2026)
+
+Following the owner direction to bundle no vendor command-line tools, six PostgreSQL 18 utilities now run from **native Python ports** of the PostgreSQL 18.3 programs (`providers/postgresql/native_tools/`; PostgreSQL Licence, notices kept in each file): `pg_controldata`, `pg_test_timing`, `pg_test_fsync`, `pg_archivecleanup`, `pg_walsummary` and `pg_checksums`. They keep the originals' command lines, output and exit codes, so the host-tool pipeline (validation, review, receipts, cancellation) is unchanged. `CDEADMIN_POSTGRESQL_HOST_TOOLS` chooses `native` (default), `vendor` or `auto`.
+
+* **Held to the C program:** `tools/tests/test_postgresql_native_tools.py` runs both on the same input: `pg_controldata` identical in three locales and on a corrupt control file; `pg_walsummary` identical on real summaries in every mode and on truncated, bad-magic, bad-CRC and missing files; `pg_archivecleanup` identical output and files removed across ten argument cases; `pg_checksums` enable leaves every relation page byte-identical, each tool verifies the other's cluster, corruption and refusals match, and disable leaves an equivalent control file. `tools/tests/test_postgresql_host_tools.py` now runs every host-tool test with both the native launcher and the vendor binary.
+* **Limits:** `pg_test_timing` measures the clock from Python, so its figures are not comparable with the C program's (it says so on stderr); `pg_checksums` takes about a millisecond per 8 kB page; the launchers are POSIX only (Windows and macOS belong to the platform teams).
+* **Not ported:** `initdb`, `pg_upgrade`, `pg_rewind` and `pg_createsubscriber` need a built server and stay on the operator's PostgreSQL install through the optional host-binary path. They are **blocked** on the environment `postgresql-server-install-tools` (`docs/TEST_ENVIRONMENT_NEEDS.md`); they are proven live today only against the PostgreSQL 17 and 18 installs on the development host. `pg_amcheck` (SQL over `amcheck`), `pg_resetwal` (read-only dry run first) and `pgbench` are the next candidates and stay draft.
 
 ### 6.1 Connections (DM-CONN)
 
@@ -121,7 +129,7 @@ State: **Built** (code present and wired, from reading), **Partial**, **Gap** (n
 | DM-EDIT-02 | Tier 2 and 3 operation dialogs: plan, confirm, receipt, execution host, output | Built | `OperationDialog.jsx` |
 | DM-EDIT-03 | Read-only mode and native diff view | Built | |
 | DM-EDIT-04 | Bulk plan and apply | Built (back end) | `visual_admin_bulk_*`; front-end reach **verify** |
-| DM-EDIT-05 | Every operation complete (not draft) for the six engines | **Gap (in progress)** | PostgreSQL 13 and SQLite 1 draft and 10 blocked operations (section 5; SQLite: 90 original-session editor operations closed 4 December 2026, through real native job managers; the blocked ones are in `docs/TEST_ENVIRONMENT_NEEDS.md`); PostgreSQL batches 1 to 3 (every PostgreSQL SQL operation: server, column, extended statistics, parameter and default privileges, indexes, catalog, foreign schema, prepared transactions) closed 3 December 2026 with live PostgreSQL 18.3 round trips. The 13 left are host command-line tools, awaiting an owner decision. **Owner: finish all before 0.4** |
+| DM-EDIT-05 | Every operation complete (not draft) for the six engines | **Gap (in progress)** | PostgreSQL 3 draft (`pg_amcheck`, `pg_resetwal`, `pgbench`) and 4 blocked, and SQLite 1 draft and 10 blocked operations (section 5; PostgreSQL: six host utilities now run from native Python ports, see section 6.0; SQLite: 90 original-session editor operations closed 4 December 2026, through real native job managers; the blocked ones are in `docs/TEST_ENVIRONMENT_NEEDS.md`); PostgreSQL batches 1 to 3 (every PostgreSQL SQL operation: server, column, extended statistics, parameter and default privileges, indexes, catalog, foreign schema, prepared transactions) closed 3 December 2026 with live PostgreSQL 18.3 round trips. The 13 left are host command-line tools, awaiting an owner decision. **Owner: finish all before 0.4** |
 
 ### 6.5 Data Viewer (DM-VIEW; normative in `data_navigator_surfaces.rst`)
 
@@ -237,7 +245,7 @@ The module is acceptable for Alpha 0.4 when, for each of the six engines, all of
 
 ## 11. Decisions answered, 2026-12-03
 
-1. **Draft operations: finish them all before 0.4** (PostgreSQL 40, SQLite 113; now PostgreSQL 13, SQLite 1 draft and 10 blocked). Where an operation proves not viable for an engine, the limit and the reason are stated; nothing is dropped silently.
+1. **Draft operations: finish them all before 0.4** (PostgreSQL 40, SQLite 113; now PostgreSQL 3 draft and 4 blocked, SQLite 1 draft and 10 blocked). Where an operation proves not viable for an engine, the limit and the reason are stated; nothing is dropped silently.
 2. **Dashboards:** every supported engine gets a viewer, or a plain statement that it has none and why.
 3. **Recents and favourites:** favourites in the Data Explorer tree; recents on the user dashboard.
 4. **Test data** lives in Data Developer (`docs/DATA_DEVELOPER.md` DD-TD).

@@ -1,0 +1,253 @@
+"""The native ports of PostgreSQL utilities are held to the C programs (work queue item 17).
+
+Each test runs the vendor binary (from ``CDEADMIN_POSTGRESQL_HOST_TOOL_TEST_BIN``, the PostgreSQL 18 client tools of the
+live test environment) and our launcher on the same input and compares what they print, what they leave on disk and
+their exit codes. Timings (``pg_test_timing``, ``pg_test_fsync``) can only be compared in shape.
+"""
+import os
+import re
+import shutil
+import socket
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path[:0] = [str(ROOT / 'web')]
+from pgadmin.cdeadmin.providers.postgresql.native_tools import NATIVE_TOOLS, bin_directory, launcher  # noqa: E402
+
+BIN = os.environ.get('CDEADMIN_POSTGRESQL_HOST_TOOL_TEST_BIN')
+pytestmark = pytest.mark.skipif(not BIN, reason='Explicit owned native host qualification required')
+
+
+def run(tool, *args, native=False, env=None, timeout=120):
+    command = ([sys.executable, launcher(tool)] if native else [str(Path(BIN) / tool)]) + [str(a) for a in args]
+    done = subprocess.run(command, capture_output=True, text=True, timeout=timeout, env={**os.environ, **(env or {})})
+    return done.returncode, done.stdout, done.stderr
+
+
+def both(tool, *args, scrub=(), **kwargs):
+    """Run vendor and native; return (vendor, native) with the program path and any scrub strings normalised."""
+    results = []
+    for native in (False, True):
+        code, out, err = run(tool, *args, native=native, **kwargs)
+        text = lambda value: re.sub(re.escape(str(Path(BIN) / tool)) + '|' + re.escape(launcher(tool)), tool,
+                                    value) if value else value
+        for old, new in scrub:
+            out, err = out.replace(old, new), err.replace(old, new)
+        results.append((code, text(out), text(err)))
+    return results
+
+
+@pytest.fixture(scope='module')
+def cluster(tmp_path_factory):
+    path = tmp_path_factory.mktemp('native-tools') / 'cluster'
+    done = subprocess.run([str(Path(BIN) / 'initdb'), '-D', str(path), '--auth=trust', '--no-locale', '--encoding=UTF8',
+                           '--no-data-checksums'], capture_output=True, text=True, timeout=120)
+    assert done.returncode == 0, done.stderr
+    return path
+
+
+def test_every_ported_tool_has_an_executable_launcher_and_a_version():
+    for tool in NATIVE_TOOLS:
+        assert launcher(tool), tool
+        code, out, _ = run(tool, '--version', native=True)
+        assert code == 0 and re.fullmatch(r'%s \(PostgreSQL\) 18\.\d+\n' % tool, out), (tool, out)
+        code, out, _ = run(tool, '--help', native=True)
+        assert code == 0 and out.strip(), tool
+
+
+def test_pg_controldata_is_identical_in_every_locale(cluster):
+    for locale in ('C', 'C.UTF-8', 'en_US.UTF-8'):
+        vendor, native = both('pg_controldata', cluster, env={'LC_ALL': locale})
+        assert vendor == native, locale
+    assert vendor[0] == 0 and 'Database cluster state' in vendor[1]
+
+
+def test_pg_controldata_reports_the_same_corruption_warning_and_missing_file(cluster, tmp_path):
+    broken = tmp_path / 'broken'
+    shutil.copytree(cluster, broken)
+    control = broken / 'global/pg_control'
+    data = bytearray(control.read_bytes())
+    data[100] ^= 0xFF
+    control.write_bytes(data)
+    vendor, native = both('pg_controldata', broken)
+    assert vendor == native and 'CRC checksum does not match' in vendor[2]
+    vendor, native = both('pg_controldata', tmp_path / 'absent', scrub=[(str(tmp_path), '')])
+    assert vendor == native and vendor[0] == 1
+
+
+def test_pg_archivecleanup_removes_and_lists_exactly_what_the_original_does(tmp_path):
+    names = ['000000010000000000000008', '000000010000000000000009', '00000001000000000000000A',
+             '00000001000000000000000A.partial', '00000001000000000000000B',
+             '000000010000000000000009.00000028.backup', '000000020000000000000007', '000000020000000000000007.gz',
+             'notes.txt']
+    cases = [('-n', '{d}', '00000001000000000000000A'), ('-n', '-b', '{d}', '00000001000000000000000A'),
+             ('-n', '-x', '.gz', '{d}', '00000001000000000000000A.gz'),
+             ('-n', '{d}', '00000001000000000000000A.partial'),
+             ('-n', '-b', '{d}', '000000010000000000000009.00000028.backup'),
+             ('-n', '-d', '{d}', '00000001000000000000000A'), ('-n', '{d}', 'bogus'), ('-n',), (),
+             ('-n', str(tmp_path / 'absent'), '00000001000000000000000A')]
+    for case in cases:
+        outcome = []
+        for native in (False, True):
+            directory = tmp_path / ('n' if native else 'v')
+            shutil.rmtree(directory, ignore_errors=True)
+            directory.mkdir()
+            for name in names:
+                (directory / name).touch()
+            code, out, err = run('pg_archivecleanup', *[a.replace('{d}', str(directory)) for a in case], native=native)
+            clean = lambda text: '\n'.join(sorted(text.replace(str(directory), 'DIR').replace(str(tmp_path), 'T')
+                                                  .replace(str(Path(BIN) / 'pg_archivecleanup'), 'pg_archivecleanup')
+                                                  .replace(launcher('pg_archivecleanup'), 'pg_archivecleanup')
+                                                  .splitlines()))
+            outcome.append((code, clean(out), clean(err), sorted(os.listdir(directory))))
+        assert outcome[0] == outcome[1], case
+    # and the real removal
+    for native in (False, True):
+        directory = tmp_path / ('rn' if native else 'rv')
+        directory.mkdir()
+        for name in names:
+            (directory / name).touch()
+        assert run('pg_archivecleanup', directory, '00000001000000000000000A', native=native)[0] == 0
+    assert sorted(os.listdir(tmp_path / 'rv')) == sorted(os.listdir(tmp_path / 'rn'))
+    assert '000000010000000000000008' not in os.listdir(tmp_path / 'rn')
+
+
+def free_port():
+    with socket.socket() as sock:
+        sock.bind(('127.0.0.1', 0))
+        return sock.getsockname()[1]
+
+
+@pytest.fixture(scope='module')
+def populated(tmp_path_factory):
+    """A cluster with data and WAL summaries, then cleanly shut down."""
+    psycopg = pytest.importorskip('psycopg')
+    root = tmp_path_factory.mktemp('native-populated')
+    path = root / 'c'
+    done = subprocess.run([str(Path(BIN) / 'initdb'), '-D', str(path), '--auth=trust', '--no-locale', '--encoding=UTF8',
+                           '--no-data-checksums'], capture_output=True, text=True, timeout=120)
+    assert done.returncode == 0, done.stderr
+    port = free_port()
+    with open(path / 'postgresql.conf', 'a') as conf:
+        conf.write("summarize_wal = on\nfsync = off\nlisten_addresses = '127.0.0.1'\nport = %d\n"
+                   "unix_socket_directories = '%s'\n" % (port, root))
+    pg_ctl = str(Path(BIN) / 'pg_ctl')
+    subprocess.run([pg_ctl, '-D', str(path), '-l', str(root / 'log'), '-w', 'start'], check=True, capture_output=True,
+                   timeout=60)
+    try:
+        with psycopg.connect(host='127.0.0.1', port=port, dbname='postgres', user=os.environ.get('USER', 'postgres'),
+                             autocommit=True) as connection:
+            connection.execute("CREATE TABLE t(i int primary key, b text)")
+            connection.execute("INSERT INTO t SELECT g, repeat('x', 100) FROM generate_series(1, 30000) g")
+            connection.execute("DELETE FROM t WHERE i % 7 = 0")
+            connection.execute('CHECKPOINT')
+            connection.execute('SELECT pg_sleep(1.5)')
+            connection.execute("INSERT INTO t SELECT g + 100000, 'y' FROM generate_series(1, 100000) g")
+            connection.execute('CHECKPOINT')
+            connection.execute('SELECT pg_sleep(2)')
+    finally:
+        subprocess.run([pg_ctl, '-D', str(path), '-m', 'fast', '-w', 'stop'], check=True, capture_output=True, timeout=60)
+    return path
+
+
+def test_pg_walsummary_matches_on_real_summaries_in_every_mode(populated, tmp_path):
+    files = sorted(str(p) for p in (populated / 'pg_wal/summaries').glob('*.summary'))
+    assert files
+    for mode in ((), ('-i',), ('-q',), ('--individual', '--quiet')):
+        vendor, native = both('pg_walsummary', *mode, *files)
+        assert vendor == native, mode
+    assert vendor[0] == 0
+    vendor, native = both('pg_walsummary', *files[:1], '-i')
+    assert vendor == native and 'FORK main' in vendor[1]
+
+
+def test_pg_walsummary_reports_the_same_damage(populated, tmp_path):
+    files = sorted((populated / 'pg_wal/summaries').glob('*.summary'))
+    truncated = tmp_path / 'trunc.summary'
+    truncated.write_bytes(files[0].read_bytes()[:100])
+    junk = tmp_path / 'bad.summary'
+    junk.write_bytes(b'junkjunkjunk')
+    flipped = tmp_path / 'flip.summary'
+    data = bytearray(files[1].read_bytes())
+    data[-6] ^= 0xFF
+    flipped.write_bytes(data)
+    for target in (truncated, junk, flipped, tmp_path / 'absent.summary'):
+        vendor, native = both('pg_walsummary', target, scrub=[(str(tmp_path) + '/', '')])
+        assert vendor == native and vendor[0] == 1, target
+    assert both('pg_walsummary')[0] == both('pg_walsummary')[1]
+
+
+def data_files(root):
+    return {str(p.relative_to(root)): p.read_bytes() for sub in ('base', 'global') for p in (root / sub).rglob('*')
+            if p.is_file() and p.name != 'pg_control'}
+
+
+def test_pg_checksums_enable_check_corruption_and_disable_match_the_original(populated, tmp_path):
+    vendor_dir, native_dir = tmp_path / 'v', tmp_path / 'n'
+    shutil.copytree(populated, vendor_dir, ignore=shutil.ignore_patterns('postmaster.pid', 'summaries'))
+    shutil.copytree(populated, native_dir, ignore=shutil.ignore_patterns('postmaster.pid', 'summaries'))
+    scrub = lambda d: [(str(d), 'D')]
+    vendor = run('pg_checksums', '-e', '-D', vendor_dir)
+    native = run('pg_checksums', '-e', '-D', native_dir, native=True)
+    norm = lambda r, d: (r[0], r[1], r[2].replace(str(d), 'D'))
+    assert norm(vendor, vendor_dir)[:2] == norm(native, native_dir)[:2] and vendor[0] == 0
+    assert 'Blocks written: ' in vendor[1]
+    assert data_files(vendor_dir) == data_files(native_dir), 'every relation page must be byte-identical'
+    # each tool verifies the other's cluster
+    for directory in (vendor_dir, native_dir):
+        for use_native in (False, True):
+            code, out, _ = run('pg_checksums', '-c', '-D', directory, native=use_native)
+            assert code == 0 and 'Bad checksums:  0' in out
+    # corruption is found identically
+    target = next(p for p in sorted((native_dir / 'base').rglob('*')) if p.is_file() and p.stat().st_size > 8192 * 3
+                  and p.name.isdigit())
+    data = bytearray(target.read_bytes())
+    data[8192 * 2 + 4000] ^= 0x55
+    target.write_bytes(data)
+    mirror = vendor_dir / target.relative_to(native_dir)
+    mirror.write_bytes(data)
+    vendor_bad = run('pg_checksums', '-c', '-D', vendor_dir)
+    native_bad = run('pg_checksums', '-c', '-D', native_dir, native=True)
+    assert vendor_bad[0] == native_bad[0] == 1
+    assert vendor_bad[1] == native_bad[1]
+    assert vendor_bad[2].replace(str(vendor_dir), 'D') == native_bad[2].replace(str(native_dir), 'D')
+    assert 'checksum verification failed' in native_bad[2]
+    # filenode selection and refusals
+    node = target.name
+    assert run('pg_checksums', '-c', '-f', node, '-D', vendor_dir)[1] == \
+        run('pg_checksums', '-c', '-f', node, '-D', native_dir, native=True)[1]
+    for args in (['-e'], ['-e', '-f', '1'], ['-f', 'abc'], ['--sync-method=zzz']):
+        v = run('pg_checksums', *args, '-D', vendor_dir)
+        n = run('pg_checksums', *args, '-D', native_dir, native=True)
+        assert (v[0], v[1], v[2].replace(str(vendor_dir), 'D')) == (n[0], n[1], n[2].replace(str(native_dir), 'D')), args
+    # disable: equivalent control state
+    for directory, use_native in ((vendor_dir, False), (native_dir, True)):
+        assert run('pg_checksums', '-d', '-D', directory, native=use_native)[0] == 0
+    fields = lambda d: [line for line in run('pg_controldata', d)[1].splitlines() if 'last modified' not in line]
+    assert fields(vendor_dir) == fields(native_dir) and 'Data page checksum version:           0' in fields(native_dir)
+
+
+def test_pg_test_timing_and_pg_test_fsync_keep_the_original_shape(tmp_path):
+    vendor, native = both('pg_test_timing', '-d', '1')
+    assert vendor[0] == native[0] == 0
+    shape = lambda text: re.sub(r'[0-9.]+', 'N', text).splitlines()[:1] + re.sub(r'[0-9. ]+', ' ', text).splitlines()[2:3]
+    assert shape(vendor[1]) == shape(native[1])
+    assert native[1].splitlines()[1].startswith('Per loop time including overhead: ')
+    assert 'not comparable' in native[2]                  # the Python overhead is disclosed, never hidden
+    for args in (['-d', '0'], ['-d', 'x'], ['extra'], ['--bogus'], ['-x'], ['-d']):
+        v, n = both('pg_test_timing', *args)
+        assert v == n, args
+    v, n = both('pg_test_fsync', '-s', '1', '-f', str(tmp_path / 'f.out'), scrub=[(str(tmp_path), 'T')])
+    assert v[0] == n[0] == 0
+    norm = lambda text: [re.sub(r'\s+[0-9.]+ ops/sec\s+[0-9]+ usecs/op', ' OPS', re.sub(r'\s+n/a\*?$', ' NA', line))
+                         for line in text.splitlines()]
+    assert norm(v[1]) == norm(n[1])
+    assert not (tmp_path / 'f.out').exists()              # the scratch file is removed
+    for args in (['-s', '0'], ['-s', 'x'], ['extra'], ['--bogus']):
+        v, n = both('pg_test_fsync', *args)
+        assert v == n, args
