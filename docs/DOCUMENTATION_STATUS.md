@@ -4,10 +4,11 @@
 
 A document is **reviewed** when it carries a line such as "Documentation last reviewed: 3 December 2026" and its content was checked against the development build on that date. A document with no such line has **not been checked for Alpha 0.4**, however recently it changed. "Days since change" counts from the last Git change to the report date.
 
-* Documents listed: **403**
-* Reviewed on the report date (or the day before): **66**
+* Documents listed: **404**
+* Reviewed on the report date (or the day before): **71**
 * Release history (a record of past versions, not reviewed): **119**
-* Not reviewed for Alpha 0.4: **218**
+* Generated (refreshed by running their generator, not reviewed by hand): **1**
+* Not reviewed for Alpha 0.4: **213**
 
 ## Start here
 
@@ -48,16 +49,16 @@ A document is **reviewed** when it carries a line such as "Documentation last re
 
 | Document | Last changed | Days since change | Last reviewed |
 | :--- | :--- | ---: | :--- |
-| `docs/RETIRED_DOCUMENTS.md` | not in Git |  | 4 Dec 2026 |
-| `docs/AI_AGENT_TEST_ENVIRONMENT_SETUP.md` | 2026-11-14 | 20 | **not reviewed** |
+| `docs/ENGINEERING_CONSTRAINTS.md` | not in Git |  | 4 Dec 2026 |
+| `docs/AI_AGENT_TEST_ENVIRONMENT_SETUP.md` | 2026-11-14 | 20 | 4 Dec 2026 |
 | `docs/how-to/README.md` | 2026-11-25 | 9 | **not reviewed** |
 | `docs/how-to/custom-datatypes-and-domains-overview.md` | 2026-11-25 | 9 | **not reviewed** |
 | `docs/how-to/postgresql-domains-and-custom-types.md` | 2026-11-25 | 9 | **not reviewed** |
 | `docs/how-to/visual-builder-cte-and-window-queries.md` | 2026-11-25 | 9 | **not reviewed** |
 | `docs/DDN_LAYOUT_REFERENCE_NOTES.md` | 2026-12-02 | 2 | 3 Dec 2026 |
 | `docs/ALPHA04_WORK_ORDER.md` | 2026-12-03 | 1 | 3 Dec 2026 |
-| `docs/ANALYTICS_CONVERSION_REPORT.md` | 2026-12-03 | 1 | **not reviewed** |
-| `docs/ANALYTICS_JOB_MODEL.md` | 2026-12-03 | 1 | **not reviewed** |
+| `docs/ANALYTICS_CONVERSION_REPORT.md` *(generated; refresh it with its generator)* | 2026-12-03 | 1 | **not reviewed** |
+| `docs/ANALYTICS_JOB_MODEL.md` | 2026-12-03 | 1 | 4 Dec 2026 |
 | `docs/ANALYTICS_QA_REVIEW.md` | 2026-12-03 | 1 | **not reviewed** |
 | `docs/ATTACHMENTS.md` | 2026-12-03 | 1 | 3 Dec 2026 |
 | `docs/AUDIENCE_AND_TARGETS.md` | 2026-12-03 | 1 | 3 Dec 2026 |
@@ -82,10 +83,11 @@ A document is **reviewed** when it carries a line such as "Documentation last re
 | `docs/UI_USER_DASHBOARD_SCREENS.md` | 2026-12-03 | 1 | 3 Dec 2026 |
 | `docs/VERIFY_CHECKLIST.md` | 2026-12-03 | 1 | 3 Dec 2026 |
 | `docs/ALPHA400_FINDINGS.md` | 2026-12-04 | 0 | 3 Dec 2026 |
-| `docs/ANALYTICS_MODULE.md` | 2026-12-04 | 0 | **not reviewed** |
+| `docs/ANALYTICS_MODULE.md` | 2026-12-04 | 0 | 4 Dec 2026 |
 | `docs/DATA_ENGINE_MANAGER.md` | 2026-12-04 | 0 | 3 Dec 2026 |
 | `docs/MODULE_MAP.md` | 2026-12-04 | 0 | 4 Dec 2026 |
 | `docs/PROJECT_MANAGER.md` | 2026-12-04 | 0 | 3 Dec 2026 |
+| `docs/RETIRED_DOCUMENTS.md` | 2026-12-04 | 0 | 4 Dec 2026 |
 | `docs/TEST_ENVIRONMENT_NEEDS.md` | 2026-12-04 | 0 | 4 Dec 2026 |
 | `docs/USER_DASHBOARD.md` | 2026-12-04 | 0 | 3 Dec 2026 |
 | `docs/WORK_QUEUE_BY_EASE.md` | 2026-12-04 | 0 | 3 Dec 2026 |
@@ -98,7 +100,7 @@ A document is **reviewed** when it carries a line such as "Documentation last re
 | `docs/how-to/sequences-generators-and-identities-overview.md` | 2026-12-04 | 0 | **not reviewed** |
 
 ## Manual pages (docs/en_US/)
-Pages not yet reviewed, by kind: 114 ScratchRobin specification; 87 inherited pgAdmin reference; 119 pgAdmin release history. "Inherited pgAdmin reference" pages are over a year old and describe pgAdmin, not ScratchRobin; "pgAdmin release history" pages are kept for provenance and are not counted as unreviewed.
+Pages not yet reviewed, by kind: 116 ScratchRobin specification; 1 generated; refresh it with its generator; 84 inherited pgAdmin reference; 119 pgAdmin release history. "Inherited pgAdmin reference" pages are over a year old and describe pgAdmin, not ScratchRobin; "pgAdmin release history" pages are kept for provenance and are not counted as unreviewed.
 
 
 | Document | Last changed | Days since change | Last reviewed |
@@ -152,7 +154,6 @@ Pages not yet reviewed, by kind: 114 ScratchRobin specification; 87 inherited pg
 | `docs/en_US/release_notes_4_25.rst` *(pgAdmin release history)* | 2020-08-18 | 2299 | **not reviewed** |
 | `docs/en_US/release_notes_4_26.rst` *(pgAdmin release history)* | 2020-09-15 | 2271 | **not reviewed** |
 | `docs/en_US/release_notes_4_27.rst` *(pgAdmin release history)* | 2020-10-12 | 2244 | **not reviewed** |
-| `docs/en_US/modifying_tables.rst` *(inherited pgAdmin reference)* | 2020-10-28 | 2228 | **not reviewed** |
 | `docs/en_US/pgagent_install.rst` *(inherited pgAdmin reference)* | 2020-10-28 | 2228 | **not reviewed** |
 | `docs/en_US/using_pgagent.rst` *(inherited pgAdmin reference)* | 2020-10-28 | 2228 | **not reviewed** |
 | `docs/en_US/release_notes_4_28.rst` *(pgAdmin release history)* | 2020-11-09 | 2216 | **not reviewed** |
@@ -234,7 +235,6 @@ Pages not yet reviewed, by kind: 114 ScratchRobin specification; 87 inherited pg
 | `docs/en_US/server_deployment.rst` *(inherited pgAdmin reference)* | 2024-02-01 | 1037 | **not reviewed** |
 | `docs/en_US/release_notes_8_3.rst` *(pgAdmin release history)* | 2024-02-08 | 1030 | **not reviewed** |
 | `docs/en_US/release_notes_8_4.rst` *(pgAdmin release history)* | 2024-03-04 | 1005 | **not reviewed** |
-| `docs/en_US/managing_database_objects.rst` *(inherited pgAdmin reference)* | 2024-03-18 | 991 | **not reviewed** |
 | `docs/en_US/replica_nodes_dialog.rst` *(inherited pgAdmin reference)* | 2024-03-28 | 981 | **not reviewed** |
 | `docs/en_US/release_notes_8_5.rst` *(pgAdmin release history)* | 2024-04-09 | 969 | **not reviewed** |
 | `docs/en_US/release_notes_8_6.rst` *(pgAdmin release history)* | 2024-04-29 | 949 | **not reviewed** |
@@ -257,7 +257,6 @@ Pages not yet reviewed, by kind: 114 ScratchRobin specification; 87 inherited pg
 | `docs/en_US/mfa.rst` *(inherited pgAdmin reference)* | 2024-12-17 | 717 | **not reviewed** |
 | `docs/en_US/release_notes_9_0.rst` *(pgAdmin release history)* | 2025-02-03 | 669 | **not reviewed** |
 | `docs/en_US/release_notes_9_1.rst` *(pgAdmin release history)* | 2025-02-25 | 647 | **not reviewed** |
-| `docs/en_US/managing_cluster_objects.rst` *(inherited pgAdmin reference)* | 2025-03-03 | 641 | **not reviewed** |
 | `docs/en_US/directory_dialog.rst` *(inherited pgAdmin reference)* | 2025-03-17 | 627 | **not reviewed** |
 | `docs/en_US/release_notes_9_2.rst` *(pgAdmin release history)* | 2025-04-02 | 611 | **not reviewed** |
 | `docs/en_US/release_notes_9_3.rst` *(pgAdmin release history)* | 2025-04-23 | 590 | **not reviewed** |
@@ -406,7 +405,7 @@ Pages not yet reviewed, by kind: 114 ScratchRobin specification; 87 inherited pg
 | `docs/en_US/firebird_driver_development.rst` *(ScratchRobin specification)* | 2026-11-28 | 6 | **not reviewed** |
 | `docs/en_US/six_engine_audit_implementation.rst` *(ScratchRobin specification)* | 2026-11-29 | 5 | **not reviewed** |
 | `docs/en_US/config_store_firebird.rst` *(ScratchRobin specification)* | 2026-11-30 | 4 | **not reviewed** |
-| `docs/en_US/python_runtime_policy.rst` *(ScratchRobin specification)* | 2026-11-30 | 4 | **not reviewed** |
+| `docs/en_US/python_runtime_policy.rst` | 2026-11-30 | 4 | 4 Dec 2026 |
 | `docs/en_US/sql_builder.rst` *(ScratchRobin specification)* | 2026-12-02 | 2 | **not reviewed** |
 | `docs/en_US/analytics_alerts.rst` *(ScratchRobin specification)* | 2026-12-03 | 1 | **not reviewed** |
 | `docs/en_US/analytics_dashboard_ui.rst` *(ScratchRobin specification)* | 2026-12-03 | 1 | **not reviewed** |
@@ -437,4 +436,7 @@ Pages not yet reviewed, by kind: 114 ScratchRobin specification; 87 inherited pg
 | `docs/en_US/six_engine_remaining_work.rst` | 2026-12-03 | 1 | 3 Dec 2026 |
 | `docs/en_US/ui_unification_status.rst` | 2026-12-03 | 1 | 3 Dec 2026 |
 | `docs/en_US/workspace_handoff_status.rst` | 2026-12-03 | 1 | 3 Dec 2026 |
+| `docs/en_US/managing_cluster_objects.rst` *(ScratchRobin specification)* | 2026-12-04 | 0 | **not reviewed** |
+| `docs/en_US/managing_database_objects.rst` *(ScratchRobin specification)* | 2026-12-04 | 0 | **not reviewed** |
+| `docs/en_US/modifying_tables.rst` *(ScratchRobin specification)* | 2026-12-04 | 0 | **not reviewed** |
 | `docs/en_US/mysql_spatial_inspection.rst` *(ScratchRobin specification)* | 2026-12-04 | 0 | **not reviewed** |

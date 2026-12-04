@@ -1,0 +1,25 @@
+# Engineering constraints
+
+*Documentation last reviewed: 4 December 2026, for Alpha 0.4 (in preparation, not yet released). New document, written that day from the owner's direction; the places it points to were read, not re-run.*
+
+Owner direction, 4 December 2026. These apply to all new work and are the test for a change that touches a dependency, the
+place a calculation lives, or how code is written. PostgreSQL Licence.
+
+| ID | Constraint | What it means in practice |
+| --- | --- | --- |
+| EC-1 | **Outside libraries must be compatible with the PostgreSQL Licence, or be rewritten from scratch.** | Check a library's licence before it is added; record its licence and attribution (the `NOTICE` file) before anything refers to it. A library under a licence that is not compatible is not used; its job is written here instead. Permissive licences (MIT, BSD, Apache 2.0, and the PostgreSQL Licence itself) are the candidates. This is the same rule as the one for third-party assets in `AGENTS.md` (2026-11-29). |
+| EC-2 | **Python is compiled to native code** (Cython or an equivalent). | Write code that compiles well: ordinary functions and classes, no import-time side effects, no dependence on runtime patching of modules. The packaging plan is in `docs/en_US/native_packaging_and_driver_packs.rst`. |
+| EC-3 | **All calculations stay in the host application.** JavaScript is only for user interaction and display. | A decision, a status, an ordering, a parse, a schedule or a rule belongs in Python under `web/pgadmin/cdeadmin/`; the page draws what the host returns and sends what the user did. |
+| EC-4 | **Optimise as far as is practical, on a Python that does real multi-threading.** | The target runtime is a free-threaded CPython, so shared mutable state needs a real lock; do not rely on the GIL for safety. Which build is installed today, and what still blocks a GIL-free full product, is in `docs/en_US/python_runtime_policy.rst`. |
+
+## Where the current code departs from them
+
+Recorded so it can be fixed; not a claim that it is fixed.
+
+* **EC-3, the user dashboard.** The decisions about what to notify (quiet hours, mutes, what a locked dashboard may say), the tray
+  colour and tooltip, and the layout helpers are computed in JavaScript (`web/pgadmin/static/js/cdeadmin_ui/user_dashboard/notifications.js`
+  and `layout.js`). They belong in the host, which would return the finished tray status and the notifications to show.
+* **EC-4.** The native ports of the PostgreSQL utilities (`web/pgadmin/cdeadmin/providers/postgresql/native_tools/bin/`) run
+  their clients as Python threads, and say so; they are for checking a workload, not for measuring peak throughput.
+* **EC-1, Excel.** Excel import and export of assets is not built. The library that would do it, openpyxl, is MIT licensed and
+  therefore a candidate under EC-1; adding it is still a dependency decision (`docs/PROJECT_MANAGER.md` section 15).

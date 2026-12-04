@@ -40,6 +40,8 @@ The cube **designer** is part of Design & Planning (Design Navigator), launched 
 
 ## Cross-module rules that already exist
 
+Engineering constraints on dependencies, native compilation, where calculations live and threading (owner, 2026-12-04): `docs/ENGINEERING_CONSTRAINTS.md`.
+
 Design system only; descriptors, not code branches; every mutating dialog has a plan or SQL tab; capability governs availability;
 credentials never in content; the Data Navigator's tree, toolbar and tabbed-icon-bar patterns are shared; 15 interface locales and
 the colour modes switch without a restart.

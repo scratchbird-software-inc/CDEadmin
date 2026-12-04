@@ -5,12 +5,24 @@ Python runtime policy
 Status: 14 October 2026
 =======================
 
+*Documentation last reviewed: 4 December 2026, for Alpha 0.4 (in preparation, not yet released): the owner direction of that day was added; the qualification results below are dated records and were not re-run.*
+
 ScratchRobin requires Python **3.14 or newer**. The standard CPython 3.14
 build is the first installation baseline for this policy. Python 3.15.0 was
 released on 9 October 2026 and is the next version to qualify; a version
 number accepted by the entry point does not by itself establish dependency,
 provider or platform qualification. Older Python 3.9–3.13 dependency branches
 and development/CI targets have been retired.
+
+.. note::
+
+   Owner direction, 2026-12-04: the target is a Python that does real
+   multi-threading (a free-threaded build), with the Python code compiled to
+   native code and all calculation kept in the host application
+   (``docs/ENGINEERING_CONSTRAINTS.md``). This does not change what is true
+   today: the installed baseline is the standard build, and the section "Qualification state"
+   below lists what still blocks a GIL-free full product. Shared mutable state
+   in new code needs a real lock either way.
 
 Free-threaded CPython is a separate interpreter build, usually named
 ``python3.14t`` or ``python3.15t``. Merely installing Python 3.14 or 3.15 does

@@ -1,5 +1,7 @@
 # BI jobs, connections, datasources and displays: approved specification
 
+*Documentation last reviewed: 4 December 2026, for Alpha 0.4 (in preparation, not yet released): the status was checked against Git (the job model's phases are among the Analytics phases 0 to 7 committed on 2 December 2026; see `docs/ANALYTICS_MODULE.md`); the individual requirements and decisions were not re-verified one by one.*
+
 Status: **APPROVED by the owner, 2026-12-01** (specification, plan and mockups). Implementation follows the phasing in
 section 13. Draft 3 applied the owner's answers to Q-A to Q-L and N1 to N12. It builds on the approved mockups (`docs/en_US/design_assets/analytics/`) and the existing BI documents
 (`analytics_ui_donor_review.rst`, `analytics_ui_specification.rst`, `analytics_ui_design_definition.rst`); it adds the job, connection,

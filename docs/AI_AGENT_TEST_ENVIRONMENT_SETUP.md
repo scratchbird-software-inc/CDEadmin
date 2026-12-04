@@ -1,5 +1,7 @@
 # ScratchRobin (CDEadmin) — AI-Executable Full Test Environment Provisioning Guide
 
+*Documentation last reviewed: 4 December 2026, for Alpha 0.4 (in preparation, not yet released). Checked against the tooling that day: the 29 pinned images and 26 demo profiles match `dev.sh images` and the profile template, and the `dev.sh` actions named in section 2 exist. The platform-specific install steps for Windows and macOS, the credential table and the generated scripts were not run.*
+
 > **Target Audience**: Autonomous AI coding agents (and the developers directing them).
 > **How to Use**: A developer on a new machine can instruct their AI agent:
 > *"Read `docs/AI_AGENT_TEST_ENVIRONMENT_SETUP.md` and set up my ScratchRobin development and test database environment for this machine, including the platform launcher scripts."*
@@ -18,6 +20,8 @@ Before running any command, the AI agent **MUST** enforce these project rules (`
 6. **Never hardcode `/home/<other-user>` paths or commit plaintext credentials.** Demo credentials documented below (`CDEadminDemo-2026!`, `ignite`, `immudb`) apply strictly to loopback-bound (`127.0.0.1`) disposable local test containers.
 
 ---
+
+> **Disk for test runs.** A full test run writes gigabytes of temporary database files (pytest fixtures with their own PostgreSQL and Firebird data directories). On a machine whose `/tmp` is a size-limited memory filesystem (16 GB on the reference machine, shared with other work), it can fill and fail with "No space left on device" part way through. Set `TMPDIR` to a directory on a large disk before running tests, and remove the run's temporary directories afterwards.
 
 ## 1. Host Detection & Platform Decision Matrix
 
@@ -113,7 +117,7 @@ Clone `CDEadmin` and the public `Diagram-Design-Notation` (`ddn-next-1`) reposit
 #### Required runtime versions (Linux / WSL2)
 1. **Docker Engine + Compose v2**: Local `linux/amd64` daemon (`unix:///var/run/docker.sock`). Ensure the developer user is in the `docker` group (`docker info` succeeds without `sudo`).
    - *WSL2 Important Rule*: Run **either** native `dockerd` inside Ubuntu-24.04 (`sudo systemctl enable --now docker`) **or** Docker Desktop WSL2 integration — never both simultaneously. Native `dockerd` inside WSL2 is strongly preferred for multi-IP Cassandra (`127.0.0.1..3`) and 4-store TiKV peer routing.
-2. **CPython 3.14** (standard GIL build; never `python3.14t`):
+2. **CPython 3.14** (standard GIL build; never `python3.14t` for this environment. The owner's target runtime is free-threaded, but no full dependency set has installed on it yet; see `docs/en_US/python_runtime_policy.rst`):
    ```bash
    # Fast option via uv:
    uv python install 3.14

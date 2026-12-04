@@ -75,7 +75,9 @@ def main():
             changed = last_change(path.relative_to(ROOT))
             reviewed = review_mark(path)
             rows.append((title, path.relative_to(ROOT).as_posix(), changed, reviewed))
-            if title.startswith('Manual') and not reviewed:
+            if not reviewed and re.search(r'do not edit by hand', path.read_text(errors='replace')[:2000], re.I):
+                kinds[path.relative_to(ROOT).as_posix()] = 'generated; refresh it with its generator'
+            elif title.startswith('Manual') and not reviewed:
                 name = path.name
                 age = (today - changed).days if changed else 0
                 kind = ('pgAdmin release history' if name.startswith('release_notes_')
@@ -85,6 +87,7 @@ def main():
     reviewed_now = sum(1 for r in rows if r[3] and (today - r[3]).days <= 1)
     # Release notes of past versions are a record of what was true then; there is nothing to check them against.
     historical = sum(1 for name, kind in kinds.items() if kind == 'pgAdmin release history')
+    generated = sum(1 for name, kind in kinds.items() if kind.startswith('generated'))
     lines = [
         '# Documentation status',
         '',
@@ -101,7 +104,8 @@ def main():
         f'* Documents listed: **{len(rows)}**',
         f'* Reviewed on the report date (or the day before): **{reviewed_now}**',
         f'* Release history (a record of past versions, not reviewed): **{historical}**',
-        f'* Not reviewed for Alpha 0.4: **{len(rows) - reviewed_now - historical}**',
+        f'* Generated (refreshed by running their generator, not reviewed by hand): **{generated}**',
+        f'* Not reviewed for Alpha 0.4: **{len(rows) - reviewed_now - historical - generated}**',
         '',
     ]
     for title, _ in GROUPS:

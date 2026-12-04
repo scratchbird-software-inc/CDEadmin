@@ -1,7 +1,8 @@
 # Analytics module specification
 
-**Status: APPROVED by the owner, 2026-12-02** (decisions AD-1 to AD-15 all answered, section 14). Phase 0 is under way; the
-implementation follows the phases of section 15.** Nothing in this document is implemented by it. Owning requirement set for everything that was "BI Questions &
+*Documentation last reviewed: 4 December 2026, for Alpha 0.4 (in preparation, not yet released): the status and build state were checked against Git and the code tree; the parity matrix rows (section 5) and the acceptance list were not re-verified one by one.*
+
+**Status: APPROVED by the owner, 2026-12-02** (decisions AD-1 to AD-15 all answered, section 14). **Built so far (checked against Git on 4 December 2026):** phases 0 to 7 were committed on 2 December 2026 (the last, phase 7, is `f488b4aa8`: conversion of the earlier BI content with its equivalence proof and `docs/ANALYTICS_CONVERSION_REPORT.md`). **The earlier surfaces are not retired**: that waits for the owner to accept the conversion report (AD-15). Phases 8 (Monitor, settings, residuals) and 9 (cube) have no commits. The implementation follows the phases of section 15. This document does not implement anything by itself. Owning requirement set for everything that was "BI Questions &
 Dashboards", "BI Library" and "BI Jobs"; the Models view and the Cube designer keep their own documents and are only connected here.
 
 Owner direction, 2026-12-02: *one Analytics module with one set of Analytics controls, absorbing every feature of the BI
