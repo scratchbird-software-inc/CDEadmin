@@ -4,6 +4,8 @@
 Interface and artwork customization
 ***********************************
 
+*Documentation last reviewed: 4 December 2026, for Alpha 0.4 (in preparation, not yet released). Checked against the code that day: the *Interface Designer* menu entry and the *Interface designer* Preferences category are registered (``cdeadmin_ui/platform/bootstrap.js``), and the Appearance page it points to was reviewed (:doc:`appearance_settings`). **Not confirmed:** the page names the Preferences pages *Artwork and icons*, *Menus and commands* and *Interface profiles*, and those labels were not found in the front-end source or the preference registration under those names, so the exact page titles may differ in the interface. Nothing was opened in the interface.*
+
 The ScratchRobin *Interface Designer* provides one place to configure visual
 presentation, artwork assignments, menus, and command presentation. Open it
 from *Tools > Interface Designer* or from its workbench activity.
