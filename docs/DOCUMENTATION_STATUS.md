@@ -4,10 +4,10 @@
 
 A document is **reviewed** when it carries a line such as "Documentation last reviewed: 3 December 2026" and its content was checked against the development build on that date. A document with no such line has **not been checked for Alpha 0.4**, however recently it changed. "Days since change" counts from the last Git change to the report date.
 
-* Documents listed: **412**
-* Reviewed on the report date (or the day before): **65**
+* Documents listed: **403**
+* Reviewed on the report date (or the day before): **66**
 * Release history (a record of past versions, not reviewed): **119**
-* Not reviewed for Alpha 0.4: **228**
+* Not reviewed for Alpha 0.4: **218**
 
 ## Start here
 
@@ -21,8 +21,6 @@ A document is **reviewed** when it carries a line such as "Documentation last re
 
 | Document | Last changed | Days since change | Last reviewed |
 | :--- | :--- | ---: | :--- |
-| `wiki/README.md` | 2026-10-14 | 51 | 4 Dec 2026 |
-| `wiki/_Sidebar.md` | 2026-12-02 | 2 | 4 Dec 2026 |
 | `wiki/A-tour-of-ScratchRobin.md` | 2026-12-03 | 1 | 3 Dec 2026 |
 | `wiki/Analytics.md` | 2026-12-03 | 1 | 3 Dec 2026 |
 | `wiki/Dashboards-and-Monitoring.md` | 2026-12-03 | 1 | 3 Dec 2026 |
@@ -34,6 +32,8 @@ A document is **reviewed** when it carries a line such as "Documentation last re
 | `wiki/SQL-History-and-Saved-Work.md` | 2026-12-03 | 1 | 3 Dec 2026 |
 | `wiki/Schema-Review.md` | 2026-12-03 | 1 | 3 Dec 2026 |
 | `wiki/Troubleshooting.md` | 2026-12-03 | 1 | 3 Dec 2026 |
+| `wiki/README.md` | 2026-12-04 | 0 | 4 Dec 2026 |
+| `wiki/_Sidebar.md` | 2026-12-04 | 0 | 4 Dec 2026 |
 
 ## Website
 
@@ -41,31 +41,23 @@ A document is **reviewed** when it carries a line such as "Documentation last re
 | :--- | :--- | ---: | :--- |
 | `website/index.html` | 2026-12-03 | 1 | 3 Dec 2026 |
 | `website/whats-in-alpha-0-4.html` | 2026-12-03 | 1 | 3 Dec 2026 |
-| `website/whats-in-alpha-400.html` | 2026-12-03 | 1 | 4 Dec 2026 |
 | `website/who-is-it-for.html` | 2026-12-03 | 1 | 3 Dec 2026 |
+| `website/whats-in-alpha-400.html` | 2026-12-04 | 0 | 4 Dec 2026 |
 
 ## Guides and specifications (docs/)
 
 | Document | Last changed | Days since change | Last reviewed |
 | :--- | :--- | ---: | :--- |
+| `docs/RETIRED_DOCUMENTS.md` | not in Git |  | 4 Dec 2026 |
 | `docs/AI_AGENT_TEST_ENVIRONMENT_SETUP.md` | 2026-11-14 | 20 | **not reviewed** |
 | `docs/how-to/README.md` | 2026-11-25 | 9 | **not reviewed** |
 | `docs/how-to/custom-datatypes-and-domains-overview.md` | 2026-11-25 | 9 | **not reviewed** |
-| `docs/how-to/duckdb-custom-types-and-constraints.md` | 2026-11-25 | 9 | **not reviewed** |
-| `docs/how-to/duckdb-sequences-and-constraints.md` | 2026-11-25 | 9 | **not reviewed** |
-| `docs/how-to/firebird-domains-and-constraints.md` | 2026-11-25 | 9 | **not reviewed** |
-| `docs/how-to/firebird-generators-sequences-and-identities.md` | 2026-11-25 | 9 | **not reviewed** |
-| `docs/how-to/mariadb-sequences-and-auto-increment.md` | 2026-11-25 | 9 | **not reviewed** |
 | `docs/how-to/postgresql-domains-and-custom-types.md` | 2026-11-25 | 9 | **not reviewed** |
-| `docs/how-to/postgresql-sequences-and-identities.md` | 2026-11-25 | 9 | **not reviewed** |
-| `docs/how-to/sequences-generators-and-identities-overview.md` | 2026-11-25 | 9 | **not reviewed** |
 | `docs/how-to/visual-builder-cte-and-window-queries.md` | 2026-11-25 | 9 | **not reviewed** |
 | `docs/DDN_LAYOUT_REFERENCE_NOTES.md` | 2026-12-02 | 2 | 3 Dec 2026 |
 | `docs/ALPHA04_WORK_ORDER.md` | 2026-12-03 | 1 | 3 Dec 2026 |
-| `docs/ALPHA400_FINDINGS.md` | 2026-12-03 | 1 | 3 Dec 2026 |
 | `docs/ANALYTICS_CONVERSION_REPORT.md` | 2026-12-03 | 1 | **not reviewed** |
 | `docs/ANALYTICS_JOB_MODEL.md` | 2026-12-03 | 1 | **not reviewed** |
-| `docs/ANALYTICS_MODULE.md` | 2026-12-03 | 1 | **not reviewed** |
 | `docs/ANALYTICS_QA_REVIEW.md` | 2026-12-03 | 1 | **not reviewed** |
 | `docs/ATTACHMENTS.md` | 2026-12-03 | 1 | 3 Dec 2026 |
 | `docs/AUDIENCE_AND_TARGETS.md` | 2026-12-03 | 1 | 3 Dec 2026 |
@@ -74,7 +66,6 @@ A document is **reviewed** when it carries a line such as "Documentation last re
 | `docs/DESIGN_PLANNING.md` | 2026-12-03 | 1 | 3 Dec 2026 |
 | `docs/DEVELOPER_SETUP.md` | 2026-12-03 | 1 | 3 Dec 2026 |
 | `docs/HEALTH_REPORTER.md` | 2026-12-03 | 1 | 3 Dec 2026 |
-| `docs/MODULE_MAP.md` | 2026-12-03 | 1 | 4 Dec 2026 |
 | `docs/OUTWARD_EFFECT_REGISTER.md` | 2026-12-03 | 1 | 3 Dec 2026 |
 | `docs/PERMISSION_REGISTER.md` | 2026-12-03 | 1 | 3 Dec 2026 |
 | `docs/REPORTING.md` | 2026-12-03 | 1 | 3 Dec 2026 |
@@ -90,14 +81,24 @@ A document is **reviewed** when it carries a line such as "Documentation last re
 | `docs/UI_REPORTING_SCREENS.md` | 2026-12-03 | 1 | 3 Dec 2026 |
 | `docs/UI_USER_DASHBOARD_SCREENS.md` | 2026-12-03 | 1 | 3 Dec 2026 |
 | `docs/VERIFY_CHECKLIST.md` | 2026-12-03 | 1 | 3 Dec 2026 |
+| `docs/ALPHA400_FINDINGS.md` | 2026-12-04 | 0 | 3 Dec 2026 |
+| `docs/ANALYTICS_MODULE.md` | 2026-12-04 | 0 | **not reviewed** |
 | `docs/DATA_ENGINE_MANAGER.md` | 2026-12-04 | 0 | 3 Dec 2026 |
+| `docs/MODULE_MAP.md` | 2026-12-04 | 0 | 4 Dec 2026 |
 | `docs/PROJECT_MANAGER.md` | 2026-12-04 | 0 | 3 Dec 2026 |
 | `docs/TEST_ENVIRONMENT_NEEDS.md` | 2026-12-04 | 0 | 4 Dec 2026 |
 | `docs/USER_DASHBOARD.md` | 2026-12-04 | 0 | 3 Dec 2026 |
 | `docs/WORK_QUEUE_BY_EASE.md` | 2026-12-04 | 0 | 3 Dec 2026 |
+| `docs/how-to/duckdb-custom-types-and-constraints.md` | 2026-12-04 | 0 | **not reviewed** |
+| `docs/how-to/duckdb-sequences-and-constraints.md` | 2026-12-04 | 0 | **not reviewed** |
+| `docs/how-to/firebird-domains-and-constraints.md` | 2026-12-04 | 0 | **not reviewed** |
+| `docs/how-to/firebird-generators-sequences-and-identities.md` | 2026-12-04 | 0 | **not reviewed** |
+| `docs/how-to/mariadb-sequences-and-auto-increment.md` | 2026-12-04 | 0 | **not reviewed** |
+| `docs/how-to/postgresql-sequences-and-identities.md` | 2026-12-04 | 0 | **not reviewed** |
+| `docs/how-to/sequences-generators-and-identities-overview.md` | 2026-12-04 | 0 | **not reviewed** |
 
 ## Manual pages (docs/en_US/)
-Pages not yet reviewed, by kind: 114 ScratchRobin specification; 97 inherited pgAdmin reference; 119 pgAdmin release history. "Inherited pgAdmin reference" pages are over a year old and describe pgAdmin, not ScratchRobin; "pgAdmin release history" pages are kept for provenance and are not counted as unreviewed.
+Pages not yet reviewed, by kind: 114 ScratchRobin specification; 87 inherited pgAdmin reference; 119 pgAdmin release history. "Inherited pgAdmin reference" pages are over a year old and describe pgAdmin, not ScratchRobin; "pgAdmin release history" pages are kept for provenance and are not counted as unreviewed.
 
 
 | Document | Last changed | Days since change | Last reviewed |
@@ -175,10 +176,8 @@ Pages not yet reviewed, by kind: 114 ScratchRobin specification; 97 inherited pg
 | `docs/en_US/fts_template_dialog.rst` *(inherited pgAdmin reference)* | 2021-09-24 | 1897 | **not reviewed** |
 | `docs/en_US/user_mapping_dialog.rst` *(inherited pgAdmin reference)* | 2021-09-24 | 1897 | **not reviewed** |
 | `docs/en_US/check_dialog.rst` *(inherited pgAdmin reference)* | 2021-09-26 | 1895 | **not reviewed** |
-| `docs/en_US/compound_trigger_dialog.rst` *(inherited pgAdmin reference)* | 2021-09-26 | 1895 | **not reviewed** |
 | `docs/en_US/exclusion_constraint_dialog.rst` *(inherited pgAdmin reference)* | 2021-09-26 | 1895 | **not reviewed** |
 | `docs/en_US/foreign_key_dialog.rst` *(inherited pgAdmin reference)* | 2021-09-26 | 1895 | **not reviewed** |
-| `docs/en_US/package_dialog.rst` *(inherited pgAdmin reference)* | 2021-09-26 | 1895 | **not reviewed** |
 | `docs/en_US/pgagent_jobs.rst` *(inherited pgAdmin reference)* | 2021-09-26 | 1895 | **not reviewed** |
 | `docs/en_US/primary_key_dialog.rst` *(inherited pgAdmin reference)* | 2021-09-26 | 1895 | **not reviewed** |
 | `docs/en_US/trigger_dialog.rst` *(inherited pgAdmin reference)* | 2021-09-26 | 1895 | **not reviewed** |
@@ -186,7 +185,6 @@ Pages not yet reviewed, by kind: 114 ScratchRobin specification; 97 inherited pg
 | `docs/en_US/release_notes_6_0.rst` *(pgAdmin release history)* | 2021-10-06 | 1885 | **not reviewed** |
 | `docs/en_US/foreign_data_wrapper_dialog.rst` *(inherited pgAdmin reference)* | 2021-10-14 | 1877 | **not reviewed** |
 | `docs/en_US/rule_dialog.rst` *(inherited pgAdmin reference)* | 2021-10-14 | 1877 | **not reviewed** |
-| `docs/en_US/synonym_dialog.rst` *(inherited pgAdmin reference)* | 2021-10-14 | 1877 | **not reviewed** |
 | `docs/en_US/release_notes_6_1.rst` *(pgAdmin release history)* | 2021-10-19 | 1872 | **not reviewed** |
 | `docs/en_US/release_notes_6_2.rst` *(pgAdmin release history)* | 2021-11-15 | 1845 | **not reviewed** |
 | `docs/en_US/release_notes_6_3.rst` *(pgAdmin release history)* | 2021-12-14 | 1816 | **not reviewed** |
@@ -236,16 +234,10 @@ Pages not yet reviewed, by kind: 114 ScratchRobin specification; 97 inherited pg
 | `docs/en_US/server_deployment.rst` *(inherited pgAdmin reference)* | 2024-02-01 | 1037 | **not reviewed** |
 | `docs/en_US/release_notes_8_3.rst` *(pgAdmin release history)* | 2024-02-08 | 1030 | **not reviewed** |
 | `docs/en_US/release_notes_8_4.rst` *(pgAdmin release history)* | 2024-03-04 | 1005 | **not reviewed** |
-| `docs/en_US/dbms_job.rst` *(inherited pgAdmin reference)* | 2024-03-18 | 991 | **not reviewed** |
-| `docs/en_US/dbms_program.rst` *(inherited pgAdmin reference)* | 2024-03-18 | 991 | **not reviewed** |
-| `docs/en_US/dbms_schedule.rst` *(inherited pgAdmin reference)* | 2024-03-18 | 991 | **not reviewed** |
 | `docs/en_US/managing_database_objects.rst` *(inherited pgAdmin reference)* | 2024-03-18 | 991 | **not reviewed** |
-| `docs/en_US/dbms_job_scheduler.rst` *(inherited pgAdmin reference)* | 2024-03-27 | 982 | **not reviewed** |
 | `docs/en_US/replica_nodes_dialog.rst` *(inherited pgAdmin reference)* | 2024-03-28 | 981 | **not reviewed** |
 | `docs/en_US/release_notes_8_5.rst` *(pgAdmin release history)* | 2024-04-09 | 969 | **not reviewed** |
 | `docs/en_US/release_notes_8_6.rst` *(pgAdmin release history)* | 2024-04-29 | 949 | **not reviewed** |
-| `docs/en_US/pgd_replication_group_dialog.rst` *(inherited pgAdmin reference)* | 2024-05-20 | 928 | **not reviewed** |
-| `docs/en_US/pgd_replication_server_dialog.rst` *(inherited pgAdmin reference)* | 2024-05-20 | 928 | **not reviewed** |
 | `docs/en_US/clear_saved_passwords.rst` *(inherited pgAdmin reference)* | 2024-05-27 | 921 | **not reviewed** |
 | `docs/en_US/connect_to_server.rst` *(inherited pgAdmin reference)* | 2024-05-27 | 921 | **not reviewed** |
 | `docs/en_US/debugger.rst` *(inherited pgAdmin reference)* | 2024-05-27 | 921 | **not reviewed** |
@@ -266,7 +258,6 @@ Pages not yet reviewed, by kind: 114 ScratchRobin specification; 97 inherited pg
 | `docs/en_US/release_notes_9_0.rst` *(pgAdmin release history)* | 2025-02-03 | 669 | **not reviewed** |
 | `docs/en_US/release_notes_9_1.rst` *(pgAdmin release history)* | 2025-02-25 | 647 | **not reviewed** |
 | `docs/en_US/managing_cluster_objects.rst` *(inherited pgAdmin reference)* | 2025-03-03 | 641 | **not reviewed** |
-| `docs/en_US/resource_group_dialog.rst` *(inherited pgAdmin reference)* | 2025-03-03 | 641 | **not reviewed** |
 | `docs/en_US/directory_dialog.rst` *(inherited pgAdmin reference)* | 2025-03-17 | 627 | **not reviewed** |
 | `docs/en_US/release_notes_9_2.rst` *(pgAdmin release history)* | 2025-04-02 | 611 | **not reviewed** |
 | `docs/en_US/release_notes_9_3.rst` *(pgAdmin release history)* | 2025-04-23 | 590 | **not reviewed** |
@@ -378,7 +369,6 @@ Pages not yet reviewed, by kind: 114 ScratchRobin specification; 97 inherited pg
 | `docs/en_US/duckdb_driver_development.rst` *(ScratchRobin specification)* | 2026-10-21 | 44 | **not reviewed** |
 | `docs/en_US/mysql_alerts.rst` *(ScratchRobin specification)* | 2026-10-22 | 43 | **not reviewed** |
 | `docs/en_US/mysql_schema_deployment.rst` *(ScratchRobin specification)* | 2026-10-22 | 43 | **not reviewed** |
-| `docs/en_US/mysql_spatial_inspection.rst` *(ScratchRobin specification)* | 2026-10-22 | 43 | **not reviewed** |
 | `docs/en_US/mysql_sql_notebooks.rst` *(ScratchRobin specification)* | 2026-10-22 | 43 | **not reviewed** |
 | `docs/en_US/mysql_implementation_priorities.rst` *(ScratchRobin specification)* | 2026-10-24 | 41 | **not reviewed** |
 | `docs/en_US/mysql_router_hosts.rst` *(ScratchRobin specification)* | 2026-10-24 | 41 | **not reviewed** |
@@ -447,3 +437,4 @@ Pages not yet reviewed, by kind: 114 ScratchRobin specification; 97 inherited pg
 | `docs/en_US/six_engine_remaining_work.rst` | 2026-12-03 | 1 | 3 Dec 2026 |
 | `docs/en_US/ui_unification_status.rst` | 2026-12-03 | 1 | 3 Dec 2026 |
 | `docs/en_US/workspace_handoff_status.rst` | 2026-12-03 | 1 | 3 Dec 2026 |
+| `docs/en_US/mysql_spatial_inspection.rst` *(ScratchRobin specification)* | 2026-12-04 | 0 | **not reviewed** |

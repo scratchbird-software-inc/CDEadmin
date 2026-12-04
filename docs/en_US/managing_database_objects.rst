@@ -18,7 +18,6 @@ node, and select *Create Cast...*
    :maxdepth: 1
 
    cast_dialog
-   dbms_job_scheduler
    collation_dialog
    domain_dialog
    domain_constraint_dialog
@@ -34,13 +33,11 @@ node, and select *Create Cast...*
    function_dialog
    language_dialog
    materialized_view_dialog
-   package_dialog
    procedure_dialog
    publication_dialog
    schema_dialog
    sequence_dialog
    subscription_dialog
-   synonym_dialog
    trigger_function_dialog
    type_dialog
    user_mapping_dialog

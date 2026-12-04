@@ -15,10 +15,8 @@ database, right-click on the *Databases* node, and select *Create Database...*
    :maxdepth: 3
 
    database_dialog
-   resource_group_dialog
    role_dialog
    tablespace_dialog
    replica_nodes_dialog
-   pgd_replication_group_dialog
    role_reassign_dialog
    directory_dialog
