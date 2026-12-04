@@ -34,12 +34,20 @@ up() {
         -v "$state/fbdata:$state/fbdata" "$FIREBIRD_IMAGE" >/dev/null
     wait_for docker exec sr-live-pg pg_isready
     docker exec sr-live-pg chown postgres:postgres "$state/pgts"; docker exec sr-live-pg chmod 700 "$state/pgts"
+    # The image starts a temporary server to initialise itself and answers on it before it is done;
+    # creating accounts then makes its own root@% step fail and the container exit. Wait for the
+    # end of the entrypoint's initialisation first.
+    wait_for sh -c 'docker logs sr-live-mariadb 2>&1 | grep -q "init process done"'
     wait_for docker exec sr-live-mariadb mariadb -uroot -e 'select 1'
     # Two MariaDB accounts: the native-fixture tests connect as passwordless root
     # (and grant roles to root@%); the round-trip tests need a password account.
     docker exec sr-live-mariadb mariadb -uroot -e "CREATE DATABASE IF NOT EXISTS owned_management;
         CREATE USER IF NOT EXISTS 'root'@'%'; GRANT ALL ON *.* TO 'root'@'%' WITH GRANT OPTION;
         CREATE USER IF NOT EXISTS 'sr_admin'@'%' IDENTIFIED BY '$pw'; GRANT ALL ON *.* TO 'sr_admin'@'%' WITH GRANT OPTION"
+    # MySQL 9 authenticates root with caching_sha2_password: over plain TCP (the tests disable TLS) the
+    # first login is refused until one TLS login has filled the server's cache. Do that login here.
+    wait_for docker exec sr-live-mysql mysql -uroot -p"$pw" -e 'select 1'
+    docker exec sr-live-mysql mysql -uroot -p"$pw" -h127.0.0.1 --ssl-mode=REQUIRED -e 'select 1' >/dev/null
     prepare_tools
     write_env
     echo "Live engines are up. Use: source .devstate/live/env.sh"
