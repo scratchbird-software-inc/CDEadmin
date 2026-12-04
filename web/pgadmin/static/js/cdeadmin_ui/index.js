@@ -51,6 +51,11 @@ export {
   writeDefaultQueryLimits,
 } from './query';
 export {StatusBadge} from './status/StatusBadge';
+export {StatusMark} from './status/StatusMark';
+export {
+  FLAG_IDS, STATE_IDS, TONES, countStates, flagMark, isState, normaliseState,
+  rollUp, statusMark, unknownTime,
+} from './status/statusVocabulary';
 export {EmptyState} from './feedback/EmptyState';
 export {ProgressOverlay} from './feedback/ProgressOverlay';
 export {SafeText} from './feedback/SafeText';

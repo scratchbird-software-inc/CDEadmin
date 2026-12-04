@@ -31,7 +31,7 @@
 
 | # | Item | Why it is easy | Check |
 | --- | --- | --- | --- |
-| 7 | **Shared status vocabulary as code** (item 5): one module of words, glyphs and rules used by tiles and screens | Constants and a lookup; no network | Unit tests; every screen's mapping |
+| 7 (**done**: `status/statusVocabulary.js`, `StatusMark`) | **Shared status vocabulary as code** (item 5): one module of words, glyphs and rules used by tiles and screens | Constants and a lookup; no network | Unit tests; every screen's mapping |
 | 8 | **Environment tags on connections (F6):** the fixed set the user can extend, stored with the connection | The connection record already has an extension profile | Unit tests; the registration screen |
 | 9 | **Report writers: Markdown and HTML** (F5). DOCX and ODT are harder and come later | Text in, text out; no layout engine | Golden-file tests |
 | 10 | **Nagios configuration parser** (clean-room, from the public description): read object definitions, templates and inheritance into the object model, report errors in plain language | A pure function over text; many samples can be written | Parser tests on sample configurations |

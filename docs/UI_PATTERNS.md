@@ -117,6 +117,8 @@ Quality rule 5 says colour is never the only signal. This section is the one lis
 4. **Diagrams** use shape plus word in place of the glyph where text is small (DP-D14): circle with tick, triangle, octagon with cross, hollow question mark, dashed clock.
 5. **Colour tokens** only (ok, warn, bad, unknown, neutral, dim); no module chooses its own colours, so the dark theme and the colour schemes work.
 
+**In code:** `web/pgadmin/static/js/cdeadmin_ui/status/statusVocabulary.js` (states, flags, words, `rollUp`, `unknownTime`) and the `StatusMark` component, exported from `cdeadmin_ui`. The test `StatusVocabulary.spec.jsx` reads this table and fails if a glyph or a state differs. "Downtime" and "acknowledged" are flags a state can carry, not states of their own. The existing `StatusBadge` (a coloured dot and a label) stays for places that need only a dot; a status shown to a person uses `StatusMark`.
+
 ### Other state sets (words only, not part of the health set)
 
 | Set | States | Where |
