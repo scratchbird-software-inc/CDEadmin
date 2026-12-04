@@ -164,6 +164,24 @@ class DataStudioContributionRegistry:
         return tuple(self._languages.values())
 
 
+def _report_session(endpoint_id, event, error=None):
+    """Tell the connection state service (never raises)."""
+    from ..connection_state.runtime import report_session
+    report_session(endpoint_id, event, error)
+
+
+def _connection_lost(result):
+    """True when a provider result says the attachment was lost."""
+    seen = [result]
+    payload = result.get('payload') if isinstance(result, Mapping) else None
+    if isinstance(payload, Mapping):
+        seen += [payload, payload.get('error')]
+    return any(isinstance(item, Mapping) and (
+        item.get('reconnect_required') is True or
+        item.get('code') == 'TRANSACTION_CONNECTION_LOST')
+        for item in seen)
+
+
 class DataStudioService:
     """Common request orchestration with provider-owned execution semantics."""
 
@@ -282,6 +300,7 @@ class DataStudioService:
             'language_profile': session.language_profile,
             'fixture': False,
         })
+        _report_session(session.endpoint_id, 'opened')
         return session.to_dict()
 
     @serialized_execution
@@ -453,6 +472,10 @@ class DataStudioService:
         self._ingest_channels(occurrence, operation)
         if result:
             self._ingest_channels(occurrence, result)
+            if _connection_lost(result):
+                _report_session(
+                    session.endpoint_id, 'dropped',
+                    'The session lost its connection to the server.')
         self.history.append(
             'execution.polled', occurrence_id,
             {
@@ -1145,6 +1168,7 @@ class DataStudioService:
             'provider_closed': True,
             'finality': 'provider-owned',
         })
+        self._report_if_last(session, 'closed')
         return copy.deepcopy(dict(response))
 
     @serialized_execution
@@ -1176,6 +1200,7 @@ class DataStudioService:
             outcome.get('had_uncommitted_transaction')
             if isinstance(outcome, Mapping) else False
         )
+        _report_session(session.endpoint_id, 'recovered')
         self.history.append('session.reconnected', session.session_id, {
             'endpoint_id': session.endpoint_id,
             'had_uncommitted_transaction': had_uncommitted,
@@ -1187,6 +1212,15 @@ class DataStudioService:
             'reconnected': True,
             'had_uncommitted_transaction': had_uncommitted,
         }
+
+    def _report_if_last(self, session, event):
+        """Report ``event`` once no other session is open on the endpoint."""
+        with self._lock:
+            others = any(
+                other.endpoint_id == session.endpoint_id
+                for other in self._sessions.values())
+        if not others:
+            _report_session(session.endpoint_id, event)
 
     def session_database_target_id(self, session_id):
         with self._lock:

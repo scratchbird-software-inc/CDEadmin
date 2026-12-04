@@ -45,13 +45,16 @@ def init_app(app) -> None:
     @api.route('/cdeadmin/user_dashboard/summary', methods=['GET'])
     @pga_login_required
     def summary():
-        from pgadmin.cdeadmin.connection_state.runtime import service
+        from pgadmin.cdeadmin.connection_state.runtime import (
+            apply_pending, service,
+        )
         from .summary import build_summary
 
         user_id = int(current_user.id)
         states = service()
         try:
             states.sync(definitions_for_user(user_id))
+            apply_pending()
         except Exception:  # noqa: BLE001 - the tile will say it is unavailable
             app.logger.exception('Connection definitions could not be read')
         user = {
