@@ -184,7 +184,7 @@ State: **Built** (code present and wired, from reading), **Partial**, **Gap** (n
 | ID | Capability | State | Where / note |
 | --- | --- | --- | --- |
 | DM-SEC-01 | Principals, role membership and object grants with plan, review and apply; passwords redacted in previews | Built | `workspace/security_authority.py` |
-| DM-SEC-02 | MariaDB security descriptor | **Gap** | No `security.json` |
+| DM-SEC-02 | MariaDB security descriptor | **Partial: read side built and verified live** | `ui_descriptors/mariadb/security.json` (draft): accounts and roles listed apart, membership, grants at five scopes; verified against MariaDB 12.2.2. **No grant dialog:** the grant and revoke operations for MariaDB are not yet declared in `operations.json`, so the Security Manager reads but does not change. Not yet clicked through in a browser |
 | DM-SEC-03 | Embedded engines (SQLite, DuckDB) | By design | The Security Manager excludes them; their files have no principals |
 | DM-SEC-04 | Provider permissions per action, checked before dispatch | Built | `endpoints/service.py` |
 

@@ -25,7 +25,7 @@ from pgadmin.cdeadmin.ui_descriptors import UIDescriptorService  # noqa: E402
 import validate_ui_descriptors as validator  # noqa: E402
 
 DESCRIPTORS = ROOT / 'web/pgadmin/cdeadmin/ui_descriptors'
-FIRST_SLICE = ('firebird', 'mysql', 'postgresql')
+FIRST_SLICE = ('firebird', 'mariadb', 'mysql', 'postgresql')
 NO_PRINCIPALS = ('sqlite', 'duckdb')
 
 
@@ -209,11 +209,12 @@ def test_only_engines_with_live_verified_operations_are_complete():
     states = {e: json.loads((DESCRIPTORS / e / 'security.json').read_text(encoding='utf-8')).get('status')
               for e in FIRST_SLICE}
     # PostgreSQL has no privilege operation yet. MySQL's principals, membership and object
-    # grants have each been clicked through in a browser.
-    assert states == {'firebird': 'complete', 'mysql': 'complete', 'postgresql': 'draft'}
+    # grants have each been clicked through in a browser. MariaDB's read side is verified live
+    # but its grant and revoke operations are not declared, so it stays a draft.
+    assert states == {'firebird': 'complete', 'mariadb': 'draft', 'mysql': 'complete', 'postgresql': 'draft'}
     grants = {e: json.loads((DESCRIPTORS / e / 'security.json').read_text(encoding='utf-8'))['grants']['status']
               for e in FIRST_SLICE}
-    assert grants == {'firebird': 'complete', 'mysql': 'complete', 'postgresql': 'draft'}
+    assert grants == {'firebird': 'complete', 'mariadb': 'draft', 'mysql': 'complete', 'postgresql': 'draft'}
 
 
 def test_grants_carry_their_own_status_separate_from_principals():

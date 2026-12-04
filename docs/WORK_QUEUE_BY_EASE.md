@@ -36,7 +36,7 @@
 | 9 (**done**: `report_engine/`) | **Report writers: Markdown and HTML** (F5). DOCX and ODT are harder and come later | Text in, text out; no layout engine | Golden-file tests |
 | 10 (**done**: `health_reporter/nagios_parse.py`, `nagios_resolve.py`) | **Nagios configuration parser** (clean-room, from the public description): read object definitions, templates and inheritance into the object model, report errors in plain language | A pure function over text; many samples can be written | Parser tests on sample configurations |
 | 11 (**done**: `design_store/attachments.py`, schema version 5) | **Attachments backend** (`docs/ATTACHMENTS.md`): kinds, the 50 MB limit, the deny list, the blob table, the journal entries | A known table and rules; no UI needed to prove it | Unit and database tests |
-| 12 | **MariaDB security descriptor** (DM-SEC-02): copy the MySQL one and adjust | The MySQL descriptor is complete and verified | Descriptor validator; **a live MariaDB to verify** (if none is available it is marked unverified) |
+| 12 (**part done**: read side, `mariadb/security.json`; the grant and revoke operations are the rest) | **MariaDB security descriptor** (DM-SEC-02): copy the MySQL one and adjust | The MySQL descriptor is complete and verified | Descriptor validator; **a live MariaDB to verify** (if none is available it is marked unverified) |
 
 ## Tier 3: medium, but with clear patterns
 

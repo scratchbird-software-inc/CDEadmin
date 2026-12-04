@@ -1,0 +1,208 @@
+{
+  "schema": "cdeadmin.ui-security.v1",
+  "engine": "mariadb",
+  "status": "draft",
+  "notes": "Accounts and roles are separate principals: MariaDB records whether a name was created as a role (mysql.user.is_role), so the manager lists Accounts and Roles apart, and a role has no host. An account is identified by name and host; a role by name alone. The roster marks accounts that are locked and accounts whose password has expired. Membership comes from mysql.roles_mapping: each membership says whether it carries the admin option, and an account has one default role, shown on the membership it belongs to. Grants are read from the server's own privilege tables at five scopes (global, database, table, column, routine); a role's grantee is written 'name'@'' (an empty host), so the grantee template needs no special case for roles. Routine grants are read from SHOW GRANTS, because the privilege tables do not show them all. Grants on a package body are returned by the provider but are not listed here, because the package kind has one listing rule and the body is a different routine type; they appear as soon as the listing can name two routine types for one kind. Status stays draft, and no grant dialog is declared: the grant and revoke operations for MariaDB are not yet declared in operations.json, so this descriptor lets the Security Manager read accounts, roles, membership and grants but not change them. Read side verified live against MariaDB 12.2.2 (tools/tests/test_ui_descriptor_security_mariadb_live.py).",
+  "principals": [
+    {
+      "kind": "user",
+      "label": "Account",
+      "plural_label": "Accounts",
+      "scope": "server",
+      "identity": [
+        "name",
+        "host"
+      ],
+      "variant": {
+        "field_id": "variant",
+        "value": "user"
+      },
+      "roster": {
+        "markers": [
+          {
+            "label": "Locked",
+            "field": "account_locked",
+            "equals": true
+          },
+          {
+            "label": "Password expired",
+            "field": "password_expired",
+            "equals": "Y"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "role",
+      "label": "Role",
+      "plural_label": "Roles",
+      "scope": "server",
+      "identity": [
+        "name"
+      ],
+      "variant": {
+        "field_id": "variant",
+        "value": "role"
+      }
+    }
+  ],
+  "membership": {
+    "kind": "role",
+    "admin_option": true,
+    "default_role": true,
+    "listing": {
+      "native_field": "members",
+      "title": "Members",
+      "columns": [
+        {
+          "field": "principal",
+          "label": "Member"
+        },
+        {
+          "field": "admin_option",
+          "label": "Admin option",
+          "boolean": true
+        }
+      ]
+    },
+    "member_of_listing": {
+      "native_field": "member_of",
+      "title": "Roles held",
+      "columns": [
+        {
+          "field": "role",
+          "label": "Role"
+        },
+        {
+          "field": "admin_option",
+          "label": "Admin option",
+          "boolean": true
+        },
+        {
+          "field": "default_role",
+          "label": "Default role",
+          "boolean": true
+        }
+      ]
+    }
+  },
+  "grants": {
+    "grant_kind": "privilege",
+    "status": "draft",
+    "system_privileges": "system_privileges",
+    "object_privileges": "privileges",
+    "grantable_kinds": "grantable_kinds",
+    "column_privileges": {
+      "table": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "REFERENCES"
+      ],
+      "view": [
+        "SELECT",
+        "INSERT",
+        "UPDATE"
+      ]
+    },
+    "grant_option": true,
+    "listing": {
+      "scope_field": "scope",
+      "kinds": {
+        "database": {
+          "scopes": [
+            "database"
+          ],
+          "fields": [
+            "database"
+          ]
+        },
+        "table": {
+          "scopes": [
+            "table",
+            "column"
+          ],
+          "fields": [
+            "database",
+            "table_name"
+          ]
+        },
+        "view": {
+          "scopes": [
+            "table",
+            "column"
+          ],
+          "fields": [
+            "database",
+            "table_name"
+          ]
+        },
+        "procedure": {
+          "scopes": [
+            "routine"
+          ],
+          "fields": [
+            "database",
+            "routine_name"
+          ],
+          "where": {
+            "routine_type": "PROCEDURE"
+          }
+        },
+        "function": {
+          "scopes": [
+            "routine"
+          ],
+          "fields": [
+            "database",
+            "routine_name"
+          ],
+          "where": {
+            "routine_type": "FUNCTION"
+          }
+        },
+        "package": {
+          "scopes": [
+            "routine"
+          ],
+          "fields": [
+            "database",
+            "routine_name"
+          ],
+          "where": {
+            "routine_type": "PACKAGE"
+          }
+        }
+      },
+      "grantee_field": "grantee",
+      "grantee_template": "'{user}'@'{host}'",
+      "privilege_field": "privilege",
+      "column_field": "column_name",
+      "grant_option_field": "is_grantable",
+      "grant_option_equals": "YES",
+      "held": true
+    }
+  },
+  "requires": {
+    "inspect": "verified",
+    "mutate": "verified"
+  },
+  "access_notices": [
+    {
+      "id": "accounts-unreadable",
+      "source": {
+        "kind": "server",
+        "native_field": "catalog_coverage.failures"
+      },
+      "match": {
+        "catalog_object": [
+          "mysql.user",
+          "mysql.roles_mapping",
+          "mysql.global_priv"
+        ],
+        "category": "permission_denied"
+      },
+      "message": "The connected account is not allowed to read the MariaDB account catalog, so the accounts, roles and memberships listed here are incomplete. Connect as an account with SELECT on mysql.user and mysql.roles_mapping to see them all."
+    }
+  ]
+}
