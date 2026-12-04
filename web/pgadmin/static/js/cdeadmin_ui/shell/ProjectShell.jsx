@@ -28,6 +28,9 @@ import usePreferences from '../../../../preferences/static/js/store';
 import {NotebookBar} from '../../scratch_notebookbar';
 import {COMMAND_BAR_MESSAGES, COMMAND_BAR_THEME} from './commandBarSettings';
 import {Box} from '../primitives/Layout';
+// The design system's Box honours only a short list of sx keys; the resting cover
+// needs inset, zIndex and a theme colour, which the MUI Box (as the lock screen uses) honours.
+import {Box as ThemedBox} from '@mui/material';
 import {ScratchScrollArea} from '../base/ScratchScrollArea';
 import {Button, IconButton} from '../primitives/Button';
 import {StatusBar, Toolbar} from '../layout/WorkbenchChrome';
@@ -3415,7 +3418,7 @@ export function ProjectShellProvider({
         children
       )}
       {resting && !locked && userDashboard && (
-        <Box
+        <ThemedBox
           data-cdeadmin-qa-key="user-dashboard-resting"
           // Any press returns the user to their work; nothing underneath is touched.
           onPointerDown={leaveRest}
@@ -3427,7 +3430,7 @@ export function ProjectShellProvider({
           {isValidElement(userDashboard)
             ? cloneElement(userDashboard, {mode: 'resting'})
             : userDashboard}
-        </Box>
+        </ThemedBox>
       )}
       {instances
         .filter((i) => i.detached)

@@ -371,6 +371,11 @@ describe('resting in the shell', () => {
   it('covers the whole area, leaves on any press, and is offered from the session dialog', () => {
     const shell = read('shell/ProjectShell.jsx');
     expect(shell).toContain("{resting && !locked && userDashboard && (");
+    // The cover must be the themed (MUI) Box: the design system's own Box ignores inset,
+    // zIndex and the theme colour, which left the cover zero-sized in the browser.
+    const cover = shell.slice(shell.indexOf('data-cdeadmin-qa-key="user-dashboard-resting"') - 40);
+    expect(cover.slice(0, 40)).toContain('<ThemedBox');
+    expect(shell).toContain("import {Box as ThemedBox} from '@mui/material';");
     expect(shell).toContain('onPointerDown={leaveRest}');
     expect(shell).toContain('onKeyDown={leaveRest}');
     expect(shell).toContain("cloneElement(userDashboard, {mode: 'resting'})");
@@ -392,5 +397,19 @@ describe('resting in the shell', () => {
     unmount();
     render(<Dialog open onClose={onClose} onLockScreen={jest.fn()} onLogout={jest.fn()} />);
     expect(screen.queryByText('Rest on dashboard')).not.toBeInTheDocument();
+  });
+});
+
+describe('layout keys the dashboard relies on', () => {
+  it('never uses a style key the design-system Box ignores', () => {
+    const fs = require('fs');
+    const path = require('path');
+    const dir = path.join(__dirname, '../../../pgadmin/static/js/cdeadmin_ui/user_dashboard');
+    ['UserDashboard.jsx'].forEach((file) => {
+      const source = fs.readFileSync(path.join(dir, file), 'utf8');
+      // It imports the MUI Box, so inset and zIndex work; guard the import itself.
+      expect(source).toContain("from '@mui/material'");
+      expect(source).not.toContain("from '../primitives/Layout'");
+    });
   });
 });
