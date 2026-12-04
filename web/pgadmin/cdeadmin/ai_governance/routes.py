@@ -20,6 +20,7 @@ from .common import GovernanceError
 from .events import EventStore, StoredDecisionLog
 from .plans import PlanLifecycle
 from .profiles import ProfileNotFound, ProjectProfileSource, load_context, load_plan
+from .vault import AIVault, CredentialError
 
 EXTENSION_KEY = 'cdeadmin_ai_authorization'
 EVENTS_KEY = 'cdeadmin_ai_events'
@@ -28,14 +29,33 @@ PLANS_KEY = 'cdeadmin_ai_plans'
 EMERGENCY_KEY = 'cdeadmin_ai_emergency'
 REGISTRY_KEY = 'cdeadmin_ai_runs'
 LEDGER_KEY = 'cdeadmin_ai_ledger'
+VAULT_KEY = 'cdeadmin_ai_vault'
 ADMIN_PERMISSION = 'ai.admin'
 
 
 def events_for(app) -> EventStore:
-    """The one append-only event log of the process (``ai.fdb``)."""
+    """The one append-only event log of the process (``ai.fdb``), sealed with the vault's log key."""
     if EVENTS_KEY not in app.extensions:
-        app.extensions[EVENTS_KEY] = EventStore()
+        app.extensions[EVENTS_KEY] = EventStore(key_provider=lambda: vault_for(app).log_key())
     return app.extensions[EVENTS_KEY]
+
+
+def vault_for(app) -> AIVault:
+    """Credentials and the log key, over the user's encrypted configuration store.
+
+    The revocation check and the audit are looked up when used, not when built, because the emergency record and the
+    event log themselves need the vault's key."""
+    if VAULT_KEY not in app.extensions:
+        from pgadmin.cdeadmin.user_config_db import get_user_config_db
+
+        def audit(user_id, name, purpose, outcome, holder):
+            events_for(app).append('credential.resolved', user_id, subject_id=name,
+                                   payload={'purpose': purpose, 'outcome': outcome, 'holder': holder})
+        app.extensions[VAULT_KEY] = AIVault(
+            get_user_config_db(),
+            is_revoked=lambda reference: reference in emergency_for(app).snapshot()['revokedCredentialRefs'],
+            audit=audit)
+    return app.extensions[VAULT_KEY]
 
 
 def approvals_for(app) -> ApprovalService:
@@ -64,11 +84,18 @@ def ledger_for(app) -> DecisionLedger:
     return app.extensions[LEDGER_KEY]
 
 
+def reauthorize(app) -> None:
+    """A forced reauthorization: held execution decisions are void and no run keeps a grant."""
+    ledger_for(app).clear()
+    if VAULT_KEY in app.extensions:
+        app.extensions[VAULT_KEY].grants.release_all()
+
+
 def emergency_for(app) -> EmergencyControl:
     """The emergency record. Voiding held decisions on a forced reauthorization is wired here."""
     if EMERGENCY_KEY not in app.extensions:
         app.extensions[EMERGENCY_KEY] = EmergencyControl(
-            events_for(app), approvals_for(app), registry_for(app), on_reauthorize=ledger_for(app).clear)
+            events_for(app), approvals_for(app), registry_for(app), on_reauthorize=lambda: reauthorize(app))
     return app.extensions[EMERGENCY_KEY]
 
 
@@ -100,7 +127,11 @@ def attach_lock_hook(app) -> None:
     a test must not do by accident."""
     try:
         from pgadmin.cdeadmin.user_config_db import get_user_config_db
-        get_user_config_db().add_lock_listener(registry_for(app).on_lock)
+        database = get_user_config_db()
+        database.add_lock_listener(registry_for(app).on_lock)
+        database.add_lock_listener(vault_for(app).on_lock)
+        import atexit
+        atexit.register(vault_for(app).grants.release_all)           # nothing granted outlives the application
     except Exception:  # noqa: BLE001 - without the store there is nothing to lock
         app.logger.exception('The AI lock hook could not be attached')
 
@@ -137,6 +168,10 @@ def init_app(app) -> None:
             return jsonify(success=0, errormsg=str(error), category=error.category), status
         except GovernanceError as error:
             return jsonify(success=0, errormsg=str(error)), 400
+        except Exception as error:  # noqa: BLE001
+            if type(error).__name__ == 'UserConfigLockedError':
+                return jsonify(success=0, errormsg='The session is locked; sign in with your database key.'), 423
+            raise
 
     @api.route('/cdeadmin/ai/authorize', methods=['POST'])
     @pga_login_required
@@ -250,6 +285,37 @@ def init_app(app) -> None:
             done = approvals_for(app).invalidate(plan_id=body.get('planId'), approval_ids=body.get('approvalIds'),
                                                  reason=body.get('reason'), initiator=str(user['id']))
             return {'invalidated': done}
+        return answer(work)
+
+    def manage_credentials():
+        permissions = _permissions(app, current_user)
+        if not ({'ai.manage_model_profiles', 'ai.manage_connectors'} & set(permissions)):
+            raise ApprovalFailure('AUTHORIZATION_DENIED', 'The current user may not manage AI credentials.')
+
+    @api.route('/cdeadmin/ai/secrets', methods=['GET'])
+    @pga_login_required
+    def list_secrets():
+        return answer(lambda: {'names': vault_for(app).secret_names(current_user.id)})
+
+    @api.route('/cdeadmin/ai/secrets/<name>', methods=['PUT'])
+    @pga_login_required
+    def put_secret(name):
+        body = body_of()
+        if body is None:
+            return jsonify(success=0, errormsg='A JSON object is required.'), 400
+
+        def work():
+            manage_credentials()
+            vault_for(app).put_secret(current_user.id, name, body.get('value'))
+            return {'name': name}                                  # the value is never echoed
+        return answer(work)
+
+    @api.route('/cdeadmin/ai/secrets/<name>', methods=['DELETE'])
+    @pga_login_required
+    def delete_secret(name):
+        def work():
+            manage_credentials()
+            return {'removed': vault_for(app).delete_secret(current_user.id, name)}
         return answer(work)
 
     @api.route('/cdeadmin/ai/emergency', methods=['GET'])

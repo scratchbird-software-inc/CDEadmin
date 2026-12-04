@@ -415,6 +415,19 @@ class UserConfigurationDatabase:
             )
             """,
         ),
+        (
+            'UCFG_AI_ITEMS',
+            """
+            CREATE TABLE UCFG_AI_ITEMS (
+                USER_ID INTEGER NOT NULL,
+                ITEM_KIND VARCHAR(32) NOT NULL,
+                ITEM_KEY VARCHAR(160) NOT NULL,
+                VALUE_ENC BLOB SUB_TYPE TEXT NOT NULL,
+                UPDATED_AT VARCHAR(40) NOT NULL,
+                PRIMARY KEY (USER_ID, ITEM_KIND, ITEM_KEY)
+            )
+            """,
+        ),
     )
 
     def __init__(
@@ -1058,6 +1071,59 @@ class UserConfigurationDatabase:
                 )
                 con.commit()
         return {'user_id': uid, 'domain': dom, 'key': key, 'updated_at': now}
+
+    # -- the AI host's own items (credentials it may use, the key that seals its event log) -----------------------------
+    # Kept apart from the preferences so that no preference listing, export or screen can show them. Every value is
+    # encrypted with the data key; a locked store refuses all four calls.
+    def ai_item_put(self, user_id: int, kind: str, key: str, value: Any) -> None:
+        uid, kind, key = int(user_id), str(kind)[:32], str(key)[:160]
+        aad = f'UCFG_AI_ITEMS:{uid}:{kind}:{key}'
+        with self._lock:
+            enc = self._encrypt_json({'value': value}, aad)
+            with self._open_or_create_connection(create_if_missing=True) as con:
+                con.cursor().execute(
+                    'UPDATE OR INSERT INTO UCFG_AI_ITEMS (USER_ID, ITEM_KIND, ITEM_KEY, VALUE_ENC, UPDATED_AT) '
+                    'VALUES (?, ?, ?, ?, ?) MATCHING (USER_ID, ITEM_KIND, ITEM_KEY)',
+                    (uid, kind, key, enc, _now_iso()),
+                )
+                con.commit()
+
+    def ai_item_get(self, user_id: int, kind: str, key: str, default: Any = None) -> Any:
+        uid, kind, key = int(user_id), str(kind)[:32], str(key)[:160]
+        aad = f'UCFG_AI_ITEMS:{uid}:{kind}:{key}'
+        with self._lock:
+            self._require_dek()
+            with self._open_or_create_connection(create_if_missing=True) as con:
+                cur = con.cursor()
+                cur.execute('SELECT VALUE_ENC FROM UCFG_AI_ITEMS WHERE USER_ID = ? AND ITEM_KIND = ? AND ITEM_KEY = ?',
+                            (uid, kind, key))
+                row = cur.fetchone()
+                if row is None:
+                    return default
+                decoded = self._decrypt_json(str(row[0]), aad)
+                return decoded.get('value', default) if isinstance(decoded, dict) else default
+
+    def ai_item_delete(self, user_id: int, kind: str, key: str) -> bool:
+        uid, kind, key = int(user_id), str(kind)[:32], str(key)[:160]
+        with self._lock:
+            self._require_dek()
+            with self._open_or_create_connection(create_if_missing=True) as con:
+                cur = con.cursor()
+                cur.execute('DELETE FROM UCFG_AI_ITEMS WHERE USER_ID = ? AND ITEM_KIND = ? AND ITEM_KEY = ?',
+                            (uid, kind, key))
+                removed = cur.rowcount
+                con.commit()
+                return bool(removed)
+
+    def ai_item_keys(self, user_id: int, kind: str) -> list[str]:
+        uid, kind = int(user_id), str(kind)[:32]
+        with self._lock:
+            self._require_dek()
+            with self._open_or_create_connection(create_if_missing=True) as con:
+                cur = con.cursor()
+                cur.execute('SELECT ITEM_KEY FROM UCFG_AI_ITEMS WHERE USER_ID = ? AND ITEM_KIND = ? ORDER BY ITEM_KEY',
+                            (uid, kind))
+                return [str(row[0]) for row in cur.fetchall()]
 
     def get_user_preference(
         self, user_id: int, pref_domain: str, pref_key: str, default: Any = None

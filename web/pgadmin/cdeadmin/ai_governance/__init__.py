@@ -22,3 +22,4 @@ from .approvals import ApprovalFailure, ApprovalService, plan_hash  # noqa: F401
 from .events import EventStore, StoredDecisionLog  # noqa: F401
 from .plan_contract import ordered_plan_step_ids, validate_plan  # noqa: F401
 from .plans import PlanLifecycle  # noqa: F401
+from .vault import AIVault, CredentialError, KeyGrants, parse_reference  # noqa: F401
