@@ -227,7 +227,24 @@ def _cde_endpoint_actions(server, profile):
         can_manage=not _is_non_owner(server),
         runtime_version=_runtime_node_fields(server)[
             'verified_runtime_version'],
+        favourite=_is_favourite(server),
     )
+
+
+def _tags_with_favourite(server):
+    """The registration's tags, with a star chip first for a favourite."""
+    tags = list(server.tags or [])
+    if _is_favourite(server):
+        tags.insert(0, {'text': '\u2605 Favourite'})
+    return tags
+
+
+def _is_favourite(server):
+    from pgadmin.cdeadmin.endpoints.favourites import is_favourite
+    try:
+        return is_favourite(server)
+    except Exception:
+        return False
 
 
 def _cde_navigator_url(gid, sid, state):
@@ -995,6 +1012,9 @@ class ServerModule(sg.ServerGroupPluginModule):
 
         driver = DriverRegistry.get('psycopg3')
         servers = self.get_servers(servers, hide_shared_server, gid)
+        # Favourites first (DM-CONN-08); the order within each group is kept.
+        servers = sorted(
+            servers, key=lambda candidate: not _is_favourite(candidate))
 
         for server in servers:
             connected = False
@@ -1079,7 +1099,7 @@ class ServerModule(sg.ServerGroupPluginModule):
                 connection_profile_name=server.name,
                 cde_local_server=local_endpoint,
                 cde_embedded_endpoint=embedded_endpoint,
-                tags=server.tags,
+                tags=_tags_with_favourite(server),
                 cde_profile_id=profile['profile_id'],
                 cde_endpoint=provider_endpoint,
                 **_runtime_node_fields(server),
@@ -1093,8 +1113,10 @@ class ServerModule(sg.ServerGroupPluginModule):
                         can_manage=not _is_non_owner(server),
                         runtime_version=_runtime_node_fields(server)[
                             'verified_runtime_version'],
+                        favourite=_is_favourite(server),
                     ) if provider_endpoint else None
                 ),
+                cde_favourite=_is_favourite(server),
             )
 
     @property

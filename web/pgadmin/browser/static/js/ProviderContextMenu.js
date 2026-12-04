@@ -31,7 +31,7 @@ import {
 
 const ACTION_SCHEMA = 'cdeadmin.context-action.v1';
 const SAFE_HANDLERS = new Set([
-  'clear_credentials', 'connector_info', 'edit_endpoint',
+  'toggle_favourite', 'clear_credentials', 'connector_info', 'edit_endpoint',
   'forget_endpoint', 'open_workspace', 'open_tool', 'open_firebird_fleet', 'open_mysql_fleet', 'open_mysql_dashboard_editor', 'open_postgresql_fleet', 'open_postgresql_dashboard_editor', 'open_postgresql_monitor', 'open_firebird_docker', 'open_firebird_dashboard_editor', 'refresh_node', 'refresh_listing',
   'open_mariadb_fleet', 'open_mariadb_dashboard_editor', 'open_duckdb_fleet', 'open_duckdb_dashboard_editor',
   'open_sqlite_fleet', 'open_sqlite_dashboard_editor',
@@ -642,6 +642,15 @@ function dispatch(action, args, context) {
         if(retired) return reportServerEditorFailure(engine, error?.message || String(error));
         return legacy();
       });
+  }
+  case 'toggle_favourite': {
+    // Per user, kept on the registration; the tree is refreshed to show the change.
+    const serverId = endpoint.data?._id;
+    return getApiInstance().put(`/cdeadmin/connections/${serverId}/favourite`,
+      {favourite: args.favourite === true})
+      .then(() => window.dispatchEvent(new Event('scratchrobin:connectors-changed')))
+      .catch((error) => pgAdmin.Browser.notifier.error(
+        error?.response?.data?.errormsg || error?.message || String(error)));
   }
   case 'clear_credentials':
     return serverNode.callbacks.clear_saved_password.call(serverNode, {

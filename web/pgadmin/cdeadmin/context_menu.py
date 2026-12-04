@@ -29,6 +29,7 @@ from typing import Any, Mapping, Sequence
 CONTEXT_ACTION_SCHEMA = 'cdeadmin.context-action.v1'
 _COMMAND_ID = re.compile(r'^[a-z][a-z0-9]*(?:[._:-][a-z0-9]+)*$')
 _HANDLERS = frozenset({
+    'toggle_favourite',
     'clear_credentials',
     'disconnect_endpoint',
     'connector_info',
@@ -800,7 +801,8 @@ def endpoint_context_actions(
         profile: Mapping[str, Any], verification_state: str, *,
         is_password_saved: bool = False,
         can_manage: bool = True,
-        runtime_version: str | None = None) -> list[dict[str, Any]]:
+        runtime_version: str | None = None,
+        favourite: bool = False) -> list[dict[str, Any]]:
     """Resolve an endpoint's menus without any PostgreSQL inheritance."""
     engine_id = _required(profile.get('engine_id'), 'engine_id')
     ready = verification_state == 'verified'
@@ -928,6 +930,13 @@ def endpoint_context_actions(
                 icon='action.security', group='endpoint', priority=81,
                 mutation='admin', confirmation=True, macro=False,
             ))
+        actions.append(_action(
+            f'endpoint.{engine_id}.favourite',
+            'Remove from favourites' if favourite else 'Add to favourites',
+            'toggle_favourite', icon='action.bookmark_toggle', group='endpoint',
+            priority=70, arguments={'favourite': not favourite},
+            macro=False,
+        ))
         actions.append(_action(
             f'endpoint.{engine_id}.forget', 'Remove endpoint registration...',
             'open_workspace', icon='action.delete', group='endpoint',

@@ -79,7 +79,7 @@ export const STANDARD_TILES = Object.freeze([
   },
   {
     id: 'my_work', title: () => gettext('My work'), scope: 'local',
-    source: 'SQL history, project store, job library', locked: 'hidden',
+    source: 'Activity journal (connections), favourites; SQL history, project store and job library to follow', locked: 'hidden',
     permission: null, cost: {openSeconds: 60}, attention: false,
     action: 'open_recent',
   },

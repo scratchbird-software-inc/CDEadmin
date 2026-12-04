@@ -335,6 +335,9 @@ export default function ObjectExplorer() {
       sortComparator: (a, b) => {
         const firebirdOrder = compareFirebirdNodes(a, b);
         if (firebirdOrder !== null) return firebirdOrder;
+        // Favourite connections list first (DM-CONN-08); the name order follows.
+        const favourite = (node) => node?._metadata?.data?.cde_favourite === true;
+        if (favourite(a) !== favourite(b)) return favourite(a) ? -1 : 1;
         // No need to sort columns
         if (a._metadata && a._metadata.data._type == 'column') return 0;
         // Sort alphabetically

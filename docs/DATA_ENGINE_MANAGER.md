@@ -90,7 +90,7 @@ State: **Built** (code present and wired, from reading), **Partial**, **Gap** (n
 | DM-CONN-05 | Ordered routes and bounded failover before a session exists | Built | `endpoints/routing.py` |
 | DM-CONN-06 | Connection state icons and a connected count independent of an open tree | **Service built** | `connection_state/` (3 December 2026): the live state of every defined connection and the summary for the Connections tile. The icons exist; the route and the tile are not built |
 | DM-CONN-07 | A dropped connection raises an attention item | **Built in the service; not yet reported to** | The service produces the item (DM-D16); nothing consumes it yet because the attention feed (F1) is not built, and the session layer does not report drops yet |
-| DM-CONN-08 | Recently used connections and favourites | **Gap** | No favourites or recents in the tree |
+| DM-CONN-08 | Recently used connections and favourites | **Built; checked in the demo (3 December 2026)** | A per-user favourite flag on the registration (`endpoints/favourites.py`), set from the connection's context menu (Add to / Remove from favourites); favourites list first in the tree with a "★ Favourite" chip. Recents are the connections whose sessions opened, read from the activity journal (`connection_state/recents.py`) and shown with the favourites in My work on the user dashboard; a click opens the Data Navigator. Not built: favourite objects other than connections, a favourites group of its own in the tree, and recents of queries, jobs and designs |
 
 ### 6.2 The Data Explorer tree (DM-TREE)
 

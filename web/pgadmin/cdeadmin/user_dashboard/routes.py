@@ -32,6 +32,51 @@ def definitions_for_user(user_id):
     return rows
 
 
+def _server_of(endpoint):
+    return (getattr(endpoint, 'legacy_server', None)
+            or getattr(endpoint, 'legacy_shared_server', None))
+
+
+def favourites_for_user(user_id):
+    """The user's favourite connections: ``[{connection_id, name, engine}]``."""
+    from pgadmin.cdeadmin.connection_state.runtime import describe_endpoint
+    from pgadmin.cdeadmin.endpoints.favourites import is_favourite
+    from pgadmin.model import EndpointProfile
+
+    rows = []
+    for endpoint in EndpointProfile.query.filter_by(user_id=user_id).all():
+        server = _server_of(endpoint)
+        try:
+            if server is None or not is_favourite(server):
+                continue
+            item = describe_endpoint(endpoint)
+        except Exception:  # noqa: BLE001
+            continue
+        rows.append({'connection_id': item['connection_id'],
+                     'name': item['name'], 'engine': item['engine']})
+    rows.sort(key=lambda row: row['name'].casefold())
+    return rows
+
+
+def my_work(user_id):
+    """What the My work tile lists: recently used connections, then favourites.
+
+    SQL, jobs, diagrams and projects join this list as their stores report."""
+    from pgadmin.cdeadmin.connection_state.recents import recent_connections
+    from pgadmin.cdeadmin.design_store import ActivityJournal
+
+    entries = []
+    for item in favourites_for_user(user_id):
+        entries.append({'kind': 'favourite_connection',
+                        'title': item['name'], 'engine': item['engine'],
+                        'connection_id': item['connection_id']})
+    for item in recent_connections(ActivityJournal(), user_id):
+        entries.append({'kind': 'recent_connection', 'title': item['name'],
+                        'engine': item['engine'], 'at': item['at'],
+                        'connection_id': item['connection_id']})
+    return entries
+
+
 def init_app(app) -> None:
     """Register the blueprint (idempotent)."""
     from flask import Blueprint, jsonify
@@ -41,6 +86,18 @@ def init_app(app) -> None:
     if 'cdeadmin_user_dashboard' in app.blueprints:
         return
     api = Blueprint('cdeadmin_user_dashboard', __name__)
+
+    # Connection changes that reach or leave a session go into the user's own
+    # activity journal; recents are read back from it. Once per process.
+    try:
+        from pgadmin.cdeadmin.connection_state import journal_listener
+        from pgadmin.cdeadmin.connection_state.runtime import service
+        from pgadmin.cdeadmin.design_store import ActivityJournal
+        if not getattr(service(), '_journal_subscribed', False):
+            service().subscribe(journal_listener(ActivityJournal()))
+            service()._journal_subscribed = True
+    except Exception:  # noqa: BLE001 - recents are then simply empty
+        app.logger.exception('The activity journal could not be attached')
 
     @api.route('/cdeadmin/user_dashboard/summary', methods=['GET'])
     @pga_login_required
@@ -64,6 +121,36 @@ def init_app(app) -> None:
             'signed_in_at': getattr(current_user, 'current_login_at', None),
         }
         return jsonify(success=1, data=build_summary(
-            user=user, user_id=user_id, connection_state=states))
+            user=user, user_id=user_id, connection_state=states,
+            recent_work=lambda: my_work(user_id)))
+
+    @api.route('/cdeadmin/connections/<int:server_id>/favourite',
+               methods=['PUT'])
+    @pga_login_required
+    def set_favourite_route(server_id):
+        from flask import request
+        from pgadmin.cdeadmin.endpoints.favourites import set_favourite
+        from pgadmin.model import Server, db
+
+        body = request.get_json(silent=True) or {}
+        if not isinstance(body.get('favourite'), bool):
+            return jsonify(success=0, errormsg='favourite is true or false'), 400
+        server = Server.query.filter_by(
+            id=server_id, user_id=int(current_user.id)).first()
+        if server is None:
+            return jsonify(success=0, errormsg='Connection not found'), 404
+        try:
+            value = set_favourite(server, body['favourite'])
+        except ValueError as error:
+            return jsonify(success=0, errormsg=str(error)), 409
+        db.session.commit()
+        return jsonify(success=1, data={'server_id': server_id,
+                                        'favourite': value})
+
+    @api.route('/cdeadmin/connections/favourites', methods=['GET'])
+    @pga_login_required
+    def list_favourites():
+        return jsonify(success=1, data={
+            'favourites': favourites_for_user(int(current_user.id))})
 
     app.register_blueprint(api)

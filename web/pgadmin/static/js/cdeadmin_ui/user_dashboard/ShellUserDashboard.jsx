@@ -30,8 +30,9 @@ export default function ShellUserDashboard({mode: forced = null}) {
   const shell = useProjectShell();
   const mode = forced || (shell?.locked ? 'locked' : 'open');
   const onAction = useCallback((kind, id) => {
-    if (kind !== 'quick_start') return;
-    const appId = QUICK_START_APPS[id];
+    // A connection chosen from My work opens where connections are browsed.
+    const appId = kind === 'open_connection' ? QUICK_START_APPS.connect
+      : kind === 'quick_start' ? QUICK_START_APPS[id] : null;
     if (appId) shell?.openApplication?.(appId);
   }, [shell]);
   return <UserDashboardHost mode={mode} onAction={onAction} />;

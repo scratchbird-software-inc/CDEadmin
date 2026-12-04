@@ -182,24 +182,58 @@ QuickStartsBand.propTypes = {
   enabled: PropTypes.bool,
 };
 
-function MyWorkBand({view}) {
+function WorkGroup({title, entries, onAction, enabled}) {
+  if (entries.length === 0) return null;
+  return <Box sx={{mb: 1}} data-cdeadmin-qa-key={`my-work-${title}`}>
+    <Box sx={{fontSize: 12, color: 'text.secondary', mb: 0.4}}>{title}</Box>
+    <Box component="ul" sx={{listStyle: 'none', p: 0, m: 0}}>
+      {entries.map((entry, index) => (
+        <Box component="li" key={`${entry.kind}-${entry.connection_id || index}`} sx={{py: 0.3}}>
+          {entry.connection_id && enabled && onAction
+            ? <button type="button" data-cdeadmin-qa-key="my-work-connection"
+              style={{background: 'none', border: 0, padding: 0, color: 'inherit',
+                font: 'inherit', cursor: 'pointer', textAlign: 'left'}}
+              onClick={() => onAction('open_connection', entry.connection_id)}>
+              {entry.title}
+            </button>
+            : entry.title}
+          {entry.engine ? <Box component="span" sx={{color: 'text.secondary', ml: 1, fontSize: 12}}>
+            {entry.engine}</Box> : null}
+        </Box>
+      ))}
+    </Box>
+  </Box>;
+}
+WorkGroup.propTypes = {
+  title: PropTypes.string.isRequired, entries: PropTypes.array.isRequired,
+  onAction: PropTypes.func, enabled: PropTypes.bool,
+};
+
+function MyWorkBand({view, onAction, enabled}) {
   const recent = view.data?.recent || [];
+  const favourites = recent.filter((entry) => entry.kind === 'favourite_connection');
+  const used = recent.filter((entry) => entry.kind === 'recent_connection');
+  const other = recent.filter((entry) => !['favourite_connection', 'recent_connection'].includes(entry.kind));
   return <Band title={gettext('My work')} asOf={view.asOf}
     stale={view.state === 'stale'}>
     {view.state === 'unavailable' ? <Unavailable view={view} /> : (
       recent.length === 0
         ? <Box sx={{color: 'text.secondary'}}>{gettext('Nothing recent yet.')}</Box>
-        : <Box component="ul" sx={{listStyle: 'none', p: 0, m: 0}}>
-          {recent.map((entry, index) => (
-            <Box component="li" key={`${entry.kind}-${index}`} sx={{py: 0.4}}>
-              {entry.title}
-            </Box>
-          ))}
-        </Box>
+        : <>
+          <WorkGroup title={gettext('Favourites')} entries={favourites}
+            onAction={onAction} enabled={enabled} />
+          <WorkGroup title={gettext('Recently used')} entries={used}
+            onAction={onAction} enabled={enabled} />
+          <WorkGroup title={gettext('Other')} entries={other}
+            onAction={onAction} enabled={enabled} />
+        </>
     )}
   </Band>;
 }
-MyWorkBand.propTypes = {view: PropTypes.object.isRequired};
+MyWorkBand.propTypes = {
+  view: PropTypes.object.isRequired, onAction: PropTypes.func,
+  enabled: PropTypes.bool,
+};
 
 // The page. `payload` is the server's answer ({tiles: {...}}), or null before the
 // first answer. `lastGood` maps a tile id to its last ok payload.
@@ -223,7 +257,8 @@ export default function UserDashboard({
     {byId.connections && <ConnectionsBand view={byId.connections} large={locked || resting} />}
     {byId.quick_starts && <QuickStartsBand view={byId.quick_starts}
       onAction={onAction} enabled={actionsEnabled} />}
-    {byId.my_work && <MyWorkBand view={byId.my_work} />}
+    {byId.my_work && <MyWorkBand view={byId.my_work} onAction={onAction}
+      enabled={actionsEnabled} />}
     {!payload && <Box sx={{color: 'text.secondary'}}>{gettext('Loading…')}</Box>}
   </>;
 

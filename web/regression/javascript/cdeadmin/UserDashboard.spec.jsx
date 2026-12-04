@@ -167,6 +167,31 @@ describe('the user dashboard page', () => {
     expect(screen.getByText('WARNING')).toBeInTheDocument();
   });
 
+  it('lists favourites and recently used connections, and opens one on a click', () => {
+    const base = payload();
+    const withWork = {...base, tiles: {...base.tiles, my_work: {
+      status: 'ok', as_of: AS_OF, data: {recent: [
+        {kind: 'favourite_connection', title: 'Main ledger', engine: 'firebird', connection_id: 'c1'},
+        {kind: 'recent_connection', title: 'Local demo', engine: 'sqlite', connection_id: 'c2'},
+      ]}}}};
+    const onAction = jest.fn();
+    render(<Page payload={withWork} onAction={onAction} />);
+    expect(screen.getByText('Favourites')).toBeInTheDocument();
+    expect(screen.getByText('Recently used')).toBeInTheDocument();
+    fireEvent.click(screen.getByText('Local demo'));
+    expect(onAction).toHaveBeenCalledWith('open_connection', 'c2');
+  });
+
+  it('does not open a connection from a resting page', () => {
+    const base = payload();
+    const withWork = {...base, tiles: {...base.tiles, my_work: {
+      status: 'ok', as_of: AS_OF, data: {recent: [
+        {kind: 'recent_connection', title: 'Local demo', engine: 'sqlite', connection_id: 'c2'}]}}}};
+    const onAction = jest.fn();
+    render(<Page payload={withWork} mode="resting" onAction={onAction} />);
+    expect(screen.queryByRole('button', {name: 'Local demo'})).not.toBeInTheDocument();
+  });
+
   it('says a tile is unavailable instead of showing zero or an empty list', () => {
     render(<Page payload={payload()} />);
     expect(screen.getByText(/Recent work is not connected/)).toBeInTheDocument();
