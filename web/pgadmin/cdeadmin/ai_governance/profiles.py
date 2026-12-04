@@ -64,6 +64,13 @@ class ProjectProfileSource:
                 index[(asset['asset_type'], identity)] = full['content']
         self._index = index
 
+    def asset_content(self, asset_type: str, asset_key: str) -> dict[str, Any]:
+        """The content of one stored asset of a given type, by its asset key."""
+        found = self._service.get_asset(self._user, self._roles, self._project, asset_key)
+        if found.get('asset_type') != asset_type:
+            raise ProfileNotFound('The asset %s is not a %s.' % (asset_key, asset_type))
+        return found['content']
+
     def get(self, asset_type: str, identity: str) -> dict[str, Any]:
         if asset_type not in _IDENTITY:
             raise GovernanceError('%s is not an AI profile type.' % asset_type)
@@ -104,3 +111,23 @@ def load_plan(source, agent_id: str, plan_id: str) -> dict[str, Any]:
     return {'plan': plan, 'approvalPolicy': source.get('cdeadmin.ai_interface.approval_policy.v1',
                                                        agent['approvalPolicyRef']),
             'budgetPolicy': source.get('cdeadmin.ai_interface.budget_policy.v1', agent['budgetPolicyRef'])}
+
+
+def load_assistant(source, asset_key: str) -> dict[str, Any]:
+    """The stored assistant asset (``cdeadmin.ai.v1``): session policy, saved context scopes, persistence policy.
+
+    Context scopes carry their sensitivity and exposure, so they come from the stored asset and never from the page."""
+    from .precursor import create_content
+    return create_content(source.asset_content('cdeadmin.ai.v1', platform_value(asset_key, 'AI assistant asset', 256)))
+
+
+def load_agent(source, agent_id: str) -> dict[str, Any]:
+    """An agent profile with the model profile and the policies it names (no connector: a question needs none)."""
+    agent = source.get('cdeadmin.ai_interface.agent_profile.v1', agent_id)
+    return {
+        'agentProfile': agent,
+        'modelProfile': source.get('cdeadmin.ai_interface.model_profile.v1', agent['modelProfileRef']),
+        'toolPolicy': source.get('cdeadmin.ai_interface.tool_policy.v1', agent['toolPolicyRef']),
+        'dataPolicy': source.get('cdeadmin.ai_interface.data_policy.v1', agent['dataPolicyRef']),
+        'budgetPolicy': source.get('cdeadmin.ai_interface.budget_policy.v1', agent['budgetPolicyRef']),
+    }

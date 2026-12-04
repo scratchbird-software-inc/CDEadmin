@@ -19,7 +19,11 @@ from .emergency import EmergencyControl, RunRegistry
 from .common import GovernanceError
 from .events import EventStore, StoredDecisionLog
 from .plans import PlanLifecycle
-from .profiles import ProfileNotFound, ProjectProfileSource, load_context, load_plan
+from .gateway import GatewayError, ModelGateway
+from .profiles import (
+    ProfileNotFound, ProjectProfileSource, load_agent, load_assistant, load_context, load_plan,
+)
+from .providers import AIProviders, ai_policy
 from .vault import AIVault, CredentialError
 
 EXTENSION_KEY = 'cdeadmin_ai_authorization'
@@ -30,6 +34,8 @@ EMERGENCY_KEY = 'cdeadmin_ai_emergency'
 REGISTRY_KEY = 'cdeadmin_ai_runs'
 LEDGER_KEY = 'cdeadmin_ai_ledger'
 VAULT_KEY = 'cdeadmin_ai_vault'
+PROVIDERS_KEY = 'cdeadmin_ai_providers'
+GATEWAY_KEY = 'cdeadmin_ai_gateway'
 ADMIN_PERMISSION = 'ai.admin'
 
 
@@ -71,6 +77,22 @@ def plans_for(app) -> PlanLifecycle:
     return app.extensions[PLANS_KEY]
 
 
+def providers_for(app) -> AIProviders:
+    if PROVIDERS_KEY not in app.extensions:
+        from pgadmin.cdeadmin.user_config_db import get_user_config_db
+        app.extensions[PROVIDERS_KEY] = AIProviders(get_user_config_db())
+    return app.extensions[PROVIDERS_KEY]
+
+
+def gateway_for(app) -> ModelGateway:
+    """The one model gateway. AI is off unless ``CDEADMIN_AI_ENABLED`` is set; only listed hosts are called."""
+    if GATEWAY_KEY not in app.extensions:
+        def audit(user_id, payload):
+            events_for(app).append('model.call', user_id, subject_id=payload['provider'], payload=payload)
+        app.extensions[GATEWAY_KEY] = ModelGateway(vault_for(app), providers_for(app), ai_policy(app.config), audit=audit)
+    return app.extensions[GATEWAY_KEY]
+
+
 def registry_for(app) -> RunRegistry:
     """The runs in progress in this process."""
     if REGISTRY_KEY not in app.extensions:
@@ -89,6 +111,8 @@ def reauthorize(app) -> None:
     ledger_for(app).clear()
     if VAULT_KEY in app.extensions:
         app.extensions[VAULT_KEY].grants.release_all()
+    if PROVIDERS_KEY in app.extensions:
+        app.extensions[PROVIDERS_KEY].unpin_all()
 
 
 def emergency_for(app) -> EmergencyControl:
@@ -166,6 +190,9 @@ def init_app(app) -> None:
         except ApprovalFailure as error:
             status = 403 if error.category in ('AUTHORIZATION_DENIED', 'POLICY_DENIED') else 409
             return jsonify(success=0, errormsg=str(error), category=error.category), status
+        except GatewayError as error:
+            status = 403 if error.code in ('provider_not_allowed', 'locality_mismatch', 'not_permitted', 'model_disabled') else 502
+            return jsonify(success=0, errormsg=str(error), code=error.code), status
         except GovernanceError as error:
             return jsonify(success=0, errormsg=str(error)), 400
         except Exception as error:  # noqa: BLE001
@@ -316,6 +343,91 @@ def init_app(app) -> None:
         def work():
             manage_credentials()
             return {'removed': vault_for(app).delete_secret(current_user.id, name)}
+        return answer(work)
+
+    # -- providers ---------------------------------------------------------------------------------------------------------
+    @api.route('/cdeadmin/ai/providers', methods=['GET'])
+    @pga_login_required
+    def list_providers():
+        return answer(lambda: {'enabled': ai_policy(app.config).enabled,
+                               'providers': providers_for(app).listing(ai_policy(app.config))})
+
+    @api.route('/cdeadmin/ai/providers/<provider_id>', methods=['PUT'])
+    @pga_login_required
+    def save_provider(provider_id):
+        body = body_of()
+        if body is None:
+            return jsonify(success=0, errormsg='A JSON object is required.'), 400
+
+        def work():
+            if ADMIN_PERMISSION not in _permissions(app, current_user):
+                raise ApprovalFailure('AUTHORIZATION_DENIED', 'The current user lacks %s.' % ADMIN_PERMISSION)
+            return providers_for(app).save({**body, 'id': provider_id})
+        return answer(work)
+
+    @api.route('/cdeadmin/ai/providers/<provider_id>', methods=['DELETE'])
+    @pga_login_required
+    def remove_provider(provider_id):
+        def work():
+            if ADMIN_PERMISSION not in _permissions(app, current_user):
+                raise ApprovalFailure('AUTHORIZATION_DENIED', 'The current user lacks %s.' % ADMIN_PERMISSION)
+            return {'removed': providers_for(app).remove(provider_id)}
+        return answer(work)
+
+    # -- the model --------------------------------------------------------------------------------------------------------------
+    @api.route('/cdeadmin/ai/models/test', methods=['POST'])
+    @pga_login_required
+    def test_model():
+        body = body_of()
+        if body is None:
+            return jsonify(success=0, errormsg='A JSON object is required.'), 400
+
+        def work():
+            permissions = _permissions(app, current_user)
+            if 'ai.manage_model_profiles' not in permissions:
+                raise ApprovalFailure('AUTHORIZATION_DENIED', 'The current user lacks ai.manage_model_profiles.')
+            model = source_for(body).get('cdeadmin.ai_interface.model_profile.v1', str(body.get('modelProfileId') or ''))
+            if not model['enabled']:
+                raise GatewayError('model_disabled', 'The model profile is disabled.')
+            return gateway_for(app).test(model, user_id=current_user.id, holder=body.get('holder'))
+        return answer(work)
+
+    @api.route('/cdeadmin/ai/ask', methods=['POST'])
+    @pga_login_required
+    def ask():
+        """A governed question: the admissions of the gateway, then the emergency state, the model's health and the data
+        policy's egress rule. The host loads the assistant, the agent and its policies; the page supplies the prompt and
+        the context items (data, never scopes or policy)."""
+        body = body_of()
+        if body is None:
+            return jsonify(success=0, errormsg='A JSON object is required.'), 400
+
+        def work():
+            permissions = _permissions(app, current_user)
+            if 'ai.use' not in permissions:
+                raise ApprovalFailure('AUTHORIZATION_DENIED', 'The current user lacks ai.use.')
+            source = source_for(body)
+            content = load_assistant(source, str(body.get('assistantId') or ''))
+            loaded = load_agent(source, str(body.get('agentProfileId') or ''))
+            model, data_policy = loaded['modelProfile'], loaded['dataPolicy']
+            mode = body.get('mode') or content['sessionPolicy']['defaultMode']
+            items = body.get('contextItems') or []
+            scopes = {item['id']: item for item in content['savedContextRefs']}
+            levels = [scopes[i['scopeId']]['sensitivity'] for i in items if isinstance(i, dict) and i.get('scopeId') in scopes]
+            judged = {'agentProfile': loaded['agentProfile'], 'modelProfile': model, 'connectorProfile': {}}
+            operation = {'riskClass': 'R0', 'commandId': 'ai.session.ask', 'modelVisibleContent': {
+                'classification': {'public': 'PUBLIC', 'internal': 'INTERNAL', 'sensitive': 'CONFIDENTIAL',
+                                   'restricted': 'RESTRICTED'}[max(levels, key=['public', 'internal', 'sensitive',
+                                                                                'restricted'].index) if levels else 'public']}}
+            for answer_ in (emergency_for(app).authority(operation, judged),
+                            small_authorities()['modelHealth'](operation, judged, model=model),
+                            small_authorities()['dataEgress'](operation, judged, model=model, dataPolicy=data_policy)):
+                if not answer_['allowed']:
+                    raise GatewayError('provider_not_allowed' if 'locality' in answer_['reason'] else 'not_permitted',
+                                       answer_['reason'])
+            return gateway_for(app).ask(content=content, mode=mode, prompt=body.get('prompt'), context_items=items,
+                                        permissions=permissions, model_profile=model, user_id=current_user.id,
+                                        holder=body.get('holder'))
         return answer(work)
 
     @api.route('/cdeadmin/ai/emergency', methods=['GET'])

@@ -39,7 +39,7 @@ SCHEMA_VERSION = 1
 GENESIS = 'sha256:' + '0' * 64
 ENVELOPE = 'aes256gcm.v1'
 KINDS = ('approval.issued', 'approval.invalidated', 'approval.epoch_advanced', 'authorization.decision',
-         'plan.validated', 'plan.status', 'plan.run', 'plan.step', 'ai.emergency', 'credential.resolved')
+         'plan.validated', 'plan.status', 'plan.run', 'plan.step', 'ai.emergency', 'credential.resolved', 'model.call')
 
 _EVENT_TABLE = """
 CREATE TABLE ai_event (

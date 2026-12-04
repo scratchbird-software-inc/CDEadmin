@@ -23,3 +23,5 @@ from .events import EventStore, StoredDecisionLog  # noqa: F401
 from .plan_contract import ordered_plan_step_ids, validate_plan  # noqa: F401
 from .plans import PlanLifecycle  # noqa: F401
 from .vault import AIVault, CredentialError, KeyGrants, parse_reference  # noqa: F401
+from .gateway import GatewayError, ModelGateway  # noqa: F401
+from .providers import AIProviders, ai_policy  # noqa: F401
