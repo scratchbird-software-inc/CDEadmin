@@ -1,0 +1,1056 @@
+#!/usr/bin/env python3
+# pg_amcheck: check objects in a PostgreSQL database for corruption with the amcheck extension.
+# Python port of PostgreSQL 18.3 src/bin/pg_amcheck/pg_amcheck.c, with patternToSQLRegex() of
+# src/fe_utils/string_utils.c and the connection handling of src/fe_utils/connect_utils.c; the server is reached
+# through the small protocol client in pgnative_wire.py (no libpq, no third-party package).
+# Portions Copyright (c) 1996-2026, PostgreSQL Global Development Group
+# Portions Copyright (c) 1994, The Regents of the University of California
+# (PostgreSQL Licence; see pgnative_common.py.)
+#
+# Not carried over: password prompting (-W) and password authentication, which the host-tool pipeline cannot supply.
+import locale
+import os
+import re
+import sys
+import threading
+import time
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import pgnative_common as common  # noqa: E402
+import pgnative_wire as wire  # noqa: E402
+
+HEAP_TABLE_AM_OID = 2
+BTREE_AM_OID = 403
+PG_TOAST_NAMESPACE = 99
+MAX_BLOCK_NUMBER = 0xFFFFFFFE
+ALWAYS_SECURE_SEARCH_PATH_SQL = "SELECT pg_catalog.set_config('search_path', '', false);"
+AMCHECK_SQL = ("SELECT n.nspname, x.extversion FROM pg_catalog.pg_extension x"
+               "\nJOIN pg_catalog.pg_namespace n ON x.extnamespace = n.oid"
+               "\nWHERE x.extname = 'amcheck'")
+PROG = ['pg_amcheck']
+lock = threading.RLock()
+
+
+class Exit(Exception):
+    def __init__(self, code):
+        Exception.__init__(self)
+        self.code = code
+
+
+class Options(object):
+    dbpattern = False
+    alldb = False
+    echo = False
+    verbose = False
+    strict_names = True
+    show_progress = False
+    jobs = 1
+    install_missing = False
+    install_schema = 'pg_catalog'
+    excludetbl = False
+    excludeidx = False
+    excludensp = False
+    allrel = True
+    no_toast_expansion = False
+    reconcile_toast = True
+    on_error_stop = False
+    startblock = -1
+    endblock = -1
+    skip = 'none'
+    parent_check = False
+    rootdescend = False
+    heapallindexed = False
+    checkunique = False
+    no_btree_expansion = False
+
+    def __init__(self):
+        self.include = []
+        self.exclude = []
+
+
+opts = Options()
+state = {'all_pass': True, 'last_progress': 0, 'progress_since_stderr': False}
+
+
+class Pattern(object):
+    def __init__(self, text):
+        self.pattern = text
+        self.db_regex = self.nsp_regex = self.rel_regex = None
+        self.heap_only = self.btree_only = False
+        self.matched = False
+
+
+class DatabaseInfo(object):
+    def __init__(self, name):
+        self.datname = name
+        self.is_checkunique = False
+        self.amcheck_schema = None
+
+
+class RelationInfo(object):
+    pass
+
+
+def err(message):
+    sys.stdout.flush()      # like pg_log_generic(): keep stdout and stderr in order
+    sys.stderr.write('%s: error: %s\n' % (PROG[0], message))
+
+
+def warn(message):
+    sys.stdout.flush()      # like pg_log_generic(): keep stdout and stderr in order
+    sys.stderr.write('%s: warning: %s\n' % (PROG[0], message))
+
+
+def detail(message):
+    sys.stdout.flush()      # like pg_log_generic(): keep stdout and stderr in order
+    sys.stderr.write('%s: detail: %s\n' % (PROG[0], message))
+
+
+def info(message):
+    sys.stdout.flush()
+    sys.stderr.write('%s: %s\n' % (PROG[0], message))
+
+
+def fatal(message):
+    err(message)
+    raise Exit(1)
+
+
+def out(text):
+    sys.stdout.write(text)
+
+
+def log_no_match(message):
+    if opts.strict_names:
+        err(message)
+    else:
+        warn(message)
+
+
+# -- patterns (patternToSQLRegex) ----------------------------------------------------------------------
+def pattern_to_regex(pattern, want_db, want_schema):
+    """Returns (dbname, schema, name, dotcnt): each a regex ('' when the pattern had no such part)."""
+    buffers = ['^(']
+    maxbuf = 2 if want_db else 1 if want_schema else 0
+    current = 0
+    in_quotes = False
+    dots = 0
+    index = 0
+    while index < len(pattern):
+        ch = pattern[index]
+        if ch == '"':
+            if in_quotes and index + 1 < len(pattern) and pattern[index + 1] == '"':
+                buffers[current] += '"'
+                index += 1
+            else:
+                in_quotes = not in_quotes
+            index += 1
+        elif not in_quotes and ch.isupper() and ch.isascii():
+            buffers[current] += ch.lower()
+            index += 1
+        elif not in_quotes and ch == '*':
+            buffers[current] += '.*'
+            index += 1
+        elif not in_quotes and ch == '?':
+            buffers[current] += '.'
+            index += 1
+        elif not in_quotes and ch == '.':
+            dots += 1
+            if current < maxbuf:
+                buffers[current] += ')$'
+                buffers.append('^(')
+                current += 1
+            else:
+                buffers[current] += ch
+            index += 1
+        elif ch == '$':
+            buffers[current] += '\\$'
+            index += 1
+        else:
+            if in_quotes and ch in '|*+?()[]{}.^$\\':
+                buffers[current] += '\\'
+            elif ch == '[' and index + 1 < len(pattern) and pattern[index + 1] == ']':
+                buffers[current] += '\\'
+            buffers[current] += ch
+            index += 1
+    buffers[current] += ')$'
+    name = schema = dbname = ''
+    top = current
+    name = buffers[top]
+    top -= 1
+    if want_schema and top >= 0:
+        schema = buffers[top]
+        top -= 1
+    if want_db and top >= 0:
+        dbname = buffers[top]
+    return dbname, schema, name, dots
+
+
+def append_database_pattern(array, pattern):
+    item = Pattern(pattern)
+    array.append(item)
+    _db, _schema, name, dots = pattern_to_regex(pattern, False, False)
+    if dots > 0:
+        err('improper qualified name (too many dotted names): %s' % pattern)
+        raise Exit(2)
+    item.db_regex = name
+
+
+def append_schema_pattern(array, pattern):
+    item = Pattern(pattern)
+    array.append(item)
+    # patternToSQLRegex(encoding, NULL, &dbbuf, &nspbuf, ...): the left part is taken as a database, the last as a schema.
+    _unused, left, last, dots = pattern_to_regex(pattern, False, True)
+    if dots > 1:
+        err('improper qualified name (too many dotted names): %s' % pattern)
+        raise Exit(2)
+    if left:
+        opts.dbpattern = True
+        item.db_regex = left
+    if last:
+        item.nsp_regex = last
+
+
+def append_relation_pattern(array, pattern, heap_only=False, btree_only=False):
+    item = Pattern(pattern)
+    array.append(item)
+    db, schema, name, dots = pattern_to_regex(pattern, True, True)
+    if dots > 2:
+        err('improper relation name (too many dotted names): %s' % pattern)
+        raise Exit(2)
+    if db:
+        opts.dbpattern = True
+        item.db_regex = db
+    if schema:
+        item.nsp_regex = schema
+    if name:
+        item.rel_regex = name
+    item.heap_only, item.btree_only = heap_only, btree_only
+
+
+# -- connections ---------------------------------------------------------------------------------------
+class Params(object):
+    host = port = user = None
+    dbname = None
+    override = None
+    prompt = None
+
+
+def connect(params, fail_ok=False):
+    dbname = params.override or params.dbname
+    host = params.host or os.environ.get('PGHOST') or 'localhost'
+    port = params.port or os.environ.get('PGPORT') or '5432'
+    user = params.user or os.environ.get('PGUSER') or common_user()
+    try:
+        conn = wire.Connection(host, port, user, dbname, PROG[0])
+    except wire.WireError as error:
+        if fail_ok:
+            return None
+        err(str(error).rstrip('\n') if str(error).count('\n') <= 1 else str(error).rstrip('\n'))
+        raise Exit(1)
+    execute_query(conn, ALWAYS_SECURE_SEARCH_PATH_SQL)
+    return conn
+
+
+def common_user():
+    import getpass
+    try:
+        return getpass.getuser()
+    except Exception:  # noqa: BLE001
+        fatal('could not look up current user')
+
+
+def connect_maintenance(params):
+    if params.dbname:
+        return connect(params)
+    params.dbname = 'postgres'
+    conn = connect(params, fail_ok=True)
+    if conn is None:
+        params.dbname = 'template1'
+        conn = connect(params)
+    return conn
+
+
+def execute_query(conn, sql):
+    if opts.echo:
+        out(sql + '\n')
+    result = conn.query(sql)
+    if result.status != 'tuples':
+        err('query failed: %s' % conn.error_message.rstrip('\n'))
+        detail('Query was: %s' % sql)
+        conn.close()
+        raise Exit(1)
+    return result
+
+
+def execute_command(conn, sql):
+    if opts.echo:
+        out(sql + '\n')
+    result = conn.query(sql)
+    if result.status == 'error':
+        err('query failed: %s' % conn.error_message.rstrip('\n'))
+        detail('Query was: %s' % sql)
+        conn.close()
+        raise Exit(1)
+
+
+# -- the database and relation lists ----------------------------------------------------------------------
+def append_db_pattern_cte(buf, array, conn, inclusive):
+    comma = ''
+    have = False
+    for number, item in enumerate(array):
+        if item.db_regex is not None and (inclusive or (item.nsp_regex is None and item.rel_regex is None)):
+            if not have:
+                buf.append('\nVALUES')
+            have = True
+            buf.append('%s\n(%d, ' % (comma, number))
+            buf.append(wire.string_literal(item.db_regex, ''.join(buf)))
+            buf.append(')')
+            comma = ','
+    if not have:
+        buf.append('\nSELECT NULL, NULL, NULL WHERE false')
+    return have
+
+
+def compile_database_list(conn, databases, initial):
+    if initial:
+        if opts.verbose:
+            info('including database "%s"' % initial)
+        databases.append(DatabaseInfo(initial))
+    sql = ['WITH include_raw (pattern_id, rgx) AS (']
+    if not append_db_pattern_cte(sql, opts.include, conn, True) and not opts.alldb:
+        return
+    sql.append('),\nexclude_raw (pattern_id, rgx) AS (')
+    append_db_pattern_cte(sql, opts.exclude, conn, False)
+    sql.append('),')
+    sql.append('\ndatabase (datname) AS ('
+               '\nSELECT d.datname '
+               'FROM pg_catalog.pg_database d '
+               'LEFT OUTER JOIN exclude_raw e '
+               'ON d.datname ~ e.rgx '
+               '\nWHERE d.datallowconn AND datconnlimit != -2 '
+               'AND e.pattern_id IS NULL'
+               '),'
+               '\ninclude_pat (pattern_id, checkable) AS ('
+               '\nSELECT i.pattern_id, '
+               'COUNT(*) FILTER ('
+               'WHERE d IS NOT NULL'
+               ') AS checkable'
+               '\nFROM include_raw i '
+               'LEFT OUTER JOIN database d '
+               'ON d.datname ~ i.rgx'
+               '\nGROUP BY i.pattern_id'
+               '),'
+               '\nfiltered_databases (datname) AS ('
+               '\nSELECT DISTINCT d.datname '
+               'FROM database d')
+    if not opts.alldb:
+        sql.append(' INNER JOIN include_raw i ON d.datname ~ i.rgx')
+    sql.append(')'
+               '\nSELECT pattern_id, datname FROM ('
+               '\nSELECT pattern_id, NULL::TEXT AS datname '
+               'FROM include_pat '
+               'WHERE checkable = 0 '
+               'UNION ALL'
+               '\nSELECT NULL, datname '
+               'FROM filtered_databases'
+               ') AS combined_records'
+               '\nORDER BY pattern_id NULLS LAST, datname')
+    text = ''.join(sql)
+    if opts.echo:
+        out(text + '\n')
+    result = conn.query(text)
+    if result.status != 'tuples':
+        err('query failed: %s' % conn.error_message.rstrip('\n'))
+        detail('Query was: %s' % text)
+        conn.close()
+        raise Exit(1)
+    fatal_seen = False
+    for row in result.rows:
+        pattern_id = int(row[0]) if row[0] is not None else -1
+        name = row[1]
+        if pattern_id >= 0:
+            fatal_seen = opts.strict_names
+            if pattern_id >= len(opts.include):
+                fatal('internal error: received unexpected database pattern_id %d' % pattern_id)
+            log_no_match('no connectable databases to check matching "%s"' % opts.include[pattern_id].pattern)
+        else:
+            if initial is not None and initial == name:
+                continue
+            if opts.verbose:
+                info('including database "%s"' % name)
+            databases.append(DatabaseInfo(name))
+    if fatal_seen:
+        conn.close()
+        raise Exit(1)
+
+
+def append_rel_pattern_raw_cte(buf, array, conn):
+    comma = ''
+    have = False
+    for number, item in enumerate(array):
+        if not have:
+            buf.append('\nVALUES')
+        have = True
+        buf.append('%s\n(%d::INTEGER, ' % (comma, number))
+        for regex, sep in ((item.db_regex, '::TEXT, '), (item.nsp_regex, '::TEXT, '), (item.rel_regex, None)):
+            buf.append('NULL' if regex is None else wire.string_literal(regex, ''.join(buf)))
+            if sep:
+                buf.append(sep)
+        buf.append('::TEXT, true::BOOLEAN' if item.heap_only else '::TEXT, false::BOOLEAN')
+        buf.append(', true::BOOLEAN' if item.btree_only else ', false::BOOLEAN')
+        buf.append(')')
+        comma = ','
+    if not have:
+        buf.append('\nSELECT NULL::INTEGER, NULL::TEXT, NULL::TEXT, NULL::TEXT, NULL::BOOLEAN, NULL::BOOLEAN WHERE false')
+
+
+def append_rel_pattern_filtered_cte(buf, raw, filtered, conn):
+    buf.append('\n%s (pattern_id, nsp_regex, rel_regex, heap_only, btree_only) AS ('
+               '\nSELECT pattern_id, nsp_regex, rel_regex, heap_only, btree_only '
+               'FROM %s r'
+               '\nWHERE (r.db_regex IS NULL '
+               'OR ' % (filtered, raw))
+    buf.append(wire.string_literal(conn.dbname, ''.join(buf)))
+    buf.append(' ~ r.db_regex)')
+    buf.append(' AND (r.nsp_regex IS NOT NULL OR r.rel_regex IS NOT NULL)),')
+
+
+def compile_relation_list_one_db(conn, relations, dat, counter):
+    sql = ['WITH']
+    if not opts.allrel:
+        sql.append(' include_raw (pattern_id, db_regex, nsp_regex, rel_regex, heap_only, btree_only) AS (')
+        append_rel_pattern_raw_cte(sql, opts.include, conn)
+        sql.append('\n),')
+        append_rel_pattern_filtered_cte(sql, 'include_raw', 'include_pat', conn)
+    excluding = opts.excludetbl or opts.excludeidx or opts.excludensp
+    if excluding:
+        sql.append(' exclude_raw (pattern_id, db_regex, nsp_regex, rel_regex, heap_only, btree_only) AS (')
+        append_rel_pattern_raw_cte(sql, opts.exclude, conn)
+        sql.append('\n),')
+        append_rel_pattern_filtered_cte(sql, 'exclude_raw', 'exclude_pat', conn)
+    sql.append(' relation (pattern_id, oid, nspname, relname, reltoastrelid, relpages, is_heap, is_btree) AS ('
+               '\nSELECT DISTINCT ON (c.oid')
+    sql.append(', ip.pattern_id) ip.pattern_id,' if not opts.allrel else ') NULL::INTEGER AS pattern_id,')
+    sql.append('\nc.oid, n.nspname, c.relname, c.reltoastrelid, c.relpages, '
+               'c.relam = %u AS is_heap, '
+               'c.relam = %u AS is_btree'
+               '\nFROM pg_catalog.pg_class c '
+               'INNER JOIN pg_catalog.pg_namespace n '
+               'ON c.relnamespace = n.oid' % (HEAP_TABLE_AM_OID, BTREE_AM_OID))
+    if not opts.allrel:
+        sql.append('\nINNER JOIN include_pat ip'
+                   '\nON (n.nspname ~ ip.nsp_regex OR ip.nsp_regex IS NULL)'
+                   '\nAND (c.relname ~ ip.rel_regex OR ip.rel_regex IS NULL)'
+                   '\nAND (c.relam = %u OR NOT ip.heap_only)'
+                   '\nAND (c.relam = %u OR NOT ip.btree_only)' % (HEAP_TABLE_AM_OID, BTREE_AM_OID))
+    if excluding:
+        sql.append('\nLEFT OUTER JOIN exclude_pat ep'
+                   '\nON (n.nspname ~ ep.nsp_regex OR ep.nsp_regex IS NULL)'
+                   '\nAND (c.relname ~ ep.rel_regex OR ep.rel_regex IS NULL)'
+                   '\nAND (c.relam = %u OR NOT ep.heap_only OR ep.rel_regex IS NULL)'
+                   '\nAND (c.relam = %u OR NOT ep.btree_only OR ep.rel_regex IS NULL)' % (HEAP_TABLE_AM_OID, BTREE_AM_OID))
+    sql.append("\nWHERE c.relpersistence != 't'")
+    if excluding:
+        sql.append('\nAND ep.pattern_id IS NULL')
+    if opts.allrel:
+        sql.append(" AND c.relam = %u AND c.relkind IN ('r', 'S', 'm', 't') AND c.relnamespace != %u"
+                   % (HEAP_TABLE_AM_OID, PG_TOAST_NAMESPACE))
+    else:
+        sql.append(" AND c.relam IN (%u, %u)AND c.relkind IN ('r', 'S', 'm', 't', 'i') "
+                   "AND ((c.relam = %u AND c.relkind IN ('r', 'S', 'm', 't')) OR (c.relam = %u AND c.relkind = 'i'))"
+                   % (HEAP_TABLE_AM_OID, BTREE_AM_OID, HEAP_TABLE_AM_OID, BTREE_AM_OID))
+    sql.append('\nORDER BY c.oid)')
+    if not opts.no_toast_expansion:
+        sql.append(", toast (oid, nspname, relname, relpages) AS ("
+                   "\nSELECT t.oid, 'pg_toast', t.relname, t.relpages"
+                   "\nFROM pg_catalog.pg_class t "
+                   "INNER JOIN relation r "
+                   "ON r.reltoastrelid = t.oid")
+        if opts.excludetbl or opts.excludensp:
+            sql.append("\nLEFT OUTER JOIN exclude_pat ep"
+                       "\nON ('pg_toast' ~ ep.nsp_regex OR ep.nsp_regex IS NULL)"
+                       "\nAND (t.relname ~ ep.rel_regex OR ep.rel_regex IS NULL)"
+                       "\nAND ep.heap_only"
+                       "\nWHERE ep.pattern_id IS NULL"
+                       "\nAND t.relpersistence != 't'")
+        sql.append('\n)')
+    if not opts.no_btree_expansion:
+        sql.append(', index (oid, nspname, relname, relpages) AS ('
+                   '\nSELECT c.oid, r.nspname, c.relname, c.relpages '
+                   'FROM relation r'
+                   '\nINNER JOIN pg_catalog.pg_index i '
+                   'ON r.oid = i.indrelid '
+                   'INNER JOIN pg_catalog.pg_class c '
+                   "ON i.indexrelid = c.oid "
+                   "AND c.relpersistence != 't'")
+        if opts.excludeidx or opts.excludensp:
+            sql.append('\nINNER JOIN pg_catalog.pg_namespace n '
+                       'ON c.relnamespace = n.oid'
+                       '\nLEFT OUTER JOIN exclude_pat ep '
+                       'ON (n.nspname ~ ep.nsp_regex OR ep.nsp_regex IS NULL) '
+                       'AND (c.relname ~ ep.rel_regex OR ep.rel_regex IS NULL) '
+                       'AND ep.btree_only'
+                       '\nWHERE ep.pattern_id IS NULL')
+        else:
+            sql.append('\nWHERE true')
+        sql.append(" AND c.relam = %u AND c.relkind = 'i'" % BTREE_AM_OID)
+        if opts.no_toast_expansion:
+            sql.append(' AND c.relnamespace != %u' % PG_TOAST_NAMESPACE)
+        sql.append('\n)')
+    if not opts.no_toast_expansion and not opts.no_btree_expansion:
+        sql.append(", toast_index (oid, nspname, relname, relpages) AS ("
+                   "\nSELECT c.oid, 'pg_toast', c.relname, c.relpages "
+                   "FROM toast t "
+                   "INNER JOIN pg_catalog.pg_index i "
+                   "ON t.oid = i.indrelid"
+                   "\nINNER JOIN pg_catalog.pg_class c "
+                   "ON i.indexrelid = c.oid "
+                   "AND c.relpersistence != 't'")
+        if opts.excludeidx:
+            sql.append("\nLEFT OUTER JOIN exclude_pat ep "
+                       "ON ('pg_toast' ~ ep.nsp_regex OR ep.nsp_regex IS NULL) "
+                       "AND (c.relname ~ ep.rel_regex OR ep.rel_regex IS NULL) "
+                       "AND ep.btree_only "
+                       "WHERE ep.pattern_id IS NULL")
+        else:
+            sql.append('\nWHERE true')
+        sql.append(" AND c.relam = %u AND c.relkind = 'i')" % BTREE_AM_OID)
+    sql.append('\nSELECT pattern_id, is_heap, is_btree, oid, nspname, relname, relpages FROM (')
+    sql.append('\nSELECT pattern_id, is_heap, is_btree, NULL::OID AS oid, NULL::TEXT AS nspname, '
+               'NULL::TEXT AS relname, NULL::INTEGER AS relpages'
+               '\nFROM relation '
+               'WHERE pattern_id IS NOT NULL '
+               'UNION'
+               '\nSELECT NULL::INTEGER AS pattern_id, '
+               'is_heap, is_btree, oid, nspname, relname, relpages '
+               'FROM relation')
+    if not opts.no_toast_expansion:
+        sql.append(' UNION\nSELECT NULL::INTEGER AS pattern_id, TRUE AS is_heap, '
+                   'FALSE AS is_btree, oid, nspname, relname, relpages FROM toast')
+    if not opts.no_btree_expansion:
+        sql.append(' UNION\nSELECT NULL::INTEGER AS pattern_id, FALSE AS is_heap, '
+                   'TRUE AS is_btree, oid, nspname, relname, relpages FROM index')
+    if not opts.no_toast_expansion and not opts.no_btree_expansion:
+        sql.append(' UNION\nSELECT NULL::INTEGER AS pattern_id, FALSE AS is_heap, '
+                   'TRUE AS is_btree, oid, nspname, relname, relpages FROM toast_index')
+    sql.append('\n) AS combined_records ORDER BY relpages DESC NULLS FIRST, oid')
+    text = ''.join(sql)
+    result = execute_query_or_exit(conn, text)
+    for row in result.rows:
+        pattern_id = int(row[0]) if row[0] is not None else -1
+        if pattern_id >= 0:
+            if pattern_id >= len(opts.include):
+                fatal('internal error: received unexpected relation pattern_id %d' % pattern_id)
+            opts.include[pattern_id].matched = True
+            continue
+        rel = RelationInfo()
+        rel.datinfo = dat
+        rel.reloid = int(row[3])
+        rel.is_heap = row[1] == 't'
+        rel.nspname, rel.relname = row[4], row[5]
+        rel.relpages = int(row[6]) if row[6] is not None else 0
+        rel.blocks_to_check = rel.relpages
+        if rel.is_heap and (opts.startblock >= 0 or opts.endblock >= 0):
+            if opts.endblock >= 0 and rel.blocks_to_check > opts.endblock:
+                rel.blocks_to_check = opts.endblock + 1
+            if opts.startblock >= 0:
+                if rel.blocks_to_check > opts.startblock:
+                    rel.blocks_to_check -= opts.startblock
+                else:
+                    rel.blocks_to_check = 0
+        counter[0] += rel.blocks_to_check
+        relations.append(rel)
+
+
+def execute_query_or_exit(conn, text):
+    if opts.echo:
+        out(text + '\n')
+    result = conn.query(text)
+    if result.status != 'tuples':
+        err('query failed: %s' % conn.error_message.rstrip('\n'))
+        detail('Query was: %s' % text)
+        conn.close()
+        raise Exit(1)
+    return result
+
+
+# -- checking ------------------------------------------------------------------------------------------
+def prepare_heap_command(rel):
+    text = ('SELECT v.blkno, v.offnum, v.attnum, v.msg FROM pg_catalog.pg_class c, %s.verify_heapam('
+            '\nrelation := c.oid, on_error_stop := %s, check_toast := %s, skip := \'%s\''
+            % (rel.datinfo.amcheck_schema, 'true' if opts.on_error_stop else 'false',
+               'true' if opts.reconcile_toast else 'false', opts.skip))
+    if opts.startblock >= 0:
+        text += ', startblock := %d' % opts.startblock
+    if opts.endblock >= 0:
+        text += ', endblock := %d' % opts.endblock
+    text += "\n) v WHERE c.oid = %u AND c.relpersistence != 't'" % rel.reloid
+    return text
+
+
+def prepare_btree_command(rel):
+    unique = ', checkunique := true' if rel.datinfo.is_checkunique else ''
+    tail = ("\nFROM pg_catalog.pg_class c, pg_catalog.pg_index i WHERE c.oid = %u AND c.oid = i.indexrelid "
+            "AND c.relpersistence != 't' AND i.indisready AND i.indisvalid AND i.indislive" % rel.reloid)
+    if opts.parent_check:
+        return ('SELECT %s.bt_index_parent_check(index := c.oid, heapallindexed := %s, rootdescend := %s %s)'
+                % (rel.datinfo.amcheck_schema, 'true' if opts.heapallindexed else 'false',
+                   'true' if opts.rootdescend else 'false', unique)) + tail
+    return ('SELECT %s.bt_index_check(index := c.oid, heapallindexed := %s %s)'
+            % (rel.datinfo.amcheck_schema, 'true' if opts.heapallindexed else 'false', unique)) + tail
+
+
+def indent_lines(text):
+    result = '    '
+    for position, character in enumerate(text):
+        result += character
+        if character == '\n' and position + 1 < len(text):
+            result += '    '
+    return result
+
+
+def should_continue(result):
+    if result.status == 'error':
+        severity = result.severity
+        if severity is None or severity in ('FATAL', 'PANIC'):
+            return False
+    return True
+
+
+def verify_heap_handler(result, conn, rel, sql):
+    name = '"%s.%s.%s"' % (rel.datinfo.datname, rel.nspname, rel.relname)
+    with lock:
+        if result.status == 'tuples':
+            if result.rows:
+                state['all_pass'] = False
+            for row in result.rows:
+                message = row[3] if row[3] is not None else 'NO MESSAGE'
+                if row[2] is not None:
+                    out('heap table %s, block %s, offset %s, attribute %s:\n' % (name, row[0], row[1], row[2]))
+                elif row[1] is not None:
+                    out('heap table %s, block %s, offset %s:\n' % (name, row[0], row[1]))
+                elif row[0] is not None:
+                    out('heap table %s, block %s:\n' % (name, row[0]))
+                else:
+                    out('heap table %s:\n' % name)
+                out('    %s\n' % message)
+        else:
+            state['all_pass'] = False
+            out('heap table %s:\n' % name)
+            out(indent_lines(conn.error_message))
+            if opts.verbose:
+                out('query was: %s\n' % sql)
+    return should_continue(result)
+
+
+def verify_btree_handler(result, conn, rel, sql):
+    name = '"%s.%s.%s"' % (rel.datinfo.datname, rel.nspname, rel.relname)
+    with lock:
+        if result.status == 'tuples':
+            if len(result.rows) > 1:
+                if opts.show_progress and state['progress_since_stderr']:
+                    sys.stderr.write('\n')
+                warn('btree index %s: btree checking function returned unexpected number of rows: %d'
+                     % (name, len(result.rows)))
+                if opts.verbose:
+                    detail('Query was: %s' % sql)
+                sys.stdout.flush()
+                sys.stderr.write('%s: hint: Are %s\'s and amcheck\'s versions compatible?\n' % (PROG[0], PROG[0]))
+                state['progress_since_stderr'] = False
+        else:
+            state['all_pass'] = False
+            out('btree index %s:\n' % name)
+            out(indent_lines(conn.error_message))
+            if opts.verbose:
+                out('query was: %s\n' % sql)
+    return should_continue(result)
+
+
+def progress_report(total, checked, pages_total, pages_checked, datname, force, finished):
+    if not opts.show_progress:
+        return
+    now = int(time.time())
+    if now == state['last_progress'] and not force and not finished:
+        return
+    state['last_progress'] = now
+    percent_rel = checked * 100 // total if total else 0
+    percent_pages = pages_checked * 100 // pages_total if pages_total else 0
+    tr, cr, tp, cp = str(total), str(checked), str(pages_total), str(pages_checked)
+    if opts.verbose:
+        if not datname:
+            text = '%*s/%s relations (%d%%), %*s/%s pages (%d%%) %*s' % (len(tr), cr, tr, percent_rel, len(tp), cp, tp,
+                                                                      percent_pages, 37, '')
+        else:
+            truncate = len(datname) > 35
+            shown = ('...' if truncate else '') + (datname[-32:] if truncate else datname)
+            width = 32 if truncate else 35
+            text = '%*s/%s relations (%d%%), %*s/%s pages (%d%%) (%s)' % (
+                len(tr), cr, tr, percent_rel, len(tp), cp, tp, percent_pages,
+                ('...' + datname[-32:]).ljust(35) if truncate else datname.ljust(35))
+    else:
+        text = '%*s/%s relations (%d%%), %*s/%s pages (%d%%)' % (len(tr), cr, tr, percent_rel, len(tp), cp, tp,
+                                                              percent_pages)
+    if not finished and sys.stderr.isatty():
+        sys.stderr.write(text + '\r')
+        state['progress_since_stderr'] = True
+    else:
+        sys.stderr.write(text + '\n')
+    sys.stderr.flush()
+
+
+def help_text(name):
+    print('%s checks objects in a PostgreSQL database for corruption.\n' % name)
+    print('Usage:')
+    print('  %s [OPTION]... [DBNAME]' % name)
+    print('\nTarget options:')
+    for line in ('  -a, --all                       check all databases',
+                 '  -d, --database=PATTERN          check matching database(s)',
+                 '  -D, --exclude-database=PATTERN  do NOT check matching database(s)',
+                 '  -i, --index=PATTERN             check matching index(es)',
+                 '  -I, --exclude-index=PATTERN     do NOT check matching index(es)',
+                 '  -r, --relation=PATTERN          check matching relation(s)',
+                 '  -R, --exclude-relation=PATTERN  do NOT check matching relation(s)',
+                 '  -s, --schema=PATTERN            check matching schema(s)',
+                 '  -S, --exclude-schema=PATTERN    do NOT check matching schema(s)',
+                 '  -t, --table=PATTERN             check matching table(s)',
+                 '  -T, --exclude-table=PATTERN     do NOT check matching table(s)',
+                 '      --no-dependent-indexes      do NOT expand list of relations to include indexes',
+                 '      --no-dependent-toast        do NOT expand list of relations to include TOAST tables',
+                 '      --no-strict-names           do NOT require patterns to match objects'):
+        print(line)
+    print('\nTable checking options:')
+    for line in ('      --exclude-toast-pointers    do NOT follow relation TOAST pointers',
+                 '      --on-error-stop             stop checking at end of first corrupt page',
+                 '      --skip=OPTION               do NOT check "all-frozen" or "all-visible" blocks',
+                 '      --startblock=BLOCK          begin checking table(s) at the given block number',
+                 '      --endblock=BLOCK            check table(s) only up to the given block number'):
+        print(line)
+    print('\nB-tree index checking options:')
+    for line in ('      --checkunique               check unique constraint if index is unique',
+                 '      --heapallindexed            check that all heap tuples are found within indexes',
+                 '      --parent-check              check index parent/child relationships',
+                 '      --rootdescend               search from root page to refind tuples'):
+        print(line)
+    print('\nConnection options:')
+    for line in ('  -h, --host=HOSTNAME             database server host or socket directory',
+                 '  -p, --port=PORT                 database server port',
+                 '  -U, --username=USERNAME         user name to connect as',
+                 '  -w, --no-password               never prompt for password',
+                 '  -W, --password                  force password prompt',
+                 '      --maintenance-db=DBNAME     alternate maintenance database'):
+        print(line)
+    print('\nOther options:')
+    for line in ('  -e, --echo                      show the commands being sent to the server',
+                 '  -j, --jobs=NUM                  use this many concurrent connections to the server',
+                 '  -P, --progress                  show progress information',
+                 '  -v, --verbose                   write a lot of output',
+                 '  -V, --version                   output version information, then exit',
+                 '      --install-missing           install missing extensions',
+                 '  -?, --help                      show this help, then exit'):
+        print(line)
+    print('\nReport bugs to <pgsql-bugs@lists.postgresql.org>.')
+    print('PostgreSQL home page: <https://www.postgresql.org/>')
+
+
+LONG = ['host=', 'port=', 'username=', 'no-password', 'password', 'maintenance-db=', 'all', 'database=',
+        'exclude-database=', 'echo', 'index=', 'exclude-index=', 'jobs=', 'progress', 'relation=',
+        'exclude-relation=', 'schema=', 'exclude-schema=', 'table=', 'exclude-table=', 'verbose',
+        'no-dependent-indexes', 'no-dependent-toast', 'exclude-toast-pointers', 'on-error-stop', 'skip=',
+        'startblock=', 'endblock=', 'rootdescend', 'no-strict-names', 'heapallindexed', 'parent-check',
+        'checkunique']
+
+
+def parse_block(value, what):
+    if not re.fullmatch(r'[0-9]+', value or ''):
+        fatal('invalid %s block' % what)
+    number = int(value)
+    if number > MAX_BLOCK_NUMBER:
+        fatal('%s block out of bounds' % what)
+    return number
+
+
+def run(argv):
+    name = PROG[0] = common.progname(argv)
+    if len(argv) > 1:
+        if argv[1] in ('--help', '-?'):
+            help_text(name)
+            return 0
+        if argv[1] in ('--version', '-V'):
+            print('pg_amcheck (PostgreSQL) ' + common.PG_VERSION)
+            return 0
+    # --install-missing takes an optional value, which getopt cannot express: lift it out first.
+    cleaned = [argv[0]]
+    for argument in argv[1:]:
+        if argument == '--install-missing':
+            opts.install_missing = True
+        elif argument.startswith('--install-missing='):
+            opts.install_missing = True
+            opts.install_schema = argument.split('=', 1)[1]
+        else:
+            cleaned.append(argument)
+    parsed = common.parse(cleaned, 'ad:D:eh:Hi:I:j:p:Pr:R:s:S:t:T:U:vwW', LONG)
+    if parsed is None:
+        common.log_hint(name, 'Try "%s --help" for more information.' % name)
+        return 1
+    options, rest = parsed
+    params = Params()
+    maintenance = None
+    for option, value in options:
+        if option in ('-a', '--all'):
+            opts.alldb = True
+        elif option in ('-d', '--database'):
+            opts.dbpattern = True
+            append_database_pattern(opts.include, value)
+        elif option in ('-D', '--exclude-database'):
+            opts.dbpattern = True
+            append_database_pattern(opts.exclude, value)
+        elif option in ('-e', '--echo'):
+            opts.echo = True
+        elif option in ('-h', '--host'):
+            params.host = value
+        elif option in ('-i', '--index'):
+            opts.allrel = False
+            append_relation_pattern(opts.include, value, btree_only=True)
+        elif option in ('-I', '--exclude-index'):
+            opts.excludeidx = True
+            append_relation_pattern(opts.exclude, value, btree_only=True)
+        elif option in ('-j', '--jobs'):
+            if not re.fullmatch(r'-?[0-9]+', value):
+                err('invalid value "%s" for option -j/--jobs' % value)
+                return 1
+            if not 1 <= int(value) <= 2147483647:
+                err('-j/--jobs must be in range 1..2147483647')
+                return 1
+            opts.jobs = int(value)
+        elif option in ('-p', '--port'):
+            params.port = value
+        elif option in ('-P', '--progress'):
+            opts.show_progress = True
+        elif option in ('-r', '--relation'):
+            opts.allrel = False
+            append_relation_pattern(opts.include, value)
+        elif option in ('-R', '--exclude-relation'):
+            opts.excludeidx = opts.excludetbl = True
+            append_relation_pattern(opts.exclude, value)
+        elif option in ('-s', '--schema'):
+            opts.allrel = False
+            append_schema_pattern(opts.include, value)
+        elif option in ('-S', '--exclude-schema'):
+            opts.excludensp = True
+            append_schema_pattern(opts.exclude, value)
+        elif option in ('-t', '--table'):
+            opts.allrel = False
+            append_relation_pattern(opts.include, value, heap_only=True)
+        elif option in ('-T', '--exclude-table'):
+            opts.excludetbl = True
+            append_relation_pattern(opts.exclude, value, heap_only=True)
+        elif option in ('-U', '--username'):
+            params.user = value
+        elif option in ('-v', '--verbose'):
+            opts.verbose = True
+        elif option in ('-w', '--no-password'):
+            params.prompt = 'no'
+        elif option in ('-W', '--password'):
+            err('password prompting is not available in the native pg_amcheck')
+            return 1
+        elif option == '--maintenance-db':
+            maintenance = value
+        elif option == '--no-dependent-indexes':
+            opts.no_btree_expansion = True
+        elif option == '--no-dependent-toast':
+            opts.no_toast_expansion = True
+        elif option == '--exclude-toast-pointers':
+            opts.reconcile_toast = False
+        elif option == '--on-error-stop':
+            opts.on_error_stop = True
+        elif option == '--skip':
+            if value.lower() not in ('all-visible', 'all-frozen', 'none'):
+                fatal('invalid argument for option --skip')
+            opts.skip = value.lower()
+        elif option == '--startblock':
+            opts.startblock = parse_block(value, 'start')
+        elif option == '--endblock':
+            opts.endblock = parse_block(value, 'end')
+        elif option == '--rootdescend':
+            opts.rootdescend = opts.parent_check = True
+        elif option == '--no-strict-names':
+            opts.strict_names = False
+        elif option == '--heapallindexed':
+            opts.heapallindexed = True
+        elif option == '--parent-check':
+            opts.parent_check = True
+        elif option == '--checkunique':
+            opts.checkunique = True
+    if opts.endblock >= 0 and opts.endblock < opts.startblock:
+        fatal('end block precedes start block')
+    database = rest.pop(0) if rest else None
+    if rest:
+        err('too many command-line arguments (first is "%s")' % rest[0])
+        common.log_hint(name, 'Try "%s --help" for more information.' % name)
+        return 1
+    databases, relations = [], []
+    if opts.alldb:
+        if database is not None:
+            fatal('cannot specify a database name with --all')
+        params.dbname = maintenance
+    elif database is not None:
+        if opts.dbpattern:
+            fatal('cannot specify both a database name and database patterns')
+        params.dbname = database
+    if opts.alldb or opts.dbpattern:
+        conn = connect_maintenance(params)
+        compile_database_list(conn, databases, None)
+    else:
+        if params.dbname is None:
+            params.dbname = os.environ.get('PGDATABASE') or os.environ.get('PGUSER') or common_user()
+        conn = connect(params)
+        compile_database_list(conn, databases, conn.dbname)
+    if not databases:
+        if conn is not None:
+            conn.close()
+        warn('no databases to check')
+        return 0
+    pages_total = [0]
+    for dat in databases:
+        params.override = dat.datname
+        if conn is None or conn.dbname != dat.datname:
+            if conn is not None:
+                conn.close()
+            conn = connect(params)
+        if opts.install_missing:
+            execute_command(conn, 'CREATE EXTENSION IF NOT EXISTS amcheck WITH SCHEMA %s'
+                            % wire.escape_identifier(opts.install_schema))
+        result = execute_query(conn, AMCHECK_SQL)
+        if not result.rows:
+            warn('skipping database "%s": amcheck is not installed' % conn.dbname)
+            conn.close()
+            conn = None
+            continue
+        schema, version = result.rows[0]
+        if opts.verbose:
+            info('in database "%s": using amcheck version "%s" in schema "%s"' % (conn.dbname, version, schema))
+        dat.amcheck_schema = wire.escape_identifier(schema)
+        if opts.checkunique:
+            parts = [int(p) for p in re.findall(r'\d+', version)[:3]] + [0, 0, 0]
+            if (parts[0] == 1 and parts[1] < 4) or parts[0] == 0:
+                warn('option --checkunique is not supported by amcheck version %s' % version)
+                dat.is_checkunique = False
+            else:
+                dat.is_checkunique = True
+        compile_relation_list_one_db(conn, relations, dat, pages_total)
+    failed = False
+    for item in opts.include:
+        if not item.matched and (item.nsp_regex is not None or item.rel_regex is not None):
+            failed = opts.strict_names
+            if item.heap_only:
+                log_no_match('no heap tables to check matching "%s"' % item.pattern)
+            elif item.btree_only:
+                log_no_match('no btree indexes to check matching "%s"' % item.pattern)
+            elif item.rel_regex is None:
+                log_no_match('no relations to check in schemas matching "%s"' % item.pattern)
+            else:
+                log_no_match('no relations to check matching "%s"' % item.pattern)
+    if failed:
+        if conn is not None:
+            conn.close()
+        return 1
+    if not relations:
+        if conn is not None:
+            conn.close()
+        fatal('no relations to check')
+    workers = min(opts.jobs, len(relations))
+    total, pages_checked = len(relations), [0]
+    progress_report(total, 0, pages_total[0], 0, None, True, False)
+    queue = {'next': 0, 'stop': False, 'failed': False, 'adopted': conn}
+
+    def next_relation():
+        with lock:
+            if queue['stop'] or queue['next'] >= len(relations):
+                return None
+            rel = relations[queue['next']]
+            progress_report(total, queue['next'], pages_total[0], pages_checked[0], rel.datinfo.datname, False, False)
+            queue['next'] += 1
+            pages_checked[0] += rel.blocks_to_check
+            return rel
+
+    def worker():
+        mine = None
+        with lock:
+            if queue['adopted'] is not None:
+                mine, queue['adopted'] = queue['adopted'], None
+        try:
+            while True:
+                rel = next_relation()
+                if rel is None:
+                    break
+                if mine is None or mine.dbname != rel.datinfo.datname or mine.closed:
+                    if mine is not None:
+                        mine.close()
+                    local = Params()
+                    local.host, local.port, local.user = params.host, params.port, params.user
+                    local.dbname = params.dbname
+                    local.override = rel.datinfo.datname
+                    mine = connect(local)
+                if opts.verbose:
+                    mine.verbose = True
+                if rel.is_heap:
+                    sql = prepare_heap_command(rel)
+                    handler = verify_heap_handler
+                    label = 'heap table'
+                else:
+                    sql = prepare_btree_command(rel)
+                    handler = verify_btree_handler
+                    label = 'btree index'
+                with lock:
+                    if opts.verbose:
+                        if opts.show_progress and state['progress_since_stderr']:
+                            sys.stderr.write('\n')
+                        info('checking %s "%s.%s.%s"' % (label, rel.datinfo.datname, rel.nspname, rel.relname))
+                        state['progress_since_stderr'] = False
+                    if opts.echo:
+                        out(sql + '\n')
+                result = mine.query(sql)
+                if not handler(result, mine, rel, sql):
+                    with lock:
+                        queue['failed'] = True
+                        queue['stop'] = True
+                    break
+        except Exit:
+            with lock:
+                queue['failed'] = True
+                queue['stop'] = True
+        finally:
+            if mine is not None:
+                mine.close()
+
+    threads = [threading.Thread(target=worker) for _ in range(workers)]
+    for thread in threads:
+        thread.start()
+    for thread in threads:
+        thread.join()
+    if not queue['failed']:
+        progress_report(total, queue['next'], pages_total[0], pages_checked[0], None, True, True)
+    sys.stdout.flush()
+    if queue['failed']:
+        return 1
+    if not state['all_pass']:
+        return 2
+    return 0
+
+
+def main(argv):
+    try:
+        locale.setlocale(locale.LC_ALL, '')
+    except locale.Error:
+        pass
+    try:
+        code = run(argv)
+    except Exit as stop:
+        code = stop.code
+    sys.stdout.flush()
+    return code
+
+
+if __name__ == '__main__':
+    sys.exit(main(sys.argv))

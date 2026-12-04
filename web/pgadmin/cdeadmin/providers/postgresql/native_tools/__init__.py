@@ -11,7 +11,7 @@
 
 ``bin/`` holds standard-library-only launchers that keep the originals' command lines, output and exit
 codes: ``pg_controldata``, ``pg_test_timing``, ``pg_test_fsync``, ``pg_archivecleanup``,
-``pg_walsummary`` and ``pg_checksums``, ported from PostgreSQL 18.3 (PostgreSQL Licence; notices are kept in
+``pg_walsummary``, ``pg_checksums`` and ``pg_amcheck``, ported from PostgreSQL 18.3 (PostgreSQL Licence; notices are kept in
 each file). The host-tool runner starts them exactly as it would a vendor binary, so validation, review,
 binding, receipts and cancellation are unchanged and no vendor command-line tool is needed for them.
 
@@ -23,7 +23,7 @@ import os
 import sys
 from pathlib import Path
 
-NATIVE_TOOLS = ('pg_controldata', 'pg_test_timing', 'pg_test_fsync', 'pg_archivecleanup', 'pg_walsummary',
+NATIVE_TOOLS = ('pg_amcheck', 'pg_controldata', 'pg_test_timing', 'pg_test_fsync', 'pg_archivecleanup', 'pg_walsummary',
                 'pg_checksums')
 PORTED_FROM = '18.3'
 MODES = ('native', 'vendor', 'auto')

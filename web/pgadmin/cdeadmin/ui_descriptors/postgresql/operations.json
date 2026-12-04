@@ -4270,7 +4270,7 @@
         "category": "diagnostics"
       },
       "tier": 2,
-      "status": "draft",
+      "status": "complete",
       "produces_log": true,
       "confirmation": "none",
       "fields": [
@@ -4369,7 +4369,7 @@
         }
       ],
       "description": "Managed native pg_amcheck consistency verification distinguishing clean pass (0), operational refusal (1) and detected corruption (2).",
-      "notes": "Task transport: POST the owned server workspace with action=postgresql_host_tools and request={stage: review, operation_id: this ID, draft: typed fields}. Use describe/catalog for fixed stage and installed native capability contracts; start/status/cancel/reconcile/list use retained job identity. This is not a generic visual-admin SQL operation. Native host administration is independent of remote server authentication.",
+      "notes": "Task transport: POST the owned server workspace with action=postgresql_host_tools and request={stage: review, operation_id: this ID, draft: typed fields}. Use describe/catalog for fixed stage and installed native capability contracts; start/status/cancel/reconcile/list use retained job identity. This is not a generic visual-admin SQL operation. Native host administration is independent of remote server authentication. Runs a native Python port of PostgreSQL 18.3 pg_amcheck over our own protocol client (no vendor tool or driver needed; CDEADMIN_POSTGRESQL_HOST_TOOLS=vendor selects the vendor binary). It reaches loopback servers with trust authentication only: a server that asks for a password is refused, as the pipeline has no password channel. Round-tripped by tools/tests/test_postgresql_batch2_utilities.py with both the native launcher and the vendor binary, and held to the C program by tools/tests/test_postgresql_native_tools.py (49 option cases on healthy and deliberately damaged heap, btree and TOAST objects, parallel jobs, progress, connection failures).",
       "form_reference": "SR-F-030529"
     },
     {

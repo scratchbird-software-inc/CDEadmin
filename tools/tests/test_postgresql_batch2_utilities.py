@@ -71,8 +71,8 @@ def _stop_pg(bin_dir: Path, datadir: Path, mode: str = 'fast') -> None:
         )
 
 
-@pytest.fixture
-def host_env(tmp_path):
+@pytest.fixture(params=['native', 'vendor'])
+def host_env(tmp_path, request):
     if not (PG18_BIN / 'initdb').is_file():
         pytest.skip('PostgreSQL 18 host binaries unavailable')
     endpoint = str(uuid.uuid4())
@@ -96,7 +96,8 @@ def host_env(tmp_path):
         }),
         encoding='utf-8',
     )
-    tools = HostTools({name: str(PG18_BIN / name) for name in OPERATIONS.values()})
+    from pgadmin.cdeadmin.providers.postgresql.native_tools import resolve_paths
+    tools = HostTools(resolve_paths(OPERATIONS.values(), PG18_BIN, request.param))
     jobs = PostgreSQLHostToolJobs(tmp_path / 'receipts.json', tmp_path / 'jobs')
     ws = jobs.prepare_scope(1, endpoint)
     env = SimpleNamespace(

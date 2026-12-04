@@ -2,7 +2,7 @@
 #
 # These utilities are Python ports of PostgreSQL 18.3 client programs
 # (src/bin/pg_controldata, pg_test_timing, pg_test_fsync, pg_archivecleanup,
-# pg_walsummary and pg_checksums). They are standard-library only so that the
+# pg_walsummary, pg_checksums and pg_amcheck). They are standard-library only so that the
 # sandboxed host-tool runner can start them with a scrubbed environment, and they
 # keep the originals' command lines, output formats and exit codes so the same
 # host-tool pipeline and tests accept either.
@@ -39,18 +39,22 @@ def progname(argv):
 
 
 def log_error(name, message):
+    sys.stdout.flush()
     sys.stderr.write('%s: error: %s\n' % (name, message))
 
 
 def log_warning(name, message):
+    sys.stdout.flush()
     sys.stderr.write('%s: warning: %s\n' % (name, message))
 
 
 def log_detail(name, message):
+    sys.stdout.flush()
     sys.stderr.write('%s: detail: %s\n' % (name, message))
 
 
 def log_hint(name, message):
+    sys.stdout.flush()
     sys.stderr.write('%s: hint: %s\n' % (name, message))
 
 

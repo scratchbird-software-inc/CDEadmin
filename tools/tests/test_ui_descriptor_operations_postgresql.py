@@ -89,6 +89,7 @@ LIVE_ELSEWHERE = {
     **{f'host_pg_{tool}@server': 'test_postgresql_host_tools.py' for tool in (
         'controldata', 'walsummary', 'test_timing', 'test_fsync', 'checksums')},
     'host_pg_archivecleanup@server': 'test_postgresql_batch2_utilities.py',
+    'host_pg_amcheck@server': 'test_postgresql_batch2_utilities.py',
 }
 
 

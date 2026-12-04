@@ -251,3 +251,136 @@ def test_pg_test_timing_and_pg_test_fsync_keep_the_original_shape(tmp_path):
     for args in (['-s', '0'], ['-s', 'x'], ['extra'], ['--bogus']):
         v, n = both('pg_test_fsync', *args)
         assert v == n, args
+
+
+@pytest.fixture(scope='module')
+def amcheck_server(tmp_path_factory):
+    """A running server with amcheck data in two databases, then deliberate heap, btree and TOAST corruption."""
+    psycopg = pytest.importorskip('psycopg')
+    root = tmp_path_factory.mktemp('native-amcheck')
+    path = root / 'c'
+    subprocess.run([str(Path(BIN) / 'initdb'), '-D', str(path), '--auth=trust', '--no-locale', '--encoding=UTF8',
+                    '--data-checksums'], check=True, capture_output=True, timeout=120)
+    port = free_port()
+    with open(path / 'postgresql.conf', 'a') as conf:
+        conf.write("fsync = off\nlisten_addresses = '127.0.0.1'\nport = %d\nunix_socket_directories = '%s'\n" % (port, root))
+    pg_ctl = str(Path(BIN) / 'pg_ctl')
+    user = os.environ.get('USER') or subprocess.run(['whoami'], capture_output=True, text=True).stdout.strip()
+
+    def start():
+        subprocess.run([pg_ctl, '-D', str(path), '-l', str(root / 'log'), '-w', 'start'], check=True,
+                       capture_output=True, timeout=60)
+
+    def stop():
+        subprocess.run([pg_ctl, '-D', str(path), '-m', 'fast', '-w', 'stop'], check=True, capture_output=True, timeout=60)
+
+    def connect(dbname):
+        return psycopg.connect(host='127.0.0.1', port=port, dbname=dbname, user=user, autocommit=True)
+    start()
+    try:
+        with connect('postgres') as c:
+            for statement in (
+                    'CREATE EXTENSION amcheck', 'CREATE SCHEMA s1', 'CREATE SCHEMA "Mixed"',
+                    'CREATE TABLE s1.t1(id int primary key, b text)',
+                    "INSERT INTO s1.t1 SELECT g, repeat('abc', 2000) FROM generate_series(1, 2000) g",
+                    'CREATE INDEX t1_b ON s1.t1 (md5(b))',
+                    'CREATE TABLE public.t2(id serial primary key, j jsonb)',
+                    "INSERT INTO public.t2(j) SELECT jsonb_build_object('k', g) FROM generate_series(1, 500) g",
+                    'CREATE TABLE "Mixed"."Odd$Name"(x int unique)', 'INSERT INTO "Mixed"."Odd$Name" SELECT generate_series(1, 100)',
+                    'CREATE MATERIALIZED VIEW s1.mv AS SELECT * FROM s1.t1 WHERE id < 50', 'CREATE INDEX ON s1.mv(id)',
+                    'CREATE TABLE s1.h(a int)', 'CREATE INDEX h_hash ON s1.h USING hash(a)',
+                    'CREATE TABLE public.big(id int primary key, v text)',
+                    "INSERT INTO public.big SELECT g, (SELECT string_agg(md5(random()::text || x::text), '') "
+                    "FROM generate_series(1, 200) x) || g::text FROM generate_series(1, 60) g",
+                    'VACUUM', 'CHECKPOINT'):
+                c.execute(statement)
+            files = {name: c.execute("SELECT pg_relation_filepath(%s::regclass)", (name,)).fetchone()[0]
+                     for name in ('public.t2', 's1.t1_pkey', 's1.t1')}
+            files['toast'] = c.execute("SELECT pg_relation_filepath(reltoastrelid) FROM pg_class "
+                                       "WHERE oid = 'public.big'::regclass").fetchone()[0]
+        with connect('postgres') as c:
+            c.execute('CREATE DATABASE other')
+            c.execute('CREATE DATABASE bare')
+        with connect('other') as c:
+            c.execute('CREATE EXTENSION amcheck')
+            c.execute('CREATE TABLE o1(i int primary key)')
+            c.execute('INSERT INTO o1 SELECT generate_series(1, 100)')
+        stop()
+
+        def flip(relative, page, offset, mask):
+            data = bytearray((path / relative).read_bytes())
+            data[page * 8192 + offset] ^= mask
+            (path / relative).write_bytes(data)
+        flip(files['public.t2'], 0, 8000, 0x0F)
+        flip(files['public.t2'], 1, 30, 0xFF)
+        flip(files['s1.t1_pkey'], 2, 100, 0xFF)
+        flip(files['s1.t1'], 2, 8100, 0xAA)
+        toast_pages = (path / files['toast']).stat().st_size // 8192
+        flip(files['toast'], toast_pages // 2, 600, 0xFF)
+        start()
+        subprocess.run([str(Path(BIN) / 'pg_amcheck'), '-h', '127.0.0.1', '-p', str(port), '-U', user, 'postgres'],
+                       capture_output=True, timeout=60)               # the first scan after a start reports wider ranges
+        yield SimpleNamespace(port=port, user=user)
+    finally:
+        try:
+            stop()
+        except subprocess.CalledProcessError:
+            pass
+
+
+from types import SimpleNamespace  # noqa: E402
+
+AMCHECK_CASES = [
+    'postgres', '-e postgres', '-v postgres', '-a', '-a -v', "-d '*'", "-d 'ot*' -d postgres", '-D other -a',
+    '-s s1 postgres', '-s Mixed postgres', "-s '\"Mixed\"' postgres", "-t 't*' postgres", '-t s1.t1 postgres',
+    "-i '*t1*' postgres", "-r 'postgres.s1.*' postgres", '-T t1 postgres', '-I t1_b postgres', '-S s1 postgres',
+    "-R 's1.*' postgres", '--no-dependent-indexes postgres', '--no-dependent-toast postgres',
+    '--no-dependent-indexes --no-dependent-toast postgres', '--heapallindexed postgres', '--parent-check postgres',
+    '--rootdescend postgres', '--checkunique postgres', '--skip=all-visible postgres',
+    '--skip=all-frozen --on-error-stop postgres', '--startblock=1 --endblock=3 postgres',
+    '--exclude-toast-pointers postgres', 'other', 'bare', '-t nosuch postgres', '-t nosuch --no-strict-names postgres',
+    '-s nosuch postgres', '-i nosuch postgres', '-d nosuchdb', '-e -v -t t2 postgres', '--maintenance-db=other -a',
+    '-a postgres', '-d x postgres', '-t a.b.c.d postgres', '-D a.b -a', '--skip=bogus postgres',
+    '--startblock=x postgres', '--startblock=5 --endblock=2 postgres', 'postgres extra', '-j 0 postgres',
+    '-j x postgres', '--bogus']
+
+
+def amcheck_both(server, arguments):
+    import shlex
+    base = ['-h', '127.0.0.1', '-p', str(server.port), '-U', server.user] + shlex.split(arguments)
+    return both('pg_amcheck', *base)
+
+
+def test_pg_amcheck_matches_the_original_on_damaged_and_healthy_objects(amcheck_server):
+    different = []
+    for arguments in AMCHECK_CASES:
+        vendor, native = amcheck_both(amcheck_server, arguments)
+        if vendor != native:
+            different.append((arguments, vendor, native))
+    assert not different, different[:2]
+    vendor, native = amcheck_both(amcheck_server, 'postgres')
+    assert vendor[0] == native[0] == 2                      # corruption found: exit status 2
+    assert 'heap table "postgres.s1.t1"' in native[1] and 'btree index "postgres.s1.t1_pkey"' in native[1]
+    assert 'pg_toast.pg_toast_' in native[1]                # the damaged TOAST table is reached through the table
+    healthy, native_healthy = amcheck_both(amcheck_server, 'other')
+    assert healthy[0] == native_healthy[0] == 0 and healthy[1] == ''
+
+
+def test_pg_amcheck_parallel_jobs_and_progress_report_the_same_findings(amcheck_server):
+    for arguments in ('-j 3 postgres', '-j 3 --heapallindexed postgres', '-P postgres', '-P -v postgres'):
+        vendor, native = amcheck_both(amcheck_server, arguments)
+        # Findings arrive in completion order with several jobs, and progress is throttled by the clock.
+        keep = lambda text: sorted(line for line in text.splitlines() if 'relations (' not in line)
+        findings = lambda text: sorted(block for block in re.split(r'\n(?=\S)', text.strip()))
+        assert vendor[0] == native[0] == 2, arguments
+        assert findings(vendor[1]) == findings(native[1]), arguments
+        assert keep(vendor[2]) == keep(native[2]), arguments
+
+
+def test_pg_amcheck_connection_failures_read_like_the_originals(amcheck_server):
+    user = amcheck_server.user
+    for arguments in (['-h', '127.0.0.1', '-p', '1', '-U', user, 'postgres'],
+                      ['-h', '127.0.0.1', '-p', str(amcheck_server.port), '-U', user, 'nosuchdatabase'],
+                      ['-h', '127.0.0.1', '-p', str(amcheck_server.port), '-U', 'nosuchrole', 'postgres']):
+        vendor, native = both('pg_amcheck', *arguments)
+        assert vendor == native and vendor[0] == 1, arguments
