@@ -4,15 +4,15 @@
 
 A document is **reviewed** when it carries a line such as "Documentation last reviewed: 3 December 2026" and its content was checked against the development build on that date. A document with no such line has **not been checked for Alpha 0.4**, however recently it changed. "Days since change" counts from the last Git change to the report date.
 
-* Documents listed: **404**
-* Reviewed on the report date (or the day before): **284**
+* Documents listed: **405**
+* Reviewed on the report date (or the day before): **285**
 * Release history (a record of past versions, not reviewed): **119**
 * Generated (refreshed by running their generator, not reviewed by hand): **1**
 * Not reviewed for Alpha 0.4: **0**
 
 How deep the reviews on the report date went, from what each document's own review note says:
 
-* **Checked against the code, pins or tooling** (some claims confirmed, the rest stated as not re-run): 131
+* **Checked against the code, pins or tooling** (some claims confirmed, the rest stated as not re-run): 132
 * **Checked by a program only** (`tools/doc_labels.py`: labels and names are present in the source, not that a screen is as described): 97
 * **Reviewed but unverified or out of date** (the note says so; a person must compare the page with the running application): **56**
 
@@ -116,6 +116,7 @@ The review note of each of these says it was not compared with the interface, or
 
 | Document | Last changed | Days since change | Last reviewed |
 | :--- | :--- | ---: | :--- |
+| `docs/EC3_AUDIT.md` | not in Git |  | 4 Dec 2026 |
 | `docs/DDN_LAYOUT_REFERENCE_NOTES.md` | 2026-12-02 | 2 | 3 Dec 2026 |
 | `docs/ALPHA04_WORK_ORDER.md` | 2026-12-03 | 1 | 3 Dec 2026 |
 | `docs/ANALYTICS_CONVERSION_REPORT.md` *(generated; refresh it with its generator)* | 2026-12-03 | 1 | **not reviewed** |

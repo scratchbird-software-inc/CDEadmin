@@ -16,7 +16,7 @@ place a calculation lives, or how code is written. PostgreSQL Licence.
 
 Recorded so it can be fixed; not a claim that it is fixed.
 
-* **EC-3, the user dashboard: fixed on 4 December 2026.** The decisions about what to notify, the tray, the tile rules and the layout application were computed in JavaScript and are now in the host (`web/pgadmin/cdeadmin/user_dashboard/tiles.py`, `alerts.py`, `view.py`; see `docs/USER_DASHBOARD.md` section 10d). The page keeps only interaction state and the words of the tiles. Other modules were not audited for this.
+* **EC-3, the user dashboard: fixed on 4 December 2026.** The decisions about what to notify, the tray, the tile rules and the layout application were computed in JavaScript and are now in the host (`web/pgadmin/cdeadmin/user_dashboard/tiles.py`, `alerts.py`, `view.py`; see `docs/USER_DASHBOARD.md` section 10d). The page keeps only interaction state and the words of the tiles. The rest of the front end was audited by scan and sampling on 4 December 2026: `docs/EC3_AUDIT.md` lists the departures (seven groups with no host counterpart, among them the AI module's approval decisions, the SQL builder's option model, completion, the DDN fallback scene and BI layout), the rules held twice, and the order to fix them.
 * **EC-4.** The native ports of the PostgreSQL utilities (`web/pgadmin/cdeadmin/providers/postgresql/native_tools/bin/`) run
   their clients as Python threads, and say so; they are for checking a workload, not for measuring peak throughput.
 * **EC-1, Excel.** Excel import and export of assets is not built. The library that would do it, openpyxl, is MIT licensed and
