@@ -1,0 +1,81 @@
+##########################################################################
+#
+# CDEadmin - Multi-engine Database Administration
+#
+# Copyright (C) 2013 - 2026, The pgAdmin Development Team
+# This software is released under the PostgreSQL Licence
+#
+##########################################################################
+
+
+"""Loading the profiles an AI operation is judged against, from the host's stored project assets.
+
+The page names an agent profile and a connector; it never supplies a profile's content."""
+
+from __future__ import annotations
+
+from typing import Any
+
+from .common import GovernanceError, platform_value
+
+_IDENTITY = {
+    'cdeadmin.ai_interface.agent_profile.v1': 'profileId',
+    'cdeadmin.ai_interface.model_profile.v1': 'profileId',
+    'cdeadmin.ai_interface.connector_profile.v1': 'connectorId',
+    'cdeadmin.ai_interface.tool_policy.v1': 'policyId',
+    'cdeadmin.ai_interface.data_policy.v1': 'policyId',
+    'cdeadmin.ai_interface.approval_policy.v1': 'policyId',
+    'cdeadmin.ai_interface.budget_policy.v1': 'policyId',
+}
+
+
+class ProfileNotFound(GovernanceError):
+    """A named profile is not stored in the project (or the user may not read it)."""
+
+
+class ProjectProfileSource:
+    """Profiles stored as assets of one project, read as the signed-in user, indexed by profile identity."""
+
+    def __init__(self, service, user_id, role_ids, project_key):
+        self._service, self._user, self._roles, self._project = service, user_id, role_ids, project_key
+        self._index: dict[tuple[str, str], dict[str, Any]] | None = None
+
+    def _build(self):
+        state = self._service.project_state(self._user, self._roles, self._project)
+        index = {}
+        for asset in state.get('assets', []):
+            if asset.get('asset_type') not in _IDENTITY:
+                continue
+            full = self._service.get_asset(self._user, self._roles, self._project, asset['asset_id'])
+            identity = full['content'].get(_IDENTITY[asset['asset_type']])
+            if isinstance(identity, str):
+                index[(asset['asset_type'], identity)] = full['content']
+        self._index = index
+
+    def get(self, asset_type: str, identity: str) -> dict[str, Any]:
+        if asset_type not in _IDENTITY:
+            raise GovernanceError('%s is not an AI profile type.' % asset_type)
+        if self._index is None:
+            self._build()
+        content = self._index.get((asset_type, platform_value(identity, 'AI profile identity', 256)))
+        if content is None:
+            raise ProfileNotFound('The %s %s is not stored in this project.' % (asset_type.split('.')[-2], identity))
+        return content
+
+
+def load_context(source, agent_id: str, connector_id: str) -> dict[str, Any]:
+    """The seven profiles an operation is judged against, following the agent profile's references.
+
+    The connector must be one the agent profile lists, so a page cannot pair an agent with another connector."""
+    agent = source.get('cdeadmin.ai_interface.agent_profile.v1', agent_id)
+    if connector_id not in agent.get('connectorRefs', []):
+        raise GovernanceError('The agent profile does not use that connector.')
+    return {
+        'agentProfile': agent,
+        'modelProfile': source.get('cdeadmin.ai_interface.model_profile.v1', agent['modelProfileRef']),
+        'connectorProfile': source.get('cdeadmin.ai_interface.connector_profile.v1', connector_id),
+        'toolPolicy': source.get('cdeadmin.ai_interface.tool_policy.v1', agent['toolPolicyRef']),
+        'dataPolicy': source.get('cdeadmin.ai_interface.data_policy.v1', agent['dataPolicyRef']),
+        'budgetPolicy': source.get('cdeadmin.ai_interface.budget_policy.v1', agent['budgetPolicyRef']),
+        'approvalPolicy': source.get('cdeadmin.ai_interface.approval_policy.v1', agent['approvalPolicyRef']),
+    }

@@ -53,6 +53,18 @@ Host unit tests for every rule above (stale revision, approver not the user, app
 
 **Consequences to carry into the build:** decision 4 makes the connector registry (`AIConnectorRegistry.js`) and the model profile resolver host work as well, which this document does not yet size; the first implementation step should list them. Decision 3 means the eligible catalog must be built by checking each candidate command's route, not by copying the browser's flags.
 
+## 5a. Progress
+
+**Step 1, catalog and authorization: built on 4 December 2026 (host side only; the page is not switched over).**
+
+* The host package is `web/pgadmin/cdeadmin/ai_governance/`: `catalog.py` (the specification's 46 AI Interface commands, each with its risk, permission and exposure; a command is eligible only when `ENFORCED_BY` names the host route that enforces it), `authorization.py` (the seventeen checks in the page's order, the trace, the single-use execution decision, the decision log), `profiles.py` (the seven profiles read from the user's stored project assets and checked by the existing `workspace/ai_interface_assets.py` validators) and `routes.py` (`POST /cdeadmin/ai/authorize`, registered with the other workspace routes).
+* **Nothing is eligible yet.** `ENFORCED_BY` is empty because no host route enforces an AI command yet; each later step adds the commands whose route it builds. So the host currently denies every AI operation at the tool exposure check, which is the intended failing-closed state.
+* **The twelve external authorities** (emergency state, model health, connector health, delegation, connector policy, environment policy, database precheck, data egress, budget, plan validation, approval validation, backend authorization) **deny until supplied**. Each is wired in by the step that builds what it consults.
+* **The decision log is in memory and bounded.** The append-only local datastore of decision 2 replaces it in step 2 (approvals); the `append` contract does not change.
+* **The page still decides.** `AIAuthorizationService` in the browser is unchanged. Switching it to call the route now would deny every AI operation (the authorities above do not exist yet), so the cutover is done per authority as each is built. Until then the browser's decision is not authoritative and the document does not claim it is.
+* **Tests:** `tools/tests/test_ai_governance_authorization.py` (35): the catalog rules, every check and its denial, authority shape and fail-closed defaults, the single-use decision (another user, command, arguments, expiry, concurrent use), the route (profiles loaded by the host, forged page input ignored, missing profile, bad body).
+* **Differences from the page's rule, on purpose:** "registered, visible and enabled" is "in the host catalog and the user holds its permission"; the user's permissions and the profiles come from the host; a decision is bound to the user.
+
 ## 6. What this design does not do
 
 It does not change what the AI features are, add providers, or define the model-connector protocol. It does not claim that moving a check to the host protects a command that never calls the host.

@@ -1,0 +1,20 @@
+##########################################################################
+#
+# CDEadmin - Multi-engine Database Administration
+#
+# Copyright (C) 2013 - 2026, The pgAdmin Development Team
+# This software is released under the PostgreSQL Licence
+#
+##########################################################################
+
+"""The host's authority over what an AI may do (docs/AI_HOST_AUTHORITY_DESIGN.md).
+
+Decisions about AI operations are made here, not in the page. This first part holds the
+catalog of commands an AI may run and the authorization decision with its trace.
+"""
+
+from .authorization import (  # noqa: F401
+    AUTHORIZATION_CHECKS, AIAuthorization, AIAuthorizationError, Authorities,
+    DecisionLedger, DecisionLog, fail_closed_authorities,
+)
+from .catalog import Catalog, default_catalog  # noqa: F401
