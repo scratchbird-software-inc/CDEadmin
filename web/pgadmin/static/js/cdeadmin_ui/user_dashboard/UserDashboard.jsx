@@ -58,7 +58,7 @@ Band.propTypes = {
   children: PropTypes.node,
 };
 
-function Figure({value, label, state}) {
+function Figure({value, label, state, note}) {
   return <Box sx={{
     border: 1, borderColor: 'divider', borderRadius: 1.5, px: 1.5, py: 1,
     minWidth: 110, bgcolor: 'background.paper',
@@ -67,11 +67,12 @@ function Figure({value, label, state}) {
       data-cdeadmin-qa-key={`figure-${label}`}>{value}</Box>
     <Box sx={{fontSize: '0.78rem', color: 'text.secondary'}}>{label}</Box>
     {state && <Box sx={{mt: 0.5}}><StatusMark state={state} /></Box>}
+    {note && <Box sx={{mt: 0.5}}><StatusMark state="unknown" detail={note} /></Box>}
   </Box>;
 }
 Figure.propTypes = {
   value: PropTypes.oneOfType([PropTypes.number, PropTypes.string]),
-  label: PropTypes.node, state: PropTypes.string,
+  label: PropTypes.node, state: PropTypes.string, note: PropTypes.node,
 };
 
 function Unavailable({view}) {
@@ -101,6 +102,10 @@ SessionBand.propTypes = {view: PropTypes.object.isRequired};
 
 function ConnectionsBand({view, large}) {
   const data = view.data || {};
+  // Until the session layer has reported anything nobody knows which connections
+  // have a session open, so these three are not known, not zero.
+  const tracked = data.sessions_reported !== false;
+  const untracked = tracked ? undefined : gettext('not tracked yet');
   const health = data.health || (view.state === 'ok' || view.state === 'stale'
     ? (data.needs_attention > 0 ? 'warning' : 'ok') : 'unknown');
   return <>
@@ -109,10 +114,10 @@ function ConnectionsBand({view, large}) {
       {view.state === 'unavailable' ? <Unavailable view={view} /> : (
         <Box sx={{display: 'flex', gap: 1.5, flexWrap: 'wrap', zoom: large ? 1.35 : 1}}>
           <Figure value={data.defined} label={gettext('Connections')} />
-          <Figure value={data.connected} label={gettext('Connected')}
-            state={view.locked ? health : undefined} />
-          <Figure value={data.dropped} label={gettext('Dropped')} />
-          <Figure value={data.failed} label={gettext('Failed')} />
+          <Figure value={tracked ? data.connected : '—'} label={gettext('Connected')}
+            state={view.locked ? health : undefined} note={untracked} />
+          <Figure value={tracked ? data.dropped : '—'} label={gettext('Dropped')} note={untracked} />
+          <Figure value={tracked ? data.failed : '—'} label={gettext('Failed')} note={untracked} />
           <Figure value={data.needs_verification}
             label={gettext('Need verification')} />
           <Figure value={data.engines_in_use} label={gettext('Engines in use')} />
@@ -203,6 +208,7 @@ export default function UserDashboard({
   lastGood = {}, onAction, onUnlockRequest,
 }) {
   const locked = mode === 'locked';
+  const resting = mode === 'resting';
   const byId = {};
   STANDARD_TILES.forEach((tile) => {
     const view = tileView(tile, payload?.tiles?.[tile.id], {
@@ -214,7 +220,7 @@ export default function UserDashboard({
 
   const body = <>
     {byId.session && <SessionBand view={byId.session} />}
-    {byId.connections && <ConnectionsBand view={byId.connections} large={locked} />}
+    {byId.connections && <ConnectionsBand view={byId.connections} large={locked || resting} />}
     {byId.quick_starts && <QuickStartsBand view={byId.quick_starts}
       onAction={onAction} enabled={actionsEnabled} />}
     {byId.my_work && <MyWorkBand view={byId.my_work} />}
@@ -233,6 +239,16 @@ export default function UserDashboard({
       {body}
       <Box sx={{textAlign: 'center', color: 'text.secondary', fontSize: '0.8rem', mt: 3}}>
         {gettext('Locked. Click anywhere to unlock.')}
+      </Box>
+    </Box>;
+  }
+  if (resting) {
+    return <Box data-cdeadmin-qa-key="user-dashboard" data-mode="resting"
+      sx={{position: 'absolute', inset: 0, overflow: 'auto', px: 5, py: 3.5, bgcolor: 'background.default'}}>
+      {body}
+      <Box sx={{textAlign: 'center', color: 'text.secondary', fontSize: '0.8rem', mt: 3}}
+        data-cdeadmin-qa-key="resting-hint">
+        {gettext('Click or press a key to return to your work.')}
       </Box>
     </Box>;
   }

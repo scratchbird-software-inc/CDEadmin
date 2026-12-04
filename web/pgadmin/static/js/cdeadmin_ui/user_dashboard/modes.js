@@ -53,9 +53,10 @@ export function showsChrome(mode) {
   return mode === 'open';
 }
 
-// Locked and minimised never open a tile's action without the password.
+// Only the open mode runs a tile's action. While resting, any press returns to the
+// user's work first; locked and minimised need the password or the window back.
 export function allowsActions(mode) {
-  return mode === 'open' || mode === 'resting';
+  return mode === 'open';
 }
 
 

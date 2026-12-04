@@ -25,7 +25,7 @@ const tile = (id) => TILES.find((t) => t.id === id);
 const connections = (over = {}) => ({
   status: 'ok', as_of: AS_OF, reason: null,
   data: {
-    defined: 12, connected: 9, dropped: 1, failed: 0, not_connected: 1,
+    defined: 12, sessions_reported: true, connected: 9, dropped: 1, failed: 0, not_connected: 1,
     needs_verification: 1, engines_in_use: 6, needs_attention: 2,
     by_engine: {mysql: {dropped: 1}},
     items: [{
@@ -75,10 +75,10 @@ describe('user dashboard modes', () => {
     expect(reduce({mode: 'open', before: 'open'}, 'whatever').mode).toBe('open');
   });
 
-  it('allows editing and chrome only when open, and actions not while locked or minimised', () => {
+  it('allows editing, chrome and actions only when open', () => {
     expect(['open', 'resting', 'locked', 'minimised'].filter(allowsEditing)).toEqual(['open']);
     expect(['open', 'resting', 'locked', 'minimised'].filter(showsChrome)).toEqual(['open']);
-    expect(['open', 'resting', 'locked', 'minimised'].filter(allowsActions)).toEqual(['open', 'resting']);
+    expect(['open', 'resting', 'locked', 'minimised'].filter(allowsActions)).toEqual(['open']);
   });
 
   it('refreshes more slowly the less the window is used', () => {
@@ -205,6 +205,31 @@ describe('the user dashboard page', () => {
     expect(onUnlock).toHaveBeenCalledTimes(2);
   });
 
+  it('does not claim zero connected until the session layer has reported', () => {
+    const untracked = connections({sessions_reported: false, connected: 0, dropped: 0, failed: 0, items: []});
+    render(<Page payload={payload({connections: untracked})} />);
+    expect(screen.getAllByText('not tracked yet', {exact: false})).toHaveLength(3);
+    ['figure-Connected', 'figure-Dropped', 'figure-Failed'].forEach((key) => {
+      expect(document.querySelector(`[data-cdeadmin-qa-key="${key}"]`).textContent).toBe('—');
+    });
+    // what the dashboard does know stays
+    expect(screen.getByText('12')).toBeInTheDocument();
+    expect(screen.getByText('Need verification')).toBeInTheDocument();
+  });
+
+  it('rests: fills the area, shows the figures larger, runs no action, says how to leave', () => {
+    const onAction = jest.fn();
+    render(<Page payload={payload()} mode="resting" onAction={onAction} />);
+    const root = document.querySelector('[data-cdeadmin-qa-key="user-dashboard"]');
+    expect(root).toHaveAttribute('data-mode', 'resting');
+    expect(screen.getByText('D. Calford')).toBeInTheDocument();          // unlike locked, nothing is hidden
+    expect(screen.getByText('Billing dropped its connection')).toBeInTheDocument();
+    expect(screen.getByText('Click or press a key to return to your work.')).toBeInTheDocument();
+    expect(screen.getByText('New query').closest('button')).toBeDisabled();
+    fireEvent.click(screen.getByText('New query'));
+    expect(onAction).not.toHaveBeenCalled();
+  });
+
   it('shows loading before the first answer', () => {
     render(<Page payload={null} />);
     expect(screen.getByText('Loading…')).toBeInTheDocument();
@@ -259,5 +284,113 @@ describe('the shell wiring', () => {
     Object.values(QUICK_START_APPS).forEach((appId) => {
       expect(shell).toContain(`id: '${appId}'`);
     });
+  });
+});
+
+describe('resting after idle', () => {
+  const {isIdle, idleRestMinutes, useIdleRest, DEFAULT_IDLE_REST_MINUTES} =
+    require('sources/cdeadmin_ui/user_dashboard/idleRest');
+
+  it('is idle only after the minutes have passed and only when switched on', () => {
+    expect(DEFAULT_IDLE_REST_MINUTES).toBe(10);
+    expect(isIdle(0, 9 * 60000 + 59999, 10)).toBe(false);
+    expect(isIdle(0, 10 * 60000, 10)).toBe(true);
+    expect(isIdle(0, 99 * 60000, 0)).toBe(false);          // zero turns it off
+    expect(isIdle(0, 99 * 60000, -5)).toBe(false);
+    expect(isIdle(0, 99 * 60000, NaN)).toBe(false);
+  });
+
+  it('reads the minutes from the settings, ten when not set', () => {
+    expect(idleRestMinutes(undefined)).toBe(10);
+    expect(idleRestMinutes({global: {}})).toBe(10);
+    expect(idleRestMinutes({global: {idle_rest_minutes: 3}})).toBe(3);
+    expect(idleRestMinutes({global: {idle_rest_minutes: '0'}})).toBe(0);
+    expect(idleRestMinutes({global: {idle_rest_minutes: 'abc'}})).toBe(10);
+  });
+
+  function Probe({onIdle, enabled = true, minutes = 10, clock, hooks}) {
+    useIdleRest({enabled, minutes, onIdle, target: window, now: clock,
+      setIntervalFn: hooks.set, clearIntervalFn: hooks.clear, checkMilliseconds: 1000});
+    return null;
+  }
+
+  function harness() {
+    let tick = null;
+    const state = {now: 1000000, idleCalls: 0};
+    const hooks = {set: jest.fn((fn) => { tick = fn; return 9; }), clear: jest.fn()};
+    return {state, hooks, clock: () => state.now, run: () => tick && tick()};
+  }
+
+  it('rests once after the idle time and again only after fresh activity', () => {
+    const h = harness();
+    const onIdle = jest.fn();
+    render(<Probe onIdle={onIdle} clock={h.clock} hooks={h.hooks} />);
+    h.state.now += 9 * 60000; h.run();
+    expect(onIdle).not.toHaveBeenCalled();
+    h.state.now += 61000; h.run();
+    expect(onIdle).toHaveBeenCalledTimes(1);
+    h.state.now += 5 * 60000; h.run();
+    expect(onIdle).toHaveBeenCalledTimes(1);               // once per idle spell
+    fireEvent.keyDown(window, {key: 'a'});                  // the user is back
+    h.state.now += 11 * 60000; h.run();
+    expect(onIdle).toHaveBeenCalledTimes(2);
+  });
+
+  it('counts a press, a key, a wheel turn or a touch as activity', () => {
+    ['pointerdown', 'keydown', 'wheel', 'touchstart'].forEach((name) => {
+      const h = harness();
+      const onIdle = jest.fn();
+      const {unmount} = render(<Probe onIdle={onIdle} clock={h.clock} hooks={h.hooks} />);
+      h.state.now += 9 * 60000;
+      window.dispatchEvent(new Event(name));
+      h.state.now += 9 * 60000; h.run();
+      expect(onIdle).not.toHaveBeenCalled();
+      unmount();
+    });
+  });
+
+  it('does nothing when switched off, and cleans up', () => {
+    const h = harness();
+    const onIdle = jest.fn();
+    render(<Probe onIdle={onIdle} enabled={false} clock={h.clock} hooks={h.hooks} />);
+    h.state.now += 99 * 60000; h.run();
+    expect(onIdle).not.toHaveBeenCalled();
+    expect(h.hooks.set).not.toHaveBeenCalled();
+    const live = harness();
+    const {unmount} = render(<Probe onIdle={onIdle} clock={live.clock} hooks={live.hooks} />);
+    unmount();
+    expect(live.hooks.clear).toHaveBeenCalledWith(9);
+  });
+});
+
+describe('resting in the shell', () => {
+  const fs = require('fs');
+  const path = require('path');
+  const read = (rel) => fs.readFileSync(path.join(__dirname, '../../../pgadmin/static/js/cdeadmin_ui', rel), 'utf8');
+
+  it('covers the whole area, leaves on any press, and is offered from the session dialog', () => {
+    const shell = read('shell/ProjectShell.jsx');
+    expect(shell).toContain("{resting && !locked && userDashboard && (");
+    expect(shell).toContain('onPointerDown={leaveRest}');
+    expect(shell).toContain('onKeyDown={leaveRest}');
+    expect(shell).toContain("cloneElement(userDashboard, {mode: 'resting'})");
+    expect(shell).toContain('onRest={userDashboard ? restOnDashboard : undefined}');
+    expect(shell).toContain('enabled: Boolean(userDashboard) && !locked && !resting');
+    // locking ends resting
+    expect(shell).toMatch(/setLockError\(''\);\s+setResting\(false\);\s+setLocked\(true\);/);
+  });
+
+  it('adds Rest on dashboard to the session dialog only when it can be done', () => {
+    const {ProjectSessionLogoutDialog} = require('sources/cdeadmin_ui/shell/ProjectShellDialogs');
+    const Dialog = withTheme(ProjectSessionLogoutDialog);
+    const onRest = jest.fn();
+    const onClose = jest.fn();
+    const {unmount} = render(<Dialog open onClose={onClose} onRest={onRest} onLockScreen={jest.fn()} onLogout={jest.fn()} />);
+    fireEvent.click(screen.getByText('Rest on dashboard'));
+    expect(onRest).toHaveBeenCalledTimes(1);
+    expect(onClose).toHaveBeenCalled();
+    unmount();
+    render(<Dialog open onClose={onClose} onLockScreen={jest.fn()} onLogout={jest.fn()} />);
+    expect(screen.queryByText('Rest on dashboard')).not.toBeInTheDocument();
   });
 });

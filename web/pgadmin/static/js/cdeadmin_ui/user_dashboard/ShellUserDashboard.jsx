@@ -12,6 +12,7 @@
 // package index because it reads the shell, which the index also exports.
 
 import {useCallback} from 'react';
+import PropTypes from 'prop-types';
 import {useProjectShell} from '../shell/ProjectShell';
 import UserDashboardHost from './UserDashboardHost';
 
@@ -23,9 +24,11 @@ export const QUICK_START_APPS = Object.freeze({
   open_last_project: 'project-explorer',
 });
 
-export default function ShellUserDashboard() {
+// `mode` forces a mode (the resting cover passes 'resting'); otherwise the page
+// follows the shell's session lock.
+export default function ShellUserDashboard({mode: forced = null}) {
   const shell = useProjectShell();
-  const mode = shell?.locked ? 'locked' : 'open';
+  const mode = forced || (shell?.locked ? 'locked' : 'open');
   const onAction = useCallback((kind, id) => {
     if (kind !== 'quick_start') return;
     const appId = QUICK_START_APPS[id];
@@ -33,3 +36,5 @@ export default function ShellUserDashboard() {
   }, [shell]);
   return <UserDashboardHost mode={mode} onAction={onAction} />;
 }
+
+ShellUserDashboard.propTypes = {mode: PropTypes.string};

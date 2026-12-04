@@ -10,7 +10,9 @@
 import QuickQueryShortcuts from '../editors/QuickQueryShortcuts';
 import {
   Component,
+  cloneElement,
   createContext,
+  isValidElement,
   useCallback,
   useContext,
   useEffect,
@@ -34,6 +36,7 @@ import {ProjectNavigationMenuBar} from './ProjectNavigationMenuBar';
 import {ProjectVerticalDock} from './ProjectVerticalDock';
 import {useProjectShellStyles, DEFAULT_PANEL_GAP_PX} from './ProjectShellStyles';
 import {syncShellActionStrings, translateShell} from './shellMenuI18n';
+import {idleRestMinutes, useIdleRest} from '../user_dashboard/idleRest';
 import {
   T_ACTION_STATUS,
   T_ACTION_TARGET_KIND,
@@ -793,6 +796,9 @@ export function ProjectShellProvider({
     return () => window.removeEventListener(ACTION_PLACEMENTS_CHANGED_EVENT, syncActionDefs);
   }, [actionsRegistry, settings]);
   const [locked, setLocked] = useState(Boolean(initialLocked));
+  // Resting on the dashboard (docs/USER_DASHBOARD.md section 3): the dashboard covers
+  // the whole application area; the user's tabs stay as they were underneath.
+  const [resting, setResting] = useState(false);
   const [lockBusy, setLockBusy] = useState(false);
   const [lockError, setLockError] = useState('');
   const [sessionDialogOpen, setSessionDialogOpen] = useState(false);
@@ -2111,6 +2117,7 @@ export function ProjectShellProvider({
   // Session Lock & Unlock
   const lockSession = useCallback(async () => {
     setLockError('');
+    setResting(false);
     setLocked(true);
     if (typeof window !== 'undefined') {
       window.electronUI?.minimizeMainForLock?.();
@@ -2123,6 +2130,16 @@ export function ProjectShellProvider({
       }).catch(() => {});
     }
   }, [runFetch]);
+
+  const restOnDashboard = useCallback(() => {
+    if (userDashboard) setResting(true);
+  }, [userDashboard]);
+  const leaveRest = useCallback(() => setResting(false), []);
+  useIdleRest({
+    enabled: Boolean(userDashboard) && !locked && !resting,
+    minutes: idleRestMinutes(settings),
+    onIdle: restOnDashboard,
+  });
 
   const unlockSession = useCallback(
     async (password) => {
@@ -3306,6 +3323,9 @@ export function ProjectShellProvider({
       resolveAreaZoom,
       lockSession,
       unlockSession,
+      resting,
+      restOnDashboard,
+      leaveRest,
       changeLanguage,
       openCommandPalette: () => setCommandPaletteOpen(true),
       openSessionDialog: () => setSessionDialogOpen(true),
@@ -3333,7 +3353,10 @@ export function ProjectShellProvider({
       locale,
       lockSession,
       locked,
+      leaveRest,
       menuRegistry,
+      restOnDashboard,
+      resting,
       notifyInstanceEvent,
       openApplication,
       openInlineTab,
@@ -3391,6 +3414,21 @@ export function ProjectShellProvider({
       ) : (
         children
       )}
+      {resting && !locked && userDashboard && (
+        <Box
+          data-cdeadmin-qa-key="user-dashboard-resting"
+          // Any press returns the user to their work; nothing underneath is touched.
+          onPointerDown={leaveRest}
+          onKeyDown={leaveRest}
+          tabIndex={-1}
+          ref={(node) => node?.focus?.()}
+          sx={{position: 'fixed', inset: 0, zIndex: 1250, bgcolor: 'background.default', outline: 'none'}}
+        >
+          {isValidElement(userDashboard)
+            ? cloneElement(userDashboard, {mode: 'resting'})
+            : userDashboard}
+        </Box>
+      )}
       {instances
         .filter((i) => i.detached)
         .map((inst) => (
@@ -3414,6 +3452,7 @@ export function ProjectShellProvider({
             username={username}
             onClose={() => setSessionDialogOpen(false)}
             onLockScreen={lockSession}
+            onRest={userDashboard ? restOnDashboard : undefined}
             onLogout={handleLogout}
           />
           <ProjectSettingsDialog

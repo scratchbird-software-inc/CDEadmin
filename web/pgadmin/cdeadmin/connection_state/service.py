@@ -53,6 +53,11 @@ EVENTS = ('verified', 'verification_lost', 'verification_failed', 'opened',
           'closed', 'dropped', 'reconnecting', 'recovered', 'gave_up',
           'failed')
 ATTENTION_KIND = 'connection.attention'
+# Events that come from the session layer. Until one has been reported nothing
+# knows which connections have a session open, so the summary says it does not
+# know instead of counting zero connected.
+SESSION_EVENTS = frozenset({'opened', 'closed', 'dropped', 'reconnecting',
+                            'recovered', 'gave_up', 'failed'})
 MAX_ERROR = 500
 EVENT_BUFFER = 1000
 _STATE_AFTER = {
@@ -134,6 +139,7 @@ class ConnectionStateService:
         self._connections: dict[str, _Connection] = {}
         self._events: deque[ChangeEvent] = deque(maxlen=EVENT_BUFFER)
         self._seq = 0
+        self._sessions_reported = False
         self._listeners: list[Callable[[ChangeEvent], None]] = []
 
     # -- what is defined -----------------------------------------------------------
@@ -214,6 +220,8 @@ class ConnectionStateService:
                 'A connection event is one of: %s.' % ', '.join(EVENTS))
         with self._lock:
             known = self._require(connection_id)
+            if event in SESSION_EVENTS:
+                self._sessions_reported = True      # even if it changes nothing
             if event == 'recovered' and known.state != 'dropped':
                 return None
             if event == 'closed' and known.state not in (
@@ -273,6 +281,9 @@ class ConnectionStateService:
             'defined': len(rows),
             **counts,
             'engines_in_use': len(by_engine),
+            # False until the session layer has reported anything: then
+            # connected, dropped and failed are not known, not zero.
+            'sessions_reported': self._sessions_reported,
             'needs_attention': (counts['dropped'] + counts['failed']
                                 + counts['needs_verification']),
             'by_engine': by_engine,

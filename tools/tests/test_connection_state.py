@@ -322,3 +322,13 @@ def test_the_endpoint_service_reports_every_verification_change():
     body = source.split('def _record_verification(')[1].split('\n    @')[0].split('\n    def ')[0]
     assert 'report_verification(endpoint, state)' in body
     assert body.index('db.session.commit()') < body.index('report_verification')
+
+
+def test_the_summary_does_not_claim_zero_connected_before_any_session_is_reported(svc):
+    estate(svc)
+    assert svc.summary()['sessions_reported'] is False
+    svc.report('orders', 'verified')                    # verification is not a session event
+    svc.report('books', 'verification_lost')
+    assert svc.summary()['sessions_reported'] is False
+    svc.report('orders', 'closed')                      # the session layer spoke, even if nothing changed
+    assert svc.summary()['sessions_reported'] is True

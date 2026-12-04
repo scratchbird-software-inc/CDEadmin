@@ -27,6 +27,7 @@ export function ProjectSessionLogoutDialog({
   open,
   onClose,
   onLockScreen,
+  onRest,
   onLogout,
   username = '',
 }) {
@@ -41,6 +42,18 @@ export function ProjectSessionLogoutDialog({
           <Button intent="neutral" onClick={onClose}>
             {gettext('Cancel')}
           </Button>
+          {onRest && (
+            <Button
+              intent="neutral"
+              data-cdeadmin-qa-key="session-rest-on-dashboard"
+              onClick={() => {
+                onClose?.();
+                onRest();
+              }}
+            >
+              {gettext('Rest on dashboard')}
+            </Button>
+          )}
           <Button
             intent="primary"
             data-cdeadmin-qa-key="session-lock-screen"
@@ -89,6 +102,7 @@ ProjectSessionLogoutDialog.propTypes = {
   open: PropTypes.bool,
   onClose: PropTypes.func,
   onLockScreen: PropTypes.func,
+  onRest: PropTypes.func,
   onLogout: PropTypes.func,
   username: PropTypes.string,
 };
