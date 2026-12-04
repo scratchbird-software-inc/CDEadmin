@@ -88,6 +88,8 @@ Host unit tests for every rule above (stale revision, approver not the user, app
 * **Not done:** the host does not execute steps. The browser still runs them and reports step and run state to the routes above; those reports are bounded by the host's rules but not independently observed. Moving execution is step 4. The page's `AIPlanService` and `AIPlanExecutionService` are unchanged and not yet authoritative. A reviewed plan's `validationChecks` must include `check:estimated-budgets`, because validation records that check (as in the page).
 * **Tests:** `tools/tests/test_ai_governance_plans.py` (68: the contract and each of its refusals, host-held status, every validator-answer refusal, budgets, exactness, approve, reject, revise, the gate, the authority, runs and their ownership) and the rewritten route tests in `test_ai_governance_approvals.py` (the whole lifecycle through the routes). All 175 AI-related tests pass together.
 
+**Step 4 (model call, connectors, execution, the remaining authorities)** is designed in `docs/AI_HOST_MODEL_AND_CONNECTORS_DESIGN.md`; its open questions were answered on 4 December 2026 (section 4 of that note) and code can start at 4a.
+
 ## 6. What this design does not do
 
 It does not change what the AI features are, add providers, or define the model-connector protocol. It does not claim that moving a check to the host protects a command that never calls the host.

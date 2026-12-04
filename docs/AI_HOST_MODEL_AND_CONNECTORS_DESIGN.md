@@ -1,0 +1,124 @@
+# AI on the host, step 4: the model call, connectors, execution and the last authorities
+
+*Documentation last reviewed: 4 December 2026, for Alpha 0.4 (in preparation, not yet released). **A design note, with the owner's decisions of 4 December 2026 recorded in section 4. No code has been written for it.** It continues `docs/AI_HOST_AUTHORITY_DESIGN.md` (steps 1 to 3 are built and described there), under the owner decisions recorded there: the model call is made from the host, browser-only commands are not AI-eligible, approvals are logged append-only. Facts in section 1 come from reading the code on this date; nothing was run. Where a fact could not be established it says so.*
+
+## 1. What exists today
+
+### In the page
+
+* **Connectors.** `AIConnectorService` and an adapter registry (`ai_interface/AIConnectorRegistry.js`): a profile per connector, a state machine (unconfigured, validating, ready, degraded, error, disabled, revoked), six health dimensions, and `prepare`, `execute`, `cancel`. An adapter is any object with ten methods. **The only concrete adapter in the page is `cdeadmin_capability`**, which exposes the browser's own command registry. There is no database, ScratchBird, MCP or external-service adapter anywhere; those classes are accepted by the profile contract and have nothing behind them.
+* **Models.** The runtime asks a provider adapter to `sanitizeContext`, `registerReadTool`, `registerProposalTool`, `generateResponse`, `validateProposedAction` and `executeApprovedAction` (`ai/AIService.js`). **No model adapter exists in the page either**; adapters are injected by whoever mounts the module, and none is.
+* **Credentials.** A connector or model names a `credentialRef` of the form `cde-secret://scheme/id`. The page resolves it through a credential service with one resolver per scheme (`platform/FoundationServices.js`). **I found no resolver registered for any scheme.** So today nothing can authenticate to a model or a database from the AI module.
+
+### On the host
+
+* **A hardened model transport already exists**, built for BI drafting: `bi_jobs/ai/transport.py` (the one place the server opens a connection to a model provider: the address is resolved once and must be public unless the administrator listed the host as private, the connection goes to that address, redirects are not followed, answers are size-limited, no header or body is logged, and the resolver and socket are constructor arguments so tests use a local receiver).
+* **Five provider families** with request builders and reply parsers: Anthropic messages, OpenAI chat, OpenAI Responses, Gemini, Ollama (`bi_jobs/ai/families.py`).
+* **A host policy** (`bi_jobs/ai/registry.py`, `HostPolicy`): AI is off until the administrator sets `CDEADMIN_BI_AI_ENABLED`; built-in provider hosts are allowed when it is on; any other host (a company gateway, a local model) must be listed in `CDEADMIN_BI_AI_HOSTS`, and only a listed host may resolve to a private address. A provider record holds no key.
+* **Keys for BI drafting are given with each request and never stored.** That rule suits a person at a keyboard; it does not suit a stored `credentialRef` and so cannot be reused as it stands.
+* **Secrets:** `security/secrets.py` has an endpoint-scoped secret service with registered resolvers and short-lived zeroing leases. `security/service.py` derives isolation keys, and a pool or session key requires a credential reference. `sdk/relational.py` already carries a credential reference and a principal reference on every connector route.
+* **Queries:** `sdk/query_guard.py` gives a running query a time limit and cancellation; `sdk/sql_parser.py` reads a SELECT completely or says it cannot (`fidelity: exact`, `lossy` or `none`), which makes it usable as a *read-only* test: only an exactly read SELECT is read-only, anything else is treated as a mutation.
+* **Steps 1 to 3** (this package): the catalog, the authorization decision with seventeen checks, approvals, the plan lifecycle, runs, and the append-only event log. **Two authorities are real** (approval validation, plan validation). **Ten are not** and deny: emergency state, model health, connector health, delegation, connector policy, environment policy, database precheck, data egress, budget, backend authorization. **The step validator and the context-revision authority also fail closed.**
+* **Emergency control and audit** exist only in the page (`AIEmergencyControlService.js`, `AIAuditService.js`).
+
+## 2. What step 4 must deliver
+
+Each item is a thing the host currently refuses or cannot do. The right-hand column is the host component that would own it.
+
+| Missing | Owner on the host |
+| --- | --- |
+| The model call | A model gateway built on the existing transport, families and host policy |
+| Model credentials, and database credentials for a dedicated AI principal | A host credential resolver for `cde-secret://` references |
+| Output admission (claims need evidence, generated changes labelled as drafts, tool calls limited to the allowlist) | The port of the precursor engine, decided in step 1 of the design to be ported in full |
+| Connector records, states, health, prepare and execute | A host connector service with a Python adapter contract |
+| A real connector for databases | A database adapter over the existing provider and `sdk` plumbing |
+| The step validator | `prepare` on the connector, then classification and risk |
+| The context revision | A definition (question 4 below) |
+| Execution of approved steps | A run executor in the host |
+| Emergency state, and its cancellation of live runs | A host emergency record and run registry |
+| Eight authorities: model health, connector health, delegation, connector policy, environment policy, database precheck, data egress, budget, backend authorization | Small checks over the above |
+
+## 3. Proposed design
+
+### 3.1 The model gateway
+
+A new module in the package makes the call. It takes the stored model profile (runtime class, endpoint reference, model id, credential reference, approved classification) and the admitted request, and:
+
+1. **Resolves where to call.** The model profile's `endpointRef` names an administrator-defined AI provider record (same shape as the BI records, which hold no key). Reuse the transport, the families and the `HostPolicy` mechanism; give AI **its own switch and host list** (`CDEADMIN_AI_ENABLED`, `CDEADMIN_AI_HOSTS`) so enabling BI drafting never enables this, and the reverse.
+2. **Admits the request** before any bytes leave: the data policy against the model profile's approved classification (and `requireLocalForRestricted`, `allowedModelProfileRefs`), the sensitive-data permissions, secrets never in context, and the token budget. This is the `dataEgress` and `budget` authorities, and the port of `buildGovernedModelRequest`.
+3. **Resolves the credential** inside the call and never returns it, logs it or puts it in an event.
+4. **Admits the response**: the port of `validateAssistantOutput` and `validateToolInvocations` (claims need evidence, generated changes stay drafts, tool calls only from the session's allowlist), recorded as events with the model, a digest of the request and the budget used. Prompts and responses are stored only as the retention policy says.
+
+The model never receives a tool it may not use and never acts: its proposals are data that go through the authorization decision like any other operation.
+
+### 3.2 Credentials
+
+A host resolver for `cde-secret://scheme/id`: one resolver per scheme registered in the process, every resolution authorized for the purpose (`ai_model`, `ai_connector`) and the signed-in user or the connector's principal, returned as a short-lived lease that is closed after use (the existing `SecretLease` behaviour). Which schemes exist and where the values live is question 1.
+
+### 3.3 Connectors
+
+A host connector service ports `AIConnectorService`: the same record and state machine, the same six health dimensions (plus the session-pool dimension for database classes), `prepare` that returns an identified, side-effect-free prepared operation with an expiry, and `execute` that consumes it once. The Python adapter contract has the same ten methods. Locking is real: every record and its pool is shared state under a lock, as the interpreter is free-threaded.
+
+**First pass, by class:**
+
+* `cdeadmin_capability`: **empty on the host for now.** Its commands are the browser's, and decision 3 excludes them. It gains a command only when that command's route enforces a decision.
+* `database_provider`: a database adapter over the existing provider plumbing. It authenticates as a **dedicated AI principal**: the connector's `credentialRef` is a database login an administrator created for AI, the adapter refuses a session borrowed from an interactive user (the page's rule: the principal must equal the binding, the session must exist and must not be an interactive one), and pooling uses the isolation key with purpose `session`, which the security service already requires to be bound to a credential reference.
+* `scratchbird_sbsql` and `scratchbird_compatibility`: after `database_provider`, on the same adapter shape. ScratchBird history work is deferred by the owner and this does not depend on it.
+* `scratchbird_mcp`, `mcp_generic`, `external_service`: **not in this step.** Each opens an outbound connection to an endpoint a person configured, so each needs its own allow-list like the model host list before it is built.
+
+### 3.4 Classification, risk and the step validator
+
+`prepare` on a database connector returns a classification and the host assigns the risk, never the provider's text: a statement the host's own parser reads completely as a single SELECT is `read_only` (risk R1); anything else, including a statement the parser cannot read, is a mutation (risk R4 or higher by statement kind, and DDL R5). A read of a connector with writes disabled stays R1 and is refused if it is not a SELECT. The statement is classified by the parser of the connector's engine (decision 7 in section 4); the generic reader named here is the fallback and the example. The step validator is `prepare` plus these rules plus the effects the plan declared; its answer goes through the step 3 checks unchanged.
+
+### 3.5 Execution
+
+**The host runs the plan.** A run executor takes a run started by the step 3 gate and, for each step in dependency order, asks the authorization decision for an execute-phase decision, consumes it with `assert_execution_decision` immediately before `connector.execute`, observes the result, records the step state itself, honours the tool-call and run-time budgets and cancellation (using the existing query guard), and runs recovery steps by the plan's mapping. Consequences:
+
+* The step 3 routes `runs/<id>/step` and `runs/<id>/finish` **stop being callable by the page**; step state becomes the host's own observation, which closes the gap step 3 left (the page's reports were bounded but not independent).
+* "Exactly one execution per action" is enforced by the single-use decision at the point of execution, not by convention.
+* A run is a background task owned by the host process; losing the page's connection does not cancel it, and a cancel request or an emergency stop does.
+
+### 3.6 Emergency state and audit
+
+A host emergency record kept as events (`disable_writes`, `disable_all`, and the approval-epoch advance that already exists), derived like approval revocation, read by the `emergencyState` authority on every decision, and wired to a registry of live runs so that `disable_all` cancels them. Audit export (`ai.audit.export`) reads the event log with the existing redaction.
+
+### 3.7 The authorities, one line each
+
+* **emergencyState:** the emergency record. **modelHealth, connectorHealth:** the gateway's and connector's last health with its dimensions, refreshed by a test call. **delegation:** the agent profile and connector pair is allowed for the risk, and no AI principal is delegated R5 or R6. **connectorPolicy:** the connector's policy reference and its write switch. **environmentPolicy:** the environment named by the operation is one the connector is permitted in (production needs its own policy entry). **databasePrecheck:** the principal can see the resource the operation names, checked by the dedicated principal, not the user. **dataEgress, budget:** section 3.1. **backendAuthorization:** the engine accepts the dedicated principal for the exact statement at execute time.
+
+### 3.8 Eligibility
+
+A command becomes AI-eligible (`ENFORCED_BY`) only with its route and a test that the route refuses without a decision: `ai.session.ask` (the gateway), `ai.query.compile`, `ai.query.explain`, `ai.query.execute_read`, `ai.query.execute_mutation`, `ai.plan.validate`, `ai.plan.execute`. Not eligible: every approval and emergency command (human authority), the profile and policy management commands, and `ai.cdeadmin.command.*` and `ai.mcp.*` until something enforces them.
+
+### 3.9 Testing without a network
+
+The transport already takes a resolver and a connector, so tests run a local receiver with a private-address host entry. A fake adapter proves the connector contract; a real embedded Firebird database proves the database adapter and the dedicated-principal rules, as the asset tests already do. A negative test for each eligibility entry.
+
+### 3.10 Order of work inside step 4
+
+1. **4a. Emergency record, run registry and the cheap authorities** (emergency, delegation, connector policy, environment policy, budget). No outside connection.
+2. **4b. Credential resolver and the model gateway,** with output admission (the precursor port). Needs questions 1 and 2.
+3. **4c. Connector service, the capability adapter (empty) and the database adapter.** Needs questions 3 and 6.
+4. **4d. Step validator, context revision and the run executor.** Needs questions 4 and 5. This is the first point at which plan validation can succeed end to end on the host.
+5. **4e. Eligibility entries, and the page's cutover** one authority at a time, with the browser services reduced to clients.
+
+## 4. Owner decisions (4 December 2026)
+
+The questions of the first draft are answered as follows; the design above stands with the changes noted.
+
+1. **Credentials are held in the user's private local configuration store, encrypted** (the local configuration database every installation creates), referenced by `cde-secret://` and resolved on the host; the value never leaves the host. The owner prefers this "if possible"; building it is where that is confirmed, and if the store cannot serve a resolver safely the problem comes back here rather than being worked around.
+2. **AI provider records and switches are separate from BI's** (`CDEADMIN_AI_ENABLED`, `CDEADMIN_AI_HOSTS`), reusing the existing transport, families and host policy.
+3. **First-pass connector classes:** `cdeadmin_capability` (empty) and `database_provider`, then the ScratchBird classes; MCP and external services last.
+4. **A context revision** is a digest of the catalog generation of each resource the plan names, from the provider's discovery. Agreed as proposed.
+5. **The host executes plan steps itself;** the browser's step and run reports are retired.
+6. **The dedicated AI principal and who administers it.** Every user has a local configuration database (normal and Alpha 400 editions), created at installation, and **is automatically its administrator**; so for a single user, the AI login and its credential are set up by that user, and the connector references them. **In a group, the central database holds the credentials in an encrypted area, and the authentication keys are stored there and downloaded locally into temporary tables for quick access during operation. The person who installs the software for the group is its administrator and sets up the group's authentication and authorization. Group work is after Alpha 400** and is not designed or built in step 4: the credential resolver is written against the local store, with the resolver contract (one resolver per scheme) the point at which a group store plugs in later. *Not settled by this answer:* whether ScratchRobin may create the database login itself or only reference one the user made; step 4 only references.
+7. **Classification is by the engine's own parser.** Each supported engine has its own local parser (used for code suggestions, error highlighting and engine-specific queries), so a statement is classified by the parser of the connector's engine, not only the generic SQL reader assumed in section 3.4. A statement that parser cannot read completely is a mutation and needs approval. *Consequence to check when building 4c:* which engines' parsers can say "this is a read-only statement" today; an engine without that answer treats every statement as a mutation until it has one.
+8. **The model makes one generation per turn** in the first version; its proposed tool invocations are validated; a bounded tool loop comes after.
+9. **Conversations and results follow as a step 5.**
+
+## 5. Risks
+
+* **The largest unknown is question 4.** Without a definition, plan validation stays `stale` however much else is built.
+* **The page and the host disagree about some contracts** (an unknown token estimate, noted in step 3). Each cutover must keep a list of such differences and test both sides.
+* **Outbound connections are a security surface.** Keeping AI's switch and host list separate from BI's, refusing redirects and private addresses by default, and logging no header or body are the controls; the connector classes that open arbitrary endpoints are deliberately last.
+* **Size.** This is several times the size of steps 1 to 3. The order in 3.10 lets each part be built, tested and committed alone, and the host stays fail-closed until the end.
