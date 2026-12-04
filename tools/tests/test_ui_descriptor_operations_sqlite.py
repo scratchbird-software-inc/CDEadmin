@@ -346,6 +346,7 @@ LIVE_ELSEWHERE = {
     "editor_schema_receipt_list": "test_sqlite_job_descriptors.py::test_schema_source_catalog_and_receipt_lifecycle_through_the_adapter",
     "editor_schema_receipt_receipt": "test_sqlite_job_descriptors.py::test_schema_source_catalog_and_receipt_lifecycle_through_the_adapter",
     "editor_schema_receipt_remove": "test_sqlite_job_descriptors.py::test_schema_source_catalog_and_receipt_lifecycle_through_the_adapter",
+    "editor_schema_receipt_cancel": "test_sqlite_job_descriptors.py::test_schema_receipt_cancel_stops_a_running_worker_at_its_next_stage_and_rolls_the_stage_back",
     "editor_delivery_export": "test_sqlite_job_descriptors.py::test_delivery_family_streams_each_verified_artifact_exactly_once_per_request",
     "editor_delivery_apply": "test_sqlite_job_descriptors.py::test_delivery_family_streams_each_verified_artifact_exactly_once_per_request",
     "editor_delivery_transform": "test_sqlite_job_descriptors.py::test_delivery_family_streams_each_verified_artifact_exactly_once_per_request",

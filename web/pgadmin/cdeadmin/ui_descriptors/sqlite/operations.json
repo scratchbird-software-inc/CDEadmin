@@ -5083,7 +5083,7 @@
         "category": "diagnostics"
       },
       "tier": 2,
-      "status": "draft",
+      "status": "complete",
       "confirmation": "none",
       "fields": [
         {
@@ -5094,7 +5094,7 @@
         }
       ],
       "description": "Uses the selected original query connection. Owner/endpoint/registered-target bound archive access does not require a live query session. Receipt reads send no native SQL and cannot restore native authority. Cancellation is a request, not proof of rollback; show the final native receipt. Active receipts cannot be removed.",
-      "notes": "Backend task transport sqlite_editor_operation; request={operation_id, draft}. Discover exact transport and outcome contracts with operation_id=describe. These are original-session tasks, not independent-file provider plan/apply operations. Shared shell routing/presentation remains with the UI team. Still draft: cancelling a review with no active worker is a no-op by design, which is tested; cancelling a running worker is not yet proven deterministically.",
+      "notes": "Backend task transport sqlite_editor_operation; request={operation_id, draft}. Discover exact transport and outcome contracts with operation_id=describe. These are original-session tasks, not independent-file provider plan/apply operations. Shared shell routing/presentation remains with the UI team. Round-tripped by tools/tests/test_sqlite_job_descriptors.py (test_schema_receipt_cancel_stops_a_running_worker_at_its_next_stage_and_rolls_the_stage_back): the dialog draft reaches a worker held at a stage boundary, which stops before its next stage and rolls back only its own savepoint, leaving the caller's transaction and rows; cancelling a review with no active worker is a no-op, also tested. Listed in LIVE_ELSEWHERE of tools/tests/test_ui_descriptor_operations_sqlite.py.",
       "form_reference": "SR-F-030931"
     },
     {

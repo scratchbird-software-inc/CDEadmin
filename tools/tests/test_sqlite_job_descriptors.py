@@ -555,9 +555,8 @@ def test_schema_source_catalog_and_receipt_lifecycle_through_the_adapter(jobs):
     assert review_id in {row['review_id'] for row in adapter('editor_schema_receipt_list')['receipts']}
     receipt = adapter('editor_schema_receipt_receipt', review_id=review_id)
     assert receipt['state'] == 'reviewed' and receipt['archived_read_only'] and not receipt['native_sql_requested']
-    # Cancelling a review that has no active worker is a no-op by design (cancellation is best effort
-    # against a running worker), so this proves only that it leaves the receipt and the schema alone.
-    # The operation stays draft until a running worker can be cancelled deterministically.
+    # Cancelling a review that has no active worker is a no-op by design; a running worker is cancelled in
+    # test_schema_receipt_cancel_stops_a_running_worker_at_its_next_stage_and_rolls_the_stage_back.
     unchanged = adapter('editor_schema_receipt_cancel', review_id=review_id)
     assert unchanged['state'] == 'reviewed'
     started = adapter('editor_schema_start', review_id=review_id, review_digest=reviewed['review_digest'], confirmed=True)
@@ -574,5 +573,80 @@ def test_schema_source_catalog_and_receipt_lifecycle_through_the_adapter(jobs):
     assert n.connection.execute("SELECT name FROM sqlite_master WHERE type='table'").fetchall() == [('original',)]
     with pytest.raises(ValueError):                             # removal needs the explicit confirmation
         adapter('editor_schema_receipt_remove', review_id=review_id, confirmed=False)
+    adapter('editor_schema_receipt_remove', review_id=review_id, confirmed=True)
+    assert review_id not in {row['review_id'] for row in adapter('editor_schema_receipt_list')['receipts']}
+
+
+def test_schema_receipt_cancel_stops_a_running_worker_at_its_next_stage_and_rolls_the_stage_back(jobs, monkeypatch):
+    """The dialog's cancel draft reaches a worker that is really running the reviewed DDL.
+
+    The worker is held at a stage boundary (inside the first stage's preparation, before any DDL is sent) so the
+    cancel always lands while it is active; it is then released and must stop before its next stage, roll back
+    only its own savepoint and leave the caller's transaction and rows alone."""
+    import json
+    from pgadmin.cdeadmin.providers.sqlite import ddl_prepare
+    from pgadmin.cdeadmin.workspace.sqlite_editor_operations import serve
+    n = jobs.n
+    n.connection.execute('CREATE TABLE original(id INTEGER PRIMARY KEY)')
+    n.connection.execute('CREATE TABLE second(id INTEGER PRIMARY KEY)')
+    n.connection.execute('BEGIN')
+    n.connection.execute('INSERT INTO original VALUES(1)')
+    n.connection.execute('SAVEPOINT caller')
+
+    def adapter(identity, **draft):
+        return serve(jobs.service, jobs.server, {'database_target_id': TARGET, 'session_id': n.session.session_id,
+                                                  'request': {'operation_id': identity, 'draft': draft}})
+    captured = adapter('editor_schema_capture')
+    resources = {row['display_name']: row['resource_id'] for row in captured['resources']
+                 if row['resource_kind'] == 'table'}
+    baseline = json.dumps(captured['document']['snapshot'])
+    changes = [{'action': 'rename-table', 'resource_id': resources['original'], 'name': 'renamed'},
+               {'action': 'rename-table', 'resource_id': resources['second'], 'name': 'renamed_second'}]
+    altered = adapter('editor_schema_alter', baseline=baseline, alterations=changes)
+    desired = json.dumps(altered['snapshot'])
+    preview = adapter('editor_schema_preview', baseline=baseline, desired=desired, alterations=changes)
+    reviewed = adapter('editor_schema_review', baseline=baseline, desired=desired,
+                       execution_sha256=preview['execution_sha256'], alterations=changes)
+    review_id = reviewed['review_id']
+
+    entered, release, calls = threading.Event(), threading.Event(), []
+    real_prepare = ddl_prepare.prepare
+
+    def held(*arguments, **options):
+        calls.append(1)
+        if len(calls) == 1:
+            entered.set()
+            assert release.wait(15), 'the test never released the held worker'
+        return real_prepare(*arguments, **options)
+    monkeypatch.setattr(ddl_prepare, 'prepare', held)
+    try:
+        adapter('editor_schema_start', review_id=review_id, review_digest=reviewed['review_digest'], confirmed=True)
+        assert entered.wait(15), 'the worker never reached its first stage'
+        running = adapter('editor_schema_receipt_receipt', review_id=review_id)
+        assert running['worker_active'] and running['state'] == 'unknown_outcome', running
+        cancelled = adapter('editor_schema_receipt_cancel', review_id=review_id)
+        assert cancelled['worker_active'] and cancelled.get('cancel_requested_at'), cancelled
+    finally:
+        release.set()
+    deadline = time.monotonic() + 15
+    value = cancelled
+    while value.get('worker_active') or value['state'] in {'reviewed', 'unknown_outcome'}:
+        assert time.monotonic() < deadline, value
+        time.sleep(.02)
+        value = adapter('editor_schema_receipt_receipt', review_id=review_id)
+    outcome = value['outcome']
+    assert value['state'] == 'rolled_back_to_savepoint', value
+    assert outcome['error_type'] == 'InterruptedError' and outcome['completed_statements'] == 1, outcome
+    assert outcome['savepoint_cleanup_confirmed'] and outcome['caller_transaction_active'], outcome
+    assert not outcome['native_ddl_acknowledged'] and not outcome['commit_dispatched']
+    # Only the worker's own savepoint was rolled back: the schema is as it was and the caller's work remains.
+    assert sorted(n.connection.execute("SELECT name FROM sqlite_master WHERE type='table'").fetchall()) == \
+        [('original',), ('second',)]
+    assert n.connection.execute('SELECT id FROM original').fetchall() == [(1,)] and n.connection.in_transaction
+    # A second cancel against the finished worker is the no-op it always was.
+    again = adapter('editor_schema_receipt_cancel', review_id=review_id)
+    assert again['state'] == 'rolled_back_to_savepoint' and not again['worker_active']
+    n.connection.execute('ROLLBACK TO caller')
+    n.connection.execute('RELEASE caller')
     adapter('editor_schema_receipt_remove', review_id=review_id, confirmed=True)
     assert review_id not in {row['review_id'] for row in adapter('editor_schema_receipt_list')['receipts']}
