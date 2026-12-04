@@ -26,7 +26,19 @@ _IDENTITY = {
     'cdeadmin.ai_interface.data_policy.v1': 'policyId',
     'cdeadmin.ai_interface.approval_policy.v1': 'policyId',
     'cdeadmin.ai_interface.budget_policy.v1': 'policyId',
+    'cdeadmin.ai_interface.plan.v1': 'planId',
 }
+
+
+def _checked(asset_type: str, content: dict[str, Any]) -> dict[str, Any]:
+    """Defence in depth: a stored profile is checked against its contract again when it is read."""
+    from pgadmin.cdeadmin.workspace.ai_interface_assets import (
+        AIInterfaceAssetValidationError, validate_ai_interface_asset,
+    )
+    try:
+        return validate_ai_interface_asset(asset_type, asset_type, 1, content)
+    except AIInterfaceAssetValidationError as error:
+        raise GovernanceError('The stored %s is invalid: %s.' % (asset_type.split('.')[-2], error)) from error
 
 
 class ProfileNotFound(GovernanceError):
@@ -60,7 +72,7 @@ class ProjectProfileSource:
         content = self._index.get((asset_type, platform_value(identity, 'AI profile identity', 256)))
         if content is None:
             raise ProfileNotFound('The %s %s is not stored in this project.' % (asset_type.split('.')[-2], identity))
-        return content
+        return _checked(asset_type, content)
 
 
 def load_context(source, agent_id: str, connector_id: str) -> dict[str, Any]:
@@ -79,3 +91,15 @@ def load_context(source, agent_id: str, connector_id: str) -> dict[str, Any]:
         'budgetPolicy': source.get('cdeadmin.ai_interface.budget_policy.v1', agent['budgetPolicyRef']),
         'approvalPolicy': source.get('cdeadmin.ai_interface.approval_policy.v1', agent['approvalPolicyRef']),
     }
+
+
+def load_plan(source, agent_id: str, plan_id: str) -> dict[str, Any]:
+    """A stored plan and the approval policy of the agent it belongs to.
+
+    The plan must name that agent, so an approval cannot be issued under another agent's (laxer) policy."""
+    plan = source.get('cdeadmin.ai_interface.plan.v1', plan_id)
+    agent = source.get('cdeadmin.ai_interface.agent_profile.v1', agent_id)
+    if plan.get('agentProfileRef') != agent_id:
+        raise GovernanceError('The plan does not belong to that agent profile.')
+    return {'plan': plan, 'approvalPolicy': source.get('cdeadmin.ai_interface.approval_policy.v1',
+                                                       agent['approvalPolicyRef'])}

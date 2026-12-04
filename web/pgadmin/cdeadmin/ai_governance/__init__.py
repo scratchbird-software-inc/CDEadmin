@@ -18,3 +18,5 @@ from .authorization import (  # noqa: F401
     DecisionLedger, DecisionLog, fail_closed_authorities,
 )
 from .catalog import Catalog, default_catalog  # noqa: F401
+from .approvals import ApprovalFailure, ApprovalService, plan_hash  # noqa: F401
+from .events import EventStore, StoredDecisionLog  # noqa: F401

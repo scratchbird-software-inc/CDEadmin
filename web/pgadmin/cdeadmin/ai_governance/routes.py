@@ -8,22 +8,44 @@
 ##########################################################################
 
 
-"""The AI authorization route (docs/AI_HOST_AUTHORITY_DESIGN.md section 3)."""
+"""The AI governance routes (docs/AI_HOST_AUTHORITY_DESIGN.md section 3)."""
 
 from __future__ import annotations
 
-from .authorization import AIAuthorization
+from .approvals import ApprovalFailure, ApprovalService
+from .authorization import AIAuthorization, Authorities
 from .common import GovernanceError
-from .profiles import ProfileNotFound, ProjectProfileSource, load_context
+from .events import EventStore, StoredDecisionLog
+from .profiles import ProfileNotFound, ProjectProfileSource, load_context, load_plan
 
 EXTENSION_KEY = 'cdeadmin_ai_authorization'
+EVENTS_KEY = 'cdeadmin_ai_events'
+APPROVALS_KEY = 'cdeadmin_ai_approvals'
+ADMIN_PERMISSION = 'ai.admin'
+
+
+def events_for(app) -> EventStore:
+    """The one append-only event log of the process (``ai.fdb``)."""
+    if EVENTS_KEY not in app.extensions:
+        app.extensions[EVENTS_KEY] = EventStore()
+    return app.extensions[EVENTS_KEY]
+
+
+def approvals_for(app) -> ApprovalService:
+    if APPROVALS_KEY not in app.extensions:
+        app.extensions[APPROVALS_KEY] = ApprovalService(events_for(app))
+    return app.extensions[APPROVALS_KEY]
 
 
 def authorization_for(app) -> AIAuthorization:
-    """The one authorization authority of the process (it holds the single-use decisions)."""
+    """The one authorization authority of the process (it holds the single-use decisions).
+
+    Only the authorities that exist on the host are supplied; the rest deny."""
     existing = app.extensions.get(EXTENSION_KEY)
     if existing is None:
-        existing = app.extensions[EXTENSION_KEY] = AIAuthorization()
+        existing = app.extensions[EXTENSION_KEY] = AIAuthorization(
+            log=StoredDecisionLog(events_for(app)),
+            authorities=Authorities({'approvalValidation': approvals_for(app).authority}))
     return existing
 
 
@@ -43,24 +65,83 @@ def init_app(app) -> None:
         return
     api = Blueprint('cdeadmin_ai_governance', __name__)
 
+    def source_for(body):
+        from pgadmin.cdeadmin.workspace.assets import service_for_app
+        return ProjectProfileSource(service_for_app(app), current_user.id, tuple(role.id for role in current_user.roles),
+                                    str(body.get('projectKey') or ''))
+
+    def human():
+        return {'id': current_user.id, 'permissions': _permissions(app, current_user), 'isAIPrincipal': False}
+
+    def body_of():
+        body = request.get_json(silent=True)
+        return body if isinstance(body, dict) else None
+
+    def answer(work):
+        """Turn the host's refusals into answers a person can read."""
+        try:
+            return jsonify(success=1, data=work())
+        except ProfileNotFound as error:
+            return jsonify(success=0, errormsg=str(error)), 404
+        except ApprovalFailure as error:
+            status = 403 if error.category in ('AUTHORIZATION_DENIED', 'POLICY_DENIED') else 409
+            return jsonify(success=0, errormsg=str(error), category=error.category), status
+        except GovernanceError as error:
+            return jsonify(success=0, errormsg=str(error)), 400
+
     @api.route('/cdeadmin/ai/authorize', methods=['POST'])
     @pga_login_required
     def authorize():
-        from pgadmin.cdeadmin.workspace.assets import service_for_app
-        body = request.get_json(silent=True)
-        if not isinstance(body, dict):
+        body = body_of()
+        if body is None:
             return jsonify(success=0, errormsg='A JSON object is required.'), 400
-        try:
-            source = ProjectProfileSource(
-                service_for_app(app), current_user.id, tuple(role.id for role in current_user.roles),
-                str(body.get('projectKey') or ''))
+
+        def work():
+            source = source_for(body)
             context = load_context(source, str(body.get('agentProfileId') or ''), str(body.get('connectorId') or ''))
+            reference = (body.get('operation') or {}).get('plan') if isinstance(body.get('operation'), dict) else None
+            if isinstance(reference, dict) and reference.get('planId'):
+                context['storedPlan'] = source.get('cdeadmin.ai_interface.plan.v1', str(reference['planId']))
             context['user'] = {'id': current_user.id, 'permissions': _permissions(app, current_user)}
-            decision = authorization_for(app).evaluate(body.get('operation'), context)
-        except ProfileNotFound as error:
-            return jsonify(success=0, errormsg=str(error)), 404
-        except GovernanceError as error:
-            return jsonify(success=0, errormsg=str(error)), 400
-        return jsonify(success=1, data=decision)
+            return authorization_for(app).evaluate(body.get('operation'), context)
+        return answer(work)
+
+    @api.route('/cdeadmin/ai/approvals', methods=['POST'])
+    @pga_login_required
+    def issue_approval():
+        body = body_of()
+        if body is None:
+            return jsonify(success=0, errormsg='A JSON object is required.'), 400
+
+        def work():
+            loaded = load_plan(source_for(body), str(body.get('agentProfileId') or ''), str(body.get('planId') or ''))
+            return approvals_for(app).issue(
+                plan=loaded['plan'], approval_policy=loaded['approvalPolicy'], binding=body.get('binding'),
+                method=body.get('method'), confirmation_text=str(body.get('confirmationText') or ''), user=human())
+        return answer(work)
+
+    @api.route('/cdeadmin/ai/approvals/<approval_id>', methods=['GET'])
+    @pga_login_required
+    def get_approval(approval_id):
+        return answer(lambda: approvals_for(app).get(approval_id))
+
+    @api.route('/cdeadmin/ai/approvals/invalidate', methods=['POST'])
+    @pga_login_required
+    def invalidate_approvals():
+        body = body_of()
+        if body is None:
+            return jsonify(success=0, errormsg='A JSON object is required.'), 400
+
+        def work():
+            user = human()
+            if ADMIN_PERMISSION not in user['permissions']:
+                raise ApprovalFailure('AUTHORIZATION_DENIED', 'The current user lacks %s.' % ADMIN_PERMISSION)
+            if body.get('all') is True:
+                epoch = approvals_for(app).advance_epoch(reason=body.get('reason'), initiator=str(user['id']))
+                return {'epoch': epoch}
+            done = approvals_for(app).invalidate(plan_id=body.get('planId'), approval_ids=body.get('approvalIds'),
+                                                 reason=body.get('reason'), initiator=str(user['id']))
+            return {'invalidated': done}
+        return answer(work)
 
     app.register_blueprint(api)
