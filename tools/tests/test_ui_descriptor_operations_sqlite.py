@@ -245,3 +245,48 @@ def test_numeric_connection_pragma_descriptor_roundtrip(live,name):
     draft=operation_draft(OPERATIONS['set_connection_pragma_'+name+'@database'],values)
     result=action(connection,{'operation':'set_connection_pragma','pragma':name,**draft})
     assert result['effective_value']==connection.execute('PRAGMA '+name).fetchone()[0]==3
+
+
+#: Complete original-session editor operations: the dialog's draft is compiled and the native effect is
+#: observed on the retained connection by the named passing test. Verified by recording every
+#: ``compile_request`` identity made by passing tests (item 17, 2026-12-04); a name here must exist.
+LIVE_ELSEWHERE = {
+    "editor_extension_inventory": "test_sqlite_editor_operations.py::test_extension_descriptor_review_load_and_receipt",
+    "editor_extension_review": "test_sqlite_editor_operations.py::test_extension_descriptor_review_load_and_receipt",
+    "editor_extension_load": "test_sqlite_editor_operations.py::test_extension_descriptor_review_load_and_receipt",
+    "editor_extension_receipt": "test_sqlite_editor_operations.py::test_extension_descriptor_review_load_and_receipt",
+    "editor_array_inventory": "test_sqlite_editor_operations.py::test_array_descriptor_lossless_values_bind_and_release",
+    "editor_array_create": "test_sqlite_editor_operations.py::test_array_descriptor_lossless_values_bind_and_release",
+    "editor_array_status": "test_sqlite_editor_operations.py::test_array_descriptor_lossless_values_bind_and_release",
+    "editor_array_close": "test_sqlite_editor_operations.py::test_array_descriptor_lossless_values_bind_and_release",
+    "editor_preupdate_inventory": "test_sqlite_editor_operations.py::test_preupdate_descriptor_generations_observe_rollback_without_committing",
+    "editor_preupdate_start": "test_sqlite_editor_operations.py::test_preupdate_descriptor_generations_observe_rollback_without_committing",
+    "editor_preupdate_status": "test_sqlite_editor_operations.py::test_preupdate_descriptor_generations_observe_rollback_without_committing",
+    "editor_preupdate_events": "test_sqlite_editor_operations.py::test_preupdate_descriptor_generations_observe_rollback_without_committing",
+    "editor_preupdate_stop": "test_sqlite_editor_operations.py::test_preupdate_descriptor_generations_observe_rollback_without_committing",
+    "editor_preupdate_clear": "test_sqlite_editor_operations.py::test_preupdate_descriptor_generations_observe_rollback_without_committing",
+    "editor_schema_columns": "test_sqlite_editor_operations.py::test_schema_descriptor_native_review_apply_rediscovery_leaves_caller_transaction",
+    "editor_schema_alter": "test_sqlite_editor_operations.py::test_schema_descriptor_native_review_apply_rediscovery_leaves_caller_transaction",
+    "editor_schema_preview": "test_sqlite_editor_operations.py::test_schema_descriptor_native_review_apply_rediscovery_leaves_caller_transaction",
+    "editor_schema_review": "test_sqlite_editor_operations.py::test_schema_descriptor_native_review_apply_rediscovery_leaves_caller_transaction",
+    "editor_schema_start": "test_sqlite_editor_operations.py::test_schema_descriptor_native_review_apply_rediscovery_leaves_caller_transaction",
+    "editor_capture_inventory": "test_sqlite_capture_descriptors.py::test_native_capture_descriptor_lifecycle_on_original_handle",
+    "editor_capture_open": "test_sqlite_capture_descriptors.py::test_native_capture_descriptor_lifecycle_on_original_handle",
+    "editor_capture_status": "test_sqlite_capture_descriptors.py::test_native_capture_descriptor_lifecycle_on_original_handle",
+    "editor_capture_close": "test_sqlite_capture_descriptors.py::test_native_capture_descriptor_lifecycle_on_original_handle",
+    "editor_capture_attach": "test_sqlite_capture_descriptors.py::test_native_capture_descriptor_lifecycle_on_original_handle",
+    "editor_capture_configure": "test_sqlite_capture_descriptors.py::test_native_capture_descriptor_lifecycle_on_original_handle",
+    "editor_capture_object_config": "test_sqlite_capture_descriptors.py::test_native_capture_descriptor_lifecycle_on_original_handle",
+    "editor_capture_table_filter": "test_sqlite_capture_descriptors.py::test_native_capture_descriptor_lifecycle_on_original_handle"
+}
+
+
+def test_complete_editor_operations_name_a_live_test_that_exists():
+    for identity, reference in LIVE_ELSEWHERE.items():
+        filename, function = reference.split('::')
+        source = (Path(__file__).with_name(filename)).read_text()
+        assert f'def {function}(' in source, (identity, reference)
+        assert OPERATIONS[f'{identity}@database']['status'] == 'complete', identity
+    complete_editor = {key.split('@')[0] for key, op in OPERATIONS.items()
+                       if op['status'] == 'complete' and key.startswith('editor_')}
+    assert complete_editor <= set(LIVE_ELSEWHERE), sorted(complete_editor - set(LIVE_ELSEWHERE))

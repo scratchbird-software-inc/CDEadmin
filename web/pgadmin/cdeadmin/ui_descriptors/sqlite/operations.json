@@ -3309,7 +3309,7 @@
           "required": true
         }
       ],
-      "notes": "Task sqlite_connection_config, fixed config=main_dbname. Native helper must have captured this handle at its original open; availability is an actual native result, not a header declaration. Inspect/review/set_connection_config use the private source binding. No reconnect/replay, commit, rollback or future-default changes. Review returns a one-use review_id bound to the server-owned work revision; setter consumes it. Value is1\u20131024 UTF-8 bytes, with no NUL or attached/temp alias collision. Refresh all catalog references after success; existing prepared SQL may retain old bindings. Unknown outcomes require closing the original session; do not retry automatically.",
+      "notes": "Task sqlite_connection_config, fixed config=main_dbname. Native helper must have captured this handle at its original open; availability is an actual native result, not a header declaration. Inspect/review/set_connection_config use the private source binding. No reconnect/replay, commit, rollback or future-default changes. Review returns a one-use review_id bound to the server-owned work revision; setter consumes it. Value is1–1024 UTF-8 bytes, with no NUL or attached/temp alias collision. Refresh all catalog references after success; existing prepared SQL may retain old bindings. Unknown outcomes require closing the original session; do not retry automatically.",
       "form_reference": "SR-F-030895"
     },
     {
@@ -3381,7 +3381,7 @@
       "fields": [
         {
           "field_id": "value",
-          "label": "Significant digits (3\u201323)",
+          "label": "Significant digits (3–23)",
           "control": "number",
           "required": true
         },
@@ -3551,7 +3551,7 @@
       "resource_kind": "database",
       "title": "Set native debug sql trace",
       "tier": 2,
-      "status": "draft",
+      "status": "blocked",
       "confirmation": "none",
       "menu": {
         "category": "maintenance"
@@ -3584,14 +3584,21 @@
         }
       ],
       "notes": "Task sqlite_connection_pragmas; fixed pragma=sql_trace. Inspect/review/set_connection_pragma on the original handle. Requires actual DEBUG compile option and pragma_list name; release builds refuse. No callback replacement, transaction finalization or rollback restoration. vdbe_debug changes multiple VDBE flags together. Enabling native output requires sensitive_output_confirmed=true; output is native host diagnostics, not a returned query result.",
-      "form_reference": "SR-F-030901"
+      "form_reference": "SR-F-030901",
+      "blocked": {
+        "reason": "The pragma exists only in a SQLite built with SQLITE_DEBUG; a release build refuses it (the refusal is tested, the effect cannot be).",
+        "requires": [
+          "sqlite-debug-build"
+        ],
+        "since": "2026-12-04"
+      }
     },
     {
       "operation_id": "set_connection_pragma_vdbe_listing",
       "resource_kind": "database",
       "title": "Set native debug vdbe listing",
       "tier": 2,
-      "status": "draft",
+      "status": "blocked",
       "confirmation": "none",
       "menu": {
         "category": "maintenance"
@@ -3624,14 +3631,21 @@
         }
       ],
       "notes": "Task sqlite_connection_pragmas; fixed pragma=vdbe_listing. Inspect/review/set_connection_pragma on the original handle. Requires actual DEBUG compile option and pragma_list name; release builds refuse. No callback replacement, transaction finalization or rollback restoration. vdbe_debug changes multiple VDBE flags together. Enabling native output requires sensitive_output_confirmed=true; output is native host diagnostics, not a returned query result.",
-      "form_reference": "SR-F-030902"
+      "form_reference": "SR-F-030902",
+      "blocked": {
+        "reason": "The pragma exists only in a SQLite built with SQLITE_DEBUG; a release build refuses it (the refusal is tested, the effect cannot be).",
+        "requires": [
+          "sqlite-debug-build"
+        ],
+        "since": "2026-12-04"
+      }
     },
     {
       "operation_id": "set_connection_pragma_vdbe_trace",
       "resource_kind": "database",
       "title": "Set native debug vdbe trace",
       "tier": 2,
-      "status": "draft",
+      "status": "blocked",
       "confirmation": "none",
       "menu": {
         "category": "maintenance"
@@ -3664,14 +3678,21 @@
         }
       ],
       "notes": "Task sqlite_connection_pragmas; fixed pragma=vdbe_trace. Inspect/review/set_connection_pragma on the original handle. Requires actual DEBUG compile option and pragma_list name; release builds refuse. No callback replacement, transaction finalization or rollback restoration. vdbe_debug changes multiple VDBE flags together. Enabling native output requires sensitive_output_confirmed=true; output is native host diagnostics, not a returned query result.",
-      "form_reference": "SR-F-030903"
+      "form_reference": "SR-F-030903",
+      "blocked": {
+        "reason": "The pragma exists only in a SQLite built with SQLITE_DEBUG; a release build refuses it (the refusal is tested, the effect cannot be).",
+        "requires": [
+          "sqlite-debug-build"
+        ],
+        "since": "2026-12-04"
+      }
     },
     {
       "operation_id": "set_connection_pragma_vdbe_addoptrace",
       "resource_kind": "database",
       "title": "Set native debug vdbe addoptrace",
       "tier": 2,
-      "status": "draft",
+      "status": "blocked",
       "confirmation": "none",
       "menu": {
         "category": "maintenance"
@@ -3704,14 +3725,21 @@
         }
       ],
       "notes": "Task sqlite_connection_pragmas; fixed pragma=vdbe_addoptrace. Inspect/review/set_connection_pragma on the original handle. Requires actual DEBUG compile option and pragma_list name; release builds refuse. No callback replacement, transaction finalization or rollback restoration. vdbe_debug changes multiple VDBE flags together. Enabling native output requires sensitive_output_confirmed=true; output is native host diagnostics, not a returned query result.",
-      "form_reference": "SR-F-030904"
+      "form_reference": "SR-F-030904",
+      "blocked": {
+        "reason": "The pragma exists only in a SQLite built with SQLITE_DEBUG; a release build refuses it (the refusal is tested, the effect cannot be).",
+        "requires": [
+          "sqlite-debug-build"
+        ],
+        "since": "2026-12-04"
+      }
     },
     {
       "operation_id": "set_connection_pragma_vdbe_debug",
       "resource_kind": "database",
       "title": "Set native debug vdbe debug",
       "tier": 2,
-      "status": "draft",
+      "status": "blocked",
       "confirmation": "none",
       "menu": {
         "category": "maintenance"
@@ -3744,14 +3772,21 @@
         }
       ],
       "notes": "Task sqlite_connection_pragmas; fixed pragma=vdbe_debug. Inspect/review/set_connection_pragma on the original handle. Requires actual DEBUG compile option and pragma_list name; release builds refuse. No callback replacement, transaction finalization or rollback restoration. vdbe_debug changes multiple VDBE flags together. Enabling native output requires sensitive_output_confirmed=true; output is native host diagnostics, not a returned query result.",
-      "form_reference": "SR-F-030905"
+      "form_reference": "SR-F-030905",
+      "blocked": {
+        "reason": "The pragma exists only in a SQLite built with SQLITE_DEBUG; a release build refuses it (the refusal is tested, the effect cannot be).",
+        "requires": [
+          "sqlite-debug-build"
+        ],
+        "since": "2026-12-04"
+      }
     },
     {
       "operation_id": "set_connection_pragma_vdbe_eqp",
       "resource_kind": "database",
       "title": "Set native debug vdbe eqp",
       "tier": 2,
-      "status": "draft",
+      "status": "blocked",
       "confirmation": "none",
       "menu": {
         "category": "maintenance"
@@ -3784,14 +3819,21 @@
         }
       ],
       "notes": "Task sqlite_connection_pragmas; fixed pragma=vdbe_eqp. Inspect/review/set_connection_pragma on the original handle. Requires actual DEBUG compile option and pragma_list name; release builds refuse. No callback replacement, transaction finalization or rollback restoration. vdbe_debug changes multiple VDBE flags together. Enabling native output requires sensitive_output_confirmed=true; output is native host diagnostics, not a returned query result.",
-      "form_reference": "SR-F-030906"
+      "form_reference": "SR-F-030906",
+      "blocked": {
+        "reason": "The pragma exists only in a SQLite built with SQLITE_DEBUG; a release build refuses it (the refusal is tested, the effect cannot be).",
+        "requires": [
+          "sqlite-debug-build"
+        ],
+        "since": "2026-12-04"
+      }
     },
     {
       "operation_id": "set_connection_pragma_parser_trace",
       "resource_kind": "database",
       "title": "Set native debug parser trace",
       "tier": 2,
-      "status": "draft",
+      "status": "blocked",
       "confirmation": "none",
       "menu": {
         "category": "maintenance"
@@ -3824,7 +3866,14 @@
         }
       ],
       "notes": "Task sqlite_connection_pragmas; fixed pragma=parser_trace. Inspect/review/set_connection_pragma on the original handle. Requires actual DEBUG compile option and pragma_list name; release builds refuse. No callback replacement, transaction finalization or rollback restoration. vdbe_debug changes multiple VDBE flags together. Enabling native output requires sensitive_output_confirmed=true; output is native host diagnostics, not a returned query result.",
-      "form_reference": "SR-F-030907"
+      "form_reference": "SR-F-030907",
+      "blocked": {
+        "reason": "The pragma exists only in a SQLite built with SQLITE_DEBUG; a release build refuses it (the refusal is tested, the effect cannot be).",
+        "requires": [
+          "sqlite-debug-build"
+        ],
+        "since": "2026-12-04"
+      }
     },
     {
       "operation_id": "set_connection_pragma_lock_proxy_file",
@@ -3905,11 +3954,11 @@
         "category": "diagnostics"
       },
       "tier": 2,
-      "status": "draft",
+      "status": "complete",
       "confirmation": "none",
       "fields": [],
       "description": "Uses the selected original query connection. Only operator-approved identities can be loaded. Library paths and dependencies are controlled by the application host; process-wide effects can survive connection closure.",
-      "notes": "Backend task transport sqlite_editor_operation; request={operation_id, draft}. Discover exact transport and outcome contracts with operation_id=describe. These are original-session tasks, not independent-file provider plan/apply operations. Shared shell routing/presentation remains with the UI team.",
+      "notes": "Backend task transport sqlite_editor_operation; request={operation_id, draft}. Discover exact transport and outcome contracts with operation_id=describe. These are original-session tasks, not independent-file provider plan/apply operations. Shared shell routing/presentation remains with the UI team. Round-tripped by tools/tests/test_sqlite_editor_operations.py (test_extension_descriptor_review_load_and_receipt) (dialog draft compiled, native effect observed on the retained connection); listed in LIVE_ELSEWHERE of tools/tests/test_ui_descriptor_operations_sqlite.py.",
       "form_reference": "SR-F-030909"
     },
     {
@@ -3920,7 +3969,7 @@
         "category": "security"
       },
       "tier": 2,
-      "status": "draft",
+      "status": "complete",
       "confirmation": "none",
       "fields": [
         {
@@ -3931,7 +3980,7 @@
         }
       ],
       "description": "Uses the selected original query connection. Only operator-approved identities can be loaded. Library paths and dependencies are controlled by the application host; process-wide effects can survive connection closure.",
-      "notes": "Backend task transport sqlite_editor_operation; request={operation_id, draft}. Discover exact transport and outcome contracts with operation_id=describe. These are original-session tasks, not independent-file provider plan/apply operations. Shared shell routing/presentation remains with the UI team.",
+      "notes": "Backend task transport sqlite_editor_operation; request={operation_id, draft}. Discover exact transport and outcome contracts with operation_id=describe. These are original-session tasks, not independent-file provider plan/apply operations. Shared shell routing/presentation remains with the UI team. Round-tripped by tools/tests/test_sqlite_editor_operations.py (test_extension_descriptor_review_load_and_receipt) (dialog draft compiled, native effect observed on the retained connection); listed in LIVE_ELSEWHERE of tools/tests/test_ui_descriptor_operations_sqlite.py.",
       "form_reference": "SR-F-030910"
     },
     {
@@ -3942,7 +3991,7 @@
         "category": "security"
       },
       "tier": 2,
-      "status": "draft",
+      "status": "complete",
       "confirmation": "confirm",
       "fields": [
         {
@@ -3959,7 +4008,7 @@
         }
       ],
       "description": "Uses the selected original query connection. Native initialization may be irreversible. Pending transactions refuse. Unknown initialization or cleanup outcomes block connection reuse; never automatically retry or reload.",
-      "notes": "Backend task transport sqlite_editor_operation; request={operation_id, draft}. Discover exact transport and outcome contracts with operation_id=describe. These are original-session tasks, not independent-file provider plan/apply operations. Shared shell routing/presentation remains with the UI team.",
+      "notes": "Backend task transport sqlite_editor_operation; request={operation_id, draft}. Discover exact transport and outcome contracts with operation_id=describe. These are original-session tasks, not independent-file provider plan/apply operations. Shared shell routing/presentation remains with the UI team. Round-tripped by tools/tests/test_sqlite_editor_operations.py (test_extension_descriptor_review_load_and_receipt) (dialog draft compiled, native effect observed on the retained connection); listed in LIVE_ELSEWHERE of tools/tests/test_ui_descriptor_operations_sqlite.py.",
       "form_reference": "SR-F-030911"
     },
     {
@@ -3970,7 +4019,7 @@
         "category": "diagnostics"
       },
       "tier": 2,
-      "status": "draft",
+      "status": "complete",
       "confirmation": "none",
       "fields": [
         {
@@ -3981,7 +4030,7 @@
         }
       ],
       "description": "Uses the selected original query connection. Read the original connection review and native loader-cleanup outcome. Closing the connection loses these receipts.",
-      "notes": "Backend task transport sqlite_editor_operation; request={operation_id, draft}. Discover exact transport and outcome contracts with operation_id=describe. These are original-session tasks, not independent-file provider plan/apply operations. Shared shell routing/presentation remains with the UI team.",
+      "notes": "Backend task transport sqlite_editor_operation; request={operation_id, draft}. Discover exact transport and outcome contracts with operation_id=describe. These are original-session tasks, not independent-file provider plan/apply operations. Shared shell routing/presentation remains with the UI team. Round-tripped by tools/tests/test_sqlite_editor_operations.py (test_extension_descriptor_review_load_and_receipt) (dialog draft compiled, native effect observed on the retained connection); listed in LIVE_ELSEWHERE of tools/tests/test_ui_descriptor_operations_sqlite.py.",
       "form_reference": "SR-F-030912"
     },
     {
@@ -3992,7 +4041,7 @@
         "category": "diagnostics"
       },
       "tier": 2,
-      "status": "draft",
+      "status": "complete",
       "confirmation": "none",
       "fields": [
         {
@@ -4009,7 +4058,7 @@
         }
       ],
       "description": "Uses the selected original query connection. Arrays belong only to the selected original connection. Native helper/runtime and memory-policy admission are required; closing the connection releases arrays. Values and parameter bindings are never database objects.",
-      "notes": "Backend task transport sqlite_editor_operation; request={operation_id, draft}. Discover exact transport and outcome contracts with operation_id=describe. These are original-session tasks, not independent-file provider plan/apply operations. Shared shell routing/presentation remains with the UI team.",
+      "notes": "Backend task transport sqlite_editor_operation; request={operation_id, draft}. Discover exact transport and outcome contracts with operation_id=describe. These are original-session tasks, not independent-file provider plan/apply operations. Shared shell routing/presentation remains with the UI team. Round-tripped by tools/tests/test_sqlite_editor_operations.py (test_array_descriptor_lossless_values_bind_and_release) (dialog draft compiled, native effect observed on the retained connection); listed in LIVE_ELSEWHERE of tools/tests/test_ui_descriptor_operations_sqlite.py.",
       "form_reference": "SR-F-030913"
     },
     {
@@ -4020,7 +4069,7 @@
         "category": "maintenance"
       },
       "tier": 2,
-      "status": "draft",
+      "status": "complete",
       "confirmation": "none",
       "fields": [
         {
@@ -4088,7 +4137,7 @@
         }
       ],
       "description": "Uses the selected original query connection. Arrays belong only to the selected original connection. Native helper/runtime and memory-policy admission are required; closing the connection releases arrays. Values and parameter bindings are never database objects. Bind the returned carray binding to a normal query parameter; do not interpolate the array identity into SQL.",
-      "notes": "Backend task transport sqlite_editor_operation; request={operation_id, draft}. Discover exact transport and outcome contracts with operation_id=describe. These are original-session tasks, not independent-file provider plan/apply operations. Shared shell routing/presentation remains with the UI team.",
+      "notes": "Backend task transport sqlite_editor_operation; request={operation_id, draft}. Discover exact transport and outcome contracts with operation_id=describe. These are original-session tasks, not independent-file provider plan/apply operations. Shared shell routing/presentation remains with the UI team. Round-tripped by tools/tests/test_sqlite_editor_operations.py (test_array_descriptor_lossless_values_bind_and_release) (dialog draft compiled, native effect observed on the retained connection); listed in LIVE_ELSEWHERE of tools/tests/test_ui_descriptor_operations_sqlite.py.",
       "form_reference": "SR-F-030914"
     },
     {
@@ -4099,7 +4148,7 @@
         "category": "diagnostics"
       },
       "tier": 2,
-      "status": "draft",
+      "status": "complete",
       "confirmation": "none",
       "fields": [
         {
@@ -4110,7 +4159,7 @@
         }
       ],
       "description": "Uses the selected original query connection. Arrays belong only to the selected original connection. Native helper/runtime and memory-policy admission are required; closing the connection releases arrays. Values and parameter bindings are never database objects.",
-      "notes": "Backend task transport sqlite_editor_operation; request={operation_id, draft}. Discover exact transport and outcome contracts with operation_id=describe. These are original-session tasks, not independent-file provider plan/apply operations. Shared shell routing/presentation remains with the UI team.",
+      "notes": "Backend task transport sqlite_editor_operation; request={operation_id, draft}. Discover exact transport and outcome contracts with operation_id=describe. These are original-session tasks, not independent-file provider plan/apply operations. Shared shell routing/presentation remains with the UI team. Round-tripped by tools/tests/test_sqlite_editor_operations.py (test_array_descriptor_lossless_values_bind_and_release) (dialog draft compiled, native effect observed on the retained connection); listed in LIVE_ELSEWHERE of tools/tests/test_ui_descriptor_operations_sqlite.py.",
       "form_reference": "SR-F-030915"
     },
     {
@@ -4121,7 +4170,7 @@
         "category": "maintenance"
       },
       "tier": 2,
-      "status": "draft",
+      "status": "complete",
       "confirmation": "confirm",
       "fields": [
         {
@@ -4138,7 +4187,7 @@
         }
       ],
       "description": "Uses the selected original query connection. Arrays belong only to the selected original connection. Native helper/runtime and memory-policy admission are required; closing the connection releases arrays. Values and parameter bindings are never database objects.",
-      "notes": "Backend task transport sqlite_editor_operation; request={operation_id, draft}. Discover exact transport and outcome contracts with operation_id=describe. These are original-session tasks, not independent-file provider plan/apply operations. Shared shell routing/presentation remains with the UI team.",
+      "notes": "Backend task transport sqlite_editor_operation; request={operation_id, draft}. Discover exact transport and outcome contracts with operation_id=describe. These are original-session tasks, not independent-file provider plan/apply operations. Shared shell routing/presentation remains with the UI team. Round-tripped by tools/tests/test_sqlite_editor_operations.py (test_array_descriptor_lossless_values_bind_and_release) (dialog draft compiled, native effect observed on the retained connection); listed in LIVE_ELSEWHERE of tools/tests/test_ui_descriptor_operations_sqlite.py.",
       "form_reference": "SR-F-030916"
     },
     {
@@ -4149,11 +4198,11 @@
         "category": "diagnostics"
       },
       "tier": 2,
-      "status": "draft",
+      "status": "complete",
       "confirmation": "none",
       "fields": [],
       "description": "Uses the selected original query connection. Before-change callbacks can include work later rolled back; they are not commit evidence. Schema, virtual and system-table changes do not invoke the hook. Native rowid fields are undefined for WITHOUT ROWID, old INSERT rowid and new DELETE rowid.",
-      "notes": "Backend task transport sqlite_editor_operation; request={operation_id, draft}. Discover exact transport and outcome contracts with operation_id=describe. These are original-session tasks, not independent-file provider plan/apply operations. Shared shell routing/presentation remains with the UI team.",
+      "notes": "Backend task transport sqlite_editor_operation; request={operation_id, draft}. Discover exact transport and outcome contracts with operation_id=describe. These are original-session tasks, not independent-file provider plan/apply operations. Shared shell routing/presentation remains with the UI team. Round-tripped by tools/tests/test_sqlite_editor_operations.py (test_preupdate_descriptor_generations_observe_rollback_without_committing) (dialog draft compiled, native effect observed on the retained connection); listed in LIVE_ELSEWHERE of tools/tests/test_ui_descriptor_operations_sqlite.py.",
       "form_reference": "SR-F-030917"
     },
     {
@@ -4164,7 +4213,7 @@
         "category": "diagnostics"
       },
       "tier": 2,
-      "status": "draft",
+      "status": "complete",
       "confirmation": "none",
       "fields": [
         {
@@ -4182,7 +4231,7 @@
         }
       ],
       "description": "Uses the selected original query connection. Before-change callbacks can include work later rolled back; they are not commit evidence. Schema, virtual and system-table changes do not invoke the hook. Native rowid fields are undefined for WITHOUT ROWID, old INSERT rowid and new DELETE rowid. Requires the matching native preupdate helper (runtime >=3.45.1); existing capture/hook ownership must be compatible. The bounded buffer reports dropped events.",
-      "notes": "Backend task transport sqlite_editor_operation; request={operation_id, draft}. Discover exact transport and outcome contracts with operation_id=describe. These are original-session tasks, not independent-file provider plan/apply operations. Shared shell routing/presentation remains with the UI team.",
+      "notes": "Backend task transport sqlite_editor_operation; request={operation_id, draft}. Discover exact transport and outcome contracts with operation_id=describe. These are original-session tasks, not independent-file provider plan/apply operations. Shared shell routing/presentation remains with the UI team. Round-tripped by tools/tests/test_sqlite_editor_operations.py (test_preupdate_descriptor_generations_observe_rollback_without_committing) (dialog draft compiled, native effect observed on the retained connection); listed in LIVE_ELSEWHERE of tools/tests/test_ui_descriptor_operations_sqlite.py.",
       "form_reference": "SR-F-030918"
     },
     {
@@ -4193,11 +4242,11 @@
         "category": "diagnostics"
       },
       "tier": 2,
-      "status": "draft",
+      "status": "complete",
       "confirmation": "none",
       "fields": [],
       "description": "Uses the selected original query connection. Before-change callbacks can include work later rolled back; they are not commit evidence. Schema, virtual and system-table changes do not invoke the hook. Native rowid fields are undefined for WITHOUT ROWID, old INSERT rowid and new DELETE rowid.",
-      "notes": "Backend task transport sqlite_editor_operation; request={operation_id, draft}. Discover exact transport and outcome contracts with operation_id=describe. These are original-session tasks, not independent-file provider plan/apply operations. Shared shell routing/presentation remains with the UI team.",
+      "notes": "Backend task transport sqlite_editor_operation; request={operation_id, draft}. Discover exact transport and outcome contracts with operation_id=describe. These are original-session tasks, not independent-file provider plan/apply operations. Shared shell routing/presentation remains with the UI team. Round-tripped by tools/tests/test_sqlite_editor_operations.py (test_preupdate_descriptor_generations_observe_rollback_without_committing) (dialog draft compiled, native effect observed on the retained connection); listed in LIVE_ELSEWHERE of tools/tests/test_ui_descriptor_operations_sqlite.py.",
       "form_reference": "SR-F-030919"
     },
     {
@@ -4208,7 +4257,7 @@
         "category": "diagnostics"
       },
       "tier": 2,
-      "status": "draft",
+      "status": "complete",
       "confirmation": "none",
       "fields": [
         {
@@ -4231,7 +4280,7 @@
         }
       ],
       "description": "Uses the selected original query connection. Before-change callbacks can include work later rolled back; they are not commit evidence. Schema, virtual and system-table changes do not invoke the hook. Native rowid fields are undefined for WITHOUT ROWID, old INSERT rowid and new DELETE rowid. Sequence numbers and native integers are exact decimal strings; text and blobs may use base64 envelopes.",
-      "notes": "Backend task transport sqlite_editor_operation; request={operation_id, draft}. Discover exact transport and outcome contracts with operation_id=describe. These are original-session tasks, not independent-file provider plan/apply operations. Shared shell routing/presentation remains with the UI team.",
+      "notes": "Backend task transport sqlite_editor_operation; request={operation_id, draft}. Discover exact transport and outcome contracts with operation_id=describe. These are original-session tasks, not independent-file provider plan/apply operations. Shared shell routing/presentation remains with the UI team. Round-tripped by tools/tests/test_sqlite_editor_operations.py (test_preupdate_descriptor_generations_observe_rollback_without_committing) (dialog draft compiled, native effect observed on the retained connection); listed in LIVE_ELSEWHERE of tools/tests/test_ui_descriptor_operations_sqlite.py.",
       "form_reference": "SR-F-030920"
     },
     {
@@ -4242,7 +4291,7 @@
         "category": "diagnostics"
       },
       "tier": 2,
-      "status": "draft",
+      "status": "complete",
       "confirmation": "none",
       "fields": [
         {
@@ -4253,7 +4302,7 @@
         }
       ],
       "description": "Uses the selected original query connection. Before-change callbacks can include work later rolled back; they are not commit evidence. Schema, virtual and system-table changes do not invoke the hook. Native rowid fields are undefined for WITHOUT ROWID, old INSERT rowid and new DELETE rowid. Stops collection without committing or clearing retained observations.",
-      "notes": "Backend task transport sqlite_editor_operation; request={operation_id, draft}. Discover exact transport and outcome contracts with operation_id=describe. These are original-session tasks, not independent-file provider plan/apply operations. Shared shell routing/presentation remains with the UI team.",
+      "notes": "Backend task transport sqlite_editor_operation; request={operation_id, draft}. Discover exact transport and outcome contracts with operation_id=describe. These are original-session tasks, not independent-file provider plan/apply operations. Shared shell routing/presentation remains with the UI team. Round-tripped by tools/tests/test_sqlite_editor_operations.py (test_preupdate_descriptor_generations_observe_rollback_without_committing) (dialog draft compiled, native effect observed on the retained connection); listed in LIVE_ELSEWHERE of tools/tests/test_ui_descriptor_operations_sqlite.py.",
       "form_reference": "SR-F-030921"
     },
     {
@@ -4264,7 +4313,7 @@
         "category": "diagnostics"
       },
       "tier": 2,
-      "status": "draft",
+      "status": "complete",
       "confirmation": "confirm",
       "fields": [
         {
@@ -4281,7 +4330,7 @@
         }
       ],
       "description": "Uses the selected original query connection. Before-change callbacks can include work later rolled back; they are not commit evidence. Schema, virtual and system-table changes do not invoke the hook. Native rowid fields are undefined for WITHOUT ROWID, old INSERT rowid and new DELETE rowid. Returns a new generation identity; the previous generation is stale.",
-      "notes": "Backend task transport sqlite_editor_operation; request={operation_id, draft}. Discover exact transport and outcome contracts with operation_id=describe. These are original-session tasks, not independent-file provider plan/apply operations. Shared shell routing/presentation remains with the UI team.",
+      "notes": "Backend task transport sqlite_editor_operation; request={operation_id, draft}. Discover exact transport and outcome contracts with operation_id=describe. These are original-session tasks, not independent-file provider plan/apply operations. Shared shell routing/presentation remains with the UI team. Round-tripped by tools/tests/test_sqlite_editor_operations.py (test_preupdate_descriptor_generations_observe_rollback_without_committing) (dialog draft compiled, native effect observed on the retained connection); listed in LIVE_ELSEWHERE of tools/tests/test_ui_descriptor_operations_sqlite.py.",
       "form_reference": "SR-F-030922"
     },
     {
@@ -4307,7 +4356,7 @@
         "category": "maintenance"
       },
       "tier": 2,
-      "status": "draft",
+      "status": "complete",
       "confirmation": "none",
       "fields": [
         {
@@ -4508,7 +4557,7 @@
         }
       ],
       "description": "Uses the selected original query connection. Uses main, TEMP and attached schemas on the exact original connection. Start requires an open caller transaction. Native stages use an owned savepoint; successful DDL remains pending for the caller to commit or roll back. Never reopen the registered file or automatically replay. Generates a desired design from an empty native prototype; it does not alter caller data. Native eligibility remains authoritative.",
-      "notes": "Backend task transport sqlite_editor_operation; request={operation_id, draft}. Discover exact transport and outcome contracts with operation_id=describe. These are original-session tasks, not independent-file provider plan/apply operations. Shared shell routing/presentation remains with the UI team.",
+      "notes": "Backend task transport sqlite_editor_operation; request={operation_id, draft}. Discover exact transport and outcome contracts with operation_id=describe. These are original-session tasks, not independent-file provider plan/apply operations. Shared shell routing/presentation remains with the UI team. Round-tripped by tools/tests/test_sqlite_editor_operations.py (test_schema_descriptor_native_review_apply_rediscovery_leaves_caller_transaction) (dialog draft compiled, native effect observed on the retained connection); listed in LIVE_ELSEWHERE of tools/tests/test_ui_descriptor_operations_sqlite.py.",
       "form_reference": "SR-F-030924"
     },
     {
@@ -4519,7 +4568,7 @@
         "category": "maintenance"
       },
       "tier": 2,
-      "status": "draft",
+      "status": "complete",
       "confirmation": "none",
       "fields": [
         {
@@ -4629,7 +4678,7 @@
         }
       ],
       "description": "Uses the selected original query connection. Uses main, TEMP and attached schemas on the exact original connection. Start requires an open caller transaction. Native stages use an owned savepoint; successful DDL remains pending for the caller to commit or roll back. Never reopen the registered file or automatically replay. Only fields applicable to the selected action may be supplied. Constraint/nullability alterations require native runtime support.",
-      "notes": "Backend task transport sqlite_editor_operation; request={operation_id, draft}. Discover exact transport and outcome contracts with operation_id=describe. These are original-session tasks, not independent-file provider plan/apply operations. Shared shell routing/presentation remains with the UI team.",
+      "notes": "Backend task transport sqlite_editor_operation; request={operation_id, draft}. Discover exact transport and outcome contracts with operation_id=describe. These are original-session tasks, not independent-file provider plan/apply operations. Shared shell routing/presentation remains with the UI team. Round-tripped by tools/tests/test_sqlite_editor_operations.py (test_schema_descriptor_native_review_apply_rediscovery_leaves_caller_transaction) (dialog draft compiled, native effect observed on the retained connection); listed in LIVE_ELSEWHERE of tools/tests/test_ui_descriptor_operations_sqlite.py.",
       "form_reference": "SR-F-030925"
     },
     {
@@ -4640,7 +4689,7 @@
         "category": "maintenance"
       },
       "tier": 2,
-      "status": "draft",
+      "status": "complete",
       "confirmation": "none",
       "fields": [
         {
@@ -4770,7 +4819,7 @@
         }
       ],
       "description": "Uses the selected original query connection. Uses main, TEMP and attached schemas on the exact original connection. Start requires an open caller transaction. Native stages use an owned savepoint; successful DDL remains pending for the caller to commit or roll back. Never reopen the registered file or automatically replay. A missing view is not deletion intent; supply exact deletions explicitly. Compare live/baseline/desired and review every native SQL stage.",
-      "notes": "Backend task transport sqlite_editor_operation; request={operation_id, draft}. Discover exact transport and outcome contracts with operation_id=describe. These are original-session tasks, not independent-file provider plan/apply operations. Shared shell routing/presentation remains with the UI team.",
+      "notes": "Backend task transport sqlite_editor_operation; request={operation_id, draft}. Discover exact transport and outcome contracts with operation_id=describe. These are original-session tasks, not independent-file provider plan/apply operations. Shared shell routing/presentation remains with the UI team. Round-tripped by tools/tests/test_sqlite_editor_operations.py (test_schema_descriptor_native_review_apply_rediscovery_leaves_caller_transaction) (dialog draft compiled, native effect observed on the retained connection); listed in LIVE_ELSEWHERE of tools/tests/test_ui_descriptor_operations_sqlite.py.",
       "form_reference": "SR-F-030926"
     },
     {
@@ -4781,7 +4830,7 @@
         "category": "maintenance"
       },
       "tier": 2,
-      "status": "draft",
+      "status": "complete",
       "confirmation": "none",
       "fields": [
         {
@@ -4917,7 +4966,7 @@
         }
       ],
       "description": "Uses the selected original query connection. Uses main, TEMP and attached schemas on the exact original connection. Start requires an open caller transaction. Native stages use an owned savepoint; successful DDL remains pending for the caller to commit or roll back. Never reopen the registered file or automatically replay. A missing view is not deletion intent; supply exact deletions explicitly. Compare live/baseline/desired and review every native SQL stage.",
-      "notes": "Backend task transport sqlite_editor_operation; request={operation_id, draft}. Discover exact transport and outcome contracts with operation_id=describe. These are original-session tasks, not independent-file provider plan/apply operations. Shared shell routing/presentation remains with the UI team.",
+      "notes": "Backend task transport sqlite_editor_operation; request={operation_id, draft}. Discover exact transport and outcome contracts with operation_id=describe. These are original-session tasks, not independent-file provider plan/apply operations. Shared shell routing/presentation remains with the UI team. Round-tripped by tools/tests/test_sqlite_editor_operations.py (test_schema_descriptor_native_review_apply_rediscovery_leaves_caller_transaction) (dialog draft compiled, native effect observed on the retained connection); listed in LIVE_ELSEWHERE of tools/tests/test_ui_descriptor_operations_sqlite.py.",
       "form_reference": "SR-F-030927"
     },
     {
@@ -4928,7 +4977,7 @@
         "category": "maintenance"
       },
       "tier": 2,
-      "status": "draft",
+      "status": "complete",
       "confirmation": "confirm",
       "fields": [
         {
@@ -4951,7 +5000,7 @@
         }
       ],
       "description": "Uses the selected original query connection. Uses main, TEMP and attached schemas on the exact original connection. Start requires an open caller transaction. Native stages use an owned savepoint; successful DDL remains pending for the caller to commit or roll back. Never reopen the registered file or automatically replay. Returns a worker receipt; poll it for native acknowledgement, rediscovery, caller-transaction state and connection release. Cancellation is requested separately.",
-      "notes": "Backend task transport sqlite_editor_operation; request={operation_id, draft}. Discover exact transport and outcome contracts with operation_id=describe. These are original-session tasks, not independent-file provider plan/apply operations. Shared shell routing/presentation remains with the UI team.",
+      "notes": "Backend task transport sqlite_editor_operation; request={operation_id, draft}. Discover exact transport and outcome contracts with operation_id=describe. These are original-session tasks, not independent-file provider plan/apply operations. Shared shell routing/presentation remains with the UI team. Round-tripped by tools/tests/test_sqlite_editor_operations.py (test_schema_descriptor_native_review_apply_rediscovery_leaves_caller_transaction) (dialog draft compiled, native effect observed on the retained connection); listed in LIVE_ELSEWHERE of tools/tests/test_ui_descriptor_operations_sqlite.py.",
       "form_reference": "SR-F-030928"
     },
     {
@@ -5062,7 +5111,7 @@
         "category": "maintenance"
       },
       "tier": 2,
-      "status": "draft",
+      "status": "complete",
       "confirmation": "none",
       "fields": [
         {
@@ -5081,7 +5130,8 @@
         }
       ],
       "description": "Typed native SQLite capture/artifact workflow. Owned endpoint, target and session/job admission remains authoritative. Review exact native helper availability, immutable input identities and outcome receipts. No automatic replay or inferred transaction finality.",
-      "form_reference": "SR-F-030933"
+      "form_reference": "SR-F-030933",
+      "notes": "Round-tripped by tools/tests/test_sqlite_capture_descriptors.py (test_native_capture_descriptor_lifecycle_on_original_handle) (dialog draft compiled, native effect observed on the retained connection); listed in LIVE_ELSEWHERE of tools/tests/test_ui_descriptor_operations_sqlite.py."
     },
     {
       "operation_id": "editor_capture_open",
@@ -5091,7 +5141,7 @@
         "category": "maintenance"
       },
       "tier": 2,
-      "status": "draft",
+      "status": "complete",
       "confirmation": "none",
       "fields": [
         {
@@ -5116,7 +5166,8 @@
         }
       ],
       "description": "Typed native SQLite capture/artifact workflow. Owned endpoint, target and session/job admission remains authoritative. Review exact native helper availability, immutable input identities and outcome receipts. No automatic replay or inferred transaction finality.",
-      "form_reference": "SR-F-030934"
+      "form_reference": "SR-F-030934",
+      "notes": "Round-tripped by tools/tests/test_sqlite_capture_descriptors.py (test_native_capture_descriptor_lifecycle_on_original_handle) (dialog draft compiled, native effect observed on the retained connection); listed in LIVE_ELSEWHERE of tools/tests/test_ui_descriptor_operations_sqlite.py."
     },
     {
       "operation_id": "editor_capture_status",
@@ -5126,7 +5177,7 @@
         "category": "maintenance"
       },
       "tier": 2,
-      "status": "draft",
+      "status": "complete",
       "confirmation": "none",
       "fields": [
         {
@@ -5137,7 +5188,8 @@
         }
       ],
       "description": "Typed native SQLite capture/artifact workflow. Owned endpoint, target and session/job admission remains authoritative. Review exact native helper availability, immutable input identities and outcome receipts. No automatic replay or inferred transaction finality.",
-      "form_reference": "SR-F-030935"
+      "form_reference": "SR-F-030935",
+      "notes": "Round-tripped by tools/tests/test_sqlite_capture_descriptors.py (test_native_capture_descriptor_lifecycle_on_original_handle) (dialog draft compiled, native effect observed on the retained connection); listed in LIVE_ELSEWHERE of tools/tests/test_ui_descriptor_operations_sqlite.py."
     },
     {
       "operation_id": "editor_capture_close",
@@ -5147,7 +5199,7 @@
         "category": "maintenance"
       },
       "tier": 2,
-      "status": "draft",
+      "status": "complete",
       "confirmation": "none",
       "fields": [
         {
@@ -5165,7 +5217,8 @@
         }
       ],
       "description": "Typed native SQLite capture/artifact workflow. Owned endpoint, target and session/job admission remains authoritative. Review exact native helper availability, immutable input identities and outcome receipts. No automatic replay or inferred transaction finality.",
-      "form_reference": "SR-F-030936"
+      "form_reference": "SR-F-030936",
+      "notes": "Round-tripped by tools/tests/test_sqlite_capture_descriptors.py (test_native_capture_descriptor_lifecycle_on_original_handle) (dialog draft compiled, native effect observed on the retained connection); listed in LIVE_ELSEWHERE of tools/tests/test_ui_descriptor_operations_sqlite.py."
     },
     {
       "operation_id": "editor_capture_attach",
@@ -5175,7 +5228,7 @@
         "category": "maintenance"
       },
       "tier": 2,
-      "status": "draft",
+      "status": "complete",
       "confirmation": "none",
       "fields": [
         {
@@ -5209,7 +5262,8 @@
         }
       ],
       "description": "Typed native SQLite capture/artifact workflow. Owned endpoint, target and session/job admission remains authoritative. Review exact native helper availability, immutable input identities and outcome receipts. No automatic replay or inferred transaction finality.",
-      "form_reference": "SR-F-030937"
+      "form_reference": "SR-F-030937",
+      "notes": "Round-tripped by tools/tests/test_sqlite_capture_descriptors.py (test_native_capture_descriptor_lifecycle_on_original_handle) (dialog draft compiled, native effect observed on the retained connection); listed in LIVE_ELSEWHERE of tools/tests/test_ui_descriptor_operations_sqlite.py."
     },
     {
       "operation_id": "editor_capture_configure",
@@ -5219,7 +5273,7 @@
         "category": "maintenance"
       },
       "tier": 2,
-      "status": "draft",
+      "status": "complete",
       "confirmation": "none",
       "fields": [
         {
@@ -5272,7 +5326,8 @@
         }
       ],
       "description": "Typed native SQLite capture/artifact workflow. Owned endpoint, target and session/job admission remains authoritative. Review exact native helper availability, immutable input identities and outcome receipts. No automatic replay or inferred transaction finality.",
-      "form_reference": "SR-F-030938"
+      "form_reference": "SR-F-030938",
+      "notes": "Round-tripped by tools/tests/test_sqlite_capture_descriptors.py (test_native_capture_descriptor_lifecycle_on_original_handle) (dialog draft compiled, native effect observed on the retained connection); listed in LIVE_ELSEWHERE of tools/tests/test_ui_descriptor_operations_sqlite.py."
     },
     {
       "operation_id": "editor_capture_object_config",
@@ -5282,7 +5337,7 @@
         "category": "maintenance"
       },
       "tier": 2,
-      "status": "draft",
+      "status": "complete",
       "confirmation": "none",
       "fields": [
         {
@@ -5316,7 +5371,8 @@
         }
       ],
       "description": "Typed native SQLite capture/artifact workflow. Owned endpoint, target and session/job admission remains authoritative. Review exact native helper availability, immutable input identities and outcome receipts. No automatic replay or inferred transaction finality.",
-      "form_reference": "SR-F-030939"
+      "form_reference": "SR-F-030939",
+      "notes": "Round-tripped by tools/tests/test_sqlite_capture_descriptors.py (test_native_capture_descriptor_lifecycle_on_original_handle) (dialog draft compiled, native effect observed on the retained connection); listed in LIVE_ELSEWHERE of tools/tests/test_ui_descriptor_operations_sqlite.py."
     },
     {
       "operation_id": "editor_capture_diff",
@@ -5359,7 +5415,7 @@
         "category": "maintenance"
       },
       "tier": 2,
-      "status": "draft",
+      "status": "complete",
       "confirmation": "none",
       "fields": [
         {
@@ -5400,7 +5456,8 @@
         }
       ],
       "description": "Typed native SQLite capture/artifact workflow. Owned endpoint, target and session/job admission remains authoritative. Review exact native helper availability, immutable input identities and outcome receipts. No automatic replay or inferred transaction finality.",
-      "form_reference": "SR-F-030941"
+      "form_reference": "SR-F-030941",
+      "notes": "Round-tripped by tools/tests/test_sqlite_capture_descriptors.py (test_native_capture_descriptor_lifecycle_on_original_handle) (dialog draft compiled, native effect observed on the retained connection); listed in LIVE_ELSEWHERE of tools/tests/test_ui_descriptor_operations_sqlite.py."
     },
     {
       "operation_id": "editor_export_list",

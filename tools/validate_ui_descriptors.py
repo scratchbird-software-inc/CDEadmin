@@ -340,6 +340,8 @@ def validate_descriptors(strict_pending: bool) -> tuple[list[str], dict]:
             report["operations"] += 1
             if op.get("resource_kind") not in known_kinds:
                 errors.append(f"{engine}/operations.json: {op['operation_id']} targets unknown kind {op.get('resource_kind')!r}")
+            if (op.get("status") == "blocked") != ("blocked" in op):
+                errors.append(f"{engine}/operations.json: {op['operation_id']} must carry a blocked record exactly when its status is blocked")
             if re.search(r"\b(mysql|mariadb|firebird|postgresql|duckdb|sqlite)\b", op.get("title", ""), re.I):
                 errors.append(f"{engine}/operations.json: {op['operation_id']} label names the engine: {op['title']!r}")
             for fid, field in walk_fields(op.get("fields")):

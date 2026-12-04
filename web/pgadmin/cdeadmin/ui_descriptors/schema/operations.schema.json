@@ -78,7 +78,8 @@
             "enum": [
               "pending",
               "draft",
-              "complete"
+              "complete",
+              "blocked"
             ]
           },
           "form_reference": {
@@ -119,6 +120,32 @@
           "description": {
             "type": "string",
             "description": "shown to users at the top of the operation dialog"
+          },
+          "blocked": {
+            "type": "object",
+            "required": [
+              "reason",
+              "requires"
+            ],
+            "additionalProperties": false,
+            "description": "present exactly when status is blocked: the operation cannot be qualified in the standard test environment. Tracked by tools/test_environment_needs.py so the missing environment can be built",
+            "properties": {
+              "reason": {
+                "type": "string",
+                "description": "why the operation cannot be proven here, in plain words"
+              },
+              "requires": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "ids from the environment registry in tools/test_environment_needs.py"
+              },
+              "since": {
+                "type": "string",
+                "description": "date the block was recorded"
+              }
+            }
           }
         }
       }
