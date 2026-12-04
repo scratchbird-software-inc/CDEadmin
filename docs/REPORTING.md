@@ -170,6 +170,23 @@ Owner approved these proposed defaults from `docs/SPEC_GAP_REGISTER.md`:
 * **RP-D18 Sign-off details.** Approvers are **named per template** and can be **added per report**. An approver can **Approve** or **Ask for changes** (with a note, returning the report to DRAFT). **No delegation in 0.4.** Any edit after approval **clears the approvals** and starts the next version at WIP. **Approving a template** needs its own permission, held by administrators by default (`report.template.approve`). (GAP-RP-04)
 * **RP-D19 Versions.** A template and a report each have an **integer version**, raised at each approval. An approved version is **frozen**; editing it starts the next version at WIP. The list shows number, status and date. (GAP-RP-05)
 
+## 11d. Decisions from the gap review, second round, 3 December 2026
+
+Owner approved these proposed defaults from `docs/SPEC_GAP_REGISTER.md` (each as written there):
+
+* **RP-D20 No access to a source** (GAP-RP-03). A block whose source the person cannot see shows "No access to this data" as a visible gap (dotted grey, RP-D9), never hidden, and the send preview lists every such gap.
+* **RP-D21 Header and footer** (GAP-RP-06). Fields: report title, template name and version, generated time, data "as of", page n of m, author name and classification; classification uses the default sensitivity list (Public, Internal, Confidential, Restricted, Personal); a different first page is an option, off by default.
+* **RP-D22 Styles** (GAP-RP-07). The organisation style set is one named style set that is copied between templates and travels in the template file; each format names a sans-serif and a serif family and falls back to the reader's default.
+* **RP-D23 Conditions and repeats** (GAP-RP-08). Conditions are typed: rows exist in a source, a value compares to a constant (equals, not equals, less, greater, contains) and a parameter equals a value, with no free expressions; a repeat groups by one column of a source, one level deep.
+* **RP-D24 Prompted fields** (GAP-RP-09). "Needed to send" is a per-field setting, off by default; guidance text of the standard templates is localised with the interface locales, and a user template's guidance is in the template's own language.
+* **RP-D25 Recipients** (GAP-RP-10). To, Cc and Bcc; subject and body are template text with fields; PDF, DOCX and ODT are attached by default and Markdown and HTML go in the body; a template can hold default recipients; a named group holds addresses and may link Project Manager contacts by reference.
+* **RP-D26 Folder delivery** (GAP-RP-11). The folder is on the machine that runs Robin; files are named "<template>-<date>-v<n>.<ext>" and never overwritten (a number is added); writing needs the send permission and operating-system write access; the delivery is an outward switch that is off by default (F13).
+* **RP-D27 Standard template updates** (GAP-RP-12). A copy shows "newer standard version available" (the notify option of RP-D13) and opens a block-by-block difference where the person picks keep mine, take new or show both, as for regenerate (RP-D10); nothing merges automatically.
+* **RP-D28 Event triggers** (GAP-RP-13). Filters are severity, project, and connection or asset; the "right person" is the incident owner, else the project owner, else the user who set up the trigger; a missed schedule runs once at start-up marked "late"; unreviewed drafts are kept 90 days then listed for the person to delete, never removed automatically.
+* **RP-D29 Preview** (GAP-RP-14). A real-data preview is not logged (only sends are); each template carries a small sample data set marked "sample".
+* **RP-D30 Charts in documents** (GAP-RP-15). A chart block has a width as a share of the page (default full width) with a fixed aspect, a required alternative text, and shows a framed "Chart unavailable: <reason>" with that text when its display cannot be drawn.
+* **RP-D31 A blocked send** (GAP-RP-16). A blocked send can go to the remaining approved recipients only after the person removes the blocked ones in the dialog by an explicit choice; nothing is sent partly without that choice.
+
 ## 12. Acceptance (proposed, Alpha 0.4)
 
 1. A person with the design permission builds a template from blocks without typing code, previews it with real data, and saves it as a project asset.

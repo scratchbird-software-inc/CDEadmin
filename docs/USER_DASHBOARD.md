@@ -136,6 +136,11 @@ Owner approved these proposed defaults from `docs/SPEC_GAP_REGISTER.md`:
 9. **Resting and Minimised** (GAP-UD-01). In **Resting** every tile visible in Open mode is shown and refreshes, nothing is editable, and `locked` applies only to Locked mode. **Minimised** shows status only.
 10. **Tile permissions** (GAP-UD-02). Each tile's `permission` is the **existing view permission of the module it reads**, named in the tile list and in the permission review (`docs/PERMISSION_REGISTER.md`).
 
+## 10c. Decisions from the gap review, second round, 3 December 2026
+
+11. **No tile resizing in 0.4** (GAP-UD-03). No resizing in 0.4: each tile type has a fixed size and the user can only move, hide and remove tiles.
+12. **A tile the user may no longer see** (GAP-UD-04). A tile the user may no longer see is absent on the dashboard and shown in the designer list as "hidden: permission needed", so it returns if the permission does.
+
 ## 11. Phases
 
 1. **Frame:** the dashboard as a mode (Open, Resting, Locked, Minimised), the tile contract, the standard dashboard with Session, Connections, My work, Quick starts, and the designer edit path.

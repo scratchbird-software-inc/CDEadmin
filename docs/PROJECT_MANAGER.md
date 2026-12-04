@@ -216,6 +216,22 @@ Owner approved these proposed defaults from `docs/SPEC_GAP_REGISTER.md`:
 * **PM-D24 Asset status for types other than databases** (GAP-PM-08). Status comes from the **renewal or expiry date** (ok, due soon, expired); version currency shows **"not tracked"**. A cell is never blank.
 * **PM-D25 Incident from an acknowledgement** (with HR-D28 in `docs/HEALTH_REPORTER.md`). The incident is created with the title "<object>: <state>", severity from the state, the current on-call name as assignee, the object's runbook link if one exists, and the acknowledge time as its start.
 
+## 13d. Decisions from the gap review, second round, 3 December 2026
+
+Owner approved these proposed defaults from `docs/SPEC_GAP_REGISTER.md` (each as written there):
+
+* **PM-D26 Release** (GAP-PM-01). A release has a name, version label, planned date, status (planned, released, cancelled), project and notes; the user creates it locally, and it may link by reference to a Data Developer deployment, which supplies the actual date.
+* **PM-D27 Milestone** (GAP-PM-02). A milestone has a name, due date, project and the local work items assigned to it; progress is items done out of items, and a milestone with no items shows "no items", not 0 of 0.
+* **PM-D28 Maintenance window** (GAP-PM-03). A maintenance window has a target (asset, connection or project), start, end, an optional weekly or monthly repeat and a note; alerts that fall inside it are marked "in window" on the attention feed and in Health Reporter downtime, never hidden or deleted.
+* **PM-D29 Work item statuses and saved filters** (GAP-PM-05). Starter statuses are To do, In progress, Blocked and Done, editable by the user; saved filters are stored in `work.fdb` for the user and are not shared in 0.4 (PM-D13).
+* **PM-D30 Linked ticket snapshot** (GAP-PM-06). The snapshot shows key, title, status, assignee, priority, last updated and "as of"; it is marked stale after twice its refresh interval; refresh is on demand and every 15 minutes by default (configurable), read only (PM-D3).
+* **PM-D31 Incident numbers, severity and people** (GAP-PM-10). Numbers run INC-1, INC-2 and so on within the local store; the person chooses the severity, defaulting from the alert state; the four states stay as in 8.1; "a second person" is a name added from the local list (PM-D17), not a second login.
+* **PM-D32 Incident report causes and provenance** (GAP-PM-11). Cause list starts with Software defect, Configuration change, Capacity, Hardware, Network, Dependency failure, Human error and Unknown, and the user can add more; provenance is stored per block part (paragraph, row or field) as a source reference and a generated-at time; regenerate follows RP-D10.
+* **PM-D33 Runbook steps** (GAP-PM-12). In 0.4 a runbook step is text with reference codes only and never runs anything; a linked notebook opens only when the person clicks it; "beside the alert" is the right drawer of the Health Reporter alert and the Analytics alert.
+* **PM-D34 Access review** (GAP-PM-14). The review period is chosen when the review starts (suggested every 90 days); scope is one connection or all, picked by the person; the dated record holds scope, reviewer name, each principal with its mark and private note, and the counts; removal is a prepared native operation from the principals marked Query, never run from the review.
+* **PM-D35 Handover log** (GAP-PM-15). An entry has a time, author name, free text and links to open items; a shift boundary is the rotation handover time (GAP-PM-04); in single-user use "acknowledged" means the person picks the incoming name from the local list and the time is recorded.
+* **PM-D36 Capacity** (GAP-PM-16). Version currency stays a column of the asset grid; the Capacity tab shows "planned, waits for history" until the history store (F3) holds enough data.
+
 ## 14. Implementation plan (proposed)
 
 Each phase is reviewed by the owner before the next.

@@ -86,7 +86,7 @@ The right drawer shows the selected item's properties, history or inspector; on 
 6. Home and every surface work at 1024 pixels wide and scale to smaller windows.
 7. Tests can open any surface from fixture data, and the mockup is the visual reference.
 
-## 8a. Status vocabulary (3 December 2026; the warning glyph is confirmed by the owner, the rest is proposed)
+## 8a. Status vocabulary (confirmed by the owner, 3 December 2026)
 
 Quality rule 5 says colour is never the only signal. This section is the one list of status marks every module uses, so the same state looks and reads the same in the tree, a list, a tile, a report and a notification. A mark is **a glyph and a word, with a colour as a third cue**. The glyph is the same in every language; the word is localised (rule 3); the colour is a theme token.
 
@@ -102,9 +102,9 @@ Quality rule 5 says colour is never the only signal. This section is the one lis
 | Stale | STALE (with "not heard since <time>") | ? (dashed outline) | unknown | A result that should have arrived did not; counts as unknown time (HR-D20) | Health Reporter |
 | Checks off | CHECKS OFF | ? | unknown | Checking is switched off for this object; counts as unknown time (HR-D21) | Health Reporter |
 | Flapping | FLAPPING | ≈ | warn | Changing state too often; counts as a warning in roll-ups (HR decision 12) | Health Reporter |
-| Unreachable | UNREACHABLE | ◇ (provisional; applied in the Health Reporter mockups so it does not clash with ▲) | warn | A parent is down, so this cannot be reached | Health Reporter |
+| Unreachable | UNREACHABLE | ◇ (confirmed) | warn | A parent is down, so this cannot be reached | Health Reporter |
 | In downtime | DOWNTIME | ‖ | neutral | Planned maintenance | Health Reporter |
-| Acknowledged | ACKNOWLEDGED | to be settled (conflict 2) | neutral | A person has taken it | Health Reporter |
+| Acknowledged | ACKNOWLEDGED | ✎ (a speech-bubble or note mark; the shared comment icon where an icon fits, ✎ as the text form) | neutral | A person has taken it | Health Reporter |
 | Idle or not applicable | (the reason in words, for example "not available for SQLite") | ○ | dim | The engine or object does not offer it | Data & Engine Manager, Data Developer |
 | Planned | PLANNED | ○ (dashed) | dim | Not offered yet; shown so people see what is coming | Engine list, notations |
 | Not reported | NOT REPORTED | ○ | dim | The engine does not report this measure | Data & Engine Manager |
@@ -129,8 +129,8 @@ Quality rule 5 says colour is never the only signal. This section is the one lis
 
 ### Conflicts between the approved mockups, to settle
 
-1. **The warning glyph. Settled (owner, 3 December 2026): ▲ for warning everywhere.** The Health Reporter mockups were changed to match (warning ▲); UNREACHABLE moved to ◇ so the two do not clash. Still to confirm: ◇ for unreachable.
-2. **Acknowledged looks like OK.** The Health Reporter screens use ✔ for acknowledged, which is too close to ✓ for OK. Proposed: a distinct glyph (for example ☑ or a speech-bubble mark).
+1. **The warning glyph. Settled (owner, 3 December 2026): ▲ for warning everywhere.** The Health Reporter mockups were changed to match (warning ▲); UNREACHABLE moved to ◇ so the two do not clash. ◇ for unreachable is confirmed.
+2. **Acknowledged looks like OK. Settled (owner, 3 December 2026):** a speech-bubble or note mark, with ✎ as the text form. The Health Reporter mockups use ✎.
 3. **Home and tile dots are colour-only.** The approved Home mockups mark list rows with a coloured dot and the meaning is in the text. Real implementation must add the glyph and word, as in the working screens.
 4. **Run and send states** are listed above from the screens; the full set for ETL runs (QUEUED, RUNNING and so on) is not yet in a specification (gap in `docs/UI_DATA_DEVELOPER_SCREENS.md`).
 

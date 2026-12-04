@@ -279,6 +279,15 @@ Owner approved these proposed defaults from `docs/SPEC_GAP_REGISTER.md`:
 | DM-D17 | **Registration fields** (DM-CONN-01, 05; GAP-DEM-05): name, engine, address (host and port, or a file), credential reference (stored or prompted), environment tag from the fixed set (decision 15), favourite flag, and ordered fallback addresses. An engine descriptor adds only its own extras. |
 | DM-D18 | **Environments page** (DM-ENV-01, from GAP-DD-01): the promotion path is set on one **Environments** page in this module. Default order: Development, Staging, Production; Personal and Analysis sit outside the path. Data Developer shows the path read-only. |
 
+## 11d. Decisions from the gap review, second round, 3 December 2026
+
+Owner approved these proposed defaults from `docs/SPEC_GAP_REGISTER.md` (each as written there):
+
+* **DM-D19 Support dates** (GAP-DEM-02). Keep a small table of vendor support end dates inside the product, maintained by the Robin project and refreshed with each release; a version with no entry shows "unknown" (DM-VER-01), and the Home "support ending" item reads the same table.
+* **DM-D20 Test restore and backup history** (GAP-DEM-03). Record each backup and each restore test as a row (database, when, who, result passed, failed or unknown); define "Test restore" as a restore into a scratch database followed by a comparison of object counts and per-table row counts with the source, passed only when all match; a backup made elsewhere is recorded by a person as "made outside Robin, not verified".
+* **DM-D21 Backup and restore per engine** (GAP-DEM-04). Reword DM-OPS-01 to say PostgreSQL backup and restore are native (decision 11); for DuckDB use a checkpointed database-file copy, for embedded Firebird the native service backup and restore through the client library, and where one is not viable show the limit and the reason (DD-D9 principle).
+* **DM-D22 MariaDB security descriptor** (GAP-DEM-08). Write the MariaDB `security.json` descriptor in the Data & Engine Manager phase of the work order, using the MySQL grid with MariaDB privilege columns (roles, grants, authentication plugin).
+
 ## 12. Implementation plan (proposed)
 
 Each phase is reviewed by the owner before the next starts, as for Analytics.

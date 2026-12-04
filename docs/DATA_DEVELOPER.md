@@ -240,6 +240,17 @@ Owner approved these proposed defaults from `docs/SPEC_GAP_REGISTER.md`:
 * **DD-D20 Replication conflicts** (DD-REP; GAP-DD-06). Robin shows the conflicts **the engine itself reports** (for example PostgreSQL standby conflicts) as a **read-only list with the engine's own message**. Robin resolves none in 0.4, and each engine's row states what it can report.
 * **DD-D21 Environment names and path** (GAP-DD-01). The path is set on the **Environments page of Data & Engine Manager** (`docs/DATA_ENGINE_MANAGER.md` DM-D18) and shown read-only here. The second environment is **Staging**, not "test": **DD-D4 is read as Development, Staging, Production**.
 
+## 13d. Decisions from the gap review, second round, 3 December 2026
+
+Owner approved these proposed defaults from `docs/SPEC_GAP_REGISTER.md` (each as written there):
+
+* **DD-D22 Retention** (GAP-DD-04). Keep snapshots 30 days and deploy receipts 1 year, each configurable, as the send-log retention of Reporting.
+* **DD-D23 Limits table rows** (GAP-DD-05). Add one row each to the limits table for the applied-migration record and for replication conflict handling, filled per engine in phase 1.
+* **DD-D24 Change capture sinks** (GAP-DD-07). A sink is chosen from the supported endpoints (the six databases and files, DD-D7); its credentials are held by reference in the encrypted store; the schema-change prompt offers Add, Ignore and Stop, with Stop the default.
+* **DD-D25 ETL run states** (GAP-DD-08). States are queued, running, done, failed and unknown (unknown is never retried, DD-D17); the maximum rows per run and the alert levels are fixed in phase 1 from measurement.
+* **DD-D26 Masking and foreign keys** (GAP-DD-09). Hash and shuffle are deterministic with one seed per job, so the same source value maps to the same output in every table and foreign keys stay consistent; the screen's "Joins kept" states it.
+* **DD-D27 Git conflicts** (GAP-DD-10). After a pull with conflicts, show a list of conflicted files with both versions side by side and the actions Keep mine, Take theirs and Edit; nothing is committed until every conflict is resolved.
+
 ## 14. Implementation plan (proposed)
 
 The scope is large: seven areas, and the front-end modules have no engine adapters yet. Each phase is reviewed by the owner before the next.

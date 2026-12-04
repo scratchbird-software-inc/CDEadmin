@@ -209,6 +209,22 @@ Owner answers on the working screens (`docs/UI_DESIGN_PLANNING_SCREENS.md`):
 | DP-DOC-P1 | A document links to a diagram, model, landscape or dictionary entry with a **link written in the text** (the mockup uses `[[landscape:name]]`); a broken link is shown as broken, not hidden | Syntax is a proposal |
 | DP-LAND-P1 | The drift overlay offers **Ignore** (do not show this difference again) and **Keep as planned** (drawn on purpose, not yet real) beside add and delete, each needing a person's confirmation (DP-LAND-04) | |
 
+## 9c. Decisions from the gap review, second round, 3 December 2026
+
+Owner approved these proposed defaults from `docs/SPEC_GAP_REGISTER.md` (each as written there):
+
+* **DP-D17 Compare model** (GAP-DP-01). Compare shows per difference a Carry state (yes, no or skip), a Direction (model to files, files to model, model to database) and an Effect in words; "skip" keeps it for later; an object in the files that the database lacks is a "files only" row.
+* **DP-D18 Destructive-change check** (GAP-DP-02). The affected-row count comes from a read-only count query the person starts with "Check now"; it shows "not checked yet" until run, and a destructive step keeps its warning either way.
+* **DP-D19 Rack device** (GAP-DP-03). A rack device has a U position, height in U, power feed link and spare capacity; the host asset in Project Manager owns name, model and serial, and the diagram owns only position and size.
+* **DP-D20 Drift actions** (GAP-DP-04). Confirm DP-LAND-P1: Ignore and Keep as planned beside add and delete, each needing a person's confirmation.
+* **DP-D21 Landscape link status** (GAP-DP-05). A link shows replication lag and last backup result from the replication and backup records, drawn as shape plus word (DP-D14) with an "as of" time.
+* **DP-D22 Mind map offline** (GAP-DP-07). When the tracker is offline the branch shows the last known status as "unknown, as of <time>"; the branch types ticket, table, diagram, document and cube are accepted as the list.
+* **DP-D23 Document links** (GAP-DP-08). Confirm the DP-DOC-P1 proposal of a `[[kind:name]]` link written in the text; a broken link shows a broken-link marker and the word "broken".
+* **DP-D24 Describe once and sensitivity** (GAP-DP-09). Where columns already hold different descriptions the suggestion shows both and the person picks; sensitivity labels live in the model per column, and are written as native comments only where the engine has them (decision 4).
+* **DP-D25 Cube screen model** (GAP-DP-10). Add a screen model to CUBES.md for hierarchies, KPI bands (the fixed set of decision 5), the perspective editor, translations and the allocation rule (a choice of the three options of decision 6), and draw them in the next mockup round.
+* **DP-D26 Cube accept permission** (GAP-DP-11). One permission to accept a cube, held by administrators by default, with the authenticator left to the security setup as CUBES.md says is "flexible"; the DP-D13 gate (database changes reviewed first) applies in addition.
+* **DP-D27 Model levels** (GAP-DP-12). Adopt the level switch (one level at a time) as the fix for the unreadable stacked view; a side-by-side level comparison can follow later.
+
 ## 10. Implementation plan (proposed)
 
 Each phase is reviewed by the owner before the next. A phase that depends on a DDN behaviour still to be confirmed (section 6) starts when it is.

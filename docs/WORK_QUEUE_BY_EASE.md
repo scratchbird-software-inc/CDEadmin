@@ -19,7 +19,13 @@
 | 3 (**done**: `docs/PERMISSION_REGISTER.md`) | **Permission register (F11).** Every new permission named across the specifications, with a proposed name, who holds it by default and what it guards | One table | A review of the default roles |
 | 4 (**done**: `docs/VERIFY_CHECKLIST.md`) | **"Verify" checklist (Wave 0).** Every row marked verify, with how to check it (a query, a test, a file to read) | One checklist | Nothing to start |
 | 5 (**done**: `docs/UI_PATTERNS.md section 8a`) | **Status vocabulary.** The one list of status words and glyphs (UP, DOWN, UNREACHABLE, OK, WARNING, CRITICAL, UNKNOWN, STALE, FLAPPING, downtime, acknowledged, not checked, not reported) used by every module | A section in `docs/UI_PATTERNS.md` | Confirmation of the wording |
-| 6 (**in progress**: blocking gaps answered 3 December 2026, see `docs/SPEC_GAP_REGISTER.md`) | **Small definitions with obvious defaults,** asked in batches of four as in the screen reviews: Project Manager (release, milestone, maintenance window, on-call rotation, starter statuses), Health Reporter ("unhandled", command permissions), Reporting (sign-off details, recipient fields), Data Developer (snapshot per engine, retention), Data & Engine Manager (registration fields per engine) | Specification rows | Your answers |
+| 6 (**done** 3 December 2026: 83 of 84 gaps answered, see `docs/SPEC_GAP_REGISTER.md`) | **Small definitions with obvious defaults,** asked in batches of four as in the screen reviews: Project Manager (release, milestone, maintenance window, on-call rotation, starter statuses), Health Reporter ("unhandled", command permissions), Reporting (sign-off details, recipient fields), Data Developer (snapshot per engine, retention), Data & Engine Manager (registration fields per engine) | Specification rows | Your answers |
+
+## Follow-ups created by the gap answers (design, no code)
+
+* Draw the **contact groups** screen (HR-NAG-CFG-06, HR-D34), the one parity row without a screen.
+* Add a **screen model for cubes** (hierarchies, KPI bands, perspectives, translations, allocation rule) to `docs/CUBES.md` and draw it in a later mockup round (DP-D25).
+* The **whiteboard pen and sticky note** wait on the DDN team (GAP-DP-06, the one gap left open).
 
 ## Tier 2: small, self-contained code with tests
 

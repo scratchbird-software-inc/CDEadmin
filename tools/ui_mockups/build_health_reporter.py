@@ -63,7 +63,7 @@ M = Module('health_reporter', 'Health Reporter', menus=MENUS, dock=4, instance='
 # ---------- small helpers ----------------------------------------------------------------------------------------
 STATE = {'OK': ('ok', '✓'), 'UP': ('ok', '✓'), 'WARNING': ('warn', '▲'), 'CRITICAL': ('bad', '✕'), 'DOWN': ('bad', '✕'),
          'UNKNOWN': ('unk', '?'), 'UNREACHABLE': ('warn', '◇'), 'NOT CHECKED': ('unk', '…'), 'FLAPPING': ('warn', '≈'),
-         'DOWNTIME': ('dt', '‖'), 'ACKNOWLEDGED': ('dt', '✔')}
+         'DOWNTIME': ('dt', '‖'), 'ACKNOWLEDGED': ('dt', '✎')}
 
 
 def S(name, label=None):

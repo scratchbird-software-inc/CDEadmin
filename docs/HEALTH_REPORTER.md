@@ -451,6 +451,19 @@ Owner approved these proposed defaults from `docs/SPEC_GAP_REGISTER.md`:
 * **HR-D28 Acknowledge to incident** (GAP-HR-04; with PM-D25). The incident is created with the title "<object>: <state>", severity from the state (CRITICAL or DOWN high, WARNING medium), the current on-call name as assignee, the object's runbook link if one exists, and the acknowledge time as its start.
 * **HR-D29 Main configuration options** (HR-NAG-CFG-14, HR-NAG-IMP-01; GAP-HR-10, GAP-HR-17). Every valid `nagios.cfg` option that Robin does not map to an Engine settings field is **kept as a carried setting**: stored unchanged, shown read-only in Engine settings, and written back on export, so a round trip loses nothing. Each option's disposition (Mapped, Kept, Skipped, Obsolete) is listed in section 5.11.
 
+## 11e. Decisions from the gap review, second round, 3 December 2026
+
+Owner approved these proposed defaults from `docs/SPEC_GAP_REGISTER.md` (each as written there):
+
+* **HR-D30 Per-object switches** (GAP-HR-06). Per-object switches are state, not configuration: stored in the state store, kept over a restart as Nagios retains them, left out of the Nagios export, no switch-back time in 0.4; "Differs from global" lists the objects whose switch differs.
+* **HR-D31 Report options** (GAP-HR-07). Start with the chips of decision 15 (period, downtime handling, hard states only) plus Nagios's assumed initial state and assumed state during program downtime (both defaulting to unspecified and "yes"), and top 25 for summaries; add the other Nagios options (histogram statistics and breakdown, trends zoom) as each report is built.
+* **HR-D32 Time periods** (GAP-HR-08). The editor holds weekly ranges per day, date exceptions, excluded periods and a time zone (default the Robin user's); daylight saving follows the zone rules.
+* **HR-D33 Contact channels** (GAP-HR-09). Each contact has channels (tray, e-mail, command), each with its own period, states and notification options as in Nagios; the command channel works only when command execution is on (HR-D9).
+* **HR-D34 Contact groups screen** (GAP-HR-11). Draw the one row without a screen (contact groups, CFG-06) next to the contacts screen; the rest are covered.
+* **HR-D35 Group views** (GAP-HR-13). Service groups appear in the grid as one row per group listing its member services with their states, as the Nagios group grid does.
+* **HR-D36 Dependencies** (GAP-HR-14). Use the Nagios meanings in plain words: execution and notification failure criteria are each a set of states, inheritance through a chain is off by default (as `inherits_parent`), and the dependency period is optional.
+* **HR-D37 Export** (GAP-HR-22). Export writes one file per object type in Nagios definition syntax; Robin-only fields are left out and the preview lists them as "not exported"; built-in database services are omitted (HR-D22); `_PLACE` carries containment as proposed in HR-D22.
+
 ## 12. Acceptance (proposed)
 
 1. **Import and round trip.** A set of real Nagios configurations (small, medium and one with templates, dependencies and escalations) imports with a report of anything changed, and exports to files Nagios Core accepts that behave the same.
