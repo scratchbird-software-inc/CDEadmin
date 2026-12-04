@@ -384,3 +384,132 @@ def test_pg_amcheck_connection_failures_read_like_the_originals(amcheck_server):
                       ['-h', '127.0.0.1', '-p', str(amcheck_server.port), '-U', 'nosuchrole', 'postgres']):
         vendor, native = both('pg_amcheck', *arguments)
         assert vendor == native and vendor[0] == 1, arguments
+
+
+# -- pg_resetwal: the native port only previews ---------------------------------------------------------------
+@pytest.fixture(scope='module')
+def reset_clusters(tmp_path_factory):
+    """A clean cluster and the damaged or unusual variants a WAL reset has to describe or refuse."""
+    root = tmp_path_factory.mktemp('native-resetwal')
+    base = root / 'base'
+    subprocess.run([str(Path(BIN) / 'initdb'), '-D', str(base), '--auth=trust', '--no-locale', '--encoding=UTF8'],
+                   check=True, capture_output=True, timeout=120)
+    variants = {'base': base}
+
+    def copy(name):
+        target = root / name
+        shutil.copytree(base, target)
+        variants[name] = target
+        return target
+    crc = copy('crc')
+    data = bytearray((crc / 'global/pg_control').read_bytes())
+    data[100] ^= 0xFF
+    (crc / 'global/pg_control').write_bytes(data)
+    (copy('nocontrol') / 'global/pg_control').unlink()
+    (copy('pid') / 'postmaster.pid').write_text('1234\n')
+    (copy('badver') / 'PG_VERSION').write_text('17\n')
+    (copy('shortctl') / 'global/pg_control').write_bytes((base / 'global/pg_control').read_bytes()[:100])
+    # an unclean shutdown: a server killed hard
+    psycopg = pytest.importorskip('psycopg')
+    unclean = copy('unclean')
+    port = free_port()
+    with open(unclean / 'postgresql.conf', 'a') as conf:
+        conf.write("fsync = off\nlisten_addresses = '127.0.0.1'\nport = %d\nunix_socket_directories = '%s'\n" % (port, root))
+    subprocess.run([str(Path(BIN) / 'pg_ctl'), '-D', str(unclean), '-l', str(root / 'u.log'), '-w', 'start'],
+                   check=True, capture_output=True, timeout=60)
+    user = os.environ.get('USER') or subprocess.run(['whoami'], capture_output=True, text=True).stdout.strip()
+    with psycopg.connect(host='127.0.0.1', port=port, dbname='postgres', user=user, autocommit=True) as c:
+        c.execute('CREATE TABLE z AS SELECT generate_series(1, 100000) g')
+        c.execute('CHECKPOINT')
+        c.execute('INSERT INTO z SELECT generate_series(1, 50000)')
+    pid = int((unclean / 'postmaster.pid').read_text().splitlines()[0])
+    os.kill(pid, 9)
+    time.sleep(1)
+    (unclean / 'postmaster.pid').unlink()
+    walseg = copy('walseg')
+    (walseg / 'pg_wal/000000010000000000000050').touch()
+    (walseg / 'pg_wal/000000010000000000000051.partial').touch()
+    return variants
+
+
+def tree_state(root):
+    """Every file's path, size and content hash: a dry run must leave all of it alone."""
+    import hashlib
+    return {str(p.relative_to(root)): hashlib.sha256(p.read_bytes()).hexdigest()
+            for p in sorted(root.rglob('*')) if p.is_file() and p.name != 'postmaster.pid'}
+
+
+RESETWAL_CASES = [
+    'base|-n DIR', 'base|--dry-run DIR', 'base|-n -D DIR', 'base|-n --pgdata=DIR', 'base|-n -x 5000 DIR',
+    'base|-n -e 3 DIR', 'base|-n -u 700 DIR', 'base|-n -o 99999 DIR', 'base|-n -m 100,50 DIR', 'base|-n -m 100,0 DIR',
+    'base|-n -O 777 DIR', 'base|-n -c 10,20 DIR', 'base|-n -c 0,0 DIR', 'base|-n -l 000000020000000000000099 DIR',
+    'base|-n -l 000000010000000000000003 DIR', 'base|-n --wal-segsize=64 DIR', 'base|-n --char-signedness=unsigned DIR',
+    'base|-n --char-signedness=signed DIR', 'base|-n -x 0x1f4 -o 010 DIR',
+    'base|-n -x 5000 -o 20000 -m 9,3 -O 5 -e 2 -u 10 -c 5,6 -l 000000010000000000000010 --wal-segsize=32 '
+    '--char-signedness=unsigned DIR',
+    'base|-n -f DIR', 'base|-n -x 1 DIR', 'base|-n -x 2 DIR', 'base|-n -x abc DIR', 'base|-n -e -1 DIR',
+    'base|-n -u 1 DIR', 'base|-n -c 1,5 DIR', 'base|-n -c 5 DIR', 'base|-n -o 0 DIR', 'base|-n -m 5 DIR',
+    'base|-n -m 0,0 DIR', 'base|-n -m 5,0 DIR', 'base|-n -O -1 DIR', 'base|-n -O 4294967296 DIR',
+    'base|-n -l 000000010000000000000G DIR', 'base|-n -l 0000000100000000000000010 DIR', 'base|-n --wal-segsize=3 DIR',
+    'base|-n --wal-segsize=2048 DIR', 'base|-n --wal-segsize=x DIR', 'base|-n --char-signedness=maybe DIR', 'base|-n',
+    'base|-n DIR extra', 'base|-n /nonexistent', 'base|', 'base|--bogus DIR', 'base|-x DIR',
+    'crc|-n DIR', 'crc|-n -f DIR', 'nocontrol|-n DIR', 'shortctl|-n DIR', 'shortctl|-n -f DIR', 'pid|-n DIR',
+    'badver|-n DIR', 'unclean|-n DIR', 'unclean|DIR', 'unclean|-f -n DIR', 'walseg|-n DIR',
+    'walseg|-n -l 000000010000000000000099 DIR']
+
+
+def test_pg_resetwal_dry_run_matches_the_original_and_changes_nothing(reset_clusters, tmp_path):
+    import shlex
+    different = []
+    for case in RESETWAL_CASES:
+        variant, arguments = case.split('|', 1)
+        results = []
+        for native in (False, True):
+            work = tmp_path / ('n' if native else 'v')
+            shutil.rmtree(work, ignore_errors=True)
+            shutil.copytree(reset_clusters[variant], work)
+            before = tree_state(work)
+            code, out, err = run('pg_resetwal', *[a.replace('DIR', str(work)) for a in shlex.split(arguments)],
+                                 native=native)
+            if variant in ('nocontrol', 'shortctl'):          # a guessed system identifier comes from the clock
+                out = re.sub(r'(Database system identifier: +)\d+', r'\1ID', out)
+            clean = lambda text: (text.replace(str(work), 'D').replace(str(Path(BIN) / 'pg_resetwal'), 'pg_resetwal')
+                                  .replace(launcher('pg_resetwal'), 'pg_resetwal'))
+            if native:
+                assert tree_state(work) == before, ('the native port must never write', case)
+            results.append((code, clean(out), clean(err)))
+        if results[0] != results[1]:
+            different.append((case, results))
+    assert not different, different[:2]
+
+
+def test_native_pg_resetwal_refuses_a_real_reset_and_leaves_the_cluster_alone(reset_clusters, tmp_path):
+    for variant, arguments in (('base', []), ('unclean', ['-f']), ('base', ['-f'])):
+        work = tmp_path / ('r-' + variant + ''.join(arguments))
+        shutil.copytree(reset_clusters[variant], work)
+        before = tree_state(work)
+        code, out, err = run('pg_resetwal', *arguments, work, native=True)
+        assert code == 1 and 'only previews a reset' in err and 'vendor pg_resetwal' in err, (variant, arguments, err)
+        assert tree_state(work) == before
+    # the vendor tool, by contrast, really resets a clean cluster
+    work = tmp_path / 'vendor-reset'
+    shutil.copytree(reset_clusters['base'], work)
+    before = tree_state(work)
+    assert run('pg_resetwal', work)[0] == 0
+    assert tree_state(work) != before
+
+
+def test_a_real_wal_reset_is_bound_to_the_vendor_tool_and_a_preview_to_the_native_one(tmp_path):
+    from pgadmin.cdeadmin.providers.postgresql.continuity import ContinuityError
+    from pgadmin.cdeadmin.providers.postgresql.host_tools import HostTools, OPERATIONS
+    from pgadmin.cdeadmin.providers.postgresql.native_tools import resolve_paths
+    paths = resolve_paths(OPERATIONS.values(), BIN, 'native')
+    vendor = resolve_paths(OPERATIONS.values(), BIN, 'vendor')
+    tools = HostTools(paths, vendor)
+    assert tools.paths['pg_resetwal'] == launcher('pg_resetwal')
+    assert tools.bind('host_pg_resetwal', {'dry_run': True}) is tools
+    assert tools.bind('host_pg_controldata', {}) is tools
+    bound = tools.bind('host_pg_resetwal', {'dry_run': False})
+    assert bound.paths['pg_resetwal'] == vendor['pg_resetwal'] and bound.paths['pg_controldata'] == paths['pg_controldata']
+    with pytest.raises(ContinuityError, match='needs the vendor pg_resetwal'):
+        HostTools(paths).bind('host_pg_resetwal', {'dry_run': False})

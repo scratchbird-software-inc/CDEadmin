@@ -63,7 +63,8 @@ def action(service, server, request, *, host_authorized=False):
     paths = resolve_paths(OPERATIONS.values(), directory,
                           current_app.config.get('CDEADMIN_POSTGRESQL_HOST_TOOLS') or 'native')
     paths = {name: value for name, value in paths.items() if value}
-    tools = HostTools(paths)
+    vendor_paths = resolve_paths(OPERATIONS.values(), directory, 'vendor') if directory else {}
+    tools = HostTools(paths, vendor_paths)
     workspace = jobs.prepare_scope(owner, endpoint)
     if stage == 'catalog':
         grant, grant_sha = grants(manifest, endpoint)
@@ -87,7 +88,8 @@ def action(service, server, request, *, host_authorized=False):
         if record['state'] != 'reviewed':
             return jobs.start({key: value for key, value in request.items() if key != 'stage'}, owner, endpoint, {}, None)
         operation, selected = record['options']['operation'], record['options']['draft']
-    config = {'manifest': manifest, 'paths': paths, 'root': str(jobs.root)}
+    tools = tools.bind(operation, selected)      # a real WAL reset runs the vendor tool; everything else is unchanged
+    config = {'manifest': manifest, 'paths': tools.paths, 'root': str(jobs.root)}
     def refresh():
         current_grant, current_sha = grants(manifest, endpoint)
         program = tools.identify(OPERATIONS[operation], workspace)

@@ -6,7 +6,7 @@
 
 An operation is `blocked` when it cannot be proven in the standard test environment. It is not dropped and it is not complete: the record below says what is missing, so that environment can be built and the operation then moved to `complete` with a real round trip (data & engine manager DM-EDIT-05).
 
-**14 blocked operation(s).**
+**15 blocked operation(s).**
 
 ## SQLite built with SQLITE_DEBUG (`sqlite-debug-build`)
 
@@ -39,6 +39,7 @@ Operations that start, stop, bootstrap or convert servers run PostgreSQL's own `
 | --- | --- | --- |
 | postgresql | `host_initdb` | Needs the vendor tool (it cannot be ported without a built server), supplied by the operator's PostgreSQL install through the optional host-binary path. Proven live against the PostgreSQL 17 and 18 installs on the development host, but there is no portable test environment for it yet. |
 | postgresql | `host_pg_createsubscriber` | Needs the vendor tool (it cannot be ported without a built server), supplied by the operator's PostgreSQL install through the optional host-binary path. Proven live against the PostgreSQL 17 and 18 installs on the development host, but there is no portable test environment for it yet. |
+| postgresql | `host_pg_resetwal` | The dry run (the default) runs a native Python port of pg_resetwal that never writes and matches the C program on 57 option and damage cases; the destructive reset itself stays on the vendor tool through the optional host-binary path (the native port refuses to write), proven live only against the PostgreSQL install on the development host. |
 | postgresql | `host_pg_rewind` | Needs the vendor tool (it cannot be ported without a built server), supplied by the operator's PostgreSQL install through the optional host-binary path. Proven live against the PostgreSQL 17 and 18 installs on the development host, but there is no portable test environment for it yet. |
 | postgresql | `host_pg_upgrade` | Needs the vendor tool (it cannot be ported without a built server), supplied by the operator's PostgreSQL install through the optional host-binary path. Proven live against the PostgreSQL 17 and 18 installs on the development host, but there is no portable test environment for it yet. |
 

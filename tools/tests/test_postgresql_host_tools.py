@@ -34,7 +34,8 @@ def native(tmp_path, request):
     filename = tmp_path / 'grants.json'
     filename.write_text(json.dumps(dict(format='scratchrobin.postgresql.host-tools@1', grants=[dict(endpoint_id=endpoint, clusters=[dict(id='owned', path=str(path))], summary_files=[])])))
     from pgadmin.cdeadmin.providers.postgresql.native_tools import resolve_paths
-    tools = HostTools(resolve_paths(OPERATIONS.values(), BIN, request.param))
+    tools = HostTools(resolve_paths(OPERATIONS.values(), BIN, request.param),
+                      resolve_paths(OPERATIONS.values(), BIN, 'vendor'))
     jobs = PostgreSQLHostToolJobs(tmp_path / 'receipts.json', tmp_path / 'jobs')
     n = SimpleNamespace(path=path, endpoint=endpoint, manifest=filename, tools=tools, jobs=jobs, workspace=jobs.prepare_scope(1, endpoint))
     try:

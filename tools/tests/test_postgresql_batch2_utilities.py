@@ -97,7 +97,8 @@ def host_env(tmp_path, request):
         encoding='utf-8',
     )
     from pgadmin.cdeadmin.providers.postgresql.native_tools import resolve_paths
-    tools = HostTools(resolve_paths(OPERATIONS.values(), PG18_BIN, request.param))
+    tools = HostTools(resolve_paths(OPERATIONS.values(), PG18_BIN, request.param),
+                      resolve_paths(OPERATIONS.values(), PG18_BIN, 'vendor'))
     jobs = PostgreSQLHostToolJobs(tmp_path / 'receipts.json', tmp_path / 'jobs')
     ws = jobs.prepare_scope(1, endpoint)
     env = SimpleNamespace(
@@ -118,17 +119,18 @@ def host_env(tmp_path, request):
 
 def _run_job(env, operation: str, **draft):
     selected = options(operation, draft)
+    tools = env.tools.bind(operation, selected)      # a real WAL reset runs the vendor tool
 
     def refresh():
         grant, sha = grants(str(env.manifest), env.endpoint)
-        program = env.tools.identify(OPERATIONS[operation], env.workspace)
-        source = env.tools.observe(operation, selected, grant, env.workspace)
+        program = tools.identify(OPERATIONS[operation], env.workspace)
+        source = tools.observe(operation, selected, grant, env.workspace)
         return source, program, digest({'manifest_sha256': sha})
 
     source, program, cfg = refresh()
     rec = env.jobs.review(1, env.endpoint, {'operation': operation, 'draft': selected}, {'identity': source, 'state': {}}, cfg, program)
     req = {'job_id': rec['job_id'], 'review_digest': rec['review_digest'], 'confirmed': True}
-    env.jobs.start(req, 1, env.endpoint, {'source': source, 'program': program, 'configuration': cfg}, HostToolTransport(env.jobs, env.tools, refresh))
+    env.jobs.start(req, 1, env.endpoint, {'source': source, 'program': program, 'configuration': cfg}, HostToolTransport(env.jobs, tools, refresh))
     deadline = time.monotonic() + 90
     while True:
         cur = env.jobs.get(rec['job_id'], 1, env.endpoint)

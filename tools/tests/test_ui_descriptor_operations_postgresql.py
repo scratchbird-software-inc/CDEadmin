@@ -129,9 +129,12 @@ def test_destructive_operations_confirm_and_complete_ones_are_tested():
         if operation['operation_id'] in HOST_TOOLS:
             # A host utility is complete only when it runs from our native port (no vendor tool needed) and is held
             # to the C program; otherwise it stays draft or is blocked on the environment that would qualify it.
-            from pgadmin.cdeadmin.providers.postgresql.native_tools import NATIVE_TOOLS
+            from pgadmin.cdeadmin.providers.postgresql.native_tools import NATIVE_TOOLS, PREVIEW_ONLY
             ported = HOST_TOOLS[operation['operation_id']] in NATIVE_TOOLS
-            if ported:
+            if HOST_TOOLS[operation['operation_id']] in PREVIEW_ONLY:
+                # Only the preview is native: the operation as a whole still needs the vendor tool.
+                assert operation['status'] in {'draft', 'blocked'}, key
+            elif ported:
                 assert operation['status'] == 'complete' and key in LIVE_ELSEWHERE, key
                 assert Path(__file__).with_name('test_postgresql_native_tools.py').is_file()
             else:

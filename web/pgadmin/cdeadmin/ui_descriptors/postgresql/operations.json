@@ -4507,7 +4507,7 @@
         "category": "maintenance"
       },
       "tier": 3,
-      "status": "draft",
+      "status": "blocked",
       "confirmation": "none",
       "fields": [
         {
@@ -4580,9 +4580,16 @@
         }
       ],
       "description": "Guarded offline pg_resetwal with dry-run default, stopped-cluster enforcement, and pre/post pg_controldata read-back.",
-      "notes": "Task transport: POST the owned server workspace with action=postgresql_host_tools and request={stage: review, operation_id: this ID, draft: typed fields}. Use describe/catalog for fixed stage and installed native capability contracts; start/status/cancel/reconcile/list use retained job identity. This is not a generic visual-admin SQL operation. Native host administration is independent of remote server authentication.",
+      "notes": "Task transport: POST the owned server workspace with action=postgresql_host_tools and request={stage: review, operation_id: this ID, draft: typed fields}. Use describe/catalog for fixed stage and installed native capability contracts; start/status/cancel/reconcile/list use retained job identity. This is not a generic visual-admin SQL operation. Native host administration is independent of remote server authentication. Native dry run: tools/tests/test_postgresql_native_tools.py (matches the vendor tool and leaves the cluster untouched); the real reset is bound to the vendor binary by HostTools.bind and exercised by tools/tests/test_postgresql_batch2_utilities.py.",
       "form_reference": "SR-F-030531",
-      "produces_log": true
+      "produces_log": true,
+      "blocked": {
+        "reason": "The dry run (the default) runs a native Python port of pg_resetwal that never writes and matches the C program on 57 option and damage cases; the destructive reset itself stays on the vendor tool through the optional host-binary path (the native port refuses to write), proven live only against the PostgreSQL install on the development host.",
+        "requires": [
+          "postgresql-server-install-tools"
+        ],
+        "since": "2026-12-04"
+      }
     },
     {
       "operation_id": "host_pg_rewind",

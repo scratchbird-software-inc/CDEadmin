@@ -185,9 +185,24 @@ def options(operation, draft):
 
 
 class HostTools:
-    def __init__(self, paths):
-        self.paths = dict(paths)
+    def __init__(self, paths, vendor_paths=None):
+        self.paths = {name: value for name, value in dict(paths).items() if value}
+        self.vendor_paths = {name: value for name, value in dict(vendor_paths or {}).items() if value}
         self.runner = ProviderToolRunner(self.paths)
+
+    def bind(self, operation, selected):
+        """The tools to use for one reviewed request.
+
+        ``pg_resetwal`` has a native port that only previews (it never writes). A request that would really reset the
+        write-ahead log is bound to the vendor binary, or refused when none is configured; nothing else changes."""
+        if operation == 'host_pg_resetwal' and not selected.get('dry_run', True):
+            vendor = self.vendor_paths.get('pg_resetwal')
+            if not vendor or not os.path.isfile(vendor):
+                raise ContinuityError(
+                    'Resetting the write-ahead log needs the vendor pg_resetwal: the native one only previews. '
+                    'Configure the vendor binary directory (CDEADMIN_POSTGRESQL_HOST_BINARY_PATH) or run a dry run')
+            return HostTools({**self.paths, 'pg_resetwal': vendor}, self.vendor_paths)
+        return self
 
     def invoke(self, name, workspace, arguments, timeout=60, cancel=None, progress=None, durable=False):
         grant = ProviderToolGrant(name, str(workspace), '127.0.0.1', 5432,

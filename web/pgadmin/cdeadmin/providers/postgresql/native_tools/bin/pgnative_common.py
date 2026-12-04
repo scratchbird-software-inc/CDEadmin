@@ -2,7 +2,7 @@
 #
 # These utilities are Python ports of PostgreSQL 18.3 client programs
 # (src/bin/pg_controldata, pg_test_timing, pg_test_fsync, pg_archivecleanup,
-# pg_walsummary, pg_checksums and pg_amcheck). They are standard-library only so that the
+# pg_walsummary, pg_checksums, pg_amcheck and the dry-run part of pg_resetwal). They are standard-library only so that the
 # sandboxed host-tool runner can start them with a scrubbed environment, and they
 # keep the originals' command lines, output formats and exit codes so the same
 # host-tool pipeline and tests accept either.

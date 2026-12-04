@@ -1,0 +1,477 @@
+#!/usr/bin/env python3
+# pg_resetwal: show what resetting a cluster's write-ahead log would do. DRY RUN ONLY.
+# Python port of the read-only paths of PostgreSQL 18.3 src/bin/pg_resetwal/pg_resetwal.c: argument checks, reading
+# (or guessing) pg_control, finding the end of the WAL, and printing the current and the new values.
+# Portions Copyright (c) 1996-2026, PostgreSQL Global Development Group
+# Portions Copyright (c) 1994, The Regents of the University of California
+# (PostgreSQL Licence; see pgnative_common.py.)
+#
+# This port never writes. Where the C program would rewrite pg_control and the WAL it prints the same refusals it
+# would print (unclean shutdown, guessed values) and otherwise stops and says the vendor pg_resetwal is needed. The
+# rewrite is destructive and high consequence, so it stays with the vendor tool.
+import ctypes
+import locale
+import os
+import sys
+import time
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import pgnative_common as common  # noqa: E402
+
+PG_MAJORVERSION = '18'
+CATALOG_VERSION_NO = 202506291
+FIRST_NORMAL_XID = 3
+FIRST_MULTIXACT_ID = 1
+FIRST_GENBKI_OBJECT_ID = 10000
+FIRST_NORMAL_UNLOGGED_LSN = 1000
+SIZE_OF_XLOG_LONG_PHD = 40
+DEFAULT_XLOG_SEG_SIZE = 16 * 1024 * 1024
+MAX_MULTIXACT_OFFSET = 0xFFFFFFFF
+U32 = 0xFFFFFFFF
+U64 = 0xFFFFFFFFFFFFFFFF
+DB_SHUTDOWNED = 1
+LONG = ['commit-timestamp-ids=', 'pgdata=', 'epoch=', 'force', 'next-wal-file=', 'multixact-ids=', 'dry-run',
+        'next-oid=', 'multixact-offset=', 'oldest-transaction-id=', 'next-transaction-id=', 'wal-segsize=',
+        'char-signedness=']
+
+
+class Stop(Exception):
+    def __init__(self, code):
+        Exception.__init__(self)
+        self.code = code
+
+
+def fatal(name, message):
+    common.log_error(name, message)
+    raise Stop(1)
+
+
+def usage(name):
+    print('%s resets the PostgreSQL write-ahead log.\n' % name)
+    print('Usage:')
+    print('  %s [OPTION]... DATADIR' % name)
+    print('\nOptions:')
+    print(' [-D, --pgdata=]DATADIR  data directory')
+    print('  -f, --force            force update to be done even after unclean shutdown or\n'
+          '                         if pg_control values had to be guessed')
+    print('  -n, --dry-run          no update, just show what would be done')
+    print('  -V, --version          output version information, then exit')
+    print('  -?, --help             show this help, then exit')
+    print('\nOptions to override control file values:')
+    print('  -c, --commit-timestamp-ids=XID,XID\n'
+          '                                   set oldest and newest transactions bearing\n'
+          '                                   commit timestamp (zero means no change)')
+    print('  -e, --epoch=XIDEPOCH             set next transaction ID epoch')
+    print('  -l, --next-wal-file=WALFILE      set minimum starting location for new WAL')
+    print('  -m, --multixact-ids=MXID,MXID    set next and oldest multitransaction ID')
+    print('  -o, --next-oid=OID               set next OID')
+    print('  -O, --multixact-offset=OFFSET    set next multitransaction offset')
+    print('  -u, --oldest-transaction-id=XID  set oldest transaction ID')
+    print('  -x, --next-transaction-id=XID    set next transaction ID')
+    print('      --char-signedness=OPTION     set char signedness to "signed" or "unsigned"')
+    print('      --wal-segsize=SIZE           size of WAL segments, in megabytes')
+    print('\nReport bugs to <pgsql-bugs@lists.postgresql.org>.')
+    print('PostgreSQL home page: <https://www.postgresql.org/>')
+
+
+def strtoul(text, stop=''):
+    """strtoul(text, &end, 0): returns (value mod 2**64, rest, ok); ok is False for no digits or overflow."""
+    index = 0
+    while index < len(text) and text[index] in ' \t\n\v\f\r':
+        index += 1
+    negative = False
+    if index < len(text) and text[index] in '+-':
+        negative = text[index] == '-'
+        index += 1
+    base = 10
+    if text[index:index + 2].lower() == '0x' and index + 2 < len(text) and text[index + 2] in '0123456789abcdefABCDEF':
+        base, index = 16, index + 2
+    elif text[index:index + 1] == '0':
+        base = 8
+    start = index
+    digits = '0123456789abcdef'[:base]
+    while index < len(text) and text[index].lower() in digits:
+        index += 1
+    if index == start:
+        return 0, text, False
+    value = int(text[start:index], base)
+    if value > U64:
+        return U64, text[index:], False
+    if negative:
+        value = (-value) & U64
+    return value, text[index:], True
+
+
+def parse_unsigned(name, option, text, expect_comma=False):
+    value, rest, ok = strtoul(text)
+    if not ok or (rest != '' and not (expect_comma and rest.startswith(','))):
+        common.log_error(name, 'invalid argument for option %s' % option)
+        common.log_hint(name, 'Try "%s --help" for more information.' % name)
+        raise Stop(1)
+    return value, rest
+
+
+def xlog_from_file_name(fname, segsize):
+    tli, log, seg = int(fname[0:8], 16), int(fname[8:16], 16), int(fname[16:24], 16)
+    return tli, log * (0x100000000 // segsize) + seg
+
+
+def run(argv):
+    name = common.progname(argv)
+    if len(argv) > 1:
+        if argv[1] in ('--help', '-?'):
+            usage(name)
+            return 0
+        if argv[1] in ('--version', '-V'):
+            print('pg_resetwal (PostgreSQL) ' + common.PG_VERSION)
+            return 0
+    parsed = common.parse(argv, 'c:D:e:fl:m:no:O:u:x:', LONG)
+    if parsed is None:
+        common.log_hint(name, 'Try "%s --help" for more information.' % name)
+        return 1
+    options, rest = parsed
+    force = noupdate = mxid_given = mxoff_given = False
+    data_dir = log_fname = None
+    set_xid_epoch = -1
+    set_oldest_xid = set_xid = set_oid = set_mxid = set_oldestmxid = set_mxoff = 0
+    set_oldest_ts = set_newest_ts = 0
+    set_wal_segsize = 0
+    set_char_signedness = -1
+    for option, value in options:
+        if option in ('-D', '--pgdata'):
+            data_dir = value
+        elif option in ('-f', '--force'):
+            force = True
+        elif option in ('-n', '--dry-run'):
+            noupdate = True
+        elif option in ('-e', '--epoch'):
+            number, _ = parse_unsigned(name, '-e', value)
+            signed = number - (1 << 64) if number >= 1 << 63 else number
+            if signed == -1:
+                fatal(name, 'transaction ID epoch (-e) must not be -1')
+            set_xid_epoch = signed
+        elif option in ('-u', '--oldest-transaction-id'):
+            number, _ = parse_unsigned(name, '-u', value)
+            set_oldest_xid = number & U32
+            if set_oldest_xid < FIRST_NORMAL_XID:
+                fatal(name, 'oldest transaction ID (-u) must be greater than or equal to %u' % FIRST_NORMAL_XID)
+        elif option in ('-x', '--next-transaction-id'):
+            number, _ = parse_unsigned(name, '-x', value)
+            set_xid = number & U32
+            if set_xid < FIRST_NORMAL_XID:
+                fatal(name, 'transaction ID (-x) must be greater than or equal to %u' % FIRST_NORMAL_XID)
+        elif option in ('-c', '--commit-timestamp-ids'):
+            first, tail = parse_unsigned(name, '-c', value, True)
+            if not tail.startswith(','):
+                common.log_error(name, 'invalid argument for option -c')
+                common.log_hint(name, 'Try "%s --help" for more information.' % name)
+                raise Stop(1)
+            second, tail2 = parse_unsigned(name, '-c', tail[1:])
+            set_oldest_ts, set_newest_ts = first & U32, second & U32
+            for number in (set_oldest_ts, set_newest_ts):
+                if number < FIRST_NORMAL_XID and number != 0:
+                    fatal(name, 'transaction ID (-c) must be either 0 or greater than or equal to %u' % FIRST_NORMAL_XID)
+        elif option in ('-o', '--next-oid'):
+            number, _ = parse_unsigned(name, '-o', value)
+            set_oid = number & U32
+            if set_oid == 0:
+                fatal(name, 'OID (-o) must not be 0')
+        elif option in ('-m', '--multixact-ids'):
+            first, tail = parse_unsigned(name, '-m', value, True)
+            if not tail.startswith(','):
+                common.log_error(name, 'invalid argument for option -m')
+                common.log_hint(name, 'Try "%s --help" for more information.' % name)
+                raise Stop(1)
+            second, tail2 = parse_unsigned(name, '-m', tail[1:])
+            set_mxid, set_oldestmxid = first & U32, second & U32
+            if set_oldestmxid == 0:
+                fatal(name, 'oldest multitransaction ID (-m) must not be 0')
+            mxid_given = True
+        elif option in ('-O', '--multixact-offset'):
+            number, _ = parse_unsigned(name, '-O', value)
+            signed = number - (1 << 64) if number >= 1 << 63 else number
+            if signed < 0 or signed > MAX_MULTIXACT_OFFSET:
+                fatal(name, 'multitransaction offset (-O) must be between 0 and %u' % MAX_MULTIXACT_OFFSET)
+            set_mxoff = signed
+            mxoff_given = True
+        elif option in ('-l', '--next-wal-file'):
+            run_length = 0
+            while run_length < len(value) and value[run_length] in '01234567890ABCDEFabcdef':
+                run_length += 1
+            if run_length != 24:
+                common.log_error(name, 'invalid argument for option -l')
+                common.log_hint(name, 'Try "%s --help" for more information.' % name)
+                return 1
+            log_fname = value
+        elif option == '--wal-segsize':
+            import re
+            if not re.fullmatch(r'-?[0-9]+', value):
+                common.log_error(name, 'invalid value "%s" for option --wal-segsize' % value)
+                return 1
+            megabytes = int(value)
+            if not 1 <= megabytes <= 1024:
+                common.log_error(name, '--wal-segsize must be in range 1..1024')
+                return 1
+            set_wal_segsize = megabytes * 1024 * 1024
+            if not common.is_valid_wal_segsize(set_wal_segsize):
+                fatal(name, 'argument of --wal-segsize must be a power of two between 1 and 1024')
+        elif option == '--char-signedness':
+            if value.lower() == 'signed':
+                set_char_signedness = 1
+            elif value.lower() == 'unsigned':
+                set_char_signedness = 0
+            else:
+                common.log_error(name, 'invalid argument for option --char-signedness')
+                common.log_hint(name, 'Try "%s --help" for more information.' % name)
+                return 1
+    if data_dir is None and rest:
+        data_dir = rest.pop(0)
+    if rest:
+        common.log_error(name, 'too many command-line arguments (first is "%s")' % rest[0])
+        common.log_hint(name, 'Try "%s --help" for more information.' % name)
+        return 1
+    if data_dir is None:
+        common.log_error(name, 'no data directory specified')
+        common.log_hint(name, 'Try "%s --help" for more information.' % name)
+        return 1
+    if hasattr(os, 'geteuid') and os.geteuid() == 0:
+        common.log_error(name, 'cannot be executed by "root"')
+        common.log_hint(name, 'You must run %s as the PostgreSQL superuser.' % name)
+        return 1
+    try:
+        os.stat(data_dir)
+    except OSError as error:
+        fatal(name, 'could not read permissions of directory "%s": %s' % (data_dir, error.strerror))
+    try:
+        os.chdir(data_dir)
+    except OSError as error:
+        fatal(name, 'could not change directory to "%s": %s' % (data_dir, error.strerror))
+    # CheckDataVersion()
+    try:
+        with open('PG_VERSION') as handle:
+            line = handle.readline(63)
+    except OSError as error:
+        fatal(name, 'could not open file "PG_VERSION" for reading: %s' % error.strerror)
+    if not line:
+        fatal(name, 'unexpected empty file "PG_VERSION"')
+    line = line.rstrip('\r\n')
+    if line != PG_MAJORVERSION:
+        common.log_error(name, 'data directory is of wrong version')
+        common.log_detail(name, 'File "PG_VERSION" contains "%s", which is not compatible with this program\'s '
+                                'version "%s".' % (line, PG_MAJORVERSION))
+        return 1
+    if os.path.lexists('postmaster.pid'):
+        common.log_error(name, 'lock file "postmaster.pid" exists')
+        common.log_hint(name, 'Is a server running?  If not, delete the lock file and try again.')
+        return 1
+    guessed = False
+    # read_controlfile()
+    control = None
+    try:
+        with open(common.PG_CONTROL_FILE, 'rb') as handle:
+            raw = handle.read(8192)
+    except OSError as error:
+        common.log_error(name, 'could not open file "%s" for reading: %s' % (common.PG_CONTROL_FILE, error.strerror))
+        if error.errno == 2:
+            common.log_hint(name, 'If you are sure the data directory path is correct, execute\n'
+                                  '  touch %s\nand try again.' % common.PG_CONTROL_FILE)
+        return 1
+    if len(raw) >= common.CONTROL_SIZE and int.from_bytes(raw[8:12], 'little') == common.PG_CONTROL_VERSION:
+        candidate = common.ControlFileData.from_buffer_copy(raw[:common.CONTROL_SIZE])
+        if common.control_crc(raw[:common.CONTROL_SIZE]) != candidate.crc:
+            common.log_warning(name, 'pg_control exists but has invalid CRC; proceed with caution')
+            guessed = True
+        control = candidate
+        if not common.is_valid_wal_segsize(control.xlog_seg_size):
+            common.log_warning(name, 'pg_control specifies invalid WAL segment size (%d byte%s); proceed with caution'
+                               % (control.xlog_seg_size, '' if control.xlog_seg_size == 1 else 's'))
+            control = None
+    else:
+        common.log_warning(name, 'pg_control exists but is broken or wrong version; ignoring it')
+    if control is None:                                         # GuessControlValues()
+        guessed = True
+        control = common.ControlFileData()
+        control.pg_control_version = common.PG_CONTROL_VERSION
+        control.catalog_version_no = CATALOG_VERSION_NO
+        now = time.time()
+        control.system_identifier = ((int(now) << 32) | (int((now % 1) * 1000000) << 12) | (os.getpid() & 0xFFF)) & U64
+        checkpoint = control.checkPointCopy
+        checkpoint.redo = SIZE_OF_XLOG_LONG_PHD
+        checkpoint.ThisTimeLineID = checkpoint.PrevTimeLineID = 1
+        checkpoint.fullPageWrites = False
+        checkpoint.nextXid.value = FIRST_NORMAL_XID
+        checkpoint.nextOid = FIRST_GENBKI_OBJECT_ID
+        checkpoint.nextMulti = FIRST_MULTIXACT_ID
+        checkpoint.oldestXid = FIRST_NORMAL_XID
+        checkpoint.oldestMulti = FIRST_MULTIXACT_ID
+        checkpoint.time = int(now)
+        control.state = DB_SHUTDOWNED
+        control.time = int(now)
+        control.checkPoint = checkpoint.redo
+        control.unloggedLSN = FIRST_NORMAL_UNLOGGED_LSN
+        control.MaxConnections, control.max_wal_senders, control.max_worker_processes = 100, 10, 8
+        control.max_locks_per_xact = 64
+        control.maxAlign = 8
+        control.floatFormat = 1234567.0
+        control.blcksz, control.relseg_size, control.xlog_blcksz = 8192, 131072, 8192
+        control.xlog_seg_size = DEFAULT_XLOG_SEG_SIZE
+        control.nameDataLen, control.indexMaxKeys = 64, 32
+        control.toast_max_chunk_size, control.loblksize = 1996, 2048
+        control.float8ByVal = True
+    wal_segsz = set_wal_segsize if set_wal_segsize else control.xlog_seg_size
+    min_tli, min_segno = 0, 0
+    if log_fname is not None:
+        min_tli, min_segno = xlog_from_file_name(log_fname[:24].upper(), wal_segsz)
+    # FindEndOfXLOG()
+    new_segno = control.checkPointCopy.redo // control.xlog_seg_size
+    try:
+        entries = os.listdir('pg_wal')
+    except OSError as error:
+        fatal(name, 'could not open directory "pg_wal": %s' % error.strerror)
+    for entry in entries:
+        if (len(entry) == 24 and all(ch in common_hex() for ch in entry)) or \
+                (len(entry) == 32 and entry.endswith('.partial') and all(ch in common_hex() for ch in entry[:24])):
+            _tli, segno = xlog_from_file_name(entry[:24], control.xlog_seg_size)
+            if segno > new_segno:
+                new_segno = segno
+    new_segno = (new_segno * control.xlog_seg_size + control.xlog_seg_size - 1) // wal_segsz + 1
+    if (guessed and not force) or noupdate:
+        print_control_values(control, guessed)
+    checkpoint = control.checkPointCopy
+    if set_xid_epoch != -1:
+        checkpoint.nextXid.value = ((set_xid_epoch & U32) << 32) | (checkpoint.nextXid.value & U32)
+    if set_oldest_xid != 0:
+        checkpoint.oldestXid, checkpoint.oldestXidDB = set_oldest_xid, 0
+    if set_xid != 0:
+        checkpoint.nextXid.value = (checkpoint.nextXid.value & ~U32) | set_xid
+    if set_oldest_ts != 0:
+        checkpoint.oldestCommitTsXid = set_oldest_ts
+    if set_newest_ts != 0:
+        checkpoint.newestCommitTsXid = set_newest_ts
+    if set_oid != 0:
+        checkpoint.nextOid = set_oid
+    if mxid_given:
+        checkpoint.nextMulti = set_mxid
+        checkpoint.oldestMulti = set_oldestmxid
+        if checkpoint.oldestMulti < FIRST_MULTIXACT_ID:
+            checkpoint.oldestMulti += FIRST_MULTIXACT_ID
+        checkpoint.oldestMultiDB = 0
+    if mxoff_given:
+        checkpoint.nextMultiOffset = set_mxoff
+    if min_tli > checkpoint.ThisTimeLineID:
+        checkpoint.ThisTimeLineID = checkpoint.PrevTimeLineID = min_tli
+    if set_wal_segsize != 0:
+        control.xlog_seg_size = wal_segsz
+    if set_char_signedness != -1:
+        control.default_char_signedness = set_char_signedness == 1
+    if min_segno > new_segno:
+        new_segno = min_segno
+    given = dict(mxid=mxid_given, mxoff=mxoff_given, oid=set_oid, xid=set_xid, oldest_xid=set_oldest_xid,
+                 epoch=set_xid_epoch, oldest_ts=set_oldest_ts, newest_ts=set_newest_ts, segsize=set_wal_segsize)
+    if noupdate:
+        print_new_control_values(control, new_segno, wal_segsz, given)
+        return 0
+    if guessed and not force:
+        print_new_control_values(control, new_segno, wal_segsz, given)
+        common.log_error(name, 'not proceeding because control file values were guessed')
+        common.log_hint(name, 'If these values seem acceptable, use -f to force reset.')
+        return 1
+    if control.state != DB_SHUTDOWNED and not force:
+        common.log_error(name, 'database server was not shut down cleanly')
+        common.log_detail(name, 'Resetting the write-ahead log might cause data to be lost.')
+        common.log_hint(name, 'If you want to proceed anyway, use -f to force reset.')
+        return 1
+    # Here the C program rewrites pg_control and the WAL. This port never does.
+    common.log_error(name, 'this native pg_resetwal only previews a reset (-n/--dry-run); nothing was changed')
+    common.log_hint(name, 'To reset the write-ahead log use the vendor pg_resetwal: set '
+                          'CDEADMIN_POSTGRESQL_HOST_TOOLS=vendor and the vendor binary directory.')
+    return 1
+
+
+def common_hex():
+    return '0123456789ABCDEF'
+
+
+def print_control_values(control, guessed):
+    print('Guessed pg_control values:\n' if guessed else 'Current pg_control values:\n')
+    checkpoint = control.checkPointCopy
+    xid = checkpoint.nextXid.value
+    onoff = lambda flag: 'on' if flag else 'off'
+    rows = [
+        ('pg_control version number', control.pg_control_version),
+        ('Catalog version number', control.catalog_version_no),
+        ('Database system identifier', control.system_identifier),
+        ("Latest checkpoint's TimeLineID", checkpoint.ThisTimeLineID),
+        ("Latest checkpoint's full_page_writes", onoff(checkpoint.fullPageWrites)),
+        ("Latest checkpoint's NextXID", '%u:%u' % (xid >> 32, xid & U32)),
+        ("Latest checkpoint's NextOID", checkpoint.nextOid),
+        ("Latest checkpoint's NextMultiXactId", checkpoint.nextMulti),
+        ("Latest checkpoint's NextMultiOffset", checkpoint.nextMultiOffset),
+        ("Latest checkpoint's oldestXID", checkpoint.oldestXid),
+        ("Latest checkpoint's oldestXID's DB", checkpoint.oldestXidDB),
+        ("Latest checkpoint's oldestActiveXID", checkpoint.oldestActiveXid),
+        ("Latest checkpoint's oldestMultiXid", checkpoint.oldestMulti),
+        ("Latest checkpoint's oldestMulti's DB", checkpoint.oldestMultiDB),
+        ("Latest checkpoint's oldestCommitTsXid", checkpoint.oldestCommitTsXid),
+        ("Latest checkpoint's newestCommitTsXid", checkpoint.newestCommitTsXid),
+        ('Maximum data alignment', control.maxAlign),
+        ('Database block size', control.blcksz),
+        ('Blocks per segment of large relation', control.relseg_size),
+        ('WAL block size', control.xlog_blcksz),
+        ('Bytes per WAL segment', control.xlog_seg_size),
+        ('Maximum length of identifiers', control.nameDataLen),
+        ('Maximum columns in an index', control.indexMaxKeys),
+        ('Maximum size of a TOAST chunk', control.toast_max_chunk_size),
+        ('Size of a large-object chunk', control.loblksize),
+        ('Date/time type storage', '64-bit integers'),
+        ('Float8 argument passing', 'by value' if control.float8ByVal else 'by reference'),
+        ('Data page checksum version', control.data_checksum_version),
+        ('Default char data signedness', 'signed' if control.default_char_signedness else 'unsigned'),
+    ]
+    for label, value in rows:
+        print('%-38s%s' % (label + ':', value))
+
+
+def print_new_control_values(control, new_segno, wal_segsz, given):
+    checkpoint = control.checkPointCopy
+    print('\n\nValues to be changed:\n')
+    print('%-38s%s' % ('First log segment after reset:',
+                       common.xlog_file_name(checkpoint.ThisTimeLineID, new_segno, wal_segsz)))
+    if given['mxid']:
+        print('%-38s%u' % ('NextMultiXactId:', checkpoint.nextMulti))
+        print('%-38s%u' % ('OldestMultiXid:', checkpoint.oldestMulti))
+        print('%-38s%u' % ("OldestMulti's DB:", checkpoint.oldestMultiDB))
+    if given['mxoff']:
+        print('%-38s%u' % ('NextMultiOffset:', checkpoint.nextMultiOffset))
+    if given['oid'] != 0:
+        print('%-38s%u' % ('NextOID:', checkpoint.nextOid))
+    if given['xid'] != 0:
+        print('%-38s%u' % ('NextXID:', checkpoint.nextXid.value & U32))
+    if given['oldest_xid'] != 0:
+        print('%-38s%u' % ('OldestXID:', checkpoint.oldestXid))
+        print('%-38s%u' % ("OldestXID's DB:", checkpoint.oldestXidDB))
+    if given['epoch'] != -1:
+        print('%-38s%u' % ('NextXID epoch:', checkpoint.nextXid.value >> 32))
+    if given['oldest_ts'] != 0:
+        print('%-38s%u' % ('oldestCommitTsXid:', checkpoint.oldestCommitTsXid))
+    if given['newest_ts'] != 0:
+        print('%-38s%u' % ('newestCommitTsXid:', checkpoint.newestCommitTsXid))
+    if given['segsize'] != 0:
+        print('%-38s%u' % ('Bytes per WAL segment:', control.xlog_seg_size))
+
+
+def main(argv):
+    try:
+        locale.setlocale(locale.LC_ALL, '')
+    except locale.Error:
+        pass
+    try:
+        code = run(argv)
+    except Stop as stop:
+        code = stop.code
+    sys.stdout.flush()
+    return code
+
+
+if __name__ == '__main__':
+    sys.exit(main(sys.argv))
