@@ -1,6 +1,8 @@
 Versioned MySQL schema deployment automation
 ============================================
 
+*Documentation last reviewed: 4 December 2026, for Alpha 0.4 (in preparation, not yet released). Checked against the tool that day: ``tools/cdeadmin_mysql_deploy.py`` has the six subcommands the page describes (pack, capture, plan, review, apply, receipt) and every option it names (``--approve``, ``--artifact``, ``--cutover``, ``--environment``, ``--expect-plan``, ``--manifest``, ``--output``, ``--password-env``, ``--server-id``, ``--target-id``, ``--ticket``, ``--ticket-output``, ``--user``, ``--wait-seconds``); the MySQL 9.7.0 profile and Connector/Python 26.7.0 match the pins; ``CONFIG_DISTRO_FILE_PATH`` is read by the configuration overrides. No deployment was run.*
+
 ``tools/cdeadmin_mysql_deploy.py`` provides a local operator/CI entry point over
 the existing native MySQL DDN plan, validation, durable review, application and
 receipt services. It uses the admitted MySQL 9.7.0 profile and the installed

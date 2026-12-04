@@ -1,6 +1,8 @@
 Firebird dashboards and collectors (FB-COMP-18/19)
 *************************************************
 
+*Documentation last reviewed: 4 December 2026, for Alpha 0.4 (in preparation, not yet released). Checked against the code that day: the binding contract name ``firebird-observations-v1`` (built from the engine name in ``workspace/dashboard_definitions.py``), the module ``scratchrobin.firebird.monitoring``, the ``Cache-Control: no-store`` header on the monitoring responses and the qualification gate script exist. **Not found:** the limits of 4096 admitted records and a 512 KiB source were not located in the code that was read (they may be enforced in the DDN runtime). The collector, authentication, embedded and persistence behaviour was not re-run, and the ScratchBird history status it quotes is the owner's deferral of 2026-10-16.*
+
 Implementation
 ==============
 

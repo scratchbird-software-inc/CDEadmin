@@ -4,6 +4,8 @@
 `Import/Export Servers`:index:
 ******************************
 
+*Documentation last reviewed: 4 December 2026, for Alpha 0.4 (in preparation, not yet released). Checked against the code that day: the inherited tool (``pgadmin/tools/import_export_servers``, labelled *Import/Export Servers*) and the ``setup.py`` commands ``dump-servers`` and ``load-servers`` exist. **Not checked:** the page is inherited pgAdmin text about PostgreSQL server groups; whether the exported file covers ScratchRobin's registrations for the other engines, and whether the *Tools* menu entry is shown in the current menus, were not examined. Nothing was run.*
+
 Server definitions (and their groups) can be exported to a JSON file and
 re-imported to the same or a different system to enable easy pre-configuration
 of pgAdmin.

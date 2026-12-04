@@ -1,6 +1,19 @@
 Auto-Update of pgAdmin 4 Desktop Application
 ********************************************
 
+*Documentation last reviewed: 4 December 2026, for Alpha 0.4 (in preparation, not yet released).*
+
+.. note::
+
+   **Out of date for ScratchRobin.** This page is inherited pgAdmin 4 text. In
+   this repository the update check is **switched off**: ``UPGRADE_CHECK_ENABLED``
+   is ``False`` and ``UPGRADE_CHECK_URL`` is ``None`` in ``web/config.py``, and
+   Alpha 0.4 has not been released, so there is no update server to check. The
+   Electron update code (``runtime/src/js/autoUpdaterHandler.js``) is still present
+   and still limited to macOS (``process.platform === 'darwin'``). The statement
+   below that automatic updates are "enabled by default" on macOS does not hold
+   for ScratchRobin. Nothing was run.
+
 pgAdmin 4's desktop application includes an automated update system built using 
 Electron's ``autoUpdater`` module. This feature enables users to receive and install 
 updates seamlessly, ensuring they always have access to the latest features and security fixes.

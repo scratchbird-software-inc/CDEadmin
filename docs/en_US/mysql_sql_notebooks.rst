@@ -1,6 +1,8 @@
 SQL notebooks and shared investigations
 ======================================
 
+*Documentation last reviewed: 4 December 2026, for Alpha 0.4 (in preparation, not yet released). Checked against the code that day: the button labels it names (*Add SQL cell*, *Save notebook revision*, *Bind to this SQL editor*, *Load cell in SQL editor*, *Replace cell from SQL editor*, *Run selected SQL cell*, *Retain reviewed page snapshot*, *Retain value*) are in ``SQLNotebook.jsx``, and the limits of 100 retained rows and 128 columns are enforced. The notebook was not opened or run.*
+
 Open a native MySQL database SQL editor and choose **SQL notebook**. Create a
 project from Project Explorer if needed, select it, and create a notebook with
 **Add note** and **Add SQL cell**. Cells can be edited, reordered or removed.

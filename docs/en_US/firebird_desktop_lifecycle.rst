@@ -1,6 +1,8 @@
 Firebird desktop and lifecycle
 ==============================
 
+*Documentation last reviewed: 4 December 2026, for Alpha 0.4 (in preparation, not yet released). Checked against the code that day: the two form references it cites (SR-F-001366, SR-F-001368) exist, the Electron modules for Docker provisioning and external ISQL (``runtime/src/js/firebirdDocker.js``, ``firebirdIsql.js``) exist, and the pinned Firebird 5.0.4 image is in the reference estate. The workflows (Docker creation, receipts, ISQL launch) were not run.*
+
 FB-COMP-13–17 have engine-specific workflows and Linux native qualification.
 Form validation remains human-owned. Windows/macOS feature qualification remains
 with the platform teams; the native development environment qualification does

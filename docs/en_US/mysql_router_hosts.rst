@@ -1,7 +1,9 @@
 MySQL Router host and service administration
 =============================================
 
-Open **Availability → MySQL Router host and service administration** on an
+*Documentation last reviewed: 4 December 2026, for Alpha 0.4 (in preparation, not yet released). Checked against the code that day: the menu entry is in the *Availability* group of the MySQL tools descriptor and is labelled *Manage Router hosts and services…* (the page called it *MySQL Router host and service administration*; corrected), the Connector/Python 26.7.0 pin matches, and the two qualification options it names (``--repair-families-only``, ``--metadata-only``) exist in ``tools/cdeadmin_mysql_router_qualification.py``. No Router host, SSH or native Router behaviour was run.*
+
+Open **Availability → Manage Router hosts and services…** on an
 owned native MySQL registration. Router runs on an explicitly authenticated
 Linux SSH host; that host need not contain a MySQL server or data directory.
 The adapter admits native MySQL Router 9.7.0 Community (GPL), Connector/Python

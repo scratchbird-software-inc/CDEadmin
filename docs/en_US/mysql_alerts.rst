@@ -1,6 +1,8 @@
 MySQL alert policies
 ====================
 
+*Documentation last reviewed: 4 December 2026, for Alpha 0.4 (in preparation, not yet released). Checked against the code that day: the menu entry *Configure monitoring collection…* is in the MySQL tools descriptor, the page's eleven metrics are the eleven in ``workspace/mysql_alerts.py``, ``CDEADMIN_MYSQL_ALERT_ROUTES`` is a setting, and the delivery queue holds 64 items. **Not checked:** the limit of the last 100 transitions, and the collection, silencing and delivery behaviour, none of which was run.*
+
 Open **Availability → Configure monitoring collection** on a MySQL server or
 registered database. Add rules before starting collection. Each rule has a
 native metric, a greater-than threshold, a continuous duration, severity,
