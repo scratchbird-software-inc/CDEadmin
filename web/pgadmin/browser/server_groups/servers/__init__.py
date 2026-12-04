@@ -56,6 +56,9 @@ from pgadmin.settings.utils import with_object_filters
 from pgadmin.cdeadmin.endpoints.postgresql_tree import (
     provider_tree_enabled, set_provider_tree, record_inherited_connect,
 )
+from pgadmin.cdeadmin.endpoints.environment_tags import (
+    get_environment_tag, set_environment_tag,
+)
 from pgadmin.cdeadmin.endpoints import (
     EndpointRegistrationError,
     active_secret_fields,
@@ -408,6 +411,8 @@ def _runtime_node_fields(server):
         # Owner decision 2026-11-10: a PostgreSQL registration may be
         # browsed through the provider tree, chosen per server.
         'cde_provider_tree': provider_tree_enabled(server),
+        # Foundation F6: the connection's environment tag (DM-D17), or None.
+        'cde_environment_tag': get_environment_tag(server),
         'has_children': has_children,
     }
 
@@ -1303,6 +1308,7 @@ class ServerNode(PGChildNodeView):
         }],
         'verify_endpoint': [{'post': 'verify_endpoint'}],
         'provider_tree': [{'put': 'provider_tree'}],
+        'environment_tag': [{'put': 'environment_tag'}],
         'cde_database_connect': [{'post': 'cde_database_connect'}],
         'cde_routes': [{
             'get': 'cde_routes', 'post': 'cde_routes',
@@ -1458,6 +1464,30 @@ class ServerNode(PGChildNodeView):
         except (EndpointRegistrationError, ProviderNavigatorError) as exc:
             return make_json_response(
                 status=409, success=0, errormsg=str(exc))
+
+    @permissions_required(AllPermissionTypes.object_register_server)
+    @pga_login_required
+    def environment_tag(self, gid, sid):
+        """Set or clear this connection's environment tag (foundation F6)."""
+        server = get_server(sid)
+        if server is None:
+            return bad_request(self.not_found_error_msg())
+        if _is_non_owner(server):
+            return forbidden(errormsg=gettext(
+                'Only the server owner can set its environment tag.'))
+        data = request.form if request.form else json.loads(
+            request.data or '{}')
+        try:
+            stored = set_environment_tag(server, data.get('tag'))
+            db.session.commit()
+        except ValueError as exc:
+            db.session.rollback()
+            return bad_request(str(exc))
+        return make_json_response(
+            success=1,
+            info=gettext('The environment tag is now %s.') % stored
+            if stored else gettext('The environment tag was cleared.'),
+            data={'cde_environment_tag': stored})
 
     @permissions_required(AllPermissionTypes.object_register_server)
     @pga_login_required
