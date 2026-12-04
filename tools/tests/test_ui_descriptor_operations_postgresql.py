@@ -67,7 +67,21 @@ TESTED = {'read@large-object', 'write@large-object', 'truncate@large-object',
           'create-partition@partitioned-table', 'attach-partition@partitioned-table',
           'count-rows@partitioned-table',
           # Live in tools/tests/test_postgresql_privileges.py (every family, ACL read back from the server).
-          'grant@privilege', 'revoke@privilege'}
+          'grant@privilege', 'revoke@privilege',
+          # Item 17, batch 1 (2026-12-03).
+          'checkpoint@server', 'alter-system-set@server', 'alter-system-reset@server',
+          'alter-system-reset-all@server', 'inspect-configuration@server',
+          'inspect-prepared-transactions@server', 'resolve-prepared-transaction@server'}
+
+
+#: Complete operations whose live round trip (the dialog's draft, then the provider's plan and apply,
+#: effect read back from the server) lives in another module, which must exist and name the operation.
+LIVE_ELSEWHERE = {
+    **{f'{op}@extended-statistics': 'test_postgresql_next_five.py' for op in ('create', 'alter', 'drop', 'inspect')},
+    **{f'{op}@parameter-acl': 'test_postgresql_next_five.py' for op in ('grant', 'revoke', 'inspect')},
+    **{f'{op}@default-privileges': 'test_postgresql_next_five.py' for op in ('grant', 'revoke', 'inspect')},
+    **{f'{op}@column': 'test_postgresql_next_five.py' for op in ('create', 'alter')},
+}
 
 
 # -- structural: the descriptors name only what the provider admits ------------------------------
@@ -110,6 +124,11 @@ def test_destructive_operations_confirm_and_complete_ones_are_tested():
         if 'confirmation' in provider and provider['confirmation']['required']:
             assert operation['confirmation'] != 'none', key
         if operation['status'] == 'complete':
+            if key in LIVE_ELSEWHERE:
+                other = Path(__file__).with_name(LIVE_ELSEWHERE[key])
+                operation_id, kind = key.split('@')
+                assert f"'{kind}','{operation_id}'" in other.read_text() or f"{operation_id}@{kind}" in other.read_text(), key
+                continue
             assert key in TESTED, f'{key} is complete without a live round trip in this module'
 
 
@@ -2840,3 +2859,144 @@ def test_foreign_table_lifecycle_round_trips(live):
         assert query("SELECT count(*) FROM pg_class WHERE relname IN ('m_ft', 'm_ft2')") == [(0,)]
     finally:
         query('DROP FOREIGN TABLE IF EXISTS public.m_ft; DROP FOREIGN TABLE IF EXISTS public.m_ft2; DROP SERVER IF EXISTS ui_ops_ft_srv CASCADE')
+
+
+# -- Item 17, batch 1 (2026-12-03): server-scope SQL operations, observed live ----------------------
+def run_server_any(live, operation_id, values=None, *, confirmed=True):
+    """Like ``run_server`` but returns the whole provider result: some operations are not transactions."""
+    provider, _route = live
+    operation = OPERATIONS[f'{operation_id}@server']
+    draft = operation_draft(operation, values)
+    request = {'resource_kind': 'server', 'operation_id': operation_id, 'target_resource': None,
+               '_provider_route': {'server_id': 1}, 'draft': draft}
+    validation = provider.validate_visual_admin(request)
+    assert validation['errors'] == [], (operation_id, validation)
+    plan = provider.plan_visual_admin(request)
+    assert plan['state'] == 'ready', plan
+    assert plan['confirmation_required'] == (operation['confirmation'] != 'none'), (operation_id, plan)
+    result = provider.apply_visual_admin({'plan_id': plan['plan_id'], 'plan_digest': plan['plan_digest'],
+                                          'confirmed': confirmed})
+    return plan, result['provider_result']
+
+
+def _superuser_or_skip():
+    if query("SELECT rolsuper FROM pg_roles WHERE rolname=current_user") != [(True,)]:
+        pytest.skip('this operation needs a superuser')
+
+
+@live_only
+def test_server_checkpoint_is_not_a_transaction_and_is_observed(live):
+    _superuser_or_skip()
+    before = one("SELECT num_requested + num_timed FROM pg_stat_checkpointer") \
+        if query("SELECT to_regclass('pg_stat_checkpointer') IS NOT NULL") == [(True,)] else None
+    plan, outcome = run_server_any(live, 'checkpoint')
+    # A checkpoint is not undone by rollback: the result says so instead of claiming a commit.
+    assert outcome['transaction_outcome'] == 'not_applicable'
+    assert outcome['independent_attachment'] is True
+    assert outcome['checkpoint_receipt']['native_command_tag'] == 'CHECKPOINT'
+    if before is not None:
+        assert one("SELECT num_requested + num_timed FROM pg_stat_checkpointer") > before
+
+
+@live_only
+def test_server_alter_system_set_reset_and_reset_all_change_the_persisted_file(live):
+    _superuser_or_skip()
+    persisted = lambda: query("SELECT setting FROM pg_file_settings WHERE name='work_mem' AND applied IS NOT NULL "
+                              "AND sourcefile LIKE '%auto.conf' ORDER BY seqno DESC LIMIT 1")
+    try:
+        plan, outcome = run_server_any(live, 'alter-system-set', {'parameter': 'work_mem', 'value': '9MB'})
+        assert outcome['configuration_reload'] == [{'reloaded': True}]
+        assert plan['command_preview']['statement'].startswith('ALTER SYSTEM SET')
+        assert query("SELECT pg_sleep(0.3)") and one("SELECT setting FROM pg_settings WHERE name='work_mem'") in (
+            '9216', '4096')   # reload is asynchronous for other sessions; the file is the proof
+        assert persisted() == [('9MB',)]
+        # A wrong typed confirmation is refused at review, before anything runs.
+        from pgadmin.cdeadmin.visual_admin.provider import VisualAdminValidationError
+        provider, _route = live
+        draft = operation_draft(OPERATIONS['alter-system-reset@server'],
+                                {'parameter': 'work_mem', 'confirmation': 'something_else'})
+        with pytest.raises(VisualAdminValidationError):
+            provider.plan_visual_admin({'resource_kind': 'server', 'operation_id': 'alter-system-reset',
+                                        'target_resource': None, '_provider_route': {'server_id': 1},
+                                        'draft': draft})
+        assert persisted() == [('9MB',)]
+        run_server_any(live, 'alter-system-reset', {'parameter': 'work_mem', 'confirmation': 'work_mem'})
+        assert persisted() == []
+        run_server_any(live, 'alter-system-set', {'parameter': 'work_mem', 'value': '10MB'})
+        run_server_any(live, 'alter-system-set', {'parameter': 'maintenance_work_mem', 'value': '70MB'})
+        run_server_any(live, 'alter-system-reset-all', {'confirmation': 'RESET ALL'})
+        assert query("SELECT count(*) FROM pg_file_settings WHERE sourcefile LIKE '%auto.conf' "
+                     "AND name IN ('work_mem','maintenance_work_mem')") == [(0,)]
+    finally:
+        query('ALTER SYSTEM RESET ALL')
+        query('SELECT pg_reload_conf()')
+
+
+@live_only
+def test_server_alter_system_refuses_protected_parameters(live):
+    _superuser_or_skip()
+    from pgadmin.cdeadmin.visual_admin.provider import (
+        VisualAdminExecutionError, VisualAdminValidationError)
+    provider, _route = live
+    draft = operation_draft(OPERATIONS['alter-system-set@server'],
+                            {'parameter': 'archive_command', 'value': 'touch /tmp/x'})
+    request = {'resource_kind': 'server', 'operation_id': 'alter-system-set', 'target_resource': None,
+               '_provider_route': {'server_id': 1}, 'draft': draft}
+    try:
+        validation = provider.validate_visual_admin(request)
+        refused = bool(validation['errors'])
+        if not refused:
+            plan = provider.plan_visual_admin(request)
+            refused = plan['state'] != 'ready'
+    except (VisualAdminExecutionError, VisualAdminValidationError):
+        refused = True
+    assert refused, 'a shell-command parameter must not be settable from the dialog'
+    assert query("SELECT count(*) FROM pg_file_settings WHERE name='archive_command' "
+                 "AND sourcefile LIKE '%auto.conf'") == [(0,)]
+
+
+@live_only
+def test_server_inspect_configuration_views(live):
+    for view in ('settings', 'pending_restart', 'file_errors', 'hba_rules', 'ident_mappings'):
+        plan, outcome = run_server_any(live, 'inspect-configuration', {'scope': view})
+        assert outcome['transaction_outcome'] == 'committed', view
+        assert outcome['result']['columns'], view
+    plan, outcome = run_server_any(live, 'inspect-configuration', {'scope': 'settings', 'parameter': 'work_mem'})
+    names = {row['name'] for row in outcome['result']['rows']}
+    assert names == {'work_mem'}, names
+
+
+@live_only
+def test_server_inspect_and_resolve_prepared_transactions(live):
+    _superuser_or_skip()
+    if query("SHOW max_prepared_transactions") == [('0',)]:
+        # The default; raising it needs a restart, which this suite does not do to a shared server.
+        plan, outcome = run_server_any(live, 'inspect-prepared-transactions')
+        assert outcome['result']['rows'] == []
+        pytest.skip('max_prepared_transactions is 0: nothing can be prepared to resolve')
+    gid = f'ui-ops-{UNIQUE}'
+    import psycopg
+    with psycopg.connect(dsn(DATABASE), autocommit=True) as connection:
+        connection.execute('BEGIN')
+        connection.execute('CREATE TABLE public.twopc (id int)')
+        connection.execute(f"PREPARE TRANSACTION '{gid}'")
+    try:
+        plan, outcome = run_server_any(live, 'inspect-prepared-transactions')
+        assert gid in {row['gid'] for row in outcome['result']['rows']}
+        xid = one(f"SELECT transaction::text FROM pg_prepared_xacts WHERE gid='{gid}'")
+        owner = one("SELECT current_user")
+        base = {'gid': gid, 'expected_owner': owner, 'expected_xid': xid, 'confirmation': gid,
+                'coordinator_reference': 'INC-TEST-1'}
+        # A wrong expected database is refused and the prepared transaction is untouched.
+        with pytest.raises(Exception):
+            run_server_any(live, 'resolve-prepared-transaction', {
+                **base, 'expected_database': 'not_this_one', 'decision': 'ROLLBACK'})
+        assert query(f"SELECT count(*) FROM pg_prepared_xacts WHERE gid='{gid}'") == [(1,)]
+        run_server_any(live, 'resolve-prepared-transaction', {
+            **base, 'expected_database': DATABASE, 'decision': 'COMMIT'})
+        assert query(f"SELECT count(*) FROM pg_prepared_xacts WHERE gid='{gid}'") == [(0,)]
+        assert query("SELECT to_regclass('public.twopc') IS NOT NULL", database=DATABASE) == [(True,)]
+    finally:
+        # A prepared transaction would block dropping the test database.
+        for leftover in query(f"SELECT gid FROM pg_prepared_xacts WHERE gid='{gid}'"):
+            query(f"ROLLBACK PREPARED '{leftover[0]}'")

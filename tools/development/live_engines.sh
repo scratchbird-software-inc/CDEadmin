@@ -25,7 +25,7 @@ up() {
     local pw; pw=$(cat "$state/pw")
     down_containers
     docker run -d --name sr-live-pg -e POSTGRES_PASSWORD="$pw" -p 127.0.0.1:56001:5432 \
-        -v "$state/pgfiles:$state/pgfiles" -v "$state/pgts:$state/pgts" "$PG_IMAGE" -c fsync=off >/dev/null
+        -v "$state/pgfiles:$state/pgfiles" -v "$state/pgts:$state/pgts" "$PG_IMAGE" -c fsync=off -c max_prepared_transactions=5 >/dev/null
     # --log-bin=sr-owned: the management tests expect that log base name.
     docker run -d --name sr-live-mariadb -e MARIADB_ALLOW_EMPTY_ROOT_PASSWORD=1 -p 127.0.0.1:56002:3306 \
         "$MARIADB_IMAGE" --log-bin=sr-owned --binlog-format=ROW >/dev/null

@@ -356,3 +356,30 @@ def test_parameter_acl_native_case_alias_and_qualified_long_name(native,paramete
     _,result=execute(p,request(native,'parameter-acl','grant',{'parameter':parameter,'roles':[{'role':role}],'privileges':[{'privilege':'SET'}]}))
     assert result['native_observation']['rows'][0]['parname']==canonical
     assert native.admin.execute('SELECT parname FROM pg_parameter_acl WHERE parname=%s',(canonical,)).fetchone()==(canonical,)
+
+
+@live
+def test_parameter_acl_and_default_privileges_inspect_read_back_what_was_granted(native):
+    """Item 17: the two inspect operations that had no live read-back."""
+    p=native.provider();recipient=native.role();owner=native.role()
+    native.admin.execute(sql.SQL('GRANT USAGE,CREATE ON SCHEMA {} TO {}').format(sql.Identifier(native.schema),sql.Identifier(owner)))
+    grant=operation_draft(engine_operations('postgresql')['grant@parameter-acl'],
+        {'parameter':'log_statement','privileges':[{'privilege':'SET'}],'roles':[{'role':recipient}]})
+    execute(p,request(native,'parameter-acl','grant',grant))
+    try:
+        plan=p.plan_admin_operation(request(native,'parameter-acl','inspect',
+            operation_draft(engine_operations('postgresql')['inspect@parameter-acl'],{'parameter':'log_statement'}),
+            {'name':'log_statement'}))
+        rows=p.apply_admin_operation({'provider_payload':plan['provider_payload']})['result']['rows']
+        assert rows and any(recipient in str(row) for row in rows),rows
+    finally:
+        native.admin.execute(sql.SQL('REVOKE SET ON PARAMETER log_statement FROM {}').format(sql.Identifier(recipient)))
+    values={'object_type':'TABLES','owner_mode':'NAMED_ROLES','owners':[{'role':owner}],'scope':'SCHEMAS',
+            'schemas':[{'schema':native.schema}],'grantees':[{'role':recipient}],'privileges':[{'privilege':'SELECT'}]}
+    execute(p,request(native,'default-privileges','grant',
+        operation_draft(engine_operations('postgresql')['grant@default-privileges'],values)))
+    inspect=operation_draft(engine_operations('postgresql')['inspect@default-privileges'],
+        {k:values[k] for k in ('object_type','owner_mode','owners','scope','schemas')})
+    plan=p.plan_admin_operation(request(native,'default-privileges','inspect',inspect))
+    rows=p.apply_admin_operation({'provider_payload':plan['provider_payload']})['result']['rows']
+    assert rows and any(recipient in str(row) for row in rows),rows

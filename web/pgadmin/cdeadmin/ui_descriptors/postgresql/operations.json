@@ -1565,7 +1565,7 @@
       "resource_kind": "column",
       "title": "Create column",
       "tier": 2,
-      "status": "draft",
+      "status": "complete",
       "confirmation": "none",
       "fields": [
         {
@@ -1869,7 +1869,7 @@
           ]
         }
       ],
-      "notes": "Provider-native column plan/apply. generated_kind=s/v; VIRTUAL requires native18+, SET EXPRESSION native17+ (virtual18+), DROP EXPRESSION stored only13+. KEEP never silently discards changed genexpr. Runtime is verified at review and apply, not supplied by the client. Native DDL is transactional; SET rewrites stored values and clears statistics. Refresh exact attnum/expression/kind after apply; no automatic replay.",
+      "notes": "Provider-native column plan/apply. generated_kind=s/v; VIRTUAL requires native18+, SET EXPRESSION native17+ (virtual18+), DROP EXPRESSION stored only13+. KEEP never silently discards changed genexpr. Runtime is verified at review and apply, not supplied by the client. Native DDL is transactional; SET rewrites stored values and clears statistics. Refresh exact attnum/expression/kind after apply; no automatic replay. Round-tripped by tools/tests/test_postgresql_next_five.py (dialog draft -> provider plan -> apply on a live PostgreSQL 18.3 server, effect read back); listed in LIVE_ELSEWHERE of tools/tests/test_ui_descriptor_operations_postgresql.py.",
       "menu": {
         "category": "create"
       },
@@ -1880,7 +1880,7 @@
       "resource_kind": "column",
       "title": "Edit column",
       "tier": 2,
-      "status": "draft",
+      "status": "complete",
       "confirmation": "none",
       "fields": [
         {
@@ -2295,7 +2295,7 @@
           ]
         }
       ],
-      "notes": "Provider-native column plan/apply. generated_kind=s/v; VIRTUAL requires native18+, SET EXPRESSION native17+ (virtual18+), DROP EXPRESSION stored only13+. KEEP never silently discards changed genexpr. Runtime is verified at review and apply, not supplied by the client. Native DDL is transactional; SET rewrites stored values and clears statistics. Refresh exact attnum/expression/kind after apply; no automatic replay.",
+      "notes": "Provider-native column plan/apply. generated_kind=s/v; VIRTUAL requires native18+, SET EXPRESSION native17+ (virtual18+), DROP EXPRESSION stored only13+. KEEP never silently discards changed genexpr. Runtime is verified at review and apply, not supplied by the client. Native DDL is transactional; SET rewrites stored values and clears statistics. Refresh exact attnum/expression/kind after apply; no automatic replay. Round-tripped by tools/tests/test_postgresql_next_five.py (dialog draft -> provider plan -> apply on a live PostgreSQL 18.3 server, effect read back); listed in LIVE_ELSEWHERE of tools/tests/test_ui_descriptor_operations_postgresql.py.",
       "menu": {
         "category": "maintenance"
       },
@@ -2306,7 +2306,7 @@
       "resource_kind": "extended-statistics",
       "title": "Create statistics",
       "tier": 2,
-      "status": "draft",
+      "status": "complete",
       "confirmation": "none",
       "fields": [
         {
@@ -2332,7 +2332,7 @@
           "label": "Statistics target",
           "control": "number",
           "required": false,
-          "help": "-1 uses default; 0\u201310000 native target."
+          "help": "-1 uses default; 0–10000 native target."
         },
         {
           "field_id": "comment",
@@ -2414,7 +2414,7 @@
           ]
         }
       ],
-      "notes": "Native extended-statistics lifecycle. Column/expression operands and multivariate kinds are distinct typed grids. Single expression has no multivariate kinds. Target -1 or0\u201310000; owner/schema/name/comment changes use native DDL. Native virtual generated operands are refused; no fabricated statistics and no implicit ANALYZE. Captured OID/table/kinds/definition remain native. DDN create supports exact source dependency and rediscovered identities. Uses the retained administration review, permissions, transaction/cleanup and no automatic replay.",
+      "notes": "Native extended-statistics lifecycle. Column/expression operands and multivariate kinds are distinct typed grids. Single expression has no multivariate kinds. Target -1 or0–10000; owner/schema/name/comment changes use native DDL. Native virtual generated operands are refused; no fabricated statistics and no implicit ANALYZE. Captured OID/table/kinds/definition remain native. DDN create supports exact source dependency and rediscovered identities. Uses the retained administration review, permissions, transaction/cleanup and no automatic replay. Round-tripped by tools/tests/test_postgresql_next_five.py (dialog draft -> provider plan -> apply on a live PostgreSQL 18.3 server, effect read back); listed in LIVE_ELSEWHERE of tools/tests/test_ui_descriptor_operations_postgresql.py.",
       "menu": {
         "category": "create"
       },
@@ -2425,7 +2425,7 @@
       "resource_kind": "extended-statistics",
       "title": "Alter statistics",
       "tier": 2,
-      "status": "draft",
+      "status": "complete",
       "confirmation": "none",
       "fields": [
         {
@@ -2451,7 +2451,7 @@
           "label": "Statistics target",
           "control": "number",
           "required": false,
-          "help": "-1 uses default; 0\u201310000 native target."
+          "help": "-1 uses default; 0–10000 native target."
         },
         {
           "field_id": "comment",
@@ -2460,7 +2460,7 @@
           "required": false
         }
       ],
-      "notes": "Native extended-statistics lifecycle. Column/expression operands and multivariate kinds are distinct typed grids. Single expression has no multivariate kinds. Target -1 or0\u201310000; owner/schema/name/comment changes use native DDL. Native virtual generated operands are refused; no fabricated statistics and no implicit ANALYZE. Captured OID/table/kinds/definition remain native. DDN create supports exact source dependency and rediscovered identities. Uses the retained administration review, permissions, transaction/cleanup and no automatic replay.",
+      "notes": "Native extended-statistics lifecycle. Column/expression operands and multivariate kinds are distinct typed grids. Single expression has no multivariate kinds. Target -1 or0–10000; owner/schema/name/comment changes use native DDL. Native virtual generated operands are refused; no fabricated statistics and no implicit ANALYZE. Captured OID/table/kinds/definition remain native. DDN create supports exact source dependency and rediscovered identities. Uses the retained administration review, permissions, transaction/cleanup and no automatic replay. Round-tripped by tools/tests/test_postgresql_next_five.py (dialog draft -> provider plan -> apply on a live PostgreSQL 18.3 server, effect read back); listed in LIVE_ELSEWHERE of tools/tests/test_ui_descriptor_operations_postgresql.py.",
       "menu": {
         "category": "maintenance"
       },
@@ -2471,7 +2471,7 @@
       "resource_kind": "extended-statistics",
       "title": "Drop statistics",
       "tier": 2,
-      "status": "draft",
+      "status": "complete",
       "confirmation": "typed_name",
       "fields": [
         {
@@ -2487,7 +2487,7 @@
           "required": true
         }
       ],
-      "notes": "Native extended-statistics lifecycle. Column/expression operands and multivariate kinds are distinct typed grids. Single expression has no multivariate kinds. Target -1 or0\u201310000; owner/schema/name/comment changes use native DDL. Native virtual generated operands are refused; no fabricated statistics and no implicit ANALYZE. Captured OID/table/kinds/definition remain native. DDN create supports exact source dependency and rediscovered identities. Uses the retained administration review, permissions, transaction/cleanup and no automatic replay.",
+      "notes": "Native extended-statistics lifecycle. Column/expression operands and multivariate kinds are distinct typed grids. Single expression has no multivariate kinds. Target -1 or0–10000; owner/schema/name/comment changes use native DDL. Native virtual generated operands are refused; no fabricated statistics and no implicit ANALYZE. Captured OID/table/kinds/definition remain native. DDN create supports exact source dependency and rediscovered identities. Uses the retained administration review, permissions, transaction/cleanup and no automatic replay. Round-tripped by tools/tests/test_postgresql_next_five.py (dialog draft -> provider plan -> apply on a live PostgreSQL 18.3 server, effect read back); listed in LIVE_ELSEWHERE of tools/tests/test_ui_descriptor_operations_postgresql.py.",
       "menu": {
         "category": "maintenance"
       },
@@ -2498,10 +2498,10 @@
       "resource_kind": "extended-statistics",
       "title": "Inspect statistics",
       "tier": 2,
-      "status": "draft",
+      "status": "complete",
       "confirmation": "none",
       "fields": [],
-      "notes": "Native extended-statistics lifecycle. Column/expression operands and multivariate kinds are distinct typed grids. Single expression has no multivariate kinds. Target -1 or0\u201310000; owner/schema/name/comment changes use native DDL. Native virtual generated operands are refused; no fabricated statistics and no implicit ANALYZE. Captured OID/table/kinds/definition remain native. DDN create supports exact source dependency and rediscovered identities. Uses the retained administration review, permissions, transaction/cleanup and no automatic replay.",
+      "notes": "Native extended-statistics lifecycle. Column/expression operands and multivariate kinds are distinct typed grids. Single expression has no multivariate kinds. Target -1 or0–10000; owner/schema/name/comment changes use native DDL. Native virtual generated operands are refused; no fabricated statistics and no implicit ANALYZE. Captured OID/table/kinds/definition remain native. DDN create supports exact source dependency and rediscovered identities. Uses the retained administration review, permissions, transaction/cleanup and no automatic replay. Round-tripped by tools/tests/test_postgresql_next_five.py (dialog draft -> provider plan -> apply on a live PostgreSQL 18.3 server, effect read back); listed in LIVE_ELSEWHERE of tools/tests/test_ui_descriptor_operations_postgresql.py.",
       "menu": {
         "category": "open"
       },
@@ -2513,7 +2513,7 @@
       "resource_kind": "parameter-acl",
       "title": "Grant parameter privileges",
       "tier": 2,
-      "status": "draft",
+      "status": "complete",
       "confirmation": "confirm",
       "menu": {
         "category": "security"
@@ -2571,7 +2571,7 @@
           "required": false
         }
       ],
-      "notes": "Native PostgreSQL15+ pg_parameter_acl. Target native parname/OID and typed SET/ALTER SYSTEM privileges, roles, grant option and explicit CASCADE/RESTRICT. No configuration values enter requests, plans or inventory. Native grant authority is independent of application administer/execute permission. Inspection reports explicit ACL rows and native current-principal privileges, without inferring that a missing row allows access. Shared cluster ACLs are inspected via the server inventory; runtime gate is checked at review and apply. Native grants do not SET or ALTER SYSTEM a value. Transactional native acknowledgement and cleanup; no automatic replay.",
+      "notes": "Native PostgreSQL15+ pg_parameter_acl. Target native parname/OID and typed SET/ALTER SYSTEM privileges, roles, grant option and explicit CASCADE/RESTRICT. No configuration values enter requests, plans or inventory. Native grant authority is independent of application administer/execute permission. Inspection reports explicit ACL rows and native current-principal privileges, without inferring that a missing row allows access. Shared cluster ACLs are inspected via the server inventory; runtime gate is checked at review and apply. Native grants do not SET or ALTER SYSTEM a value. Transactional native acknowledgement and cleanup; no automatic replay. Round-tripped by tools/tests/test_postgresql_next_five.py (dialog draft -> provider plan -> apply on a live PostgreSQL 18.3 server, effect read back); listed in LIVE_ELSEWHERE of tools/tests/test_ui_descriptor_operations_postgresql.py.",
       "form_reference": "SR-F-030503"
     },
     {
@@ -2579,7 +2579,7 @@
       "resource_kind": "parameter-acl",
       "title": "Revoke parameter privileges",
       "tier": 2,
-      "status": "draft",
+      "status": "complete",
       "confirmation": "confirm",
       "menu": {
         "category": "security"
@@ -2643,7 +2643,7 @@
           "required": false
         }
       ],
-      "notes": "Native PostgreSQL15+ pg_parameter_acl. Target native parname/OID and typed SET/ALTER SYSTEM privileges, roles, grant option and explicit CASCADE/RESTRICT. No configuration values enter requests, plans or inventory. Native grant authority is independent of application administer/execute permission. Inspection reports explicit ACL rows and native current-principal privileges, without inferring that a missing row allows access. Shared cluster ACLs are inspected via the server inventory; runtime gate is checked at review and apply. Native grants do not SET or ALTER SYSTEM a value. Transactional native acknowledgement and cleanup; no automatic replay.",
+      "notes": "Native PostgreSQL15+ pg_parameter_acl. Target native parname/OID and typed SET/ALTER SYSTEM privileges, roles, grant option and explicit CASCADE/RESTRICT. No configuration values enter requests, plans or inventory. Native grant authority is independent of application administer/execute permission. Inspection reports explicit ACL rows and native current-principal privileges, without inferring that a missing row allows access. Shared cluster ACLs are inspected via the server inventory; runtime gate is checked at review and apply. Native grants do not SET or ALTER SYSTEM a value. Transactional native acknowledgement and cleanup; no automatic replay. Round-tripped by tools/tests/test_postgresql_next_five.py (dialog draft -> provider plan -> apply on a live PostgreSQL 18.3 server, effect read back); listed in LIVE_ELSEWHERE of tools/tests/test_ui_descriptor_operations_postgresql.py.",
       "form_reference": "SR-F-030504"
     },
     {
@@ -2651,7 +2651,7 @@
       "resource_kind": "parameter-acl",
       "title": "Inspect parameter privileges",
       "tier": 2,
-      "status": "draft",
+      "status": "complete",
       "confirmation": "none",
       "menu": {
         "category": "security"
@@ -2665,7 +2665,7 @@
           "help": "Use a catalog parameter name, never a setting value."
         }
       ],
-      "notes": "Native PostgreSQL15+ pg_parameter_acl. Target native parname/OID and typed SET/ALTER SYSTEM privileges, roles, grant option and explicit CASCADE/RESTRICT. No configuration values enter requests, plans or inventory. Native grant authority is independent of application administer/execute permission. Inspection reports explicit ACL rows and native current-principal privileges, without inferring that a missing row allows access. Shared cluster ACLs are inspected via the server inventory; runtime gate is checked at review and apply. Native grants do not SET or ALTER SYSTEM a value. Transactional native acknowledgement and cleanup; no automatic replay.",
+      "notes": "Native PostgreSQL15+ pg_parameter_acl. Target native parname/OID and typed SET/ALTER SYSTEM privileges, roles, grant option and explicit CASCADE/RESTRICT. No configuration values enter requests, plans or inventory. Native grant authority is independent of application administer/execute permission. Inspection reports explicit ACL rows and native current-principal privileges, without inferring that a missing row allows access. Shared cluster ACLs are inspected via the server inventory; runtime gate is checked at review and apply. Native grants do not SET or ALTER SYSTEM a value. Transactional native acknowledgement and cleanup; no automatic replay. Round-tripped by tools/tests/test_postgresql_next_five.py (dialog draft -> provider plan -> apply on a live PostgreSQL 18.3 server, effect read back); listed in LIVE_ELSEWHERE of tools/tests/test_ui_descriptor_operations_postgresql.py.",
       "form_reference": "SR-F-030505",
       "produces_log": true
     },
@@ -2674,7 +2674,7 @@
       "resource_kind": "default-privileges",
       "title": "Grant default privileges",
       "tier": 2,
-      "status": "draft",
+      "status": "complete",
       "confirmation": "confirm",
       "menu": {
         "category": "security"
@@ -2886,7 +2886,7 @@
           "required": false
         }
       ],
-      "notes": "Selected-database native ALTER DEFAULT PRIVILEGES. Explicit current or named creation owners, FOR ROLE/USER, global or selected-schema scope; all native families including SCHEMAS and LARGE OBJECTS (18+). MAINTAIN requires17+. SCHEMAS/LARGE OBJECTS reject IN SCHEMA. Grant-option-only revocation and CASCADE/RESTRICT retain native semantics. Future objects only: existing ACLs are not changed, and role membership does not merge other owners default privileges. Inspect/readback returns native default-ACL OIDs and explicit grant entries; an absent row means native built-in defaults, never inferred denial. Selectors are explicit, not inferred from a selected catalog row. Shared retained review/apply permissions, transaction, cleanup and no replay; no values or secrets.",
+      "notes": "Selected-database native ALTER DEFAULT PRIVILEGES. Explicit current or named creation owners, FOR ROLE/USER, global or selected-schema scope; all native families including SCHEMAS and LARGE OBJECTS (18+). MAINTAIN requires17+. SCHEMAS/LARGE OBJECTS reject IN SCHEMA. Grant-option-only revocation and CASCADE/RESTRICT retain native semantics. Future objects only: existing ACLs are not changed, and role membership does not merge other owners default privileges. Inspect/readback returns native default-ACL OIDs and explicit grant entries; an absent row means native built-in defaults, never inferred denial. Selectors are explicit, not inferred from a selected catalog row. Shared retained review/apply permissions, transaction, cleanup and no replay; no values or secrets. Round-tripped by tools/tests/test_postgresql_next_five.py (dialog draft -> provider plan -> apply on a live PostgreSQL 18.3 server, effect read back); listed in LIVE_ELSEWHERE of tools/tests/test_ui_descriptor_operations_postgresql.py.",
       "form_reference": "SR-F-030506"
     },
     {
@@ -2894,7 +2894,7 @@
       "resource_kind": "default-privileges",
       "title": "Revoke default privileges",
       "tier": 2,
-      "status": "draft",
+      "status": "complete",
       "confirmation": "confirm",
       "menu": {
         "category": "security"
@@ -3112,7 +3112,7 @@
           "required": false
         }
       ],
-      "notes": "Selected-database native ALTER DEFAULT PRIVILEGES. Explicit current or named creation owners, FOR ROLE/USER, global or selected-schema scope; all native families including SCHEMAS and LARGE OBJECTS (18+). MAINTAIN requires17+. SCHEMAS/LARGE OBJECTS reject IN SCHEMA. Grant-option-only revocation and CASCADE/RESTRICT retain native semantics. Future objects only: existing ACLs are not changed, and role membership does not merge other owners default privileges. Inspect/readback returns native default-ACL OIDs and explicit grant entries; an absent row means native built-in defaults, never inferred denial. Selectors are explicit, not inferred from a selected catalog row. Shared retained review/apply permissions, transaction, cleanup and no replay; no values or secrets.",
+      "notes": "Selected-database native ALTER DEFAULT PRIVILEGES. Explicit current or named creation owners, FOR ROLE/USER, global or selected-schema scope; all native families including SCHEMAS and LARGE OBJECTS (18+). MAINTAIN requires17+. SCHEMAS/LARGE OBJECTS reject IN SCHEMA. Grant-option-only revocation and CASCADE/RESTRICT retain native semantics. Future objects only: existing ACLs are not changed, and role membership does not merge other owners default privileges. Inspect/readback returns native default-ACL OIDs and explicit grant entries; an absent row means native built-in defaults, never inferred denial. Selectors are explicit, not inferred from a selected catalog row. Shared retained review/apply permissions, transaction, cleanup and no replay; no values or secrets. Round-tripped by tools/tests/test_postgresql_next_five.py (dialog draft -> provider plan -> apply on a live PostgreSQL 18.3 server, effect read back); listed in LIVE_ELSEWHERE of tools/tests/test_ui_descriptor_operations_postgresql.py.",
       "form_reference": "SR-F-030507"
     },
     {
@@ -3120,7 +3120,7 @@
       "resource_kind": "default-privileges",
       "title": "Inspect default privileges",
       "tier": 2,
-      "status": "draft",
+      "status": "complete",
       "confirmation": "none",
       "menu": {
         "category": "security"
@@ -3245,7 +3245,7 @@
           ]
         }
       ],
-      "notes": "Selected-database native ALTER DEFAULT PRIVILEGES. Explicit current or named creation owners, FOR ROLE/USER, global or selected-schema scope; all native families including SCHEMAS and LARGE OBJECTS (18+). MAINTAIN requires17+. SCHEMAS/LARGE OBJECTS reject IN SCHEMA. Grant-option-only revocation and CASCADE/RESTRICT retain native semantics. Future objects only: existing ACLs are not changed, and role membership does not merge other owners default privileges. Inspect/readback returns native default-ACL OIDs and explicit grant entries; an absent row means native built-in defaults, never inferred denial. Selectors are explicit, not inferred from a selected catalog row. Shared retained review/apply permissions, transaction, cleanup and no replay; no values or secrets.",
+      "notes": "Selected-database native ALTER DEFAULT PRIVILEGES. Explicit current or named creation owners, FOR ROLE/USER, global or selected-schema scope; all native families including SCHEMAS and LARGE OBJECTS (18+). MAINTAIN requires17+. SCHEMAS/LARGE OBJECTS reject IN SCHEMA. Grant-option-only revocation and CASCADE/RESTRICT retain native semantics. Future objects only: existing ACLs are not changed, and role membership does not merge other owners default privileges. Inspect/readback returns native default-ACL OIDs and explicit grant entries; an absent row means native built-in defaults, never inferred denial. Selectors are explicit, not inferred from a selected catalog row. Shared retained review/apply permissions, transaction, cleanup and no replay; no values or secrets. Round-tripped by tools/tests/test_postgresql_next_five.py (dialog draft -> provider plan -> apply on a live PostgreSQL 18.3 server, effect read back); listed in LIVE_ELSEWHERE of tools/tests/test_ui_descriptor_operations_postgresql.py.",
       "form_reference": "SR-F-030508",
       "produces_log": true
     },
@@ -3257,7 +3257,7 @@
         "category": "maintenance"
       },
       "tier": 2,
-      "status": "draft",
+      "status": "complete",
       "confirmation": "confirm",
       "fields": [
         {
@@ -3266,10 +3266,10 @@
           "control": "number",
           "default": 30000,
           "required": false,
-          "help": "1\u2013600000. Stops waiting; checkpoint work may continue."
+          "help": "1–600000. Stops waiting; checkpoint work may continue."
         }
       ],
-      "notes": "Standalone native CHECKPOINT on an independent autocommit attachment, bound at review/apply to the actual server/startup/database and effective/authenticated principals. Native superuser or native checkpoint-role authority is required, independently of application administer/execute permissions. Exact CHECKPOINT command tag is required. Receipt separates nontransactional completion and connection release; rollback never undoes a checkpoint. Timeout, cancellation and lost acknowledgement have unknown effect; no automatic replay and no physical durability inference. Synchronous bounded wait; no progress stream or manual cancellation API is advertised.",
+      "notes": "Standalone native CHECKPOINT on an independent autocommit attachment, bound at review/apply to the actual server/startup/database and effective/authenticated principals. Native superuser or native checkpoint-role authority is required, independently of application administer/execute permissions. Exact CHECKPOINT command tag is required. Receipt separates nontransactional completion and connection release; rollback never undoes a checkpoint. Timeout, cancellation and lost acknowledgement have unknown effect; no automatic replay and no physical durability inference. Synchronous bounded wait; no progress stream or manual cancellation API is advertised. Round-tripped by tools/tests/test_ui_descriptor_operations_postgresql.py (dialog draft -> validate -> plan -> apply on a live PostgreSQL 18.3 server, effect observed).",
       "form_reference": "SR-F-030509",
       "produces_log": true
     },
@@ -3377,7 +3377,7 @@
       "fields": [
         {
           "field_id": "duration_seconds",
-          "label": "Native test duration (seconds, 1\u201360)",
+          "label": "Native test duration (seconds, 1–60)",
           "control": "number",
           "default": 3
         },
@@ -3418,7 +3418,7 @@
         },
         {
           "field_id": "seconds_per_test",
-          "label": "Seconds per native test (1\u201360)",
+          "label": "Seconds per native test (1–60)",
           "control": "number",
           "default": 1
         },
@@ -3849,11 +3849,11 @@
         "order": 30
       },
       "tier": 2,
-      "status": "draft",
+      "status": "complete",
       "produces_log": true,
       "confirmation": "none",
       "fields": [],
-      "notes": "Server-scoped inspection of pg_prepared_xacts.",
+      "notes": "Server-scoped inspection of pg_prepared_xacts. Round-tripped by tools/tests/test_ui_descriptor_operations_postgresql.py (dialog draft -> validate -> plan -> apply on a live PostgreSQL 18.3 server, effect observed).",
       "form_reference": "SR-F-030522"
     },
     {
@@ -3865,7 +3865,7 @@
         "order": 30
       },
       "tier": 2,
-      "status": "draft",
+      "status": "complete",
       "confirmation": "confirm",
       "fields": [
         {
@@ -3921,7 +3921,7 @@
           "required": true
         }
       ],
-      "notes": "Server-scoped autocommit COMMIT PREPARED / ROLLBACK PREPARED with pre-dispatch GID/database/owner/XID verification.",
+      "notes": "Server-scoped autocommit COMMIT PREPARED / ROLLBACK PREPARED with pre-dispatch GID/database/owner/XID verification. Round-tripped by tools/tests/test_ui_descriptor_operations_postgresql.py (dialog draft -> validate -> plan -> apply on a live PostgreSQL 18.3 server, effect observed).",
       "form_reference": "SR-F-030523"
     },
     {
@@ -3933,7 +3933,7 @@
         "order": 20
       },
       "tier": 2,
-      "status": "draft",
+      "status": "complete",
       "produces_log": true,
       "confirmation": "none",
       "fields": [
@@ -3973,7 +3973,7 @@
           "required": false
         }
       ],
-      "notes": "Reads effective vs file settings, pending-restart parameters, pg_file_settings errors, pg_hba_file_rules and pg_ident_file_mappings.",
+      "notes": "Reads effective vs file settings, pending-restart parameters, pg_file_settings errors, pg_hba_file_rules and pg_ident_file_mappings. Round-tripped by tools/tests/test_ui_descriptor_operations_postgresql.py (dialog draft -> validate -> plan -> apply on a live PostgreSQL 18.3 server, effect observed).",
       "form_reference": "SR-F-030524"
     },
     {
@@ -3985,7 +3985,7 @@
         "order": 20
       },
       "tier": 2,
-      "status": "draft",
+      "status": "complete",
       "confirmation": "none",
       "fields": [
         {
@@ -4025,7 +4025,7 @@
           "default": true
         }
       ],
-      "notes": "Autocommit ALTER SYSTEM SET with protected shell-command/secret GUC guard, optional pg_reload_conf and pg_settings/pg_file_settings observation.",
+      "notes": "Autocommit ALTER SYSTEM SET with protected shell-command/secret GUC guard, optional pg_reload_conf and pg_settings/pg_file_settings observation. Round-tripped by tools/tests/test_ui_descriptor_operations_postgresql.py (dialog draft -> validate -> plan -> apply on a live PostgreSQL 18.3 server, effect observed).",
       "form_reference": "SR-F-030525"
     },
     {
@@ -4037,7 +4037,7 @@
         "order": 21
       },
       "tier": 2,
-      "status": "draft",
+      "status": "complete",
       "confirmation": "confirm",
       "fields": [
         {
@@ -4060,7 +4060,7 @@
           "required": true
         }
       ],
-      "notes": "Autocommit ALTER SYSTEM RESET with typed parameter confirmation and optional pg_reload_conf.",
+      "notes": "Autocommit ALTER SYSTEM RESET with typed parameter confirmation and optional pg_reload_conf. Round-tripped by tools/tests/test_ui_descriptor_operations_postgresql.py (dialog draft -> validate -> plan -> apply on a live PostgreSQL 18.3 server, effect observed).",
       "form_reference": "SR-F-030526"
     },
     {
@@ -4072,7 +4072,7 @@
         "order": 22
       },
       "tier": 2,
-      "status": "draft",
+      "status": "complete",
       "confirmation": "confirm",
       "fields": [
         {
@@ -4089,7 +4089,7 @@
           "required": true
         }
       ],
-      "notes": "Autocommit ALTER SYSTEM RESET ALL clearing postgresql.auto.conf with explicit RESET ALL confirmation.",
+      "notes": "Autocommit ALTER SYSTEM RESET ALL clearing postgresql.auto.conf with explicit RESET ALL confirmation. Round-tripped by tools/tests/test_ui_descriptor_operations_postgresql.py (dialog draft -> validate -> plan -> apply on a live PostgreSQL 18.3 server, effect observed).",
       "form_reference": "SR-F-030527"
     },
     {
