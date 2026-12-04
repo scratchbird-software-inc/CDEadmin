@@ -102,6 +102,7 @@ These specifications carry no **verify** rows. Their open items are in `docs/SPE
 | --- | --- | --- | --- |
 | V-HR-01 | The existing report scheduler and delivery engine can carry the new report features (scheduled and triggered drafts; approved recipients) | Read `report_scheduler/` and `report_delivery/` | Read |
 | V-HR-02 | The design store's blob table can hold attachments (50 MB each) and apply a separate limit from the 16 MiB screenshot cap | Read `design_store/`; test a 50 MB blob | Read, run |
+| V-HR-04 | The `nagios.cfg` mapping table (`docs/HEALTH_REPORTER.md` section 5.11): the Nagios default values and the presence of six options in every 4.x release were written from memory | Check each against the Nagios Core documentation, or against a real Nagios Core run as an external comparison (decision 7) | External |
 | V-HR-03 | Windows and macOS: the platform teams' engines for the Health Reporter plugins (HR-D10) | Ask the platform teams | External |
 
 ## Summary
@@ -115,7 +116,7 @@ These specifications carry no **verify** rows. Their open items are in `docs/SPE
 | Design & Planning | 2 | |
 | Analytics (paused) | 3 | |
 | ScratchBird | 2 | |
-| Health Reporter, Reporting, dashboard, attachments | 3 | |
-| **Total** | **30** | **48** |
+| Health Reporter, Reporting, dashboard, attachments | 4 | |
+| **Total** | **31** | **48** |
 
-The work order estimated "about 30 places" marked verify plus many "?" cells; this list agrees (30 rows and 48 cells). Five rows can be closed by reading code alone (V-PM-01, V-DD-02, V-CB-01, V-HR-01, V-SB-01); the rest need a running system, a live engine, or another team.
+The work order estimated "about 30 places" marked verify plus many "?" cells; this list agrees (31 rows and 48 cells). Five rows can be closed by reading code alone (V-PM-01, V-DD-02, V-CB-01, V-HR-01, V-SB-01); the rest need a running system, a live engine, or another team.

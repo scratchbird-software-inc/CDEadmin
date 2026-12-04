@@ -194,6 +194,172 @@ Owner: *"We should allow images to be attached to items; many times a photo has 
 
 **Decided (owner, 3 December 2026): one shared capability for every module,** specified in `docs/ATTACHMENTS.md`.
 
+### 5.11 Main configuration options (nagios.cfg) mapping (HR-NAG-CFG-14, HR-NAG-IMP-01)
+
+**To verify:** the Nagios default values in this table, and whether a few options exist in every 4.x release (`enable_embedded_perl`, `use_embedded_perl_implicitly`, `check_for_updates`, `query_socket`, `host_down_disable_service_checks`, `service_check_timeout_state`), were written from memory of the public documentation, not checked against it. Check them against the Nagios Core documentation, or a real Nagios Core run as an external comparison (decision 7), before the table is relied on (`docs/VERIFY_CHECKLIST.md` V-HR-04). `p1_file` is marked Skipped, not Obsolete.
+
+Section 5.1 promises an Engine settings form for the main-configuration options (HR-NAG-CFG-14, screen 25) and an import that reports what it did not take (HR-NAG-IMP-01). This table gives every main-configuration directive of Nagios Core 4.x a fixed fate, so that importing a main configuration file and exporting it again loses nothing (owner decision, 3 December 2026). Each option has one of four dispositions:
+
+* **Mapped:** Robin has a named field for it on the Engine settings form, in the group where the screen puts it (Checking; Remembering; Stale results and flapping; Commands and outward effects). Where the screen shows no such field yet, the group is named and the entry says "field to be added".
+* **Kept:** a valid option Robin does not map to a field. It is stored unchanged as a read-only *carried setting*, shown in the unmapped list on the Engine settings screen, and written back unchanged on export.
+* **Skipped:** not applicable to Robin, with the reason given. It is listed on import and still written back on export when the source file had it.
+* **Obsolete:** removed or ignored in Nagios Core 4. It is reported on import and not stored.
+
+Rules for every row. Importing a value never switches on an outward effect: command execution (HR-D9), event handlers (HR-D18), the passive listener (HR-D14) and notices stay off until an administrator turns them on in Engine settings, and the import report shows what the file asked for. Defaults are those of the public Nagios documentation and sample file and are shown so an absent option can be told from a set one. Robin's own fields not found in Nagios (Allow commands to run, Plugin folders, the retention days, Plugin timeout, Looks back over) have no row here, because they have no `nagios.cfg` option. A directive missing from this table is a defect in this document.
+
+| Option | Default in Nagios | Disposition | Robin field or reason | Note |
+| --- | --- | --- | --- | --- |
+| `log_file` | none (sample: a path under the Nagios var folder) | Skipped | Robin keeps its event log in its own store (Remembering, Event log, days kept). | Written back unchanged on export. |
+| `cfg_file` | none | Skipped | Robin holds objects in its design store, not in a list of files. | Import reads each named file; export writes new files. |
+| `cfg_dir` | none | Skipped | As cfg_file: folders of object files are an import source only. | Subfolders found on import are listed in the import preview. |
+| `object_cache_file` | none | Skipped | Nagios writes a flattened copy of its objects; Robin's effective-configuration view (screen 27) takes its place. | Never read as a source of truth. |
+| `precached_object_file` | none | Skipped | Speeds up Nagios start-up; Robin loads from its store. | Written back if present. |
+| `resource_file` | none | Skipped | The path is not used; the resource macros inside it are imported as protected values (HR-NAG-IMP-02). | Never exported in clear. |
+| `temp_file` | none | Skipped | Scratch file of the Nagios daemon. | Robin uses its own work area. |
+| `temp_path` | none | Skipped | As temp_file (listed on screen 25). |  |
+| `status_file` | none | Skipped | The Nagios web interface reads this file; Robin's status screens read the live state. |  |
+| `status_update_interval` | 10 seconds | Skipped | Only controls how often that file is rewritten. |  |
+| `nagios_user` | none | Skipped | No daemon user: checks run as the Robin user (HR-D9). |  |
+| `nagios_group` | none | Skipped | As nagios_user. |  |
+| `lock_file` | none | Skipped | Robin is not a daemon and needs no lock file (listed on screen 25). |  |
+| `daemon_dumps_core` | 0 | Skipped | Concerns a crashing daemon process. |  |
+| `sleep_time` | 0.25 seconds | Skipped | Internal pause of the Nagios main loop; Robin's scheduler has its own timing. |  |
+| `use_large_installation_tweaks` | 0 | Skipped | Nagios speed trade-offs; Robin's scheduler is sized for the 5,000-service target (HR-D15) without them. | Listed on screen 25. |
+| `p1_file` | none (sample: a path to p1.pl) | Skipped | Helper script for Nagios embedded Perl. Robin starts each plugin directly as a separate program. | Listed on screen 25. |
+| `event_broker_options` | 0 | Skipped | Robin has no broker (event module) interface; outside tools use the action interface instead. | The import report names any broker module found. |
+| `broker_module` | none | Skipped | As event_broker_options; the module is not loaded. | Import reports the module by name so the person knows what stops working. |
+| `query_socket` | none | Skipped | Nagios query-handler socket for add-on tools; Robin offers its action interface instead. | Not in the older option lists; seen in 4.x sample files. |
+| `debug_file` | none | Skipped | Robin has its own diagnostics. |  |
+| `debug_level` | 0 | Skipped | As debug_file. |  |
+| `debug_verbosity` | 1 | Skipped | As debug_file. |  |
+| `max_debug_file_size` | 1000000 bytes | Skipped | As debug_file. |  |
+| `log_rotation_method` | n (none) | Skipped | Robin trims its event log by age, not by switching files (Remembering, Event log). |  |
+| `log_archive_path` | none | Skipped | As log_rotation_method. |  |
+| `use_syslog` | 1 | Skipped | Robin's event log is its own store; the specification names no system-log output. |  |
+| `log_notifications` | 1 | Kept | The event log (screen 31) records notices in full; no switch is specified. | Field to be added if a choice is wanted. |
+| `log_service_retries` | 1 | Kept | Soft-state retries appear in the event log; no switch is specified. |  |
+| `log_host_retries` | 1 | Kept | As log_service_retries, for hosts. |  |
+| `log_event_handlers` | 1 | Mapped | Commands and outward effects: Log every command run (always on). | Robin always logs; an imported 0 is shown but not honoured (HR-D9). |
+| `log_initial_states` | 0 | Kept | Whether the first state after a start is logged; no switch is specified. |  |
+| `log_current_states` | 1 | Kept | Whether current states are logged at each restart; no switch is specified. |  |
+| `log_external_commands` | 1 | Kept | Logging of commands arriving by the external command file. | Depends on the open decision about the external command file. |
+| `log_passive_checks` | 1 | Kept | Whether pushed results are logged; the passive intake screen (33) records what arrived and what was refused. | Field to be added if a choice is wanted. |
+| `check_external_commands` | 1 (sample: 1) | Kept | Whether the external command file is read. | Depends on the open decision about the external command file. |
+| `command_file` | none | Kept | Path of the command file or pipe. | Depends on the open decision about the external command file. |
+| `command_check_interval` | 60 seconds | Kept | How often the command file is read. | Depends on the open decision about the external command file. |
+| `external_command_buffer_slots` | 4096 | Kept | Size of the command intake buffer. | Depends on the open decision about the external command file. |
+| `enable_notifications` | 1 | Mapped | Commands and outward effects: Send notices (field to be added). The live switch is on Control, Global. | Imported value is recorded; outward effects stay off until an administrator turns them on. |
+| `execute_service_checks` | 1 | Mapped | Checking: Run service checks (field to be added). Live switch on Control, Global. |  |
+| `execute_host_checks` | 1 | Mapped | Checking: Run host checks (field to be added). Live switch on Control, Global. |  |
+| `accept_passive_service_checks` | 1 | Mapped | Commands and outward effects: Passive results listener. | Listener stays off after import (HR-D14, HR-D23); the file's value is shown as requested. |
+| `accept_passive_host_checks` | 1 | Mapped | Commands and outward effects: Passive results listener. | As accept_passive_service_checks. |
+| `enable_event_handlers` | 1 | Mapped | Commands and outward effects: Event handlers. | Stays off after import; running a handler needs the three gates of HR-D18. |
+| `global_host_event_handler` | none | Mapped | Commands and outward effects: Event handlers (choice of command, field to be added). | Needs an approved command version (HR-D18). |
+| `global_service_event_handler` | none | Mapped | Commands and outward effects: Event handlers (choice of command, field to be added). | As global_host_event_handler. |
+| `retain_state_information` | 1 | Mapped | Remembering: Keep state over a restart. |  |
+| `state_retention_file` | none | Skipped | Robin keeps state in its own store; reading an old Nagios retention file is the optional HR-NAG-IMP-04. | The path is not used. |
+| `retention_update_interval` | 60 minutes | Mapped | Remembering: Keep state over a restart, how often to save (field to be added). |  |
+| `use_retained_program_state` | 1 | Mapped | Remembering: Keep state over a restart. | One switch covers all three use_retained settings. |
+| `use_retained_scheduling_info` | 0 (sample: 1) | Mapped | Remembering: Keep state over a restart. | As use_retained_program_state. |
+| `retention_scheduling_horizon` | 900 seconds | Kept | Limit on moving checks that were scheduled during a restart. |  |
+| `retained_host_attribute_mask` | 0 | Kept | Which host settings an old retention file may override. | Meaningful only to the Nagios retention format. |
+| `retained_service_attribute_mask` | 0 | Kept | As retained_host_attribute_mask, for services. |  |
+| `retained_process_host_attribute_mask` | 0 | Kept | As above, for engine-wide host settings. |  |
+| `retained_process_service_attribute_mask` | 0 | Kept | As above, for engine-wide service settings. |  |
+| `retained_contact_host_attribute_mask` | 0 | Kept | As above, for contact host settings. |  |
+| `retained_contact_service_attribute_mask` | 0 | Kept | As above, for contact service settings. |  |
+| `interval_length` | 60 seconds | Kept | Length of one interval unit; every interval in the object files is a count of these. | Import uses it to turn object intervals into real time, so values are not misread. |
+| `service_inter_check_delay_method` | s (smart) | Skipped | Robin decides how to spread checks (Checking, Checks at the same time: Robin decides). |  |
+| `host_inter_check_delay_method` | s (smart) | Skipped | As service_inter_check_delay_method. |  |
+| `max_service_check_spread` | 30 minutes | Mapped | Checking: Spread first checks over. | Robin has one spread field; a differing host value is carried and noted. |
+| `max_host_check_spread` | 30 minutes | Mapped | Checking: Spread first checks over. | See max_service_check_spread. |
+| `service_interleave_factor` | s (smart) | Skipped | Robin's scheduler orders checks itself. |  |
+| `max_concurrent_checks` | 0 (no limit) | Mapped | Checking: Checks at the same time. | 0 maps to Robin decides. |
+| `check_result_reaper_frequency` | 10 seconds | Mapped | Checking: Collect results every. |  |
+| `max_check_result_reaper_time` | 30 seconds | Kept | Longest single result-collection pass. | Field to be added in Checking if wanted. |
+| `check_result_path` | none | Skipped | Nagios passes results between processes as files; Robin keeps results in its own store (listed on screen 25). |  |
+| `max_check_result_file_age` | 3600 seconds | Skipped | Age limit for those result files. |  |
+| `cached_host_check_horizon` | 15 seconds | Kept | How old a host state may be and still be reused instead of checking again. |  |
+| `cached_service_check_horizon` | 15 seconds | Kept | As cached_host_check_horizon, for services. |  |
+| `enable_predictive_host_dependency_checks` | 1 | Kept | Extra host checks to settle dependencies. | Dependencies are separate from parents (HR-D19). |
+| `enable_predictive_service_dependency_checks` | 1 | Kept | Extra service checks to settle dependencies. |  |
+| `soft_state_dependencies` | 0 | Kept | Whether dependencies count soft states. |  |
+| `time_change_threshold` | 900 seconds | Kept | Size of a system clock jump that triggers a reschedule. |  |
+| `auto_reschedule_checks` | 0 | Skipped | Nagios marks this experimental; Robin's scheduler balances load itself. |  |
+| `auto_rescheduling_interval` | 30 seconds | Skipped | As auto_reschedule_checks. |  |
+| `auto_rescheduling_window` | 180 seconds | Skipped | As auto_reschedule_checks. |  |
+| `check_for_orphaned_services` | 1 | Kept | Detection of service checks that started and never returned. |  |
+| `check_for_orphaned_hosts` | 1 | Kept | As above, for hosts. |  |
+| `translate_passive_host_checks` | 0 | Kept | Whether a pushed host result is judged by its reachability, not taken as given. | Applies to passive intake. |
+| `passive_host_checks_are_soft` | 0 | Kept | Whether a pushed host result starts as a soft state. | Applies to passive intake. |
+| `enable_environment_macros` | 1 | Kept | Whether macro values are also given to plugins as environment variables. | Robin's macro escaping under HR-D9 still applies. |
+| `allow_empty_hostgroup_assignment` | 0 | Kept | Whether a group may be empty when an object names it. | Used by Check config (HR-NAG-CFG-15). |
+| `service_check_timeout` | 60 seconds | Mapped | Checking: Service check timeout. |  |
+| `service_check_timeout_state` | c (critical) | Kept | The state given to a service whose check timed out. | Field to be added in Checking if wanted. |
+| `host_check_timeout` | 30 seconds | Mapped | Checking: Host check timeout. |  |
+| `host_down_disable_service_checks` | 0 | Kept | Stop checking a host's services while it is down. | Seen only in later 4.x releases. |
+| `event_handler_timeout` | 30 seconds | Mapped | Commands and outward effects: Event handlers, time allowed (field to be added). |  |
+| `notification_timeout` | 30 seconds | Mapped | Commands and outward effects: Send notices, time allowed (field to be added). |  |
+| `ocsp_timeout` | 15 seconds | Mapped | Commands and outward effects: Hand each result to a command, time allowed (field to be added). |  |
+| `ochp_timeout` | 15 seconds | Mapped | Commands and outward effects: Hand each result to a command, time allowed (field to be added). |  |
+| `perfdata_timeout` | 5 seconds | Kept | Time allowed for a performance-data command. |  |
+| `obsess_over_services` | 0 | Mapped | Commands and outward effects: Hand each result to a command. | Off by default (HR-NAG-CHK-09). |
+| `ocsp_command` | none | Mapped | Commands and outward effects: Hand each result to a command (command choice, field to be added). | Needs command execution on. |
+| `obsess_over_hosts` | 0 | Mapped | Commands and outward effects: Hand each result to a command. | As obsess_over_services. |
+| `ochp_command` | none | Mapped | Commands and outward effects: Hand each result to a command (command choice, field to be added). | Needs command execution on. |
+| `process_performance_data` | 0 | Mapped | Remembering: Performance data. | Robin parses and stores it for graphs (HR-NAG-CHK-07). |
+| `host_perfdata_command` | none | Kept | A command that receives each host's performance data. | Robin stores the data itself; no hand-off command in 0.4. |
+| `service_perfdata_command` | none | Kept | As host_perfdata_command, for services. |  |
+| `host_perfdata_file` | none | Skipped | Robin does not write performance-data files for outside graphers. |  |
+| `service_perfdata_file` | none | Skipped | As host_perfdata_file. |  |
+| `host_perfdata_file_template` | (built-in line) | Skipped | Layout of those files. |  |
+| `service_perfdata_file_template` | (built-in line) | Skipped | As above. |  |
+| `host_perfdata_file_mode` | a (append) | Skipped | Write mode of those files. |  |
+| `service_perfdata_file_mode` | a (append) | Skipped | As above. |  |
+| `host_perfdata_file_processing_interval` | 0 (never) | Skipped | How often those files are handed on. |  |
+| `service_perfdata_file_processing_interval` | 0 (never) | Skipped | As above. |  |
+| `host_perfdata_file_processing_command` | none | Skipped | The command that handles those files. |  |
+| `service_perfdata_file_processing_command` | none | Skipped | As above. |  |
+| `check_service_freshness` | 1 | Mapped | Stale results and flapping: Check freshness. | Stale means UNKNOWN, not heard, never OK (HR-D20). |
+| `check_host_freshness` | 0 | Mapped | Stale results and flapping: Check freshness. | As check_service_freshness. |
+| `service_freshness_check_interval` | 60 seconds | Mapped | Stale results and flapping: Check freshness, how often to look (field to be added). | Unit of the per-object wait is still open (screens, open items). |
+| `host_freshness_check_interval` | 60 seconds | Mapped | Stale results and flapping: Check freshness, how often to look (field to be added). | As above. |
+| `additional_freshness_latency` | 15 seconds | Mapped | Stale results and flapping: Extra wait before stale. |  |
+| `enable_flap_detection` | 1 | Mapped | Stale results and flapping: Detect flapping. | A flapping object counts as a warning in roll-ups (decision 12). |
+| `low_service_flap_threshold` | 20.0 percent | Mapped | Stale results and flapping: Services start / stop at (stop value). |  |
+| `high_service_flap_threshold` | 30.0 percent | Mapped | Stale results and flapping: Services start / stop at (start value). |  |
+| `low_host_flap_threshold` | 20.0 percent | Mapped | Stale results and flapping: Hosts start / stop at (stop value). |  |
+| `high_host_flap_threshold` | 30.0 percent | Mapped | Stale results and flapping: Hosts start / stop at (start value). | Robin's Looks back over 21 checks has no Nagios option; Nagios fixes it at 21. |
+| `date_format` | us | Skipped | Robin shows dates in the person's own language and format (15 locales). |  |
+| `use_timezone` | none (system zone) | Kept | The time zone given to the engine and to macros. |  |
+| `illegal_object_name_chars` | (sample list of symbols) | Kept | Characters not allowed in object names. | Import reports names that break it. |
+| `illegal_macro_output_chars` | (sample list of symbols) | Kept | Characters removed from macro values before a command runs. | Robin's own escaping (HR-D9) applies as well. |
+| `use_regexp_matching` | 0 | Kept | Whether object files may use pattern matching in names. | Import honours it when reading the files. |
+| `use_true_regexp_matching` | 0 | Kept | Whether such patterns are full regular expressions. | As use_regexp_matching. |
+| `admin_email` | none | Kept | Value of the $ADMINEMAIL$ macro. | Used when commands are shown or run. |
+| `admin_pager` | none | Kept | Value of the $ADMINPAGER$ macro. |  |
+| `check_for_updates` | 1 | Obsolete | Removed in later 4.x releases; Robin never contacts Nagios sites. |  |
+| `bare_update_check` | 0 | Obsolete | Removed together with check_for_updates. |  |
+| `enable_embedded_perl` | 1 | Obsolete | Embedded Perl left Nagios Core in 4.x. |  |
+| `use_embedded_perl_implicitly` | 1 | Obsolete | As enable_embedded_perl. |  |
+| `free_child_process_memory` | 1 | Obsolete | Ignored by Nagios Core 4. |  |
+| `child_processes_fork_twice` | 1 | Obsolete | Ignored by Nagios Core 4. |  |
+| `service_reaper_frequency` | 10 seconds | Obsolete | Old name of check_result_reaper_frequency. | If found, its value is reported next to the current option. |
+| `aggregate_status_updates` | 1 | Obsolete | Removed in Nagios Core 3 and later. |  |
+| `downtime_file` | none | Obsolete | Replaced by state retention in Nagios Core 3 and later. |  |
+| `comment_file` | none | Obsolete | As downtime_file. |  |
+| `use_aggressive_host_checking` | 0 | Obsolete | Removed in Nagios Core 4 (older spelling use_agressive_host_checking). | Reported for either spelling. |
+
+**Not decided here.** These options wait on open decisions; they are Kept, so nothing is lost either way:
+
+* `log_external_commands`, `check_external_commands`, `command_file`, `command_check_interval`, `external_command_buffer_slots`: the Nagios external command file (decision 2 and 17). The working position is that the file interface is not in 0.4; if the owner includes it, these become Mapped to fields in the group Commands and outward effects.
+* `accept_passive_service_checks`, `accept_passive_host_checks`, `translate_passive_host_checks`, `passive_host_checks_are_soft`: the wire format and handling of the passive listener are not specified (screen 33 open items).
+* `check_service_freshness`, `check_host_freshness`, `service_freshness_check_interval`, `host_freshness_check_interval`, `additional_freshness_latency`: the unit of "expected every" and what the state engine does at stale time are not specified beyond HR-D20.
+* `state_retention_file`, `retain_state_information` and the `retained_*_attribute_mask` options: whether and how an old Nagios retention file is read depends on the optional HR-NAG-IMP-04.
+* `enable_event_handlers`, `global_host_event_handler`, `global_service_event_handler`, `ocsp_command`, `ochp_command`: they hold a command, so they follow HR-D9 and the approval of HR-D18 once the command is imported.
+
+**Count summary** (140 directives): Mapped 38, Kept 44, Skipped 47, Obsolete 11.
+
 ## 6. Database-aware services (HR-DB, HR-D11)
 
 Built-in service types on Robin's own drivers, tied to the host that carries the database and usable in any Nagios object (service, dependency, escalation, report):
