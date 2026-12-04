@@ -3421,7 +3421,7 @@
       "resource_kind": "database",
       "title": "Stage host startup temp store directory",
       "tier": 2,
-      "status": "draft",
+      "status": "blocked",
       "confirmation": "none",
       "menu": {
         "category": "maintenance"
@@ -3479,14 +3479,21 @@
         }
       ],
       "notes": "Task sqlite_connection_pragmas; fixed pragma=temp_store_directory. Inspect/review/set_connection_pragma. Requires authenticated application-host Administrator, filesystem/administer/execute authority and the original-session native configuration component. This publishes future process startup policy; it never changes a live process or its TEMP data. Show configured and applied startup revisions separately, and restart_required. Native pragma_list gates build/platform availability. Restart is a separate host action; admission checks uninitialized SQLite, one OS thread and accepted directory identities before opening application databases. Failure aborts startup and preserves a receipt. No automatic restart, live fallback, or replay. Native VFS may ignore physical storage placement. Unknown publication requires inspection and a new review.",
-      "form_reference": "SR-F-030899"
+      "form_reference": "SR-F-030899",
+      "blocked": {
+        "reason": "Staging the host startup temp-store directory is proven by the startup-policy suite, which skips here because the native configuration helper is not built on this host.",
+        "requires": [
+          "sqlite-config-helper"
+        ],
+        "since": "2026-12-04"
+      }
     },
     {
       "operation_id": "set_connection_pragma_data_store_directory",
       "resource_kind": "database",
       "title": "Stage host startup data store directory",
       "tier": 2,
-      "status": "draft",
+      "status": "blocked",
       "confirmation": "none",
       "menu": {
         "category": "maintenance"
@@ -3544,7 +3551,15 @@
         }
       ],
       "notes": "Task sqlite_connection_pragmas; fixed pragma=data_store_directory. Inspect/review/set_connection_pragma. Requires authenticated application-host Administrator, filesystem/administer/execute authority and the original-session native configuration component. This publishes future process startup policy; it never changes a live process or its TEMP data. Show configured and applied startup revisions separately, and restart_required. Native pragma_list gates build/platform availability. Restart is a separate host action; admission checks uninitialized SQLite, one OS thread and accepted directory identities before opening application databases. Failure aborts startup and preserves a receipt. No automatic restart, live fallback, or replay. Native VFS may ignore physical storage placement. Unknown publication requires inspection and a new review.",
-      "form_reference": "SR-F-030900"
+      "form_reference": "SR-F-030900",
+      "blocked": {
+        "reason": "The pragma exists only in a SQLite built for Windows; it is absent on this host, so the stated refusal is all that can be tested.",
+        "requires": [
+          "sqlite-windows-host",
+          "sqlite-config-helper"
+        ],
+        "since": "2026-12-04"
+      }
     },
     {
       "operation_id": "set_connection_pragma_sql_trace",
@@ -3880,7 +3895,7 @@
       "resource_kind": "database",
       "title": "Configure native VFS lock proxy",
       "tier": 2,
-      "status": "draft",
+      "status": "blocked",
       "confirmation": "none",
       "menu": {
         "category": "maintenance"
@@ -3944,7 +3959,14 @@
         }
       ],
       "notes": "Task sqlite_connection_pragmas, fixed pragma=lock_proxy_file; inspect/review/set_connection_pragma on original handle with registered filesystem authority and filesystem/administer/execute permissions. Requires actual ENABLE_LOCKING_STYLE=1 and native pragma_list entry; unavailable on standard Linux builds. Getter may acquire a VFS conch lock. Review is bound to original source work and file schema; no caller transaction at apply. AUTO requests :auto:, whose observed path is native-selected. Native VFS does not generally allow disabling proxy mode; no OFF workflow offered. Unknown outcome requires closing original session, no automatic replay. macOS native qualification belongs to platform team.",
-      "form_reference": "SR-F-030908"
+      "form_reference": "SR-F-030908",
+      "blocked": {
+        "reason": "The pragma exists only in a SQLite built with proxy locking (macOS); on this host it is absent and the refusal is tested, the effect is not.",
+        "requires": [
+          "sqlite-proxy-locking-platform"
+        ],
+        "since": "2026-12-04"
+      }
     },
     {
       "operation_id": "editor_extension_inventory",
@@ -4341,11 +4363,11 @@
         "category": "diagnostics"
       },
       "tier": 2,
-      "status": "draft",
+      "status": "complete",
       "confirmation": "none",
       "fields": [],
       "description": "Uses the selected original query connection. Uses main, TEMP and attached schemas on the exact original connection. Start requires an open caller transaction. Native stages use an owned savepoint; successful DDL remains pending for the caller to commit or roll back. Never reopen the registered file or automatically replay.",
-      "notes": "Backend task transport sqlite_editor_operation; request={operation_id, draft}. Discover exact transport and outcome contracts with operation_id=describe. These are original-session tasks, not independent-file provider plan/apply operations. Shared shell routing/presentation remains with the UI team.",
+      "notes": "Backend task transport sqlite_editor_operation; request={operation_id, draft}. Discover exact transport and outcome contracts with operation_id=describe. These are original-session tasks, not independent-file provider plan/apply operations. Shared shell routing/presentation remains with the UI team. Round-tripped by tools/tests/test_sqlite_job_descriptors.py (test_schema_source_catalog_and_receipt_lifecycle_through_the_adapter) (dialog draft compiled and routed through the adapter and the workspace service's real native managers, effect observed); listed in LIVE_ELSEWHERE of tools/tests/test_ui_descriptor_operations_sqlite.py.",
       "form_reference": "SR-F-030923"
     },
     {
@@ -5011,7 +5033,7 @@
         "category": "diagnostics"
       },
       "tier": 2,
-      "status": "draft",
+      "status": "complete",
       "confirmation": "none",
       "fields": [
         {
@@ -5028,7 +5050,7 @@
         }
       ],
       "description": "Uses the selected original query connection. Owner/endpoint/registered-target bound archive access does not require a live query session. Receipt reads send no native SQL and cannot restore native authority. Cancellation is a request, not proof of rollback; show the final native receipt. Active receipts cannot be removed.",
-      "notes": "Backend task transport sqlite_editor_operation; request={operation_id, draft}. Discover exact transport and outcome contracts with operation_id=describe. These are original-session tasks, not independent-file provider plan/apply operations. Shared shell routing/presentation remains with the UI team.",
+      "notes": "Backend task transport sqlite_editor_operation; request={operation_id, draft}. Discover exact transport and outcome contracts with operation_id=describe. These are original-session tasks, not independent-file provider plan/apply operations. Shared shell routing/presentation remains with the UI team. Round-tripped by tools/tests/test_sqlite_job_descriptors.py (test_schema_source_catalog_and_receipt_lifecycle_through_the_adapter) (dialog draft compiled and routed through the adapter and the workspace service's real native managers, effect observed); listed in LIVE_ELSEWHERE of tools/tests/test_ui_descriptor_operations_sqlite.py.",
       "form_reference": "SR-F-030929"
     },
     {
@@ -5039,7 +5061,7 @@
         "category": "diagnostics"
       },
       "tier": 2,
-      "status": "draft",
+      "status": "complete",
       "confirmation": "none",
       "fields": [
         {
@@ -5050,7 +5072,7 @@
         }
       ],
       "description": "Uses the selected original query connection. Owner/endpoint/registered-target bound archive access does not require a live query session. Receipt reads send no native SQL and cannot restore native authority. Cancellation is a request, not proof of rollback; show the final native receipt. Active receipts cannot be removed.",
-      "notes": "Backend task transport sqlite_editor_operation; request={operation_id, draft}. Discover exact transport and outcome contracts with operation_id=describe. These are original-session tasks, not independent-file provider plan/apply operations. Shared shell routing/presentation remains with the UI team.",
+      "notes": "Backend task transport sqlite_editor_operation; request={operation_id, draft}. Discover exact transport and outcome contracts with operation_id=describe. These are original-session tasks, not independent-file provider plan/apply operations. Shared shell routing/presentation remains with the UI team. Round-tripped by tools/tests/test_sqlite_job_descriptors.py (test_schema_source_catalog_and_receipt_lifecycle_through_the_adapter) (dialog draft compiled and routed through the adapter and the workspace service's real native managers, effect observed); listed in LIVE_ELSEWHERE of tools/tests/test_ui_descriptor_operations_sqlite.py.",
       "form_reference": "SR-F-030930"
     },
     {
@@ -5072,7 +5094,7 @@
         }
       ],
       "description": "Uses the selected original query connection. Owner/endpoint/registered-target bound archive access does not require a live query session. Receipt reads send no native SQL and cannot restore native authority. Cancellation is a request, not proof of rollback; show the final native receipt. Active receipts cannot be removed.",
-      "notes": "Backend task transport sqlite_editor_operation; request={operation_id, draft}. Discover exact transport and outcome contracts with operation_id=describe. These are original-session tasks, not independent-file provider plan/apply operations. Shared shell routing/presentation remains with the UI team.",
+      "notes": "Backend task transport sqlite_editor_operation; request={operation_id, draft}. Discover exact transport and outcome contracts with operation_id=describe. These are original-session tasks, not independent-file provider plan/apply operations. Shared shell routing/presentation remains with the UI team. Still draft: cancelling a review with no active worker is a no-op by design, which is tested; cancelling a running worker is not yet proven deterministically.",
       "form_reference": "SR-F-030931"
     },
     {
@@ -5083,7 +5105,7 @@
         "category": "diagnostics"
       },
       "tier": 2,
-      "status": "draft",
+      "status": "complete",
       "confirmation": "confirm",
       "fields": [
         {
@@ -5100,7 +5122,7 @@
         }
       ],
       "description": "Uses the selected original query connection. Owner/endpoint/registered-target bound archive access does not require a live query session. Receipt reads send no native SQL and cannot restore native authority. Cancellation is a request, not proof of rollback; show the final native receipt. Active receipts cannot be removed.",
-      "notes": "Backend task transport sqlite_editor_operation; request={operation_id, draft}. Discover exact transport and outcome contracts with operation_id=describe. These are original-session tasks, not independent-file provider plan/apply operations. Shared shell routing/presentation remains with the UI team.",
+      "notes": "Backend task transport sqlite_editor_operation; request={operation_id, draft}. Discover exact transport and outcome contracts with operation_id=describe. These are original-session tasks, not independent-file provider plan/apply operations. Shared shell routing/presentation remains with the UI team. Round-tripped by tools/tests/test_sqlite_job_descriptors.py (test_schema_source_catalog_and_receipt_lifecycle_through_the_adapter) (dialog draft compiled and routed through the adapter and the workspace service's real native managers, effect observed); listed in LIVE_ELSEWHERE of tools/tests/test_ui_descriptor_operations_sqlite.py.",
       "form_reference": "SR-F-030932"
     },
     {
@@ -5382,7 +5404,7 @@
         "category": "maintenance"
       },
       "tier": 2,
-      "status": "draft",
+      "status": "complete",
       "confirmation": "none",
       "fields": [
         {
@@ -5405,7 +5427,8 @@
         }
       ],
       "description": "Typed native SQLite capture/artifact workflow. Owned endpoint, target and session/job admission remains authoritative. Review exact native helper availability, immutable input identities and outcome receipts. No automatic replay or inferred transaction finality.",
-      "form_reference": "SR-F-030940"
+      "form_reference": "SR-F-030940",
+      "notes": "Round-tripped by tools/tests/test_sqlite_job_descriptors.py (test_capture_diff_reports_the_attached_table_difference) (dialog draft compiled, routed through the workspace service's real native job managers, native effect observed); listed in LIVE_ELSEWHERE of tools/tests/test_ui_descriptor_operations_sqlite.py."
     },
     {
       "operation_id": "editor_capture_table_filter",
@@ -5467,7 +5490,7 @@
         "category": "maintenance"
       },
       "tier": 2,
-      "status": "draft",
+      "status": "complete",
       "confirmation": "none",
       "fields": [
         {
@@ -5486,7 +5509,8 @@
         }
       ],
       "description": "Typed native SQLite capture/artifact workflow. Owned endpoint, target and session/job admission remains authoritative. Review exact native helper availability, immutable input identities and outcome receipts. No automatic replay or inferred transaction finality.",
-      "form_reference": "SR-F-030942"
+      "form_reference": "SR-F-030942",
+      "notes": "Round-tripped by tools/tests/test_sqlite_job_descriptors.py (test_export_family_review_start_status_files_reconcile_list_and_remove) (dialog draft compiled, routed through the workspace service's real native job managers, native effect observed); listed in LIVE_ELSEWHERE of tools/tests/test_ui_descriptor_operations_sqlite.py."
     },
     {
       "operation_id": "editor_export_status",
@@ -5496,7 +5520,7 @@
         "category": "maintenance"
       },
       "tier": 2,
-      "status": "draft",
+      "status": "complete",
       "confirmation": "none",
       "fields": [
         {
@@ -5507,7 +5531,8 @@
         }
       ],
       "description": "Typed native SQLite capture/artifact workflow. Owned endpoint, target and session/job admission remains authoritative. Review exact native helper availability, immutable input identities and outcome receipts. No automatic replay or inferred transaction finality.",
-      "form_reference": "SR-F-030943"
+      "form_reference": "SR-F-030943",
+      "notes": "Round-tripped by tools/tests/test_sqlite_job_descriptors.py (test_apply_cancel_before_dispatch_leaves_the_database_unchanged) (dialog draft compiled, routed through the workspace service's real native job managers, native effect observed); listed in LIVE_ELSEWHERE of tools/tests/test_ui_descriptor_operations_sqlite.py."
     },
     {
       "operation_id": "editor_export_cancel",
@@ -5517,7 +5542,7 @@
         "category": "maintenance"
       },
       "tier": 2,
-      "status": "draft",
+      "status": "complete",
       "confirmation": "none",
       "fields": [
         {
@@ -5528,7 +5553,8 @@
         }
       ],
       "description": "Typed native SQLite capture/artifact workflow. Owned endpoint, target and session/job admission remains authoritative. Review exact native helper availability, immutable input identities and outcome receipts. No automatic replay or inferred transaction finality.",
-      "form_reference": "SR-F-030944"
+      "form_reference": "SR-F-030944",
+      "notes": "Round-tripped by tools/tests/test_sqlite_job_descriptors.py (test_export_cancel_before_dispatch_prevents_the_export) (dialog draft compiled, routed through the workspace service's real native job managers, native effect observed); listed in LIVE_ELSEWHERE of tools/tests/test_ui_descriptor_operations_sqlite.py."
     },
     {
       "operation_id": "editor_export_reconcile",
@@ -5538,7 +5564,7 @@
         "category": "maintenance"
       },
       "tier": 2,
-      "status": "draft",
+      "status": "complete",
       "confirmation": "none",
       "fields": [
         {
@@ -5549,7 +5575,8 @@
         }
       ],
       "description": "Typed native SQLite capture/artifact workflow. Owned endpoint, target and session/job admission remains authoritative. Review exact native helper availability, immutable input identities and outcome receipts. No automatic replay or inferred transaction finality.",
-      "form_reference": "SR-F-030945"
+      "form_reference": "SR-F-030945",
+      "notes": "Round-tripped by tools/tests/test_sqlite_job_descriptors.py (test_export_family_review_start_status_files_reconcile_list_and_remove) (dialog draft compiled, routed through the workspace service's real native job managers, native effect observed); listed in LIVE_ELSEWHERE of tools/tests/test_ui_descriptor_operations_sqlite.py."
     },
     {
       "operation_id": "editor_export_files",
@@ -5559,7 +5586,7 @@
         "category": "maintenance"
       },
       "tier": 2,
-      "status": "draft",
+      "status": "complete",
       "confirmation": "none",
       "fields": [
         {
@@ -5584,7 +5611,8 @@
         }
       ],
       "description": "Typed native SQLite capture/artifact workflow. Owned endpoint, target and session/job admission remains authoritative. Review exact native helper availability, immutable input identities and outcome receipts. No automatic replay or inferred transaction finality.",
-      "form_reference": "SR-F-030946"
+      "form_reference": "SR-F-030946",
+      "notes": "Round-tripped by tools/tests/test_sqlite_job_descriptors.py (test_export_cancel_before_dispatch_prevents_the_export) (dialog draft compiled, routed through the workspace service's real native job managers, native effect observed); listed in LIVE_ELSEWHERE of tools/tests/test_ui_descriptor_operations_sqlite.py."
     },
     {
       "operation_id": "editor_export_remove_artifact",
@@ -5594,7 +5622,7 @@
         "category": "maintenance"
       },
       "tier": 2,
-      "status": "draft",
+      "status": "complete",
       "confirmation": "none",
       "fields": [
         {
@@ -5611,7 +5639,8 @@
         }
       ],
       "description": "Typed native SQLite capture/artifact workflow. Owned endpoint, target and session/job admission remains authoritative. Review exact native helper availability, immutable input identities and outcome receipts. No automatic replay or inferred transaction finality.",
-      "form_reference": "SR-F-030947"
+      "form_reference": "SR-F-030947",
+      "notes": "Round-tripped by tools/tests/test_sqlite_job_descriptors.py (test_export_family_review_start_status_files_reconcile_list_and_remove) (dialog draft compiled, routed through the workspace service's real native job managers, native effect observed); listed in LIVE_ELSEWHERE of tools/tests/test_ui_descriptor_operations_sqlite.py."
     },
     {
       "operation_id": "editor_export_start",
@@ -5621,7 +5650,7 @@
         "category": "maintenance"
       },
       "tier": 2,
-      "status": "draft",
+      "status": "complete",
       "confirmation": "none",
       "fields": [
         {
@@ -5645,7 +5674,8 @@
         }
       ],
       "description": "Typed native SQLite capture/artifact workflow. Owned endpoint, target and session/job admission remains authoritative. Review exact native helper availability, immutable input identities and outcome receipts. No automatic replay or inferred transaction finality.",
-      "form_reference": "SR-F-030948"
+      "form_reference": "SR-F-030948",
+      "notes": "Round-tripped by tools/tests/test_sqlite_job_descriptors.py (test_apply_cancel_before_dispatch_leaves_the_database_unchanged) (dialog draft compiled, routed through the workspace service's real native job managers, native effect observed); listed in LIVE_ELSEWHERE of tools/tests/test_ui_descriptor_operations_sqlite.py."
     },
     {
       "operation_id": "editor_apply_list",
@@ -5655,7 +5685,7 @@
         "category": "maintenance"
       },
       "tier": 2,
-      "status": "draft",
+      "status": "complete",
       "confirmation": "none",
       "fields": [
         {
@@ -5674,7 +5704,8 @@
         }
       ],
       "description": "Typed native SQLite capture/artifact workflow. Owned endpoint, target and session/job admission remains authoritative. Review exact native helper availability, immutable input identities and outcome receipts. No automatic replay or inferred transaction finality.",
-      "form_reference": "SR-F-030949"
+      "form_reference": "SR-F-030949",
+      "notes": "Round-tripped by tools/tests/test_sqlite_job_descriptors.py (test_apply_family_catalog_sources_review_start_status_files_reconcile_list_and_remove) (dialog draft compiled, routed through the workspace service's real native job managers, native effect observed); listed in LIVE_ELSEWHERE of tools/tests/test_ui_descriptor_operations_sqlite.py."
     },
     {
       "operation_id": "editor_apply_status",
@@ -5684,7 +5715,7 @@
         "category": "maintenance"
       },
       "tier": 2,
-      "status": "draft",
+      "status": "complete",
       "confirmation": "none",
       "fields": [
         {
@@ -5695,7 +5726,8 @@
         }
       ],
       "description": "Typed native SQLite capture/artifact workflow. Owned endpoint, target and session/job admission remains authoritative. Review exact native helper availability, immutable input identities and outcome receipts. No automatic replay or inferred transaction finality.",
-      "form_reference": "SR-F-030950"
+      "form_reference": "SR-F-030950",
+      "notes": "Round-tripped by tools/tests/test_sqlite_job_descriptors.py (test_apply_conflict_and_decide_reach_the_live_native_callback) (dialog draft compiled, routed through the workspace service's real native job managers, native effect observed); listed in LIVE_ELSEWHERE of tools/tests/test_ui_descriptor_operations_sqlite.py."
     },
     {
       "operation_id": "editor_apply_cancel",
@@ -5705,7 +5737,7 @@
         "category": "maintenance"
       },
       "tier": 2,
-      "status": "draft",
+      "status": "complete",
       "confirmation": "none",
       "fields": [
         {
@@ -5716,7 +5748,8 @@
         }
       ],
       "description": "Typed native SQLite capture/artifact workflow. Owned endpoint, target and session/job admission remains authoritative. Review exact native helper availability, immutable input identities and outcome receipts. No automatic replay or inferred transaction finality.",
-      "form_reference": "SR-F-030951"
+      "form_reference": "SR-F-030951",
+      "notes": "Round-tripped by tools/tests/test_sqlite_job_descriptors.py (test_apply_cancel_before_dispatch_leaves_the_database_unchanged) (dialog draft compiled, routed through the workspace service's real native job managers, native effect observed); listed in LIVE_ELSEWHERE of tools/tests/test_ui_descriptor_operations_sqlite.py."
     },
     {
       "operation_id": "editor_apply_reconcile",
@@ -5726,7 +5759,7 @@
         "category": "maintenance"
       },
       "tier": 2,
-      "status": "draft",
+      "status": "complete",
       "confirmation": "none",
       "fields": [
         {
@@ -5737,7 +5770,8 @@
         }
       ],
       "description": "Typed native SQLite capture/artifact workflow. Owned endpoint, target and session/job admission remains authoritative. Review exact native helper availability, immutable input identities and outcome receipts. No automatic replay or inferred transaction finality.",
-      "form_reference": "SR-F-030952"
+      "form_reference": "SR-F-030952",
+      "notes": "Round-tripped by tools/tests/test_sqlite_job_descriptors.py (test_apply_family_catalog_sources_review_start_status_files_reconcile_list_and_remove) (dialog draft compiled, routed through the workspace service's real native job managers, native effect observed); listed in LIVE_ELSEWHERE of tools/tests/test_ui_descriptor_operations_sqlite.py."
     },
     {
       "operation_id": "editor_apply_files",
@@ -5747,7 +5781,7 @@
         "category": "maintenance"
       },
       "tier": 2,
-      "status": "draft",
+      "status": "complete",
       "confirmation": "none",
       "fields": [
         {
@@ -5772,7 +5806,8 @@
         }
       ],
       "description": "Typed native SQLite capture/artifact workflow. Owned endpoint, target and session/job admission remains authoritative. Review exact native helper availability, immutable input identities and outcome receipts. No automatic replay or inferred transaction finality.",
-      "form_reference": "SR-F-030953"
+      "form_reference": "SR-F-030953",
+      "notes": "Round-tripped by tools/tests/test_sqlite_job_descriptors.py (test_apply_family_catalog_sources_review_start_status_files_reconcile_list_and_remove) (dialog draft compiled, routed through the workspace service's real native job managers, native effect observed); listed in LIVE_ELSEWHERE of tools/tests/test_ui_descriptor_operations_sqlite.py."
     },
     {
       "operation_id": "editor_apply_remove_artifact",
@@ -5782,7 +5817,7 @@
         "category": "maintenance"
       },
       "tier": 2,
-      "status": "draft",
+      "status": "complete",
       "confirmation": "none",
       "fields": [
         {
@@ -5799,7 +5834,8 @@
         }
       ],
       "description": "Typed native SQLite capture/artifact workflow. Owned endpoint, target and session/job admission remains authoritative. Review exact native helper availability, immutable input identities and outcome receipts. No automatic replay or inferred transaction finality.",
-      "form_reference": "SR-F-030954"
+      "form_reference": "SR-F-030954",
+      "notes": "Round-tripped by tools/tests/test_sqlite_job_descriptors.py (test_apply_family_catalog_sources_review_start_status_files_reconcile_list_and_remove) (dialog draft compiled, routed through the workspace service's real native job managers, native effect observed); listed in LIVE_ELSEWHERE of tools/tests/test_ui_descriptor_operations_sqlite.py."
     },
     {
       "operation_id": "editor_apply_start",
@@ -5809,7 +5845,7 @@
         "category": "maintenance"
       },
       "tier": 2,
-      "status": "draft",
+      "status": "complete",
       "confirmation": "none",
       "fields": [
         {
@@ -5833,7 +5869,8 @@
         }
       ],
       "description": "Typed native SQLite capture/artifact workflow. Owned endpoint, target and session/job admission remains authoritative. Review exact native helper availability, immutable input identities and outcome receipts. No automatic replay or inferred transaction finality.",
-      "form_reference": "SR-F-030955"
+      "form_reference": "SR-F-030955",
+      "notes": "Round-tripped by tools/tests/test_sqlite_job_descriptors.py (test_apply_cancel_before_dispatch_leaves_the_database_unchanged) (dialog draft compiled, routed through the workspace service's real native job managers, native effect observed); listed in LIVE_ELSEWHERE of tools/tests/test_ui_descriptor_operations_sqlite.py."
     },
     {
       "operation_id": "editor_apply_catalog",
@@ -5843,11 +5880,12 @@
         "category": "maintenance"
       },
       "tier": 2,
-      "status": "draft",
+      "status": "complete",
       "confirmation": "none",
       "fields": [],
       "description": "Typed native SQLite capture/artifact workflow. Owned endpoint, target and session/job admission remains authoritative. Review exact native helper availability, immutable input identities and outcome receipts. No automatic replay or inferred transaction finality.",
-      "form_reference": "SR-F-030956"
+      "form_reference": "SR-F-030956",
+      "notes": "Round-tripped by tools/tests/test_sqlite_job_descriptors.py (test_apply_family_catalog_sources_review_start_status_files_reconcile_list_and_remove) (dialog draft compiled, routed through the workspace service's real native job managers, native effect observed); listed in LIVE_ELSEWHERE of tools/tests/test_ui_descriptor_operations_sqlite.py."
     },
     {
       "operation_id": "editor_transform_list",
@@ -5857,7 +5895,7 @@
         "category": "maintenance"
       },
       "tier": 2,
-      "status": "draft",
+      "status": "complete",
       "confirmation": "none",
       "fields": [
         {
@@ -5876,7 +5914,8 @@
         }
       ],
       "description": "Typed native SQLite capture/artifact workflow. Owned endpoint, target and session/job admission remains authoritative. Review exact native helper availability, immutable input identities and outcome receipts. No automatic replay or inferred transaction finality.",
-      "form_reference": "SR-F-030957"
+      "form_reference": "SR-F-030957",
+      "notes": "Round-tripped by tools/tests/test_sqlite_job_descriptors.py (test_transform_family_invert_is_a_real_changeset_that_undoes_the_apply) (dialog draft compiled, routed through the workspace service's real native job managers, native effect observed); listed in LIVE_ELSEWHERE of tools/tests/test_ui_descriptor_operations_sqlite.py."
     },
     {
       "operation_id": "editor_transform_status",
@@ -5886,7 +5925,7 @@
         "category": "maintenance"
       },
       "tier": 2,
-      "status": "draft",
+      "status": "complete",
       "confirmation": "none",
       "fields": [
         {
@@ -5897,7 +5936,8 @@
         }
       ],
       "description": "Typed native SQLite capture/artifact workflow. Owned endpoint, target and session/job admission remains authoritative. Review exact native helper availability, immutable input identities and outcome receipts. No automatic replay or inferred transaction finality.",
-      "form_reference": "SR-F-030958"
+      "form_reference": "SR-F-030958",
+      "notes": "Round-tripped by tools/tests/test_sqlite_job_descriptors.py (test_transform_family_invert_is_a_real_changeset_that_undoes_the_apply) (dialog draft compiled, routed through the workspace service's real native job managers, native effect observed); listed in LIVE_ELSEWHERE of tools/tests/test_ui_descriptor_operations_sqlite.py."
     },
     {
       "operation_id": "editor_transform_cancel",
@@ -5907,7 +5947,7 @@
         "category": "maintenance"
       },
       "tier": 2,
-      "status": "draft",
+      "status": "complete",
       "confirmation": "none",
       "fields": [
         {
@@ -5918,7 +5958,8 @@
         }
       ],
       "description": "Typed native SQLite capture/artifact workflow. Owned endpoint, target and session/job admission remains authoritative. Review exact native helper availability, immutable input identities and outcome receipts. No automatic replay or inferred transaction finality.",
-      "form_reference": "SR-F-030959"
+      "form_reference": "SR-F-030959",
+      "notes": "Round-tripped by tools/tests/test_sqlite_job_descriptors.py (test_transform_cancel_before_dispatch_produces_no_output) (dialog draft compiled, routed through the workspace service's real native job managers, native effect observed); listed in LIVE_ELSEWHERE of tools/tests/test_ui_descriptor_operations_sqlite.py."
     },
     {
       "operation_id": "editor_transform_reconcile",
@@ -5928,7 +5969,7 @@
         "category": "maintenance"
       },
       "tier": 2,
-      "status": "draft",
+      "status": "complete",
       "confirmation": "none",
       "fields": [
         {
@@ -5939,7 +5980,8 @@
         }
       ],
       "description": "Typed native SQLite capture/artifact workflow. Owned endpoint, target and session/job admission remains authoritative. Review exact native helper availability, immutable input identities and outcome receipts. No automatic replay or inferred transaction finality.",
-      "form_reference": "SR-F-030960"
+      "form_reference": "SR-F-030960",
+      "notes": "Round-tripped by tools/tests/test_sqlite_job_descriptors.py (test_transform_family_invert_is_a_real_changeset_that_undoes_the_apply) (dialog draft compiled, routed through the workspace service's real native job managers, native effect observed); listed in LIVE_ELSEWHERE of tools/tests/test_ui_descriptor_operations_sqlite.py."
     },
     {
       "operation_id": "editor_transform_files",
@@ -5949,7 +5991,7 @@
         "category": "maintenance"
       },
       "tier": 2,
-      "status": "draft",
+      "status": "complete",
       "confirmation": "none",
       "fields": [
         {
@@ -5974,7 +6016,8 @@
         }
       ],
       "description": "Typed native SQLite capture/artifact workflow. Owned endpoint, target and session/job admission remains authoritative. Review exact native helper availability, immutable input identities and outcome receipts. No automatic replay or inferred transaction finality.",
-      "form_reference": "SR-F-030961"
+      "form_reference": "SR-F-030961",
+      "notes": "Round-tripped by tools/tests/test_sqlite_job_descriptors.py (test_transform_cancel_before_dispatch_produces_no_output) (dialog draft compiled, routed through the workspace service's real native job managers, native effect observed); listed in LIVE_ELSEWHERE of tools/tests/test_ui_descriptor_operations_sqlite.py."
     },
     {
       "operation_id": "editor_transform_remove_artifact",
@@ -5984,7 +6027,7 @@
         "category": "maintenance"
       },
       "tier": 2,
-      "status": "draft",
+      "status": "complete",
       "confirmation": "none",
       "fields": [
         {
@@ -6001,7 +6044,8 @@
         }
       ],
       "description": "Typed native SQLite capture/artifact workflow. Owned endpoint, target and session/job admission remains authoritative. Review exact native helper availability, immutable input identities and outcome receipts. No automatic replay or inferred transaction finality.",
-      "form_reference": "SR-F-030962"
+      "form_reference": "SR-F-030962",
+      "notes": "Round-tripped by tools/tests/test_sqlite_job_descriptors.py (test_transform_family_invert_is_a_real_changeset_that_undoes_the_apply) (dialog draft compiled, routed through the workspace service's real native job managers, native effect observed); listed in LIVE_ELSEWHERE of tools/tests/test_ui_descriptor_operations_sqlite.py."
     },
     {
       "operation_id": "editor_transform_start",
@@ -6011,7 +6055,7 @@
         "category": "maintenance"
       },
       "tier": 2,
-      "status": "draft",
+      "status": "complete",
       "confirmation": "none",
       "fields": [
         {
@@ -6035,7 +6079,8 @@
         }
       ],
       "description": "Typed native SQLite capture/artifact workflow. Owned endpoint, target and session/job admission remains authoritative. Review exact native helper availability, immutable input identities and outcome receipts. No automatic replay or inferred transaction finality.",
-      "form_reference": "SR-F-030963"
+      "form_reference": "SR-F-030963",
+      "notes": "Round-tripped by tools/tests/test_sqlite_job_descriptors.py (test_transform_cancel_before_dispatch_produces_no_output) (dialog draft compiled, routed through the workspace service's real native job managers, native effect observed); listed in LIVE_ELSEWHERE of tools/tests/test_ui_descriptor_operations_sqlite.py."
     },
     {
       "operation_id": "editor_transform_catalog",
@@ -6045,11 +6090,12 @@
         "category": "maintenance"
       },
       "tier": 2,
-      "status": "draft",
+      "status": "complete",
       "confirmation": "none",
       "fields": [],
       "description": "Typed native SQLite capture/artifact workflow. Owned endpoint, target and session/job admission remains authoritative. Review exact native helper availability, immutable input identities and outcome receipts. No automatic replay or inferred transaction finality.",
-      "form_reference": "SR-F-030964"
+      "form_reference": "SR-F-030964",
+      "notes": "Round-tripped by tools/tests/test_sqlite_job_descriptors.py (test_transform_family_invert_is_a_real_changeset_that_undoes_the_apply) (dialog draft compiled, routed through the workspace service's real native job managers, native effect observed); listed in LIVE_ELSEWHERE of tools/tests/test_ui_descriptor_operations_sqlite.py."
     },
     {
       "operation_id": "editor_inspection_list",
@@ -6059,7 +6105,7 @@
         "category": "maintenance"
       },
       "tier": 2,
-      "status": "draft",
+      "status": "complete",
       "confirmation": "none",
       "fields": [
         {
@@ -6078,7 +6124,8 @@
         }
       ],
       "description": "Typed native SQLite capture/artifact workflow. Owned endpoint, target and session/job admission remains authoritative. Review exact native helper availability, immutable input identities and outcome receipts. No automatic replay or inferred transaction finality.",
-      "form_reference": "SR-F-030965"
+      "form_reference": "SR-F-030965",
+      "notes": "Round-tripped by tools/tests/test_sqlite_job_descriptors.py (test_inspection_family_pages_cells_and_extracts_the_real_changeset) (dialog draft compiled, routed through the workspace service's real native job managers, native effect observed); listed in LIVE_ELSEWHERE of tools/tests/test_ui_descriptor_operations_sqlite.py."
     },
     {
       "operation_id": "editor_inspection_status",
@@ -6088,7 +6135,7 @@
         "category": "maintenance"
       },
       "tier": 2,
-      "status": "draft",
+      "status": "complete",
       "confirmation": "none",
       "fields": [
         {
@@ -6099,7 +6146,8 @@
         }
       ],
       "description": "Typed native SQLite capture/artifact workflow. Owned endpoint, target and session/job admission remains authoritative. Review exact native helper availability, immutable input identities and outcome receipts. No automatic replay or inferred transaction finality.",
-      "form_reference": "SR-F-030966"
+      "form_reference": "SR-F-030966",
+      "notes": "Round-tripped by tools/tests/test_sqlite_job_descriptors.py (test_inspection_family_pages_cells_and_extracts_the_real_changeset) (dialog draft compiled, routed through the workspace service's real native job managers, native effect observed); listed in LIVE_ELSEWHERE of tools/tests/test_ui_descriptor_operations_sqlite.py."
     },
     {
       "operation_id": "editor_inspection_cancel",
@@ -6109,7 +6157,7 @@
         "category": "maintenance"
       },
       "tier": 2,
-      "status": "draft",
+      "status": "complete",
       "confirmation": "none",
       "fields": [
         {
@@ -6120,7 +6168,8 @@
         }
       ],
       "description": "Typed native SQLite capture/artifact workflow. Owned endpoint, target and session/job admission remains authoritative. Review exact native helper availability, immutable input identities and outcome receipts. No automatic replay or inferred transaction finality.",
-      "form_reference": "SR-F-030967"
+      "form_reference": "SR-F-030967",
+      "notes": "Round-tripped by tools/tests/test_sqlite_job_descriptors.py (test_inspection_family_pages_cells_and_extracts_the_real_changeset) (dialog draft compiled, routed through the workspace service's real native job managers, native effect observed); listed in LIVE_ELSEWHERE of tools/tests/test_ui_descriptor_operations_sqlite.py."
     },
     {
       "operation_id": "editor_inspection_reconcile",
@@ -6130,7 +6179,7 @@
         "category": "maintenance"
       },
       "tier": 2,
-      "status": "draft",
+      "status": "complete",
       "confirmation": "none",
       "fields": [
         {
@@ -6141,7 +6190,8 @@
         }
       ],
       "description": "Typed native SQLite capture/artifact workflow. Owned endpoint, target and session/job admission remains authoritative. Review exact native helper availability, immutable input identities and outcome receipts. No automatic replay or inferred transaction finality.",
-      "form_reference": "SR-F-030968"
+      "form_reference": "SR-F-030968",
+      "notes": "Round-tripped by tools/tests/test_sqlite_job_descriptors.py (test_inspection_family_pages_cells_and_extracts_the_real_changeset) (dialog draft compiled, routed through the workspace service's real native job managers, native effect observed); listed in LIVE_ELSEWHERE of tools/tests/test_ui_descriptor_operations_sqlite.py."
     },
     {
       "operation_id": "editor_inspection_files",
@@ -6151,7 +6201,7 @@
         "category": "maintenance"
       },
       "tier": 2,
-      "status": "draft",
+      "status": "complete",
       "confirmation": "none",
       "fields": [
         {
@@ -6176,7 +6226,8 @@
         }
       ],
       "description": "Typed native SQLite capture/artifact workflow. Owned endpoint, target and session/job admission remains authoritative. Review exact native helper availability, immutable input identities and outcome receipts. No automatic replay or inferred transaction finality.",
-      "form_reference": "SR-F-030969"
+      "form_reference": "SR-F-030969",
+      "notes": "Round-tripped by tools/tests/test_sqlite_job_descriptors.py (test_inspection_family_pages_cells_and_extracts_the_real_changeset) (dialog draft compiled, routed through the workspace service's real native job managers, native effect observed); listed in LIVE_ELSEWHERE of tools/tests/test_ui_descriptor_operations_sqlite.py."
     },
     {
       "operation_id": "editor_inspection_remove_artifact",
@@ -6186,7 +6237,7 @@
         "category": "maintenance"
       },
       "tier": 2,
-      "status": "draft",
+      "status": "complete",
       "confirmation": "none",
       "fields": [
         {
@@ -6203,7 +6254,8 @@
         }
       ],
       "description": "Typed native SQLite capture/artifact workflow. Owned endpoint, target and session/job admission remains authoritative. Review exact native helper availability, immutable input identities and outcome receipts. No automatic replay or inferred transaction finality.",
-      "form_reference": "SR-F-030970"
+      "form_reference": "SR-F-030970",
+      "notes": "Round-tripped by tools/tests/test_sqlite_job_descriptors.py (test_inspection_family_pages_cells_and_extracts_the_real_changeset) (dialog draft compiled, routed through the workspace service's real native job managers, native effect observed); listed in LIVE_ELSEWHERE of tools/tests/test_ui_descriptor_operations_sqlite.py."
     },
     {
       "operation_id": "editor_inspection_start",
@@ -6213,7 +6265,7 @@
         "category": "maintenance"
       },
       "tier": 2,
-      "status": "draft",
+      "status": "complete",
       "confirmation": "none",
       "fields": [
         {
@@ -6237,7 +6289,8 @@
         }
       ],
       "description": "Typed native SQLite capture/artifact workflow. Owned endpoint, target and session/job admission remains authoritative. Review exact native helper availability, immutable input identities and outcome receipts. No automatic replay or inferred transaction finality.",
-      "form_reference": "SR-F-030971"
+      "form_reference": "SR-F-030971",
+      "notes": "Round-tripped by tools/tests/test_sqlite_job_descriptors.py (test_inspection_family_pages_cells_and_extracts_the_real_changeset) (dialog draft compiled, routed through the workspace service's real native job managers, native effect observed); listed in LIVE_ELSEWHERE of tools/tests/test_ui_descriptor_operations_sqlite.py."
     },
     {
       "operation_id": "editor_inspection_catalog",
@@ -6247,11 +6300,12 @@
         "category": "maintenance"
       },
       "tier": 2,
-      "status": "draft",
+      "status": "complete",
       "confirmation": "none",
       "fields": [],
       "description": "Typed native SQLite capture/artifact workflow. Owned endpoint, target and session/job admission remains authoritative. Review exact native helper availability, immutable input identities and outcome receipts. No automatic replay or inferred transaction finality.",
-      "form_reference": "SR-F-030972"
+      "form_reference": "SR-F-030972",
+      "notes": "Round-tripped by tools/tests/test_sqlite_job_descriptors.py (test_inspection_family_pages_cells_and_extracts_the_real_changeset) (dialog draft compiled, routed through the workspace service's real native job managers, native effect observed); listed in LIVE_ELSEWHERE of tools/tests/test_ui_descriptor_operations_sqlite.py."
     },
     {
       "operation_id": "editor_diff_list",
@@ -6261,7 +6315,7 @@
         "category": "maintenance"
       },
       "tier": 2,
-      "status": "draft",
+      "status": "complete",
       "confirmation": "none",
       "fields": [
         {
@@ -6280,7 +6334,8 @@
         }
       ],
       "description": "Typed native SQLite capture/artifact workflow. Owned endpoint, target and session/job admission remains authoritative. Review exact native helper availability, immutable input identities and outcome receipts. No automatic replay or inferred transaction finality.",
-      "form_reference": "SR-F-030973"
+      "form_reference": "SR-F-030973",
+      "notes": "Round-tripped by tools/tests/test_sqlite_job_descriptors.py (test_diff_family_compares_two_schemas_into_a_changeset) (dialog draft compiled, routed through the workspace service's real native job managers, native effect observed); listed in LIVE_ELSEWHERE of tools/tests/test_ui_descriptor_operations_sqlite.py."
     },
     {
       "operation_id": "editor_diff_status",
@@ -6290,7 +6345,7 @@
         "category": "maintenance"
       },
       "tier": 2,
-      "status": "draft",
+      "status": "complete",
       "confirmation": "none",
       "fields": [
         {
@@ -6301,7 +6356,8 @@
         }
       ],
       "description": "Typed native SQLite capture/artifact workflow. Owned endpoint, target and session/job admission remains authoritative. Review exact native helper availability, immutable input identities and outcome receipts. No automatic replay or inferred transaction finality.",
-      "form_reference": "SR-F-030974"
+      "form_reference": "SR-F-030974",
+      "notes": "Round-tripped by tools/tests/test_sqlite_job_descriptors.py (test_diff_family_compares_two_schemas_into_a_changeset) (dialog draft compiled, routed through the workspace service's real native job managers, native effect observed); listed in LIVE_ELSEWHERE of tools/tests/test_ui_descriptor_operations_sqlite.py."
     },
     {
       "operation_id": "editor_diff_cancel",
@@ -6311,7 +6367,7 @@
         "category": "maintenance"
       },
       "tier": 2,
-      "status": "draft",
+      "status": "complete",
       "confirmation": "none",
       "fields": [
         {
@@ -6322,7 +6378,8 @@
         }
       ],
       "description": "Typed native SQLite capture/artifact workflow. Owned endpoint, target and session/job admission remains authoritative. Review exact native helper availability, immutable input identities and outcome receipts. No automatic replay or inferred transaction finality.",
-      "form_reference": "SR-F-030975"
+      "form_reference": "SR-F-030975",
+      "notes": "Round-tripped by tools/tests/test_sqlite_job_descriptors.py (test_diff_family_compares_two_schemas_into_a_changeset) (dialog draft compiled, routed through the workspace service's real native job managers, native effect observed); listed in LIVE_ELSEWHERE of tools/tests/test_ui_descriptor_operations_sqlite.py."
     },
     {
       "operation_id": "editor_diff_reconcile",
@@ -6332,7 +6389,7 @@
         "category": "maintenance"
       },
       "tier": 2,
-      "status": "draft",
+      "status": "complete",
       "confirmation": "none",
       "fields": [
         {
@@ -6343,7 +6400,8 @@
         }
       ],
       "description": "Typed native SQLite capture/artifact workflow. Owned endpoint, target and session/job admission remains authoritative. Review exact native helper availability, immutable input identities and outcome receipts. No automatic replay or inferred transaction finality.",
-      "form_reference": "SR-F-030976"
+      "form_reference": "SR-F-030976",
+      "notes": "Round-tripped by tools/tests/test_sqlite_job_descriptors.py (test_diff_family_compares_two_schemas_into_a_changeset) (dialog draft compiled, routed through the workspace service's real native job managers, native effect observed); listed in LIVE_ELSEWHERE of tools/tests/test_ui_descriptor_operations_sqlite.py."
     },
     {
       "operation_id": "editor_diff_files",
@@ -6353,7 +6411,7 @@
         "category": "maintenance"
       },
       "tier": 2,
-      "status": "draft",
+      "status": "complete",
       "confirmation": "none",
       "fields": [
         {
@@ -6378,7 +6436,8 @@
         }
       ],
       "description": "Typed native SQLite capture/artifact workflow. Owned endpoint, target and session/job admission remains authoritative. Review exact native helper availability, immutable input identities and outcome receipts. No automatic replay or inferred transaction finality.",
-      "form_reference": "SR-F-030977"
+      "form_reference": "SR-F-030977",
+      "notes": "Round-tripped by tools/tests/test_sqlite_job_descriptors.py (test_diff_family_compares_two_schemas_into_a_changeset) (dialog draft compiled, routed through the workspace service's real native job managers, native effect observed); listed in LIVE_ELSEWHERE of tools/tests/test_ui_descriptor_operations_sqlite.py."
     },
     {
       "operation_id": "editor_diff_remove_artifact",
@@ -6388,7 +6447,7 @@
         "category": "maintenance"
       },
       "tier": 2,
-      "status": "draft",
+      "status": "complete",
       "confirmation": "none",
       "fields": [
         {
@@ -6405,7 +6464,8 @@
         }
       ],
       "description": "Typed native SQLite capture/artifact workflow. Owned endpoint, target and session/job admission remains authoritative. Review exact native helper availability, immutable input identities and outcome receipts. No automatic replay or inferred transaction finality.",
-      "form_reference": "SR-F-030978"
+      "form_reference": "SR-F-030978",
+      "notes": "Round-tripped by tools/tests/test_sqlite_job_descriptors.py (test_diff_family_compares_two_schemas_into_a_changeset) (dialog draft compiled, routed through the workspace service's real native job managers, native effect observed); listed in LIVE_ELSEWHERE of tools/tests/test_ui_descriptor_operations_sqlite.py."
     },
     {
       "operation_id": "editor_diff_start",
@@ -6415,7 +6475,7 @@
         "category": "maintenance"
       },
       "tier": 2,
-      "status": "draft",
+      "status": "complete",
       "confirmation": "none",
       "fields": [
         {
@@ -6439,7 +6499,8 @@
         }
       ],
       "description": "Typed native SQLite capture/artifact workflow. Owned endpoint, target and session/job admission remains authoritative. Review exact native helper availability, immutable input identities and outcome receipts. No automatic replay or inferred transaction finality.",
-      "form_reference": "SR-F-030979"
+      "form_reference": "SR-F-030979",
+      "notes": "Round-tripped by tools/tests/test_sqlite_job_descriptors.py (test_diff_family_compares_two_schemas_into_a_changeset) (dialog draft compiled, routed through the workspace service's real native job managers, native effect observed); listed in LIVE_ELSEWHERE of tools/tests/test_ui_descriptor_operations_sqlite.py."
     },
     {
       "operation_id": "editor_upload_list",
@@ -6449,7 +6510,7 @@
         "category": "maintenance"
       },
       "tier": 2,
-      "status": "draft",
+      "status": "complete",
       "confirmation": "none",
       "fields": [
         {
@@ -6468,7 +6529,8 @@
         }
       ],
       "description": "Typed native SQLite capture/artifact workflow. Owned endpoint, target and session/job admission remains authoritative. Review exact native helper availability, immutable input identities and outcome receipts. No automatic replay or inferred transaction finality.",
-      "form_reference": "SR-F-030980"
+      "form_reference": "SR-F-030980",
+      "notes": "Round-tripped by tools/tests/test_sqlite_job_descriptors.py (test_upload_family_receives_a_changeset_in_chunks_and_the_apply_uses_it) (dialog draft compiled, routed through the workspace service's real native job managers, native effect observed); listed in LIVE_ELSEWHERE of tools/tests/test_ui_descriptor_operations_sqlite.py."
     },
     {
       "operation_id": "editor_upload_status",
@@ -6478,7 +6540,7 @@
         "category": "maintenance"
       },
       "tier": 2,
-      "status": "draft",
+      "status": "complete",
       "confirmation": "none",
       "fields": [
         {
@@ -6489,7 +6551,8 @@
         }
       ],
       "description": "Typed native SQLite capture/artifact workflow. Owned endpoint, target and session/job admission remains authoritative. Review exact native helper availability, immutable input identities and outcome receipts. No automatic replay or inferred transaction finality.",
-      "form_reference": "SR-F-030981"
+      "form_reference": "SR-F-030981",
+      "notes": "Round-tripped by tools/tests/test_sqlite_job_descriptors.py (test_upload_family_receives_a_changeset_in_chunks_and_the_apply_uses_it) (dialog draft compiled, routed through the workspace service's real native job managers, native effect observed); listed in LIVE_ELSEWHERE of tools/tests/test_ui_descriptor_operations_sqlite.py."
     },
     {
       "operation_id": "editor_upload_cancel",
@@ -6499,7 +6562,7 @@
         "category": "maintenance"
       },
       "tier": 2,
-      "status": "draft",
+      "status": "complete",
       "confirmation": "none",
       "fields": [
         {
@@ -6510,7 +6573,8 @@
         }
       ],
       "description": "Typed native SQLite capture/artifact workflow. Owned endpoint, target and session/job admission remains authoritative. Review exact native helper availability, immutable input identities and outcome receipts. No automatic replay or inferred transaction finality.",
-      "form_reference": "SR-F-030982"
+      "form_reference": "SR-F-030982",
+      "notes": "Round-tripped by tools/tests/test_sqlite_job_descriptors.py (test_upload_family_receives_a_changeset_in_chunks_and_the_apply_uses_it) (dialog draft compiled, routed through the workspace service's real native job managers, native effect observed); listed in LIVE_ELSEWHERE of tools/tests/test_ui_descriptor_operations_sqlite.py."
     },
     {
       "operation_id": "editor_upload_reconcile",
@@ -6520,7 +6584,7 @@
         "category": "maintenance"
       },
       "tier": 2,
-      "status": "draft",
+      "status": "complete",
       "confirmation": "none",
       "fields": [
         {
@@ -6531,7 +6595,8 @@
         }
       ],
       "description": "Typed native SQLite capture/artifact workflow. Owned endpoint, target and session/job admission remains authoritative. Review exact native helper availability, immutable input identities and outcome receipts. No automatic replay or inferred transaction finality.",
-      "form_reference": "SR-F-030983"
+      "form_reference": "SR-F-030983",
+      "notes": "Round-tripped by tools/tests/test_sqlite_job_descriptors.py (test_upload_family_receives_a_changeset_in_chunks_and_the_apply_uses_it) (dialog draft compiled, routed through the workspace service's real native job managers, native effect observed); listed in LIVE_ELSEWHERE of tools/tests/test_ui_descriptor_operations_sqlite.py."
     },
     {
       "operation_id": "editor_upload_files",
@@ -6541,7 +6606,7 @@
         "category": "maintenance"
       },
       "tier": 2,
-      "status": "draft",
+      "status": "complete",
       "confirmation": "none",
       "fields": [
         {
@@ -6566,7 +6631,8 @@
         }
       ],
       "description": "Typed native SQLite capture/artifact workflow. Owned endpoint, target and session/job admission remains authoritative. Review exact native helper availability, immutable input identities and outcome receipts. No automatic replay or inferred transaction finality.",
-      "form_reference": "SR-F-030984"
+      "form_reference": "SR-F-030984",
+      "notes": "Round-tripped by tools/tests/test_sqlite_job_descriptors.py (test_upload_family_receives_a_changeset_in_chunks_and_the_apply_uses_it) (dialog draft compiled, routed through the workspace service's real native job managers, native effect observed); listed in LIVE_ELSEWHERE of tools/tests/test_ui_descriptor_operations_sqlite.py."
     },
     {
       "operation_id": "editor_upload_remove_artifact",
@@ -6576,7 +6642,7 @@
         "category": "maintenance"
       },
       "tier": 2,
-      "status": "draft",
+      "status": "complete",
       "confirmation": "none",
       "fields": [
         {
@@ -6593,7 +6659,8 @@
         }
       ],
       "description": "Typed native SQLite capture/artifact workflow. Owned endpoint, target and session/job admission remains authoritative. Review exact native helper availability, immutable input identities and outcome receipts. No automatic replay or inferred transaction finality.",
-      "form_reference": "SR-F-030985"
+      "form_reference": "SR-F-030985",
+      "notes": "Round-tripped by tools/tests/test_sqlite_job_descriptors.py (test_upload_family_receives_a_changeset_in_chunks_and_the_apply_uses_it) (dialog draft compiled, routed through the workspace service's real native job managers, native effect observed); listed in LIVE_ELSEWHERE of tools/tests/test_ui_descriptor_operations_sqlite.py."
     },
     {
       "operation_id": "editor_upload_catalog",
@@ -6603,11 +6670,12 @@
         "category": "maintenance"
       },
       "tier": 2,
-      "status": "draft",
+      "status": "complete",
       "confirmation": "none",
       "fields": [],
       "description": "Typed native SQLite capture/artifact workflow. Owned endpoint, target and session/job admission remains authoritative. Review exact native helper availability, immutable input identities and outcome receipts. No automatic replay or inferred transaction finality.",
-      "form_reference": "SR-F-030986"
+      "form_reference": "SR-F-030986",
+      "notes": "Round-tripped by tools/tests/test_sqlite_job_descriptors.py (test_upload_family_receives_a_changeset_in_chunks_and_the_apply_uses_it) (dialog draft compiled, routed through the workspace service's real native job managers, native effect observed); listed in LIVE_ELSEWHERE of tools/tests/test_ui_descriptor_operations_sqlite.py."
     },
     {
       "operation_id": "editor_export_review",
@@ -6617,7 +6685,7 @@
         "category": "maintenance"
       },
       "tier": 2,
-      "status": "draft",
+      "status": "complete",
       "confirmation": "none",
       "fields": [
         {
@@ -6659,7 +6727,8 @@
         }
       ],
       "description": "Typed native SQLite capture/artifact workflow. Owned endpoint, target and session/job admission remains authoritative. Review exact native helper availability, immutable input identities and outcome receipts. No automatic replay or inferred transaction finality.",
-      "form_reference": "SR-F-030987"
+      "form_reference": "SR-F-030987",
+      "notes": "Round-tripped by tools/tests/test_sqlite_job_descriptors.py (test_apply_cancel_before_dispatch_leaves_the_database_unchanged) (dialog draft compiled, routed through the workspace service's real native job managers, native effect observed); listed in LIVE_ELSEWHERE of tools/tests/test_ui_descriptor_operations_sqlite.py."
     },
     {
       "operation_id": "editor_apply_sources",
@@ -6669,7 +6738,7 @@
         "category": "maintenance"
       },
       "tier": 2,
-      "status": "draft",
+      "status": "complete",
       "confirmation": "none",
       "fields": [
         {
@@ -6719,7 +6788,8 @@
         }
       ],
       "description": "Typed native SQLite capture/artifact workflow. Owned endpoint, target and session/job admission remains authoritative. Review exact native helper availability, immutable input identities and outcome receipts. No automatic replay or inferred transaction finality.",
-      "form_reference": "SR-F-030988"
+      "form_reference": "SR-F-030988",
+      "notes": "Round-tripped by tools/tests/test_sqlite_job_descriptors.py (test_apply_family_catalog_sources_review_start_status_files_reconcile_list_and_remove) (dialog draft compiled, routed through the workspace service's real native job managers, native effect observed); listed in LIVE_ELSEWHERE of tools/tests/test_ui_descriptor_operations_sqlite.py."
     },
     {
       "operation_id": "editor_apply_review",
@@ -6729,7 +6799,7 @@
         "category": "maintenance"
       },
       "tier": 2,
-      "status": "draft",
+      "status": "complete",
       "confirmation": "none",
       "fields": [
         {
@@ -6953,7 +7023,8 @@
         }
       ],
       "description": "Typed native SQLite capture/artifact workflow. Owned endpoint, target and session/job admission remains authoritative. Review exact native helper availability, immutable input identities and outcome receipts. No automatic replay or inferred transaction finality.",
-      "form_reference": "SR-F-030989"
+      "form_reference": "SR-F-030989",
+      "notes": "Round-tripped by tools/tests/test_sqlite_job_descriptors.py (test_apply_cancel_before_dispatch_leaves_the_database_unchanged) (dialog draft compiled, routed through the workspace service's real native job managers, native effect observed); listed in LIVE_ELSEWHERE of tools/tests/test_ui_descriptor_operations_sqlite.py."
     },
     {
       "operation_id": "editor_apply_conflict",
@@ -6963,7 +7034,7 @@
         "category": "maintenance"
       },
       "tier": 2,
-      "status": "draft",
+      "status": "complete",
       "confirmation": "none",
       "fields": [
         {
@@ -6980,7 +7051,8 @@
         }
       ],
       "description": "Typed native SQLite capture/artifact workflow. Owned endpoint, target and session/job admission remains authoritative. Review exact native helper availability, immutable input identities and outcome receipts. No automatic replay or inferred transaction finality.",
-      "form_reference": "SR-F-030990"
+      "form_reference": "SR-F-030990",
+      "notes": "Round-tripped by tools/tests/test_sqlite_job_descriptors.py (test_apply_conflict_and_decide_reach_the_live_native_callback) (dialog draft compiled, routed through the workspace service's real native job managers, native effect observed); listed in LIVE_ELSEWHERE of tools/tests/test_ui_descriptor_operations_sqlite.py."
     },
     {
       "operation_id": "editor_apply_decide",
@@ -6990,7 +7062,7 @@
         "category": "maintenance"
       },
       "tier": 2,
-      "status": "draft",
+      "status": "complete",
       "confirmation": "none",
       "fields": [
         {
@@ -7037,7 +7109,8 @@
         }
       ],
       "description": "Typed native SQLite capture/artifact workflow. Owned endpoint, target and session/job admission remains authoritative. Review exact native helper availability, immutable input identities and outcome receipts. No automatic replay or inferred transaction finality.",
-      "form_reference": "SR-F-030991"
+      "form_reference": "SR-F-030991",
+      "notes": "Round-tripped by tools/tests/test_sqlite_job_descriptors.py (test_apply_conflict_and_decide_reach_the_live_native_callback) (dialog draft compiled, routed through the workspace service's real native job managers, native effect observed); listed in LIVE_ELSEWHERE of tools/tests/test_ui_descriptor_operations_sqlite.py."
     },
     {
       "operation_id": "editor_transform_review",
@@ -7047,7 +7120,7 @@
         "category": "maintenance"
       },
       "tier": 2,
-      "status": "draft",
+      "status": "complete",
       "confirmation": "none",
       "fields": [
         {
@@ -7181,7 +7254,8 @@
         }
       ],
       "description": "Typed native SQLite capture/artifact workflow. Owned endpoint, target and session/job admission remains authoritative. Review exact native helper availability, immutable input identities and outcome receipts. No automatic replay or inferred transaction finality.",
-      "form_reference": "SR-F-030992"
+      "form_reference": "SR-F-030992",
+      "notes": "Round-tripped by tools/tests/test_sqlite_job_descriptors.py (test_transform_cancel_before_dispatch_produces_no_output) (dialog draft compiled, routed through the workspace service's real native job managers, native effect observed); listed in LIVE_ELSEWHERE of tools/tests/test_ui_descriptor_operations_sqlite.py."
     },
     {
       "operation_id": "editor_transform_schemas",
@@ -7191,7 +7265,7 @@
         "category": "maintenance"
       },
       "tier": 2,
-      "status": "draft",
+      "status": "complete",
       "confirmation": "none",
       "fields": [
         {
@@ -7202,7 +7276,8 @@
         }
       ],
       "description": "Typed native SQLite capture/artifact workflow. Owned endpoint, target and session/job admission remains authoritative. Review exact native helper availability, immutable input identities and outcome receipts. No automatic replay or inferred transaction finality.",
-      "form_reference": "SR-F-030993"
+      "form_reference": "SR-F-030993",
+      "notes": "Round-tripped by tools/tests/test_sqlite_job_descriptors.py (test_transform_family_invert_is_a_real_changeset_that_undoes_the_apply) (dialog draft compiled, routed through the workspace service's real native job managers, native effect observed); listed in LIVE_ELSEWHERE of tools/tests/test_ui_descriptor_operations_sqlite.py."
     },
     {
       "operation_id": "editor_transform_sources",
@@ -7212,7 +7287,7 @@
         "category": "maintenance"
       },
       "tier": 2,
-      "status": "draft",
+      "status": "complete",
       "confirmation": "none",
       "fields": [
         {
@@ -7265,7 +7340,8 @@
         }
       ],
       "description": "Typed native SQLite capture/artifact workflow. Owned endpoint, target and session/job admission remains authoritative. Review exact native helper availability, immutable input identities and outcome receipts. No automatic replay or inferred transaction finality.",
-      "form_reference": "SR-F-030994"
+      "form_reference": "SR-F-030994",
+      "notes": "Round-tripped by tools/tests/test_sqlite_job_descriptors.py (test_transform_family_invert_is_a_real_changeset_that_undoes_the_apply) (dialog draft compiled, routed through the workspace service's real native job managers, native effect observed); listed in LIVE_ELSEWHERE of tools/tests/test_ui_descriptor_operations_sqlite.py."
     },
     {
       "operation_id": "editor_inspection_review_page",
@@ -7275,7 +7351,7 @@
         "category": "maintenance"
       },
       "tier": 2,
-      "status": "draft",
+      "status": "complete",
       "confirmation": "none",
       "fields": [
         {
@@ -7377,7 +7453,8 @@
         }
       ],
       "description": "Typed native SQLite capture/artifact workflow. Owned endpoint, target and session/job admission remains authoritative. Review exact native helper availability, immutable input identities and outcome receipts. No automatic replay or inferred transaction finality.",
-      "form_reference": "SR-F-030995"
+      "form_reference": "SR-F-030995",
+      "notes": "Round-tripped by tools/tests/test_sqlite_job_descriptors.py (test_inspection_family_pages_cells_and_extracts_the_real_changeset) (dialog draft compiled, routed through the workspace service's real native job managers, native effect observed); listed in LIVE_ELSEWHERE of tools/tests/test_ui_descriptor_operations_sqlite.py."
     },
     {
       "operation_id": "editor_inspection_review_cell",
@@ -7387,7 +7464,7 @@
         "category": "maintenance"
       },
       "tier": 2,
-      "status": "draft",
+      "status": "complete",
       "confirmation": "none",
       "fields": [
         {
@@ -7504,7 +7581,8 @@
         }
       ],
       "description": "Typed native SQLite capture/artifact workflow. Owned endpoint, target and session/job admission remains authoritative. Review exact native helper availability, immutable input identities and outcome receipts. No automatic replay or inferred transaction finality.",
-      "form_reference": "SR-F-030996"
+      "form_reference": "SR-F-030996",
+      "notes": "Round-tripped by tools/tests/test_sqlite_job_descriptors.py (test_inspection_family_pages_cells_and_extracts_the_real_changeset) (dialog draft compiled, routed through the workspace service's real native job managers, native effect observed); listed in LIVE_ELSEWHERE of tools/tests/test_ui_descriptor_operations_sqlite.py."
     },
     {
       "operation_id": "editor_inspection_review_extract",
@@ -7514,7 +7592,7 @@
         "category": "maintenance"
       },
       "tier": 2,
-      "status": "draft",
+      "status": "complete",
       "confirmation": "none",
       "fields": [
         {
@@ -7615,7 +7693,8 @@
         }
       ],
       "description": "Typed native SQLite capture/artifact workflow. Owned endpoint, target and session/job admission remains authoritative. Review exact native helper availability, immutable input identities and outcome receipts. No automatic replay or inferred transaction finality.",
-      "form_reference": "SR-F-030997"
+      "form_reference": "SR-F-030997",
+      "notes": "Round-tripped by tools/tests/test_sqlite_job_descriptors.py (test_inspection_family_pages_cells_and_extracts_the_real_changeset) (dialog draft compiled, routed through the workspace service's real native job managers, native effect observed); listed in LIVE_ELSEWHERE of tools/tests/test_ui_descriptor_operations_sqlite.py."
     },
     {
       "operation_id": "editor_inspection_result",
@@ -7625,7 +7704,7 @@
         "category": "maintenance"
       },
       "tier": 2,
-      "status": "draft",
+      "status": "complete",
       "confirmation": "none",
       "fields": [
         {
@@ -7636,7 +7715,8 @@
         }
       ],
       "description": "Typed native SQLite capture/artifact workflow. Owned endpoint, target and session/job admission remains authoritative. Review exact native helper availability, immutable input identities and outcome receipts. No automatic replay or inferred transaction finality.",
-      "form_reference": "SR-F-030998"
+      "form_reference": "SR-F-030998",
+      "notes": "Round-tripped by tools/tests/test_sqlite_job_descriptors.py (test_inspection_family_pages_cells_and_extracts_the_real_changeset) (dialog draft compiled, routed through the workspace service's real native job managers, native effect observed); listed in LIVE_ELSEWHERE of tools/tests/test_ui_descriptor_operations_sqlite.py."
     },
     {
       "operation_id": "editor_diff_catalog",
@@ -7646,11 +7726,12 @@
         "category": "maintenance"
       },
       "tier": 2,
-      "status": "draft",
+      "status": "complete",
       "confirmation": "none",
       "fields": [],
       "description": "Typed native SQLite capture/artifact workflow. Owned endpoint, target and session/job admission remains authoritative. Review exact native helper availability, immutable input identities and outcome receipts. No automatic replay or inferred transaction finality.",
-      "form_reference": "SR-F-030999"
+      "form_reference": "SR-F-030999",
+      "notes": "Round-tripped by tools/tests/test_sqlite_job_descriptors.py (test_diff_family_compares_two_schemas_into_a_changeset) (dialog draft compiled, routed through the workspace service's real native job managers, native effect observed); listed in LIVE_ELSEWHERE of tools/tests/test_ui_descriptor_operations_sqlite.py."
     },
     {
       "operation_id": "editor_diff_tables",
@@ -7660,7 +7741,7 @@
         "category": "maintenance"
       },
       "tier": 2,
-      "status": "draft",
+      "status": "complete",
       "confirmation": "none",
       "fields": [
         {
@@ -7671,7 +7752,8 @@
         }
       ],
       "description": "Typed native SQLite capture/artifact workflow. Owned endpoint, target and session/job admission remains authoritative. Review exact native helper availability, immutable input identities and outcome receipts. No automatic replay or inferred transaction finality.",
-      "form_reference": "SR-F-031000"
+      "form_reference": "SR-F-031000",
+      "notes": "Round-tripped by tools/tests/test_sqlite_job_descriptors.py (test_diff_family_compares_two_schemas_into_a_changeset) (dialog draft compiled, routed through the workspace service's real native job managers, native effect observed); listed in LIVE_ELSEWHERE of tools/tests/test_ui_descriptor_operations_sqlite.py."
     },
     {
       "operation_id": "editor_diff_review",
@@ -7681,7 +7763,7 @@
         "category": "maintenance"
       },
       "tier": 2,
-      "status": "draft",
+      "status": "complete",
       "confirmation": "none",
       "fields": [
         {
@@ -7756,7 +7838,8 @@
         }
       ],
       "description": "Typed native SQLite capture/artifact workflow. Owned endpoint, target and session/job admission remains authoritative. Review exact native helper availability, immutable input identities and outcome receipts. No automatic replay or inferred transaction finality.",
-      "form_reference": "SR-F-031001"
+      "form_reference": "SR-F-031001",
+      "notes": "Round-tripped by tools/tests/test_sqlite_job_descriptors.py (test_diff_family_compares_two_schemas_into_a_changeset) (dialog draft compiled, routed through the workspace service's real native job managers, native effect observed); listed in LIVE_ELSEWHERE of tools/tests/test_ui_descriptor_operations_sqlite.py."
     },
     {
       "operation_id": "editor_upload_create",
@@ -7766,7 +7849,7 @@
         "category": "maintenance"
       },
       "tier": 2,
-      "status": "draft",
+      "status": "complete",
       "confirmation": "none",
       "fields": [
         {
@@ -7829,7 +7912,8 @@
         }
       ],
       "description": "Typed native SQLite capture/artifact workflow. Owned endpoint, target and session/job admission remains authoritative. Review exact native helper availability, immutable input identities and outcome receipts. No automatic replay or inferred transaction finality.",
-      "form_reference": "SR-F-031002"
+      "form_reference": "SR-F-031002",
+      "notes": "Round-tripped by tools/tests/test_sqlite_job_descriptors.py (test_upload_family_receives_a_changeset_in_chunks_and_the_apply_uses_it) (dialog draft compiled, routed through the workspace service's real native job managers, native effect observed); listed in LIVE_ELSEWHERE of tools/tests/test_ui_descriptor_operations_sqlite.py."
     },
     {
       "operation_id": "editor_upload_chunk",
@@ -7839,7 +7923,7 @@
         "category": "maintenance"
       },
       "tier": 2,
-      "status": "draft",
+      "status": "complete",
       "confirmation": "none",
       "fields": [
         {
@@ -7871,7 +7955,8 @@
         }
       ],
       "description": "Typed native SQLite capture/artifact workflow. Owned endpoint, target and session/job admission remains authoritative. Review exact native helper availability, immutable input identities and outcome receipts. No automatic replay or inferred transaction finality.",
-      "form_reference": "SR-F-031003"
+      "form_reference": "SR-F-031003",
+      "notes": "Round-tripped by tools/tests/test_sqlite_job_descriptors.py (test_upload_family_receives_a_changeset_in_chunks_and_the_apply_uses_it) (dialog draft compiled, routed through the workspace service's real native job managers, native effect observed); listed in LIVE_ELSEWHERE of tools/tests/test_ui_descriptor_operations_sqlite.py."
     },
     {
       "operation_id": "editor_upload_seal",
@@ -7881,7 +7966,7 @@
         "category": "maintenance"
       },
       "tier": 2,
-      "status": "draft",
+      "status": "complete",
       "confirmation": "none",
       "fields": [
         {
@@ -7892,7 +7977,8 @@
         }
       ],
       "description": "Typed native SQLite capture/artifact workflow. Owned endpoint, target and session/job admission remains authoritative. Review exact native helper availability, immutable input identities and outcome receipts. No automatic replay or inferred transaction finality.",
-      "form_reference": "SR-F-031004"
+      "form_reference": "SR-F-031004",
+      "notes": "Round-tripped by tools/tests/test_sqlite_job_descriptors.py (test_upload_family_receives_a_changeset_in_chunks_and_the_apply_uses_it) (dialog draft compiled, routed through the workspace service's real native job managers, native effect observed); listed in LIVE_ELSEWHERE of tools/tests/test_ui_descriptor_operations_sqlite.py."
     },
     {
       "operation_id": "editor_delivery_export",
@@ -7902,7 +7988,7 @@
         "category": "maintenance"
       },
       "tier": 2,
-      "status": "draft",
+      "status": "complete",
       "confirmation": "none",
       "fields": [
         {
@@ -7919,7 +8005,8 @@
         }
       ],
       "description": "Resolve a fixed binary form delivery action on this workspace; submit its bounded typed payload through the existing authenticated form download route. Never route bytes through JSON or invent a host filesystem path.",
-      "form_reference": "SR-F-031005"
+      "form_reference": "SR-F-031005",
+      "notes": "Round-tripped by tools/tests/test_sqlite_job_descriptors.py (test_delivery_family_streams_each_verified_artifact_exactly_once_per_request) (dialog draft compiled and routed through the adapter and the workspace service's real native managers, effect observed); listed in LIVE_ELSEWHERE of tools/tests/test_ui_descriptor_operations_sqlite.py."
     },
     {
       "operation_id": "editor_delivery_apply",
@@ -7929,7 +8016,7 @@
         "category": "maintenance"
       },
       "tier": 2,
-      "status": "draft",
+      "status": "complete",
       "confirmation": "none",
       "fields": [
         {
@@ -7946,7 +8033,8 @@
         }
       ],
       "description": "Resolve a fixed binary form delivery action on this workspace; submit its bounded typed payload through the existing authenticated form download route. Never route bytes through JSON or invent a host filesystem path.",
-      "form_reference": "SR-F-031006"
+      "form_reference": "SR-F-031006",
+      "notes": "Round-tripped by tools/tests/test_sqlite_job_descriptors.py (test_delivery_family_streams_each_verified_artifact_exactly_once_per_request) (dialog draft compiled and routed through the adapter and the workspace service's real native managers, effect observed); listed in LIVE_ELSEWHERE of tools/tests/test_ui_descriptor_operations_sqlite.py."
     },
     {
       "operation_id": "editor_delivery_transform",
@@ -7956,7 +8044,7 @@
         "category": "maintenance"
       },
       "tier": 2,
-      "status": "draft",
+      "status": "complete",
       "confirmation": "none",
       "fields": [
         {
@@ -7973,7 +8061,8 @@
         }
       ],
       "description": "Resolve a fixed binary form delivery action on this workspace; submit its bounded typed payload through the existing authenticated form download route. Never route bytes through JSON or invent a host filesystem path.",
-      "form_reference": "SR-F-031007"
+      "form_reference": "SR-F-031007",
+      "notes": "Round-tripped by tools/tests/test_sqlite_job_descriptors.py (test_delivery_family_streams_each_verified_artifact_exactly_once_per_request) (dialog draft compiled and routed through the adapter and the workspace service's real native managers, effect observed); listed in LIVE_ELSEWHERE of tools/tests/test_ui_descriptor_operations_sqlite.py."
     },
     {
       "operation_id": "editor_delivery_inspection",
@@ -7983,7 +8072,7 @@
         "category": "maintenance"
       },
       "tier": 2,
-      "status": "draft",
+      "status": "complete",
       "confirmation": "none",
       "fields": [
         {
@@ -8000,7 +8089,8 @@
         }
       ],
       "description": "Resolve a fixed binary form delivery action on this workspace; submit its bounded typed payload through the existing authenticated form download route. Never route bytes through JSON or invent a host filesystem path.",
-      "form_reference": "SR-F-031008"
+      "form_reference": "SR-F-031008",
+      "notes": "Round-tripped by tools/tests/test_sqlite_job_descriptors.py (test_delivery_family_streams_each_verified_artifact_exactly_once_per_request) (dialog draft compiled and routed through the adapter and the workspace service's real native managers, effect observed); listed in LIVE_ELSEWHERE of tools/tests/test_ui_descriptor_operations_sqlite.py."
     },
     {
       "operation_id": "editor_delivery_diff",
@@ -8010,7 +8100,7 @@
         "category": "maintenance"
       },
       "tier": 2,
-      "status": "draft",
+      "status": "complete",
       "confirmation": "none",
       "fields": [
         {
@@ -8027,7 +8117,8 @@
         }
       ],
       "description": "Resolve a fixed binary form delivery action on this workspace; submit its bounded typed payload through the existing authenticated form download route. Never route bytes through JSON or invent a host filesystem path.",
-      "form_reference": "SR-F-031009"
+      "form_reference": "SR-F-031009",
+      "notes": "Round-tripped by tools/tests/test_sqlite_job_descriptors.py (test_delivery_family_streams_each_verified_artifact_exactly_once_per_request) (dialog draft compiled and routed through the adapter and the workspace service's real native managers, effect observed); listed in LIVE_ELSEWHERE of tools/tests/test_ui_descriptor_operations_sqlite.py."
     },
     {
       "operation_id": "editor_delivery_upload",
@@ -8037,7 +8128,7 @@
         "category": "maintenance"
       },
       "tier": 2,
-      "status": "draft",
+      "status": "complete",
       "confirmation": "none",
       "fields": [
         {
@@ -8054,7 +8145,8 @@
         }
       ],
       "description": "Resolve a fixed binary form delivery action on this workspace; submit its bounded typed payload through the existing authenticated form download route. Never route bytes through JSON or invent a host filesystem path.",
-      "form_reference": "SR-F-031010"
+      "form_reference": "SR-F-031010",
+      "notes": "Round-tripped by tools/tests/test_sqlite_job_descriptors.py (test_delivery_family_streams_each_verified_artifact_exactly_once_per_request) (dialog draft compiled and routed through the adapter and the workspace service's real native managers, effect observed); listed in LIVE_ELSEWHERE of tools/tests/test_ui_descriptor_operations_sqlite.py."
     },
     {
       "operation_id": "editor_delivery_conflict_value",
@@ -8064,7 +8156,7 @@
         "category": "maintenance"
       },
       "tier": 2,
-      "status": "draft",
+      "status": "complete",
       "confirmation": "none",
       "fields": [
         {
@@ -8107,7 +8199,8 @@
         }
       ],
       "description": "Resolve a fixed binary form delivery action on this workspace; submit its bounded typed payload through the existing authenticated form download route. Never route bytes through JSON or invent a host filesystem path.",
-      "form_reference": "SR-F-031011"
+      "form_reference": "SR-F-031011",
+      "notes": "Round-tripped by tools/tests/test_sqlite_job_descriptors.py (test_delivery_conflict_value_streams_the_exact_current_bytes_of_a_waiting_conflict) (dialog draft compiled and routed through the adapter and the workspace service's real native managers, effect observed); listed in LIVE_ELSEWHERE of tools/tests/test_ui_descriptor_operations_sqlite.py."
     },
     {
       "operation_id": "rbu_resumable_bulk_update",

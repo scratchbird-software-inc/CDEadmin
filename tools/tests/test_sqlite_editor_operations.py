@@ -40,7 +40,7 @@ def test_descriptor_contract_matches_registered_native_transports():
     assert value['envelope_fields'] == ['database_target_id', 'session_id']
     for row in value['operations']:
         assert row['descriptor']['operation_id'] == row['operation_id']
-        assert row['descriptor']['status'] == 'draft'
+        assert row['descriptor']['status'] in {'draft', 'complete'}   # item 17 promotes them one family at a time
         assert row['original_session_required'] == (
             row['transport'] not in {'sqlite_retained_schema_receipts', 'sqlite_changeset', 'workspace_form_download', 'sqlite_capture_export'} or
             row['operation_id'] in {'editor_export_review', 'editor_diff_catalog', 'editor_diff_tables', 'editor_diff_review'})

@@ -27,6 +27,21 @@ ENVIRONMENTS = {
         '(sql_trace, vdbe_listing, vdbe_trace, vdbe_addoptrace, vdbe_debug, vdbe_eqp, parser_trace) '
         'exist, loaded by the SQLite provider in place of the release build. A release build '
         'refuses them, which is the behaviour the release tests already prove.'),
+    'sqlite-config-helper': (
+        'SQLite native configuration helper built on this host',
+        'The helper library (`_cdeadmin_dbconfig*`) that stages host-startup policy for the SQLite '
+        'directory pragmas. `tools/development/native_assets.py` builds it (`build_sqlite_config`) into the '
+        'owned runtime; it has not been built here, so `tools/tests/test_sqlite_startup_policy.py` skips. '
+        'Building it and running that suite is the remaining proof.'),
+    'sqlite-windows-host': (
+        'A Windows host',
+        '`PRAGMA data_store_directory` exists only in a SQLite built for Windows; other platforms have no such '
+        'pragma. Needs the Windows platform team\'s qualification run.'),
+    'sqlite-proxy-locking-platform': (
+        'A platform with SQLite proxy locking',
+        '`PRAGMA lock_proxy_file` needs a SQLite built with the proxy locking style (macOS builds). '
+        'Elsewhere the pragma is absent and the refusal is the tested outcome. Needs the macOS platform '
+        'team\'s qualification run.'),
 }
 
 

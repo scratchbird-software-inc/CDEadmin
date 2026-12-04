@@ -47,7 +47,6 @@ A document is **reviewed** when it carries a line such as "Documentation last re
 
 | Document | Last changed | Days since change | Last reviewed |
 | :--- | :--- | ---: | :--- |
-| `docs/TEST_ENVIRONMENT_NEEDS.md` | not in Git |  | 4 Dec 2026 |
 | `docs/AI_AGENT_TEST_ENVIRONMENT_SETUP.md` | 2026-11-14 | 20 | **not reviewed** |
 | `docs/how-to/README.md` | 2026-11-25 | 9 | **not reviewed** |
 | `docs/how-to/custom-datatypes-and-domains-overview.md` | 2026-11-25 | 9 | **not reviewed** |
@@ -71,7 +70,6 @@ A document is **reviewed** when it carries a line such as "Documentation last re
 | `docs/AUDIENCE_AND_TARGETS.md` | 2026-12-03 | 1 | 3 Dec 2026 |
 | `docs/CUBES.md` | 2026-12-03 | 1 | 3 Dec 2026 |
 | `docs/DATA_DEVELOPER.md` | 2026-12-03 | 1 | 3 Dec 2026 |
-| `docs/DATA_ENGINE_MANAGER.md` | 2026-12-03 | 1 | 3 Dec 2026 |
 | `docs/DESIGN_PLANNING.md` | 2026-12-03 | 1 | 3 Dec 2026 |
 | `docs/DEVELOPER_SETUP.md` | 2026-12-03 | 1 | 3 Dec 2026 |
 | `docs/HEALTH_REPORTER.md` | 2026-12-03 | 1 | 3 Dec 2026 |
@@ -93,7 +91,9 @@ A document is **reviewed** when it carries a line such as "Documentation last re
 | `docs/UI_USER_DASHBOARD_SCREENS.md` | 2026-12-03 | 1 | 3 Dec 2026 |
 | `docs/USER_DASHBOARD.md` | 2026-12-03 | 1 | 3 Dec 2026 |
 | `docs/VERIFY_CHECKLIST.md` | 2026-12-03 | 1 | 3 Dec 2026 |
-| `docs/WORK_QUEUE_BY_EASE.md` | 2026-12-03 | 1 | 3 Dec 2026 |
+| `docs/DATA_ENGINE_MANAGER.md` | 2026-12-04 | 0 | 3 Dec 2026 |
+| `docs/TEST_ENVIRONMENT_NEEDS.md` | 2026-12-04 | 0 | 4 Dec 2026 |
+| `docs/WORK_QUEUE_BY_EASE.md` | 2026-12-04 | 0 | 3 Dec 2026 |
 
 ## Manual pages (docs/en_US/)
 Pages not yet reviewed, by kind: 114 ScratchRobin specification; 97 inherited pgAdmin reference; 119 pgAdmin release history. "Inherited pgAdmin reference" pages are over a year old and describe pgAdmin, not ScratchRobin; "pgAdmin release history" pages are kept for provenance.

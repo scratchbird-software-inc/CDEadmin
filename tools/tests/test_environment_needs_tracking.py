@@ -57,6 +57,13 @@ def test_the_debug_pragmas_still_have_a_refusal_proof_on_a_release_build():
     # Blocked is not untested: the release-build refusal is what we can prove today.
     source = (ROOT / 'tools/tests/test_ui_descriptor_operations_sqlite.py').read_text()
     assert 'DEBUG_FLAGS' in source
-    names = {o['operation_id'] for _, o in needs.blocked_operations()}
-    assert names == {f'set_connection_pragma_{n}' for n in (
+    debug = {f'set_connection_pragma_{n}' for n in (
         'sql_trace', 'vdbe_listing', 'vdbe_trace', 'vdbe_addoptrace', 'vdbe_debug', 'vdbe_eqp', 'parser_trace')}
+    needing = {o['operation_id'] for _, o in needs.blocked_operations()
+               if 'sqlite-debug-build' in o['blocked']['requires']}
+    assert needing == debug
+
+
+def test_every_registered_environment_is_used_by_a_blocked_operation():
+    used = {env for _, o in needs.blocked_operations() for env in o['blocked']['requires']}
+    assert used == set(needs.ENVIRONMENTS), sorted(set(needs.ENVIRONMENTS) ^ used)

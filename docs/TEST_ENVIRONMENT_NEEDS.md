@@ -6,7 +6,7 @@
 
 An operation is `blocked` when it cannot be proven in the standard test environment. It is not dropped and it is not complete: the record below says what is missing, so that environment can be built and the operation then moved to `complete` with a real round trip (data & engine manager DM-EDIT-05).
 
-**7 blocked operation(s).**
+**10 blocked operation(s).**
 
 ## SQLite built with SQLITE_DEBUG (`sqlite-debug-build`)
 
@@ -21,3 +21,28 @@ A SQLite library compiled with the SQLITE_DEBUG option, so the debugging pragmas
 | sqlite | `set_connection_pragma_vdbe_debug` | The pragma exists only in a SQLite built with SQLITE_DEBUG; a release build refuses it (the refusal is tested, the effect cannot be). |
 | sqlite | `set_connection_pragma_vdbe_eqp` | The pragma exists only in a SQLite built with SQLITE_DEBUG; a release build refuses it (the refusal is tested, the effect cannot be). |
 | sqlite | `set_connection_pragma_parser_trace` | The pragma exists only in a SQLite built with SQLITE_DEBUG; a release build refuses it (the refusal is tested, the effect cannot be). |
+
+## SQLite native configuration helper built on this host (`sqlite-config-helper`)
+
+The helper library (`_cdeadmin_dbconfig*`) that stages host-startup policy for the SQLite directory pragmas. `tools/development/native_assets.py` builds it (`build_sqlite_config`) into the owned runtime; it has not been built here, so `tools/tests/test_sqlite_startup_policy.py` skips. Building it and running that suite is the remaining proof.
+
+| Engine | Operation | Why it is blocked |
+| --- | --- | --- |
+| sqlite | `set_connection_pragma_temp_store_directory` | Staging the host startup temp-store directory is proven by the startup-policy suite, which skips here because the native configuration helper is not built on this host. |
+| sqlite | `set_connection_pragma_data_store_directory` | The pragma exists only in a SQLite built for Windows; it is absent on this host, so the stated refusal is all that can be tested. |
+
+## A Windows host (`sqlite-windows-host`)
+
+`PRAGMA data_store_directory` exists only in a SQLite built for Windows; other platforms have no such pragma. Needs the Windows platform team's qualification run.
+
+| Engine | Operation | Why it is blocked |
+| --- | --- | --- |
+| sqlite | `set_connection_pragma_data_store_directory` | The pragma exists only in a SQLite built for Windows; it is absent on this host, so the stated refusal is all that can be tested. |
+
+## A platform with SQLite proxy locking (`sqlite-proxy-locking-platform`)
+
+`PRAGMA lock_proxy_file` needs a SQLite built with the proxy locking style (macOS builds). Elsewhere the pragma is absent and the refusal is the tested outcome. Needs the macOS platform team's qualification run.
+
+| Engine | Operation | Why it is blocked |
+| --- | --- | --- |
+| sqlite | `set_connection_pragma_lock_proxy_file` | The pragma exists only in a SQLite built with proxy locking (macOS); on this host it is absent and the refusal is tested, the effect is not. |
