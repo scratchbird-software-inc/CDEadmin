@@ -53,6 +53,13 @@ export {
 export {StatusBadge} from './status/StatusBadge';
 export {StatusMark} from './status/StatusMark';
 export {
+  MODES as USER_DASHBOARD_MODES, STANDARD_TILES as USER_DASHBOARD_TILES,
+  UserDashboard, UserDashboardClient, UserDashboardHost, connectionsHealth,
+  reduceMode as reduceDashboardMode, startMode as dashboardStartMode,
+  tileView as dashboardTileView, validateTile as validateDashboardTile,
+  visibleTiles as visibleDashboardTiles,
+} from './user_dashboard';
+export {
   FLAG_IDS, STATE_IDS, TONES, countStates, flagMark, isState, normaliseState,
   rollUp, statusMark, unknownTime,
 } from './status/statusVocabulary';

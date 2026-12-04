@@ -141,6 +141,18 @@ Owner approved these proposed defaults from `docs/SPEC_GAP_REGISTER.md`:
 11. **No tile resizing in 0.4** (GAP-UD-03). No resizing in 0.4: each tile type has a fixed size and the user can only move, hide and remove tiles.
 12. **A tile the user may no longer see** (GAP-UD-04). A tile the user may no longer see is absent on the dashboard and shown in the designer list as "hidden: permission needed", so it returns if the permission does.
 
+## 10d. What is built (3 December 2026)
+
+The **frame** (phase 1 in part): the dashboard page, the four modes' rules, the tile contract and four tiles. Code: `web/pgadmin/static/js/cdeadmin_ui/user_dashboard/` (page, host, modes, tile contract) and `web/pgadmin/cdeadmin/user_dashboard/` (the tiles' data and the route `GET /cdeadmin/user_dashboard/summary`). Tests: `UserDashboard.spec.jsx`, `tools/tests/test_user_dashboard_summary.py`.
+
+* **The page** replaces the shell's placeholder ("Select an application…") as the user dashboard (`BrowserComponent` passes it to the shell provider). It shows **You** (Session), **Connections at a glance** with **Needs attention** (the dropped and failed connections from the connection state service, each with a word and a glyph), **Start something** (Quick starts: new query, new job, connect, open last project, each opening the application the shell registers) and **My work**.
+* **The tile contract** is code (`tileContract.js`): a tile that does not declare its scope, source, locked view and refresh cost is refused when registered. A tile the user may not see is absent, not blank. Every tile shows "as of"; a source that cannot be read shows its **last value marked stale**, or "not available" with the reason, **never zero**.
+* **Locked** shows only what each tile's locked setting allows: Session, Quick starts and My work are hidden, Connections shows counts and a colour (no names, no errors), drawn larger, with any click or key asking to unlock; the user can override a tile's locked view. The shell's existing session lock decides when the page is locked.
+* **Modes:** open, resting, locked and minimised are a small state machine (`reduceMode`): only open rests; activity ends resting but never unlocks; minimising remembers what to return to, and locking while minimised returns to locked. After a restart the dashboard comes back locked (`startMode`). Only the open mode allows editing and shows the shell's chrome; locked and minimised do not allow a tile's action.
+* **Refresh** follows the mode: the connections tile every 10 s open and 30 s resting or locked, 120 s minimised. These factors (x1, x3, x3, x12) are placeholders until the owner confirms the defaults (UD decision 3).
+
+**Not built:** the resting and minimised displays and the tray (the page can draw resting, but nothing yet hides the shell's chrome for it); the attention feed and tray alerts (F1); the other tiles of section 5 (Needs attention beyond connections, Running now, Database health, Machines and processes, Change in flight, Organisation); the designer edit path and per-tile reset (the Customise screens); the **My work** tile's sources (SQL history, project store, job library), so it says it is not connected; the user's per-tile locked settings and tile order (nothing stores them yet); and the master scope. **Not seen in a running application:** the page was tested with rendered tests, not clicked through in a browser.
+
 ## 11. Phases
 
 1. **Frame:** the dashboard as a mode (Open, Resting, Locked, Minimised), the tile contract, the standard dashboard with Session, Connections, My work, Quick starts, and the designer edit path.

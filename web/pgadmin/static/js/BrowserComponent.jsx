@@ -84,6 +84,7 @@ import {
 import {openFamilyCreate} from '../../browser/static/js/ProviderObjectEditor';
 import {SchemaCompareWorkspace} from './cdeadmin_ui/modules/schema_compare/SchemaCompareWorkspace';
 import ObjectDashboardSurface from './cdeadmin_ui/surfaces/ObjectDashboardSurface';
+import ShellUserDashboard from './cdeadmin_ui/user_dashboard/ShellUserDashboard';
 import ObjectPropertiesInspector, {
   isObjectPermissionsSupported,
 } from './cdeadmin_ui/surfaces/ObjectPropertiesInspector';
@@ -4704,6 +4705,7 @@ function Layouts({browser: _browser, platform, topBarMode = 'menu'}) {
       <ProjectShellProvider
         username={currentUser?.username || currentUser?.email || ''}
         applicationFactory={buildShellApplication}
+        userDashboard={<ShellUserDashboard />}
       >
         <ProjectShellDockerBridge config={config} enabled={enabled} platform={platform} />
         <CatalogPageCoordinator />

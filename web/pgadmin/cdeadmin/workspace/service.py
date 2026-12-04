@@ -5867,6 +5867,10 @@ def init_app(
     service.design_store = init_design_store_routes(app, project_assets)
     from pgadmin.cdeadmin.bi_jobs.routes import init_app as init_bi_job_routes
     init_bi_job_routes(app)
+    from pgadmin.cdeadmin.user_dashboard.routes import (
+        init_app as init_user_dashboard_routes,
+    )
+    init_user_dashboard_routes(app)
     service.design_process = design_process_for_app(app)
     import atexit
     atexit.register(service.firebird_events.close)
