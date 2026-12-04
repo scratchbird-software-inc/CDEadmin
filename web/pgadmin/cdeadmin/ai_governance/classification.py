@@ -22,9 +22,9 @@ module combines the two: the engine-aware framing must find exactly one statemen
 pass on it. Because the two lexers could disagree about what is code, anything that makes them disagree is refused
 outright (backslashes, conditional comments such as ``/*! ... */``, dollar and ``q'...'`` quoting, control characters).
 
-**This is a first line, not the only one.** A SELECT can still call a function that writes. The database connector
-(4c, second part) therefore also runs a read-only classification inside an engine-enforced read-only transaction and
-as a principal that has only the rights the policy lists; a classification cannot grant more than those.
+**This decides how much human approval a statement needs; it is not an access limit.** Owner decision, 4 December
+2026: a connection's rights are exactly those of the account it logs in with, and the limits live on the server and
+database, not in the tool. A SELECT can still call a function that writes, and it will run with the account's rights.
 """
 
 from __future__ import annotations
