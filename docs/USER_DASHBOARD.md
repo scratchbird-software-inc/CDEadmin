@@ -129,6 +129,13 @@ Per owner decision 3 the master is a **separate product**, not a mode of Robin. 
 7. **Two tiles from Project Manager** (owner, 2026-12-03): *On call and due soon* and *Open incidents*, added to the standard dashboard (hidden when locked).
 8. **Customise is a designer tab** with an explicit "you are editing" banner and a Save; the dashboard itself stays display-only (owner, 2026-12-03).
 
+## 10b. Decisions from the gap review, 3 December 2026
+
+Owner approved these proposed defaults from `docs/SPEC_GAP_REGISTER.md`:
+
+9. **Resting and Minimised** (GAP-UD-01). In **Resting** every tile visible in Open mode is shown and refreshes, nothing is editable, and `locked` applies only to Locked mode. **Minimised** shows status only.
+10. **Tile permissions** (GAP-UD-02). Each tile's `permission` is the **existing view permission of the module it reads**, named in the tile list and in the permission review (`docs/PERMISSION_REGISTER.md`).
+
 ## 11. Phases
 
 1. **Frame:** the dashboard as a mode (Open, Resting, Locked, Minimised), the tile contract, the standard dashboard with Session, Connections, My work, Quick starts, and the designer edit path.

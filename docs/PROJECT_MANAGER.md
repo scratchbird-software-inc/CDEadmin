@@ -207,6 +207,15 @@ Owner answers on the working screens (`docs/UI_PROJECT_MANAGER_SCREENS.md`):
 * **PM-D20 The roadmap shows local milestones, releases and windows only;** a linked ticket never appears as a roadmap bar in 0.4 (PM-WI-05).
 * **PM-D21 Two user-dashboard tiles** come from this module: "On call and due soon" and "Open incidents" (`docs/USER_DASHBOARD.md` section 5).
 
+## 13c. Decisions from the gap review, 3 December 2026
+
+Owner approved these proposed defaults from `docs/SPEC_GAP_REGISTER.md`:
+
+* **PM-D22 On-call rotation** (PM-SCH; GAP-PM-04). A rotation has a name, an **ordered list of people** from the local list (PM-D17), a **shift length** (default one week), a **handover time of day**, **one tier**, and **dated overrides** for swaps. An attention item is addressed to whoever is on call when it is raised.
+* **PM-D23 Asset import** (PM-AST-04; GAP-PM-07). The import reads **one sheet** the person chooses. The person picks a **key column** to match existing rows: matched rows **update after a difference preview**, the rest are **added**. Duplicates inside the file are **reported and skipped**. Each import is **one batch with "Undo import"**. The **date format is detected and confirmed** in the preview.
+* **PM-D24 Asset status for types other than databases** (GAP-PM-08). Status comes from the **renewal or expiry date** (ok, due soon, expired); version currency shows **"not tracked"**. A cell is never blank.
+* **PM-D25 Incident from an acknowledgement** (with HR-D28 in `docs/HEALTH_REPORTER.md`). The incident is created with the title "<object>: <state>", severity from the state, the current on-call name as assignee, the object's runbook link if one exists, and the acknowledge time as its start.
+
 ## 14. Implementation plan (proposed)
 
 Each phase is reviewed by the owner before the next.

@@ -15,7 +15,7 @@ Refined in the planning session of 2026-12-03 around the developer's loop: **cap
 | DD-D1 | **Core loop in Alpha 0.4, all four:** database Git support, compare and deploy, import and export, test data and masked copies. |
 | DD-D2 | **Streaming in Alpha 0.4:** replication management, ETL pipelines and CDC. **Engine-to-engine migration is not in 0.4.** |
 | DD-D3 | **Database Git support means both:** the structure as files (desired state), and ordered migration scripts; Robin generates the ordered migration from the difference between the files and a database. |
-| DD-D4 | **Environments** are a concept: a connection is tagged development, test, production or another, and a promotion path says which comes next. Compare and deploy follow the path and production warns more loudly. Approvals wait for change management after 0.4. |
+| DD-D4 | **Environments** are a concept: a connection is tagged development, staging, production or another (DD-D21), and a promotion path says which comes next. Compare and deploy follow the path and production warns more loudly. Approvals wait for change management after 0.4. |
 | DD-D5 | **CDC reads from all six engines,** with the limits stated per engine and the reason for each (DD-D9). |
 | DD-D6 | **Git depth:** local commit, branch, diff and history inside Robin, plus push and pull to a remote using credentials held in the encrypted store, never in the repository. No hosting-service features (pull requests) in 0.4. |
 | DD-D7 | **ETL endpoints:** the six databases and files (CSV, JSON, XLSX and similar), running inside Robin on its schedule. No external systems in 0.4. |
@@ -231,6 +231,14 @@ Owner answers on the working screens (`docs/UI_DATA_DEVELOPER_SCREENS.md`):
 * **DD-D16 Go back:** when no step of a stopped deploy ran, the screen says there is nothing to reverse and keeps the snapshot; a reverse plan is offered only after steps have been applied.
 * **DD-D17 An unknown outcome of a run** (pipeline, deploy step, capture flow) stays *unknown* and is never retried automatically.
 * **DD-D18 One Move data wizard** covers import, export and transfer (DD-IO), switched by chips.
+
+## 13c. Decisions from the gap review, 3 December 2026
+
+Owner approved these proposed defaults from `docs/SPEC_GAP_REGISTER.md`:
+
+* **DD-D19 Pre-deploy snapshot** (DD-DEP-03; GAP-DD-03). In 0.4 a snapshot is a **structure snapshot of the objects the plan touches**, for every engine, **plus a file copy** for SQLite, DuckDB and embedded Firebird. A **data snapshot is not offered**; the limit and the reason are shown (DD-D9).
+* **DD-D20 Replication conflicts** (DD-REP; GAP-DD-06). Robin shows the conflicts **the engine itself reports** (for example PostgreSQL standby conflicts) as a **read-only list with the engine's own message**. Robin resolves none in 0.4, and each engine's row states what it can report.
+* **DD-D21 Environment names and path** (GAP-DD-01). The path is set on the **Environments page of Data & Engine Manager** (`docs/DATA_ENGINE_MANAGER.md` DM-D18) and shown read-only here. The second environment is **Staging**, not "test": **DD-D4 is read as Development, Staging, Production**.
 
 ## 14. Implementation plan (proposed)
 

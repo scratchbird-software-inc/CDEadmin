@@ -269,6 +269,16 @@ Owner answers on the working screens (`docs/UI_DATA_ENGINE_MANAGER_SCREENS.md`):
 | DM-ADM-04 | The set of operations each engine offers is **declared in its descriptor**; an operation an engine cannot do is not offered | Never lowest common denominator |
 | DM-VER-01 | **Version currency:** a read-only estate list of each connection's engine version, the vendor's support state and an advice line; **no upgrade planning**; a version with no support entry shows *unknown* | Source of support dates **open** |
 
+## 11c. Decisions from the gap review, 3 December 2026
+
+Owner approved these proposed defaults from `docs/SPEC_GAP_REGISTER.md`:
+
+| ID | Decision |
+| --- | --- |
+| DM-D16 | **The dropped-connection alert** (DM-MON-06, GAP-DEM-06) shows the connection name, engine, environment tag, the time it dropped, the last error text and an "as of" time. It raises a **warning** item on the attention feed, **critical** when the connection is tagged Production, and **clears itself** when the connection returns. It is the first producer for the connection-state service (F2) and the attention feed (F1). |
+| DM-D17 | **Registration fields** (DM-CONN-01, 05; GAP-DEM-05): name, engine, address (host and port, or a file), credential reference (stored or prompted), environment tag from the fixed set (decision 15), favourite flag, and ordered fallback addresses. An engine descriptor adds only its own extras. |
+| DM-D18 | **Environments page** (DM-ENV-01, from GAP-DD-01): the promotion path is set on one **Environments** page in this module. Default order: Development, Staging, Production; Personal and Analysis sit outside the path. Data Developer shows the path read-only. |
+
 ## 12. Implementation plan (proposed)
 
 Each phase is reviewed by the owner before the next starts, as for Analytics.

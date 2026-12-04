@@ -274,6 +274,17 @@ Owner answers on the added parity screens (`docs/UI_HEALTH_REPORTER_SCREENS.md`,
 * **HR-D22 Export to Nagios format omits Robin-only items** (the built-in database services have no plugin); they are listed in the export preview as *not exported*. Containment is written as a custom field `_PLACE` (**proposed**).
 * **HR-D23 The passive listener is off by default** (HR-D14); the export and import wizards have no left drawer; the full event log is on the Engine surface.
 
+## 11d. Decisions from the gap review, 3 December 2026
+
+Owner approved these proposed defaults from `docs/SPEC_GAP_REGISTER.md`:
+
+* **HR-D24 "Unhandled"** (HR-NAG-VIEW-02; GAP-HR-02). A problem is **unhandled** when it is in a problem state (hosts: DOWN or UNREACHABLE; services: WARNING, CRITICAL or UNKNOWN), is **not acknowledged**, is **not in scheduled downtime**, and, for a service, its **host is UP**. Hard and soft states both count and the state type is shown.
+* **HR-D25 Stale passive checks** (HR-NAG-CHK-06; GAP-HR-12). "Expected every" is set in **minutes** per passive check; the extra wait defaults to **60 seconds** (as Nagios freshness); at stale time the state becomes **UNKNOWN, STALE** (HR-D20) and **notifies under the object's normal UNKNOWN rules**.
+* **HR-D26 Passive intake** (HR-D14; GAP-HR-19). An **HTTPS listener in the style of NRDP**: a sender token plus a list of results (host, service, state, output, performance data). **Off by default.** Robin generates the certificate, which an administrator can replace; the **administrator sets the port** (none until then). Each token lists the **hosts or groups it may report for**; other results are rejected and logged. A fixed per-sender rate limit applies. The older NSCA wire format is not offered.
+* **HR-D27 Control permissions** (GAP-HR-05, GAP-HR-15). **Acknowledge, schedule downtime and force a check** are held by ordinary users (editors). **Switching global features, defining commands, approving a command version, running a command once and enabling event handlers** are administrator-only. Keys are in `docs/PERMISSION_REGISTER.md`.
+* **HR-D28 Acknowledge to incident** (GAP-HR-04; with PM-D25). The incident is created with the title "<object>: <state>", severity from the state (CRITICAL or DOWN high, WARNING medium), the current on-call name as assignee, the object's runbook link if one exists, and the acknowledge time as its start.
+* **HR-D29 Main configuration options** (HR-NAG-CFG-14, HR-NAG-IMP-01; GAP-HR-10, GAP-HR-17). Every valid `nagios.cfg` option that Robin does not map to an Engine settings field is **kept as a carried setting**: stored unchanged, shown read-only in Engine settings, and written back on export, so a round trip loses nothing. Each option's disposition (Mapped, Kept, Skipped, Obsolete) is listed in section 5.11.
+
 ## 12. Acceptance (proposed)
 
 1. **Import and round trip.** A set of real Nagios configurations (small, medium and one with templates, dependencies and escalations) imports with a report of anything changed, and exports to files Nagios Core accepts that behave the same.

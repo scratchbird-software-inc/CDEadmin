@@ -162,6 +162,14 @@ Owner answers on the working screens (`docs/UI_REPORTING_SCREENS.md`):
 * **RP-D15 A send with an unknown result** is logged as *outcome unknown* with a Confirm action and is never retried automatically.
 * **RP-D16 Drawers:** the library drawer's filters change with the screen (templates, drafts, awaiting sign-off, scheduled, sent); the right drawer is the selected block's properties on the designer and the sources on the editor.
 
+## 11c. Decisions from the gap review, 3 December 2026
+
+Owner approved these proposed defaults from `docs/SPEC_GAP_REGISTER.md`:
+
+* **RP-D17 "As of".** A report has **one data time**, taken when generation starts and printed in the header. A block can be **refreshed alone**; it then carries its own "as of" and the report is flagged **mixed**. A report in review **never refreshes by itself**; newer data is offered as a **new draft version**. (GAP-RP-02)
+* **RP-D18 Sign-off details.** Approvers are **named per template** and can be **added per report**. An approver can **Approve** or **Ask for changes** (with a note, returning the report to DRAFT). **No delegation in 0.4.** Any edit after approval **clears the approvals** and starts the next version at WIP. **Approving a template** needs its own permission, held by administrators by default (`report.template.approve`). (GAP-RP-04)
+* **RP-D19 Versions.** A template and a report each have an **integer version**, raised at each approval. An approved version is **frozen**; editing it starts the next version at WIP. The list shows number, status and date. (GAP-RP-05)
+
 ## 12. Acceptance (proposed, Alpha 0.4)
 
 1. A person with the design permission builds a template from blocks without typing code, previews it with real data, and saves it as a project asset.
