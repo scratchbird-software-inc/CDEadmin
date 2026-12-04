@@ -57,7 +57,7 @@ SELECT order_id, BIN_TO_UUID(public_uuid, 1) AS uuid_text, customer_ref, LAST_IN
 FROM mysql_id_orders ORDER BY order_id;
 ```
 
-![Executing MySQL 9.7 AUTO_INCREMENT seeding, LAST_INSERT_ID(), and UUID_TO_BIN identifiers in SQL Studio](images/sequences/mysql-id-01-live-auto-increment-and-uuid-identifiers.png)
+*[Screenshot to be added: Executing MySQL 9.7 AUTO_INCREMENT seeding, LAST_INSERT_ID(), and UUID_TO_BIN identifiers in SQL Studio]*
 
 ---
 
@@ -89,4 +89,4 @@ FROM ledger_entries e CROSS JOIN sqlite_sequence s WHERE s.name = 'ledger_entrie
 ORDER BY e.entry_id;
 ```
 
-![Executing SQLite 3.53 STRICT table AUTOINCREMENT and sqlite_sequence seeding in SQL Studio](images/sequences/sqlite-id-01-live-autoincrement-sqlite-sequence.png)
+*[Screenshot to be added: Executing SQLite 3.53 STRICT table AUTOINCREMENT and sqlite_sequence seeding in SQL Studio]*

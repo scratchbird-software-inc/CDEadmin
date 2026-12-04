@@ -41,7 +41,7 @@ CREATE SEQUENCE "main"."seq_batch_run" START WITH 1000 INCREMENT BY 10 NO MINVAL
 COMMENT ON SEQUENCE "main"."seq_batch_run" IS 'Analytical batch run counter'
 ```
 
-![Creating a DuckDB 1.5.2 sequence with NO MINVALUE, MAXVALUE, and COMMENT ON SEQUENCE](images/sequences/ddb-seq-01-create-sequence-form-and-sql.png)
+*[Screenshot to be added: Creating a DuckDB 1.5.2 sequence with NO MINVALUE, MAXVALUE, and COMMENT ON SEQUENCE]*
 
 ---
 
@@ -53,7 +53,7 @@ Right-click `seq_batch_run` under **`Sequences`** and select **`Edit...`**:
 2. To update only the **Comment** (or toggle **Clear comment**), edit **Comment** on **`General`** and click **`Apply`** — ScratchRobin runs `COMMENT ON SEQUENCE` without resetting the counter.
 3. To re-seed or change step parameters (for example **Start value** = `5000`, **Increment** = `20`), switch to the **`DuckDB`** tab, enable **`Confirm generator reset on parameter replacement`**, verify on the **`SQL`** tab that ScratchRobin emits both `CREATE OR REPLACE SEQUENCE ...` and `COMMENT ON SEQUENCE ...` (preserving your comment!), and click **`Apply`**.
 
-![Editing and replacing a DuckDB sequence while preserving its COMMENT ON SEQUENCE metadata](images/sequences/ddb-seq-02-alter-sequence-comment-and-replace.png)
+*[Screenshot to be added: Editing and replacing a DuckDB sequence while preserving its COMMENT ON SEQUENCE metadata]*
 
 ---
 
@@ -62,7 +62,7 @@ Right-click `seq_batch_run` under **`Sequences`** and select **`Edit...`**:
 1. Right-click an obsolete sequence (`seq_temp_stage`) under **`Sequences`** and click **`Drop...`**.
 2. Toggle **Drop dependent objects (`CASCADE`)** if needed, enter `seq_temp_stage` to confirm, click **`Preview`** to inspect the Planned Statement Impact and `DROP SEQUENCE "main"."seq_temp_stage" CASCADE`, and click **`Run`**.
 
-![Dropping a DuckDB sequence through OperationDialog with CASCADE and typed confirmation](images/sequences/ddb-seq-03-drop-sequence-operation-dialog.png)
+*[Screenshot to be added: Dropping a DuckDB sequence through OperationDialog with CASCADE and typed confirmation]*
 
 ---
 
@@ -94,4 +94,4 @@ CROSS JOIN (SELECT last_value, comment FROM duckdb_sequences() WHERE sequence_na
 ORDER BY r.run_id;
 ```
 
-![Executing DuckDB nextval, currval, and duckdb_sequences() metadata inspection in SQL Studio](images/sequences/ddb-seq-04-live-nextval-currval-default-results.png)
+*[Screenshot to be added: Executing DuckDB nextval, currval, and duckdb_sequences() metadata inspection in SQL Studio]*

@@ -24,7 +24,7 @@ This guide walks step-by-step through managing PostgreSQL 18.3 **Sequences** (`C
 1. Expand `PostgreSQL -> <server> -> <database> -> Schemas -> <schema>` (for example, `seq_showcase`).
 2. Right-click **`Sequences`** (or right-click `<schema>` and choose **`Create -> Sequence...`**) and click **`Create Sequence...`**.
 
-![Opening Create Sequence from the PostgreSQL schema Sequences folder in Data Navigator](images/sequences/pg-seq-01-navigator-create-menu.png)
+*[Screenshot to be added: Opening Create Sequence from the PostgreSQL schema Sequences folder in Data Navigator]*
 
 ---
 
@@ -37,7 +37,7 @@ On the **`General`** tab of **Create sequence (`SR-F-020064`)**:
 3. Select **Data type** = `bigint` (`smallint` bounds to `±32,767`; `integer` bounds to `±2,147,483,647`; `bigint` bounds to `±9,223,372,036,854,775,807`).
 4. Enter a **Comment** (`Fiscal invoice allocation sequence`), which emits `COMMENT ON SEQUENCE` in the same transaction.
 
-![Configuring PostgreSQL sequence name, schema, bigint data type, and comment](images/sequences/pg-seq-02-create-general-and-type.png)
+*[Screenshot to be added: Configuring PostgreSQL sequence name, schema, bigint data type, and comment]*
 
 ---
 
@@ -51,7 +51,7 @@ Switch to the **`Options`** tab:
 4. Leave **Cycle sequence?** unchecked so exhaustion raises an explicit overflow error rather than wrapping around, and leave **Unlogged?** unchecked so WAL recovery preserves sequence progression across crash recovery.
 5. Optionally choose **Owned by table** and **Owned by column** (`OWNED BY`) if the sequence belongs exclusively to one table column.
 
-![Configuring PostgreSQL sequence increment, start, bounds, cache, cycle, and unlogged options](images/sequences/pg-seq-03-create-options-and-bounds.png)
+*[Screenshot to be added: Configuring PostgreSQL sequence increment, start, bounds, cache, cycle, and unlogged options]*
 
 ---
 
@@ -72,7 +72,7 @@ COMMENT ON SEQUENCE "seq_showcase"."seq_invoice_number" IS 'Fiscal invoice alloc
 
 Click **`Apply`** to create the sequence and refresh `Sequences` in **Data Navigator**.
 
-![Reviewing the generated PostgreSQL CREATE SEQUENCE and COMMENT ON SEQUENCE DDL](images/sequences/pg-seq-04-create-sql-preview.png)
+*[Screenshot to be added: Reviewing the generated PostgreSQL CREATE SEQUENCE and COMMENT ON SEQUENCE DDL]*
 
 ---
 
@@ -85,7 +85,7 @@ Right-click `seq_invoice_number` under **`Sequences`** and select **`Edit...`**:
 3. Change **Increment** = `25` and update **Comment** on the **`General`** tab (or add ACL grants / revocations and `SECURITY LABEL`s on the **`Security`** tab).
 4. Review the incremental diff on the **`SQL`** tab (`ALTER SEQUENCE "seq_showcase"."seq_invoice_number" INCREMENT 25 RESTART WITH 5000;` + `COMMENT ON SEQUENCE ...`) and click **`Apply`**.
 
-![Altering a PostgreSQL sequence to restart at 5000, change increment, and update its comment](images/sequences/pg-seq-05-alter-restart-and-security.png)
+*[Screenshot to be added: Altering a PostgreSQL sequence to restart at 5000, change increment, and update its comment]*
 
 ---
 
@@ -99,7 +99,7 @@ To remove an obsolete sequence (`seq_temp_ticket`):
    - Type `seq_temp_ticket` into **Type the object name to confirm** and click **`Preview`** to inspect the Planned Statement Impact and `DROP SEQUENCE "seq_showcase"."seq_temp_ticket" CASCADE` statement.
 3. Click **`Run`**.
 
-![Dropping a PostgreSQL sequence with CASCADE and typed-name confirmation](images/sequences/pg-seq-06-drop-sequence-operation-dialog.png)
+*[Screenshot to be added: Dropping a PostgreSQL sequence with CASCADE and typed-name confirmation]*
 
 ---
 
@@ -122,4 +122,4 @@ SELECT internal_id, invoice_no, customer_code, currval('seq_showcase.seq_invoice
 FROM seq_showcase.invoices ORDER BY internal_id;
 ```
 
-![Executing PostgreSQL nextval, currval, OWNED BY, and GENERATED ALWAYS AS IDENTITY in SQL Studio](images/sequences/pg-seq-07-live-nextval-and-identity-results.png)
+*[Screenshot to be added: Executing PostgreSQL nextval, currval, OWNED BY, and GENERATED ALWAYS AS IDENTITY in SQL Studio]*

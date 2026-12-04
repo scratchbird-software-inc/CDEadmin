@@ -62,6 +62,12 @@ and selected-column pages are bounded separately.
 DDN integration and qualification
 ----------------------------------
 
+**Out of date (4 December 2026):** the consumed-source patch named below,
+``tools/dependency_patches/ddn-spatial-inspection.patch``, was removed in commit
+``8760ceb7e`` when DDN generation moved to ``ddn-next-1``, and the file no longer
+exists. Whether the optional geographic module still loads with the current DDN
+has not been re-checked; the paragraph is kept for what the patch did.
+
 The optional DDN geographic module is loaded with the same-version current
 runtime and tool. The consumed-source patch
 ``tools/dependency_patches/ddn-spatial-inspection.patch`` adds bounded lines,

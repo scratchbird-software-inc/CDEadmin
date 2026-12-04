@@ -118,7 +118,7 @@ Firebird 5 allows a single `CHECK` constraint per domain (`RDB$VALIDATION_SOURCE
    - Note: Firebird always enforces dependency checks (`RDB$DEPENDENCIES`) when dropping a domain — if any table column, view, or PSQL routine still references the domain, Firebird aborts the transaction cleanly with a dependency error so live objects cannot be broken accidentally.
 3. Click **`Run`** to drop the domain and refresh **Data Navigator**.
 
-![Dropping a Firebird 5 domain safely through OperationDialog with typed confirmation and SQL plan preview](images/custom-types/fb-07-drop-domain-operation-dialog.png)
+*[Screenshot to be added: Dropping a Firebird 5 domain safely through OperationDialog with typed confirmation and SQL plan preview]*
 
 ---
 
@@ -126,4 +126,4 @@ Firebird 5 allows a single `CHECK` constraint per domain (`RDB$VALIDATION_SOURCE
 
 Open the **Firebird SQL Editor** (`SQL + Data Split`) to verify range, closed-set, nullable pattern, and text BLOB domains on a live table:
 
-![Live Firebird 5 execution verifying custom domains, defaults, collations, and check constraints](images/custom-types/fb-08-live-firebird-domains-execution.png)
+*[Screenshot to be added: Live Firebird 5 execution verifying custom domains, defaults, collations, and check constraints]*

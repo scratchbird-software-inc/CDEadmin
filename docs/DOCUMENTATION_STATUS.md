@@ -5,8 +5,9 @@
 A document is **reviewed** when it carries a line such as "Documentation last reviewed: 3 December 2026" and its content was checked against the development build on that date. A document with no such line has **not been checked for Alpha 0.4**, however recently it changed. "Days since change" counts from the last Git change to the report date.
 
 * Documents listed: **412**
-* Reviewed on the report date (or the day before): **61**
-* Not reviewed for Alpha 0.4: **351**
+* Reviewed on the report date (or the day before): **65**
+* Release history (a record of past versions, not reviewed): **119**
+* Not reviewed for Alpha 0.4: **228**
 
 ## Start here
 
@@ -20,8 +21,8 @@ A document is **reviewed** when it carries a line such as "Documentation last re
 
 | Document | Last changed | Days since change | Last reviewed |
 | :--- | :--- | ---: | :--- |
-| `wiki/README.md` | 2026-10-14 | 51 | **not reviewed** |
-| `wiki/_Sidebar.md` | 2026-12-02 | 2 | **not reviewed** |
+| `wiki/README.md` | 2026-10-14 | 51 | 4 Dec 2026 |
+| `wiki/_Sidebar.md` | 2026-12-02 | 2 | 4 Dec 2026 |
 | `wiki/A-tour-of-ScratchRobin.md` | 2026-12-03 | 1 | 3 Dec 2026 |
 | `wiki/Analytics.md` | 2026-12-03 | 1 | 3 Dec 2026 |
 | `wiki/Dashboards-and-Monitoring.md` | 2026-12-03 | 1 | 3 Dec 2026 |
@@ -40,7 +41,7 @@ A document is **reviewed** when it carries a line such as "Documentation last re
 | :--- | :--- | ---: | :--- |
 | `website/index.html` | 2026-12-03 | 1 | 3 Dec 2026 |
 | `website/whats-in-alpha-0-4.html` | 2026-12-03 | 1 | 3 Dec 2026 |
-| `website/whats-in-alpha-400.html` | 2026-12-03 | 1 | **not reviewed** |
+| `website/whats-in-alpha-400.html` | 2026-12-03 | 1 | 4 Dec 2026 |
 | `website/who-is-it-for.html` | 2026-12-03 | 1 | 3 Dec 2026 |
 
 ## Guides and specifications (docs/)
@@ -73,10 +74,9 @@ A document is **reviewed** when it carries a line such as "Documentation last re
 | `docs/DESIGN_PLANNING.md` | 2026-12-03 | 1 | 3 Dec 2026 |
 | `docs/DEVELOPER_SETUP.md` | 2026-12-03 | 1 | 3 Dec 2026 |
 | `docs/HEALTH_REPORTER.md` | 2026-12-03 | 1 | 3 Dec 2026 |
-| `docs/MODULE_MAP.md` | 2026-12-03 | 1 | **not reviewed** |
+| `docs/MODULE_MAP.md` | 2026-12-03 | 1 | 4 Dec 2026 |
 | `docs/OUTWARD_EFFECT_REGISTER.md` | 2026-12-03 | 1 | 3 Dec 2026 |
 | `docs/PERMISSION_REGISTER.md` | 2026-12-03 | 1 | 3 Dec 2026 |
-| `docs/PROJECT_MANAGER.md` | 2026-12-03 | 1 | 3 Dec 2026 |
 | `docs/REPORTING.md` | 2026-12-03 | 1 | 3 Dec 2026 |
 | `docs/SCRATCHBIRD_SUPPORT.md` | 2026-12-03 | 1 | 3 Dec 2026 |
 | `docs/SPEC_GAP_REGISTER.md` | 2026-12-03 | 1 | 3 Dec 2026 |
@@ -89,14 +89,15 @@ A document is **reviewed** when it carries a line such as "Documentation last re
 | `docs/UI_PROJECT_MANAGER_SCREENS.md` | 2026-12-03 | 1 | 3 Dec 2026 |
 | `docs/UI_REPORTING_SCREENS.md` | 2026-12-03 | 1 | 3 Dec 2026 |
 | `docs/UI_USER_DASHBOARD_SCREENS.md` | 2026-12-03 | 1 | 3 Dec 2026 |
-| `docs/USER_DASHBOARD.md` | 2026-12-03 | 1 | 3 Dec 2026 |
 | `docs/VERIFY_CHECKLIST.md` | 2026-12-03 | 1 | 3 Dec 2026 |
 | `docs/DATA_ENGINE_MANAGER.md` | 2026-12-04 | 0 | 3 Dec 2026 |
+| `docs/PROJECT_MANAGER.md` | 2026-12-04 | 0 | 3 Dec 2026 |
 | `docs/TEST_ENVIRONMENT_NEEDS.md` | 2026-12-04 | 0 | 4 Dec 2026 |
+| `docs/USER_DASHBOARD.md` | 2026-12-04 | 0 | 3 Dec 2026 |
 | `docs/WORK_QUEUE_BY_EASE.md` | 2026-12-04 | 0 | 3 Dec 2026 |
 
 ## Manual pages (docs/en_US/)
-Pages not yet reviewed, by kind: 114 ScratchRobin specification; 97 inherited pgAdmin reference; 119 pgAdmin release history. "Inherited pgAdmin reference" pages are over a year old and describe pgAdmin, not ScratchRobin; "pgAdmin release history" pages are kept for provenance.
+Pages not yet reviewed, by kind: 114 ScratchRobin specification; 97 inherited pgAdmin reference; 119 pgAdmin release history. "Inherited pgAdmin reference" pages are over a year old and describe pgAdmin, not ScratchRobin; "pgAdmin release history" pages are kept for provenance and are not counted as unreviewed.
 
 
 | Document | Last changed | Days since change | Last reviewed |

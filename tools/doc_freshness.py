@@ -83,6 +83,8 @@ def main():
                         else 'ScratchRobin specification')
                 kinds[path.relative_to(ROOT).as_posix()] = kind
     reviewed_now = sum(1 for r in rows if r[3] and (today - r[3]).days <= 1)
+    # Release notes of past versions are a record of what was true then; there is nothing to check them against.
+    historical = sum(1 for name, kind in kinds.items() if kind == 'pgAdmin release history')
     lines = [
         '# Documentation status',
         '',
@@ -98,7 +100,8 @@ def main():
         '',
         f'* Documents listed: **{len(rows)}**',
         f'* Reviewed on the report date (or the day before): **{reviewed_now}**',
-        f'* Not reviewed for Alpha 0.4: **{len(rows) - reviewed_now}**',
+        f'* Release history (a record of past versions, not reviewed): **{historical}**',
+        f'* Not reviewed for Alpha 0.4: **{len(rows) - reviewed_now - historical}**',
         '',
     ]
     for title, _ in GROUPS:
@@ -116,7 +119,7 @@ def main():
                 f'{n} {k}' for k, n in sorted(counts.items())) + '. '
                 '"Inherited pgAdmin reference" pages are over a year old and describe '
                 'pgAdmin, not ScratchRobin; "pgAdmin release history" pages are '
-                'kept for provenance.', '']
+                'kept for provenance and are not counted as unreviewed.', '']
         for _, name, changed, reviewed in group:
             days = (today - changed).days if changed else ''
             kind = kinds.get(name)

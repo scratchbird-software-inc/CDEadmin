@@ -1,5 +1,7 @@
 # ScratchRobin module map
 
+*Documentation last reviewed: 4 December 2026, for Alpha 0.4 (in preparation, not yet released). Every document named below exists; the table of what is built was read from the code that day.*
+
 Owner direction, 2026-12-02. These are the planned or in-progress modules. Each gets its own new or updated specification; this
 page is the one place that says what each contains and where the edges are. PostgreSQL Licence.
 
@@ -59,3 +61,19 @@ The combined plan that joins the module specifications (shared foundations, orde
 ## ScratchBird support (owner, 2026-12-03)
 
 Robin supports ScratchBird as a first-class engine, starting from the Firebird provider as a template, and later offers a compatibility lab. See `docs/SCRATCHBIRD_SUPPORT.md`.
+
+## What exists in the code today (4 December 2026)
+
+By directory under `web/pgadmin/cdeadmin/`, read from the tree. It says where the code is, not that a module is complete.
+
+| Module | Code today |
+| --- | --- |
+| Data & Engine Manager | `providers/`, `ui_descriptors/`, `connection_state/` (live connection state and recents), `endpoints/` (registrations and favourites), `workspace/` (the native services); the descriptor operations are complete or blocked on a registered test environment (`docs/TEST_ENVIRONMENT_NEEDS.md`) |
+| Project Manager | `work_store/`: the local store `work.fdb` and the **asset registry's store and API** only (`docs/PROJECT_MANAGER.md` section 15). No module shell, no screens, no incidents, work items or planning |
+| Analytics | `bi/`, `bi_jobs/` (jobs, datasources, cache, runner, scheduler, delivery, import and export) |
+| Design & Planning | `design_store/` (designs, DDN, the activity journal, attachments, library), `semantic_models/` |
+| Reporting | `report_engine/`, `report_scheduler/`, `report_delivery/` |
+| Data Developer | schema comparison and diff services under `workspace/`, screen mesh designs in `design_store/` |
+| Health Reporter | `health_reporter/` holds **only** the Nagios status-file parser and resolver; no collectors, no screens |
+| User dashboard (shared) | `user_dashboard/`: the page, modes, tiles, Customise, the attention feed and the Electron tray (`docs/USER_DASHBOARD.md` section 10d) |
+

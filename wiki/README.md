@@ -1,5 +1,7 @@
 # ScratchRobin wiki source
 
+*Documentation last reviewed: 4 December 2026, for Alpha 0.4 (in preparation, not yet released).*
+
 These Markdown files are the reviewed source for the ScratchRobin GitHub wiki.
 The application repository retains them so documentation changes can be reviewed
 and tested with the code that changes behavior. GitHub serves its wiki from a

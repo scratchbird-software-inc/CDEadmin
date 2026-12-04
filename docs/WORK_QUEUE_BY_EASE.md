@@ -48,7 +48,7 @@
 | 16 (**done**: `connection_state/`; the Data Studio session layer reports opened, dropped, recovered and closed; other session owners (monitoring, collectors) do not yet) | **Connection state service and events (F2)** | Defined, connected, failed, by engine, with a change event; the first producer for the attention feed |
 | 17 (**drafts done**: no draft operation is left on any engine; 15 operations are blocked on test environments listed in `docs/TEST_ENVIRONMENT_NEEDS.md`, to be built) | **Draft operations, the long tail:** SQLite 113 and PostgreSQL 40 | Each is small; the total is large; do them as a sequence of batches |
 | 18 (**backend and API done**; the grid screen waits for the Project Manager module shell, Excel for a library decision; see `docs/PROJECT_MANAGER.md` section 15) | **Asset registry (F7):** types, grid, CSV import and export, history | A real feature; the grid component exists |
-| 19 | **Documentation review, the 351 unreviewed documents** | Mechanical per document but large; start with user-facing ones. `docs/DOCUMENTATION_STATUS.md` shows what remains |
+| 19 (**started**: 228 unreviewed after the 119 pgAdmin release-history pages stopped counting; `tools/doc_check.py` added; see `docs/ALPHA400_FINDINGS.md` 93 to 95) | **Documentation review, the 351 unreviewed documents** | Mechanical per document but large; start with user-facing ones. `docs/DOCUMENTATION_STATUS.md` shows what remains |
 
 ## Tier 4: hard, left for last
 

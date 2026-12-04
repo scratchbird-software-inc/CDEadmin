@@ -26,7 +26,7 @@ This guide walks step-by-step through creating, inspecting, restarting, commenti
 1. Expand `MariaDB -> <server> -> <database>` (for example, `cdeadmin_demo`).
 2. Right-click **`Sequences`** (or right-click `<database>` and choose **`Create -> Sequence...`**) and click **`Create Sequence...`**.
 
-![Opening Create Sequence under a MariaDB 12.2 database in Data Navigator](images/sequences/mdb-seq-01-navigator-sequences-create.png)
+*[Screenshot to be added: Opening Create Sequence under a MariaDB 12.2 database in Data Navigator]*
 
 ---
 
@@ -39,7 +39,7 @@ This guide walks step-by-step through creating, inspecting, restarting, commenti
 2. On the **`Options`** tab:
    - Set **Start with** = `100000`, **Increment by** = `1`, **Minimum bound** = `Explicit value` (`100000`), **Maximum bound** = `Native type default`, **Cache** = `50` (enter `0` for `NOCACHE`), and **Cycle** = `NOCYCLE`.
 
-![Configuring MariaDB 12.2 BIGINT UNSIGNED sequence bounds, cache, NOCYCLE, and comment](images/sequences/mdb-seq-02-create-sequence-general-and-bounds.png)
+*[Screenshot to be added: Configuring MariaDB 12.2 BIGINT UNSIGNED sequence bounds, cache, NOCYCLE, and comment]*
 
 ---
 
@@ -58,7 +58,7 @@ CREATE SEQUENCE `cdeadmin_demo`.`seq_order_ticket`
   COMMENT = 'Unsigned 64-bit order ticket generator'
 ```
 
-![Reviewing MariaDB CREATE SEQUENCE AS BIGINT UNSIGNED DDL preview](images/sequences/mdb-seq-03-create-sql-preview.png)
+*[Screenshot to be added: Reviewing MariaDB CREATE SEQUENCE AS BIGINT UNSIGNED DDL preview]*
 
 ---
 
@@ -74,7 +74,7 @@ Right-click `seq_order_ticket` under **`Sequences`** and select **`Edit...`**:
 > [!NOTE]
 > MariaDB forbids combining `ALTER SEQUENCE ... AS <new_type>` with other `ALTER SEQUENCE` options in a single statement. ScratchRobin enforces this rule up front so type changes and parameter/restart changes are applied cleanly without runtime syntax errors.
 
-![Restarting a MariaDB 12.2 sequence and updating its comment in the Sequence Editor](images/sequences/mdb-seq-04-alter-restart-and-comment.png)
+*[Screenshot to be added: Restarting a MariaDB 12.2 sequence and updating its comment in the Sequence Editor]*
 
 ---
 
@@ -83,7 +83,7 @@ Right-click `seq_order_ticket` under **`Sequences`** and select **`Edit...`**:
 1. Right-click an obsolete sequence (`seq_legacy_batch`) under **`Sequences`** and click **`Drop...`**.
 2. Enter `seq_legacy_batch` in **Type the object name to confirm**, click **`Preview`** to inspect the Planned Statement Impact and `DROP SEQUENCE \`cdeadmin_demo\`.\`seq_legacy_batch\``, and click **`Run`**.
 
-![Dropping a MariaDB sequence via OperationDialog with typed confirmation](images/sequences/mdb-seq-05-drop-sequence-operation-dialog.png)
+*[Screenshot to be added: Dropping a MariaDB sequence via OperationDialog with typed confirmation]*
 
 ---
 
@@ -109,4 +109,4 @@ FROM ticket_dispatches
 ORDER BY row_id;
 ```
 
-![Executing MariaDB 12.2 NEXT VALUE FOR, PREVIOUS VALUE FOR, and AUTO_INCREMENT together in SQL Studio](images/sequences/mdb-seq-06-live-nextval-lastval-and-auto-increment.png)
+*[Screenshot to be added: Executing MariaDB 12.2 NEXT VALUE FOR, PREVIOUS VALUE FOR, and AUTO_INCREMENT together in SQL Studio]*

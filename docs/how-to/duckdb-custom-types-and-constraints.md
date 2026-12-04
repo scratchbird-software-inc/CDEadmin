@@ -24,7 +24,7 @@ DuckDB 1.5 provides rich analytical and nested custom types via `CREATE TYPE`, w
 2. Right-click **`Types`** (or right-click `<schema>` and choose **`Create -> Type...`**) and click **`Create Type...`**.
    - ScratchRobin pre-populates **`Schema`** with the selected schema (`main`).
 
-![Opening Create Type under DuckDB Schemas -> main -> Types](images/custom-types/ddb-01-navigator-types-create-menu.png)
+*[Screenshot to be added: Opening Create Type under DuckDB Schemas -> main -> Types]*
 
 ---
 
@@ -38,7 +38,7 @@ DuckDB 1.5 provides rich analytical and nested custom types via `CREATE TYPE`, w
 2. Switch to **`Constraints`** and add allowed literals in the **Enum values** grid (`draft`, `confirmed`, `dispatched`, `settled`, `void`).
 3. Click **`Apply`** (compiles `CREATE TYPE "main"."order_stage_t" AS ENUM ('draft', 'confirmed', 'dispatched', 'settled', 'void')` + `COMMENT ON TYPE`).
 
-![Defining closed-set Enum literals for a DuckDB ENUM custom type](images/custom-types/ddb-02-type-enum-values-grid.png)
+*[Screenshot to be added: Defining closed-set Enum literals for a DuckDB ENUM custom type]*
 
 ---
 
@@ -53,7 +53,7 @@ DuckDB 1.5 provides rich analytical and nested custom types via `CREATE TYPE`, w
    - `postal_code` — `VARCHAR`
 4. Click **`Apply`**.
 
-![Defining composite member fields on a DuckDB STRUCT custom type](images/custom-types/ddb-03-type-struct-fields-grid.png)
+*[Screenshot to be added: Defining composite member fields on a DuckDB STRUCT custom type]*
 
 ---
 
@@ -67,7 +67,7 @@ DuckDB 1.5 provides rich analytical and nested custom types via `CREATE TYPE`, w
    - `credit_note` — `VARCHAR`
 4. Click **`Apply`**. Every value stored in a `settlement_instrument_t` column is guaranteed to hold exactly one of those three typed alternatives.
 
-![Defining tagged alternatives on a DuckDB UNION custom type](images/custom-types/ddb-04-type-union-alternatives-grid.png)
+*[Screenshot to be added: Defining tagged alternatives on a DuckDB UNION custom type]*
 
 ---
 
@@ -95,7 +95,7 @@ DuckDB does not implement `ALTER TYPE` in its SQL grammar — instead, existing 
 2. **Replacing an Unreferenced Type (`Replace existing type`)**:
    - Open **`Create Type...`**, enter the existing **Schema** and **Name**, check **`Replace existing type`** on **`General`**, update its definition, and click **`Apply`** — ScratchRobin emits `CREATE OR REPLACE TYPE "main"."<name>" AS ...`!
 
-![Inspecting an existing DuckDB STRUCT custom type unpacked from duckdb_types()](images/custom-types/ddb-06-inspect-struct-type.png)
+*[Screenshot to be added: Inspecting an existing DuckDB STRUCT custom type unpacked from duckdb_types()]*
 
 ---
 
@@ -108,7 +108,7 @@ DuckDB does not implement `ALTER TYPE` in its SQL grammar — instead, existing 
    - Click **`Preview`** to review the **Planned Statement Impact** (`remove` / `destructive`) and **Provider plan** (`DROP TYPE "main"."legacy_code_t" CASCADE`).
 3. Click **`Run`** to execute the drop and automatically refresh **Data Navigator**.
 
-![Dropping a DuckDB custom type safely through OperationDialog with CASCADE, typed confirmation, and SQL preview](images/custom-types/ddb-07-drop-type-operation-dialog.png)
+*[Screenshot to be added: Dropping a DuckDB custom type safely through OperationDialog with CASCADE, typed confirmation, and SQL preview]*
 
 ---
 
@@ -116,4 +116,4 @@ DuckDB does not implement `ALTER TYPE` in its SQL grammar — instead, existing 
 
 Open the **DuckDB SQL Editor** (`SQL + Data Split`) to verify how `ENUM`, `DECIMAL(18,4)` alias (`CREATE OR REPLACE TYPE`), `STRUCT` member predicates (`length(destination.country_iso) = 2`), `UNION` values (`union_value(...)` / `union_tag(...)`), and fixed `DOUBLE[4]` arrays work together on a live table:
 
-![Live DuckDB execution combining ENUM, STRUCT, UNION, and fixed ARRAY custom types with CHECK constraints](images/custom-types/ddb-08-live-duckdb-custom-types-and-constraints-results.png)
+*[Screenshot to be added: Live DuckDB execution combining ENUM, STRUCT, UNION, and fixed ARRAY custom types with CHECK constraints]*
