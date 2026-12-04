@@ -90,6 +90,7 @@ LIVE_ELSEWHERE = {
         'controldata', 'walsummary', 'test_timing', 'test_fsync', 'checksums')},
     'host_pg_archivecleanup@server': 'test_postgresql_batch2_utilities.py',
     'host_pg_amcheck@server': 'test_postgresql_batch2_utilities.py',
+    'host_pgbench@server': 'test_postgresql_batch2_utilities.py',
 }
 
 

@@ -513,3 +513,237 @@ def test_a_real_wal_reset_is_bound_to_the_vendor_tool_and_a_preview_to_the_nativ
     assert bound.paths['pg_resetwal'] == vendor['pg_resetwal'] and bound.paths['pg_controldata'] == paths['pg_controldata']
     with pytest.raises(ContinuityError, match='needs the vendor pg_resetwal'):
         HostTools(paths).bind('host_pg_resetwal', {'dry_run': False})
+
+
+# -- pgbench ------------------------------------------------------------------------------------------------
+@pytest.fixture(scope='module')
+def pgbench_server(tmp_path_factory):
+    """A trust-authentication server that logs every statement, with three empty databases."""
+    psycopg = pytest.importorskip('psycopg')
+    root = tmp_path_factory.mktemp('native-pgbench')
+    path = root / 'c'
+    subprocess.run([str(Path(BIN) / 'initdb'), '-D', str(path), '--auth=trust', '--no-locale', '--encoding=UTF8'],
+                   check=True, capture_output=True, timeout=120)
+    port = free_port()
+    with open(path / 'postgresql.conf', 'a') as conf:
+        conf.write("fsync = off\nlisten_addresses = '127.0.0.1'\nport = %d\nunix_socket_directories = '%s'\n"
+                   "log_statement = 'all'\nlogging_collector = off\n" % (port, root))
+    pg_ctl = str(Path(BIN) / 'pg_ctl')
+    user = os.environ.get('USER') or subprocess.run(['whoami'], capture_output=True, text=True).stdout.strip()
+    subprocess.run([pg_ctl, '-D', str(path), '-l', str(root / 'log'), '-w', 'start'], check=True, capture_output=True,
+                   timeout=60)
+    try:
+        def connect(dbname):
+            return psycopg.connect(host='127.0.0.1', port=port, dbname=dbname, user=user, autocommit=True)
+        with connect('postgres') as c:
+            for name in ('native', 'vendor', 'work'):
+                c.execute('CREATE DATABASE %s' % name)
+        yield SimpleNamespace(port=port, user=user, connect=connect, log=root / 'log')
+    finally:
+        subprocess.run([pg_ctl, '-D', str(path), '-m', 'fast', '-w', 'stop'], capture_output=True, timeout=60)
+
+
+def pgb(server, database, *arguments, native=True, **kwargs):
+    base = ['-h', '127.0.0.1', '-p', str(server.port), '-U', server.user, '-d', database]
+    return run('pgbench', *base, *arguments, native=native, **kwargs)
+
+
+TIMING = re.compile(r'^(latency average|initial connection time|tps) = .*$\n?', re.M)
+
+
+def pgb_normal(text):
+    text = TIMING.sub('', text)
+    text = re.sub(r'^pgbench \(.*\)$', 'pgbench (VERSION)', text, flags=re.M)
+    text = re.sub(r'\d+\.\d+ s', 'N s', text)
+    text = re.sub(r'(?m)^(?:[^\n]*/)?pgbench: ', 'pgbench: ', text)
+    return text
+
+
+def describe_pgbench(server, database):
+    """Everything the initialization steps decide, read back from the catalogs."""
+    with server.connect(database) as c:
+        tables = c.execute(
+            "SELECT c.relname, c.relpersistence, coalesce(c.reloptions::text, ''), "
+            "(SELECT string_agg(a.attname || ':' || format_type(a.atttypid, a.atttypmod) || ':' || a.attnotnull, ',' "
+            "ORDER BY a.attnum) FROM pg_attribute a WHERE a.attrelid = c.oid AND a.attnum > 0 AND NOT a.attisdropped) "
+            "FROM pg_class c WHERE c.relname LIKE 'pgbench_%' AND c.relkind = 'r' ORDER BY 1").fetchall()
+        constraints = c.execute(
+            "SELECT conrelid::regclass::text, conname, contype FROM pg_constraint WHERE conrelid::regclass::text "
+            "LIKE 'pgbench_%' ORDER BY 1, 2").fetchall()
+        counts = [c.execute('SELECT count(*) FROM %s' % t[0]).fetchone()[0] for t in tables]
+        sums = c.execute("SELECT (SELECT coalesce(sum(abalance), 0) FROM pgbench_accounts), "
+                         "(SELECT coalesce(sum(tbalance), 0) FROM pgbench_tellers), "
+                         "(SELECT coalesce(sum(bbalance), 0) FROM pgbench_branches)").fetchone() if tables else None
+        rows = c.execute("SELECT md5(string_agg(t::text, ',' ORDER BY aid)) FROM pgbench_accounts t").fetchone() \
+            if tables else None
+    return tables, constraints, counts, sums, rows
+
+
+PGBENCH_INIT_CASES = ['-i', '-i -s 2', '-i -n', '-i -I dt', '-i -I dtG', '-i -I dtGp', '-i -I dtgvpf', '-i --foreign-keys',
+                      '-i --unlogged-tables', '-i -F 50', '-i -q', '-i -I d', '-i -I "d t g"']
+
+
+def test_pgbench_initialization_builds_the_same_tables_and_rows_as_the_original(pgbench_server):
+    import shlex
+    different = []
+    for case in PGBENCH_INIT_CASES:
+        arguments = shlex.split(case)
+        results = {}
+        for native, database in ((False, 'vendor'), (True, 'native')):
+            for other in ('native', 'vendor'):
+                with pgbench_server.connect(other) as c:
+                    c.execute('DROP SCHEMA public CASCADE; CREATE SCHEMA public')
+            code, out, err = pgb(pgbench_server, database, *arguments, native=native)
+            results[native] = (code, pgb_normal(out), pgb_normal(err), describe_pgbench(pgbench_server, database))
+        if results[False] != results[True]:
+            different.append((case, [(a, b) for a, b in zip(results[False], results[True]) if a != b]))
+    assert not different, different[:1]
+
+
+def test_pgbench_initialization_reports_bad_steps_and_options_in_the_same_words(pgbench_server):
+    different = []
+    for case in (['-i', '-I', 'xyz'], ['-i', '-I', ''], ['-i', '-S'], ['-i', '-t', '5'], ['-i', '-F', '5'],
+                 ['-i', '-s', '0'], ['-i', '-s', 'x'], ['-F', '50'], ['-i', 'one', 'two']):
+        vendor = pgb(pgbench_server, 'vendor', *case, native=False)
+        native = pgb(pgbench_server, 'native', *case)
+        if tuple(map(pgb_normal, vendor[1:])) != tuple(map(pgb_normal, native[1:])) or vendor[0] != native[0]:
+            different.append((case, vendor, native))
+    assert not different, different[:1]
+
+
+@pytest.mark.parametrize('script', ['tpcb-like', 'simple-update', 'select-only'])
+@pytest.mark.parametrize('mode', ['simple', 'extended', 'prepared'])
+def test_pgbench_runs_every_built_in_scenario_and_protocol_like_the_original(pgbench_server, script, mode):
+    server = pgbench_server
+    clients, each = 3, 20
+    arguments = ['-c', str(clients), '-j', '2', '-t', str(each), '-b', script, '-M', mode]
+    code, _, err = pgb(server, 'work', '-i', '-s', '2', '-q')
+    assert code == 0, err
+    vendor = pgb(server, 'work', *arguments, native=False)
+    native = pgb(server, 'work', *arguments)
+    assert vendor[0] == native[0] == 0, (vendor, native)
+    assert pgb_normal(vendor[1]) == pgb_normal(native[1]), (vendor[1], native[1])
+    assert pgb_normal(vendor[2]) == pgb_normal(native[2]), (vendor[2], native[2])
+    assert 'number of transactions actually processed: %d/%d' % (clients * each, clients * each) in native[1]
+
+
+@pytest.mark.parametrize('script', ['tpcb-like', 'simple-update', 'select-only'])
+@pytest.mark.parametrize('mode', ['simple', 'extended', 'prepared'])
+def test_pgbench_native_run_does_exactly_the_work_of_its_scenario_over_its_protocol(pgbench_server, script, mode):
+    server = pgbench_server
+    clients, each = 3, 20
+    code, _, err = pgb(server, 'work', '-i', '-s', '2', '-q')
+    assert code == 0, err
+    log_before = server.log.stat().st_size
+    code, out, err = pgb(server, 'work', '-c', str(clients), '-j', '2', '-t', str(each), '-b', script, '-M', mode)
+    assert code == 0, err
+    done = clients * each
+    with server.connect('work') as c:
+        accounts, tellers, branches = c.execute(
+            "SELECT (SELECT coalesce(sum(abalance), 0) FROM pgbench_accounts), "
+            "(SELECT coalesce(sum(tbalance), 0) FROM pgbench_tellers), "
+            "(SELECT coalesce(sum(bbalance), 0) FROM pgbench_branches)").fetchone()
+        history, deltas = c.execute('SELECT count(*), coalesce(sum(delta), 0) FROM pgbench_history').fetchone()
+        ids = c.execute('SELECT count(*) FROM pgbench_history WHERE aid BETWEEN 1 AND 200000 AND tid BETWEEN 1 AND 20 '
+                        'AND bid BETWEEN 1 AND 2').fetchone()[0]
+    if script == 'tpcb-like':      # every transaction moves one delta through the account, teller and branch
+        assert (history, ids) == (done, done) and accounts == tellers == branches == deltas
+    elif script == 'simple-update':   # accounts and history only
+        assert (history, ids) == (done, done) and accounts == deltas and tellers == branches == 0
+    else:                           # reads change nothing
+        assert (history, accounts, tellers, branches) == (0, 0, 0, 0)
+    log = server.log.read_bytes()[log_before:].decode('utf-8', 'replace')
+    reads = 'SELECT abalance FROM pgbench_accounts WHERE aid = '
+    if mode == 'simple':
+        assert len(re.findall(r'statement: ' + reads + r'\d+', log)) == done
+    elif mode == 'extended':
+        assert len(re.findall(r'execute <unnamed>: ' + reads + r'\$1', log)) == done
+    else:     # one parse per client and statement, then only executes of the named statement
+        assert len(re.findall(r'execute P\d+: ' + reads + r'\$1', log)) == done
+        assert len(re.findall(r'parse P\d+|statement: SELECT abalance', log)) <= clients * 4
+
+
+def test_pgbench_timed_run_reports_a_duration_and_a_positive_rate(pgbench_server):
+    code, out, err = pgb(pgbench_server, 'work', '-i', '-q')
+    assert code == 0, err
+    code, out, err = pgb(pgbench_server, 'work', '-n', '-T', '2', '-c', '2', '-S')
+    assert code == 0, err
+    assert 'duration: 2 s\n' in out and re.search(r'number of transactions actually processed: [1-9]\d*\n', out)
+    assert re.search(r'tps = [1-9][0-9.]* \(without initial connection time\)', out)
+    assert 'number of failed transactions: 0 (0.000%)' in out
+
+
+def test_pgbench_run_errors_read_like_the_original(pgbench_server):
+    code, _, err = pgb(pgbench_server, 'work', '-i')
+    assert code == 0, err
+    with pgbench_server.connect('postgres') as c:
+        c.execute('DROP DATABASE IF EXISTS bare')
+        c.execute('CREATE DATABASE bare')
+    different = []
+    for database, case in (('work', ['-t', '5', '-T', '5']), ('work', ['-c', '0']), ('work', ['-M', 'bogus']),
+                           ('work', ['-b', 'nosuch']), ('work', ['-b', 'list']), ('work', ['-t', 'x']),
+                           ('work', ['-j', '0']), ('work', ['-s', '9', '-n', '-t', '1', '-c', '1']),
+                           ('work', ['-I', 'dt', '-t', '1']), ('work', ['--show-script', 'select-only']),
+                           ('work', ['--show-script', 'x']), ('work', ['-x']), ('work', ['--bogus']),
+                           ('bare', ['-n', '-t', '1']), ('work', ['-c']), ('work', ['one', 'two']),
+                           ('work', ['-b', 't', '-n', '-t', '2']),
+                           ('work', ['-b', 's', '-t', '1'])):
+        vendor = pgb(pgbench_server, database, *case, native=False)
+        native = pgb(pgbench_server, database, *case)
+        if (vendor[0], pgb_normal(vendor[1]), pgb_normal(vendor[2])) != (native[0], pgb_normal(native[1]),
+                                                                          pgb_normal(native[2])):
+            different.append((case, vendor, native))
+    assert not different, different[:1]
+
+
+def test_pgbench_refuses_what_it_does_not_port_by_name_and_changes_nothing(pgbench_server):
+    code, _, err = pgb(pgbench_server, 'work', '-i')
+    assert code == 0, err
+    before = describe_pgbench(pgbench_server, 'work')
+    for option, reason in ((['-f', 'x.sql'], 'custom script files'), (['-D', 'a=1'], 'script variables'),
+                           (['-R', '10'], 'rate limiting'), (['-L', '5'], 'latency limits'),
+                           (['-P', '1'], 'progress reports'), (['-l'], 'transaction logging'),
+                           (['-r'], 'per-command reports'), (['-C'], 'connection per transaction'),
+                           (['--tablespace=x'], 'tablespaces'), (['--partitions=2'], 'partitioning'),
+                           (['--max-tries=3'], 'retries'), (['-b', 'select-only@2'], 'weights'),
+                           (['-b', 'select-only', '-N'], 'one built-in script')):
+        code, out, err = pgb(pgbench_server, 'work', '-n', '-t', '1', *option)
+        assert code == 1 and 'native pgbench' in err and reason in err and not out.strip(), (option, out, err)
+    assert describe_pgbench(pgbench_server, 'work') == before
+
+
+def test_pgbench_a_missing_database_and_a_refused_connection_read_like_the_original(pgbench_server):
+    different = []
+    for arguments in (['-h', '127.0.0.1', '-p', str(pgbench_server.port), '-U', pgbench_server.user, 'nosuchdb'],
+                      ['-h', '127.0.0.1', '-p', '1', '-U', pgbench_server.user, 'work'],
+                      ['-i', '-h', '127.0.0.1', '-p', '1', '-U', pgbench_server.user, 'work']):
+        vendor = run('pgbench', *arguments, native=False)
+        native = run('pgbench', *arguments, native=True)
+        if (vendor[0], pgb_normal(vendor[1]), pgb_normal(vendor[2])) != (native[0], pgb_normal(native[1]),
+                                                                          pgb_normal(native[2])):
+            different.append((arguments, vendor, native))
+    assert not different, different[:1]
+
+
+def test_the_wire_client_runs_extended_prepared_and_copy_statements(pgbench_server):
+    sys.path.insert(0, str(bin_directory()))
+    import pgnative_wire as wire
+    connection = wire.Connection('127.0.0.1', pgbench_server.port, pgbench_server.user, 'work', 'wire-test')
+    try:
+        assert connection.query('CREATE TEMP TABLE w(a int, b text)').status == 'command'
+        result = connection.copy_in('copy w from stdin', [b'1\tone\n2\t\\N\n', b'3\tthree\n'])
+        assert result.tag == 'COPY 3'
+        result = connection.query_params('SELECT a, b FROM w WHERE a >= $1 ORDER BY a', [2])
+        assert result.status == 'tuples' and result.rows == [['2', None], ['3', 'three']]
+        assert connection.prepare('p1', 'SELECT b FROM w WHERE a = $1').status != 'error'
+        for key, expected in (('1', 'one'), ('3', 'three')):
+            assert connection.query_prepared('p1', [key]).rows == [[expected]]
+        # an error in the extended protocol leaves the session usable and says what libpq would
+        failed = connection.query_params('SELECT $1::int', ['x'])
+        assert failed.status == 'error' and failed.error_field('C') == '22P02'
+        assert connection.error_message.startswith('ERROR:  invalid input syntax for type integer')
+        assert connection.query('SELECT 1').rows == [['1']]
+        failed = connection.copy_in('copy w from stdin', [b'bad\trow\n'])
+        assert failed.status == 'error' and connection.query('SELECT count(*) FROM w').rows == [['3']]
+    finally:
+        connection.close()

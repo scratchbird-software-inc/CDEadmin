@@ -1,0 +1,814 @@
+#!/usr/bin/env python3
+# pgbench: run a benchmark test on PostgreSQL (built-in scenarios only).
+# Python port of the initialization and built-in-script parts of PostgreSQL 18.3 src/bin/pgbench/pgbench.c.
+# Portions Copyright (c) 2000-2026, PostgreSQL Global Development Group
+# Portions Copyright (c) 1994, The Regents of the University of California
+# (PostgreSQL Licence; see pgnative_common.py.)
+#
+# Supported: -i/-I initialization (d t g G v p f), -s, -F, -n, -q, --unlogged-tables, --foreign-keys, and the built-in
+# scripts tpcb-like, simple-update and select-only (-b, -N, -S) with -c, -j, -t, -T, -M, -v, -h, -p, -U, -d and
+# --show-script. Custom script files (-f), -D, rate limiting, logging, progress reports, partitioning, tablespaces,
+# retries and weighted script mixes are not part of this port: each is refused by name. Clients run as Python threads,
+# so absolute throughput is lower than the C program's; use the vendor pgbench for peak-throughput measurement.
+import os
+import random
+import re
+import sys
+import threading
+import time
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import pgnative_common as common  # noqa: E402
+import pgnative_wire as wire  # noqa: E402
+
+NAME = 'pgbench'
+PACKAGE_BUGREPORT = 'pgsql-bugs@lists.postgresql.org'
+PACKAGE_NAME = 'PostgreSQL'
+PACKAGE_URL = 'https://www.postgresql.org/'
+DEFAULT_INIT_STEPS = 'dtgvp'
+ALL_INIT_STEPS = 'dtgGvpf'
+DEFAULT_NXACTS = 10
+NBRANCHES = 1
+NTELLERS = 10
+NACCOUNTS = 100000
+SCALE_32BIT_THRESHOLD = 20000
+QUERYMODES = ('simple', 'extended', 'prepared')
+
+# Built-in scripts: (name, description, script text shown by --show-script, steps).
+# A step is ('set', variable, expression) for the random draws, or ('sql', statement).
+BUILTIN = (
+    ('tpcb-like', '<builtin: TPC-B (sort of)>',
+     '\\set aid random(1, %d * :scale)\n\\set bid random(1, %d * :scale)\n\\set tid random(1, %d * :scale)\n'
+     '\\set delta random(-5000, 5000)\nBEGIN;\n'
+     'UPDATE pgbench_accounts SET abalance = abalance + :delta WHERE aid = :aid;\n'
+     'SELECT abalance FROM pgbench_accounts WHERE aid = :aid;\n'
+     'UPDATE pgbench_tellers SET tbalance = tbalance + :delta WHERE tid = :tid;\n'
+     'UPDATE pgbench_branches SET bbalance = bbalance + :delta WHERE bid = :bid;\n'
+     'INSERT INTO pgbench_history (tid, bid, aid, delta, mtime) VALUES (:tid, :bid, :aid, :delta, CURRENT_TIMESTAMP);\n'
+     'END;\n'),
+    ('simple-update', '<builtin: simple update>',
+     '\\set aid random(1, %d * :scale)\n\\set bid random(1, %d * :scale)\n\\set tid random(1, %d * :scale)\n'
+     '\\set delta random(-5000, 5000)\nBEGIN;\n'
+     'UPDATE pgbench_accounts SET abalance = abalance + :delta WHERE aid = :aid;\n'
+     'SELECT abalance FROM pgbench_accounts WHERE aid = :aid;\n'
+     'INSERT INTO pgbench_history (tid, bid, aid, delta, mtime) VALUES (:tid, :bid, :aid, :delta, CURRENT_TIMESTAMP);\n'
+     'END;\n'),
+    ('select-only', '<builtin: select only>',
+     '\\set aid random(1, %d * :scale)\nSELECT abalance FROM pgbench_accounts WHERE aid = :aid;\n'),
+)
+
+_VARIABLE = re.compile(r'(?<![:\w]):([A-Za-z_][A-Za-z0-9_]*)')
+
+UNSUPPORTED = {
+    '-C': 'connection per transaction', '--connect': 'connection per transaction',
+    '-D': 'script variables', '--define': 'script variables',
+    '-f': 'custom script files', '--file': 'custom script files',
+    '-l': 'transaction logging', '--log': 'transaction logging',
+    '-L': 'latency limits', '--latency-limit': 'latency limits',
+    '-P': 'progress reports', '--progress': 'progress reports',
+    '-r': 'per-command reports', '--report-per-command': 'per-command reports',
+    '-R': 'rate limiting', '--rate': 'rate limiting',
+    '--sampling-rate': 'transaction logging', '--aggregate-interval': 'transaction logging',
+    '--progress-timestamp': 'progress reports', '--log-prefix': 'transaction logging',
+    '--tablespace': 'tablespaces', '--index-tablespace': 'tablespaces',
+    '--partitions': 'partitioning', '--partition-method': 'partitioning',
+    '--failures-detailed': 'failure reports', '--max-tries': 'retries',
+    '--verbose-errors': 'error reports', '--exit-on-abort': 'abort control', '--debug': 'debug output',
+}
+
+
+class Stop(Exception):
+    def __init__(self, code):
+        Exception.__init__(self)
+        self.code = code
+
+
+def fatal(message):
+    common.log_error(NAME, message)
+    raise Stop(1)
+
+
+def usage():
+    sys.stdout.write(
+        '%(n)s is a benchmarking tool for PostgreSQL.\n\n'
+        'Usage:\n'
+        '  %(n)s [OPTION]... [DBNAME]\n'
+        '\nInitialization options:\n'
+        '  -i, --initialize         invokes initialization mode\n'
+        '  -I, --init-steps=[dtgGvpf]+ (default "dtgvp")\n'
+        '                           run selected initialization steps, in the specified order\n'
+        '                           d: drop any existing pgbench tables\n'
+        '                           t: create the tables used by the standard pgbench scenario\n'
+        '                           g: generate data, client-side\n'
+        '                           G: generate data, server-side\n'
+        '                           v: invoke VACUUM on the standard tables\n'
+        '                           p: create primary key indexes on the standard tables\n'
+        '                           f: create foreign keys between the standard tables\n'
+        '  -F, --fillfactor=NUM     set fill factor\n'
+        '  -n, --no-vacuum          do not run VACUUM during initialization\n'
+        '  -q, --quiet              quiet logging (one message each 5 seconds)\n'
+        '  -s, --scale=NUM          scaling factor\n'
+        '  --foreign-keys           create foreign key constraints between tables\n'
+        '  --unlogged-tables        create tables as unlogged tables\n'
+        '\nOptions to select what to run:\n'
+        '  -b, --builtin=NAME       run builtin script NAME\n'
+        '                           (use "-b list" to list available scripts)\n'
+        '  -N, --skip-some-updates  skip updates of pgbench_tellers and pgbench_branches\n'
+        '                           (same as "-b simple-update")\n'
+        '  -S, --select-only        perform SELECT-only transactions\n'
+        '                           (same as "-b select-only")\n'
+        '\nBenchmarking options:\n'
+        '  -c, --client=NUM         number of concurrent database clients (default: 1)\n'
+        '  -j, --jobs=NUM           number of threads (default: 1)\n'
+        '  -M, --protocol=simple|extended|prepared\n'
+        '                           protocol for submitting queries (default: simple)\n'
+        '  -n, --no-vacuum          do not run VACUUM before tests\n'
+        '  -s, --scale=NUM          report this scale factor in output\n'
+        '  -t, --transactions=NUM   number of transactions each client runs (default: 10)\n'
+        '  -T, --time=NUM           duration of benchmark test in seconds\n'
+        '  -v, --vacuum-all         vacuum all four standard tables before tests\n'
+        '  --random-seed=SEED       set random seed ("time", "rand", integer)\n'
+        '  --show-script=NAME       show builtin script code, then exit\n'
+        '\nCommon options:\n'
+        '  -d, --dbname=DBNAME      database name to connect to\n'
+        '  -h, --host=HOSTNAME      database server host or socket directory\n'
+        '  -p, --port=PORT          database server port number\n'
+        '  -U, --username=USERNAME  connect as specified database user\n'
+        '  -V, --version            output version information, then exit\n'
+        '  -?, --help               show this help, then exit\n'
+        '\n'
+        'Report bugs to <%(b)s>.\n'
+        '%(p)s home page: <%(u)s>\n'
+        % {'n': NAME, 'b': PACKAGE_BUGREPORT, 'p': PACKAGE_NAME, 'u': PACKAGE_URL})
+
+
+def parse_int(text, option, low, high):
+    """option_parse_int(): returns the value or raises Stop after the message."""
+    try:
+        value = int(text.strip(), 10)
+    except ValueError:
+        common.log_error(NAME, 'invalid value "%s" for option %s' % (text, option))
+        raise Stop(1)
+    if value < low or value > high:
+        common.log_error(NAME, '%s must be in range %d..%d' % (option, low, high))
+        raise Stop(1)
+    return value
+
+
+def find_builtin(name):
+    matches = [item for item in BUILTIN if item[0].startswith(name)]
+    if len(matches) == 1:
+        return matches[0]
+    if not matches:
+        common.log_error(NAME, 'no builtin script found for name "%s"' % name)
+    else:
+        common.log_error(NAME, 'ambiguous builtin name: %d builtin scripts found for prefix "%s"'
+                         % (len(matches), name))
+    list_scripts()
+    raise Stop(1)
+
+
+def list_scripts():
+    sys.stderr.write('Available builtin scripts:\n')
+    for item in BUILTIN:
+        sys.stderr.write('  %13s: %s\n' % (item[0], item[1]))
+    sys.stderr.write('\n')
+
+
+def script_text(item):
+    text = item[2]
+    return text % (NACCOUNTS, NBRANCHES, NTELLERS) if item[0] != 'select-only' else text % NACCOUNTS
+
+
+def script_steps(item):
+    name = item[0]
+    steps = [('set', 'aid', (1, 'accounts'))]
+    if name != 'select-only':
+        steps += [('set', 'bid', (1, 'branches')), ('set', 'tid', (1, 'tellers')), ('set', 'delta', (-5000, 5000)),
+                  ('sql', 'BEGIN;')]
+    lines = [line for line in script_text(item).split('\n') if line and not line.startswith('\\set')]
+    for line in lines:
+        if line != 'BEGIN;':
+            steps.append(('sql', 'END;' if line == 'END;' else line))
+    return steps
+
+
+# -- connection ---------------------------------------------------------------------------------------------
+
+class Settings(object):
+    host = None
+    port = None
+    user = None
+    dbname = None
+
+
+def connect(settings, purpose='setup'):
+    host = settings.host or os.environ.get('PGHOST') or 'localhost'
+    port = settings.port or os.environ.get('PGPORT') or '5432'
+    user = settings.user or os.environ.get('PGUSER') or _user()
+    dbname = settings.dbname
+    try:
+        return wire.Connection(host, port, user, dbname, 'pgbench')
+    except wire.WireError as error:
+        sys.stderr.write('%s: error: %s' % (NAME, str(error)))
+        fatal('could not create connection for %s' % purpose)
+
+
+def _user():
+    import getpass
+    try:
+        return getpass.getuser()
+    except Exception:  # noqa: BLE001
+        return 'postgres'
+
+
+def execute(connection, sql):
+    """executeStatement(): any failure ends the run."""
+    result = connection.query(sql)
+    if result.status == 'error':
+        common.log_error(NAME, 'query failed: %s' % connection.error_message.rstrip('\n'))
+        common.log_detail(NAME, 'Query was: %s' % sql)
+        raise Stop(1)
+
+
+def try_execute(connection, sql):
+    result = connection.query(sql)
+    if result.status == 'error':
+        common.log_error(NAME, 'query failed: %s' % connection.error_message.rstrip('\n'))
+        common.log_detail(NAME, 'Query was: %s' % sql)
+
+
+# -- initialization -----------------------------------------------------------------------------------------
+
+def init_drop_tables(connection, scale, options):
+    sys.stderr.write('dropping old tables...\n')
+    execute(connection, 'drop table if exists pgbench_accounts, pgbench_branches, pgbench_history, pgbench_tellers')
+
+
+def init_create_tables(connection, scale, options):
+    big = scale >= SCALE_32BIT_THRESHOLD
+    tables = (
+        ('pgbench_history', 'tid int,bid int,aid %s,delta int,mtime timestamp,filler char(22)'
+         % ('bigint' if big else 'int'), False),
+        ('pgbench_tellers', 'tid int not null,bid int,tbalance int,filler char(84)', True),
+        ('pgbench_accounts', 'aid %s not null,bid int,abalance int,filler char(84)' % ('bigint' if big else 'int'),
+         True),
+        ('pgbench_branches', 'bid int not null,bbalance int,filler char(88)', True),
+    )
+    sys.stderr.write('creating tables...\n')
+    for table, columns, fill in tables:
+        query = 'create%s table %s(%s)' % (' unlogged' if options['unlogged'] else '', table, columns)
+        if fill:
+            query += ' with (fillfactor=%d)' % options['fillfactor']
+        execute(connection, query)
+
+
+def _populate(connection, table, base, scale, row, quiet):
+    total = base * scale
+    eol = '\r' if sys.stderr.isatty() else '\n'
+    start = time.time()
+    state = {'chars': 0, 'previous': 0, 'interval': 1}
+
+    def report(done):
+        elapsed = time.time() - start
+        remaining = (total - done) * elapsed / done
+        text = '%d of %d tuples (%d%%) of %s done (elapsed %.2f s, remaining %.2f s)' % (
+            done, total, done * 100 // total, table, elapsed, remaining)
+        sys.stderr.write(text)
+        state['chars'] = len(text)
+        if state['previous'] > state['chars']:
+            sys.stderr.write(' ' * (state['previous'] - state['chars']))
+        sys.stderr.write(eol)
+        state['previous'] = state['chars']
+        return elapsed
+
+    def chunks():
+        batch = []
+        for index in range(total):
+            batch.append(row(index))
+            done = index + 1
+            if len(batch) >= 1000:
+                yield ''.join(batch).encode()
+                batch = []
+            if not quiet and done % 100000 == 0:
+                report(done)
+            elif quiet and done % 100 == 0:
+                elapsed = time.time() - start
+                if done == total or elapsed >= state['interval'] * 5:
+                    report(done)
+                    state['interval'] = int(-(-elapsed // 5))
+        if batch:
+            yield ''.join(batch).encode()
+        if state['chars'] != 0 and eol != '\n':
+            sys.stderr.write(' ' * state['chars'] + '\r')
+
+    freeze = connection.server_version >= 140000 and connection.query(
+        "SELECT relkind FROM pg_catalog.pg_class WHERE oid = '%s'::pg_catalog.regclass" % table).rows[0][0] == 'r'
+    result = connection.copy_in('copy %s from stdin%s' % (table, ' with (freeze on)' if freeze else ''), chunks())
+    if result.status == 'error':
+        common.log_error(NAME, 'unexpected copy in result: %s' % connection.error_message.rstrip('\n'))
+        raise Stop(1)
+
+
+def init_generate_client_side(connection, scale, options):
+    sys.stderr.write('generating data (client-side)...\n')
+    execute(connection, 'begin')
+    execute(connection, 'truncate table pgbench_accounts, pgbench_branches, pgbench_history, pgbench_tellers')
+    quiet = options['quiet']
+    _populate(connection, 'pgbench_branches', NBRANCHES, scale, lambda k: '%d\t0\t\\N\n' % (k + 1), quiet)
+    _populate(connection, 'pgbench_tellers', NTELLERS, scale,
+              lambda k: '%d\t%d\t0\t\\N\n' % (k + 1, k // NTELLERS + 1), quiet)
+    _populate(connection, 'pgbench_accounts', NACCOUNTS, scale,
+              lambda k: '%d\t%d\t0\t\n' % (k + 1, k // NACCOUNTS + 1), quiet)
+    execute(connection, 'commit')
+
+
+def init_generate_server_side(connection, scale, options):
+    sys.stderr.write('generating data (server-side)...\n')
+    execute(connection, 'begin')
+    execute(connection, 'truncate table pgbench_accounts, pgbench_branches, pgbench_history, pgbench_tellers')
+    execute(connection, 'insert into pgbench_branches(bid,bbalance) select bid, 0 from generate_series(1, %d) as bid'
+            % (NBRANCHES * scale))
+    execute(connection, 'insert into pgbench_tellers(tid,bid,tbalance) select tid, (tid - 1) / %d + 1, 0 '
+            'from generate_series(1, %d) as tid' % (NTELLERS, NTELLERS * scale))
+    execute(connection, "insert into pgbench_accounts(aid,bid,abalance,filler) select aid, (aid - 1) / %d + 1, 0, '' "
+            'from generate_series(1, %d) as aid' % (NACCOUNTS, NACCOUNTS * scale))
+    execute(connection, 'commit')
+
+
+def init_vacuum(connection, scale, options):
+    sys.stderr.write('vacuuming...\n')
+    for table in ('pgbench_branches', 'pgbench_tellers', 'pgbench_accounts', 'pgbench_history'):
+        execute(connection, 'vacuum analyze %s' % table)
+
+
+def init_primary_keys(connection, scale, options):
+    sys.stderr.write('creating primary keys...\n')
+    for statement in ('alter table pgbench_branches add primary key (bid)',
+                      'alter table pgbench_tellers add primary key (tid)',
+                      'alter table pgbench_accounts add primary key (aid)'):
+        execute(connection, statement)
+
+
+def init_foreign_keys(connection, scale, options):
+    sys.stderr.write('creating foreign keys...\n')
+    for statement in (
+            'alter table pgbench_tellers add constraint pgbench_tellers_bid_fkey foreign key (bid) '
+            'references pgbench_branches',
+            'alter table pgbench_accounts add constraint pgbench_accounts_bid_fkey foreign key (bid) '
+            'references pgbench_branches',
+            'alter table pgbench_history add constraint pgbench_history_bid_fkey foreign key (bid) '
+            'references pgbench_branches',
+            'alter table pgbench_history add constraint pgbench_history_tid_fkey foreign key (tid) '
+            'references pgbench_tellers',
+            'alter table pgbench_history add constraint pgbench_history_aid_fkey foreign key (aid) '
+            'references pgbench_accounts'):
+        execute(connection, statement)
+
+
+INIT_STEPS = {
+    'd': ('drop tables', init_drop_tables),
+    't': ('create tables', init_create_tables),
+    'g': ('client-side generate', init_generate_client_side),
+    'G': ('server-side generate', init_generate_server_side),
+    'v': ('vacuum', init_vacuum),
+    'p': ('primary keys', init_primary_keys),
+    'f': ('foreign keys', init_foreign_keys),
+}
+
+
+def check_init_steps(steps):
+    if not steps:
+        fatal('no initialization steps specified')
+    for step in steps:
+        if step not in ALL_INIT_STEPS + ' ':
+            common.log_error(NAME, 'unrecognized initialization step "%s"' % step)
+            common.log_detail(NAME, 'Allowed step characters are: "%s".' % ALL_INIT_STEPS)
+            raise Stop(1)
+
+
+def run_init_steps(settings, steps, scale, options):
+    connection = connect(settings, 'initialization')
+    stats, run_time = [], 0.0
+    for step in steps:
+        if step == ' ':
+            continue
+        label, function = INIT_STEPS[step]
+        started = time.time()
+        function(connection, scale, options)
+        elapsed = time.time() - started
+        stats.append('%s %.2f s' % (label, elapsed))
+        run_time += elapsed
+    sys.stderr.write('done in %.2f s (%s).\n' % (run_time, ', '.join(stats)))
+    connection.close()
+
+
+# -- benchmarking -------------------------------------------------------------------------------------------
+
+class Client(object):
+    def __init__(self, number, settings, steps, scale, mode, rng):
+        self.number, self.steps, self.scale, self.mode, self.rng = number, steps, scale, mode, rng
+        self.settings = settings
+        self.connection = None
+        self.completed = 0
+        self.failures = 0
+        self.serialization_failures = 0
+        self.deadlock_failures = 0
+        self.aborted = False
+        self.prepared = {}
+        self.latency = 0.0
+        self.connect_seconds = 0.0
+        self.queries = self._queries()
+
+    def _queries(self):
+        """Statements with :variables turned into $n for the extended modes."""
+        queries = []
+        for kind, *rest in self.steps:
+            if kind != 'sql':
+                queries.append(None)
+                continue
+            names = []
+
+            def number(match, names=names):
+                names.append(match.group(1))
+                return '$%d' % len(names)
+
+            queries.append((_VARIABLE.sub(number, rest[0]), names, rest[0]))
+        return queries
+
+    def open(self):
+        started = time.time()
+        self.connection = connect(self.settings, 'client %d' % self.number)
+        self.connect_seconds = time.time() - started
+
+    def _draw(self, spec):
+        low, high = spec
+        if high == 'accounts':
+            high = NACCOUNTS * self.scale
+        elif high == 'branches':
+            high = NBRANCHES * self.scale
+        elif high == 'tellers':
+            high = NTELLERS * self.scale
+        return self.rng.randint(low, high)
+
+    def transaction(self):
+        """One transaction; returns 'ok', 'failed' or 'aborted'."""
+        variables = {'scale': self.scale}
+        in_block = False
+        for index, step in enumerate(self.steps):
+            if step[0] == 'set':
+                variables[step[1]] = self._draw(step[2])
+                continue
+            sql, names, original = self.queries[index]
+            if self.mode == 'simple':
+                text = _VARIABLE.sub(lambda m: str(variables[m.group(1)]), original)
+                result = self.connection.query(text)
+            elif self.mode == 'extended':
+                result = self.connection.query_params(sql, [variables[n] for n in names]) if names \
+                    else self.connection.query(original)
+            else:
+                if not names:
+                    result = self.connection.query(original)
+                else:
+                    key = 'P%d' % index
+                    if key not in self.prepared:
+                        prepared = self.connection.prepare(key, sql)
+                        if prepared.status == 'error':
+                            return self._error(index, prepared)
+                        self.prepared[key] = True
+                    result = self.connection.query_prepared(key, [variables[n] for n in names])
+            if result.status == 'error':
+                return self._error(index, result)
+            if step[1] in ('BEGIN;',):
+                in_block = True
+            if step[1] == 'END;':
+                in_block = False
+            if step[1].startswith('SELECT') and len(result.rows) != 1:
+                sys.stderr.write('%s: error: client %d script 0 command %d query 0: expected one row, got %d\n'
+                                 % (NAME, self.number, index, len(result.rows)))
+                self.aborted = True
+                return 'aborted'
+        return 'ok'
+
+    def _error(self, index, result):
+        code = result.error_field('C')
+        if code in ('40001', '40P01') and not self.connection.closed:
+            if code == '40001':
+                self.serialization_failures += 1
+            else:
+                self.deadlock_failures += 1
+            if self.connection.transaction_status != 'I':
+                self.connection.query('ROLLBACK')
+            return 'failed'
+        sys.stderr.write('%s: error: client %d script 0 aborted in command %d query 0: %s\n'
+                         % (NAME, self.number, index, self.connection.error_message.rstrip('\n')))
+        self.aborted = True
+        return 'aborted'
+
+
+def run_client(client, barrier, deadline_box, count):
+    try:
+        client.open()
+    except Stop:
+        client.aborted = True
+        barrier.abort()
+        return
+    try:
+        barrier.wait()
+    except threading.BrokenBarrierError:
+        client.connection.close()
+        return
+    done = 0
+    while not client.aborted:
+        if count is not None and done >= count:
+            break
+        if count is None and time.time() >= deadline_box['end']:
+            break
+        outcome = client.transaction()
+        if outcome == 'ok':
+            client.completed += 1
+        done += 1
+    client.connection.close()
+
+
+def get_table_info(connection, settings, scale_given):
+    result = connection.query('select count(*) from pgbench_branches')
+    if result.status == 'error':
+        common.log_error(NAME, 'could not count number of branches: %s' % connection.error_message.rstrip('\n'))
+        if result.error_field('C') == '42P01':
+            common.log_hint(NAME, 'Perhaps you need to do initialization ("pgbench -i") in database "%s".'
+                            % settings.dbname)
+        raise Stop(1)
+    found = int(result.rows[0][0])
+    if found < 0:
+        fatal('invalid count(*) from pgbench_branches: "%s"' % result.rows[0][0])
+    if scale_given:
+        common.log_warning(NAME, 'scale option ignored, using count from pgbench_branches table (%d)' % found)
+    return found
+
+
+def print_results(item, scale, mode, nclients, nthreads, nxacts, duration, clients, bench_seconds, connect_seconds):
+    completed = sum(client.completed for client in clients)
+    failures = sum(client.failures + client.serialization_failures + client.deadlock_failures for client in clients)
+    total = completed + failures
+    out = sys.stdout
+    out.write('transaction type: %s\n' % item[1])
+    out.write('scaling factor: %d\n' % scale)
+    out.write('query mode: %s\n' % mode)
+    out.write('number of clients: %d\n' % nclients)
+    out.write('number of threads: %d\n' % nthreads)
+    out.write('maximum number of tries: 1\n')
+    if duration <= 0:
+        out.write('number of transactions per client: %d\n' % nxacts)
+        out.write('number of transactions actually processed: %d/%d\n' % (completed, nxacts * nclients))
+    else:
+        out.write('duration: %d s\n' % duration)
+        out.write('number of transactions actually processed: %d\n' % completed)
+    if total <= 0:
+        return
+    out.write('number of failed transactions: %d (%.3f%%)\n' % (failures, 100.0 * failures / total))
+    out.write('latency average = %.3f ms%s\n' % (1000.0 * bench_seconds * nclients / total,
+                                                 ' (including failures)' if failures > 0 else ''))
+    out.write('initial connection time = %.3f ms\n' % (1000.0 * connect_seconds))
+    out.write('tps = %f (without initial connection time)\n' % (completed / bench_seconds if bench_seconds > 0
+                                                                 else 0.0))
+
+
+def version_banner(connection):
+    server = connection.parameters.get('server_version', '')
+    major, minor = common.PG_VERSION.split('.')
+    if connection.server_version != int(major) * 10000 + int(minor):
+        sys.stdout.write('%s (%s, server %s)\n' % (NAME, common.PG_VERSION, server))
+    else:
+        sys.stdout.write('%s (%s)\n' % (NAME, common.PG_VERSION))
+    sys.stdout.flush()
+
+
+def seed_from(text):
+    if text in ('time', 'rand') or text is None:
+        return random.SystemRandom().randrange(1, 2 ** 31) if text == 'rand' else int(time.time())
+    try:
+        return int(text, 0)
+    except ValueError:
+        return None
+
+
+def run(argv):
+    name = common.progname(argv)
+    global NAME
+    NAME = name
+    if len(argv) > 1:
+        if argv[1] in ('--help', '-?'):
+            usage()
+            return 0
+        if argv[1] in ('--version', '-V'):
+            sys.stdout.write('pgbench (PostgreSQL) %s\n' % common.PG_VERSION)
+            return 0
+
+    seed = seed_from(os.environ.get('PGBENCH_RANDOM_SEED') or 'time')
+    long_options = [
+        'builtin=', 'client=', 'connect', 'dbname=', 'define=', 'file=', 'fillfactor=', 'host=', 'initialize',
+        'init-steps=', 'jobs=', 'log', 'latency-limit=', 'no-vacuum', 'port=', 'progress=', 'protocol=', 'quiet',
+        'report-per-command', 'rate=', 'scale=', 'select-only', 'skip-some-updates', 'time=', 'transactions=',
+        'username=', 'vacuum-all', 'unlogged-tables', 'tablespace=', 'index-tablespace=', 'sampling-rate=',
+        'aggregate-interval=', 'progress-timestamp', 'log-prefix=', 'foreign-keys', 'random-seed=', 'show-script=',
+        'partitions=', 'partition-method=', 'failures-detailed', 'max-tries=', 'verbose-errors', 'exit-on-abort',
+        'debug', 'help', 'version']
+    parsed = common.parse(argv, 'b:c:Cd:D:f:F:h:iI:j:lL:M:nNp:P:qrR:s:St:T:U:v', long_options)
+    if parsed is None:
+        common.log_hint(name, 'Try "%s --help" for more information.' % name)
+        return 1
+    options, rest = parsed
+
+    settings = Settings()
+    nclients, nthreads, nxacts, duration, scale = 1, 1, 0, 0, 1
+    mode, scale_given, init_mode = 'simple', False, False
+    benchmarking_set = initialization_set = False
+    item, init_steps, fillfactor = None, None, 100
+    quiet = unlogged = foreign_keys = no_vacuum = vacuum_all = False
+    long_aliases = {'--builtin': '-b', '--client': '-c', '--dbname': '-d', '--fillfactor': '-F', '--host': '-h',
+                    '--initialize': '-i', '--init-steps': '-I', '--jobs': '-j', '--no-vacuum': '-n', '--port': '-p',
+                    '--protocol': '-M', '--quiet': '-q', '--scale': '-s', '--select-only': '-S',
+                    '--skip-some-updates': '-N', '--time': '-T', '--transactions': '-t', '--username': '-U',
+                    '--vacuum-all': '-v'}
+    for option, value in options:
+        if option in ('--help', '--version'):
+            continue
+        option = long_aliases.get(option, option)
+        if option in UNSUPPORTED:
+            fatal('option %s is not supported by the native pgbench (%s); use the vendor pgbench'
+                  % (option, UNSUPPORTED[option]))
+        if option == '-b':
+            if value == 'list':
+                list_scripts()
+                return 0
+            if '@' in value:
+                fatal('script weights are not supported by the native pgbench; use the vendor pgbench')
+            if item is not None:
+                fatal('the native pgbench runs one built-in script at a time; use the vendor pgbench')
+            item = find_builtin(value)
+            benchmarking_set = True
+        elif option == '-N':
+            if item is not None:
+                fatal('the native pgbench runs one built-in script at a time; use the vendor pgbench')
+            item = find_builtin('simple-update')
+            benchmarking_set = True
+        elif option == '-S':
+            if item is not None:
+                fatal('the native pgbench runs one built-in script at a time; use the vendor pgbench')
+            item = find_builtin('select-only')
+            benchmarking_set = True
+        elif option == '-c':
+            benchmarking_set = True
+            nclients = parse_int(value, '-c/--clients', 1, 2 ** 31 - 1)
+        elif option == '-d':
+            settings.dbname = value
+        elif option == '-F':
+            initialization_set = True
+            fillfactor = parse_int(value, '-F/--fillfactor', 10, 100)
+        elif option == '-h':
+            settings.host = value
+        elif option == '-i':
+            init_mode = True
+        elif option == '-I':
+            init_steps = value
+            check_init_steps(init_steps)
+            initialization_set = True
+        elif option == '-j':
+            benchmarking_set = True
+            nthreads = parse_int(value, '-j/--jobs', 1, 2 ** 31 - 1)
+        elif option == '-M':
+            benchmarking_set = True
+            if value not in QUERYMODES:
+                fatal('invalid query mode (-M): "%s"' % value)
+            mode = value
+        elif option == '-n':
+            no_vacuum = True
+        elif option == '-p':
+            settings.port = value
+        elif option == '-q':
+            initialization_set = True
+            quiet = True
+        elif option == '-s':
+            scale_given = True
+            scale = parse_int(value, '-s/--scale', 1, 2 ** 31 - 1)
+        elif option == '-t':
+            benchmarking_set = True
+            nxacts = parse_int(value, '-t/--transactions', 1, 2 ** 31 - 1)
+        elif option == '-T':
+            benchmarking_set = True
+            duration = parse_int(value, '-T/--time', 1, 2 ** 31 - 1)
+        elif option == '-U':
+            settings.user = value
+        elif option == '-v':
+            benchmarking_set = True
+            vacuum_all = True
+        elif option == '--unlogged-tables':
+            initialization_set = True
+            unlogged = True
+        elif option == '--foreign-keys':
+            initialization_set = True
+            foreign_keys = True
+        elif option == '--random-seed':
+            benchmarking_set = True
+            seed = seed_from(value)
+            if seed is None:
+                fatal('error while setting random seed from --random-seed option')
+        elif option == '--show-script':
+            found = find_builtin(value)
+            sys.stderr.write('-- %s: %s\n%s\n' % (found[0], found[1], script_text(found)))
+            return 0
+
+    if item is None and not init_mode:
+        item = BUILTIN[0]
+        benchmarking_set = True
+
+    if settings.dbname is None:
+        if rest:
+            settings.dbname = rest.pop(0)
+        else:
+            settings.dbname = os.environ.get('PGDATABASE') or os.environ.get('PGUSER') or _user()
+    if rest:
+        common.log_error(name, 'too many command-line arguments (first is "%s")' % rest[0])
+        common.log_hint(name, 'Try "%s --help" for more information.' % name)
+        return 1
+
+    if init_mode:
+        if benchmarking_set:
+            fatal('some of the specified options cannot be used in initialization (-i) mode')
+        steps = init_steps if init_steps is not None else DEFAULT_INIT_STEPS
+        if no_vacuum:
+            steps = steps.replace('v', ' ')
+        if foreign_keys and 'f' not in steps:
+            steps += 'f'
+        run_init_steps(settings, steps, scale, {'quiet': quiet, 'unlogged': unlogged, 'fillfactor': fillfactor})
+        return 0
+    if initialization_set:
+        fatal('some of the specified options cannot be used in benchmarking mode')
+    if nxacts > 0 and duration > 0:
+        fatal('specify either a number of transactions (-t) or a duration (-T), not both')
+    if nxacts <= 0 and duration <= 0:
+        nxacts = DEFAULT_NXACTS
+    if nthreads > nclients:
+        nthreads = nclients
+
+    setup = connect(settings, 'setup')
+    version_banner(setup)
+    scale = get_table_info(setup, settings, scale_given)
+
+    if not no_vacuum:
+        sys.stderr.write('starting vacuum...')
+        try_execute(setup, 'vacuum pgbench_branches')
+        try_execute(setup, 'vacuum pgbench_tellers')
+        try_execute(setup, 'truncate pgbench_history')
+        sys.stderr.write('end.\n')
+        if vacuum_all:
+            sys.stderr.write('starting vacuum pgbench_accounts...')
+            try_execute(setup, 'vacuum analyze pgbench_accounts')
+            sys.stderr.write('end.\n')
+    setup.close()
+
+    steps = script_steps(item)
+    clients = [Client(number, settings, steps, scale, mode, random.Random((seed or 0) * 1000003 + number))
+               for number in range(nclients)]
+    barrier = threading.Barrier(nclients + 1)
+    deadline = {'end': 0.0}
+    threads = []
+    # Clients are dealt to threads the way the C program does; a Python thread here runs one client's loop.
+    for client in clients:
+        thread = threading.Thread(target=run_client, args=(client, barrier, deadline, nxacts if duration <= 0 else None))
+        thread.daemon = True
+        thread.start()
+        threads.append(thread)
+    deadline['end'] = time.time() + duration
+    try:
+        barrier.wait()
+    except threading.BrokenBarrierError:
+        for thread in threads:
+            thread.join()
+        raise Stop(1)
+    started = time.time()
+    deadline['end'] = started + duration
+    for thread in threads:
+        thread.join()
+    bench_seconds = time.time() - started
+    connect_total = sum(client.connect_seconds for client in clients) / max(len(clients), 1)
+    print_results(item, scale, mode, nclients, nthreads, nxacts, duration, clients, bench_seconds, connect_total)
+    if any(client.aborted for client in clients):
+        sys.stdout.flush()
+        common.log_error(name, 'Run was aborted; the above results are incomplete.')
+        return 2
+    return 0
+
+
+def main(argv):
+    try:
+        return run(argv)
+    except Stop as stop:
+        return stop.code
+    except BrokenPipeError:
+        return 1
+
+
+if __name__ == '__main__':
+    sys.exit(main(sys.argv))

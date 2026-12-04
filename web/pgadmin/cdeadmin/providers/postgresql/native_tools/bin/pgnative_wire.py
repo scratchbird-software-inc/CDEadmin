@@ -1,7 +1,8 @@
 # A small PostgreSQL frontend/backend protocol 3.0 client for the native utilities that talk to a server.
 #
 # Standard library only. It supports what the ported utilities use and what the host-tool pipeline allows: TCP or
-# Unix-socket connections, the simple query protocol, text results, and trust authentication. A server that asks for a
+# Unix-socket connections, the simple query protocol, the extended protocol (parse, bind, execute; text parameters
+# and results), COPY FROM STDIN, text results, and trust authentication. A server that asks for a
 # password is refused the way libpq refuses a connection made without one ("fe_sendauth: no password supplied"), because
 # the host-tool pipeline has no channel for a password.
 #
@@ -38,14 +39,77 @@ class Result(object):
         return self.fields.get('V') or self.fields.get('S')
 
 
-def format_error(fields, verbose=False):
+def _error_position(query, loc):
+    """reportErrorPosition(): the "LINE n: ..." extract and the caret under the error location."""
+    display_size, min_right_cut = 60, 10
+    loc -= 1
+    if loc < 0:
+        return ''
+    text = list(query)
+    length = len(text)
+    index_to_screen = []
+    loc_line, ibeg, iend, cno = 1, 0, -1, 0
+    while cno < length:
+        char = text[cno]
+        index_to_screen.append(cno)
+        if char == '\t':
+            text[cno] = ' '
+        elif char in '\r\n':
+            if cno < loc:
+                if char == '\r' or cno == 0 or text[cno - 1] != '\r':
+                    loc_line += 1
+                ibeg = cno + 1
+            else:
+                iend = cno
+                break
+        cno += 1
+    if iend < 0:
+        iend = cno
+        index_to_screen.append(cno)
+    if loc > cno:
+        return ''
+    while len(index_to_screen) <= max(iend, loc, ibeg):
+        index_to_screen.append(len(index_to_screen))
+    beg_trunc = end_trunc = False
+    if index_to_screen[iend] - index_to_screen[ibeg] > display_size:
+        if index_to_screen[ibeg] + display_size >= index_to_screen[loc] + min_right_cut:
+            while index_to_screen[iend] - index_to_screen[ibeg] > display_size:
+                iend -= 1
+            end_trunc = True
+        else:
+            while index_to_screen[loc] + min_right_cut < index_to_screen[iend]:
+                iend -= 1
+                end_trunc = True
+            while index_to_screen[iend] - index_to_screen[ibeg] > display_size:
+                ibeg += 1
+                beg_trunc = True
+    prefix = 'LINE %d: ' % loc_line + ('...' if beg_trunc else '')
+    out = prefix + ''.join(text[ibeg:iend]) + ('...' if end_trunc else '') + '\n'
+    out += ' ' * (len(prefix) + index_to_screen[loc] - index_to_screen[ibeg]) + '^\n'
+    return out
+
+
+def format_error(fields, verbose=False, query=None):
     """pqBuildErrorMessage3(): the text PQerrorMessage() returns for a server error."""
     severity = fields.get('S', '')
     message = fields.get('M', '')
+    cursor = None
+    if fields.get('P'):
+        if query is not None:
+            cursor = (query, int(fields['P']))
+        else:
+            message += ' at character %s' % fields['P']
+    elif fields.get('p'):
+        if fields.get('q'):
+            cursor = (fields['q'], int(fields['p']))
+        else:
+            message += ' at character %s' % fields['p']
     if verbose and fields.get('C'):
         text = '%s:  %s: %s\n' % (severity, fields['C'], message)
     else:
         text = '%s:  %s\n' % (severity, message)
+    if cursor and cursor[1] > 0:
+        text += _error_position(*cursor)
     if fields.get('D'):
         text += 'DETAIL:  %s\n' % fields['D']
     if fields.get('H'):
@@ -84,6 +148,8 @@ class Connection(object):
         self.error_message = ''
         self.verbose = False
         self.closed = True
+        self.transaction_status = 'I'
+        self._errquery = None
         self.sock = None
         self.buffer = b''
         self._connect(application_name)
@@ -196,14 +262,89 @@ class Connection(object):
     def query(self, sql):
         """PQexec(): returns the last Result; ``error_message`` holds PQerrorMessage() afterwards."""
         self.error_message = ''
+        self._errquery = sql
+        return self._send_and_collect(b'Q' + struct.pack('>I', len(sql.encode()) + 5) + sql.encode() + b'\0')
+
+    @staticmethod
+    def _frame(kind, body):
+        return kind + struct.pack('>I', len(body) + 4) + body
+
+    def _bind_execute(self, statement, params):
+        """Bind (unnamed portal), Execute and Sync for text parameters (None is NULL)."""
+        body = b'\0' + statement.encode() + b'\0' + struct.pack('>H', 0) + struct.pack('>H', len(params))
+        for value in params:
+            if value is None:
+                body += struct.pack('>i', -1)
+            else:
+                data = str(value).encode()
+                body += struct.pack('>i', len(data)) + data
+        body += struct.pack('>H', 0)
+        return (self._frame(b'B', body) + self._frame(b'D', b'P\0')
+                + self._frame(b'E', b'\0' + struct.pack('>I', 0)) + self._frame(b'S', b''))
+
+    def query_params(self, sql, params):
+        """PQexecParams(): one parameterised statement through the extended protocol, text parameters."""
+        self.error_message = ''
+        self._errquery = sql
+        parse = self._frame(b'P', b'\0' + sql.encode() + b'\0' + struct.pack('>H', 0))
+        return self._send_and_collect(parse + self._bind_execute('', params))
+
+    def prepare(self, name, sql):
+        """PQprepare(): a named prepared statement."""
+        self.error_message = ''
+        self._errquery = sql
+        parse = self._frame(b'P', name.encode() + b'\0' + sql.encode() + b'\0' + struct.pack('>H', 0))
+        return self._send_and_collect(parse + self._frame(b'S', b''))
+
+    def query_prepared(self, name, params):
+        """PQexecPrepared()."""
+        self.error_message = ''
+        self._errquery = None
+        return self._send_and_collect(self._bind_execute(name, params))
+
+    def copy_in(self, sql, chunks):
+        """COPY ... FROM STDIN fed from ``chunks`` (bytes). Returns the final Result."""
+        self.error_message = ''
+        self._errquery = sql
         try:
-            self.sock.sendall(b'Q' + struct.pack('>I', len(sql.encode()) + 5) + sql.encode() + b'\0')
+            self.sock.sendall(self._frame(b'Q', sql.encode() + b'\0'))
+            while True:
+                kind, payload = self._message()
+                if kind == b'G':
+                    break
+                if kind == b'E':
+                    failed = Result()
+                    failed.status = 'error'
+                    failed.fields = _fields(payload)
+                    self.error_message = format_error(failed.fields, self.verbose, self._errquery)
+                    while self._message()[0] != b'Z':
+                        pass
+                    return failed
+                if kind == b'Z':
+                    break
+            for chunk in chunks:
+                self.sock.sendall(self._frame(b'd', chunk))
+            self.sock.sendall(self._frame(b'c', b''))
+        except (ConnectionError, OSError) as error:
+            self.closed = True
+            failed = Result()
+            failed.status = 'error'
+            self.error_message = str(error) + '\n'
+            return failed
+        return self._collect()
+
+    def _send_and_collect(self, data):
+        try:
+            self.sock.sendall(data)
         except OSError as error:
             self.closed = True
             result = Result()
             result.status = 'error'
             self.error_message = 'could not send data to server: %s\n' % (error.strerror or error)
             return result
+        return self._collect()
+
+    def _collect(self):
         result = Result()
         last = None
         try:
@@ -240,16 +381,17 @@ class Connection(object):
                     result = Result()
                     result.status = 'error'
                     result.fields = _fields(payload)
-                    self.error_message = format_error(result.fields, self.verbose)
+                    self.error_message = format_error(result.fields, self.verbose, self._errquery)
                     last = result
                 elif kind == b'N':
                     fields = _fields(payload)
                     import sys
-                    sys.stderr.write(format_error(fields, self.verbose))
+                    sys.stderr.write(format_error(fields, self.verbose, self._errquery))
                 elif kind == b'S':
                     key, value = payload.split(b'\0')[:2]
                     self.parameters[key.decode()] = value.decode()
                 elif kind == b'Z':
+                    self.transaction_status = payload[:1].decode()
                     break
         except (ConnectionError, OSError) as error:
             self.closed = True

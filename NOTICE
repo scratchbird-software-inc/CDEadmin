@@ -83,7 +83,7 @@ Ported PostgreSQL utilities
 ---------------------------
 
 web/pgadmin/cdeadmin/providers/postgresql/native_tools/bin contains Python ports of the PostgreSQL 18.3 programs
-pg_controldata, pg_test_timing, pg_test_fsync, pg_archivecleanup, pg_walsummary, pg_checksums, pg_amcheck and the dry-run
+pg_controldata, pg_test_timing, pg_test_fsync, pg_archivecleanup, pg_walsummary, pg_checksums, pg_amcheck, pgbench (built-in scenarios) and the dry-run
 part of pg_resetwal (and the shared control-file, CRC-32C, page-checksum, name-pattern and connection code they use). They are derived from PostgreSQL source:
 Portions Copyright (c) 1996-2026, PostgreSQL Global Development Group; Portions Copyright (c) 1994, The Regents of
 the University of California. Distributed under the PostgreSQL Licence; the notice is kept at the head of each file.

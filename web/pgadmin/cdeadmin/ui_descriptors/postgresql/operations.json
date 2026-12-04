@@ -4781,7 +4781,7 @@
         "category": "diagnostics"
       },
       "tier": 2,
-      "status": "draft",
+      "status": "complete",
       "produces_log": true,
       "confirmation": "none",
       "fields": [
