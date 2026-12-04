@@ -116,7 +116,6 @@ The review note of each of these says it was not compared with the interface, or
 
 | Document | Last changed | Days since change | Last reviewed |
 | :--- | :--- | ---: | :--- |
-| `docs/AI_HOST_MODEL_AND_CONNECTORS_DESIGN.md` | not in Git |  | 4 Dec 2026 |
 | `docs/DDN_LAYOUT_REFERENCE_NOTES.md` | 2026-12-02 | 2 | 3 Dec 2026 |
 | `docs/ALPHA04_WORK_ORDER.md` | 2026-12-03 | 1 | 3 Dec 2026 |
 | `docs/ANALYTICS_CONVERSION_REPORT.md` *(generated; refresh it with its generator)* | 2026-12-03 | 1 | **not reviewed** |
@@ -144,6 +143,7 @@ The review note of each of these says it was not compared with the interface, or
 | `docs/VERIFY_CHECKLIST.md` | 2026-12-03 | 1 | 3 Dec 2026 |
 | `docs/AI_AGENT_TEST_ENVIRONMENT_SETUP.md` | 2026-12-04 | 0 | 4 Dec 2026 |
 | `docs/AI_HOST_AUTHORITY_DESIGN.md` | 2026-12-04 | 0 | 4 Dec 2026 |
+| `docs/AI_HOST_MODEL_AND_CONNECTORS_DESIGN.md` | 2026-12-04 | 0 | 4 Dec 2026 |
 | `docs/ALPHA400_FINDINGS.md` | 2026-12-04 | 0 | 3 Dec 2026 |
 | `docs/ANALYTICS_JOB_MODEL.md` | 2026-12-04 | 0 | 4 Dec 2026 |
 | `docs/ANALYTICS_MODULE.md` | 2026-12-04 | 0 | 4 Dec 2026 |

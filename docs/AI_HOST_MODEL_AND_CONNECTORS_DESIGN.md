@@ -116,6 +116,23 @@ The questions of the first draft are answered as follows; the design above stand
 8. **The model makes one generation per turn** in the first version; its proposed tool invocations are validated; a bounded tool loop comes after.
 9. **Conversations and results follow as a step 5.**
 
+### 4a. What opening the local store means for the AI host (owner clarification, 4 December 2026)
+
+*At installation the user is prompted for the database encryption key, a user name and a user password. All three are needed to read the database and to use the opened database.* What the code does today (`user_config_db/service.py`, read, not run):
+
+* The **database key** is stretched (PBKDF2) into a key-encryption key that unwraps a random data-encryption key, which is held **in memory only** while the store is unlocked and is zeroed by `lock()`. Anything encrypted in the store is encrypted with that data key; a wrong key is refused.
+* The **user name and password** authenticate the user to the opened store; the first user created on an empty store becomes its administrator (the single-user case in decision 6).
+* A locked store raises `UserConfigLockedError` for anything that needs the key. (A testing mode unlocks automatically with a fixed key, but only when `PGADMIN_TESTING_MODE` is `1`; the AI host must never depend on it.)
+
+**Owner decisions that follow (4 December 2026), which replace the first reading of this section:**
+
+1. **The AI is its own user of the configuration store.** It is a principal with limited read-only and read-write rights, not the administrator and never SYSDBA. It can advise, use a limited API, or do limited controlled work, **and only while the application has been started and is running** (no AI work outside a running ScratchRobin process; nothing is scheduled to run on its own). The same principal flag (`isAIPrincipal`) already makes the human-only actions (approval, validation, starting a run) refuse an AI.
+2. **Locking is an option, not a rule.** Whether locking the user's session blocks the AI is a setting. A user may start a process and want the answer on return, so the setting must allow work to continue while locked; the safe default for a run that was not started with that choice is to stop. The choice is made at the start of a run and recorded with it, so nothing needs to be read from the locked store later.
+3. **Therefore the AI cannot depend on the user's data key.** The user's key is zeroed on `lock()`. A run that continues while locked needs credentials and a log key of its own. *Design direction, to be settled in 4b where the resolver is built:* when a run starts (the user unlocked), the host derives an **AI session key**, separate from the user's data key, and re-encrypts only the credentials that run's connectors and model reference under it; the AI principal's rights are limited to those. Locking zeroes the user's key; the AI session key lives until the run ends, a time limit, an emergency stop or the application closing, and is never written to disk. A run started without the "continue while locked" choice gets no such key and so stops at the lock. This keeps the AI from reaching anything the user did not hand it for that run.
+4. **How the AI principal is modelled** is part of 4b/4c: a user record in the store flagged as an AI principal with an explicit list of what it may read and write, enforced by the host (the embedded database has no separate engine login for it to use). Which store areas it may touch is a policy the user sets; the default is none beyond what a run was given.
+5. **The event log is to be encrypted** (owner agreed). Because a run may continue while the user is locked, its log writes cannot use the user's key either; payloads are sealed with the AI session key above while a run is active and the user's key otherwise, with a versioned envelope so earlier entries stay readable and the hash chain is computed over the stored form (so `verify` works while locked). Sequenced with the credential work in 4b: the events written in 4a (the emergency record) hold no secrets and are plain until then. The log stays a separate file.
+6. **The lock hook.** `lock()` has no listener today. 4a adds one to the store service so that, on a lock, the host closes what was started without the "continue while locked" choice (connector sessions, pools, credential leases, runs) and leaves the rest running. *Whether the shell's screen lock also locks the store was not established and is not assumed.*
+
 ## 5. Risks
 
 * **The largest unknown is question 4.** Without a definition, plan validation stays `stale` however much else is built.
