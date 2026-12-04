@@ -1,6 +1,8 @@
 immudb native driver contract
 =============================
 
+*Documentation last reviewed: 4 December 2026, for Alpha 0.4 (in preparation, not yet released). Checked against the code and pins that day: the engine version equals `tools/reference_engine_demos/engine_versions.json`; each driver version named equals its pin in `requirements.txt` or `tools/reference_engine_demos/requirements.txt`; the 256-row or 1 MiB page size and the two-page queue are in the code that runs this provider; the gate script named exists. Retry, cancellation, session-ownership and TLS behaviour were not re-run.*
+
 immudb 1.11.0 is verified through both its PostgreSQL-wire identity and native
 REST server information. SQL transport uses psycopg 3.3.4 ClientCursor text
 binding; native immudb SQL, key/value, document, revision and proof administration

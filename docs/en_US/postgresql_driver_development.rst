@@ -1,6 +1,8 @@
 PostgreSQL driver development and platform qualification
 =======================================================
 
+*Documentation last reviewed: 4 December 2026, for Alpha 0.4 (in preparation, not yet released). Checked against the pins and tooling that day: the engine version equals `tools/reference_engine_demos/engine_versions.json`; each driver version named equals its pin (`requirements.txt`, `tools/reference_engine_demos/requirements.txt`, the provider's approved-version set) and the installed package; every script path named exists. The functional checklists, receipts, platform steps and behaviour described were not re-run.*
+
 ScratchRobin preserves pgAdmin's PostgreSQL administration, connection editor,
 Query Tool, import/export, backup/restore and native utilities. Provider Data
 Studio sessions use the same manager and credential leases, with their own

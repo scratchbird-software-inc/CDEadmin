@@ -1,6 +1,8 @@
 DuckDB driver development and platform qualification
 ===================================================
 
+*Documentation last reviewed: 4 December 2026, for Alpha 0.4 (in preparation, not yet released). Checked against the pins and tooling that day: the engine version equals `tools/reference_engine_demos/engine_versions.json`; each driver version named equals its pin (`requirements.txt`, `tools/reference_engine_demos/requirements.txt`, the provider's approved-version set) and the installed package; every script path named exists. The functional checklists, receipts, platform steps and behaviour described were not re-run.*
+
 The admitted native profile is DuckDB 1.5.2 with PyArrow 25.0.1. Install both
 into the application's Python environment, matching its platform architecture.
 The driver is embedded; it does not invent network authentication, TLS,

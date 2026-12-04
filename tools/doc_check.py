@@ -76,13 +76,16 @@ def check(path):
         if not resolved.exists() and not any(g in target for g in GENERATED):
             problems.append({'kind': kind, 'ref': ref})
     scan = CODE_FENCE.sub('', text) if path.suffix == '.md' else text
-    for token in TICKED.findall(scan):
-        token = token.split('::')[0].split(' ')[0].rstrip('.,:;')
-        token = re.sub(r':\d+(?:-\d+)?$', '', token)
-        if not REPO_PATH.match(token) or '*' in token or any(g in token for g in GENERATED) or token.rsplit('/', 1)[-1].isdigit():
-            continue
-        if not (ROOT / token).exists():
-            problems.append({'kind': 'path', 'ref': token})
+    for literal in TICKED.findall(scan):
+        # a command such as ``python tools/gate.py --route X`` names a path in a later word
+        for token in literal.split():
+            token = token.split('::')[0].strip('"\'').rstrip('.,:;')
+            token = re.sub(r':\d+(?:-\d+)?$', '', token)
+            if (not REPO_PATH.match(token) or '*' in token or any(g in token for g in GENERATED)
+                    or token.rsplit('/', 1)[-1].isdigit()):
+                continue
+            if not (ROOT / token).exists():
+                problems.append({'kind': 'path', 'ref': token})
     seen, unique = set(), []
     for item in problems:
         key = (item['kind'], item['ref'])

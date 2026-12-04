@@ -1,6 +1,8 @@
 Firebird driver development and platform handoff
 ===============================================
 
+*Documentation last reviewed: 4 December 2026, for Alpha 0.4 (in preparation, not yet released). Checked against the pins and tooling that day: the engine version equals `tools/reference_engine_demos/engine_versions.json`; each driver version named equals its pin (`requirements.txt`, `tools/reference_engine_demos/requirements.txt`, the provider's approved-version set) and the installed package; every script path named exists. The functional checklists, receipts, platform steps and behaviour described were not re-run.*
+
 ScratchRobin's Firebird provider targets Firebird 5.0.4 and currently pins
 ``firebird-driver==1.10.11``. Both authenticated network attachments and local
 embedded attachments use the native Firebird client API. The backend team owns

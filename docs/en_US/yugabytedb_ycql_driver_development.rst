@@ -1,6 +1,8 @@
 YugabyteDB YCQL native driver contract
 ====================================
 
+*Documentation last reviewed: 4 December 2026, for Alpha 0.4 (in preparation, not yet released). Checked against the code and pins that day: the engine version equals `tools/reference_engine_demos/engine_versions.json`; each driver version named equals its pin in `requirements.txt` or `tools/reference_engine_demos/requirements.txt`; the 256-row or 1 MiB page size and the two-page queue are in the code that runs this provider; the gate script named exists. Retry, cancellation, session-ownership and TLS behaviour were not re-run.*
+
 The admitted profile is YugabyteDB 2025.2.2.2, YCQL protocol v4 and
 cassandra-driver 3.30.1. YCQL is distinct from YSQL. Table-configured distributed
 transactions, conditional mutations and native transaction/batch statements

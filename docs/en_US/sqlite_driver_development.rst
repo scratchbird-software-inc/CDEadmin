@@ -1,6 +1,8 @@
 SQLite driver development and platform qualification
 ===================================================
 
+*Documentation last reviewed: 4 December 2026, for Alpha 0.4 (in preparation, not yet released). Checked against the pins and tooling that day: the engine version equals `tools/reference_engine_demos/engine_versions.json`; each driver version named equals its pin (`requirements.txt`, `tools/reference_engine_demos/requirements.txt`, the provider's approved-version set) and the installed package; every script path named exists. The functional checklists, receipts, platform steps and behaviour described were not re-run.*
+
 The admitted profile is SQLite 3.53.0 through Python's ``sqlite3`` module.
 The Python version alone does not identify the embedded SQLite runtime. Bundle
 and test the actual library used by the application's Python interpreter;

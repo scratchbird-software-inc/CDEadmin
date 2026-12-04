@@ -1,6 +1,8 @@
 MariaDB driver development and platform handoff
 ===============================================
 
+*Documentation last reviewed: 4 December 2026, for Alpha 0.4 (in preparation, not yet released). Checked against the pins and tooling that day: the engine version equals `tools/reference_engine_demos/engine_versions.json`; each driver version named equals its pin (`requirements.txt`, `tools/reference_engine_demos/requirements.txt`, the provider's approved-version set) and the installed package; every script path named exists. The functional checklists, receipts, platform steps and behaviour described were not re-run.*
+
 Full engine acceptance is governed by ``mariadb_functional_completion.rst``.
 Driver qualification alone does not close that checklist.
 
@@ -21,8 +23,9 @@ hashes identify the actual build. Query cursors check for the opt-in extension.
 Catalog cursors keep normal Python conversion. Keep the matching Connector/C
 runtime available to the application; do not interchange its ABI arbitrarily.
 
-The Linux native receipt uses Python 3.12.3. Use the project's supported Python
-version and qualify a different Python/ABI combination with its own receipt.
+The earlier Linux native receipt used Python 3.12.3; it is historical, because the
+project's minimum is now Python 3.14 (:doc:`python_runtime_policy`). Use the project's
+supported Python version and qualify a different Python/ABI combination with its own receipt.
 Windows developers need the project's supported Python and Node toolchains,
 Git, Python development headers, Visual Studio C++ Build Tools and the matching
 architecture of MariaDB Connector/C development/runtime files. Configure
