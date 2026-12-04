@@ -34,7 +34,8 @@ from .common import GovernanceError, no_raw_secrets, stable_json
 
 SCHEMA_VERSION = 1
 GENESIS = 'sha256:' + '0' * 64
-KINDS = ('approval.issued', 'approval.invalidated', 'approval.epoch_advanced', 'authorization.decision')
+KINDS = ('approval.issued', 'approval.invalidated', 'approval.epoch_advanced', 'authorization.decision',
+         'plan.validated', 'plan.status', 'plan.run', 'plan.step')
 
 _EVENT_TABLE = """
 CREATE TABLE ai_event (

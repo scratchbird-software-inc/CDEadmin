@@ -3716,8 +3716,23 @@ def seed_pillar_5_all_13_platform_modules(
                 "resourceRefs": [fb_gl_ref["canonical"]], "assetRefs": [],
                 "arguments": {"includeColumns": True},
             }],
+            "dependencies": [],
+            "expectedEffects": [{
+                "effectId": "effect-read-gl-cols", "stepId": "step-read-gl-cols",
+                "effectClass": "READ_RESULT", "description": "Read general ledger columns",
+                "resourceRefs": [fb_gl_ref["canonical"]], "reversible": False,
+            }],
             "risks": ["R0"], "requiredApprovals": [],
             "validationChecks": ["connector-ready", "metadata-only"],
+            "rollbackOrRecovery": [],
+            "estimatedBudgets": {
+                "modelInputTokens": None, "modelOutputTokens": None,
+                "toolCallsPerTurn": 1, "toolCallsPerPlan": 1,
+                "databaseQueriesPerTurn": 0, "databaseRowsPerQuery": 0,
+                "databaseBytesPerQuery": 0, "parallelTools": 1,
+                "runMinutes": 1, "backgroundTasks": 0,
+                "estimatedCostPerTurn": None, "estimatedCostPerDay": None,
+            },
             "status": "ready_for_approval",
         },
     }

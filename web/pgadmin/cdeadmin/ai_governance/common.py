@@ -39,8 +39,10 @@ def no_raw_secrets(value: Any, path: str = 'value') -> None:
         return
     for key, child in value.items():
         key = str(key)
-        numeric_measure = (bool(_TOKEN_COUNT.search(key)) and isinstance(child, (int, float))
-                           and not isinstance(child, bool))
+        # A token *count* is not a credential, and neither is an unknown one (``None``): the page's rule counts
+        # only numbers, which refuses a plan whose token estimate is honestly unknown.
+        numeric_measure = (bool(_TOKEN_COUNT.search(key)) and not isinstance(child, bool)
+                           and (child is None or isinstance(child, (int, float))))
         if SECRET_KEY.search(key) and key not in _ALLOWED_REFERENCE_KEYS and not numeric_measure:
             raise GovernanceError('Raw credential field is forbidden at %s.%s.' % (path, key))
         no_raw_secrets(child, '%s.%s' % (path, key))

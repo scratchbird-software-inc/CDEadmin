@@ -352,65 +352,126 @@ def test_the_approval_authority_applies_the_rule_and_refuses_a_revoked_or_edited
 def api(monkeypatch, store, clock):
     import flask_security
     from flask import Flask
+    from ai_plan_fixtures import Validator, plan as full_plan
     who = types.SimpleNamespace(id=7, username='dalton', roles=[types.SimpleNamespace(id=1)])
     monkeypatch.setattr(flask_security, 'current_user', who, raising=False)
     fake = types.ModuleType('pgadmin.user_login_check')
     fake.pga_login_required = lambda function: function
     monkeypatch.setitem(sys.modules, 'pgadmin.user_login_check', fake)
-    from pgadmin.cdeadmin.ai_governance import routes
+    from pgadmin.cdeadmin.ai_governance import PlanLifecycle, routes
     from pgadmin.cdeadmin.workspace import assets
     stored = {kind.lower(): (IDENTITY[kind], value) for kind, value in profiles().items() if kind in IDENTITY}
-    stored['plan'] = ('cdeadmin.ai_interface.plan.v1', plan())
-    stored['approvalpolicy'] = (IDENTITY['approvalPolicy'], policy())
+    stored['plan'] = ('cdeadmin.ai_interface.plan.v1', full_plan())
     service = FakeAssets(stored)
     monkeypatch.setattr(assets, 'service_for_app', lambda app: service)
-    state = types.SimpleNamespace(permissions=['ai.use', 'ai.delegate_read', 'ai.delegate_write'])
+    state = types.SimpleNamespace(permissions=['ai.use', 'ai.delegate_read', 'ai.delegate_draft', 'ai.delegate_write'])
     monkeypatch.setattr(routes, '_permissions', lambda app, user: list(state.permissions))
     app = Flask('ai')
     app.extensions[routes.EVENTS_KEY] = store
     approvals = app.extensions[routes.APPROVALS_KEY] = ApprovalService(store, clock=clock)
-    app.extensions[routes.EXTENSION_KEY] = AIAuthorization(
-        catalog=Catalog(COMMANDS, ENFORCED), log=StoredDecisionLog(store),
+    lifecycle = app.extensions[routes.PLANS_KEY] = PlanLifecycle(
+        store, approvals, clock=clock, step_validator=Validator(clock), context_revision=lambda p, c: 'context:7')
+    guard = app.extensions[routes.EXTENSION_KEY] = AIAuthorization(
+        catalog=Catalog(COMMANDS, ENFORCED), log=StoredDecisionLog(store), clock=lambda: clock().timestamp(),
         authorities=Authorities({**allow_all('emergencyState', 'modelHealth', 'connectorHealth', 'delegation',
                                              'connectorPolicy', 'environmentPolicy', 'databasePrecheck', 'dataEgress',
-                                             'budget', 'planValidation', 'backendAuthorization'),
-                                 'approvalValidation': approvals.authority}))
+                                             'budget', 'backendAuthorization'),
+                                 'approvalValidation': approvals.authority, 'planValidation': lifecycle.authority}))
     routes.init_app(app)
-    return types.SimpleNamespace(client=app.test_client(), state=state, store=store, approvals=approvals, app=app)
+    return types.SimpleNamespace(client=app.test_client(), state=state, store=store, approvals=approvals, app=app,
+                                 lifecycle=lifecycle, guard=guard)
 
 
-def issue_body(**override):
-    body = {'projectKey': 'proj', 'agentProfileId': 'agent-main', 'planId': 'plan-main', 'binding': binding(),
-            'method': None, 'confirmationText': ''}
-    body.update(override)
-    return body
+BASE = {'projectKey': 'proj', 'agentProfileId': 'agent-main', 'planId': 'plan-main'}
 
 
-def test_the_route_issues_an_approval_from_the_stored_plan_for_the_signed_in_user(api):
-    answer = api.client.post('/cdeadmin/ai/approvals', json=issue_body())
-    data = answer.get_json()['data']
-    assert answer.status_code == 200 and data['approver'] == '7' and data['planId'] == 'plan-main'
-    again = api.client.get('/cdeadmin/ai/approvals/%s' % data['approvalId']).get_json()['data']
-    assert again['approvalId'] == data['approvalId'] and again['revoked'] is False
+def call(api, path, **body):
+    return api.client.post('/cdeadmin/ai/' + path, json={**BASE, **body})
 
 
-def test_the_route_refuses_without_the_permission_for_a_forged_approver_and_for_the_wrong_agent(api):
+MUTATION = {'operationId': 'step-write', 'commandId': 'ai.query.execute_mutation', 'riskClass': 'R4',
+            'operationKind': 'query_mutation', 'resourceRefs': ['resource:orders'], 'environment': 'dev',
+            'normalizedArguments': {'sql': 'update t set a = 1'}, 'phase': 'plan',
+            'plan': {'planId': 'plan-main', 'stepId': 'step-write'}}
+
+
+def authorize(api, **operation):
+    body = {'projectKey': 'proj', 'agentProfileId': 'agent-main', 'connectorId': 'connector-main',
+            'operation': {**MUTATION, **operation}}
+    return api.client.post('/cdeadmin/ai/authorize', json=body).get_json()['data']
+
+
+def test_the_whole_lifecycle_runs_through_the_routes_and_only_on_the_hosts_own_records(api):
+    status = call(api, 'plans/status').get_json()['data']
+    assert status['plan']['status'] == 'draft'
+    assert authorize(api)['deniedAt'] == 'approval'                          # nothing approved yet
+    ready = call(api, 'plans/validate').get_json()['data']
+    assert ready['plan']['status'] == 'ready_for_approval'
+    approval = call(api, 'plans/approve', requirementId='req-1').get_json()['data']
+    assert approval['evidence']['approver'] == '7' and approval['lifecycle']['plan']['status'] == 'approved'
+    approval_id = approval['evidence']['approvalId']
+    planned = authorize(api, approvalEvidence=[approval_id])
+    assert planned['allowed'] is True and planned['completedChecks'][-2]['name'] == 'approval'
+    assert authorize(api, approvalEvidence=[approval_id], phase='execute')['deniedAt'] == 'plan'   # not running yet
+    run = call(api, 'plans/run').get_json()['data']
+    assert run['state'] == 'running' and run['lifecycle']['plan']['status'] == 'running'
+    decision = authorize(api, approvalEvidence=[approval_id], phase='execute')
+    assert decision['allowed'] is True and decision['completedChecks'][-1]['name'] == 'backend_authorization'
+    api.guard.assert_execution_decision(decision['decisionId'], 7, 'ai.query.execute_mutation',
+                                        {'sql': 'update t set a = 1'})
+    from pgadmin.cdeadmin.ai_governance import AIAuthorizationError
+    with pytest.raises(AIAuthorizationError):
+        api.guard.assert_execution_decision(decision['decisionId'], 7, 'ai.query.execute_mutation',
+                                            {'sql': 'update t set a = 1'})        # the decision is used once
+    path = 'runs/%s/' % run['runId']
+    for step_id, status in (('step-read', 'running'), ('step-read', 'succeeded'),
+                            ('step-write', 'running'), ('step-write', 'succeeded')):
+        assert call(api, path + 'step', stepId=step_id, status=status).status_code == 200
+    finished = call(api, path + 'finish', status='succeeded').get_json()['data']
+    assert finished['plan']['status'] == 'succeeded' and api.store.verify() == (True, None)
+
+
+def test_the_route_refuses_without_the_permission_for_the_wrong_agent_and_for_a_bad_body(api):
     api.state.permissions = ['ai.use']
-    denied = api.client.post('/cdeadmin/ai/approvals', json=issue_body())
-    assert denied.status_code == 403 and denied.get_json()['category'] == 'AUTHORIZATION_DENIED'
-    api.state.permissions = ['ai.delegate_write']
-    forged = api.client.post('/cdeadmin/ai/approvals', json=issue_body(approver='99', isAIPrincipal=False, plan={'x': 1}))
-    assert forged.get_json()['data']['approver'] == '7'                         # the page's claims are never read
-    other = api.client.post('/cdeadmin/ai/approvals', json=issue_body(agentProfileId='agent-other'))
-    assert other.status_code == 404
-    stale = api.client.post('/cdeadmin/ai/approvals', json=issue_body(binding=binding(environment='dev', stepIds=['x'])))
-    assert stale.status_code == 409 and stale.get_json()['category'] == 'APPROVAL_STALE'
-    assert api.client.post('/cdeadmin/ai/approvals', data='x', content_type='text/plain').status_code == 400
+    assert call(api, 'plans/validate').status_code == 403
+    api.state.permissions = ['ai.use', 'ai.delegate_draft']
+    assert call(api, 'plans/validate').get_json()['data']['plan']['status'] == 'ready_for_approval'
+    forged = call(api, 'plans/approve', requirementId='req-1', approver='99', isAIPrincipal=False,
+                  binding={'riskClass': 'R0'}, plan={'x': 1})
+    assert forged.status_code == 403 and forged.get_json()['category'] == 'AUTHORIZATION_DENIED'   # lacks ai.delegate_write
+    api.state.permissions = ['ai.use', 'ai.delegate_draft', 'ai.delegate_write']
+    mine = call(api, 'plans/approve', requirementId='req-1', approver='99', binding={'riskClass': 'R0'})
+    assert mine.get_json()['data']['evidence']['approver'] == '7'             # the page's claims are never read
+    assert call(api, 'plans/validate', agentProfileId='agent-other').status_code == 404
+    assert call(api, 'plans/approve', requirementId='req-9').status_code == 409
+    assert api.client.post('/cdeadmin/ai/plans/validate', data='x', content_type='text/plain').status_code == 400
     assert api.client.get('/cdeadmin/ai/approvals/missing').status_code == 409
 
 
+def test_a_run_and_its_steps_belong_to_the_person_who_started_it(api):
+    call(api, 'plans/validate')
+    call(api, 'plans/approve', requirementId='req-1')
+    run = call(api, 'plans/run').get_json()['data']
+    import flask_security
+    flask_security.current_user.id = 8
+    other = call(api, 'runs/%s/step' % run['runId'], stepId='step-read', status='running')
+    assert other.status_code == 403 and 'Only the owner' in other.get_json()['errormsg']
+    flask_security.current_user.id = 7
+    assert call(api, 'runs/%s/step' % run['runId'], stepId='step-write', status='running').status_code == 400
+
+
+def test_rejecting_through_the_route_retires_the_approvals_and_blocks_the_run(api):
+    call(api, 'plans/validate')
+    approval = call(api, 'plans/approve', requirementId='req-1').get_json()['data']['evidence']
+    rejected = call(api, 'plans/reject', reason='Not today').get_json()['data']
+    assert rejected['plan']['status'] == 'cancelled'
+    assert api.client.get('/cdeadmin/ai/approvals/%s' % approval['approvalId']).get_json()['data']['revoked'] is True
+    assert call(api, 'plans/run').status_code == 409
+
+
 def test_invalidation_through_the_route_needs_ai_admin_and_can_retire_all_approvals(api):
-    approval = api.client.post('/cdeadmin/ai/approvals', json=issue_body()).get_json()['data']
+    call(api, 'plans/validate')
+    approval = call(api, 'plans/approve', requirementId='req-1').get_json()['data']['evidence']
     body = {'approvalIds': [approval['approvalId']], 'reason': 'Edited'}
     assert api.client.post('/cdeadmin/ai/approvals/invalidate', json=body).status_code == 403
     api.state.permissions = ['ai.admin']
@@ -422,24 +483,11 @@ def test_invalidation_through_the_route_needs_ai_admin_and_can_retire_all_approv
     assert api.client.post('/cdeadmin/ai/approvals/invalidate', json={'all': True}).status_code == 400
 
 
-def test_a_mutation_is_authorized_only_with_a_stored_approval_for_that_exact_step(api):
-    mutation = {'operationId': 'step-1', 'commandId': 'ai.query.execute_mutation', 'riskClass': 'R4',
-                'operationKind': 'query_mutation', 'resourceRefs': ['resource:orders'], 'environment': 'dev',
-                'normalizedArguments': {'sql': 'update t set a = 1'}, 'phase': 'plan',
-                'plan': {'planId': 'plan-main', 'stepId': 'step-1'}}
-    body = {'projectKey': 'proj', 'agentProfileId': 'agent-main', 'connectorId': 'connector-main'}
-    api.state.permissions = ['ai.use', 'ai.delegate_write']
-    none = api.client.post('/cdeadmin/ai/authorize', json={**body, 'operation': mutation}).get_json()['data']
-    assert none['allowed'] is False and none['deniedAt'] == 'approval'
-    approval = api.client.post('/cdeadmin/ai/approvals', json=issue_body()).get_json()['data']
-    granted = api.client.post('/cdeadmin/ai/authorize', json={
-        **body, 'operation': {**mutation, 'approvalEvidence': [approval['approvalId']]}}).get_json()['data']
-    assert granted['allowed'] is True and granted['completedChecks'][-2]['evidenceRef'] == 'ai-approval-coverage:req-1'
-    forged = api.client.post('/cdeadmin/ai/authorize', json={
-        **body, 'operation': {**mutation, 'approvalEvidence': [{**approval, 'stepIds': ['step-1']}]}}).get_json()['data']
+def test_a_forged_approval_object_is_never_read_only_stored_ids_count(api):
+    call(api, 'plans/validate')
+    approval = call(api, 'plans/approve', requirementId='req-1').get_json()['data']['evidence']
+    forged = authorize(api, approvalEvidence=[{**approval}])
     assert forged['allowed'] is False and 'named by its id' in forged['reason']
     api.approvals.advance_epoch(reason='Emergency', initiator='9')
-    after = api.client.post('/cdeadmin/ai/authorize', json={
-        **body, 'operation': {**mutation, 'approvalEvidence': [approval['approvalId']]}}).get_json()['data']
+    after = authorize(api, approvalEvidence=[approval['approvalId']])
     assert after['allowed'] is False and after['deniedAt'] == 'approval'
-    assert api.store.verify() == (True, None) and api.store.count('authorization.decision') == 4

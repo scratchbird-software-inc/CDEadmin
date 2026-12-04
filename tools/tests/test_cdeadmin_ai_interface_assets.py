@@ -147,8 +147,23 @@ def fixtures():
                 'resourceRefs': ['resource:orders'], 'assetRefs': [],
                 'arguments': {'includeColumns': True},
             }],
+            'dependencies': [],
+            'expectedEffects': [{
+                'effectId': 'effect-1', 'stepId': 'step-1',
+                'effectClass': 'READ_RESULT', 'description': 'Read columns',
+                'resourceRefs': ['resource:orders'], 'reversible': False,
+            }],
             'risks': ['R0'], 'requiredApprovals': [],
             'validationChecks': ['connector-ready'],
+            'rollbackOrRecovery': [],
+            'estimatedBudgets': {
+                'modelInputTokens': None, 'modelOutputTokens': None,
+                'toolCallsPerTurn': 1, 'toolCallsPerPlan': 1,
+                'databaseQueriesPerTurn': 0, 'databaseRowsPerQuery': 0,
+                'databaseBytesPerQuery': 0, 'parallelTools': 1,
+                'runMinutes': 1, 'backgroundTasks': 0,
+                'estimatedCostPerTurn': None, 'estimatedCostPerDay': None,
+            },
             'status': 'ready_for_approval',
         },
     }

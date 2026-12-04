@@ -16,11 +16,13 @@ from .approvals import ApprovalFailure, ApprovalService
 from .authorization import AIAuthorization, Authorities
 from .common import GovernanceError
 from .events import EventStore, StoredDecisionLog
+from .plans import PlanLifecycle
 from .profiles import ProfileNotFound, ProjectProfileSource, load_context, load_plan
 
 EXTENSION_KEY = 'cdeadmin_ai_authorization'
 EVENTS_KEY = 'cdeadmin_ai_events'
 APPROVALS_KEY = 'cdeadmin_ai_approvals'
+PLANS_KEY = 'cdeadmin_ai_plans'
 ADMIN_PERMISSION = 'ai.admin'
 
 
@@ -37,6 +39,13 @@ def approvals_for(app) -> ApprovalService:
     return app.extensions[APPROVALS_KEY]
 
 
+def plans_for(app) -> PlanLifecycle:
+    """The plan lifecycle. Its step validator and context-revision authority fail closed until connectors exist."""
+    if PLANS_KEY not in app.extensions:
+        app.extensions[PLANS_KEY] = PlanLifecycle(events_for(app), approvals_for(app))
+    return app.extensions[PLANS_KEY]
+
+
 def authorization_for(app) -> AIAuthorization:
     """The one authorization authority of the process (it holds the single-use decisions).
 
@@ -45,7 +54,8 @@ def authorization_for(app) -> AIAuthorization:
     if existing is None:
         existing = app.extensions[EXTENSION_KEY] = AIAuthorization(
             log=StoredDecisionLog(events_for(app)),
-            authorities=Authorities({'approvalValidation': approvals_for(app).authority}))
+            authorities=Authorities({'approvalValidation': approvals_for(app).authority,
+                                     'planValidation': plans_for(app).authority}))
     return existing
 
 
@@ -106,19 +116,77 @@ def init_app(app) -> None:
             return authorization_for(app).evaluate(body.get('operation'), context)
         return answer(work)
 
-    @api.route('/cdeadmin/ai/approvals', methods=['POST'])
+    def plan_request(body, work):
+        """Load the stored plan and policies the page names, then run ``work(loaded, plans)``."""
+        def run():
+            loaded = load_plan(source_for(body), str(body.get('agentProfileId') or ''), str(body.get('planId') or ''))
+            return work(loaded, plans_for(app))
+        return answer(run)
+
+    @api.route('/cdeadmin/ai/plans/validate', methods=['POST'])
     @pga_login_required
-    def issue_approval():
+    def validate_plan_route():
         body = body_of()
         if body is None:
             return jsonify(success=0, errormsg='A JSON object is required.'), 400
+        return plan_request(body, lambda loaded, plans: plans.validate(
+            loaded['plan'], approval_policy=loaded['approvalPolicy'], budget_policy=loaded['budgetPolicy'],
+            user=human(), context=body.get('context') if isinstance(body.get('context'), dict) else None))
 
-        def work():
-            loaded = load_plan(source_for(body), str(body.get('agentProfileId') or ''), str(body.get('planId') or ''))
-            return approvals_for(app).issue(
-                plan=loaded['plan'], approval_policy=loaded['approvalPolicy'], binding=body.get('binding'),
-                method=body.get('method'), confirmation_text=str(body.get('confirmationText') or ''), user=human())
-        return answer(work)
+    @api.route('/cdeadmin/ai/plans/status', methods=['POST'])
+    @pga_login_required
+    def plan_status_route():
+        body = body_of()
+        if body is None:
+            return jsonify(success=0, errormsg='A JSON object is required.'), 400
+        return plan_request(body, lambda loaded, plans: plans.view(loaded['plan']))
+
+    @api.route('/cdeadmin/ai/plans/approve', methods=['POST'])
+    @pga_login_required
+    def approve_plan_route():
+        body = body_of()
+        if body is None:
+            return jsonify(success=0, errormsg='A JSON object is required.'), 400
+        return plan_request(body, lambda loaded, plans: plans.approve(
+            loaded['plan'], requirement_id=str(body.get('requirementId') or ''), approval_policy=loaded['approvalPolicy'],
+            method=body.get('method'), confirmation_text=str(body.get('confirmationText') or ''), user=human()))
+
+    @api.route('/cdeadmin/ai/plans/reject', methods=['POST'])
+    @pga_login_required
+    def reject_plan_route():
+        body = body_of()
+        if body is None:
+            return jsonify(success=0, errormsg='A JSON object is required.'), 400
+        return plan_request(body, lambda loaded, plans: plans.reject(
+            loaded['plan'], reason=body.get('reason'), user=human()))
+
+    @api.route('/cdeadmin/ai/plans/run', methods=['POST'])
+    @pga_login_required
+    def start_run_route():
+        body = body_of()
+        if body is None:
+            return jsonify(success=0, errormsg='A JSON object is required.'), 400
+        return plan_request(body, lambda loaded, plans: plans.start_run(
+            loaded['plan'], approval_policy=loaded['approvalPolicy'], user=human(),
+            context=body.get('context') if isinstance(body.get('context'), dict) else None))
+
+    @api.route('/cdeadmin/ai/runs/<run_id>/step', methods=['POST'])
+    @pga_login_required
+    def mark_step_route(run_id):
+        body = body_of()
+        if body is None:
+            return jsonify(success=0, errormsg='A JSON object is required.'), 400
+        return plan_request(body, lambda loaded, plans: plans.mark_step(
+            loaded['plan'], run_id, str(body.get('stepId') or ''), str(body.get('status') or ''), user=human()))
+
+    @api.route('/cdeadmin/ai/runs/<run_id>/finish', methods=['POST'])
+    @pga_login_required
+    def finish_run_route(run_id):
+        body = body_of()
+        if body is None:
+            return jsonify(success=0, errormsg='A JSON object is required.'), 400
+        return plan_request(body, lambda loaded, plans: plans.finish_run(
+            loaded['plan'], run_id, str(body.get('status') or ''), user=human(), error=body.get('error')))
 
     @api.route('/cdeadmin/ai/approvals/<approval_id>', methods=['GET'])
     @pga_login_required

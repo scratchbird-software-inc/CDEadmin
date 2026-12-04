@@ -102,4 +102,5 @@ def load_plan(source, agent_id: str, plan_id: str) -> dict[str, Any]:
     if plan.get('agentProfileRef') != agent_id:
         raise GovernanceError('The plan does not belong to that agent profile.')
     return {'plan': plan, 'approvalPolicy': source.get('cdeadmin.ai_interface.approval_policy.v1',
-                                                       agent['approvalPolicyRef'])}
+                                                       agent['approvalPolicyRef']),
+            'budgetPolicy': source.get('cdeadmin.ai_interface.budget_policy.v1', agent['budgetPolicyRef'])}

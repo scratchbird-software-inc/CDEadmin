@@ -395,40 +395,13 @@ def _plan_step(value):
 
 
 def _plan(value):
-    fields = {
-        'schemaVersion', 'planId', 'revision', 'baseContextRevision',
-        'agentProfileRef', 'modelProfileSnapshot', 'connectorSnapshots',
-        'steps', 'risks', 'requiredApprovals', 'validationChecks', 'status',
-    }
-    _base(value, fields, 'AI plan')
-    _text(value.get('planId'), 'AI plan ID', 256)
-    _integer(value.get('revision'), 'AI plan revision')
-    _text(value.get('baseContextRevision'), 'AI base-context revision', 2048)
-    _text(value.get('agentProfileRef'), 'AI agent profile reference', 256)
-    _object(value.get('modelProfileSnapshot'), 'AI model profile snapshot')
-    snapshots = value.get('connectorSnapshots')
-    if not isinstance(snapshots, list):
-        raise AIInterfaceAssetValidationError(
-            'AI connector snapshots must be an array'
-        )
-    for snapshot in snapshots:
-        _object(snapshot, 'AI connector snapshot')
-    steps = value.get('steps')
-    if not isinstance(steps, list):
-        raise AIInterfaceAssetValidationError('AI plan steps must be an array')
-    for step in steps:
-        _plan_step(step)
-    step_ids = [step.get('stepId') for step in steps]
-    if len(step_ids) != len(set(step_ids)):
-        raise AIInterfaceAssetValidationError(
-            'AI plan step IDs must be unique'
-        )
-    for field in ('risks', 'requiredApprovals', 'validationChecks'):
-        _strings(value.get(field), f'AI plan {field}')
-    _choice(value.get('status'), {
-        'draft', 'validating', 'invalid', 'ready_for_approval', 'approved',
-        'running', 'succeeded', 'failed', 'cancelled', 'stale',
-    }, 'AI plan state')
+    """The page's whole plan contract (dependencies, effects, recovery and budgets included)."""
+    from pgadmin.cdeadmin.ai_governance.common import GovernanceError
+    from pgadmin.cdeadmin.ai_governance.plan_contract import validate_plan
+    try:
+        validate_plan(value)
+    except GovernanceError as error:
+        raise AIInterfaceAssetValidationError(str(error)) from error
 
 
 VALIDATORS = {
