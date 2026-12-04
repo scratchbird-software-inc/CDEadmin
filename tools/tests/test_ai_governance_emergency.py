@@ -349,12 +349,12 @@ def test_a_run_started_to_continue_while_locked_records_the_choice(api, monkeypa
     assert started['continueWhileLocked'] is True
 
 
-def test_the_production_wiring_makes_the_small_authorities_real_and_leaves_the_connector_ones_closed(api):
+def test_the_production_wiring_makes_every_authority_real_and_a_connector_nobody_enabled_denies(api):
     guard = AIAuthorization(catalog=Catalog(COMMANDS, ENFORCED), authorities=api.routes.authorization_for(api.app).authorities)
     decision = guard.evaluate(operation(), context())
     names = [c['name'] for c in decision['completedChecks']]
     assert decision['allowed'] is False and decision['deniedAt'] == 'connector'
-    assert 'No connectorHealth authority' in decision['reason']
+    assert 'not known to the host' in decision['reason']
     assert names[:3] == ['emergency_state', 'agent_profile', 'model_profile']
     assert all(c['allowed'] for c in decision['completedChecks'][:-1])      # emergency and model health really passed
     api.client.post('/cdeadmin/ai/emergency', json={'action': 'disable_all', 'reason': 'Stop'})

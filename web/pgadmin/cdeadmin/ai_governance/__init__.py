@@ -25,3 +25,5 @@ from .plans import PlanLifecycle  # noqa: F401
 from .vault import AIVault, CredentialError, KeyGrants, parse_reference  # noqa: F401
 from .gateway import GatewayError, ModelGateway  # noqa: F401
 from .providers import AIProviders, ai_policy  # noqa: F401
+from .classification import classify  # noqa: F401
+from .connectors import AdapterRegistry, ConnectorError, ConnectorService  # noqa: F401

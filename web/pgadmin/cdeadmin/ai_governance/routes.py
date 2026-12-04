@@ -13,8 +13,10 @@
 from __future__ import annotations
 
 from .approvals import ApprovalFailure, ApprovalService
-from .authorities import small_authorities
+from .authorities import connector_authorities, small_authorities
 from .authorization import AIAuthorization, Authorities, DecisionLedger
+from .capability import CapabilityAdapter
+from .connectors import AdapterRegistry, ConnectorError, ConnectorService
 from .emergency import EmergencyControl, RunRegistry
 from .common import GovernanceError
 from .events import EventStore, StoredDecisionLog
@@ -36,6 +38,7 @@ LEDGER_KEY = 'cdeadmin_ai_ledger'
 VAULT_KEY = 'cdeadmin_ai_vault'
 PROVIDERS_KEY = 'cdeadmin_ai_providers'
 GATEWAY_KEY = 'cdeadmin_ai_gateway'
+CONNECTORS_KEY = 'cdeadmin_ai_connectors'
 ADMIN_PERMISSION = 'ai.admin'
 
 
@@ -93,6 +96,24 @@ def gateway_for(app) -> ModelGateway:
     return app.extensions[GATEWAY_KEY]
 
 
+def connectors_for(app) -> ConnectorService:
+    """The connector service with the host's adapters. Only ``cdeadmin_capability`` exists until a database adapter is built."""
+    if CONNECTORS_KEY not in app.extensions:
+        from .catalog import default_catalog
+        adapters = AdapterRegistry()
+        catalog = default_catalog()
+        adapters.register('cdeadmin_capability', '1.0.0',
+                          lambda profile, connector_owner: CapabilityAdapter(catalog, profile=profile, connector_owner=connector_owner))
+
+        class LazyVault:
+            """The vault is looked up when a credential is needed, so building the service opens no store."""
+            @staticmethod
+            def resolve(*args, **kwargs):
+                return vault_for(app).resolve(*args, **kwargs)
+        app.extensions[CONNECTORS_KEY] = ConnectorService(adapters, LazyVault())
+    return app.extensions[CONNECTORS_KEY]
+
+
 def registry_for(app) -> RunRegistry:
     """The runs in progress in this process."""
     if REGISTRY_KEY not in app.extensions:
@@ -113,6 +134,8 @@ def reauthorize(app) -> None:
         app.extensions[VAULT_KEY].grants.release_all()
     if PROVIDERS_KEY in app.extensions:
         app.extensions[PROVIDERS_KEY].unpin_all()
+    if CONNECTORS_KEY in app.extensions:
+        app.extensions[CONNECTORS_KEY].require_reauthorization()
 
 
 def emergency_for(app) -> EmergencyControl:
@@ -131,7 +154,8 @@ def authorization_for(app) -> AIAuthorization:
     if existing is None:
         existing = app.extensions[EXTENSION_KEY] = AIAuthorization(
             log=StoredDecisionLog(events_for(app)), ledger=ledger_for(app),
-            authorities=Authorities({**small_authorities(), 'emergencyState': emergency_for(app).authority,
+            authorities=Authorities({**small_authorities(), **connector_authorities(connectors_for(app)),
+                                     'emergencyState': emergency_for(app).authority,
                                      'approvalValidation': approvals_for(app).authority,
                                      'planValidation': plans_for(app).authority}))
     return existing
@@ -193,6 +217,8 @@ def init_app(app) -> None:
         except GatewayError as error:
             status = 403 if error.code in ('provider_not_allowed', 'locality_mismatch', 'not_permitted', 'model_disabled') else 502
             return jsonify(success=0, errormsg=str(error), code=error.code), status
+        except ConnectorError as error:
+            return jsonify(success=0, errormsg=str(error)), 409
         except GovernanceError as error:
             return jsonify(success=0, errormsg=str(error)), 400
         except Exception as error:  # noqa: BLE001
@@ -214,6 +240,7 @@ def init_app(app) -> None:
             if isinstance(reference, dict) and reference.get('planId'):
                 context['storedPlan'] = source.get('cdeadmin.ai_interface.plan.v1', str(reference['planId']))
             context['user'] = {'id': current_user.id, 'permissions': _permissions(app, current_user)}
+            connectors_for(app).ensure(context['connectorProfile'])
             return authorization_for(app).evaluate(body.get('operation'), context)
         return answer(work)
 
@@ -344,6 +371,42 @@ def init_app(app) -> None:
             manage_credentials()
             return {'removed': vault_for(app).delete_secret(current_user.id, name)}
         return answer(work)
+
+    # -- connectors --------------------------------------------------------------------------------------------------------
+    def connector_request(body, work):
+        """Load the stored connector profile the page names (never its content), then ``work(profile, service)``."""
+        def run():
+            if 'ai.manage_connectors' not in _permissions(app, current_user):
+                raise ApprovalFailure('AUTHORIZATION_DENIED', 'The current user lacks ai.manage_connectors.')
+            profile = source_for(body).get('cdeadmin.ai_interface.connector_profile.v1', str(body.get('connectorId') or ''))
+            service = connectors_for(app)
+            service.ensure(profile)
+            return work(profile, service)
+        return answer(run)
+
+    @api.route('/cdeadmin/ai/connectors', methods=['GET'])
+    @pga_login_required
+    def list_connectors():
+        return answer(lambda: {'connectors': connectors_for(app).list(), 'classes': connectors_for(app).adapters.classes()})
+
+    def connector_action(name):
+        body = body_of()
+        if body is None:
+            return jsonify(success=0, errormsg='A JSON object is required.'), 400
+        actions = {
+            'enable': lambda profile, service: service.enable(profile['connectorId'], user_id=current_user.id,
+                                                              holder=body.get('holder')),
+            'disable': lambda profile, service: service.disable(profile['connectorId']),
+            'revoke': lambda profile, service: service.revoke(profile['connectorId']),
+            'refresh': lambda profile, service: service.refresh_capabilities(profile['connectorId']),
+            'health': lambda profile, service: service.health(profile['connectorId']),
+            'view': lambda profile, service: service.get(profile['connectorId']),
+        }
+        return connector_request(body, actions[name])
+
+    for _name in ('enable', 'disable', 'revoke', 'refresh', 'health', 'view'):
+        api.add_url_rule('/cdeadmin/ai/connectors/%s' % _name, endpoint='connector_%s' % _name, methods=['POST'],
+                         view_func=pga_login_required(lambda name=_name: connector_action(name)))
 
     # -- providers ---------------------------------------------------------------------------------------------------------
     @api.route('/cdeadmin/ai/providers', methods=['GET'])

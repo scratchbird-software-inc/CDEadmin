@@ -83,3 +83,36 @@ def budget(operation, context, *, budgetPolicy, **detail):
 def small_authorities() -> dict[str, Any]:
     return {'modelHealth': model_health, 'delegation': delegation, 'connectorPolicy': connector_policy,
             'environmentPolicy': environment_policy, 'dataEgress': data_egress, 'budget': budget}
+
+
+def connector_authorities(service) -> dict[str, Any]:
+    """The three authorities that need a connector: its health, its dedicated principal and the backend's acceptance.
+
+    Each looks at the connector's *current* record, so a connector that was disabled, revoked or sent back to
+    reauthorization by an emergency stops answering yes at once."""
+    def record(connector):
+        try:
+            return service.get(connector['connectorId'])
+        except Exception:  # noqa: BLE001 - an unknown connector is a no
+            return None
+
+    def connector_health(operation, context, *, connector, **detail):
+        found = record(connector)
+        if found is None:
+            return _answer(False, 'The connector is not known to the host.')
+        if found['state'] in ('ready', 'degraded'):
+            return _answer(True, 'Connector has verified usable state.', 'ai-connector:%s' % found['revision'])
+        return _answer(False, 'Connector is %s.' % found['state'])
+
+    def bound(label):
+        def check(operation, context, *, connector, **detail):
+            found = record(connector)
+            if found is not None and found['state'] in ('ready', 'degraded') and (found['identity'] or {}).get(
+                    'principalId') == connector['principalBinding']:
+                return _answer(True, label, 'ai-principal:%s' % connector['principalBinding'])
+            return _answer(False, 'The dedicated database principal is not authenticated.' if label.startswith('Dedicated')
+                           else 'The backend principal binding is no longer current.')
+        return check
+    return {'connectorHealth': connector_health,
+            'databasePrecheck': bound('Dedicated database principal is authenticated.'),
+            'backendAuthorization': bound('Backend principal remains bound.')}
