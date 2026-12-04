@@ -1,6 +1,8 @@
 BI data structures and the Firebird local stores
 ================================================
 
+*Documentation last reviewed: 4 December 2026, for Alpha 0.4 (in preparation, not yet released). Checked that day: the form reference codes this page cites exist, and the source files and `cde_` table names it names exist in the repository. This page describes the first-pass BI that the Analytics module supersedes (`docs/ANALYTICS_MODULE.md`, AD-15: those surfaces are retired once the owner accepts the conversion report). The behaviour described was not re-run.*
+
 Status: implemented in the design store and tested (2026-11-29). Owner decisions
 recorded in ``AGENTS.md`` (amendment of 2026-11-29) and
 ``analytics_ui_specification.rst`` section 12. This page is the detailed design of the

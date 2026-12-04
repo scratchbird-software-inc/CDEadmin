@@ -3,6 +3,8 @@
 BI Models view (retirement of the semantic-model workspace)
 ===========================================================
 
+*Documentation last reviewed: 4 December 2026, for Alpha 0.4 (in preparation, not yet released). Checked that day: the form reference codes this page cites exist, and the source files and `cde_` table names it names exist in the repository. This page describes the first-pass BI that the Analytics module supersedes (`docs/ANALYTICS_MODULE.md`, AD-15: those surfaces are retired once the owner accepts the conversion report). The behaviour described was not re-run.*
+
 Stream C5 of :doc:`robin_master_plan`: the ``SemanticModelWorkspace`` panel that
 lived inside ``ProviderWorkspaceContent.jsx`` is gone. The workspace tab
 ``semantic`` ("Cubes & Semantic Models") now mounts the **Models view** of the BI

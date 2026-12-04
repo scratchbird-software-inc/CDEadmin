@@ -5,10 +5,10 @@
 A document is **reviewed** when it carries a line such as "Documentation last reviewed: 3 December 2026" and its content was checked against the development build on that date. A document with no such line has **not been checked for Alpha 0.4**, however recently it changed. "Days since change" counts from the last Git change to the report date.
 
 * Documents listed: **404**
-* Reviewed on the report date (or the day before): **102**
+* Reviewed on the report date (or the day before): **116**
 * Release history (a record of past versions, not reviewed): **119**
 * Generated (refreshed by running their generator, not reviewed by hand): **1**
-* Not reviewed for Alpha 0.4: **182**
+* Not reviewed for Alpha 0.4: **168**
 
 ## Start here
 
@@ -100,7 +100,7 @@ A document is **reviewed** when it carries a line such as "Documentation last re
 | `docs/how-to/sequences-generators-and-identities-overview.md` | 2026-12-04 | 0 | **not reviewed** |
 
 ## Manual pages (docs/en_US/)
-Pages not yet reviewed, by kind: 85 ScratchRobin specification; 1 generated; refresh it with its generator; 84 inherited pgAdmin reference; 119 pgAdmin release history. "Inherited pgAdmin reference" pages are over a year old and describe pgAdmin, not ScratchRobin; "pgAdmin release history" pages are kept for provenance and are not counted as unreviewed.
+Pages not yet reviewed, by kind: 71 ScratchRobin specification; 1 generated; refresh it with its generator; 84 inherited pgAdmin reference; 119 pgAdmin release history. "Inherited pgAdmin reference" pages are over a year old and describe pgAdmin, not ScratchRobin; "pgAdmin release history" pages are kept for provenance and are not counted as unreviewed.
 
 
 | Document | Last changed | Days since change | Last reviewed |
@@ -325,7 +325,6 @@ Pages not yet reviewed, by kind: 85 ScratchRobin specification; 1 generated; ref
 | `docs/en_US/contributions.rst` *(ScratchRobin specification)* | 2026-09-03 | 92 | **not reviewed** |
 | `docs/en_US/licence.rst` *(ScratchRobin specification)* | 2026-09-03 | 92 | **not reviewed** |
 | `docs/en_US/submitting_pull_requests.rst` *(ScratchRobin specification)* | 2026-09-03 | 92 | **not reviewed** |
-| `docs/en_US/report_delivery.rst` | 2026-09-04 | 91 | 4 Dec 2026 |
 | `docs/en_US/server_dialog.rst` *(ScratchRobin specification)* | 2026-09-10 | 85 | **not reviewed** |
 | `docs/en_US/tree_control.rst` *(ScratchRobin specification)* | 2026-09-10 | 85 | **not reviewed** |
 | `docs/en_US/login.rst` *(ScratchRobin specification)* | 2026-09-13 | 82 | **not reviewed** |
@@ -339,7 +338,6 @@ Pages not yet reviewed, by kind: 85 ScratchRobin specification; 1 generated; ref
 | `docs/en_US/firebird_desktop_lifecycle.rst` *(ScratchRobin specification)* | 2026-10-15 | 50 | **not reviewed** |
 | `docs/en_US/firebird_editor_diagnostics.rst` *(ScratchRobin specification)* | 2026-10-15 | 50 | **not reviewed** |
 | `docs/en_US/firebird_platform_release.rst` *(ScratchRobin specification)* | 2026-10-15 | 50 | **not reviewed** |
-| `docs/en_US/monitoring_history.rst` | 2026-10-16 | 49 | 4 Dec 2026 |
 | `docs/en_US/duckdb_functional_completion.rst` *(ScratchRobin specification)* | 2026-10-17 | 48 | **not reviewed** |
 | `docs/en_US/mariadb_functional_completion.rst` *(ScratchRobin specification)* | 2026-10-18 | 47 | **not reviewed** |
 | `docs/en_US/native_dialect_tooling.rst` *(ScratchRobin specification)* | 2026-10-18 | 47 | **not reviewed** |
@@ -351,7 +349,6 @@ Pages not yet reviewed, by kind: 85 ScratchRobin specification; 1 generated; ref
 | `docs/en_US/mysql_router_hosts.rst` *(ScratchRobin specification)* | 2026-10-24 | 41 | **not reviewed** |
 | `docs/en_US/mysql_physical_backups.rst` *(ScratchRobin specification)* | 2026-10-25 | 40 | **not reviewed** |
 | `docs/en_US/mysql_functional_completion.rst` *(ScratchRobin specification)* | 2026-10-26 | 39 | **not reviewed** |
-| `docs/en_US/code_overview.rst` | 2026-10-28 | 37 | 4 Dec 2026 |
 | `docs/en_US/sqlite_functional_completion.rst` *(ScratchRobin specification)* | 2026-10-29 | 36 | **not reviewed** |
 | `docs/en_US/postgresql_wire_parity.rst` *(ScratchRobin specification)* | 2026-11-01 | 33 | **not reviewed** |
 | `docs/en_US/mysql_wire_parity.rst` *(ScratchRobin specification)* | 2026-11-02 | 32 | **not reviewed** |
@@ -378,22 +375,20 @@ Pages not yet reviewed, by kind: 85 ScratchRobin specification; 1 generated; ref
 | `docs/en_US/data_navigator_surfaces.rst` *(ScratchRobin specification)* | 2026-11-23 | 11 | **not reviewed** |
 | `docs/en_US/ui_unified_design.rst` *(ScratchRobin specification)* | 2026-11-27 | 7 | **not reviewed** |
 | `docs/en_US/six_engine_audit_implementation.rst` *(ScratchRobin specification)* | 2026-11-29 | 5 | **not reviewed** |
-| `docs/en_US/config_store_firebird.rst` | 2026-11-30 | 4 | 4 Dec 2026 |
-| `docs/en_US/sql_builder.rst` | 2026-12-02 | 2 | 4 Dec 2026 |
-| `docs/en_US/analytics_alerts.rst` *(ScratchRobin specification)* | 2026-12-03 | 1 | **not reviewed** |
-| `docs/en_US/analytics_dashboard_ui.rst` *(ScratchRobin specification)* | 2026-12-03 | 1 | **not reviewed** |
-| `docs/en_US/analytics_dashboards.rst` *(ScratchRobin specification)* | 2026-12-03 | 1 | **not reviewed** |
-| `docs/en_US/analytics_data_structures.rst` *(ScratchRobin specification)* | 2026-12-03 | 1 | **not reviewed** |
-| `docs/en_US/analytics_embedding.rst` *(ScratchRobin specification)* | 2026-12-03 | 1 | **not reviewed** |
-| `docs/en_US/analytics_models_view.rst` *(ScratchRobin specification)* | 2026-12-03 | 1 | **not reviewed** |
-| `docs/en_US/analytics_permissions.rst` *(ScratchRobin specification)* | 2026-12-03 | 1 | **not reviewed** |
-| `docs/en_US/analytics_query_builder_ui.rst` *(ScratchRobin specification)* | 2026-12-03 | 1 | **not reviewed** |
-| `docs/en_US/analytics_saved_questions.rst` *(ScratchRobin specification)* | 2026-12-03 | 1 | **not reviewed** |
-| `docs/en_US/analytics_ui_decision_sheet.rst` *(ScratchRobin specification)* | 2026-12-03 | 1 | **not reviewed** |
-| `docs/en_US/analytics_ui_design_definition.rst` *(ScratchRobin specification)* | 2026-12-03 | 1 | **not reviewed** |
-| `docs/en_US/analytics_ui_donor_review.rst` *(ScratchRobin specification)* | 2026-12-03 | 1 | **not reviewed** |
-| `docs/en_US/analytics_ui_mysql_handoff.rst` *(ScratchRobin specification)* | 2026-12-03 | 1 | **not reviewed** |
-| `docs/en_US/analytics_ui_specification.rst` *(ScratchRobin specification)* | 2026-12-03 | 1 | **not reviewed** |
+| `docs/en_US/analytics_alerts.rst` | 2026-12-03 | 1 | 4 Dec 2026 |
+| `docs/en_US/analytics_dashboard_ui.rst` | 2026-12-03 | 1 | 4 Dec 2026 |
+| `docs/en_US/analytics_dashboards.rst` | 2026-12-03 | 1 | 4 Dec 2026 |
+| `docs/en_US/analytics_data_structures.rst` | 2026-12-03 | 1 | 4 Dec 2026 |
+| `docs/en_US/analytics_embedding.rst` | 2026-12-03 | 1 | 4 Dec 2026 |
+| `docs/en_US/analytics_models_view.rst` | 2026-12-03 | 1 | 4 Dec 2026 |
+| `docs/en_US/analytics_permissions.rst` | 2026-12-03 | 1 | 4 Dec 2026 |
+| `docs/en_US/analytics_query_builder_ui.rst` | 2026-12-03 | 1 | 4 Dec 2026 |
+| `docs/en_US/analytics_saved_questions.rst` | 2026-12-03 | 1 | 4 Dec 2026 |
+| `docs/en_US/analytics_ui_decision_sheet.rst` | 2026-12-03 | 1 | 4 Dec 2026 |
+| `docs/en_US/analytics_ui_design_definition.rst` | 2026-12-03 | 1 | 4 Dec 2026 |
+| `docs/en_US/analytics_ui_donor_review.rst` | 2026-12-03 | 1 | 4 Dec 2026 |
+| `docs/en_US/analytics_ui_mysql_handoff.rst` | 2026-12-03 | 1 | 4 Dec 2026 |
+| `docs/en_US/analytics_ui_specification.rst` | 2026-12-03 | 1 | 4 Dec 2026 |
 | `docs/en_US/cdeadmin_hard_fork.rst` | 2026-12-03 | 1 | 3 Dec 2026 |
 | `docs/en_US/connecting.rst` | 2026-12-03 | 1 | 3 Dec 2026 |
 | `docs/en_US/data_navigator_outstanding_work.rst` | 2026-12-03 | 1 | 3 Dec 2026 |
@@ -412,6 +407,8 @@ Pages not yet reviewed, by kind: 85 ScratchRobin specification; 1 generated; ref
 | `docs/en_US/cassandra_driver_development.rst` | 2026-12-04 | 0 | 4 Dec 2026 |
 | `docs/en_US/clickhouse_driver_development.rst` | 2026-12-04 | 0 | 4 Dec 2026 |
 | `docs/en_US/cockroachdb_driver_development.rst` | 2026-12-04 | 0 | 4 Dec 2026 |
+| `docs/en_US/code_overview.rst` | 2026-12-04 | 0 | 4 Dec 2026 |
+| `docs/en_US/config_store_firebird.rst` | 2026-12-04 | 0 | 4 Dec 2026 |
 | `docs/en_US/dolt_driver_development.rst` | 2026-12-04 | 0 | 4 Dec 2026 |
 | `docs/en_US/duckdb_driver_development.rst` | 2026-12-04 | 0 | 4 Dec 2026 |
 | `docs/en_US/firebird_driver_development.rst` | 2026-12-04 | 0 | 4 Dec 2026 |
@@ -425,6 +422,7 @@ Pages not yet reviewed, by kind: 85 ScratchRobin specification; 1 generated; ref
 | `docs/en_US/milvus_driver_development.rst` | 2026-12-04 | 0 | 4 Dec 2026 |
 | `docs/en_US/modifying_tables.rst` *(ScratchRobin specification)* | 2026-12-04 | 0 | **not reviewed** |
 | `docs/en_US/mongodb_driver_development.rst` | 2026-12-04 | 0 | 4 Dec 2026 |
+| `docs/en_US/monitoring_history.rst` | 2026-12-04 | 0 | 4 Dec 2026 |
 | `docs/en_US/mysql_driver_development.rst` | 2026-12-04 | 0 | 4 Dec 2026 |
 | `docs/en_US/mysql_spatial_inspection.rst` *(ScratchRobin specification)* | 2026-12-04 | 0 | **not reviewed** |
 | `docs/en_US/neo4j_driver_development.rst` | 2026-12-04 | 0 | 4 Dec 2026 |
@@ -433,6 +431,8 @@ Pages not yet reviewed, by kind: 85 ScratchRobin specification; 1 generated; ref
 | `docs/en_US/postgresql_driver_development.rst` | 2026-12-04 | 0 | 4 Dec 2026 |
 | `docs/en_US/python_runtime_policy.rst` | 2026-12-04 | 0 | 4 Dec 2026 |
 | `docs/en_US/redis_driver_development.rst` | 2026-12-04 | 0 | 4 Dec 2026 |
+| `docs/en_US/report_delivery.rst` | 2026-12-04 | 0 | 4 Dec 2026 |
+| `docs/en_US/sql_builder.rst` | 2026-12-04 | 0 | 4 Dec 2026 |
 | `docs/en_US/sqlite_driver_development.rst` | 2026-12-04 | 0 | 4 Dec 2026 |
 | `docs/en_US/tidb_driver_development.rst` | 2026-12-04 | 0 | 4 Dec 2026 |
 | `docs/en_US/tikv_driver_development.rst` | 2026-12-04 | 0 | 4 Dec 2026 |

@@ -4,6 +4,8 @@
 Alerts and subscriptions for BI content
 ****************************************
 
+*Documentation last reviewed: 4 December 2026, for Alpha 0.4 (in preparation, not yet released). Checked that day: the form reference codes this page cites exist, and the source files and `cde_` table names it names exist in the repository, **except ``AlertDialog.jsx``, which no longer exist: commit `1e8c344da` (15 November 2026) pruned the superseded UI shells and dialogs, so the parts of this page that describe them are out of date**. This page describes the first-pass BI that the Analytics module supersedes (`docs/ANALYTICS_MODULE.md`, AD-15: those surfaces are retired once the owner accepts the conversion report). The behaviour described was not re-run.*
+
 Stream C4 (threshold alerts). A saved question can raise an *alert* when a
 measured value crosses a threshold, and a saved question or dashboard can be
 sent on a schedule as a *subscription* (a snapshot in CSV, XLSX, PDF or SVG).
