@@ -1,0 +1,181 @@
+##########################################################################
+#
+# CDEadmin - Multi-engine Database Administration
+#
+# Copyright (C) 2013 - 2026, The pgAdmin Development Team
+# This software is released under the PostgreSQL Licence
+#
+##########################################################################
+
+"""The Project Manager's local store, ``work.fdb`` (docs/PROJECT_MANAGER.md PM-D14, section 10).
+
+A separate local Firebird file beside the design store, so operational data (assets, and later
+incidents and work items) is kept apart from designs and from the configuration database. It holds
+no credentials. Git never holds it; an export is available instead.
+
+This module owns the file, its schema and the connection plumbing. What the tables mean is in the
+modules that use them (``assets.py`` for the asset registry).
+"""
+
+from __future__ import annotations
+
+import os
+import threading
+from pathlib import Path
+from typing import Any, Callable
+
+from pgadmin.cdeadmin.design_store.firebird_connection import (
+    Connection, open_database, table_names,
+)
+
+SCHEMA_VERSION = 1
+
+
+class WorkStoreError(Exception):
+    """A request the store refuses; the message says why and is safe to show."""
+
+    code = 'work_store_refused'
+
+
+class WorkStoreNotFound(WorkStoreError):
+    code = 'work_store_not_found'
+
+
+class WorkStoreConflict(WorkStoreError):
+    """The row changed since the caller read it."""
+
+    code = 'work_store_conflict'
+
+
+def default_work_path() -> str:
+    """Resolve ``work.fdb`` beside the design store."""
+    explicit = os.environ.get('CDEADMIN_WORK_STORE_PATH')
+    if explicit:
+        return explicit
+    from pgadmin.cdeadmin.design_store.service import default_store_path
+    return str(Path(default_store_path()).with_name('work.fdb'))
+
+
+TABLES: tuple[tuple[str, str], ...] = (
+    ('store_meta', """
+    CREATE TABLE store_meta (
+        meta_key    VARCHAR(80) NOT NULL PRIMARY KEY,
+        meta_value  VARCHAR(400) NOT NULL
+    )"""),
+    ('asset_type', """
+    CREATE TABLE asset_type (
+        id           VARCHAR(36) NOT NULL PRIMARY KEY,
+        name         VARCHAR(80) NOT NULL,
+        name_key     VARCHAR(80) NOT NULL UNIQUE,
+        description  VARCHAR(400) DEFAULT '' NOT NULL,
+        starter      SMALLINT DEFAULT 0 NOT NULL,
+        fields_json  BLOB SUB_TYPE TEXT NOT NULL,
+        created_at   VARCHAR(40) NOT NULL,
+        updated_at   VARCHAR(40) NOT NULL,
+        version      INTEGER DEFAULT 1 NOT NULL
+    )"""),
+    ('asset', """
+    CREATE TABLE asset (
+        id           VARCHAR(36) NOT NULL PRIMARY KEY,
+        type_id      VARCHAR(36) NOT NULL REFERENCES asset_type(id),
+        name         VARCHAR(200) NOT NULL,
+        values_json  BLOB SUB_TYPE TEXT NOT NULL,
+        version      INTEGER DEFAULT 1 NOT NULL,
+        created_at   VARCHAR(40) NOT NULL,
+        created_by   INTEGER NOT NULL,
+        updated_at   VARCHAR(40) NOT NULL,
+        updated_by   INTEGER NOT NULL,
+        deleted_at   VARCHAR(40)
+    )"""),
+    ('asset_history', """
+    CREATE TABLE asset_history (
+        id             VARCHAR(36) NOT NULL PRIMARY KEY,
+        asset_id       VARCHAR(36) NOT NULL REFERENCES asset(id),
+        version        INTEGER NOT NULL,
+        changed_at     VARCHAR(40) NOT NULL,
+        changed_by     INTEGER NOT NULL,
+        action         VARCHAR(20) NOT NULL,
+        changes_json   BLOB SUB_TYPE TEXT NOT NULL,
+        snapshot_json  BLOB SUB_TYPE TEXT NOT NULL,
+        batch_id       VARCHAR(36),
+        UNIQUE (asset_id, version)
+    )"""),
+    ('asset_import_batch', """
+    CREATE TABLE asset_import_batch (
+        id           VARCHAR(36) NOT NULL PRIMARY KEY,
+        type_id      VARCHAR(36) NOT NULL REFERENCES asset_type(id),
+        imported_at  VARCHAR(40) NOT NULL,
+        imported_by  INTEGER NOT NULL,
+        key_column   VARCHAR(200),
+        added        INTEGER NOT NULL,
+        updated      INTEGER NOT NULL,
+        skipped      INTEGER NOT NULL,
+        undone_at    VARCHAR(40)
+    )"""),
+)
+
+INDEXES: tuple[tuple[str, str], ...] = (
+    ('idx_asset_type', 'CREATE INDEX idx_asset_type ON asset(type_id, deleted_at)'),
+    ('idx_asset_history_asset', 'CREATE INDEX idx_asset_history_asset ON asset_history(asset_id, version)'),
+    ('idx_asset_history_batch', 'CREATE INDEX idx_asset_history_batch ON asset_history(batch_id)'),
+)
+
+
+def _apply_schema(conn: Connection) -> None:
+    have = table_names(conn)
+    for name, ddl in TABLES:
+        if name not in have:
+            conn.execute(ddl)
+    conn.commit()
+    existing = {str(r[0]).strip().lower() for r in conn.execute('SELECT RDB$INDEX_NAME FROM RDB$INDICES').fetchall()}
+    for name, ddl in INDEXES:
+        if name not in existing:
+            conn.execute(ddl)
+    conn.commit()
+    conn.upsert('store_meta', {'meta_key': 'schema_version'}, {'meta_value': str(SCHEMA_VERSION)})
+    conn.commit()
+
+
+class WorkStore:
+    """The file and its connections. One writer at a time per process."""
+
+    def __init__(self, db_path: str | Path | None = None):
+        self.db_path = str(db_path) if db_path is not None else default_work_path()
+        self._lock = threading.RLock()
+        self._initialized = False
+
+    def _connect(self) -> Connection:
+        conn, _created = open_database(self.db_path)
+        if not self._initialized:
+            try:
+                _apply_schema(conn)
+            except Exception:
+                conn.close()
+                raise
+            self._initialized = True
+        return conn
+
+    def run(self, work: Callable[[Connection], Any], *, write: bool = False) -> Any:
+        """Run ``work`` on a connection. A write commits only if ``work`` returns; an error rolls it all back."""
+        with self._lock:
+            conn = self._connect()
+            try:
+                result = work(conn)
+                if write:
+                    conn.commit()
+                return result
+            except Exception:
+                try:
+                    conn.rollback()
+                except Exception:  # noqa: BLE001
+                    pass
+                raise
+            finally:
+                conn.close()
+
+    def meta(self, key: str) -> str | None:
+        row = self.run(lambda c: c.execute('SELECT meta_value FROM store_meta WHERE meta_key = ?', (key,)).fetchone())
+        return row[0] if row else None
+
+    def set_meta(self, key: str, value: str) -> None:
+        self.run(lambda c: c.upsert('store_meta', {'meta_key': key}, {'meta_value': value}), write=True)
