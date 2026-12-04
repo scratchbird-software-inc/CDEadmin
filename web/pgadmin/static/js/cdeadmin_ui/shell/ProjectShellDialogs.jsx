@@ -116,6 +116,8 @@ export function ProjectLockScreen({
   username = '',
   onUnlock,
   onLogout,
+  onCancel,
+  overlay = false,
   busy = false,
   error = '',
 }) {
@@ -134,7 +136,8 @@ export function ProjectLockScreen({
         position: 'fixed',
         inset: 0,
         zIndex: 2000,
-        bgcolor: 'background.default',
+        // Over the locked dashboard the dialog floats above it; on its own it is the whole screen.
+        bgcolor: overlay ? 'rgba(0, 0, 0, 0.35)' : 'background.default',
         color: 'text.primary',
         display: 'flex',
         alignItems: 'center',
@@ -158,6 +161,15 @@ export function ProjectLockScreen({
             >
               {gettext('Logout')}
             </Button>
+            {onCancel && (
+              <Button
+                disabled={busy}
+                data-cdeadmin-qa-key="lock-screen-cancel"
+                onClick={onCancel}
+              >
+                {gettext('Cancel')}
+              </Button>
+            )}
             <Button
               intent="primary"
               disabled={busy}
@@ -193,6 +205,8 @@ ProjectLockScreen.propTypes = {
   username: PropTypes.string,
   onUnlock: PropTypes.func.isRequired,
   onLogout: PropTypes.func,
+  onCancel: PropTypes.func,
+  overlay: PropTypes.bool,
   busy: PropTypes.bool,
   error: PropTypes.string,
 };

@@ -21,6 +21,11 @@ contextBridge.exposeInMainWorld('electronUI', {
     apply: request => ipcRenderer.invoke('firebird-docker:apply', request),
     receipt: id => ipcRenderer.invoke('firebird-docker:receipt', id),
   },
+  attention: {
+    // The user dashboard's tray colour and unread count, and a notification for a warning or critical item.
+    setStatus: status => ipcRenderer.send('attention:status', status),
+    notify: notification => ipcRenderer.send('attention:notify', notification),
+  },
   focus: () => ipcRenderer.send('focus'),
   onMenuClick: (callback) => ipcRenderer.on('menu-click', (_event, details) => callback(details)),
   setMenus: (menus) => {

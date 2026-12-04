@@ -9,14 +9,19 @@
 
 // Fetches the dashboard's data on the refresh interval its mode allows and keeps
 // the last good answer of each tile, so a source that stops answering shows its
-// last value marked stale instead of zero (docs/USER_DASHBOARD.md section 4).
+// last value marked stale instead of zero (docs/USER_DASHBOARD.md section 4). It also
+// holds the user's layout, the Customise view, and the attention feed's seen and
+// acknowledged acts, and hands the feed to the desktop shell (tray and notifications).
 
 import {useCallback, useEffect, useRef, useState} from 'react';
 import PropTypes from 'prop-types';
 import UserDashboard from './UserDashboard';
+import CustomiseDashboard from './CustomiseDashboard';
 import {UserDashboardClient} from './userDashboardClient';
 import {STANDARD_TILES} from './tileContract';
-import {refreshSeconds} from './modes';
+import {refreshSeconds, allowsEditing} from './modes';
+import {defaultLayout, normaliseLayout} from './layout';
+import {useAttentionBridge} from './attentionBridge';
 
 // The fastest interval any tile asks for in this mode.
 export function pollSeconds(mode) {
@@ -27,10 +32,12 @@ export function pollSeconds(mode) {
 
 export default function UserDashboardHost({
   client = null, mode = 'open', permissions = [], onAction, onUnlockRequest,
-  setIntervalFn = setInterval, clearIntervalFn = clearInterval,
+  setIntervalFn = setInterval, clearIntervalFn = clearInterval, bridge = null,
 }) {
   const api = useRef(client || new UserDashboardClient());
   const [payload, setPayload] = useState(null);
+  const [layout, setLayout] = useState(() => defaultLayout(STANDARD_TILES));
+  const [customising, setCustomising] = useState(false);
   const lastGood = useRef({});
 
   const load = useCallback(async () => {
@@ -63,13 +70,59 @@ export default function UserDashboardHost({
     return () => clearIntervalFn(timer);
   }, [load, mode, setIntervalFn, clearIntervalFn]);
 
-  return <UserDashboard payload={payload} mode={mode} permissions={permissions}
-    lastGood={lastGood.current} onAction={onAction}
-    onUnlockRequest={onUnlockRequest} />;
+  // The user's layout; a failure to read it leaves the standard dashboard in place.
+  useEffect(() => {
+    let live = true;
+    Promise.resolve(api.current.layout?.())
+      .then((stored) => { if (live && stored) setLayout(normaliseLayout(STANDARD_TILES, stored)); })
+      .catch(() => {});
+    return () => { live = false; };
+  }, []);
+
+  // Only the open mode edits: leaving it closes Customise.
+  useEffect(() => {
+    if (!allowsEditing(mode)) setCustomising(false);
+  }, [mode]);
+
+  // Seeing the feed marks it seen (not acknowledged, and nothing is removed).
+  useEffect(() => {
+    const unseen = (payload?.tiles?.attention?.data?.items || []).some((item) => !item.seen && !item.cleared_at);
+    if (mode === 'open' && !customising && unseen) {
+      Promise.resolve(api.current.markSeen?.()).catch(() => {});
+    }
+  }, [payload, mode, customising]);
+
+  useAttentionBridge({payload, mode, layout, bridge});
+
+  const acknowledge = useCallback(async (id) => {
+    try {
+      await api.current.acknowledge(id);
+    } finally {
+      load();
+    }
+  }, [load]);
+
+  const save = useCallback(async (next) => {
+    const stored = await api.current.saveLayout(next);
+    setLayout(normaliseLayout(STANDARD_TILES, stored || next));
+  }, []);
+
+  const reset = useCallback(async () => {
+    const stored = await api.current.resetLayout();
+    setLayout(normaliseLayout(STANDARD_TILES, stored || defaultLayout(STANDARD_TILES)));
+  }, []);
+
+  if (customising && allowsEditing(mode)) {
+    return <CustomiseDashboard tiles={STANDARD_TILES} layout={layout} permissions={permissions}
+      onSave={save} onReset={reset} onClose={() => setCustomising(false)} />;
+  }
+  return <UserDashboard payload={payload} mode={mode} permissions={permissions} layout={layout}
+    lastGood={lastGood.current} onAction={onAction} onUnlockRequest={onUnlockRequest}
+    onCustomise={() => setCustomising(true)} onAcknowledge={acknowledge} />;
 }
 
 UserDashboardHost.propTypes = {
   client: PropTypes.object, mode: PropTypes.string, permissions: PropTypes.array,
   onAction: PropTypes.func, onUnlockRequest: PropTypes.func,
-  setIntervalFn: PropTypes.func, clearIntervalFn: PropTypes.func,
+  setIntervalFn: PropTypes.func, clearIntervalFn: PropTypes.func, bridge: PropTypes.object,
 };

@@ -6,7 +6,7 @@
 // This software is released under the PostgreSQL Licence
 //
 //////////////////////////////////////////////////////////////
-import { app, BrowserWindow, dialog, ipcMain, Menu, shell, screen, autoUpdater } from 'electron';
+import { app, BrowserWindow, dialog, ipcMain, Menu, shell, screen, autoUpdater, Tray, Notification, nativeImage } from 'electron';
 import axios from 'axios';
 import Store from 'electron-store';
 import fs from 'fs';
@@ -14,6 +14,7 @@ import path from 'path';
 import * as misc from './misc.js';
 import { spawn } from 'child_process';
 import { setupFirebirdIsql } from './firebirdIsql.js';
+import { setupAttentionTray } from './attentionTray.js';
 import { FirebirdDocker, setupFirebirdDocker } from './firebirdDocker.js';
 import { fileURLToPath } from 'url';
 import { setupMenu } from './menu.js';
@@ -544,6 +545,8 @@ function notifyUpdateInstalled() {
 }
 
 // setup preload events.
+// The user dashboard's tray item and desktop notifications (docs/USER_DASHBOARD.md section 6).
+setupAttentionTray({ipcMain, Tray, Notification, nativeImage, getWindow: () => cdeadminMainScreen});
 setupFirebirdIsql({ipcMain, BrowserWindow, dialog, getOrigin: () => baseUrl});
 setupFirebirdDocker({ipcMain, BrowserWindow, dialog, getOrigin: () => baseUrl,
   service: new FirebirdDocker({root: () => path.join(app.getPath('userData'), 'firebird-docker-receipts')})});

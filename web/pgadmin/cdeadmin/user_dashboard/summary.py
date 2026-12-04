@@ -27,7 +27,19 @@ from __future__ import annotations
 from datetime import datetime, timezone
 from typing import Any, Callable
 
-TILE_IDS = ('session', 'connections', 'quick_starts', 'my_work')
+from .layout import TILE_IDS  # noqa: E402  (the standard dashboard's tiles, in order)
+
+#: Tiles whose source does not exist yet say so, with what they wait on; they are never shown as zero.
+WAITING = {
+    'running_now': 'No run source reports to the dashboard yet (Analytics refreshes, ETL, CDC and quality runs '
+                   'each keep their own record).',
+    'database_health': 'No monitoring collector is feeding the dashboard yet; trend history needs the shared '
+                       'history store (DM-MON-04).',
+    'machines': 'Monitoring machines and processes belongs to the Health Reporter, which is not built yet.',
+    'on_call': 'The Project Manager is not built yet.',
+    'incidents': 'The Project Manager is not built yet.',
+    'change_in_flight': 'No list of open schema comparison or diagram plans reports to the dashboard yet.',
+}
 
 #: The actions the Quick starts tile offers (docs/USER_DASHBOARD.md section 5).
 QUICK_STARTS = (
@@ -75,11 +87,20 @@ def _connections(now, connection_state, user_id):
     return _tile(now, {**summary, 'items': items})
 
 
+def _attention(now, feed, user_id):
+    if feed is None or user_id is None:
+        return _tile(now, reason='The attention feed could not be read.')
+    try:
+        return _tile(now, {'items': feed.items(user_id, 20), 'summary': feed.summary(user_id)})
+    except Exception:  # noqa: BLE001 - say so; never an empty list that looks like "all clear"
+        return _tile(now, reason='The attention feed could not be read.')
+
+
 def build_summary(*, user: dict, user_id: int | None, connection_state,
                   now: datetime | None = None,
-                  recent_work: Callable[[], Any] | None = None
-                  ) -> dict[str, Any]:
-    """The four tiles' data for one user.
+                  recent_work: Callable[[], Any] | None = None,
+                  attention_feed=None) -> dict[str, Any]:
+    """The tiles' data for one user.
 
     ``user`` has ``name`` and, if known, ``signed_in_at`` and ``last_sign_in``
     (aware datetimes). ``connection_state`` is the connection state service.
@@ -96,12 +117,17 @@ def build_summary(*, user: dict, user_id: int | None, connection_state,
             work = _tile(now, {'recent': recent_work()})
         except Exception:  # noqa: BLE001
             work = _tile(now, reason='Recent work could not be read.')
-    return {
-        'as_of': _stamp(now),
-        'tiles': {
-            'session': _session(now, user),
-            'connections': _connections(now, connection_state, user_id),
-            'quick_starts': _tile(now, {'actions': list(QUICK_STARTS)}),
-            'my_work': work,
-        },
+    tiles = {
+        'session': _session(now, user),
+        'connections': _connections(now, connection_state, user_id),
+        'attention': _attention(now, attention_feed, user_id),
+        'quick_starts': _tile(now, {'actions': list(QUICK_STARTS)}),
+        'my_work': work,
+        # Decision 5: until an administrator registers a master the tile says so and how; it is not an error.
+        'organisation': _tile(now, {
+            'registered': False,
+            'how': 'An administrator registers this Robin with a master. Nothing here needs one.'}),
     }
+    for tile_id, reason in WAITING.items():
+        tiles[tile_id] = _tile(now, reason=reason)
+    return {'as_of': _stamp(now), 'tiles': {tile_id: tiles[tile_id] for tile_id in TILE_IDS}}

@@ -60,6 +60,21 @@ export function connectionsStatusView(data) {
   return {...counts, items: [], hidden: true, health: connectionsHealth(data)};
 }
 
+// What the locked "status" view keeps of the attention tile: how many items are open and
+// the worst severity, never a message or a connection name.
+export function attentionStatusView(data) {
+  const summary = data?.summary || {};
+  return {items: [], hidden: true, summary: {open: summary.open || 0, unread: summary.unread || 0, worst: summary.worst || null}};
+}
+
+// A tile whose source is not built yet: the server says what it waits on, the page shows
+// that, and the locked status view keeps nothing (never zero, never a name).
+const waiting = (id, title, source, locked, action = null) => ({
+  id, title, scope: 'local', source, locked, permission: null,
+  cost: {openSeconds: 60}, attention: false, action, statusView: () => ({}),
+});
+
+// The standard dashboard (section 5), in its default order.
 export const STANDARD_TILES = Object.freeze([
   {
     id: 'session', title: () => gettext('You'), scope: 'local',
@@ -73,15 +88,32 @@ export const STANDARD_TILES = Object.freeze([
     statusView: connectionsStatusView,
   },
   {
-    id: 'quick_starts', title: () => gettext('Start something'), scope: 'local',
-    source: 'shell commands', locked: 'hidden', permission: null,
-    cost: {openSeconds: 600}, attention: false, action: 'quick_start',
+    id: 'attention', title: () => gettext('Needs attention'), scope: 'local',
+    source: 'attention feed', locked: 'status', permission: null,
+    cost: {openSeconds: 10}, attention: true, action: 'open_attention_item',
+    statusView: attentionStatusView,
   },
+  waiting('running_now', () => gettext('Running now'), 'run state of Analytics, ETL, CDC and quality runs (to follow)', 'status'),
+  waiting('database_health', () => gettext('Database health'), 'monitoring collectors (to follow)', 'status'),
+  waiting('machines', () => gettext('Machines and processes'), 'Health Reporter (not built)', 'status'),
   {
     id: 'my_work', title: () => gettext('My work'), scope: 'local',
     source: 'Activity journal (connections), favourites; SQL history, project store and job library to follow', locked: 'hidden',
     permission: null, cost: {openSeconds: 60}, attention: false,
     action: 'open_recent',
+  },
+  waiting('on_call', () => gettext('On call and due soon'), 'Project Manager (not built)', 'hidden'),
+  waiting('incidents', () => gettext('Open incidents'), 'Project Manager (not built)', 'hidden'),
+  waiting('change_in_flight', () => gettext('Change in flight'), 'open comparison and diagram plans (to follow)', 'hidden'),
+  {
+    id: 'quick_starts', title: () => gettext('Start something'), scope: 'local',
+    source: 'shell commands', locked: 'hidden', permission: null,
+    cost: {openSeconds: 600}, attention: false, action: 'quick_start',
+  },
+  {
+    id: 'organisation', title: () => gettext('Organisation'), scope: 'master',
+    source: 'master (none registered)', locked: 'status', permission: null,
+    cost: {openSeconds: 300}, attention: false, action: null, statusView: () => ({}),
   },
 ].map(validateTile));
 
@@ -108,7 +140,8 @@ export function tileView(tile, payload, {mode = 'open', permissions = [], locked
   if (!isMode(mode)) throw new Error(`Unknown mode ${mode}`);
   if (tile.permission && !new Set(permissions).has(tile.permission)) return null;
 
-  const lockedRule = mode === 'locked' ? (lockedOverride[tile.id] || tile.locked) : 'full';
+  // Minimised shows status only (decision 9), by the same per-tile setting as locked.
+  const lockedRule = mode === 'locked' || mode === 'minimised' ? (lockedOverride[tile.id] || tile.locked) : 'full';
   if (lockedRule === 'hidden') return null;
 
   let view;

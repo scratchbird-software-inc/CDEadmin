@@ -802,6 +802,10 @@ export function ProjectShellProvider({
   // Resting on the dashboard (docs/USER_DASHBOARD.md section 3): the dashboard covers
   // the whole application area; the user's tabs stay as they were underneath.
   const [resting, setResting] = useState(false);
+  // On the locked dashboard the password dialog opens on the first press or key.
+  const [unlockPrompt, setUnlockPrompt] = useState(false);
+  const askUnlock = useCallback(() => setUnlockPrompt(true), []);
+  useEffect(() => { if (!locked) setUnlockPrompt(false); }, [locked]);
   const [lockBusy, setLockBusy] = useState(false);
   const [lockError, setLockError] = useState('');
   const [sessionDialogOpen, setSessionDialogOpen] = useState(false);
@@ -3407,13 +3411,36 @@ export function ProjectShellProvider({
   return (
     <ProjectShellContext.Provider value={contextValue}>
       {locked ? (
-        <ProjectLockScreen
-          username={username}
-          busy={lockBusy}
-          error={lockError}
-          onUnlock={unlockSession}
-          onLogout={handleLogout}
-        />
+        <>
+          {userDashboard && (
+            // The locked dashboard (docs/USER_DASHBOARD.md section 3): only the work area, filling the
+            // window, showing what each tile's locked setting allows. Any press or key asks for the
+            // password; nothing underneath is mounted.
+            <ThemedBox
+              data-cdeadmin-qa-key="user-dashboard-locked"
+              onPointerDown={askUnlock}
+              onKeyDown={askUnlock}
+              tabIndex={-1}
+              ref={(node) => { if (node && !unlockPrompt) node.focus?.(); }}
+              sx={{position: 'fixed', inset: 0, zIndex: 1900, bgcolor: 'background.default', outline: 'none', overflow: 'auto'}}
+            >
+              {isValidElement(userDashboard)
+                ? cloneElement(userDashboard, {mode: 'locked', onUnlockRequest: askUnlock})
+                : userDashboard}
+            </ThemedBox>
+          )}
+          {(unlockPrompt || !userDashboard) && (
+            <ProjectLockScreen
+              username={username}
+              busy={lockBusy}
+              error={lockError}
+              overlay={Boolean(userDashboard)}
+              onCancel={userDashboard ? () => setUnlockPrompt(false) : undefined}
+              onUnlock={unlockSession}
+              onLogout={handleLogout}
+            />
+          )}
+        </>
       ) : (
         children
       )}

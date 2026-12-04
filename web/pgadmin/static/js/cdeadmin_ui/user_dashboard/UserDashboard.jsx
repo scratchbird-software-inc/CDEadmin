@@ -20,7 +20,8 @@ import {Box, ButtonBase} from '@mui/material';
 import gettext from 'sources/gettext';
 import {StatusMark} from '../status/StatusMark';
 import {STANDARD_TILES, tileView} from './tileContract';
-import {allowsActions} from './modes';
+import {allowsActions, allowsEditing} from './modes';
+import {defaultLayout, orderedTiles} from './layout';
 
 export function formatAsOf(iso) {
   const when = iso ? new Date(iso) : null;
@@ -235,30 +236,129 @@ MyWorkBand.propTypes = {
   enabled: PropTypes.bool,
 };
 
+const SEVERITY_STATE = {critical: 'failed', warning: 'warning', info: 'unknown'};
+
+function AttentionBand({view, enabled, onAcknowledge, onOpen}) {
+  const data = view.data || {};
+  const items = data.items || [];
+  const summary = data.summary || {};
+  return <Band title={gettext('Needs attention')} asOf={view.asOf} stale={view.state === 'stale'}>
+    {view.state === 'unavailable' ? <Unavailable view={view} /> : view.locked ? (
+      <Box data-cdeadmin-qa-key="attention-status">
+        <StatusMark state={SEVERITY_STATE[summary.worst] || 'ok'} kind="host" />
+        {' '}{summary.open > 0
+          ? gettext('%s need attention', summary.open) : gettext('Nothing needs attention')}
+      </Box>
+    ) : items.length === 0 ? (
+      <Box sx={{color: 'text.secondary'}} data-cdeadmin-qa-key="attention-empty">
+        {gettext('Nothing needs attention.')}
+      </Box>
+    ) : (
+      <Box component="ul" sx={{listStyle: 'none', p: 0, m: 0}} data-cdeadmin-qa-key="attention-feed">
+        {items.map((item) => {
+          const cleared = Boolean(item.cleared_at);
+          return <Box component="li" key={item.id} data-cdeadmin-qa-key="attention-item"
+            data-cleared={cleared ? 'true' : 'false'} sx={{
+              display: 'flex', alignItems: 'center', gap: 1.25, py: 0.5,
+              borderBottom: 1, borderColor: 'divider', opacity: cleared || item.acknowledged ? 0.6 : 1,
+            }}>
+            <StatusMark state={cleared ? 'ok' : (SEVERITY_STATE[item.severity] || 'unknown')} kind="host" />
+            <Box component="span" sx={{fontWeight: item.seen ? 400 : 700}}>
+              {cleared ? (item.clear_message || gettext('Cleared')) : item.message}
+            </Box>
+            <Box component="span" sx={{color: 'text.secondary', fontSize: '0.8rem'}}>
+              {[item.source, cleared ? gettext('cleared') : null,
+                item.acknowledged ? gettext('acknowledged') : null].filter(Boolean).join(' · ')}
+            </Box>
+            <Box component="span" sx={{marginLeft: 'auto', display: 'flex', gap: 1, alignItems: 'center'}}>
+              <Box component="span" sx={{color: 'text.secondary', fontSize: '0.8rem'}}>
+                {formatAsOf(cleared ? item.cleared_at : item.at)}
+              </Box>
+              {enabled && item.action && !cleared && (
+                <ButtonBase data-cdeadmin-qa-key="attention-open" onClick={() => onOpen?.(item)}
+                  sx={{fontSize: '0.8rem', textDecoration: 'underline'}}>{gettext('Open')}</ButtonBase>)}
+              {enabled && !cleared && !item.acknowledged && (
+                <ButtonBase data-cdeadmin-qa-key="attention-acknowledge"
+                  onClick={() => onAcknowledge?.(item.id)}
+                  sx={{fontSize: '0.8rem', textDecoration: 'underline'}}>{gettext('Acknowledge')}</ButtonBase>)}
+            </Box>
+          </Box>;
+        })}
+      </Box>
+    )}
+  </Band>;
+}
+AttentionBand.propTypes = {
+  view: PropTypes.object.isRequired, enabled: PropTypes.bool,
+  onAcknowledge: PropTypes.func, onOpen: PropTypes.func,
+};
+
+// A tile whose source is not built yet says what it waits on; it is never drawn as zero.
+function WaitingBand({tile, view}) {
+  return <Band title={tile.title()} asOf={view.asOf} stale={view.state === 'stale'}>
+    {view.state === 'loading' ? null : <Unavailable view={view} />}
+  </Band>;
+}
+WaitingBand.propTypes = {tile: PropTypes.object.isRequired, view: PropTypes.object.isRequired};
+
+// Decision 5: until an administrator registers a master the tile says so, and how.
+function OrganisationBand({view}) {
+  const data = view.data || {};
+  return <Band title={gettext('Organisation')} asOf={view.asOf}>
+    {view.state === 'unavailable' ? <Unavailable view={view} /> : view.locked ? (
+      <Box sx={{color: 'text.secondary'}}>{gettext('No master registered')}</Box>
+    ) : (
+      <Box data-cdeadmin-qa-key="organisation-empty">
+        <Box>{gettext('No master registered')}</Box>
+        <Box sx={{color: 'text.secondary', fontSize: '0.85rem'}}>{data.how}</Box>
+      </Box>
+    )}
+  </Band>;
+}
+OrganisationBand.propTypes = {view: PropTypes.object.isRequired};
+
 // The page. `payload` is the server's answer ({tiles: {...}}), or null before the
-// first answer. `lastGood` maps a tile id to its last ok payload.
+// first answer. `lastGood` maps a tile id to its last ok payload. `layout` is the
+// user's own order and hidden tiles; its locked views override each tile's default.
 export default function UserDashboard({
-  payload = null, mode = 'open', permissions = [], lockedOverride = {},
-  lastGood = {}, onAction, onUnlockRequest,
+  payload = null, mode = 'open', permissions = [], lockedOverride = null,
+  layout = null, lastGood = {}, onAction, onUnlockRequest, onCustomise,
+  onAcknowledge,
 }) {
   const locked = mode === 'locked';
   const resting = mode === 'resting';
+  const mine = layout || defaultLayout(STANDARD_TILES);
+  const override = lockedOverride || mine.locked || {};
   const byId = {};
-  STANDARD_TILES.forEach((tile) => {
+  const order = [];
+  orderedTiles(STANDARD_TILES, mine).forEach((tile) => {
     const view = tileView(tile, payload?.tiles?.[tile.id], {
-      mode, permissions, lockedOverride, lastGood: lastGood[tile.id] || null,
+      mode, permissions, lockedOverride: override, lastGood: lastGood[tile.id] || null,
     });
-    if (view) byId[tile.id] = view;
+    if (view) {
+      byId[tile.id] = view;
+      order.push(tile);
+    }
   });
   const actionsEnabled = allowsActions(mode);
 
+  const draw = (tile) => {
+    const view = byId[tile.id];
+    switch (tile.id) {
+    case 'session': return <SessionBand key={tile.id} view={view} />;
+    case 'connections': return <ConnectionsBand key={tile.id} view={view} large={locked || resting} />;
+    case 'attention': return <AttentionBand key={tile.id} view={view} enabled={actionsEnabled}
+      onAcknowledge={onAcknowledge} onOpen={(item) => onAction?.('open_attention_item', item)} />;
+    case 'quick_starts': return <QuickStartsBand key={tile.id} view={view}
+      onAction={onAction} enabled={actionsEnabled} />;
+    case 'my_work': return <MyWorkBand key={tile.id} view={view} onAction={onAction}
+      enabled={actionsEnabled} />;
+    case 'organisation': return <OrganisationBand key={tile.id} view={view} />;
+    default: return <WaitingBand key={tile.id} tile={tile} view={view} />;
+    }
+  };
   const body = <>
-    {byId.session && <SessionBand view={byId.session} />}
-    {byId.connections && <ConnectionsBand view={byId.connections} large={locked || resting} />}
-    {byId.quick_starts && <QuickStartsBand view={byId.quick_starts}
-      onAction={onAction} enabled={actionsEnabled} />}
-    {byId.my_work && <MyWorkBand view={byId.my_work} onAction={onAction}
-      enabled={actionsEnabled} />}
+    {order.map(draw)}
     {!payload && <Box sx={{color: 'text.secondary'}}>{gettext('Loading…')}</Box>}
   </>;
 
@@ -289,8 +389,11 @@ export default function UserDashboard({
   }
   return <Box data-cdeadmin-qa-key="user-dashboard" data-mode={mode}
     sx={{p: 3, maxWidth: 1400}}>
-    <Box sx={{fontSize: '1.125rem', fontWeight: 700, mb: 2}}>
-      {gettext('User Dashboard')}
+    <Box sx={{display: 'flex', alignItems: 'center', gap: 2, mb: 2}}>
+      <Box sx={{fontSize: '1.125rem', fontWeight: 700}}>{gettext('User Dashboard')}</Box>
+      {allowsEditing(mode) && onCustomise && (
+        <ButtonBase data-cdeadmin-qa-key="customise-dashboard" onClick={onCustomise}
+          sx={{fontSize: '0.85rem', textDecoration: 'underline'}}>{gettext('Customise')}</ButtonBase>)}
     </Box>
     {body}
   </Box>;
@@ -299,6 +402,7 @@ export default function UserDashboard({
 UserDashboard.propTypes = {
   payload: PropTypes.object, mode: PropTypes.string,
   permissions: PropTypes.array, lockedOverride: PropTypes.object,
-  lastGood: PropTypes.object, onAction: PropTypes.func,
-  onUnlockRequest: PropTypes.func,
+  layout: PropTypes.object, lastGood: PropTypes.object, onAction: PropTypes.func,
+  onUnlockRequest: PropTypes.func, onCustomise: PropTypes.func,
+  onAcknowledge: PropTypes.func,
 };

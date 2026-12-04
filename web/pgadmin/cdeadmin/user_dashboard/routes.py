@@ -77,6 +77,20 @@ def my_work(user_id):
     return entries
 
 
+def _shell_store(app):
+    from pgadmin.cdeadmin.workspace.shell_authority import store_for_app
+    return store_for_app(app)
+
+
+def _feed(app):
+    from .attention import AttentionFeed
+    feed = getattr(app, '_cdeadmin_attention_feed', None)
+    if feed is None:
+        feed = AttentionFeed(_shell_store(app))
+        app._cdeadmin_attention_feed = feed
+    return feed
+
+
 def init_app(app) -> None:
     """Register the blueprint (idempotent)."""
     from flask import Blueprint, jsonify
@@ -98,6 +112,15 @@ def init_app(app) -> None:
             service()._journal_subscribed = True
     except Exception:  # noqa: BLE001 - recents are then simply empty
         app.logger.exception('The activity journal could not be attached')
+    # Dropped and recovered connections raise and clear attention items (section 6). Once per process.
+    try:
+        from pgadmin.cdeadmin.connection_state.runtime import service
+        from .attention import attention_listener
+        if not getattr(service(), '_attention_subscribed', False):
+            service().subscribe(attention_listener(_feed(app)))
+            service()._attention_subscribed = True
+    except Exception:  # noqa: BLE001 - the feed is then simply empty
+        app.logger.exception('The attention feed could not be attached')
 
     @api.route('/cdeadmin/user_dashboard/summary', methods=['GET'])
     @pga_login_required
@@ -122,7 +145,7 @@ def init_app(app) -> None:
         }
         return jsonify(success=1, data=build_summary(
             user=user, user_id=user_id, connection_state=states,
-            recent_work=lambda: my_work(user_id)))
+            recent_work=lambda: my_work(user_id), attention_feed=_feed(app)))
 
     @api.route('/cdeadmin/connections/<int:server_id>/favourite',
                methods=['PUT'])
@@ -152,5 +175,57 @@ def init_app(app) -> None:
     def list_favourites():
         return jsonify(success=1, data={
             'favourites': favourites_for_user(int(current_user.id))})
+
+    @api.route('/cdeadmin/user_dashboard/layout', methods=['GET'])
+    @pga_login_required
+    def get_layout_route():
+        from .layout import get_layout
+        return jsonify(success=1, data=get_layout(_shell_store(app), current_user.id))
+
+    @api.route('/cdeadmin/user_dashboard/layout', methods=['PUT'])
+    @pga_login_required
+    def put_layout_route():
+        from flask import request
+        from .layout import LayoutError, put_layout
+        try:
+            layout = put_layout(_shell_store(app), current_user.id, request.get_json(silent=True))
+        except LayoutError as error:
+            return jsonify(success=0, errormsg=str(error)), 400
+        return jsonify(success=1, data=layout)
+
+    @api.route('/cdeadmin/user_dashboard/layout', methods=['DELETE'])
+    @pga_login_required
+    def reset_layout_route():
+        from .layout import reset_layout
+        return jsonify(success=1, data=reset_layout(_shell_store(app), current_user.id))
+
+    @api.route('/cdeadmin/user_dashboard/attention', methods=['GET'])
+    @pga_login_required
+    def list_attention_route():
+        feed, user_id = _feed(app), int(current_user.id)
+        return jsonify(success=1, data={'items': feed.items(user_id), 'summary': feed.summary(user_id)})
+
+    @api.route('/cdeadmin/user_dashboard/attention/seen', methods=['POST'])
+    @pga_login_required
+    def mark_attention_seen_route():
+        from flask import request
+        body = request.get_json(silent=True) or {}
+        ids = body.get('ids')
+        if ids is not None and (not isinstance(ids, list) or any(not isinstance(i, str) for i in ids)):
+            return jsonify(success=0, errormsg='ids is a list of item ids'), 400
+        feed, user_id = _feed(app), int(current_user.id)
+        feed.mark_seen(user_id, None if ids is None else set(ids))
+        return jsonify(success=1, data={'summary': feed.summary(user_id)})
+
+    @api.route('/cdeadmin/user_dashboard/attention/<item_id>/acknowledge', methods=['POST'])
+    @pga_login_required
+    def acknowledge_attention_route(item_id):
+        from .attention import AttentionError
+        feed, user_id = _feed(app), int(current_user.id)
+        try:
+            item = feed.acknowledge(user_id, item_id, getattr(current_user, 'username', None) or user_id)
+        except AttentionError as error:
+            return jsonify(success=0, errormsg=str(error)), 404
+        return jsonify(success=1, data={'item': item, 'summary': feed.summary(user_id)})
 
     app.register_blueprint(api)

@@ -88,6 +88,7 @@ function ShellHarness({
   openPopupWindow,
   onOpenPreferences,
   onTeardownStep,
+  userDashboard,
 }) {
   const actionsRegistry = useMemo(() => new TActionsRegistry({fetchImpl}), [fetchImpl]);
   const menuRegistry = useMemo(() => new ProjectTopMenuRegistry(), []);
@@ -206,6 +207,7 @@ function ShellHarness({
       openPopupWindow={openPopupWindow}
       onOpenPreferences={onOpenPreferences}
       onTeardownStep={onTeardownStep}
+      userDashboard={userDashboard}
     >
       <ProjectTopMenuBar />
       <div style={{height: 640}}>
@@ -659,6 +661,56 @@ describe('Standardized ScratchRobin Project Shell & t_actions', () => {
     await waitFor(() =>
       expect(screen.getByText('Selected Catalog Object Details')).toBeInTheDocument()
     );
+  });
+
+  it('locks to the locked dashboard when there is one: any press asks for the password, Cancel returns to it', async () => {
+    const fetchMock = jest.fn(async (url, init) => {
+      if (String(url).endsWith('/session/unlock')) {
+        const body = JSON.parse(init?.body || '{}');
+        return body.password === 'correct-pass'
+          ? {ok: true, status: 200, json: async () => ({locked: false})}
+          : {ok: false, status: 403, json: async () => ({locked: true, error: 'Wrong password'})};
+      }
+      return {ok: false, status: 404, json: async () => ({})};
+    });
+    const Probe = ({mode = 'open', onUnlockRequest}) => (
+      <div data-testid="dashboard-probe" data-mode={mode}>
+        {mode === 'locked' ? 'Locked dashboard' : 'Open dashboard'}
+        <button type="button" onClick={onUnlockRequest}>probe unlock</button>
+      </div>
+    );
+    const Component = withTheme(ShellHarness);
+    render(<Component fetchImpl={fetchMock} userDashboard={<Probe />} />);
+    fireEvent.click(screen.getByRole('button', {name: 'Open Data Navigator'}));
+    fireEvent.click(document.querySelector('[data-cdeadmin-qa-key="top-menu-system-icon"]'));
+    fireEvent.click(document.querySelector('[data-cdeadmin-qa-key="session-lock-screen"]'));
+
+    // Only the work area, filling the window, in the locked mode: no menu, no application, no dialog yet.
+    const locked = document.querySelector('[data-cdeadmin-qa-key="user-dashboard-locked"]');
+    expect(locked).toBeInTheDocument();
+    expect(screen.getByTestId('dashboard-probe')).toHaveAttribute('data-mode', 'locked');
+    expect(document.querySelector('[data-cdeadmin-qa-key="project-top-menu"]')).not.toBeInTheDocument();
+    expect(screen.queryByText('Selected Catalog Object Details')).not.toBeInTheDocument();
+    expect(document.querySelector('[data-cdeadmin-qa-key="project-lock-screen"]')).not.toBeInTheDocument();
+
+    // A press opens the password dialog over it; Cancel puts the locked dashboard back.
+    fireEvent.pointerDown(locked);
+    expect(document.querySelector('[data-cdeadmin-qa-key="project-lock-screen"]')).toBeInTheDocument();
+    expect(screen.getByTestId('dashboard-probe')).toBeInTheDocument();
+    fireEvent.click(document.querySelector('[data-cdeadmin-qa-key="lock-screen-cancel"]'));
+    expect(document.querySelector('[data-cdeadmin-qa-key="project-lock-screen"]')).not.toBeInTheDocument();
+
+    // A key does the same, the dashboard can ask too, and a wrong password stays locked.
+    fireEvent.keyDown(locked, {key: 'a'});
+    expect(document.querySelector('[data-cdeadmin-qa-key="project-lock-screen"]')).toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText('Password'), {target: {value: 'wrong'}});
+    fireEvent.click(document.querySelector('[data-cdeadmin-qa-key="lock-screen-unlock"]'));
+    await waitFor(() => expect(screen.getByText('Wrong password')).toBeInTheDocument());
+    fireEvent.change(screen.getByLabelText('Password'), {target: {value: 'correct-pass'}});
+    fireEvent.click(document.querySelector('[data-cdeadmin-qa-key="lock-screen-unlock"]'));
+    await waitFor(() => expect(screen.getByText('Selected Catalog Object Details')).toBeInTheDocument());
+    expect(document.querySelector('[data-cdeadmin-qa-key="user-dashboard-locked"]')).not.toBeInTheDocument();
+    expect(document.querySelector('[data-cdeadmin-qa-key="project-lock-screen"]')).not.toBeInTheDocument();
   });
 
   it('renders Base UI NavigationMenu popups with arrows/descriptions and live-translates all Main Menu text across locales', async () => {

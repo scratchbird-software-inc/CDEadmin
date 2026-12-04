@@ -102,10 +102,14 @@ describe('the tile contract', () => {
     expect(() => validate({...good, source: undefined})).toThrow(/source/);
   });
 
-  it('starts with the four tiles and the locked defaults of the specification', () => {
-    expect(TILES.map((t) => t.id)).toEqual(['session', 'connections', 'quick_starts', 'my_work']);
+  it('starts with the standard tiles, in order, and the locked defaults of the specification', () => {
+    expect(TILES.map((t) => t.id)).toEqual([
+      'session', 'connections', 'attention', 'running_now', 'database_health', 'machines', 'my_work', 'on_call',
+      'incidents', 'change_in_flight', 'quick_starts', 'organisation']);
     expect(Object.fromEntries(TILES.map((t) => [t.id, t.locked]))).toEqual({
-      session: 'hidden', connections: 'status', quick_starts: 'hidden', my_work: 'hidden'});
+      session: 'hidden', connections: 'status', attention: 'status', running_now: 'status', database_health: 'status',
+      machines: 'status', my_work: 'hidden', on_call: 'hidden', incidents: 'hidden', change_in_flight: 'hidden',
+      quick_starts: 'hidden', organisation: 'status'});
   });
 
   it('shows a tile as loading, ok, stale or unavailable', () => {
@@ -211,8 +215,11 @@ describe('the user dashboard page', () => {
     const {rerender} = render(<Page payload={payload()} onAction={onAction} />);
     fireEvent.click(screen.getByText('New query'));
     expect(onAction).toHaveBeenCalledWith('quick_start', 'new_query');
-    rerender(<Page payload={payload()} mode="minimised" onAction={onAction} />);
+    rerender(<Page payload={payload()} mode="resting" onAction={onAction} />);
     expect(screen.getByText('New query').closest('button')).toBeDisabled();
+    // Minimised shows status only (decision 9): the quick starts are not drawn at all.
+    rerender(<Page payload={payload()} mode="minimised" onAction={onAction} />);
+    expect(screen.queryByText('New query')).not.toBeInTheDocument();
   });
 
   it('shows the locked view: counts only, no names, and any click asks to unlock', () => {
