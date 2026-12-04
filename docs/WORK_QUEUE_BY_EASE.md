@@ -45,7 +45,7 @@
 | 13 (**done**: `design_store/activity_journal.py`; the producers are not wired) | **Activity journal (F4)** | Per-user record of queries, changes and connections, no SQL text by default; many modules read it |
 | 14 | **Recents and favourites** (Data & Engine Manager) | Favourites in the tree; recents feed the user dashboard |
 | 15 | **User dashboard frame:** the four modes, the tile contract, and the Session, Connections, Quick starts and My work tiles | Needs F2 for Connections |
-| 16 | **Connection state service and events (F2)** | Defined, connected, failed, by engine, with a change event; the first producer for the attention feed |
+| 16 (**done**: `connection_state/`; the session layer does not report yet) | **Connection state service and events (F2)** | Defined, connected, failed, by engine, with a change event; the first producer for the attention feed |
 | 17 | **Draft operations, the long tail:** SQLite 113 and PostgreSQL 40 | Each is small; the total is large; do them as a sequence of batches |
 | 18 | **Asset registry (F7):** types, grid, CSV import and export, history | A real feature; the grid component exists |
 | 19 | **Documentation review, the 351 unreviewed documents** | Mechanical per document but large; start with user-facing ones. `docs/DOCUMENTATION_STATUS.md` shows what remains |

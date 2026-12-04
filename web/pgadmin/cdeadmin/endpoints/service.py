@@ -2500,6 +2500,11 @@ class EndpointService:
             if state == 'verified' else None
         )
         db.session.commit()
+        # Foundation F2: tell the connection state service (never raises).
+        from pgadmin.cdeadmin.connection_state.runtime import (
+            report_verification,
+        )
+        report_verification(endpoint, state)
 
 
 @contextmanager

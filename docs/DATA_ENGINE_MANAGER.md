@@ -88,8 +88,8 @@ State: **Built** (code present and wired, from reading), **Partial**, **Gap** (n
 | DM-CONN-03 | Verify an endpoint; saved or prompted credentials; silent first try for file databases | Built | `endpoints/service.py`, `Dialogs/index.jsx`. A prompt for a stored credential should never appear (finding 71, 83) |
 | DM-CONN-04 | Encrypted credential store; "connect as another user" is session-only | Built | `endpoints/credential_storage.py` |
 | DM-CONN-05 | Ordered routes and bounded failover before a session exists | Built | `endpoints/routing.py` |
-| DM-CONN-06 | Connection state icons and a connected count independent of an open tree | **Partial** | Icons and verification state exist; a count for the user dashboard needs a service |
-| DM-CONN-07 | A dropped connection raises an attention item | **Gap** | Needed by `docs/USER_DASHBOARD.md` section 6 |
+| DM-CONN-06 | Connection state icons and a connected count independent of an open tree | **Service built** | `connection_state/` (3 December 2026): the live state of every defined connection and the summary for the Connections tile. The icons exist; the route and the tile are not built |
+| DM-CONN-07 | A dropped connection raises an attention item | **Built in the service; not yet reported to** | The service produces the item (DM-D16); nothing consumes it yet because the attention feed (F1) is not built, and the session layer does not report drops yet |
 | DM-CONN-08 | Recently used connections and favourites | **Gap** | No favourites or recents in the tree |
 
 ### 6.2 The Data Explorer tree (DM-TREE)
@@ -287,6 +287,20 @@ Owner approved these proposed defaults from `docs/SPEC_GAP_REGISTER.md` (each as
 * **DM-D20 Test restore and backup history** (GAP-DEM-03). Record each backup and each restore test as a row (database, when, who, result passed, failed or unknown); define "Test restore" as a restore into a scratch database followed by a comparison of object counts and per-table row counts with the source, passed only when all match; a backup made elsewhere is recorded by a person as "made outside Robin, not verified".
 * **DM-D21 Backup and restore per engine** (GAP-DEM-04). Reword DM-OPS-01 to say PostgreSQL backup and restore are native (decision 11); for DuckDB use a checkpointed database-file copy, for embedded Firebird the native service backup and restore through the client library, and where one is not viable show the limit and the reason (DD-D9 principle).
 * **DM-D22 MariaDB security descriptor** (GAP-DEM-08). Write the MariaDB `security.json` descriptor in the Data & Engine Manager phase of the work order, using the MySQL grid with MariaDB privilege columns (roles, grants, authentication plugin).
+
+## 11e. The connection state service (built 3 December 2026)
+
+`web/pgadmin/cdeadmin/connection_state/` (foundation F2); tests `tools/tests/test_connection_state.py`.
+
+* **States** of one connection: `not_connected`, `connected`, `dropped` (with whether Robin is reconnecting), `failed` (a connect attempt failed) and `needs_verification`. The state is live and not stored; a restart starts each connection from its verification state.
+* **Events others report** (`verified`, `verification_lost`, `verification_failed`, `opened`, `closed`, `dropped`, `reconnecting`, `recovered`, `gave_up`, `failed`); an event that changes nothing returns nothing, and verifying a live connection ends nothing.
+* **The summary** for the Connections tile: defined, connected, dropped, failed, not connected and needs-verification counts, engines in use, how many need attention, and the same counts by engine, with an "as of" time; a user sees their own connections and any that have no owner.
+* **Change events** with a sequence number, delivered to subscribers and kept (the last 1000) so a late listener can ask for what it missed.
+* **The attention item** (DM-D16): one item per dropped or failed connection with a stable id, carrying the name, engine, environment tag, the time it dropped (kept while it stays down), the last error (one line, 500 characters), an "as of" time and its severity: **warning, or critical when the connection is tagged Production**. It is raised, updated (for example when Robin gives up reconnecting, or the tag changes) and **cleared** when the connection returns, is verified, or is removed.
+* **The journal:** `journal_listener` writes opened, closed, dropped, recovered and failed changes into the user's activity journal; changes with no owner are not journaled.
+* **The first producer** is verification: every change to an endpoint's verification state reports through `EndpointService._record_verification` (never raising).
+
+**Not wired yet:** the session layer (opened, closed, dropped, recovered, reconnecting, gave up), which owns the sessions; a route that returns the summary and the items; the attention feed and tray that raise the items (F1); and the Connections tile.
 
 ## 12. Implementation plan (proposed)
 
