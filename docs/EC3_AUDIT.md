@@ -39,7 +39,7 @@ These are acceptable as a form's immediate feedback only while the host remains 
 
 ## Suggested order
 
-1. **A1, the AI module's decisions first** (`AIEngine`): move approval, tool-invocation and plan validation to the host, because they are authorization decisions.
+1. **A1, the AI module's decisions first** (`AIEngine`): move approval, tool-invocation and plan validation to the host, because they are authorization decisions. **Update, 4 December 2026:** reading the code showed the decisions are mostly in the newer `ai_interface` module, not `AIEngine` (the precursor); the design for the move, with the owner's decisions recorded, is `docs/AI_HOST_AUTHORITY_DESIGN.md`.
 2. **A3 and A4** (SQL builder and completion): the host already holds the knowledge; the page should ask and draw. Smallest rewrite for the clearest gain.
 3. **A2** (the DDN fallback scene): remove the fallback or make it display-only.
 4. **A5 and A6** (BI layout and conversions), then **A7**.
