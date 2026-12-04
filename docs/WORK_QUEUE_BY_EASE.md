@@ -46,7 +46,7 @@
 | 14 (**done for connections**) | **Recents and favourites** (Data & Engine Manager) | Favourites in the tree; recents feed the user dashboard |
 | 15 (**done in part**: page, modes, tile contract, four tiles; see `docs/USER_DASHBOARD.md` section 10d) | **User dashboard frame:** the four modes, the tile contract, and the Session, Connections, Quick starts and My work tiles | Needs F2 for Connections |
 | 16 (**done**: `connection_state/`; the Data Studio session layer reports opened, dropped, recovered and closed; other session owners (monitoring, collectors) do not yet) | **Connection state service and events (F2)** | Defined, connected, failed, by engine, with a change event; the first producer for the attention feed |
-| 17 (**in progress**: PostgreSQL batches 1 and 2 done, 21 PostgreSQL (13 host tools) and 113 SQLite remain) | **Draft operations, the long tail:** SQLite 113 and PostgreSQL 40 | Each is small; the total is large; do them as a sequence of batches |
+| 17 (**in progress**: PostgreSQL SQL operations done; 13 PostgreSQL host tools (owner decision) and 113 SQLite remain) | **Draft operations, the long tail:** SQLite 113 and PostgreSQL 40 | Each is small; the total is large; do them as a sequence of batches |
 | 18 | **Asset registry (F7):** types, grid, CSV import and export, history | A real feature; the grid component exists |
 | 19 | **Documentation review, the 351 unreviewed documents** | Mechanical per document but large; start with user-facing ones. `docs/DOCUMENTATION_STATUS.md` shows what remains |
 

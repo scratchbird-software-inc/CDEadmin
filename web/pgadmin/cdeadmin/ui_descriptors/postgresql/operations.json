@@ -1547,7 +1547,7 @@
         "order": 95
       },
       "tier": 2,
-      "status": "draft",
+      "status": "complete",
       "confirmation": "confirm",
       "fields": [
         {
@@ -1557,7 +1557,7 @@
           "required": true
         }
       ],
-      "notes": "Database superuser only. Installs a fixed SECURITY DEFINER SQL function in pg_catalog to retain the native namespace and relation catalog-row locks for reviewed table DROP by table/schema owners. The function checks the invoking session or SET ROLE ownership and grants no catalog update privileges. Installation is CREATE only: an existing function is never overwritten. Inspect an existing collision before retrying. Required per database for ordinary owners, including older PostgreSQL minors whose schema rename ignores object locks. No automatic installation, SQL replay or restart. The reviewed installer explicitly grants PUBLIC EXECUTE; the fixed body restricts use to native table/schema owners. It does not grant catalog or table privileges.",
+      "notes": "Database superuser only. Installs a fixed SECURITY DEFINER SQL function in pg_catalog to retain the native namespace and relation catalog-row locks for reviewed table DROP by table/schema owners. The function checks the invoking session or SET ROLE ownership and grants no catalog update privileges. Installation is CREATE only: an existing function is never overwritten. Inspect an existing collision before retrying. Required per database for ordinary owners, including older PostgreSQL minors whose schema rename ignores object locks. No automatic installation, SQL replay or restart. The reviewed installer explicitly grants PUBLIC EXECUTE; the fixed body restricts use to native table/schema owners. It does not grant catalog or table privileges. Round-tripped by tools/tests/test_ui_descriptor_operations_postgresql.py (dialog draft -> validate -> plan -> apply on a live PostgreSQL 18.3 server, effect observed).",
       "form_reference": "SR-F-030496"
     },
     {
@@ -3562,7 +3562,7 @@
         "order": 15
       },
       "tier": 2,
-      "status": "draft",
+      "status": "complete",
       "confirmation": "confirm",
       "fields": [
         {
@@ -3578,7 +3578,7 @@
           "required": false
         }
       ],
-      "notes": "Native REINDEX SYSTEM on the connected database in autocommit mode; CONCURRENTLY is refused per native rules.",
+      "notes": "Native REINDEX SYSTEM on the connected database in autocommit mode; CONCURRENTLY is refused per native rules. Round-tripped by tools/tests/test_ui_descriptor_operations_postgresql.py (dialog draft -> validate -> plan -> apply on a live PostgreSQL 18.3 server, effect observed).",
       "form_reference": "SR-F-030515",
       "produces_log": true
     },
@@ -3591,7 +3591,7 @@
         "order": 10
       },
       "tier": 2,
-      "status": "draft",
+      "status": "complete",
       "confirmation": "none",
       "fields": [
         {
@@ -3613,7 +3613,7 @@
           "required": false
         }
       ],
-      "notes": "Native REINDEX INDEX on a partitioned index.",
+      "notes": "Native REINDEX INDEX on a partitioned index. Round-tripped by tools/tests/test_ui_descriptor_operations_postgresql.py (dialog draft -> validate -> plan -> apply on a live PostgreSQL 18.3 server, effect observed).",
       "form_reference": "SR-F-030516",
       "produces_log": true
     },
@@ -3626,7 +3626,7 @@
         "order": 20
       },
       "tier": 2,
-      "status": "draft",
+      "status": "complete",
       "confirmation": "confirm",
       "fields": [
         {
@@ -3642,7 +3642,7 @@
           "required": true
         }
       ],
-      "notes": "Standalone native ALTER INDEX parent ATTACH PARTITION child with pg_inherits + indisvalid observation read-back.",
+      "notes": "Standalone native ALTER INDEX parent ATTACH PARTITION child with pg_inherits + indisvalid observation read-back. Round-tripped by tools/tests/test_ui_descriptor_operations_postgresql.py (dialog draft -> validate -> plan -> apply on a live PostgreSQL 18.3 server, effect observed).",
       "form_reference": "SR-F-030517"
     },
     {
@@ -3654,7 +3654,7 @@
         "order": 20
       },
       "tier": 2,
-      "status": "draft",
+      "status": "complete",
       "confirmation": "confirm",
       "fields": [
         {
@@ -3670,7 +3670,7 @@
           "required": true
         }
       ],
-      "notes": "Standalone native ALTER INDEX parent ATTACH PARTITION child on a partitioned index.",
+      "notes": "Standalone native ALTER INDEX parent ATTACH PARTITION child on a partitioned index. Round-tripped by tools/tests/test_ui_descriptor_operations_postgresql.py (dialog draft -> validate -> plan -> apply on a live PostgreSQL 18.3 server, effect observed).",
       "form_reference": "SR-F-030518"
     },
     {
@@ -3682,7 +3682,7 @@
         "order": 10
       },
       "tier": 2,
-      "status": "draft",
+      "status": "complete",
       "confirmation": "none",
       "fields": [
         {
@@ -3753,7 +3753,7 @@
           ]
         }
       ],
-      "notes": "Native IMPORT FOREIGN SCHEMA with LIMIT TO / EXCEPT, redacted credential option guard and pg_foreign_table observation read-back.",
+      "notes": "Native IMPORT FOREIGN SCHEMA with LIMIT TO / EXCEPT, redacted credential option guard and pg_foreign_table observation read-back. Round-tripped by tools/tests/test_ui_descriptor_operations_postgresql.py (dialog draft -> validate -> plan -> apply on a live PostgreSQL 18.3 server, effect observed).",
       "form_reference": "SR-F-030519"
     },
     {
@@ -3765,11 +3765,11 @@
         "order": 10
       },
       "tier": 2,
-      "status": "draft",
+      "status": "complete",
       "produces_log": true,
       "confirmation": "none",
       "fields": [],
-      "notes": "Reads pg_prepared_xacts (GID, prepared timestamp, owner, database, XID).",
+      "notes": "Reads pg_prepared_xacts (GID, prepared timestamp, owner, database, XID). Round-tripped by tools/tests/test_ui_descriptor_operations_postgresql.py (dialog draft -> validate -> plan -> apply on a live PostgreSQL 18.3 server, effect observed).",
       "form_reference": "SR-F-030520"
     },
     {
@@ -3781,7 +3781,7 @@
         "order": 10
       },
       "tier": 2,
-      "status": "draft",
+      "status": "complete",
       "confirmation": "confirm",
       "fields": [
         {
@@ -3837,7 +3837,7 @@
           "required": true
         }
       ],
-      "notes": "Autocommit COMMIT PREPARED / ROLLBACK PREPARED with exact GID, database, owner and XID re-verification immediately before dispatch.",
+      "notes": "Autocommit COMMIT PREPARED / ROLLBACK PREPARED with exact GID, database, owner and XID re-verification immediately before dispatch. Round-tripped by tools/tests/test_ui_descriptor_operations_postgresql.py (dialog draft -> validate -> plan -> apply on a live PostgreSQL 18.3 server, effect observed).",
       "form_reference": "SR-F-030521"
     },
     {

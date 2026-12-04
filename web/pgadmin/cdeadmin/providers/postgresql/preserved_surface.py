@@ -681,6 +681,8 @@ def adapt_catalog(catalog):
                 'target_required': operation_id not in {'create', 'import-server-file', 'install-drop-namespace-guard'},
                 'confirmation_required': operation_id in {
                     'delete', 'drop', 'truncate', 'export-server-file', 'resolve',
+                    # Installs a function into pg_catalog: the descriptor says confirm, so the plan must too (item 17).
+                    'install-drop-namespace-guard',
                 },
             })
             if kind in {'parameter-acl','default-privileges','prepared-transaction','privilege'}:operation['target_required']=False

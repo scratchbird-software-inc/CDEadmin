@@ -63,14 +63,14 @@ marked **verify** needs a live check before anyone relies on it.
 
 | Engine | Forms | Object kinds | Operations (complete / draft) | Tools declared | Security Manager |
 | --- | ---: | ---: | --- | ---: | --- |
-| PostgreSQL | 41 | 51 | 78 (57 / **21**) | 43 | yes |
+| PostgreSQL | 41 | 51 | 78 (65 / **13**) | 43 | yes |
 | MySQL | 28 | 36 | 123 (123 / 0) | 39 | yes |
 | MariaDB | 31 | 36 | 90 (90 / 0) | 27 | **no descriptor** |
 | Firebird (server and embedded) | 24 | 28 | 41 (41 / 0) | 49 | yes |
 | SQLite | 13 | 16 | 213 (100 / **113**) | 27 | descriptor yes; the Security Manager excludes embedded engines |
 | DuckDB | 15 | 16 | 34 (34 / 0) | 27 | descriptor yes; excluded as above |
 
-All forms are marked complete. "Draft" operations have a declaration but are not yet marked complete: they are the largest known gap in PostgreSQL (21 of 78, down from 40) and SQLite (113 of 213).
+All forms are marked complete. "Draft" operations have a declaration but are not yet marked complete: they are the largest known gap in PostgreSQL (13 of 78, down from 40; all 13 are host command-line tools) and SQLite (113 of 213).
 Seven of the other 18 connector groups (CockroachDB, Dolt, immudb, TiDB, Vitess, XTDB, YugabyteDB) have several forms and operations; the other 11 have only a server form. They are outside Alpha 0.4.
 
 Back-end providers exist for all six (catalog capture, execution with paging and plan checks, cancel, native operations, monitoring), with the most modules for Firebird (about 150) and PostgreSQL. SQL completion and syntax checking profiles exist for 27 language profiles.
@@ -121,7 +121,7 @@ State: **Built** (code present and wired, from reading), **Partial**, **Gap** (n
 | DM-EDIT-02 | Tier 2 and 3 operation dialogs: plan, confirm, receipt, execution host, output | Built | `OperationDialog.jsx` |
 | DM-EDIT-03 | Read-only mode and native diff view | Built | |
 | DM-EDIT-04 | Bulk plan and apply | Built (back end) | `visual_admin_bulk_*`; front-end reach **verify** |
-| DM-EDIT-05 | Every operation complete (not draft) for the six engines | **Gap (in progress)** | PostgreSQL 21 and SQLite 113 draft operations (section 5); PostgreSQL batches 1 and 2 (seven server operations; column, extended statistics, parameter and default privileges) closed 3 December 2026 with live PostgreSQL 18.3 round trips. 13 of the 21 are host command-line tools, awaiting an owner decision. **Owner: finish all before 0.4** |
+| DM-EDIT-05 | Every operation complete (not draft) for the six engines | **Gap (in progress)** | PostgreSQL 13 and SQLite 113 draft operations (section 5); PostgreSQL batches 1 to 3 (every PostgreSQL SQL operation: server, column, extended statistics, parameter and default privileges, indexes, catalog, foreign schema, prepared transactions) closed 3 December 2026 with live PostgreSQL 18.3 round trips. The 13 left are host command-line tools, awaiting an owner decision. **Owner: finish all before 0.4** |
 
 ### 6.5 Data Viewer (DM-VIEW; normative in `data_navigator_surfaces.rst`)
 
@@ -237,7 +237,7 @@ The module is acceptable for Alpha 0.4 when, for each of the six engines, all of
 
 ## 11. Decisions answered, 2026-12-03
 
-1. **Draft operations: finish them all before 0.4** (PostgreSQL 40, SQLite 113; PostgreSQL is now 21). Where an operation proves not viable for an engine, the limit and the reason are stated; nothing is dropped silently.
+1. **Draft operations: finish them all before 0.4** (PostgreSQL 40, SQLite 113; PostgreSQL is now 13). Where an operation proves not viable for an engine, the limit and the reason are stated; nothing is dropped silently.
 2. **Dashboards:** every supported engine gets a viewer, or a plain statement that it has none and why.
 3. **Recents and favourites:** favourites in the Data Explorer tree; recents on the user dashboard.
 4. **Test data** lives in Data Developer (`docs/DATA_DEVELOPER.md` DD-TD).

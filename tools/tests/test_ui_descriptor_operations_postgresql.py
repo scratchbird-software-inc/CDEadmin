@@ -71,7 +71,11 @@ TESTED = {'read@large-object', 'write@large-object', 'truncate@large-object',
           # Item 17, batch 1 (2026-12-03).
           'checkpoint@server', 'alter-system-set@server', 'alter-system-reset@server',
           'alter-system-reset-all@server', 'inspect-configuration@server',
-          'inspect-prepared-transactions@server', 'resolve-prepared-transaction@server'}
+          'inspect-prepared-transactions@server', 'resolve-prepared-transaction@server',
+          # Item 17, batch 3.
+          'reindex@partitioned-index', 'attach-partition@partitioned-index', 'attach-partition@index',
+          'reindex-system@database', 'install-drop-namespace-guard@database',
+          'import-foreign-schema@foreign-server', 'inspect@prepared-transaction', 'resolve@prepared-transaction'}
 
 
 #: Complete operations whose live round trip (the dialog's draft, then the provider's plan and apply,
@@ -2998,5 +3002,132 @@ def test_server_inspect_and_resolve_prepared_transactions(live):
         assert query("SELECT to_regclass('public.twopc') IS NOT NULL", database=DATABASE) == [(True,)]
     finally:
         # A prepared transaction would block dropping the test database.
+        for leftover in query(f"SELECT gid FROM pg_prepared_xacts WHERE gid='{gid}'"):
+            query(f"ROLLBACK PREPARED '{leftover[0]}'")
+
+
+# -- Item 17, batch 3 (2026-12-03): index, catalog and foreign-schema SQL operations, observed live ---
+def _partitioned_index_fixture(name):
+    query(f'DROP TABLE IF EXISTS public.{name} CASCADE')
+    query(f'CREATE TABLE public.{name} (id int, grp int) PARTITION BY RANGE (id)')
+    query(f'CREATE TABLE public.{name}_p1 PARTITION OF public.{name} FOR VALUES FROM (0) TO (1000)')
+    query(f'INSERT INTO public.{name} SELECT g, g % 7 FROM generate_series(1, 500) g')
+
+
+@live_only
+def test_partitioned_index_reindex_rebuilds_the_partition_indexes(live):
+    _partitioned_index_fixture('b3_pi')
+    query('CREATE INDEX b3_pi_idx ON public.b3_pi (grp)')
+    child = one("SELECT c.relname FROM pg_inherits i JOIN pg_class c ON c.oid=i.inhrelid "
+                "WHERE i.inhparent='public.b3_pi_idx'::regclass")
+    before = relfilenode(child)
+    plan, outcome = maintain(live, 'reindex', 'partitioned-index', 'b3_pi_idx')
+    assert plan['command_preview']['statement'] == 'REINDEX INDEX "public"."b3_pi_idx"'
+    assert relfilenode(child) != before
+    assert one("SELECT indisvalid FROM pg_index WHERE indexrelid = 'public.b3_pi_idx'::regclass") is True
+
+
+@live_only
+@pytest.mark.parametrize('kind', ['partitioned-index', 'index'])
+def test_index_attach_partition_makes_the_child_part_of_the_parent_index(live, kind):
+    name = f'b3_at_{kind.replace("-", "_")}'
+    _partitioned_index_fixture(name)
+    query(f'CREATE INDEX {name}_parent ON ONLY public.{name} (grp)')
+    query(f'CREATE INDEX {name}_child ON public.{name}_p1 (grp)')
+    assert one(f"SELECT count(*) FROM pg_inherits WHERE inhparent='public.{name}_parent'::regclass") == 0
+    plan, outcome = maintain(live, 'attach-partition', kind, f'{name}_parent',
+                             values={'child_schema': 'public', 'child_index': f'{name}_child'})
+    assert 'ATTACH PARTITION' in plan['command_preview']['statement']
+    assert one(f"SELECT count(*) FROM pg_inherits WHERE inhparent='public.{name}_parent'::regclass "
+               f"AND inhrelid='public.{name}_child'::regclass") == 1
+    assert one(f"SELECT indisvalid FROM pg_index WHERE indexrelid='public.{name}_parent'::regclass") is True
+
+
+@live_only
+def test_database_reindex_system_rebuilds_system_catalog_indexes(live):
+    _superuser_or_skip()
+    filenode = lambda: one("SELECT pg_relation_filenode('pg_catalog.pg_class_oid_index'::regclass)")
+    before = filenode()
+    plan, outcome = run(live, 'reindex-system', {'verbose': False}, kind='database', native={'name': DATABASE})
+    assert plan['command_preview']['statement'] == f'REINDEX SYSTEM "{DATABASE}"'
+    assert outcome['maintenance_receipt']['transaction_mode'] == 'autocommit'
+    assert filenode() != before
+
+
+@live_only
+def test_database_install_drop_namespace_guard_creates_one_fixed_function(live):
+    _superuser_or_skip()
+    count = lambda: one("SELECT count(*) FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace "
+                        "WHERE n.nspname='pg_catalog' AND p.proname = 'scratchrobin_lock_drop_namespace_v1'")
+    assert count() == 0
+    plan, outcome = run(live, 'install-drop-namespace-guard', {'confirmation': 'INSTALL DROP NAMESPACE GUARD'},
+                        kind='database', native={'name': DATABASE})
+    assert count() == 1
+    assert one("SELECT bool_and(p.prosecdef) FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace "
+               "WHERE n.nspname='pg_catalog' AND p.proname = 'scratchrobin_lock_drop_namespace_v1'") is True
+    # Installation is CREATE only: a second run must not replace the function.
+    with pytest.raises(Exception):
+        run(live, 'install-drop-namespace-guard', {'confirmation': 'INSTALL DROP NAMESPACE GUARD'},
+            kind='database', native={'name': DATABASE})
+    assert count() == 1
+    query('DROP FUNCTION IF EXISTS pg_catalog.scratchrobin_lock_drop_namespace_v1(oid,oid,text)')
+
+
+@live_only
+def test_foreign_server_import_foreign_schema_creates_foreign_tables(live):
+    _superuser_or_skip()
+    if query("SELECT count(*) FROM pg_available_extensions WHERE name='postgres_fdw'") == [(0,)]:
+        pytest.skip('postgres_fdw is not installed on this server')
+    query('CREATE EXTENSION IF NOT EXISTS postgres_fdw')
+    query('DROP SCHEMA IF EXISTS b3_remote CASCADE')
+    query('DROP SCHEMA IF EXISTS b3_local CASCADE')
+    query('CREATE SCHEMA b3_remote')
+    query('CREATE SCHEMA b3_local')
+    query('CREATE TABLE b3_remote.one (id int)')
+    query('CREATE TABLE b3_remote.two (id int)')
+    query('DROP SERVER IF EXISTS b3_srv CASCADE')
+    # The server connects to itself from the server's own side; the container sees it on 5432.
+    password = SETTINGS.get('password') or ''
+    query(f"CREATE SERVER b3_srv FOREIGN DATA WRAPPER postgres_fdw OPTIONS (host '127.0.0.1', port '5432', dbname '{DATABASE}')")
+    query(f"CREATE USER MAPPING FOR CURRENT_USER SERVER b3_srv OPTIONS (user '{SETTINGS['user']}', password '{password}')")
+    try:
+        plan, outcome = run(live, 'import-foreign-schema',
+                            {'remote_schema': 'b3_remote', 'local_schema': 'b3_local', 'filter_mode': 'LIMIT_TO',
+                             'tables': [{'name': 'one'}]},
+                            kind='foreign-server', native={'name': 'b3_srv'})
+        names = {row[0] for row in query("SELECT c.relname FROM pg_foreign_table f JOIN pg_class c ON c.oid=f.ftrelid "
+                                         "JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname='b3_local'")}
+        assert names == {'one'}, names
+    finally:
+        query('DROP SCHEMA IF EXISTS b3_local CASCADE')
+        query('DROP SERVER IF EXISTS b3_srv CASCADE')
+        query('DROP SCHEMA IF EXISTS b3_remote CASCADE')
+
+
+@live_only
+def test_prepared_transaction_kind_inspects_and_resolves_in_the_selected_database(live):
+    _superuser_or_skip()
+    if query("SHOW max_prepared_transactions") == [('0',)]:
+        pytest.skip('max_prepared_transactions is 0: nothing can be prepared to resolve')
+    import psycopg
+    gid = f'ui-ops-kind-{UNIQUE}'
+    with psycopg.connect(dsn(DATABASE), autocommit=True) as connection:
+        connection.execute('BEGIN')
+        connection.execute('CREATE TABLE public.twopc_kind (id int)')
+        connection.execute(f"PREPARE TRANSACTION '{gid}'")
+    try:
+        plan, outcome = run(live, 'inspect', kind='prepared-transaction')
+        assert gid in {row['gid'] for row in outcome['result']['rows']}
+        xid = one(f"SELECT transaction::text FROM pg_prepared_xacts WHERE gid='{gid}'")
+        owner = one('SELECT current_user')
+        values = {'gid': gid, 'expected_owner': owner, 'expected_xid': xid, 'confirmation': gid,
+                  'coordinator_reference': 'INC-TEST-2', 'decision': 'ROLLBACK'}
+        with pytest.raises(Exception):
+            run(live, 'resolve', {**values, 'expected_database': 'not_this_one'}, kind='prepared-transaction')
+        assert query(f"SELECT count(*) FROM pg_prepared_xacts WHERE gid='{gid}'") == [(1,)]
+        run(live, 'resolve', {**values, 'expected_database': DATABASE}, kind='prepared-transaction')
+        assert query(f"SELECT count(*) FROM pg_prepared_xacts WHERE gid='{gid}'") == [(0,)]
+        assert query("SELECT to_regclass('public.twopc_kind') IS NULL") == [(True,)]   # rolled back
+    finally:
         for leftover in query(f"SELECT gid FROM pg_prepared_xacts WHERE gid='{gid}'"):
             query(f"ROLLBACK PREPARED '{leftover[0]}'")
