@@ -1,6 +1,8 @@
 Data Navigator: Data Viewer and SQL Editor specification
 ========================================================
 
+*Documentation last reviewed: 4 December 2026, for Alpha 0.4 (in preparation, not yet released). Checked by a program that day (``tools/doc_labels.py``): 24 of 37 labels and names this page puts in emphasis or literal text are present in the application's source. **13 were not found**: "%(name)s", "74a6da838", "Not established as complete by that commit", "SELECT  FROM <table", "Statement preparation", "Transaction preparation", "Visual designer", "a0a26c621cc1d52572701f73854d1c3cb6aeaa82" and 5 more. They may be renamed, ordinary emphasis, or features that have changed or gone, so treat this page as **unverified** until someone compares it with the interface.*
+
 Authority and scope
 -------------------
 

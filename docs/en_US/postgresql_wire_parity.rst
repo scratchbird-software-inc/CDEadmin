@@ -3,6 +3,8 @@
 PostgreSQL-wire engine parity
 =============================
 
+*Documentation last reviewed: 4 December 2026, for Alpha 0.4 (in preparation, not yet released). Checked by a program that day (``tools/doc_labels.py``): 320 of 445 labels and names this page puts in emphasis or literal text are present in the application's source. **125 were not found**: ""en-US"", "'pg_class'", "'public, x'", "40 MiB", "ADD CONSTRAINT ... PRIMARY KEY", "ADD VALUE", "ALTER ATTRIBUTE", "ALTER CHANGEFEED" and 117 more. They may be renamed, ordinary emphasis, or features that have changed or gone, so treat this page as **unverified** until someone compares it with the interface.*
+
 Owner direction, 2026-10-29 (``AGENTS.md``, "Engine expansion to full
 parity"): CockroachDB and YugabyteDB YSQL reach full functionality at the
 level of PostgreSQL, including their distinctive native features. Forms are

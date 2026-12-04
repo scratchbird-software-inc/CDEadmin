@@ -1,6 +1,8 @@
 DuckDB engine functional completion
 ==================================
 
+*Documentation last reviewed: 4 December 2026, for Alpha 0.4 (in preparation, not yet released). Checked by a program that day (``tools/doc_labels.py``): 51 of 65 labels and names this page puts in emphasis or literal text are present in the application's source. **14 were not found**: "ALTER SEQUENCE ... OWNED BY", "ALTER TABLE ... ADD COLUMN struct_column.field", "ALTER VIEW ... AS", "ALTER VIEW ... RENAME TO", "CAST(expression AS type", "COMMENT ON MACRO", "CREATE OR REPLACE MACRO ... AS TABLE", "CREATE OR REPLACE SEQUENCE" and 6 more. They may be renamed, ordinary emphasis, or features that have changed or gone, so treat this page as **unverified** until someone compares it with the interface.*
+
 The native target is DuckDB 1.5.2 and PyArrow 25.0.1. This contract supplements
 ``duckdb_driver_development.rst``, the shared SQL editor, compact forms, navigation
 and DDN roundtrip contracts. Native driver qualification alone does not establish

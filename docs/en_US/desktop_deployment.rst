@@ -4,6 +4,8 @@
 `Desktop Deployment`:index:
 ***************************
 
+*Documentation last reviewed: 4 December 2026, for Alpha 0.4 (in preparation, not yet released). Checked by a program that day (``tools/doc_labels.py``): 6 of 11 labels and names this page puts in emphasis or literal text are present in the application's source. **5 were not found**: "File Menu", "Fixed port number?", "Port Number", "dev_config.py", "runtime_config.json". They may be renamed, ordinary emphasis, or features that have changed or gone, so treat this page as **unverified** until someone compares it with the interface. This is inherited pgAdmin reference text, over a year old.*
+
 pgAdmin may be deployed as a desktop application by configuring the application
 to run in desktop mode and then utilising the desktop runtime to host the
 program on a supported Windows, Mac OS X or Linux installation.

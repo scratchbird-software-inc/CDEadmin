@@ -4,6 +4,8 @@
 `Materialized View Dialog`:index:
 *********************************
 
+*Documentation last reviewed: 4 December 2026, for Alpha 0.4 (in preparation, not yet released). Checked by a program that day (``tools/doc_labels.py``): 28 of 31 labels and names this page puts in emphasis or literal text are present in the application's source; not found: "Vacuum Table", "Vacuum table", "new_hires". A label's presence in the source does not show that the screen is as described; the page was not compared with the running interface. This is inherited pgAdmin reference text, over a year old.*
+
 Use the *Materialized View* dialog to define a materialized view. A materialized
 view is a stored or cached view that contains the result set of a query. Use
 the REFRESH MATERIALIZED VIEW command to update the content of a materialized

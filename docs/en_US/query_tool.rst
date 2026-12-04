@@ -4,6 +4,8 @@
 `Query Tool`:index:
 *******************
 
+*Documentation last reviewed: 4 December 2026, for Alpha 0.4 (in preparation, not yet released). Checked by a program that day (``tools/doc_labels.py``): 59 of 70 labels and names this page puts in emphasis or literal text are present in the application's source; not found: "EXPLAIN VERBOSE", "Existing Server", "Explain Plan Node", "Explain [Analyze]", "LISTEN "foo"", "Tips for effective use" and 5 more. A label's presence in the source does not show that the screen is as described; the page was not compared with the running interface.*
+
 The Query Tool is a powerful, feature-rich environment that allows you to
 execute arbitrary SQL commands and review the result set.  You can access the
 Query Tool via the *Query Tool* menu option on the *Tools* menu, or through the

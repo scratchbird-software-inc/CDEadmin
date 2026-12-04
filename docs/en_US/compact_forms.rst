@@ -1,6 +1,8 @@
 Compact forms and data navigation
 =================================
 
+*Documentation last reviewed: 4 December 2026, for Alpha 0.4 (in preparation, not yet released). Checked by a program that day (``tools/doc_labels.py``): 10 of 11 labels and names this page puts in emphasis or literal text are present in the application's source; not found: "View/Edit Data". A label's presence in the source does not show that the screen is as described; the page was not compared with the running interface.*
+
 All engine forms use compact, content-sized actions and responsive field groups.
 Native fields, version gates, confirmations and stable form reference numbers
 remain authoritative. Single choices use selects or short radio groups; multiple

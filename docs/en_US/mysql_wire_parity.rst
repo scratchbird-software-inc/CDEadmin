@@ -3,6 +3,8 @@
 MySQL-wire engine parity
 ========================
 
+*Documentation last reviewed: 4 December 2026, for Alpha 0.4 (in preparation, not yet released). Checked by a program that day (``tools/doc_labels.py``): 148 of 197 labels and names this page puts in emphasis or literal text are present in the application's source. **49 were not found**: "'lookup_keyspace.t'", "/T![ttl] ... /", "@@last_plan_from_binding", "ADD SEQUENCE", "ALTER CHECK ... NOT ENFORCED", "ALTER TABLE ... CACHE", "ALTER VSCHEMA ... WITH", "ALTER VSCHEMA ADD SEQUENCE" and 41 more. They may be renamed, ordinary emphasis, or features that have changed or gone, so treat this page as **unverified** until someone compares it with the interface.*
+
 Owner direction, 2026-10-29 (``AGENTS.md``, "Engine expansion to full
 parity"): Dolt, TiDB and Vitess reach full functionality at the level of
 MySQL and MariaDB, including their distinctive native features. Forms are

@@ -4,6 +4,8 @@
 `Storage Manager`:index:
 ************************
 
+*Documentation last reviewed: 4 December 2026, for Alpha 0.4 (in preparation, not yet released). Checked by a program that day (``tools/doc_labels.py``): 17 of 21 labels and names this page puts in emphasis or literal text are present in the application's source; not found: "All Files", "Server Mode", "Up Arrow", "process watcher". A label's presence in the source does not show that the screen is as described; the page was not compared with the running interface. This is inherited pgAdmin reference text, over a year old.*
+
 *Storage Manager* is a feature that helps you manage your systems storage device. You can use *Storage Manager* to:
 
 * Download, upload, or manage operating system files. To use this feature, *pgAdmin* must be running in *Server Mode* on your client machine.

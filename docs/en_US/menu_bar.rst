@@ -4,6 +4,8 @@
 Command menus
 *****************
 
+*Documentation last reviewed: 4 December 2026, for Alpha 0.4 (in preparation, not yet released). Checked by a program that day (``tools/doc_labels.py``): 32 of 34 labels and names this page puts in emphasis or literal text are present in the application's source; not found: "Data Models (ERD", "New Data Model (ERD". A label's presence in the source does not show that the screen is as described; the page was not compared with the running interface.*
+
 CDEadmin's top-level menus contain project-wide commands. Engine-specific
 administration is supplied by the selected Object Explorer node and is not
 hard-coded into the global menu structure.

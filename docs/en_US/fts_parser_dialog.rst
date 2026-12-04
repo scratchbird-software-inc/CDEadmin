@@ -4,6 +4,8 @@
 `FTS Parser Dialog`:index:
 **************************
 
+*Documentation last reviewed: 4 December 2026, for Alpha 0.4 (in preparation, not yet released). Checked by a program that day (``tools/doc_labels.py``): 13 of 13 labels and names this page puts in emphasis or literal text are present in the application's source. A label's presence in the source does not show that the screen is as described; the page was not compared with the running interface. This is inherited pgAdmin reference text, over a year old.*
+
 Use the *FTS Parser* dialog to create a new text search parser. A text search
 parser defines a method for splitting a text string into tokens and assigning
 types (categories) to the tokens.

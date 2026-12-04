@@ -4,6 +4,8 @@
 `Extension Dialog`:index:
 *************************
 
+*Documentation last reviewed: 4 December 2026, for Alpha 0.4 (in preparation, not yet released). Checked by a program that day (``tools/doc_labels.py``): 10 of 11 labels and names this page puts in emphasis or literal text are present in the application's source; not found: "adminpack". A label's presence in the source does not show that the screen is as described; the page was not compared with the running interface. This is inherited pgAdmin reference text, over a year old.*
+
 Use the *Extension* dialog to install a new extension into the current database.
 An extension is a collection of SQL objects that add targeted functionality to
 your Postgres installation.  The *Extension* dialog adds the functionality of

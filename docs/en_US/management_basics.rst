@@ -4,6 +4,8 @@
 `Management Basics`:index:
 **************************
 
+*Documentation last reviewed: 4 December 2026, for Alpha 0.4 (in preparation, not yet released). Inherited pgAdmin text. It has no labels or names a program can check. **Unverified**.*
+
 pgAdmin provides point and click dialogs that help you perform server management
 functions.  Dialogs simplify tasks such as managing named restore points,
 granting user privileges, and performing VACUUM, ANALYZE and REINDEX functions.

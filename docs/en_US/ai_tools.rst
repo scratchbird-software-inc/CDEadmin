@@ -4,6 +4,8 @@
 `AI Reports`:index:
 *******************
 
+*Documentation last reviewed: 4 December 2026, for Alpha 0.4 (in preparation, not yet released). Checked by a program (``tools/doc_labels.py``): 24 of 53 labels and names are present in the application's source; the 29 not found are mostly section headings of this page and message texts. This is inherited pgAdmin text about its AI assistant and AI reports. The ``llm`` package (``web/pgadmin/llm``) exists, but the screens and messages were not compared with the interface: treat this page as **unverified**.*
+
 **AI Reports** is a feature that provides AI-powered database analysis and insights
 using Large Language Models (LLMs). Use the *Tools → AI Reports* menu to access
 the various AI-powered reports.

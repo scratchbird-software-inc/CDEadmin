@@ -4,6 +4,8 @@
 `Foreign Server Dialog`:index:
 ******************************
 
+*Documentation last reviewed: 4 December 2026, for Alpha 0.4 (in preparation, not yet released). Checked by a program that day (``tools/doc_labels.py``): 17 of 20 labels and names this page puts in emphasis or literal text are present in the application's source; not found: "hdfs_fdw", "hdfs_server", "hiveserver2". A label's presence in the source does not show that the screen is as described; the page was not compared with the running interface. This is inherited pgAdmin reference text, over a year old.*
+
 Use the *Foreign Server* dialog to create a foreign server. A foreign server
 typically encapsulates connection information that a foreign-data wrapper uses
 to access an external data resource. Each foreign data wrapper may connect to a

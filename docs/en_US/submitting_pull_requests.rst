@@ -4,6 +4,8 @@
 `Submitting Pull Requests`:index:
 *********************************
 
+*Documentation last reviewed: 4 December 2026, for Alpha 0.4 (in preparation, not yet released). Inherited pgAdmin contributor text about GitHub pull requests. ``AGENTS.md`` (2026-10-15) makes ``master`` the shared development branch; the flow described here was not compared with it. **Unverified**.*
+
 Before developing a feature or bug fix for CDEadmin, coordinate it through the
 project's current workplan and review process. Public issue, contribution and
 security-reporting channels are not yet assigned. Do not submit CDEadmin work

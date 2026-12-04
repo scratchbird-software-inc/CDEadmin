@@ -4,6 +4,8 @@
 `Diagrams`:index:
 *********************
 
+*Documentation last reviewed: 4 December 2026, for Alpha 0.4 (in preparation, not yet released). Checked by a program that day (``tools/doc_labels.py``): 15 of 17 labels and names this page puts in emphasis or literal text are present in the application's source; not found: "Crow's foot ERD", "metadata and DDN diagrams". A label's presence in the source does not show that the screen is as described; the page was not compared with the running interface.*
+
 .. note::
 
    Owner direction, 2026-11-06: ScratchRobin makes named diagrams with the

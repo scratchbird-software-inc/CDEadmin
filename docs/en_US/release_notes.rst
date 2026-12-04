@@ -2,6 +2,8 @@
 Release Notes
 *************
 
+*Documentation last reviewed: 4 December 2026, for Alpha 0.4 (in preparation, not yet released). Checked that day: the version string ``0.4-alpha`` is the product version (``web/version.py``), the six supported databases and "the other 18" match the README and the implementation status page, and the ERD import claim was corrected to match finding 89 of ``docs/ALPHA400_FINDINGS.md``. The "earlier history" below is retained pgAdmin release history and is not reviewed.*
+
 
 Alpha 0.4 (December 2026)
 =========================
@@ -15,8 +17,9 @@ the date and time of the build on the sign-in page and in Help, About.
 * Six databases are supported: PostgreSQL, MySQL, MariaDB, Firebird (server and
   embedded), SQLite and DuckDB. The other 18 follow one at a time, each when it
   meets the same tests and requirements. See :doc:`implementation_status`.
-* New in this build: the ERD designer can import the live catalog of any of the
-  six databases; the interface scales itself to smaller windows; the Analytics
+* New in this build: the ERD designer can import the live catalog of the six
+  databases (run through the interface for PostgreSQL and SQLite only; the readers for
+  the other four have tests but have not been run through the interface); the interface scales itself to smaller windows; the Analytics
   module (jobs, data sources, displays, dashboards) is one module; many labels
   and messages were rewritten in plain language; raw JSON text boxes were
   replaced by typed editors; known problems are listed in

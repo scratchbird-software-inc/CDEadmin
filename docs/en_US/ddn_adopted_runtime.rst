@@ -1,6 +1,8 @@
 Adopted standalone DDN integration
 *********************************
 
+*Documentation last reviewed: 4 December 2026, for Alpha 0.4 (in preparation, not yet released). Checked by a program that day (``tools/doc_labels.py``): 59 of 67 labels and names this page puts in emphasis or literal text are present in the application's source; not found: "BI analytics & lineage profile (2026-11-10", "Designer.save", "Dimensional cube profile (2026-11-10", "Screen Mesh wireframe profile expansion (2026-11-10", "consumer_patches.bi_analytics", "consumer_patches.cube_dimensional" and 2 more. A label's presence in the source does not show that the screen is as described; the page was not compared with the running interface.*
+
 Source and release boundary
 ===========================
 

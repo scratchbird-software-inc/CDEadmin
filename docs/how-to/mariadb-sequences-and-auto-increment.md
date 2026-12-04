@@ -1,5 +1,7 @@
 # How to Create, Alter, Restart, Comment, and Drop MariaDB 12.2 Sequences & `AUTO_INCREMENT`
 
+*Documentation last reviewed: 4 December 2026, for Alpha 0.4 (in preparation, not yet released). Checked by a program that day: 44 of 84 bold labels and code spans are present in the application's source; most of those not found are SQL syntax shown in the guide and its own headings, which a search of the source cannot confirm. 6 screenshots named by this guide were never committed and are shown as placeholders (finding 93). **Unverified:** the steps were not followed in the application (the demonstration estate was locked), so the menus, dialogs and results the guide describes are not confirmed.*
+
 Unlike MySQL, **MariaDB 12.2** provides full first-class SQL **Sequences** (`CREATE SEQUENCE`, `ALTER SEQUENCE`, `NEXT VALUE FOR` / `NEXTVAL()`, `PREVIOUS VALUE FOR` / `LASTVAL()`, `SETVAL()`) stored as transactional storage-engine sequence tables (`TABLE_TYPE = 'SEQUENCE'`) **in addition to** classic column `AUTO_INCREMENT`.
 
 This guide walks step-by-step through creating, inspecting, restarting, commenting, and dropping MariaDB sequences using ScratchRobin's **Sequence Editor (`SR-F-020047`)**, and combining sequences with `AUTO_INCREMENT` in SQL Studio.

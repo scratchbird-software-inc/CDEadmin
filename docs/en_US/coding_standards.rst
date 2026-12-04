@@ -4,6 +4,8 @@
 `Coding Standards`:index:
 *************************
 
+*Documentation last reviewed: 4 December 2026, for Alpha 0.4 (in preparation, not yet released). Inherited pgAdmin contributor text. The one name a program could check, ``overrides.css``, does not exist in this repository. **Unverified**.*
+
 pgAdmin uses multiple technologies and multiple languages, each of which have
 their own coding standards.
 

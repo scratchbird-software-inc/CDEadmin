@@ -4,6 +4,8 @@
 `Search objects`:index:
 ***********************
 
+*Documentation last reviewed: 4 December 2026, for Alpha 0.4 (in preparation, not yet released). Inherited pgAdmin text. The tool code exists (``web/pgadmin/tools/search_objects``); the page has no labels a program can check and was not compared with the interface. **Unverified**.*
+
 .. image:: images/search_objects.png
     :alt: Search objects dialog
     :align: center

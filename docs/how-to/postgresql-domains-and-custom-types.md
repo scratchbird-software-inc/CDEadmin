@@ -1,5 +1,7 @@
 # How to Create PostgreSQL Domains and Custom Types (`ENUM`, `COMPOSITE`, `RANGE`)
 
+*Documentation last reviewed: 4 December 2026, for Alpha 0.4 (in preparation, not yet released). Checked by a program that day: 91 of 163 bold labels and code spans are present in the application's source; most of those not found are SQL syntax shown in the guide and its own headings, which a search of the source cannot confirm. **Unverified:** the steps were not followed in the application (the demonstration estate was locked), so the menus, dialogs and results the guide describes are not confirmed.*
+
 This guide walks step-by-step through creating, constraining, previewing, applying, and validating PostgreSQL **Domains** (`CREATE DOMAIN`) and **Custom Types** (`CREATE TYPE` — Enumeration, Composite, Range/Multirange, External, and Shell) using ScratchRobin's unified **Type & Domain Editor (`SR-F-020068`)**.
 
 ---

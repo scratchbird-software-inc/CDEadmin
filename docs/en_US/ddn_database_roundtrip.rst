@@ -1,6 +1,8 @@
 DDN database discovery, generation and metadata differences
 ***********************************************************
 
+*Documentation last reviewed: 4 December 2026, for Alpha 0.4 (in preparation, not yet released). Checked by a program that day (``tools/doc_labels.py``): 31 of 43 labels and names this page puts in emphasis or literal text are present in the application's source. **12 were not found**: "Alter-plan preview and native review", "Four modelling levels in one DDN document", "Neutral-logical engine conversion", "RDB$CHECK_CONSTRAINTS", "RDB$FIELD_DIMENSIONS", "firebirdDesign.baseline", "native.lifecycle", "native_json.creation_dependencies" and 4 more. They may be renamed, ordinary emphasis, or features that have changed or gone, so treat this page as **unverified** until someone compares it with the interface.*
+
 The current source/runtime contract and migration boundary are documented in
 :doc:`ddn_adopted_runtime`. Owner direction, 2026-10-28 adopts ScratchWeaver's
 standalone open ``ddn-next-1`` foundation for all paths below. Earlier implementation

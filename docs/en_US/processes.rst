@@ -4,6 +4,8 @@
 `Processes`:index:
 ***********************
 
+*Documentation last reviewed: 4 December 2026, for Alpha 0.4 (in preparation, not yet released). Checked by a program that day (``tools/doc_labels.py``): 6 of 11 labels and names this page puts in emphasis or literal text are present in the application's source. **5 were not found**: "Delete and Acknowledge", "More details", "Server Mode", "Stop Process", "Time Taken". They may be renamed, ordinary emphasis, or features that have changed or gone, so treat this page as **unverified** until someone compares it with the interface. This is inherited pgAdmin reference text, over a year old.*
+
 There are certain tasks which pgAdmin runs in the background. The processes
 running in the background can be viewed in the processes tab. It shows the
 process details of Backup, Restore, Maintenance, Import/Export and Cloud instance

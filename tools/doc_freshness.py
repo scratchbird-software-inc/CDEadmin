@@ -32,6 +32,21 @@ MONTHS = {m: i for i, m in enumerate(
      'august', 'september', 'october', 'november', 'december'], 1)}
 
 
+def depth(path):
+    """How deep a review mark's own paragraph says the check went: 'unverified', 'program' or 'code'."""
+    try:
+        text = path.read_text(errors='replace')
+    except OSError:
+        return 'code'
+    match = re.search(r'(?:documentation last reviewed|last reviewed)[^\n]{0,1500}', text[:8000], re.I)
+    note = match.group(0) if match else ''
+    if re.search(r'\*\*unverified|unverified\*\*|\*\*out of date|out of date for|are not confirmed', note, re.I):
+        return 'unverified'
+    if 'checked by a program' in note.lower():
+        return 'program'
+    return 'code'
+
+
 def parse_date(text):
     text = text.strip()
     if re.match(r'\d{4}-\d{2}-\d{2}$', text):
@@ -85,6 +100,10 @@ def main():
                         else 'ScratchRobin specification')
                 kinds[path.relative_to(ROOT).as_posix()] = kind
     reviewed_now = sum(1 for r in rows if r[3] and (today - r[3]).days <= 1)
+    depths = {'code': [], 'program': [], 'unverified': []}
+    for _title, name, _changed, reviewed in rows:
+        if reviewed and (today - reviewed).days <= 1:
+            depths[depth(ROOT / name)].append(name)
     # Release notes of past versions are a record of what was true then; there is nothing to check them against.
     historical = sum(1 for name, kind in kinds.items() if kind == 'pgAdmin release history')
     generated = sum(1 for name, kind in kinds.items() if kind.startswith('generated'))
@@ -107,7 +126,18 @@ def main():
         f'* Generated (refreshed by running their generator, not reviewed by hand): **{generated}**',
         f'* Not reviewed for Alpha 0.4: **{len(rows) - reviewed_now - historical - generated}**',
         '',
+        'How deep the reviews on the report date went, from what each document\'s own review note says:',
+        '',
+        f'* **Checked against the code, pins or tooling** (some claims confirmed, the rest stated as not re-run): {len(depths["code"])}',
+        f'* **Checked by a program only** (`tools/doc_labels.py`: labels and names are present in the source, not that a screen is as described): {len(depths["program"])}',
+        f'* **Reviewed but unverified or out of date** (the note says so; a person must compare the page with the running application): **{len(depths["unverified"])}**',
+        '',
     ]
+    if depths['unverified']:
+        lines += ['## Reviewed but unverified or out of date', '',
+                  'The review note of each of these says it was not compared with the interface, or that the page is out of date.', '']
+        lines += [f'* `{name}`' for name in sorted(depths['unverified'])]
+        lines.append('')
     for title, _ in GROUPS:
         group = [r for r in rows if r[0] == title]
         if not group:

@@ -4,6 +4,8 @@
 Native executables and per-engine driver packs
 ***********************************************
 
+*Documentation last reviewed: 4 December 2026, for Alpha 0.4 (in preparation, not yet released). Checked by a program (``tools/doc_labels.py``): 89 of 191 names are present in the application's source. Most of those not found (``FrozenPackLoader``, ``_frozen_manifest.py``, the pack tooling and its build options) belong to the packaging plan this page describes and do not exist yet. The plan was not compared with the code item by item.*
+
 Status: 13 November 2026
 ========================
 

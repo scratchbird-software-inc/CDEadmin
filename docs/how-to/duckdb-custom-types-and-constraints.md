@@ -1,5 +1,7 @@
 # How to Create DuckDB Custom Types (`ENUM`, `STRUCT`, `UNION`, `ALIAS` / `ARRAY`) and Constraints
 
+*Documentation last reviewed: 4 December 2026, for Alpha 0.4 (in preparation, not yet released). Checked by a program that day: 53 of 107 bold labels and code spans are present in the application's source; most of those not found are SQL syntax shown in the guide and its own headings, which a search of the source cannot confirm. 7 screenshots named by this guide were never committed and are shown as placeholders (finding 93). **Unverified:** the steps were not followed in the application (the demonstration estate was locked), so the menus, dialogs and results the guide describes are not confirmed.*
+
 This guide walks step-by-step through creating, inspecting, and constraining **DuckDB Custom Types** (`CREATE TYPE ... AS ...`) using ScratchRobin's **DuckDB Type Editor (`SR-F-020026`)** and SQL Studio.
 
 ---

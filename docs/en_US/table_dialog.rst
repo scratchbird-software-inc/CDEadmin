@@ -4,6 +4,8 @@
 `Table Dialog`:index:
 *********************
 
+*Documentation last reviewed: 4 December 2026, for Alpha 0.4 (in preparation, not yet released). Checked by a program that day (``tools/doc_labels.py``): 99 of 106 labels and names this page puts in emphasis or literal text are present in the application's source; not found: "Auto FK Index", "Inherited from table(s", "Parition", "Vacuum Table", "Vacuum table", "empno and startdate" and 1 more. A label's presence in the source does not show that the screen is as described; the page was not compared with the running interface. This is inherited pgAdmin reference text, over a year old.*
+
 Use the *Table* dialog to create or modify a table.
 
 The *Table* dialog organizes the development of a table through the following

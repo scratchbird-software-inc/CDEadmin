@@ -4,6 +4,8 @@
 `Managing Database Objects`:index:
 **********************************
 
+*Documentation last reviewed: 4 December 2026, for Alpha 0.4 (in preparation, not yet released). Checked by a program that day (``tools/doc_labels.py``): 2 of 3 labels and names this page puts in emphasis or literal text are present in the application's source. **1 were not found**: "Create Cast". They may be renamed, ordinary emphasis, or features that have changed or gone, so treat this page as **unverified** until someone compares it with the interface.*
+
 pgAdmin 4 provides simple but powerful dialogs that you can use to design and
 create database objects.  Each dialog contains a series of tabs that you use to
 describe the object that will be created by the dialog; the SQL tab displays the

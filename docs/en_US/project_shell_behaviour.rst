@@ -4,6 +4,8 @@
 ScratchRobin Project Framework and Application Shell Behaviour
 ***************************************************************
 
+*Documentation last reviewed: 4 December 2026, for Alpha 0.4 (in preparation, not yet released). Checked by a program that day (``tools/doc_labels.py``): 87 of 174 labels and names this page puts in emphasis or literal text are present in the application's source. **87 were not found**: "0–24px", "1 docked item", "100% of Area 3", "2+ docked items", "Application List", "Area 1 — Top Menu", "Area 2 — Side Menu", "Area 3" and 79 more. They may be renamed, ordinary emphasis, or features that have changed or gone, so treat this page as **unverified** until someone compares it with the interface.*
+
 Owner direction, 2026-11-12. Status: adopted behavioural specification.
 Presentation themes and visual styling variations are layered on top of this
 behavioural contract without altering the rules below.

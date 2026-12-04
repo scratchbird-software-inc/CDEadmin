@@ -4,6 +4,8 @@
 `Collation Dialog`:index:
 *************************
 
+*Documentation last reviewed: 4 December 2026, for Alpha 0.4 (in preparation, not yet released). Checked by a program that day (``tools/doc_labels.py``): 19 of 21 labels and names this page puts in emphasis or literal text are present in the application's source; not found: "fr-BI-x-icu", "locale -a". A label's presence in the source does not show that the screen is as described; the page was not compared with the running interface. This is inherited pgAdmin reference text, over a year old.*
+
 Use the *Collation* dialog to define a collation. A collation is an SQL schema
 object that maps a SQL name to operating system locales. To create a collation,
 you must have a CREATE privilege on the destination schema.

@@ -4,6 +4,8 @@
 `Event Trigger Dialog`:index:
 *****************************
 
+*Documentation last reviewed: 4 December 2026, for Alpha 0.4 (in preparation, not yet released). Checked by a program that day (``tools/doc_labels.py``): 24 of 26 labels and names this page puts in emphasis or literal text are present in the application's source; not found: "Trigger Enabled", "evt_tri_fun". A label's presence in the source does not show that the screen is as described; the page was not compared with the running interface. This is inherited pgAdmin reference text, over a year old.*
+
 Use the *Event Trigger* dialog to define an event trigger. Unlike regular
 triggers, which are attached to a single table and capture only DML events,
 event triggers are global to a particular database and are capable of capturing

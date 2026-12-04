@@ -1,5 +1,7 @@
 # How to Create, Alter, Restart, Comment, and Drop Firebird 5 Generators, Sequences & Identity Columns
 
+*Documentation last reviewed: 4 December 2026, for Alpha 0.4 (in preparation, not yet released). Checked by a program that day: 35 of 70 bold labels and code spans are present in the application's source; most of those not found are SQL syntax shown in the guide and its own headings, which a search of the source cannot confirm. 5 screenshots named by this guide were never committed and are shown as placeholders (finding 93). **Unverified:** the steps were not followed in the application (the demonstration estate was locked), so the menus, dialogs and results the guide describes are not confirmed.*
+
 In Firebird 5.0, SQL-standard **Sequences** (`CREATE SEQUENCE`, `ALTER SEQUENCE`, `NEXT VALUE FOR`) and classic InterBase/FlameRobin **Generators** (`CREATE GENERATOR`, `SET GENERATOR`, `GEN_ID`) are **the exact same catalog object** in `RDB$GENERATORS`: every user sequence/generator is a lock-free, non-transactional signed 64-bit (`BIGINT`) atomic counter.
 
 This guide walks through creating, inspecting, restarting, commenting, granting `USAGE`, and dropping Firebird 5 sequences/generators in ScratchRobin's **Sequence Editor (`SR-F-020032`)**, alongside table-column **`GENERATED {ALWAYS | BY DEFAULT} AS IDENTITY`** identifiers.

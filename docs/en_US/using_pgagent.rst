@@ -5,6 +5,8 @@
 `Using pgAgent`:index:
 **********************
 
+*Documentation last reviewed: 4 December 2026, for Alpha 0.4 (in preparation, not yet released). Checked by a program that day (``tools/doc_labels.py``): 3 of 6 labels and names this page puts in emphasis or literal text are present in the application's source. **3 were not found**: "DO NOT", "Database password", "System/database access". They may be renamed, ordinary emphasis, or features that have changed or gone, so treat this page as **unverified** until someone compares it with the interface. This is inherited pgAdmin reference text, over a year old.*
+
 pgAgent is a scheduling agent that runs and manages jobs; each job consists of
 one or more steps and schedules.  If two or more jobs are scheduled to execute
 concurrently, pgAgent will execute the jobs in parallel (each with its own

@@ -1,6 +1,8 @@
 Native MySQL physical backups and recovery instances
 =====================================================
 
+*Documentation last reviewed: 4 December 2026, for Alpha 0.4 (in preparation, not yet released). Checked by a program that day (``tools/doc_labels.py``): 67 of 91 labels and names this page puts in emphasis or literal text are present in the application's source. **24 were not found**: "--missing-paths root", "@@datadir", "CMP-MY-01", "Disable physical retention schedule", "Each request removes one reviewed item", "Inspect current physical batch step", "Inspect original physical removal", "Inspect scheduled physical occurrence" and 16 more. They may be renamed, ordinary emphasis, or features that have changed or gone, so treat this page as **unverified** until someone compares it with the interface.*
+
 The server **Backup → MySQL physical backups** workspace manages native
 XtraBackup full and incremental backups, preparation of a separate copy, and copy-back into a
 new isolated data directory on the authenticated database host. It uses the

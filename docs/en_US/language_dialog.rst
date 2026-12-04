@@ -4,6 +4,8 @@
 `Language Dialog`:index:
 ************************
 
+*Documentation last reviewed: 4 December 2026, for Alpha 0.4 (in preparation, not yet released). Checked by a program that day (``tools/doc_labels.py``): 19 of 20 labels and names this page puts in emphasis or literal text are present in the application's source; not found: "mylan". A label's presence in the source does not show that the screen is as described; the page was not compared with the running interface. This is inherited pgAdmin reference text, over a year old.*
+
 Use the CREATE LANGUAGE dialog to register a new procedural language.
 
 The *Language* dialog organizes the registration of a procedural language

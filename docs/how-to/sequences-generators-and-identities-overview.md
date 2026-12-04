@@ -1,5 +1,7 @@
 # Core Six Sequences, Generators, and Identity Identifiers Overview
 
+*Documentation last reviewed: 4 December 2026, for Alpha 0.4 (in preparation, not yet released). Checked by a program that day: 68 of 117 bold labels and code spans are present in the application's source; most of those not found are SQL syntax shown in the guide and its own headings, which a search of the source cannot confirm. 2 screenshots named by this guide were never committed and are shown as placeholders (finding 93). **Unverified:** the steps were not followed in the application (the demonstration estate was locked), so the menus, dialogs and results the guide describes are not confirmed.*
+
 ScratchRobin provides dedicated, dialect-verified graphical editors and lifecycle dialogs for standalone **Sequences / Generators** on every Core Six engine that implements catalog sequence objects (**PostgreSQL 18.3**, **Firebird 5.0.4**, **MariaDB 12.2.2**, and **DuckDB 1.5.2**), alongside first-class **Identity / Auto-Increment Identifier** support on **MySQL 9.7.0**, **SQLite 3.53.x**, **PostgreSQL**, and **Firebird**.
 
 > [!IMPORTANT]

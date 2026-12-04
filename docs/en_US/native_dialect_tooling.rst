@@ -1,6 +1,8 @@
 Native language and script tooling contract
 ==========================================
 
+*Documentation last reviewed: 4 December 2026, for Alpha 0.4 (in preparation, not yet released). Checked by a program that day (``tools/doc_labels.py``): 14 of 15 labels and names this page puts in emphasis or literal text are present in the application's source; not found: "SQLITE_IGNORE". A label's presence in the source does not show that the screen is as described; the page was not compared with the running interface.*
+
 Status and scope
 ----------------
 

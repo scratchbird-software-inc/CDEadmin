@@ -1,6 +1,8 @@
 CDEadmin Unified UI Architecture and Canonical Form Specifications
 ==================================================================
 
+*Documentation last reviewed: 4 December 2026, for Alpha 0.4 (in preparation, not yet released). Checked by a program that day (``tools/doc_labels.py``): 665 of 769 labels and names this page puts in emphasis or literal text are present in the application's source; not found: ""principals": []", ".ui.js", ".ui.spec.js", "A support reference", "ColumnGrid", "ConstraintTabs" and 98 more. A label's presence in the source does not show that the screen is as described; the page was not compared with the running interface.*
+
 Owner direction 2026-10-25. Status: adopted. Authoritative source: this file; a live copy exists in Claude Docs.
 
 Purpose

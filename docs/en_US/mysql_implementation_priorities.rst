@@ -1,6 +1,8 @@
 MySQL implementation priorities and MariaDB handoff
 ===================================================
 
+*Documentation last reviewed: 4 December 2026, for Alpha 0.4 (in preparation, not yet released). Checked that day: the commit this page names (``0c14f90a2``) exists. The ``CMP-MY-`` identifiers are this page's own item numbers, not names in the code; whether each of the eleven items is implemented was not checked.*
+
 Accepted by the owner: 2026-10-22.
 Comparison baseline: source ``0c14f90a21c80c32074c574e7914e56dc487661d``;
 MySQL 9.7.0 and Connector/Python 26.7.0.

@@ -1,5 +1,7 @@
 # BI questions and dashboards: QA review (web interface)
 
+*Documentation last reviewed: 4 December 2026, for Alpha 0.4 (in preparation, not yet released). A dated QA log (started 1 December 2026, against the web interface of the first-pass BI), not a description of current behaviour; its own note says its open defects were folded into the Analytics module specification (`docs/ANALYTICS_MODULE.md` section 16). The steps and results were not repeated. The demonstration sign-in details it quotes are the seeded test account of the local demonstration estate.*
+
 Status: in progress. Started 2026-12-01 against the web interface only; Electron follows once the web
 interface works. PostgreSQL Licence.
 

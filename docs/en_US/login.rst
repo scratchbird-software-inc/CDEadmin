@@ -4,6 +4,8 @@
 `Login Page`:index:
 *********************
 
+*Documentation last reviewed: 4 December 2026, for Alpha 0.4 (in preparation, not yet released). Checked by a program that day (``tools/doc_labels.py``): 10 of 16 labels and names this page puts in emphasis or literal text are present in the application's source. **6 were not found**: "Command+Option+C", "Ctrl+Alt+C", "Email Address/Username", "QA mode - show visual element IDs on hover", "limit_req", "ppolicy". They may be renamed, ordinary emphasis, or features that have changed or gone, so treat this page as **unverified** until someone compares it with the interface.*
+
 Use the *Login* page to log in to ScratchRobin CDE Administration Console:
 
 .. image:: images/login.png

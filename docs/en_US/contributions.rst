@@ -4,6 +4,8 @@
 `CDEadmin Project Contributions`:index:
 **************************************
 
+*Documentation last reviewed: 4 December 2026, for Alpha 0.4 (in preparation, not yet released). Inherited pgAdmin contributor text. It has no labels or names a program can check. **Unverified**.*
+
 CDEadmin is an open-source project. Its public repository, issue tracker,
 mailing list and security-reporting address have not yet been assigned. Until
 those project-owned channels exist, contributions are coordinated in the

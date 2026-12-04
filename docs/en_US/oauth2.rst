@@ -4,6 +4,8 @@
 `Enabling OAUTH2 and OIDC Authentication`:index:
 *******************************************************
 
+*Documentation last reviewed: 4 December 2026, for Alpha 0.4 (in preparation, not yet released). Checked by a program that day (``tools/doc_labels.py``): 28 of 53 labels and names this page puts in emphasis or literal text are present in the application's source. **25 were not found**: "//<pgAdmin Server URL", "AZURE_FEDERATED_TOKEN_FILE", "App registration", "Certificates & secrets", "Confidential clients", "Federated credential", "For OAuth2 providers", "For OIDC providers" and 17 more. They may be renamed, ordinary emphasis, or features that have changed or gone, so treat this page as **unverified** until someone compares it with the interface.*
+
 
 To enable OAUTH2 or OpenID Connect (OIDC) authentication for pgAdmin, you must
 configure the OAUTH2 settings in the *config_local.py* or *config_system.py*

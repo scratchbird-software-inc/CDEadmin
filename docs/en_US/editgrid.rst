@@ -5,6 +5,8 @@
 `View/Edit Data`:index:
 ***********************
 
+*Documentation last reviewed: 4 December 2026, for Alpha 0.4 (in preparation, not yet released). Checked by a program that day (``tools/doc_labels.py``): 20 of 40 labels and names this page puts in emphasis or literal text are present in the application's source. **20 were not found**: "Code Mode", "Collapse All", "Compact Json", "Data size", "Editor Toolbar", "Expand All", "Filtered Rows", "First 100 Rows" and 12 more. They may be renamed, ordinary emphasis, or features that have changed or gone, so treat this page as **unverified** until someone compares it with the interface.*
+
 To view or modify data, right click on a table or view name in the
 *Object Explorer*. When the context menu opens, use the *View/Edit Data* menu
 to specify the number of rows you would like to display in the editor panel.

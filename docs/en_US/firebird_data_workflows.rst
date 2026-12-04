@@ -1,6 +1,8 @@
 Firebird data workflows
 ***********************
 
+*Documentation last reviewed: 4 December 2026, for Alpha 0.4 (in preparation, not yet released). Checked by a program that day (``tools/doc_labels.py``): 5 of 5 labels and names this page puts in emphasis or literal text are present in the application's source. A label's presence in the source does not show that the screen is as described; the page was not compared with the running interface.*
+
 This section covers FB-COMP-03, 07, 08 and 12 for native Firebird network and
 embedded attachments. Form validation remains assigned to the human team.
 Native permissions, preparation, constraints and transaction outcomes remain

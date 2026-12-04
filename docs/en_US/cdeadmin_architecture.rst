@@ -4,6 +4,8 @@
 ScratchRobin CDE Admin architecture
 *************************************
 
+*Documentation last reviewed: 4 December 2026, for Alpha 0.4 (in preparation, not yet released). Checked by a program that day (``tools/doc_labels.py``): 29 of 37 labels and names this page puts in emphasis or literal text are present in the application's source. **8 were not found**: "%(name)s", "complete: true", "connect as another user", "encoding: base64", "encoding: decimal", "encoding: integer", "isc_info_att_charset", "{"array_upload": "reference"}". They may be renamed, ordinary emphasis, or features that have changed or gone, so treat this page as **unverified** until someone compares it with the interface.*
+
 ScratchRobin CDE Admin is a provider-driven administration platform. Shared
 code owns presentation, security boundaries, persistence, orchestration and
 audit behavior. A provider owns the exact semantics of an engine. Common code

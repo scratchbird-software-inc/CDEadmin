@@ -1,6 +1,8 @@
 MySQL engine functional completion
 ==================================
 
+*Documentation last reviewed: 4 December 2026, for Alpha 0.4 (in preparation, not yet released). Checked by a program that day (``tools/doc_labels.py``): 131 of 176 labels and names this page puts in emphasis or literal text are present in the application's source. **45 were not found**: "--desktop-only --browser-binary ... --driver-binary", "CATALOG_MUTATE", "CDEADMIN_GENERATED_PASSWORD_TTL", "CDEADMIN_MYSQL_SANDBOX_ENABLED = True", "CDEADMIN_MYSQL_VARIABLE_FIXTURE", "CMP-MY-01", "CMP-MY-02", "CMP-MY-03" and 37 more. They may be renamed, ordinary emphasis, or features that have changed or gone, so treat this page as **unverified** until someone compares it with the interface.*
+
 Product-wide catalog, editor and complete native management acceptance is
 defined in :doc:`six_engine_completion`. The scoped receipts below do not close
 the open requirements recorded there.

@@ -4,6 +4,8 @@
 `Primary key Dialog`:index:
 ***************************
 
+*Documentation last reviewed: 4 December 2026, for Alpha 0.4 (in preparation, not yet released). Checked by a program that day (``tools/doc_labels.py``): 14 of 17 labels and names this page puts in emphasis or literal text are present in the application's source; not found: "empno", "jobhist", "jobhist_pk". A label's presence in the source does not show that the screen is as described; the page was not compared with the running interface. This is inherited pgAdmin reference text, over a year old.*
+
 Use the *Primary key* dialog to create or modify a primary key constraint. A
 primary key constraint indicates that a column, or group of columns, uniquely
 identifies rows in a table. This requires that the values in the selected

@@ -4,6 +4,8 @@
 `Exclusion Constraint Dialog`:index:
 ************************************
 
+*Documentation last reviewed: 4 December 2026, for Alpha 0.4 (in preparation, not yet released). Checked by a program that day (``tools/doc_labels.py``): 24 of 26 labels and names this page puts in emphasis or literal text are present in the application's source; not found: "Is expression ?", "ex_dept_no". A label's presence in the source does not show that the screen is as described; the page was not compared with the running interface. This is inherited pgAdmin reference text, over a year old.*
+
 Use the *Exclusion constraint* dialog to define or modify the behavior of an
 exclusion constraint. An exclusion constraint guarantees that if any two rows
 are compared on the specified column or expression (using the specified

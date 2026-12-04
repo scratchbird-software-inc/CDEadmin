@@ -1,6 +1,8 @@
 PostgreSQL functional completion
 *******************************
 
+*Documentation last reviewed: 4 December 2026, for Alpha 0.4 (in preparation, not yet released). Checked by a program that day (``tools/doc_labels.py``): 69 of 78 labels and names this page puts in emphasis or literal text are present in the application's source; not found: "ALTER TABLE ONLY ... ADD COLUMN", "ALTER TABLE ONLY ... ENABLE [REPLICA|ALWAYS] TRIGGER|RULE", "catalog_row.relname", "drop: true", "native.add_columns", "native.children.pg_attribute" and 3 more. A label's presence in the source does not show that the screen is as described; the page was not compared with the running interface.*
+
 Scope and layout direction
 ==========================
 

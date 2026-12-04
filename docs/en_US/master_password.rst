@@ -4,6 +4,8 @@
 `Master Password`:index:
 ************************
 
+*Documentation last reviewed: 4 December 2026, for Alpha 0.4 (in preparation, not yet released). Checked by a program that day (``tools/doc_labels.py``): 2 of 4 labels and names this page puts in emphasis or literal text are present in the application's source. **2 were not found**: "secure by default", "strongly". They may be renamed, ordinary emphasis, or features that have changed or gone, so treat this page as **unverified** until someone compares it with the interface. This is inherited pgAdmin reference text, over a year old.*
+
 .. note:: pgAdmin 4 uses the operating system password store by default to store the saved server passwords in desktop mode from version 7.2 onwards and Master password will not be required.
           If the operating system password store is not available then pgAdmin 4 will continue to use a master password as per the configuration settings.
 

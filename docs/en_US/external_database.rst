@@ -4,6 +4,8 @@
 `External database for pgAdmin user settings`:index:
 ****************************************************
 
+*Documentation last reviewed: 4 December 2026, for Alpha 0.4 (in preparation, not yet released). Inherited pgAdmin text. It has no labels or names a program can check. **Unverified**.*
+
 The user settings used by pgAdmin are stored in a SQLite database. In this
 database, many settings are stored, such as preferences, user accounts,
 auto-discovered servers, and many more.

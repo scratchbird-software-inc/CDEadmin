@@ -1,5 +1,7 @@
 # ScratchRobin How-To Guides & Feature Manuals
 
+*Documentation last reviewed: 4 December 2026, for Alpha 0.4 (in preparation, not yet released). Checked by a program (`tools/doc_labels.py`-style scan, run that day): 30 of 31 names are present in the source; the one not found is an engine version string (`Firebird 5.0.4`), which is a pin, not a label. The guide links it lists resolve (`tools/doc_check.py`).*
+
 Practical step-by-step manuals with live screenshots for ScratchRobin's multi-engine database design, query authoring, custom datatypes/domains, and administration workflows.
 
 ---

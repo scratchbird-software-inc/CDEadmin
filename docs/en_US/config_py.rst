@@ -4,6 +4,8 @@
 `The config.py File`:index:
 ***************************
 
+*Documentation last reviewed: 4 December 2026, for Alpha 0.4 (in preparation, not yet released). Checked by a program that day (``tools/doc_labels.py``): 4 of 6 labels and names this page puts in emphasis or literal text are present in the application's source. **2 were not found**: "File Location", "config_system.py". They may be renamed, ordinary emphasis, or features that have changed or gone, so treat this page as **unverified** until someone compares it with the interface. This is inherited pgAdmin reference text, over a year old.*
+
 There are multiple configuration files that are read at startup by pgAdmin. These
 files are used for configuration options that:
 

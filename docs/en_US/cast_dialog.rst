@@ -4,6 +4,8 @@
 `Cast Dialog`:index:
 ********************
 
+*Documentation last reviewed: 4 December 2026, for Alpha 0.4 (in preparation, not yet released). Checked by a program that day (``tools/doc_labels.py``): 14 of 14 labels and names this page puts in emphasis or literal text are present in the application's source. A label's presence in the source does not show that the screen is as described; the page was not compared with the running interface. This is inherited pgAdmin reference text, over a year old.*
+
 Use the *Cast* dialog to define a cast. A cast specifies how to convert a value
 from one data type to another.
 

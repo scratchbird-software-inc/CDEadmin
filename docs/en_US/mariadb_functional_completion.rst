@@ -1,6 +1,8 @@
 MariaDB engine functional completion
 ====================================
 
+*Documentation last reviewed: 4 December 2026, for Alpha 0.4 (in preparation, not yet released). Checked by a program that day (``tools/doc_labels.py``): 10 of 11 labels and names this page puts in emphasis or literal text are present in the application's source; not found: "native.mariadb_change". A label's presence in the source does not show that the screen is as described; the page was not compared with the running interface.*
+
 Product-wide catalog, editor and complete native management acceptance is
 defined in :doc:`six_engine_completion`. The scoped receipts below do not close
 the open requirements recorded there.

@@ -4,6 +4,8 @@
 `Toolbar`:index:
 ****************
 
+*Documentation last reviewed: 4 December 2026, for Alpha 0.4 (in preparation, not yet released). Checked by a program that day (``tools/doc_labels.py``): 3 of 5 labels and names this page puts in emphasis or literal text are present in the application's source. **2 were not found**: "Filtered Rows", "View Data". They may be renamed, ordinary emphasis, or features that have changed or gone, so treat this page as **unverified** until someone compares it with the interface.*
+
 The pgAdmin toolbar provides shortcut buttons for frequently used features like
 the Query Tool, View/Edit Data, Search Object and the PSQL Tool. This
 toolbar is visible on the Object explorer panel. Buttons get enabled/disabled based on

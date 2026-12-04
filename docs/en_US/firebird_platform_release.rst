@@ -1,6 +1,8 @@
 Firebird platform and release evidence
 ======================================
 
+*Documentation last reviewed: 4 December 2026, for Alpha 0.4 (in preparation, not yet released). Checked by a program that day (``tools/doc_labels.py``): 14 of 15 labels and names this page puts in emphasis or literal text are present in the application's source; not found: "--linux-receipt /evidence/linux/platform.json". A label's presence in the source does not show that the screen is as described; the page was not compared with the running interface.*
+
 Native qualification is bound to the delivered source and the actual operating
 system. Linux observations are never relabeled as Windows or macOS evidence.
 This workflow qualifies Firebird 5.0.4 with CPython 3.14 and firebird-driver

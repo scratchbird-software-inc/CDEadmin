@@ -1,5 +1,7 @@
 # How to Create, Alter, Comment, and Drop DuckDB 1.5.2 Sequences & Default Identifiers
 
+*Documentation last reviewed: 4 December 2026, for Alpha 0.4 (in preparation, not yet released). Checked by a program that day: 42 of 77 bold labels and code spans are present in the application's source; most of those not found are SQL syntax shown in the guide and its own headings, which a search of the source cannot confirm. 4 screenshots named by this guide were never committed and are shown as placeholders (finding 93). **Unverified:** the steps were not followed in the application (the demonstration estate was locked), so the menus, dialogs and results the guide describes are not confirmed.*
+
 DuckDB 1.5.2 provides schema-scoped 64-bit signed **Sequences** (`CREATE [OR REPLACE] [TEMPORARY] SEQUENCE [IF NOT EXISTS]`) with `nextval()` / `currval()` functions and `COMMENT ON SEQUENCE` metadata inspected via `duckdb_sequences()`.
 
 This guide walks through creating, inspecting, commenting, replacing, and dropping DuckDB sequences using ScratchRobin's **Sequence Editor (`SR-F-020023`)**, and binding sequences to table columns via `DEFAULT nextval(...)`.

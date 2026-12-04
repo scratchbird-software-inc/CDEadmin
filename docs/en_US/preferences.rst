@@ -5,6 +5,8 @@
 `Preferences`:index:
 ***************************
 
+*Documentation last reviewed: 4 December 2026, for Alpha 0.4 (in preparation, not yet released). Checked by a program that day (``tools/doc_labels.py``): 168 of 194 labels and names this page puts in emphasis or literal text are present in the application's source; not found: "Anthropic Settings", "Automatically open downloaded files?", "Cardinality Notation", "Debugger tab title placeholder", "Docker Model Runner Settings", "ERD Tool" and 20 more. A label's presence in the source does not show that the screen is as described; the page was not compared with the running interface.*
+
 Use options in the *Preferences* tab to customize the behavior of the client.
 To open the *Preferences* tab, select *Preferences* from the *File* menu or
 click on the *Settings* button at the bottom left corner in case of Workspace

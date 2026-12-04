@@ -1,6 +1,8 @@
 Firebird standard dashboards: metric and presentation proposal
 *************************************************************
 
+*Documentation last reviewed: 4 December 2026, for Alpha 0.4 (in preparation, not yet released). Checked by a program that day (``tools/doc_labels.py``): 4 of 7 labels and names this page puts in emphasis or literal text are present in the application's source. **3 were not found**: "CDEADMIN_MONITORING_PROCESS_MODE = 'single'", "Edit dashboard draft", "firebird-observations-v1". They may be renamed, ordinary emphasis, or features that have changed or gone, so treat this page as **unverified** until someone compares it with the interface.*
+
 Scope and evidence
 ==================
 

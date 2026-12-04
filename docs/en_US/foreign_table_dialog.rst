@@ -4,6 +4,8 @@
 `Foreign Table Dialog`:index:
 *****************************
 
+*Documentation last reviewed: 4 December 2026, for Alpha 0.4 (in preparation, not yet released). Checked by a program that day (``tools/doc_labels.py``): 29 of 31 labels and names this page puts in emphasis or literal text are present in the application's source; not found: "col must be positive", "weblogs". A label's presence in the source does not show that the screen is as described; the page was not compared with the running interface. This is inherited pgAdmin reference text, over a year old.*
+
 Use the *Foreign Table* dialog to define a foreign table in the current
 database. Foreign tables define the structure of an external data source that
 resides on a foreign server.

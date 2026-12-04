@@ -4,6 +4,8 @@
 Provider server and database forms
 ***********************************
 
+*Documentation last reviewed: 4 December 2026, for Alpha 0.4 (in preparation, not yet released). **Out of date.** This inherited page describes the legacy server registration dialog, which was retired for every engine on 12 November 2026 (:doc:`ui_server_editor_retirement`): registration now uses the descriptor-driven Server form. It has no labels a program can check, and what it says about the old dialog was not compared with the new form.*
+
 CDEadmin does not use one shared server or database form for every engine.
 Shared controls provide accessible layout and secret handling; the selected
 provider owns form identity, fields, defaults, validation, preview and

@@ -1,6 +1,8 @@
 Descriptor and family gate failure repair
 =========================================
 
+*Documentation last reviewed: 4 December 2026, for Alpha 0.4 (in preparation, not yet released). A dated engineering record of descriptor-gate repairs (14 November 2026), not a description of current behaviour. It has no labels a program can check; the paths it names resolve (``tools/doc_check.py``).*
+
 Missing stable references
 -------------------------
 

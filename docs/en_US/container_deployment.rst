@@ -4,6 +4,8 @@
 `Container Deployment`:index:
 *****************************
 
+*Documentation last reviewed: 4 December 2026, for Alpha 0.4 (in preparation, not yet released). Checked that day: 13 of the 15 ``PGADMIN_`` environment variable names the page uses exist in the repository (the container entry point ``pkg/docker/entrypoint.sh`` and the Helm chart read them); the other two are examples of the ``PGADMIN_CONFIG_`` prefix. The ``Default:`` lines are the page's own text. The container image was not built or run, and the page describes pgAdmin 4's container image.*
+
 pgAdmin can be deployed in a container using the image at:
 
     https://hub.docker.com/r/dpage/pgadmin4/

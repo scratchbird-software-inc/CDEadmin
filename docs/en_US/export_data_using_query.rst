@@ -4,6 +4,8 @@
 `Export Data Using Query Dialog`:index:
 ***************************************
 
+*Documentation last reviewed: 4 December 2026, for Alpha 0.4 (in preparation, not yet released). Checked by a program that day (``tools/doc_labels.py``): 19 of 21 labels and names this page puts in emphasis or literal text are present in the application's source; not found: "Server Mode", "View Processes". A label's presence in the source does not show that the screen is as described; the page was not compared with the running interface. This is inherited pgAdmin reference text, over a year old.*
+
 Use the *Export Data Using Query* dialog to copy data to a file.
 
 The *Export Data Using Query* dialog organizes the export of data through the

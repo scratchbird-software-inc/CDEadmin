@@ -4,6 +4,8 @@
 `Sequence Dialog`:index:
 ************************
 
+*Documentation last reviewed: 4 December 2026, for Alpha 0.4 (in preparation, not yet released). Checked by a program that day (``tools/doc_labels.py``): 27 of 28 labels and names this page puts in emphasis or literal text are present in the application's source; not found: "This field is only available in the edit mode". A label's presence in the source does not show that the screen is as described; the page was not compared with the running interface. This is inherited pgAdmin reference text, over a year old.*
+
 Use the *Sequence* dialog to create a sequence.  A sequence generates unique
 values in a sequential order (not necessarily contiguous).
 

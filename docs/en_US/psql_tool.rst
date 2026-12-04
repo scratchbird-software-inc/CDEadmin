@@ -4,6 +4,8 @@
 `PSQL Tool`:index:
 ******************
 
+*Documentation last reviewed: 4 December 2026, for Alpha 0.4 (in preparation, not yet released). Checked by a program that day (``tools/doc_labels.py``): 7 of 8 labels and names this page puts in emphasis or literal text are present in the application's source; not found: "Existing Server". A label's presence in the source does not show that the screen is as described; the page was not compared with the running interface. This is inherited pgAdmin reference text, over a year old.*
+
 The PSQL tool allows users to connect to PostgreSQL or EDB Advanced server using
 the psql command line interface through their browser.
 

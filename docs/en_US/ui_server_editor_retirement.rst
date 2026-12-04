@@ -3,6 +3,8 @@
 Server editor: legacy registration retirement
 =============================================
 
+*Documentation last reviewed: 4 December 2026, for Alpha 0.4 (in preparation, not yet released). Checked by a program that day (``tools/doc_labels.py``): 42 of 49 labels and names this page puts in emphasis or literal text are present in the application's source; not found: "GET /browser/server/obj/<gid", "UNVERIFIED IN A BROWSER", "cde_route_", "forms.server.status == 'complete'", "node.js show_obj_properties", "tree:update" and 1 more. A label's presence in the source does not show that the screen is as described; the page was not compared with the running interface.*
+
 Decision (owner, 2026-10-28): retire the legacy registration dialog for MariaDB,
 Firebird, DuckDB and SQLite **without a prior real-browser test**, accepting the
 risk, with the old paths commented out and fully documented so that a person or a

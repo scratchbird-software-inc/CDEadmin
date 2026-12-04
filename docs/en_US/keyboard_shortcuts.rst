@@ -2,6 +2,8 @@
 `Keyboard Shortcuts`:index:
 ***************************
 
+*Documentation last reviewed: 4 December 2026, for Alpha 0.4 (in preparation, not yet released). Inherited pgAdmin text. The shortcut component exists (``static/js/components/KeyboardShortcuts.jsx``); the page has no labels a program can check, and the key bindings it lists were not compared with the application. **Unverified**.*
+
 Keyboard shortcuts are provided in pgAdmin to allow easy access to specific
 functions. Alternate shortcuts can be configured through File > Preferences if
 desired.

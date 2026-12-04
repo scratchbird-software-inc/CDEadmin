@@ -1,5 +1,7 @@
 # Core Six Custom Datatypes, Domains, and Constraint Variations Overview
 
+*Documentation last reviewed: 4 December 2026, for Alpha 0.4 (in preparation, not yet released). Checked by a program that day: 58 of 103 bold labels and code spans are present in the application's source; most of those not found are SQL syntax shown in the guide and its own headings, which a search of the source cannot confirm. **Unverified:** the steps were not followed in the application (the demonstration estate was locked), so the menus, dialogs and results the guide describes are not confirmed.*
+
 ScratchRobin surfaces custom datatypes and reusable SQL domains natively per database engine — exposing full enterprise editors where the engine provides schema- or database-level custom types, and intentionally omitting stub menus on engines that enforce types strictly at the column/table level.
 
 ---

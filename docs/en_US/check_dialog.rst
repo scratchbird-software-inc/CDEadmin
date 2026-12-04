@@ -4,6 +4,8 @@
 `Check Dialog`:index:
 *********************
 
+*Documentation last reviewed: 4 December 2026, for Alpha 0.4 (in preparation, not yet released). Checked by a program that day (``tools/doc_labels.py``): 10 of 13 labels and names this page puts in emphasis or literal text are present in the application's source. **3 were not found**: "jobhist", "jobhist_date_chk", "startdate". They may be renamed, ordinary emphasis, or features that have changed or gone, so treat this page as **unverified** until someone compares it with the interface. This is inherited pgAdmin reference text, over a year old.*
+
 Use the *Check* dialog to define or modify a check constraint. A check
 constraint specifies an expression that produces a Boolean result that new or
 updated rows must satisfy for an insert or update operation to succeed.

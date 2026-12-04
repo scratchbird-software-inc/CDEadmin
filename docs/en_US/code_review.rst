@@ -4,6 +4,8 @@
 `Code Review Notes`:index:
 **************************
 
+*Documentation last reviewed: 4 December 2026, for Alpha 0.4 (in preparation, not yet released). Inherited pgAdmin contributor text. It has no labels or names a program can check. **Unverified**.*
+
 This document lists a number of standard items that will be checked during the
 review process for any changes submitted for inclusion in pgAdmin.
 

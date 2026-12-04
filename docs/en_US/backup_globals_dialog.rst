@@ -4,6 +4,8 @@
 `Backup Globals Dialog`:index:
 ******************************
 
+*Documentation last reviewed: 4 December 2026, for Alpha 0.4 (in preparation, not yet released). Checked by a program that day (``tools/doc_labels.py``): 11 of 11 labels and names this page puts in emphasis or literal text are present in the application's source. A label's presence in the source does not show that the screen is as described; the page was not compared with the running interface. This is inherited pgAdmin reference text, over a year old.*
+
 Use the *Backup Globals* dialog to create a plain-text script that recreates all
 of the database objects within a cluster, and the global objects that are shared
 by those databases. Global objects include tablespaces, roles, and object

@@ -4,6 +4,8 @@
 `Schema Diff`:index:
 ********************
 
+*Documentation last reviewed: 4 December 2026, for Alpha 0.4 (in preparation, not yet released). Checked by a program that day (``tools/doc_labels.py``): 12 of 14 labels and names this page puts in emphasis or literal text are present in the application's source; not found: "Ignore whitespaces", "Query Editor". A label's presence in the source does not show that the screen is as described; the page was not compared with the running interface. This is inherited pgAdmin reference text, over a year old.*
+
 **Schema Diff** is a feature that allows you to compare objects between
 two databases or two schemas. Use the *Tools* menu to access Schema Diff.
 

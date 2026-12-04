@@ -1,6 +1,8 @@
 Six-engine audit implementation: backend contract changes
 =======================================================
 
+*Documentation last reviewed: 4 December 2026, for Alpha 0.4 (in preparation, not yet released). Checked by a program that day (``tools/doc_labels.py``): 1169 of 1391 labels and names this page puts in emphasis or literal text are present in the application's source; not found: "183 / 183 complete declarative UI descriptor forms", "26 passed, 0 skipped", "3.77 MB", "409 PROVIDER_OPERATION_REJECTED", "ALTER DATABASE ENCRYPT WITH <plugin", "ALTER DATABASE old SET ALIAS TO new" and 216 more. A label's presence in the source does not show that the screen is as described; the page was not compared with the running interface.*
+
 This is an implementation overlay for the completed PostgreSQL, MySQL,
 MariaDB, Firebird network/embedded, SQLite and DuckDB audits. It does not
 replace their findings or establish six-engine completion. The final audit

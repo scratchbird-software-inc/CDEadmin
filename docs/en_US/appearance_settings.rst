@@ -4,7 +4,7 @@
 Appearance and accessibility
 ********************************
 
-*Documentation last reviewed: 4 December 2026, for Alpha 0.4 (in preparation, not yet released). Checked against the code that day: the menu labels (*Appearance and Accessibility…*, *Customize Tabbed Bar…*), the ``Ctrl+Shift+0`` safe-mode shortcut and the ``Ctrl+F1`` tabbed-bar collapse, the limit of 40 presets, the eleven ``accessibility_color_*`` settings, the preset preference name and the export file name exist as described. The dialog, the preview and the sections were not opened in the interface.*
+*Documentation last reviewed: 4 December 2026, for Alpha 0.4 (in preparation, not yet released). Checked against the code that day: the menu labels (*Appearance and Accessibility…*, *Customize Tabbed Bar…*), the ``Ctrl+Shift+0`` safe-mode shortcut and the ``Ctrl+F1`` tabbed-bar collapse, the limit of 40 presets, the eleven ``accessibility_color_*`` settings, the preset preference name and the export file name exist as described. **Not found:** the four preset buttons the Presets section names (*Save current settings as…*, *Use preset*, *Export presets…*, *Import presets…*) were not found as labels anywhere in the source (``tools/doc_labels.py``), so the dialog may word them differently. The dialog, the preview and the sections were not opened in the interface.*
 
 *View > Appearance and Accessibility…* sets the fonts, colours and area sizes
 of the interface and keeps them as named presets. It replaces the

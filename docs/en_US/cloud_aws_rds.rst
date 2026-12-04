@@ -4,6 +4,8 @@
 `Amazon RDS Cloud Deployment`:index:
 ******************************************
 
+*Documentation last reviewed: 4 December 2026, for Alpha 0.4 (in preparation, not yet released). Checked by a program that day (``tools/doc_labels.py``): 18 of 18 labels and names this page puts in emphasis or literal text are present in the application's source. A label's presence in the source does not show that the screen is as described; the page was not compared with the running interface. This is inherited pgAdmin reference text, over a year old.*
+
 To deploy a PostgreSQL server on the Amazon cloud, follow the below steps.
 
 .. image:: images/cloud_provider_for_postgresql.png

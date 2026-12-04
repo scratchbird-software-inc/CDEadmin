@@ -4,6 +4,8 @@
 `FTS Dictionary Dialog`:index:
 ******************************
 
+*Documentation last reviewed: 4 December 2026, for Alpha 0.4 (in preparation, not yet released). Checked by a program that day (``tools/doc_labels.py``): 15 of 19 labels and names this page puts in emphasis or literal text are present in the application's source. **4 were not found**: "ispell", "more_stopwords", "snowball", "thesaurus". They may be renamed, ordinary emphasis, or features that have changed or gone, so treat this page as **unverified** until someone compares it with the interface. This is inherited pgAdmin reference text, over a year old.*
+
 Use the *FTS Dictionary* dialog to create a full text search dictionary. You
 can use a predefined templates or create a new dictionary with custom
 parameters.

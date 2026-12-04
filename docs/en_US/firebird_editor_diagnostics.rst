@@ -1,6 +1,8 @@
 Firebird editor and diagnostics
 *******************************
 
+*Documentation last reviewed: 4 December 2026, for Alpha 0.4 (in preparation, not yet released). Checked by a program that day (``tools/doc_labels.py``): 4 of 4 labels and names this page puts in emphasis or literal text are present in the application's source. A label's presence in the source does not show that the screen is as described; the page was not compared with the running interface.*
+
 This section covers FB-COMP-01, 02, 04, 05, 06 and 10 for native Firebird
 network and embedded attachments. Form validation remains assigned to the
 human team. Native preparation, permissions and transaction outcomes remain

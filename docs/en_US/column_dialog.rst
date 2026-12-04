@@ -4,6 +4,8 @@
 `Column Dialog`:index:
 **********************
 
+*Documentation last reviewed: 4 December 2026, for Alpha 0.4 (in preparation, not yet released). Checked by a program that day (``tools/doc_labels.py``): 33 of 34 labels and names this page puts in emphasis or literal text are present in the application's source; not found: "jobhist". A label's presence in the source does not show that the screen is as described; the page was not compared with the running interface. This is inherited pgAdmin reference text, over a year old.*
+
 Use the *Column* dialog to add a column to an existing table or modify a column
 definition.
 

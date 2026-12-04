@@ -4,6 +4,8 @@
 `Enabling LDAP Authentication`:index:
 **************************************************
 
+*Documentation last reviewed: 4 December 2026, for Alpha 0.4 (in preparation, not yet released). Checked by a program that day (``tools/doc_labels.py``): 14 of 24 labels and names this page puts in emphasis or literal text are present in the application's source. **10 were not found**: "Anonymous bind", "Bind as pgAdmin user", "Dedicated user bind", "Email Address / Username", "The directory", "The reverse proxy or WAF in front of pgAdmin", "config_system.py", "limit_req" and 2 more. They may be renamed, ordinary emphasis, or features that have changed or gone, so treat this page as **unverified** until someone compares it with the interface.*
+
 To enable LDAP authentication for pgAdmin, you must configure the LDAP
 settings in the *config_local.py* or *config_system.py* file (see the
 :ref:`config.py <config_py>` documentation) on the system where pgAdmin is

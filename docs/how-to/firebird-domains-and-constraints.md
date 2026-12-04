@@ -1,5 +1,7 @@
 # How to Create Firebird 5 Domains and All Constraint Variations
 
+*Documentation last reviewed: 4 December 2026, for Alpha 0.4 (in preparation, not yet released). Checked by a program that day: 64 of 141 bold labels and code spans are present in the application's source; most of those not found are SQL syntax shown in the guide and its own headings, which a search of the source cannot confirm. 2 screenshots named by this guide were never committed and are shown as placeholders (finding 93). **Unverified:** the steps were not followed in the application (the demonstration estate was locked), so the menus, dialogs and results the guide describes are not confirmed.*
+
 This guide walks step-by-step through creating, constraining, previewing, applying, and modifying Firebird 5 **Domains** (`CREATE DOMAIN` / `ALTER DOMAIN`) using ScratchRobin's **Firebird Domain Editor (`SR-F-020036`)**.
 
 In Firebird 5, Domains are first-class database-level reusable types (`RDB$FIELDS`) capable of encapsulating scalar data types, extended precision (`INT128`, `DECFLOAT(16|34)`, `NUMERIC(38,s)`), character sets, collations, multi-dimensional array bounds, `BLOB` subtypes/segment sizes, defaults, `NOT NULL`, and `VALUE`-based `CHECK` predicates — referenced across table columns, stored procedure parameters, function return types, and PSQL local variables (`TYPE OF D_EMAIL_CI`).

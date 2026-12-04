@@ -1,5 +1,7 @@
 # How to Build CTE, Recursive CTE, and Window Queries Using the Visual Builders
 
+*Documentation last reviewed: 4 December 2026, for Alpha 0.4 (in preparation, not yet released). Checked by a program that day: 61 of 151 bold labels and code spans are present in the application's source; most of those not found are SQL syntax shown in the guide and its own headings, which a search of the source cannot confirm. **Unverified:** the steps were not followed in the application (the demonstration estate was locked), so the menus, dialogs and results the guide describes are not confirmed.*
+
 This guide walks step-by-step through authoring staged Common Table Expressions (`WITH` and `WITH RECURSIVE`) and SQL Window Analytics (`OVER (...)`, `PARTITION BY`, `ORDER BY`, `ROWS` / `RANGE` / `GROUPS` frames, and reusable `WINDOW` clauses) in ScratchRobin's Visual Query Builders.
 
 ---

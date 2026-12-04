@@ -1,6 +1,8 @@
 SQLite engine functional completion
 ===================================
 
+*Documentation last reviewed: 4 December 2026, for Alpha 0.4 (in preparation, not yet released). Checked by a program that day (``tools/doc_labels.py``): 23 of 26 labels and names this page puts in emphasis or literal text are present in the application's source; not found: "carray(:items", "encoding: carray", "sqlite3_carray_bind_v2". A label's presence in the source does not show that the screen is as described; the page was not compared with the running interface.*
+
 The native target is SQLite 3.53.0 through the application's Python SQLite
 binding. This contract supplements ``sqlite_driver_development.rst``, the
 shared SQL editor, compact forms, navigation and DDN roundtrip contracts.
