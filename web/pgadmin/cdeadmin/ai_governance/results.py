@@ -16,6 +16,7 @@ the owner (or an administrator holding ai.admin) can use a handle.
 
 from __future__ import annotations
 
+import decimal
 import itertools
 import json
 import threading
@@ -29,6 +30,31 @@ OPERATIONS = ('slice', 'statistics', 'summary')
 CLASSIFICATIONS = ('PUBLIC', 'INTERNAL', 'CONFIDENTIAL', 'RESTRICTED', 'REGULATED', 'SECRET_REFERENCE_ONLY')
 SLICE_BYTES = 1048576
 MAX_SLICE = 1000
+
+
+def _number(value: Any):
+    """What a value is as a number, or None. Statistics expects numbers: a provider may hand a decimal or float back as text
+    (or as a Decimal), so numeric text is converted rather than skipped. Not a number: a bool, an empty or non-numeric
+    string, NaN or infinity."""
+    if isinstance(value, bool) or value is None:
+        return None
+    if isinstance(value, (int, float)):
+        return value if value == value and value not in (float('inf'), float('-inf')) else None
+    if isinstance(value, decimal.Decimal):
+        return _number(float(value)) if value.is_finite() else None
+    if isinstance(value, str):
+        text = value.strip()
+        if not text:
+            return None
+        try:
+            return int(text)
+        except ValueError:
+            pass
+        try:
+            return _number(float(text))
+        except ValueError:
+            return None
+    return None
 
 
 def _bytes(value: Any) -> int:
@@ -147,11 +173,21 @@ class ResultHandles:
             raise GovernanceError('AI result statistic fields must be 1 to 100 distinct names.')
         statistics = {}
         for field in map(str, fields):
-            numbers = [item[field] for item in values if isinstance(item, dict)
-                       and isinstance(item.get(field), (int, float)) and not isinstance(item.get(field), bool)]
+            numbers, converted, other = [], 0, 0
+            for item in values:
+                raw = item.get(field) if isinstance(item, dict) else None
+                if raw is None:
+                    continue
+                number = _number(raw)
+                if number is None:
+                    other += 1
+                    continue
+                converted += 0 if isinstance(raw, (int, float)) and not isinstance(raw, bool) else 1
+                numbers.append(number)
             statistics[field] = ({'count': len(numbers), 'minimum': min(numbers), 'maximum': max(numbers),
-                                  'average': sum(numbers) / len(numbers)} if numbers else
-                                 {'count': 0, 'minimum': None, 'maximum': None, 'average': None})
+                                  'average': sum(numbers) / len(numbers), 'converted': converted, 'notNumeric': other}
+                                 if numbers else {'count': 0, 'minimum': None, 'maximum': None, 'average': None,
+                                                  'converted': 0, 'notNumeric': other})
         return {'schema': 'cdeadmin.ai-result-statistics.v1', 'handleId': record['descriptor']['handleId'],
                 'rowCount': len(values), 'statistics': statistics}
 

@@ -91,7 +91,7 @@ def test_a_handle_gives_the_owner_slices_and_statistics_over_named_columns():
     cut = handles.slice(handle['handleId'], 7, offset=1, limit=1)
     assert cut['total'] == 3 and cut['values'] == [{'a': 1, 'b': 2.5}]
     stats = handles.statistics(handle['handleId'], 7, ['a', 'b', 'missing'])
-    assert stats['statistics']['a'] == {'count': 3, 'minimum': 0, 'maximum': 2, 'average': 1.0}
+    assert stats['statistics']['a'] == {'count': 3, 'minimum': 0, 'maximum': 2, 'average': 1.0, 'converted': 0, 'notNumeric': 0}
     assert stats['statistics']['missing']['count'] == 0
 
 
@@ -334,3 +334,13 @@ def test_a_plan_step_is_prepared_under_the_row_limit_the_route_computed():
 def types_namespace():
     import types
     return types.SimpleNamespace(status=lambda user, ref: {'environmentTag': 'dev'})
+
+
+def test_statistics_converts_numbers_a_provider_handed_back_as_text_and_reports_what_it_could_not():
+    handles = ResultHandles()
+    value = {'columns': [{'name': 'score'}, {'name': 'mixed'}],
+             'rows': [['1.5', 'x'], ['2.5', '3'], [' 4 ', None], [None, True], ['', 'inf'], [3, 'nan']], 'truncated': False}
+    handle = make_handle(handles, value=value, rows=6)
+    stats = handles.statistics(handle['handleId'], 7, ['score', 'mixed'])['statistics']
+    assert stats['score'] == {'count': 4, 'minimum': 1.5, 'maximum': 4, 'average': 2.75, 'converted': 3, 'notNumeric': 1}
+    assert stats['mixed'] == {'count': 1, 'minimum': 3, 'maximum': 3, 'average': 3.0, 'converted': 1, 'notNumeric': 4}
