@@ -188,6 +188,8 @@ class DatabaseAdapter:
         if not isinstance(source, str) or not source.strip():
             raise DatabaseAdapterError('A query has source text.')
         result = classify(source, self._language)
+        limit = operation.get('maxRows')               # the tighter of the policies' row limits, from the host
+        cap = self._max_rows if not isinstance(limit, int) or isinstance(limit, bool) or limit < 1 else min(self._max_rows, limit)
         expires = (self._clock() + timedelta(seconds=PREPARED_SECONDS)).isoformat()
         read = result['classification'] == 'read_only'
         return {
@@ -200,7 +202,7 @@ class DatabaseAdapter:
             'nativeCompiledArtifact': None, 'estimatedEffects': [{
                 'effectClass': 'READ_RESULT' if read else 'DATABASE_MUTATION', 'description': result['reason'],
                 'resourceRefs': list(operation.get('requestedResourceRefs') or [])}],
-            'budgets': {'databaseQueriesPerTurn': 1, 'databaseRowsPerQuery': self._max_rows},
+            'budgets': {'databaseQueriesPerTurn': 1, 'databaseRowsPerQuery': cap},
             'validation': [{'passed': True, 'checkId': 'host-classification', 'reason': result['reason']}],
             'expiresAt': expires, 'explain': None, 'classificationReason': result['reason'],
             'connectorSnapshot': {'connectorId': self._profile['connectorId'],
@@ -216,11 +218,12 @@ class DatabaseAdapter:
             raise DatabaseAdapterError('The statement no longer classifies as it was prepared.')
         if again['classification'] != 'read_only' and not (isinstance(approval, dict) and approval.get('approvalId')):
             raise DatabaseAdapterError('A statement that is not a plain read needs an approval.')
+        cap = min(self._max_rows, int(prepared['budgets']['databaseRowsPerQuery']))
         session = self._open()
         with self._lock:
             self._running[prepared['preparedId']] = session
         try:
-            raw = session.execute(source, (), max_rows=self._max_rows, timeout_seconds=self._timeout)
+            raw = session.execute(source, (), max_rows=cap, timeout_seconds=self._timeout)
         except GovernanceError:
             raise
         except Exception as error:  # noqa: BLE001
@@ -230,7 +233,7 @@ class DatabaseAdapter:
                 self._running.pop(prepared['preparedId'], None)
             session.close()
         columns = [{'name': str(c.get('name')), 'type': str(c.get('type') or '')} for c in raw.get('columns', [])]
-        rows = [[_json_safe(cell) for cell in row] for row in raw.get('rows', [])][:self._max_rows]
+        rows = [[_json_safe(cell) for cell in row] for row in raw.get('rows', [])][:cap]
         if again['classification'] == 'read_only' or columns:
             value = {'columns': columns, 'rows': rows, 'truncated': bool(raw.get('truncated'))}
             summary = {'columns': columns, 'rowCount': len(rows)}

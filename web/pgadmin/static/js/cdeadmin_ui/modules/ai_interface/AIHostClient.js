@@ -66,6 +66,33 @@ export class AIHostClient {
     return this.post('authorize', {...scope, connectorId, operation});
   }
 
+  // direct queries and the results they leave (a result is used through its handle)
+  compileQuery(scope, request) { return this.post('queries/compile', {...scope, request}); }
+  query(queryId) { return this.get(`queries/${segment(queryId, 'AI query ID')}`); }
+  executeQuery(scope, queryId, approvalIds) {
+    return this.post(`queries/${segment(queryId, 'AI query ID')}/execute`,
+      approvalIds ? {...scope, approvalIds} : {...scope});
+  }
+  cancelQuery(queryId) { return this.post(`queries/${segment(queryId, 'AI query ID')}/cancel`); }
+  resultDescriptor(handleId) { return this.get(`results/${segment(handleId, 'AI result handle')}`); }
+  resultSlice(handleId, bounds) { return this.post(`results/${segment(handleId, 'AI result handle')}/slice`, bounds); }
+  resultStatistics(handleId, fields) {
+    return this.post(`results/${segment(handleId, 'AI result handle')}/statistics`, {fields});
+  }
+  revokeResult(handleId) {
+    return this._call(() => this.api.delete(`${ROOT}/results/${segment(handleId, 'AI result handle')}`));
+  }
+
+  // connectors: the stored profile is named by id; the host reads it, the page never sends its content
+  syncConnectors(projectKey) { return this.post('connectors/sync', {projectKey}); }
+  connectorAction(action, projectKey, connectorId) {
+    return this.post(`connectors/${action}`, {projectKey, connectorId});
+  }
+
+  // emergency state and the administrator's actions
+  emergency() { return this.get('emergency'); }
+  emergencyAction(action, body={}) { return this.post('emergency', {action, ...body}); }
+
   // which Data Manager connections the AI was given, and which are up
   connections() { return this.get('connections'); }
   startConnection(connectionId) { return this.post('connections/start', {connectionId}); }

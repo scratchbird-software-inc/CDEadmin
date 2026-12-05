@@ -22,6 +22,8 @@ from .connectors import AdapterRegistry, ConnectorError, ConnectorService
 from .context_revision import ContextRevisions, plan_connection_ids
 from .emergency import EmergencyControl, RunRegistry
 from .executor import PlanExecutor, RunResults
+from .queries import QueryService
+from .results import ResultHandles
 from .step_validator import DatabaseStepValidator
 from .common import GovernanceError
 from .events import EventStore, StoredDecisionLog
@@ -29,7 +31,7 @@ from .plan_contract import validate_plan
 from .plans import PlanLifecycle
 from .gateway import GatewayError, ModelGateway
 from .profiles import (
-    ProfileNotFound, ProjectProfileSource, load_agent, load_assistant, load_context, load_plan,
+    ProfileNotFound, ProjectProfileSource, load_agent, load_assistant, load_context, load_plan, row_limit,
 )
 from .providers import AIProviders, ai_policy
 from .vault import AIVault, CredentialError
@@ -51,6 +53,8 @@ BROKER_KEY = 'cdeadmin_ai_session_broker'
 EXECUTOR_KEY = 'cdeadmin_ai_executor'
 RESULTS_KEY = 'cdeadmin_ai_run_results'
 REVISIONS_KEY = 'cdeadmin_ai_context_revisions'
+HANDLES_KEY = 'cdeadmin_ai_result_handles'
+QUERIES_KEY = 'cdeadmin_ai_queries'
 ADMIN_PERMISSION = 'ai.admin'
 
 
@@ -116,6 +120,19 @@ def results_for(app) -> RunResults:
     if RESULTS_KEY not in app.extensions:
         app.extensions[RESULTS_KEY] = RunResults()
     return app.extensions[RESULTS_KEY]
+
+
+def handles_for(app) -> ResultHandles:
+    if HANDLES_KEY not in app.extensions:
+        app.extensions[HANDLES_KEY] = ResultHandles()
+    return app.extensions[HANDLES_KEY]
+
+
+def queries_for(app) -> QueryService:
+    if QUERIES_KEY not in app.extensions:
+        app.extensions[QUERIES_KEY] = QueryService(connectors=connectors_for(app), authorization=authorization_for(app),
+                                                   handles=handles_for(app))
+    return app.extensions[QUERIES_KEY]
 
 
 def executor_for(app) -> PlanExecutor:
@@ -351,6 +368,13 @@ def init_app(app) -> None:
             return authorization_for(app).evaluate(body.get('operation'), context)
         return answer(work)
 
+    def plan_row_limit(body, loaded):
+        """The row limit a plan's steps run under (budget policy and the agent's data policy)."""
+        source = source_for(body)
+        agent = source.get('cdeadmin.ai_interface.agent_profile.v1', str(body.get('agentProfileId') or ''))
+        data_policy = source.get('cdeadmin.ai_interface.data_policy.v1', agent['dataPolicyRef'])
+        return row_limit(loaded['budgetPolicy'], data_policy)
+
     def plan_request(body, work):
         """Load the stored plan and policies the page names, then run ``work(loaded, plans)``."""
         def run():
@@ -366,7 +390,8 @@ def init_app(app) -> None:
             return jsonify(success=0, errormsg='A JSON object is required.'), 400
         return plan_request(body, lambda loaded, plans: plans.validate(
             loaded['plan'], approval_policy=loaded['approvalPolicy'], budget_policy=loaded['budgetPolicy'],
-            user=human(), context={'source': source_for(body), 'user_id': current_user.id}))
+            user=human(), context={'source': source_for(body), 'user_id': current_user.id,
+                                   'rowLimit': plan_row_limit(body, loaded)}))
 
     @api.route('/cdeadmin/ai/plans/status', methods=['POST'])
     @pga_login_required
@@ -569,6 +594,9 @@ def init_app(app) -> None:
         actions = {
             'enable': lambda profile, service: service.enable(profile['connectorId'], user_id=current_user.id,
                                                               holder=body.get('holder')),
+            'test': lambda profile, service: service.test(profile['connectorId'], user_id=current_user.id,
+                                                          holder=body.get('holder')),
+            'update': lambda profile, service: service.update(profile, user_id=current_user.id, holder=body.get('holder')),
             'disable': lambda profile, service: service.disable(profile['connectorId']),
             'revoke': lambda profile, service: service.revoke(profile['connectorId']),
             'refresh': lambda profile, service: service.refresh_capabilities(profile['connectorId']),
@@ -577,9 +605,91 @@ def init_app(app) -> None:
         }
         return connector_request(body, actions[name])
 
-    for _name in ('enable', 'disable', 'revoke', 'refresh', 'health', 'view'):
+    for _name in ('enable', 'test', 'update', 'disable', 'revoke', 'refresh', 'health', 'view'):
         api.add_url_rule('/cdeadmin/ai/connectors/%s' % _name, endpoint='connector_%s' % _name, methods=['POST'],
                          view_func=pga_login_required(lambda name=_name: connector_action(name)))
+
+    @api.route('/cdeadmin/ai/connectors/sync', methods=['POST'])
+    @pga_login_required
+    def sync_connectors():
+        """Every connector profile stored in the project, made known to the host, with its live state."""
+        body = body_of()
+        if body is None:
+            return jsonify(success=0, errormsg='A JSON object is required.'), 400
+
+        def work():
+            service = connectors_for(app)
+            for profile in source_for(body).all('cdeadmin.ai_interface.connector_profile.v1'):
+                service.ensure(profile)
+            return {'connectors': service.list(), 'classes': service.adapters.classes()}
+        return answer(work)
+
+    # -- direct queries and their results -------------------------------------------------------------------------------------
+    def query_context(body, connector_id):
+        context = load_context(source_for(body), str(body.get('agentProfileId') or ''), connector_id)
+        context['user'] = {'id': current_user.id, 'permissions': _permissions(app, current_user)}
+        context['connectorProfile'] = live_profile(context['connectorProfile'])
+        return context
+
+    @api.route('/cdeadmin/ai/queries/compile', methods=['POST'])
+    @pga_login_required
+    def compile_query():
+        body = body_of()
+        if body is None:
+            return jsonify(success=0, errormsg='A JSON object is required.'), 400
+        request_body = body.get('request') if isinstance(body.get('request'), dict) else {}
+        return answer(lambda: queries_for(app).compile(request_body, query_context(body, str(request_body.get('connectorId') or ''))))
+
+    @api.route('/cdeadmin/ai/queries/<query_id>', methods=['GET'])
+    @pga_login_required
+    def query_review(query_id):
+        return answer(lambda: queries_for(app).review(current_user.id, query_id))
+
+    @api.route('/cdeadmin/ai/queries/<query_id>/execute', methods=['POST'])
+    @pga_login_required
+    def execute_query(query_id):
+        body = body_of()
+        if body is None:
+            return jsonify(success=0, errormsg='A JSON object is required.'), 400
+        ids = body.get('approvalIds')
+        if ids is not None and (not isinstance(ids, list) or not all(isinstance(item, str) for item in ids)):
+            return jsonify(success=0, errormsg='approvalIds is a list of approval ids.'), 400
+
+        def work():
+            connector = queries_for(app).review(current_user.id, query_id)['connectorId']
+            return queries_for(app).execute(current_user.id, query_id, query_context(body, connector), ids)
+        return answer(work)
+
+    @api.route('/cdeadmin/ai/queries/<query_id>/cancel', methods=['POST'])
+    @pga_login_required
+    def cancel_query(query_id):
+        return answer(lambda: queries_for(app).cancel(current_user.id, query_id))
+
+    def administrator():
+        return 'ai.admin' in _permissions(app, current_user)
+
+    @api.route('/cdeadmin/ai/results/<handle_id>', methods=['GET'])
+    @pga_login_required
+    def result_descriptor(handle_id):
+        return answer(lambda: handles_for(app).descriptor(handle_id, current_user.id, administrator()))
+
+    @api.route('/cdeadmin/ai/results/<handle_id>/slice', methods=['POST'])
+    @pga_login_required
+    def result_slice(handle_id):
+        body = body_of() or {}
+        return answer(lambda: handles_for(app).slice(handle_id, current_user.id, offset=body.get('offset', 0),
+                                                     limit=body.get('limit', 100), administrator=administrator()))
+
+    @api.route('/cdeadmin/ai/results/<handle_id>/statistics', methods=['POST'])
+    @pga_login_required
+    def result_statistics(handle_id):
+        body = body_of() or {}
+        return answer(lambda: handles_for(app).statistics(handle_id, current_user.id, body.get('fields'), administrator()))
+
+    @api.route('/cdeadmin/ai/results/<handle_id>', methods=['DELETE'])
+    @pga_login_required
+    def result_revoke(handle_id):
+        return answer(lambda: {'revoked': handles_for(app).revoke(handle_id, current_user.id, administrator())})
 
     # -- which connections the AI may use -------------------------------------------------------------------------------------
     def own_connections():

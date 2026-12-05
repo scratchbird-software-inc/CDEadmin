@@ -679,3 +679,14 @@ def test_a_row_is_read_by_the_columns_key_which_can_differ_from_its_name(live, m
     result = session.execute('select 1 as one, 2 as two', None, max_rows=5, timeout_seconds=10)
     session.close()
     assert [c['name'] for c in result['columns']] == ['one', 'two'] and result['rows'] == [[1, 2]]
+
+
+def test_the_connector_returns_no_more_rows_than_the_policy_limit_it_was_prepared_under(live):
+    prepared = live.adapter.prepare({'operationKind': 'query', 'connectorRevision': 1, 'maxRows': 2,
+                                     'source': 'select region, amount from sales order by amount desc'})
+    assert prepared['budgets']['databaseRowsPerQuery'] == 2
+    result = live.adapter.execute(prepared)
+    assert len(result['value']['rows']) == 2 and result['value']['truncated'] is True
+    wide = live.adapter.prepare({'operationKind': 'query', 'connectorRevision': 1, 'maxRows': 99999,
+                                 'source': 'select region from sales'})
+    assert wide['budgets']['databaseRowsPerQuery'] == 3                              # never above the adapter's own cap

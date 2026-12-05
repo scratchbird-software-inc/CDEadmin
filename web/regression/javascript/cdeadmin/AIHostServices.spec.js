@@ -1,0 +1,194 @@
+/////////////////////////////////////////////////////////////
+// Connectors, direct queries, results and emergency control: the host decides, the page shows.
+/////////////////////////////////////////////////////////////
+
+import {
+  AIHostClient, AIHostConnectorService, AIHostEmergencyControl, AIHostQueryAuthority,
+  AIHostResultHandles,
+} from 'sources/cdeadmin_ui/modules/ai_interface';
+
+const view = (id, connectorClass='database_provider', state='unconfigured') => ({
+  profile: {connectorId: id, name: id, connectorClass}, revision: 1, state, descriptor: null,
+  identity: null, capabilities: null, health: null, diagnostics: [], preparedCount: 0});
+const flush = () => new Promise((resolve) => setImmediate(resolve));
+
+describe('AIHostClient requests', () => {
+  it('builds the query, result, connector and emergency requests', async () => {
+    const api = {get: jest.fn(async () => ({data: {data: 1}})), post: jest.fn(async () => ({data: {data: 2}})),
+      delete: jest.fn(async () => ({data: {data: {revoked: true}}}))};
+    const client = new AIHostClient(api); const scope = {projectKey: 'p', agentProfileId: 'a'};
+    await client.compileQuery(scope, {queryId: 'q'}); await client.query('q'); await client.executeQuery(scope, 'q', ['a-1']);
+    await client.executeQuery(scope, 'q'); await client.cancelQuery('q');
+    await client.resultDescriptor('h'); await client.resultSlice('h', {offset: 0, limit: 5});
+    await client.resultStatistics('h', ['a']); await client.revokeResult('h');
+    await client.syncConnectors('p'); await client.connectorAction('enable', 'p', 'c');
+    await client.emergency(); await client.emergencyAction('disable_all', {reason: 'x'});
+    expect(api.post).toHaveBeenCalledWith('/cdeadmin/ai/queries/compile', {...scope, request: {queryId: 'q'}});
+    expect(api.post).toHaveBeenCalledWith('/cdeadmin/ai/queries/q/execute', {...scope, approvalIds: ['a-1']});
+    expect(api.post).toHaveBeenCalledWith('/cdeadmin/ai/queries/q/execute', scope);
+    expect(api.post).toHaveBeenCalledWith('/cdeadmin/ai/results/h/slice', {offset: 0, limit: 5});
+    expect(api.post).toHaveBeenCalledWith('/cdeadmin/ai/results/h/statistics', {fields: ['a']});
+    expect(api.delete).toHaveBeenCalledWith('/cdeadmin/ai/results/h');
+    expect(api.post).toHaveBeenCalledWith('/cdeadmin/ai/connectors/enable', {projectKey: 'p', connectorId: 'c'});
+    expect(api.post).toHaveBeenCalledWith('/cdeadmin/ai/connectors/sync', {projectKey: 'p'});
+    expect(api.post).toHaveBeenCalledWith('/cdeadmin/ai/emergency', {action: 'disable_all', reason: 'x'});
+    expect(api.get).toHaveBeenCalledWith('/cdeadmin/ai/emergency');
+  });
+});
+
+describe('AIHostConnectorService', () => {
+  const make = () => {
+    const local = {list: jest.fn(() => [view('mcp-1', 'mcp_generic', 'ready')]), get: jest.fn((id) => view(id, 'mcp_generic')),
+      create: jest.fn(async (profile) => view(profile.connectorId, 'mcp_generic')), enable: jest.fn(async () => 'local-enabled'),
+      update: jest.fn(async () => 'local-updated'), test: jest.fn(), disable: jest.fn(), revoke: jest.fn(),
+      refreshCapabilities: jest.fn(), health: jest.fn(), prepare: jest.fn(async () => 'prepared'), execute: jest.fn(),
+      cancel: jest.fn(), close: jest.fn(), adapters: {has: () => true}};
+    const host = {syncConnectors: jest.fn(async () => ({connectors: [view('db-1'), view('mcp-2', 'mcp_generic')],
+      classes: ['database_provider']})),
+    connectorAction: jest.fn(async (action, project, id) => ({...view(id, 'database_provider', action === 'enable' ? 'ready' : 'disabled'),
+      ...(action === 'test' ? {testResult: {state: 'ready'}} : {})}))};
+    return {service: new AIHostConnectorService({host, local}), host, local};
+  };
+
+  it('shows only database connectors from the host and keeps the others in the page service', async () => {
+    const {service, host} = make();
+    const listed = await service.sync('analytics');
+    expect(host.syncConnectors).toHaveBeenCalledWith('analytics');
+    expect(listed.map((item) => item.profile.connectorId)).toEqual(['db-1', 'mcp-1']);
+    expect(service.get('db-1').profile.connectorClass).toBe('database_provider');
+    expect(service.get('mcp-1').profile.connectorClass).toBe('mcp_generic');
+  });
+
+  it('sends lifecycle requests for a hosted connector by id and takes the host state', async () => {
+    const {service, host, local} = make();
+    await service.sync('analytics');
+    expect((await service.enable('db-1')).state).toBe('ready');
+    expect(host.connectorAction).toHaveBeenCalledWith('enable', 'analytics', 'db-1');
+    expect((await service.disable('db-1')).state).toBe('disabled');
+    const tested = await service.test('db-1');
+    expect(tested.testResult).toEqual({state: 'ready'});
+    await service.revoke('db-1'); await service.refreshCapabilities('db-1'); await service.health('db-1');
+    expect(host.connectorAction.mock.calls.map((call) => call[0])).toEqual(
+      ['enable', 'disable', 'test', 'revoke', 'refresh', 'health']);
+    expect(await service.enable('mcp-1')).toBe('local-enabled');
+    expect(local.enable).toHaveBeenCalledTimes(1);
+    expect(await service.prepare('mcp-1', {})).toBe('prepared');                  // tool operations stay in the page
+  });
+
+  it('creates and updates a database connector by letting the host read the stored profile', async () => {
+    const {service, host, local} = make();
+    const created = await service.create({connectorId: 'db-1', connectorClass: 'database_provider'}, {projectId: 'analytics'});
+    expect(created.profile.connectorId).toBe('db-1'); expect(host.syncConnectors).toHaveBeenCalledWith('analytics');
+    await service.update('db-1', {connectorId: 'db-1', connectorClass: 'database_provider'}, {projectId: 'analytics'});
+    expect(host.connectorAction).toHaveBeenCalledWith('update', 'analytics', 'db-1');
+    await service.create({connectorId: 'mcp-9', connectorClass: 'mcp_generic'}, {projectId: 'analytics'});
+    expect(local.create).toHaveBeenCalled();
+    service.disable('never-synced'); expect(local.disable).toHaveBeenCalledWith('never-synced');   // not hosted: the page service
+  });
+
+  it('learns of a project once and refuses a hosted request for an unknown connector', async () => {
+    const {service, host} = make();
+    service.noteProject('analytics'); service.noteProject('analytics'); service.noteProject(null);
+    await flush();
+    expect(host.syncConnectors).toHaveBeenCalledTimes(1);
+    expect(() => service._project('nope')).toThrow('not known to the host');
+    expect(() => new AIHostConnectorService({})).toThrow(TypeError);
+    expect(() => new AIHostConnectorService({host})).toThrow(TypeError);
+  });
+
+  it('allows a failed sync to be tried again', async () => {
+    const {service, host} = make();
+    host.syncConnectors.mockRejectedValueOnce(new Error('down'));
+    service.noteProject('analytics'); await flush(); await flush();
+    service.noteProject('analytics'); await flush();
+    expect(host.syncConnectors).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe('AIHostQueryAuthority and AIHostResultHandles', () => {
+  const review = {schema: 'cdeadmin.ai-query-review.v1', queryId: 'q1', queryClassification: 'read_only', riskClass: 'R1'};
+  const context = {projectId: 'p', agentProfileId: 'agent'};
+
+  it('compiles through the host, keeps the review for display and executes with approval ids only', async () => {
+    const host = {compileQuery: jest.fn(async () => review), executeQuery: jest.fn(async () => ({kind: 'result_handle'})),
+      cancelQuery: jest.fn(async () => ({requested: true}))};
+    const queries = new AIHostQueryAuthority({host});
+    expect((await queries.compile({queryId: 'q1', connectorId: 'c'}, context)).queryId).toBe('q1');
+    expect(host.compileQuery).toHaveBeenCalledWith({projectKey: 'p', agentProfileId: 'agent'}, {queryId: 'q1', connectorId: 'c'});
+    expect(queries.review('q1').riskClass).toBe('R1');
+    await queries.execute('q1', {...context, approvalEvidence: [{approvalId: 'a-1'}, 'a-2']});
+    expect(host.executeQuery).toHaveBeenCalledWith({projectKey: 'p', agentProfileId: 'agent'}, 'q1', ['a-1', 'a-2']);
+    expect(() => queries.review('q1')).toThrow('Unknown AI query');                // one execution per query
+    await queries.compile({queryId: 'q2'}, context);
+    expect((await queries.cancel('q2')).requested).toBe(true);
+    await expect(queries.execute('nope', context)).rejects.toThrow('Unknown AI query');
+  });
+
+  it('needs the project and agent, and drops the review even when the host refuses the execution', async () => {
+    const host = {compileQuery: jest.fn(async () => review), executeQuery: jest.fn(async () => { throw new Error('denied'); })};
+    const queries = new AIHostQueryAuthority({host});
+    await expect(queries.compile({queryId: 'q1'}, {})).rejects.toThrow('needs the project and the agent profile');
+    await queries.compile({queryId: 'q1'}, context);
+    await expect(queries.execute('q1', context)).rejects.toThrow('denied');
+    expect(() => queries.review('q1')).toThrow('Unknown AI query');
+    expect(() => new AIHostQueryAuthority({})).toThrow(TypeError);
+  });
+
+  it('reads a result only through the host', async () => {
+    const host = {resultDescriptor: jest.fn(async () => ({handleId: 'h'})), resultSlice: jest.fn(async () => ({values: []})),
+      resultStatistics: jest.fn(async () => ({statistics: {}})), revokeResult: jest.fn(async () => ({revoked: true}))};
+    const handles = new AIHostResultHandles({host});
+    expect((await handles.descriptor('h')).handleId).toBe('h');
+    await handles.slice('h', {offset: 2}); await handles.statistics('h', ['a']);
+    expect(host.resultSlice).toHaveBeenCalledWith('h', {offset: 2, limit: 100});
+    expect(await handles.revoke('h')).toBe(true);
+    expect(() => new AIHostResultHandles({})).toThrow(TypeError);
+  });
+});
+
+describe('AIHostEmergencyControl', () => {
+  const state = (overrides={}) => ({moduleEnabled: true, writesEnabled: true, standingApprovalsEnabled: true,
+    disabledModelRefs: [], revokedAgentRefs: [], revokedCredentialRefs: [], disabledCommandIds: [], approvalRevision: 1,
+    toolCatalogRevision: 0, reauthorizationRevision: 0, ...overrides});
+  const make = (initial=state()) => {
+    let current = initial;
+    const host = {emergency: jest.fn(async () => current),
+      emergencyAction: jest.fn(async (action, body) => {
+        if(action === 'disable_all') current = state({moduleEnabled: false, approvalRevision: 2, reauthorizationRevision: 1});
+        if(action === 'commands_disabled') current = state({disabledCommandIds: body.refs});
+        return action === 'kill_runs' ? {killed: ['r1']} : {};
+      })};
+    return {control: new AIHostEmergencyControl({host}), host};
+  };
+  const operation = {commandId: 'ai.query.execute_read', riskClass: 'R1'};
+
+  it('denies until the host state has been read, then mirrors it', async () => {
+    const {control} = make();
+    expect(control.authorizationCheck({operation, context: {}}).allowed).toBe(false);
+    await control.refresh();
+    expect(control.authorizationCheck({operation, context: {}}).allowed).toBe(true);
+    expect(control.snapshot().approvalRevision).toBe(1);
+  });
+
+  it('sends each administrator action to the host and then shows the host state', async () => {
+    const {control, host} = make();
+    await control.refresh();
+    const after = await control.disableAll({reason: 'stop', scope: ['plan']});
+    expect(host.emergencyAction).toHaveBeenCalledWith('disable_all', {reason: 'stop', scope: ['plan']});
+    expect(after.moduleEnabled).toBe(false); expect(control.approvalEpoch()).toBe(2);
+    expect(control.authorizationCheck({operation, context: {}})).toMatchObject({allowed: false, reason: 'The AI module is disabled.'});
+    await control.setCommandsDisabled(['ai.query.execute_read'], true, 'why');
+    expect(host.emergencyAction).toHaveBeenCalledWith('commands_disabled', {refs: ['ai.query.execute_read'], on: true, reason: 'why'});
+    expect(control.snapshot().disabledCommandIds).toEqual(['ai.query.execute_read']);
+    expect(await control.killRuns({reason: 'x'})).toEqual(['r1']);
+  });
+
+  it('does not change its mirror when the host refuses an action', async () => {
+    const {control, host} = make();
+    await control.refresh();
+    host.emergencyAction.mockRejectedValueOnce(new Error('The current user lacks ai.admin.'));
+    await expect(control.disableWrites({reason: 'x'})).rejects.toThrow('lacks ai.admin');
+    expect(control.snapshot().writesEnabled).toBe(true);
+    expect(() => new AIHostEmergencyControl({})).toThrow(TypeError);
+  });
+});

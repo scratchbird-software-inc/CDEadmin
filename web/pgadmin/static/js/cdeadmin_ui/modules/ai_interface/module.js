@@ -24,6 +24,10 @@ import {AIPlanExecutionService} from './AIPlanExecutionService';
 import {AIAuthorizationService} from './AIAuthorizationService';
 import {AIHostClient} from './AIHostClient';
 import {AIHostPlanLifecycle} from './AIHostPlanLifecycle';
+import {AIHostConnectorService} from './AIHostConnectorService';
+import {AIHostQueryAuthority} from './AIHostQueryAuthority';
+import {AIHostResultHandles} from './AIHostResultHandles';
+import {AIHostEmergencyControl} from './AIHostEmergencyControl';
 import {AIResultHandleService} from './AIResultHandleService';
 import {AIQueryAuthority} from './AIQueryAuthority';
 import {AIBackgroundRunService} from './AIBackgroundRunService';
@@ -207,7 +211,11 @@ function deny(reason) { return {allowed: false, reason, evidenceRef: null}; }
 
 function createRuntime({resolved, commands, options}) {
   const audit = new AIAuditService();
-  const emergency = new AIEmergencyControlService({audit});
+  const host = options.hostAuthority ? (options.hostClient ?? new AIHostClient(options.api)) : null;
+  // With the host in charge, the emergency state is the host's and the page's service only mirrors it.
+  const emergency = host ? new AIHostEmergencyControl({host, local: new AIEmergencyControlService({audit})}) :
+    new AIEmergencyControlService({audit});
+  if(host) emergency.refresh().catch(() => null);
   const assets = new AIAssetAuthority({projectAssets:
     resolved[PROJECT_ASSET_SERVICE_ID]});
   const adapters = options.connectorAdapters ?? new AIConnectorAdapterRegistry();
@@ -280,7 +288,7 @@ function createRuntime({resolved, commands, options}) {
   // The host decides and runs plans when it is asked to (the application turns this on): this page then
   // saves a plan as a project asset, asks the host to validate, approve, reject and run it, and shows the answer.
   const hostLifecycle = options.hostAuthority ? new AIHostPlanLifecycle({
-    host: options.hostClient ?? new AIHostClient(options.api), assets}) : null;
+    host, assets}) : null;
   const planExecution = hostLifecycle ?? new AIPlanExecutionService({plans,
     tasks: resolved[PLATFORM_SERVICE_IDS.TASKS], executeStep,
     cancelStep: options.cancelPlanStep ?? (async ({step,
@@ -335,10 +343,11 @@ function createRuntime({resolved, commands, options}) {
       deny('Backend principal binding is no longer current.'); } catch(error) {
       return deny(error.message); }},
   });
-  const resultHandles = new AIResultHandleService({authorize: (descriptor,
+  const resultHandles = host ? new AIHostResultHandles({host}) : new AIResultHandleService({authorize: (descriptor,
     _operation, context) => context.currentUser?.id === descriptor.ownerId ||
       context.currentUser?.permissions?.includes('ai.admin')});
-  const queries = new AIQueryAuthority({connectors, authorization, resultHandles});
+  const queries = host ? new AIHostQueryAuthority({host}) :
+    new AIQueryAuthority({connectors, authorization, resultHandles});
   const toolCatalog = new AIToolCatalog({commands, authorization});
   const backgroundRuns = new AIBackgroundRunService({
     tasks: resolved[PLATFORM_SERVICE_IDS.TASKS],
@@ -346,7 +355,8 @@ function createRuntime({resolved, commands, options}) {
       resultRefs: [], taskRefs: [], nextState: null,
       diagnostics: [{message: 'No governed background model authority is configured.'}]})),
     emergency, audit});
-  const runtime = new AIInterfaceRuntimeService({assets, connectors, plans: hostLifecycle ?? plans,
+  const runtime = new AIInterfaceRuntimeService({assets, connectors: host ?
+    new AIHostConnectorService({host, local: connectors}) : connectors, plans: hostLifecycle ?? plans,
     planExecution, queries, audit, emergency, backgroundRuns,
     tasks: resolved[PLATFORM_SERVICE_IDS.TASKS], toolCatalog,
     modelTester: options.modelTester ?? null,

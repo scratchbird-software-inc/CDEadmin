@@ -71,6 +71,14 @@ class ProjectProfileSource:
             raise ProfileNotFound('The asset %s is not a %s.' % (asset_key, asset_type))
         return found['content']
 
+    def all(self, asset_type: str) -> list[dict[str, Any]]:
+        """Every stored profile of one type in this project, as the host would read it for use."""
+        if asset_type not in _IDENTITY:
+            raise GovernanceError('%s is not an AI profile type.' % asset_type)
+        if self._index is None:
+            self._build()
+        return [_checked(asset_type, content) for (kind, _identity), content in sorted(self._index.items()) if kind == asset_type]
+
     def get(self, asset_type: str, identity: str) -> dict[str, Any]:
         if asset_type not in _IDENTITY:
             raise GovernanceError('%s is not an AI profile type.' % asset_type)
@@ -131,3 +139,12 @@ def load_agent(source, agent_id: str) -> dict[str, Any]:
         'dataPolicy': source.get('cdeadmin.ai_interface.data_policy.v1', agent['dataPolicyRef']),
         'budgetPolicy': source.get('cdeadmin.ai_interface.budget_policy.v1', agent['budgetPolicyRef']),
     }
+
+
+def row_limit(budget_policy: dict[str, Any], data_policy: dict[str, Any]) -> int | None:
+    """The most rows one query may return: the tighter of the budget policy's and the data policy's limits (None if neither
+    sets one). The connector clamps what it returns to this, so the policy limits are enforced and not only estimated."""
+    limits = [value for value in (budget_policy.get('maxDatabaseRowsPerQuery'),
+                                  (data_policy.get('queryPolicy') or {}).get('maxRows'))
+              if isinstance(value, int) and not isinstance(value, bool) and value > 0]
+    return min(limits) if limits else None

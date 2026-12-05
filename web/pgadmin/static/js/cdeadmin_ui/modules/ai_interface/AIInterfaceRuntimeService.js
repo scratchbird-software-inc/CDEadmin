@@ -261,7 +261,7 @@ export class AIInterfaceRuntimeService {
     const canonical = validateAIAsset('AIConnectorProfile', profile);
     const saved = await this.saveAsset(projectId, 'AIConnectorProfile', canonical,
       options, context);
-    const runtime = this.connectors.create(canonical);
+    const runtime = await this.connectors.create(canonical, {projectId});
     return immutable({asset: saved, runtime});
   }
 
@@ -273,7 +273,7 @@ export class AIInterfaceRuntimeService {
     );
     const saved = await this.saveAsset(projectId, 'AIConnectorProfile', canonical,
       options, context);
-    const runtime = await this.connectors.update(connectorId, canonical, context);
+    const runtime = await this.connectors.update(connectorId, canonical, {...context, projectId});
     return immutable({asset: saved, runtime});
   }
 
@@ -422,6 +422,9 @@ export class AIInterfaceRuntimeService {
     args = adaptAIFormCommandArguments(commandId, args, context);
     const {screenId: _screenId, ...commandArgs} = args;
     args = commandArgs;
+    if(args.projectId) this.connectors.noteProject?.(args.projectId);
+    const scoped = {...context, projectId: args.projectId ?? context.projectId,
+      agentProfileId: args.agentProfileId ?? context.agentProfileId};
     const asset = (kind) => this.saveAsset(args.projectId, kind,
       args.content, args.options ?? {}, context);
     switch(commandId) {
@@ -471,13 +474,13 @@ export class AIInterfaceRuntimeService {
     case 'ai.budget_policy.update': return asset('AIBudgetPolicy');
     case 'ai.retention_policy.update': return asset('AIRetentionPolicy');
     case 'ai.query.compile': return this.queries.compile({...args.request,
-      requestExplain: false}, context);
+      requestExplain: false}, scoped);
     case 'ai.query.explain': return this.queries.compile({...args.request,
-      requestExplain: true}, context);
+      requestExplain: true}, scoped);
     case 'ai.query.execute_read': return this._executeQuery(args.queryId,
-      'read_only', context);
+      'read_only', scoped);
     case 'ai.query.execute_mutation': return this._executeQuery(args.queryId,
-      'mutation', context);
+      'mutation', scoped);
     case 'ai.cdeadmin.command.propose': return this.toolProposal(args, context);
     case 'ai.cdeadmin.command.execute': return this.executeTool(args, context);
     case 'ai.mcp.tools.refresh': return this.connectors.refreshCapabilities(

@@ -70,7 +70,8 @@ class DatabaseStepValidator:
             return _refuse(QUERY_CHECK, 'The connector is %s; enable it first.' % record['state'])
         prepared = self._connectors.prepare(profile['connectorId'], {
             'operationKind': 'query', 'source': arguments['source'], 'dialectId': arguments['dialectId'],
-            'requestedResourceRefs': step['resourceRefs'], 'accessSurfaceRefs': [], 'stepId': step['stepId']})
+            'requestedResourceRefs': step['resourceRefs'], 'accessSurfaceRefs': [], 'stepId': step['stepId'],
+            'maxRows': context.get('rowLimit')})
         if prepared['connectorSnapshot'].get('revision') is None:
             raise GovernanceError('The prepared operation does not name the connector revision.')
         risk = prepared['riskClass']

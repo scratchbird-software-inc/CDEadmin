@@ -239,6 +239,38 @@ class ConnectorService:
                 return self._fail_closed(record, 'error', '%s' % (error if isinstance(error, GovernanceError)
                                                                   else type(error).__name__))
 
+    def update(self, profile, *, user_id=None, holder=None) -> dict[str, Any]:
+        """Replace a connector's stored profile: its adapter closes, its revision goes up, what was prepared is void, and it is
+        enabled again only if the new profile is enabled. A revoked connector is not updated."""
+        checked = self._validated(profile)
+        record = self._record(checked['connectorId'])
+        with record.lock:
+            if record.state == 'revoked':
+                raise ConnectorError('A revoked connector cannot be updated.')
+            self._close(record)
+            record.profile = dict(checked)
+            record.revision += 1
+            record.descriptor = record.identity = record.capabilities = record.health = None
+            record.diagnostics = []
+            record.prepared.clear()
+            self._set(record, 'unconfigured' if checked['enabled'] else 'disabled')
+        return self.enable(checked['connectorId'], user_id=user_id, holder=holder) if checked['enabled'] else record.view()
+
+    def test(self, connector_id: str, *, user_id=None, holder=None) -> dict[str, Any]:
+        """Enable to find out whether it works; a connector that was not enabled is closed and left disabled again."""
+        record = self._record(connector_id)
+        was_enabled = bool(record.profile['enabled'])
+        result = self.enable(connector_id, user_id=user_id, holder=holder)
+        if was_enabled:
+            return {**result, 'testResult': result}
+        with record.lock:
+            self._close(record)
+            record.profile['enabled'] = False
+            record.identity = None
+            record.prepared.clear()
+            self._set(record, 'disabled')
+            return {**record.view(), 'testResult': result}
+
     def _authenticate(self, record: _Record, user_id, holder) -> dict[str, Any]:
         reference = record.profile.get('credentialRef')
         if not reference:

@@ -66,6 +66,8 @@ PERMISSIONS = {
 ENFORCED_BY: dict[str, str] = {
     # The host's plan executor runs a database statement only after the authorization decision (seventeen checks) and its
     # single-use execution decision; a read at the lowest risk, anything else only with a current approval.
+    'ai.query.compile': 'queries/compile',
+    'ai.query.explain': 'queries/compile',
     'ai.query.execute_read': 'plans/run (host executor)',
     'ai.query.execute_mutation': 'plans/run (host executor)',
 }

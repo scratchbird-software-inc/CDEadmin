@@ -96,7 +96,8 @@ def authority(authorities=None, **kwargs):
 def test_the_specification_catalog_loads_and_only_commands_a_host_route_enforces_are_eligible():
     catalog = default_catalog()
     assert len(catalog.ids()) == 46
-    assert catalog.eligible_ids() == ['ai.query.execute_mutation', 'ai.query.execute_read']   # the two the host executor enforces
+    assert catalog.eligible_ids() == ['ai.query.compile', 'ai.query.execute_mutation', 'ai.query.execute_read',
+                                      'ai.query.explain']      # what a host route enforces
     command, why = catalog.resolve('ai.query.execute_read')
     assert command['route'].startswith('plans/run') and command['risk'] == 'R1'
     command, why = catalog.resolve('ai.session.ask')
@@ -337,7 +338,7 @@ def test_a_plan_phase_decision_cannot_be_used_to_execute_and_the_ttl_is_bounded(
         guard.assert_execution_decision(decision['decisionId'], 7, 'ai.query.execute_read', {'sql': 'select 1'})
     for bad in (0, 301, True, '30'):
         with pytest.raises(GovernanceError, match='TTL'):
-            AIAuthorization(catalog=Catalog(COMMANDS), ttl_seconds=bad)
+            AIAuthorization(catalog=Catalog(COMMANDS, ENFORCED), ttl_seconds=bad)
 
 
 def test_the_backend_authorization_runs_only_in_the_execute_phase():
@@ -465,7 +466,8 @@ def test_the_default_authorization_of_the_process_is_one_shared_object(api):
     api.app.extensions.pop(EXTENSION_KEY)
     first = authorization_for(api.app)
     assert authorization_for(api.app) is first
-    assert first.catalog.eligible_ids() == ['ai.query.execute_mutation', 'ai.query.execute_read']
+    assert first.catalog.eligible_ids() == ['ai.query.compile', 'ai.query.execute_mutation', 'ai.query.execute_read',
+                                            'ai.query.explain']
 
 
 # -- the permissions the host asks of the signed-in user ---------------------------------------------------------------------------
@@ -499,3 +501,58 @@ def test_every_permission_the_ai_host_asks_for_is_registered_so_a_role_can_hold_
     registered = set(AllPermissionTypes.list())
     missing = [name for name in routes._catalog_permissions() if name not in registered]
     assert missing == []
+
+
+# -- step 4e: direct queries, results and connector sync through the routes -------------------------------------------------------
+def test_the_query_routes_compile_review_execute_and_hand_back_a_result_handle(api, monkeypatch):
+    from test_ai_governance_queries import Authorization as QueryAuthorization, Connectors as QueryConnectors, REQUEST
+    from pgadmin.cdeadmin.ai_governance.queries import QueryService
+    from pgadmin.cdeadmin.ai_governance.results import ResultHandles
+    handles = ResultHandles()
+    queries = QueryService(connectors=QueryConnectors(), authorization=QueryAuthorization(), handles=handles)
+    monkeypatch.setattr(api.routes, 'queries_for', lambda app: queries)
+    monkeypatch.setattr(api.routes, 'handles_for', lambda app: handles)
+    scope = {'projectKey': 'proj', 'agentProfileId': 'agent-main'}
+    request_body = {**REQUEST, 'connectorId': 'connector-main'}
+    compiled = api.client.post('/cdeadmin/ai/queries/compile', json={**scope, 'request': request_body})
+    assert compiled.status_code == 200 and compiled.get_json()['data']['queryClassification'] == 'read_only'
+    assert api.client.get('/cdeadmin/ai/queries/q1').get_json()['data']['preparedId'] == 'q-1'
+    bad = api.client.post('/cdeadmin/ai/queries/q1/execute', json={**scope, 'approvalIds': 'x'})
+    assert bad.status_code == 400
+    done = api.client.post('/cdeadmin/ai/queries/q1/execute', json=scope).get_json()['data']
+    handle = done['resultHandle']['handleId']
+    assert api.client.get('/cdeadmin/ai/results/%s' % handle).get_json()['data']['rowCount'] == 3
+    cut = api.client.post('/cdeadmin/ai/results/%s/slice' % handle, json={'offset': 1, 'limit': 1}).get_json()['data']
+    assert cut['values'] == [{'a': 1, 'b': 2.5}]
+    stats = api.client.post('/cdeadmin/ai/results/%s/statistics' % handle, json={'fields': ['a']}).get_json()['data']
+    assert stats['statistics']['a']['maximum'] == 2
+    import flask_security
+    flask_security.current_user.id = 8
+    assert api.client.get('/cdeadmin/ai/results/%s' % handle).status_code == 400            # not the owner
+    flask_security.current_user.id = 7
+    assert api.client.delete('/cdeadmin/ai/results/%s' % handle).get_json()['data'] == {'revoked': True}
+    assert api.client.get('/cdeadmin/ai/results/%s' % handle).status_code == 400
+
+
+def test_a_query_for_a_connector_the_agent_does_not_use_is_refused_before_anything_is_prepared(api, monkeypatch):
+    from test_ai_governance_queries import Authorization as QueryAuthorization, Connectors as QueryConnectors, REQUEST
+    from pgadmin.cdeadmin.ai_governance.queries import QueryService
+    from pgadmin.cdeadmin.ai_governance.results import ResultHandles
+    connectors = QueryConnectors()
+    queries = QueryService(connectors=connectors, authorization=QueryAuthorization(), handles=ResultHandles())
+    monkeypatch.setattr(api.routes, 'queries_for', lambda app: queries)
+    answer = api.client.post('/cdeadmin/ai/queries/compile', json={
+        'projectKey': 'proj', 'agentProfileId': 'agent-main', 'request': {**REQUEST, 'connectorId': 'connector-other'}})
+    assert answer.status_code == 400 and 'does not use that connector' in answer.get_json()['errormsg']
+    assert connectors.prepared_with == []
+
+
+def test_sync_makes_every_stored_connector_profile_known_to_the_host(api, monkeypatch):
+    seen = []
+    service = types.SimpleNamespace(ensure=lambda profile: seen.append(profile['connectorId']),
+                                    get=lambda connector_id: {'state': 'ready'}, list=lambda: [{'profile': {}}],
+                                    adapters=types.SimpleNamespace(classes=lambda: ['database_provider']))
+    monkeypatch.setattr(api.routes, 'connectors_for', lambda app: service)
+    answer = api.client.post('/cdeadmin/ai/connectors/sync', json={'projectKey': 'proj'})
+    assert answer.status_code == 200 and answer.get_json()['data']['classes'] == ['database_provider']
+    assert seen == ['connector-main']
