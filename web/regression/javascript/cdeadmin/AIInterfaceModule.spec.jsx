@@ -367,8 +367,8 @@ describe('AI Interface activation', () => {
     await host.modules.activate(AI_INTERFACE_MODULE_ID);
     const tasks = await host.services.resolve(PLATFORM_SERVICE_IDS.TASKS);
     expect([...tasks.runners.keys()]).toEqual(expect.arrayContaining([
-      AI_SESSION_TURN_TASK, 'cdeadmin.ai.background-run.v1',
-      'cdeadmin.ai.plan.execution.v1']));
+      AI_SESSION_TURN_TASK, 'cdeadmin.ai.background-run.v1']));
+    expect([...tasks.runners.keys()]).not.toContain('cdeadmin.ai.plan.execution.v1');   // the host runs plans
     await host.modules.deactivate(AI_INTERFACE_MODULE_ID);
     expect(host.commands.list()).toEqual([]); expect(host.surfaces.list()).toEqual([]);
     expect(host.permissions.list({moduleId: AI_INTERFACE_MODULE_ID})).toEqual([]);

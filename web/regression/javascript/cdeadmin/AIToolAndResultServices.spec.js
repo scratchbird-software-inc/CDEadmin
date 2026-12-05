@@ -1,6 +1,6 @@
 import {CommandRegistry} from 'sources/cdeadmin_ui/commands/CommandRegistry';
 import {
-  AIReadToolRegistry, AIResultHandleService, AIToolCatalog,
+  AIReadToolRegistry, AIToolCatalog,
 } from 'sources/cdeadmin_ui/modules/ai_interface';
 
 const approvalPolicy = {schemaVersion: 1, policyId: 'approval-main', name: 'Approval',
@@ -102,58 +102,5 @@ describe('AIToolCatalog', () => {
     expect(() => reads.register({...base, id: 'read.secret_schema', execute: async () => ({}),
       inputSchema: {type: 'object', properties: {accessToken: {type: 'string'}}}}))
       .toThrow('Raw credential');
-  });
-});
-
-describe('AIResultHandleService', () => {
-  it.each(['tabular', 'document', 'graph', 'key_value', 'time_series', 'vector',
-    'search', 'scalar', 'native'])('represents %s results without exposing inline values', (resultType) => {
-    const service = new AIResultHandleService({authorize: () => true,
-      now: () => '2026-09-12T12:00:00.000Z'});
-    const descriptor = service.create({handleId: `handle-${resultType}`, resultType,
-      value: {items: [{id: 1}]}, schemaSummary: {model: resultType}, classification: 'INTERNAL',
-      permittedOperations: ['slice'], resourceRefs: ['resource:one'], ownerId: 'user-one',
-      connectorId: 'connector-one', authorizationRef: 'decision-one'});
-    expect(descriptor.resultType).toBe(resultType); expect(descriptor.value).toBeUndefined();
-    expect(service.slice(descriptor.handleId, {limit: 1}, {}).values).toEqual([{id: 1}]);
-  });
-
-  it('keeps values behind an expiring descriptor and provides bounded slices and statistics', () => {
-    const authorize = jest.fn((_descriptor, _operation, context) => context.userId === 'user-one');
-    const service = new AIResultHandleService({authorize, now: () => '2026-09-12T12:00:00.000Z'});
-    const descriptor = service.create({resultType: 'tabular', value: {rows: [
-      {id: 1, amount: 10}, {id: 2, amount: 20}, {id: 3, amount: null}]},
-    schemaSummary: {columns: ['id', 'amount']}, classification: 'INTERNAL',
-    permittedOperations: ['slice', 'statistics'], resourceRefs: ['resource:orders'],
-    ownerId: 'user-one', connectorId: 'connector-main', authorizationRef: 'decision-one'});
-    expect(descriptor).toEqual(expect.objectContaining({rowCount: 3, resultType: 'tabular',
-      permittedOperations: ['summary', 'slice', 'statistics']}));
-    expect(descriptor.value).toBeUndefined();
-    expect(service.modelDescriptor(descriptor.handleId, {userId: 'user-one'}).schemaSummary)
-      .toEqual({columns: ['id', 'amount']});
-    expect(service.slice(descriptor.handleId, {offset: 1, limit: 2}, {userId: 'user-one'}).values)
-      .toEqual([{id: 2, amount: 20}, {id: 3, amount: null}]);
-    expect(service.statistics(descriptor.handleId, ['amount'], {userId: 'user-one'}).statistics.amount)
-      .toEqual({count: 2, minimum: 10, maximum: 20, average: 15});
-    expect(authorize).toHaveBeenCalledTimes(3);
-  });
-
-  it('rechecks access, expiry, bounds, duplicate identity and permitted operations', () => {
-    let now = '2026-09-12T12:00:00.000Z';
-    const service = new AIResultHandleService({authorize: (_descriptor, _operation, context) => context.ok,
-      now: () => now, maximumRows: 2, maximumBytes: 4096});
-    const input = {handleId: 'handle-one', resultType: 'document', value: [{id: 1}],
-      schemaSummary: {shape: 'document'}, classification: 'INTERNAL', permittedOperations: [],
-      resourceRefs: ['resource:document'], ownerId: 'user-one', connectorId: 'connector-main',
-      authorizationRef: 'decision-one', expiresAt: '2026-09-12T12:01:00.000Z'};
-    service.create(input);
-    expect(() => service.descriptor('handle-one', {ok: false})).toThrow('access denied');
-    expect(() => service.slice('handle-one', {}, {ok: true})).toThrow('does not permit slice');
-    expect(() => service.create(input)).toThrow('already exists');
-    expect(() => service.create({...input, handleId: 'too-many', value: [{}, {}, {}]}))
-      .toThrow('storage limits');
-    now = '2026-09-12T12:02:00.000Z';
-    expect(() => service.descriptor('handle-one', {ok: true})).toThrow('expired');
-    expect(service.sweep()).toBe(0);
   });
 });

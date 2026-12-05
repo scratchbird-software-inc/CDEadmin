@@ -18,10 +18,8 @@ import {
 } from './AIConnectorRegistry';
 import {AIAuditService} from './AIAuditService';
 import {AIEmergencyControlService} from './AIEmergencyControlService';
-import {AIApprovalService} from './AIApprovalService';
-import {AIPlanService} from './AIPlanService';
-import {AIPlanExecutionService} from './AIPlanExecutionService';
 import {AIAuthorizationService} from './AIAuthorizationService';
+import {hostRequired} from './AIHostRequired';
 import {AIHostClient} from './AIHostClient';
 import {AIHostPlanLifecycle} from './AIHostPlanLifecycle';
 import {AIHostConnectorService} from './AIHostConnectorService';
@@ -30,8 +28,6 @@ import {AIHostResultHandles} from './AIHostResultHandles';
 import {AIHostEmergencyControl} from './AIHostEmergencyControl';
 import {AIHostToolCatalog} from './AIHostToolCatalog';
 import {hostModelTester, hostSessionResponder} from './AIHostModelCall';
-import {AIResultHandleService} from './AIResultHandleService';
-import {AIQueryAuthority} from './AIQueryAuthority';
 import {AIBackgroundRunService} from './AIBackgroundRunService';
 import {AIToolCatalog} from './AIToolPublication';
 import {AICompatibilityMigrationService} from './AICompatibilityMigrationService';
@@ -235,68 +231,13 @@ function createRuntime({resolved, commands, options}) {
       canonical: reference}, authorization);
   });
   const connectors = new AIConnectorService({adapters, credentialResolver});
-  const approvals = new AIApprovalService({audit,
-    approvalEpoch: () => emergency.approvalEpoch()});
-  let plans;
-  const validateStep = options.validatePlanStep ?? (async (step, {plan}) => {
-    if(!step.connectorRef) return {valid: false,
-      checkId: plan.validationChecks[0] ?? 'connector-required',
-      reason: 'No connector is bound to this executable step.', evidenceRef: null,
-      riskClass: 'R0', approvalRequired: false, approvalBinding: null,
-      preparedOperation: null, retry: {kind: 'mutation',
-        providerReadIdempotent: false, explicitlyIdempotent: false,
-        backendIdempotencyRef: null}};
-    const prepared = await connectors.prepare(step.connectorRef, {
-      operationKind: step.kind, commandId: step.commandId,
-      normalizedArguments: step.arguments, resourceRefs: step.resourceRefs});
-    const riskClass = prepared.riskClass;
-    const approvalRequired = RISK_NUMBER(riskClass) >= 4;
-    const snapshot = plan.connectorSnapshots.find((item) => String(
-      item.connectorId ?? item.connectorRef ?? item.id) === step.connectorRef);
-    return {valid: true, checkId: prepared.validation?.[0]?.checkId ??
-      plan.validationChecks[0], reason: '', evidenceRef: prepared.preparedId,
-    riskClass, approvalRequired, approvalBinding: approvalRequired ? {
-      requirementId: plan.requiredApprovals[0], stepIds: [step.stepId],
-      connectorRef: step.connectorRef, principalRef: snapshot.principalBinding,
-      resourceRefs: step.resourceRefs, environment: prepared.environment ?? 'explicit',
-      riskClass} : null, preparedOperation: {
-      preparedId: prepared.preparedId, connectorSnapshot: snapshot,
-      operationKind: prepared.operationKind, canonicalResourceRefs:
-        prepared.canonicalResourceRefs, accessSurfaceRefs: prepared.accessSurfaceRefs,
-      normalizedArguments: prepared.normalizedArguments,
-      nativeCompiledArtifact: prepared.nativeCompiledArtifact,
-      riskClass, estimatedEffects: prepared.estimatedEffects,
-      budgets: prepared.budgets, validation: prepared.validation,
-      expiresAt: prepared.expiresAt}, retry: prepared.retry ?? {kind:
-      riskClass === 'R0' || riskClass === 'R1' ? 'read' : 'mutation',
-    providerReadIdempotent: false, explicitlyIdempotent: false,
-    backendIdempotencyRef: null}};
-  });
-  plans = new AIPlanService({approvals, validateStep,
-    contextRevision: options.contextRevision ?? (async () =>
-      'unavailable:context-revision-authority'), audit});
-  const executeStep = options.executePlanStep ?? (async ({step,
-    preparedOperation, approvalEvidence}, context) => {
-    if(preparedOperation && step.connectorRef) return resultEnvelope(
-      await connectors.execute(step.connectorRef, preparedOperation.preparedId,
-        approvalEvidence));
-    if(step.commandId) return resultEnvelope(await commands.execute(
-      step.commandId, step.arguments, context));
-    return {status: 'refused', result: null,
-      diagnostics: [{message: 'The plan step has no executable authority.'}],
-      resourceRefs: step.resourceRefs, assetRefs: step.assetRefs, taskRefs: [],
-      nextAllowedActions: [], auditRef: null};
-  });
-  // The host decides and runs plans when it is asked to (the application turns this on): this page then
-  // saves a plan as a project asset, asks the host to validate, approve, reject and run it, and shows the answer.
+  // The host decides and runs plans, approvals, runs, direct queries and result handles (the application turns this
+  // on): this page saves a plan as a project asset, asks the host to validate, approve, reject and run it, and shows
+  // the answer. Without the host those requests are refused.
   const hostLifecycle = options.hostAuthority ? new AIHostPlanLifecycle({
     host, assets}) : null;
-  const planExecution = hostLifecycle ?? new AIPlanExecutionService({plans,
-    tasks: resolved[PLATFORM_SERVICE_IDS.TASKS], executeStep,
-    cancelStep: options.cancelPlanStep ?? (async ({step,
-      preparedOperation}) => step.connectorRef && preparedOperation ?
-      connectors.cancel(step.connectorRef, preparedOperation.preparedId) : false),
-    emergency, audit});
+  const plans = hostLifecycle ?? hostRequired('A plan', {list: () => []});
+  const planExecution = hostLifecycle ?? hostRequired('A plan run', {runs: new Map()});
   const authorization = new AIAuthorizationService({commands,
     emergencyState: (request) => emergency.authorizationCheck(request),
     modelHealth: ({model}) => model.enabled ? allow('Model profile is enabled.',
@@ -336,20 +277,18 @@ function createRuntime({resolved, commands, options}) {
       'ai-budget:deterministic'),
     planValidation: ({operation}) => !operation.plan && ['R0', 'R1'].includes(
       operation.riskClass) ? allow('Low-risk direct operation is permitted.',
-        'ai-plan:bounded-direct') : plans.authorizationCheck({operation}),
-    approvalValidation: ({operation, approvalPolicy}) => approvals.authorizationCheck(
-      {operation, approvalPolicy}),
+        'ai-plan:bounded-direct') : deny('Plans are decided by the host.'),
+    approvalValidation: ({operation}) => ['R0', 'R1'].includes(operation.riskClass) ?
+      allow('No approval is needed for a low-risk read.', 'ai-approval:not-required') :
+      deny('Approvals are decided by the host.'),
     backendAuthorization: ({connector}) => { try { return connectors.get(
       connector.connectorId).identity?.principalId === connector.principalBinding ?
       allow('Backend principal remains bound.', `ai-principal:${connector.principalBinding}`) :
       deny('Backend principal binding is no longer current.'); } catch(error) {
       return deny(error.message); }},
   });
-  const resultHandles = host ? new AIHostResultHandles({host}) : new AIResultHandleService({authorize: (descriptor,
-    _operation, context) => context.currentUser?.id === descriptor.ownerId ||
-      context.currentUser?.permissions?.includes('ai.admin')});
-  const queries = host ? new AIHostQueryAuthority({host}) :
-    new AIQueryAuthority({connectors, authorization, resultHandles});
+  const resultHandles = host ? new AIHostResultHandles({host}) : hostRequired('A result handle');
+  const queries = host ? new AIHostQueryAuthority({host}) : hostRequired('A direct query');
   const localToolCatalog = new AIToolCatalog({commands, authorization});
   const toolCatalog = host ? new AIHostToolCatalog({host, local: localToolCatalog}) : localToolCatalog;
   const backgroundRuns = new AIBackgroundRunService({
@@ -359,13 +298,12 @@ function createRuntime({resolved, commands, options}) {
       diagnostics: [{message: 'No governed background model authority is configured.'}]})),
     emergency, audit});
   const runtime = new AIInterfaceRuntimeService({assets, connectors: host ?
-    new AIHostConnectorService({host, local: connectors}) : connectors, plans: hostLifecycle ?? plans,
-    planExecution, queries, audit, emergency, backgroundRuns,
+    new AIHostConnectorService({host, local: connectors}) : connectors, plans, planExecution, queries, audit, emergency, backgroundRuns,
     tasks: resolved[PLATFORM_SERVICE_IDS.TASKS], toolCatalog,
     modelTester: options.modelTester ?? (host ? hostModelTester(host) : null),
     sessionResponder: options.sessionResponder ?? (host ? hostSessionResponder(host) : null),
     discoveryResponder: options.discoveryResponder ?? null});
-  runtime.authorization = authorization; runtime.approvals = approvals;
+  runtime.authorization = authorization;
   runtime.resultHandles = resultHandles;
   runtime.migration = new AICompatibilityMigrationService({assets, audit});
   runtime.precursor = Object.freeze({moduleId: AI_PRECURSOR_MODULE_ID,
@@ -374,7 +312,7 @@ function createRuntime({resolved, commands, options}) {
       projectId, migrationPackage, context)});
   const disposeRuntime = runtime.dispose.bind(runtime);
   runtime.dispose = async () => {
-    backgroundRuns.dispose(); planExecution.dispose(); disposeRuntime();
+    backgroundRuns.dispose(); planExecution.dispose?.(); disposeRuntime();
     await connectors.close();
   };
   return runtime;
