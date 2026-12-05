@@ -19,6 +19,8 @@ from pgadmin.cdeadmin.design_store.identifiers import uuid7
 from .common import GovernanceError, platform_value
 
 KIND = 'conversation.turn'
+CLOSED = 'conversation.closed'
+TITLE_CHARS = 80
 MAX_TURNS = 20
 MAX_CHARS = 24000
 
@@ -48,8 +50,37 @@ class Conversations:
             raise GovernanceError('The conversation belongs to another agent profile.')
         return [{'at': event['created_at'], **event['payload']} for event in events]
 
+    def closed(self, conversation_id) -> bool:
+        return bool(self._events.by_ref(CLOSED, str(conversation_id)))
+
+    def listing(self, user_id, project) -> list[dict[str, Any]]:
+        """The user's conversations in a project, newest first. Another user's are not shown, not even counted."""
+        project = platform_value(project, 'AI project', 256)
+        grouped: dict[str, list[dict[str, Any]]] = {}
+        for event in self._events.by_subject(project, KIND):
+            if event['user_id'] == str(user_id):
+                grouped.setdefault(event['ref_id'], []).append(event)
+        closed = {event['ref_id'] for event in self._events.by_subject(project, CLOSED)
+                  if event['user_id'] == str(user_id)}
+        rows = [{'conversationId': ref, 'agentProfileId': turns[0]['payload']['agentProfileId'],
+                 'title': turns[0]['payload']['prompt'][:TITLE_CHARS], 'turns': len(turns),
+                 'started': turns[0]['created_at'], 'last': turns[-1]['created_at'], 'closed': ref in closed}
+                for ref, turns in grouped.items()]
+        return sorted(rows, key=lambda row: row['last'], reverse=True)
+
+    def close(self, conversation_id, user_id) -> dict[str, Any]:
+        """Close a conversation: it can be read but not continued. The log is append-only, so closing is an event."""
+        turns = self.turns(conversation_id, user_id)            # unknown and other users' are the same refusal
+        if not self.closed(conversation_id):
+            self._events.append(CLOSED, user_id, subject_id=turns[0]['projectKey'], ref_id=str(conversation_id),
+                                payload={'turns': len(turns)})
+        return {'conversationId': str(conversation_id), 'closed': True}
+
     def history(self, conversation_id, user_id, *, project, agent) -> list[dict[str, str]]:
         """What the model is shown of the earlier turns: the newest that fit, oldest first."""
+        if self.closed(conversation_id):
+            self.turns(conversation_id, user_id)                 # another user's still gets the unknown refusal
+            raise GovernanceError('The AI conversation is closed.')
         kept: list[dict[str, str]] = []
         used = 0
         for turn in reversed(self.turns(conversation_id, user_id, project=project, agent=agent)[-self.max_turns:]):

@@ -941,6 +941,17 @@ def init_app(app) -> None:
             return result
         return answer(work)
 
+    @api.route('/cdeadmin/ai/conversations', methods=['GET'])
+    @pga_login_required
+    def conversation_list():
+        return answer(lambda: {'conversations': conversations_for(app).listing(
+            current_user.id, request.args.get('projectKey') or '')})
+
+    @api.route('/cdeadmin/ai/conversations/<conversation_id>/close', methods=['POST'])
+    @pga_login_required
+    def conversation_close(conversation_id):
+        return answer(lambda: conversations_for(app).close(conversation_id, current_user.id))
+
     @api.route('/cdeadmin/ai/conversations/<conversation_id>', methods=['GET'])
     @pga_login_required
     def conversation_turns(conversation_id):

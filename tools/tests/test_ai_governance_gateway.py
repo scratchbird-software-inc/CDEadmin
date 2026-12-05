@@ -664,3 +664,27 @@ def test_the_ask_route_runs_the_tools_the_host_offers_and_shows_the_model_what_c
     api.world.gateway._transport = Scripted(reply_body(ask_tool))
     plain = api.client.post('/cdeadmin/ai/ask', json=ASK)
     assert plain.status_code == 200 and plain.get_json()['data']['toolCallsMade'] == []
+
+
+def test_conversations_can_be_listed_and_closed_and_a_closed_one_is_not_continued(api):
+    import flask_security
+    project = ASK['projectKey']
+    one = api.client.post('/cdeadmin/ai/ask', json={**ASK, 'conversation': True}).get_json()['data']['conversationId']
+    two = api.client.post('/cdeadmin/ai/ask', json={**ASK, 'conversation': True, 'prompt': 'Second'}).get_json()['data']['conversationId']
+    api.client.post('/cdeadmin/ai/ask', json={**ASK, 'conversationId': one, 'prompt': 'More'})
+    listed = api.client.get('/cdeadmin/ai/conversations?projectKey=' + project).get_json()['data']['conversations']
+    assert {row['conversationId'] for row in listed} == {one, two}
+    assert listed[0]['conversationId'] == one and listed[0]['turns'] == 2 and not listed[0]['closed']
+    assert listed[0]['title'] == ASK['prompt'][:80]
+    flask_security.current_user.id = 2                                   # another person sees none and cannot close
+    assert api.client.get('/cdeadmin/ai/conversations?projectKey=' + project).get_json()['data']['conversations'] == []
+    refused = api.client.post('/cdeadmin/ai/conversations/%s/close' % one)
+    assert refused.status_code == 400 and 'Unknown AI conversation' in refused.get_json()['errormsg']
+    flask_security.current_user.id = 1
+    assert api.client.post('/cdeadmin/ai/conversations/%s/close' % one).get_json()['data']['closed'] is True
+    assert api.client.post('/cdeadmin/ai/conversations/%s/close' % one).status_code == 200      # idempotent
+    after = api.client.post('/cdeadmin/ai/ask', json={**ASK, 'conversationId': one})
+    assert after.status_code == 400 and 'closed' in after.get_json()['errormsg']
+    assert len(api.client.get('/cdeadmin/ai/conversations/' + one).get_json()['data']['turns']) == 2   # still readable
+    listed = api.client.get('/cdeadmin/ai/conversations?projectKey=' + project).get_json()['data']['conversations']
+    assert {row['conversationId']: row['closed'] for row in listed} == {one: True, two: False}
