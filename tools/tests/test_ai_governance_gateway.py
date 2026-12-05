@@ -548,3 +548,19 @@ def test_the_model_test_route_needs_the_manage_permission_and_reports_a_working_
     assert ok.status_code == 200 and ok.get_json()['data']['ok'] is True
     api.state.permissions = ['ai.use']
     assert api.client.post('/cdeadmin/ai/models/test', json={'projectKey': 'proj', 'modelProfileId': 'x'}).status_code == 403
+
+
+def test_a_session_that_names_no_assistant_uses_the_projects_only_one_and_its_mode_is_mapped(api):
+    body = {k: v for k, v in ASK.items() if k != 'assistantId'}
+    ok = api.client.post('/cdeadmin/ai/ask', json={**body, 'mode': 'ASK'})
+    assert ok.status_code == 200 and ok.get_json()['data']['requiresHumanReview']
+    refused = api.client.post('/cdeadmin/ai/ask', json={**body, 'mode': 'DISCOVER'})
+    assert refused.status_code == 400 and 'mode DISCOVER is not allowed' in refused.get_json()['errormsg']
+    api.stored['second'] = ('cdeadmin.ai.v1', content())
+    two = api.client.post('/cdeadmin/ai/ask', json=body)
+    assert two.status_code == 400 and 'Name the assistant: this project has 2' in two.get_json()['errormsg']
+    named = api.client.post('/cdeadmin/ai/ask', json={**body, 'assistantId': 'second'})
+    assert named.status_code == 200
+    api.stored.pop('assistant'); api.stored.pop('second')
+    none = api.client.post('/cdeadmin/ai/ask', json=body)
+    assert none.status_code == 400 and 'this project has 0' in none.get_json()['errormsg']

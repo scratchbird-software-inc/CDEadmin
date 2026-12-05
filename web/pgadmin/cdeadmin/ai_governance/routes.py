@@ -54,6 +54,8 @@ BROKER_KEY = 'cdeadmin_ai_session_broker'
 EXECUTOR_KEY = 'cdeadmin_ai_executor'
 RESULTS_KEY = 'cdeadmin_ai_run_results'
 REVISIONS_KEY = 'cdeadmin_ai_context_revisions'
+#: The AI Interface's session modes, as the assistant's session policy names them. A mode with no entry is not asked.
+INTERFACE_MODES = {'ASK': 'ask', 'ANALYZE': 'explain', 'PLAN': 'plan'}
 HANDLES_KEY = 'cdeadmin_ai_result_handles'
 QUERIES_KEY = 'cdeadmin_ai_queries'
 TOOLCATALOG_KEY = 'cdeadmin_ai_tool_catalog'
@@ -855,10 +857,17 @@ def init_app(app) -> None:
             if 'ai.use' not in permissions:
                 raise ApprovalFailure('AUTHORIZATION_DENIED', 'The current user lacks ai.use.')
             source = source_for(body)
-            content = load_assistant(source, str(body.get('assistantId') or ''))
+            assistant = str(body.get('assistantId') or '')
+            if not assistant:                                  # a session names no assistant: the project's only one is used
+                keys = source.asset_keys('cdeadmin.ai.v1')
+                if len(keys) != 1:
+                    raise GovernanceError('Name the assistant: this project has %d.' % len(keys))
+                assistant = keys[0]
+            content = load_assistant(source, assistant)
             loaded = load_agent(source, str(body.get('agentProfileId') or ''))
             model, data_policy = loaded['modelProfile'], loaded['dataPolicy']
-            mode = body.get('mode') or content['sessionPolicy']['defaultMode']
+            requested = body.get('mode')
+            mode = INTERFACE_MODES.get(requested, requested) or content['sessionPolicy']['defaultMode']
             items = body.get('contextItems') or []
             scopes = {item['id']: item for item in content['savedContextRefs']}
             levels = [scopes[i['scopeId']]['sensitivity'] for i in items if isinstance(i, dict) and i.get('scopeId') in scopes]

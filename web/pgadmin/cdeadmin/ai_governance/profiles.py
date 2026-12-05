@@ -64,6 +64,11 @@ class ProjectProfileSource:
                 index[(asset['asset_type'], identity)] = full['content']
         self._index = index
 
+    def asset_keys(self, asset_type: str) -> list[str]:
+        """The keys of the project's assets of one type."""
+        state = self._service.project_state(self._user, self._roles, self._project)
+        return sorted(asset['asset_id'] for asset in state.get('assets', []) if asset.get('asset_type') == asset_type)
+
     def asset_content(self, asset_type: str, asset_key: str) -> dict[str, Any]:
         """The content of one stored asset of a given type, by its asset key."""
         found = self._service.get_asset(self._user, self._roles, self._project, asset_key)

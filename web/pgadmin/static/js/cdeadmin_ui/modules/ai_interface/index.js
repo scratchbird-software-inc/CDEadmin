@@ -20,6 +20,7 @@ export * from './AIHostQueryAuthority';
 export * from './AIHostResultHandles';
 export * from './AIHostEmergencyControl';
 export * from './AIHostToolCatalog';
+export * from './AIHostModelCall';
 export * from './AICompatibilityMigrationService';
 export * from './AIInterfaceContracts';
 export * from './AIFormRuntime';

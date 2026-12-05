@@ -39,7 +39,10 @@ export class AIHostClient {
     return response?.data?.data;
   }
 
-  post(path, body={}) { return this._call(() => this.api.post(`${ROOT}/${path}`, body)); }
+  post(path, body={}, config=null) {
+    return this._call(() => config ? this.api.post(`${ROOT}/${path}`, body, config) :
+      this.api.post(`${ROOT}/${path}`, body));
+  }
   get(path) { return this._call(() => this.api.get(`${ROOT}/${path}`)); }
 
   // plans
@@ -65,6 +68,10 @@ export class AIHostClient {
   authorize(scope, connectorId, operation) {
     return this.post('authorize', {...scope, connectorId, operation});
   }
+
+  // the model: a governed question (the host builds the request, calls the model and admits the answer) and a model test
+  ask(scope, body, {signal}={}) { return this.post('ask', {...scope, ...body}, signal ? {signal} : null); }
+  testModel(scope, modelProfileId) { return this.post('models/test', {...scope, modelProfileId}); }
 
   // the tools a model is offered, and carrying out a call (only commands a host route carries)
   tools(scope) { return this.post('tools', scope); }

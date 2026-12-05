@@ -468,7 +468,7 @@ export class AIInterfaceRuntimeService {
     case 'ai.agent_profile.disable': return asset('AIAgentProfile');
     case 'ai.model_profile.create': return asset('AIModelProfile');
     case 'ai.model_profile.update': return asset('AIModelProfile');
-    case 'ai.model_profile.test': return this.testModel(args.profile, context);
+    case 'ai.model_profile.test': return this.testModel(args.profile, scoped);
     case 'ai.model_profile.disable': return asset('AIModelProfile');
     case 'ai.tool_policy.update': return asset('AIToolPolicy');
     case 'ai.data_policy.update': return asset('AIDataPolicy');

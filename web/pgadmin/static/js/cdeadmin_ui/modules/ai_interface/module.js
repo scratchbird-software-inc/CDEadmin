@@ -29,6 +29,7 @@ import {AIHostQueryAuthority} from './AIHostQueryAuthority';
 import {AIHostResultHandles} from './AIHostResultHandles';
 import {AIHostEmergencyControl} from './AIHostEmergencyControl';
 import {AIHostToolCatalog} from './AIHostToolCatalog';
+import {hostModelTester, hostSessionResponder} from './AIHostModelCall';
 import {AIResultHandleService} from './AIResultHandleService';
 import {AIQueryAuthority} from './AIQueryAuthority';
 import {AIBackgroundRunService} from './AIBackgroundRunService';
@@ -361,8 +362,8 @@ function createRuntime({resolved, commands, options}) {
     new AIHostConnectorService({host, local: connectors}) : connectors, plans: hostLifecycle ?? plans,
     planExecution, queries, audit, emergency, backgroundRuns,
     tasks: resolved[PLATFORM_SERVICE_IDS.TASKS], toolCatalog,
-    modelTester: options.modelTester ?? null,
-    sessionResponder: options.sessionResponder ?? null,
+    modelTester: options.modelTester ?? (host ? hostModelTester(host) : null),
+    sessionResponder: options.sessionResponder ?? (host ? hostSessionResponder(host) : null),
     discoveryResponder: options.discoveryResponder ?? null});
   runtime.authorization = authorization; runtime.approvals = approvals;
   runtime.resultHandles = resultHandles;

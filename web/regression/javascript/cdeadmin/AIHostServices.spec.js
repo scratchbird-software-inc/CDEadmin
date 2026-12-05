@@ -4,7 +4,7 @@
 
 import {
   AIHostClient, AIHostConnectorService, AIHostEmergencyControl, AIHostQueryAuthority,
-  AIHostResultHandles, AIHostToolCatalog,
+  AIHostResultHandles, AIHostToolCatalog, hostModelTester, hostSessionResponder,
 } from 'sources/cdeadmin_ui/modules/ai_interface';
 
 const view = (id, connectorClass='database_provider', state='unconfigured') => ({
@@ -228,5 +228,43 @@ describe('AIHostToolCatalog', () => {
     expect(await tools.invokeReadTool('discovery.search', {}, context)).toBe('read');
     expect(tools.hostBacked).toBe(true);
     expect(() => new AIHostToolCatalog({})).toThrow(TypeError);
+  });
+});
+
+describe('the host model call', () => {
+  const session = {projectId: 'analytics', agentProfileRef: 'agent', mode: 'ASK'};
+
+  it('asks the host to call the model and sends only the prompt, the mode and the scopes the session names', async () => {
+    const host = {ask: jest.fn(async () => ({output: {text: 'ok'}, requiresHumanReview: true}))};
+    const signal = new AbortController().signal;
+    const answer = await hostSessionResponder(host)({session, prompt: 'What tables?',
+      context: [{reference: 'scope-db', exposureLevel: 'SCHEMA', classification: 'INTERNAL'}], signal}, {});
+    expect(answer.requiresHumanReview).toBe(true);
+    expect(host.ask).toHaveBeenCalledWith({projectKey: 'analytics', agentProfileId: 'agent'},
+      {prompt: 'What tables?', mode: 'ASK', contextItems: [{scopeId: 'scope-db'}]}, {signal});
+    await expect(hostSessionResponder(host)({session: {...session, projectId: null}, prompt: 'x', context: []}))
+      .rejects.toThrow();
+    expect(() => hostSessionResponder({})).toThrow(TypeError);
+  });
+
+  it('tests a stored model profile through the host, never sending the profile', async () => {
+    const host = {testModel: jest.fn(async () => ({ok: true, provider: 'acme'}))};
+    const tester = hostModelTester(host);
+    expect(await tester({profileId: 'model-main', credentialRef: 'cde-secret://ai/key'}, {projectId: 'analytics'}))
+      .toEqual({ok: true, provider: 'acme'});
+    expect(host.testModel).toHaveBeenCalledWith({projectKey: 'analytics'}, 'model-main');
+    await expect(tester({profileId: 'm'}, {})).rejects.toThrow();
+    expect(() => hostModelTester({})).toThrow(TypeError);
+  });
+
+  it('sends the request path with an abort signal only when there is one', async () => {
+    const api = {get: jest.fn(), post: jest.fn(async () => ({data: {data: {}}}))};
+    const client = new AIHostClient(api); const signal = new AbortController().signal;
+    await client.ask({projectKey: 'p', agentProfileId: 'a'}, {prompt: 'x'}, {signal});
+    await client.ask({projectKey: 'p', agentProfileId: 'a'}, {prompt: 'x'});
+    await client.testModel({projectKey: 'p'}, 'm');
+    expect(api.post).toHaveBeenNthCalledWith(1, '/cdeadmin/ai/ask', {projectKey: 'p', agentProfileId: 'a', prompt: 'x'}, {signal});
+    expect(api.post).toHaveBeenNthCalledWith(2, '/cdeadmin/ai/ask', {projectKey: 'p', agentProfileId: 'a', prompt: 'x'});
+    expect(api.post).toHaveBeenNthCalledWith(3, '/cdeadmin/ai/models/test', {projectKey: 'p', modelProfileId: 'm'});
   });
 });

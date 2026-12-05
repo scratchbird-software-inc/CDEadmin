@@ -62,7 +62,7 @@ function architecture(options={}) {
 describe('AI Interface host authority', () => {
   it('uses the host for plans and runs only when asked to, and keeps the page authorities otherwise', async () => {
     const hostClient = {validatePlan: jest.fn(), planStatus: jest.fn(), run: jest.fn(), syncConnectors: jest.fn(),
-      compileQuery: jest.fn(), resultSlice: jest.fn(), emergencyAction: jest.fn(), tools: jest.fn(),
+      compileQuery: jest.fn(), resultSlice: jest.fn(), emergencyAction: jest.fn(), tools: jest.fn(), ask: jest.fn(), testModel: jest.fn(),
       emergency: jest.fn(async () => { throw new Error('offline'); })};
     const on = architecture({hostAuthority: true, hostClient});
     const runtimeOn = await on.services.resolve(AI_INTERFACE_RUNTIME_SERVICE_ID);
@@ -73,9 +73,11 @@ describe('AI Interface host authority', () => {
     expect(runtimeOn.emergency).toBeInstanceOf(AIHostEmergencyControl);
     expect(runtimeOn.resultHandles).toBeInstanceOf(AIHostResultHandles);
     expect(runtimeOn.toolCatalog).toBeInstanceOf(AIHostToolCatalog);
+    expect(runtimeOn.capabilities()).toMatchObject({sessionTurns: true, modelTesting: true});   // the host calls the model
     const off = architecture();
     const runtimeOff = await off.services.resolve(AI_INTERFACE_RUNTIME_SERVICE_ID);
     expect(runtimeOff.planExecution).not.toBeInstanceOf(AIHostPlanLifecycle);
+    expect(runtimeOff.capabilities()).toMatchObject({sessionTurns: false, modelTesting: false});
   });
 });
 
