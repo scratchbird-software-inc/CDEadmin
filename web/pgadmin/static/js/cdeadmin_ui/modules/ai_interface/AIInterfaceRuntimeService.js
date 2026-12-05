@@ -436,7 +436,7 @@ export class AIInterfaceRuntimeService {
       args.reference, context);
     case 'ai.context.set_exposure': return this.setContextExposure(args.sessionId,
       args.exposure, context);
-    case 'ai.plan.create': return this.plans.create(args.plan, context);
+    case 'ai.plan.create': return this.plans.create(args.plan, {projectId: args.projectId, ...context});
     case 'ai.plan.validate': return this.plans.validate(args.planId,
       {approvalPolicy: args.approvalPolicy, budgetPolicy: args.budgetPolicy,
         ...context});

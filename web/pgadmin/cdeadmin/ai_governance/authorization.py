@@ -382,8 +382,14 @@ class AIAuthorization:
                           and risk != 'R7'
                           and not (command['exposure'] == 'read_only' and _risk_index(risk) > 1)
                           and not (command['exposure'] == 'draft_only' and _risk_index(risk) > 2))
-        if not decide('tool_exposure', valid_exposure, 'Command is not safely AI-exposed.' if has_permission
-                      else 'The user lacks %s.' % command['permission']):
+        if not has_permission:
+            why_not = 'The user lacks %s.' % command['permission']
+        elif command['risk'] != risk:
+            why_not = ('The operation is risk %s, but %s covers only %s and no AI command covers a higher risk.'
+                       % (risk, command['id'], command['risk']))
+        else:
+            why_not = 'Command is not safely AI-exposed.'
+        if not decide('tool_exposure', valid_exposure, why_not):
             return deny()
         tool_allowed = (command['id'] not in tool_policy['deniedCommandIds']
                         and (command['id'] in tool_policy['commandIds'] or command['moduleId'] in tool_policy['moduleIds'])

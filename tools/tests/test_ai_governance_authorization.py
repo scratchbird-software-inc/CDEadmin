@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import copy
 import sys
+import types
 from pathlib import Path
 from types import ModuleType
 
@@ -194,7 +195,8 @@ def test_a_command_with_no_host_route_is_refused_whatever_the_page_says():
 
 
 def test_the_risk_must_match_the_catalog_and_the_user_must_hold_the_commands_permission():
-    assert authority().evaluate(operation(riskClass='R2'), context())['deniedAt'] == 'tool_exposure'
+    wrong = authority().evaluate(operation(riskClass='R2'), context())
+    assert wrong['deniedAt'] == 'tool_exposure' and 'covers only R1' in wrong['reason']
     # ai.query.execute_read needs ai.delegate_read: holding only the draft permission is not enough.
     decision = authority().evaluate(operation(), context(permissions=('ai.use', 'ai.delegate_read')))
     assert decision['allowed'] is True
@@ -412,6 +414,8 @@ def api(monkeypatch):
     service = FakeAssets(stored_profiles())
     monkeypatch.setattr(assets, 'service_for_app', lambda app: service)
     monkeypatch.setattr(routes, '_permissions', lambda app, user: ['ai.use', 'ai.delegate_read'])
+    monkeypatch.setattr(routes, 'connectors_for', lambda app: types.SimpleNamespace(      # the connector service's live state
+        ensure=lambda profile: None, get=lambda connector_id: {'state': 'ready'}))
     app = Flask('ai')
     app.extensions[routes.EXTENSION_KEY] = authority()
     routes.init_app(app)

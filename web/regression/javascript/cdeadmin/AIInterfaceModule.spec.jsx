@@ -20,7 +20,7 @@ import {
 } from 'sources/cdeadmin_ui/specifications/ai_discovery_zero_grey';
 import {
   AI_INTERFACE_RUNTIME_SERVICE_ID, AI_PRECURSOR_MIGRATION_MODE,
-  AI_PRECURSOR_MODULE_ID, AI_SESSION_TURN_TASK, AIInterfaceWorkspace,
+  AI_PRECURSOR_MODULE_ID, AI_SESSION_TURN_TASK, AIHostPlanLifecycle, AIInterfaceWorkspace,
   adaptAIFormCommandArguments, registerAIInterfaceModule,
   secureAIFormCommandArguments,
 } from 'sources/cdeadmin_ui/modules/ai_interface';
@@ -57,6 +57,19 @@ function architecture(options={}) {
   registerAIInterfaceModule({modules, services, options});
   return {...registries, modules, client};
 }
+
+describe('AI Interface host authority', () => {
+  it('uses the host for plans and runs only when asked to, and keeps the page authorities otherwise', async () => {
+    const hostClient = {validatePlan: jest.fn(), planStatus: jest.fn(), run: jest.fn()};
+    const on = architecture({hostAuthority: true, hostClient});
+    const runtimeOn = await on.services.resolve(AI_INTERFACE_RUNTIME_SERVICE_ID);
+    expect(runtimeOn.planExecution).toBeInstanceOf(AIHostPlanLifecycle);
+    expect(runtimeOn.plans).toBe(runtimeOn.planExecution);
+    const off = architecture();
+    const runtimeOff = await off.services.resolve(AI_INTERFACE_RUNTIME_SERVICE_ID);
+    expect(runtimeOff.planExecution).not.toBeInstanceOf(AIHostPlanLifecycle);
+  });
+});
 
 describe('AI Interface activation', () => {
   it('registers all exact command risk/task/authority metadata and permissions', async () => {

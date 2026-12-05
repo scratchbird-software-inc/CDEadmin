@@ -386,7 +386,8 @@ def api(monkeypatch, store, clock):
             thread.start()
             return thread
     monkeypatch.setattr(routes, 'executor_for', lambda app: NoExecutor())
-    monkeypatch.setattr(routes, 'connectors_for', lambda app: types.SimpleNamespace(ensure=lambda profile: None))
+    monkeypatch.setattr(routes, 'connectors_for', lambda app: types.SimpleNamespace(
+        ensure=lambda profile: None, get=lambda connector_id: {'state': 'ready'}))
     routes.init_app(app)
     return types.SimpleNamespace(client=app.test_client(), state=state, store=store, approvals=approvals, app=app,
                                  lifecycle=lifecycle, guard=guard, handed=handed)
@@ -434,6 +435,7 @@ def test_the_whole_lifecycle_runs_through_the_routes_and_only_on_the_hosts_own_r
         api.guard.assert_execution_decision(decision['decisionId'], 7, 'ai.query.execute_mutation',
                                             {'sql': 'update t set a = 1'})        # the decision is used once
     assert len(api.handed) == 1 and api.handed[0]['run_id'] == run['runId']       # the run was handed to the host executor
+    assert api.handed[0]['contexts']['connector-main']['connectorProfile']['state'] == 'ready'   # the service's state, not the stored 'unconfigured'
     mine = {'id': 7, 'permissions': []}                                            # the executor's own calls, driven here
     plan_now = api.handed[0]['plan']
     for step_id, status in (('step-read', 'running'), ('step-read', 'succeeded'),

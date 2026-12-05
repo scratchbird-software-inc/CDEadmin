@@ -13,6 +13,8 @@ export * from './AIRetryPolicyService';
 export * from './AIPlanService';
 export * from './AIPlanExecutionService';
 export * from './AIBackgroundRunService';
+export * from './AIHostClient';
+export * from './AIHostPlanLifecycle';
 export * from './AICompatibilityMigrationService';
 export * from './AIInterfaceContracts';
 export * from './AIFormRuntime';

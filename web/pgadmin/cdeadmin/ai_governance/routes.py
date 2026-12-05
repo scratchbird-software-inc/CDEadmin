@@ -296,6 +296,13 @@ def init_app(app) -> None:
         return ProjectProfileSource(service_for_app(app), current_user.id, tuple(role.id for role in current_user.roles),
                                     str(body.get('projectKey') or ''))
 
+    def live_profile(profile):
+        """The stored connector profile with the state the connector service holds now. The stored state is the author's
+        starting value ('unconfigured'); whether the connector is usable is the service's to say."""
+        service = connectors_for(app)
+        service.ensure(profile)
+        return {**profile, 'state': service.get(profile['connectorId'])['state']}
+
     def human():
         return {'id': current_user.id, 'permissions': _permissions(app, current_user), 'isAIPrincipal': False}
 
@@ -340,7 +347,7 @@ def init_app(app) -> None:
             if isinstance(reference, dict) and reference.get('planId'):
                 context['storedPlan'] = source.get('cdeadmin.ai_interface.plan.v1', str(reference['planId']))
             context['user'] = {'id': current_user.id, 'permissions': _permissions(app, current_user)}
-            connectors_for(app).ensure(context['connectorProfile'])
+            context['connectorProfile'] = live_profile(context['connectorProfile'])
             return authorization_for(app).evaluate(body.get('operation'), context)
         return answer(work)
 
@@ -432,7 +439,7 @@ def init_app(app) -> None:
                     context = load_context(source, str(body.get('agentProfileId') or ''), connector_id)
                     context['user'] = {'id': current_user.id, 'permissions': user['permissions']}
                     context['storedPlan'] = loaded['plan']
-                    connectors_for(app).ensure(context['connectorProfile'])
+                    context['connectorProfile'] = live_profile(context['connectorProfile'])
                     contexts[connector_id] = context
                 thread = executor_for(app).start(
                     plan=plan, run_id=run['runId'], user={'id': current_user.id, 'permissions': user['permissions']},

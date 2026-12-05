@@ -663,3 +663,19 @@ def test_a_trial_open_uses_the_first_language_the_connection_offers_and_stops_if
     nothing = StudioSessionBroker(lambda u, r: runtime, Offers(live.stack.studio, []), live.stack.results)
     with pytest.raises(BrokerError, match='offers no query language'):
         nothing.open(user_id=1, connection_ref=CONNECTION, language_profile='')
+
+
+def test_a_row_is_read_by_the_columns_key_which_can_differ_from_its_name(live, monkeypatch):
+    real = live.stack.results.render
+
+    def keyed(*args, **kwargs):
+        page = real(*args, **kwargs)
+        model = page['view_model']
+        model['columns'] = [{**c, 'key': 'k%d' % i} for i, c in enumerate(model['columns'])]
+        model['rows'] = [{'k%d' % i: v for i, v in enumerate(row.values())} for row in model['rows']]
+        return page
+    monkeypatch.setattr(live.stack.results, 'render', keyed)
+    session = live.broker.open(user_id=1, connection_ref=CONNECTION, language_profile='sqlite-sql')
+    result = session.execute('select 1 as one, 2 as two', None, max_rows=5, timeout_seconds=10)
+    session.close()
+    assert [c['name'] for c in result['columns']] == ['one', 'two'] and result['rows'] == [[1, 2]]

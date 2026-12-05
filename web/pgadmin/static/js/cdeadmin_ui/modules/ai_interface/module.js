@@ -22,6 +22,8 @@ import {AIApprovalService} from './AIApprovalService';
 import {AIPlanService} from './AIPlanService';
 import {AIPlanExecutionService} from './AIPlanExecutionService';
 import {AIAuthorizationService} from './AIAuthorizationService';
+import {AIHostClient} from './AIHostClient';
+import {AIHostPlanLifecycle} from './AIHostPlanLifecycle';
 import {AIResultHandleService} from './AIResultHandleService';
 import {AIQueryAuthority} from './AIQueryAuthority';
 import {AIBackgroundRunService} from './AIBackgroundRunService';
@@ -275,7 +277,11 @@ function createRuntime({resolved, commands, options}) {
       resourceRefs: step.resourceRefs, assetRefs: step.assetRefs, taskRefs: [],
       nextAllowedActions: [], auditRef: null};
   });
-  const planExecution = new AIPlanExecutionService({plans,
+  // The host decides and runs plans when it is asked to (the application turns this on): this page then
+  // saves a plan as a project asset, asks the host to validate, approve, reject and run it, and shows the answer.
+  const hostLifecycle = options.hostAuthority ? new AIHostPlanLifecycle({
+    host: options.hostClient ?? new AIHostClient(options.api), assets}) : null;
+  const planExecution = hostLifecycle ?? new AIPlanExecutionService({plans,
     tasks: resolved[PLATFORM_SERVICE_IDS.TASKS], executeStep,
     cancelStep: options.cancelPlanStep ?? (async ({step,
       preparedOperation}) => step.connectorRef && preparedOperation ?
@@ -340,7 +346,7 @@ function createRuntime({resolved, commands, options}) {
       resultRefs: [], taskRefs: [], nextState: null,
       diagnostics: [{message: 'No governed background model authority is configured.'}]})),
     emergency, audit});
-  const runtime = new AIInterfaceRuntimeService({assets, connectors, plans,
+  const runtime = new AIInterfaceRuntimeService({assets, connectors, plans: hostLifecycle ?? plans,
     planExecution, queries, audit, emergency, backgroundRuns,
     tasks: resolved[PLATFORM_SERVICE_IDS.TASKS], toolCatalog,
     modelTester: options.modelTester ?? null,
@@ -444,7 +450,7 @@ export function registerAIInterfaceModule({modules, services, api,
     id: AI_INTERFACE_RUNTIME_SERVICE_ID, version: '1.0.0', dependencies: [
       PLATFORM_SERVICE_IDS.TASKS, PLATFORM_SERVICE_IDS.CREDENTIALS,
       PROJECT_ASSET_SERVICE_ID], factory: ({services: resolved}) => createRuntime({
-      resolved, commands: modules.commands, options})}));
+      resolved, commands: modules.commands, options: {...options, api: options.api ?? api}})}));
   const removeModule = modules.register(aiInterfaceModuleDefinition(services));
   return () => { removeModule(); removers.reverse().forEach((remove) => remove()); };
 }

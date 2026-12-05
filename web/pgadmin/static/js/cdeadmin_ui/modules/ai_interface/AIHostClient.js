@@ -1,0 +1,72 @@
+/////////////////////////////////////////////////////////////
+// CDEadmin AI host client: the page's only door to the host's AI decisions.
+//
+// The host (cdeadmin/ai_governance) decides authorization, approval, plan lifecycle and execution
+// (docs/AI_HOST_AUTHORITY_DESIGN.md). This client sends a request and returns what the host
+// answered. It reads no policy, computes no decision and keeps no authority of its own.
+/////////////////////////////////////////////////////////////
+
+import {platformValue} from '../../platform/serviceUtils';
+
+export class AIHostError extends Error {
+  constructor(error) {
+    const response = error?.response?.data;
+    super(response?.errormsg || error?.message || 'The AI host request failed.');
+    this.name = 'AIHostError';
+    this.category = response?.category || 'HOST_REQUEST_FAILED';
+    this.status = error?.response?.status ?? 0;
+    this.cause = error;
+  }
+}
+
+const ROOT = '/cdeadmin/ai';
+
+function segment(value, label) {
+  return encodeURIComponent(platformValue(value, label, 256));
+}
+
+export class AIHostClient {
+  constructor(api) {
+    if(!api || typeof api.get !== 'function' || typeof api.post !== 'function') throw new TypeError(
+      'The AI host client requires the application API.');
+    this.api = api;
+  }
+
+  async _call(request) {
+    let response;
+    try { response = await request(); } catch(error) { throw new AIHostError(error); }
+    if(response?.data?.success === 0) throw new AIHostError({response});
+    return response?.data?.data;
+  }
+
+  post(path, body={}) { return this._call(() => this.api.post(`${ROOT}/${path}`, body)); }
+  get(path) { return this._call(() => this.api.get(`${ROOT}/${path}`)); }
+
+  // plans
+  planStatus(scope) { return this.post('plans/status', scope); }
+  validatePlan(scope) { return this.post('plans/validate', scope); }
+  approvePlan(scope, {requirementId, method, confirmationText}) {
+    return this.post('plans/approve', {...scope, requirementId, method, confirmationText});
+  }
+  rejectPlan(scope, reason) { return this.post('plans/reject', {...scope, reason}); }
+  runPlan(scope, options={}) { return this.post('plans/run', {...scope, ...options}); }
+  contextRevision(scope, connectorIds) {
+    return this.post('context-revision', {...scope, connectorIds});
+  }
+
+  // runs (visible only to the person who started them)
+  run(runId) { return this.get(`runs/${segment(runId, 'AI run ID')}`); }
+  cancelRun(runId) { return this.post(`runs/${segment(runId, 'AI run ID')}/cancel`); }
+  stepResult(runId, stepId) {
+    return this.get(`runs/${segment(runId, 'AI run ID')}/results/${segment(stepId, 'AI step ID')}`);
+  }
+
+  // one authorization decision (the seventeen checks) for an operation
+  authorize(scope, connectorId, operation) {
+    return this.post('authorize', {...scope, connectorId, operation});
+  }
+
+  // which Data Manager connections the AI was given, and which are up
+  connections() { return this.get('connections'); }
+  startConnection(connectionId) { return this.post('connections/start', {connectionId}); }
+}

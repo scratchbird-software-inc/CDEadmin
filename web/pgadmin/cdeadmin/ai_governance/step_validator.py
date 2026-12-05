@@ -90,4 +90,4 @@ class DatabaseStepValidator:
                 'evidenceRef': prepared['preparedId'], 'riskClass': risk, 'approvalRequired': approval,
                 'approvalBinding': binding,
                 'preparedOperation': {name: prepared[name] for name in PREPARED_FIELDS},
-                'retry': {'kind': 'read' if not approval else 'mutation'}}
+                'retry': {} if approval else {'kind': 'read', 'providerReadIdempotent': True}}

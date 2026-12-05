@@ -190,7 +190,7 @@ export function initializeCDEadminPlatform({api, services: serviceOptions}={}) {
   });
   if(!moduleRegistry.has(AI_INTERFACE_MODULE_ID)) registerAIInterfaceModule({
     modules: moduleRegistry, services: serviceRegistry, api,
-    options: serviceOptions?.aiInterface ?? {},
+    options: {hostAuthority: Boolean(api), ...(serviceOptions?.aiInterface ?? {})},
   });
   if(!moduleRegistry.has(DISCOVERY_INTELLIGENCE_MODULE_ID)) {
     registerDiscoveryIntelligenceModule({modules: moduleRegistry,

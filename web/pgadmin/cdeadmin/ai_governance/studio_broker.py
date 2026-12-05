@@ -95,8 +95,11 @@ class StudioBrokerSession:
             with self._lock:
                 self._occurrence = None
         model = page['view_model'] if isinstance(page['view_model'], dict) else {}
-        names = [str(c.get('name') if isinstance(c, dict) else c) for c in model.get('columns', [])]
-        rows = [[row.get(name) for name in names] if isinstance(row, dict) else list(row) for row in model.get('rows', [])]
+        columns = model.get('columns', [])
+        names = [str(c.get('name') if isinstance(c, dict) else c) for c in columns]
+        # A row is keyed by the column's ``key`` (which can differ from its name, for example for duplicate names).
+        keys = [str(c.get('key') if isinstance(c, dict) and c.get('key') is not None else name) for c, name in zip(columns, names)]
+        rows = [[row.get(key) for key in keys] if isinstance(row, dict) else list(row) for row in model.get('rows', [])]
         meta = page.get('page', {})
         return {'columns': [{'name': name, 'type': ''} for name in names], 'rows': rows,
                 'truncated': bool(meta.get('next_cursor') or meta.get('provider_continuation')),
