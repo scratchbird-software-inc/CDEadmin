@@ -688,3 +688,25 @@ def test_conversations_can_be_listed_and_closed_and_a_closed_one_is_not_continue
     assert len(api.client.get('/cdeadmin/ai/conversations/' + one).get_json()['data']['turns']) == 2   # still readable
     listed = api.client.get('/cdeadmin/ai/conversations?projectKey=' + project).get_json()['data']['conversations']
     assert {row['conversationId']: row['closed'] for row in listed} == {one: True, two: False}
+
+
+def test_a_question_can_be_cancelled_and_a_cancelled_turn_is_not_recorded_or_returned(api):
+    early = api.client.post('/cdeadmin/ai/ask/cancel', json={'turnId': 'turn-1'})
+    assert early.get_json()['data'] == {'turnId': 'turn-1', 'cancelled': True, 'running': False}
+    refused = api.client.post('/cdeadmin/ai/ask', json={**ASK, 'conversation': True, 'turnId': 'turn-1'})
+    assert refused.status_code == 400 and 'cancelled' in refused.get_json()['errormsg']
+    assert api.client.get('/cdeadmin/ai/conversations?projectKey=proj').get_json()['data']['conversations'] == []
+    # a cancel that arrives while the provider is working
+    original = api.world.transport.post
+
+    def cancelling(**kwargs):
+        api.client.post('/cdeadmin/ai/ask/cancel', json={'turnId': 'turn-2'})
+        return original(**kwargs)
+    api.world.transport.post = cancelling
+    midway = api.client.post('/cdeadmin/ai/ask', json={**ASK, 'conversation': True, 'turnId': 'turn-2'})
+    assert midway.status_code == 400 and 'cancelled' in midway.get_json()['errormsg']
+    assert api.client.get('/cdeadmin/ai/conversations?projectKey=proj').get_json()['data']['conversations'] == []
+    api.world.transport.post = original
+    # the same id is free again once the turn has ended, and a question with no turn id is unaffected
+    assert api.client.post('/cdeadmin/ai/ask', json={**ASK, 'turnId': 'turn-2'}).status_code == 200
+    assert api.client.post('/cdeadmin/ai/ask', json=ASK).status_code == 200

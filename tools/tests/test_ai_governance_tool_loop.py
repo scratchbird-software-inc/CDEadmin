@@ -110,3 +110,36 @@ def test_a_large_result_is_cut_before_it_is_shown():
 def test_malformed_tool_calls_are_refused(value):
     with pytest.raises(GovernanceError):
         parse_tool_calls(value)
+
+
+def test_a_cancelled_turn_stops_before_the_next_model_call_and_the_next_tool_call():
+    state = {'stop': False}
+    script = Script(answer(('ai.query.compile', {}), ('ai.query.compile', {})), answer())
+    ran = []
+
+    def invoke(command, arguments):
+        ran.append(command)
+        state['stop'] = True
+        return {}
+    with pytest.raises(GovernanceError, match='cancelled'):
+        run(script, {'ai.query.compile': tool('ai.query.compile')}, invoke=invoke, cancelled=lambda: state['stop'])
+    assert ran == ['ai.query.compile'] and len(script.seen) == 1
+
+
+def test_turns_are_cancelled_per_user_and_an_early_cancel_is_kept_for_a_while():
+    from pgadmin.cdeadmin.ai_governance.turns import Turns, EARLY_CANCEL_SECONDS
+    now = [0.0]
+    turns = Turns(clock=lambda: now[0])
+    assert turns.begin('t1', 1) is False and turns.cancelled('t1', 1) is False
+    assert turns.cancel('t1', 2)['running'] is False            # another person's cancel does not touch it
+    assert turns.cancelled('t1', 1) is False
+    assert turns.cancel('t1', 1)['running'] is True and turns.cancelled('t1', 1)
+    turns.end('t1', 1)
+    assert turns.cancelled('t1', 1) is False
+    turns.cancel('t3', 1)                                        # arrives before the turn
+    assert turns.begin('t3', 1) is True
+    turns.cancel('t4', 1)
+    now[0] += EARLY_CANCEL_SECONDS + 1
+    assert turns.begin('t4', 1) is False                         # stale
+    with pytest.raises(GovernanceError):
+        turns.cancel('', 1)

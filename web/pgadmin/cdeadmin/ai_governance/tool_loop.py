@@ -43,16 +43,25 @@ def _shown(value: Any) -> Any:
     return {'truncated': True, 'text': text[:MAX_OBSERVATION_CHARS]}
 
 
+def _stop_if(cancelled) -> None:
+    if cancelled():
+        raise GovernanceError('The AI turn was cancelled.')
+
+
 def run(*, ask: Callable[..., dict[str, Any]], tools: dict[str, dict[str, Any]], invoke: Callable[[str, dict], Any],
-        admit: Callable[[str, Any], str | None], max_rounds: int = MAX_ROUNDS, max_calls: int = MAX_CALLS):
+        admit: Callable[[str, Any], str | None], max_rounds: int = MAX_ROUNDS, max_calls: int = MAX_CALLS,
+        cancelled: Callable[[], bool] = lambda: False):
     """Ask, run what the host allows, show the outcomes, and ask again, until the model answers without a request or
     the limits are reached. ``admit(commandId, result)`` returns a reason when the model may not see the result.
+
+    ``cancelled()`` is checked before each model call and each tool call; a cancelled turn raises.
 
     Returns (the final answer, the calls made as [{commandId, ok}], why the loop stopped early or None)."""
     observations: list[dict[str, Any]] = []
     made: list[dict[str, Any]] = []
     rounds = 0
     while True:
+        _stop_if(cancelled)
         remaining = max(0, min(max_rounds - rounds, max_calls - len(made))) if tools else 0
         answer = ask(tools=[describe(tool) for tool in tools.values()] if remaining else [], observations=list(observations),
                      calls_remaining=remaining)
@@ -63,6 +72,7 @@ def run(*, ask: Callable[..., dict[str, Any]], tools: dict[str, dict[str, Any]],
             return answer, made, 'limit'
         rounds += 1
         for call in calls:
+            _stop_if(cancelled)
             outcome = {'id': call['id'], 'commandId': call['commandId']}
             if len(made) >= max_calls:
                 outcome.update(ok=False, error='The limit on tool calls for this question was reached.')

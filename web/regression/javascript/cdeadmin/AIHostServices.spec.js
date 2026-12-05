@@ -18,7 +18,7 @@ describe('AIHostClient requests', () => {
       delete: jest.fn(async () => ({data: {data: {revoked: true}}}))};
     const client = new AIHostClient(api); const scope = {projectKey: 'p', agentProfileId: 'a'};
     await client.compileQuery(scope, {queryId: 'q'}); await client.query('q'); await client.executeQuery(scope, 'q', ['a-1']);
-    await client.executeQuery(scope, 'q'); await client.cancelQuery('q');
+    await client.executeQuery(scope, 'q'); await client.cancelQuery('q'); await client.cancelAsk('t-1');
     await client.resultDescriptor('h'); await client.resultSlice('h', {offset: 0, limit: 5});
     await client.resultStatistics('h', ['a']); await client.revokeResult('h');
     await client.syncConnectors('p'); await client.connectorAction('enable', 'p', 'c');
@@ -35,6 +35,7 @@ describe('AIHostClient requests', () => {
     expect(api.post).toHaveBeenCalledWith('/cdeadmin/ai/connectors/enable', {projectKey: 'p', connectorId: 'c'});
     expect(api.post).toHaveBeenCalledWith('/cdeadmin/ai/connectors/sync', {projectKey: 'p'});
     expect(api.post).toHaveBeenCalledWith('/cdeadmin/ai/emergency', {action: 'disable_all', reason: 'x'});
+    expect(api.post).toHaveBeenCalledWith('/cdeadmin/ai/ask/cancel', {turnId: 't-1'});
     expect(api.get).toHaveBeenCalledWith('/cdeadmin/ai/emergency');
   });
 });
@@ -241,7 +242,8 @@ describe('the host model call', () => {
       context: [{reference: 'scope-db', exposureLevel: 'SCHEMA', classification: 'INTERNAL'}], signal}, {});
     expect(answer.requiresHumanReview).toBe(true);
     expect(host.ask).toHaveBeenCalledWith({projectKey: 'analytics', agentProfileId: 'agent'},
-      {prompt: 'What tables?', mode: 'ASK', conversation: true, contextItems: [{scopeId: 'scope-db'}]}, {signal});
+      {prompt: 'What tables?', mode: 'ASK', conversation: true, turnId: expect.any(String),
+        contextItems: [{scopeId: 'scope-db'}]}, {signal});
     await expect(hostSessionResponder(host)({session: {...session, projectId: null}, prompt: 'x', context: []}))
       .rejects.toThrow();
     expect(() => hostSessionResponder({})).toThrow(TypeError);
@@ -255,6 +257,25 @@ describe('the host model call', () => {
     expect(body.conversationId).toBe('conv-1');
     expect(body.conversation).toBeUndefined();
     expect(JSON.stringify(body)).not.toContain('FORGED');
+  });
+
+  it('tells the host to cancel the turn when the page aborts the question', async () => {
+    const controller = new AbortController();
+    let release;
+    const host = {cancelAsk: jest.fn(async () => ({})),
+      ask: jest.fn(() => new Promise((resolve) => { release = resolve; }))};
+    const pending = hostSessionResponder(host)({session, prompt: 'x', context: [], signal: controller.signal});
+    const turnId = host.ask.mock.calls[0][1].turnId;
+    expect(host.cancelAsk).not.toHaveBeenCalled();
+    controller.abort();
+    expect(host.cancelAsk).toHaveBeenCalledWith(turnId);
+    release({output: {text: 'late'}});
+    await pending;
+    const done = new AbortController();
+    await hostSessionResponder({ask: jest.fn(async () => ({})), cancelAsk: host.cancelAsk})(
+      {session, prompt: 'y', context: [], signal: done.signal});
+    done.abort();
+    expect(host.cancelAsk).toHaveBeenCalledTimes(1);                 // a finished turn is not cancelled
   });
 
   it('tests a stored model profile through the host, never sending the profile', async () => {

@@ -71,6 +71,7 @@ export class AIHostClient {
 
   // the model: a governed question (the host builds the request, calls the model and admits the answer) and a model test
   ask(scope, body, {signal}={}) { return this.post('ask', {...scope, ...body}, signal ? {signal} : null); }
+  cancelAsk(turnId) { return this.post('ask/cancel', {turnId}); }
   testModel(scope, modelProfileId) { return this.post('models/test', {...scope, modelProfileId}); }
 
   // the tools a model is offered, and carrying out a call (only commands a host route carries)

@@ -29,6 +29,7 @@ from . import tool_loop
 from .step_validator import DatabaseStepValidator
 from .common import GovernanceError
 from .conversations import Conversations
+from .turns import Turns
 from .events import EventStore, StoredDecisionLog
 from .plan_contract import validate_plan
 from .plans import PlanLifecycle
@@ -57,6 +58,7 @@ EXECUTOR_KEY = 'cdeadmin_ai_executor'
 RESULTS_KEY = 'cdeadmin_ai_run_results'
 REVISIONS_KEY = 'cdeadmin_ai_context_revisions'
 CONVERSATIONS_KEY = 'cdeadmin_ai_conversations'
+TURNS_KEY = 'cdeadmin_ai_turns'
 #: The AI Interface's session modes, as the assistant's session policy names them. A mode with no entry is not asked.
 INTERFACE_MODES = {'ASK': 'ask', 'ANALYZE': 'explain', 'PLAN': 'plan'}
 HANDLES_KEY = 'cdeadmin_ai_result_handles'
@@ -69,6 +71,12 @@ def conversations_for(app) -> Conversations:
     if CONVERSATIONS_KEY not in app.extensions:
         app.extensions[CONVERSATIONS_KEY] = Conversations(events_for(app))
     return app.extensions[CONVERSATIONS_KEY]
+
+
+def turns_for(app) -> Turns:
+    if TURNS_KEY not in app.extensions:
+        app.extensions[TURNS_KEY] = Turns()
+    return app.extensions[TURNS_KEY]
 
 
 def events_for(app) -> EventStore:
@@ -929,8 +937,18 @@ def init_app(app) -> None:
                                                          model=model, dataPolicy=data_policy)
                 return None if seen['allowed'] else seen['reason']
 
-            result, made, stopped = tool_loop.run(ask=ask_model, tools=tools if limit else {}, invoke=invoke, admit=admit,
-                                                  max_calls=limit)
+            turns, turn = turns_for(app), body.get('turnId')
+            if turn:
+                turns.begin(turn, current_user.id)
+            try:
+                result, made, stopped = tool_loop.run(
+                    ask=ask_model, tools=tools if limit else {}, invoke=invoke, admit=admit, max_calls=limit,
+                    cancelled=(lambda: turns.cancelled(turn, current_user.id)) if turn else (lambda: False))
+                if turn and turns.cancelled(turn, current_user.id):
+                    raise GovernanceError('The AI turn was cancelled.')      # not recorded, not returned
+            finally:
+                if turn:
+                    turns.end(turn, current_user.id)
             result = {**{k: v for k, v in result.items() if k != 'toolCalls'}, 'toolCallsMade': made,
                       **({'toolLoopStopped': stopped} if stopped else {})}
             if conversation or body.get('conversation'):
@@ -940,6 +958,14 @@ def init_app(app) -> None:
                 result = {**result, 'conversationId': conversation}
             return result
         return answer(work)
+
+    @api.route('/cdeadmin/ai/ask/cancel', methods=['POST'])
+    @pga_login_required
+    def ask_cancel():
+        body = body_of()
+        if body is None:
+            return jsonify(success=0, errormsg='A JSON object is required.'), 400
+        return answer(lambda: turns_for(app).cancel(body.get('turnId'), current_user.id))
 
     @api.route('/cdeadmin/ai/conversations', methods=['GET'])
     @pga_login_required

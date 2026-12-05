@@ -14,6 +14,11 @@
 
 import {platformValue} from '../../platform/serviceUtils';
 
+function newTurnId() {
+  const random = globalThis.crypto?.randomUUID?.();
+  return random || `turn-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 12)}`;
+}
+
 export function hostSessionResponder(host) {
   if(!host || typeof host.ask !== 'function') throw new TypeError(
     'The host session responder requires the AI host client.');
@@ -23,8 +28,18 @@ export function hostSessionResponder(host) {
     // the host keeps the conversation: the first turn asks it to start one, later turns name it, and the host (not the
     // page) supplies the earlier turns to the model
     const thread = session.conversationId ? {conversationId: session.conversationId} : {conversation: true};
-    return host.ask({projectKey, agentProfileId}, {prompt, mode: session.mode, ...thread,
-      contextItems: context.map((item) => ({scopeId: item.reference}))}, {signal});
+    // the turn id lets the host stop this question: when the page aborts, the host is told and does not go on to
+    // another model or tool call, and a turn it cancelled is neither recorded nor answered
+    const turnId = newTurnId();
+    const cancel = () => { Promise.resolve(host.cancelAsk?.(turnId)).catch(() => {}); };
+    if(signal?.aborted) cancel();
+    else signal?.addEventListener?.('abort', cancel, {once: true});
+    try {
+      return await host.ask({projectKey, agentProfileId}, {prompt, mode: session.mode, ...thread, turnId,
+        contextItems: context.map((item) => ({scopeId: item.reference}))}, {signal});
+    } finally {
+      signal?.removeEventListener?.('abort', cancel);
+    }
   };
 }
 
