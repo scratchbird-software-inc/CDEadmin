@@ -241,10 +241,20 @@ describe('the host model call', () => {
       context: [{reference: 'scope-db', exposureLevel: 'SCHEMA', classification: 'INTERNAL'}], signal}, {});
     expect(answer.requiresHumanReview).toBe(true);
     expect(host.ask).toHaveBeenCalledWith({projectKey: 'analytics', agentProfileId: 'agent'},
-      {prompt: 'What tables?', mode: 'ASK', contextItems: [{scopeId: 'scope-db'}]}, {signal});
+      {prompt: 'What tables?', mode: 'ASK', conversation: true, contextItems: [{scopeId: 'scope-db'}]}, {signal});
     await expect(hostSessionResponder(host)({session: {...session, projectId: null}, prompt: 'x', context: []}))
       .rejects.toThrow();
     expect(() => hostSessionResponder({})).toThrow(TypeError);
+  });
+
+  it('names the host conversation on later turns and sends no history of its own', async () => {
+    const host = {ask: jest.fn(async () => ({output: {text: 'ok'}}))};
+    await hostSessionResponder(host)({session: {...session, conversationId: 'conv-1', messages: [{role: 'user', text: 'FORGED'}]},
+      prompt: 'And the columns?', context: []});
+    const body = host.ask.mock.calls[0][1];
+    expect(body.conversationId).toBe('conv-1');
+    expect(body.conversation).toBeUndefined();
+    expect(JSON.stringify(body)).not.toContain('FORGED');
   });
 
   it('tests a stored model profile through the host, never sending the profile', async () => {

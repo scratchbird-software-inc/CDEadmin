@@ -27,6 +27,7 @@ from .results import ResultHandles
 from .tools import ToolCatalog
 from .step_validator import DatabaseStepValidator
 from .common import GovernanceError
+from .conversations import Conversations
 from .events import EventStore, StoredDecisionLog
 from .plan_contract import validate_plan
 from .plans import PlanLifecycle
@@ -54,12 +55,19 @@ BROKER_KEY = 'cdeadmin_ai_session_broker'
 EXECUTOR_KEY = 'cdeadmin_ai_executor'
 RESULTS_KEY = 'cdeadmin_ai_run_results'
 REVISIONS_KEY = 'cdeadmin_ai_context_revisions'
+CONVERSATIONS_KEY = 'cdeadmin_ai_conversations'
 #: The AI Interface's session modes, as the assistant's session policy names them. A mode with no entry is not asked.
 INTERFACE_MODES = {'ASK': 'ask', 'ANALYZE': 'explain', 'PLAN': 'plan'}
 HANDLES_KEY = 'cdeadmin_ai_result_handles'
 QUERIES_KEY = 'cdeadmin_ai_queries'
 TOOLCATALOG_KEY = 'cdeadmin_ai_tool_catalog'
 ADMIN_PERMISSION = 'ai.admin'
+
+
+def conversations_for(app) -> Conversations:
+    if CONVERSATIONS_KEY not in app.extensions:
+        app.extensions[CONVERSATIONS_KEY] = Conversations(events_for(app))
+    return app.extensions[CONVERSATIONS_KEY]
 
 
 def events_for(app) -> EventStore:
@@ -882,10 +890,28 @@ def init_app(app) -> None:
                 if not answer_['allowed']:
                     raise GatewayError('provider_not_allowed' if 'locality' in answer_['reason'] else 'not_permitted',
                                        answer_['reason'])
-            return gateway_for(app).ask(content=content, mode=mode, prompt=body.get('prompt'), context_items=items,
-                                        permissions=permissions, model_profile=model, user_id=current_user.id,
-                                        holder=body.get('holder'))
+            conversations, conversation = conversations_for(app), body.get('conversationId')
+            project, agent = str(body.get('projectKey') or ''), str(body.get('agentProfileId') or '')
+            if conversation:                                   # the host's record of the earlier turns, not the page's
+                history = conversations.history(conversation, current_user.id, project=project, agent=agent)
+            else:
+                history = []
+            result = gateway_for(app).ask(content=content, mode=mode, prompt=body.get('prompt'), context_items=items,
+                                          permissions=permissions, model_profile=model, user_id=current_user.id,
+                                          holder=body.get('holder'), history=history)
+            if conversation or body.get('conversation'):
+                conversation = conversation or conversations.start()
+                conversations.record(conversation, current_user.id, project=project, agent=agent, assistant=assistant,
+                                     mode=mode, prompt=body.get('prompt'), result=result)
+                result = {**result, 'conversationId': conversation}
+            return result
         return answer(work)
+
+    @api.route('/cdeadmin/ai/conversations/<conversation_id>', methods=['GET'])
+    @pga_login_required
+    def conversation_turns(conversation_id):
+        return answer(lambda: {'conversationId': conversation_id,
+                               'turns': conversations_for(app).turns(conversation_id, current_user.id)})
 
     @api.route('/cdeadmin/ai/emergency', methods=['GET'])
     @pga_login_required

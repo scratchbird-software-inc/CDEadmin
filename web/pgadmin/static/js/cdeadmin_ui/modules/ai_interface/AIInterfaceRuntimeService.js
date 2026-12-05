@@ -555,6 +555,7 @@ export class AIInterfaceRuntimeService {
     plainObject(result, 'AI session response'); noRawSecrets(result,
       'AI session response');
     const response = immutable({...result});
+    if(typeof result.conversationId === 'string') record.conversationId = result.conversationId;
     if(request.retentionPolicy.retainMessages) record.messages.push(
       immutable({role: 'user', text: request.prompt, at: new Date().toISOString()}),
       immutable({role: 'assistant', response, at: new Date().toISOString()}));

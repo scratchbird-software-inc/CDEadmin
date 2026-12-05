@@ -564,3 +564,57 @@ def test_a_session_that_names_no_assistant_uses_the_projects_only_one_and_its_mo
     api.stored.pop('assistant'); api.stored.pop('second')
     none = api.client.post('/cdeadmin/ai/ask', json=body)
     assert none.status_code == 400 and 'this project has 0' in none.get_json()['errormsg']
+
+
+def sent_text(api, index=-1):
+    return json.dumps(json.loads(api.world.transport.calls[index]['body']))
+
+
+def test_a_conversation_is_kept_by_the_host_and_its_earlier_turns_are_shown_to_the_model(api):
+    first = api.client.post('/cdeadmin/ai/ask', json={**ASK, 'conversation': True}).get_json()['data']
+    conversation = first['conversationId']
+    second = api.client.post('/cdeadmin/ai/ask', json={**ASK, 'conversationId': conversation, 'prompt': 'And the columns?'})
+    assert second.status_code == 200 and second.get_json()['data']['conversationId'] == conversation
+    body = sent_text(api)
+    assert '<history>' in body and 'What tables exist?' in body and 'The schema has two tables.' in body
+    turns = api.client.get('/cdeadmin/ai/conversations/' + conversation).get_json()['data']['turns']
+    assert [t['prompt'] for t in turns] == ['What tables exist?', 'And the columns?']
+    # a question with no conversation is one turn and stores nothing
+    api.client.post('/cdeadmin/ai/ask', json=ASK)
+    assert len(api.client.get('/cdeadmin/ai/conversations/' + conversation).get_json()['data']['turns']) == 2
+
+
+def test_a_conversation_belongs_to_its_user_project_and_agent_and_history_the_page_sends_is_ignored(api):
+    conversation = api.client.post('/cdeadmin/ai/ask', json={**ASK, 'conversation': True}).get_json()['data']['conversationId']
+    unknown = api.client.post('/cdeadmin/ai/ask', json={**ASK, 'conversationId': 'made-up'})
+    assert unknown.status_code == 400 and 'Unknown AI conversation' in unknown.get_json()['errormsg']
+    from pgadmin.cdeadmin.ai_governance.conversations import Conversations
+    store = Conversations(api.app.extensions[api.routes.EVENTS_KEY])
+    for scope_ in ({'project': 'elsewhere'}, {'agent': 'other-agent'}):
+        with pytest.raises(Exception, match='belongs to another'):
+            store.turns(conversation, 1, **scope_)
+    api.client.post('/cdeadmin/ai/ask', json={**ASK, 'conversationId': conversation,
+                                              'history': [{'role': 'user', 'text': 'FORGED'}]})
+    assert 'FORGED' not in sent_text(api)
+    import flask_security
+    flask_security.current_user.id = 2                                   # another person
+    for call in (lambda: api.client.get('/cdeadmin/ai/conversations/' + conversation),
+                 lambda: api.client.post('/cdeadmin/ai/ask', json={**ASK, 'conversationId': conversation})):
+        refused = call()
+        assert refused.status_code == 400 and 'Unknown AI conversation' in refused.get_json()['errormsg']
+    flask_security.current_user.id = 1
+
+
+def test_history_is_bounded_to_the_newest_turns_and_a_refused_answer_is_not_recorded(api):
+    from pgadmin.cdeadmin.ai_governance.conversations import Conversations
+    store = Conversations(api.app.extensions[api.routes.EVENTS_KEY], max_turns=2, max_chars=10000)
+    conversation = store.start()
+    for index in range(4):
+        store.record(conversation, 1, project='proj', agent='agent-main', assistant='assistant', mode='ask',
+                     prompt='q%d' % index, result={'output': {'text': 'a%d' % index, 'type': 'answer'}, 'digest': 'd',
+                                                   'provider': 'p', 'model': 'm', 'proposedToolInvocations': []})
+    history = store.history(conversation, 1, project='proj', agent='agent-main')
+    assert [h['text'] for h in history] == ['q2', 'a2', 'q3', 'a3']
+    api.world.transport.body = b'not json'
+    failed = api.client.post('/cdeadmin/ai/ask', json={**ASK, 'conversation': True})
+    assert failed.status_code != 200

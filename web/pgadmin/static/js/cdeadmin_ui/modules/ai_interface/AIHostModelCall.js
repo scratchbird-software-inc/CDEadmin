@@ -7,9 +7,9 @@
 // allowlist). Nothing the model proposes is run. These two functions are the runtime's session responder and model
 // tester; they send a request and return what the host answered.
 //
-// The host answers one question at a time; the session's earlier messages are kept in the page and are not sent
-// to the model (conversations follow as step 5), and a session context item must be a saved context scope of the
-// assistant (its content is not sent from the page).
+// The host keeps the conversation (its turns are in the sealed event log, owned by the user, one project and one agent
+// profile) and shows the model the earlier turns itself; the page only holds the conversation's id. A session context
+// item must be a saved context scope of the assistant (its content is not sent from the page).
 /////////////////////////////////////////////////////////////
 
 import {platformValue} from '../../platform/serviceUtils';
@@ -20,7 +20,10 @@ export function hostSessionResponder(host) {
   return async ({session, prompt, context, signal}) => {
     const projectKey = platformValue(session.projectId, 'AI session project', 256);
     const agentProfileId = platformValue(session.agentProfileRef, 'AI agent profile', 256);
-    return host.ask({projectKey, agentProfileId}, {prompt, mode: session.mode,
+    // the host keeps the conversation: the first turn asks it to start one, later turns name it, and the host (not the
+    // page) supplies the earlier turns to the model
+    const thread = session.conversationId ? {conversationId: session.conversationId} : {conversation: true};
+    return host.ask({projectKey, agentProfileId}, {prompt, mode: session.mode, ...thread,
       contextItems: context.map((item) => ({scopeId: item.reference}))}, {signal});
   };
 }
