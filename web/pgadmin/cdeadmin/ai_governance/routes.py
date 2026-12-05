@@ -24,6 +24,7 @@ from .emergency import EmergencyControl, RunRegistry
 from .executor import PlanExecutor, RunResults
 from .queries import QueryService
 from .results import ResultHandles
+from .tools import ToolCatalog
 from .step_validator import DatabaseStepValidator
 from .common import GovernanceError
 from .events import EventStore, StoredDecisionLog
@@ -55,6 +56,7 @@ RESULTS_KEY = 'cdeadmin_ai_run_results'
 REVISIONS_KEY = 'cdeadmin_ai_context_revisions'
 HANDLES_KEY = 'cdeadmin_ai_result_handles'
 QUERIES_KEY = 'cdeadmin_ai_queries'
+TOOLCATALOG_KEY = 'cdeadmin_ai_tool_catalog'
 ADMIN_PERMISSION = 'ai.admin'
 
 
@@ -133,6 +135,13 @@ def queries_for(app) -> QueryService:
         app.extensions[QUERIES_KEY] = QueryService(connectors=connectors_for(app), authorization=authorization_for(app),
                                                    handles=handles_for(app))
     return app.extensions[QUERIES_KEY]
+
+
+def tool_catalog_for(app) -> ToolCatalog:
+    if TOOLCATALOG_KEY not in app.extensions:
+        app.extensions[TOOLCATALOG_KEY] = ToolCatalog(catalog=authorization_for(app).catalog, queries=queries_for(app),
+                                                      emergency=emergency_for(app))
+    return app.extensions[TOOLCATALOG_KEY]
 
 
 def executor_for(app) -> PlanExecutor:
@@ -664,6 +673,41 @@ def init_app(app) -> None:
     @pga_login_required
     def cancel_query(query_id):
         return answer(lambda: queries_for(app).cancel(current_user.id, query_id))
+
+    # -- the tools a model is offered, and carrying out a tool call -----------------------------------------------------------------
+    def agent_policies(body):
+        source = source_for(body)
+        agent = source.get('cdeadmin.ai_interface.agent_profile.v1', str(body.get('agentProfileId') or ''))
+        return (source.get('cdeadmin.ai_interface.tool_policy.v1', agent['toolPolicyRef']),
+                source.get('cdeadmin.ai_interface.approval_policy.v1', agent['approvalPolicyRef']))
+
+    @api.route('/cdeadmin/ai/tools', methods=['POST'])
+    @pga_login_required
+    def published_tools():
+        body = body_of()
+        if body is None:
+            return jsonify(success=0, errormsg='A JSON object is required.'), 400
+
+        def work():
+            tool_policy, approval_policy = agent_policies(body)
+            return {'tools': tool_catalog_for(app).publish(user_permissions=_permissions(app, current_user),
+                                                           tool_policy=tool_policy, approval_policy=approval_policy)}
+        return answer(work)
+
+    @api.route('/cdeadmin/ai/tools/invoke', methods=['POST'])
+    @pga_login_required
+    def invoke_tool():
+        body = body_of()
+        if body is None:
+            return jsonify(success=0, errormsg='A JSON object is required.'), 400
+
+        def work():
+            tool_policy, _approval = agent_policies(body)
+            return tool_catalog_for(app).invoke(
+                str(body.get('commandId') or ''), body.get('arguments'), user_id=current_user.id,
+                user_permissions=_permissions(app, current_user), tool_policy=tool_policy,
+                context_for=lambda connector_id: query_context(body, connector_id))
+        return answer(work)
 
     def administrator():
         return 'ai.admin' in _permissions(app, current_user)

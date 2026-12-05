@@ -21,7 +21,7 @@ import {
 import {
   AI_INTERFACE_RUNTIME_SERVICE_ID, AI_PRECURSOR_MIGRATION_MODE,
   AI_PRECURSOR_MODULE_ID, AI_SESSION_TURN_TASK, AIHostConnectorService, AIHostEmergencyControl,
-  AIHostPlanLifecycle, AIHostQueryAuthority, AIHostResultHandles, AIInterfaceWorkspace,
+  AIHostPlanLifecycle, AIHostQueryAuthority, AIHostResultHandles, AIHostToolCatalog, AIInterfaceWorkspace,
   adaptAIFormCommandArguments, registerAIInterfaceModule,
   secureAIFormCommandArguments,
 } from 'sources/cdeadmin_ui/modules/ai_interface';
@@ -62,7 +62,7 @@ function architecture(options={}) {
 describe('AI Interface host authority', () => {
   it('uses the host for plans and runs only when asked to, and keeps the page authorities otherwise', async () => {
     const hostClient = {validatePlan: jest.fn(), planStatus: jest.fn(), run: jest.fn(), syncConnectors: jest.fn(),
-      compileQuery: jest.fn(), resultSlice: jest.fn(), emergencyAction: jest.fn(),
+      compileQuery: jest.fn(), resultSlice: jest.fn(), emergencyAction: jest.fn(), tools: jest.fn(),
       emergency: jest.fn(async () => { throw new Error('offline'); })};
     const on = architecture({hostAuthority: true, hostClient});
     const runtimeOn = await on.services.resolve(AI_INTERFACE_RUNTIME_SERVICE_ID);
@@ -72,6 +72,7 @@ describe('AI Interface host authority', () => {
     expect(runtimeOn.connectors).toBeInstanceOf(AIHostConnectorService);
     expect(runtimeOn.emergency).toBeInstanceOf(AIHostEmergencyControl);
     expect(runtimeOn.resultHandles).toBeInstanceOf(AIHostResultHandles);
+    expect(runtimeOn.toolCatalog).toBeInstanceOf(AIHostToolCatalog);
     const off = architecture();
     const runtimeOff = await off.services.resolve(AI_INTERFACE_RUNTIME_SERVICE_ID);
     expect(runtimeOff.planExecution).not.toBeInstanceOf(AIHostPlanLifecycle);

@@ -556,3 +556,31 @@ def test_sync_makes_every_stored_connector_profile_known_to_the_host(api, monkey
     answer = api.client.post('/cdeadmin/ai/connectors/sync', json={'projectKey': 'proj'})
     assert answer.status_code == 200 and answer.get_json()['data']['classes'] == ['database_provider']
     assert seen == ['connector-main']
+
+
+def test_the_tool_routes_offer_what_the_host_carries_and_carry_out_a_compile_call(api, monkeypatch):
+    from test_ai_governance_queries import Authorization as QueryAuthorization, Connectors as QueryConnectors
+    from pgadmin.cdeadmin.ai_governance.queries import QueryService
+    from pgadmin.cdeadmin.ai_governance.results import ResultHandles
+    monkeypatch.setattr(api.routes, '_permissions', lambda app, user: ['ai.use', 'ai.delegate_read'])
+    queries = QueryService(connectors=QueryConnectors(), authorization=QueryAuthorization(), handles=ResultHandles())
+    monkeypatch.setattr(api.routes, 'queries_for', lambda app: queries)
+    from pgadmin.cdeadmin.ai_governance.catalog import default_catalog
+    from pgadmin.cdeadmin.ai_governance.tools import ToolCatalog
+    emergency = types.SimpleNamespace(snapshot=lambda: {'moduleEnabled': True, 'writesEnabled': True, 'disabledCommandIds': []})
+    monkeypatch.setattr(api.routes, 'tool_catalog_for',
+                        lambda app: ToolCatalog(catalog=default_catalog(), queries=queries, emergency=emergency))
+    scope = {'projectKey': 'proj', 'agentProfileId': 'agent-main'}
+    first = api.client.post('/cdeadmin/ai/tools', json=scope).get_json()['data']['tools']
+    assert [t['commandId'] for t in first] == ['ai.query.execute_read']                        # what the stored policy names
+    api.service.stored['toolpolicy'][1].update(moduleIds=['cdeadmin.ai_interface'])
+    tools = api.client.post('/cdeadmin/ai/tools', json=scope).get_json()['data']['tools']
+    assert [t['commandId'] for t in tools] == ['ai.query.compile', 'ai.query.execute_read', 'ai.query.explain']
+    assert 'ai.query.execute_mutation' not in [t['commandId'] for t in tools]               # no write delegation
+    request = {'connectorId': 'connector-main', 'dialectId': 'sqlite-sql', 'source': 'select 1', 'environment': 'dev',
+               'queryId': 'tq1', 'requestedResourceRefs': ['resource:orders']}
+    called = api.client.post('/cdeadmin/ai/tools/invoke', json={**scope, 'commandId': 'ai.query.compile', 'arguments': request})
+    assert called.status_code == 200 and called.get_json()['data']['queryId'] == 'tq1'
+    refused = api.client.post('/cdeadmin/ai/tools/invoke', json={**scope, 'commandId': 'ai.query.execute_mutation',
+                                                                  'arguments': {'queryId': 'tq1'}})
+    assert refused.status_code == 400 and 'not available' in refused.get_json()['errormsg']

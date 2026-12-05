@@ -66,6 +66,10 @@ export class AIHostClient {
     return this.post('authorize', {...scope, connectorId, operation});
   }
 
+  // the tools a model is offered, and carrying out a call (only commands a host route carries)
+  tools(scope) { return this.post('tools', scope); }
+  invokeTool(scope, commandId, args) { return this.post('tools/invoke', {...scope, commandId, arguments: args}); }
+
   // direct queries and the results they leave (a result is used through its handle)
   compileQuery(scope, request) { return this.post('queries/compile', {...scope, request}); }
   query(queryId) { return this.get(`queries/${segment(queryId, 'AI query ID')}`); }

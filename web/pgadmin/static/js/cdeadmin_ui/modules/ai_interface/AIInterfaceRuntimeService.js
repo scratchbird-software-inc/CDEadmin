@@ -373,6 +373,8 @@ export class AIInterfaceRuntimeService {
     actor(context, 'ai.delegate_draft');
     exact(input, ['commandId', 'arguments'], 'AI ScratchRobin command proposal');
     if(!this.toolCatalog) throw new Error('AI Tool Catalog is unavailable.');
+    if(this.toolCatalog.hostBacked) return this.toolCatalog.propose({commandId: required(input.commandId,
+      'AI proposed command'), arguments: input.arguments ?? {}}, context);
     const command = this.toolCatalog.commands.get(required(input.commandId,
       'AI proposed command'));
     if(command.aiExposure === 'hidden' || command.aiRiskClass === 'R7') throw new Error(
@@ -481,8 +483,8 @@ export class AIInterfaceRuntimeService {
       'read_only', scoped);
     case 'ai.query.execute_mutation': return this._executeQuery(args.queryId,
       'mutation', scoped);
-    case 'ai.cdeadmin.command.propose': return this.toolProposal(args, context);
-    case 'ai.cdeadmin.command.execute': return this.executeTool(args, context);
+    case 'ai.cdeadmin.command.propose': return this.toolProposal(args, scoped);
+    case 'ai.cdeadmin.command.execute': return this.executeTool(args, scoped);
     case 'ai.mcp.tools.refresh': return this.connectors.refreshCapabilities(
       args.connectorId);
     case 'ai.mcp.tool.invoke': return this.invokeMCP(args, context);

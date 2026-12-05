@@ -4,7 +4,7 @@
 
 import {
   AIHostClient, AIHostConnectorService, AIHostEmergencyControl, AIHostQueryAuthority,
-  AIHostResultHandles,
+  AIHostResultHandles, AIHostToolCatalog,
 } from 'sources/cdeadmin_ui/modules/ai_interface';
 
 const view = (id, connectorClass='database_provider', state='unconfigured') => ({
@@ -23,6 +23,9 @@ describe('AIHostClient requests', () => {
     await client.resultStatistics('h', ['a']); await client.revokeResult('h');
     await client.syncConnectors('p'); await client.connectorAction('enable', 'p', 'c');
     await client.emergency(); await client.emergencyAction('disable_all', {reason: 'x'});
+    await client.tools(scope); await client.invokeTool(scope, 'ai.query.compile', {source: 's'});
+    expect(api.post).toHaveBeenCalledWith('/cdeadmin/ai/tools', scope);
+    expect(api.post).toHaveBeenCalledWith('/cdeadmin/ai/tools/invoke', {...scope, commandId: 'ai.query.compile', arguments: {source: 's'}});
     expect(api.post).toHaveBeenCalledWith('/cdeadmin/ai/queries/compile', {...scope, request: {queryId: 'q'}});
     expect(api.post).toHaveBeenCalledWith('/cdeadmin/ai/queries/q/execute', {...scope, approvalIds: ['a-1']});
     expect(api.post).toHaveBeenCalledWith('/cdeadmin/ai/queries/q/execute', scope);
@@ -190,5 +193,40 @@ describe('AIHostEmergencyControl', () => {
     await expect(control.disableWrites({reason: 'x'})).rejects.toThrow('lacks ai.admin');
     expect(control.snapshot().writesEnabled).toBe(true);
     expect(() => new AIHostEmergencyControl({})).toThrow(TypeError);
+  });
+});
+
+describe('AIHostToolCatalog', () => {
+  const scope = {projectKey: 'p', agentProfileId: 'agent'};
+  const context = {projectId: 'p', agentProfileId: 'agent', currentUser: {id: 7, permissions: []}};
+  const hosted = [{toolName: 'cdeadmin__ai__query__compile', commandId: 'ai.query.compile', riskClass: 'R0'},
+    {toolName: 'cdeadmin__ai__query__execute_read', commandId: 'ai.query.execute_read', riskClass: 'R1'}];
+  const make = () => {
+    const host = {tools: jest.fn(async () => ({tools: hosted})), invokeTool: jest.fn(async () => ({kind: 'result_handle'}))};
+    const local = {commands: {get: jest.fn()}, invokeReadTool: jest.fn(async () => 'read'),
+      readTools: {published: jest.fn(() => [{toolName: 'cdeadmin__discovery__search', kind: 'read_service'}])}};
+    return {tools: new AIHostToolCatalog({host, local}), host, local};
+  };
+
+  it('offers what the host offers plus the page read tools, with the cautious approval rule for those', async () => {
+    const {tools, host, local} = make();
+    const offered = await tools.publish(context);
+    expect(host.tools).toHaveBeenCalledWith(scope);
+    expect(offered.map((item) => item.toolName)).toEqual(['cdeadmin__ai__query__compile',
+      'cdeadmin__ai__query__execute_read', 'cdeadmin__discovery__search']);
+    expect(local.readTools.published.mock.calls[0][1]).toBe('review');
+    await expect(tools.publish({})).rejects.toThrow('for a project and an agent profile');
+  });
+
+  it('proposes only a tool the host offers and carries a call out in the host, ignoring any decision the caller holds', async () => {
+    const {tools, host} = make();
+    const proposal = await tools.propose({commandId: 'ai.query.compile', arguments: {source: 'select 1'}}, context);
+    expect(proposal).toMatchObject({commandId: 'ai.query.compile', riskClass: 'R0', authority: 'host'});
+    await expect(tools.propose({commandId: 'provider.drop', arguments: {}}, context)).rejects.toThrow('not AI-eligible');
+    expect(await tools.invokeCommand('ai.query.execute_read', {queryId: 'q'}, {decisionId: 'forged'}, context)).toEqual({kind: 'result_handle'});
+    expect(host.invokeTool).toHaveBeenCalledWith(scope, 'ai.query.execute_read', {queryId: 'q'});
+    expect(await tools.invokeReadTool('discovery.search', {}, context)).toBe('read');
+    expect(tools.hostBacked).toBe(true);
+    expect(() => new AIHostToolCatalog({})).toThrow(TypeError);
   });
 });

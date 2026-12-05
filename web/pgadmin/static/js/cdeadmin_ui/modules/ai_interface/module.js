@@ -28,6 +28,7 @@ import {AIHostConnectorService} from './AIHostConnectorService';
 import {AIHostQueryAuthority} from './AIHostQueryAuthority';
 import {AIHostResultHandles} from './AIHostResultHandles';
 import {AIHostEmergencyControl} from './AIHostEmergencyControl';
+import {AIHostToolCatalog} from './AIHostToolCatalog';
 import {AIResultHandleService} from './AIResultHandleService';
 import {AIQueryAuthority} from './AIQueryAuthority';
 import {AIBackgroundRunService} from './AIBackgroundRunService';
@@ -348,7 +349,8 @@ function createRuntime({resolved, commands, options}) {
       context.currentUser?.permissions?.includes('ai.admin')});
   const queries = host ? new AIHostQueryAuthority({host}) :
     new AIQueryAuthority({connectors, authorization, resultHandles});
-  const toolCatalog = new AIToolCatalog({commands, authorization});
+  const localToolCatalog = new AIToolCatalog({commands, authorization});
+  const toolCatalog = host ? new AIHostToolCatalog({host, local: localToolCatalog}) : localToolCatalog;
   const backgroundRuns = new AIBackgroundRunService({
     tasks: resolved[PLATFORM_SERVICE_IDS.TASKS],
     runTurn: options.backgroundRunTurn ?? (async () => ({status: 'failed',

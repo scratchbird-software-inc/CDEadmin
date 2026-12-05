@@ -19,6 +19,7 @@ export * from './AIHostConnectorService';
 export * from './AIHostQueryAuthority';
 export * from './AIHostResultHandles';
 export * from './AIHostEmergencyControl';
+export * from './AIHostToolCatalog';
 export * from './AICompatibilityMigrationService';
 export * from './AIInterfaceContracts';
 export * from './AIFormRuntime';
