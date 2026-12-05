@@ -35,8 +35,6 @@ from typing import Any, Callable
 
 from .common import GovernanceError
 
-REFERENCE_PREFIX = 'server:'
-
 
 @dataclass(frozen=True)
 class Runtime:
@@ -134,35 +132,39 @@ class StudioSessionBroker:
 
     def open(self, *, user_id, connection_ref, language_profile) -> StudioBrokerSession:
         runtime = self.runtime_for(user_id, connection_ref)
+        if not language_profile:      # a trial open (to see whether the connection starts): use the language the connection offers first
+            offered = self.studio.languages(runtime.context)
+            if not offered:
+                raise BrokerError('The connection offers no query language.')
+            language_profile = offered[0]['language_profile']
         opened = self.studio.open_session(runtime.context, runtime.endpoint, language_profile)
         return StudioBrokerSession(self, runtime, opened['provider_session']['session_id'])
 
 
-def server_runtime_resolver(endpoint_service) -> Callable[[Any, str], Runtime]:
-    """Find a connection the user registered and build its runtime through the endpoint service.
+def endpoint_runtime_resolver(endpoint_service) -> Callable[[Any, str], Runtime]:
+    """Find a connection the user registered (by the Data Manager's connection id) and build its runtime.
 
-    A connection is referenced as ``server:<id>``. Only the user's own servers are found, and one that does not save its password
-    is refused: nothing here prompts, and a prompt connection cannot be opened with nobody there."""
+    Only the user's own connections are found, and one that does not save its password is refused: nothing here prompts, and a
+    prompt connection cannot be opened with nobody there."""
     def runtime_for(user_id, connection_ref: str) -> Runtime:
-        text = str(connection_ref or '')
-        if not text.startswith(REFERENCE_PREFIX) or not text[len(REFERENCE_PREFIX):].isdigit():
-            raise BrokerError('A connection is referenced as server:<id>.')
-        from pgadmin.model import Server
-        server = Server.query.filter_by(id=int(text[len(REFERENCE_PREFIX):]), user_id=user_id).first()
-        if server is None:
+        from pgadmin.model import EndpointProfile
+        endpoint = EndpointProfile.query.filter_by(id=str(connection_ref or ''), user_id=user_id).first()
+        if endpoint is None:
             raise BrokerError('The connection is not one of this user\'s.')
-        if not getattr(server, 'save_password', 0):
+        from pgadmin.cdeadmin.connection_state.tool_connections import can_start_without_user
+        server = getattr(endpoint, 'legacy_server', None) or getattr(endpoint, 'legacy_shared_server', None)
+        if server is None or not can_start_without_user(endpoint):
             raise BrokerError('The connection does not save its credentials, so it cannot be opened without the user present.')
-        context, endpoint, _root = endpoint_service.workspace(server)
+        context, payload, _root = endpoint_service.workspace(server)
         provider = endpoint_service.provider_registry.resolve(context).instance
-        return Runtime(provider=provider, context=context, endpoint=endpoint)
+        return Runtime(provider=provider, context=context, endpoint=payload)
     return runtime_for
 
 
 def install_data_manager_broker(app, workspace_service) -> StudioSessionBroker:
     """Install the broker for the running application (the workspace service holds the three services it needs)."""
     from .routes import BROKER_KEY
-    broker = StudioSessionBroker(server_runtime_resolver(workspace_service.endpoint_service), workspace_service.studio_service,
+    broker = StudioSessionBroker(endpoint_runtime_resolver(workspace_service.endpoint_service), workspace_service.studio_service,
                                  workspace_service.result_service)
     app.extensions[BROKER_KEY] = broker
     return broker

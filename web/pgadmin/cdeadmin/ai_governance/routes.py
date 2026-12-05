@@ -42,6 +42,7 @@ PROVIDERS_KEY = 'cdeadmin_ai_providers'
 GATEWAY_KEY = 'cdeadmin_ai_gateway'
 CONNECTORS_KEY = 'cdeadmin_ai_connectors'
 ACCESS_KEY = 'cdeadmin_ai_connection_access'
+TOOLS_KEY = 'cdeadmin_ai_tool_connections'
 BROKER_KEY = 'cdeadmin_ai_session_broker'
 ADMIN_PERMISSION = 'ai.admin'
 
@@ -108,6 +109,20 @@ def access_for(app) -> ConnectionAccess:
     return app.extensions[ACCESS_KEY]
 
 
+def tools_for(app):
+    """The Data Manager's connection API as the AI uses it; its opener is the broker's trial session (open, then close)."""
+    if TOOLS_KEY not in app.extensions:
+        from pgadmin.cdeadmin.connection_state.tool_connections import ToolConnections
+
+        def opener(user_id, connection_id):
+            broker = app.extensions.get(BROKER_KEY)
+            if broker is None:
+                raise ConnectionAccessError('No database session broker is installed.')
+            broker.open(user_id=user_id, connection_ref=connection_id, language_profile='').close()
+        app.extensions[TOOLS_KEY] = ToolConnections(opener=opener)
+    return app.extensions[TOOLS_KEY]
+
+
 def connectors_for(app) -> ConnectorService:
     """The connector service with the host's adapters. Only ``cdeadmin_capability`` exists until a database adapter is built."""
     if CONNECTORS_KEY not in app.extensions:
@@ -127,7 +142,8 @@ def connectors_for(app) -> ConnectorService:
             adapters.register('database_provider', '1.0.0',
                               lambda profile, connector_owner, user_id: DatabaseAdapter(
                                   profile=profile, connector_owner=connector_owner, user_id=user_id, broker=broker,
-                                  access=access_for(app)))
+                                  access=access_for(app),
+                                  status=lambda user, ref: tools_for(app).status(user, ref)['state']))
         app.extensions[CONNECTORS_KEY] = ConnectorService(adapters, LazyVault())
     return app.extensions[CONNECTORS_KEY]
 
@@ -179,11 +195,32 @@ def authorization_for(app) -> AIAuthorization:
     return existing
 
 
+def _catalog_permissions() -> tuple[str, ...]:
+    """Every AI permission the host knows: the specification's catalog and the two the assistant's engine names."""
+    import json
+    from pathlib import Path
+    spec = (Path(__file__).resolve().parents[2] / 'static' / 'js' / 'cdeadmin_ui' / 'specifications' / 'ai_discovery_zero_grey'
+            / 'machine' / 'operations' / 'ai-permissions.json')
+    names = [item[0] for item in json.loads(spec.read_text(encoding='utf-8'))['permissions']]
+    return tuple(dict.fromkeys(names + ['ai.use_sensitive_metadata', 'ai.use_sensitive_data']))
+
+
 def _permissions(app, user) -> list[str]:
-    from pgadmin.cdeadmin.workspace.shell_authority import SHELL_AUTHORITY_EXTENSION_KEY
-    store = app.extensions[SHELL_AUTHORITY_EXTENSION_KEY]
-    username = getattr(user, 'username', None) or getattr(user, 'email', None) or ''
-    return [str(item) for item in (store.resolve_user_authorization(username, user).get('permissions') or [])]
+    """The AI permissions the signed-in user holds.
+
+    The product decides permissions by the user's roles (``user.has_permission``; an Administrator holds all), not by a list
+    the shell hands out, so each AI permission is asked of the user."""
+    check = getattr(user, 'has_permission', None)
+    if not callable(check):
+        return []
+    held = []
+    for name in _catalog_permissions():
+        try:
+            if check(name):
+                held.append(name)
+        except Exception:  # noqa: BLE001 - a permission that cannot be decided is not held
+            continue
+    return held
 
 
 def attach_lock_hook(app) -> None:
@@ -453,6 +490,37 @@ def init_app(app) -> None:
         def work():
             own_connections()
             return {'removed': access_for(app).revoke(current_user.id, connection_ref)}
+        return answer(work)
+
+    @api.route('/cdeadmin/ai/permissions', methods=['GET'])
+    @pga_login_required
+    def my_permissions():
+        """The AI permissions the signed-in user holds, so a page can offer only what they may do."""
+        return answer(lambda: {'permissions': _permissions(app, current_user)})
+
+    @api.route('/cdeadmin/ai/connections', methods=['GET'])
+    @pga_login_required
+    def choose_connections():
+        """Every connection the user has defined (the Data Manager's list) and whether the AI was given it, to choose from."""
+        def work():
+            given = {c['connection'] for c in access_for(app).listing(current_user.id)}
+            rows = [{**row, 'givenToAI': row['connectionId'] in given} for row in tools_for(app).list(current_user.id)]
+            return {'connections': rows, 'connectedNow': [r['connectionId'] for r in rows if r['state'] == 'connected']}
+        return answer(work)
+
+    @api.route('/cdeadmin/ai/connections/start', methods=['POST'])
+    @pga_login_required
+    def start_connection():
+        """Ask the Data Manager to bring a connection the AI was given up, and say whether it is up."""
+        body = body_of()
+        if body is None:
+            return jsonify(success=0, errormsg='A JSON object is required.'), 400
+
+        def work():
+            if 'ai.use' not in _permissions(app, current_user):
+                raise ApprovalFailure('AUTHORIZATION_DENIED', 'The current user lacks ai.use.')
+            reference = access_for(app).require(current_user.id, body.get('connectionId'))   # only a connection it was given
+            return tools_for(app).start(current_user.id, reference)
         return answer(work)
 
     # -- providers ---------------------------------------------------------------------------------------------------------

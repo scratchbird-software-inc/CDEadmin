@@ -99,6 +99,19 @@ class AllPermissionTypes:
     ai_propose = 'ai.propose'
     ai_execute_approved = 'ai.execute_approved'
     ai_admin = 'ai.admin'
+    # The AI Interface's own permissions (specification catalog, docs/AI_HOST_AUTHORITY_DESIGN.md). They are decided on the host
+    # by role, like every other permission, so they must be registered here for a role to hold them.
+    ai_manage_own_sessions = 'ai.manage_own_sessions'
+    ai_manage_agent_profiles = 'ai.manage_agent_profiles'
+    ai_manage_connectors = 'ai.manage_connectors'
+    ai_manage_model_profiles = 'ai.manage_model_profiles'
+    ai_delegate_read = 'ai.delegate_read'
+    ai_delegate_draft = 'ai.delegate_draft'
+    ai_delegate_write = 'ai.delegate_write'
+    ai_approve_high_risk = 'ai.approve_high_risk'
+    ai_approve_production = 'ai.approve_production'
+    ai_view_sensitive_context = 'ai.view_sensitive_context'
+    ai_export_audit = 'ai.export_audit'
 
     # A permission is identified by its value: commands, the role editor
     # (PgAdminPermissions.all_permissions) and permission checks use it.
@@ -370,6 +383,28 @@ class PgAdminPermissions:
              gettext("Approve and execute revision-bound AI action plans")),
             (AllPermissionTypes.ai_admin,
              gettext("Administer AI model and provider integrations")),
+            (AllPermissionTypes.ai_manage_own_sessions,
+             gettext("Create and archive your own AI sessions")),
+            (AllPermissionTypes.ai_manage_agent_profiles,
+             gettext("Create and edit AI agent profiles")),
+            (AllPermissionTypes.ai_manage_connectors,
+             gettext("Choose which connections the AI may use and manage AI connectors")),
+            (AllPermissionTypes.ai_manage_model_profiles,
+             gettext("Configure AI model endpoints and credentials")),
+            (AllPermissionTypes.ai_delegate_read,
+             gettext("Let the AI perform bounded reads on your behalf")),
+            (AllPermissionTypes.ai_delegate_draft,
+             gettext("Let the AI draft plans and project changes")),
+            (AllPermissionTypes.ai_delegate_write,
+             gettext("Let the AI propose and run approved live changes")),
+            (AllPermissionTypes.ai_approve_high_risk,
+             gettext("Approve high-risk AI actions")),
+            (AllPermissionTypes.ai_approve_production,
+             gettext("Approve production AI actions")),
+            (AllPermissionTypes.ai_view_sensitive_context,
+             gettext("Allow policy-approved sensitive context to reach the AI")),
+            (AllPermissionTypes.ai_export_audit,
+             gettext("Export redacted AI audit records")),
         ):
             self.add_permission(
                 AllPermissionCategories.ai_database_assistant,

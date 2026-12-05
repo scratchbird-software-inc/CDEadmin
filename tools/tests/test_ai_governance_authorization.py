@@ -460,3 +460,36 @@ def test_the_default_authorization_of_the_process_is_one_shared_object(api):
     first = authorization_for(api.app)
     assert authorization_for(api.app) is first
     assert first.catalog.eligible_ids() == []
+
+
+# -- the permissions the host asks of the signed-in user ---------------------------------------------------------------------------
+def test_the_ai_permissions_are_asked_of_the_user_by_role_not_read_from_a_list_the_shell_never_gives():
+    from pgadmin.cdeadmin.ai_governance import routes
+
+    class User:
+        def __init__(self, held):
+            self.held = set(held)
+
+        def has_permission(self, name):
+            return name in self.held
+    catalog = routes._catalog_permissions()
+    assert 'ai.use' in catalog and 'ai.admin' in catalog and 'ai.use_sensitive_data' in catalog and len(catalog) == len(set(catalog))
+    assert routes._permissions(None, User(['ai.use', 'ai.admin', 'tools_query_tool'])) == ['ai.use', 'ai.admin']   # AI names only
+    assert routes._permissions(None, User(catalog)) == list(catalog)                  # an Administrator holds everything
+    assert routes._permissions(None, User([])) == []
+    assert routes._permissions(None, object()) == [] and routes._permissions(None, None) == []
+
+    class Broken:
+        def has_permission(self, name):
+            raise RuntimeError('cannot decide')
+    assert routes._permissions(None, Broken()) == []                                  # undecidable means not held
+
+
+def test_every_permission_the_ai_host_asks_for_is_registered_so_a_role_can_hold_it():
+    """A permission that is not in the role registry can never be granted, so every AI route that asks for it would refuse everyone.
+    (The host once asked for the AI Interface's names while the registry held only the assistant's; the demo showed it.)"""
+    from pgadmin.cdeadmin.ai_governance import routes
+    from pgadmin.tools.user_management.PgAdminPermissions import AllPermissionTypes
+    registered = set(AllPermissionTypes.list())
+    missing = [name for name in routes._catalog_permissions() if name not in registered]
+    assert missing == []

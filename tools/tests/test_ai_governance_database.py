@@ -404,7 +404,7 @@ import copy as _copy  # noqa: E402
 
 from bi_live_harness import Stack  # noqa: E402
 from pgadmin.cdeadmin.ai_governance.studio_broker import (  # noqa: E402
-    BrokerError, Runtime, StudioSessionBroker, server_runtime_resolver,
+    BrokerError, Runtime, StudioSessionBroker, endpoint_runtime_resolver,
 )
 
 
@@ -498,31 +498,168 @@ def test_cancelling_when_nothing_runs_does_nothing_and_a_runtime_that_cannot_be_
 
 
 class _Query:
-    def __init__(self, server):
-        self.server = server
+    def __init__(self, endpoint):
+        self.endpoint = endpoint
 
     def filter_by(self, **kw):
-        return types.SimpleNamespace(first=lambda: self.server if kw.get('id') == 7 and kw.get('user_id') == 1 else None)
+        ok = kw.get('id') == 'ep-7' and kw.get('user_id') == 1
+        return types.SimpleNamespace(first=lambda: self.endpoint if ok else None)
 
 
-def test_the_servers_runtime_is_the_users_own_saved_credential_connection_and_nothing_else(monkeypatch):
+def test_the_connections_runtime_is_the_users_own_saved_credential_connection_and_nothing_else(monkeypatch):
     import pgadmin.model as model
-    server = types.SimpleNamespace(save_password=1, username='ai_limited')
-    monkeypatch.setattr(model, 'Server', types.SimpleNamespace(query=_Query(server)), raising=False)
+    server = types.SimpleNamespace(save_password=1)
+    endpoint = types.SimpleNamespace(legacy_server=server, legacy_shared_server=None, profile_id='postgresql-native')
+    monkeypatch.setattr(model, 'EndpointProfile', types.SimpleNamespace(query=_Query(endpoint)), raising=False)
     built = []
     registry = types.SimpleNamespace(resolve=lambda context: types.SimpleNamespace(instance='provider'))
     service = types.SimpleNamespace(provider_registry=registry,
                                     workspace=lambda s: built.append(s) or ('context', {'route': {}}, 'root'))
-    runtime_for = server_runtime_resolver(service)
-    runtime = runtime_for(1, 'server:7')
+    runtime_for = endpoint_runtime_resolver(service)
+    runtime = runtime_for(1, 'ep-7')
     assert (runtime.provider, runtime.context) == ('provider', 'context') and built == [server]
-    for ref, text in [('server:8', 'not one of this user'), ('connection:7', 'referenced as server'), ('server:x', 'referenced as server'),
-                      (None, 'referenced as server')]:
-        with pytest.raises(BrokerError, match=text):
-            runtime_for(1, ref)
-    with pytest.raises(BrokerError, match='not one of this user'):
-        runtime_for(2, 'server:7')                                                              # another user's server
+    for user, ref in [(1, 'ep-8'), (1, None), (2, 'ep-7'), (1, '')]:                          # not found, or another user's
+        with pytest.raises(BrokerError, match='not one of this user'):
+            runtime_for(user, ref)
     server.save_password = 0
+    import pgadmin.cdeadmin.endpoints.profiles as profiles_module
+    monkeypatch.setattr(profiles_module, 'registration_profile', lambda profile_id: {'route_kind': 'network'})
     with pytest.raises(BrokerError, match='does not save its credentials'):
-        runtime_for(1, 'server:7')
+        runtime_for(1, 'ep-7')
     assert built == [server]                                                                    # a refused one built nothing
+    monkeypatch.setattr(profiles_module, 'registration_profile', lambda profile_id: {'route_kind': 'embedded_file'})
+    assert runtime_for(1, 'ep-7').provider == 'provider'                                          # a file database needs no credential
+
+
+# -- the Data Manager's connection API for tools ---------------------------------------------------------------------------------------
+from pgadmin.cdeadmin.connection_state.service import ConnectionStateService  # noqa: E402
+from pgadmin.cdeadmin.connection_state.tool_connections import ToolConnections  # noqa: E402
+
+DEFS = [
+    {'connection_id': 'ep-b', 'engine': 'sqlite', 'name': 'Orders (limited)', 'user_id': 1, 'verification_state': 'verified',
+     'saves_credentials': True},
+    {'connection_id': 'ep-a', 'engine': 'firebird', 'name': 'accounts (admin)', 'user_id': 1, 'verification_state': 'verified',
+     'saves_credentials': True},
+    {'connection_id': 'ep-p', 'engine': 'postgresql', 'name': 'Prompting', 'user_id': 1, 'verification_state': 'verified',
+     'saves_credentials': False},
+    {'connection_id': 'ep-u', 'engine': 'mysql', 'name': 'Unverified', 'user_id': 1, 'verification_state': 'unverified',
+     'saves_credentials': True},
+    {'connection_id': 'ep-f', 'engine': 'duckdb', 'name': 'A file', 'user_id': 1, 'verification_state': 'verified',
+     'saves_credentials': False, 'starts_without_user': True},
+]
+
+
+def tools(opener=None, definitions=None):
+    state = ConnectionStateService()
+    return ToolConnections(lambda user_id: list(definitions if definitions is not None else DEFS), state, opener), state
+
+
+def test_a_tool_can_list_every_connection_the_user_defined_with_its_live_state_to_offer_a_choice():
+    api, state = tools()
+    rows = api.list(1)
+    assert [r['name'] for r in rows] == ['A file', 'accounts (admin)', 'Orders (limited)', 'Prompting', 'Unverified']
+    by_id = {r['connectionId']: r for r in rows}
+    assert by_id['ep-a']['state'] == 'not_connected' and by_id['ep-u']['state'] == 'needs_verification'
+    assert by_id['ep-p']['savesCredentials'] is False and by_id['ep-b']['engine'] == 'sqlite'
+    assert by_id['ep-f']['startsWithoutUser'] is True and by_id['ep-p']['startsWithoutUser'] is False   # a file needs no credential
+    assert all(r['sessionsKnown'] is False for r in rows)                  # nothing has reported a session yet
+
+
+def test_a_tool_can_see_which_connections_are_connected_and_whether_that_is_known():
+    api, state = tools()
+    assert api.connected(1) == {'connections': [], 'known': False}         # "none" would be a guess until sessions report
+    api.list(1)
+    state.report('ep-b', 'opened')
+    seen = api.connected(1)
+    assert [r['connectionId'] for r in seen['connections']] == ['ep-b'] and seen['known'] is True
+    state.report('ep-b', 'dropped', error='server went away')
+    assert api.connected(1)['connections'] == []
+    assert api.status(1, 'ep-b')['state'] == 'dropped' and api.status(1, 'ep-zzz')['state'] == 'unknown'
+
+
+def test_starting_a_connection_answers_whether_it_is_up_and_why_not():
+    opened = []
+    api, state = tools(opener=lambda user_id, ref: opened.append((user_id, ref)))
+    assert api.start(1, 'ep-a') == {'connectionId': 'ep-a', 'up': True, 'state': 'not_connected', 'reason': ''}
+    assert opened == [(1, 'ep-a')]
+    state.report('ep-b', 'opened')
+    api.list(1)
+    assert api.start(1, 'ep-b')['up'] is True and opened == [(1, 'ep-a')]          # already up: nothing is opened
+    for ref, text in [('ep-p', 'does not save its credentials'), ('ep-u', 'verified in the Data Manager first'),
+                      ('ep-zzz', 'not one of your connections')]:
+        refused = api.start(1, ref)
+        assert refused['up'] is False and text in refused['reason']
+    assert opened == [(1, 'ep-a')]                                                   # none of the refused ones was tried
+    assert api.start(1, 'ep-f')['up'] is True and opened[-1] == (1, 'ep-f')                    # a file database starts without a credential
+
+
+def test_a_start_that_fails_says_so_without_any_detail_of_the_connection():
+    def opener(user_id, ref):
+        raise ConnectionRefusedError('password for orders_user was wrong')
+    api, _ = tools(opener=opener)
+    answer = api.start(1, 'ep-a')
+    assert answer['up'] is False and answer['reason'] == 'The connection did not start: ConnectionRefusedError'
+    none, _ = tools(opener=None)
+    assert 'No way of starting' in none.start(1, 'ep-a')['reason']
+
+
+def test_the_adapter_reads_the_connections_state_from_the_data_manager_for_its_health(world):
+    states = {'value': 'connected'}
+    adapter = DatabaseAdapter(profile=profile(), connector_owner='o', user_id=1, broker=world.broker, access=world.access,
+                              status=lambda user, ref: states['value'])
+    adapter.authenticate_or_resolve_identity(profile=profile(), credential=None, connector_owner='o')
+    assert adapter.health()['dimensions']['transport'] == 'ready' and adapter.connection_state() == 'connected'
+    for bad in ('dropped', 'failed', 'needs_verification'):
+        states['value'] = bad
+        assert adapter.health()['dimensions']['transport'] == 'unavailable'
+    states['value'] = 'not_connected'                                              # on demand: not connected is fine
+    assert adapter.health()['dimensions']['transport'] == 'ready'
+
+    def broken(user, ref):
+        raise RuntimeError('no answer')
+    assert DatabaseAdapter(profile=profile(), connector_owner='o', user_id=1, broker=world.broker, access=world.access,
+                           status=broken).connection_state() is None
+
+
+def test_the_ai_routes_offer_the_connections_to_choose_from_and_start_only_one_it_was_given(api, access):
+    tool_api, _ = tools(opener=lambda user_id, ref: None)
+    api.app.extensions[api.routes.TOOLS_KEY] = tool_api
+    api.state.permissions = ['ai.manage_connectors', 'ai.use']
+    api.client.put('/cdeadmin/ai/connection-access/ep-b')
+    listed = api.client.get('/cdeadmin/ai/connections').get_json()['data']
+    given = {r['connectionId']: r['givenToAI'] for r in listed['connections']}
+    assert given == {'ep-a': False, 'ep-b': True, 'ep-p': False, 'ep-u': False, 'ep-f': False} and listed['connectedNow'] == []
+    assert api.client.post('/cdeadmin/ai/connections/start', json={'connectionId': 'ep-b'}).get_json()['data']['up'] is True
+    denied = api.client.post('/cdeadmin/ai/connections/start', json={'connectionId': 'ep-a'})
+    assert denied.status_code == 403 and 'was not given' in denied.get_json()['errormsg']
+    api.state.permissions = ['ai.manage_connectors']
+    assert api.client.post('/cdeadmin/ai/connections/start', json={'connectionId': 'ep-b'}).status_code == 403
+    assert api.client.post('/cdeadmin/ai/connections/start', data='x', content_type='text/plain').status_code == 400
+
+
+def test_a_trial_open_uses_the_first_language_the_connection_offers_and_stops_if_it_offers_none(live):
+    seen = []
+
+    class Offers:
+        def __init__(self, inner, languages):
+            self.inner, self.languages_offered = inner, languages
+
+        def __getattr__(self, name):
+            return getattr(self.inner, name)
+
+        def languages(self, context):
+            return self.languages_offered
+
+        def open_session(self, context, endpoint, language):
+            seen.append(language)
+            return self.inner.open_session(context, endpoint, language)
+    runtime = Runtime(live.stack.provider, live.stack.ctx, live.stack.endpoint)
+    broker = StudioSessionBroker(lambda u, r: runtime, Offers(live.stack.studio, [{'language_profile': 'sqlite-sql'},
+                                                                                  {'language_profile': 'other'}]),
+                                 live.stack.results)
+    broker.open(user_id=1, connection_ref=CONNECTION, language_profile='').close()
+    broker.open(user_id=1, connection_ref=CONNECTION, language_profile='duckdb-sql').close()
+    assert seen == ['sqlite-sql', 'duckdb-sql']                                               # a named language is used as named
+    nothing = StudioSessionBroker(lambda u, r: runtime, Offers(live.stack.studio, []), live.stack.results)
+    with pytest.raises(BrokerError, match='offers no query language'):
+        nothing.open(user_id=1, connection_ref=CONNECTION, language_profile='')

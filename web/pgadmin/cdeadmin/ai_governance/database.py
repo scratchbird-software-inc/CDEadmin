@@ -91,10 +91,11 @@ class DatabaseAdapter:
 
     def __init__(self, *, profile: dict[str, Any], connector_owner: str, user_id: Any, broker: SessionBroker,
                  access: ConnectionAccess, result_classification: str = 'CONFIDENTIAL', max_rows: int = DEFAULT_MAX_ROWS,
-                 timeout_seconds: float = DEFAULT_TIMEOUT, clock=lambda: datetime.now(timezone.utc)):
+                 timeout_seconds: float = DEFAULT_TIMEOUT, clock=lambda: datetime.now(timezone.utc), status=None):
         self._profile, self._owner, self._user = profile, connector_owner, user_id
         self._broker, self._access = broker, access
         self._classification, self._max_rows, self._timeout, self._clock = result_classification, max_rows, timeout_seconds, clock
+        self._status = status                # the Data Manager's view of the connection: ``status(user_id, connection_ref) -> state``
         self._language = language_for(profile.get('dialectId'))
         self._lock = threading.Lock()
         self._running: dict[str, BrokerSession] = {}
@@ -164,9 +165,17 @@ class DatabaseAdapter:
             return {'success': False, 'category': 'transport', 'message': str(error)}
         return {'success': True, 'category': 'ok', 'message': 'A session opened on the connection.'}
 
+    def connection_state(self):
+        """The Data Manager's state for the connection (connected, not_connected, dropped, failed, needs_verification), or None."""
+        try:
+            return self._status(self._user, self._profile['connectionProfileRef']) if self._status else None
+        except Exception:  # noqa: BLE001 - an unanswered question is None, not a failure
+            return None
+
     def health(self):
         ready = 'ready' if self._pool_ready and not self._closed else 'unavailable'
-        return {'dimensions': {'transport': ready, 'authentication': ready, 'authorization': ready,
+        transport = 'unavailable' if self.connection_state() in ('dropped', 'failed', 'needs_verification') else ready
+        return {'dimensions': {'transport': transport, 'authentication': ready, 'authorization': ready,
                                'capability_discovery': 'ready', 'version_compatibility': 'ready', 'task_execution': 'ready',
                                'database_session_pool': ready}}
 
