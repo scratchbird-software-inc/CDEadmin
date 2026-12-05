@@ -75,8 +75,8 @@ def test_a_locked_store_or_a_malformed_reference_answers_no(access, db):
 
 # -- a broker the tests control ------------------------------------------------------------------------------------------------
 class Session:
-    def __init__(self, broker, account, shared=False):
-        self.broker, self.account, self.shared_with_user = broker, account, shared
+    def __init__(self, broker, shared=False):
+        self.broker, self.shared_with_user = broker, shared
         self.session_id = 's%d' % (len(broker.sessions) + 1)
         self.closed, self.cancelled = 0, threading.Event()
 
@@ -98,8 +98,8 @@ class Session:
 
 
 class Broker:
-    def __init__(self, account='cdeadmin-ai'):
-        self.account, self.shared, self.error, self.opened_error = account, False, None, None
+    def __init__(self):
+        self.shared, self.error, self.opened_error = False, None, None
         self.sessions, self.calls, self.executed = [], [], []
         self.wait_for_cancel, self.started = False, threading.Event()
         self.answer = {'columns': [{'name': 'ID', 'type': 'INTEGER'}], 'rows': [[1], [2]], 'truncated': False}
@@ -108,7 +108,7 @@ class Broker:
         self.calls.append((user_id, connection_ref, language_profile))
         if self.opened_error is not None:
             raise self.opened_error
-        session = Session(self, self.account, self.shared)
+        session = Session(self, self.shared)
         self.sessions.append(session)
         return session
 
@@ -148,7 +148,7 @@ def test_configuration_needs_a_connection_the_user_gave_no_credential_of_its_own
     assert 'names its dialect' in world.adapter.validate_configuration(profile(dialectId=None))['errors'][0]
 
 
-def test_identity_is_the_account_of_the_ais_own_session_which_is_opened_and_closed(world):
+def test_identity_is_the_binding_of_the_ais_own_session_which_is_opened_and_closed_and_no_login_is_looked_up(world):
     identity = world.adapter.authenticate_or_resolve_identity(profile=profile(), credential=None, connector_owner='o')
     assert identity == {'principalId': 'cdeadmin-ai', 'sessionId': 'o:s1', 'borrowedInteractiveSession': False}
     assert world.broker.calls == [(1, CONNECTION, 'firebird-sql')] and world.broker.sessions[0].closed == 1
@@ -315,7 +315,7 @@ def service_for(world, broker=None):
 def test_the_service_enables_the_connector_on_the_ais_own_session_and_runs_a_read_once(world):
     service = service_for(world)
     view = service.enable('connector-main', user_id=1)
-    assert view['state'] == 'ready' and view['identity']['principalId'] == 'cdeadmin-ai' and view['health']['ready'] is True
+    assert view['state'] == 'ready' and view['identity']['principalId'] == 'cdeadmin-ai' and view['health']['ready'] is True   # the binding
     assert view['capabilities']['accessBoundary'] == 'account' and view['capabilities']['language'] == 'firebird-sql'
     prepared = service.prepare('connector-main', {'operationKind': 'query', 'source': 'select * from orders'})
     assert prepared['connectorSnapshot']['revision'] == 1
@@ -324,10 +324,11 @@ def test_the_service_enables_the_connector_on_the_ais_own_session_and_runs_a_rea
         service.execute('connector-main', prepared['preparedId'])
 
 
-def test_the_service_refuses_a_connection_that_is_not_the_named_account_or_was_not_given(world):
-    wrong = Broker(account='the-users-own-login')
-    view = service_for(world, wrong).enable('connector-main', user_id=1)
-    assert view['state'] == 'permission_failed' and view['identity'] is None
+def test_the_service_refuses_a_session_shared_with_the_user_or_a_connection_not_given(world):
+    shared = Broker()
+    shared.shared = True
+    view = service_for(world, shared).enable('connector-main', user_id=1)
+    assert view['state'] == 'error' and 'never the user' in ' '.join(view['diagnostics'])
     world.access.revoke(1, CONNECTION)
     view = service_for(world).enable('connector-main', user_id=1)
     assert view['state'] == 'error' and 'was not given' in ' '.join(view['diagnostics'])
@@ -396,3 +397,132 @@ def test_the_database_adapter_exists_only_where_the_data_managers_broker_is_inst
     api.app.extensions[api.routes.BROKER_KEY] = Broker()
     classes = api.routes.connectors_for(api.app).adapters.classes()
     assert 'database_provider' in classes and 'cdeadmin_capability' in classes
+
+
+# -- the Data Manager's session broker, on the real result service and a real SQLite ---------------------------------------------
+import copy as _copy  # noqa: E402
+
+from bi_live_harness import Stack  # noqa: E402
+from pgadmin.cdeadmin.ai_governance.studio_broker import (  # noqa: E402
+    BrokerError, Runtime, StudioSessionBroker, server_runtime_resolver,
+)
+
+
+def live_broker(stack):
+    runtime = Runtime(provider=stack.provider, context=stack.ctx, endpoint=stack.endpoint)
+    return StudioSessionBroker(lambda user_id, ref: runtime, stack.studio, stack.results, sleeper=lambda s: None)
+
+
+@pytest.fixture()
+def live(db, access):
+    access.grant(1, CONNECTION)
+    stack = Stack('sqlite', label='ai')
+    broker = live_broker(stack)
+    adapter = DatabaseAdapter(profile=profile(dialectId='sqlite'), connector_owner='ai-connector:connector-main', user_id=1,
+                              broker=broker, access=access, max_rows=3)
+    return types.SimpleNamespace(stack=stack, broker=broker, adapter=adapter, access=access)
+
+
+def test_a_plain_read_runs_through_studio_and_the_typed_result_service_and_the_session_closes(live):
+    prepared = live.adapter.prepare({'operationKind': 'query', 'connectorRevision': 1,
+                                     'source': 'select region, amount from sales order by amount desc'})
+    assert prepared['queryClassification'] == 'read_only'
+    result = live.adapter.execute(prepared)
+    assert result['resultType'] == 'tabular' and [c['name'] for c in result['value']['columns']] == ['region', 'amount']
+    assert len(result['value']['rows']) == 3 and result['value']['truncated'] is True          # capped at max_rows, more exist
+    assert result['value']['rows'][0][1] >= result['value']['rows'][1][1]                       # the database's own ordering
+    assert live.stack.studio.closed and live.stack.studio.calls[0]['source'].startswith('select region')
+    assert live.stack.results._descriptors == {}                                                # the admitted result was released
+
+
+def test_the_session_is_the_ais_own_and_no_login_is_asked_for(live):
+    identity = live.adapter.authenticate_or_resolve_identity(profile=profile(), credential=None, connector_owner='o')
+    assert identity['principalId'] == 'cdeadmin-ai' and identity['borrowedInteractiveSession'] is False
+    assert live.stack.studio.closed                                                             # opened for the check, then closed
+
+
+def test_a_statement_that_never_finishes_is_cancelled_and_reported_without_its_text(live, monkeypatch):
+    class Stuck:
+        def __init__(self, inner):
+            self.inner, self.cancelled = inner, []
+
+        def __getattr__(self, name):
+            return getattr(self.inner, name)
+
+        def poll(self, context, occurrence_id):
+            return {'operation': {'terminal': False}, 'result': None}
+
+        def request_cancel(self, context, occurrence_id):
+            self.cancelled.append(occurrence_id)
+            return {}
+    stuck = Stuck(live.stack.studio)
+    broker = StudioSessionBroker(lambda u, r: Runtime(live.stack.provider, live.stack.ctx, live.stack.endpoint),
+                                 stuck, live.stack.results, sleeper=lambda s: None, max_polls=5)
+    adapter = DatabaseAdapter(profile=profile(dialectId='sqlite'), connector_owner='o', user_id=1, broker=broker,
+                              access=live.access)
+    prepared = adapter.prepare({'operationKind': 'query', 'source': 'select * from sales', 'connectorRevision': 1})
+    with pytest.raises(DatabaseAdapterError, match=r'did not complete \(TimeoutError\)') as failed:
+        adapter.execute(prepared)
+    assert 'sales' not in str(failed.value) and len(stuck.cancelled) == 1
+
+
+def test_a_result_the_provider_never_produced_is_an_error_not_an_empty_answer(live):
+    class Empty:
+        def __init__(self, inner):
+            self.inner = inner
+
+        def __getattr__(self, name):
+            return getattr(self.inner, name)
+
+        def poll(self, context, occurrence_id):
+            return {'operation': {'terminal': True}, 'result': None}
+    broker = StudioSessionBroker(lambda u, r: Runtime(live.stack.provider, live.stack.ctx, live.stack.endpoint),
+                                 Empty(live.stack.studio), live.stack.results, sleeper=lambda s: None)
+    session = broker.open(user_id=1, connection_ref=CONNECTION, language_profile='sqlite-sql')
+    with pytest.raises(BrokerError, match='without a result'):
+        session.execute('select 1', (), max_rows=3, timeout_seconds=5)
+    session.close()
+    session.close()                                                                             # closing twice is harmless
+
+
+def test_cancelling_when_nothing_runs_does_nothing_and_a_runtime_that_cannot_be_built_stops_the_open(live):
+    session = live.broker.open(user_id=1, connection_ref=CONNECTION, language_profile='sqlite-sql')
+    session.cancel()
+    session.close()
+    failing = StudioSessionBroker(lambda u, r: (_ for _ in ()).throw(BrokerError('The connection is not one of this user\'s.')),
+                                  live.stack.studio, live.stack.results)
+    adapter = DatabaseAdapter(profile=profile(dialectId='sqlite'), connector_owner='o', user_id=1, broker=failing,
+                              access=live.access)
+    with pytest.raises(BrokerError, match='not one of this user'):
+        adapter.authenticate_or_resolve_identity(profile=profile(), credential=None, connector_owner='o')
+
+
+class _Query:
+    def __init__(self, server):
+        self.server = server
+
+    def filter_by(self, **kw):
+        return types.SimpleNamespace(first=lambda: self.server if kw.get('id') == 7 and kw.get('user_id') == 1 else None)
+
+
+def test_the_servers_runtime_is_the_users_own_saved_credential_connection_and_nothing_else(monkeypatch):
+    import pgadmin.model as model
+    server = types.SimpleNamespace(save_password=1, username='ai_limited')
+    monkeypatch.setattr(model, 'Server', types.SimpleNamespace(query=_Query(server)), raising=False)
+    built = []
+    registry = types.SimpleNamespace(resolve=lambda context: types.SimpleNamespace(instance='provider'))
+    service = types.SimpleNamespace(provider_registry=registry,
+                                    workspace=lambda s: built.append(s) or ('context', {'route': {}}, 'root'))
+    runtime_for = server_runtime_resolver(service)
+    runtime = runtime_for(1, 'server:7')
+    assert (runtime.provider, runtime.context) == ('provider', 'context') and built == [server]
+    for ref, text in [('server:8', 'not one of this user'), ('connection:7', 'referenced as server'), ('server:x', 'referenced as server'),
+                      (None, 'referenced as server')]:
+        with pytest.raises(BrokerError, match=text):
+            runtime_for(1, ref)
+    with pytest.raises(BrokerError, match='not one of this user'):
+        runtime_for(2, 'server:7')                                                              # another user's server
+    server.save_password = 0
+    with pytest.raises(BrokerError, match='does not save its credentials'):
+        runtime_for(1, 'server:7')
+    assert built == [server]                                                                    # a refused one built nothing

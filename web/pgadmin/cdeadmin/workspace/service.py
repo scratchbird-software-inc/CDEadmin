@@ -5878,6 +5878,11 @@ def init_app(
     )
     init_ai_governance_routes(app)
     attach_ai_lock_hook(app)
+    try:
+        from pgadmin.cdeadmin.ai_governance.studio_broker import install_data_manager_broker
+        install_data_manager_broker(app, service)
+    except Exception:  # noqa: BLE001 - without the broker a database connector stays unconfigured, and says so
+        app.logger.exception('The AI database session broker could not be installed')
     service.design_process = design_process_for_app(app)
     import atexit
     atexit.register(service.firebird_events.close)

@@ -17,7 +17,9 @@ December 2026).
 * **Live use, no copy** (owner decision Y): the broker resolves the connection's saved credential as it does for any tool,
   which works only while the user's store is unlocked. A locked store means no new session (fail closed); a prompt-type
   connection cannot be opened with nobody there.
-* **The account is the only access boundary.** The adapter adds no read-only mode and no limit of its own. The statement
+* **The connection's account is the only access boundary, and the tool does not need to know which account it is.** If the
+  connection can do a task, the tool can do it; the Data Manager and the user know which connections a tool was given. The
+  adapter adds no read-only mode and no limit of its own, and does not look up or compare the login. The statement
   classification decides only how much human approval a statement needs: a plain read runs on the AI's authority, any
   other statement needs a person's approval first.
 * The access list is asked again every time a session opens, so taking a connection away stops the AI at once.
@@ -47,7 +49,6 @@ class BrokerSession(Protocol):
     """One session the AI owns on one connection."""
 
     session_id: str
-    account: str | None                  # the account the connection logged in as, as the session reports it
     shared_with_user: bool               # True only for a session the user also uses (never acceptable)
 
     def execute(self, source: str, parameters: Any, *, max_rows: int, timeout_seconds: float) -> dict[str, Any]: ...
@@ -141,8 +142,11 @@ class DatabaseAdapter:
             raise DatabaseAdapterError('A database connector takes no credential: the connection owns it.')
         session = self._open()
         try:
-            return {'principalId': session.account, 'sessionId': '%s:%s' % (connector_owner, session.session_id),
-                    'borrowedInteractiveSession': False}
+            # The tool does not need to know which login the connection uses (each engine has its own way to say, and the
+            # Data Manager and the user know which connections a tool was given). What it checks is that it holds a session
+            # of its own. The binding names this use of the connection.
+            return {'principalId': profile['principalBinding'],
+                    'sessionId': '%s:%s' % (connector_owner, session.session_id), 'borrowedInteractiveSession': False}
         finally:
             session.close()
 
