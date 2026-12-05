@@ -48,6 +48,8 @@
       "app.cube-designer.hint": "Model dimensions, hierarchies, measures, and aggregate plans.",
       "app.bi-designer.label": "BI Questions & Dashboards",
       "app.bi-designer.hint": "Build governed questions, charts, and interactive DDN dashboards.",
+      "app.analytics.label": "Analytics",
+      "app.analytics.hint": "Jobs, datasources, displays, dashboards, delivery and the library, in one place.",
       "app.screen-mesh-designer.label": "Screen Mesh Designer",
       "app.screen-mesh-designer.hint": "Create data-bound screen wireframes, regions, and navigation flows.",
       "app.schema-compare.label": "Schema Comparison",
@@ -167,6 +169,8 @@
       "app.cube-designer.hint": "对维度、层次结构、度量值和聚合计划进行建模。",
       "app.bi-designer.label": "BI 问题与仪表板",
       "app.bi-designer.hint": "构建受控问题、图表和交互式 DDN 仪表板。",
+      "app.analytics.label": "分析",
+      "app.analytics.hint": "作业、数据源、展示、仪表板、投递与库，集中一处。",
       "app.screen-mesh-designer.label": "界面线框设计器",
       "app.screen-mesh-designer.hint": "创建绑定数据的屏幕线框、区域和导航流。",
       "app.schema-compare.label": "模式比较",
@@ -286,6 +290,8 @@
       "app.cube-designer.hint": "建立維度、階層、量值與彙總計畫模型。",
       "app.bi-designer.label": "BI 問題與儀表板",
       "app.bi-designer.hint": "建立受控問題、圖表與互動式 DDN 儀表板。",
+      "app.analytics.label": "分析",
+      "app.analytics.hint": "作業、資料來源、顯示、儀表板、傳送與資源庫，集中一處。",
       "app.screen-mesh-designer.label": "畫面網格設計工具",
       "app.screen-mesh-designer.hint": "建立資料繫結的畫面線框、區域與導覽流程。",
       "app.schema-compare.label": "結構描述比較",
@@ -405,6 +411,8 @@
       "app.cube-designer.hint": "Modelovat dimenze, hierarchie, míry a agregační plány.",
       "app.bi-designer.label": "BI dotazy a přehledy",
       "app.bi-designer.hint": "Vytvářet řízené dotazy, grafy a interaktivní přehledy DDN.",
+      "app.analytics.label": "Analytika",
+      "app.analytics.hint": "Úlohy, zdroje dat, zobrazení, přehledy, doručování a knihovna na jednom místě.",
       "app.screen-mesh-designer.label": "Návrhář sítě obrazovek",
       "app.screen-mesh-designer.hint": "Vytvářet drátěné modely obrazovek, oblasti a navigační toky napojené na data.",
       "app.schema-compare.label": "Porovnání schémat",
@@ -524,6 +532,8 @@
       "app.cube-designer.hint": "Modéliser dimensions, mesures et plans d’agrégation.",
       "app.bi-designer.label": "Questions & Tableaux BI",
       "app.bi-designer.hint": "Créer des questions gouvernées et tableaux de bord DDN.",
+      "app.analytics.label": "Analytique",
+      "app.analytics.hint": "Travaux, sources de données, affichages, tableaux de bord, diffusion et bibliothèque, au même endroit.",
       "app.screen-mesh-designer.label": "Maillage d’écrans",
       "app.screen-mesh-designer.hint": "Concevoir des maquettes filaires liées aux données.",
       "app.schema-compare.label": "Comparaison de schémas",
@@ -643,6 +653,8 @@
       "app.cube-designer.hint": "Dimensionen, Kennzahlen und Aggregationspläne modellieren.",
       "app.bi-designer.label": "BI-Fragen & Dashboards",
       "app.bi-designer.hint": "Gesteuerte Abfragen, Diagramme und DDN-Dashboards erstellen.",
+      "app.analytics.label": "Analytics",
+      "app.analytics.hint": "Jobs, Datenquellen, Anzeigen, Dashboards, Zustellung und Bibliothek an einem Ort.",
       "app.screen-mesh-designer.label": "Screen-Mesh-Designer",
       "app.screen-mesh-designer.hint": "Datengebundene Drahtgittermodelle und Maskenflüsse entwerfen.",
       "app.schema-compare.label": "Schemavergleich",
@@ -762,6 +774,8 @@
       "app.cube-designer.hint": "Modelkan dimensi, hierarki, ukuran, dan rencana agregat.",
       "app.bi-designer.label": "Pertanyaan & Dasbor BI",
       "app.bi-designer.hint": "Bangun pertanyaan terkelola, grafik, dan dasbor DDN interaktif.",
+      "app.analytics.label": "Analitik",
+      "app.analytics.hint": "Pekerjaan, sumber data, tampilan, dasbor, pengiriman, dan pustaka di satu tempat.",
       "app.screen-mesh-designer.label": "Desainer Jaring Layar",
       "app.screen-mesh-designer.hint": "Buat kerangka layar terikat data, wilayah, dan alur navigasi.",
       "app.schema-compare.label": "Perbandingan Skema",
@@ -881,6 +895,8 @@
       "app.cube-designer.hint": "Modella dimensioni, gerarchie, misure e piani di aggregazione.",
       "app.bi-designer.label": "Domande e dashboard BI",
       "app.bi-designer.hint": "Crea domande governate, grafici e dashboard DDN interattive.",
+      "app.analytics.label": "Analisi",
+      "app.analytics.hint": "Lavori, origini dati, visualizzazioni, dashboard, consegna e libreria in un unico posto.",
       "app.screen-mesh-designer.label": "Progettazione schermate",
       "app.screen-mesh-designer.hint": "Crea wireframe associati ai dati, regioni e flussi di navigazione.",
       "app.schema-compare.label": "Confronto schemi",
@@ -1000,6 +1016,8 @@
       "app.cube-designer.hint": "ディメンション、階層、メジャー、集計プランをモデル化します。",
       "app.bi-designer.label": "BI クエスチョン＆ダッシュボード",
       "app.bi-designer.hint": "統制された質問、チャート、インタラクティブな DDN ダッシュボードを作成します。",
+      "app.analytics.label": "アナリティクス",
+      "app.analytics.hint": "ジョブ、データソース、表示、ダッシュボード、配信、ライブラリを一か所に。",
       "app.screen-mesh-designer.label": "画面メッシュデザイナー",
       "app.screen-mesh-designer.hint": "データ連携された画面ワイヤーフレーム、領域、画面遷移を作成します。",
       "app.schema-compare.label": "スキーマ比較",
@@ -1119,6 +1137,8 @@
       "app.cube-designer.hint": "차원, 계층, 측정값 및 집계 계획을 모델링합니다.",
       "app.bi-designer.label": "BI 질문 및 대시보드",
       "app.bi-designer.hint": "관리형 질문, 차트 및 대화형 DDN 대시보드를 구축합니다.",
+      "app.analytics.label": "분석",
+      "app.analytics.hint": "작업, 데이터 소스, 표시, 대시보드, 전달 및 라이브러리를 한곳에서.",
       "app.screen-mesh-designer.label": "화면 메시 디자이너",
       "app.screen-mesh-designer.hint": "데이터 바인딩된 화면 와이어프레임, 영역 및 탐색 흐름을 만듭니다.",
       "app.schema-compare.label": "스키마 비교",
@@ -1238,6 +1258,8 @@
       "app.cube-designer.hint": "Modeluj wymiary, hierarchie, miary i plany agregacji.",
       "app.bi-designer.label": "Pytania i pulpity BI",
       "app.bi-designer.hint": "Twórz zarządzane pytania, wykresy i interaktywne pulpity DDN.",
+      "app.analytics.label": "Analityka",
+      "app.analytics.hint": "Zadania, źródła danych, widoki, pulpity, dostarczanie i biblioteka w jednym miejscu.",
       "app.screen-mesh-designer.label": "Projektant siatki ekranów",
       "app.screen-mesh-designer.hint": "Twórz powiązane z danymi makiety ekranów, regiony i przepływy nawigacji.",
       "app.schema-compare.label": "Porównywanie schematów",
@@ -1357,6 +1379,8 @@
       "app.cube-designer.hint": "Modelar dimensões, hierarquias, medidas e planos de agregação.",
       "app.bi-designer.label": "Perguntas e Painéis BI",
       "app.bi-designer.hint": "Criar perguntas governadas, gráficos e painéis DDN interativos.",
+      "app.analytics.label": "Análise",
+      "app.analytics.hint": "Trabalhos, fontes de dados, exibições, painéis, entrega e biblioteca num só lugar.",
       "app.screen-mesh-designer.label": "Designer de Malha de Telas",
       "app.screen-mesh-designer.hint": "Criar wireframes vinculados a dados, regiões e fluxos de navegação.",
       "app.schema-compare.label": "Comparação de Esquemas",
@@ -1476,6 +1500,8 @@
       "app.cube-designer.hint": "Моделирование измерений, иерархий, мер и планов агрегации.",
       "app.bi-designer.label": "Вопросы и дашборды BI",
       "app.bi-designer.hint": "Создание управляемых запросов, диаграмм и интерактивных дашбордов DDN.",
+      "app.analytics.label": "Аналитика",
+      "app.analytics.hint": "Задания, источники данных, отображения, дашборды, доставка и библиотека в одном месте.",
       "app.screen-mesh-designer.label": "Конструктор сетки экранов",
       "app.screen-mesh-designer.hint": "Создание привязанных к данным макетов экранов и схем переходов.",
       "app.schema-compare.label": "Сравнение схем",
@@ -1595,6 +1621,8 @@
       "app.cube-designer.hint": "Modelar dimensiones, jerarquías, medidas y planes de agregación.",
       "app.bi-designer.label": "Preguntas y paneles BI",
       "app.bi-designer.hint": "Crear preguntas gobernadas, gráficos y paneles DDN interactivos.",
+      "app.analytics.label": "Analítica",
+      "app.analytics.hint": "Trabajos, fuentes de datos, vistas, paneles, entrega y biblioteca en un solo lugar.",
       "app.screen-mesh-designer.label": "Diseñador de mallas de pantalla",
       "app.screen-mesh-designer.hint": "Crear esquemas de pantalla vinculados a datos, regiones y flujos.",
       "app.schema-compare.label": "Comparación de esquemas",
@@ -1714,6 +1742,8 @@
       "app.cube-designer.hint": "Modellera dimensioner, hierarkier, mått och aggregeringsplaner.",
       "app.bi-designer.label": "BI-frågor och instrumentpaneler",
       "app.bi-designer.hint": "Bygg styrda frågor, diagram och interaktiva DDN-paneler.",
+      "app.analytics.label": "Analys",
+      "app.analytics.hint": "Jobb, datakällor, vyer, instrumentpaneler, leverans och bibliotek på ett ställe.",
       "app.screen-mesh-designer.label": "Skärmnätsdesigner",
       "app.screen-mesh-designer.hint": "Skapa databundna skärmskisser, regioner och navigeringsflöden.",
       "app.schema-compare.label": "Schemajämförelse",
@@ -2501,7 +2531,8 @@
       "Engine / Profile": "引擎 / 配置",
       "Host Session ID": "主机会话 ID",
       "Lazy (opens on first statement)": "执行第一条语句时打开",
-      "Active Statement Terminator": "当前语句分隔符"
+      "Active Statement Terminator": "当前语句分隔符",
+      "Add the current query to an Analytics job as a query datasource": "将当前查询作为查询数据源添加到分析作业"
     },
     "zh_Hant_TW": {
       "Data Navigator": "資料導覽器",
@@ -3207,7 +3238,8 @@
       "Engine / Profile": "引擎 / 設定檔",
       "Host Session ID": "主機工作階段 ID",
       "Lazy (opens on first statement)": "執行第一個陳述式時開啟",
-      "Active Statement Terminator": "目前陳述式分隔符號"
+      "Active Statement Terminator": "目前陳述式分隔符號",
+      "Add the current query to an Analytics job as a query datasource": "將目前查詢作為查詢資料來源加入分析工作"
     },
     "cs": {
       "Data Navigator": "Navigátor dat",
@@ -3913,7 +3945,8 @@
       "Engine / Profile": "Databázový stroj / profil",
       "Host Session ID": "ID relace hostitele",
       "Lazy (opens on first statement)": "Otevře se při prvním příkazu",
-      "Active Statement Terminator": "Aktivní oddělovač příkazů"
+      "Active Statement Terminator": "Aktivní oddělovač příkazů",
+      "Add the current query to an Analytics job as a query datasource": "Přidat aktuální dotaz do analytické úlohy jako zdroj dat dotazu"
     },
     "fr": {
       "Data Navigator": "Navigateur de données",
@@ -4619,7 +4652,8 @@
       "Engine / Profile": "Moteur / profil",
       "Host Session ID": "Identifiant de session hôte",
       "Lazy (opens on first statement)": "Ouverte à la première instruction",
-      "Active Statement Terminator": "Délimiteur d’instruction actif"
+      "Active Statement Terminator": "Délimiteur d’instruction actif",
+      "Add the current query to an Analytics job as a query datasource": "Ajouter la requête courante à un travail d'analyse comme source de données de requête"
     },
     "de": {
       "Data Navigator": "Daten-Navigator",
@@ -5325,7 +5359,8 @@
       "Engine / Profile": "Datenbank-Engine / Profil",
       "Host Session ID": "Host-Sitzungs-ID",
       "Lazy (opens on first statement)": "Öffnet sich bei der ersten Anweisung",
-      "Active Statement Terminator": "Aktives Anweisungstrennzeichen"
+      "Active Statement Terminator": "Aktives Anweisungstrennzeichen",
+      "Add the current query to an Analytics job as a query datasource": "Die aktuelle Abfrage einem Analyseauftrag als Abfrage-Datenquelle hinzufügen"
     },
     "id": {
       "Data Navigator": "Navigator Data",
@@ -6031,7 +6066,8 @@
       "Engine / Profile": "Mesin / profil",
       "Host Session ID": "ID sesi hos",
       "Lazy (opens on first statement)": "Dibuka pada pernyataan pertama",
-      "Active Statement Terminator": "Pemisah pernyataan aktif"
+      "Active Statement Terminator": "Pemisah pernyataan aktif",
+      "Add the current query to an Analytics job as a query datasource": "Tambahkan kueri saat ini ke pekerjaan Analitik sebagai sumber data kueri"
     },
     "it": {
       "Data Navigator": "Navigatore dati",
@@ -6737,7 +6773,8 @@
       "Engine / Profile": "Motore / profilo",
       "Host Session ID": "ID sessione host",
       "Lazy (opens on first statement)": "Si apre alla prima istruzione",
-      "Active Statement Terminator": "Delimitatore attivo delle istruzioni"
+      "Active Statement Terminator": "Delimitatore attivo delle istruzioni",
+      "Add the current query to an Analytics job as a query datasource": "Aggiungi la query corrente a un job di analisi come origine dati di query"
     },
     "ja": {
       "Data Navigator": "データナビゲーター",
@@ -7443,7 +7480,8 @@
       "Engine / Profile": "エンジン / プロファイル",
       "Host Session ID": "ホストセッション ID",
       "Lazy (opens on first statement)": "最初の文の実行時に接続",
-      "Active Statement Terminator": "現在の文区切り文字"
+      "Active Statement Terminator": "現在の文区切り文字",
+      "Add the current query to an Analytics job as a query datasource": "現在のクエリをクエリデータソースとして分析ジョブに追加"
     },
     "ko": {
       "Data Navigator": "데이터 탐색기",
@@ -8149,7 +8187,8 @@
       "Engine / Profile": "엔진 / 프로필",
       "Host Session ID": "호스트 세션 ID",
       "Lazy (opens on first statement)": "첫 문 실행 시 열림",
-      "Active Statement Terminator": "현재 문 구분 기호"
+      "Active Statement Terminator": "현재 문 구분 기호",
+      "Add the current query to an Analytics job as a query datasource": "현재 쿼리를 쿼리 데이터 소스로 분석 작업에 추가"
     },
     "pl": {
       "Data Navigator": "Nawigator danych",
@@ -8855,7 +8894,8 @@
       "Engine / Profile": "Silnik / profil",
       "Host Session ID": "Identyfikator sesji hosta",
       "Lazy (opens on first statement)": "Otwierana przy pierwszym poleceniu",
-      "Active Statement Terminator": "Aktywny separator poleceń"
+      "Active Statement Terminator": "Aktywny separator poleceń",
+      "Add the current query to an Analytics job as a query datasource": "Dodaj bieżące zapytanie do zadania analitycznego jako źródło danych zapytania"
     },
     "pt_BR": {
       "Data Navigator": "Navegador de Dados",
@@ -9561,7 +9601,8 @@
       "Engine / Profile": "Mecanismo / perfil",
       "Host Session ID": "ID da sessão do host",
       "Lazy (opens on first statement)": "Abre na primeira instrução",
-      "Active Statement Terminator": "Delimitador de instruções ativo"
+      "Active Statement Terminator": "Delimitador de instruções ativo",
+      "Add the current query to an Analytics job as a query datasource": "Adicionar a consulta atual a um trabalho de análise como fonte de dados de consulta"
     },
     "ru": {
       "Data Navigator": "Навигатор данных",
@@ -10267,7 +10308,8 @@
       "Engine / Profile": "СУБД / профиль",
       "Host Session ID": "Идентификатор сеанса хоста",
       "Lazy (opens on first statement)": "Открывается при первом операторе",
-      "Active Statement Terminator": "Активный разделитель операторов"
+      "Active Statement Terminator": "Активный разделитель операторов",
+      "Add the current query to an Analytics job as a query datasource": "Добавить текущий запрос в задание аналитики как источник данных запроса"
     },
     "es": {
       "Data Navigator": "Navegador de datos",
@@ -10973,7 +11015,8 @@
       "Engine / Profile": "Motor / perfil",
       "Host Session ID": "ID de sesión del servidor de la aplicación",
       "Lazy (opens on first statement)": "Se abre con la primera instrucción",
-      "Active Statement Terminator": "Delimitador de instrucciones activo"
+      "Active Statement Terminator": "Delimitador de instrucciones activo",
+      "Add the current query to an Analytics job as a query datasource": "Añadir la consulta actual a un trabajo de análisis como origen de datos de consulta"
     },
     "sv": {
       "Data Navigator": "Datanavigator",
@@ -11679,7 +11722,8 @@
       "Engine / Profile": "Databasmotor / profil",
       "Host Session ID": "Värdens sessions-ID",
       "Lazy (opens on first statement)": "Öppnas vid första satsen",
-      "Active Statement Terminator": "Aktiv satsavgränsare"
+      "Active Statement Terminator": "Aktiv satsavgränsare",
+      "Add the current query to an Analytics job as a query datasource": "Lägg till den aktuella frågan i ett analysjobb som frågedatakälla"
     }
   }
 };

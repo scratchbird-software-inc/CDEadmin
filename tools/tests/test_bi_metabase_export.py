@@ -89,7 +89,7 @@ def test_a_round_trip_through_the_importer_keeps_charts_grouping_and_dashboard()
     ds = plan['datasources'][0]
     assert ds['object']['name'] == 'main.work_orders' and [c['name'] for c in ds['columns']] == ['status', 'technician', 'priority']
     board = plan['dashboards'][0]
-    assert board['title'] == 'Work board' and board['columns'] == 2 and board['filters'] == [{'column': 'technician', 'label': 'Technician'}]
+    assert board['title'] == 'Work board' and board['columns'] == 2 and board['filters'] == [{'column': 'technician', 'label': 'Technician', 'type': 'values', 'widget': 'select'}]
     assert board['displays'] == ['Orders by status', 'Total priority', 'All orders']
 
 

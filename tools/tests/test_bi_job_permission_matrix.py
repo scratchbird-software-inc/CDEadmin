@@ -638,10 +638,10 @@ def test_ai_is_off_until_enabled_a_draft_needs_edit_access_and_the_key_header_is
     who['id'] = u['owner']
     job = _embed_job(service, u)
     listing = client.get(f'{PREFIX}/ai/providers').get_json()['data']
-    assert listing['enabled'] is False and 'CDEADMIN_BI_AI_ENABLED' in listing['reason'] and {p['id'] for p in listing['items']} >= {'anthropic', 'kimi', 'ollama'}
+    assert listing['enabled'] is False and 'switched off on this server' in listing['reason'] and {p['id'] for p in listing['items']} >= {'anthropic', 'kimi', 'ollama'}
     key = 'sk-matrix-SECRET-999'
     refused = client.post(f'{PREFIX}/{job}/ai/draft', json={'prompt': 'amount by region', 'provider': 'anthropic', 'model': ''}, headers={'X-AI-Key': key})
-    assert refused.status_code == 400 and 'CDEADMIN_BI_AI_ENABLED' in refused.get_json()['errormsg'] and key not in refused.get_data(as_text=True)
+    assert refused.status_code == 400 and 'switched off on this server' in refused.get_json()['errormsg'] and key not in refused.get_data(as_text=True)
     saved = client.post(f'{PREFIX}/ai/providers', json={'provider': {'id': 'gw', 'family': 'openai.chat@1', 'base_url': 'https://llm.corp.example/v1', 'models': ['m']}})
     assert saved.status_code == 200 and saved.get_json()['data']['available'] is False
     bad = client.post(f'{PREFIX}/ai/providers', json={'provider': {'id': 'gw2', 'family': 'openai.chat@1', 'base_url': 'https://llm.corp.example/v1', 'api_key': key}})

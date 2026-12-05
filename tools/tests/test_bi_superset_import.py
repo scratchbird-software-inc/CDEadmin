@@ -101,7 +101,7 @@ def test_dashboard_keeps_order_rows_and_filters_and_reports_losses():
     p = plan()
     board = p['dashboards'][0]
     assert board['name'] == 'Ops board' and board['displays'] == ['Qty by status', 'Odd ratio']
-    assert board['columns'] == 3 and board['filters'] == [{'column': 'status', 'label': 'Status'}]
+    assert board['columns'] == 3 and board['filters'] == [{'column': 'status', 'label': 'Status', 'type': 'values', 'widget': 'select'}]
     msgs = [r['message'] for r in lines(p, 'dashboard')]
     assert any('2 chart(s) were not imported' in m for m in msgs) and any('custom CSS' in m for m in msgs)
     assert any('filter "Dates" (filter_time) was not imported' in m for m in msgs)

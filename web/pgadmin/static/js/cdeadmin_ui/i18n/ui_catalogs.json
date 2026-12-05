@@ -2521,7 +2521,8 @@
       "Engine / Profile": "引擎 / 配置",
       "Host Session ID": "主机会话 ID",
       "Lazy (opens on first statement)": "执行第一条语句时打开",
-      "Active Statement Terminator": "当前语句分隔符"
+      "Active Statement Terminator": "当前语句分隔符",
+      "Add the current query to an Analytics job as a query datasource": "将当前查询作为查询数据源添加到分析作业"
     },
     "zh_Hant_TW": {
       "Data Navigator": "資料導覽器",
@@ -3227,7 +3228,8 @@
       "Engine / Profile": "引擎 / 設定檔",
       "Host Session ID": "主機工作階段 ID",
       "Lazy (opens on first statement)": "執行第一個陳述式時開啟",
-      "Active Statement Terminator": "目前陳述式分隔符號"
+      "Active Statement Terminator": "目前陳述式分隔符號",
+      "Add the current query to an Analytics job as a query datasource": "將目前查詢作為查詢資料來源加入分析工作"
     },
     "cs": {
       "Data Navigator": "Navigátor dat",
@@ -3933,7 +3935,8 @@
       "Engine / Profile": "Databázový stroj / profil",
       "Host Session ID": "ID relace hostitele",
       "Lazy (opens on first statement)": "Otevře se při prvním příkazu",
-      "Active Statement Terminator": "Aktivní oddělovač příkazů"
+      "Active Statement Terminator": "Aktivní oddělovač příkazů",
+      "Add the current query to an Analytics job as a query datasource": "Přidat aktuální dotaz do analytické úlohy jako zdroj dat dotazu"
     },
     "fr": {
       "Data Navigator": "Navigateur de données",
@@ -4639,7 +4642,8 @@
       "Engine / Profile": "Moteur / profil",
       "Host Session ID": "Identifiant de session hôte",
       "Lazy (opens on first statement)": "Ouverte à la première instruction",
-      "Active Statement Terminator": "Délimiteur d’instruction actif"
+      "Active Statement Terminator": "Délimiteur d’instruction actif",
+      "Add the current query to an Analytics job as a query datasource": "Ajouter la requête courante à un travail d'analyse comme source de données de requête"
     },
     "de": {
       "Data Navigator": "Daten-Navigator",
@@ -5345,7 +5349,8 @@
       "Engine / Profile": "Datenbank-Engine / Profil",
       "Host Session ID": "Host-Sitzungs-ID",
       "Lazy (opens on first statement)": "Öffnet sich bei der ersten Anweisung",
-      "Active Statement Terminator": "Aktives Anweisungstrennzeichen"
+      "Active Statement Terminator": "Aktives Anweisungstrennzeichen",
+      "Add the current query to an Analytics job as a query datasource": "Die aktuelle Abfrage einem Analyseauftrag als Abfrage-Datenquelle hinzufügen"
     },
     "id": {
       "Data Navigator": "Navigator Data",
@@ -6051,7 +6056,8 @@
       "Engine / Profile": "Mesin / profil",
       "Host Session ID": "ID sesi hos",
       "Lazy (opens on first statement)": "Dibuka pada pernyataan pertama",
-      "Active Statement Terminator": "Pemisah pernyataan aktif"
+      "Active Statement Terminator": "Pemisah pernyataan aktif",
+      "Add the current query to an Analytics job as a query datasource": "Tambahkan kueri saat ini ke pekerjaan Analitik sebagai sumber data kueri"
     },
     "it": {
       "Data Navigator": "Navigatore dati",
@@ -6757,7 +6763,8 @@
       "Engine / Profile": "Motore / profilo",
       "Host Session ID": "ID sessione host",
       "Lazy (opens on first statement)": "Si apre alla prima istruzione",
-      "Active Statement Terminator": "Delimitatore attivo delle istruzioni"
+      "Active Statement Terminator": "Delimitatore attivo delle istruzioni",
+      "Add the current query to an Analytics job as a query datasource": "Aggiungi la query corrente a un job di analisi come origine dati di query"
     },
     "ja": {
       "Data Navigator": "データナビゲーター",
@@ -7463,7 +7470,8 @@
       "Engine / Profile": "エンジン / プロファイル",
       "Host Session ID": "ホストセッション ID",
       "Lazy (opens on first statement)": "最初の文の実行時に接続",
-      "Active Statement Terminator": "現在の文区切り文字"
+      "Active Statement Terminator": "現在の文区切り文字",
+      "Add the current query to an Analytics job as a query datasource": "現在のクエリをクエリデータソースとして分析ジョブに追加"
     },
     "ko": {
       "Data Navigator": "데이터 탐색기",
@@ -8169,7 +8177,8 @@
       "Engine / Profile": "엔진 / 프로필",
       "Host Session ID": "호스트 세션 ID",
       "Lazy (opens on first statement)": "첫 문 실행 시 열림",
-      "Active Statement Terminator": "현재 문 구분 기호"
+      "Active Statement Terminator": "현재 문 구분 기호",
+      "Add the current query to an Analytics job as a query datasource": "현재 쿼리를 쿼리 데이터 소스로 분석 작업에 추가"
     },
     "pl": {
       "Data Navigator": "Nawigator danych",
@@ -8875,7 +8884,8 @@
       "Engine / Profile": "Silnik / profil",
       "Host Session ID": "Identyfikator sesji hosta",
       "Lazy (opens on first statement)": "Otwierana przy pierwszym poleceniu",
-      "Active Statement Terminator": "Aktywny separator poleceń"
+      "Active Statement Terminator": "Aktywny separator poleceń",
+      "Add the current query to an Analytics job as a query datasource": "Dodaj bieżące zapytanie do zadania analitycznego jako źródło danych zapytania"
     },
     "pt_BR": {
       "Data Navigator": "Navegador de Dados",
@@ -9581,7 +9591,8 @@
       "Engine / Profile": "Mecanismo / perfil",
       "Host Session ID": "ID da sessão do host",
       "Lazy (opens on first statement)": "Abre na primeira instrução",
-      "Active Statement Terminator": "Delimitador de instruções ativo"
+      "Active Statement Terminator": "Delimitador de instruções ativo",
+      "Add the current query to an Analytics job as a query datasource": "Adicionar a consulta atual a um trabalho de análise como fonte de dados de consulta"
     },
     "ru": {
       "Data Navigator": "Навигатор данных",
@@ -10287,7 +10298,8 @@
       "Engine / Profile": "СУБД / профиль",
       "Host Session ID": "Идентификатор сеанса хоста",
       "Lazy (opens on first statement)": "Открывается при первом операторе",
-      "Active Statement Terminator": "Активный разделитель операторов"
+      "Active Statement Terminator": "Активный разделитель операторов",
+      "Add the current query to an Analytics job as a query datasource": "Добавить текущий запрос в задание аналитики как источник данных запроса"
     },
     "es": {
       "Data Navigator": "Navegador de datos",
@@ -10993,7 +11005,8 @@
       "Engine / Profile": "Motor / perfil",
       "Host Session ID": "ID de sesión del servidor de la aplicación",
       "Lazy (opens on first statement)": "Se abre con la primera instrucción",
-      "Active Statement Terminator": "Delimitador de instrucciones activo"
+      "Active Statement Terminator": "Delimitador de instrucciones activo",
+      "Add the current query to an Analytics job as a query datasource": "Añadir la consulta actual a un trabajo de análisis como origen de datos de consulta"
     },
     "sv": {
       "Data Navigator": "Datanavigator",
@@ -11699,7 +11712,8 @@
       "Engine / Profile": "Databasmotor / profil",
       "Host Session ID": "Värdens sessions-ID",
       "Lazy (opens on first statement)": "Öppnas vid första satsen",
-      "Active Statement Terminator": "Aktiv satsavgränsare"
+      "Active Statement Terminator": "Aktiv satsavgränsare",
+      "Add the current query to an Analytics job as a query datasource": "Lägg till den aktuella frågan i ett analysjobb som frågedatakälla"
     }
   }
 }

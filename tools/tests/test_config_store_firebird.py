@@ -59,7 +59,7 @@ def test_baseline_creates_the_models_and_stamps_the_head_revision(tmp_path):
     try:
         head = create_baseline(eng, db.metadata)
         assert head == head_revision() and current_revision(eng) == head
-        assert head == 'cde_bi_jobs_v3'  # update when a migration is added
+        assert head == 'cde_bi_jobs_v8'  # update when a migration is added
         with pytest.raises(RuntimeError):            # never rebuilds a store that has tables
             create_baseline(eng, db.metadata)
     finally:

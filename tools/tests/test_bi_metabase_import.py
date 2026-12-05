@@ -116,7 +116,7 @@ def test_dashboard_keeps_order_layout_and_equality_filters():
     p = plan()
     board = p['dashboards'][0]
     assert board['name'] == 'Sales board' and board['displays'] == ['Orders by status', 'Total Revenue']
-    assert board['columns'] == 2 and board['filters'] == [{'column': 'STATUS', 'label': 'Status'}]
+    assert board['columns'] == 2 and board['filters'] == [{'column': 'STATUS', 'label': 'Status', 'type': 'values', 'widget': 'select'}]
     dm = msgs(p, 'dashboard')
     assert any('text, heading or link card' in m for m in dm) and any('1 question(s) were not imported' in m for m in dm)
     assert any('tabs are flattened' in m for m in dm) and any('filter "When" (date/range)' in m for m in dm)
@@ -151,7 +151,7 @@ def test_api_json_resolves_numbered_tables_and_fields_through_the_metadata():
     assert p['datasources'][0]['object'] == {'kind': 'table', 'name': 'PUBLIC.ORDERS'}
     assert [c['name'] for c in p['datasources'][0]['columns']] == ['STATUS', 'TOTAL']
     assert p['displays'][0]['aggregate'] == {'group_by': 'STATUS', 'function': 'sum', 'value': 'TOTAL'}
-    assert p['dashboards'][0]['filters'] == [{'column': 'STATUS', 'label': 'Status'}]
+    assert p['dashboards'][0]['filters'] == [{'column': 'STATUS', 'label': 'Status', 'type': 'values', 'widget': 'select'}]
 
 
 def test_api_json_without_metadata_says_what_is_missing():

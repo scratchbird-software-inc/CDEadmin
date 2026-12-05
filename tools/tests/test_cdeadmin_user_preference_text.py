@@ -103,7 +103,9 @@ def insert_long(connection):
 class SourceTests(unittest.TestCase):
     def test_model_and_version_declare_text(self):
         source = MODEL_PATH.read_text(encoding='utf-8')
-        self.assertRegex(source, r'SCHEMA_VERSION\s*=\s*64\b')
+        # the Text column arrived in schema 64; later migrations only raise the number
+        version = int(re.search(r'SCHEMA_VERSION\s*=\s*(\d+)', source).group(1))
+        self.assertGreaterEqual(version, 64)
         start = source.index("__tablename__ = 'user_preferences'")
         model = source[start:source.index('class ', start)]
         self.assertIn('value = db.Column(db.Text, nullable=False)', model)

@@ -91,7 +91,7 @@
     },
     {
       "path": "README.md",
-      "required": ["# ScratchRobin CDE Admin", "independent hard fork of pgAdmin 4 9.17", "Product identity and compatibility names"],
+      "required": ["# ScratchRobin", "independent hard fork of **pgAdmin 4 (version 9.17)**", "not affiliated with or endorsed by the pgAdmin Development Team"],
       "forbidden": ["# pgAdmin 4"]
     },
     {

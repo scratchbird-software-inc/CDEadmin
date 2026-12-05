@@ -89,6 +89,7 @@ Nothing below has been changed. **The earlier `bi` package is not all earlier:**
 
 Python files outside both packages that import from it (each would need editing, or goes with the module):
 
+* `web/pgadmin/cdeadmin/ai_governance/classification.py`: `models`, `sqltext`
 * `web/pgadmin/cdeadmin/design_store/bi_ddn.py`: `convert`
 * `web/pgadmin/cdeadmin/workspace/service.py`: `alerts`, `convert`, `dashboard_ddn`, `embeds`, `init_app`, `model_migration`
 
