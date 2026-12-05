@@ -25,6 +25,7 @@ from .executor import PlanExecutor, RunResults
 from .queries import QueryService
 from .results import ResultHandles
 from .tools import ToolCatalog
+from . import tool_loop
 from .step_validator import DatabaseStepValidator
 from .common import GovernanceError
 from .conversations import Conversations
@@ -896,9 +897,42 @@ def init_app(app) -> None:
                 history = conversations.history(conversation, current_user.id, project=project, agent=agent)
             else:
                 history = []
-            result = gateway_for(app).ask(content=content, mode=mode, prompt=body.get('prompt'), context_items=items,
-                                          permissions=permissions, model_profile=model, user_id=current_user.id,
-                                          holder=body.get('holder'), history=history)
+            user_permissions = permissions
+            approval_policy = source.get('cdeadmin.ai_interface.approval_policy.v1', loaded['agentProfile']['approvalPolicyRef'])
+            published = tool_catalog_for(app).publish(user_permissions=user_permissions, tool_policy=loaded['toolPolicy'],
+                                                      approval_policy=approval_policy)
+            tools = tool_loop.offered(published, content['sessionPolicy']) if mode in ('ask', 'explain') else {}
+            budget = loaded['budgetPolicy']
+            limit = min(tool_loop.MAX_CALLS, budget.get('maxToolCallsPerTurn') or 0)
+
+            def ask_model(**extra):
+                return gateway_for(app).ask(content=content, mode=mode, prompt=body.get('prompt'), context_items=items,
+                                            permissions=permissions, model_profile=model, user_id=current_user.id,
+                                            holder=body.get('holder'), history=history, **extra)
+
+            def invoke(command_id, arguments):
+                value = tool_catalog_for(app).invoke(
+                    command_id, arguments, user_id=current_user.id, user_permissions=user_permissions,
+                    tool_policy=loaded['toolPolicy'], context_for=lambda connector_id: query_context(body, connector_id))
+                handle = value.get('resultHandle')
+                if isinstance(handle, dict):                   # a model is shown a result's shape, never its rows
+                    value = {**{k: v for k, v in value.items() if k != 'resultHandle'}, 'resultHandle': {
+                        k: handle[k] for k in ('handleId', 'resultType', 'rowCount', 'byteCount', 'schemaSummary',
+                                               'classification') if k in handle}}
+                return value
+
+            def admit(command_id, value):
+                handle = value.get('resultHandle') if isinstance(value, dict) else None
+                level = handle['classification'] if isinstance(handle, dict) and 'classification' in handle else 'INTERNAL'
+                seen = small_authorities()['dataEgress']({'riskClass': 'R0', 'commandId': 'ai.session.ask',
+                                                          'modelVisibleContent': {'classification': level}}, judged,
+                                                         model=model, dataPolicy=data_policy)
+                return None if seen['allowed'] else seen['reason']
+
+            result, made, stopped = tool_loop.run(ask=ask_model, tools=tools if limit else {}, invoke=invoke, admit=admit,
+                                                  max_calls=limit)
+            result = {**{k: v for k, v in result.items() if k != 'toolCalls'}, 'toolCallsMade': made,
+                      **({'toolLoopStopped': stopped} if stopped else {})}
             if conversation or body.get('conversation'):
                 conversation = conversation or conversations.start()
                 conversations.record(conversation, current_user.id, project=project, agent=agent, assistant=assistant,

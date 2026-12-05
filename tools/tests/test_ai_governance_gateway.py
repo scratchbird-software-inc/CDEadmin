@@ -618,3 +618,49 @@ def test_history_is_bounded_to_the_newest_turns_and_a_refused_answer_is_not_reco
     api.world.transport.body = b'not json'
     failed = api.client.post('/cdeadmin/ai/ask', json={**ASK, 'conversation': True})
     assert failed.status_code != 200
+
+
+class Scripted(Recorder):
+    """The provider answers each call with the next canned reply."""
+    def __init__(self, *bodies):
+        super().__init__(body=bodies[-1])
+        self.bodies = list(bodies)
+
+    def post(self, **kwargs):
+        self.body = self.bodies.pop(0) if len(self.bodies) > 1 else self.bodies[0]
+        return super().post(**kwargs)
+
+
+def test_the_ask_route_runs_the_tools_the_host_offers_and_shows_the_model_what_came_of_them(api):
+    api.stored['assistant'] = ('cdeadmin.ai.v1', content(sessionPolicy={**content()['sessionPolicy'],
+                                                                         'allowedReadToolIds': ['ai.query.compile']}))
+    ran = []
+
+    class Catalog:
+        def publish(self, **kwargs):
+            return [{'commandId': 'ai.query.compile', 'description': 'prepare', 'inputSchema': {'type': 'object'},
+                     'approvalRule': 'auto'}]
+
+        def invoke(self, command_id, arguments, **kwargs):
+            ran.append((command_id, arguments))
+            return {'kind': 'query', 'queryClassification': 'read_only'}
+    api.app.extensions[api.routes.TOOLCATALOG_KEY] = Catalog()
+    ask_tool = output(nativeDetails={'toolCalls': [{'id': 't1', 'commandId': 'ai.query.compile', 'arguments': {'q': 1}},
+                                                   {'id': 't2', 'commandId': 'ai.plan.create', 'arguments': {}}]})
+    transport = Scripted(reply_body(ask_tool), reply_body(output(text='It is a read.')))
+    api.world.gateway._transport = transport
+    done = api.client.post('/cdeadmin/ai/ask', json={**ASK, 'conversation': True})
+    data = done.get_json()['data']
+    assert done.status_code == 200 and data['output']['text'] == 'It is a read.' and 'toolCalls' not in data
+    assert ran == [('ai.query.compile', {'q': 1})] and data['toolCallsMade'] == [{'commandId': 'ai.query.compile', 'ok': True}]
+    second = json.dumps(json.loads(transport.calls[-1]['body']))
+    assert 'read_only' in second and 'That tool is not offered' in second
+    first = json.loads(transport.calls[0]['body'])
+    assert 'calls_remaining=\\"3\\"' in json.dumps(first)
+    turns = api.client.get('/cdeadmin/ai/conversations/' + data['conversationId']).get_json()['data']['turns']
+    assert turns[0]['toolCallsMade'] == [{'commandId': 'ai.query.compile', 'ok': True}]
+    # with no tool offered, a model's request for one is ignored
+    api.stored['assistant'] = ('cdeadmin.ai.v1', content())
+    api.world.gateway._transport = Scripted(reply_body(ask_tool))
+    plain = api.client.post('/cdeadmin/ai/ask', json=ASK)
+    assert plain.status_code == 200 and plain.get_json()['data']['toolCallsMade'] == []

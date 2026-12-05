@@ -67,4 +67,5 @@ class Conversations:
             'projectKey': project, 'agentProfileId': agent, 'assistantId': assistant, 'mode': mode,
             'prompt': prompt, 'answer': output['text'], 'outputType': output['type'], 'digest': result['digest'],
             'provider': result['provider'], 'model': result['model'],
-            'proposedToolInvocations': len(result['proposedToolInvocations'])})
+            'proposedToolInvocations': len(result['proposedToolInvocations']),
+            'toolCallsMade': result.get('toolCallsMade', [])})
