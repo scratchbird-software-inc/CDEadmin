@@ -216,6 +216,24 @@ describe('AI Interface activation', () => {
     expect(ready.identity.sessionId).not.toBe('human-session');
   });
 
+  it('opens a session on a conversation the host keeps and continues it by the host conversation id', async () => {
+    const asked = [];
+    const host = architecture({sessionResponder: async (request) => { asked.push(request.session); return {
+      text: 'next', conversationId: request.session.conversationId}; }});
+    await host.modules.activate(AI_INTERFACE_MODULE_ID);
+    const runtime = await host.services.resolve(AI_INTERFACE_RUNTIME_SERVICE_ID);
+    const currentUser = {id: 'session-owner', permissions: ['ai.manage_own_sessions', 'ai.use']};
+    const view = runtime.resumeSession({conversationId: 'conv-9', name: 'Earlier', agentProfileRef: 'agent-one',
+      mode: 'ASK', projectId: 'project-one', turns: [
+        {prompt: 'What tables?', answer: 'Two tables.', outputType: 'text', at: '2026-12-05T10:00:00.000Z'}]}, {currentUser});
+    expect(view.conversationId).toBe('conv-9');
+    expect(view.messages.map((item) => item.role)).toEqual(['user', 'assistant']);
+    expect(view.messages[1].response.output.text).toBe('Two tables.');
+    expect(() => runtime.resumeSession({conversationId: '', agentProfileRef: 'a', turns: []}, {currentUser})).toThrow();
+    expect(() => runtime.resumeSession({conversationId: 'c', agentProfileRef: 'a', turns: [], secret: 1}, {currentUser}))
+      .toThrow();
+  });
+
   it('executes governed session turns as cancellable TaskService work with retention', async () => {
     const host = architecture({sessionResponder: async ({prompt}) => ({
       text: `Response to ${prompt}`})});

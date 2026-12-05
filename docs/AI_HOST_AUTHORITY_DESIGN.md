@@ -219,7 +219,12 @@ Host unit tests for every rule above (stale revision, approver not the user, app
 * **Page:** `hostSessionResponder` sends a `turnId` and, when its signal aborts, calls `AIHostClient.cancelAsk`; a finished turn is not cancelled.
 * **Tests:** a loop test, a `Turns` test, a route test (early and mid-flight cancel) and a Jest test; Jest 35 pass. A step already past its last check when the cancel lands still completes, as before.
 
-* **Not yet done (step 5, later slices).** The model cannot read rows through a handle (a slice needs its own egress decision per slice); no read-service tools beyond queries (Discovery search); the page's message list is still its display copy.
+**Step 5, fifth slice: the page can open a conversation the host keeps (5 December 2026).**
+
+* `AIHostClient` gained `conversations(projectKey)`, `conversation(id)` and `closeConversation(id)` for the host routes of the third slice. `AIInterfaceRuntimeService.resumeSession` opens a session on a host conversation: it sets the session's `conversationId` and shows the host's turns as a **display copy**. The model is still shown the earlier turns by the host, from its own record, so a doctored display copy changes nothing the model sees. `resumeHostConversation` reads the conversation from the host and hands it to the runtime. A conversation that is closed, or is not this user's, is refused by the host when the page asks to continue it.
+* **No screen yet.** There is no control in the page that lists, resumes or closes conversations; this is the page's plumbing for one. **Tests:** Jest, 37 pass in the two AI specs (the client requests, the helper, and `resumeSession`).
+
+* **Not yet done (step 5, later slices).** The model cannot read rows through a handle (a slice needs its own egress decision per slice); no read-service tools beyond queries (Discovery search, which lives in the page's Discovery module and has no host data to read yet); the page has no screen to list, resume or close conversations, and its message list is a display copy of the host's record.
 * **Not run live.** The demo has no model provider and sending content to an outside one was not authorized, so the model call was checked only with the gateway's fake transport (`test_ai_governance_gateway.py`, 35 tests including the new assistant and mode cases) and the page's Jest specs (twelve AI and bootstrap specs, 259 tests).
 
 **Step 4 (model call, connectors, execution, the remaining authorities)** is designed in `docs/AI_HOST_MODEL_AND_CONNECTORS_DESIGN.md`; its open questions were answered on 4 December 2026 (section 4 of that note) and code can start at 4a.

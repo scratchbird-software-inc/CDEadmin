@@ -4,7 +4,7 @@
 
 import {
   AIHostClient, AIHostConnectorService, AIHostEmergencyControl, AIHostQueryAuthority,
-  AIHostResultHandles, AIHostToolCatalog, hostModelTester, hostSessionResponder,
+  AIHostResultHandles, AIHostToolCatalog, hostModelTester, hostSessionResponder, resumeHostConversation,
 } from 'sources/cdeadmin_ui/modules/ai_interface';
 
 const view = (id, connectorClass='database_provider', state='unconfigured') => ({
@@ -19,6 +19,7 @@ describe('AIHostClient requests', () => {
     const client = new AIHostClient(api); const scope = {projectKey: 'p', agentProfileId: 'a'};
     await client.compileQuery(scope, {queryId: 'q'}); await client.query('q'); await client.executeQuery(scope, 'q', ['a-1']);
     await client.executeQuery(scope, 'q'); await client.cancelQuery('q'); await client.cancelAsk('t-1');
+    await client.conversations('p'); await client.conversation('c1'); await client.closeConversation('c1');
     await client.resultDescriptor('h'); await client.resultSlice('h', {offset: 0, limit: 5});
     await client.resultStatistics('h', ['a']); await client.revokeResult('h');
     await client.syncConnectors('p'); await client.connectorAction('enable', 'p', 'c');
@@ -36,6 +37,9 @@ describe('AIHostClient requests', () => {
     expect(api.post).toHaveBeenCalledWith('/cdeadmin/ai/connectors/sync', {projectKey: 'p'});
     expect(api.post).toHaveBeenCalledWith('/cdeadmin/ai/emergency', {action: 'disable_all', reason: 'x'});
     expect(api.post).toHaveBeenCalledWith('/cdeadmin/ai/ask/cancel', {turnId: 't-1'});
+    expect(api.get).toHaveBeenCalledWith('/cdeadmin/ai/conversations?projectKey=p');
+    expect(api.get).toHaveBeenCalledWith('/cdeadmin/ai/conversations/c1');
+    expect(api.post.mock.calls.map((call) => call[0])).toContain('/cdeadmin/ai/conversations/c1/close');
     expect(api.get).toHaveBeenCalledWith('/cdeadmin/ai/emergency');
   });
 });
@@ -257,6 +261,18 @@ describe('the host model call', () => {
     expect(body.conversationId).toBe('conv-1');
     expect(body.conversation).toBeUndefined();
     expect(JSON.stringify(body)).not.toContain('FORGED');
+  });
+
+  it('reads a conversation from the host and opens a session on it', async () => {
+    const host = {conversation: jest.fn(async () => ({conversationId: 'c1', turns: [{prompt: 'p', answer: 'a'}]}))};
+    const runtime = {resumeSession: jest.fn(() => ({sessionId: 's'}))};
+    const view = await resumeHostConversation(host, runtime, {conversationId: 'c1', agentProfileRef: 'agent',
+      projectId: 'analytics', name: 'Old'}, {currentUser: {id: 1}});
+    expect(view).toEqual({sessionId: 's'});
+    expect(host.conversation).toHaveBeenCalledWith('c1');
+    expect(runtime.resumeSession).toHaveBeenCalledWith({conversationId: 'c1', name: 'Old', agentProfileRef: 'agent',
+      mode: 'ASK', projectId: 'analytics', turns: [{prompt: 'p', answer: 'a'}]}, {currentUser: {id: 1}});
+    await expect(resumeHostConversation({}, runtime, {conversationId: 'c1'})).rejects.toThrow(TypeError);
   });
 
   it('tells the host to cancel the turn when the page aborts the question', async () => {

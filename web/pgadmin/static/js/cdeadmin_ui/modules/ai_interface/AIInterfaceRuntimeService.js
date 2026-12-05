@@ -156,6 +156,25 @@ export class AIInterfaceRuntimeService {
     return sessionView(record);
   }
 
+  // Open a session on a conversation the host keeps. The turns are shown as a display copy only: the host supplies the
+  // earlier turns to the model itself, from its own record, and refuses a conversation that is not this user's.
+  resumeSession(input, context={}) {
+    exact(input, ['conversationId', 'name', 'agentProfileRef', 'mode', 'projectId', 'turns'],
+      'AI session resume');
+    const turns = Array.isArray(input.turns) ? input.turns : [];
+    const view = this.newSession({name: input.name, agentProfileRef: input.agentProfileRef, mode: input.mode,
+      projectId: input.projectId}, context);
+    const record = this._session(view.sessionId);
+    record.conversationId = required(input.conversationId, 'AI conversation');
+    record.messages = turns.flatMap((turn) => [
+      immutable({role: 'user', text: String(turn.prompt ?? ''), at: turn.at ?? record.createdAt}),
+      immutable({role: 'assistant', at: turn.at ?? record.createdAt, response: immutable({
+        output: {type: String(turn.outputType ?? 'text'), text: String(turn.answer ?? '')},
+        conversationId: record.conversationId, resumed: true})})]);
+    noRawSecrets(record, 'AI session');
+    return sessionView(record);
+  }
+
   archiveSession(sessionId, context={}) {
     const record = this._owned(sessionId, context); record.archived = true;
     record.state = 'archived'; record.updatedAt = new Date().toISOString();

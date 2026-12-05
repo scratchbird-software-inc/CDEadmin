@@ -51,3 +51,12 @@ export function hostModelTester(host) {
     return host.testModel({projectKey}, platformValue(profile.profileId, 'AI model profile', 256));
   };
 }
+
+// Open a session on one of the host's conversations: read it from the host (its own record, this person's only) and
+// hand the turns to the runtime, which shows them. Nothing here decides what the model is later shown.
+export async function resumeHostConversation(host, runtime, {conversationId, agentProfileRef, projectId, name, mode='ASK'}, context={}) {
+  if(!host || typeof host.conversation !== 'function') throw new TypeError(
+    'Resuming a conversation requires the AI host client.');
+  const {turns} = await host.conversation(conversationId);
+  return runtime.resumeSession({conversationId, name, agentProfileRef, mode, projectId, turns}, context);
+}

@@ -71,6 +71,12 @@ export class AIHostClient {
 
   // the model: a governed question (the host builds the request, calls the model and admits the answer) and a model test
   ask(scope, body, {signal}={}) { return this.post('ask', {...scope, ...body}, signal ? {signal} : null); }
+  // the host's record of a person's conversations (only their own; closing ends one, it stays readable)
+  conversations(projectKey) { return this.get(`conversations?projectKey=${encodeURIComponent(projectKey)}`); }
+  conversation(conversationId) { return this.get(`conversations/${segment(conversationId, 'AI conversation')}`); }
+  closeConversation(conversationId) {
+    return this.post(`conversations/${segment(conversationId, 'AI conversation')}/close`);
+  }
   cancelAsk(turnId) { return this.post('ask/cancel', {turnId}); }
   testModel(scope, modelProfileId) { return this.post('models/test', {...scope, modelProfileId}); }
 
