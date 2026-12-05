@@ -95,6 +95,15 @@ class RunRegistry:
         wanted = frozenset(scope)
         return self._cancel_all(self._take(lambda run: not wanted or bool(run['scope'] & wanted)), reason)
 
+    def cancel_run(self, run_id: str, reason: str) -> bool:
+        """Cancel one run by id (the person who started it asked)."""
+        with self._lock:
+            run = self._runs.pop(run_id, None)
+        if run is None:
+            return False
+        self._cancel_all([(run_id, run['cancel'])], reason)
+        return True
+
     def on_lock(self) -> list[str]:
         """The user's store was locked: stop what was not started to continue while locked."""
         return self._cancel_all(self._take(lambda run: not run['continue']), 'The user locked the session.')

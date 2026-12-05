@@ -205,17 +205,24 @@ def validation_result(raw, step, plan, now: datetime) -> dict[str, Any]:
     if prepared:
         snapshot = next((item for item in plan['connectorSnapshots'] if str(
             item.get('connectorId') or item.get('connectorRef') or item.get('id') or '') == step['connectorRef']), None)
-        if (snapshot is None or stable_json(prepared['connectorSnapshot']) != stable_json(snapshot)
+        # The connector is named and versioned the same way in the plan and in the preparation; the rest of a snapshot is the
+        # plan author's own description and is not compared (the host's adapter does not know it).
+        def named(item):
+            return (str(item.get('connectorId') or item.get('connectorRef') or item.get('id') or ''), item.get('revision'))
+        if (snapshot is None or named(prepared['connectorSnapshot']) != named(snapshot)
                 or prepared['riskClass'] != risk
                 or prepared['operationKind'] not in OPERATION_KINDS.get(step['kind'], ())
                 or stable_json(prepared['normalizedArguments']) != stable_json(step['arguments'])
                 or stable_json(sorted(prepared['canonicalResourceRefs'])) != stable_json(sorted(step['resourceRefs']))
                 or _when(prepared['expiresAt']) < now):
             raise GovernanceError('AI prepared operation is stale or does not exactly match its reviewed plan step.')
-        reviewed = sorted((e for e in plan['expectedEffects'] if e['stepId'] == step['stepId']),
-                          key=lambda e: e['effectId'])
-        computed = sorted(prepared['estimatedEffects'], key=lambda e: str(e.get('effectId')))
-        if stable_json(computed) != stable_json(reviewed):
+        # What the plan author reviewed and what the host computed must agree on what kind of effect each is and what it touches;
+        # ids and wording are the author's.
+        def effect_key(item):
+            return (item.get('effectClass'), tuple(sorted(item.get('resourceRefs') or ())))
+        reviewed = sorted(effect_key(e) for e in plan['expectedEffects'] if e['stepId'] == step['stepId'])
+        computed = sorted(effect_key(e) for e in prepared['estimatedEffects'])
+        if computed != reviewed:
             raise GovernanceError('AI prepared effects do not exactly match the reviewed plan effects.')
         if target and (target['connectorRef'] != step['connectorRef']
                        or (snapshot.get('principalBinding') and target['principalRef'] != snapshot['principalBinding'])):
@@ -459,7 +466,7 @@ class PlanLifecycle:
             states[event['payload']['stepId']] = event['payload']['status']
         return states
 
-    def mark_step(self, plan, run_id: str, step_id: str, status: str, *, user) -> dict[str, str]:
+    def mark_step(self, plan, run_id: str, step_id: str, status: str, *, user, outcome=None) -> dict[str, str]:
         plan = validate_plan(plan)
         if status not in STEP_STATUSES:
             raise GovernanceError('AI execution step state is invalid.')
@@ -489,7 +496,7 @@ class PlanLifecycle:
                     if any(states.get(dep) != 'succeeded' for dep in needs):
                         raise GovernanceError('A step runs only after the steps it depends on have succeeded.')
             self._store.append('plan.step', actor, subject_id=plan['planId'], ref_id=str(run_id),
-                               payload={'stepId': step_id, 'status': status})
+                               payload={'stepId': step_id, 'status': status, **({'outcome': outcome} if outcome else {})})
             return self.step_states(run_id)
 
     def finish_run(self, plan, run_id: str, status: str, *, user, error=None) -> dict[str, Any]:
@@ -509,7 +516,8 @@ class PlanLifecycle:
             if any(state == 'running' for state in states.values()):
                 raise GovernanceError('A run cannot end while a step is running.')
             self._store.append('plan.run', actor, subject_id=plan['planId'], ref_id=str(run_id),
-                               payload={'state': 'finished', 'status': status, 'finishedAt': _stamp(self._clock())})
+                               payload={'state': 'finished', 'status': status, 'finishedAt': _stamp(self._clock()),
+                                        **({'error': str(error)} if error else {})})
             self._record(plan, 'plan.status', status, actor, runId=run_id,
                          error=None if error is None else str(error))
             return self.view(plan)

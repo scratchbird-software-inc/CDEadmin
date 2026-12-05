@@ -230,6 +230,18 @@ class ApprovalService:
                             'distinctApprovers': len({v['approver'] for v in valid}), 'complete': _complete(rule, valid)})
         return {'complete': all(item['complete'] for item in details), 'requirements': details}
 
+    def valid_ids(self, *, plan, binding, approval_policy) -> list[str]:
+        """The ids of the approvals that are current for this binding, in the order they were given."""
+        found = []
+        target = normalise_binding(binding)
+        for event in self._store.by_subject(plan['planId'], 'approval.issued'):
+            try:
+                self.validate(event['ref_id'], plan=plan, binding=target, approval_policy=approval_policy)
+            except GovernanceError:
+                continue
+            found.append(event['ref_id'])
+        return found
+
     # -- the authorization authority ------------------------------------------------------------------------------------
     def authority(self, operation, context, **detail) -> dict[str, Any]:
         """The ``approvalValidation`` authority of the authorization decision.

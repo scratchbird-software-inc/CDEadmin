@@ -92,11 +92,13 @@ def authority(authorities=None, **kwargs):
 
 
 # -- the catalog ----------------------------------------------------------------------------------
-def test_the_specification_catalog_loads_and_nothing_is_eligible_until_a_host_route_enforces_it():
+def test_the_specification_catalog_loads_and_only_commands_a_host_route_enforces_are_eligible():
     catalog = default_catalog()
     assert len(catalog.ids()) == 46
-    assert catalog.eligible_ids() == []
+    assert catalog.eligible_ids() == ['ai.query.execute_mutation', 'ai.query.execute_read']   # the two the host executor enforces
     command, why = catalog.resolve('ai.query.execute_read')
+    assert command['route'].startswith('plans/run') and command['risk'] == 'R1'
+    command, why = catalog.resolve('ai.session.ask')
     assert command is None and 'No host route enforces' in why
     assert catalog.resolve('not.a.command')[1] == 'Command is not in the AI command catalog.'
 
@@ -183,7 +185,7 @@ def test_the_user_needs_ai_use_then_the_delegation_permission_of_the_risk_class(
 
 
 def test_a_command_with_no_host_route_is_refused_whatever_the_page_says():
-    guard = AIAuthorization(catalog=Catalog(COMMANDS), authorities=Authorities(allow_all(*ALL_AUTHORITIES)),
+    guard = AIAuthorization(catalog=Catalog(COMMANDS, {}), authorities=Authorities(allow_all(*ALL_AUTHORITIES)),
                             new_id=lambda: 'd')
     decision = guard.evaluate(operation(), context())
     assert decision['deniedAt'] == 'tool_exposure' and 'No host route enforces' in decision['reason']
@@ -459,7 +461,7 @@ def test_the_default_authorization_of_the_process_is_one_shared_object(api):
     api.app.extensions.pop(EXTENSION_KEY)
     first = authorization_for(api.app)
     assert authorization_for(api.app) is first
-    assert first.catalog.eligible_ids() == []
+    assert first.catalog.eligible_ids() == ['ai.query.execute_mutation', 'ai.query.execute_read']
 
 
 # -- the permissions the host asks of the signed-in user ---------------------------------------------------------------------------

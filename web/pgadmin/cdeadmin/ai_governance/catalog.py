@@ -61,10 +61,14 @@ PERMISSIONS = {
 }
 
 #: Command id -> the host route that enforces its effect. A command with no entry is not eligible.
-#: Empty today: no host route enforces an AI command yet. Each later step of the design adds the
-#: commands whose route it builds (approve, execute, the model call), with a test that checks the route
-#: refuses without an authorization decision.
-ENFORCED_BY: dict[str, str] = {}
+#: The database query commands are enforced by the host executor; each later step adds the commands whose route it builds
+#: (the model call, compile, explain), with a test that checks the route refuses without an authorization decision.
+ENFORCED_BY: dict[str, str] = {
+    # The host's plan executor runs a database statement only after the authorization decision (seventeen checks) and its
+    # single-use execution decision; a read at the lowest risk, anything else only with a current approval.
+    'ai.query.execute_read': 'plans/run (host executor)',
+    'ai.query.execute_mutation': 'plans/run (host executor)',
+}
 
 
 def exposure_of(risk: str, task: bool) -> str:

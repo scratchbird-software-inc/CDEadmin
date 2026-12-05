@@ -377,9 +377,19 @@ def api(monkeypatch, store, clock):
                                              'connectorPolicy', 'environmentPolicy', 'databasePrecheck', 'dataEgress',
                                              'budget', 'backendAuthorization'),
                                  'approvalValidation': approvals.authority, 'planValidation': lifecycle.authority}))
+    handed = []
+
+    class NoExecutor:                  # the host executor has its own tests (test_ai_governance_executor.py); here the route only hands over
+        def start(self, **kwargs):
+            handed.append(kwargs)
+            thread = threading.Thread(target=lambda: None)
+            thread.start()
+            return thread
+    monkeypatch.setattr(routes, 'executor_for', lambda app: NoExecutor())
+    monkeypatch.setattr(routes, 'connectors_for', lambda app: types.SimpleNamespace(ensure=lambda profile: None))
     routes.init_app(app)
     return types.SimpleNamespace(client=app.test_client(), state=state, store=store, approvals=approvals, app=app,
-                                 lifecycle=lifecycle, guard=guard)
+                                 lifecycle=lifecycle, guard=guard, handed=handed)
 
 
 BASE = {'projectKey': 'proj', 'agentProfileId': 'agent-main', 'planId': 'plan-main'}
@@ -423,12 +433,16 @@ def test_the_whole_lifecycle_runs_through_the_routes_and_only_on_the_hosts_own_r
     with pytest.raises(AIAuthorizationError):
         api.guard.assert_execution_decision(decision['decisionId'], 7, 'ai.query.execute_mutation',
                                             {'sql': 'update t set a = 1'})        # the decision is used once
-    path = 'runs/%s/' % run['runId']
+    assert len(api.handed) == 1 and api.handed[0]['run_id'] == run['runId']       # the run was handed to the host executor
+    mine = {'id': 7, 'permissions': []}                                            # the executor's own calls, driven here
+    plan_now = api.handed[0]['plan']
     for step_id, status in (('step-read', 'running'), ('step-read', 'succeeded'),
                             ('step-write', 'running'), ('step-write', 'succeeded')):
-        assert call(api, path + 'step', stepId=step_id, status=status).status_code == 200
-    finished = call(api, path + 'finish', status='succeeded').get_json()['data']
+        api.lifecycle.mark_step(plan_now, run['runId'], step_id, status, user=mine)
+    finished = api.lifecycle.finish_run(plan_now, run['runId'], 'succeeded', user=mine)
     assert finished['plan']['status'] == 'succeeded' and api.store.verify() == (True, None)
+    state = api.client.get('/cdeadmin/ai/runs/%s' % run['runId']).get_json()['data']
+    assert state['steps'] == {'step-read': 'succeeded', 'step-write': 'succeeded'} and state['finished'] is not None
 
 
 def test_the_route_refuses_without_the_permission_for_the_wrong_agent_and_for_a_bad_body(api):
@@ -448,16 +462,19 @@ def test_the_route_refuses_without_the_permission_for_the_wrong_agent_and_for_a_
     assert api.client.get('/cdeadmin/ai/approvals/missing').status_code == 409
 
 
-def test_a_run_and_its_steps_belong_to_the_person_who_started_it(api):
+def test_a_run_and_its_results_belong_to_the_person_who_started_it(api):
     call(api, 'plans/validate')
     call(api, 'plans/approve', requirementId='req-1')
     run = call(api, 'plans/run').get_json()['data']
     import flask_security
     flask_security.current_user.id = 8
-    other = call(api, 'runs/%s/step' % run['runId'], stepId='step-read', status='running')
-    assert other.status_code == 403 and 'Only the owner' in other.get_json()['errormsg']
+    other = api.client.get('/cdeadmin/ai/runs/%s' % run['runId'])
+    assert other.status_code == 403 and 'Only the person who started' in other.get_json()['errormsg']
+    assert api.client.post('/cdeadmin/ai/runs/%s/cancel' % run['runId']).status_code == 403
+    assert api.client.get('/cdeadmin/ai/runs/%s/results/step-read' % run['runId']).status_code == 403
     flask_security.current_user.id = 7
-    assert call(api, 'runs/%s/step' % run['runId'], stepId='step-write', status='running').status_code == 400
+    assert api.client.get('/cdeadmin/ai/runs/%s' % run['runId']).status_code == 200
+    assert api.client.get('/cdeadmin/ai/runs/%s/results/step-read' % run['runId']).status_code == 400   # nothing held yet
 
 
 def test_rejecting_through_the_route_retires_the_approvals_and_blocks_the_run(api):

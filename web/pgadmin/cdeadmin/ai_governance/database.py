@@ -192,12 +192,14 @@ class DatabaseAdapter:
         read = result['classification'] == 'read_only'
         return {
             'preparedId': 'q-%s' % _digest_id(source, self._profile['connectorId'], operation.get('connectorRevision')),
-            'sideEffects': False, 'operationKind': 'query', 'queryClassification': result['classification'],
+            'sideEffects': False, 'operationKind': 'query_read' if read else 'query_mutation',
+            'queryClassification': result['classification'],
             'riskClass': result['risk'], 'canonicalResourceRefs': list(operation.get('requestedResourceRefs') or []),
             'accessSurfaceRefs': list(operation.get('accessSurfaceRefs') or []),
             'normalizedArguments': {'dialectId': self._profile['dialectId'], 'source': source},
-            'nativeCompiledArtifact': None, 'estimatedEffects': [] if read else [{
-                'effectId': 'statement', 'description': result['reason'], 'class': 'DATABASE_MUTATION'}],
+            'nativeCompiledArtifact': None, 'estimatedEffects': [{
+                'effectClass': 'READ_RESULT' if read else 'DATABASE_MUTATION', 'description': result['reason'],
+                'resourceRefs': list(operation.get('requestedResourceRefs') or [])}],
             'budgets': {'databaseQueriesPerTurn': 1, 'databaseRowsPerQuery': self._max_rows},
             'validation': [{'passed': True, 'checkId': 'host-classification', 'reason': result['reason']}],
             'expiresAt': expires, 'explain': None, 'classificationReason': result['reason'],

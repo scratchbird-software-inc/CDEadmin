@@ -19,9 +19,13 @@ from .capability import CapabilityAdapter
 from .connection_access import ConnectionAccess, ConnectionAccessError
 from .database import DatabaseAdapter
 from .connectors import AdapterRegistry, ConnectorError, ConnectorService
+from .context_revision import ContextRevisions, plan_connection_ids
 from .emergency import EmergencyControl, RunRegistry
+from .executor import PlanExecutor, RunResults
+from .step_validator import DatabaseStepValidator
 from .common import GovernanceError
 from .events import EventStore, StoredDecisionLog
+from .plan_contract import validate_plan
 from .plans import PlanLifecycle
 from .gateway import GatewayError, ModelGateway
 from .profiles import (
@@ -44,6 +48,9 @@ CONNECTORS_KEY = 'cdeadmin_ai_connectors'
 ACCESS_KEY = 'cdeadmin_ai_connection_access'
 TOOLS_KEY = 'cdeadmin_ai_tool_connections'
 BROKER_KEY = 'cdeadmin_ai_session_broker'
+EXECUTOR_KEY = 'cdeadmin_ai_executor'
+RESULTS_KEY = 'cdeadmin_ai_run_results'
+REVISIONS_KEY = 'cdeadmin_ai_context_revisions'
 ADMIN_PERMISSION = 'ai.admin'
 
 
@@ -78,11 +85,47 @@ def approvals_for(app) -> ApprovalService:
     return app.extensions[APPROVALS_KEY]
 
 
+def revisions_for(app) -> ContextRevisions:
+    if REVISIONS_KEY not in app.extensions:
+        app.extensions[REVISIONS_KEY] = ContextRevisions()
+    return app.extensions[REVISIONS_KEY]
+
+
+def _connector_ids_context_revision(app):
+    """The lifecycle's context-revision authority: the connections' verification generations, or ``None`` (stale)."""
+    def revision(plan, context):
+        try:
+            source = context['source']
+            ids = plan_connection_ids(plan, lambda connector: source.get('cdeadmin.ai_interface.connector_profile.v1', connector))
+            return revisions_for(app).revision(context['user_id'], ids)
+        except (GovernanceError, KeyError):
+            return None
+    return revision
+
+
 def plans_for(app) -> PlanLifecycle:
-    """The plan lifecycle. Its step validator and context-revision authority fail closed until connectors exist."""
+    """The plan lifecycle, with the database step validator and the connection-generation context revision."""
     if PLANS_KEY not in app.extensions:
-        app.extensions[PLANS_KEY] = PlanLifecycle(events_for(app), approvals_for(app))
+        app.extensions[PLANS_KEY] = PlanLifecycle(
+            events_for(app), approvals_for(app), step_validator=DatabaseStepValidator(connectors_for(app), tools_for(app)),
+            context_revision=_connector_ids_context_revision(app))
     return app.extensions[PLANS_KEY]
+
+
+def results_for(app) -> RunResults:
+    if RESULTS_KEY not in app.extensions:
+        app.extensions[RESULTS_KEY] = RunResults()
+    return app.extensions[RESULTS_KEY]
+
+
+def executor_for(app) -> PlanExecutor:
+    """The host's plan executor (it runs approved steps itself; the page no longer reports them)."""
+    if EXECUTOR_KEY not in app.extensions:
+        app.extensions[EXECUTOR_KEY] = PlanExecutor(
+            lifecycle=plans_for(app), approvals=approvals_for(app), authorization=authorization_for(app),
+            connectors=connectors_for(app), registry=registry_for(app), results=results_for(app),
+            app_context=app.app_context)
+    return app.extensions[EXECUTOR_KEY]
 
 
 def providers_for(app) -> AIProviders:
@@ -316,7 +359,7 @@ def init_app(app) -> None:
             return jsonify(success=0, errormsg='A JSON object is required.'), 400
         return plan_request(body, lambda loaded, plans: plans.validate(
             loaded['plan'], approval_policy=loaded['approvalPolicy'], budget_policy=loaded['budgetPolicy'],
-            user=human(), context=body.get('context') if isinstance(body.get('context'), dict) else None))
+            user=human(), context={'source': source_for(body), 'user_id': current_user.id}))
 
     @api.route('/cdeadmin/ai/plans/status', methods=['POST'])
     @pga_login_required
@@ -345,34 +388,100 @@ def init_app(app) -> None:
         return plan_request(body, lambda loaded, plans: plans.reject(
             loaded['plan'], reason=body.get('reason'), user=human()))
 
+    @api.route('/cdeadmin/ai/context-revision', methods=['POST'])
+    @pga_login_required
+    def context_revision_route():
+        """The revision a plan over these connectors is written against: their verification generations."""
+        body = body_of()
+        if body is None:
+            return jsonify(success=0, errormsg='A JSON object is required.'), 400
+
+        def work():
+            source = source_for(body)
+            ids = [str(c) for c in (body.get('connectorIds') or [])]
+            if not ids or len(ids) > 100:
+                raise GovernanceError('Name one to 100 connectors.')
+            connections = sorted({source.get('cdeadmin.ai_interface.connector_profile.v1', c)['connectionProfileRef'] for c in ids})
+            return {'contextRevision': revisions_for(app).revision(current_user.id, connections)}
+        return answer(work)
+
     @api.route('/cdeadmin/ai/plans/run', methods=['POST'])
     @pga_login_required
     def start_run_route():
+        """Start the run (the lifecycle's gate) and hand it to the host executor. The page does not run or report steps."""
         body = body_of()
         if body is None:
             return jsonify(success=0, errormsg='A JSON object is required.'), 400
-        return plan_request(body, lambda loaded, plans: plans.start_run(
-            loaded['plan'], approval_policy=loaded['approvalPolicy'], user=human(),
-            context=body.get('context') if isinstance(body.get('context'), dict) else None,
-            continue_while_locked=body.get('continueWhileLocked', False)))
 
-    @api.route('/cdeadmin/ai/runs/<run_id>/step', methods=['POST'])
-    @pga_login_required
-    def mark_step_route(run_id):
-        body = body_of()
-        if body is None:
-            return jsonify(success=0, errormsg='A JSON object is required.'), 400
-        return plan_request(body, lambda loaded, plans: plans.mark_step(
-            loaded['plan'], run_id, str(body.get('stepId') or ''), str(body.get('status') or ''), user=human()))
+        def work():
+            source = source_for(body)
+            loaded = load_plan(source, str(body.get('agentProfileId') or ''), str(body.get('planId') or ''))
+            plan = validate_plan(loaded['plan'])
+            user = human()
+            lifecycle = plans_for(app)
+            wait = body.get('waitSeconds', 0)
+            if isinstance(wait, bool) or not isinstance(wait, (int, float)) or not 0 <= wait <= 60:
+                raise GovernanceError('waitSeconds is 0 to 60.')
+            run = lifecycle.start_run(
+                loaded['plan'], approval_policy=loaded['approvalPolicy'], user=user,
+                context={'source': source, 'user_id': current_user.id},
+                continue_while_locked=body.get('continueWhileLocked', False))
+            try:
+                contexts = {}
+                for connector_id in sorted({s['connectorRef'] for s in plan['steps'] if s.get('connectorRef')}):
+                    context = load_context(source, str(body.get('agentProfileId') or ''), connector_id)
+                    context['user'] = {'id': current_user.id, 'permissions': user['permissions']}
+                    context['storedPlan'] = loaded['plan']
+                    connectors_for(app).ensure(context['connectorProfile'])
+                    contexts[connector_id] = context
+                thread = executor_for(app).start(
+                    plan=plan, run_id=run['runId'], user={'id': current_user.id, 'permissions': user['permissions']},
+                    contexts=contexts, approval_policy=loaded['approvalPolicy'], budget_policy=loaded['budgetPolicy'],
+                    continue_while_locked=bool(run['continueWhileLocked']))
+            except Exception as error:  # noqa: BLE001 - a run that could not be handed over must not stay "running"
+                lifecycle.finish_run(plan, run['runId'], 'failed', user=user, error='The run could not be started.')
+                raise error
+            if wait:
+                thread.join(wait)
+            return {**run, 'steps': lifecycle.step_states(run['runId']), 'finished': lifecycle._run(run['runId'])['finished']}
+        return answer(work)
 
-    @api.route('/cdeadmin/ai/runs/<run_id>/finish', methods=['POST'])
+    def owned_run(run_id):
+        lifecycle = plans_for(app)
+        run = lifecycle._run(run_id)
+        if run['started']['owner'] != str(current_user.id):
+            raise ApprovalFailure('AUTHORIZATION_DENIED', 'Only the person who started a run can see it.')
+        return lifecycle, run
+
+    @api.route('/cdeadmin/ai/runs/<run_id>', methods=['GET'])
     @pga_login_required
-    def finish_run_route(run_id):
-        body = body_of()
-        if body is None:
-            return jsonify(success=0, errormsg='A JSON object is required.'), 400
-        return plan_request(body, lambda loaded, plans: plans.finish_run(
-            loaded['plan'], run_id, str(body.get('status') or ''), user=human(), error=body.get('error')))
+    def run_state(run_id):
+        def work():
+            lifecycle, run = owned_run(run_id)
+            return {'runId': run_id, 'planId': run['subject'], 'startedAt': run['started']['startedAt'],
+                    'continueWhileLocked': run['started'].get('continueWhileLocked', False),
+                    'steps': lifecycle.step_states(run_id), 'finished': run['finished']}
+        return answer(work)
+
+    @api.route('/cdeadmin/ai/runs/<run_id>/cancel', methods=['POST'])
+    @pga_login_required
+    def cancel_run(run_id):
+        def work():
+            owned_run(run_id)
+            cancelled = registry_for(app).cancel_run(run_id, 'The person who started the run cancelled it.')
+            return {'cancelled': cancelled}
+        return answer(work)
+
+    @api.route('/cdeadmin/ai/runs/<run_id>/results/<step_id>', methods=['GET'])
+    @pga_login_required
+    def run_result(run_id, step_id):
+        def work():
+            owned_run(run_id)
+            value = results_for(app).get(run_id, step_id, current_user.id)
+            if value is None:
+                raise GovernanceError('The step has no result held (it expired, or it returned none).')
+            return value
+        return answer(work)
 
     @api.route('/cdeadmin/ai/approvals/<approval_id>', methods=['GET'])
     @pga_login_required

@@ -191,7 +191,7 @@ def test_a_plain_read_prepares_at_the_lowest_risk_and_opens_no_session(world):
     assert prepared['queryClassification'] == 'read_only' and prepared['riskClass'] == 'R1' and prepared['sideEffects'] is False
     assert prepared['normalizedArguments'] == {'dialectId': 'firebird', 'source': 'select * from orders where id = 1'}
     assert prepared['connectorSnapshot'] == {'connectorId': 'connector-main', 'revision': 1, 'capabilitySnapshotRef': None}
-    assert prepared['canonicalResourceRefs'] == ['resource:orders'] and prepared['estimatedEffects'] == []
+    assert prepared['canonicalResourceRefs'] == ['resource:orders'] and prepared['estimatedEffects'] == [{'effectClass': 'READ_RESULT', 'description': prepared['estimatedEffects'][0]['description'], 'resourceRefs': ['resource:orders']}]
     assert prepared['validation'][0]['passed'] is True and prepared['expiresAt'] > datetime.datetime.now(
         datetime.timezone.utc).isoformat()
     assert world.broker.sessions == []
@@ -208,7 +208,7 @@ def test_a_plain_read_prepares_at_the_lowest_risk_and_opens_no_session(world):
 def test_anything_but_a_plain_read_prepares_as_a_statement_that_needs_approval(world, source, classification, risk):
     prepared = prepared_for(world, source)
     assert prepared['queryClassification'] == classification and prepared['riskClass'] == risk
-    assert prepared['estimatedEffects'][0]['class'] == 'DATABASE_MUTATION'
+    assert prepared['estimatedEffects'][0]['effectClass'] == 'DATABASE_MUTATION'
 
 
 def test_an_unclassifiable_dialect_needs_approval_for_everything_and_a_bad_operation_is_refused(db, access):

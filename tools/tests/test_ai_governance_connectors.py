@@ -387,7 +387,7 @@ def test_the_whole_decision_now_passes_for_an_enabled_connector_and_stops_when_i
 
 # -- the capability connector ------------------------------------------------------------------------------------------------------
 def test_the_capability_connector_lists_only_commands_a_host_route_enforces_and_runs_nothing():
-    empty = Catalog(COMMANDS)
+    empty = Catalog(COMMANDS, {})
     adapter = CapabilityAdapter(empty, profile={'principalBinding': 'p'}, connector_owner='o')
     assert adapter.discover_capabilities()['commandCount'] == 0 and adapter.prepare({})['catalog'] == []
     listed = CapabilityAdapter(Catalog(COMMANDS, ENFORCED), profile={'principalBinding': 'p'}, connector_owner='o')
