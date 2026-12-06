@@ -312,6 +312,12 @@
       "risk": "R1",
       "task": true,
       "authority": "AIHost"
+    },
+    {
+      "id": "ai.discovery.refresh",
+      "risk": "R1",
+      "task": false,
+      "authority": "CommandRegistry"
     }
   ]
 }

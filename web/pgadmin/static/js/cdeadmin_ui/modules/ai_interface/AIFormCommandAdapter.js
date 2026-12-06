@@ -182,6 +182,9 @@ export function adaptAIFormCommandArguments(commandId, submission, context={}) {
     connectorId: platformValue(values.connector, 'AI column rule connector'),
     column: platformValue(values.column, 'AI column rule column'),
     ...(commandId === 'ai.column_rule.set' ? {sensitive: values.sensitive !== false} : {})}; break;
+  case 'ai.discovery_index': result = {projectId: requiredDefault(defaults, 'projectId', formId),
+    connectorId: platformValue(values.connector, 'AI discovery connector'),
+    environment: platformValue(values.environment, 'AI discovery environment')}; break;
   case 'ai.emergency_controls': result = {reason: platformValue(values.reason,
     'AI emergency reason'), scope: references(values.scope, 'AI emergency scope')}; break;
   case 'ai.high_risk_approval': result = {

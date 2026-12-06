@@ -30,8 +30,8 @@
     },
     {
       "path": "AMENDMENTS.md",
-      "bytes": 2643,
-      "sha256": "cb4847c93f896000c4d49e53f9df25063526216979f47b08a38ff6036ee0d82f"
+      "bytes": 3219,
+      "sha256": "ef0d96f433c420a75b1acc66981e840426aff2e3dc369a104c620e2307bda657"
     },
     {
       "path": "CDEadmin_AI_Discovery_Master_Zero_Grey_Specification.md",
@@ -40,8 +40,8 @@
     },
     {
       "path": "FORM_CONTRACT_CATALOG.md",
-      "bytes": 7926,
-      "sha256": "71fda39184013848a7d2680f58b90cbbded09b300f650a36fce328b53e15dc44"
+      "bytes": 8102,
+      "sha256": "af8a262fbfd1f055a339d97a4c143ee7b472b7c158a643679e23781a2be26b1f"
     },
     {
       "path": "README_FOR_LOW_CAPABILITY_AI.md",
@@ -50,8 +50,8 @@
     },
     {
       "path": "SCREEN_CONTRACT_CATALOG.md",
-      "bytes": 11631,
-      "sha256": "ca718161c5a5a2ecaf55a5c539d52811f0f764d1f35420ab1426ba2b866f5269"
+      "bytes": 11815,
+      "sha256": "02ec14a5c7cb93138632abbd5884ad7e3e5276e49ab032c8b89e6efbcaa6a73c"
     },
     {
       "path": "SVG_CATALOG.md",
@@ -60,8 +60,8 @@
     },
     {
       "path": "machine/ai-interface.manifest.json",
-      "bytes": 2738,
-      "sha256": "4085e8f77b2fc983090dd5562de043599d37ff5e21434eea54f17730e9624312"
+      "bytes": 2766,
+      "sha256": "42dd0fe889d2dd29a7c6b5c9019bb24a32fee7fe864d49785f457a4665048db4"
     },
     {
       "path": "machine/discovery-intelligence.manifest.json",
@@ -122,6 +122,11 @@
       "path": "machine/forms/ai_database_connector.form.json",
       "bytes": 10287,
       "sha256": "0ded18237579a9f28e349c63820e97917c1d154db49dcfaa1c728f4ccadfd5bf"
+    },
+    {
+      "path": "machine/forms/ai_discovery_index.form.json",
+      "bytes": 2394,
+      "sha256": "ee15b18cbfb8a5277e648695794301138b8db3e2936bd67719df301735b16c9e"
     },
     {
       "path": "machine/forms/ai_emergency_controls.form.json",
@@ -340,8 +345,8 @@
     },
     {
       "path": "machine/operations/ai-command-catalog.json",
-      "bytes": 6630,
-      "sha256": "f514b58d599eb1b8d69b1d5be614522c83978d0f27a3de848315429a0d108943"
+      "bytes": 6757,
+      "sha256": "9c844b61f394901308c4ccdac09cc4079e1f3cfb579c57debf7a7df755a26968"
     },
     {
       "path": "machine/operations/ai-connector-types.json",
@@ -502,6 +507,11 @@
       "path": "machine/screens/cdeadmin_ai_interface_database_connectors.screen.json",
       "bytes": 3982,
       "sha256": "0ce8563776d1608fbf7a7bb07958c061761796ea175e24195a18bc8364d5066f"
+    },
+    {
+      "path": "machine/screens/cdeadmin_ai_interface_discovery_index.screen.json",
+      "bytes": 3810,
+      "sha256": "ecf955aad7d86b5d23d578d4d5db4f7fda67c8b9772905457bca98ffd4d87058"
     },
     {
       "path": "machine/screens/cdeadmin_ai_interface_mcp_connectors.screen.json",

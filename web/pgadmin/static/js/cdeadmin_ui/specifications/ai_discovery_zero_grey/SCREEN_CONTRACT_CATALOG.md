@@ -1,6 +1,6 @@
 # Screen Contract Catalogue
 
-Total screens: **65**.
+Total screens: **66**.
 
 Every JSON screen contract validates against the existing CDEadmin Zero-Grey `screen-spec.schema.json`.
 
@@ -22,6 +22,7 @@ Every JSON screen contract validates against the existing CDEadmin Zero-Grey `sc
 - `cdeadmin_ai_interface_data_egress.screen.json` — `cdeadmin.ai_interface.data_egress` — Control metadata/schema/stats/sample/content exposure to models.
 - `cdeadmin_ai_interface_database_connector_wizard.screen.json` — `cdeadmin.ai_interface.database_connector_wizard` — Create an AI connection without inheriting the human interactive session.
 - `cdeadmin_ai_interface_database_connectors.screen.json` — `cdeadmin.ai_interface.database_connectors` — Manage dedicated AI-owned database connections and principals.
+- `cdeadmin_ai_interface_discovery_index.screen.json` — `cdeadmin.ai_interface.discovery_index` — See which connectors the host has indexed for a model to search, and refresh one.
 - `cdeadmin_ai_interface_mcp_connectors.screen.json` — `cdeadmin.ai_interface.mcp_connectors` — Manage approved remote/local MCP services with versioned profiles.
 - `cdeadmin_ai_interface_mcp_tool_browser.screen.json` — `cdeadmin.ai_interface.mcp_tool_browser` — Inspect discovered remote tools, schemas, risk and allow/deny status.
 - `cdeadmin_ai_interface_model_provider_editor.screen.json` — `cdeadmin.ai_interface.model_provider_editor` — Configure model runtime, credential reference and data policy metadata.

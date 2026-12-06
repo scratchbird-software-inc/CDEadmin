@@ -290,6 +290,13 @@ Host unit tests for every rule above (stale revision, approver not the user, app
 * **MCP.** `ai.mcp.tool.invoke` is refused: tool calls on a connector are carried out by the host, and the host has no MCP adapter. Building one is a new feature (an outbound MCP client with its credential, egress and approval rules), not part of this slice.
 * **Tests:** 25 Jest suites (562 tests) pass. The host side is unchanged.
 
+**Step 5, fourteenth slice: a screen for the Discovery index (6 December 2026).**
+
+* **Conversations already had their screen** (the seventh slice: the session history lists, reopens and closes the host's conversations); only the index needed one.
+* **Specification amendment (2026-12-06, `AMENDMENTS.md`).** The pinned package gained the command `ai.discovery.refresh` (R1, not a task, `CommandRegistry`, permission `ai.admin`), the form `ai.discovery_index` (connector, environment) and the screen `cdeadmin.ai_interface.discovery_index` (Governance group). Totals: AI Interface 28 screens, 25 forms, 53 commands; package 66, 55, 103. Manifest hashes regenerated.
+* **Page.** The screen lists the connectors the host has indexed (connector, dialect, tables, truncated), read from `GET /cdeadmin/ai/discovery` before it is shown; the form's Refresh Index sends `POST /cdeadmin/ai/discovery/refresh` through the runtime, which checks `ai.admin`, and the page keeps only the list the host answered. Without the host it says so.
+* **Tests:** Jest AI and Discovery (23 suites, 554 tests), ESLint clean on the AI code, and the host's authorization, tools and Discovery tests. Not checked in a browser.
+
 **Step 4 (model call, connectors, execution, the remaining authorities)** is designed in `docs/AI_HOST_MODEL_AND_CONNECTORS_DESIGN.md`; its open questions were answered on 4 December 2026 (section 4 of that note) and code can start at 4a.
 
 ## 6. What this design does not do

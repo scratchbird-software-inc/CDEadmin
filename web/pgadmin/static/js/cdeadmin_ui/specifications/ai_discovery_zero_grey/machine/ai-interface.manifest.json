@@ -26,8 +26,8 @@
     "AIInstructionAsset",
     "AIPlan"
   ],
-  "screenCount": 27,
-  "formCount": 24,
+  "screenCount": 28,
+  "formCount": 25,
   "commands": [
     "ai.session.new",
     "ai.session.archive",
@@ -80,7 +80,8 @@
     "ai.result.slice",
     "ai.result.statistics",
     "ai.discovery.search",
-    "ai.discovery.describe"
+    "ai.discovery.describe",
+    "ai.discovery.refresh"
   ],
   "permissions": [
     "ai.use",

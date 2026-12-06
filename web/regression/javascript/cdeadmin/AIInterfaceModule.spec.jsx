@@ -86,7 +86,7 @@ describe('AI Interface host authority', () => {
 describe('AI Interface activation', () => {
   it('registers all exact command risk/task/authority metadata and permissions', async () => {
     const host = architecture(); await host.modules.activate(AI_INTERFACE_MODULE_ID);
-    expect(host.commands.list()).toHaveLength(48);
+    expect(host.commands.list()).toHaveLength(49);
     expect(host.commands.list().map(({id, aiRiskClass: risk, task, authority}) =>
       ({id, risk, task, authority}))).toEqual(
       AI_COMMAND_CATALOG.commands.filter((item) => item.authority === 'CommandRegistry'));
@@ -262,6 +262,32 @@ describe('AI Interface activation', () => {
       {aiInterface: runtime, currentUser: {id: 'u', permissions: ['ai.use']}})).rejects.toThrow();
     runtime.columnRuleHost = null;
     await expect(host.commands.execute('ai.column_rule.set', {projectId: 'p', connectorId: '*', column: 'x'},
+      {aiInterface: runtime, currentUser: admin})).rejects.toThrow('host is not available');
+  });
+
+  it('lists what the host indexed and has the host refresh a connector, only for an administrator', async () => {
+    const host = architecture(); await host.modules.activate(AI_INTERFACE_MODULE_ID);
+    const runtime = await host.services.resolve(AI_INTERFACE_RUNTIME_SERVICE_ID);
+    const admin = {id: 'admin', permissions: ['ai.admin']};
+    let indexed = [];
+    runtime.discoveryHost = {
+      discoveryIndex: jest.fn(async () => ({connectors: indexed})),
+      refreshDiscoveryIndex: jest.fn(async (body) => {
+        indexed = [{connectorId: body.connectorId, dialectId: 'postgresql', tables: 4, truncated: false}];
+        return {projectKey: body.projectKey, connectorId: body.connectorId, tables: 4, truncated: false};
+      })};
+    expect(runtime.screenData('cdeadmin.ai_interface.discovery_index')).toHaveLength(0);
+    const done = await host.commands.execute('ai.discovery.refresh', {projectId: 'p', connectorId: 'c1',
+      environment: 'dev'}, {aiInterface: runtime, currentUser: admin});
+    expect(runtime.discoveryHost.refreshDiscoveryIndex).toHaveBeenCalledWith({projectKey: 'p', connectorId: 'c1',
+      environment: 'dev'});
+    expect(done.tables).toBe(4);
+    expect(runtime.screenData('cdeadmin.ai_interface.discovery_index').map((item) => [item.connectorId, item.tables]))
+      .toEqual([['c1', 4]]);
+    await expect(host.commands.execute('ai.discovery.refresh', {projectId: 'p', connectorId: 'c1', environment: 'dev'},
+      {aiInterface: runtime, currentUser: {id: 'u', permissions: ['ai.use']}})).rejects.toThrow();
+    runtime.discoveryHost = null;
+    await expect(host.commands.execute('ai.discovery.refresh', {projectId: 'p', connectorId: 'c1', environment: 'dev'},
       {aiInterface: runtime, currentUser: admin})).rejects.toThrow('host is not available');
   });
 

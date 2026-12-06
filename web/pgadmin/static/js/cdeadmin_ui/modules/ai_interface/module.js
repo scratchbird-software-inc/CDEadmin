@@ -80,7 +80,7 @@ const PERMISSIONS = Object.freeze({
   'ai.run.cancel': 'ai.use', 'ai.emergency.disable_writes': 'ai.admin',
   'ai.emergency.disable_all': 'ai.admin',
   'ai.emergency.invalidate_approvals': 'ai.admin',
-  'ai.column_rule.set': 'ai.admin', 'ai.column_rule.remove': 'ai.admin',
+  'ai.column_rule.set': 'ai.admin', 'ai.column_rule.remove': 'ai.admin', 'ai.discovery.refresh': 'ai.admin',
 });
 
 function label(commandId) {
@@ -191,7 +191,7 @@ function createRuntime({resolved, options}) {
   tasks: resolved[PLATFORM_SERVICE_IDS.TASKS], toolCatalog,
   modelTester: options.modelTester ?? (host ? hostModelTester(host) : null),
   sessionResponder: options.sessionResponder ?? (host ? hostSessionResponder(host) : null),
-  discoveryResponder: options.discoveryResponder ?? null, conversations: host, columnRules: host});
+  discoveryResponder: options.discoveryResponder ?? null, conversations: host, columnRules: host, discoveryIndex: host});
   runtime.resultHandles = resultHandles;
   runtime.migration = new AICompatibilityMigrationService({assets, audit});
   runtime.precursor = Object.freeze({moduleId: AI_PRECURSOR_MODULE_ID,
@@ -221,6 +221,10 @@ function surfaceRuntime(registry, descriptor, context) {
     // the rules screen lists the host's column sensitivity rules: read them before showing it
     if(screenId.endsWith('.column_rules')) {
       await runtime.refreshColumnRules(workspace.projectId ?? context.projectId).catch(() => null);
+    }
+    // the index screen lists what the host has indexed: read it before showing it
+    if(screenId.endsWith('.discovery_index')) {
+      await runtime.refreshDiscoveryIndex(workspace.projectId ?? context.projectId).catch(() => null);
     }
     // the run monitor shows the host's background runs: read them before showing it
     if(screenId.endsWith('.run_monitor')) {

@@ -47,7 +47,7 @@ function usageCostView(record) {
 export class AIInterfaceRuntimeService {
   constructor({assets, connectors, plans, planExecution, queries, audit,
     emergency, backgroundRuns, tasks, toolCatalog=null,
-    modelTester=null, sessionResponder=null, discoveryResponder=null, conversations=null, columnRules=null}={}) {
+    modelTester=null, sessionResponder=null, discoveryResponder=null, conversations=null, columnRules=null, discoveryIndex=null}={}) {
     const requiredAuthorities = {assets: ['save'], connectors: ['create', 'get'],
       plans: ['create', 'get'], planExecution: ['execute', 'cancel'],
       queries: ['compile', 'review', 'execute'], audit: ['append', 'export'],
@@ -86,6 +86,8 @@ export class AIInterfaceRuntimeService {
     this.conversations = conversations; this.hostConversations = [];
     // the host's column sensitivity rules for the project on screen (null without the host)
     this.columnRuleHost = columnRules; this.hostColumnRules = [];
+    // the host's index of table and column names a model may search (null without the host)
+    this.discoveryHost = discoveryIndex; this.hostDiscoveryIndex = [];
     this.sessions = new Map(); this.savedAssets = new Map(); this.sequence = 0;
     this.unregisterTurn = tasks.register(AI_SESSION_TURN_TASK,
       (request, taskContext) => this._runTurn(request, taskContext));
@@ -118,7 +120,7 @@ export class AIInterfaceRuntimeService {
         ...this.planExecution.runs.values(), ...this.backgroundRuns.runs.values()],
       audit: this.audit.list(), usage_cost: this.audit.list()
         .map(usageCostView).filter(Boolean),
-      ai_admin: [this.emergency.snapshot()], column_rules: this.hostColumnRules,
+      ai_admin: [this.emergency.snapshot()], column_rules: this.hostColumnRules, discovery_index: this.hostDiscoveryIndex,
     };
     return immutable(values[name] ?? []);
   }
@@ -155,6 +157,27 @@ export class AIInterfaceRuntimeService {
     this.hostColumnRules = (answer.rules ?? []).map((item) => immutable({...item, projectId,
       id: `${item.connectorId}::${item.column}`}));
     return this.hostColumnRules;
+  }
+
+  // Read what the host has indexed for a project, for the index screen.
+  async refreshDiscoveryIndex(projectId) {
+    if(!this.discoveryHost || !projectId) { this.hostDiscoveryIndex = []; return this.hostDiscoveryIndex; }
+    const answer = await this.discoveryHost.discoveryIndex(projectId);
+    this.hostDiscoveryIndex = (answer.connectors ?? []).map((item) => immutable({...item, projectId,
+      id: item.connectorId}));
+    return this.hostDiscoveryIndex;
+  }
+
+  // An administrator has the host read one connector's catalogue; the host checks ai.admin, runs the read through its
+  // query service and keeps the names. The page keeps only the list the host answered.
+  async refreshDiscoveryConnector(args, context={}) {
+    actor(context, 'ai.admin');
+    if(!this.discoveryHost) throw new Error('The Discovery index is kept by the host, and the host is not available.');
+    const projectKey = required(args.projectId, 'AI project');
+    const answer = await this.discoveryHost.refreshDiscoveryIndex({projectKey,
+      connectorId: required(args.connectorId, 'AI connector'), environment: required(args.environment, 'AI environment')});
+    await this.refreshDiscoveryIndex(projectKey).catch(() => null);
+    return immutable(answer);
   }
 
   // An administrator's rule goes to the host, which checks ai.admin, keeps it and decides every read from it; the page
@@ -569,6 +592,7 @@ export class AIInterfaceRuntimeService {
     case 'ai.emergency.disable_all': return this.emergency.disableAll(args, context);
     case 'ai.emergency.invalidate_approvals': return this.emergency
       .invalidateApprovals(args, context);
+    case 'ai.discovery.refresh': return this.refreshDiscoveryConnector(args, context);
     case 'ai.column_rule.set': return this.changeColumnRule('set', args, context);
     case 'ai.column_rule.remove': return this.changeColumnRule('remove', args, context);
     default: throw new Error(`Unsupported AI Interface command: ${commandId}`);

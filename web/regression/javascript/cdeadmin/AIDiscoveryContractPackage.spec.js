@@ -35,7 +35,7 @@ function relativeFiles(directory, extension) {
 describe('AI Interface and Discovery normative contract package', () => {
   test('preserves every package-manifest resource byte for byte', () => {
     const manifest = readJson(path.join(PACKAGE_ROOT, 'PACKAGE_MANIFEST.json'));
-    expect(manifest.files).toHaveLength(182);
+    expect(manifest.files).toHaveLength(184);
     for(const item of manifest.files) {
       const content = fs.readFileSync(path.join(PACKAGE_ROOT, item.path));
       expect(content).toHaveLength(item.bytes);
@@ -66,8 +66,8 @@ describe('AI Interface and Discovery normative contract package', () => {
     const validateForm = ajv.compile(formSchema);
     const forms = relativeFiles(path.join(PACKAGE_ROOT, 'machine/forms'), '.json');
     const screens = relativeFiles(path.join(PACKAGE_ROOT, 'machine/screens'), '.json');
-    expect(forms).toHaveLength(54);
-    expect(screens).toHaveLength(65);
+    expect(forms).toHaveLength(55);
+    expect(screens).toHaveLength(66);
     for(const filename of forms) {
       const form = readJson(filename);
       expect(validateForm(form)).toBe(true);
@@ -92,9 +92,9 @@ describe('AI Interface and Discovery normative contract package', () => {
     expect(validateAIDiscoveryContractPackage()).toEqual({
       specificationVersion: '1.0',
       modules: ['cdeadmin.ai_interface', 'cdeadmin.discovery_intelligence'],
-      screens: 65,
-      forms: 54,
-      commands: 102,
+      screens: 66,
+      forms: 55,
+      commands: 103,
       permissions: 26,
       assetTypes: 19,
       connectorTypes: 7,

@@ -1,0 +1,73 @@
+{
+  "form_id": "ai.discovery_index",
+  "module": "cdeadmin.ai_interface",
+  "title": "AI Discovery Index",
+  "kind": "surface_form",
+  "size": "medium",
+  "purpose": "Have the host read the table and column names of a connector, so a model can search them. Names only, never data.",
+  "sections": [
+    {
+      "id": "index",
+      "title": "Refresh index",
+      "fields": [
+        {
+          "id": "connector",
+          "label": "Connector",
+          "component": "TextField",
+          "required": true,
+          "default": "",
+          "validation": "The id of a connector the host knows.",
+          "help": "The host reads this connector's catalogue with one read-only statement chosen by its dialect.",
+          "secret": false,
+          "visibility": "always",
+          "enabled": "always",
+          "options": [],
+          "placeholder": null,
+          "binds_to": null,
+          "warning": null
+        },
+        {
+          "id": "environment",
+          "label": "Environment",
+          "component": "TextField",
+          "required": true,
+          "default": "",
+          "validation": "The environment the read targets (for example dev or production).",
+          "help": "Recorded with the read; the host's own checks decide whether it is allowed.",
+          "secret": false,
+          "visibility": "always",
+          "enabled": "always",
+          "options": [],
+          "placeholder": null,
+          "binds_to": null,
+          "warning": "A dialect the host has no catalogue statement for is reported as not indexable."
+        }
+      ]
+    }
+  ],
+  "actions": [
+    {
+      "id": "refresh",
+      "label": "Refresh Index",
+      "intent": "primary",
+      "default": true,
+      "closes": false,
+      "enabled_when": "index internally valid",
+      "command": "ai.discovery.refresh"
+    }
+  ],
+  "states": [
+    "default",
+    "loading",
+    "invalid",
+    "permission-denied",
+    "error"
+  ],
+  "keyboard": "Tab order follows visual order; Enter invokes default only when no multiline/editor control owns Enter; Esc cancels modal forms; all pickers support keyboard search.",
+  "security_notes": [
+    "The index holds names and types only, never a value.",
+    "The host reads the catalogue through its query service, so every authorization check applies.",
+    "A model searches only connectors the person gave the AI."
+  ],
+  "spec_gaps": []
+}

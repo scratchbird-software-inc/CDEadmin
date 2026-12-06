@@ -29,3 +29,9 @@ manifest hashes regenerated in the same change. Nothing else in the package chan
 * **Behaviour.** The index holds names and types only, never values. An administrator refreshes it per connector; the host reads
   the connector's catalogue with one read-only query chosen by dialect. A model sees only entries of connectors this person
   may use. See `docs/AI_HOST_AUTHORITY_DESIGN.md`, eleventh slice.
+
+## 2026-12-06 (later): the Discovery index screen
+
+* **Command (52 -> 53 in the AI Interface catalogue).** `ai.discovery.refresh` (R1, not a task, `CommandRegistry`, permission `ai.admin`): an administrator has the host read one connector's table and column names for the model's Discovery tools.
+* **Form** `ai.discovery_index` and **screen** `cdeadmin.ai_interface.discovery_index` (in the Governance group), using the existing plate `svg/13_ai_policy_editor.svg`.
+* **Totals.** AI Interface: 28 screens, 25 forms, 53 commands. Package: 66 screens, 55 forms, 103 commands.

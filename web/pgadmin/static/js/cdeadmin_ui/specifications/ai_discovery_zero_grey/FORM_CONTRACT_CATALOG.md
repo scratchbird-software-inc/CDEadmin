@@ -1,6 +1,6 @@
 # Form Contract Catalogue
 
-Total forms: **54**.
+Total forms: **55**.
 
 Every form declares exact zero-grey component types, defaults, validation, visibility, enablement, actions, states, keyboard behavior and security notes.
 
@@ -18,6 +18,7 @@ Every form declares exact zero-grey component types, defaults, validation, visib
 - `ai_context_exposure.form.json` — `ai.context_exposure` — Choose an explicit resource/asset and exposure level.
 - `ai_data_egress_policy.form.json` — `ai.data_egress_policy` — Control exactly what database/project information may be sent to a model provider.
 - `ai_database_connector.form.json` — `ai.database_connector` — Create a dedicated AI-owned database connection profile.
+- `ai_discovery_index.form.json` — `ai.discovery_index` — Have the host read the table and column names of a connector, so a model can search them. Names only, never data.
 - `ai_emergency_controls.form.json` — `ai.emergency_controls` — Immediately restrict AI access without deleting audit history.
 - `ai_high_risk_approval.form.json` — `ai.high_risk_approval` — Confirm an R5/R6 action without allowing the model to self-authorize.
 - `ai_instruction_asset.form.json` — `ai.instruction_asset` — Edit organization/project instructions supplied to a model without overriding hard policy.

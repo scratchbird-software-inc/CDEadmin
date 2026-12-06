@@ -116,6 +116,10 @@ export class AIHostClient {
   columnRules(projectKey) { return this.get(`column-rules?projectKey=${encodeURIComponent(projectKey)}`); }
   changeColumnRule(body) { return this.post('column-rules', body); }
 
+  // the names of tables and columns the host has indexed for a model to search (names only, never data)
+  discoveryIndex(projectKey) { return this.get(`discovery?projectKey=${encodeURIComponent(projectKey)}`); }
+  refreshDiscoveryIndex(body) { return this.post('discovery/refresh', body); }
+
   // emergency state and the administrator's actions
   emergency() { return this.get('emergency'); }
   emergencyAction(action, body={}) { return this.post('emergency', {action, ...body}); }

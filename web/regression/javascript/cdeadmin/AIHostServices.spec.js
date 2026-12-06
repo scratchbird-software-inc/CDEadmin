@@ -25,6 +25,9 @@ describe('AIHostClient requests', () => {
     await client.syncConnectors('p'); await client.connectorAction('enable', 'p', 'c');
     await client.columnRules('p'); await client.changeColumnRule({projectKey: 'p', action: 'remove', connectorId: '*', column: 'c'});
     expect(api.get).toHaveBeenCalledWith('/cdeadmin/ai/column-rules?projectKey=p');
+    await client.discoveryIndex('p'); await client.refreshDiscoveryIndex({projectKey: 'p', connectorId: 'c', environment: 'dev'});
+    expect(api.get).toHaveBeenCalledWith('/cdeadmin/ai/discovery?projectKey=p');
+    expect(api.post).toHaveBeenCalledWith('/cdeadmin/ai/discovery/refresh', {projectKey: 'p', connectorId: 'c', environment: 'dev'});
     expect(api.post).toHaveBeenCalledWith('/cdeadmin/ai/column-rules', {projectKey: 'p', action: 'remove', connectorId: '*', column: 'c'});
     await client.emergency(); await client.emergencyAction('disable_all', {reason: 'x'});
     await client.tools(scope); await client.invokeTool(scope, 'ai.query.compile', {source: 's'});

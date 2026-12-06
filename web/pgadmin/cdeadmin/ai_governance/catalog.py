@@ -60,7 +60,7 @@ PERMISSIONS = {
     'ai.audit.export': 'ai.export_audit', 'ai.run.cancel': 'ai.use',
     'ai.emergency.disable_writes': 'ai.admin', 'ai.emergency.disable_all': 'ai.admin',
     'ai.emergency.invalidate_approvals': 'ai.admin',
-    'ai.column_rule.set': 'ai.admin', 'ai.column_rule.remove': 'ai.admin',
+    'ai.column_rule.set': 'ai.admin', 'ai.column_rule.remove': 'ai.admin', 'ai.discovery.refresh': 'ai.admin',
 }
 
 #: Command id -> the host route that enforces its effect. A command with no entry is not eligible.
