@@ -47,7 +47,7 @@ function usageCostView(record) {
 export class AIInterfaceRuntimeService {
   constructor({assets, connectors, plans, planExecution, queries, audit,
     emergency, backgroundRuns, tasks, toolCatalog=null,
-    modelTester=null, sessionResponder=null, discoveryResponder=null, conversations=null, columnRules=null, discoveryIndex=null}={}) {
+    modelTester=null, sessionResponder=null, discoveryResponder=null, conversations=null, columnRules=null, discoveryIndex=null, secrets=null}={}) {
     const requiredAuthorities = {assets: ['save'], connectors: ['create', 'get'],
       plans: ['create', 'get'], planExecution: ['execute', 'cancel'],
       queries: ['compile', 'review', 'execute'], audit: ['append', 'export'],
@@ -88,6 +88,8 @@ export class AIInterfaceRuntimeService {
     this.columnRuleHost = columnRules; this.hostColumnRules = [];
     // the host's index of table and column names a model may search (null without the host)
     this.discoveryHost = discoveryIndex; this.hostDiscoveryIndex = [];
+    // the host's vault: a key typed into a credential field goes there once and only a reference is kept (null without the host)
+    this.secretHost = secrets;
     this.sessions = new Map(); this.savedAssets = new Map(); this.sequence = 0;
     this.unregisterTurn = tasks.register(AI_SESSION_TURN_TASK,
       (request, taskContext) => this._runTurn(request, taskContext));
@@ -157,6 +159,30 @@ export class AIInterfaceRuntimeService {
     this.hostColumnRules = (answer.rules ?? []).map((item) => immutable({...item, projectId,
       id: `${item.connectorId}::${item.column}`}));
     return this.hostColumnRules;
+  }
+
+  /**
+   * A form's credential field: a reference (`cde-secret://ai/<name>`) is kept as it is; anything else is a key, and it is sent once to
+   * the host's vault under a name made from the form and the profile name, and replaced by the reference. The key is in no returned
+   * value. A reference the host does not resolve (another scheme) is refused rather than saved.
+   */
+  async secureFormCredentials(args) {
+    if(!args?.formId || !args.values || !Array.isArray(args.secretFieldIds) || !args.secretFieldIds.length) return args;
+    const values = {...args.values};
+    for(const fieldId of args.secretFieldIds) {
+      const raw = values[fieldId];
+      if(raw === null || raw === undefined || raw === '') continue;
+      const text = String(raw);
+      if(/^cde-secret:\/\/ai\/[A-Za-z0-9][A-Za-z0-9._-]{0,79}$/.test(text)) continue;
+      if(/^[A-Za-z][A-Za-z0-9+.-]*:\/\//.test(text)) throw new Error(
+        'Only cde-secret://ai/<name> references are resolved by the host. Type the key itself to store it in the host vault.');
+      if(!this.secretHost) throw new Error('A key is stored by the host, and the host is not available.');
+      const slug = String(values.name ?? fieldId).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 48) || fieldId;
+      const name = `${args.formId.replace(/^ai\./, '').replace(/_/g, '-')}-${slug}`;
+      await this.secretHost.putSecret(name, text);
+      values[fieldId] = `cde-secret://ai/${name}`;
+    }
+    return {...args, values};
   }
 
   // Read what the host has indexed for a project, for the index screen.

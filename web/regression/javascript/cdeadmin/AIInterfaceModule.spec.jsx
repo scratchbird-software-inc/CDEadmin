@@ -265,6 +265,29 @@ describe('AI Interface activation', () => {
       {aiInterface: runtime, currentUser: admin})).rejects.toThrow('host is not available');
   });
 
+  it('stores a key typed into a credential field in the host vault and keeps only its reference', async () => {
+    const host = architecture(); await host.modules.activate(AI_INTERFACE_MODULE_ID);
+    const runtime = await host.services.resolve(AI_INTERFACE_RUNTIME_SERVICE_ID);
+    const putSecret = jest.fn(async () => ({name: 'x'}));
+    runtime.secretHost = {putSecret};
+    const form = (credential) => ({formId: 'ai.model_provider', secretFieldIds: ['credential'],
+      values: {name: 'Main Model!', credential}, persistedValues: {name: 'Main Model!'}});
+    const stored = await runtime.secureFormCredentials(form('sk-ant-api03-secret-key-value'));
+    expect(putSecret).toHaveBeenCalledWith('model-provider-main-model', 'sk-ant-api03-secret-key-value');
+    expect(stored.values.credential).toBe('cde-secret://ai/model-provider-main-model');
+    expect(JSON.stringify(stored)).not.toContain('sk-ant');
+    // a reference to a secret already in the vault is kept and nothing is sent
+    putSecret.mockClear();
+    expect((await runtime.secureFormCredentials(form('cde-secret://ai/existing-key'))).values.credential).toBe('cde-secret://ai/existing-key');
+    expect(putSecret).not.toHaveBeenCalled();
+    // a reference of another scheme cannot be resolved by the host: refused, not saved
+    await expect(runtime.secureFormCredentials(form('cde-secret://vault/one'))).rejects.toThrow('Only cde-secret://ai/<name>');
+    // an empty field changes nothing, and without the host a key is refused
+    expect((await runtime.secureFormCredentials(form(''))).values.credential).toBe('');
+    runtime.secretHost = null;
+    await expect(runtime.secureFormCredentials(form('a-key-value'))).rejects.toThrow('host is not available');
+  });
+
   it('lists what the host indexed and has the host refresh a connector, only for an administrator', async () => {
     const host = architecture(); await host.modules.activate(AI_INTERFACE_MODULE_ID);
     const runtime = await host.services.resolve(AI_INTERFACE_RUNTIME_SERVICE_ID);

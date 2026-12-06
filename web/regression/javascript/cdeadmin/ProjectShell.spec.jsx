@@ -1058,7 +1058,7 @@ describe('Standardized ScratchRobin Project Shell & t_actions', () => {
     // Switch focus to Data Navigator so SQL Editor is in the background
     const tabList = screen.getByRole('tablist', {name: 'Open Pages'});
     const navTab = within(tabList).getByRole('tab', {name: /Data Navigator/});
-    const sqlTab = within(tabList).getByRole('tab', {name: /SQL Editor \(Firebird 5\)/});
+    within(tabList).getByRole('tab', {name: /SQL Editor \(Firebird 5\)/});
     fireEvent.click(navTab);
     expect(navTab).toHaveAttribute('aria-selected', 'true');
 

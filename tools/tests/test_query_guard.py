@@ -13,6 +13,7 @@ for path in (ROOT / 'web', ROOT / 'tools'):
 
 from pgadmin.cdeadmin.sdk.query_guard import (  # noqa: E402
     Guard, QueryCancelled, QueryTimeout, engine_cancel)
+from pgadmin.cdeadmin.providers import query_cancel  # noqa: E402,F401  (registers each engine's cancel call)
 from sql_engine_lab import ENGINES, Lab, NotReachable  # noqa: E402
 
 HEAVY = {

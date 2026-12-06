@@ -7,6 +7,7 @@
 """Strict server-side validation for governed AI Interface assets."""
 
 import math
+import re
 
 
 class AIInterfaceAssetValidationError(ValueError):
@@ -71,6 +72,19 @@ def _text(value, label, maximum=8192, optional=False):
         raise AIInterfaceAssetValidationError(f'{label} is invalid')
 
 
+_REFERENCE = re.compile(r'^[A-Za-z][A-Za-z0-9+.-]*:\S+$')
+
+
+def _credential_reference(value, label):
+    """A credential field holds a reference (``cde-secret://ai/<name>``), never a key: a value that is not shaped like one is refused so
+    a typed key is not stored in a project asset."""
+    _text(value, label, 2048, optional=True)
+    if value is not None and not _REFERENCE.match(value):
+        raise AIInterfaceAssetValidationError(
+            f'{label} must be a reference such as cde-secret://ai/<name>, not the credential itself'
+        )
+
+
 def _boolean(value, label):
     if not isinstance(value, bool):
         raise AIInterfaceAssetValidationError(f'{label} must be boolean')
@@ -132,8 +146,7 @@ def _model(value):
             'AI model runtime class')
     _text(value.get('endpointRef'), 'AI model endpoint', 2048, optional=True)
     _text(value.get('modelId'), 'AI model ID', 512)
-    _text(value.get('credentialRef'), 'AI model credential reference', 2048,
-          optional=True)
+    _credential_reference(value.get('credentialRef'), 'AI model credential reference')
     for field in ('toolCallingSupport', 'structuredOutputSupport',
                   'streamingSupport', 'enabled'):
         _boolean(value.get(field), f'AI model {field}')
@@ -166,9 +179,9 @@ def _connector(value):
     _boolean(value.get('enabled'), 'AI connector enabled state')
     for field in ('providerId', 'connectionProfileRef', 'dialectId',
                   'workareaSchemaRef', 'mcpEndpointRef',
-                  'mcpProtocolProfile', 'credentialRef',
-                  'capabilitySnapshotRef'):
+                  'mcpProtocolProfile', 'capabilitySnapshotRef'):
         _text(value.get(field), f'AI connector {field}', 2048, optional=True)
+    _credential_reference(value.get('credentialRef'), 'AI connector credential reference')
     _strings(value.get('resourceScopeRefs', []), 'AI connector resources')
     connector_class = value['connectorClass']
     if connector_class in {

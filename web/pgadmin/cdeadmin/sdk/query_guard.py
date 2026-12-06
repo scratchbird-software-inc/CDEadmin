@@ -37,39 +37,24 @@ class QueryCancelled(QueryStopped):
     """The user asked to stop it."""
 
 
+#: engine id -> a factory ``(connection, other) -> cancel callable``. The common code names no engine: each provider registers the
+#: way its driver stops a statement (``providers/query_cancel.py``), and whoever runs a guarded query makes sure that module is
+#: imported.
+_CANCELS: dict[str, Callable[[Any, Callable[[], Any] | None], Callable[[], None]]] = {}
+
+
+def register_engine_cancel(engine: str, factory: Callable[[Any, Callable[[], Any] | None], Callable[[], None]]) -> None:
+    """Say how an engine's driver stops a running statement."""
+    _CANCELS[engine] = factory
+
+
 def engine_cancel(engine: str, connection: Any,
                   other: Callable[[], Any] | None = None) -> Callable[[], None]:
-    """The cancel call for one connection of ``engine``.
-
-    MySQL and MariaDB stop a statement from a second connection
-    (``KILL QUERY``): ``other`` opens one.
-    """
-    if engine in ('sqlite', 'duckdb'):
-        return connection.interrupt
-    if engine == 'postgresql':
-        return connection.cancel
-    if engine in ('mysql', 'mariadb'):
-        if other is None:
-            raise ValueError('MySQL and MariaDB need a second connection '
-                             'to cancel a statement')
-        identifier = connection.connection_id
-
-        def kill():
-            second = other()
-            try:
-                cursor = second.cursor()
-                cursor.execute(f'KILL QUERY {int(identifier)}')
-                cursor.close()
-            finally:
-                second.close()
-        return kill
-    if engine == 'firebird':
-        from firebird.driver import CancelType
-
-        def cancel():
-            connection._att.cancel_operation(CancelType.RAISE)
-        return cancel
-    raise ValueError(f'no cancel call for {engine}')
+    """The cancel call for one connection of ``engine``; ``other`` opens a second connection for the engines that need one."""
+    factory = _CANCELS.get(engine)
+    if factory is None:
+        raise ValueError(f'no cancel call for {engine}')
+    return factory(connection, other)
 
 
 class Guard:

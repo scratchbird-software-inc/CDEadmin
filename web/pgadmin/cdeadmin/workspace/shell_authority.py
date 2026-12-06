@@ -1505,6 +1505,12 @@ def _actor_username() -> str:
     return 'desktop'
 
 
+def _master_password_is_set() -> bool:
+    """Whether the signed-in user has a master password that can be checked."""
+    return bool(getattr(app_config_module, 'MASTER_PASSWORD_REQUIRED', False)
+                and getattr(current_user, 'masterpass_check', None))
+
+
 def _verify_unlock_credentials(password: str) -> tuple[bool, str]:
     server_mode = bool(getattr(app_config_module, 'SERVER_MODE', True))
     user_pw_hash = getattr(current_user, 'password', None)
@@ -1518,8 +1524,17 @@ def _verify_unlock_credentials(password: str) -> tuple[bool, str]:
             return False, 'Incorrect password.'
         except Exception:
             return False, 'Password verification failed.'
-    # Desktop mode or external SSO/Kerberos without local password hash:
-    # if a password hash exists and password was supplied, check it; otherwise allow unlock.
+    # Desktop mode: the account's own password is a random string made at setup that nobody sees (``user_info_desktop``), so it
+    # cannot be asked for. The secret the person does know is the master password, when one is set: then it is the unlock.
+    if not server_mode and _master_password_is_set():
+        if not password:
+            return False, 'The master password is required to unlock this session.'
+        from pgadmin.utils.master_password import validate_master_password
+        if validate_master_password(password):
+            return True, ''
+        return False, 'Incorrect master password.'
+    # Desktop mode with no master password, or external SSO/Kerberos without a local password hash: the lock hides the screen
+    # (the operating system login is the protection); if a hash exists and a password was supplied, check it.
     if user_pw_hash and password:
         try:
             from flask_security.utils import verify_password

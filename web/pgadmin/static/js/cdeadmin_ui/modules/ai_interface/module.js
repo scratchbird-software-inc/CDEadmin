@@ -191,7 +191,7 @@ function createRuntime({resolved, options}) {
   tasks: resolved[PLATFORM_SERVICE_IDS.TASKS], toolCatalog,
   modelTester: options.modelTester ?? (host ? hostModelTester(host) : null),
   sessionResponder: options.sessionResponder ?? (host ? hostSessionResponder(host) : null),
-  discoveryResponder: options.discoveryResponder ?? null, conversations: host, columnRules: host, discoveryIndex: host});
+  discoveryResponder: options.discoveryResponder ?? null, conversations: host, columnRules: host, discoveryIndex: host, secrets: host});
   runtime.resultHandles = resultHandles;
   runtime.migration = new AICompatibilityMigrationService({assets, audit});
   runtime.precursor = Object.freeze({moduleId: AI_PRECURSOR_MODULE_ID,
@@ -235,9 +235,9 @@ function surfaceRuntime(registry, descriptor, context) {
       fieldOptions,
       commandAvailability: Object.fromEntries(aiInterfaceCommandDefinitions().map(
         (command) => [command.id, command.enabledWhen({aiInterface: runtime})])),
-      executeCommand: (id, args, commandContext={}) => context.commands.execute(
-        id, secureAIFormCommandArguments(args), {...context, ...commandContext, aiInterface: runtime,
-          service: runtime}),
+      executeCommand: async (id, args, commandContext={}) => context.commands.execute(
+        id, secureAIFormCommandArguments(await runtime.secureFormCredentials(args)), {...context, ...commandContext,
+          aiInterface: runtime, service: runtime}),
       onNavigate: (next) => context.openSurface?.({toolKind: next}),
       onDetach: context.detachSurface ? () => context.detachSurface(descriptor.id) : null,
       onStateChange: context.setSurfaceState,

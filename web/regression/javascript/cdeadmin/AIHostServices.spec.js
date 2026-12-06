@@ -14,7 +14,7 @@ const flush = () => new Promise((resolve) => setTimeout(resolve, 0));
 
 describe('AIHostClient requests', () => {
   it('builds the query, result, connector and emergency requests', async () => {
-    const api = {get: jest.fn(async () => ({data: {data: 1}})), post: jest.fn(async () => ({data: {data: 2}})),
+    const api = {get: jest.fn(async () => ({data: {data: 1}})), post: jest.fn(async () => ({data: {data: 2}})), put: jest.fn(async () => ({data: {data: 3}})),
       delete: jest.fn(async () => ({data: {data: {revoked: true}}}))};
     const client = new AIHostClient(api); const scope = {projectKey: 'p', agentProfileId: 'a'};
     await client.compileQuery(scope, {queryId: 'q'}); await client.query('q'); await client.executeQuery(scope, 'q', ['a-1']);
@@ -25,6 +25,9 @@ describe('AIHostClient requests', () => {
     await client.syncConnectors('p'); await client.connectorAction('enable', 'p', 'c');
     await client.columnRules('p'); await client.changeColumnRule({projectKey: 'p', action: 'remove', connectorId: '*', column: 'c'});
     expect(api.get).toHaveBeenCalledWith('/cdeadmin/ai/column-rules?projectKey=p');
+    await client.putSecret('model-main', 'the-key'); await client.secretNames();
+    expect(api.put).toHaveBeenCalledWith('/cdeadmin/ai/secrets/model-main', {value: 'the-key'});
+    expect(api.get).toHaveBeenCalledWith('/cdeadmin/ai/secrets');
     await client.discoveryIndex('p'); await client.refreshDiscoveryIndex({projectKey: 'p', connectorId: 'c', environment: 'dev'});
     expect(api.get).toHaveBeenCalledWith('/cdeadmin/ai/discovery?projectKey=p');
     expect(api.post).toHaveBeenCalledWith('/cdeadmin/ai/discovery/refresh', {projectKey: 'p', connectorId: 'c', environment: 'dev'});

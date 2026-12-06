@@ -44,6 +44,10 @@ export class AIHostClient {
       this.api.post(`${ROOT}/${path}`, body));
   }
   get(path) { return this._call(() => this.api.get(`${ROOT}/${path}`)); }
+  put(path, body={}) {
+    if(typeof this.api.put !== 'function') throw new TypeError('The application API cannot send a PUT request.');
+    return this._call(() => this.api.put(`${ROOT}/${path}`, body));
+  }
 
   // plans
   planStatus(scope) { return this.post('plans/status', scope); }
@@ -115,6 +119,10 @@ export class AIHostClient {
   // which result columns are sensitive (an administrator's rules, kept by the host)
   columnRules(projectKey) { return this.get(`column-rules?projectKey=${encodeURIComponent(projectKey)}`); }
   changeColumnRule(body) { return this.post('column-rules', body); }
+
+  // keys the host keeps in its own vault (the value is sent once and never comes back; only the names are listed)
+  secretNames() { return this.get('secrets'); }
+  putSecret(name, value) { return this.put(`secrets/${encodeURIComponent(name)}`, {value}); }
 
   // the names of tables and columns the host has indexed for a model to search (names only, never data)
   discoveryIndex(projectKey) { return this.get(`discovery?projectKey=${encodeURIComponent(projectKey)}`); }

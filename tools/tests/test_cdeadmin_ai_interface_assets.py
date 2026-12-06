@@ -297,3 +297,27 @@ class AIInterfaceAssetValidationTest(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class CredentialReferenceTest(unittest.TestCase):
+    """A credential field holds a reference to a stored secret, never the secret itself."""
+
+    def test_a_key_typed_into_a_credential_field_is_refused_and_a_reference_is_accepted(self):
+        for kind, field_path in (('AIModelProfile', 'credentialRef'),):
+            content = fixtures()[kind]
+            for good in ('cde-secret://ai/model-main', 'keyring:model', None):
+                content[field_path] = good
+                validate_asset_request(request(kind, content), 'project-one', kind)
+            for raw in ('sk-ant-api03-abcdefghijklmnop', 'plain key with spaces', 'hunter2'):
+                content[field_path] = raw
+                with self.assertRaises(ProjectAssetError, msg=raw):
+                    validate_asset_request(request(kind, content), 'project-one', kind)
+
+    def test_the_same_rule_holds_for_an_mcp_connector(self):
+        connector = fixtures()['AIConnectorProfile']
+        connector.update(connectorClass='mcp_generic', providerId=None, connectionProfileRef=None, dialectId=None,
+                         mcpEndpointRef='mcp:one', mcpProtocolProfile='mcp:2026-07', credentialRef='cde-secret://ai/key-one')
+        validate_asset_request(request('AIConnectorProfile', connector), 'project-one', 'AIConnectorProfile')
+        connector['credentialRef'] = 'a-raw-key-0123456789'
+        with self.assertRaises(ProjectAssetError):
+            validate_asset_request(request('AIConnectorProfile', connector), 'project-one', 'AIConnectorProfile')

@@ -557,6 +557,7 @@ class CacheEngine:
         rather than read around.  Local edits of an input are not part of the query and are reported.
         """
         from ..sdk.query_guard import DEFAULT_TIMEOUT, Guard, QueryStopped, engine_cancel
+        from ..providers import query_cancel  # noqa: F401  (registers how each engine stops a statement)
         obj = ds['object']
         cats: dict[str, dict] = {}
         for name in ds['inputs']:

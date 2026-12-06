@@ -417,3 +417,43 @@ def test_legacy_sqlite_settings_are_imported_once_and_left_untouched(tmp_path):
     again = ShellAuthorityStore(str(tmp_path / 'shell_settings.fdb'))   # no second import
     assert again._get_json('s', 'k', None) == {'a': 2}
     assert legacy.read_bytes() == before
+
+
+class _User:
+    def __init__(self, password=None, masterpass_check=None):
+        self.password, self.masterpass_check = password, masterpass_check
+
+
+def _unlock(monkeypatch, *, server_mode, user, master_required, password, master_ok=lambda pw: pw == 'the-master'):
+    from pgadmin.cdeadmin.workspace import shell_authority
+    import pgadmin.utils.master_password as master_password
+    monkeypatch.setattr(app_config_module, 'SERVER_MODE', server_mode)
+    monkeypatch.setattr(app_config_module, 'MASTER_PASSWORD_REQUIRED', master_required, raising=False)
+    monkeypatch.setattr(shell_authority, 'current_user', user)
+    monkeypatch.setattr(master_password, 'validate_master_password', master_ok)
+    import flask_security.utils as security_utils
+    monkeypatch.setattr(security_utils, 'verify_password', lambda pw, hashed: pw == 'account-password')
+    return shell_authority._verify_unlock_credentials(password)
+
+
+def test_desktop_unlock_needs_the_master_password_when_one_is_set(monkeypatch):
+    user = _User(password='random-hash', masterpass_check='check-text')
+    assert _unlock(monkeypatch, server_mode=False, user=user, master_required=True, password='')[0] is False
+    assert _unlock(monkeypatch, server_mode=False, user=user, master_required=True, password='wrong') == (False, 'Incorrect master password.')
+    assert _unlock(monkeypatch, server_mode=False, user=user, master_required=True, password='the-master') == (True, '')
+    # the account's own password is not what is asked for in desktop mode
+    assert _unlock(monkeypatch, server_mode=False, user=user, master_required=True, password='account-password')[0] is False
+
+
+def test_desktop_unlock_is_a_screen_lock_when_there_is_no_master_password(monkeypatch):
+    # the account's password is random and unseen, so it cannot be required; with no master password nothing can be
+    for user, required in ((_User(password='random-hash'), True), (_User(password='random-hash', masterpass_check='x'), False)):
+        assert _unlock(monkeypatch, server_mode=False, user=user, master_required=required, password='') == (True, '')
+
+
+def test_server_mode_still_needs_the_account_password_and_an_sso_user_without_one_still_unlocks(monkeypatch):
+    user = _User(password='hash', masterpass_check='check-text')
+    assert _unlock(monkeypatch, server_mode=True, user=user, master_required=True, password='')[0] is False
+    assert _unlock(monkeypatch, server_mode=True, user=user, master_required=True, password='the-master')[0] is False
+    assert _unlock(monkeypatch, server_mode=True, user=user, master_required=True, password='account-password') == (True, '')
+    assert _unlock(monkeypatch, server_mode=True, user=_User(), master_required=True, password='') == (True, '')

@@ -40,14 +40,14 @@ The launcher shows the seven modules. Everything that was an application or a pl
 ## 2. Open items from the AI host-authority work
 
 * **A real model has never been called.** The model call, the tool loop, the nested-field rules and the Discovery search and describe tools have run only against a fake transport. Needed: an API key stored by the owner in the host vault (`PUT /cdeadmin/ai/secrets/<name>`), AI switched on in the demo configuration (`CDEADMIN_AI_ENABLED`, host allow-list) and a model profile whose `credentialRef` is `cde-secret://ai/<name>`.
-* **The page's credential field and the host disagree.** The page form produces `cde-secret://vault/...` references; the host resolves only `cde-secret://ai/<name>`. Not yet reconciled.
+* **Credential fields (fixed 6 December 2026).** A key typed into a credential field of a model profile or an MCP connector is sent once to the host vault (`PUT /cdeadmin/ai/secrets/<name>`) and the profile keeps only `cde-secret://ai/<name>`; a reference of another scheme is refused; and the host's asset validator now refuses a credential reference that is not shaped like a reference, so a typed key can no longer be saved in a project asset (before this, the field's value was saved as it was typed). Not done: the form does not yet show whether a key is stored (the host lists the names at `GET /cdeadmin/ai/secrets`).
 * **PostgreSQL cannot be reached by the AI** until the inherited PostgreSQL tree has connected the server ("PostgreSQL must be connected before opening shared studios"); the live check of Discovery covered MySQL, MariaDB, Firebird and SQLite only.
 * **Discovery index:** engines other than PostgreSQL-family, MySQL-family, SQLite and Firebird are "cannot index"; each refresh stores a full copy in the sealed log; the PostgreSQL statement has not run live.
 * **Live demo state:** disposable `lc-*` project assets, five AI connectors and connection grants were created in the demo estate (project `analytics`) for the live check and not removed.
 * **MCP and external-service connectors:** deferred by the owner (`docs/AI_HOST_MCP_CLIENT_DESIGN.md`).
-* **Security finding (confirmed in the code, not changed):** `_verify_unlock_credentials` in `shell_authority.py` unlocks the session on an **empty password in desktop mode** even for a user who has a password hash (it only refuses an empty password in server mode). Anyone at an unattended desktop session can unlock it. Needs an owner decision (the comment says the rule exists for users with no local password, so the fix is to require the password when a hash exists).
-* **Repository gates.** `tools/cdeadmin_architecture_gate.py` reports 4 `no-common-engine-branch` violations in `web/pgadmin/cdeadmin/sdk/query_guard.py` (lines 51 and 66 among them). They are older than the AI and module work and are not in code written for it. `validate_ui_descriptors.py` passes with the lint counts enforced.
-* **Lint.** ESLint is clean on the AI, Discovery and shell code except one unused-variable warning (`sqlTab`, `regression/javascript/cdeadmin/ProjectShell.spec.jsx`).
+* **Desktop unlock (decided and fixed 6 December 2026).** The first note said the desktop lock accepts an empty password for a user with a hash and that the fix was to require that password. That was wrong for desktop mode: the desktop account's password is a random string made at setup that nobody sees (`user_info_desktop`), so requiring it would lock every desktop user out for good. The unlock now verifies the **master password when one is set** (`validate_master_password`), and stays a screen-privacy lock with no password when none is set; server mode is unchanged (it requires the account password). Tests: `tools/tests/test_shell_authority.py`.
+* **Repository gates (fixed 6 December 2026).** The 4 `no-common-engine-branch` violations in `sdk/query_guard.py` are gone: the common code keeps a registry (`register_engine_cancel`) and each engine's cancel call lives in `providers/query_cancel.py`, which the code that runs a guarded query imports. The architecture gate reports 0; `validate_ui_descriptors.py` passes with the lint counts enforced.
+* **Lint (fixed 6 December 2026).** ESLint is clean on the AI, Discovery and shell code; the `sqlTab` warning is removed.
 * **Test load.** Several shell specs (`SqlEditorSurface`, `DataEditSurface`, `ProjectShell`) time out or fail when about 20 Jest suites run in parallel and pass alone or with `--maxWorkers=3`. Run them that way.
 * **How the merge was verified.** Jest only: the module launcher spec, the 20 shell-related suites (161 tests), and the 156 Python shell, dashboard and catalogue tests. The AI Python suite last passed at 490 tests. Nothing was clicked through in a browser.
 * Still waiting on DDN: the DDN refresh, the seven uncommitted DDN files, the bundle rebuild and the browser check of every page change since the AI work began (column rules and Discovery index screens, host connectors, the launcher, the Home pages).
@@ -309,10 +309,10 @@ Caveats: greps match string literals; URLs assembled from variables can be misse
 
 | # | Item | Why it is small | Needs from the owner |
 | --- | --- | --- | --- |
-| 1 | Desktop unlock accepts an empty password (section 2) | one condition in `_verify_unlock_credentials`, plus tests | the decision to require the password whenever a hash exists |
-| 2 | Page and host credential references disagree (`cde-secret://vault/...` against `cde-secret://ai/<name>`) | both sides are code in this repository; unify on the host's form and keep a test | none |
-| 3 | Make the specifications true: check each "not built" row that looks stale (DM-CONN-06/07, `REPORTING.md` section 3, `PROJECT_MANAGER.md` section 15) and correct it | reading code against the table | none |
-| 4 | The 4 architecture-gate violations in `sdk/query_guard.py`; the one lint warning | one file; the gate says what it wants | none |
+| 1 | ~~Desktop unlock accepts an empty password~~ **Done** (master password when one is set; see section 2) | | |
+| 2 | ~~Page and host credential references disagree~~ **Done** (keys go to the host vault; the form does not yet show that a key is stored) | | |
+| 3 | **Done** (the refresh, commit `125f7da57`): make the specifications true: check each "not built" row that looks stale (DM-CONN-06/07, `REPORTING.md` section 3, `PROJECT_MANAGER.md` section 15) and correct it | reading code against the table | none |
+| 4 | ~~The 4 architecture-gate violations and the lint warning~~ **Done** | | |
 
 **Tier 2: contained, the back end already exists**
 
