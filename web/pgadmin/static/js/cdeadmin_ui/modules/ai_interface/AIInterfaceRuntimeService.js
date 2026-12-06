@@ -487,14 +487,8 @@ export class AIInterfaceRuntimeService {
     actor(context, 'ai.delegate_read');
     exact(input, ['connectorId', 'toolId', 'arguments', 'approvalEvidence'],
       'AI MCP invocation');
-    const prepared = await this.connectors.prepare(input.connectorId, {
-      operationKind: 'tool', toolId: required(input.toolId, 'AI MCP tool ID'),
-      arguments: input.arguments ?? {}});
-    if(!['R0', 'R1'].includes(prepared.riskClass) || prepared.sideEffects === true) {
-      throw new Error('Direct MCP invocation is restricted to prepared R0-R1 tools.');
-    }
-    return this.connectors.execute(input.connectorId, prepared.preparedId,
-      input.approvalEvidence ?? null);
+    // Tool calls on a connector are carried out by the host, and the host has no MCP adapter yet.
+    throw new Error('An MCP tool call is carried out by the host, and the host has no MCP adapter.');
   }
 
   async execute(commandId, args={}, context={}) {

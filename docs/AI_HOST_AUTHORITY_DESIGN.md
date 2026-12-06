@@ -283,6 +283,13 @@ Host unit tests for every rule above (stale revision, approver not the user, app
 * **Kept, deliberately:** the page's connector service for non-database classes (MCP, external service, `cdeadmin_capability`) with its built-in capability adapter, because those classes are in the specification and the host has no connector for MCP or external services yet; and the page's Discovery module for people (its own search screens and index). Both are separate decisions.
 * **Tests:** the 23 AI and Discovery Jest suites (563 tests) and the four other suites that load the module pass; the Python suite is unchanged by this slice.
 
+**Step 5, thirteenth slice: every connector is the host's (6 December 2026; owner chose MCP and external connectors on the host).**
+
+* **Deleted from the page:** `AIConnectorService` and `AIConnectorAdapterRegistry` (the page's connector state machine, adapter registry and credential resolver), the page's built-in `cdeadmin_capability` adapter and `resultEnvelope`, and the page's use of the credential service. `AIConnectorRegistry.js` keeps only the connector profile contract (what a profile asset may hold).
+* **Now:** `AIHostConnectorService({host})` stands alone. It lists the host's view of every connector class (the old filter to database connectors is gone), sends each lifecycle request by id, and takes the classes the host has adapters for from the host's answer (`capabilities().connectorClasses`). The host already held the `cdeadmin_capability` and database adapters; a class with **no adapter** (MCP, external service, the ScratchBird classes) is shown by the host as `unconfigured` with the reason, as it always did. Without the host, connector requests are refused like plans and runs.
+* **MCP.** `ai.mcp.tool.invoke` is refused: tool calls on a connector are carried out by the host, and the host has no MCP adapter. Building one is a new feature (an outbound MCP client with its credential, egress and approval rules), not part of this slice.
+* **Tests:** 25 Jest suites (562 tests) pass. The host side is unchanged.
+
 **Step 4 (model call, connectors, execution, the remaining authorities)** is designed in `docs/AI_HOST_MODEL_AND_CONNECTORS_DESIGN.md`; its open questions were answered on 4 December 2026 (section 4 of that note) and code can start at 4a.
 
 ## 6. What this design does not do

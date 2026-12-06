@@ -146,17 +146,11 @@ describe('AI Interface activation', () => {
       code: 'command_disabled'});
   });
 
-  it('keeps non-installed connector classes unavailable without advertising them', async () => {
+  it('advertises no connector class of its own: the host says which classes it has adapters for', async () => {
     const host = architecture(); await host.modules.activate(AI_INTERFACE_MODULE_ID);
     const runtime = await host.services.resolve(AI_INTERFACE_RUNTIME_SERVICE_ID);
-    expect(runtime.capabilities().connectorClasses).toEqual([
-      'cdeadmin_capability']);
-    expect(AI_CONNECTOR_TYPES.types.map((item) => item.id).filter((id) =>
-      !runtime.capabilities().connectorClasses.includes(id))).toEqual([
-      'database_provider', 'scratchbird_sbsql', 'scratchbird_compatibility',
-      'scratchbird_mcp', 'mcp_generic', 'external_service']);
-    expect(runtime.capabilities().connectorClasses).not.toContain(
-      'scratchbird_sbsql');
+    expect(runtime.capabilities().connectorClasses).toEqual([]);
+    expect(runtime.screenData('cdeadmin.ai_interface.connector_health')).toEqual([]);
   });
 
   it('converts transient secret controls into canonical references before dispatch', () => {
@@ -196,27 +190,14 @@ describe('AI Interface activation', () => {
     );
   });
 
-  it('runs the built-in capability lifecycle with a dedicated non-human session', async () => {
+  it('refuses a connector lifecycle request without the host, and holds no adapter or credential of its own', async () => {
     const host = architecture(); await host.modules.activate(AI_INTERFACE_MODULE_ID);
     const runtime = await host.services.resolve(AI_INTERFACE_RUNTIME_SERVICE_ID);
-    const currentUser = {id: 'connector-admin', permissions: [
-      'ai.manage_connectors']};
-    const profile = {schemaVersion: 1, connectorId: 'cdeadmin-tools',
-      name: 'CDEadmin tools', connectorClass: 'cdeadmin_capability', enabled: true,
-      providerId: null, connectionProfileRef: null, dialectId: null,
-      workareaSchemaRef: null, mcpEndpointRef: null, mcpProtocolProfile: null,
-      principalBinding: 'cdeadmin-ai-tools', credentialRef: null,
-      policyRef: 'tool-policy', resourceScopeRefs: [], state: 'unconfigured',
-      capabilitySnapshotRef: null};
-    await expect(host.commands.execute('ai.connector.create', {
-      projectId: 'project-one', profile}, {aiInterface: runtime, currentUser}))
-      .resolves.toMatchObject({runtime: {state: 'unconfigured'}});
-    const ready = await host.commands.execute('ai.connector.enable', {
-      connectorId: 'cdeadmin-tools'}, {aiInterface: runtime, currentUser});
-    expect(ready).toMatchObject({state: 'ready', identity: {
-      principalId: 'cdeadmin-ai-tools', borrowedInteractiveSession: false},
-    capabilities: {commandExecutionAuthority: 'CommandRegistry'}});
-    expect(ready.identity.sessionId).not.toBe('human-session');
+    const currentUser = {id: 'connector-admin', permissions: ['ai.manage_connectors', 'ai.delegate_read']};
+    await expect(host.commands.execute('ai.connector.enable', {connectorId: 'cdeadmin-tools'},
+      {aiInterface: runtime, currentUser})).rejects.toThrow('decided by the host');
+    await expect(runtime.invokeMCP({connectorId: 'm', toolId: 't', arguments: {}, approvalEvidence: null},
+      {currentUser})).rejects.toThrow('host has no MCP adapter');
   });
 
   it('opens a session on a conversation the host keeps and continues it by the host conversation id', async () => {

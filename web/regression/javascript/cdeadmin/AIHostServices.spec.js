@@ -55,29 +55,25 @@ describe('AIHostClient requests', () => {
 
 describe('AIHostConnectorService', () => {
   const make = () => {
-    const local = {list: jest.fn(() => [view('mcp-1', 'mcp_generic', 'ready')]), get: jest.fn((id) => view(id, 'mcp_generic')),
-      create: jest.fn(async (profile) => view(profile.connectorId, 'mcp_generic')), enable: jest.fn(async () => 'local-enabled'),
-      update: jest.fn(async () => 'local-updated'), test: jest.fn(), disable: jest.fn(), revoke: jest.fn(),
-      refreshCapabilities: jest.fn(), health: jest.fn(), prepare: jest.fn(async () => 'prepared'), execute: jest.fn(),
-      cancel: jest.fn(), close: jest.fn(), adapters: {has: () => true}};
-    const host = {syncConnectors: jest.fn(async () => ({connectors: [view('db-1'), view('mcp-2', 'mcp_generic')],
-      classes: ['database_provider']})),
+    const host = {syncConnectors: jest.fn(async () => ({connectors: [view('db-1'), view('mcp-2', 'mcp_generic', 'unconfigured')],
+      classes: ['cdeadmin_capability', 'database_provider']})),
     connectorAction: jest.fn(async (action, project, id) => ({...view(id, 'database_provider', action === 'enable' ? 'ready' : 'disabled'),
       ...(action === 'test' ? {testResult: {state: 'ready'}} : {})}))};
-    return {service: new AIHostConnectorService({host, local}), host, local};
+    return {service: new AIHostConnectorService({host}), host};
   };
 
-  it('shows only database connectors from the host and keeps the others in the page service', async () => {
+  it('shows every connector the host knows and the classes the host has an adapter for', async () => {
     const {service, host} = make();
     const listed = await service.sync('analytics');
     expect(host.syncConnectors).toHaveBeenCalledWith('analytics');
-    expect(listed.map((item) => item.profile.connectorId)).toEqual(['db-1', 'mcp-1']);
-    expect(service.get('db-1').profile.connectorClass).toBe('database_provider');
-    expect(service.get('mcp-1').profile.connectorClass).toBe('mcp_generic');
+    expect(listed.map((item) => item.profile.connectorId)).toEqual(['db-1', 'mcp-2']);
+    expect(service.get('mcp-2').state).toBe('unconfigured');
+    expect(service.adapters.list()).toEqual([{connectorClass: 'cdeadmin_capability'}, {connectorClass: 'database_provider'}]);
+    expect(() => service.get('nope')).toThrow('not known to the host');
   });
 
-  it('sends lifecycle requests for a hosted connector by id and takes the host state', async () => {
-    const {service, host, local} = make();
+  it('sends lifecycle requests by id and takes the host state', async () => {
+    const {service, host} = make();
     await service.sync('analytics');
     expect((await service.enable('db-1')).state).toBe('ready');
     expect(host.connectorAction).toHaveBeenCalledWith('enable', 'analytics', 'db-1');
@@ -87,30 +83,25 @@ describe('AIHostConnectorService', () => {
     await service.revoke('db-1'); await service.refreshCapabilities('db-1'); await service.health('db-1');
     expect(host.connectorAction.mock.calls.map((call) => call[0])).toEqual(
       ['enable', 'disable', 'test', 'revoke', 'refresh', 'health']);
-    expect(await service.enable('mcp-1')).toBe('local-enabled');
-    expect(local.enable).toHaveBeenCalledTimes(1);
-    expect(await service.prepare('mcp-1', {})).toBe('prepared');                  // tool operations stay in the page
+    await expect(Promise.resolve().then(() => service.enable('never-synced'))).rejects.toThrow('not known to the host');
+    expect(service.prepare).toBeUndefined();                       // the page prepares and executes nothing on a connector
   });
 
-  it('creates and updates a database connector by letting the host read the stored profile', async () => {
-    const {service, host, local} = make();
+  it('creates and updates a connector by letting the host read the stored profile', async () => {
+    const {service, host} = make();
     const created = await service.create({connectorId: 'db-1', connectorClass: 'database_provider'}, {projectId: 'analytics'});
     expect(created.profile.connectorId).toBe('db-1'); expect(host.syncConnectors).toHaveBeenCalledWith('analytics');
     await service.update('db-1', {connectorId: 'db-1', connectorClass: 'database_provider'}, {projectId: 'analytics'});
     expect(host.connectorAction).toHaveBeenCalledWith('update', 'analytics', 'db-1');
-    await service.create({connectorId: 'mcp-9', connectorClass: 'mcp_generic'}, {projectId: 'analytics'});
-    expect(local.create).toHaveBeenCalled();
-    service.disable('never-synced'); expect(local.disable).toHaveBeenCalledWith('never-synced');   // not hosted: the page service
   });
 
-  it('learns of a project once and refuses a hosted request for an unknown connector', async () => {
+  it('learns of a project once and refuses a request for an unknown connector', async () => {
     const {service, host} = make();
     service.noteProject('analytics'); service.noteProject('analytics'); service.noteProject(null);
     await flush();
     expect(host.syncConnectors).toHaveBeenCalledTimes(1);
     expect(() => service._project('nope')).toThrow('not known to the host');
     expect(() => new AIHostConnectorService({})).toThrow(TypeError);
-    expect(() => new AIHostConnectorService({host})).toThrow(TypeError);
   });
 
   it('allows a failed sync to be tried again', async () => {

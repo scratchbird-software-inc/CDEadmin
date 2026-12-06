@@ -13,9 +13,6 @@ import {
   AI_PERMISSION_CATALOG,
 } from '../../specifications/ai_discovery_zero_grey';
 import {AIAssetAuthority} from './AIAssetAuthority';
-import {
-  AIConnectorAdapterRegistry, AIConnectorService,
-} from './AIConnectorRegistry';
 import {AIAuditService} from './AIAuditService';
 import {AIEmergencyControlService} from './AIEmergencyControlService';
 import {hostRequired} from './AIHostRequired';
@@ -162,47 +159,6 @@ function permissionDefinitions() {
     description}));
 }
 
-function resultEnvelope(value) {
-  if(value && ['success', 'partial', 'refused', 'failed',
-    'approval_required'].includes(value.status)) return value;
-  return {status: 'success', result: value ?? null, diagnostics: [],
-    resourceRefs: [], assetRefs: [], taskRefs: [], nextAllowedActions: [],
-    auditRef: null};
-}
-
-function builtInCapabilityAdapter(commands) {
-  let profile; let closed = false; let sequence = 0;
-  const catalog = () => commands.list().filter((command) =>
-    command.aiExposure !== 'hidden').map((command) => ({id: command.id,
-    riskClass: command.aiRiskClass, exposure: command.aiExposure,
-    moduleId: command.aiModuleId, argumentSchema: command.aiArgumentSchema,
-    resultSchema: command.aiResultSchema}));
-  return {describe: async () => ({connectorClass: 'cdeadmin_capability',
-    implementation: 'ScratchRobin CommandRegistry', version: '1.0.0'}),
-  validateConfiguration: async (input) => { profile = input; return {valid: true,
-    errors: []}; },
-  authenticateOrResolveIdentity: async ({connectorOwner}) => ({principalId:
-    profile.principalBinding, sessionId: `${connectorOwner}:capability`,
-  borrowedInteractiveSession: false}),
-  discoverCapabilities: async () => ({snapshotRef: 'cdeadmin-command-catalog:v1',
-    toolCatalog: true, commandExecutionAuthority: 'CommandRegistry',
-    commandCount: catalog().length}),
-  test: async () => ({success: !closed, category: closed ? 'transport' : 'ok',
-    message: closed ? 'Connector is closed.' : 'CommandRegistry is available.'}),
-  prepare: async (operation) => ({preparedId: `capability-${++sequence}`,
-    sideEffects: false, operationKind: 'metadata_read', connectorSnapshot: {},
-    canonicalResourceRefs: [], accessSurfaceRefs: [], normalizedArguments: operation,
-    nativeCompiledArtifact: null, riskClass: 'R0', estimatedEffects: [], budgets: {},
-    validation: [{passed: true}], expiresAt: new Date(Date.now() + 30000).toISOString(),
-    catalog: catalog()}),
-  execute: async (prepared) => resultEnvelope({catalog: prepared.catalog}),
-  cancel: async () => false,
-  health: async () => ({dimensions: {transport: 'ready', authentication: 'ready',
-    authorization: 'ready', capability_discovery: 'ready',
-    version_compatibility: 'ready', task_execution: 'ready'}}),
-  close: async () => { closed = true; }};
-}
-
 function createRuntime({resolved, commands, options}) {
   const audit = new AIAuditService();
   const host = options.hostAuthority ? (options.hostClient ?? new AIHostClient(options.api)) : null;
@@ -212,21 +168,6 @@ function createRuntime({resolved, commands, options}) {
   if(host) emergency.refresh().catch(() => null);
   const assets = new AIAssetAuthority({projectAssets:
     resolved[PROJECT_ASSET_SERVICE_ID]});
-  const adapters = options.connectorAdapters ?? new AIConnectorAdapterRegistry();
-  if(!adapters.has('cdeadmin_capability')) adapters.register({
-    connectorClass: 'cdeadmin_capability', version: '1.0.0',
-    factory: () => builtInCapabilityAdapter(commands),
-  });
-  const credentials = resolved[PLATFORM_SERVICE_IDS.CREDENTIALS];
-  const credentialResolver = options.credentialResolver ?? (async (reference,
-    authorization) => {
-    const match = /^cde-secret:\/\/([^/]+)\/(.+)$/.exec(String(reference));
-    if(!match) throw new Error('AI connectors require a CredentialRef canonical reference.');
-    return credentials.resolve({schema: 'cdeadmin.credential-ref.v1',
-      scheme: decodeURIComponent(match[1]), id: decodeURIComponent(match[2]),
-      canonical: reference}, authorization);
-  });
-  const connectors = new AIConnectorService({adapters, credentialResolver});
   // The host decides and runs plans, approvals, runs, direct queries and result handles (the application turns this
   // on): this page saves a plan as a project asset, asks the host to validate, approve, reject and run it, and shows
   // the answer. Without the host those requests are refused.
@@ -245,7 +186,7 @@ function createRuntime({resolved, commands, options}) {
       diagnostics: [{message: 'No governed background model authority is configured.'}]})),
     emergency, audit});
   const runtime = new AIInterfaceRuntimeService({assets, connectors: host ?
-    new AIHostConnectorService({host, local: connectors}) : connectors, plans, planExecution, queries, audit, emergency, backgroundRuns,
+    new AIHostConnectorService({host}) : hostRequired('A connector', {list: () => [], adapters: {list: () => []}, noteProject: () => undefined}), plans, planExecution, queries, audit, emergency, backgroundRuns,
     tasks: resolved[PLATFORM_SERVICE_IDS.TASKS], toolCatalog,
     modelTester: options.modelTester ?? (host ? hostModelTester(host) : null),
     sessionResponder: options.sessionResponder ?? (host ? hostSessionResponder(host) : null),
@@ -259,7 +200,6 @@ function createRuntime({resolved, commands, options}) {
   const disposeRuntime = runtime.dispose.bind(runtime);
   runtime.dispose = async () => {
     backgroundRuns.dispose(); planExecution.dispose?.(); disposeRuntime();
-    await connectors.close();
   };
   return runtime;
 }
@@ -357,7 +297,7 @@ export function registerAIInterfaceModule({modules, services, api,
     factory: () => new ProjectAssetClient(api)}));
   if(!services.has(AI_INTERFACE_RUNTIME_SERVICE_ID)) removers.push(services.register({
     id: AI_INTERFACE_RUNTIME_SERVICE_ID, version: '1.0.0', dependencies: [
-      PLATFORM_SERVICE_IDS.TASKS, PLATFORM_SERVICE_IDS.CREDENTIALS,
+      PLATFORM_SERVICE_IDS.TASKS,
       PROJECT_ASSET_SERVICE_ID], factory: ({services: resolved}) => createRuntime({
       resolved, commands: modules.commands, options: {...options, api: options.api ?? api}})}));
   const removeModule = modules.register(aiInterfaceModuleDefinition(services));
