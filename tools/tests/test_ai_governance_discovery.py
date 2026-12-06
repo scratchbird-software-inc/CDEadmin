@@ -156,3 +156,11 @@ def test_the_discovery_tools_are_loop_commands_with_specifications_and_bounds():
             validate_arguments(TOOL_SPECS['ai.discovery.search']['inputSchema'], bad)
     with pytest.raises(GovernanceError):
         validate_arguments(TOOL_SPECS['ai.discovery.describe']['inputSchema'], {'connectorId': 'c'})
+
+
+def test_every_catalogue_statement_names_its_five_columns_so_a_keyed_row_cannot_collapse():
+    import re
+    for family, sql in discovery.CATALOG_SQL.items():
+        head = sql[sql.index('SELECT') + 6: sql.index(' FROM ')]
+        aliases = re.findall(r'\bAS\s+(\w+)', head)
+        assert aliases == ['schema_name', 'table_name', 'table_kind', 'column_name', 'data_type'], family

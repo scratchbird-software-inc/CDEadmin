@@ -27,22 +27,27 @@ MAX_COLUMNS = 200            # columns kept per table
 MAX_HITS = 20
 MAX_SHOWN_COLUMNS = 30       # columns listed in a search hit (a describe lists them all)
 
-#: One read-only statement per dialect. Each returns rows of (schema, table, kind, column, type).
+#: One read-only statement per dialect. Each returns rows of (schema, table, kind, column, type), and **every column has its own
+#: alias**: a slice keys a row by column name, so two columns that share a name (``m.name`` and ``p.name``) would collapse.
 CATALOG_SQL: dict[str, str] = {
-    'postgresql': ("SELECT c.table_schema, c.table_name, t.table_type, c.column_name, c.data_type "
+    'postgresql': ("SELECT c.table_schema AS schema_name, c.table_name AS table_name, t.table_type AS table_kind, "
+                   "c.column_name AS column_name, c.data_type AS data_type "
                    "FROM information_schema.columns c JOIN information_schema.tables t "
                    "ON t.table_schema = c.table_schema AND t.table_name = c.table_name "
                    "WHERE c.table_schema NOT IN ('pg_catalog', 'information_schema') "
                    "ORDER BY c.table_schema, c.table_name, c.ordinal_position"),
-    'mysql': ("SELECT c.table_schema, c.table_name, t.table_type, c.column_name, c.data_type "
+    'mysql': ("SELECT c.table_schema AS schema_name, c.table_name AS table_name, t.table_type AS table_kind, "
+              "c.column_name AS column_name, c.data_type AS data_type "
               "FROM information_schema.columns c JOIN information_schema.tables t "
               "ON t.table_schema = c.table_schema AND t.table_name = c.table_name "
               "WHERE c.table_schema NOT IN ('mysql', 'sys', 'information_schema', 'performance_schema') "
               "ORDER BY c.table_schema, c.table_name, c.ordinal_position"),
-    'sqlite': ("SELECT 'main', m.name, m.type, p.name, p.type FROM sqlite_master m, pragma_table_info(m.name) p "
+    'sqlite': ("SELECT 'main' AS schema_name, m.name AS table_name, m.type AS table_kind, p.name AS column_name, "
+               "p.type AS data_type FROM sqlite_master m, pragma_table_info(m.name) p "
                "WHERE m.type IN ('table', 'view') AND m.name NOT LIKE 'sqlite_%' ORDER BY m.name, p.cid"),
-    'firebird': ("SELECT '', TRIM(rf.RDB$RELATION_NAME), CASE WHEN r.RDB$VIEW_BLR IS NULL THEN 'table' ELSE 'view' END, "
-                 "TRIM(rf.RDB$FIELD_NAME), TRIM(rf.RDB$FIELD_SOURCE) FROM RDB$RELATION_FIELDS rf "
+    'firebird': ("SELECT '' AS schema_name, TRIM(rf.RDB$RELATION_NAME) AS table_name, "
+                 "CASE WHEN r.RDB$VIEW_BLR IS NULL THEN 'table' ELSE 'view' END AS table_kind, "
+                 "TRIM(rf.RDB$FIELD_NAME) AS column_name, TRIM(rf.RDB$FIELD_SOURCE) AS data_type FROM RDB$RELATION_FIELDS rf "
                  "JOIN RDB$RELATIONS r ON r.RDB$RELATION_NAME = rf.RDB$RELATION_NAME "
                  "WHERE COALESCE(r.RDB$SYSTEM_FLAG, 0) = 0 ORDER BY rf.RDB$RELATION_NAME, rf.RDB$FIELD_POSITION"),
 }
