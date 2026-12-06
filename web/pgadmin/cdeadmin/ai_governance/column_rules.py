@@ -9,6 +9,9 @@
 #   * a rule names a connector (or ``*`` for every connector) and a column name pattern (``*`` and ``?``, case
 #     insensitive) and says whether the column is sensitive;
 #   * a column is sensitive when any rule that matches it says so; a column no rule matches is not sensitive;
+#   * a nested field of a document result is sensitive when its dotted path (``address.street``; a list adds no step)
+#     matches a rule, or when its own name does: a rule for ``ssn`` therefore also covers ``customer.ssn`` at any depth.
+#     To cover one path only, write the path (``customer.ssn``) and a pattern for the name is not needed;
 #   * a connector with NO matching rule at all is unclassified: the host cannot tell, so the policy's handling
 #     other than ``allowed`` and ``aggregated_only`` still refuses rows, as before. A rule that says
 #     ``{"column": "*", "sensitive": false}`` declares a connector clear.
@@ -56,6 +59,15 @@ class ColumnRules:
                 current[key] = {'connectorId': payload['connectorId'], 'column': payload['column'],
                                 'sensitive': payload['sensitive']}
         return sorted(current.values(), key=lambda rule: (rule['connectorId'], rule['column'].lower()))
+
+    def matcher(self, project: str, connector_id: str):
+        """A function that says whether one field name or dotted path is sensitive, or ``None`` when no rule applies to the
+        connector at all. The same rules classify top-level columns and nested fields (see ``classify``)."""
+        rules = [rule for rule in self.rules(project) if rule['connectorId'] in ('*', str(connector_id))]
+        if not rules:
+            return None
+        patterns = [rule['column'].lower() for rule in rules if rule['sensitive']]
+        return lambda name: any(fnmatch.fnmatchcase(str(name).lower(), pattern) for pattern in patterns)
 
     def classify(self, project: str, connector_id: str, columns) -> dict[str, Any] | None:
         """The columns of a result that are sensitive, or ``None`` when no rule applies to the connector at all."""

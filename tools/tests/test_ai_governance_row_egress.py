@@ -208,3 +208,48 @@ def test_rules_are_a_fold_of_events_and_a_removed_rule_is_gone():
     for bad in ({'action': 'x'}, {'action': 'set', 'sensitive': 'yes'}, {'action': 'set', 'column': ''}):
         with pytest.raises(GovernanceError):
             book.change('proj', 1, **{'connector_id': 'c', 'column': 'a', **bad})
+
+
+DOCUMENT = [{'id': 1, 'profile': {'ssn': '123-45-6789', 'name': 'Ann', 'address': {'street': '1 Main', 'city': 'Oslo'}},
+             'orders': [{'sku': 'A', 'card': {'number': '4111'}}, {'sku': 'B', 'card': {'number': '4222'}}]}]
+
+
+def documents(handling, *rules):
+    handles, events = ResultHandles(), RuleEvents()
+    book = ColumnRules(events)
+    for connector, column, sensitive in rules:
+        book.change('proj', 1, action='set', connector_id=connector, column=column, sensitive=sensitive)
+    egress = RowEgress(handles=handles, events=events, user_id=7, project='proj', model=MODEL,
+                       data_policy={**POLICY, 'sensitiveColumnHandling': handling}, judged={}, data_egress=data_egress,
+                       column_rules=book)
+    handle = make_handle(handles, result_type='document', value=DOCUMENT, classification='CONFIDENTIAL',
+                         schema_summary={'columns': [{'name': n} for n in ('id', 'profile', 'orders')], 'rowCount': 1})
+    egress.note({'resultHandle': handle})
+    return egress, handle['handleId']
+
+
+def test_a_rule_for_a_name_covers_that_name_at_any_depth_in_a_document():
+    egress, handle = documents('masked', ('c', 'ssn', True), ('c', 'number', True))
+    row = egress.read('ai.result.slice', {'handleId': handle})['values'][0]
+    assert row['profile']['ssn'] == '[masked]' and row['profile']['name'] == 'Ann'
+    assert row['profile']['address'] == {'street': '1 Main', 'city': 'Oslo'}
+    assert [order['card']['number'] for order in row['orders']] == ['[masked]', '[masked]']      # through a list
+    assert [order['sku'] for order in row['orders']] == ['A', 'B'] and '4111' not in str(row) and '123-45' not in str(row)
+
+
+def test_a_dotted_path_rule_covers_that_path_only_and_a_pattern_can_span_a_branch():
+    egress, handle = documents('excluded', ('c', 'profile.address.street', True))
+    row = egress.read('ai.result.slice', {'handleId': handle})
+    assert row['values'][0]['profile']['address'] == {'city': 'Oslo'} and row['sensitivePaths'] == ['profile.address.street']
+    assert row['values'][0]['profile']['ssn'] == '123-45-6789'                 # another field of the same branch is clear
+    egress, handle = documents('masked', ('c', 'profile.address*', True))
+    row = egress.read('ai.result.slice', {'handleId': handle})['values'][0]
+    assert row['profile']['address'] == '[masked]'                             # the whole branch, by one rule
+
+
+def test_tokenized_nested_values_are_keyed_tokens_and_a_clear_connector_shows_the_document_whole():
+    egress, handle = documents('tokenized', ('c', 'ssn', True))
+    row = egress.read('ai.result.slice', {'handleId': handle})['values'][0]
+    assert row['profile']['ssn'].startswith('tok_') and '123-45' not in str(row)
+    egress, handle = documents('masked', ('c', '*', False))
+    assert egress.read('ai.result.slice', {'handleId': handle})['values'][0] == DOCUMENT[0]

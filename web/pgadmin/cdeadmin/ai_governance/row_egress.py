@@ -47,6 +47,7 @@ class RowEgress:
         self._handles, self._events, self._user = handles, events, user_id
         self._project, self._model, self._policy, self._judged, self._egress = project, model, data_policy, judged, data_egress
         self._rules, self._key, self._known = column_rules, os.urandom(16), set()
+        self._match: Callable[[str], bool] | None = None      # the rules as a test of one field name or path
         self._made: set[str] = set()
         self.rows = 0
         self.characters = 0
@@ -79,6 +80,7 @@ class RowEgress:
         if found is None:
             return None
         self._known = {str(n) for n in names if n is not None}
+        self._match = self._rules.matcher(self._project, descriptor['connectorId'])
         return set(found['sensitive'])
 
     def _token(self, value: Any) -> str:
@@ -88,24 +90,55 @@ class RowEgress:
     def _shown(self, value: dict[str, Any], sensitive: set[str], handling: str) -> dict[str, Any]:
         """A slice with the sensitive columns dropped, masked or tokenized. Records that are not plain column maps cannot
         be treated column by column and are withheld whole when there is anything to hide."""
-        if not sensitive and not self._known:
+        if not sensitive and not self._known and self._match is None:
             return value
         # a key the result's own schema does not list cannot be classified, so it is treated as sensitive
         sensitive = set(sensitive) | {k for r in value['values'] if isinstance(r, dict) for k in r if str(k) not in self._known}
-        if not sensitive:
+        if not sensitive and self._match is None:
             return value
         rows = []
+        paths: set[str] = set()
         for record in value['values']:
             if not isinstance(record, dict):
                 rows.append(MASK if handling != 'excluded' else None)
                 continue
-            if handling == 'excluded':
-                rows.append({k: v for k, v in record.items() if k not in sensitive})
-            elif handling == 'masked':
-                rows.append({k: (MASK if k in sensitive and v is not None else v) for k, v in record.items()})
+            shown = {}
+            for key, item in record.items():
+                if key in sensitive:
+                    if handling != 'excluded':
+                        shown[key] = self._hide(item, handling)
+                else:
+                    shown[key] = self._nested(item, str(key), handling, paths)
+            rows.append(shown)
+        if not sensitive and not paths:
+            return value                                       # nothing the rules name is in these rows
+        return {**value, 'values': [r for r in rows if r is not None], 'handling': handling,
+                'sensitiveColumns': sorted(sensitive), **({'sensitivePaths': sorted(paths)[:50]} if paths else {})}
+
+    def _hide(self, value: Any, handling: str) -> Any:
+        if value is None:
+            return None
+        return MASK if handling == 'masked' else self._token(value)
+
+    def _nested(self, value: Any, path: str, handling: str, found: set[str]) -> Any:
+        """A document field with the nested fields the rules call sensitive dropped, masked or tokenized. A path is the
+        dotted names from the column down (a list adds no step); a field is sensitive if its path or its own name matches."""
+        if self._match is None:
+            return value
+        if isinstance(value, list):
+            return [self._nested(item, path, handling, found) for item in value]
+        if not isinstance(value, dict):
+            return value
+        shown = {}
+        for key, item in value.items():
+            here = '%s.%s' % (path, key)
+            if self._match(here) or self._match(str(key)):
+                found.add(here)
+                if handling != 'excluded':
+                    shown[key] = self._hide(item, handling)
             else:
-                rows.append({k: (self._token(v) if k in sensitive and v is not None else v) for k, v in record.items()})
-        return {**value, 'values': [r for r in rows if r is not None], 'handling': handling, 'sensitiveColumns': sorted(sensitive)}
+                shown[key] = self._nested(item, here, handling, found)
+        return shown
 
     def read(self, command_id: str, arguments: dict[str, Any]) -> dict[str, Any]:
         handle_id = str(arguments['handleId'])

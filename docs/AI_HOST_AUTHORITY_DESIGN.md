@@ -297,6 +297,13 @@ Host unit tests for every rule above (stale revision, approver not the user, app
 * **Page.** The screen lists the connectors the host has indexed (connector, dialect, tables, truncated), read from `GET /cdeadmin/ai/discovery` before it is shown; the form's Refresh Index sends `POST /cdeadmin/ai/discovery/refresh` through the runtime, which checks `ai.admin`, and the page keeps only the list the host answered. Without the host it says so.
 * **Tests:** Jest AI and Discovery (23 suites, 554 tests), ESLint clean on the AI code, and the host's authorization, tools and Discovery tests. Not checked in a browser.
 
+**Step 5, fifteenth slice: column rules reach nested fields of document results (6 December 2026).**
+
+* **Rule.** Until now only top-level columns were classified, so a sensitive field inside a document column (`profile.ssn`) was shown. A nested field is now sensitive when its **dotted path** (`profile.address.street`; a list adds no step) matches a rule, **or when its own name matches**: a rule for `ssn` covers `ssn` at any depth, and a path rule (`profile.address*`) covers one branch. Patterns are the same (`*`, `?`, case-insensitive); `*` also matches across dots. A rule that says a name is not sensitive does not undo a match by another rule, as before.
+* **Handling.** As for top-level columns: `excluded` drops the field, `masked` replaces its value with `[masked]` (the whole branch if the rule names the branch), `tokenized` with the question's keyed token. A slice reports the paths it hid as `sensitivePaths` (at most 50). A connector with no rule is still unclassified and shows nothing under these handlings; a connector declared clear (`*` not sensitive) shows documents whole.
+* **Not covered.** Statistics read top-level columns only, so nested paths are not summarised. A document stored as JSON text inside a string column is a string to the host and is not parsed; the column itself can be ruled sensitive. The nested names of a result are not listed in its schema, so an unlisted nested field is not treated as sensitive (an unlisted top-level key still is).
+* **Tests:** `test_ai_governance_row_egress.py` (19): name at any depth and through lists, path and branch rules, tokenized values, a clear connector. Host only; no specification change.
+
 **Step 4 (model call, connectors, execution, the remaining authorities)** is designed in `docs/AI_HOST_MODEL_AND_CONNECTORS_DESIGN.md`; its open questions were answered on 4 December 2026 (section 4 of that note) and code can start at 4a.
 
 ## 6. What this design does not do
