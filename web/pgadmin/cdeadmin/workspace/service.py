@@ -3667,7 +3667,10 @@ class ProviderWorkspaceService:
                     from pgadmin.cdeadmin.bi_jobs.routes import store_for_app as bi_local_store
                     store = bi_local_store(current_app)
                     engine_obj = CacheEngine(store, rr.QueryReader(run, engine, values=request.get('values')))
+                    started = time.monotonic()
                     result = engine_obj.refresh(str(request.get('job_id') or ''), ds, trigger=str(request.get('trigger') or 'manual'))
+                    from . import activity_hooks
+                    activity_hooks.job_refresh(server, request.get('job_id'), result, int((time.monotonic() - started) * 1000))
                     return dict(result, engine=engine)
         except BIJobError as exc:
             raise ProviderWorkspaceError(str(exc)) from None
@@ -4363,6 +4366,8 @@ class ProviderWorkspaceService:
         self.operation_bus.record_provider_audit(
             context.endpoint_id, self._operation_principal(server), operation
         )
+        from . import activity_hooks
+        activity_hooks.operation_audit(server, operation)
 
     def _operation_principal(self, server):
         return f'user:{self._principal_id(server)}'
@@ -5097,6 +5102,19 @@ class ProviderWorkspaceService:
             raise ProviderWorkspaceError(str(error)) from None
 
     def _record_query_request(self, server, target, dialect, source, sensitive, kind, execute):
+        """Hand a statement to the workspace, record it in the SQL history when that is on, and note in the user's activity journal that
+        a statement was requested (its category, never its text; an accepted request has no outcome yet)."""
+        from . import activity_hooks
+        started = time.monotonic()
+        try:
+            result = self._record_history_request(server, target, dialect, source, sensitive, kind, execute)
+        except Exception:
+            activity_hooks.query_request(server, target, source, 'failed', duration_ms=int((time.monotonic() - started) * 1000))
+            raise
+        activity_hooks.query_request(server, target, source, 'unknown', duration_ms=int((time.monotonic() - started) * 1000))
+        return result
+
+    def _record_history_request(self, server, target, dialect, source, sensitive, kind, execute):
         factory = getattr(self, 'query_history_factory', None)
         admitted = getattr(getattr(server, 'endpoint_profile', None), 'profile_id', None) in {
             None, 'postgresql-native', 'firebird-native', 'firebird-embedded', 'mysql-native', 'mariadb-native', 'duckdb-native', 'sqlite-native'}

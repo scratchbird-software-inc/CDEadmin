@@ -318,7 +318,7 @@ Caveats: greps match string literals; URLs assembled from variables can be misse
 
 | # | Item | Why it is contained |
 | --- | --- | --- |
-| 5 | Activity journal producers (PM-D12): SQL editor, native operation receipts, connection state, Analytics and ETL runs, report sends | the journal is built (`design_store/activity_journal.py`); the specification calls each a small call |
+| 5 | **Partly done (6 December 2026):** activity journal producers (PM-D12): the native workspace's statement requests, reviewed operations and cached datasource refreshes now write (`workspace/activity_hooks.py`); a statement's real outcome and duration, ETL and CDC runs, report sends, attachment events, purge and retention are still open | the journal is built; the hooks are best effort and write only the user's own entries |
 | 6 | Locale catalogues: user dashboard strings (English only) and the new Analytics delivery strings (AN-DLV-08 to 12, AN-DASH-10) | mechanical, 15 locales, no decisions |
 | 7 | Dashboard per-tile permissions (none declared today) | the tile contract exists |
 | 8 | Screens for routes with no caller: result allowances (`/cdeadmin/api/results/*`), dashboard-server publication (`/cdeadmin/api/bi-server/*`) | routes and services built; screens missing |

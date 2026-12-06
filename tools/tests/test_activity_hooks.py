@@ -1,0 +1,109 @@
+"""The activity journal producers in the workspace service (PM-D12; docs/PROJECT_MANAGER.md 8.2a).
+
+Runs against a real embedded Firebird journal file, like the journal's own tests.
+"""
+import sys
+from pathlib import Path
+from types import SimpleNamespace
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[2]
+WEB = ROOT / 'web'
+if str(WEB) not in sys.path:
+    sys.path.insert(0, str(WEB))
+
+from pgadmin.cdeadmin.design_store import ActivityJournal  # noqa: E402
+from pgadmin.cdeadmin.workspace import activity_hooks  # noqa: E402
+
+
+@pytest.fixture()
+def journal(tmp_path, monkeypatch):
+    found = ActivityJournal(db_path=tmp_path / 'activity_journal.fdb')
+    monkeypatch.setattr(activity_hooks, '_journal', lambda: found)
+    activity_hooks._seen.clear()
+    return found
+
+
+def server(user_id=7, profile='postgresql-native', identifier=3):
+    return SimpleNamespace(user_id=user_id, id=identifier, endpoint_profile=SimpleNamespace(profile_id=profile))
+
+
+def test_the_category_of_a_statement_is_a_word_from_a_fixed_list_and_never_the_text():
+    for source, word in (('select 1', 'SELECT'), ('  /* note */ Insert into t values (1)', 'INSERT'),
+                         ('-- first\nDELETE FROM t', 'DELETE'), ('WITH a AS (select 1) select * from a', 'WITH')):
+        assert activity_hooks.statement_category(source) == word
+    for source in ('frobnicate the table', '', '   ', None, 42):
+        assert activity_hooks.statement_category(source) is None
+    assert activity_hooks.engine_of(server(profile='firebird-embedded')) == 'firebird'
+    assert activity_hooks.engine_of(SimpleNamespace()) is None
+
+
+def test_an_accepted_request_is_unknown_and_a_refused_one_failed_and_the_text_is_never_kept(journal):
+    secret = "select * from accounts where card = '4111111111111111'"
+    activity_hooks.query_request(server(), 'sales', secret, 'unknown', duration_ms=12)
+    activity_hooks.query_request(server(), 'sales', 'drop table x', 'failed')
+    first, second = journal.entries(7, newest_first=False)
+    assert (first['kind'], first['outcome'], first['engine'], first['target'], first['duration_ms']) == (
+        'query.run', 'unknown', 'postgresql', 'sales', 12)
+    assert first['attrs'] == {'statement_kind': 'SELECT'} and second['outcome'] == 'failed'
+    assert '4111' not in str(journal.entries(7)) and 'accounts' not in str(journal.entries(7))
+    assert journal.entries(8) == []                                     # only the owner's own journal
+
+
+def test_a_server_without_a_user_or_a_journal_that_fails_writes_nothing_and_raises_nothing(journal, monkeypatch):
+    activity_hooks.query_request(SimpleNamespace(user_id=None), 't', 'select 1', 'unknown')
+    activity_hooks.query_request(SimpleNamespace(user_id=True), 't', 'select 1', 'unknown')
+    assert journal.entries(1) == []
+    monkeypatch.setattr(activity_hooks, '_journal', lambda: (_ for _ in ()).throw(RuntimeError('store is down')))
+    activity_hooks.query_request(server(), 't', 'select 1', 'unknown')
+    activity_hooks.operation_audit(server(), {'stage': 'closed', 'operation_id': 'op-x'})
+    activity_hooks.job_refresh(server(), 'j', {'outcome': 'ok'}, 1)
+
+
+def test_an_operation_is_recorded_once_when_a_stage_ends_it_with_the_outcome_the_provider_gave(journal):
+    record = {'operation_id': 'op-1', 'operation_kind': 'database.create', 'resource_kind': 'database', 'engine_id': 'mysql',
+              'target_resource_id': 'sales', 'stage': 'provider_active', 'provider_result': None}
+    activity_hooks.operation_audit(server(), record)                                   # still running: nothing
+    assert journal.entries(7) == []
+    done = {**record, 'stage': 'provider_disposition_recorded', 'provider_result': {'accepted': True}}
+    activity_hooks.operation_audit(server(), done)
+    activity_hooks.operation_audit(server(), done)                                     # the same record again: not twice
+    entries = journal.entries(7)
+    assert len(entries) == 1 and entries[0]['kind'] == 'operation.applied' and entries[0]['outcome'] == 'ok'
+    assert entries[0]['reference'] == 'op-1' and entries[0]['engine'] == 'mysql'
+    activity_hooks.operation_audit(server(), {**record, 'operation_id': 'op-2', 'stage': 'closed',
+                                              'provider_result': {'accepted': False}})
+    activity_hooks.operation_audit(server(), {**record, 'operation_id': 'op-3', 'stage': 'unknown_outcome',
+                                              'unknown_outcome': True})
+    activity_hooks.operation_audit(server(), {**record, 'operation_id': 'op-4', 'stage': 'closed'})   # no answer: not ok
+    outcomes = {e['reference']: e['outcome'] for e in journal.entries(7)}
+    assert outcomes == {'op-1': 'ok', 'op-2': 'failed', 'op-3': 'unknown', 'op-4': 'unknown'}
+
+
+def test_a_refresh_of_a_cached_datasource_is_a_job_run_and_only_a_finished_one(journal):
+    activity_hooks.job_refresh(server(), 'job-9', {'outcome': 'ok'}, 340)
+    activity_hooks.job_refresh(server(), 'job-9', {'outcome': 'failed'}, 90)
+    activity_hooks.job_refresh(server(), 'job-9', {'outcome': 'something-else'}, 1)
+    activity_hooks.job_refresh(server(), 'job-9', None, 1)
+    entries = journal.entries(7, newest_first=False)
+    assert [(e['kind'], e['subject_id'], e['outcome']) for e in entries] == [
+        ('job.refresh', 'job-9', 'ok'), ('job.refresh', 'job-9', 'failed')]
+
+
+def test_the_request_path_notes_every_statement_the_workspace_is_asked_to_run(journal):
+    from pgadmin.cdeadmin.workspace.service import ProviderWorkspaceService
+    calls = []
+
+    class Fake:
+        _record_history_request = lambda self, server, target, dialect, source, sensitive, kind, execute: execute()  # noqa: E731
+    method = ProviderWorkspaceService._record_query_request
+    assert method(Fake(), server(), 'sales', 1, 'update t set a = 1', False, 'statement', lambda: calls.append('ran') or {'state': 'accepted'}) == {'state': 'accepted'}
+
+    def boom():
+        raise RuntimeError('native request refused')
+    with pytest.raises(RuntimeError):
+        method(Fake(), server(), 'sales', 1, 'select 1', False, 'statement', boom)
+    entries = journal.entries(7, newest_first=False)
+    assert [(e['outcome'], e['attrs']['statement_kind']) for e in entries] == [('unknown', 'UPDATE'), ('failed', 'SELECT')]
+    assert calls == ['ran']

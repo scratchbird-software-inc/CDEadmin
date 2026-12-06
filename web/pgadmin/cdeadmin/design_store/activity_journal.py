@@ -247,6 +247,20 @@ def _attrs(attrs):
     return clean
 
 
+_SHARED: dict[str, 'ActivityJournal'] = {}
+_SHARED_LOCK = threading.Lock()
+
+
+def shared_journal() -> 'ActivityJournal':
+    """The one journal of this process for the default path (the producers write through it)."""
+    path = default_journal_path()
+    with _SHARED_LOCK:
+        found = _SHARED.get(path)
+        if found is None:
+            found = _SHARED[path] = ActivityJournal(db_path=path)
+        return found
+
+
 class ActivityJournal:
     """Record, read, keep and share a user's activity."""
 
