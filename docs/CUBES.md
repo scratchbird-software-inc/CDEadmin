@@ -3,7 +3,40 @@
 **Status: draft for owner review, 3 December 2026. Not yet approved.** Written from the planning session of that date. Nothing in this document is implemented by it.
 PostgreSQL Licence.
 
-*Documentation last reviewed: 3 December 2026, for Alpha 0.4 (in preparation, not yet released). This is a new specification, written that day.*
+*Documentation last reviewed: 6 December 2026 (status statements refreshed against the code; see the refresh section below), for Alpha 0.4 (in preparation, not yet released). Specification written 3 December 2026.*
+
+## Refresh, 6 December 2026
+
+Read against the code on 6 December 2026. Evidence key: code = file read; UI = reachable from `CubeDesignerSurface.jsx`; test = named test. Python tests `tools/tests/test_cube_designer.py` and `test_cube_ddn.py` were run: 10 passed. No Jest run. Owner decisions, requirement text and IDs are unchanged.
+
+Rows changed:
+
+* Section 4 "model layer knows semi-additive, translations, security roles": *verify* -> semi-additive and translations are exposed in the designer (UI: measure form `semiAdditiveDimension`, translation dialog `submitTranslation`; test: `test_semi_additive_measures_and_grain_warnings`, `test_perspectives_translations_and_interchange_exports`). Security roles: the designer sets only `visible_roles` on measures and perspectives; no editor for `security.roles` or `row_filters` was found (`semantic_models/models.py` lines 1100 to 1126 validate them; `test_role_security_fails_closed_without_a_matching_role` in `test_cdeadmin_semantic_models.py`).
+* Section 4 "Hierarchies, time intelligence, KPIs, parent-child, many-to-many, perspectives": *None* -> split by construct (see CB-MOD rows below).
+* Section 4 "SML and Ossie export": *None* -> Built, export only (code `design_store/cube_interchange.py` `export_cube_to_sml`, `export_cube_to_ossie`; route `/cube/export` in `routes.py`; UI `runInterchangeExport`; test `test_perspectives_translations_and_interchange_exports`). Import from other tools: still none (no Mondrian, dbt, Cube.js, ASSL, TMSL or XMLA code found by grep).
+* CB-MOD-06 Hierarchies: New -> Partial (level and parent-child hierarchies, ragged flag: `semantic_models/models.py` `HIERARCHY_KINDS`; UI `hierarchyKind` in the dimension form; spec test names "parent-child hierarchies"). Ragged and unbalanced options in the designer are unverified.
+* CB-MOD-07 Time intelligence: New -> Partial (model and compiler: `models.py` `_validate_time_intelligence`, fiscal start month, `compiler.py` `time_intelligence`; tests `test_time_intelligence_compiles_declared_range`, `test_fiscal_period_to_date_and_period_comparison_are_normalized`). The designer only sets `time_role: event-time` (`CubeDesignerSurface.jsx` line 930); no calendar or fiscal editor, and per-engine limits are unchecked.
+* CB-MOD-08 Calculated measures: Verify -> Partial (structured expression tree in model and compiler: `models.py` `_validate_expression`; test `test_calculated_measure_uses_structured_expression_tree`; DDN shows `Expression` in `cube_ddn.py` line 646). No expression editor in the designer (no `expression` handling in `CubeDesignerSurface.jsx`).
+* CB-MOD-10 Parent-child: New -> Built for model, compiler (recursive CTE, `compiler.py` `WITH RECURSIVE`), designer and DDN (test `test_parent_child_recursive_hierarchy_execution_and_ddn`). Per-engine recursion limits (section 9 cells) are not checked.
+* CB-MOD-11 Many-to-many: New -> Partial: the usage kind `many_to_many` validates (`models.py` `DIMENSION_USAGE_KINDS`). No bridge handling or allocation rule in `compiler.py`, nothing in the designer.
+* CB-MOD-12 Perspectives: New -> Built (UI: `submitPerspective`; `models.py` `CubePerspective`; test `test_perspectives_translations_and_interchange_exports`).
+* CB-MOD-13 Translations: Verify -> Built (UI: `submitTranslation`; same test).
+* CB-MOD-14 Semi-additive: Verify -> Built in the designer (see section 4); the explorer is not built and per-engine limits are not stated in the product (unverified).
+* CB-MOD-15 Security roles: Verify -> Partial (compile-time `filter_model_for_role` and test above; designer exposure limited to `visible_roles`).
+* CB-IMP-01 SML export and CB-IMP-02 Ossie export: no state column in that table; code and test exist (see above), including an itemised `loss_report` for Ossie.
+
+Checked, state left unchanged: CB-MOD-09 KPIs (New: no `kpi` match in `semantic_models/` or `design_store/cube*.py`); CB-MOD-01 to 05, 16 to 18 (Built; not re-read in detail); CB-USE-01 to 07 and CB-END (no explorer surface, cube datasource or endpoint code found); CB-IMP-03, 05, 06 (no code found); section 9 limits table (cells are live-check items, none run); section 2 item 3 gate "a cube cannot be accepted until its database changes have been reviewed": `accept_cube` in `cube_ddn.py` returns a `materialization_review_plan` and checks a permission and an optional Git review, but no gate on reviewed database changes was found (unverified, a possible gap against DP-D13).
+
+### Second pass, 6 December 2026
+
+Python test run: `tools/tests/test_cdeadmin_semantic_models.py` (30 passed). No Jest or browser run. No row state changed in this pass; the evidence below confirms the first pass.
+
+* CB-MOD-09 KPIs: stays **New**. `grep -i kpi` over `semantic_models/`, `design_store/cube_ddn.py`, `cube_extensions.py`, `cube_interchange.py` and `CubeDesignerSurface.jsx` finds nothing. The only hits are the BI chart kind `kpi` -> `chart.gauge@1` in `design_store/bi_ddn.py` line 102 (an Analytics display, not a cube construct) and the word "KPIs" in a description string of `test_cube_ddn.py`. No target, status band or trend exists for a cube.
+* Section 9 (per-engine limits): the table cells are live-check items and no live check was run, so no cell is changed. What the code declares, read from each provider's `semantic_sql_dialect` (`providers/<engine>/provider.py`): `supports_rollup` is True for PostgreSQL, MySQL (`rollup_style` `with_rollup`, no ORDER BY with rollup), MariaDB (same) and DuckDB (`function`), and False for Firebird and SQLite. Window operations are declared per engine (`window_operations`; Firebird also a `window_input_cast`), and PostgreSQL declares `time_intelligence` operations (`providers/postgresql/provider.py` line 1124); MySQL and MariaDB declare `time_operations`. Tests: `test_mariadb_rollup_uses_native_with_rollup_clause`, `test_firebird_window_types_are_provider_declared`, `test_provider_can_refuse_unadmitted_window_operation`, `test_sql_analytical_window_executes_and_preserves_cellset_output`. So "Rollup totals" is declared **not supported** for Firebird and SQLite in code while the table says `?`; the table is also silent that the limit is shown in the product (not checked: whether the designer shows these limits; `capabilities()` in `semantic_models/service.py` reports `time_intelligence` and `analytical_windows` per provider). Recursive members: the compiler emits `WITH RECURSIVE`; no per-engine flag was found.
+* Materialised aggregates row: `preview_cube_materialization_plan` takes `target_engine` (`cube_ddn.py`); the PostgreSQL and DuckDB materialised-view versus table split in the table was not re-read.
+* CB-USE-01 to 07: confirmed none. No cube explorer, cube datasource or display kind for a cube in `design_store`, `semantic_models` or the Analytics front end beyond the Models view's try-it and cellset grid (section 4 rows).
+* CB-END: confirmed none. No XMLA, REST cube endpoint, token or audit code for a cube query; `cube_extensions.py` `endpoint_id` refers to a provider connection, not a published endpoint.
+* Section 2 item 3 (accept gate), exact state, also recorded in `docs/DESIGN_PLANNING.md` (second pass): accept checks the project role `manager`, an optional Git review reference and that the active cube did not change since the draft branched (`CubeDesignSync.accept_cube`, `StoreDDNProcess.accept_with_policy`); it applies the cube to the semantic-model store and **then** returns the materialisation review plan, so "cannot be accepted until database changes have been reviewed" is not met; no dedicated cube-accept permission (DP-D26) exists. The designer shows the plan after accepting.
 
 This document says **where cube support lives and exactly what it covers**. It replaces the open item "the Cube designer itself is a separate specification"
 (`docs/ANALYTICS_MODULE.md` section 15, P9) and the earlier cube direction in `AGENTS.md` (2026-11-08 and 2026-11-10), which stays in force for how a cube is stored,
@@ -53,12 +86,13 @@ Semi-additive measures were deferred in the first release and are not in the lis
 | Cube designer: a DDN designer for measures, dimensions, measure groups, usage, aggregations; accept; try-query; check against a connection; materialisation DDL plan per engine; versions | Built (`CubeDesignerSurface.jsx`, `design_store/cube_ddn.py`, `cube/*` routes) |
 | A cube made from a table starts on that table's engine (fixed 2026-12-03) | Built |
 | Semantic-model service: create, update, clone, history, compare, validate, lineage, `compile`, `cellset`, `capabilities`, reproducibility manifest, security by role | Built (`semantic_models/`) |
-| The model layer already knows **semi-additive aggregations**, **translations** and **security roles** | Present in the model; whether the designer exposes them: **verify** |
+| The model layer already knows **semi-additive aggregations**, **translations** and **security roles** | Semi-additive and translations: in the model and exposed in the designer (`CubeDesignerSurface.jsx`), tested. Security roles: in the model and tested; the designer exposes only `visible_roles` (no role or row-filter editor found). Checked 6 December 2026 |
 | Models view in Analytics (model, dimensions, measures, parameters, security, materialisations, try it, revisions) | Built; mounted under Analytics > Models |
 | Cellset grid with transpose and drill; try-query dialog | Built (basic) |
 | **Cube explorer, cube datasource** | **None** (Analytics phase 9, not started) |
-| Hierarchies, time intelligence, KPIs, parent-child, many-to-many, perspectives | **None** in the designer (to verify in the model) |
-| SML and Ossie export; import from other tools | **None** (deferred in the first release) |
+| Hierarchies (level, parent-child), perspectives | Built in the model, compiler and designer (6 December 2026). Time intelligence and calculated measures: in the model and compiler only (no designer editor). Many-to-many: usage-kind label only. KPIs: none |
+| SML and Ossie export | Built (`design_store/cube_interchange.py`, route `/cube/export`, designer export dialog, test in `test_cube_designer.py`). Not covered by a browser check |
+| Import from other tools | **None** (no importer code found, 6 December 2026) |
 | Query endpoint | **None** |
 
 ## 5. Modelling coverage (CB-MOD)
@@ -72,16 +106,16 @@ State: **Built**, **Partial**, **New** (not found), **Verify**.
 | CB-MOD-03 | Measure groups and dimension usage (matrix) | Built | First release |
 | CB-MOD-04 | Filtered measures | Built | First release |
 | CB-MOD-05 | Aggregation and materialisation plans per engine (materialised view where supported, table otherwise) | Built | Reviewed operations; PostgreSQL and DuckDB support materialised views, the others use tables, stated per engine |
-| CB-MOD-06 | **Hierarchies** (ordered levels, with the level a member belongs to, ragged and unbalanced options) | New | CB-D3 |
-| CB-MOD-07 | **Time intelligence:** a time dimension with calendar and fiscal definitions, year-to-date, quarter-to-date, period-over-period, same period last year, rolling windows | New | CB-D3; the compiler needs window or self-join forms per engine |
-| CB-MOD-08 | **Calculated measures:** an expression over other measures, with null and zero-division rules | Verify | CB-D3 |
+| CB-MOD-06 | **Hierarchies** (ordered levels, with the level a member belongs to, ragged and unbalanced options) | Partial | CB-D3; level and parent-child kinds exist in model, compiler and designer; ragged flag in the model (6 December 2026) |
+| CB-MOD-07 | **Time intelligence:** a time dimension with calendar and fiscal definitions, year-to-date, quarter-to-date, period-over-period, same period last year, rolling windows | Partial | CB-D3; the compiler needs window or self-join forms per engine. Model and compiler exist and are tested; no designer editor (6 December 2026) |
+| CB-MOD-08 | **Calculated measures:** an expression over other measures, with null and zero-division rules | Partial | CB-D3. Structured expression in model and compiler, tested; no designer editor (6 December 2026) |
 | CB-MOD-09 | **KPIs:** a value, a target, a status rule and a trend | New | CB-D3 |
-| CB-MOD-10 | **Parent-child hierarchies** (recursive members, such as an organisation chart) | New | CB-D3; recursive queries per engine |
-| CB-MOD-11 | **Many-to-many** relationships through a bridge table, with an allocation rule so totals are not double-counted | New | CB-D3 |
-| CB-MOD-12 | **Perspectives:** named subsets of a cube for an audience | New | CB-D3 |
-| CB-MOD-13 | **Translations** of names and captions | Verify | CB-D3; model layer has a translations key |
-| CB-MOD-14 | Semi-additive measures (balances over time) | Verify | In 0.4 (CB-D6): the model layer has the aggregations; the designer and explorer expose them, with engine limits stated |
-| CB-MOD-15 | **Security roles** with row filters and hidden measures or dimensions | Verify | Applied at compile (`filter_model_for_role`); designer exposure to confirm. Row, column and domain security beyond this waits for SBsql |
+| CB-MOD-10 | **Parent-child hierarchies** (recursive members, such as an organisation chart) | Built | CB-D3; recursive queries per engine (compiler emits `WITH RECURSIVE`; per-engine limits unchecked; test `test_parent_child_recursive_hierarchy_execution_and_ddn`) |
+| CB-MOD-11 | **Many-to-many** relationships through a bridge table, with an allocation rule so totals are not double-counted | Partial | CB-D3. Only the usage-kind label `many_to_many` validates; no bridge or allocation rule in the compiler or designer (6 December 2026) |
+| CB-MOD-12 | **Perspectives:** named subsets of a cube for an audience | Built | CB-D3 (designer `submitPerspective`; test `test_perspectives_translations_and_interchange_exports`) |
+| CB-MOD-13 | **Translations** of names and captions | Built | CB-D3; designer `submitTranslation`, tested (6 December 2026) |
+| CB-MOD-14 | Semi-additive measures (balances over time) | Built | In 0.4 (CB-D6): the model layer has the aggregations; the designer and explorer expose them, with engine limits stated |
+| CB-MOD-15 | **Security roles** with row filters and hidden measures or dimensions | Partial | Applied at compile (`filter_model_for_role`); designer exposes only `visible_roles` (checked 6 December 2026). Row, column and domain security beyond this waits for SBsql |
 | CB-MOD-16 | Parameters and default filters | Built | In the model |
 | CB-MOD-17 | Check a design against a live connection: do the tables, columns and keys exist | Built | |
 | CB-MOD-18 | DDN diff between versions and a merge of changes accepted by others | Built | |

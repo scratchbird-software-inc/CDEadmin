@@ -73,18 +73,20 @@ The combined plan that joins the module specifications (shared foundations, orde
 
 Robin supports ScratchBird as a first-class engine, starting from the Firebird provider as a template, and later offers a compatibility lab. See `docs/SCRATCHBIRD_SUPPORT.md`.
 
-## What exists in the code today (4 December 2026)
+## What exists in the code today (6 December 2026)
 
-By directory under `web/pgadmin/cdeadmin/`, read from the tree. It says where the code is, not that a module is complete.
+By directory under `web/pgadmin/cdeadmin/`, read from the tree on 6 December 2026 (first written 4 December). It says where the code is, not that a module is complete.
 
 | Module | Code today |
 | --- | --- |
-| Data & Engine Manager | `providers/`, `ui_descriptors/`, `connection_state/` (live connection state and recents), `endpoints/` (registrations and favourites), `workspace/` (the native services); the descriptor operations are complete or blocked on a registered test environment (`docs/TEST_ENVIRONMENT_NEEDS.md`) |
+| Data & Engine Manager | `providers/`, `ui_descriptors/`, `connection_state/` (live connection state, recents, and the tool-connections API that lets a tool list, check and start a connection: `tool_connections.py`), `endpoints/` (registrations and favourites), `workspace/` (the native services); the descriptor operations are complete or blocked on a registered test environment (`docs/TEST_ENVIRONMENT_NEEDS.md`) |
 | Project Manager | `work_store/`: the local store `work.fdb` and the **asset registry's store and API** only (`docs/PROJECT_MANAGER.md` section 15). No module shell, no screens, no incidents, work items or planning |
 | Analytics | `bi/`, `bi_jobs/` (jobs, datasources, cache, runner, scheduler, delivery, import and export) |
 | Design & Planning | `design_store/` (designs, DDN, the activity journal, attachments, library), `semantic_models/` |
-| Reporting | `report_engine/`, `report_scheduler/`, `report_delivery/` |
+| Reporting | `report_engine/` (document model with Markdown and HTML writers only; no DOCX, ODT or PDF writer), `report_scheduler/`, `report_delivery/`; no screens (the module opens a Home page) |
 | Data Developer | schema comparison and diff services under `workspace/`, screen mesh designs in `design_store/` |
-| Health Reporter | `health_reporter/` holds **only** the Nagios status-file parser and resolver; no collectors, no screens |
-| User dashboard (shared) | `user_dashboard/`: the page, modes, tiles, Customise, the attention feed and the Electron tray (`docs/USER_DASHBOARD.md` section 10d) |
+| Health Reporter | `health_reporter/` holds **only** the Nagios configuration parser and resolver (`nagios_parse.py`, `nagios_resolve.py`); no collectors, scheduler, state engine or screens in that directory (the database monitoring collectors are in `workspace/monitoring*.py`) |
+| User dashboard (shared) | `user_dashboard/` (`tiles.py`, `summary.py`, `view.py`, `layout.py`, `attention.py`, `alerts.py`, `routes.py`): the page, modes, 12 tiles (6 with a source), Customise, the attention feed and the Electron tray code (`docs/USER_DASHBOARD.md` section 10d) |
+| AI governance (no module row; added 6 December 2026) | `ai_governance/`: the host's authority over what an AI may do (catalog, authorization, plans, conversations, tool loop, connectors, results, column rules, Discovery index, studio broker and routes); design in `docs/AI_HOST_AUTHORITY_DESIGN.md` |
+| Shared platform (no module row; added 6 December 2026) | `core/`, `contracts/`, `sdk/`, `resources/`, `results/`, `operations/` (receipts), `security/`, `transports/`, `persistence/`, `config_store/` and `user_config_db/` (Firebird local stores), `visual_admin/`, `search/`, `migration/` (pgAdmin profile migration), `product/` (identity), `context_menu.py`, `navigator.py` |
 

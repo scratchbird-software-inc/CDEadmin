@@ -3,7 +3,41 @@
 **Status: draft for owner review, 3 December 2026. Not yet approved.** Written from the planning session of that date; its open items were answered the same day (section 13). Nothing in this document is implemented by it.
 PostgreSQL Licence.
 
-*Documentation last reviewed: 3 December 2026, for Alpha 0.4 (in preparation, not yet released). This is a new specification, written that day.*
+*Documentation last reviewed: 6 December 2026, for Alpha 0.4 (in preparation, not yet released); the open items are listed under "Could not decide" below. Written 3 December 2026.*
+
+## Refresh, 6 December 2026
+
+Checked against the code on 6 December 2026. Evidence is a file or test that was read; `tools/tests/test_work_store_assets.py` was re-run (84 passed).
+
+**Changed**
+
+* Section 8.2a, "Not built yet: the producers": the **connection state producer is built** (old: no producer wrote to the journal). Evidence: `connection_state/service.py` `journal_listener`, subscribed once per process in `user_dashboard/routes.py` (lines 133 to 140), test `tools/tests/test_connection_state.py::test_connection_changes_reach_the_users_journal`; `connection_state/recents.py` reads `connection.opened` back. Still not built: no caller of `query_run`, `operation_applied`, `job_run` or `record` exists outside `activity_journal.py`; `attachment_event` has no reader or writer outside `design_store/attachments.py`; no caller of `purge` or `set_retention` (no scheduled purge, no retention setting).
+* Section 8.2 table, "Connection-state events ... to be built" -> built (same evidence).
+* Section 15, Not built, "grid screen, Work Navigator Assets node and module shell": "Phase 1: the module shell" -> the shell and a Home page exist (`static/js/cdeadmin_ui/shell/ModuleHome.jsx`, `moduleCatalog.js`: `project-manager` is in `MODULES_WITH_HOME` and lists only `project-explorer`), but **no code under `web/pgadmin/static/js` calls `/cdeadmin/work/`** and there is no Work Navigator, Assets node or grid. Still unsurfaced.
+* Section 15, Not built, "Attachments (PM-AST-10) and the field kind file": the shared capability now **exists as a back end** (`design_store/attachments.py`, `docs/ATTACHMENTS.md` section 6) but `work_store/` does not use it (`work_store/asset_fields.py` states the file kind is not offered). Still not available to assets.
+* Section 15, Not built, dashboard line: confirmed still true, and stated more exactly: the tiles `on_call` and `incidents` are `hidden` with source "Project Manager (not built)" (`user_dashboard/tiles.py` lines 107 to 108); `user_dashboard` does not read `due_assets`. Reminders reach the attention feed only when `post_reminders` is called (`POST /cdeadmin/work/assets/reminders/refresh`); nothing schedules it.
+
+**Checked and confirmed, unchanged**
+
+* Section 15 "What is built" (store, types, history, status from dates, listing and bulk change, CSV export and import, API): routes in `work_store/routes.py` match the list (asset_types, assets, due, reminders, history, restore, purge, restore_version, bulk preview and apply, export.csv, import preview and apply, import_batches, undo); registered by `workspace/service.py` line 5874; test count 84 confirmed by running the file.
+* Not built: Excel (PM-AST-04, 05), database assets from connections (PM-AST-07), permissions per type (PM-AST-12), local list of people (PM-D17), connection link check, scheduler: no code found for any of them under `work_store/`.
+* Everything else in sections 5 to 9 (work items, trackers, incidents and report, support and systems capabilities, planning): no code found. `work_store/` holds only assets; there is no incident, work item, milestone, release, window, rotation, tracker or report module in `web/pgadmin/cdeadmin/`. All remain not built; the sentence "Nothing in this document is implemented by it" in the status line is true of this document and not a claim about the asset back end of section 15.
+
+**Second pass, 6 December 2026 (Git, journal sources, mock-ups)**
+
+* Section 4, "The extent of Git support is **verify**" -> settled for what exists, and the foundation sentence corrected. Evidence: the Project Explorer and the project asset code have **no Git code**: no word-boundary "git" in `workspace/assets.py`, `workspace/project_navigator.py`, `projects/ProjectExplorer.jsx` or `ProjectAssetClient.js`; the notebooks and other project assets are not committed anywhere. Git exists only in two other places, neither a project-repository feature: (1) Analytics jobs, `bi_jobs/git_store.py` (commit a job's DDN file, history, read at a commit, local-only allow-list, clone/pull/fast-forward and push on request, per-user credential, managed default repository per project reference, settings at application, project and job scope), routes `/git/settings`, `/git/projects/<project_ref>`, `/git/credentials`, `/git/clone`, `/<job_id>/git/pull`, `/<job_id>/git/push` in `bi_jobs/routes.py`, service `commit_to_git` and `restore_from_git`, reachable from the interface (`modules/bi_jobs/jobsTib.js` Git group, `jobsClient.js`), tests `tools/tests/test_bi_git_store.py`, `test_bi_git_remote.py`, `test_bi_job_service.py`; (2) design-store designs, `design_store/service.py` (link, save to the worktree with `git add` and `git commit`, load into a draft, drift check), route `POST /cdeadmin/api/projects/<project_id>/designs/<design_id>/git` (`design_store/routes.py`), client `integrations/ddn/sharedDesignLibrary.js`, test `test_design_store.py::test_asset_blob_cap_git_sync_dependencies_deployments_and_fts`. So: "project assets (including notebooks) and their Git handling already exist" is **not true**; the project store, tree and assets exist, Git for them does not. The owner direction of one repository per project is met only in part: the job settings are kept per project reference, not as a repository holding all components. Not covered by a test or a route: runbooks, report templates and notebooks in Git (sections 8.4, 10).
+* Section 8.2 table "Source today (to verify)": what the stores are, read in the code (none is verified as a journal producer; see 8.2a).
+  * Analytics alerts: table `BIAlertEvent` (`model/__init__.py`; alert, trigger, outcome, fired, suppressed, value, deliveries, time) written through `bi/alert_store.py` `add_event`; user notifications in `BINotification`. Exists; it holds the firing and its value. The attention feed (`user_dashboard/attention.py`) is a listener-fed feed, not an alert history.
+  * Native operation store: `operations/store.py`, `MemoryOperationStore` or, only when `CDEADMIN_OPERATION_STORE_PATH` is configured, `JsonOperationStore` (operations, events, evidence, idempotency, provider audit in one JSON file). Exists; **without that setting it is held in memory and lost on restart**, so it is not yet a dependable timeline source.
+  * SQL history: `workspace/query_history.py` (the doc named it correctly), table `query_history` in the configuration database; host request records, not transaction outcome; no parameter values or results; statement text only when the policy `capture_source` is on (default off), kept 30 days, 500 records by default. Exists; its outcome is the request state, not a native outcome.
+  * Job runs: there is **no general job-run record**. What exists is `BI_REFRESH_LOG` (cache refresh: start, finish, trigger, outcome, rows, message; `bi_jobs/local_store.py`) and `BIJobDeliveryEvent` (delivery trigger, outcome, error; `model/__init__.py`). ETL, CDC and quality runs: not looked for beyond this; undecided.
+  * Metrics snapshots: collectors and `operations/monitoring_history.py` exist; not read in depth.
+* Mock-ups against PM-D22 to PM-D36: the eleven files in `docs/en_US/design_assets/project_manager/` are titled Home, Work, Plan, Assets, Import assets, Incident, Incident report, Runbook, Backup and restore proof, Access review, Handover log, all with 3 December 2026 file times. A phrase search shows the incident numbers (INC-), Blocked, rotation, on call, handover and shift (D22, D29, D31, D35) and Not decided (D34) in them; it finds **no** "key column", "Undo import" (D23), "in window" (D28), "no items" (D27), "not tracked" (D24), the cause list (D32) or "waits for history" (D36). There is no mock-up of a milestone, release or maintenance window page apart from the Plan page. Whether they reflect the answers is therefore **partly no by phrase search**; a reading of each page against each decision is not done.
+
+**Could not decide (unverified 2026-12-06)**
+
+* Whether ETL, CDC and quality runs leave any record the timeline could read (not looked at beyond `bi_jobs`).
+* The mock-up question above beyond the phrase search.
 
 Owner words for the module (`docs/MODULE_MAP.md`, 2026-12-02): *"scheduling, sprint management, tasks, asset management, project charting."*
 Refined in the planning session of 2026-12-03: an **IT development manager, IT support manager and IT systems manager** tool, with hooks into Jira and its equivalents.
@@ -55,7 +89,7 @@ Refined in the planning session of 2026-12-03: an **IT development manager, IT s
   4. **Incidents:** the incident list, an incident's timeline and its report.
   5. **Runbooks:** notebooks and documents linked to assets and incidents.
 * **Right drawer:** properties of the selected item, links, and history.
-* **Existing foundation:** the project store, project tree, project assets (including notebooks) and their Git handling already exist in the Project Explorer (`ProjectExplorer.jsx`, `workspace/assets.py`); the owner direction is one repository per project holding all its components (`AGENTS.md`). The extent of Git support is **verify**.
+* **Existing foundation:** the project store, project tree and project assets (including notebooks) already exist in the Project Explorer (`ProjectExplorer.jsx`, `workspace/assets.py`); the owner direction is one repository per project holding all its components (`AGENTS.md`). **Checked 6 December 2026: the Project Explorer has no Git handling.** Git exists only for Analytics jobs (`bi_jobs/git_store.py`, settings per project reference) and for design-store designs (`design_store/service.py`), not for project assets, notebooks, runbooks or templates.
 
 ## 5. Work items, planning and scheduling (PM-WI, PM-PLAN, PM-SCH)
 
@@ -112,11 +146,11 @@ An **incident** ties together an alert, a timeline, the people who worked it, an
 
 From the start of the incident window, Robin gathers entries from the stores that already exist, each with a time, an actor and a source:
 
-| Entry | Source today (to verify) |
+| Entry | Source today (read 6 December 2026; see the refresh section) |
 | --- | --- |
 | The alert that fired, its severity and value | Analytics alerts; the attention feed of `docs/USER_DASHBOARD.md` |
 | Who acknowledged and when; who resolved | The incident record itself |
-| Connections that dropped or recovered | Connection-state events (`docs/DATA_ENGINE_MANAGER.md` DM-CONN-07, to be built) |
+| Connections that dropped or recovered | Connection-state events (`docs/DATA_ENGINE_MANAGER.md` DM-CONN-07); built 2026-12-06: `connection_state/` writes them to the journal (`journal_listener`) |
 | Reviewed changes applied to a database, with their receipts and outcomes (including *outcome unknown*) | Native operation store, `cdeadmin/operations/` |
 | Queries and scripts run: the fact, engine, database, duration and outcome | SQL history `workspace/query_history.py` |
 | Jobs and refreshes that ran or failed | Analytics job runs; ETL, CDC and quality runs |
@@ -138,7 +172,7 @@ From the start of the incident window, Robin gathers entries from the stores tha
 * **Kept 90 days, changeable** per user from 1 to 365 days. `purge` deletes older entries and their statements, **except** entries inside a window shared with an incident, which are kept until the share is withdrawn.
 * **Visible only to that user and to incident reports they start.** The owner **shares a time window** with a named incident; the report reads the shared entries through that share, **without any statement text**. Sharing is itself an entry, and sharing again replaces the window.
 
-**Not built yet:** the producers. The SQL editor, the native operation receipts, the connection state service (F2), Analytics and ETL runs, the attachment events (`attachment_event`) and report sends do not write to the journal yet; each is a small call (`query_run`, `operation_applied`, `connection_event`, `job_run`, or `record`). The incident timeline and the access review evidence pack are the first readers. A scheduled purge, and a user setting for the retention, need the interface.
+**Not built yet:** the producers, except the connection state service (F2), which is built (`journal_listener`, checked 2026-12-06). The SQL editor, the native operation receipts, Analytics and ETL runs, the attachment events (`attachment_event`) and report sends do not write to the journal yet; each is a small call (`query_run`, `operation_applied`, `connection_event`, `job_run`, or `record`). The incident timeline and the access review evidence pack are the first readers. A scheduled purge, and a user setting for the retention, need the interface.
 
 ### 8.3 The report (PM-REP)
 
@@ -206,7 +240,7 @@ reviewed-change records of `docs/DATA_ENGINE_MANAGER.md`. Change windows then jo
 
 ## 13. Open decisions: answered 2026-12-03
 
-All seven items listed in the first draft are answered (PM-D8 to PM-D14). Nothing is open in this specification except the items marked **verify** (the stores named in 8.2, and the extent of Git support for projects), which phase 1 settles, and the tracker list beyond the first four, which follows after Alpha 0.4.
+All seven items listed in the first draft are answered (PM-D8 to PM-D14). Nothing is open in this specification except the items marked **verify** (the stores named in 8.2, now read but not verified as journal producers; the extent of Git support for projects is settled on 6 December 2026: none for project assets), which phase 1 settles, and the tracker list beyond the first four, which follows after Alpha 0.4.
 
 ## 13b. Decisions from the screen review, 3 December 2026
 
@@ -274,13 +308,13 @@ Each phase is reviewed by the owner before the next.
 
 | Item | Waits on |
 | --- | --- |
-| **The grid screen**, the Work Navigator Assets node and the module shell (PM-AST-03, `docs/UI_PROJECT_MANAGER_SCREENS.md`) | Phase 1: the module shell. **Recorded as unsurfaced**: the API has no screen. Frozen columns, fill-down, paste and saved views belong to the screen. |
+| **The grid screen**, the Work Navigator Assets node and the module shell (PM-AST-03, `docs/UI_PROJECT_MANAGER_SCREENS.md`) | Phase 1: the module's own screens. The shell and a Home page exist (`ModuleHome.jsx`, listing only Project Explorer, checked 2026-12-06) but nothing in `static/js` calls `/cdeadmin/work/`. **Recorded as unsurfaced**: the API has no screen. Frozen columns, fill-down, paste and saved views belong to the screen. |
 | **Excel import and export** (PM-AST-04, 05) | An owner decision to add a library (openpyxl, MIT licence, pure Python, is not in the environment). |
-| **Attachments** (PM-AST-10) and the field kind **file** | The shared attachment capability (`docs/ATTACHMENTS.md`), not built. |
+| **Attachments** (PM-AST-10) and the field kind **file** | The shared attachment capability (`docs/ATTACHMENTS.md`): its back end exists (`design_store/attachments.py`) but is not connected to `work_store/`; no routes or screen. |
 | **Database assets filled from connections** (PM-AST-07) | Reading the connection state service into the Database type, with the difference shown before it overwrites a person's edit. |
 | **Permissions per type** (PM-AST-12) | Shared use through the master (PM-D6). Every signed-in user can use every type today. |
 | **The local list of people** (PM-D17) | A person field holds typed text; the list that offers names to pick is not built. |
 | **A link to a connection** is stored as text | It is not checked against the connections Robin knows. |
-| **Scheduled reminders**, and the dashboard's "expiring assets" line | A scheduler; the **On call and due soon** tile (`docs/USER_DASHBOARD.md`) does not read `due_assets` yet. |
+| **Scheduled reminders**, and the dashboard's "expiring assets" line | A scheduler; the **On call and due soon** tile (`docs/USER_DASHBOARD.md`) does not read `due_assets` yet (`on_call` and `incidents` tiles are hidden, `user_dashboard/tiles.py`, checked 2026-12-06). |
 
 **Acceptance (section 12, item 1) is not yet met:** the import, mapping, grid work and export-equivalence are in place and tested (exporting and re-importing the same file changes nothing), but "works in the grid" needs the grid screen.

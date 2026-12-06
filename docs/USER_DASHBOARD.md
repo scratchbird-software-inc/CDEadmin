@@ -1,9 +1,48 @@
 # User dashboard
 
-**Status: draft for owner review, 3 December 2026.** Not yet approved. Nothing here is built except the empty
-"User Dashboard" page that the shell shows today ("Select an application from the Side Menu..."). PostgreSQL Licence.
+**Status: draft for owner review, 3 December 2026.** Not yet approved. The frame, the attention feed, Customise and the tray are built (section 10d; refreshed against the code on 6 December 2026, see the next section); the sources of six tiles and the master are not. PostgreSQL Licence.
 
-*Documentation last reviewed: 3 December 2026, for Alpha 0.4 (in preparation, not yet released). This is a new specification, written that day.*
+*Documentation last reviewed: 6 December 2026, for Alpha 0.4 (in preparation, not yet released). Written 3 December 2026; the status statements (sections 5 and 10d) were checked against the code on 6 December 2026.*
+
+## Refresh, 6 December 2026
+
+Status statements were re-read against `web/pgadmin/cdeadmin/user_dashboard/` (`tiles.py`, `summary.py`, `attention.py`, `layout.py`, `routes.py`, `alerts.py`, `view.py`) and `web/pgadmin/static/js/cdeadmin_ui/user_dashboard/`. Owner decisions and requirement text are unchanged. Test runs on 6 December 2026: `test_user_dashboard_layout_attention.py` 28 passed, `test_user_dashboard_view.py` 33, `test_user_dashboard_summary.py` 7, `test_session_reports_state.py` 5, `UserDashboard.spec.jsx` and `UserDashboardLayout.spec.jsx` 49 together, `attentionTray.test.js` 7 (`node --test`); the counts in section 10d hold.
+
+**Changed (id: old -> new, evidence):**
+
+* Status line: "nothing built except the empty page" -> frame, attention feed, Customise and tray built (code reachable from the page, tested). Evidence: `tiles.py` `CATALOG` (12 tiles), `routes.py` (`/cdeadmin/user_dashboard/summary`, `layout`, `attention`), `UserDashboard.spec.jsx`.
+* Section 5, Connections "Needs: a live connected count independent of an open tree": needed -> built (code, tested). Evidence: `connection_state/service.py` `summary`, `data_studio/studio.py` reports sessions (`report_session`), `test_session_reports_state.py`.
+* Section 5, Needs attention "Needs: one attention feed": needed -> built, one producer (connection state). Evidence: `attention.py` (`AttentionFeed`, `attention_listener`), `test_user_dashboard_layout_attention.py`. A second producer: not built (no other module calls the feed; `grep AttentionFeed` outside `user_dashboard/` is empty).
+* Section 5, My work "Needs: none known": -> partly built: favourites and recent connections only. Evidence: `routes.py` `my_work`. Recent SQL, jobs, diagrams, projects: not built (see "Not built").
+* Section 5, Quick starts: -> built. Evidence: `summary.py` `QUICK_STARTS`.
+* Section 5, Organisation: -> empty state only ("No master registered"). Evidence: `summary.py` (`registered: False`), `UserDashboard.jsx`.
+* Section 10d "Not built", Session sign-in (first pass wording corrected in the second pass): the route reads `last_login_at` and `current_login_at` from the signed-in user (`routes.py` lines 173-174) with `getattr(..., None)`, but **nothing in the product defines or sets them**: the `User` model (`web/pgadmin/model/__init__.py`) has no such column (it has `login_attempts` and `locked` only), no Flask-Security trackable setting is configured, and no other code writes a login time (`grep` over `web/pgadmin` finds the two names only in `user_dashboard/routes.py`). So in the product the route passes `None`, `summary.py` `_session` returns no time signed in, no session length and no last sign-in, and the Session tile shows the dashes (`UserDashboard.jsx` `SessionBand`). Only the tile's formatting is covered, by `test_user_dashboard_summary.py` with injected datetimes. This is a gap against the Session row of section 5; the source is absent, not merely unverified.
+
+**Checked and confirmed unchanged:**
+
+* Per-tile permissions: still none declared. Evidence: every tile in `tiles.py` is built with `'permission': None`; `routes.py` reports `permitted: not tile['permission']`.
+* Six tiles without a source (Running now, Database health, Machines and processes, On call and due soon, Open incidents, Change in flight): still `WAITING` in `summary.py`; each answers `unavailable` with its reason, never zero.
+* 15-language catalogue: only `menu.window.user_dashboard.text` and `.hint` are in `ui_catalogs.json` (15 locales). The page's own text uses `gettext('...')` in `UserDashboard.jsx` and `CustomiseDashboard.jsx`; none of those strings (for example "No master registered", "You are editing your dashboard") is in the shell catalogue (132 keys per locale) or the 14-locale gettext section (705 keys), so the page is English only.
+* Activity journal writers: the journal has `query_run`, `operation_applied` and `job_run` methods, but the only caller outside its tests is the connection state listener (`journal_listener`, attached in `routes.py`). No query or job writer is attached.
+* Tray: `runtime/src/js/attentionTray.js` exists with 7 passing fake-Electron tests; not run in a real Electron window (unverified 2026-12-06, nothing new looked at). Windows and macOS: not qualified.
+* Browser-check statements (3 and 4 December): not repeated on 6 December; they stand as dated records.
+
+**Could not decide:** (Session's last sign-in is now decided: not populated, see above;) the Customise-as-designer-tab owner question (a decision, not a status); anything in a running Electron window.
+
+### Second pass, 6 December 2026
+
+* Session last sign-in: decided, not populated (see the corrected bullet above; `routes.py`, `summary.py`, `UserDashboard.jsx` `SessionBand`, the `User` model). No test run in this pass.
+* Sections 1 to 10c: factual statements re-read; no further change. Section 6 (tray, notifications): matches the first-pass check, "Linux is built and checked here" unchanged and Windows and macOS not qualified. Section 8 "A locked dashboard never shows a value its tile marks hidden" and section 7 (master) are design rules, not status; not tested here. Section 9 "Trend history ... is in memory today": **could not decide**; no database dashboard or collector history store was found under `web/pgadmin/cdeadmin/` by file name, and the provider monitoring code (`providers/postgresql/monitoring.py`) was not read. Section 10d "The route ... returns that view" and the decisions moved to the host: confirmed by the module list in the refresh above (`view.py`, `alerts.py`, `tiles.py`).
+* The review of the 3 and 4 December browser notes is unchanged (not repeated).
+
+### Build status of the dashboard screens (moved here from the generated `UI_USER_DASHBOARD_SCREENS.md`, which a generator rewrites)
+
+Read from `web/pgadmin/static/js/cdeadmin_ui/user_dashboard/CustomiseDashboard.jsx`, `layout.js` and `web/pgadmin/cdeadmin/user_dashboard/layout.py`, `routes.py`. The mock-ups are the design; this table says what the code does. Tests: `UserDashboardLayout.spec.jsx`, `tools/tests/test_user_dashboard_layout_attention.py` (both pass, 6 December 2026). Not seen in a browser on 6 December 2026.
+
+| Screen | Code | What is built | What is not built |
+| --- | --- | --- | --- |
+| Customise (`10-edit-tiles`) | Exists, reachable from the dashboard page in the open mode, tested | Banner ("You are editing your dashboard"), move up and down, show or hide, per-tile locked view (full, status only, hide), alert quiet hours and per-source mute, Save, Cancel, Reset to the standard dashboard (whole dashboard); server-validated layout (`GET`, `PUT`, `DELETE /cdeadmin/user_dashboard/layout`); "hidden: permission needed" listing | Opened as a **view of the dashboard page, not a designer tab** (owner decision 2 is not yet met; owner to confirm); no Tile settings right drawer, no Preview locked, no per-tile refresh, permission, source or click-target fields, no per-tile reset (decision 4, open) |
+| Add a tile (`11-add-tile`) | None | Nothing | The whole gallery (tiles removed earlier, Analytics dashboards and charts, other modules' tiles); a hidden standard tile is shown again with Show in Customise instead |
 
 ## 1. What it is
 
@@ -58,18 +97,18 @@ Proposed tiles for the owner to accept, cut or reorder. "Source today" is what I
 
 | Tile | Shows | `locked` (proposed) | Source today | Needs |
 | --- | --- | --- | --- | --- |
-| **Session** | Signed-in user, time signed in, last sign-in, lock state | `hidden` | Session service, shell lock state | A stored last-sign-in time per user |
-| **Connections** | Defined connections; connected now; failed or needing verification; by database type | `status` | Endpoint registrations and verification state | A live "connected" count that is independent of an open tree |
-| **Needs attention** | Alerts that fired, dropped connections, failed runs, approvals waiting for me, unread notifications | `status` | Analytics alerts and subscriptions (off by default), shell notifications | One attention feed that every module writes to (section 6) |
+| **Session** | Signed-in user, time signed in, last sign-in, lock state | `hidden` | Session service, shell lock state | A stored last-sign-in time per user (the route reads `last_login_at` and `current_login_at`, but no code or model field provides them, so the tile shows dashes: checked 2026-12-06) |
+| **Connections** | Defined connections; connected now; failed or needing verification; by database type | `status` | Endpoint registrations and verification state | A live "connected" count that is independent of an open tree (built 4 Dec: session layer reports; `connection_state/`) |
+| **Needs attention** | Alerts that fired, dropped connections, failed runs, approvals waiting for me, unread notifications | `status` | Analytics alerts and subscriptions (off by default), shell notifications | One attention feed that every module writes to (section 6) (feed built, `attention.py`; only the connection producer writes to it, 6 Dec) |
 | **Running now** | Running or just-finished refreshes, ETL and CDC runs, quality checks; state and duration | `status` | Analytics job runs; ETL, CDC and quality runs in their own stores | A common run-state summary read model |
 | **Database health** | One status tile per monitored connection with the engine's own headline measure; links to that database's own dashboard | `status` | Existing per-engine dashboards and collectors | Persistent history (today the trend history is in memory only) |
-| **Machines and processes** | Hosts and processes being monitored and which have failed | `status` | Nothing yet | The Health Reporter module and its collectors |
-| **My work** | Recent SQL, recent jobs, diagrams and projects; uncommitted project changes | `hidden` | SQL history, project store, job library | None known |
+| **Machines and processes** | Hosts and processes being monitored and which have failed | `status` | Nothing yet (`health_reporter/` has only the Nagios configuration parser and resolver, 6 Dec) | The Health Reporter module and its collectors |
+| **My work** | Recent SQL, recent jobs, diagrams and projects; uncommitted project changes | `hidden` | SQL history, project store, job library | Connections built (favourites, recents via the activity journal); the other sources not built, 6 Dec |
 | **On call and due soon** | Who is on call now, my work items due soon, renewals and expiries coming | `hidden` | Project Manager (`PM-SCH`, `PM-WI`, `PM-AST-08`) | Project Manager built; **owner, 2026-12-03** |
 | **Open incidents** | Open incidents with state and whether the report is written | `hidden` | Project Manager (`PM-INC`) | Project Manager built; **owner, 2026-12-03** |
 | **Change in flight** | Open schema-comparison or diagram plans awaiting review | `hidden` | Schema Comparison sessions | A list of open plans |
-| **Quick starts** | New query, new job, connect, open last project | not shown | Commands exist | None |
-| **Organisation** (only with a master) | Fleet status, machines, shared alerts, as served by the master | `status` | Nothing yet | The master (section 7) |
+| **Quick starts** | New query, new job, connect, open last project | not shown | Commands exist | None (built, `QUICK_STARTS` in `summary.py`) |
+| **Organisation** (only with a master) | Fleet status, machines, shared alerts, as served by the master | `status` | Nothing yet (empty state only, 6 Dec) | The master (section 7) |
 
 A user can add Analytics dashboards and charts as tiles, because those are displays. A user can remove tiles, move them, and set each tile's `locked`
 value. The standard dashboard is a normal dashboard design: it is edited in the dashboard designer, kept in the user's store, and can be reset to the default.
@@ -197,7 +236,7 @@ The frontend was built with the vendored DDN copy, because the DDN refresh fails
 * **What the page still holds** is interaction only: the modes' state machine, the idle-rest timer, whether Customise is open and the draft being edited, and the names (words) of the tiles. If the host cannot be reached at all, the page keeps what it showed, marked stale.
 * **Not moved:** the Electron shell's checks that the status and notification it is given are plain (`attentionTray.js`), which is the shell protecting itself rather than deciding.
 
-**Not built:** the **My work** sources other than connections (SQL history, project store and job library do not report, and the activity journal has no writer for queries or jobs yet); a source for **Running now**, **Database health** (collectors, and the shared history store for trends), **Machines and processes** (the Health Reporter), **On call and due soon** and **Open incidents** (the Project Manager) and **Change in flight**; the second attention producer (monitoring); the **master** scope and registration; per-tile permissions (none are declared); the 15-language catalog entries for the dashboard's text (they are English only today, as the earlier tiles were); and **Windows and macOS** tray and notification behaviour, which the platform teams must qualify. The tray and notification code is checked against a fake Electron only: it has **not been run in a real Electron window**.
+**Not built:** the **My work** sources other than connections (SQL history, project store and job library do not report, and the activity journal has no writer for queries or jobs yet); a source for **Running now**, **Database health** (collectors, and the shared history store for trends), **Machines and processes** (the Health Reporter), **On call and due soon** and **Open incidents** (the Project Manager) and **Change in flight**; the second attention producer (monitoring); the **master** scope and registration; per-tile permissions (none are declared; confirmed 6 December 2026, `permission: None` on every tile in `tiles.py`); the 15-language catalog entries for the dashboard's text (they are English only today, as the earlier tiles were; confirmed 6 December 2026, only the menu label and hint are in the catalogue); and **Windows and macOS** tray and notification behaviour, which the platform teams must qualify. The tray and notification code is checked against a fake Electron only: it has **not been run in a real Electron window**.
 
 ## 11. Phases
 

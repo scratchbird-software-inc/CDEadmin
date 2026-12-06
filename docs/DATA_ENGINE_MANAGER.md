@@ -13,6 +13,43 @@ In the shell it is the application `data-navigator` ("Data Navigator", default t
 descriptor packages (`web/pgadmin/cdeadmin/ui_descriptors`, counted by script). Statements about what the code does are from reading it, not from running it. A row
 marked **verify** needs a live check before anyone relies on it.
 
+## Refresh, 6 December 2026
+
+Partial refresh against the code (not every **verify** row was re-run, so the "last reviewed" line above is unchanged). Evidence is read from source; I ran `tools/tests/test_connection_state.py` and `tools/tests/test_connection_favourites_recents.py` (25 passed).
+
+Changed:
+* **DM-CONN-06:** Service built (route and tile not built) -> **Built, reachable**. `web/pgadmin/cdeadmin/user_dashboard/summary.py` `_connections` builds the `connections` tile from `connection_state.summary` and `attention_items`; route `GET /cdeadmin/user_dashboard/summary` (`user_dashboard/routes.py`); `cdeadmin_ui/user_dashboard/UserDashboard.jsx` renders it (`ConnectionsBand`), mounted by `BrowserComponent.jsx` as `ShellUserDashboard`. Live click-through not done.
+* **DM-CONN-07:** Built in the service, not reported to -> **Built (code and unit tests)**. `user_dashboard/attention.py` `attention_listener` posts and clears the item; `data_studio/studio.py` `_report_session` reports opened, dropped (connection lost) and recovered; `connection_state/runtime.py` `report_session`; the attention band is in `UserDashboard.jsx`; tray rules in `user_dashboard/alerts.py`. The "shown as dropped within a stated time" acceptance is **unverified 2026-12-06** (no live run).
+* **DM-MON-06:** Gap -> **Partial**. The dropped-connection alert is built (DM-CONN-07 evidence); a metric alert source is still not found.
+* **DM-SQL-06:** evidence added only (state stays Partial): `workspace/sql_notebooks.py` (`cdeadmin.sql-notebook.v1` project asset) and `cdeadmin_ui/projects/SQLNotebook.jsx` exist; no store beyond the project asset was found.
+* **Section 5, MariaDB Security Manager cell:** "no descriptor" -> "descriptor draft, read side only" (`ui_descriptors/mariadb/security.json`, status `draft`; DM-SEC-02 already said so).
+* **Section 10, section 11e:** the connection-state rows and the "Not wired yet" paragraph are annotated as superseded by the rows above.
+
+Checked, still true: section 5 counts for the six engines (forms not recounted; operations and complete/draft/blocked counts recounted from `operations.json`: PostgreSQL 78 = 73 complete + 5 blocked, MySQL 123, MariaDB 90, Firebird 41, SQLite 213 = 203 + 10 blocked, DuckDB 34); DM-SEC-02 (no grant or revoke operation in `ui_descriptors/mariadb/operations.json`); DM-MON-04 (history still only when `CDEADMIN_MONITORING_HISTORY` is set, `workspace/monitoring_history.py`).
+
+Looked at, could not decide: **DM-MON-05** (`dashboard_viewer` appears only in the Firebird, MySQL and MariaDB `tools.json`; the viewer registration and "No dashboard is configured" text were not found in `static/js` or `cdeadmin`; unverified 2026-12-06). **DM-ADM-01 to 03** (PostgreSQL `tools.json` declares "Sessions, locks & query statistics..." with fenced session signals; the screen and its tests were not read; unverified 2026-12-06). **DM-MON-07** (no health read model found in `cdeadmin`; `health_reporter/` holds only Nagios parsing; left Gap). **DM-OPS-06, DM-VER-01, DM-ENV-01** (no backup history, version currency or environments code found by name search; left as written, unverified). **DM-MENU-03/05/06, DM-EDIT-04, DM-TREE-04, DM-SQL-07, DM-OPS-01 to 03** (verify markers kept, not re-run). Section 6.0 native-port claims not re-run.
+
+### Second pass, 6 December 2026
+
+Evidence is read from source unless stated; nothing was run live (**not run**). Tests run: `tools/tests/test_ui_descriptor_service.py` and `tools/tests/test_native_language_tools.py` (93 passed); `tools/tests/test_postgresql_native_tools.py` (**39 skipped**, so the native-port parity claims in section 6.0 were not re-run here).
+
+Changed:
+* **DM-MENU-03:** Built -> **Partial**. Generate SQL traced: `cdeadmin/context_menu.py` `_generate_sql_context_actions` (11 engines), `workspace/sql_surface_host.py` `generate_sql_kind`, asserted by `tools/tests/test_sql_surface_host.py` (at least 10 actions for a Firebird table). Dependencies and Dependents: tab in `cdeadmin_ui/objects/ProviderObjectEditorHost.jsx` `NativeDependencies`, filled only if the provider reports them. A database-object "where used" action was not found (the "Where Used" in `tibStandardConfig.js` is design lineage).
+* **DM-MENU-05:** stays Built; evidence added: `postgresql/tools.json` declares openers (`open_inherited_tool`) for backup, restore, import_export, psql, grant_wizard, search_objects, maintenance, debugger and schema_diff; handler in `ProviderContextMenu.js`; tests `ProviderContextMenu.spec.js`, `tools/tests/test_ui_descriptor_tools.py`.
+* **DM-MENU-06:** the "inherited tools for other engines" wording was wrong: no other engine's `tools.json` uses `open_inherited_tool`; each declares native openers instead. Counted per engine (see row). State stays Partial.
+* **DM-EDIT-04:** stays Built (back end); front end now traced: `Dialogs/ProviderWorkspaceContent.jsx` posts `visual_admin_bulk_plan` and `_apply`; Jest `ProviderWorkspaceContentData.spec.jsx`, Python `test_cdeadmin_provider_workspace.py`. The menu path to it was not traced.
+* **DM-TREE-04:** stays Partial; evidence: Search Objects openers are declared only for PostgreSQL, MySQL and Firebird; none found for MariaDB, SQLite or DuckDB.
+* **DM-SQL-07:** stays Built (profiles); 27 profiles in `language_profiles.json`; unit tests exist (`test_postgresql_completion.py`, `test_mysql_completion.py`, `test_mariadb_completion.py`, `test_duckdb_language.py`, `test_sqlite_language.py`, Jest `postgresqlCompletion.spec.js`, `nativeCompletionScope.spec.js`). Full PRODUCT-EDIT-01/02 coverage not run.
+* **DM-MON-05:** Gap / verify -> **Partial**. `dashboard/static/js/ProviderDashboard.jsx` registers two viewers; the descriptor `dashboard_viewer` is declared only by Firebird, MySQL and MariaDB (`tools.json`); test `test_bundle_carries_dashboard_tools_for_each_scope` covers MySQL and Firebird, Jest `ProviderDashboard.spec.jsx`. PostgreSQL, SQLite and DuckDB have dashboard openers in the menu (`open_postgresql_monitor`, `open_sqlite_fleet`, `open_duckdb_fleet`) but declare no `dashboard_viewer`, so the default panel shows "No dashboard is configured for this connection."
+* **DM-MON-07:** stays Gap, now evidenced: `user_dashboard/tiles.py` lists `database_health` as "to follow" and `summary.py` says no collector feeds it.
+* **DM-OPS-01:** DuckDB note corrected: `export_database` and `import_database` operations are complete (`duckdb/operations.json`), with `providers/duckdb/sql_dump.py` and `database_copy.py`. PostgreSQL still has no native backup and restore (pg_dump is not among the ported tools; the logical-tools workspace runs supervised host jobs). State unchanged.
+* **DM-OPS-03:** Partial -> **Built (code, openers on all six engines)**; `tools.json` of all six engines declares a test-data opener; front ends `Dialogs/NativeTestDataRecipeView.jsx`, `Dialogs/FirebirdTestData.jsx`; back end modules for PostgreSQL, MySQL, MariaDB, SQLite and DuckDB. Decision 4 (the surface belongs to Data Developer) is unchanged. Live run not done.
+* **DM-ADM-01 to 03:** evidence added in the rows (section 11b). PostgreSQL: screen `cdeadmin_ui/modules/postgresql_admin/PostgresqlActivityLocksWorkspace.jsx` with blocking PIDs and fenced cancel/terminate review then confirm, tool `postgresql-activity-locks`, Jest `PostgresqlAdminAndSurfaces.spec.jsx`, live test `tools/tests/test_postgresql_gui_parity.py` (not run). MySQL and MariaDB declare `terminate_query` and `terminate_connection` operations. A server-status block (uptime, connections) was not found in the PostgreSQL screen.
+* **DM-VER-01, DM-ENV-01, DM-OPS-06:** evidence added in the rows; states unchanged.
+* **Section 5:** MySQL object kinds 36 -> 33 (union of `resource_kinds` over the forms; the other five match). Stale draft-operation sentence replaced (no drafts left). Forms (41, 28, 31, 24, 13, 15) and tools (43, 39, 27, 49, 27, 27) recounted and match; the 7 + 11 other connector groups recounted and match. Section 6.0: the ports live in `providers/postgresql/native_tools/bin/` (eight utilities plus `pg_resetwal`; default `native` set in `web/config.py`).
+
+Still undecided: live behaviour of every row (not run); whether the native-port parity statements of section 6.0 hold today (tests skipped here); DM-ADM-02 plan on the SQL tab; DM-ADM-03 for any engine; DM-MENU-06 reach on a running application; "last reviewed" line left at 3 December because Built rows of sections 6.5, 6.7 and DM-VIEW were only checked for file existence, not behaviour.
+
 ## 1. Documents this one owns, keeps and depends on
 
 | Document | Relationship |
@@ -59,18 +96,18 @@ marked **verify** needs a live check before anyone relies on it.
 * **Tabbed icon bar:** the module's sections (the standard set defines 28 sections; the Data Navigator uses the catalogue, security, inspector, telemetry and connection sections among them).
 * **Views by node:** Dashboard, Properties, Statistics, SQL, Dependencies, Dependents, chosen by what the selected node is.
 
-## 5. Engine coverage today (descriptor packages, counted 3 December 2026)
+## 5. Engine coverage today (descriptor packages, counted 3 December 2026; operations, forms, kinds and tools recounted 6 December 2026)
 
 | Engine | Forms | Object kinds | Operations (complete / draft) | Tools declared | Security Manager |
 | --- | ---: | ---: | --- | ---: | --- |
 | PostgreSQL | 41 | 51 | 78 (73 / **0** / 5 blocked) | 43 | yes |
-| MySQL | 28 | 36 | 123 (123 / 0) | 39 | yes |
-| MariaDB | 31 | 36 | 90 (90 / 0) | 27 | **no descriptor** |
+| MySQL | 28 | 33 | 123 (123 / 0) | 39 | yes |
+| MariaDB | 31 | 36 | 90 (90 / 0) | 27 | descriptor draft, read side only (DM-SEC-02) |
 | Firebird (server and embedded) | 24 | 28 | 41 (41 / 0) | 49 | yes |
 | SQLite | 13 | 16 | 213 (203 / **0** / 10 blocked) | 27 | descriptor yes; the Security Manager excludes embedded engines |
 | DuckDB | 15 | 16 | 34 (34 / 0) | 27 | descriptor yes; excluded as above |
 
-All forms are marked complete. "Draft" operations have a declaration but are not yet marked complete. A third status, **blocked** (owner, 4 December 2026), marks an operation that cannot be proven in the standard test environment; it carries the reason and the environment it needs, and `docs/TEST_ENVIRONMENT_NEEDS.md` (generated by `tools/test_environment_needs.py`) lists them so the environment can be built. Draft operations: they are the largest known gap in PostgreSQL (13 of 78, down from 40; all 13 are host command-line tools) and SQLite (1 of 213 draft and 10 blocked, from 113 draft).
+All forms are marked complete. "Draft" operations have a declaration but are not yet marked complete. A third status, **blocked** (owner, 4 December 2026), marks an operation that cannot be proven in the standard test environment; it carries the reason and the environment it needs, and `docs/TEST_ENVIRONMENT_NEEDS.md` (generated by `tools/test_environment_needs.py`) lists them so the environment can be built. No operation is draft any more (6 December 2026): PostgreSQL had 40 drafts, then 13, now 0 (5 blocked); SQLite had 113, now 0 (10 blocked).
 Seven of the other 18 connector groups (CockroachDB, Dolt, immudb, TiDB, Vitess, XTDB, YugabyteDB) have several forms and operations; the other 11 have only a server form. They are outside Alpha 0.4.
 
 Back-end providers exist for all six (catalog capture, execution with paging and plan checks, cancel, native operations, monitoring), with the most modules for Firebird (about 150) and PostgreSQL. SQL completion and syntax checking profiles exist for 27 language profiles.
@@ -81,7 +118,7 @@ State: **Built** (code present and wired, from reading), **Partial**, **Gap** (n
 
 ### 6.0 Native ports of PostgreSQL host utilities (DM-EDIT-05, 4 December 2026)
 
-Following the owner direction to bundle no vendor command-line tools, eight PostgreSQL 18 utilities now run from **native Python ports** of the PostgreSQL 18.3 programs (`providers/postgresql/native_tools/`; PostgreSQL Licence, notices kept in each file): `pg_controldata`, `pg_test_timing`, `pg_test_fsync`, `pg_archivecleanup`, `pg_walsummary`, `pg_checksums`, `pg_amcheck` and `pgbench` (the built-in scenarios). They keep the originals' command lines, output and exit codes, so the host-tool pipeline (validation, review, receipts, cancellation) is unchanged. `CDEADMIN_POSTGRESQL_HOST_TOOLS` chooses `native` (default), `vendor` or `auto`.
+Following the owner direction to bundle no vendor command-line tools, eight PostgreSQL 18 utilities now run from **native Python ports** of the PostgreSQL 18.3 programs (`providers/postgresql/native_tools/bin/`; PostgreSQL Licence, notices kept in each file): `pg_controldata`, `pg_test_timing`, `pg_test_fsync`, `pg_archivecleanup`, `pg_walsummary`, `pg_checksums`, `pg_amcheck` and `pgbench` (the built-in scenarios). They keep the originals' command lines, output and exit codes, so the host-tool pipeline (validation, review, receipts, cancellation) is unchanged. `CDEADMIN_POSTGRESQL_HOST_TOOLS` chooses `native` (default), `vendor` or `auto`.
 
 * **Held to the C program:** `tools/tests/test_postgresql_native_tools.py` runs both on the same input: `pg_controldata` identical in three locales and on a corrupt control file; `pg_walsummary` identical on real summaries in every mode and on truncated, bad-magic, bad-CRC and missing files; `pg_archivecleanup` identical output and files removed across ten argument cases; `pg_checksums` enable leaves every relation page byte-identical, each tool verifies the other's cluster, corruption and refusals match, and disable leaves an equivalent control file; `pgbench` initialises identical tables, constraints, options and rows in 13 option cases, prints identical results for all nine scenario and protocol pairs and in every error and refusal case tried, performs exactly its scenario's work (balances, history rows and the statements the server logged for each protocol), and reports connection failures and error positions in libpq's words; `pg_amcheck` gives identical output and exit status in 49 option cases on healthy objects and on a heap table, a btree index and a TOAST table damaged on purpose, finds the same damage with several parallel jobs, and reports connection failures in the same words (it uses our own small protocol client, so it needs no driver; it reaches loopback servers with trust authentication only, because the pipeline has no password channel). `tools/tests/test_postgresql_host_tools.py` now runs every host-tool test with both the native launcher and the vendor binary.
 * **Limits:** `pg_test_timing` measures the clock from Python, so its figures are not comparable with the C program's (it says so on stderr); `pg_checksums` takes about a millisecond per 8 kB page; the launchers are POSIX only (Windows and macOS belong to the platform teams).
@@ -96,8 +133,8 @@ Following the owner direction to bundle no vendor command-line tools, eight Post
 | DM-CONN-03 | Verify an endpoint; saved or prompted credentials; silent first try for file databases | Built | `endpoints/service.py`, `Dialogs/index.jsx`. A prompt for a stored credential should never appear (finding 71, 83) |
 | DM-CONN-04 | Encrypted credential store; "connect as another user" is session-only | Built | `endpoints/credential_storage.py` |
 | DM-CONN-05 | Ordered routes and bounded failover before a session exists | Built | `endpoints/routing.py` |
-| DM-CONN-06 | Connection state icons and a connected count independent of an open tree | **Service built** | `connection_state/` (3 December 2026): the live state of every defined connection and the summary for the Connections tile. The icons exist; the route and the tile are not built |
-| DM-CONN-07 | A dropped connection raises an attention item | **Built in the service; not yet reported to** | The service produces the item (DM-D16); nothing consumes it yet because the attention feed (F1) is not built, and the session layer does not report drops yet |
+| DM-CONN-06 | Connection state icons and a connected count independent of an open tree | **Built, reachable (6 December 2026)** | `connection_state/` (3 December 2026): the live state of every defined connection and the summary. The Connections tile is built: `user_dashboard/summary.py` `_connections`, route `/cdeadmin/user_dashboard/summary`, `UserDashboard.jsx` `ConnectionsBand`. Not checked in a browser |
+| DM-CONN-07 | A dropped connection raises an attention item | **Built (code and unit tests, 6 December 2026)** | The service produces the item (DM-D16); `user_dashboard/attention.py` `attention_listener` posts and clears it on the attention feed; `data_studio/studio.py` `_report_session` reports opened, dropped and recovered. Drop-detection time not verified live |
 | DM-CONN-08 | Recently used connections and favourites | **Built; checked in the demo (3 December 2026)** | A per-user favourite flag on the registration (`endpoints/favourites.py`), set from the connection's context menu (Add to / Remove from favourites); favourites list first in the tree with a "★ Favourite" chip. Recents are the connections whose sessions opened, read from the activity journal (`connection_state/recents.py`) and shown with the favourites in My work on the user dashboard; a click opens the Data Navigator. Not built: favourite objects other than connections, a favourites group of its own in the tree, and recents of queries, jobs and designs |
 
 ### 6.2 The Data Explorer tree (DM-TREE)
@@ -107,7 +144,7 @@ Following the owner direction to bundle no vendor command-line tools, eight Post
 | DM-TREE-01 | Connectors, servers, databases, schemas, object groups, lazy loading, retry of an empty branch | Built | `providerDatabaseTree.js`, `tree/ObjectExplorer` |
 | DM-TREE-02 | Connector visibility per user | Built | `show_connector_*` preferences |
 | DM-TREE-03 | Tag filter, Search Objects, refresh a branch, paged "load more" | Built | `ObjectExplorerFilter.jsx` |
-| DM-TREE-04 | Search across a database's objects by name and kind | Partial | Search Objects exists; its reach on every engine is **verify** |
+| DM-TREE-04 | Search across a database's objects by name and kind | Partial | Search Objects openers are declared for PostgreSQL, MySQL and Firebird only; none found for MariaDB, SQLite, DuckDB (6 December 2026); live not run |
 | DM-TREE-05 | Drawer named for the module | Built | "Data Navigator" |
 
 ### 6.3 Menus and actions on a node (DM-MENU)
@@ -116,10 +153,10 @@ Following the owner direction to bundle no vendor command-line tools, eight Post
 | --- | --- | --- | --- |
 | DM-MENU-01 | Context menu built from the node's declared actions, in 15 fixed categories, with only whitelisted handlers | Built | `ProviderContextMenu.js` |
 | DM-MENU-02 | Edit, inspect, drop, create (with child kinds) and tier 2 and 3 operations, disabled with a reason when the version cannot do them | Built | `familyEditorContextActions` |
-| DM-MENU-03 | Browse data, open SQL editor, generate SQL, where used, dependencies and dependents | Built | "Generate SQL" handlers were not traced: **verify** |
+| DM-MENU-03 | Browse data, open SQL editor, generate SQL, where used, dependencies and dependents | **Partial (6 December 2026)** | Browse (`.browse` action) and Generate SQL (`context_menu.py` `_generate_sql_context_actions`, test `test_sql_surface_host.py`) built; Dependencies and Dependents tab in `ProviderObjectEditorHost.jsx` shows what the provider reports; a database-object "where used" action not found. Live not run |
 | DM-MENU-04 | Design shortcuts: design from this database, add to diagram, new cube or screen mesh from a table, query datasource for Analytics | Built | `DESIGN_SHORTCUT_TARGETS` |
-| DM-MENU-05 | PostgreSQL utilities (backup, restore, import/export, psql, grant wizard, search, maintenance, debugger, schema diff) | Built for PostgreSQL | Run through inherited code and the legacy identity bridge |
-| DM-MENU-06 | Equivalent utilities for the other five engines | Partial | Per-engine admin workspaces and tools declared in `tools.json`; reachability of the inherited tools for non-PostgreSQL engines is **verify** |
+| DM-MENU-05 | PostgreSQL utilities (backup, restore, import/export, psql, grant wizard, search, maintenance, debugger, schema diff) | Built for PostgreSQL (declared; live not run) | Run through inherited code and the legacy identity bridge. `postgresql/tools.json` declares all nine (`open_inherited_tool`: backup, restore, import_export, psql, grant_wizard, search_objects, maintenance, debugger, schema_diff); Jest `ProviderContextMenu.spec.js`, `test_ui_descriptor_tools.py` |
+| DM-MENU-06 | Equivalent utilities for the other five engines | Partial | Per-engine admin workspaces and tools declared in `tools.json`; no other engine uses the inherited tools (none declares `open_inherited_tool`). Native openers counted 6 December 2026 in `tools.json`/`operations.json`: MySQL (physical and instance backups, restores, data archive import, search), MariaDB (physical backups and recovery, data archive import; no search opener), Firebird (backup, gbak and nbackup restore, import, search), SQLite (script dump and import, table export; no search opener), DuckDB (export/import database, copy; no search opener). Live not run |
 
 ### 6.4 Object editors (DM-EDIT)
 
@@ -128,7 +165,7 @@ Following the owner direction to bundle no vendor command-line tools, eight Post
 | DM-EDIT-01 | Tabbed family editor from the descriptor, with validation, a SQL tab showing the exact plan, one-click apply, confirmation when the plan warns | Built | `ObjectEditor.jsx`. Inside a module tab the sections are on the icon bar |
 | DM-EDIT-02 | Tier 2 and 3 operation dialogs: plan, confirm, receipt, execution host, output | Built | `OperationDialog.jsx` |
 | DM-EDIT-03 | Read-only mode and native diff view | Built | |
-| DM-EDIT-04 | Bulk plan and apply | Built (back end) | `visual_admin_bulk_*`; front-end reach **verify** |
+| DM-EDIT-04 | Bulk plan and apply | Built (back end and front-end component) | `visual_admin_bulk_*`; `Dialogs/ProviderWorkspaceContent.jsx` posts plan and apply; Jest `ProviderWorkspaceContentData.spec.jsx`; the menu path to it was not traced |
 | DM-EDIT-05 | Every operation complete (not draft) for the six engines | **Gap (in progress)** | no drafts left: PostgreSQL has 5 blocked and SQLite 10 blocked operations (section 5; PostgreSQL: eight host utilities now run from native Python ports, see section 6.0; SQLite: 90 original-session editor operations closed 4 December 2026, through real native job managers; the blocked ones are in `docs/TEST_ENVIRONMENT_NEEDS.md`); PostgreSQL batches 1 to 3 (every PostgreSQL SQL operation: server, column, extended statistics, parameter and default privileges, indexes, catalog, foreign schema, prepared transactions) closed 3 December 2026 with live PostgreSQL 18.3 round trips. The 15 blocked operations wait only for the test environments registered in `docs/TEST_ENVIRONMENT_NEEDS.md`. **Owner: finish all before 0.4** |
 
 ### 6.5 Data Viewer (DM-VIEW; normative in `data_navigator_surfaces.rst`)
@@ -152,8 +189,8 @@ Following the owner direction to bundle no vendor command-line tools, eight Post
 | DM-SQL-03 | Several result sets, fields, messages, filter and export | Built | |
 | DM-SQL-04 | History, quick queries, tagged snippets, open and save files | Built | `workspace/query_history.py`, `sql_surface_host.py` |
 | DM-SQL-05 | Visual SQL builder (one query model shared with Analytics) | Built | CTE and window-function coverage is Analytics work (`ANALYTICS_MODULE.md` section 8) |
-| DM-SQL-06 | SQL notebooks | Partial | UI exists; a store beyond a project asset and validator was not found: **verify** |
-| DM-SQL-07 | Predictive completion and syntax checking for each engine's dialect | Built (profiles) | `nativeCompletion.js`, `language_profiles.json`. Full coverage per `six_engine_completion.rst` PRODUCT-EDIT-01/02 is **verify** |
+| DM-SQL-06 | SQL notebooks | Partial | UI exists (`cdeadmin_ui/projects/SQLNotebook.jsx`; `workspace/sql_notebooks.py`, project asset `cdeadmin.sql-notebook.v1`); a store beyond a project asset was not found: **verify** |
+| DM-SQL-07 | Predictive completion and syntax checking for each engine's dialect | Built (profiles) | `nativeCompletion.js`, `language_profiles.json`. 27 profiles (6 December 2026); unit tests per engine (`test_*_completion.py`, `test_*_language.py`, Jest `postgresqlCompletion.spec.js`). Full coverage per `six_engine_completion.rst` PRODUCT-EDIT-01/02 not run |
 | DM-SQL-08 | Choosing Run switches a single-panel layout to the results; a split layout stays split | Built | By design, owner 2026-12-03 |
 
 ### 6.7 Inspector, status and icon bar (DM-INSP)
@@ -172,20 +209,20 @@ Following the owner direction to bundle no vendor command-line tools, eight Post
 | DM-MON-02 | Engine metric catalogues pinned per version | Built | `*_metrics_*.json` |
 | DM-MON-03 | Collectors on their own connections, independent of viewers | Built (back end) | `workspace/monitoring_host.py` |
 | DM-MON-04 | Persistent history | **Partial** | Written to an external destination only if `CDEADMIN_MONITORING_HISTORY` is set; otherwise the trend history is lost at restart. ScratchBird history work is on hold |
-| DM-MON-05 | A viewer for every engine's dashboard | **Gap / verify** | Only two viewer types are registered (`firebird_monitoring`, `relational_monitoring`); an engine naming another shows "No dashboard is configured" |
-| DM-MON-06 | Alerting on a metric or a dropped connection | **Gap** | Analytics has job-keyed alerts; no per-connection alert source. Needed for the tray alerts |
-| DM-MON-07 | A summary of every monitored connection for the user dashboard | **Gap** | Needs a read model over the existing collectors |
+| DM-MON-05 | A viewer for every engine's dashboard | **Partial (6 December 2026)** | Two viewer types are registered in `ProviderDashboard.jsx` (`firebird_monitoring`, `relational_monitoring`); only Firebird, MySQL and MariaDB `tools.json` declare a `dashboard_viewer` (test covers MySQL and Firebird). PostgreSQL, SQLite and DuckDB open dashboards from menu openers but their default panel shows "No dashboard is configured for this connection". Live not run |
+| DM-MON-06 | Alerting on a metric or a dropped connection | **Partial (6 December 2026)** | Dropped-connection alert built (DM-CONN-07). Metric alert: Analytics has job-keyed alerts; no per-connection metric alert source found |
+| DM-MON-07 | A summary of every monitored connection for the user dashboard | **Gap** (rechecked 6 December 2026) | Needs a read model over the existing collectors; `user_dashboard/tiles.py` marks `database_health` "to follow" |
 
 ### 6.9 Maintenance, data movement and test data (DM-OPS)
 
 | ID | Capability | State | Where / note |
 | --- | --- | --- | --- |
-| DM-OPS-01 | Backup and restore, **all native, over the engine's own protocol or library, with no host tools** (owner, 2026-12-03: PostgreSQL is native too): PostgreSQL (the existing host-tool path is retired for backup and restore when the native path is qualified; reach **verify**), MySQL and MariaDB native; SQLite online backup; Firebird local backup and restore | Built (back end) except PostgreSQL native | DuckDB: only permission declarations and copy and dump modules seen: **verify** |
+| DM-OPS-01 | Backup and restore, **all native, over the engine's own protocol or library, with no host tools** (owner, 2026-12-03: PostgreSQL is native too): PostgreSQL (the existing host-tool path is retired for backup and restore when the native path is qualified; reach **verify**), MySQL and MariaDB native; SQLite online backup; Firebird local backup and restore | Built (back end) except PostgreSQL native | DuckDB: `export_database` and `import_database` operations complete (`duckdb/operations.json`; `providers/duckdb/sql_dump.py`, `database_copy.py`); live not run. PostgreSQL: pg_dump is not ported; backup runs as supervised host jobs (`postgresql-logical-tools`) |
 | DM-OPS-02 | Import and export per engine, including DDN-based transfer between database targets | Built (back end) | `workspace/transfer.py`, `*_data_import.py` |
-| DM-OPS-03 | Test-data generation | Partial | Back end for five engines; the surface is Data Developer's (decision 4) |
+| DM-OPS-03 | Test-data generation | **Built (code, 6 December 2026)** | Back end for PostgreSQL, MySQL, MariaDB, SQLite, DuckDB (`workspace/*_test_data.py`); openers declared for all six engines, front ends `NativeTestDataRecipeView.jsx`, `FirebirdTestData.jsx`; the surface is Data Developer's (decision 4). Live not run |
 | DM-OPS-04 | Maintenance operations (analyze, vacuum, check and others) | Built | Through operation dialogs; the draft operations are DM-EDIT-05 |
 | DM-OPS-05 | Native operation record: events, evidence, idempotency keys, provider audit | Built | `cdeadmin/operations/` |
-| DM-OPS-06 | Record each backup and each restore drill (when, by whom, result, which database) so the Project Manager can show "backup and restore proof" (`PM-SYS-02`) | **Gap** | The operation record holds applied operations; a per-database backup and drill history is not a defined read model |
+| DM-OPS-06 | Record each backup and each restore drill (when, by whom, result, which database) so the Project Manager can show "backup and restore proof" (`PM-SYS-02`) | **Gap** | The operation record holds applied operations; a per-database backup and drill history is not a defined read model (rechecked 6 December 2026: no such code found) |
 
 ### 6.10 Security Manager (DM-SEC)
 
@@ -230,15 +267,15 @@ The module is acceptable for Alpha 0.4 when, for each of the six engines, all of
 
 | Gap | Rows |
 | --- | --- |
-| Complete the draft operations (PostgreSQL 40, SQLite 113) or remove them | DM-EDIT-05 |
-| A dashboard viewer for every engine, or an honest "no dashboard" per engine | DM-MON-05 |
+| Complete the draft operations (PostgreSQL 40, SQLite 113; none draft on 6 December 2026, 15 blocked on the environments in `docs/TEST_ENVIRONMENT_NEEDS.md`) | DM-EDIT-05 |
+| A dashboard viewer for every engine, or an honest "no dashboard" per engine (6 December 2026: viewers for Firebird, MySQL, MariaDB; PostgreSQL, SQLite, DuckDB declare none) | DM-MON-05 |
 | Persistent metric history | DM-MON-04 |
-| Connection state service, events and alerts | DM-CONN-06, 07; DM-MON-06, 07 |
+| Connection state service, events and alerts (6 December 2026: DM-CONN-06, 07 built; DM-MON-06 metric half and DM-MON-07 still open) | DM-CONN-06, 07; DM-MON-06, 07 |
 | Recents and favourites in the tree | DM-CONN-08 |
 | MariaDB security descriptor | DM-SEC-02 |
 | Confirm reach of backup, restore, import and export for each engine; DuckDB backup and restore | DM-MENU-06, DM-OPS-01 |
 | Per-database backup and restore-drill history | DM-OPS-06 |
-| A front-end surface for test data | DM-OPS-03 |
+| A front-end surface for test data (6 December 2026: openers and front ends exist for all six engines; ownership is Data Developer) | DM-OPS-03 |
 | Notebook storage | DM-SQL-06 |
 | Live check of every row marked **verify** | all |
 | The remaining inherited-code dependencies for PostgreSQL utilities | DM-MENU-05 |
@@ -271,11 +308,11 @@ Owner answers on the working screens (`docs/UI_DATA_ENGINE_MANAGER_SCREENS.md`):
 | ID | Requirement | Note |
 | --- | --- | --- |
 | DM-CONN-06 | **A connection is one engine instance as the engine itself defines it.** Firebird: **one per database**. MySQL and MariaDB: **one per host and port**, reaching every database on that instance (two instances on one machine with different ports or directories are two connections). SQLite and DuckDB: one per file. PostgreSQL: **assumed one per host and port** like MySQL (**confirm**). Counts on Home and the user dashboard use this unit | Owner, 2026-12-03 |
-| DM-ADM-01 | **Sessions and locks:** list sessions with state, current statement, duration, client and the **blocking chain**; a measure the engine does not report is shown as *not reported* | Per engine; start with PostgreSQL and extend |
-| DM-ADM-02 | **End a session** and **cancel a query** as reviewed operations: a stated consequence, an explicit acknowledgement, the plan on the SQL tab, and an unknown outcome shown as unknown | Permission-gated |
-| DM-ADM-03 | **Server status** (version, uptime, connections, key settings) on the same administration tab | Per engine |
+| DM-ADM-01 | **Sessions and locks:** list sessions with state, current statement, duration, client and the **blocking chain**; a measure the engine does not report is shown as *not reported* | Per engine; start with PostgreSQL and extend. 6 December 2026: PostgreSQL screen built (`PostgresqlActivityLocksWorkspace.jsx`, blocking PIDs; Jest test; live test not run); other engines not found as a sessions screen |
+| DM-ADM-02 | **End a session** and **cancel a query** as reviewed operations: a stated consequence, an explicit acknowledgement, the plan on the SQL tab, and an unknown outcome shown as unknown | Permission-gated. 6 December 2026: PostgreSQL fenced cancel/terminate review then confirm (same screen); MySQL and MariaDB `terminate_query` and `terminate_connection` operations; plan on the SQL tab not checked. `dm.session.*` permissions are still Proposed (`PERMISSION_REGISTER.md`) |
+| DM-ADM-03 | **Server status** (version, uptime, connections, key settings) on the same administration tab | Per engine. 6 December 2026: no status block (uptime, connections) found in the PostgreSQL screen |
 | DM-ADM-04 | The set of operations each engine offers is **declared in its descriptor**; an operation an engine cannot do is not offered | Never lowest common denominator |
-| DM-VER-01 | **Version currency:** a read-only estate list of each connection's engine version, the vendor's support state and an advice line; **no upgrade planning**; a version with no support entry shows *unknown* | Source of support dates **open** |
+| DM-VER-01 | **Version currency:** a read-only estate list of each connection's engine version, the vendor's support state and an advice line; **no upgrade planning**; a version with no support entry shows *unknown* | Source of support dates **open**. 6 December 2026: only a PostgreSQL admission table exists (`providers/postgresql/support_policy.py`, `support_state`); no estate list found |
 
 ## 11c. Decisions from the gap review, 3 December 2026
 
@@ -285,7 +322,7 @@ Owner approved these proposed defaults from `docs/SPEC_GAP_REGISTER.md`:
 | --- | --- |
 | DM-D16 | **The dropped-connection alert** (DM-MON-06, GAP-DEM-06) shows the connection name, engine, environment tag, the time it dropped, the last error text and an "as of" time. It raises a **warning** item on the attention feed, **critical** when the connection is tagged Production, and **clears itself** when the connection returns. It is the first producer for the connection-state service (F2) and the attention feed (F1). |
 | DM-D17 | **Registration fields** (DM-CONN-01, 05; GAP-DEM-05): name, engine, address (host and port, or a file), credential reference (stored or prompted), environment tag from the fixed set (decision 15), favourite flag, and ordered fallback addresses. An engine descriptor adds only its own extras. |
-| DM-D18 | **Environments page** (DM-ENV-01, from GAP-DD-01): the promotion path is set on one **Environments** page in this module. Default order: Development, Staging, Production; Personal and Analysis sit outside the path. Data Developer shows the path read-only. |
+| DM-D18 | **Environments page** (DM-ENV-01, from GAP-DD-01): the promotion path is set on one **Environments** page in this module. Default order: Development, Staging, Production; Personal and Analysis sit outside the path. Data Developer shows the path read-only. 6 December 2026: the tag itself is built (`endpoints/environment_tags.py`); an Environments page with the ordered path was not found. |
 
 ## 11d. Decisions from the gap review, second round, 3 December 2026
 
@@ -308,7 +345,7 @@ Owner approved these proposed defaults from `docs/SPEC_GAP_REGISTER.md` (each as
 * **The journal:** `journal_listener` writes opened, closed, dropped, recovered and failed changes into the user's activity journal; changes with no owner are not journaled.
 * **The first producer** is verification: every change to an endpoint's verification state reports through `EndpointService._record_verification` (never raising).
 
-**Not wired yet:** the session layer (opened, closed, dropped, recovered, reconnecting, gave up), which owns the sessions; a route that returns the summary and the items; the attention feed and tray that raise the items (F1); and the Connections tile.
+**Not wired yet (as of 3 December 2026; superseded 6 December 2026: the session layer reports through `data_studio/studio.py` `_report_session`, the attention feed is `user_dashboard/attention.py`, the route is `/cdeadmin/user_dashboard/summary` and the tile is built; the "Tray" is `user_dashboard/alerts.py` with the Electron `attentionTray.js`):** the session layer (opened, closed, dropped, recovered, reconnecting, gave up), which owns the sessions; a route that returns the summary and the items; the attention feed and tray that raise the items (F1); and the Connections tile.
 
 ## 12. Implementation plan (proposed)
 

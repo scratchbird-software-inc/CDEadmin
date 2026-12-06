@@ -3,13 +3,57 @@
 **Status: draft for owner review, 3 December 2026. Not yet approved.** Written from the planning session of that date. Nothing in this document is implemented by it.
 PostgreSQL Licence.
 
-*Documentation last reviewed: 3 December 2026, for Alpha 0.4 (in preparation, not yet released). This is a new specification, written that day.*
+*Documentation last reviewed: 6 December 2026 (sections 4, 5.1 and 5.3a status statements refreshed against the code; the rest of the sections have no code to compare), for Alpha 0.4 (in preparation, not yet released). Specification written 3 December 2026.*
+
+## Refresh, 6 December 2026
+
+Read against the code on 6 December 2026. Python tests run: `tools/tests/test_erd_extensions.py` and `test_shared_ddn_and_erd.py` (10 passed). No Jest or browser run, so nothing below is a UI or browser acceptance. Owner decisions, requirement text and IDs are unchanged. The sections 5.x tables have no state column; rows there are reported here instead.
+
+Reachability: the module Home page (`shell/moduleCatalog.js`, `design-planning`) lists only **ERD & Data Modelling** and **Cube Designer** (`docs/MODULE_INTEGRATION_NOTES.md` section 1). A **Diagrams** activity exists in the DDN module (`integrations/ddn/module.js`, `DiagramsNavigator.jsx`). No landscape, whiteboard (stand-alone), mind map, document or dictionary surface is registered.
+
+Rows changed (evidence added; no state value changed unless shown):
+
+* DP-ERD-01: Built, kept. Evidence: `ERDDesignerSurface.jsx` `getLevelOptions` offers `all`, conceptual, logical, physical and deployment, so both views exist (DP-D27 level switch exists as a selector). Whether the stacked "all" view is still unreadable (finding 44) is unverified.
+* DP-ERD-02: Built, kept; evidence added. SQL, DBML and catalog import: `ERDModelsNavigator.jsx` import modal, `erd_extensions.py` `parse_sql_ddl_cleanroom`, `parse_dbml_cleanroom`, `import_erd_external`; test `test_import_erd_sql_dbml_and_live_sqlite_catalog` (live catalog: SQLite only). The "Sample Four-Level Operations Schema" template is still an option at `ERDModelsNavigator.jsx` line 681; finding 17 unverified (needs a browser).
+* DP-ERD-03: Built, kept; evidence: `promote_whiteboard_to_design`, route `erd/promote-whiteboard`, test `test_four_level_crud_sketch_look_and_whiteboard_promotion`.
+* DP-ERD-04: Built, kept; evidence: `mutate_erd_elements`, `inspect_erd_elements`, same test.
+* DP-ERD-05: Built, kept; evidence: `evaluate_or_apply_erd_standards`, test `test_naming_standards_check_waivers_and_auto_fix`.
+* DP-ERD-06: Built, kept; evidence: checkpoint history drawer and diff in `ERDDesignerSurface.jsx` (`DesignCheckpointHistoryDrawer`); test `test_acceptance_policy_a9_and_design_inclusion_pinning_a10` covers versions and acceptance only. Diff test coverage unverified.
+* DP-ERD-07: Built, kept; evidence: `_ensure_erd_review_adapter`, `plan_or_submit_erd_deployment`, route `erd/alter-plan`, test `test_alter_plan_risks_migrations_operation_bus_and_env_matrix`.
+* DP-ERD-08: Built, kept; evidence: server layout and tiling test `test_server_layered_layout_pinned_nodes_and_tiling`; the surface shows a tile count (`ERDDesignerSurface.jsx` line 2504). Finding 44 and the DDN reference comparison are unverified.
+* DP-ERD-09: Built, kept; evidence: `WhereUsedDialog`, `design_shortcut` event handling in `ERDDesignerSurface.jsx`; `where_used.py`. Test coverage by `ERDDesignerSurface.spec.jsx` ("handles cdeadmin:design-shortcut events").
+* DP-LAND-04 (drift overlay): New (not built as a landscape), but partly present for ERD deployment-level diagrams: `shared_ddn.py` `compute_system_diagram_drift` (matched, missing_in_live, property_drift, unmodeled_live) and `propose_system_diagram_change`, route `erd/drift`, drift dialog in `ERDDesignerSurface.jsx`, test `test_four_level_erd_ddn_conversion_d4_and_system_drift_d1`. Live nodes are supplied by the caller; no generation from the registered estate and no Ignore or Keep as planned actions were found.
+* Section 5.3a notation table: "State today" confirmed correct against `integrations/ddn/diagrams.js` (`DIAGRAM_NOTATIONS`: Crow's foot and DDN relations graph available; Chen, UML class, ORM and Chebotko listed unavailable; no general-diagram notations offered). No change.
+* DP-SRC-02 and DP-SRC-03 (no state column): partly present. Import of DDL into a model exists (`import_erd_external`); model-to-live-catalogue difference exists (`erd_extensions.py` `_diff_against_live_catalog`, alter plan). Model-to-files difference and the per-difference Carry/Direction choice (DP-D17) and a Compare tab (DP-D12) were not found. DP-SRC-01 (generate SQL files in Data Developer's layout): `_format_migration_scripts` produces migration scripts; the Data Developer layout (`DD-GIT-01`) link is unverified.
+
+### Second pass, 6 December 2026
+
+Read: `design_store/cube_ddn.py` `accept_cube`, `design_store/routes.py` (`version_accept`, `cube_leave_accepted`), `design_store/service.py` (git functions), `design_store/shared_ddn.py`, `robin_scene_engine.py`, `ERDDesignerSurface.jsx`. Python only; no new test run.
+
+* DP-ERD-06: Built, kept; the diff now has a named test (see the row). The drawer has no Jest coverage that was found (`ERDDesignerSurface.spec.jsx` mentions no checkpoint diff).
+* DP-D13 (cube accept gate), exact state. **Checked before acceptance in code:** (1) the caller must hold the project role `manager` (`routes.py` `version_accept`, passed to `accept_with_policy` as `has_scratchrobin_permission`); (2) if `require_git_review` is set, a review reference is required (policy check inside `accept_with_policy`); (3) the draft is refused with a conflict if the active version changed since the draft branched (`accept_cube` calls `diff_cube_ddn` and raises `DesignStoreConflict` when `has_active_changes`); the dialog message appears in `CubeDesignerSurface.jsx`. **Not checked:** that database changes (for example materialized aggregates) were reviewed. `accept_cube` applies the cube to the semantic-model store first and then returns `materialization_review_plan`; the dialog (`submitAccept`) shows the plan afterwards and states that DDL is never executed automatically. So the plan is shown after acceptance, and the requirement "accept stays disabled until reviewed" is **not met**. The permission is the existing project role, not a dedicated cube-accept permission (DP-D26): no such permission id was found. The Git review is optional per accept, not a standing gate. Both are gaps against DP-D13 and DP-D26, not changed here (decisions).
+* Layout storage question: the ERD scene reads and writes layout in the **private** annotation namespace `scratchrobin.layout` (fields `layout_x`, `layout_y`, `layout_pinned`; written by `shared_ddn.py` around line 507, read by `robin_scene_engine.py` lines 1650 to 1662 and the placement parser in `shared_ddn.py` lines 340 to 375). No code in `design_store/` or `DDNDesignerSurface.jsx` reads or writes the DDN `position` and `pinned` appearance properties for ERD layout (the `position` hits are BI dashboards and CSS). The "To confirm with the DDN team" item in section 6 therefore stands, and the current storage is the private annotation the owner asked to move away from once the property is confirmed. Covered by `test_server_layered_layout_pinned_nodes_and_tiling`.
+* DP-SRC-01: no code writes **structure-as-SQL files** from the physical level into a repository. What exists: `erd_extensions.py` `_format_migration_scripts` returns plain SQL, Flyway, Liquibase and Atlas text for an alter plan (route `erd/alter-plan`; the surface offers a migration format and shows the text; no write to a file or repository). Design DDN text can be written to and read from a linked Git worktree: `service.py` `link_git`, `export_to_git`, `import_from_git`, `check_git_drift`, routes in `routes.py` (lines 942 to 977), "Git Sync" modal in `ERDDesignerSurface.jsx`, test `test_asset_blob_cap_git_sync_dependencies_deployments_and_fts` (exercised with a question design). That is DDN in Git (DP-D4's model side), not SQL files.
+* DP-SRC-02: import of DDL text into a model exists (`import_erd_external`); reading SQL **files from a repository** back into a model: not found. DP-SRC-03: model-versus-live-catalogue difference exists; model-versus-files: not found. DP-SRC-04: design-only levels are stored in the same DDN, and `import_erd_external` creates a model; whether a re-import preserves non-physical levels was not tested. DP-SRC-05: the plan is a review adapter (DP-ERD-07); it does not call Data Developer's compare and deploy, which is itself not built as a module (`docs/DATA_DEVELOPER.md`).
+* Section 5.x tables: they carry a Note column, not a state. The notes already hold the state where it is known (DP-LAND-04). First pass evidence stands for the others; nothing more added because no further evidence was found (sections 5.1 to 5.5 have no code beyond what is listed above).
+
+Checked, nothing found in code, so rows stay as proposed or planned: DP-LAND-01 to 03, 05 to 07; DP-WB (stand-alone whiteboard; only the ERD conceptual level and promotion exist); DP-MM-01 to 06 (`mindmap.basic@1` appears only in the `workspace/ddn/workspace_admission.mjs` allow-list); DP-DOC-01 to 07 (no data dictionary code found by grep; Markdown notebooks and project assets exist outside this module, unverified for documents); DP-D13 gate and DP-D26 permission for cube accept (see `docs/CUBES.md` refresh).
 
 Owner words for the module (`docs/MODULE_MAP.md`, 2026-12-02): *"ERD, whiteboard, mind maps, DDN, documentation."* Here "planning" means **visual planning**
 (whiteboards, mind maps, landscape diagrams); task and schedule planning belongs to the Project Manager.
 
 **This module depends on the DDN project.** Owner, 2026-12-03: **the notations and features it needs are all in DDN currently**; the DDN team is still working on its own specifications and expansions. I confirmed the profile ids by reading the DDN checkout read-only (revision `13b56068`); section 6 lists them. The ERD gets surface fixes only until the other modules are finished. The DDN
 client tools are the **reference display**: where Robin's output differs from them for the same DDN, Robin is corrected, never DDN (`AGENTS.md`, 2026-12-02). Rows that use a DDN profile or feature are marked **DDN** and name it.
+
+### Screens against the mockups (moved here from the generated `UI_DESIGN_PLANNING_SCREENS.md`, which a generator rewrites)
+
+This is a mockup specification, not a status document: it has no state column, and it is generated (a hand edit here is lost when `tools/ui_mockups/build_design_planning.py` runs, so the generator needs the same note). No row changed. What the code shows today for its screens:
+
+* **Built as screens:** Model designer (`integrations/ddn/ERDDesignerSurface.jsx`), Cube designer model, usage and accept (`CubeDesignerSurface.jsx`), and a Diagrams navigator (`DiagramsNavigator.jsx`). Reachable from the Design & Planning Home page: only ERD & Data Modelling and Cube Designer (`shell/moduleCatalog.js`).
+* **Partly:** Compare and change plan (alter-plan and drift dialogs inside the model designer; no separate Compare tab, DP-D12); Landscape (ERD drift only).
+* **Not found in code:** Landscape surface, rack view, Whiteboard (stand-alone), Mind map, Document, Data dictionary.
+* **Cube screens versus code:** the mockup lists Calculated, KPI and Bridge controls and Import in the icon bars. The designer has no calculated-measure, KPI or bridge editor and no import (`CubeDesignerSurface.jsx`); it has export (SML, Ossie), perspectives and translations dialogs. Cube Accept being blocked until database changes are reviewed (decision 4) was not found in `accept_cube`. See `docs/CUBES.md` refresh.
+* Unverified: whether the built screens match the mockup icon-bar groups (no browser run).
 
 ## 1. Owner decisions, 2026-12-03
 
@@ -59,12 +103,12 @@ What exists today, from reading the code (`ERDDesignerSurface.jsx`, `design_stor
 
 | ID | Capability | State |
 | --- | --- | --- |
-| DP-ERD-01 | Four levels, viewed all together or one at a time (conceptual shown as the whiteboard) | Built |
+| DP-ERD-01 | Four levels, viewed all together or one at a time (conceptual shown as the whiteboard) | Built (code and UI: `getLevelOptions` in `ERDDesignerSurface.jsx`; spec `ERDDesignerSurface.spec.jsx`) |
 | DP-ERD-02 | Create a model from a template, from a live catalogue, from SQL DDL or from DBML (clean-room parsers) | Built. The live catalogue import has been run through the interface for PostgreSQL and SQLite only; the "sample four-level" template did not apply in one check (finding 17) |
-| DP-ERD-03 | Promote a whiteboard to a design | Built |
+| DP-ERD-03 | Promote a whiteboard to a design | Built (`promote_whiteboard_to_design`; Python test) |
 | DP-ERD-04 | Add and edit elements at each level with an inspector | Built |
-| DP-ERD-05 | Naming standards with waivers | Built |
-| DP-ERD-06 | Checkpoints and diff | Built |
+| DP-ERD-05 | Naming standards with waivers | Built (`evaluate_or_apply_erd_standards`; Python test) |
+| DP-ERD-06 | Checkpoints and diff | Built (code and UI: `DesignCheckpointHistoryDrawer`; diff covered by Python test `test_checkpoint_diff_tracks_added_modified_and_removed_ddn_elements` in `tools/tests/test_where_used_and_diff.py`; no Jest spec for the drawer's diff view found) |
 | DP-ERD-07 | Alter-review adapter (a change plan for review) | Built; applying is Data Developer's |
 | DP-ERD-08 | Server-side layered layout and tiling, fit and zoom, export as SVG | Built. **Known problems:** the four levels stack vertically in one tall picture and text is too small to read (finding 44); layout and routing are to be compared with the DDN reference procedures once the DDN team finishes |
 | DP-ERD-09 | Where-used and design-from-database shortcuts | Built |
@@ -82,7 +126,7 @@ A landscape diagram shows servers, databases, hosts and the links between them.
 | DP-LAND-01 | **Generate** a landscape from the registered servers, database targets, replication links and Project Manager assets (hosts) | Uses data Robin already holds; layout by the shared libraries |
 | DP-LAND-02 | **Hand-drawn landscapes** with elements bound to a connection, host or asset | Owner decision 2026-11-10 (both generated and bound hand-drawn) |
 | DP-LAND-03 | **Live status** on each element from Health Reporter (OK, warning, critical, unknown, stale), with "as of" time | Status is an overlay, never saved in the diagram file |
-| DP-LAND-04 | **Drift overlay:** what exists but is not drawn, and what is drawn but no longer exists | Never deletes or adds without a person's confirmation |
+| DP-LAND-04 | **Drift overlay:** what exists but is not drawn, and what is drawn but no longer exists | Never deletes or adds without a person's confirmation. Partly present for ERD deployment diagrams only (`compute_system_diagram_drift`, route `erd/drift`, Python test); no landscape surface (6 December 2026) |
 | DP-LAND-05 | Click an element to open its connection, host, asset or alert | After unlocking if locked |
 | DP-LAND-06 | Appears as a tile on the user dashboard | A display-only view; edits happen in this module |
 | DP-LAND-07 | Deployment-level ERD elements (machines, racks, cloud locations, instance types) link to the same hosts | **DDN**: candidate profiles `network.basic@1`, `network.rack@1`, `c4.deployment@1`, `uml.deployment@1`; which to use is open (section 9) |

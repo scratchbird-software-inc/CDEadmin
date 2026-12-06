@@ -5,6 +5,24 @@ PostgreSQL Licence.
 
 *Documentation last reviewed: 3 December 2026, for Alpha 0.4 (in preparation, not yet released). This is a new specification, written that day.*
 
+## Refresh, 6 December 2026
+
+Checked against the code. Changed rows (1):
+* Section 3, "Document writers for DOCX, ODT, Markdown and HTML": Gap -> split in two. Markdown and HTML writers plus the document model: built and tested (`web/pgadmin/cdeadmin/report_engine/{document,markdown,html}.py`; `tools/tests/test_report_writers.py`, 25 tests, passing on 2026-12-06), code exists only: nothing outside the tests imports `report_engine` (grep of `web/` and `tools/`), so no route or user-interface path. DOCX, ODT and PDF document layout stay Gap: no such writer in `report_engine/` (its `__init__.py` says they come later).
+Checked, unchanged and true: section 3 result export (`results/renderers.py` `export_xlsx`, `export_pdf`), delivery (`report_delivery/service.py`, kinds `smtp` and `s3` only, so folder delivery is still a Gap), scheduler (`report_scheduler/`), Analytics delivery (`bi_jobs/`); section 7 Markdown and HTML lines already matched the code; DOCX, ODT stay "New".
+Not decided: section 5 (RP-TPL), 6, 8, 9, 10, 12 carry no state cells; the template model, designer, editor, sign-off, event triggers and standard templates have no code (grep for `template`/`sign_off` finds no report module outside `report_engine/document.py`'s `SignOff` data type). unverified 2026-12-06 beyond that grep.
+The "last reviewed" line is not changed: only the state tables were refreshed, not every proposed item.
+
+**Second pass, 6 December 2026: what exists per group** (code exists / reachable from the interface / test).
+* **Template model and designer (RP-TPL-01 to 13): none.** `report_engine/` is 745 lines: a resolved-document model (`document.py`: Heading, Paragraph, Table, Image, PageBreak, TableOfContents, Prompt, Gap, ChartUnavailable, SignOff, Meta) and the Markdown and HTML writers. It holds a finished report, not a template: no template blocks, fields, conditionals, repeats, versions, status, preview, import or export. No designer screen: grep of `web/pgadmin/static/js` for report designer, report template finds nothing; the only report code in the front end is classification of project assets of the types `cdeadmin.project.report.print.v1` and `...pdf.v1` into Print and PDF folders (`workspace/project_navigator.py`, `projects/ProjectNavigatorModel.js`), which holds no template model. Mock-ups exist (`docs/en_US/design_assets/reporting/10-template-designer.html` to `19-template-library.html`).
+* **Generating, editing and sign-off (RP-RPT): partial data types only.** `document.py` has `Prompt` (a field a person must supply), `Gap` (a gap shown as a gap), `SignOff` and `SignOffEntry`; no generator fills them from sources, there is no editor, no separation of generated and edited text, no sign-off flow and no recorded status. Test: `tools/tests/test_report_writers.py` covers the writers and the types; not reachable from the interface.
+* **Formats (RP-FMT):** unchanged from the first pass: Markdown and HTML writers exist (code and test, no route); XLSX, ODS, CSV, PDF, JSON, SQL exist for result export only (`results/renderers.py`); DOCX, ODT and a PDF document layout: none.
+* **Delivery (section 8):** exists as before (`report_delivery/service.py`: SMTP and S3 profiles; the scheduler delivers through them; `bi_jobs/delivery.py` for job alerts and subscriptions with the outward-effect switch). No folder target, no send-review step for narrative reports, no approved-recipient-domain setting for reports, no report permission codes: none found.
+* **Triggers (RP-TRG): schedule only, and not for templates.** `report_scheduler/` has five-field cron schedules with delegated grants and occurrence states (`scheduled` to `delivered`, `outcome_unknown`; `service.py`, `models.py`), subject-agnostic. Event triggers for reports: **none**; the only event code is `bi_jobs/event_watcher.py`, which listens to Firebird `POST_EVENT` to refresh a cached datasource, not to start a report. No "incident resolved" event exists (the incident record is not built). On demand and data-condition: none.
+* **Standard templates (RP-LIB): none.** No incident report, access review pack, asset register, estate summary or availability template; their data sources (incident record, Health Reporter reports) are not built either.
+
+**Could not decide:** whether the report scheduler is reachable from an interface route (its registration was found only through `bi/embeds.py` and `bi/embed_scheduler.py`, for embed delivery, and a flag in `semantic_models/service.py`); the "last reviewed" line is unchanged because sections 11 to 13 were not read row by row.
+
 Owner words for the module (`docs/MODULE_MAP.md`, 2026-12-02): *"report designer and export format setup, including automated reports."*
 Boundary already agreed with Analytics (`docs/ANALYTICS_MODULE.md` AD-9): Analytics owns analysis content and its delivery; **Reporting owns report documents** (layout, pagination, export format templates) and reuses the delivery engine and the one result-export service.
 
@@ -41,7 +59,8 @@ Boundary already agreed with Analytics (`docs/ANALYTICS_MODULE.md` AD-9): Analyt
 | Scheduler with a worker and delegated credentials | Built | `cdeadmin/report_scheduler/` |
 | Analytics delivery: job-keyed alerts and subscriptions, signed embeds, publication (switched off by default) | Built | `cdeadmin/bi_jobs/` |
 | **Document template model and designer** | **Gap** | |
-| **Document writers for DOCX, ODT, Markdown and HTML** | **Gap** | Only data and PDF export exist |
+| **Document model and Markdown and HTML writers** | Built; tested; **not reachable from the interface** (no route, menu or caller outside the tests) | `cdeadmin/report_engine/` (`document.py`, `markdown.py`, `html.py`); `tools/tests/test_report_writers.py` |
+| **Document writers for DOCX and ODT, and the PDF document layout** | **Gap** | No writer in `report_engine/`; only data-table PDF export (`results/renderers.py`) exists |
 | **Generated-versus-edited editor, review and sign-off record** | **Gap** | |
 | **Event triggers** (an incident resolved) | **Gap** | Depends on the incident record |
 | **Folder delivery and the recipient allow-list** | **Gap** | Delivery profiles exist for SMTP and S3 only |

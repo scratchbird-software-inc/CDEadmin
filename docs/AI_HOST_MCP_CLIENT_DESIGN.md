@@ -59,7 +59,7 @@ compatibility adapter is specified.
 
 ### 3.3 Protocol
 
-* **Stateless request and response only** (the 2026-07-28 profile): `tools/list` and `tools/call` as single HTTPS POSTs; no
+* **Stateless request and response only** (the 2026-07-28 profile): the `list tools` and `call tool` methods as single HTTPS POSTs; no
   long-lived session, no sampling, no roots, no server-initiated requests. A server that requires a session, or advertises an
   older profile only, is `version_incompatible` with the reason. The negotiated version is stored on the record.
 * Remote tasks (the Tasks extension) are **not** supported in the first version: a call that answers "task" is refused as

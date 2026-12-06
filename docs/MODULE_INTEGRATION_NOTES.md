@@ -46,11 +46,15 @@ The launcher shows the seven modules. Everything that was an application or a pl
 * **Live demo state:** disposable `lc-*` project assets, five AI connectors and connection grants were created in the demo estate (project `analytics`) for the live check and not removed.
 * **MCP and external-service connectors:** deferred by the owner (`docs/AI_HOST_MCP_CLIENT_DESIGN.md`).
 * **Security finding (confirmed in the code, not changed):** `_verify_unlock_credentials` in `shell_authority.py` unlocks the session on an **empty password in desktop mode** even for a user who has a password hash (it only refuses an empty password in server mode). Anyone at an unattended desktop session can unlock it. Needs an owner decision (the comment says the rule exists for users with no local password, so the fix is to require the password when a hash exists).
+* **Repository gates.** `tools/cdeadmin_architecture_gate.py` reports 4 `no-common-engine-branch` violations in `web/pgadmin/cdeadmin/sdk/query_guard.py` (lines 51 and 66 among them). They are older than the AI and module work and are not in code written for it. `validate_ui_descriptors.py` passes with the lint counts enforced.
+* **Lint.** ESLint is clean on the AI, Discovery and shell code except one unused-variable warning (`sqlTab`, `regression/javascript/cdeadmin/ProjectShell.spec.jsx`).
+* **Test load.** Several shell specs (`SqlEditorSurface`, `DataEditSurface`, `ProjectShell`) time out or fail when about 20 Jest suites run in parallel and pass alone or with `--maxWorkers=3`. Run them that way.
+* **How the merge was verified.** Jest only: the module launcher spec, the 20 shell-related suites (161 tests), and the 156 Python shell, dashboard and catalogue tests. The AI Python suite last passed at 490 tests. Nothing was clicked through in a browser.
 * Still waiting on DDN: the DDN refresh, the seven uncommitted DDN files, the bundle rebuild and the browser check of every page change since the AI work began (column rules and Discovery index screens, host connectors, the launcher, the Home pages).
 
 ## 3. Missing or partial, by module (from the specifications)
 
-*Compiled by a read-only research pass over the module specifications. States are quoted from the documents; items the documents call built are not listed. I checked only the unlock finding above against the code. One item of the pass is noted as stale: `REPORTING.md` section 3 still lists the document writers as a gap although `report_engine/` now has `document.py`, `html.py` and `markdown.py`.*
+*Compiled by a read-only research pass over the module specifications, **before the refresh of section 6, which corrects it where the code had moved on**. States are quoted from the documents; items the documents call built are not listed. I checked only the unlock finding above against the code. One item of the pass is noted as stale: `REPORTING.md` section 3 still lists the document writers as a gap although `report_engine/` now has `document.py`, `html.py` and `markdown.py`.*
 
 Cross-cutting facts from docs/MODULE_MAP.md "The launcher" section:
 * **Not done:** module drawers and tabbed icon bars (Home pages have none); the User Dashboard as the opening page's own launcher entry; a browser check (bundle not rebuilt; the DDN refresh it needs is on hold).
@@ -296,3 +300,84 @@ Method: route definitions grepped under web/pgadmin/cdeadmin/<pkg>; front-end gr
 Summary of packages with no reachable UI found: **work_store** (API only; waits on module shell), **health_reporter** (parser only), **report_engine** (no route, no caller). Partially reachable only via the legacy/Models paths: report_scheduler, report_delivery (no profile screen). Within design_store, `/cdeadmin/api/results/*` and `/cdeadmin/api/bi-server/*` have no front-end caller; the favourite routes have no literal caller.
 
 Caveats: greps match string literals; URLs assembled from variables can be missed (e.g. `${ROOT}/${projectId}/library` in libraryClient was found only via its ROOT constant). Workspace-action reachability for data_studio, migration, visual_admin and search was judged from import graphs, not from tracing every action id.
+
+## 5. Suggested order of work (easiest first)
+
+*Ranked from the gaps above after a shallow look at the code, not from estimates. **Step one of every item is to verify its stated gap**: the specifications are sometimes stale (the Data & Engine Manager document says the Connections tile and route are not built, yet `user_dashboard/summary.py` already builds a `connections` tile from the connection state service; `REPORTING.md` lists writers that now exist).*
+
+**Tier 1: small, no design work**
+
+| # | Item | Why it is small | Needs from the owner |
+| --- | --- | --- | --- |
+| 1 | Desktop unlock accepts an empty password (section 2) | one condition in `_verify_unlock_credentials`, plus tests | the decision to require the password whenever a hash exists |
+| 2 | Page and host credential references disagree (`cde-secret://vault/...` against `cde-secret://ai/<name>`) | both sides are code in this repository; unify on the host's form and keep a test | none |
+| 3 | Make the specifications true: check each "not built" row that looks stale (DM-CONN-06/07, `REPORTING.md` section 3, `PROJECT_MANAGER.md` section 15) and correct it | reading code against the table | none |
+| 4 | The 4 architecture-gate violations in `sdk/query_guard.py`; the one lint warning | one file; the gate says what it wants | none |
+
+**Tier 2: contained, the back end already exists**
+
+| # | Item | Why it is contained |
+| --- | --- | --- |
+| 5 | Activity journal producers (PM-D12): SQL editor, native operation receipts, connection state, Analytics and ETL runs, report sends | the journal is built (`design_store/activity_journal.py`); the specification calls each a small call |
+| 6 | Locale catalogues: user dashboard strings (English only) and the new Analytics delivery strings (AN-DLV-08 to 12, AN-DASH-10) | mechanical, 15 locales, no decisions |
+| 7 | Dashboard per-tile permissions (none declared today) | the tile contract exists |
+| 8 | Screens for routes with no caller: result allowances (`/cdeadmin/api/results/*`), dashboard-server publication (`/cdeadmin/api/bi-server/*`) | routes and services built; screens missing |
+| 9 | Test-data surface (DM-OPS-03, DD-TD-01/02) in Data Developer | back end for five engines |
+| 10 | MariaDB grant and revoke operations (DM-SEC-02) | descriptor work; a MariaDB test server is available |
+| 11 | Project Manager module shell, Work Navigator and the asset grid (PM-AST-03) | the asset store and API are built; unblocks six other rows |
+
+**Tier 3: larger or waiting on something outside this repository**: the Health Reporter engine, the Reporting template designer, cube hierarchies and time intelligence, Analytics phases 8 and 9, the Data Developer engine adapters (the long pole), Excel import and export (owner decision to add openpyxl), the Windows and macOS work (platform teams), and everything that needs the DDN project.
+
+## 6. Specification refresh (6 December 2026)
+
+Each module specification was checked row by row against the code and its tests (seven read-only passes, each limited to its own documents) and corrected where it was stale. Every refreshed document has a **"Refresh, 6 December 2026"** section near the top listing each change with its evidence (a path, route or test) and each row that could not be decided ("unverified 2026-12-06"). I spot-checked the cited commits, test names and the `report_engine` import claim. **Nothing was clicked through in a browser and most tests were read, not run.** The generated mock-up documents (`UI_*_SCREENS.md`) were left as generated; the two notes that mattered were moved into `DESIGN_PLANNING.md` and `USER_DASHBOARD.md`.
+
+**Corrections to sections 3 to 5 above**
+
+| Item | Before | After (evidence in the module document) |
+| --- | --- | --- |
+| DM-CONN-06 Connections tile and route | "route and tile not built" | built and reachable (`user_dashboard/summary.py`, `/cdeadmin/user_dashboard/summary`, `UserDashboard.jsx`) |
+| DM-CONN-07 dropped connection raises an attention item | not reported | built in code and unit tests; the "within a stated time" acceptance is unverified live |
+| DM-MON-06 alerting | Gap | Partial (dropped-connection alert built; no per-connection metric alert source) |
+| PM-D12 journal producers | none | the connection-state producer is built; query runs, operation receipts, job runs, attachment events, purge and retention still have no caller |
+| Reporting document writers | Gap | document model and Markdown and HTML writers built and tested (25 tests) but not reachable; DOCX, ODT and the PDF layout are still a Gap |
+| Data Developer: test data | "no front-end surface" | each engine has a test-data dialog (`ui_descriptors/<engine>/tools.json`), not inside the Data Developer module, no masked copy |
+| Data Developer: transfer | "transfer service built" | wrong: `workspace/transfer.py` is the tool-instance move protocol; no cross-engine data transfer service found |
+| Data Developer: engine adapters | "none found: verify" | confirmed: no production code registers an adapter; Schema Comparison, CDC, Replication and ETL throw `capability_missing`; ETL also has no runner |
+| Cubes | most rows "New" or "Verify" | parent-child, perspectives, translations, semi-additive built; hierarchies, time intelligence, calculated measures, many-to-many, security roles partial (model and compiler exist, the designer has no editor); KPIs none; SML and Ossie export built; importers none |
+| Analytics | six "nothing is committed" lines, 36 matrix rows | commits named for P2 to P7; rows corrected (tags, recents, DuckDB jobs, delivery and embed UI, sharing, AI drafting now built; AN-DLV-07 shell badge was wrong); P8 and P9 not started |
+| User Dashboard | "nothing built but the empty page" | frame, attention feed (one producer), Customise and tray built; six tile sources and the master still missing |
+
+**Findings from the refresh**
+* `accept_cube` returns a review plan and checks permission but does not block acceptance until database changes are reviewed, as `CUBES.md` / DP-D13 says it should (unverified; possible gap).
+* AI drafting in Analytics was tested only against a local TLS receiver, not a live provider.
+* The Customise dashboard screen has no tile settings drawer, no preview-locked mode, no per-tile refresh or permission fields; the Add-a-tile screen is not built.
+* Not examined in this pass: the remaining Analytics matrix rows and sections 1 to 12 of the job model; ALPHA04 rows for Analytics, Data & Engine Manager, ScratchBird, Cubes and Design & Planning; F9, F11, F12 and F13.
+
+**Effect on the order of work in section 5.** Item 3 (make the specifications true) is done to this extent. Item 5 (journal producers) is narrower: only the connection-state producer exists, so query runs, operation receipts, job runs and report sends are the work. Item 9 (test-data surface) becomes "bring the existing dialogs into the Data Developer module and add masked copy".
+
+### Second pass (6 December 2026): the areas the first pass left
+
+Six more read-only passes covered the rest: the remaining Analytics matrix rows (all 149 now carry a status note) and the job model, the Data & Engine Manager "verify" rows, the work order and ScratchBird document, Project Manager, Health Reporter and Reporting in depth, and the Design, Cubes, Data Developer and Dashboard leftovers. They corrected several of the first pass's own findings.
+
+**Corrections to the first pass and to section 5**
+
+| Item | First pass said | Second pass found |
+| --- | --- | --- |
+| Dashboard Session last sign-in | has a source in code | wrong: the `User` model has no such columns and nothing sets them, so the dashboard shows dashes (a gap) |
+| Health Reporter alert evaluation | none | wrong: `workspace/mysql_alerts.py` evaluates rules from MySQL-family collector samples (`test_mysql_alerts.py`); other engines unverified |
+| Project Manager Git support | assets and Git "already exist in the Project Explorer" | false: the Project Explorer has no Git code; Git exists only for Analytics jobs (`bi_jobs/git_store.py`) and design-store designs |
+| Work order draft operations | PostgreSQL 40 and SQLite 113 to finish | none remain (PostgreSQL 73 complete and 5 blocked, SQLite 203 and 10 blocked); the 15 blocked wait on test environments |
+| Cube accept gate (DP-D13) | possible gap | confirmed: `accept_cube` applies the cube first and returns `materialization_review_plan` afterwards; no dedicated accept permission |
+| ERD layout storage | to confirm | private `scratchrobin.layout` annotation, not DDN `position` and `pinned` |
+| DM-MENU-03, DM-MON-05, DM-OPS-03 | Built, Gap, Partial | Partial (no database-object "where used"), Partial (viewers for Firebird, MySQL, MariaDB only), Built in code (all six engines declare a test-data opener; Firebird has no back end) |
+| DM-MENU-06 | inherited tools used by other engines | wrong: no non-PostgreSQL engine uses the inherited tools |
+| Data Developer `sql_dump` | unfound | DuckDB and SQLite single-stream dump (`providers/{duckdb,sqlite}/sql_dump.py`), reachable from the engine tools menus, not from Data Developer |
+| Analytics matrix | 36 rows corrected | 149 checked; many rows the 2 December inventory called built are weaker for jobs (no View tab, column chooser or status pills, no Properties pane, no deprecation or run-as control, no Parameters tab, no delegated credentials; `jobsClient.write()` has no caller; the schedule-preview route has no dialog) |
+| AN-NAV-08 | unverified | still broken: `restoreQuestionsTool` passes the wrong props to `BIDesignerSurface` (reached only by restoring a saved layout) |
+| Foundations F6, F9, F11, F12, F13 | unstated | F6 promotion path not built; F9 operation bus built, unused by the journal; F11 no permission review (scattered pieces); F12 hand-held catalogue of 705 keys in 14 locales, no extraction tool; F13 AI, embeds, webhooks, report delivery and the monitoring archive are off by default, the BI refresh scheduler and the tray are not |
+
+**Nothing was run live.** Python and Jest were run in places (about 700 tests across the passes, all passing; the PostgreSQL native-tool tests were skipped, 39 of them, so the native-port parity claims were not re-run). The "last reviewed" line was advanced only where every part of a document was checked (`ANALYTICS_MODULE.md`); everything else keeps its earlier date and a Refresh section that says what was and was not read.
+
+**Still not decided anywhere** (needs a running application): the Analytics acceptance section 16.2, finding 44 (the unreadable all-levels ERD view), live behaviour of every Data & Engine Manager row, the tray in a real Electron window, AN-IMP-03 (loading a real Metabase or Superset), AN-DLV-10 (rate limiter across processes), and whether the Analytics job screens match the specification's tab structure control by control.
+

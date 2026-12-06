@@ -2,9 +2,18 @@
 
 **Status: draft specification, 3 December 2026. Direction from the owner; size limit, storage and Git decided on 3 December 2026; the remaining details are proposed, not yet approved.**
 
-*Documentation last reviewed: 3 December 2026, for Alpha 0.4 (in preparation, not yet released). New document, written that day.*
+*Documentation last reviewed: 6 December 2026, for Alpha 0.4 (in preparation, not yet released). Written 3 December 2026.*
 
 Owner, 3 December 2026: photos should attach to items ("many times a photo has been a godsend when explaining things to a remote tech"), and the capability should be **shared by every module** and should **support attaching any kind of document or image**: for example, a system may have its user-manual PDFs attached, or a link to a drivers page.
+
+## Refresh, 6 December 2026
+
+Checked against the code; no row changed state.
+
+* **Section 6 "What is built" confirmed:** `design_store/attachments.py` has `AttachmentService` (add_file, add_link, replace_file, list, get, read_file, history, events, usage, remove, set_sensitive, record_link_check), the deny list (`program_reason`), `sniff_media_type`, `clean_link`; `design_store/schema.py` has `SCHEMA_VERSION = 5`, `MAX_ATTACHMENT_BYTES = 50 * 1024 * 1024`, tables `attachment_event` and the table-level 50 MiB check; exported from `design_store/__init__.py`; tests in `tools/tests/test_attachments.py` (22 test functions; not re-run).
+* **"Not built yet" confirmed:** nothing outside `design_store/` imports `AttachmentService` (no routes, no UI, no module integration); `attachment.attach`, `attachment.remove` and `attachment.sensitive.view` appear only in `docs/PERMISSION_REGISTER.md` as "Proposed", in no code; no EXIF handling, search or where-used code in `attachments.py` (`usage` returns bytes per owner, not where-used, so AT-14 is not built); no reader of `attachment_event` and no producer of journal entries from it (the journal has no attachment kind producer, `design_store/activity_journal.py`).
+* **Section 3 table, Project Manager row** "To be aligned with this document": still true; `work_store/` does not use attachments (`work_store/asset_fields.py` says the file kind is not offered). Health Reporter row "Drawn in the approved mockups": checked in the second pass (host detail Attachments tab, Attach on Status, group views and acknowledge; not on the downtime mock-up although HR-ATT-04 names downtimes); no Health Reporter code calls `AttachmentService`, and Health Reporter itself has only a configuration reader (`docs/HEALTH_REPORTER.md` refresh section).
+* **Section 5 open decisions:** unchanged, owner matters.
 
 ## 1. Decisions
 
@@ -42,7 +51,7 @@ Owner, 3 December 2026: photos should attach to items ("many times a photo has b
 
 | Module | Items that accept attachments | State |
 | --- | --- | --- |
-| Health Reporter | Hosts, services, groups, every level of the containment hierarchy, comments, acknowledgements, downtimes (HR-ATT-01 to 07, `docs/HEALTH_REPORTER.md` section 5.10) | Drawn in the approved mockups (host detail) |
+| Health Reporter | Hosts, services, groups, every level of the containment hierarchy, comments, acknowledgements, downtimes (HR-ATT-01 to 07, `docs/HEALTH_REPORTER.md` section 5.10) | Drawn in the approved mockups: host detail has an Attachments tab and the Status, group views and acknowledge mock-ups an Attach action (`docs/en_US/design_assets/health_reporter/11-host-detail.html` and others; the downtime mock-up `16-control-downtime.html` does not show it). No code uses attachments (6 December 2026) |
 | Project Manager | Assets (PM-AST-10), incidents, work items, runbooks, releases | To be aligned with this document |
 | Design & Planning | Landscape elements, models, documents | Proposed |
 | Data & Engine Manager | Registered connections and servers (for example a manual or a runbook for a database) | Proposed |
