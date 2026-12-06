@@ -47,7 +47,7 @@ function usageCostView(record) {
 export class AIInterfaceRuntimeService {
   constructor({assets, connectors, plans, planExecution, queries, audit,
     emergency, backgroundRuns, tasks, toolCatalog=null,
-    modelTester=null, sessionResponder=null, discoveryResponder=null}={}) {
+    modelTester=null, sessionResponder=null, discoveryResponder=null, conversations=null}={}) {
     const requiredAuthorities = {assets: ['save'], connectors: ['create', 'get'],
       plans: ['create', 'get'], planExecution: ['execute', 'cancel'],
       queries: ['compile', 'review', 'execute'], audit: ['append', 'export'],
@@ -81,6 +81,8 @@ export class AIInterfaceRuntimeService {
     this.tasks = tasks; this.toolCatalog = toolCatalog;
     this.modelTester = modelTester; this.sessionResponder = sessionResponder;
     this.discoveryResponder = discoveryResponder;
+    // the host's record of this person's conversations (null without the host): listed, reopened and closed there
+    this.conversations = conversations; this.hostConversations = [];
     this.sessions = new Map(); this.savedAssets = new Map(); this.sequence = 0;
     this.unregisterTurn = tasks.register(AI_SESSION_TURN_TASK,
       (request, taskContext) => this._runTurn(request, taskContext));
@@ -100,7 +102,7 @@ export class AIInterfaceRuntimeService {
   screenData(screenId) {
     const name = String(screenId).replace('cdeadmin.ai_interface.', '');
     const values = {
-      ai_workbench: this.listSessions(), session_history: this.listSessions(),
+      ai_workbench: this.listSessions(), session_history: this._historyRows(),
       database_connectors: this.connectors.list(),
       connector_health: this.connectors.list(), mcp_connectors: this.connectors.list()
         .filter((item) => ['scratchbird_mcp', 'mcp_generic'].includes(
@@ -121,6 +123,26 @@ export class AIInterfaceRuntimeService {
   listSessions() {
     return immutable([...this.sessions.values()].map(sessionView).sort((left, right) =>
       right.updatedAt.localeCompare(left.updatedAt)));
+  }
+
+  // The host's conversations that are not open as a session here, as rows beside the open sessions. A row is the host's
+  // listing, a display copy; opening one reads its turns from the host again.
+  _historyRows() {
+    const open = new Set([...this.sessions.values()].map((item) => item.conversationId).filter(Boolean));
+    const saved = this.hostConversations.filter((item) => !open.has(item.conversationId)).map((item) => immutable({
+      sessionId: item.conversationId, conversationId: item.conversationId, name: item.title,
+      agentProfileRef: item.agentProfileId, projectId: item.projectId ?? null, mode: 'ASK', turns: item.turns,
+      state: item.closed ? 'archived' : 'saved', archived: item.closed, hostConversation: true,
+      createdAt: item.started, updatedAt: item.last}));
+    return immutable([...this.listSessions(), ...saved]);
+  }
+
+  // Read the host's list of this person's conversations in a project, for the history screen.
+  async refreshConversations(projectId) {
+    if(!this.conversations || !projectId) { this.hostConversations = []; return this.hostConversations; }
+    const answer = await this.conversations.conversations(projectId);
+    this.hostConversations = (answer.conversations ?? []).map((item) => ({...item, projectId}));
+    return this.hostConversations;
   }
 
   getSession(sessionId) { return sessionView(this._session(sessionId)); }
@@ -173,6 +195,36 @@ export class AIInterfaceRuntimeService {
         conversationId: record.conversationId, resumed: true})})]);
     noRawSecrets(record, 'AI session');
     return sessionView(record);
+  }
+
+  // Open a saved host conversation as a session: its turns come from the host, which also checks it is this person's.
+  async reopenConversation(input, context={}) {
+    if(!this.conversations) throw new Error('Reopening a conversation requires the host.');
+    const {conversationId, agentProfileRef, projectId, name, mode} = input;
+    const known = this.hostConversations.find((item) => item.conversationId === conversationId);
+    const {turns} = await this.conversations.conversation(required(conversationId, 'AI conversation'));
+    const view = this.resumeSession({conversationId, name: name ?? known?.title, mode: mode ?? 'ASK', turns,
+      agentProfileRef: agentProfileRef ?? known?.agentProfileId, projectId: projectId ?? known?.projectId}, context);
+    await this.refreshConversations(projectId ?? known?.projectId).catch(() => null);
+    return view;
+  }
+
+  // Archive ends the conversation on the host first (the host's record is the one that counts), then here. A saved
+  // conversation the page has not opened is closed on the host alone.
+  async closeAndArchive(sessionId, context={}) {
+    const local = this.sessions.get(sessionId);
+    const hostId = local ? local.conversationId : this.hostConversations.find(
+      (item) => item.conversationId === sessionId)?.conversationId;
+    if(hostId) {
+      if(!this.conversations) throw new Error('Closing a conversation requires the host.');
+      if(local) this._owned(sessionId, context);
+      const project = local?.projectId ?? this.hostConversations.find((item) => item.conversationId === hostId)?.projectId;
+      await this.conversations.closeConversation(hostId);
+      await this.refreshConversations(project).catch(() => null);
+    }
+    if(local) return this.archiveSession(sessionId, context);
+    if(!hostId) return this.archiveSession(sessionId, context);
+    return immutable({sessionId: hostId, conversationId: hostId, state: 'archived', archived: true, hostConversation: true});
   }
 
   archiveSession(sessionId, context={}) {
@@ -449,8 +501,9 @@ export class AIInterfaceRuntimeService {
     const asset = (kind) => this.saveAsset(args.projectId, kind,
       args.content, args.options ?? {}, context);
     switch(commandId) {
-    case 'ai.session.new': return this.newSession(args, context);
-    case 'ai.session.archive': return this.archiveSession(args.sessionId, context);
+    case 'ai.session.new': return args.conversationId == null ? this.newSession(args, context) :
+      this.reopenConversation(args, context);
+    case 'ai.session.archive': return this.closeAndArchive(args.sessionId, context);
     case 'ai.session.ask': return this.ask(args.sessionId,
       {prompt: args.prompt, retentionPolicy: args.retentionPolicy}, context);
     case 'ai.session.cancel': return this.cancelSession(args.sessionId,

@@ -232,6 +232,13 @@ Host unit tests for every rule above (stale revision, approver not the user, app
 * **Still in the page:** that authorization service, the page's emergency mirror, the connector registry for non-database connector classes, the page's command registry catalog and `cdeadmin_capability` adapter, MCP and Discovery read tools, background runs. Each depends on a host data source or a design decision (see below).
 * **Tests:** all 14 AI Jest specs (263) and the five specs that load the module (46) pass. One module-spec expectation changed: the plan-execution task runner is no longer registered by the page.
 
+
+**Step 5, seventh slice: the session history shows the host's conversations (5 December 2026).**
+
+* **Runtime.** `refreshConversations(projectId)` reads the host's list of this person's conversations; the `session_history` screen shows them beside the open sessions as rows marked `hostConversation` (state `saved`, or `archived` when the host has closed it). They are a display copy of the host's listing. A row whose conversation is already open as a session is not shown twice.
+* **No new commands.** `ai.session.new` with a `conversationId` reopens a saved conversation: its turns are read from the host again (the host refuses one that is not this person's), and the next question continues it by id. `ai.session.archive` closes the conversation **on the host first**; if the host refuses, nothing is archived in the page. A saved conversation the page has not opened is closed on the host alone. The history screen reads the list before it is shown.
+* **Not checked in a browser** (the DDN refresh that the bundle rebuild needs is waiting on DDN). Covered by Jest: `AIInterfaceModule.spec.jsx` (list, reopen, close of an open and an unopened conversation, a refused close); all 14 AI specs (264 tests) pass.
+
 * **Not yet done (step 5, later slices).** The model cannot read rows through a handle (a slice needs its own egress decision per slice); no read-service tools beyond queries (Discovery search, which lives in the page's Discovery module and has no host data to read yet); the page has no screen to list, resume or close conversations, and its message list is a display copy of the host's record.
 * **Not run live.** The demo has no model provider and sending content to an outside one was not authorized, so the model call was checked only with the gateway's fake transport (`test_ai_governance_gateway.py`, 35 tests including the new assistant and mode cases) and the page's Jest specs (twelve AI and bootstrap specs, 259 tests).
 

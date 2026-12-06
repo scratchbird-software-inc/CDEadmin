@@ -302,7 +302,7 @@ function createRuntime({resolved, commands, options}) {
     tasks: resolved[PLATFORM_SERVICE_IDS.TASKS], toolCatalog,
     modelTester: options.modelTester ?? (host ? hostModelTester(host) : null),
     sessionResponder: options.sessionResponder ?? (host ? hostSessionResponder(host) : null),
-    discoveryResponder: options.discoveryResponder ?? null});
+    discoveryResponder: options.discoveryResponder ?? null, conversations: host});
   runtime.authorization = authorization;
   runtime.resultHandles = resultHandles;
   runtime.migration = new AICompatibilityMigrationService({assets, audit});
@@ -319,7 +319,7 @@ function createRuntime({resolved, commands, options}) {
 }
 
 function surfaceRuntime(registry, descriptor, context) {
-  return registry.resolve(AI_INTERFACE_RUNTIME_SERVICE_ID).then((runtime) => {
+  return registry.resolve(AI_INTERFACE_RUNTIME_SERVICE_ID).then(async (runtime) => {
     const screenId = descriptor.toolKind;
     const workspace = context.aiInterfaceWorkspace ?? {};
     const connectorClasses = runtime.capabilities().connectorClasses;
@@ -327,6 +327,10 @@ function surfaceRuntime(registry, descriptor, context) {
       mode: connectorClasses.filter((item) => ['database_provider',
         'scratchbird_sbsql', 'scratchbird_compatibility', 'scratchbird_mcp',
         'mcp_generic'].includes(item))};
+    // the history screen lists the host's saved conversations: read them before showing it
+    if(screenId.endsWith('.session_history')) {
+      await runtime.refreshConversations(workspace.projectId ?? context.projectId).catch(() => null);
+    }
     return React.createElement(AIInterfaceWorkspace, {...workspace, screenId,
       data: runtime.screenData(screenId),
       fieldOptions,

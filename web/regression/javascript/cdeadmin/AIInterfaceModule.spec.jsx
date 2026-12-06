@@ -234,6 +234,57 @@ describe('AI Interface activation', () => {
       .toThrow();
   });
 
+  it('lists, reopens and closes the host conversations from the session history', async () => {
+    const host = architecture({sessionResponder: async () => ({text: 'x'})});
+    await host.modules.activate(AI_INTERFACE_MODULE_ID);
+    const runtime = await host.services.resolve(AI_INTERFACE_RUNTIME_SERVICE_ID);
+    const currentUser = {id: 'session-owner', permissions: ['ai.manage_own_sessions', 'ai.use']};
+    const closed = [];
+    const listing = [
+      {conversationId: 'c-1', agentProfileId: 'agent-one', title: 'What tables?', turns: 1,
+        started: '2026-12-05T10:00:00Z', last: '2026-12-05T10:00:00Z', closed: false},
+      {conversationId: 'c-2', agentProfileId: 'agent-one', title: 'Old', turns: 2,
+        started: '2026-12-04T10:00:00Z', last: '2026-12-04T11:00:00Z', closed: false}];
+    runtime.conversations = {
+      conversations: jest.fn(async () => ({conversations: listing.filter((item) => !closed.includes(item.conversationId))
+        .concat(closed.map((id) => ({...listing.find((item) => item.conversationId === id), closed: true})))})),
+      conversation: jest.fn(async () => ({turns: [{prompt: 'What tables?', answer: 'Two.', outputType: 'text'}]})),
+      closeConversation: jest.fn(async (id) => { closed.push(id); return {closed: true}; })};
+    // without a project nothing is listed; with one the host's rows appear on the history screen
+    await runtime.refreshConversations(null);
+    expect(runtime.screenData('cdeadmin.ai_interface.session_history')).toHaveLength(0);
+    await runtime.refreshConversations('project-one');
+    const rows = runtime.screenData('cdeadmin.ai_interface.session_history');
+    expect(rows.map((item) => [item.sessionId, item.state, item.hostConversation])).toEqual([
+      ['c-1', 'saved', true], ['c-2', 'saved', true]]);
+    // reopening reads the turns from the host; the opened one is no longer listed as a separate saved row
+    const view = await host.commands.execute('ai.session.new', {conversationId: 'c-1', projectId: 'project-one'},
+      {aiInterface: runtime, currentUser});
+    expect(runtime.conversations.conversation).toHaveBeenCalledWith('c-1');
+    expect(view).toMatchObject({conversationId: 'c-1', name: 'What tables?', agentProfileRef: 'agent-one'});
+    expect(view.messages).toHaveLength(2);
+    expect(runtime.screenData('cdeadmin.ai_interface.session_history').filter((item) => item.hostConversation))
+      .toHaveLength(1);
+    // archiving an open session closes the conversation on the host first
+    const archived = await host.commands.execute('ai.session.archive', {sessionId: view.sessionId},
+      {aiInterface: runtime, currentUser});
+    expect(closed).toEqual(['c-1']);
+    expect(archived).toMatchObject({archived: true});
+    // a saved conversation the page has not opened is closed on the host alone
+    const other = await host.commands.execute('ai.session.archive', {sessionId: 'c-2'}, {aiInterface: runtime, currentUser});
+    expect(closed).toEqual(['c-1', 'c-2']);
+    expect(other).toMatchObject({conversationId: 'c-2', archived: true});
+    expect(runtime.screenData('cdeadmin.ai_interface.session_history').filter((item) => item.hostConversation)
+      .map((item) => item.state)).toEqual(['archived']);
+    // a refused host close leaves the session open
+    runtime.conversations.closeConversation = jest.fn(async () => { throw new Error('refused'); });
+    const again = await host.commands.execute('ai.session.new', {conversationId: 'c-2', projectId: 'project-one'},
+      {aiInterface: runtime, currentUser});
+    await expect(host.commands.execute('ai.session.archive', {sessionId: again.sessionId},
+      {aiInterface: runtime, currentUser})).rejects.toThrow('refused');
+    expect(runtime.getSession(again.sessionId).archived).toBe(false);
+  });
+
   it('executes governed session turns as cancellable TaskService work with retention', async () => {
     const host = architecture({sessionResponder: async ({prompt}) => ({
       text: `Response to ${prompt}`})});
