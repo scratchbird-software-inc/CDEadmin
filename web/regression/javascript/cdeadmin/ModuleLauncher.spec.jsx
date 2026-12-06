@@ -13,7 +13,8 @@ import fs from 'fs';
 import path from 'path';
 import {render, screen, fireEvent} from '@testing-library/react';
 import {DEFAULT_PROJECT_APPLICATIONS} from 'sources/cdeadmin_ui/shell/ProjectShell';
-import ModuleHome, {MODULE_HOME_TOOLS} from 'sources/cdeadmin_ui/shell/ModuleHome';
+import ModuleHome from 'sources/cdeadmin_ui/shell/ModuleHome';
+import {MODULE_IDS, MODULE_MEMBERS, MODULES_WITH_HOME, resolveModuleMembers} from 'sources/cdeadmin_ui/shell/moduleCatalog';
 import {listIconDefinitions} from 'sources/cdeadmin_ui/icons/registry';
 import uiCatalogs from '../../../pgadmin/static/js/cdeadmin_ui/i18n/ui_catalogs.json';
 
@@ -79,11 +80,11 @@ describe('a module Home page', () => {
   beforeEach(() => { mockShell.openApplication.mockClear(); });
   const apps = DEFAULT_PROJECT_APPLICATIONS.map((a) => ({...a, authorized: true}));
 
-  it('says the module is not built and offers the tools that exist for its work', () => {
+  it('says the module has no screens of its own and offers the tools that exist for its work', () => {
     mockShell.authorizedApps = apps;
     render(<ModuleHome appId="design-planning" />);
     expect(screen.getByText('Design & Planning')).toBeTruthy();
-    expect(screen.getByText(/not built yet/)).toBeTruthy();
+    expect(screen.getByText(/no screens of its own yet/)).toBeTruthy();
     fireEvent.click(screen.getByLabelText('Open ERD & Data Modelling'));
     expect(mockShell.openApplication).toHaveBeenCalledWith('erd-designer');
     fireEvent.click(screen.getByLabelText('Open Cube Designer'));
@@ -101,6 +102,46 @@ describe('a module Home page', () => {
   });
 
   it('is defined for exactly the five modules without surfaces', () => {
-    expect(Object.keys(MODULE_HOME_TOOLS).sort()).toEqual([...NEW_MODULES].sort());
+    expect([...MODULES_WITH_HOME].sort()).toEqual([...NEW_MODULES].sort());
+  });
+
+  it('opens a platform module through its action, when the action is registered and visible', () => {
+    mockShell.authorizedApps = apps;
+    const execute = jest.fn();
+    mockShell.actionsRegistry = {list: () => [{id: 'module.open.etl', text: 'ETL Designer', icon: 'tool.etl'}], execute,
+      isVisibleForContext: (id) => id === 'module.open.etl'};
+    render(<ModuleHome appId="data-developer" />);
+    fireEvent.click(screen.getByLabelText('Open ETL Designer'));
+    expect(execute).toHaveBeenCalledWith('module.open.etl');
+    mockShell.actionsRegistry = undefined;
+  });
+});
+
+describe('where everything belongs', () => {
+  const browser = fs.readFileSync(path.join(ROOT, 'static/js/BrowserComponent.jsx'), 'utf8');
+  const slugs = [...browser.matchAll(/\{slug: '([a-z_]+)', moduleId:/g)].map((m) => m[1]);
+  const claimed = new Set(MODULE_IDS.flatMap((id) => MODULE_MEMBERS[id].map((m) => m.id)));
+
+  it('claims every platform module, so none is reachable only from a menu that no longer lists it', () => {
+    expect(slugs.length).toBeGreaterThan(10);
+    slugs.forEach((slug) => expect([slug, claimed.has(slug) || slug === 'schema_compare']).toEqual([slug, true]));
+  });
+
+  it('claims every application that is not a launcher entry, and every claimed application exists', () => {
+    const ids = new Set(DEFAULT_PROJECT_APPLICATIONS.map((a) => a.id));
+    DEFAULT_PROJECT_APPLICATIONS.filter((a) => a.launcher === false)
+      .forEach((a) => expect([a.id, claimed.has(a.id)]).toEqual([a.id, true]));
+    MODULE_IDS.flatMap((id) => MODULE_MEMBERS[id]).filter((m) => m.kind === 'app').forEach((m) => expect(ids.has(m.id)).toBe(true));
+  });
+
+  it('puts each member in one module only', () => {
+    const all = MODULE_IDS.flatMap((id) => MODULE_MEMBERS[id].map((m) => m.id));
+    expect(new Set(all).size).toBe(all.length);
+  });
+
+  it('lists only what the person is authorized to open', () => {
+    const apps = DEFAULT_PROJECT_APPLICATIONS.map((a) => ({...a, authorized: true})).filter((a) => a.id !== 'cube-designer');
+    const members = resolveModuleMembers('design-planning', {authorizedApps: apps});
+    expect(members.map((m) => m.id)).toEqual(['erd-designer']);
   });
 });

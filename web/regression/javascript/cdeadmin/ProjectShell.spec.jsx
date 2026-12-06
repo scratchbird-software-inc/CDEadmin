@@ -217,6 +217,12 @@ function ShellHarness({
   );
 }
 
+// A module's entry in the Applications menu is a submenu: open it once (it stays open while the menu is).
+function expandModuleMenu(name) {
+  const entries = screen.queryAllByRole('menuitem', {name});
+  if (entries.length === 1 && entries[0].getAttribute('aria-expanded') !== 'true') fireEvent.click(entries[0]);
+}
+
 describe('Standardized ScratchRobin Project Shell & t_actions', () => {
   // These specs test the manual per-area zoom; the automatic window-size scale
   // (AutoScale.spec.js) is 1 at the 1280 x 1024 design size.
@@ -452,6 +458,7 @@ describe('Standardized ScratchRobin Project Shell & t_actions', () => {
     // 2. Open two SQL Editor instances (Firebird 5 and MySQL 8) from Applications Top Menu
     teardownSteps.length = 0;
     fireEvent.click(screen.getByRole('menuitem', {name: 'Applications'}));
+    expandModuleMenu('Data Navigator');                                            // the module's entry lists its tools
     fireEvent.click(screen.getByRole('menuitem', {name: /SQL Editor/i}));
     // Verify Teardown-Before-Activate happened in exact order before activating SQL Editor
     expect(teardownSteps.map((s) => s.step)).toEqual([
@@ -478,6 +485,7 @@ describe('Standardized ScratchRobin Project Shell & t_actions', () => {
 
     // Open second SQL Editor (MySQL 8) -> its Left & Right drawers start closed independently, and Area 3b icons swap to MySQL 8!
     fireEvent.click(screen.getByRole('menuitem', {name: 'Applications'}));
+    expandModuleMenu('Data Navigator');                                            // the module's entry lists its tools
     fireEvent.click(screen.getByRole('menuitem', {name: /SQL Editor/i}));
     expect(screen.getByText('MySQL 8 Query Buffer')).toBeInTheDocument();
     expect(screen.queryByText('MySQL 8 Schema Tree')).not.toBeInTheDocument();
@@ -546,6 +554,7 @@ describe('Standardized ScratchRobin Project Shell & t_actions', () => {
 
     fireEvent.click(screen.getByRole('button', {name: 'Open Data Navigator'}));
     fireEvent.click(screen.getByRole('menuitem', {name: 'Applications'}));
+    expandModuleMenu('Data Navigator');                                            // the module's entry lists its tools
     fireEvent.click(screen.getByRole('menuitem', {name: /SQL Editor/i}));
 
     const area3 = document.querySelector('[data-cdeadmin-qa-key="project-area-3"]');
@@ -1043,6 +1052,7 @@ describe('Standardized ScratchRobin Project Shell & t_actions', () => {
     // Open two instances: Data Navigator (inst-1) and SQL Editor (inst-2, currently active)
     fireEvent.click(screen.getByRole('button', {name: 'Open Data Navigator'}));
     fireEvent.click(screen.getByRole('menuitem', {name: 'Applications'}));
+    expandModuleMenu('Data Navigator');                                            // the module's entry lists its tools
     fireEvent.click(screen.getByRole('menuitem', {name: /SQL Editor/i}));
 
     // Switch focus to Data Navigator so SQL Editor is in the background

@@ -39,6 +39,7 @@ import {ProjectNavigationMenuBar} from './ProjectNavigationMenuBar';
 import {ProjectVerticalDock} from './ProjectVerticalDock';
 import {useProjectShellStyles, DEFAULT_PANEL_GAP_PX} from './ProjectShellStyles';
 import {syncShellActionStrings, translateShell} from './shellMenuI18n';
+import {MODULE_IDS, MODULE_MEMBERS, resolveModuleMembers} from './moduleCatalog';
 import {idleRestMinutes, useIdleRest} from '../user_dashboard/idleRest';
 import {
   T_ACTION_STATUS,
@@ -2911,12 +2912,18 @@ export function ProjectShellProvider({
       '(Floating)'
     );
 
-    const moduleLauncherActions = (actionsRegistry?.list?.() || []).filter(
-      (action) =>
-        String(action?.id || '').startsWith('module.open.') &&
-        (typeof actionsRegistry?.isVisibleForContext !== 'function' ||
-          actionsRegistry.isVisibleForContext(action.id))
-    );
+    const claimed = new Set(MODULE_IDS);
+    MODULE_IDS.forEach((moduleId) => (MODULE_MEMBERS[moduleId] || []).forEach((m) => claimed.add(m.kind === 'app' ? m.id : m.actionId)));
+    const leftoverTools = [
+      ...(actionsRegistry?.list?.() || [])
+        .filter((action) => String(action?.id || '').startsWith('module.open.') && !claimed.has(action.id) &&
+          (typeof actionsRegistry?.isVisibleForContext !== 'function' || actionsRegistry.isVisibleForContext(action.id)))
+        .map((action) => ({id: action.id, label: action.text || action.defaultText || action.id, hint: action.hint || action.defaultHint || '',
+          iconKey: action.icon || 'command.default', open: () => actionsRegistry.execute(action.id)})),
+      ...authorizedApps.filter((a) => a.launcher === false && !claimed.has(a.id))
+        .map((a) => ({id: `shell.app.open.${a.id}`, label: translateShell(locale, `app.${a.id}.label`, a.label), hint: '',
+          iconKey: a.iconKey, open: () => openApplication(a.id)})),
+    ];
 
     const appMenuItems = [
       {
@@ -2953,40 +2960,54 @@ export function ProjectShellProvider({
         callback: () => actionsRegistry.execute('shell.command_palette'),
       },
       {id: 'sep_apps', type: 'separator', index: 30},
-      ...authorizedApps.filter((a) => a.launcher !== false).map((app, idx) => {
-        const translatedAppLabel = translateShell(
-          locale,
-          `app.${app.id}.label`,
-          app.label
-        );
+      // One entry per module (docs/MODULE_MAP.md), each with the module itself and everything that belongs to it: the tools the
+      // modules absorbed and the platform modules (docs/MODULE_INTEGRATION_NOTES.md lists where each was placed).
+      ...MODULE_IDS.map((moduleId, idx) => {
+        const moduleApp = authorizedApps.find((a) => a.id === moduleId);
+        if (!moduleApp) return null;
+        const label = translateShell(locale, `app.${moduleId}.label`, moduleApp.label);
+        const members = resolveModuleMembers(moduleId, {authorizedApps, actionsRegistry, openApplication,
+          translate: (key, text) => translateShell(locale, key, text)});
         return {
-          id: `shell.app.open.${app.id}`,
-          actionId: `shell.app.open.${app.id}`,
-          label: translatedAppLabel,
-          i18nKey: `app.${app.id}.label`,
-          hintKey: `app.${app.id}.hint`,
-          hint: translateShell(
-            locale,
-            'menu.applications.launch_hint',
-            'Open a new %s workspace instance.',
-            translatedAppLabel
-          ),
-          iconKey: app.iconKey,
+          id: `shell.module.${moduleId}`,
+          label,
+          iconKey: moduleApp.iconKey,
           index: 40 + idx * 5,
-          callback: () => openApplication(app.id),
+          items: [
+            {
+              id: `shell.app.open.${moduleId}`,
+              actionId: `shell.app.open.${moduleId}`,
+              label,
+              i18nKey: `app.${moduleId}.label`,
+              hintKey: `app.${moduleId}.hint`,
+              hint: translateShell(locale, 'menu.applications.launch_hint', 'Open a new %s workspace instance.', label),
+              iconKey: moduleApp.iconKey,
+              index: 1,
+              callback: () => openApplication(moduleId),
+            },
+            ...(members.length ? [{id: `sep_module_${moduleId}`, type: 'separator', index: 2}] : []),
+            ...members.map((member, mIdx) => ({
+              id: member.kind === 'app' ? `shell.app.open.${member.id}` : `module.open.${member.id}`,
+              label: member.label,
+              hint: member.hint,
+              iconKey: member.iconKey,
+              index: 10 + mIdx,
+              callback: member.open,
+            })),
+          ],
         };
-      }),
-      ...(moduleLauncherActions.length > 0
+      }).filter(Boolean),
+      // Anything registered that no module claims is still reachable (so a new tool is never orphaned by the placement table).
+      ...(leftoverTools.length > 0
         ? [
-          {id: 'sep_platform_modules', type: 'separator', index: 120},
-          ...moduleLauncherActions.map((action, mIdx) => ({
-            id: action.id,
-            actionId: action.id,
-            label: action.text || action.defaultText || action.id,
-            hint: action.hint || action.defaultHint || '',
-            iconKey: action.icon || 'command.default',
-            index: 125 + mIdx * 2,
-            callback: () => actionsRegistry.execute(action.id),
+          {id: 'sep_other_tools', type: 'separator', index: 120},
+          ...leftoverTools.map((tool, tIdx) => ({
+            id: tool.id,
+            label: tool.label,
+            hint: tool.hint,
+            iconKey: tool.iconKey,
+            index: 125 + tIdx * 2,
+            callback: tool.open,
           })),
         ]
         : []),
