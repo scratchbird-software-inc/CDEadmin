@@ -178,6 +178,10 @@ export function adaptAIFormCommandArguments(commandId, submission, context={}) {
     connectors: references(values.connectors, 'AI audit connector'),
     includeMessageText: values.include_message_text, format: values.format,
     ...(defaults.retentionPolicy ? {retentionPolicy: defaults.retentionPolicy} : {})}; break;
+  case 'ai.column_rule': result = {projectId: requiredDefault(defaults, 'projectId', formId),
+    connectorId: platformValue(values.connector, 'AI column rule connector'),
+    column: platformValue(values.column, 'AI column rule column'),
+    ...(commandId === 'ai.column_rule.set' ? {sensitive: values.sensitive !== false} : {})}; break;
   case 'ai.emergency_controls': result = {reason: platformValue(values.reason,
     'AI emergency reason'), scope: references(values.scope, 'AI emergency scope')}; break;
   case 'ai.high_risk_approval': result = {

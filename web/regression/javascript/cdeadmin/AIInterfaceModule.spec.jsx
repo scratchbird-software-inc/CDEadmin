@@ -86,9 +86,10 @@ describe('AI Interface host authority', () => {
 describe('AI Interface activation', () => {
   it('registers all exact command risk/task/authority metadata and permissions', async () => {
     const host = architecture(); await host.modules.activate(AI_INTERFACE_MODULE_ID);
-    expect(host.commands.list()).toHaveLength(46);
+    expect(host.commands.list()).toHaveLength(48);
     expect(host.commands.list().map(({id, aiRiskClass: risk, task, authority}) =>
-      ({id, risk, task, authority}))).toEqual(AI_COMMAND_CATALOG.commands);
+      ({id, risk, task, authority}))).toEqual(
+      AI_COMMAND_CATALOG.commands.filter((item) => item.authority === 'CommandRegistry'));
     expect(host.permissions.list({moduleId: AI_INTERFACE_MODULE_ID}).map(
       ({id, description}) => [id, description])).toEqual(
       [...AI_PERMISSION_CATALOG.permissions].sort((left, right) =>
@@ -249,6 +250,38 @@ describe('AI Interface activation', () => {
     expect(runtime.planExecution.cancel).not.toHaveBeenCalled();
     await host.commands.execute('ai.run.cancel', {runId: 'plan-1', reason: 'stop'}, {aiInterface: runtime, currentUser});
     expect(runtime.planExecution.cancel).toHaveBeenCalledWith('plan-1', 'stop', expect.anything());
+  });
+
+  it('lists, sets and removes the host column sensitivity rules from the rules screen', async () => {
+    const host = architecture(); await host.modules.activate(AI_INTERFACE_MODULE_ID);
+    const runtime = await host.services.resolve(AI_INTERFACE_RUNTIME_SERVICE_ID);
+    const admin = {id: 'admin', permissions: ['ai.admin']};
+    let rules = [];
+    runtime.columnRuleHost = {
+      columnRules: jest.fn(async () => ({rules})),
+      changeColumnRule: jest.fn(async (body) => {
+        rules = body.action === 'set' ? [{connectorId: body.connectorId, column: body.column, sensitive: body.sensitive}] : [];
+        return {rules};
+      })};
+    expect(runtime.screenData('cdeadmin.ai_interface.column_rules')).toHaveLength(0);
+    const made = await host.commands.execute('ai.column_rule.set', {projectId: 'p', connectorId: '*', column: 'ssn',
+      sensitive: true}, {aiInterface: runtime, currentUser: admin});
+    expect(runtime.columnRuleHost.changeColumnRule).toHaveBeenCalledWith({projectKey: 'p', action: 'set',
+      connectorId: '*', column: 'ssn', sensitive: true});
+    expect(made.rules).toHaveLength(1);
+    expect(runtime.screenData('cdeadmin.ai_interface.column_rules').map((item) => [item.connectorId, item.column]))
+      .toEqual([['*', 'ssn']]);
+    await host.commands.execute('ai.column_rule.remove', {projectId: 'p', connectorId: '*', column: 'ssn'},
+      {aiInterface: runtime, currentUser: admin});
+    expect(runtime.columnRuleHost.changeColumnRule).toHaveBeenLastCalledWith({projectKey: 'p', action: 'remove',
+      connectorId: '*', column: 'ssn'});
+    expect(runtime.screenData('cdeadmin.ai_interface.column_rules')).toHaveLength(0);
+    // the page decides nothing: a person without ai.admin is refused, and without the host nothing is kept here
+    await expect(host.commands.execute('ai.column_rule.set', {projectId: 'p', connectorId: '*', column: 'x'},
+      {aiInterface: runtime, currentUser: {id: 'u', permissions: ['ai.use']}})).rejects.toThrow();
+    runtime.columnRuleHost = null;
+    await expect(host.commands.execute('ai.column_rule.set', {projectId: 'p', connectorId: '*', column: 'x'},
+      {aiInterface: runtime, currentUser: admin})).rejects.toThrow('host is not available');
   });
 
   it('lists, reopens and closes the host conversations from the session history', async () => {

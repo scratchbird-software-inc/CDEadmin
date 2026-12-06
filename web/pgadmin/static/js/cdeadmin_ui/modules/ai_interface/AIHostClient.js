@@ -112,6 +112,10 @@ export class AIHostClient {
     return this.post(`connectors/${action}`, {projectKey, connectorId});
   }
 
+  // which result columns are sensitive (an administrator's rules, kept by the host)
+  columnRules(projectKey) { return this.get(`column-rules?projectKey=${encodeURIComponent(projectKey)}`); }
+  changeColumnRule(body) { return this.post('column-rules', body); }
+
   // emergency state and the administrator's actions
   emergency() { return this.get('emergency'); }
   emergencyAction(action, body={}) { return this.post('emergency', {action, ...body}); }

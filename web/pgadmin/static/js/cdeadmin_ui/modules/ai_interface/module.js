@@ -85,6 +85,7 @@ const PERMISSIONS = Object.freeze({
   'ai.run.cancel': 'ai.use', 'ai.emergency.disable_writes': 'ai.admin',
   'ai.emergency.disable_all': 'ai.admin',
   'ai.emergency.invalidate_approvals': 'ai.admin',
+  'ai.column_rule.set': 'ai.admin', 'ai.column_rule.remove': 'ai.admin',
 });
 
 function label(commandId) {
@@ -125,7 +126,8 @@ export function secureAIFormCommandArguments(args={}) {
 }
 
 export function aiInterfaceCommandDefinitions() {
-  return AI_COMMAND_CATALOG.commands.map((item) => Object.freeze({
+  // Commands whose authority is the host (the model's own result reads) are not page commands.
+  return AI_COMMAND_CATALOG.commands.filter((item) => item.authority === 'CommandRegistry').map((item) => Object.freeze({
     id: item.id, label: label(item.id),
     description: `${label(item.id)} through the governed AI Interface authority.`,
     iconKey: 'tool.ai', permission: [PERMISSIONS[item.id]],
@@ -304,7 +306,7 @@ function createRuntime({resolved, commands, options}) {
     tasks: resolved[PLATFORM_SERVICE_IDS.TASKS], toolCatalog,
     modelTester: options.modelTester ?? (host ? hostModelTester(host) : null),
     sessionResponder: options.sessionResponder ?? (host ? hostSessionResponder(host) : null),
-    discoveryResponder: options.discoveryResponder ?? null, conversations: host});
+    discoveryResponder: options.discoveryResponder ?? null, conversations: host, columnRules: host});
   runtime.authorization = authorization;
   runtime.resultHandles = resultHandles;
   runtime.migration = new AICompatibilityMigrationService({assets, audit});
@@ -332,6 +334,10 @@ function surfaceRuntime(registry, descriptor, context) {
     // the history screen lists the host's saved conversations: read them before showing it
     if(screenId.endsWith('.session_history')) {
       await runtime.refreshConversations(workspace.projectId ?? context.projectId).catch(() => null);
+    }
+    // the rules screen lists the host's column sensitivity rules: read them before showing it
+    if(screenId.endsWith('.column_rules')) {
+      await runtime.refreshColumnRules(workspace.projectId ?? context.projectId).catch(() => null);
     }
     // the run monitor shows the host's background runs: read them before showing it
     if(screenId.endsWith('.run_monitor')) {

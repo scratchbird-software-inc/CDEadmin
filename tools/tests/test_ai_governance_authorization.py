@@ -95,7 +95,7 @@ def authority(authorities=None, **kwargs):
 # -- the catalog ----------------------------------------------------------------------------------
 def test_the_specification_catalog_loads_and_only_commands_a_host_route_enforces_are_eligible():
     catalog = default_catalog()
-    assert len(catalog.ids()) == 48      # the specification's 46 and the host's two result commands
+    assert len(catalog.ids()) == 50      # the specification's commands, the two result commands and the two column-rule commands
     assert catalog.eligible_ids() == ['ai.query.compile', 'ai.query.execute_mutation', 'ai.query.execute_read',
                                       'ai.query.explain', 'ai.result.slice',
                                       'ai.result.statistics']      # what a host route enforces

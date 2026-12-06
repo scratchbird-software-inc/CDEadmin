@@ -82,9 +82,9 @@ function mountWorkspace(props={}) {
 afterEach(cleanup);
 
 describe('AI Interface contract catalogue', () => {
-  test('loads exactly 23 gap-free forms and 26 gap-free screens', () => {
-    expect(AI_INTERFACE_SURFACE_SUMMARY).toMatchObject({forms: 23, screens: 26,
-      commands: 46});
+  test('loads exactly 24 gap-free forms and 27 gap-free screens', () => {
+    expect(AI_INTERFACE_SURFACE_SUMMARY).toMatchObject({forms: 24, screens: 27,
+      commands: 50});
     expect(AI_INTERFACE_SURFACE_SUMMARY.components).toEqual([
       'AssetPicker', 'Banner', 'Checkbox', 'CodeEditor', 'ComboBox',
       'ConnectionSelector', 'DataGrid', 'DateField', 'EnvironmentIndicator',
@@ -96,10 +96,10 @@ describe('AI Interface contract catalogue', () => {
   });
 
   test('makes every form reachable and every screen navigable exactly once', () => {
-    expect(Object.keys(AI_SCREEN_FORM_BINDINGS)).toHaveLength(26);
+    expect(Object.keys(AI_SCREEN_FORM_BINDINGS)).toHaveLength(27);
     expect(new Set(Object.values(AI_SCREEN_FORM_BINDINGS).flat())).toEqual(
       new Set(Object.keys(AI_FORM_BY_ID)));
-    expect(Object.keys(AI_SCREEN_BY_ID)).toHaveLength(26);
+    expect(Object.keys(AI_SCREEN_BY_ID)).toHaveLength(27);
   });
 
   test('evaluates declared comparisons and fails closed for unknown capability prose', () => {

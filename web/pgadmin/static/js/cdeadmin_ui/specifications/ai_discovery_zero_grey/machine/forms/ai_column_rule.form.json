@@ -1,0 +1,98 @@
+{
+  "form_id": "ai.column_rule",
+  "module": "cdeadmin.ai_interface",
+  "title": "AI Sensitive Column Rule",
+  "kind": "surface_form",
+  "size": "medium",
+  "purpose": "Say which columns of a connector's results are sensitive, so the data policy's sensitive-column handling can mask, tokenize or exclude them.",
+  "sections": [
+    {
+      "id": "rule",
+      "title": "Column rule",
+      "fields": [
+        {
+          "id": "connector",
+          "label": "Connector",
+          "component": "TextField",
+          "required": true,
+          "default": "*",
+          "validation": "A connector id, or * for every connector.",
+          "help": "The rule applies to results read through this connector.",
+          "secret": false,
+          "visibility": "always",
+          "enabled": "always",
+          "options": [],
+          "placeholder": "*",
+          "binds_to": null,
+          "warning": null
+        },
+        {
+          "id": "column",
+          "label": "Column name",
+          "component": "TextField",
+          "required": true,
+          "default": "",
+          "validation": "A column name; * matches any run of characters and ? one character; case is ignored.",
+          "help": "Example: ssn, card_*, *_secret.",
+          "secret": false,
+          "visibility": "always",
+          "enabled": "always",
+          "options": [],
+          "placeholder": null,
+          "binds_to": null,
+          "warning": null
+        },
+        {
+          "id": "sensitive",
+          "label": "Sensitive",
+          "component": "Checkbox",
+          "required": true,
+          "default": true,
+          "validation": "Boolean.",
+          "help": "A rule that marks a column not sensitive declares it clear.",
+          "secret": false,
+          "visibility": "always",
+          "enabled": "always",
+          "options": [],
+          "placeholder": null,
+          "binds_to": null,
+          "warning": "With no rule for a connector the host cannot tell which columns are sensitive and shows a model no rows under masked, tokenized or excluded handling."
+        }
+      ]
+    }
+  ],
+  "actions": [
+    {
+      "id": "set",
+      "label": "Save Rule",
+      "intent": "primary",
+      "default": true,
+      "closes": false,
+      "enabled_when": "rule internally valid",
+      "command": "ai.column_rule.set"
+    },
+    {
+      "id": "remove",
+      "label": "Remove Rule",
+      "intent": "destructive",
+      "default": false,
+      "closes": false,
+      "enabled_when": "a rule with this connector and column exists",
+      "command": "ai.column_rule.remove"
+    }
+  ],
+  "states": [
+    "default",
+    "loading",
+    "invalid",
+    "permission-denied",
+    "error"
+  ],
+  "keyboard": "Tab order follows visual order; Enter invokes default only when no multiline/editor control owns Enter; Esc cancels modal forms; all pickers support keyboard search.",
+  "security_notes": [
+    "Rules name columns, never values; no data or secret is held in a rule.",
+    "Rules are decided and kept by the host; the page only submits them.",
+    "Database row/column security is enforced before this policy."
+  ],
+  "spec_gaps": []
+}

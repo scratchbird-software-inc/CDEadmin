@@ -59,6 +59,7 @@ PERMISSIONS = {
     'ai.audit.export': 'ai.export_audit', 'ai.run.cancel': 'ai.use',
     'ai.emergency.disable_writes': 'ai.admin', 'ai.emergency.disable_all': 'ai.admin',
     'ai.emergency.invalidate_approvals': 'ai.admin',
+    'ai.column_rule.set': 'ai.admin', 'ai.column_rule.remove': 'ai.admin',
 }
 
 #: Command id -> the host route that enforces its effect. A command with no entry is not eligible.
@@ -133,14 +134,6 @@ class Catalog:
         return {**entry, 'route': self._enforced[command_id]}, ''
 
 
-#: Commands only the host's tool loop carries. They are not in the specification package (which is pinned byte for byte and
-#: registers exactly its own commands in the page), so they are added here until the specification is amended: reading
-#: rows or statistics of a result the same question made, under the data policy (row_egress.py). A task, like the queries.
-HOST_ONLY_COMMANDS = (
-    {'id': 'ai.result.slice', 'risk': 'R1', 'task': True},
-    {'id': 'ai.result.statistics', 'risk': 'R1', 'task': True},
-)
-
 _DEFAULT = None
 
 
@@ -150,5 +143,5 @@ def default_catalog() -> Catalog:
         document = json.loads(_SPEC.read_text(encoding='utf-8'))
         if document.get('schema') != 'cdeadmin-ai-command-catalog@1':
             raise GovernanceError('The AI command catalog has an unexpected schema.')
-        _DEFAULT = Catalog([*document['commands'], *HOST_ONLY_COMMANDS])
+        _DEFAULT = Catalog(document['commands'])
     return _DEFAULT

@@ -71,7 +71,7 @@ function validateManifest(manifest, expectedId, screens, forms) {
 }
 
 export function validateAIDiscoveryContractPackage() {
-  validateManifest(AI_INTERFACE_MANIFEST, AI_INTERFACE_MODULE_ID, 26, 23);
+  validateManifest(AI_INTERFACE_MANIFEST, AI_INTERFACE_MODULE_ID, 27, 24);
   validateManifest(
     DISCOVERY_INTELLIGENCE_MANIFEST,
     DISCOVERY_INTELLIGENCE_MODULE_ID,
@@ -145,9 +145,9 @@ export function validateAIDiscoveryContractPackage() {
   return immutable({
     specificationVersion: '1.0',
     modules: [AI_INTERFACE_MODULE_ID, DISCOVERY_INTELLIGENCE_MODULE_ID],
-    screens: 64,
-    forms: 53,
-    commands: 96,
+    screens: 65,
+    forms: 54,
+    commands: 100,
     permissions: 26,
     assetTypes: 19,
     connectorTypes: connectorIds.length,

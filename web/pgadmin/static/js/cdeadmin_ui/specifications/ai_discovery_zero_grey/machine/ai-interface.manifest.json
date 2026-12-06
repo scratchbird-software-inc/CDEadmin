@@ -26,8 +26,8 @@
     "AIInstructionAsset",
     "AIPlan"
   ],
-  "screenCount": 26,
-  "formCount": 23,
+  "screenCount": 27,
+  "formCount": 24,
   "commands": [
     "ai.session.new",
     "ai.session.archive",
@@ -74,7 +74,11 @@
     "ai.run.cancel",
     "ai.emergency.disable_writes",
     "ai.emergency.disable_all",
-    "ai.emergency.invalidate_approvals"
+    "ai.emergency.invalidate_approvals",
+    "ai.column_rule.set",
+    "ai.column_rule.remove",
+    "ai.result.slice",
+    "ai.result.statistics"
   ],
   "permissions": [
     "ai.use",

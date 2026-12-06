@@ -23,6 +23,9 @@ describe('AIHostClient requests', () => {
     await client.resultDescriptor('h'); await client.resultSlice('h', {offset: 0, limit: 5});
     await client.resultStatistics('h', ['a']); await client.revokeResult('h');
     await client.syncConnectors('p'); await client.connectorAction('enable', 'p', 'c');
+    await client.columnRules('p'); await client.changeColumnRule({projectKey: 'p', action: 'remove', connectorId: '*', column: 'c'});
+    expect(api.get).toHaveBeenCalledWith('/cdeadmin/ai/column-rules?projectKey=p');
+    expect(api.post).toHaveBeenCalledWith('/cdeadmin/ai/column-rules', {projectKey: 'p', action: 'remove', connectorId: '*', column: 'c'});
     await client.emergency(); await client.emergencyAction('disable_all', {reason: 'x'});
     await client.tools(scope); await client.invokeTool(scope, 'ai.query.compile', {source: 's'});
     await client.startBackground(scope, {goal: 'g'}); await client.backgroundRuns('p'); await client.backgroundRun('r1');

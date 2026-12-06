@@ -47,7 +47,7 @@ function usageCostView(record) {
 export class AIInterfaceRuntimeService {
   constructor({assets, connectors, plans, planExecution, queries, audit,
     emergency, backgroundRuns, tasks, toolCatalog=null,
-    modelTester=null, sessionResponder=null, discoveryResponder=null, conversations=null}={}) {
+    modelTester=null, sessionResponder=null, discoveryResponder=null, conversations=null, columnRules=null}={}) {
     const requiredAuthorities = {assets: ['save'], connectors: ['create', 'get'],
       plans: ['create', 'get'], planExecution: ['execute', 'cancel'],
       queries: ['compile', 'review', 'execute'], audit: ['append', 'export'],
@@ -83,6 +83,8 @@ export class AIInterfaceRuntimeService {
     this.discoveryResponder = discoveryResponder;
     // the host's record of this person's conversations (null without the host): listed, reopened and closed there
     this.conversations = conversations; this.hostConversations = [];
+    // the host's column sensitivity rules for the project on screen (null without the host)
+    this.columnRuleHost = columnRules; this.hostColumnRules = [];
     this.sessions = new Map(); this.savedAssets = new Map(); this.sequence = 0;
     this.unregisterTurn = tasks.register(AI_SESSION_TURN_TASK,
       (request, taskContext) => this._runTurn(request, taskContext));
@@ -115,7 +117,7 @@ export class AIInterfaceRuntimeService {
         ...this.planExecution.runs.values(), ...this.backgroundRuns.runs.values()],
       audit: this.audit.list(), usage_cost: this.audit.list()
         .map(usageCostView).filter(Boolean),
-      ai_admin: [this.emergency.snapshot()],
+      ai_admin: [this.emergency.snapshot()], column_rules: this.hostColumnRules,
     };
     return immutable(values[name] ?? []);
   }
@@ -143,6 +145,28 @@ export class AIInterfaceRuntimeService {
     const answer = await this.conversations.conversations(projectId);
     this.hostConversations = (answer.conversations ?? []).map((item) => ({...item, projectId}));
     return this.hostConversations;
+  }
+
+  // Read the host's column sensitivity rules for a project, for the rules screen.
+  async refreshColumnRules(projectId) {
+    if(!this.columnRuleHost || !projectId) { this.hostColumnRules = []; return this.hostColumnRules; }
+    const answer = await this.columnRuleHost.columnRules(projectId);
+    this.hostColumnRules = (answer.rules ?? []).map((item) => immutable({...item, projectId,
+      id: `${item.connectorId}::${item.column}`}));
+    return this.hostColumnRules;
+  }
+
+  // An administrator's rule goes to the host, which checks ai.admin, keeps it and decides every read from it; the page
+  // keeps only the list the host answered.
+  async changeColumnRule(action, args, context={}) {
+    actor(context, 'ai.admin');
+    if(!this.columnRuleHost) throw new Error('Column sensitivity rules are decided by the host, and the host is not available.');
+    const projectKey = required(args.projectId, 'AI project');
+    const answer = await this.columnRuleHost.changeColumnRule({projectKey, action,
+      connectorId: required(args.connectorId, 'AI connector'), column: required(args.column, 'AI column'),
+      ...(action === 'set' ? {sensitive: args.sensitive !== false} : {})});
+    await this.refreshColumnRules(projectKey).catch(() => null);
+    return immutable({projectId: projectKey, rules: answer.rules ?? []});
   }
 
   getSession(sessionId) { return sessionView(this._session(sessionId)); }
@@ -569,6 +593,8 @@ export class AIInterfaceRuntimeService {
     case 'ai.emergency.disable_all': return this.emergency.disableAll(args, context);
     case 'ai.emergency.invalidate_approvals': return this.emergency
       .invalidateApprovals(args, context);
+    case 'ai.column_rule.set': return this.changeColumnRule('set', args, context);
+    case 'ai.column_rule.remove': return this.changeColumnRule('remove', args, context);
     default: throw new Error(`Unsupported AI Interface command: ${commandId}`);
     }
   }

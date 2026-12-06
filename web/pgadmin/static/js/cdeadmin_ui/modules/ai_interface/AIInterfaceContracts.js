@@ -12,6 +12,7 @@ import auditExport from '../../specifications/ai_discovery_zero_grey/machine/for
 import backgroundRun from '../../specifications/ai_discovery_zero_grey/machine/forms/ai_background_run.form.json';
 import budgetPolicy from '../../specifications/ai_discovery_zero_grey/machine/forms/ai_budget_policy.form.json';
 import capabilityConnector from '../../specifications/ai_discovery_zero_grey/machine/forms/ai_cdeadmin_capability_connector.form.json';
+import columnRule from '../../specifications/ai_discovery_zero_grey/machine/forms/ai_column_rule.form.json';
 import connectorTest from '../../specifications/ai_discovery_zero_grey/machine/forms/ai_connector_test.form.json';
 import contextExposure from '../../specifications/ai_discovery_zero_grey/machine/forms/ai_context_exposure.form.json';
 import dataEgressPolicy from '../../specifications/ai_discovery_zero_grey/machine/forms/ai_data_egress_policy.form.json';
@@ -39,6 +40,7 @@ import approvalPolicyScreen from '../../specifications/ai_discovery_zero_grey/ma
 import auditScreen from '../../specifications/ai_discovery_zero_grey/machine/screens/cdeadmin_ai_interface_audit.screen.json';
 import budgetPolicyScreen from '../../specifications/ai_discovery_zero_grey/machine/screens/cdeadmin_ai_interface_budget_policy.screen.json';
 import toolCatalogScreen from '../../specifications/ai_discovery_zero_grey/machine/screens/cdeadmin_ai_interface_cdeadmin_tool_catalog.screen.json';
+import columnRulesScreen from '../../specifications/ai_discovery_zero_grey/machine/screens/cdeadmin_ai_interface_column_rules.screen.json';
 import connectorHealthScreen from '../../specifications/ai_discovery_zero_grey/machine/screens/cdeadmin_ai_interface_connector_health.screen.json';
 import contextManagerScreen from '../../specifications/ai_discovery_zero_grey/machine/screens/cdeadmin_ai_interface_context_manager.screen.json';
 import dataEgressScreen from '../../specifications/ai_discovery_zero_grey/machine/screens/cdeadmin_ai_interface_data_egress.screen.json';
@@ -59,7 +61,7 @@ import usageCostScreen from '../../specifications/ai_discovery_zero_grey/machine
 
 export const AI_INTERFACE_FORMS = immutable([
   agentProfile, approvalPolicy, auditExport, backgroundRun, budgetPolicy,
-  capabilityConnector, connectorTest, contextExposure, dataEgressPolicy,
+  capabilityConnector, columnRule, connectorTest, contextExposure, dataEgressPolicy,
   databaseConnector, emergencyControls, highRiskApproval, instructionAsset,
   mcpConnector, modelProvider, newSession, planReview, principalBinding,
   queryPolicy, queryReview, resourceScope, retentionPolicy, toolPolicy,
@@ -68,7 +70,7 @@ export const AI_INTERFACE_FORMS = immutable([
 export const AI_INTERFACE_SCREENS = immutable([
   actionApprovalScreen, agentProfileEditorScreen, agentProfilesScreen,
   aiAdminScreen, aiWorkbenchScreen, approvalPolicyScreen, auditScreen,
-  budgetPolicyScreen, toolCatalogScreen, connectorHealthScreen,
+  budgetPolicyScreen, toolCatalogScreen, columnRulesScreen, connectorHealthScreen,
   contextManagerScreen, dataEgressScreen, connectorWizardScreen,
   databaseConnectorsScreen, mcpConnectorsScreen, mcpToolBrowserScreen,
   modelProviderEditorScreen, modelProvidersScreen, planReviewScreen,
@@ -98,6 +100,7 @@ export const AI_SCREEN_FORM_BINDINGS = immutable({
   'cdeadmin.ai_interface.budget_policy': ['ai.budget_policy'],
   'cdeadmin.ai_interface.cdeadmin_tool_catalog': [
     'ai.cdeadmin_capability_connector'],
+  'cdeadmin.ai_interface.column_rules': ['ai.column_rule'],
   'cdeadmin.ai_interface.connector_health': ['ai.connector_test'],
   'cdeadmin.ai_interface.context_manager': ['ai.context_exposure'],
   'cdeadmin.ai_interface.data_egress': [
@@ -132,7 +135,7 @@ export const AI_SCREEN_GROUPS = immutable([
     'database_connectors', 'database_connector_wizard', 'mcp_connectors',
     'mcp_tool_browser', 'cdeadmin_tool_catalog', 'connector_health']},
   {id: 'governance', label: 'Governance', screens: [
-    'tool_policy', 'data_egress', 'approval_policy', 'budget_policy',
+    'tool_policy', 'data_egress', 'column_rules', 'approval_policy', 'budget_policy',
     'retention_policy', 'ai_admin']},
   {id: 'history', label: 'History and usage', screens: [
     'session_history', 'audit', 'usage_cost']},
@@ -163,8 +166,8 @@ function exactValues(actual, expected) {
 }
 
 export function validateAIInterfaceSurfaceContracts() {
-  if(AI_INTERFACE_FORMS.length !== 23) invalid('exactly 23 forms are required.');
-  if(AI_INTERFACE_SCREENS.length !== 26) invalid('exactly 26 screens are required.');
+  if(AI_INTERFACE_FORMS.length !== 24) invalid('exactly 24 forms are required.');
+  if(AI_INTERFACE_SCREENS.length !== 27) invalid('exactly 27 screens are required.');
   const formIds = AI_INTERFACE_FORMS.map((form) => form.form_id);
   const screenIds = AI_INTERFACE_SCREENS.map((screen) => screen.screen_id);
   if(new Set(formIds).size !== formIds.length) invalid('form IDs are duplicated.');
@@ -218,7 +221,7 @@ export function validateAIInterfaceSurfaceContracts() {
     invalid('not every AI form is reachable from a screen.');
   }
   const grouped = AI_SCREEN_GROUPS.flatMap(({screens}) => screens);
-  if(grouped.length !== 26 || new Set(grouped).size !== 26 ||
+  if(grouped.length !== 27 || new Set(grouped).size !== 27 ||
       grouped.some((id) => !AI_SCREEN_BY_ID[`${AI_INTERFACE_MODULE_ID}.${id}`])) {
     invalid('screen navigation is incomplete or duplicated.');
   }

@@ -29,14 +29,19 @@
       "sha256": "625f2f2e708e3ac844d1769e528690ada8ce5354dbd962c09a50cbd33ca4e176"
     },
     {
+      "path": "AMENDMENTS.md",
+      "bytes": 1765,
+      "sha256": "359150f6f90392475e10ac3bdef8c1d2e120f214906f2d15f941f5c93c3ca58a"
+    },
+    {
       "path": "CDEadmin_AI_Discovery_Master_Zero_Grey_Specification.md",
       "bytes": 121847,
       "sha256": "f94c75c1dc7d6568d6b70834cc5e06df21b0a151dbe8d942d15c65777d520d53"
     },
     {
       "path": "FORM_CONTRACT_CATALOG.md",
-      "bytes": 7731,
-      "sha256": "b8828e5beadee83748d3df0419a1afd5d54daf27cd15b41af39a54d70df6b429"
+      "bytes": 7926,
+      "sha256": "71fda39184013848a7d2680f58b90cbbded09b300f650a36fce328b53e15dc44"
     },
     {
       "path": "README_FOR_LOW_CAPABILITY_AI.md",
@@ -45,8 +50,8 @@
     },
     {
       "path": "SCREEN_CONTRACT_CATALOG.md",
-      "bytes": 11459,
-      "sha256": "033b228c7f7402826cf8e9f4a919fe43bef38741da0fb47bcbdf50e0202e3b9b"
+      "bytes": 11631,
+      "sha256": "ca718161c5a5a2ecaf55a5c539d52811f0f764d1f35420ab1426ba2b866f5269"
     },
     {
       "path": "SVG_CATALOG.md",
@@ -55,8 +60,8 @@
     },
     {
       "path": "machine/ai-interface.manifest.json",
-      "bytes": 2576,
-      "sha256": "85f9f1dd292e0da485275a52ff585689417218268873a24d08ee112925be942e"
+      "bytes": 2682,
+      "sha256": "ec05aa2e861ee9007205f5f8a2028d7eceaa994cf173d998b02e7e294d5330de"
     },
     {
       "path": "machine/discovery-intelligence.manifest.json",
@@ -92,6 +97,11 @@
       "path": "machine/forms/ai_cdeadmin_capability_connector.form.json",
       "bytes": 4666,
       "sha256": "4c2583db320cf87c45bb14176aefd4f720e4a82399a1bca63f2261388630589f"
+    },
+    {
+      "path": "machine/forms/ai_column_rule.form.json",
+      "bytes": 3156,
+      "sha256": "ae643af2f5937369305450b0ff7f6b457d0f5cc2882517c8a8da8b9fb8ae625a"
     },
     {
       "path": "machine/forms/ai_connector_test.form.json",
@@ -330,8 +340,8 @@
     },
     {
       "path": "machine/operations/ai-command-catalog.json",
-      "bytes": 5914,
-      "sha256": "71562f94016ee4752b0718f2588e27fde67db41adae18574c98549c629186de1"
+      "bytes": 6396,
+      "sha256": "d9dc921bc018837c6bb80bbace65497452a198bb37ef195fc4d6db3b294e500d"
     },
     {
       "path": "machine/operations/ai-connector-types.json",
@@ -462,6 +472,11 @@
       "path": "machine/screens/cdeadmin_ai_interface_cdeadmin_tool_catalog.screen.json",
       "bytes": 3935,
       "sha256": "20cb757cbc7e72fb977c8cffd3a8dc883d24524b4becd5ce5576542ad7d4a1a4"
+    },
+    {
+      "path": "machine/screens/cdeadmin_ai_interface_column_rules.screen.json",
+      "bytes": 3878,
+      "sha256": "0b8d39b10ae760017481826408dbfb913894d0510171f9f06672ed89a54cfd60"
     },
     {
       "path": "machine/screens/cdeadmin_ai_interface_connector_health.screen.json",

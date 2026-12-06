@@ -1,6 +1,6 @@
 # Screen Contract Catalogue
 
-Total screens: **64**.
+Total screens: **65**.
 
 Every JSON screen contract validates against the existing CDEadmin Zero-Grey `screen-spec.schema.json`.
 
@@ -16,6 +16,7 @@ Every JSON screen contract validates against the existing CDEadmin Zero-Grey `sc
 - `cdeadmin_ai_interface_audit.screen.json` — `cdeadmin.ai_interface.audit` — Search and inspect sessions, tools, plans, approvals and backend outcomes.
 - `cdeadmin_ai_interface_budget_policy.screen.json` — `cdeadmin.ai_interface.budget_policy` — Set exact model/tool/query/time/cost budgets.
 - `cdeadmin_ai_interface_cdeadmin_tool_catalog.screen.json` — `cdeadmin.ai_interface.cdeadmin_tool_catalog` — Inspect every AI-exposed CDEadmin service/command and effective policy.
+- `cdeadmin_ai_interface_column_rules.screen.json` — `cdeadmin.ai_interface.column_rules` — List, add and remove the rules that say which result columns are sensitive.
 - `cdeadmin_ai_interface_connector_health.screen.json` — `cdeadmin.ai_interface.connector_health` — Monitor model/database/MCP/CDEadmin connector health dimensions.
 - `cdeadmin_ai_interface_context_manager.screen.json` — `cdeadmin.ai_interface.context_manager` — See exactly what the model may receive and at what exposure level.
 - `cdeadmin_ai_interface_data_egress.screen.json` — `cdeadmin.ai_interface.data_egress` — Control metadata/schema/stats/sample/content exposure to models.

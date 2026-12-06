@@ -1,6 +1,6 @@
 # Form Contract Catalogue
 
-Total forms: **53**.
+Total forms: **54**.
 
 Every form declares exact zero-grey component types, defaults, validation, visibility, enablement, actions, states, keyboard behavior and security notes.
 
@@ -13,6 +13,7 @@ Every form declares exact zero-grey component types, defaults, validation, visib
 - `ai_background_run.form.json` — `ai.background_run` — Start a bounded multi-step AI run without creating an unbounded autonomous agent.
 - `ai_budget_policy.form.json` — `ai.budget_policy` — Bound model/tool/database/cost use.
 - `ai_cdeadmin_capability_connector.form.json` — `ai.cdeadmin_capability_connector` — Expose selected CDEadmin services/commands to AI without screen automation.
+- `ai_column_rule.form.json` — `ai.column_rule` — Say which columns of a connector's results are sensitive, so the data policy's sensitive-column handling can mask, tokenize or exclude them.
 - `ai_connector_test.form.json` — `ai.connector_test` — Run and display non-destructive connector validation.
 - `ai_context_exposure.form.json` — `ai.context_exposure` — Choose an explicit resource/asset and exposure level.
 - `ai_data_egress_policy.form.json` — `ai.data_egress_policy` — Control exactly what database/project information may be sent to a model provider.

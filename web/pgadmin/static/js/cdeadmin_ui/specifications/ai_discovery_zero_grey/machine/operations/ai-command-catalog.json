@@ -276,6 +276,30 @@
       "risk": "R5",
       "task": false,
       "authority": "CommandRegistry"
+    },
+    {
+      "id": "ai.column_rule.set",
+      "risk": "R3",
+      "task": false,
+      "authority": "CommandRegistry"
+    },
+    {
+      "id": "ai.column_rule.remove",
+      "risk": "R3",
+      "task": false,
+      "authority": "CommandRegistry"
+    },
+    {
+      "id": "ai.result.slice",
+      "risk": "R1",
+      "task": true,
+      "authority": "AIHost"
+    },
+    {
+      "id": "ai.result.statistics",
+      "risk": "R1",
+      "task": true,
+      "authority": "AIHost"
     }
   ]
 }
