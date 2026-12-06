@@ -5111,7 +5111,8 @@ class ProviderWorkspaceService:
         except Exception:
             activity_hooks.query_request(server, target, source, 'failed', duration_ms=int((time.monotonic() - started) * 1000))
             raise
-        activity_hooks.query_request(server, target, source, 'unknown', duration_ms=int((time.monotonic() - started) * 1000))
+        activity_hooks.query_request(server, target, source, 'unknown', duration_ms=int((time.monotonic() - started) * 1000),
+                                     occurrence_id=result.get('occurrence_id') if isinstance(result, dict) else None)
         return result
 
     def _record_history_request(self, server, target, dialect, source, sensitive, kind, execute):
@@ -5528,6 +5529,8 @@ class ProviderWorkspaceService:
             server, database_target_id=database_target_id
         )
         occurrence = self.studio_service.poll(context, occurrence_id)
+        from . import activity_hooks
+        activity_hooks.query_finished(occurrence)
         response = {'occurrence': occurrence, 'rendered_result': None}
         result = occurrence.get('result')
         pending_firebird = (

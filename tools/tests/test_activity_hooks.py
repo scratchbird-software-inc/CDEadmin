@@ -46,7 +46,7 @@ def test_an_accepted_request_is_unknown_and_a_refused_one_failed_and_the_text_is
     first, second = journal.entries(7, newest_first=False)
     assert (first['kind'], first['outcome'], first['engine'], first['target'], first['duration_ms']) == (
         'query.run', 'unknown', 'postgresql', 'sales', 12)
-    assert first['attrs'] == {'statement_kind': 'SELECT'} and second['outcome'] == 'failed'
+    assert first['attrs'] == {'statement_kind': 'SELECT', 'phase': 'requested'} and second['outcome'] == 'failed'
     assert '4111' not in str(journal.entries(7)) and 'accounts' not in str(journal.entries(7))
     assert journal.entries(8) == []                                     # only the owner's own journal
 
@@ -107,3 +107,52 @@ def test_the_request_path_notes_every_statement_the_workspace_is_asked_to_run(jo
     entries = journal.entries(7, newest_first=False)
     assert [(e['outcome'], e['attrs']['statement_kind']) for e in entries] == [('unknown', 'UPDATE'), ('failed', 'SELECT')]
     assert calls == ['ran']
+
+
+def _occurrence(identifier, *, complete, payload=None, state='provider_terminal'):
+    result = None if complete is None else {'complete': complete, 'extensions': {'postgresql': {'payload': payload or {}}}}
+    return {'occurrence_id': identifier, 'lifecycle_state': state, 'result': result}
+
+
+def _statement_rows(journal, user=7):
+    return [row for row in journal.entries(user, limit=50) if row['kind'] == 'query.run']
+
+
+def test_a_statement_is_recorded_when_requested_and_again_when_a_poll_sees_how_it_ended(journal):
+    activity_hooks._pending.clear()
+    activity_hooks.query_request(server(), 'db1', 'select secret from t', 'unknown', duration_ms=3, occurrence_id='occ-1')
+    activity_hooks.query_finished(_occurrence('occ-1', complete=False))                      # still running: nothing yet
+    assert len(_statement_rows(journal)) == 1
+    activity_hooks.query_finished(_occurrence('occ-1', complete=True, payload={'error': None}))
+    activity_hooks.query_finished(_occurrence('occ-1', complete=True, payload={'error': None}))   # polled again: still one end
+    rows = _statement_rows(journal)
+    assert sorted((r['attrs']['phase'], r['outcome']) for r in rows) == [('finished', 'ok'), ('requested', 'unknown')]
+    assert {r['reference'] for r in rows} == {'occ-1'}
+    assert all(r['attrs'].get('statement_kind') == 'SELECT' for r in rows)
+    assert 'secret' not in repr(rows)
+
+
+def test_a_provider_error_is_a_failed_end_and_an_engine_without_an_error_field_is_unknown_never_ok(journal):
+    activity_hooks._pending.clear()
+    activity_hooks.query_request(server(), 'db1', 'delete from t', 'unknown', occurrence_id='occ-2')
+    activity_hooks.query_finished(_occurrence('occ-2', complete=True, payload={'error': {'sqlstate': '23503'}}))
+    activity_hooks.query_request(server(), 'db1', 'select 1', 'unknown', occurrence_id='occ-3')
+    activity_hooks.query_finished(_occurrence('occ-3', complete=True, payload={'rows': []}))
+    ends = {r['reference']: r['outcome'] for r in _statement_rows(journal) if r['attrs'].get('phase') == 'finished'}
+    assert ends == {'occ-2': 'failed', 'occ-3': 'unknown'}
+
+
+def test_an_occurrence_that_was_never_requested_here_or_has_no_user_writes_nothing(journal):
+    activity_hooks._pending.clear()
+    activity_hooks.query_finished(_occurrence('stranger', complete=True, payload={'error': None}))
+    activity_hooks.query_request(server(user_id=None), 'db1', 'select 1', 'unknown', occurrence_id='occ-4')
+    activity_hooks.query_finished(_occurrence('occ-4', complete=True, payload={'error': None}))
+    activity_hooks.query_finished('not an occurrence')
+    assert _statement_rows(journal) == []
+
+
+def test_a_failed_submission_ends_failed(journal):
+    activity_hooks._pending.clear()
+    activity_hooks.query_request(server(), 'db1', 'select 1', 'unknown', occurrence_id='occ-5')
+    activity_hooks.query_finished(_occurrence('occ-5', complete=None, state='submission_failed'))
+    assert [r['outcome'] for r in _statement_rows(journal) if r['attrs'].get('phase') == 'finished'] == ['failed']

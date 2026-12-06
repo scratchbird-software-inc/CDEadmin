@@ -342,15 +342,19 @@ class ActivityJournal:
     # Convenience writers: the common events, spelled one way everywhere. -------
 
     def query_run(self, user_id, engine, target, duration_ms, outcome, *,
-                  endpoint_id=None, statement_kind=None):
+                  endpoint_id=None, statement_kind=None, reference=None,
+                  phase=None):
         """A statement ran. ``statement_kind`` is a category such as SELECT,
-        never the text."""
+        never the text. ``reference`` is the occurrence the request and its
+        end share; ``phase`` is ``requested`` or ``finished``."""
         attrs = {'statement_kind': statement_kind.upper()[:20]} \
-            if statement_kind else None
+            if statement_kind else {}
+        if phase in ('requested', 'finished'):
+            attrs['phase'] = phase
         return self.record(
             user_id, 'query.run', 'sql_editor', engine=engine, target=target,
             duration_ms=duration_ms, outcome=outcome, subject_kind='connection',
-            subject_id=endpoint_id, attrs=attrs,
+            subject_id=endpoint_id, attrs=attrs or None, reference=reference,
             summary='A statement ran on %s' % (target or engine or 'a database'))
 
     def operation_applied(self, user_id, operation_id, resource_kind, outcome, *,

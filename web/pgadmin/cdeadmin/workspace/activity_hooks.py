@@ -16,6 +16,10 @@ ended, never what it said.
 
 * ``query_request``: a statement or script was handed to the native workspace. The request is accepted or refused here; the
   statement finishes later, so an accepted request is recorded with the outcome ``unknown`` (it is never turned into ``ok``).
+* ``query_finished``: the statement's end, seen when the workspace is polled for it. Recorded once per occurrence, with the outcome
+  the provider's result states and the time from the request to the poll that saw the end (so a statement nobody polls again has
+  no end, and the duration is an observation, not the server's own timing). An engine whose result does not carry an ``error``
+  field is recorded ``unknown``, never ``ok``.
 * ``operation_audit``: a reviewed change reached a database. Recorded once per operation and stage that ends it.
 * ``job_refresh``: an Analytics cached datasource was refreshed.
 """
@@ -24,6 +28,7 @@ from __future__ import annotations
 
 import re
 import threading
+import time
 from typing import Any, Mapping
 
 #: A statement's category word, from a fixed list. The text is never kept.
@@ -35,6 +40,8 @@ _ENDING_STAGES = ('provider_disposition_recorded', 'post_state_validated', 'clos
 _seen: dict[tuple[str, str], None] = {}
 _seen_lock = threading.Lock()
 _MAX_SEEN = 2048
+_pending: dict[str, dict[str, Any]] = {}
+_pending_lock = threading.Lock()
 
 
 def statement_category(source: Any) -> str | None:
@@ -62,16 +69,66 @@ def _journal():
     return shared_journal()
 
 
-def query_request(server: Any, target: Any, source: Any, outcome: str, *, duration_ms: int | None = None) -> None:
-    """``outcome`` is ``failed`` when the request was refused or raised and ``unknown`` when it was accepted."""
+def query_request(server: Any, target: Any, source: Any, outcome: str, *, duration_ms: int | None = None,
+                  occurrence_id: Any = None) -> None:
+    """``outcome`` is ``failed`` when the request was refused or raised and ``unknown`` when it was accepted. An accepted request
+    is remembered by its occurrence so that ``query_finished`` can record how it ended."""
     try:
         user = _user(server)
         if user is None:
             return
+        reference = occurrence_id if isinstance(occurrence_id, str) and occurrence_id else None
+        kind = statement_category(source)
+        endpoint = str(getattr(server, 'id', '') or '') or None
         _journal().query_run(user, engine_of(server), str(target) if target else None, duration_ms, outcome,
-                             endpoint_id=str(getattr(server, 'id', '') or '') or None,
-                             statement_kind=statement_category(source))
+                             endpoint_id=endpoint, statement_kind=kind, reference=reference, phase='requested')
+        if reference and outcome == 'unknown':
+            with _pending_lock:
+                _pending[reference] = {'user': user, 'engine': engine_of(server), 'target': str(target) if target else None,
+                                       'endpoint': endpoint, 'kind': kind, 'started': time.monotonic()}
+                while len(_pending) > _MAX_SEEN:
+                    _pending.pop(next(iter(_pending)))
     except Exception:  # noqa: BLE001 - never breaks the request
+        return
+
+
+def result_outcome(occurrence: Any) -> str | None:
+    """How a finished occurrence ended, or ``None`` while it has not. ``failed`` when a provider result carries a non-empty ``error``,
+    ``ok`` when its result is complete and carries an ``error`` field that is empty, ``unknown`` when the engine's result has no such
+    field (the journal never turns silence into success)."""
+    if not isinstance(occurrence, Mapping):
+        return None
+    if occurrence.get('lifecycle_state') == 'submission_failed':
+        return 'failed'
+    result = occurrence.get('result')
+    if not isinstance(result, Mapping) or result.get('complete') is not True:
+        return None
+    found_field = False
+    for extension in (result.get('extensions') or {}).values():
+        payload = extension.get('payload') if isinstance(extension, Mapping) else None
+        if isinstance(payload, Mapping) and 'error' in payload:
+            found_field = True
+            if payload['error']:
+                return 'failed'
+    return 'ok' if found_field else 'unknown'
+
+
+def query_finished(occurrence: Any) -> None:
+    """Called with each polled occurrence; writes the end of a remembered statement once."""
+    try:
+        if not isinstance(occurrence, Mapping):
+            return
+        occurrence_id = occurrence.get('occurrence_id')
+        outcome = result_outcome(occurrence)
+        if outcome is None:
+            return
+        with _pending_lock:
+            held = _pending.pop(occurrence_id, None)
+        if held is None:
+            return
+        _journal().query_run(held['user'], held['engine'], held['target'], int((time.monotonic() - held['started']) * 1000), outcome,
+                             endpoint_id=held['endpoint'], statement_kind=held['kind'], reference=occurrence_id, phase='finished')
+    except Exception:  # noqa: BLE001
         return
 
 
