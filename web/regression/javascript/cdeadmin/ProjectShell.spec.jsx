@@ -814,7 +814,7 @@ describe('Standardized ScratchRobin Project Shell & t_actions', () => {
     const navAppBtn = document.querySelector('[data-cdeadmin-qa-key="side-menu-app-data-navigator"]');
     // SQL Editor is context-bound on database/catalog nodes, never orphaned on the left quick-launch rail:
     expect(document.querySelector('[data-cdeadmin-qa-key="side-menu-app-sql-editor"]')).toBeNull();
-    const neighborAppBtn = document.querySelector('[data-cdeadmin-qa-key="side-menu-app-erd-designer"]');
+    const neighborAppBtn = document.querySelector('[data-cdeadmin-qa-key="side-menu-app-analytics"]');
     const gearBtn = document.querySelector('[data-cdeadmin-qa-key="side-menu-settings-gear"]');
     const gearSlot = gearBtn.closest('.sr-vdock-slot');
 
@@ -832,7 +832,7 @@ describe('Standardized ScratchRobin Project Shell & t_actions', () => {
     expect(gearBtn).toHaveAttribute('data-target-size', '36');
     expect(gearBtn.style.width).toBe('36px');
 
-    // 2. Hover over middle Data Navigator (y = 80) -> peaks at 58px while neighbor ERD Designer (y = 124) swells proportionally
+    // 2. Hover over middle Data Navigator (y = 80) -> peaks at 58px while neighbor Analytics (y = 124) swells proportionally
     fireEvent.mouseMove(dockRail, {clientY: 80});
     expect(navAppBtn).toHaveAttribute('data-target-size', '58');
     expect(navAppBtn.style.width).toBe('58px');

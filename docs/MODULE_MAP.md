@@ -34,6 +34,14 @@ page is the one place that says what each contains and where the edges are. Post
 
 The cube **designer** is part of Design & Planning (Design Navigator), launched from Analytics. Cube **use** (explorer, cube datasource, time-intelligence displays, query endpoint) is Analytics. Reporting stays a separate module. See `docs/CUBES.md`.
 
+## The launcher (6 December 2026)
+
+The side-menu launcher shows **the seven modules**, in the order of the approved mock-ups: Data & Engine Manager (application id `data-navigator`, still titled Data Navigator), Analytics, Project Manager, Health Reporter, Reporting, Data Developer, Design & Planning. Each has its own icon (`tool.module-*`, artwork in `static/assets/cdeadmin/tools/`, the glyphs of the mock-ups) and a label and hint in all 15 locales.
+
+* **The tools the modules absorb** (ERD & Data Modelling, Cube Designer, Screen Mesh Designer, Schema Comparison, Project Explorer, Command Line) are still applications but no longer launcher entries (`launcher: false`, in `shell_authority.py` and `ProjectShell.jsx`). They open from their module's Home page, the command palette and their menus.
+* **A module with no surfaces yet** (Project Manager, Health Reporter, Reporting, Data Developer, Design & Planning) opens a Home page (`shell/ModuleHome.jsx`) that says it is not built and offers the existing tools for its work: Design & Planning has ERD and Cube Designer; Data Developer has Schema Comparison and Screen Mesh Designer; Project Manager has Project Explorer; Reporting and Health Reporter list nothing. A module's first real surface replaces its Home page.
+* **Not done:** the module drawers and tabbed icon bars (the Home pages have none), the User Dashboard as the opening page's own launcher entry, and a browser check (the bundle was not rebuilt; the DDN refresh it needs is on hold).
+
 ## Shared capabilities
 
 * **Attachments** (owner, 2026-12-03): photos, documents of any kind and links, attached to items in every module: `docs/ATTACHMENTS.md`.

@@ -29,7 +29,9 @@ describe('Analytics application', () => {
     expect(byId.analytics.label).toBe('Analytics');
     expect(byId.analytics.launcher).not.toBe(false);
     ['bi-designer', 'bi-library', 'bi-jobs'].forEach((id) => expect(byId[id].launcher).toBe(false));
-    expect(DEFAULT_PROJECT_APPLICATIONS.filter((a) => a.iconKey === 'tool.bi' && a.launcher !== false)).toHaveLength(1);
+    // the launcher icon is the module's own (the earlier BI entries keep the tool.bi glyph, hidden)
+    expect(byId.analytics.iconKey).toBe('tool.module-analytics');
+    expect(DEFAULT_PROJECT_APPLICATIONS.filter((a) => a.iconKey === 'tool.bi' && a.launcher !== false)).toHaveLength(0);
   });
 
   it('has the tabs Library, Job, Data and Display (3 to 4 per surface)', () => {

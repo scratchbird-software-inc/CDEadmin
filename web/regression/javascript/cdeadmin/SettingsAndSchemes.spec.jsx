@@ -184,19 +184,19 @@ describe('ScratchRobin Settings Expansion — Schemes, Fonts, Action/Menu Editor
     });
 
     await screen.findByText('Workspace Application Availability');
-    const cubeSwitch = document.querySelector('[data-cdeadmin-qa-key="security-app-switch-cube-designer"]');
-    expect(cubeSwitch).toBeTruthy();
-    fireEvent.click(cubeSwitch);
+    const appSwitch = document.querySelector('[data-cdeadmin-qa-key="security-app-switch-reporting"]');
+    expect(appSwitch).toBeTruthy();
+    fireEvent.click(appSwitch);
 
     await waitFor(() => {
       expect(calls.some((c) => c.url === '/cdeadmin/api/shell/security' && c.method === 'PUT')).toBe(true);
     });
 
     // Save settings so permittedApps updates catalogApps on shell
-    expect(container.querySelector('[data-cdeadmin-qa-key="side-menu-app-cube-designer"]')).toBeTruthy();
+    expect(container.querySelector('[data-cdeadmin-qa-key="side-menu-app-reporting"]')).toBeTruthy();
     fireEvent.click(document.querySelector('[data-cdeadmin-qa-key="settings-save"]'));
     await waitFor(() => {
-      expect(container.querySelector('[data-cdeadmin-qa-key="side-menu-app-cube-designer"]')).toBeNull();
+      expect(container.querySelector('[data-cdeadmin-qa-key="side-menu-app-reporting"]')).toBeNull();
     });
 
     // Open Security -> Users and add a new user

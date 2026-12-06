@@ -85,6 +85,7 @@ import {openFamilyCreate} from '../../browser/static/js/ProviderObjectEditor';
 import {SchemaCompareWorkspace} from './cdeadmin_ui/modules/schema_compare/SchemaCompareWorkspace';
 import ObjectDashboardSurface from './cdeadmin_ui/surfaces/ObjectDashboardSurface';
 import ShellUserDashboard from './cdeadmin_ui/user_dashboard/ShellUserDashboard';
+import ModuleHome, {MODULE_HOME_TOOLS} from './cdeadmin_ui/shell/ModuleHome';
 import ObjectPropertiesInspector, {
   isObjectPermissionsSupported,
 } from './cdeadmin_ui/surfaces/ObjectPropertiesInspector';
@@ -4694,6 +4695,17 @@ function Layouts({browser: _browser, platform, topBarMode = 'menu'}) {
         renderLeftDrawer: sharedObjectExplorerDrawer,
         renderWorkArea: () => <CommandLineWorkArea instanceId={instanceId} />,
         renderRightDrawer: inspectorRightDrawer,
+      };
+    }
+
+    if (Object.prototype.hasOwnProperty.call(MODULE_HOME_TOOLS, appId)) {
+      // A module in the launcher whose surfaces are not built yet opens its Home page (docs/MODULE_MAP.md).
+      return {
+        title: sequence > 1 ? `${appMeta.label} #${sequence}` : appMeta.label,
+        supportsLeftDrawer: false,
+        supportsRightDrawer: false,
+        supportsTabbedIconBar: false,
+        renderWorkArea: () => <ModuleHome appId={appId} />,
       };
     }
 

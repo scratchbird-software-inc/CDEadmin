@@ -52,6 +52,13 @@ import DdnBrandIcon from '../../../assets/cdeadmin/branding/ddn.svg?svgr';
 import DdnBrandDarkIcon from '../../../assets/cdeadmin/branding/ddn-dark.svg?svgr';
 import OpenSourceBrandIcon from '../../../assets/cdeadmin/branding/opensource.svg?svgr';
 import OpenSourceBrandDarkIcon from '../../../assets/cdeadmin/branding/opensource-dark.svg?svgr';
+import DataEngineManagerModuleIcon from '../../../assets/cdeadmin/tools/module-data-engine-manager.svg?svgr';
+import AnalyticsModuleIcon from '../../../assets/cdeadmin/tools/module-analytics.svg?svgr';
+import ProjectManagerModuleIcon from '../../../assets/cdeadmin/tools/module-project-manager.svg?svgr';
+import HealthReporterModuleIcon from '../../../assets/cdeadmin/tools/module-health-reporter.svg?svgr';
+import ReportingModuleIcon from '../../../assets/cdeadmin/tools/module-reporting.svg?svgr';
+import DataDeveloperModuleIcon from '../../../assets/cdeadmin/tools/module-data-developer.svg?svgr';
+import DesignPlanningModuleIcon from '../../../assets/cdeadmin/tools/module-design-planning.svg?svgr';
 import {TIB_THREE_TONE_COMPONENTS} from './tibThreeToneCatalog';
 
 function UndoIcon(props) {
@@ -1981,6 +1988,28 @@ const BUILTIN_DEFINITIONS = [
   )),
   componentDefinition(
     'tool.data-explorer', ICON_CATEGORIES.TOOL, EyeIcon, 'Data Explorer'
+  ),
+  // The seven module launcher icons (owner direction 2026-12-02; the glyphs of the approved module mock-ups).
+  componentDefinition(
+    'tool.module-data-engine-manager', ICON_CATEGORIES.TOOL, DataEngineManagerModuleIcon, 'Data & Engine Manager', ORIGINAL_OPTIONS
+  ),
+  componentDefinition(
+    'tool.module-analytics', ICON_CATEGORIES.TOOL, AnalyticsModuleIcon, 'Analytics', ORIGINAL_OPTIONS
+  ),
+  componentDefinition(
+    'tool.module-project-manager', ICON_CATEGORIES.TOOL, ProjectManagerModuleIcon, 'Project Manager', ORIGINAL_OPTIONS
+  ),
+  componentDefinition(
+    'tool.module-health-reporter', ICON_CATEGORIES.TOOL, HealthReporterModuleIcon, 'Health Reporter', ORIGINAL_OPTIONS
+  ),
+  componentDefinition(
+    'tool.module-reporting', ICON_CATEGORIES.TOOL, ReportingModuleIcon, 'Reporting', ORIGINAL_OPTIONS
+  ),
+  componentDefinition(
+    'tool.module-data-developer', ICON_CATEGORIES.TOOL, DataDeveloperModuleIcon, 'Data Developer', ORIGINAL_OPTIONS
+  ),
+  componentDefinition(
+    'tool.module-design-planning', ICON_CATEGORIES.TOOL, DesignPlanningModuleIcon, 'Design & Planning', ORIGINAL_OPTIONS
   ),
   componentDefinition(
     'tool.project-explorer', ICON_CATEGORIES.TOOL, FileAddIcon, 'Project Explorer'

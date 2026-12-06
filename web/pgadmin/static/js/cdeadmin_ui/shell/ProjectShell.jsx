@@ -135,15 +135,71 @@ export const DEFAULT_QUICK_ACCESS_IDS = Object.freeze([
   'shell.quick.redo',
 ]);
 
+// The launcher shows the seven modules, in the order of the approved module mock-ups (docs/MODULE_MAP.md). The tools the modules
+// absorb stay applications (`launcher: false`): they open from their module's Home page, the command palette and their menus.
 export const DEFAULT_PROJECT_APPLICATIONS = Object.freeze([
   Object.freeze({
     id: 'data-navigator',
     label: 'Data Navigator',
-    iconKey: 'tool.data-explorer',
+    iconKey: 'tool.module-data-engine-manager',
     supportsLeftDrawer: true,
     supportsRightDrawer: true,
     supportsTabbedIconBar: true,
     defaultLeftOpen: true,
+  }),
+  Object.freeze({
+    id: 'analytics',
+    label: 'Analytics',
+    iconKey: 'tool.module-analytics',
+    supportsLeftDrawer: false,
+    supportsRightDrawer: false,
+    supportsTabbedIconBar: true,
+    defaultLeftOpen: false,
+  }),
+  Object.freeze({
+    id: 'project-manager',
+    label: 'Project Manager',
+    iconKey: 'tool.module-project-manager',
+    supportsLeftDrawer: false,
+    supportsRightDrawer: false,
+    supportsTabbedIconBar: true,
+    defaultLeftOpen: false,
+  }),
+  Object.freeze({
+    id: 'health-reporter',
+    label: 'Health Reporter',
+    iconKey: 'tool.module-health-reporter',
+    supportsLeftDrawer: false,
+    supportsRightDrawer: false,
+    supportsTabbedIconBar: true,
+    defaultLeftOpen: false,
+  }),
+  Object.freeze({
+    id: 'reporting',
+    label: 'Reporting',
+    iconKey: 'tool.module-reporting',
+    supportsLeftDrawer: false,
+    supportsRightDrawer: false,
+    supportsTabbedIconBar: true,
+    defaultLeftOpen: false,
+  }),
+  Object.freeze({
+    id: 'data-developer',
+    label: 'Data Developer',
+    iconKey: 'tool.module-data-developer',
+    supportsLeftDrawer: false,
+    supportsRightDrawer: false,
+    supportsTabbedIconBar: true,
+    defaultLeftOpen: false,
+  }),
+  Object.freeze({
+    id: 'design-planning',
+    label: 'Design & Planning',
+    iconKey: 'tool.module-design-planning',
+    supportsLeftDrawer: false,
+    supportsRightDrawer: false,
+    supportsTabbedIconBar: true,
+    defaultLeftOpen: false,
   }),
   Object.freeze({
     id: 'sql-editor',
@@ -157,6 +213,7 @@ export const DEFAULT_PROJECT_APPLICATIONS = Object.freeze([
   }),
   Object.freeze({
     id: 'erd-designer',
+    launcher: false,
     label: 'ERD & Data Modelling',
     iconKey: 'tool.erd',
     supportsLeftDrawer: true,
@@ -166,21 +223,13 @@ export const DEFAULT_PROJECT_APPLICATIONS = Object.freeze([
   }),
   Object.freeze({
     id: 'cube-designer',
+    launcher: false,
     label: 'Cube Designer',
     iconKey: 'tool.cube',
     supportsLeftDrawer: true,
     supportsRightDrawer: true,
     supportsTabbedIconBar: true,
     defaultLeftOpen: true,
-  }),
-  Object.freeze({
-    id: 'analytics',
-    label: 'Analytics',
-    iconKey: 'tool.bi',
-    supportsLeftDrawer: false,
-    supportsRightDrawer: false,
-    supportsTabbedIconBar: true,
-    defaultLeftOpen: false,
   }),
   Object.freeze({
     id: 'bi-designer',
@@ -214,6 +263,7 @@ export const DEFAULT_PROJECT_APPLICATIONS = Object.freeze([
   }),
   Object.freeze({
     id: 'screen-mesh-designer',
+    launcher: false,
     label: 'Screen Mesh Designer',
     iconKey: 'tool.screen-mesh',
     supportsLeftDrawer: true,
@@ -223,6 +273,7 @@ export const DEFAULT_PROJECT_APPLICATIONS = Object.freeze([
   }),
   Object.freeze({
     id: 'schema-compare',
+    launcher: false,
     label: 'Schema Comparison',
     iconKey: 'tool.schema-compare',
     supportsLeftDrawer: false,
@@ -232,6 +283,7 @@ export const DEFAULT_PROJECT_APPLICATIONS = Object.freeze([
   }),
   Object.freeze({
     id: 'project-explorer',
+    launcher: false,
     label: 'Project Explorer',
     iconKey: 'tool.project-explorer',
     supportsLeftDrawer: true,
@@ -241,6 +293,7 @@ export const DEFAULT_PROJECT_APPLICATIONS = Object.freeze([
   }),
   Object.freeze({
     id: 'command-line',
+    launcher: false,
     label: 'Command Line',
     iconKey: 'action.terminal',
     supportsLeftDrawer: false,
