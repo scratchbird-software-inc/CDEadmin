@@ -8,6 +8,7 @@
 //////////////////////////////////////////////////////////////
 
 import {moduleRegistry} from './ModuleRegistry';
+import {attachActivityReporter} from './activityReporter';
 import {serviceRegistry} from './PlatformRegistry';
 import {
   DDN_MODULE_ID, PROJECT_ASSET_SERVICE_ID, registerDDNModule,
@@ -137,6 +138,7 @@ function ensureCoreModules() {
 export function initializeCDEadminPlatform({api, services: serviceOptions}={}) {
   if(initialization) return initialization;
   registerCorePlatformServices(serviceRegistry, serviceOptions);
+  attachActivityReporter({api});
   if(!serviceRegistry.has(PROJECT_ASSET_SERVICE_ID) ||
       !moduleRegistry.has(DDN_MODULE_ID)) {
     registerDDNModule({modules: moduleRegistry, services: serviceRegistry, api});

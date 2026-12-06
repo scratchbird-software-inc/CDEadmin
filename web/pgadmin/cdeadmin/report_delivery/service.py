@@ -713,7 +713,13 @@ class ReportDeliveryService:
                     receipt, sort_keys=True, separators=(',', ':')
                 ), completed_at=datetime.now(timezone.utc),
             )
-        return self._present(row)
+        presented = self._present(row)
+        try:
+            from pgadmin.cdeadmin.workspace import activity_hooks
+            activity_hooks.report_delivered(user_id, presented)
+        except Exception:  # noqa: BLE001 - the journal never breaks a delivery
+            pass
+        return presented
 
     def list(self, user_id, endpoint_id):
         endpoint_id = _uuid(endpoint_id, 'endpoint_id')

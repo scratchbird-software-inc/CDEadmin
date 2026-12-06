@@ -18,8 +18,12 @@ ended, never what it said.
   statement finishes later, so an accepted request is recorded with the outcome ``unknown`` (it is never turned into ``ok``).
 * ``query_finished``: the statement's end, seen when the workspace is polled for it. Recorded once per occurrence, with the outcome
   the provider's result states and the time from the request to the poll that saw the end (so a statement nobody polls again has
-  no end, and the duration is an observation, not the server's own timing). An engine whose result does not carry an ``error``
-  field is recorded ``unknown``, never ``ok``.
+  no end, and the duration is an observation, not the server's own timing). A result that states no outcome is recorded
+  ``unknown``, never ``ok``.
+* ``report_delivered``: a report export was handed to a delivery channel (``report.send``): ``ok`` when delivered, ``failed`` when it
+  was not, ``unknown`` when the channel took it and the outcome could not be confirmed. Recipients and file name are not kept.
+* ``attachment_changed``: an attachment was added, replaced, removed, marked sensitive or had a link check recorded.
+* ``reported_run``: an ETL or CDC run the page reports (those engines run in the page); a person can only report their own.
 * ``operation_audit``: a reviewed change reached a database. Recorded once per operation and stage that ends it.
 * ``job_refresh``: an Analytics cached datasource was refreshed.
 """
@@ -64,9 +68,30 @@ def _user(server: Any) -> int | None:
     return value if isinstance(value, int) and not isinstance(value, bool) else None
 
 
+#: The journal keeps what each person asked for (1 to 365 days); this removes what is older, at most once a day per process.
+PURGE_INTERVAL_SECONDS = 24 * 3600
+_purge_state = {'last': None}
+
+
+def purge_if_due(journal, *, now=None) -> int:
+    """Run the journal's purge when a day has passed since this process last did. Returns how many entries it removed."""
+    moment = time.monotonic() if now is None else now
+    with _pending_lock:
+        last = _purge_state['last']
+        if last is not None and moment - last < PURGE_INTERVAL_SECONDS:
+            return 0
+        _purge_state['last'] = moment
+    try:
+        return int(journal.purge())
+    except Exception:  # noqa: BLE001 - never breaks the write that triggered it
+        return 0
+
+
 def _journal():
     from ..design_store.activity_journal import shared_journal
-    return shared_journal()
+    found = shared_journal()
+    purge_if_due(found)
+    return found
 
 
 def query_request(server: Any, target: Any, source: Any, outcome: str, *, duration_ms: int | None = None,
@@ -92,10 +117,14 @@ def query_request(server: Any, target: Any, source: Any, outcome: str, *, durati
         return
 
 
+_EXECUTION_STATES = {'succeeded': 'ok', 'failed': 'failed', 'cancelled': 'cancelled'}
+
+
 def result_outcome(occurrence: Any) -> str | None:
-    """How a finished occurrence ended, or ``None`` while it has not. ``failed`` when a provider result carries a non-empty ``error``,
-    ``ok`` when its result is complete and carries an ``error`` field that is empty, ``unknown`` when the engine's result has no such
-    field (the journal never turns silence into success)."""
+    """How a finished occurrence ended, or ``None`` while it has not. A provider result states it in one of two ways, both read here:
+    a ``cancelled`` flag or an ``execution_state`` word (Firebird: succeeded, failed, cancelled), or an ``error`` field that is
+    non-empty on failure and present but empty on success (PostgreSQL, MySQL, MariaDB, SQLite, DuckDB). A result that states neither is
+    ``unknown``: the journal never turns silence into success."""
     if not isinstance(occurrence, Mapping):
         return None
     if occurrence.get('lifecycle_state') == 'submission_failed':
@@ -103,10 +132,17 @@ def result_outcome(occurrence: Any) -> str | None:
     result = occurrence.get('result')
     if not isinstance(result, Mapping) or result.get('complete') is not True:
         return None
+    payloads = [extension.get('payload') for extension in (result.get('extensions') or {}).values() if isinstance(extension, Mapping)]
+    payloads = [payload for payload in payloads if isinstance(payload, Mapping)]
+    if any(payload.get('cancelled') is True for payload in payloads):
+        return 'cancelled'
+    for payload in payloads:
+        stated = _EXECUTION_STATES.get(payload.get('execution_state'))
+        if stated:
+            return stated
     found_field = False
-    for extension in (result.get('extensions') or {}).values():
-        payload = extension.get('payload') if isinstance(extension, Mapping) else None
-        if isinstance(payload, Mapping) and 'error' in payload:
+    for payload in payloads:
+        if 'error' in payload:
             found_field = True
             if payload['error']:
                 return 'failed'
@@ -171,3 +207,50 @@ def job_refresh(server: Any, job_id: Any, result: Any, duration_ms: int | None) 
                            summary='A cached datasource was refreshed')
     except Exception:  # noqa: BLE001
         return
+
+
+_DELIVERY_OUTCOMES = {'delivered': 'ok', 'failed': 'failed', 'outcome_unknown': 'unknown'}
+
+
+def report_delivered(user_id: Any, occurrence: Any) -> None:
+    """``occurrence`` is the delivery service's presented record of a new attempt."""
+    try:
+        if not isinstance(user_id, int) or isinstance(user_id, bool) or not isinstance(occurrence, Mapping):
+            return
+        outcome = _DELIVERY_OUTCOMES.get(occurrence.get('state'))
+        if outcome is None or occurrence.get('replayed_request'):
+            return
+        _journal().report_sent(user_id, occurrence.get('channel'), occurrence.get('format'), outcome,
+                               reference=occurrence.get('occurrence_id'))
+    except Exception:  # noqa: BLE001
+        return
+
+
+def attachment_changed(user_id: Any, action: str, attachment_id: Any, *, owner_kind: Any = None, attachment_kind: Any = None) -> None:
+    try:
+        if not isinstance(user_id, int) or isinstance(user_id, bool):
+            return
+        _journal().attachment_event(user_id, action, str(attachment_id), owner_kind=owner_kind, attachment_kind=attachment_kind)
+    except Exception:  # noqa: BLE001
+        return
+
+
+#: What the page may report: its own engines' runs. The outcome words are the journal's.
+REPORTED_RUN_KINDS = ('etl', 'cdc')
+REPORTED_RUN_OUTCOMES = ('ok', 'failed', 'cancelled', 'info')
+
+
+def reported_run(user_id: Any, job_kind: Any, run_id: Any, outcome: Any, *, duration_ms: Any = None) -> bool:
+    """Record a run that the page reports. Returns whether it was written."""
+    try:
+        if (not isinstance(user_id, int) or isinstance(user_id, bool) or job_kind not in REPORTED_RUN_KINDS
+                or outcome not in REPORTED_RUN_OUTCOMES or not isinstance(run_id, str) or not run_id or len(run_id) > 200):
+            return False
+        if duration_ms is not None and (not isinstance(duration_ms, int) or isinstance(duration_ms, bool) or duration_ms < 0):
+            duration_ms = None
+        _journal().job_run(user_id, job_kind, run_id, outcome, duration_ms=duration_ms,
+                           summary='A %s run %s' % (job_kind.upper(), {'ok': 'finished', 'failed': 'failed', 'cancelled': 'was cancelled',
+                                                                     'info': 'changed state'}[outcome]))
+        return True
+    except Exception:  # noqa: BLE001
+        return False

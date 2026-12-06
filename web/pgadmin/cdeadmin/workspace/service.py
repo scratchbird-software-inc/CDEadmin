@@ -5894,6 +5894,8 @@ def init_app(
     init_user_dashboard_routes(app)
     from pgadmin.cdeadmin.work_store.routes import init_app as init_work_asset_routes
     init_work_asset_routes(app)
+    from pgadmin.cdeadmin.design_store.activity_routes import init_app as init_activity_routes
+    init_activity_routes(app)
     from pgadmin.cdeadmin.ai_governance.routes import (
         attach_lock_hook as attach_ai_lock_hook, init_app as init_ai_governance_routes,
     )

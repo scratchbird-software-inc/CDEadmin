@@ -14,7 +14,7 @@
 // This holds only interaction state: the view it was given, whether Customise is open, and the layout
 // being edited.
 
-import {useCallback, useEffect, useRef, useState} from 'react';
+import {useCallback, useEffect, useMemo, useRef, useState} from 'react';
 import PropTypes from 'prop-types';
 import UserDashboard from './UserDashboard';
 import CustomiseDashboard from './CustomiseDashboard';
@@ -107,9 +107,16 @@ export default function UserDashboardHost({
     load();
   }, [load]);
 
+  // Offered only when the client can read and set the journal's retention (a client without those methods hides the row).
+  const journalSettings = useMemo(() => (
+    typeof api.current.retention === 'function' && typeof api.current.setRetention === 'function'
+      ? {get: () => api.current.retention(), set: (days) => api.current.setRetention(days)} : undefined
+  ), []);
+
   if (customising && allowsEditing(mode) && layoutAnswer) {
     return <CustomiseDashboard catalog={layoutAnswer.catalog} layout={layoutAnswer.layout}
-      onSave={save} onReset={reset} onClose={() => setCustomising(false)} />;
+      onSave={save} onReset={reset} onClose={() => setCustomising(false)}
+      journal={journalSettings} />;
   }
   return <UserDashboard view={view} mode={mode} unreachable={unreachable}
     onAction={onAction} onUnlockRequest={onUnlockRequest}

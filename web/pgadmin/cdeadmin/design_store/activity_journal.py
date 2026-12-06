@@ -388,6 +388,38 @@ class ActivityJournal:
             duration_ms=duration_ms, subject_kind='job', subject_id=job_id,
             summary=summary)
 
+    def report_sent(self, user_id, channel, export_format, outcome, *,
+                    reference=None):
+        """A report export was handed to a delivery channel. The recipients and
+        the file name are not kept; the delivery occurrence has them."""
+        attrs = {}
+        if channel:
+            attrs['channel'] = str(channel)[:40]
+        if export_format:
+            attrs['format'] = str(export_format)[:16]
+        return self.record(
+            user_id, 'report.send', 'reporting', outcome=outcome,
+            subject_kind='report_delivery', subject_id=reference,
+            reference=reference, attrs=attrs or None,
+            summary='A report was sent by %s' % (channel or 'a channel'))
+
+    def attachment_event(self, user_id, action, attachment_id, *,
+                         owner_kind=None, attachment_kind=None):
+        """An attachment was added, replaced, removed, marked or checked. The
+        title, note and file name are not kept."""
+        if not isinstance(action, str) or not _NAME.match(action):
+            raise JournalError('An attachment action is lower case letters.')
+        attrs = {}
+        if owner_kind:
+            attrs['owner_kind'] = str(owner_kind)[:40]
+        if attachment_kind:
+            attrs['attachment_kind'] = str(attachment_kind)[:40]
+        return self.record(
+            user_id, 'attachment.' + action, 'attachments', outcome='ok',
+            subject_kind='attachment', subject_id=attachment_id,
+            attrs=attrs or None,
+            summary='An attachment was %s' % action.replace('_', ' '))
+
     # -- the optional statement ---------------------------------------------------
 
     def include_statement(self, user_id, entry_id, statement):

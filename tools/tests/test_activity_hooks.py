@@ -156,3 +156,24 @@ def test_a_failed_submission_ends_failed(journal):
     activity_hooks.query_request(server(), 'db1', 'select 1', 'unknown', occurrence_id='occ-5')
     activity_hooks.query_finished(_occurrence('occ-5', complete=None, state='submission_failed'))
     assert [r['outcome'] for r in _statement_rows(journal) if r['attrs'].get('phase') == 'finished'] == ['failed']
+
+
+def _payload_occurrence(payload, complete=True):
+    return {'occurrence_id': 'x', 'lifecycle_state': 'provider_terminal',
+            'result': {'complete': complete, 'extensions': {'engine': {'payload': payload}}}}
+
+
+def test_every_engines_way_of_stating_the_end_is_read():
+    outcome = activity_hooks.result_outcome
+    # PostgreSQL, MySQL, MariaDB, SQLite, DuckDB: an error field, empty on success.
+    assert outcome(_payload_occurrence({'rows': [], 'error': None, 'cancelled': False})) == 'ok'
+    assert outcome(_payload_occurrence({'error': {'sqlstate': '42P01'}})) == 'failed'
+    # a statement the person cancelled is cancelled even though the server reports an error for it
+    assert outcome(_payload_occurrence({'error': {'errno': 1317}, 'cancelled': True})) == 'cancelled'
+    # Firebird: an execution state, with no error field on success
+    assert outcome(_payload_occurrence({'rows': [], 'execution_state': 'succeeded'})) == 'ok'
+    assert outcome(_payload_occurrence({'execution_state': 'failed', 'error': {'message': 'x'}})) == 'failed'
+    assert outcome(_payload_occurrence({'execution_state': 'cancelled', 'error': {'message': 'x'}})) == 'cancelled'
+    assert outcome(_payload_occurrence({'execution_state': 'running'}, complete=False)) is None
+    # an engine that says nothing is unknown, never ok
+    assert outcome(_payload_occurrence({'rows': []})) == 'unknown'

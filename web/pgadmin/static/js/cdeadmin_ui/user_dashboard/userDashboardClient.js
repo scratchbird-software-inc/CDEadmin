@@ -12,6 +12,7 @@ import getApiInstance from 'sources/api_instance';
 const SUMMARY = '/cdeadmin/user_dashboard/summary';
 const LAYOUT = '/cdeadmin/user_dashboard/layout';
 const ATTENTION = '/cdeadmin/user_dashboard/attention';
+const RETENTION = '/cdeadmin/activity/retention';
 
 // Transport for pgadmin/cdeadmin/user_dashboard/routes.py. It carries no credential.
 export class UserDashboardClient {
@@ -43,6 +44,17 @@ export class UserDashboardClient {
 
   async resetLayout() {
     const response = await this.api.delete(LAYOUT);
+    return response?.data?.data || null;
+  }
+
+  // How long the user's own activity journal is kept: {days, maximum}.
+  async retention() {
+    const response = await this.api.get(RETENTION);
+    return response?.data?.data || null;
+  }
+
+  async setRetention(days) {
+    const response = await this.api.put(RETENTION, {days});
     return response?.data?.data || null;
   }
 

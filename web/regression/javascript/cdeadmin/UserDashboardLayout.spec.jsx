@@ -213,6 +213,35 @@ describe('Customise', () => {
     expect(onSave.mock.calls[0][0].alerts).toEqual({
       quiet_hours: {enabled: true, start: '23:00', end: '07:00'}, muted_sources: ['connections']});
   });
+
+  it('sets how long the activity journal is kept, on its own and not through the layout Save', async () => {
+    const journal = {get: jest.fn(() => Promise.resolve({days: 90, maximum: 365})),
+      set: jest.fn((days) => Promise.resolve({days, maximum: 365}))};
+    const {onSave} = open({journal});
+    const days = await waitFor(() => { const el = key('customise-journal-days'); expect(el).not.toBeNull(); return el; });
+    expect(days).toHaveValue(90);
+    expect(key('customise-journal-save')).toBeDisabled();                             // nothing changed yet
+    fireEvent.change(days, {target: {value: '30'}});
+    fireEvent.click(key('customise-journal-save'));
+    await waitFor(() => expect(journal.set).toHaveBeenCalledWith(30));
+    await waitFor(() => expect(key('customise-journal-note')).toHaveTextContent('Saved'));
+    expect(onSave).not.toHaveBeenCalled();
+  });
+
+  it('shows the host\'s refusal of a retention it will not keep, and offers no row without a journal client', async () => {
+    const journal = {get: jest.fn(() => Promise.resolve({days: 90, maximum: 365})),
+      set: jest.fn(() => Promise.reject({response: {data: {errormsg: 'The journal is kept for 1 to 365 days.'}}}))};
+    open({journal});
+    const days = await waitFor(() => { const el = key('customise-journal-days'); expect(el).not.toBeNull(); return el; });
+    fireEvent.change(days, {target: {value: '999'}});
+    fireEvent.click(key('customise-journal-save'));
+    await waitFor(() => expect(key('customise-journal-note')).toHaveTextContent('1 to 365 days'));
+  });
+
+  it('has no journal row when no client was given', () => {
+    open();
+    expect(key('customise-journal-retention')).toBeNull();
+  });
 });
 
 describe('the host', () => {

@@ -14,7 +14,7 @@
 // A tile the user may not see is listed as "hidden: permission needed" and comes back if
 // the permission does.
 
-import {useState} from 'react';
+import {useEffect, useState} from 'react';
 import PropTypes from 'prop-types';
 import {Box, ButtonBase} from '@mui/material';
 import gettext from 'sources/gettext';
@@ -42,12 +42,34 @@ const buttonSx = {
 // `layout` and `catalog` are the host's answer ({layout, catalog}): the user's layout, already completed
 // and checked, and the tiles that exist with their default locked view and whether the user may see them.
 export default function CustomiseDashboard({
-  catalog, layout, onSave, onReset, onClose,
+  catalog, layout, onSave, onReset, onClose, journal,
 }) {
   const saved = layout;
   const [draft, setDraft] = useState(saved);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
+  // The activity journal's retention is the person's own setting, saved on its own (it is not part of the layout).
+  const [keep, setKeep] = useState(null);                 // {days, maximum}
+  const [keepText, setKeepText] = useState('');
+  const [keepNote, setKeepNote] = useState(null);
+  useEffect(() => {
+    if (!journal) return undefined;
+    let live = true;
+    journal.get().then((answer) => {
+      if (live && answer) { setKeep(answer); setKeepText(String(answer.days)); }
+    }).catch(() => {});
+    return () => { live = false; };
+  }, [journal]);
+  const saveKeep = async () => {
+    setKeepNote(null);
+    try {
+      const answer = await journal.set(Number(keepText));
+      setKeep({...keep, days: answer.days}); setKeepText(String(answer.days));
+      setKeepNote({kind: 'status', text: gettext('Saved. Older entries are removed within a day.')});
+    } catch (failure) {
+      setKeepNote({kind: 'alert', text: failure?.response?.data?.errormsg || failure?.message || gettext('That could not be saved.')});
+    }
+  };
   const byId = Object.fromEntries(catalog.map((tile) => [tile.id, tile]));
   const dirty = !sameLayout(draft, saved);
 
@@ -136,6 +158,21 @@ export default function CustomiseDashboard({
       </Box>
     </Box>)}
 
+    {journal && keep && <>
+      <Box sx={{fontWeight: 700, mt: 3, mb: 0.5}}>{gettext('Activity journal')}</Box>
+      <Box sx={rowSx} data-cdeadmin-qa-key="customise-journal-retention">
+        <Box component="label" sx={{display: 'flex', alignItems: 'center', gap: 0.75}}>
+          {gettext('Keep my activity journal for (days)')}
+          <input type="number" min={1} max={keep.maximum} value={keepText} data-cdeadmin-qa-key="customise-journal-days"
+            onChange={(event) => setKeepText(event.target.value)} />
+        </Box>
+        <ButtonBase sx={buttonSx} disabled={keepText === String(keep.days) || keepText === ''}
+          data-cdeadmin-qa-key="customise-journal-save" onClick={saveKeep}>{gettext('Set')}</ButtonBase>
+        {keepNote && <Box role={keepNote.kind} data-cdeadmin-qa-key="customise-journal-note"
+          sx={{color: keepNote.kind === 'alert' ? 'error.main' : 'text.secondary'}}>{keepNote.text}</Box>}
+      </Box>
+    </>}
+
     {error && <Box role="alert" data-cdeadmin-qa-key="customise-error" sx={{color: 'error.main', mt: 1.5}}>{error}</Box>}
     <Box sx={{display: 'flex', gap: 1.5, mt: 2.5}}>
       <ButtonBase sx={{...buttonSx, fontWeight: 700}} disabled={busy || !dirty}
@@ -153,5 +190,5 @@ export default function CustomiseDashboard({
 CustomiseDashboard.propTypes = {
   catalog: PropTypes.array.isRequired, layout: PropTypes.object.isRequired,
   onSave: PropTypes.func.isRequired, onReset: PropTypes.func.isRequired,
-  onClose: PropTypes.func.isRequired,
+  onClose: PropTypes.func.isRequired, journal: PropTypes.shape({get: PropTypes.func, set: PropTypes.func}),
 };

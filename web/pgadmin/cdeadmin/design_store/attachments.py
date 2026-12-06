@@ -360,6 +360,7 @@ class AttachmentService:
                 conn.commit()
             finally:
                 conn.close()
+        self._journal(user_id, 'removed', attachment_id, head)
         return self._record(self._row(attachment_id))
 
     def set_sensitive(self, attachment_id, sensitive, *, user_id):
@@ -380,6 +381,7 @@ class AttachmentService:
                 conn.commit()
             finally:
                 conn.close()
+        self._journal(user_id, 'marked_sensitive' if flag else 'unmarked_sensitive', attachment_id, row)
         return self._record(self._row(attachment_id))
 
     def record_link_check(self, attachment_id, state, *, user_id):
@@ -402,6 +404,7 @@ class AttachmentService:
                 conn.commit()
             finally:
                 conn.close()
+        self._journal(user_id, 'link_checked', attachment_id, row)
         return self._record(self._row(attachment_id))
 
     # -- internals -----------------------------------------------------------
@@ -427,7 +430,17 @@ class AttachmentService:
                 conn.commit()
             finally:
                 conn.close()
+        self._journal(user_id, 'replaced' if replaces_id else 'added', new_id, {'owner_kind': owner_kind, 'kind': kind})
         return self._record(self._row(new_id))
+
+    @staticmethod
+    def _journal(user_id, action, attachment_id, row):
+        """Note the change in the person's own activity journal, after it is committed; best effort, and without the title or note."""
+        try:
+            from pgadmin.cdeadmin.workspace import activity_hooks
+            activity_hooks.attachment_changed(user_id, action, attachment_id, owner_kind=row['owner_kind'], attachment_kind=row['kind'])
+        except Exception:  # noqa: BLE001
+            pass
 
     def _event(self, conn, attachment_id, action, when, user_id):
         conn.execute(
