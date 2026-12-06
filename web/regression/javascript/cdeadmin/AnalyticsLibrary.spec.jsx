@@ -5,7 +5,7 @@
 import {fireEvent, render, screen, waitFor, within} from '@testing-library/react';
 import {withTheme} from '../fake_theme';
 import {ShareDialog} from 'sources/cdeadmin_ui/modules/bi_jobs/ShareDialog';
-import {CollectionDialog, MoveDialog, TagsDialog, TypedConfirmDialog, collectionChoices} from 'sources/cdeadmin_ui/modules/bi_jobs/LibraryDialogs';
+import {CollectionDialog, MoveDialog, TagsDialog, TrashLimitDialog, TypedConfirmDialog, collectionChoices} from 'sources/cdeadmin_ui/modules/bi_jobs/LibraryDialogs';
 
 const JOB = {job_id: 'j1', name: 'Quarterly'};
 
@@ -145,6 +145,26 @@ describe('library dialogs', () => {
     fireEvent.change(screen.getByLabelText('Type EMPTY to confirm'), {target: {value: 'EMPTY'}});
     fireEvent.click(button);
     expect(onConfirm).toHaveBeenCalledWith('EMPTY');
+  });
+
+  it('shows the trash used and the allowance in MiB, and saves a whole number of MiB as bytes', () => {
+    const Limit = withTheme(TrashLimitDialog);
+    const onSave = jest.fn();
+    render(<Limit open used={3 * 1024 * 1024} limit={256 * 1024 * 1024} onSave={onSave} onClose={jest.fn()} />);
+    expect(screen.getByText('Used: 3.00 MiB')).toBeInTheDocument();
+    const field = screen.getByLabelText('Allowance (MiB)');
+    expect(field).toHaveValue('256');
+    const save = screen.getByRole('button', {name: 'Save'});
+    for(const bad of ['', '-1', '1.5', 'many', '1234567']) {
+      fireEvent.change(field, {target: {value: bad}});
+      expect(save).toBeDisabled();
+    }
+    fireEvent.change(field, {target: {value: '512'}});
+    fireEvent.click(save);
+    expect(onSave).toHaveBeenCalledWith(512 * 1024 * 1024);
+    fireEvent.change(field, {target: {value: '0'}});                  // zero is allowed: nothing may be trashed
+    fireEvent.click(save);
+    expect(onSave).toHaveBeenLastCalledWith(0);
   });
 
   it('adds and removes tags of a job with edit access, and only shows them to a viewer', () => {

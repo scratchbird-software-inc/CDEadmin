@@ -24,7 +24,7 @@ export const TIB_HANDLERS = Object.freeze([
   'editDatasource', 'removeDatasource', 'showRows', 'refreshData', 'newDisplay', 'editDisplay', 'removeDisplay',
   'newDashboard', 'editDashboard', 'removeDashboard',
   'newCollection', 'editCollection', 'moveJob', 'renameJob', 'editTags', 'togglePin', 'toggleBookmark', 'duplicateJob', 'trashJob',
-  'restoreJob', 'deletePermanently', 'emptyTrash', 'shareJob', 'showUsage', 'compareRevision',
+  'restoreJob', 'deletePermanently', 'emptyTrash', 'trashLimits', 'shareJob', 'showUsage', 'compareRevision',
   'manageDeliveries', 'newAlert', 'newSubscription', 'showNotifications', 'manageEmbeds', 'managePublications', 'draftWithAi',
 ]);
 
@@ -126,6 +126,8 @@ export function buildJobsTiB({pfx, state: s, handlers: h}) {
     {enabled: s.hasJob && s.trashed, hint: gettext('Delete the trashed job for good; type its name to confirm')});
   const emptyTrash = reg('library.empty_trash', 'tib.record_delete', gettext('Empty trash'), () => h.emptyTrash(),
     {enabled: s.trashCount > 0, hint: gettext('Delete every job in the trash for good; type EMPTY to confirm')});
+  const trashLimits = reg('library.trash_limits', 'action.settings', gettext('Trash allowance'), () => h.trashLimits(),
+    {enabled: s.hasLibrary === true, hint: gettext('How much trashed jobs may take; trashing a job is refused over it')});
   const shareJob = reg('job.share', 'object.user', gettext('Share'), () => h.shareJob(),
     {enabled: (s.hasJob && !s.trashed) || s.hasCollection, hint: gettext('Who may view, edit or manage this job or collection, and its owner')});
 
@@ -163,7 +165,7 @@ export function buildJobsTiB({pfx, state: s, handlers: h}) {
       groups: [
         {id: 'create', label: gettext('Create'), controls: [{id: libNew, actionId: libNew, size: 'large'}, newCollection, duplicateJob]},
         {id: 'organise', label: gettext('Organise'), controls: [{id: moveJob, actionId: moveJob, size: 'large'}, renameJob, editCollection, editTags, togglePin, toggleBookmark]},
-        {id: 'trash', label: gettext('Trash'), controls: [{id: restoreJob, actionId: restoreJob, size: 'large'}, deletePermanently, emptyTrash]},
+        {id: 'trash', label: gettext('Trash'), controls: [{id: restoreJob, actionId: restoreJob, size: 'large'}, deletePermanently, emptyTrash, trashLimits]},
         {id: 'exchange', label: gettext('Exchange'), controls: [{id: libImport, actionId: libImport, size: 'large'}, libExport, openEarlier]},
       ],
     },

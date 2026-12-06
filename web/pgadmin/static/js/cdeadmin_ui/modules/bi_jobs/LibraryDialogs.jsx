@@ -9,7 +9,7 @@
 
 /*
  * Dialogs of the Analytics library (docs/ANALYTICS_MODULE.md AN-LIB-11, 12, 16, 18, 19): a collection, moving a job, tags (on the job
- * and across the library), and the typed confirmations of permanent deletion and of emptying the trash. Organising never changes a job's
+ * and across the library), the typed confirmations of permanent deletion and of emptying the trash, and the trash allowance. Organising never changes a job's
  * revision, so none of these asks about a frozen job; what a level allows is decided by the server and shown by disabling here.
  */
 
@@ -160,3 +160,31 @@ export function TypedConfirmDialog({open, title, message, word, actionLabel, onC
 }
 TypedConfirmDialog.propTypes = {open: PropTypes.bool, title: PropTypes.string.isRequired, message: PropTypes.string.isRequired, word: PropTypes.string,
   actionLabel: PropTypes.string.isRequired, onConfirm: PropTypes.func.isRequired, onClose: PropTypes.func.isRequired, busy: PropTypes.bool, error: PropTypes.string};
+
+const MIB = 1024 * 1024;
+
+/** The person's trash allowance (AN-LIB-19): how much trashed jobs may take. Entered in MiB; the server stores bytes and refuses a trashing over it. */
+export function TrashLimitDialog({open, used, limit, onSave, onClose, busy = false, error = ''}) {
+  const [mib, setMib] = useState('');
+  useEffect(() => { if (open) setMib(String(Math.round((limit ?? 0) / MIB))); }, [open, limit]);
+  const valid = /^\d{1,6}$/.test(mib.trim());
+  return (
+    <Dialog open={open} title={gettext('Trash allowance')} size="small" busy={busy} validationError={error} onClose={onClose}
+      defaultAction={() => valid && onSave(Number(mib.trim()) * MIB)}
+      actions={(
+        <>
+          <Button disabled={busy} onClick={onClose}>{gettext('Cancel')}</Button>
+          <Button intent="primary" loading={busy} disabled={!valid} onClick={() => onSave(Number(mib.trim()) * MIB)}>{gettext('Save')}</Button>
+        </>
+      )}>
+      <Stack gap="standard">
+        <Box sx={hint}>{`${gettext('Used')}: ${(used / MIB).toFixed(2)} MiB`}</Box>
+        <TextField autoFocus label={gettext('Allowance (MiB)')} value={mib} onChange={(e) => setMib(e.target.value)}
+          helperText={gettext('Trashing a job is refused when it would pass this. Nothing is deleted on a timer. The default is 256 MiB.')} />
+      </Stack>
+    </Dialog>
+  );
+}
+TrashLimitDialog.propTypes = {open: PropTypes.bool, used: PropTypes.number, limit: PropTypes.number, onSave: PropTypes.func.isRequired,
+  onClose: PropTypes.func.isRequired, busy: PropTypes.bool, error: PropTypes.string};
+

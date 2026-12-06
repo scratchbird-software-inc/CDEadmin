@@ -31,7 +31,7 @@ import {BIJobsClient} from './jobsClient';
 import {ConnectionsDialog} from './ConnectionsDialog';
 import {DatasourceDialog} from './DatasourceDialog';
 import {JobStatusDialog} from './JobStatusDialog';
-import {CollectionDialog, MoveDialog, TagsDialog, TypedConfirmDialog} from './LibraryDialogs';
+import {CollectionDialog, MoveDialog, TagsDialog, TrashLimitDialog, TypedConfirmDialog} from './LibraryDialogs';
 import {ShareDialog} from './ShareDialog';
 import {DeliveryDialog, NotificationsDialog} from './DeliveryDialog';
 import {EmbedDialog} from './EmbedDialog';
@@ -51,7 +51,7 @@ import {DrillDialog} from './DrillDialog';
 import {GitHistoryDialog, GitSettingsDialog, ProjectGitDialog} from './GitDialogs';
 import {ProjectDialog} from './ProjectDialog';
 import {ProjectAssetClient} from '../../projects/ProjectAssetClient';
-import {NO_INTERACTION, approvalText, applyMarkClick, crossFilterChips, downloadBundle, filtersFor, joinInputs, projectChoices, removeCrossFilter, selectedMarkFor, drillFilters, gitProblem, syncNote, attachableProjects, projectText} from './jobModel';
+import {NO_INTERACTION, approvalText, downloadBundle, joinInputs, projectChoices, drillFilters, gitProblem, syncNote, attachableProjects, projectText} from './jobModel';
 import {filterChoices} from './jobModel';
 import {JOB_TYPES, buildNavigatorTree, cacheSummary, statusTone} from './jobModel';
 import {buildJobsTiB, buildAnalyticsMenus} from './jobsTib';
@@ -127,7 +127,7 @@ export function BIJobsSurface({client: supplied}) {
       if (next.level && client.opened) client.opened(id).catch(() => {});      // Recents (AN-LIB-17); organisation, never a revision
       const states = {};
       await Promise.all(next.datasources.filter((d) => d.mode !== 'live').map(async (d) => {
-        try { states[d.name] = {mode: d.mode, ...(await client.cacheStatus(id, d.name))}; } catch (e) { states[d.name] = {mode: d.mode, state: 'unknown'}; }
+        try { states[d.name] = {mode: d.mode, ...(await client.cacheStatus(id, d.name))}; } catch { states[d.name] = {mode: d.mode, state: 'unknown'}; }
       }));
       setCacheRows(states);
     } catch (e) {
@@ -141,14 +141,14 @@ export function BIJobsSurface({client: supplied}) {
   useEffect(() => { loadJobs(); }, [loadJobs]);
   useEffect(() => {
     (async () => {
-      try { setAiCatalog(await client.aiProviders()); } catch (e) { setAiCatalog(null); }      // AI is optional: a failed lookup only hides its control
+      try { setAiCatalog(await client.aiProviders()); } catch { setAiCatalog(null); }      // AI is optional: a failed lookup only hides its control
     })();
   }, [client]);
   const loadUnread = useCallback(async () => {
     try {
       const r = await client.notifications(true);
       setUnread(r?.unread || 0);
-    } catch (e) {
+    } catch {
       // the badge is a convenience: a failed poll leaves the last count and never breaks the surface
     }
   }, [client]);
@@ -202,7 +202,7 @@ export function BIJobsSurface({client: supplied}) {
     let live = true;
     client.filterValues(job.job_id, dashboard.name).then((r) => { if (live) setFilterOptions(r.values || {}); }).catch(() => {});
     return () => { live = false; };
-  }, [client, job?.job_id, dashboard?.name, viewKey]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [client, job?.job_id, dashboard?.name, viewKey]);
 
   const showRows = useCallback(async (name = selectedDs) => {
     if (!job || !name) return;
@@ -249,6 +249,7 @@ export function BIJobsSurface({client: supplied}) {
     restoreJob: () => job && run(async () => { await client.restoreJob(job.job_id); await loadJobs(); }, {close: false}),
     deletePermanently: () => job && setDialog({type: 'delete_permanently'}),
     emptyTrash: () => setDialog({type: 'empty_trash'}),
+    trashLimits: () => setDialog({type: 'trash_limits'}),
     showUsage: () => {
       const target = display ? ['display', display.name] : dashboard ? ['dashboard', dashboard.name] : datasource ? ['datasource', datasource.name] : null;
       if (target) run(async () => setDialog({type: 'usage', usage: await client.usage(job.job_id, ...target)}), {close: false});
@@ -346,7 +347,7 @@ export function BIJobsSurface({client: supplied}) {
   const [intentJobId, setIntentJobId] = useState('');
   useEffect(() => {
     if (intent && !intentJobId && wipJobs.length === 1) setIntentJobId(wipJobs[0].job_id);
-  }, [intent, intentJobId, wipJobs.length]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [intent, intentJobId, wipJobs.length]);
   const chooseIntentJob = (id) => { setIntentJobId(id); setSelectedId(id); };
   useEffect(() => {
     if (!intent || !intentJobId || job?.job_id !== intentJobId) return undefined;
@@ -636,6 +637,10 @@ export function BIJobsSurface({client: supplied}) {
         message={gettext('This deletes the job, its private caches and its sharing for good. It cannot be undone.')} actionLabel={gettext('Delete permanently')}
         busy={busy} error={dialog?.type === 'delete_permanently' ? dialogError : ''} onClose={() => setDialog(null)}
         onConfirm={(typed) => run(async () => { await client.deletePermanently(job.job_id, typed); setSelectedId(''); await loadJobs(); })} />
+
+      <TrashLimitDialog open={dialog?.type === 'trash_limits'} used={library.trash?.used || 0} limit={library.trash?.limit ?? 0}
+        busy={busy} error={dialog?.type === 'trash_limits' ? dialogError : ''} onClose={() => setDialog(null)}
+        onSave={(bytes) => run(async () => { await client.setTrashLimit(bytes); await loadJobs(); })} />
 
       <TypedConfirmDialog open={dialog?.type === 'empty_trash'} title={gettext('Empty trash')} word="EMPTY"
         message={`${library.trash?.count || 0} ${gettext('job(s) in the trash are deleted for good. This cannot be undone.')}`} actionLabel={gettext('Empty trash')}
