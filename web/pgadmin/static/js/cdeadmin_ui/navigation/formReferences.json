@@ -10309,6 +10309,22 @@
     "operation:postgresql:privilege:revoke": {
       "reference": "SR-F-031141",
       "title": "PostgreSQL privilege revoke"
+    },
+    "operation:mariadb:role:grant": {
+      "reference": "SR-F-031142",
+      "title": "MariaDB role: Grant role membership"
+    },
+    "operation:mariadb:role:revoke": {
+      "reference": "SR-F-031143",
+      "title": "MariaDB role: Revoke role membership"
+    },
+    "operation:mariadb:privilege:grant": {
+      "reference": "SR-F-031144",
+      "title": "MariaDB privilege: Grant privileges"
+    },
+    "operation:mariadb:privilege:revoke": {
+      "reference": "SR-F-031145",
+      "title": "MariaDB privilege: Revoke privileges"
     }
   }
 }

@@ -7189,6 +7189,619 @@
       "description": "Queries information_schema.ALL_PLUGINS on an independent observer connection, distinguishing installed ACTIVE modules from uninstalled-but-available plugin libraries and classifying Community open-source vs test/example modules.",
       "form_reference": "SR-F-030439",
       "produces_log": true
+    },
+    {
+      "operation_id": "grant",
+      "resource_kind": "role",
+      "title": "Grant role membership",
+      "menu": {
+        "category": "security",
+        "order": 30
+      },
+      "tier": 2,
+      "status": "complete",
+      "confirmation": "confirm",
+      "fields": [
+        {
+          "field_id": "member",
+          "label": "User or role receiving the role",
+          "control": "text",
+          "required": true,
+          "help": "A user is written name or name@host (the host is % when left out); a role by its name."
+        },
+        {
+          "field_id": "member_kind",
+          "label": "Member type",
+          "control": "select",
+          "required": true,
+          "default": "USER",
+          "options": [
+            {
+              "value": "USER",
+              "label": "User"
+            },
+            {
+              "value": "ROLE",
+              "label": "Role"
+            }
+          ]
+        },
+        {
+          "field_id": "admin_option",
+          "label": "Allow the member to grant this role",
+          "control": "boolean",
+          "default": false
+        }
+      ],
+      "notes": "MariaDB grammar: a principal is a user (name@host) or a role (name), and a role has no host. Compiled and executed against a live MariaDB 12.2.2 by tools/tests/test_mariadb_privilege_operations_live.py; the dialog round trip in test_ui_descriptor_operations_mariadb.py needs the rebuilt ScratchRobin MariaDB connector and was not run here.",
+      "form_reference": "SR-F-031142"
+    },
+    {
+      "operation_id": "revoke",
+      "resource_kind": "role",
+      "title": "Revoke role membership",
+      "menu": {
+        "category": "security",
+        "order": 31
+      },
+      "tier": 2,
+      "status": "complete",
+      "confirmation": "typed_name",
+      "fields": [
+        {
+          "field_id": "member",
+          "label": "User or role receiving the role",
+          "control": "text",
+          "required": true,
+          "help": "A user is written name or name@host (the host is % when left out); a role by its name."
+        },
+        {
+          "field_id": "member_kind",
+          "label": "Member type",
+          "control": "select",
+          "required": true,
+          "default": "USER",
+          "options": [
+            {
+              "value": "USER",
+              "label": "User"
+            },
+            {
+              "value": "ROLE",
+              "label": "Role"
+            }
+          ]
+        },
+        {
+          "field_id": "admin_option_only",
+          "label": "Revoke only the admin option",
+          "control": "boolean",
+          "default": false
+        },
+        {
+          "field_id": "confirmation",
+          "label": "Role name",
+          "control": "text",
+          "required": true
+        }
+      ],
+      "notes": "MariaDB grammar: a principal is a user (name@host) or a role (name), and a role has no host. Compiled and executed against a live MariaDB 12.2.2 by tools/tests/test_mariadb_privilege_operations_live.py; the dialog round trip in test_ui_descriptor_operations_mariadb.py needs the rebuilt ScratchRobin MariaDB connector and was not run here.",
+      "form_reference": "SR-F-031143"
+    },
+    {
+      "operation_id": "grant",
+      "resource_kind": "privilege",
+      "title": "Grant privileges",
+      "menu": {
+        "category": "security",
+        "order": 130
+      },
+      "tier": 2,
+      "status": "complete",
+      "confirmation": "confirm",
+      "fields": [
+        {
+          "field_id": "principal",
+          "label": "User or role",
+          "control": "text",
+          "required": true,
+          "help": "A user is written name or name@host (the host is % when left out); a role is written by its name."
+        },
+        {
+          "field_id": "principal_kind",
+          "label": "Principal type",
+          "control": "select",
+          "required": true,
+          "default": "USER",
+          "options": [
+            {
+              "value": "USER",
+              "label": "User"
+            },
+            {
+              "value": "ROLE",
+              "label": "Role"
+            }
+          ]
+        },
+        {
+          "field_id": "object_type",
+          "label": "Privilege scope",
+          "control": "select",
+          "required": true,
+          "default": "DATABASE",
+          "options": [
+            {
+              "value": "GLOBAL",
+              "label": "Global"
+            },
+            {
+              "value": "DATABASE",
+              "label": "Database"
+            },
+            {
+              "value": "TABLE",
+              "label": "Table, view or sequence"
+            },
+            {
+              "value": "FUNCTION",
+              "label": "Function"
+            },
+            {
+              "value": "PROCEDURE",
+              "label": "Procedure"
+            }
+          ],
+          "help": "Global is *.*; a database is database.*; a table, view or sequence is database.object."
+        },
+        {
+          "field_id": "object_name",
+          "label": "Object",
+          "control": "text",
+          "required": true,
+          "help": "* for global scope, the database name for database scope, or database.object for a table, view, sequence, function or procedure."
+        },
+        {
+          "field_id": "privileges",
+          "label": "Privileges",
+          "control": "multiselect",
+          "required": true,
+          "default": [],
+          "options": [
+            {
+              "value": "ALL PRIVILEGES",
+              "label": "ALL PRIVILEGES"
+            },
+            {
+              "value": "ALTER",
+              "label": "ALTER"
+            },
+            {
+              "value": "ALTER ROUTINE",
+              "label": "ALTER ROUTINE"
+            },
+            {
+              "value": "CREATE",
+              "label": "CREATE"
+            },
+            {
+              "value": "CREATE ROUTINE",
+              "label": "CREATE ROUTINE"
+            },
+            {
+              "value": "CREATE TEMPORARY TABLES",
+              "label": "CREATE TEMPORARY TABLES"
+            },
+            {
+              "value": "CREATE USER",
+              "label": "CREATE USER"
+            },
+            {
+              "value": "CREATE VIEW",
+              "label": "CREATE VIEW"
+            },
+            {
+              "value": "DELETE",
+              "label": "DELETE"
+            },
+            {
+              "value": "DELETE HISTORY",
+              "label": "DELETE HISTORY"
+            },
+            {
+              "value": "DROP",
+              "label": "DROP"
+            },
+            {
+              "value": "EVENT",
+              "label": "EVENT"
+            },
+            {
+              "value": "EXECUTE",
+              "label": "EXECUTE"
+            },
+            {
+              "value": "FILE",
+              "label": "FILE"
+            },
+            {
+              "value": "GRANT OPTION",
+              "label": "GRANT OPTION"
+            },
+            {
+              "value": "INDEX",
+              "label": "INDEX"
+            },
+            {
+              "value": "INSERT",
+              "label": "INSERT"
+            },
+            {
+              "value": "LOCK TABLES",
+              "label": "LOCK TABLES"
+            },
+            {
+              "value": "PROCESS",
+              "label": "PROCESS"
+            },
+            {
+              "value": "REFERENCES",
+              "label": "REFERENCES"
+            },
+            {
+              "value": "RELOAD",
+              "label": "RELOAD"
+            },
+            {
+              "value": "REPLICATION CLIENT",
+              "label": "REPLICATION CLIENT"
+            },
+            {
+              "value": "REPLICATION SLAVE",
+              "label": "REPLICATION SLAVE"
+            },
+            {
+              "value": "SELECT",
+              "label": "SELECT"
+            },
+            {
+              "value": "SHOW DATABASES",
+              "label": "SHOW DATABASES"
+            },
+            {
+              "value": "SHOW VIEW",
+              "label": "SHOW VIEW"
+            },
+            {
+              "value": "SHUTDOWN",
+              "label": "SHUTDOWN"
+            },
+            {
+              "value": "SUPER",
+              "label": "SUPER"
+            },
+            {
+              "value": "TRIGGER",
+              "label": "TRIGGER"
+            },
+            {
+              "value": "UPDATE",
+              "label": "UPDATE"
+            },
+            {
+              "value": "USAGE",
+              "label": "USAGE"
+            },
+            {
+              "value": "BINLOG ADMIN",
+              "label": "BINLOG ADMIN"
+            },
+            {
+              "value": "BINLOG MONITOR",
+              "label": "BINLOG MONITOR"
+            },
+            {
+              "value": "BINLOG REPLAY",
+              "label": "BINLOG REPLAY"
+            },
+            {
+              "value": "CONNECTION ADMIN",
+              "label": "CONNECTION ADMIN"
+            },
+            {
+              "value": "FEDERATED ADMIN",
+              "label": "FEDERATED ADMIN"
+            },
+            {
+              "value": "READ_ONLY ADMIN",
+              "label": "READ_ONLY ADMIN"
+            },
+            {
+              "value": "REPLICATION MASTER ADMIN",
+              "label": "REPLICATION MASTER ADMIN"
+            },
+            {
+              "value": "REPLICATION SLAVE ADMIN",
+              "label": "REPLICATION SLAVE ADMIN"
+            },
+            {
+              "value": "SET USER",
+              "label": "SET USER"
+            },
+            {
+              "value": "SLAVE MONITOR",
+              "label": "SLAVE MONITOR"
+            }
+          ],
+          "help": "MariaDB decides whether a privilege can be granted at the chosen scope."
+        },
+        {
+          "field_id": "grant_option",
+          "label": "With grant option",
+          "control": "boolean",
+          "default": false,
+          "help": "The grantee may grant these privileges to others. To take that delegation away, revoke the GRANT OPTION privilege."
+        }
+      ],
+      "notes": "MariaDB grammar: a principal is a user (name@host) or a role (name), and a role has no host. Compiled and executed against a live MariaDB 12.2.2 by tools/tests/test_mariadb_privilege_operations_live.py; the dialog round trip in test_ui_descriptor_operations_mariadb.py needs the rebuilt ScratchRobin MariaDB connector and was not run here.",
+      "form_reference": "SR-F-031144"
+    },
+    {
+      "operation_id": "revoke",
+      "resource_kind": "privilege",
+      "title": "Revoke privileges",
+      "menu": {
+        "category": "security",
+        "order": 131
+      },
+      "tier": 2,
+      "status": "complete",
+      "confirmation": "typed_name",
+      "fields": [
+        {
+          "field_id": "principal",
+          "label": "User or role",
+          "control": "text",
+          "required": true,
+          "help": "A user is written name or name@host (the host is % when left out); a role is written by its name."
+        },
+        {
+          "field_id": "principal_kind",
+          "label": "Principal type",
+          "control": "select",
+          "required": true,
+          "default": "USER",
+          "options": [
+            {
+              "value": "USER",
+              "label": "User"
+            },
+            {
+              "value": "ROLE",
+              "label": "Role"
+            }
+          ]
+        },
+        {
+          "field_id": "object_type",
+          "label": "Privilege scope",
+          "control": "select",
+          "required": true,
+          "default": "DATABASE",
+          "options": [
+            {
+              "value": "GLOBAL",
+              "label": "Global"
+            },
+            {
+              "value": "DATABASE",
+              "label": "Database"
+            },
+            {
+              "value": "TABLE",
+              "label": "Table, view or sequence"
+            },
+            {
+              "value": "FUNCTION",
+              "label": "Function"
+            },
+            {
+              "value": "PROCEDURE",
+              "label": "Procedure"
+            }
+          ],
+          "help": "Global is *.*; a database is database.*; a table, view or sequence is database.object."
+        },
+        {
+          "field_id": "object_name",
+          "label": "Object",
+          "control": "text",
+          "required": true,
+          "help": "* for global scope, the database name for database scope, or database.object for a table, view, sequence, function or procedure."
+        },
+        {
+          "field_id": "privileges",
+          "label": "Privileges",
+          "control": "multiselect",
+          "required": true,
+          "default": [],
+          "options": [
+            {
+              "value": "ALL PRIVILEGES",
+              "label": "ALL PRIVILEGES"
+            },
+            {
+              "value": "ALTER",
+              "label": "ALTER"
+            },
+            {
+              "value": "ALTER ROUTINE",
+              "label": "ALTER ROUTINE"
+            },
+            {
+              "value": "CREATE",
+              "label": "CREATE"
+            },
+            {
+              "value": "CREATE ROUTINE",
+              "label": "CREATE ROUTINE"
+            },
+            {
+              "value": "CREATE TEMPORARY TABLES",
+              "label": "CREATE TEMPORARY TABLES"
+            },
+            {
+              "value": "CREATE USER",
+              "label": "CREATE USER"
+            },
+            {
+              "value": "CREATE VIEW",
+              "label": "CREATE VIEW"
+            },
+            {
+              "value": "DELETE",
+              "label": "DELETE"
+            },
+            {
+              "value": "DELETE HISTORY",
+              "label": "DELETE HISTORY"
+            },
+            {
+              "value": "DROP",
+              "label": "DROP"
+            },
+            {
+              "value": "EVENT",
+              "label": "EVENT"
+            },
+            {
+              "value": "EXECUTE",
+              "label": "EXECUTE"
+            },
+            {
+              "value": "FILE",
+              "label": "FILE"
+            },
+            {
+              "value": "GRANT OPTION",
+              "label": "GRANT OPTION"
+            },
+            {
+              "value": "INDEX",
+              "label": "INDEX"
+            },
+            {
+              "value": "INSERT",
+              "label": "INSERT"
+            },
+            {
+              "value": "LOCK TABLES",
+              "label": "LOCK TABLES"
+            },
+            {
+              "value": "PROCESS",
+              "label": "PROCESS"
+            },
+            {
+              "value": "REFERENCES",
+              "label": "REFERENCES"
+            },
+            {
+              "value": "RELOAD",
+              "label": "RELOAD"
+            },
+            {
+              "value": "REPLICATION CLIENT",
+              "label": "REPLICATION CLIENT"
+            },
+            {
+              "value": "REPLICATION SLAVE",
+              "label": "REPLICATION SLAVE"
+            },
+            {
+              "value": "SELECT",
+              "label": "SELECT"
+            },
+            {
+              "value": "SHOW DATABASES",
+              "label": "SHOW DATABASES"
+            },
+            {
+              "value": "SHOW VIEW",
+              "label": "SHOW VIEW"
+            },
+            {
+              "value": "SHUTDOWN",
+              "label": "SHUTDOWN"
+            },
+            {
+              "value": "SUPER",
+              "label": "SUPER"
+            },
+            {
+              "value": "TRIGGER",
+              "label": "TRIGGER"
+            },
+            {
+              "value": "UPDATE",
+              "label": "UPDATE"
+            },
+            {
+              "value": "USAGE",
+              "label": "USAGE"
+            },
+            {
+              "value": "BINLOG ADMIN",
+              "label": "BINLOG ADMIN"
+            },
+            {
+              "value": "BINLOG MONITOR",
+              "label": "BINLOG MONITOR"
+            },
+            {
+              "value": "BINLOG REPLAY",
+              "label": "BINLOG REPLAY"
+            },
+            {
+              "value": "CONNECTION ADMIN",
+              "label": "CONNECTION ADMIN"
+            },
+            {
+              "value": "FEDERATED ADMIN",
+              "label": "FEDERATED ADMIN"
+            },
+            {
+              "value": "READ_ONLY ADMIN",
+              "label": "READ_ONLY ADMIN"
+            },
+            {
+              "value": "REPLICATION MASTER ADMIN",
+              "label": "REPLICATION MASTER ADMIN"
+            },
+            {
+              "value": "REPLICATION SLAVE ADMIN",
+              "label": "REPLICATION SLAVE ADMIN"
+            },
+            {
+              "value": "SET USER",
+              "label": "SET USER"
+            },
+            {
+              "value": "SLAVE MONITOR",
+              "label": "SLAVE MONITOR"
+            }
+          ],
+          "help": "MariaDB decides whether a privilege can be granted at the chosen scope."
+        },
+        {
+          "field_id": "confirmation",
+          "label": "Confirmation",
+          "control": "text",
+          "help": "Type the selected target display name when required."
+        }
+      ],
+      "notes": "MariaDB grammar: a principal is a user (name@host) or a role (name), and a role has no host. Compiled and executed against a live MariaDB 12.2.2 by tools/tests/test_mariadb_privilege_operations_live.py; the dialog round trip in test_ui_descriptor_operations_mariadb.py needs the rebuilt ScratchRobin MariaDB connector and was not run here.",
+      "form_reference": "SR-F-031145"
     }
   ]
 }

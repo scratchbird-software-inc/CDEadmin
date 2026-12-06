@@ -102,7 +102,7 @@ Still undecided: live behaviour of every row (not run); whether the native-port 
 | --- | ---: | ---: | --- | ---: | --- |
 | PostgreSQL | 41 | 51 | 78 (73 / **0** / 5 blocked) | 43 | yes |
 | MySQL | 28 | 33 | 123 (123 / 0) | 39 | yes |
-| MariaDB | 31 | 36 | 90 (90 / 0) | 27 | descriptor draft, read side only (DM-SEC-02) |
+| MariaDB | 31 | 36 | 94 (94 / 0) | 27 | descriptor draft: read side, grant/revoke operations declared (DM-SEC-02) |
 | Firebird (server and embedded) | 24 | 28 | 41 (41 / 0) | 49 | yes |
 | SQLite | 13 | 16 | 213 (203 / **0** / 10 blocked) | 27 | descriptor yes; the Security Manager excludes embedded engines |
 | DuckDB | 15 | 16 | 34 (34 / 0) | 27 | descriptor yes; excluded as above |
@@ -229,7 +229,7 @@ Following the owner direction to bundle no vendor command-line tools, eight Post
 | ID | Capability | State | Where / note |
 | --- | --- | --- | --- |
 | DM-SEC-01 | Principals, role membership and object grants with plan, review and apply; passwords redacted in previews | Built | `workspace/security_authority.py` |
-| DM-SEC-02 | MariaDB security descriptor | **Partial: read side built and verified live** | `ui_descriptors/mariadb/security.json` (draft): accounts and roles listed apart, membership, grants at five scopes; verified against MariaDB 12.2.2. **No grant dialog:** the grant and revoke operations for MariaDB are not yet declared in `operations.json`, so the Security Manager reads but does not change. Not yet clicked through in a browser |
+| DM-SEC-02 | MariaDB security descriptor | **Partial: change side built and verified live (6 December 2026)** | `ui_descriptors/mariadb/security.json` (still draft): accounts and roles listed apart, membership, grants at five scopes, and now the change side: `privilege` and `role` grant and revoke are declared in `operations.json` (SR-F registered) for users and roles at global, database, table, function and procedure scope, with the admin option and grant option. Run against MariaDB 12.2.2 by `tools/tests/test_mariadb_privilege_operations_live.py` (8 cases, including hostile input). Revoking privileges leaves a USAGE line that keeps the grant option until GRANT OPTION is revoked. **Not done:** the `grants.dialog` mapping that wires the Security Manager's grant dialog to these operations, and a browser click-through (needed before the descriptor can be `complete`, which also switches off the older security endpoint); column and package scopes; the provider round trip in `test_ui_descriptor_operations_mariadb.py` needs the rebuilt ScratchRobin MariaDB connector and was not run. |
 | DM-SEC-03 | Embedded engines (SQLite, DuckDB) | By design | The Security Manager excludes them; their files have no principals |
 | DM-SEC-04 | Provider permissions per action, checked before dispatch | Built | `endpoints/service.py` |
 
