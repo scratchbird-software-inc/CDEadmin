@@ -86,6 +86,7 @@ import {SchemaCompareWorkspace} from './cdeadmin_ui/modules/schema_compare/Schem
 import ObjectDashboardSurface from './cdeadmin_ui/surfaces/ObjectDashboardSurface';
 import ShellUserDashboard from './cdeadmin_ui/user_dashboard/ShellUserDashboard';
 import ModuleHome from './cdeadmin_ui/shell/ModuleHome';
+import ProjectManagerSurface from './cdeadmin_ui/modules/project_manager/ProjectManagerSurface';
 import {MODULES_WITH_HOME} from './cdeadmin_ui/shell/moduleCatalog';
 import ObjectPropertiesInspector, {
   isObjectPermissionsSupported,
@@ -4706,7 +4707,8 @@ function Layouts({browser: _browser, platform, topBarMode = 'menu'}) {
         supportsLeftDrawer: false,
         supportsRightDrawer: false,
         supportsTabbedIconBar: false,
-        renderWorkArea: () => <ModuleHome appId={appId} />,
+        renderWorkArea: () => (appId === 'project-manager'
+          ? <ProjectManagerSurface appId={appId} /> : <ModuleHome appId={appId} />),
       };
     }
 
