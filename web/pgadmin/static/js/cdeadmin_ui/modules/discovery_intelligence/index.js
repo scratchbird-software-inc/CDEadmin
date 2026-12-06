@@ -20,7 +20,6 @@ export * from './DiscoveryContractForm';
 export * from './DiscoveryInterfaceWorkspace';
 export * from './DiscoveryServiceAPI';
 export * from './DiscoveryAnalysisService';
-export * from './DiscoveryAIToolBridge';
 export * from './DiscoveryEnrichmentService';
 export * from './DiscoveryVisibilityTestService';
 export * from './DiscoveryAdministrationAssets';

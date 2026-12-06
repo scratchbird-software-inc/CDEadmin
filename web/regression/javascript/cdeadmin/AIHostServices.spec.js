@@ -177,13 +177,10 @@ describe('AIHostEmergencyControl', () => {
       })};
     return {control: new AIHostEmergencyControl({host}), host};
   };
-  const operation = {commandId: 'ai.query.execute_read', riskClass: 'R1'};
 
-  it('denies until the host state has been read, then mirrors it', async () => {
+  it('mirrors the host state once it has been read', async () => {
     const {control} = make();
-    expect(control.authorizationCheck({operation, context: {}}).allowed).toBe(false);
     await control.refresh();
-    expect(control.authorizationCheck({operation, context: {}}).allowed).toBe(true);
     expect(control.snapshot().approvalRevision).toBe(1);
   });
 
@@ -193,7 +190,6 @@ describe('AIHostEmergencyControl', () => {
     const after = await control.disableAll({reason: 'stop', scope: ['plan']});
     expect(host.emergencyAction).toHaveBeenCalledWith('disable_all', {reason: 'stop', scope: ['plan']});
     expect(after.moduleEnabled).toBe(false); expect(control.approvalEpoch()).toBe(2);
-    expect(control.authorizationCheck({operation, context: {}})).toMatchObject({allowed: false, reason: 'The AI module is disabled.'});
     await control.setCommandsDisabled(['ai.query.execute_read'], true, 'why');
     expect(host.emergencyAction).toHaveBeenCalledWith('commands_disabled', {refs: ['ai.query.execute_read'], on: true, reason: 'why'});
     expect(control.snapshot().disabledCommandIds).toEqual(['ai.query.execute_read']);
@@ -217,18 +213,15 @@ describe('AIHostToolCatalog', () => {
     {toolName: 'cdeadmin__ai__query__execute_read', commandId: 'ai.query.execute_read', riskClass: 'R1'}];
   const make = () => {
     const host = {tools: jest.fn(async () => ({tools: hosted})), invokeTool: jest.fn(async () => ({kind: 'result_handle'}))};
-    const local = {commands: {get: jest.fn()}, invokeReadTool: jest.fn(async () => 'read'),
-      readTools: {published: jest.fn(() => [{toolName: 'cdeadmin__discovery__search', kind: 'read_service'}])}};
-    return {tools: new AIHostToolCatalog({host, local}), host, local};
+    return {tools: new AIHostToolCatalog({host}), host};
   };
 
-  it('offers what the host offers plus the page read tools, with the cautious approval rule for those', async () => {
-    const {tools, host, local} = make();
+  it('offers only what the host offers', async () => {
+    const {tools, host} = make();
     const offered = await tools.publish(context);
     expect(host.tools).toHaveBeenCalledWith(scope);
     expect(offered.map((item) => item.toolName)).toEqual(['cdeadmin__ai__query__compile',
-      'cdeadmin__ai__query__execute_read', 'cdeadmin__discovery__search']);
-    expect(local.readTools.published.mock.calls[0][1]).toBe('review');
+      'cdeadmin__ai__query__execute_read']);
     await expect(tools.publish({})).rejects.toThrow('for a project and an agent profile');
   });
 
@@ -239,7 +232,7 @@ describe('AIHostToolCatalog', () => {
     await expect(tools.propose({commandId: 'provider.drop', arguments: {}}, context)).rejects.toThrow('not AI-eligible');
     expect(await tools.invokeCommand('ai.query.execute_read', {queryId: 'q'}, {decisionId: 'forged'}, context)).toEqual({kind: 'result_handle'});
     expect(host.invokeTool).toHaveBeenCalledWith(scope, 'ai.query.execute_read', {queryId: 'q'});
-    expect(await tools.invokeReadTool('discovery.search', {}, context)).toBe('read');
+    expect(tools.invokeReadTool).toBeUndefined();                         // the page carries no read tools
     expect(tools.hostBacked).toBe(true);
     expect(() => new AIHostToolCatalog({})).toThrow(TypeError);
   });

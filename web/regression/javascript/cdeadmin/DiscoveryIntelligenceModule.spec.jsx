@@ -12,8 +12,6 @@ import {ModuleRegistry} from 'sources/cdeadmin_ui/platform/ModuleRegistry';
 import {SurfaceRegistry} from 'sources/cdeadmin_ui/platform/SurfaceRegistry';
 import {ToolFactoryRegistry} from
   'sources/cdeadmin_ui/workspace/ToolRegistry';
-import {AIReadToolRegistry} from
-  'sources/cdeadmin_ui/modules/ai_interface/AIToolPublication';
 import {DISCOVERY_COMMAND_CATALOG, DISCOVERY_INTELLIGENCE_MANIFEST,
   DISCOVERY_INTELLIGENCE_MODULE_ID, DISCOVERY_PERMISSION_CATALOG} from
   'sources/cdeadmin_ui/specifications/ai_discovery_zero_grey';
@@ -195,22 +193,6 @@ describe('Discovery Intelligence activation', () => {
         discoveryIntelligence: runtime, currentUser: {permissions:
           [host.commands.get(commandId).permission[0]]}})).toMatchObject({
         visible: true, enabled: false});
-    });
-
-  test('publishes governed AI read tools only with real AI and egress authorities',
-    async () => {
-      const readTools = new AIReadToolRegistry();
-      const host = architecture({aiInterface: {
-        capabilities: () => ({discoveryAssistance: true}),
-        requestDiscoveryAnalysis: jest.fn(),
-        requestDiscoveryEnrichment: jest.fn(),
-        toolCatalog: {readTools}}, aiEgress: {admit: () => true,
-        trim: async (_toolId, value) => value,
-        classify: () => 'INTERNAL'}});
-      await host.modules.activate(DISCOVERY_INTELLIGENCE_MODULE_ID);
-      expect(readTools.tools.size).toBe(8);
-      await host.modules.deactivate(DISCOVERY_INTELLIGENCE_MODULE_ID);
-      expect(readTools.tools.size).toBe(0);
     });
 
   test('runs declared background commands through TaskService', async () => {

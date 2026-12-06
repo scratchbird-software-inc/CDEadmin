@@ -15,7 +15,6 @@ import {DISCOVERY_ADMINISTRATION_ASSET_TYPES} from
 import {DISCOVERY_INTERFACE_SCREENS, DISCOVERY_SCREEN_GROUPS} from
   './DiscoveryInterfaceContracts';
 import {DiscoveryInterfaceWorkspace} from './DiscoveryInterfaceWorkspace';
-import {createDiscoveryAIToolBridge} from './DiscoveryAIToolBridge';
 import {DISCOVERY_INTELLIGENCE_RUNTIME_SERVICE_ID,
   DiscoveryIntelligenceRuntimeService} from
   './DiscoveryIntelligenceRuntimeService';
@@ -223,14 +222,6 @@ export function discoveryIntelligenceModuleDefinition(registry) {
             detail: item.description ?? item.entityClass,
             reference: item.canonicalRef}));
         }})];
-      if(runtime.aiInterface?.toolCatalog?.readTools &&
-          runtime.options.aiEgress) {
-        const bridge = createDiscoveryAIToolBridge({
-          readTools: runtime.aiInterface.toolCatalog.readTools,
-          discoveryAPI: runtime.api, analysis: runtime.analysis,
-          egress: runtime.options.aiEgress});
-        removers.push(() => bridge.dispose());
-      }
       runtime.moduleDisposers = removers;
       return runtime;
     },

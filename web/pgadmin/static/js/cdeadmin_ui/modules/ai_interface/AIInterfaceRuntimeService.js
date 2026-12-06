@@ -63,6 +63,7 @@ export class AIInterfaceRuntimeService {
       );
     }
     if(toolCatalog && (typeof toolCatalog.publish !== 'function' ||
+        typeof toolCatalog.propose !== 'function' ||
         typeof toolCatalog.invokeCommand !== 'function')) throw new TypeError(
       'AI Interface tool-catalog authority is incomplete.'
     );
@@ -468,17 +469,9 @@ export class AIInterfaceRuntimeService {
     actor(context, 'ai.delegate_draft');
     exact(input, ['commandId', 'arguments'], 'AI ScratchRobin command proposal');
     if(!this.toolCatalog) throw new Error('AI Tool Catalog is unavailable.');
-    if(this.toolCatalog.hostBacked) return this.toolCatalog.propose({commandId: required(input.commandId,
-      'AI proposed command'), arguments: input.arguments ?? {}}, context);
-    const command = this.toolCatalog.commands.get(required(input.commandId,
-      'AI proposed command'));
-    if(command.aiExposure === 'hidden' || command.aiRiskClass === 'R7') throw new Error(
-      'The requested ScratchRobin command is not AI-eligible.'
-    );
     noRawSecrets(input.arguments ?? {}, 'AI proposed command arguments');
-    return immutable({schema: 'cdeadmin.ai-command-proposal.v1',
-      commandId: command.id, arguments: immutable({...input.arguments}),
-      riskClass: command.aiRiskClass, authority: command.authority});
+    return this.toolCatalog.propose({commandId: required(input.commandId,
+      'AI proposed command'), arguments: input.arguments ?? {}}, context);
   }
 
   executeTool(input, context={}) {
@@ -488,17 +481,6 @@ export class AIInterfaceRuntimeService {
     if(!this.toolCatalog) throw new Error('AI Tool Catalog is unavailable.');
     return this.toolCatalog.invokeCommand(input.commandId, input.arguments,
       input.decision, context);
-  }
-
-  invokeReadTool(input, context={}) {
-    actor(context, 'ai.delegate_read');
-    exact(input, ['readToolId', 'arguments'],
-      'AI ScratchRobin read-tool invocation');
-    if(!this.toolCatalog || typeof this.toolCatalog.invokeReadTool !== 'function') {
-      throw new Error('AI Tool Catalog read-service authority is unavailable.');
-    }
-    return this.toolCatalog.invokeReadTool(required(input.readToolId,
-      'AI read-tool ID'), input.arguments ?? {}, context);
   }
 
   async invokeMCP(input, context={}) {

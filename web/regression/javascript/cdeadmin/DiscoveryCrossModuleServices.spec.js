@@ -2,11 +2,9 @@
 // AI/DDI service, tool, analysis and enrichment release gates.
 /////////////////////////////////////////////////////////////
 
-import {AIReadToolRegistry} from
-  'sources/cdeadmin_ui/modules/ai_interface';
 import {
-  DISCOVERY_AI_TOOL_IDS, DISCOVERY_SERVICE_API_METHODS,
-  DiscoveryAIToolBridge, DiscoveryAnalysisService,
+  DISCOVERY_SERVICE_API_METHODS,
+  DiscoveryAnalysisService,
   DiscoveryEnrichmentService, DiscoveryServiceAPI,
   InMemoryDiscoveryEnrichmentStore, InMemoryDiscoveryGraphIndex,
   InMemoryDiscoveryIndexBackend,
@@ -250,85 +248,6 @@ describe('Discovery search-to-analysis planning', () => {
     expect(aiInterface.requestDiscoveryAnalysis).toHaveBeenCalledWith(
       expect.objectContaining({executionAuthorized: false,
         connectorClass: 'database_provider'}), {policy: 'safe'});
-  });
-});
-
-describe('Discovery tools published through the AI Interface catalog', () => {
-  function toolRuntime(overrides={}) {
-    const readTools = new AIReadToolRegistry();
-    const discoveryAPI = {search: jest.fn(async () => ({results: [{id: 'one'}],
-      queryId: 'query-1'})), get_entity: jest.fn(async ({canonicalRef}) => ({
-      canonicalRef, resultRef: 'document-one', name: 'Customer'})),
-    get_related: jest.fn(async () => ({rows: []})),
-    get_product: jest.fn(), get_business_term: jest.fn(),
-    get_metric: jest.fn(() => ({metricId: 'revenue'})),
-    get_trust: jest.fn(async () => ({score: 1})),
-    get_access_state: jest.fn(), request_access: jest.fn(), ...overrides};
-    const analysis = {plan: jest.fn(async () => ({status: 'draft'}))};
-    const egress = {admit: jest.fn(() => true),
-      trim: jest.fn(async (_id, value) => value),
-      classify: jest.fn(() => 'INTERNAL')};
-    const bridge = new DiscoveryAIToolBridge({readTools, discoveryAPI,
-      analysis, egress});
-    bridge.register();
-    return {readTools, discoveryAPI, analysis, egress, bridge};
-  }
-
-  function context(overrides={}) {
-    return {currentUser: {permissions: ['ai.use', 'ai.delegate_read',
-      'discovery.use', 'discovery.request_access']},
-    discoverySecurity: security(), discoveryEnabled: true, ...overrides};
-  }
-
-  it('registers the exact bounded read/propose catalog and invokes trimmed results', async () => {
-    const {readTools, egress} = toolRuntime();
-    expect(readTools.published(context()).map((item) => item.readToolId).sort())
-      .toEqual([...DISCOVERY_AI_TOOL_IDS].sort());
-    await expect(readTools.invoke('discovery.search_data', {
-      query: {text: 'customer', pageSize: 10}}, context())).resolves.toMatchObject({
-      classification: 'INTERNAL', value: {rows: [{id: 'one'}],
-        meta: {queryId: 'query-1'}}});
-    expect(egress.trim).toHaveBeenCalledTimes(1);
-    expect(egress.classify).toHaveBeenCalledTimes(1);
-  });
-
-  it('enforces AI egress, Discovery availability, permissions and strict schemas', async () => {
-    const {readTools, egress} = toolRuntime();
-    egress.admit.mockReturnValue(false);
-    expect(readTools.published(context())).toEqual([]);
-    await expect(readTools.invoke('discovery.explain_asset', {
-      canonicalRef: 'resource:one'}, context())).rejects.toThrow(/access denied/);
-    egress.admit.mockReturnValue(true);
-    await expect(readTools.invoke('discovery.explain_asset', {
-      canonicalRef: 'resource:one', invented: true}, context()))
-      .rejects.toThrow(/JSON Schema/);
-    expect(readTools.published(context({discoveryEnabled: false}))).toEqual([]);
-  });
-
-  it('creates an access proposal without persisting or granting access', async () => {
-    const {readTools, discoveryAPI} = toolRuntime();
-    const result = await readTools.invoke('discovery.request_access_draft', {
-      requester: 'user:one', targetRef: 'resource:one',
-      requestedAccess: ['QUERY'], environment: 'test',
-      reason: 'Analyze customer activity', duration: 'P30D'}, context());
-    expect(result.value.rows[0]).toMatchObject({status: 'PROPOSED',
-      persisted: false});
-    expect(discoveryAPI.request_access).not.toHaveBeenCalled();
-  });
-
-  it('rejects an egress authority that attempts to add rows', async () => {
-    const {readTools, egress} = toolRuntime();
-    egress.trim.mockResolvedValue({rows: [{id: 1}, {id: 2}], meta: {}});
-    await expect(readTools.invoke('discovery.explain_asset', {
-      canonicalRef: 'resource:one'}, context())).rejects.toThrow(/cannot add/);
-  });
-
-  it('owns registration lifecycle and removes every published tool', () => {
-    const {readTools, bridge} = toolRuntime();
-    expect(() => bridge.register()).toThrow(/already registered/);
-    expect(bridge.dispose()).toBe(true);
-    expect(readTools.published(context())).toEqual([]);
-    expect(bridge.dispose()).toBe(false);
   });
 });
 

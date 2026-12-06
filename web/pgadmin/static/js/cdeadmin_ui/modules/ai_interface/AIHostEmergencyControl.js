@@ -3,8 +3,8 @@
 //
 // The host holds the emergency state and carries out the administrator's actions (it checks ai.admin and refuses an AI
 // principal). This control sends each action and then shows the host's state. The page's own emergency service is kept as a
-// read-only mirror of the host's state for the paths that still decide in the page (it is never changed except from the
-// host's answer), and for the registry of runs those paths start.
+// read-only mirror of the host's state (it is never changed except from the host's answer), and for the registry of runs
+// the page starts. No decision is taken from it: the host decides.
 /////////////////////////////////////////////////////////////
 
 import {immutable} from '../../platform/serviceUtils';
@@ -15,7 +15,6 @@ export class AIHostEmergencyControl {
     if(!host || typeof host.emergencyAction !== 'function') throw new TypeError(
       'The host emergency control requires the AI host client.');
     this.host = host; this.local = local;
-    this.known = false;
   }
 
   _apply(state) {
@@ -27,7 +26,6 @@ export class AIHostEmergencyControl {
     this.local.approvalRevision = state.approvalRevision;
     this.local.toolCatalogRevision = state.toolCatalogRevision;
     this.local.reauthorizationRevision = state.reauthorizationRevision;
-    this.known = true;
   }
 
   async refresh() { this._apply(await this.host.emergency()); return this.snapshot(); }
@@ -55,12 +53,6 @@ export class AIHostEmergencyControl {
   async setCredentialsRevoked(refs, on, reason) { await this._act('credentials_revoked', {refs, on, reason}); return this.snapshot(); }
   async setCommandsDisabled(refs, on, reason) { await this._act('commands_disabled', {refs, on, reason}); return this.snapshot(); }
 
-  // Held by the page for the paths that still run there; fail closed until the host's state has been read once.
   registerRun(runId, cancel, scope) { return this.local.registerRun(runId, cancel, scope); }
   clearToolCatalogs(clear, reason, context) { return this.local.clearToolCatalogs(clear, reason, context); }
-  authorizationCheck(request) {
-    if(!this.known) return immutable({allowed: false, reason: 'The AI emergency state has not been read from the host.',
-      evidenceRef: null});
-    return this.local.authorizationCheck(request);
-  }
 }

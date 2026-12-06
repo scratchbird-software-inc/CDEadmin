@@ -18,7 +18,6 @@ import {
 } from './AIConnectorRegistry';
 import {AIAuditService} from './AIAuditService';
 import {AIEmergencyControlService} from './AIEmergencyControlService';
-import {AIAuthorizationService} from './AIAuthorizationService';
 import {hostRequired} from './AIHostRequired';
 import {AIHostClient} from './AIHostClient';
 import {AIHostPlanLifecycle} from './AIHostPlanLifecycle';
@@ -30,7 +29,6 @@ import {AIHostToolCatalog} from './AIHostToolCatalog';
 import {hostModelTester, hostSessionResponder} from './AIHostModelCall';
 import {AIBackgroundRunService} from './AIBackgroundRunService';
 import {AIHostBackgroundRuns} from './AIHostBackgroundRuns';
-import {AIToolCatalog} from './AIToolPublication';
 import {AICompatibilityMigrationService} from './AICompatibilityMigrationService';
 import {
   AI_INTERFACE_RUNTIME_SERVICE_ID, AIInterfaceRuntimeService,
@@ -205,11 +203,6 @@ function builtInCapabilityAdapter(commands) {
   close: async () => { closed = true; }};
 }
 
-function allow(reason, evidenceRef) {
-  return {allowed: true, reason, evidenceRef};
-}
-function deny(reason) { return {allowed: false, reason, evidenceRef: null}; }
-
 function createRuntime({resolved, commands, options}) {
   const audit = new AIAuditService();
   const host = options.hostAuthority ? (options.hostClient ?? new AIHostClient(options.api)) : null;
@@ -241,59 +234,9 @@ function createRuntime({resolved, commands, options}) {
     host, assets}) : null;
   const plans = hostLifecycle ?? hostRequired('A plan', {list: () => []});
   const planExecution = hostLifecycle ?? hostRequired('A plan run', {runs: new Map()});
-  const authorization = new AIAuthorizationService({commands,
-    emergencyState: (request) => emergency.authorizationCheck(request),
-    modelHealth: ({model}) => model.enabled ? allow('Model profile is enabled.',
-      `ai-model:${model.profileId}`) : deny('Model profile is disabled.'),
-    connectorHealth: ({connector}) => {
-      try {
-        const value = connectors.get(connector.connectorId);
-        if(['ready', 'degraded'].includes(value.state)) return allow(
-          'Connector has verified usable state.', `ai-connector:${value.revision}`
-        );
-        return deny(`Connector is ${value.state}.`);
-      } catch(error) { return deny(error.message); }
-    },
-    delegation: ({agent, connector}) => {
-      if(agent.connectorRefs.includes(connector.connectorId)) return allow(
-        'Agent explicitly binds the connector.', `ai-agent:${agent.profileId}`
-      );
-      return deny('Agent does not bind this connector.');
-    },
-    connectorPolicy: ({connector, context}) => connector.policyRef ===
-      context.dataPolicy.policyId ? allow('Connector data policy matches.',
-        `ai-policy:${connector.policyRef}`) : deny('Connector data policy does not match.'),
-    environmentPolicy: ({operation}) => operation.environment ?
-      allow('Target environment is explicit.', `environment:${operation.environment}`) :
-      deny('Target environment is not explicit.'),
-    databasePrecheck: ({connector}) => { try { const value = connectors.get(
-      connector.connectorId); return value.identity?.principalId === connector.principalBinding ?
-      allow('Dedicated database principal is authenticated.',
-        `ai-principal:${connector.principalBinding}`) :
-      deny('Dedicated database principal is not authenticated.'); } catch(error) {
-      return deny(error.message); }},
-    dataEgress: ({model, dataPolicy}) => !dataPolicy.allowedModelProfileRefs.length ||
-      dataPolicy.allowedModelProfileRefs.includes(model.profileId) ?
-      allow('Model is admitted by data policy.', `ai-data-policy:${dataPolicy.policyId}`) :
-      deny('Model is not admitted by data policy.'),
-    budget: () => allow('Explicit budget values passed deterministic validation.',
-      'ai-budget:deterministic'),
-    planValidation: ({operation}) => !operation.plan && ['R0', 'R1'].includes(
-      operation.riskClass) ? allow('Low-risk direct operation is permitted.',
-        'ai-plan:bounded-direct') : deny('Plans are decided by the host.'),
-    approvalValidation: ({operation}) => ['R0', 'R1'].includes(operation.riskClass) ?
-      allow('No approval is needed for a low-risk read.', 'ai-approval:not-required') :
-      deny('Approvals are decided by the host.'),
-    backendAuthorization: ({connector}) => { try { return connectors.get(
-      connector.connectorId).identity?.principalId === connector.principalBinding ?
-      allow('Backend principal remains bound.', `ai-principal:${connector.principalBinding}`) :
-      deny('Backend principal binding is no longer current.'); } catch(error) {
-      return deny(error.message); }},
-  });
   const resultHandles = host ? new AIHostResultHandles({host}) : hostRequired('A result handle');
   const queries = host ? new AIHostQueryAuthority({host}) : hostRequired('A direct query');
-  const localToolCatalog = new AIToolCatalog({commands, authorization});
-  const toolCatalog = host ? new AIHostToolCatalog({host, local: localToolCatalog}) : localToolCatalog;
+  const toolCatalog = host ? new AIHostToolCatalog({host}) : null;
   // with the host, runs are the host's (it goes on without the page); without it, the page's own service as before
   const backgroundRuns = host ? new AIHostBackgroundRuns({host}) : new AIBackgroundRunService({
     tasks: resolved[PLATFORM_SERVICE_IDS.TASKS],
@@ -307,7 +250,6 @@ function createRuntime({resolved, commands, options}) {
     modelTester: options.modelTester ?? (host ? hostModelTester(host) : null),
     sessionResponder: options.sessionResponder ?? (host ? hostSessionResponder(host) : null),
     discoveryResponder: options.discoveryResponder ?? null, conversations: host, columnRules: host});
-  runtime.authorization = authorization;
   runtime.resultHandles = resultHandles;
   runtime.migration = new AICompatibilityMigrationService({assets, audit});
   runtime.precursor = Object.freeze({moduleId: AI_PRECURSOR_MODULE_ID,

@@ -429,30 +429,6 @@ describe('AI Interface activation', () => {
         'ai.delegate_draft']}})).rejects.toThrow(/No governed AI Interface/);
   });
 
-  it('invokes registered Discovery read tools through the AI Interface authority', async () => {
-    const host = architecture(); await host.modules.activate(AI_INTERFACE_MODULE_ID);
-    const runtime = await host.services.resolve(AI_INTERFACE_RUNTIME_SERVICE_ID);
-    runtime.toolCatalog.readTools.register({id: 'discovery.test_read',
-      moduleId: 'cdeadmin.discovery_intelligence',
-      description: 'Read one security-trimmed Discovery record.',
-      requiredPermissions: ['ai.use', 'discovery.use'], maxRows: 1,
-      maxBytes: 4096, inputSchema: {type: 'object', additionalProperties: false},
-      outputSchema: {type: 'object', additionalProperties: false,
-        required: ['rows'], properties: {rows: {type: 'array'}}},
-      accessCheck: (context) => context.discoverySecurity?.allowed === true,
-      execute: async () => ({rows: [{id: 'visible'}]}),
-      classify: () => 'INTERNAL'});
-    await expect(runtime.invokeReadTool({readToolId: 'discovery.test_read',
-      arguments: {}}, {currentUser: {id: 'analyst', permissions:
-      ['ai.delegate_read', 'ai.use', 'discovery.use']},
-    discoverySecurity: {allowed: true}})).resolves.toMatchObject({
-      classification: 'INTERNAL', value: {rows: [{id: 'visible'}]}});
-    expect(() => runtime.invokeReadTool({readToolId: 'discovery.test_read',
-      arguments: {}}, {currentUser: {id: 'analyst', permissions:
-      ['ai.delegate', 'ai.use', 'discovery.use']},
-    discoverySecurity: {allowed: true}})).toThrow(/ai.delegate_read/);
-  });
-
   it('provides explicit preserve-source precursor migration and no legacy module', async () => {
     const host = architecture(); await host.modules.activate(AI_INTERFACE_MODULE_ID);
     const runtime = await host.services.resolve(AI_INTERFACE_RUNTIME_SERVICE_ID);
