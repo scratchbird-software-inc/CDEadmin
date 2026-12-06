@@ -561,9 +561,10 @@ export class AIInterfaceRuntimeService {
       args.connectorId);
     case 'ai.mcp.tool.invoke': return this.invokeMCP(args, context);
     case 'ai.audit.export': return this.audit.export(args, context);
-    case 'ai.run.cancel': return this.planExecution.cancel(args.runId,
-      args.reason, context) || this.backgroundRuns.cancel(args.runId,
-      args.reason, context);
+    case 'ai.run.cancel': return this.backgroundRuns.runs.has(args.runId) ?
+      this.backgroundRuns.cancel(args.runId, args.reason, context) :
+      this.planExecution.cancel(args.runId, args.reason, context) || this.backgroundRuns.cancel(args.runId,
+        args.reason, context);
     case 'ai.emergency.disable_writes': return this.emergency.disableWrites(args, context);
     case 'ai.emergency.disable_all': return this.emergency.disableAll(args, context);
     case 'ai.emergency.invalidate_approvals': return this.emergency

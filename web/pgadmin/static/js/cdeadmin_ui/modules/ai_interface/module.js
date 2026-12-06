@@ -29,6 +29,7 @@ import {AIHostEmergencyControl} from './AIHostEmergencyControl';
 import {AIHostToolCatalog} from './AIHostToolCatalog';
 import {hostModelTester, hostSessionResponder} from './AIHostModelCall';
 import {AIBackgroundRunService} from './AIBackgroundRunService';
+import {AIHostBackgroundRuns} from './AIHostBackgroundRuns';
 import {AIToolCatalog} from './AIToolPublication';
 import {AICompatibilityMigrationService} from './AICompatibilityMigrationService';
 import {
@@ -291,7 +292,8 @@ function createRuntime({resolved, commands, options}) {
   const queries = host ? new AIHostQueryAuthority({host}) : hostRequired('A direct query');
   const localToolCatalog = new AIToolCatalog({commands, authorization});
   const toolCatalog = host ? new AIHostToolCatalog({host, local: localToolCatalog}) : localToolCatalog;
-  const backgroundRuns = new AIBackgroundRunService({
+  // with the host, runs are the host's (it goes on without the page); without it, the page's own service as before
+  const backgroundRuns = host ? new AIHostBackgroundRuns({host}) : new AIBackgroundRunService({
     tasks: resolved[PLATFORM_SERVICE_IDS.TASKS],
     runTurn: options.backgroundRunTurn ?? (async () => ({status: 'failed',
       resultRefs: [], taskRefs: [], nextState: null,
@@ -330,6 +332,10 @@ function surfaceRuntime(registry, descriptor, context) {
     // the history screen lists the host's saved conversations: read them before showing it
     if(screenId.endsWith('.session_history')) {
       await runtime.refreshConversations(workspace.projectId ?? context.projectId).catch(() => null);
+    }
+    // the run monitor shows the host's background runs: read them before showing it
+    if(screenId.endsWith('.run_monitor')) {
+      await runtime.backgroundRuns.refresh?.(workspace.projectId ?? context.projectId).catch(() => null);
     }
     return React.createElement(AIInterfaceWorkspace, {...workspace, screenId,
       data: runtime.screenData(screenId),

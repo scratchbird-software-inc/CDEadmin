@@ -78,6 +78,11 @@ export class AIHostClient {
     return this.post(`conversations/${segment(conversationId, 'AI conversation')}/close`);
   }
   cancelAsk(turnId) { return this.post('ask/cancel', {turnId}); }
+  // bounded background runs the host goes on with whether or not the page stays open (the starter's own, or an administrator's)
+  startBackground(scope, body) { return this.post('background/start', {...scope, ...body}); }
+  backgroundRuns(projectKey) { return this.get(`background?projectKey=${encodeURIComponent(projectKey)}`); }
+  backgroundRun(runId) { return this.get(`background/${segment(runId, 'AI background run')}`); }
+  cancelBackground(runId) { return this.post(`background/${segment(runId, 'AI background run')}/cancel`); }
   testModel(scope, modelProfileId) { return this.post('models/test', {...scope, modelProfileId}); }
 
   // the tools a model is offered, and carrying out a call (only commands a host route carries)

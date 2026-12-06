@@ -716,6 +716,39 @@ def test_the_model_reads_rows_of_its_own_result_only_as_the_data_policy_allows(a
     assert sealed[2]['payload']['rows'] == 2
 
 
+def test_a_background_run_asks_the_model_turn_by_turn_in_the_host_under_the_stored_policies(api, monkeypatch):
+    import time
+    agent = api.stored['agentprofile'][1]
+    agent.update(autonomyMode='BOUNDED_EXECUTION', enabled=True)
+    api.stored['toolpolicy'][1].update(allowBackgroundTasks=True)
+    api.stored['budgetpolicy'][1].update(maxRunMinutes=30, maxBackgroundTasks=2, maxToolCallsPerPlan=3)
+    monkeypatch.setattr(api.routes, 'load_actor', lambda app, user_id: api.routes.Actor(user_id, (1,), list(api.state.permissions)))
+    body = {'projectKey': 'proj', 'assistantId': 'assistant', 'agentProfileId': 'agent-main', 'goal': 'List the tables',
+            'maxMinutes': 10, 'stopOnApproval': True, 'contextItems': ASK['contextItems']}
+    # the page cannot widen what the stored policies allow
+    refused = api.client.post('/cdeadmin/ai/background/start', json={**body, 'maxMinutes': 31})
+    assert refused.status_code == 400 and 'budget' in refused.get_json()['errormsg']
+    api.stored['toolpolicy'][1].update(allowBackgroundTasks=False)
+    assert api.client.post('/cdeadmin/ai/background/start', json=body).status_code == 400
+    api.stored['toolpolicy'][1].update(allowBackgroundTasks=True)
+    started = api.client.post('/cdeadmin/ai/background/start', json=body)
+    run = started.get_json()['data']
+    assert started.status_code == 200 and run['maxTurns'] == 3
+    end = time.time() + 15
+    while time.time() < end:
+        shown = api.client.get('/cdeadmin/ai/background/' + run['runId']).get_json()['data']
+        if shown['state'] != 'running':
+            break
+        time.sleep(0.05)
+    # the stored reply is a plain answer, so one governed turn completed the run, recorded as a host conversation
+    assert shown['state'] == 'completed' and shown['turns'] == 1 and 'two tables' in shown['message']
+    conversations = api.client.get('/cdeadmin/ai/conversations?projectKey=proj').get_json()['data']['conversations']
+    assert len(conversations) == 1 and 'Background run, turn 1 of 3' in conversations[0]['title']
+    listed = api.client.get('/cdeadmin/ai/background?projectKey=proj').get_json()['data']['runs']
+    assert [row['runId'] for row in listed] == [run['runId']]
+    assert api.client.post('/cdeadmin/ai/background/%s/cancel' % run['runId']).get_json()['data']['cancelled'] is False
+
+
 def test_conversations_can_be_listed_and_closed_and_a_closed_one_is_not_continued(api):
     import flask_security
     project = ASK['projectKey']

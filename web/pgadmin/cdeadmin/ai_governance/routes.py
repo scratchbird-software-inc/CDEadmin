@@ -30,6 +30,7 @@ from .step_validator import DatabaseStepValidator
 from .common import GovernanceError
 from .conversations import Conversations
 from .row_egress import RowEgress
+from .background import BackgroundRuns
 from .turns import Turns
 from .events import EventStore, StoredDecisionLog
 from .plan_contract import validate_plan
@@ -72,6 +73,25 @@ def conversations_for(app) -> Conversations:
     if CONVERSATIONS_KEY not in app.extensions:
         app.extensions[CONVERSATIONS_KEY] = Conversations(events_for(app))
     return app.extensions[CONVERSATIONS_KEY]
+
+
+BACKGROUND_KEY = 'cdeadmin_ai_background_runs'
+
+
+def background_for(app) -> BackgroundRuns:
+    if BACKGROUND_KEY not in app.extensions:
+        app.extensions[BACKGROUND_KEY] = BackgroundRuns(events=events_for(app), registry=registry_for(app))
+    return app.extensions[BACKGROUND_KEY]
+
+
+def load_actor(app, user_id) -> 'Actor':
+    """The person a background turn acts for, read fresh each turn: a person who is gone or inactive, or who has lost a
+    permission, is refused from the next turn. Runs inside an application context."""
+    from pgadmin.model import User
+    user = User.query.filter_by(id=user_id, active=True).first()
+    if user is None:
+        raise GovernanceError('The person who started the run is no longer active.')
+    return Actor(user.id, tuple(role.id for role in user.roles), _permissions(app, user))
 
 
 def turns_for(app) -> Turns:
@@ -294,6 +314,13 @@ def _catalog_permissions() -> tuple[str, ...]:
     return tuple(dict.fromkeys(names + ['ai.use_sensitive_metadata', 'ai.use_sensitive_data']))
 
 
+class Actor:
+    """A person as a question needs them: id, role ids, permissions. Taken fresh for each background turn."""
+
+    def __init__(self, user_id, role_ids, permissions):
+        self.id, self.role_ids, self.permissions = user_id, tuple(role_ids), list(permissions)
+
+
 def _permissions(app, user) -> list[str]:
     """The AI permissions the signed-in user holds.
 
@@ -337,10 +364,14 @@ def init_app(app) -> None:
         return
     api = Blueprint('cdeadmin_ai_governance', __name__)
 
-    def source_for(body):
+    def source_for(body, actor=None):
         from pgadmin.cdeadmin.workspace.assets import service_for_app
-        return ProjectProfileSource(service_for_app(app), current_user.id, tuple(role.id for role in current_user.roles),
-                                    str(body.get('projectKey') or ''))
+        who = actor or request_actor()
+        return ProjectProfileSource(service_for_app(app), who.id, tuple(who.role_ids), str(body.get('projectKey') or ''))
+
+    def request_actor():
+        """The signed-in person of this request, as the plain values a question needs (a background turn has no request)."""
+        return Actor(current_user.id, tuple(role.id for role in current_user.roles), _permissions(app, current_user))
 
     def live_profile(profile):
         """The stored connector profile with the state the connector service holds now. The stored state is the author's
@@ -654,9 +685,10 @@ def init_app(app) -> None:
         return answer(work)
 
     # -- direct queries and their results -------------------------------------------------------------------------------------
-    def query_context(body, connector_id):
-        context = load_context(source_for(body), str(body.get('agentProfileId') or ''), connector_id)
-        context['user'] = {'id': current_user.id, 'permissions': _permissions(app, current_user)}
+    def query_context(body, connector_id, actor=None):
+        who = actor or request_actor()
+        context = load_context(source_for(body, who), str(body.get('agentProfileId') or ''), connector_id)
+        context['user'] = {'id': who.id, 'permissions': who.permissions}
         context['connectorProfile'] = live_profile(context['connectorProfile'])
         return context
 
@@ -860,6 +892,104 @@ def init_app(app) -> None:
             return gateway_for(app).test(model, user_id=current_user.id, holder=body.get('holder'))
         return answer(work)
 
+    def question(actor, body):
+        """One governed question, asked for ``actor`` (id, role ids, permissions). A person's ask and each turn of a
+        background run are this same function, so a turn has every admission a question has."""
+        permissions = actor.permissions
+        if 'ai.use' not in permissions:
+            raise ApprovalFailure('AUTHORIZATION_DENIED', 'The current user lacks ai.use.')
+        source = source_for(body, actor)
+        assistant = str(body.get('assistantId') or '')
+        if not assistant:                                  # a session names no assistant: the project's only one is used
+            keys = source.asset_keys('cdeadmin.ai.v1')
+            if len(keys) != 1:
+                raise GovernanceError('Name the assistant: this project has %d.' % len(keys))
+            assistant = keys[0]
+        content = load_assistant(source, assistant)
+        loaded = load_agent(source, str(body.get('agentProfileId') or ''))
+        model, data_policy = loaded['modelProfile'], loaded['dataPolicy']
+        requested = body.get('mode')
+        mode = INTERFACE_MODES.get(requested, requested) or content['sessionPolicy']['defaultMode']
+        items = body.get('contextItems') or []
+        scopes = {item['id']: item for item in content['savedContextRefs']}
+        levels = [scopes[i['scopeId']]['sensitivity'] for i in items if isinstance(i, dict) and i.get('scopeId') in scopes]
+        judged = {'agentProfile': loaded['agentProfile'], 'modelProfile': model, 'connectorProfile': {}}
+        operation = {'riskClass': 'R0', 'commandId': 'ai.session.ask', 'modelVisibleContent': {
+            'classification': {'public': 'PUBLIC', 'internal': 'INTERNAL', 'sensitive': 'CONFIDENTIAL',
+                               'restricted': 'RESTRICTED'}[max(levels, key=['public', 'internal', 'sensitive',
+                                                                            'restricted'].index) if levels else 'public']}}
+        for answer_ in (emergency_for(app).authority(operation, judged),
+                        small_authorities()['modelHealth'](operation, judged, model=model),
+                        small_authorities()['dataEgress'](operation, judged, model=model, dataPolicy=data_policy)):
+            if not answer_['allowed']:
+                raise GatewayError('provider_not_allowed' if 'locality' in answer_['reason'] else 'not_permitted',
+                                   answer_['reason'])
+        conversations, conversation = conversations_for(app), body.get('conversationId')
+        project, agent = str(body.get('projectKey') or ''), str(body.get('agentProfileId') or '')
+        if conversation:                                   # the host's record of the earlier turns, not the page's
+            history = conversations.history(conversation, actor.id, project=project, agent=agent)
+        else:
+            history = []
+        user_permissions = permissions
+        approval_policy = source.get('cdeadmin.ai_interface.approval_policy.v1', loaded['agentProfile']['approvalPolicyRef'])
+        published = tool_catalog_for(app).publish(user_permissions=user_permissions, tool_policy=loaded['toolPolicy'],
+                                                  approval_policy=approval_policy)
+        tools = tool_loop.offered(published, content['sessionPolicy']) if mode in ('ask', 'explain') else {}
+        budget = loaded['budgetPolicy']
+        limit = min(tool_loop.MAX_CALLS, budget.get('maxToolCallsPerTurn') or 0)
+
+        def ask_model(**extra):
+            return gateway_for(app).ask(content=content, mode=mode, prompt=body.get('prompt'), context_items=items,
+                                        permissions=permissions, model_profile=model, user_id=actor.id,
+                                        holder=body.get('holder'), history=history, **extra)
+
+        # what this question may read of the rows of its own results (row_egress.py), decided from the data policy
+        row_egress = RowEgress(handles=handles_for(app), events=events_for(app), user_id=actor.id, project=project,
+                         model=model, data_policy=data_policy, judged=judged,
+                         data_egress=small_authorities()['dataEgress'])
+
+        def invoke(command_id, arguments):
+            value = tool_catalog_for(app).invoke(
+                command_id, arguments, user_id=actor.id, user_permissions=user_permissions,
+                tool_policy=loaded['toolPolicy'], context_for=lambda connector_id: query_context(body, connector_id, actor),
+                read_result=row_egress.read)
+            row_egress.note(value)
+            handle = value.get('resultHandle')
+            if isinstance(handle, dict):                   # a model is shown a result's shape, never its rows
+                value = {**{k: v for k, v in value.items() if k != 'resultHandle'}, 'resultHandle': {
+                    k: handle[k] for k in ('handleId', 'resultType', 'rowCount', 'byteCount', 'schemaSummary',
+                                           'classification') if k in handle}}
+            return value
+
+        def admit(command_id, value):
+            handle = value.get('resultHandle') if isinstance(value, dict) else None
+            level = handle['classification'] if isinstance(handle, dict) and 'classification' in handle else 'INTERNAL'
+            seen = small_authorities()['dataEgress']({'riskClass': 'R0', 'commandId': 'ai.session.ask',
+                                                      'modelVisibleContent': {'classification': level}}, judged,
+                                                     model=model, dataPolicy=data_policy)
+            return None if seen['allowed'] else seen['reason']
+
+        turns, turn = turns_for(app), body.get('turnId')
+        if turn:
+            turns.begin(turn, actor.id)
+        try:
+            result, made, stopped = tool_loop.run(
+                ask=ask_model, tools=tools if limit else {}, invoke=invoke, admit=admit, max_calls=limit,
+                cancelled=(lambda: turns.cancelled(turn, actor.id)) if turn else (lambda: False))
+            if turn and turns.cancelled(turn, actor.id):
+                raise GovernanceError('The AI turn was cancelled.')      # not recorded, not returned
+        finally:
+            if turn:
+                turns.end(turn, actor.id)
+        result = {**{k: v for k, v in result.items() if k != 'toolCalls'}, 'toolCallsMade': made,
+                  **({'toolLoopStopped': stopped} if stopped else {})}
+        if conversation or body.get('conversation'):
+            conversation = conversation or conversations.start()
+            conversations.record(conversation, actor.id, project=project, agent=agent, assistant=assistant,
+                                 mode=mode, prompt=body.get('prompt'), result=result)
+            result = {**result, 'conversationId': conversation}
+        return result
+
     @api.route('/cdeadmin/ai/ask', methods=['POST'])
     @pga_login_required
     def ask():
@@ -871,101 +1001,73 @@ def init_app(app) -> None:
             return jsonify(success=0, errormsg='A JSON object is required.'), 400
 
         def work():
-            permissions = _permissions(app, current_user)
-            if 'ai.use' not in permissions:
-                raise ApprovalFailure('AUTHORIZATION_DENIED', 'The current user lacks ai.use.')
-            source = source_for(body)
-            assistant = str(body.get('assistantId') or '')
-            if not assistant:                                  # a session names no assistant: the project's only one is used
-                keys = source.asset_keys('cdeadmin.ai.v1')
-                if len(keys) != 1:
-                    raise GovernanceError('Name the assistant: this project has %d.' % len(keys))
-                assistant = keys[0]
-            content = load_assistant(source, assistant)
-            loaded = load_agent(source, str(body.get('agentProfileId') or ''))
-            model, data_policy = loaded['modelProfile'], loaded['dataPolicy']
-            requested = body.get('mode')
-            mode = INTERFACE_MODES.get(requested, requested) or content['sessionPolicy']['defaultMode']
-            items = body.get('contextItems') or []
-            scopes = {item['id']: item for item in content['savedContextRefs']}
-            levels = [scopes[i['scopeId']]['sensitivity'] for i in items if isinstance(i, dict) and i.get('scopeId') in scopes]
-            judged = {'agentProfile': loaded['agentProfile'], 'modelProfile': model, 'connectorProfile': {}}
-            operation = {'riskClass': 'R0', 'commandId': 'ai.session.ask', 'modelVisibleContent': {
-                'classification': {'public': 'PUBLIC', 'internal': 'INTERNAL', 'sensitive': 'CONFIDENTIAL',
-                                   'restricted': 'RESTRICTED'}[max(levels, key=['public', 'internal', 'sensitive',
-                                                                                'restricted'].index) if levels else 'public']}}
-            for answer_ in (emergency_for(app).authority(operation, judged),
-                            small_authorities()['modelHealth'](operation, judged, model=model),
-                            small_authorities()['dataEgress'](operation, judged, model=model, dataPolicy=data_policy)):
-                if not answer_['allowed']:
-                    raise GatewayError('provider_not_allowed' if 'locality' in answer_['reason'] else 'not_permitted',
-                                       answer_['reason'])
-            conversations, conversation = conversations_for(app), body.get('conversationId')
-            project, agent = str(body.get('projectKey') or ''), str(body.get('agentProfileId') or '')
-            if conversation:                                   # the host's record of the earlier turns, not the page's
-                history = conversations.history(conversation, current_user.id, project=project, agent=agent)
-            else:
-                history = []
-            user_permissions = permissions
-            approval_policy = source.get('cdeadmin.ai_interface.approval_policy.v1', loaded['agentProfile']['approvalPolicyRef'])
-            published = tool_catalog_for(app).publish(user_permissions=user_permissions, tool_policy=loaded['toolPolicy'],
-                                                      approval_policy=approval_policy)
-            tools = tool_loop.offered(published, content['sessionPolicy']) if mode in ('ask', 'explain') else {}
-            budget = loaded['budgetPolicy']
-            limit = min(tool_loop.MAX_CALLS, budget.get('maxToolCallsPerTurn') or 0)
-
-            def ask_model(**extra):
-                return gateway_for(app).ask(content=content, mode=mode, prompt=body.get('prompt'), context_items=items,
-                                            permissions=permissions, model_profile=model, user_id=current_user.id,
-                                            holder=body.get('holder'), history=history, **extra)
-
-            # what this question may read of the rows of its own results (row_egress.py), decided from the data policy
-            row_egress = RowEgress(handles=handles_for(app), events=events_for(app), user_id=current_user.id, project=project,
-                             model=model, data_policy=data_policy, judged=judged,
-                             data_egress=small_authorities()['dataEgress'])
-
-            def invoke(command_id, arguments):
-                value = tool_catalog_for(app).invoke(
-                    command_id, arguments, user_id=current_user.id, user_permissions=user_permissions,
-                    tool_policy=loaded['toolPolicy'], context_for=lambda connector_id: query_context(body, connector_id),
-                    read_result=row_egress.read)
-                row_egress.note(value)
-                handle = value.get('resultHandle')
-                if isinstance(handle, dict):                   # a model is shown a result's shape, never its rows
-                    value = {**{k: v for k, v in value.items() if k != 'resultHandle'}, 'resultHandle': {
-                        k: handle[k] for k in ('handleId', 'resultType', 'rowCount', 'byteCount', 'schemaSummary',
-                                               'classification') if k in handle}}
-                return value
-
-            def admit(command_id, value):
-                handle = value.get('resultHandle') if isinstance(value, dict) else None
-                level = handle['classification'] if isinstance(handle, dict) and 'classification' in handle else 'INTERNAL'
-                seen = small_authorities()['dataEgress']({'riskClass': 'R0', 'commandId': 'ai.session.ask',
-                                                          'modelVisibleContent': {'classification': level}}, judged,
-                                                         model=model, dataPolicy=data_policy)
-                return None if seen['allowed'] else seen['reason']
-
-            turns, turn = turns_for(app), body.get('turnId')
-            if turn:
-                turns.begin(turn, current_user.id)
-            try:
-                result, made, stopped = tool_loop.run(
-                    ask=ask_model, tools=tools if limit else {}, invoke=invoke, admit=admit, max_calls=limit,
-                    cancelled=(lambda: turns.cancelled(turn, current_user.id)) if turn else (lambda: False))
-                if turn and turns.cancelled(turn, current_user.id):
-                    raise GovernanceError('The AI turn was cancelled.')      # not recorded, not returned
-            finally:
-                if turn:
-                    turns.end(turn, current_user.id)
-            result = {**{k: v for k, v in result.items() if k != 'toolCalls'}, 'toolCallsMade': made,
-                      **({'toolLoopStopped': stopped} if stopped else {})}
-            if conversation or body.get('conversation'):
-                conversation = conversation or conversations.start()
-                conversations.record(conversation, current_user.id, project=project, agent=agent, assistant=assistant,
-                                     mode=mode, prompt=body.get('prompt'), result=result)
-                result = {**result, 'conversationId': conversation}
-            return result
+            return question(request_actor(), body)
         return answer(work)
+
+    # -- bounded background runs (background.py) ------------------------------------------------------------------------------
+    def background_prompt(goal, turn, max_turns, prior):
+        head = 'Background run, turn %d of %d. Goal: %s' % (turn, max_turns, goal)
+        return head + ('' if turn == 1 else '\nContinue toward the goal; your earlier turns are in this conversation. '
+                                            'Answer without further tool calls when it is done.')
+
+    @api.route('/cdeadmin/ai/background/start', methods=['POST'])
+    @pga_login_required
+    def background_start():
+        body = body_of()
+        if body is None:
+            return jsonify(success=0, errormsg='A JSON object is required.'), 400
+
+        def work():
+            actor = request_actor()
+            if 'ai.use' not in actor.permissions:
+                raise ApprovalFailure('AUTHORIZATION_DENIED', 'The current user lacks ai.use.')
+            loaded = load_agent(source_for(body, actor), str(body.get('agentProfileId') or ''))
+            project, agent_id = str(body.get('projectKey') or ''), str(body.get('agentProfileId') or '')
+            goal = body.get('goal')
+            holder = {}
+
+            def take_turn(*, run_id, turn, max_turns, prior):
+                with app.app_context():
+                    who = load_actor(app, actor.id)
+                    ask = {'projectKey': project, 'agentProfileId': agent_id, 'mode': 'ask', 'turnId': 'bg-' + run_id,
+                           'assistantId': body.get('assistantId'), 'holder': body.get('holder'),
+                           'contextItems': body.get('contextItems') or [], 'prompt': background_prompt(goal, turn, max_turns, prior)}
+                    if holder.get('conversationId'):
+                        ask['conversationId'] = holder['conversationId']
+                    else:
+                        ask['conversation'] = True
+                    result = question(who, ask)
+                holder['conversationId'] = result.get('conversationId') or holder.get('conversationId')
+                output = result.get('output') or {}
+                proposed = bool(result.get('proposedToolInvocations')) or output.get('type') in (
+                    'multi_step_plan', 'proposed_command', 'proposed_task')
+                status = ('approval_required' if proposed else
+                          'continue' if result.get('toolLoopStopped') == 'limit' else 'completed')
+                return {'status': status, 'summary': str(output.get('text') or ''),
+                        'toolCallsMade': len(result.get('toolCallsMade') or [])}
+            started = background_for(app).start(
+                user_id=actor.id, project=project, agent=loaded['agentProfile'], tool_policy=loaded['toolPolicy'],
+                budget=loaded['budgetPolicy'], goal=goal, max_minutes=body.get('maxMinutes'),
+                stop_on_approval=body.get('stopOnApproval'), take_turn=take_turn,
+                stop=lambda: [turns_for(app).cancel('bg-' + run, actor.id) for run in [holder.get('run')] if run])
+            holder['run'] = started['runId']
+            return started
+        return answer(work)
+
+    @api.route('/cdeadmin/ai/background', methods=['GET'])
+    @pga_login_required
+    def background_list():
+        return answer(lambda: {'runs': background_for(app).listing(current_user.id, request.args.get('projectKey') or '')})
+
+    @api.route('/cdeadmin/ai/background/<run_id>', methods=['GET'])
+    @pga_login_required
+    def background_state(run_id):
+        return answer(lambda: background_for(app).state(run_id, current_user.id, administrator=administrator()))
+
+    @api.route('/cdeadmin/ai/background/<run_id>/cancel', methods=['POST'])
+    @pga_login_required
+    def background_cancel(run_id):
+        return answer(lambda: background_for(app).cancel(run_id, current_user.id, administrator=administrator()))
 
     @api.route('/cdeadmin/ai/ask/cancel', methods=['POST'])
     @pga_login_required

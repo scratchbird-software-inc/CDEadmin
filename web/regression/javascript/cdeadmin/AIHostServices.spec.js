@@ -3,7 +3,7 @@
 /////////////////////////////////////////////////////////////
 
 import {
-  AIHostClient, AIHostConnectorService, AIHostEmergencyControl, AIHostQueryAuthority,
+  AIHostBackgroundRuns, AIHostClient, AIHostConnectorService, AIHostEmergencyControl, AIHostQueryAuthority,
   AIHostResultHandles, AIHostToolCatalog, hostModelTester, hostSessionResponder, resumeHostConversation,
 } from 'sources/cdeadmin_ui/modules/ai_interface';
 
@@ -25,6 +25,8 @@ describe('AIHostClient requests', () => {
     await client.syncConnectors('p'); await client.connectorAction('enable', 'p', 'c');
     await client.emergency(); await client.emergencyAction('disable_all', {reason: 'x'});
     await client.tools(scope); await client.invokeTool(scope, 'ai.query.compile', {source: 's'});
+    await client.startBackground(scope, {goal: 'g'}); await client.backgroundRuns('p'); await client.backgroundRun('r1');
+    await client.cancelBackground('r1');
     expect(api.post).toHaveBeenCalledWith('/cdeadmin/ai/tools', scope);
     expect(api.post).toHaveBeenCalledWith('/cdeadmin/ai/tools/invoke', {...scope, commandId: 'ai.query.compile', arguments: {source: 's'}});
     expect(api.post).toHaveBeenCalledWith('/cdeadmin/ai/queries/compile', {...scope, request: {queryId: 'q'}});
@@ -37,6 +39,10 @@ describe('AIHostClient requests', () => {
     expect(api.post).toHaveBeenCalledWith('/cdeadmin/ai/connectors/sync', {projectKey: 'p'});
     expect(api.post).toHaveBeenCalledWith('/cdeadmin/ai/emergency', {action: 'disable_all', reason: 'x'});
     expect(api.post).toHaveBeenCalledWith('/cdeadmin/ai/ask/cancel', {turnId: 't-1'});
+    expect(api.post).toHaveBeenCalledWith('/cdeadmin/ai/background/start', {...scope, goal: 'g'});
+    expect(api.post.mock.calls.map((call) => call[0])).toContain('/cdeadmin/ai/background/r1/cancel');
+    expect(api.get).toHaveBeenCalledWith('/cdeadmin/ai/background?projectKey=p');
+    expect(api.get).toHaveBeenCalledWith('/cdeadmin/ai/background/r1');
     expect(api.get).toHaveBeenCalledWith('/cdeadmin/ai/conversations?projectKey=p');
     expect(api.get).toHaveBeenCalledWith('/cdeadmin/ai/conversations/c1');
     expect(api.post.mock.calls.map((call) => call[0])).toContain('/cdeadmin/ai/conversations/c1/close');
@@ -313,5 +319,34 @@ describe('the host model call', () => {
     expect(api.post).toHaveBeenNthCalledWith(1, '/cdeadmin/ai/ask', {projectKey: 'p', agentProfileId: 'a', prompt: 'x'}, {signal});
     expect(api.post).toHaveBeenNthCalledWith(2, '/cdeadmin/ai/ask', {projectKey: 'p', agentProfileId: 'a', prompt: 'x'});
     expect(api.post).toHaveBeenNthCalledWith(3, '/cdeadmin/ai/models/test', {projectKey: 'p', modelProfileId: 'm'});
+  });
+});
+
+describe('AIHostBackgroundRuns', () => {
+  it('sends only a goal, an agent id and a duration, and follows the run the host goes on with', async () => {
+    const states = [{runId: 'r1', state: 'running', turns: 1}, {runId: 'r1', state: 'completed', turns: 2, message: 'done'}];
+    const host = {startBackground: jest.fn(async () => ({runId: 'r1', state: 'running', maxTurns: 3})),
+      backgroundRun: jest.fn(async () => states.shift())};
+    const timers = []; const service = new AIHostBackgroundRuns({host, setTimer: (fn) => { timers.push(fn); return timers.length; },
+      clearTimer: jest.fn()});
+    const ref = await service.start({projectId: 'p', agentProfile: {profileId: 'agent', secret: 'NO'}, goal: 'Check orders',
+      contextRefs: ['db'], maxMinutes: 10, stopOnApproval: true, budgetPolicy: {maxRunMinutes: 9999}}, {});
+    expect(ref).toMatchObject({runId: 'r1', state: 'running', agentProfileRef: 'agent'});
+    expect(host.startBackground).toHaveBeenCalledWith({projectKey: 'p', agentProfileId: 'agent'},
+      {goal: 'Check orders', maxMinutes: 10, stopOnApproval: true, contextItems: [{scopeId: 'db'}]});
+    await flush(); expect(service.runs.get('r1').state).toBe('running');
+    timers.shift()(); await flush();
+    expect(service.runs.get('r1')).toMatchObject({state: 'completed', turns: 2, message: 'done'});
+    expect(timers).toHaveLength(0);
+  });
+
+  it('lists the host runs after a reload and cancels through the host', async () => {
+    const host = {startBackground: jest.fn(), backgroundRuns: jest.fn(async () => ({runs: [{runId: 'r9', state: 'failed', message: 'interrupted'}]})),
+      cancelBackground: jest.fn(async () => ({cancelled: true})), backgroundRun: jest.fn(async () => ({runId: 'r9', state: 'cancelled'}))};
+    const service = new AIHostBackgroundRuns({host});
+    expect((await service.refresh('p')).map((item) => item.runId)).toEqual(['r9']);
+    expect(await service.cancel('r9')).toBe(true);
+    expect(() => new AIHostBackgroundRuns({host: {}})).toThrow(TypeError);
+    service.dispose();
   });
 });

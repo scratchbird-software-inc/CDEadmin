@@ -12,6 +12,7 @@ export * from './AIHostPlanLifecycle';
 export * from './AIHostConnectorService';
 export * from './AIHostQueryAuthority';
 export * from './AIHostResultHandles';
+export * from './AIHostBackgroundRuns';
 export * from './AIHostEmergencyControl';
 export * from './AIHostToolCatalog';
 export * from './AIHostModelCall';

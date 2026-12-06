@@ -21,7 +21,7 @@ import {
 import {
   AI_INTERFACE_RUNTIME_SERVICE_ID, AI_PRECURSOR_MIGRATION_MODE,
   AI_PRECURSOR_MODULE_ID, AI_SESSION_TURN_TASK, AIHostConnectorService, AIHostEmergencyControl,
-  AIHostPlanLifecycle, AIHostQueryAuthority, AIHostResultHandles, AIHostToolCatalog, AIInterfaceWorkspace,
+  AIHostBackgroundRuns, AIHostPlanLifecycle, AIHostQueryAuthority, AIHostResultHandles, AIHostToolCatalog, AIInterfaceWorkspace,
   adaptAIFormCommandArguments, registerAIInterfaceModule,
   secureAIFormCommandArguments,
 } from 'sources/cdeadmin_ui/modules/ai_interface';
@@ -62,7 +62,7 @@ function architecture(options={}) {
 describe('AI Interface host authority', () => {
   it('uses the host for plans and runs only when asked to, and keeps the page authorities otherwise', async () => {
     const hostClient = {validatePlan: jest.fn(), planStatus: jest.fn(), run: jest.fn(), syncConnectors: jest.fn(),
-      compileQuery: jest.fn(), resultSlice: jest.fn(), emergencyAction: jest.fn(), tools: jest.fn(), ask: jest.fn(), testModel: jest.fn(),
+      compileQuery: jest.fn(), resultSlice: jest.fn(), emergencyAction: jest.fn(), tools: jest.fn(), ask: jest.fn(), testModel: jest.fn(), startBackground: jest.fn(),
       emergency: jest.fn(async () => { throw new Error('offline'); })};
     const on = architecture({hostAuthority: true, hostClient});
     const runtimeOn = await on.services.resolve(AI_INTERFACE_RUNTIME_SERVICE_ID);
@@ -73,10 +73,12 @@ describe('AI Interface host authority', () => {
     expect(runtimeOn.emergency).toBeInstanceOf(AIHostEmergencyControl);
     expect(runtimeOn.resultHandles).toBeInstanceOf(AIHostResultHandles);
     expect(runtimeOn.toolCatalog).toBeInstanceOf(AIHostToolCatalog);
+    expect(runtimeOn.backgroundRuns).toBeInstanceOf(AIHostBackgroundRuns);
     expect(runtimeOn.capabilities()).toMatchObject({sessionTurns: true, modelTesting: true});   // the host calls the model
     const off = architecture();
     const runtimeOff = await off.services.resolve(AI_INTERFACE_RUNTIME_SERVICE_ID);
     expect(runtimeOff.planExecution).not.toBeInstanceOf(AIHostPlanLifecycle);
+    expect(runtimeOff.backgroundRuns).not.toBeInstanceOf(AIHostBackgroundRuns);
     expect(runtimeOff.capabilities()).toMatchObject({sessionTurns: false, modelTesting: false});
   });
 });
@@ -232,6 +234,21 @@ describe('AI Interface activation', () => {
     expect(() => runtime.resumeSession({conversationId: '', agentProfileRef: 'a', turns: []}, {currentUser})).toThrow();
     expect(() => runtime.resumeSession({conversationId: 'c', agentProfileRef: 'a', turns: [], secret: 1}, {currentUser}))
       .toThrow();
+  });
+
+  it('cancels a host background run through the host and a plan run through the plan lifecycle', async () => {
+    const host = architecture({sessionResponder: async () => ({text: 'x'})});
+    await host.modules.activate(AI_INTERFACE_MODULE_ID);
+    const runtime = await host.services.resolve(AI_INTERFACE_RUNTIME_SERVICE_ID);
+    const currentUser = {id: 'session-owner', permissions: ['ai.use']};
+    runtime.backgroundRuns = {runs: new Map([['bg-1', {runId: 'bg-1'}]]), cancel: jest.fn(async () => true)};
+    runtime.planExecution = {runs: new Map(), cancel: jest.fn(() => false)};
+    await expect(host.commands.execute('ai.run.cancel', {runId: 'bg-1', reason: 'stop'}, {aiInterface: runtime, currentUser}))
+      .resolves.toBe(true);
+    expect(runtime.backgroundRuns.cancel).toHaveBeenCalledWith('bg-1', 'stop', expect.anything());
+    expect(runtime.planExecution.cancel).not.toHaveBeenCalled();
+    await host.commands.execute('ai.run.cancel', {runId: 'plan-1', reason: 'stop'}, {aiInterface: runtime, currentUser});
+    expect(runtime.planExecution.cancel).toHaveBeenCalledWith('plan-1', 'stop', expect.anything());
   });
 
   it('lists, reopens and closes the host conversations from the session history', async () => {
