@@ -147,7 +147,7 @@ export function validateAIDiscoveryContractPackage() {
     modules: [AI_INTERFACE_MODULE_ID, DISCOVERY_INTELLIGENCE_MODULE_ID],
     screens: 65,
     forms: 54,
-    commands: 100,
+    commands: 102,
     permissions: 26,
     assetTypes: 19,
     connectorTypes: connectorIds.length,

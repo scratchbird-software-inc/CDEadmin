@@ -30,8 +30,8 @@
     },
     {
       "path": "AMENDMENTS.md",
-      "bytes": 1765,
-      "sha256": "359150f6f90392475e10ac3bdef8c1d2e120f214906f2d15f941f5c93c3ca58a"
+      "bytes": 2643,
+      "sha256": "cb4847c93f896000c4d49e53f9df25063526216979f47b08a38ff6036ee0d82f"
     },
     {
       "path": "CDEadmin_AI_Discovery_Master_Zero_Grey_Specification.md",
@@ -60,8 +60,8 @@
     },
     {
       "path": "machine/ai-interface.manifest.json",
-      "bytes": 2682,
-      "sha256": "ec05aa2e861ee9007205f5f8a2028d7eceaa994cf173d998b02e7e294d5330de"
+      "bytes": 2738,
+      "sha256": "4085e8f77b2fc983090dd5562de043599d37ff5e21434eea54f17730e9624312"
     },
     {
       "path": "machine/discovery-intelligence.manifest.json",
@@ -340,8 +340,8 @@
     },
     {
       "path": "machine/operations/ai-command-catalog.json",
-      "bytes": 6396,
-      "sha256": "d9dc921bc018837c6bb80bbace65497452a198bb37ef195fc4d6db3b294e500d"
+      "bytes": 6630,
+      "sha256": "f514b58d599eb1b8d69b1d5be614522c83978d0f27a3de848315429a0d108943"
     },
     {
       "path": "machine/operations/ai-connector-types.json",

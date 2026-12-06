@@ -732,6 +732,15 @@ def test_column_rules_are_set_by_an_administrator_and_listed_per_project(api):
     assert removed.get_json()['data']['rules'] == []
 
 
+def test_the_discovery_index_is_refreshed_only_by_an_administrator_and_lists_only_visible_connectors(api):
+    body = {'projectKey': 'proj', 'connectorId': 'c', 'environment': 'dev'}
+    api.state.permissions = ['ai.use']
+    assert api.client.post('/cdeadmin/ai/discovery/refresh', json=body).status_code == 403
+    assert api.client.get('/cdeadmin/ai/discovery?projectKey=proj').get_json()['data']['connectors'] == []
+    api.state.permissions = ['ai.use', 'ai.admin']
+    assert api.client.post('/cdeadmin/ai/discovery/refresh', json={**body, 'connectorId': ''}).status_code == 400
+
+
 def test_a_background_run_asks_the_model_turn_by_turn_in_the_host_under_the_stored_policies(api, monkeypatch):
     import time
     agent = api.stored['agentprofile'][1]

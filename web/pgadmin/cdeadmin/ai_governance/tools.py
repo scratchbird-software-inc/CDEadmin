@@ -43,6 +43,11 @@ _SLICE_INPUT = {'type': OBJECT, 'properties': {'handleId': {'type': 'string'}, '
 _STATISTICS_INPUT = {'type': OBJECT, 'properties': {'handleId': {'type': 'string'},
                                                     'fields': {'type': 'array', 'items': {'type': 'string'}}},
                      'additionalProperties': False, 'required': ['handleId', 'fields']}
+_SEARCH_INPUT = {'type': OBJECT, 'properties': {'text': {'type': 'string'}, 'limit': {'type': 'integer'}},
+                 'additionalProperties': False, 'required': ['text']}
+_DESCRIBE_INPUT = {'type': OBJECT, 'properties': {'connectorId': {'type': 'string'}, 'name': {'type': 'string'},
+                                                  'schema': {'type': 'string'}},
+                   'additionalProperties': False, 'required': ['connectorId', 'name']}
 _ANY_OBJECT = {'type': OBJECT}
 
 #: What a model is told about each command a host route carries. A command with no entry is not offered.
@@ -63,6 +68,11 @@ TOOL_SPECS: dict[str, dict[str, Any]] = {
     'ai.result.statistics': {'description': 'Read the count, minimum, maximum and average of named columns of a result '
                                            'this question made, when the data policy allows it.',
                             'inputSchema': _STATISTICS_INPUT, 'outputSchema': _ANY_OBJECT, 'contextCostHint': 400},
+    'ai.discovery.search': {'description': 'Search the names of tables and columns the connectors you may use have, by words. '
+                                           'Gives names and column names only, never data.',
+                            'inputSchema': _SEARCH_INPUT, 'outputSchema': _ANY_OBJECT, 'contextCostHint': 800},
+    'ai.discovery.describe': {'description': 'List the columns and types of one indexed table of a connector.',
+                              'inputSchema': _DESCRIBE_INPUT, 'outputSchema': _ANY_OBJECT, 'contextCostHint': 800},
 }
 _TYPES = {'string': str, 'object': dict, 'array': list, 'boolean': bool, 'integer': int}
 
@@ -139,7 +149,8 @@ class ToolCatalog:
 
     def invoke(self, command_id: str, arguments: Any, *, user_id, user_permissions, tool_policy: dict[str, Any],
                context_for: Callable[[str], dict[str, Any]],
-               read_result: Callable[[str, dict[str, Any]], dict[str, Any]] | None = None) -> dict[str, Any]:
+               read_result: Callable[[str, dict[str, Any]], dict[str, Any]] | None = None,
+               discover: Callable[[str, dict[str, Any]], dict[str, Any]] | None = None) -> dict[str, Any]:
         """Carry out one tool call. It must be a tool this person is offered now; its arguments must fit its schema; and the
         service that carries it out takes its own authorization decision."""
         if self._allowed(command_id, user_permissions, tool_policy, self._emergency.snapshot()) is None:
@@ -149,6 +160,10 @@ class ToolCatalog:
             raise GovernanceError('AI tool arguments must be an object.')
         no_raw_secrets(arguments, 'AI tool arguments')
         validate_arguments(spec['inputSchema'], arguments)
+        if command_id in ('ai.discovery.search', 'ai.discovery.describe'):
+            if discover is None:
+                raise GovernanceError('AI tool %s can be used only inside a question.' % command_id)
+            return discover(command_id, arguments)
         if command_id in ('ai.result.slice', 'ai.result.statistics'):
             if read_result is None:
                 raise GovernanceError('AI tool %s can be used only inside a question.' % command_id)

@@ -94,7 +94,7 @@ describe('AI Interface and Discovery normative contract package', () => {
       modules: ['cdeadmin.ai_interface', 'cdeadmin.discovery_intelligence'],
       screens: 65,
       forms: 54,
-      commands: 100,
+      commands: 102,
       permissions: 26,
       assetTypes: 19,
       connectorTypes: 7,

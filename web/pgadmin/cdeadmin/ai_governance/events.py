@@ -40,7 +40,8 @@ GENESIS = 'sha256:' + '0' * 64
 ENVELOPE = 'aes256gcm.v1'
 KINDS = ('approval.issued', 'approval.invalidated', 'approval.epoch_advanced', 'authorization.decision',
          'plan.validated', 'plan.status', 'plan.run', 'plan.step', 'ai.emergency', 'credential.resolved', 'model.call',
-         'conversation.turn', 'conversation.closed', 'ai.result.read', 'run.background', 'column.rule')
+         'conversation.turn', 'conversation.closed', 'ai.result.read', 'run.background', 'column.rule',
+         'discovery.index')
 
 _EVENT_TABLE = """
 CREATE TABLE ai_event (

@@ -78,7 +78,9 @@
     "ai.column_rule.set",
     "ai.column_rule.remove",
     "ai.result.slice",
-    "ai.result.statistics"
+    "ai.result.statistics",
+    "ai.discovery.search",
+    "ai.discovery.describe"
   ],
   "permissions": [
     "ai.use",

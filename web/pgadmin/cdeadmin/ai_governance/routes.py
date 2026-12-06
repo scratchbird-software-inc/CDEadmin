@@ -27,9 +27,10 @@ from .results import ResultHandles
 from .tools import ToolCatalog
 from . import tool_loop
 from .step_validator import DatabaseStepValidator
-from .common import GovernanceError
+from .common import GovernanceError, platform_value
 from .conversations import Conversations
 from .column_rules import ColumnRules
+from . import discovery
 from .row_egress import RowEgress
 from .background import BackgroundRuns
 from .turns import Turns
@@ -49,6 +50,7 @@ APPROVALS_KEY = 'cdeadmin_ai_approvals'
 PLANS_KEY = 'cdeadmin_ai_plans'
 EMERGENCY_KEY = 'cdeadmin_ai_emergency'
 COLUMN_RULES_KEY = 'cdeadmin_ai_column_rules'
+DISCOVERY_KEY = 'cdeadmin_ai_discovery'
 REGISTRY_KEY = 'cdeadmin_ai_runs'
 LEDGER_KEY = 'cdeadmin_ai_ledger'
 VAULT_KEY = 'cdeadmin_ai_vault'
@@ -171,6 +173,21 @@ def column_rules_for(app) -> ColumnRules:
     if COLUMN_RULES_KEY not in app.extensions:
         app.extensions[COLUMN_RULES_KEY] = ColumnRules(events_for(app))
     return app.extensions[COLUMN_RULES_KEY]
+
+
+def discovery_for(app) -> discovery.DiscoveryIndex:
+    """The host's index of table and column names a model may search (kept as events in the sealed log)."""
+    if DISCOVERY_KEY not in app.extensions:
+        app.extensions[DISCOVERY_KEY] = discovery.DiscoveryIndex(events_for(app))
+    return app.extensions[DISCOVERY_KEY]
+
+
+def connector_visible_to(app, user_id, connector_id) -> bool:
+    """Whether the person gave the AI the connection of this connector (an unknown connector is not visible)."""
+    try:
+        return access_for(app).allowed(user_id, connectors_for(app).get(str(connector_id))['profile'].get('connectionProfileRef'))
+    except Exception:  # noqa: BLE001 - not known or not readable is not visible
+        return False
 
 
 def handles_for(app) -> ResultHandles:
@@ -957,11 +974,18 @@ def init_app(app) -> None:
                          model=model, data_policy=data_policy, judged=judged,
                          data_egress=small_authorities()['dataEgress'], column_rules=column_rules_for(app))
 
+        def discover(command_id, arguments):
+            seen = lambda connector: connector_visible_to(app, actor.id, connector)   # noqa: E731
+            if command_id == 'ai.discovery.search':
+                return discovery_for(app).search(project, arguments['text'], visible=seen, limit=arguments.get('limit', 20))
+            return discovery_for(app).describe(project, arguments['connectorId'], arguments['name'], visible=seen,
+                                               schema=arguments.get('schema'))
+
         def invoke(command_id, arguments):
             value = tool_catalog_for(app).invoke(
                 command_id, arguments, user_id=actor.id, user_permissions=user_permissions,
                 tool_policy=loaded['toolPolicy'], context_for=lambda connector_id: query_context(body, connector_id, actor),
-                read_result=row_egress.read)
+                read_result=row_egress.read, discover=discover)
             row_egress.note(value)
             handle = value.get('resultHandle')
             if isinstance(handle, dict):                   # a model is shown a result's shape, never its rows
@@ -1122,6 +1146,33 @@ def init_app(app) -> None:
             return column_rules_for(app).change(body.get('projectKey'), current_user.id, action=body.get('action'),
                                                 connector_id=body.get('connectorId'), column=body.get('column'),
                                                 sensitive=body.get('sensitive', True))
+        return answer(work)
+
+    @api.route('/cdeadmin/ai/discovery', methods=['GET'])
+    @pga_login_required
+    def discovery_status():
+        project = request.args.get('projectKey') or ''
+        return answer(lambda: {'projectKey': project, 'connectors': [
+            item for item in discovery_for(app).status(project)
+            if connector_visible_to(app, current_user.id, item['connectorId'])]})
+
+    @api.route('/cdeadmin/ai/discovery/refresh', methods=['POST'])
+    @pga_login_required
+    def discovery_refresh():
+        body = body_of()
+        if body is None:
+            return jsonify(success=0, errormsg='A JSON object is required.'), 400
+
+        def work():
+            if ADMIN_PERMISSION not in _permissions(app, current_user):
+                raise ApprovalFailure('AUTHORIZATION_DENIED', 'The current user lacks %s.' % ADMIN_PERMISSION)
+            connector = platform_value(body.get('connectorId'), 'AI discovery connector', 256)
+            profile = connectors_for(app).get(connector)['profile']
+            return discovery.refresh(
+                discovery_for(app), queries=queries_for(app), handles=handles_for(app), project=body.get('projectKey'),
+                user_id=current_user.id, connector_id=connector, dialect_id=profile.get('dialectId'),
+                environment=platform_value(body.get('environment'), 'AI discovery environment', 256),
+                context=query_context(body, connector))
         return answer(work)
 
     @api.route('/cdeadmin/ai/emergency', methods=['GET'])

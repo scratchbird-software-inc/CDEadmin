@@ -300,6 +300,18 @@
       "risk": "R1",
       "task": true,
       "authority": "AIHost"
+    },
+    {
+      "id": "ai.discovery.search",
+      "risk": "R1",
+      "task": true,
+      "authority": "AIHost"
+    },
+    {
+      "id": "ai.discovery.describe",
+      "risk": "R1",
+      "task": true,
+      "authority": "AIHost"
     }
   ]
 }

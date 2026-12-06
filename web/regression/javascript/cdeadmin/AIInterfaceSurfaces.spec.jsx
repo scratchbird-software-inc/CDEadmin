@@ -84,7 +84,7 @@ afterEach(cleanup);
 describe('AI Interface contract catalogue', () => {
   test('loads exactly 24 gap-free forms and 27 gap-free screens', () => {
     expect(AI_INTERFACE_SURFACE_SUMMARY).toMatchObject({forms: 24, screens: 27,
-      commands: 50});
+      commands: 52});
     expect(AI_INTERFACE_SURFACE_SUMMARY.components).toEqual([
       'AssetPicker', 'Banner', 'Checkbox', 'CodeEditor', 'ComboBox',
       'ConnectionSelector', 'DataGrid', 'DateField', 'EnvironmentIndicator',
