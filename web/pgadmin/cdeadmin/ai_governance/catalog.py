@@ -53,6 +53,7 @@ PERMISSIONS = {
     'ai.retention_policy.update': 'ai.admin',
     'ai.query.compile': 'ai.delegate_read', 'ai.query.explain': 'ai.delegate_read',
     'ai.query.execute_read': 'ai.delegate_read', 'ai.query.execute_mutation': 'ai.delegate_write',
+    'ai.result.slice': 'ai.delegate_read', 'ai.result.statistics': 'ai.delegate_read',
     'ai.cdeadmin.command.propose': 'ai.delegate_draft', 'ai.cdeadmin.command.execute': 'ai.delegate_write',
     'ai.mcp.tools.refresh': 'ai.manage_connectors', 'ai.mcp.tool.invoke': 'ai.delegate_read',
     'ai.audit.export': 'ai.export_audit', 'ai.run.cancel': 'ai.use',
@@ -70,6 +71,9 @@ ENFORCED_BY: dict[str, str] = {
     'ai.query.explain': 'queries/compile',
     'ai.query.execute_read': 'plans/run (host executor)',
     'ai.query.execute_mutation': 'plans/run (host executor)',
+    # read inside a question by the host's tool loop, after the row-egress rule (row_egress.py)
+    'ai.result.slice': 'ask (host tool loop)',
+    'ai.result.statistics': 'ask (host tool loop)',
 }
 
 
@@ -129,6 +133,14 @@ class Catalog:
         return {**entry, 'route': self._enforced[command_id]}, ''
 
 
+#: Commands only the host's tool loop carries. They are not in the specification package (which is pinned byte for byte and
+#: registers exactly its own commands in the page), so they are added here until the specification is amended: reading
+#: rows or statistics of a result the same question made, under the data policy (row_egress.py). A task, like the queries.
+HOST_ONLY_COMMANDS = (
+    {'id': 'ai.result.slice', 'risk': 'R1', 'task': True},
+    {'id': 'ai.result.statistics', 'risk': 'R1', 'task': True},
+)
+
 _DEFAULT = None
 
 
@@ -138,5 +150,5 @@ def default_catalog() -> Catalog:
         document = json.loads(_SPEC.read_text(encoding='utf-8'))
         if document.get('schema') != 'cdeadmin-ai-command-catalog@1':
             raise GovernanceError('The AI command catalog has an unexpected schema.')
-        _DEFAULT = Catalog(document['commands'])
+        _DEFAULT = Catalog([*document['commands'], *HOST_ONLY_COMMANDS])
     return _DEFAULT

@@ -29,6 +29,7 @@ from . import tool_loop
 from .step_validator import DatabaseStepValidator
 from .common import GovernanceError
 from .conversations import Conversations
+from .row_egress import RowEgress
 from .turns import Turns
 from .events import EventStore, StoredDecisionLog
 from .plan_contract import validate_plan
@@ -918,10 +919,17 @@ def init_app(app) -> None:
                                             permissions=permissions, model_profile=model, user_id=current_user.id,
                                             holder=body.get('holder'), history=history, **extra)
 
+            # what this question may read of the rows of its own results (row_egress.py), decided from the data policy
+            row_egress = RowEgress(handles=handles_for(app), events=events_for(app), user_id=current_user.id, project=project,
+                             model=model, data_policy=data_policy, judged=judged,
+                             data_egress=small_authorities()['dataEgress'])
+
             def invoke(command_id, arguments):
                 value = tool_catalog_for(app).invoke(
                     command_id, arguments, user_id=current_user.id, user_permissions=user_permissions,
-                    tool_policy=loaded['toolPolicy'], context_for=lambda connector_id: query_context(body, connector_id))
+                    tool_policy=loaded['toolPolicy'], context_for=lambda connector_id: query_context(body, connector_id),
+                    read_result=row_egress.read)
+                row_egress.note(value)
                 handle = value.get('resultHandle')
                 if isinstance(handle, dict):                   # a model is shown a result's shape, never its rows
                     value = {**{k: v for k, v in value.items() if k != 'resultHandle'}, 'resultHandle': {

@@ -37,6 +37,12 @@ _COMPILE_INPUT = {'type': OBJECT, 'properties': _REQUEST_PROPERTIES, 'additional
 _EXECUTE_INPUT = {'type': OBJECT, 'properties': {'queryId': {'type': 'string'},
                                                  'approvalIds': {'type': 'array', 'items': {'type': 'string'}}},
                   'additionalProperties': False, 'required': ['queryId']}
+_SLICE_INPUT = {'type': OBJECT, 'properties': {'handleId': {'type': 'string'}, 'offset': {'type': 'integer'},
+                                               'limit': {'type': 'integer'}},
+                'additionalProperties': False, 'required': ['handleId']}
+_STATISTICS_INPUT = {'type': OBJECT, 'properties': {'handleId': {'type': 'string'},
+                                                    'fields': {'type': 'array', 'items': {'type': 'string'}}},
+                     'additionalProperties': False, 'required': ['handleId', 'fields']}
 _ANY_OBJECT = {'type': OBJECT}
 
 #: What a model is told about each command a host route carries. A command with no entry is not offered.
@@ -51,8 +57,14 @@ TOOL_SPECS: dict[str, dict[str, Any]] = {
     'ai.query.execute_mutation': {'description': 'Run a compiled query that changes data; needs a current approval and '
                                                  'a reviewed plan.',
                                   'inputSchema': _EXECUTE_INPUT, 'outputSchema': _ANY_OBJECT, 'contextCostHint': 200},
+    'ai.result.slice': {'description': 'Read some rows of a result this question made, when the data policy allows rows '
+                                       'to be shown. Refused otherwise, with the reason.',
+                        'inputSchema': _SLICE_INPUT, 'outputSchema': _ANY_OBJECT, 'contextCostHint': 1500},
+    'ai.result.statistics': {'description': 'Read the count, minimum, maximum and average of named columns of a result '
+                                           'this question made, when the data policy allows it.',
+                            'inputSchema': _STATISTICS_INPUT, 'outputSchema': _ANY_OBJECT, 'contextCostHint': 400},
 }
-_TYPES = {'string': str, 'object': dict, 'array': list, 'boolean': bool}
+_TYPES = {'string': str, 'object': dict, 'array': list, 'boolean': bool, 'integer': int}
 
 
 def tool_name(command_id: str) -> str:
@@ -126,7 +138,8 @@ class ToolCatalog:
         return sorted(found, key=lambda item: item['toolName'])
 
     def invoke(self, command_id: str, arguments: Any, *, user_id, user_permissions, tool_policy: dict[str, Any],
-               context_for: Callable[[str], dict[str, Any]]) -> dict[str, Any]:
+               context_for: Callable[[str], dict[str, Any]],
+               read_result: Callable[[str, dict[str, Any]], dict[str, Any]] | None = None) -> dict[str, Any]:
         """Carry out one tool call. It must be a tool this person is offered now; its arguments must fit its schema; and the
         service that carries it out takes its own authorization decision."""
         if self._allowed(command_id, user_permissions, tool_policy, self._emergency.snapshot()) is None:
@@ -136,6 +149,10 @@ class ToolCatalog:
             raise GovernanceError('AI tool arguments must be an object.')
         no_raw_secrets(arguments, 'AI tool arguments')
         validate_arguments(spec['inputSchema'], arguments)
+        if command_id in ('ai.result.slice', 'ai.result.statistics'):
+            if read_result is None:
+                raise GovernanceError('AI tool %s can be used only inside a question.' % command_id)
+            return read_result(command_id, arguments)
         if command_id in ('ai.query.compile', 'ai.query.explain'):
             request = {**arguments, 'requestExplain': command_id == 'ai.query.explain'}
             return self._queries.compile(request, context_for(arguments['connectorId']))

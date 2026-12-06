@@ -95,9 +95,10 @@ def authority(authorities=None, **kwargs):
 # -- the catalog ----------------------------------------------------------------------------------
 def test_the_specification_catalog_loads_and_only_commands_a_host_route_enforces_are_eligible():
     catalog = default_catalog()
-    assert len(catalog.ids()) == 46
+    assert len(catalog.ids()) == 48      # the specification's 46 and the host's two result commands
     assert catalog.eligible_ids() == ['ai.query.compile', 'ai.query.execute_mutation', 'ai.query.execute_read',
-                                      'ai.query.explain']      # what a host route enforces
+                                      'ai.query.explain', 'ai.result.slice',
+                                      'ai.result.statistics']      # what a host route enforces
     command, why = catalog.resolve('ai.query.execute_read')
     assert command['route'].startswith('plans/run') and command['risk'] == 'R1'
     command, why = catalog.resolve('ai.session.ask')
@@ -467,7 +468,7 @@ def test_the_default_authorization_of_the_process_is_one_shared_object(api):
     first = authorization_for(api.app)
     assert authorization_for(api.app) is first
     assert first.catalog.eligible_ids() == ['ai.query.compile', 'ai.query.execute_mutation', 'ai.query.execute_read',
-                                            'ai.query.explain']
+                                            'ai.query.explain', 'ai.result.slice', 'ai.result.statistics']
 
 
 # -- the permissions the host asks of the signed-in user ---------------------------------------------------------------------------
@@ -575,7 +576,8 @@ def test_the_tool_routes_offer_what_the_host_carries_and_carry_out_a_compile_cal
     assert [t['commandId'] for t in first] == ['ai.query.execute_read']                        # what the stored policy names
     api.service.stored['toolpolicy'][1].update(moduleIds=['cdeadmin.ai_interface'])
     tools = api.client.post('/cdeadmin/ai/tools', json=scope).get_json()['data']['tools']
-    assert [t['commandId'] for t in tools] == ['ai.query.compile', 'ai.query.execute_read', 'ai.query.explain']
+    assert [t['commandId'] for t in tools] == ['ai.query.compile', 'ai.query.execute_read', 'ai.query.explain',
+                                                    'ai.result.slice', 'ai.result.statistics']
     assert 'ai.query.execute_mutation' not in [t['commandId'] for t in tools]               # no write delegation
     request = {'connectorId': 'connector-main', 'dialectId': 'sqlite-sql', 'source': 'select 1', 'environment': 'dev',
                'queryId': 'tq1', 'requestedResourceRefs': ['resource:orders']}

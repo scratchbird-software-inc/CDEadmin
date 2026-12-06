@@ -666,6 +666,56 @@ def test_the_ask_route_runs_the_tools_the_host_offers_and_shows_the_model_what_c
     assert plain.status_code == 200 and plain.get_json()['data']['toolCallsMade'] == []
 
 
+def test_the_model_reads_rows_of_its_own_result_only_as_the_data_policy_allows(api):
+    api.stored['assistant'] = ('cdeadmin.ai.v1', content(sessionPolicy={
+        **content()['sessionPolicy'], 'allowedReadToolIds': ['ai.query.execute_read', 'ai.result.slice']}))
+    handles = api.routes.handles_for(api.app)
+    made = handles.create(result_type='tabular', value={'columns': [{'name': 'a', 'type': ''}], 'rows': [[1], [2], [3]],
+                                                       'truncated': False},
+                          schema_summary={'rowCount': 3}, classification='INTERNAL',
+                          permitted_operations=['slice', 'statistics', 'summary'], resource_refs=['r'], owner_id=1,
+                          connector_id='c', authorization_ref='d')
+    elsewhere = handles.create(result_type='tabular', value={'columns': [{'name': 'a', 'type': ''}], 'rows': [[9]],
+                                                            'truncated': False},
+                               schema_summary={'rowCount': 1}, classification='INTERNAL',
+                               permitted_operations=['slice', 'summary'], resource_refs=['r'], owner_id=1,
+                               connector_id='c', authorization_ref='d')
+
+    class Catalog:
+        def publish(self, **kwargs):
+            return [{'commandId': name, 'description': name, 'inputSchema': {'type': 'object'}, 'approvalRule': 'auto'}
+                    for name in ('ai.query.execute_read', 'ai.result.slice')]
+
+        def invoke(self, command_id, arguments, **kwargs):
+            if command_id == 'ai.result.slice':
+                return kwargs['read_result'](command_id, arguments)
+            return {'resultHandle': {'handleId': made['handleId'], 'resultType': 'tabular', 'rowCount': 3,
+                                     'classification': 'INTERNAL'}}
+    api.app.extensions[api.routes.TOOLCATALOG_KEY] = Catalog()
+
+    def calls(*slices):
+        return output(nativeDetails={'toolCalls': [{'id': 'r', 'commandId': 'ai.query.execute_read', 'arguments': {}},
+                                                   *[{'id': 's%d' % n, 'commandId': 'ai.result.slice', 'arguments': a}
+                                                     for n, a in enumerate(slices)]]})
+    def ask_once():
+        transport = Scripted(reply_body(calls({'handleId': made['handleId'], 'limit': 2},
+                                              {'handleId': elsewhere['handleId']})), reply_body(output(text='Done.')))
+        api.world.gateway._transport = transport
+        assert api.client.post('/cdeadmin/ai/ask', json={**ASK, 'conversation': True}).status_code == 200
+        return json.dumps(json.loads(transport.calls[-1]['body']))
+    # the stored data policy hides rows (sensitive columns excluded): the read is refused with the reason
+    refused = ask_once()
+    assert 'sensitive-column handling (excluded)' in refused and 'ai-result-slice' not in refused
+    # with rows allowed, this question's own result is read (and only up to the row limit); another result is refused
+    policy = api.stored['datapolicy'][1]
+    policy.update(sensitiveColumnHandling='allowed', maxSampleRows=5, maxClassification='CONFIDENTIAL')
+    allowed = ask_once()
+    assert 'not made by this question' in allowed and 'cdeadmin.ai-result-slice.v1' in allowed
+    sealed = api.app.extensions[api.routes.EVENTS_KEY].by_subject('proj', 'ai.result.read')
+    assert [e['payload']['decision'] for e in sealed] == ['refused', 'refused', 'allowed', 'refused']
+    assert sealed[2]['payload']['rows'] == 2
+
+
 def test_conversations_can_be_listed_and_closed_and_a_closed_one_is_not_continued(api):
     import flask_security
     project = ASK['projectKey']

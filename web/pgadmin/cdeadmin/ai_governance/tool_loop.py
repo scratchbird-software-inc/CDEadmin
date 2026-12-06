@@ -19,7 +19,7 @@ from typing import Any, Callable
 from .common import GovernanceError
 
 #: Commands the loop may run for a model. Reading and preparing only; a mutation is a plan step with an approval.
-LOOP_COMMANDS = ('ai.query.compile', 'ai.query.explain', 'ai.query.execute_read')
+LOOP_COMMANDS = ('ai.query.compile', 'ai.query.explain', 'ai.query.execute_read', 'ai.result.slice', 'ai.result.statistics')
 MAX_ROUNDS = 3
 MAX_CALLS = 8
 MAX_OBSERVATION_CHARS = 8000
