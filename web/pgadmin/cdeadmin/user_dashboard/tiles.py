@@ -87,9 +87,9 @@ _STATUS_VIEWS: dict[str, Callable[[Any], Any]] = {
 }
 
 
-def _tile(tile_id, locked, seconds, source, *, scope='local', attention=False, action=None):
+def _tile(tile_id, locked, seconds, source, *, scope='local', attention=False, action=None, permission=None):
     return validate_tile({
-        'id': tile_id, 'scope': scope, 'source': source, 'locked': locked, 'permission': None,
+        'id': tile_id, 'scope': scope, 'source': source, 'locked': locked, 'permission': permission,
         'cost': {'open_seconds': seconds}, 'attention': attention, 'action': action,
     })
 
@@ -106,7 +106,12 @@ CATALOG: tuple[Mapping[str, Any], ...] = (
                                    'library to follow', action='open_recent'),
     _tile('on_call', 'hidden', 60, 'Project Manager (not built)'),
     _tile('incidents', 'hidden', 60, 'Project Manager (not built)'),
-    _tile('change_in_flight', 'hidden', 60, 'open comparison and diagram plans (to follow)'),
+    # A tile's permission is the existing view permission of the module it reads (docs/USER_DASHBOARD.md decision 10). Only this one
+    # names a permission the product enforces today (Schema Comparison, ``tools_schema_diff``). The tiles of Analytics runs, the
+    # monitoring collectors, Health Reporter and Project Manager name none: those modules have no view permission in code yet
+    # (docs/PERMISSION_REGISTER.md lists the proposed keys), and a tile that read a module the user may not open would be
+    # hidden by its permission as soon as one is named here.
+    _tile('change_in_flight', 'hidden', 60, 'open comparison and diagram plans (to follow)', permission='tools_schema_diff'),
     _tile('quick_starts', 'hidden', 600, 'shell commands', action='quick_start'),
     _tile('organisation', 'status', 300, 'master (none registered)', scope='master'),
 )

@@ -319,8 +319,8 @@ Caveats: greps match string literals; URLs assembled from variables can be misse
 | # | Item | Why it is contained |
 | --- | --- | --- |
 | 5 | **Partly done (6 December 2026):** activity journal producers (PM-D12): the native workspace's statement requests, reviewed operations and cached datasource refreshes now write (`workspace/activity_hooks.py`); a statement's real outcome and duration, ETL and CDC runs, report sends, attachment events, purge and retention are still open | the journal is built; the hooks are best effort and write only the user's own entries |
-| 6 | Locale catalogues: user dashboard strings (English only) and the new Analytics delivery strings (AN-DLV-08 to 12, AN-DASH-10) | mechanical, 15 locales, no decisions |
-| 7 | Dashboard per-tile permissions (none declared today) | the tile contract exists |
+| 6 | **Deferred by the owner (tokens):** locale catalogues. 305 strings (the dashboard's 61 and the delivery, embed, publication, AI draft and kiosk dialogs') were extracted and are waiting for translation into the 14 non-English locales; the whole Analytics module (about 910 strings) is also untranslated beyond those | mechanical, 14 locales, no decisions |
+| 7 | **Done (6 December 2026):** dashboard per-tile permissions: the mechanism works end to end and `change_in_flight` names `tools_schema_diff`; the other tiles name none until their modules have a view permission (`PERMISSION_REGISTER.md`) | the tile contract existed |
 | 8 | Screens for routes with no caller: result allowances (`/cdeadmin/api/results/*`), dashboard-server publication (`/cdeadmin/api/bi-server/*`) | routes and services built; screens missing |
 | 9 | Test-data surface (DM-OPS-03, DD-TD-01/02) in Data Developer | back end for five engines |
 | 10 | MariaDB grant and revoke operations (DM-SEC-02) | descriptor work; a MariaDB test server is available |

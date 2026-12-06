@@ -288,7 +288,8 @@ def test_the_announced_set_forgets_what_left_the_feed_once_it_grows_large():
 def api(tmp_path, monkeypatch):
     import flask_security
     from flask import Flask
-    who = types.SimpleNamespace(id=7, username='dalton', last_login_at=None, current_login_at=None)
+    who = types.SimpleNamespace(id=7, username='dalton', last_login_at=None, current_login_at=None,
+                                has_permission=lambda name: True)         # an Administrator holds every permission
     monkeypatch.setattr(flask_security, 'current_user', who, raising=False)
     fake = types.ModuleType('pgadmin.user_login_check')
     fake.pga_login_required = lambda function: function
@@ -336,7 +337,8 @@ def test_the_layout_routes_return_the_layout_with_the_catalog_of_tiles(api):
     got = api.client.get('/cdeadmin/user_dashboard/layout').get_json()['data']
     assert got['layout'] == layout.default_layout() and [c['id'] for c in got['catalog']] == list(tiles.TILE_IDS)
     assert {c['id']: c['locked'] for c in got['catalog']} == tiles.DEFAULT_LOCKED
-    assert all(c['permission'] is None and c['permitted'] is True for c in got['catalog'])
+    assert all(c['permitted'] is True for c in got['catalog'])
+    assert {c['id']: c['permission'] for c in got['catalog'] if c['permission']} == {'change_in_flight': 'tools_schema_diff'}
     saved = api.client.put('/cdeadmin/user_dashboard/layout', json={'hidden': ['machines']}).get_json()['data']
     assert saved['layout']['hidden'] == ['machines'] and saved['catalog'] == got['catalog']
     reset = api.client.delete('/cdeadmin/user_dashboard/layout').get_json()['data']
@@ -365,3 +367,30 @@ def test_the_local_time_follows_the_browsers_offset_from_utc():
     assert abs((_local_now(0) - now).total_seconds()) < 5
     assert abs((_local_now(300) - (now - timedelta(minutes=300))).total_seconds()) < 5
     assert isinstance(_local_now(None), datetime)
+
+
+def test_a_tile_whose_permission_the_user_lacks_is_absent_and_listed_as_hidden_with_the_permission_needed(api):
+    held = {'tools_schema_diff'}
+    api.who.has_permission = lambda name: name in held
+    shown = api.client.get('/cdeadmin/user_dashboard/summary').get_json()['data']
+    assert 'change_in_flight' in ids(shown)
+    held.clear()                                                  # the permission is taken away
+    gone = api.client.get('/cdeadmin/user_dashboard/summary').get_json()['data']
+    assert 'change_in_flight' not in ids(gone) and ids(gone) == [t for t in tiles.TILE_IDS if t != 'change_in_flight']
+    catalog = {c['id']: c for c in api.client.get('/cdeadmin/user_dashboard/layout').get_json()['data']['catalog']}
+    assert catalog['change_in_flight'] == {'id': 'change_in_flight', 'locked': 'hidden', 'permission': 'tools_schema_diff',
+                                           'permitted': False}
+    assert catalog['connections']['permitted'] is True             # a tile that needs no permission is always permitted
+    held.add('tools_schema_diff')                                  # and it returns when the permission does
+    assert 'change_in_flight' in ids(api.client.get('/cdeadmin/user_dashboard/summary').get_json()['data'])
+
+
+def test_a_permission_that_cannot_be_decided_is_not_held():
+    from pgadmin.cdeadmin.user_dashboard.routes import held_tile_permissions
+
+    def broken(_name):
+        raise RuntimeError('role store unavailable')
+    assert held_tile_permissions(types.SimpleNamespace(has_permission=broken)) == frozenset()
+    assert held_tile_permissions(types.SimpleNamespace()) == frozenset()
+    assert held_tile_permissions(types.SimpleNamespace(has_permission=lambda n: True)) == frozenset({'tools_schema_diff'})
+

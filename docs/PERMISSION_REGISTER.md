@@ -62,7 +62,8 @@
 | `cube.endpoint.administer` | Proposed | Turn on and configure the query endpoint (OE-15) | Administrator | CB-END |
 | `attachment.attach`, `attachment.remove` | Proposed, separable | Attach to, or remove from, an item | Follows the item's permission | AT-11 |
 | `attachment.sensitive.view` | Proposed | See sensitive attachments | Owner; Administrator | AT-10 |
-| `ud.tile.<tile>` | Not defined | See a dashboard tile (a tile the user may not see is absent) | Each tile names its own | UD tile contract |
+| `ud.tile.<tile>` | Not defined as keys; the mechanism is built | See a dashboard tile (a tile the user may not see is absent) | Each tile names its own | UD tile contract |
+| `tools_schema_diff` (tile `change_in_flight`) | Existing (code) | See the Change in flight tile (it reads Schema Comparison) | Administrator | `user_dashboard/tiles.py` |
 | `ud.master.register` | Proposed | Register this Robin with a master | Administrator | UD section 7 |
 | `outward.enable.<id>` | Proposed | Switch on an outward effect from the register | Administrator | `docs/OUTWARD_EFFECT_REGISTER.md` |
 
@@ -71,7 +72,7 @@
 1. **Control permissions for Health Reporter** (acknowledge, downtime, forced check, global switches) are not specified; only *define commands* is named (HR-D9).
 2. **No permission to approve a report template**; only `report.signoff` for reports exists.
 3. **Who may accept a cube** is "flexible" in the specification; a key and a default are needed.
-4. **Dashboard tiles have no named permissions** (UD gap): the tile contract has a `permission` field but no values.
+4. **Dashboard tiles name few permissions** (UD gap): the mechanism is built (6 December 2026) and `change_in_flight` names the existing `tools_schema_diff`; the other tiles read modules that have no view permission in code yet, so they name none until the keys of this register are approved.
 5. **Two systems today:** Analytics has object levels and `bi.*` keys; the project library has project roles; the engine side checks per-action provider permissions. The work order calls for one permission review; the Analytics decision AD-3 already says one model for Analytics.
 6. **Single-user release:** every key is held by the one user; the register defaults describe shared use and the master, which is later (PM-D6).
 7. **Outward switches need a key** so that a user without it cannot turn one on (`outward.enable.<id>`, proposed); today they are said to need an administrator.

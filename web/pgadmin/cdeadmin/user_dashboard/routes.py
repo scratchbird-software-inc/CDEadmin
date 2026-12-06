@@ -111,11 +111,30 @@ def _local_now(tz_offset):
     return (datetime.now(timezone.utc) - timedelta(minutes=tz_offset)).replace(tzinfo=None)
 
 
-def _layout_answer(layout):
+def held_tile_permissions(user) -> frozenset:
+    """The tile permissions this user holds. The product decides by the user's roles (``user.has_permission``; an Administrator holds
+    all); a permission that cannot be decided is not held."""
+    from .tiles import CATALOG
+    check = getattr(user, 'has_permission', None)
+    held = set()
+    for tile in CATALOG:
+        name = tile['permission']
+        if not name or not callable(check):
+            continue
+        try:
+            if check(name):
+                held.add(name)
+        except Exception:  # noqa: BLE001
+            continue
+    return frozenset(held)
+
+
+def _layout_answer(layout, held=frozenset()):
     from .tiles import CATALOG
     # ``permitted`` is the host's answer; a tile the user may not see is listed as "hidden: permission needed" (decision 12).
     return {'layout': layout, 'catalog': [
-        {'id': tile['id'], 'locked': tile['locked'], 'permission': tile['permission'], 'permitted': not tile['permission']}
+        {'id': tile['id'], 'locked': tile['locked'], 'permission': tile['permission'],
+         'permitted': not tile['permission'] or tile['permission'] in held}
         for tile in CATALOG]}
 
 
@@ -189,7 +208,7 @@ def init_app(app) -> None:
         answer = build_view(
             summary, mode=mode, layout=get_layout(_shell_store(app), user_id), user_id=user_id,
             last_good=state['last_good'], announced=state['announced'], now=_local_now(tz_offset),
-            notify=request.args.get('notify') in ('1', 'true'))
+            notify=request.args.get('notify') in ('1', 'true'), permissions=held_tile_permissions(current_user))
         # Seeing the feed marks it seen (not acknowledged, and nothing is removed): only when the user is looking at it,
         # that is the open mode with the Needs attention tile in their dashboard.
         if mode == 'open' and any(tile['id'] == 'attention' and tile['state'] in ('ok', 'stale') for tile in answer['tiles']):
@@ -229,7 +248,7 @@ def init_app(app) -> None:
     @pga_login_required
     def get_layout_route():
         from .layout import get_layout
-        return jsonify(success=1, data=_layout_answer(get_layout(_shell_store(app), current_user.id)))
+        return jsonify(success=1, data=_layout_answer(get_layout(_shell_store(app), current_user.id), held_tile_permissions(current_user)))
 
     @api.route('/cdeadmin/user_dashboard/layout', methods=['PUT'])
     @pga_login_required
@@ -240,13 +259,13 @@ def init_app(app) -> None:
             layout = put_layout(_shell_store(app), current_user.id, request.get_json(silent=True))
         except LayoutError as error:
             return jsonify(success=0, errormsg=str(error)), 400
-        return jsonify(success=1, data=_layout_answer(layout))
+        return jsonify(success=1, data=_layout_answer(layout, held_tile_permissions(current_user)))
 
     @api.route('/cdeadmin/user_dashboard/layout', methods=['DELETE'])
     @pga_login_required
     def reset_layout_route():
         from .layout import reset_layout
-        return jsonify(success=1, data=_layout_answer(reset_layout(_shell_store(app), current_user.id)))
+        return jsonify(success=1, data=_layout_answer(reset_layout(_shell_store(app), current_user.id), held_tile_permissions(current_user)))
 
     @api.route('/cdeadmin/user_dashboard/attention', methods=['GET'])
     @pga_login_required
