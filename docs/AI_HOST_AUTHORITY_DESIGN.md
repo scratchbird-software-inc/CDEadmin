@@ -304,6 +304,8 @@ Host unit tests for every rule above (stale revision, approver not the user, app
 * **Not covered.** Statistics read top-level columns only, so nested paths are not summarised. A document stored as JSON text inside a string column is a string to the host and is not parsed; the column itself can be ruled sensitive. The nested names of a result are not listed in its schema, so an unlisted nested field is not treated as sensitive (an unlisted top-level key still is).
 * **Tests:** `test_ai_governance_row_egress.py` (19): name at any depth and through lists, path and branch rules, tokenized values, a clear connector. Host only; no specification change.
 
+**MCP client: deferred (owner decision, 6 December 2026).** A host MCP client was designed (`docs/AI_HOST_MCP_CLIENT_DESIGN.md`) and **not built**. Robin's AI reaches data through the connectors it is given and the engines' own drivers (ScratchBird's vector index and types through SBsql, other engines' vector and NoSQL plugins through their drivers), so MCP would duplicate that path with weaker governance. It remains a possible add-on for an engine with no driver yet or a service that is not data related. `scratchbird_mcp`, `mcp_generic` and `external_service` connectors stay `unconfigured` and `ai.mcp.tool.invoke` stays refused with a clear message. This closes the last open item of step 5 that is not waiting on DDN.
+
 **Step 4 (model call, connectors, execution, the remaining authorities)** is designed in `docs/AI_HOST_MODEL_AND_CONNECTORS_DESIGN.md`; its open questions were answered on 4 December 2026 (section 4 of that note) and code can start at 4a.
 
 ## 6. What this design does not do
