@@ -89,7 +89,7 @@ export class AIHostPlanLifecycle {
   _follow(record, runId) {
     const step = async () => {
       let state;
-      try { state = await this.host.run(runId); } catch(error) { this.runs.delete(runId); return; }
+      try { state = await this.host.run(runId); } catch { this.runs.delete(runId); return; }
       this.runs.set(runId, {runId, taskId: runId, planId: record.plan.planId,
         state: state.finished ? 'finished' : 'running', steps: state.steps, finished: state.finished});
       if(state.finished) {

@@ -159,7 +159,7 @@ function permissionDefinitions() {
     description}));
 }
 
-function createRuntime({resolved, commands, options}) {
+function createRuntime({resolved, options}) {
   const audit = new AIAuditService();
   const host = options.hostAuthority ? (options.hostClient ?? new AIHostClient(options.api)) : null;
   // With the host in charge, the emergency state is the host's and the page's service only mirrors it.
@@ -186,11 +186,12 @@ function createRuntime({resolved, commands, options}) {
       diagnostics: [{message: 'No governed background model authority is configured.'}]})),
     emergency, audit});
   const runtime = new AIInterfaceRuntimeService({assets, connectors: host ?
-    new AIHostConnectorService({host}) : hostRequired('A connector', {list: () => [], adapters: {list: () => []}, noteProject: () => undefined}), plans, planExecution, queries, audit, emergency, backgroundRuns,
-    tasks: resolved[PLATFORM_SERVICE_IDS.TASKS], toolCatalog,
-    modelTester: options.modelTester ?? (host ? hostModelTester(host) : null),
-    sessionResponder: options.sessionResponder ?? (host ? hostSessionResponder(host) : null),
-    discoveryResponder: options.discoveryResponder ?? null, conversations: host, columnRules: host});
+    new AIHostConnectorService({host}) : hostRequired('A connector', {list: () => [], adapters: {list: () => []},
+      noteProject: () => undefined}), plans, planExecution, queries, audit, emergency, backgroundRuns,
+  tasks: resolved[PLATFORM_SERVICE_IDS.TASKS], toolCatalog,
+  modelTester: options.modelTester ?? (host ? hostModelTester(host) : null),
+  sessionResponder: options.sessionResponder ?? (host ? hostSessionResponder(host) : null),
+  discoveryResponder: options.discoveryResponder ?? null, conversations: host, columnRules: host});
   runtime.resultHandles = resultHandles;
   runtime.migration = new AICompatibilityMigrationService({assets, audit});
   runtime.precursor = Object.freeze({moduleId: AI_PRECURSOR_MODULE_ID,
@@ -299,7 +300,7 @@ export function registerAIInterfaceModule({modules, services, api,
     id: AI_INTERFACE_RUNTIME_SERVICE_ID, version: '1.0.0', dependencies: [
       PLATFORM_SERVICE_IDS.TASKS,
       PROJECT_ASSET_SERVICE_ID], factory: ({services: resolved}) => createRuntime({
-      resolved, commands: modules.commands, options: {...options, api: options.api ?? api}})}));
+      resolved, options: {...options, api: options.api ?? api}})}));
   const removeModule = modules.register(aiInterfaceModuleDefinition(services));
   return () => { removeModule(); removers.reverse().forEach((remove) => remove()); };
 }

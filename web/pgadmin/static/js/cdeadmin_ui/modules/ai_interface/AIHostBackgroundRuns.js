@@ -41,7 +41,7 @@ export class AIHostBackgroundRuns {
   _follow(runId) {
     const step = async () => {
       let shown;
-      try { shown = await this.host.backgroundRun(runId); } catch(error) { return; }
+      try { shown = await this.host.backgroundRun(runId); } catch { return; }
       this.runs.set(runId, immutable({...this.runs.get(runId), ...shown}));
       if(shown.state !== 'running') return;
       const timer = this.setTimer(() => { this.timers.delete(timer); step(); }, this.poll);

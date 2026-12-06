@@ -15,7 +15,7 @@ import {SurfaceRegistry} from 'sources/cdeadmin_ui/platform/SurfaceRegistry';
 import {ToolFactoryRegistry} from 'sources/cdeadmin_ui/workspace/ToolRegistry';
 import {noRawSecrets} from 'sources/cdeadmin_ui/platform/serviceUtils';
 import {
-  AI_COMMAND_CATALOG, AI_CONNECTOR_TYPES, AI_INTERFACE_MANIFEST,
+  AI_COMMAND_CATALOG, AI_INTERFACE_MANIFEST,
   AI_INTERFACE_MODULE_ID, AI_PERMISSION_CATALOG,
 } from 'sources/cdeadmin_ui/specifications/ai_discovery_zero_grey';
 import {

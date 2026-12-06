@@ -15,7 +15,7 @@
 import {platformValue} from '../../platform/serviceUtils';
 
 function newTurnId() {
-  const random = globalThis.crypto?.randomUUID?.();
+  const random = window.crypto?.randomUUID?.();
   return random || `turn-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 12)}`;
 }
 

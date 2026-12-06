@@ -101,10 +101,10 @@ describe('AIHostPlanLifecycle', () => {
     const started = await lifecycle.execute('plan-main', {continueWhileLocked: true});
     expect(started).toMatchObject({runId: 'run-1', state: 'running', planId: 'plan-main'});
     expect(host.calls.find((call) => call[0] === 'runPlan')[2]).toEqual({continueWhileLocked: true});
-    await new Promise((resolve) => setImmediate(resolve));
+    await new Promise((resolve) => setTimeout(resolve, 0));
     expect(lifecycle.runs.get('run-1').state).toBe('running');
     expect(lifecycle.get('plan-main').taskRef).toBe('run-1');
-    timers.shift()(); await new Promise((resolve) => setImmediate(resolve));
+    timers.shift()(); await new Promise((resolve) => setTimeout(resolve, 0));
     expect(lifecycle.runs.has('run-1')).toBe(false);                                  // finished runs leave the monitor
     expect(host.calls.filter((call) => call[0] === 'planStatus').length).toBe(2);       // refreshed from the host
   });
@@ -114,7 +114,7 @@ describe('AIHostPlanLifecycle', () => {
       cancelRun: async () => ({cancelled: false})});
     await lifecycle.create(plan(), {projectId: 'p'});
     await lifecycle.execute('plan-main');
-    await new Promise((resolve) => setImmediate(resolve));
+    await new Promise((resolve) => setTimeout(resolve, 0));
     expect(lifecycle.runs.has('run-1')).toBe(false);
     expect(await lifecycle.cancel('run-1')).toBe(false);
     lifecycle.dispose();

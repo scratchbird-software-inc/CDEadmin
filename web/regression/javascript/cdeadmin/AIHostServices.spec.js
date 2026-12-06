@@ -10,7 +10,7 @@ import {
 const view = (id, connectorClass='database_provider', state='unconfigured') => ({
   profile: {connectorId: id, name: id, connectorClass}, revision: 1, state, descriptor: null,
   identity: null, capabilities: null, health: null, diagnostics: [], preparedCount: 0});
-const flush = () => new Promise((resolve) => setImmediate(resolve));
+const flush = () => new Promise((resolve) => setTimeout(resolve, 0));
 
 describe('AIHostClient requests', () => {
   it('builds the query, result, connector and emergency requests', async () => {
