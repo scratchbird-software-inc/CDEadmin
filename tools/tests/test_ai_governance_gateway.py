@@ -716,6 +716,22 @@ def test_the_model_reads_rows_of_its_own_result_only_as_the_data_policy_allows(a
     assert sealed[2]['payload']['rows'] == 2
 
 
+def test_column_rules_are_set_by_an_administrator_and_listed_per_project(api):
+    rule = {'projectKey': 'proj', 'action': 'set', 'connectorId': 'c', 'column': 'ssn', 'sensitive': True}
+    api.state.permissions = ['ai.use']
+    assert api.client.post('/cdeadmin/ai/column-rules', json=rule).status_code == 403
+    api.state.permissions = ['ai.use', 'ai.admin']
+    made = api.client.post('/cdeadmin/ai/column-rules', json=rule)
+    assert made.status_code == 200 and made.get_json()['data']['rules'] == [
+        {'connectorId': 'c', 'column': 'ssn', 'sensitive': True}]
+    assert api.client.post('/cdeadmin/ai/column-rules', json={**rule, 'sensitive': 'yes'}).status_code == 400
+    listed = api.client.get('/cdeadmin/ai/column-rules?projectKey=proj').get_json()['data']['rules']
+    assert listed == [{'connectorId': 'c', 'column': 'ssn', 'sensitive': True}]
+    assert api.client.get('/cdeadmin/ai/column-rules?projectKey=elsewhere').get_json()['data']['rules'] == []
+    removed = api.client.post('/cdeadmin/ai/column-rules', json={**rule, 'action': 'remove'})
+    assert removed.get_json()['data']['rules'] == []
+
+
 def test_a_background_run_asks_the_model_turn_by_turn_in_the_host_under_the_stored_policies(api, monkeypatch):
     import time
     agent = api.stored['agentprofile'][1]

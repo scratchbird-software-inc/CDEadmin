@@ -21,6 +21,7 @@ if 'pgadmin' not in sys.modules:
     sys.modules['pgadmin'] = package
 
 from pgadmin.cdeadmin.ai_governance.authorities import data_egress  # noqa: E402
+from pgadmin.cdeadmin.ai_governance.column_rules import ColumnRules  # noqa: E402
 from pgadmin.cdeadmin.ai_governance.common import GovernanceError  # noqa: E402
 from pgadmin.cdeadmin.ai_governance.results import ResultHandles  # noqa: E402
 from pgadmin.cdeadmin.ai_governance.row_egress import RowEgress  # noqa: E402
@@ -127,3 +128,83 @@ def test_the_tool_specifications_take_integer_bounds_and_named_fields():
                         ('ai.result.slice', {'handleId': 'h', 'extra': 1})):
         with pytest.raises(GovernanceError):
             validate_arguments(TOOL_SPECS[schema]['inputSchema'], bad)
+
+
+class RuleEvents(Events):
+    """An event log that also answers by subject, as the real one does."""
+
+    def append(self, kind, user_id, **detail):
+        super().append(kind, user_id, **detail)
+        return {}
+
+    def by_subject(self, subject, kind=None):
+        return [{'payload': d['payload'], 'ref_id': d['ref_id']} for k, _u, d in self.rows
+                if k == kind and d.get('subject_id') == subject]
+
+
+def ruled(handling, *rules, schema=('a', 'b'), rows=3):
+    handles, events = ResultHandles(), RuleEvents()
+    book = ColumnRules(events)
+    for connector, column, sensitive in rules:
+        book.change('proj', 1, action='set', connector_id=connector, column=column, sensitive=sensitive)
+    egress = RowEgress(handles=handles, events=events, user_id=7, project='proj', model=MODEL,
+                       data_policy={**POLICY, 'sensitiveColumnHandling': handling}, judged={}, data_egress=data_egress,
+                       column_rules=book)
+    handle = make_handle(handles, rows=rows, schema_summary={'columns': [{'name': n} for n in schema], 'rowCount': rows})
+    egress.note({'resultHandle': handle})
+    return egress, events, handle['handleId']
+
+
+def test_with_no_rule_for_the_connector_the_host_cannot_tell_and_still_refuses():
+    for handling in ('excluded', 'masked', 'tokenized'):
+        egress, _e, handle = ruled(handling, ('other', 'b', True))
+        refused(egress, 'ai.result.slice', {'handleId': handle}, 'sensitive-column handling')
+
+
+def test_excluded_drops_masked_replaces_and_tokenized_keys_the_sensitive_columns():
+    egress, _e, handle = ruled('excluded', ('c', 'B', True))
+    cut = egress.read('ai.result.slice', {'handleId': handle})
+    assert all(set(row) == {'a'} for row in cut['values']) and cut['sensitiveColumns'] == ['b']
+    egress, _e, handle = ruled('masked', ('*', 'b', True))
+    cut = egress.read('ai.result.slice', {'handleId': handle})
+    assert [row['b'] for row in cut['values']] == ['[masked]'] * 3 and [row['a'] for row in cut['values']] == [0, 1, 2]
+    egress, _e, handle = ruled('tokenized', ('c', 'b', True))
+    first = egress.read('ai.result.slice', {'handleId': handle})
+    again = egress.read('ai.result.slice', {'handleId': handle, 'limit': 1})
+    assert first['values'][0]['b'].startswith('tok_') and first['values'][0]['b'] == again['values'][0]['b']
+    assert len({row['b'] for row in first['values']}) == 3 and '2.5' not in str(first)
+    other, _e, other_handle = ruled('tokenized', ('c', 'b', True))      # another question has another key
+    assert other.read('ai.result.slice', {'handleId': other_handle})['values'][0]['b'] != first['values'][0]['b']
+
+
+def test_a_wildcard_clear_rule_declares_the_connector_clear_and_patterns_match_names():
+    egress, _e, handle = ruled('masked', ('c', '*', False))
+    cut = egress.read('ai.result.slice', {'handleId': handle})
+    assert cut['values'][1]['b'] == 2.5 and 'sensitiveColumns' not in cut
+    egress, _e, handle = ruled('masked', ('c', 'x*', False), ('c', '?', True))
+    assert all(row['a'] == '[masked]' for row in egress.read('ai.result.slice', {'handleId': handle})['values'])
+
+
+def test_a_column_the_schema_does_not_list_is_treated_as_sensitive():
+    egress, _e, handle = ruled('masked', ('c', 'zzz', True), schema=('a',))
+    cut = egress.read('ai.result.slice', {'handleId': handle})
+    assert cut['values'][0]['a'] == 0 and cut['values'][0]['b'] == '[masked]'
+
+
+def test_statistics_of_a_sensitive_column_are_refused_and_others_are_allowed():
+    egress, _e, handle = ruled('masked', ('c', 'b', True))
+    refused(egress, 'ai.result.statistics', {'handleId': handle, 'fields': ['a', 'b']}, 'sensitive column')
+    assert egress.read('ai.result.statistics', {'handleId': handle, 'fields': ['a']})['statistics']['a']['maximum'] == 2
+
+
+def test_rules_are_a_fold_of_events_and_a_removed_rule_is_gone():
+    events = RuleEvents()
+    book = ColumnRules(events)
+    book.change('proj', 1, action='set', connector_id='c', column='Ssn')
+    book.change('proj', 1, action='set', connector_id='c', column='ssn', sensitive=False)   # same rule, replaced
+    assert book.rules('proj') == [{'connectorId': 'c', 'column': 'ssn', 'sensitive': False}]
+    book.change('proj', 1, action='remove', connector_id='c', column='SSN')
+    assert book.rules('proj') == [] and book.classify('proj', 'c', ['ssn']) is None and book.rules('other') == []
+    for bad in ({'action': 'x'}, {'action': 'set', 'sensitive': 'yes'}, {'action': 'set', 'column': ''}):
+        with pytest.raises(GovernanceError):
+            book.change('proj', 1, **{'connector_id': 'c', 'column': 'a', **bad})

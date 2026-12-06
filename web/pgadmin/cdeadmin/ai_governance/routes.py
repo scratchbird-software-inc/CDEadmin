@@ -29,6 +29,7 @@ from . import tool_loop
 from .step_validator import DatabaseStepValidator
 from .common import GovernanceError
 from .conversations import Conversations
+from .column_rules import ColumnRules
 from .row_egress import RowEgress
 from .background import BackgroundRuns
 from .turns import Turns
@@ -47,6 +48,7 @@ EVENTS_KEY = 'cdeadmin_ai_events'
 APPROVALS_KEY = 'cdeadmin_ai_approvals'
 PLANS_KEY = 'cdeadmin_ai_plans'
 EMERGENCY_KEY = 'cdeadmin_ai_emergency'
+COLUMN_RULES_KEY = 'cdeadmin_ai_column_rules'
 REGISTRY_KEY = 'cdeadmin_ai_runs'
 LEDGER_KEY = 'cdeadmin_ai_ledger'
 VAULT_KEY = 'cdeadmin_ai_vault'
@@ -162,6 +164,13 @@ def results_for(app) -> RunResults:
     if RESULTS_KEY not in app.extensions:
         app.extensions[RESULTS_KEY] = RunResults()
     return app.extensions[RESULTS_KEY]
+
+
+def column_rules_for(app) -> ColumnRules:
+    """The administrator's column sensitivity rules (kept as events in the sealed log)."""
+    if COLUMN_RULES_KEY not in app.extensions:
+        app.extensions[COLUMN_RULES_KEY] = ColumnRules(events_for(app))
+    return app.extensions[COLUMN_RULES_KEY]
 
 
 def handles_for(app) -> ResultHandles:
@@ -946,7 +955,7 @@ def init_app(app) -> None:
         # what this question may read of the rows of its own results (row_egress.py), decided from the data policy
         row_egress = RowEgress(handles=handles_for(app), events=events_for(app), user_id=actor.id, project=project,
                          model=model, data_policy=data_policy, judged=judged,
-                         data_egress=small_authorities()['dataEgress'])
+                         data_egress=small_authorities()['dataEgress'], column_rules=column_rules_for(app))
 
         def invoke(command_id, arguments):
             value = tool_catalog_for(app).invoke(
@@ -1093,6 +1102,27 @@ def init_app(app) -> None:
     def conversation_turns(conversation_id):
         return answer(lambda: {'conversationId': conversation_id,
                                'turns': conversations_for(app).turns(conversation_id, current_user.id)})
+
+    @api.route('/cdeadmin/ai/column-rules', methods=['GET'])
+    @pga_login_required
+    def column_rule_list():
+        project = request.args.get('projectKey') or ''
+        return answer(lambda: {'projectKey': project, 'rules': column_rules_for(app).rules(project)})
+
+    @api.route('/cdeadmin/ai/column-rules', methods=['POST'])
+    @pga_login_required
+    def column_rule_change():
+        body = body_of()
+        if body is None:
+            return jsonify(success=0, errormsg='A JSON object is required.'), 400
+
+        def work():
+            if ADMIN_PERMISSION not in _permissions(app, current_user):
+                raise ApprovalFailure('AUTHORIZATION_DENIED', 'The current user lacks %s.' % ADMIN_PERMISSION)
+            return column_rules_for(app).change(body.get('projectKey'), current_user.id, action=body.get('action'),
+                                                connector_id=body.get('connectorId'), column=body.get('column'),
+                                                sensitive=body.get('sensitive', True))
+        return answer(work)
 
     @api.route('/cdeadmin/ai/emergency', methods=['GET'])
     @pga_login_required

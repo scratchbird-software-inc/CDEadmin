@@ -9,9 +9,12 @@
 #   * the data-egress rule that admitted its shape must admit its classification again, and the classification may not be
 #     above the data policy's ceiling;
 #   * a remote model reads samples only when the data policy allows remote samples;
-#   * the policy's sensitive-column handling sets how much is shown. The host does not know which columns are sensitive,
-#     so only ``allowed`` shows rows, ``aggregated_only`` shows statistics, and ``excluded``, ``masked`` and
-#     ``tokenized`` show neither;
+#   * the policy's sensitive-column handling sets how much is shown. ``allowed`` shows rows and statistics and
+#     ``aggregated_only`` statistics. For ``excluded``, ``masked`` and ``tokenized`` the host needs the administrator's
+#     column rules (column_rules.py) for the result's connector: without any it cannot tell which columns are sensitive
+#     and shows nothing. With them, ``excluded`` drops the sensitive columns from a slice, ``masked`` replaces their values
+#     with a fixed placeholder and ``tokenized`` with a token (the same value is the same token within the question, a
+#     keyed hash whose key is made for the question and never leaves it). Statistics of a sensitive column are refused;
 #   * rows and characters read over the whole turn are capped by the policy's sample-row and text limits.
 #
 # Every read, and every refusal, is recorded in the sealed event log.
@@ -20,7 +23,10 @@
 
 from __future__ import annotations
 
+import hashlib
+import hmac
 import json
+import os
 from typing import Any, Callable
 
 from .authorization import CLASSIFICATIONS
@@ -29,15 +35,18 @@ from .common import GovernanceError
 RESULT_COMMANDS = ('ai.result.slice', 'ai.result.statistics')
 #: What each sensitive-column setting lets a model read.
 SHOWN = {'allowed': ('ai.result.slice', 'ai.result.statistics'), 'aggregated_only': ('ai.result.statistics',)}
+BY_RULE = ('excluded', 'masked', 'tokenized')
+MASK = '[masked]'
 
 
 class RowEgress:
     """One question's reads of its own results. Created by the turn; it holds what the turn has already shown."""
 
     def __init__(self, *, handles, events, user_id, project: str, model, data_policy, judged,
-                 data_egress: Callable[..., dict[str, Any]]):
+                 data_egress: Callable[..., dict[str, Any]], column_rules=None):
         self._handles, self._events, self._user = handles, events, user_id
         self._project, self._model, self._policy, self._judged, self._egress = project, model, data_policy, judged, data_egress
+        self._rules, self._key, self._known = column_rules, os.urandom(16), set()
         self._made: set[str] = set()
         self.rows = 0
         self.characters = 0
@@ -55,6 +64,48 @@ class RowEgress:
     def _refuse(self, handle_id, operation, reason: str):
         self._record(handle_id, operation, 'refused', reason=reason)
         raise GovernanceError('The AI result cannot be read: %s' % reason)
+
+    def _sensitive(self, handle_id: str, handling: str):
+        """The sensitive columns of a result under a handling that needs the administrator's rules, or None when the
+        handling is not one of those or no rule applies to the result's connector."""
+        if handling not in BY_RULE or self._rules is None:
+            return None
+        descriptor = self._handles.descriptor(handle_id, self._user)
+        columns = (descriptor.get('schemaSummary') or {}).get('columns')
+        if not isinstance(columns, list) or not columns:
+            return None
+        names = [c.get('name') if isinstance(c, dict) else c for c in columns]
+        found = self._rules.classify(self._project, descriptor['connectorId'], [n for n in names if n is not None])
+        if found is None:
+            return None
+        self._known = {str(n) for n in names if n is not None}
+        return set(found['sensitive'])
+
+    def _token(self, value: Any) -> str:
+        text = json.dumps(value, ensure_ascii=False, default=str, sort_keys=True)
+        return 'tok_' + hmac.new(self._key, text.encode('utf-8'), hashlib.sha256).hexdigest()[:12]
+
+    def _shown(self, value: dict[str, Any], sensitive: set[str], handling: str) -> dict[str, Any]:
+        """A slice with the sensitive columns dropped, masked or tokenized. Records that are not plain column maps cannot
+        be treated column by column and are withheld whole when there is anything to hide."""
+        if not sensitive and not self._known:
+            return value
+        # a key the result's own schema does not list cannot be classified, so it is treated as sensitive
+        sensitive = set(sensitive) | {k for r in value['values'] if isinstance(r, dict) for k in r if str(k) not in self._known}
+        if not sensitive:
+            return value
+        rows = []
+        for record in value['values']:
+            if not isinstance(record, dict):
+                rows.append(MASK if handling != 'excluded' else None)
+                continue
+            if handling == 'excluded':
+                rows.append({k: v for k, v in record.items() if k not in sensitive})
+            elif handling == 'masked':
+                rows.append({k: (MASK if k in sensitive and v is not None else v) for k, v in record.items()})
+            else:
+                rows.append({k: (self._token(v) if k in sensitive and v is not None else v) for k, v in record.items()})
+        return {**value, 'values': [r for r in rows if r is not None], 'handling': handling, 'sensitiveColumns': sorted(sensitive)}
 
     def read(self, command_id: str, arguments: dict[str, Any]) -> dict[str, Any]:
         handle_id = str(arguments['handleId'])
@@ -74,9 +125,16 @@ class RowEgress:
             self._refuse(handle_id, command_id, seen['reason'])
         if self._model['runtimeClass'] == 'remote' and not self._policy['allowRemoteSamples']:
             self._refuse(handle_id, command_id, 'the data policy does not allow samples to a remote model.')
-        if command_id not in SHOWN.get(self._policy['sensitiveColumnHandling'], ()):
-            self._refuse(handle_id, command_id, 'the data policy\'s sensitive-column handling (%s) does not allow it.'
-                         % self._policy['sensitiveColumnHandling'])
+        handling = self._policy['sensitiveColumnHandling']
+        sensitive: set[str] = set()
+        if command_id not in SHOWN.get(handling, ()):
+            sensitive = self._sensitive(handle_id, handling)
+            if sensitive is None:
+                self._refuse(handle_id, command_id, 'the data policy\'s sensitive-column handling (%s) does not allow it.'
+                             % handling)
+            if command_id == 'ai.result.statistics' and sensitive & set(map(str, arguments['fields'])):
+                self._refuse(handle_id, command_id, 'a sensitive column cannot be summarised under the data policy\'s handling (%s).'
+                             % handling)
         if command_id == 'ai.result.statistics':
             value = self._handles.statistics(handle_id, self._user, arguments['fields'])
             rows = 0
@@ -85,12 +143,13 @@ class RowEgress:
             limit = min(int(arguments.get('limit', 20)), room)
             if limit < 1:
                 self._refuse(handle_id, command_id, 'the data policy\'s sample row limit for this question is used.')
-            value = self._handles.slice(handle_id, self._user, offset=int(arguments.get('offset', 0)), limit=limit)
+            value = self._shown(self._handles.slice(handle_id, self._user, offset=int(arguments.get('offset', 0)), limit=limit),
+                                sensitive, handling)
             while value['values'] and len(json.dumps(value['values'], ensure_ascii=False, default=str)) > (
                     int(self._policy['maxTextCharacters']) - self.characters):
                 limit = len(value['values']) // 2          # fewer rows until the text limit holds
-                value = self._handles.slice(handle_id, self._user, offset=value['offset'], limit=limit) if limit else (
-                    {**value, 'values': []})
+                value = self._shown(self._handles.slice(handle_id, self._user, offset=value['offset'], limit=limit),
+                                    sensitive, handling) if limit else {**value, 'values': []}
             if not value['values']:
                 self._refuse(handle_id, command_id, 'the data policy\'s text limit for this question is used.')
             rows = len(value['values'])
