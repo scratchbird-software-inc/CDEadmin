@@ -20,7 +20,7 @@ import {TextField, SecretField} from '../../primitives/Field';
 import {Select} from '../../primitives/Choice';
 import {maskedCopyError} from './maskedCopyClient';
 
-export const SUPPORTED = /postgres|sqlite|duckdb/i;
+export const SUPPORTED = /postgres|sqlite|duckdb|mysql|mariadb|firebird/i;
 const RULES = [['', 'Copied as it is (unmasked)'], ['keep', 'Keep (explicitly)'], ['null', 'Null'], ['fixed', 'Fixed value'],
   ['hash', 'Hash'], ['partial', 'Partial'], ['fake', 'Fake value from a list'], ['shuffle', 'Shuffle within a batch']];
 const INTEGER = /^(smallint|tinyint|mediumint|bigint|hugeint|int2|int4|int8|integer|int|serial)\b/i;
@@ -133,7 +133,7 @@ export default function MaskedCopyWorkspace({client, connections = []}) {
       <Stack sx={{gap: 1.5}}>
         <p style={{margin: 0}}>
           Copy tables to another connected database with each column masked by a rule you choose. This is not anonymisation: columns left
-          without a rule are copied as they are, and the report says which. PostgreSQL provider endpoints, SQLite and DuckDB are supported.
+          without a rule are copied as they are, and the report says which. PostgreSQL provider endpoints, SQLite, DuckDB, MySQL, MariaDB and Firebird are supported.
         </p>
         <Box sx={{display: 'flex', gap: 1, alignItems: 'flex-end', flexWrap: 'wrap'}}>
           <Select label="Source" value={sourceId} options={options} onChange={(value) => { setSourceId(value); setTables([]); setChosen({}); }} />

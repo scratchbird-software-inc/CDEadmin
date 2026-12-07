@@ -9,7 +9,7 @@ import MaskedCopyWorkspace from 'sources/cdeadmin_ui/modules/data_developer/Mask
 const CONNECTIONS = [
   {id: 'c1', serverId: 11, databaseTargetId: 'db-a', engine: 'SQLite', label: 'Shop / a'},
   {id: 'c2', serverId: 12, databaseTargetId: 'db-b', engine: 'DuckDB', label: 'Copy / b'},
-  {id: 'c3', serverId: 13, databaseTargetId: '', engine: 'MariaDB', label: 'Legacy / x'},
+  {id: 'c3', serverId: 13, databaseTargetId: '', engine: 'Redis', label: 'Legacy / x'},
 ];
 const TABLES = [{table: 'customers', columns: [
   {name: 'id', type: 'INTEGER', nullable: false}, {name: 'email', type: 'TEXT', nullable: true}, {name: 'city', type: 'TEXT', nullable: true}]}];
@@ -49,7 +49,7 @@ describe('MaskedCopyWorkspace', () => {
     render(<Workspace client={client} connections={CONNECTIONS} />);
     fireEvent.mouseDown(screen.getByRole('combobox', {name: 'Source'}));
     const popup = screen.getAllByRole('listbox').find((el) => !el.getAttribute('aria-label'));
-    expect(within(popup).queryByRole('option', {name: /MariaDB/})).toBeNull();
+    expect(within(popup).queryByRole('option', {name: /Redis/})).toBeNull();
     fireEvent.click(within(popup).getByRole('option', {name: 'SQLite - Shop / a'}));
     fireEvent.click(screen.getByRole('button', {name: 'Load tables'}));
     await waitFor(() => expect(client.tables).toHaveBeenCalledWith({sid: 11, database_target_id: 'db-a', schema: null}));
@@ -125,7 +125,7 @@ describe('MaskedCopyWorkspace', () => {
 });
 
 describe('DataDeveloperSurface', () => {
-  it('opens on Home and offers the Masked copy tab', async () => {
+  it('opens on Home and offers the Test data and Masked copy tabs', async () => {
     // eslint-disable-next-line global-require
     const DataDeveloperSurface = require('sources/cdeadmin_ui/modules/data_developer/DataDeveloperSurface').default;
     const Surface = withTheme(DataDeveloperSurface);
@@ -134,5 +134,31 @@ describe('DataDeveloperSurface', () => {
     fireEvent.click(screen.getByRole('tab', {name: 'Masked copy'}));
     expect(screen.getByRole('tab', {name: 'Masked copy'})).toHaveAttribute('aria-selected', 'true');
     expect(await screen.findByText(/This is not anonymisation/)).toBeInTheDocument();
+  });
+});
+
+
+describe('TestDataLauncher', () => {
+  // eslint-disable-next-line global-require
+  const Launcher = withTheme(require('sources/cdeadmin_ui/modules/data_developer/TestDataLauncher').default);
+
+  it('opens the dialog the engine\'s descriptor names for the chosen connected database', async () => {
+    const openTool = jest.fn();
+    const client = {testDataTool: jest.fn().mockResolvedValue({engine: 'sqlite', tab: 'sqlite-test-data', label: 'Test data'})};
+    render(<Launcher client={client} connections={[{id: 'c1', serverId: 11, engine: 'SQLite', label: 'Shop / a', openTool},
+      {id: 'c2', serverId: 12, engine: 'DuckDB', label: 'Old', openTool: undefined}]} />);
+    expect(screen.getByRole('button', {name: 'Generate test data for Old'})).toBeDisabled();           // registered without a way to open it
+    fireEvent.click(screen.getByRole('button', {name: 'Generate test data for Shop / a'}));
+    await waitFor(() => expect(openTool).toHaveBeenCalledWith('sqlite-test-data'));
+    expect(client.testDataTool).toHaveBeenCalledWith(11);
+  });
+
+  it('says so when the engine has no test-data tool, and when nothing is connected', async () => {
+    const client = {testDataTool: jest.fn().mockRejectedValue({response: {data: {errormsg: 'This engine has no test-data tool.'}}})};
+    const {rerender} = render(<Launcher client={client} connections={[{id: 'c1', serverId: 11, engine: 'Redis', label: 'r', openTool: jest.fn()}]} />);
+    fireEvent.click(screen.getByRole('button', {name: 'Generate test data for r'}));
+    expect(await screen.findByRole('alert')).toHaveTextContent('no test-data tool');
+    rerender(<Launcher client={client} connections={[]} />);
+    expect(screen.getByText(/No database is connected/)).toBeInTheDocument();
   });
 });

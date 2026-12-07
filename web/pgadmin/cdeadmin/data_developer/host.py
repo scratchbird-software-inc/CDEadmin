@@ -14,8 +14,9 @@ a registered server becomes a connection: a *resolver* the caller gives turns ``
 ``(provider, route, engine, schema)`` after the permission checks, and the connection itself is opened the way the reviewed native
 data import opens one (``native_data_import.connection``), one attachment per side, so the same file or session rules apply.
 
-Engines: PostgreSQL provider endpoints, SQLite and DuckDB. A MariaDB, MySQL or Firebird server, and a PostgreSQL registration that is
-still served by the inherited tree, are refused with that reason; they have no adapter here yet.
+Engines: PostgreSQL provider endpoints, SQLite, DuckDB, MySQL, MariaDB and Firebird. A PostgreSQL registration that is still served by
+the inherited tree is refused with that reason. MySQL and MariaDB tables must be InnoDB: a copy into a table that cannot roll back would
+break the all-or-nothing rule, so it is refused (``allow_nontransactional`` is not offered).
 
 Rules the service keeps beyond the copier's:
 
@@ -37,7 +38,7 @@ from .copier import CopyEndpoint, CopyError, copy_tables
 from .masking import MaskingError, MaskingPlan
 from .suggestions import accepted_plan_rules, fit_to_type, suggest_rules
 
-ENGINES = ('postgresql', 'sqlite', 'duckdb')
+ENGINES = ('postgresql', 'sqlite', 'duckdb', 'mysql', 'mariadb', 'firebird')
 DEFAULT_MAX_ROWS = 100_000
 MAX_ROWS = 5_000_000
 SAMPLE_ROWS = 200
@@ -61,6 +62,11 @@ def _endpoint(native: Any, engine: str, schema: str | None, *, writing: bool) ->
     with statements because the PostgreSQL and DuckDB attachments are not in the driver's own transaction mode."""
     if engine == 'postgresql':
         return CopyEndpoint(native, paramstyle='format', quote='"', schema=schema, commit_sql='COMMIT', rollback_sql='ROLLBACK')
+    if engine in ('mysql', 'mariadb'):
+        # The driver's own transaction: autocommit off, ended by commit() and rollback(). The MySQL driver binds with %s, MariaDB's with ?.
+        return CopyEndpoint(native, paramstyle='format' if engine == 'mysql' else 'qmark', quote='`')
+    if engine == 'firebird':
+        return CopyEndpoint(native, paramstyle='qmark', quote='"')
     return CopyEndpoint(native, paramstyle='qmark', quote='"', schema=None if schema in (None, '', 'main') else schema,
                         commit_sql='COMMIT', rollback_sql='ROLLBACK', direct=engine == 'duckdb')
 
@@ -69,11 +75,73 @@ def _endpoint(native: Any, engine: str, schema: str | None, *, writing: bool) ->
 def open_side(provider: Any, route: Mapping[str, Any], engine: str, schema: str | None, *, writing: bool):
     from ..workspace.native_data_import import connection
     if engine not in ENGINES:
-        raise MaskedCopyRefused('A masked copy is not available for this engine yet (PostgreSQL provider endpoints, SQLite and DuckDB).')
+        raise MaskedCopyRefused('A masked copy is not available for this engine yet.')
     if engine == 'postgresql' and not schema:
         raise MaskedCopyRefused('Choose the PostgreSQL schema.')
+    if engine in ('mysql', 'mariadb', 'firebird'):
+        native = provider.client._connect({'route': dict(route)})
+        try:
+            if engine in ('mysql', 'mariadb'):
+                try:
+                    native.autocommit = False
+                except Exception:  # noqa: BLE001 - the driver's default is already off
+                    pass
+                if not writing:                                   # one consistent view of the source across every table
+                    cursor = native.cursor()
+                    try:
+                        cursor.execute('START TRANSACTION WITH CONSISTENT SNAPSHOT')
+                    finally:
+                        cursor.close()
+            yield _endpoint(native, engine, schema, writing=writing)
+        finally:
+            provider.client._forget_and_close(native)
+        return
     with connection(provider, route, engine, writing=writing) as native:
         yield _endpoint(native, engine, schema, writing=writing)
+
+
+def _text(value: Any) -> str:
+    return value.decode('utf-8', 'replace') if isinstance(value, (bytes, bytearray)) else str(value)
+
+
+def _grouped(rows) -> list[dict[str, Any]]:
+    out: dict[str, list[dict[str, Any]]] = {}
+    for table, column, kind, nullable in rows:
+        out.setdefault(_text(table).strip(), []).append({'name': _text(column).strip(), 'type': _text(kind).strip(),
+                                                         'nullable': _text(nullable).strip().upper() == 'YES'})
+    return [{'table': name, 'columns': columns} for name, columns in out.items()]
+
+
+# Firebird keeps types as codes: the name is rebuilt from the field type, its sub type, its scale and its character length.
+_FIREBIRD_COLUMNS = '''
+SELECT TRIM(rf.RDB$RELATION_NAME), TRIM(rf.RDB$FIELD_NAME),
+       CASE f.RDB$FIELD_TYPE WHEN 7 THEN 'SMALLINT' WHEN 8 THEN 'INTEGER' WHEN 16 THEN 'BIGINT' WHEN 26 THEN 'INT128' WHEN 10 THEN 'FLOAT'
+            WHEN 27 THEN 'DOUBLE PRECISION' WHEN 12 THEN 'DATE' WHEN 13 THEN 'TIME' WHEN 35 THEN 'TIMESTAMP' WHEN 14 THEN 'CHAR'
+            WHEN 37 THEN 'VARCHAR' WHEN 261 THEN 'BLOB' WHEN 23 THEN 'BOOLEAN' ELSE 'OTHER' END
+       || CASE WHEN f.RDB$FIELD_TYPE IN (14, 37) THEN '(' || COALESCE(f.RDB$CHARACTER_LENGTH, f.RDB$FIELD_LENGTH) || ')' ELSE '' END,
+       CASE WHEN COALESCE(rf.RDB$NULL_FLAG, 0) = 1 OR COALESCE(f.RDB$NULL_FLAG, 0) = 1 THEN 'NO' ELSE 'YES' END
+FROM RDB$RELATION_FIELDS rf
+JOIN RDB$RELATIONS r ON r.RDB$RELATION_NAME = rf.RDB$RELATION_NAME
+JOIN RDB$FIELDS f ON f.RDB$FIELD_NAME = rf.RDB$FIELD_SOURCE
+WHERE COALESCE(r.RDB$SYSTEM_FLAG, 0) = 0 AND r.RDB$VIEW_BLR IS NULL
+ORDER BY rf.RDB$RELATION_NAME, rf.RDB$FIELD_POSITION'''
+
+
+def require_transactional(endpoint: CopyEndpoint, engine: str, tables: list[str]) -> None:
+    """A MySQL or MariaDB target table that cannot roll back would make the all-or-nothing rule false: refuse it."""
+    if engine not in ('mysql', 'mariadb'):
+        return
+    marker = '%s' if engine == 'mysql' else '?'
+    cursor = endpoint.cursor()
+    try:
+        cursor.execute('SELECT table_name, engine FROM information_schema.tables WHERE table_schema = DATABASE() AND table_name IN (%s)'
+                       % ', '.join([marker] * len(tables)), tuple(tables))
+        bad = [_text(name) for name, kind in cursor.fetchall() if _text(kind).upper() != 'INNODB']
+    finally:
+        endpoint.release(cursor)
+    if bad:
+        raise MaskedCopyRefused('%s: the target table cannot roll back (its storage engine is not InnoDB), so a copy could not be all or '
+                                'nothing.' % ', '.join(sorted(bad)))
 
 
 def catalog(endpoint: CopyEndpoint, engine: str, schema: str | None) -> list[dict[str, Any]]:
@@ -89,16 +157,22 @@ def catalog(endpoint: CopyEndpoint, engine: str, schema: str | None) -> list[dic
                 tables.append({'table': name, 'columns': [{'name': r[1], 'type': r[2] or '', 'nullable': not r[3] and not r[5]}
                                                            for r in cursor.fetchall()]})
             return tables
+        if engine in ('mysql', 'mariadb'):
+            cursor.execute(
+                'SELECT c.table_name, c.column_name, c.column_type, c.is_nullable FROM information_schema.columns c '
+                'JOIN information_schema.tables t ON t.table_schema = c.table_schema AND t.table_name = c.table_name '
+                "WHERE c.table_schema = DATABASE() AND t.table_type = 'BASE TABLE' ORDER BY c.table_name, c.ordinal_position")
+            return _grouped(cursor.fetchall())
+        if engine == 'firebird':
+            cursor.execute(_FIREBIRD_COLUMNS)
+            return _grouped(cursor.fetchall())
         marker = '%s' if engine == 'postgresql' else '?'
         wanted = schema or 'main'
         cursor.execute(
             'SELECT c.table_name, c.column_name, c.data_type, c.is_nullable FROM information_schema.columns c '
             'JOIN information_schema.tables t ON t.table_schema = c.table_schema AND t.table_name = c.table_name '
             "WHERE c.table_schema = %s AND t.table_type = 'BASE TABLE' ORDER BY c.table_name, c.ordinal_position" % marker, (wanted,))
-        out: dict[str, list[dict[str, Any]]] = {}
-        for table, column, kind, nullable in cursor.fetchall():
-            out.setdefault(table, []).append({'name': column, 'type': kind, 'nullable': str(nullable).upper() == 'YES'})
-        return [{'table': name, 'columns': columns} for name, columns in out.items()]
+        return _grouped(cursor.fetchall())
     finally:
         endpoint.release(cursor)
 
@@ -211,6 +285,7 @@ class MaskedCopyService:
             try:
                 source = stack.enter_context(open_side(s_provider, s_route, s_engine, s_schema, writing=False))
                 target = stack.enter_context(open_side(t_provider, t_route, t_engine, t_schema, writing=True))
+                require_transactional(target, t_engine, [item['target'] for item in tables])
                 result = copy_tables(source, target, tables, plan, atomic=True, allow_nonempty=bool(request.get('append')),
                                      dry_run=dry_run, max_rows=limit)
             except CopyError as error:

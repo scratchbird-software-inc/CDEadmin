@@ -27,6 +27,12 @@ export class MaskedCopyClient {
     return response?.data?.data || null;
   }
 
+  // The test-data tool the engine's descriptor declares for a registered server: {engine, tab, label}.
+  async testDataTool(sid) {
+    const response = await this.api.post('/cdeadmin/data_developer/test_data_tool', {sid});
+    return response?.data?.data || null;
+  }
+
   tables(source) { return this._post('tables', {source}); }
 
   suggest(source, tables) { return this._post('suggest', {source, tables}); }

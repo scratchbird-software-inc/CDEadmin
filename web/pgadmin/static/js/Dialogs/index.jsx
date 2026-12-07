@@ -321,6 +321,11 @@ export function showProviderWorkspace(
   connection.open = () => showProviderWorkspace(
     title, nodeObj, nodeData, itemNodeData, 'studio', initialContext, onEndpointRemoved
   );
+  // Opens another of the connected database's workspace tabs (for example its test-data dialog, named by the engine's tools.json);
+  // Data Developer reaches the dialog through this instead of the tree.
+  connection.openTool = (tab) => showProviderWorkspace(
+    title, nodeObj, nodeData, itemNodeData, tab, {database_target_id: databaseTargetId}, onEndpointRemoved
+  );
   if (registerOnly) {
     registerSQLConnection(connection);
     return;

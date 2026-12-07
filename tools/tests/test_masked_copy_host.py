@@ -159,7 +159,7 @@ def test_a_failed_copy_is_rolled_back_and_reported_without_values(world):
 def test_an_engine_without_an_adapter_is_refused_with_the_reason(tmp_path):
     from pgadmin.cdeadmin.data_developer.host import open_side
     with pytest.raises(MaskedCopyRefused, match='not available for this engine'):
-        with open_side(None, {}, 'mariadb', None, writing=False):
+        with open_side(None, {}, 'oracle', None, writing=False):
             pass
     with pytest.raises(MaskedCopyRefused, match='schema'):
         with open_side(None, {}, 'postgresql', None, writing=False):
@@ -303,3 +303,207 @@ def test_the_resolver_keeps_to_the_users_servers_engines_and_permissions(world, 
     with pytest.raises(MaskedCopyRefused, match='permission'):
         resolve({'sid': 1}, True)
     assert denied.call_args_list[0].args == ('data_write', 'resource')
+
+
+# -- MySQL, MariaDB and Firebird, live -------------------------------------------------------------------------------------------------------------
+def _live_world(engine):
+    """Two databases of the live server of ``engine`` behind a provider-shaped object, so ``open_side`` runs its own acquisition code.
+
+    MySQL and Firebird go through the real provider client (``client._connect``). MariaDB's provider client needs the rebuilt
+    ScratchRobin MariaDB connector, which this environment does not have, so a stand-in client hands out plain connector connections: the
+    adapter (autocommit, snapshot, quoting, catalog, InnoDB check, commit and rollback) is exercised, the provider's own connect is not."""
+    import os
+    import uuid
+    from types import ModuleType
+    suffix = uuid.uuid4().hex[:8]
+    if engine == 'mysql':
+        from pgadmin.cdeadmin.providers.mysql_family.provider import MYSQL_PROFILE, _create_client
+        from pgadmin.cdeadmin.security.secrets import SecretLease
+        s = json.loads(os.environ['CDEADMIN_ROUNDTRIP_MYSQL'])
+        import mysql.connector as driver
+        admin = driver.connect(host=s['host'], port=int(s['port']), user=s['user'], password=s['password'], autocommit=True)
+        names = ('mc_a_' + suffix, 'mc_b_' + suffix)
+        for name in names:
+            admin.cursor().execute('CREATE DATABASE `%s`' % name)
+        client = _create_client(MYSQL_PROFILE, SimpleNamespace(acquire_secret=lambda *a: SecretLease(s['password'])), SimpleNamespace(pool_namespace=suffix))
+        routes = [{'host': s['host'], 'port': int(s['port']), 'database': n, 'user': s['user'], 'credential_reference_id': 'r',
+                   'principal_reference': 'r'} for n in names]
+
+        def sql(index, statement, params=()):
+            conn = driver.connect(host=s['host'], port=int(s['port']), user=s['user'], password=s['password'], database=names[index], autocommit=True)
+            cur = conn.cursor()
+            cur.execute(statement, params) if params else cur.execute(statement)
+            out = cur.fetchall() if cur.description else []
+            conn.close()
+            return out
+        ints = ('BIGINT', 'VARCHAR(80)', 'DOUBLE', '%s')
+        drop = lambda: [admin.cursor().execute('DROP DATABASE IF EXISTS `%s`' % n) for n in names] and admin.close()  # noqa: E731
+    elif engine == 'mariadb':
+        import mariadb
+        s = json.loads(os.environ['CDEADMIN_ROUNDTRIP_MARIADB'])
+        admin = mariadb.connect(host=s['host'], port=int(s['port']), user=s['user'], password=s['password'], autocommit=True)
+        names = ('mc_a_' + suffix, 'mc_b_' + suffix)
+        for name in names:
+            admin.cursor().execute('CREATE DATABASE `%s`' % name)
+        client = SimpleNamespace(
+            _connect=lambda request: mariadb.connect(host=s['host'], port=int(s['port']), user=s['user'], password=s['password'],
+                                                     database=request['route']['database']),
+            _forget_and_close=lambda handle: handle.close())
+        routes = [{'database': n} for n in names]
+
+        def sql(index, statement, params=()):
+            conn = mariadb.connect(host=s['host'], port=int(s['port']), user=s['user'], password=s['password'], database=names[index], autocommit=True)
+            cur = conn.cursor()
+            cur.execute(statement, params) if params else cur.execute(statement)
+            out = cur.fetchall() if cur.description else []
+            conn.close()
+            return out
+        ints = ('BIGINT', 'VARCHAR(80)', 'DOUBLE', '?')
+        drop = lambda: [admin.cursor().execute('DROP DATABASE IF EXISTS `%s`' % n) for n in names] and admin.close()  # noqa: E731
+    else:
+        from pgadmin.cdeadmin.providers.firebird.provider import _create_client
+        from pgadmin.cdeadmin.security.secrets import SecretLease
+        import firebird.driver as driver
+        s = json.loads(os.environ['CDEADMIN_ROUNDTRIP_FIREBIRD'])
+        root = Path(s['database_root'])
+        files = [str(root / ('mc_%s_%s.fdb' % (tag, suffix))) for tag in 'ab']
+        dsn = lambda path: '%s/%s:%s' % (s['host'], s['port'], path)  # noqa: E731
+        for path in files:
+            driver.create_database(dsn(path), user=s['user'], password=s['password']).close()
+        client = None
+        routes = [{'database': path, 'user': s['user'], 'credential_reference_id': 'r', 'principal_reference': 'r',
+                   'host': s['host'], 'port': int(s['port'])} for path in files]
+
+        def sql(index, statement, params=()):
+            conn = driver.connect(dsn(files[index]), user=s['user'], password=s['password'])
+            cur = conn.cursor()
+            cur.execute(statement, params) if params else cur.execute(statement)
+            out = cur.fetchall() if cur.description else []
+            conn.commit()
+            conn.close()
+            return out
+        ints = ('BIGINT', 'VARCHAR(80)', 'DOUBLE PRECISION', '?')
+
+        def drop():
+            for path in files:
+                try:
+                    driver.connect(dsn(path), user=s['user'], password=s['password']).drop_database()
+                except Exception:  # noqa: BLE001
+                    pass
+    return SimpleNamespace(client=client, routes=routes, sql=sql, ints=ints, drop=drop, engine=engine)
+
+
+def _live_service(live, engine):
+    from pgadmin.cdeadmin.security.secrets import SecretLease
+    provider = SimpleNamespace(client=live.client)
+    if engine == 'firebird':
+        from pgadmin.cdeadmin.providers.firebird.provider import _create_client
+        import os
+        s = json.loads(os.environ['CDEADMIN_ROUNDTRIP_FIREBIRD'])
+        provider.client = _create_client(SimpleNamespace(acquire_secret=lambda *_args: SecretLease(s['password'])))
+    sides = {'a': (provider, live.routes[0], engine, None), 'b': (provider, live.routes[1], engine, None)}
+    return MaskedCopyService(lambda side, writing: sides[side['sid']]), provider
+
+
+@pytest.fixture(params=['mysql', 'mariadb', 'firebird'])
+def live_world(request):
+    import os
+    engine = request.param
+    if not os.environ.get('CDEADMIN_ROUNDTRIP_' + engine.upper()):
+        pytest.skip('CDEADMIN_ROUNDTRIP_%s is not set' % engine.upper())
+    pytest.importorskip({'mysql': 'mysql.connector', 'mariadb': 'mariadb', 'firebird': 'firebird.driver'}[engine])
+    live = _live_world(engine)
+    service, provider = _live_service(live, engine)
+    big, text, real, mark = live.ints
+    cust = 'CUSTOMERS' if engine == 'firebird' else 'customers'
+    orders = 'ORDERS' if engine == 'firebird' else 'orders'
+    storage = ' ENGINE=InnoDB' if engine != 'firebird' else ''
+    for index in (0, 1):
+        live.sql(index, 'CREATE TABLE %s (id %s, email %s, name %s NOT NULL)%s' % (cust, big, text, text, storage))
+        live.sql(index, 'CREATE TABLE %s (customer_id %s, total %s)%s' % (orders, big, real, storage))
+    for i in range(1, 6):
+        live.sql(0, 'INSERT INTO %s VALUES (%s, %s, %s)' % (cust, mark, mark, mark), (i, 'user%d@example.test' % i, 'N%d' % i))
+        live.sql(0, 'INSERT INTO %s VALUES (%s, %s)' % (orders, mark, mark), (i, i + 0.5))
+    yield SimpleNamespace(service=service, live=live, cust=cust, orders=orders, engine=engine, provider=provider)
+    try:
+        provider.client.close()
+    except Exception:  # noqa: BLE001
+        pass
+    live.drop()
+
+
+def _rules(cust, orders):
+    # Firebird keeps unquoted names in upper case and a rule names the column exactly as the catalog lists it.
+    case = str.upper if cust.isupper() else str.lower
+    return {cust: {case('id'): {'rule': 'hash', 'as': 'integer', 'digits': 9, 'domain': 'c'}, case('email'): {'rule': 'hash'},
+                   case('name'): {'rule': 'fixed', 'value': 'Customer'}},
+            orders: {case('customer_id'): {'rule': 'hash', 'as': 'integer', 'digits': 9, 'domain': 'c'}}}
+
+
+def test_mysql_mariadb_and_firebird_are_listed_suggested_checked_and_copied_all_or_nothing(live_world):
+    w = live_world
+    service, live, cust, orders = w.service, w.live, w.cust, w.orders
+    found = service.tables({'sid': 'a'})
+    assert sorted(t['table'] for t in found['tables']) == sorted([cust, orders])
+    columns = {c['name'].lower(): c for t in found['tables'] if t['table'] == cust for c in t['columns']}
+    assert columns['name']['nullable'] is False and columns['email']['nullable'] is True
+    got = service.suggest({'sid': 'a'}, [cust])
+    assert any(s['column'].lower() == 'email' and s['rule']['rule'] == 'hash' for s in got['suggestions'])
+    assert 'user1@example.test' not in json.dumps(got)
+    request = {'source': {'sid': 'a'}, 'target': {'sid': 'b'}, 'tables': [{'source': cust}, {'source': orders}], 'rules': _rules(cust, orders),
+               'key_phrase': 'a long enough phrase'}
+    planned = service.check(request)
+    assert planned['outcome'] == 'planned' and planned['rows'] == 10 and live.sql(1, 'SELECT COUNT(*) FROM ' + cust)[0][0] == 0
+    result = service.run(request)
+    assert result['outcome'] == 'ok' and result['committed'] is True, result
+    assert live.sql(1, 'SELECT COUNT(*) FROM ' + cust)[0][0] == 5 and live.sql(1, 'SELECT COUNT(*) FROM ' + orders)[0][0] == 5
+    rows = live.sql(1, 'SELECT email, name FROM ' + cust)
+    assert all('example.test' not in str(r[0]) and r[1] == 'Customer' for r in rows)
+    assert live.sql(1, 'SELECT COUNT(*) FROM %s o JOIN %s c ON c.id = o.customer_id' % (orders, cust))[0][0] == 5
+    assert live.sql(0, 'SELECT COUNT(*) FROM ' + cust)[0][0] == 5 and 'user1@example.test' not in json.dumps(result)
+
+
+def test_a_failed_copy_to_mysql_mariadb_or_firebird_leaves_the_target_untouched(live_world):
+    w = live_world
+    live, cust = w.live, w.cust
+    live.sql(1, 'DROP TABLE ' + cust)
+    storage = ' ENGINE=InnoDB' if w.engine != 'firebird' else ''
+    live.sql(1, 'CREATE TABLE %s (id %s, email %s, name %s NOT NULL)%s' % (cust, live.ints[0], live.ints[1], live.ints[1], storage))
+    result = w.service.run({'source': {'sid': 'a'}, 'target': {'sid': 'b'}, 'tables': [{'source': cust}], 'rules': {cust: {('NAME' if w.engine == 'firebird' else 'name'): 'null'}}})
+    assert result['outcome'] == 'failed' and result['committed'] is False and 'user1@example.test' not in json.dumps(result)
+    assert live.sql(1, 'SELECT COUNT(*) FROM ' + cust)[0][0] == 0
+
+
+def test_a_mysql_or_mariadb_target_that_cannot_roll_back_is_refused(live_world):
+    w = live_world
+    if w.engine == 'firebird':
+        pytest.skip('every Firebird table is transactional')
+    w.live.sql(1, 'DROP TABLE ' + w.cust)
+    w.live.sql(1, 'CREATE TABLE %s (id %s, email %s, name %s NOT NULL) ENGINE=MyISAM' % (w.cust, w.live.ints[0], w.live.ints[1], w.live.ints[1]))
+    with pytest.raises(MaskedCopyRefused, match='cannot roll back'):
+        w.service.run({'source': {'sid': 'a'}, 'target': {'sid': 'b'}, 'tables': [{'source': w.cust}], 'rules': {w.cust: {'name': 'null'}}})
+    assert w.live.sql(1, 'SELECT COUNT(*) FROM ' + w.cust)[0][0] == 0
+
+
+def test_the_test_data_tool_comes_from_each_engines_descriptor():
+    from pgadmin.cdeadmin.data_developer.routes import test_data_tool_of
+    assert {e: test_data_tool_of(e)['tab'] for e in ('postgresql', 'mysql', 'mariadb', 'sqlite', 'duckdb', 'firebird')} == {
+        'postgresql': 'postgresql-test-data', 'mysql': 'mysql-test-data', 'mariadb': 'mariadb-test-data', 'sqlite': 'sqlite-test-data',
+        'duckdb': 'duckdb-test-data', 'firebird': 'firebird-test-data'}
+    assert test_data_tool_of('mariadb')['label'] == 'Test data'
+    assert test_data_tool_of('not_an_engine') is None and test_data_tool_of(None) is None
+
+
+def test_the_test_data_tool_route_keeps_to_the_users_servers(api, monkeypatch):
+    from pgadmin.cdeadmin.workspace import security_authority
+    from pgadmin.cdeadmin.data_developer import routes
+    servers = {1: SimpleNamespace(user_id=7)}
+    monkeypatch.setattr(security_authority, '_resolve_server_record', lambda sid: servers.get(sid))
+    monkeypatch.setattr(routes, '_engine_of', lambda server: 'sqlite')
+    c = api.client
+    ok = c.post('/cdeadmin/data_developer/test_data_tool', json={'sid': 1})
+    assert ok.status_code == 200 and ok.get_json()['data'] == {'engine': 'sqlite', 'tab': 'sqlite-test-data', 'label': 'Generate SQLite test data'}
+    assert c.post('/cdeadmin/data_developer/test_data_tool', json={'sid': 99}).status_code == 400
+    assert c.post('/cdeadmin/data_developer/test_data_tool', json={'sid': 'x'}).status_code == 400
+    monkeypatch.setattr(routes, '_engine_of', lambda server: 'redis')
+    assert c.post('/cdeadmin/data_developer/test_data_tool', json={'sid': 1}).status_code == 400

@@ -106,7 +106,9 @@ def _columns(endpoint: CopyEndpoint, table: str) -> list[str]:
     cursor = endpoint.cursor()
     try:
         cursor.execute('SELECT * FROM %s WHERE 1 = 0' % endpoint.table(table))
-        return [str(item[0]) for item in cursor.description or ()]
+        names = [str(item[0]) for item in cursor.description or ()]
+        cursor.fetchall()                                       # an unbuffered driver (MySQL) refuses the next statement while a result is unread
+        return names
     finally:
         endpoint.release(cursor)
 
@@ -115,7 +117,7 @@ def _count(endpoint: CopyEndpoint, table: str) -> int:
     cursor = endpoint.cursor()
     try:
         cursor.execute('SELECT COUNT(*) FROM %s' % endpoint.table(table))
-        return int(cursor.fetchone()[0])
+        return int(cursor.fetchall()[0][0])
     finally:
         endpoint.release(cursor)
 
