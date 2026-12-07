@@ -75,7 +75,10 @@ describe('fields, sources and samples', () => {
 
   it('lists sample data sets and asset types as sources and their columns', () => {
     const catalog = {asset_types: [{name: 'Server', fields: ['Owner', 'Expires']}]};
-    expect(sourceOptions(template(), catalog)).toEqual([{value: 'sample:hosts', label: 'Sample data: hosts'}, {value: 'assets:Server', label: 'Assets: Server'}]);
+    expect(sourceOptions(template(), catalog).slice(0, 2)).toEqual([{value: 'sample:hosts', label: 'Sample data: hosts'}, {value: 'assets:Server', label: 'Assets: Server'}]);
+    expect(sourceOptions(template(), catalog).map((o) => o.value)).toEqual(['sample:hosts', 'assets:Server', 'journal:7:', 'journal:30:', 'journal:90:', 'connections']);
+    ['journal:30:operation', 'connections', 'principals:3', 'display:j1:Uptime by host'].forEach((v) => expect(sourceValue(parseSource(v))).toBe(v));
+    expect(sourceColumns({kind: 'connections'}, template(), catalog)).toEqual(['Connection', 'Engine', 'State']);
     expect(parseSource('assets:Server')).toEqual({kind: 'assets', asset_type: 'Server'});
     expect(parseSource('sample:hosts')).toEqual({kind: 'sample', name: 'hosts'});
     expect(sourceValue({kind: 'assets', asset_type: 'Server'})).toBe('assets:Server');

@@ -101,7 +101,80 @@ TABLES: tuple[tuple[str, str], ...] = (
         version      INTEGER NOT NULL
     )"""),
 )
-INDEXES = (('idx_report_template_event', 'CREATE INDEX idx_report_template_event ON report_template_event(template_id, occurred_at)'),)
+TABLES += (
+    ('report', """
+    CREATE TABLE report (
+        id               VARCHAR(36) NOT NULL PRIMARY KEY,
+        template_id      VARCHAR(36) NOT NULL REFERENCES report_template(id),
+        template_version INTEGER NOT NULL,
+        name             VARCHAR(160) NOT NULL,
+        status           VARCHAR(10) NOT NULL,
+        version          INTEGER NOT NULL,
+        revision         INTEGER NOT NULL,
+        owner_id         INTEGER NOT NULL,
+        as_of            VARCHAR(40) NOT NULL,
+        created_at       VARCHAR(40) NOT NULL,
+        updated_at       VARCHAR(40) NOT NULL,
+        updated_by       INTEGER NOT NULL,
+        deleted_at       VARCHAR(40),
+        params_json      BLOB SUB_TYPE TEXT NOT NULL,
+        template_json    BLOB SUB_TYPE TEXT NOT NULL,
+        parts_json       BLOB SUB_TYPE TEXT NOT NULL,
+        signoff_json     BLOB SUB_TYPE TEXT NOT NULL
+    )"""),
+    ('report_event', """
+    CREATE TABLE report_event (
+        id           VARCHAR(36) NOT NULL PRIMARY KEY,
+        report_id    VARCHAR(36) NOT NULL REFERENCES report(id),
+        occurred_at  VARCHAR(40) NOT NULL,
+        by_user_id   INTEGER NOT NULL,
+        action       VARCHAR(24) NOT NULL,
+        from_status  VARCHAR(10),
+        to_status    VARCHAR(10),
+        version      INTEGER NOT NULL,
+        detail       VARCHAR(400)
+    )"""),
+    ('report_send', """
+    CREATE TABLE report_send (
+        id              VARCHAR(36) NOT NULL PRIMARY KEY,
+        report_id       VARCHAR(36) NOT NULL REFERENCES report(id),
+        report_version  INTEGER NOT NULL,
+        sent_at         VARCHAR(40) NOT NULL,
+        sent_by         INTEGER NOT NULL,
+        channel         VARCHAR(10) NOT NULL,
+        outcome         VARCHAR(30) NOT NULL,
+        request_key     VARCHAR(80) NOT NULL UNIQUE,
+        detail_json     BLOB SUB_TYPE TEXT NOT NULL
+    )"""),
+    ('report_setting', "CREATE TABLE report_setting (setting_key VARCHAR(60) NOT NULL PRIMARY KEY, setting_value BLOB SUB_TYPE TEXT NOT NULL)"),
+    ('report_group', """
+    CREATE TABLE report_group (
+        id          VARCHAR(36) NOT NULL PRIMARY KEY,
+        name        VARCHAR(80) NOT NULL,
+        name_key    VARCHAR(80) NOT NULL UNIQUE,
+        owner_id    INTEGER NOT NULL,
+        addresses   BLOB SUB_TYPE TEXT NOT NULL,
+        updated_at  VARCHAR(40) NOT NULL
+    )"""),
+    ('report_schedule', """
+    CREATE TABLE report_schedule (
+        id            VARCHAR(36) NOT NULL PRIMARY KEY,
+        name          VARCHAR(120) NOT NULL,
+        template_id   VARCHAR(36) NOT NULL REFERENCES report_template(id),
+        owner_id      INTEGER NOT NULL,
+        kind          VARCHAR(10) NOT NULL,
+        enabled       SMALLINT NOT NULL,
+        next_run_at   VARCHAR(40),
+        last_run_at   VARCHAR(40),
+        last_outcome  VARCHAR(20),
+        revision      INTEGER NOT NULL,
+        deleted_at    VARCHAR(40),
+        definition    BLOB SUB_TYPE TEXT NOT NULL
+    )"""),
+)
+INDEXES = (('idx_report_event', 'CREATE INDEX idx_report_event ON report_event(report_id, occurred_at)'),
+           ('idx_report_send', 'CREATE INDEX idx_report_send ON report_send(report_id, sent_at)'),
+           ('idx_report_template_event', 'CREATE INDEX idx_report_template_event ON report_template_event(template_id, occurred_at)'),)
 
 
 def _apply_schema(conn: Connection) -> None:

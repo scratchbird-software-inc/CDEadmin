@@ -16,13 +16,16 @@ import {Box} from '../../primitives/Layout';
 import {TextField} from '../../primitives/Field';
 import {Select} from '../../primitives/Choice';
 import SegmentsEditor from './SegmentsEditor';
-import {CONDITION_WORDS, OPERATOR_WORDS, parseSource, sourceColumns, sourceOptions, sourceValue} from './templateModel';
+import {CONDITION_WORDS, OPERATOR_WORDS, parseSource, sourceColumns, sourceLabel, sourceOptions, sourceValue} from './templateModel';
 
 const num = (event, fallback) => (event.target.value === '' ? fallback : Number(event.target.value));
 const opts = (words) => Object.entries(words).map(([value, label]) => ({value, label}));
 
 function SourcePicker({label, template, catalog, value, onChange}) {
-  return <Select label={label} value={sourceValue(value)} options={sourceOptions(template, catalog)} onChange={(v) => onChange(parseSource(v))} />;
+  const options = sourceOptions(template, catalog);
+  const current = sourceValue(value);
+  if (current && !options.some((o) => o.value === current)) options.push({value: current, label: sourceLabel(value)});         // a source the picker does not offer (an Analytics display, another server) is kept as it is
+  return <Select label={label} value={current} options={options} onChange={(v) => onChange(parseSource(v))} />;
 }
 SourcePicker.propTypes = {label: PropTypes.string.isRequired, template: PropTypes.object.isRequired, catalog: PropTypes.object, value: PropTypes.object, onChange: PropTypes.func.isRequired};
 

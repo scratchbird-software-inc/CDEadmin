@@ -1,0 +1,389 @@
+##########################################################################
+#
+# CDEadmin - Multi-engine Database Administration
+#
+# Copyright (C) 2013 - 2026, The pgAdmin Development Team
+# This software is released under the PostgreSQL Licence
+#
+##########################################################################
+
+"""The report routes (docs/REPORTING.md phases 3 to 6): the standard templates, reports (generate, edit, regenerate, review, sign-off), sending, groups and schedules.
+
+Registered on the template blueprint by ``routes.init_app``. **Permissions (RP-D8):** ``report.template.edit`` to copy a standard template or apply its update;
+``report.send`` to send, confirm a send or manage groups and schedules; ``report.signoff`` to sign a report off. Reading and generating need only the sign-in:
+a report holds only data the person could already read. Outward delivery is off until the administrator switches it on (see ``send.py``).
+"""
+
+from __future__ import annotations
+
+SEND, SIGNOFF = 'report.send', 'report.signoff'
+_DOWNLOADS = {'pdf': 'application/pdf', 'docx': 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', 'odt': 'application/vnd.oasis.opendocument.text',
+              'md': 'text/markdown; charset=utf-8', 'html': 'text/html; charset=utf-8', 'xlsx': 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+              'csv': 'application/zip'}
+
+
+def add_routes(app, api, helpers) -> None:
+    from flask import Response, jsonify, request
+    from flask_security import current_user
+
+    from ..report_delivery import DeliveryProfileRegistry
+    from . import standard
+    from .model import TemplateError
+    from .reports import Reports
+    from .schedules import Schedules, auto_send
+    from .send import ReportSender, RecipientGroups
+    from .sources import ReportSources, display_adapter, journal_adapter
+    from .store import ReportStoreError, ReportStoreForbidden, ReportStoreNotFound
+
+    base = '/cdeadmin/reports'
+    store, user_id, body, need, guarded, revision, registry, can = (helpers[k] for k in ('store', 'user_id', 'body', 'need', 'guarded', 'revision', 'registry', 'can'))
+
+    def reports() -> Reports:
+        found = getattr(app, '_cdeadmin_reports', None)
+        if found is None:
+            found = app._cdeadmin_reports = Reports(store())
+        return found
+
+    def schedules() -> Schedules:
+        found = getattr(app, '_cdeadmin_report_schedules', None)
+        if found is None:
+            found = app._cdeadmin_report_schedules = Schedules(store(), auto_delivery=bool(app.config.get('CDEADMIN_REPORT_AUTO_DELIVERY', False)))
+        return found
+
+    def groups() -> RecipientGroups:
+        return RecipientGroups(store())
+
+    def sender() -> ReportSender:
+        found = getattr(app, '_cdeadmin_report_sender', None)
+        if found is None:
+            def journal(uid, event):
+                from pgadmin.cdeadmin.workspace import activity_hooks
+                activity_hooks.report_delivered(uid, event)
+            found = app._cdeadmin_report_sender = ReportSender(
+                reports(), DeliveryProfileRegistry(app.config.get('CDEADMIN_REPORT_DELIVERY_PROFILES', {})),
+                email_enabled=bool(app.config.get('CDEADMIN_REPORT_EMAIL_ENABLED', False)), folder_enabled=bool(app.config.get('CDEADMIN_REPORT_FOLDER_ENABLED', False)),
+                folder_root=app.config.get('CDEADMIN_REPORT_FOLDER_ROOT'), journal=journal)
+        return found
+
+    def sources(uid: int) -> ReportSources:
+        """What this person may read, as the report sources. ``app._cdeadmin_report_sources`` replaces it (tests)."""
+        custom = getattr(app, '_cdeadmin_report_sources', None)
+        if custom is not None:
+            return custom(uid)
+        from .routes import assets_provider
+        from .preview import NoAccess, SourceUnavailable
+        display = connections = principals = journal = None
+        try:
+            from pgadmin.cdeadmin.design_store.activity_journal import shared_journal
+            journal = journal_adapter(shared_journal(), uid)
+        except Exception:  # noqa: BLE001
+            pass
+        try:
+            from pgadmin.cdeadmin.user_dashboard.routes import definitions_for_user
+            connections = lambda: definitions_for_user(uid)  # noqa: E731
+        except Exception:  # noqa: BLE001
+            pass
+        try:
+            from pgadmin.cdeadmin.workspace.security_authority import SECURITY_AUTHORITY_EXTENSION_KEY
+            host = app.extensions.get(SECURITY_AUTHORITY_EXTENSION_KEY)
+            if host is not None:
+                principals = lambda sid: host.get_principals(sid, None, 'server')  # noqa: E731
+        except Exception:  # noqa: BLE001
+            pass
+        try:
+            from pgadmin.cdeadmin.bi_jobs.runner import owner_reader
+            from pgadmin.cdeadmin.bi_jobs.service import BIJobService
+            from pgadmin.cdeadmin.bi_jobs.cache import CacheEngine
+            from pgadmin.cdeadmin.bi_jobs.routes import store_for_app
+            from pgadmin.model import db
+
+            def read_job(job_id):
+                try:
+                    return BIJobService(db.session).get(uid, job_id)
+                except Exception as error:  # noqa: BLE001
+                    raise NoAccess('you cannot read that Analytics job') if 'forbidden' in type(error).__name__.lower() else SourceUnavailable('the Analytics job is not available')
+            display = display_adapter(read_job, owner_reader(app, uid, CacheEngine(store_for_app(app))))
+        except Exception:  # noqa: BLE001
+            pass
+        return ReportSources(assets=assets_provider(registry()), display=display, journal=journal, connections=connections, principals=principals)
+
+    def username() -> str | None:
+        try:
+            return getattr(current_user, 'username', None)
+        except RuntimeError:                                     # a scheduled run has no request
+            return None
+
+    def is_admin() -> bool:
+        check = getattr(current_user, 'has_role', None)
+        try:
+            return bool(check('Administrator')) if callable(check) else False
+        except Exception:  # noqa: BLE001
+            return False
+
+    def known_users() -> frozenset:
+        try:
+            from pgadmin.model import User
+            return frozenset(u.username.casefold() for u in User.query.all() if u.username)
+        except Exception:  # noqa: BLE001
+            return frozenset()
+
+    def generate_as(uid, template_id, parameters, name):
+        src = sources(uid)
+        return reports().generate(uid, template_id, parameters, src.provider, charts=src.charts, author=username(), name=name)
+
+    # -- the standard templates ------------------------------------------------------------------------------------------------------------------------------------
+    @api.route(base + '/standard', methods=['GET'])
+    @helpers['login']
+    def list_standard():
+        return guarded(lambda: {'items': standard.catalog()})
+
+    @api.route(base + '/standard/<key>/copy', methods=['POST'])
+    @helpers['login']
+    def copy_standard(key):
+        def work():
+            need('report.template.edit')
+            try:
+                content = standard.copy_of(key, body().get('name') or None)
+            except KeyError:
+                raise ReportStoreNotFound('There is no standard template with that key.') from None
+            return store().create(user_id(), content['name'], content, action='copy_standard')
+        return guarded(work)
+
+    @api.route(base + '/templates/<template_id>/update-plan', methods=['GET'])
+    @helpers['login']
+    def update_plan(template_id):
+        return guarded(lambda: standard.update_plan(store().get(template_id)['template']))
+
+    @api.route(base + '/templates/<template_id>/apply-update', methods=['POST'])
+    @helpers['login']
+    def apply_update(template_id):
+        def work():
+            need('report.template.edit')
+            data = body()
+            found = store().get(template_id)
+            try:
+                content = standard.apply_update(found['template'], data.get('choices') or {})
+            except ValueError as error:
+                raise ReportStoreError(str(error)) from None
+            return store().update(user_id(), template_id, content, revision(data))
+        return guarded(work)
+
+    # -- reports ---------------------------------------------------------------------------------------------------------------------------------------------------------
+    def view(item):
+        return dict(item, you=user_id(), can_send=can(current_user, SEND), can_sign=can(current_user, SIGNOFF))
+
+    @api.route(base + '/items', methods=['GET'])
+    @helpers['login']
+    def list_reports():
+        return guarded(lambda: {'items': reports().list(template_id=request.args.get('template_id'), status=request.args.get('status')), 'you': user_id(),
+                                'can_send': can(current_user, SEND), 'can_sign': can(current_user, SIGNOFF), 'delivery': sender().options()})
+
+    @api.route(base + '/items', methods=['POST'])
+    @helpers['login']
+    def generate_report():
+        def work():
+            data = body()
+            return view(generate_as(user_id(), data.get('template_id'), data.get('parameters'), data.get('name')))
+        return guarded(work)
+
+    @api.route(base + '/items/<report_id>', methods=['GET'])
+    @helpers['login']
+    def get_report(report_id):
+        return guarded(lambda: view(reports().get(report_id)))
+
+    @api.route(base + '/items/<report_id>', methods=['DELETE'])
+    @helpers['login']
+    def delete_report(report_id):
+        return guarded(lambda: reports().delete(user_id(), report_id, revision()))
+
+    @api.route(base + '/items/<report_id>/events', methods=['GET'])
+    @helpers['login']
+    def report_events(report_id):
+        return guarded(lambda: {'items': reports().events(report_id)})
+
+    @api.route(base + '/items/<report_id>/regenerate', methods=['POST'])
+    @helpers['login']
+    def regenerate(report_id):
+        def work():
+            data = body()
+            only = data.get('only')
+            if only is not None and (not isinstance(only, list) or not all(isinstance(k, str) for k in only)):
+                raise ReportStoreError('"only" is a list of part keys.')
+            src = sources(user_id())
+            return view(reports().regenerate(user_id(), report_id, revision(data), src.provider, charts=src.charts, author=username(), only=set(only) if only is not None else None))
+        return guarded(work)
+
+    @api.route(base + '/items/<report_id>/parts', methods=['POST'])
+    @helpers['login']
+    def edit_parts(report_id):
+        """One edit to the report: ``edit``/``revert``/``resolve`` a part by key, or ``add``/``edit_written``/``remove``/``move`` a written part."""
+        def work():
+            data = body()
+            r, uid, rev, key = reports(), user_id(), revision(data), data.get('key')
+            action = data.get('action')
+            if action == 'edit':
+                out = r.edit_part(uid, report_id, rev, key, data.get('content'))
+            elif action == 'revert':
+                out = r.revert_part(uid, report_id, rev, key)
+            elif action == 'resolve':
+                out = r.resolve_conflict(uid, report_id, rev, key, data.get('choice'))
+            elif action == 'add':
+                out = r.add_written(uid, report_id, rev, data.get('after'), data.get('kind'), data.get('content'))
+            elif action == 'edit_written':
+                out = r.edit_written(uid, report_id, rev, key, data.get('content'))
+            elif action == 'remove':
+                out = r.remove_written(uid, report_id, rev, key)
+            elif action == 'move':
+                out = r.move_written(uid, report_id, rev, key, int(data.get('delta') or 0))
+            else:
+                raise ReportStoreError('The edit is one of: edit, revert, resolve, add, edit_written, remove, move.')
+            return view(out)
+        return guarded(work)
+
+    @api.route(base + '/items/<report_id>/rename', methods=['POST'])
+    @helpers['login']
+    def rename_report(report_id):
+        return guarded(lambda: view(reports().rename(user_id(), report_id, revision(body()), body().get('name'))))
+
+    @api.route(base + '/items/<report_id>/status', methods=['POST'])
+    @helpers['login']
+    def report_status(report_id):
+        return guarded(lambda: view(reports().set_status(user_id(), report_id, body().get('to'), revision(body()))))
+
+    @api.route(base + '/items/<report_id>/approvers', methods=['POST'])
+    @helpers['login']
+    def report_approver(report_id):
+        return guarded(lambda: view(reports().add_approver(user_id(), report_id, revision(body()), body().get('name'), body().get('role') or '')))
+
+    @api.route(base + '/items/<report_id>/sign', methods=['POST'])
+    @helpers['login']
+    def sign_report(report_id):
+        def work():
+            data = body()
+            out = reports().sign(user_id(), report_id, revision(data), data.get('decision'), username=username(), can_sign=can(current_user, SIGNOFF), is_admin=is_admin(),
+                                 note=data.get('note') or '', known_users=known_users())
+            result = view(out)
+            if out['status'] == 'APPROVED':                       # RP-D14: only a template marked for it, with the server switch on, sends without a person
+                try:
+                    result['auto_send'] = auto_send(reports(), sender(), schedules(), report_id)
+                except Exception as error:  # noqa: BLE001 - the sign-off stands; the reason is the class only
+                    result['auto_send'] = {'sent': False, 'problems': ['automatic sending failed (%s)' % type(error).__name__]}
+            return result
+        return guarded(work)
+
+    @api.route(base + '/items/<report_id>/download/<fmt>', methods=['GET'])
+    @helpers['login']
+    def download(report_id, fmt):
+        try:
+            if fmt not in _DOWNLOADS:
+                raise ReportStoreError('A download is one of: %s.' % ', '.join(_DOWNLOADS))
+            sensitive = request.args.get('include_sensitive') == '1'
+            f = sender().render(report_id, [fmt], sensitive)[0]
+        except ReportStoreNotFound as error:
+            return jsonify(success=0, errormsg=str(error), code=error.code), 404
+        except ReportStoreError as error:
+            return jsonify(success=0, errormsg=str(error), code=error.code), 400
+        return Response(f['data'], mimetype=_DOWNLOADS[fmt], headers={'Content-Disposition': 'attachment; filename="%s"' % f['filename'], 'Cache-Control': 'no-store'})
+
+    # -- sending ---------------------------------------------------------------------------------------------------------------------------------------------------------
+    @api.route(base + '/items/<report_id>/send/preview', methods=['POST'])
+    @helpers['login']
+    def send_preview(report_id):
+        return guarded(lambda: sender().preview(report_id, body()))
+
+    @api.route(base + '/items/<report_id>/send', methods=['POST'])
+    @helpers['login']
+    def send_report(report_id):
+        return guarded(lambda: sender().send(user_id(), report_id, body(), can_send=can(current_user, SEND), request_key=body().get('request_key')))
+
+    @api.route(base + '/items/<report_id>/sends', methods=['GET'])
+    @helpers['login']
+    def report_sends(report_id):
+        return guarded(lambda: {'items': sender().log(report_id)})
+
+    @api.route(base + '/sends/<send_id>/confirm', methods=['POST'])
+    @helpers['login']
+    def confirm_send(send_id):
+        return guarded(lambda: sender().confirm(user_id(), send_id, bool(body().get('delivered')), can_send=can(current_user, SEND)))
+
+    @api.route(base + '/delivery', methods=['GET'])
+    @helpers['login']
+    def delivery_options():
+        return guarded(lambda: dict(sender().options(), groups=groups().list(), schedules=schedules().options()))
+
+    @api.route(base + '/groups', methods=['POST'])
+    @helpers['login']
+    def save_group():
+        def work():
+            need(SEND)
+            return groups().save(user_id(), body().get('name'), body().get('addresses'))
+        return guarded(work)
+
+    @api.route(base + '/groups/<name>', methods=['DELETE'])
+    @helpers['login']
+    def delete_group(name):
+        def work():
+            need(SEND)
+            return groups().delete(name)
+        return guarded(work)
+
+    # -- schedules and triggers -----------------------------------------------------------------------------------------------------------------------------------
+    @api.route(base + '/schedules', methods=['GET'])
+    @helpers['login']
+    def list_schedules():
+        return guarded(lambda: {'items': schedules().list(), 'options': schedules().options(), 'stale': schedules().stale_drafts(), 'you': user_id()})
+
+    @api.route(base + '/schedules', methods=['POST'])
+    @helpers['login']
+    def create_schedule():
+        def work():
+            need(SEND)
+            data = body()
+            return schedules().create(user_id(), data.get('name'), data.get('template_id'), data.get('definition') or {})
+        return guarded(work)
+
+    @api.route(base + '/schedules/<schedule_id>', methods=['PUT'])
+    @helpers['login']
+    def update_schedule(schedule_id):
+        def work():
+            need(SEND)
+            data = body()
+            return schedules().update(user_id(), schedule_id, revision(data), name=data.get('name'), raw=data.get('definition'), enabled=data.get('enabled'))
+        return guarded(work)
+
+    @api.route(base + '/schedules/<schedule_id>', methods=['DELETE'])
+    @helpers['login']
+    def delete_schedule(schedule_id):
+        def work():
+            need(SEND)
+            return schedules().delete(user_id(), schedule_id, revision())
+        return guarded(work)
+
+    @api.route(base + '/schedules/<schedule_id>/run', methods=['POST'])
+    @helpers['login']
+    def run_schedule(schedule_id):
+        """Run now, as the person who set it up, and only if that is the caller: a draft, never a send."""
+        def work():
+            need(SEND)
+            found = schedules().get(schedule_id)
+            if found['owner_id'] != user_id():
+                raise ReportStoreForbidden('A schedule is run by the person who set it up.')
+            return schedules().run(schedule_id, generate_as)
+        return guarded(work)
+
+    def start_scheduler():
+        """Run due schedules while the application is open (every minute). Off in tests; ``CDEADMIN_REPORT_SCHEDULER`` overrides."""
+        import sys
+        from .schedules import ReportScheduler
+        if getattr(app, '_cdeadmin_report_scheduler', None) is not None:
+            return app._cdeadmin_report_scheduler
+        runner = ReportScheduler(schedules(), generate_as, on_error=lambda error: app.logger.warning('report schedule run failed (%s)', type(error).__name__))
+        app._cdeadmin_report_scheduler = runner
+        runner.start()
+        return runner
+    app._cdeadmin_report_start_scheduler = start_scheduler
+    if app.config.get('CDEADMIN_REPORT_SCHEDULER', not app.testing and 'pytest' not in __import__('sys').modules):
+        start_scheduler()
+    app._cdeadmin_report_generate = generate_as
+    app._cdeadmin_report_schedules_factory = schedules
+    app._cdeadmin_report_auto_send = lambda report_id: auto_send(reports(), sender(), schedules(), report_id)

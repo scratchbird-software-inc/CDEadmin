@@ -110,8 +110,6 @@ class _Context:
         if src['kind'] == 'sample':
             sample = self.template['samples'][src['name']]
             return list(sample['columns']), [list(r) for r in sample['rows']]
-        if src['kind'] == 'display':
-            raise SourceUnavailable('Analytics displays are not available to reports yet')
         if self.sample_mode:
             raise SourceUnavailable('real data is not used in a sample preview')
         return self.provider(src)

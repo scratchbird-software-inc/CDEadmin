@@ -22,7 +22,7 @@ The launcher shows the seven modules. Everything that was an application or a pl
 | Analytics | BI Questions & Dashboards, BI Library, BI Jobs (the earlier surfaces) | `ANALYTICS_MODULE.md`: kept reachable until retired (AD-15) |
 | Project Manager | Project Explorer | **assumed** (project assets; the spec's own surfaces are not built) |
 | Health Reporter | Distributed Tracing | **assumed** (observability; no spec names it) |
-| Reporting | none | no report designer UI exists |
+| Reporting | Templates, Reports, Schedules, Home | designer, report editor, sign-off, send review, schedules (6 December 2026); not checked in a browser |
 | Data Developer | Schema Comparison, ETL Designer, CDC Designer, Replication Topology, Migration Planning | `DATA_DEVELOPER.md` names compare, pipelines, CDC, replication and data migration |
 | | Screen Mesh Designer | `MODULE_MAP.md` and `DESIGN_PLANNING.md`: stays in Data Developer |
 | | Data Contract Manager, Data Lineage, API Designer | **assumed** (the spec says pipelines record lineage for the Data Lineage module; contracts and the API designer are not placed) |
@@ -185,11 +185,11 @@ Built (section 3): result export (CSV/XLSX/ODS/PDF/JSON/SQL), SMTP and S3 delive
 | ID | Item | State as the doc states it | Waits on |
 | --- | --- | --- | --- |
 | RP-TPL-01..13 | Template model and designer: blocks, header/footer, styles, parameters, data sources, tables, charts, prompted fields, conditionals, sensitive flag, versions, preview, project assets / Git | "Document template model and designer: Gap" | phase 2 |
-| RP-FMT | Writers for DOCX, ODT, Markdown, HTML | "Gap. Only data and PDF export exist" (doc); code for Markdown/HTML/document present in `report_engine/`, unqualified | own small zipped-XML writers (decision 1) |
-| RP-RPT | Generated-versus-edited editor, review, sign-off record | "Gap" | phases 4-5 |
+| RP-FMT | Writers for DOCX, ODT, Markdown, HTML | built 6 December 2026 (own zipped-XML writers) | opened in Word and LibreOffice |
+| RP-RPT | Generated-versus-edited editor, review, sign-off record | built 6 December 2026 (`reports.py`, `ReportEditor.jsx`) | - |
 | RP-TRG | Event triggers (incident resolved) | "Gap. Depends on the incident record" | Project Manager incidents |
-| RP-D5 | Folder delivery and recipient allow-list | "Gap. Delivery profiles exist for SMTP and S3 only" | platform teams (folder delivery) |
-| RP-LIB | Standard templates (incident, access review and evidence pack, asset register, estate summary, availability and health) | not built (phase 6) | other modules' data |
+| RP-D5 | Folder delivery and recipient allow-list | built 6 December 2026 in `report_templates/send.py` (off until the administrator enables it) | - |
+| RP-LIB | Standard templates (incident, access review and evidence pack, asset register, estate summary, availability and health) | built 6 December 2026 with visible gaps where the source is missing | incident record, Health Reporter, backup proof |
 | shell | Module shell and report store | phase 1 | - |
 | after 0.4 | data-condition triggers, object storage and printing, shared templates through the master, tagged PDF, cryptographic signature | later | - |
 
@@ -326,7 +326,7 @@ Caveats: greps match string literals; URLs assembled from variables can be misse
 | 10 | **Partly done (6 December 2026):** MariaDB `privilege` and `role` grant and revoke are declared and run against a live MariaDB 12.2.2 (DM-SEC-02). `security.json` stays draft. **Still open:** the `grants.dialog` mapping and a browser click-through before it can be complete; column and package scopes; the provider round trip needs the rebuilt MariaDB connector. | descriptor work; a MariaDB test server is available |
 | 11 | **Done, with limits (6 December 2026):** the Project Manager module opens with the Work Navigator as its left drawer (Assets and each type with its count) and the tabs Assets (grid, history, relationships), Import (PM-AST-04) and Home. **Limits:** the Navigator shows only what is built (no Work, Milestones, Releases, Incidents or Runbooks); no attachments panel; no browser check, and the new screens have not been looked at in the shell | descriptor work; unblocks six other rows when their screens exist |
 
-**Tier 3: larger or waiting on something outside this repository**: the Health Reporter engine, the Reporting template designer (phases 1 and 2 built on 6 December 2026: model, store, preview, designer; report generation, editor, sign-off, sending, the paginated writers and the standard templates remain), cube hierarchies and time intelligence, Analytics phase 9 (phase 8 built in part on 6 December 2026: Monitor, read-only Settings and the result-allowance screen as dialogs; editable and per-user quotas, enforcement and the Monitor as its own surface remain), the Data Developer engine adapters (the long pole), Excel import and export (owner decision to add openpyxl), the Windows and macOS work (platform teams), and everything that needs the DDN project.
+**Tier 3: larger or waiting on something outside this repository**: the Health Reporter engine, Reporting (phases 1 to 6 built on 6 December 2026: template designer, report generation, editor, sign-off, sending, schedules, the PDF, DOCX and ODT writers and the five standard templates; unproved in Word, LibreOffice, a real mail server and a browser, with the incident record, Health Reporter and backup-proof sources still missing: see docs/REPORTING.md), cube hierarchies and time intelligence, Analytics phase 9 (phase 8 built in part on 6 December 2026: Monitor, read-only Settings and the result-allowance screen as dialogs; editable and per-user quotas, enforcement and the Monitor as its own surface remain), the Data Developer engine adapters (the long pole), Excel import and export (owner decision to add openpyxl), the Windows and macOS work (platform teams), and everything that needs the DDN project.
 
 ## 6. Specification refresh (6 December 2026)
 
@@ -340,7 +340,7 @@ Each module specification was checked row by row against the code and its tests 
 | DM-CONN-07 dropped connection raises an attention item | not reported | built in code and unit tests; the "within a stated time" acceptance is unverified live |
 | DM-MON-06 alerting | Gap | Partial (dropped-connection alert built; no per-connection metric alert source) |
 | PM-D12 journal producers | none | the connection-state producer is built; query runs, operation receipts, job runs, attachment events, purge and retention still have no caller |
-| Reporting document writers | Gap | document model and Markdown and HTML writers built and tested (25 tests) but not reachable; DOCX, ODT and the PDF layout are still a Gap |
+| Reporting document writers | Built, unproved in other applications | Markdown, HTML, PDF, DOCX, ODT, XLSX and CSV writers reachable through the report routes and tested; DOCX and ODT are checked as well-formed packages, not opened in Word or LibreOffice |
 | Data Developer: test data | "no front-end surface" | each engine has a test-data dialog (`ui_descriptors/<engine>/tools.json`), not inside the Data Developer module, no masked copy |
 | Data Developer: transfer | "transfer service built" | wrong: `workspace/transfer.py` is the tool-instance move protocol; no cross-engine data transfer service found |
 | Data Developer: engine adapters | "none found: verify" | confirmed: no production code registers an adapter; Schema Comparison, CDC, Replication and ETL throw `capability_missing`; ETL also has no runner |

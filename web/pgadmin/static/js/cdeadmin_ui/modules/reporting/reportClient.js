@@ -64,4 +64,70 @@ export class ReportClient {
   preview(template, {parameters = {}, mode = 'sample', includeSensitive = false, version = null} = {}) {
     return this._data(this.api.post(`${BASE}/templates/preview`, {template, parameters, mode, include_sensitive: includeSensitive, version}));
   }
+
+  // -- standard templates, reports, sending and schedules (docs/REPORTING.md phases 3 to 6) -----------------------------------------------------------------------------
+  standard() { return this._data(this.api.get(`${BASE}/standard`)); }
+
+  copyStandard(key, name) { return this._data(this.api.post(`${BASE}/standard/${encodeURIComponent(key)}/copy`, {name})); }
+
+  updatePlan(templateId) { return this._data(this.api.get(`${BASE}/templates/${encodeURIComponent(templateId)}/update-plan`)); }
+
+  applyUpdate(templateId, choices, revision) {
+    return this._data(this.api.post(`${BASE}/templates/${encodeURIComponent(templateId)}/apply-update`, {choices, expected_revision: revision}));
+  }
+
+  reports(params = {}) { return this._data(this.api.get(`${BASE}/items`, {params})); }
+
+  generate(templateId, parameters, name) { return this._data(this.api.post(`${BASE}/items`, {template_id: templateId, parameters, name})); }
+
+  report(id) { return this._data(this.api.get(`${BASE}/items/${encodeURIComponent(id)}`)); }
+
+  reportEvents(id) { return this._data(this.api.get(`${BASE}/items/${encodeURIComponent(id)}/events`)); }
+
+  removeReport(id, revision) { return this._data(this.api.delete(`${BASE}/items/${encodeURIComponent(id)}`, {params: {expected_revision: revision}})); }
+
+  regenerate(id, revision, only) {
+    return this._data(this.api.post(`${BASE}/items/${encodeURIComponent(id)}/regenerate`, {expected_revision: revision, ...(only ? {only} : {})}));
+  }
+
+  // One edit: ``action`` is edit, revert, resolve, add, edit_written, remove or move (see report_routes.py).
+  editPart(id, revision, action, fields = {}) {
+    return this._data(this.api.post(`${BASE}/items/${encodeURIComponent(id)}/parts`, {expected_revision: revision, action, ...fields}));
+  }
+
+  renameReport(id, revision, name) { return this._data(this.api.post(`${BASE}/items/${encodeURIComponent(id)}/rename`, {expected_revision: revision, name})); }
+
+  setReportStatus(id, revision, to) { return this._data(this.api.post(`${BASE}/items/${encodeURIComponent(id)}/status`, {expected_revision: revision, to})); }
+
+  addApprover(id, revision, name, role) { return this._data(this.api.post(`${BASE}/items/${encodeURIComponent(id)}/approvers`, {expected_revision: revision, name, role})); }
+
+  sign(id, revision, decision, note) { return this._data(this.api.post(`${BASE}/items/${encodeURIComponent(id)}/sign`, {expected_revision: revision, decision, note})); }
+
+  downloadUrl(id, format, includeSensitive = false) {
+    return `${BASE}/items/${encodeURIComponent(id)}/download/${format}${includeSensitive ? '?include_sensitive=1' : ''}`;
+  }
+
+  sendPreview(id, request) { return this._data(this.api.post(`${BASE}/items/${encodeURIComponent(id)}/send/preview`, request)); }
+
+  send(id, request) { return this._data(this.api.post(`${BASE}/items/${encodeURIComponent(id)}/send`, request)); }
+
+  sends(id) { return this._data(this.api.get(`${BASE}/items/${encodeURIComponent(id)}/sends`)); }
+
+  confirmSend(sendId, delivered) { return this._data(this.api.post(`${BASE}/sends/${encodeURIComponent(sendId)}/confirm`, {delivered})); }
+
+  delivery() { return this._data(this.api.get(`${BASE}/delivery`)); }
+
+  saveGroup(name, addresses) { return this._data(this.api.post(`${BASE}/groups`, {name, addresses})); }
+
+  removeGroup(name) { return this._data(this.api.delete(`${BASE}/groups/${encodeURIComponent(name)}`)); }
+
+  schedules() { return this._data(this.api.get(`${BASE}/schedules`)); }
+
+  createSchedule(name, templateId, definition) { return this._data(this.api.post(`${BASE}/schedules`, {name, template_id: templateId, definition})); }
+
+  updateSchedule(id, revision, fields) { return this._data(this.api.put(`${BASE}/schedules/${encodeURIComponent(id)}`, {expected_revision: revision, ...fields})); }
+
+  removeSchedule(id, revision) { return this._data(this.api.delete(`${BASE}/schedules/${encodeURIComponent(id)}`, {params: {expected_revision: revision}})); }
+
+  runSchedule(id) { return this._data(this.api.post(`${BASE}/schedules/${encodeURIComponent(id)}/run`, {})); }
 }

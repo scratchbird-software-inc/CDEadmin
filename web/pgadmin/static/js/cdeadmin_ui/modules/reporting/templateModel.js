@@ -161,18 +161,47 @@ export function statusActions(status, {canEdit, canApprove}) {
 }
 
 // Where a table, a condition or a repeat may read: the template's own sample data sets and the Project Manager asset types the host lists.
+export const JOURNAL_COLUMNS = ['When', 'Kind', 'Outcome', 'What happened', 'Engine', 'Target', 'Duration (ms)'];
+export const CONNECTION_COLUMNS = ['Connection', 'Engine', 'State'];
+export const PRINCIPAL_COLUMNS = ['Name', 'Host', 'Kind', 'Administrator', 'Locked', 'Roles held', 'System privileges'];
+
 export function sourceOptions(template, catalog) {
   const out = Object.keys(template.samples || {}).map((name) => ({value: `sample:${name}`, label: `Sample data: ${name}`}));
   (catalog?.asset_types || []).forEach((t) => out.push({value: `assets:${t.name}`, label: `Assets: ${t.name}`}));
+  [7, 30, 90].forEach((days) => out.push({value: `journal:${days}:`, label: `Your activity in the last ${days} days`}));
+  out.push({value: 'connections', label: 'Registered connections'});
   return out;
 }
 
-export const sourceValue = (src) => (!src ? '' : src.kind === 'sample' ? `sample:${src.name}` : src.kind === 'assets' ? `assets:${src.asset_type}` : `display:${src.display}`);
+export function sourceValue(src) {
+  if (!src) return '';
+  if (src.kind === 'sample') return `sample:${src.name}`;
+  if (src.kind === 'assets') return `assets:${src.asset_type}`;
+  if (src.kind === 'journal') return `journal:${src.days}:${src.category || ''}`;
+  if (src.kind === 'connections') return 'connections';
+  if (src.kind === 'principals') return `principals:${src.sid}`;
+  return `display:${src.job_id}:${src.display}`;
+}
+
+export function sourceLabel(src) {
+  if (!src) return '';
+  if (src.kind === 'sample') return `Sample data: ${src.name}`;
+  if (src.kind === 'assets') return `Assets: ${src.asset_type}`;
+  if (src.kind === 'journal') return `Your activity in the last ${src.days} days${src.category ? ` (${src.category})` : ''}`;
+  if (src.kind === 'connections') return 'Registered connections';
+  if (src.kind === 'principals') return `Accounts of server ${src.sid}`;
+  return `Analytics display: ${src.display}`;
+}
 
 export function parseSource(value) {
   const [kind, ...rest] = String(value).split(':');
   const name = rest.join(':');
-  return kind === 'sample' ? {kind: 'sample', name} : {kind: 'assets', asset_type: name};
+  if (kind === 'sample') return {kind: 'sample', name};
+  if (kind === 'journal') { const [days, category] = name.split(':'); return {kind: 'journal', days: Number(days) || 7, category: category || null}; }
+  if (kind === 'connections') return {kind: 'connections'};
+  if (kind === 'principals') return {kind: 'principals', sid: Number(name) || 1};
+  if (kind === 'display') { const [job, ...d] = name.split(':'); return {kind: 'display', job_id: job, display: d.join(':')}; }
+  return {kind: 'assets', asset_type: name};
 }
 
 // The columns a source offers, for the pickers (a sample's own columns; an asset type's Name, Status and fields).
@@ -183,5 +212,8 @@ export function sourceColumns(src, template, catalog) {
     const found = (catalog?.asset_types || []).find((t) => t.name === src.asset_type);
     return found ? ['Name', 'Status', ...found.fields] : [];
   }
+  if (src.kind === 'journal') return JOURNAL_COLUMNS;
+  if (src.kind === 'connections') return CONNECTION_COLUMNS;
+  if (src.kind === 'principals') return PRINCIPAL_COLUMNS;
   return [];
 }

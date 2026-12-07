@@ -998,6 +998,8 @@ class ShellAuthorityStore:
             {'id': 'design.version.accept', 'category': 'Designers & DDN', 'label': 'Accept DDN Design Versions (Gate)'},
             {'id': 'report.template.edit', 'category': 'Reporting', 'label': 'Design Report Templates'},
             {'id': 'report.template.approve', 'category': 'Reporting', 'label': 'Approve Report Templates'},
+            {'id': 'report.send', 'category': 'Reporting', 'label': 'Send Reports, Manage Groups & Schedules'},
+            {'id': 'report.signoff', 'category': 'Reporting', 'label': 'Sign Off Reports'},
             {'id': 'bi.outward.publish', 'category': 'BI & Dashboards', 'label': 'Enable BI Alerts, Embeds & Remote Server'},
             {'id': 'ai.propose', 'category': 'AI Assistant', 'label': 'Draft Queries & BI Questions with AI'},
         ]

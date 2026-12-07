@@ -208,10 +208,10 @@ def test_real_data_comes_from_the_provider_and_a_source_that_cannot_be_read_is_a
     assert found['gaps'] == 2 and calls == ['Server', 'Server']
 
 
-def test_a_display_source_is_a_gap_with_its_reason_not_a_guess():
+def test_a_source_with_no_provider_behind_it_is_a_gap_with_its_reason_not_a_guess():
     raw = template(blocks=[{'type': 'table', 'source': {'kind': 'display', 'job_id': 'j1', 'display': 'd'}, 'columns': [{'field': 'x'}]}])
     _d, found, html, _m = render(raw, mode='data')
-    assert 'Analytics displays are not available to reports yet' in html and found['gaps'] == 1
+    assert 'This data is not available: no data provider' in html and found['gaps'] == 1
 
 
 def test_sensitive_blocks_are_flagged_in_the_document_and_hidden_unless_included():

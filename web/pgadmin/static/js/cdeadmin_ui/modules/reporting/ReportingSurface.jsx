@@ -9,7 +9,7 @@
 
 // The Reporting module's own surface (docs/REPORTING.md, docs/MODULE_MAP.md). Templates lists the report templates, makes a new one or brings one in from a
 // file, and opens the designer; Home lists the tools that already do the module's work. The Report Navigator (the left drawer) and this surface share
-// the chosen template through ``reportSelection``. Making, editing, signing off and sending reports, schedules and delivery profiles are later phases.
+// the chosen template through ``reportSelection``. Reports (made, edited, signed off, sent), schedules with recipient groups and the standard templates have their own tabs.
 
 import {useCallback, useEffect, useMemo, useState} from 'react';
 import PropTypes from 'prop-types';
@@ -18,11 +18,15 @@ import {Box, Stack} from '../../primitives/Layout';
 import {TextField} from '../../primitives/Field';
 import ModuleHome from '../../shell/ModuleHome';
 import TemplateDesigner from './TemplateDesigner';
+import ReportEditor from './ReportEditor';
+import ReportsTab from './ReportsTab';
+import SchedulesTab from './SchedulesTab';
+import StandardTemplates from './StandardTemplates';
 import {ReportClient, reportError} from './reportClient';
 import {reportSelection, useReportSelection} from './reportSelection';
 import {STATUS_WORDS} from './templateModel';
 
-const TABS = [['templates', 'Templates'], ['home', 'Home']];
+const TABS = [['templates', 'Templates'], ['reports', 'Reports'], ['schedules', 'Schedules'], ['home', 'Home']];
 
 function TemplateList({client, list, can, onChanged}) {
   const [name, setName] = useState('');
@@ -93,13 +97,20 @@ export default function ReportingSurface({appId = 'reporting', client}) {
           <Button key={id} role="tab" aria-selected={tab === id} intent={tab === id ? 'primary' : 'neutral'} onClick={() => reportSelection.set({tab: id})}>{label}</Button>))}
       </Box>
       {error ? <div role="alert" style={{padding: 8}}>{error}</div> : null}
-      {tab === 'templates' && !selection.templateId ? <TemplateList client={reports} list={list.items} can={list.can_edit} onChanged={changed} /> : null}
+      {tab === 'templates' && !selection.templateId ? (
+        <>
+          <Box sx={{padding: 2, paddingBottom: 0}}><StandardTemplates client={reports} can={list.can_edit} onChanged={changed} /></Box>
+          <TemplateList client={reports} list={list.items} can={list.can_edit} onChanged={changed} />
+        </>) : null}
       {tab === 'templates' && selection.templateId ? (
         <>
           <Box sx={{padding: 1}}><Button onClick={() => reportSelection.set({templateId: null})}>All templates</Button></Box>
           <TemplateDesigner key={selection.templateId} client={reports} templateId={selection.templateId} catalog={catalog} onChanged={changed}
             onOpen={(id) => reportSelection.set({templateId: id})} onClose={() => reportSelection.set({templateId: null})} />
         </>) : null}
+      {tab === 'reports' && !selection.reportId ? <ReportsTab client={reports} templates={list.items} onChanged={changed} /> : null}
+      {tab === 'reports' && selection.reportId ? <ReportEditor key={selection.reportId} client={reports} reportId={selection.reportId} onChanged={changed} onClose={() => reportSelection.set({reportId: null})} /> : null}
+      {tab === 'schedules' ? <SchedulesTab client={reports} templates={list.items} /> : null}
       {tab === 'home' ? <ModuleHome appId={appId} /> : null}
     </Box>
   );

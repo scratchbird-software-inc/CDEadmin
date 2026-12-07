@@ -16,7 +16,7 @@ sign-in: a preview shows only data the person may already read. A preview writes
 
 from __future__ import annotations
 
-EDIT, APPROVE = 'report.template.edit', 'report.template.approve'
+EDIT, APPROVE = 'report.template.edit', 'report.template.approve'            # report.send and report.signoff are in report_routes.py
 
 
 def _can(user, permission: str) -> bool:
@@ -223,4 +223,7 @@ def init_app(app) -> None:
         return Response(text, mimetype='application/json; charset=utf-8', headers={
             'Content-Disposition': 'attachment; filename="%s"' % name, 'Cache-Control': 'no-store'})
 
+    from .report_routes import add_routes
+    add_routes(app, api, {'store': store, 'user_id': user_id, 'body': body, 'need': need, 'guarded': guarded, 'revision': revision, 'registry': registry,
+                          'can': _can, 'login': pga_login_required})
     app.register_blueprint(api)

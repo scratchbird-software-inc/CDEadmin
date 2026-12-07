@@ -30,6 +30,7 @@ PARAM_TYPES = ('text', 'number', 'date', 'period', 'choice', 'person', 'asset_ty
 CLASSIFICATIONS = ('Public', 'Internal', 'Confidential', 'Restricted', 'Personal')            # RP-D21
 OPERATORS = ('equals', 'not_equals', 'less', 'greater', 'contains')                          # RP-D23
 FORMATS = ('text', 'number', 'date', 'percent')
+SOURCE_KINDS = ('sample', 'assets', 'display', 'journal', 'connections', 'principals')
 ALIGNS = ('left', 'right', 'centre')
 META_FIELDS = ('title', 'template', 'version', 'generated_at', 'as_of', 'author', 'classification')
 FOOTER_FIELDS = META_FIELDS + ('page', 'pages')
@@ -174,7 +175,7 @@ def segments(value: Any, path: str, parameters: set, *, in_repeat: bool, footer:
 # -- sources, conditions -------------------------------------------------------------------------------------------------------------------------------------
 def source(value: Any, path: str, samples: Mapping) -> dict:
     value = _mapping(value, path)
-    kind = _choice(value.get('kind'), path + '.kind', ('sample', 'assets', 'display'))
+    kind = _choice(value.get('kind'), path + '.kind', SOURCE_KINDS)
     if kind == 'sample':
         _no_unknown(value, {'kind', 'name'}, path)
         name = _text(value.get('name'), path + '.name', limit=40, required=True, one_line=True)
@@ -184,9 +185,33 @@ def source(value: Any, path: str, samples: Mapping) -> dict:
     if kind == 'assets':
         _no_unknown(value, {'kind', 'asset_type'}, path)
         return {'kind': 'assets', 'asset_type': _text(value.get('asset_type'), path + '.asset_type', limit=80, required=True, one_line=True)}
+    if kind == 'journal':
+        _no_unknown(value, {'kind', 'days', 'category'}, path)
+        return {'kind': 'journal', 'days': _int(value.get('days'), path + '.days', 1, 365, 7),
+                'category': _text(value.get('category'), path + '.category', limit=40, one_line=True)}
+    if kind == 'connections':
+        _no_unknown(value, {'kind'}, path)
+        return {'kind': 'connections'}
+    if kind == 'principals':
+        _no_unknown(value, {'kind', 'sid'}, path)
+        return {'kind': 'principals', 'sid': _int(value.get('sid'), path + '.sid', 1, 2 ** 31 - 1)}
     _no_unknown(value, {'kind', 'job_id', 'display'}, path)
     return {'kind': 'display', 'job_id': _text(value.get('job_id'), path + '.job_id', limit=80, required=True, one_line=True),
             'display': _text(value.get('display'), path + '.display', limit=120, required=True, one_line=True)}
+
+
+def _copied_from(value: Any) -> dict | None:
+    """Where a copy of a standard template came from (RP-D13, RP-D27): the standard key and version, and a hash of each block as copied so a later update can tell
+    which side changed it."""
+    if value is None:
+        return None
+    value = _mapping(value, 'copied_from')
+    _no_unknown(value, {'key', 'version', 'blocks'}, 'copied_from')
+    blocks = _mapping(value.get('blocks') or {}, 'copied_from.blocks')
+    if len(blocks) > MAX_BLOCKS * 4 or any(not _ID.match(str(k)) or not re.fullmatch(r'[0-9a-f]{16}', str(v)) for k, v in blocks.items()):
+        _fail('copied_from.blocks', 'is not a map of block ids to hashes.')
+    return {'key': _text(value.get('key'), 'copied_from.key', limit=40, required=True, one_line=True), 'version': _int(value.get('version'), 'copied_from.version', 1, 10000, 1),
+            'blocks': dict(blocks)}
 
 
 def condition(value: Any, path: str, parameters: set, samples: Mapping) -> dict:
@@ -304,7 +329,8 @@ def _block(raw: Any, path: str, ctx: dict, depth: int, in_repeat: bool, ids: set
         known('max_level')
         out['max_level'] = _int(raw.get('max_level'), path + '.max_level', 1, 4, 3)
     elif kind == 'sign_off':
-        known('approvers')
+        known('approvers', 'self_approval')
+        out['self_approval'] = _bool(raw.get('self_approval'), path + '.self_approval')                 # RP-D11: off by default
         out['approvers'] = []
         for i, who in enumerate(_list(raw.get('approvers'), path + '.approvers', 10)):
             who = _mapping(who, '%s.approvers[%d]' % (path, i))
@@ -429,7 +455,7 @@ def _samples(value: Any, path: str) -> dict:
 def normalize(raw: Any) -> dict:
     """The template in its stored form, or ``TemplateError`` saying where it is wrong."""
     raw = _mapping(raw, '')
-    _no_unknown(raw, {'schema', 'name', 'description', 'parameters', 'style', 'header', 'footer', 'classification', 'samples', 'blocks'}, '')
+    _no_unknown(raw, {'schema', 'name', 'description', 'parameters', 'style', 'header', 'footer', 'classification', 'samples', 'blocks', 'automatic_send', 'copied_from'}, '')
     if raw.get('schema', SCHEMA) != SCHEMA:
         _fail('schema', 'is not %s.' % SCHEMA)
     parameters = _parameters(raw.get('parameters'), 'parameters')
@@ -446,6 +472,8 @@ def normalize(raw: Any) -> dict:
         'parameters': parameters, 'style': _style(raw.get('style'), 'style'),
         'header': _band(raw.get('header'), 'header', keys, footer=True), 'footer': _band(raw.get('footer'), 'footer', keys, footer=True),
         'samples': samples, 'blocks': _blocks(raw.get('blocks'), 'blocks', ctx, 0, False, ids),
+        'copied_from': _copied_from(raw.get('copied_from')),
+        'automatic_send': _bool(raw.get('automatic_send'), 'automatic_send'),            # RP-D14: a template marked so may be sent without a person, once signed off
     }
 
 
