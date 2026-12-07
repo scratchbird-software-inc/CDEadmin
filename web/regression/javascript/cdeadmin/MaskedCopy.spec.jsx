@@ -128,8 +128,10 @@ describe('DataDeveloperSurface', () => {
   it('opens on Home and offers the Test data and Masked copy tabs', async () => {
     // eslint-disable-next-line global-require
     const DataDeveloperSurface = require('sources/cdeadmin_ui/modules/data_developer/DataDeveloperSurface').default;
+    // eslint-disable-next-line global-require
+    require('sources/cdeadmin_ui/modules/data_developer/developerSelection').developerSelection.reset();
     const Surface = withTheme(DataDeveloperSurface);
-    render(<Surface client={makeClient()} />);
+    render(<Surface client={{...makeClient(), streams: jest.fn().mockResolvedValue({needs_action: [], running: [], idle: [], counts: {needs_action: 0, running: 0, idle: 0}})}} />);
     expect(screen.getByRole('tab', {name: 'Home'})).toHaveAttribute('aria-selected', 'true');
     fireEvent.click(screen.getByRole('tab', {name: 'Masked copy'}));
     expect(screen.getByRole('tab', {name: 'Masked copy'})).toHaveAttribute('aria-selected', 'true');

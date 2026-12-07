@@ -30,27 +30,3 @@ export function HealthReporterHome() {
       recent: gettext('No recent monitoring work.'), panelsTitle: gettext('What is available')}}
     learn={[{id: 'unknown', label: gettext('Unknown is never green'), hint: gettext('Anything Robin cannot confirm is shown as unknown or not checked, never as good.')}]} />;
 }
-
-export function DataDeveloperHome({connections, openTab}) {
-  const members = useMemberTiles('data-developer');
-  const load = useCallback(async () => ({
-    glance: [
-      {id: 'connections', value: connections.length, label: gettext('Connections open')},
-      {id: 'pipelines', value: 0, unknown: true, label: gettext('Pipelines')}, {id: 'deploys', value: 0, unknown: true, label: gettext('Failed deployments')},
-      {id: 'drift', value: 0, unknown: true, label: gettext('Drift found')},
-    ],
-    panels: [
-      {id: 'env', title: gettext('Environments'), note: gettext('The environment path (development, test, staging, production) with each environment\'s state is planned. Compare, pipelines, change data capture and replication are available as tools; their counts are not collected here yet.')},
-      {id: 'conn', title: gettext('Open connections'), lines: connections.slice(0, 6).map((c) => ({id: c.id, label: c.label || c.name || c.id, detail: c.engine || ''})), empty: gettext('No connection is open. Open one in the Data Navigator to copy data or compare.')},
-    ],
-  }), [connections]);
-  const start = [
-    {id: 'testdata', label: gettext('Make test data'), hint: gettext('rows that look real, safely'), onClick: () => openTab('testdata')},
-    {id: 'copy', label: gettext('Masked copy'), hint: gettext('copy a table with sensitive columns masked'), onClick: () => openTab('copy')},
-    ...members,
-  ];
-  return <HomePage attentionFirst moduleId="data-developer" title={gettext('Data Developer')} load={load} start={start}
-    empty={{attention: gettext('No deployment failed and no capture flow is behind. Items that need action appear here.'), recent: gettext('No recent work. Start with a comparison or a masked copy.'), panelsTitle: gettext('Environments and connections')}}
-    learn={[{id: 'copy', label: gettext('Masked copy'), hint: gettext('A copy never writes unmasked values; the plan is previewed before anything runs.')}]} />;
-}
-DataDeveloperHome.propTypes = {connections: PropTypes.array.isRequired, openTab: PropTypes.func.isRequired};

@@ -96,6 +96,8 @@ import {HealthReporterHome} from './cdeadmin_ui/shell/home/ModuleHomes';
 import DesignPlanningSurface from './cdeadmin_ui/modules/design_planning/DesignPlanningSurface';
 import DesignNavigator from './cdeadmin_ui/modules/design_planning/DesignNavigator';
 import DesignRightDrawer from './cdeadmin_ui/modules/design_planning/DesignRightDrawer';
+import DeveloperStreams from './cdeadmin_ui/modules/data_developer/DeveloperStreams';
+import DeveloperRightDrawer from './cdeadmin_ui/modules/data_developer/DeveloperRightDrawer';
 import ObjectPropertiesInspector, {
   isObjectPermissionsSupported,
 } from './cdeadmin_ui/surfaces/ObjectPropertiesInspector';
@@ -4712,12 +4714,12 @@ function Layouts({browser: _browser, platform, topBarMode = 'menu'}) {
       // A module in the launcher whose surfaces are not built yet opens its Home page (docs/MODULE_MAP.md).
       return {
         title: sequence > 1 ? `${appMeta.label} #${sequence}` : appMeta.label,
-        supportsLeftDrawer: appId === 'project-manager' || appId === 'reporting' || appId === 'design-planning',
-        leftDrawerTitle: appId === 'project-manager' ? gettext('Work Navigator') : appId === 'reporting' ? gettext('Report Navigator') : appId === 'design-planning' ? gettext('Design Navigator') : undefined,
-        renderLeftDrawer: appId === 'project-manager' ? () => <WorkNavigator /> : appId === 'reporting' ? () => <ReportNavigator /> : appId === 'design-planning' ? () => <DesignNavigator client={designStoreClient} /> : undefined,
-        supportsRightDrawer: appId === 'design-planning',
-        supportsTabbedIconBar: appId === 'design-planning',
-        renderRightDrawer: appId === 'design-planning' ? () => <DesignRightDrawer client={designStoreClient} /> : undefined,
+        supportsLeftDrawer: appId === 'project-manager' || appId === 'reporting' || appId === 'design-planning' || appId === 'data-developer',
+        leftDrawerTitle: appId === 'project-manager' ? gettext('Work Navigator') : appId === 'reporting' ? gettext('Report Navigator') : appId === 'design-planning' ? gettext('Design Navigator') : appId === 'data-developer' ? gettext('Streams') : undefined,
+        renderLeftDrawer: appId === 'project-manager' ? () => <WorkNavigator /> : appId === 'reporting' ? () => <ReportNavigator /> : appId === 'design-planning' ? () => <DesignNavigator client={designStoreClient} /> : appId === 'data-developer' ? () => <DeveloperStreams /> : undefined,
+        supportsRightDrawer: appId === 'design-planning' || appId === 'data-developer',
+        supportsTabbedIconBar: appId === 'design-planning' || appId === 'data-developer',
+        renderRightDrawer: appId === 'design-planning' ? () => <DesignRightDrawer client={designStoreClient} /> : appId === 'data-developer' ? () => <DeveloperRightDrawer /> : undefined,
         renderWorkArea: () => {
           if (appId === 'project-manager') return <ProjectManagerSurface appId={appId} />;
           if (appId === 'data-developer') return <DataDeveloperSurface appId={appId} />;

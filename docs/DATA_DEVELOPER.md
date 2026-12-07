@@ -8,6 +8,36 @@ PostgreSQL Licence.
 Owner words for the module (`docs/MODULE_MAP.md`, 2026-12-02): *"data import and export, database Git support, schema diff, screen mesh designer, data migration, CDC developer, replication."*
 Refined in the planning session of 2026-12-03 around the developer's loop: **capture a database's structure in Git, compare it, plan and deploy a reviewed change, move data, and stream changes.**
 
+## Module assembled, 7 December 2026
+
+Data Developer is now **one module** (`web/pgadmin/static/js/cdeadmin_ui/modules/data_developer/`) built to the Home design and the module pattern (`docs/UI_PATTERNS.md`), not a Home page beside separate tools. Nothing here connects a feature that was not connected: the module shows what exists, what is planned and why.
+
+* **Home (first tab, always there):** needs action, finished, connections open, unknown figures for what has no source (pipelines, capture flows, drift), how to start, environments (planned), open connections and what is still planned; customisable (hide, reorder, reset).
+* **Streams board (left drawer, `DeveloperStreams.jsx`, route `GET /cdeadmin/data_developer/streams`):** the person's own data-moving work grouped Needs action, Running and Idle, read from their own activity journal only (it records when a run ends, so Running says nothing is recorded as running yet; an unknown outcome needs action and is never shown as done, DD-D17). Below it the list of surfaces, the unbuilt ones marked PLANNED.
+* **Surfaces:** Test data and Masked copy (built) are tabs; the others open a **status page** (`statusPages.js`: Source control, Compare, Deploy, Migrations, Move data, Pipelines, Change capture, Replication, Environments), each with its DD ids, an honest state, what exists and what it waits on; the five existing frameworks (Schema Compare, Pipelines, Change capture, Replication, Migration) are offered by name from their page, labelled as having screens and no engine adapter.
+* **Right drawer (`DeveloperRightDrawer.jsx`, `limits.js`):** the limits table of section 10 as data: every feature for the selected connection's engine (or another chosen), supported, limited, not viable or to establish, each with its reason; snapshot cells follow DD-D19 and replication for SQLite and DuckDB is "not viable" with the reason (DD-D9).
+* **Icon bar and menus (`dataDeveloperTib.js`):** Home (Compare, Move data, Test data, Customise groups; planned controls disabled with their reason), the open surface's tab, View. Menus are Data and View: a menu appears only when it has an item that works, so Source, Compare and Deploy arrive with their surfaces.
+* **Tests:** Jest `DataDeveloperFrame.spec.jsx` (13) and `MaskedCopy.spec.jsx`; Python `tools/tests/test_data_developer_streams.py` (3).
+
+### What still needs to be finished (the unified list)
+
+Built and reachable: test data (the engine's own dialog), masked copy (seven rules, deterministic, verification report; six engines), the Streams board over the journal, the limits table as data.
+
+| Area | Requirement ids | State | What it needs | Waits on |
+| --- | --- | --- | --- | --- |
+| Source control | DD-GIT-01, 06, 07, 08, DD-D27 | Not built (Git store exists for Analytics jobs) | Structure as files per engine (layout `path/kind/name.sql`), commit, branch, diff, history, remote, conflict screen | Nothing external |
+| Compare | DD-CMP-01 to 05 | Partly | An engine adapter connecting the Schema Compare framework to the six back-end catalogue comparisons; live-to-files and files-to-files; Mapping Review; export a plan as a migration | Structure as files |
+| Deploy | DD-DEP-01 to 07, DD-D4, D12 to D16, D19 | Not built | The deploy sequence with drift check, structure snapshot (and file copy), window check, receipts, unknown outcomes, reverse plan, production confirmation | Compare; Environments; Project Manager calendar |
+| Migrations | DD-GIT-03 to 05, DD-D23 | Not built | Generator, numbered scripts, the applied-migration record mirrored in Robin, drift | Structure as files |
+| Move data | DD-IO-01 to 05 | Partly | One wizard over the per-engine back ends (XLSX and ODS reading now exists), transfer with a conversion table, chunked resumable transfers | None |
+| Pipelines | DD-ETL, DD-D25 | Not built (framework screens) | A runner with delegated credentials (the report scheduler pattern), adapters, run records, lineage, alerts | None |
+| Change capture | DD-CDC, DD-D24 | Partly (back ends for PostgreSQL, MySQL, MariaDB, SQLite) | An adapter connecting the CDC framework; Firebird (triggers or log) and DuckDB (polling); sinks; schema-change prompt | None |
+| Replication | DD-REP, DD-D20 | Partly (back ends for PostgreSQL, MySQL, Firebird) | An adapter; a MariaDB back end; conflicts the engine reports; failover as a plan | None |
+| Environments | DD-ENV, DD-D21 | Not built | Tags and the promotion path, set on the Environments page of Data & Engine Manager (also not built) | Data & Engine Manager |
+| Streams board | DD-D17 | Partly | Running state needs a runner that records a start; pipelines, flows, deploys and replication links join the board when they exist | The runners above |
+| Limits table | DD-LIM, DD-D23 | Partly | The `?` cells need live checks per engine (structure files, drift check, migration record, ETL, replication conflicts) | The features themselves |
+| Browser acceptance | section 12 | Not done | A run against the mockups, light and dark, 1024 pixels, fifteen locales; the Screen Mesh designer waits for the DDN team (DD-D10) | A DDN-gated frontend build |
+
 ## Refresh, 6 December 2026
 
 Checked against the code on 6 December 2026. Evidence is in the section 3 rows. Section 3 only; requirement rows (DD-*), decisions and acceptance text are not changed and no DD-* row has a state column to update (the module is still a draft; nothing in sections 6 to 12 is implemented as the module).

@@ -27,6 +27,12 @@ export class MaskedCopyClient {
     return response?.data?.data || null;
   }
 
+  // The person's own data-moving work grouped for the Streams board: {needs_action, running, idle, counts, running_note}.
+  async streams() {
+    const response = await this.api.get('/cdeadmin/data_developer/streams');
+    return response?.data?.data || {needs_action: [], running: [], idle: [], counts: {needs_action: 0, running: 0, idle: 0}};
+  }
+
   // The test-data tool the engine's descriptor declares for a registered server: {engine, tab, label}.
   async testDataTool(sid) {
     const response = await this.api.post('/cdeadmin/data_developer/test_data_tool', {sid});

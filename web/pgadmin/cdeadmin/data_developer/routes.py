@@ -124,6 +124,15 @@ def init_app(app) -> None:
         except MaskedCopyRefused as error:
             return jsonify(success=0, errormsg=str(error)), 400
 
+    @api.route('/cdeadmin/data_developer/streams', methods=['GET'])
+    @pga_login_required
+    def streams():
+        """The person's own data-moving work, grouped for the Streams board. Read from their own journal only."""
+        from ..design_store.activity_journal import shared_journal
+        from .streams import KINDS, build_streams
+        entries = shared_journal().entries(int(current_user.id), kinds=list(KINDS), limit=200)
+        return jsonify(success=1, data=build_streams(entries))
+
     @api.route('/cdeadmin/data_developer/test_data_tool', methods=['POST'])
     @pga_login_required
     def test_data_tool():

@@ -8,7 +8,7 @@ import HomePage from 'sources/cdeadmin_ui/shell/home/HomePage';
 import AnalyticsHome, {analyticsHomeData} from 'sources/cdeadmin_ui/modules/bi_jobs/AnalyticsHome';
 import ReportingHome from 'sources/cdeadmin_ui/modules/reporting/ReportingHome';
 import ProjectManagerHome from 'sources/cdeadmin_ui/modules/project_manager/ProjectManagerHome';
-import {HealthReporterHome, DataDeveloperHome} from 'sources/cdeadmin_ui/shell/home/ModuleHomes';
+import {HealthReporterHome} from 'sources/cdeadmin_ui/shell/home/ModuleHomes';
 import {reportSelection} from 'sources/cdeadmin_ui/modules/reporting/reportSelection';
 import {workSelection} from 'sources/cdeadmin_ui/modules/project_manager/workSelection';
 
@@ -128,14 +128,5 @@ describe('the other Homes are never blank', () => {
     expect(await screen.findByRole('group', {name: 'Monitoring'})).toHaveTextContent('nothing is monitored');
     expect(screen.queryByText('OK')).toBeNull();
     expect(screen.getByLabelText('0 Hosts and services monitored')).toBeInTheDocument();
-  });
-  it('Data Developer shows the open connections, unknown figures as unknown, and opens its tools', async () => {
-    const openTab = jest.fn();
-    const Home = withTheme(DataDeveloperHome);
-    render(<Home connections={[{id: 'c1', label: 'Orders', engine: 'postgresql'}]} openTab={openTab} />);
-    expect(await screen.findByLabelText('1 Connections open')).toBeInTheDocument();
-    expect(screen.getByLabelText('Unknown Pipelines')).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', {name: /Masked copy/}));
-    expect(openTab).toHaveBeenCalledWith('copy');
   });
 });

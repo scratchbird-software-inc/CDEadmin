@@ -1,0 +1,69 @@
+/////////////////////////////////////////////////////////////
+//
+// CDEadmin - Multi-engine Database Administration
+//
+// Copyright (C) 2013 - 2026, The pgAdmin Development Team
+// This software is released under the PostgreSQL Licence
+//
+//////////////////////////////////////////////////////////////
+
+// The Data Developer icon bar and menus (docs/UI_PATTERNS.md sections 5 and 6, docs/UI_DATA_DEVELOPER_SCREENS.md): Home, the surface open, View. Home has the groups Compare, Move data and
+// Customise; a control for something planned is shown disabled with its reason (DD-D9). A menu appears only when it has an item that works, so the Source, Compare and Deploy menus of the
+// design arrive with their surfaces; today the menus are Data and View. Every control names a registered action with a handler.
+
+import gettext from 'sources/gettext';
+import {T_ACTION_STATUS, T_ACTION_TARGET_KIND} from '../../actions/t_actions';
+
+export const DEVELOPER_APPLICATION = 'data-developer';
+export const DEVELOPER_HANDLERS = Object.freeze(['home', 'testData', 'maskedCopy', 'refresh', 'customise', 'toggleLeftDrawer', 'toggleRightDrawer']);
+const PLANNED = gettext('Planned, not available yet. Choose it under Surfaces to see what it waits on.');
+
+export function buildDataDeveloperTiB({pfx, state: s, handlers: h}) {
+  const actions = [];
+  const reg = (suffix, icon, text, invoke, {enabled = true, hint} = {}) => {
+    const id = `${pfx}.${suffix}`;
+    actions.push({id, icon, application: DEVELOPER_APPLICATION, defaultText: text, defaultHint: hint || text, focusScoped: true,
+      status: enabled ? T_ACTION_STATUS.ENABLED : T_ACTION_STATUS.DISABLED, target: {kind: T_ACTION_TARGET_KIND.CLIENT, invoke}});
+    return id;
+  };
+  const home = reg('home', 'tib.jump_row', gettext('Home'), () => h.home(), {hint: gettext('Go to the Home of Data Developer')});
+  const compare = reg('compare.compare', 'tib.cmp_run', gettext('Compare'), () => {}, {enabled: false, hint: PLANNED});
+  const toGit = reg('compare.git', 'tib.git_sync', gettext('To Git'), () => {}, {enabled: false, hint: PLANNED});
+  const plan = reg('compare.plan', 'tib.new', gettext('Make plan'), () => {}, {enabled: false, hint: PLANNED});
+  const importData = reg('move.import', 'tib.import_data', gettext('Import'), () => {}, {enabled: false, hint: PLANNED});
+  const exportData = reg('move.export', 'tib.export_data', gettext('Export'), () => {}, {enabled: false, hint: PLANNED});
+  const transfer = reg('move.transfer', 'tib.jump_row', gettext('Transfer'), () => {}, {enabled: false, hint: PLANNED});
+  const testData = reg('data.testdata', 'tib.new', gettext('Test data'), () => h.testData(), {hint: gettext('Make rows that look real in a table, safely')});
+  const maskedCopy = reg('data.copy', 'tib.copy', gettext('Masked copy'), () => h.maskedCopy(), {hint: gettext('Copy tables to another database with sensitive columns masked')});
+  const customise = reg('customise.page', 'action.settings', gettext('Customise this Home'), () => h.customise(), {hint: gettext('Show, hide and reorder the bands of the Home; kept in this browser')});
+  const refresh = reg('customise.refresh', 'tib.refresh', gettext('Refresh'), () => h.refresh(), {hint: gettext('Read the streams again')});
+  const left = reg('view.left', 'tib.jump_row', gettext('Streams'), () => h.toggleLeftDrawer(), {hint: gettext('Show or hide the Streams board and the list of surfaces')});
+  const right = reg('view.right', 'tib.jump_row', gettext('Limits'), () => h.toggleRightDrawer(), {hint: gettext('Show or hide the limits of the selected engine')});
+  const surfaceTab = s.tab === 'testdata' || s.tab === 'copy' ? [{
+    id: `${pfx}.tab.surface`, label: s.tab === 'copy' ? gettext('Masked copy') : gettext('Test data'),
+    groups: [{id: 'create', label: gettext('Create'), controls: [{id: maskedCopy, actionId: maskedCopy, size: 'large'}, testData]}],
+  }] : [];
+  const ribbonTabs = [
+    {id: `${pfx}.tab.home`, label: gettext('Home'), groups: [
+      {id: 'compare', label: gettext('Compare'), controls: [{id: compare, actionId: compare, size: 'large'}, toGit, plan]},
+      {id: 'move', label: gettext('Move data'), controls: [{id: importData, actionId: importData, size: 'large'}, exportData, transfer]},
+      {id: 'data', label: gettext('Test data'), controls: [{id: testData, actionId: testData, size: 'large'}, maskedCopy]},
+      {id: 'customise', label: gettext('Customise'), controls: [{id: customise, actionId: customise, size: 'large'}, refresh]},
+    ]},
+    ...surfaceTab,
+    {id: `${pfx}.tab.view`, label: gettext('View'), groups: [
+      {id: 'go', label: gettext('Go to'), controls: [{id: home, actionId: home, size: 'large'}]},
+      {id: 'drawers', label: gettext('Drawers'), controls: [{id: left, actionId: left, size: 'large'}, right]},
+    ]},
+  ];
+  return {actions, ribbonTabs};
+}
+
+export function buildDataDeveloperMenus(pfx) {
+  const item = (suffix, label, iconKey, index) => ({id: `${pfx}.${suffix}`, actionId: `${pfx}.${suffix}`, label, iconKey, index});
+  return [
+    {name: 'data-developer-data', label: gettext('Data'), index: 10, items: [item('data.testdata', gettext('Test data'), 'tib.new', 10), item('data.copy', gettext('Masked copy'), 'tib.copy', 20)]},
+    {name: 'data-developer-view', label: gettext('View'), index: 20, items: [item('home', gettext('Home'), 'tib.jump_row', 10), item('view.left', gettext('Streams'), 'tib.jump_row', 20),
+      item('view.right', gettext('Limits'), 'tib.jump_row', 30), item('customise.page', gettext('Customise this Home'), 'action.settings', 40), item('customise.refresh', gettext('Refresh'), 'tib.refresh', 50)]},
+  ];
+}
