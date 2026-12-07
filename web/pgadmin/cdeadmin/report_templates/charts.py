@@ -15,6 +15,9 @@ trend, area, pie and donut, scatter and bubble (as points), and the single-numbe
 (heatmap, boxplot, treemap, funnel, histogram, timeline, pivot, table, ...) is **not drawn**: the report shows the framed "Chart unavailable" note with
 its reason and the alternative text. The picture follows the display's mapping (x, y, series) and its colour, number format and axis titles; the rows are
 the ones the display's own result policy lets the person see (``bi_jobs.runner.display_table``).
+
+
+TEMPORARY (owner decision, 2026-12-06): this PIL drawing is a stopgap. Remove it as soon as Robin has a server-side DDN rendering engine; report charts then render through that engine.
 """
 
 from __future__ import annotations
