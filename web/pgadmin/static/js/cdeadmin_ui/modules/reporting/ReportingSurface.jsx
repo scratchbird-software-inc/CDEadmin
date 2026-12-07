@@ -16,7 +16,7 @@ import PropTypes from 'prop-types';
 import {Button} from '../../primitives/Button';
 import {Box, Stack} from '../../primitives/Layout';
 import {TextField} from '../../primitives/Field';
-import ModuleHome from '../../shell/ModuleHome';
+import ReportingHome from './ReportingHome';
 import TemplateDesigner from './TemplateDesigner';
 import ReportEditor from './ReportEditor';
 import ReportsTab from './ReportsTab';
@@ -27,7 +27,7 @@ import {ReportClient, reportError} from './reportClient';
 import {reportSelection, useReportSelection} from './reportSelection';
 import {STATUS_WORDS} from './templateModel';
 
-const TABS = [['templates', 'Templates'], ['reports', 'Reports'], ['schedules', 'Schedules'], ['home', 'Home']];
+const TABS = [['home', 'Home'], ['templates', 'Templates'], ['reports', 'Reports'], ['schedules', 'Schedules']];
 
 function TemplateList({client, list, can, onChanged}) {
   const [name, setName] = useState('');
@@ -115,7 +115,7 @@ export default function ReportingSurface({appId = 'reporting', client}) {
       {tab === 'reports' && !selection.reportId ? <ReportsTab client={reports} templates={list.items} onChanged={changed} /> : null}
       {tab === 'reports' && selection.reportId ? <ReportEditor key={selection.reportId} client={reports} reportId={selection.reportId} onChanged={changed} onClose={() => reportSelection.set({reportId: null})} /> : null}
       {tab === 'schedules' ? <SchedulesTab client={reports} templates={list.items} /> : null}
-      {tab === 'home' ? <ModuleHome appId={appId} /> : null}
+      {tab === 'home' ? <ReportingHome client={reports} canEdit={list.can_edit} onChanged={changed} /> : null}
     </Box>
   );
 }

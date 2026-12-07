@@ -563,6 +563,38 @@ def _register_routes(app, project_asset_service) -> None:
             )
         )
 
+    def _may_accept_cube() -> bool:
+        """One permission accepts a cube (DP-D26): administrators hold it by default (the one user does in desktop mode), others when it is granted."""
+        import config
+        if not getattr(config, 'SERVER_MODE', True):
+            return True
+        has_role = getattr(current_user, 'has_role', None)
+        if has_role and has_role('Administrator'):
+            return True
+        has_permission = getattr(current_user, 'has_permission', None)
+        return bool(callable(has_permission) and has_permission('design.cube.accept'))
+
+    @api.route(
+        '/cdeadmin/api/projects/<project_id>/designs/<design_id>'
+        '/versions/<int:version>/accept-preview',
+        methods=['POST'],
+    )
+    @pga_login_required
+    def version_accept_preview(project_id: str, design_id: str, version: int):
+        uid, role_ids = principal()
+        _check_project_access(project_asset_service, uid, role_ids, project_id, 'viewer')
+        body = request.get_json(silent=True) or {}
+
+        def _preview(store: DesignStore, proc: StoreDDNProcess):
+            if store.get_design(design_id, version=version)['kind'] != 'cube':
+                raise DesignStoreConflict('Only a cube has database changes to review before it is accepted.')
+            out = CubeDesignSync(store, proc, _semantic_service_for_app(current_app)).accept_preview(
+                design_id, version, target_engine=str(body.get('target_engine') or 'postgresql'))
+            out['may_accept'] = _may_accept_cube()
+            return out
+
+        return invoke(_preview)
+
     @api.route(
         '/cdeadmin/api/projects/<project_id>/designs/<design_id>'
         '/versions/<int:version>/accept',
@@ -582,6 +614,11 @@ def _register_routes(app, project_asset_service) -> None:
         def _accept_version(store: DesignStore, proc: StoreDDNProcess):
             design = store.get_design(design_id, version=version)
             if design['kind'] == 'cube':
+                if not _may_accept_cube():
+                    raise DesignStoreForbidden(
+                        'Accepting a cube needs the permission to accept cubes '
+                        '(design.cube.accept), held by administrators by default.'
+                    )
                 accepted = CubeDesignSync(
                     store,
                     proc,
@@ -600,6 +637,9 @@ def _register_routes(app, project_asset_service) -> None:
                         body.get('target_engine') or 'postgresql'
                     ),
                     comment=str(body.get('comment') or ''),
+                    materialization_reviewed=bool(
+                        body.get('materialization_reviewed', False)
+                    ),
                 )
                 return {
                     **accepted['design'],

@@ -208,6 +208,12 @@ describe('Task-specific Cube Designer', () => {
         sql_preview:
           'CREATE MATERIALIZED VIEW "agg_orders" AS SELECT COUNT(1) FROM "orders";',
       })),
+      acceptPreview: jest.fn(async () => ({
+        review_required: true, may_accept: true, applied_immediately: false,
+        plan: {has_database_changes: true, destructive_warning: 'Materialized aggregate changes alter physical database objects.',
+          differences: [{materialization_id: 'agg_orders', name: 'agg_orders', change_kind: 'created'}],
+          sql_preview: 'CREATE MATERIALIZED VIEW "agg_orders" AS SELECT COUNT(1) FROM "orders";'},
+      })),
       acceptVersion: jest.fn(async () => {
         curStatus = 'accepted';
         return {
@@ -384,12 +390,19 @@ describe('Task-specific Cube Designer', () => {
     switchRibbonTab('Cube');
     fireEvent.click(screen.getByRole('button', {name: 'Accept Cube'}));
     const acceptDialog = await screen.findByRole('dialog');
+    // DP-D13: the accept waits for the plan of database changes and for the person's word that it was reviewed.
+    const review = await within(acceptDialog).findByTestId('accept-review');
+    expect(review).toHaveTextContent('CREATE MATERIALIZED VIEW');
+    expect(within(acceptDialog).getByRole('button', {name: 'Accept & apply'})).toBeDisabled();
+    expect(review).toHaveTextContent('Review the database changes below and confirm you did.');
+    fireEvent.click(within(acceptDialog).getByLabelText('I have reviewed these database changes'));
     fireEvent.click(
       within(acceptDialog).getByRole('button', {name: 'Accept & apply'})
     );
     await waitFor(() =>
       expect(mockClient.acceptVersion).toHaveBeenCalledTimes(1)
     );
+    expect(mockClient.acceptVersion.mock.calls[0][3]).toEqual(expect.objectContaining({materializationReviewed: true}));
     expect(
       await screen.findByText(/Accepted version applied to semantic-model store/)
     ).toBeInTheDocument();

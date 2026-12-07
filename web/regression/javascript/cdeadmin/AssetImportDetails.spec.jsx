@@ -201,6 +201,7 @@ describe('WorkNavigator and the surface', () => {
       relationships: jest.fn().mockResolvedValue({links: [], linked_from: []}),
       importBatches: jest.fn().mockResolvedValue([]), importPreview: jest.fn(),
     };
+    workSelection.set({tab: 'assets'});
     render(<Surface client={client} />);
     await screen.findByRole('table', {name: 'Server assets'});
     fireEvent.click(screen.getByRole('button', {name: 'Details of alpha'}));

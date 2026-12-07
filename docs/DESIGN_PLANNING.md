@@ -5,6 +5,34 @@ PostgreSQL Licence.
 
 *Documentation last reviewed: 6 December 2026 (sections 4, 5.1 and 5.3a status statements refreshed against the code; the rest of the sections have no code to compare), for Alpha 0.4 (in preparation, not yet released). Specification written 3 December 2026.*
 
+## Module assembled, 7 December 2026
+
+Design & Planning is now **one module** (`web/pgadmin/static/js/cdeadmin_ui/modules/design_planning/`), not a Home page beside two separate applications:
+
+* **Frame (UI-D1, section 3).** The Home is the first tab and is always there (`DesignPlanningHome.jsx`, from the design store: models, cubes, designs in review, status bar, what is still planned, new-person and returning-person ordering). A model or a cube chosen anywhere opens **its existing designer** (`ERDDesignerSurface`, `CubeDesignerSurface`) as a second, closable tab on the same design store; a planned surface opens its **status page** (`PlannedSurface.jsx`, data in `plannedSurfaces.js`).
+* **Design Navigator (left drawer, `DesignNavigator.jsx`),** in the mockup's order: Models, Diagrams, Landscapes, Whiteboards, Mind maps, Documents, Cubes, Data dictionary, then More notations and Model and files. Models, Diagrams and Cubes hold the existing navigators with their create, import and open flows; the rest are marked PLANNED (shape and word, DP-D14) and open their status page (DP-D9: never hidden, never offered as working).
+* **Frame (7 December 2026, second step).** Icon bar, menus (Design, Edit, Diagram, View), right drawer and Customise: see the first rows of the table below. A Document menu arrives with documents.
+* **Tests.** Jest `DesignPlanning.spec.jsx` (6): navigator order and planned marks, open a model and a cube, Home figures, planned page, never blank. The designers are mocked there; they keep their own specs.
+* **Fixed on the way:** the Home read `status` where the design store returns `head_status`; the Home and the work area now agree with the store.
+
+### What still needs to be finished (the unified list)
+
+Built and reachable now: models (four levels, import from SQL, DBML and catalogue, standards, checkpoints, alter plan, drift for deployment diagrams), cubes (model, usage, accept, perspectives, translations, export), diagrams (Crow's foot and the relations graph).
+
+| Area | Requirement ids | State | What it needs | Waits on |
+| --- | --- | --- | --- | --- |
+| Data dictionary | DP-DOC-01, 02, 06, DP-D15 | Not built | A dictionary view generated from a model and the live catalogue with differences; descriptions and owners in the model; comment read and write-back through a reviewed plan (not SQLite) | Nothing external: can be built now |
+| Markdown documents | DP-DOC-04, 05, 07, DP-D23 | Not built | Editor with preview, `[[kind:name]]` links, Git, publish through Reporting (its writers now exist), search | Nothing external |
+| Model and files | DP-SRC-01 to 05, DP-D12, DP-D17 | Partly | A Compare tab; write generated SQL to a repository; read files back; per-difference Carry, Direction, Effect | Data Developer source control (DD-GIT-01) |
+| Landscapes | DP-LAND-01 to 07, DP-D19 to D21 | Not built (ERD drift only) | Generator from the registered estate, bound hand-drawn elements, drift overlay with Ignore and Keep as planned, rack view as its own screen | DDN `network.*` profiles; Health Reporter for status |
+| Whiteboards (stand-alone) | DP-WB, DP-WB-P1 | Not built | A stand-alone asset on the shared libraries | DDN confirmation of pen and sticky notes |
+| Mind maps | DP-MM-01 to 06, DP-D22 | Not built | Designer, links to work items and assets, Markdown outline and image export | DDN `mindmap.basic@1` and its layout; Project Manager work items |
+| More notations | DP-NOT, DP-D6, DP-D11 | Not built | Catalogue mappings and designers for Chen, UML class and general diagrams | DDN profiles confirmed to match the DDN reference |
+| Models: surface fixes | DP-ERD-08, findings 17 and 44 | Open | Legible text in the stacked view; the sample template; layout stored in DDN `position` and `pinned` instead of the private `scratchrobin.layout` annotation | DDN layout procedures and golden measurements |
+| Cubes: designer forms | CB-MOD-06 to 09, 11, DP-D13, DP-D26 | **Built 7 December 2026** (not seen in a browser) | Dialogs for calculated measures, KPIs, hierarchies (several per dimension, ordered levels, parent-child, ragged) and many-to-many bridges (`CubeAdvancedDialogs.jsx`, `cubeAdvancedModel.js`); KPIs and bridges carried in the cube's DDN and surviving the round trip; the accept now waits for the plan of database changes and the person's confirmation (`accept-preview` route, 409 without it); one permission `design.cube.accept` (administrators by default, the one user in desktop mode) | **Still open:** the compiler does not allocate a measure across a bridge (a query by a bridged dimension compiles with the "may count more than once" warning; splitting equally or by weight is stored and a query that needs it is refused); KPIs have a form and an evaluator but no display (the explorer); the KPI carry in DDN is Robin's own record block until DDN expands its dimensional profile; time-intelligence editor |
+| Frame details | UI-D1, DP-D16 | **Built 7 December 2026** (not seen in a browser) | Icon bar Home, the open design's tab (Model or Cube), View, with Create, Document and Customise groups (planned controls disabled with their reason); menus Design, Edit, Diagram, View (Edit and Diagram only when a design is open; no Document menu until documents exist); right drawer (properties, save-point history, notes marked planned; what is new on Home); Customise on every module Home (hide, reorder, reset, kept in the browser) | The designers keep their own internal toolbars; Edit and Diagram reach the open designer through its tool events (cut, copy, paste, select, area, align, layers, checkpoints) and have not been run in a browser; Undo and Redo are not offered in the menu |
+| Browser acceptance | section 8 | Not done | A browser run against the mockups (`docs/en_US/design_assets/design_planning/`), light and dark, 1024 pixels, fifteen locales | A DDN-gated frontend build |
+
 ## Refresh, 6 December 2026
 
 Read against the code on 6 December 2026. Python tests run: `tools/tests/test_erd_extensions.py` and `test_shared_ddn_and_erd.py` (10 passed). No Jest or browser run, so nothing below is a UI or browser acceptance. Owner decisions, requirement text and IDs are unchanged. The sections 5.x tables have no state column; rows there are reported here instead.

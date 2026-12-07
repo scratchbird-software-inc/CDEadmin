@@ -14,6 +14,7 @@
  * configuration store and the local BI database; this surface only calls the job routes.
  */
 
+import AnalyticsHome from './AnalyticsHome';
 import {useCallback, useEffect, useMemo, useRef, useState} from 'react';
 import PropTypes from 'prop-types';
 import gettext from 'sources/gettext';
@@ -26,7 +27,6 @@ import {Select} from '../../primitives/Choice';
 import {ExplorerTreeEntryRow} from '../../projects/ProjectExplorer';
 import {useProjectInstanceScope, useProjectShell} from '../../shell/ProjectShell';
 import {Dialog} from '../../overlays/Dialog';
-import {EmptyState} from '../../feedback/EmptyState';
 import {BIJobsClient} from './jobsClient';
 import {ConnectionsDialog} from './ConnectionsDialog';
 import {DatasourceDialog} from './DatasourceDialog';
@@ -401,8 +401,7 @@ export function BIJobsSurface({client: supplied}) {
 
         <Box sx={{flex: 1, overflow: 'auto', p: 1.5}}>
           {!job && !loading && (
-            <EmptyState message={jobs.length ? gettext('Select a job in the list, or create a new one.') : gettext('No jobs yet. Create a job to bring data from your connections together.')}
-              action={<Button intent="primary" onClick={handlers.newJob}>{gettext('New job')}</Button>} />
+            <AnalyticsHome jobs={jobs} library={library} handlers={handlers} open={(id) => { setSelectedNodeId(id); setSelectedCollection(''); setSelectedId(id); }} />
           )}
           {job && (
             <Stack gap="standard">

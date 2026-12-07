@@ -12,7 +12,7 @@
 
 import {useSyncExternalStore} from 'react';
 
-let state = Object.freeze({typeId: null, tab: 'assets', changes: 0});
+let state = Object.freeze({typeId: null, tab: 'home', changes: 0});
 const listeners = new Set();
 
 export const workSelection = {
@@ -23,7 +23,7 @@ export const workSelection = {
   },
   changed() { workSelection.set({changes: state.changes + 1}); },
   subscribe(listener) { listeners.add(listener); return () => listeners.delete(listener); },
-  reset() { state = Object.freeze({typeId: null, tab: 'assets', changes: 0}); listeners.forEach((listener) => listener()); },
+  reset() { state = Object.freeze({typeId: null, tab: 'home', changes: 0}); listeners.forEach((listener) => listener()); },
 };
 
 export function useWorkSelection() {

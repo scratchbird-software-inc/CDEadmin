@@ -236,7 +236,7 @@ describe('TemplateDesigner: parameters, page, samples, preview', () => {
 });
 
 describe('Report Navigator and Reporting surface', () => {
-  beforeEach(() => reportSelection.reset());
+  beforeEach(() => { reportSelection.reset(); reportSelection.set({tab: 'templates'}); });
   const Navigator = withTheme(ReportNavigator);
   const Surface = withTheme(ReportingSurface);
 
@@ -278,5 +278,15 @@ describe('Report Navigator and Reporting surface', () => {
     expect(screen.queryByRole('button', {name: 'Create template'})).toBeNull();
     expect(screen.getByRole('tab', {name: 'Templates'})).toHaveAttribute('aria-selected', 'true');
     expect(screen.getByRole('tab', {name: 'Home'})).toHaveAttribute('aria-selected', 'false');
+  });
+
+  it('opens to the Home tab, first, so the module never starts on an empty area', async () => {
+    reportSelection.reset();
+    const client = makeClient({reports: jest.fn().mockResolvedValue({items: []}), schedules: jest.fn().mockResolvedValue({items: []}),
+      delivery: jest.fn().mockResolvedValue({email: {enabled: false}, folder: {enabled: false}}), standard: jest.fn().mockResolvedValue({items: []})});
+    render(<Surface client={client} />);
+    expect(await screen.findByTestId('module-home-reporting')).toBeInTheDocument();
+    expect(screen.getAllByRole('tab')[0]).toHaveTextContent('Home');
+    expect(screen.getByRole('tab', {name: 'Home'})).toHaveAttribute('aria-selected', 'true');
   });
 });

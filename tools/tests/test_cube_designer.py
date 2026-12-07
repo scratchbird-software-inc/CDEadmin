@@ -437,12 +437,24 @@ class CubeDesignerTests(unittest.TestCase):
 
             # Accepting v1 applies it to SemanticModelService and returns a
             # native-review materialization plan without direct DB execution.
+            # DP-D13: a version that changes the database is refused until its plan was reviewed, and nothing is applied by the refusal.
+            preview = sync.accept_preview(design_id, 1, target_engine='duckdb')
+            self.assertTrue(preview['review_required'])
+            self.assertTrue(preview['plan']['has_database_changes'])
+            self.assertFalse(preview['applied_immediately'])
+            with self.assertRaises(DesignStoreConflict):
+                sync.accept_cube(
+                    design_id, 1, actor_id=7, endpoint_id='ep-1',
+                    target_engine='duckdb',
+                )
+            self.assertEqual(sem_svc.list(7, 'ep-1'), [])
             accepted = sync.accept_cube(
                 design_id,
                 1,
                 actor_id=7,
                 endpoint_id='ep-1',
                 target_engine='duckdb',
+                materialization_reviewed=True,
             )
             self.assertEqual(accepted['design']['active_version'], 1)
             self.assertEqual(

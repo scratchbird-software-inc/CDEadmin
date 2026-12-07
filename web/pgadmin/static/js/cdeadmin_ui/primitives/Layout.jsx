@@ -19,6 +19,29 @@ function spacingPx(value) {
   return value;
 }
 
+// Theme words some code passes in ``sx`` (MUI names), mapped to the design tokens so they draw in every colour scheme and in dark mode.
+const THEME_VALUES = {
+  divider: 'var(--sr-border-subtle)', 'text.primary': 'var(--sr-text-primary)', 'text.secondary': 'var(--sr-text-secondary)', 'text.disabled': 'var(--sr-text-muted)',
+  'success.main': 'var(--sr-success)', 'warning.main': 'var(--sr-warning)', 'error.main': 'var(--sr-danger)', 'background.paper': 'var(--sr-surface-card)',
+};
+// Keys the Box already maps by hand above; everything else a person writes in ``sx`` that is a plain CSS property is passed on (it used to be dropped silently, so a border,
+// a grid, a colour or a padding written as ``padding`` never drew). Spacing numbers are in steps of 8 pixels, a border radius in steps of 4, as in the shorthand keys.
+const HANDLED = new Set(['display', 'flex', 'flexDirection', 'flexWrap', 'alignItems', 'justifyContent', 'gap', 'p', 'px', 'py', 'pt', 'pb', 'pl', 'pr', 'm', 'mt', 'mb', 'ml', 'mr',
+  'minWidth', 'maxWidth', 'minHeight', 'maxHeight', 'width', 'height', 'overflow', 'position']);
+const SPACING = /^(padding|margin)(Top|Right|Bottom|Left|Inline|Block)?$/;
+
+function passThrough(sx) {
+  const out = {};
+  Object.entries(sx).forEach(([key, value]) => {
+    if (HANDLED.has(key) || value === undefined || value === null || typeof value === 'object' || key.startsWith('&') || key === 'bgcolor') return;
+    if (typeof value === 'number' && SPACING.test(key)) out[key] = `${value * 8}px`;
+    else if (typeof value === 'number' && key === 'borderRadius') out[key] = `${value * 4}px`;
+    else out[key] = typeof value === 'string' && THEME_VALUES[value] ? THEME_VALUES[value] : value;
+  });
+  if (sx.bgcolor !== undefined) out.background = THEME_VALUES[sx.bgcolor] || sx.bgcolor;
+  return out;
+}
+
 export const Box = forwardRef(function Box({
   component: Component = 'div',
   sx,
@@ -79,6 +102,7 @@ export const Box = forwardRef(function Box({
     ...(position !== undefined ? {position} : {}),
   };
   const sxStyle = sx && typeof sx === 'object' ? {
+    ...passThrough(sx),
     ...(sx.display !== undefined ? {display: sx.display} : {}),
     ...(sx.flex !== undefined ? {flex: sx.flex} : {}),
     ...(sx.flexDirection !== undefined ? {flexDirection: sx.flexDirection} : {}),

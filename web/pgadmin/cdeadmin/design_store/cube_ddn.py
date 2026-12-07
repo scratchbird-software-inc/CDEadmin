@@ -422,6 +422,7 @@ def semantic_model_to_ddn(
         'relationships': normalized['relationships'],
         'has_explicit_measure_groups': 'measure_groups' in normalized,
         'has_explicit_perspectives': 'perspectives' in normalized,
+        'has_explicit_kpis': 'kpis' in normalized,
         'has_explicit_translations': 'translations' in normalized,
         'parameters': normalized['parameters'],
         'default_filters': normalized['default_filters'],
@@ -877,6 +878,42 @@ def semantic_model_to_ddn(
                     '',
                 ])
 
+    for kpi in normalized.get('kpis', []):
+        kid = kpi['id']
+        kel_id = _alloc_id(id_map, f'kpi:{kid}')
+        krec_id = _alloc_id(id_map, f'record:kpi:{kid}')
+        star_items.append(kel_id)
+        k_rows = [['Value measure', kpi['value_measure']], ['Direction', kpi['direction']],
+                  ['Good / warning', '%s / %s' % (kpi['status']['good'], kpi['status']['warning'])]]
+        if kpi['target']['kind'] == 'measure':
+            k_rows.insert(1, ['Target measure', kpi['target']['measure']])
+        elif kpi['target']['kind'] == 'constant':
+            k_rows.insert(1, ['Target', str(kpi['target']['value'])])
+        if kpi.get('trend'):
+            k_rows.append(['Trend tolerance', str(kpi['trend']['tolerance'])])
+        lines.extend([
+            f'element {_q(kel_id)} as "semantic_model"',
+            '    with',
+            f'        id {_q(kel_id)}',
+            f'        title {_q(kpi["name"])}',
+        ])
+        _emit_inline_table(lines, [('field', 'Field'), ('value', 'Value')], k_rows)
+        lines.append('')
+        _emit_companion_record(lines, krec_id, block_kind='kpi', subject_id=kel_id, logical_name=kid, fields={'kpi_json': _json_str(kpi)})
+        kvm = kpi['value_measure']
+        if kvm in measure_el_ids:
+            krel_id = _alloc_id(id_map, f'rel:kpi_value:{kid}')
+            star_items.append(krel_id)
+            lines.extend([
+                f'relation {_q(krel_id)} as "uses"',
+                f'    endpoint {_q(kel_id)}',
+                f'    endpoint {_q(measure_el_ids[kvm])}',
+                '    with',
+                f'        id {_q(krel_id)}',
+                '        title "measures"',
+                '',
+            ])
+
     for tr in normalized.get('translations', []):
         tid = tr['id']
         trec_id = _alloc_id(id_map, f'record:translation:{tid}')
@@ -1124,6 +1161,7 @@ def ddn_to_semantic_model(ddn_text: str) -> dict[str, Any]:
     materializations: list[dict[str, Any]] = []
     perspectives: list[dict[str, Any]] = []
     translations: list[dict[str, Any]] = []
+    kpis: list[dict[str, Any]] = []
 
     for block in blocks:
         x_rec = _extract_x_record(block)
@@ -1191,6 +1229,13 @@ def ddn_to_semantic_model(ddn_text: str) -> dict[str, Any]:
             perspectives.append(persp)
             element_ids[f"perspective:{persp['id']}"] = subj_id
             element_ids[f"record:perspective:{persp['id']}"] = block['id']
+        elif bkind == 'kpi' and rec.get('kpi_json'):
+            kpi = json.loads(rec['kpi_json'])
+            if subj_id in titles_by_id:
+                kpi['name'] = titles_by_id[subj_id]
+            kpis.append(kpi)
+            element_ids[f"kpi:{kpi['id']}"] = subj_id
+            element_ids[f"record:kpi:{kpi['id']}"] = block['id']
         elif bkind == 'translation' and rec.get('translation_json'):
             tr = json.loads(rec['translation_json'])
             translations.append(tr)
@@ -1243,6 +1288,8 @@ def ddn_to_semantic_model(ddn_text: str) -> dict[str, Any]:
         raw_model['perspectives'] = perspectives
     if envelope.get('has_explicit_translations') or translations:
         raw_model['translations'] = translations
+    if envelope.get('has_explicit_kpis') or kpis:
+        raw_model['kpis'] = kpis
 
     try:
         validated = public_model(validate_model(raw_model))
@@ -1289,6 +1336,7 @@ def diff_cube_ddn(
         'measure_groups',
         'perspectives',
         'translations',
+        'kpis',
         'parameters',
         'materializations',
     )
@@ -1348,7 +1396,7 @@ def diff_cube_ddn(
 
     for sec in sections:
         if (
-            sec in {'measure_groups', 'perspectives', 'translations'}
+            sec in {'measure_groups', 'perspectives', 'translations', 'kpis'}
             and sec not in base_m
             and sec not in active_m
             and sec not in draft_m
@@ -1977,7 +2025,11 @@ class CubeDesignSync:
         target_engine: str = 'postgresql',
         semantic_service=None,
         comment: str = '',
+        materialization_reviewed: bool = False,
     ) -> dict[str, Any]:
+        """Accept and apply a cube version. **A cube cannot be accepted until its database changes have been reviewed** (DP-D13): when the version would change the
+        database (materialized aggregates), the caller must say ``materialization_reviewed`` after seeing the plan from ``accept_preview``; otherwise the accept is refused
+        and nothing is applied."""
         target_doc = self.store.get_design(design_id, version=version)
         prev_active_ver = target_doc.get('active_version')
         prev_active_model = None
@@ -2008,6 +2060,17 @@ class CubeDesignSync:
         )
         candidate_model = candidate_parsed['model']
 
+        mat_plan = preview_cube_materialization_plan(
+            prev_active_model,
+            candidate_model,
+            target_engine=target_engine,
+            element_ids=candidate_parsed['element_ids'],
+        )
+        if mat_plan['has_database_changes'] and not materialization_reviewed:
+            raise DesignStoreConflict(
+                'This cube version changes the database. Review the plan of '
+                'database changes first, then accept.'
+            )
         accepted = self.process.accept_with_policy(
             design_id,
             version,
@@ -2023,18 +2086,23 @@ class CubeDesignSync:
             endpoint_id=endpoint_id,
             semantic_service=semantic_service,
         )
-        mat_plan = preview_cube_materialization_plan(
-            prev_active_model,
-            candidate_model,
-            target_engine=target_engine,
-            element_ids=candidate_parsed['element_ids'],
-        )
         return {
             'design': accepted,
             'cube': candidate_parsed,
             'applied_semantic_model': applied,
             'materialization_review_plan': mat_plan,
         }
+
+    def accept_preview(self, design_id: str, version: int, *, target_engine: str = 'postgresql') -> dict[str, Any]:
+        """What accepting this version would do to the database, without accepting or applying anything: the plan, and whether a review is required before the accept."""
+        target_doc = self.store.get_design(design_id, version=version)
+        active = target_doc.get('active_version')
+        prev = None
+        if active is not None and active != version:
+            prev = ddn_to_semantic_model(self.store.get_design(design_id, version=active)['version']['ddn_text'])['model']
+        parsed = ddn_to_semantic_model(target_doc['version']['ddn_text'])
+        plan = preview_cube_materialization_plan(prev, parsed['model'], target_engine=target_engine, element_ids=parsed['element_ids'])
+        return {'plan': plan, 'review_required': bool(plan['has_database_changes']), 'applied_immediately': False}
 
     def leave_accepted(
         self,

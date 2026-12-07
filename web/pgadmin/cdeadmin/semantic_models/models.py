@@ -87,6 +87,8 @@ WINDOW_OPERATIONS = frozenset({
     'running_sum', 'moving_sum', 'moving_average', 'lag', 'delta',
     'percent_change', 'rank', 'dense_rank',
 })
+# How a measure is shared across the members a many-to-many bridge connects (docs/CUBES.md decision 6, CB-MOD-11): split equally, weighted by a bridge column, or left as it is and flagged.
+BRIDGE_ALLOCATIONS = frozenset({'split_equally', 'weighted_by_measure', 'flag_double_count'})
 DIMENSION_USAGE_KINDS = frozenset({
     'regular', 'referenced', 'fact', 'many_to_many',
 })
@@ -923,6 +925,12 @@ def validate_model(value: Mapping[str, Any]) -> dict[str, Any]:
                 usage['dimension_id'] = dim_id
                 usage['relationship_kind'] = rel_kind
                 usage['active'] = bool(usage.get('active', True))
+                if usage.get('bridge') is not None:
+                    if rel_kind != 'many_to_many':
+                        raise SemanticModelError(
+                            'dimension_usage.bridge is only for a many-to-many usage'
+                        )
+                    usage['bridge'] = _validate_bridge(usage['bridge'], source_ids)
                 if usage.get('granularity_field') is not None:
                     _validate_field_reference(
                         usage['granularity_field'], source_ids
@@ -1463,6 +1471,32 @@ def validate_model(value: Mapping[str, Any]) -> dict[str, Any]:
     if len(encoded) > 1024 * 1024:
         raise SemanticModelError('semantic model exceeds its byte limit')
     return model
+
+
+def _validate_bridge(value, source_ids):
+    """A many-to-many bridge: the bridge table (a source), the column that holds the fact's key, the column that holds the dimension's key, an optional weight column and the
+    allocation rule. Weighted allocation needs the weight column."""
+    bridge = mapping(value, 'dimension_usage.bridge')
+    unknown = set(bridge) - {'source_id', 'fact_key', 'dimension_key', 'weight_field', 'allocation'}
+    if unknown:
+        raise SemanticModelError('dimension_usage.bridge has unknown fields')
+    source_id = identifier(bridge.get('source_id'), 'bridge.source_id')
+    if source_id not in source_ids:
+        raise SemanticModelError('bridge.source_id references an unknown source')
+    out = {'source_id': source_id}
+    for key in ('fact_key', 'dimension_key'):
+        _validate_field_reference(bridge.get(key), source_ids)
+        out[key] = bridge[key]
+    allocation = bridge.get('allocation', 'flag_double_count')
+    if allocation not in BRIDGE_ALLOCATIONS:
+        raise SemanticModelError('bridge.allocation is split_equally, weighted_by_measure or flag_double_count')
+    out['allocation'] = allocation
+    if bridge.get('weight_field') is not None:
+        _validate_field_reference(bridge['weight_field'], source_ids)
+        out['weight_field'] = bridge['weight_field']
+    elif allocation == 'weighted_by_measure':
+        raise SemanticModelError('weighted allocation needs bridge.weight_field')
+    return out
 
 
 def _validate_expression(value, measure_ids, current_id, depth=0):

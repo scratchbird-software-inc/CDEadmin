@@ -740,7 +740,7 @@ def compile_sql(
             'time_intelligence': copy.deepcopy(time_intelligence),
             'windows': copy.deepcopy(query['windows']),
         },
-        'warnings': (
+        'warnings': _bridge_warnings(model, axis_ids) + (
             [
                 'Provider does not declare native rollup; totals are omitted.'
             ] if query['totals'] and not dialect['supports_rollup'] else
@@ -750,6 +750,32 @@ def compile_sql(
             ] if native_rollup_without_order and output_order else []
         ),
     }
+
+
+def _bridge_warnings(model, axis_ids):
+    """What a query must say about a many-to-many dimension it uses (CB-MOD-11). The compiler joins through the model's own joins and does not yet allocate a measure across a
+    bridge, so a query by such a dimension is compiled only with the allocation ``flag_double_count`` (the default), and says in words that a total by that dimension can count
+    a measure more than once; the other allocations are refused, not silently ignored."""
+    used = set()
+    for dimension in model.get('dimensions', []):
+        ids = {dimension['id']} | {level['id'] for hierarchy in dimension.get('hierarchies', []) for level in hierarchy.get('levels', [])} \
+            | {hierarchy['id'] for hierarchy in dimension.get('hierarchies', [])}
+        if ids & set(axis_ids):
+            used.add(dimension['id'])
+    out = []
+    for group in model.get('measure_groups', []):
+        for usage in group.get('dimension_usage', []):
+            if usage.get('relationship_kind') != 'many_to_many' or usage['dimension_id'] not in used:
+                continue
+            allocation = (usage.get('bridge') or {}).get('allocation', 'flag_double_count')
+            if allocation != 'flag_double_count':
+                raise SemanticModelError(
+                    'allocation %s across a many-to-many bridge is not available in compiled queries yet; use flag_double_count' % allocation
+                )
+            message = 'Dimension %s is many-to-many for measure group %s: a total by it can count a measure more than once.' % (usage['dimension_id'], group['id'])
+            if message not in out:
+                out.append(message)
+    return out
 
 
 def _compile_sql_windows(

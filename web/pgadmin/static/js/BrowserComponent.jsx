@@ -92,6 +92,10 @@ import DataDeveloperSurface from './cdeadmin_ui/modules/data_developer/DataDevel
 import ReportingSurface from './cdeadmin_ui/modules/reporting/ReportingSurface';
 import ReportNavigator from './cdeadmin_ui/modules/reporting/ReportNavigator';
 import {MODULES_WITH_HOME} from './cdeadmin_ui/shell/moduleCatalog';
+import {HealthReporterHome} from './cdeadmin_ui/shell/home/ModuleHomes';
+import DesignPlanningSurface from './cdeadmin_ui/modules/design_planning/DesignPlanningSurface';
+import DesignNavigator from './cdeadmin_ui/modules/design_planning/DesignNavigator';
+import DesignRightDrawer from './cdeadmin_ui/modules/design_planning/DesignRightDrawer';
 import ObjectPropertiesInspector, {
   isObjectPermissionsSupported,
 } from './cdeadmin_ui/surfaces/ObjectPropertiesInspector';
@@ -4708,15 +4712,18 @@ function Layouts({browser: _browser, platform, topBarMode = 'menu'}) {
       // A module in the launcher whose surfaces are not built yet opens its Home page (docs/MODULE_MAP.md).
       return {
         title: sequence > 1 ? `${appMeta.label} #${sequence}` : appMeta.label,
-        supportsLeftDrawer: appId === 'project-manager' || appId === 'reporting',
-        leftDrawerTitle: appId === 'project-manager' ? gettext('Work Navigator') : appId === 'reporting' ? gettext('Report Navigator') : undefined,
-        renderLeftDrawer: appId === 'project-manager' ? () => <WorkNavigator /> : appId === 'reporting' ? () => <ReportNavigator /> : undefined,
-        supportsRightDrawer: false,
-        supportsTabbedIconBar: false,
+        supportsLeftDrawer: appId === 'project-manager' || appId === 'reporting' || appId === 'design-planning',
+        leftDrawerTitle: appId === 'project-manager' ? gettext('Work Navigator') : appId === 'reporting' ? gettext('Report Navigator') : appId === 'design-planning' ? gettext('Design Navigator') : undefined,
+        renderLeftDrawer: appId === 'project-manager' ? () => <WorkNavigator /> : appId === 'reporting' ? () => <ReportNavigator /> : appId === 'design-planning' ? () => <DesignNavigator client={designStoreClient} /> : undefined,
+        supportsRightDrawer: appId === 'design-planning',
+        supportsTabbedIconBar: appId === 'design-planning',
+        renderRightDrawer: appId === 'design-planning' ? () => <DesignRightDrawer client={designStoreClient} /> : undefined,
         renderWorkArea: () => {
           if (appId === 'project-manager') return <ProjectManagerSurface appId={appId} />;
           if (appId === 'data-developer') return <DataDeveloperSurface appId={appId} />;
           if (appId === 'reporting') return <ReportingSurface appId={appId} />;
+          if (appId === 'design-planning') return <DesignPlanningSurface client={designStoreClient} />;
+          if (appId === 'health-reporter') return <HealthReporterHome />;
           return <ModuleHome appId={appId} />;
         },
       };

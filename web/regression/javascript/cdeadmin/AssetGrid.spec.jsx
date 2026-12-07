@@ -148,13 +148,19 @@ describe('AssetGrid', () => {
 });
 
 describe('ProjectManagerSurface', () => {
-  it('opens on Assets and offers Home beside it', async () => {
+  it('opens on Home, first, and Assets shows the grid', async () => {
     // eslint-disable-next-line global-require
     const ProjectManagerSurface = require('sources/cdeadmin_ui/modules/project_manager/ProjectManagerSurface').default;
+    // eslint-disable-next-line global-require
+    const {workSelection} = require('sources/cdeadmin_ui/modules/project_manager/workSelection');
+    workSelection.reset();
     const Surface = withTheme(ProjectManagerSurface);
     render(<Surface client={makeClient(ROWS())} />);
+    expect(await screen.findByTestId('module-home-project-manager')).toBeInTheDocument();
+    expect(screen.getAllByRole('tab')[0]).toHaveTextContent('Home');
+    expect(screen.getByRole('tab', {name: 'Home'})).toHaveAttribute('aria-selected', 'true');
+    fireEvent.click(screen.getByRole('tab', {name: 'Assets'}));
     expect(await screen.findByRole('table', {name: 'Server assets'})).toBeInTheDocument();
     expect(screen.getByRole('tab', {name: 'Assets'})).toHaveAttribute('aria-selected', 'true');
-    expect(screen.getByRole('tab', {name: 'Home'})).toHaveAttribute('aria-selected', 'false');
   });
 });

@@ -258,12 +258,14 @@ export class DesignStoreClient {
       endpointId = null,
       targetEngine = null,
       comment = '',
+      materializationReviewed = false,
     } = {}
   ) {
     const body = {
       require_git_review: Boolean(requireGitReview),
       git_review_ref: gitReviewRef,
       comment,
+      materialization_reviewed: Boolean(materializationReviewed),
     };
     if (endpointId !== null && endpointId !== undefined) {
       body.endpoint_id = endpointId;
@@ -276,6 +278,17 @@ export class DesignStoreClient {
         `${ROOT}/${segment(projectId)}/designs/${segment(designId)}` +
           `/versions/${segment(version)}/accept`,
         body
+      )
+    );
+  }
+
+  // What accepting a cube version would change in the database, without accepting or applying anything (a cube cannot be accepted until this was reviewed).
+  acceptPreview(projectId, designId, version, {targetEngine = null} = {}) {
+    return callApi(() =>
+      this.api.post(
+        `${ROOT}/${segment(projectId)}/designs/${segment(designId)}` +
+          `/versions/${segment(version)}/accept-preview`,
+        targetEngine ? {target_engine: targetEngine} : {}
       )
     );
   }
@@ -1521,19 +1534,25 @@ export class SharedDDNTaskController {
     return this.load({version: this.session.design.version.version});
   }
 
+  async acceptPreview({targetEngine = null} = {}) {
+    if (!this.session) throw new Error('Design session is not loaded.');
+    return this.client.acceptPreview(this.projectId, this.designId, this.session.design.version.version, {targetEngine});
+  }
+
   async accept({
     requireGitReview = false,
     gitReviewRef = null,
     endpointId = null,
     targetEngine = null,
     comment = '',
+    materializationReviewed = false,
   } = {}) {
     if (!this.session) throw new Error('Design session is not loaded.');
     const accepted = await this.client.acceptVersion(
       this.projectId,
       this.designId,
       this.session.design.version.version,
-      {requireGitReview, gitReviewRef, endpointId, targetEngine, comment}
+      {requireGitReview, gitReviewRef, endpointId, targetEngine, comment, materializationReviewed}
     );
     await this.load({version: this.session.design.version.version});
     return accepted;

@@ -12,7 +12,7 @@
 
 import {useSyncExternalStore} from 'react';
 
-const INITIAL = {templateId: null, reportId: null, tab: 'templates', changes: 0};
+const INITIAL = {templateId: null, reportId: null, tab: 'home', changes: 0};
 let state = Object.freeze({...INITIAL});
 const listeners = new Set();
 

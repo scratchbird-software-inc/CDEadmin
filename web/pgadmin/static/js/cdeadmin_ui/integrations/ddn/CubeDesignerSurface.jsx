@@ -43,6 +43,7 @@ import {
   useDesignerWorkbenchEvents,
 } from './DesignerChrome';
 import {DDNViewerSurface} from './DDNViewerSurface';
+import {BridgesDialog, CalculatedMeasuresDialog, HierarchiesDialog, KpiDialog} from './CubeAdvancedDialogs';
 import {
   DesignStoreClient,
   SharedDDNTaskController,
@@ -471,6 +472,7 @@ export function CubeDesignerSurface({
   const [matPlan, setMatPlan] = useState(null);
 
   // Perspectives & Role Visibility modal (cube-designer-governance)
+  const [advancedOpen, setAdvancedOpen] = useState(null);          // 'calculated' | 'kpis' | 'hierarchies' | 'bridges'
   const [perspOpen, setPerspOpen] = useState(false);
   const [perspDraft, setPerspDraft] = useState({
     id: '',
@@ -508,6 +510,7 @@ export function CubeDesignerSurface({
 
   // Accept (= Apply to Store) modal
   const [acceptOpen, setAcceptOpen] = useState(false);
+  const [acceptPreview, setAcceptPreview] = useState({state: 'idle'});
   const [acceptDraft, setAcceptDraft] = useState({
     requireGitReview: false,
     gitReviewRef: '',
@@ -1662,15 +1665,38 @@ export function CubeDesignerSurface({
     }
   };
 
+  const loadAcceptPreview = async (engine) => {
+    setAcceptPreview({state: 'loading'});
+    try {
+      const preview = await controller.acceptPreview({targetEngine: engine});
+      setAcceptPreview({state: 'ready', ...preview});
+    } catch (err) {
+      setAcceptPreview({state: 'failed', message: err.message});
+    }
+  };
+
   const openAcceptDialog = () => {
+    const engine = matEngine || 'postgresql';
     setAcceptDraft({
       requireGitReview: false,
       gitReviewRef: '',
       endpointId: cubeModel?.annotations?.semantic_endpoint_id || '',
-      targetEngine: matEngine || 'postgresql',
+      targetEngine: engine,
       comment: '',
+      reviewed: false,
     });
     setAcceptOpen(true);
+    loadAcceptPreview(engine);
+  };
+
+  // A cube cannot be accepted until its database changes were reviewed (DP-D13): the accept waits for the plan, and for the person's word that it was reviewed when it changes the database.
+  const acceptBlockedReason = () => {
+    if (acceptPreview.state === 'loading') return gettext('Reading the database changes…');
+    if (acceptPreview.state === 'failed') return gettext('The database changes could not be read, so the cube cannot be accepted.');
+    if (acceptPreview.state !== 'ready') return gettext('Reading the database changes…');
+    if (!acceptPreview.may_accept) return gettext('Accepting a cube needs the permission to accept cubes.');
+    if (acceptPreview.review_required && !acceptDraft.reviewed) return gettext('Review the database changes below and confirm you did.');
+    return '';
   };
 
   const submitAccept = async () => {
@@ -1683,6 +1709,7 @@ export function CubeDesignerSurface({
         gitReviewRef: acceptDraft.gitReviewRef.trim() || null,
         endpointId: acceptDraft.endpointId.trim() || null,
         targetEngine: acceptDraft.targetEngine,
+        materializationReviewed: Boolean(acceptDraft.reviewed),
       });
       setAppliedInfo(accepted?.applied_semantic_model || null);
       if (accepted?.materialization_review_plan?.has_database_changes) {
@@ -1974,6 +2001,40 @@ export function CubeDesignerSurface({
                 badge: cubeModel?.dimensions?.length ?? 0,
                 disabled: readOnly || busyAction || loading || !cubeModel,
                 onClick: openDimensionDialog,
+              },
+            ],
+          },
+          {
+            id: 'model-advanced',
+            label: gettext('Calculations, KPIs & Bridges'),
+            items: [
+              {
+                id: 'cube.designer.calculated',
+                label: gettext('Calculated Measures…'),
+                badge: (cubeModel?.measures || []).filter((m) => m.expression).length,
+                disabled: readOnly || busyAction || loading || !cubeModel,
+                onClick: () => setAdvancedOpen('calculated'),
+              },
+              {
+                id: 'cube.designer.kpis',
+                label: gettext('KPIs…'),
+                badge: cubeModel?.kpis?.length ?? 0,
+                disabled: readOnly || busyAction || loading || !cubeModel,
+                onClick: () => setAdvancedOpen('kpis'),
+              },
+              {
+                id: 'cube.designer.hierarchies',
+                label: gettext('Hierarchies…'),
+                badge: (cubeModel?.dimensions || []).reduce((n, d) => n + (d.hierarchies || []).length, 0),
+                disabled: readOnly || busyAction || loading || !cubeModel,
+                onClick: () => setAdvancedOpen('hierarchies'),
+              },
+              {
+                id: 'cube.designer.bridges',
+                label: gettext('Many-to-many Bridges…'),
+                badge: (cubeModel?.measure_groups || []).reduce((n, g) => n + (g.dimension_usage || []).filter((u) => u.relationship_kind === 'many_to_many').length, 0),
+                disabled: readOnly || busyAction || loading || !cubeModel,
+                onClick: () => setAdvancedOpen('bridges'),
               },
             ],
           },
@@ -4442,6 +4503,10 @@ export function CubeDesignerSurface({
         </Stack>
       </Dialog>
 
+      {/* Calculated measures, KPIs, hierarchies and many-to-many bridges (docs/CUBES.md CB-MOD-06, 08, 09, 11) */}
+      {[['calculated', CalculatedMeasuresDialog], ['kpis', KpiDialog], ['hierarchies', HierarchiesDialog], ['bridges', BridgesDialog]].map(([id, Form]) => (
+        <Form key={id} open={advancedOpen === id} model={cubeModel} busy={busyAction} onSave={(next, note) => persistUpdatedModel(next, note)} onClose={() => setAdvancedOpen(null)} />))}
+
       {/* Perspectives & Role Visibility Modal (cube-designer-governance) */}
       <Dialog
         open={perspOpen}
@@ -4836,13 +4901,13 @@ export function CubeDesignerSurface({
         size="medium"
         onClose={() => !busyAction && setAcceptOpen(false)}
         busy={busyAction}
-        defaultAction={submitAccept}
+        defaultAction={() => !acceptBlockedReason() && submitAccept()}
         actions={
           <>
             <Button disabled={busyAction} onClick={() => setAcceptOpen(false)}>
               {gettext('Cancel')}
             </Button>
-            <Button intent="primary" loading={busyAction} onClick={submitAccept}>
+            <Button intent="primary" loading={busyAction} disabled={Boolean(acceptBlockedReason())} onClick={submitAccept}>
               {gettext('Accept & apply')}
             </Button>
           </>
@@ -4870,9 +4935,10 @@ export function CubeDesignerSurface({
               label={gettext('Target SQL engine for aggregate review')}
               value={acceptDraft.targetEngine}
               options={ENGINE_OPTIONS}
-              onChange={(val) =>
-                setAcceptDraft((cur) => ({...cur, targetEngine: val}))
-              }
+              onChange={(val) => {
+                setAcceptDraft((cur) => ({...cur, targetEngine: val, reviewed: false}));
+                loadAcceptPreview(val);
+              }}
             />
             <Box sx={{gridColumn: '1 / -1'}}>
               <Checkbox
@@ -4907,6 +4973,24 @@ export function CubeDesignerSurface({
               }
             />
           </FormGrid>
+          <Box data-testid="accept-review" role="group" aria-label={gettext('Database changes to review')}>
+            <strong>{gettext('Database changes')}</strong>
+            {acceptPreview.state === 'ready' && !acceptPreview.review_required ? (
+              <div role="status">{gettext('This version changes nothing in the database, so there is nothing to review.')}</div>) : null}
+            {acceptPreview.state === 'ready' && acceptPreview.review_required ? (
+              <Stack gap="compact">
+                {acceptPreview.plan?.destructive_warning ? <Banner status="warning">{String(acceptPreview.plan.destructive_warning)}</Banner> : null}
+                <ul aria-label={gettext('Differences')} style={{margin: 0}}>
+                  {(acceptPreview.plan?.differences || []).map((d) => <li key={`${d.materialization_id}-${d.change_kind}`}>{`${d.name}: ${d.change_kind}`}</li>)}
+                </ul>
+                <pre aria-label={gettext('Statements to review')} style={{margin: 0, maxHeight: 180, overflow: 'auto', fontSize: '0.75rem'}}>{acceptPreview.plan?.sql_preview}</pre>
+                <div>{gettext('Nothing runs when you accept: these statements go through the native-operation review.')}</div>
+                <Checkbox label={gettext('I have reviewed these database changes')} checked={Boolean(acceptDraft.reviewed)}
+                  onChange={(checked) => setAcceptDraft((cur) => ({...cur, reviewed: Boolean(checked)}))} />
+              </Stack>) : null}
+            {acceptPreview.state === 'failed' ? <Banner status="error">{acceptPreview.message}</Banner> : null}
+            {acceptBlockedReason() ? <div role="status">{acceptBlockedReason()}</div> : null}
+          </Box>
         </Stack>
       </Dialog>
 

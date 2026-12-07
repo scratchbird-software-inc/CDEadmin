@@ -290,7 +290,7 @@ describe('SchedulesTab', () => {
 });
 
 describe('ReportingSurface tabs', () => {
-  it('has Templates, Reports, Schedules and Home', async () => {
+  it('has Home first, then Templates, Reports and Schedules', async () => {
     reportSelection.reset();
     const Surface = withTheme(ReportingSurface);
     const client = {list: jest.fn().mockResolvedValue({items: [], can_edit: true}), catalog: jest.fn().mockResolvedValue({}), standard: jest.fn().mockResolvedValue({items: []}),
@@ -298,7 +298,7 @@ describe('ReportingSurface tabs', () => {
       delivery: jest.fn().mockResolvedValue({groups: []})};
     render(<Surface client={client} />);
     await screen.findByTestId('reporting-surface');
-    expect(screen.getAllByRole('tab').map((t) => t.textContent)).toEqual(['Templates', 'Reports', 'Schedules', 'Home']);
+    expect(screen.getAllByRole('tab').map((t) => t.textContent)).toEqual(['Home', 'Templates', 'Reports', 'Schedules']);
     fireEvent.click(screen.getByRole('tab', {name: 'Reports'}));
     expect(await screen.findByTestId('reports-tab')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('tab', {name: 'Schedules'}));

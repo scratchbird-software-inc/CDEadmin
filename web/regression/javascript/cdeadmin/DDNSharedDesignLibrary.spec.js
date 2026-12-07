@@ -151,6 +151,7 @@ describe('Shared client-side DDN DesignStoreClient and SharedDDNTaskController',
       {
         require_git_review: true,
         git_review_ref: 'pr:77',
+        materialization_reviewed: false,
         comment: 'Accepted',
       }
     );

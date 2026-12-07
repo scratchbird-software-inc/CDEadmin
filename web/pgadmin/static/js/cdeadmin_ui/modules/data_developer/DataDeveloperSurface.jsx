@@ -15,7 +15,7 @@ import {useMemo, useState} from 'react';
 import PropTypes from 'prop-types';
 import {Button} from '../../primitives/Button';
 import {Box} from '../../primitives/Layout';
-import ModuleHome from '../../shell/ModuleHome';
+import {DataDeveloperHome} from '../../shell/home/ModuleHomes';
 import {useSQLConnections} from '../../editors/SQLConnections';
 import MaskedCopyWorkspace from './MaskedCopyWorkspace';
 import TestDataLauncher from './TestDataLauncher';
@@ -33,7 +33,7 @@ export default function DataDeveloperSurface({appId = 'data-developer', client})
         <Button role="tab" aria-selected={tab === 'copy'} intent={tab === 'copy' ? 'primary' : 'neutral'} onClick={() => setTab('copy')}>Masked copy</Button>
       </Box>
       {tab === 'copy' ? <MaskedCopyWorkspace client={copyClient} connections={entries} />
-        : tab === 'testdata' ? <TestDataLauncher client={copyClient} connections={entries} /> : <ModuleHome appId={appId} />}
+        : tab === 'testdata' ? <TestDataLauncher client={copyClient} connections={entries} /> : <DataDeveloperHome connections={entries} openTab={setTab} />}
     </Box>
   );
 }

@@ -16,14 +16,14 @@ import {useCallback, useMemo, useState} from 'react';
 import PropTypes from 'prop-types';
 import {Button} from '../../primitives/Button';
 import {Box} from '../../primitives/Layout';
-import ModuleHome from '../../shell/ModuleHome';
+import ProjectManagerHome from './ProjectManagerHome';
 import AssetGrid from './AssetGrid';
 import AssetDetails from './AssetDetails';
 import AssetImport from './AssetImport';
 import {WorkClient} from './workClient';
 import {useWorkSelection, workSelection} from './workSelection';
 
-const TABS = [['assets', 'Assets'], ['import', 'Import'], ['home', 'Home']];
+const TABS = [['home', 'Home'], ['assets', 'Assets'], ['import', 'Import']];
 
 export default function ProjectManagerSurface({appId = 'project-manager', client}) {
   const selection = useWorkSelection();
@@ -51,7 +51,7 @@ export default function ProjectManagerSurface({appId = 'project-manager', client
         </>
       ) : null}
       {tab === 'import' ? <AssetImport client={work} type={type} onChanged={changed} /> : null}
-      {tab === 'home' ? <ModuleHome appId={appId} /> : null}
+      {tab === 'home' ? <ProjectManagerHome client={work} refreshKey={selection.changes} /> : null}
     </Box>
   );
 }
