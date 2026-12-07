@@ -254,3 +254,14 @@ def reported_run(user_id: Any, job_kind: Any, run_id: Any, outcome: Any, *, dura
         return True
     except Exception:  # noqa: BLE001
         return False
+
+
+def masked_copy_finished(user_id: Any, outcome: Any, *, duration_ms: Any = None) -> None:
+    """A masked copy ended (``job.masked_copy``). Which tables, which database and the rules are not kept."""
+    try:
+        if not isinstance(user_id, int) or isinstance(user_id, bool) or outcome not in ('ok', 'failed', 'cancelled'):
+            return
+        _journal().job_run(user_id, 'masked_copy', 'masked-copy', outcome, duration_ms=duration_ms,
+                           summary='A masked copy %s' % {'ok': 'finished', 'failed': 'failed', 'cancelled': 'was cancelled'}[outcome])
+    except Exception:  # noqa: BLE001
+        return

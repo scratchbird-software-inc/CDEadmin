@@ -10,5 +10,6 @@
 """Data Developer services that belong to no engine (docs/DATA_DEVELOPER.md).
 
 ``masking`` is the masking engine of a masked copy (DD-TD-03 to DD-TD-05): the rules, deterministic masking, name-based rule
-suggestions and the verification report. It moves no data: the copy executor and the screen are separate work.
+suggestions and the verification report. ``copier`` is the copy executor over two DB-API connections; ``host`` and ``routes`` serve it
+for registered servers (PostgreSQL provider endpoints, SQLite, DuckDB) to the Masked copy screen.
 """

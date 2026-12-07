@@ -124,3 +124,29 @@ def accepted_plan_rules(suggestions: Iterable[Mapping[str, Any]], accepted: Iter
         if (item['table'], item['column']) in chosen:
             rules.setdefault(item['table'], {})[item['column']] = item['rule']
     return rules
+
+
+_INTEGER_BITS = (('smallint', 4), ('tinyint', 2), ('mediumint', 6), ('bigint', 18), ('hugeint', 18), ('int8', 18), ('int2', 4),
+                 ('int4', 9), ('integer', 9), ('serial', 9), ('int', 9))
+_TEXT_LENGTH = re.compile(r'(?:var)?char(?:acter)?(?:\s+varying)?\s*\(\s*(\d{1,6})\s*\)', re.IGNORECASE)
+
+
+def fit_to_type(rule: Mapping[str, Any], native_type: str | None) -> dict[str, Any]:
+    """The same rule, adjusted so the masked value fits the column it will be written to: a hash of an integer column is an integer
+    with as many digits as the column holds, and a hash or a partial value of a short text column is cut to its length. A rule that
+    needs no adjustment, or a column whose type is not known, is returned unchanged."""
+    out = dict(rule)
+    kind = str(native_type or '').strip().lower()
+    if not kind:
+        return out
+    if out.get('rule') == 'hash':
+        digits = next((digits for word, digits in _INTEGER_BITS if re.fullmatch(r'%s(\s*\(.*\))?(\s+unsigned)?' % word, kind)), None)
+        if digits is not None:
+            out['as'] = 'integer'
+            out['digits'] = min(int(out.get('digits', 12)), digits)
+            out.pop('length', None)
+            return out
+        found = _TEXT_LENGTH.search(kind)
+        if found:
+            out['length'] = max(1, min(int(out.get('length', 16)), int(found.group(1))))
+    return out

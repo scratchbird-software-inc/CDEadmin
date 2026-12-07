@@ -1,0 +1,37 @@
+/////////////////////////////////////////////////////////////
+//
+// CDEadmin - Multi-engine Database Administration
+//
+// Copyright (C) 2013 - 2026, The pgAdmin Development Team
+// This software is released under the PostgreSQL Licence
+//
+//////////////////////////////////////////////////////////////
+
+import getApiInstance from 'sources/api_instance';
+
+const BASE = '/cdeadmin/data_developer/masked_copy';
+
+// A refusal in the host's own words (it never quotes a data value).
+export function maskedCopyError(error) {
+  return error?.response?.data?.errormsg || error?.message || 'The request failed.';
+}
+
+// Transport for pgadmin/cdeadmin/data_developer/routes.py. It carries no credential: a side is a registered server and a database.
+export class MaskedCopyClient {
+  constructor(api = getApiInstance()) {
+    this.api = api;
+  }
+
+  async _post(action, body) {
+    const response = await this.api.post(`${BASE}/${action}`, body);
+    return response?.data?.data || null;
+  }
+
+  tables(source) { return this._post('tables', {source}); }
+
+  suggest(source, tables) { return this._post('suggest', {source, tables}); }
+
+  check(request) { return this._post('check', request); }
+
+  run(request) { return this._post('run', request); }
+}
