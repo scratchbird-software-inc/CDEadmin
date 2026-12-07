@@ -79,6 +79,12 @@ export class WorkClient {
     return response?.data?.data || null;
   }
 
+  // An XLSX or ODS read into the sheets it holds and the chosen one as CSV text (values only; nothing is written).
+  async readWorkbook(workbook, sheet) {
+    const response = await this.api.post(`${BASE}/import/workbook`, {workbook, sheet: sheet || undefined});
+    return response?.data?.data || null;
+  }
+
   // The spreadsheet import (PM-AST-04): preview says what each row would do and writes nothing; apply writes exactly what was previewed.
   async importPreview(typeId, {csv, mapping, keyColumn, dateFormat}) {
     const response = await this.api.post(`${BASE}/asset_types/${encodeURIComponent(typeId)}/import/preview`,

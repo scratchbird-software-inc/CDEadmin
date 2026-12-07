@@ -45,6 +45,25 @@ async function chooseFile(csv) {
   await screen.findByRole('table', {name: 'Import preview'});
 }
 
+describe('AssetImport with a workbook', () => {
+  it('has the host read an XLSX or ODS, offers its sheets and imports the chosen one through the same preview', async () => {
+    const book = (sheet, csv) => ({format: 'xlsx', formulas: 2, sheet, csv, sheets: [{name: 'Cover', rows: 1, hidden: false}, {name: 'Servers', rows: 3, hidden: false}]});
+    const client = importClient({readWorkbook: jest.fn().mockImplementation(async (workbook, sheet) => (sheet === 'Servers' ? book('Servers', 'Name,Owner\nbeta,bo\n') : book('Cover', 'Title\nx\n')))});
+    render(<Import client={client} type={TYPE} />);
+    const f = new File(['PK'], 'servers.xlsx');
+    f.arrayBuffer = () => Promise.resolve(new Uint8Array([80, 75, 3, 4]).buffer);
+    fireEvent.change(screen.getByLabelText('Choose a spreadsheet file'), {target: {files: [f]}});
+    await screen.findByRole('table', {name: 'Import preview'});
+    expect(client.readWorkbook).toHaveBeenCalledWith(btoa('PK\x03\x04'), null);
+    expect(screen.getByText(/2 formula cell\(s\) were read as their last stored value, never calculated/)).toBeInTheDocument();
+    expect(client.importPreview).toHaveBeenCalledWith('t1', expect.objectContaining({csv: 'Title\nx\n'}));
+    fireEvent.mouseDown(screen.getByRole('combobox', {name: 'Sheet'}));
+    fireEvent.click(within(screen.getAllByRole('listbox').find((el) => !el.getAttribute('aria-label'))).getByRole('option', {name: 'Servers (3 rows)'}));
+    await waitFor(() => expect(client.importPreview).toHaveBeenCalledWith('t1', expect.objectContaining({csv: 'Name,Owner\nbeta,bo\n'})));
+    expect(client.readWorkbook).toHaveBeenLastCalledWith(btoa('PK\x03\x04'), 'Servers');
+  });
+});
+
 describe('AssetImport', () => {
   it('previews a chosen file with the host\'s suggested mapping and writes nothing', async () => {
     const client = importClient();

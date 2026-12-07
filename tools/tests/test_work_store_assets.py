@@ -676,3 +676,22 @@ def test_the_api_serves_relationships(api):
     answer = c.get('/cdeadmin/work/assets/%s/relationships' % made['id'])
     assert answer.status_code == 200 and answer.get_json()['data'] == {'asset_id': made['id'], 'links': [], 'linked_from': []}
     assert c.get('/cdeadmin/work/assets/11111111-1111-4111-8111-111111111111/relationships').status_code == 404
+
+
+def test_a_workbook_is_read_into_sheets_and_csv_for_the_same_import_steps_and_a_bad_file_is_refused(api):
+    import base64
+    from pgadmin.cdeadmin.spreadsheet import write_ods
+    c = api.client
+    licence = next(t for t in c.get('/cdeadmin/work/asset_types').get_json()['data'] if t['name'] == 'Licence')
+    data = write_ods([('Empty', ['x'], []), ('Licences', ['Name', 'Vendor', 'Seats'], [['Alpha', 'Acme', 3], ['=Bravo', 'Beta', 4]])])
+    answer = c.post('/cdeadmin/work/import/workbook', json={'workbook': base64.b64encode(data).decode()})
+    out = answer.get_json()['data']
+    assert answer.status_code == 200 and out['format'] == 'ods' and out['sheet'] == 'Empty' and [s['name'] for s in out['sheets']] == ['Empty', 'Licences']
+    out = c.post('/cdeadmin/work/import/workbook', json={'workbook': base64.b64encode(data).decode(), 'sheet': 'Licences'}).get_json()['data']
+    assert out['csv'].splitlines() == ['Name,Vendor,Seats', 'Alpha,Acme,3', "'=Bravo,Beta,4"]
+    preview = c.post('/cdeadmin/work/asset_types/%s/import/preview' % licence['id'], json={'csv': out['csv']}).get_json()['data']
+    assert preview['counts']['add'] == 2
+    assert c.post('/cdeadmin/work/import/workbook', json={'workbook': base64.b64encode(data).decode(), 'sheet': 'Nope'}).status_code == 400
+    for bad in ('', '!!!', base64.b64encode(b'not a zip').decode()):
+        refused = c.post('/cdeadmin/work/import/workbook', json={'workbook': bad})
+        assert refused.status_code == 400 and 'errormsg' in refused.get_json()

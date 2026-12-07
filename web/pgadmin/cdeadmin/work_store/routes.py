@@ -211,6 +211,32 @@ def init_app(app) -> None:
         return Response('﻿' + text, mimetype='text/csv; charset=utf-8', headers={
             'Content-Disposition': 'attachment; filename="%s.csv"' % name, 'Cache-Control': 'no-store'})
 
+    @api.route(base + '/import/workbook', methods=['POST'])
+    @pga_login_required
+    def import_workbook():
+        """Read an XLSX or ODS the person chose (base64 in ``workbook``) and answer with its sheets and the chosen sheet (default: the first visible one) as CSV text, which the
+        ordinary import preview and apply then take. Values only: no formula is evaluated. Nothing is written."""
+        def work():
+            import base64
+            import binascii
+            from pgadmin.cdeadmin.spreadsheet import SpreadsheetError, read_workbook, sheet_to_csv
+            data = body()
+            try:
+                raw = base64.b64decode(data.get('workbook') or '', validate=True)
+                book = read_workbook(raw)
+            except (binascii.Error, ValueError) as error:
+                from pgadmin.cdeadmin.work_store.store import WorkStoreError
+                raise WorkStoreError(str(error) if isinstance(error, SpreadsheetError) else 'The file could not be read.')
+            wanted = data.get('sheet')
+            sheets = book['sheets']
+            chosen = next((s for s in sheets if s['name'] == wanted), None) if wanted else next((s for s in sheets if not s['hidden'] and s['rows']), sheets[0] if sheets else None)
+            if chosen is None:
+                from pgadmin.cdeadmin.work_store.store import WorkStoreError
+                raise WorkStoreError('The workbook has no sheet of that name.' if wanted else 'The workbook has no sheets.')
+            return {'format': book['format'], 'formulas': book['formulas'], 'sheet': chosen['name'], 'csv': sheet_to_csv(chosen['rows']),
+                    'sheets': [{'name': s['name'], 'rows': len(s['rows']), 'hidden': s['hidden']} for s in sheets]}
+        return guarded(work)
+
     @api.route(base + '/asset_types/<type_id>/import/preview', methods=['POST'])
     @pga_login_required
     def import_preview(type_id):

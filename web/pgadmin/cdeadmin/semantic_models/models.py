@@ -1421,6 +1421,13 @@ def validate_model(value: Mapping[str, Any]) -> dict[str, Any]:
             })
         model['translations'] = normalized_translations
 
+    if 'kpis' in model:
+        from .kpis import KpiError, validate_kpis
+        try:
+            model['kpis'] = validate_kpis(model.get('kpis'), measure_ids)
+        except KpiError as error:
+            raise SemanticModelError(str(error)) from None
+
     model['annotations'] = mapping(
         model.get('annotations', {}), 'model.annotations'
     )

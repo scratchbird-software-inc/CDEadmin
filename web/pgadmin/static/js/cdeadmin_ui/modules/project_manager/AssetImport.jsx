@@ -28,7 +28,7 @@ const PREVIEW_ROWS = 50;
 const describeChanges = (changes) => Object.entries(changes || {}).map(([key, [from, to]]) => `${key}: ${from ?? 'unknown'} → ${to ?? 'unknown'}`).join('; ');
 
 export default function AssetImport({client, type, onChanged}) {
-  const [file, setFile] = useState(null);          // {name, csv}
+  const [file, setFile] = useState(null);          // {name, csv, workbook?, sheets?, sheet?}
   const [plan, setPlan] = useState(null);
   const [mapping, setMapping] = useState(null);
   const [keyColumn, setKeyColumn] = useState('');
@@ -63,10 +63,29 @@ export default function AssetImport({client, type, onChanged}) {
     const chosen = event.target.files?.[0];
     if (!chosen) return;
     setResult(null);
+    if (/\.(xlsx|ods)$/i.test(chosen.name)) {                                  // a workbook: the host reads its values (never its formulas) and gives one sheet as CSV
+      await guard(async () => {
+        const bytes = new Uint8Array(await chosen.arrayBuffer());
+        let binary = '';
+        for (let i = 0; i < bytes.length; i += 0x8000) binary += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+        const workbook = btoa(binary);
+        const book = await client.readWorkbook(workbook, null);
+        setFile({name: chosen.name, csv: book.csv, workbook, sheets: book.sheets, sheet: book.sheet, formulas: book.formulas});
+        setMapping(null); setKeyColumn(''); setDateFormat('');
+        await preview(book.csv, null, '', '');
+      });
+      return;
+    }
     const csv = await chosen.text();
     setFile({name: chosen.name, csv}); setMapping(null); setKeyColumn(''); setDateFormat('');
     preview(csv, null, '', '');
   };
+
+  const chooseSheet = (sheet) => guard(async () => {
+    const book = await client.readWorkbook(file.workbook, sheet);
+    setFile({...file, csv: book.csv, sheet: book.sheet}); setMapping(null); setKeyColumn(''); setDateFormat('');
+    await preview(book.csv, null, '', '');
+  });
 
   const remap = (column, target) => {
     const next = {...mapping, [column]: target || null};
@@ -101,9 +120,12 @@ export default function AssetImport({client, type, onChanged}) {
       <Stack sx={{gap: 1.5}}>
         <strong>{`Import into ${type.name}`}</strong>
         <label>
-          Spreadsheet file (CSV){' '}
-          <input type="file" accept=".csv,.tsv,.txt,text/csv" aria-label="Choose a spreadsheet file" onChange={choose} />
+          Spreadsheet file (CSV, XLSX or ODS){' '}
+          <input type="file" accept=".csv,.tsv,.txt,.xlsx,.ods,text/csv" aria-label="Choose a spreadsheet file" onChange={choose} />
         </label>
+        {file?.sheets && file.sheets.length > 1 ? (
+          <Select label="Sheet" value={file.sheet} options={file.sheets.map((s) => ({value: s.name, label: `${s.name} (${s.rows} rows${s.hidden ? ', hidden' : ''})`}))} onChange={chooseSheet} />) : null}
+        {file?.workbook ? <div role="note">Only the values in the sheet are read. {file.formulas ? `${file.formulas} formula cell(s) were read as their last stored value, never calculated.` : ''}</div> : null}
         {message ? <div role={message.kind === 'error' ? 'alert' : 'status'}>{message.text}</div> : null}
 
         {plan ? (
