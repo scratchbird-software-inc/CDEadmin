@@ -36,9 +36,11 @@ function writeViews(views) {
 // The text of a cell as a person reads and edits it; unknown is shown as unknown, never blank.
 const cellText = (value) => (value === undefined || value === null ? '' : String(value));
 
-export default function AssetGrid({client}) {
+export default function AssetGrid({client, typeId: chosenType, onTypeChange, onChanged, onOpenDetails, onTypesLoaded}) {
   const [types, setTypes] = useState([]);
-  const [typeId, setTypeId] = useState(null);
+  const [ownType, setOwnType] = useState(null);             // used when the caller does not hold the chosen type
+  const typeId = chosenType === undefined ? ownType : chosenType;
+  const setTypeId = onTypeChange || setOwnType;
   const [page, setPage] = useState({total: 0, assets: []});
   const [query, setQuery] = useState('');
   const [status, setStatus] = useState('');
@@ -65,10 +67,11 @@ export default function AssetGrid({client}) {
     client.types().then((list) => {
       if (!live) return;
       setTypes(list);
-      setTypeId((current) => current || list[0]?.id || null);
+      onTypesLoaded?.(list);
+      if (!typeId || !list.some((item) => item.id === typeId)) setTypeId(list[0]?.id || null);
     }).catch(fail);
     return () => { live = false; };
-  }, [client]);
+  }, [client, reload]);
 
   useEffect(() => {
     if (!typeId) return undefined;
@@ -79,7 +82,7 @@ export default function AssetGrid({client}) {
     return () => { live = false; };
   }, [client, typeId, query, status, sort, descending, offset, reload]);
 
-  const refresh = useCallback(() => setReload((n) => n + 1), []);
+  const refresh = useCallback(() => { setReload((n) => n + 1); onChanged?.(); }, [onChanged]);
   const chooseType = (id) => {
     setTypeId(id); setOffset(0); setSelected([]); setEditing(null); setBulk(null); setMessage(null);
     setSort('name'); setDescending(false); setGroupBy('');
@@ -308,6 +311,7 @@ export default function AssetGrid({client}) {
                     <th scope="col" style={{position: 'sticky', top: 0, left: 0, zIndex: 3, background: 'inherit'}}>
                       <span style={{position: 'absolute', clip: 'rect(0 0 0 0)'}}>Select</span>
                     </th>
+                    {onOpenDetails ? <th scope="col"><span style={{position: 'absolute', clip: 'rect(0 0 0 0)'}}>Details</span></th> : null}
                     {columns.map((column, index) => (
                       <th key={column.key} scope="col" aria-sort={sort === column.key ? (descending ? 'descending' : 'ascending') : 'none'}
                         style={{position: 'sticky', top: 0, textAlign: 'left', background: 'inherit', zIndex: index === 0 ? 3 : 2,
@@ -322,7 +326,7 @@ export default function AssetGrid({client}) {
                 <tbody>
                   {grouped.map((group) => (
                     [group.label !== null ? (
-                      <tr key={`g-${group.label}`}><th colSpan={columns.length + 1} scope="colgroup" style={{textAlign: 'left'}}>
+                      <tr key={`g-${group.label}`}><th colSpan={columns.length + (onOpenDetails ? 2 : 1)} scope="colgroup" style={{textAlign: 'left'}}>
                         {`${group.label} (${group.rows.length})`}</th></tr>) : null,
                     ...group.rows.map((row) => (
                       <tr key={row.id} aria-selected={selected.includes(row.id)}>
@@ -330,6 +334,8 @@ export default function AssetGrid({client}) {
                           <input type="checkbox" aria-label={`Select ${row.name}`} checked={selected.includes(row.id)}
                             onChange={() => {}} onClick={(event) => toggle(row, event)} />
                         </td>
+                        {onOpenDetails ? (
+                          <td><Button aria-label={`Details of ${row.name}`} onClick={() => onOpenDetails(row)}>Details</Button></td>) : null}
                         {columns.map((column, index) => (
                           <td key={column.key} style={index === 0 ? {position: 'sticky', left: 28, background: 'inherit', zIndex: 1} : undefined}>
                             {renderCell(row, column)}
@@ -338,7 +344,7 @@ export default function AssetGrid({client}) {
                       </tr>
                     ))]
                   ))}
-                  {rows.length === 0 ? <tr><td colSpan={columns.length + 1}>No assets match.</td></tr> : null}
+                  {rows.length === 0 ? <tr><td colSpan={columns.length + (onOpenDetails ? 2 : 1)}>No assets match.</td></tr> : null}
                 </tbody>
               </table>
             </div>
@@ -354,4 +360,5 @@ export default function AssetGrid({client}) {
   );
 }
 
-AssetGrid.propTypes = {client: PropTypes.object.isRequired};
+AssetGrid.propTypes = {client: PropTypes.object.isRequired, typeId: PropTypes.string, onTypeChange: PropTypes.func,
+  onChanged: PropTypes.func, onOpenDetails: PropTypes.func, onTypesLoaded: PropTypes.func};

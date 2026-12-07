@@ -643,3 +643,36 @@ def test_the_api_bulk_preview_and_apply_and_reminders_reach_the_attention_feed(a
 def test_the_routes_are_registered_with_the_workspace():
     source = (ROOT / 'web' / 'pgadmin' / 'cdeadmin' / 'workspace' / 'service.py').read_text()
     assert 'init_work_asset_routes(app)' in source
+
+
+def test_relationships_show_what_an_asset_points_to_and_what_points_to_it(registry, licence):
+    server = registry.create_type('Host', [])
+    host = registry.create_asset(1, server['id'], 'db-host-1')
+    app = registry.create_type('App', [{'key': 'runs_on', 'label': 'Runs on', 'type': 'link_asset'},
+                                       {'key': 'backup', 'label': 'Backs up to', 'type': 'link_asset'}])
+    one = registry.create_asset(1, app['id'], 'Billing', {'runs_on': host['id']})
+    two = registry.create_asset(1, app['id'], 'Reports', {'runs_on': host['id'], 'backup': one['id']})
+    unrelated = registry.create_asset(1, app['id'], 'Alone', {})
+    on_host = registry.relationships(host['id'])
+    assert on_host['links'] == []
+    assert [(x['label'], x['asset']['name'], x['asset']['type']) for x in on_host['linked_from']] == [
+        ('Runs on', 'Billing', 'App'), ('Runs on', 'Reports', 'App')]
+    assert registry.relationships(two['id'])['links'] == [
+        {'field': 'runs_on', 'label': 'Runs on', 'asset': {'id': host['id'], 'name': 'db-host-1', 'type_id': server['id'], 'type': 'Host'}},
+        {'field': 'backup', 'label': 'Backs up to', 'asset': {'id': one['id'], 'name': 'Billing', 'type_id': app['id'], 'type': 'App'}}]
+    assert [x['asset']['name'] for x in registry.relationships(one['id'])['linked_from']] == ['Reports']
+    assert registry.relationships(unrelated['id'])['links'] == [] and registry.relationships(unrelated['id'])['linked_from'] == []
+    registry.delete_asset(1, two['id'])                                                                 # a deleted asset is not listed
+    assert [x['asset']['name'] for x in registry.relationships(host['id'])['linked_from']] == ['Billing']
+    with pytest.raises(WorkStoreNotFound):
+        registry.relationships('11111111-1111-4111-8111-111111111111')
+
+
+def test_the_api_serves_relationships(api):
+    c = api.client
+    types_ = c.get('/cdeadmin/work/asset_types').get_json()['data']
+    t = next(x for x in types_ if x['name'] == 'Licence')
+    made = c.post('/cdeadmin/work/asset_types/%s/assets' % t['id'], json={'name': 'Suite'}).get_json()['data']
+    answer = c.get('/cdeadmin/work/assets/%s/relationships' % made['id'])
+    assert answer.status_code == 200 and answer.get_json()['data'] == {'asset_id': made['id'], 'links': [], 'linked_from': []}
+    assert c.get('/cdeadmin/work/assets/11111111-1111-4111-8111-111111111111/relationships').status_code == 404

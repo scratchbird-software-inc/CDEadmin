@@ -167,6 +167,11 @@ def init_app(app) -> None:
     def asset_history(asset_id):
         return guarded(lambda: _registry(app).history(asset_id, limit=number('limit', 200)))
 
+    @api.route(base + '/assets/<asset_id>/relationships', methods=['GET'])
+    @pga_login_required
+    def asset_relationships(asset_id):
+        return guarded(lambda: _registry(app).relationships(asset_id))
+
     @api.route(base + '/assets/<asset_id>/restore_version', methods=['POST'])
     @pga_login_required
     def restore_version(asset_id):

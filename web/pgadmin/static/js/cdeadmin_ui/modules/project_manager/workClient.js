@@ -61,6 +61,47 @@ export class WorkClient {
     return response?.data?.data || [];
   }
 
+  async asset(assetId) {
+    const response = await this.api.get(`${BASE}/assets/${encodeURIComponent(assetId)}`);
+    return response?.data?.data || null;
+  }
+
+  // What the asset points to and what points to it: {links: [...], linked_from: [...]}.
+  async relationships(assetId) {
+    const response = await this.api.get(`${BASE}/assets/${encodeURIComponent(assetId)}/relationships`);
+    return response?.data?.data || {links: [], linked_from: []};
+  }
+
+  // Back to an earlier version: a new version that holds what that one held. The version read guards against a change since.
+  async restoreVersion(assetId, version, expectedVersion) {
+    const response = await this.api.post(`${BASE}/assets/${encodeURIComponent(assetId)}/restore_version`,
+      {version, expected_version: expectedVersion});
+    return response?.data?.data || null;
+  }
+
+  // The spreadsheet import (PM-AST-04): preview says what each row would do and writes nothing; apply writes exactly what was previewed.
+  async importPreview(typeId, {csv, mapping, keyColumn, dateFormat}) {
+    const response = await this.api.post(`${BASE}/asset_types/${encodeURIComponent(typeId)}/import/preview`,
+      {csv, mapping, key_column: keyColumn || null, date_format: dateFormat || null});
+    return response?.data?.data || null;
+  }
+
+  async importApply(typeId, {csv, mapping, keyColumn, dateFormat, digest}) {
+    const response = await this.api.post(`${BASE}/asset_types/${encodeURIComponent(typeId)}/import/apply`,
+      {csv, mapping, key_column: keyColumn || null, date_format: dateFormat || null, digest});
+    return response?.data?.data || null;
+  }
+
+  async importBatches(typeId) {
+    const response = await this.api.get(`${BASE}/asset_types/${encodeURIComponent(typeId)}/import_batches`);
+    return response?.data?.data || [];
+  }
+
+  async undoImport(batchId) {
+    const response = await this.api.post(`${BASE}/import_batches/${encodeURIComponent(batchId)}/undo`, {});
+    return response?.data?.data || null;
+  }
+
   async bulkPreview(typeId, assetIds, values) {
     const response = await this.api.post(`${BASE}/asset_types/${encodeURIComponent(typeId)}/bulk/preview`,
       {asset_ids: assetIds, values});

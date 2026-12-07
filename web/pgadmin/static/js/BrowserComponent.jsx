@@ -87,6 +87,7 @@ import ObjectDashboardSurface from './cdeadmin_ui/surfaces/ObjectDashboardSurfac
 import ShellUserDashboard from './cdeadmin_ui/user_dashboard/ShellUserDashboard';
 import ModuleHome from './cdeadmin_ui/shell/ModuleHome';
 import ProjectManagerSurface from './cdeadmin_ui/modules/project_manager/ProjectManagerSurface';
+import WorkNavigator from './cdeadmin_ui/modules/project_manager/WorkNavigator';
 import DataDeveloperSurface from './cdeadmin_ui/modules/data_developer/DataDeveloperSurface';
 import {MODULES_WITH_HOME} from './cdeadmin_ui/shell/moduleCatalog';
 import ObjectPropertiesInspector, {
@@ -4705,7 +4706,9 @@ function Layouts({browser: _browser, platform, topBarMode = 'menu'}) {
       // A module in the launcher whose surfaces are not built yet opens its Home page (docs/MODULE_MAP.md).
       return {
         title: sequence > 1 ? `${appMeta.label} #${sequence}` : appMeta.label,
-        supportsLeftDrawer: false,
+        supportsLeftDrawer: appId === 'project-manager',
+        leftDrawerTitle: appId === 'project-manager' ? gettext('Work Navigator') : undefined,
+        renderLeftDrawer: appId === 'project-manager' ? () => <WorkNavigator /> : undefined,
         supportsRightDrawer: false,
         supportsTabbedIconBar: false,
         renderWorkArea: () => {

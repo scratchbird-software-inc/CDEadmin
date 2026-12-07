@@ -455,6 +455,39 @@ class AssetRegistry:
         value = asset['values'].get(sort)
         return ((0, value) if isinstance(value, (int, float)) else (1, str(value).casefold()), asset['name'].casefold())
 
+    def relationships(self, asset_id) -> dict[str, Any]:
+        """What the asset points to and what points to it, through the fields of the kind ``link_asset``: ``{'links': [...],
+        'linked_from': [...]}``, each ``{field, label, asset: {id, name, type_id, type}}``. Deleted assets are left out."""
+        self._boot()
+
+        def read(conn):
+            row = conn.execute('SELECT * FROM asset WHERE id = ?', (asset_id,)).fetchone()
+            if row is None:
+                raise WorkStoreNotFound('That asset does not exist.')
+            types = {r['id']: r for r in conn.execute('SELECT * FROM asset_type').fetchall()}
+
+            def brief(other):
+                return {'id': other['id'], 'name': other['name'], 'type_id': other['type_id'], 'type': types[other['type_id']]['name']}
+
+            def link_fields(type_row):
+                return [f for f in json.loads(type_row['fields_json']) if f['type'] == 'link_asset']
+            links, linked_from = [], []
+            values = json.loads(row['values_json'])
+            for field in link_fields(types[row['type_id']]):
+                target = values.get(field['key'])
+                other = conn.execute('SELECT * FROM asset WHERE id = ? AND deleted_at IS NULL', (target,)).fetchone() if target else None
+                if other is not None:
+                    links.append({'field': field['key'], 'label': field['label'], 'asset': brief(other)})
+            for other in conn.execute('SELECT * FROM asset WHERE deleted_at IS NULL AND id <> ?', (asset_id,)).fetchall():
+                if asset_id not in other['values_json']:
+                    continue
+                other_values = json.loads(other['values_json'])
+                for field in link_fields(types[other['type_id']]):
+                    if other_values.get(field['key']) == asset_id:
+                        linked_from.append({'field': field['key'], 'label': field['label'], 'asset': brief(other)})
+            return {'asset_id': asset_id, 'links': links, 'linked_from': sorted(linked_from, key=lambda x: x['asset']['name'].casefold())}
+        return self.store.run(read)
+
     def history(self, asset_id, *, limit=200) -> list[dict[str, Any]]:
         """The asset's history, newest first: who, when, what changed and the state after."""
         self._boot()
