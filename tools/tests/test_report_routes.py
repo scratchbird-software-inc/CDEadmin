@@ -186,3 +186,31 @@ def test_groups_and_schedules_are_managed_through_the_routes_and_need_the_send_p
     assert call(api, 'delete', '/schedules/%s?expected_revision=3' % made['data']['id'])[0] == 200
     api.held.discard('report.send')
     assert call(api, 'post', '/schedules', json={'name': 'x', 'template_id': tid, 'definition': definition})[0] == 403
+
+
+def test_templates_go_to_git_and_back_and_recipients_are_approved_only_with_the_permission(api, tmp_path):
+    import shutil
+    api.app._cdeadmin_report_git_root = tmp_path / 'git'
+    status, out = call(api, 'post', '/standard/asset_register/copy', json={'name': 'Register'})
+    tid = out['data']['id']
+    if shutil.which('git'):
+        status, saved = call(api, 'post', '/templates/%s/git' % tid, json={})
+        assert status == 200 and saved['data']['state'] == 'committed'
+        status, hist = call(api, 'get', '/templates/%s/git' % tid)
+        assert len(hist['data']['items']) == 1
+        status, loaded = call(api, 'post', '/templates/%s/git/load' % tid, json={'commit': hist['data']['items'][0]['commit'], 'name': 'From Git'})
+        assert status == 200 and loaded['data']['name'] == 'From Git' and loaded['data']['status'] == 'WIP'
+        api.held.discard('report.template.edit')
+        assert call(api, 'post', '/templates/%s/git' % tid, json={})[0] == 403
+        api.held.add('report.template.edit')
+    assert call(api, 'post', '/recipients', json={'kind': 'domain', 'value': 'partner.test'})[0] == 403
+    api.held.add('report.recipients.approve')
+    status, out = call(api, 'post', '/recipients', json={'kind': 'domain', 'value': 'partner.test'})
+    assert status == 200 and out['data']['domains'] == ['partner.test']
+    assert call(api, 'post', '/recipients', json={'kind': 'domain', 'value': 'bad'})[0] == 400
+    status, out = call(api, 'get', '/recipients')
+    assert out['data']['can_approve'] is True and out['data']['domains'] == ['partner.test']
+    assert call(api, 'delete', '/recipients?kind=domain&value=partner.test')[0] == 200
+    assert call(api, 'delete', '/recipients?kind=domain&value=partner.test')[0] == 404
+    api.held.discard('report.recipients.approve')
+    assert call(api, 'delete', '/recipients?kind=domain&value=x.test')[0] == 403

@@ -305,3 +305,76 @@ describe('ReportingSurface tabs', () => {
     expect(await screen.findByTestId('schedules-tab')).toBeInTheDocument();
   });
 });
+
+describe('Standard update, Git and approved recipients', () => {
+  const {StandardUpdate, TemplateGit} = require('sources/cdeadmin_ui/modules/reporting/TemplateExtras');
+  const Update = withTheme(StandardUpdate);
+  const Git = withTheme(TemplateGit);
+
+  it('shows nothing when no newer standard version exists, and a block-by-block choice when one does', async () => {
+    const none = {updatePlan: jest.fn().mockResolvedValue({available: false})};
+    const {container, unmount} = render(<Update client={none} templateId="t1" can onChanged={() => {}} />);
+    await waitFor(() => expect(none.updatePlan).toHaveBeenCalled());
+    expect(container.textContent).toBe('');
+    unmount();
+    const client = {
+      updatePlan: jest.fn().mockResolvedValue({available: true, from_version: 1, to_version: 2, blocks: [
+        {id: 'title', type: 'heading', status: 'changed_by_standard'}, {id: 'licences', type: 'table', status: 'both_changed'}, {id: 'x', type: 'text', status: 'unchanged'}]}),
+      get: jest.fn().mockResolvedValue({revision: 6}), applyUpdate: jest.fn().mockResolvedValue({}),
+    };
+    const changed = jest.fn();
+    render(<Update client={client} templateId="t1" can onChanged={changed} />);
+    expect(await screen.findByText(/A newer standard version is available \(version 1 to 2\)/)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', {name: 'Compare block by block'}));
+    expect(screen.getByLabelText('Differences')).not.toHaveTextContent('x');
+    expect(screen.getByRole('button', {name: 'Apply my choices'})).toBeDisabled();
+    expect(screen.getByRole('status')).toHaveTextContent('Choose for 1 block(s)');
+    fireEvent.mouseDown(screen.getByRole('combobox', {name: 'Choice for licences'}));
+    fireEvent.click(within(screen.getAllByRole('listbox').find((el) => !el.getAttribute('aria-label'))).getByRole('option', {name: 'Show both'}));
+    fireEvent.click(screen.getByRole('button', {name: 'Apply my choices'}));
+    await waitFor(() => expect(client.applyUpdate).toHaveBeenCalledWith('t1', {licences: 'show_both'}, 6));
+    expect(changed).toHaveBeenCalled();
+  });
+
+  it('saves a template to Git, lists commits and brings one back as a new template', async () => {
+    reportSelection.reset();
+    const client = {gitHistory: jest.fn().mockResolvedValue({items: [{commit: 'abcdef1234', at: '2026-12-06', subject: 'Template Estate (WIP, version 1)', author: 'dalton'}]}),
+      gitSave: jest.fn().mockResolvedValue({state: 'committed'}), gitLoad: jest.fn().mockResolvedValue({id: 't9'})};
+    render(<Git client={client} templateId="t1" can onChanged={() => {}} />);
+    expect(await screen.findByLabelText('Commits')).toHaveTextContent('Template Estate (WIP, version 1) (dalton)');
+    fireEvent.click(screen.getByRole('button', {name: 'Save this template to Git'}));
+    await waitFor(() => expect(client.gitSave).toHaveBeenCalledWith('t1'));
+    expect(await screen.findByText('Saved to Git.')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', {name: 'Bring back abcdef1 as a new template'}));
+    await waitFor(() => expect(client.gitLoad).toHaveBeenCalledWith('t1', 'abcdef1234', undefined));
+    await waitFor(() => expect(reportSelection.get().templateId).toBe('t9'));
+  });
+
+  it('manages approved recipients only with the permission and offers send-after-sign-off only when it is on', async () => {
+    const Sched = withTheme(SchedulesTab);
+    const client = {
+      schedules: jest.fn().mockResolvedValue({items: [], options: {events: [], relative_periods: ['last_week'], send_after_signoff: {available: true}}, stale: [], you: 7}),
+      delivery: jest.fn().mockResolvedValue({groups: []}),
+      recipients: jest.fn().mockResolvedValue({domains: ['partner.test'], addresses: [], can_approve: true}),
+      approveRecipient: jest.fn().mockResolvedValue({}), unapproveRecipient: jest.fn().mockResolvedValue({}),
+      get: jest.fn().mockResolvedValue({template: {parameters: []}}), createSchedule: jest.fn().mockResolvedValue({}),
+    };
+    render(<Sched client={client} templates={[{id: 't1', name: 'Estate'}]} />);
+    const region = await screen.findByRole('region', {name: 'Approved recipients'});
+    expect(region).toHaveTextContent('Domain partner.test');
+    fireEvent.change(within(region).getByLabelText('Domain or address'), {target: {value: 'new.test'}});
+    fireEvent.click(within(region).getByRole('button', {name: 'Approve'}));
+    await waitFor(() => expect(client.approveRecipient).toHaveBeenCalledWith('domain', 'new.test'));
+    fireEvent.click(within(region).getByRole('button', {name: 'Remove domain partner.test'}));
+    await waitFor(() => expect(client.unapproveRecipient).toHaveBeenCalledWith('domain', 'partner.test'));
+    expect(screen.getByRole('combobox', {name: 'What it makes'})).toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText('Schedule name'), {target: {value: 'Weekly send'}});
+    fireEvent.mouseDown(screen.getByRole('combobox', {name: 'Template'}));
+    fireEvent.click(within(screen.getAllByRole('listbox').find((el) => !el.getAttribute('aria-label'))).getByRole('option', {name: 'Estate'}));
+    fireEvent.mouseDown(screen.getByRole('combobox', {name: 'What it makes'}));
+    fireEvent.click(within(screen.getAllByRole('listbox').find((el) => !el.getAttribute('aria-label'))).getByRole('option', {name: /Send after sign-off/}));
+    fireEvent.change(await screen.findByLabelText('Send to'), {target: {value: 'ann@example.test'}});
+    fireEvent.click(screen.getByRole('button', {name: 'Create schedule'}));
+    await waitFor(() => expect(client.createSchedule).toHaveBeenCalledWith('Weekly send', 't1', expect.objectContaining({mode: 'send', delivery: {channel: 'email', formats: ['pdf'], to: ['ann@example.test']}})));
+  });
+});

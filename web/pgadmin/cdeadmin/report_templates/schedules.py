@@ -299,8 +299,9 @@ def auto_send(reports, sender, schedules: Schedules, report_id: str, *, request_
 class ReportScheduler:
     """Wakes every ``tick_seconds`` and runs what is due, while the application is open (like the Analytics refresh scheduler)."""
 
-    def __init__(self, schedules: Schedules, generate, *, tick_seconds: float = 60.0, on_error: Callable | None = None):
+    def __init__(self, schedules: Schedules, generate, *, tick_seconds: float = 60.0, on_error: Callable | None = None, housekeeping: Callable[[], Any] | None = None):
         self.schedules, self.generate, self.tick_seconds = schedules, generate, tick_seconds
+        self.housekeeping, self._housekept = housekeeping, None
         self.on_error = on_error or (lambda *a: None)
         self._stop = threading.Event()
         self._thread: threading.Thread | None = None
@@ -315,6 +316,13 @@ class ReportScheduler:
                     self.schedules.tick(self.generate)
                 except Exception as error:  # noqa: BLE001
                     self.on_error(error)
+                today = datetime.now(timezone.utc).date()
+                if self.housekeeping is not None and self._housekept != today:       # once a day: the send log older than its retention
+                    self._housekept = today
+                    try:
+                        self.housekeeping()
+                    except Exception as error:  # noqa: BLE001
+                        self.on_error(error)
         self._stop.clear()
         self._thread = threading.Thread(target=loop, name='report-scheduler', daemon=True)
         self._thread.start()

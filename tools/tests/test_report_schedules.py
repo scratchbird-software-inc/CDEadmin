@@ -237,3 +237,26 @@ def test_the_runner_thread_runs_what_is_due_and_stops(world):
     assert fake.ticks.wait(2)
     runner.stop()
     assert errors and isinstance(errors[0], RuntimeError)
+
+
+def test_the_runner_does_its_housekeeping_once_a_day_and_survives_a_failure(world):
+    import threading
+    store, made, clock, reports = world
+    calls, done = [], threading.Event()
+
+    class Idle:
+        def tick(self, generate):
+            pass
+
+    def housekeeping():
+        calls.append(1)
+        done.set()
+        raise RuntimeError('boom')
+    errors = []
+    runner = ReportScheduler(Idle(), None, tick_seconds=0.01, on_error=errors.append, housekeeping=housekeeping)
+    runner.start()
+    assert done.wait(2)
+    import time
+    time.sleep(0.1)
+    runner.stop()
+    assert calls == [1] and isinstance(errors[0], RuntimeError)

@@ -22,6 +22,7 @@ import ReportEditor from './ReportEditor';
 import ReportsTab from './ReportsTab';
 import SchedulesTab from './SchedulesTab';
 import StandardTemplates from './StandardTemplates';
+import {StandardUpdate, TemplateGit} from './TemplateExtras';
 import {ReportClient, reportError} from './reportClient';
 import {reportSelection, useReportSelection} from './reportSelection';
 import {STATUS_WORDS} from './templateModel';
@@ -78,6 +79,7 @@ export default function ReportingSurface({appId = 'reporting', client}) {
   const [list, setList] = useState({items: [], can_edit: false});
   const [catalog, setCatalog] = useState(null);
   const [error, setError] = useState(null);
+  const [reload, setReload] = useState(0);
   const changed = useCallback(() => reportSelection.changed(), []);
   useEffect(() => {
     let live = true;
@@ -105,7 +107,9 @@ export default function ReportingSurface({appId = 'reporting', client}) {
       {tab === 'templates' && selection.templateId ? (
         <>
           <Box sx={{padding: 1}}><Button onClick={() => reportSelection.set({templateId: null})}>All templates</Button></Box>
-          <TemplateDesigner key={selection.templateId} client={reports} templateId={selection.templateId} catalog={catalog} onChanged={changed}
+          <StandardUpdate client={reports} templateId={selection.templateId} can={list.can_edit} onChanged={() => { changed(); setReload((n) => n + 1); }} />
+          <TemplateGit client={reports} templateId={selection.templateId} can={list.can_edit} onChanged={changed} />
+          <TemplateDesigner key={`${selection.templateId}-${reload}`} client={reports} templateId={selection.templateId} catalog={catalog} onChanged={changed}
             onOpen={(id) => reportSelection.set({templateId: id})} onClose={() => reportSelection.set({templateId: null})} />
         </>) : null}
       {tab === 'reports' && !selection.reportId ? <ReportsTab client={reports} templates={list.items} onChanged={changed} /> : null}

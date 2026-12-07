@@ -111,6 +111,7 @@ class ReportSender:
     def __init__(self, reports, profiles=None, *, email_enabled: bool = False, folder_enabled: bool = False, folder_root: str | None = None,
                  mailer: SmtpMailer | None = None, clock: Callable[[], datetime] | None = None, journal: Callable[[int, dict], None] | None = None):
         self.reports, self.store = reports, reports.store
+        self.approved = ApprovedRecipients(reports.store)
         self.profiles = profiles
         self.email_enabled, self.folder_enabled = bool(email_enabled), bool(folder_enabled)
         self.folder_root = Path(folder_root) if folder_root else None
@@ -197,6 +198,7 @@ class ReportSender:
             else:
                 to.extend(found['addresses'])
         checked: dict[str, list[dict]] = {'to': [], 'cc': [], 'bcc': []}
+        approved = self.approved.get()
         seen: set[str] = set()
         for field, items in (('to', to), ('cc', req['cc']), ('bcc', req['bcc'])):
             for raw in items:
@@ -209,7 +211,8 @@ class ReportSender:
                     continue
                 seen.add(address)
                 domain = address.rsplit('@', 1)[1]
-                allowed = profile is not None and (address in profile['allowed_recipients'] or domain in profile['allowed_domains'])
+                allowed = profile is not None and (address in profile['allowed_recipients'] or domain in profile['allowed_domains'] or approved['addresses'].count(address)
+                                                   or approved['domains'].count(domain))
                 checked[field].append({'address': address, 'ok': allowed, 'reason': None if allowed else 'The domain %s is not an approved recipient domain.' % domain})
         return {'checked': checked, 'unknown_groups': unknown_groups}
 
@@ -435,6 +438,63 @@ class ReportSender:
         def write(conn):
             return conn.execute('DELETE FROM report_send WHERE sent_at < ?', (cutoff,)).rowcount or 0
         return self.store._run(write, write=True)
+
+
+class ApprovedRecipients:
+    """Recipient domains and addresses an administrator approved (RP-D7, RP-D12, ``report.recipients.approve``), added to what the SMTP profile already allows. A recipient
+    is never accepted because someone typed it: it is on the profile's list or on this one."""
+    KEY = 'approved_recipients'
+
+    def __init__(self, store):
+        self.store = store
+
+    def get(self) -> dict[str, list[str]]:
+        def read(conn):
+            row = conn.execute('SELECT setting_value FROM report_setting WHERE setting_key = ?', (self.KEY,)).fetchone()
+            data = json.loads(row[0]) if row else {}
+            return {'domains': list(data.get('domains', [])), 'addresses': list(data.get('addresses', []))}
+        return self.store._run(read)
+
+    def _save(self, data) -> dict:
+        def write(conn):
+            text = json.dumps({'domains': sorted(data['domains']), 'addresses': sorted(data['addresses'])})
+            if conn.execute('SELECT 1 FROM report_setting WHERE setting_key = ?', (self.KEY,)).fetchone():
+                conn.execute('UPDATE report_setting SET setting_value = ? WHERE setting_key = ?', (text, self.KEY))
+            else:
+                conn.execute('INSERT INTO report_setting (setting_key, setting_value) VALUES (?, ?)', (self.KEY, text))
+        self.store._run(write, write=True)
+        return self.get()
+
+    @staticmethod
+    def _clean(kind: str, value) -> str:
+        if kind == 'address':
+            found = _address(value)
+            if found is None:
+                raise ReportStoreError('That is not a valid e-mail address.')
+            return found
+        if kind == 'domain':
+            text = str(value or '').strip().casefold()
+            if not re.fullmatch(r'[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+', text) or len(text) > 253:
+                raise ReportStoreError('That is not a valid domain name (for example example.org).')
+            return text
+        raise ReportStoreError('Approve a domain or an address.')
+
+    def add(self, kind: str, value) -> dict:
+        data, item = self.get(), self._clean(kind, value)
+        key = 'domains' if kind == 'domain' else 'addresses'
+        if item not in data[key]:
+            if len(data['domains']) + len(data['addresses']) >= 500:
+                raise ReportStoreError('At most 500 approved recipients.')
+            data[key].append(item)
+        return self._save(data)
+
+    def remove(self, kind: str, value) -> dict:
+        data, item = self.get(), self._clean(kind, value)
+        key = 'domains' if kind == 'domain' else 'addresses'
+        if item not in data[key]:
+            raise ReportStoreNotFound('That recipient is not on the approved list.')
+        data[key].remove(item)
+        return self._save(data)
 
 
 class RecipientGroups:

@@ -31,7 +31,7 @@
 | `report.send` | **Enforced (6 December 2026)** | Send a report, confirm a send, manage recipient groups and schedules | Owner of the report, when delivery is on | RP-D8; in the permission catalogue and checked by `report_templates/report_routes.py` |
 | `report.signoff` | **Enforced (6 December 2026)** | Approve a report when named | Approver | RP-D8; in the permission catalogue and checked by the report routes and `reports.py` |
 | `report.template.approve` | **Enforced (6 December 2026)** | Approve a template (PENDING to APPROVED), and not the person who last changed it | Approver | In the permission catalogue and checked by `report_templates/routes.py` and the store |
-| `report.recipients.approve` | Proposed | Approve a recipient domain | Administrator | RP-D7, RP-D12 |
+| `report.recipients.approve` | **Enforced (6 December 2026)** | Approve a recipient domain or address for report sending | Administrator | RP-D7, RP-D12; in the permission catalogue and checked by `report_templates/report_routes.py` |
 | `hr.command.define` | Named, key proposed | Define or change a monitoring command | Administrator | HR-D9 ("a specific permission to define commands") |
 | `hr.command.approve` | Proposed | Approve a changed command version for event handlers | Administrator | HR-D18 |
 | `hr.command.run_once` | Proposed | "Run once" on a command | Administrator | HR-D17 |

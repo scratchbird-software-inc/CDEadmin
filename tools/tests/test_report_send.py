@@ -323,3 +323,23 @@ def test_the_send_log_can_be_purged_by_age_and_the_smtp_mailer_reports_class_nam
     with pytest.raises(MailError) as caught:
         SmtpMailer(smtp_ssl_factory=Bad).send(PROFILE | {'use_ssl': True, 'use_starttls': False, 'timeout_seconds': 5}, None, [])
     assert 'OSError' in str(caught.value) and 'secret' not in str(caught.value) and caught.value.outcome_unknown is False
+
+
+def test_an_administrator_approved_domain_or_address_is_accepted_beside_the_profile_list_and_nothing_typed_is(world):
+    from pgadmin.cdeadmin.report_templates.send import ApprovedRecipients
+    store, _r, _m, sender, _j, _t = world
+    ready = make_report(world)
+    assert sender.preview(ready['id'], request(to=['bob@elsewhere.test']))['ok'] is False
+    approved = ApprovedRecipients(store)
+    assert approved.add('domain', ' Elsewhere.Test ') == {'domains': ['elsewhere.test'], 'addresses': []}
+    assert sender.preview(ready['id'], request(to=['bob@elsewhere.test'], cc=[]))['ok'] is True
+    assert sender.preview(ready['id'], request(to=['bob@other.test']))['ok'] is False
+    approved.add('address', 'Cy@Other.test')
+    assert sender.preview(ready['id'], request(to=['cy@other.test'], cc=[]))['ok'] is True and approved.get()['addresses'] == ['cy@other.test']
+    for kind, value in (('domain', 'nodot'), ('domain', 'a b.test'), ('address', 'nope'), ('colour', 'x')):
+        with pytest.raises(ReportStoreError):
+            approved.add(kind, value)
+    assert approved.remove('domain', 'elsewhere.test')['domains'] == []
+    with pytest.raises(ReportStoreNotFound):
+        approved.remove('domain', 'elsewhere.test')
+    assert sender.preview(ready['id'], request(to=['bob@elsewhere.test']))['ok'] is False

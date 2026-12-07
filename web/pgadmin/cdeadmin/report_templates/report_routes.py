@@ -16,7 +16,7 @@ a report holds only data the person could already read. Outward delivery is off 
 
 from __future__ import annotations
 
-SEND, SIGNOFF = 'report.send', 'report.signoff'
+SEND, SIGNOFF, RECIPIENTS = 'report.send', 'report.signoff', 'report.recipients.approve'
 _DOWNLOADS = {'pdf': 'application/pdf', 'docx': 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', 'odt': 'application/vnd.oasis.opendocument.text',
               'md': 'text/markdown; charset=utf-8', 'html': 'text/html; charset=utf-8', 'xlsx': 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
               'csv': 'application/zip'}
@@ -166,6 +166,58 @@ def add_routes(app, api, helpers) -> None:
             except ValueError as error:
                 raise ReportStoreError(str(error)) from None
             return store().update(user_id(), template_id, content, revision(data))
+        return guarded(work)
+
+    # -- templates in Git ---------------------------------------------------------------------------------------------------------------------------------------------
+    def git():
+        from pathlib import Path
+        from .store import default_report_path
+        from .templates_git import TemplateGit
+        root = getattr(app, '_cdeadmin_report_git_root', None) or Path(default_report_path()).parent / 'git' / 'report-templates'
+        return TemplateGit(store(), root)
+
+    @api.route(base + '/templates/<template_id>/git', methods=['GET'])
+    @helpers['login']
+    def template_git_history(template_id):
+        return guarded(lambda: {'items': git().history(template_id)})
+
+    @api.route(base + '/templates/<template_id>/git', methods=['POST'])
+    @helpers['login']
+    def template_git_save(template_id):
+        def work():
+            need('report.template.edit')
+            return git().save(user_id(), template_id, username())
+        return guarded(work)
+
+    @api.route(base + '/templates/<template_id>/git/load', methods=['POST'])
+    @helpers['login']
+    def template_git_load(template_id):
+        def work():
+            need('report.template.edit')
+            data = body()
+            return git().load(user_id(), template_id, data.get('commit'), data.get('name'))
+        return guarded(work)
+
+    # -- approved recipients -----------------------------------------------------------------------------------------------------------------------------------------
+    @api.route(base + '/recipients', methods=['GET'])
+    @helpers['login']
+    def approved_recipients():
+        return guarded(lambda: dict(sender().approved.get(), can_approve=can(current_user, RECIPIENTS)))
+
+    @api.route(base + '/recipients', methods=['POST'])
+    @helpers['login']
+    def approve_recipient():
+        def work():
+            need(RECIPIENTS)
+            return sender().approved.add(body().get('kind'), body().get('value'))
+        return guarded(work)
+
+    @api.route(base + '/recipients', methods=['DELETE'])
+    @helpers['login']
+    def unapprove_recipient():
+        def work():
+            need(RECIPIENTS)
+            return sender().approved.remove(request.args.get('kind'), request.args.get('value'))
         return guarded(work)
 
     # -- reports ---------------------------------------------------------------------------------------------------------------------------------------------------------
@@ -377,7 +429,7 @@ def add_routes(app, api, helpers) -> None:
         from .schedules import ReportScheduler
         if getattr(app, '_cdeadmin_report_scheduler', None) is not None:
             return app._cdeadmin_report_scheduler
-        runner = ReportScheduler(schedules(), generate_as, on_error=lambda error: app.logger.warning('report schedule run failed (%s)', type(error).__name__))
+        runner = ReportScheduler(schedules(), generate_as, housekeeping=lambda: sender().purge_log(), on_error=lambda error: app.logger.warning('report schedule run failed (%s)', type(error).__name__))
         app._cdeadmin_report_scheduler = runner
         runner.start()
         return runner

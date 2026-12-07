@@ -130,4 +130,16 @@ export class ReportClient {
   removeSchedule(id, revision) { return this._data(this.api.delete(`${BASE}/schedules/${encodeURIComponent(id)}`, {params: {expected_revision: revision}})); }
 
   runSchedule(id) { return this._data(this.api.post(`${BASE}/schedules/${encodeURIComponent(id)}/run`, {})); }
+
+  gitHistory(templateId) { return this._data(this.api.get(`${BASE}/templates/${encodeURIComponent(templateId)}/git`)); }
+
+  gitSave(templateId) { return this._data(this.api.post(`${BASE}/templates/${encodeURIComponent(templateId)}/git`, {})); }
+
+  gitLoad(templateId, commit, name) { return this._data(this.api.post(`${BASE}/templates/${encodeURIComponent(templateId)}/git/load`, {commit, name})); }
+
+  recipients() { return this._data(this.api.get(`${BASE}/recipients`)); }
+
+  approveRecipient(kind, value) { return this._data(this.api.post(`${BASE}/recipients`, {kind, value})); }
+
+  unapproveRecipient(kind, value) { return this._data(this.api.delete(`${BASE}/recipients`, {params: {kind, value}})); }
 }
