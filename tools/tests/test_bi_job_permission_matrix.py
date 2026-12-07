@@ -59,7 +59,7 @@ MATRIX = {
     ('POST', '/git/clone'): 'self', ('GET', '/git/credentials'): 'self', ('PUT', '/git/credentials'): 'self',
     ('DELETE', '/git/credentials/<host>'): 'self', ('GET', '/git/projects/<project_ref>'): 'project',
     ('PUT', '/git/projects/<project_ref>'): 'project', ('GET', '/git/settings'): 'self', ('PUT', '/git/settings'): 'self',
-    ('GET', '/library/items'): 'self', ('GET', '/library/overview'): 'self', ('GET', '/principals'): 'self',
+    ('GET', '/library/items'): 'self', ('GET', '/library/overview'): 'self', ('GET', '/monitor'): 'self', ('GET', '/settings'): 'self', ('GET', '/principals'): 'self',
     ('POST', '/tags/delete'): 'self', ('POST', '/tags/rename'): 'self', ('GET', '/trash'): 'self', ('POST', '/trash/empty'): 'self',
     ('PUT', '/trash/limit'): 'self',
     # delivery (phase 6): the routes of one job are decided by the level on the job; the routes of one delivery by `delivery-*` below
@@ -651,3 +651,36 @@ def test_ai_is_off_until_enabled_a_draft_needs_edit_access_and_the_key_header_is
     assert client.delete(f'{PREFIX}/ai/providers/gw').status_code == 404
     who['id'] = u['owner']
     assert client.delete(f'{PREFIX}/ai/providers/gw').get_json()['data'] == {'removed': 'gw'}
+
+
+def test_the_monitor_shows_each_user_only_what_they_may_see_and_settings_hide_secrets(world):
+    """AN-MON-01 / AN-ADM-01: the Monitor is the caller's own view (a job they cannot read is not in it), read only, and Settings never show a secret."""
+    app, session, u, who, project_roles, base = world
+    service = base(session)
+    client = app.test_client()
+    app.config.update(CDEADMIN_BI_DEVICE_SECRET='super-secret-key', CDEADMIN_BI_EMBED_ENABLED=True)
+    job = service.create(u['owner'], name='Owners only')['job_id']
+    service.set_connections(u['owner'], job, [CONN])
+    service.set_datasource(u['owner'], job, DS)
+    who['id'] = u['owner']
+    seen = client.get(PREFIX + '/monitor').get_json()['data']
+    assert [(r['job'], r['datasource'], r['state']) for r in seen['refresh']] == [('Owners only', 'orders', 'never refreshed')]
+    assert seen['allowance']['trash']['limit'] > 0 and seen['allowance']['results']['enforced'] is False
+    who['id'] = u['nobody']
+    nothing = client.get(PREFIX + '/monitor').get_json()['data']
+    assert nothing['refresh'] == [] and nothing['counts']['refreshes'] == 0
+    assert client.get(PREFIX + '/monitor?window=forever').status_code == 400
+    settings = client.get(PREFIX + '/settings')
+    assert settings.status_code == 200
+    keys = {row['key']: row for row in settings.get_json()['data']['keys']}
+    assert keys['CDEADMIN_BI_EMBED_ENABLED']['value'] == 'on' and keys['CDEADMIN_BI_DEVICE_SECRET']['value'] == 'set'
+    assert 'super-secret-key' not in settings.get_data(as_text=True)
+    # a Monitor read creates no cache row
+    from pgadmin.cdeadmin.bi_jobs.cache_engine import CacheEngine
+    from pgadmin.cdeadmin.bi_jobs.local_store import LocalBiStore
+    store = LocalBiStore(app.config['CDEADMIN_BI_LOCAL_PATH'])
+    conn = store.connect()
+    try:
+        assert conn.execute('SELECT COUNT(*) FROM BI_CACHE').fetchone()[0] == 0
+    finally:
+        conn.close()

@@ -33,6 +33,8 @@ import {DatasourceDialog} from './DatasourceDialog';
 import {JobStatusDialog} from './JobStatusDialog';
 import {CollectionDialog, MoveDialog, TagsDialog, TrashLimitDialog, TypedConfirmDialog} from './LibraryDialogs';
 import {ShareDialog} from './ShareDialog';
+import {MonitorDialog} from './MonitorDialog';
+import {SettingsDialog} from './SettingsDialog';
 import {DeliveryDialog, NotificationsDialog} from './DeliveryDialog';
 import {EmbedDialog} from './EmbedDialog';
 import {PublicationDialog} from './PublicationDialog';
@@ -250,6 +252,9 @@ export function BIJobsSurface({client: supplied}) {
     deletePermanently: () => job && setDialog({type: 'delete_permanently'}),
     emptyTrash: () => setDialog({type: 'empty_trash'}),
     trashLimits: () => setDialog({type: 'trash_limits'}),
+    showMonitor: () => setDialog({type: 'monitor', start: 'refresh'}),
+    showAllowance: () => setDialog({type: 'monitor', start: 'allowance'}),
+    showSettings: () => setDialog({type: 'settings'}),
     showUsage: () => {
       const target = display ? ['display', display.name] : dashboard ? ['dashboard', dashboard.name] : datasource ? ['datasource', datasource.name] : null;
       if (target) run(async () => setDialog({type: 'usage', usage: await client.usage(job.job_id, ...target)}), {close: false});
@@ -637,6 +642,9 @@ export function BIJobsSurface({client: supplied}) {
         message={gettext('This deletes the job, its private caches and its sharing for good. It cannot be undone.')} actionLabel={gettext('Delete permanently')}
         busy={busy} error={dialog?.type === 'delete_permanently' ? dialogError : ''} onClose={() => setDialog(null)}
         onConfirm={(typed) => run(async () => { await client.deletePermanently(job.job_id, typed); setSelectedId(''); await loadJobs(); })} />
+
+      <MonitorDialog open={dialog?.type === 'monitor'} start={dialog?.start || 'refresh'} client={client} onClose={() => { setDialog(null); loadJobs(); }} />
+      <SettingsDialog open={dialog?.type === 'settings'} client={client} onClose={() => setDialog(null)} />
 
       <TrashLimitDialog open={dialog?.type === 'trash_limits'} used={library.trash?.used || 0} limit={library.trash?.limit ?? 0}
         busy={busy} error={dialog?.type === 'trash_limits' ? dialogError : ''} onClose={() => setDialog(null)}

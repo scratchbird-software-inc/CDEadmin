@@ -118,6 +118,14 @@ class CacheEngine:
             finally:
                 conn.close()
 
+    def peek(self, job_id: str, ds: Mapping) -> dict | None:
+        """The cache row of a datasource if it has one; unlike ``status`` it never creates the row (the Monitor only reads)."""
+        conn = self.store.connect()
+        try:
+            return self._row(conn, cache_id_for(job_id, ds))
+        finally:
+            conn.close()
+
     def status(self, job_id: str, ds: Mapping) -> dict:
         row = self.ensure(job_id, ds)
         row['stale'] = _is_stale(row, ds, self.clock())

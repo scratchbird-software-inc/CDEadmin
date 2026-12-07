@@ -709,6 +709,53 @@ def init_app(app) -> None:
                     'trash': {'used': lib.trash_used(uid()), 'limit': lib.trash_limit(uid()), 'count': len(lib.trashed(uid()))}}
         return respond(go)
 
+    # ---- Monitor and Settings (docs/ANALYTICS_MODULE.md AN-MON-01, AN-ADM-01, AN-ADM-02, AN-LIB-20) -----------------------------------------
+    @route('/monitor', methods=['GET'])
+    def monitor_overview():
+        """Usage and health of Analytics for the signed-in user. Read only: Retry, Pause and Resume use the routes that already check permissions."""
+        def go():
+            from . import settings as bi_settings
+            from .monitor import AnalyticsMonitor
+
+            def jobs(user_id):
+                out = []
+                for item in library().items(user_id):
+                    try:
+                        out.append(fetch(item['job_id']))
+                    except Exception:  # noqa: BLE001 - one unreadable job hides no other
+                        continue
+                return out
+
+            def fleet(user_id, job_id):
+                found = []
+                for item in publications().list(user_id, job_id):
+                    try:
+                        found.append(publications().get(user_id, item['id']))
+                    except Exception:  # noqa: BLE001
+                        continue
+                return [dict(p, fleet=p.get('fleet') or []) for p in found]
+            lib = library()
+            monitor = AnalyticsMonitor(
+                jobs=jobs, peek=engine().peek, log=engine().log, deliveries=lambda user_id, job_id: delivery().list(user_id, job_id),
+                history=lambda user_id, delivery_id, limit: delivery().history(user_id, delivery_id, limit), publications=fleet,
+                trash=lambda user_id: (lib.trash_used(user_id), lib.trash_limit(user_id)),
+                result_limit=bi_settings.result_allowance(current_app.config))
+            try:
+                return monitor.overview(uid(), request.args.get('window', '24h'))
+            except ValueError as error:
+                raise BIJobError(str(error), path='window') from None
+        return respond(go)
+
+    @route('/settings', methods=['GET'])
+    def analytics_settings():
+        def go():
+            from . import settings as bi_settings
+            lib = library()
+            return {'keys': bi_settings.describe(current_app.config),
+                    'allowance': {'trash': {'used': lib.trash_used(uid()), 'limit': lib.trash_limit(uid())},
+                                  'results': {'limit': bi_settings.result_allowance(current_app.config), 'enforced': False}}}
+        return respond(go)
+
     @route('/collections', methods=['POST'])
     def collection_create():
         b = body()

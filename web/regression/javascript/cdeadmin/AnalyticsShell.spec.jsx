@@ -34,10 +34,10 @@ describe('Analytics application', () => {
     expect(DEFAULT_PROJECT_APPLICATIONS.filter((a) => a.iconKey === 'tool.bi' && a.launcher !== false)).toHaveLength(0);
   });
 
-  it('has the tabs Library, Job, Data and Display (3 to 4 per surface)', () => {
+  it('has the tabs Library, Job, Data, Display and Monitor', () => {
     const {handlers} = handlerSet();
     const {ribbonTabs} = buildJobsTiB({pfx: 'analytics.i1', state: ALL_ON, handlers});
-    expect(ribbonTabs.map((t) => t.label)).toEqual(['Library', 'Job', 'Data', 'Display']);
+    expect(ribbonTabs.map((t) => t.label)).toEqual(['Library', 'Job', 'Data', 'Display', 'Monitor']);
   });
 
   it('gives every control a registered action with a handler that exists, and uses only analytics ids', () => {
@@ -48,7 +48,7 @@ describe('Analytics application', () => {
     expect(controls.length).toBeGreaterThan(20);
     controls.forEach((id) => {
       expect(byId.has(id)).toBe(true);
-      expect(id).toMatch(/^analytics\.i1\.(library|job|data|display|dashboard)\./);
+      expect(id).toMatch(/^analytics\.i1\.(library|job|data|display|dashboard|monitor|admin)\./);
       expect(byId.get(id).application).toBe(JOBS_APPLICATION);
     });
     actions.forEach((a) => a.target.invoke());

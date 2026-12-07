@@ -248,6 +248,9 @@ export class BIJobsClient {
     if (!archived) q.set('archived', '0');
     return call(() => this.api.get(`${ROOT}/library/items${q.toString() ? `?${q}` : ''}`));
   }
+  // The Monitor (usage and health of Analytics) and Settings (the administrator's configuration, read only): docs/ANALYTICS_MODULE.md AN-MON-01, AN-ADM-01.
+  monitor(window = '24h') { return call(() => this.api.get(`${ROOT}/monitor?window=${encodeURIComponent(window)}`)); }
+  analyticsSettings() { return call(() => this.api.get(`${ROOT}/settings`)); }
   libraryOverview() { return call(() => this.api.get(`${ROOT}/library/overview`)); }
   trashList() { return call(() => this.api.get(`${ROOT}/trash`)); }
   createCollection(name, parentId = null, description = '') {

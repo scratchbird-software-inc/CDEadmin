@@ -26,6 +26,7 @@ export const TIB_HANDLERS = Object.freeze([
   'newCollection', 'editCollection', 'moveJob', 'renameJob', 'editTags', 'togglePin', 'toggleBookmark', 'duplicateJob', 'trashJob',
   'restoreJob', 'deletePermanently', 'emptyTrash', 'trashLimits', 'shareJob', 'showUsage', 'compareRevision',
   'manageDeliveries', 'newAlert', 'newSubscription', 'showNotifications', 'manageEmbeds', 'managePublications', 'draftWithAi',
+  'showMonitor', 'showAllowance', 'showSettings',
 ]);
 
 export function buildJobsTiB({pfx, state: s, handlers: h}) {
@@ -149,6 +150,13 @@ export function buildJobsTiB({pfx, state: s, handlers: h}) {
   const compareRevision = reg('job.compare', 'tib.cmp_run', gettext('Compare with the earlier revision'), () => h.compareRevision(),
     {enabled: s.hasJob && s.hasEarlier, hint: gettext('Datasources, displays and dashboards added, removed or changed since the revision this one was made from')});
 
+  const showMonitor = reg('monitor.open', 'tib.history', gettext('Monitor'), () => h.showMonitor(),
+    {hint: gettext('Refresh state, what runs next, delivery failures and the allowances of your jobs')});
+  const showAllowance = reg('monitor.allowance', 'action.settings', gettext('Allowances'), () => h.showAllowance(),
+    {hint: gettext('How much of your trash and result-set allowance is used')});
+  const showSettings = reg('admin.settings', 'action.settings', gettext('Analytics Settings'), () => h.showSettings(),
+    {hint: gettext('The administrator\'s configuration keys for Analytics and what each is now; read only')});
+
   const libNew = reg('library.new_job', 'tib.new', gettext('New job'), () => h.newJob(),
     {hint: gettext('Create a private local job')});
   const libImport = reg('library.import', 'tib.import_data', gettext('Import dashboards'), () => h.importBundle(),
@@ -198,6 +206,15 @@ export function buildJobsTiB({pfx, state: s, handlers: h}) {
       label: gettext('Display'),
       groups: [{id: 'display', label: gettext('Display'), controls: [{id: newDisplay, actionId: newDisplay, size: 'large'}, editDisplay, removeDisplay, ...(s.aiAvailable ? [aiDraft] : [])]},
         {id: 'dashboard', label: gettext('Dashboard'), controls: [{id: newDashboard, actionId: newDashboard, size: 'large'}, editDashboard, removeDashboard]}],
+    },
+    {
+      id: `${pfx}.tab.monitor`,
+      label: gettext('Monitor'),
+      groups: [
+        {id: 'monitor', label: gettext('Monitor'), controls: [{id: showMonitor, actionId: showMonitor, size: 'large'}]},
+        {id: 'allowance', label: gettext('Allowance'), controls: [{id: showAllowance, actionId: showAllowance, size: 'large'}]},
+        {id: 'settings', label: gettext('Settings'), controls: [{id: showSettings, actionId: showSettings, size: 'large'}]},
+      ],
     },
   ];
   return {actions, ribbonTabs};
@@ -249,6 +266,9 @@ export function buildAnalyticsMenus(pfx) {
       item('job.compare', gettext('Compare with the earlier revision'), 'tib.cmp_run', 6),
       item('data.preview', gettext('Show rows'), 'tib.data', 10),
       item('data.refresh_now', gettext('Refresh now'), 'tib.refresh', 20),
+      item('monitor.open', gettext('Monitor'), 'tib.history', 30),
+      item('monitor.allowance', gettext('Allowances'), 'action.settings', 35),
+      item('admin.settings', gettext('Analytics Settings'), 'action.settings', 40),
     ]},
     {name: 'analytics-dashboard', label: gettext('Dashboard'), index: 45, items: [
       item('dashboard.new', gettext('New dashboard'), 'tib.new', 10),
