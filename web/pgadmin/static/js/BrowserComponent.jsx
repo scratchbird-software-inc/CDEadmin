@@ -89,6 +89,8 @@ import ModuleHome from './cdeadmin_ui/shell/ModuleHome';
 import ProjectManagerSurface from './cdeadmin_ui/modules/project_manager/ProjectManagerSurface';
 import WorkNavigator from './cdeadmin_ui/modules/project_manager/WorkNavigator';
 import DataDeveloperSurface from './cdeadmin_ui/modules/data_developer/DataDeveloperSurface';
+import ReportingSurface from './cdeadmin_ui/modules/reporting/ReportingSurface';
+import ReportNavigator from './cdeadmin_ui/modules/reporting/ReportNavigator';
 import {MODULES_WITH_HOME} from './cdeadmin_ui/shell/moduleCatalog';
 import ObjectPropertiesInspector, {
   isObjectPermissionsSupported,
@@ -4706,14 +4708,15 @@ function Layouts({browser: _browser, platform, topBarMode = 'menu'}) {
       // A module in the launcher whose surfaces are not built yet opens its Home page (docs/MODULE_MAP.md).
       return {
         title: sequence > 1 ? `${appMeta.label} #${sequence}` : appMeta.label,
-        supportsLeftDrawer: appId === 'project-manager',
-        leftDrawerTitle: appId === 'project-manager' ? gettext('Work Navigator') : undefined,
-        renderLeftDrawer: appId === 'project-manager' ? () => <WorkNavigator /> : undefined,
+        supportsLeftDrawer: appId === 'project-manager' || appId === 'reporting',
+        leftDrawerTitle: appId === 'project-manager' ? gettext('Work Navigator') : appId === 'reporting' ? gettext('Report Navigator') : undefined,
+        renderLeftDrawer: appId === 'project-manager' ? () => <WorkNavigator /> : appId === 'reporting' ? () => <ReportNavigator /> : undefined,
         supportsRightDrawer: false,
         supportsTabbedIconBar: false,
         renderWorkArea: () => {
           if (appId === 'project-manager') return <ProjectManagerSurface appId={appId} />;
           if (appId === 'data-developer') return <DataDeveloperSurface appId={appId} />;
+          if (appId === 'reporting') return <ReportingSurface appId={appId} />;
           return <ModuleHome appId={appId} />;
         },
       };

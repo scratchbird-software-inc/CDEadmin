@@ -5898,6 +5898,8 @@ def init_app(
     init_activity_routes(app)
     from pgadmin.cdeadmin.data_developer.routes import init_app as init_masked_copy_routes
     init_masked_copy_routes(app)
+    from pgadmin.cdeadmin.report_templates.routes import init_app as init_report_template_routes
+    init_report_template_routes(app)
     from pgadmin.cdeadmin.ai_governance.routes import (
         attach_lock_hook as attach_ai_lock_hook, init_app as init_ai_governance_routes,
     )

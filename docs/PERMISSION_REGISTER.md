@@ -27,10 +27,10 @@
 | `bi.deliver.manage` | Existing | Manage alerts and subscriptions | Administrator | AN-SHR-08 |
 | `bi.publish.manage` | Existing | Manage embeds and publication | Administrator | AN-SHR-08 |
 | `bi.admin` | Existing | Analytics administration | Administrator | AN-SHR-08 |
-| `report.template.edit` | Existing (named in spec) | Design or change a report template | Editor | RP-D8 |
+| `report.template.edit` | **Enforced (6 December 2026)** | Design or change a report template | Editor | RP-D8; in the permission catalogue and checked by `report_templates/routes.py` |
 | `report.send` | Existing (named in spec) | Send a report | Owner of the report, when delivery is on | RP-D8 |
 | `report.signoff` | Existing (named in spec) | Approve a report when named | Approver | RP-D8 |
-| `report.template.approve` | Proposed | Approve a template (WIP to APPROVED) | Approver | Reporting gap: no permission to approve a *template* |
+| `report.template.approve` | **Enforced (6 December 2026)** | Approve a template (PENDING to APPROVED), and not the person who last changed it | Approver | In the permission catalogue and checked by `report_templates/routes.py` and the store |
 | `report.recipients.approve` | Proposed | Approve a recipient domain | Administrator | RP-D7, RP-D12 |
 | `hr.command.define` | Named, key proposed | Define or change a monitoring command | Administrator | HR-D9 ("a specific permission to define commands") |
 | `hr.command.approve` | Proposed | Approve a changed command version for event handlers | Administrator | HR-D18 |

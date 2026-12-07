@@ -1,0 +1,108 @@
+/////////////////////////////////////////////////////////////
+//
+// CDEadmin - Multi-engine Database Administration
+//
+// Copyright (C) 2013 - 2026, The pgAdmin Development Team
+// This software is released under the PostgreSQL Licence
+//
+//////////////////////////////////////////////////////////////
+
+// The Reporting module's own surface (docs/REPORTING.md, docs/MODULE_MAP.md). Templates lists the report templates, makes a new one or brings one in from a
+// file, and opens the designer; Home lists the tools that already do the module's work. The Report Navigator (the left drawer) and this surface share
+// the chosen template through ``reportSelection``. Making, editing, signing off and sending reports, schedules and delivery profiles are later phases.
+
+import {useCallback, useEffect, useMemo, useState} from 'react';
+import PropTypes from 'prop-types';
+import {Button} from '../../primitives/Button';
+import {Box, Stack} from '../../primitives/Layout';
+import {TextField} from '../../primitives/Field';
+import ModuleHome from '../../shell/ModuleHome';
+import TemplateDesigner from './TemplateDesigner';
+import {ReportClient, reportError} from './reportClient';
+import {reportSelection, useReportSelection} from './reportSelection';
+import {STATUS_WORDS} from './templateModel';
+
+const TABS = [['templates', 'Templates'], ['home', 'Home']];
+
+function TemplateList({client, list, can, onChanged}) {
+  const [name, setName] = useState('');
+  const [message, setMessage] = useState(null);
+  const guard = async (work) => {
+    setMessage(null);
+    try { await work(); } catch (error) { setMessage(reportError(error).message); }
+  };
+  const create = () => guard(async () => { const made = await client.create(name.trim()); setName(''); onChanged(); reportSelection.set({templateId: made.id}); });
+  const importFile = (event) => guard(async () => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+    const text = await file.text();
+    const made = await client.importText(text);
+    onChanged(); reportSelection.set({templateId: made.id});
+  });
+  return (
+    <Box sx={{padding: 2}} data-testid="template-list">
+      <Stack sx={{gap: 1.5}}>
+        <p style={{margin: 0}}>A template is the shape of a report: headings, text with fields, tables, charts, prompted fields and sign-off, built without typing code. Open one to design it and preview it with sample or real data.</p>
+        {can ? (
+          <Box sx={{display: 'flex', gap: 2, alignItems: 'flex-end', flexWrap: 'wrap'}}>
+            <TextField label="New template" value={name} onChange={(event) => setName(event.target.value)} onKeyDown={(event) => { if (event.key === 'Enter' && name.trim()) create(); }} />
+            <Button intent="primary" onClick={create} disabled={!name.trim()}>Create template</Button>
+            <label>Import a template file{' '}<input type="file" accept=".json,application/json" aria-label="Choose a template file" onChange={importFile} /></label>
+          </Box>) : <div role="status">You can read templates. Designing them needs the permission to design report templates.</div>}
+        {message ? <div role="alert">{message}</div> : null}
+        {list.length === 0 ? <div>No templates yet.</div> : (
+          <table aria-label="Templates" style={{borderCollapse: 'collapse', width: '100%'}}>
+            <thead><tr><th scope="col" style={{textAlign: 'left'}}>Name</th><th scope="col" style={{textAlign: 'left'}}>Status</th><th scope="col" style={{textAlign: 'left'}}>Version</th>
+              <th scope="col" style={{textAlign: 'left'}}>Blocks</th><th scope="col" style={{textAlign: 'left'}}>Changed</th><th scope="col" /></tr></thead>
+            <tbody>
+              {list.map((item) => (
+                <tr key={item.id}>
+                  <td>{item.name}</td><td>{STATUS_WORDS[item.status]}</td><td>{item.version}</td><td>{item.blocks}</td><td>{item.updated_at}</td>
+                  <td><Button aria-label={`Open ${item.name}`} onClick={() => reportSelection.set({templateId: item.id})}>Open</Button></td>
+                </tr>))}
+            </tbody>
+          </table>)}
+      </Stack>
+    </Box>
+  );
+}
+TemplateList.propTypes = {client: PropTypes.object.isRequired, list: PropTypes.array.isRequired, can: PropTypes.bool, onChanged: PropTypes.func.isRequired};
+
+export default function ReportingSurface({appId = 'reporting', client}) {
+  const selection = useReportSelection();
+  const reports = useMemo(() => client || new ReportClient(), [client]);
+  const [list, setList] = useState({items: [], can_edit: false});
+  const [catalog, setCatalog] = useState(null);
+  const [error, setError] = useState(null);
+  const changed = useCallback(() => reportSelection.changed(), []);
+  useEffect(() => {
+    let live = true;
+    reports.list().then((answer) => { if (live) setList(answer); }).catch((e) => { if (live) setError(reportError(e).message); });
+    return () => { live = false; };
+  }, [reports, selection.changes]);
+  useEffect(() => {
+    let live = true;
+    reports.catalog().then((answer) => { if (live) setCatalog(answer); }).catch(() => {});
+    return () => { live = false; };
+  }, [reports]);
+  const tab = selection.tab;
+  return (
+    <Box data-testid="reporting-surface">
+      <Box role="tablist" aria-label="Reporting" sx={{display: 'flex', gap: 1, padding: 1}}>
+        {TABS.map(([id, label]) => (
+          <Button key={id} role="tab" aria-selected={tab === id} intent={tab === id ? 'primary' : 'neutral'} onClick={() => reportSelection.set({tab: id})}>{label}</Button>))}
+      </Box>
+      {error ? <div role="alert" style={{padding: 8}}>{error}</div> : null}
+      {tab === 'templates' && !selection.templateId ? <TemplateList client={reports} list={list.items} can={list.can_edit} onChanged={changed} /> : null}
+      {tab === 'templates' && selection.templateId ? (
+        <>
+          <Box sx={{padding: 1}}><Button onClick={() => reportSelection.set({templateId: null})}>All templates</Button></Box>
+          <TemplateDesigner key={selection.templateId} client={reports} templateId={selection.templateId} catalog={catalog} onChanged={changed}
+            onOpen={(id) => reportSelection.set({templateId: id})} onClose={() => reportSelection.set({templateId: null})} />
+        </>) : null}
+      {tab === 'home' ? <ModuleHome appId={appId} /> : null}
+    </Box>
+  );
+}
+
+ReportingSurface.propTypes = {appId: PropTypes.string, client: PropTypes.object};

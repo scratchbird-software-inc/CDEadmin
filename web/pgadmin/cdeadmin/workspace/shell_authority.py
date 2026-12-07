@@ -996,6 +996,8 @@ class ShellAuthorityStore:
             {'id': 'schema_compare.apply', 'category': 'Schema & Migration', 'label': 'Approve & Apply Migration Plans'},
             {'id': 'project.asset.edit', 'category': 'Designers & DDN', 'label': 'Edit Project & DDN Designs'},
             {'id': 'design.version.accept', 'category': 'Designers & DDN', 'label': 'Accept DDN Design Versions (Gate)'},
+            {'id': 'report.template.edit', 'category': 'Reporting', 'label': 'Design Report Templates'},
+            {'id': 'report.template.approve', 'category': 'Reporting', 'label': 'Approve Report Templates'},
             {'id': 'bi.outward.publish', 'category': 'BI & Dashboards', 'label': 'Enable BI Alerts, Embeds & Remote Server'},
             {'id': 'ai.propose', 'category': 'AI Assistant', 'label': 'Draft Queries & BI Questions with AI'},
         ]
