@@ -4,7 +4,7 @@
   "version": "ddn-next-1",
   "license": "GPL-2.0-or-later",
   "source": {
-    "revision": "44945ecdbf46fcf1f52ff28b5cbdda89a1b1f19f",
+    "revision": "9291161485ac01164609682f99a86610b850ef39",
     "subtree": "project/ddn",
     "status": "",
     "files": {
@@ -699,7 +699,7 @@
       "project/tests/ddn/verification/chebotko-logical.test.mjs": "4e46005adceca8dfec4cb74306fe6ddd95b25913033139c93f33835852d64d22",
       "project/tests/ddn/verification/complete-profiles.test.mjs": "11fe2b2bbf0e87639a334eb77fd364065d83f327bd5b9d8b935441d326eb6d31",
       "project/tests/ddn/verification/compound-layout.test.mjs": "a9cf9c1dec3c9f33d4b6050d7f15868bbbd0d9c086b6e98ba8ff248f12308d48",
-      "project/tests/ddn/verification/conformance.test.mjs": "0f80b90851bbf1248b4012c5acd00397423a08d2dc8249f6fa4b3bd56772d1c7",
+      "project/tests/ddn/verification/conformance.test.mjs": "5e8ced49273e38b6ef8634aabb67f75f6c18953687f593b882eb768abde39ad9",
       "project/tests/ddn/verification/connector-router-core.test.mjs": "67a6773c0d5373c84ad0ab0e4e8af4eb56d8d2e8ae2ed036544133608c010191",
       "project/tests/ddn/verification/connector-router.test.mjs": "53f5d27138be22f0f5afb599b69568974a90ce9a1b2d0fa307bbf0fc6646b600",
       "project/tests/ddn/verification/continuations.test.mjs": "8c0f37e6452750aaef4f4a1c041bcd65caf4986cf791ca17a27b04250ac03959",
@@ -746,6 +746,7 @@
       "project/tests/ddn/verification/rendering-attachment.test.mjs": "bfc4c2e0bd888d671fe6f30da22b9e50962594b6cdfe2ca44495f24d6562e449",
       "project/tests/ddn/verification/rendering-card.test.mjs": "749e117943e9140ed9aa130b40296cb66f77864ffd3c71b45b6192bba7fb2bb1",
       "project/tests/ddn/verification/rendering-chart-bar.test.mjs": "669027cd46f14ebabe9d12e545fbf2df5ab9e52c427b3e50e5f40047f60b5a19",
+      "project/tests/ddn/verification/rendering-chart-dense.test.mjs": "27e5f194cd8fb3996fb3e129761dc2b4146d547110de69eaede2158f5fad427f",
       "project/tests/ddn/verification/rendering-chart-distributions.test.mjs": "296d04fbbf60095c8ada4c6cddf0b852d01875f949ea4d03a6c8daef439917d5",
       "project/tests/ddn/verification/rendering-chart-hierarchy.test.mjs": "e2d3acdc43771441a9f51c7518f4bde47bd4f02c75fa22a777c439a3a9bd3703",
       "project/tests/ddn/verification/rendering-chart-line.test.mjs": "9be67bf183a96028329b1bd6d3a9a4cab50b84e4a538679a165cde3fba99c434",
