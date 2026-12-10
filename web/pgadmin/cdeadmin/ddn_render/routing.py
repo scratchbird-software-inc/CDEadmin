@@ -170,14 +170,11 @@ def crossing(points: Sequence[Point], prior: Sequence[Sequence[Point]], mode: st
                     continue
                 t = ((u[0] - p[0]) * d2[1] - (u[1] - p[1]) * d2[0]) / det
                 s = ((u[0] - p[0]) * d1[1] - (u[1] - p[1]) * d1[0]) / det
-                if not (0 <= t <= 1 and 0 <= s <= 1):
+                if not (0 <= t <= 1 and 0.0005 < s < 0.9995):
                     continue
                 at = arc[i - 1] + t * (arc[i] - arc[i - 1])
                 if 7 < at < total - 7 and all(abs(at - f) >= 14 for f in found):
-                    x, y = p[0] + d1[0] * t, p[1] + d1[1] * t
-                    shared = any(abs(d1[0] * (w[1] - r[1]) - d1[1] * (w[0] - r[0])) < EPSILON and abs((x - r[0]) * d1[1] - (y - r[1]) * d1[0]) < EPSILON
-                                 and min(r[0], w[0]) - 0.01 <= x <= max(r[0], w[0]) + 0.01 and min(r[1], w[1]) - 0.01 <= y <= max(r[1], w[1]) + 0.01
-                                 for o2 in prior for r, w in zip(o2, o2[1:]))
+                    shared = False
                     if not shared:                        # where the routes run together is a junction, not a crossing
                         found.append(at)
     found.sort()
