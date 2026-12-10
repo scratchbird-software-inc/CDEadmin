@@ -104,7 +104,7 @@ def test_a_chart_block_is_drawn_from_the_display_and_otherwise_says_why():
     import base64
     image = Image.open(io.BytesIO(base64.b64decode(parts[0]['generated']['png'])))
     assert image.format == 'PNG' and image.size[0] == 480
-    cases = [({'job_id': 'j1', 'display': 'Heat'}, 'chart_unavailable', 'heatmap chart is not drawn in reports yet'),
+    cases = [({'job_id': 'j1', 'display': 'Heat'}, 'chart_unavailable', 'a heatmap needs a second category column'),
              ({'job_id': 'j1', 'display': 'Nope'}, 'chart_unavailable', 'no display named Nope'),
              ({'job_id': 'zz', 'display': 'Revenue'}, 'chart_unavailable', 'there is no such job'),
              ({'job_id': 'secret', 'display': 'Revenue'}, 'gap', 'No access to this data')]
