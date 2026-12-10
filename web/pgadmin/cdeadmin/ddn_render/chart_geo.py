@@ -176,7 +176,7 @@ class _Feature:
 
 
 class GeoError(Exception):
-    """A GeoJSON problem; the diagnostic reads like the reference's ``String(error)``."""
+    """A GeoJSON problem; the diagnostic is its message."""
 
 
 def _features(value: Any, cartesian: bool, depth: int = 0) -> list[_Feature]:
@@ -344,7 +344,7 @@ def draw_geo(scene: DataScene, profile: str, supplied: Mapping[str, Any] | None 
     try:
         geo = _features(raw, cartesian)
     except GeoError as error:
-        scene.issue('Error: %s' % error)
+        scene.issue(str(error))
         return
     count = 0
     for feature in geo:

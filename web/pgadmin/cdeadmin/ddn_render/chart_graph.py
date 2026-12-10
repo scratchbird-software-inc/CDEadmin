@@ -127,8 +127,7 @@ class Tree:
 
 
 class HierarchyError(Exception):
-    def __str__(self) -> str:        # JavaScript's String(error)
-        return 'Error: %s' % self.args[0]
+    """A hierarchy the reference refuses; the diagnostic is its message."""
 
 
 def hierarchy(records: Sequence[Datum]) -> Tree:

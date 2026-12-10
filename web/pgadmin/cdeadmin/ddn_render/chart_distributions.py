@@ -28,7 +28,7 @@ def draw_distributions(scene, points, mark, plot, axes, add_point):
             try:
                 densities.append(stats.kernel_density([p.y for p in group], 61)[1])
             except ValueError as error:
-                scene.issue('Error: %s' % error, 'DDN-PJ132')
+                scene.issue(str(error), 'DDN-PJ132')
                 densities.append(None)
     if scene.unavailable:
         return

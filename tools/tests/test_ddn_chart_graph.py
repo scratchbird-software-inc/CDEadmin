@@ -96,11 +96,11 @@ class Treemap(unittest.TestCase):
 
     def test_errors(self):
         for rows, options, message in (
-                ([{'label': 'A', 'value': 1}, {'label': 'A.b', 'value': 1}], {}, 'Error: A declared hierarchy leaf cannot also be a parent.'),
-                ([{'label': 'A.b', 'value': 1}, {'label': 'A.b', 'value': 1}], {}, 'Error: Hierarchy paths must identify unique leaves.'),
-                ([{'label': 'A.b.c.d', 'value': 1}], {}, 'Error: Hierarchy depth exceeds three levels.'),
-                ([{'label': 'A..b', 'value': 1}], {}, 'Error: Hierarchy needs nonempty dotted paths and nonnegative finite leaf weights.'),
-                ([{'label': 'A', 'value': -1}], {}, 'Error: Hierarchy needs nonempty dotted paths and nonnegative finite leaf weights.'),
+                ([{'label': 'A', 'value': 1}, {'label': 'A.b', 'value': 1}], {}, 'A declared hierarchy leaf cannot also be a parent.'),
+                ([{'label': 'A.b', 'value': 1}, {'label': 'A.b', 'value': 1}], {}, 'Hierarchy paths must identify unique leaves.'),
+                ([{'label': 'A.b.c.d', 'value': 1}], {}, 'Hierarchy depth exceeds three levels.'),
+                ([{'label': 'A..b', 'value': 1}], {}, 'Hierarchy needs nonempty dotted paths and nonnegative finite leaf weights.'),
+                ([{'label': 'A', 'value': -1}], {}, 'Hierarchy needs nonempty dotted paths and nonnegative finite leaf weights.'),
                 ([{'label': 'A', 'value': 0}], {}, 'The hierarchy needs a positive total weight.'),
                 ([{'label': 'A', 'value': 1}], {'depth': 1.5}, 'Hierarchy display depth must be an integer in 0..3.'),
                 ([{'label': 'A', 'value': 1}], {'depth': 4}, 'Hierarchy display depth must be an integer in 0..3.')):

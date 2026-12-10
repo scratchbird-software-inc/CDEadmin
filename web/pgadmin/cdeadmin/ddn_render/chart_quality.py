@@ -7,7 +7,7 @@ from dataclasses import dataclass, field
 from typing import Any, Mapping, Sequence
 
 from . import datascene as ds
-from .chart_samples import failure, list_of, is_number, js_number, js_text, number_or, string_or
+from .chart_samples import list_of, is_number, js_number, js_text, number_or, string_or
 from .datascene import COLORS, Datum, box, ellipse, extent, finite, interpolate, label, number_label, path, points_path, scale, unique, value_at
 
 
@@ -232,4 +232,4 @@ def draw_quality(scene: Any, mark: str, transform: str, data: Sequence[Datum]) -
                       else 'Descending measurements; line shows cumulative percentage.' if transform == 'pareto'
                       else 'Running totals; deltas change the total, subtotals and totals summarize it.')
     except ValueError as error:
-        scene.issue(failure(error))
+        scene.issue(str(error))

@@ -76,17 +76,11 @@ TEMPLATES: dict[str, tuple[int, list[tuple[str, str, int, int, int, int]]]] = {
 
 
 class SurfaceError(Exception):
-    """An error the reference reports through ``String(error)``: the text starts with ``Error: ``."""
-
-    def __str__(self) -> str:
-        return 'Error: ' + (self.args[0] if self.args else '')
+    """An error the reference reports in a diagnostic: the message alone."""
 
 
 class SurfaceRangeError(SurfaceError):
-    """A ``RangeError`` of the reference runtime (an invalid time zone): ``String(error)`` starts with ``RangeError: `` and the message follows."""
-
-    def __str__(self) -> str:
-        return 'RangeError: ' + (self.args[0] if self.args else '')
+    """A ``RangeError`` of the reference runtime (an invalid time zone)."""
 
 
 # -- values ----------------------------------------------------------------------------------------------------------------------------------------------

@@ -120,7 +120,7 @@ class ViolinTests(unittest.TestCase):
     def test_a_group_of_one_is_unknown(self):
         built = build([{'label': 'A', 'value': 1}, {'label': 'B', 'value': 1}, {'label': 'B', 'value': 2}], 'violin', box_options())
         self.assertEqual(named(built, 'A: median'), [])
-        self.assertEqual([(d['code'], d['message']) for d in built['diagnostics']], [('DDN-PJ132', 'Error: KDE is UNKNOWN with fewer than two observations.')])
+        self.assertEqual([(d['code'], d['message']) for d in built['diagnostics']], [('DDN-PJ132', 'KDE is UNKNOWN with fewer than two observations.')])
 
 
 class DotPlotTests(unittest.TestCase):

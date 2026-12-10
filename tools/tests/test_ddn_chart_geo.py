@@ -168,7 +168,7 @@ class Views(unittest.TestCase):
 
     def test_a_longitude_out_of_range_is_refused(self):
         _, diagnostics = draw('geo.outline@1', geography={'type': 'Point', 'coordinates': [200, 0]})
-        self.assertEqual([d['message'] for d in diagnostics], ['Error: GeoJSON longitude/latitude must be finite and within range.'])
+        self.assertEqual([d['message'] for d in diagnostics], ['GeoJSON longitude/latitude must be finite and within range.'])
 
     def test_an_unknown_projection_or_mark_is_refused(self):
         self.assertEqual([d['message'] for d in draw('geo.outline@1', geography=SQUARE, method='bogus')[1]], ['Unsupported geographic projection bogus.'])

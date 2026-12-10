@@ -21,8 +21,8 @@ SVG = '{http://www.w3.org/2000/svg}'
 class MeasurementTests(unittest.TestCase):
     def test_widths_match_the_conformance_set(self):
         """Every string the DDN cases measure is within 0.01 of DDN's width, except two known classes recorded as findings for the owner:
-        strings with a character no standard font holds (the browser used a fallback), and Inter bold at 24 pixels, where the browser's width differs from the
-        font's own advances (about 0.26 percent wider than the HVAR/gvar sum that the specification states)."""
+        strings with a character no standard font holds (the browser used a fallback), and Inter bold at 24 pixels, where the browser draws each comma about
+        0.734 pixel wider than the font's own advance (the HVAR/gvar sum that the specification states)."""
         widths = json.loads((CONFORMANCE / 'widths.json').read_text(encoding='utf-8'))['widths']
         checked = 0
         outside = []
@@ -34,7 +34,7 @@ class MeasurementTests(unittest.TestCase):
             if abs(measured - entry['width']) > 0.01 and not (entry['weight'] >= 600 and entry['size'] == 24 and abs(measured - entry['width']) < 2):
                 outside.append((entry['text'], entry['size'], entry['weight'], entry['width'], round(measured, 3)))
         self.assertGreater(checked, 1000)
-        self.assertLessEqual(len(outside), 16, outside[:6])      # the tiny 0.011 to 0.014 differences of a few strings are reported with the finding
+        self.assertEqual(outside, [])
 
     def test_line_breaks_measure_the_longest_line(self):
         self.assertAlmostEqual(fonts.text_width('ab abcd'), fonts.text_width('abcd'))

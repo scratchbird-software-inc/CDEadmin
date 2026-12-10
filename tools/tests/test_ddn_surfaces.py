@@ -203,9 +203,9 @@ class TimelineTests(unittest.TestCase):
     def test_bad_date_and_bad_zone(self):
         task = element('t1', 'T', 'task', '        metadata\n            x_record\n                start "tomorrow"\n')
         s = build(task, view('timeline.basic@1', refs('records', ['t1']) + '                start "metadata.x_record.start"\n'))
-        self.assertEqual(errors(s), ['Timezone/date UTC: Error: Timeline dates must be ISO dates or zoned timestamps.'])
+        self.assertEqual(errors(s), ['Timezone/date UTC: Timeline dates must be ISO dates or zoned timestamps.'])
         s = build(task, view('timeline.basic@1', refs('records', ['t1']) + '                timezone "Mars/Olympus"\n'))
-        self.assertEqual(errors(s), ['Timezone/date Mars/Olympus: RangeError: Invalid time zone specified: Mars/Olympus'])
+        self.assertEqual(errors(s), ['Timezone/date Mars/Olympus: Invalid time zone specified: Mars/Olympus'])
 
     def test_unknown_calendar(self):
         s = build(view('timeline.basic@1', '                calendar "lunar"\n'))
@@ -469,7 +469,7 @@ class OracleRegressionTests(unittest.TestCase):
         self.assertEqual(str(data_surfaces._zone('Asia/Calcutta')), 'Asia/Kolkata')
         with self.assertRaises(data_surfaces.SurfaceError) as raised:
             data_surfaces._zone('Mars/Base')
-        self.assertEqual(str(raised.exception), 'RangeError: Invalid time zone specified: Mars/Base')
+        self.assertEqual(str(raised.exception), 'Invalid time zone specified: Mars/Base')
 
     def test_early_years_keep_four_digits(self):
         self.assertEqual(data_surfaces.iso_date(data_surfaces.numeric_date('0998-12-30')), '0998-12-30')

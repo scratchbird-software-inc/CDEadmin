@@ -12,9 +12,6 @@ from . import datascene as ds
 from . import statistics as stats
 from .datascene import COLORS, box, ellipse, extent, finite, interpolate, js_number, label, number_label, path, points_path, scale
 
-# JavaScript's String(error) of an Error carries the class name; the reference tool puts that text into its diagnostics.
-ERROR_PREFIX = 'Error: '
-
 
 def js_text(value: Any) -> str:
     """JavaScript's ``String(value)`` for the scalars a record holds."""
@@ -48,8 +45,9 @@ def string_or(value: Any, fallback: str = '') -> str:
     return value if isinstance(value, str) else fallback
 
 
-def failure(error: Exception) -> str:
-    return ERROR_PREFIX + str(error)
+def normalization_name(value: Any) -> str:
+    """The normalization of a histogram as a name: true and false are the probability and the count."""
+    return 'probability' if value is True else 'count' if value is False else string_or(value, 'count')
 
 
 def draw_samples(scene: Any, points: list[Any], mark: str, plot: Mapping[str, float], axes: Callable[..., None], add_point: Callable[..., None]) -> None:
@@ -97,14 +95,14 @@ def _histogram(scene: Any, points: list[Any], samples: list[float], plot: Mappin
                                     outside=string_or(settings.get('outside'), 'error'),
                                     normalize=normalize if isinstance(normalize, bool) else string_or(normalize, 'count'))
     except ValueError as error:
-        scene.issue(failure(error))
+        scene.issue(str(error))
         return
     xd = (bins[0].low, bins[-1].high)
     yd = extent([b.value for b in bins], True)
     xs = scale(xd, [plot['x'], plot['x'] + plot['width']])
     ys = scale(yd, [plot['y'] + plot['height'], plot['y']])
     axes(xd, yd)
-    shown = 'count' if normalize is None else js_text(normalize)
+    shown = normalization_name(normalize)
     for b in bins:
         span = xs(b.high) - xs(b.low)
         bounds = {'x': xs(b.low), 'y': ys(b.value), 'width': max(0.1, span - min(1.0, span * 0.1)), 'height': plot['y'] + plot['height'] - ys(b.value)}
@@ -112,14 +110,14 @@ def _histogram(scene: Any, points: list[Any], samples: list[float], plot: Mappin
         scene.add('%s–%s: %s' % (number_label(b.low), number_label(b.high), number_label(b.value)), bounds, [box(bounds, COLORS[0], 'none')],
                   members[0].source if members else 'view', [c for d in members for c in d.contributors],
                   '%d contributing observations; normalization %s' % (b.count, shown))
-    scene.caption('n=%d; %d equal-width bins; left inclusive, right exclusive except final bin; %s.' % (len(samples), len(bins), shown))
+    scene.caption('n=%d; %d equal-width bins; left inclusive, right exclusive except final bin; %s.' % (sum(b.count for b in bins), len(bins), shown))
 
 
 def _density(scene: Any, points: list[Any], samples: list[float], plot: Mapping[str, float], axes: Callable[..., None]) -> None:
     try:
         bandwidth, curve = stats.kernel_density(samples)
     except ValueError as error:
-        scene.issue(failure(error), 'DDN-PJ132')
+        scene.issue(str(error), 'DDN-PJ132')
         return
     xd = extent([p[0] for p in curve])
     yd = extent([p[1] for p in curve], True)
@@ -154,7 +152,17 @@ def _qq(scene: Any, points: list[Any], samples: list[float], plot: Mapping[str, 
     q3 = stats.quantile_contributors(samples, 0.75)[0]
     slope = (q3 - q1) / (stats.inverse_normal(0.75) - stats.inverse_normal(0.25))
     intercept = q1 - slope * stats.inverse_normal(0.25)
-    scene.add('Quartile reference', plot, [path(points_path([(xs(x), ys(intercept + slope * x)) for x in xd]), '#64748b', 'none', **{'stroke-dasharray': '5 3'})])
+    # The reference line is clipped to the plot; its x ends are inside it, so only y needs clipping. A line wholly outside is not drawn.
+    start, end = [(xs(x), ys(intercept + slope * x)) for x in xd]
+    top, bottom, dy = plot['y'], plot['y'] + plot['height'], end[1] - start[1]
+    if dy == 0:
+        t0, t1 = (0.0, 1.0) if top <= start[1] <= bottom else (1.0, 0.0)
+    else:
+        crossings = ((top - start[1]) / dy, (bottom - start[1]) / dy)
+        t0, t1 = max(0.0, min(crossings)), min(1.0, max(crossings))
+    if t0 < t1:
+        clipped = [(start[0] + (end[0] - start[0]) * t, start[1] + dy * t) for t in (t0, t1)]
+        scene.add('Quartile reference', plot, [path(points_path(clipped), '#64748b', 'none', **{'stroke-dasharray': '5 3'})])
     unit = scene.settings.get('unit')
     scene.caption('Normal Q–Q: theoretical normal quantiles against sample%s; quartile reference line; n=%d.' % (' (' + js_text(unit) + ')' if unit else '', len(samples)))
 

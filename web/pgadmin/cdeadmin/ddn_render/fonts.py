@@ -31,6 +31,9 @@ from typing import Any
 FONT_ROOT = Path(__file__).resolve().parents[2] / 'static' / 'vendor' / 'ddn' / 'current' / 'fonts'
 KEYS = {'sans': 'sans', 'serif': 'serif', 'mono': 'monospace', 'monospace': 'monospace', 'handwriting': 'handwriting'}
 DEFAULT_KEY = 'sans'
+# HarfBuzz returns whole numbers of its scale unit. At the default scale (one font unit) each varied advance is rounded, and a long string drifts from the
+# browser's width by up to 0.02 pixel or more; shaping at 64 units per font unit keeps the fraction.
+SUBUNITS = 64
 
 
 class FontError(Exception):
@@ -55,6 +58,7 @@ class _Face:
         self._face = hb.Face(data.getvalue())
         self._font = hb.Font(self._face)
         self.units_per_em = self._face.upem
+        self._font.scale = (self.units_per_em * SUBUNITS,) * 2
         self._hb = hb
         self._lock = threading.Lock()
 
@@ -75,7 +79,7 @@ class _Face:
             buffer.guess_segment_properties()
             self._hb.shape(self._font, buffer, {})
             advance = sum(position.x_advance for position in (buffer.glyph_positions or ()))
-        return advance * float(size) / self.units_per_em
+        return advance * float(size) / (self.units_per_em * SUBUNITS)
 
 
 _lock = threading.Lock()

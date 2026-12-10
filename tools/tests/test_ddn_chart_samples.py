@@ -99,7 +99,7 @@ class Histogram(unittest.TestCase):
 
     def test_refusals(self):
         _, diagnostics = samples(SAMPLE, mark='histogram', bins={'count': 4, 'min': 0, 'max': 8})
-        self.assertIn('Error: A sample is outside the declared histogram domain.', messages(diagnostics))
+        self.assertIn('A sample is outside the declared histogram domain.', messages(diagnostics))
         _, diagnostics = samples(SAMPLE, mark='histogram', bins=[0, 5, 10])
         self.assertIn('Direct histogram uses equal-width bins; explicit boundaries belong to the histogram transform.', messages(diagnostics))
         _, diagnostics = samples(SAMPLE, mark='histogram', bins={'count': 4}, bin_count=6)
@@ -107,7 +107,7 @@ class Histogram(unittest.TestCase):
         _, diagnostics = samples([3], mark='histogram')
         self.assertIn('histogram requires at least two observations.', messages(diagnostics))
         _, diagnostics = samples(SAMPLE, mark='histogram', bin_count=1)
-        self.assertIn('Error: Histogram needs data and 2..100 bins.', messages(diagnostics))
+        self.assertIn('Histogram needs data and 2..100 bins.', messages(diagnostics))
 
 
 class Density(unittest.TestCase):
@@ -131,7 +131,7 @@ class Density(unittest.TestCase):
 
     def test_zero_variance_is_unknown(self):
         _, diagnostics = samples([2, 2, 2], mark='density')
-        self.assertIn('Error: KDE is UNKNOWN for zero-variance samples.', messages(diagnostics))
+        self.assertIn('KDE is UNKNOWN for zero-variance samples.', messages(diagnostics))
         self.assertIn('DDN-PJ132', [d['code'] for d in diagnostics])
 
 
@@ -152,7 +152,10 @@ class QuantileComparison(unittest.TestCase):
         # quartiles 2.25 and 4 -> slope 1.75 / (2 * 0.67449), intercept 3.125
         slope = 1.75 / (2 * self.Z75)
         start, end = paths(reference)[0][1:].split('L')
-        self.assertAlmostEqual(float(start.split(',')[1]), 576 - (3.125 - slope * self.Z95 - 1) / 8 * 468, delta=0.01)
+        # at the low end the line is below the smallest sample, so it stops at the bottom of the plot
+        self.assertLess(3.125 - slope * self.Z95, 1)
+        self.assertAlmostEqual(float(start.split(',')[1]), 576, delta=0.01)
+        self.assertGreater(float(start.split(',')[0]), 96)
         self.assertAlmostEqual(float(end.split(',')[1]), 576 - (3.125 + slope * self.Z95 - 1) / 8 * 468, delta=0.01)
         self.assertEqual(reference['primitives'][0]['paint']['stroke-dasharray'], '5 3')
         self.assertEqual(texts(caption), ['Normal Q–Q: theoretical normal quantiles against sample (kg); quartile reference line; n=10.'])
@@ -205,13 +208,13 @@ class QualityHistogram(unittest.TestCase):
     def test_refusals(self):
         rows = [{'m': v} for v in (1, 2, 12)]
         _, diagnostics = build(rows, {**self.BASE, 'bins': [0, 2, 10]}, 'chart.quality@1')
-        self.assertIn('Error: A sample is outside the declared histogram boundaries.', messages(diagnostics))
+        self.assertIn('A sample is outside the declared histogram boundaries.', messages(diagnostics))
         _, diagnostics = build(rows, self.BASE, 'chart.quality@1')
-        self.assertIn('Error: Histogram transform requires explicit bin boundaries.', messages(diagnostics))
+        self.assertIn('Histogram transform requires explicit bin boundaries.', messages(diagnostics))
         _, diagnostics = build(rows, {**self.BASE, 'bins': [0, 20], 'step': 5}, 'chart.quality@1')
         self.assertIn('Explicit boundaries cannot also declare a bin step/count.', messages(diagnostics))
         _, diagnostics = build(rows, {**self.BASE, 'bins': [0, 5, 5]}, 'chart.quality@1')
-        self.assertIn('Error: Histogram needs 2..101 finite, strictly increasing bin boundaries.', messages(diagnostics))
+        self.assertIn('Histogram needs 2..101 finite, strictly increasing bin boundaries.', messages(diagnostics))
         _, diagnostics = build(rows, {**self.BASE, 'mark': 'line', 'bins': [0, 20]}, 'chart.quality@1')
         self.assertIn('histogram requires the bar mark.', messages(diagnostics))
 
@@ -245,9 +248,9 @@ class QualityPareto(unittest.TestCase):
 
     def test_refusals(self):
         _, diagnostics = quality([{'c': 'A', 'm': -1}], transform='pareto')
-        self.assertIn('Error: Pareto requires nonnegative finite category measurements.', messages(diagnostics))
+        self.assertIn('Pareto requires nonnegative finite category measurements.', messages(diagnostics))
         _, diagnostics = quality([{'c': 'A', 'm': 0}], transform='pareto')
-        self.assertIn('Error: Pareto needs a finite positive total.', messages(diagnostics))
+        self.assertIn('Pareto needs a finite positive total.', messages(diagnostics))
         _, diagnostics = quality(self.ROWS, transform='pareto', series='c')
         self.assertIn('The pareto transform does not admit an authored series option.', messages(diagnostics))
         _, diagnostics = quality([{'c': 'A', 'm': '5'}], transform='pareto')
@@ -284,11 +287,11 @@ class QualityWaterfall(unittest.TestCase):
     def test_refusals(self):
         options = {'transform': 'waterfall', 'step': self.STEP}
         _, diagnostics = quality([{'c': 'A', 'm': 10, 's': 'delta'}, {'c': 'T', 'm': 11, 's': 'total'}], **options)
-        self.assertIn('Error: Waterfall subtotal/total differs from the running total.', messages(diagnostics))
+        self.assertIn('Waterfall subtotal/total differs from the running total.', messages(diagnostics))
         _, diagnostics = quality([{'c': 'A', 'm': 10, 's': 'delta'}, {'c': 'A', 'm': 1, 's': 'delta'}], **options)
-        self.assertIn('Error: Waterfall requires distinct ordered stage labels.', messages(diagnostics))
+        self.assertIn('Waterfall requires distinct ordered stage labels.', messages(diagnostics))
         _, diagnostics = quality([{'c': 'A', 'm': 10, 's': 'jump'}], **options)
-        self.assertIn('Error: Waterfall step values are delta, subtotal or total.', messages(diagnostics))
+        self.assertIn('Waterfall step values are delta, subtotal or total.', messages(diagnostics))
         _, diagnostics = quality(self.ROWS, transform='waterfall')
         self.assertIn('Waterfall requires a step field binding.', messages(diagnostics))
 

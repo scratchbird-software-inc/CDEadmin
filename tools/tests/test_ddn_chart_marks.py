@@ -122,9 +122,9 @@ class MarkRuleTests(unittest.TestCase):
 
     def test_trend_failures_read_like_string_of_error(self):
         s = draw([{'x': 'a', 'y': 1}, {'x': 'b', 'y': 2}], mark='line', trend={'method': 'linear'})
-        self.assertEqual(messages(s), ['Error: Trend requires numeric x.'])
+        self.assertEqual(messages(s), ['Trend requires numeric x.'])
         s = draw([{'x': 1, 'y': 1}, {'x': 2, 'y': 2}], mark='line', x_type='number', trend={'method': 'bogus'})
-        self.assertEqual(messages(s), ['Error: Trend method must be linear or loess.'])
+        self.assertEqual(messages(s), ['Trend method must be linear or loess.'])
 
     def test_axis_title_is_the_unit_even_when_empty(self):
         s = draw([{'x': 'a', 'y': 1}, {'x': 'b', 'y': 2}], mark='bar', unit='')
@@ -136,8 +136,8 @@ class MarkRuleTests(unittest.TestCase):
     def test_histogram_normalize_true_is_drawn_as_the_reference_names_it(self):
         s = draw([{'x': float(v)} for v in range(1, 9)], mark='histogram', y=None, normalize=True)
         axes = next(e for e in s.entries if e['name'] == 'Chart axes')
-        self.assertEqual(axes['primitives'][0]['runs'][0]['text'], 'count')
-        self.assertIn('true.', s.entries[-1]['description'])
+        self.assertEqual(axes['primitives'][0]['runs'][0]['text'], 'probability')
+        self.assertIn('probability.', s.entries[-1]['description'])
 
 
 class SceneRuleTests(unittest.TestCase):

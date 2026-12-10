@@ -213,7 +213,13 @@ def draw_chart(scene: DataScene, profile: str) -> None:
     x_key = str(settings.get('x') or (layers[0].get('x') if layers else '') or '')
     y_key = str(settings.get('y') or (layers[0].get('y') if layers else '') or '')
     series_key = str(settings.get('series') or '')
-    x_type = str(settings.get('x_type') or ('number' if mark in SAMPLE_MARKS or mark == 'densityheatmap' else 'date' if mark == 'calendar' else 'category'))
+    # The sample marks read numbers unless the view itself names a type; a type inherited from elsewhere does not count for them.
+    if mark in SAMPLE_MARKS and 'x_type' not in authored_options:
+        x_type = 'number'
+    else:
+        x_type = settings.get('x_type')
+        if not isinstance(x_type, str):
+            x_type = 'number' if mark == 'densityheatmap' else 'date' if mark == 'calendar' else 'category'
     if quality in ('histogram', 'pareto', 'waterfall'):
         from . import chart_quality
         chart_quality.draw_quality(scene, mark, quality, data)
@@ -330,7 +336,7 @@ def draw_chart(scene: DataScene, profile: str) -> None:
         unit_text, y_text = settings.get('unit'), settings.get('y')
         title = unit_text if isinstance(unit_text, str) else y_text if isinstance(y_text, str) else ''
         if mark == 'histogram':
-            title = settings['normalize'] if isinstance(settings.get('normalize'), str) else 'count'
+            title = chart_samples.normalization_name(settings.get('normalize'))
         elif mark == 'density':
             title = 'Density'
         prims = [label(title, plot['x'], plot['y'] - 12, 11), path('M%s,%sV%sH%s' % (ds._n(plot['x']), ds._n(plot['y']), ds._n(plot['y'] + plot['height']), ds._n(plot['x'] + plot['width'])))]
@@ -541,7 +547,7 @@ def _cartesian(scene: DataScene, points: list[Point], plot: dict[str, float], se
             scene.add('Linear trend' if method == 'linear' else 'LOESS trend', plot, [path(points_path(ends), '#dc2626', 'none', **{'stroke-dasharray': '6 3'})], 'view',
                       [c for p in plotted for c in p.datum.contributors], 'Least-squares linear fit' if method == 'linear' else 'Local linear fit; tricube weights; 2/3 span; no robust iterations')
         except (ValueError, ArithmeticError) as error:
-            scene.issue('Error: %s' % error, 'DDN-PJW04', 'warning')      # JavaScript's String(error)
+            scene.issue(str(error), 'DDN-PJW04', 'warning')
     if errors:
         for p in [q for q in plotted if not q.gap]:
             lo, hi = error_ends(p)
