@@ -91,4 +91,7 @@ def draw(spec: CardSpec, role: str, x: float, y: float, w: float = WIDTH, h: flo
                                                  'style': {'font-size': 16, 'fill': '#1f2933', 'text-anchor': 'middle', 'font-weight': 600}}]})
     prims.append({'kind': 'ellipse', 'bounds': {'x': w - 17, 'y': 9, 'width': 7, 'height': 7},
                   'paint': {'fill': STATUS_FILL.get(spec.status, STATUS_OTHER), 'stroke': '#ffffff', 'stroke-width': 1, 'ddn-design-status': spec.status}})
+    if h < 61:                                   # the type label's header does not fit the declared height: the card chapter's overflow mark
+        prims.append({'kind': 'rect', 'bounds': {'x': w - 26, 'y': h - 20, 'width': 24.0, 'height': 18.0}, 'paint': {'fill': fill, 'stroke': 'none', 'stroke-width': 0}})
+        prims.append({'kind': 'text', 'runs': [{'text': '\u2026', 'x': w - 23, 'y': h - 7, 'fontKey': 'sans', 'style': {'font-size': 14, 'fill': '#1f2933'}}]})
     return {'target': '', 'layer': 'content', 'bounds': {'x': x, 'y': y, 'width': w, 'height': h}, 'transform': [1, 0, 0, 1, x, y], 'primitives': prims}

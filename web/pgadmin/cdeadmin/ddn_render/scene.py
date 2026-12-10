@@ -537,8 +537,19 @@ def build_scene(text: str, view_id: str | None = None, *, reference_root: Path |
             frames.append(gi)
     items[0:0] = frames
     paper = _path(view.props, 'background', 'color')
-    framed, bounds = frame.finish(items, title=str(view.props.get('title') or ''), profile=str(view.props.get('profile') or view.role or 'ddn@1'),
-                                  version=document['version'] or 'ddn-next-1', paper=paper if isinstance(paper, str) else '#ffffff')
+    legend_rows: list[tuple[str, str]] = []
+    legend_width = _num(_path(view.props, 'legend', 'width'))
+    profile_name = str(view.props.get('profile') or view.role or 'ddn@1')
+    if (_path(view.props, 'legend', 'mode') == 'numbers' and _path(view.props, 'legend', 'placement') != 'none' and _path(view.props, 'chrome', 'legend') != 'off'
+            and profile_name in ('ddn@1', 'mindmap.basic@1', 'concept.map@1')):
+        titles = {r.id: str(r.props.get('title') or r.id) for r in chosen}
+        for number, rel in enumerate([r for r in relation_records if len(r.endpoints) >= 2 and r.endpoints[0] in titles and r.endpoints[1] in titles], 1):
+            semantic = str(rel.props.get('title') or rel.props.get('description') or rel.role)
+            colour = relations_module.style(rel.role, root=reference_root)['stroke']
+            legend_rows.append(('%d  %s \u2192 %s: %s' % (number, titles[rel.endpoints[0]], titles[rel.endpoints[1]], semantic), colour))
+    framed, bounds = frame.finish(items, title=str(view.props.get('title') or ''), profile=profile_name,
+                                  version=document['version'] or 'ddn-next-1', paper=paper if isinstance(paper, str) else '#ffffff', legend=legend_rows,
+                                  legend_width=float(legend_width) if legend_width else 310.0)
     scene: dict[str, Any] = {'bounds': bounds, 'items': framed, 'diagnostics': diagnostics, 'view': view.id, 'title': view.props.get('title', '')}
     if isinstance(paper, str):
         scene['paper'] = paper

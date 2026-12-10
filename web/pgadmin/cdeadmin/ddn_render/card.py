@@ -198,7 +198,7 @@ def layout(spec: CardSpec) -> dict[str, Any]:
         if spec.table is not None:
             from . import table as table_module
             spec.table.size, spec.table.font = S, spec.font
-            width = max(width, table_module.table_need(spec.table))
+            width = max(width, len(spec.table.columns) * 95.0, table_module.table_need(spec.table))      # the reference allows at least 95 for every column (finding: the card chapter omits it)
         width = max(width, spec.min_width)
         width = min(spec.widest, width)
     typed_column = spec.show_type and not spec.centred

@@ -288,15 +288,12 @@ class TableTests(CardTests):
             mine, reference = self._table_case(number)
             self.assertEqual(_numbers_equal(mine, reference), [], 'case %03d' % number)
 
-    def test_known_differences_from_the_chapter_are_the_ones_recorded(self):
-        """Open points for DDN, measured here: case 030 wraps its cells about 16 pixels narrower than the chapter's 'column width minus 16' (the reference wraps
-        'the approval' (93 wide) onto a new line in a 108 pixel cell), and cases 031 and 033 are given a card width of 95 pixels per column (570 and 285), which
-        the chapter's rule (the longest word of each column plus 16) does not reach. Until DDN explains them these cases are expected to differ, and only in
-        those numbers."""
+    def test_cases_that_differ_from_the_chapter_follow_the_reference(self):
+        """Open points for DDN: the reference wraps cells 32 pixels inside the column ('the approval' (93 wide) wraps in a 124 pixel column) where the chapter says 16,
+        and gives a card at least 95 pixels per column (cases 031 and 033: 570 and 285). The code follows the reference."""
         for number in (30, 31, 33):
             mine, reference = self._table_case(number)
-            problems = _numbers_equal(mine, reference)
-            self.assertTrue(problems, 'case %03d now matches: remove it from this list' % number)
+            self.assertEqual(_numbers_equal(mine, reference), [], 'case %03d' % number)
 
     def test_percentages_and_columns(self):
         columns = [table.Column('a', percentage=70), table.Column('b', percentage=50), table.Column('c')]
@@ -619,3 +616,18 @@ class RackAndMindMap(unittest.TestCase):
                 self._same_shape(number)
         branch = [i for i in scene_module.build_scene(next((CONFORMANCE / 'ddn').glob('164-*')).read_text(encoding='utf-8'))['items'] if i['layer'] == 'relations'][0]
         self.assertEqual(len(branch['primitives']), 1)
+
+
+class LegendAndOverflow(unittest.TestCase):
+    def test_numbers_legend_widens_the_view_and_lists_the_relation(self):
+        built = scene_module.build_scene(next((CONFORMANCE / 'ddn').glob('063-*')).read_text(encoding='utf-8'))
+        frame = built['items'][0]['primitives']
+        texts = [p['runs'][0]['text'] for p in frame if p['kind'] == 'text']
+        self.assertIn('RELATIONSHIP KEY', texts)
+        self.assertTrue(any(t.startswith('1  A') and t.endswith('sends') for t in texts))
+        self.assertAlmostEqual(built['bounds']['width'], 794.0, places=0)
+
+    def test_small_declared_box_gets_the_overflow_mark(self):
+        built = scene_module.build_scene(next((CONFORMANCE / 'ddn').glob('059-*')).read_text(encoding='utf-8'))
+        item = [i for i in built['items'] if i['target'] == 'conf::a'][0]
+        self.assertEqual(item['primitives'][-1]['runs'][0]['text'], '…')

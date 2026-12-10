@@ -175,7 +175,7 @@ def layout(spec: TableSpec, total: float) -> dict[str, Any]:
         cells = []
         for i, column in enumerate(spec.columns):
             raw = cell_text(row[i]) if i < len(row) else ''
-            width = column_widths[i] - 16
+            width = column_widths[i] - 32
             if column.max_chars:
                 width = min(width, z * column.max_chars)
             measure = (lambda t: fonts.text_width(t, spec.font, spec.size, 600)) if header else (lambda t: fonts.text_width(t, spec.font, spec.size, 400))
