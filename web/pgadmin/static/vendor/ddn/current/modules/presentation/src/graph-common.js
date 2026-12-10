@@ -2,6 +2,7 @@ import { routeConnectors } from './connector-router.js';
 import { roleDescriptor, knownSelectionKey } from '../../profiles/src/core.js';
 import { ruleItems } from '../../profiles/src/selection.js';
 import { isMindmapTopic } from '../../profiles/src/mindmap.js';
+import { estimateText } from './text-estimate.js';
 import { groupTitlePrimitives, isAlign, isSide } from './group-title.js';
 import { array, object, str, num, pathValue, records, resolveRecord, refKey, titleOf, nameOf } from './model.js';
 import { graphLayout } from './graph-layouts.js';
@@ -280,7 +281,7 @@ export function orthogonalRoute(a, b, obstacles) {
 // Candidate count is bounded independently of author route length; the final
 // lane below occupied content guarantees a clear placement without rerouting.
 export function graphLabelBounds(value, x, y, size, anchor = 'start') {
-    const width = [...value].reduce((sum, char) => sum + (/[^\u0000-\u024f]/u.test(char) ? 1 : /[MW@#%]/.test(char) ? .9 : /[il.,' :;]/.test(char) ? .4 : .65) * size, 0) + 8;
+    const width = estimateText(value, size) + 8;
     return { x: x - (anchor === 'middle' ? width / 2 : anchor === 'end' ? width : 0) - 4, y: y - size - 3, width, height: size + 8 };
 }
 const segmentDistance = (p, a, b) => {

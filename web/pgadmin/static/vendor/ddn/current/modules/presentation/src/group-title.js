@@ -1,4 +1,5 @@
 import { label, line } from './graph-glyphs.js';
+import { fitWithEllipsis } from './text-estimate.js';
 export const SIDES = ['top', 'left', 'right', 'bottom'];
 export const ALIGNS = ['start', 'center', 'end'];
 export const BAND = 28;
@@ -19,7 +20,9 @@ export function titlePlacement(side, align, b) {
 export function groupTitlePrimitives(name, side, align, b, band) {
     if (!name)
         return [];
-    const at = titlePlacement(side, align, b), ps = [label(name, at.x, at.y, 13, '#334155', { 'font-weight': 600, 'text-anchor': at.anchor, ...(at.rotate ? { rotate: at.rotate } : {}) })];
+    // A title on the left or right runs along the frame: it is cut with an ellipsis to the room between the two 9 margins (a title on the top or bottom is drawn in full).
+    const shown = side === 'left' || side === 'right' ? fitWithEllipsis(name, 13, Math.max(0, b.height - 18)) : name;
+    const at = titlePlacement(side, align, b), ps = [label(shown, at.x, at.y, 13, '#334155', { 'font-weight': 600, 'text-anchor': at.anchor, ...(at.rotate ? { rotate: at.rotate } : {}) })];
     if (band) {
         if (side === 'top')
             ps.push(line([b.x + 25, b.y + BAND], [b.x + b.width, b.y + BAND], '#94a3b8', 1));
