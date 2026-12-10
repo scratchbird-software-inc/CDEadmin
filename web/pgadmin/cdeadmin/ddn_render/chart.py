@@ -13,6 +13,7 @@ import math
 from dataclasses import dataclass, field, replace
 from typing import Any, Mapping
 
+from . import jsmath
 from . import datascene as ds
 from . import statistics as stats
 from .datascene import (COLORS, DataScene, Datum, arc_path, box, bounds_of, ellipse, extent, finite, grouped, interpolate, items_of, label, number_label, path,
@@ -399,7 +400,7 @@ def _cartesian(scene: DataScene, points: list[Point], plot: dict[str, float], se
         if any(not p.gap and ((how == 'log' and p.y <= 0) or (how == 'sqrt' and p.y < 0)) for p in plotted) or (how == 'normalize' and maximum == 0):
             scene.issue('The selected transformation is undefined for supplied values.')
             return
-        plotted = [replace(p, y=0.0 if p.gap else math.log(p.y) if how == 'log' else math.sqrt(p.y) if how == 'sqrt' else p.y / maximum if how == 'normalize' else p.y) for p in plotted]
+        plotted = [replace(p, y=0.0 if p.gap else jsmath.log(p.y) if how == 'log' else math.sqrt(p.y) if how == 'sqrt' else p.y / maximum if how == 'normalize' else p.y) for p in plotted]
     categories = unique([_js(p.x) for p in plotted])
     series = unique([p.series for p in plotted])
     arrangement = str(settings.get('arrangement') or 'group')
@@ -567,15 +568,15 @@ def _gauge(scene: DataScene, points: list[Point], plot: dict[str, float], settin
     prims = [path(arc_path(cx, cy, radius, math.pi + math.pi * i / 4, math.pi + math.pi * (i + 1) / 4, inner), '#fff', COLORS[i]) for i in range(4)]
     for i in range(5):
         a = math.pi + math.pi * i / 4
-        prims.append(label(str(i * 25), cx + (radius + 22) * math.cos(a), cy + (radius + 22) * math.sin(a) + 4, 11, **{'text-anchor': 'middle'}))
+        prims.append(label(str(i * 25), cx + (radius + 22) * jsmath.cos(a), cy + (radius + 22) * jsmath.sin(a) + 4, 11, **{'text-anchor': 'middle'}))
     a = math.pi + math.pi * p.y / 100
-    prims += [path('M%s,%sL%s,%s' % (ds._n(cx), ds._n(cy), ds._n(cx + (inner - 10) * math.cos(a)), ds._n(cy + (inner - 10) * math.sin(a))), '#1E2D43', 'none', **{'stroke-width': 3}),
+    prims += [path('M%s,%sL%s,%s' % (ds._n(cx), ds._n(cy), ds._n(cx + (inner - 10) * jsmath.cos(a)), ds._n(cy + (inner - 10) * jsmath.sin(a))), '#1E2D43', 'none', **{'stroke-width': 3}),
               ellipse(cx, cy, 5, '#1E2D43'), label('%s%%' % number_label(p.y), cx, cy - radius * 0.28, 26, **{'text-anchor': 'middle'}),
               label(_js(p.x), cx, cy + 34, 14, **{'text-anchor': 'middle'})]
     if finite(target):
         t = math.pi + math.pi * target / 100
-        prims.append(path('M%s,%sL%s,%s' % (ds._n(cx + (radius + 2) * math.cos(t)), ds._n(cy + (radius + 2) * math.sin(t)), ds._n(cx + (radius + 16) * math.cos(t)),
-                                             ds._n(cy + (radius + 16) * math.sin(t))), '#1E2D43', 'none', **{'stroke-width': 3}))
+        prims.append(path('M%s,%sL%s,%s' % (ds._n(cx + (radius + 2) * jsmath.cos(t)), ds._n(cy + (radius + 2) * jsmath.sin(t)), ds._n(cx + (radius + 16) * jsmath.cos(t)),
+                                             ds._n(cy + (radius + 16) * jsmath.sin(t))), '#1E2D43', 'none', **{'stroke-width': 3}))
     add_point(p, plot, prims)
     scene.caption('Gauge: 0–100%%; needle encodes value%s.' % ('; outer tick marks target %s%%' % _js(target) if finite(target) else ''))
 
@@ -617,7 +618,7 @@ def _arcs(scene: DataScene, points: list[Point], plot: dict[str, float], setting
             prims = [path(arc_path(cx, cy, radius, angle, end, inner), '#fff', COLORS[i % 7])]
             if p.y / whole > 0.05:
                 mid = (angle + end) / 2
-                prims.append(label('%s%%' % number_label(p.y / whole * 100), cx + math.cos(mid) * radius * 0.72, cy + math.sin(mid) * radius * 0.72, 11, **{'text-anchor': 'middle', 'fill': '#ffffff'}))
+                prims.append(label('%s%%' % number_label(p.y / whole * 100), cx + jsmath.cos(mid) * radius * 0.72, cy + jsmath.sin(mid) * radius * 0.72, 11, **{'text-anchor': 'middle', 'fill': '#ffffff'}))
             add_point(p, {'x': cx - radius, 'y': cy - radius, 'width': radius * 2, 'height': radius * 2}, prims)
         angle = end
     scene.legend([('%s: %s%s' % (_js(p.x), number_label(p.y), unit), COLORS[i % 7]) for i, p in enumerate(rows)], plot['x'] + plot['width'] - legend_w, plot['y'] + 20, True)
@@ -641,7 +642,7 @@ def _radar(scene: DataScene, points: list[Point], plot: dict[str, float], settin
         if mark == 'radar':
             a = index * 2 * math.pi / len(categories) - math.pi / 2
             v = value or 0.0
-            return center[0] + math.cos(a) * radius * v / maximum, center[1] + math.sin(a) * radius * v / maximum
+            return center[0] + jsmath.cos(a) * radius * v / maximum, center[1] + jsmath.sin(a) * radius * v / maximum
         constant = all(q.y == by_category[index][0].y for q in by_category[index])
         x = plot['x'] + index * plot['width'] / (len(categories) - 1)
         return x, (plot['y'] + plot['height'] / 2) if value is None or constant else scale(domains[index], [plot['y'] + plot['height'], plot['y']])(value)

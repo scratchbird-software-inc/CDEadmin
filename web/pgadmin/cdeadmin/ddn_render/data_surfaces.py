@@ -30,7 +30,7 @@ import re
 from dataclasses import dataclass, field
 from typing import Any, Callable, Mapping, Sequence
 
-from . import parse
+from . import jsmath, parse
 from .chart import numeric_date
 from .decision_analysis import analyze_view
 from .datascene import (COLORS, DataScene, Datum, box, ellipse, finite, items_of, iso_day, js_number, label, number_label, path, points_path, scale, value_at, _n)
@@ -226,7 +226,7 @@ class SurfaceScene(DataScene):
     """A :class:`DataScene` that also knows the relations and views, the view's own record and the drawing helpers every surface shares."""
 
     def __init__(self, props: Mapping[str, Any], records: Mapping[str, parse.Record], bounds: Mapping[str, float], ratio: float, selection: Sequence[str],
-                 project_child: Callable[[parse.Record, Mapping[str, float]], Any] | None = None) -> None:
+                 project_child: Callable[[parse.Record, Mapping[str, float]], Any] | None = None, selections: Mapping[str, parse.Record] | None = None) -> None:
         options = dict(mapping(mapping(props.get('projection')).get('options')))
         if 'records' in options:
             options['records'] = listify(options['records'])
@@ -235,6 +235,7 @@ class SurfaceScene(DataScene):
                 options[key] = listify(options[key])
         super().__init__(options, records, selection, bounds, ratio)
         self.props = props
+        self.selections: Mapping[str, parse.Record] = selections or {}      # the document's named selection rules, by name
         self.view = parse.Record('view', text_of(props.get('id')), text_of(props.get('profile')), dict(props))
         self.profile = text_of(props.get('profile'))
         self.project_child = project_child
@@ -811,7 +812,7 @@ def draw_venn(scene: SurfaceScene, panels: list[Panel]) -> None:
     for i, p in enumerate(panels):
         px, py = centers[i]
         dx, dy = px - cx, py - cy
-        d = math.hypot(dx, dy)
+        d = jsmath.hypot(dx, dy)
         x, y = px + dx / d * (radius + 18 * s), py + dy / d * (radius + 18 * s)
         anchor = 'middle' if abs(dx) < .1 else 'end' if dx < 0 else 'start'
         scene.add(p.title, _b(px - radius, py - radius, radius * 2, radius * 2),
@@ -1259,8 +1260,8 @@ def is_surface(profile: str) -> bool:
 
 
 def draw(profile: str, props: Mapping[str, Any], elements: Mapping[str, parse.Record], relations: Mapping[str, parse.Record], diagnostics: list[dict[str, Any]],
-         views: Mapping[str, parse.Record] | None = None, project_child: Callable[[parse.Record, Mapping[str, float]], Any] | None = None
-         ) -> tuple[list[dict[str, Any]], tuple[float, float]]:
+         views: Mapping[str, parse.Record] | None = None, project_child: Callable[[parse.Record, Mapping[str, float]], Any] | None = None,
+         selections: Mapping[str, parse.Record] | None = None) -> tuple[list[dict[str, Any]], tuple[float, float]]:
     """The items of a data surface and the size of its frame (the same contract as :func:`chart.build`)."""
     options = mapping(mapping(props.get('projection')).get('options'))
     selection = [str(i.get('id')) for i in listify(mapping(props.get('selection')).get('include')) if isinstance(i, Mapping)]
@@ -1270,7 +1271,7 @@ def draw(profile: str, props: Mapping[str, Any], elements: Mapping[str, parse.Re
         ratio = float(style['font_size']) / 16
     bounds = {**ALLOCATED, 'width': number(options.get('width'), ALLOCATED['width']), 'height': number(options.get('height'), ALLOCATED['height'])}
     records: dict[str, parse.Record] = {**elements, **relations, **(views or {})}
-    scene = SurfaceScene({**props, 'profile': profile}, records, bounds, ratio, selection, project_child)
+    scene = SurfaceScene({**props, 'profile': profile}, records, bounds, ratio, selection, project_child, selections)
     if profile in MATRIX_PROFILES:
         draw_matrix(scene)
     elif profile in PANEL_PROFILES:

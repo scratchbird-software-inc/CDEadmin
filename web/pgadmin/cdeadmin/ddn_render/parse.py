@@ -128,7 +128,7 @@ def properties(node: Node) -> dict[str, Any]:
 
 @dataclass
 class Record:
-    kind: str                       # element, relation, view, data
+    kind: str                       # element, relation, view, data, selection (a named selection rule)
     id: str
     role: str
     props: dict[str, Any]
@@ -145,6 +145,8 @@ def read_document(text: str) -> dict[str, Any]:
             version = node.tokens[1]
         elif node.head == 'data' and len(node.tokens) >= 2:                    # a data record (columns and rows), written ``data "id"`` with no role
             records.append(Record('data', node.tokens[1], node.tokens[3] if len(node.tokens) >= 4 and node.tokens[2] == 'as' else '', properties(node)))
+        elif node.head == 'selection' and len(node.tokens) >= 2 and 'as' not in node.tokens[2:3]:        # a named selection rule, written ``selection "Name"``
+            records.append(Record('selection', node.tokens[1], '', properties(node)))
         elif node.head in ('element', 'relation', 'view') and len(node.tokens) >= 4 and node.tokens[2] == 'as':
             record = Record(node.head, node.tokens[1], node.tokens[3], properties(node))
             for child in node.children:

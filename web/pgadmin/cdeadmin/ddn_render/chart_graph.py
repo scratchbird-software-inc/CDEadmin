@@ -8,6 +8,7 @@ import math
 import re
 from typing import Any, Mapping, Sequence
 
+from . import jsmath
 from .datascene import (COLORS, Datum, arc_path, bounds_of, box, ellipse, finite, label, number_label, path, points_path, unique, _n)
 
 NAN = float('nan')
@@ -271,8 +272,8 @@ def draw_hierarchy(scene, mark, rows):
                 y = bounds['y'] + bounds['height'] / 2 if maximum_depth == 1 else bounds['y'] + 12 + (node.depth - 1) * (bounds['height'] - 50) / (maximum_depth - 1)
                 return [bounds['x'] + (node.slot + .5) * bounds['width'] / count, y]
             angle = (node.slot + .5) / count * math.pi * 2 - math.pi / 2
-            return [bounds['x'] + bounds['width'] / 2 + math.cos(angle) * node.depth / maximum_depth * radius,
-                    bounds['y'] + bounds['height'] / 2 + math.sin(angle) * node.depth / maximum_depth * radius]
+            return [bounds['x'] + bounds['width'] / 2 + jsmath.cos(angle) * node.depth / maximum_depth * radius,
+                    bounds['y'] + bounds['height'] / 2 + jsmath.sin(angle) * node.depth / maximum_depth * radius]
         for node in [n for n in every if n is not root]:
             p = position(node)
             for child in node.children:
@@ -294,7 +295,7 @@ def draw_hierarchy(scene, mark, rows):
                 mid = (start + end) / 2
                 scene.add('%s: %s' % (node.key, _js(node.value)), bounds,
                           [path(arc_path(cx, cy, ring * node.depth, start, end, ring * (node.depth - 1)), '#fff', fill(node), **{'fill-opacity': .45 + .5 * node.depth / maximum_depth}),
-                           label(node.name, cx + math.cos(mid) * ring * (node.depth - .5), cy + math.sin(mid) * ring * (node.depth - .5) + 4, 11, **{'text-anchor': 'middle'})],
+                           label(node.name, cx + jsmath.cos(mid) * ring * (node.depth - .5), cy + jsmath.sin(mid) * ring * (node.depth - .5) + 4, 11, **{'text-anchor': 'middle'})],
                           node.records[0].source, sources(node))
             angle = start
             for child in node.children:
@@ -326,13 +327,13 @@ def draw_hierarchy(scene, mark, rows):
             return
         maximum = max(c.radius for c in children)
         circumference = _sum([2 * c.radius + maximum * .1 for c in children])
-        ring = _max(_div(maximum * 1.05, math.sin(math.pi / len(children))), circumference / (2 * math.pi))
+        ring = _max(_div(maximum * 1.05, jsmath.sin(math.pi / len(children))), circumference / (2 * math.pi))
         angle = 0.0
         for child in children:
-            half = math.asin(_min(1.0, _div(child.radius + maximum * .05, ring)))
+            half = jsmath.asin(_min(1.0, _div(child.radius + maximum * .05, ring)))
             angle += half
-            child.x = ring * math.cos(angle)
-            child.y = ring * math.sin(angle)
+            child.x = ring * jsmath.cos(angle)
+            child.y = ring * jsmath.sin(angle)
             angle += half
         node.radius = (ring + maximum) * 1.06
 
@@ -482,7 +483,7 @@ def radial_hierarchy_positions(names: Sequence[str], bounds: Mapping[str, float]
     for name, node in by_name.items():
         angle = (node.slot + .5) / max(1, leaves[0]) * math.pi * 2 - math.pi / 2
         r = node.depth / max(1, maximum) * radius
-        out[name] = [bounds['x'] + bounds['width'] / 2 + math.cos(angle) * r, bounds['y'] + bounds['height'] / 2 + math.sin(angle) * r]
+        out[name] = [bounds['x'] + bounds['width'] / 2 + jsmath.cos(angle) * r, bounds['y'] + bounds['height'] / 2 + jsmath.sin(angle) * r]
     return out
 
 
@@ -609,14 +610,14 @@ def draw_links(scene, mark, rows):
         p = positions2[name]
         r = 3.5 if mark == 'edgebundle' else (5 if mark == 'force' else 4) + (12 if mark == 'force' else 10) * math.sqrt(weights[name] / maximum_weight)
         touching = [l for l in links if l['source'] == name or l['target'] == name]
-        angle = math.atan2(p[1] - b['y'] - b['height'] / 2, p[0] - b['x'] - b['width'] / 2)
-        outside_x = p[0] + math.cos(angle) * 12
-        outside_y = p[1] + math.sin(angle) * 12
+        angle = jsmath.atan2(p[1] - b['y'] - b['height'] / 2, p[0] - b['x'] - b['width'] / 2)
+        outside_x = p[0] + jsmath.cos(angle) * 12
+        outside_y = p[1] + jsmath.sin(angle) * 12
         bundle = mark == 'edgebundle'
         scene.add(name, {'x': p[0] - r, 'y': p[1] - r, 'width': r * 2, 'height': r * 2},
                   [ellipse(p[0], p[1], r, COLORS[i % len(COLORS)] if mark == 'force' else '#1E2D43'),
                    label(name.split('.')[-1] if bundle else name, outside_x if bundle else p[0], outside_y + 4 if bundle else p[1] + r + 16, 11,
-                         **{'text-anchor': ('end' if math.cos(angle) < 0 else 'start') if bundle else 'middle'})],
+                         **{'text-anchor': ('end' if jsmath.cos(angle) < 0 else 'start') if bundle else 'middle'})],
                   touching[0]['datum'].source, [c for l in touching for c in l['datum'].contributors], 'Position has no quantitative meaning.')
     if mark == 'arc':
         scene.caption('%d nodes · %d links · nodes ordered by total weight; arc thickness encodes value; arc height encodes distance only.' % (len(names), len(links)))

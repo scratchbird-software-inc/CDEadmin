@@ -6,6 +6,7 @@ import datetime
 import json
 import math
 
+from . import jsmath
 from . import datascene as ds
 from .datascene import COLORS, box, color_scale, extent, finite, interpolate, label, number_label, unique
 
@@ -81,7 +82,7 @@ def _wordcloud(scene, points, plot):
         for step in range(410):
             angle = step * 0.22
             radius = angle * 5
-            b = {'x': plot['x'] + plot['width'] / 2 + radius * math.cos(angle) - width / 2, 'y': plot['y'] + plot['height'] / 2 + radius * math.sin(angle) * 0.72 - height / 2,
+            b = {'x': plot['x'] + plot['width'] / 2 + radius * jsmath.cos(angle) - width / 2, 'y': plot['y'] + plot['height'] / 2 + radius * jsmath.sin(angle) * 0.72 - height / 2,
                  'width': width, 'height': height}
             if b['x'] < plot['x'] or b['y'] < plot['y'] or b['x'] + width > plot['x'] + plot['width'] or b['y'] + height > plot['y'] + plot['height']:
                 continue

@@ -434,7 +434,8 @@ def build_scene(text: str, view_id: str | None = None, *, reference_root: Path |
         surface_items, surface_size = data_surfaces.draw(str(view.props.get('profile') or view.role), view.props, {**data_records, **elements},
                                                          {r.id: r for r in document['records'] if r.kind == 'relation'}, diagnostics,
                                                          {r.id: r for r in views},
-                                                         _child_projector(text, view, reference_root, tuple(_inclusion_path), _panel_depth))
+                                                         _child_projector(text, view, reference_root, tuple(_inclusion_path), _panel_depth),
+                                                         {r.id: r for r in document['records'] if r.kind == 'selection'})
         paper = _path(view.props, 'background', 'color')
         framed, bounds = frame.finish(surface_items, title=str(view.props.get('title') or ''), profile=str(view.props.get('profile') or view.role),
                                       version=document['version'] or 'ddn-next-1', paper=paper if isinstance(paper, str) else '#ffffff', fixed=surface_size)

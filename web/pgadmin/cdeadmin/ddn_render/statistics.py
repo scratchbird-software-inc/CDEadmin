@@ -8,6 +8,7 @@ import math
 from dataclasses import dataclass, field
 from typing import Iterable, Sequence
 
+from . import jsmath
 from .datascene import interpolate
 
 
@@ -122,14 +123,14 @@ def kernel_density(values: Sequence[float], points: int = 81) -> tuple[float, li
         raise ValueError('KDE is UNKNOWN with fewer than two observations.')
     mean = _sum(values) / len(values)
     sd = math.sqrt(_sum((v - mean) ** 2 for v in values) / len(values))
-    bandwidth = 1.06 * sd * len(values) ** -0.2
+    bandwidth = 1.06 * sd * jsmath.pow(len(values), -0.2)
     if not bandwidth > 0:
         raise ValueError('KDE is UNKNOWN for zero-variance samples.')
     low, high = min(values) - 3 * bandwidth, max(values) + 3 * bandwidth
     out = []
     for i in range(points):
         x = low + (high - low) * i / (points - 1)
-        y = _sum(math.exp(-0.5 * ((x - v) / bandwidth) ** 2) for v in values) / (len(values) * bandwidth * math.sqrt(2 * math.pi))
+        y = _sum(jsmath.exp(-0.5 * ((x - v) / bandwidth) ** 2) for v in values) / (len(values) * bandwidth * math.sqrt(2 * math.pi))
         out.append((x, y))
     return bandwidth, out
 
@@ -149,10 +150,10 @@ def inverse_normal(p: float) -> float:
             value = value * x + k
         return value
     if p < 0.02425:
-        q = math.sqrt(-2 * math.log(p))
+        q = math.sqrt(-2 * jsmath.log(p))
         return poly(c, q) / (poly(d, q) * q + 1)
     if p > 0.97575:
-        q = math.sqrt(-2 * math.log(1 - p))
+        q = math.sqrt(-2 * jsmath.log(1 - p))
         return -poly(c, q) / (poly(d, q) * q + 1)
     q = p - 0.5
     r = q * q
@@ -202,7 +203,7 @@ def loess_trend(points: Sequence[tuple[float, float]]) -> list[tuple[float, floa
         distances = sorted(abs(px - x) for px, _ in ordered)
         radius = distances[min(count - 1, len(distances) - 1)] or next(d for d in distances if d > 0)
         bandwidth = radius * (1 + 1e-12)
-        weighted = [(px - x, py, (1 - (abs(px - x) / bandwidth) ** 3) ** 3 if abs(px - x) <= radius else 0.0) for px, py in ordered]
+        weighted = [(px - x, py, jsmath.pow(1 - jsmath.pow(abs(px - x) / bandwidth, 3), 3) if abs(px - x) <= radius else 0.0) for px, py in ordered]
         whole = _sum(w for _, _, w in weighted)
         mean_x = _sum(w * dx for dx, _, w in weighted) / whole
         mean_y = _sum(w * y for _, y, w in weighted) / whole

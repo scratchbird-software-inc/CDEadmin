@@ -7,7 +7,7 @@ import math
 from decimal import ROUND_HALF_UP, Context, Decimal
 from typing import Any, Callable, Mapping, Sequence
 
-from . import fonts
+from . import fonts, jsmath
 
 COLORS = ('#337DB7', '#34976E', '#AC6538', '#8259B1', '#967421', '#347D8E', '#AC5573')
 INK = '#1f2933'            # the standard theme's text colour, which replaces the marks' default label colour
@@ -134,8 +134,8 @@ def label(text: str, x: float, y: float, size: float = 12, **extra: Any) -> Prim
 
 
 def _n(value: float) -> str:
-    text = ('%.3f' % value).rstrip('0').rstrip('.')
-    return '0' if text in ('', '-0') else text
+    """A number in path text as the reference writes it: JavaScript's ``String(value)`` (shortest round-trip digits, never rounded to three decimals)."""
+    return js_number(value)
 
 
 def points_path(points: Sequence[Sequence[float]], close: bool = False) -> str:
@@ -161,7 +161,7 @@ def arc_path(cx: float, cy: float, radius: float, start: float, end: float, inne
         end = start + math.pi * 2 - 1e-8
 
     def p(r: float, a: float) -> str:
-        return '%s,%s' % (_n(cx + r * math.cos(a)), _n(cy + r * math.sin(a)))
+        return '%s,%s' % (_n(cx + r * jsmath.cos(a)), _n(cy + r * jsmath.sin(a)))
     big = 1 if end - start > math.pi else 0
     head = 'M%sA%s,%s 0 %d 1 %s' % (p(radius, start), _n(radius), _n(radius), big, p(radius, end))
     if inner > 0:

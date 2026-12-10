@@ -232,10 +232,10 @@ class Links(unittest.TestCase):
         upper, lower = (xs['C'] - xs['B']) / 2, (xs['A'] - xs['B']) / 2
         baseline = 90 + upper + 12
         self.assertEqual(items[0]['bounds'], {'x': 104.0, 'y': 90.0, 'width': 752.0, 'height': round(upper + lower + 48, 3)})        # the axis item, first of all
-        self.assertEqual(numbers(prim(items[0], 'path')['d'].replace('H', ' ')), [104.0, round(baseline, 3), 856.0])
+        self.assertEqual(numbers(prim(items[0], 'path')['d'].replace('H', ' ')), [104.0, baseline, 856.0])        # path numbers are written in full, as JavaScript writes them
         # A -> B runs right to left over the axis: a half circle whose radius is half the distance, drawn with the sweep flag set
         ab = prim(items[1], 'path')
-        self.assertEqual(ab['d'], 'M480,%s' % ('%.3f' % baseline).rstrip('0') + 'A125.333,125.333 0 0 1 229.333,%s' % ('%.3f' % baseline).rstrip('0'))
+        self.assertEqual(ab['d'], 'M480,352.66666666666663A125.33333333333334,125.33333333333334 0 0 1 229.33333333333331,352.66666666666663')      # numbers written in full
         self.assertEqual(ab['paint']['stroke-width'], 6.0)                                      # 1 + 5 * 5 / 5
         self.assertEqual(ab['paint']['stroke-opacity'], .6)
         self.assertEqual([i['target'] for i in items[:4]], ['view', 'c::r1', 'c::r2', 'c::r3'])

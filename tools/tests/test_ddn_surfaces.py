@@ -187,7 +187,7 @@ class TimelineTests(unittest.TestCase):
 
     def test_dependency_connector(self):
         s = self.document()
-        self.assertIn('M445.333,115h8V157H445.333', paths(s))          # from the end of Design (x 445.333, y 115) to the start of Build (y 157)
+        self.assertIn('M445.3333333333333,115h8V157H445.3333333333333', paths(s))          # from the end of Design (x 445.33.., y 115) to the start of Build (y 157); path numbers are written in full
 
     def test_labels_and_caption(self):
         s = self.document()
@@ -368,6 +368,23 @@ class DecisionCoverageTests(unittest.TestCase):
         self.check(self.table([('a', 'lt', 30, 0), ('b', 'gte', 18, 1)], 'first'), 'Hit policy: first \u00b7 Coverage complete', 'C+', 'Shadowed first-hit rules: 0.')
         self.check(self.table([('a', 'lt', 30, 0), ('b', 'lt', 18, 1)], 'first'), 'Hit policy: first \u00b7 Coverage incomplete: 3 uncovered partitions', 'C\u2212',
                    'Shadowed first-hit rules: 1.')
+
+    def rule_view(self, selection, header=''):
+        options = refs('inputs', ['age']) + refs('outputs', ['discount'])
+        return 'view "v" as "decision.rules@1"\n    with\n        id "v"\n        title "V"\n        selection\n%s        projection\n            options\n%s' % (selection, options), header
+
+    def test_rule_rows_come_from_a_selection_rule(self):
+        """Rule rows picked only by a view's own roles/filters or by a named selection rule are analysed (the reference's ``ruleItems``)."""
+        rows = [self.rule('a', 'lt', 18, 0), self.rule('b', 'gte', 18, 5), self.rule('c', 'lt', 5, 9).replace('"rule.row"', '"other"')]
+        base = [element('age', 'age', 'thing', AGE_DOMAIN), element('discount', 'discount'), *rows]
+        inline, _ = self.rule_view('            roles\n                item "rule.row"\n')
+        named, _ = self.rule_view('            rule "rules"\n')
+        declared = 'selection "rules"\n    with\n        roles\n            item "rule.row"\n'
+        for scene in (build(*base, inline), build(*base, declared, named)):
+            self.assertEqual(errors(scene), [])
+            self.assertIn('Hit policy: unique \u00b7 Coverage complete', texts(scene))
+        gap = build(*base, self.rule_view('            roles\n                item "rule.row"\n            exclude\n                item\n                    id "b"\n')[0])
+        self.assertIn('Hit policy: unique \u00b7 Coverage incomplete: 3 uncovered partitions', texts(gap))
 
     def test_budget_exceeded(self):
         self.check(self.table([('a', 'lt', 30, 0), ('b', 'gte', 18, 1)], 'unique', '                analysis_budget 2\n'),

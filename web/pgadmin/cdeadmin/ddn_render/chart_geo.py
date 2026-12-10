@@ -28,6 +28,7 @@ import json
 import math
 from typing import Any, Mapping, Sequence
 
+from . import jsmath
 from . import data_surfaces
 from .datascene import (COLORS, DataScene, Datum, ellipse, extent, finite, items_of, js_number, js_string, label, number_label, path, points_path)
 
@@ -91,25 +92,25 @@ def project_coordinate(longitude: float, latitude: float, method: str) -> Coordi
     if method == 'equirectangular':
         return (lam, -phi)
     if method == 'mercator':
-        return (lam, -math.log(math.tan(math.pi / 4 + max(-85.05112878, min(85.05112878, latitude)) * radians / 2)))
+        return (lam, -jsmath.log(jsmath.tan(math.pi / 4 + max(-85.05112878, min(85.05112878, latitude)) * radians / 2)))
     if method == 'equalEarth':
-        theta = math.asin(math.sqrt(3) / 2 * math.sin(phi))
+        theta = jsmath.asin(math.sqrt(3) / 2 * jsmath.sin(phi))
         t2 = theta * theta
         t6 = t2 * t2 * t2
         t8 = t6 * t2
-        return (2 * math.sqrt(3) * lam * math.cos(theta) / (3 * (1.340264 - .243318 * t2 + .006251 * t6 + .034164 * t8)),
+        return (2 * math.sqrt(3) * lam * jsmath.cos(theta) / (3 * (1.340264 - .243318 * t2 + .006251 * t6 + .034164 * t8)),
                 -theta * (1.340264 - .081106 * t2 + .000893 * t6 + .003796 * t8))
     if method == 'orthographic':
-        if math.cos(phi) * math.cos(lam) < -1e-10:
+        if jsmath.cos(phi) * jsmath.cos(lam) < -1e-10:
             return None
-        return (math.cos(phi) * math.sin(lam), -math.sin(phi))
+        return (jsmath.cos(phi) * jsmath.sin(lam), -jsmath.sin(phi))
     if method == 'albers':
         p1, p2 = 29.5 * radians, 45.5 * radians
-        n = (math.sin(p1) + math.sin(p2)) / 2
-        c = math.cos(p1) ** 2 + 2 * n * math.sin(p1)
-        rho = math.sqrt(max(0.0, c - 2 * n * math.sin(phi))) / n
+        n = (jsmath.sin(p1) + jsmath.sin(p2)) / 2
+        c = jsmath.cos(p1) ** 2 + 2 * n * jsmath.sin(p1)
+        rho = math.sqrt(max(0.0, c - 2 * n * jsmath.sin(phi))) / n
         rho0 = math.sqrt(c) / n
-        return (rho * math.sin(n * lam), rho * math.cos(n * lam) - rho0)
+        return (rho * jsmath.sin(n * lam), rho * jsmath.cos(n * lam) - rho0)
     return None
 
 
@@ -237,7 +238,7 @@ def _geometry(value: Mapping[str, Any], cartesian: bool) -> _Feature:
 
 def _clip_hemisphere(ring: Sequence[Coordinate]) -> list[Coordinate]:
     def visible(p: Coordinate) -> bool:
-        return math.cos(p[1] * math.pi / 180) * math.cos(p[0] * math.pi / 180) >= 0
+        return jsmath.cos(p[1] * math.pi / 180) * jsmath.cos(p[0] * math.pi / 180) >= 0
     result: list[Coordinate] = []
     for i in range(len(ring)):
         a, b = ring[i], ring[(i + 1) % len(ring)]

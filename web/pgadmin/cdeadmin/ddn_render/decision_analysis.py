@@ -16,9 +16,8 @@ predicates are data, nothing a record holds is ever evaluated as code. The resul
 
 Differences from the reference:
 
-* A view's selection is read from its ``sources``, ``selection.items``, ``selection.include``, ``projection.inputs`` and its appearances, minus
-  ``selection.exclude``; the reference's selection *rules* (``selection.rule``) are not evaluated, so a table whose rule rows come only from a
-  selection rule is analysed as having no rules. A table that names ``records`` (the usual case) is unaffected.
+* A view's selection is read from its appearances, the items its selection rule picks (``selection.py``: a named ``selection.rule`` or the view's own
+  ``roles``/``filters``/``from``/``via``), its ``sources``, ``selection.items``, ``selection.include`` and ``projection.inputs``, minus ``selection.exclude``.
 * Record references resolve within the one document this renderer receives (the reference resolves within a file of the bundle).
 """
 from __future__ import annotations
@@ -26,7 +25,7 @@ from __future__ import annotations
 import math
 from typing import Any, Mapping, Sequence
 
-from . import parse
+from . import parse, selection
 from .datascene import finite, js_number
 
 _MISSING = object()          # JavaScript's undefined: a property that is absent, as opposed to one that is null
@@ -429,6 +428,7 @@ class _View:
         self.records: list[parse.Record] = list(scene.records.values())
         self.options = scene.settings
         self.view: parse.Record = scene.view
+        self.rules: Mapping[str, parse.Record] = getattr(scene, 'selections', None) or {}
         self.listify = listify
 
     def resolve(self, ref: Any) -> parse.Record | None:
@@ -453,6 +453,8 @@ class _View:
         for use in self.view.uses:
             add(self.resolve({'id': use.get('target')}) if isinstance(use.get('target'), str) else None)
         props = self.view.props
+        for record in selection.rule_items(self.view, self.records, self.resolve, self.rules)[1]:
+            add(record)
         for dotted in ('sources', 'selection.items', 'selection.include', 'projection.inputs'):
             refs = _path(props, dotted)
             if isinstance(refs, (list, Mapping)):
