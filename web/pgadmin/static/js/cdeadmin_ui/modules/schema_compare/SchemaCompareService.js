@@ -202,8 +202,13 @@ export class SchemaCompareService {
     const current = this.get(id);
     const content = createSchemaCompareContent({...current.content, ...changes,
       comparisonResultRef: null, changePlan: null});
+    // Captured snapshots belong to the sources and options they were captured with: changing either discards them, or the next run would
+    // compare the previous pair and show it as the new one.
+    const captured = (item) => JSON.stringify([item.leftRef, item.rightRef, item.options]);
+    const stale = captured(content) !== captured(current.content);
     return this._update(id, {content, state: content.leftRef && content.rightRef ?
-      'ready' : 'empty', result: null, plan: null, validation: null, error: ''});
+      'ready' : 'empty', result: null, plan: null, validation: null, error: '',
+    ...(stale ? {leftSnapshot: null, rightSnapshot: null} : {})});
   }
 
   selectDiff(id, diffId) {

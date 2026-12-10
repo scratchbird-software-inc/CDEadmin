@@ -90,6 +90,9 @@ class MainConfig:
 
 _DEFINE = re.compile(r'^define\s+([A-Za-z_]+)\s*(\{)?\s*$')
 _DIRECTIVE = re.compile(r'^(\S+)\s*(.*)$')
+# A time period's lines are "<which days> <time ranges>", and which days can be several words ("january 1", "monday 3 may").
+_TIME_RANGES = re.compile(r'^(.*?)\s+(\d{1,2}:\d{2}\s*-\s*\d{1,2}:\d{2}(?:\s*,\s*\d{1,2}:\d{2}\s*-\s*\d{1,2}:\d{2})*)$')
+TIMEPERIOD_SETTINGS = ('timeperiod_name', 'alias', 'name', 'use', 'register', 'exclude')
 
 
 def _clean(raw):
@@ -171,6 +174,10 @@ def parse_objects(text, file=None):
             continue
         match = _DIRECTIVE.match(line)
         name, value = match.group(1), match.group(2).strip()
+        if current.type == 'timeperiod' and name not in TIMEPERIOD_SETTINGS:
+            days = _TIME_RANGES.match(line)
+            if days:
+                name, value = ' '.join(days.group(1).split()), days.group(2)
         if name in current.attrs:
             result.findings.append(Finding(
                 WARNING, 'repeated-setting',

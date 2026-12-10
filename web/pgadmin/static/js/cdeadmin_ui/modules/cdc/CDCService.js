@@ -272,7 +272,8 @@ export class CDCService {
     )));
     if(mechanisms.supportState.startsWith('supported') &&
         (!Array.isArray(mechanisms.value) || !mechanisms.value.includes(source.nativeMechanism))) {
-      throw new Error(`capability_missing: provider did not advertise ${source.nativeMechanism}.`);
+      const offered = Array.isArray(mechanisms.value) && mechanisms.value.length ? mechanisms.value.join(', ') : 'none';
+      throw new Error(`capability_missing: provider did not advertise ${source.nativeMechanism}. Offered: ${offered}. ${mechanisms.warnings.join(' ')}`.trim());
     }
     const supportState = [capabilities, mechanisms, privileges, position]
       .map((item) => item.supportState).find((value) => ['unsupported', 'unknown',

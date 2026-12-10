@@ -68,6 +68,58 @@ def _resolver(app, user_id):
     return resolve
 
 
+def _capture(app, user_id):
+    """``capture(side) -> (engine, resources, complete)``: the engine's own catalog capture, behind the same checks as a read of the data."""
+    from .schema_compare import SchemaCompareRefused
+    resolve = _resolver(app, user_id)
+
+    def capture(side):
+        try:
+            provider, route, engine, _schema = resolve(side, False)
+        except Exception as error:  # noqa: BLE001 - the resolver's refusals are written to be shown
+            raise SchemaCompareRefused(str(error)) from None
+        try:
+            if engine == 'firebird':
+                return engine, provider.list_resources({'route': route}), True
+            found = provider.capture_catalog(route, include_system=False)
+            return engine, found['resources'], found.get('complete', True) is not False
+        except Exception:  # noqa: BLE001 - never what the driver said: it can name hosts, users and files
+            raise SchemaCompareRefused('The schema could not be read from that database. Check that it is connected and that the account '
+                                       'may read its catalog.') from None
+    return capture
+
+
+def _discover(app, user_id, side, what):
+    """What one connected server says about its replication or change capture. Read only."""
+    from . import cdc, replication
+    from .host import MaskedCopyRefused
+    try:
+        provider, route, engine, _schema = _resolver(app, user_id)(side, False)
+        if what == 'cdc':
+            return cdc.discover_side(provider, route, engine)
+        return replication.discover_side(provider, route, engine, str(side.get('label') or 'This server'))
+    except MaskedCopyRefused:
+        raise
+    except Exception:  # noqa: BLE001 - never what the driver said: it can name hosts, users and files
+        raise MaskedCopyRefused('The server could not be read. Check that it is connected.') from None
+
+
+def _endpoints(app, user_id, connections):
+    """Which of the person's connected databases the host can serve, with their engine: ``[{sid, database_target_id, label, engine}]``."""
+    resolve = _resolver(app, user_id)
+    found = []
+    for item in connections[:200]:
+        if not isinstance(item, dict):
+            continue
+        try:
+            _provider, _route, engine, _schema = resolve(item, False)
+        except Exception:  # noqa: BLE001 - a connection the host cannot serve is simply not offered
+            continue
+        found.append({'sid': int(item['sid']), 'database_target_id': item.get('database_target_id') or None,
+                      'label': str(item.get('label') or '')[:200] or 'Database %s' % item['sid'], 'engine': engine})
+    return found
+
+
 def _engine_of(server):
     """The engine id of a registered server: its provider profile, or PostgreSQL for an inherited-tree registration."""
     from ..endpoints import registration_profile_for_endpoint
@@ -169,5 +221,51 @@ def init_app(app) -> None:
     @pga_login_required
     def run():
         return serve(lambda service, data: service.run(data))
+
+    def compare(action):
+        from .schema_compare import SchemaCompare, SchemaCompareRefused
+        try:
+            return jsonify(success=1, data=action(SchemaCompare(_capture(app, int(current_user.id))), body()))
+        except SchemaCompareRefused as error:
+            return jsonify(success=0, errormsg=str(error)), 400
+
+    @api.route('/cdeadmin/data_developer/endpoints', methods=['POST'])
+    @pga_login_required
+    def endpoints():
+        return jsonify(success=1, data=_endpoints(app, int(current_user.id), body().get('connections') or []))
+
+    @api.route('/cdeadmin/data_developer/schema_compare/capture', methods=['POST'])
+    @pga_login_required
+    def compare_capture():
+        return compare(lambda host, data: host.capture(data.get('side') or {}))
+
+    @api.route('/cdeadmin/data_developer/schema_compare/check_target', methods=['POST'])
+    @pga_login_required
+    def compare_check_target():
+        return compare(lambda host, data: host.check_target(data.get('side') or {}, str(data.get('revision') or '')))
+
+    @api.route('/cdeadmin/data_developer/schema_compare/render', methods=['POST'])
+    @pga_login_required
+    def compare_render():
+        from .schema_compare import render
+        return compare(lambda _host, data: render(str(data.get('engine') or ''), data.get('operation') or {}, data.get('source'),
+                                                  data.get('parentInTarget') is True,
+                                                  str(data.get('sourceEngine') or '') or None))
+
+    def discovery(what):
+        try:
+            return jsonify(success=1, data=_discover(app, int(current_user.id), body().get('side') or {}, what))
+        except MaskedCopyRefused as error:
+            return jsonify(success=0, errormsg=str(error)), 400
+
+    @api.route('/cdeadmin/data_developer/replication/discover', methods=['POST'])
+    @pga_login_required
+    def replication_discover():
+        return discovery('replication')
+
+    @api.route('/cdeadmin/data_developer/cdc/discover', methods=['POST'])
+    @pga_login_required
+    def cdc_discover():
+        return discovery('cdc')
 
     app.register_blueprint(api)

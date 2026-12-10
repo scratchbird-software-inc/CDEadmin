@@ -2,7 +2,7 @@
 // Deterministic, provider-honest Schema Comparison engine.
 /////////////////////////////////////////////////////////////
 
-import {immutable, plainObject, platformValue} from '../../platform/serviceUtils';
+import {immutable, plainObject} from '../../platform/serviceUtils';
 import {
   DIFF_CLASSIFICATIONS, EQUIVALENCE_CATEGORIES, referenceKey,
   validateMapping, validateReference, validateSchemaSnapshot,
@@ -177,6 +177,14 @@ export async function compareSnapshots(leftInput, rightInput, {
   });
 }
 
+// A statement is text with line breaks (a CREATE TABLE usually has them), so it is not a one-line platform value.
+function statementText(value, label) {
+  const text = String(value ?? '').trim();
+  const bad = [...text].some((character) => character.charCodeAt(0) < 32 && !'\n\r\t'.includes(character));
+  if(!text || text.length > 1000000 || bad) throw new TypeError(`${label} is invalid.`);
+  return text;
+}
+
 function targetSideFor(result, targetRef, leftSnapshot, rightSnapshot) {
   targetRef = validateReference(targetRef, 'Change-plan target');
   const target = referenceKey(targetRef);
@@ -265,8 +273,8 @@ export async function generateChangePlan(result, leftInput, rightInput, {
     });
     plainObject(output, `Rendered operation ${operation.id}`);
     rendered.push(immutable({...operation,
-      nativeStatement: platformValue(output.nativeStatement,
-        `Rendered operation ${operation.id} native statement`, 1000000),
+      nativeStatement: statementText(output.nativeStatement,
+        `Rendered operation ${operation.id} native statement`),
       nativeDetails: output.nativeDetails ?? {}, warnings: output.warnings ?? [],
     }));
   }

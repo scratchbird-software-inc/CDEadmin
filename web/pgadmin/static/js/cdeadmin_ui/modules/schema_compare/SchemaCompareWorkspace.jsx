@@ -677,7 +677,7 @@ export function SchemaCompareWorkspace({service, sessionId, surface='compare_set
     <Box sx={{px: 1, py: 0.5, display: 'flex', gap: 1, alignItems: 'center'}}>
       <FormReference formKey="schema-compare-workspace" />
       <Badge status={statusColor(session.state)} label={session.state.replaceAll('_', ' ')} />
-      {session.result && <Box>{session.result.differences.length} differences</Box>}
+      {session.result && <Box>{session.result.differences.filter((item) => item.classification !== 'identical').length} differences</Box>}
       {session.dirty && <Badge status="warning" label="Unsaved" />}
     </Box>
     <Box sx={{flex: 1, minHeight: 0, overflow: 'hidden'}}>

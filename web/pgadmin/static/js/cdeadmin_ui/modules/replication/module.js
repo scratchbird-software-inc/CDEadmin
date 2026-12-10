@@ -6,6 +6,7 @@ import React from 'react';
 import PropTypes from 'prop-types';
 import {Box} from '@mui/material';
 import {ProjectAssetClient} from '../../projects/ProjectAssetClient';
+import HostResources from '../data_developer/frameworks/HostResources';
 import {PLATFORM_SERVICE_IDS} from '../../platform/PlatformServices';
 import {PROJECT_ASSET_SERVICE_ID} from '../../integrations/ddn/module';
 import {
@@ -135,9 +136,16 @@ function commandDefinitions() {
   ];
 }
 
+const CONNECTED_SESSION = 'replication:connected';
+
 function surfaceRuntime(registry, descriptor, context) {
   return registry.resolve(REPLICATION_SERVICE_ID).then(async (service) => {
     let sessionId = descriptor.restoreRef || descriptor.context?.sessionId;
+    // A session that exists under the name asked for is shown as it is; otherwise there is one "connected databases" session. (A descriptor
+    // always carries a restore reference: it defaults to the tab's own id, which names no session.)
+    const named = sessionId !== CONNECTED_SESSION && service.list().some((item) => item.id === sessionId);
+    const connected = Boolean(context.hostFrameworks) && !named && !descriptor.projectId;
+    if(connected) sessionId = CONNECTED_SESSION;
     if(descriptor.projectId && descriptor.restoreRef) {
       const client = context.services?.[PROJECT_ASSET_SERVICE_ID] ??
         await registry.resolve(PROJECT_ASSET_SERVICE_ID);
@@ -151,15 +159,24 @@ function surfaceRuntime(registry, descriptor, context) {
     if(!sessionId) sessionId = service.create({}).id;
     try { service.get(sessionId); } catch { service.create({id: sessionId}); }
     const surface = descriptor.toolKind.replace('replication.', '');
-    const executeCommand = (id, args, commandContext={}) => context.commands.execute(
-      id, {...args, sessionId}, {...context, ...commandContext, service, replication: service, sessionId}
+    const executeCommand = (id, args, commandContext, forSession) => context.commands.execute(
+      id, {...args, sessionId: forSession}, {...context, ...commandContext, service, replication: service, sessionId: forSession}
     );
-    return React.createElement(ReplicationWorkspace, {service, sessionId, surface, executeCommand,
+    const workspace = (id) => React.createElement(ReplicationWorkspace, {service, sessionId: id, key: id, surface,
+      executeCommand: (commandId, args, commandContext={}) => executeCommand(commandId, args, commandContext, id),
       currentUser: context.currentUser ?? {}, onStateChange: (session) =>
         context.setSurfaceState?.({replicationSession: session,
           replicationInspector: replicationInspector(session), dirty: session.dirty,
           persistence: session.dirty ? 'dirty' : 'clean', problems: session.problems,
           activeTaskId: session.activeTaskId})});
+    // The connected databases are the topologies to choose from, and follow the connections.
+    if(!connected) return workspace(sessionId);
+    const host = context.hostFrameworks;
+    return React.createElement(HostResources, {initial: sessionId, load: async (connections) => {
+      const savedTopologies = await host.replication(service, connections);
+      service.seed(sessionId, {name: 'Connected databases', savedTopologies});
+      return sessionId;
+    }}, workspace);
   });
 }
 

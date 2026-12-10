@@ -637,6 +637,9 @@ def create_app(app_name=None):
     from pgadmin.cdeadmin.core import init_app as init_cdeadmin
     from pgadmin.cdeadmin.data_studio import init_app as init_cde_data_studio
     from pgadmin.cdeadmin.endpoints import init_app as init_cde_endpoints
+    from pgadmin.cdeadmin.health_reporter.commands import (
+        init_app as init_cde_health_commands,
+    )
     from pgadmin.cdeadmin.operations import init_app as init_cde_operations
     from pgadmin.cdeadmin.providers import register_builtin_providers
     from pgadmin.cdeadmin.resources import init_app as init_cde_resources
@@ -679,6 +682,7 @@ def create_app(app_name=None):
         cde_report_scheduler,
     )
     init_cde_ui_descriptors(app)
+    init_cde_health_commands(app)
     authenticate.init_app(app)
     heartbeat.init_app(app)
 

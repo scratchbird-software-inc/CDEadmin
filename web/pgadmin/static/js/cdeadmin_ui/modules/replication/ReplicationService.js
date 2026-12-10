@@ -235,6 +235,17 @@ export class ReplicationService {
     this.sessions.set(id, session); this._mirrorRelationships(session); this._emit(session);
     return view(session);
   }
+  // Replace a session that mirrors something outside it (the connected databases). Not an edit, so it never makes the session dirty.
+  seed(id, input) {
+    if(!this.sessions.has(id)) this.create({id});
+    const session = this._session(id);
+    session.content = createReplicationContent(input);
+    const topologies = session.content.savedTopologies;
+    if(!topologies.some((item) => item.id === session.selectedTopologyId)) session.selectedTopologyId = topologies[0]?.id ?? null;
+    session.state = !topologies.length ? 'empty' : session.state === 'empty' || session.state === 'validation_error' ? 'ready' : session.state;
+    session.problems = []; session.error = ''; this._mirrorRelationships(session);
+    return this._touch(session);
+  }
   get(id) { return view(this._session(id)); }
   list() { return [...this.sessions.values()].map(view); }
   select(id, selection={}) {
@@ -302,10 +313,13 @@ export class ReplicationService {
       id: participant.id, value: validateReplicationPosition((await this._call(saved.scopeRef,
         'readReplicationPosition', {topology, participant}, context)).value)})));
     positions.forEach((item) => { topology = applyPosition(topology, item.id, item.value); });
-    const samples = await Promise.all(topology.links.map(async (link) => ({id: link.id,
-      value: validateLagSample((await this._call(saved.scopeRef, 'calculateOrReadLag',
-        {topology, link}, context)).value)})));
-    samples.forEach((item) => { topology = applyLag(topology, item.id, item.value); });
+    // A provider that reports no lag for a link says so with a null value: the lag stays unknown.
+    const samples = await Promise.all(topology.links.map(async (link) => {
+      const {value} = await this._call(saved.scopeRef, 'calculateOrReadLag', {topology, link},
+        context, {allowEmpty: true});
+      return {id: link.id, value: value === null ? null : validateLagSample(value)};
+    }));
+    samples.forEach((item) => { if(item.value) topology = applyLag(topology, item.id, item.value); });
     return {status: capability, topology};
   }
 

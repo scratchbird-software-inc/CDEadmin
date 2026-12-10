@@ -83,6 +83,8 @@ import {
 } from '../../browser/static/js/ProviderContextMenu';
 import {openFamilyCreate} from '../../browser/static/js/ProviderObjectEditor';
 import {SchemaCompareWorkspace} from './cdeadmin_ui/modules/schema_compare/SchemaCompareWorkspace';
+import HostResources from './cdeadmin_ui/modules/data_developer/frameworks/HostResources';
+import {hostFrameworks} from './cdeadmin_ui/modules/data_developer/frameworks/hostFrameworks';
 import ObjectDashboardSurface from './cdeadmin_ui/surfaces/ObjectDashboardSurface';
 import ShellUserDashboard from './cdeadmin_ui/user_dashboard/ShellUserDashboard';
 import ModuleHome from './cdeadmin_ui/shell/ModuleHome';
@@ -3250,6 +3252,7 @@ function Layouts({browser: _browser, platform, topBarMode = 'menu'}) {
           },
           commands: platform.modules.commands,
           currentUser,
+          hostFrameworks: hostFrameworks(),
           openSurface: (target, input = {}) => {
             const nextSurfaceId =
               typeof target === 'string'
@@ -3386,6 +3389,9 @@ function Layouts({browser: _browser, platform, topBarMode = 'menu'}) {
     }
     return surfaceHost.current;
   }, [pgAdmin, platform]);
+
+  const loadSchemaCompareResources = useCallback(
+    (connections) => hostFrameworks().schemaCompare(platform.schemaCompare, connections), [platform.schemaCompare]);
 
   const openPlatformModule = useCallback((slug) => {
     const def = PLATFORM_MODULE_DEFINITIONS.find((m) => m.slug === slug);
@@ -4455,11 +4461,14 @@ function Layouts({browser: _browser, platform, topBarMode = 'menu'}) {
           },
         ],
         renderWorkArea: () => (
-          <SchemaCompareWorkspace
-            service={platform.schemaCompare}
-            sessionId={scSessionId}
-            executeCommand={scExecuteCommand}
-          />
+          <HostResources load={loadSchemaCompareResources}>{(resources) => (
+            <SchemaCompareWorkspace
+              service={platform.schemaCompare}
+              sessionId={scSessionId}
+              executeCommand={scExecuteCommand}
+              resources={resources}
+            />
+          )}</HostResources>
         ),
         renderRightDrawer: inspectorRightDrawer,
       };

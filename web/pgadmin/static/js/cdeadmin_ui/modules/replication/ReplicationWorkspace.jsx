@@ -105,6 +105,9 @@ function TopologyExplorer({session, service, invoke, currentUser, onNavigate}) {
   const graph = topologyGraph(topology, selectedLayout(session));
   return <Box sx={{height: '100%', display: 'flex', flexDirection: 'column'}}>
     <Toolbar label="Live topology commands">
+      {session.content.savedTopologies.length > 1 && <Select label="Topology" value={topology.id}
+        options={session.content.savedTopologies.map((item) => ({value: item.id, label: item.name}))}
+        onChange={(topologyId) => service.select(session.id, {topologyId})} />}
       <Button onClick={() => setMode('graph')}>Graph</Button>
       <Button onClick={() => setMode('table')}>Health</Button>
       <Button onClick={() => onNavigate('lag_history')}>Lag</Button>

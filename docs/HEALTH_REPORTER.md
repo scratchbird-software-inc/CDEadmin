@@ -34,6 +34,14 @@ Owner words for the module (`docs/MODULE_MAP.md`, 2026-12-02): *"custom hardware
 Prometheus and Grafana, Zabbix, Nagios Core and XI, Checkmk, PRTG, SolarWinds Observability, Netdata, LogicMonitor and Site24x7."*
 Refined in the planning session of 2026-12-03: **focused, leveraging existing tools.**
 
+## Engine core, 10 December 2026
+
+Section 13 phase 1 exists in `web/pgadmin/cdeadmin/health_reporter/` and is **reachable from the command line only** (`flask cde-health-import`, `cde-health-run`, `cde-health-status`, `cde-health-export`); no screen, form or menu reaches it, and it does not start with the application. The sections above that say there is no engine describe the state before this date.
+
+* **Built:** the object model (templates, groups, parents, dependencies, weekly time periods and exclusions); the local store `health.fdb` with hourly and daily summaries and retention; the check scheduler; the plugin runner under HR-D9 (off by default, no shell, plugin folders only, bare environment, time limit, resource values masked and never stored); soft and hard states, reachability, flapping, dependency execution criteria; export with a round trip through the parser. Tests: `tools/tests/test_health_engine.py`, `test_nagios_config.py`.
+* **Not built:** notifications, escalations, event handlers, downtime, acknowledgements, comments, passive results and freshness (the staleness rule exists as a function and nothing calls it), NRPE, database services, reports, dated time-period rules other than a plain ISO date (each is reported on import), restoring the schedule over a restart, flexible `nagios.cfg` options beyond intervals, timeouts, spread and flap thresholds.
+* **Not verified:** behaviour against a real Nagios Core (acceptance 12.2); the seven-day run; Windows and macOS. A run with 500 hosts and 5,000 services used a stand-in plugin runner (about 77 results a second into the store on this workstation, against about 18 a second needed at 5-minute intervals), so process start-up cost at that scale is not measured.
+
 ## 1. Owner decisions, 2026-12-03
 
 | # | Decision |

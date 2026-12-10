@@ -26,13 +26,13 @@ Built and reachable: test data (the engine's own dialog), masked copy (seven rul
 | Area | Requirement ids | State | What it needs | Waits on |
 | --- | --- | --- | --- | --- |
 | Source control | DD-GIT-01, 06, 07, 08, DD-D27 | Not built (Git store exists for Analytics jobs) | Structure as files per engine (layout `path/kind/name.sql`), commit, branch, diff, history, remote, conflict screen | Nothing external |
-| Compare | DD-CMP-01 to 05 | Partly | An engine adapter connecting the Schema Compare framework to the six back-end catalogue comparisons; live-to-files and files-to-files; Mapping Review; export a plan as a migration | Structure as files |
+| Compare | DD-CMP-01 to 05 | Partly (live to live connected, 2026-12-10) | Live-to-files and files-to-files; Mapping Review; statements for changed objects; dependency order; export a plan as a migration | Structure as files |
 | Deploy | DD-DEP-01 to 07, DD-D4, D12 to D16, D19 | Not built | The deploy sequence with drift check, structure snapshot (and file copy), window check, receipts, unknown outcomes, reverse plan, production confirmation | Compare; Environments; Project Manager calendar |
 | Migrations | DD-GIT-03 to 05, DD-D23 | Not built | Generator, numbered scripts, the applied-migration record mirrored in Robin, drift | Structure as files |
 | Move data | DD-IO-01 to 05 | Partly | One wizard over the per-engine back ends (XLSX and ODS reading now exists), transfer with a conversion table, chunked resumable transfers | None |
 | Pipelines | DD-ETL, DD-D25 | Not built (framework screens) | A runner with delegated credentials (the report scheduler pattern), adapters, run records, lineage, alerts | None |
-| Change capture | DD-CDC, DD-D24 | Partly (back ends for PostgreSQL, MySQL, MariaDB, SQLite) | An adapter connecting the CDC framework; Firebird (triggers or log) and DuckDB (polling); sinks; schema-change prompt | None |
-| Replication | DD-REP, DD-D20 | Partly (back ends for PostgreSQL, MySQL, Firebird) | An adapter; a MariaDB back end; conflicts the engine reports; failover as a plan | None |
+| Change capture | DD-CDC, DD-D24 | Partly (discovery connected, 2026-12-10) | A capture runner connecting the existing back ends; Firebird (triggers or log) and DuckDB (polling); sinks; schema-change prompt | None |
+| Replication | DD-REP, DD-D20 | Partly (read-only discovery connected, 2026-12-10) | Lag history and events; conflicts the engine reports; failover as a plan | None |
 | Environments | DD-ENV, DD-D21 | Not built | Tags and the promotion path, set on the Environments page of Data & Engine Manager (also not built) | Data & Engine Manager |
 | Streams board | DD-D17 | Partly | Running state needs a runner that records a start; pipelines, flows, deploys and replication links join the board when they exist | The runners above |
 | Limits table | DD-LIM, DD-D23 | Partly | The `?` cells need live checks per engine (structure files, drift check, migration record, ETL, replication conflicts) | The features themselves |
@@ -101,6 +101,16 @@ Reading only; no tests run in this pass. No row state or requirement text change
 | **Git:** design records carry a Git link (`design_store/schema.py` `git_link` table, `design_store/service.py`) and BI jobs have a Git store with commit, clone, pull and push (`bi_jobs/git_store.py`, `bi_jobs/service.py` `commit_to_git`; tests `test_bi_git_store.py`, `test_bi_git_remote.py`); a project has one repository for its components | Partial. Re-checked 2026-12-06: there is still **no "database in Git" feature** (no structure-as-files export, migration generator or applied-migration record found) |
 | ETL pipelines: designer, mapping, preview, schedule, run monitor | Front-end framework only (reachable, jest-tested: `ETLService.spec.js`, `ETLWorkspace.spec.jsx`). Checked 2026-12-06: no engine adapters and no ETL runner under `web/pgadmin/cdeadmin/` (no `etl` package) |
 | The report scheduler with delegated credentials (`report_scheduler/`) | Built (`report_scheduler/{service,worker,crypto,models}.py`, test `test_cdeadmin_report_scheduler.py`); the pattern to reuse for scheduled ETL. Not yet used by ETL |
+
+**Update 2026-12-10.** The rows above are the 6 December check. Since then `web/pgadmin/cdeadmin/data_developer/` and the module's `frameworks/` adapters connect three of the frameworks to the connected databases:
+
+* Schema Comparison: live-to-live capture of the six engines, create and drop statements to review; nothing is applied, changed objects are comments and the order is not worked out from dependencies. Live tests on PostgreSQL, MySQL, MariaDB and Firebird; SQLite and DuckDB with files.
+* Replication Topology: read-only discovery for PostgreSQL, MySQL, MariaDB and Firebird. The live servers used were standalone, so links and lag are tested from recorded rows only.
+* CDC Designer: discovery of the change log, the privileges and the position for PostgreSQL, MySQL and MariaDB; other engines say why not. Nothing is provisioned or streamed.
+
+A database is offered to these three screens once its SQL editor has been opened in the Data Navigator; expanding a server in the tree is not enough (the same list Analytics jobs use). They were opened in the application on 10 December with the demonstration SQLite and MySQL databases. The CDC definition still needs the exact native mechanism typed (for MySQL, `binary log`) before it can be validated. The Applications menu also carries a second, pre-existing Schema Comparison entry that fails when chosen; the entry under Data Developer works.
+
+Pipelines (ETL) still has no runner and no adapter. Migration Planning has no adapter: engine-to-engine migration is outside 0.4 (DD-D2).
 
 The tour in the wiki says these workspaces "open empty". That matches this reading: the screens exist, the data does not yet flow.
 

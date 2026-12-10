@@ -7,8 +7,8 @@
 #
 ##########################################################################
 
-"""Health Reporter: reading and checking Nagios-format configuration.
+"""Health Reporter engine core: reading, checking, running and writing Nagios-format monitoring configuration.
 
 Written clean-room from the public description of the configuration language
-(docs/HEALTH_REPORTER.md section 5.1, HR-NAG-CFG-01 to 15 and HR-NAG-IMP-01).
+(docs/HEALTH_REPORTER.md). Section 13 phase 1: the engine runs from the command line only (``commands.py``); no screen reaches it.
 """

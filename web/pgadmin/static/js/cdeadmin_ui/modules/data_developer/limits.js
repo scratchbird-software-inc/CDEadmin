@@ -18,13 +18,13 @@ export const STATE_WORDS = Object.freeze({supported: 'Supported', limited: 'Limi
 export const STATE_MARK = Object.freeze({supported: 'ok', limited: 'warning', not_viable: 'idle', unknown: 'unknown'});
 
 const all = (state, reason) => Object.fromEntries(ENGINES.map((e) => [e, {state, reason}]));
-const BACKEND = 'The back end is built; it is not connected to this module yet, and a live check is still to do.';
+const DISCOVERY = 'Replication Topology reads the role, position, named peers and any reported lag. Failover and link control are not built.';
 const SNAPSHOT_FILES = 'A structure snapshot of the objects the plan touches, plus a copy of the database file. A data snapshot is not offered.';
 const SNAPSHOT_STRUCTURE = 'A structure snapshot of the objects the plan touches. A data snapshot is not offered, because the engine has no consistent way to take one without copying the whole database.';
 
 export const FEATURES = Object.freeze([
   {id: 'structure_files', label: 'Structure as files (DD-GIT-01)', cells: all('unknown', 'Not built: no export of structure as files exists. The layout and per-engine limits are to be established.')},
-  {id: 'compare_plan', label: 'Compare and change plan (DD-CMP)', cells: all('supported', BACKEND)},
+  {id: 'compare_plan', label: 'Compare and change plan (DD-CMP)', cells: all('supported', 'Schema Comparison compares two connected databases and writes statements to review. Nothing is applied from it.')},
   {id: 'drift_check', label: 'Drift check before a deploy (DD-DEP-02)', cells: all('unknown', 'Not built; to be established per engine.')},
   {id: 'snapshot', label: 'Pre-deploy snapshot (DD-DEP-03, DD-D19)', cells: {
     postgresql: {state: 'limited', reason: SNAPSHOT_STRUCTURE}, mysql: {state: 'limited', reason: SNAPSHOT_STRUCTURE}, mariadb: {state: 'limited', reason: SNAPSHOT_STRUCTURE},
@@ -34,8 +34,8 @@ export const FEATURES = Object.freeze([
     firebird: {state: 'supported', reason: 'Through the engine\'s data actions.'}}},
   {id: 'masked_copy', label: 'Masked copy (DD-TD-03)', cells: all('supported', 'Built: seven rules, deterministic so joins still match, with a report. Rows are copied through the engine\'s own driver.')},
   {id: 'replication', label: 'Replication management (DD-REP)', cells: {
-    postgresql: {state: 'supported', reason: BACKEND}, mysql: {state: 'supported', reason: BACKEND}, mariadb: {state: 'unknown', reason: 'A MariaDB replication back end was not found; to be established.'},
-    firebird: {state: 'supported', reason: BACKEND},
+    postgresql: {state: 'supported', reason: DISCOVERY}, mysql: {state: 'supported', reason: DISCOVERY}, mariadb: {state: 'supported', reason: DISCOVERY},
+    firebird: {state: 'limited', reason: 'Replication Topology reads the replica mode and publication. Firebird does not tell a client its peers or lag.'},
     sqlite: {state: 'not_viable', reason: 'An embedded file with no replication service.'}, duckdb: {state: 'not_viable', reason: 'An embedded file with no replication service.'}}},
   {id: 'replication_conflicts', label: 'Replication conflicts (DD-D20)', cells: {
     ...all('unknown', 'Robin shows the conflicts the engine itself reports, read-only, with the engine\'s own message and resolves none. What each engine can report is to be established.'),
@@ -43,9 +43,9 @@ export const FEATURES = Object.freeze([
   {id: 'migration_record', label: 'Applied-migration record (DD-D23)', cells: all('unknown', 'A small table in the target database mirrored in Robin\'s store, which adds a table to the target and says so in the plan. Not built.')},
   {id: 'etl_endpoint', label: 'Pipeline (ETL) endpoint (DD-ETL)', cells: all('unknown', 'No pipeline runner exists; to be established.')},
   {id: 'cdc', label: 'Change capture (DD-CDC)', cells: {
-    postgresql: {state: 'supported', reason: 'Logical decoding with a slot; needs wal_level = logical, and an unconsumed slot holds back the log. The back end exists; it is not connected to this module.'},
-    mysql: {state: 'supported', reason: 'Binary-log reception; needs row-based logging and a replication user. The back end exists; it is not connected to this module.'},
-    mariadb: {state: 'supported', reason: 'Binary-log reception; needs row-based logging and a replication user. The back end exists; it is not connected to this module.'},
+    postgresql: {state: 'supported', reason: 'Logical decoding with a slot; needs wal_level = logical, and an unconsumed slot holds back the log. CDC Designer reads this; it does not capture.'},
+    mysql: {state: 'supported', reason: 'Binary-log reception; needs row-based logging and a replication user. CDC Designer reads this; it does not capture.'},
+    mariadb: {state: 'supported', reason: 'Binary-log reception; needs row-based logging and a replication user. CDC Designer reads this; it does not capture.'},
     firebird: {state: 'limited', reason: 'Capture through triggers into a change table (adds write cost and misses DDL) or the replication log if replication is configured. Not built.'},
     sqlite: {state: 'limited', reason: 'Session-extension changesets: only changes made through a connection with the session attached are seen. Back-end modules exist; not connected.'},
     duckdb: {state: 'limited', reason: 'Snapshot comparison on a polling interval: not real time, and no row history between polls. Not built.'}}},

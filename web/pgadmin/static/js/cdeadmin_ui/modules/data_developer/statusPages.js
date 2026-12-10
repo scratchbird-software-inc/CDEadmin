@@ -8,8 +8,8 @@
 //////////////////////////////////////////////////////////////
 
 // The Data Developer surfaces that are not built, as docs/DATA_DEVELOPER.md states them (sections 5 to 9, 14; DD-D9 limits are first-class): each says what it will do (the requirement ids), what
-// exists today and what it waits on, so no surface opens to an empty area and nothing is offered as working that is not. ``member`` names an existing framework module that can be opened to
-// look at, labelled as not connected: those frameworks have screens and no engine adapters (verified 6 December 2026), so they are not presented as the feature.
+// exists today and what it waits on, so no surface opens to an empty area and nothing is offered as working that is not. ``member`` names an existing framework module that can be opened.
+// ``connected`` marks one that reads connected databases (each does only what its rows say); the others have screens and no engine adapter.
 
 export const STATUS_PAGES = Object.freeze([
   {
@@ -23,13 +23,13 @@ export const STATUS_PAGES = Object.freeze([
     ],
   },
   {
-    id: 'compare', label: 'Compare', summary: 'Files against a live database, or two databases, with the differences, renames confirmed by a person, and a change plan.', member: 'schema-compare',
-    waits: ['An engine adapter for the Schema Compare framework (none is registered)', 'Structure as files, for live-to-files and files-to-files'],
+    id: 'compare', label: 'Compare', summary: 'Files against a live database, or two databases, with the differences, renames confirmed by a person, and a change plan.', member: 'schema-compare', connected: true,
+    waits: ['Structure as files, for live-to-files and files-to-files', 'Deploy, to run a plan'],
     rows: [
-      ['DD-CMP-01', 'Compare live to live, live to files and files to files', 'partly', 'Back-end catalogue comparison exists for the six engines (reached through each engine\'s own dialogs). The Schema Compare framework has screens and no adapter; files do not exist yet.'],
-      ['DD-CMP-02', 'Comparison options: whitespace, comments, grants, identifier case, system objects, kinds', 'partly', 'The options exist in the framework and are tested; not connected to an engine.'],
+      ['DD-CMP-01', 'Compare live to live, live to files and files to files', 'partly', 'Schema Comparison compares two connected databases of the six engines (live to live). Files do not exist yet. Firebird grants, collations and character sets are not compared.'],
+      ['DD-CMP-02', 'Comparison options: whitespace, comments, grants, identifier case, system objects, kinds', 'partly', 'The options exist in Schema Comparison and are tested there; they have not been checked against each engine\'s captured facts.'],
       ['DD-CMP-03', 'Renames and moves proposed and confirmed by the person', 'not_built', 'The Mapping Review screen exists in the framework only.'],
-      ['DD-CMP-04', 'A change plan in dependency order with destructive steps separate', 'partly', 'Per-engine schema plan back ends exist for all six; reviewed operations run them.'],
+      ['DD-CMP-04', 'A change plan in dependency order with destructive steps separate', 'partly', 'Schema Comparison writes create and drop statements; a change to an existing object is left as a comment, the order is not worked out from dependencies, and nothing is applied. Per-engine schema plan back ends run reviewed operations.'],
       ['DD-CMP-05', 'Export a plan as a migration file or SQL', 'partly', 'Migration scripts (plain SQL, Flyway, Liquibase, Atlas) are generated for an alter plan of a data model; nothing writes them to a repository.'],
     ],
   },
@@ -76,20 +76,20 @@ export const STATUS_PAGES = Object.freeze([
     ],
   },
   {
-    id: 'capture', label: 'Change capture', summary: 'Capture changes from each engine with its own method and limits, a stated delivery guarantee and a saved position.', member: 'cdc',
-    waits: ['An adapter connecting the CDC framework to the existing capture back ends'],
+    id: 'capture', label: 'Change capture', summary: 'Capture changes from each engine with its own method and limits, a stated delivery guarantee and a saved position.', member: 'cdc', connected: true,
+    waits: ['A capture runner and sinks'],
     rows: [
-      ['DD-CDC', 'PostgreSQL logical decoding; MySQL and MariaDB binary log', 'partly', 'Back ends exist (postgresql_logical_stream.py, continuous_binlog_service.py); not connected to the CDC framework.'],
+      ['DD-CDC', 'PostgreSQL logical decoding; MySQL and MariaDB binary log', 'partly', 'CDC Designer reads whether the server keeps a change log, whether the account may read it and the current position. Provisioning and streaming are not built there.'],
       ['DD-CDC', 'SQLite session changesets', 'partly', 'Back-end modules exist; not connected.'],
       ['DD-CDC', 'Firebird (triggers or log) and DuckDB (polling)', 'not_built', 'No capture code was found; the limits table states each method.'],
       ['DD-D24', 'Sinks, and a schema change that stops the flow and asks (Add, Ignore, Stop)', 'not_built', ''],
     ],
   },
   {
-    id: 'replication', label: 'Replication', summary: 'Topology, lag, conflicts the engine reports, and a failover plan (a plan only, never executed by Robin).', member: 'replication',
-    waits: ['An adapter connecting the Replication framework to the existing back ends'],
+    id: 'replication', label: 'Replication', summary: 'Topology, lag, conflicts the engine reports, and a failover plan (a plan only, never executed by Robin).', member: 'replication', connected: true,
+    waits: ['Lag history, events and a failover plan'],
     rows: [
-      ['DD-REP', 'Topology, participants, links, lag history, events', 'partly', 'Back ends exist for PostgreSQL, MySQL and Firebird and are reached through each engine\'s tools menu; the framework has no adapter. A MariaDB replication back end was not found.'],
+      ['DD-REP', 'Topology, participants, links, lag history, events', 'partly', 'Replication Topology reads each connected PostgreSQL, MySQL, MariaDB and Firebird server: role, position, named peers and reported lag. Read only; no history. Tried live on standalone servers only.'],
       ['DD-REP', 'SQLite and DuckDB: not viable, with the reason', 'built', 'Stated in the limits table (an embedded file with no replication service).'],
       ['DD-D20', 'Conflicts the engine reports, read-only', 'not_built', ''],
       ['DD-REP', 'Failover as a plan only', 'not_built', ''],

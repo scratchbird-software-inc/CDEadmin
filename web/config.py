@@ -502,6 +502,13 @@ CDEADMIN_REPORT_MAX_LATENESS_SECONDS = 3600
 CDEADMIN_REPORT_WORKER_POLL_INTERVAL = 0.1
 CDEADMIN_REPORT_WORKER_MAX_POLLS = 600
 
+# Health Reporter's check engine (HR-D9). Nothing runs until an administrator turns command execution on and names the plugin folders
+# (absolute paths); a check command's program must be inside one of them. Checks run as the user running Robin.
+CDEADMIN_HEALTH_COMMANDS_ENABLED = False
+CDEADMIN_HEALTH_PLUGIN_FOLDERS = []
+CDEADMIN_HEALTH_WORKERS = 16
+CDEADMIN_HEALTH_RETENTION_DAYS = {'full': 14, 'hour': 90, 'day': 730}
+
 # Signed embedding of BI dashboards and questions (docs/en_US/analytics_embedding.rst).
 # Off by default: while False the unauthenticated /cdeadmin/embed/ routes are not
 # registered and no embed can be enabled. Needs the worker key ring above (embed

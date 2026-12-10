@@ -10,7 +10,7 @@
 // The Data Developer work area (docs/DATA_DEVELOPER.md section 4, docs/UI_PATTERNS.md UI-D1): Home is the first tab and is always there; Test data and Masked copy (the surfaces that work) are
 // tabs; a surface that is not built opens its status page (what it will do, what exists, what it waits on). The Streams board is the left drawer, the limits of the selected engine the right
 // drawer, and the icon bar and menus are registered here. The existing frameworks (Schema Compare, Pipelines, Change capture, Replication, Migration) are offered by name from their status
-// page, labelled as not connected to an engine yet.
+// page; those with no engine adapter are labelled as not connected.
 
 import {useEffect, useMemo, useRef} from 'react';
 import PropTypes from 'prop-types';
@@ -34,7 +34,7 @@ function StatusSurface({id}) {
   const page = statusPage(id);
   const members = useMemberTiles('data-developer');
   const member = page?.member ? members.find((m) => m.id === `member-${page.member}`) : null;
-  const actions = member ? <Button aria-label={`${gettext('Open')} ${member.label}`} onClick={() => member.onClick()}>{`${gettext('Open the')} ${member.label} ${gettext('framework (not connected to an engine yet)')}`}</Button> : null;
+  const actions = member ? <Button aria-label={`${gettext('Open')} ${member.label}`} onClick={() => member.onClick()}>{page.connected ? `${gettext('Open')} ${member.label}` : `${gettext('Open the')} ${member.label} ${gettext('framework (not connected to an engine yet)')}`}</Button> : null;
   return <StatusPage surface={page} testId={`status-${id}`} onHome={() => developerSelection.home()} actions={actions} />;
 }
 StatusSurface.propTypes = {id: PropTypes.string};

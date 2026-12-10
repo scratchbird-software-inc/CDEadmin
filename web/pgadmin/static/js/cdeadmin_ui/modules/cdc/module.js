@@ -6,6 +6,7 @@ import React from 'react';
 import PropTypes from 'prop-types';
 import {Box} from '@mui/material';
 import {ProjectAssetClient} from '../../projects/ProjectAssetClient';
+import HostResources from '../data_developer/frameworks/HostResources';
 import {PLATFORM_SERVICE_IDS} from '../../platform/PlatformServices';
 import {PROJECT_ASSET_SERVICE_ID} from '../../integrations/ddn/module';
 import {
@@ -125,13 +126,17 @@ function surfaceRuntime(registry, descriptor, context) {
     const executeCommand = (id, args, commandContext={}) => context.commands.execute(
       id, {...args, sessionId}, {...context, ...commandContext, service, cdc: service, sessionId}
     );
-    return React.createElement(CDCWorkspace, {service, sessionId, surface, executeCommand,
-      resources: context.cdcResources ?? [], currentUser: context.currentUser ?? {},
+    const workspace = (resources) => React.createElement(CDCWorkspace, {service, sessionId, surface, executeCommand,
+      resources, currentUser: context.currentUser ?? {},
       credentialReferences: context.cdcCredentialReferences ?? [],
       onStateChange: (session) => context.setSurfaceState?.({cdcSession: session,
         cdcInspector: cdcInspector(session), dirty: session.dirty,
         persistence: session.dirty ? 'dirty' : 'clean', problems: session.problems,
         activeTaskId: session.activeTaskId})});
+    // The connected databases are the capture sources to choose from.
+    const host = context.hostFrameworks;
+    if(!host || context.cdcResources) return workspace(context.cdcResources ?? []);
+    return React.createElement(HostResources, {load: (connections) => host.cdc(service, connections)}, workspace);
   });
 }
 

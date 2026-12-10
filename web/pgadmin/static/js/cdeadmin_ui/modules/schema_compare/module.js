@@ -6,6 +6,7 @@ import React from 'react';
 import PropTypes from 'prop-types';
 import {Box} from '@mui/material';
 import {ProjectAssetClient} from '../../projects/ProjectAssetClient';
+import HostResources from '../data_developer/frameworks/HostResources';
 import {PLATFORM_SERVICE_IDS} from '../../platform/PlatformServices';
 import {
   SCHEMA_COMPARE_ASSET_TYPE, SCHEMA_COMPARE_MODULE_ID, validateReference,
@@ -176,9 +177,9 @@ function runtimeForSurface(registry, descriptor, context) {
       id, {...args, sessionId}, {...context, ...commandContext,
         service, schemaCompare: service, sessionId}
     );
-    return React.createElement(SchemaCompareWorkspace, {
-      service, sessionId, surface, executeCommand,
-      resources: context.schemaCompareResources ?? [],
+    const host = context.hostFrameworks;
+    const workspace = (resources) => React.createElement(SchemaCompareWorkspace, {
+      service, sessionId, surface, executeCommand, resources,
       assets: context.schemaCompareAssets ?? [], onExport: context.onExport,
       onStateChange: (session) => context.setSurfaceState?.({
         schemaCompareSession: session, schemaCompareInspector: schemaCompareInspector(session),
@@ -186,6 +187,8 @@ function runtimeForSurface(registry, descriptor, context) {
         validation: session.validation?.errors ?? [], activeTaskId: session.activeTaskId,
       }),
     });
+    if(!host || context.schemaCompareResources) return workspace(context.schemaCompareResources ?? []);
+    return <HostResources load={(connections) => host.schemaCompare(service, connections)}>{workspace}</HostResources>;
   });
 }
 

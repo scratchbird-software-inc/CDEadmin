@@ -42,13 +42,13 @@ describe('the limits table', () => {
     const get = (feature, engine) => FEATURES.find((f) => f.id === feature).cells[engine];
     expect(get('replication', 'sqlite').state).toBe('not_viable');
     expect(get('replication', 'duckdb').reason).toMatch(/embedded file/);
-    expect(get('replication', 'mariadb').state).toBe('unknown');                              // no MariaDB back end was found
+    expect(get('replication', 'firebird').state).toBe('limited');                             // peers and lag are not visible to a client
     expect(get('structure_files', 'postgresql').state).toBe('unknown');                       // not built: never "supported"
     expect(get('migration_record', 'firebird').state).toBe('unknown');
     expect(get('snapshot', 'postgresql').reason).toMatch(/data snapshot is not offered/);
     expect(get('snapshot', 'sqlite').reason).toMatch(/copy of the database file/);
     expect(get('cdc', 'duckdb')).toMatchObject({state: 'limited'});
-    expect(get('compare_plan', 'mysql').reason).toMatch(/not connected to this module yet/);
+    expect(get('compare_plan', 'mysql').reason).toMatch(/Nothing is applied/);
   });
   it('reads an engine, and says an unknown engine is unknown instead of guessing', () => {
     expect(engineOf({engine: 'PostgreSQL 18'})).toBe('postgresql');

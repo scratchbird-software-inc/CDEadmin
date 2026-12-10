@@ -20,7 +20,7 @@ import {developerSelection} from './developerSelection';
 import {STATUS_PAGES} from './statusPages';
 import {ENGINE_WORDS, engineOf} from './limits';
 
-const FRAMEWORKS = new Set(['member-schema-compare', 'member-etl', 'member-cdc', 'member-replication', 'member-migration']);
+const FRAMEWORKS = new Set(['member-etl', 'member-migration']);                       // screens with no engine adapter
 const SURFACE_OF = {masked_copy: ['copy'], test_data: ['testdata'], import: ['status', 'move'], export: ['status', 'move'], transfer: ['status', 'move'], pipeline: ['status', 'pipelines'],
   capture: ['status', 'capture'], deploy: ['status', 'deploy'], replication: ['status', 'replication']};
 const open = (item) => {
