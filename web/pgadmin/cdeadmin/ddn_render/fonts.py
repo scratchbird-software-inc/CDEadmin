@@ -24,6 +24,7 @@ from __future__ import annotations
 import hashlib
 import io
 import json
+import math
 import threading
 from pathlib import Path
 from typing import Any
@@ -34,6 +35,9 @@ DEFAULT_KEY = 'sans'
 # HarfBuzz returns whole numbers of its scale unit. At the default scale (one font unit) each varied advance is rounded, and a long string drifts from the
 # browser's width by up to 0.02 pixel or more; shaping at 64 units per font unit keeps the fraction.
 SUBUNITS = 64
+# The reference browser lays text out at its size cut to 1/100 pixel (the browser's font-size precision) and then to 1/64 pixel (FreeType's size unit), while the
+# optical-size axis takes the size as given. This shows only at fractional sizes (a word cloud's words); DDN's rule states the exact size, so the difference is
+# reported as a finding.
 
 
 class FontError(Exception):
@@ -79,7 +83,7 @@ class _Face:
             buffer.guess_segment_properties()
             self._hb.shape(self._font, buffer, {})
             advance = sum(position.x_advance for position in (buffer.glyph_positions or ()))
-        return advance * float(size) / (self.units_per_em * SUBUNITS)
+        return advance * _drawn_size(size) / (self.units_per_em * SUBUNITS)
 
 
 _lock = threading.Lock()
@@ -116,6 +120,11 @@ def face(font_key: str = DEFAULT_KEY, italic: bool = False) -> _Face:
     loaded = _Face(FONT_ROOT / entry['path'], entry['sha256'])
     with _lock:
         return _faces.setdefault(key, loaded)
+
+
+def _drawn_size(size: float) -> float:
+    """The size the reference browser lays a run out at."""
+    return math.floor(math.floor(float(size) * 100) / 100 * 64) / 64
 
 
 def text_width(text: str, font_key: str = DEFAULT_KEY, size: float = 16, weight: float = 400, italic: bool = False) -> float:
