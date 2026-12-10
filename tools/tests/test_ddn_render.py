@@ -314,3 +314,75 @@ class TableTests(CardTests):
         self.assertEqual(laid['body'], 40.0)
         square = table.paint(spec, laid, 61)[0]
         self.assertEqual(square['bounds'], {'x': 12, 'y': 69, 'width': 24, 'height': 24})
+
+
+# ---------------------------------------------------------------------------------------------------------------------------------------------------------
+# Connector geometry and attachment: the worked examples of rendering-route-geometry.md section 7 and rendering-attachment.md section 4.
+
+from pgadmin.cdeadmin.ddn_render import attachment, routing  # noqa: E402
+
+
+class RouteGeometryTests(unittest.TestCase):
+    A = (0, 0, 100, 50)
+    B = (300, 0, 100, 50)
+
+    def test_orthogonal(self):
+        self.assertEqual(routing.orthogonal((0, 0), (100, 60), []), [(0, 0), (100, 0), (100, 60)])
+        self.assertEqual(routing.orthogonal((0, 0), (100, 0), [(40, -10, 20, 20)]), [(0, 0), (0, -28), (100, -28), (100, 0)])
+
+    def test_rounded_and_clean(self):
+        self.assertEqual(routing.rounded([(0, 0), (100, 0), (100, 100)], 10), 'M0,0L90,0Q100,0 100,10L100,100')
+        self.assertEqual(routing.rounded([(0, 0), (100, 0), (100, 8)], 10), 'M0,0L96,0Q100,0 100,4L100,8')
+        self.assertEqual(routing.clean([(0, 0), (0, 0), (50, 0), (100, 0), (100, 50), (100, 50)]), [(0, 0), (100, 0), (100, 50)])
+        self.assertEqual(routing.rounded([(0, 0)], 10), '')
+
+    def test_route_meets_a_box(self):
+        self.assertTrue(routing.route_intersects([(0, 0), (100, 0)], (40, -10, 20, 20)))
+        self.assertFalse(routing.route_intersects([(0, 30), (100, 30)], (40, -10, 20, 20)))
+
+    def test_crossings(self):
+        line, prior = [(0, 0), (100, 0)], [[(50, -20), (50, 20)]]
+        self.assertEqual(routing.crossing(line, prior, 'gap'), 'M0,0L44,0M56,0L100,0')
+        self.assertEqual(routing.crossing(line, prior, 'bridge'), 'M0,0L44,0Q50,9 56,0L100,0')
+        self.assertEqual(routing.crossing(line, prior, 'square_bridge'), 'M0,0L44,0L44,9L56,9L56,0L100,0')
+        self.assertEqual(routing.crossing(line, [[(5, -20), (5, 20)]], 'gap'), 'M0,0L100,0')        # too near an end to count
+
+    def test_port_routes(self):
+        east, west = (1, 0), (-1, 0)
+        self.assertEqual(routing.port_route((100, 25), (300, 25), east, west, self.A, self.B), [(100, 25), (300, 25)])
+        self.assertEqual(routing.port_route((100, 25), (300, 175), east, west, self.A, (300, 150, 100, 50)), [(100, 25), (272, 25), (272, 175), (300, 175)])
+        self.assertEqual(routing.port_route((100, 25), (300, 25), east, west, self.A, self.B, [(150, -10, 60, 70)]),
+                         [(100, 25), (128, 25), (128, -34), (272, -34), (272, 25), (300, 25)])
+        south, north = (0, 1), (0, -1)
+        self.assertEqual(routing.port_route((200, 50), (50, 150), south, north, (150, 0, 100, 50), (0, 150, 100, 50)), [(200, 50), (200, 78), (50, 78), (50, 150)])
+        self.assertEqual(routing.port_route((200, 50), (350, 150), south, north, (150, 0, 100, 50), (300, 150, 100, 50)), [(200, 50), (200, 78), (350, 78), (350, 150)])
+        self.assertEqual(routing.port_route((100, 25), (300, 25), east, west, self.A, self.B, parallel=1, prior=[[(100, 25), (300, 25)]]),
+                         [(100, 25), (128, 25), (128, 73), (272, 73), (272, 25), (300, 25)])
+
+
+class AttachmentTests(unittest.TestCase):
+    A = (0, 0, 100, 50)
+    DIAMOND = [[(50, 0), (100, 25), (50, 50), (0, 25)]]
+
+    def point(self, other=(0, 0, 1, 1), **kw):
+        return tuple(round(v, 2) for v in attachment.end_point(self.A, other, **kw)[0])
+
+    def test_automatic_sides(self):
+        self.assertEqual(self.point((300, 0, 100, 50)), (100, 25))
+        self.assertEqual(self.point((0, 200, 100, 50)), (50, 50))
+        self.assertEqual(self.point((-300, 20, 100, 50)), (0, 25))
+
+    def test_authored_sides_and_fractions(self):
+        self.assertEqual(self.point(side='north', fraction=0.25), (25, 0))
+        self.assertEqual(self.point(side='east', fraction=1.4), (100, 50))          # held to 1
+
+    def test_ellipse_stays_on_the_curve(self):
+        self.assertEqual(self.point(side='east', fraction=0.75, ellipse=True, shaped=True), (93.30, 37.5))
+        self.assertEqual(self.point((300, 100, 100, 50), ellipse=True, shaped=True), (93.30, 37.5))
+
+    def test_a_diamond_follows_its_outline(self):
+        self.assertEqual(self.point((300, 0, 100, 50), shaped=True, outlines=self.DIAMOND, side='east', fraction=0.75), (75, 37.5))
+        self.assertEqual(self.point((300, 0, 100, 50), shaped=True, outlines=self.DIAMOND, side='east', fraction=0.5), (100, 25))
+        self.assertEqual(self.point((300, 0, 100, 50), shaped=True, outlines=self.DIAMOND), (100, 25))
+        self.assertEqual(self.point((300, 0, 100, 50), shaped=True, outlines=self.DIAMOND, side='north', fraction=0.25), (25, 12.5))
+        self.assertEqual(self.point((300, 0, 100, 50), shaped=True, outlines=[]), (100, 25))        # no outline: the box side
