@@ -567,3 +567,27 @@ class ConformanceFamilies(unittest.TestCase):
         settings = scene_module._layout_settings({}, 'org.tree@1')
         self.assertEqual((settings.algorithm, settings.direction), ('tree', 'down'))
         self.assertEqual(scene_module._layout_settings({}, 'ddn@1').algorithm, 'grid')
+
+
+class ProfileRoleDrawing(unittest.TestCase):
+    """Roles drawn as silhouettes (inferred from cases 034-044) and the graph-profile cards of the tree views."""
+
+    def _primitives(self, number):
+        built = scene_module.build_scene(next((CONFORMANCE / 'ddn').glob(number + '-*')).read_text(encoding='utf-8'))
+        return [i for i in built['items'] if i['target'] == 'conf::n1'][0]['primitives'], built['diagnostics']
+
+    def test_decision_is_a_diamond_with_a_cut_title(self):
+        prims, diagnostics = self._primitives('036')
+        self.assertTrue(prims[0]['d'].startswith('M75,0L150,45'))
+        self.assertEqual(prims[2]['runs'][0]['text'], 'Nam…')
+        self.assertIn('profile-role-drawing-inferred', {d['code'] for d in diagnostics})
+
+    def test_state_keeps_its_whole_title(self):
+        prims, _ = self._primitives('035')
+        self.assertEqual(prims[2]['runs'][0]['text'], 'Name')
+
+    def test_tree_cases_with_core_and_round_roles_match_the_reference(self):
+        for number in ('149', '150', '154'):
+            reference = json.loads(next((CONFORMANCE / 'scenes').glob(number + '-*')).read_text(encoding='utf-8'))['items']
+            built = scene_module.build_scene(next((CONFORMANCE / 'ddn').glob(number + '-*')).read_text(encoding='utf-8'))['items']
+            self.assertEqual([i['target'] for i in reference], [i['target'] for i in built], number)

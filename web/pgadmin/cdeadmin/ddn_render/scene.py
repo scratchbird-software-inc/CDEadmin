@@ -23,10 +23,11 @@ layouts).
 from __future__ import annotations
 
 from pathlib import Path
+import dataclasses
 from typing import Any, Mapping, Sequence
 
 from .layout import LayoutLink, LayoutNode, Settings, graph_layout
-from . import card as card_module, chen, edges, eventmodel, fishbone, frame, glyph, groups, painter, parse, railroad, roles, sequence, shapes, symbol, timing
+from . import profileshape, card as card_module, chen, edges, eventmodel, fishbone, frame, glyph, groups, painter, parse, railroad, roles, sequence, shapes, symbol, timing
 from . import relations as relations_module
 from .card import CardSpec, card_item, layout
 from .table import Column, TableSpec
@@ -169,6 +170,89 @@ def _symbol(record: parse.Record, appearance: Mapping[str, Any], spec: CardSpec,
         return {'target': record.id, 'layer': 'content', 'bounds': {'x': x, 'y': y, 'width': width, 'height': height}, 'transform': [1, 0, 0, 1, x, y], 'primitives': prims}
     return symbol.box_item(record.id, shape if symbol.is_shape(shape) else 'rectangle', title, x, y, width, height, fill=fill, stroke=stroke, stroke_width=stroke_width,
                            size=spec.size or 16.0, min_font=_num(_path(appearance, 'text', 'min_font'), 8.0) or 8.0, font=spec.font, label=label, gap=gap if gap is not None else 6.0)
+
+
+def _core_card_item(target: str, role: str, spec: CardSpec, x: float, y: float, w: float = 248.0, h: float = 72.0) -> dict[str, Any]:
+    """A core role in a graph profile: the core card (shape chapter, section 5) in the standard card box, with the status dot at the corner."""
+    row = roles.element_role(role, None)
+    code = {'application': 'APP', 'service': 'SRV', 'object': 'OBJ', 'record': 'REC', 'entity': 'ENT', 'table': 'TBL', 'term': 'TERM'}.get(role) or (str(row['name']).upper() if row else spec.code)
+    prims = glyph.core_card(dataclasses.replace(spec, code=code), 0.0, 0.0, w, h)
+    prims.append({'kind': 'ellipse', 'bounds': {'x': w - 10, 'y': -4.0, 'width': 8.0, 'height': 8.0},
+                  'paint': {'fill': card_module.STATUS_FILL.get(spec.status, card_module.STATUS_OTHER), 'stroke': '#fff', 'stroke-width': 1, 'ddn-design-status': spec.status}})
+    return {'target': target, 'layer': 'content', 'bounds': {'x': x, 'y': y, 'width': w, 'height': h}, 'transform': [1, 0, 0, 1, x, y], 'primitives': prims}
+
+
+def _graph_kind(role: str, view: Any) -> str | None:
+    """How a graph profile draws a role: ``core`` (a role without a dot), ``activity`` (the table says rounded box) or ``None`` (the usual card)."""
+    if str(view.props.get('profile') or view.role) not in TREE_PROFILES:
+        return None
+    if '.' not in role:
+        return 'core'
+    row = roles.element_role(role, None)
+    if role == 'tree.gate':
+        return 'gate'
+    if row is None:
+        return None
+    if row['shape'] == 'activity' or row.get('silhouette') == 'round':
+        return 'activity'
+    return 'circle' if row.get('silhouette') == 'circle' else None
+
+
+CIRCLE_SIZES = {'tree.event': 140.0, 'family.union': 110.0}
+
+
+def _activity_item(target: str, spec: CardSpec, x: float, y: float, w: float = 248.0, h: float = 72.0) -> dict[str, Any]:
+    r = 12.0
+    f = card_module._fmt
+    d = 'M%s,0H%sQ%s,0 %s,%sV%sQ%s,%s %s,%sH%sQ0,%s 0,%sV%sQ0,0 %s,0Z' % (f(r), f(w - r), f(w), f(w), f(r), f(h - r), f(w), f(h), f(w - r), f(h), f(r), f(h), f(h - r), f(r), f(r))
+    prims = [{'kind': 'path', 'd': d, 'paint': {'fill': spec.fill, 'stroke': spec.border or spec.symbol, 'stroke-width': 1.5}},
+             {'kind': 'text', 'runs': [{'text': spec.title, 'x': w / 2, 'y': h / 2 + 5, 'fontKey': 'sans', 'style': {'font-size': 15, 'fill': '#1f2933', 'text-anchor': 'middle', 'font-weight': 600}}]},
+             {'kind': 'ellipse', 'bounds': {'x': w - 10, 'y': -4.0, 'width': 8.0, 'height': 8.0},
+              'paint': {'fill': card_module.STATUS_FILL.get(spec.status, card_module.STATUS_OTHER), 'stroke': '#fff', 'stroke-width': 1, 'ddn-design-status': spec.status}}]
+    return {'target': target, 'layer': 'content', 'bounds': {'x': x, 'y': y, 'width': w, 'height': h}, 'transform': [1, 0, 0, 1, x, y], 'primitives': prims}
+
+
+def _circle_item(target: str, spec: CardSpec, x: float, y: float, size: float) -> dict[str, Any]:
+    lines = glyph._wrap(spec.title, size - 20, 15)
+    prims: list[dict[str, Any]] = [{'kind': 'ellipse', 'bounds': {'x': 0.0, 'y': 0.0, 'width': size, 'height': size}, 'paint': {'fill': spec.fill, 'stroke': spec.border or spec.symbol, 'stroke-width': 1.5}}]
+    runs = [{'text': t, 'x': size / 2, 'y': size / 2 + 5 + (i - (len(lines) - 1) / 2) * 18, 'fontKey': 'sans',
+             'style': {'font-size': 15, 'fill': '#1f2933', 'text-anchor': 'middle', 'font-weight': 600}} for i, t in enumerate(lines)]
+    prims += [{'kind': 'text', 'runs': [r]} for r in runs[:1]] if len(runs) == 1 else [{'kind': 'text', 'runs': runs}]
+    prims.append({'kind': 'ellipse', 'bounds': {'x': size - 10, 'y': -4.0, 'width': 8.0, 'height': 8.0},
+                  'paint': {'fill': card_module.STATUS_FILL.get(spec.status, card_module.STATUS_OTHER), 'stroke': '#fff', 'stroke-width': 1, 'ddn-design-status': spec.status}})
+    return {'target': target, 'layer': 'content', 'bounds': {'x': x, 'y': y, 'width': size, 'height': size}, 'transform': [1, 0, 0, 1, x, y], 'primitives': prims}
+
+
+def _gate_item(record: parse.Record, spec: CardSpec, x: float, y: float, w: float = 248.0, h: float = 72.0) -> dict[str, Any]:
+    """A fault tree gate: an AND dome or an OR shield by ``x_gate.type``, its type in the middle and the title under it."""
+    f = card_module._fmt
+    block = _path(record.props, 'metadata', 'x_gate')
+    kind = str(block.get('type') if isinstance(block, Mapping) and block.get('type') else 'and')
+    if kind == 'and':
+        d = 'M0,%sV%sC0,%s %s,%s %s,%sV%sZ' % (f(h), f(h * .45), f(-h * .15), f(w), f(-h * .15), f(w), f(h * .45), f(h))
+    else:
+        d = 'M0,%sQ%s,%s %s,%sQ%s,%s %s,0Q0,%s 0,%sZ' % (f(h), f(w / 2), f(h * .65), f(w), f(h), f(w), f(h * .25), f(w / 2), f(h * .25), f(h))
+    stroke = spec.border or spec.symbol
+    label = lambda text, ty, size: {'kind': 'text', 'runs': [{'text': text, 'x': w / 2, 'y': ty, 'fontKey': 'sans', 'style': {'font-size': size, 'fill': '#1f2933', 'text-anchor': 'middle'}}]}
+    prims = [{'kind': 'path', 'd': d, 'paint': {'fill': spec.fill, 'stroke': stroke, 'stroke-width': 1.5}}, label(kind.upper(), h / 2 + 6, 12), label(spec.title, h + 18, 13),
+             {'kind': 'ellipse', 'bounds': {'x': w - 10, 'y': -4.0, 'width': 8.0, 'height': 8.0},
+              'paint': {'fill': card_module.STATUS_FILL.get(spec.status, card_module.STATUS_OTHER), 'stroke': '#fff', 'stroke-width': 1, 'ddn-design-status': spec.status}}]
+    return {'target': record.id, 'layer': 'content', 'bounds': {'x': x, 'y': y, 'width': w, 'height': h}, 'transform': [1, 0, 0, 1, x, y], 'primitives': prims}
+
+
+SQUARE_CARDS = ('uml.class', 'petri.place', 'petri.transition')
+
+
+def _square_outline(item: dict[str, Any], role: str) -> dict[str, Any]:
+    """A card whose role silhouette is a rectangle keeps its card contents with square corners (class: a rectangle primitive; the others a zero-radius path)."""
+    b = item['bounds']
+    first = item['primitives'][0]
+    if role == 'uml.class':
+        item['primitives'][0] = {'kind': 'rect', 'bounds': {'x': 0.0, 'y': 0.0, 'width': b['width'], 'height': b['height']}, 'paint': first['paint']}
+        item['primitives'].insert(1, profileshape._empty(b['width'] / 2, b['height'] / 2 + 5))
+    else:
+        item['primitives'][0] = {**first, 'd': card_module._outline(0, 0, b['width'], b['height'], 0.0)}
+    return item
 
 
 TREE_PROFILES = ('org.tree@1', 'wbs.tree@1', 'family.tree@1', 'fault.tree@1', 'event.tree@1')
@@ -322,7 +406,9 @@ def build_scene(text: str, view_id: str | None = None, *, reference_root: Path |
             free.append(record)
     if free:
         settings = _layout_settings(view.props, str(view.props.get('profile') or view.role))
-        sizes = {r.id: layout(specs[r.id]) for r in chosen}
+        graph_profile = str(view.props.get('profile') or view.role) in TREE_PROFILES
+        sizes = {r.id: ({'width': CIRCLE_SIZES.get(r.role, 110.0), 'height': CIRCLE_SIZES.get(r.role, 110.0)} if graph_profile and _graph_kind(r.role, view) == 'circle'
+                  else {'width': 248.0, 'height': 72.0} if graph_profile and _graph_kind(r.role, view) else layout(specs[r.id])) for r in chosen}
         lnodes = [LayoutNode(r.id, (placed[r.id][0], placed[r.id][1], sizes[r.id]['width'], sizes[r.id]['height']) if r.id in placed
                              else (0.0, 0.0, sizes[r.id]['width'], sizes[r.id]['height']), pinned=r.id in placed,
                              group=_group_of(r, appearance.get(r.id, {}), settings.group_by)) for r in chosen]
@@ -338,12 +424,29 @@ def build_scene(text: str, view_id: str | None = None, *, reference_root: Path |
             diagnostics.append({'code': 'shape-drawn-as-card', 'target': record.id, 'role': record.role, 'shape': row['shape']})
         x, y = placed[record.id]
         sym = _symbol(record, appearance.get(record.id, {}), spec, x, y, diagnostics, reference_root)
-        item = sym if sym is not None else card_item(spec, x, y)
+        if sym is None and record.role in profileshape.ROLES:
+            given = {k: _num(_path(src, 'size', k)) for k in ('width', 'height') for src in (appearance.get(record.id, {}), record.props) if _num(_path(src, 'size', k)) is not None}
+            item = profileshape.draw(spec, record.role, x, y, float(given.get('width', profileshape.WIDTH)), float(given.get('height', profileshape.HEIGHT)))
+            item['target'] = record.id
+            diagnostics.append({'code': 'profile-role-drawing-inferred', 'target': record.id, 'role': record.role})
+        elif sym is None and _graph_kind(record.role, view) == 'core':
+            item = _core_card_item(record.id, record.role, spec, x, y)
+        elif sym is None and _graph_kind(record.role, view) == 'activity':
+            item = _activity_item(record.id, spec, x, y)
+        elif sym is None and _graph_kind(record.role, view) == 'gate':
+            item = _gate_item(record, spec, x, y)
+        elif sym is None and _graph_kind(record.role, view) == 'circle':
+            item = _circle_item(record.id, spec, x, y, CIRCLE_SIZES.get(record.role, 110.0))
+        else:
+            item = sym if sym is not None else card_item(spec, x, y)
+            if sym is None and record.role in SQUARE_CARDS:
+                item = _square_outline(item, record.role)
+                diagnostics.append({'code': 'profile-role-drawing-inferred', 'target': record.id, 'role': record.role})
         items.append(item)
         shape_name = _symbol_shape(record, appearance.get(record.id, {}))
         b = item['bounds']
         nodes.append(edges.Node(record.id, record.role, (b['x'] - MARGIN, b['y'] - MARGIN, b['width'], b['height']),
-                                plain=shape_name in (None, 'rectangle', 'rounded'), ellipse=shape_name in ('ellipse', 'circle')))
+                                plain=shape_name in (None, 'rectangle', 'rounded') and _graph_kind(record.role, view) != 'circle', ellipse=shape_name in ('ellipse', 'circle') or _graph_kind(record.role, view) == 'circle'))
     if relation_records:
         rels = [edges.Relation(r.id, r.role, r.endpoints[0], r.endpoints[1], r.props, appearance.get(r.id, {})) for r in relation_records if len(r.endpoints) >= 2]
         page = _path(view.props, 'background', 'color')
