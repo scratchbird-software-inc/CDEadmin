@@ -27,7 +27,7 @@ import dataclasses
 from typing import Any, Mapping, Sequence
 
 from .layout import LayoutLink, LayoutNode, Settings, graph_layout
-from . import profileshape, card as card_module, chen, edges, eventmodel, fishbone, frame, glyph, groups, painter, parse, railroad, roles, sequence, shapes, symbol, timing
+from . import mindmap, profileshape, rack, card as card_module, chen, edges, eventmodel, fishbone, frame, glyph, groups, painter, parse, railroad, roles, sequence, shapes, symbol, timing
 from . import relations as relations_module
 from .card import CardSpec, card_item, layout
 from .table import Column, TableSpec
@@ -158,11 +158,13 @@ def _symbol(record: parse.Record, appearance: Mapping[str, Any], spec: CardSpec,
         if isinstance(shape, str) and symbol.is_shape(shape):
             diagnostics.append({'code': 'symbol-like-and-shape', 'target': record.id})
         try:
-            prims = shapes.draw(like, width, height, fill=fill, stroke=stroke, root=reference_root)
+            prims = shapes.draw(like, width, height, fill=pick('fill') if isinstance(pick('fill'), str) else None, stroke=stroke, root=reference_root)
         except shapes.ShapeUnsupported:
             diagnostics.append({'code': 'symbol-like-unknown', 'target': record.id, 'like': like})
             return symbol.box_item(record.id, 'rectangle', title, x, y, width, height, fill=fill, stroke=stroke, stroke_width=stroke_width, label=label, gap=gap or 6.0)
         diagnostics.append({'code': 'symbol-like-label-unspecified', 'target': record.id, 'like': like})
+        if title and not any(r.get('kind') == 'text' for r in prims):
+            prims.append({'kind': 'text', 'runs': [{'text': title, 'x': width / 2, 'y': height + 18, 'fontKey': 'sans', 'style': {'font-size': 13, 'fill': stroke, 'text-anchor': 'middle'}}]})
         for prim in prims:
             for run in prim.get('runs', []):
                 if run['text'] == '' and title:
@@ -265,14 +267,18 @@ def _layout_settings(props: Mapping[str, Any], profile: str = '') -> Settings:
         return default if v is None else float(v)
     hubs = [i.get('id') if isinstance(i, Mapping) else i for i in (_path(block, 'hubs', 'items') or [])]
     tree = (profile or str(props.get('profile') or '')) in TREE_PROFILES
-    algorithm = str(block.get('algorithm') or ('tree' if tree else 'grid'))
+    profile = profile or str(props.get('profile') or '')
+    mind = profile in mindmap.PROFILES
+    algorithm = str(block.get('algorithm') or ('tree' if tree else 'mindmap' if mind else 'grid'))
+    if mind and algorithm == 'auto':
+        algorithm = 'mindmap'
     if tree and algorithm == 'auto':
         algorithm = 'tree'
     direction = block.get('direction') if isinstance(block.get('direction'), str) else ('down' if tree else None)
-    return Settings(algorithm=algorithm, gap=num('gap', 64.0), row_gap=num('row_gap', 64.0), columns=int(num('columns', 3)),
+    return Settings(algorithm=algorithm, gap=num('gap', 64.0), row_gap=num('row_gap', 64.0), columns=int(num('columns', 1 if profile in rack.PROFILES else 3)),
                     direction=direction, root=block.get('root') if isinstance(block.get('root'), str) else None,
                     hubs=[h for h in hubs if isinstance(h, str)], compound=bool(block.get('compound')), group_gap=num('group_gap', 100.0),
-                    group_by=block.get('group_by') if isinstance(block.get('group_by'), str) else None)
+                    group_by=block.get('group_by') if isinstance(block.get('group_by'), str) else None, mindmap_profile=mind and algorithm == 'mindmap')
 
 
 def _group_of(record: Any, appearance: Mapping[str, Any], group_by: str | None = None) -> str | None:
@@ -394,7 +400,9 @@ def build_scene(text: str, view_id: str | None = None, *, reference_root: Path |
         return {'bounds': bounds, 'items': framed, 'diagnostics': diagnostics, 'view': view.id, 'title': view.props.get('title', ''), **({'paper': paper} if isinstance(paper, str) else {})}
     if str(view.props.get('profile') or view.role) in sequence.PROFILES + timing.PROFILES:
         return _sequence_scene(document, view, chosen, relation_records, appearance, diagnostics, reference_root, selected)
+    rack_mode = str(view.props.get('profile') or view.role) in rack.PROFILES
     nodes: list[edges.Node] = []
+    pinned_devices: dict[str, tuple[float, float, float, float]] = {}
     specs = {record.id: _card_spec(record, appearance.get(record.id, {}), view.props, reference_root) for record in chosen}
     placed: dict[str, tuple[float, float]] = {}
     free: list[Any] = []
@@ -409,20 +417,69 @@ def build_scene(text: str, view_id: str | None = None, *, reference_root: Path |
         graph_profile = str(view.props.get('profile') or view.role) in TREE_PROFILES
         sizes = {r.id: ({'width': CIRCLE_SIZES.get(r.role, 110.0), 'height': CIRCLE_SIZES.get(r.role, 110.0)} if graph_profile and _graph_kind(r.role, view) == 'circle'
                   else {'width': 248.0, 'height': 72.0} if graph_profile and _graph_kind(r.role, view) else layout(specs[r.id])) for r in chosen}
+        for r in chosen:
+            if rack_mode and r.role == 'network.rack':
+                sizes[r.id] = {'width': rack.RACK_WIDTH, 'height': rack.RACK_HEIGHT}
         lnodes = [LayoutNode(r.id, (placed[r.id][0], placed[r.id][1], sizes[r.id]['width'], sizes[r.id]['height']) if r.id in placed
                              else (0.0, 0.0, sizes[r.id]['width'], sizes[r.id]['height']), pinned=r.id in placed,
                              group=_group_of(r, appearance.get(r.id, {}), settings.group_by)) for r in chosen]
-        links = [LayoutLink(rel.endpoints[0], rel.endpoints[1], _side(rel)) for rel in relation_records if len(rel.endpoints) >= 2]
+        mind = str(view.props.get('profile') or view.role) in mindmap.PROFILES
+        topic_ids = {r.id for r in chosen if r.role in mindmap.TOPIC_ROLES or r.role in ('', 'element')}
+
+        def authored(rel: Any) -> str | None:
+            value = _path(appearance.get(rel.id, {}), 'route', 'source_side')
+            return {'west': 'left', 'east': 'right'}.get(str(value)) or _side(rel)
+        links = [LayoutLink(rel.endpoints[0], rel.endpoints[1], authored(rel)) for rel in relation_records
+                 if len(rel.endpoints) >= 2 and (not mind or (rel.endpoints[0] in topic_ids and rel.endpoints[1] in topic_ids))]
         result = graph_layout(lnodes, links, settings)
+        widest = max((sizes[r.id]['width'] for r in chosen), default=0.0)
         for r in free:
-            placed[r.id] = (result[r.id][0], result[r.id][1])
+            placed[r.id] = (result[r.id][0] + ((widest - sizes[r.id]['width']) / 2 if rack_mode else 0.0), result[r.id][1])
         diagnostics.append({'code': 'layout-computed', 'algorithm': settings.algorithm})
+    if rack_mode:
+        by_id = {r.id: r for r in chosen}
+        for r in chosen:
+            unit = rack.unit_of(r.props)
+            if unit is None or r.role in ('network.rack', 'network.bus'):
+                continue
+            home = None
+            for g in (_path(view.props, 'regions', 'items') or []):
+                if isinstance(g, Mapping) and isinstance(g.get('scope'), Mapping) and by_id.get(g['scope'].get('id')) is not None and by_id[g['scope']['id']].role == 'network.rack':
+                    mem = g.get('members')
+                    if r.id in [i.get('id') if isinstance(i, Mapping) else i for i in ((mem.get('items') if isinstance(mem, Mapping) else None) or [])]:
+                        home = by_id[g['scope']['id']]
+                        break
+            if home is None:
+                for c in chosen:
+                    mem = c.props.get('members')
+                    if c.role == 'network.rack' and r.id in [i.get('id') if isinstance(i, Mapping) else i for i in ((mem.get('items') if isinstance(mem, Mapping) else None) or [])]:
+                        home = c
+                        break
+            if home is not None and home.id in placed:
+                pinned_devices[r.id] = rack.device_box(placed[home.id][0], placed[home.id][1], rack.units_of(home.props), unit)
     for record in chosen:
         spec = specs[record.id]
         row = roles.element_role(record.role, reference_root)
         if row is not None and row['shape'] not in DRAWN_SHAPES:
             diagnostics.append({'code': 'shape-drawn-as-card', 'target': record.id, 'role': record.role, 'shape': row['shape']})
         x, y = placed[record.id]
+        if rack_mode and record.role == 'network.rack':
+            item = rack.rack_item(record.id, spec, record.props, x, y)
+            items.append(item)
+            b = item['bounds']
+            nodes.append(edges.Node(record.id, record.role, (b['x'] - MARGIN, b['y'] - MARGIN, b['width'], b['height'])))
+            continue
+        if record.id in pinned_devices:
+            bx, by, bw, bh = pinned_devices[record.id]
+            item = rack.device_item(record.id, record.role, spec, bx, by, bw, bh)
+            items.append(item)
+            nodes.append(edges.Node(record.id, record.role, (bx, by, bw, bh)))
+            continue
+        if rack_mode and record.role in rack.DEVICE_ROLES:
+            item = rack.device_item(record.id, record.role, spec, x, y, 248.0, 72.0)
+            items.append(item)
+            nodes.append(edges.Node(record.id, record.role, (x, y, 248.0, 72.0)))
+            continue
         sym = _symbol(record, appearance.get(record.id, {}), spec, x, y, diagnostics, reference_root)
         if sym is None and record.role in profileshape.ROLES:
             given = {k: _num(_path(src, 'size', k)) for k in ('width', 'height') for src in (appearance.get(record.id, {}), record.props) if _num(_path(src, 'size', k)) is not None}
@@ -447,6 +504,12 @@ def build_scene(text: str, view_id: str | None = None, *, reference_root: Path |
         b = item['bounds']
         nodes.append(edges.Node(record.id, record.role, (b['x'] - MARGIN, b['y'] - MARGIN, b['width'], b['height']),
                                 plain=shape_name in (None, 'rectangle', 'rounded') and _graph_kind(record.role, view) != 'circle', ellipse=shape_name in ('ellipse', 'circle') or _graph_kind(record.role, view) == 'circle'))
+    if str(view.props.get('profile') or view.role) in mindmap.PROFILES and relation_records:
+        topic_ids = {n.id for n in nodes if n.role in mindmap.TOPIC_ROLES or n.role in ('', 'element')}
+        internal = [r for r in relation_records if len(r.endpoints) >= 2 and r.endpoints[0] in topic_ids and r.endpoints[1] in topic_ids]
+        branch_items = mindmap.build({n.id: n.box for n in nodes if n.id in topic_ids}, internal, appearance, diagnostics, reference_root)
+        items[0:0] = branch_items
+        relation_records = [r for r in relation_records if r not in internal]
     if relation_records:
         rels = [edges.Relation(r.id, r.role, r.endpoints[0], r.endpoints[1], r.props, appearance.get(r.id, {})) for r in relation_records if len(r.endpoints) >= 2]
         page = _path(view.props, 'background', 'color')
@@ -465,7 +528,13 @@ def build_scene(text: str, view_id: str | None = None, *, reference_root: Path |
             continue
         box = groups.frame_bounds(group, boxes)
         if box is not None:
-            frames.append(groups.group_item(group, box, _path(view.props, 'region', 'title', 'side'), _path(view.props, 'region', 'title', 'align'), group.get('role')))
+            gi = groups.group_item(group, box, _path(view.props, 'region', 'title', 'side'), _path(view.props, 'region', 'title', 'align'), group.get('role'))
+            if isinstance(group.get('scope'), Mapping) and isinstance(group['scope'].get('id'), str):
+                gi['target'] = group['scope']['id']
+                for prim in gi['primitives']:                                   # the reference inks the title of a scoped region like a label (finding)
+                    for run in prim.get('runs', []):
+                        run['style']['fill'] = '#1f2933'
+            frames.append(gi)
     items[0:0] = frames
     paper = _path(view.props, 'background', 'color')
     framed, bounds = frame.finish(items, title=str(view.props.get('title') or ''), profile=str(view.props.get('profile') or view.role or 'ddn@1'),

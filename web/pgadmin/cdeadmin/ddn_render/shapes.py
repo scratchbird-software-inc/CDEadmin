@@ -115,6 +115,8 @@ def draw(role: str, w: float, h: float, *, fill: str | None = None, stroke: str 
         paint = dict(formula.get('paint') or {})
         if fill is not None and paint.get('fill') not in (None, 'none'):
             paint['fill'] = fill
+        elif fill is None and stroke is not None and paint.get('fill') not in (None, 'none') and paint.get('fill') == paint.get('stroke'):
+            paint['fill'] = stroke                                              # a filled marker follows the colour
         if stroke is not None and paint.get('stroke') not in (None, 'none'):
             paint['stroke'] = stroke
         kind = formula['kind']

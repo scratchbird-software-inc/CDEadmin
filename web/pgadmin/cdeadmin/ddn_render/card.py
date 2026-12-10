@@ -80,7 +80,7 @@ def cut_with_ellipsis(text: str, width: float, measure: Callable[[str], float], 
     """The text cut so that it and a closing ellipsis fit the width; unchanged when it already fits (unless ``force``: the ellipsis shows that more follows)."""
     if not force and measure(text) <= width:
         return text
-    while text and measure(text + ELLIPSIS) > width:
+    while len(text) > 1 and measure(text + ELLIPSIS) > width:           # the reference always keeps the first letter
         text = text[:-1]
     return text.rstrip() + ELLIPSIS
 

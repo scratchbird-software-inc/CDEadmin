@@ -33,7 +33,11 @@ def frame_bounds(group: Mapping[str, Any], boxes: Mapping[str, Sequence[float]])
     b = group.get('bounds')
     if isinstance(b, Mapping) and all(_num(b.get(k)) is not None for k in ('x', 'y', 'width', 'height')):
         return float(b['x']), float(b['y']), float(b['width']), float(b['height'])
-    ids = [i.get('id') if isinstance(i, Mapping) else i for i in ((group.get('members') or {}).get('items') or [])]
+    members = group.get('members')
+    ids = [i.get('id') if isinstance(i, Mapping) else i for i in ((members.get('items') if isinstance(members, Mapping) else None) or [])]
+    scope = group.get('scope')
+    if isinstance(scope, Mapping) and isinstance(scope.get('id'), str):
+        ids.append(scope['id'])
     rects = [boxes[i] for i in ids if i in boxes]
     if not rects:
         return None
