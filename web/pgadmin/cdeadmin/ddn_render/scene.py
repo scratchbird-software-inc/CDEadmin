@@ -392,7 +392,7 @@ def build_scene(text: str, view_id: str | None = None, *, reference_root: Path |
             route = plan['routes'][rid]
             via = {'items': [{'x': x, 'y': y} for x, y in route['via']]}
             app = {**appearance.get(rid, {}), 'route': {**(_path(appearance.get(rid, {}), 'route') or {}), 'via': via}}
-            rels.append(edges.Relation(rec.id, rec.role, rec.endpoints[0], rec.endpoints[1], rec.props, app, route['ends']))
+            rels.append(edges.Relation(rec.id, rec.role, rec.endpoints[0], rec.endpoints[1], rec.props, app, ends=route['ends']))
         drawn, notes_ = edges.draw_relations(nodes_, rels, profile='event.model@1', view=view.props, page='#ffffff', root=reference_root)
         diagnostics.extend(notes_)
         owner = plan['items'][0].id if plan['items'] else 'view'
