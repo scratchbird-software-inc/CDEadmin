@@ -1,15 +1,27 @@
+import { methodNames } from '../../defaults/src/method-names.js';
 import { allNodes, decodeSources, decodedSourceSet } from '../../language/src/index.js';
 import { modelVerifier, registerModelVerifier, verifiedModel } from './model-verifiers.js';
 import { fingerprint, createContext, ComputationStopped, clone, freeze, frozenCopy } from '../../execution/src/index.js';
 import { normalizeLocation } from '../../model/src/index.js';
 import { bundleFiles, getProfile, indexRecords, enclosingDefinitions, nativeProfileDiagnostics, normalizedReference, resolveRecord as resolveUnindexedRecord, roleDescriptor, coreTypeDescriptor, coreDescriptor, safeLocation } from '../../profiles/src/core.js';
 import { codex, getPath, isRecord, stableStringify, stableStringifyLength, validateSchema } from '../../profiles/src/schema-core.js';
-import { resolveProperties } from '../../defaults/src/index.js';
+import { resolveProperties, themeNames } from '../../defaults/src/index.js';
 const levelOrder = ['decode', 'structural', 'semantic', 'review', 'publication'];
 const decodedVerifiers = new WeakMap();
+export { createSourceSet } from './text.js';
 /** Verify sources and return the decoded model that was verified, so a host does
  *  not decode the same sources again. `model` is absent when decoding did not
  *  complete (an interrupted, cancelled or failed verification). */
+function datasetHasColumn(dataset, id) {
+    return Array.isArray(dataset.record.columns) && dataset.record.columns.some(column => isRecord(column) && column.id === id);
+}
+/** True when a reference is an endpoint member that names a declared column of that endpoint's dataset. */
+function columnMember(records, owner, path, value) {
+    const match = /\/endpoints\/(\d+)\/member$/.exec(path);
+    const end = match && owner && Array.isArray(owner.record.endpoints) ? owner.record.endpoints[Number(match[1])] : undefined;
+    const dataset = isRecord(end) ? resolveRecord(records, owner.file, end.definition) : undefined;
+    return dataset?.owner === 'data' && datasetHasColumn(dataset, value.id);
+}
 export function verifySourcesWithModel(verifier, input, options) {
     const run = modelVerifier(verifier);
     if (!run)
@@ -485,7 +497,6 @@ export function createVerifier(runtimeOptions) {
                 diagnostics.push(issue('DDN-STANDALONE-VIEWS', 'A standalone workarea can contain only one view or document across its included files', activeWorkarea?.ref));
             const method = typeof wa.method === 'string' ? wa.method : 'ddn';
             const allowedForeign = typeof wa.allow_foreign_views === 'boolean' ? wa.allow_foreign_views : method === 'ddn';
-            const methodNames = { MT01: 'ddn', MT02: 'uml', MT03: 'chen', MT04: 'flowchart', MT05: 'bpmn', MT06: 'cmmn', MT07: 'dmn', MT08: 'c4', MT09: 'dfd', MT10: 'sysml', MT11: 'archimate', MT12: 'epc', MT13: 'idef0', MT14: 'petri', MT15: 'orm', MT16: 'vsm', MT17: 'sdl', MT18: 'msc', MT19: 'soaml', MT20: 'uaf', MT21: 'electrical' };
             const byIdentity = new Set(), byName = new Set();
             for (const record of records) {
                 if (!reachable.has(record.file))
@@ -501,6 +512,61 @@ export function createVerifier(runtimeOptions) {
                         diagnostics.push(issue('DDN-NAME-DUPLICATE', 'Declared names must be unique within a physical file', record.ref));
                     byName.add(nk);
                 }
+            }
+            // A reference resolves by name before id, so an id equal to another record's
+            // name in the same file can never be reached by that spelling.
+            const namedInFile = new Map();
+            for (const record of records)
+                if (reachable.has(record.file) && typeof record.record.name === 'string')
+                    namedInFile.set(record.file + '\0' + record.record.name.normalize('NFC'), record.ref);
+            for (const record of records) {
+                if (!reachable.has(record.file))
+                    continue;
+                const named = namedInFile.get(record.file + '\0' + record.ref.id.normalize('NFC'));
+                if (named && named.id !== record.ref.id)
+                    diagnostics.push({ code: 'DDN-NAME-ID-COLLISION', severity: 'warning', message: 'The id "' + record.ref.id + '" is also the name of another item in this file; a reference spelled "' + record.ref.id + '" resolves to that name', target: record.ref });
+            }
+            // Field names in an element's table are unique (item 1.16).
+            for (const record of records) {
+                if (!reachable.has(record.file) || record.owner !== 'definition' || !isRecord(record.record.data))
+                    continue;
+                const columns = Array.isArray(record.record.data.columns) ? record.record.data.columns : [], at = columns.findIndex(c => isRecord(c) && c.id === 'field');
+                if (at < 0 || !Array.isArray(record.record.data.rows))
+                    continue;
+                const seen = new Set();
+                for (const row of record.record.data.rows) {
+                    const name = Array.isArray(row) ? row[at] : undefined;
+                    if (typeof name !== 'string' || !name)
+                        continue;
+                    if (seen.has(name))
+                        diagnostics.push({ code: 'DDN-FIELD-DUPLICATE', severity: 'warning', message: 'Field "' + name + '" appears more than once', target: record.ref });
+                    seen.add(name);
+                }
+            }
+            // A theme name must be registered (item 1.9); an unknown one is drawn as default.
+            for (const record of records) {
+                if (!reachable.has(record.file))
+                    continue;
+                const theme = getPath(record.record, 'style.theme');
+                if (typeof theme === 'string' && !themeNames.includes(theme))
+                    diagnostics.push({ code: 'DDN-THEME-UNKNOWN', severity: 'warning', message: 'Unknown theme "' + theme + '"; it is drawn as default. Registered themes: ' + themeNames.join(', '), target: record.ref });
+            }
+            // refines and implements run from a more detailed modelling level to a less detailed one.
+            const levels = ['conceptual', 'logical', 'physical', 'deployment'];
+            const levelOf = (end, file) => {
+                if (!isRecord(end))
+                    return undefined;
+                const item = resolveRecord(records, file, isRecord(end.member) ? end.member : end.definition) ?? resolveRecord(records, file, end.definition);
+                const model = item && isRecord(item.record.model) ? item.record.model : undefined;
+                return model && typeof model.level === 'string' ? model.level : undefined;
+            };
+            for (const record of records) {
+                if (!reachable.has(record.file) || record.owner !== 'definition' || !['refines', 'implements'].includes(record.record.role))
+                    continue;
+                const ends = Array.isArray(record.record.endpoints) ? record.record.endpoints : [];
+                const from = levelOf(ends[0], record.file), to = levelOf(ends[1], record.file);
+                if (from && to && levels.indexOf(from) < levels.indexOf(to))
+                    diagnostics.push({ code: 'DDN-LEVEL-DIRECTION', severity: 'warning', message: record.record.role + ' should run from the more detailed level to the less detailed one; this one runs ' + from + ' → ' + to, target: record.ref });
             }
             await context.checkpoint(pendingWork);
             pendingWork = 0;
@@ -540,6 +606,8 @@ export function createVerifier(runtimeOptions) {
                     }
                 }
                 const owner = containingRecord(records, reference.file, reference.path);
+                if (columnMember(records, owner, reference.path, reference.value))
+                    continue;
                 const destination = resolveRecord(records, reference.file, reference.value);
                 const file = typeof reference.value.file === 'string' ? reference.value.file : reference.file;
                 if (!reachable.has(file) || !destination) {
@@ -687,7 +755,12 @@ export function createVerifier(runtimeOptions) {
                             continue;
                         }
                         const owner = resolveRecord(records, record.file, end.definition);
-                        if (end.member !== undefined && owner) {
+                        if (end.member !== undefined && owner?.owner === 'data') {
+                            // A dataset endpoint's member is one of its declared columns.
+                            if (!isRecord(end.member) || !datasetHasColumn(owner, end.member.id))
+                                diagnostics.push(issue('DDN-MEMBER-ENDPOINT', 'Endpoint member must be a declared column of its dataset', record.ref));
+                        }
+                        else if (end.member !== undefined && owner) {
                             const member = resolveRecord(records, record.file, end.member);
                             const members = Array.isArray(owner.record.members) ? owner.record.members : [];
                             if (!member || !members.some(ref => resolveRecord(records, owner.file, ref) === member))

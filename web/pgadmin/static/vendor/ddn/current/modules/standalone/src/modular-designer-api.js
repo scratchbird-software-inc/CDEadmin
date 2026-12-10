@@ -16,4 +16,12 @@ export const createDesigner = (viewer, options) => {
 };
 export { createRuntime, createModularRuntimeOptions, createCommandService, createViewer, getViewerHandle, createVerifier };
 export { verifySourcesWithModel } from '../../verifier/src/index.js';
+// Item 1.10: the one-call check, with the profiles this edition loads as needed.
+export { createSourceSet } from '../../verifier/src/text.js';
+import { verifyTextWith } from '../../verifier/src/text.js';
+import { createModularVerifier as createTextVerifier } from './modular-verifier.js';
+// A fresh modular verifier each call, so profiles loaded since the last call are used.
+export const verifyText = (input, options) => verifyTextWith(() => createTextVerifier())(input, options);
+// Converters: Mermaid into DDN.
+export { fromMermaid } from './converter-pack.js';
 //# sourceMappingURL=modular-designer-api.js.map

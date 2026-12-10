@@ -1,6 +1,9 @@
-import { roleDescriptor } from '../../profiles/src/core.js';
+import { routeConnectors } from './connector-router.js';
+import { roleDescriptor, knownSelectionKey } from '../../profiles/src/core.js';
+import { ruleItems } from '../../profiles/src/selection.js';
 import { isMindmapTopic } from '../../profiles/src/mindmap.js';
-import { array, object, str, num, pathValue, records, resolveRecord, refKey, titleOf } from './model.js';
+import { groupTitlePrimitives, isAlign, isSide } from './group-title.js';
+import { array, object, str, num, pathValue, records, resolveRecord, refKey, titleOf, nameOf } from './model.js';
 import { graphLayout } from './graph-layouts.js';
 import { symbolTerminal, symbolTerminals, electricalWireWithoutLabel } from './symbol-presentation.js';
 import { metadata, arrowMarker, sketchPrimitive, line, label, box, oval, path, polygon } from './graph-glyphs.js';
@@ -17,7 +20,10 @@ export const finiteBounds = (a, b, padding = 4) => ({ x: Math.min(a[0], b[0]) - 
 export const changed = (entry, bounds, primitives, description) => ({ ...entry, item: { ...entry.item, bounds, primitives, transform: identity, hitTargets: [{ id: entry.item.occurrence, target: entry.definition.ref, bounds }], accessible: { ...entry.item.accessible, ...(description ? { description } : {}) } } });
 export function mark(owner, target, suffix, bounds, primitives, description) {
     const occurrence = owner.item.occurrence + ':' + suffix;
-    return { ...owner, definition: target, item: { ...owner.item, occurrence, target: target.ref, bounds, primitives, transform: identity, hitTargets: [{ id: occurrence, target: target.ref, bounds }], accessible: { role: 'graphics-symbol', label: titleOf(target.record), description } } };
+    // A mark is a drawing of its own, not the owner's: it must not inherit the owner's clip. A pinned owner's clip is its own box,
+    // which would hide a frame drawn around it (a group of pinned elements showed no frame).
+    const { clip: _ownersClip, ...item } = owner.item;
+    return { ...owner, definition: target, item: { ...item, occurrence, target: target.ref, bounds, primitives, transform: identity, hitTargets: [{ id: occurrence, target: target.ref, bounds }], accessible: { role: 'graphics-symbol', label: nameOf(target.record), description } } };
 }
 export function memberRecords(entry, all) {
     const declared = array(entry.definition.record.members).map(ref => resolveRecord(all, ref, entry.definition.file)).filter((v) => !!v);
@@ -37,6 +43,89 @@ export function endEntry(edge, at, nodes, all) {
 function portBounds(entry) {
     return entry.item.hitTargets.find(hit => refKey(hit.target) === refKey(entry.definition.ref))?.bounds ?? entry.item.bounds;
 }
+/** The closed outlines an element draws, as polygons: its filled paths (absolute M, L, H, V, Q, C and Z only; each sub-path is its own outline; curves are sampled), and rectangles that are at least half the body's size each way (an ellipse is handled by its own rule, and a small or displaced ellipse is decoration). */
+function outlines(entry, b) {
+    const [, , , , tx, ty] = entry.item.transform, result = [], big = (w, h) => w >= b.width / 2 - .01 && h >= b.height / 2 - .01;
+    for (const p of entry.item.primitives) {
+        if (p.kind === 'rect' && big(p.bounds.width, p.bounds.height) && p.paint.fill !== 'none') {
+            const r = p.bounds;
+            result.push([[r.x + tx, r.y + ty], [r.x + r.width + tx, r.y + ty], [r.x + r.width + tx, r.y + r.height + ty], [r.x + tx, r.y + r.height + ty]]);
+        }
+        else if (p.kind === 'path' && p.paint.fill !== 'none' && p.paint.fill !== 'transparent') {
+            const tokens = p.d.match(/[A-Za-z]|-?\d+\.?\d*(?:e[-+]?\d+)?/g) ?? [], found = [];
+            let polygon = [], i = 0, command = '', x = 0, y = 0, valid = true;
+            const next = () => Number(tokens[i++]);
+            while (i < tokens.length && valid) {
+                if (/[A-Za-z]/.test(tokens[i]))
+                    command = tokens[i++];
+                if (command === 'M' || command === 'L') {
+                    if (command === 'M' && polygon.length) {
+                        found.push(polygon);
+                        polygon = [];
+                    }
+                    x = next();
+                    y = next();
+                    polygon.push([x + tx, y + ty]);
+                    if (command === 'M')
+                        command = 'L';
+                }
+                else if (command === 'H') {
+                    x = next();
+                    polygon.push([x + tx, y + ty]);
+                }
+                else if (command === 'V') {
+                    y = next();
+                    polygon.push([x + tx, y + ty]);
+                }
+                else if (command === 'Q') {
+                    const [c1, c2, e1, e2] = [next(), next(), next(), next()];
+                    for (let k = 1; k <= 8; k++) {
+                        const t = k / 8, u = 1 - t;
+                        polygon.push([u * u * x + 2 * u * t * c1 + t * t * e1 + tx, u * u * y + 2 * u * t * c2 + t * t * e2 + ty]);
+                    }
+                    x = e1;
+                    y = e2;
+                }
+                else if (command === 'C') {
+                    const [c1, c2, d1, d2, e1, e2] = [next(), next(), next(), next(), next(), next()];
+                    for (let k = 1; k <= 16; k++) {
+                        const t = k / 16, u = 1 - t;
+                        polygon.push([u * u * u * x + 3 * u * u * t * c1 + 3 * u * t * t * d1 + t * t * t * e1 + tx, u * u * u * y + 3 * u * u * t * c2 + 3 * u * t * t * d2 + t * t * t * e2 + ty]);
+                    }
+                    x = e1;
+                    y = e2;
+                }
+                else if (command === 'Z') {
+                    command = '';
+                }
+                else
+                    valid = false;
+            }
+            if (polygon.length)
+                found.push(polygon);
+            // Each sub-path is its own outline (a note's fold is not joined to its body).
+            if (valid)
+                for (const part of found)
+                    if (part.length > 2)
+                        result.push(part);
+        }
+    }
+    return result;
+}
+/** Where the line through the box at the fraction `f` of the side meets the outermost outline of the element, coming from outside; undefined when it meets none. */
+function outlinePoint(entry, b, side, f) {
+    const horizontal = side === 'west' || side === 'east', line = horizontal ? b.y + b.height * f : b.x + b.width * f;
+    let best;
+    for (const polygon of outlines(entry, b))
+        for (let i = 0; i < polygon.length; i++) {
+            const p = polygon[i], q = polygon[(i + 1) % polygon.length], from = horizontal ? p[1] : p[0], to = horizontal ? q[1] : q[0];
+            if ((from - line) * (to - line) > 0 || from === to)
+                continue;
+            const t = (line - from) / (to - from), along = horizontal ? p[0] + (q[0] - p[0]) * t : p[1] + (q[1] - p[1]) * t;
+            best = best === undefined ? along : side === 'east' || side === 'south' ? Math.max(best, along) : Math.min(best, along);
+        }
+    return best === undefined ? undefined : horizontal ? [best, line] : [line, best];
+}
 function sidePoint(entry, side, fraction, shaped, automatic = false) {
     const b = shaped || entry.standalone ? portBounds(entry) : entry.item.bounds, horizontal = side === 'west' || side === 'east', sign = side === 'west' || side === 'north' ? -1 : 1;
     const c = center(b);
@@ -45,6 +134,12 @@ function sidePoint(entry, side, fraction, shaped, automatic = false) {
     // Automatic distribution is safe only for a positively identified body
     // ellipse. Keep established central anchors for diamonds, capsules, tags,
     // cylinders and other path contours; an SVG bounding box is not their edge.
+    // A shaped element that is not an ellipse follows its outline: the point is where the line through the box at the fraction meets the drawn outline. An automatic point is at the middle of the side (fraction 0.5), on the outline. Without an outline, or when the line meets none, the box's side point is used.
+    if (shaped && !ellipse && !entry.standalone) {
+        const onOutline = outlinePoint(entry, b, side, automatic ? .5 : Math.max(0, Math.min(1, fraction)));
+        if (onOutline)
+            return onOutline;
+    }
     const f = automatic && !ellipse ? .5 : Math.max(0, Math.min(1, fraction)), transverse = (f - .5) * 2;
     const extent = ellipse ? Math.sqrt(Math.max(0, 1 - transverse * transverse)) : 1;
     return horizontal ? [c[0] + sign * b.width / 2 * extent, b.y + b.height * f] : [b.x + b.width * f, c[1] + sign * b.height / 2 * extent];
@@ -53,13 +148,18 @@ export function endpoint(edge, at, entry, other, all, shaped = false) {
     const end = object(array(edge.definition.record.endpoints)[at]);
     const member = resolveRecord(all, end.member ?? end.port, edge.definition.file), bounds = shaped || entry.standalone ? portBounds(entry) : entry.item.bounds;
     const routeSide = str(pathValue(edge.appearance?.record, at === 0 ? 'route.source_side' : 'route.target_side')), routeFraction = num(pathValue(edge.appearance?.record, at === 0 ? 'route.source_fraction' : 'route.target_fraction'), .5);
-    const terminal = symbolTerminal(entry, other, routeSide, routeFraction);
+    const terminal = symbolTerminal(entry, other, routeSide, routeFraction, str(pathValue(edge.appearance?.record, at === 0 ? 'route.source_terminal' : 'route.target_terminal')));
     if (terminal)
         return terminal;
     if (routeSide === 'north' || routeSide === 'south')
         return sidePoint(entry, routeSide, routeFraction, shaped);
     if (routeSide === 'west' || routeSide === 'east')
         return sidePoint(entry, routeSide, routeFraction, shaped);
+    const area = member && str(member.record.role) === 'ui.region' ? object(object(metadata(member.record, 'x_ui')).bounds) : undefined;
+    if (area?.width !== undefined) {
+        const r = { x: bounds.x + num(area.x) * bounds.width, y: bounds.y + num(area.y) * bounds.height, width: num(area.width) * bounds.width, height: num(area.height) * bounds.height }, c = center(r), o = center(other.item.bounds);
+        return [o[0] >= c[0] ? r.x + r.width : r.x, c[1]];
+    }
     if (member) {
         const side = str(object(metadata(member.record, 'x_icom')).type, str(pathValue(member.record, 'content.direction')));
         const ports = memberRecords(entry, all).filter(record => str(record.record.role) === 'core::Port'), portIndex = ports.findIndex(record => refKey(record.ref) === refKey(member.ref)), fraction = portIndex < 0 ? .5 : (portIndex + 1) / (ports.length + 1);
@@ -116,6 +216,10 @@ export function edgeLabel(entry, all = []) {
     let title = typeof record.title === 'string' ? record.title : str(record.name);
     if (role === 'state.transition')
         title = `${str(transition.event)}${transition.guard ? ' [' + guardText(transition.guard) + ']' : ''}${transition.effect ? ' / ' + str(transition.effect) : ''}` || title;
+    if (role === 'navigation') {
+        const ui = object(metadata(record, 'x_ui'));
+        title = [title, str(ui.trigger), str(ui.action), str(ui.url)].filter(Boolean).join(' · ');
+    }
     if (role === 'uml.message' && ['create', 'delete'].includes(str(message.sort)) && !title.includes('«'))
         title = '«' + str(message.sort) + '» ' + title;
     if (role === 'uml.message')
@@ -179,7 +283,11 @@ export function graphLabelBounds(value, x, y, size, anchor = 'start') {
     const width = [...value].reduce((sum, char) => sum + (/[^\u0000-\u024f]/u.test(char) ? 1 : /[MW@#%]/.test(char) ? .9 : /[il.,' :;]/.test(char) ? .4 : .65) * size, 0) + 8;
     return { x: x - (anchor === 'middle' ? width / 2 : anchor === 'end' ? width : 0) - 4, y: y - size - 3, width, height: size + 8 };
 }
-export function placeGraphLabel(value, points, obstacles, reserved, size, avoidRoute = false) {
+const segmentDistance = (p, a, b) => {
+    const dx = b[0] - a[0], dy = b[1] - a[1], length = dx * dx + dy * dy, t = length ? Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / length)) : 0;
+    return Math.hypot(p[0] - a[0] - t * dx, p[1] - a[1] - t * dy);
+};
+export function placeGraphLabel(value, points, obstacles, reserved, size, avoidRoute = false, avoid = {}) {
     const lines = value.split('\n'), measurements = lines.map(line => graphLabelBounds(line, 0, 0, size)), width = Math.max(...measurements.map(m => m.width)), height = measurements[0].height + (lines.length - 1) * size * 1.25;
     const intersects = (a, b) => a.x < b.x + b.width + 4 && a.x + a.width + 4 > b.x && a.y < b.y + b.height + 4 && a.y + a.height + 4 > b.y;
     const occupied = [...obstacles, ...reserved], routeSegments = points.slice(1).map((b, i) => ({ a: points[i], b, length: Math.hypot(b[0] - points[i][0], b[1] - points[i][1]) })), segments = [...routeSegments].sort((a, b) => b.length - a.length).slice(0, 16);
@@ -202,6 +310,15 @@ export function placeGraphLabel(value, points, obstacles, reserved, size, avoidR
     for (const [rank, segment] of segments.entries())
         for (const fraction of [.5, .25, .75])
             anchors.push({ point: [segment.a[0] + (segment.b[0] - segment.a[0]) * fraction, segment.a[1] + (segment.b[1] - segment.a[1]) * fraction], horizontal: Math.abs(segment.b[0] - segment.a[0]) >= Math.abs(segment.b[1] - segment.a[1]), cost: 3 + rank * 3 + Math.abs(fraction - .5) * segment.length * .1 });
+    const first = routeSegments[0], last = routeSegments.at(-1);
+    for (const anchor of anchors) {
+        if (avoid.start && first && routeSegments.length > 1 && segmentDistance(anchor.point, first.a, first.b) < 1)
+            anchor.cost += 60;
+        if (avoid.end && last && routeSegments.length > 1 && segmentDistance(anchor.point, last.a, last.b) < 1)
+            anchor.cost += 60;
+        if (avoid.routes?.some(route => route.slice(1).some((b, i) => segmentDistance(anchor.point, route[i], b) < 3)))
+            anchor.cost += 40;
+    }
     const candidates = [];
     for (const { point, horizontal, cost } of anchors)
         // Prefer the route normal, but also try the other axis: a steep cubic
@@ -213,7 +330,21 @@ export function placeGraphLabel(value, points, obstacles, reserved, size, avoidR
                     candidates.push({ bounds, point, cost: gap + cost + (verticalOffset === horizontal ? 0 : 4) });
                 }
     const chosen = candidates.sort((a, b) => a.cost - b.cost).find(candidate => candidate.bounds.y >= (obstacles[0]?.y ?? 0) + (obstacles[0]?.height ?? 0) && occupied.every(bound => !intersects(candidate.bounds, bound)) && (!avoidRoute || !routeIntersects(points, { x: candidate.bounds.x - 5, y: candidate.bounds.y - 5, width: candidate.bounds.width + 10, height: candidate.bounds.height + 10 })));
-    const point = chosen?.point ?? points[0] ?? [0, 0], bounds = chosen?.bounds ?? { x: point[0] - width / 2, y: Math.max(point[1], ...occupied.map(bound => bound.y + bound.height), ...(avoidRoute ? points.map(p => p[1]) : [])) + 16, width, height };
+    // No room beside the line, or only far from it: centre the label on a long enough stretch of its own line (the label's
+    // box is filled with the page colour, so the line is interrupted behind the text). Longest stretches first.
+    let onLine;
+    if (!chosen || chosen.cost >= 40)
+        for (const segment of routeSegments.map((seg, i) => ({ ...seg, i })).sort((u, v) => v.length - u.length || u.i - v.i)) {
+            const horizontal = Math.abs(segment.b[0] - segment.a[0]) >= Math.abs(segment.b[1] - segment.a[1]);
+            if (segment.length < (horizontal ? width : height) + 24)
+                break;
+            const point = [(segment.a[0] + segment.b[0]) / 2, (segment.a[1] + segment.b[1]) / 2], bounds = { x: point[0] - width / 2, y: point[1] - height / 2, width, height };
+            if (occupied.every(bound => !intersects(bounds, bound))) {
+                onLine = { bounds, point };
+                break;
+            }
+        }
+    const point = onLine?.point ?? chosen?.point ?? points[0] ?? [0, 0], bounds = onLine?.bounds ?? chosen?.bounds ?? { x: point[0] - width / 2, y: Math.max(point[1], ...occupied.map(bound => bound.y + bound.height), ...(avoidRoute ? points.map(p => p[1]) : [])) + 16, width, height };
     reserved.push(bounds);
     const closest = [Math.max(bounds.x, Math.min(bounds.x + bounds.width, point[0])), Math.max(bounds.y, Math.min(bounds.y + bounds.height, point[1]))];
     return { bounds, point: [bounds.x + 4, bounds.y + size + 3], ...(Math.hypot(point[0] - closest[0], point[1] - closest[1]) > 18 ? { leader: line(point, closest, '#94a3b8', .7, '2 2') } : {}) };
@@ -390,7 +521,180 @@ function portRoute(a, b, from, to, source, target, obstacles, clearance, objectC
     scored.sort((x, y) => x.collisions - y.collisions || x.backwards - y.backwards || x.marginHits - y.marginHits || x.shared - y.shared || x.length - y.length);
     return scored[0].path;
 }
-export function decorateEdge(edge, nodes, all, profile, frame, labelObstacles, reservedLabels, priorRoutes, crossings, viewProperties, attachments) {
+/** How many projected connectors leave and arrive at each definition; computed once per set of projected nodes. */
+const fanCache = new WeakMap();
+function fanCounts(all, nodes) {
+    const cached = fanCache.get(nodes);
+    if (cached)
+        return cached;
+    const shown = new Set(nodes.map(node => refKey(node.definition.ref))), out = new Map(), into = new Map();
+    for (const record of all) {
+        if (record.record.category !== 'relation')
+            continue;
+        const ends = array(record.record.endpoints).map(end => resolveRecord(all, object(end).definition ?? object(end).target ?? object(end).ref, record.file));
+        const [a, b] = [ends[0] && refKey(ends[0].ref), ends[1] && refKey(ends[1].ref)];
+        if (!a || !b || !shown.has(a) || !shown.has(b))
+            continue;
+        out.set(a, (out.get(a) ?? 0) + 1);
+        into.set(b, (into.get(b) ?? 0) + 1);
+    }
+    const counts = { out, in: into };
+    fanCache.set(nodes, counts);
+    return counts;
+}
+/** A plain box: its outline is a rectangle covering its whole bounds, so any point on a side is on the outline. */
+function plainBox(entry) {
+    const b = portBounds(entry), m = entry.item.transform;
+    return entry.item.primitives.some(p => p.kind === 'rect' && Math.abs(p.bounds.width - b.width) < .5 && Math.abs(p.bounds.height - b.height) < .5 && Math.abs(p.bounds.x + m[4] - b.x) < .5 && Math.abs(p.bounds.y + m[5] - b.y) < .5);
+}
+/**
+ * Does the shape's outline run straight along this side for at least 60 % of its length? True for rectangles and
+ * for shapes with cut corners (such as a loop-limit box); false for a diamond's or hexagon's point, an ellipse or a
+ * curved side. Read from the shape's own outline path (straight segments only).
+ */
+function straightSide(entry, side) {
+    if (plainBox(entry))
+        return true;
+    const b = portBounds(entry), m = entry.item.transform, vertical = side === 'east' || side === 'west';
+    const line = side === 'north' ? b.y : side === 'south' ? b.y + b.height : side === 'west' ? b.x : b.x + b.width, length = vertical ? b.height : b.width;
+    for (const p of entry.item.primitives) {
+        if (p.kind !== 'path' || !/Z\s*$/i.test(p.d) || /[CASTcastq]/.test(p.d))
+            continue;
+        const pts = [];
+        // A rounded corner (Q) counts as a cut corner: the straight runs between corners are what matter.
+        for (const c of p.d.matchAll(/([MLHVQ])([^MLHVQZ]*)/g)) {
+            const n = c[2].trim().split(/[\s,]+/).filter(Boolean).map(Number), last = pts.at(-1);
+            if (c[1] === 'H' && last && n.length)
+                pts.push([n[0] + m[4], last[1]]);
+            else if (c[1] === 'V' && last && n.length)
+                pts.push([last[0], n[0] + m[5]]);
+            else if (n.length >= 2)
+                pts.push([n.at(-2) + m[4], n.at(-1) + m[5]]);
+        }
+        if (pts.length < 3)
+            continue;
+        let covered = 0;
+        pts.forEach((q, i) => { const r = pts[(i + 1) % pts.length]; if (vertical ? Math.abs(q[0] - line) < .75 && Math.abs(r[0] - line) < .75 : Math.abs(q[1] - line) < .75 && Math.abs(r[1] - line) < .75)
+            covered += vertical ? Math.abs(r[1] - q[1]) : Math.abs(r[0] - q[0]); });
+        if (covered >= length * .6)
+            return true;
+    }
+    return false;
+}
+/**
+ * Connector router plan for one view (owner decision 2026-12-05): every connector drawn with the orthogonal routing
+ * is routed together, so connectors avoid crossing each other and keep apart. Left out: connectors with an
+ * author-drawn route, self-loops, mind maps and trees (which keep their shared bar), and frames such as UML subjects
+ * and racks. An end is free (the router picks the side and spreads it) only on a plain box with nothing chosen for
+ * it; ports, author-chosen sides and shaped symbols keep the point the endpoint rules give. Returns no plan when the
+ * view is over the router's grid budget, so the per-connector routing is used.
+ */
+/** Roles drawn as a diamond: connectors meeting the same side of one are spread along it. */
+const DIAMOND_ROLES = /^(flow\.(decision|gateway|merge)|state\.choice|cmmn\.sentry|chen\.association)$/;
+export function planRoutes(edges, nodes, all, profile, viewProperties) {
+    const plan = new Map();
+    if (profile === 'mindmap.basic@1' || /^(org|wbs|family|fault|event)\./.test(profile))
+        return plan;
+    const frame = (node) => ['uml.subject', 'network.rack'].includes(str(node.definition.record.role));
+    const boxes = nodes.filter(node => !frame(node)), index = new Map(boxes.map((node, i) => [node, i]));
+    const planned = [], connectors = [];
+    const spreadable = [];
+    const sideOf = (d) => Math.abs(d[0]) >= Math.abs(d[1]) ? (d[0] > 0 ? 'east' : 'west') : (d[1] > 0 ? 'south' : 'north');
+    for (const edge of edges) {
+        if (array(pathValue(edge.appearance?.record, 'route.via')).length)
+            continue;
+        const routing = str(pathValue(edge.appearance?.record, 'route.routing'), str(pathValue(viewProperties, 'layout.routing'), 'orthogonal'));
+        if (routing !== 'orthogonal')
+            continue;
+        const from = endEntry(edge, 0, nodes, all), to = endEntry(edge, 1, nodes, all);
+        if (!from || !to || !index.has(from) || !index.has(to))
+            continue;
+        const end = (at, entry, other) => {
+            const record = object(array(edge.definition.record.endpoints)[at]), chosen = pathValue(edge.appearance?.record, at === 0 ? 'route.source_side' : 'route.target_side') ?? pathValue(edge.appearance?.record, at === 0 ? 'route.source_fraction' : 'route.target_fraction');
+            const point = endpoint(edge, at, entry, other, all, true);
+            // Free only when the endpoint rules gave the automatic point: the centre of the side facing the other box.
+            // A named field that is not a port lands there too; ports, symbol terminals and authored ends do not.
+            const box = portBounds(entry), o = center(portBounds(other)), c = center(box), dx = o[0] - c[0], dy = o[1] - c[1];
+            const mid = Math.abs(dx) / Math.max(1, box.width) >= Math.abs(dy) / Math.max(1, box.height) ? [dx >= 0 ? box.x + box.width : box.x, c[1]] : [c[0], dy >= 0 ? box.y + box.height : box.y];
+            const facing = Math.abs(dx) / Math.max(1, box.width) >= Math.abs(dy) / Math.max(1, box.height) ? (dx >= 0 ? 'east' : 'west') : (dy >= 0 ? 'south' : 'north');
+            if (chosen === undefined && record.port === undefined && straightSide(entry, facing) && Math.hypot(point[0] - mid[0], point[1] - mid[1]) < .5)
+                return entry === other ? { box: index.get(entry) } : { box: index.get(entry), side: facing };
+            // An automatic end on a shaped element (no port, member, terminal or authored side): remember it, so ends that share a side can be spread below.
+            if (chosen === undefined && record.port === undefined && record.member === undefined && entry !== other && DIAMOND_ROLES.test(str(entry.definition.record.role)) && !symbolTerminal(entry, other, '', .5, '') && Math.hypot(point[0] - mid[0], point[1] - mid[1]) < portBounds(entry).width + portBounds(entry).height)
+                spreadable.push({ k: connectors.length, at, entry, other, facing });
+            return { box: index.get(entry), point, side: sideOf(portDirection(edge, at, entry, point)) };
+        };
+        const source = end(0, from, to), target = end(1, to, from);
+        // A connector from a box to itself is routed when at least one end is a fixed point (a box and its own port,
+        // as in a UML delegation); a true self-loop, with both ends free or at one point, keeps its loop shape.
+        if (from === to && (!source.point && !target.point || source.point && target.point && Math.hypot(source.point[0] - target.point[0], source.point[1] - target.point[1]) < .5))
+            continue;
+        connectors.push({ source, target });
+        planned.push(edge);
+    }
+    if (!connectors.length)
+        return plan;
+    // Connectors that meet the same side of a diamond are spread along that side
+    // (fractions i/(n+1), ordered by where the other end lies along the side, ties by declaration order), so they
+    // no longer share one point. A single connector on a side is unchanged.
+    const groups = new Map();
+    for (const item of spreadable) {
+        const key = `${index.get(item.entry)}:${item.facing}`;
+        groups.set(key, [...(groups.get(key) ?? []), item]);
+    }
+    for (const group of groups.values()) {
+        if (group.length < 2)
+            continue;
+        const vertical = group[0].facing === 'north' || group[0].facing === 'south';
+        const along = (item) => { const c = center(portBounds(item.other)); return vertical ? c[0] : c[1]; };
+        const ordered = group.map((item, i) => ({ item, i })).sort((u, v) => along(u.item) - along(v.item) || u.i - v.i);
+        ordered.forEach(({ item }, rank) => {
+            const fraction = Math.max(.15, Math.min(.85, (rank + 1) / (ordered.length + 1))), entry = item.entry;
+            const point = sidePoint(entry, item.facing, fraction, true), connector = connectors[item.k], current = item.at === 0 ? connector.source : connector.target;
+            const moved = { box: current.box, point, side: item.facing };
+            connectors[item.k] = item.at === 0 ? { source: moved, target: connector.target } : { source: connector.source, target: moved };
+        });
+    }
+    const objectClearance = Math.max(0, num(pathValue(viewProperties, 'layout.object_clearance'), 16));
+    const routes = routeConnectors(boxes.map(portBounds), connectors, { margin: objectClearance });
+    if (!routes)
+        return plan;
+    // A connector the router could not route keeps the per-connector routing.
+    routes.forEach((route, k) => { if (route.routed)
+        plan.set(planned[k], route.points.map(p => [p[0], p[1]])); });
+    return plan;
+}
+/**
+ * Safety net for the connector router: a score for drawn connectors (crossings and lines through boxes they do not
+ * join; lower is better). The view keeps the router's drawing only when it scores no worse than the per-connector
+ * routing, so no view gets worse than before.
+ */
+export function routingScore(edges, nodes) {
+    const lines = edges.map(edge => { const d = edge.item.primitives.find(p => p.kind === 'path')?.d ?? ''; return [...d.matchAll(/[MLQC]\s*([-\d.]+)[ ,]([-\d.]+)/g)].map(m => [Number(m[1]), Number(m[2])]); }).filter(l => l.length > 1);
+    const t = (p, q, r) => Math.sign((q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0]));
+    let crossings = 0, through = 0;
+    for (let a = 0; a < lines.length; a++)
+        for (let b = a + 1; b < lines.length; b++)
+            for (let i = 1; i < lines[a].length; i++)
+                for (let k = 1; k < lines[b].length; k++) {
+                    const p = lines[a][i - 1], q = lines[a][i], r = lines[b][k - 1], u = lines[b][k];
+                    if (t(p, q, r) * t(p, q, u) < 0 && t(r, u, p) * t(r, u, q) < 0)
+                        crossings++;
+                }
+    const boxes = nodes.map(portBounds), inside = (p, r, m) => p[0] > r.x - m && p[0] < r.x + r.width + m && p[1] > r.y - m && p[1] < r.y + r.height + m;
+    const container = boxes.map(o => boxes.some(i => i !== o && i.x >= o.x && i.y >= o.y && i.x + i.width <= o.x + o.width && i.y + i.height <= o.y + o.height));
+    for (const line of lines)
+        boxes.forEach((r, n) => {
+            if (container[n] || inside(line[0], r, 14) || inside(line.at(-1), r, 14))
+                return;
+            if (line.slice(1).some((q, i) => { const p = line[i]; for (let s = .1; s < 1; s += .1)
+                if (inside([p[0] + (q[0] - p[0]) * s, p[1] + (q[1] - p[1]) * s], r, -1))
+                    return true; return false; }))
+                through++;
+        });
+    return crossings * 3 + through * 5;
+}
+export function decorateEdge(edge, nodes, all, profile, frame, labelObstacles, reservedLabels, priorRoutes, crossings, viewProperties, attachments, planned, otherPlanned) {
     const from = endEntry(edge, 0, nodes, all), to = endEntry(edge, 1, nodes, all);
     if (!from || !to)
         return edge;
@@ -441,8 +745,18 @@ export function decorateEdge(edge, nodes, all, profile, frame, labelObstacles, r
                     if (transverse && distance >= 0)
                         cornerRadius = Math.min(cornerRadius, Math.max(0, (distance - clearance) / 2));
                 }
-        const routed = portRoute(a, b, from, to, source, target, nodes.filter(node => node !== from && node !== to && !['uml.subject', 'network.rack'].includes(str(node.definition.record.role))).map(portBounds), clearance, objectClearance, routing === 'curved' ? cornerRadius : 0, parallel, priorRoutes);
-        points.splice(0, points.length, ...routed);
+        // Connector router: a view-wide plan, when there is one, replaces the per-connector route.
+        if (planned && planned.length >= 2) {
+            a[0] = planned[0][0];
+            a[1] = planned[0][1];
+            b[0] = planned.at(-1)[0];
+            b[1] = planned.at(-1)[1];
+            points.splice(0, points.length, ...planned.map(p => [p[0], p[1]]));
+        }
+        else {
+            const routed = portRoute(a, b, from, to, source, target, nodes.filter(node => node !== from && node !== to && !['uml.subject', 'network.rack'].includes(str(node.definition.record.role))).map(portBounds), clearance, objectClearance, routing === 'curved' ? cornerRadius : 0, parallel, priorRoutes);
+            points.splice(0, points.length, ...routed);
+        }
     }
     const cleaned = cleanRoute(points), obstacles = nodes.filter(node => node !== from && node !== to && !['uml.subject', 'network.rack'].includes(str(node.definition.record.role))).map(node => ({ ...node.item.bounds, x: node.item.bounds.x - 8, y: node.item.bounds.y - 8, width: node.item.bounds.width + 16, height: node.item.bounds.height + 16 }));
     const curved = routing === 'curved' || routing === 'string', direct = curved && !same && !route.length && points.length === 2, horizontal = attachments?.horizontal ?? Math.abs(b[0] - a[0]) >= Math.abs(b[1] - a[1]);
@@ -501,6 +815,11 @@ export function decorateEdge(edge, nodes, all, profile, frame, labelObstacles, r
         targetMark = role === 'uml.generalization' || role === 'uml.realization' ? 'triangle' : role === 'uml.extension' ? 'filled' : role === 'petri.inhibitor' ? 'circle' : /assoc|uml\.link|commpath|family\.partner|network\.attaches|fbd\.wire|ladder\.series|bpmn\.conversationlink/.test(role) ? 'none' : 'open';
     if (role === 'sysml.composition' && !sourceMark)
         sourceMark = 'filled-diamond';
+    // A dimensional ref is many at the source (fact) and one at the target (dimension) unless marked.
+    if (profile === 'dimensional.star@1' && role === 'ref') {
+        sourceMark = str(pathValue(record, 'properties.source_mark'), 'many');
+        targetMark = str(pathValue(record, 'properties.target_mark'), 'one');
+    }
     if (profile === 'erd.crowfoot@1' || profile === 'cube.dimensional@1' || profile === 'bi.analytics@1') {
         const chen = object(metadata(record, 'x_chen'));
         const cardinal = (value) => { const c = object(value); return c.max === 'many' ? c.min === 0 ? 'zeromany' : 'many' : c.min === 0 ? 'zeroone' : 'one'; };
@@ -528,7 +847,11 @@ export function decorateEdge(edge, nodes, all, profile, frame, labelObstacles, r
             else
                 lines.push(word);
         }
-        const placement = placeGraphLabel(lines.join('\n'), at, labelObstacles, reservedLabels, font * textScale, endpointRouting);
+        const fan = fanCounts(all, nodes), others = priorRoutes.filter(route => route !== labelPoints && route !== at);
+        const avoid = { start: (fan.out.get(refKey(from.definition.ref)) ?? 0) > 1, end: (fan.in.get(refKey(to.definition.ref)) ?? 0) > 1, routes: others };
+        // With a router plan every route is known: a caption also keeps off the other connectors' lines.
+        const routeBounds = (otherPlanned ?? []).flatMap(route => route.slice(1).map((q, i) => { const p = route[i]; return { x: Math.min(p[0], q[0]) - 3, y: Math.min(p[1], q[1]) - 3, width: Math.abs(q[0] - p[0]) + 6, height: Math.abs(q[1] - p[1]) + 6 }; }));
+        const placement = placeGraphLabel(lines.join('\n'), at, routeBounds.length ? [...labelObstacles, ...routeBounds] : labelObstacles, reservedLabels, font * textScale, endpointRouting, avoid);
         labelBounds.push(placement.bounds);
         if (placement.leader)
             ps.push(placement.leader);
@@ -582,15 +905,9 @@ export function layoutNative(nodes, edges, all, view, frame, effective) {
         return { ...node, item: { ...node.item, bounds, ...(node.item.clip ? { clip: { ...node.item.clip, x: node.item.clip.x + dx, y: node.item.clip.y + dy } } : {}), transform: [m[0], m[1], m[2], m[3], m[4] + dx, m[5] + dy], primitives, hitTargets: node.item.hitTargets.map(hit => ({ ...hit, bounds: { ...hit.bounds, x: hit.bounds.x + dx, y: hit.bounds.y + dy } })) } };
     });
 }
-export function graphAdornments(entries, view, all, profile) {
-    const nodes = entries.filter(e => e.definition.record.category !== 'relation'), output = [...entries];
-    for (const owner of nodes.filter(node => node.definition.record.role === 'uml.package')) {
-        const members = nodes.filter(node => { const target = resolveRecord(all, object(metadata(node.definition.record, 'x_pack')).package, node.definition.file); return target && refKey(target.ref) === refKey(owner.definition.ref); });
-        if (!members.length)
-            continue;
-        const content = [owner, ...members].map(node => node.item.bounds), x = Math.min(...content.map(b => b.x)) - 22, y = Math.min(...content.map(b => b.y)) - 35, bounds = { x, y, width: Math.max(...content.map(b => b.x + b.width)) - x + 22, height: Math.max(...content.map(b => b.y + b.height)) - y + 22 };
-        output.unshift(mark(owner, owner.definition, 'package-members', bounds, [box(bounds, 'none', '#94a3b8'), label('package ' + titleOf(owner.definition.record), x + 8, y + 19, 12)], 'Package frame for explicit x_pack.package ownership'));
-    }
+/** View regions and their drawn boxes. Shared by frame drawing and by
+ * profiles whose arrows end on a scoped frame (wireframe.flow@1). */
+export function regionFrames(view, nodes, all) {
     const regionBounds = new Map(), regions = array(view.record.regions).map(object);
     const selection = (region) => {
         const members = array(region.members).map(ref => resolveRecord(all, ref, view.file)).filter((r) => !!r), scope = resolveRecord(all, region.scope, view.file);
@@ -609,6 +926,18 @@ export function graphAdornments(entries, view, all, profile) {
         regionBounds.set(id, b);
         return b;
     };
+    return { regions, selection, regionBox };
+}
+export function graphAdornments(entries, view, all, profile, viewProperties) {
+    const nodes = entries.filter(e => e.definition.record.category !== 'relation'), output = [...entries];
+    for (const owner of nodes.filter(node => node.definition.record.role === 'uml.package')) {
+        const members = nodes.filter(node => { const target = resolveRecord(all, object(metadata(node.definition.record, 'x_pack')).package, node.definition.file); return target && refKey(target.ref) === refKey(owner.definition.ref); });
+        if (!members.length)
+            continue;
+        const content = [owner, ...members].map(node => node.item.bounds), x = Math.min(...content.map(b => b.x)) - 22, y = Math.min(...content.map(b => b.y)) - 35, bounds = { x, y, width: Math.max(...content.map(b => b.x + b.width)) - x + 22, height: Math.max(...content.map(b => b.y + b.height)) - y + 22 };
+        output.unshift(mark(owner, owner.definition, 'package-members', bounds, [box(bounds, 'none', '#94a3b8'), label('package ' + titleOf(owner.definition.record), x + 8, y + 19, 12)], 'Package frame for explicit x_pack.package ownership'));
+    }
+    const { regions, selection, regionBox } = regionFrames(view, nodes, all);
     for (const region of regions) {
         const role = str(region.role), id = str(region.id), selected = selection(region), b = regionBox(region), scope = resolveRecord(all, region.scope, view.file);
         // The subject itself already owns its boundary and title.
@@ -617,9 +946,10 @@ export function graphAdornments(entries, view, all, profile) {
         const anchor = nodes.find(n => scope && refKey(n.definition.ref) === refKey(scope.ref)) ?? nodes[0];
         if (!anchor)
             continue;
-        const dashed = /region|interruptible|parallel/.test(role), ps = [box(b, 'none', '#64748b', 1.2, dashed ? '7 5' : undefined), label(str(region.name, id), b.x + 9, b.y + 20, 13, '#334155', { 'font-weight': 600 })];
-        if (/pool|lane|partition/.test(role))
-            ps.push(line([b.x + 25, b.y + 28], [b.x + b.width, b.y + 28], '#94a3b8', 1));
+        // A group's title: its own title.side and title.align, else the view's region.title.* (a diagram type may set them), else top and start.
+        const own = object(region.title), view_ = viewProperties ?? view.record, fromView = (key) => pathValue(view_, 'region.title.' + key);
+        const side = isSide(own.side) ? own.side : isSide(fromView('side')) ? fromView('side') : 'top', align = isAlign(own.align) ? own.align : isAlign(fromView('align')) ? fromView('align') : 'start';
+        const dashed = /region|interruptible|parallel/.test(role), ps = [box(b, 'none', '#64748b', 1.2, dashed ? '7 5' : undefined), ...groupTitlePrimitives(str(region.name), side, align, b, /pool|lane|partition/.test(role) || side !== 'top')];
         if (/expansion/.test(role))
             for (let i = 0; i < 3; i++)
                 ps.push(box({ x: b.x + 24 + i * 14, y: b.y - 6, width: 12, height: 12 }, '#fff', '#475569'));
@@ -690,7 +1020,8 @@ export function inlineInteractions(snapshot, view, input, all, options, diagnost
             unavailable.push('inline:' + refKey(node.definition.ref));
             continue;
         }
-        const selected = array(pathValue(target.record, 'selection.include')).map(ref => resolveRecord(all, ref, target.file)).filter((record) => !!record);
+        const ruled = ruleItems(target, all, (reference, from) => resolveRecord(all, reference, from.file), knownSelectionKey).items;
+        const selected = [...new Map([...ruled, ...array(pathValue(target.record, 'selection.include')).map(ref => resolveRecord(all, ref, target.file))].filter((record) => !!record).map(record => [refKey(record.ref), record])).values()];
         const appearances = all.filter(record => record.owner === 'appearance' && refKey(resolveRecord(all, record.record.parent, record.file)?.ref ?? { file: '', id: '' }) === refKey(target.ref));
         const candidates = appearances.length ? appearances.map(appearance => ({ definition: resolveRecord(all, appearance.record.target, appearance.file), appearance })) : selected.map(definition => ({ definition, appearance: undefined }));
         const childEntries = [];

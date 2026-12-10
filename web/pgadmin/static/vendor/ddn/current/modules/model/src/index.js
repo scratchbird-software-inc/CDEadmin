@@ -1,3 +1,36 @@
+/**
+ * Item 1.10, "did you mean": the nearest known spellings of a word. The optimal string alignment distance
+ * (case-insensitive; a swap of two neighbouring letters counts as one edit) must be at most 2 and at most a
+ * third of the word's length. Nearest first, then alphabetical; at most 3; never the word itself.
+ */
+export function suggest(word, candidates) {
+    const w = word.toLowerCase(), scored = [];
+    for (const candidate of new Set(candidates)) {
+        if (!candidate || candidate === word)
+            continue;
+        const c = candidate.toLowerCase();
+        if (Math.abs(c.length - w.length) > 2)
+            continue;
+        const d = Array.from({ length: w.length + 1 }, (_, i) => [i, ...Array(c.length).fill(0)]);
+        for (let j = 1; j <= c.length; j++)
+            d[0][j] = j;
+        for (let i = 1; i <= w.length; i++)
+            for (let j = 1; j <= c.length; j++) {
+                const cost = w[i - 1] === c[j - 1] ? 0 : 1;
+                d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + cost);
+                if (i > 1 && j > 1 && w[i - 1] === c[j - 2] && w[i - 2] === c[j - 1])
+                    d[i][j] = Math.min(d[i][j], d[i - 2][j - 2] + 1);
+            }
+        const distance = d[w.length][c.length];
+        if (distance <= 2 && distance * 3 <= w.length)
+            scored.push([distance, candidate]);
+    }
+    return scored.sort((a, b) => a[0] - b[0] || (a[1] < b[1] ? -1 : a[1] > b[1] ? 1 : 0)).slice(0, 3).map(s => s[1]);
+}
+/** The message with its suggestions: `… Did you mean "color"?` */
+export function withSuggestions(message, suggestions) {
+    return suggestions.length ? `${message}. Did you mean ${suggestions.map(s => `"${s}"`).join(' or ')}?` : message;
+}
 export const isRecord = (value) => value !== null && typeof value === 'object' && (Object.getPrototypeOf(value) === Object.prototype || Object.getPrototypeOf(value) === null);
 export const asRecord = (value) => isRecord(value) ? value : {};
 export const asArray = (value) => Array.isArray(value) ? value : [];
@@ -71,7 +104,7 @@ export function normalizeLocation(value, fromFile = '') {
         throw new Error('Location must not be empty');
     return (value.startsWith('/') || base.startsWith('/') ? '/' : '') + parts.join('/');
 }
-const collections = [['definitions', 'definition'], ['views', 'view'], ['placements', 'placement'], ['appearances', 'appearance'], ['data', 'data'], ['sources', 'source'], ['assets', 'asset'], ['templates', 'template'], ['publications', 'publication']];
+const collections = [['definitions', 'definition'], ['views', 'view'], ['placements', 'placement'], ['appearances', 'appearance'], ['data', 'data'], ['sources', 'source'], ['assets', 'asset'], ['templates', 'template'], ['publications', 'publication'], ['selections', 'selection']];
 let recordScope;
 /** Run a phase that adds, removes and renames no records of `bundle`.
  *  Inside it, record listing and reference resolution for that bundle use

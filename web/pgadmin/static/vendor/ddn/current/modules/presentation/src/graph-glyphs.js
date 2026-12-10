@@ -1,4 +1,5 @@
 import { cardTextLayout } from './card-text.js';
+import { roleIcon } from './role-icon-draw.js';
 import { roleDescriptor } from '../../profiles/src/core.js';
 import { array, object, str, num, pathValue } from './model.js';
 export const line = (a, b, stroke = '#475569', width = 1.5, dash) => ({ kind: 'path', d: `M${a[0]},${a[1]}L${b[0]},${b[1]}`, paint: { fill: 'none', stroke, 'stroke-width': width, ...(dash ? { 'stroke-dasharray': dash } : {}) } });
@@ -73,7 +74,7 @@ export function nodeGlyph(role, record, b, options) {
     const hexagon = () => polygon([[x + 20, y], [x + w - 20, y], [x + w, cy], [x + w - 20, y + h], [x + 20, y + h], [x, cy]], fill, stroke, width);
     const document = () => path(`M${x},${y}H${x + w}V${y + h - 10}C${x + w * .66},${y + h - 26} ${x + w * .4},${y + h + 10} ${x},${y + h - 8}Z`, fill, stroke, width);
     const cylinder = () => { ps.push(path(`M${x},${y + 12}C${x},${y - 4} ${x + w},${y - 4} ${x + w},${y + 12}V${y + h - 12}C${x + w},${y + h + 4} ${x},${y + h + 4} ${x},${y + h - 12}Z`, fill, stroke, width), oval({ x, y, width: w, height: 24 }, fill, stroke, width)); };
-    let title = true;
+    let title = true, sideTitle = false;
     if (role === 'uml.actor' || role === 'vsm.operator' || role === 'c4.person' || silhouette === 'actor') {
         const r = Math.min(16, h / 6), yy = y + r + 5;
         ps.push(oval({ x: cx - r, y: yy - r, width: 2 * r, height: 2 * r }, fill, stroke, width), line([cx, yy + r], [cx, y + h * .65], stroke), line([cx - 24, Math.max(yy + r + 5, y + h * .4)], [cx + 24, Math.max(yy + r + 5, y + h * .4)], stroke), line([cx, y + h * .65], [cx - 24, y + h * .8], stroke), line([cx, y + h * .65], [cx + 24, y + h * .8], stroke), label(options.title, cx, y + h - 3, 13, stroke, { 'text-anchor': 'middle' }));
@@ -187,6 +188,13 @@ export function nodeGlyph(role, record, b, options) {
             }
             title = false;
             ps.push(label(options.title, cx, y + h + 17, 13, stroke, { 'text-anchor': 'middle' }));
+        }
+        else if (options.title && options.title.length * 15 * .58 > w / 2 - 4) {
+            // The inscribed box of a diamond is half its width: a wider title is drawn outside, beside the upper right edge,
+            // clear of the four corners where connectors attach.
+            ps.push(label(options.title, x + w * .75 + 6, y + h * .25, 13, stroke));
+            title = false;
+            sideTitle = true;
         }
     }
     else if (role === 'uml.usecase' || role === 'orm.entitytype' || role === 'orm.valuetype' || role === 'uml.collaboration' || role === 'soaml.servicecontract')
@@ -359,29 +367,45 @@ export function nodeGlyph(role, record, b, options) {
         ps.push(label(options.title, x + 28, cy + 5));
         title = false;
     }
-    else if (role === 'ui.dropdown') {
-        ps.push(box(b, '#fff', '#64748b'), path(`M${x + w - 22},${cy - 4}L${x + w - 16},${cy + 3}L${x + w - 10},${cy - 4}`, 'none', '#475569', 2), label(options.title, x + 10, cy + 5));
+    else if ((role === 'ui.input' && m('x_ui').placeholder !== undefined) || role === 'ui.dropdown') {
+        const ui = m('x_ui'), first = array(ui.options).map(String)[0], value = first ?? (ui.placeholder === undefined ? undefined : str(ui.placeholder));
+        ps.push(box(b, '#fff', '#64748b'));
+        if (role === 'ui.dropdown')
+            ps.push(path(`M${x + w - 22},${cy - 3}L${x + w - 16},${cy + 3}L${x + w - 10},${cy - 3}`, 'none', '#475569', 2));
+        if (value === undefined)
+            ps.push(label(options.title, x + 10, cy + 5));
+        else
+            ps.push(label(options.title, x + 8, y + 14, 11, '#334155', { 'font-weight': 600 }), label(value, x + 10, cy + 10, 13, first === undefined ? '#94a3b8' : '#1e293b'));
         title = false;
     }
     else if (role === 'ui.tabs') {
-        const opts = array(m('x_ui').options).map(String);
-        const tabs = opts.length ? opts.slice(0, 5) : [options.title || 'Tab 1', 'Tab 2'];
-        const tw = Math.min(110, Math.max(48, (w - 8) / tabs.length));
-        ps.push(box({ x, y: y + 22, width: w, height: Math.max(18, h - 22) }, '#fff', '#64748b'));
-        tabs.forEach((t, i) => ps.push(box({ x: x + i * tw, y, width: tw - 2, height: 22 }, i === 0 ? '#fff' : '#e2e8f0', '#64748b'), label(t, x + i * tw + 8, y + 15, 11, '#334155')));
+        const tabs = array(m('x_ui').options).map(String), names = tabs.length ? tabs : [options.title], tw = Math.max(48, Math.min(120, w / names.length));
+        ps.push(box({ x, y: y + 24, width: w, height: Math.max(16, h - 24) }, '#fff', '#64748b'));
+        names.forEach((t, i) => ps.push(box({ x: x + i * tw, y, width: tw - 2, height: 24 }, i ? '#e2e8f0' : '#fff', '#64748b'), label(t, x + i * tw + 8, y + 16, 12, '#334155')));
         title = false;
     }
     else if (role === 'ui.grid') {
-        const cols = array(m('x_ui').columns);
-        const nCols = Math.max(2, Math.min(6, cols.length || 3));
-        ps.push(box(b, '#fff', '#64748b'), box({ x, y, width: w, height: 24 }, '#f1f5f9', '#64748b'));
-        for (let i = 1; i < nCols; i++)
-            ps.push(line([x + (w * i) / nCols, y], [x + (w * i) / nCols, y + h], '#cbd5e1', 1));
-        for (let r = 1; r <= 2; r++)
-            ps.push(line([x, y + 24 + r * 20], [x + w, y + 24 + r * 20], '#e2e8f0', 1));
+        const cols = array(m('x_ui').columns).map(object), typed = cols.some(c => c.datatype !== undefined), head = typed ? 34 : 24, top = y + 22;
+        const shown = cols.length ? cols : [{}, {}, {}], total = shown.reduce((sum, c) => sum + num(c.width, 1), 0);
+        ps.push(box(b, '#fff', '#64748b'), label(options.title, x + 8, y + 15, 12, '#334155', { 'font-weight': 600 }), box({ x, y: top, width: w, height: head }, '#f1f5f9', '#64748b'));
+        let left = x;
+        shown.forEach((c, i) => {
+            const cw = w * num(c.width, 1) / total;
+            if (i)
+                ps.push(line([left, top], [left, y + h], '#cbd5e1', 1));
+            if (c.name !== undefined)
+                ps.push(label(str(c.name), left + 6, top + 16, 12, '#1e293b', { 'font-weight': 600 }));
+            if (c.datatype !== undefined)
+                ps.push(label(str(c.datatype), left + 6, top + 29, 10, '#64748b'));
+            left += cw;
+        });
+        for (let r = top + head + 20; r < y + h; r += 20)
+            ps.push(line([x, r], [x + w, r], '#e2e8f0', 1));
+        title = false;
     }
     else if (role === 'ui.region') {
-        ps.push(box(b, 'none', '#0284c7', 2, '6 3'));
+        ps.push(box(b, 'none', '#0284c7', 2, '6 3'), label(options.title, x + 6, y + 15, 12, '#0369a1'));
+        title = false;
     }
     else if (role === 'flow.annotation') {
         ps.push(path(`M${x + 16},${y}H${x}V${y + h}H${x + 16}`, 'none', stroke));
@@ -400,6 +424,11 @@ export function nodeGlyph(role, record, b, options) {
         ps.push(oval(b, fill, stroke, width));
     else if (silhouette === 'diamond')
         ps.push(diamond());
+    // Generic silhouettes for profile roles (item 1.12f): a terminal is a pill; a hexagon has pointed short sides.
+    else if (silhouette === 'terminal')
+        ps.push(rounded(b, fill, stroke, h / 2, width));
+    else if (silhouette === 'hexagon')
+        ps.push(polygon([[x + 14, y], [x + w - 14, y], [x + w, cy], [x + w - 14, y + h], [x + 14, y + h], [x, cy]], fill, stroke, width));
     else if (silhouette === 'tag')
         ps.push(polygon([[x, y], [x + w - 20, y], [x + w, cy], [x + w - 20, y + h], [x, y + h]], fill, stroke, width));
     else if (silhouette === 'arrow')
@@ -429,15 +458,21 @@ export function nodeGlyph(role, record, b, options) {
     if (role === 'network.server' || role === 'network.switch')
         for (let i = 0; i < 3; i++)
             ps.push(line([x + 10, y + h - 12 - i * 8], [x + 44, y + h - 12 - i * 8], stroke), oval({ x: x + w - 16, y: y + h - 16 - i * 8, width: 4, height: 4 }, '#16a34a', '#16a34a'));
-    if (!title && /^(state\.|flow\.(forkjoin|parallelmode|flowfinal)|petri\.transition|tree\.gate|epk\.connector)/.test(role) && options.title)
+    if (!title && !sideTitle && /^(state\.|flow\.(forkjoin|parallelmode|flowfinal)|petri\.transition|tree\.gate|epk\.connector)/.test(role) && options.title)
         ps.push(label(options.title, cx, y + h + 18, 13, stroke, { 'text-anchor': 'middle' }));
     if (coreCard) {
         const ib = { x: x + 10, y: y + 10, width: 19, height: 19 }, layout = coreCardText(role, options.title, w, options.textScale);
         const scale = options.textScale ?? 1;
         if (render?.shape === 'frame')
             ps.push(box({ x: x + 5, y: y + 5, width: w - 10, height: h - 10 }, 'none', stroke, .7, '3 3'));
-        ps.push(box(ib, 'none', stroke, 1.2));
-        if (role === 'application')
+        const icon = roleIcon(role, ib, stroke);
+        // The role's own icon takes the place of the empty square in the corner; the older small drawings stay as the fallback.
+        if (icon)
+            ps.push(...icon);
+        else
+            ps.push(box(ib, 'none', stroke, 1.2));
+        if (icon) { }
+        else if (role === 'application')
             ps.push(line([ib.x, ib.y + 5], [ib.x + 19, ib.y + 5], stroke, 1), path(`M${ib.x + 3},${ib.y + 9}L${ib.x + 7},${ib.y + 12}L${ib.x + 3},${ib.y + 15}M${ib.x + 10},${ib.y + 15}H${ib.x + 16}`, 'none', stroke, 1));
         else if (['service', 'server'].includes(role))
             for (let i = 0; i < 3; i++)

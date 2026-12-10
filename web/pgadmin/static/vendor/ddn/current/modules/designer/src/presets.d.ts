@@ -1,4 +1,5 @@
 import type { Json } from '@ddn/types';
+import './messages-parts-en.js';
 export type PresetTarget = 'workarea' | 'element' | 'view';
 export interface AppearancePreset {
     id: string;

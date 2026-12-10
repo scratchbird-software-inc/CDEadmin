@@ -1,5 +1,7 @@
 import { knownProfile } from '../../profiles/src/core.js';
 import { methodLabel, profileLabel, methodPreview, profilePreview } from './view-previews.js';
+import { t } from '../../viewer/src/i18n.js';
+import './messages-parts-en.js';
 export { profileDisplayName, diagramHeader } from './view-labels.js';
 const pickerStyle = `
 .ddn-ui-dialog.ddn-view-picker-dialog{max-height:min(760px,calc(100vh - 24px));max-height:min(760px,calc(100dvh - 24px))}
@@ -9,16 +11,16 @@ const pickerStyle = `
 .ddn-view-picker-heading h4{margin:0;font-size:14px;line-height:1.4;font-weight:650;overflow-wrap:anywhere}
 .ddn-view-picker-step{color:var(--ddn-ui-muted);font-size:11px;white-space:nowrap}
 .ddn-view-picker-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:9px;align-items:stretch;min-width:0}
-.ddn-view-picker-grid[aria-label="Diagram types"]{max-height:min(320px,34dvh);overflow:auto;padding:3px;scrollbar-gutter:stable}
+.ddn-view-picker-grid[data-ddn-picker=types]{max-height:min(320px,34dvh);overflow:auto;padding:3px;scrollbar-gutter:stable}
 .ddn-ui-dialog .ddn-view-picker-card{position:relative;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:5px;min-width:0;min-height:118px;padding:8px;border:1px solid var(--ddn-ui-border);border-radius:10px;background:var(--ddn-picker-card);color:var(--ddn-ui-text);text-align:center;line-height:1.3;overflow-wrap:anywhere}
 .ddn-ui-dialog .ddn-view-picker-card:hover{border-color:var(--ddn-ui-accent);background:color-mix(in srgb,var(--ddn-ui-accent) 9%,var(--ddn-picker-card));color:var(--ddn-ui-text)}
-.ddn-ui-dialog .ddn-view-picker-card:focus-visible{outline:2px solid var(--ddn-ui-accent);outline-offset:2px}
+.ddn-ui-dialog .ddn-view-picker-card:focus-visible{outline:var(--ddn-ui-focus-width,2px) solid var(--ddn-ui-accent);outline-offset:2px}
 .ddn-ui-dialog .ddn-view-picker-card[aria-pressed=true]{border-color:var(--ddn-ui-accent);box-shadow:inset 0 0 0 1px var(--ddn-ui-accent);background:color-mix(in srgb,var(--ddn-ui-accent) 12%,var(--ddn-picker-card))}
 .ddn-view-picker-preview{display:block;aspect-ratio:5/3;height:76px;width:100%;color:var(--ddn-ui-accent);pointer-events:none}
 .ddn-view-picker-preview svg{display:block;width:100%;height:100%}
 .ddn-view-picker-name{font-size:12px;font-weight:600;line-height:1.3}
 .ddn-view-picker-meta{font-size:10px;color:var(--ddn-ui-muted);margin-top:auto}
-.ddn-view-picker-check{display:none;position:absolute;right:5px;top:5px;width:18px;height:18px;align-items:center;justify-content:center;border-radius:50%;background:var(--ddn-ui-accent);color:var(--ddn-ui-accent-text);font-size:12px;font-weight:700}
+.ddn-view-picker-check{display:none;position:absolute;inset-inline-end:5px;top:5px;width:18px;height:18px;align-items:center;justify-content:center;border-radius:50%;background:var(--ddn-ui-accent);color:var(--ddn-ui-accent-text);font-size:12px;font-weight:700}
 .ddn-view-picker-card[aria-pressed=true]>.ddn-view-picker-check{display:flex}
 .ddn-view-picker-tools{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 10px}
 .ddn-ui-dialog .ddn-view-picker-back{display:inline-flex;align-items:center;gap:6px;flex:none;font-size:12px}
@@ -31,7 +33,7 @@ const pickerStyle = `
 @media(max-width:260px){.ddn-view-picker-grid{grid-template-columns:minmax(0,1fr)}}
 `;
 /** Browse lightweight previews; selecting a type does not load its renderer pack. */
-export function viewTypePicker(body, profiles, label = 'View profile', selected) {
+export function viewTypePicker(body, profiles, label = t('viewPicker.profile'), selected) {
     const document = body.ownerDocument;
     const element = document.createElement('section');
     element.className = 'ddn-view-picker';
@@ -62,7 +64,7 @@ export function viewTypePicker(body, profiles, label = 'View profile', selected)
         text.textContent = title;
         const progress = document.createElement('span');
         progress.className = 'ddn-view-picker-step';
-        progress.textContent = `Step ${step} of 2`;
+        progress.textContent = t('viewPicker.step', { step, total: 2 });
         row.append(text, progress);
         return row;
     };
@@ -89,14 +91,14 @@ export function viewTypePicker(body, profiles, label = 'View profile', selected)
         return button;
     };
     function showMethods(focus) {
-        content.replaceChildren(heading('Choose a diagram method', 1));
+        content.replaceChildren(heading(t('viewPicker.chooseMethod'), 1));
         const grid = document.createElement('div');
         grid.className = 'ddn-view-picker-grid';
         grid.setAttribute('role', 'group');
-        grid.setAttribute('aria-label', 'Diagram methods');
+        grid.setAttribute('aria-label', t('viewPicker.methods'));
         for (const method of methods) {
             const count = available.filter(profile => profile.method === method).length;
-            const tile = card(methodLabel(method), methodPreview(document, method), `${count} diagram ${count === 1 ? 'type' : 'types'}${current?.method === method ? ' · Current' : ''}`);
+            const tile = card(methodLabel(method), methodPreview(document, method), t(current?.method === method ? 'viewPicker.typeCountCurrent' : 'viewPicker.typeCount', { count }));
             tile.dataset.method = method;
             tile.addEventListener('click', () => showTypes(method));
             grid.append(tile);
@@ -104,7 +106,7 @@ export function viewTypePicker(body, profiles, label = 'View profile', selected)
         if (!methods.length) {
             const empty = document.createElement('p');
             empty.className = 'ddn-view-picker-empty';
-            empty.textContent = 'No diagram methods are available in this workarea.';
+            empty.textContent = t('viewPicker.noMethods');
             grid.append(empty);
         }
         content.append(grid);
@@ -120,13 +122,13 @@ export function viewTypePicker(body, profiles, label = 'View profile', selected)
         const back = document.createElement('button');
         back.type = 'button';
         back.className = 'ddn-view-picker-back';
-        back.setAttribute('aria-label', 'All diagram methods');
-        back.textContent = '← All methods';
-        back.addEventListener('click', () => { choose(''); status.textContent = 'Choose a diagram method.'; showMethods(method); });
+        back.setAttribute('aria-label', t('viewPicker.allMethods'));
+        back.textContent = t('viewPicker.allMethods.text');
+        back.addEventListener('click', () => { choose(''); status.textContent = t('viewPicker.status.chooseMethod'); showMethods(method); });
         const searchField = document.createElement('label'), search = document.createElement('input');
         search.type = 'search';
-        search.placeholder = 'Find a diagram type';
-        search.setAttribute('aria-label', 'Find a diagram type');
+        search.placeholder = t('viewPicker.find');
+        search.setAttribute('aria-label', t('viewPicker.find'));
         searchField.append(search);
         tools.append(back, searchField);
         const result = document.createElement('p');
@@ -134,15 +136,16 @@ export function viewTypePicker(body, profiles, label = 'View profile', selected)
         const grid = document.createElement('div');
         grid.className = 'ddn-view-picker-grid';
         grid.setAttribute('role', 'group');
-        grid.setAttribute('aria-label', 'Diagram types');
+        grid.setAttribute('aria-label', t('viewPicker.types'));
+        grid.dataset.ddnPicker = 'types';
         content.append(tools, result, grid);
         const renderTypes = () => {
             const term = search.value.trim().toLocaleLowerCase();
             const matches = types.filter(profile => `${profileLabel(profile.id)} ${profile.id}`.toLocaleLowerCase().includes(term));
-            result.textContent = term ? `${matches.length} of ${types.length} diagram types` : `${types.length} diagram ${types.length === 1 ? 'type' : 'types'} — choose one to continue`;
+            result.textContent = term ? t('viewPicker.matches', { matches: matches.length, total: types.length }) : t('viewPicker.choose', { count: types.length });
             grid.replaceChildren();
             for (const profile of matches) {
-                const tile = card(profileLabel(profile.id), profilePreview(document, profile.id), current?.id === profile.id ? 'Current type' : undefined);
+                const tile = card(profileLabel(profile.id), profilePreview(document, profile.id), current?.id === profile.id ? t('viewPicker.currentType') : undefined);
                 tile.dataset.profile = profile.id;
                 tile.title = profileLabel(profile.id);
                 tile.setAttribute('aria-pressed', String(value === profile.id));
@@ -155,21 +158,21 @@ export function viewTypePicker(body, profiles, label = 'View profile', selected)
                     choose(profile.id);
                     for (const button of grid.querySelectorAll('button[data-profile]'))
                         button.setAttribute('aria-pressed', String(button.dataset.profile === value));
-                    status.textContent = `${profileLabel(profile.id)} selected.`;
+                    status.textContent = t('viewPicker.selected', { name: profileLabel(profile.id) });
                 });
                 grid.append(tile);
             }
             if (!matches.length) {
                 const empty = document.createElement('p');
                 empty.className = 'ddn-view-picker-empty';
-                empty.textContent = 'No diagram types match your search.';
+                empty.textContent = t('viewPicker.noMatches');
                 grid.append(empty);
             }
         };
         search.addEventListener('input', () => { choose(''); renderTypes(); status.textContent = result.textContent; });
         renderTypes();
         back.focus();
-        status.textContent = `${methodLabel(method)}. Choose a diagram type.`;
+        status.textContent = t('viewPicker.status.chooseType', { name: methodLabel(method) });
     }
     showMethods();
     return { element, get value() { return value; }, onChange(listener) { listeners.add(listener); } };

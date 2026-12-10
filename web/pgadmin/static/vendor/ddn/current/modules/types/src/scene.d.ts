@@ -24,7 +24,7 @@ export interface ScenePatch {
 }
 /** A record of a normalized model, located in its source file. */
 export interface LocatedRecord { readonly file: string; readonly record: Readonly<Record<string, unknown>>; readonly owner: string; readonly ref: Ref }
-export interface StandalonePresentation { readonly mode: 'image' | 'text'; readonly electricalIcon?: string }
+export interface StandalonePresentation { readonly mode: 'image' | 'text' | 'box'; readonly electricalIcon?: string; readonly iconKey?: string }
 /** One projected scene item with the records it was projected from. */
 export interface ProjectedRecord {
   readonly item: SceneItem;

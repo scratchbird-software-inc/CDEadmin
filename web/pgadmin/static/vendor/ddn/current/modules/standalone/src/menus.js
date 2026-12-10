@@ -337,6 +337,12 @@ export function createMenuBar(document, specs, options) {
     return {
         element: bar, close: () => close(), isOpen: () => openIndex >= 0,
         refresh() {
+            // The names of the bar and its menus are rendered once; read them again so a language change relabels them.
+            bar.setAttribute('aria-label', options.label);
+            for (const top of tops) {
+                top.button.textContent = top.spec.label;
+                top.panel.setAttribute('aria-label', top.spec.label);
+            }
             if (openIndex < 0)
                 return;
             const top = tops[openIndex];

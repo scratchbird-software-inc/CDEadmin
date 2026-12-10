@@ -1,3 +1,5 @@
+import { fromMermaid } from './converter-pack.js';
+import { createSourceSet, verifyText } from '../../runtime/src/index.js';
 import { analyzeProfile } from '../../profiles/src/index.js';
 import { createCompletePresentationPack } from '../../presentation/src/pack.js';
 import { createRuntime, createCompleteRuntimeOptions } from '../../runtime/src/index.js';
@@ -16,11 +18,11 @@ const options = () => {
     const core = createCompleteRuntimeOptions();
     return withBrowserExecutor({ ...core, packs: [...core.packs, createCompletePresentationPack()] });
 };
-Object.defineProperty(globalThis, 'DDN', { configurable: true, value: Object.freeze({ createRuntime, createCompleteRuntimeOptions, createBrowserRuntimeOptions: options, createViewer, getViewerHandle, createDesigner, createVerifier, analyzeProfile }) });
+Object.defineProperty(globalThis, 'DDN', { configurable: true, value: Object.freeze({ createSourceSet, verifyText, fromMermaid, createRuntime, createCompleteRuntimeOptions, createBrowserRuntimeOptions: options, createViewer, getViewerHandle, createDesigner, createVerifier, analyzeProfile }) });
 mountShell({
-    edition: 'complete', mode, options, verifier: createVerifier,
+    edition: 'complete', mode, options, verifier: createVerifier, ...(mode === 'designer' ? { fromMermaid } : {}),
     ...(mode === 'verifier' ? {} : { viewer: createViewer, getRuntime: (viewer) => getViewerHandle(viewer).runtime }),
-    ...(mode === 'designer' ? { newDiagram: newDiagramDialog, designer: (viewer) => createDesigner(viewer, { authority: { async authorize(action) {
+    ...(mode === 'designer' ? { newDiagram: newDiagramDialog, designer: (viewer) => createDesigner(viewer, { sourcePanel: false, authority: { async authorize(action) {
                     const grants = ['model.edit', 'model.verify', 'lifecycle.review', 'lifecycle.accept', 'lifecycle.reopen'];
                     return { allowed: grants.includes(action), principal: 'local-user', grants };
                 } } }) } : {}),

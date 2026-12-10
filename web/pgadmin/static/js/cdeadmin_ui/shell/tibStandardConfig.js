@@ -882,7 +882,7 @@ export const STANDARD_TIB_SECTIONS = Object.freeze([
     'title': 'Screens & Hotspots',
     'sectionIcon': 'tib.mesh_add_screen',
     'usedOn': 'Screen Mesh Designer (Wireframe & Regions)',
-    'summary': 'Designs wireframe.ui@1 frames, extended controls (grid/dropdown/radio/tabs), screenshot ui.region hotspots, destructive redaction, and navigation flows.',
+    'summary': 'Designs wireframe.ui@2 frames, extended controls (grid/dropdown/radio/tabs), screenshot ui.region hotspots, destructive redaction, and navigation flows.',
     'heroActions': [
       'tib.mesh_ui.screen_frame',
       'tib.mesh_ui.stencil_control'

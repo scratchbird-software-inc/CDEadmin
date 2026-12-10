@@ -1,8 +1,8 @@
-import { asArray, asRecord, asString, findRecord, getPath, isRecord, listRecords, normalizeLocation, recordRef, resolveReference, safePath, setPath, withRecordIndex } from '../../model/src/index.js';
-import { coreTypes, profiles, roleTypes, shapes } from './schema.js';
+import { asArray, asRecord, asString, findRecord, getPath, isRecord, listRecords, normalizeLocation, recordRef, resolveReference, safePath, setPath, suggest, withRecordIndex, withSuggestions } from '../../model/src/index.js';
+import { coreTypes, knownProfiles, profiles, roleTypes, shapes } from './schema.js';
 const aliases = { look: 'style.look', font: 'style.font', 'font-size': 'style.font_size', status: 'design.state', paper: 'style.paper' };
 const recipeProfiles = { erd: 'ddn@1', mindmap: 'mindmap.basic@1', bar: 'chart.basic@1' };
-const rootKeys = { definition: 'definitions', view: 'views', placement: 'placements', appearance: 'appearances', data: 'data', source: 'sources', asset: 'assets', template: 'templates', publication: 'publications' };
+const rootKeys = { definition: 'definitions', view: 'views', placement: 'placements', appearance: 'appearances', data: 'data', source: 'sources', asset: 'assets', template: 'templates', publication: 'publications', selection: 'selections' };
 const prohibited = new Set(['__proto__', 'constructor', 'prototype']);
 function array(record, key) {
     if (!Array.isArray(record[key]))
@@ -197,6 +197,15 @@ function ownerShape(owner, record, path) {
         shape = childShape(shape, segment);
     return shape;
 }
+/** Item 1.10: the property paths an owner admits next to `path` (its siblings), for "did you mean". */
+function propertyCandidates(owner, record, path) {
+    const at = path.lastIndexOf('.'), parent = at < 0 ? '' : path.slice(0, at);
+    const shape = parent ? ownerShape(owner, record, parent) : shapes[owner];
+    const keys = variants(shape).flatMap(v => Object.keys(unfold(v)?.properties ?? {}));
+    return [...keys.map(k => parent ? parent + '.' + k : k), ...(parent ? [] : Object.keys(aliases))];
+}
+/** Statement words at file level (short view words such as erd come from the recipes). */
+const fileKeywords = ['version', 'include', 'style', 'workarea', 'defaults', 'view', 'document', 'element', 'data', 'source', 'notes', 'asset', 'template', 'connect', 'relation', 'bind'];
 function isReferenceShape(shape) { return variants(shape).some(v => v.properties?.name && v.properties?.file && v.properties?.id); }
 function typedValue(raw, shape, file) {
     const text = decodeText(raw), quoted = /^["']/.test(raw.trim());
@@ -251,20 +260,24 @@ function typedValue(raw, shape, file) {
         throw Error('Expected an indented record or collection');
     return text;
 }
+/** Registered column types; no alias spellings (owner, 2026-12-03). */
+const columnTypes = ['text', 'number', 'integer', 'boolean', 'date', 'timestamp', 'reference', 'json'];
 export function parseTableHeader(text) {
     const used = new Set();
     return splitDelimited(text, '.').map(raw => {
         const bits = splitDelimited(raw, ':');
+        // An optional type follows the name (item 1.8); type names never look like alignment codes.
+        const typed = bits.length > 1 && columnTypes.includes(decodeText(bits[1]).trim()) ? decodeText(bits.splice(1, 1)[0]).trim() : undefined;
         if (bits.length > 5)
-            throw Error('A column has at most alignment, percentage, minimum characters and maximum lines');
+            throw Error('A column has at most a type, alignment, percentage, minimum characters and maximum lines');
         const id = decodeText(bits[0]).normalize('NFC');
         if (!id || used.has(id) || prohibited.has(id))
             throw Error('Column names must be nonempty and unique');
         used.add(id);
-        const c = { id };
+        const c = { id, ...(typed ? { type: typed } : {}) };
         if (bits[1]?.trim()) {
             const alignment = decodeText(bits[1]);
-            if (!/^[rlcf][tmb]$/.test(alignment))
+            if (!/^[rlcf][tmb]?$/.test(alignment))
                 throw Error('Invalid column alignment');
             c.alignment = alignment;
         }
@@ -289,6 +302,19 @@ export function parseTableRow(text, columns) {
         return typedValue(cell, shapes[asString(column.type, 'text')], '');
     });
 }
+/** The single element or relation type of the enclosing view's profile, used when `as` is omitted (item 1.8). */
+/** Item 1.12d: the default role of an element indented under ctx's element, when the view's profile allows nesting there. */
+function nestedRoleOf(ctx) {
+    if (ctx.kind !== 'element' || ctx.recipe || !ctx.view)
+        return undefined;
+    const profile = asString(ctx.view.profile);
+    return profile ? knownProfiles[profile]?.nested?.[asString(ctx.record.role)] : undefined;
+}
+function implicitRoleOf(ctx, kind) {
+    const view = ctx.kind === 'view' ? ctx.record : ctx.view;
+    const profile = view ? asString(view.profile) : '';
+    return profile ? knownProfiles[profile]?.implicit?.[kind] : undefined;
+}
 function resolveSourceReference(bundle, site, scoped = []) {
     const file = asString(site.reference.file, site.file), name = asString(site.reference.name), id = asString(site.reference.id);
     const local = scoped.filter(r => r.file === file && (id ? r.ref.id === id && (!name || r.record.name === name) : r.record.name === name));
@@ -309,6 +335,49 @@ function resolveSourceReference(bundle, site, scoped = []) {
     site.spelling = 'id';
     return candidates[0];
 }
+/** Item 1.18: the DDN file-format family, identified by the version line. */
+const familyVersions = new Set(['ddn-next-1', 'ddna-next-1', 'ddnn-next-1']);
+function familyMember(version) {
+    return version === 'ddna-next-1' ? 'ddna' : version === 'ddnn-next-1' ? 'ddnn' : 'ddn';
+}
+/** Root statements each companion admits besides `version` (DDNN and DDNA content arrives in later steps). */
+const companionStatements = { ddna: ['version', 'animation'], ddnn: ['version', 'text'] };
+/** DDNA step actions (item 1.18). */
+const ddnaEffects = ['show', 'hide', 'highlight', 'dim', 'flow'];
+/** DDNN: `text @key` in DDN takes its text from a DDNN entry. Keys have no dots, so they also work in table cells. */
+const ddnnKey = /^[A-Za-z0-9_][A-Za-z0-9_/-]*$/;
+const ddnnReference = /^text\s+@([A-Za-z0-9_][A-Za-z0-9_/-]*)\s*$/;
+/** Reads the `text` entries of one DDNN file (the decoder reports its structural errors separately). */
+function scanDdnn(file, source) {
+    const entries = [], all = source.split('\n');
+    let offset = 0;
+    const starts = all.map(line => { const at = offset; offset += line.length + 1; return at; });
+    for (let i = 0; i < all.length; i++) {
+        const line = all[i].replace(/\r$/, '').replace(/^﻿/, ''), match = /^text\s+(\S+)\s*(?::(.*))?$/.exec(line);
+        if (!match || !ddnnKey.test(match[1]))
+            continue;
+        let j = i + 1;
+        while (j < all.length && (!all[j].trim() || /^\s/.test(all[j])))
+            j++;
+        let last = j;
+        while (last > i + 1 && !all[last - 1].trim())
+            last--;
+        const body = all.slice(i + 1, last).map(l => l.replace(/\r$/, '')), filled = body.filter(l => l.trim());
+        const indent = filled.length ? Math.min(...filled.map(l => /^ */.exec(l)[0].length)) : 0;
+        const text = match[2] !== undefined ? match[2].trim() : body.map(l => l.slice(Math.min(indent, /^ */.exec(l)[0].length))).join('\n');
+        entries.push({ key: match[1], text, file, start: starts[i], end: starts[i] + line.length });
+        i = j - 1;
+    }
+    return entries;
+}
+/**
+ * The DDNN newline symbol. In Markdown text `\n` is a hard break. In a single-line slot it becomes U+2028
+ * LINE SEPARATOR, an explicit break that text layout keeps; an ordinary newline in data is still shown as a
+ * space. `\\` is a backslash.
+ */
+function ddnnSymbols(text, markdown) {
+    return markdown ? text.replace(/(^|[^\\])\\n/g, '$1\\\n') : text.replace(/\\(\\|n)/g, (_, c) => c === 'n' ? '\u2028' : '\\');
+}
 class Decoder {
     diagnostics = [];
     documents = [];
@@ -319,6 +388,13 @@ class Decoder {
     bundle;
     sourceMap = new Map();
     parsed = new Set();
+    // DDNN entries of every selected DDNN file, and the keys DDN text used (item 1.18).
+    ddnnEntries = [];
+    ddnnUsed = new Map();
+    // The DDN file that includes each companion; DDNA names resolve there (item 1.18).
+    includedBy = new Map();
+    animationNames = new Set();
+    animationSites = [];
     current;
     ls = [];
     doc;
@@ -326,6 +402,10 @@ class Decoder {
     serial = 0;
     usedIds = new Set();
     reservedIds = new Set();
+    // Authored ids across every file of the work area, with the files that declare them.
+    authoredIds = new Map();
+    // Element definitions declared inside a view, with that view (for model.level defaults).
+    declaredIn = new Map();
     names = new Map();
     options;
     templateScope;
@@ -351,7 +431,7 @@ class Decoder {
                 this.sourceMap.set(id, { ...f, id });
         }
     }
-    diagnostic(code, message, line, target, severity = 'error') { this.diagnostics.push({ code, message, severity, ...(this.current && line ? { source: { file: this.current.id, revision: this.current.revision, start: line.contentStart, end: line.end } } : {}), ...(target ? { target } : {}) }); }
+    diagnostic(code, message, line, target, severity = 'error', suggestions = []) { this.diagnostics.push({ code, message: withSuggestions(message, suggestions), severity, ...(suggestions.length ? { suggestions: [...suggestions] } : {}), ...(this.current && line ? { source: { file: this.current.id, revision: this.current.revision, start: line.contentStart, end: line.end } } : {}), ...(target ? { target } : {}) }); }
     structuralLine(line, literal = false) {
         if (this.current.text.slice(line.start, line.contentStart).includes('\t'))
             this.diagnostic('syntax.tab', 'Tabs are not allowed in structural indentation', line);
@@ -394,8 +474,13 @@ class Decoder {
                             continue;
                         }
                         const tokens = words(property.text);
-                        if (tokens[0]?.raw === 'id' && tokens[1])
-                            this.reservedIds.add(decodeText(property.text.slice(tokens[1].start)));
+                        if (tokens[0]?.raw === 'id' && tokens[1]) {
+                            const authored = decodeText(property.text.slice(tokens[1].start));
+                            this.reservedIds.add(authored);
+                            const files = this.authoredIds.get(authored) ?? new Set();
+                            files.add(this.current.id);
+                            this.authoredIds.set(authored, files);
+                        }
                         child = this.blockEnd(child, stop);
                     }
                 }
@@ -510,7 +595,7 @@ class Decoder {
                 this.statement(i, stop, ctx, node);
             }
             catch (error) {
-                this.diagnostic('syntax.statement', error instanceof Error ? error.message : String(error), line, node.ref);
+                this.diagnostic('syntax.statement', error instanceof Error ? error.message : String(error), line, node.ref, 'error', error.suggestions ?? []);
             }
             i = stop;
         }
@@ -562,7 +647,7 @@ class Decoder {
             if (owner === 'template_record' && !['id', 'name', 'role', 'settings', 'parameters', 'defaults', 'fragment', 'version', 'method', 'profile', 'view'].includes(path.split('.')[0]))
                 shape = ownerShape('definition', { role: record.role }, path);
             if (!shape) {
-                this.diagnostic('property.unknown', 'Unknown or inapplicable property: ' + path, line, node.ref);
+                this.diagnostic('property.unknown', 'Unknown or inapplicable property: ' + path, line, node.ref, 'error', suggest(path, propertyCandidates(propertyOwner, propertyRecord, path)));
                 i = stop;
                 continue;
             }
@@ -578,8 +663,13 @@ class Decoder {
                     const valueWords = words(raw);
                     if (valueWords[0]?.raw === 'parameter' && owner === 'template_record')
                         value = { parameter: decodeText(raw.slice(valueWords[1]?.start ?? raw.length)) };
-                    else
+                    else if (ddnnReference.test(raw.trim()) && variants(shape).some(v => v.type === 'string' || Array.isArray(v.type) && v.type.includes('string')))
+                        value = this.ddnnText(ddnnReference.exec(raw.trim())[1], line, false);
+                    else {
                         value = owner === 'data_record' && path === 'key' ? [decodeText(raw)] : this.value(raw, shape, n.valueStart);
+                        if (typeof value === 'string' && value.includes('\\n'))
+                            this.diagnostic('ddnn.newline-literal', 'The newline symbol \\n works only in DDNN text; here it is shown as written', line, node.ref, 'warning');
+                    }
                 }
                 else {
                     const variants_ = variants(shape);
@@ -635,7 +725,7 @@ class Decoder {
                 throw Error('Unsafe property name');
             const child = childShape(shape, key);
             if (!child) {
-                this.diagnostic('property.unknown', 'Unknown record property: ' + key, l);
+                this.diagnostic('property.unknown', 'Unknown record property: ' + key, l, undefined, 'error', suggest(key, variants(shape).flatMap(v => Object.keys(unfold(v)?.properties ?? {}))));
                 i = stop;
                 continue;
             }
@@ -779,6 +869,11 @@ class Decoder {
         for (const line of body) {
             try {
                 const row = fields ? [decodeText(line.text)] : parseTableRow(line.text, selected);
+                (fields ? [line.text] : splitDelimited(line.text, '.')).forEach((cell, c) => {
+                    const reference = ddnnReference.exec(cell.trim()), type = asRecord(selected[c]).type;
+                    if (reference && (type === undefined || type === 'text'))
+                        row[c] = this.ddnnText(reference[1], line, false);
+                });
                 rows.push(row);
                 let offset = line.contentStart;
                 const sites = (fields ? [line.text] : splitDelimited(line.text, '.')).map(raw => { const site = { start: offset, end: offset + raw.length }; offset += raw.length + 1; return site; });
@@ -828,8 +923,34 @@ class Decoder {
     statement(index, end, ctx, node) {
         const line = this.ls[index], w = words(line.text), keyword = w[0].raw;
         node.kind = keyword;
+        // Item 1.18: a DDNA or DDNN companion admits only its own root statements.
+        const member = familyMember(this.doc.version);
+        if (ctx.kind === 'file' && member !== 'ddn' && keyword !== 'include' && !(companionStatements[member] ?? []).includes(keyword)) {
+            this.diagnostic('family.statement', `${keyword} is not a ${member.toUpperCase()} statement; a ${member.toUpperCase()} file holds only ${member.toUpperCase()} content`, line);
+            return;
+        }
+        if (member === 'ddna' && ctx.kind === 'file' && keyword === 'animation') {
+            node.kind = 'animation';
+            this.parseAnimation(index, end, line);
+            return;
+        }
+        if (member === 'ddnn' && ctx.kind === 'file' && keyword === 'text') {
+            const match = /^text\s+(\S+)\s*(?::(.*))?$/.exec(line.text.trim()), body = this.rawBody(index + 1, end);
+            if (!match || !ddnnKey.test(match[1])) {
+                this.diagnostic('ddnn.key', 'A DDNN entry is `text KEY` with a key of letters, digits, _, - and /', line);
+                return;
+            }
+            if (match[2] !== undefined && body.trim())
+                this.diagnostic('ddnn.both', 'A DDNN entry has either text after the colon or an indented body, not both', line);
+            node.kind = 'text';
+            array(this.doc, 'texts').push({ key: match[1], text: match[2] !== undefined ? match[2].trim() : body });
+            return;
+        }
         const columnHeader = keyword === 'erd' && w.some(x => x.raw === 'as');
         const parts = titleParts(line.text, columnHeader), head = parts.head, ws = words(head);
+        const titleReference = parts.title !== undefined ? ddnnReference.exec(parts.title.trim()) : null;
+        if (titleReference)
+            parts.title = this.ddnnText(titleReference[1], line, false);
         if (parts.at !== undefined) {
             node.titleStart = line.contentStart + parts.at;
             node.titleEnd = line.end - line.eol.length;
@@ -850,13 +971,17 @@ class Decoder {
             if (this.doc.version)
                 this.diagnostic('version.duplicate', 'Only one version declaration is permitted', line);
             this.doc.version = decodeText(tail(1));
-            if (this.doc.version !== 'ddn-next-1')
+            if (!familyVersions.has(this.doc.version))
                 this.diagnostic('version.unsupported', 'Unsupported language/default contract: ' + this.doc.version, line);
             return;
         }
         if (keyword === 'include') {
             if (ctx.kind !== 'file')
                 throw Error('include is a file declaration');
+            if (familyMember(this.doc.version) !== 'ddn') {
+                this.diagnostic('family.include', 'A DDNA or DDNN file cannot include other files', line);
+                return;
+            }
             array(this.doc, 'includes').push(normalizeLocation(decodeText(tail(1)), this.current.id));
             return;
         }
@@ -947,7 +1072,7 @@ class Decoder {
                 record.table_schema = inputColumns;
             }
             if (keyword !== 'document' && !profiles.includes(profile))
-                this.diagnostic('profile.unknown', 'Unknown profile: ' + profile, line, node.ref);
+                this.diagnostic('profile.unknown', 'Unknown profile: ' + profile, line, node.ref, 'error', suggest(profile, profiles));
             const next = { kind: keyword === 'document' ? 'document' : 'view', record, owner: keyword === 'document' ? 'document' : 'view_definition' };
             if (recipe)
                 next.recipe = recipe;
@@ -987,7 +1112,17 @@ class Decoder {
             this.sequence(index + 1, end, line.indent, { kind: 'element', record, owner: 'publication' }, node.children);
             return;
         }
-        if (keyword === 'element' || (!['connect', 'relation', 'use', 'notes', 'data', 'source', 'asset', 'template', 'draft', 'fields', 'endpoint'].includes(keyword) && ['view', 'element'].includes(ctx.kind))) {
+        if (keyword === 'selection' && ctx.kind === 'file') {
+            const name = decodeText(tail(1));
+            if (!name)
+                throw Error('selection requires a name');
+            node.kind = 'selection';
+            nameSpan(1);
+            const record = this.add('selection', {}, node, name);
+            this.sequence(index + 1, end, line.indent, { kind: 'element', record, owner: 'selection_rule' }, node.children);
+            return;
+        }
+        if (keyword === 'element' || (!['connect', 'bind', 'relation', 'use', 'notes', 'data', 'source', 'asset', 'template', 'draft', 'fields', 'endpoint'].includes(keyword) && ['view', 'element'].includes(ctx.kind))) {
             if (ctx.recipe === 'bar' && keyword !== 'element') {
                 const value = ws.at(-1);
                 if (ws.length < 2)
@@ -1011,21 +1146,31 @@ class Decoder {
             }
             if (!['file', 'view', 'element', 'template'].includes(ctx.kind))
                 throw Error('Element is not permitted here');
-            if (ctx.kind === 'element' && ctx.recipe !== 'mindmap')
+            const nestedRole = nestedRoleOf(ctx);
+            if (ctx.kind === 'element' && ctx.recipe !== 'mindmap' && !nestedRole)
                 throw Error('This recipe does not define nested elements');
             const as = clause('as'), from = clause('from'), using = clause('using');
             let role, name;
             let nameEnd;
             if (keyword === 'element') {
-                if (as < 0)
+                const implicitRole = nestedRole ?? implicitRoleOf(ctx, 'element');
+                if (as < 0 && !implicitRole)
                     throw Error('Element requires as Role');
-                name = decodeText(tail(1, as));
-                const roleEnd = Math.min(...[from, using, ws.length].filter(x => x > as));
-                role = decodeText(tail(as + 1, roleEnd));
-                nameSpan(1, as);
+                if (as < 0) {
+                    nameEnd = from >= 0 ? from : using >= 0 ? using : ws.length;
+                    name = decodeText(tail(1, nameEnd));
+                    role = implicitRole;
+                    nameSpan(1, nameEnd);
+                }
+                else {
+                    name = decodeText(tail(1, as));
+                    const roleEnd = Math.min(...[from, using, ws.length].filter(x => x > as));
+                    role = decodeText(tail(as + 1, roleEnd));
+                    nameSpan(1, as);
+                }
             }
             else {
-                role = ctx.recipe === 'erd' ? 'entity' : ctx.recipe === 'mindmap' ? 'object' : '';
+                role = ctx.recipe === 'erd' ? 'entity' : ctx.recipe === 'mindmap' ? 'object' : nestedRole ?? implicitRoleOf(ctx, 'element') ?? '';
                 if (!role)
                     throw Error('This profile requires an explicit element role');
                 nameEnd = from >= 0 ? from : ws.length;
@@ -1036,9 +1181,11 @@ class Decoder {
                 throw Error('Structural core types require dedicated declarations');
             const info = coreTypes[role] || roleTypes[role];
             if (!info || info.category !== 'element')
-                this.diagnostic('role.unknown', 'Unknown element role: ' + role, line);
+                this.diagnostic('role.unknown', 'Unknown element role: ' + role, line, undefined, 'error', suggest(role, [...Object.keys(coreTypes).filter(k => coreTypes[k].category === 'element'), ...Object.keys(roleTypes).filter(k => roleTypes[k].category === 'element')]));
             node.kind = 'element';
             const record = this.add('definition', { role }, node, name || undefined);
+            if (ctx.view)
+                this.declaredIn.set(record, ctx.view);
             if (parts.title !== undefined)
                 record.title = parts.title;
             if (from >= 0) {
@@ -1053,6 +1200,10 @@ class Decoder {
             if (ctx.view) {
                 this.selection(ctx.view, { file: this.current.id, id: asString(record.id) });
                 occurrence = this.appearance({ file: this.current.id, id: asString(record.id) }, ctx.view, node);
+            }
+            if (nestedRole) {
+                const members = Array.isArray(ctx.record.members) ? ctx.record.members : [];
+                ctx.record.members = [...members, { file: this.current.id, id: asString(record.id) }];
             }
             if (ctx.recipe === 'mindmap' && (ctx.parent || ctx.root)) {
                 const parent = ctx.parent || ctx.root;
@@ -1155,11 +1306,13 @@ class Decoder {
             }
             return;
         }
-        if (keyword === 'connect' || keyword === 'relation') {
+        if (keyword === 'connect' || keyword === 'relation' || keyword === 'bind') {
+            if (keyword === 'bind' && ctx.kind !== 'file')
+                throw Error('bind declares a file-level binding; write it outside views');
             if (!['file', 'view'].includes(ctx.kind))
                 throw Error('Relations belong at file or view scope');
-            const as = clause('as'), named = clause('named');
-            let role = as >= 0 ? decodeText(tail(as + 1, named > as ? named : ws.length)) : ctx.recipe === 'erd' || ctx.recipe === 'mindmap' ? 'assoc' : '';
+            const as = keyword === 'bind' ? -1 : clause('as'), named = keyword === 'bind' ? -1 : clause('named');
+            let role = keyword === 'bind' ? 'binds' : as >= 0 ? decodeText(tail(as + 1, named > as ? named : ws.length)) : ctx.recipe === 'erd' || ctx.recipe === 'mindmap' ? 'assoc' : implicitRoleOf(ctx, 'relation') ?? '';
             if (!role)
                 throw Error('Choose a relationship role with as');
             const name = keyword === 'relation' ? decodeText(tail(1, as)) : named >= 0 ? decodeText(tail(named + 1)) : undefined;
@@ -1185,11 +1338,38 @@ class Decoder {
                 }
                 return result;
             };
-            if (keyword === 'connect') {
+            // `bind X to Dataset.field`: each side is an owner, optionally followed by `.member`
+            // (the last dot outside quotes). It is the file-level `binds` relation.
+            const dotted = (raw, start) => {
+                const text = raw.trim();
+                let quoted = false, dot = -1;
+                for (let i = 0; i < text.length; i++) {
+                    if (text[i] === '"')
+                        quoted = !quoted;
+                    else if (text[i] === '.' && !quoted)
+                        dot = i;
+                }
+                if (dot <= 0 || dot === text.length - 1)
+                    return { definition: this.reference(text, start) };
+                return { definition: this.reference(text.slice(0, dot), start), member: this.reference(text.slice(dot + 1), start + dot + 1, 'member') };
+            };
+            if (keyword === 'bind') {
+                const to = clause('to');
+                if (to < 0 || to === 1 || to === ws.length - 1)
+                    throw Error('bind requires bind Element to Dataset.field');
+                record.endpoints = [dotted(tail(1, to), line.contentStart + ws[1].start), dotted(tail(to + 1), line.contentStart + ws[to + 1].start)];
+                this.sequence(index + 1, end, line.indent, { kind: 'element', record, owner: 'definition' }, node.children);
+            }
+            else if (keyword === 'connect') {
                 const to = clause('to');
                 if (to < 0)
                     throw Error('connect requires to');
                 const limit = Math.min(...[as, named, ws.length].filter(x => x > to));
+                // A half-typed line (common while the source is edited live) gets a plain syntax error.
+                if (to === 1)
+                    throw Error('connect needs a source before to');
+                if (to + 1 >= limit)
+                    throw Error('connect needs a target after to');
                 record.endpoints = [endpoint(tail(1, to), line.contentStart + ws[1].start), endpoint(tail(to + 1, limit), line.contentStart + ws[to + 1].start)];
                 this.sequence(index + 1, end, line.indent, { kind: 'element', record, owner: 'definition', ...(appearance ? { appearance } : {}) }, node.children);
             }
@@ -1224,11 +1404,15 @@ class Decoder {
             return;
         }
         if (keyword === 'notes') {
-            if (parts.at === undefined)
+            const bodyReference = /^(.*?)\s*\btext\s+@([A-Za-z0-9_][A-Za-z0-9_/-]*)$/.exec(tail(1));
+            if (parts.at === undefined && !bodyReference)
                 throw Error('notes requires a title colon');
-            const name = decodeText(tail(1)).normalize('NFC');
+            const name = decodeText(bodyReference ? bodyReference[1] : tail(1)).normalize('NFC');
             node.kind = 'notes';
-            const note = { text: this.rawBody(index + 1, end), format: 'markdown' };
+            const inline = this.rawBody(index + 1, end);
+            if (bodyReference && inline.trim())
+                this.diagnostic('ddnn.both', 'These notes take their text from DDNN; remove the indented body or the text reference', line);
+            const note = { text: bodyReference ? this.ddnnText(bodyReference[2], line, true) : inline, format: 'markdown' };
             if (parts.title !== undefined)
                 note.title = parts.title;
             if (ctx.kind === 'element') {
@@ -1309,7 +1493,7 @@ class Decoder {
                 this.sequence(index + 1, end, line.indent, { kind: 'element', record, owner: keyword + '_record' }, node.children);
             return;
         }
-        throw Error('Unexpected declaration: ' + keyword);
+        throw Object.assign(Error('Unexpected declaration: ' + keyword), { suggestions: ctx.kind === 'file' ? suggest(keyword, [...fileKeywords, ...Object.keys(recipeProfiles)]) : [] });
     }
     parseFile(file) {
         if (this.parsed.has(file))
@@ -1332,11 +1516,63 @@ class Decoder {
         this.documents.push(this.syntax);
         this.bundle.files.push({ location: file, document: this.doc });
         this.sequence(0, this.ls.length, -1, { kind: 'file', record: this.doc, owner: 'file' }, this.syntax.nodes);
+        const member = familyMember(this.doc.version);
+        if (member !== 'ddn' && file === this.bundle.entry)
+            this.diagnostic('family.entry', `A ${member.toUpperCase()} file is a companion: open the DDN file that includes it`);
         const includes = asArray(this.doc.includes).filter((x) => typeof x === 'string');
+        for (const include of includes)
+            if (!this.includedBy.has(include))
+                this.includedBy.set(include, file);
         for (const include of includes)
             this.parseFile(include);
     }
+    /**
+     * model.level defaults: an element without its own level takes the level of the
+     * view that declares it, else its file's workarea, else the root file's workarea.
+     * Members (fields) without their own level take their owner's. Relations keep
+     * only an authored level, since they usually connect items at different levels.
+     */
+    applyModelLevels() {
+        const level = (record) => {
+            const model = isRecord(record) ? record.model : undefined;
+            return isRecord(model) && typeof model.level === 'string' ? model.level : undefined;
+        };
+        const set = (record, value) => { record.model = { ...(isRecord(record.model) ? record.model : {}), level: value }; };
+        const root = this.bundle.files.find(file => file.location === this.bundle.entry)?.document;
+        const rootLevel = level(isRecord(root) ? root.workarea : undefined);
+        const byId = new Map();
+        for (const file of this.bundle.files)
+            for (const definition of asArray(asRecord(file.document).definitions))
+                if (isRecord(definition) && typeof definition.id === 'string')
+                    byId.set(file.location + '\0' + definition.id, definition);
+        for (const file of this.bundle.files) {
+            const fileLevel = level(asRecord(file.document).workarea) ?? rootLevel;
+            const definitions = asArray(asRecord(file.document).definitions).filter(isRecord);
+            for (const definition of definitions) {
+                if (definition.category === 'relation' || level(definition))
+                    continue;
+                const inherited = level(this.declaredIn.get(definition)) ?? fileLevel;
+                if (inherited)
+                    set(definition, inherited);
+            }
+            for (const owner of definitions) {
+                const own = level(owner);
+                if (!own)
+                    continue;
+                for (const ref of asArray(owner.members)) {
+                    const member = isRecord(ref) && typeof ref.id === 'string' ? byId.get(asString(ref.file, file.location) + '\0' + ref.id) : undefined;
+                    if (member && !level(member))
+                        set(member, own);
+                }
+            }
+        }
+    }
     resolve() {
+        this.applyModelLevels();
+        // An authored id is unique within the work area, not only within its file.
+        for (const [authored, files] of this.authoredIds)
+            if (files.size > 1)
+                this.diagnostics.push({ code: 'reference.id-duplicate', severity: 'error', message: 'An authored id must be unique within the work area: ' + authored + ' is declared in ' + [...files].sort().join(', ') });
         const remap = new Map();
         for (const item of this.allocations) {
             const current = asString(item.record.id);
@@ -1409,8 +1645,10 @@ class Decoder {
                 site.reference.id = match.ref.id;
                 site.target = match.ref;
             }
-            else
-                this.diagnostics.push({ code: 'reference.unresolved', severity: 'error', message: 'Unresolved or ambiguous reference: ' + asString(site.reference.name), source: { file: site.file, revision: this.sourceMap.get(site.file)?.revision || '', start: site.start, end: site.end } });
+            else {
+                const suggestions = site.reference.name === undefined ? [] : suggest(asString(site.reference.name), listRecords(this.bundle).filter(r => r.file === asString(site.reference.file, site.file)).map(r => asString(r.record.name)).filter(Boolean));
+                this.diagnostics.push({ code: 'reference.unresolved', severity: 'error', ...(suggestions.length ? { suggestions } : {}), message: withSuggestions('Unresolved or ambiguous reference: ' + asString(site.reference.name), suggestions), source: { file: site.file, revision: this.sourceMap.get(site.file)?.revision || '', start: site.start, end: site.end } });
+            }
         }
     }
     resolveFieldBindings() {
@@ -1563,7 +1801,16 @@ class Decoder {
                                 this.diagnostics.push({ code: 'reference.appearance-target', severity: 'error', message: 'Endpoint occurrence must target an existing definition', target: entry.ref });
                         }
                     }
-                    if (isRecord(ep.member) && definition) {
+                    if (isRecord(ep.member) && definition?.kind === 'data') {
+                        // A dataset endpoint's member is one of its declared columns, matched by column id or label.
+                        const id = asString(ep.member.id), name = asString(ep.member.name, id);
+                        const columns = asArray(definition.record.columns).map(asRecord).filter(column => id ? column.id === id : column.id === name || column.label === name);
+                        if (columns.length === 1)
+                            ep.member = { file: definition.file, id: asString(columns[0].id) };
+                        else
+                            this.diagnostics.push({ code: 'reference.member', severity: 'error', message: 'Missing or ambiguous endpoint member: ' + name, target: entry.ref });
+                    }
+                    else if (isRecord(ep.member) && definition) {
                         const id = asString(ep.member.id), name = asString(ep.member.name, id), file = asString(ep.member.file, definition.file);
                         const candidates = asArray(definition.record.members).map(ref => resolveReference(this.bundle, definition.file, ref)).filter(x => x && x.file === file && (id ? x.record.id === id : x.record.id === name || x.record.title === name || x.record.name === name));
                         const site = this.references.find(s => s.reference === ep.member);
@@ -1780,7 +2027,169 @@ class Decoder {
             if (item.kind === 'definition')
                 expand(item.file, item.record);
     }
-    run() { this.parseFile(this.bundle.entry); withRecordIndex(this.bundle, () => this.resolve()); this.resolveFieldBindings(); this.expandTemplates(); this.resolveFieldBindings(); withRecordIndex(this.bundle, () => this.resolveChildren()); const checked = listRecords(this.bundle).filter(r => typeof r.record.id === 'string' && r.record.id.length > 0).map(r => r.ref); const unavailable = this.diagnostics.filter(d => ['include.missing', 'reference.unresolved', 'version.unsupported'].includes(d.code)).map(d => d.message); return { syntaxValid: !this.diagnostics.some(d => d.severity === 'error' && /^(syntax|property|table)\./.test(d.code)), normalized: this.bundle, documents: this.documents, diagnostics: this.diagnostics, coverage: { scope: { kind: 'workarea' }, complete: !this.diagnostics.some(d => d.severity === 'error'), checked, unavailable }, references: this.references }; }
+    /** A DDNA duration: milliseconds, or a number followed by ms or s; 1 ms to 10 minutes. */
+    ddnaDuration(raw, line) {
+        const match = /^(\d+(?:\.\d+)?)\s*(ms|s)?$/.exec(raw.trim()), ms = match ? Number(match[1]) * (match[2] === 's' ? 1000 : 1) : NaN;
+        if (!(ms >= 1 && ms <= 600000)) {
+            this.diagnostic('ddna.duration', 'A duration is a number of milliseconds (800 or 800ms) or seconds (1.5s), from 1 ms to 10 minutes', line);
+            return undefined;
+        }
+        return ms;
+    }
+    /** A DDN name used in a DDNA file; unqualified names resolve in the DDN file that includes it. */
+    ddnaReference(raw, line, offset) {
+        try {
+            const ref = this.reference(raw.trim(), line.contentStart + offset);
+            if (splitDelimited(raw, '::').length === 1)
+                ref.file = this.includedBy.get(this.current.id) ?? this.current.id;
+            return ref;
+        }
+        catch (error) {
+            this.diagnostic('ddna.reference', error instanceof Error ? error.message : String(error), line);
+            return undefined;
+        }
+    }
+    /**
+     * Item 1.18: `animation NAME` with `view NAME`, an optional default `duration`, and `step [: caption]`
+     * blocks of `show|hide|highlight|dim|flow NAME` actions and an optional step `duration`.
+     */
+    parseAnimation(index, end, line) {
+        const name = decodeText(line.text.trim().slice('animation'.length).trim()).normalize('NFC');
+        if (!name) {
+            this.diagnostic('ddna.name', 'An animation needs a name: animation NAME', line);
+            return;
+        }
+        if (this.animationNames.has(name))
+            this.diagnostic('ddna.duplicate', 'Another animation is already named ' + name, line);
+        this.animationNames.add(name);
+        const record = { name, steps: [] };
+        const site = (l) => ({ file: this.current.id, revision: this.current.revision, start: l.contentStart, end: l.end - l.eol.length });
+        let step, stepIndent = -1;
+        for (let i = index + 1; i < end; i++) {
+            const l = this.ls[i], text = l.text.trim();
+            if (!text || text.startsWith('//'))
+                continue;
+            const w = words(l.text), head = w[0].raw, rest = w[1] ? l.text.slice(w[1].start).trim() : '', offset = w[1]?.start ?? l.text.length;
+            if (step && l.indent > stepIndent) {
+                if (head === 'duration') {
+                    const ms = this.ddnaDuration(rest, l);
+                    if (ms !== undefined)
+                        step.duration = ms;
+                }
+                else if (ddnaEffects.includes(head)) {
+                    const target = rest ? this.ddnaReference(rest, l, offset) : undefined;
+                    if (!rest)
+                        this.diagnostic('ddna.action', `${head} needs the name of an element or connector`, l);
+                    if (target) {
+                        const action = { effect: head, target };
+                        array(step, 'actions').push(action);
+                        this.animationSites.push({ record: action, key: 'target', effect: head, source: site(l) });
+                    }
+                }
+                else
+                    this.diagnostic('ddna.statement', `${head} is not a step action: use show, hide, highlight, dim, flow or duration`, l);
+                continue;
+            }
+            step = undefined;
+            if (head === 'view') {
+                const view = rest ? this.ddnaReference(rest, l, offset) : undefined;
+                if (view) {
+                    record.view = view;
+                    this.animationSites.push({ record, key: 'view', source: site(l) });
+                }
+            }
+            else if (head === 'duration') {
+                const ms = this.ddnaDuration(rest, l);
+                if (ms !== undefined)
+                    record.duration = ms;
+            }
+            else if (head === 'step') {
+                step = { actions: [] };
+                if (rest.startsWith(':') && rest.slice(1).trim())
+                    step.caption = rest.slice(1).trim();
+                stepIndent = l.indent;
+                array(record, 'steps').push(step);
+            }
+            else
+                this.diagnostic('ddna.statement', `${head} is not part of an animation: use view, duration or step`, l);
+        }
+        if (!record.view)
+            this.diagnostic('ddna.view', 'An animation names the view it plays in: view NAME', line);
+        array(this.doc, 'animations').push(record);
+    }
+    /** After names resolve: the view is a view, flow targets are connectors, and targets are shown in the view. */
+    checkAnimations() {
+        const views = new Map();
+        for (const file of this.bundle.files)
+            for (const view of asArray(asRecord(file.document).views))
+                if (isRecord(view) && typeof view.id === 'string')
+                    views.set(file.location + '\0' + view.id, view);
+        const key = (ref) => { const r = asRecord(ref); return asString(r.file) + '\0' + asString(r.id); };
+        const appearances = new Map();
+        for (const file of this.bundle.files)
+            for (const appearance of asArray(asRecord(file.document).appearances).filter(isRecord)) {
+                const parent = key(appearance.parent);
+                if (!appearances.has(parent))
+                    appearances.set(parent, new Set());
+                appearances.get(parent).add(key(appearance.target));
+            }
+        let currentView = '';
+        for (const site of this.animationSites) {
+            if (site.key === 'view') {
+                const ref = asRecord(site.record.view);
+                currentView = key(ref);
+                if (ref.id !== undefined && !views.has(currentView))
+                    this.diagnostics.push({ code: 'ddna.view', severity: 'error', message: asString(ref.name, asString(ref.id)) + ' is not a view', source: site.source });
+                continue;
+            }
+            const ref = asRecord(site.record.target);
+            if (ref.id === undefined)
+                continue;
+            const target = findRecord(this.bundle, { file: asString(ref.file), id: asString(ref.id) }), view = views.get(currentView);
+            if (site.effect === 'flow' && !(target && (target.category === 'relation' || Array.isArray(target.endpoints)))) {
+                this.diagnostics.push({ code: 'ddna.flow', severity: 'error', message: 'flow needs a connector; ' + asString(ref.name, asString(ref.id)) + ' is not one', source: site.source });
+                continue;
+            }
+            if (!view || !target)
+                continue;
+            const shown = new Set([...asArray(asRecord(view.selection).include).map(key), ...(appearances.get(currentView) ?? [])]);
+            const ends = asArray(target.endpoints).map(end => { const e = asRecord(end); return key(e.definition ?? e.target ?? e); });
+            const visible = shown.has(key(ref)) || ends.length >= 2 && ends.every(end => shown.has(end));
+            if (!visible)
+                this.diagnostics.push({ code: 'ddna.not-shown', severity: 'warning', message: asString(ref.name, asString(ref.id)) + ' is not shown in the animation’s view, so this action has no effect', source: site.source });
+        }
+    }
+    ddnnText(key, line, markdown) {
+        const entry = this.ddnnEntries.find(e => e.key === key);
+        if (!entry) {
+            this.diagnostic('ddnn.missing', 'No DDNN entry has the key ' + key, line, undefined, 'error', suggest(key, this.ddnnEntries.map(e => e.key)));
+            return '';
+        }
+        this.ddnnUsed.set(key, entry.file);
+        return ddnnSymbols(entry.text, markdown);
+    }
+    /** Item 1.18: reads every DDNN file first, so DDN text can use its entries while it is decoded. */
+    scanCompanions() {
+        for (const [file, source] of this.sourceMap)
+            if (/^﻿?(?:\s*(?:\/\/.*)?\n)*\s*version\s+["']?ddnn-next-1/.test(source.text))
+                this.ddnnEntries.push(...scanDdnn(file, source.text));
+    }
+    checkCompanions() {
+        const at = (entry) => ({ file: entry.file, revision: this.sourceMap.get(entry.file).revision, start: entry.start, end: entry.end });
+        const seen = new Map();
+        for (const entry of this.ddnnEntries.filter(e => this.parsed.has(e.file))) {
+            if (seen.has(entry.key))
+                this.diagnostics.push({ code: 'ddnn.duplicate', severity: 'error', message: `The DDNN key ${entry.key} is defined more than once (also in ${seen.get(entry.key).file})`, source: at(entry) });
+            else
+                seen.set(entry.key, entry);
+            if (!this.ddnnUsed.has(entry.key))
+                this.diagnostics.push({ code: 'ddnn.unused', severity: 'warning', message: 'No DDN text uses the DDNN key ' + entry.key, source: at(entry) });
+        }
+        for (const [key, file] of this.ddnnUsed)
+            if (!this.parsed.has(file))
+                this.diagnostics.push({ code: 'ddnn.not-included', severity: 'error', message: `The DDNN key ${key} is in ${file}, which no DDN file includes` });
+    }
+    run() { this.scanCompanions(); this.parseFile(this.bundle.entry); this.checkCompanions(); withRecordIndex(this.bundle, () => this.resolve()); this.checkAnimations(); this.resolveFieldBindings(); this.expandTemplates(); this.resolveFieldBindings(); withRecordIndex(this.bundle, () => this.resolveChildren()); const checked = listRecords(this.bundle).filter(r => typeof r.record.id === 'string' && r.record.id.length > 0).map(r => r.ref); const unavailable = this.diagnostics.filter(d => ['include.missing', 'reference.unresolved', 'version.unsupported'].includes(d.code)).map(d => d.message); return { syntaxValid: !this.diagnostics.some(d => d.severity === 'error' && /^(syntax|property|table)\./.test(d.code)), normalized: this.bundle, documents: this.documents, diagnostics: this.diagnostics, coverage: { scope: { kind: 'workarea' }, complete: !this.diagnostics.some(d => d.severity === 'error'), checked, unavailable }, references: this.references }; }
 }
 const decodeOrigins = new WeakMap();
 /** The source set a result of decodeSources read, when it was a completed
@@ -2083,11 +2492,13 @@ export function replaceDataBody(result, target, data) {
     const doc = result.documents.find(d => d.file.id === target.file);
     if (node.kind !== 'element')
         throw Error('Table body belongs to an element declaration');
-    const supported = new Set(['id', 'alignment', 'percentage', 'min_chars', 'max_lines']);
+    const supported = new Set(['id', 'type', 'alignment', 'percentage', 'min_chars', 'max_lines']);
+    // A typed header (item 1.8) keeps number and boolean cells in the compact form.
+    const cellFits = (cell, column) => cell === null || typeof cell === 'string' || typeof cell === 'number' && ['number', 'integer'].includes(asString(column?.type)) || typeof cell === 'boolean' && asString(column?.type) === 'boolean';
     for (const row of data.rows)
         if (row.length > data.columns.length)
             throw Error('More cells than declared columns');
-    const compact = data.columns.length > 0 && data.columns.every(c => Object.keys(c).every(k => supported.has(k))) && data.rows.every(row => row.every(cell => cell === null || typeof cell === 'string') && (data.columns.length > 1 || row.some(cell => cell !== null)));
+    const compact = data.columns.length > 0 && data.columns.every(c => Object.keys(c).every(k => supported.has(k)) && (c.type === undefined || columnTypes.includes(asString(c.type)))) && data.rows.every(row => row.every((cell, i) => cellFits(cell, data.columns[i])) && (data.columns.length > 1 || row.some(cell => cell !== null)));
     const old = node.children.filter(n => n.kind === 'data' || n.kind === 'fields' || n.kind === 'field-row');
     if (!compact) {
         // Typed rows retain otherwise unrepresentable values, including a one-column null row.
@@ -2097,7 +2508,7 @@ export function replaceDataBody(result, target, data) {
     const depth = old[0]?.indent ?? childIndent(result, node);
     const indent = ' '.repeat(depth), rowIndent = ' '.repeat(old[0] && old[0].kind !== 'field-row' ? literalIndent(result, old[0]) : depth + (depth - node.indent));
     const header = data.columns.map(c => {
-        const parts = [quoteText(asString(c.id))];
+        const parts = [quoteText(asString(c.id)), ...(typeof c.type === 'string' && c.type !== 'text' ? [c.type] : [])];
         const values = [c.alignment, c.percentage, c.min_chars, c.max_lines];
         let last = values.length - 1;
         while (last >= 0 && values[last] === undefined)
@@ -2106,7 +2517,7 @@ export function replaceDataBody(result, target, data) {
             parts.push(values[i] === undefined ? '' : typeof values[i] === 'number' && String(values[i]).includes('.') ? quoteText(String(values[i])) : String(values[i]));
         return parts.join(':');
     }).join('.');
-    const text = indent + 'data' + doc.newline + rowIndent + header + doc.newline + data.rows.map(row => rowIndent + Array.from({ length: data.columns.length }, (_, i) => row[i] === undefined || row[i] === null ? '' : quoteCell(row[i])).join('.') + doc.newline).join('');
+    const text = indent + 'data' + doc.newline + rowIndent + header + doc.newline + data.rows.map(row => rowIndent + Array.from({ length: data.columns.length }, (_, i) => row[i] === undefined || row[i] === null ? '' : quoteCell(String(row[i]))).join('.') + doc.newline).join('');
     const cleanup = patchProperty(result, target, 'data', undefined);
     if (old.length)
         return [...cleanup, ...old.map((n, i) => patch(result, target.file, n.start, n.end, i === 0 ? text : ''))];

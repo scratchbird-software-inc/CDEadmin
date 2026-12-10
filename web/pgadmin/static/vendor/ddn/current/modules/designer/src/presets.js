@@ -1,4 +1,6 @@
 import { validateProperty } from '../../defaults/src/index.js';
+import { t } from '../../viewer/src/i18n.js';
+import './messages-parts-en.js';
 // Element presets may include occurrence-only paint. The source command still
 // verifies compatibility with the exact scope selected when the preset is used.
 const owners = { workarea: 'workarea', element: 'appearance', view: 'view_definition' };
@@ -49,9 +51,9 @@ export function serializePresetPack(presets) {
 }
 export function standardPresets(target) {
     return [
-        { id: 'light', name: 'Clean light', background: '#ffffff', ink: '#243449', texture: null },
-        { id: 'dark', name: 'Dark slate', background: '#233144', ink: '#e8ecf2', texture: null },
-        { id: 'warm', name: 'Warm paper', background: '#f5e9d4', ink: '#473f35', texture: { kind: 'paper', color: '#9b7952', opacity: 0.12, scale: 32, seed: 42 } },
+        { id: 'light', name: t('presets.standard.light'), background: '#ffffff', ink: '#243449', texture: null },
+        { id: 'dark', name: t('presets.standard.dark'), background: '#233144', ink: '#e8ecf2', texture: null },
+        { id: 'warm', name: t('presets.standard.warm'), background: '#f5e9d4', ink: '#473f35', texture: { kind: 'paper', color: '#9b7952', opacity: 0.12, scale: 32, seed: 42 } },
     ].map(p => ({ id: 'standard-' + target + '-' + p.id, name: p.name, scope: 'user', target, properties: { 'background.color': p.background, 'background.texture': p.texture, ...(target === 'workarea' ? {} : { 'text.color': p.ink, 'style.font': 'sans', 'style.font_size': 16 }) } }));
 }
 export function mergePresetPacks(existing, incoming) {

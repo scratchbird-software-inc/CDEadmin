@@ -1306,8 +1306,8 @@ def _compile_screen_mesh_scene(
     navs = mesh.get('navigations') or []
 
     views = [
-        {'id': 'screen_mesh', 'profile': 'wireframe.ui@1', 'title': f"{mesh.get('name') or 'Screen Mesh'} (Wireframes)"},
-        {'id': 'screen_flow', 'profile': 'wireframe.ui@1', 'title': f"{mesh.get('name') or 'Screen Mesh'} (Navigation Flow)"},
+        {'id': 'screen_mesh', 'profile': 'wireframe.ui@2', 'title': f"{mesh.get('name') or 'Screen Mesh'} (Wireframes)"},
+        {'id': 'screen_flow', 'profile': 'wireframe.flow@1', 'title': f"{mesh.get('name') or 'Screen Mesh'} (Navigation Flow)"},
     ]
     sel_view = view_id if view_id in ('screen_mesh', 'screen_flow') else 'screen_mesh'
 
@@ -1581,7 +1581,7 @@ def compile_robin_scene(
             ddn_sha, sel_vid, tile_size, sm_nodes, sm_edges, [], sm_widgets, c_bounds
         )
         scene = _assemble_scene(
-            ddn_sha, sel_vid, 'wireframe.ui@1', sm_views, tile_size,
+            ddn_sha, sel_vid, 'wireframe.flow@1' if sel_vid == 'screen_flow' else 'wireframe.ui@2', sm_views, tile_size,
             c_bounds, sm_nodes, sm_edges, [], sm_widgets, m_tiles, tiles_map,
         )
         if use_cache and not pinned_positions:

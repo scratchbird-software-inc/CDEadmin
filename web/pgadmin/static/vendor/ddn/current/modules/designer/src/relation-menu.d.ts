@@ -1,4 +1,5 @@
 import { type ProjectedRecord } from '../../presentation/src/native.js';
+import './messages-parts-en.js';
 export type ContextMenuItem = readonly [
     string,
     () => void,

@@ -4,8 +4,10 @@ import { sanitizeSvgAsset } from './svg-assets.js';
 import { analyzePresentedProfile as analyzeProfile, isDataProfile } from '../../presentation/src/adapters.js';
 import { registrations } from '../../runtime/src/registry.js';
 import { createRuntime } from '../../runtime/src/native.js';
-import { resolveProperties, validatePreview, parseStylesheet } from '../../defaults/src/index.js';
-import { publicationScene, resolveRecord, projectSnapshot, availableProjectionProfiles, recordTableData, findRecord, refKey, titleOf, records, tableData, object, str, num, pathValue, unionBounds } from '../../presentation/src/native.js';
+import { t, label, relabel, onLocaleChange } from './i18n.js';
+import './messages-en.js';
+import { resolveProperties, themeInfo, validatePreview, parseStylesheet } from '../../defaults/src/index.js';
+import { publicationScene, resolveRecord, projectSnapshot, availableProjectionProfiles, recordTableData, findRecord, refKey, nameOf as titleOf, records, tableData, object, str, num, pathValue, unionBounds } from '../../presentation/src/native.js';
 import { installUITheme } from './ui-theme.js';
 import { uiIcon } from './ui-icons.js';
 import { createStandardDialog } from './dialogs.js';
@@ -15,6 +17,7 @@ import { registerUICommands, notifyUICommands } from './ui-commands.js';
 import { gridStep, viewSetting } from './grid.js';
 import { installStatusHint, statusHint } from './status-hint.js';
 import { constrainStandaloneViewport, sameBounds } from './standalone-viewport.js';
+import { appendMotion } from './motion.js';
 export { setUITheme, installUITheme, UI_THEME_NAMES, UI_THEME_TOKEN_NAMES } from './ui-theme.js';
 export { installFontResources, listFonts, loadFontFile, getFontResources } from './fonts.js';
 const NS = 'http://www.w3.org/2000/svg';
@@ -45,15 +48,25 @@ function realize(document, primitive, assets, effect) {
         result = svgElement(document, 'ellipse', { cx: b.x + b.width / 2, cy: b.y + b.height / 2, rx: b.width / 2, ry: b.height / 2 });
     }
     else if (primitive.kind === 'text') {
-        result = svgElement(document, 'text');
-        for (const run of primitive.runs) {
-            const span = svgElement(document, 'tspan', { x: run.x, y: run.y, 'font-family': fontFamily(run.fontKey) });
-            span.textContent = run.text;
+        // Every run is its own `text` element with its own x and y (not a `tspan` with x and y): programs that read SVG through a
+        // reduced text model (Qt's, in Gwenview and other KDE tools) ignore the position written on a `tspan` and pile the text up.
+        // A run with DDNN line breaks (U+2028) that no layout split is drawn one line per element. A single run is the element itself;
+        // several runs are wrapped in a group.
+        const texts = primitive.runs.flatMap(run => run.text.includes('\u2028') ? run.text.split('\u2028').map((text, i) => ({ ...run, text, y: run.y + i * Number(run.style['font-size'] ?? 16) * 1.25 })) : [run]).map(run => {
+            const element = svgElement(document, 'text', { x: run.x, y: run.y, 'font-family': fontFamily(run.fontKey) });
+            element.textContent = run.text;
             for (const [key, value] of Object.entries(run.style))
                 if (['font-size', 'font-weight', 'font-style', 'font-variant', 'text-decoration', 'text-anchor', 'fill', 'opacity'].includes(key))
-                    span.setAttribute(key, cssPaint(value));
-            result.append(span);
-        }
+                    element.setAttribute(key, cssPaint(value));
+            return element;
+        });
+        result = texts.length === 1 ? texts[0] : svgElement(document, 'g');
+        if (texts.length !== 1)
+            result.append(...texts);
+        // A run may carry style `rotate` (degrees, about its own x, y): a rotated group title. Every run of the text turns with it.
+        const first = primitive.runs[0], turn = first ? Number(first.style.rotate) : 0;
+        if (first && Number.isFinite(turn) && turn !== 0)
+            result.setAttribute('transform', `rotate(${turn} ${first.x} ${first.y})`);
         return result;
     }
     else if (primitive.kind === 'image' && assets.has(primitive.assetId)) {
@@ -72,6 +85,13 @@ function realize(document, primitive, assets, effect) {
         for (const [key, value] of Object.entries(primitive.paint))
             if (['fill', 'fill-rule', 'stroke', 'stroke-width', 'stroke-dasharray', 'stroke-linecap', 'stroke-linejoin', 'opacity', 'fill-opacity', 'stroke-opacity', 'rx', 'ry'].includes(key))
                 result.setAttribute(key, cssPaint(value));
+    if (primitive.kind === 'path' && primitive.paint['ddn-motion'] !== undefined) {
+        // Item 1.18: connector motion; the route keeps its own attributes and hit testing.
+        const group = svgElement(document, 'g');
+        group.append(result);
+        appendMotion(document, group, result, primitive.d, primitive.paint['ddn-motion']);
+        return group;
+    }
     if ('paint' in primitive) {
         const state = primitive.paint['ddn-design-status'];
         if (typeof state === 'string') {
@@ -119,8 +139,29 @@ export function renderPreviewPrimitives(document, primitives, bounds) {
         group.append(realize(document, primitive, assets, { id: 'ddn-glyph-preview', bounds }));
     return group;
 }
+/**
+ * Text summary of a scene for screen readers, in a fixed order: the views' titles, then the items and the
+ * connections, each list sorted, with each item's own label (which carries data values for charts).
+ */
+function sceneSummary(items) {
+    const labels = (filter) => items.filter(filter).map(item => item.accessible.label.trim()).filter(Boolean).sort((a, b) => a.localeCompare(b, 'en'));
+    const views = labels(item => item.layer === 'views'), relations = labels(item => item.layer === 'relations'), elements = labels(item => item.layer !== 'views' && item.layer !== 'relations');
+    const count = (n, one, many) => `${n} ${n === 1 ? one : many}`;
+    const title = views.length ? views.join(' · ') : 'DDN diagram';
+    const parts = [`${count(elements.length, 'item', 'items')} and ${count(relations.length, 'connection', 'connections')}.`];
+    if (elements.length)
+        parts.push('Items: ' + elements.join('; ') + '.');
+    if (relations.length)
+        parts.push('Connections: ' + relations.join('; ') + '.');
+    return { title, description: parts.join(' ') };
+}
 function serializeScene(document, items, bounds, assets = new Map(), background = 'transparent', texture) {
-    const svg = svgElement(document, 'svg', { viewBox: `${bounds.x} ${bounds.y} ${bounds.width} ${bounds.height}`, width: bounds.width, height: bounds.height, role: 'img' });
+    const svg = svgElement(document, 'svg', { viewBox: `${bounds.x} ${bounds.y} ${bounds.width} ${bounds.height}`, width: bounds.width, height: bounds.height, role: 'img', 'aria-labelledby': 'ddn-title', 'aria-describedby': 'ddn-desc' });
+    // Screen readers (vision aids): the whole picture has a title (its views) and a text summary of what it shows.
+    const summary = sceneSummary(items), title = svgElement(document, 'title', { id: 'ddn-title' }), desc = svgElement(document, 'desc', { id: 'ddn-desc' });
+    title.textContent = summary.title;
+    desc.textContent = summary.description;
+    svg.append(title, desc);
     const css = fontCSS(document, items.flatMap(item => item.primitives.flatMap(p => p.kind === 'text' ? p.runs.map(run => run.fontKey) : [])));
     if (css) {
         const style = svgElement(document, 'style');
@@ -179,12 +220,15 @@ export function createViewer(element, options) {
     const ownsRuntime = !options.runtime;
     const runtime = options.runtime ?? createRuntime(options.runtimeOptions);
     let disposed = false, projection, currentSnapshot, selection, selectedOccurrence;
+    // Item 1.18: the DDNA animation being played, if any (the module is loaded on demand).
+    let playback;
+    const drawnItems = (items) => { const plan = playback?.plans[playback.index]; return playback && plan && playback.step > 0 ? playback.module.applyStep(items, plan, playback.step) : items; };
     let viewport = { bounds: { x: 0, y: 0, width: 1280, height: 800 }, zoom: 1 };
     let preview;
     let stale = false, diagnostics = [];
     let runtimeDiagnostics = [];
     let generation = 0;
-    let styleGeneration = 0, fontGeneration = 0;
+    let styleGeneration = 0, fontGeneration = 0, readerTheme;
     let rendering = Promise.resolve();
     async function waitForRendering() {
         let pending;
@@ -220,43 +264,43 @@ export function createViewer(element, options) {
     container.className = 'ddn-viewer';
     installUITheme(container);
     container.style.height = element.clientHeight > 0 ? '100%' : '600px';
-    container.setAttribute('aria-label', 'DDN diagram viewer');
+    label(container, 'viewer.region', 'aria-label');
     container.tabIndex = -1;
     const style = document.createElement('style');
     style.textContent = `
 .ddn-viewer{font:var(--ddn-ui-font-size) Inter,system-ui,sans-serif;color:var(--ddn-ui-text);display:grid;grid-template-columns:250px minmax(0,1fr);grid-template-rows:auto minmax(200px,1fr) auto;min-height:420px;position:relative;overflow:hidden;background:var(--ddn-ui-bg);border:1px solid var(--ddn-ui-border);border-radius:12px}
 .ddn-viewer *{box-sizing:border-box}.ddn-viewer button,.ddn-viewer input,.ddn-viewer select,.ddn-viewer textarea{font:inherit}
 .ddn-viewer :is(.ddn-viewer-toolbar,.ddn-viewer-outline,.ddn-designer-menu) button{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid transparent;border-radius:8px;background:transparent;color:inherit;padding:6px 8px;min-height:32px;cursor:pointer;font-size:12px;font-weight:500}
-.ddn-viewer :is(.ddn-viewer-toolbar,.ddn-viewer-outline,.ddn-designer-menu) button:hover{background:color-mix(in srgb,var(--ddn-ui-accent) 10%,var(--ddn-ui-surface));color:var(--ddn-ui-accent)}.ddn-viewer :is(.ddn-viewer-toolbar,.ddn-viewer-outline,.ddn-designer-menu) button:disabled{opacity:.45;cursor:default}.ddn-viewer button:focus-visible,.ddn-viewer [tabindex]:focus-visible{outline:2px solid var(--ddn-ui-accent);outline-offset:2px}
+.ddn-viewer :is(.ddn-viewer-toolbar,.ddn-viewer-outline,.ddn-designer-menu) button:hover{background:color-mix(in srgb,var(--ddn-ui-accent) 10%,var(--ddn-ui-surface));color:var(--ddn-ui-accent)}.ddn-viewer :is(.ddn-viewer-toolbar,.ddn-viewer-outline,.ddn-designer-menu) button:disabled{opacity:.45;cursor:default}.ddn-viewer button:focus-visible,.ddn-viewer [tabindex]:focus-visible{outline:var(--ddn-ui-focus-width,2px) solid var(--ddn-ui-accent);outline-offset:2px}
 .ddn-viewer-toolbar{grid-column:1/-1;display:flex;gap:4px;align-items:center;padding:8px 10px;background:var(--ddn-ui-surface);border-bottom:1px solid var(--ddn-ui-border);flex-wrap:wrap}
 .ddn-viewer .ddn-viewer-toolbar button[hidden]{display:none}
 .ddn-viewer .ddn-viewer-toolbar [data-primary]{background:color-mix(in srgb,var(--ddn-ui-accent) 15%,var(--ddn-ui-surface));color:var(--ddn-ui-accent);font-weight:650}
-.ddn-toolbar-group{display:flex;align-items:center;flex-wrap:wrap;gap:3px;padding-right:7px;margin-right:3px;border-right:1px solid var(--ddn-ui-border)}.ddn-toolbar-group:last-child{border-right:0;margin-right:0;padding-right:0}
+.ddn-toolbar-group{display:flex;align-items:center;flex-wrap:wrap;gap:3px;padding-right:7px;margin-right:3px;border-right:1px solid var(--ddn-ui-border)}.ddn-toolbar-group:last-child{border-right:0;margin-right:0;padding-right:0}.ddn-toolbar-group[hidden]{display:none}
 .ddn-viewer-outline{grid-column:1;overflow:auto;padding:14px 10px;border-right:1px solid var(--ddn-ui-border);background:color-mix(in srgb,var(--ddn-ui-surface) 70%,var(--ddn-ui-bg));scrollbar-width:thin;scrollbar-color:var(--ddn-ui-border) transparent}
 .ddn-outline-heading{font-size:10px;font-weight:650;letter-spacing:.11em;text-transform:uppercase;color:var(--ddn-ui-muted);margin:0 0 12px 4px}.ddn-outline-search{display:flex;align-items:center;gap:6px;background:var(--ddn-ui-input);border:1px solid var(--ddn-ui-border);border-radius:8px;padding:0 8px;color:var(--ddn-ui-muted);margin-bottom:10px}
 .ddn-viewer-outline input{min-width:0;width:100%;padding:8px 0;border:0;background:transparent;color:var(--ddn-ui-text);font-size:12px;outline-offset:1px}.ddn-viewer .ddn-viewer-outline .ddn-panel-section>button{display:block;text-align:left;width:100%;margin-top:4px;font-size:12px;overflow-wrap:anywhere;padding:8px 10px;line-height:1.4;color:var(--ddn-ui-muted)}.ddn-viewer-outline button[aria-current=true]{background:color-mix(in srgb,var(--ddn-ui-accent) 13%,var(--ddn-ui-surface));color:var(--ddn-ui-accent);font-weight:650}
 .ddn-viewer-stage{grid-column:2;position:relative;min-width:0;min-height:300px;overflow:hidden;background:#ffffff}.ddn-viewer-stage>svg{display:block;width:100%;height:100%;min-height:300px;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}.ddn-viewer-stage>svg.ddn-panning{cursor:grabbing}.ddn-viewer-stage>svg [data-ref]{cursor:pointer}.ddn-viewer:not([data-ddn-editing]) .ddn-viewer-stage>svg [data-view-frame=true]{cursor:grab}.ddn-viewer[data-ddn-editing] .ddn-viewer-stage>svg [data-ref][data-movable=true]{cursor:move}.ddn-viewer-stage [data-selected=true]{filter:drop-shadow(0 0 3px #2563eb)}.ddn-viewer-stage>svg .ddn-hit{fill:none;stroke:transparent;stroke-width:14;pointer-events:stroke}.ddn-viewer-stage>svg[data-expanded] g[data-occurrence]:not([data-in-expanded=true]){display:none}.ddn-viewer-stage>svg[data-lod=mini] g[data-occurrence]:not([data-view-frame=true]){display:none}.ddn-viewer-stage>svg[data-lod=mini] g[data-view-frame=true]>g{display:none}.ddn-mini-card{cursor:pointer}.ddn-mini-card .ddn-mini-paper{fill:#ffffff;stroke:#94a3b8;stroke-width:1}.ddn-mini-card[data-active=true] .ddn-mini-paper{stroke:#2563eb;stroke-width:2}.ddn-mini-card text{fill:#1f2933;font-family:Inter,system-ui,sans-serif;font-weight:600}.ddn-mini-card .ddn-mini-meta{fill:#64748b;font-weight:400}.ddn-toolbar-group[aria-label=Zoom]{flex-wrap:nowrap;flex:none}.ddn-zoom-readout{min-width:48px;font-variant-numeric:tabular-nums;color:var(--ddn-ui-muted);font-size:11px;justify-content:center}.ddn-viewer-hint{width:min(420px,calc(100% - 32px));position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);max-width:min(420px,calc(100% - 32px));padding:16px 18px;border-radius:12px;background:color-mix(in srgb,var(--ddn-ui-surface) 94%,transparent);color:var(--ddn-ui-text);border:1px solid var(--ddn-ui-border);box-shadow:0 10px 30px color-mix(in srgb,var(--ddn-ui-shadow) 55%,transparent);font-size:13px;line-height:1.5;text-align:center;pointer-events:none}.ddn-viewer-hint button{pointer-events:auto}.ddn-placing .ddn-viewer-hint{width:min(420px,calc(100% - 32px));display:none}.ddn-viewer-hint p{margin:0 0 10px}.ddn-viewer-hint .ddn-hint-actions{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}.ddn-viewer-hint button{border:1px solid var(--ddn-ui-border);background:var(--ddn-ui-input);color:var(--ddn-ui-text);border-radius:8px;padding:6px 12px;font-size:12px;cursor:pointer}.ddn-viewer-hint button[data-primary]{background:var(--ddn-ui-accent);color:var(--ddn-ui-accent-text);border-color:transparent;font-weight:650}.ddn-viewer-hint small{display:block;margin-top:8px;color:var(--ddn-ui-muted);font-size:11px}
 .ddn-viewer-inspector{overflow-wrap:anywhere}.ddn-viewer-inspector>h3{margin:0 0 6px}.ddn-viewer-inspector details{margin-top:12px}.ddn-viewer-inspector summary{cursor:pointer;font-weight:600}.ddn-viewer-inspector dt{font-weight:600;margin-top:8px}.ddn-viewer-inspector dd{margin:2px 0 8px;font:12px 'JetBrains Mono',ui-monospace,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
 .ddn-viewer-status{grid-column:1/-1;padding:8px 12px;border-top:1px solid var(--ddn-ui-border);white-space:pre-wrap;font-size:11px;color:var(--ddn-ui-muted);background:var(--ddn-ui-surface)}.ddn-viewer-overlays{position:absolute;inset:0;pointer-events:none}.ddn-viewer-overlays>*:not(.ddn-ui-layer):not(.ddn-viewer-hint){pointer-events:auto}
-.ddn-viewer[data-controls=host]{grid-template-columns:1fr}.ddn-viewer[data-controls=host] .ddn-viewer-stage{grid-column:1}.ddn-viewer[data-controls=host]>.ddn-viewer-toolbar,.ddn-viewer[data-controls=host]>.ddn-viewer-outline{display:none}
+.ddn-viewer[data-controls=host]{grid-template-columns:1fr;grid-template-rows:minmax(200px,1fr) auto}.ddn-viewer[data-controls=host] .ddn-viewer-stage{grid-column:1}.ddn-viewer[data-controls=host]>.ddn-viewer-toolbar,.ddn-viewer[data-controls=host]>.ddn-viewer-outline{display:none}
 .ddn-viewer[data-ddn-navigator]:not([data-ddn-navigator=docked]):not([data-ddn-dock-left]){grid-template-columns:minmax(0,1fr)}.ddn-viewer[data-ddn-navigator]:not([data-ddn-navigator=docked]):not([data-ddn-dock-left])>.ddn-viewer-stage{grid-column:1}.ddn-viewer[data-ddn-navigator]:not([data-ddn-navigator=docked]):not([data-ddn-dock-left])[data-ddn-dock-right]{grid-template-columns:minmax(0,1fr) 320px}.ddn-viewer[data-ddn-navigator]:not([data-ddn-navigator=docked]):not([data-ddn-dock-left])[data-ddn-dock-right]>.ddn-designer-dock-right{grid-column:2}
 @media(max-width:760px){.ddn-viewer[data-ddn-navigator]:not([data-ddn-navigator=docked]):not([data-ddn-dock-left])[data-ddn-dock-right]{grid-template-columns:minmax(0,1fr)}.ddn-viewer[data-ddn-navigator]:not([data-ddn-navigator=docked]):not([data-ddn-dock-left])[data-ddn-dock-right]>.ddn-designer-dock-right{grid-column:1}.ddn-viewer{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto minmax(340px,1fr) auto;overflow:auto}.ddn-viewer-outline{grid-column:1;grid-row:2;max-height:120px;padding:10px;border-right:0;border-bottom:1px solid var(--ddn-ui-border)}.ddn-outline-heading{display:none}.ddn-viewer-stage{grid-column:1;grid-row:3;min-height:340px}.ddn-viewer-status{grid-row:4}.ddn-viewer-toolbar{padding:6px;gap:3px;min-width:0;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin}.ddn-viewer-toolbar button{white-space:nowrap;flex:none}.ddn-toolbar-group{padding-right:4px;margin-right:0;flex-wrap:nowrap;flex:none}}
 `;
     const toolbar = document.createElement('div');
     toolbar.className = 'ddn-viewer-toolbar';
     toolbar.setAttribute('role', 'toolbar');
-    toolbar.setAttribute('aria-label', 'Diagram navigation');
+    label(toolbar, 'viewer.toolbar', 'aria-label');
     const outline = document.createElement('nav');
     outline.className = 'ddn-viewer-outline';
-    outline.setAttribute('aria-label', 'Semantic outline');
+    label(outline, 'viewer.outline', 'aria-label');
     const search = document.createElement('input');
     search.type = 'search';
-    search.placeholder = 'Find a view or element';
-    search.setAttribute('aria-label', 'Search diagram');
+    label(search, 'viewer.search.placeholder', 'placeholder');
+    label(search, 'viewer.search.label', 'aria-label');
     const outlineList = document.createElement('div');
     const outlineHeading = document.createElement('div');
     outlineHeading.className = 'ddn-outline-heading';
-    outlineHeading.textContent = 'Navigator';
+    label(outlineHeading, 'viewer.navigator');
     outlineHeading.style.cssText = 'display:flex;align-items:center;gap:4px;letter-spacing:normal';
     const searchGroup = document.createElement('div');
     searchGroup.className = 'ddn-outline-search';
@@ -265,13 +309,15 @@ export function createViewer(element, options) {
     outlineSections.className = 'ddn-panel-sections';
     outlineList.className = 'ddn-panel-section';
     let outlineSection = 'all';
-    const outlineTabs = sideTabs(outlineSections, 'Navigator sections', [{ id: 'all', label: 'All items', icon: 'layers' }, { id: 'views', label: 'Views', icon: 'grid' }, { id: 'elements', label: 'Elements', icon: 'table' }, { id: 'relations', label: 'Connections', icon: 'link' }], outlineSection, id => { outlineSection = id; outlineTabs.label(outlineList); renderOutline(); });
+    const outlineTabs = sideTabs(outlineSections, { key: 'viewer.navigator.sections' }, [{ id: 'all', key: 'viewer.navigator.all', icon: 'layers' }, { id: 'views', key: 'viewer.navigator.views', icon: 'grid' }, { id: 'elements', key: 'viewer.navigator.elements', icon: 'table' }, { id: 'relations', key: 'viewer.navigator.relations', icon: 'link' }], outlineSection, id => { outlineSection = id; outlineTabs.label(outlineList); renderOutline(); });
     outlineTabs.connect(outlineList);
     outlineSections.append(outlineList);
     outline.append(outlineHeading, searchGroup, outlineSections);
     const stage = document.createElement('div');
     stage.className = 'ddn-viewer-stage';
-    const svg = svgElement(document, 'svg', { role: 'graphics-document', 'aria-label': 'Diagram workarea', tabindex: 0 });
+    // The diagram keeps its own geometry and reading order in a right-to-left interface.
+    stage.dir = 'ltr';
+    const svg = svgElement(document, 'svg', { role: 'graphics-document', 'aria-label': t('viewer.workarea'), tabindex: 0 });
     stage.append(svg);
     const overlays = document.createElement('div');
     overlays.className = 'ddn-viewer-overlays';
@@ -281,7 +327,7 @@ export function createViewer(element, options) {
     const inspector = document.createElement('section');
     let inspectionDialog;
     inspector.className = 'ddn-viewer-inspector';
-    inspector.setAttribute('aria-label', 'Item inspection');
+    label(inspector, 'viewer.inspection', 'aria-label');
     const status = document.createElement('div');
     status.className = 'ddn-viewer-status';
     status.setAttribute('role', 'status');
@@ -289,8 +335,10 @@ export function createViewer(element, options) {
     container.dataset.controls = options.controls ?? 'standard';
     container.append(style, toolbar, outline, stage, status);
     element.append(container);
-    const navigatorDrawer = createDrawer(outline, { id: 'navigator', title: 'Navigator', container, header: outlineHeading, width: 380, onMode(mode) { container.dataset.ddnNavigator = mode; }, onBlocked() { announce('The browser blocked the new window. The navigator floats here; allow pop-ups to move it to another monitor.'); } });
+    const navigatorDrawer = createDrawer(outline, { id: 'navigator', title: t('viewer.navigator'), container, header: outlineHeading, width: 380, onMode(mode) { container.dataset.ddnNavigator = mode; } });
     cleanups.push(() => navigatorDrawer.destroy());
+    // Interface language (part C): relabel keyed elements at once, then redraw the parts built from text.
+    cleanups.push(onLocaleChange(() => { relabel(container); styleGeneration++; schedule(); }));
     const emit = (event) => {
         for (const listener of [...listeners])
             listener(event);
@@ -362,7 +410,7 @@ export function createViewer(element, options) {
             svg.setAttribute('data-lod', 'mini');
         else
             svg.removeAttribute('data-lod');
-        for (const item of projection.items) {
+        for (const item of drawnItems(projection.items)) {
             if (!intersects(item.bounds, overscan))
                 continue;
             let group = existing.get(item.occurrence);
@@ -405,6 +453,14 @@ export function createViewer(element, options) {
         for (const child of existing.values())
             child.remove();
         drawMiniCards(mini, scale);
+        // Item 1.18: connector motion stops at its first frame when the reader asks for reduced motion.
+        const reduced = !!document.defaultView?.matchMedia?.('(prefers-reduced-motion: reduce)').matches || !!svg.closest('[data-ddn-motion=reduced]');
+        if (reduced) {
+            svg.pauseAnimations?.();
+            svg.setCurrentTime?.(0);
+        }
+        else
+            svg.unpauseAnimations?.();
     }
     /** A session-only alignment grid; it is never part of captures or the source. */
     function drawGrid(visible, scale) {
@@ -453,7 +509,7 @@ export function createViewer(element, options) {
             if (!b || !frame)
                 continue;
             const count = projection.entries.filter(e => e.definition.owner !== 'view' && refKey(e.view.ref) === refKey(view.ref)).length;
-            const card = svgElement(document, 'g', { class: 'ddn-mini-card', role: 'button', tabindex: 0, 'aria-label': `${titleOf(view.record)} — ${count} elements. Enter to expand view`, 'data-ref': JSON.stringify(view.ref), 'data-occurrence-ref': frame.item.occurrence, 'data-active': String(activeKey === refKey(view.ref)) });
+            const card = svgElement(document, 'g', { class: 'ddn-mini-card', role: 'button', tabindex: 0, 'aria-label': t('viewer.card.label', { title: titleOf(view.record), count }), 'data-ref': JSON.stringify(view.ref), 'data-occurrence-ref': frame.item.occurrence, 'data-active': String(activeKey === refKey(view.ref)) });
             card.append(svgElement(document, 'rect', { x: b.x, y: b.y, width: b.width, height: b.height, rx: Math.min(24, 12 / scale), class: 'ddn-mini-paper' }));
             const size = Math.min(b.height / 10, b.width / 16, Math.max(14, 22 / scale)), glyph = Math.min(b.width / 3, size * 1.6);
             const gx = b.x + b.width / 2 - glyph / 2, gy = b.y + b.height * 0.22;
@@ -468,7 +524,7 @@ export function createViewer(element, options) {
             title.textContent = label.length > 28 ? label.slice(0, 27) + '…' : label;
             card.append(title);
             const meta = svgElement(document, 'text', { x: b.x + b.width / 2, y: gy + glyph * 1.3 + size * 2.4, 'text-anchor': 'middle', 'font-size': size * 0.7, class: 'ddn-mini-meta' });
-            meta.textContent = `${count} element${count === 1 ? '' : 's'} · double-click to open`;
+            meta.textContent = t('viewer.card.meta', { count });
             card.append(meta);
             card.addEventListener('dblclick', () => { void viewer.navigate({ kind: 'expand-view', target: view.ref }); });
             card.addEventListener('keydown', event => { if (event.key === 'Enter' || event.key === ' ') {
@@ -528,7 +584,7 @@ export function createViewer(element, options) {
             inspectionDialog.element.focus();
             return;
         }
-        inspectionDialog = createStandardDialog(overlays, { title: 'Item details', modal: false, onClose() { inspectionDialog = undefined; } });
+        inspectionDialog = createStandardDialog(overlays, { title: t('viewer.details.title'), modal: false, onClose() { inspectionDialog = undefined; } });
         inspectionDialog.body.append(inspector);
         renderInspection();
     }
@@ -537,7 +593,7 @@ export function createViewer(element, options) {
             return;
         inspector.replaceChildren();
         if (!selection || !currentSnapshot) {
-            inspector.textContent = 'Select an item to inspect its full values and inherited settings.';
+            inspector.textContent = t('viewer.details.empty');
             return;
         }
         const found = findRecord(currentSnapshot, selection);
@@ -553,7 +609,7 @@ export function createViewer(element, options) {
         inspector.append(summary);
         renderAnalysis(found.ref);
         const details = document.createElement('details'), detailsLabel = document.createElement('summary');
-        detailsLabel.textContent = 'All properties and inheritance';
+        detailsLabel.textContent = t('viewer.details.all');
         details.append(detailsLabel, id);
         const list = document.createElement('dl');
         const resolved = styledResolve(currentSnapshot, selection);
@@ -566,7 +622,7 @@ export function createViewer(element, options) {
         }
         if (found.record.data || found.record.draft || found.record.content || found.record.projection) {
             const term = document.createElement('dt');
-            term.textContent = 'Complete content';
+            term.textContent = t('viewer.details.content');
             const value = document.createElement('dd');
             value.textContent = JSON.stringify({ data: found.record.data, draft: found.record.draft, content: found.record.content, ...(found.record.profile === 'table.records@1' ? { projectedTable: recordTableData(currentSnapshot, found) } : {}) }, null, 2);
             list.append(term, value);
@@ -581,9 +637,9 @@ export function createViewer(element, options) {
         if (analysis.kind === 'none')
             return;
         const section = document.createElement('section');
-        section.setAttribute('aria-label', 'Profile analysis');
+        section.setAttribute('aria-label', t('viewer.analysis'));
         const title = document.createElement('h4');
-        title.textContent = analysis.kind === 'decision' ? 'Decision analysis' : analysis.kind === 'flat-state' ? 'Declared trace analysis' : 'Critical path';
+        title.textContent = t(analysis.kind === 'decision' ? 'viewer.analysis.decision' : analysis.kind === 'flat-state' ? 'viewer.analysis.trace' : 'viewer.analysis.critical');
         const result = document.createElement('pre');
         result.style.cssText = 'white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px';
         result.setAttribute('aria-live', 'polite');
@@ -598,7 +654,7 @@ export function createViewer(element, options) {
                 const enabled = document.createElement('input');
                 enabled.type = 'checkbox';
                 enabled.checked = domain.optional !== true;
-                enabled.setAttribute('aria-label', 'Supply ' + name);
+                enabled.setAttribute('aria-label', t('viewer.analysis.supply', { name }));
                 label.append(enabled, ' ' + name + ' ');
                 const choices = domain.type === 'boolean' ? [false, true] : Array.isArray(domain.values) ? [...domain.values] : [];
                 if (domain.nullable === true)
@@ -606,7 +662,7 @@ export function createViewer(element, options) {
                 let read;
                 if (domain.type !== 'number') {
                     const input = document.createElement('select');
-                    input.setAttribute('aria-label', 'Decision input ' + name);
+                    input.setAttribute('aria-label', t('viewer.analysis.input', { name }));
                     for (const [index, value] of choices.entries()) {
                         const option = document.createElement('option');
                         option.value = String(index);
@@ -620,7 +676,7 @@ export function createViewer(element, options) {
                     const input = document.createElement('input');
                     input.type = 'number';
                     input.step = 'any';
-                    input.setAttribute('aria-label', 'Decision input ' + name);
+                    input.setAttribute('aria-label', t('viewer.analysis.input', { name }));
                     if (typeof domain.min === 'number') {
                         input.min = String(domain.min);
                         input.value = String(domain.min);
@@ -630,7 +686,7 @@ export function createViewer(element, options) {
                     label.append(input);
                     const nullValue = document.createElement('input');
                     nullValue.type = 'checkbox';
-                    nullValue.setAttribute('aria-label', 'Null ' + name);
+                    nullValue.setAttribute('aria-label', t('viewer.analysis.null', { name }));
                     if (domain.nullable === true)
                         label.append(nullValue, ' null');
                     read = () => nullValue.checked ? null : input.value !== '' && input.checkValidity() ? Number(input.value) : (() => { throw Error('Enter a number within the declared range for ' + name); })();
@@ -640,7 +696,7 @@ export function createViewer(element, options) {
             }
             const calculate = document.createElement('button');
             calculate.type = 'button';
-            calculate.textContent = 'Match inputs';
+            calculate.textContent = t('viewer.analysis.match');
             calculate.addEventListener('click', () => {
                 try {
                     const values = {};
@@ -731,7 +787,7 @@ export function createViewer(element, options) {
     }
     function fit(bounds, target, mode) { const pad = standalone ? 0 : 24; setCamera({ bounds: { x: bounds.x - pad, y: bounds.y - pad, width: bounds.width + pad * 2, height: bounds.height + pad * 2 }, zoom: 1, ...(target ? { activeView: target } : {}) }, true, mode); }
     const cssCache = new Map();
-    function styledResolve(snapshot, target, context = {}) {
+    function styledResolve(snapshot, target, context = {}, reader = true) {
         const files = Array.isArray(object(snapshot.normalized).files) ? object(snapshot.normalized).files : [];
         const rootDocument = object(files.map(object).find(f => f.location === snapshot.rootFile)?.document);
         const ownDocument = object(files.map(object).find(f => f.location === target.file)?.document);
@@ -776,15 +832,16 @@ export function createViewer(element, options) {
             rules.push(...parsed.rules);
             problems.push(...parsed.diagnostics);
         }
-        const result = resolveProperties(snapshot, target, { ...context, styles: rules });
+        const result = resolveProperties(snapshot, target, { ...context, styles: rules, ...(reader && readerTheme ? { readerTheme } : {}) });
         return { ...result, diagnostics: [...problems, ...result.diagnostics] };
     }
     const canvas = document.createElement('canvas');
-    const measure = (value, size, font) => {
+    // The width of text depends on its weight as well as its size: bold text is wider, and the diagram draws titles and labels in bold.
+    const measure = (value, size, font, weight = 400) => {
         const context = canvas.getContext('2d');
         if (!context)
             return value.length * size * .58;
-        context.font = `${size}px ${fontFamily(font)}`;
+        context.font = `${weight} ${size}px ${fontFamily(font)}`;
         return context.measureText(value).width;
     };
     async function loadAssets(scene, current) {
@@ -921,8 +978,9 @@ export function createViewer(element, options) {
             stage.style.backgroundColor = cssPaint(workareaBackground);
         }
         else {
-            workareaBackground = '#f2f4f7';
+            workareaBackground = themeInfo(readerTheme)?.background ?? '#f2f4f7';
             workareaTexture = undefined;
+            stage.style.backgroundColor = cssPaint(workareaBackground);
         }
         diagnostics = [...runtimeDiagnostics, ...(report?.diagnostics ?? [])];
         const geographyProblems = await loadGeography(snapshot, current);
@@ -950,9 +1008,10 @@ export function createViewer(element, options) {
         const viewChanged = nextStandalone && refKey(projection?.views[0]?.ref ?? { file: '', id: '' }) !== refKey(nextProjection.views[0]?.ref ?? { file: '', id: '' });
         currentSnapshot = snapshot;
         projection = nextProjection;
+        refreshPlayback();
         standalone = nextStandalone;
         container.dataset.ddnDocumentMode = standalone ? 'standalone' : 'workarea';
-        svg.setAttribute('aria-label', standalone ? 'Standalone diagram view' : 'Diagram workarea');
+        svg.setAttribute('aria-label', t(standalone ? 'viewer.standalone' : 'viewer.workarea'));
         if (modeChanged || viewChanged) {
             history.length = 0;
             historyIndex = -1;
@@ -975,9 +1034,9 @@ export function createViewer(element, options) {
         renderInspection();
         renderHint();
         updateToolbarState();
-        const messages = [stale ? 'Showing the last valid version; the source has an error.' : '', !projection.coverage.complete ? 'Partial display: ' + projection.coverage.unavailable.join(', ') : '', ...diagnostics.filter(d => d.severity !== 'info').slice(0, 5).map(d => d.message)].filter(Boolean);
+        const messages = [stale ? t('viewer.status.stale') : '', !projection.coverage.complete ? t('viewer.status.partial', { list: projection.coverage.unavailable.join(', ') }) : '', ...diagnostics.filter(d => d.severity !== 'info').slice(0, 5).map(d => d.message)].filter(Boolean);
         const elements = projection.entries.length - projection.views.length;
-        announce(messages.join('\n') || `${projection.views.length} view${projection.views.length === 1 ? '' : 's'} · ${elements} element${elements === 1 ? '' : 's'}`);
+        announce(messages.join('\n') || t('viewer.status.summary', { views: t('viewer.status.views', { count: projection.views.length }), elements: t('viewer.status.elements', { count: elements }) }));
         emit({ kind: 'diagnostics', revision: snapshot.revision, diagnostics });
         emit({ kind: 'ready', revision: snapshot.revision });
     }
@@ -990,11 +1049,11 @@ export function createViewer(element, options) {
         if (queued)
             return;
         queued = true;
-        rendering = Promise.resolve().then(async () => { queued = false; await refresh(); }).catch(error => { diagnostics.push({ code: 'render-failed', severity: 'error', message: String(error) }); announce(`Display failed: ${String(error)}`); emit({ kind: 'diagnostics', diagnostics }); });
+        rendering = Promise.resolve().then(async () => { queued = false; await refresh(); }).catch(error => { diagnostics.push({ code: 'render-failed', severity: 'error', message: String(error) }); announce(t('viewer.status.failed', { error: String(error) })); emit({ kind: 'diagnostics', diagnostics }); });
     };
     const unsubscribe = runtime.subscribe(event => {
         if (event.kind === 'disposed') {
-            announce('Runtime closed.');
+            announce(t('viewer.status.closed'));
             return;
         }
         if (event.kind === 'diagnostics') {
@@ -1006,30 +1065,130 @@ export function createViewer(element, options) {
             schedule();
     });
     cleanups.push(unsubscribe);
-    const toolbarGroup = (name) => { const group = document.createElement('div'); group.className = 'ddn-toolbar-group'; group.setAttribute('role', 'group'); group.setAttribute('aria-label', name); toolbar.append(group); return group; };
-    const navGroups = { details: toolbarGroup('Details'), fit: toolbarGroup('Fit and expand'), history: toolbarGroup('Position history'), zoom: toolbarGroup('Zoom') };
-    const button = (label, action, group, title) => {
+    const toolbarGroup = (key) => { const group = document.createElement('div'); group.className = 'ddn-toolbar-group'; group.setAttribute('role', 'group'); label(group, key, 'aria-label'); toolbar.append(group); return group; };
+    const navGroups = { details: toolbarGroup('viewer.group.details'), fit: toolbarGroup('viewer.group.fit'), history: toolbarGroup('viewer.group.history'), zoom: toolbarGroup('viewer.group.zoom') };
+    // Toolbar buttons take catalogue keys; the text sits in its own span so a live relabel keeps the icon.
+    const button = (key, action, group, titleKey) => {
         const item = document.createElement('button');
-        item.textContent = label;
-        const icon = { 'Item details': 'info', 'Fit all': 'fit', 'Fit view': 'fit', 'Expand view': 'expand', 'Shrink to workarea': 'layers', 'Back': 'arrow-left', 'Forward': 'arrow-right' }[label];
+        item.append(label(document.createElement('span'), key));
+        const icon = { 'viewer.button.details': 'info', 'viewer.button.fitAll': 'fit', 'viewer.button.fitView': 'fit', 'viewer.button.expand': 'expand', 'viewer.button.back': 'arrow-left', 'viewer.button.forward': 'arrow-right' }[key];
         if (icon)
             item.prepend(uiIcon(document, icon));
         item.type = 'button';
-        if (title)
-            item.title = title;
+        if (titleKey)
+            label(item, titleKey, 'title');
         item.addEventListener('click', action);
         (group ?? toolbar).append(item);
         return item;
     };
+    // ----- Item 1.18: DDNA playback (play, pause, step, restart). The player module loads only when
+    // the workarea has an animation; a step changes the drawn scene, never the model.
+    const playGroup = toolbarGroup('viewer.group.animation');
+    playGroup.hidden = true;
+    const playSelect = document.createElement('select');
+    label(playSelect, 'viewer.animation', 'aria-label');
+    const playStatus = document.createElement('span');
+    playStatus.className = 'ddn-play-status';
+    playStatus.setAttribute('aria-live', 'polite');
+    const showStep = () => {
+        if (!playback)
+            return;
+        const plan = playback.plans[playback.index];
+        const step = plan && playback.step > 0 ? plan.steps[playback.step - 1] : undefined;
+        playStatus.textContent = !plan ? '' : playback.step === 0 ? t('viewer.animation.start', { total: plan.steps.length }) : step?.caption ? t('viewer.animation.stepCaption', { step: playback.step, total: plan.steps.length, caption: step.caption }) : t('viewer.animation.step', { step: playback.step, total: plan.steps.length });
+        container.dataset.ddnAnimationStep = String(playback.step);
+        draw();
+    };
+    const advance = () => {
+        const plan = playback?.plans[playback.index];
+        if (!playback || !plan || playback.step >= plan.steps.length)
+            return false;
+        playback.step++;
+        showStep();
+        return true;
+    };
+    const stopTimer = () => {
+        if (playback?.timer !== undefined)
+            clearTimeout(playback.timer);
+        if (playback)
+            playback.timer = undefined;
+        label(playButton.querySelector('span'), 'viewer.animation.play');
+        playButton.setAttribute('aria-pressed', 'false');
+    };
+    const tick = () => {
+        const plan = playback?.plans[playback.index];
+        if (!playback || !plan || !advance()) {
+            stopTimer();
+            return;
+        }
+        playback.timer = setTimeout(tick, plan.steps[playback.step - 1].duration);
+    };
+    playSelect.addEventListener('change', () => { if (!playback)
+        return; stopTimer(); playback.index = playSelect.selectedIndex; playback.step = 0; showStep(); });
+    playGroup.append(playSelect);
+    button('viewer.animation.restart', () => { if (!playback)
+        return; stopTimer(); playback.step = 0; showStep(); }, playGroup, 'viewer.animation.restart.title');
+    const playButton = button('viewer.animation.play', () => {
+        if (!playback)
+            return;
+        if (playback.timer !== undefined) {
+            stopTimer();
+            return;
+        }
+        const plan = playback.plans[playback.index];
+        if (plan && playback.step >= plan.steps.length)
+            playback.step = 0;
+        label(playButton.querySelector('span'), 'viewer.animation.pause');
+        playButton.setAttribute('aria-pressed', 'true');
+        tick();
+    }, playGroup, 'viewer.animation.play.title');
+    playButton.setAttribute('aria-pressed', 'false');
+    button('viewer.animation.next', () => { if (!playback)
+        return; stopTimer(); if (!advance()) {
+        playback.step = 0;
+        showStep();
+    } }, playGroup, 'viewer.animation.next.title');
+    playGroup.append(playStatus);
+    function refreshPlayback() {
+        const files = currentSnapshot?.normalized?.files;
+        const animated = Array.isArray(files) && files.some(f => {
+            const d = f.document;
+            return Array.isArray(d?.animations) && d.animations.length > 0 || Array.isArray(d?.views) && d.views.some(v => Array.isArray(v.animation?.steps) && (v.animation.steps.length > 0));
+        });
+        if (!animated || !currentSnapshot) {
+            if (playback) {
+                stopTimer();
+                playback = undefined;
+                delete container.dataset.ddnAnimationStep;
+            }
+            playGroup.hidden = true;
+            return;
+        }
+        const snapshot = currentSnapshot;
+        void import('./animation.js').then(module => {
+            if (disposed || snapshot !== currentSnapshot)
+                return;
+            const plans = module.plansOf(snapshot), previous = playback?.plans[playback.index]?.name;
+            const found = plans.findIndex(p => p.name === previous), index = Math.max(0, found);
+            const step = playback && found >= 0 ? Math.min(playback.step, plans[index]?.steps.length ?? 0) : 0, timer = found >= 0 ? playback?.timer : undefined;
+            if (found < 0 && playback)
+                stopTimer();
+            playback = { module, plans, index, step, timer };
+            playSelect.replaceChildren(...plans.map(p => { const option = document.createElement('option'); option.textContent = p.name; return option; }));
+            playSelect.selectedIndex = index;
+            playGroup.hidden = !plans.length;
+            showStep();
+        });
+    }
     const currentViewRef = () => selection ? projection?.entries.find(e => refKey(e.definition.ref) === refKey(selection))?.view.ref ?? viewport.activeView ?? projection?.views[0]?.ref : viewport.activeView ?? projection?.views[0]?.ref;
-    const detailsButton = button('Item details', openInspection, navGroups.details, 'Show every property of the selected element, with where each value comes from');
-    const fitAllButton = button('Fit all', () => void viewer.navigate({ kind: 'fit-workarea' }), navGroups.fit, 'Show the whole workarea — every view (0)');
-    const fitViewButton = button('Fit view', () => {
+    const detailsButton = button('viewer.button.details', openInspection, navGroups.details, 'viewer.button.details.title');
+    const fitAllButton = button('viewer.button.fitAll', () => void viewer.navigate({ kind: 'fit-workarea' }), navGroups.fit, 'viewer.button.fitAll.title');
+    const fitViewButton = button('viewer.button.fitView', () => {
         const ref = currentViewRef();
         if (ref)
             void viewer.navigate({ kind: 'fit-view', target: ref });
-    }, navGroups.fit, 'Frame the current view inside the workarea');
-    const expandButton = button('Expand view', () => {
+    }, navGroups.fit, 'viewer.button.fitView.title');
+    const expandButton = button('viewer.button.expand', () => {
         if (expandedView) {
             void viewer.navigate({ kind: 'restore' });
             return;
@@ -1037,18 +1196,18 @@ export function createViewer(element, options) {
         const ref = currentViewRef();
         if (ref)
             void viewer.navigate({ kind: 'expand-view', target: ref });
-    }, navGroups.fit, 'Fill the viewing area with the current view and hide the workarea; press again to shrink back');
-    const backButton = button('Back', () => void viewer.navigate({ kind: 'back' }), navGroups.history, 'Previous position and zoom');
-    const forwardButton = button('Forward', () => void viewer.navigate({ kind: 'forward' }), navGroups.history, 'Next position and zoom');
-    button('−', () => { const rect = svg.getBoundingClientRect(); zoomAt(1 / 1.2, rect.left + rect.width / 2, rect.top + rect.height / 2, true); }, navGroups.zoom, 'Zoom out (−). Mouse wheel zooms at the pointer; pinch on touch');
+    }, navGroups.fit, 'viewer.button.expand.title');
+    const backButton = button('viewer.button.back', () => void viewer.navigate({ kind: 'back' }), navGroups.history, 'viewer.button.back.title');
+    const forwardButton = button('viewer.button.forward', () => void viewer.navigate({ kind: 'forward' }), navGroups.history, 'viewer.button.forward.title');
+    button('−', () => { const rect = svg.getBoundingClientRect(); zoomAt(1 / 1.2, rect.left + rect.width / 2, rect.top + rect.height / 2, true); }, navGroups.zoom, 'viewer.button.zoomOut.title');
     const zoomReadout = document.createElement('button');
     zoomReadout.type = 'button';
     zoomReadout.className = 'ddn-zoom-readout';
-    zoomReadout.title = 'Current zoom — click to fit all';
+    label(zoomReadout, 'viewer.zoom.fitAll', 'title');
     zoomReadout.textContent = '100%';
     zoomReadout.addEventListener('click', () => void viewer.navigate({ kind: 'fit-workarea' }));
     navGroups.zoom.append(zoomReadout);
-    button('+', () => { const rect = svg.getBoundingClientRect(); zoomAt(1.2, rect.left + rect.width / 2, rect.top + rect.height / 2, true); }, navGroups.zoom, 'Zoom in (+)');
+    button('+', () => { const rect = svg.getBoundingClientRect(); zoomAt(1.2, rect.left + rect.width / 2, rect.top + rect.height / 2, true); }, navGroups.zoom, 'viewer.button.zoomIn.title');
     function updateToolbarState() {
         const views = projection?.views.length ?? 0;
         const percent = Math.round(screenScale() * 100);
@@ -1056,12 +1215,15 @@ export function createViewer(element, options) {
         fitAllButton.hidden = standalone;
         expandButton.hidden = standalone;
         fitAllButton.disabled = !projection || standalone;
-        zoomReadout.title = standalone ? 'Current zoom — click to fit view' : 'Current zoom — click to fit all';
-        fitAllButton.title = views ? `Show the whole workarea — ${views} view${views === 1 ? '' : 's'}` : 'Show the whole workarea';
+        label(zoomReadout, standalone ? 'viewer.zoom.fitView' : 'viewer.zoom.fitAll', 'title');
+        if (views)
+            label(fitAllButton, 'viewer.button.fitAll.titleCount', 'title', { count: views });
+        else
+            label(fitAllButton, 'viewer.button.fitAll.title', 'title');
         fitViewButton.disabled = !views || !!expandedView && !standalone;
-        fitViewButton.title = standalone ? 'Frame the standalone view' : 'Frame the current view inside the workarea';
+        label(fitViewButton, standalone ? 'viewer.button.fitView.standalone' : 'viewer.button.fitView.title', 'title');
         expandButton.disabled = !views || standalone;
-        expandButton.replaceChildren(uiIcon(document, expandedView ? 'layers' : 'expand'), document.createTextNode(expandedView ? 'Shrink to workarea' : 'Expand view'));
+        expandButton.replaceChildren(uiIcon(document, expandedView ? 'layers' : 'expand'), label(document.createElement('span'), expandedView ? 'viewer.button.shrink' : 'viewer.button.expand'));
         expandButton.setAttribute('aria-pressed', String(!!expandedView));
         backButton.disabled = historyIndex < 0;
         forwardButton.disabled = !history[historyIndex + 2];
@@ -1092,22 +1254,22 @@ export function createViewer(element, options) {
         zoomBy(percent / 100 / screenScale()); };
     const views = () => projection?.views.length ?? 0;
     cleanups.push(registerUICommands(container, [
-        { id: 'view.details', label: 'Item details', run: openInspection, enabled: () => !!projection },
-        { id: 'view.fit-workarea', label: 'Fit workarea', run: () => void viewer.navigate({ kind: 'fit-workarea' }), enabled: () => !!projection && !standalone },
-        { id: 'view.fit-view', label: 'Fit current view', run: () => fitViewButton.click(), enabled: () => !!views() && (!expandedView || standalone) },
-        { id: 'view.fit-selection', label: 'Fit selection', hint: 'Select an element first.', run: () => { if (selection)
+        { id: 'view.details', get label() { return t('viewer.command.details'); }, run: openInspection, enabled: () => !!projection },
+        { id: 'view.fit-workarea', get label() { return t('viewer.command.fitWorkarea'); }, run: () => void viewer.navigate({ kind: 'fit-workarea' }), enabled: () => !!projection && !standalone },
+        { id: 'view.fit-view', get label() { return t('viewer.command.fitView'); }, run: () => fitViewButton.click(), enabled: () => !!views() && (!expandedView || standalone) },
+        { id: 'view.fit-selection', get label() { return t('viewer.command.fitSelection'); }, get hint() { return t('viewer.command.fitSelection.hint'); }, run: () => { if (selection)
                 void viewer.navigate({ kind: 'focus', target: selection }); }, enabled: () => !!selection && !!projection },
-        { id: 'view.expand', label: 'Expand view', run: () => expandButton.click(), enabled: () => !!views() && !standalone, checked: () => !!expandedView },
-        { id: 'view.back', label: 'Back', run: () => void viewer.navigate({ kind: 'back' }), enabled: () => historyIndex >= 0 },
-        { id: 'view.forward', label: 'Forward', run: () => void viewer.navigate({ kind: 'forward' }), enabled: () => !!history[historyIndex + 2] },
-        { id: 'view.zoom-in', label: 'Zoom in', run: () => zoomBy(1.2), enabled: () => !!projection },
-        { id: 'view.zoom-out', label: 'Zoom out', run: () => zoomBy(1 / 1.2), enabled: () => !!projection },
-        { id: 'view.zoom', label: 'Zoom', run: value => zoomTo(Number(value)), enabled: () => !!projection, value: () => Math.round(screenScale() * 100) + '%' },
-        { id: 'view.actual-size', label: 'Actual size', run: () => zoomTo(100), enabled: () => !!projection },
-        { id: 'edit.find', label: 'Find…', run: () => { search.focus(); search.select(); }, enabled: () => !!projection },
-        { id: 'view.selection', label: 'Selection', run: () => { }, enabled: () => !!selection, value: () => selection ? JSON.stringify(selection) : '' },
+        { id: 'view.expand', get label() { return t('viewer.command.expand'); }, run: () => expandButton.click(), enabled: () => !!views() && !standalone, checked: () => !!expandedView },
+        { id: 'view.back', get label() { return t('viewer.command.back'); }, run: () => void viewer.navigate({ kind: 'back' }), enabled: () => historyIndex >= 0 },
+        { id: 'view.forward', get label() { return t('viewer.command.forward'); }, run: () => void viewer.navigate({ kind: 'forward' }), enabled: () => !!history[historyIndex + 2] },
+        { id: 'view.zoom-in', get label() { return t('viewer.command.zoomIn'); }, run: () => zoomBy(1.2), enabled: () => !!projection },
+        { id: 'view.zoom-out', get label() { return t('viewer.command.zoomOut'); }, run: () => zoomBy(1 / 1.2), enabled: () => !!projection },
+        { id: 'view.zoom', get label() { return t('viewer.command.zoom'); }, run: value => zoomTo(Number(value)), enabled: () => !!projection, value: () => Math.round(screenScale() * 100) + '%' },
+        { id: 'view.actual-size', get label() { return t('viewer.command.actualSize'); }, run: () => zoomTo(100), enabled: () => !!projection },
+        { id: 'edit.find', get label() { return t('viewer.command.find'); }, run: () => { search.focus(); search.select(); }, enabled: () => !!projection },
+        { id: 'view.selection', get label() { return t('viewer.command.selection'); }, run: () => { }, enabled: () => !!selection, value: () => selection ? JSON.stringify(selection) : '' },
         // Hosts call this after changing session display settings (grid, level of detail).
-        { id: 'view.redraw', label: 'Redraw', run: () => { draw(); updateToolbarState(); emit({ kind: 'viewport', ...(viewport.activeView ? { target: viewport.activeView } : {}) }); } },
+        { id: 'view.redraw', get label() { return t('viewer.command.redraw'); }, run: () => { draw(); updateToolbarState(); emit({ kind: 'viewport', ...(viewport.activeView ? { target: viewport.activeView } : {}) }); } },
     ]));
     let hintElement;
     const configuredEmptyViews = new Map();
@@ -1147,16 +1309,16 @@ export function createViewer(element, options) {
             b.dataset.primary = ''; b.addEventListener('click', () => container.dispatchEvent(new CustomEvent('ddn:action', { detail, bubbles: true }))); actions.append(b); return b; };
         if (editing) {
             const newDocument = !views && !runtime.sources()?.files.some(file => file.text.trim());
-            text.textContent = newDocument ? 'Create a workarea or a standalone view.' : 'What kind of diagram or graph do you want this view to display?';
-            action(newDocument ? 'New document…' : 'Choose diagram type…', { action: 'choose-view-type' }, true);
+            text.textContent = t(newDocument ? 'viewer.hint.newDocument' : 'viewer.hint.chooseType');
+            action(t(newDocument ? 'viewer.hint.newDocument.action' : 'viewer.hint.chooseType.action'), { action: 'choose-view-type' }, true);
         }
         else {
-            text.textContent = views ? 'This view has no elements.' : 'This document has no view to show.';
-            action('Open a sample…', { action: 'open-sample' });
-            action('Open files…', { action: 'open-files' });
+            text.textContent = t(views ? 'viewer.hint.emptyView' : 'viewer.hint.noView');
+            action(t('viewer.hint.openSample'), { action: 'open-sample' });
+            action(t('viewer.hint.openFiles'), { action: 'open-files' });
         }
         const small = document.createElement('small');
-        small.textContent = editing ? views ? 'Choose a diagram method and type to load its defaults and design tools.' : 'Choose how to organize your design, then pick a diagram method and type.' : 'You can also drop a .ddn file here.';
+        small.textContent = t(editing ? views ? 'viewer.hint.small.method' : 'viewer.hint.small.organize' : 'viewer.hint.small.drop');
         hintElement.append(text, actions, small);
         overlays.append(hintElement);
     }
@@ -1185,6 +1347,13 @@ export function createViewer(element, options) {
         }
         else
             clearSelection();
+    });
+    // A continuation marker with a destination (route.continue, item 1.14) opens that view.
+    on(svg, 'dblclick', event => {
+        const occurrence = event.target.closest('[data-occurrence]')?.getAttribute('data-occurrence');
+        const entry = occurrence ? projection?.entries.find(e => e.item.occurrence === occurrence && e.continueTo) : undefined;
+        if (entry?.continueTo)
+            void viewer.navigate({ kind: 'expand-view', target: entry.continueTo });
     });
     let wheelTimer;
     const finishWheel = () => { if (wheelTimer !== undefined)
@@ -1359,7 +1528,7 @@ export function createViewer(element, options) {
             endDrag();
             const openTicket = ++openGeneration;
             emit({ kind: 'pending' });
-            announce('Opening diagram…');
+            announce(t('viewer.status.opening'));
             generation++;
             renderKey = '';
             history.length = 0;
@@ -1448,6 +1617,16 @@ export function createViewer(element, options) {
             const resolved = styledResolve(snapshot, target);
             return { target, revision: snapshot.revision, properties: resolved.properties.map(p => { const explicit = pathValue(entry.record, p.path); return { path: p.path, effective: p.value, origin: p.origin, ...(explicit !== undefined ? { explicit: explicit } : {}) }; }), diagnostics: diagnostics.filter(d => !d.target || refKey(d.target) === refKey(target)) };
         },
+        setReaderTheme(name) {
+            ensure();
+            if (name !== undefined && !themeInfo(name))
+                throw new Error('Unknown DDN theme "' + name + '"');
+            if (readerTheme === name)
+                return;
+            readerTheme = name;
+            styleGeneration++;
+            schedule();
+        },
         setPreview(properties) {
             ensure();
             const errors = validatePreview(properties ?? {});
@@ -1469,8 +1648,9 @@ export function createViewer(element, options) {
                 return { ok: false, reason: 'stale', diagnostics };
             if ((!projection.coverage.complete || assetFailures.size > 0) && request.partial === 'reject')
                 return { ok: false, reason: 'incomplete', diagnostics };
-            const scene = request.includePreview ? projection : projectSnapshot(snapshot, { ...(standalone && projection.views[0] ? { onlyView: projection.views[0].ref } : {}), resolve: (target, context) => styledResolve(snapshot, target, context), measure, geography, assetSizes: assetSizes(), supports: profile => availableProjectionProfiles.has(profile) && !!registrations(runtime.registry).profiles?.some(p => p.id === profile) });
-            let items = [...scene.items];
+            const scene = request.includePreview ? projection : projectSnapshot(snapshot, { ...(standalone && projection.views[0] ? { onlyView: projection.views[0].ref } : {}), resolve: (target, context) => styledResolve(snapshot, target, context, false), measure, geography, assetSizes: assetSizes(), supports: profile => availableProjectionProfiles.has(profile) && !!registrations(runtime.registry).profiles?.some(p => p.id === profile) });
+            // Item 1.18: an export shows the current DDNA step, as the canvas does.
+            let items = [...drawnItems(scene.items)];
             if (request.scope.kind !== 'workarea') {
                 const scope = request.scope;
                 items = items.filter(item => scope.kind === 'item' ? refKey(item.target) === refKey(scope.target) : refKey(item.view) === refKey(scope.target));

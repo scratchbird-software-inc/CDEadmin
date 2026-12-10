@@ -5,24 +5,24 @@
   "language": "ddn-next-1",
   "identitySource": {
     "source": "standard/utilities/contracts/modules.json",
-    "sha256": "6c057823725ced4b1589cbf3b37ad15f11176f3da0374720b12a7e4bf08c83e6"
+    "sha256": "707d726004e81a1b7dda0ae5364f1634117892a029039fc1df0abf55a7a810e3"
   },
   "scope": "Declaration-only DDN utility ABI. No parser, renderer or factory implementation is included.",
   "files": [
     {
       "source": "standard/utilities/contracts/core.d.ts",
       "target": "project/ddn/packages/types/src/core.d.ts",
-      "sha256": "1bc1e08d283bcb0de5970c331a31ba4795f82ef74e8d2d201621860059c56566"
+      "sha256": "536621e52a7241928ca945c290fa5ee33785bafeffb15fd591e54f5c27bad1ef"
     },
     {
       "source": "standard/utilities/contracts/scene.d.ts",
       "target": "project/ddn/packages/types/src/scene.d.ts",
-      "sha256": "5d8934ff810f469c3f78bb743c05298887b819a593b4fd02f207d35f641fc6ad"
+      "sha256": "436eca454289feda8899107d6568d3b8c8a2a972feedce50ddc14b138659ffe8"
     },
     {
       "source": "standard/utilities/contracts/browser.d.ts",
       "target": "project/ddn/packages/types/src/browser.d.ts",
-      "sha256": "91e9423c80c20b56d7fe756902970814d9573c397a6d1f8695f345175dd35530"
+      "sha256": "582c40e7f3881e2d55bede0a620e2af3b0afdf0f90fc27cccfa5c19cae1af37f"
     }
   ],
   "entry": {

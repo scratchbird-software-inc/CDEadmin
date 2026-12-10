@@ -1,6 +1,7 @@
 import { installUITheme } from './ui-theme.js';
-import { popOut } from './popout.js';
 import { resizeGrip } from './resize-grip.js';
+import { t, label as labelled } from './i18n.js';
+import './messages-ui-en.js';
 const stacks = new WeakMap();
 const dialogHosts = new WeakMap();
 let nextId = 0;
@@ -41,8 +42,8 @@ export function createStandardDialog(host, options) {
         label.textContent = options.title;
         heading.removeAttribute('id');
         move.append(label);
-        move.setAttribute('aria-label', 'Move ' + options.title);
-        move.title = 'Drag to move, or focus this title and use the arrow keys. Shift moves farther.';
+        labelled(move, 'ui.dialog.move', 'aria-label', { title: options.title });
+        labelled(move, 'ui.dialog.move.hint', 'title');
         heading.append(move);
     }
     else
@@ -51,41 +52,9 @@ export function createStandardDialog(host, options) {
     dismiss.type = 'button';
     dismiss.className = 'ddn-ui-dialog-dismiss';
     dismiss.textContent = '×';
-    dismiss.setAttribute('aria-label', 'Close ' + options.title);
-    // Modeless editors can move to their own window, e.g. onto a second monitor.
-    let popped, detach;
+    labelled(dismiss, 'ui.dialog.close', 'aria-label', { title: options.title });
     if (!modal) {
-        detach = document.createElement('button');
-        detach.type = 'button';
-        detach.className = 'ddn-ui-dialog-popout';
-        detach.textContent = '⧉';
-        detach.setAttribute('aria-label', 'Pop out ' + options.title);
-        detach.title = 'Open in its own window, for example on a second monitor';
-        detach.addEventListener('click', () => {
-            if (popped) {
-                popped.dock();
-                return;
-            }
-            popped = popOut(element, { title: options.title, name: 'dialog-' + options.title, width: 460, height: 620, onKeydown: keydown, onReturn() {
-                    popped = undefined;
-                    detach.textContent = '⧉';
-                    detach.setAttribute('aria-label', 'Pop out ' + options.title);
-                    detach.title = 'Open in its own window, for example on a second monitor';
-                    if (!closed) {
-                        layer.hidden = false;
-                        clamp();
-                    }
-                } });
-            if (!popped) {
-                showError('The browser blocked the new window. Allow pop-ups for this page to detach editors.');
-                return;
-            }
-            layer.hidden = true;
-            detach.textContent = '↩';
-            detach.setAttribute('aria-label', 'Return ' + options.title + ' to the page');
-            detach.title = 'Return this editor to the page';
-        });
-        header.append(heading, detach, dismiss);
+        header.append(heading, dismiss);
     }
     else
         header.append(heading, dismiss);
@@ -99,7 +68,10 @@ export function createStandardDialog(host, options) {
     footer.className = 'ddn-ui-dialog-footer';
     const cancel = document.createElement('button');
     cancel.type = 'button';
-    cancel.textContent = options.cancelLabel ?? (options.onApply ? 'Cancel' : 'Close');
+    if (options.cancelLabel !== undefined)
+        cancel.textContent = options.cancelLabel;
+    else
+        labelled(cancel, options.onApply ? 'ui.dialog.cancel' : 'ui.dialog.closeButton');
     footer.append(cancel);
     let applying = false, closing = false;
     const requestClose = () => {
@@ -147,7 +119,7 @@ export function createStandardDialog(host, options) {
         error.hidden = !error.textContent;
     }
     function position(left, top) {
-        if (closed || popped)
+        if (closed)
             return;
         positioned = true;
         layer.dataset.positioned = '';
@@ -167,7 +139,6 @@ export function createStandardDialog(host, options) {
         if (closed)
             return;
         closed = true;
-        popped?.dock();
         let heldFocus = element.contains(document.activeElement);
         for (const child of [...stack].reverse())
             if (child.parent === state)
@@ -256,7 +227,10 @@ export function createStandardDialog(host, options) {
     if (options.onApply) {
         applyButton = document.createElement('button');
         applyButton.type = 'button';
-        applyButton.textContent = options.applyLabel ?? 'Apply';
+        if (options.applyLabel !== undefined)
+            applyButton.textContent = options.applyLabel;
+        else
+            labelled(applyButton, 'ui.dialog.apply');
         applyButton.dataset.ddnApply = '';
         applyButton.addEventListener('click', async () => {
             if (closed || applyButton.disabled)
@@ -292,7 +266,7 @@ export function createStandardDialog(host, options) {
             const bounds = element.getBoundingClientRect(), frame = layer.getBoundingClientRect();
             position(bounds.left - frame.left, bounds.top - frame.top);
         }, resize(width, height) {
-            if (closed || popped)
+            if (closed)
                 return;
             const frame = layer.getBoundingClientRect(), gap = parseFloat(window.getComputedStyle(layer).paddingLeft) || 0;
             const maxWidth = Math.max(0, frame.width - parseFloat(element.style.left) - gap), maxHeight = Math.max(0, frame.height - parseFloat(element.style.top) - gap);
@@ -340,7 +314,7 @@ export function numberField(container, label, value, options) {
     row.className = 'ddn-ui-number-controls';
     const range = document.createElement('input');
     range.type = 'range';
-    range.setAttribute('aria-label', label + ' slider');
+    labelled(range, 'ui.number.slider', 'aria-label', { label });
     const input = document.createElement('input');
     input.type = 'number';
     input.setAttribute('aria-label', label);
@@ -396,12 +370,12 @@ export function colourField(container, label, value, options = {}) {
     wrapper.append(input);
     const native = document.createElement('input');
     native.type = 'color';
-    native.setAttribute('aria-label', label + ' picker');
-    native.title = 'Choose RGB colour; use the palette or text field for transparency.';
+    labelled(native, 'ui.colour.picker', 'aria-label', { label });
+    labelled(native, 'ui.colour.picker.hint', 'title');
     const palette = document.createElement('button');
     palette.type = 'button';
-    palette.textContent = 'Palette';
-    palette.setAttribute('aria-label', label + ' palette');
+    labelled(palette, 'ui.colour.palette');
+    labelled(palette, 'ui.colour.paletteOf', 'aria-label', { label });
     const sync = () => { const colour = parseColour(input.value); native.value = colour ? '#' + byte(colour.r) + byte(colour.g) + byte(colour.b) : '#000000'; };
     const change = (text) => {
         if (input.value === text)
@@ -420,7 +394,7 @@ export function colourField(container, label, value, options = {}) {
     palette.addEventListener('click', () => {
         const initial = input.value;
         let draft = initial, colour = parseColour(initial) ?? { r: 0, g: 0, b: 0, a: 1 };
-        const dialog = createStandardDialog(options.dialogHost ?? container, { title: label + ' palette', cancelLabel: 'Done' });
+        const dialog = createStandardDialog(options.dialogHost ?? container, { title: t('ui.colour.paletteOf', { label }), cancelLabel: t('ui.colour.done') });
         const textField = (parent, title, type = 'text') => {
             const field = document.createElement('label');
             field.append(document.createTextNode(title));
@@ -430,19 +404,19 @@ export function colourField(container, label, value, options = {}) {
             parent.append(field);
             return control;
         };
-        const hex = textField(dialog.body, 'Hex colour');
+        const hex = textField(dialog.body, t('ui.colour.hex'));
         hex.value = initial;
         hex.spellcheck = false;
-        const picker = textField(dialog.body, 'RGB picker', 'color');
+        const picker = textField(dialog.body, t('ui.colour.rgbPicker'), 'color');
         const channels = document.createElement('div');
         channels.className = 'ddn-ui-colour-channels';
         dialog.body.append(channels);
-        const red = numberField(channels, 'Red', colour.r, { min: 0, max: 255 }), green = numberField(channels, 'Green', colour.g, { min: 0, max: 255 }), blue = numberField(channels, 'Blue', colour.b, { min: 0, max: 255 }), alpha = numberField(channels, 'Alpha', colour.a, { min: 0, max: 1, step: .01 });
+        const red = numberField(channels, t('ui.colour.red'), colour.r, { min: 0, max: 255 }), green = numberField(channels, t('ui.colour.green'), colour.g, { min: 0, max: 255 }), blue = numberField(channels, t('ui.colour.blue'), colour.b, { min: 0, max: 255 }), alpha = numberField(channels, t('ui.colour.alpha'), colour.a, { min: 0, max: 1, step: .01 });
         alpha.step = 'any';
         const presets = document.createElement('div');
         presets.className = 'ddn-ui-colour-swatches';
         presets.setAttribute('role', 'group');
-        presets.setAttribute('aria-label', 'Preset colours');
+        presets.setAttribute('aria-label', t('ui.colour.presets'));
         const previews = document.createElement('div');
         previews.className = 'ddn-ui-colour-previews';
         function preview(title, value) {
@@ -453,15 +427,15 @@ export function colourField(container, label, value, options = {}) {
             checkers.className = 'ddn-ui-colour-preview';
             const paint = document.createElement('span');
             paint.setAttribute('role', 'img');
-            paint.setAttribute('aria-label', title + ' colour');
+            paint.setAttribute('aria-label', t('ui.colour.previewOf', { title }));
             paint.style.backgroundColor = parseColour(value) ? value : 'transparent';
             checkers.append(paint);
             block.append(name, checkers);
             previews.append(block);
             return paint;
         }
-        preview('Current', initial);
-        const proposed = preview('Preview', initial);
+        preview(t('ui.colour.current'), initial);
+        const proposed = preview(t('ui.colour.preview'), initial);
         function refresh(fromHex = false) {
             if (!fromHex) {
                 draft = hexColour(colour);
@@ -489,13 +463,13 @@ export function colourField(container, label, value, options = {}) {
             }
             else {
                 hex.setAttribute('aria-invalid', 'true');
-                dialog.showError('Use #RGB, #RRGGBB, #RRGGBBAA or transparent.');
+                dialog.showError(t('ui.colour.errorHex'));
             }
         });
         for (const channel of [red, green, blue, alpha])
             channel.addEventListener('input', () => {
                 if ([red, green, blue, alpha].some(control => control.value === '' || !control.checkValidity())) {
-                    dialog.showError('RGB channels must be integers from 0 to 255; alpha must be from 0 to 1.');
+                    dialog.showError(t('ui.colour.errorChannels'));
                     return;
                 }
                 colour = { r: red.valueAsNumber, g: green.valueAsNumber, b: blue.valueAsNumber, a: alpha.valueAsNumber };
@@ -507,7 +481,7 @@ export function colourField(container, label, value, options = {}) {
             const swatch = document.createElement('button');
             swatch.type = 'button';
             swatch.title = value;
-            swatch.setAttribute('aria-label', 'Use ' + value);
+            swatch.setAttribute('aria-label', t('ui.colour.use', { value }));
             const paint = document.createElement('span');
             paint.style.backgroundColor = value;
             swatch.append(paint);
@@ -516,7 +490,7 @@ export function colourField(container, label, value, options = {}) {
         }
         const reset = document.createElement('button');
         reset.type = 'button';
-        reset.textContent = 'Reset colour';
+        reset.textContent = t('ui.colour.reset');
         reset.addEventListener('click', () => { draft = initial; hex.value = initial; colour = parseColour(initial) ?? { r: 0, g: 0, b: 0, a: 1 }; refresh(true); change(initial); });
         dialog.footer.prepend(reset);
         dialog.body.append(presets, previews);

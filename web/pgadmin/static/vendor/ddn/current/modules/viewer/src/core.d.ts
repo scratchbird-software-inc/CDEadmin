@@ -1,6 +1,7 @@
 import type { Runtime, Ref, Diagnostic } from '@ddn/types';
 import type { Viewer, ViewerOptions, Viewport, Bounds } from '@ddn/types/browser';
 import type { Primitive } from '@ddn/types/scene';
+import './messages-en.js';
 import { type Projection, type ProjectedRecord } from '../../presentation/src/native.js';
 export { setUITheme, installUITheme, UI_THEME_NAMES, UI_THEME_TOKEN_NAMES } from './ui-theme.js';
 export { installFontResources, listFonts, loadFontFile, getFontResources } from './fonts.js';

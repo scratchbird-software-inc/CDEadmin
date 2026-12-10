@@ -232,10 +232,12 @@ class ScreenMeshDDNAndExtensionsTests(unittest.TestCase):
         handwritten_ddn = '\n'.join(handwritten_lines)
         parsed_handwritten = ddn_to_screen_mesh(handwritten_ddn)['mesh']
         self.assertTrue(parsed_handwritten['look_handdrawn'])
-        self.assertEqual(
-            parsed_handwritten['controls'][0]['bounds'],
-            {'x': 32, 'y': 48, 'width': 260, 'height': 36},
-        )
+        # DDN's bounds are fractions of the screen and a hand-written file does not say how big a screen is: the proportions are what is kept.
+        hb = parsed_handwritten['controls'][0]['bounds']
+        hs = parsed_handwritten['screens'][0]
+        self.assertAlmostEqual(hb['x'] / hs['width'], 32 / 1024, delta=0.001)
+        self.assertAlmostEqual(hb['width'] / hs['width'], 260 / 1024, delta=0.001)
+        self.assertAlmostEqual(hb['height'] / hs['height'], 36 / 720, delta=0.002)
 
         # Validate both documents with the real bundled ddn-next-1 runtime
         verified = _verify_ddn_with_runtime(

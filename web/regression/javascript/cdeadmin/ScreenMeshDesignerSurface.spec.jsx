@@ -89,7 +89,7 @@ const SAMPLE_MESH_DDN = [
   '                trigger "click"',
   '                action "overlay"',
   '',
-  'view "screen_mesh_main" as "wireframe.ui@1"',
+  'view "screen_mesh_main" as "wireframe.ui@2"',
   '    with',
   '        id "screen_mesh_main"',
   '        title "Orders Workbench"',
@@ -106,7 +106,7 @@ const SAMPLE_MESH_DDN = [
   '                item',
   '                    id "019a0000-0000-7000-8000-000000000105"',
   '',
-  'view "screen_flow" as "wireframe.ui@1"',
+  'view "screen_flow" as "wireframe.flow@1"',
   '    with',
   '        id "screen_flow"',
   '        title "Orders Workbench — Screen Flow"',
@@ -1079,7 +1079,7 @@ describe('ScreenMeshDesignerSurface and ScreenMeshesNavigator', () => {
     // Area 3d renders status bar with title, status, engine, and suspect binding state
     expect(within(area3d).getByText('Orders Workbench')).toBeInTheDocument();
     expect(within(area3d).getByText('Draft')).toBeInTheDocument();
-    expect(within(area3d).getByText(/wireframe\.ui@1/i)).toBeInTheDocument();
+    expect(within(area3d).getByText(/wireframe\.ui@2/i)).toBeInTheDocument();
     expect(within(area3d).getByText(/1 suspect/i)).toBeInTheDocument();
   });
 });

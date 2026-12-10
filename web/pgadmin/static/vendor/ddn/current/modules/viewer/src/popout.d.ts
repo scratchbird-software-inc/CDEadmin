@@ -1,9 +1,8 @@
+import './messages-ui-en.js';
 /**
- * Moves an existing panel into its own browser window (for a second monitor)
- * or into an in-page floating frame. The panel keeps its DOM, listeners and
- * state: it still runs on the opener's single runtime, so nothing is
- * re-created and no messaging layer is needed. Closing the window returns the
- * panel to where it came from.
+ * Moves an existing panel into an in-page floating frame. The panel keeps its
+ * DOM, listeners and state, so nothing is re-created. Docking returns the panel
+ * to where it came from. (Pop-out windows were removed, designer plan D2.)
  */
 export interface DetachOptions {
     /** Window and frame title. */
@@ -20,24 +19,15 @@ export interface DetachOptions {
     readonly onReturn?: () => void;
 }
 export interface Detached {
-    readonly kind: 'window' | 'floating';
+    readonly kind: 'floating';
     readonly element: HTMLElement;
-    readonly window?: Window;
-    /** Puts the panel back where it was and closes the window or frame. */
+    /** Puts the panel back where it was and closes the frame. */
     dock(): void;
     focus(): void;
 }
 /** Detached panels of a document (for a Window menu). */
 export declare function detachedPanels(document: Document): readonly Detached[];
 /** Re-applies theme tokens after an interface theme change. */
-export declare function syncDetachedThemes(document: Document): void;
-/**
- * Opens a same-origin window and moves the element into it. Returns undefined
- * when the browser blocks the window (popup blockers, sandboxed frames); the
- * caller then falls back to a floating frame.
- */
-export declare function popOut(element: HTMLElement, options: DetachOptions): Detached | undefined;
-/** An in-page floating frame with a keyboard Move control, clamped to the viewport. */
 export declare function floatPanel(element: HTMLElement, options: DetachOptions & {
     readonly actions?: readonly {
         label: string;

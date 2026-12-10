@@ -2,6 +2,7 @@ import { array, object, str, num, pathValue, refKey } from './model.js';
 import { matrixEncoding } from './data-encoding.js';
 import { DataScene, finite, extent, ellipse, path, pointsPath, colors, label, numberLabel } from './data-common.js';
 export function projectCoordinate(longitude, latitude, method) {
+    // Cartesian: plain x/y in one unit, y up; screen y grows downward.
     if (method === 'cartesian')
         return [longitude, -latitude];
     const radians = Math.PI / 180, lambda = longitude * radians, phi = latitude * radians;
@@ -60,22 +61,45 @@ export function splitAntimeridian(ring) {
     }
     return result;
 }
-function features(value, cartesian = false, depth = 0) {
-    if (depth > 32)
-        throw Error('Geometry collection nesting exceeds 32 levels.');
+/** Split a geographic line where it crosses the antimeridian (a longitude jump above 180°). */
+export function splitLineAntimeridian(line) {
+    const result = [];
+    let segment = [];
+    for (const point of line) {
+        const previous = segment.at(-1);
+        if (previous && Math.abs(point[0] - previous[0]) > 180) {
+            const edge = previous[0] > 0 ? 180 : -180, next = point[0] + (edge > 0 ? 360 : -360), t = (edge - previous[0]) / (next - previous[0]), latitude = previous[1] + (point[1] - previous[1]) * t;
+            segment.push([edge, latitude]);
+            result.push(segment);
+            segment = [[-edge, latitude]];
+        }
+        segment.push(point);
+    }
+    if (segment.length)
+        result.push(segment);
+    return result.filter(part => part.length >= 2);
+}
+const MAX_COLLECTION_DEPTH = 32;
+function features(value, cartesian, depth = 0) {
+    if (depth > MAX_COLLECTION_DEPTH)
+        throw new Error(`GeoJSON nesting exceeds ${MAX_COLLECTION_DEPTH} levels.`);
     const json = object(value), type = str(json.type);
     if (type === 'FeatureCollection')
         return array(json.features).flatMap(child => features(child, cartesian, depth + 1));
+    if (type === 'Feature') {
+        const id = String(json.id ?? object(json.properties).name ?? '');
+        return features(json.geometry, cartesian, depth + 1).map(item => ({ ...item, id }));
+    }
     if (type === 'GeometryCollection')
         return array(json.geometries).flatMap(child => features(child, cartesian, depth + 1));
-    if (type === 'Feature')
-        return features(json.geometry, cartesian, depth + 1).map(item => ({ ...item, id: String(json.id ?? object(json.properties).name ?? '') }));
     return [{ ...geometry(json, cartesian), id: '' }];
 }
 function geometry(value, cartesian) {
     const coordinate = (value) => {
         const xy = array(value);
-        if (!finite(xy[0]) || !finite(xy[1]) || !cartesian && (xy[0] < -180 || xy[0] > 180 || xy[1] < -90 || xy[1] > 90))
+        if (!finite(xy[0]) || !finite(xy[1]))
+            throw new Error('GeoJSON coordinates must be finite numbers.');
+        if (!cartesian && (xy[0] < -180 || xy[0] > 180 || xy[1] < -90 || xy[1] > 90))
             throw new Error('GeoJSON longitude/latitude must be finite and within range.');
         return [xy[0], xy[1]];
     };
@@ -84,12 +108,16 @@ function geometry(value, cartesian) {
         return { polygons: [], lines: [], points: [coordinate(values)] };
     if (type === 'MultiPoint')
         return { polygons: [], lines: [], points: values.map(coordinate) };
-    const line = (value) => { const points = array(value).map(coordinate); if (points.length < 2)
-        throw Error('A line requires at least two coordinates.'); return points; };
+    const line = (values) => {
+        const points = array(values).map(coordinate);
+        if (points.length < 2)
+            throw new Error('A GeoJSON line requires at least two coordinates.');
+        return points;
+    };
     if (type === 'LineString')
-        return { polygons: [], points: [], lines: [line(values)] };
+        return { polygons: [], lines: [line(values)], points: [] };
     if (type === 'MultiLineString')
-        return { polygons: [], points: [], lines: values.map(line) };
+        return { polygons: [], lines: values.map(line), points: [] };
     const ring = (values) => {
         const points = array(values).map(coordinate);
         if (points.length < 4 || points[0][0] !== points.at(-1)[0] || points[0][1] !== points.at(-1)[1])
@@ -97,9 +125,9 @@ function geometry(value, cartesian) {
         return points;
     };
     if (type === 'Polygon')
-        return { polygons: [values.map(ring)], points: [], lines: [] };
+        return { polygons: [values.map(ring)], lines: [], points: [] };
     if (type === 'MultiPolygon')
-        return { polygons: values.map(p => array(p).map(ring)), points: [], lines: [] };
+        return { polygons: values.map(p => array(p).map(ring)), lines: [], points: [] };
     throw new Error(`Unsupported GeoJSON geometry ${type}.`);
 }
 function clipHemisphere(ring) {
@@ -181,55 +209,48 @@ export function drawGeo(scene, supplied) {
         return;
     }
     let count = 0;
-    geo.forEach(feature => { count += feature.points.length + feature.lines.reduce((total, line) => total + line.length, 0); feature.polygons.forEach(polygon => polygon.forEach(ring => count += ring.length)); });
+    geo.forEach(feature => { count += feature.points.length; feature.lines.forEach(line => count += line.length); feature.polygons.forEach(polygon => polygon.forEach(ring => count += ring.length)); });
     if (count > 100000) {
         scene.issue('Geography exceeds 100,000 coordinates.');
         return;
     }
-    const lineSegments = (line) => {
-        const result = [];
-        let segment = [];
-        for (const point of line) {
-            const previous = segment.at(-1);
-            if (method !== 'cartesian' && previous && Math.abs(point[0] - previous[0]) > 180) {
-                const longitude = point[0] + (point[0] > previous[0] ? -360 : 360), boundary = longitude > previous[0] ? 180 : -180;
-                const latitude = previous[1] + (point[1] - previous[1]) * (boundary - previous[0]) / (longitude - previous[0]);
-                segment.push([boundary, latitude]);
-                result.push(segment);
-                segment = [[-boundary, latitude]];
-            }
-            if (!projectCoordinate(point[0], point[1], method)) {
-                if (segment.length)
-                    result.push(segment);
-                segment = [];
-                continue;
-            }
-            segment.push(point);
-        }
-        if (segment.length)
-            result.push(segment);
-        return result;
-    };
-    // Scale Cartesian display coordinates before extents, preventing overflow
-    // for finite native values near Number.MAX_VALUE. Authored data is intact.
-    if (method === 'cartesian') {
-        let scale = 1;
+    const cartesian = method === 'cartesian';
+    let largest = 1;
+    if (cartesian) {
+        // Scale display coordinates (not the source) so extents stay finite for values near Number.MAX_VALUE.
         for (const feature of geo)
             for (const point of [...feature.polygons.flat(2), ...feature.lines.flat(), ...feature.points])
-                scale = Math.max(scale, Math.abs(point[0]), Math.abs(point[1]));
-        const normalized = (point) => [point[0] / scale, point[1] / scale];
-        geo = geo.map(feature => ({ ...feature, points: feature.points.map(normalized), lines: feature.lines.map(line => line.map(normalized)), polygons: feature.polygons.map(polygon => polygon.map(ring => ring.map(normalized))) }));
+                largest = Math.max(largest, Math.abs(point[0]), Math.abs(point[1]));
+        const scaled = (point) => [point[0] / largest, point[1] / largest];
+        geo = geo.map(feature => ({ ...feature, points: feature.points.map(scaled), lines: feature.lines.map(line => line.map(scaled)), polygons: feature.polygons.map(polygon => polygon.map(ring => ring.map(scaled))) }));
     }
-    const projected = geo.map(feature => ({ feature, lines: feature.lines.flatMap(lineSegments).map(line => line.map(point => projectCoordinate(point[0], point[1], method)).filter((point) => !!point)), polygons: feature.polygons.map(polygon => polygon.flatMap(ring => method === 'cartesian' ? [ring] : splitAntimeridian(ring)).map(ring => method === 'orthographic' ? clipHemisphere(ring) : ring).map(ring => ring.map(p => projectCoordinate(p[0], p[1], method)).filter((p) => !!p))), points: feature.points.map(p => projectCoordinate(p[0], p[1], method)).filter((p) => !!p) })), allPoints = projected.flatMap(g => [...g.polygons.flat(2), ...g.lines.flat(), ...g.points]);
+    const visibleRuns = (line) => {
+        const runs = [];
+        let run = [];
+        for (const point of line) {
+            const p = projectCoordinate(point[0], point[1], method);
+            if (p)
+                run.push(p);
+            else {
+                if (run.length >= 2)
+                    runs.push(run);
+                run = [];
+            }
+        }
+        if (run.length >= 2)
+            runs.push(run);
+        return runs;
+    };
+    const projected = geo.map(feature => ({ feature, polygons: feature.polygons.map(polygon => polygon.flatMap(ring => cartesian ? [ring] : splitAntimeridian(ring)).map(ring => method === 'orthographic' ? clipHemisphere(ring) : ring).map(ring => ring.map(p => projectCoordinate(p[0], p[1], method)).filter((p) => !!p))), lines: feature.lines.flatMap(line => cartesian ? [line] : splitLineAntimeridian(line)).flatMap(visibleRuns), points: feature.points.map(p => projectCoordinate(p[0], p[1], method)).filter((p) => !!p) })), allPoints = projected.flatMap(g => [...g.polygons.flat(2), ...g.lines.flat(), ...g.points]);
     if (!allPoints.length) {
         scene.issue('No supplied geometry is visible in this projection.');
         return;
     }
     const latitudeRange = method === 'mercator' ? [-85.05112878, 85.05112878] : method === 'albers' ? [-60, 85] : [-90, 90];
-    const fitPoints = geo.flatMap(feature => [...feature.polygons.flat(2), ...feature.lines.flat(), ...feature.points]).filter(point => method === 'cartesian' || point[1] >= latitudeRange[0] && point[1] <= latitudeRange[1]).map(point => projectCoordinate(point[0], point[1], method)).filter((point) => !!point);
+    const fitPoints = geo.flatMap(feature => [...feature.polygons.flat(2), ...feature.lines.flat(), ...feature.points]).filter(point => cartesian || point[1] >= latitudeRange[0] && point[1] <= latitudeRange[1]).map(point => projectCoordinate(point[0], point[1], method)).filter((point) => !!point);
     const fitted = fitPoints.length ? fitPoints : allPoints;
     const xd = extent(fitted.map(p => p[0])), yd = extent(fitted.map(p => p[1])), fit = Math.min((scene.bounds.width - 80) / (xd[1] - xd[0]), (scene.bounds.height - 110) / (yd[1] - yd[0])), dx = scene.bounds.x + (scene.bounds.width - (xd[1] - xd[0]) * fit) / 2, dy = scene.bounds.y + 30 + (scene.bounds.height - 100 - (yd[1] - yd[0]) * fit) / 2, screen = (point) => [dx + (point[0] - xd[0]) * fit, dy + (point[1] - yd[0]) * fit];
-    const data = mark === 'outline' ? [] : scene.data(), xKey = str(settings.x, mark === 'symbol' ? 'longitude' : 'region'), yKey = str(settings.y, mark === 'symbol' ? 'latitude' : str(settings.value, 'value')), matches = new Map();
+    const data = mark === 'outline' ? [] : scene.data(), xKey = str(settings.x, mark === 'symbol' ? method === 'cartesian' ? 'x' : 'longitude' : 'region'), yKey = str(settings.y, mark === 'symbol' ? method === 'cartesian' ? 'y' : 'latitude' : str(settings.value, 'value')), matches = new Map();
     if (mark === 'choropleth') {
         for (const datum of data) {
             const key = String(valueAtGeo(datum.values, xKey)), value = valueAtGeo(datum.values, yKey);
@@ -249,7 +270,7 @@ export function drawGeo(scene, supplied) {
         for (const polygon of item.polygons)
             primitives.push(path(polygon.map(ring => pointsPath(ring.map(screen), true)).join(''), mark === 'choropleth' ? '#D5DFEB' : '#8DA0B8', finite(value) ? geographicColor(value) : '#FFFFFF', { 'fill-rule': 'evenodd', 'stroke-width': mark === 'choropleth' ? .8 : 1 }));
         for (const line of item.lines)
-            primitives.push(path(pointsPath(line.map(screen)), '#8DA0B8', 'none', { 'stroke-width': 1 }));
+            primitives.push(path(pointsPath(line.map(screen)), '#8DA0B8', 'none', { 'stroke-width': 1.5 }));
         for (const point of item.points) {
             const p = screen(point);
             primitives.push(ellipse(p[0], p[1], 3, '#94a3b8'));
@@ -260,7 +281,7 @@ export function drawGeo(scene, supplied) {
         for (const [key, datum] of matches)
             if (!geo.some(feature => feature.id === key))
                 scene.issue(`Record ${key} has no geographic feature.`, 'DDN-GEO-UNMATCHED', 'warning', datum.source.ref);
-    if (settings.graticule && method !== 'cartesian') {
+    if (settings.graticule && !cartesian) {
         const primitives = [];
         for (let longitude = -180; longitude <= 180; longitude += 10) {
             const points = [];
@@ -296,11 +317,11 @@ export function drawGeo(scene, supplied) {
     if (mark === 'symbol')
         for (const datum of data) {
             const lon = valueAtGeo(datum.values, xKey), lat = valueAtGeo(datum.values, yKey), size = settings.size ? valueAtGeo(datum.values, str(settings.size)) : 16;
-            if (!finite(lon) || !finite(lat) || method !== 'cartesian' && (Math.abs(lon) > 180 || Math.abs(lat) > 90) || !finite(size) || size < 0) {
-                scene.issue('Geographic symbols require valid lon/lat and nonnegative finite size.');
+            if (!finite(lon) || !finite(lat) || !cartesian && (Math.abs(lon) > 180 || Math.abs(lat) > 90) || !finite(size) || size < 0) {
+                scene.issue(cartesian ? 'Cartesian symbols require finite x/y and nonnegative finite size.' : 'Geographic symbols require valid lon/lat and nonnegative finite size.');
                 continue;
             }
-            const coordinate = projectCoordinate(lon, lat, method);
+            const coordinate = cartesian ? projectCoordinate(lon / largest, lat / largest, method) : projectCoordinate(lon, lat, method);
             if (!coordinate)
                 continue;
             const p = screen(coordinate), radius = settings.size ? 16 * Math.sqrt(size / maximumSize) : 4;
@@ -314,7 +335,7 @@ export function drawGeo(scene, supplied) {
         }
         scene.add('Symbol area scale', { x: scene.bounds.x + 30, y: scene.bounds.y + 2, width: 320, height: 36 }, primitives);
     }
-    scene.caption(`${method}; ${geo.length} geographic features${mark === 'symbol' ? settings.size ? '; symbol area encodes ' + str(settings.size, 'size').split('.').at(-1) : '; symbols mark supplied coordinates' : mark === 'choropleth' ? '; color encodes value; unmatched features are neutral' : '; outlines are geographic boundaries'}.`);
+    scene.caption(`${method}; ${geo.length} ${cartesian ? 'x/y features (y up)' : 'geographic features'}${mark === 'symbol' ? settings.size ? '; symbol area encodes ' + str(settings.size, 'size').split('.').at(-1) : '; symbols mark supplied coordinates' : mark === 'choropleth' ? '; color encodes value; unmatched features are neutral' : cartesian ? '; outlines are drawn shapes' : '; outlines are geographic boundaries'}.`);
 }
 function valueAtGeo(value, key) { return Object.hasOwn(value, key) ? value[key] : pathValue(value, key); }
 //# sourceMappingURL=data-geo.js.map

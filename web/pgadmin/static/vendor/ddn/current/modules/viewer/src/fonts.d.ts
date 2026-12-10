@@ -26,6 +26,8 @@ export interface LocalFontOptions {
     readonly weight?: string;
     readonly style?: FontStyle;
 }
+/** True when the standard font behind a generic key is installed, so text is measured and drawn as the specification says. */
+export declare function standardFontReady(document: Document, key?: string): boolean;
 /** Existing generic aliases keep their system defaults, whether or not the pack is installed. */
 export declare function fontFamily(key: string): string;
 /** Standard entries report availability after installation; generic choices always remain usable. */

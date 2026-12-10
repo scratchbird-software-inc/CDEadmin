@@ -14,12 +14,12 @@ Implements the 2026-11-08, 2026-11-09 and 2026-11-10 owner decisions (F1-F4):
   and annotated screenshots) linked to catalog tables/columns, BI questions,
   dashboards and cubes. Working form builders and executable UI event scripts
   are strictly outside scope and rejected.
-- F1: Uses the expanded ``wireframe.ui@1`` profile with ``ui.grid`` (named
+- F1: Uses the ``wireframe.ui@2`` profile with ``ui.grid`` (named
   columns), ``ui.dropdown``, ``ui.radio``, ``ui.tabs`` and first-class
   rectangular ``ui.region`` hotspot elements alongside the baseline controls.
 - F2: Models screen-to-screen navigation with ``navigation`` relations
   (``control`` or ``ui.region`` -> ``ui.frame`` screen with bounded
-  non-executable ``trigger`` / ``action`` metadata) in ``wireframe.ui@1`` and
+  non-executable ``trigger`` / ``action`` metadata) in ``wireframe.flow@1`` and
   emits both per-screen wireframe views and the derived ``screen_flow`` view.
 - F3: Discovers and imports ScratchRobin's ``SR-F`` ``ui_descriptors`` forms
   (and optional QA screenshot manifests) as ``Draft`` screen meshes.
@@ -56,7 +56,13 @@ from .service import (
 from .shared_ddn import StoreDDNProcess
 
 SCREEN_MESH_MODULE = 'scratchrobin.screen.mesh@1'
-WIREFRAME_PROFILE = 'wireframe.ui@1'
+# DDN profiles (retired our consumer patch 2026-12-09): screens and controls are drawn in wireframe.ui@2 (twelve controls, image regions), the screen flow in
+# wireframe.flow@1 (navigation), and the catalog bindings (context elements and binds relations) in a view of the general ddn@1 profile, because a wireframe view
+# holds drawn content only. What DDN has no property for (form_reference, the screenshot asset, access_mode, a column's binding_id) is carried losslessly in the
+# companion envelope record, not in a drawn property.
+WIREFRAME_PROFILE = 'wireframe.ui@2'
+FLOW_PROFILE = 'wireframe.flow@1'
+BINDING_PROFILE = 'ddn@1'
 
 UI_CONTROL_ROLES = frozenset({
     'ui.button',
@@ -956,9 +962,10 @@ def _emit_view_block(
     include_ids: list[str],
     *,
     look_handdrawn: bool = False,
+    profile: str = WIREFRAME_PROFILE,
 ) -> None:
     lines.extend([
-        f'view {_q(view_id)} as {_q(WIREFRAME_PROFILE)}',
+        f'view {_q(view_id)} as {_q(profile)}',
         '    with',
         f'        id {_q(view_id)}',
         f'        title {_q(title)}',
@@ -1000,15 +1007,8 @@ def screen_mesh_to_ddn(
         s['id']: [s['id']] for s in mesh['screens']
     }
 
-    # Pre-index column bindings so ui.grid columns carry binding_id in x_ui
-    col_binding_lookup: dict[tuple[str, str], str] = {}
-    source_access_lookup: dict[str, str] = {}
-    for bnd in mesh['bindings']:
-        source_access_lookup[bnd['source_id']] = bnd['access_mode']
-        if bnd.get('column_id'):
-            col_binding_lookup[(bnd['source_id'], bnd['column_id'])] = (
-                bnd['id']
-            )
+    binding_items: list[str] = []
+    screen_size: dict[str, tuple[float, float]] = {s['id']: (s['width'], s['height']) for s in mesh['screens']}
 
     # 1. Emit ui.frame screens
     for scr in mesh['screens']:
@@ -1021,24 +1021,7 @@ def screen_mesh_to_ddn(
             f'        id {_q(sid)}',
             f'        title {_q(scr["name"])}',
         ])
-        has_x_ui = bool(scr['form_reference'] or scr['screenshot_path'])
-        if has_x_ui:
-            lines.extend([
-                '        metadata',
-                '            x_ui',
-            ])
-            if scr['form_reference']:
-                lines.append(
-                    f'                form_reference '
-                    f'{_q(scr["form_reference"])}'
-                )
-            if scr['screenshot_path']:
-                # Reference the logical asset path in DDN so destructive F4
-                # blob replacement never leaves old SHA-256 digests in history.
-                lines.append(
-                    f'                asset_sha256 '
-                    f'{_q(scr["screenshot_path"])}'
-                )
+        # form_reference and the screenshot's logical asset path have no DDN property: they are in the companion envelope (F4: never an unredacted hash).
         if scr['notes']:
             lines.append(f'        description {_q(scr["notes"])}')
         lines.append('')
@@ -1074,7 +1057,6 @@ def screen_mesh_to_ddn(
             or bool(ctrl['options'])
             or bool(ctrl['columns'])
             or bool(ctrl_bounds)
-            or cid in source_access_lookup
         )
         if need_x_ui:
             lines.append('            x_ui')
@@ -1087,20 +1069,14 @@ def screen_mesh_to_ddn(
                 lines.append(
                     f'                placeholder {_q(ctrl["placeholder"])}'
                 )
-            if cid in source_access_lookup:
-                lines.append(
-                    f'                access_mode '
-                    f'{_q(source_access_lookup[cid])}'
-                )
             if ctrl_bounds:
+                fb = _bounds_to_fractions(ctrl_bounds, *screen_size[owner_sid])
                 lines.extend([
                     '                bounds',
-                    f'                    x {json.dumps(ctrl_bounds["x"])}',
-                    f'                    y {json.dumps(ctrl_bounds["y"])}',
-                    f'                    width '
-                    f'{json.dumps(ctrl_bounds["width"])}',
-                    f'                    height '
-                    f'{json.dumps(ctrl_bounds["height"])}',
+                    f'                    x {json.dumps(fb["x"])}',
+                    f'                    y {json.dumps(fb["y"])}',
+                    f'                    width {json.dumps(fb["width"])}',
+                    f'                    height {json.dumps(fb["height"])}',
                 ])
             if ctrl['options']:
                 lines.append('                options')
@@ -1117,11 +1093,6 @@ def screen_mesh_to_ddn(
                         f'                        datatype '
                         f'{_q(col["datatype"])}',
                     ])
-                    cbid = col_binding_lookup.get((cid, col['id']))
-                    if cbid:
-                        lines.append(
-                            f'                        binding_id {_q(cbid)}'
-                        )
         if ctrl['notes']:
             lines.append(f'        description {_q(ctrl["notes"])}')
         lines.append('')
@@ -1134,7 +1105,7 @@ def screen_mesh_to_ddn(
         id_map[f'region:{rid}'] = rid
         main_items.append(rid)
         per_screen_items[owner_sid].append(rid)
-        b = reg['bounds']
+        b = _bounds_to_fractions(reg['bounds'], *screen_size[owner_sid])
         lines.extend([
             f'element {_q(rid)} as "ui.region"',
             '    with',
@@ -1145,10 +1116,6 @@ def screen_mesh_to_ddn(
             f'                owner {_q(owner_sid)}',
             '            x_ui',
         ])
-        if rid in source_access_lookup:
-            lines.append(
-                f'                access_mode {_q(source_access_lookup[rid])}'
-            )
         lines.extend([
             '                bounds',
             f'                    x {json.dumps(b["x"])}',
@@ -1171,7 +1138,7 @@ def screen_mesh_to_ddn(
         if target_el_id is None:
             target_el_id = _alloc_id(id_map, f'target:{lkind}:{tref}')
             target_node_by_key[tkey] = target_el_id
-            main_items.append(target_el_id)
+            binding_items.append(target_el_id)
             lines.extend([
                 f'element {_q(target_el_id)} as {_q(ctx_role)}',
                 '    with',
@@ -1179,18 +1146,14 @@ def screen_mesh_to_ddn(
                 f'        title {_q(tref)}',
                 '',
             ])
-        owner_sid = control_screen_of.get(bnd['source_id'], bnd['source_id'])
-        if (
-            owner_sid in per_screen_items
-            and target_el_id not in per_screen_items[owner_sid]
-        ):
-            per_screen_items[owner_sid].append(target_el_id)
+        # A wireframe view holds drawn content only, so the bound control, the
+        # catalog target and the relation are shown together in the bindings view.
+        if bnd['source_id'] not in binding_items:
+            binding_items.append(bnd['source_id'])
 
         rel_id = bnd['id']
         id_map[f'binding:{rel_id}'] = rel_id
-        main_items.append(rel_id)
-        if owner_sid in per_screen_items:
-            per_screen_items[owner_sid].append(rel_id)
+        binding_items.append(rel_id)
         col_suffix = f".{bnd['column_id']}" if bnd['column_id'] else ''
         rel_title = f"{bnd['access_mode']}{col_suffix} -> {tref}"
         lines.extend([
@@ -1208,7 +1171,6 @@ def screen_mesh_to_ddn(
     for nav in mesh['navigations']:
         nid = nav['id']
         id_map[f'nav:{nid}'] = nid
-        main_items.append(nid)
         if nav['from_id'] not in flow_items:
             flow_items.append(nav['from_id'])
         flow_items.append(nid)
@@ -1231,7 +1193,7 @@ def screen_mesh_to_ddn(
         lines.append('')
 
     # 6. Companion envelope record (outside wireframe views so round-trip is
-    #    100% lossless while views stay pure wireframe.ui@1)
+    #    100% lossless while views stay pure drawn content)
     #    Note: screenshot_sha256 is stripped from the immutable DDN text
     #    envelope and resolved live from design_asset so F4 redaction never
     #    leaves unredacted blob hashes in design_version.ddn_text.
@@ -1285,9 +1247,31 @@ def screen_mesh_to_ddn(
         f'{mesh["name"]} — Screen Flow',
         flow_items,
         look_handdrawn=handdrawn,
+        profile=FLOW_PROFILE,
     )
+    if binding_items:
+        _emit_view_block(
+            lines,
+            'screen_bindings',
+            f'{mesh["name"]} — Bindings',
+            binding_items,
+            profile=BINDING_PROFILE,
+        )
 
     return '\n'.join(lines).rstrip() + '\n', id_map
+
+
+def _bounds_to_fractions(bounds: Mapping[str, float], width: float, height: float) -> dict[str, float]:
+    """A control's pixel box as DDN's ``x_ui.bounds``: fractions of its screen (0 to 1), clamped, so DDN draws it in the same place at any size."""
+    w, h = float(width) or 1.0, float(height) or 1.0
+    x = min(max(float(bounds['x']) / w, 0.0), 1.0)
+    y = min(max(float(bounds['y']) / h, 0.0), 1.0)
+    return {'x': round(x, 6), 'y': round(y, 6), 'width': round(min(max(float(bounds['width']) / w, 0.0), 1.0 - x), 6),
+            'height': round(min(max(float(bounds['height']) / h, 0.0), 1.0 - y), 6)}
+
+
+def _fractions_to_bounds(bounds: Mapping[str, float], width: float, height: float) -> dict[str, float]:
+    return {'x': round(bounds['x'] * width, 2), 'y': round(bounds['y'] * height, 2), 'width': round(bounds['width'] * width, 2), 'height': round(bounds['height'] * height, 2)}
 
 
 def _extract_ddn_bounds(body: str) -> dict[str, float] | None:
@@ -1301,12 +1285,9 @@ def _extract_ddn_bounds(body: str) -> dict[str, float] | None:
     )
     if not m:
         return None
-    return {
-        'x': round(float(m.group(1)), 2),
-        'y': round(float(m.group(2)), 2),
-        'width': round(float(m.group(3)), 2),
-        'height': round(float(m.group(4)), 2),
-    }
+    raw = [float(m.group(i)) for i in (1, 2, 3, 4)]
+    digits = 6 if max(raw) <= 1.0 else 2                    # fractions of the screen need more places than pixels do
+    return {'x': round(raw[0], digits), 'y': round(raw[1], digits), 'width': round(raw[2], digits), 'height': round(raw[3], digits)}
 
 
 def _detect_ddn_handdrawn(blocks: list[dict[str, Any]]) -> bool:
@@ -1351,7 +1332,7 @@ def ddn_to_screen_mesh(ddn_text: str) -> dict[str, Any]:
                     ),
                 }
 
-    # Fallback parser for hand-written wireframe.ui@1 DDN documents
+    # Fallback parser for hand-written wireframe.ui@2 DDN documents
     screens: list[dict[str, Any]] = []
     controls: list[dict[str, Any]] = []
     regions: list[dict[str, Any]] = []
@@ -1404,6 +1385,13 @@ def ddn_to_screen_mesh(ddn_text: str) -> dict[str, Any]:
         for r in regions:
             if r.get('screen_id') not in valid_sids:
                 r['screen_id'] = first_sid
+    # DDN's x_ui.bounds are fractions of the screen; the mesh keeps pixels. A hand-written file does not say how big a screen is, so a screen with no size has the
+    # model's default (960 by 640) and the proportions are what is preserved.
+    sizes = {sc['id']: (float(sc.get('width') or 960), float(sc.get('height') or 640)) for sc in screens}
+    for item in (*controls, *regions):
+        b = item.get('bounds')
+        if b and max(b['x'], b['y'], b['width'], b['height']) <= 1.0:
+            item['bounds'] = _fractions_to_bounds(b, *sizes.get(item.get('screen_id'), next(iter(sizes.values()))))
     mesh = validate_screen_mesh({
         'name': screens[0]['name'],
         'screens': screens,

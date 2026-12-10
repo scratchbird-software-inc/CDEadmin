@@ -53,6 +53,7 @@ export declare function fitSurfaceContent(entries: readonly ProjectedRecord[], a
         wireWithoutLabel?: boolean;
         relationLabelAllowed?: boolean;
         relationNumber?: string;
+        continueTo?: import("@ddn/types").Ref;
     }[];
     annotations: ({
         readonly kind: "path";

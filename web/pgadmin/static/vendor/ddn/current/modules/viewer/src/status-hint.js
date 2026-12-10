@@ -1,12 +1,14 @@
-/** Status explanations belong to the display, independently of editing tools. */
+import { t } from './i18n.js';
+import './messages-ui-en.js';
+/** Status explanations belong to the display, independently of editing tools. They are looked up when shown. */
 const descriptions = {
-    draft: 'Draft — free-form design; information may be incomplete.',
-    'in-progress': 'In progress — structured design; information may still be incomplete.',
-    'in-review': 'In review — complete and verified, awaiting acceptance.',
-    accepted: 'Accepted — accepted by an authorized user; acceptance details are recorded.',
+    draft: 'ui.status.draft',
+    'in-progress': 'ui.status.inProgress',
+    'in-review': 'ui.status.inReview',
+    accepted: 'ui.status.accepted',
 };
 export function statusHint(state) {
-    return 'Design status: ' + (descriptions[state] ?? descriptions.draft);
+    return t('ui.status.hint', { description: t(descriptions[state] ?? descriptions.draft) });
 }
 export function installStatusHint(surface, overlays, id) {
     const document = surface.ownerDocument, tooltip = document.createElement('div');

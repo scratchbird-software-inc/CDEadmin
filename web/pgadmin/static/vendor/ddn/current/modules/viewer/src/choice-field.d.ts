@@ -1,3 +1,4 @@
+import './messages-ui-en.js';
 export interface ChoiceOption {
     readonly value: string;
     readonly label?: string;

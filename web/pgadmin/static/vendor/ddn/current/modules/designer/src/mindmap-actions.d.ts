@@ -2,6 +2,7 @@ import type { Viewer } from '@ddn/types/browser';
 import type { Bounds } from '@ddn/types';
 import type { ViewerHandle } from '../../viewer/src/native.js';
 import { type ProjectedRecord } from '../../presentation/src/native.js';
+import './messages-parts-en.js';
 export declare function mindmapSelection(handle: ViewerHandle, selected?: ProjectedRecord | undefined): {
     selected: ProjectedRecord;
     topics: ProjectedRecord[];

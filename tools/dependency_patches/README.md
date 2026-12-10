@@ -5,9 +5,9 @@ reviewed consumer changes and their scope are described in
 [ddn-next-native-geometry.md](ddn-next-native-geometry.md). The intake applies
 `ddn_next_native_geometry.py` only to its isolated source capture, regenerates
 contracts from that capture, and records every changed input and artifact hash.
-It preserves native Cartesian/line/collection inspection and polygon holes,
-repairs SVG XML serialization, and makes the build driver use native host paths.
-It changes neither the public ABI nor the grammar or defaults. The active
+Since 2026-12-05 it only makes the build driver use native host paths; the
+geometry, polygon-hole and SVG serialization changes were retired when DDN
+released them. It changes neither the public ABI nor the grammar or defaults. The active
 sister checkout and commercial Weaver source remain untouched.
 
 The old 0.8 runtime, editor and intake patches are retired. A refresh failure
@@ -37,10 +37,11 @@ recorded under `consumer_patches.cube_dimensional`; `ddn_bi_analytics.py`
 ([ddn-bi-analytics.md](ddn-bi-analytics.md)) to register the `bi.analytics@1`
 BI question lineage and dashboard wiring profile alongside `panels.composed@1`
 and `chart.*@1`, recorded under `consumer_patches.bi_analytics`; and
-`ddn_screen_mesh.py` ([ddn-screen-mesh.md](ddn-screen-mesh.md)) to expand
-`wireframe.ui@1` with `ui.grid`, `ui.dropdown`, `ui.radio`, `ui.tabs`,
-`ui.region`, data bindings, and bounded `navigation` links, recorded under
-`consumer_patches.screen_mesh`.
+`ddn_registry_pack_cache.py`. The screen mesh patch (`ddn_screen_mesh.py`) was
+retired on 2026-12-09: DDN released `wireframe.ui@2` (twelve controls, regions),
+`wireframe.flow@1` (navigation) and `bind`, so ScratchRobin now uses them
+directly; its extra properties (`form_reference`, screenshot asset, `access_mode`,
+column `binding_id`) travel in the companion record envelope until DDN adds them.
 
 Native MariaDB 12.2.2 macOS builds apply one guarded source correction in
 `native_servers.patch_mariadb_darwin_linker`: ColumnStore's GNU ld

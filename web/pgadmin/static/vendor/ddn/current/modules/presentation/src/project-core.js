@@ -1,20 +1,27 @@
 import { cardTextLayout } from './card-text.js';
 import { fixedViewSurface, fitSurfaceContent } from './view-surface.js';
-import { array, object, pathValue, num, str, records, resolveRecord, refKey, titleOf, tableData } from './model.js';
-import { layoutTable, wrapCell } from './table.js';
+import { withMotion } from './motion.js';
+import { array, object, pathValue, num, str, records, resolveRecord, refKey, titleOf, nameOf, displayTitle, tableData } from './model.js';
+import { layoutTable, longestWord, wrapCell } from './table.js';
 import { standaloneNode, notePrimitives } from './symbol-presentation.js';
 import { recordTableData } from './records.js';
 import { projectNativeGraph } from './graph-native.js';
 import { availableProjectionProfiles, graphProjector, dataProjector, isGraphProfile, isDataProfile } from './adapters.js';
 export { availableProjectionProfiles } from './adapters.js';
-import { roleDescriptor } from '../../profiles/src/core.js';
+import { roleDescriptor, getProfile, knownSelectionKey, supportsContinuations } from '../../profiles/src/core.js';
+import { ruleItems, connectorsBetween, showsNoConnectors, continuationConnectors } from '../../profiles/src/selection.js';
+import { decorateEdge } from './graph-common.js';
+import { oval, label as glyphLabel } from './graph-glyphs.js';
 import { isMindmapTopic, mindmapKey, mindmapRelationKind } from '../../profiles/src/mindmap.js';
 import { isometricGraph } from './graph-isometric.js';
 import { decoratePaper } from './stationery.js';
+import { roleIcon } from './role-icon-draw.js';
 import { nativeCode, nativeIcon, nativeContour, nativeBadges, badgePrimitives, inheritedPresentation } from './native-render.js';
 import { publicationPageSize } from './publication.js';
 import { prepareRelationPresentation, relationPresentation, relationLegendVisible } from './relation-presentation.js';
 import { edgeLabel } from './graph-common.js';
+import { highContrast } from './vision-aids.js';
+import { themeInfo } from '../../defaults/src/index.js';
 const identity = [1, 0, 0, 1, 0, 0];
 export function unionBounds(items) {
     if (!items.length)
@@ -27,6 +34,8 @@ function intersectBounds(a, b) {
     return { x, y, width: Math.max(0, Math.min(a.x + a.width, b.x + b.width) - x), height: Math.max(0, Math.min(a.y + a.height, b.y + b.height) - y) };
 }
 const rect = (bounds, fill, stroke, width = 1) => ({ kind: 'rect', bounds, paint: { fill, stroke, 'stroke-width': width } });
+/** Width of the longest line; a DDNN line break (U+2028) starts a new line. */
+const widestLine = (value, measure) => Math.max(...value.split('\u2028').map(measure));
 const text = (value, x, y, size, color, extra = {}, font = 'sans') => ({ kind: 'text', runs: [{ text: value, x, y, fontKey: font, style: { 'font-size': size, fill: color, ...extra } }] });
 function sketch(bounds, fill, stroke, seed, roughness) { let state = seed >>> 0; const random = () => { state = (Math.imul(1664525, state) + 1013904223) >>> 0; return (state / 4294967296 - .5) * Math.max(0, roughness) * 2; }; const { x, y, width: w, height: h } = bounds; const points = [[x, y], [x + w, y], [x + w, y + h], [x, y + h], [x, y]].map(([px, py]) => `${px + random()},${py + random()}`); return { kind: 'path', d: 'M' + points.join('L') + 'Z', paint: { fill, stroke, 'stroke-width': 1.2, 'stroke-linejoin': 'round' } }; }
 function merge(a, b) {
@@ -153,7 +162,9 @@ export function projectSnapshot(snapshot, options) {
         const isDocument = view.record.kind === 'document' || !!view.record.publication && profile === '';
         const appearances = all.filter(r => r.owner === 'appearance' && resolveRecord(all, r.record.parent, r.file)?.ref.id === view.ref.id && resolveRecord(all, r.record.parent, r.file)?.file === view.file);
         const excluded = new Set(array(pathValue(view.record, 'selection.exclude')).map(ref => resolveRecord(all, ref, view.file)).filter((record) => !!record).map(record => refKey(record.ref)));
-        const selected = array(pathValue(view.record, 'selection.include')).map(r => resolveRecord(all, r, view.file)).filter((v) => !!v && !excluded.has(refKey(v.ref)));
+        const resolveFrom = (reference, from) => resolveRecord(all, reference, from.file);
+        const ruled = ruleItems(view, all, resolveFrom, knownSelectionKey).items;
+        const selected = [...new Map([...ruled, ...array(pathValue(view.record, 'selection.include')).map(r => resolveRecord(all, r, view.file))].filter((v) => !!v && !excluded.has(refKey(v.ref))).map(v => [refKey(v.ref), v])).values()];
         const candidates = [];
         // Selection order determines automatic branch and sibling order. Explicit
         // occurrences may add targets, while exclusions always remain authoritative.
@@ -169,6 +180,9 @@ export function projectSnapshot(snapshot, options) {
             if (definition && !excluded.has(refKey(definition.ref)) && !candidates.some(c => c.appearance === appearance))
                 candidates.push({ definition, appearance });
         }
+        // selection.relations: connectors between shown items (between_selected, the default) or none.
+        if (showsNoConnectors(view))
+            candidates.splice(0, candidates.length, ...candidates.filter(c => c.definition?.record.category !== 'relation'));
         const selectedDefinitionKeys = new Set(candidates.filter(candidate => candidate.definition).map(candidate => refKey(candidate.definition.ref)));
         const mindmapTopicKeys = new Set(candidates.filter(candidate => candidate.definition && isMindmapTopic(candidate.definition.record)).map(candidate => mindmapKey(candidate.definition)));
         if (profile === 'mindmap.basic@1')
@@ -268,20 +282,20 @@ export function projectSnapshot(snapshot, options) {
                 const automatic = mindmap.get(refKey(definition.ref));
                 const x = viewX + num(p.x, automatic?.x ?? (layout === 'mindmap' ? (nodeIndex === 0 ? viewWidth / 2 - 140 : nodeIndex % 2 ? 40 : viewWidth - 320) : 32 + col * 300));
                 const y = viewY + num(p.y, automatic?.y ?? (layout === 'mindmap' ? (nodeIndex === 0 ? viewHeight / 2 - 50 : 65 + Math.floor((nodeIndex - 1) / 2) * 170) : 64 + row * 220));
-                const standalone = standaloneNode({ definition, ...(appearance ? { appearance } : {}), effective, origins: propertyOrigins, all, x, y, measure, ...(options.assetSizes ? { assetSizes: options.assetSizes } : {}) });
+                const standalone = standaloneNode({ definition, ...(appearance ? { appearance } : {}), effective, origins: propertyOrigins, all, x, y, measure, profile, ...(options.assetSizes ? { assetSizes: options.assetSizes } : {}) });
                 if (standalone) {
                     diagnostics.push(...standalone.diagnostics);
                     unavailable.push(...standalone.unavailable);
                     const occurrence = appearance?.ref.id ?? `${refKey(view.ref)}:${refKey(definition.ref)}`, status = str(pathValue(definition.record, 'design.state'), 'draft');
-                    const item = { occurrence, target: definition.ref, view: view.ref, layer: str(effective.layer, 'content'), bounds: standalone.bounds, transform: identity, primitives: standalone.primitives, hitTargets: [{ id: occurrence, target: definition.ref, bounds: standalone.body }], accessible: { role: 'graphics-symbol', label: str(appearance?.record.title) || titleOf(definition.record), description: `${str(definition.record.role)}; ${status}; standalone ${standalone.presentation.mode}` }, status, evidence: snapshot.coverage.complete && !standalone.unavailable.length ? 'current' : 'partial' };
+                    const item = { occurrence, target: definition.ref, view: view.ref, layer: str(effective.layer, 'content'), bounds: standalone.bounds, transform: identity, primitives: standalone.primitives, hitTargets: [{ id: occurrence, target: definition.ref, bounds: standalone.body }], accessible: { role: 'graphics-symbol', label: str(appearance?.record.title) || nameOf(definition.record), description: `${str(definition.record.role)}; ${status}; standalone ${standalone.presentation.mode}` }, status, evidence: snapshot.coverage.complete && !standalone.unavailable.length ? 'current' : 'partial' };
                     positioned.push({ item, definition, view, ...(appearance ? { appearance } : {}), ...(placement ? { placement } : {}), effective, propertyOrigins, standalone: standalone.presentation, ...(profile === 'mindmap.basic@1' ? { mindmapTopic: mindmapTopicKeys.has(mindmapKey(definition)) } : {}) });
                     nodeIndex++;
                     continue;
                 }
                 const role = str(definition.record.role), native = ['ddn@1', 'mindmap.basic@1', 'concept.map@1'].includes(profile);
-                const showKind = pathValue(effectiveView, 'display.kind') !== 'none', roleWidth = native ? (showKind ? Math.min(96, Math.max(30, measure(nativeCode(role), 10.5, font))) + 12 : 0) : Math.min(130, Math.max(38, measure(role, 9, 'monospace') + 12));
-                let width = num(sz.width, Math.max(248, Math.min(360, measure(titleOf(definition.record), fontSize, font) + roleWidth + 48)));
-                const titleText = str(appearance?.record.title) || titleOf(definition.record);
+                const showKind = pathValue(effectiveView, 'display.kind') !== 'none', roleWidth = native ? (showKind ? Math.min(96, Math.max(30, measure(nativeCode(role), 10.5, font, 700))) + 12 : 0) : Math.min(130, Math.max(38, measure(role, 9, 'monospace') + 12));
+                let width = num(sz.width, Math.max(248, Math.min(360, widestLine(titleOf(definition.record), value => measure(value, fontSize, font, 600)) + roleWidth + 48)));
+                const titleText = displayTitle(appearance, definition);
                 const primitives = [];
                 const explicitBody = propertyOrigins.body ? !propertyOrigins.body.startsWith('standard:') : appearance?.record.body !== undefined || definition.record.body !== undefined;
                 const contentText = str(pathValue(definition.record, 'content.text')) || str(definition.record.description) || str(pathValue(definition.record, 'content.meaning'));
@@ -289,20 +303,24 @@ export function projectSnapshot(snapshot, options) {
                 const body = explicitBody ? str(effective.body, defaultBody) : defaultBody;
                 const fit = str(pathValue(effective, 'text.fit'), 'auto'), maxWidth = Math.min(num(pathValue(effective, 'text.max_width'), 4000), num(pathValue(effective, 'max_size.width'), 4000)), maxHeight = Math.min(num(pathValue(effective, 'text.max_height'), 4000), num(pathValue(effective, 'max_size.height'), 4000));
                 width = Math.min(maxWidth, Math.max(width, num(pathValue(effective, 'min_size.width'), 0)));
+                if (sz.width === undefined)
+                    width = Math.min(maxWidth, Math.max(width, longestWord(titleText, value => measure(value, fontSize, font, 600)) + roleWidth + 48));
                 if (fit === 'grow' && sz.width === undefined)
-                    width = Math.min(maxWidth, Math.max(width, measure(titleText, fontSize, font) + roleWidth + 48));
+                    width = Math.min(maxWidth, Math.max(width, widestLine(titleText, value => measure(value, fontSize, font, 600)) + roleWidth + 48));
                 const actor = ['external_actor', 'uml.actor'].includes(role), centred = actor || role.startsWith('flow.') || role.startsWith('state.') || ['uml.usecase', 'dfd.process', 'dfd.store'].includes(role);
-                const kindLayout = native && showKind && !centred ? cardTextLayout(nativeCode(role), titleText, width, (value, size) => measure(value, size, font), 10.5, fontSize, 14) : undefined;
+                // A size the author fixed, or the widest the card may grow, cannot make room for a long word: the word is cut with an ellipsis instead of spilling out.
+                const clipWords = sz.width !== undefined || width >= maxWidth;
+                const kindLayout = native && showKind && !centred ? cardTextLayout(nativeCode(role), titleText, width, (value, size, weight) => measure(value, size, font, weight), 10.5, fontSize, 14, clipWords) : undefined;
                 const titleWidth = () => kindLayout?.titleWidth ?? Math.max(20, width - roleWidth - 44);
                 const titleLimit = () => {
                     const available = Math.min(maxHeight, num(sz.height, maxHeight)) - (native && showKind ? 38 : 22);
                     return Math.max(1, Math.min(64, Math.floor(available / (fontSize * 1.25))));
                 };
-                let titleLayout = wrapCell(titleText, titleWidth(), txt => measure(txt, fontSize, font), titleLimit());
+                let titleLayout = wrapCell(titleText, titleWidth(), txt => measure(txt, fontSize, font, 600), titleLimit(), { clipWords });
                 if (fit === 'shrink')
                     while (titleLayout.truncated && fontSize > num(pathValue(effective, 'text.min_font'), 8)) {
                         fontSize = Math.max(num(pathValue(effective, 'text.min_font'), 8), fontSize - 1);
-                        titleLayout = wrapCell(titleText, titleWidth(), txt => measure(txt, fontSize, font), titleLimit());
+                        titleLayout = wrapCell(titleText, titleWidth(), txt => measure(txt, fontSize, font, 600), titleLimit(), { clipWords });
                     }
                 const titleLines = titleLayout.lines;
                 const headerHeight = Math.max(kindLayout ? 48 + kindLayout.typeLines.length * 13 : native && showKind ? 60 : 40, 18 + titleLines.length * fontSize * 1.25);
@@ -340,7 +358,11 @@ export function projectSnapshot(snapshot, options) {
                     }));
                     width = num(sz.width, Math.max(width, columns.length * 95, role === 'sample' ? Math.min(1000, columns.length * Math.max(80, ...rows.flatMap(row => row.map(v => measure(String(v ?? ''), fontSize, font) + 18)))) : 0));
                     const header = pathValue(effective, 'table.header') !== false;
-                    const table = layoutTable(columns, rows, width, txt => measure(txt, fontSize, font), { minChars: num(pathValue(effective, 'table.min_chars'), 1), maxLines: num(pathValue(effective, 'table.max_lines'), 6), header, lineHeight: fontSize * 1.3 });
+                    if (sz.width === undefined && columns.length) {
+                        const all = header ? [columns.map(c => c.label ?? c.id), ...rows] : rows;
+                        width = Math.min(maxWidth, Math.max(width, columns.reduce((sum, _, i) => sum + Math.max(0, ...all.map(row => longestWord(row[i], txt => measure(txt, fontSize, font)))) + 16, 0)));
+                    }
+                    const table = layoutTable(columns, rows, width, txt => measure(txt, fontSize, font), { minChars: num(pathValue(effective, 'table.min_chars'), 1), maxLines: num(pathValue(effective, 'table.max_lines'), 6), header, lineHeight: fontSize * 1.3, clipWords });
                     if (!table.fits) {
                         primitives.push(rect({ x: x + 12, y: y + headerHeight + 8, width: 24, height: 24 }, '#9ca3af', '#4b5563'));
                         bodyHeight = 40;
@@ -351,7 +373,7 @@ export function projectSnapshot(snapshot, options) {
                             let tx = x;
                             for (const [ci, cell] of tableRow.cells.entries()) {
                                 const cw = table.widths[ci] ?? 0, align = columns[ci]?.alignment ?? 'lt';
-                                primitives.push(rect({ x: tx, y: ty, width: cw, height: tableRow.height }, header && ri === 0 ? ['dark', 'night', 'blueprint'].includes(str(pathValue(effectiveView, 'style.theme'))) ? '#334155' : '#eef2f6' : 'transparent', '#d4dbe3', .6));
+                                primitives.push(rect({ x: tx, y: ty, width: cw, height: tableRow.height }, header && ri === 0 ? themeInfo(pathValue(effectiveView, 'style.theme'))?.dark ? '#334155' : '#eef2f6' : 'transparent', '#d4dbe3', .6));
                                 const txText = align[0] === 'r' ? tx + cw - 8 : align[0] === 'c' ? tx + cw / 2 : tx + 8, anchor = align[0] === 'r' ? 'end' : align[0] === 'c' ? 'middle' : 'start';
                                 const vertical = align[1] === 'b' ? tableRow.height - cell.lines.length * fontSize * 1.3 : align[1] === 'm' ? (tableRow.height - cell.lines.length * fontSize * 1.3) / 2 : 4;
                                 for (const [li, value] of cell.lines.entries())
@@ -384,7 +406,7 @@ export function projectSnapshot(snapshot, options) {
                 const rendering = roleDescriptor(role)?.render ?? {};
                 const authored = (path) => propertyOrigins[path] && !propertyOrigins[path].startsWith('standard:');
                 const background = str(pathValue(effective, 'background.color'));
-                const themed = ['neutral', 'dark', 'night', 'blueprint'].includes(str(pathValue(effectiveView, 'style.theme')));
+                const themed = !!themeInfo(pathValue(effectiveView, 'style.theme'))?.strict;
                 const fill = authored('background.color') || themed ? background : str(rendering.fill, background || '#ffffff');
                 const symbolColor = authored('symbol.color') || themed ? str(pathValue(effective, 'symbol.color'), '#64748b') : str(rendering.colour, str(pathValue(effective, 'symbol.color'), '#64748b'));
                 const borderWidth = num(pathValue(effective, 'border.width')), outlineWidth = borderWidth > 0 ? borderWidth : num(pathValue(effective, 'symbol.width'), num(rendering.width, 1.2));
@@ -406,7 +428,7 @@ export function projectSnapshot(snapshot, options) {
                         primitives.splice(outline.length, 0, { kind: 'image', assetId: refKey(asset.ref), bounds: { x: x + 12, y: y + headerHeight + 6, width: width - 24, height: Math.max(24, height - headerHeight - 16) } });
                 }
                 if (native && showKind && !centred) {
-                    primitives.push(...nativeIcon(str(rendering.glyph, role), { x: x + 14, y: y + 16, width: 20, height: 20 }, symbolColor));
+                    primitives.push(...(roleIcon(role, { x: x + 14, y: y + 16, width: 20, height: 20 }, symbolColor) ?? nativeIcon(str(rendering.glyph, role), { x: x + 14, y: y + 16, width: 20, height: 20 }, symbolColor)));
                     for (const [i, code] of (kindLayout?.typeLines ?? [nativeCode(role)]).entries())
                         primitives.push(text(code, x + 14, y + 48 + i * 13, 10.5, symbolColor, { 'font-weight': 700 }, font));
                 }
@@ -438,8 +460,15 @@ export function projectSnapshot(snapshot, options) {
                 nodeIndex++;
             }
             const byTarget = new Map(positioned.map(e => [refKey(e.definition.ref), e]));
+            // wireframe.flow@1: a screen is drawn as the frame of the view region it scopes, not as a node.
+            // Its arrows are kept here and routed to that frame by the graph projection.
+            const screens = profile === 'wireframe.flow@1' && positioned.length ? new Map(array(view.record.regions).map(object).map(region => resolveRecord(all, region.scope, view.file)).filter((scope) => !!scope && scope.record.role === 'ui.frame' && !byTarget.has(refKey(scope.ref))).map(scope => [refKey(scope.ref), { ...positioned[0], definition: scope }])) : new Map();
             const byAppearance = new Map(positioned.filter(entry => entry.appearance).map(entry => [refKey(entry.appearance.ref), entry]));
-            const selectedRelationRecords = all.filter(r => r.owner === 'definition' && r.record.category === 'relation' && !excluded.has(refKey(r.ref)) && pathValue(view.record, 'selection.relations') !== 'none' && array(r.record.endpoints).every(end => { const target = resolveRecord(all, object(end).definition ?? object(end).target ?? object(end).ref ?? end, r.file); return target && byTarget.has(refKey(target.ref)) && (profile !== 'mindmap.basic@1' || selectedDefinitionKeys.has(refKey(target.ref))); }));
+            // selection.relations between_selected: the same connectors the verifier checks (profiles/src/selection.ts).
+            const shownKeys = new Set([...byTarget.values()].filter(e => profile !== 'mindmap.basic@1' || selectedDefinitionKeys.has(refKey(e.definition.ref))).map(e => e.definition.file + '\0' + e.definition.ref.id));
+            const excludedKeys = new Set(all.filter(r => excluded.has(refKey(r.ref))).map(r => r.file + '\0' + r.ref.id));
+            const admitted = getProfile(profile || 'ddn@1')?.relation_roles ?? [];
+            const selectedRelationRecords = connectorsBetween(view, all, shownKeys, excludedKeys, resolveFrom, role => admitted.includes('*') || admitted.includes(role));
             for (const relation of selectedRelationRecords)
                 if (!relations.some(c => c.definition === relation))
                     relations.push({ definition: relation, appearance: undefined });
@@ -458,7 +487,7 @@ export function projectSnapshot(snapshot, options) {
                         unavailable.push('relation-occurrence:' + refKey(appearance?.ref ?? definition.ref));
                         return undefined;
                     }
-                    return semantic ? byTarget.get(refKey(semantic.ref)) : undefined;
+                    return semantic ? byTarget.get(refKey(semantic.ref)) ?? screens.get(refKey(semantic.ref)) : undefined;
                 });
                 if (ends.length < 2 || !ends[0] || !ends[1])
                     continue;
@@ -499,6 +528,8 @@ export function projectSnapshot(snapshot, options) {
                     },
                 });
                 entries.splice(firstEntry, entries.length - firstEntry, ...projected.entries);
+                if (pathValue(view.record, 'selection.continuations') === 'show' && supportsContinuations(profile || 'ddn@1'))
+                    entries.push(...continuationEntries(entries.slice(firstEntry), view, all, profile || 'ddn@1', effectiveView, excluded, resolveFrom, { x: viewX, y: viewY, width: viewWidth, height: viewHeight }, options.resolve, snapshot.coverage.complete));
                 diagnostics.push(...projected.diagnostics);
                 unavailable.push(...(projected.unavailable ?? []));
                 if (projected.entries.length) {
@@ -564,7 +595,7 @@ export function projectSnapshot(snapshot, options) {
                     const ends = array(edge.definition.record.endpoints).map(e => resolveRecord(all, object(e).definition, edge.definition.file)).filter((r) => !!r);
                     const semantic = edgeLabel(edge, all) || str(edge.definition.record.description) || str(descriptor.text_label, kind);
                     const label = `${token ? token + '  ' : ''}${ends[0] ? titleOf(ends[0].record) : ''} → ${ends[1] ? titleOf(ends[1].record) : ''}: ${semantic}`;
-                    const legendColor = ['dark', 'night', 'blueprint', 'neutral'].includes(str(pathValue(effectiveView, 'style.theme'))) ? chromeColor : str(descriptor.colour, chromeColor);
+                    const legendColor = themeInfo(pathValue(effectiveView, 'style.theme'))?.strict ? chromeColor : str(descriptor.colour, chromeColor);
                     const body = notePrimitives(label, lx, cursor, lw - 20, 11, legendColor, t => measure(t, 11, 'sans'), false, 5);
                     viewPrimitives.push(...body.primitives);
                     cursor += body.height + 10;
@@ -665,6 +696,96 @@ export function projectSnapshot(snapshot, options) {
         });
         return { ...entry, item: { ...entry.item, primitives } };
     });
-    return { items: painted.map(e => e.item), entries: painted, views, bounds: unionBounds(painted.map(e => e.item.bounds)), coverage: { ...snapshot.coverage, complete: snapshot.coverage.complete && !unavailable.length, unavailable: [...snapshot.coverage.unavailable, ...unavailable] }, diagnostics };
+    // Vision aids: high-contrast themes thicken lines, recolour chart series and add dash styles and hatching.
+    const aided = painted.map(entry => highContrast(entry));
+    // Item 1.18: connector motion (flow/pulse) rides on the finished route.
+    const moving = aided.map(entry => entry.item.layer === 'relations' && entry.definition && object(entry.definition.record.properties).motion !== undefined
+        ? { ...entry, item: { ...entry.item, primitives: withMotion(entry.item.primitives, entry.definition.record.properties) } } : entry);
+    return { items: moving.map(e => e.item), entries: moving, views, bounds: unionBounds(moving.map(e => e.item.bounds)), coverage: { ...snapshot.coverage, complete: snapshot.coverage.complete && !unavailable.length, unavailable: [...snapshot.coverage.unavailable, ...unavailable] }, diagnostics };
+}
+/**
+ * selection.continuations show (item 1.14): a connector with exactly one end in
+ * the view is drawn by the ordinary connector renderer to a stand-in point
+ * outside the shown item, away from the diagram's centre, and ends in a marker
+ * labelled with the connector's title and the far item's name. The stand-in is
+ * never a scene item; the connector keeps its identity, marks and style.
+ */
+function continuationEntries(projected, view, all, profile, effectiveView, excluded, resolveFrom, frame, resolve, complete) {
+    const nodes = projected.filter(e => e.definition.owner === 'definition' && e.definition.record.category !== 'relation' && e.item.layer !== 'relations');
+    if (!nodes.length)
+        return [];
+    const shown = new Set(nodes.map(e => e.definition.file + '\0' + e.definition.ref.id));
+    const excludedKeys = new Set(all.filter(r => excluded.has(refKey(r.ref))).map(r => r.file + '\0' + r.ref.id));
+    const admitted = getProfile(profile)?.relation_roles ?? [];
+    const found = continuationConnectors(view, all, shown, excludedKeys, resolveFrom, role => admitted.includes('*') || admitted.includes(role));
+    const content = nodes.map(e => e.item.bounds), cx = (Math.min(...content.map(b => b.x)) + Math.max(...content.map(b => b.x + b.width))) / 2, cy = (Math.min(...content.map(b => b.y)) + Math.max(...content.map(b => b.y + b.height))) / 2;
+    const obstacles = nodes.map(e => e.item.bounds), reserved = [], routes = [], result = [];
+    const crossings = str(pathValue(effectiveView, 'layout.crossings'), 'gap'), background = str(pathValue(effectiveView, 'background.color'), '#fff');
+    // Several continuations leaving the same side of one item are spread apart.
+    const planned = [];
+    for (const { relation, shown: item, far, shownEnd } of found) {
+        const appearance = all.find(r => r.owner === 'appearance' && refKey(resolveRecord(all, r.record.parent, r.file)?.ref ?? { file: '', id: '' }) === refKey(view.ref) && refKey(resolveRecord(all, r.record.target, r.file)?.ref ?? { file: '', id: '' }) === refKey(relation.ref));
+        const owner = nodes.find(e => refKey(e.definition.ref) === refKey(item.ref) && (!appearance || !pathValue(appearance.record, 'route.from') || refKey(e.appearance?.ref ?? { file: '', id: '' }) === refKey(resolveRecord(all, pathValue(appearance.record, 'route.from'), appearance.file)?.ref ?? { file: '', id: '' })))
+            ?? nodes.find(e => refKey(e.definition.ref) === refKey(item.ref));
+        if (!owner)
+            continue;
+        const b = owner.item.bounds;
+        let dx = b.x + b.width / 2 - cx, dy = b.y + b.height / 2 - cy;
+        if (Math.abs(dx) < 1 && Math.abs(dy) < 1)
+            dx = 1;
+        const preferred = Math.abs(dx) >= Math.abs(dy) ? (dx >= 0 ? 'east' : 'west') : (dy >= 0 ? 'south' : 'north');
+        // Take the first side, preferred first, whose stub and label clear every other item.
+        const opposite = { east: 'west', west: 'east', north: 'south', south: 'north' };
+        const candidates = [preferred, ...['north', 'south', 'east', 'west'].filter(c => c !== preferred && c !== opposite[preferred]), opposite[preferred]];
+        const text = [str(relation.record.title), titleOf(far.record)].filter(Boolean).join(' \u2192 ') + '  ';
+        const clear = (side) => {
+            const w = text.length * 7 + 24, reachOut = side === 'east' || side === 'west' ? 96 : 64;
+            const box = side === 'east' ? { x: b.x + b.width, y: b.y + b.height / 2 - 10, width: reachOut + w, height: 20 } : side === 'west' ? { x: b.x - reachOut - w, y: b.y + b.height / 2 - 10, width: reachOut + w, height: 20 }
+                : side === 'south' ? { x: b.x + b.width / 2 - 8, y: b.y + b.height, width: w + 16, height: reachOut + 12 } : { x: b.x + b.width / 2 - 8, y: b.y - reachOut - 12, width: w + 16, height: reachOut + 12 };
+            return !nodes.some(n => n !== owner && n.item.bounds.x < box.x + box.width + 8 && n.item.bounds.x + n.item.bounds.width + 8 > box.x && n.item.bounds.y < box.y + box.height + 8 && n.item.bounds.y + n.item.bounds.height + 8 > box.y);
+        };
+        const side = candidates.find(clear) ?? preferred;
+        planned.push({ relation, far, shownEnd, owner, appearance, side });
+    }
+    const groups = new Map();
+    for (const plan of planned) {
+        const key = plan.owner.item.occurrence + '|' + plan.side;
+        groups.set(key, (groups.get(key) ?? 0) + 1);
+    }
+    const seen = new Map();
+    for (const { relation, far, shownEnd, owner, appearance, side } of planned) {
+        const key = owner.item.occurrence + '|' + side, count = groups.get(key), index = seen.get(key) ?? 0;
+        seen.set(key, index + 1);
+        const b = owner.item.bounds, horizontal = side === 'east' || side === 'west';
+        const normal = side === 'east' ? [1, 0] : side === 'west' ? [-1, 0] : side === 'south' ? [0, 1] : [0, -1];
+        const spread = horizontal ? Math.min(26, (b.height - 8) / Math.max(1, count)) : Math.min(26, (b.width - 8) / Math.max(1, count));
+        const offset = (index - (count - 1) / 2) * spread;
+        const attach = horizontal ? [side === 'east' ? b.x + b.width : b.x, b.y + b.height / 2 + offset] : [b.x + b.width / 2 + offset, side === 'south' ? b.y + b.height : b.y];
+        // East/west stubs stay level; north/south stubs are staggered so their labels do not overlap.
+        const reach = horizontal ? 96 : 64 + index * 22;
+        const gx = attach[0] + normal[0] * reach, gy = attach[1] + normal[1] * reach;
+        const ghost = { ...owner, definition: far, item: { ...owner.item, occurrence: 'continuation-end', bounds: { x: gx - 1, y: gy - 1, width: 2, height: 2 }, primitives: [], hitTargets: [] } };
+        delete ghost.appearance;
+        const resolved = resolve(relation.ref, { view: view.ref, ...(appearance ? { appearance: appearance.ref } : {}) });
+        const effective = { ...resolved.values, label: { ...object(resolved.values.label), visible: false } };
+        const caption = [str(relation.record.title), titleOf(far.record)].filter(Boolean);
+        const text = caption.length === 2 ? caption[0] + ' \u2192 ' + caption[1] : '\u2192 ' + caption[0];
+        const edge = { item: { occurrence: appearance?.ref.id ?? refKey(view.ref) + ':' + refKey(relation.ref), target: relation.ref, view: view.ref, layer: 'relations', bounds: { x: Math.min(attach[0], gx), y: Math.min(attach[1], gy), width: Math.max(1, Math.abs(gx - attach[0])), height: Math.max(1, Math.abs(gy - attach[1])) }, transform: identity, primitives: [], hitTargets: [], accessible: { role: 'graphics-symbol', label: titleOf(relation.record), description: 'Continues to ' + titleOf(far.record) }, evidence: complete ? 'current' : 'partial' }, definition: relation, view, ...(appearance ? { appearance } : {}), effective, propertyOrigins: Object.fromEntries(resolved.properties.map((p) => [p.path, p.origin])) };
+        const destination = appearance && pathValue(appearance.record, 'route.continue') !== undefined ? resolveRecord(all, pathValue(appearance.record, 'route.continue'), appearance.file) : undefined;
+        const ghostPoint = [gx, gy], inward = [-normal[0], -normal[1]];
+        const attachments = shownEnd === 0 ? { source: attach, target: ghostPoint, horizontal, sourceDirection: normal, targetDirection: inward } : { source: ghostPoint, target: attach, horizontal, sourceDirection: inward, targetDirection: normal };
+        const drawn = decorateEdge(edge, [...nodes, ghost], all, profile, frame, obstacles, reserved, routes, crossings, effectiveView, attachments);
+        const stroke = str(pathValue(resolved.values, 'stroke.color'), '#64748b');
+        const size = 12, width = text.length * size * .58;
+        const anchor = side === 'east' ? 'start' : side === 'west' ? 'end' : 'start';
+        const tx = side === 'west' ? gx - 12 : gx + 12, ty = gy + size / 3;
+        const textBox = { x: anchor === 'start' ? tx : tx - width, y: ty - size, width, height: size * 1.3 };
+        const marker = { x: gx - 7, y: gy - 7, width: 14, height: 14 };
+        const bounds = [drawn.item.bounds, marker, textBox], x0 = Math.min(...bounds.map(v => v.x)), y0 = Math.min(...bounds.map(v => v.y)), x1 = Math.max(...bounds.map(v => v.x + v.width)), y1 = Math.max(...bounds.map(v => v.y + v.height));
+        const extent = { x: x0, y: y0, width: x1 - x0, height: y1 - y0 };
+        result.push({ ...drawn, item: { ...drawn.item, bounds: extent, primitives: [...drawn.item.primitives, oval(marker, background, stroke, 1.5), glyphLabel(text, tx, ty, size, '#334155', { 'text-anchor': anchor })], hitTargets: [{ id: relation.ref.id, target: relation.ref, bounds: extent }] }, ...(destination ? { continueTo: destination.ref } : {}) });
+        obstacles.push(textBox);
+    }
+    return result;
 }
 //# sourceMappingURL=project-core.js.map

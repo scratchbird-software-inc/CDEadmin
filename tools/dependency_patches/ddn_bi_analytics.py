@@ -122,6 +122,8 @@ def apply(root):
             role: f'relation_{role}' for role in RELATION_ROLES
         },
     })
+    # DDN names a view from the profile contract's label (no view-labels table).
+    bi_profile['label'] = 'BI analytics & wiring'
     profiles[PROFILE_ID] = bi_profile
     profiles_path.write_text(
         json.dumps(profiles, indent=2, ensure_ascii=False) + '\n'
@@ -207,9 +209,9 @@ def apply(root):
     gen_text = _replace_once(
         gen_text,
         'assert len({key for family in families.values() '
-        'for key in family})==154',
+        'for key in family})==165',
         'assert len({key for family in families.values() '
-        'for key in family})==155',
+        'for key in family})==166',
         'generate.py family count',
     )
     gen_text = _replace_once(
@@ -222,8 +224,8 @@ def apply(root):
     )
     gen_text = _replace_once(
         gen_text,
-        'assert sum(map(len,shards.values()))==150',
-        'assert sum(map(len,shards.values()))==151',
+        'assert sum(map(len,shards.values()))==161',
+        'assert sum(map(len,shards.values()))==162',
         'generate.py shard count',
     )
     gen_path.write_text(gen_text)
@@ -286,15 +288,6 @@ def apply(root):
         'graph-profiles.ts progressive body',
     )
     prof_path.write_text(prof_text)
-
-    labels_path = root / 'project/ddn/packages/designer/src/view-labels.ts'
-    labels_path.write_text(_replace_once(
-        labels_path.read_text(),
-        '"cube.dimensional@1": "Dimensional cube",',
-        '"cube.dimensional@1": "Dimensional cube",\n'
-        f'    "{PROFILE_ID}": "BI analytics & wiring",',
-        'view-labels.ts',
-    ))
 
     previews_path = root / 'project/ddn/packages/designer/src/view-previews.ts'
     previews_path.write_text(_replace_once(

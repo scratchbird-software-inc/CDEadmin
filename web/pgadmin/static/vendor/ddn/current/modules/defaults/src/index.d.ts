@@ -24,6 +24,11 @@ export interface StyleRule extends DefaultRule {
 }
 export interface ResolutionContext {
     theme?: string;
+    /** The reader's display aid (viewer only, never the build or export): a registered theme that replaces the file's
+     * theme and its colours for this reader. The file is unchanged. */
+    readerTheme?: string;
+    /** Where an inherited theme was set: 'file:view' or 'file:workarea' (item 1.9). */
+    themeOrigin?: string;
     /** Standard fallback inherited from a fixed dashboard view, before CSS/file settings. */
     surfacePreset?: string;
     surfaceTypography?: {
@@ -53,6 +58,28 @@ export interface Resolution {
     }[];
     diagnostics: Diagnostic[];
 }
+/** A theme's paint. `dark`: a dark surface. `strict`: theme colours also replace a symbol's own rendering colours.
+ * `lineScale`: line and outline widths are multiplied by it. `palette`: replaces the chart series colours in order,
+ * and series also get distinct dash styles and hatching (meaning never carried by colour alone). */
+export interface ThemePaint {
+    readonly background: string;
+    readonly surface: string;
+    readonly ink: string;
+    readonly rule: string;
+    readonly accent: string;
+    readonly dark?: boolean;
+    readonly strict?: boolean;
+    readonly lineScale?: number;
+    readonly palette?: readonly string[];
+}
+/** Paint and behaviour of a registered theme; undefined for `default` and unknown names. */
+export declare function themeInfo(name: unknown): ThemePaint | undefined;
+/** WCAG 2 contrast ratio of two #rgb or #rrggbb colours; undefined when either is not such a colour. */
+export declare function contrastRatio(foreground: unknown, background: unknown): number | undefined;
+/** The minimum text contrast the renderer guarantees (WCAG 2 AA, normal text). */
+export declare const minimumTextContrast = 4.5;
+/** Registered theme names (item 1.9); `default` sets no colours. */
+export declare const themeNames: readonly string[];
 /** Checks a single supplied setting using the exact generated owner/role schema. */
 export declare function validateProperty(owner: string, path: string, value: Json, context?: Pick<ResolutionContext, 'role' | 'profile' | 'category'>): Diagnostic[];
 /** Resolves omission without mutating source or manufacturing missing semantic facts. */
@@ -61,6 +88,8 @@ export declare function resolveProperties(snapshot: ModelSnapshot, target: Ref, 
     view?: Ref;
     appearance?: Ref;
     styles?: readonly StyleRule[];
+    /** Reader display aid (see ResolutionContext.readerTheme). */
+    readerTheme?: string;
 }): Resolution;
 export declare const previewPaths: readonly string[];
 export declare function validatePreview(value: Readonly<Record<string, Json>>): Diagnostic[];

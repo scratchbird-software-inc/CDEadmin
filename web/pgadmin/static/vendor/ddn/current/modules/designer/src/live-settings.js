@@ -1,5 +1,7 @@
 import { createCommandHistoryGroup } from '../../runtime/src/commands.js';
 import { ComputationStopped } from '../../execution/src/index.js';
+import { t } from '../../viewer/src/i18n.js';
+import './messages-parts-en.js';
 export const LIVE_SETTINGS_CHANGE = 'ddn-settings-change';
 const sessions = new WeakMap();
 /** Programmatic sample buttons use the same route as sliders and text controls. */
@@ -72,11 +74,11 @@ export function createLiveSettings(options) {
             pending = false;
             try {
                 if (!group.current)
-                    throw Error('The diagram changed outside this settings session. Close and reopen the editor to continue.');
+                    throw Error(t('liveSettings.error.outside'));
                 // Native invalid intermediate numbers (e.g. an empty field) stay local.
                 const invalid = [...body.querySelectorAll('input:invalid,textarea:invalid,select:invalid')].find(input => !input.disabled && !input.closest('[inert],[hidden],[data-ddn-live-ignore]') && input.getClientRects().length > 0);
                 if (invalid)
-                    throw Error('Enter a valid value for ' + (invalid.getAttribute('aria-label') ?? invalid.labels?.[0]?.textContent ?? 'this setting') + '.');
+                    throw Error(t('liveSettings.error.invalid', { name: invalid.getAttribute('aria-label') ?? invalid.labels?.[0]?.textContent ?? t('liveSettings.thisSetting') }));
                 await group.run(options.submit);
                 if (!stopped)
                     report(undefined);

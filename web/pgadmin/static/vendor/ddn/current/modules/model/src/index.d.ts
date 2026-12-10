@@ -11,13 +11,21 @@ export interface Bundle {
     entry: string;
     files: BundleFile[];
 }
-export type RecordKind = 'workarea' | 'definition' | 'view' | 'placement' | 'appearance' | 'data' | 'source' | 'asset' | 'template' | 'publication' | 'note';
+export type RecordKind = 'workarea' | 'definition' | 'view' | 'placement' | 'appearance' | 'data' | 'source' | 'asset' | 'template' | 'publication' | 'selection' | 'note';
 export interface RecordEntry {
     file: string;
     kind: RecordKind;
     record: RecordValue;
     ref: Ref;
 }
+/**
+ * Item 1.10, "did you mean": the nearest known spellings of a word. The optimal string alignment distance
+ * (case-insensitive; a swap of two neighbouring letters counts as one edit) must be at most 2 and at most a
+ * third of the word's length. Nearest first, then alphabetical; at most 3; never the word itself.
+ */
+export declare function suggest(word: string, candidates: Iterable<string>): string[];
+/** The message with its suggestions: `… Did you mean "color"?` */
+export declare function withSuggestions(message: string, suggestions: readonly string[]): string;
 export declare const isRecord: (value: unknown) => value is RecordValue;
 export declare const asRecord: (value: unknown) => RecordValue;
 export declare const asArray: (value: unknown) => Json[];

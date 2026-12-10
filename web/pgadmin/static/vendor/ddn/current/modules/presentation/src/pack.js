@@ -12,9 +12,9 @@ export function createCompletePresentationPack() {
             const all = records(input.snapshot);
             await context.checkpoint(all.length);
             const requests = new Map();
-            const measure = (text, size, fontKey) => {
-                const key = metricId(text, size, fontKey);
-                requests.set(key, { id: key, text, fontKey, constraints: { size } });
+            const measure = (text, size, fontKey, weight = 400) => {
+                const key = metricId(text, size, fontKey, weight);
+                requests.set(key, { id: key, text, fontKey, constraints: { size, weight } });
                 return text.length * size * .58;
             };
             const scene = projectSnapshot(input.snapshot, {
@@ -26,7 +26,7 @@ export function createCompletePresentationPack() {
                 for (const primitive of item.primitives)
                     if (primitive.kind === 'text')
                         for (const run of primitive.runs)
-                            measure(run.text, Number(run.style['font-size']) || 16, run.fontKey);
+                            measure(run.text, Number(run.style['font-size']) || 16, run.fontKey, Number(run.style['font-weight']) || 400);
             await context.checkpoint(requests.size);
             return [...requests.values()];
         },
@@ -38,8 +38,8 @@ export function createCompletePresentationPack() {
             const projection = projectSnapshot(input.snapshot, {
                 profiles: completeProfileIds.filter(profile => getProfile(profile).projection === id),
                 resolve: (target, options) => resolveInput(input, target, options),
-                measure(text, size, fontKey) {
-                    const value = measurements[metricId(text, size, fontKey)];
+                measure(text, size, fontKey, weight = 400) {
+                    const value = measurements[metricId(text, size, fontKey, weight)];
                     const width = typeof value === 'number' ? value : object(value).width;
                     return typeof width === 'number' && Number.isFinite(width) && width >= 0 ? width : text.length * size * .58;
                 },
@@ -63,7 +63,7 @@ export function createCompletePresentationPack() {
     }));
     return { manifest: { id: 'ddn-complete-presentation', version: '1.0.0', api: '1.0', hash: fingerprint(completeProfileIds), languages: ['ddn-next-1'], defaults: ['ddn-next-1'], profiles: completeProfileIds, dependencies: ['ddn-complete'], capabilities: ['projection.complete'] }, registrations: { projections } };
 }
-function metricId(text, size, fontKey) { return 'text:' + fingerprint([text, size, fontKey]); }
+function metricId(text, size, fontKey, weight = 400) { return 'text:' + fingerprint(weight === 400 ? [text, size, fontKey] : [text, size, fontKey, weight]); }
 function resolveInput(input, target, options) {
     const resolved = resolveProperties(input.snapshot, target, options);
     const supplied = object(object(input.resolvedProperties)[refKey(target)]);

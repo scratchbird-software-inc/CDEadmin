@@ -3,7 +3,7 @@ import { bundleFiles, getProfile, indexRecords, resolveRecord, roleDescriptor, c
 import { getViewSurfacePreset } from '../../profiles/src/view-surfaces.js';
 import { methodNames } from './method-names.js';
 const aliases = { element: 'definition', relation: 'definition', view: 'view_definition' };
-const schemas = { data: 'data_record', source: 'source_record', asset: 'asset_record', template: 'template_record', publication: 'publication', file: 'file' };
+const schemas = { data: 'data_record', source: 'source_record', asset: 'asset_record', template: 'template_record', publication: 'publication', selection: 'selection_rule', file: 'file' };
 const copy = (v) => JSON.parse(JSON.stringify(v));
 const own = (v, k) => Object.prototype.hasOwnProperty.call(v, k);
 // Versioned presentation presets. File and CSS paint settings retain priority.
@@ -55,11 +55,35 @@ function recordsFor(snapshot) {
 }
 const themePaint = {
     base: { background: '#ffffff', surface: '#ffffff', ink: '#17263d', rule: '#d8e1eb', accent: '#244cb4' },
-    neutral: { background: '#ffffff', surface: '#ffffff', ink: '#222222', rule: '#bbbbbb', accent: '#303030' },
-    dark: { background: '#202c3e', surface: '#2a3a50', ink: '#edf3fc', rule: '#7389a5', accent: '#abcbff' },
-    night: { background: '#2d3b50', surface: '#394b63', ink: '#f1f5fc', rule: '#93a8c1', accent: '#c3daff' },
+    neutral: { background: '#ffffff', surface: '#ffffff', ink: '#222222', rule: '#bbbbbb', accent: '#303030', strict: true },
+    dark: { background: '#202c3e', surface: '#2a3a50', ink: '#edf3fc', rule: '#7389a5', accent: '#abcbff', dark: true, strict: true },
+    night: { background: '#2d3b50', surface: '#394b63', ink: '#f1f5fc', rule: '#93a8c1', accent: '#c3daff', dark: true, strict: true },
     forest: { background: '#f2f6ef', surface: '#fbfdf9', ink: '#20342b', rule: '#d6e0d0', accent: '#375a42' },
+    // Vision aids (part B): every colour pair reaches WCAG AAA (7:1) text contrast; series colours are a
+    // colour-blind-safe set (after Okabe and Ito) that each reach 4.5:1 against the surface.
+    'high-contrast-light': { background: '#ffffff', surface: '#ffffff', ink: '#000000', rule: '#000000', accent: '#000000', strict: true, lineScale: 2,
+        palette: ['#0072B2', '#C24A00', '#007A5A', '#A8458A', '#000000', '#8A6100', '#3D6E99'] },
+    'high-contrast-dark': { background: '#000000', surface: '#000000', ink: '#ffffff', rule: '#ffffff', accent: '#ffe600', dark: true, strict: true, lineScale: 2,
+        palette: ['#56B4E9', '#E69F00', '#2FCB9C', '#F0E442', '#E58CC4', '#FF7A33', '#FFFFFF'] },
 };
+/** Paint and behaviour of a registered theme; undefined for `default` and unknown names. */
+export function themeInfo(name) { return typeof name === 'string' && Object.hasOwn(themePaint, name) ? themePaint[name] : undefined; }
+/** WCAG 2 contrast ratio of two #rgb or #rrggbb colours; undefined when either is not such a colour. */
+export function contrastRatio(foreground, background) {
+    const luminance = (value) => {
+        if (typeof value !== 'string' || !/^#(?:[\da-f]{3}|[\da-f]{6})$/i.test(value))
+            return undefined;
+        const hex = value.length === 4 ? [...value.slice(1)].map(c => c + c).join('') : value.slice(1);
+        const [r, g, b] = [0, 2, 4].map(i => { const c = parseInt(hex.slice(i, i + 2), 16) / 255; return c <= .03928 ? c / 12.92 : ((c + .055) / 1.055) ** 2.4; });
+        return .2126 * r + .7152 * g + .0722 * b;
+    };
+    const a = luminance(foreground), b = luminance(background);
+    return a === undefined || b === undefined ? undefined : (Math.max(a, b) + .05) / (Math.min(a, b) + .05);
+}
+/** The minimum text contrast the renderer guarantees (WCAG 2 AA, normal text). */
+export const minimumTextContrast = 4.5;
+/** Registered theme names (item 1.9); `default` sets no colours. */
+export const themeNames = Object.freeze(['default', ...Object.keys(themePaint)]);
 const defs = new Map();
 let definitionsReady = false;
 function ownerDefinitions(owner) {
@@ -294,12 +318,37 @@ export function resolve(record, owner, context = {}) {
         merge(values, inherited, 'file:definition', origins);
     }
     merge(values, record, owner === 'appearance' || owner === 'view_placement' ? 'file:occurrence' : 'file:definition', origins);
-    const theme = String(origins.get('style.theme')?.startsWith('file:') || origins.get('style.theme') === 'css' ? getPath(values, 'style.theme') : context.theme ?? getPath(values, 'style.theme'));
+    const ownTheme = origins.get('style.theme')?.startsWith('file:') || origins.get('style.theme') === 'css';
+    // Theme cascade (item 1.9): workarea → view → element → appearance, nearest wins.
+    // An inherited theme is reported as the item's own value, with where it was set.
+    if (!ownTheme && context.theme !== undefined)
+        set('style.theme', context.theme, context.themeOrigin ?? 'file:view');
+    const theme = String(getPath(values, 'style.theme'));
     const paint = themePaint[theme];
     if (paint && ['definition', 'appearance', 'view_definition', 'workarea'].includes(owner)) {
         for (const [path, value] of Object.entries({ 'background.color': owner === 'view_definition' || owner === 'workarea' ? paint.background : paint.surface, 'text.color': paint.ink, 'border.color': paint.rule, 'symbol.color': paint.accent, 'symbol.fill': paint.surface, 'stroke.color': paint.accent })) {
             if (!origins.has(path) || origins.get(path)?.startsWith('standard:'))
                 set(path, value, 'standard:theme ' + theme);
+        }
+    }
+    // Reader display aid: the reader's theme replaces the file's theme and its colours, authored ones included, so a
+    // reader who needs high contrast gets it even from a file with explicit colours. Viewer only; the file is unchanged.
+    const reader = themeInfo(context.readerTheme);
+    if (reader && ['definition', 'appearance', 'view_definition', 'workarea', 'document', 'view_placement'].includes(owner)) {
+        set('style.theme', context.readerTheme, 'reader');
+        for (const [path, value] of Object.entries({ 'background.color': owner === 'view_definition' || owner === 'workarea' ? reader.background : reader.surface, 'text.color': reader.ink, 'border.color': reader.rule, 'symbol.color': reader.accent, 'symbol.fill': reader.surface, 'stroke.color': reader.accent }))
+            set(path, value, 'reader:theme ' + context.readerTheme);
+    }
+    // Contrast repair (fixed display): text must reach 4.5:1 against its own fill. Otherwise the text colour becomes
+    // the theme's ink, black or white, whichever contrasts most. The verifier warns about the authored pair.
+    if (['definition', 'appearance', 'view_definition', 'workarea', 'document'].includes(owner)) {
+        const text = getPath(values, 'text.color'), fill = getPath(values, 'background.color'), ratio = contrastRatio(text, fill);
+        if (ratio !== undefined && ratio < minimumTextContrast) {
+            const ink = themeInfo(getPath(values, 'style.theme'))?.ink, best = [ink, '#000000', '#ffffff'].filter((c) => !!c).sort((x, y) => contrastRatio(y, fill) - contrastRatio(x, fill))[0];
+            const authored = (path) => { const origin = origins.get(path); return !!origin && (origin.startsWith('file:') || origin === 'css'); };
+            if (authored('text.color') || authored('background.color'))
+                diagnostics.push({ code: 'DDN-CONTRAST-LOW', severity: 'warning', message: `Text colour ${String(text)} on fill ${String(fill)} has a contrast of ${ratio.toFixed(2)}:1, below ${minimumTextContrast}:1 (WCAG AA); it is drawn in ${best}.` });
+            set('text.color', best, 'standard:contrast-repair');
         }
     }
     if (['note', 'pad'].includes(String(getPath(values, 'style.paper'))) && ['definition', 'appearance', 'view_definition', 'view_placement', 'document'].includes(owner)) {
@@ -397,7 +446,23 @@ export function resolveProperties(snapshot, target, context = {}) {
     };
     const profile = typeof view?.record.profile === 'string' ? view.record.profile : typeof item.record.profile === 'string' ? item.record.profile : 'ddn@1';
     const method = view ? methodNames[getProfile(profile)?.method ?? ''] : typeof wa?.method === 'string' ? wa.method : 'ddn';
-    let theme, surfaceTypography;
+    let theme, themeOrigin, surfaceTypography;
+    // A workarea theme reaches views without their own and elements resolved outside a view.
+    const workareaRecord = item.owner === 'workarea' ? undefined : records.find(r => r.owner === 'workarea' && r.file === snapshot.rootFile);
+    const workareaTheme = () => {
+        if (!workareaRecord)
+            return undefined;
+        const resolved = resolveProperties(snapshot, workareaRecord.ref, { styles: context.styles ?? [] });
+        const origin = resolved.properties.find(p => p.path === 'style.theme')?.origin;
+        return origin?.startsWith('file:') || origin === 'css' ? String(getPath(resolved.values, 'style.theme')) : undefined;
+    };
+    if (item.owner === 'view_definition' || item.owner === 'document' || !view && item.owner === 'definition') {
+        const inherited = workareaTheme();
+        if (inherited !== undefined) {
+            theme = inherited;
+            themeOrigin = 'file:workarea';
+        }
+    }
     const surfacePreset = getPath(view?.record, 'surface.preset');
     if (view && item.owner !== 'view_definition' && item.owner !== 'document') {
         let cache = viewThemes.get(snapshot);
@@ -408,17 +473,23 @@ export function resolveProperties(snapshot, target, context = {}) {
         const key = JSON.stringify([view.ref, context.styles ?? []]);
         let settings = cache.get(key);
         if (settings === undefined) {
-            const values = resolveProperties(snapshot, view.ref, { styles: context.styles ?? [] }).values;
+            const viewResolution = resolveProperties(snapshot, view.ref, { styles: context.styles ?? [] }), values = viewResolution.values;
             const surface = getViewSurfacePreset(surfacePreset);
-            settings = { theme: String(getPath(values, 'style.theme') ?? 'default'), ...(surface && surface.id !== 'dynamic' ? { typography: { font: String(getPath(values, 'style.font') ?? 'sans'), fontSize: Number(getPath(values, 'style.font_size') ?? 24) } } : {}) };
+            // Only a theme set by the file or CSS (on the view or its workarea) is passed down.
+            const viewThemeOrigin = viewResolution.properties.find(p => p.path === 'style.theme')?.origin;
+            const inheritedTheme = viewThemeOrigin?.startsWith('file:') || viewThemeOrigin === 'css';
+            settings = { ...(inheritedTheme ? { theme: String(getPath(values, 'style.theme')), themeOrigin: viewThemeOrigin === 'file:workarea' ? 'file:workarea' : 'file:view' } : {}), ...(surface && surface.id !== 'dynamic' ? { typography: { font: String(getPath(values, 'style.font') ?? 'sans'), fontSize: Number(getPath(values, 'style.font_size') ?? 24) } } : {}) };
             if (cache.size > 512)
                 cache.clear();
             cache.set(key, settings);
         }
-        theme = settings.theme;
+        if (settings.theme !== undefined) {
+            theme = settings.theme;
+            themeOrigin = settings.themeOrigin;
+        }
         surfaceTypography = settings.typography;
     }
-    const resolved = resolve(item.record, item.owner, { ...(typeof theme === 'string' ? { theme } : {}), ...(typeof surfacePreset === 'string' ? { surfacePreset } : {}), ...(surfaceTypography ? { surfaceTypography } : {}), file: definitionRecord?.file ?? item.file, ...(method ? { method } : {}), profile, ...(typeof view?.record.subtype === 'string' ? { subtype: view.record.subtype } : Array.isArray(view?.record.subtype) ? { subtype: view.record.subtype.filter((x) => typeof x === 'string') } : {}), ...(typeof view?.record.catalogue === 'string' ? { catalogue: view.record.catalogue } : {}), ...(typeof definitionRecord?.record.role === 'string' ? { role: definitionRecord.record.role } : {}), ...(typeof definitionRecord?.record.category === 'string' ? { category: definitionRecord.record.category } : {}), ...(definitionRecord ? { definition: definitionRecord.record } : {}), fileDefaults: rules(file?.defaults), workareaDefaults: defaultProviders(wa?.defaults, snapshot.rootFile), viewDefaults: [...defaultProviders(view?.record.defaults, view?.file ?? item.file), ...rules(view?.record.role_defaults)], styles: styleRules });
+    const resolved = resolve(item.record, item.owner, { ...(context.readerTheme ? { readerTheme: context.readerTheme } : {}), ...(typeof theme === 'string' ? { theme } : {}), ...(themeOrigin ? { themeOrigin } : {}), ...(typeof surfacePreset === 'string' ? { surfacePreset } : {}), ...(surfaceTypography ? { surfaceTypography } : {}), file: definitionRecord?.file ?? item.file, ...(method ? { method } : {}), profile, ...(typeof view?.record.subtype === 'string' ? { subtype: view.record.subtype } : Array.isArray(view?.record.subtype) ? { subtype: view.record.subtype.filter((x) => typeof x === 'string') } : {}), ...(typeof view?.record.catalogue === 'string' ? { catalogue: view.record.catalogue } : {}), ...(typeof definitionRecord?.record.role === 'string' ? { role: definitionRecord.record.role } : {}), ...(typeof definitionRecord?.record.category === 'string' ? { category: definitionRecord.record.category } : {}), ...(definitionRecord ? { definition: definitionRecord.record } : {}), fileDefaults: rules(file?.defaults), workareaDefaults: defaultProviders(wa?.defaults, snapshot.rootFile), viewDefaults: [...defaultProviders(view?.record.defaults, view?.file ?? item.file), ...rules(view?.record.role_defaults)], styles: styleRules });
     resolved.diagnostics.unshift(...providerDiagnostics);
     return resolved;
 }

@@ -2,8 +2,16 @@ const states = new WeakMap();
 const MAX_FONT_BYTES = 16 * 1024 * 1024;
 const MAX_FACES = 128;
 const aliases = Object.freeze(Object.assign(Object.create(null), {
-    sans: 'system-ui, sans-serif', serif: 'serif', mono: 'monospace', monospace: 'monospace', handwriting: 'cursive',
+    // The generic keys are the bundled standard fonts (owner decision 2026-12-07, rendering specification part 1), with the computer's font as the fallback when the font pack is not beside the page.
+    sans: `Inter, system-ui, sans-serif`, serif: `'Source Serif 4', serif`, mono: `'JetBrains Mono', monospace`, monospace: `'JetBrains Mono', monospace`, handwriting: `Caveat, cursive`,
 }));
+/** The bundled font each generic key stands for; the pack is asked for it by name. */
+const standardFamily = Object.freeze({ sans: 'Inter', serif: 'Source Serif 4', mono: 'JetBrains Mono', monospace: 'JetBrains Mono', handwriting: 'Caveat' });
+/** True when the standard font behind a generic key is installed, so text is measured and drawn as the specification says. */
+export function standardFontReady(document, key = 'sans') {
+    const family = standardFamily[key];
+    return !family || [...(states.get(document)?.installed.values() ?? [])].some(({ resource }) => resource.family.toLowerCase() === family.toLowerCase());
+}
 const generics = new Set(['serif', 'sans-serif', 'monospace', 'cursive', 'fantasy', 'system-ui', 'ui-serif', 'ui-sans-serif', 'ui-monospace', 'ui-rounded', 'math']);
 const standard = [
     { key: 'Inter', family: 'Inter', label: 'Inter', category: 'sans', source: 'standard', available: false, weights: ['100 900'], styles: ['normal', 'italic'] },
@@ -126,7 +134,7 @@ export async function ensureFontResources(document, requests) {
     const host = document.defaultView;
     if (!host)
         return false;
-    const selected = requests.flatMap(request => names(request.family).filter(name => !generics.has(name) && !aliases[name]).map(family => ({ family, style: request.style ?? 'normal' })));
+    const selected = requests.flatMap(request => names(standardFamily[request.family] ?? request.family).filter(name => !generics.has(name) && !aliases[name]).map(family => ({ family, style: request.style ?? 'normal' })));
     if (!selected.length)
         return false;
     const supplied = host.DDN_FONT_RESOURCES ?? [];
@@ -191,7 +199,8 @@ export async function loadFontFile(document, file, options = {}) {
 }
 /** Copy loaded local resources for host-managed persistence, optionally limited to used font keys. */
 export function getFontResources(document, usedFontKeys) {
-    const used = usedFontKeys === undefined ? undefined : new Set([...usedFontKeys].flatMap(key => names(aliases[key] ?? key)).map(name => name.toLowerCase()));
+    // The generic keys (sans, serif, mono, handwriting) never embed their standard font in an export: the drawing's positions already follow it, and a copy in every file would add hundreds of kilobytes to each one. A font named explicitly is embedded, as before.
+    const used = usedFontKeys === undefined ? undefined : new Set([...usedFontKeys].filter(key => !aliases[key]).flatMap(key => names(key)).map(name => name.toLowerCase()));
     return [...(states.get(document)?.installed.values() ?? [])].filter(({ resource }) => !used || used.has(resource.family.toLowerCase())).map(({ resource }) => ({ ...resource }));
 }
 /** Embed only selected, successfully loaded local resources in a standalone SVG style element. */

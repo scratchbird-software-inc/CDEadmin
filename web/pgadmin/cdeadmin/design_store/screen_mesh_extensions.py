@@ -11,7 +11,7 @@
 
 Implements:
 - ``trace_screenshot_regions_to_mesh`` ("Trace as mesh", SR-F-030021): converts
-  annotated screenshot ``ui.region`` hotspots into typed ``wireframe.ui@1``
+  annotated screenshot ``ui.region`` hotspots into typed ``wireframe.ui@2``
   controls on a companion screen, preserving exact ``(x, y, width, height)``
   geometry and copying every data/resource binding.
 - ``build_screen_mesh_field_spec`` ("Field table" specification & exporter,
@@ -386,7 +386,7 @@ def _infer_control_from_region(
     col_lookup: Mapping[str, dict[str, Any]],
     table_columns: Mapping[str, list[dict[str, Any]]],
 ) -> tuple[str, dict[str, Any]]:
-    """Infer a ``wireframe.ui@1`` control role & attributes from a hotspot."""
+    """Infer a ``wireframe.ui@2`` control role & attributes from a hotspot."""
     hint = (
         explicit_hint
         or str(region.get('kind_hint') or '').strip()

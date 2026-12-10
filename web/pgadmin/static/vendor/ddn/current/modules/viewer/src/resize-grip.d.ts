@@ -1,3 +1,4 @@
+import './messages-ui-en.js';
 export interface ResizeSize {
     readonly width: number;
     readonly height: number;

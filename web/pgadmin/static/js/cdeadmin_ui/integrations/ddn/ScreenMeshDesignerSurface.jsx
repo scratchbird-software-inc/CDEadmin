@@ -2072,7 +2072,7 @@ export function ScreenMeshDesignerSurface({
         title={meshTitle}
         version={sessionState.currentVersion}
         status={sessionState.status || 'draft'}
-        engine="wireframe.ui@1"
+        engine="wireframe.ui@2"
         suspectCount={suspectCount}
         extra={
           lookHanddrawn ? (
@@ -2095,7 +2095,7 @@ export function ScreenMeshDesignerSurface({
 
   const meshStatusText = `${meshTitle} · v${sessionState.currentVersion || 1} · ${formatSavePointStatusLabel(
     sessionState.status || 'draft'
-  )} · wireframe.ui@1 · ${
+  )} · wireframe.ui@2 · ${
     suspectCount > 0
       ? `${suspectCount} ${gettext('suspect')}`
       : gettext('valid')
@@ -2723,7 +2723,7 @@ export function ScreenMeshDesignerSurface({
       <Banner status="info">
         Screen Mesh scope: low-fidelity wireframes, annotated screenshots (
         <code>ui.region</code>), data bindings and screen-to-screen flows (
-        <code>wireframe.ui@1</code>). Executable working forms are outside
+        <code>wireframe.ui@2</code>). Executable working forms are outside
         ScratchRobin scope.
       </Banner>
 
@@ -4006,7 +4006,7 @@ export function ScreenMeshDesignerSurface({
       <Dialog
         open={ddnExportModal.open}
         size="large"
-        title="Exported Screen Mesh DDN (wireframe.ui@1)"
+        title="Exported Screen Mesh DDN (wireframe.ui@2)"
         onClose={() => setDdnExportModal({open: false, ddnText: ''})}
         actions={
           <Button onClick={() => setDdnExportModal({open: false, ddnText: ''})}>

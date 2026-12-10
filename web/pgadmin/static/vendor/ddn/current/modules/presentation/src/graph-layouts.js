@@ -89,6 +89,48 @@ export function graphLayout(nodes, links, settings = {}) {
     }
     else if (algorithm === 'layered') {
         intrinsic = true;
+        if (settings.compound && new Set(nodes.map(node => node.group ?? '')).size > 1) {
+            // Compound layout: a loop that passes through several groups would otherwise be held at one rank. Break
+            // loops instead (greedy ordering, Eades et al.): repeatedly take sinks to the end and sources to the front;
+            // inside a loop, take next the node with the most outgoing over incoming links still open, then the one
+            // the already-placed flow reaches most, then declaration order. Links that point backwards in that order
+            // are set aside for ranking, so the flow keeps its direction through every group.
+            const open = new Set(nodes.map((_, i) => i)), front = [], end = [];
+            const ins = (i) => incoming[i].filter(p => open.has(p)).length, outs = (i) => outgoing[i].filter(c => open.has(c)).length;
+            while (open.size) {
+                let moved = true;
+                while (moved) {
+                    moved = false;
+                    for (const i of [...open]) {
+                        if (!outs(i)) {
+                            end.unshift(i);
+                            open.delete(i);
+                            moved = true;
+                        }
+                        else if (!ins(i)) {
+                            front.push(i);
+                            open.delete(i);
+                            moved = true;
+                        }
+                    }
+                }
+                if (!open.size)
+                    break;
+                const reached = (i) => incoming[i].filter(p => !open.has(p) && front.includes(p)).length;
+                const next = [...open].sort((a, b) => (outs(b) - ins(b)) - (outs(a) - ins(a)) || reached(b) - reached(a) || a - b)[0];
+                front.push(next);
+                open.delete(next);
+            }
+            const position = new Map([...front, ...end].map((i, k) => [i, k])), back = new Set();
+            for (let i = 0; i < n; i++)
+                for (const child of outgoing[i])
+                    if (position.get(child) < position.get(i))
+                        back.add(i + '>' + child);
+            for (let i = 0; i < n; i++) {
+                outgoing[i] = outgoing[i].filter(child => !back.has(i + '>' + child));
+                incoming[i] = incoming[i].filter(parent => !back.has(parent + '>' + i));
+            }
+        }
         // Condense feedback loops into strongly connected components. Ranking
         // the acyclic component graph keeps a feedback stage together instead
         // of flattening a cyclic workflow or placing its leaves at rank zero.
@@ -166,10 +208,27 @@ export function graphLayout(nodes, links, settings = {}) {
             }
         const vertical = ['down', 'up'].includes(direction), spacing = vertical ? gap : rowGap, dimension = (i) => vertical ? nodes[i].bounds.width : nodes[i].bounds.height;
         const members = ranks.map(rank => rank.flatMap(id => groups[id])), spans = members.map(rank => rank.reduce((sum, i) => sum + dimension(i), 0) + Math.max(0, rank.length - 1) * spacing), maxSpan = Math.max(...spans);
-        members.forEach((rank, level) => { let cursor = (maxSpan - spans[level]) / 2; for (const i of rank) {
-            xy[i] = vertical ? { x: cursor, y: level * stepY + (height - nodes[i].bounds.height) / 2 } : { x: level * stepX + (width - nodes[i].bounds.width) / 2, y: cursor };
-            cursor += dimension(i) + spacing;
-        } });
+        if (settings.compound && new Set(nodes.map(node => node.group ?? '')).size > 1) {
+            // Compound layered layout: ranks come from the whole graph, so the flow keeps its direction through every
+            // group. Each group gets its own band across the flow, in the order groups first appear; within a band,
+            // each rank keeps the crossing-reduced order. Bands are separated by `group_gap`.
+            const bands = [...new Set(nodes.map(node => node.group ?? ''))], bandGap = Math.max(spacing, settings.group_gap ?? 100);
+            const inBand = (rank, band) => rank.filter(i => (nodes[i].group ?? '') === band);
+            let start = 0;
+            for (const band of bands) {
+                const rows = members.map(rank => inBand(rank, band)), span = Math.max(0, ...rows.map(row => row.reduce((sum, i) => sum + dimension(i), 0) + Math.max(0, row.length - 1) * spacing));
+                rows.forEach((row, level) => { let cursor = start + (span - (row.reduce((sum, i) => sum + dimension(i), 0) + Math.max(0, row.length - 1) * spacing)) / 2; for (const i of row) {
+                    xy[i] = vertical ? { x: cursor, y: level * stepY + (height - nodes[i].bounds.height) / 2 } : { x: level * stepX + (width - nodes[i].bounds.width) / 2, y: cursor };
+                    cursor += dimension(i) + spacing;
+                } });
+                start += span + bandGap;
+            }
+        }
+        else
+            members.forEach((rank, level) => { let cursor = (maxSpan - spans[level]) / 2; for (const i of rank) {
+                xy[i] = vertical ? { x: cursor, y: level * stepY + (height - nodes[i].bounds.height) / 2 } : { x: level * stepX + (width - nodes[i].bounds.width) / 2, y: cursor };
+                cursor += dimension(i) + spacing;
+            } });
     }
     else if (['tree', 'spanning_tree', 'mindmap', 'radial'].includes(algorithm)) {
         const children = nodes.map(() => []);
@@ -236,6 +295,53 @@ export function graphLayout(nodes, links, settings = {}) {
             for (const [depth, peers] of perDepth)
                 peers.forEach((i, j) => { const radius = depth === 0 ? 0 : Math.max(depth * stepX, peers.length * stepX / (2 * Math.PI)), angle = j / peers.length * 2 * Math.PI - Math.PI / 2; xy[i] = { x: radius * Math.cos(angle), y: radius * Math.sin(angle) }; });
         }
+    }
+    else if (algorithm === 'star') {
+        // Each hub (a fact) is the centre of its own star with its neighbours on a ring;
+        // nodes further out continue along their parent's direction. Hubs sit side by side
+        // and a node next to two hubs (a conformed dimension) sits between them.
+        intrinsic = true;
+        const near = nodes.map((_, i) => [...new Set([...outgoing[i], ...incoming[i]])]), diag = Math.hypot(width, height) + gap / 2;
+        let hubs = (settings.hubs ?? []).map(id => index.get(id)).filter((i) => i !== undefined);
+        if (!hubs.length)
+            hubs = roots.filter(i => outgoing[i].length);
+        if (!hubs.length)
+            hubs = [roots[0]];
+        const isHub = new Set(hubs), shared = nodes.map((_, i) => i).filter(i => !isHub.has(i) && near[i].filter(j => isHub.has(j)).length > 1), done = new Set([...hubs, ...shared]);
+        const radius = hubs.map(h => Math.max(diag, near[h].filter(i => !done.has(i)).length * diag / (2 * Math.PI)));
+        let x = 0;
+        const centre = hubs.map((h, k) => { if (k)
+            x += radius[k - 1] + radius[k] + 2 * diag; return x; });
+        const put = (i, cx, cy) => { xy[i] = { x: cx - nodes[i].bounds.width / 2, y: cy - nodes[i].bounds.height / 2 }; done.add(i); };
+        hubs.forEach((h, k) => {
+            put(h, centre[k], 0);
+            const ring = near[h].filter(i => !done.has(i)), queue = [];
+            ring.forEach((i, j) => { const a = j / ring.length * 2 * Math.PI - Math.PI / 2; put(i, centre[k] + radius[k] * Math.cos(a), radius[k] * Math.sin(a)); queue.push([i, a, radius[k]]); });
+            for (let q = 0; q < queue.length; q++) {
+                const [p, a, r] = queue[q], kids = near[p].filter(i => !done.has(i) && !isHub.has(i));
+                kids.forEach((i, j) => { const b = a + (j - (kids.length - 1) / 2) * diag / (r + diag), c = r + diag; put(i, centre[k] + c * Math.cos(b), c * Math.sin(b)); queue.push([i, b, c]); });
+            }
+        });
+        // Shared nodes stand in a column between their hubs, each followed by the nodes further out from it.
+        const columnsAt = new Map();
+        for (const i of shared) {
+            const ks = hubs.map((h, k) => near[i].includes(h) ? k : -1).filter(k => k >= 0), cx = (centre[ks[0]] + centre[ks.at(-1)]) / 2, list = columnsAt.get(cx) ?? [];
+            list.push(i);
+            for (let q = list.length - 1; q < list.length; q++)
+                for (const j of near[list[q]])
+                    if (!done.has(j) && !isHub.has(j) && !list.includes(j))
+                        list.push(j);
+            list.forEach(j => done.add(j));
+            columnsAt.set(cx, list);
+        }
+        for (const [cx, list] of columnsAt)
+            list.forEach((i, j) => put(i, cx, (j - (list.length - 1) / 2) * stepY));
+        let bottom = Math.max(...[...done].map(i => xy[i].y + nodes[i].bounds.height)) + rowGap;
+        let c = 0;
+        nodes.forEach((_, i) => { if (!done.has(i)) {
+            xy[i] = { x: (c % columns) * stepX, y: bottom + Math.floor(c / columns) * stepY };
+            c++;
+        } });
     }
     else if (algorithm === 'circular') {
         const radius = Math.max(stepX, n * stepX / (2 * Math.PI));

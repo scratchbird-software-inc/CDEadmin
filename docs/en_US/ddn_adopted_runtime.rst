@@ -98,11 +98,10 @@ observations are not represented as a current successful value. Viewing does
 not start collectors, create query sessions or enable editing.
 
 The reviewed isolated consumer patch is documented in
-``tools/dependency_patches/ddn-next-native-geometry.md``. It preserves native
-Cartesian, line and collection inspection, geographic boundaries and polygon
-holes, repairs SVG namespace serialization, and normalizes build-host paths.
-Contracts are regenerated from the patched canonical inputs and provenance
-records the distinction from unpatched upstream. It adds no commercial code,
+``tools/dependency_patches/ddn-next-native-geometry.md``. Since 2026-12-05 it
+only normalizes build-host paths: native Cartesian, line and collection
+inspection, polygon holes and SVG namespace serialization are released by DDN
+itself, so those parts of the patch were retired. It adds no commercial code,
 remote geography, routing or geocoding.
 
 .. note:: Added 2026-11-07 (owner direction). DDN is a proof of concept, and
@@ -158,15 +157,16 @@ remote geography, routing or geocoding.
    ``bi.analytics@1`` graph profile for BI question lineage and dashboard
    filter/card wiring alongside ``chart.*@1``, ``timeline.basic@1``,
    ``table.records@1`` and ``panels.composed@1`` in ``DDNViewerSurface``.
-7. **Screen Mesh wireframe profile expansion (2026-11-10)**:
-   ``tools/dependency_patches/ddn_screen_mesh.py`` (reviewed in
-   ``tools/dependency_patches/ddn-screen-mesh.md`` and recorded in
-   ``resource-manifest.json`` under ``consumer_patches.screen_mesh``) expands
-   ``wireframe.ui@1`` with ``ui.grid`` (named columns), ``ui.dropdown``,
-   ``ui.radio``, ``ui.tabs`` and first-class rectangular ``ui.region`` hotspot
-   elements alongside ``binds`` / ``bindfield`` data bindings and bounded
-   non-executable ``navigation`` relations rendered as both wireframe and
-   derived ``screen_flow`` views in ``DDNViewerSurface``.
+7. **Screen Mesh profile expansion retired (2026-12-09)**: the consumer patch
+   ``ddn_screen_mesh.py`` was removed because DDN released the same capability.
+   Screens and controls use ``wireframe.ui@2`` (``ui.grid``, ``ui.dropdown``,
+   ``ui.radio``, ``ui.tabs``, ``ui.region``), the derived ``screen_flow`` view
+   uses ``wireframe.flow@1`` with ``navigation`` relations, and catalog bindings
+   (``binds`` / ``bindfield``) are shown in a ``ddn@1`` ``screen_bindings`` view.
+   Control bounds are written as fractions of their screen. Properties DDN does
+   not yet hold (``form_reference``, the screenshot asset, ``access_mode``, a
+   column's ``binding_id``) are kept only in the lossless companion envelope and
+   are reported to the owner as needed DDN expansions.
 
 Legacy source and evidence
 ==========================

@@ -630,7 +630,7 @@ export function ScreenMeshesNavigator({
                       options={[
                         {
                           value: 'new_mesh',
-                          label: 'Blank Wireframe Screen Mesh (wireframe.ui@1)',
+                          label: 'Blank Wireframe Screen Mesh (wireframe.ui@2)',
                         },
                         {
                           value: 'import_descriptor',

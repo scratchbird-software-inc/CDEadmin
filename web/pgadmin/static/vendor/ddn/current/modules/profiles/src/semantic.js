@@ -1,8 +1,9 @@
-import { getProfile, resolveRecord } from './core.js';
+import { getProfile, resolveRecord, selectedItems } from './core.js';
 import { getPath, isRecord, stableStringify, validateSchema } from './schema-core.js';
 import { analyzeDecision, calculateCriticalPath } from './analysis.js';
 import { flatTraceAnalysis } from './analysis-profile.js';
 import { projectionDiagnostics, projectionRows } from './projection-rules.js';
+import { parseRailroad, railroadReferences } from './railroad.js';
 const object = (v) => isRecord(v) ? v : {};
 const array = (v) => Array.isArray(v) ? v : [];
 const text = (v) => typeof v === 'string' ? v : '';
@@ -13,19 +14,8 @@ const meta = (v, name) => getPath(v.record, 'metadata.' + name);
 export function profileSelection(view, records) {
     const selected = new Map();
     const resolve = (ref, owner = view) => typeof ref === 'string' ? records.find(r => r.file === owner.file && (r.record.name === ref || r.ref.id === ref)) : resolveRecord(records, owner.file, ref);
-    const add = (r) => { if (r?.owner === 'definition')
-        selected.set(key(r), r); };
-    for (const appearance of records.filter(r => r.owner === 'appearance'))
-        if (resolve(appearance.record.parent, appearance) === view)
-            add(resolve(appearance.record.target, appearance));
-    for (const path of ['sources', 'selection.items', 'selection.include', 'projection.inputs'])
-        for (const ref of array(getPath(view.record, path)))
-            add(resolve(ref));
-    for (const ref of array(getPath(view.record, 'selection.exclude'))) {
-        const item = resolve(ref);
-        if (item)
-            selected.delete(key(item));
-    }
+    for (const [k, item] of selectedItems(view, records, getProfile(typeof view.record.profile === 'string' ? view.record.profile : 'ddn@1')?.relation_roles ?? []).selected)
+        selected.set(k, item);
     const nodes = [...selected.values()].filter(r => r.record.category !== 'relation'), edges = [...selected.values()].filter(r => r.record.category === 'relation');
     const links = [];
     for (const item of edges) {
@@ -269,7 +259,7 @@ export function completeProfileDiagnostics(view, records, review = false) {
                 issue('DDN-ACTIVITY-FAN', 'Fork/join requires a valid split or join fan', n.ref);
             if (/merge$/.test(role(n)) && review && (ins.length < 2 || outs.length !== 1))
                 issue('DDN-ACTIVITY-MERGE', 'Merge requires at least two incoming and exactly one outgoing flow', n.ref);
-            if (/fork$/.test(role(n)) && review && (ins.length !== 1 || outs.length < 2) || /join$/.test(role(n)) && review && (ins.length < 2 || outs.length !== 1))
+            if (/fork$/.test(role(n)) && review && (ins.length !== 1 || outs.length < 2) || /(?<!fork)join$/.test(role(n)) && review && (ins.length < 2 || outs.length !== 1))
                 issue('DDN-ACTIVITY-FAN', 'Fork and join fan counts are invalid', n.ref);
         }
         const reachable = (origins, reverse) => { const visited = new Set(origins.map(key)), queue = [...origins]; for (let i = 0; i < queue.length; i++)
@@ -504,6 +494,153 @@ export function completeProfileDiagnostics(view, records, review = false) {
                     issue('DDN-CROWFOOT-MARK', 'Unknown crows-foot endpoint mark', l.item.ref);
             }
         }
+    if (profileId === 'quadrant.chart@1')
+        for (const n of nodes) {
+            if (role(n) === 'note')
+                continue;
+            const q = object(meta(n, 'x_quadrant'));
+            if (typeof q.x !== 'number' || typeof q.y !== 'number')
+                issue('DDN-QUADRANT-POSITION', 'Quadrant item needs both x_quadrant.x and x_quadrant.y (0 to 1); it is listed under the plot', n.ref, 'warning');
+        }
+    if (profileId === 'railroad.syntax@1') {
+        // Each rule's syntax expression must parse; the rules it refers to should exist in the view.
+        const names = new Set(nodes.filter(n => role(n) === 'rr.rule').map(n => text(n.record.title) || text(n.record.name)));
+        for (const n of nodes.filter(n => role(n) === 'rr.rule')) {
+            const syntax = getPath(n.record, 'properties.syntax');
+            if (typeof syntax !== 'string' || !syntax.trim())
+                continue;
+            const parsed = parseRailroad(syntax);
+            if (!parsed.ok) {
+                issue('DDN-RR-SYNTAX', `Syntax error at position ${parsed.at + 1}: ${parsed.error}`, n.ref);
+                continue;
+            }
+            for (const name of new Set(railroadReferences(parsed.node)))
+                if (!names.has(name))
+                    issue('DDN-RR-UNKNOWN', `No rule named ${name} in this view`, n.ref, 'warning');
+        }
+    }
+    if (profileId === 'event.model@1') {
+        // The method's arrow pairs; commands produce events; read models are fed by events.
+        const allowed = new Set(['em.screen>em.command', 'em.automation>em.command', 'em.command>em.event', 'em.event>em.view', 'em.view>em.screen', 'em.view>em.automation']);
+        for (const l of links)
+            if (!allowed.has(role(l.from) + '>' + role(l.to)))
+                issue('DDN-EM-FLOW', `Event Modeling arrows do not run from ${role(l.from)} to ${role(l.to)}`, l.item.ref);
+        for (const c of nodes.filter(n => role(n) === 'em.command'))
+            if (!links.some(l => l.from === c && role(l.to) === 'em.event'))
+                issue('DDN-EM-COMMAND', 'This command produces no event', c.ref, 'warning');
+        for (const v of nodes.filter(n => role(n) === 'em.view'))
+            if (!links.some(l => l.to === v && role(l.from) === 'em.event'))
+                issue('DDN-EM-VIEW', 'This read model is fed by no event', v.ref, 'warning');
+    }
+    if (profileId === 'agent.flow@1') {
+        // One start; an end reachable from it along flows and hand-offs; a decision branches.
+        const starts = nodes.filter(n => role(n) === 'agent.start'), ends = nodes.filter(n => role(n) === 'agent.end');
+        if (starts.length > 1)
+            for (const s of starts.slice(1))
+                issue('DDN-AGENT-START', 'An agent workflow has one start', s.ref);
+        const next = new Map();
+        for (const l of links.filter(l => ['agent.flow', 'agent.handoff'].includes(role(l.item))))
+            next.set(key(l.from), [...(next.get(key(l.from)) ?? []), key(l.to)]);
+        if (starts.length && ends.length) {
+            const seen = new Set(), queue = [key(starts[0])];
+            while (queue.length) {
+                const k = queue.shift();
+                if (seen.has(k))
+                    continue;
+                seen.add(k);
+                queue.push(...(next.get(k) ?? []));
+            }
+            if (!ends.some(e => seen.has(key(e))))
+                issue('DDN-AGENT-END', 'No end is reachable from the start along flows and hand-offs', starts[0].ref, 'warning');
+        }
+        for (const d of nodes.filter(n => role(n) === 'flow.decision'))
+            if ((next.get(key(d)) ?? []).length < 2)
+                issue('DDN-AGENT-DECISION', 'A decision should have at least two outgoing flows', d.ref, 'warning');
+    }
+    if (profileId === 'git.history@1') {
+        // Commits are in source order; a branch-off or merge connector must point forward in time.
+        const order = new Map(nodes.map((n, i) => [key(n), i]));
+        for (const l of links) {
+            const a = order.get(key(l.from)), b = order.get(key(l.to));
+            if (a !== undefined && b !== undefined && b < a)
+                issue('DDN-GIT-ORDER', 'This connector points back in time: its target comes before its source', l.item.ref, 'warning');
+        }
+    }
+    if (profileId === 'block.grid@1') {
+        // Spans must fit their grid; a block belongs to at most one group block.
+        const owner = new Map(), groups = nodes.filter(n => role(n) === 'container');
+        const grid = (v) => typeof v === 'number' && Number.isInteger(v) && v >= 1 ? v : undefined;
+        const viewColumns = grid(getPath(view.record, 'layout.columns')) ?? 3, columnsOf = new Map();
+        for (const g of groups) {
+            const members = Array.isArray(g.record.members) ? g.record.members : [];
+            columnsOf.set(key(g), grid(object(meta(g, 'x_grid')).columns) ?? Math.min(3, Math.max(1, members.length)));
+            for (const m of members) {
+                const member = object(m), k = (text(member.file) || g.file) + '\0' + text(member.id), first = owner.get(k);
+                if (first && first !== g)
+                    issue('DDN-GRID-PARENT', 'A block can be in only one group block', g.ref);
+                else
+                    owner.set(k, g);
+            }
+        }
+        for (const n of nodes) {
+            const span = grid(object(meta(n, 'x_grid')).span), parent = owner.get(key(n)), limit = parent ? columnsOf.get(key(parent)) ?? 3 : viewColumns;
+            if (span && span > limit)
+                issue('DDN-GRID-SPAN', `Block spans ${span} columns but its grid has ${limit}; it is drawn full width`, n.ref, 'warning');
+        }
+    }
+    if (profileId === 'packet.layout@1')
+        for (const n of nodes.filter(n => role(n) === 'record')) {
+            // Fields come from the record's data table: field (name), bits (width), optional start and variable.
+            const data = object(n.record.data), columns = (Array.isArray(data.columns) ? data.columns : []).map(c => text(object(c).id)), rows = Array.isArray(data.rows) ? data.rows : [];
+            const bitsAt = columns.indexOf('bits'), startAt = columns.indexOf('start'), nameAt = Math.max(0, columns.indexOf('field'));
+            // A record with no fields yet is an empty packet (drawn as its ruler), as when it is first created.
+            if (!rows.length)
+                continue;
+            if (bitsAt < 0) {
+                issue('DDN-PACKET-WIDTH', 'A packet record with fields needs an integer bits column in its data table', n.ref);
+                continue;
+            }
+            let next = 0;
+            const used = [];
+            for (const row of rows) {
+                const cells = Array.isArray(row) ? row : [], bits = cells[bitsAt], start = startAt >= 0 ? cells[startAt] : undefined, name = String(cells[nameAt] ?? '');
+                if (typeof bits !== 'number' || !Number.isInteger(bits) || bits <= 0) {
+                    issue('DDN-PACKET-WIDTH', `Packet field "${name}" needs a positive whole number of bits`, n.ref);
+                    continue;
+                }
+                const from = typeof start === 'number' && Number.isInteger(start) && start >= 0 ? start : next;
+                const clash = used.find(([a, b]) => from < b && a < from + bits);
+                if (clash)
+                    issue('DDN-PACKET-OVERLAP', `Packet field "${name}" overlaps "${clash[2]}"`, n.ref);
+                else if (from > next)
+                    issue('DDN-PACKET-GAP', `Bits ${next} to ${from - 1} before packet field "${name}" are not covered`, n.ref, 'warning');
+                used.push([from, from + bits, name]);
+                next = Math.max(next, from + bits);
+            }
+        }
+    if (profileId === 'cynefin.domains@1')
+        for (const n of nodes) {
+            if (role(n) === 'note')
+                continue;
+            if (typeof object(meta(n, 'x_cynefin')).domain !== 'string')
+                issue('DDN-CYNEFIN-DOMAIN', 'Cynefin item needs x_cynefin.domain (clear, complicated, complex, chaotic or confusion); it is listed under the canvas', n.ref, 'warning');
+        }
+    if (profileId === 'dimensional.star@1') {
+        // Level connectors stay inside one dimension and must not loop; otherwise they are drawn as plain arrows.
+        const levels = links.filter(l => role(l.item) === 'part'), next = new Map();
+        for (const l of levels) {
+            const a = resolve(l.ends[0]?.member, l.item), b = resolve(l.ends[1]?.member, l.item);
+            if (!a || !b || key(l.from) !== key(l.to) || role(l.from) !== 'dimension')
+                issue('DDN-DIM-LEVEL', 'A hierarchy level connector joins two fields of the same dimension', l.item.ref, 'warning');
+            else
+                next.set(key(a), [...(next.get(key(a)) ?? []), key(b)]);
+        }
+        const state = new Map(), loops = (k) => { if (state.get(k) === 1)
+            return true; if (state.get(k) === 2)
+            return false; state.set(k, 1); const found = (next.get(k) ?? []).some(loops); state.set(k, 2); return found; };
+        if ([...next.keys()].some(loops))
+            issue('DDN-DIM-LEVEL', 'Hierarchy levels form a cycle and cannot be drawn as a level tree');
+    }
     if (profileId === 'uml.deployment@1' || profileId === 'c4.deployment@1')
         for (const region of regions) {
             if (region.scope !== undefined) {
@@ -573,8 +710,9 @@ export function completeProfileDiagnostics(view, records, review = false) {
             }
             const event = object(meta(n, 'x_event'));
             if (Object.keys(event).length) {
-                const position = text(event.position) || (/start/.test(role(n)) ? 'start' : /end/.test(role(n)) ? 'end' : /boundary/.test(role(n)) ? 'boundary' : 'intermediate');
-                if (position === 'start' && ['terminate', 'cancel', 'error', 'compensation'].includes(text(event.type)) || position === 'end' && ['timer', 'conditional', 'link', 'parallel_multiple'].includes(text(event.type)))
+                const position = text(event.position) || (/start/.test(role(n)) ? 'start' : /end/.test(role(n)) ? 'end' : /boundary/.test(role(n)) ? 'boundary' : 'intermediate'); // BPMN allows error and compensation start events inside an event subprocess (the start sits in a region scoped to that subprocess).
+                const owner = regionOwner(n), inEventSubprocess = !!owner && object(meta(owner, 'x_activity')).event_subprocess === true;
+                if (position === 'start' && ['terminate', 'cancel', 'error', 'compensation'].includes(text(event.type)) && !(inEventSubprocess && ['error', 'compensation'].includes(text(event.type))) || position === 'end' && ['timer', 'conditional', 'link', 'parallel_multiple'].includes(text(event.type)))
                     issue('DDN-BPMN-TRIGGER', 'Event trigger is not legal at its position', n.ref);
                 if (position === 'boundary') {
                     const target = selectedRef(event.on, n);
@@ -846,10 +984,13 @@ export function completeProfileDiagnostics(view, records, review = false) {
             }
         }
     }
-    if (profileId === 'wireframe.ui@1')
-        for (const n of nodes.filter(n => role(n).startsWith('ui.') && role(n) !== 'ui.frame'))
+    if (profileId === 'wireframe.ui@1' || profileId === 'wireframe.ui@2' || profileId === 'wireframe.flow@1')
+        for (const n of nodes.filter(n => role(n) !== 'ui.frame' && role(n) !== 'ui.region'))
             if ((!regionOwner(n) || role(regionOwner(n)) !== 'ui.frame'))
                 issue('DDN-UI-FRAME', 'Control is not assigned to a UI frame', n.ref, 'warning');
+    if (profileId === 'wireframe.ui@2' || profileId === 'wireframe.flow@1')
+        for (const n of nodes.filter(n => role(n) === 'ui.region'))
+            issue('DDN-UI-REGION', 'An image region is drawn inside the image that lists it as a member; list it in the image\'s members instead of placing it in the view', n.ref, 'warning');
     if (profileId === 'idef0.basic@1') {
         unique(nodes.map(n => text(object(meta(n, 'x_idef0')).node)), 'DDN-IDEF0-NUMBER', 'IDEF0 node codes must be unique');
         for (const n of nodes)

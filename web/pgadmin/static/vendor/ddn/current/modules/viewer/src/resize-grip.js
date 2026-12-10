@@ -1,4 +1,6 @@
-const CSS = `button.ddn-resize-grip{position:absolute!important;right:1px;bottom:1px;z-index:5;display:flex!important;align-items:center;justify-content:center;width:24px!important;height:24px!important;min-width:24px!important;min-height:24px!important;margin:0!important;padding:3px!important;border:0!important;border-radius:4px 0 7px 0!important;background:var(--ddn-ui-surface,#fff)!important;color:var(--ddn-ui-muted,#52647a)!important;cursor:nwse-resize!important;touch-action:none;user-select:none;box-sizing:border-box;flex:none}button.ddn-resize-grip:hover,button.ddn-resize-grip:focus-visible{color:var(--ddn-ui-accent,#2563eb)!important;background:var(--ddn-ui-input,#eef2f7)!important}button.ddn-resize-grip:focus-visible{outline:2px solid var(--ddn-ui-accent,#2563eb);outline-offset:-2px}.ddn-resize-grip svg{width:16px;height:16px;pointer-events:none}`;
+import { label } from './i18n.js';
+import './messages-ui-en.js';
+const CSS = `button.ddn-resize-grip{position:absolute!important;right:1px;bottom:1px;z-index:5;display:flex!important;align-items:center;justify-content:center;width:24px!important;height:24px!important;min-width:24px!important;min-height:24px!important;margin:0!important;padding:3px!important;border:0!important;border-radius:4px 0 7px 0!important;background:var(--ddn-ui-surface,#fff)!important;color:var(--ddn-ui-muted,#52647a)!important;cursor:nwse-resize!important;touch-action:none;user-select:none;box-sizing:border-box;flex:none}button.ddn-resize-grip:hover,button.ddn-resize-grip:focus-visible{color:var(--ddn-ui-accent,#2563eb)!important;background:var(--ddn-ui-input,#eef2f7)!important}button.ddn-resize-grip:focus-visible{outline:var(--ddn-ui-focus-width,2px) solid var(--ddn-ui-accent,#2563eb);outline-offset:-2px}.ddn-resize-grip svg{width:16px;height:16px;pointer-events:none}`;
 /** A visible pointer/touch and keyboard grip; the owner supplies its geometry rules. */
 export function resizeGrip(container, options) {
     const document = container.ownerDocument;
@@ -11,8 +13,8 @@ export function resizeGrip(container, options) {
     const button = document.createElement('button');
     button.type = 'button';
     button.className = 'ddn-resize-grip';
-    button.setAttribute('aria-label', 'Resize ' + options.label);
-    button.title = 'Drag to resize, or use arrow keys while focused. Shift resizes farther.';
+    label(button, 'ui.resize', 'aria-label', { label: options.label });
+    label(button, 'ui.resize.hint', 'title');
     const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
     svg.setAttribute('viewBox', '0 0 16 16');
     svg.setAttribute('aria-hidden', 'true');

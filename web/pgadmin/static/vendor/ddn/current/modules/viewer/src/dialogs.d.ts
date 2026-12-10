@@ -1,3 +1,4 @@
+import './messages-ui-en.js';
 export interface StandardDialogOptions {
     readonly title: string;
     readonly onApply?: () => void | Promise<void>;

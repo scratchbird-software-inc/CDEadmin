@@ -105,7 +105,7 @@ def _make_test_app(db_path: Path) -> Flask:
 
 class ScreenMeshDesignerBackendTests(unittest.TestCase):
     def test_all_twelve_wireframe_roles_navigation_and_ddn_runtime(self):
-        """F1 & F2: all 12 wireframe.ui@1 roles, bindings & screen_flow."""
+        """F1 & F2: all 12 wireframe.ui@2 roles, bindings & screen_flow."""
         s1 = uuid7()
         s2 = uuid7()
         grid_id = uuid7()
@@ -277,9 +277,17 @@ class ScreenMeshDesignerBackendTests(unittest.TestCase):
             f'view "screen_mesh_main" as "{WIREFRAME_PROFILE}"', ddn_text
         )
         self.assertIn(f'view "screen_1" as "{WIREFRAME_PROFILE}"', ddn_text)
-        self.assertIn(
-            f'view "screen_flow" as "{WIREFRAME_PROFILE}"', ddn_text
+        # DDN profiles (2026-12-09): drawn content in wireframe.ui@2, the flow in wireframe.flow@1, catalog bindings in a ddn@1 view.
+        from pgadmin.cdeadmin.design_store.screen_mesh_ddn import (
+            BINDING_PROFILE, FLOW_PROFILE,
         )
+        self.assertEqual(WIREFRAME_PROFILE, 'wireframe.ui@2')
+        self.assertIn(f'view "screen_flow" as "{FLOW_PROFILE}"', ddn_text)
+        self.assertIn(f'view "screen_bindings" as "{BINDING_PROFILE}"', ddn_text)
+        self.assertNotIn('form_reference "', ddn_text.split('envelope_b64')[0])
+        self.assertNotIn('access_mode "', ddn_text)
+        # A region's bounds are fractions of its screen in DDN (24/1024, 16/720...).
+        self.assertIn('x 0.023438', ddn_text)
         self.assertTrue(all(is_uuid7(v) for v in id_map.values()))
 
         verified = _verify_ddn_with_runtime({'workbench': ddn_text})
@@ -295,6 +303,15 @@ class ScreenMeshDesignerBackendTests(unittest.TestCase):
         self.assertEqual(len(roundtrip['regions']), 1)
         self.assertEqual(len(roundtrip['bindings']), 3)
         self.assertEqual(len(roundtrip['navigations']), 2)
+        region = roundtrip['regions'][0]['bounds']
+        self.assertEqual(region, {'x': 24.0, 'y': 16.0, 'width': 320.0, 'height': 72.0})          # pixels come back from the envelope
+        self.assertEqual(roundtrip['screens'][0]['form_reference'], 'SR-F-010027')                 # carried in the envelope, not a DDN property
+        self.assertEqual(sorted(b['access_mode'] for b in roundtrip['bindings']), ['read', 'read', 'read_write'])
+        # Without the envelope (a hand-written DDN) the fractions are read back as pixels of the screen.
+        bare = ddn_text.replace('envelope_b64', 'envelope_ignored')
+        scaled = ddn_to_screen_mesh(bare)['mesh']
+        shot = scaled['screens'][0]
+        self.assertAlmostEqual(scaled['regions'][0]['bounds']['width'] / shot['width'], 320.0 / 1024.0, delta=0.01)      # the proportion is kept
 
     def test_scope_guard_rejects_working_form_and_secret_keys(self):
         """Working form builders and credentials in DDN are rejected."""

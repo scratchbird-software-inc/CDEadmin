@@ -1,5 +1,7 @@
+import { suggest, withSuggestions } from '../../model/src/index.js';
 import { codex, getPath, isRecord, validateSchema } from './schema-core.js';
 import { isMindmapTopic, mindmapKey, mindmapRelationKind } from './mindmap.js';
+import { ruleItems, connectorsBetween, showsNoConnectors, selectionKey, continuationConnectors } from './selection.js';
 export const contractVersion = 'ddn-next-1';
 export const standardCommandIds = Object.freeze(['ddn.add-view', 'ddn.create-element', 'ddn.set-position', 'ddn.set-size', 'ddn.set-cell', 'ddn.add-row', 'ddn.remove-row', 'ddn.set-columns', 'ddn.add-note', 'ddn.set-note', 'ddn.set-draft', 'ddn.set-table', 'ddn.add-dataset', 'ddn.set-records']);
 export const completeProfileIds = Object.freeze(Object.keys(codex.knownProfiles));
@@ -47,17 +49,18 @@ export function coreTypeDescriptor(name, category = 'element') { const type = co
 // codex and its id, so every pack shares one deep-frozen descriptor per id.
 const descriptors = new Map();
 export function profileDescriptor(id) {
-    const known = descriptors.get(id);
-    if (known)
-        return known;
+    const cachedDescriptor = descriptors.get(id);
+    if (cachedDescriptor)
+        return cachedDescriptor;
     const p = getProfile(id);
     if (!p)
         return undefined;
-    const descriptor = freezeProfileData({ id: p.id, method: p.method, ...(p.inherits ? { inherits: p.inherits } : {}), roles: [...new Set([...p.primary_palette, ...p.context_roles])], relations: [...p.relation_roles], ruleIds: [(nativeProfileIds.includes(p.id) ? 'ddn.native.' : 'ddn.profile.') + p.id], projectionId: p.projection, commandIds: [...standardCommandIds], schemaIds: [p.projection_schema], codexHash: codex.sourceHashes['ddn.schema.json'] ?? '', boundedScope: p.scope, exclusions: [...p.exclusions] });
+    const known = codex.knownProfiles[p.id];
+    const descriptor = freezeProfileData({ id: p.id, method: p.method, ...(p.inherits ? { inherits: p.inherits } : {}), label: known?.label ?? p.id, lineage: [...(known?.lineage ?? [p.method, p.id])], derivation: [...(known?.derivation ?? [])], roles: [...new Set([...p.primary_palette, ...p.context_roles])], relations: [...p.relation_roles], ruleIds: [(nativeProfileIds.includes(p.id) ? 'ddn.native.' : 'ddn.profile.') + p.id], projectionId: p.projection, commandIds: [...standardCommandIds], schemaIds: [p.projection_schema], codexHash: codex.sourceHashes['ddn.schema.json'] ?? '', boundedScope: p.scope, exclusions: [...p.exclusions] });
     descriptors.set(id, descriptor);
     return descriptor;
 }
-const owners = { definitions: 'definition', views: 'view_definition', placements: 'view_placement', appearances: 'appearance', data: 'data', sources: 'source', assets: 'asset', templates: 'template', publications: 'publication' };
+const owners = { definitions: 'definition', views: 'view_definition', placements: 'view_placement', appearances: 'appearance', data: 'data', sources: 'source', assets: 'asset', templates: 'template', publications: 'publication', selections: 'selection_rule' };
 export function bundleFiles(normalized) {
     if (!isRecord(normalized) || !Array.isArray(normalized.files))
         return [];
@@ -139,36 +142,80 @@ export function safeLocation(from, target) {
     }
     return parts.join('/');
 }
+/** A contract role list admits a role when it names it, or when it is the wildcard `*` (any element or member). */
+export function contractAdmits(roles, role) { return roles.includes('*') || roles.includes(role); }
+/**
+ * The roles an endpoint presents to a relation contract, most specific first.
+ * A member endpoint presents the member's own role and its owner's role (a
+ * contract written for the owner, such as UML delegation to a port, still
+ * applies); a dataset column presents `field`; a whole dataset presents
+ * `dataset`; otherwise the owning definition's role.
+ */
+export function endpointRoles(records, file, end, owner) {
+    if (owner.owner === 'data')
+        return [isRecord(end?.member) ? 'field' : 'dataset'];
+    const own = typeof owner.record.role === 'string' ? owner.record.role : 'object';
+    const member = isRecord(end?.member) ? resolveRecord(records, file, end.member) : undefined;
+    return member && typeof member.record.role === 'string' && member.record.role !== own ? [member.record.role, own] : [own];
+}
+/** The arity, self, endpoint-role and member checks one relation contract applies to one relation. */
+function checkRelation(records, edge, contract, role, ends, a, b, issue) {
+    if (ends.length !== 2)
+        return issue('DDN-RELATION-ARITY', `${role} requires two endpoints`);
+    if (!a || !b)
+        return;
+    if (!contract.self_allowed && a.file === b.file && a.ref.id === b.ref.id)
+        issue('DDN-RELATION-SELF', `${role} does not permit a self connection`);
+    const ar = endpointRoles(records, edge.file, ends[0], a), br = endpointRoles(records, edge.file, ends[1], b);
+    if (!ar.some(r => contractAdmits(contract.source_roles, r)) || !br.some(r => contractAdmits(contract.target_roles, r)))
+        issue('DDN-RELATION-ENDPOINT', `Endpoint roles ${ar[0]} → ${br[0]} are not allowed for ${role}`);
+    if (!contract.member_endpoints && ends.some(x => x.member !== undefined))
+        issue('DDN-RELATION-MEMBER', `${role} does not permit member endpoints`);
+}
+/**
+ * Relations declared outside every view are file-level content of the main
+ * workarea. They are checked against the native ddn@1 relation contracts,
+ * with the same arity, self, endpoint-role and member checks a view applies.
+ */
+export function fileLevelRelationDiagnostics(records) {
+    const result = [];
+    const profile = getProfile('ddn@1');
+    if (!profile)
+        return result;
+    const key = (x) => x.file + '\0' + x.ref.id;
+    const placed = new Set();
+    for (const appearance of records.filter(x => x.owner === 'appearance')) {
+        const target = resolveRecord(records, appearance.file, appearance.record.target);
+        if (target)
+            placed.add(key(target));
+    }
+    for (const edge of records.filter(x => x.owner === 'definition' && x.record.category === 'relation' && !placed.has(key(x)))) {
+        const issue = (code, message) => result.push({ code, severity: 'error', message, target: edge.ref, rule: 'ddn.native.ddn@1' });
+        const role = typeof edge.record.role === 'string' ? edge.record.role : 'assoc';
+        if (!profile.relation_roles.includes(role)) {
+            issue('DDN-PROFILE-RELATION', `${role} is not allowed in ddn@1`);
+            continue;
+        }
+        const contract = profile.relation_endpoint_contracts.find(x => x.role === role);
+        const ends = Array.isArray(edge.record.endpoints) ? edge.record.endpoints.filter(isRecord) : [];
+        if (contract)
+            checkRelation(records, edge, contract, role, ends, resolveRecord(records, edge.file, ends[0]?.definition), resolveRecord(records, edge.file, ends[1]?.definition), issue);
+    }
+    return result;
+}
 export function nativeProfileDiagnostics(normalized, view, records, review = false) {
     const result = [];
     const profileId = typeof view.record.profile === 'string' ? view.record.profile : 'ddn@1';
     const profile = getProfile(profileId);
     if (!profile)
         return result;
-    const issue = (code, message, target = view.ref) => result.push({ code, severity: 'error', message, target, rule: (nativeProfileIds.includes(profileId) ? 'ddn.native.' : 'ddn.profile.') + profileId });
+    const issue = (code, message, target = view.ref, suggestions = []) => result.push({ code, severity: 'error', message: withSuggestions(message, suggestions), ...(suggestions.length ? { suggestions: [...suggestions] } : {}), target, rule: (nativeProfileIds.includes(profileId) ? 'ddn.native.' : 'ddn.profile.') + profileId });
     const selected = new Map();
-    const add = (x) => {
-        if (x && x.owner === 'definition')
-            selected.set(x.file + '\0' + x.ref.id, x);
-    };
-    for (const appearance of records.filter(x => x.owner === 'appearance')) {
-        const parent = resolveRecord(records, appearance.file, appearance.record.parent);
-        if (parent?.ref.id === view.ref.id && parent.file === view.file)
-            add(resolveRecord(records, appearance.file, appearance.record.target));
-    }
-    for (const path of ['sources', 'selection.items', 'selection.include', 'projection.inputs']) {
-        const refs = getPath(view.record, path);
-        if (Array.isArray(refs))
-            for (const ref of refs)
-                add(resolveRecord(records, view.file, ref));
-    }
-    const excluded = getPath(view.record, 'selection.exclude');
-    if (Array.isArray(excluded))
-        for (const ref of excluded) {
-            const item = resolveRecord(records, view.file, ref);
-            if (item)
-                selected.delete(item.file + '\0' + item.ref.id);
-        }
+    const viewSelection = selectedItems(view, records, profile.relation_roles ?? []);
+    for (const [k, item] of viewSelection.selected)
+        selected.set(k, item);
+    result.push(...viewSelection.diagnostics.map(d => ({ ...d, rule: (nativeProfileIds.includes(profileId) ? 'ddn.native.' : 'ddn.profile.') + profileId })));
+    result.push(...continuationDiagnostics(view, records, profileId).map(d => ({ ...d, rule: (nativeProfileIds.includes(profileId) ? 'ddn.native.' : 'ddn.profile.') + profileId })));
     const nodes = [...selected.values()].filter(x => x.record.category !== 'relation');
     const edges = [...selected.values()].filter(x => x.record.category === 'relation');
     const mindmap = profileId === 'mindmap.basic@1';
@@ -202,7 +249,7 @@ export function nativeProfileDiagnostics(normalized, view, records, review = fal
         const role = typeof node.record.role === 'string' ? node.record.role : 'object';
         const linkedContext = mindmap && contextKeys.has(mindmapKey(node)) && contextRoles.has(role);
         if (mindmap ? !topicKeys.has(mindmapKey(node)) && !linkedContext : !allowed.has(role))
-            issue('DDN-PROFILE-ROLE', `${role} is not allowed in ${profileId}`, node.ref);
+            issue('DDN-PROFILE-ROLE', `${role} is not allowed in ${profileId}`, node.ref, suggest(role, allowed));
     }
     for (const edge of edges) {
         const role = typeof edge.record.role === 'string' ? edge.record.role : 'assoc';
@@ -219,21 +266,8 @@ export function nativeProfileDiagnostics(normalized, view, records, review = fal
             continue;
         }
         const contract = relationProfile.relation_endpoint_contracts.find(x => x.role === role);
-        if (!contract)
-            continue;
-        if (ends.length !== 2) {
-            issue('DDN-RELATION-ARITY', `${role} requires two endpoints`, edge.ref);
-            continue;
-        }
-        if (!a || !b)
-            continue;
-        if (!contract.self_allowed && a.file === b.file && a.ref.id === b.ref.id)
-            issue('DDN-RELATION-SELF', `${role} does not permit a self connection`, edge.ref);
-        const ar = typeof a.record.role === 'string' ? a.record.role : 'object', br = typeof b.record.role === 'string' ? b.record.role : 'object';
-        if (!contract.source_roles.includes(ar) || !contract.target_roles.includes(br))
-            issue('DDN-RELATION-ENDPOINT', `Endpoint roles ${ar} → ${br} are not allowed for ${role}`, edge.ref);
-        if (!contract.member_endpoints && ends.some(x => x.member !== undefined))
-            issue('DDN-RELATION-MEMBER', `${role} does not permit member endpoints`, edge.ref);
+        if (contract)
+            checkRelation(records, edge, contract, role, ends, a, b, (code, message) => issue(code, message, edge.ref));
     }
     if (mindmap) {
         const algorithm = getPath(view.record, 'layout.algorithm');
@@ -376,6 +410,103 @@ export function nativeProfileDiagnostics(normalized, view, records, review = fal
         }
         if (authored === undefined)
             incomplete('Record table needs a records binding or explicit empty records');
+    }
+    return result;
+}
+let definitionPaths;
+/**
+ * A selection filter key: an authored definition property, or a role-specific
+ * content/properties/metadata path. The native viewer does not load the
+ * property table; there every key is accepted and the verifier, which always
+ * has the table, reports unknown keys.
+ */
+export function knownSelectionKey(key) {
+    if (/^(content|properties|metadata|qualifiers|model)\./.test(key))
+        return true;
+    if (definitionPaths === undefined) {
+        try {
+            definitionPaths = new Set(codex.properties.filter(p => p.owner === 'definition').map(p => p.path));
+        }
+        catch {
+            definitionPaths = null;
+        }
+    }
+    return definitionPaths === null || definitionPaths.has(key);
+}
+/**
+ * The items a view shows, in the order the verifier and renderer use: its
+ * appearances and sources, its rule's items, its explicit includes, minus its
+ * excludes; then connectors between the shown items (selection.relations).
+ */
+export function selectedItems(view, records, relationRoles) {
+    const selected = new Map();
+    const resolve = (ref, from) => resolveRecord(records, from.file, ref);
+    const add = (x) => { if (x && x.owner === 'definition')
+        selected.set(selectionKey(x), x); };
+    for (const appearance of records.filter(x => x.owner === 'appearance')) {
+        const parent = resolveRecord(records, appearance.file, appearance.record.parent);
+        if (parent?.ref.id === view.ref.id && parent.file === view.file)
+            add(resolveRecord(records, appearance.file, appearance.record.target));
+    }
+    const rule = ruleItems(view, records, resolve, knownSelectionKey);
+    for (const item of rule.items)
+        add(item);
+    for (const path of ['sources', 'selection.items', 'selection.include', 'projection.inputs']) {
+        const refs = getPath(view.record, path);
+        if (Array.isArray(refs))
+            for (const ref of refs)
+                add(resolveRecord(records, view.file, ref));
+    }
+    const excluded = new Set();
+    const exclusions = getPath(view.record, 'selection.exclude');
+    if (Array.isArray(exclusions))
+        for (const ref of exclusions) {
+            const item = resolveRecord(records, view.file, ref);
+            if (item) {
+                excluded.add(selectionKey(item));
+                selected.delete(selectionKey(item));
+            }
+        }
+    if (showsNoConnectors(view)) {
+        for (const [k, item] of selected)
+            if (item.record.category === 'relation')
+                selected.delete(k);
+    }
+    else
+        for (const relation of connectorsBetween(view, records, new Set(selected.keys()), excluded, resolve, role => relationRoles.includes('*') || relationRoles.includes(role)))
+            add(relation);
+    return { selected, diagnostics: rule.diagnostics };
+}
+/** Diagram types whose renderer draws continuation markers (item 1.14): two-ended graph connectors. */
+export function supportsContinuations(profileId) {
+    return profileId === 'ddn@1' || profileId === 'concept.map@1' || (profileId !== 'mindmap.basic@1' && codex.knownProfiles[profileId]?.projection === 'graph');
+}
+/** DDN-CONTINUE-UNSUPPORTED and DDN-CONTINUE-TARGET warnings for one view. */
+export function continuationDiagnostics(view, records, profileId) {
+    const result = [];
+    const show = getPath(view.record, 'selection.continuations') === 'show';
+    if (show && !supportsContinuations(profileId))
+        result.push({ code: 'DDN-CONTINUE-UNSUPPORTED', severity: 'warning', message: 'Continuation markers are not drawn for ' + profileId + ' views', target: view.ref });
+    const appearances = records.filter(r => r.owner === 'appearance' && getPath(r.record, 'route.continue') !== undefined && resolveRecord(records, r.file, r.record.parent)?.ref.id === view.ref.id);
+    if (!appearances.length)
+        return result;
+    const relationRoles = getProfile(profileId)?.relation_roles ?? [];
+    const shown = selectedItems(view, records, relationRoles).selected;
+    const resolve = (ref, from) => resolveRecord(records, from.file, ref);
+    const continuations = continuationConnectors({ ...view, record: { ...view.record, selection: { ...(isRecord(view.record.selection) ? view.record.selection : {}), continuations: 'show' } } }, records, new Set(shown.keys()), new Set(), resolve, () => true);
+    for (const appearance of appearances) {
+        const relation = resolveRecord(records, appearance.file, appearance.record.target);
+        const destination = resolveRecord(records, appearance.file, getPath(appearance.record, 'route.continue'));
+        if (!destination || destination.owner !== 'view_definition') {
+            result.push({ code: 'DDN-CONTINUE-TARGET', severity: 'warning', message: 'route.continue does not name a view', target: appearance.ref });
+            continue;
+        }
+        const continuation = relation && continuations.find(c => selectionKey(c.relation) === selectionKey(relation));
+        if (!continuation)
+            continue;
+        const destinationItems = selectedItems(destination, records, getProfile(typeof destination.record.profile === 'string' ? destination.record.profile : 'ddn@1')?.relation_roles ?? []).selected;
+        if (!destinationItems.has(selectionKey(continuation.far)))
+            result.push({ code: 'DDN-CONTINUE-TARGET', severity: 'warning', message: 'The view named by route.continue does not show ' + String(continuation.far.record.name ?? continuation.far.ref.id), target: appearance.ref });
     }
     return result;
 }

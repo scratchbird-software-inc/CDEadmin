@@ -1,3 +1,4 @@
+import './messages-parts-en.js';
 export { profileDisplayName, diagramHeader } from './view-labels.js';
 export interface ViewTypePicker {
     readonly element: HTMLElement;

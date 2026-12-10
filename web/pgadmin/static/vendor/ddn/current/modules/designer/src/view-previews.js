@@ -2,6 +2,9 @@
  * Every catalogue profile has an explicit label and representative drawing.
  * This module deliberately does not load a renderer or a catalogue family. */
 import { profileLabel } from './view-labels.js';
+import { t } from '../../viewer/src/i18n.js';
+import './messages-parts-en.js';
+import { methodLabels } from '../../defaults/src/method-names.js';
 export { profileLabel } from './view-labels.js';
 const profiles = {
     'ddn@1': ['erd'],
@@ -64,6 +67,15 @@ const profiles = {
     'erd.crowfoot@1': ['erd', 1],
     'cube.dimensional@1': ['erd', 1],
     'bi.analytics@1': ['erd', 1],
+    'dimensional.star@1': ['star'],
+    'quadrant.chart@1': ['quadrant'],
+    'cynefin.domains@1': ['cynefin'],
+    'packet.layout@1': ['packet'],
+    'block.grid@1': ['blocks'],
+    'git.history@1': ['git'],
+    'agent.flow@1': ['agents'],
+    'event.model@1': ['eventmodel'],
+    'railroad.syntax@1': ['railroad'],
     'panels.pyramid@1': ['pyramid'],
     'panels.venn@1': ['venn'],
     'uml.sequence@1': ['sequence'],
@@ -97,6 +109,8 @@ const profiles = {
     'network.basic@1': ['network'],
     'network.rack@1': ['rack'],
     'wireframe.ui@1': ['wireframe'],
+    'wireframe.ui@2': ['wireframe'],
+    'wireframe.flow@1': ['wireframe'],
     'family.tree@1': ['tree', 3],
     'chart.histogram@1': ['histogram'],
     'chart.density@1': ['density'],
@@ -169,7 +183,7 @@ const methods = {
     MT16: ['Value stream', 'vsm'], MT17: ['SDL', 'sdl'], MT18: ['MSC', 'sequence', 2],
     MT19: ['SoaML', 'services'], MT20: ['UAF', 'uaf'], MT21: ['Electrical / control', 'circuit'],
 };
-export const methodLabel = (id) => methods[id]?.[0] ?? id;
+export const methodLabel = (id) => methodLabels[id] ?? id;
 const NS = 'http://www.w3.org/2000/svg';
 const ink = 'var(--ddn-ui-text, #334155)', muted = 'var(--ddn-ui-muted, #64748b)';
 const colours = ['#639cea', '#38b5a1', '#bf8bea', '#dba34c'];
@@ -208,7 +222,7 @@ function preview(document, example) {
     const dash = (d, colour = muted) => { const p = path(d, colour, 1.2); p.setAttribute('stroke-dasharray', '4 4'); };
     const nodes = (points, edges, r = 5) => { for (const [a, b] of edges)
         line(...points[a], ...points[b]); points.forEach(([x, y], i) => circle(x, y, r, colours[i % 4], true)); };
-    const [name, kind, variant = 0] = example ?? ['Unavailable preview', 'unknown'];
+    const [name, kind, variant = 0] = example ?? [t('viewPreviews.unavailable'), 'unknown'];
     svg.dataset.preview = kind;
     // All coordinates are authored examples, so previews do not disclose data.
     switch (kind) {
@@ -224,6 +238,15 @@ function preview(document, example) {
                 circle(69, 31, 2, colours[0], true);
                 circle(69, 64, 2, colours[1], true);
             }
+            break;
+        }
+        case 'star': {
+            path('M62,40L42,24M98,40L118,24M62,56L42,72M98,56L118,72', muted);
+            box(62, 32, 36, 32, colours[0], 2);
+            box(8, 8, 34, 22, colours[1]);
+            box(118, 8, 34, 22, colours[2]);
+            box(8, 66, 34, 22, colours[2]);
+            box(118, 66, 34, 22, colours[1]);
             break;
         }
         case 'class':
@@ -433,6 +456,79 @@ function preview(document, example) {
             line(19, 47, 141, 47, muted, 1.5);
             const words = variant === 1 ? ['P', 'E', 'S', 'T'] : variant === 2 ? ['★', '?', '●', '×'] : variant === 3 ? ['Market', 'Product', 'Develop', 'Diversify'] : ['SO', 'WO', 'ST', 'WT'];
             words.forEach((w, i) => { rect(24 + (i % 2) * 61, 15 + Math.floor(i / 2) * 37, 51, 27, colours[i], 2); text(49 + (i % 2) * 61, 33 + Math.floor(i / 2) * 37, w, w.length > 3 ? 8 : 14, colours[i]); });
+            break;
+        }
+        case 'railroad': {
+            line(8, 40, 152, 40, muted, 1.5);
+            rect(30, 32, 30, 16, colours[0], 8);
+            rect(76, 32, 30, 16, colours[1], 1);
+            line(68, 40, 68, 64, muted, 1.5);
+            line(68, 64, 118, 64, muted, 1.5);
+            line(118, 64, 118, 40, muted, 1.5);
+            rect(120, 32, 24, 16, colours[0], 8);
+            break;
+        }
+        case 'eventmodel': {
+            rect(10, 8, 30, 18, muted, 1);
+            rect(10, 36, 30, 14, colours[0], 1);
+            rect(10, 62, 30, 14, colours[2], 1);
+            rect(56, 36, 30, 14, colours[1], 1);
+            rect(102, 8, 30, 18, muted, 1);
+            rect(102, 36, 30, 14, colours[0], 1);
+            rect(102, 62, 30, 14, colours[2], 1);
+            arrow(25, 26, 25, 36);
+            arrow(25, 50, 25, 62);
+            arrow(40, 69, 56, 45);
+            arrow(86, 43, 102, 17);
+            break;
+        }
+        case 'agents': {
+            rect(6, 36, 18, 14, colours[0], 7);
+            rect(36, 32, 34, 22, colours[1], 5);
+            rect(92, 32, 34, 22, colours[1], 5);
+            rect(138, 36, 16, 14, colours[3], 7);
+            arrow(24, 43, 36, 43);
+            arrow(70, 43, 92, 43);
+            arrow(126, 43, 138, 43);
+            rect(40, 68, 26, 16, colours[2], 1);
+            line(53, 54, 53, 68, muted, 1);
+            break;
+        }
+        case 'git': {
+            line(14, 30, 146, 30, colours[0], 2);
+            line(50, 64, 110, 64, colours[1], 2);
+            line(30, 30, 50, 64, colours[1], 2);
+            line(110, 64, 130, 30, colours[1], 2);
+            for (const x of [14, 40, 90, 130, 146])
+                circle(x, 30, 5, colours[0]);
+            for (const x of [50, 80, 110])
+                circle(x, 64, 5, colours[1]);
+            break;
+        }
+        case 'blocks': {
+            rect(12, 10, 42, 22, colours[0], 1);
+            rect(59, 10, 89, 22, colours[1], 1);
+            rect(12, 40, 136, 46, muted, 1);
+            rect(20, 52, 36, 26, colours[2], 1);
+            rect(62, 52, 36, 26, colours[3], 1);
+            rect(104, 52, 36, 26, colours[0], 1);
+            arrow(33, 32, 33, 40);
+            break;
+        }
+        case 'packet': {
+            for (let i = 0; i < 8; i++)
+                line(17 + i * 18, 8, 17 + i * 18, 14, muted, 1);
+            [[0, 4, 0], [4, 4, 1], [0, 2, 2], [2, 6, 3], [0, 8, 0]].forEach(([s, w, c], r) => { const row = r === 0 || r === 1 ? 0 : r - 1; rect(17 + s * 18, 18 + row * 22, w * 18, 18, colours[c], 1); });
+            break;
+        }
+        case 'cynefin': {
+            ['C', 'Cd', 'Ch', 'Cl'].forEach((_, i) => rect(19 + (i % 2) * 61, 10 + Math.floor(i / 2) * 37.5, 61, 37.5, colours[i], 1));
+            circle(80, 47, 15, muted);
+            line(80, 62, 80, 85, muted, 3);
+            text(49, 26, 'probe', 8, colours[0]);
+            text(110, 26, 'analyse', 8, colours[1]);
+            text(49, 76, 'act', 8, colours[2]);
+            text(110, 76, 'categorise', 8, colours[3]);
             break;
         }
         case 'forces': {

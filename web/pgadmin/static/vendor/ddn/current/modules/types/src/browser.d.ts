@@ -46,6 +46,10 @@ export interface Viewer {
   navigate(request: Navigation): Promise<void>;
   inspect(target: Ref): Promise<Inspection>;
   /** Keys restricted to codex viewer paint-preview allowlist. Undefined resets. */
+  /** Reader display aid: draw every view in this registered theme (for example high-contrast-dark) for this reader
+   * only, replacing the file's theme and colours on screen. Captures leave it out unless includePreview is set.
+   * undefined restores the file's own theme. */
+  setReaderTheme(name?: string): void;
   setPreview(properties?: Readonly<Record<string, Json>>): void;
   capture(request: CaptureRequest): Promise<CaptureResult>;
   subscribe(listener: (event: ViewerEvent) => void): () => void;
@@ -53,6 +57,8 @@ export interface Viewer {
 }
 export interface DesignerOptions {
   readonly controls?: 'standard' | 'host'; readonly authority: AuthorityProvider;
+  /** Designer plan D3b: show the live "DDN source" drawer (default true). Hosts with their own source panel pass false. */
+  readonly sourcePanel?: boolean;
   readonly history?: { readonly maxCommands: number; readonly maxBytes: number };
 }
 export interface SaveArtifact { readonly name: string; readonly blob: Blob; readonly revision: RevisionVector }
@@ -67,8 +73,8 @@ export interface Designer {
 export declare function createViewer(element: HTMLElement, options: ViewerOptions): Viewer;
 export declare function createDesigner(viewer: Viewer, options: DesignerOptions): Designer;
 /** Browser editions also export these headless functions and their types from the core contract. */
-export { createRuntime, createVerifier, verifySourcesWithModel, verifyDecodedSources, verifyDecoded, createNativePack, createCompletePack, createCompletePresentationPack, createNativeCommandPack, createNativeRuntimeOptions, createCompleteRuntimeOptions, createCommandService, analyzeProfile, parsePresetPack, serializePresetPack } from './core.js';
-export type { VerifiedModel, VerifiedSources, PresetTarget, AppearancePreset, PresetPack } from './core.js';
+export { createRuntime, createVerifier, createSourceSet, verifyText, fromMermaid, verifySourcesWithModel, verifyDecodedSources, verifyDecoded, createNativePack, createCompletePack, createCompletePresentationPack, createNativeCommandPack, createNativeRuntimeOptions, createCompleteRuntimeOptions, createCommandService, analyzeProfile, parsePresetPack, serializePresetPack } from './core.js';
+export type { VerifiedModel, VerifiedSources, VerifyTextOptions, ConversionNote, ConversionResult, PresetTarget, AppearancePreset, PresetPack } from './core.js';
 /** The edition's profile packs with its worker-backed browser executor. */
 export declare function createBrowserRuntimeOptions(): RuntimeOptions;
 /** Modular editions: the profile packs loaded so far, without a browser executor. */
@@ -99,9 +105,9 @@ export interface ViewerHandle {
 /** The handle of an active viewer; throws once the viewer is destroyed. */
 export declare function getViewerHandle(viewer: Viewer): ViewerHandle;
 /** Interface preferences only: these tokens never enter a DDN document. */
-export declare const UI_THEME_NAMES: readonly ['light', 'dark', 'midnight', 'warm'];
+export declare const UI_THEME_NAMES: readonly ['light', 'dark', 'midnight', 'warm', 'contrast-light', 'contrast-dark'];
 export type UIThemeName = typeof UI_THEME_NAMES[number];
-export type UIThemeToken = `--ddn-ui-${'bg' | 'surface' | 'input' | 'text' | 'muted' | 'border' | 'accent' | 'accent-text' | 'danger' | 'shadow' | 'font-size' | 'control-height' | 'radius' | 'dialog-width'}`;
+export type UIThemeToken = `--ddn-ui-${'bg' | 'surface' | 'input' | 'text' | 'muted' | 'border' | 'accent' | 'accent-text' | 'danger' | 'shadow' | 'font-size' | 'control-height' | 'focus-width' | 'radius' | 'dialog-width'}`;
 export type UITokenOverrides = Partial<Record<UIThemeToken, string | number>>;
 export declare const UI_THEME_TOKEN_NAMES: readonly UIThemeToken[];
 export declare function installUITheme(host: HTMLElement): void;

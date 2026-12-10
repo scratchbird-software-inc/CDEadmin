@@ -1,4 +1,4 @@
-import { array, object, pathValue, records, resolveRecord, str, tableData, titleOf } from './model.js';
+import { array, object, pathValue, records, resolveRecord, str, tableData, nameOf as titleOf } from './model.js';
 /** Field-key table projection. References stay qualified; missing cells stay distinct from null. */
 export function recordTableData(snapshot, view) {
     const all = records(snapshot), options = object(pathValue(view.record, 'projection.options'));

@@ -1,8 +1,9 @@
+import { contrastRatio as sharedContrastRatio } from '../../defaults/src/index.js';
 /** Interface preferences only: these tokens never enter a DDN document. */
-export const UI_THEME_NAMES = ['light', 'dark', 'midnight', 'warm'];
+export const UI_THEME_NAMES = ['light', 'dark', 'midnight', 'warm', 'contrast-light', 'contrast-dark'];
 const colourTokens = ['bg', 'surface', 'input', 'text', 'muted', 'border', 'accent', 'accent-text', 'danger', 'shadow'];
 const metrics = {
-    'font-size': [13, 11, 16], 'control-height': [32, 28, 40],
+    'font-size': [13, 10, 40], 'control-height': [32, 24, 72], 'focus-width': [2, 2, 8],
     radius: [12, 0, 16], 'dialog-width': [480, 280, 560],
 };
 export const UI_THEME_TOKEN_NAMES = [...colourTokens, ...Object.keys(metrics)].map(name => `--ddn-ui-${name}`);
@@ -11,11 +12,14 @@ const themes = {
     dark: ['#0f172a', '#1b263b', '#111c30', '#f1f5fc', '#abbad0', '#35445e', '#80b3ff', '#10233d', '#ff9dad', '#02081780'],
     midnight: ['#070b16', '#11182b', '#0b1020', '#f1efff', '#b3b0cf', '#34344f', '#b4a2ff', '#1b1237', '#ff9dad', '#00000090'],
     warm: ['#f7f2e8', '#fffaf2', '#fdf8ef', '#44382d', '#79634c', '#dfd0ba', '#955023', '#ffffff', '#aa3140', '#49372120'],
+    // High contrast: every text, border, accent and danger colour is at least 7:1 against its surface (WCAG AAA).
+    'contrast-light': ['#ffffff', '#ffffff', '#ffffff', '#000000', '#262626', '#000000', '#0a4fa8', '#ffffff', '#a8001c', '#000000a0'],
+    'contrast-dark': ['#000000', '#0b0b0b', '#000000', '#ffffff', '#e8e8e8', '#ffffff', '#5fd4ff', '#000000', '#ff8a8a', '#ffffff40'],
 };
 const themeProperties = (name) => colourTokens.map((token, index) => `--ddn-ui-${token}:${themes[name][index]}`).join(';');
 const css = `
 :root{${themeProperties('light')};${Object.entries(metrics).map(([key, values]) => `--ddn-ui-${key}:${values[0]}px`).join(';')}}
-${UI_THEME_NAMES.map(name => `[data-ddn-ui-theme="${name}"]{${themeProperties(name)};color-scheme:${name === 'dark' || name === 'midnight' ? 'dark' : 'light'}}`).join('\n')}
+${UI_THEME_NAMES.map(name => `[data-ddn-ui-theme="${name}"]{${themeProperties(name)};color-scheme:${name === 'dark' || name === 'midnight' || name === 'contrast-dark' ? 'dark' : 'light'}}`).join('\n')}
 .ddn-ui-layer{position:fixed;inset:0;display:grid;align-items:center;justify-items:center;padding:12px;box-sizing:border-box;pointer-events:auto;background:var(--ddn-ui-shadow);isolation:isolate}
 .ddn-ui-layer[data-modal=false]{pointer-events:none;background:transparent}
 .ddn-ui-layer[data-positioned]>.ddn-ui-dialog{position:absolute;width:min(var(--ddn-ui-dialog-width),calc(100% - 24px))}
@@ -44,7 +48,8 @@ ${UI_THEME_NAMES.map(name => `[data-ddn-ui-theme="${name}"]{${themeProperties(na
 .ddn-ui-dialog .ddn-ui-dialog-dismiss{flex:0 0 28px;min-height:28px;padding:0;border:0;background:transparent;font-size:20px;line-height:1}
 .ddn-ui-dialog .ddn-ui-dialog-popout{flex:0 0 28px;min-height:28px;padding:0;border:0;background:transparent;font-size:15px;line-height:1;color:var(--ddn-ui-muted)}
 .ddn-ui-dialog .ddn-ui-dialog-popout:hover{color:var(--ddn-ui-accent)}
-.ddn-ui-dialog :focus-visible,.ddn-ui-colour-field :focus-visible{outline:2px solid var(--ddn-ui-accent);outline-offset:2px}
+@media(forced-colors:active){.ddn-ui-dialog :focus-visible,.ddn-ui-colour-field :focus-visible{outline-color:Highlight}}
+.ddn-ui-dialog :focus-visible,.ddn-ui-colour-field :focus-visible{outline:var(--ddn-ui-focus-width,2px) solid var(--ddn-ui-accent);outline-offset:2px}
 .ddn-ui-dialog input[aria-invalid=true]{border-color:var(--ddn-ui-danger)}
 .ddn-ui-dialog fieldset{min-width:0;margin:8px 0;padding:10px;border:1px solid var(--ddn-ui-border);border-radius:10px}
 .ddn-ui-dialog legend{padding:0 4px;color:var(--ddn-ui-muted)}
@@ -109,5 +114,82 @@ export function setUITheme(host, name, overrides = {}) {
         host.style.removeProperty(key);
     for (const [key, value] of validated)
         host.style.setProperty(key, value);
+}
+/**
+ * Display aids. A presentation profile sets text size, control size, focus-ring width, line spacing and motion
+ * together; it is independent of the colour theme, except that the two high-contrast profiles also choose a
+ * high-contrast theme. "system" follows the computer: light or dark, more contrast or forced colours, and reduced
+ * motion. All values are DDN's own.
+ */
+export const UI_PRESENTATION_NAMES = ['system', 'standard', 'comfortable', 'contrast-light', 'contrast-dark', 'low-vision', 'large-targets', 'reduced-motion', 'compact'];
+const presentations = {
+    standard: { fontSize: 13, controlHeight: 32, focusWidth: 2, lineHeight: 1.45, motion: 'system' },
+    comfortable: { fontSize: 15, controlHeight: 38, focusWidth: 2, lineHeight: 1.55, motion: 'system' },
+    'contrast-light': { fontSize: 15, controlHeight: 38, focusWidth: 3, lineHeight: 1.55, motion: 'system', theme: 'contrast-light' },
+    'contrast-dark': { fontSize: 15, controlHeight: 38, focusWidth: 3, lineHeight: 1.55, motion: 'system', theme: 'contrast-dark' },
+    'low-vision': { fontSize: 20, controlHeight: 46, focusWidth: 4, lineHeight: 1.6, motion: 'reduce' },
+    'large-targets': { fontSize: 15, controlHeight: 48, focusWidth: 3, lineHeight: 1.5, motion: 'reduce' },
+    'reduced-motion': { fontSize: 13, controlHeight: 32, focusWidth: 2, lineHeight: 1.45, motion: 'reduce' },
+    compact: { fontSize: 12, controlHeight: 28, focusWidth: 2, lineHeight: 1.35, motion: 'system' },
+};
+/** WCAG 2 contrast ratio of two #rrggbb colours (1 to 21); the same calculation the diagram renderer uses. */
+export function contrastRatio(foreground, background) {
+    const ratio = sharedContrastRatio(foreground.slice(0, 7), background.slice(0, 7));
+    if (ratio === undefined)
+        throw new Error('Expected #rrggbb colours: ' + foreground + ', ' + background);
+    return ratio;
+}
+/** The colours of a theme, by token name, for checking and repair. */
+export function uiThemeColours(name) {
+    return Object.fromEntries(colourTokens.map((token, index) => [token, themes[name][index]]));
+}
+/** Resolve "system" choices against the computer's settings. */
+export function resolveUIPreferences(preferences, media) {
+    const dark = media('(prefers-color-scheme: dark)'), more = media('(prefers-contrast: more)') || media('(forced-colors: active)');
+    const requested = preferences.presentation ?? 'system';
+    const presentation = requested === 'system' ? (more ? (dark ? 'contrast-dark' : 'contrast-light') : 'standard') : requested;
+    const profile = presentations[presentation];
+    const theme = profile.theme ?? (preferences.theme && preferences.theme !== 'system' ? preferences.theme : more ? (dark ? 'contrast-dark' : 'contrast-light') : dark ? 'dark' : 'light');
+    return { theme, presentation, reduceMotion: profile.motion === 'reduce' || media('(prefers-reduced-motion: reduce)') };
+}
+/** Apply display preferences live: theme, profile metrics, and data-ddn-motion. Unknown or out-of-range values are rejected. */
+export function applyUIPreferences(host, preferences = {}) {
+    if (preferences.theme !== undefined && preferences.theme !== 'system' && !UI_THEME_NAMES.includes(preferences.theme))
+        throw new Error('Unknown DDN interface theme');
+    if (preferences.presentation !== undefined && !UI_PRESENTATION_NAMES.includes(preferences.presentation))
+        throw new Error('Unknown DDN presentation profile');
+    const scale = preferences.textScale ?? 100;
+    if (!Number.isFinite(scale) || scale < 75 || scale > 300)
+        throw new Error('Text scale must be from 75 to 300 per cent');
+    if (preferences.focusWidth !== undefined && (!Number.isFinite(preferences.focusWidth) || preferences.focusWidth < 2 || preferences.focusWidth > 8))
+        throw new Error('Focus width must be from 2 to 8 pixels');
+    const window = host.ownerDocument.defaultView;
+    const applied = resolveUIPreferences(preferences, query => !!window?.matchMedia?.(query).matches);
+    const profile = presentations[applied.presentation];
+    const fontSize = Math.min(40, Math.max(10, Math.round(profile.fontSize * scale) / 100));
+    setUITheme(host, applied.theme, {
+        '--ddn-ui-font-size': fontSize,
+        '--ddn-ui-control-height': Math.min(72, Math.max(profile.controlHeight, Math.round(fontSize * 2.4))),
+        '--ddn-ui-focus-width': preferences.focusWidth ?? profile.focusWidth,
+    });
+    host.style.setProperty('--ddn-ui-line-height', String(profile.lineHeight));
+    host.dataset.ddnUiPresentation = applied.presentation;
+    if (applied.reduceMotion)
+        host.dataset.ddnMotion = 'reduced';
+    else
+        delete host.dataset.ddnMotion;
+    return applied;
+}
+/** Re-apply when the computer's settings change; returns a function that stops watching. */
+export function watchUIPreferences(host, current, changed) {
+    const window = host.ownerDocument.defaultView;
+    if (!window?.matchMedia)
+        return () => undefined;
+    const lists = ['(prefers-color-scheme: dark)', '(prefers-contrast: more)', '(forced-colors: active)', '(prefers-reduced-motion: reduce)'].map(query => window.matchMedia(query));
+    const listener = () => { const applied = applyUIPreferences(host, current()); changed?.(applied); };
+    for (const list of lists)
+        list.addEventListener('change', listener);
+    return () => { for (const list of lists)
+        list.removeEventListener('change', listener); };
 }
 //# sourceMappingURL=ui-theme.js.map

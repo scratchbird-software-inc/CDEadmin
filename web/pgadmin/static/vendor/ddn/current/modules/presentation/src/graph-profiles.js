@@ -1,18 +1,41 @@
 import { graphNodeDimensions } from './node-dimensions.js';
 import { prepareRelationPresentation, relationCaption } from './relation-presentation.js';
-import { center, identity, finiteBounds, changed, mark, memberRecords, endEntry, resolvedText, provisionalNodes, styled, edgeLabel, graphLabelBounds, decorateEdge, boundaryPoint, layoutNative, graphAdornments, inlineInteractions } from './graph-common.js';
+import { center, identity, finiteBounds, changed, mark, memberRecords, endEntry, resolvedText, provisionalNodes, styled, edgeLabel, graphLabelBounds, decorateEdge, planRoutes, routingScore, boundaryPoint, layoutNative, regionFrames, graphAdornments, inlineInteractions } from './graph-common.js';
 import { projectNativeGraph } from './graph-native.js';
 import { roleDescriptor } from '../../profiles/src/core.js';
+import { parseRailroad } from '../../profiles/src/railroad.js';
 import { array, object, str, num, pathValue, records, resolveRecord, refKey, titleOf } from './model.js';
 import { graphLayout } from './graph-layouts.js';
 import { wrapCell } from './table.js';
 import { graphCatalogue } from './graph-catalogue.js';
-import { nodeGlyph, coreCardText, metadata, arrowMarker, sketchPrimitive, shadowPrimitive, line, label, box, oval, path, polygon } from './graph-glyphs.js';
+import { nodeGlyph, coreCardText, metadata, arrowMarker, sketchPrimitive, shadowPrimitive, line, label, box, oval, path, polygon, rounded } from './graph-glyphs.js';
 // Chen-style projection profiles (chen.*, chebotko.conceptual@1) share one renderer.
 const isChenFamily = (id) => graphCatalogue[id]?.projection === 'chen';
 export const graphProfileIds = Object.freeze(Object.keys(graphCatalogue));
 function dimensions(entry, profile) {
     return graphNodeDimensions(str(entry.definition.record.role), profile, entry.item.bounds, entry.definition.record, typeof entry.appearance?.record.size === 'object');
+}
+/** A dimension's hierarchy: `part` connectors between two of its own fields, fine to coarse.
+ * `ok` is false when the levels form a cycle; they are then drawn as ordinary arrows. */
+export function dimensionLevels(entry, all) {
+    const own = refKey(entry.definition.ref), links = [], depth = new Map();
+    for (const r of all) {
+        if (r.record.role !== 'part')
+            continue;
+        const ends = array(r.record.endpoints).map(object), members = ends.map(e => resolveRecord(all, e.member, r.file));
+        if (ends.length === 2 && ends.every(e => resolveRecord(all, e.definition ?? e.target ?? e.ref, r.file) && refKey(resolveRecord(all, e.definition ?? e.target ?? e.ref, r.file).ref) === own) && members[0] && members[1] && members[0] !== members[1])
+            links.push([refKey(members[0].ref), refKey(members[1].ref)]);
+    }
+    const nodes = new Set(links.flat());
+    nodes.forEach(k => depth.set(k, 0));
+    for (let i = 0; i <= nodes.size; i++)
+        for (const [a, b] of links)
+            if (depth.get(b) < depth.get(a) + 1) {
+                if (i === nodes.size)
+                    return { links, depth, ok: false };
+                depth.set(b, depth.get(a) + 1);
+            }
+    return { links, depth, ok: true };
 }
 function compartmentRows(entry, all, profile) {
     const result = [];
@@ -31,6 +54,20 @@ function compartmentRows(entry, all, profile) {
             result.push({ group: 'columns', label, style: {}, source: member, cells: [label, marker] });
         }
         return result;
+    }
+    if (profile === 'dimensional.star@1') {
+        // Fact: grain, measures, keys. Dimension: keys, levels (fine to coarse), attributes.
+        const dim = object(metadata(record, 'x_dim')), fact = record.role === 'fact', levels = dimensionLevels(entry, all), order = ['measures', 'keys', 'levels', 'attributes'];
+        if (dim.grain)
+            result.push({ group: 'grain', label: 'grain: ' + str(dim.grain), style: { 'font-style': 'italic' } });
+        const rows = memberRecords(entry, all).map((member, i) => {
+            const d = object(metadata(member.record, 'x_dim')), c = object(member.record.content), depth = levels.depth.get(refKey(member.ref)), type = str(c.datatype, str(c.type));
+            const kind = str(d.kind, depth !== undefined ? 'level' : c.key ?? pathValue(member.record, 'properties.key') ? 'key' : fact ? 'measure' : 'attribute');
+            const tags = [d.additivity === 'semi' || d.additivity === 'non' ? str(d.additivity) : '', kind === 'degenerate' ? 'DD' : '', d.scd !== undefined ? 'SCD' + String(d.scd) : ''].filter(Boolean).join(', ');
+            return { group: kind === 'measure' ? 'measures' : kind === 'key' || kind === 'degenerate' ? 'keys' : kind === 'level' ? 'levels' : 'attributes', label: titleOf(member.record) + (type ? ': ' + type : '') + (tags ? ' [' + tags + ']' : ''), style: {}, source: member, rank: (depth ?? 0) * 1e4 + i };
+        });
+        rows.sort((a, b) => order.indexOf(a.group) - order.indexOf(b.group) || a.rank - b.rank);
+        return [...result, ...rows.map(({ rank, ...row }) => row)];
     }
     if (['req.requirement', 'sysml.requirement'].includes(str(record.role))) {
         for (const key of ['code', 'text'])
@@ -52,7 +89,7 @@ function compartmentRows(entry, all, profile) {
     const members = memberRecords(entry, all);
     for (const member of members) {
         const meta = object(metadata(member.record, 'x_member')), content = object(member.record.content), block = object(metadata(member.record, 'x_block'));
-        if (str(member.record.role).toLowerCase().includes('port') || metadata(member.record, 'x_pin') || profile === 'orm.basic@1' && record.role === 'orm.facttype')
+        if (str(member.record.role).toLowerCase().includes('port') || str(member.record.role) === 'ui.region' || metadata(member.record, 'x_pin') || profile === 'orm.basic@1' && record.role === 'orm.facttype')
             continue;
         const kind = str(meta.kind, 'attribute');
         const visibility = { public: '+', private: '-', protected: '#', package: '~' }[str(meta.visibility)] ?? '';
@@ -147,7 +184,7 @@ function compartmentRows(entry, all, profile) {
 }
 function glyphStyle(entry, profile) {
     const render = roleDescriptor(str(entry.definition.record.role))?.render ?? {}, borderWidth = num(styled(entry, 'border.width', 0));
-    return { fill: str(styled(entry, 'background.color', styled(entry, 'symbol.fill', render.fill)), profile === 'wireframe.ui@1' ? '#f8fafc' : '#fff'), stroke: str(styled(entry, borderWidth > 0 ? 'border.color' : 'symbol.color', render.colour), '#475569'), width: borderWidth > 0 ? borderWidth : num(styled(entry, 'symbol.width', 1.5), 1.5), look: str(pathValue(entry.effective, 'style.look')), seed: num(pathValue(entry.effective, 'style.seed'), 42), roughness: num(pathValue(entry.effective, 'style.roughness'), 1) };
+    return { fill: str(styled(entry, 'background.color', styled(entry, 'symbol.fill', render.fill)), profile.startsWith('wireframe.') ? '#f8fafc' : '#fff'), stroke: str(styled(entry, borderWidth > 0 ? 'border.color' : 'symbol.color', render.colour), '#475569'), width: borderWidth > 0 ? borderWidth : num(styled(entry, 'symbol.width', 1.5), 1.5), look: str(pathValue(entry.effective, 'style.look')), seed: num(pathValue(entry.effective, 'style.seed'), 42), roughness: num(pathValue(entry.effective, 'style.roughness'), 1) };
 }
 function decorateNode(entry, all, profile, preserveBounds = false) {
     if (entry.standalone)
@@ -159,7 +196,7 @@ function decorateNode(entry, all, profile, preserveBounds = false) {
         return entry;
     let bounds = preserveBounds ? entry.item.bounds : dimensions(entry, profile);
     const rows = compartmentRows(entry, all, profile), { fill, stroke, width } = glyphStyle(entry, profile), textScale = num(pathValue(effective, 'style.font_size'), 16) / 16;
-    const nativeCard = !role.includes('.') && !!roleDescriptor(role), title = str(entry.appearance?.record.title) || titleOf(record), decorated = rows.length > 0 && !role.startsWith('ladder.');
+    const nativeCard = !role.includes('.') && !!roleDescriptor(role), title = typeof entry.appearance?.record.title === 'string' ? entry.appearance.record.title : titleOf(record), decorated = rows.length > 0 && !role.startsWith('ladder.');
     if (nativeCard && !isChenFamily(profile)) {
         const header = coreCardText(role, title, bounds.width, textScale);
         if (!preserveBounds && pathValue(effective, 'size.height') === undefined)
@@ -167,8 +204,9 @@ function decorateNode(entry, all, profile, preserveBounds = false) {
     }
     if (role === 'orm.facttype')
         bounds = { ...bounds, height: Math.max(bounds.height, 112 + rows.length * 24) };
+    const levels = profile === 'dimensional.star@1' ? dimensionLevels(entry, all) : undefined, lanes = levels?.ok ? levels.links.length * 8 : 0;
     if (decorated)
-        bounds = { ...bounds, height: Math.max(bounds.height, (58 + rows.length * 23 + new Set(rows.map(r => r.group)).size * 18) * Math.max(1, textScale) + (nativeCard ? coreCardText(role, title, bounds.width, textScale).height : 0)), width: Math.max(bounds.width, ...rows.map(r => Math.min(520, r.label.length * 7 * textScale + 24))) };
+        bounds = { ...bounds, height: Math.max(bounds.height, (58 + rows.length * 23 + new Set(rows.map(r => r.group)).size * 18) * Math.max(1, textScale) + (nativeCard ? coreCardText(role, title, bounds.width, textScale).height : 0)), width: Math.max(bounds.width, ...rows.map(r => Math.min(520, r.label.length * 7 * textScale + 24 + lanes))) };
     const typed = role.startsWith('uaf.') || role.startsWith('req.') || role.startsWith('sysml.') || role.startsWith('soaml.') || ['uml.class', 'uml.device', 'uml.executionenv', 'uml.artifact', 'uml.interface', 'uml.enumeration', 'uml.stereotype', 'uml.metaclass', 'c4.component', 'c4.deploymentnode', 'sdl.signalset', 'sdl.procedure', 'flow.offpage', 'idef0.activity'].includes(role);
     const actorType = roleDescriptor(role)?.render.silhouette === 'actor';
     const typeName = str(roleDescriptor(role)?.render.text_label, role.slice(role.indexOf('.') + 1));
@@ -180,6 +218,13 @@ function decorateNode(entry, all, profile, preserveBounds = false) {
     if (!preserveBounds && pathValue(effective, 'size.height') === undefined && (decorated || typed && !actorType))
         bounds = { ...bounds, height: Math.max(bounds.height, headingHeight + (decorated ? (rows.length * 23 + new Set(rows.map(row => row.group)).size * 18 + 8) * Math.max(1, textScale) : 0)) };
     let primitives = nodeGlyph(role, record, bounds, { profile, title: decorated || typed && !actorType ? '' : title, textScale, ...glyphStyle(entry, profile) });
+    if (role === 'ui.image')
+        for (const member of memberRecords(entry, all)) {
+            const area = object(object(metadata(member.record, 'x_ui')).bounds);
+            if (str(member.record.role) !== 'ui.region' || area.width === undefined)
+                continue;
+            primitives.push(...nodeGlyph('ui.region', member.record, { x: bounds.x + num(area.x) * bounds.width, y: bounds.y + num(area.y) * bounds.height, width: num(area.width) * bounds.width, height: num(area.height) * bounds.height }, { profile, title: titleOf(member.record) }));
+        }
     if (typed)
         for (const [i, value] of typeLines.entries())
             primitives.push(label(value, bounds.x + bounds.width / 2, actorType ? bounds.y - 8 - (typeLines.length - 1 - i) * 13 * textScale : bounds.y + 16 * textScale + i * 13 * textScale, 11, stroke, { 'text-anchor': 'middle' }));
@@ -189,12 +234,18 @@ function decorateNode(entry, all, profile, preserveBounds = false) {
         for (const [i, value] of lines.entries())
             primitives.push(label(value, titleX, firstY + i * 18 * textScale, 15, '#1e293b', { 'text-anchor': 'middle', 'font-weight': 600, ...(profile.startsWith('uml.object') ? { 'text-decoration': 'underline' } : {}) }));
     }
+    const rowY = new Map();
     if (decorated) {
         let y = bounds.y + headingHeight, group = '';
         for (const row of rows) {
             if (group !== row.group) {
+                if (levels)
+                    y += 6;
+                // The previous row's text sits on its baseline at y; leave room for its descenders before the next separator.
+                if (group)
+                    y += 7 * Math.max(1, textScale);
                 primitives.push(line([bounds.x, y], [bounds.x + bounds.width, y], stroke, .8));
-                if (profile.startsWith('sysml.') || profile.startsWith('soaml.') || profile.startsWith('uml.') || profile === 'orm.basic@1') {
+                if (profile.startsWith('sysml.') || profile.startsWith('soaml.') || profile.startsWith('uml.') || profile === 'orm.basic@1' || levels) {
                     y += 14 * Math.max(1, textScale);
                     primitives.push(label(row.group.toUpperCase(), bounds.x + 8, y, 10, '#64748b'));
                 }
@@ -207,7 +258,16 @@ function decorateNode(entry, all, profile, preserveBounds = false) {
             }
             else
                 primitives.push(label(row.label, bounds.x + 10, y, 13, '#1e293b', row.style));
+            if (row.source)
+                rowY.set(refKey(row.source.ref), y - 4);
         }
+        // The level tree: each part connector runs in its own lane at the right edge, fine to coarse.
+        if (levels?.ok)
+            levels.links.forEach(([a, b], k) => {
+                const ya = rowY.get(a), yb = rowY.get(b), right = bounds.x + bounds.width - 6, x = right - 8 - k * 8;
+                if (ya !== undefined && yb !== undefined)
+                    primitives.push(path(`M${right},${ya}H${x}V${yb}H${right}`, 'none', stroke, 1), polygon([[right, yb], [right - 5, yb - 3], [right - 5, yb + 3]], stroke, stroke, 1));
+            });
     }
     const template = metadata(record, 'x_template');
     if (template) {
@@ -247,7 +307,7 @@ function decorateNode(entry, all, profile, preserveBounds = false) {
         const x = side === 'north' || side === 'control' || side === 'south' || side === 'mechanism' ? bounds.x + bounds.width * fraction : side === 'east' || side === 'output' ? bounds.x + bounds.width : bounds.x;
         const y = side === 'north' || side === 'control' ? bounds.y : side === 'south' || side === 'mechanism' ? bounds.y + bounds.height : bounds.y + bounds.height * fraction;
         const pb = { x: x - 6, y: y - 6, width: 12, height: 12 };
-        primitives.push(box(pb, p.type === 'full' ? '#cbd5e1' : '#fff', stroke), label(`${p.type ? '«' + str(p.type) + '» ' : ''}${p.conjugated ? '~' : ''}${titleOf(port.record)}${p.multiplicity ? ' [' + str(p.multiplicity) + ']' : ''}${fbd.type ? ': ' + str(fbd.type) : ''}`, x + 10, y - 6, 10, stroke));
+        primitives.push(box(pb, p.type === 'full' ? '#cbd5e1' : '#fff', stroke), label(`${p.type ? '«' + str(p.type) + '» ' : ''}${p.conjugated ? '~' : ''}${titleOf(port.record)}${p.multiplicity ? ' [' + str(p.multiplicity) + ']' : ''}${fbd.type ? ': ' + str(fbd.type) : ''}`, ...portLabelAt(side, x, y), 10, stroke, portLabelAnchor(side)));
         if (fbd.negated)
             primitives.push(oval({ x: x - 4, y: y - 4, width: 8, height: 8 }, '#fff', stroke));
         const service = object(metadata(port.record, 'x_service'));
@@ -503,6 +563,873 @@ function timing(entries, all, profile, frame, diagnostics, unavailable, viewProp
     }
     return result;
 }
+/**
+ * quadrant.chart@1 (item 1.12a): a square plot split by two axes into four named quadrants;
+ * items are dots at x_quadrant.x / x_quadrant.y (0-1, y upward). Items without both scores are
+ * listed under the plot; notes stand to the right. assoc connectors are ordinary arrows.
+ */
+function quadrant(entries, all, frame, viewProperties, view) {
+    const options = object(pathValue(viewProperties, 'projection.options'));
+    const nodes = entries.filter(e => e.definition.record.category !== 'relation'), edges = entries.filter(e => e.definition.record.category === 'relation');
+    const size = 520, left = frame.x + 90, top = frame.y + 80, mid = size / 2, ink = '#334155', rule = '#94a3b8';
+    const score = (e, axis) => { const v = object(metadata(e.definition.record, 'x_quadrant'))[axis]; return typeof v === 'number' && v >= 0 && v <= 1 ? v : undefined; };
+    const placed = [], unplaced = [], notes = [];
+    for (const node of nodes) {
+        if (node.definition.record.role === 'note') {
+            notes.push(node);
+            continue;
+        }
+        const x = score(node, 'x'), y = score(node, 'y');
+        if (x === undefined || y === undefined) {
+            unplaced.push(node);
+            continue;
+        }
+        const cx = left + x * size, cy = top + (1 - y) * size, title = titleOf(node.definition.record), width = graphLabelBounds(title, 0, 0, 13).width;
+        const bounds = { x: cx - 7, y: cy - 9, width: width + 22, height: 18 };
+        placed.push(changed(node, bounds, [oval({ x: cx - 6, y: cy - 6, width: 12, height: 12 }, '#2563eb', '#1e3a8a', 1.2), label(title, cx + 11, cy + 4, 13, ink)], title));
+    }
+    unplaced.forEach((node, i) => {
+        const title = titleOf(node.definition.record), y = top + size + 64 + i * 22;
+        placed.push(changed(node, { x: left, y: y - 14, width: graphLabelBounds(title, 0, 0, 13).width + 22, height: 18 }, [oval({ x: left, y: y - 10, width: 10, height: 10 }, 'none', rule, 1.2), label(title + ' (no position)', left + 16, y, 13, ink)], title));
+    });
+    let noteY = top;
+    for (const note of notes) {
+        const b = { x: left + size + 60, y: noteY, width: 220, height: note.item.bounds.height || 80 };
+        placed.push(changed(note, b, note.item.primitives.length ? note.item.primitives.map(p => p) : [box(b, '#fff7d6', '#d4b84a', 1)], titleOf(note.definition.record)));
+        noteY += b.height + 20;
+    }
+    const text = (k) => str(options[k]);
+    const plot = [
+        box({ x: left, y: top, width: size, height: size }, '#f8fafc', rule, 1),
+        line([left, top + mid], [left + size, top + mid], rule, 1.5), line([left + mid, top], [left + mid, top + size], rule, 1.5),
+        ...[['q2', left + 12, top + 24, 'start'], ['q1', left + size - 12, top + 24, 'end'], ['q3', left + 12, top + size - 14, 'start'], ['q4', left + size - 12, top + size - 14, 'end']]
+            .filter(([k]) => text(k)).map(([k, x, y, anchor]) => label(text(k), x, y, 15, '#475569', { 'text-anchor': anchor, 'font-weight': 600 })),
+        ...(text('x_low') ? [label(text('x_low'), left, top + size + 22, 12, ink, { 'text-anchor': 'start' })] : []),
+        ...(text('x_high') ? [label(text('x_high'), left + size, top + size + 22, 12, ink, { 'text-anchor': 'end' })] : []),
+        ...(text('y_low') ? [label(text('y_low'), left - 10, top + size, 12, ink, { 'text-anchor': 'end' })] : []),
+        ...(text('y_high') ? [label(text('y_high'), left - 10, top + 12, 12, ink, { 'text-anchor': 'end' })] : []),
+    ];
+    const owner = placed[0] ?? nodes[0];
+    const background = owner ? [mark(owner, view, 'quadrant-plot', { x: left - 90, y: top - 10, width: size + 100, height: size + 40 }, plot, 'Quadrant plot: axes and quadrant names')] : [];
+    // Connectors run from dot to dot; the profile's default routing is straight.
+    const anchors = placed.map(p => { const d = p.item.primitives.find(q => q.kind === 'ellipse'); return d?.bounds ? { ...p, item: { ...p.item, bounds: d.bounds, hitTargets: p.item.hitTargets.map(h => ({ ...h, bounds: d.bounds })) } } : p; });
+    // placeGraphLabel keeps captions below obstacles[0], so the band above the plot comes first.
+    const obstacles = [{ x: left, y: frame.y, width: size, height: top - frame.y - 10 }, ...placed.map(p => p.item.bounds)], reserved = [], routes = [];
+    const routed = edges.map(edge => decorateEdge(withArrowhead(edge), anchors, all, 'quadrant.chart@1', frame, obstacles, reserved, routes, 'gap', viewProperties));
+    return [...background, ...routed, ...placed];
+}
+/**
+ * cynefin.domains@1 (item 1.12b): the Cynefin framework in its standard arrangement: complex top left,
+ * complicated top right, chaotic bottom left, clear bottom right, confusion in the centre, with the
+ * cliff between clear and chaotic. Items are chips placed in the domain named by x_cynefin.domain,
+ * stacked from the domain's outer edge in source order. Items without a domain are listed under the
+ * canvas; notes stand to the right. assoc connectors run straight between chips by default.
+ */
+function cynefin(entries, all, frame, viewProperties, view) {
+    const nodes = entries.filter(e => e.definition.record.category !== 'relation'), edges = entries.filter(e => e.definition.record.category === 'relation');
+    const width = 800, height = 600, left = frame.x + 20, top = frame.y + 40, midX = left + width / 2, midY = top + height / 2, rx = 120, ry = 80;
+    const ink = '#334155', rule = '#94a3b8';
+    const domains = {
+        complex: { name: 'Complex', pattern: 'probe – sense – respond', fill: '#eef6ff', x: left, y: top, right: false, bottom: false },
+        complicated: { name: 'Complicated', pattern: 'sense – analyse – respond', fill: '#f0fdf4', x: midX, y: top, right: true, bottom: false },
+        chaotic: { name: 'Chaotic', pattern: 'act – sense – respond', fill: '#fef2f2', x: left, y: midY, right: false, bottom: true },
+        clear: { name: 'Clear', pattern: 'sense – categorise – respond', fill: '#fefce8', x: midX, y: midY, right: true, bottom: true },
+        confusion: { name: 'Confusion', pattern: '', fill: '#f8fafc', x: midX - rx, y: midY - ry, right: false, bottom: false },
+    };
+    const domainOf = (e) => { const d = object(metadata(e.definition.record, 'x_cynefin')).domain; return typeof d === 'string' && d in domains ? d : undefined; };
+    const placed = [], unplaced = [], notes = [];
+    const count = { complex: 0, complicated: 0, chaotic: 0, clear: 0, confusion: 0 };
+    const chip = (node, x, y, suffix = '') => {
+        const title = titleOf(node.definition.record), text = title + suffix, w = graphLabelBounds(text, 0, 0, 12).width + 18, b = { x, y, width: w, height: 22 };
+        return changed(node, b, [box(b, '#ffffff', suffix ? rule : ink, 1), label(text, x + 9, y + 15, 12, ink)], title);
+    };
+    for (const node of nodes) {
+        if (node.definition.record.role === 'note') {
+            notes.push(node);
+            continue;
+        }
+        const d = domainOf(node);
+        if (!d) {
+            unplaced.push(node);
+            continue;
+        }
+        const spec = domains[d], i = count[d]++, title = titleOf(node.definition.record), w = graphLabelBounds(title, 0, 0, 12).width + 18;
+        if (d === 'confusion') {
+            placed.push(chip(node, midX - w / 2, midY + 4 + i * 28));
+            continue;
+        }
+        // Stack from the outer edge, below the name on top domains and above it on bottom domains, away from the centre.
+        const column = Math.floor(i / 6), row = i % 6, step = 28;
+        const x = spec.right ? spec.x + width / 2 - 20 - w - column * 170 : spec.x + 20 + column * 170;
+        const y = spec.bottom ? spec.y + height / 2 - 70 - row * step : spec.y + 60 + row * step;
+        placed.push(chip(node, x, y));
+    }
+    unplaced.forEach((node, i) => placed.push(chip(node, left, top + height + 34 + i * 28, ' (no domain)')));
+    let noteY = top;
+    for (const note of notes) {
+        const b = { x: left + width + 40, y: noteY, width: 220, height: note.item.bounds.height || 80 };
+        placed.push(changed(note, b, note.item.primitives.length ? note.item.primitives.map(p => p) : [box(b, '#fff7d6', '#d4b84a', 1)], titleOf(note.definition.record)));
+        noteY += b.height + 20;
+    }
+    const caption = (d) => {
+        const s = domains[d];
+        if (d === 'confusion')
+            return [label(s.name, midX, midY - 14, 15, '#475569', { 'text-anchor': 'middle', 'font-weight': 600 })];
+        const x = s.right ? s.x + width / 2 - 16 : s.x + 16, anchor = s.right ? 'end' : 'start', y = s.bottom ? s.y + height / 2 - 30 : s.y + 26;
+        return [label(s.name, x, y, 16, '#475569', { 'text-anchor': anchor, 'font-weight': 600 }), label(s.pattern, x, y + 18, 11, '#64748b', { 'text-anchor': anchor, 'font-style': 'italic' })];
+    };
+    const half = { width: width / 2, height: height / 2 };
+    const canvas = [
+        ...['complex', 'complicated', 'chaotic', 'clear'].map(d => box({ x: domains[d].x, y: domains[d].y, ...half }, domains[d].fill, rule, 1)),
+        oval({ x: midX - rx, y: midY - ry, width: rx * 2, height: ry * 2 }, domains.confusion.fill, rule, 1.2),
+        // The cliff: the clear/chaotic boundary, drawn heavier with a fold at the bottom edge.
+        line([midX, midY + ry], [midX, top + height - 24], '#1f2937', 4), line([midX, top + height - 24], [midX - 14, top + height], '#1f2937', 4), line([midX, top + height - 24], [midX + 14, top + height], '#1f2937', 4),
+        ...['complex', 'complicated', 'chaotic', 'clear', 'confusion'].flatMap(caption),
+    ];
+    const owner = placed[0] ?? nodes[0];
+    const background = owner ? [mark(owner, view, 'cynefin-canvas', { x: left, y: top, width, height }, canvas, 'Cynefin canvas: domains, response patterns and the cliff')] : [];
+    // placeGraphLabel keeps captions below obstacles[0], so the band above the canvas comes first; the band to its left keeps captions on the page.
+    const obstacles = [{ x: left, y: frame.y, width, height: top - frame.y }, { x: left - 400, y: frame.y, width: 400, height: height + 200 }, ...placed.map(p => p.item.bounds)], reserved = [], routes = [];
+    const routed = edges.map(edge => decorateEdge(withArrowhead(edge), placed, all, 'cynefin.domains@1', frame, obstacles, reserved, routes, 'gap', viewProperties));
+    return [...background, ...routed, ...placed];
+}
+/**
+ * Profiles whose own drawing makes assoc connectors directional (items 1.12a, b, d): the target end gets an
+ * open arrowhead unless the author set stroke.target_mark on the connector's appearance. assoc stays the role,
+ * so the connector is valid wherever ddn@1 allows assoc.
+ */
+function withArrowhead(edge) {
+    const record = object(edge.appearance?.record);
+    if (pathValue(record, 'stroke.target_mark') !== undefined)
+        return edge;
+    return { ...edge, appearance: { ...(edge.appearance ?? {}), record: { ...record, stroke: { ...object(record.stroke), target_mark: 'open' } } } };
+}
+/**
+ * packet.layout@1 (item 1.12c): each record is a packet. Its data table gives the fields: a field
+ * column (name), an integer bits column (width), optional start (bit position) and variable (boolean).
+ * Fields are drawn as boxes on rows of row_bits bits under a bit ruler; bit_origin sets the side of
+ * bit 0. Each box targets the field element derived from its row (or the packet), so it can be selected.
+ */
+function packetFields(record) {
+    const data = object(record.data), columns = array(data.columns).map(c => str(object(c).id)), at = (name) => columns.indexOf(name);
+    const nameAt = at('field') >= 0 ? at('field') : 0, bitsAt = at('bits'), startAt = at('start'), variableAt = at('variable');
+    const result = [];
+    let next = 0;
+    array(data.rows).forEach((row, i) => {
+        const cells = array(row), bits = bitsAt >= 0 ? cells[bitsAt] : undefined, start = startAt >= 0 ? cells[startAt] : undefined;
+        const width = typeof bits === 'number' && Number.isInteger(bits) && bits > 0 ? bits : 0, from = typeof start === 'number' && Number.isInteger(start) && start >= 0 ? start : next;
+        result.push({ name: String(cells[nameAt] ?? ''), start: from, bits: width, variable: variableAt >= 0 && cells[variableAt] === true, row: i });
+        next = Math.max(next, from + width);
+    });
+    return result;
+}
+function packet(entries, all, frame, viewProperties) {
+    const options = object(pathValue(viewProperties, 'projection.options'));
+    const rowBits = typeof options.row_bits === 'number' && options.row_bits >= 1 ? Math.floor(options.row_bits) : 32, fromRight = options.bit_origin === 'right';
+    const cell = Math.max(6, Math.min(24, 768 / rowBits)), rowHeight = 34, left = frame.x + 20, ink = '#1e293b', rule = '#94a3b8';
+    const nodes = entries.filter(e => e.definition.record.category !== 'relation');
+    const records = nodes.filter(e => e.definition.record.role === 'record'), notes = nodes.filter(e => e.definition.record.role === 'note');
+    const byRef = new Map(nodes.map(e => [refKey(e.definition.ref), e])), used = new Set();
+    const output = [];
+    const column = (bit, bits) => fromRight ? rowBits - bit - bits : bit;
+    let y = frame.y + 50;
+    for (const rec of records) {
+        const fields = packetFields(rec.definition.record), members = memberRecords(rec, all);
+        const end = Math.max(rowBits, ...fields.map(f => f.start + Math.max(f.bits, 1))), rows = Math.ceil(end / rowBits), title = titleOf(rec.definition.record);
+        const top = y + 46, frameBounds = { x: left, y, width: rowBits * cell, height: 46 + rows * rowHeight };
+        // Title and ruler: every bit numbered when there is room, otherwise every fourth.
+        const step = cell >= 16 ? 1 : cell >= 8 ? 4 : 8, ruler = [label(title, left, y + 14, 15, ink, { 'font-weight': 600 })];
+        for (let bit = 0; bit < rowBits; bit++) {
+            const x = left + column(bit, 1) * cell;
+            ruler.push(line([x, top - 6], [x, top], rule, .7));
+            if (bit % step === 0)
+                ruler.push(label(String(bit), x + cell / 2, top - 10, cell >= 16 ? 10 : 9, '#64748b', { 'text-anchor': 'middle' }));
+        }
+        // Uncovered bits before the end of the last field are drawn as hatched gap boxes.
+        const covered = new Array(end).fill(false);
+        for (const f of fields)
+            for (let b = f.start; b < f.start + f.bits && b < end; b++)
+                covered[b] = true;
+        for (let b = 0; b < end; b++)
+            if (!covered[b] && b < Math.max(...fields.map(f => f.start + f.bits), 0)) {
+                const r = Math.floor(b / rowBits), x = left + column(b % rowBits, 1) * cell;
+                ruler.push(box({ x, y: top + r * rowHeight, width: cell, height: rowHeight }, '#e2e8f0', rule, 1, '3 2'));
+            }
+        output.push(changed(rec, frameBounds, ruler, title));
+        fields.forEach(f => {
+            const member = members[f.row], entry = member ? byRef.get(refKey(member.ref)) : undefined;
+            const parts = [], spans = [];
+            for (let b = f.start, first = true; b < f.start + Math.max(f.bits, 1); first = false) {
+                const r = Math.floor(b / rowBits), within = b % rowBits, count = Math.min(rowBits - within, f.start + Math.max(f.bits, 1) - b);
+                const bounds = { x: left + column(within, count) * cell, y: top + r * rowHeight, width: count * cell, height: rowHeight };
+                spans.push(bounds);
+                parts.push(box(bounds, f.bits ? '#ffffff' : '#fee2e2', ink, 1, f.variable ? '5 3' : undefined));
+                const text = (first ? f.name : f.name + ' (cont.)') + (f.variable && first ? ' …' : ''), room = bounds.width - 6;
+                let size = 12;
+                while (size > 8 && graphLabelBounds(text, 0, 0, size).width > room)
+                    size--;
+                let shown = text;
+                while (shown.length > 1 && graphLabelBounds(shown, 0, 0, size).width > room)
+                    shown = shown.slice(0, -2) + '…';
+                parts.push(label(shown, bounds.x + bounds.width / 2, bounds.y + rowHeight / 2 + size / 3, size, ink, { 'text-anchor': 'middle' }));
+                b += count;
+            }
+            const span = spans.reduce((a, s) => ({ x: Math.min(a.x, s.x), y: Math.min(a.y, s.y), width: Math.max(a.x + a.width, s.x + s.width) - Math.min(a.x, s.x), height: Math.max(a.y + a.height, s.y + s.height) - Math.min(a.y, s.y) }));
+            if (entry) {
+                used.add(refKey(entry.definition.ref));
+                output.push(changed(entry, span, parts, f.name));
+            }
+            else
+                output.push(mark(rec, member ?? rec.definition, `packet-field-${f.row}`, span, parts, f.name));
+        });
+        y += frameBounds.height + 40;
+    }
+    let noteY = frame.y + 50;
+    for (const note of notes) {
+        const b = { x: left + rowBits * cell + 40, y: noteY, width: 220, height: note.item.bounds.height || 80 };
+        output.push(changed(note, b, note.item.primitives.length ? note.item.primitives.map(p => p) : [box(b, '#fff7d6', '#d4b84a', 1)], titleOf(note.definition.record)));
+        noteY += b.height + 20;
+    }
+    // Anything else (a field shown without its record) is drawn as before.
+    const drawn = new Set([...records, ...notes].map(e => refKey(e.definition.ref)));
+    return [...output, ...nodes.filter(e => !drawn.has(refKey(e.definition.ref)) && !used.has(refKey(e.definition.ref)))];
+}
+/**
+ * block.grid@1 (item 1.12d): blocks fill a grid of layout.columns columns in source order and wrap
+ * to new rows; x_grid.span widens a block; a group block (container) draws its members inside a
+ * titled frame on its own grid (x_grid.columns, default its member count up to 3). Each row is as
+ * tall as its tallest block, so nested groups are laid out while their row is placed.
+ */
+function blockGrid(entries, all, frame, viewProperties) {
+    const nodes = entries.filter(e => e.definition.record.category !== 'relation'), edges = entries.filter(e => e.definition.record.category === 'relation');
+    const byRef = new Map(nodes.map(e => [refKey(e.definition.ref), e])), parentOf = new Map();
+    const childrenOf = (group) => memberRecords(group, all).map(m => byRef.get(refKey(m.ref))).filter((e) => !!e && e.definition.record.role !== 'note');
+    for (const group of nodes.filter(n => n.definition.record.role === 'container'))
+        for (const child of childrenOf(group))
+            if (!parentOf.has(refKey(child.definition.ref)))
+                parentOf.set(refKey(child.definition.ref), refKey(group.definition.ref));
+    const columns = Math.max(1, Math.floor(num(pathValue(viewProperties, 'layout.columns'), 3))), cell = 180, gap = 32, pad = 20, head = 30, blockHeight = 56;
+    const placed = [], depth = new Map();
+    const setting = (e, key) => { const v = object(metadata(e.definition.record, 'x_grid'))[key]; return typeof v === 'number' && Number.isInteger(v) && v >= 1 ? v : undefined; };
+    const layout = (items, x, y, width, count, level) => {
+        const colWidth = (width - (count - 1) * gap) / count;
+        let col = 0, rowY = y, rowHeight = 0;
+        for (const item of items) {
+            const span = Math.min(setting(item, 'span') ?? 1, count);
+            if (col + span > count) {
+                rowY += rowHeight + gap;
+                col = 0;
+                rowHeight = 0;
+            }
+            const bx = x + col * (colWidth + gap), w = span * colWidth + (span - 1) * gap, title = titleOf(item.definition.record);
+            depth.set(refKey(item.definition.ref), level);
+            let h = blockHeight;
+            if (item.definition.record.role === 'container') {
+                const kids = childrenOf(item).filter(k => parentOf.get(refKey(k.definition.ref)) === refKey(item.definition.ref));
+                const inner = Math.max(1, setting(item, 'columns') ?? Math.min(3, kids.length || 1));
+                const innerHeight = kids.length ? layout(kids, bx + pad, rowY + head, w - 2 * pad, inner, level + 1) : 0;
+                h = head + innerHeight + pad;
+                const b = { x: bx, y: rowY, width: w, height: h };
+                placed.push(changed(item, b, [box(b, level % 2 ? '#ffffff' : '#f1f5f9', '#64748b', 1.2), label(title, bx + 10, rowY + 20, 13, '#1e293b', { 'font-weight': 600 })], title));
+            }
+            else {
+                const b = { x: bx, y: rowY, width: w, height: h };
+                placed.push(changed(item, b, [box(b, '#ffffff', '#334155', 1.4), label(title, bx + w / 2, rowY + h / 2 + 5, 13, '#1e293b', { 'text-anchor': 'middle' })], title));
+            }
+            rowHeight = Math.max(rowHeight, h);
+            col += span;
+        }
+        return items.length ? rowY + rowHeight - y : 0;
+    };
+    const left = frame.x + 20, top = frame.y + 50, width = columns * cell + (columns - 1) * gap;
+    const roots = nodes.filter(n => n.definition.record.role !== 'note' && !parentOf.has(refKey(n.definition.ref)));
+    layout(roots, left, top, width, columns, 0);
+    let noteY = top;
+    for (const note of nodes.filter(n => n.definition.record.role === 'note')) {
+        const b = { x: left + width + 40, y: noteY, width: 220, height: note.item.bounds.height || 80 };
+        placed.push(changed(note, b, note.item.primitives.length ? note.item.primitives.map(p => p) : [box(b, '#fff7d6', '#d4b84a', 1)], titleOf(note.definition.record)));
+        noteY += b.height + 20;
+    }
+    // Groups are drawn before their members; an arrow is not blocked by the groups that contain its ends.
+    placed.sort((a, b) => (depth.get(refKey(a.definition.ref)) ?? 0) - (depth.get(refKey(b.definition.ref)) ?? 0));
+    const byKey = new Map(placed.map(p => [refKey(p.definition.ref), p])), blocks = placed.filter(p => p.definition.record.role !== 'note');
+    const between = (a, b) => {
+        const y = (Math.max(a.y, b.y) + Math.min(a.y + a.height, b.y + b.height)) / 2, x0 = Math.min(a.x + a.width, b.x + b.width), x1 = Math.max(a.x, b.x);
+        return blocks.some(p => { const r = p.item.bounds; return p.definition.record.role !== 'container' && r.x < x1 && r.x + r.width > x0 && r.y < y && r.y + r.height > y; });
+    };
+    const plans = edges.map(edge => {
+        const ends = array(edge.definition.record.endpoints).map(e => { const d = object(object(e).definition); return refKey({ file: str(d.file, edge.definition.file), id: str(d.id) }); });
+        const from = byKey.get(ends[0] ?? ''), to = byKey.get(ends[1] ?? '');
+        if (!from || !to || from === to)
+            return { edge, ends };
+        const a = from.item.bounds, b = to.item.bounds, sameRow = a.y < b.y + b.height && b.y < a.y + a.height;
+        const kind = sameRow ? (between(a, b) ? 'under' : 'across') : b.y >= a.y ? 'down' : 'up';
+        const sides = kind === 'across' ? (b.x >= a.x ? ['east', 'west'] : ['west', 'east']) : kind === 'under' ? ['south', 'south'] : kind === 'down' ? ['south', 'north'] : ['north', 'south'];
+        const lane = kind === 'across' ? undefined : kind === 'under' ? Math.max(a.y + a.height, b.y + b.height) : kind === 'down' ? a.y + a.height : b.y + b.height;
+        return { edge, ends, from, to, sides, lane };
+    });
+    const point = (b, side, t) => side === 'north' ? [b.x + b.width * t, b.y] : side === 'south' ? [b.x + b.width * t, b.y + b.height] : side === 'east' ? [b.x + b.width, b.y + b.height * t] : [b.x, b.y + b.height * t];
+    const header = { x: left, y: frame.y, width, height: top - frame.y - 10 }, reserved = [], routes = [];
+    // Drawing fix item 4a: the order of the slots along each side, and of the lanes in each gap, is chosen to give the
+    // fewest crossings (declaration order wins ties). Slot entries are plan index * 2 + end.
+    const sideGroups = new Map(), laneGroups = new Map();
+    plans.forEach((p, i) => {
+        if (!p.sides)
+            return;
+        for (const e of [0, 1]) {
+            const id = p.ends[e] + p.sides[e];
+            sideGroups.set(id, [...sideGroups.get(id) ?? [], i * 2 + e]);
+        }
+        if (p.lane !== undefined) {
+            const key = Math.round(p.lane);
+            laneGroups.set(key, [...laneGroups.get(key) ?? [], i]);
+        }
+    });
+    const slotOf = new Map(), laneOf = new Map();
+    const assign = () => { for (const [id, order] of sideGroups)
+        order.forEach((slot, k) => slotOf.set(slot, [id, k])); for (const [, order] of laneGroups)
+        order.forEach((plan, k) => laneOf.set(plan, k)); };
+    const geometry = (i) => {
+        const p = plans[i];
+        if (!p.from || !p.to || !p.sides)
+            return undefined;
+        const end = (e, box) => { const [id, k] = slotOf.get(i * 2 + e); return point(box, p.sides[e], (k + 1) / (sideGroups.get(id).length + 1)); };
+        const source = end(0, p.from.item.bounds), target = end(1, p.to.item.bounds);
+        let via = [];
+        if (p.lane !== undefined) {
+            const y = p.lane + 8 + 7 * (laneOf.get(i) ?? 0);
+            via = [[source[0], y], [target[0], y]];
+        }
+        else if (source[1] !== target[1]) {
+            const x = (source[0] + target[0]) / 2;
+            via = [[x, source[1]], [x, target[1]]];
+        }
+        return { source, target, via };
+    };
+    const crossings = () => {
+        const lines = plans.map((_, i) => geometry(i)).filter(Boolean).map(g => [g.source, ...g.via, g.target]);
+        let count = 0;
+        for (let a = 0; a < lines.length; a++)
+            for (let b = a + 1; b < lines.length; b++)
+                for (let i = 1; i < lines[a].length; i++)
+                    for (let k = 1; k < lines[b].length; k++)
+                        if (segmentsCross(lines[a][i - 1], lines[a][i], lines[b][k - 1], lines[b][k]))
+                            count++;
+        return count;
+    };
+    assign();
+    const groups = [...sideGroups.values(), ...laneGroups.values()].filter(order => order.length > 1);
+    let best = groups.length ? crossings() : 0;
+    for (let pass = 0; pass < 2 && best > 0; pass++)
+        for (const order of groups) {
+            const original = [...order];
+            for (const candidate of order.length <= 4 ? permutations(original) : neighbourSwaps(original)) {
+                order.splice(0, order.length, ...candidate);
+                assign();
+                const count = crossings();
+                if (count < best) {
+                    best = count;
+                    original.splice(0, original.length, ...candidate);
+                }
+            }
+            order.splice(0, order.length, ...original);
+            assign();
+        }
+    const routed = plans.map(({ edge, from, to, sides }, i) => {
+        if (!from || !to || !sides)
+            return decorateEdge(withArrowhead(edge), blocks, all, 'block.grid@1', frame, [header, ...blocks.map(p => p.item.bounds)], reserved, routes, 'gap', viewProperties);
+        const { source, target, via } = geometry(i);
+        const arrow = withArrowhead(edge), record = object(arrow.appearance?.record), routedEdge = { ...arrow, appearance: { ...(arrow.appearance ?? {}), record: { ...record, route: { ...object(record.route), via: via.map(([x, y]) => ({ x: x - frame.x, y: y - frame.y })) } } } };
+        return decorateEdge(routedEdge, blocks, all, 'block.grid@1', frame, [header, ...blocks.map(p => p.item.bounds)], reserved, routes, 'gap', viewProperties, { source, target });
+    });
+    return [...placed, ...routed];
+}
+/**
+ * git.history@1 (item 1.12e): one lane per branch (first appearance, main first), commits in source
+ * order left to right, each joined to the previous commit on its branch. Columns are as wide as their
+ * commit's title so titles never overlap. assoc connectors are branch-off and merge arrows routed with
+ * route.via: into the first commit of a branch down then along its lane (empty before that commit);
+ * otherwise along the source lane then across.
+ */
+function gitHistory(entries, all, frame, viewProperties) {
+    const nodes = entries.filter(e => e.definition.record.category !== 'relation'), edges = entries.filter(e => e.definition.record.category === 'relation');
+    const main = str(object(pathValue(viewProperties, 'projection.options')).main_branch, 'main');
+    const commits = nodes.filter(n => n.definition.record.role !== 'note'), notes = nodes.filter(n => n.definition.record.role === 'note');
+    const branchOf = (e) => { const b = object(metadata(e.definition.record, 'x_git')).branch; return typeof b === 'string' && b ? b : main; };
+    const lanes = [main, ...new Set(commits.map(branchOf).filter(b => b !== main))];
+    const colours = ['#2563eb', '#16a34a', '#d97706', '#9333ea', '#dc2626', '#0891b2'], colourOf = (b) => colours[lanes.indexOf(b) % colours.length];
+    const labelWidth = Math.max(60, ...lanes.map(b => graphLabelBounds(b, 0, 0, 12).width)) + 16, left = frame.x + 20 + labelWidth, top = frame.y + 70, laneGap = 64, r = 7;
+    const laneY = (b) => top + lanes.indexOf(b) * laneGap;
+    const placed = [], centre = new Map(), firstOf = new Map(), lastOn = new Map(), joins = [];
+    for (const c of commits)
+        if (!firstOf.has(branchOf(c)))
+            firstOf.set(branchOf(c), refKey(c.definition.ref));
+    // A commit whose arrow leaves or arrives below its dot has its title to the right of that line, not under the dot.
+    const laneOf = new Map(commits.map(c => [refKey(c.definition.ref), lanes.indexOf(branchOf(c))])), sideTitle = new Set();
+    for (const edge of edges) {
+        const [s, t] = array(edge.definition.record.endpoints).map(e => { const d = object(object(e).definition); return refKey({ file: str(d.file, edge.definition.file), id: str(d.id) }); });
+        const ls = laneOf.get(s ?? ''), lt = laneOf.get(t ?? '');
+        if (ls === undefined || lt === undefined || ls === lt)
+            continue;
+        if ([...firstOf.values()].includes(t)) {
+            if (lt > ls)
+                sideTitle.add(s);
+        }
+        else if (ls > lt)
+            sideTitle.add(t);
+    }
+    let x = left + 30;
+    for (const c of commits) {
+        const title = titleOf(c.definition.record), width = graphLabelBounds(title, 0, 0, 11).width, branch = branchOf(c), y = laneY(branch), k = refKey(c.definition.ref), side = sideTitle.has(k);
+        x += side ? 24 : Math.max(24, width / 2);
+        const tag = str(object(metadata(c.definition.record, 'x_git')).tag), tagWidth = tag ? graphLabelBounds(tag, 0, 0, 10).width + 8 : 0;
+        const prims = [oval({ x: x - r, y: y - r, width: 2 * r, height: 2 * r }, '#ffffff', colourOf(branch), 2.5), side ? label(title, x + 10, y + r + 15, 11, '#1e293b', { 'text-anchor': 'start' }) : label(title, x, y + r + 15, 11, '#1e293b', { 'text-anchor': 'middle' })];
+        if (tag)
+            prims.push(box({ x: x - tagWidth / 2, y: y - r - 24, width: tagWidth, height: 16 }, '#fef3c7', '#b45309', 1), label(tag, x, y - r - 12, 10, '#78350f', { 'text-anchor': 'middle' }));
+        const bounds = side ? { x: x - r, y: y - r - (tag ? 24 : 0), width: width + r + 10, height: 2 * r + (tag ? 24 : 0) + 20 } : { x: x - Math.max(r, width / 2), y: y - r - (tag ? 24 : 0), width: Math.max(2 * r, width), height: 2 * r + (tag ? 24 : 0) + 20 };
+        placed.push(changed(c, bounds, prims, title));
+        centre.set(k, [x, y]);
+        const previous = lastOn.get(branch);
+        if (previous)
+            joins.push(line([previous[0] + r, y], [x - r, y], colourOf(branch), 2.5));
+        lastOn.set(branch, [x, y]);
+        x += (side ? width + 10 : Math.max(24, width / 2)) + 14;
+    }
+    const right = x + 10, owner = placed[0] ?? nodes[0];
+    const background = lanes.flatMap(b => [line([left, laneY(b)], [right, laneY(b)], '#e2e8f0', 1), label(b, left - 12, laneY(b) + 4, 12, colourOf(b), { 'text-anchor': 'end', 'font-weight': 600 })]);
+    const graph = owner ? [mark(owner, owner.definition, 'git-lanes', { x: frame.x + 20, y: top - 40, width: right - frame.x - 20, height: lanes.length * laneGap + 40 }, [...background, ...joins], 'Branch lanes and history lines')] : [];
+    let noteY = top - 30;
+    for (const note of notes) {
+        const b = { x: right + 30, y: noteY, width: 220, height: note.item.bounds.height || 80 };
+        placed.push(changed(note, b, note.item.primitives.length ? note.item.primitives.map(p => p) : [box(b, '#fff7d6', '#d4b84a', 1)], titleOf(note.definition.record)));
+        noteY += b.height + 20;
+    }
+    const dots = placed.map(p => { const c = centre.get(refKey(p.definition.ref)); return c ? { ...p, item: { ...p.item, bounds: { x: c[0] - r, y: c[1] - r, width: 2 * r, height: 2 * r }, hitTargets: p.item.hitTargets.map(h => ({ ...h, bounds: { x: c[0] - r, y: c[1] - r, width: 2 * r, height: 2 * r } })) } } : p; });
+    const header = { x: frame.x, y: frame.y, width: right - frame.x, height: top - 40 - frame.y }, reserved = [], routes = [];
+    const routed = edges.map(edge => {
+        const ends = array(edge.definition.record.endpoints).map(e => { const d = object(object(e).definition); return refKey({ file: str(d.file, edge.definition.file), id: str(d.id) }); });
+        const a = centre.get(ends[0] ?? ''), b = centre.get(ends[1] ?? '');
+        const arrow = withArrowhead(edge);
+        if (!a || !b || a[1] === b[1])
+            return decorateEdge(arrow, dots, all, 'git.history@1', frame, [header, ...placed.map(p => p.item.bounds)], reserved, routes, 'gap', viewProperties);
+        const branchOff = [...firstOf.values()].includes(ends[1]), down = Math.sign(b[1] - a[1]);
+        const corner = branchOff ? [a[0], b[1]] : [b[0], a[1]];
+        const source = branchOff ? [a[0], a[1] + down * r] : [a[0] + r, a[1]], target = branchOff ? [b[0] - r, b[1]] : [b[0], b[1] - down * r];
+        const record = object(arrow.appearance?.record), routedEdge = { ...arrow, appearance: { ...(arrow.appearance ?? {}), record: { ...record, route: { ...object(record.route), via: [{ x: corner[0] - frame.x, y: corner[1] - frame.y }] } } } };
+        return decorateEdge(routedEdge, dots, all, 'git.history@1', frame, [header, ...placed.map(p => p.item.bounds)], reserved, routes, 'gap', viewProperties, { source, target });
+    });
+    return [...graph, ...routed, ...placed];
+}
+/**
+ * agent.flow@1 (item 1.12f): steps (start, agent, human, decision, end) in columns by longest path along
+ * agent.flow and agent.handoff, each on its first predecessor's row when free; tools, models and memory
+ * directly below the agent that first calls them. Arrows are routed through the gaps (route.via): calls
+ * straight down; flows to the next column in a lane of the gap between; longer flows straight when their
+ * row is clear, otherwise over a channel above the steps; same-column or backward flows in a lane to the
+ * right of the source column. Each lane is used by one arrow.
+ */
+function agentFlow(entries, all, frame, viewProperties) {
+    const profile = 'agent.flow@1', role = (e) => str(e.definition.record.role);
+    const nodes = entries.filter(e => e.definition.record.category !== 'relation'), edges = entries.filter(e => e.definition.record.category === 'relation');
+    const isResource = (e) => ['agent.tool', 'agent.model', 'agent.memory'].includes(role(e));
+    const steps = nodes.filter(n => role(n) !== 'note' && !isResource(n)), resources = nodes.filter(isResource), notes = nodes.filter(n => role(n) === 'note');
+    const key = (e) => refKey(e.definition.ref), byKey = new Map(nodes.map(n => [key(n), n]));
+    const endsOf = (edge) => array(edge.definition.record.endpoints).map(e => { const d = object(object(e).definition); return refKey({ file: str(d.file, edge.definition.file), id: str(d.id) }); });
+    const flows = edges.filter(e => ['agent.flow', 'agent.handoff'].includes(role(e))), calls = edges.filter(e => role(e) === 'agent.call');
+    const size = (e) => {
+        const r = role(e), w = Math.max(120, graphLabelBounds(titleOf(e.definition.record), 0, 0, 13).width + 30);
+        return r === 'agent.start' || r === 'agent.end' ? { width: Math.max(130, w), height: 44 } : r === 'flow.decision' ? { width: 120, height: 76 } : r === 'agent.human' ? { width: Math.max(110, w), height: 86 } : { width: Math.max(150, w), height: 56 };
+    };
+    // Columns: longest path from the sources along flows (edges that would close a cycle are ignored).
+    const out = new Map(), indegree = new Map(steps.map(s => [key(s), 0]));
+    for (const f of flows) {
+        const [a, b] = endsOf(f);
+        if (a && b && indegree.has(a) && indegree.has(b) && a !== b) {
+            out.set(a, [...(out.get(a) ?? []), b]);
+            indegree.set(b, indegree.get(b) + 1);
+        }
+    }
+    const column = new Map(), order = [], queue = steps.map(key).filter(k => !indegree.get(k));
+    for (const k of queue)
+        column.set(k, 0);
+    while (queue.length) {
+        const k = queue.shift();
+        order.push(k);
+        for (const t of out.get(k) ?? []) {
+            column.set(t, Math.max(column.get(t) ?? 0, column.get(k) + 1));
+            indegree.set(t, indegree.get(t) - 1);
+            if (!indegree.get(t))
+                queue.push(t);
+        }
+    }
+    for (const s of steps.map(key))
+        if (!order.includes(s)) {
+            column.set(s, Math.max(0, ...[...column.values()].map(v => v + 1)));
+            order.push(s);
+        }
+    // Rows: a step takes its first placed predecessor's row when that cell is free.
+    const row = new Map(), taken = new Set(), firstPred = new Map();
+    for (const f of flows) {
+        const [a, b] = endsOf(f);
+        if (a && b && !firstPred.has(b) && a !== b)
+            firstPred.set(b, a);
+    }
+    for (const k of order) {
+        let r = row.get(firstPred.get(k) ?? '') ?? 0;
+        while (taken.has(column.get(k) + ':' + r))
+            r++;
+        row.set(k, r);
+        taken.add(column.get(k) + ':' + r);
+    }
+    // Resources go under the step that first calls them.
+    const owner = new Map(), underneath = new Map();
+    for (const c of calls) {
+        const [a, b] = endsOf(c);
+        if (a && b && row.has(a) && byKey.has(b) && !owner.has(b)) {
+            owner.set(b, a);
+            underneath.set(a, [...(underneath.get(a) ?? []), byKey.get(b)]);
+        }
+    }
+    const loose = resources.filter(r => !owner.has(key(r)));
+    const colCount = Math.max(1, ...[...column.values()].map(v => v + 1)), rowCount = Math.max(1, ...[...row.values()].map(v => v + 1)), gap = 104, resGap = 16;
+    const colWidth = Array.from({ length: colCount }, (_, c) => Math.max(0, ...steps.filter(s => column.get(key(s)) === c).map(s => Math.max(size(s).width, (underneath.get(key(s)) ?? []).reduce((w, r) => w + size(r).width + resGap, -resGap)))));
+    const stepHeight = Array.from({ length: rowCount }, (_, r) => Math.max(44, ...steps.filter(s => row.get(key(s)) === r).map(s => size(s).height)));
+    const resHeight = Array.from({ length: rowCount }, (_, r) => steps.some(s => row.get(key(s)) === r && underneath.has(key(s))) ? 56 + 56 : 0);
+    const left = frame.x + 30, channel = frame.y + 70, top = channel + 30;
+    const colX = [];
+    colWidth.reduce((x, w, i) => { colX[i] = x; return x + w + gap; }, left);
+    const rowY = [];
+    stepHeight.reduce((y, h, i) => { rowY[i] = y; return y + h + resHeight[i] + 40; }, top);
+    const placed = [], areas = new Map();
+    const draw = (e, b) => { areas.set(key(e), b); placed.push(changed(e, b, nodeGlyph(role(e), e.definition.record, b, { title: titleOf(e.definition.record), profile, ...glyphStyle(e, profile) }), titleOf(e.definition.record))); };
+    for (const s of steps) {
+        const c = column.get(key(s)), r = row.get(key(s)), { width, height } = size(s);
+        draw(s, { x: colX[c] + (colWidth[c] - width) / 2, y: rowY[r] + (stepHeight[r] - height) / 2, width, height });
+        const below = underneath.get(key(s)) ?? [], total = below.reduce((w, x) => w + size(x).width + resGap, -resGap);
+        let x = colX[c] + (colWidth[c] - total) / 2;
+        for (const res of below) {
+            const z = size(res);
+            draw(res, { x, y: rowY[r] + stepHeight[r] + 56, width: z.width, height: z.height });
+            x += z.width + resGap;
+        }
+    }
+    const right = colX[colCount - 1] + colWidth[colCount - 1], bottom = Math.max(top, ...[...areas.values()].map(b => b.y + b.height));
+    let lx = left;
+    for (const res of loose) {
+        const z = size(res);
+        draw(res, { x: lx, y: bottom + 40, width: z.width, height: z.height });
+        lx += z.width + resGap;
+    }
+    let noteY = top;
+    for (const note of notes) {
+        const b = { x: right + 40, y: noteY, width: 220, height: note.item.bounds.height || 80 };
+        placed.push(changed(note, b, note.item.primitives.length ? note.item.primitives.map(p => p) : [box(b, '#fff7d6', '#d4b84a', 1)], titleOf(note.definition.record)));
+        noteY += b.height + 20;
+    }
+    // Routing.
+    const lanes = new Map(), lane = (id, start, step) => { const k = lanes.get(id) ?? 0; lanes.set(id, k + 1); return start + step * k; };
+    const sideSlots = new Map(), sideSeen = new Map();
+    const plans = edges.map(edge => {
+        // A human is drawn as a figure narrower than its title, so arrows attach to the figure's body.
+        const body = (k) => { const r = areas.get(k ?? ''); return r && role(byKey.get(k)) === 'agent.human' ? { x: r.x + r.width / 2 - 20, y: r.y, width: 40, height: r.height - 24 } : r; };
+        const [s, t] = endsOf(edge), a = body(s), b = body(t);
+        if (!a || !b || s === t)
+            return { edge };
+        if (role(edge) === 'agent.call')
+            return { edge, s, t, a, b, sides: ['south', 'north'] };
+        const cs = column.get(s) ?? -1, ct = column.get(t) ?? -1;
+        return { edge, s, t, a, b, sides: (ct > cs ? ['east', 'west'] : ['east', 'east']) };
+    });
+    for (const p of plans)
+        if (p.sides)
+            for (const [i, k] of [p.s, p.t].entries())
+                sideSlots.set(k + p.sides[i], (sideSlots.get(k + p.sides[i]) ?? 0) + 1);
+    const at = (k, b, side) => {
+        const id = k + side, i = (sideSeen.get(id) ?? 0) + 1, n = sideSlots.get(id) ?? 1;
+        sideSeen.set(id, i);
+        const t = i / (n + 1);
+        return side === 'east' ? [b.x + b.width, b.y + b.height * t] : side === 'west' ? [b.x, b.y + b.height * t] : side === 'south' ? [b.x + b.width * t, b.y + b.height] : [b.x + b.width * t, b.y];
+    };
+    const blockers = (y, x0, x1, skip) => [...areas.entries()].some(([k, r]) => !skip.includes(k) && r.x < Math.max(x0, x1) && r.x + r.width > Math.min(x0, x1) && r.y < y && r.y + r.height > y);
+    const header = { x: frame.x, y: frame.y, width: right - frame.x, height: channel - 20 - frame.y }, reserved = [], routes = [];
+    // Captioned arrows are routed last, so their captions can avoid the arrows already drawn.
+    const routeBounds = () => routes.flatMap(r => r.slice(1).map((q, i) => { const p = r[i]; return { x: Math.min(p[0], q[0]) - 3, y: Math.min(p[1], q[1]) - 3, width: Math.abs(q[0] - p[0]) + 6, height: Math.abs(q[1] - p[1]) + 6 }; }));
+    const captioned = (e) => !!titleOf(e.definition.record) && e.definition.record.title !== undefined;
+    const routedPlans = [...plans.filter(p => !captioned(p.edge)), ...plans.filter(p => captioned(p.edge))];
+    const routed = routedPlans.map(({ edge, s, t, a, b, sides }) => {
+        if (!a || !b || !sides)
+            return decorateEdge(edge, placed, all, profile, frame, [header, ...placed.map(p => p.item.bounds), ...routeBounds()], reserved, routes, 'gap', viewProperties);
+        const source = at(s, a, sides[0]), target = at(t, b, sides[1]);
+        let via = [];
+        // An explicit route even when straight: without one the port router adds end stubs that can loop.
+        if (sides[0] === 'south') {
+            const y = lane('call:' + s, source[1] + 18, 6);
+            via = [[source[0], y], [target[0], y]];
+        }
+        else if (sides[1] === 'west') {
+            const cs = column.get(s), ct = column.get(t), gapX = (c) => colX[c] + colWidth[c];
+            if (ct === cs + 1) {
+                const x = lane('gap:' + cs, gapX(cs) + 18, 9);
+                via = [[x, source[1]], [x, target[1]]];
+            }
+            else if (!blockers(target[1], gapX(cs), target[0], [s, t])) {
+                const x = lane('gap:' + cs, gapX(cs) + 18, 9);
+                via = [[x, source[1]], [x, target[1]]];
+            }
+            else {
+                const x0 = lane('gap:' + cs, gapX(cs) + 18, 9), x1 = lane('gap:' + (ct - 1), gapX(ct - 1) + 18, 9), y = lane('channel', channel, -8);
+                via = [[x0, source[1]], [x0, y], [x1, y], [x1, target[1]]];
+            }
+        }
+        else {
+            const x = lane('right:' + column.get(s), Math.max(a.x + a.width, b.x + b.width) + 18, 9);
+            via = [[x, source[1]], [x, target[1]]];
+        }
+        const record = object(edge.appearance?.record), routedEdge = { ...edge, appearance: { ...(edge.appearance ?? {}), record: { ...record, route: { ...object(record.route), via: via.map(([x, y]) => ({ x: x - frame.x, y: y - frame.y })) } } } };
+        return decorateEdge(routedEdge, placed, all, profile, frame, [header, ...placed.map(p => p.item.bounds), ...routeBounds()], reserved, routes, 'gap', viewProperties, { source, target });
+    });
+    return [...routed, ...placed];
+}
+/**
+ * event.model@1 (item 1.12g): Event Modeling bands, top to bottom: interaction lanes (screens and
+ * automations, by x_em.lane), one lane for commands and read models, then event-stream lanes. Time runs
+ * left to right in source order; an element joins the column of the element that flows into it when its
+ * lane is free there, so a screen, its command and its event form one vertical slice. Arrows: within a
+ * column straight up or down; forward through the gap before the target column in its own lane (over a
+ * channel above the bands when the target row is blocked); backward in a lane right of the source.
+ */
+function eventModel(entries, all, frame, viewProperties) {
+    const profile = 'event.model@1', role = (e) => str(e.definition.record.role), key = (e) => refKey(e.definition.ref);
+    const nodes = entries.filter(e => e.definition.record.category !== 'relation'), edges = entries.filter(e => e.definition.record.category === 'relation');
+    const items = nodes.filter(n => role(n).startsWith('em.')), notes = nodes.filter(n => !role(n).startsWith('em.'));
+    const endsOf = (edge) => array(edge.definition.record.endpoints).map(e => { const d = object(object(e).definition); return refKey({ file: str(d.file, edge.definition.file), id: str(d.id) }); });
+    const laneName = (e) => {
+        const l = object(metadata(e.definition.record, 'x_em')).lane;
+        const r = role(e);
+        return typeof l === 'string' && l ? l : r === 'em.screen' ? 'User' : r === 'em.automation' ? 'Automation' : r === 'em.event' ? 'Events' : 'Commands and read models';
+    };
+    const band = (e) => role(e) === 'em.screen' || role(e) === 'em.automation' ? 0 : role(e) === 'em.event' ? 2 : 1;
+    const lanesIn = (b) => [...new Set(items.filter(i => band(i) === b).map(laneName))];
+    const lanes = [...lanesIn(0), ...(items.some(i => band(i) === 1) ? ['Commands and read models'] : []), ...lanesIn(2)];
+    const laneOf = (e) => band(e) === 1 ? lanes.indexOf('Commands and read models') : lanes.indexOf(laneName(e));
+    // Columns: join the column of the element flowing in when this lane is free there.
+    const pred = new Map();
+    for (const edge of edges) {
+        const [a, b] = endsOf(edge);
+        if (a && b && !pred.has(b))
+            pred.set(b, a);
+    }
+    const column = new Map(), used = new Set();
+    let next = 0;
+    for (const item of items) {
+        const p = column.get(pred.get(key(item)) ?? ''), lane = laneOf(item);
+        const c = p !== undefined && !used.has(p + ':' + lane) ? p : next;
+        column.set(key(item), c);
+        used.add(c + ':' + lane);
+        next = Math.max(next, c + 1);
+    }
+    // Automations are wider so the centred title clears the gear mark in the corner.
+    const size = (e) => ({ width: Math.max(130, graphLabelBounds(titleOf(e.definition.record), 0, 0, 13).width + 30) + (role(e) === 'em.automation' ? 36 : 0), height: role(e) === 'em.screen' ? 70 : 52 });
+    const colCount = Math.max(1, next), gap = 64, laneGap = 34, labelWidth = Math.max(90, ...lanes.map(l => graphLabelBounds(l, 0, 0, 12).width + 16));
+    const colWidth = Array.from({ length: colCount }, (_, c) => Math.max(130, ...items.filter(i => column.get(key(i)) === c).map(i => size(i).width)));
+    const laneHeight = lanes.map((_, l) => Math.max(52, ...items.filter(i => laneOf(i) === l).map(i => size(i).height)));
+    const left = frame.x + 20 + labelWidth, channel = frame.y + 70, top = channel + 30;
+    const colX = [];
+    colWidth.reduce((x, w, i) => { colX[i] = x; return x + w + gap; }, left + 20);
+    const laneY = [];
+    laneHeight.reduce((y, h, i) => { laneY[i] = y; return y + h + laneGap; }, top);
+    const right = colX[colCount - 1] + colWidth[colCount - 1] + 20;
+    const placed = [], areas = new Map();
+    for (const item of items) {
+        const c = column.get(key(item)), l = laneOf(item), z = size(item), b = { x: colX[c] + (colWidth[c] - z.width) / 2, y: laneY[l] + (laneHeight[l] - z.height) / 2, ...z };
+        const ps = nodeGlyph(role(item), item.definition.record, b, { title: titleOf(item.definition.record), profile, ...glyphStyle(item, profile) });
+        if (role(item) === 'em.screen')
+            ps.push(line([b.x, b.y + 14], [b.x + b.width, b.y + 14], '#94a3b8', 1));
+        if (role(item) === 'em.automation')
+            ps.push(label('⚙', b.x + 8, b.y + 19, 13, '#4b5563'));
+        areas.set(key(item), b);
+        placed.push(changed(item, b, ps, titleOf(item.definition.record)));
+    }
+    // Lane rules and names behind everything; band separators between interaction, commands and events.
+    const owner = placed[0] ?? nodes[0], bandOf = (l) => l < lanesIn(0).length ? 0 : lanes[l] === 'Commands and read models' ? 1 : 2;
+    const backdrop = lanes.flatMap((name, l) => [box({ x: left, y: laneY[l] - laneGap / 2 + 2, width: right - left, height: laneHeight[l] + laneGap - 4 }, ['#f8fafc', '#eff6ff', '#fff7ed'][bandOf(l)], '#e2e8f0', 1), label(name, left - 10, laneY[l] + laneHeight[l] / 2 + 4, 12, '#334155', { 'text-anchor': 'end', 'font-weight': 600 })]);
+    const background = owner ? [mark(owner, owner.definition, 'em-lanes', { x: frame.x + 20, y: top - laneGap / 2, width: right - frame.x - 20, height: laneY[lanes.length - 1] + laneHeight[lanes.length - 1] + laneGap / 2 - top + laneGap / 2 }, backdrop, 'Event Modeling bands and lanes')] : [];
+    let noteY = top;
+    for (const note of notes) {
+        const b = { x: right + 30, y: noteY, width: 220, height: note.item.bounds.height || 80 };
+        placed.push(changed(note, b, note.item.primitives.length ? note.item.primitives.map(p => p) : [box(b, '#fff7d6', '#d4b84a', 1)], titleOf(note.definition.record)));
+        noteY += b.height + 20;
+    }
+    const lanesUsed = new Map(), lane = (id, start, step) => { const k = lanesUsed.get(id) ?? 0; lanesUsed.set(id, k + 1); return start + step * k; };
+    const plans = edges.map(edge => {
+        const [s, t] = endsOf(edge), a = areas.get(s ?? ''), b = areas.get(t ?? '');
+        if (!a || !b || s === t)
+            return { edge };
+        const cs = column.get(s), ct = column.get(t);
+        const sides = cs === ct ? (b.y > a.y ? ['south', 'north'] : ['north', 'south']) : ct > cs ? ['east', 'west'] : ['east', 'east'];
+        return { edge, s, t, a, b, cs, ct, sides };
+    });
+    const slots = new Map(), seen = new Map();
+    for (const p of plans)
+        if (p.sides)
+            for (const [i, k] of [p.s, p.t].entries())
+                slots.set(k + p.sides[i], (slots.get(k + p.sides[i]) ?? 0) + 1);
+    const at = (k, b, side) => {
+        const id = k + side, i = (seen.get(id) ?? 0) + 1, n = slots.get(id) ?? 1;
+        seen.set(id, i);
+        const f = i / (n + 1);
+        return side === 'east' ? [b.x + b.width, b.y + b.height * f] : side === 'west' ? [b.x, b.y + b.height * f] : side === 'south' ? [b.x + b.width * f, b.y + b.height] : [b.x + b.width * f, b.y];
+    };
+    const blocked = (y, x0, x1, skip) => [...areas.entries()].some(([k, r]) => !skip.includes(k) && r.x < Math.max(x0, x1) && r.x + r.width > Math.min(x0, x1) && r.y < y && r.y + r.height > y);
+    const header = { x: frame.x, y: frame.y, width: right - frame.x, height: channel - 20 - frame.y }, reserved = [], routes = [];
+    const routeBounds = () => routes.flatMap(r => r.slice(1).map((q, i) => { const p = r[i]; return { x: Math.min(p[0], q[0]) - 3, y: Math.min(p[1], q[1]) - 3, width: Math.abs(q[0] - p[0]) + 6, height: Math.abs(q[1] - p[1]) + 6 }; }));
+    const captioned = (e) => e.definition.record.title !== undefined;
+    const ordered = [...plans.filter(p => !captioned(p.edge)), ...plans.filter(p => captioned(p.edge))];
+    const routed = ordered.map(({ edge, s, t, a, b, cs, ct, sides }) => {
+        if (!a || !b || !sides)
+            return decorateEdge(edge, placed, all, profile, frame, [header, ...placed.map(p => p.item.bounds), ...routeBounds()], reserved, routes, 'gap', viewProperties);
+        const source = at(s, a, sides[0]), target = at(t, b, sides[1]), gapX = (c) => colX[c] + colWidth[c];
+        let via = [];
+        // An explicit route even when straight: without one the port router adds end stubs that loop.
+        if (cs === ct) {
+            const y = (source[1] + target[1]) / 2;
+            via = [[source[0], y], [target[0], y]];
+        }
+        else if (ct > cs) {
+            const x = lane('gap:' + (ct - 1), gapX(ct - 1) + 14, 8);
+            if (ct === cs + 1 || !blocked(source[1], gapX(cs), x, [s, t]))
+                via = [[x, source[1]], [x, target[1]]];
+            else {
+                const x0 = lane('gap:' + cs, gapX(cs) + 14, 8), y = lane('channel', channel, -8);
+                via = [[x0, source[1]], [x0, y], [x, y], [x, target[1]]];
+            }
+        }
+        else {
+            const x = lane('right:' + cs, gapX(cs) + 14, 8);
+            via = [[x, source[1]], [x, target[1]]];
+        }
+        const record = object(edge.appearance?.record), routedEdge = { ...edge, appearance: { ...(edge.appearance ?? {}), record: { ...record, route: { ...object(record.route), via: via.map(([x, y]) => ({ x: x - frame.x, y: y - frame.y })) } } } };
+        return decorateEdge(routedEdge, placed, all, profile, frame, [header, ...placed.map(p => p.item.bounds), ...routeBounds()], reserved, routes, 'gap', viewProperties, { source, target });
+    });
+    return [...background, ...routed, ...placed];
+}
+function railSize(node) {
+    const pad = 20, box = (text) => ({ width: graphLabelBounds(text, 0, 0, 12).width + 16, up: 12, down: 12 });
+    switch (node.kind) {
+        case 'terminal': return box(node.text);
+        case 'rule': return box(node.name);
+        case 'sequence': {
+            const s = node.items.map(railSize);
+            return s.length ? { width: s.reduce((w, x) => w + x.width, 0) + (s.length - 1) * 14, up: Math.max(...s.map(x => x.up)), down: Math.max(...s.map(x => x.down)) } : { width: 14, up: 0, down: 0 };
+        }
+        case 'choice': {
+            const s = node.items.map(railSize);
+            return { width: Math.max(...s.map(x => x.width)) + 2 * pad, up: s[0].up, down: s[0].down + s.slice(1).reduce((h, x) => h + x.up + x.down + 12, 0) };
+        }
+        case 'optional': {
+            const s = railSize(node.item);
+            return { width: s.width + 2 * pad, up: s.up + 12, down: s.down };
+        }
+        case 'zeroOrMore': {
+            const s = railSize(node.item);
+            return { width: s.width + 2 * pad, up: s.up + 12, down: s.down + 12 };
+        }
+        case 'oneOrMore': {
+            const s = railSize(node.item);
+            return { width: s.width + 2 * pad, up: s.up, down: s.down + 12 };
+        }
+    }
+}
+function railDraw(node, x, y, ink, out) {
+    const pad = 20, size = railSize(node), seg = (a, b) => out.push(line(a, b, ink, 1.5));
+    const mark = (at, left) => out.push(path(`M${at[0] + (left ? 4 : -4)},${at[1] - 4}L${at[0]},${at[1]}L${at[0] + (left ? 4 : -4)},${at[1] + 4}`, 'none', ink, 1.5));
+    switch (node.kind) {
+        case 'terminal':
+        case 'rule': {
+            const text = node.kind === 'terminal' ? node.text : node.name, b = { x, y: y - 12, width: size.width, height: 24 };
+            out.push(node.kind === 'terminal' ? rounded(b, '#ecfdf5', '#047857', 12, 1.5) : box(b, '#eff6ff', '#1d4ed8', 1.5), label(text, x + size.width / 2, y + 4, 12, node.kind === 'terminal' ? '#065f46' : '#1e3a8a', { 'text-anchor': 'middle', ...(node.kind === 'terminal' ? { 'font-family': 'monospace' } : {}) }));
+            return;
+        }
+        case 'sequence': {
+            if (!node.items.length) {
+                seg([x, y], [x + size.width, y]);
+                return;
+            }
+            let cx = x;
+            node.items.forEach((item, i) => { if (i) {
+                seg([cx, y], [cx + 14, y]);
+                cx += 14;
+            } railDraw(item, cx, y, ink, out); cx += railSize(item).width; });
+            return;
+        }
+        case 'choice': {
+            let by = y;
+            const right = x + size.width;
+            node.items.forEach((item, i) => {
+                const s = railSize(item);
+                if (i)
+                    by += railSize(node.items[i - 1]).down + 12 + s.up;
+                if (i) {
+                    seg([x + pad / 2, y], [x + pad / 2, by]);
+                    seg([right - pad / 2, by], [right - pad / 2, y]);
+                }
+                seg([i ? x + pad / 2 : x, by], [x + pad, by]);
+                railDraw(item, x + pad, by, ink, out);
+                seg([x + pad + s.width, by], [i ? right - pad / 2 : right, by]);
+            });
+            return;
+        }
+        default: {
+            const s = railSize(node.item), right = x + size.width;
+            seg([x, y], [x + pad, y]);
+            railDraw(node.item, x + pad, y, ink, out);
+            seg([x + pad + s.width, y], [right, y]);
+            if (node.kind !== 'oneOrMore') {
+                const top = y - s.up - 12;
+                seg([x + pad / 2, y], [x + pad / 2, top]);
+                seg([x + pad / 2, top], [right - pad / 2, top]);
+                seg([right - pad / 2, top], [right - pad / 2, y]);
+            }
+            if (node.kind !== 'optional') {
+                const low = y + s.down + 12;
+                seg([right - pad / 2, y], [right - pad / 2, low]);
+                seg([right - pad / 2, low], [x + pad / 2, low]);
+                seg([x + pad / 2, low], [x + pad / 2, y]);
+                mark([x + size.width / 2, low], true);
+            }
+        }
+    }
+}
+function railroadSyntax(entries, frame) {
+    const nodes = entries.filter(e => e.definition.record.category !== 'relation');
+    const rules = nodes.filter(n => n.definition.record.role === 'rr.rule'), others = nodes.filter(n => n.definition.record.role !== 'rr.rule');
+    const nameWidth = Math.max(80, ...rules.map(r => graphLabelBounds(titleOf(r.definition.record), 0, 0, 14).width + 12));
+    const left = frame.x + 24, start = left + nameWidth, ink = '#334155', placed = [];
+    let y = frame.y + 64, right = start;
+    for (const rule of rules) {
+        const title = titleOf(rule.definition.record), syntax = str(pathValue(rule.definition.record, 'properties.syntax')), parsed = syntax ? parseRailroad(syntax) : undefined;
+        const node = parsed?.ok ? parsed.node : { kind: 'sequence', items: [] }, size = railSize(node), base = y + size.up + 6;
+        const ps = [label(title, left, base + 5, 14, '#0f172a', { 'font-weight': 600 })];
+        // Entry and exit: a double bar at each end of the track.
+        ps.push(line([start, base - 8], [start, base + 8], ink, 2), line([start + 5, base - 8], [start + 5, base + 8], ink, 2), line([start + 5, base], [start + 20, base], ink, 1.5));
+        railDraw(node, start + 20, base, ink, ps);
+        const end = start + 20 + size.width;
+        ps.push(line([end, base], [end + 15, base], ink, 1.5), line([end + 15, base - 8], [end + 15, base + 8], ink, 2), line([end + 20, base - 8], [end + 20, base + 8], ink, 2));
+        if (parsed && !parsed.ok)
+            ps.push(label('syntax error: ' + parsed.error, start + 30, base + 26, 11, '#b91c1c'));
+        const bounds = { x: left, y, width: end + 20 - left, height: size.up + size.down + 12 + (parsed && !parsed.ok ? 20 : 0) };
+        placed.push(changed(rule, bounds, ps, title));
+        right = Math.max(right, end + 20);
+        y += bounds.height + 28;
+    }
+    let noteY = frame.y + 64;
+    for (const note of others) {
+        const b = { x: right + 40, y: noteY, width: 220, height: note.item.bounds.height || 80 };
+        placed.push(changed(note, b, note.item.primitives.length ? note.item.primitives.map(p => p) : [box(b, '#fff7d6', '#d4b84a', 1)], titleOf(note.definition.record)));
+        noteY += b.height + 20;
+    }
+    return placed;
+}
 function fishbone(entries, all, frame, diagnostics, unavailable, viewProperties) {
     const profile = 'fishbone.basic@1', nodes = entries.filter(e => e.definition.record.category !== 'relation'), edges = entries.filter(e => e.definition.record.category === 'relation'), effect = nodes.find(n => n.definition.record.role === 'quality.effect');
     if (!effect) {
@@ -632,6 +1559,43 @@ function specializedBounds(entry, slot) {
             hitTargets: entry.item.hitTargets.map(hit => ({ ...hit, bounds: bounds(hit.bounds) })),
         } };
 }
+function screenFrames(view, nodes, all) {
+    const { regions, regionBox } = regionFrames(view, nodes, all), { appearance: _appearance, standalone: _standalone, ...base } = nodes[0];
+    return regions.flatMap(region => {
+        const scope = resolveRecord(all, region.scope, view.file);
+        if (!scope || str(scope.record.role) !== 'ui.frame')
+            return [];
+        const screen = { ...base, definition: scope, effective: scope.record, item: { ...base.item, occurrence: 'screen:' + str(region.id), target: scope.ref, bounds: regionBox(region), hitTargets: [], primitives: [] } };
+        return [screen];
+    });
+}
+/** Drawing fix item 4a: do two segments cross at a point inside both (touching ends do not count)? */
+function segmentsCross(a, b, c, d) {
+    const turn = (p, q, r) => Math.sign((q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0]));
+    return turn(a, b, c) * turn(a, b, d) < 0 && turn(c, d, a) * turn(c, d, b) < 0;
+}
+function permutations(items) {
+    if (items.length <= 1)
+        return [[...items]];
+    return items.flatMap((item, i) => permutations([...items.slice(0, i), ...items.slice(i + 1)]).map(rest => [item, ...rest]));
+}
+function neighbourSwaps(items) {
+    return items.slice(1).map((_, i) => { const next = [...items]; [next[i], next[i + 1]] = [next[i + 1], next[i]]; return next; });
+}
+/**
+ * A port's name sits outside its box, beside the port, so it never covers compartment headings or rows inside the
+ * box (UML convention): left of a port on the left side, right of one on the right, above a top port, below a bottom one.
+ */
+function portLabelAt(side, x, y) {
+    if (side === 'west' || side === 'input')
+        return [x - 10, y - 6];
+    if (side === 'north' || side === 'control')
+        return [x + 8, y - 10];
+    if (side === 'south' || side === 'mechanism')
+        return [x + 8, y + 18];
+    return [x + 10, y - 6];
+}
+const portLabelAnchor = (side) => side === 'west' || side === 'input' ? { 'text-anchor': 'end' } : {};
 function layoutGraph(nodes, edges, all, profile, frame, view, effective) {
     // Measure compartments before placement: a large class cannot grow through
     // the next rank after the layout has reserved only its title rectangle.
@@ -655,23 +1619,32 @@ function layoutGraph(nodes, edges, all, profile, frame, view, effective) {
         groups.set(group, bucket);
     }
     const links = edges.flatMap(edge => { const a = endEntry(edge, 0, positioned, all), b = endEntry(edge, 1, positioned, all); return a && b ? [{ from: a.item.occurrence, to: b.item.occurrence }] : []; });
-    const root = resolveRecord(all, declared.root, view.file), settings = { algorithm, direction, gap: num(declared.gap, 88), row_gap: num(declared.row_gap, 76), columns: num(declared.columns, 3), width: frame.width, height: frame.height, ...(root ? { root: positioned.find(n => key(n) === refKey(root.ref))?.item.occurrence ?? '' } : {}) };
+    const root = resolveRecord(all, declared.root, view.file), settings = { algorithm, direction, gap: num(declared.gap, 88), row_gap: num(declared.row_gap, 76), columns: num(declared.columns, 3), width: frame.width, height: frame.height, ...(root ? { root: positioned.find(n => key(n) === refKey(root.ref))?.item.occurrence ?? '' } : {}), hubs: positioned.filter(n => n.definition.record.role === 'fact').map(n => n.item.occurrence) };
     let offset = 0;
     const locations = new Map();
     const ancestry = (id, trail = new Set()) => { const region = regions.find(r => r.id === id); if (!region || trail.has(id))
         return '0000/' + id; const next = new Set(trail); next.add(id); const rank = String(regions.indexOf(region) + 1).padStart(4, '0'); return region.parent ? ancestry(str(region.parent), next) + '/' + rank : rank; };
-    for (const [, group] of [...groups].sort(([a], [b]) => ancestry(a).localeCompare(ancestry(b)))) {
-        const positions = graphLayout(group.map(node => ({ id: node.item.occurrence, bounds: { ...node.item.bounds, x: node.item.bounds.x - frame.x, y: node.item.bounds.y - frame.y }, pinned: typeof node.appearance?.record.position === 'object' && node.appearance.record.pinned !== false })), links, settings);
-        let extent = 0;
-        for (const node of group) {
-            const pos = positions.get(node.item.occurrence);
-            const vertical = ['down', 'up'].includes(direction);
-            const pin = typeof node.appearance?.record.position === 'object' && node.appearance.record.pinned !== false;
-            locations.set(node.item.occurrence, { ...pos, x: frame.x + pos.x + (!pin && vertical ? offset : 0), y: frame.y + pos.y + (!pin && !vertical ? offset : 0) });
-            extent = Math.max(extent, vertical ? pos.x + pos.width : pos.y + pos.height);
-        }
-        offset += extent + 100;
+    const groupOrder = [...groups].sort(([a], [b]) => ancestry(a).localeCompare(ancestry(b)));
+    if (algorithm === 'layered' && groups.size > 1) {
+        // One layout over the whole graph (compound layered): a flow keeps its direction through the groups, and each
+        // group takes its own band across the flow (layout specification, compound layout).
+        const positions = graphLayout(groupOrder.flatMap(([id, group]) => group.map(node => ({ id: node.item.occurrence, group: id, bounds: { ...node.item.bounds, x: node.item.bounds.x - frame.x, y: node.item.bounds.y - frame.y }, pinned: typeof node.appearance?.record.position === 'object' && node.appearance.record.pinned !== false }))), links, { ...settings, compound: true });
+        for (const [occurrence, pos] of positions)
+            locations.set(occurrence, { ...pos, x: frame.x + pos.x, y: frame.y + pos.y });
     }
+    else
+        for (const [, group] of groupOrder) {
+            const positions = graphLayout(group.map(node => ({ id: node.item.occurrence, bounds: { ...node.item.bounds, x: node.item.bounds.x - frame.x, y: node.item.bounds.y - frame.y }, pinned: typeof node.appearance?.record.position === 'object' && node.appearance.record.pinned !== false })), links, settings);
+            let extent = 0;
+            for (const node of group) {
+                const pos = positions.get(node.item.occurrence);
+                const vertical = ['down', 'up'].includes(direction);
+                const pin = typeof node.appearance?.record.position === 'object' && node.appearance.record.pinned !== false;
+                locations.set(node.item.occurrence, { ...pos, x: frame.x + pos.x + (!pin && vertical ? offset : 0), y: frame.y + pos.y + (!pin && !vertical ? offset : 0) });
+                extent = Math.max(extent, vertical ? pos.x + pos.width : pos.y + pos.height);
+            }
+            offset += extent + 100;
+        }
     positioned = positioned.map(node => { const bounds = locations.get(node.item.occurrence) ?? node.item.bounds, m = node.item.transform, dx = bounds.x - node.item.bounds.x, dy = bounds.y - node.item.bounds.y; return { ...node, item: { ...node.item, bounds, transform: [m[0], m[1], m[2], m[3], m[4] + dx, m[5] + dy], hitTargets: node.item.hitTargets.map(hit => ({ ...hit, bounds: { ...hit.bounds, x: hit.bounds.x + dx, y: hit.bounds.y + dy } })) } }; });
     if (profile === 'ladder.basic@1') {
         const incoming = new Set(edges.map(edge => endEntry(edge, 1, positioned, all)).filter(Boolean).map(node => refKey(node.definition.ref))), roots = positioned.filter(node => !incoming.has(refKey(node.definition.ref)));
@@ -820,11 +1793,38 @@ export function projectGraphProfile(snapshot, view, entries, options = {}) {
         return { entries: methodCaption(resolvedText(timing(entries, all, profile, frame, diagnostics, unavailable, options.viewProperties), profile), view, `Supplied time points, not a simulation · ${entries.filter(e => e.definition.record.category !== 'relation').length} participants · abstract numeric time axis in the author's unit.`), diagnostics, unavailable };
     if (contract.projection === 'fishbone')
         return { entries: methodCaption(resolvedText(fishbone(entries, all, frame, diagnostics, unavailable, options.viewProperties), profile), view, 'Possible causes, not proven causality · branches are source relationships · repeated appearances retain one identity.'), diagnostics, unavailable };
-    const originalNodes = entries.filter(e => e.definition.record.category !== 'relation'), originalEdges = entries.filter(e => e.definition.record.category === 'relation');
+    if (profile === 'quadrant.chart@1')
+        return { entries: resolvedText(quadrant(entries, all, frame, options.viewProperties ?? view.record, view), profile), diagnostics, unavailable };
+    if (profile === 'railroad.syntax@1')
+        return { entries: resolvedText(railroadSyntax(entries, frame), profile), diagnostics, unavailable };
+    if (profile === 'event.model@1')
+        return { entries: resolvedText(eventModel(entries, all, frame, options.viewProperties ?? view.record), profile), diagnostics, unavailable };
+    if (profile === 'agent.flow@1')
+        return { entries: resolvedText(agentFlow(entries, all, frame, options.viewProperties ?? view.record), profile), diagnostics, unavailable };
+    if (profile === 'git.history@1')
+        return { entries: resolvedText(gitHistory(entries, all, frame, options.viewProperties ?? view.record), profile), diagnostics, unavailable };
+    if (profile === 'block.grid@1')
+        return { entries: resolvedText(blockGrid(entries, all, frame, options.viewProperties ?? view.record), profile), diagnostics, unavailable };
+    if (profile === 'packet.layout@1')
+        return { entries: resolvedText(packet(entries, all, frame, options.viewProperties ?? view.record), profile), diagnostics, unavailable };
+    if (profile === 'cynefin.domains@1')
+        return { entries: resolvedText(cynefin(entries, all, frame, options.viewProperties ?? view.record, view), profile), diagnostics, unavailable };
+    const originalNodes = entries.filter(e => e.definition.record.category !== 'relation');
+    // A dimension's acyclic level connectors are drawn inside its box, not as arrows.
+    const internal = profile === 'dimensional.star@1' ? new Set(originalNodes.filter(n => dimensionLevels(n, all).ok).map(n => refKey(n.definition.ref))) : undefined;
+    const originalEdges = entries.filter(e => e.definition.record.category === 'relation' && !(internal && e.definition.record.role === 'part' && (() => { const a = endEntry(e, 0, originalNodes, all), b = endEntry(e, 1, originalNodes, all); return !!a && a === b && internal.has(refKey(a.definition.ref)) && array(e.definition.record.endpoints).every(end => object(end).member); })()));
     const nodes = layoutGraph(originalNodes, originalEdges, all, profile, frame, view, options.viewProperties).map(node => decorateNode(node, all, profile, true));
     const reservedLabels = [], labelObstacles = [{ x: frame.x, y: frame.y, width: frame.width, height: 45 }, ...nodes.flatMap(node => [...(node.definition.record.role === 'uml.subject' ? [] : [node.item.bounds]), ...node.item.primitives.flatMap(primitive => primitive.kind === 'text' ? primitive.runs.map(run => graphLabelBounds(run.text, run.x, run.y, num(run.style['font-size'], 14) * num(pathValue(node.effective, 'style.font_size'), 16) / 16, str(run.style['text-anchor'], 'start'))) : [])])];
     const priorRoutes = [];
-    let output = [...originalEdges.map(edge => decorateEdge(edge, nodes, all, profile, frame, labelObstacles, reservedLabels, priorRoutes, str(pathValue(options.viewProperties ?? view.record, 'layout.crossings'), 'gap'), options.viewProperties)), ...nodes];
+    // A screen flow's arrows end on screens, which are drawn as scoped region frames rather than nodes.
+    const ends = profile === 'wireframe.flow@1' && nodes.length ? [...nodes, ...screenFrames(view, nodes, all)] : nodes;
+    // Connector router, with its safety net: keep its drawing only when it scores no worse than before.
+    const plan = planRoutes(originalEdges, ends, all, profile, options.viewProperties ?? view.record), crossingStyle = str(pathValue(options.viewProperties ?? view.record, 'layout.crossings'), 'gap');
+    const draw = (use) => { const labels = [...reservedLabels], routes = []; return { edges: originalEdges.map(edge => decorateEdge(edge, ends, all, profile, frame, labelObstacles, labels, routes, crossingStyle, options.viewProperties, undefined, use ? plan.get(edge) : undefined, use ? [...plan.entries()].filter(([other]) => other !== edge).map(([, route]) => route) : undefined)), labels, routes }; };
+    const before = draw(false), after = plan.size ? draw(true) : undefined, chosen = after && routingScore(after.edges, ends) <= routingScore(before.edges, ends) ? after : before;
+    reservedLabels.push(...chosen.labels.slice(reservedLabels.length));
+    priorRoutes.push(...chosen.routes);
+    let output = [...chosen.edges, ...nodes];
     if (profile === 'pert.cpm@1')
         output = cpm(output, nodes, originalEdges, all, diagnostics, unavailable);
     if (profile === 'ladder.basic@1' && nodes.length) {
@@ -853,6 +1853,6 @@ export function projectGraphProfile(snapshot, view, entries, options = {}) {
             output.push(mark(processes[0], view, 'vsm-timeline', { x: frame.x + 30, y: y - 15, width: x - frame.x, height: 90 }, ps, 'Declared non-value-added and value-added timeline ladder'));
         }
     }
-    return { entries: inlineInteractions(snapshot, view, resolvedText(graphAdornments(output, view, all, profile), profile), all, options, diagnostics, unavailable, projectGraphProfile, id => !!graphCatalogue[id]), diagnostics, unavailable };
+    return { entries: inlineInteractions(snapshot, view, resolvedText(graphAdornments(output, view, all, profile, options.viewProperties), profile), all, options, diagnostics, unavailable, projectGraphProfile, id => !!graphCatalogue[id]), diagnostics, unavailable };
 }
 //# sourceMappingURL=graph-profiles.js.map

@@ -14,7 +14,7 @@ export function records(snapshot) {
             const record = object(document.workarea);
             result.push({ file, record, owner: 'workarea', ref: { file, id: str(record.id, str(record.name, 'workarea')) } });
         }
-        for (const [plural, owner] of Object.entries({ definitions: 'definition', views: 'view', appearances: 'appearance', placements: 'placement', data: 'data', sources: 'source', assets: 'asset', templates: 'template', publications: 'publication' }))
+        for (const [plural, owner] of Object.entries({ definitions: 'definition', views: 'view', appearances: 'appearance', placements: 'placement', data: 'data', sources: 'source', assets: 'asset', templates: 'template', publications: 'publication', selections: 'selection' }))
             for (const rawRecord of array(document[plural])) {
                 const record = object(rawRecord);
                 result.push({ file, record, owner, ref: { file, id: str(record.id, str(record.name)) } });
@@ -30,7 +30,15 @@ export function resolveRecord(all, reference, declaringFile) {
     return all.find(item => item.file === file && (id ? item.ref.id === id : name ? item.record.name === name : false));
 }
 export function findRecord(snapshot, ref) { return records(snapshot).find(item => item.file === ref.file && item.ref.id === ref.id); }
-export function titleOf(record) { return str(record.title) || str(record.name) || (str(record.role) === 'entity' || str(record.role) === 'table' ? '<table>' : `<${str(record.role, 'item')}>`); }
+/** The name of a record for lists, search, accessible names and other places that are not drawing: its title, else its name, else a placeholder naming its role. */
+export function nameOf(record) { return str(record.title) || str(record.name) || (str(record.role) === 'entity' || str(record.role) === 'table' ? '<table>' : `<${str(record.role, 'item')}>`); }
+/**
+ * The text a diagram draws for a record. An explicit title wins, even an empty one, and an empty title means no text; the name is drawn
+ * only when no title is given at all (owner decision 2026-12-07: an element with an empty title draws no text).
+ */
+export function titleOf(record) { return typeof record.title === 'string' ? record.title : nameOf(record); }
+/** The text drawn for a record in a view: the occurrence's own title when it has one (even an empty one), else the record's. */
+export function displayTitle(appearance, definition) { return typeof appearance?.record.title === 'string' ? appearance.record.title : titleOf(definition.record); }
 export function tableData(snapshot, item) {
     const all = records(snapshot);
     const definition = item.record;

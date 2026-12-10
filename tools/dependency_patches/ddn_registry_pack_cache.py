@@ -110,17 +110,19 @@ def apply(root):
          '    const p = getProfile(id);\n'
          '    if (!p)\n'
          '        return undefined;\n'
+         '    const known = codex.knownProfiles[p.id];\n'
          '    return freezeProfileData({',
          '// ' + MARK + ': a descriptor is a pure function of the frozen\n'
          '// codex and its id, so every pack shares one deep-frozen descriptor per id.\n'
          'const descriptors = new Map<string, ProfileDescriptor>();\n'
          'export function profileDescriptor(id: string): ProfileDescriptor | undefined {\n'
-         '    const known = descriptors.get(id);\n'
-         '    if (known)\n'
-         '        return known;\n'
+         '    const cachedDescriptor = descriptors.get(id);\n'
+         '    if (cachedDescriptor)\n'
+         '        return cachedDescriptor;\n'
          '    const p = getProfile(id);\n'
          '    if (!p)\n'
          '        return undefined;\n'
+         '    const known = codex.knownProfiles[p.id];\n'
          '    const descriptor: ProfileDescriptor = freezeProfileData({'),
     ])
     # The descriptor literal ends the function; store it before returning.

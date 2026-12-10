@@ -31,4 +31,5 @@ const descriptor = (entry) => ({ category: entry.category, schema: 'n' + entry.s
 export const roleTypes = Object.fromEntries(Object.entries(codex.roles).map(([key, value]) => [key, descriptor(value)]));
 export const coreTypes = Object.fromEntries(Object.entries(codex.coreTypes).map(([key, value]) => [key, descriptor(value)]));
 export const profiles = Object.keys(codex.knownProfiles);
+export const knownProfiles = codex.knownProfiles;
 //# sourceMappingURL=schema.js.map

@@ -1,4 +1,6 @@
 import { roleDescriptor } from '../../profiles/src/core.js';
+import { t } from '../../viewer/src/i18n.js';
+import './messages-parts-en.js';
 /** Authoring-library sections, independent of the semantic role or profile admission rules. */
 const sections = [
     ['SQL objects', 'catalog database schema table foreign_table materialized_view view saved_view field index constraint sequence synonym function procedure trigger sql_type sql_domain extension qry query_operation write_operation'],
@@ -24,4 +26,29 @@ export function paletteGroup(role) {
     const shape = String(roleDescriptor(role)?.render.shape ?? 'card').split('.')[0];
     return { frame: 'Containers', activity: 'Activities', decision: 'Decisions', note: 'Notes & evidence', document: 'Documents', cylinder: 'Storage', actor: 'People', port: 'Interfaces', sample: 'Samples', profile: 'Diagram symbols' }[shape] ?? 'Other elements';
 }
+/**
+ * Catalogue keys for the group names above. `paletteGroup` keeps returning the English name because callers use it as a
+ * stable id (tab ids, ordering, icon choice); show `paletteGroupLabel(group)` (or pass `paletteGroupKey(group)` as a
+ * side-tab `key`) wherever a group is displayed.
+ */
+const groupKeys = {
+    'SQL objects': 'palette.group.sql', 'Cluster objects': 'palette.group.cluster', 'System infrastructure': 'palette.group.infrastructure',
+    'File types': 'palette.group.files', 'Data structures': 'palette.group.data', 'Messaging': 'palette.group.messaging',
+    'Automation': 'palette.group.automation', 'People & permissions': 'palette.group.people', 'Concepts & notes': 'palette.group.concepts',
+    'UML elements': 'palette.group.uml', 'SysML elements': 'palette.group.sysml', 'Architecture elements': 'palette.group.architecture',
+    'Flow elements': 'palette.group.flow', 'Data flow elements': 'palette.group.dfd', 'Chen elements': 'palette.group.chen',
+    'Electrical symbols': 'palette.group.electrical', 'C4 elements': 'palette.group.c4', 'BPMN elements': 'palette.group.bpmn',
+    'Case elements': 'palette.group.case', 'ERD elements': 'palette.group.erd', 'ArchiMate elements': 'palette.group.archimate',
+    'Service elements': 'palette.group.service', 'Requirements': 'palette.group.requirements', 'Value stream elements': 'palette.group.vsm',
+    'Event process elements': 'palette.group.epk',
+    'Containers': 'palette.group.containers', 'Activities': 'palette.group.activities', 'Decisions': 'palette.group.decisions',
+    'Notes & evidence': 'palette.group.notes', 'Documents': 'palette.group.documents', 'Storage': 'palette.group.storage',
+    'People': 'palette.group.peopleShape', 'Interfaces': 'palette.group.interfaces', 'Samples': 'palette.group.samples',
+    'Diagram symbols': 'palette.group.symbols', 'Other elements': 'palette.group.other',
+    'All elements': 'palette.group.all',
+};
+/** The catalogue key for a group name from `paletteGroup` (or 'All elements'); undefined for an unknown name. */
+export function paletteGroupKey(group) { return groupKeys[group]; }
+/** The group's name in the current interface language (the English name if it has no catalogue entry). */
+export function paletteGroupLabel(group) { const key = groupKeys[group]; return key ? t(key) : group; }
 //# sourceMappingURL=palette-groups.js.map

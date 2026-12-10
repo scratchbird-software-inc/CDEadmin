@@ -1,5 +1,6 @@
 import { type Detached } from './popout.js';
-export type DrawerMode = 'docked' | 'floating' | 'popout' | 'hidden';
+import './messages-ui-en.js';
+export type DrawerMode = 'docked' | 'floating' | 'hidden';
 export interface Drawer {
     readonly element: HTMLElement;
     readonly mode: DrawerMode;
@@ -18,7 +19,6 @@ export interface DrawerOptions {
     readonly width?: number;
     readonly onMode?: (mode: DrawerMode) => void;
     readonly onHide?: () => void;
-    readonly onBlocked?: () => void;
     readonly onKeydown?: (event: KeyboardEvent) => void;
     readonly closeLabel?: string;
 }
