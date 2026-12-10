@@ -1,9 +1,11 @@
 import { array, object, str, num, pathValue } from './model.js';
-import { DataScene, finite, valueAt, colors, label, box, path, ellipse, extent, scale, unique, sum, numberLabel, pointsPath, boundsOf, arcPath, colorScale, numericDate, mergedDatum, interpolate } from './data-common.js';
+import { DataScene, finite, valueAt, colors, label, box, path, ellipse, extent, scale, unique, sum, numberLabel, pointsPath, boundsOf, arcPath, colorScale, numericDate, mergedDatum, interpolate, errorText } from './data-common.js';
 import { fiveNumber, histogramBins, histogramPlan, inverseNormal, kernelDensity, linearTrend, loessTrend, quantileContributors } from './data-statistics.js';
 import { chartOptionErrors } from '../../profiles/src/projection-rules.js';
 import { drawQuality } from './data-quality.js';
 import { drawHierarchy, drawLinks } from './data-hierarchy.js';
+/** The normalization of a histogram as a name: true and false are the probability and the count. */
+const normalizationName = (value) => value === true ? 'probability' : value === false ? 'count' : str(value, 'count');
 const sampleMarks = new Set(['histogram', 'density', 'qq', 'quantiledot']);
 const hierarchyMarks = new Set(['treemap', 'tidytree', 'radialtree', 'circlepack', 'sunburst', 'packedbubble']);
 const linkMarks = new Set(['sankey', 'arc', 'force', 'edgebundle']);
@@ -19,7 +21,7 @@ export function drawChart(scene) {
         scene.issue('Count has no physical unit.');
     if (qualityTransform !== 'waterfall' && settings.baseline !== undefined && settings.baseline !== 0)
         scene.issue('Area-encoded marks require a zero baseline.');
-    const data = scene.data(), xKey = str(settings.x, str(layers[0]?.x)), yKey = str(settings.y, str(layers[0]?.y)), seriesKey = str(settings.series), xType = str(settings.x_type, sampleMarks.has(mark) || mark === 'densityheatmap' ? 'number' : mark === 'calendar' ? 'date' : 'category');
+    const data = scene.data(), xKey = str(settings.x, str(layers[0]?.x)), yKey = str(settings.y, str(layers[0]?.y)), seriesKey = str(settings.series), xType = sampleMarks.has(mark) && authored.x_type === undefined ? 'number' : str(settings.x_type, mark === 'densityheatmap' ? 'number' : mark === 'calendar' ? 'date' : 'category');
     if (settings.iso === true && typeof settings.depth === 'string')
         for (const datum of data) {
             const depth = valueAt(datum.values, settings.depth);
@@ -142,7 +144,7 @@ export function drawChart(scene) {
             scene.extrusionDepths.set(entry.item.occurrence, depth);
     };
     const axes = (xDomain, yDomain, categories) => {
-        const primitive = [label(mark === 'histogram' ? str(settings.normalize, 'count') : mark === 'density' ? 'Density' : str(settings.unit, str(settings.y)), plot.x, plot.y - 12, 11), path(`M${plot.x},${plot.y}V${plot.y + plot.height}H${plot.x + plot.width}`)];
+        const primitive = [label(mark === 'histogram' ? normalizationName(settings.normalize) : mark === 'density' ? 'Density' : str(settings.unit, str(settings.y)), plot.x, plot.y - 12, 11), path(`M${plot.x},${plot.y}V${plot.y + plot.height}H${plot.x + plot.width}`)];
         for (let i = 0; i <= 5; i++) {
             const y = plot.y + plot.height * (1 - i / 5);
             primitive.push(path(`M${plot.x},${y}H${plot.x + plot.width}`, '#e2e8f0'), label(numberLabel(interpolate(yDomain[0], yDomain[1], i / 5)), plot.x - 6, y + 4, 10, { 'text-anchor': 'end' }));
@@ -420,7 +422,7 @@ export function drawChart(scene) {
             scene.add(method === 'linear' ? 'Linear trend' : 'LOESS trend', plot, [path(pointsPath(ends), '#dc2626', 'none', { 'stroke-dasharray': '6 3' })], scene.view, plotted.flatMap(p => p.datum.contributors), method === 'loess' ? 'Local linear fit; tricube weights; 2/3 span; no robust iterations' : 'Least-squares linear fit');
         }
         catch (error) {
-            scene.issue(String(error), 'DDN-PJW04', 'warning');
+            scene.issue(errorText(error), 'DDN-PJW04', 'warning');
         }
     }
     const error = object(settings.error);
@@ -484,13 +486,13 @@ function drawSamples(scene, points, mark, plot, axes) {
             });
         }
         catch (error) {
-            scene.issue(String(error));
+            scene.issue(errorText(error));
             return;
         }
         const xd = [bins[0].low, bins.at(-1).high], yd = extent(bins.map(bin => bin.value), true), xs = scale(xd, [plot.x, plot.x + plot.width]), ys = scale(yd, [plot.y + plot.height, plot.y]);
         axes(xd, yd);
-        bins.forEach(bin => { const b = { x: xs(bin.low), y: ys(bin.value), width: Math.max(.1, xs(bin.high) - xs(bin.low) - Math.min(1, (xs(bin.high) - xs(bin.low)) * .1)), height: plot.y + plot.height - ys(bin.value) }; const members = bin.indices.map(i => points[i].datum); scene.add(`${numberLabel(bin.low)}–${numberLabel(bin.high)}: ${numberLabel(bin.value)}`, b, [box(b, colors[0], 'none')], members[0]?.source ?? scene.view, members.flatMap(d => d.contributors), `${bin.count} contributing observations; normalization ${String(settings.normalize ?? 'count')}`); });
-        scene.caption(`n=${samples.length}; ${bins.length} equal-width bins; left inclusive, right exclusive except final bin; ${String(settings.normalize ?? 'count')}.`);
+        bins.forEach(bin => { const b = { x: xs(bin.low), y: ys(bin.value), width: Math.max(.1, xs(bin.high) - xs(bin.low) - Math.min(1, (xs(bin.high) - xs(bin.low)) * .1)), height: plot.y + plot.height - ys(bin.value) }; const members = bin.indices.map(i => points[i].datum); scene.add(`${numberLabel(bin.low)}–${numberLabel(bin.high)}: ${numberLabel(bin.value)}`, b, [box(b, colors[0], 'none')], members[0]?.source ?? scene.view, members.flatMap(d => d.contributors), `${bin.count} contributing observations; normalization ${normalizationName(settings.normalize)}`); });
+        scene.caption(`n=${sum(bins.map(bin => bin.count))}; ${bins.length} equal-width bins; left inclusive, right exclusive except final bin; ${normalizationName(settings.normalize)}.`);
         return;
     }
     if (mark === 'density') {
@@ -502,7 +504,7 @@ function drawSamples(scene, points, mark, plot, axes) {
             scene.caption(`Gaussian KDE; n=${samples.length}; bandwidth ${numberLabel(kde.bandwidth)}; area under curve ≈ 1.`);
         }
         catch (error) {
-            scene.issue(String(error), 'DDN-PJ132');
+            scene.issue(errorText(error), 'DDN-PJ132');
         }
         return;
     }
@@ -516,7 +518,13 @@ function drawSamples(scene, points, mark, plot, axes) {
         scene.add('Theoretical normal quantiles', plot, [label('Theoretical normal quantiles', plot.x + plot.width / 2, plot.y + plot.height + 40, 11, { 'text-anchor': 'middle' })]);
         ordered.forEach((p, i) => { const xy = pairs[i], x = xs(xy[0]), y = ys(xy[1]); scene.add(`Rank ${i + 1}: ${xy[1]}`, { x: x - 4, y: y - 4, width: 8, height: 8 }, [ellipse(x, y, 4)], p.datum.source, p.datum.contributors); });
         const q1 = quantileContributors(samples, .25).value, q3 = quantileContributors(samples, .75).value, slope = (q3 - q1) / (inverseNormal(.75) - inverseNormal(.25)), intercept = q1 - slope * inverseNormal(.25);
-        scene.add('Quartile reference', plot, [path(pointsPath(xd.map(x => [xs(x), ys(intercept + slope * x)])), '#64748b', 'none', { 'stroke-dasharray': '5 3' })]);
+        // The reference line is clipped to the plot: the x ends are inside it, so only y needs clipping.
+        const ends = xd.map(x => [xs(x), ys(intercept + slope * x)]), top = plot.y, bottom = plot.y + plot.height, dy = ends[1][1] - ends[0][1];
+        const t0 = dy === 0 ? (ends[0][1] >= top && ends[0][1] <= bottom ? 0 : 1) : Math.max(0, Math.min((top - ends[0][1]) / dy, (bottom - ends[0][1]) / dy)), t1 = dy === 0 ? (t0 === 0 ? 1 : 0) : Math.min(1, Math.max((top - ends[0][1]) / dy, (bottom - ends[0][1]) / dy));
+        if (t0 < t1) {
+            const at = (t) => [ends[0][0] + (ends[1][0] - ends[0][0]) * t, ends[0][1] + dy * t];
+            scene.add('Quartile reference', plot, [path(pointsPath([at(t0), at(t1)]), '#64748b', 'none', { 'stroke-dasharray': '5 3' })]);
+        }
         scene.caption(`Normal Q–Q: theoretical normal quantiles against sample${scene.settings.unit ? ' (' + scene.settings.unit + ')' : ''}; quartile reference line; n=${samples.length}.`);
         return;
     }
@@ -551,7 +559,7 @@ function drawDistributions(scene, points, mark, plot, axes) {
             return kernelDensity(group.map(p => p.y), 61);
         }
         catch (error) {
-            scene.issue(String(error), 'DDN-PJ132');
+            scene.issue(errorText(error), 'DDN-PJ132');
             return undefined;
         }
     }) : [];

@@ -1,7 +1,7 @@
 {
   "format": "ddn-modular-1",
   "version": "ddn-next-1",
-  "releaseHash": "476b87545b237a0d15402c01de28ae60a878d2b2171838f851addcb6f7a9edaa",
+  "releaseHash": "3c896e976d8ed6091780de238df8e7922f8e88e1124682c583f41ddd7fc7b9d0",
   "license": "GPL-2.0-or-later",
   "licenseFile": "LICENSE",
   "notices": "NOTICE.md",
@@ -12,7 +12,7 @@
     "api:designer": {
       "kind": "api",
       "moduleId": "api-designer.js",
-      "chunkId": "chunk-35a227b115734bc79d3d",
+      "chunkId": "chunk-61ac84d008845e110f20",
       "chunks": [
         "chunk-a37ac9bb9c0562e1c1a6",
         "chunk-f37b30e172eef25abd2f",
@@ -25,32 +25,32 @@
         "chunk-4c7d3c11fdde7437723c",
         "chunk-ec2c4fd553ad002459d7",
         "chunk-321d82764ea1cc9a612c",
-        "chunk-5a428583009a0eefb563",
-        "chunk-8aa880dc34292711d057",
-        "chunk-73f0bfef50445709e75b",
         "chunk-6c5721aa544e5a7f33cc",
+        "chunk-8aa880dc34292711d057",
         "chunk-f62a01fc76acf2290e4d",
         "chunk-ecc77d214fa657554e89",
         "chunk-abea51571997ba4015c3",
-        "chunk-dd401b5b6575eb0713fd",
-        "chunk-e24ada30ece6d8e0d79c",
-        "chunk-9b1576717fe498db9961",
-        "chunk-7c3328be9f47f717a1d4",
-        "chunk-84b71bfba0c4e50d7b65",
-        "chunk-9b091d7f5d5902520054",
+        "chunk-c1364ceec5934137ee5a",
+        "chunk-32e9d83cff84b6d1b733",
         "chunk-4b67b6bf35c1d83467f8",
-        "chunk-a220fc67c1e35b9944d9",
-        "chunk-a30bbe9d5634db6fe427",
-        "chunk-edaf30566c463a004f05",
-        "chunk-2916fecdea41da245c98",
+        "chunk-5a428583009a0eefb563",
         "chunk-5ee6bed5173eaefa4371",
         "chunk-66230d1b3150df4b10b0",
+        "chunk-73f0bfef50445709e75b",
+        "chunk-84b71bfba0c4e50d7b65",
+        "chunk-9b091d7f5d5902520054",
+        "chunk-a220fc67c1e35b9944d9",
+        "chunk-a30bbe9d5634db6fe427",
+        "chunk-a391ad2a9e33f421e1c5",
         "chunk-d77e2b882600c2ed0c1d",
-        "chunk-35a227b115734bc79d3d"
+        "chunk-e5868fd45cc5ea12a781",
+        "chunk-f7ba7f00349cd273b2e6",
+        "chunk-ecdda60a4ffd103f97d7",
+        "chunk-61ac84d008845e110f20"
       ],
       "moduleCount": 33,
-      "rawBytes": 1009233,
-      "gzipBytes": 330126
+      "rawBytes": 1009289,
+      "gzipBytes": 330143
     },
     "api:verifier": {
       "kind": "api",
@@ -79,39 +79,39 @@
     "api:viewer": {
       "kind": "api",
       "moduleId": "api-viewer.js",
-      "chunkId": "chunk-a325f199e233e316217f",
+      "chunkId": "chunk-f71f860a86840c1eb7f1",
       "chunks": [
-        "chunk-84b71bfba0c4e50d7b65",
         "chunk-8830aa931da547a1f79d",
+        "chunk-bdfda2c8e550dd95d860",
+        "chunk-d7eb966c38a0e9892640",
         "chunk-8cfd70fab77a5c7a55f1",
         "chunk-4c7d3c11fdde7437723c",
         "chunk-ec2c4fd553ad002459d7",
+        "chunk-321d82764ea1cc9a612c",
         "chunk-6c5721aa544e5a7f33cc",
-        "chunk-4b67b6bf35c1d83467f8",
         "chunk-8aa880dc34292711d057",
+        "chunk-a37ac9bb9c0562e1c1a6",
         "chunk-f62a01fc76acf2290e4d",
         "chunk-ecc77d214fa657554e89",
         "chunk-abea51571997ba4015c3",
-        "chunk-a220fc67c1e35b9944d9",
-        "chunk-bdfda2c8e550dd95d860",
-        "chunk-d7eb966c38a0e9892640",
-        "chunk-321d82764ea1cc9a612c",
-        "chunk-a37ac9bb9c0562e1c1a6",
-        "chunk-dd401b5b6575eb0713fd",
+        "chunk-c1364ceec5934137ee5a",
         "chunk-f37b30e172eef25abd2f",
-        "chunk-e24ada30ece6d8e0d79c",
-        "chunk-edaf30566c463a004f05",
-        "chunk-305865993cebb4cce7df",
-        "chunk-a325f199e233e316217f"
+        "chunk-32e9d83cff84b6d1b733",
+        "chunk-84b71bfba0c4e50d7b65",
+        "chunk-4b67b6bf35c1d83467f8",
+        "chunk-a220fc67c1e35b9944d9",
+        "chunk-a391ad2a9e33f421e1c5",
+        "chunk-1010c1cc4d5197ee2e8d",
+        "chunk-f71f860a86840c1eb7f1"
       ],
       "moduleCount": 22,
-      "rawBytes": 768703,
-      "gzipBytes": 249854
+      "rawBytes": 768759,
+      "gzipBytes": 249886
     },
     "designer": {
       "kind": "utility",
       "moduleId": "designer.js",
-      "chunkId": "chunk-21faee80cde08e2d562b",
+      "chunkId": "chunk-32b8045bbada2b3b570f",
       "chunks": [
         "chunk-a37ac9bb9c0562e1c1a6",
         "chunk-f37b30e172eef25abd2f",
@@ -124,33 +124,33 @@
         "chunk-4c7d3c11fdde7437723c",
         "chunk-ec2c4fd553ad002459d7",
         "chunk-321d82764ea1cc9a612c",
-        "chunk-5a428583009a0eefb563",
-        "chunk-8aa880dc34292711d057",
-        "chunk-73f0bfef50445709e75b",
         "chunk-6c5721aa544e5a7f33cc",
+        "chunk-8aa880dc34292711d057",
         "chunk-f62a01fc76acf2290e4d",
         "chunk-ecc77d214fa657554e89",
         "chunk-abea51571997ba4015c3",
-        "chunk-dd401b5b6575eb0713fd",
-        "chunk-e24ada30ece6d8e0d79c",
-        "chunk-9b1576717fe498db9961",
-        "chunk-7c3328be9f47f717a1d4",
-        "chunk-84b71bfba0c4e50d7b65",
-        "chunk-9b091d7f5d5902520054",
+        "chunk-c1364ceec5934137ee5a",
+        "chunk-32e9d83cff84b6d1b733",
         "chunk-4b67b6bf35c1d83467f8",
-        "chunk-a220fc67c1e35b9944d9",
-        "chunk-a30bbe9d5634db6fe427",
-        "chunk-edaf30566c463a004f05",
-        "chunk-2916fecdea41da245c98",
+        "chunk-5a428583009a0eefb563",
         "chunk-5ee6bed5173eaefa4371",
         "chunk-66230d1b3150df4b10b0",
+        "chunk-73f0bfef50445709e75b",
+        "chunk-84b71bfba0c4e50d7b65",
+        "chunk-9b091d7f5d5902520054",
+        "chunk-a220fc67c1e35b9944d9",
+        "chunk-a30bbe9d5634db6fe427",
+        "chunk-a391ad2a9e33f421e1c5",
         "chunk-d77e2b882600c2ed0c1d",
+        "chunk-e5868fd45cc5ea12a781",
+        "chunk-f7ba7f00349cd273b2e6",
+        "chunk-ecdda60a4ffd103f97d7",
         "chunk-f19fc9f996620fe0c4eb",
-        "chunk-21faee80cde08e2d562b"
+        "chunk-32b8045bbada2b3b570f"
       ],
       "moduleCount": 34,
-      "rawBytes": 1128419,
-      "gzipBytes": 367542
+      "rawBytes": 1128475,
+      "gzipBytes": 367565
     },
     "module:shared/animation-UPTIM3D6.js": {
       "kind": "utility",
@@ -164,10 +164,10 @@
       "rawBytes": 5631,
       "gzipBytes": 2993
     },
-    "module:shared/appearance-HOMGQWIO.js": {
+    "module:shared/appearance-6UESHD5D.js": {
       "kind": "utility",
-      "moduleId": "shared/appearance-HOMGQWIO.js",
-      "chunkId": "chunk-685a23fe88914130a44c",
+      "moduleId": "shared/appearance-6UESHD5D.js",
+      "chunkId": "chunk-5cbd558b1e7241c22da6",
       "chunks": [
         "chunk-a37ac9bb9c0562e1c1a6",
         "chunk-f37b30e172eef25abd2f",
@@ -179,23 +179,23 @@
         "chunk-4c7d3c11fdde7437723c",
         "chunk-ec2c4fd553ad002459d7",
         "chunk-321d82764ea1cc9a612c",
-        "chunk-5ee6bed5173eaefa4371",
-        "chunk-66230d1b3150df4b10b0",
         "chunk-6c5721aa544e5a7f33cc",
-        "chunk-84b71bfba0c4e50d7b65",
         "chunk-8aa880dc34292711d057",
         "chunk-f62a01fc76acf2290e4d",
         "chunk-ecc77d214fa657554e89",
         "chunk-abea51571997ba4015c3",
-        "chunk-dd401b5b6575eb0713fd",
-        "chunk-e24ada30ece6d8e0d79c",
-        "chunk-9b1576717fe498db9961",
+        "chunk-c1364ceec5934137ee5a",
+        "chunk-32e9d83cff84b6d1b733",
+        "chunk-5ee6bed5173eaefa4371",
+        "chunk-66230d1b3150df4b10b0",
+        "chunk-84b71bfba0c4e50d7b65",
         "chunk-d77e2b882600c2ed0c1d",
-        "chunk-685a23fe88914130a44c"
+        "chunk-e5868fd45cc5ea12a781",
+        "chunk-5cbd558b1e7241c22da6"
       ],
       "moduleCount": 23,
-      "rawBytes": 822846,
-      "gzipBytes": 268124
+      "rawBytes": 822902,
+      "gzipBytes": 268157
     },
     "module:shared/live-source-RS7NHO65.js": {
       "kind": "utility",
@@ -217,10 +217,10 @@
       "rawBytes": 241967,
       "gzipBytes": 64199
     },
-    "module:shared/new-diagram-KMJSEQUA.js": {
+    "module:shared/new-diagram-HJPB4JXL.js": {
       "kind": "utility",
-      "moduleId": "shared/new-diagram-KMJSEQUA.js",
-      "chunkId": "chunk-f0ffd60aa60ec1c9e3c2",
+      "moduleId": "shared/new-diagram-HJPB4JXL.js",
+      "chunkId": "chunk-9d45bff17258497d0055",
       "chunks": [
         "chunk-8830aa931da547a1f79d",
         "chunk-bdfda2c8e550dd95d860",
@@ -229,31 +229,31 @@
         "chunk-4c7d3c11fdde7437723c",
         "chunk-ec2c4fd553ad002459d7",
         "chunk-321d82764ea1cc9a612c",
+        "chunk-6c5721aa544e5a7f33cc",
+        "chunk-8aa880dc34292711d057",
         "chunk-a37ac9bb9c0562e1c1a6",
+        "chunk-f62a01fc76acf2290e4d",
+        "chunk-ecc77d214fa657554e89",
+        "chunk-abea51571997ba4015c3",
+        "chunk-c1364ceec5934137ee5a",
         "chunk-f37b30e172eef25abd2f",
+        "chunk-32e9d83cff84b6d1b733",
         "chunk-5a428583009a0eefb563",
         "chunk-5ee6bed5173eaefa4371",
         "chunk-66230d1b3150df4b10b0",
-        "chunk-6c5721aa544e5a7f33cc",
-        "chunk-8aa880dc34292711d057",
         "chunk-a30bbe9d5634db6fe427",
-        "chunk-f62a01fc76acf2290e4d",
         "chunk-7a89c11460d6b43014ef",
         "chunk-84b71bfba0c4e50d7b65",
-        "chunk-ecc77d214fa657554e89",
-        "chunk-abea51571997ba4015c3",
-        "chunk-dd401b5b6575eb0713fd",
-        "chunk-e24ada30ece6d8e0d79c",
-        "chunk-f0ffd60aa60ec1c9e3c2"
+        "chunk-9d45bff17258497d0055"
       ],
       "moduleCount": 23,
-      "rawBytes": 816066,
-      "gzipBytes": 266952
+      "rawBytes": 816122,
+      "gzipBytes": 266988
     },
-    "module:shared/properties-4WOUO5BE.js": {
+    "module:shared/properties-XIJOPDO2.js": {
       "kind": "utility",
-      "moduleId": "shared/properties-4WOUO5BE.js",
-      "chunkId": "chunk-6b51a005970cdfbb48b3",
+      "moduleId": "shared/properties-XIJOPDO2.js",
+      "chunkId": "chunk-e3187b88661dd59391bc",
       "chunks": [
         "chunk-a37ac9bb9c0562e1c1a6",
         "chunk-f37b30e172eef25abd2f",
@@ -265,28 +265,28 @@
         "chunk-4c7d3c11fdde7437723c",
         "chunk-ec2c4fd553ad002459d7",
         "chunk-321d82764ea1cc9a612c",
-        "chunk-5ee6bed5173eaefa4371",
-        "chunk-66230d1b3150df4b10b0",
         "chunk-6c5721aa544e5a7f33cc",
         "chunk-8aa880dc34292711d057",
         "chunk-f62a01fc76acf2290e4d",
         "chunk-ecc77d214fa657554e89",
         "chunk-abea51571997ba4015c3",
-        "chunk-dd401b5b6575eb0713fd",
-        "chunk-e24ada30ece6d8e0d79c",
-        "chunk-9b1576717fe498db9961",
-        "chunk-7c3328be9f47f717a1d4",
+        "chunk-c1364ceec5934137ee5a",
+        "chunk-32e9d83cff84b6d1b733",
+        "chunk-5ee6bed5173eaefa4371",
+        "chunk-66230d1b3150df4b10b0",
         "chunk-84b71bfba0c4e50d7b65",
-        "chunk-6b51a005970cdfbb48b3"
+        "chunk-e5868fd45cc5ea12a781",
+        "chunk-f7ba7f00349cd273b2e6",
+        "chunk-e3187b88661dd59391bc"
       ],
       "moduleCount": 23,
-      "rawBytes": 821958,
-      "gzipBytes": 268082
+      "rawBytes": 822014,
+      "gzipBytes": 268115
     },
-    "module:shared/symbol-Q6ZGGSXJ.js": {
+    "module:shared/symbol-4OTOEZ3S.js": {
       "kind": "utility",
-      "moduleId": "shared/symbol-Q6ZGGSXJ.js",
-      "chunkId": "chunk-2e95fe2601a7afade7b2",
+      "moduleId": "shared/symbol-4OTOEZ3S.js",
+      "chunkId": "chunk-ddcc80d60af70efa421f",
       "chunks": [
         "chunk-a37ac9bb9c0562e1c1a6",
         "chunk-f37b30e172eef25abd2f",
@@ -298,22 +298,22 @@
         "chunk-4c7d3c11fdde7437723c",
         "chunk-ec2c4fd553ad002459d7",
         "chunk-321d82764ea1cc9a612c",
-        "chunk-5ee6bed5173eaefa4371",
-        "chunk-66230d1b3150df4b10b0",
         "chunk-6c5721aa544e5a7f33cc",
-        "chunk-84b71bfba0c4e50d7b65",
         "chunk-8aa880dc34292711d057",
         "chunk-f62a01fc76acf2290e4d",
         "chunk-ecc77d214fa657554e89",
         "chunk-abea51571997ba4015c3",
-        "chunk-dd401b5b6575eb0713fd",
-        "chunk-e24ada30ece6d8e0d79c",
-        "chunk-9b1576717fe498db9961",
-        "chunk-2e95fe2601a7afade7b2"
+        "chunk-c1364ceec5934137ee5a",
+        "chunk-32e9d83cff84b6d1b733",
+        "chunk-5ee6bed5173eaefa4371",
+        "chunk-66230d1b3150df4b10b0",
+        "chunk-84b71bfba0c4e50d7b65",
+        "chunk-e5868fd45cc5ea12a781",
+        "chunk-ddcc80d60af70efa421f"
       ],
       "moduleCount": 22,
-      "rawBytes": 811119,
-      "gzipBytes": 263881
+      "rawBytes": 811175,
+      "gzipBytes": 263911
     },
     "module:shared/view-picker-FBZXF26M.js": {
       "kind": "utility",
@@ -352,216 +352,216 @@
     "render:charts": {
       "kind": "rendering",
       "moduleId": "render-charts.js",
-      "chunkId": "chunk-42a4561f34b1ae1709c9",
+      "chunkId": "chunk-ddf898d77ab1dde0aa0c",
       "chunks": [
         "chunk-8830aa931da547a1f79d",
         "chunk-bdfda2c8e550dd95d860",
-        "chunk-dd401b5b6575eb0713fd",
-        "chunk-00e3037f080ee521043c",
+        "chunk-c1364ceec5934137ee5a",
+        "chunk-507a006760c8cf9de7ff",
         "chunk-8cfd70fab77a5c7a55f1",
         "chunk-4c7d3c11fdde7437723c",
         "chunk-ec2c4fd553ad002459d7",
         "chunk-d70fbb62d5d20a5d8288",
-        "chunk-c19c44bec75ad1048864",
-        "chunk-00ea2d2958c86baf696a",
-        "chunk-04c0f8836ace3e3afc6f",
-        "chunk-0e32c70e37cca654b0d2",
-        "chunk-2522a788d5fbdfd957d1",
+        "chunk-79c36ec73af983b40666",
+        "chunk-1c8366ffebe11a32ef39",
+        "chunk-30ab7188ca523f73ad7e",
+        "chunk-3f4f96c6b5b292ce1fff",
+        "chunk-72883720e1abfdb23fe4",
         "chunk-84b71bfba0c4e50d7b65",
-        "chunk-91a0e5b239af1585acef",
-        "chunk-42a4561f34b1ae1709c9"
+        "chunk-dbabe2c8859bd8f485cc",
+        "chunk-ddf898d77ab1dde0aa0c"
       ],
       "moduleCount": 16,
-      "rawBytes": 346251,
-      "gzipBytes": 107817
+      "rawBytes": 346647,
+      "gzipBytes": 108016
     },
     "render:charts-density-calendar": {
       "kind": "rendering",
       "moduleId": "render-charts-density-calendar.js",
-      "chunkId": "chunk-f0abd5ba5578419f3a6b",
+      "chunkId": "chunk-420ac8290b437fdc81cc",
       "chunks": [
         "chunk-8830aa931da547a1f79d",
         "chunk-bdfda2c8e550dd95d860",
-        "chunk-dd401b5b6575eb0713fd",
-        "chunk-00e3037f080ee521043c",
+        "chunk-c1364ceec5934137ee5a",
+        "chunk-507a006760c8cf9de7ff",
         "chunk-8cfd70fab77a5c7a55f1",
         "chunk-4c7d3c11fdde7437723c",
         "chunk-ec2c4fd553ad002459d7",
         "chunk-d70fbb62d5d20a5d8288",
-        "chunk-c19c44bec75ad1048864",
-        "chunk-04c0f8836ace3e3afc6f",
+        "chunk-79c36ec73af983b40666",
+        "chunk-3f4f96c6b5b292ce1fff",
         "chunk-84b71bfba0c4e50d7b65",
-        "chunk-f0abd5ba5578419f3a6b"
+        "chunk-420ac8290b437fdc81cc"
       ],
       "moduleCount": 12,
-      "rawBytes": 341018,
-      "gzipBytes": 104648
+      "rawBytes": 341414,
+      "gzipBytes": 104844
     },
     "render:charts-hierarchy": {
       "kind": "rendering",
       "moduleId": "render-charts-hierarchy.js",
-      "chunkId": "chunk-18549ab38ab7dbf7ccff",
+      "chunkId": "chunk-b589f609864751ca80bb",
       "chunks": [
         "chunk-8830aa931da547a1f79d",
         "chunk-bdfda2c8e550dd95d860",
-        "chunk-dd401b5b6575eb0713fd",
-        "chunk-00e3037f080ee521043c",
+        "chunk-c1364ceec5934137ee5a",
+        "chunk-507a006760c8cf9de7ff",
         "chunk-8cfd70fab77a5c7a55f1",
         "chunk-4c7d3c11fdde7437723c",
         "chunk-ec2c4fd553ad002459d7",
         "chunk-d70fbb62d5d20a5d8288",
-        "chunk-c19c44bec75ad1048864",
-        "chunk-00ea2d2958c86baf696a",
+        "chunk-79c36ec73af983b40666",
+        "chunk-30ab7188ca523f73ad7e",
         "chunk-84b71bfba0c4e50d7b65",
-        "chunk-18549ab38ab7dbf7ccff"
+        "chunk-b589f609864751ca80bb"
       ],
       "moduleCount": 12,
-      "rawBytes": 341036,
-      "gzipBytes": 104654
+      "rawBytes": 341432,
+      "gzipBytes": 104851
     },
     "render:charts-relationships": {
       "kind": "rendering",
       "moduleId": "render-charts-relationships.js",
-      "chunkId": "chunk-7c9432b34ca4703c6bee",
+      "chunkId": "chunk-64e1ef02b788f40ba294",
       "chunks": [
         "chunk-8830aa931da547a1f79d",
-        "chunk-bdfda2c8e550dd95d860",
-        "chunk-dd401b5b6575eb0713fd",
-        "chunk-00e3037f080ee521043c",
         "chunk-8cfd70fab77a5c7a55f1",
         "chunk-4c7d3c11fdde7437723c",
-        "chunk-84b71bfba0c4e50d7b65",
+        "chunk-bdfda2c8e550dd95d860",
+        "chunk-c1364ceec5934137ee5a",
+        "chunk-507a006760c8cf9de7ff",
         "chunk-ec2c4fd553ad002459d7",
         "chunk-d70fbb62d5d20a5d8288",
-        "chunk-c19c44bec75ad1048864",
-        "chunk-91a0e5b239af1585acef",
-        "chunk-7c9432b34ca4703c6bee"
+        "chunk-79c36ec73af983b40666",
+        "chunk-72883720e1abfdb23fe4",
+        "chunk-84b71bfba0c4e50d7b65",
+        "chunk-64e1ef02b788f40ba294"
       ],
       "moduleCount": 12,
-      "rawBytes": 341020,
-      "gzipBytes": 104647
+      "rawBytes": 341416,
+      "gzipBytes": 104847
     },
     "render:charts-standard": {
       "kind": "rendering",
       "moduleId": "render-charts-standard.js",
-      "chunkId": "chunk-5ff06bef5564c7c597f5",
+      "chunkId": "chunk-659b647df21b1ff3dd65",
       "chunks": [
         "chunk-8830aa931da547a1f79d",
-        "chunk-bdfda2c8e550dd95d860",
-        "chunk-dd401b5b6575eb0713fd",
-        "chunk-00e3037f080ee521043c",
         "chunk-8cfd70fab77a5c7a55f1",
         "chunk-4c7d3c11fdde7437723c",
+        "chunk-bdfda2c8e550dd95d860",
+        "chunk-c1364ceec5934137ee5a",
+        "chunk-507a006760c8cf9de7ff",
         "chunk-ec2c4fd553ad002459d7",
         "chunk-d70fbb62d5d20a5d8288",
-        "chunk-c19c44bec75ad1048864",
-        "chunk-0e32c70e37cca654b0d2",
+        "chunk-79c36ec73af983b40666",
         "chunk-84b71bfba0c4e50d7b65",
-        "chunk-5ff06bef5564c7c597f5"
+        "chunk-dbabe2c8859bd8f485cc",
+        "chunk-659b647df21b1ff3dd65"
       ],
       "moduleCount": 12,
-      "rawBytes": 341017,
-      "gzipBytes": 104646
+      "rawBytes": 341413,
+      "gzipBytes": 104847
     },
     "render:charts-statistics": {
       "kind": "rendering",
       "moduleId": "render-charts-statistics.js",
-      "chunkId": "chunk-261732801043860d0038",
+      "chunkId": "chunk-18cae03b166454527c35",
       "chunks": [
         "chunk-8830aa931da547a1f79d",
         "chunk-bdfda2c8e550dd95d860",
-        "chunk-dd401b5b6575eb0713fd",
-        "chunk-00e3037f080ee521043c",
+        "chunk-c1364ceec5934137ee5a",
+        "chunk-507a006760c8cf9de7ff",
         "chunk-8cfd70fab77a5c7a55f1",
         "chunk-4c7d3c11fdde7437723c",
         "chunk-ec2c4fd553ad002459d7",
         "chunk-d70fbb62d5d20a5d8288",
-        "chunk-c19c44bec75ad1048864",
-        "chunk-2522a788d5fbdfd957d1",
+        "chunk-79c36ec73af983b40666",
+        "chunk-1c8366ffebe11a32ef39",
         "chunk-84b71bfba0c4e50d7b65",
-        "chunk-261732801043860d0038"
+        "chunk-18cae03b166454527c35"
       ],
       "moduleCount": 12,
-      "rawBytes": 341078,
-      "gzipBytes": 104666
+      "rawBytes": 341474,
+      "gzipBytes": 104864
     },
     "render:geography": {
       "kind": "rendering",
       "moduleId": "render-geography.js",
-      "chunkId": "chunk-f66a05f5541fe5f00ae2",
+      "chunkId": "chunk-544bf8b55ac17179f819",
       "chunks": [
         "chunk-8830aa931da547a1f79d",
         "chunk-bdfda2c8e550dd95d860",
-        "chunk-dd401b5b6575eb0713fd",
-        "chunk-00e3037f080ee521043c",
-        "chunk-b2d516ad90ae5f21adbe",
-        "chunk-b11437be0c03c6169b0b",
-        "chunk-4328b24783db3faeddc5",
-        "chunk-4b65a0022228faae39cf",
+        "chunk-c1364ceec5934137ee5a",
+        "chunk-06b6a47c7062c6b19fe0",
+        "chunk-507a006760c8cf9de7ff",
+        "chunk-503a39752c67b89e8a4b",
+        "chunk-42305728d130ab5fa797",
+        "chunk-6968e31c72df110d652e",
         "chunk-84b71bfba0c4e50d7b65",
-        "chunk-afe56f2b865afa999751",
-        "chunk-f66a05f5541fe5f00ae2"
+        "chunk-f14900838b3ed24cf335",
+        "chunk-544bf8b55ac17179f819"
       ],
       "moduleCount": 11,
-      "rawBytes": 60819,
-      "gzipBytes": 25516
+      "rawBytes": 60876,
+      "gzipBytes": 25551
     },
     "render:geography-choropleth": {
       "kind": "rendering",
       "moduleId": "render-geography-choropleth.js",
-      "chunkId": "chunk-2bab12d23fdbc4c84992",
+      "chunkId": "chunk-dab65cb94bb44124d9d2",
       "chunks": [
         "chunk-8830aa931da547a1f79d",
         "chunk-bdfda2c8e550dd95d860",
-        "chunk-dd401b5b6575eb0713fd",
-        "chunk-00e3037f080ee521043c",
+        "chunk-c1364ceec5934137ee5a",
+        "chunk-06b6a47c7062c6b19fe0",
+        "chunk-507a006760c8cf9de7ff",
+        "chunk-503a39752c67b89e8a4b",
+        "chunk-6968e31c72df110d652e",
         "chunk-84b71bfba0c4e50d7b65",
-        "chunk-b2d516ad90ae5f21adbe",
-        "chunk-b11437be0c03c6169b0b",
-        "chunk-afe56f2b865afa999751",
-        "chunk-2bab12d23fdbc4c84992"
+        "chunk-dab65cb94bb44124d9d2"
       ],
       "moduleCount": 9,
-      "rawBytes": 58415,
-      "gzipBytes": 24014
+      "rawBytes": 58472,
+      "gzipBytes": 24041
     },
     "render:geography-outline": {
       "kind": "rendering",
       "moduleId": "render-geography-outline.js",
-      "chunkId": "chunk-3049025b2e6e9b6ef3f1",
+      "chunkId": "chunk-fdd6fc5848a0a310173d",
       "chunks": [
         "chunk-8830aa931da547a1f79d",
         "chunk-bdfda2c8e550dd95d860",
-        "chunk-dd401b5b6575eb0713fd",
-        "chunk-00e3037f080ee521043c",
-        "chunk-b2d516ad90ae5f21adbe",
-        "chunk-b11437be0c03c6169b0b",
-        "chunk-4b65a0022228faae39cf",
+        "chunk-c1364ceec5934137ee5a",
+        "chunk-06b6a47c7062c6b19fe0",
+        "chunk-507a006760c8cf9de7ff",
+        "chunk-503a39752c67b89e8a4b",
+        "chunk-42305728d130ab5fa797",
         "chunk-84b71bfba0c4e50d7b65",
-        "chunk-3049025b2e6e9b6ef3f1"
+        "chunk-fdd6fc5848a0a310173d"
       ],
       "moduleCount": 9,
-      "rawBytes": 58403,
-      "gzipBytes": 24003
+      "rawBytes": 58460,
+      "gzipBytes": 24035
     },
     "render:geography-symbols": {
       "kind": "rendering",
       "moduleId": "render-geography-symbols.js",
-      "chunkId": "chunk-c0d082147840190ec0b4",
+      "chunkId": "chunk-a312d0f328645f6bb2d7",
       "chunks": [
         "chunk-8830aa931da547a1f79d",
         "chunk-bdfda2c8e550dd95d860",
-        "chunk-dd401b5b6575eb0713fd",
-        "chunk-00e3037f080ee521043c",
-        "chunk-b2d516ad90ae5f21adbe",
-        "chunk-b11437be0c03c6169b0b",
-        "chunk-4328b24783db3faeddc5",
+        "chunk-c1364ceec5934137ee5a",
+        "chunk-06b6a47c7062c6b19fe0",
+        "chunk-507a006760c8cf9de7ff",
+        "chunk-503a39752c67b89e8a4b",
         "chunk-84b71bfba0c4e50d7b65",
-        "chunk-c0d082147840190ec0b4"
+        "chunk-f14900838b3ed24cf335",
+        "chunk-a312d0f328645f6bb2d7"
       ],
       "moduleCount": 9,
-      "rawBytes": 58403,
-      "gzipBytes": 24005
+      "rawBytes": 58460,
+      "gzipBytes": 24038
     },
     "render:graphs": {
       "kind": "rendering",
@@ -732,150 +732,150 @@
     "render:surfaces": {
       "kind": "rendering",
       "moduleId": "render-surfaces.js",
-      "chunkId": "chunk-ccd827bdc72db90029e6",
+      "chunkId": "chunk-5abd72fd82d81faa920a",
       "chunks": [
         "chunk-8830aa931da547a1f79d",
         "chunk-bdfda2c8e550dd95d860",
-        "chunk-dd401b5b6575eb0713fd",
-        "chunk-00e3037f080ee521043c",
-        "chunk-b2d516ad90ae5f21adbe",
+        "chunk-c1364ceec5934137ee5a",
+        "chunk-06b6a47c7062c6b19fe0",
         "chunk-8cfd70fab77a5c7a55f1",
         "chunk-4c7d3c11fdde7437723c",
+        "chunk-507a006760c8cf9de7ff",
         "chunk-ec2c4fd553ad002459d7",
         "chunk-d70fbb62d5d20a5d8288",
         "chunk-d7eb966c38a0e9892640",
-        "chunk-2e8d731dfaa1247b75ff",
-        "chunk-2beaa46b52c9ac6790cb",
-        "chunk-77dce88128f7172083d7",
+        "chunk-ed450f2264f717963fa8",
+        "chunk-7fae8a693bcc235b4c00",
         "chunk-84b71bfba0c4e50d7b65",
-        "chunk-b08f12c4d0bed959ba52",
-        "chunk-d1913430f599d6800135",
-        "chunk-fefe9f942e0489f5f1df",
-        "chunk-ccd827bdc72db90029e6"
+        "chunk-a09b561d9813cf9a9db7",
+        "chunk-c7cdac353bd40a864251",
+        "chunk-dd35273b1370ae03fce7",
+        "chunk-f6254e36525cd6b4014d",
+        "chunk-5abd72fd82d81faa920a"
       ],
       "moduleCount": 18,
-      "rawBytes": 323689,
-      "gzipBytes": 102159
+      "rawBytes": 323749,
+      "gzipBytes": 102198
     },
     "render:surfaces-canvases": {
       "kind": "rendering",
       "moduleId": "render-surfaces-canvases.js",
-      "chunkId": "chunk-55477254a91f8983218a",
+      "chunkId": "chunk-06599df7c03c86cc0d64",
       "chunks": [
         "chunk-8830aa931da547a1f79d",
         "chunk-bdfda2c8e550dd95d860",
-        "chunk-dd401b5b6575eb0713fd",
-        "chunk-00e3037f080ee521043c",
-        "chunk-b2d516ad90ae5f21adbe",
+        "chunk-c1364ceec5934137ee5a",
+        "chunk-06b6a47c7062c6b19fe0",
         "chunk-8cfd70fab77a5c7a55f1",
         "chunk-4c7d3c11fdde7437723c",
+        "chunk-507a006760c8cf9de7ff",
+        "chunk-84b71bfba0c4e50d7b65",
         "chunk-ec2c4fd553ad002459d7",
         "chunk-d70fbb62d5d20a5d8288",
         "chunk-d7eb966c38a0e9892640",
-        "chunk-2e8d731dfaa1247b75ff",
-        "chunk-2beaa46b52c9ac6790cb",
-        "chunk-84b71bfba0c4e50d7b65",
-        "chunk-55477254a91f8983218a"
+        "chunk-ed450f2264f717963fa8",
+        "chunk-c7cdac353bd40a864251",
+        "chunk-06599df7c03c86cc0d64"
       ],
       "moduleCount": 14,
-      "rawBytes": 318650,
-      "gzipBytes": 99065
+      "rawBytes": 318710,
+      "gzipBytes": 99100
     },
     "render:surfaces-decisions": {
       "kind": "rendering",
       "moduleId": "render-surfaces-decisions.js",
-      "chunkId": "chunk-4f0d4e10a67244e9df4d",
+      "chunkId": "chunk-5382bc0f5985db6eecdc",
       "chunks": [
         "chunk-8830aa931da547a1f79d",
         "chunk-bdfda2c8e550dd95d860",
-        "chunk-dd401b5b6575eb0713fd",
-        "chunk-00e3037f080ee521043c",
-        "chunk-b2d516ad90ae5f21adbe",
+        "chunk-c1364ceec5934137ee5a",
+        "chunk-06b6a47c7062c6b19fe0",
         "chunk-8cfd70fab77a5c7a55f1",
         "chunk-4c7d3c11fdde7437723c",
+        "chunk-507a006760c8cf9de7ff",
         "chunk-ec2c4fd553ad002459d7",
         "chunk-d70fbb62d5d20a5d8288",
         "chunk-d7eb966c38a0e9892640",
-        "chunk-2e8d731dfaa1247b75ff",
+        "chunk-ed450f2264f717963fa8",
+        "chunk-7fae8a693bcc235b4c00",
         "chunk-84b71bfba0c4e50d7b65",
-        "chunk-b08f12c4d0bed959ba52",
-        "chunk-4f0d4e10a67244e9df4d"
+        "chunk-5382bc0f5985db6eecdc"
       ],
       "moduleCount": 14,
-      "rawBytes": 318548,
-      "gzipBytes": 99028
+      "rawBytes": 318608,
+      "gzipBytes": 99067
     },
     "render:surfaces-matrices": {
       "kind": "rendering",
       "moduleId": "render-surfaces-matrices.js",
-      "chunkId": "chunk-64fd95cda458cb86eba7",
+      "chunkId": "chunk-a5711a92ac5b2ec5143c",
       "chunks": [
         "chunk-8830aa931da547a1f79d",
         "chunk-bdfda2c8e550dd95d860",
-        "chunk-dd401b5b6575eb0713fd",
-        "chunk-00e3037f080ee521043c",
-        "chunk-b2d516ad90ae5f21adbe",
+        "chunk-c1364ceec5934137ee5a",
+        "chunk-06b6a47c7062c6b19fe0",
         "chunk-8cfd70fab77a5c7a55f1",
         "chunk-4c7d3c11fdde7437723c",
+        "chunk-507a006760c8cf9de7ff",
+        "chunk-84b71bfba0c4e50d7b65",
         "chunk-ec2c4fd553ad002459d7",
         "chunk-d70fbb62d5d20a5d8288",
         "chunk-d7eb966c38a0e9892640",
-        "chunk-2e8d731dfaa1247b75ff",
-        "chunk-84b71bfba0c4e50d7b65",
-        "chunk-fefe9f942e0489f5f1df",
-        "chunk-64fd95cda458cb86eba7"
+        "chunk-ed450f2264f717963fa8",
+        "chunk-a09b561d9813cf9a9db7",
+        "chunk-a5711a92ac5b2ec5143c"
       ],
       "moduleCount": 14,
-      "rawBytes": 318667,
-      "gzipBytes": 99073
+      "rawBytes": 318727,
+      "gzipBytes": 99109
     },
     "render:surfaces-panels": {
       "kind": "rendering",
       "moduleId": "render-surfaces-panels.js",
-      "chunkId": "chunk-e2d892ab3f149afb78af",
+      "chunkId": "chunk-f298309e0dd40043518e",
       "chunks": [
         "chunk-8830aa931da547a1f79d",
         "chunk-bdfda2c8e550dd95d860",
-        "chunk-dd401b5b6575eb0713fd",
-        "chunk-00e3037f080ee521043c",
-        "chunk-b2d516ad90ae5f21adbe",
+        "chunk-c1364ceec5934137ee5a",
+        "chunk-06b6a47c7062c6b19fe0",
         "chunk-8cfd70fab77a5c7a55f1",
         "chunk-4c7d3c11fdde7437723c",
+        "chunk-507a006760c8cf9de7ff",
+        "chunk-84b71bfba0c4e50d7b65",
         "chunk-ec2c4fd553ad002459d7",
         "chunk-d70fbb62d5d20a5d8288",
         "chunk-d7eb966c38a0e9892640",
-        "chunk-2e8d731dfaa1247b75ff",
-        "chunk-77dce88128f7172083d7",
-        "chunk-84b71bfba0c4e50d7b65",
-        "chunk-e2d892ab3f149afb78af"
+        "chunk-ed450f2264f717963fa8",
+        "chunk-f6254e36525cd6b4014d",
+        "chunk-f298309e0dd40043518e"
       ],
       "moduleCount": 14,
-      "rawBytes": 318611,
-      "gzipBytes": 99060
+      "rawBytes": 318671,
+      "gzipBytes": 99091
     },
     "render:surfaces-timeline": {
       "kind": "rendering",
       "moduleId": "render-surfaces-timeline.js",
-      "chunkId": "chunk-ac292b99e23817b85f88",
+      "chunkId": "chunk-8890dffb3d71658fef5c",
       "chunks": [
         "chunk-8830aa931da547a1f79d",
         "chunk-bdfda2c8e550dd95d860",
-        "chunk-dd401b5b6575eb0713fd",
-        "chunk-00e3037f080ee521043c",
-        "chunk-b2d516ad90ae5f21adbe",
+        "chunk-c1364ceec5934137ee5a",
+        "chunk-06b6a47c7062c6b19fe0",
         "chunk-8cfd70fab77a5c7a55f1",
         "chunk-4c7d3c11fdde7437723c",
+        "chunk-507a006760c8cf9de7ff",
+        "chunk-84b71bfba0c4e50d7b65",
         "chunk-ec2c4fd553ad002459d7",
         "chunk-d70fbb62d5d20a5d8288",
         "chunk-d7eb966c38a0e9892640",
-        "chunk-2e8d731dfaa1247b75ff",
-        "chunk-84b71bfba0c4e50d7b65",
-        "chunk-d1913430f599d6800135",
-        "chunk-ac292b99e23817b85f88"
+        "chunk-ed450f2264f717963fa8",
+        "chunk-dd35273b1370ae03fce7",
+        "chunk-8890dffb3d71658fef5c"
       ],
       "moduleCount": 14,
-      "rawBytes": 318545,
-      "gzipBytes": 99029
+      "rawBytes": 318605,
+      "gzipBytes": 99063
     },
     "schema:native": {
       "kind": "utility",
@@ -1423,37 +1423,37 @@
     "viewer": {
       "kind": "utility",
       "moduleId": "viewer.js",
-      "chunkId": "chunk-8852268e026093060319",
+      "chunkId": "chunk-ff4d4ef2730ff0834f99",
       "chunks": [
         "chunk-a37ac9bb9c0562e1c1a6",
         "chunk-f37b30e172eef25abd2f",
         "chunk-02e07d9d9a06009a6fdd",
         "chunk-06c32f08906425bbea5e",
-        "chunk-84b71bfba0c4e50d7b65",
         "chunk-8830aa931da547a1f79d",
+        "chunk-bdfda2c8e550dd95d860",
+        "chunk-d7eb966c38a0e9892640",
         "chunk-8cfd70fab77a5c7a55f1",
         "chunk-4c7d3c11fdde7437723c",
         "chunk-ec2c4fd553ad002459d7",
+        "chunk-321d82764ea1cc9a612c",
         "chunk-6c5721aa544e5a7f33cc",
-        "chunk-4b67b6bf35c1d83467f8",
         "chunk-8aa880dc34292711d057",
         "chunk-f62a01fc76acf2290e4d",
         "chunk-ecc77d214fa657554e89",
         "chunk-abea51571997ba4015c3",
+        "chunk-c1364ceec5934137ee5a",
+        "chunk-32e9d83cff84b6d1b733",
+        "chunk-84b71bfba0c4e50d7b65",
+        "chunk-4b67b6bf35c1d83467f8",
         "chunk-a220fc67c1e35b9944d9",
-        "chunk-bdfda2c8e550dd95d860",
-        "chunk-d7eb966c38a0e9892640",
-        "chunk-321d82764ea1cc9a612c",
-        "chunk-dd401b5b6575eb0713fd",
-        "chunk-e24ada30ece6d8e0d79c",
-        "chunk-edaf30566c463a004f05",
-        "chunk-305865993cebb4cce7df",
+        "chunk-a391ad2a9e33f421e1c5",
+        "chunk-1010c1cc4d5197ee2e8d",
         "chunk-f19fc9f996620fe0c4eb",
-        "chunk-8852268e026093060319"
+        "chunk-ff4d4ef2730ff0834f99"
       ],
       "moduleCount": 25,
-      "rawBytes": 898423,
-      "gzipBytes": 291769
+      "rawBytes": 898479,
+      "gzipBytes": 291800
     },
     "worker": {
       "kind": "worker",
@@ -1494,11 +1494,11 @@
         "api:viewer",
         "designer",
         "module:shared/animation-UPTIM3D6.js",
-        "module:shared/appearance-HOMGQWIO.js",
+        "module:shared/appearance-6UESHD5D.js",
         "module:shared/live-source-RS7NHO65.js",
-        "module:shared/new-diagram-KMJSEQUA.js",
-        "module:shared/properties-4WOUO5BE.js",
-        "module:shared/symbol-Q6ZGGSXJ.js",
+        "module:shared/new-diagram-HJPB4JXL.js",
+        "module:shared/properties-XIJOPDO2.js",
+        "module:shared/symbol-4OTOEZ3S.js",
         "module:shared/view-picker-FBZXF26M.js",
         "module:shared/zip-4RHTSAA3.js",
         "render:charts",
@@ -1568,11 +1568,11 @@
         "api:verifier",
         "api:viewer",
         "designer",
-        "module:shared/appearance-HOMGQWIO.js",
+        "module:shared/appearance-6UESHD5D.js",
         "module:shared/live-source-RS7NHO65.js",
-        "module:shared/new-diagram-KMJSEQUA.js",
-        "module:shared/properties-4WOUO5BE.js",
-        "module:shared/symbol-Q6ZGGSXJ.js",
+        "module:shared/new-diagram-HJPB4JXL.js",
+        "module:shared/properties-XIJOPDO2.js",
+        "module:shared/symbol-4OTOEZ3S.js",
         "module:shared/view-picker-FBZXF26M.js",
         "render:charts",
         "render:charts-density-calendar",
@@ -1629,6 +1629,91 @@
       "gzipBytes": 3477
     },
     {
+      "id": "chunk-bdfda2c8e550dd95d860",
+      "file": "chunks/chunk-bdfda2c8e550dd95d860.js",
+      "hash": "f46485b62efb65c5866d9c5e2b6040e50ceaf377b0d86cd8305e15e877d43b00",
+      "dependencies": [
+        "chunk-8830aa931da547a1f79d"
+      ],
+      "moduleIds": [
+        "shared/chunk-QXXSIBCP.js"
+      ],
+      "entries": [
+        "api:designer",
+        "api:viewer",
+        "designer",
+        "module:shared/appearance-6UESHD5D.js",
+        "module:shared/new-diagram-HJPB4JXL.js",
+        "module:shared/properties-XIJOPDO2.js",
+        "module:shared/symbol-4OTOEZ3S.js",
+        "render:charts",
+        "render:charts-density-calendar",
+        "render:charts-hierarchy",
+        "render:charts-relationships",
+        "render:charts-standard",
+        "render:charts-statistics",
+        "render:geography",
+        "render:geography-choropleth",
+        "render:geography-outline",
+        "render:geography-symbols",
+        "render:graphs",
+        "render:graphs-architecture",
+        "render:graphs-erd",
+        "render:graphs-process",
+        "render:graphs-specialist",
+        "render:graphs-systems",
+        "render:graphs-uml",
+        "render:surfaces",
+        "render:surfaces-canvases",
+        "render:surfaces-decisions",
+        "render:surfaces-matrices",
+        "render:surfaces-panels",
+        "render:surfaces-timeline",
+        "viewer"
+      ],
+      "rawBytes": 4670,
+      "gzipBytes": 2302
+    },
+    {
+      "id": "chunk-c1364ceec5934137ee5a",
+      "file": "chunks/chunk-c1364ceec5934137ee5a.js",
+      "hash": "0a1de7d3705b17bfdfc55ed2ebfda556b8b787ed1d16f110d6e1b5eb6ae5840c",
+      "dependencies": [
+        "chunk-bdfda2c8e550dd95d860"
+      ],
+      "moduleIds": [
+        "shared/chunk-3QEHDVMA.js"
+      ],
+      "entries": [
+        "api:designer",
+        "api:viewer",
+        "designer",
+        "module:shared/appearance-6UESHD5D.js",
+        "module:shared/new-diagram-HJPB4JXL.js",
+        "module:shared/properties-XIJOPDO2.js",
+        "module:shared/symbol-4OTOEZ3S.js",
+        "render:charts",
+        "render:charts-density-calendar",
+        "render:charts-hierarchy",
+        "render:charts-relationships",
+        "render:charts-standard",
+        "render:charts-statistics",
+        "render:geography",
+        "render:geography-choropleth",
+        "render:geography-outline",
+        "render:geography-symbols",
+        "render:surfaces",
+        "render:surfaces-canvases",
+        "render:surfaces-decisions",
+        "render:surfaces-matrices",
+        "render:surfaces-panels",
+        "render:surfaces-timeline",
+        "viewer"
+      ],
+      "rawBytes": 20052,
+      "gzipBytes": 8076
+    },
+    {
       "id": "chunk-8cfd70fab77a5c7a55f1",
       "file": "chunks/chunk-8cfd70fab77a5c7a55f1.js",
       "hash": "2bb79df11e4f4557308e07da6a0402f891d6a1643fe45baaef445f9195d6cc6d",
@@ -1643,11 +1728,11 @@
         "api:verifier",
         "api:viewer",
         "designer",
-        "module:shared/appearance-HOMGQWIO.js",
+        "module:shared/appearance-6UESHD5D.js",
         "module:shared/live-source-RS7NHO65.js",
-        "module:shared/new-diagram-KMJSEQUA.js",
-        "module:shared/properties-4WOUO5BE.js",
-        "module:shared/symbol-Q6ZGGSXJ.js",
+        "module:shared/new-diagram-HJPB4JXL.js",
+        "module:shared/properties-XIJOPDO2.js",
+        "module:shared/symbol-4OTOEZ3S.js",
         "module:shared/view-picker-FBZXF26M.js",
         "render:charts",
         "render:charts-density-calendar",
@@ -1714,11 +1799,11 @@
         "api:verifier",
         "api:viewer",
         "designer",
-        "module:shared/appearance-HOMGQWIO.js",
+        "module:shared/appearance-6UESHD5D.js",
         "module:shared/live-source-RS7NHO65.js",
-        "module:shared/new-diagram-KMJSEQUA.js",
-        "module:shared/properties-4WOUO5BE.js",
-        "module:shared/symbol-Q6ZGGSXJ.js",
+        "module:shared/new-diagram-HJPB4JXL.js",
+        "module:shared/properties-XIJOPDO2.js",
+        "module:shared/symbol-4OTOEZ3S.js",
         "module:shared/view-picker-FBZXF26M.js",
         "render:charts",
         "render:charts-density-calendar",
@@ -1784,11 +1869,11 @@
         "api:verifier",
         "api:viewer",
         "designer",
-        "module:shared/appearance-HOMGQWIO.js",
+        "module:shared/appearance-6UESHD5D.js",
         "module:shared/live-source-RS7NHO65.js",
-        "module:shared/new-diagram-KMJSEQUA.js",
-        "module:shared/properties-4WOUO5BE.js",
-        "module:shared/symbol-Q6ZGGSXJ.js",
+        "module:shared/new-diagram-HJPB4JXL.js",
+        "module:shared/properties-XIJOPDO2.js",
+        "module:shared/symbol-4OTOEZ3S.js",
         "module:shared/view-picker-FBZXF26M.js",
         "verifier",
         "viewer",
@@ -1796,68 +1881,6 @@
       ],
       "rawBytes": 75911,
       "gzipBytes": 24743
-    },
-    {
-      "id": "chunk-06c32f08906425bbea5e",
-      "file": "chunks/chunk-06c32f08906425bbea5e.js",
-      "hash": "4eaecdfa11c1148320668c3bc7545aa87629948f178cdbc79813418e6d0f3a12",
-      "dependencies": [],
-      "moduleIds": [
-        "shared/chunk-2W62E2BQ.js"
-      ],
-      "entries": [
-        "api:designer",
-        "designer",
-        "module:shared/live-source-RS7NHO65.js",
-        "verifier",
-        "viewer"
-      ],
-      "rawBytes": 1108,
-      "gzipBytes": 735
-    },
-    {
-      "id": "chunk-a37ac9bb9c0562e1c1a6",
-      "file": "chunks/chunk-a37ac9bb9c0562e1c1a6.js",
-      "hash": "8a2461336f41b7da672f526c9634e59b0b3c7b996baab2802632a22186b88d56",
-      "dependencies": [],
-      "moduleIds": [
-        "shared/chunk-OS4EQZZQ.js"
-      ],
-      "entries": [
-        "api:designer",
-        "api:viewer",
-        "designer",
-        "module:shared/appearance-HOMGQWIO.js",
-        "module:shared/live-source-RS7NHO65.js",
-        "module:shared/new-diagram-KMJSEQUA.js",
-        "module:shared/properties-4WOUO5BE.js",
-        "module:shared/symbol-Q6ZGGSXJ.js",
-        "module:shared/view-picker-FBZXF26M.js",
-        "verifier",
-        "viewer"
-      ],
-      "rawBytes": 4779,
-      "gzipBytes": 2469
-    },
-    {
-      "id": "chunk-73f0bfef50445709e75b",
-      "file": "chunks/chunk-73f0bfef50445709e75b.js",
-      "hash": "4d02f4db3d6efe14b2982014f9c7f8f05d68dfaddedabe155f903dabd9324866",
-      "dependencies": [
-        "chunk-06c32f08906425bbea5e",
-        "chunk-8aa880dc34292711d057",
-        "chunk-a37ac9bb9c0562e1c1a6"
-      ],
-      "moduleIds": [
-        "shared/chunk-I7RJAYLR.js"
-      ],
-      "entries": [
-        "api:designer",
-        "designer",
-        "module:shared/live-source-RS7NHO65.js"
-      ],
-      "rawBytes": 2993,
-      "gzipBytes": 1630
     },
     {
       "id": "chunk-ec2c4fd553ad002459d7",
@@ -1874,10 +1897,10 @@
         "api:verifier",
         "api:viewer",
         "designer",
-        "module:shared/appearance-HOMGQWIO.js",
-        "module:shared/new-diagram-KMJSEQUA.js",
-        "module:shared/properties-4WOUO5BE.js",
-        "module:shared/symbol-Q6ZGGSXJ.js",
+        "module:shared/appearance-6UESHD5D.js",
+        "module:shared/new-diagram-HJPB4JXL.js",
+        "module:shared/properties-XIJOPDO2.js",
+        "module:shared/symbol-4OTOEZ3S.js",
         "module:shared/view-picker-FBZXF26M.js",
         "render:charts",
         "render:charts-density-calendar",
@@ -1929,6 +1952,85 @@
       "gzipBytes": 8009
     },
     {
+      "id": "chunk-f62a01fc76acf2290e4d",
+      "file": "chunks/chunk-f62a01fc76acf2290e4d.js",
+      "hash": "77f702e03176bde67a56739b724267b54c44541b0266305e7c79ecffd626b26e",
+      "dependencies": [],
+      "moduleIds": [
+        "shared/chunk-DYRWPLHH.js"
+      ],
+      "entries": [
+        "api:designer",
+        "api:verifier",
+        "api:viewer",
+        "designer",
+        "module:shared/appearance-6UESHD5D.js",
+        "module:shared/new-diagram-HJPB4JXL.js",
+        "module:shared/properties-XIJOPDO2.js",
+        "module:shared/symbol-4OTOEZ3S.js",
+        "module:shared/view-picker-FBZXF26M.js",
+        "verifier",
+        "viewer",
+        "worker"
+      ],
+      "rawBytes": 1528,
+      "gzipBytes": 917
+    },
+    {
+      "id": "chunk-ecc77d214fa657554e89",
+      "file": "chunks/chunk-ecc77d214fa657554e89.js",
+      "hash": "4e06c655846a44ca73090d706e4032708e60f0c807c42875796375e26e23d5d3",
+      "dependencies": [
+        "chunk-4c7d3c11fdde7437723c",
+        "chunk-8aa880dc34292711d057",
+        "chunk-ec2c4fd553ad002459d7",
+        "chunk-f62a01fc76acf2290e4d"
+      ],
+      "moduleIds": [
+        "shared/chunk-FVQ5AHYX.js"
+      ],
+      "entries": [
+        "api:designer",
+        "api:verifier",
+        "api:viewer",
+        "designer",
+        "module:shared/appearance-6UESHD5D.js",
+        "module:shared/new-diagram-HJPB4JXL.js",
+        "module:shared/properties-XIJOPDO2.js",
+        "module:shared/symbol-4OTOEZ3S.js",
+        "verifier",
+        "viewer",
+        "worker"
+      ],
+      "rawBytes": 68022,
+      "gzipBytes": 23790
+    },
+    {
+      "id": "chunk-abea51571997ba4015c3",
+      "file": "chunks/chunk-abea51571997ba4015c3.js",
+      "hash": "0544181dbf66776ee05d5d842a4be4dcb68dedc66501d9849b5d1b6cb501139e",
+      "dependencies": [
+        "chunk-ecc77d214fa657554e89"
+      ],
+      "moduleIds": [
+        "shared/chunk-E5Z4QFYV.js"
+      ],
+      "entries": [
+        "api:designer",
+        "api:verifier",
+        "api:viewer",
+        "designer",
+        "module:shared/appearance-6UESHD5D.js",
+        "module:shared/new-diagram-HJPB4JXL.js",
+        "module:shared/properties-XIJOPDO2.js",
+        "module:shared/symbol-4OTOEZ3S.js",
+        "verifier",
+        "viewer"
+      ],
+      "rawBytes": 1062,
+      "gzipBytes": 702
+    },
+    {
       "id": "chunk-d7eb966c38a0e9892640",
       "file": "chunks/chunk-d7eb966c38a0e9892640.js",
       "hash": "f8718479442a8ad7e5a0ade7ecb3ba77a9deb015739eaa04d3bf811453d9570e",
@@ -1940,10 +2042,10 @@
         "api:designer",
         "api:viewer",
         "designer",
-        "module:shared/appearance-HOMGQWIO.js",
-        "module:shared/new-diagram-KMJSEQUA.js",
-        "module:shared/properties-4WOUO5BE.js",
-        "module:shared/symbol-Q6ZGGSXJ.js",
+        "module:shared/appearance-6UESHD5D.js",
+        "module:shared/new-diagram-HJPB4JXL.js",
+        "module:shared/properties-XIJOPDO2.js",
+        "module:shared/symbol-4OTOEZ3S.js",
         "render:graphs",
         "render:graphs-architecture",
         "render:graphs-erd",
@@ -1963,52 +2065,6 @@
       "gzipBytes": 1903
     },
     {
-      "id": "chunk-bdfda2c8e550dd95d860",
-      "file": "chunks/chunk-bdfda2c8e550dd95d860.js",
-      "hash": "f46485b62efb65c5866d9c5e2b6040e50ceaf377b0d86cd8305e15e877d43b00",
-      "dependencies": [
-        "chunk-8830aa931da547a1f79d"
-      ],
-      "moduleIds": [
-        "shared/chunk-QXXSIBCP.js"
-      ],
-      "entries": [
-        "api:designer",
-        "api:viewer",
-        "designer",
-        "module:shared/appearance-HOMGQWIO.js",
-        "module:shared/new-diagram-KMJSEQUA.js",
-        "module:shared/properties-4WOUO5BE.js",
-        "module:shared/symbol-Q6ZGGSXJ.js",
-        "render:charts",
-        "render:charts-density-calendar",
-        "render:charts-hierarchy",
-        "render:charts-relationships",
-        "render:charts-standard",
-        "render:charts-statistics",
-        "render:geography",
-        "render:geography-choropleth",
-        "render:geography-outline",
-        "render:geography-symbols",
-        "render:graphs",
-        "render:graphs-architecture",
-        "render:graphs-erd",
-        "render:graphs-process",
-        "render:graphs-specialist",
-        "render:graphs-systems",
-        "render:graphs-uml",
-        "render:surfaces",
-        "render:surfaces-canvases",
-        "render:surfaces-decisions",
-        "render:surfaces-matrices",
-        "render:surfaces-panels",
-        "render:surfaces-timeline",
-        "viewer"
-      ],
-      "rawBytes": 4670,
-      "gzipBytes": 2302
-    },
-    {
       "id": "chunk-321d82764ea1cc9a612c",
       "file": "chunks/chunk-321d82764ea1cc9a612c.js",
       "hash": "f41db073732e96ad2e7e5d6cf7363750bc33542ae6fbd540b839edf5ccb75746",
@@ -2024,10 +2080,10 @@
         "api:designer",
         "api:viewer",
         "designer",
-        "module:shared/appearance-HOMGQWIO.js",
-        "module:shared/new-diagram-KMJSEQUA.js",
-        "module:shared/properties-4WOUO5BE.js",
-        "module:shared/symbol-Q6ZGGSXJ.js",
+        "module:shared/appearance-6UESHD5D.js",
+        "module:shared/new-diagram-HJPB4JXL.js",
+        "module:shared/properties-XIJOPDO2.js",
+        "module:shared/symbol-4OTOEZ3S.js",
         "render:graphs",
         "render:graphs-architecture",
         "render:graphs-erd",
@@ -2039,6 +2095,92 @@
       ],
       "rawBytes": 188025,
       "gzipBytes": 63513
+    },
+    {
+      "id": "chunk-06c32f08906425bbea5e",
+      "file": "chunks/chunk-06c32f08906425bbea5e.js",
+      "hash": "4eaecdfa11c1148320668c3bc7545aa87629948f178cdbc79813418e6d0f3a12",
+      "dependencies": [],
+      "moduleIds": [
+        "shared/chunk-2W62E2BQ.js"
+      ],
+      "entries": [
+        "api:designer",
+        "designer",
+        "module:shared/live-source-RS7NHO65.js",
+        "verifier",
+        "viewer"
+      ],
+      "rawBytes": 1108,
+      "gzipBytes": 735
+    },
+    {
+      "id": "chunk-a37ac9bb9c0562e1c1a6",
+      "file": "chunks/chunk-a37ac9bb9c0562e1c1a6.js",
+      "hash": "8a2461336f41b7da672f526c9634e59b0b3c7b996baab2802632a22186b88d56",
+      "dependencies": [],
+      "moduleIds": [
+        "shared/chunk-OS4EQZZQ.js"
+      ],
+      "entries": [
+        "api:designer",
+        "api:viewer",
+        "designer",
+        "module:shared/appearance-6UESHD5D.js",
+        "module:shared/live-source-RS7NHO65.js",
+        "module:shared/new-diagram-HJPB4JXL.js",
+        "module:shared/properties-XIJOPDO2.js",
+        "module:shared/symbol-4OTOEZ3S.js",
+        "module:shared/view-picker-FBZXF26M.js",
+        "verifier",
+        "viewer"
+      ],
+      "rawBytes": 4779,
+      "gzipBytes": 2469
+    },
+    {
+      "id": "chunk-73f0bfef50445709e75b",
+      "file": "chunks/chunk-73f0bfef50445709e75b.js",
+      "hash": "4d02f4db3d6efe14b2982014f9c7f8f05d68dfaddedabe155f903dabd9324866",
+      "dependencies": [
+        "chunk-06c32f08906425bbea5e",
+        "chunk-8aa880dc34292711d057",
+        "chunk-a37ac9bb9c0562e1c1a6"
+      ],
+      "moduleIds": [
+        "shared/chunk-I7RJAYLR.js"
+      ],
+      "entries": [
+        "api:designer",
+        "designer",
+        "module:shared/live-source-RS7NHO65.js"
+      ],
+      "rawBytes": 2993,
+      "gzipBytes": 1630
+    },
+    {
+      "id": "chunk-f37b30e172eef25abd2f",
+      "file": "chunks/chunk-f37b30e172eef25abd2f.js",
+      "hash": "4167f375825bcd4d40d03b7ec281689a5ccdc86583165b349f85a8683d92bb68",
+      "dependencies": [
+        "chunk-a37ac9bb9c0562e1c1a6"
+      ],
+      "moduleIds": [
+        "shared/chunk-OMVL5KXO.js"
+      ],
+      "entries": [
+        "api:designer",
+        "api:viewer",
+        "designer",
+        "module:shared/appearance-6UESHD5D.js",
+        "module:shared/new-diagram-HJPB4JXL.js",
+        "module:shared/properties-XIJOPDO2.js",
+        "module:shared/symbol-4OTOEZ3S.js",
+        "verifier",
+        "viewer"
+      ],
+      "rawBytes": 53000,
+      "gzipBytes": 17757
     },
     {
       "id": "chunk-6c5721aa544e5a7f33cc",
@@ -2056,10 +2198,10 @@
         "api:verifier",
         "api:viewer",
         "designer",
-        "module:shared/appearance-HOMGQWIO.js",
-        "module:shared/new-diagram-KMJSEQUA.js",
-        "module:shared/properties-4WOUO5BE.js",
-        "module:shared/symbol-Q6ZGGSXJ.js",
+        "module:shared/appearance-6UESHD5D.js",
+        "module:shared/new-diagram-HJPB4JXL.js",
+        "module:shared/properties-XIJOPDO2.js",
+        "module:shared/symbol-4OTOEZ3S.js",
         "verifier",
         "verify:charts",
         "verify:charts-density-calendar",
@@ -2091,151 +2233,9 @@
       "gzipBytes": 1940
     },
     {
-      "id": "chunk-f62a01fc76acf2290e4d",
-      "file": "chunks/chunk-f62a01fc76acf2290e4d.js",
-      "hash": "77f702e03176bde67a56739b724267b54c44541b0266305e7c79ecffd626b26e",
-      "dependencies": [],
-      "moduleIds": [
-        "shared/chunk-DYRWPLHH.js"
-      ],
-      "entries": [
-        "api:designer",
-        "api:verifier",
-        "api:viewer",
-        "designer",
-        "module:shared/appearance-HOMGQWIO.js",
-        "module:shared/new-diagram-KMJSEQUA.js",
-        "module:shared/properties-4WOUO5BE.js",
-        "module:shared/symbol-Q6ZGGSXJ.js",
-        "module:shared/view-picker-FBZXF26M.js",
-        "verifier",
-        "viewer",
-        "worker"
-      ],
-      "rawBytes": 1528,
-      "gzipBytes": 917
-    },
-    {
-      "id": "chunk-ecc77d214fa657554e89",
-      "file": "chunks/chunk-ecc77d214fa657554e89.js",
-      "hash": "4e06c655846a44ca73090d706e4032708e60f0c807c42875796375e26e23d5d3",
-      "dependencies": [
-        "chunk-4c7d3c11fdde7437723c",
-        "chunk-8aa880dc34292711d057",
-        "chunk-ec2c4fd553ad002459d7",
-        "chunk-f62a01fc76acf2290e4d"
-      ],
-      "moduleIds": [
-        "shared/chunk-FVQ5AHYX.js"
-      ],
-      "entries": [
-        "api:designer",
-        "api:verifier",
-        "api:viewer",
-        "designer",
-        "module:shared/appearance-HOMGQWIO.js",
-        "module:shared/new-diagram-KMJSEQUA.js",
-        "module:shared/properties-4WOUO5BE.js",
-        "module:shared/symbol-Q6ZGGSXJ.js",
-        "verifier",
-        "viewer",
-        "worker"
-      ],
-      "rawBytes": 68022,
-      "gzipBytes": 23790
-    },
-    {
-      "id": "chunk-f37b30e172eef25abd2f",
-      "file": "chunks/chunk-f37b30e172eef25abd2f.js",
-      "hash": "4167f375825bcd4d40d03b7ec281689a5ccdc86583165b349f85a8683d92bb68",
-      "dependencies": [
-        "chunk-a37ac9bb9c0562e1c1a6"
-      ],
-      "moduleIds": [
-        "shared/chunk-OMVL5KXO.js"
-      ],
-      "entries": [
-        "api:designer",
-        "api:viewer",
-        "designer",
-        "module:shared/appearance-HOMGQWIO.js",
-        "module:shared/new-diagram-KMJSEQUA.js",
-        "module:shared/properties-4WOUO5BE.js",
-        "module:shared/symbol-Q6ZGGSXJ.js",
-        "verifier",
-        "viewer"
-      ],
-      "rawBytes": 53000,
-      "gzipBytes": 17757
-    },
-    {
-      "id": "chunk-dd401b5b6575eb0713fd",
-      "file": "chunks/chunk-dd401b5b6575eb0713fd.js",
-      "hash": "bf96cda38626b950863cd6b6c9c82e0ef2cd9298a996ae66de1a81f11839730e",
-      "dependencies": [
-        "chunk-bdfda2c8e550dd95d860"
-      ],
-      "moduleIds": [
-        "shared/chunk-7AFWXZ5E.js"
-      ],
-      "entries": [
-        "api:designer",
-        "api:viewer",
-        "designer",
-        "module:shared/appearance-HOMGQWIO.js",
-        "module:shared/new-diagram-KMJSEQUA.js",
-        "module:shared/properties-4WOUO5BE.js",
-        "module:shared/symbol-Q6ZGGSXJ.js",
-        "render:charts",
-        "render:charts-density-calendar",
-        "render:charts-hierarchy",
-        "render:charts-relationships",
-        "render:charts-standard",
-        "render:charts-statistics",
-        "render:geography",
-        "render:geography-choropleth",
-        "render:geography-outline",
-        "render:geography-symbols",
-        "render:surfaces",
-        "render:surfaces-canvases",
-        "render:surfaces-decisions",
-        "render:surfaces-matrices",
-        "render:surfaces-panels",
-        "render:surfaces-timeline",
-        "viewer"
-      ],
-      "rawBytes": 19996,
-      "gzipBytes": 8051
-    },
-    {
-      "id": "chunk-abea51571997ba4015c3",
-      "file": "chunks/chunk-abea51571997ba4015c3.js",
-      "hash": "0544181dbf66776ee05d5d842a4be4dcb68dedc66501d9849b5d1b6cb501139e",
-      "dependencies": [
-        "chunk-ecc77d214fa657554e89"
-      ],
-      "moduleIds": [
-        "shared/chunk-E5Z4QFYV.js"
-      ],
-      "entries": [
-        "api:designer",
-        "api:verifier",
-        "api:viewer",
-        "designer",
-        "module:shared/appearance-HOMGQWIO.js",
-        "module:shared/new-diagram-KMJSEQUA.js",
-        "module:shared/properties-4WOUO5BE.js",
-        "module:shared/symbol-Q6ZGGSXJ.js",
-        "verifier",
-        "viewer"
-      ],
-      "rawBytes": 1062,
-      "gzipBytes": 702
-    },
-    {
-      "id": "chunk-e24ada30ece6d8e0d79c",
-      "file": "chunks/chunk-e24ada30ece6d8e0d79c.js",
-      "hash": "921a30a3895f0d2f78735c58722425aa6141d5073446958e2d8adfc0f2651bff",
+      "id": "chunk-32e9d83cff84b6d1b733",
+      "file": "chunks/chunk-32e9d83cff84b6d1b733.js",
+      "hash": "c53b398c03542fc116918b5b0d59269e72b7fc929defa204564461b0c9934385",
       "dependencies": [
         "chunk-321d82764ea1cc9a612c",
         "chunk-4c7d3c11fdde7437723c",
@@ -2244,27 +2244,117 @@
         "chunk-a37ac9bb9c0562e1c1a6",
         "chunk-abea51571997ba4015c3",
         "chunk-bdfda2c8e550dd95d860",
+        "chunk-c1364ceec5934137ee5a",
         "chunk-d7eb966c38a0e9892640",
-        "chunk-dd401b5b6575eb0713fd",
         "chunk-ec2c4fd553ad002459d7",
         "chunk-ecc77d214fa657554e89",
         "chunk-f37b30e172eef25abd2f"
       ],
       "moduleIds": [
-        "shared/chunk-K5QAGMRD.js"
+        "shared/chunk-GZBBYRCC.js"
       ],
       "entries": [
         "api:designer",
         "api:viewer",
         "designer",
-        "module:shared/appearance-HOMGQWIO.js",
-        "module:shared/new-diagram-KMJSEQUA.js",
-        "module:shared/properties-4WOUO5BE.js",
-        "module:shared/symbol-Q6ZGGSXJ.js",
+        "module:shared/appearance-6UESHD5D.js",
+        "module:shared/new-diagram-HJPB4JXL.js",
+        "module:shared/properties-XIJOPDO2.js",
+        "module:shared/symbol-4OTOEZ3S.js",
         "viewer"
       ],
       "rawBytes": 158774,
-      "gzipBytes": 54226
+      "gzipBytes": 54229
+    },
+    {
+      "id": "chunk-e5868fd45cc5ea12a781",
+      "file": "chunks/chunk-e5868fd45cc5ea12a781.js",
+      "hash": "9608f24c25a38dadbf449435ee2fed093cc9d533bc2790094ff72ecdd4406139",
+      "dependencies": [
+        "chunk-32e9d83cff84b6d1b733",
+        "chunk-4c7d3c11fdde7437723c",
+        "chunk-8aa880dc34292711d057",
+        "chunk-a37ac9bb9c0562e1c1a6",
+        "chunk-ec2c4fd553ad002459d7",
+        "chunk-ecc77d214fa657554e89"
+      ],
+      "moduleIds": [
+        "shared/chunk-QJPHX6V6.js"
+      ],
+      "entries": [
+        "api:designer",
+        "designer",
+        "module:shared/appearance-6UESHD5D.js",
+        "module:shared/properties-XIJOPDO2.js",
+        "module:shared/symbol-4OTOEZ3S.js"
+      ],
+      "rawBytes": 33247,
+      "gzipBytes": 12166
+    },
+    {
+      "id": "chunk-5ee6bed5173eaefa4371",
+      "file": "chunks/chunk-5ee6bed5173eaefa4371.js",
+      "hash": "11e1891ae4e77b9b129ca4be944834f61eeb8a0a6d7fba7709d0a17e304a1acf",
+      "dependencies": [],
+      "moduleIds": [
+        "shared/chunk-7WBER65N.js"
+      ],
+      "entries": [
+        "api:designer",
+        "designer",
+        "module:shared/appearance-6UESHD5D.js",
+        "module:shared/new-diagram-HJPB4JXL.js",
+        "module:shared/properties-XIJOPDO2.js",
+        "module:shared/symbol-4OTOEZ3S.js"
+      ],
+      "rawBytes": 820,
+      "gzipBytes": 572
+    },
+    {
+      "id": "chunk-66230d1b3150df4b10b0",
+      "file": "chunks/chunk-66230d1b3150df4b10b0.js",
+      "hash": "0b69adf012ddab74e10ba24820a7eff97682e21d44ea3ca7eec1e6ffb0216070",
+      "dependencies": [
+        "chunk-a37ac9bb9c0562e1c1a6"
+      ],
+      "moduleIds": [
+        "shared/chunk-5PIGKRHS.js"
+      ],
+      "entries": [
+        "api:designer",
+        "designer",
+        "module:shared/appearance-6UESHD5D.js",
+        "module:shared/live-source-RS7NHO65.js",
+        "module:shared/new-diagram-HJPB4JXL.js",
+        "module:shared/properties-XIJOPDO2.js",
+        "module:shared/symbol-4OTOEZ3S.js",
+        "module:shared/view-picker-FBZXF26M.js"
+      ],
+      "rawBytes": 16309,
+      "gzipBytes": 5003
+    },
+    {
+      "id": "chunk-02e07d9d9a06009a6fdd",
+      "file": "chunks/chunk-02e07d9d9a06009a6fdd.js",
+      "hash": "a521779efcb659c85706f61cc6debd827d63033738684b6f11ca23282234dac2",
+      "dependencies": [
+        "chunk-a37ac9bb9c0562e1c1a6",
+        "chunk-f37b30e172eef25abd2f"
+      ],
+      "moduleIds": [
+        "shared/chunk-SUULZKKE.js"
+      ],
+      "entries": [
+        "api:designer",
+        "designer",
+        "module:shared/appearance-6UESHD5D.js",
+        "module:shared/properties-XIJOPDO2.js",
+        "module:shared/symbol-4OTOEZ3S.js",
+        "verifier",
+        "viewer"
+      ],
+      "rawBytes": 9741,
+      "gzipBytes": 4045
     },
     {
       "id": "chunk-4b67b6bf35c1d83467f8",
@@ -2341,18 +2431,18 @@
       "gzipBytes": 5451
     },
     {
-      "id": "chunk-edaf30566c463a004f05",
-      "file": "chunks/chunk-edaf30566c463a004f05.js",
-      "hash": "6593696d92350609ad6819e75a2db3a4a9e37331807962bef05f803eb32bea36",
+      "id": "chunk-a391ad2a9e33f421e1c5",
+      "file": "chunks/chunk-a391ad2a9e33f421e1c5.js",
+      "hash": "2c16bd4197a85adab6b07ac39a3ee852bcdf0449753b000f8ecae47a8e117c35",
       "dependencies": [
+        "chunk-32e9d83cff84b6d1b733",
         "chunk-4b67b6bf35c1d83467f8",
         "chunk-4c7d3c11fdde7437723c",
         "chunk-a220fc67c1e35b9944d9",
-        "chunk-e24ada30ece6d8e0d79c",
         "chunk-ec2c4fd553ad002459d7"
       ],
       "moduleIds": [
-        "shared/chunk-UXQHKS7S.js"
+        "shared/chunk-DSCPEY67.js"
       ],
       "entries": [
         "api:designer",
@@ -2361,135 +2451,7 @@
         "viewer"
       ],
       "rawBytes": 3995,
-      "gzipBytes": 1936
-    },
-    {
-      "id": "chunk-5ee6bed5173eaefa4371",
-      "file": "chunks/chunk-5ee6bed5173eaefa4371.js",
-      "hash": "11e1891ae4e77b9b129ca4be944834f61eeb8a0a6d7fba7709d0a17e304a1acf",
-      "dependencies": [],
-      "moduleIds": [
-        "shared/chunk-7WBER65N.js"
-      ],
-      "entries": [
-        "api:designer",
-        "designer",
-        "module:shared/appearance-HOMGQWIO.js",
-        "module:shared/new-diagram-KMJSEQUA.js",
-        "module:shared/properties-4WOUO5BE.js",
-        "module:shared/symbol-Q6ZGGSXJ.js"
-      ],
-      "rawBytes": 820,
-      "gzipBytes": 572
-    },
-    {
-      "id": "chunk-02e07d9d9a06009a6fdd",
-      "file": "chunks/chunk-02e07d9d9a06009a6fdd.js",
-      "hash": "a521779efcb659c85706f61cc6debd827d63033738684b6f11ca23282234dac2",
-      "dependencies": [
-        "chunk-a37ac9bb9c0562e1c1a6",
-        "chunk-f37b30e172eef25abd2f"
-      ],
-      "moduleIds": [
-        "shared/chunk-SUULZKKE.js"
-      ],
-      "entries": [
-        "api:designer",
-        "designer",
-        "module:shared/appearance-HOMGQWIO.js",
-        "module:shared/properties-4WOUO5BE.js",
-        "module:shared/symbol-Q6ZGGSXJ.js",
-        "verifier",
-        "viewer"
-      ],
-      "rawBytes": 9741,
-      "gzipBytes": 4045
-    },
-    {
-      "id": "chunk-a30bbe9d5634db6fe427",
-      "file": "chunks/chunk-a30bbe9d5634db6fe427.js",
-      "hash": "3cc1173ca5ef5c44b1e24adc12d2c99d8efa58a1986ce83f0bde02b7990d9a0d",
-      "dependencies": [
-        "chunk-8aa880dc34292711d057",
-        "chunk-ec2c4fd553ad002459d7"
-      ],
-      "moduleIds": [
-        "shared/chunk-RKX6GLPG.js"
-      ],
-      "entries": [
-        "api:designer",
-        "designer",
-        "module:shared/new-diagram-KMJSEQUA.js",
-        "module:shared/view-picker-FBZXF26M.js"
-      ],
-      "rawBytes": 1330,
-      "gzipBytes": 834
-    },
-    {
-      "id": "chunk-5a428583009a0eefb563",
-      "file": "chunks/chunk-5a428583009a0eefb563.js",
-      "hash": "9e6dcb70afcb1858c58bc3e83f6ce8f840b8da608ef6d28c7b9f7a919493ee71",
-      "dependencies": [
-        "chunk-a37ac9bb9c0562e1c1a6",
-        "chunk-f37b30e172eef25abd2f"
-      ],
-      "moduleIds": [
-        "shared/chunk-QE4UVXBM.js"
-      ],
-      "entries": [
-        "api:designer",
-        "designer",
-        "module:shared/new-diagram-KMJSEQUA.js"
-      ],
-      "rawBytes": 4263,
-      "gzipBytes": 2120
-    },
-    {
-      "id": "chunk-9b1576717fe498db9961",
-      "file": "chunks/chunk-9b1576717fe498db9961.js",
-      "hash": "3cb8366fef9b126c7bfea2dcb905deef6dbd73c027d9b7d7e9c9a024804992ec",
-      "dependencies": [
-        "chunk-4c7d3c11fdde7437723c",
-        "chunk-8aa880dc34292711d057",
-        "chunk-a37ac9bb9c0562e1c1a6",
-        "chunk-e24ada30ece6d8e0d79c",
-        "chunk-ec2c4fd553ad002459d7",
-        "chunk-ecc77d214fa657554e89"
-      ],
-      "moduleIds": [
-        "shared/chunk-ZU4GTNEU.js"
-      ],
-      "entries": [
-        "api:designer",
-        "designer",
-        "module:shared/appearance-HOMGQWIO.js",
-        "module:shared/properties-4WOUO5BE.js",
-        "module:shared/symbol-Q6ZGGSXJ.js"
-      ],
-      "rawBytes": 33247,
-      "gzipBytes": 12163
-    },
-    {
-      "id": "chunk-7c3328be9f47f717a1d4",
-      "file": "chunks/chunk-7c3328be9f47f717a1d4.js",
-      "hash": "69c0c80dbce8d22e02971107eeb69d375cd6099d8281b1ec3aaee7037f23d28b",
-      "dependencies": [
-        "chunk-02e07d9d9a06009a6fdd",
-        "chunk-4c7d3c11fdde7437723c",
-        "chunk-9b1576717fe498db9961",
-        "chunk-a37ac9bb9c0562e1c1a6",
-        "chunk-f37b30e172eef25abd2f"
-      ],
-      "moduleIds": [
-        "shared/chunk-RUW2NJQC.js"
-      ],
-      "entries": [
-        "api:designer",
-        "designer",
-        "module:shared/properties-4WOUO5BE.js"
-      ],
-      "rawBytes": 8187,
-      "gzipBytes": 3256
+      "gzipBytes": 1935
     },
     {
       "id": "chunk-9b091d7f5d5902520054",
@@ -2518,63 +2480,101 @@
       "gzipBytes": 1409
     },
     {
-      "id": "chunk-66230d1b3150df4b10b0",
-      "file": "chunks/chunk-66230d1b3150df4b10b0.js",
-      "hash": "0b69adf012ddab74e10ba24820a7eff97682e21d44ea3ca7eec1e6ffb0216070",
+      "id": "chunk-a30bbe9d5634db6fe427",
+      "file": "chunks/chunk-a30bbe9d5634db6fe427.js",
+      "hash": "3cc1173ca5ef5c44b1e24adc12d2c99d8efa58a1986ce83f0bde02b7990d9a0d",
       "dependencies": [
-        "chunk-a37ac9bb9c0562e1c1a6"
+        "chunk-8aa880dc34292711d057",
+        "chunk-ec2c4fd553ad002459d7"
       ],
       "moduleIds": [
-        "shared/chunk-5PIGKRHS.js"
+        "shared/chunk-RKX6GLPG.js"
       ],
       "entries": [
         "api:designer",
         "designer",
-        "module:shared/appearance-HOMGQWIO.js",
-        "module:shared/live-source-RS7NHO65.js",
-        "module:shared/new-diagram-KMJSEQUA.js",
-        "module:shared/properties-4WOUO5BE.js",
-        "module:shared/symbol-Q6ZGGSXJ.js",
+        "module:shared/new-diagram-HJPB4JXL.js",
         "module:shared/view-picker-FBZXF26M.js"
       ],
-      "rawBytes": 16309,
-      "gzipBytes": 5003
+      "rawBytes": 1330,
+      "gzipBytes": 834
     },
     {
-      "id": "chunk-2916fecdea41da245c98",
-      "file": "chunks/chunk-2916fecdea41da245c98.js",
-      "hash": "4f6bf9b53568693b3888a52c13f80ae7c5b3e5766f29a9a52043ff647900235b",
+      "id": "chunk-f7ba7f00349cd273b2e6",
+      "file": "chunks/chunk-f7ba7f00349cd273b2e6.js",
+      "hash": "8d7d48d3693722ea75769184dd420644321e025b7542a3a9f8e50c1958146fa0",
+      "dependencies": [
+        "chunk-02e07d9d9a06009a6fdd",
+        "chunk-4c7d3c11fdde7437723c",
+        "chunk-a37ac9bb9c0562e1c1a6",
+        "chunk-e5868fd45cc5ea12a781",
+        "chunk-f37b30e172eef25abd2f"
+      ],
+      "moduleIds": [
+        "shared/chunk-7573DXV5.js"
+      ],
+      "entries": [
+        "api:designer",
+        "designer",
+        "module:shared/properties-XIJOPDO2.js"
+      ],
+      "rawBytes": 8187,
+      "gzipBytes": 3255
+    },
+    {
+      "id": "chunk-5a428583009a0eefb563",
+      "file": "chunks/chunk-5a428583009a0eefb563.js",
+      "hash": "9e6dcb70afcb1858c58bc3e83f6ce8f840b8da608ef6d28c7b9f7a919493ee71",
+      "dependencies": [
+        "chunk-a37ac9bb9c0562e1c1a6",
+        "chunk-f37b30e172eef25abd2f"
+      ],
+      "moduleIds": [
+        "shared/chunk-QE4UVXBM.js"
+      ],
+      "entries": [
+        "api:designer",
+        "designer",
+        "module:shared/new-diagram-HJPB4JXL.js"
+      ],
+      "rawBytes": 4263,
+      "gzipBytes": 2120
+    },
+    {
+      "id": "chunk-ecdda60a4ffd103f97d7",
+      "file": "chunks/chunk-ecdda60a4ffd103f97d7.js",
+      "hash": "3a4912e30b0cf1d61cbe893c74699f86fc6005a30668b2a8a69957c95ec0cd12",
       "dependencies": [
         "chunk-02e07d9d9a06009a6fdd",
         "chunk-321d82764ea1cc9a612c",
+        "chunk-32e9d83cff84b6d1b733",
         "chunk-4c7d3c11fdde7437723c",
         "chunk-5a428583009a0eefb563",
         "chunk-73f0bfef50445709e75b",
-        "chunk-7c3328be9f47f717a1d4",
         "chunk-84b71bfba0c4e50d7b65",
         "chunk-8aa880dc34292711d057",
         "chunk-9b091d7f5d5902520054",
-        "chunk-9b1576717fe498db9961",
         "chunk-a220fc67c1e35b9944d9",
         "chunk-a30bbe9d5634db6fe427",
         "chunk-a37ac9bb9c0562e1c1a6",
+        "chunk-a391ad2a9e33f421e1c5",
         "chunk-bdfda2c8e550dd95d860",
-        "chunk-e24ada30ece6d8e0d79c",
+        "chunk-e5868fd45cc5ea12a781",
         "chunk-ec2c4fd553ad002459d7",
         "chunk-ecc77d214fa657554e89",
-        "chunk-edaf30566c463a004f05",
         "chunk-f37b30e172eef25abd2f",
-        "chunk-f62a01fc76acf2290e4d"
+        "chunk-f62a01fc76acf2290e4d",
+        "chunk-f7ba7f00349cd273b2e6"
       ],
       "moduleIds": [
-        "shared/chunk-3VYQJVYG.js"
+        "shared/chunk-NHDZB5QF.js"
       ],
       "entries": [
         "api:designer",
         "designer"
       ],
       "rawBytes": 156067,
-      "gzipBytes": 47057
+      "gzipBytes": 47049
     },
     {
       "id": "chunk-d77e2b882600c2ed0c1d",
@@ -2590,20 +2590,20 @@
       "entries": [
         "api:designer",
         "designer",
-        "module:shared/appearance-HOMGQWIO.js"
+        "module:shared/appearance-6UESHD5D.js"
       ],
       "rawBytes": 4137,
       "gzipBytes": 2038
     },
     {
-      "id": "chunk-35a227b115734bc79d3d",
-      "file": "chunks/chunk-35a227b115734bc79d3d.js",
-      "hash": "f392d65b15dcbee310bbdcd3a754ce3282839ced86e1fe545eb51ad61d3793ba",
+      "id": "chunk-61ac84d008845e110f20",
+      "file": "chunks/chunk-61ac84d008845e110f20.js",
+      "hash": "2a7d0e3708bde5fc8a7453ee7d3af3113213ff7be935ce4a8faf9946797eb0f4",
       "dependencies": [
         "chunk-02e07d9d9a06009a6fdd",
         "chunk-06c32f08906425bbea5e",
-        "chunk-2916fecdea41da245c98",
         "chunk-321d82764ea1cc9a612c",
+        "chunk-32e9d83cff84b6d1b733",
         "chunk-4b67b6bf35c1d83467f8",
         "chunk-4c7d3c11fdde7437723c",
         "chunk-5a428583009a0eefb563",
@@ -2611,27 +2611,27 @@
         "chunk-66230d1b3150df4b10b0",
         "chunk-6c5721aa544e5a7f33cc",
         "chunk-73f0bfef50445709e75b",
-        "chunk-7c3328be9f47f717a1d4",
         "chunk-84b71bfba0c4e50d7b65",
         "chunk-8830aa931da547a1f79d",
         "chunk-8aa880dc34292711d057",
         "chunk-8cfd70fab77a5c7a55f1",
         "chunk-9b091d7f5d5902520054",
-        "chunk-9b1576717fe498db9961",
         "chunk-a220fc67c1e35b9944d9",
         "chunk-a30bbe9d5634db6fe427",
         "chunk-a37ac9bb9c0562e1c1a6",
+        "chunk-a391ad2a9e33f421e1c5",
         "chunk-abea51571997ba4015c3",
         "chunk-bdfda2c8e550dd95d860",
+        "chunk-c1364ceec5934137ee5a",
         "chunk-d77e2b882600c2ed0c1d",
         "chunk-d7eb966c38a0e9892640",
-        "chunk-dd401b5b6575eb0713fd",
-        "chunk-e24ada30ece6d8e0d79c",
+        "chunk-e5868fd45cc5ea12a781",
         "chunk-ec2c4fd553ad002459d7",
         "chunk-ecc77d214fa657554e89",
-        "chunk-edaf30566c463a004f05",
+        "chunk-ecdda60a4ffd103f97d7",
         "chunk-f37b30e172eef25abd2f",
-        "chunk-f62a01fc76acf2290e4d"
+        "chunk-f62a01fc76acf2290e4d",
+        "chunk-f7ba7f00349cd273b2e6"
       ],
       "moduleIds": [
         "api-designer.js"
@@ -2640,7 +2640,7 @@
         "api:designer"
       ],
       "rawBytes": 4959,
-      "gzipBytes": 1795
+      "gzipBytes": 1791
     },
     {
       "id": "chunk-09f1da80a42cde4f7ef8",
@@ -2690,33 +2690,34 @@
       "gzipBytes": 1156
     },
     {
-      "id": "chunk-305865993cebb4cce7df",
-      "file": "chunks/chunk-305865993cebb4cce7df.js",
-      "hash": "03749c7724f1877ee3f51e762b085825ae695147b13ec479abd8e67ce457cc78",
+      "id": "chunk-1010c1cc4d5197ee2e8d",
+      "file": "chunks/chunk-1010c1cc4d5197ee2e8d.js",
+      "hash": "8b9359417b96b820cbbdf5a564698ddf8e221d892a57056cf8ac0f06a08ec800",
       "dependencies": [
+        "chunk-32e9d83cff84b6d1b733",
         "chunk-84b71bfba0c4e50d7b65",
         "chunk-a220fc67c1e35b9944d9",
-        "chunk-e24ada30ece6d8e0d79c",
-        "chunk-ecc77d214fa657554e89",
-        "chunk-edaf30566c463a004f05"
+        "chunk-a391ad2a9e33f421e1c5",
+        "chunk-ecc77d214fa657554e89"
       ],
       "moduleIds": [
-        "shared/chunk-XX5J5Y3N.js"
+        "shared/chunk-TYDXYGZA.js"
       ],
       "entries": [
         "api:viewer",
         "viewer"
       ],
       "rawBytes": 1662,
-      "gzipBytes": 952
+      "gzipBytes": 955
     },
     {
-      "id": "chunk-a325f199e233e316217f",
-      "file": "chunks/chunk-a325f199e233e316217f.js",
-      "hash": "8a1fa3e4bea88ac349ec806780d4d3650c8db3d9c48c15e9c358ccd3189dbd9f",
+      "id": "chunk-f71f860a86840c1eb7f1",
+      "file": "chunks/chunk-f71f860a86840c1eb7f1.js",
+      "hash": "010c68af87acf7e1da8796366c6d984e58aba039c512dbe51e124ab9e6b0b1de",
       "dependencies": [
-        "chunk-305865993cebb4cce7df",
+        "chunk-1010c1cc4d5197ee2e8d",
         "chunk-321d82764ea1cc9a612c",
+        "chunk-32e9d83cff84b6d1b733",
         "chunk-4b67b6bf35c1d83467f8",
         "chunk-4c7d3c11fdde7437723c",
         "chunk-6c5721aa544e5a7f33cc",
@@ -2726,14 +2727,13 @@
         "chunk-8cfd70fab77a5c7a55f1",
         "chunk-a220fc67c1e35b9944d9",
         "chunk-a37ac9bb9c0562e1c1a6",
+        "chunk-a391ad2a9e33f421e1c5",
         "chunk-abea51571997ba4015c3",
         "chunk-bdfda2c8e550dd95d860",
+        "chunk-c1364ceec5934137ee5a",
         "chunk-d7eb966c38a0e9892640",
-        "chunk-dd401b5b6575eb0713fd",
-        "chunk-e24ada30ece6d8e0d79c",
         "chunk-ec2c4fd553ad002459d7",
         "chunk-ecc77d214fa657554e89",
-        "chunk-edaf30566c463a004f05",
         "chunk-f37b30e172eef25abd2f",
         "chunk-f62a01fc76acf2290e4d"
       ],
@@ -2744,7 +2744,7 @@
         "api:viewer"
       ],
       "rawBytes": 3689,
-      "gzipBytes": 1433
+      "gzipBytes": 1435
     },
     {
       "id": "chunk-f19fc9f996620fe0c4eb",
@@ -2766,14 +2766,14 @@
       "gzipBytes": 13358
     },
     {
-      "id": "chunk-21faee80cde08e2d562b",
-      "file": "chunks/chunk-21faee80cde08e2d562b.js",
-      "hash": "3782f6e058ee4981398fcf588ab7e219412454a3a6a05382e2a83b69f331be3a",
+      "id": "chunk-32b8045bbada2b3b570f",
+      "file": "chunks/chunk-32b8045bbada2b3b570f.js",
+      "hash": "2dad31efcd41fa36e41b6b967d19d9bb5207df424d83d7687f368a8c5d0f73ab",
       "dependencies": [
         "chunk-02e07d9d9a06009a6fdd",
         "chunk-06c32f08906425bbea5e",
-        "chunk-2916fecdea41da245c98",
         "chunk-321d82764ea1cc9a612c",
+        "chunk-32e9d83cff84b6d1b733",
         "chunk-4b67b6bf35c1d83467f8",
         "chunk-4c7d3c11fdde7437723c",
         "chunk-5a428583009a0eefb563",
@@ -2781,28 +2781,28 @@
         "chunk-66230d1b3150df4b10b0",
         "chunk-6c5721aa544e5a7f33cc",
         "chunk-73f0bfef50445709e75b",
-        "chunk-7c3328be9f47f717a1d4",
         "chunk-84b71bfba0c4e50d7b65",
         "chunk-8830aa931da547a1f79d",
         "chunk-8aa880dc34292711d057",
         "chunk-8cfd70fab77a5c7a55f1",
         "chunk-9b091d7f5d5902520054",
-        "chunk-9b1576717fe498db9961",
         "chunk-a220fc67c1e35b9944d9",
         "chunk-a30bbe9d5634db6fe427",
         "chunk-a37ac9bb9c0562e1c1a6",
+        "chunk-a391ad2a9e33f421e1c5",
         "chunk-abea51571997ba4015c3",
         "chunk-bdfda2c8e550dd95d860",
+        "chunk-c1364ceec5934137ee5a",
         "chunk-d77e2b882600c2ed0c1d",
         "chunk-d7eb966c38a0e9892640",
-        "chunk-dd401b5b6575eb0713fd",
-        "chunk-e24ada30ece6d8e0d79c",
+        "chunk-e5868fd45cc5ea12a781",
         "chunk-ec2c4fd553ad002459d7",
         "chunk-ecc77d214fa657554e89",
-        "chunk-edaf30566c463a004f05",
+        "chunk-ecdda60a4ffd103f97d7",
         "chunk-f19fc9f996620fe0c4eb",
         "chunk-f37b30e172eef25abd2f",
-        "chunk-f62a01fc76acf2290e4d"
+        "chunk-f62a01fc76acf2290e4d",
+        "chunk-f7ba7f00349cd273b2e6"
       ],
       "moduleIds": [
         "designer.js"
@@ -2811,7 +2811,7 @@
         "designer"
       ],
       "rawBytes": 86658,
-      "gzipBytes": 25853
+      "gzipBytes": 25855
     },
     {
       "id": "chunk-1b781f5bc6948b0fbabe",
@@ -2830,12 +2830,13 @@
       "gzipBytes": 2323
     },
     {
-      "id": "chunk-685a23fe88914130a44c",
-      "file": "chunks/chunk-685a23fe88914130a44c.js",
-      "hash": "a79ff500576d8f0e507a34ada5175f96235d5e778e1cc493a5b45717647526c6",
+      "id": "chunk-5cbd558b1e7241c22da6",
+      "file": "chunks/chunk-5cbd558b1e7241c22da6.js",
+      "hash": "a45ea3c79f284edac07f1861c936b033c294f0b47a92e62a4aec718c7cc2d204",
       "dependencies": [
         "chunk-02e07d9d9a06009a6fdd",
         "chunk-321d82764ea1cc9a612c",
+        "chunk-32e9d83cff84b6d1b733",
         "chunk-4c7d3c11fdde7437723c",
         "chunk-5ee6bed5173eaefa4371",
         "chunk-66230d1b3150df4b10b0",
@@ -2844,27 +2845,26 @@
         "chunk-8830aa931da547a1f79d",
         "chunk-8aa880dc34292711d057",
         "chunk-8cfd70fab77a5c7a55f1",
-        "chunk-9b1576717fe498db9961",
         "chunk-a37ac9bb9c0562e1c1a6",
         "chunk-abea51571997ba4015c3",
         "chunk-bdfda2c8e550dd95d860",
+        "chunk-c1364ceec5934137ee5a",
         "chunk-d77e2b882600c2ed0c1d",
         "chunk-d7eb966c38a0e9892640",
-        "chunk-dd401b5b6575eb0713fd",
-        "chunk-e24ada30ece6d8e0d79c",
+        "chunk-e5868fd45cc5ea12a781",
         "chunk-ec2c4fd553ad002459d7",
         "chunk-ecc77d214fa657554e89",
         "chunk-f37b30e172eef25abd2f",
         "chunk-f62a01fc76acf2290e4d"
       ],
       "moduleIds": [
-        "shared/appearance-HOMGQWIO.js"
+        "shared/appearance-6UESHD5D.js"
       ],
       "entries": [
-        "module:shared/appearance-HOMGQWIO.js"
+        "module:shared/appearance-6UESHD5D.js"
       ],
       "rawBytes": 15020,
-      "gzipBytes": 5397
+      "gzipBytes": 5399
     },
     {
       "id": "chunk-d2fa681c7e198a632e66",
@@ -2904,18 +2904,19 @@
         "shared/chunk-3P2IJHD7.js"
       ],
       "entries": [
-        "module:shared/new-diagram-KMJSEQUA.js",
+        "module:shared/new-diagram-HJPB4JXL.js",
         "module:shared/view-picker-FBZXF26M.js"
       ],
       "rawBytes": 37221,
       "gzipBytes": 14881
     },
     {
-      "id": "chunk-f0ffd60aa60ec1c9e3c2",
-      "file": "chunks/chunk-f0ffd60aa60ec1c9e3c2.js",
-      "hash": "72cf3fc9d9d9aa93ea65b9e084e6090cfde9ca5bb2a96ac987cb7f59ace628f8",
+      "id": "chunk-9d45bff17258497d0055",
+      "file": "chunks/chunk-9d45bff17258497d0055.js",
+      "hash": "791167504bde0b1ce902158b54c39ea86baf4b43f7264af5dbbd7528f785b737",
       "dependencies": [
         "chunk-321d82764ea1cc9a612c",
+        "chunk-32e9d83cff84b6d1b733",
         "chunk-4c7d3c11fdde7437723c",
         "chunk-5a428583009a0eefb563",
         "chunk-5ee6bed5173eaefa4371",
@@ -2930,67 +2931,67 @@
         "chunk-a37ac9bb9c0562e1c1a6",
         "chunk-abea51571997ba4015c3",
         "chunk-bdfda2c8e550dd95d860",
+        "chunk-c1364ceec5934137ee5a",
         "chunk-d7eb966c38a0e9892640",
-        "chunk-dd401b5b6575eb0713fd",
-        "chunk-e24ada30ece6d8e0d79c",
         "chunk-ec2c4fd553ad002459d7",
         "chunk-ecc77d214fa657554e89",
         "chunk-f37b30e172eef25abd2f",
         "chunk-f62a01fc76acf2290e4d"
       ],
       "moduleIds": [
-        "shared/new-diagram-KMJSEQUA.js"
+        "shared/new-diagram-HJPB4JXL.js"
       ],
       "entries": [
-        "module:shared/new-diagram-KMJSEQUA.js"
+        "module:shared/new-diagram-HJPB4JXL.js"
       ],
       "rawBytes": 12551,
-      "gzipBytes": 4636
+      "gzipBytes": 4644
     },
     {
-      "id": "chunk-6b51a005970cdfbb48b3",
-      "file": "chunks/chunk-6b51a005970cdfbb48b3.js",
-      "hash": "8ce66546943346bffb7b6dd11f2576e15098b590cc6585c968a12ec401e06caf",
+      "id": "chunk-e3187b88661dd59391bc",
+      "file": "chunks/chunk-e3187b88661dd59391bc.js",
+      "hash": "88314dadee7d1906c0f4424f7f690da141e3c15885b26f8c22c0336e5f9f6d3d",
       "dependencies": [
         "chunk-02e07d9d9a06009a6fdd",
         "chunk-321d82764ea1cc9a612c",
+        "chunk-32e9d83cff84b6d1b733",
         "chunk-4c7d3c11fdde7437723c",
         "chunk-5ee6bed5173eaefa4371",
         "chunk-66230d1b3150df4b10b0",
         "chunk-6c5721aa544e5a7f33cc",
-        "chunk-7c3328be9f47f717a1d4",
         "chunk-84b71bfba0c4e50d7b65",
         "chunk-8830aa931da547a1f79d",
         "chunk-8aa880dc34292711d057",
         "chunk-8cfd70fab77a5c7a55f1",
-        "chunk-9b1576717fe498db9961",
         "chunk-a37ac9bb9c0562e1c1a6",
         "chunk-abea51571997ba4015c3",
         "chunk-bdfda2c8e550dd95d860",
+        "chunk-c1364ceec5934137ee5a",
         "chunk-d7eb966c38a0e9892640",
-        "chunk-dd401b5b6575eb0713fd",
-        "chunk-e24ada30ece6d8e0d79c",
+        "chunk-e5868fd45cc5ea12a781",
         "chunk-ec2c4fd553ad002459d7",
         "chunk-ecc77d214fa657554e89",
         "chunk-f37b30e172eef25abd2f",
-        "chunk-f62a01fc76acf2290e4d"
+        "chunk-f62a01fc76acf2290e4d",
+        "chunk-f7ba7f00349cd273b2e6"
       ],
       "moduleIds": [
-        "shared/properties-4WOUO5BE.js"
+        "shared/properties-XIJOPDO2.js"
       ],
       "entries": [
-        "module:shared/properties-4WOUO5BE.js"
+        "module:shared/properties-XIJOPDO2.js"
       ],
       "rawBytes": 10082,
-      "gzipBytes": 4137
+      "gzipBytes": 4140
     },
     {
-      "id": "chunk-2e95fe2601a7afade7b2",
-      "file": "chunks/chunk-2e95fe2601a7afade7b2.js",
-      "hash": "18aacc0543a47db2b50972f51691f8eab5e9efbb48d4c0f98800fdd8de899ea8",
+      "id": "chunk-ddcc80d60af70efa421f",
+      "file": "chunks/chunk-ddcc80d60af70efa421f.js",
+      "hash": "41e0201b93261bed9350a4680de647570da5661acd9bdfa23febc2568a49b797",
       "dependencies": [
         "chunk-02e07d9d9a06009a6fdd",
         "chunk-321d82764ea1cc9a612c",
+        "chunk-32e9d83cff84b6d1b733",
         "chunk-4c7d3c11fdde7437723c",
         "chunk-5ee6bed5173eaefa4371",
         "chunk-66230d1b3150df4b10b0",
@@ -2999,26 +3000,25 @@
         "chunk-8830aa931da547a1f79d",
         "chunk-8aa880dc34292711d057",
         "chunk-8cfd70fab77a5c7a55f1",
-        "chunk-9b1576717fe498db9961",
         "chunk-a37ac9bb9c0562e1c1a6",
         "chunk-abea51571997ba4015c3",
         "chunk-bdfda2c8e550dd95d860",
+        "chunk-c1364ceec5934137ee5a",
         "chunk-d7eb966c38a0e9892640",
-        "chunk-dd401b5b6575eb0713fd",
-        "chunk-e24ada30ece6d8e0d79c",
+        "chunk-e5868fd45cc5ea12a781",
         "chunk-ec2c4fd553ad002459d7",
         "chunk-ecc77d214fa657554e89",
         "chunk-f37b30e172eef25abd2f",
         "chunk-f62a01fc76acf2290e4d"
       ],
       "moduleIds": [
-        "shared/symbol-Q6ZGGSXJ.js"
+        "shared/symbol-4OTOEZ3S.js"
       ],
       "entries": [
-        "module:shared/symbol-Q6ZGGSXJ.js"
+        "module:shared/symbol-4OTOEZ3S.js"
       ],
       "rawBytes": 7430,
-      "gzipBytes": 3192
+      "gzipBytes": 3191
     },
     {
       "id": "chunk-3979abfe4979b99fa7fe",
@@ -3061,6 +3061,38 @@
       ],
       "rawBytes": 2628,
       "gzipBytes": 1399
+    },
+    {
+      "id": "chunk-507a006760c8cf9de7ff",
+      "file": "chunks/chunk-507a006760c8cf9de7ff.js",
+      "hash": "0cc9f63dc51331fd837aa51ade1560600b9191d938d4b87ca95c6de813887f3f",
+      "dependencies": [
+        "chunk-bdfda2c8e550dd95d860",
+        "chunk-c1364ceec5934137ee5a"
+      ],
+      "moduleIds": [
+        "shared/chunk-DXJNXJHR.js"
+      ],
+      "entries": [
+        "render:charts",
+        "render:charts-density-calendar",
+        "render:charts-hierarchy",
+        "render:charts-relationships",
+        "render:charts-standard",
+        "render:charts-statistics",
+        "render:geography",
+        "render:geography-choropleth",
+        "render:geography-outline",
+        "render:geography-symbols",
+        "render:surfaces",
+        "render:surfaces-canvases",
+        "render:surfaces-decisions",
+        "render:surfaces-matrices",
+        "render:surfaces-panels",
+        "render:surfaces-timeline"
+      ],
+      "rawBytes": 2253,
+      "gzipBytes": 1303
     },
     {
       "id": "chunk-d70fbb62d5d20a5d8288",
@@ -3121,49 +3153,17 @@
       "gzipBytes": 31403
     },
     {
-      "id": "chunk-00e3037f080ee521043c",
-      "file": "chunks/chunk-00e3037f080ee521043c.js",
-      "hash": "ea2b9567c2f1388c946e199451205d0e5fa0df615a16837439edff525434f726",
+      "id": "chunk-79c36ec73af983b40666",
+      "file": "chunks/chunk-79c36ec73af983b40666.js",
+      "hash": "a7b48b893409517031838a8714907ca1e6f263e049d02f3e02d9a76a798d4cf9",
       "dependencies": [
+        "chunk-507a006760c8cf9de7ff",
         "chunk-bdfda2c8e550dd95d860",
-        "chunk-dd401b5b6575eb0713fd"
+        "chunk-c1364ceec5934137ee5a",
+        "chunk-d70fbb62d5d20a5d8288"
       ],
       "moduleIds": [
-        "shared/chunk-HSLMVSS5.js"
-      ],
-      "entries": [
-        "render:charts",
-        "render:charts-density-calendar",
-        "render:charts-hierarchy",
-        "render:charts-relationships",
-        "render:charts-standard",
-        "render:charts-statistics",
-        "render:geography",
-        "render:geography-choropleth",
-        "render:geography-outline",
-        "render:geography-symbols",
-        "render:surfaces",
-        "render:surfaces-canvases",
-        "render:surfaces-decisions",
-        "render:surfaces-matrices",
-        "render:surfaces-panels",
-        "render:surfaces-timeline"
-      ],
-      "rawBytes": 2253,
-      "gzipBytes": 1302
-    },
-    {
-      "id": "chunk-c19c44bec75ad1048864",
-      "file": "chunks/chunk-c19c44bec75ad1048864.js",
-      "hash": "fbe6e7c5a38ff89c1cefe72ceb33a20428a50c718ea358aee283dcd2eaf5693c",
-      "dependencies": [
-        "chunk-00e3037f080ee521043c",
-        "chunk-bdfda2c8e550dd95d860",
-        "chunk-d70fbb62d5d20a5d8288",
-        "chunk-dd401b5b6575eb0713fd"
-      ],
-      "moduleIds": [
-        "shared/chunk-7IQVFU5A.js"
+        "shared/chunk-6CLQYGMC.js"
       ],
       "entries": [
         "render:charts",
@@ -3173,37 +3173,19 @@
         "render:charts-standard",
         "render:charts-statistics"
       ],
-      "rawBytes": 63673,
-      "gzipBytes": 23290
+      "rawBytes": 64013,
+      "gzipBytes": 23458
     },
     {
-      "id": "chunk-04c0f8836ace3e3afc6f",
-      "file": "chunks/chunk-04c0f8836ace3e3afc6f.js",
-      "hash": "38b1ada564b445252a4bdf853e8506decdc2609423aa9f4b8d82f21bddc3d4aa",
+      "id": "chunk-1c8366ffebe11a32ef39",
+      "file": "chunks/chunk-1c8366ffebe11a32ef39.js",
+      "hash": "a4ee722dd1591d8e0ab7447e36274d5e4f7da4208f813abb1a7583e8ea1b00a1",
       "dependencies": [
-        "chunk-bdfda2c8e550dd95d860",
-        "chunk-c19c44bec75ad1048864"
+        "chunk-79c36ec73af983b40666",
+        "chunk-bdfda2c8e550dd95d860"
       ],
       "moduleIds": [
-        "shared/chunk-A5WYPTNI.js"
-      ],
-      "entries": [
-        "render:charts",
-        "render:charts-density-calendar"
-      ],
-      "rawBytes": 1199,
-      "gzipBytes": 756
-    },
-    {
-      "id": "chunk-2522a788d5fbdfd957d1",
-      "file": "chunks/chunk-2522a788d5fbdfd957d1.js",
-      "hash": "06e186d4e8d382efe95f07b462922e0fd4025a73b8c1f223b777baa299a9bde3",
-      "dependencies": [
-        "chunk-bdfda2c8e550dd95d860",
-        "chunk-c19c44bec75ad1048864"
-      ],
-      "moduleIds": [
-        "shared/chunk-FXOKNX3W.js"
+        "shared/chunk-BHBRT5JS.js"
       ],
       "entries": [
         "render:charts",
@@ -3213,51 +3195,69 @@
       "gzipBytes": 782
     },
     {
-      "id": "chunk-0e32c70e37cca654b0d2",
-      "file": "chunks/chunk-0e32c70e37cca654b0d2.js",
-      "hash": "b4ddfda5a4dd6b67e59534481fedfe42e816801d5e444fd5df5b8fdef44ca662",
+      "id": "chunk-dbabe2c8859bd8f485cc",
+      "file": "chunks/chunk-dbabe2c8859bd8f485cc.js",
+      "hash": "89a95604fe2722e2fc37dcabb8f6dccb8dbc5131317c19d2b425c5767183af3b",
       "dependencies": [
-        "chunk-bdfda2c8e550dd95d860",
-        "chunk-c19c44bec75ad1048864"
+        "chunk-79c36ec73af983b40666",
+        "chunk-bdfda2c8e550dd95d860"
       ],
       "moduleIds": [
-        "shared/chunk-2ZFZR4PT.js"
+        "shared/chunk-JOC4BFPM.js"
       ],
       "entries": [
         "render:charts",
         "render:charts-standard"
       ],
       "rawBytes": 1214,
-      "gzipBytes": 764
+      "gzipBytes": 766
     },
     {
-      "id": "chunk-00ea2d2958c86baf696a",
-      "file": "chunks/chunk-00ea2d2958c86baf696a.js",
-      "hash": "a6dffb3f070b66ae8068e30a3f031af5e57a84f48aa6df8acb0f1628163a41f5",
+      "id": "chunk-30ab7188ca523f73ad7e",
+      "file": "chunks/chunk-30ab7188ca523f73ad7e.js",
+      "hash": "f02cd2865739d5492dad68b92278632f52b2bfc999de3f27b61f6e53cffd8db6",
       "dependencies": [
-        "chunk-bdfda2c8e550dd95d860",
-        "chunk-c19c44bec75ad1048864"
+        "chunk-79c36ec73af983b40666",
+        "chunk-bdfda2c8e550dd95d860"
       ],
       "moduleIds": [
-        "shared/chunk-LBPCJ7YC.js"
+        "shared/chunk-3JVYC4VP.js"
       ],
       "entries": [
         "render:charts",
         "render:charts-hierarchy"
       ],
       "rawBytes": 1231,
-      "gzipBytes": 769
+      "gzipBytes": 768
     },
     {
-      "id": "chunk-91a0e5b239af1585acef",
-      "file": "chunks/chunk-91a0e5b239af1585acef.js",
-      "hash": "39cd3cc457dd347726fc744ea7689ae9cd48b950c3621e78382d26f052b78baa",
+      "id": "chunk-3f4f96c6b5b292ce1fff",
+      "file": "chunks/chunk-3f4f96c6b5b292ce1fff.js",
+      "hash": "5d2ead1ef515addf79bc8705831e5a613be70375589140458aef93809f8aa256",
       "dependencies": [
-        "chunk-bdfda2c8e550dd95d860",
-        "chunk-c19c44bec75ad1048864"
+        "chunk-79c36ec73af983b40666",
+        "chunk-bdfda2c8e550dd95d860"
       ],
       "moduleIds": [
-        "shared/chunk-4PJIP7SR.js"
+        "shared/chunk-RPO4LWMD.js"
+      ],
+      "entries": [
+        "render:charts",
+        "render:charts-density-calendar"
+      ],
+      "rawBytes": 1199,
+      "gzipBytes": 756
+    },
+    {
+      "id": "chunk-72883720e1abfdb23fe4",
+      "file": "chunks/chunk-72883720e1abfdb23fe4.js",
+      "hash": "a3d20becb164748d5f03773ccc0f8cd507a41f397646f6a5bcf42a2fd973cd14",
+      "dependencies": [
+        "chunk-79c36ec73af983b40666",
+        "chunk-bdfda2c8e550dd95d860"
+      ],
+      "moduleIds": [
+        "shared/chunk-QTHD5O4Q.js"
       ],
       "entries": [
         "render:charts",
@@ -3267,24 +3267,24 @@
       "gzipBytes": 762
     },
     {
-      "id": "chunk-42a4561f34b1ae1709c9",
-      "file": "chunks/chunk-42a4561f34b1ae1709c9.js",
-      "hash": "97fd1233ce25807ffb3f3906d3859979737d4b00e0aae2adf151c3a99911782f",
+      "id": "chunk-ddf898d77ab1dde0aa0c",
+      "file": "chunks/chunk-ddf898d77ab1dde0aa0c.js",
+      "hash": "6563ca078e0a9c89afed03afd032c9dc44e2344891d948d3e9bbcbd7dd5eba13",
       "dependencies": [
-        "chunk-00e3037f080ee521043c",
-        "chunk-00ea2d2958c86baf696a",
-        "chunk-04c0f8836ace3e3afc6f",
-        "chunk-0e32c70e37cca654b0d2",
-        "chunk-2522a788d5fbdfd957d1",
+        "chunk-1c8366ffebe11a32ef39",
+        "chunk-30ab7188ca523f73ad7e",
+        "chunk-3f4f96c6b5b292ce1fff",
         "chunk-4c7d3c11fdde7437723c",
+        "chunk-507a006760c8cf9de7ff",
+        "chunk-72883720e1abfdb23fe4",
+        "chunk-79c36ec73af983b40666",
         "chunk-84b71bfba0c4e50d7b65",
         "chunk-8830aa931da547a1f79d",
         "chunk-8cfd70fab77a5c7a55f1",
-        "chunk-91a0e5b239af1585acef",
         "chunk-bdfda2c8e550dd95d860",
-        "chunk-c19c44bec75ad1048864",
+        "chunk-c1364ceec5934137ee5a",
         "chunk-d70fbb62d5d20a5d8288",
-        "chunk-dd401b5b6575eb0713fd",
+        "chunk-dbabe2c8859bd8f485cc",
         "chunk-ec2c4fd553ad002459d7"
       ],
       "moduleIds": [
@@ -3294,23 +3294,23 @@
         "render:charts"
       ],
       "rawBytes": 2155,
-      "gzipBytes": 1043
+      "gzipBytes": 1047
     },
     {
-      "id": "chunk-f0abd5ba5578419f3a6b",
-      "file": "chunks/chunk-f0abd5ba5578419f3a6b.js",
-      "hash": "d0a9859853a8c1c232fb3ffeb7734aebcc7987fb2a445105ba0a535ce2c3d54b",
+      "id": "chunk-420ac8290b437fdc81cc",
+      "file": "chunks/chunk-420ac8290b437fdc81cc.js",
+      "hash": "63149d144bb638e2bdc959ff40ebd46d00377fb27cf120f838ae3ea2c682104b",
       "dependencies": [
-        "chunk-00e3037f080ee521043c",
-        "chunk-04c0f8836ace3e3afc6f",
+        "chunk-3f4f96c6b5b292ce1fff",
         "chunk-4c7d3c11fdde7437723c",
+        "chunk-507a006760c8cf9de7ff",
+        "chunk-79c36ec73af983b40666",
         "chunk-84b71bfba0c4e50d7b65",
         "chunk-8830aa931da547a1f79d",
         "chunk-8cfd70fab77a5c7a55f1",
         "chunk-bdfda2c8e550dd95d860",
-        "chunk-c19c44bec75ad1048864",
+        "chunk-c1364ceec5934137ee5a",
         "chunk-d70fbb62d5d20a5d8288",
-        "chunk-dd401b5b6575eb0713fd",
         "chunk-ec2c4fd553ad002459d7"
       ],
       "moduleIds": [
@@ -3320,23 +3320,23 @@
         "render:charts-density-calendar"
       ],
       "rawBytes": 1845,
-      "gzipBytes": 951
+      "gzipBytes": 953
     },
     {
-      "id": "chunk-18549ab38ab7dbf7ccff",
-      "file": "chunks/chunk-18549ab38ab7dbf7ccff.js",
-      "hash": "94c4b2eb239d1f13b8c4980cb51522b6b3a4ebb889bdf06e51f866b66945355c",
+      "id": "chunk-b589f609864751ca80bb",
+      "file": "chunks/chunk-b589f609864751ca80bb.js",
+      "hash": "02d99b884d97c8525c2a12cd8890d3a24db9a162a864257d2594c1ffd7917f74",
       "dependencies": [
-        "chunk-00e3037f080ee521043c",
-        "chunk-00ea2d2958c86baf696a",
+        "chunk-30ab7188ca523f73ad7e",
         "chunk-4c7d3c11fdde7437723c",
+        "chunk-507a006760c8cf9de7ff",
+        "chunk-79c36ec73af983b40666",
         "chunk-84b71bfba0c4e50d7b65",
         "chunk-8830aa931da547a1f79d",
         "chunk-8cfd70fab77a5c7a55f1",
         "chunk-bdfda2c8e550dd95d860",
-        "chunk-c19c44bec75ad1048864",
+        "chunk-c1364ceec5934137ee5a",
         "chunk-d70fbb62d5d20a5d8288",
-        "chunk-dd401b5b6575eb0713fd",
         "chunk-ec2c4fd553ad002459d7"
       ],
       "moduleIds": [
@@ -3346,23 +3346,23 @@
         "render:charts-hierarchy"
       ],
       "rawBytes": 1831,
-      "gzipBytes": 944
+      "gzipBytes": 948
     },
     {
-      "id": "chunk-7c9432b34ca4703c6bee",
-      "file": "chunks/chunk-7c9432b34ca4703c6bee.js",
-      "hash": "f7817aacd8473cb44ed27a6971d57960acdc5b48b68784a352b4ea0a11c06d84",
+      "id": "chunk-64e1ef02b788f40ba294",
+      "file": "chunks/chunk-64e1ef02b788f40ba294.js",
+      "hash": "3a1d6cd48b0390a41cb93a8a36765dc4ac3d53b91e68d054d143e810a437a19c",
       "dependencies": [
-        "chunk-00e3037f080ee521043c",
         "chunk-4c7d3c11fdde7437723c",
+        "chunk-507a006760c8cf9de7ff",
+        "chunk-72883720e1abfdb23fe4",
+        "chunk-79c36ec73af983b40666",
         "chunk-84b71bfba0c4e50d7b65",
         "chunk-8830aa931da547a1f79d",
         "chunk-8cfd70fab77a5c7a55f1",
-        "chunk-91a0e5b239af1585acef",
         "chunk-bdfda2c8e550dd95d860",
-        "chunk-c19c44bec75ad1048864",
+        "chunk-c1364ceec5934137ee5a",
         "chunk-d70fbb62d5d20a5d8288",
-        "chunk-dd401b5b6575eb0713fd",
         "chunk-ec2c4fd553ad002459d7"
       ],
       "moduleIds": [
@@ -3372,23 +3372,23 @@
         "render:charts-relationships"
       ],
       "rawBytes": 1839,
-      "gzipBytes": 944
+      "gzipBytes": 950
     },
     {
-      "id": "chunk-5ff06bef5564c7c597f5",
-      "file": "chunks/chunk-5ff06bef5564c7c597f5.js",
-      "hash": "3ac2eaba40b37f7639f7e1e0c6c351d1f00df9db17ba179783cffc7eee3001d0",
+      "id": "chunk-659b647df21b1ff3dd65",
+      "file": "chunks/chunk-659b647df21b1ff3dd65.js",
+      "hash": "7b81e24cbf7c936f293aeba3e2e10cf2de6ecc89392ef8f6356832343bf48e13",
       "dependencies": [
-        "chunk-00e3037f080ee521043c",
-        "chunk-0e32c70e37cca654b0d2",
         "chunk-4c7d3c11fdde7437723c",
+        "chunk-507a006760c8cf9de7ff",
+        "chunk-79c36ec73af983b40666",
         "chunk-84b71bfba0c4e50d7b65",
         "chunk-8830aa931da547a1f79d",
         "chunk-8cfd70fab77a5c7a55f1",
         "chunk-bdfda2c8e550dd95d860",
-        "chunk-c19c44bec75ad1048864",
+        "chunk-c1364ceec5934137ee5a",
         "chunk-d70fbb62d5d20a5d8288",
-        "chunk-dd401b5b6575eb0713fd",
+        "chunk-dbabe2c8859bd8f485cc",
         "chunk-ec2c4fd553ad002459d7"
       ],
       "moduleIds": [
@@ -3398,23 +3398,23 @@
         "render:charts-standard"
       ],
       "rawBytes": 1829,
-      "gzipBytes": 941
+      "gzipBytes": 946
     },
     {
-      "id": "chunk-261732801043860d0038",
-      "file": "chunks/chunk-261732801043860d0038.js",
-      "hash": "570234b21dc836ab7516377a711c91646bcb37ba3a51a807c16c138e0f9f9de2",
+      "id": "chunk-18cae03b166454527c35",
+      "file": "chunks/chunk-18cae03b166454527c35.js",
+      "hash": "58fdae38c8b87b16e7cf17f01f0ff58bf59aad137de2dddd8e450b164b177295",
       "dependencies": [
-        "chunk-00e3037f080ee521043c",
-        "chunk-2522a788d5fbdfd957d1",
+        "chunk-1c8366ffebe11a32ef39",
         "chunk-4c7d3c11fdde7437723c",
+        "chunk-507a006760c8cf9de7ff",
+        "chunk-79c36ec73af983b40666",
         "chunk-84b71bfba0c4e50d7b65",
         "chunk-8830aa931da547a1f79d",
         "chunk-8cfd70fab77a5c7a55f1",
         "chunk-bdfda2c8e550dd95d860",
-        "chunk-c19c44bec75ad1048864",
+        "chunk-c1364ceec5934137ee5a",
         "chunk-d70fbb62d5d20a5d8288",
-        "chunk-dd401b5b6575eb0713fd",
         "chunk-ec2c4fd553ad002459d7"
       ],
       "moduleIds": [
@@ -3424,18 +3424,18 @@
         "render:charts-statistics"
       ],
       "rawBytes": 1833,
-      "gzipBytes": 943
+      "gzipBytes": 947
     },
     {
-      "id": "chunk-b2d516ad90ae5f21adbe",
-      "file": "chunks/chunk-b2d516ad90ae5f21adbe.js",
-      "hash": "ad8dd0a7f8bc6cdbddc7af11d14a9018a9628046111b82674a01b4891f160204",
+      "id": "chunk-06b6a47c7062c6b19fe0",
+      "file": "chunks/chunk-06b6a47c7062c6b19fe0.js",
+      "hash": "120060b1298396272ef8fc3c083057caff41c16ea4b41918e2e91984b7ac6bfb",
       "dependencies": [
         "chunk-bdfda2c8e550dd95d860",
-        "chunk-dd401b5b6575eb0713fd"
+        "chunk-c1364ceec5934137ee5a"
       ],
       "moduleIds": [
-        "shared/chunk-PPI3T65T.js"
+        "shared/chunk-D5CFPGAE.js"
       ],
       "entries": [
         "render:geography",
@@ -3450,20 +3450,20 @@
         "render:surfaces-timeline"
       ],
       "rawBytes": 3579,
-      "gzipBytes": 1801
+      "gzipBytes": 1800
     },
     {
-      "id": "chunk-b11437be0c03c6169b0b",
-      "file": "chunks/chunk-b11437be0c03c6169b0b.js",
-      "hash": "198495819c167007fef378090cba77a7823dffc130de7f0310a9a6e49766bd74",
+      "id": "chunk-503a39752c67b89e8a4b",
+      "file": "chunks/chunk-503a39752c67b89e8a4b.js",
+      "hash": "f5b8b6463fb906f3d0df67fa2d6026829fd7ca49a972ea1446baec4d7d44519e",
       "dependencies": [
-        "chunk-00e3037f080ee521043c",
-        "chunk-b2d516ad90ae5f21adbe",
+        "chunk-06b6a47c7062c6b19fe0",
+        "chunk-507a006760c8cf9de7ff",
         "chunk-bdfda2c8e550dd95d860",
-        "chunk-dd401b5b6575eb0713fd"
+        "chunk-c1364ceec5934137ee5a"
       ],
       "moduleIds": [
-        "shared/chunk-AOJHIJBO.js"
+        "shared/chunk-UXDNG4HH.js"
       ],
       "entries": [
         "render:geography",
@@ -3471,55 +3471,19 @@
         "render:geography-outline",
         "render:geography-symbols"
       ],
-      "rawBytes": 11085,
-      "gzipBytes": 4808
+      "rawBytes": 11086,
+      "gzipBytes": 4812
     },
     {
-      "id": "chunk-afe56f2b865afa999751",
-      "file": "chunks/chunk-afe56f2b865afa999751.js",
-      "hash": "341e971129c00a5eb1b29de8e9f59c89658ec24eb0f68ba6135709e077bc52ad",
+      "id": "chunk-f14900838b3ed24cf335",
+      "file": "chunks/chunk-f14900838b3ed24cf335.js",
+      "hash": "9c67dbd870f2fdc849e2a6b9c417b8158c9c44d2e56c80e4ccb4817caa1c82bc",
       "dependencies": [
-        "chunk-b11437be0c03c6169b0b",
+        "chunk-503a39752c67b89e8a4b",
         "chunk-bdfda2c8e550dd95d860"
       ],
       "moduleIds": [
-        "shared/chunk-VJCR6QNH.js"
-      ],
-      "entries": [
-        "render:geography",
-        "render:geography-choropleth"
-      ],
-      "rawBytes": 1133,
-      "gzipBytes": 734
-    },
-    {
-      "id": "chunk-4b65a0022228faae39cf",
-      "file": "chunks/chunk-4b65a0022228faae39cf.js",
-      "hash": "bbc1d693ea4db4d412ecc1e4268ac51b9baacfb00b51b1e715d34891a156e4c8",
-      "dependencies": [
-        "chunk-b11437be0c03c6169b0b",
-        "chunk-bdfda2c8e550dd95d860"
-      ],
-      "moduleIds": [
-        "shared/chunk-H32JA2LQ.js"
-      ],
-      "entries": [
-        "render:geography",
-        "render:geography-outline"
-      ],
-      "rawBytes": 1127,
-      "gzipBytes": 729
-    },
-    {
-      "id": "chunk-4328b24783db3faeddc5",
-      "file": "chunks/chunk-4328b24783db3faeddc5.js",
-      "hash": "57b1874f41d9302309e0b15af81a4151de2a3b372db877dd719bc9c4420e21c0",
-      "dependencies": [
-        "chunk-b11437be0c03c6169b0b",
-        "chunk-bdfda2c8e550dd95d860"
-      ],
-      "moduleIds": [
-        "shared/chunk-64MZNOI6.js"
+        "shared/chunk-Z7WVQZTA.js"
       ],
       "entries": [
         "render:geography",
@@ -3529,20 +3493,56 @@
       "gzipBytes": 731
     },
     {
-      "id": "chunk-f66a05f5541fe5f00ae2",
-      "file": "chunks/chunk-f66a05f5541fe5f00ae2.js",
-      "hash": "46af1540a1eb2e1bb0e932e479f2b535eef2d94dd22863c5eb7f0a57b8070be4",
+      "id": "chunk-42305728d130ab5fa797",
+      "file": "chunks/chunk-42305728d130ab5fa797.js",
+      "hash": "d27c61fdb5006ed730e0ea8ff43ede86e447998025449e3e991d512029c8d8e7",
       "dependencies": [
-        "chunk-00e3037f080ee521043c",
-        "chunk-4328b24783db3faeddc5",
-        "chunk-4b65a0022228faae39cf",
+        "chunk-503a39752c67b89e8a4b",
+        "chunk-bdfda2c8e550dd95d860"
+      ],
+      "moduleIds": [
+        "shared/chunk-IA55XI2S.js"
+      ],
+      "entries": [
+        "render:geography",
+        "render:geography-outline"
+      ],
+      "rawBytes": 1127,
+      "gzipBytes": 729
+    },
+    {
+      "id": "chunk-6968e31c72df110d652e",
+      "file": "chunks/chunk-6968e31c72df110d652e.js",
+      "hash": "9f6b98905cfee71c761650466b7101cc0d4494f06d08bef728333369ff363e17",
+      "dependencies": [
+        "chunk-503a39752c67b89e8a4b",
+        "chunk-bdfda2c8e550dd95d860"
+      ],
+      "moduleIds": [
+        "shared/chunk-XR4QNQP7.js"
+      ],
+      "entries": [
+        "render:geography",
+        "render:geography-choropleth"
+      ],
+      "rawBytes": 1133,
+      "gzipBytes": 733
+    },
+    {
+      "id": "chunk-544bf8b55ac17179f819",
+      "file": "chunks/chunk-544bf8b55ac17179f819.js",
+      "hash": "15a142f27a6e47ccaf54cdf9d966b9bf3c5ec51b98f22396c2264e874eaa9451",
+      "dependencies": [
+        "chunk-06b6a47c7062c6b19fe0",
+        "chunk-42305728d130ab5fa797",
+        "chunk-503a39752c67b89e8a4b",
+        "chunk-507a006760c8cf9de7ff",
+        "chunk-6968e31c72df110d652e",
         "chunk-84b71bfba0c4e50d7b65",
         "chunk-8830aa931da547a1f79d",
-        "chunk-afe56f2b865afa999751",
-        "chunk-b11437be0c03c6169b0b",
-        "chunk-b2d516ad90ae5f21adbe",
         "chunk-bdfda2c8e550dd95d860",
-        "chunk-dd401b5b6575eb0713fd"
+        "chunk-c1364ceec5934137ee5a",
+        "chunk-f14900838b3ed24cf335"
       ],
       "moduleIds": [
         "render-geography.js"
@@ -3551,21 +3551,21 @@
         "render:geography"
       ],
       "rawBytes": 1731,
-      "gzipBytes": 911
+      "gzipBytes": 918
     },
     {
-      "id": "chunk-2bab12d23fdbc4c84992",
-      "file": "chunks/chunk-2bab12d23fdbc4c84992.js",
-      "hash": "52f57b318cf43b29a392622407cba4244815e48a2aa6d2ff5b8cbac475347a15",
+      "id": "chunk-dab65cb94bb44124d9d2",
+      "file": "chunks/chunk-dab65cb94bb44124d9d2.js",
+      "hash": "99c9d7bcfafb8d1acd78734fe0d683555dada88a7828da9515ea7a4bbb0745fd",
       "dependencies": [
-        "chunk-00e3037f080ee521043c",
+        "chunk-06b6a47c7062c6b19fe0",
+        "chunk-503a39752c67b89e8a4b",
+        "chunk-507a006760c8cf9de7ff",
+        "chunk-6968e31c72df110d652e",
         "chunk-84b71bfba0c4e50d7b65",
         "chunk-8830aa931da547a1f79d",
-        "chunk-afe56f2b865afa999751",
-        "chunk-b11437be0c03c6169b0b",
-        "chunk-b2d516ad90ae5f21adbe",
         "chunk-bdfda2c8e550dd95d860",
-        "chunk-dd401b5b6575eb0713fd"
+        "chunk-c1364ceec5934137ee5a"
       ],
       "moduleIds": [
         "render-geography-choropleth.js"
@@ -3574,21 +3574,21 @@
         "render:geography-choropleth"
       ],
       "rawBytes": 1581,
-      "gzipBytes": 869
+      "gzipBytes": 868
     },
     {
-      "id": "chunk-3049025b2e6e9b6ef3f1",
-      "file": "chunks/chunk-3049025b2e6e9b6ef3f1.js",
-      "hash": "4910feca33948fe3823030c66bd9e70e0a45f618541bb619f597d0ff94d28bea",
+      "id": "chunk-fdd6fc5848a0a310173d",
+      "file": "chunks/chunk-fdd6fc5848a0a310173d.js",
+      "hash": "4a0df371068d8f70678112686e968882d2dab3d38e82cfc0c2d2855f417fbc56",
       "dependencies": [
-        "chunk-00e3037f080ee521043c",
-        "chunk-4b65a0022228faae39cf",
+        "chunk-06b6a47c7062c6b19fe0",
+        "chunk-42305728d130ab5fa797",
+        "chunk-503a39752c67b89e8a4b",
+        "chunk-507a006760c8cf9de7ff",
         "chunk-84b71bfba0c4e50d7b65",
         "chunk-8830aa931da547a1f79d",
-        "chunk-b11437be0c03c6169b0b",
-        "chunk-b2d516ad90ae5f21adbe",
         "chunk-bdfda2c8e550dd95d860",
-        "chunk-dd401b5b6575eb0713fd"
+        "chunk-c1364ceec5934137ee5a"
       ],
       "moduleIds": [
         "render-geography-outline.js"
@@ -3597,21 +3597,21 @@
         "render:geography-outline"
       ],
       "rawBytes": 1575,
-      "gzipBytes": 863
+      "gzipBytes": 866
     },
     {
-      "id": "chunk-c0d082147840190ec0b4",
-      "file": "chunks/chunk-c0d082147840190ec0b4.js",
-      "hash": "1884fdb2af2d0269459649aa2d2932683a84e65489dde4d2a7e5868a8d6f3d49",
+      "id": "chunk-a312d0f328645f6bb2d7",
+      "file": "chunks/chunk-a312d0f328645f6bb2d7.js",
+      "hash": "9c9930c86ba477eff4f5594350ab509c2da17361d5cd8fdef4fea9c73e471140",
       "dependencies": [
-        "chunk-00e3037f080ee521043c",
-        "chunk-4328b24783db3faeddc5",
+        "chunk-06b6a47c7062c6b19fe0",
+        "chunk-503a39752c67b89e8a4b",
+        "chunk-507a006760c8cf9de7ff",
         "chunk-84b71bfba0c4e50d7b65",
         "chunk-8830aa931da547a1f79d",
-        "chunk-b11437be0c03c6169b0b",
-        "chunk-b2d516ad90ae5f21adbe",
         "chunk-bdfda2c8e550dd95d860",
-        "chunk-dd401b5b6575eb0713fd"
+        "chunk-c1364ceec5934137ee5a",
+        "chunk-f14900838b3ed24cf335"
       ],
       "moduleIds": [
         "render-geography-symbols.js"
@@ -3620,7 +3620,7 @@
         "render:geography-symbols"
       ],
       "rawBytes": 1575,
-      "gzipBytes": 863
+      "gzipBytes": 867
     },
     {
       "id": "chunk-430ecf71618e887d8ebc",
@@ -3952,19 +3952,19 @@
       "gzipBytes": 967
     },
     {
-      "id": "chunk-2e8d731dfaa1247b75ff",
-      "file": "chunks/chunk-2e8d731dfaa1247b75ff.js",
-      "hash": "7d9dd6ecf0a5e297fa2e26ddb3a6eb1ff425e55b5000a19b1cf0883a77948c31",
+      "id": "chunk-ed450f2264f717963fa8",
+      "file": "chunks/chunk-ed450f2264f717963fa8.js",
+      "hash": "5f86af1911b167e5a104715de0b6bed57c6b088248f60d52a95315615150c0ee",
       "dependencies": [
-        "chunk-00e3037f080ee521043c",
-        "chunk-b2d516ad90ae5f21adbe",
+        "chunk-06b6a47c7062c6b19fe0",
+        "chunk-507a006760c8cf9de7ff",
         "chunk-bdfda2c8e550dd95d860",
+        "chunk-c1364ceec5934137ee5a",
         "chunk-d70fbb62d5d20a5d8288",
-        "chunk-d7eb966c38a0e9892640",
-        "chunk-dd401b5b6575eb0713fd"
+        "chunk-d7eb966c38a0e9892640"
       ],
       "moduleIds": [
-        "shared/chunk-H274LAJ3.js"
+        "shared/chunk-SXOVKR5F.js"
       ],
       "entries": [
         "render:surfaces",
@@ -3974,121 +3974,121 @@
         "render:surfaces-panels",
         "render:surfaces-timeline"
       ],
-      "rawBytes": 33868,
-      "gzipBytes": 13948
+      "rawBytes": 33872,
+      "gzipBytes": 13953
     },
     {
-      "id": "chunk-b08f12c4d0bed959ba52",
-      "file": "chunks/chunk-b08f12c4d0bed959ba52.js",
-      "hash": "730ead873f6957e80f1b1cf32881aa769bb732978efde32a9542ba1ba8f479e1",
+      "id": "chunk-f6254e36525cd6b4014d",
+      "file": "chunks/chunk-f6254e36525cd6b4014d.js",
+      "hash": "98435cdbd6a95a152fc0d88a9458cf7307c0ca9e3893ea00d2d63fd376eea84d",
       "dependencies": [
-        "chunk-2e8d731dfaa1247b75ff",
-        "chunk-bdfda2c8e550dd95d860"
+        "chunk-bdfda2c8e550dd95d860",
+        "chunk-ed450f2264f717963fa8"
       ],
       "moduleIds": [
-        "shared/chunk-2WNZYSOW.js"
-      ],
-      "entries": [
-        "render:surfaces",
-        "render:surfaces-decisions"
-      ],
-      "rawBytes": 1131,
-      "gzipBytes": 730
-    },
-    {
-      "id": "chunk-d1913430f599d6800135",
-      "file": "chunks/chunk-d1913430f599d6800135.js",
-      "hash": "45c2a81b029894210acf7e720ba4fb1d23ad4aedba23345b0010090ef65ccc9a",
-      "dependencies": [
-        "chunk-2e8d731dfaa1247b75ff",
-        "chunk-bdfda2c8e550dd95d860"
-      ],
-      "moduleIds": [
-        "shared/chunk-EA4Q3HCB.js"
-      ],
-      "entries": [
-        "render:surfaces",
-        "render:surfaces-timeline"
-      ],
-      "rawBytes": 1130,
-      "gzipBytes": 729
-    },
-    {
-      "id": "chunk-2beaa46b52c9ac6790cb",
-      "file": "chunks/chunk-2beaa46b52c9ac6790cb.js",
-      "hash": "e4958b60b90246e55ba390ba923e1ad005fc756e03a900c27d2d77749b305cb2",
-      "dependencies": [
-        "chunk-2e8d731dfaa1247b75ff",
-        "chunk-bdfda2c8e550dd95d860"
-      ],
-      "moduleIds": [
-        "shared/chunk-EXBCEWOA.js"
-      ],
-      "entries": [
-        "render:surfaces",
-        "render:surfaces-canvases"
-      ],
-      "rawBytes": 1235,
-      "gzipBytes": 766
-    },
-    {
-      "id": "chunk-fefe9f942e0489f5f1df",
-      "file": "chunks/chunk-fefe9f942e0489f5f1df.js",
-      "hash": "3bca023315c76e936c08d9ffb05e04bc8b0ab5014e7a7d88e80448f57232d9a1",
-      "dependencies": [
-        "chunk-2e8d731dfaa1247b75ff",
-        "chunk-bdfda2c8e550dd95d860"
-      ],
-      "moduleIds": [
-        "shared/chunk-JYGRCMUE.js"
-      ],
-      "entries": [
-        "render:surfaces",
-        "render:surfaces-matrices"
-      ],
-      "rawBytes": 1252,
-      "gzipBytes": 772
-    },
-    {
-      "id": "chunk-77dce88128f7172083d7",
-      "file": "chunks/chunk-77dce88128f7172083d7.js",
-      "hash": "939c8455a75b6d7d62dee0d6a3580d8c5295db6548d72beb25bf02a739b560b6",
-      "dependencies": [
-        "chunk-2e8d731dfaa1247b75ff",
-        "chunk-bdfda2c8e550dd95d860"
-      ],
-      "moduleIds": [
-        "shared/chunk-GZI3QRIT.js"
+        "shared/chunk-DR6FMMBW.js"
       ],
       "entries": [
         "render:surfaces",
         "render:surfaces-panels"
       ],
       "rawBytes": 1200,
-      "gzipBytes": 761
+      "gzipBytes": 759
     },
     {
-      "id": "chunk-ccd827bdc72db90029e6",
-      "file": "chunks/chunk-ccd827bdc72db90029e6.js",
-      "hash": "40d40978c3060781eab85926e780a846fec7145dbe6aeaca72f138405bc7edeb",
+      "id": "chunk-7fae8a693bcc235b4c00",
+      "file": "chunks/chunk-7fae8a693bcc235b4c00.js",
+      "hash": "594460bf14c3eaa1a7eed0953ba063079b6c37eae374dc321f7ab568a369ab74",
       "dependencies": [
-        "chunk-00e3037f080ee521043c",
-        "chunk-2beaa46b52c9ac6790cb",
-        "chunk-2e8d731dfaa1247b75ff",
+        "chunk-bdfda2c8e550dd95d860",
+        "chunk-ed450f2264f717963fa8"
+      ],
+      "moduleIds": [
+        "shared/chunk-CVVZWNSW.js"
+      ],
+      "entries": [
+        "render:surfaces",
+        "render:surfaces-decisions"
+      ],
+      "rawBytes": 1131,
+      "gzipBytes": 732
+    },
+    {
+      "id": "chunk-dd35273b1370ae03fce7",
+      "file": "chunks/chunk-dd35273b1370ae03fce7.js",
+      "hash": "2693bc0fcb1ac1b5572c86f359248ac04e11c0ada5309e26561885a306018850",
+      "dependencies": [
+        "chunk-bdfda2c8e550dd95d860",
+        "chunk-ed450f2264f717963fa8"
+      ],
+      "moduleIds": [
+        "shared/chunk-EMO6VIBR.js"
+      ],
+      "entries": [
+        "render:surfaces",
+        "render:surfaces-timeline"
+      ],
+      "rawBytes": 1130,
+      "gzipBytes": 731
+    },
+    {
+      "id": "chunk-c7cdac353bd40a864251",
+      "file": "chunks/chunk-c7cdac353bd40a864251.js",
+      "hash": "ad288f50841a4a24c8e3822c02551f124300ab803a7b8f492a8039ae72af28df",
+      "dependencies": [
+        "chunk-bdfda2c8e550dd95d860",
+        "chunk-ed450f2264f717963fa8"
+      ],
+      "moduleIds": [
+        "shared/chunk-X2U7GBV5.js"
+      ],
+      "entries": [
+        "render:surfaces",
+        "render:surfaces-canvases"
+      ],
+      "rawBytes": 1235,
+      "gzipBytes": 769
+    },
+    {
+      "id": "chunk-a09b561d9813cf9a9db7",
+      "file": "chunks/chunk-a09b561d9813cf9a9db7.js",
+      "hash": "8391f3f522b1a3f8dcc777cbd18648fcc37eb0bdf6bb6d1d1bac148b115b9175",
+      "dependencies": [
+        "chunk-bdfda2c8e550dd95d860",
+        "chunk-ed450f2264f717963fa8"
+      ],
+      "moduleIds": [
+        "shared/chunk-XABF325V.js"
+      ],
+      "entries": [
+        "render:surfaces",
+        "render:surfaces-matrices"
+      ],
+      "rawBytes": 1252,
+      "gzipBytes": 773
+    },
+    {
+      "id": "chunk-5abd72fd82d81faa920a",
+      "file": "chunks/chunk-5abd72fd82d81faa920a.js",
+      "hash": "c4f9c0b5faa8c30f959763a5c935d4082c87d8637867650a7dec2f7c4f5441fd",
+      "dependencies": [
+        "chunk-06b6a47c7062c6b19fe0",
         "chunk-4c7d3c11fdde7437723c",
-        "chunk-77dce88128f7172083d7",
+        "chunk-507a006760c8cf9de7ff",
+        "chunk-7fae8a693bcc235b4c00",
         "chunk-84b71bfba0c4e50d7b65",
         "chunk-8830aa931da547a1f79d",
         "chunk-8cfd70fab77a5c7a55f1",
-        "chunk-b08f12c4d0bed959ba52",
-        "chunk-b2d516ad90ae5f21adbe",
+        "chunk-a09b561d9813cf9a9db7",
         "chunk-bdfda2c8e550dd95d860",
-        "chunk-d1913430f599d6800135",
+        "chunk-c1364ceec5934137ee5a",
+        "chunk-c7cdac353bd40a864251",
         "chunk-d70fbb62d5d20a5d8288",
         "chunk-d7eb966c38a0e9892640",
-        "chunk-dd401b5b6575eb0713fd",
+        "chunk-dd35273b1370ae03fce7",
         "chunk-ec2c4fd553ad002459d7",
-        "chunk-fefe9f942e0489f5f1df"
+        "chunk-ed450f2264f717963fa8",
+        "chunk-f6254e36525cd6b4014d"
       ],
       "moduleIds": [
         "render-surfaces.js"
@@ -4097,26 +4097,26 @@
         "render:surfaces"
       ],
       "rawBytes": 2331,
-      "gzipBytes": 1098
+      "gzipBytes": 1101
     },
     {
-      "id": "chunk-55477254a91f8983218a",
-      "file": "chunks/chunk-55477254a91f8983218a.js",
-      "hash": "7dc5ed060ea935a48f8a8e3cd6101f7df956cdfca286b906ec5ef571740fe8bb",
+      "id": "chunk-06599df7c03c86cc0d64",
+      "file": "chunks/chunk-06599df7c03c86cc0d64.js",
+      "hash": "7321d64453a276dcd1d2c5cb3a5cba3745526606bdca98389a275500c0744687",
       "dependencies": [
-        "chunk-00e3037f080ee521043c",
-        "chunk-2beaa46b52c9ac6790cb",
-        "chunk-2e8d731dfaa1247b75ff",
+        "chunk-06b6a47c7062c6b19fe0",
         "chunk-4c7d3c11fdde7437723c",
+        "chunk-507a006760c8cf9de7ff",
         "chunk-84b71bfba0c4e50d7b65",
         "chunk-8830aa931da547a1f79d",
         "chunk-8cfd70fab77a5c7a55f1",
-        "chunk-b2d516ad90ae5f21adbe",
         "chunk-bdfda2c8e550dd95d860",
+        "chunk-c1364ceec5934137ee5a",
+        "chunk-c7cdac353bd40a864251",
         "chunk-d70fbb62d5d20a5d8288",
         "chunk-d7eb966c38a0e9892640",
-        "chunk-dd401b5b6575eb0713fd",
-        "chunk-ec2c4fd553ad002459d7"
+        "chunk-ec2c4fd553ad002459d7",
+        "chunk-ed450f2264f717963fa8"
       ],
       "moduleIds": [
         "render-surfaces-canvases.js"
@@ -4125,26 +4125,26 @@
         "render:surfaces-canvases"
       ],
       "rawBytes": 2005,
-      "gzipBytes": 996
+      "gzipBytes": 998
     },
     {
-      "id": "chunk-4f0d4e10a67244e9df4d",
-      "file": "chunks/chunk-4f0d4e10a67244e9df4d.js",
-      "hash": "2cf8be74a760b23e92896a32457fba080bcdddae67c90244a0ad369a33d38bc7",
+      "id": "chunk-5382bc0f5985db6eecdc",
+      "file": "chunks/chunk-5382bc0f5985db6eecdc.js",
+      "hash": "8624cdee53a04884da576161d622d7138c4d8fd9c1380fa705c412b5fdb78226",
       "dependencies": [
-        "chunk-00e3037f080ee521043c",
-        "chunk-2e8d731dfaa1247b75ff",
+        "chunk-06b6a47c7062c6b19fe0",
         "chunk-4c7d3c11fdde7437723c",
+        "chunk-507a006760c8cf9de7ff",
+        "chunk-7fae8a693bcc235b4c00",
         "chunk-84b71bfba0c4e50d7b65",
         "chunk-8830aa931da547a1f79d",
         "chunk-8cfd70fab77a5c7a55f1",
-        "chunk-b08f12c4d0bed959ba52",
-        "chunk-b2d516ad90ae5f21adbe",
         "chunk-bdfda2c8e550dd95d860",
+        "chunk-c1364ceec5934137ee5a",
         "chunk-d70fbb62d5d20a5d8288",
         "chunk-d7eb966c38a0e9892640",
-        "chunk-dd401b5b6575eb0713fd",
-        "chunk-ec2c4fd553ad002459d7"
+        "chunk-ec2c4fd553ad002459d7",
+        "chunk-ed450f2264f717963fa8"
       ],
       "moduleIds": [
         "render-surfaces-decisions.js"
@@ -4153,26 +4153,26 @@
         "render:surfaces-decisions"
       ],
       "rawBytes": 2007,
-      "gzipBytes": 995
+      "gzipBytes": 1002
     },
     {
-      "id": "chunk-64fd95cda458cb86eba7",
-      "file": "chunks/chunk-64fd95cda458cb86eba7.js",
-      "hash": "f59e43c3b7dda8e853568e19b34e67563ffc3fb37c8b4ba9d288fc5eb43bd94f",
+      "id": "chunk-a5711a92ac5b2ec5143c",
+      "file": "chunks/chunk-a5711a92ac5b2ec5143c.js",
+      "hash": "3b1912862f5898d0145845fa301215921bd62258ff80618804426e53264105b7",
       "dependencies": [
-        "chunk-00e3037f080ee521043c",
-        "chunk-2e8d731dfaa1247b75ff",
+        "chunk-06b6a47c7062c6b19fe0",
         "chunk-4c7d3c11fdde7437723c",
+        "chunk-507a006760c8cf9de7ff",
         "chunk-84b71bfba0c4e50d7b65",
         "chunk-8830aa931da547a1f79d",
         "chunk-8cfd70fab77a5c7a55f1",
-        "chunk-b2d516ad90ae5f21adbe",
+        "chunk-a09b561d9813cf9a9db7",
         "chunk-bdfda2c8e550dd95d860",
+        "chunk-c1364ceec5934137ee5a",
         "chunk-d70fbb62d5d20a5d8288",
         "chunk-d7eb966c38a0e9892640",
-        "chunk-dd401b5b6575eb0713fd",
         "chunk-ec2c4fd553ad002459d7",
-        "chunk-fefe9f942e0489f5f1df"
+        "chunk-ed450f2264f717963fa8"
       ],
       "moduleIds": [
         "render-surfaces-matrices.js"
@@ -4181,26 +4181,26 @@
         "render:surfaces-matrices"
       ],
       "rawBytes": 2005,
-      "gzipBytes": 998
+      "gzipBytes": 1003
     },
     {
-      "id": "chunk-e2d892ab3f149afb78af",
-      "file": "chunks/chunk-e2d892ab3f149afb78af.js",
-      "hash": "7ef16261f330ad8e977607227ce23e0bf78e61546f7f448ec0a32cc70958c9b3",
+      "id": "chunk-f298309e0dd40043518e",
+      "file": "chunks/chunk-f298309e0dd40043518e.js",
+      "hash": "6ce0b56a2015c7ecc8011b98fe63eaa5a23c2797bd1368266620a84bf635f3b4",
       "dependencies": [
-        "chunk-00e3037f080ee521043c",
-        "chunk-2e8d731dfaa1247b75ff",
+        "chunk-06b6a47c7062c6b19fe0",
         "chunk-4c7d3c11fdde7437723c",
-        "chunk-77dce88128f7172083d7",
+        "chunk-507a006760c8cf9de7ff",
         "chunk-84b71bfba0c4e50d7b65",
         "chunk-8830aa931da547a1f79d",
         "chunk-8cfd70fab77a5c7a55f1",
-        "chunk-b2d516ad90ae5f21adbe",
         "chunk-bdfda2c8e550dd95d860",
+        "chunk-c1364ceec5934137ee5a",
         "chunk-d70fbb62d5d20a5d8288",
         "chunk-d7eb966c38a0e9892640",
-        "chunk-dd401b5b6575eb0713fd",
-        "chunk-ec2c4fd553ad002459d7"
+        "chunk-ec2c4fd553ad002459d7",
+        "chunk-ed450f2264f717963fa8",
+        "chunk-f6254e36525cd6b4014d"
       ],
       "moduleIds": [
         "render-surfaces-panels.js"
@@ -4209,26 +4209,26 @@
         "render:surfaces-panels"
       ],
       "rawBytes": 2001,
-      "gzipBytes": 996
+      "gzipBytes": 999
     },
     {
-      "id": "chunk-ac292b99e23817b85f88",
-      "file": "chunks/chunk-ac292b99e23817b85f88.js",
-      "hash": "12aefa69f231a0340f209d8132224ba8262c5bb72568e5c85bdf9041a5f08721",
+      "id": "chunk-8890dffb3d71658fef5c",
+      "file": "chunks/chunk-8890dffb3d71658fef5c.js",
+      "hash": "222a8030d0f3a54b2fdb00159e8607f002dff6b78bb98383a880e2d3f82fa420",
       "dependencies": [
-        "chunk-00e3037f080ee521043c",
-        "chunk-2e8d731dfaa1247b75ff",
+        "chunk-06b6a47c7062c6b19fe0",
         "chunk-4c7d3c11fdde7437723c",
+        "chunk-507a006760c8cf9de7ff",
         "chunk-84b71bfba0c4e50d7b65",
         "chunk-8830aa931da547a1f79d",
         "chunk-8cfd70fab77a5c7a55f1",
-        "chunk-b2d516ad90ae5f21adbe",
         "chunk-bdfda2c8e550dd95d860",
-        "chunk-d1913430f599d6800135",
+        "chunk-c1364ceec5934137ee5a",
         "chunk-d70fbb62d5d20a5d8288",
         "chunk-d7eb966c38a0e9892640",
-        "chunk-dd401b5b6575eb0713fd",
-        "chunk-ec2c4fd553ad002459d7"
+        "chunk-dd35273b1370ae03fce7",
+        "chunk-ec2c4fd553ad002459d7",
+        "chunk-ed450f2264f717963fa8"
       ],
       "moduleIds": [
         "render-surfaces-timeline.js"
@@ -4237,7 +4237,7 @@
         "render:surfaces-timeline"
       ],
       "rawBytes": 2005,
-      "gzipBytes": 997
+      "gzipBytes": 999
     },
     {
       "id": "chunk-17d76318e335e4b8b640",
@@ -5319,14 +5319,15 @@
       "gzipBytes": 917
     },
     {
-      "id": "chunk-8852268e026093060319",
-      "file": "chunks/chunk-8852268e026093060319.js",
-      "hash": "b9dc8521f3f62fed0089dfa5330d42313cfd8094120efe90e673bde67397d48f",
+      "id": "chunk-ff4d4ef2730ff0834f99",
+      "file": "chunks/chunk-ff4d4ef2730ff0834f99.js",
+      "hash": "227ba9f262eb2cbfbbf6c6830c93dde059dd92ac97c504a73f8a36a3f4e44520",
       "dependencies": [
         "chunk-02e07d9d9a06009a6fdd",
         "chunk-06c32f08906425bbea5e",
-        "chunk-305865993cebb4cce7df",
+        "chunk-1010c1cc4d5197ee2e8d",
         "chunk-321d82764ea1cc9a612c",
+        "chunk-32e9d83cff84b6d1b733",
         "chunk-4b67b6bf35c1d83467f8",
         "chunk-4c7d3c11fdde7437723c",
         "chunk-6c5721aa544e5a7f33cc",
@@ -5336,14 +5337,13 @@
         "chunk-8cfd70fab77a5c7a55f1",
         "chunk-a220fc67c1e35b9944d9",
         "chunk-a37ac9bb9c0562e1c1a6",
+        "chunk-a391ad2a9e33f421e1c5",
         "chunk-abea51571997ba4015c3",
         "chunk-bdfda2c8e550dd95d860",
+        "chunk-c1364ceec5934137ee5a",
         "chunk-d7eb966c38a0e9892640",
-        "chunk-dd401b5b6575eb0713fd",
-        "chunk-e24ada30ece6d8e0d79c",
         "chunk-ec2c4fd553ad002459d7",
         "chunk-ecc77d214fa657554e89",
-        "chunk-edaf30566c463a004f05",
         "chunk-f19fc9f996620fe0c4eb",
         "chunk-f37b30e172eef25abd2f",
         "chunk-f62a01fc76acf2290e4d"
@@ -5355,7 +5355,7 @@
         "viewer"
       ],
       "rawBytes": 85073,
-      "gzipBytes": 25210
+      "gzipBytes": 25211
     },
     {
       "id": "chunk-6ef22525a0d179415a37",
@@ -5388,8 +5388,8 @@
   "totals": {
     "modules": 145,
     "chunks": 145,
-    "rawBytes": 2691144,
-    "gzipBytes": 828404
+    "rawBytes": 2691545,
+    "gzipBytes": 828684
   },
   "optimizer": {
     "name": "esbuild",
@@ -5399,26 +5399,26 @@
   },
   "sourceModules": {
     "shared/live-source-RS7NHO65.js": [],
-    "shared/appearance-HOMGQWIO.js": [
+    "shared/appearance-6UESHD5D.js": [
       {
         "id": "designer/src/appearance.js",
         "bytes": 11583
       }
     ],
-    "shared/symbol-Q6ZGGSXJ.js": [
+    "shared/symbol-4OTOEZ3S.js": [
       {
         "id": "designer/src/symbol.js",
         "bytes": 4452
       }
     ],
-    "shared/properties-4WOUO5BE.js": [
+    "shared/properties-XIJOPDO2.js": [
       {
         "id": "designer/src/properties.js",
         "bytes": 6914
       }
     ],
     "shared/view-picker-FBZXF26M.js": [],
-    "shared/new-diagram-KMJSEQUA.js": [
+    "shared/new-diagram-HJPB4JXL.js": [
       {
         "id": "designer/src/new-diagram.js",
         "bytes": 9266
@@ -5648,37 +5648,37 @@
       }
     ],
     "render-charts.js": [],
-    "shared/chunk-FXOKNX3W.js": [
+    "shared/chunk-BHBRT5JS.js": [
       {
         "id": "standalone/src/shards/charts-statistics.js",
         "bytes": 204
       }
     ],
-    "shared/chunk-A5WYPTNI.js": [
+    "shared/chunk-RPO4LWMD.js": [
       {
         "id": "standalone/src/shards/charts-density-calendar.js",
         "bytes": 132
       }
     ],
-    "shared/chunk-LBPCJ7YC.js": [
+    "shared/chunk-3JVYC4VP.js": [
       {
         "id": "standalone/src/shards/charts-hierarchy.js",
         "bytes": 164
       }
     ],
-    "shared/chunk-4PJIP7SR.js": [
+    "shared/chunk-QTHD5O4Q.js": [
       {
         "id": "standalone/src/shards/charts-relationships.js",
         "bytes": 140
       }
     ],
-    "shared/chunk-2ZFZR4PT.js": [
+    "shared/chunk-JOC4BFPM.js": [
       {
         "id": "standalone/src/shards/charts-standard.js",
         "bytes": 147
       }
     ],
-    "shared/chunk-7IQVFU5A.js": [
+    "shared/chunk-6CLQYGMC.js": [
       {
         "id": "presentation/src/data-statistics.js",
         "bytes": 4767
@@ -5689,11 +5689,11 @@
       },
       {
         "id": "presentation/src/data-hierarchy.js",
-        "bytes": 13889
+        "bytes": 13872
       },
       {
         "id": "presentation/src/data-charts.js",
-        "bytes": 31255
+        "bytes": 31572
       },
       {
         "id": "presentation/src/data-isometric.js",
@@ -5736,28 +5736,28 @@
       }
     ],
     "render-geography.js": [],
-    "shared/chunk-VJCR6QNH.js": [
+    "shared/chunk-XR4QNQP7.js": [
       {
         "id": "standalone/src/shards/geography-choropleth.js",
         "bytes": 66
       }
     ],
-    "shared/chunk-64MZNOI6.js": [
+    "shared/chunk-Z7WVQZTA.js": [
       {
         "id": "standalone/src/shards/geography-symbols.js",
         "bytes": 60
       }
     ],
-    "shared/chunk-H32JA2LQ.js": [
+    "shared/chunk-IA55XI2S.js": [
       {
         "id": "standalone/src/shards/geography-outline.js",
         "bytes": 60
       }
     ],
-    "shared/chunk-AOJHIJBO.js": [
+    "shared/chunk-UXDNG4HH.js": [
       {
         "id": "presentation/src/data-geo.js",
-        "bytes": 9390
+        "bytes": 9386
       },
       {
         "id": "presentation/src/family-geography.js",
@@ -5816,53 +5816,53 @@
       }
     ],
     "render-surfaces.js": [],
-    "shared/chunk-2WNZYSOW.js": [
+    "shared/chunk-CVVZWNSW.js": [
       {
         "id": "standalone/src/shards/surfaces-decisions.js",
         "bytes": 64
       }
     ],
-    "shared/chunk-GZI3QRIT.js": [
+    "shared/chunk-DR6FMMBW.js": [
       {
         "id": "standalone/src/shards/surfaces-panels.js",
         "bytes": 133
       }
     ],
-    "shared/chunk-EXBCEWOA.js": [
+    "shared/chunk-X2U7GBV5.js": [
       {
         "id": "standalone/src/shards/surfaces-canvases.js",
         "bytes": 168
       }
     ],
-    "shared/chunk-EA4Q3HCB.js": [
+    "shared/chunk-EMO6VIBR.js": [
       {
         "id": "standalone/src/shards/surfaces-timeline.js",
         "bytes": 63
       }
     ],
-    "shared/chunk-JYGRCMUE.js": [
+    "shared/chunk-XABF325V.js": [
       {
         "id": "standalone/src/shards/surfaces-matrices.js",
         "bytes": 185
       }
     ],
-    "shared/chunk-H274LAJ3.js": [
+    "shared/chunk-SXOVKR5F.js": [
       {
         "id": "presentation/src/data-surfaces.js",
-        "bytes": 30889
+        "bytes": 30873
       },
       {
         "id": "presentation/src/family-surfaces.js",
         "bytes": 288
       }
     ],
-    "shared/chunk-PPI3T65T.js": [
+    "shared/chunk-D5CFPGAE.js": [
       {
         "id": "presentation/src/data-encoding.js",
         "bytes": 2380
       }
     ],
-    "shared/chunk-HSLMVSS5.js": [
+    "shared/chunk-DXJNXJHR.js": [
       {
         "id": "presentation/src/data-catalogue.js",
         "bytes": 794
@@ -5994,14 +5994,14 @@
       }
     ],
     "api-viewer.js": [],
-    "shared/chunk-XX5J5Y3N.js": [
+    "shared/chunk-TYDXYGZA.js": [
       {
         "id": "standalone/src/modular-viewer-api.js",
         "bytes": 267
       }
     ],
     "api-designer.js": [],
-    "shared/chunk-3VYQJVYG.js": [
+    "shared/chunk-NHDZB5QF.js": [
       {
         "id": "standalone/src/modular-designer-api.js",
         "bytes": 549
@@ -6067,13 +6067,13 @@
         "bytes": 2995
       }
     ],
-    "shared/chunk-RUW2NJQC.js": [
+    "shared/chunk-7573DXV5.js": [
       {
         "id": "designer/src/schema-editor.js",
         "bytes": 6680
       }
     ],
-    "shared/chunk-ZU4GTNEU.js": [
+    "shared/chunk-QJPHX6V6.js": [
       {
         "id": "runtime/src/layout-edit.js",
         "bytes": 1519
@@ -6124,7 +6124,7 @@
         "bytes": 8639
       }
     ],
-    "shared/chunk-UXQHKS7S.js": [
+    "shared/chunk-DSCPEY67.js": [
       {
         "id": "standalone/src/modular-runtime.js",
         "bytes": 2250
@@ -6134,7 +6134,7 @@
         "bytes": 236
       }
     ],
-    "shared/chunk-K5QAGMRD.js": [
+    "shared/chunk-GZBBYRCC.js": [
       {
         "id": "runtime/src/registry.js",
         "bytes": 2595
@@ -6296,14 +6296,14 @@
         "bytes": 2759
       }
     ],
-    "shared/chunk-7AFWXZ5E.js": [
+    "shared/chunk-3QEHDVMA.js": [
       {
         "id": "presentation/src/stationery.js",
         "bytes": 9895
       },
       {
         "id": "presentation/src/data-common.js",
-        "bytes": 8581
+        "bytes": 8626
       }
     ],
     "shared/chunk-QXXSIBCP.js": [
@@ -6518,30 +6518,30 @@
         "chunk-f37b30e172eef25abd2f",
         "chunk-02e07d9d9a06009a6fdd",
         "chunk-06c32f08906425bbea5e",
-        "chunk-84b71bfba0c4e50d7b65",
         "chunk-8830aa931da547a1f79d",
+        "chunk-bdfda2c8e550dd95d860",
+        "chunk-d7eb966c38a0e9892640",
         "chunk-8cfd70fab77a5c7a55f1",
         "chunk-4c7d3c11fdde7437723c",
         "chunk-ec2c4fd553ad002459d7",
+        "chunk-321d82764ea1cc9a612c",
         "chunk-6c5721aa544e5a7f33cc",
-        "chunk-4b67b6bf35c1d83467f8",
         "chunk-8aa880dc34292711d057",
         "chunk-f62a01fc76acf2290e4d",
         "chunk-ecc77d214fa657554e89",
         "chunk-abea51571997ba4015c3",
+        "chunk-c1364ceec5934137ee5a",
+        "chunk-32e9d83cff84b6d1b733",
+        "chunk-84b71bfba0c4e50d7b65",
+        "chunk-4b67b6bf35c1d83467f8",
         "chunk-a220fc67c1e35b9944d9",
-        "chunk-bdfda2c8e550dd95d860",
-        "chunk-d7eb966c38a0e9892640",
-        "chunk-321d82764ea1cc9a612c",
-        "chunk-dd401b5b6575eb0713fd",
-        "chunk-e24ada30ece6d8e0d79c",
-        "chunk-edaf30566c463a004f05",
-        "chunk-305865993cebb4cce7df",
+        "chunk-a391ad2a9e33f421e1c5",
+        "chunk-1010c1cc4d5197ee2e8d",
         "chunk-f19fc9f996620fe0c4eb",
-        "chunk-8852268e026093060319"
+        "chunk-ff4d4ef2730ff0834f99"
       ],
-      "rawBytes": 977708,
-      "gzipBytes": 308918
+      "rawBytes": 977766,
+      "gzipBytes": 308999
     },
     "designer": {
       "chunks": [
@@ -6556,32 +6556,32 @@
         "chunk-4c7d3c11fdde7437723c",
         "chunk-ec2c4fd553ad002459d7",
         "chunk-321d82764ea1cc9a612c",
-        "chunk-5a428583009a0eefb563",
-        "chunk-8aa880dc34292711d057",
-        "chunk-73f0bfef50445709e75b",
         "chunk-6c5721aa544e5a7f33cc",
+        "chunk-8aa880dc34292711d057",
         "chunk-f62a01fc76acf2290e4d",
         "chunk-ecc77d214fa657554e89",
         "chunk-abea51571997ba4015c3",
-        "chunk-dd401b5b6575eb0713fd",
-        "chunk-e24ada30ece6d8e0d79c",
-        "chunk-9b1576717fe498db9961",
-        "chunk-7c3328be9f47f717a1d4",
-        "chunk-84b71bfba0c4e50d7b65",
-        "chunk-9b091d7f5d5902520054",
+        "chunk-c1364ceec5934137ee5a",
+        "chunk-32e9d83cff84b6d1b733",
         "chunk-4b67b6bf35c1d83467f8",
-        "chunk-a220fc67c1e35b9944d9",
-        "chunk-a30bbe9d5634db6fe427",
-        "chunk-edaf30566c463a004f05",
-        "chunk-2916fecdea41da245c98",
+        "chunk-5a428583009a0eefb563",
         "chunk-5ee6bed5173eaefa4371",
         "chunk-66230d1b3150df4b10b0",
+        "chunk-73f0bfef50445709e75b",
+        "chunk-84b71bfba0c4e50d7b65",
+        "chunk-9b091d7f5d5902520054",
+        "chunk-a220fc67c1e35b9944d9",
+        "chunk-a30bbe9d5634db6fe427",
+        "chunk-a391ad2a9e33f421e1c5",
         "chunk-d77e2b882600c2ed0c1d",
+        "chunk-e5868fd45cc5ea12a781",
+        "chunk-f7ba7f00349cd273b2e6",
+        "chunk-ecdda60a4ffd103f97d7",
         "chunk-f19fc9f996620fe0c4eb",
-        "chunk-21faee80cde08e2d562b"
+        "chunk-32b8045bbada2b3b570f"
       ],
-      "rawBytes": 1207704,
-      "gzipBytes": 384691
+      "rawBytes": 1207762,
+      "gzipBytes": 384764
     },
     "verifier": {
       "chunks": [
@@ -6605,15 +6605,15 @@
         "chunk-f19fc9f996620fe0c4eb",
         "chunk-540b37fb35762a3c4385"
       ],
-      "rawBytes": 596049,
-      "gzipBytes": 176102
+      "rawBytes": 596051,
+      "gzipBytes": 176152
     }
   },
   "loader": {
     "file": "ddn-loader.js",
-    "sha256": "e5c1e1429064fed5a13c73846d7e6ca2dae2cbef97940fc33f537fc496327524",
-    "rawBytes": 79285,
-    "gzipBytes": 17149
+    "sha256": "c38540741cca3bca6101f1393c40816e13ad86f8c6be650b843f825fc735b766",
+    "rawBytes": 79287,
+    "gzipBytes": 17199
   },
   "startup": {
     "viewer": {
@@ -6636,20 +6636,20 @@
         "chunk-f37b30e172eef25abd2f",
         "chunk-02e07d9d9a06009a6fdd",
         "chunk-06c32f08906425bbea5e",
-        "chunk-abea51571997ba4015c3",
-        "chunk-a220fc67c1e35b9944d9",
         "chunk-bdfda2c8e550dd95d860",
         "chunk-d7eb966c38a0e9892640",
         "chunk-321d82764ea1cc9a612c",
-        "chunk-dd401b5b6575eb0713fd",
-        "chunk-e24ada30ece6d8e0d79c",
-        "chunk-edaf30566c463a004f05",
-        "chunk-305865993cebb4cce7df",
+        "chunk-abea51571997ba4015c3",
+        "chunk-c1364ceec5934137ee5a",
+        "chunk-32e9d83cff84b6d1b733",
+        "chunk-a220fc67c1e35b9944d9",
+        "chunk-a391ad2a9e33f421e1c5",
+        "chunk-1010c1cc4d5197ee2e8d",
         "chunk-f19fc9f996620fe0c4eb",
-        "chunk-8852268e026093060319"
+        "chunk-ff4d4ef2730ff0834f99"
       ],
-      "rawBytes": 1342966,
-      "gzipBytes": 395208
+      "rawBytes": 1343024,
+      "gzipBytes": 395289
     },
     "designer": {
       "chunks": [
@@ -6674,26 +6674,26 @@
         "chunk-bdfda2c8e550dd95d860",
         "chunk-d7eb966c38a0e9892640",
         "chunk-321d82764ea1cc9a612c",
-        "chunk-5a428583009a0eefb563",
-        "chunk-73f0bfef50445709e75b",
         "chunk-abea51571997ba4015c3",
-        "chunk-dd401b5b6575eb0713fd",
-        "chunk-e24ada30ece6d8e0d79c",
-        "chunk-9b1576717fe498db9961",
-        "chunk-7c3328be9f47f717a1d4",
+        "chunk-c1364ceec5934137ee5a",
+        "chunk-32e9d83cff84b6d1b733",
+        "chunk-5a428583009a0eefb563",
+        "chunk-5ee6bed5173eaefa4371",
+        "chunk-66230d1b3150df4b10b0",
+        "chunk-73f0bfef50445709e75b",
         "chunk-9b091d7f5d5902520054",
         "chunk-a220fc67c1e35b9944d9",
         "chunk-a30bbe9d5634db6fe427",
-        "chunk-edaf30566c463a004f05",
-        "chunk-2916fecdea41da245c98",
-        "chunk-5ee6bed5173eaefa4371",
-        "chunk-66230d1b3150df4b10b0",
+        "chunk-a391ad2a9e33f421e1c5",
         "chunk-d77e2b882600c2ed0c1d",
+        "chunk-e5868fd45cc5ea12a781",
+        "chunk-f7ba7f00349cd273b2e6",
+        "chunk-ecdda60a4ffd103f97d7",
         "chunk-f19fc9f996620fe0c4eb",
-        "chunk-21faee80cde08e2d562b"
+        "chunk-32b8045bbada2b3b570f"
       ],
-      "rawBytes": 1572962,
-      "gzipBytes": 470981
+      "rawBytes": 1573020,
+      "gzipBytes": 471054
     },
     "verifier": {
       "chunks": [
@@ -6721,8 +6721,8 @@
         "chunk-f19fc9f996620fe0c4eb",
         "chunk-540b37fb35762a3c4385"
       ],
-      "rawBytes": 961307,
-      "gzipBytes": 262392
+      "rawBytes": 961309,
+      "gzipBytes": 262442
     }
   },
   "sizeBudgets": {

@@ -1,5 +1,5 @@
 import { object, str, num, pathValue } from './model.js';
-import { DataScene, finite, valueAt, colors, unique, sum, label, box, path, ellipse, extent, scale, interpolate, numberLabel, pointsPath } from './data-common.js';
+import { DataScene, finite, valueAt, colors, unique, sum, label, box, path, ellipse, extent, scale, interpolate, numberLabel, pointsPath, errorText } from './data-common.js';
 import {} from './data-statistics.js';
 export function boundaryHistogram(values, boundaries, normalization = 'count', outside = 'error') {
     if (boundaries.length < 2 || boundaries.length > 101 || boundaries.some((value, index) => !finite(value) || index > 0 && value <= boundaries[index - 1]))
@@ -165,7 +165,7 @@ export function drawQuality(scene, mark, transform, data) {
         scene.caption(transform === 'histogram' ? 'Explicit bins; left inclusive, right exclusive except final upper boundary; ' + str(options.normalize, 'count') : transform === 'pareto' ? 'Descending measurements; line shows cumulative percentage.' : 'Running totals; deltas change the total, subtotals and totals summarize it.');
     }
     catch (error) {
-        scene.issue(String(error));
+        scene.issue(errorText(error));
     }
 }
 //# sourceMappingURL=data-quality.js.map

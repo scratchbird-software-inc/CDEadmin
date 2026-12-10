@@ -1,6 +1,6 @@
 import { array, object, str, num, pathValue, refKey } from './model.js';
 import { matrixEncoding } from './data-encoding.js';
-import { DataScene, finite, extent, ellipse, path, pointsPath, colors, label, numberLabel } from './data-common.js';
+import { DataScene, finite, extent, ellipse, path, pointsPath, colors, label, numberLabel, errorText } from './data-common.js';
 export function projectCoordinate(longitude, latitude, method) {
     // Cartesian: plain x/y in one unit, y up; screen y grows downward.
     if (method === 'cartesian')
@@ -205,7 +205,7 @@ export function drawGeo(scene, supplied) {
         geo = features(raw, method === 'cartesian');
     }
     catch (error) {
-        scene.issue(String(error));
+        scene.issue(errorText(error));
         return;
     }
     let count = 0;

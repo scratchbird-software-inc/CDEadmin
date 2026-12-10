@@ -1,5 +1,5 @@
 import { str, num } from './model.js';
-import { DataScene, colors, finite, sum, unique, box, ellipse, path, label, arcPath, pointsPath, boundsOf, numberLabel } from './data-common.js';
+import { DataScene, colors, finite, sum, unique, box, ellipse, path, label, arcPath, pointsPath, boundsOf, numberLabel, errorText } from './data-common.js';
 export function hierarchy(records) {
     const root = { key: '', name: '', children: [], value: 0, records: [], depth: 0, slot: 0, radius: 0, x: 0, y: 0 };
     for (const record of records) {
@@ -46,7 +46,7 @@ export function drawHierarchy(scene, mark, data) {
         root = hierarchy(data);
     }
     catch (error) {
-        scene.issue(String(error));
+        scene.issue(errorText(error));
         return;
     }
     if (!(root.value > 0) || !finite(root.value)) {

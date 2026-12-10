@@ -1,5 +1,5 @@
 import { array, object, num, str, pathValue, resolveRecord, refKey, titleOf } from './model.js';
-import { DataScene, box, label, path, ellipse, pointsPath, finite, valueAt, sum, unique, numericDate, colors } from './data-common.js';
+import { DataScene, box, label, path, ellipse, pointsPath, finite, valueAt, sum, unique, numericDate, colors, errorText } from './data-common.js';
 import { matrixEncoding } from './data-encoding.js';
 import { wrapCell } from './table.js';
 import { analyzeProfile } from '../../profiles/src/analysis-profile.js';
@@ -89,7 +89,7 @@ export function drawMatrix(scene) {
             heatColor = matrixEncoding(encoding, values);
         }
         catch (error) {
-            scene.issue(String(error));
+            scene.issue(errorText(error));
             return;
         }
     }
@@ -169,7 +169,7 @@ export function drawMatrix(scene) {
                     background = heatColor(rawValue(contributors[0]));
                 }
                 catch (error) {
-                    scene.issue(String(error));
+                    scene.issue(errorText(error));
                 }
             }
             const content = cellLines[ri][ci];
@@ -522,7 +522,7 @@ export function drawTimeline(scene) {
         items = data.map(datum => { const rawStart = valueAt(datum.values, startKey), rawEnd = valueAt(datum.values, endKey); return { datum, start: timelineMoment(rawStart, zone), end: timelineMoment(rawEnd == null ? rawStart : rawEnd, zone) }; });
     }
     catch (error) {
-        scene.issue(`Timezone/date ${zone}: ${String(error)}`);
+        scene.issue(`Timezone/date ${zone}: ${errorText(error)}`);
         return;
     }
     if (items.some(item => item.end.instant < item.start.instant)) {
@@ -547,7 +547,7 @@ export function drawTimeline(scene) {
         span = (calendar === 'business' ? businessPosition(maximum) : maximum - minimum) || 1;
     }
     catch (error) {
-        scene.issue(String(error));
+        scene.issue(errorText(error));
         return;
     }
     const s = fontScale(scene), names = items.map(item => String(valueAt(item.datum.values, labelKey) ?? titleOf(item.datum.source.record)));
