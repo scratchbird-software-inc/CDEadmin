@@ -4,7 +4,7 @@
   "version": "ddn-next-1",
   "license": "GPL-2.0-or-later",
   "source": {
-    "revision": "cd88f5f60438ea71d1f842ce8eff5d6c68204fae",
+    "revision": "92efa4528de75abf3b54b6b4ac6245d21ce29070",
     "subtree": "project/ddn",
     "status": "",
     "files": {
@@ -699,7 +699,7 @@
       "project/tests/ddn/verification/chebotko-logical.test.mjs": "4e46005adceca8dfec4cb74306fe6ddd95b25913033139c93f33835852d64d22",
       "project/tests/ddn/verification/complete-profiles.test.mjs": "11fe2b2bbf0e87639a334eb77fd364065d83f327bd5b9d8b935441d326eb6d31",
       "project/tests/ddn/verification/compound-layout.test.mjs": "a9cf9c1dec3c9f33d4b6050d7f15868bbbd0d9c086b6e98ba8ff248f12308d48",
-      "project/tests/ddn/verification/conformance.test.mjs": "495f03803cef4eb44e42fe10ce40769bed4c0743b3a65f2bd81106fc1b12fc5c",
+      "project/tests/ddn/verification/conformance.test.mjs": "5d0ac1e52e342b6c18c192753fe60c8f06e23d12e819aadc077b99980fa6d368",
       "project/tests/ddn/verification/connector-router-core.test.mjs": "67a6773c0d5373c84ad0ab0e4e8af4eb56d8d2e8ae2ed036544133608c010191",
       "project/tests/ddn/verification/connector-router.test.mjs": "53f5d27138be22f0f5afb599b69568974a90ce9a1b2d0fa307bbf0fc6646b600",
       "project/tests/ddn/verification/continuations.test.mjs": "8c0f37e6452750aaef4f4a1c041bcd65caf4986cf791ca17a27b04250ac03959",
@@ -747,6 +747,7 @@
       "project/tests/ddn/verification/rendering-card.test.mjs": "749e117943e9140ed9aa130b40296cb66f77864ffd3c71b45b6192bba7fb2bb1",
       "project/tests/ddn/verification/rendering-chart-bar.test.mjs": "669027cd46f14ebabe9d12e545fbf2df5ab9e52c427b3e50e5f40047f60b5a19",
       "project/tests/ddn/verification/rendering-chart-line.test.mjs": "9be67bf183a96028329b1bd6d3a9a4cab50b84e4a538679a165cde3fba99c434",
+      "project/tests/ddn/verification/rendering-chart-pie.test.mjs": "252ecb714a280490703ed3e566d598685907de4f16dca40f51f85c35ed724fe9",
       "project/tests/ddn/verification/rendering-chen.test.mjs": "2ab0d7510a3eee1809db5e39ec570292f2a98217adc9486a8fc55fc2ba5c3940",
       "project/tests/ddn/verification/rendering-fishbone.test.mjs": "5080a6ff41c43625809f1928df9b639c3d8c1975e7f5bf53e770e4f8ef150267",
       "project/tests/ddn/verification/rendering-labels.test.mjs": "24157ed55af7fe15f18280688f1c95cd60aaf8aa5ba674243be34e22b2387612",
