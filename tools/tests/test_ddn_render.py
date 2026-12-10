@@ -611,7 +611,7 @@ class RackAndMindMap(unittest.TestCase):
         self.assertAlmostEqual(server['bounds']['width'], 255.0)
 
     def test_mind_map_branches(self):
-        for number in ('164', '165', '166', '167', '168', '169', '171', '172', '173', '174', '175', '178'):
+        for number in ('164', '165', '166', '167', '168', '169', '170', '171', '172', '173', '174', '175', '178', '179'):
             with self.subTest(number):
                 self._same_shape(number)
         branch = [i for i in scene_module.build_scene(next((CONFORMANCE / 'ddn').glob('164-*')).read_text(encoding='utf-8'))['items'] if i['layer'] == 'relations'][0]
@@ -631,3 +631,15 @@ class LegendAndOverflow(unittest.TestCase):
         built = scene_module.build_scene(next((CONFORMANCE / 'ddn').glob('059-*')).read_text(encoding='utf-8'))
         item = [i for i in built['items'] if i['target'] == 'conf::a'][0]
         self.assertEqual(item['primitives'][-1]['runs'][0]['text'], '…')
+
+
+class FamilyTree(unittest.TestCase):
+    def test_person_with_dates_has_a_compartment(self):
+        reference = json.loads(next((CONFORMANCE / 'scenes').glob('152-*')).read_text(encoding='utf-8'))['items']
+        built = scene_module.build_scene(next((CONFORMANCE / 'ddn').glob('152-*')).read_text(encoding='utf-8'))['items']
+        alex = [i for i in built if i['target'] == 'conf::a'][0]
+        want = [i for i in reference if i['target'] == 'conf::a'][0]
+        self.assertEqual(len(alex['primitives']), len(want['primitives']))
+        self.assertAlmostEqual(alex['bounds']['height'], 99.0)
+        dates = [p['runs'][0]['text'] for p in alex['primitives'] if p['kind'] == 'text']
+        self.assertIn('1948 \u2013 2019', dates)

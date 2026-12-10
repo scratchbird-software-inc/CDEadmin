@@ -24,10 +24,11 @@ from __future__ import annotations
 
 from pathlib import Path
 import dataclasses
+import math
 from typing import Any, Mapping, Sequence
 
 from .layout import LayoutLink, LayoutNode, Settings, graph_layout
-from . import mindmap, profileshape, rack, card as card_module, chen, edges, eventmodel, fishbone, frame, glyph, groups, painter, parse, railroad, roles, sequence, shapes, symbol, timing
+from . import attachment, mindmap, profileshape, rack, card as card_module, chen, edges, eventmodel, fishbone, frame, glyph, groups, painter, parse, railroad, roles, sequence, shapes, symbol, timing
 from . import relations as relations_module
 from .card import CardSpec, card_item, layout
 from .table import Column, TableSpec
@@ -193,6 +194,8 @@ def _graph_kind(role: str, view: Any) -> str | None:
     row = roles.element_role(role, None)
     if role == 'tree.gate':
         return 'gate'
+    if role == 'family.person':
+        return 'person'
     if row is None:
         return None
     if row['shape'] == 'activity' or row.get('silhouette') == 'round':
@@ -223,6 +226,31 @@ def _circle_item(target: str, spec: CardSpec, x: float, y: float, size: float) -
     prims.append({'kind': 'ellipse', 'bounds': {'x': size - 10, 'y': -4.0, 'width': 8.0, 'height': 8.0},
                   'paint': {'fill': card_module.STATUS_FILL.get(spec.status, card_module.STATUS_OTHER), 'stroke': '#fff', 'stroke-width': 1, 'ddn-design-status': spec.status}})
     return {'target': target, 'layer': 'content', 'bounds': {'x': x, 'y': y, 'width': size, 'height': size}, 'transform': [1, 0, 0, 1, x, y], 'primitives': prims}
+
+
+def _dates(record: parse.Record) -> str | None:
+    """The ``birth \u2013 death`` compartment of a family person (``?`` for a missing birth, nothing for a missing death), or ``None`` without either."""
+    block = record.props.get('metadata') if isinstance(record.props.get('metadata'), Mapping) else {}
+    birth, death = block.get('x_birth'), block.get('x_death')
+    if birth in (None, '') and death in (None, ''):
+        return None
+    return '%s \u2013 %s' % ('?' if birth in (None, '') else birth, '' if death in (None, '') else death)
+
+
+def _person_item(record: parse.Record, spec: CardSpec, x: float, y: float, w: float = 248.0) -> dict[str, Any]:
+    dates = _dates(record)
+    if dates is None:
+        return _activity_item(record.id, spec, x, y)
+    h = 99.0
+    item = _activity_item(record.id, spec, x, y, w, h)
+    stroke = spec.border or spec.symbol
+    prims = item['primitives']
+    title = prims[1]
+    title['runs'][0]['y'] = 27.0
+    prims.insert(1, {'kind': 'text', 'runs': [{'text': '', 'x': w / 2, 'y': h / 2 + 5, 'fontKey': 'sans', 'style': {'font-size': 15, 'fill': '#1f2933', 'text-anchor': 'middle', 'font-weight': 600}}]})
+    prims.insert(3, {'kind': 'path', 'd': 'M0,40L%s,40' % card_module._fmt(w), 'paint': {'fill': 'none', 'stroke': stroke, 'stroke-width': 0.8}})
+    prims.insert(4, {'kind': 'text', 'runs': [{'text': dates, 'x': 10.0, 'y': 62.0, 'fontKey': 'sans', 'style': {'font-size': 13, 'fill': '#1f2933'}}]})
+    return item
 
 
 def _gate_item(record: parse.Record, spec: CardSpec, x: float, y: float, w: float = 248.0, h: float = 72.0) -> dict[str, Any]:
@@ -415,7 +443,7 @@ def build_scene(text: str, view_id: str | None = None, *, reference_root: Path |
     if free:
         settings = _layout_settings(view.props, str(view.props.get('profile') or view.role))
         graph_profile = str(view.props.get('profile') or view.role) in TREE_PROFILES
-        sizes = {r.id: ({'width': CIRCLE_SIZES.get(r.role, 110.0), 'height': CIRCLE_SIZES.get(r.role, 110.0)} if graph_profile and _graph_kind(r.role, view) == 'circle'
+        sizes = {r.id: ({'width': 248.0, 'height': 99.0 if _dates(r) is not None else 72.0} if graph_profile and r.role == 'family.person' else {'width': CIRCLE_SIZES.get(r.role, 110.0), 'height': CIRCLE_SIZES.get(r.role, 110.0)} if graph_profile and _graph_kind(r.role, view) == 'circle'
                   else {'width': 248.0, 'height': 72.0} if graph_profile and _graph_kind(r.role, view) else layout(specs[r.id])) for r in chosen}
         for r in chosen:
             if rack_mode and r.role == 'network.rack':
@@ -490,6 +518,8 @@ def build_scene(text: str, view_id: str | None = None, *, reference_root: Path |
             item = _core_card_item(record.id, record.role, spec, x, y)
         elif sym is None and _graph_kind(record.role, view) == 'activity':
             item = _activity_item(record.id, spec, x, y)
+        elif sym is None and _graph_kind(record.role, view) == 'person':
+            item = _person_item(record, spec, x, y)
         elif sym is None and _graph_kind(record.role, view) == 'gate':
             item = _gate_item(record, spec, x, y)
         elif sym is None and _graph_kind(record.role, view) == 'circle':
@@ -504,14 +534,39 @@ def build_scene(text: str, view_id: str | None = None, *, reference_root: Path |
         b = item['bounds']
         nodes.append(edges.Node(record.id, record.role, (b['x'] - MARGIN, b['y'] - MARGIN, b['width'], b['height']),
                                 plain=shape_name in (None, 'rectangle', 'rounded') and _graph_kind(record.role, view) != 'circle', ellipse=shape_name in ('ellipse', 'circle') or _graph_kind(record.role, view) == 'circle'))
+    mind_rels: list[Any] = []
+    branch_items: list[dict[str, Any]] = []
     if str(view.props.get('profile') or view.role) in mindmap.PROFILES and relation_records:
         topic_ids = {n.id for n in nodes if n.role in mindmap.TOPIC_ROLES or n.role in ('', 'element')}
         internal = [r for r in relation_records if len(r.endpoints) >= 2 and r.endpoints[0] in topic_ids and r.endpoints[1] in topic_ids]
-        branch_items = mindmap.build({n.id: n.box for n in nodes if n.id in topic_ids}, internal, appearance, diagnostics, reference_root)
+        box_of = {n.id: n.box for n in nodes}
+        external = []
+        for r in relation_records:
+            if len(r.endpoints) < 2 or r in internal:
+                continue
+            ends_in = [e in topic_ids for e in r.endpoints[:2]]
+            if sum(ends_in) == 1 and all(e in box_of for e in r.endpoints[:2]):
+                topic = r.endpoints[0] if ends_in[0] else r.endpoints[1]
+                other = r.endpoints[1] if ends_in[0] else r.endpoints[0]
+                external.append((r, topic, box_of[other]))
+        branch_items, ext = mindmap.build({n.id: n.box for n in nodes if n.id in topic_ids}, internal, appearance, diagnostics, reference_root, external)
         items[0:0] = branch_items
-        relation_records = [r for r in relation_records if r not in internal]
-    if relation_records:
-        rels = [edges.Relation(r.id, r.role, r.endpoints[0], r.endpoints[1], r.props, appearance.get(r.id, {})) for r in relation_records if len(r.endpoints) >= 2]
+        mind_rels = []
+        for r, topic, other_box in external:
+            info = ext[r.id]
+            a = info['a']
+            b, _unused = attachment.end_point(other_box, box_of[topic])
+            length = max(1.0, math.hypot(b[0] - a[0], b[1] - a[1]))
+            c1 = (a[0] + (-1 if info['side'] == 'left' else 1) * length / 2, a[1])
+            c2 = (b[0] - (b[0] - a[0]) * 0.5, b[1])
+            app = {**appearance.get(r.id, {}), 'route': {**(_path(appearance.get(r.id, {}), 'route') or {}), 'routing': 'curved'}}
+            if info['topic_first']:
+                mind_rels.append(edges.Relation(r.id, r.role, r.endpoints[0], r.endpoints[1], r.props, app, (c1, c2), (a, b)))
+            else:
+                mind_rels.append(edges.Relation(r.id, r.role, r.endpoints[0], r.endpoints[1], r.props, app, (c2, c1), (b, a)))
+        relation_records = [r for r in relation_records if r not in internal and r not in [m for m, _t, _o in external]]
+    if relation_records or mind_rels:
+        rels = [edges.Relation(r.id, r.role, r.endpoints[0], r.endpoints[1], r.props, appearance.get(r.id, {})) for r in relation_records if len(r.endpoints) >= 2] + mind_rels
         page = _path(view.props, 'background', 'color')
         drawn, notes = edges.draw_relations(nodes, rels, profile=str(view.props.get('profile') or view.role), view=view.props, page=page if isinstance(page, str) else '#ffffff',
                                             root=reference_root)
@@ -520,7 +575,8 @@ def build_scene(text: str, view_id: str | None = None, *, reference_root: Path |
             b = item['bounds']
             item['bounds'] = {**b, 'x': b['x'] + MARGIN, 'y': b['y'] + MARGIN}
             item['transform'] = [1, 0, 0, 1, MARGIN, MARGIN]
-        items[0:0] = drawn
+        at = len(branch_items) if mind_rels else 0
+        items[at:at] = drawn
     frames: list[dict[str, Any]] = []
     boxes = {n.id: n.box for n in nodes}
     for group in (_path(view.props, 'regions', 'items') or []):

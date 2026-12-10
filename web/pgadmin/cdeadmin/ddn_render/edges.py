@@ -54,6 +54,7 @@ class Relation:
     target: str
     props: Mapping[str, Any] = field(default_factory=dict)            # the relation's own properties
     appearance: Mapping[str, Any] = field(default_factory=dict)       # the view's appearance of the relation
+    controls: tuple[Point, Point] | None = None                       # the Bézier control points a profile gives its curved relations (mind-map context)
     ends: tuple[Point, Point] | None = None                           # end points given by the view's own layout (the event model), used as they are
 
 
@@ -254,6 +255,9 @@ def _edge_item(rel: Relation, nodes: Sequence[Node], index: Mapping[str, int], b
         offset = math.ceil(parallel / 2) * (1 if parallel % 2 else -1) * 64 if parallel else 0
         c1 = [a[0] + (b[0] - a[0]) * tension, a[1]] if horizontal else [a[0], a[1] + (b[1] - a[1]) * tension]
         c2 = [b[0] - (b[0] - a[0]) * tension, b[1]] if horizontal else [b[0], b[1] - (b[1] - a[1]) * tension]
+        if rel.controls is not None:
+            c1, c2 = list(rel.controls[0]), list(rel.controls[1])
+            offset = 0
         for c in (c1, c2):
             c[0] += normal[0] * offset
             c[1] += normal[1] * offset

@@ -25,7 +25,8 @@ def _side_of(value: Any) -> str | None:
     return {'west': 'left', 'east': 'right'}.get(str(value)) if value else None
 
 
-def build(topics: Mapping[str, Box], links: Sequence[Any], appearance: Mapping[str, Mapping[str, Any]], diagnostics: list[dict[str, Any]], root_dir: Any = None) -> list[dict[str, Any]]:
+def build(topics: Mapping[str, Box], links: Sequence[Any], appearance: Mapping[str, Mapping[str, Any]], diagnostics: list[dict[str, Any]], root_dir: Any = None,
+          externals: Sequence[tuple[Any, str, Box]] = ()) -> tuple[list[dict[str, Any]], dict[str, dict[str, Any]]]:
     """``links`` are the internal relations (records with ``id``, ``endpoints`` and ``props``); returns one item per branch, in the order of the relations."""
     def route(rid: str, key: str) -> Any:
         block = appearance.get(rid, {}).get('route')
@@ -75,6 +76,16 @@ def build(topics: Mapping[str, Box], links: Sequence[Any], appearance: Mapping[s
         for who, other, role_key in ((p, c, 'p'), (c, p, 'c')):
             ob = topics[other]
             slots.setdefault((who, end_side[(link.id, role_key)]), []).append((ob[1] + ob[3] / 2, order, link.id, role_key))
+    # an external relation (one topic end, the other a context element) shares the sides of its topic with the branches (section 4)
+    ext_side: dict[str, str] = {}
+    for order, (rel, topic, other) in enumerate(externals, start=len(links)):
+        tb = topics[topic]
+        side = outward_of(topic) if not cycle else None
+        if side is None:
+            authored = _side_of(route(rel.id, 'source_side' if rel.endpoints[0] == topic else 'target_side'))
+            side = authored or ('left' if other[0] + other[2] / 2 < tb[0] + tb[2] / 2 else 'right')
+        ext_side[rel.id] = side
+        slots.setdefault((topic, side), []).append((other[1] + other[3] / 2, order, rel.id, 'x'))
     place: dict[tuple[str, str], float] = {}
     for (who, side), entries in slots.items():
         entries.sort(key=lambda e: (e[0], e[1]))
@@ -108,7 +119,12 @@ def build(topics: Mapping[str, Box], links: Sequence[Any], appearance: Mapping[s
             paint['stroke-dasharray'] = look['dash']
         items.append({'target': link.id, 'layer': 'relations', 'bounds': {'x': min(xs) - 8, 'y': min(ys) - 8, 'width': max(xs) - min(xs) + 16, 'height': max(ys) - min(ys) + 16},
                       'transform': [1, 0, 0, 1, 0, 0], 'primitives': [{'kind': 'path', 'd': path, 'paint': paint}]})
-    return items
+    ext: dict[str, dict[str, Any]] = {}
+    for rel, topic, other in externals:
+        tb, side = topics[topic], ext_side[rel.id]
+        a = (tb[0] if side == 'left' else tb[0] + tb[2], place[(rel.id, 'x')])
+        ext[rel.id] = {'a': a, 'side': side, 'topic_first': rel.endpoints[0] == topic}
+    return items, ext
 
 
 def _get(link: Any, appearance: Mapping[str, Mapping[str, Any]], *path: str) -> Any:
