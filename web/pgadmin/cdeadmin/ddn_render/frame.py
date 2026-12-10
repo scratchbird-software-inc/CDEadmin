@@ -36,8 +36,10 @@ def _shift(item: dict[str, Any], dx: float, dy: float) -> dict[str, Any]:
             **({'clip': {**item['clip'], 'x': item['clip']['x'] + dx, 'y': item['clip']['y'] + dy}} if item.get('clip') else {})}
 
 
-def finish(items: Sequence[dict[str, Any]], *, title: str, profile: str, version: str, paper: str = '#ffffff', legend: Sequence[tuple[str, str]] = (), legend_width: float = 310.0) -> tuple[list[dict[str, Any]], dict[str, float]]:
+def finish(items: Sequence[dict[str, Any]], *, title: str, profile: str, version: str, paper: str = '#ffffff', legend: Sequence[tuple[str, str]] = (), legend_width: float = 310.0, fixed: tuple[float, float] | None = None) -> tuple[list[dict[str, Any]], dict[str, float]]:
     """The items of a view with its frame first, the content shifted into place, and the frame's bounds."""
+    if fixed is not None:                                            # a view whose profile sets its own size (a chart): nothing is moved
+        return _frame(items, fixed[0], fixed[1], title, profile, version, paper)
     left = min((i['bounds']['x'] for i in items), default=MIN_LEFT)
     top = min((i['bounds']['y'] for i in items), default=MIN_TOP)
     dx, dy = max(0.0, MIN_LEFT - left), max(0.0, MIN_TOP - top)
@@ -46,6 +48,10 @@ def finish(items: Sequence[dict[str, Any]], *, title: str, profile: str, version
     bottom = max((i['bounds']['y'] + i['bounds']['height'] for i in moved), default=MIN_TOP)
     width = max(right + RIGHT, fonts.text_width(title, 'sans', 24, 400) + 40 if title else 0.0)
     height = bottom + BOTTOM
+    return _frame(moved, width, height, title, profile, version, paper, legend, legend_width)
+
+
+def _frame(moved, width, height, title, profile, version, paper, legend=(), legend_width=310.0):
     ink = '#1f2933'
     key: list[dict[str, Any]] = []
     if legend:                                                       # the relationship key stands to the right of the diagram (view width + 16, 80 down)

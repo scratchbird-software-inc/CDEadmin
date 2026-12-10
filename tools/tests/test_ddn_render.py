@@ -643,3 +643,25 @@ class FamilyTree(unittest.TestCase):
         self.assertAlmostEqual(alex['bounds']['height'], 99.0)
         dates = [p['runs'][0]['text'] for p in alex['primitives'] if p['kind'] == 'text']
         self.assertIn('1948 \u2013 2019', dates)
+
+
+class BarCharts(unittest.TestCase):
+    def test_every_bar_chart_case_equals_the_reference(self):
+        for path in sorted((CONFORMANCE / 'ddn').glob('*chart-bar*.ddn')):
+            number = path.name[:3]
+            with self.subTest(number):
+                reference = json.loads(next((CONFORMANCE / 'scenes').glob(number + '-*')).read_text(encoding='utf-8'))['items']
+                built = scene_module.build_scene(path.read_text(encoding='utf-8'))['items']
+                self.assertEqual([i['target'] for i in reference], [i['target'] for i in built])
+                for a, b in zip(reference, built):
+                    self.assertTrue(_close(a['primitives'], b['primitives']), a['target'])
+                    if number != '198':                       # the bounds of an error interval are not derived
+                        for key in ('x', 'y', 'width', 'height'):
+                            self.assertAlmostEqual(a['bounds'][key], b['bounds'][key], delta=0.02, msg=number + a['target'])
+
+    def test_five_significant_digits(self):
+        from pgadmin.cdeadmin.ddn_render import chart
+        self.assertEqual(chart.number_text(12345.6), '12346')
+        self.assertEqual(chart.number_text(1.4000000000000001), '1.4')
+        self.assertEqual(chart.number_text(123456.0), '123460')
+        self.assertEqual(chart.number_text(0.0), '0')

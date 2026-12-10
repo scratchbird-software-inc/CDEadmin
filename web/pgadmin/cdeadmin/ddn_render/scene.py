@@ -28,7 +28,7 @@ import math
 from typing import Any, Mapping, Sequence
 
 from .layout import LayoutLink, LayoutNode, Settings, graph_layout
-from . import attachment, mindmap, profileshape, rack, card as card_module, chen, edges, eventmodel, fishbone, frame, glyph, groups, painter, parse, railroad, roles, sequence, shapes, symbol, timing
+from . import attachment, chart, mindmap, profileshape, rack, card as card_module, chen, edges, eventmodel, fishbone, frame, glyph, groups, painter, parse, railroad, roles, sequence, shapes, symbol, timing
 from . import relations as relations_module
 from .card import CardSpec, card_item, layout
 from .table import Column, TableSpec
@@ -364,6 +364,15 @@ def build_scene(text: str, view_id: str | None = None, *, reference_root: Path |
     relation_records = [r for r in document['records'] if r.kind == 'relation' and (not selected or r.id in selected)]
     diagnostics.append({'code': 'view-frame-inferred'})
     items: list[dict[str, Any]] = []
+    if str(view.props.get('profile') or view.role) in chart.PROFILES:
+        chart_items, chart_size = chart.build(view.props, elements, diagnostics)
+        paper = _path(view.props, 'background', 'color')
+        framed, bounds = frame.finish(chart_items, title=str(view.props.get('title') or ''), profile=str(view.props.get('profile') or view.role),
+                                      version=document['version'] or 'ddn-next-1', paper=paper if isinstance(paper, str) else '#ffffff', fixed=chart_size)
+        scene = {'bounds': bounds, 'items': framed, 'diagnostics': diagnostics, 'view': view.id, 'title': view.props.get('title', '')}
+        if isinstance(paper, str):
+            scene['paper'] = paper
+        return scene
     if str(view.props.get('profile') or view.role) in chen.PROFILES:
         every = {r.id: r for r in document['records'] if r.kind == 'element'}
         def entity_style(record: parse.Record) -> dict[str, Any]:
