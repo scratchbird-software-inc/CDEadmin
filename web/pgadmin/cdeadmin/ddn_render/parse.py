@@ -128,7 +128,7 @@ def properties(node: Node) -> dict[str, Any]:
 
 @dataclass
 class Record:
-    kind: str                       # element, relation, view
+    kind: str                       # element, relation, view, data
     id: str
     role: str
     props: dict[str, Any]
@@ -143,6 +143,8 @@ def read_document(text: str) -> dict[str, Any]:
     for node in parse_tree(text):
         if node.head == 'version' and len(node.tokens) > 1:
             version = node.tokens[1]
+        elif node.head == 'data' and len(node.tokens) >= 2:                    # a data record (columns and rows), written ``data "id"`` with no role
+            records.append(Record('data', node.tokens[1], node.tokens[3] if len(node.tokens) >= 4 and node.tokens[2] == 'as' else '', properties(node)))
         elif node.head in ('element', 'relation', 'view') and len(node.tokens) >= 4 and node.tokens[2] == 'as':
             record = Record(node.head, node.tokens[1], node.tokens[3], properties(node))
             for child in node.children:

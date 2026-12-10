@@ -28,7 +28,7 @@ import math
 from typing import Any, Mapping, Sequence
 
 from .layout import LayoutLink, LayoutNode, Settings, graph_layout
-from . import attachment, chart, mindmap, profileshape, rack, card as card_module, chen, edges, eventmodel, fishbone, frame, glyph, groups, painter, parse, railroad, roles, sequence, shapes, symbol, timing
+from . import attachment, chart, data_surfaces, record_table, mindmap, profileshape, rack, card as card_module, chen, edges, eventmodel, fishbone, frame, glyph, groups, painter, parse, railroad, roles, sequence, shapes, symbol, timing
 from . import relations as relations_module
 from .card import CardSpec, card_item, layout
 from .table import Column, TableSpec
@@ -349,8 +349,45 @@ def _sequence_scene(document: Mapping[str, Any], view: parse.Record, chosen: Seq
     return scene
 
 
-def build_scene(text: str, view_id: str | None = None, *, reference_root: Path | None = None) -> dict[str, Any]:
-    """The scene of a view of cards. ``diagnostics`` lists what was left out or approximated."""
+def _child_projector(text: str, view: parse.Record, reference_root: Path | None, inclusion_path: tuple[str, ...], depth: int):
+    """The callback a composed panel uses to draw its child view (the reference's ``projectChild``): the child is projected on its own, with its frame, then moved to
+    the destination and clipped to it. One child level, and a view never includes a view that already includes it."""
+    path = (*inclusion_path, view.id)
+
+    def project(child: parse.Record, destination: Mapping[str, float]) -> dict[str, Any]:
+        if child.id in path or depth >= 1:
+            return {'entries': [], 'bounds': dict(destination), 'unavailable': ['panel-inclusion:' + child.id],
+                    'diagnostics': [{'code': 'panel-inclusion-depth', 'severity': 'error', 'message': 'Composed panels permit one child-view level without cycles.',
+                                     'target': child.id}]}
+        projected = build_scene(text, child.id, reference_root=reference_root, _inclusion_path=path, _panel_depth=depth + 1)
+        items = projected['items']
+        left = min((i['bounds']['x'] for i in items), default=0.0)
+        top = min((i['bounds']['y'] for i in items), default=0.0)
+        right = max((i['bounds']['x'] + i['bounds']['width'] for i in items), default=0.0)
+        bottom = max((i['bounds']['y'] + i['bounds']['height'] for i in items), default=0.0)
+        tx, ty = destination['x'] - left, destination['y'] - top
+        area = {'x': destination['x'], 'y': destination['y'], 'width': right - left, 'height': bottom - top}
+        entries = []
+        for item in items:
+            moved = frame._shift(item, tx, ty)
+            clip = moved.get('clip')
+            if clip:                                                                 # the intersection of the item's own clip and the child's area
+                x0, y0 = max(clip['x'], area['x']), max(clip['y'], area['y'])
+                x1, y1 = min(clip['x'] + clip['width'], area['x'] + area['width']), min(clip['y'] + clip['height'], area['y'] + area['height'])
+                moved['clip'] = {'x': x0, 'y': y0, 'width': max(0.0, x1 - x0), 'height': max(0.0, y1 - y0)}
+            else:
+                moved['clip'] = dict(area)
+            entries.append(moved)
+        reported = [d for d in projected['diagnostics'] if d.get('message')]
+        diagnostics = [{'severity': 'error', **d} for d in reported]
+        return {'entries': entries, 'bounds': area, 'diagnostics': diagnostics,
+                'unavailable': ['%s:%s' % (d['code'], d.get('target', 'view')) for d in diagnostics if d['severity'] == 'error']}
+    return project
+
+
+def build_scene(text: str, view_id: str | None = None, *, reference_root: Path | None = None, _inclusion_path: Sequence[str] = (), _panel_depth: int = 0) -> dict[str, Any]:
+    """The scene of a view of cards. ``diagnostics`` lists what was left out or approximated. The underscore parameters belong to a composed panel's child view
+    (:func:`_child_projector`): the views that include it and how deep it lies."""
     document = parse.read_document(text)
     views = [r for r in document['records'] if r.kind == 'view']
     if not views:
@@ -364,11 +401,33 @@ def build_scene(text: str, view_id: str | None = None, *, reference_root: Path |
     relation_records = [r for r in document['records'] if r.kind == 'relation' and (not selected or r.id in selected)]
     diagnostics.append({'code': 'view-frame-inferred'})
     items: list[dict[str, Any]] = []
-    if str(view.props.get('profile') or view.role) in chart.PROFILES:
-        chart_items, chart_size = chart.build(view.props, elements, diagnostics)
+    data_records = {r.id: r for r in document['records'] if r.kind == 'data'}
+    if str(view.props.get('profile') or view.role) == 'table.records@1':
+        table_items, table_size = record_table.build(view.props, view.id, list(document['records']), diagnostics)
+        paper = _path(view.props, 'background', 'color')
+        framed, bounds = frame.finish(table_items, title=str(view.props.get('title') or ''), profile='table.records@1',
+                                      version=document['version'] or 'ddn-next-1', paper=paper if isinstance(paper, str) else '#ffffff', fixed=table_size)
+        scene = {'bounds': bounds, 'items': framed, 'diagnostics': diagnostics, 'view': view.id, 'title': view.props.get('title', '')}
+        if isinstance(paper, str):
+            scene['paper'] = paper
+        return scene
+    if str(view.props.get('profile') or view.role).startswith('chart.'):
+        chart_items, chart_size = chart.build(view.props, {**data_records, **elements}, diagnostics)
         paper = _path(view.props, 'background', 'color')
         framed, bounds = frame.finish(chart_items, title=str(view.props.get('title') or ''), profile=str(view.props.get('profile') or view.role),
                                       version=document['version'] or 'ddn-next-1', paper=paper if isinstance(paper, str) else '#ffffff', fixed=chart_size)
+        scene = {'bounds': bounds, 'items': framed, 'diagnostics': diagnostics, 'view': view.id, 'title': view.props.get('title', '')}
+        if isinstance(paper, str):
+            scene['paper'] = paper
+        return scene
+    if data_surfaces.is_surface(str(view.props.get('profile') or view.role)):
+        surface_items, surface_size = data_surfaces.draw(str(view.props.get('profile') or view.role), view.props, {**data_records, **elements},
+                                                         {r.id: r for r in document['records'] if r.kind == 'relation'}, diagnostics,
+                                                         {r.id: r for r in views},
+                                                         _child_projector(text, view, reference_root, tuple(_inclusion_path), _panel_depth))
+        paper = _path(view.props, 'background', 'color')
+        framed, bounds = frame.finish(surface_items, title=str(view.props.get('title') or ''), profile=str(view.props.get('profile') or view.role),
+                                      version=document['version'] or 'ddn-next-1', paper=paper if isinstance(paper, str) else '#ffffff', fixed=surface_size)
         scene = {'bounds': bounds, 'items': framed, 'diagnostics': diagnostics, 'view': view.id, 'title': view.props.get('title', '')}
         if isinstance(paper, str):
             scene['paper'] = paper

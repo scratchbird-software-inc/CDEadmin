@@ -1,0 +1,363 @@
+"""Data surfaces (``matrix.*``, ``panels.*``, ``canvas.*``, ``timeline.basic@1``, ``decision.rules@1``) built through ``ddn_render.scene.build_scene``.
+
+DDN has no written rendering chapter and no conformance case for these profiles; the expectations here are computed by hand from the reference tools' drawing code
+(``data-surfaces.ts``) for small documents, so a failure means this implementation moved away from that code."""
+
+from __future__ import annotations
+
+import sys
+import unittest
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / 'web'))
+
+from pgadmin.cdeadmin.ddn_render import data_surfaces, scene as scene_module  # noqa: E402
+
+
+def element(name, title, role='thing', extra=''):
+    return 'element "%s" as "%s"\n    with\n        id "%s"\n        title "%s"\n%s\n' % (name, role, name, title, extra)
+
+
+def relation(name, a, b, title='', role='uses', extra=''):
+    return 'relation "%s" as "%s"\n    endpoint "%s"\n    endpoint "%s"\n    with\n        id "%s"\n        title "%s"\n%s\n' % (name, role, a, b, name, title, extra)
+
+
+def refs(key, ids, indent=16):
+    pad = ' ' * indent
+    return pad + key + '\n' + ''.join('%s    item\n%s        id "%s"\n' % (pad, pad, i) for i in ids)
+
+
+def view(profile, options, title='V', extra=''):
+    return 'view "v" as "%s"\n    with\n        id "v"\n        title "%s"\n        selection\n            include empty list\n%s        projection\n            options\n%s\n' % (
+        profile, title, extra, options)
+
+
+def build(*parts):
+    return scene_module.build_scene('version ddn-next-1\n\n' + '\n'.join(parts))
+
+
+def texts(scene):
+    return [r['text'] for item in scene['items'] for p in item['primitives'] if p['kind'] == 'text' for r in p['runs']]
+
+
+def runs(scene):
+    return [r for item in scene['items'] for p in item['primitives'] if p['kind'] == 'text' for r in p['runs']]
+
+
+def rects(scene):
+    return [p for item in scene['items'] for p in item['primitives'] if p['kind'] == 'rect']
+
+
+def paths(scene):
+    return [p['d'] for item in scene['items'] for p in item['primitives'] if p['kind'] == 'path']
+
+
+def errors(scene):
+    return [d['message'] for d in scene['diagnostics'] if d.get('severity') == 'error']
+
+
+class UsageMatrixTests(unittest.TestCase):
+    """The cube designer's dimension usage matrix: rows are measure groups, columns dimensions, a cell the title of the ``uses`` relation between them."""
+
+    def document(self):
+        return build(element('mg1', 'Sales', 'fact'), element('d1', 'Date', 'dimension'), element('d2', 'Customer', 'dimension'),
+                     relation('u1', 'mg1', 'd1', 'regular (active)'),
+                     view('matrix.relations@1', '                relation "uses"\n' + refs('rows', ['mg1']) + refs('columns', ['d1', 'd2'])))
+
+    def test_frame_and_geometry(self):
+        s = self.document()
+        # 230 + 2 * 333 = 896 wide (the allocated width), 75 + 62 + 40 (caption) = 177 high; the frame adds 32 + 32 and 58 + 32 + 30.
+        self.assertEqual((s['bounds']['width'], s['bounds']['height']), (960.0, 297.0))
+        self.assertEqual(errors(s), [])
+        boxes = [r['bounds'] for r in rects(s)]
+        self.assertEqual(boxes[1], {'x': 32.0, 'y': 58.0, 'width': 230.0, 'height': 75.0})
+        self.assertEqual(boxes[2], {'x': 262.0, 'y': 58.0, 'width': 333.0, 'height': 75.0})
+        self.assertEqual(boxes[3], {'x': 595.0, 'y': 58.0, 'width': 333.0, 'height': 75.0})
+        self.assertEqual(boxes[4], {'x': 32.0, 'y': 133.0, 'width': 230.0, 'height': 62.0})
+
+    def test_texts_in_item_order(self):
+        s = self.document()
+        self.assertEqual(texts(s)[3:], ['RELATIONSHIP MATRIX', 'Date', 'Customer', 'Sales', 'regular (active)', '—',
+                                        'Cells derive from declared relationships; an empty cell is not an invented relation.'])
+
+    def test_cell_text_is_centred_on_the_cell(self):
+        s = self.document()
+        cell = next(r for r in runs(s) if r['text'] == 'regular (active)')
+        self.assertEqual(cell['style']['text-anchor'], 'middle')
+        self.assertEqual(cell['x'], 428.5)                      # 262 + 333 / 2
+        self.assertAlmostEqual(cell['y'], 133 + 31 + 13 * .35, places=2)
+        self.assertEqual(cell['style']['font-size'], 13)
+
+    def test_missing_relation_role_is_an_error_not_a_guess(self):
+        s = build(element('a', 'A'), element('b', 'B'), view('matrix.relations@1', refs('rows', ['a']) + refs('columns', ['b'])))
+        self.assertEqual(errors(s), ['Choose the matrix relation role.'])
+        self.assertIn('Choose the matrix relation role.', texts(s))
+
+    def test_unresolved_axis(self):
+        s = build(element('a', 'A'), view('matrix.relations@1', '                relation "uses"\n' + refs('rows', ['a']) + refs('columns', ['zz'])))
+        self.assertEqual(errors(s), ['Matrix requires ordered, resolved row and column references.'])
+
+    def test_duplicate_assignments_are_errors_by_default(self):
+        s = build(element('a', 'A'), element('b', 'B'), relation('r1', 'a', 'b', 'one'), relation('r2', 'a', 'b', 'two'),
+                  view('matrix.relations@1', '                relation "uses"\n' + refs('rows', ['a']) + refs('columns', ['b'])))
+        self.assertEqual(errors(s), ['Duplicate matrix assignments are not permitted.'])
+
+    def test_joined_duplicates(self):
+        s = build(element('a', 'A'), element('b', 'B'), relation('r1', 'a', 'b', 'one'), relation('r2', 'a', 'b', 'two'),
+                  view('matrix.relations@1', '                relation "uses"\n                duplicates "join"\n' + refs('rows', ['a']) + refs('columns', ['b'])))
+        self.assertEqual(errors(s), [])
+        self.assertIn('one / two', texts(s))
+
+    def test_cube_store_document_renders(self):
+        """The shape ScratchRobin's cube store writes: the cube as the only row when a model has no dimensions yet."""
+        s = build(element('cube', 'Cube', 'fact'), element('mg', 'Group', 'fact'), relation('own', 'cube', 'mg', 'measure group'),
+                  view('matrix.relations@1', '                relation "uses"\n' + refs('rows', ['cube']) + refs('columns', ['mg'])))
+        self.assertEqual(errors(s), [])
+        self.assertIn('measure group', texts(s))
+
+
+class MatrixProfileTests(unittest.TestCase):
+    def raci(self, extra=''):
+        def assignment(name, a, b, code):
+            return relation(name, a, b, code, 'assigns', '        metadata\n            x_assignment\n                code "%s"\n' % code)
+        return build(element('t1', 'Order'), element('t2', 'Pay'), element('p1', 'Ann'), element('p2', 'Bob'),
+                     assignment('r1', 't1', 'p1', 'A'), assignment('r2', 't1', 'p2', 'R'), assignment('r3', 't2', 'p1', 'R'),
+                     view('matrix.raci@1', '                relation "assigns"\n' + refs('rows', ['t1', 't2']) + refs('columns', ['p1', 'p2'])))
+
+    def test_raci_cells_and_row_rule(self):
+        s = self.raci()
+        t = texts(s)
+        self.assertIn('ACTIVITY / RESPONSIBILITY', t)
+        self.assertEqual(t[t.index('Order') + 1:t.index('Order') + 3], ['A', 'R'])
+        self.assertEqual([d['message'] for d in s['diagnostics'] if d.get('severity') == 'warning'], ['RACI row Pay needs exactly one A and at least one R.'])
+        self.assertEqual(errors(s), [])
+        self.assertEqual(next(r for r in runs(s) if r['text'] == 'A')['style']['font-size'], 17)       # RACI cells are 17 pixels, relation cells 13
+
+    def test_strategy_matrix_needs_two_by_two(self):
+        s = build(element('a', 'A'), element('b', 'B'), element('c', 'C'),
+                  view('matrix.bcg@1', '                relation "uses"\n' + refs('rows', ['a', 'b', 'c']) + refs('columns', ['a', 'b'])))
+        self.assertEqual(errors(s), ['Strategy matrices require exactly two rows and two columns.'])
+
+    def test_heatmap_colours_and_missing_cell(self):
+        s = build(element('a', 'A'), element('b', 'B'), element('c', 'C'),
+                  relation('r1', 'a', 'b', 'x', extra='        metadata\n            x_record\n                value 10\n'),
+                  view('matrix.heatmap@1', '                relation "uses"\n                encoding\n                    domain\n                        min 0\n                        max 10\n'
+                       + refs('rows', ['a']) + refs('columns', ['b', 'c'])))
+        self.assertEqual(errors(s), [])
+        fills = [r['paint']['fill'] for r in rects(s)]
+        self.assertIn('rgb(34,87,132)', fills)                  # the top of the default blue ramp, #225784
+        t = texts(s)
+        self.assertIn('10', t)
+        self.assertIn('— no record', t)
+
+
+class TimelineTests(unittest.TestCase):
+    def document(self, options_extra='', milestone=True):
+        def task(name, title, start, end=None):
+            extra = '        metadata\n            x_record\n                start "%s"\n' % start + ('                end "%s"\n' % end if end else '')
+            return element(name, title, 'task', extra)
+        return build(task('t1', 'Design', '2026-01-01', '2026-01-11'), task('t2', 'Build', '2026-01-11', '2026-01-31'), task('t3', 'Ship', '2026-01-31'),
+                     relation('dep1', 't1', 't2', 'after', 'depends'),
+                     view('timeline.basic@1', refs('records', ['t1', 't2', 't3']) + '                start "metadata.x_record.start"\n                end "metadata.x_record.end"\n'
+                          '                label "title"\n' + refs('dependencies', ['dep1']) + options_extra))
+
+    def test_frame(self):
+        s = self.document()
+        # axis 58 + 36; three rows of 42; caption (16 + 30); the frame adds 58 + 32 + 30 around a 208-high surface.
+        self.assertEqual((s['bounds']['width'], s['bounds']['height']), (960.0, 328.0))
+        self.assertEqual(errors(s), [])
+
+    def test_axis_ticks_every_five_days(self):
+        s = self.document()
+        axis = [r for r in runs(s) if r['y'] == 84.0]
+        self.assertEqual([r['text'] for r in axis], ['2026-01-01', '2026-01-06', '2026-01-11', '2026-01-16', '2026-01-21', '2026-01-26', '2026-01-31'])
+        self.assertEqual([r['style']['text-anchor'] for r in axis][::3], ['start', 'middle', 'end'])
+        self.assertAlmostEqual(axis[1]['x'], 212 + 700 * 5 / 30, places=2)
+
+    def test_bars_share_a_proportional_scale(self):
+        s = self.document()
+        bars = [r for r in rects(s) if r['paint']['fill'] in ('#337DB7', '#34976E')]
+        self.assertEqual([(b['bounds']['x'], b['bounds']['y'], b['bounds']['height']) for b in bars], [(212.0, 104.0, 22.0), (445.333, 146.0, 22.0)])
+        self.assertAlmostEqual(bars[0]['bounds']['width'], 700 / 3, places=2)                 # ten of thirty days
+        self.assertAlmostEqual(bars[1]['bounds']['width'], 700 * 2 / 3, places=2)
+
+    def test_milestone_is_a_diamond(self):
+        s = self.document()
+        self.assertIn('M912,188L919,199L912,210L905,199Z', paths(s))
+
+    def test_dependency_connector(self):
+        s = self.document()
+        self.assertIn('M445.333,115h8V157H445.333', paths(s))          # from the end of Design (x 445.333, y 115) to the start of Build (y 157)
+
+    def test_labels_and_caption(self):
+        s = self.document()
+        self.assertEqual(texts(s)[10:14], ['Design', 'Build', 'Ship', 'Gregorian calendar · UTC · Intervals are end-exclusive; diamonds are milestones.'])
+
+    def test_end_before_start(self):
+        def task(name, start, end):
+            return element(name, name, 'task', '        metadata\n            x_record\n                start "%s"\n                end "%s"\n' % (start, end))
+        s = build(task('t1', '2026-02-02', '2026-02-01'), view('timeline.basic@1', refs('records', ['t1']) + '                start "metadata.x_record.start"\n'
+                                                                                                         '                end "metadata.x_record.end"\n'))
+        self.assertEqual(errors(s), ['Timeline end cannot precede start.'])
+
+    def test_bad_date_and_bad_zone(self):
+        task = element('t1', 'T', 'task', '        metadata\n            x_record\n                start "tomorrow"\n')
+        s = build(task, view('timeline.basic@1', refs('records', ['t1']) + '                start "metadata.x_record.start"\n'))
+        self.assertEqual(errors(s), ['Timezone/date UTC: Error: Timeline dates must be ISO dates or zoned timestamps.'])
+        s = build(task, view('timeline.basic@1', refs('records', ['t1']) + '                timezone "Mars/Olympus"\n'))
+        self.assertEqual(errors(s), ['Timezone/date Mars/Olympus: RangeError: Invalid time zone specified: Mars/Olympus'])
+
+    def test_unknown_calendar(self):
+        s = build(view('timeline.basic@1', '                calendar "lunar"\n'))
+        self.assertEqual(errors(s), ['Timeline calendar must be gregorian, fiscal or business.'])
+
+    def test_fiscal_axis_labels(self):
+        def task(name, start, end):
+            return element(name, name, 'task', '        metadata\n            x_record\n                start "%s"\n                end "%s"\n' % (start, end))
+        s = build(task('t1', '2026-04-10', '2026-05-20'), view('timeline.basic@1', refs('records', ['t1']) + '                calendar "fiscal"\n'
+                                                                '                fiscal_year_start 4\n                start "metadata.x_record.start"\n'
+                                                                '                end "metadata.x_record.end"\n'))
+        axis = [r['text'] for r in runs(s) if r['y'] == 58 + 52 * 1 - 10]
+        self.assertEqual(axis[0], '2026-04-10 · FY2027 Q1')
+        self.assertEqual(axis[-1], '2026-05-20 · FY2027 Q1')
+
+    def test_business_days(self):
+        day = 86400000
+        friday = data_surfaces.timeline_moment('2026-01-02', data_surfaces.UTC).instant
+        self.assertEqual(data_surfaces.business_days(friday, friday + 4 * day, [1, 2, 3, 4, 5]), 2.0)          # Friday and Monday
+        self.assertEqual(data_surfaces.business_days(friday, friday + 4 * day, [1, 2, 3, 4, 5], ['2026-01-05']), 1.0)
+        position = data_surfaces.business_calendar_position(friday, friday + 4 * day, [1, 2, 3, 4, 5])
+        self.assertEqual([position(friday + i * day) for i in range(5)], [0.0, 1.0, 1.0, 1.0, 2.0])
+        with self.assertRaises(data_surfaces.SurfaceError):
+            data_surfaces.business_days(friday, friday, [1, 1])
+
+    def test_time_zones_move_civil_time_not_the_instant(self):
+        zone = data_surfaces._zone('America/New_York')
+        moment = data_surfaces.timeline_moment('2026-01-15T12:00:00Z', zone)
+        self.assertEqual(moment.civil - moment.instant, -5 * 3600000)
+        midnight = data_surfaces.timeline_moment('2026-07-01', zone)
+        self.assertEqual(midnight.civil, midnight.instant - 4 * 3600000 + 4 * 3600000 - 4 * 3600000 + 4 * 3600000 + (midnight.civil - midnight.instant))
+        self.assertEqual(midnight.instant - midnight.civil, 4 * 3600000)                   # local midnight in July is 04:00 UTC
+
+
+class PanelTests(unittest.TestCase):
+    def test_pest_template_without_panels(self):
+        s = build(view('canvas.pest@1', ''))
+        self.assertEqual(errors(s), [])
+        boxes = [r['bounds'] for r in rects(s)][1:]
+        # unit 230 (the 207.5 share of 896 is below the 230 minimum), gap 22, one row of 160; four panels.
+        self.assertEqual(boxes[0], {'x': 32.0, 'y': 58.0, 'width': 230.0, 'height': 160.0})
+        self.assertEqual(boxes[3], {'x': 32.0 + 3 * 252, 'y': 58.0, 'width': 230.0, 'height': 160.0})
+        self.assertEqual(s['bounds']['height'], 58 + 184 + 62)
+        self.assertEqual([t for t in texts(s)[3:]], ['political', 'economic', 'social', 'technological'])
+
+    def test_bmc_has_nine_panels_in_a_ten_column_grid(self):
+        s = build(view('canvas.bmc@1', ''))
+        self.assertEqual(errors(s), [])
+        self.assertEqual(texts(s)[3:], ['Key partners', 'Key activities', 'Key resources', 'Value proposition', 'Customer relationships', 'Channels', 'Customer segments',
+                                        'Cost structure', 'Revenue streams'])
+        vp = [r['bounds'] for r in rects(s)][1:][3]
+        self.assertEqual((vp['width'], vp['height']), (230 * 2 + 22, 160 * 2 + 22))
+
+    def test_panels_with_items(self):
+        s = build(element('n1', 'Idea', 'note', '        content\n            text "Try it"\n'),
+                  element('src', 'Left', 'panel', '        metadata\n            x_record\n                id "left"\n' + refs('items', ['n1'], 16)),
+                  view('panels.basic@1', '                columns 1\n' + '                panels\n                    item\n                        target\n                            id "src"\n'))
+        self.assertEqual(errors(s), [])
+        self.assertEqual(texts(s)[3:], ['Left', 'Idea', 'Try it'])
+
+    def test_overlap_and_bounds(self):
+        s = build(element('a', 'A', 'panel'), element('b', 'B', 'panel'),
+                  view('panels.basic@1', '                columns 2\n                panels\n                    item\n                        target\n                            id "a"\n'
+                       '                        layout\n                            column 0\n                            row 0\n'
+                       '                    item\n                        target\n                            id "b"\n                        layout\n                            column 0\n'
+                       '                            row 0\n'))
+        self.assertEqual(errors(s), ['Panel grid cells overlap.'])
+        s = build(element('a', 'A', 'panel'), view('panels.basic@1', '                columns 2\n                panels\n                    item\n                        target\n'
+                                                   '                            id "a"\n                        layout\n                            column 2\n'))
+        self.assertEqual(errors(s), ['Panel bounds or spans are outside the declared grid.'])
+
+    def test_missing_canvas_panels(self):
+        s = build(element('a', 'A', 'panel', '        metadata\n            x_record\n                id "political"\n'),
+                  view('canvas.pest@1', '                panels\n                    item\n                        target\n                            id "a"\n'))
+        self.assertEqual(errors(s), ['Required canvas panels are missing.'])
+
+    def test_pyramid_needs_three_bands(self):
+        s = build(element('a', 'A', 'panel'), element('b', 'B', 'panel'),
+                  view('panels.pyramid@1', '                columns 1\n' + '                panels\n                    item\n                        target\n                            id "a"\n'
+                       '                    item\n                        target\n                            id "b"\n'))
+        self.assertEqual(errors(s), ['Pyramid requires three to five contiguous one-column bands.'])
+
+    def test_venn_counts(self):
+        def member(name, sets):
+            return element(name, name, 'note', '        metadata\n            x_sets\n' + ''.join('                item "%s"\n' % x for x in sets))
+        panel = lambda name, ident, items: element(name, name.upper(), 'panel', '        metadata\n            x_record\n                id "%s"\n' % ident + refs('items', items, 16))
+        s = build(member('m1', ['a']), member('m2', ['a', 'b']), member('m3', ['b']), panel('pa', 'a', ['m1', 'm2']), panel('pb', 'b', ['m2', 'm3']),
+                  view('panels.venn@1', '                columns 1\n                panels\n                    item\n                        target\n                            id "pa"\n'
+                       '                        layout\n                            row 0\n'
+                       '                    item\n                        target\n                            id "pb"\n                        layout\n                            row 1\n'))
+        self.assertEqual(errors(s), [])
+        self.assertEqual(texts(s)[3:], ['PA', 'PB', '1', '1', '1'])         # one member only in A, one only in B, one in both
+
+
+class DecisionTests(unittest.TestCase):
+    def test_rule_table(self):
+        rule = lambda name, age, discount: element(name, name, 'rule', '        metadata\n            x_rule\n                inputs\n                    age\n                        op "gte"\n'
+                                                   '                        value %d\n                outputs\n                    discount %d\n' % (age, discount))
+        s = build(element('age', 'age'), element('discount', 'discount'), rule('adult', 18, 0), rule('senior', 65, 10),
+                  view('decision.rules@1', refs('records', ['adult', 'senior']) + refs('inputs', ['age']) + refs('outputs', ['discount'])))
+        self.assertEqual(errors(s), [])
+        t = texts(s)
+        self.assertIn('Hit policy: unique · Coverage not checked', t)
+        self.assertEqual(t[t.index('Rule'):t.index('Rule') + 3], ['Rule', 'If age', 'Then discount'])
+        for cell in ('≥ 18', '≥ 65', '0', '10'):
+            self.assertIn(cell, t)
+        self.assertIn('Unique policy permits at most one matching rule.', t)
+
+    def test_missing_output(self):
+        r = element('r', 'r', 'rule', '        metadata\n            x_rule\n                inputs\n                    age 1\n                outputs\n                    other 1\n')
+        s = build(element('age', 'age'), element('discount', 'discount'), r, view('decision.rules@1', refs('records', ['r']) + refs('inputs', ['age']) + refs('outputs', ['discount'])))
+        self.assertEqual(errors(s), ['Each decision rule must supply every output.'])
+
+    def test_needs_inputs(self):
+        self.assertEqual(errors(build(view('decision.rules@1', ''))), ['Decision table needs 1..8 resolved inputs and 1..20 outputs.'])
+
+
+class OracleRegressionTests(unittest.TestCase):
+    """Differences found by running DDN's ``data-surfaces.ts`` unchanged (mock scene, Node 22) beside this module on random inputs."""
+
+    def test_json_text_is_json_stringify(self):
+        self.assertEqual(data_surfaces.json_text({'a': 2.0, 'b': [1e-7, None, True, 'x"y'], 'c': float('inf')}), '{"a":2,"b":[1e-7,null,true,"x\\"y"],"c":null}')
+        self.assertEqual(data_surfaces.js_text(1e-7), '1e-7')
+        self.assertEqual(data_surfaces.js_text(2.5), '2.5')
+
+    def test_null_is_not_missing_in_a_decision_cell(self):
+        self.assertEqual(data_surfaces.scalar_text(None), 'null')
+        self.assertEqual(data_surfaces.scalar_text(data_surfaces._MISSING), 'missing')
+        self.assertEqual(data_surfaces.predicate_text(None, True), '= null')
+        self.assertEqual(data_surfaces.predicate_text(None, False), 'any')
+        self.assertEqual(data_surfaces.predicate_text({'op': 'gt'}, True), '> missing')
+        self.assertEqual(data_surfaces.predicate_text({'op': 'in', 'values': None, 'value': ['a']}, True), 'in "a"')
+
+    def test_zone_names_follow_intl(self):
+        self.assertEqual(data_surfaces._zone('+05:30').utcoffset(None).total_seconds(), 19800)
+        self.assertEqual(data_surfaces._zone('-0800').utcoffset(None).total_seconds(), -28800)
+        self.assertEqual(str(data_surfaces._zone('europe/london')), 'Europe/London')
+        self.assertEqual(str(data_surfaces._zone('US/Pacific')), 'America/Los_Angeles')
+        self.assertEqual(str(data_surfaces._zone('Asia/Calcutta')), 'Asia/Kolkata')
+        with self.assertRaises(data_surfaces.SurfaceError) as raised:
+            data_surfaces._zone('Mars/Base')
+        self.assertEqual(str(raised.exception), 'RangeError: Invalid time zone specified: Mars/Base')
+
+    def test_early_years_keep_four_digits(self):
+        self.assertEqual(data_surfaces.iso_date(data_surfaces.numeric_date('0998-12-30')), '0998-12-30')
+        self.assertEqual(data_surfaces.iso_date(-62135596800000 + 86400000 * 400), '0002-02-05')
+
+
+class TableRecordsTests(unittest.TestCase):
+    def test_table_records_is_not_a_data_surface(self):
+        self.assertFalse(data_surfaces.is_surface('table.records@1'))
+
+
+if __name__ == '__main__':
+    unittest.main()

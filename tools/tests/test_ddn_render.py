@@ -647,7 +647,7 @@ class FamilyTree(unittest.TestCase):
 
 class BarCharts(unittest.TestCase):
     def test_every_bar_chart_case_equals_the_reference(self):
-        for path in sorted((CONFORMANCE / 'ddn').glob('*chart-bar*.ddn')):
+        for path in sorted((CONFORMANCE / 'ddn').glob('*chart-*.ddn')):
             number = path.name[:3]
             with self.subTest(number):
                 reference = json.loads(next((CONFORMANCE / 'scenes').glob(number + '-*')).read_text(encoding='utf-8'))['items']
@@ -655,7 +655,7 @@ class BarCharts(unittest.TestCase):
                 self.assertEqual([i['target'] for i in reference], [i['target'] for i in built])
                 for a, b in zip(reference, built):
                     self.assertTrue(_close(a['primitives'], b['primitives']), a['target'])
-                    if number != '198':                       # the bounds of an error interval are not derived
+                    if True:
                         for key in ('x', 'y', 'width', 'height'):
                             self.assertAlmostEqual(a['bounds'][key], b['bounds'][key], delta=0.02, msg=number + a['target'])
 

@@ -1,158 +1,96 @@
-"""Bar and top-k charts of ``chart.basic@1`` (DDN ``rendering-chart-common.md`` and ``rendering-chart-bar.md``).
+"""The quantitative marks of the ``chart.*`` profiles (DDN ``rendering-chart-common.md`` and ``rendering-chart-bar.md``, and for the marks
+those chapters do not yet cover, the reference tools' own drawing): bar, top-k, point, line, area (with layers, stacks, error intervals and a
+linear trend), pie, donut, gauge, funnel, radar, parallel coordinates and candlestick. The sample, distribution, dense and hierarchy marks
+are in ``chart_stats`` and ``chart_graph``.
 
-ScratchRobin's own implementation of DDN's rules: records become points (filter, order, aggregate, transform), the points are drawn as the
-axes item, the legend, an optional caption, one rectangle per point and the error intervals. Any error in the data leaves only its message.
-Other chart kinds are not drawn yet; the caller then reports ``chart-kind-not-drawn``.
+ScratchRobin's own implementation: records become points (filter, order, aggregate, transform) and every mark is drawn through
+:class:`datascene.DataScene`. Where DDN has not specified a mark, the diagnostic ``chart-mark-inferred`` says that it follows the reference tools.
 """
 from __future__ import annotations
 
+import datetime
 import math
-from typing import Any, Mapping, Sequence
+from dataclasses import dataclass, field, replace
+from typing import Any, Mapping
 
-from . import fonts
+from . import datascene as ds
+from . import statistics as stats
+from .datascene import (COLORS, DataScene, Datum, arc_path, box, bounds_of, ellipse, extent, finite, grouped, interpolate, items_of, label, number_label, path,
+                        points_path, scale, total, unique, value_at)
 
 PROFILES = ('chart.basic@1',)
-PALETTE = ('#337DB7', '#34976E', '#AC6538', '#8259B1', '#967421', '#347D8E', '#AC5573')
-OTHERS = '#C6D5E6'
-INK = '#1f2933'
-ALLOCATED = (32.0, 58.0, 896.0, 590.0)
-MAX_RECORDS = 10000
+SPECIALISED = ('chart.gauge@1', 'chart.funnel@1', 'chart.heatmap@1', 'chart.boxplot@1', 'chart.treemap@1', 'chart.histogram@1', 'chart.force@1', 'chart.dotplot@1',
+               'chart.radar@1', 'chart.pie@1', 'chart.donut@1', 'chart.line@1', 'chart.area@1', 'chart.point@1', 'chart.candlestick@1', 'chart.quality@1')
+ALLOCATED = {'x': 32.0, 'y': 58.0, 'width': 896.0, 'height': 590.0}
+SAMPLE_MARKS = ('histogram', 'density', 'qq', 'quantiledot')
+HIERARCHY_MARKS = ('treemap', 'tidytree', 'radialtree', 'circlepack', 'sunburst', 'packedbubble')
+LINK_MARKS = ('sankey', 'arc', 'force', 'edgebundle')
 
 
-class ChartError(Exception):
-    """A message the view shows instead of its marks."""
+def number_text(value: float) -> str:          # kept for the tests that name it
+    return number_label(value)
 
 
-def _r(value: float) -> float:
-    return round(value, 3)
+@dataclass
+class Point:
+    datum: Datum
+    x: Any
+    y: float
+    series: str = ''
+    mark: str | None = None
+    color: str | None = None
+    opacity: float | None = None
+    gap: bool = False
 
 
-def number_text(value: float) -> str:
-    """At most five significant digits, no trailing zeros, never an exponent."""
-    if value == 0 or not math.isfinite(value):
-        return '0'
-    exponent = math.floor(math.log10(abs(value)))
-    rounded = round(value, 4 - exponent)
-    text = ('%.10f' % rounded).rstrip('0').rstrip('.')
-    return '0' if text in ('-0', '') else text
+def _js(value: Any) -> str:
+    """JavaScript's ``String(value)``: an integral number has no decimal point."""
+    if isinstance(value, float) and value.is_integer() and abs(value) < 1e21:
+        return str(int(value))
+    return str(value)
 
 
-def _items(value: Any) -> list[Any]:
-    if isinstance(value, Mapping):
-        if 'items' in value:
-            return list(value['items'] or [])
-        return [value]
-    if isinstance(value, list):
-        return value
-    return []
+def numeric_date(value: Any) -> float | None:
+    """An ISO date (or a date with a time and a zone) as milliseconds since 1970."""
+    import re
+    if not isinstance(value, str) or not re.fullmatch(r'\d{4}-\d{2}-\d{2}(?:T\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?(?:Z|[+-]\d{2}:\d{2}))?', value):
+        return None
+    try:
+        if len(value) == 10:
+            moment = datetime.datetime.strptime(value, '%Y-%m-%d').replace(tzinfo=datetime.timezone.utc)
+        else:
+            moment = datetime.datetime.fromisoformat(value.replace('Z', '+00:00'))
+            if moment.tzinfo is None:
+                moment = moment.replace(tzinfo=datetime.timezone.utc)
+    except ValueError:
+        return None
+    return moment.timestamp() * 1000
 
 
-def _finite(value: Any) -> bool:
-    return isinstance(value, (int, float)) and not isinstance(value, bool) and math.isfinite(value)
+def date_label(ms: float) -> str:
+    # new Date(ms) truncates the milliseconds toward zero (a domain of -0.5 ms is still 1970-01-01)
+    return ds.iso_day(datetime.datetime(1970, 1, 1, tzinfo=datetime.timezone.utc) + datetime.timedelta(milliseconds=math.trunc(ms)))
 
 
-class _Datum:
-    def __init__(self, record: Any) -> None:
-        self.record = record
-        self.id = record.id
-        self.props = record.props
-        extra = (self.props.get('metadata') or {}).get('x_record') if isinstance(self.props.get('metadata'), Mapping) else None
-        self.extra = extra if isinstance(extra, Mapping) else {}
-
-    def get(self, key: str) -> Any:
-        """A direct field first, then a dotted path, then a field of ``x_record``."""
-        if key in self.props:
-            return self.props[key]
-        node: Any = self.props
-        for part in key.split('.'):
-            if isinstance(node, Mapping) and part in node:
-                node = node[part]
-            else:
-                node = None
-                break
-        if node is not None:
-            return node
-        return self.extra.get(key)
-
-
-class _Point:
-    def __init__(self, datum: _Datum, x: str, y: float | None, series: str | None) -> None:
-        self.datum = datum
-        self.x = x
-        self.y = y
-        self.series = series
-        self.contributors = [datum]
-        self.base = 0.0
-        self.error: tuple[float, float] | None = None
-        self.color: str | None = None
-
-
-def _points(options: Mapping[str, Any], records: Mapping[str, Any]) -> list[_Point]:
-    refs = [str(i.get('id')) for i in _items(options.get('records')) if isinstance(i, Mapping)]
-    data: list[_Datum] = []
-    for ref in refs:
-        if ref not in records:
-            raise ChartError('A selected record does not resolve.')
-        data.append(_Datum(records[ref]))
-    for flt in _items(options.get('filter')):
-        key, op, want = str(flt.get('key')), flt.get('op') or 'eq', flt.get('value')
-        wanted = _items(want) if op == 'in' else [want]
-        data = [d for d in data if d.get(key) in wanted]
-        if not data:
-            raise ChartError('The filter removes every record.')
-    orders = [o for o in _items(options.get('order')) if isinstance(o, Mapping)]
-    for o in reversed(orders):                                       # a stable sort per key, the last key first
-        key, reverse = str(o.get('key')), o.get('direction') == 'desc'
-        def sort_key(d: _Datum, key: str = key) -> Any:
-            v = d.get(key)
-            return (0, float(v)) if _finite(v) else (1, str(v))
-        data.sort(key=sort_key, reverse=reverse)
-    if len(data) > MAX_RECORDS:
-        raise ChartError('A chart draws at most 10,000 records.')
-    x_key, y_key, s_key = options.get('x'), options.get('y'), options.get('series')
-    if not x_key or not y_key:
-        raise ChartError('Choose the required x and y channel bindings.')
-    missing = options.get('missing') or 'error'
-    unit = options.get('unit')
-    points: list[_Point] = []
-    for d in data:
-        if unit and d.get('unit') not in (None, unit):
-            continue
-        y = d.get(str(y_key))
-        if y is None:
-            if missing == 'skip':
-                continue
-            if missing != 'gap':
-                raise ChartError('Record %s has an invalid y value; numeric strings are not coerced.' % d.id)
-        elif not _finite(y):
-            raise ChartError('Record %s has an invalid y value; numeric strings are not coerced.' % d.id)
-        x = d.get(str(x_key))
-        if not (_finite(x) or (isinstance(x, str) and x != '')):
-            raise ChartError('Record %s has an invalid x value.' % d.id)
-        series = None
-        if s_key:
-            s = d.get(str(s_key))
-            if s is not None:
-                if not (_finite(s) or isinstance(s, str)):
-                    raise ChartError('Record %s has an invalid series value.' % d.id)
-                series = str(number_text(s) if _finite(s) else s)
-        points.append(_Point(d, str(number_text(x) if _finite(x) else x), None if y is None else float(y), series))
-    if not points:
-        raise ChartError('There is nothing to draw.')
-    return points
-
-
-def _aggregate(points: list[_Point], how: str) -> list[_Point]:
-    if any(p.y is None for p in points):
-        raise ChartError('Aggregation cannot take a missing value.')
-    groups: dict[tuple[str, str | None], list[_Point]] = {}
+def _aggregate(points: list[Point], how: str, scene: DataScene) -> list[Point]:
+    if how == 'none':
+        return list(points)
+    if any(p.gap for p in points):
+        scene.issue('Aggregation cannot silently replace missing measurements with zero.')
+        return []
+    if how not in ('sum', 'count', 'min', 'max', 'average', 'median'):
+        scene.issue('Unknown aggregation.')
+        return []
+    groups: dict[str, list[Point]] = {}
     for p in points:
-        groups.setdefault((p.x, p.series), []).append(p)
+        groups.setdefault(repr((p.x, p.series)), []).append(p)
     out = []
-    for members in groups.values():
-        values = [m.y for m in members]
+    for group in groups.values():
+        values = [p.y for p in group]
+        ordered = sorted(values)
+        first = group[0]
         if how == 'sum':
-            y = sum(values)
+            y = total(values)
         elif how == 'count':
             y = float(len(values))
         elif how == 'min':
@@ -160,260 +98,608 @@ def _aggregate(points: list[_Point], how: str) -> list[_Point]:
         elif how == 'max':
             y = max(values)
         elif how == 'average':
-            y = sum(values) / len(values)
+            y = total(values) / len(values)
         else:
-            s = sorted(values)
-            mid = len(s) // 2
-            y = s[mid] if len(s) % 2 else (s[mid - 1] + s[mid]) / 2
-        first = members[0]
-        first.y = y
-        first.contributors = [m.datum for m in members]
-        out.append(first)
+            mid = len(ordered) // 2
+            y = ordered[mid] if len(ordered) % 2 else (ordered[mid - 1] + ordered[mid]) / 2
+        out.append(replace(first, y=y, datum=ds.merged(first.datum.values, [p.datum for p in group])))
     return out
-
-
-def _transform(points: list[_Point], how: str) -> None:
-    values = [p.y for p in points if p.y is not None]
-    if how == 'log':
-        if any(v <= 0 for v in values):
-            raise ChartError('A log transform needs positive values.')
-        for p in points:
-            if p.y is not None:
-                p.y = math.log(p.y)
-    elif how == 'sqrt':
-        if any(v < 0 for v in values):
-            raise ChartError('A sqrt transform needs values of zero or more.')
-        for p in points:
-            if p.y is not None:
-                p.y = math.sqrt(p.y)
-    elif how == 'normalize':
-        top = max((abs(v) for v in values), default=0.0)
-        if top == 0:
-            raise ChartError('A normalize transform needs a value that is not zero.')
-        for p in points:
-            if p.y is not None:
-                p.y = p.y / top
-
-
-def _text(text: str, x: float, y: float, size: float, fill: str = INK, anchor: str | None = None) -> dict[str, Any]:
-    style: dict[str, Any] = {'font-size': size, 'fill': fill}
-    if anchor:
-        style['text-anchor'] = anchor
-    return {'kind': 'text', 'runs': [{'text': text, 'x': _r(x), 'y': _r(y), 'fontKey': 'sans', 'style': style}]}
-
-
-def _item(target: str, bounds: tuple[float, float, float, float], prims: list[dict[str, Any]]) -> dict[str, Any]:
-    return {'target': target, 'layer': 'content', 'bounds': {'x': _r(bounds[0]), 'y': _r(bounds[1]), 'width': _r(bounds[2]), 'height': _r(bounds[3])},
-            'transform': [1, 0, 0, 1, 0, 0], 'primitives': prims}
 
 
 def build(props: Mapping[str, Any], records: Mapping[str, Any], diagnostics: list[dict[str, Any]]) -> tuple[list[dict[str, Any]], tuple[float, float]]:
     """The items of a chart view and the size of its frame."""
     projection = props.get('projection') if isinstance(props.get('projection'), Mapping) else {}
     options = projection.get('options') if isinstance(projection.get('options'), Mapping) else {}
-    if not options.get('records'):
-        options = {**options, 'records': (props.get('selection') or {}).get('include')}
-    scale = 1.0
+    selection = [str(i.get('id')) for i in items_of((props.get('selection') or {}).get('include')) if isinstance(i, Mapping)]
+    ratio = 1.0
     style = props.get('style')
-    if isinstance(style, Mapping) and _finite(style.get('font_size')):
-        scale = float(style['font_size']) / 16
+    if isinstance(style, Mapping) and finite(style.get('font_size')):
+        ratio = float(style['font_size']) / 16
     wanted_w, wanted_h = options.get('width'), options.get('height')
-    area_w = float(wanted_w) if _finite(wanted_w) else ALLOCATED[2]
-    area_h = float(wanted_h) if _finite(wanted_h) else ALLOCATED[3]
-    frame_size = (area_w + 64, area_h + 90 + 30)
-    ax, ay = ALLOCATED[0], ALLOCATED[1]
-    mark = options.get('mark') or 'bar'
-
-    def message(text: str) -> list[dict[str, Any]]:
-        return [_item('view', (ax, ay, area_w, area_h), [_text(text, ax + 8, ay + 24, 12 * scale)])]
-
-    if mark not in ('bar', 'topk'):
-        diagnostics.append({'code': 'chart-kind-not-drawn', 'mark': mark})
-        return message('The %s chart is not drawn yet.' % mark), frame_size
-    try:
-        items = _bar(options, records, scale, ax, ay, area_w, area_h, mark)
-    except ChartError as error:
-        diagnostics.append({'code': 'chart-error', 'message': str(error)})
-        return message(str(error)), frame_size
-    return items, frame_size
+    area_w = float(wanted_w) if finite(wanted_w) else ALLOCATED['width']
+    area_h = float(wanted_h) if finite(wanted_h) else ALLOCATED['height']
+    bounds = {**ALLOCATED, 'width': area_w, 'height': area_h}
+    profile = str(props.get('profile') or 'chart.basic@1')
+    scene = DataScene({**options, 'mark': options.get('mark') or _default_mark(profile)}, records, selection, bounds, ratio)
+    scene.authored = dict(options)
+    draw_chart(scene, profile)
+    items = scene.finish()
+    diagnostics.extend({'code': d['code'], 'message': d['message'], 'target': d['target']} for d in scene.diagnostics)
+    width = ALLOCATED['x'] + scene.extent_w + 32                    # the view takes the size of its content plus 32; the footer adds 30
+    height = ALLOCATED['y'] + scene.extent_h + 32 + 30
+    return [{k: v for k, v in item.items() if k not in ('name', 'contributors', 'description')} for item in items], (width, height)
 
 
-def _bar(options: Mapping[str, Any], records: Mapping[str, Any], scale: float, ax: float, ay: float, area_w: float, area_h: float, mark: str) -> list[dict[str, Any]]:
-    if options.get('x_type') in ('number', 'date'):
-        raise ChartError('Bar/top-k require categorical x.')
-    points = _points(options, records)
-    how = options.get('aggregate') or 'none'
-    gap = any(p.y is None for p in points)
-    if how != 'none':
-        if gap:
-            raise ChartError('Aggregating a view that has a gap is an error.')
-        points = _aggregate(points, str(how))
+def _default_mark(profile: str) -> str:
+    specialised = profile[6:].split('@')[0]
+    return 'bar' if specialised in ('basic', 'quality') else specialised
+
+
+_COMMON = ('width', 'height', 'records', 'mark', 'x', 'y', 'x_type', 'unit', 'aggregate', 'filter', 'order', 'missing')
+_SPECIFIC = {
+    'bar': ('series', 'series_missing', 'arrangement', 'baseline', 'transform', 'layers', 'error'),
+    'line': ('series', 'series_missing', 'arrangement', 'transform', 'layers', 'error', 'trend'),
+    'area': ('series', 'series_missing', 'arrangement', 'baseline', 'transform', 'layers', 'error'),
+    'point': ('series', 'series_missing', 'transform', 'layers', 'size', 'error', 'trend'),
+    'pie': (), 'donut': ('inner_radius',), 'radar': ('series',), 'funnel': (), 'gauge': ('target',), 'candlestick': ('open', 'high', 'low', 'close'),
+    'histogram': ('bin_count', 'bins', 'normalize', 'outside', 'step'), 'density': (), 'qq': (), 'quantiledot': (), 'dotplot': (), 'beeswarm': (),
+    'boxplot': ('quartiles', 'whiskers'), 'violin': (), 'topk': ('k', 'others'), 'treemap': ('depth',), 'tidytree': ('depth',), 'radialtree': ('depth',),
+    'circlepack': ('depth',), 'sunburst': ('depth',), 'packedbubble': ('depth',), 'heatmap': ('series',), 'densityheatmap': ('bin_count',),
+    'calendar': ('iso',), 'parallelcoords': ('series',), 'wordcloud': (), 'sankey': ('target',), 'arc': ('target',), 'force': ('target',), 'edgebundle': ('target',)}
+_OPERATION_FIELDS = {'histogram': ('bins', 'normalize', 'outside'), 'pareto': (), 'waterfall': ('step', 'baseline'), 'boxplot': ('quartiles', 'whiskers')}
+
+
+def chart_option_errors(profile: str, authored: Mapping[str, Any]) -> list[str]:
+    """DDN's ``chartOptionErrors`` (projection-rules.ts): the options a mark admits, checked against what the view authored."""
+    specialized = profile[6:].split('@')[0]
+    transform = authored.get('transform') if isinstance(authored.get('transform'), str) else ''
+    operation = transform in ('histogram', 'pareto', 'waterfall', 'boxplot')
+    named = authored.get('mark') if isinstance(authored.get('mark'), str) else ''
+    mark = named or (('boxplot' if transform == 'boxplot' else 'bar') if operation else 'bar' if specialized in ('basic', 'quality') else specialized)
+    layers = [l if isinstance(l, Mapping) else {} for l in (authored.get('layers') if isinstance(authored.get('layers'), list) else [])]
+    errors: list[str] = []
+    if mark not in _SPECIFIC:
+        errors.append('No chart operation is registered for ' + mark)
+    extrudable = mark in ('bar', 'area', 'pie', 'donut', 'treemap')
+    if operation:
+        allowed = {n for n in _COMMON if n != 'aggregate'} | {'transform'} | set(_OPERATION_FIELDS[transform])
     else:
-        seen: set[tuple[str, str | None]] = set()
-        for p in points:
-            if (p.x, p.series) in seen:
-                raise ChartError('Duplicate coordinates require an applicable explicit aggregation.')
-            seen.add((p.x, p.series))
-    if options.get('transform') and options['transform'] != 'identity':
-        _transform(points, str(options['transform']))
-    series = list(dict.fromkeys(p.series for p in points if p.series is not None))
-    if len(series) > 20:
-        raise ChartError('A chart has at most 20 series.')
-    arrangement = options.get('arrangement') or 'group'
-    caption = None
-    if mark == 'topk':
-        points, caption = _top(points, options)
-        series = []
-    categories = list(dict.fromkeys(p.x for p in points))
-    if len(categories) > 200:
-        raise ChartError('A chart with a series has at most 200 coordinates.')
-    by_cat: dict[str, list[_Point]] = {}
-    for p in points:
-        by_cat.setdefault(p.x, []).append(p)
-    if series and arrangement in ('stack', 'percent'):
-        fill = options.get('series_missing') == 'zero'
-        for cat, members in by_cat.items():
-            have = {m.series for m in members}
-            if any(s not in have for s in series) and not fill:
-                raise ChartError('Missing stacked values require explicit zero filling.' if gap else 'Stacks require complete data or explicit zero-filled series.')
-        if any(p.y is None for p in points):
-            raise ChartError('Missing stacked values require explicit zero filling.')
-        if arrangement == 'percent':
-            for cat, members in by_cat.items():
-                total = sum(m.y for m in members)
-                if total <= 0 or any(m.y < 0 for m in members):
-                    raise ChartError('Percent stacks require nonnegative values and positive totals.')
-                for m in members:
-                    m.y = m.y / total * 100
-        running: dict[str, list[float]] = {}
-        for p in points:
-            pos_neg = running.setdefault(p.x, [0.0, 0.0])
-            if p.y >= 0:
-                p.base = pos_neg[0]
-                pos_neg[0] += p.y
-            else:
-                p.base = pos_neg[1]
-                pos_neg[1] += p.y
-    error = options.get('error')
-    if isinstance(error, Mapping):
-        for p in points:
-            if p.y is None:
-                continue
-            if error.get('value'):
-                amount = p.datum.get(str(error['value']))
-                low, high = (p.y - amount, p.y + amount) if _finite(amount) else (None, None)
-            else:
-                low, high = p.datum.get(str(error.get('low'))), p.datum.get(str(error.get('high')))
-            if not (_finite(low) and _finite(high)) or low > high:
-                raise ChartError('Error bounds must be finite and increasing.')
-            p.error = (float(low), float(high))
-    values = [0.0]
-    for p in points:
-        if p.y is not None:
-            values += [p.base, p.base + p.y]
-        if p.error:
-            values += list(p.error)
-    low, high = min(values), max(values)
-    if low == high:
-        low, high = 0.0, 1.0
-    if arrangement == 'percent' and series:
-        low, high = 0.0, 100.0
+        allowed = set(_COMMON) | set(_SPECIFIC.get(mark, ()))
+        if extrudable:
+            allowed |= {'iso', 'depth'}
+        if any(l.get('mark') == 'point' for l in layers):
+            allowed.add('size')
+        if any(l.get('mark') in ('line', 'point') for l in layers):
+            allowed.add('trend')
+    depth = authored.get('depth')
+    if authored.get('iso') is True and extrudable and 'depth' in authored and depth is not None:
+        if (not depth.strip()) if isinstance(depth, str) else (not finite(depth) or depth < 0 or depth > 2000):
+            errors.append('Chart extrusion depth must be a channel name or a finite number between 0 and 2000')
+    for name in authored:
+        if name not in allowed:
+            errors.append('Option %s does not apply to %s' % (name, mark))
+    if not operation and mark == 'boxplot' and ((authored.get('quartiles') is not None and authored.get('quartiles') != 'linear')
+                                                or (authored.get('whiskers') is not None and authored.get('whiskers') != 'iqr' and authored.get('whiskers') != 1.5)):
+        errors.append('Direct boxplots use linear R7 quartiles and Tukey 1.5-IQR whiskers')
+    return errors
 
-    plot_w = max(80.0, area_w - 96)
-    plot_h = max(80.0, area_h - 122)
-    px, py = ax + 64, ay + 50
-    bottom, right = py + plot_h, px + plot_w
 
-    def ys(v: float) -> float:
-        return bottom - (v - low) / (high - low) * plot_h
-
-    items: list[dict[str, Any]] = []
-    prims = [_text(str(options.get('unit') or options.get('y')), px, py - 12, 11 * scale),
-             {'kind': 'path', 'd': 'M%s,%sV%sH%s' % (number_text_plain(px), number_text_plain(py), number_text_plain(bottom), number_text_plain(right)),
-              'paint': {'fill': 'none', 'stroke': '#64748b', 'stroke-width': 1.5}}]
-    for i in range(6):
-        y = bottom - i / 5 * plot_h
-        prims.append({'kind': 'path', 'd': 'M%s,%sH%s' % (number_text_plain(px), number_text_plain(y), number_text_plain(right)), 'paint': {'fill': 'none', 'stroke': '#e2e8f0', 'stroke-width': 1.5}})
-        prims.append(_text(number_text(low + (high - low) * i / 5), px - 6, y + 4, 10 * scale, anchor='end'))
-    n = len(categories)
-    band = plot_w / n
-    for k, cat in enumerate(categories):
-        prims.append(_text(cat, px + (k + 0.5) * band, bottom + 18, 10 * scale, anchor='middle'))
-    items.append(_item('view', (px - 48, py - 23, plot_w + 48, bottom + 28 - (py - 23)), prims))
-
-    if series:
-        legend: list[dict[str, Any]] = []
-        left, top_y = ax + 64, ay + 18
-        right_edge = ax + area_w - 12
-        first_left, width_used, line = left, 0.0, 0     # width: each entry's swatch, gap and name, 32 more than the name
-        for k, name in enumerate(series):
-            size = fonts.text_width(name, 'sans', 11 * scale, 400)
-            if left + 16 + size > right_edge and left > first_left:
-                left, line = first_left, line + 1
-            ly = top_y + 20 * line
-            legend.append({'kind': 'rect', 'bounds': {'x': _r(left), 'y': _r(ly - 9), 'width': 10, 'height': 10}, 'paint': {'fill': PALETTE[k % 7], 'stroke': 'none', 'stroke-width': 1, 'rx': 0, 'ry': 0}})
-            legend.append(_text(name, left + 16, ly, 11 * scale))
-            width_used += size + 32
-            left += size + 32
-        items.append(_item('view', (first_left, top_y - 12, width_used, 18 + 20 * line), legend))
-    if caption:
-        lines = [caption]
-        cx_ = ax + 16
-        cy_ = max(ay + area_h - 10, max(i['bounds']['y'] + i['bounds']['height'] for i in items) + 20)
-        w = fonts.text_width(caption, 'sans', 11 * scale, 400)
-        items.append(_item('view', (cx_, cy_ - 12, w, 16), [_text(caption, cx_, cy_, 11 * scale, '#53657D')]))
-
-    m = max(len(series), 1)
-    drawn: list[_Point] = []
-    for p in points:
-        k = categories.index(p.x)
-        cx = px + (k + 0.5) * band
-        if p.y is None:
-            items.append(_item(p.datum.id, (cx - 24, bottom + 22, 48, 18), [_text('missing', cx, bottom + 34, 10 * scale, anchor='middle')]))
+def draw_chart(scene: DataScene, profile: str) -> None:
+    settings = scene.settings
+    mark = str(settings.get('mark'))
+    layers = [l for l in items_of(settings.get('layers')) if isinstance(l, Mapping)]
+    quality = str(settings.get('transform') or 'identity')
+    authored_options = getattr(scene, 'authored', None)
+    authored_options = dict(settings) if authored_options is None else dict(authored_options)
+    authored = dict(authored_options)
+    authored['mark'] = mark
+    if settings.get('transform') is not None:
+        authored['transform'] = settings['transform']
+    for message in chart_option_errors(profile, authored):
+        scene.issue(message, 'DDN-CHART-OPTION')
+    if settings.get('aggregate') not in (None, 'none') and mark not in ('bar', 'pie', 'donut', 'topk'):
+        scene.issue('Aggregation does not apply to %s.' % mark)
+    if settings.get('aggregate') == 'count' and settings.get('unit') is not None:
+        scene.issue('Count has no physical unit.')
+    if quality != 'waterfall' and settings.get('baseline') not in (None, 0):
+        scene.issue('Area-encoded marks require a zero baseline.')
+    data = scene.data()
+    if settings.get('iso') is True and isinstance(settings.get('depth'), str):
+        for d in data:
+            depth = value_at(d.values, settings['depth'])
+            if not finite(depth) or depth < 0 or depth > 2000:
+                scene.issue('Every extrusion depth must be finite and between 0 and 2000', 'DDN-CHART-DEPTH')
+    x_key = str(settings.get('x') or (layers[0].get('x') if layers else '') or '')
+    y_key = str(settings.get('y') or (layers[0].get('y') if layers else '') or '')
+    series_key = str(settings.get('series') or '')
+    x_type = str(settings.get('x_type') or ('number' if mark in SAMPLE_MARKS or mark == 'densityheatmap' else 'date' if mark == 'calendar' else 'category'))
+    if quality in ('histogram', 'pareto', 'waterfall'):
+        from . import chart_quality
+        chart_quality.draw_quality(scene, mark, quality, data)
+        return
+    if quality == 'boxplot':
+        whiskers = settings.get('whiskers')
+        if mark != 'boxplot' or (settings.get('quartiles') is not None and settings.get('quartiles') != 'linear') or (
+                whiskers is not None and not (whiskers in ('iqr', 'minmax') or (finite(whiskers) and whiskers == 1.5))):
+            scene.issue('Boxplot transform requires boxplot mark, linear quartiles and iqr/1.5 or minmax whiskers.')
+        for key in ('series', 'layers', 'arrangement', 'aggregate'):
+            if key in authored_options:
+                scene.issue('Boxplot transform does not admit authored %s.' % key)
+    if not x_key or (not y_key and mark not in SAMPLE_MARKS and mark != 'candlestick'):
+        scene.issue('Choose the required x and y channel bindings.')
+        return
+    if mark in SAMPLE_MARKS and (y_key or series_key):
+        scene.issue('%s accepts raw x samples without y or series.' % mark)
+        return
+    points: list[Point] = []
+    for d in data:
+        raw_x = value_at(d.values, x_key)
+        raw_y = 0 if mark in SAMPLE_MARKS or mark == 'candlestick' else value_at(d.values, y_key)
+        x = numeric_date(raw_x) if x_type == 'date' else raw_x
+        missing = raw_x is None or raw_y is None
+        if missing and settings.get('missing') == 'skip':
             continue
-        s = series.index(p.series) if series and p.series in series else 0
-        if series and arrangement == 'group' and m > 1:
-            width = max(1.0, 0.8 * band / m - 1)
-            x = cx - 0.4 * band + s * (0.8 * band / m)
+        gap = raw_y is None and settings.get('missing') == 'gap' and mark in ('bar', 'line', 'area', 'point') and not layers
+        bad_x = (not finite(x)) if x_type in ('number', 'date') else (not isinstance(x, str) and not finite(x))
+        if (not finite(raw_y) and not gap) or bad_x:
+            scene.issue('Record %s has an invalid %s value; numeric strings are not coerced.' % (d.source, 'y' if not finite(raw_y) else 'x'), 'DDN-CHART-DATA', 'error', d.source)
+            continue
+        series = value_at(d.values, series_key) if series_key else ''
+        if series_key and not isinstance(series, str) and not finite(series):
+            scene.issue('Series labels must be present scalar values.')
+            continue
+        if settings.get('unit') and d.values.get('unit') is not None and d.values.get('unit') != settings.get('unit'):
+            scene.issue('Record unit differs from the declared chart unit.')
+            continue
+        points.append(Point(d, x, 0.0 if gap else float(raw_y), _js(series), gap=bool(gap)))
+    if layers:
+        if str(settings.get('transform') or 'identity') != 'identity' or any(str(l.get('mark') or mark) not in ('bar', 'point', 'line', 'area') for l in layers):
+            scene.issue('Layers require the identity transform and bar/point/line/area marks.')
+            return
+        names = unique([p.series for p in points])
+        if series_key and len(layers) != len(names):
+            scene.issue('Declare one layer per series in series order.')
+            return
+        layered: list[Point] = []
+        for index, layer in enumerate(layers):
+            for original in [p for p in points if not series_key or p.series == names[index]]:
+                raw_x = value_at(original.datum.values, str(layer.get('x') or x_key))
+                raw_y = value_at(original.datum.values, str(layer.get('y') or y_key))
+                x = numeric_date(raw_x) if x_type == 'date' else raw_x
+                if not finite(raw_y) or ((not isinstance(x, str) and not finite(x)) if x_type == 'category' else not finite(x)):
+                    scene.issue('A layer channel is missing or has the wrong type.')
+                    continue
+                layered.append(replace(original, x=x, y=float(raw_y), series=original.series if series_key else 'Layer %d' % (index + 1), mark=str(layer.get('mark') or mark),
+                                       color=str(layer.get('color') or COLORS[index % 7]), opacity=float(layer['opacity']) if finite(layer.get('opacity')) else 1.0))
+        points = layered
+    if scene.unavailable:
+        return
+    if mark not in ('bar', 'line', 'area', 'point', 'pie', 'donut', 'radar', 'heatmap', 'parallelcoords') and series_key:
+        scene.issue('%s does not accept a series channel.' % mark)
+        return
+    categorical = (mark in HIERARCHY_MARKS or mark in LINK_MARKS or mark in ('radar', 'funnel', 'gauge', 'dotplot', 'boxplot', 'violin', 'beeswarm', 'topk', 'heatmap',
+                                                                            'parallelcoords', 'wordcloud'))
+    if categorical and x_type != 'category':
+        scene.issue('%s requires categorical x.' % mark)
+        return
+    if mark == 'candlestick' and x_type == 'number':
+        scene.issue('Candlestick x must be category or UTC date.')
+        return
+    if (mark == 'calendar' and x_type != 'date') or ((mark in SAMPLE_MARKS or mark == 'densityheatmap') and x_type != 'number'):
+        scene.issue('%s has an incompatible x-axis type.' % mark)
+        return
+    if mark in ('heatmap', 'parallelcoords') and not series_key:
+        scene.issue('%s requires a series binding.' % mark)
+        return
+    if mark == 'funnel' and len(unique([_js(p.x) for p in points])) < 2:
+        scene.issue('Funnel requires at least two distinct stages.')
+        return
+    unique_coordinates = mark in ('bar', 'line', 'area', 'pie', 'donut', 'funnel', 'candlestick', 'topk')
+    if unique_coordinates and str(settings.get('aggregate') or 'none') == 'none' and len(unique([repr((p.x, p.series)) for p in points])) != len(points):
+        scene.issue('Duplicate coordinates require an applicable explicit aggregation.')
+        return
+    if not points and mark not in ('bar', 'line', 'area', 'point'):
+        scene.issue('%s requires at least one record.' % mark)
+        return
+    if mark in HIERARCHY_MARKS or mark in LINK_MARKS:
+        from . import chart_graph
+        rows = []
+        for p in points:
+            values = {**p.datum.values, 'label': _js(p.x), 'value': p.y}
+            if mark in LINK_MARKS:
+                values = {**p.datum.values, 'source': _js(p.x), 'value': p.y, 'target': value_at(p.datum.values, str(settings.get('target') or 'target'))}
+            rows.append(Datum(values, p.datum.source, p.datum.ordinal, p.datum.contributors))
+        (chart_graph.draw_links if mark in LINK_MARKS else chart_graph.draw_hierarchy)(scene, mark, rows)
+        return
+    b = scene.bounds
+    plot = {'x': b['x'] + 64, 'y': b['y'] + 50, 'width': max(80.0, float(settings['width']) - 96 if finite(settings.get('width')) else b['width'] - 96),
+            'height': max(80.0, float(settings['height']) - 122 if finite(settings.get('height')) else b['height'] - 122)}
+
+    def x_label(value: Any) -> str:
+        return date_label(value) if x_type == 'date' and finite(value) else _js(value)
+
+    def add_point(p: Point, bounds: Mapping[str, float], prims: list[dict[str, Any]], description: str = '') -> None:
+        name = '%s: %s%s' % (x_label(p.x), number_label(p.y), ' (%s)' % p.series if p.series else '')
+        scene.add(name, bounds, prims, p.datum.source, p.datum.contributors, description)
+        depth = value_at(p.datum.values, settings['depth']) if isinstance(settings.get('depth'), str) else None
+        if scene.entries and finite(depth):
+            scene.extrusion_depths[len(scene.entries) - 1] = depth        # the item the point added, for the extruded presentation
+
+    def axes(x_domain: tuple[float, float], y_domain: tuple[float, float], categories: list[str] | None = None) -> None:
+        unit_text, y_text = settings.get('unit'), settings.get('y')
+        title = unit_text if isinstance(unit_text, str) else y_text if isinstance(y_text, str) else ''
+        if mark == 'histogram':
+            title = settings['normalize'] if isinstance(settings.get('normalize'), str) else 'count'
+        elif mark == 'density':
+            title = 'Density'
+        prims = [label(title, plot['x'], plot['y'] - 12, 11), path('M%s,%sV%sH%s' % (ds._n(plot['x']), ds._n(plot['y']), ds._n(plot['y'] + plot['height']), ds._n(plot['x'] + plot['width'])))]
+        for i in range(6):
+            y = plot['y'] + plot['height'] * (1 - i / 5)
+            prims.append(path('M%s,%sH%s' % (ds._n(plot['x']), ds._n(y), ds._n(plot['x'] + plot['width'])), '#e2e8f0'))
+            prims.append(label(number_label(interpolate(y_domain[0], y_domain[1], i / 5)), plot['x'] - 6, y + 4, 10, **{'text-anchor': 'end'}))
+        if categories is not None:
+            for i, name in enumerate(categories):
+                prims.append(label(name, plot['x'] + (i + 0.5) * plot['width'] / max(1, len(categories)), plot['y'] + plot['height'] + 18, 10, **{'text-anchor': 'middle'}))
         else:
-            width = max(1.0, 0.8 * band - 1)
-            x = cx - 0.4 * band
-        top = ys(max(p.base, p.base + p.y))
-        height = max(0.0, ys(min(p.base, p.base + p.y)) - top)
-        color = p.color or (PALETTE[s % 7] if series else PALETTE[k % 7])
-        items.append(_item(p.datum.id, (x, top, width, height),
-                           [{'kind': 'rect', 'bounds': {'x': _r(x), 'y': _r(top), 'width': _r(width), 'height': _r(height)},
-                             'paint': {'fill': color, 'stroke': 'none', 'stroke-width': 1, 'rx': 0, 'ry': 0, 'opacity': 1}}]))
-        drawn.append(p)
-    for p in drawn:
-        if not p.error:
+            for i in range(6):
+                value = interpolate(x_domain[0], x_domain[1], i / 5)
+                prims.append(label(date_label(value) if x_type == 'date' else number_label(value), plot['x'] + plot['width'] * i / 5, plot['y'] + plot['height'] + 18, 10, **{'text-anchor': 'middle'}))
+        if mark in ('histogram', 'density'):
+            prims.append(label(unit_text if isinstance(unit_text, str) else x_key, plot['x'] + plot['width'] / 2, plot['y'] + plot['height'] + 38, 11, **{'text-anchor': 'middle'}))
+        scene.add('Chart axes', {**plot, 'x': plot['x'] - 48, 'width': plot['width'] + 48, 'height': plot['height'] + 28}, prims)
+
+    unit = ' ' + str(settings['unit']) if settings.get('unit') else ''
+    if mark == 'gauge':
+        _gauge(scene, points, plot, settings, add_point)
+        return
+    if mark == 'funnel':
+        _funnel(scene, points, plot, settings, series_key, unit, add_point)
+        return
+    if mark in ('pie', 'donut'):
+        _arcs(scene, points, plot, settings, series_key, unit, mark, add_point)
+        return
+    if mark in ('radar', 'parallelcoords'):
+        _radar(scene, points, plot, settings, mark)
+        return
+    if mark == 'candlestick':
+        _candles(scene, points, plot, settings, axes, x_label, add_point)
+        return
+    if mark in SAMPLE_MARKS or mark in ('dotplot', 'beeswarm', 'boxplot', 'violin') or mark in ('heatmap', 'densityheatmap', 'calendar', 'wordcloud'):
+        from . import chart_dense, chart_distributions, chart_samples
+        if mark in SAMPLE_MARKS:
+            chart_samples.draw_samples(scene, points, mark, plot, axes, add_point)
+        elif mark in ('dotplot', 'beeswarm', 'boxplot', 'violin'):
+            chart_distributions.draw_distributions(scene, points, mark, plot, axes, add_point)
+        else:
+            chart_dense.draw_dense(scene, points, mark, plot, add_point)
+        return
+    if mark not in ('bar', 'point', 'line', 'area', 'topk'):
+        scene.issue('No quantitative algorithm is registered for %s.' % mark)
+        return
+    _cartesian(scene, points, plot, settings, layers, mark, x_type, series_key, axes, x_label, add_point)
+
+
+def _cartesian(scene: DataScene, points: list[Point], plot: dict[str, float], settings: Mapping[str, Any], layers: list[Mapping[str, Any]], mark: str, x_type: str,
+               series_key: str, axes: Any, x_label: Any, add_point: Any) -> None:
+    plotted = _aggregate(points, str(settings.get('aggregate') or 'none'), scene)
+    if mark == 'topk':
+        k = settings.get('k')
+        k = k if finite(k) else 10                          # num(settings.k, 10)
+        if not float(k).is_integer() or k < 1 or k > 100:
+            scene.issue('Top-k requires k in 1..100.')
+            return
+        k = int(k)
+        plotted = sorted(plotted, key=lambda p: (-p.y, _js(p.x), p.datum.ordinal))
+        remainder, plotted = plotted[k:], plotted[:k]
+        if remainder and settings.get('others') is not False:
+            plotted.append(Point(ds.merged({}, [p.datum for p in remainder]), 'Others', total([p.y for p in remainder]), ''))
+    how = str(settings.get('transform') or 'identity')
+    if how != 'identity':
+        maximum = max([abs(p.y) for p in plotted] + [0.0])
+        if any(not p.gap and ((how == 'log' and p.y <= 0) or (how == 'sqrt' and p.y < 0)) for p in plotted) or (how == 'normalize' and maximum == 0):
+            scene.issue('The selected transformation is undefined for supplied values.')
+            return
+        plotted = [replace(p, y=0.0 if p.gap else math.log(p.y) if how == 'log' else math.sqrt(p.y) if how == 'sqrt' else p.y / maximum if how == 'normalize' else p.y) for p in plotted]
+    categories = unique([_js(p.x) for p in plotted])
+    series = unique([p.series for p in plotted])
+    arrangement = str(settings.get('arrangement') or 'group')
+    if len(series) > 20 or (series_key and len(categories) > 200):
+        scene.issue('Series charts permit at most 20 series and 200 coordinates.')
+        return
+    if not layers and mark in ('bar', 'topk') and x_type != 'category':
+        scene.issue('Bar/top-k require categorical x.')
+        return
+    if arrangement in ('stack', 'percent'):
+        if any(p.gap for p in plotted) and settings.get('series_missing') != 'zero':
+            scene.issue('Missing stacked values require explicit zero filling.')
+            return
+        if any(not any(_js(p.x) == c and p.series == s for p in plotted) for c in categories for s in series) and settings.get('series_missing') != 'zero':
+            scene.issue('Stacks require complete data or explicit zero-filled series.')
+            return
+        if arrangement == 'percent' and (any(p.y < 0 for p in plotted) or any(total([p.y for p in plotted if _js(p.x) == c]) <= 0 for c in categories)):
+            scene.issue('Percent stacks require nonnegative values and positive totals.')
+            return
+    totals_by = {c: total([p.y for p in plotted if _js(p.x) == c]) for c in categories}
+    if arrangement == 'percent' and any(not math.isfinite(v) for v in totals_by.values()):
+        scene.issue('Category totals exceed the finite numeric range.')
+        return
+    offsets: dict[int, float] = {}
+    running: dict[str, list[float]] = {}
+    for p in plotted:
+        sums = running.setdefault(_js(p.x), [0.0, 0.0])
+        y = p.y / totals_by[_js(p.x)] * 100 if arrangement == 'percent' else p.y
+        p.y = y
+        offsets[id(p)] = sums[0 if y < 0 else 1] if arrangement in ('stack', 'percent') else 0.0
+        sums[0 if y < 0 else 1] += y
+    errors = settings.get('error') if isinstance(settings.get('error'), Mapping) else {}
+
+    def error_ends(p: Point) -> tuple[Any, Any]:
+        amount = value_at(p.datum.values, str(errors.get('value'))) if errors.get('value') else None
+        low = value_at(p.datum.values, str(errors['low'])) if errors.get('low') else (p.y - amount if finite(amount) else None)
+        high = value_at(p.datum.values, str(errors['high'])) if errors.get('high') else (p.y + amount if finite(amount) else None)
+        return low, high
+    error_values = [v for p in plotted if not p.gap for v in error_ends(p) if finite(v)]
+    y_domain = extent([offsets[id(p)] + p.y for p in plotted if not p.gap] + error_values, True)
+    x_domain = (0.0, float(len(categories))) if x_type == 'category' else extent([float(p.x) for p in plotted])
+    ys = scale(y_domain, [plot['y'] + plot['height'], plot['y']])
+    sx = scale(x_domain, [plot['x'], plot['x'] + plot['width']])
+
+    def xs(p: Point) -> float:
+        return plot['x'] + (categories.index(_js(p.x)) + 0.5) * plot['width'] / max(1, len(categories)) if x_type == 'category' else sx(float(p.x))
+    axes(x_domain, y_domain, categories if x_type == 'category' else None)
+
+    def mark_for(p: Point) -> str:
+        return p.mark or mark
+
+    def color_for(p: Point) -> str:
+        if p.color:
+            return p.color
+        if mark == 'topk' and p.x == 'Others':
+            return '#C6D5E6'
+        by_category = len(series) == 1 and mark_for(p) in ('bar', 'topk', 'point')
+        return COLORS[(categories.index(_js(p.x)) if by_category else series.index(p.series)) % 7]
+    if any(series):
+        first = {s: next(p for p in plotted if p.series == s) for s in series}
+        scene.legend([(s, color_for(first[s])) for s in series])
+    if mark == 'topk':
+        scene.caption('Top %s categories by value%s.' % (_js(settings['k'] if finite(settings.get('k')) else 10), '; remaining values grouped as Others' if settings.get('others') is not False else ''))
+    if any(mark_for(p) in ('bar', 'topk') and x_type != 'category' for p in plotted):
+        scene.issue('Layer marks must match the shared x-axis type.')
+        return
+    for p in plotted:
+        if p.gap:
+            scene.add('%s: missing' % x_label(p.x), {'x': xs(p) - 24, 'y': plot['y'] + plot['height'] + 22, 'width': 48, 'height': 18},
+                      [label('missing', xs(p), plot['y'] + plot['height'] + 34, 10, **{'text-anchor': 'middle'})], p.datum.source, p.datum.contributors)
             continue
-        cx = px + (categories.index(p.x) + 0.5) * band
-        lo, hi = ys(p.error[0]), ys(p.error[1])
-        d = 'M%s,%sV%sM%s,%sh8M%s,%sh8' % (number_text_plain(cx), number_text_plain(lo), number_text_plain(hi), number_text_plain(cx - 4), number_text_plain(lo), number_text_plain(cx - 4), number_text_plain(hi))
-        items.append(_item(p.datum.id, (cx - 7, hi - 4, 14, lo - hi + 8), [{'kind': 'path', 'd': d, 'paint': {'fill': 'none', 'stroke': '#334155', 'stroke-width': 1.5}}]))
-    return items
+        shape = mark_for(p)
+        opacity = p.opacity if p.opacity is not None else 1
+        if shape in ('bar', 'topk'):
+            i = series.index(p.series)
+            band = plot['width'] / max(1, len(categories))
+            width = band * 0.8 / (len(series) if arrangement == 'group' else 1)
+            x = xs(p) - band * 0.4 + (i * width if arrangement == 'group' else 0)
+            base = offsets[id(p)]
+            y = ys(max(base, base + p.y))
+            height = max(0.0, ys(min(base, base + p.y)) - y)
+            bounds = {'x': x, 'y': y, 'width': max(1.0, width - 1), 'height': height}
+            add_point(p, bounds, [box(bounds, color_for(p), 'none', opacity=opacity)], 'Contributors: ' + ', '.join(p.datum.contributors))
+        elif shape == 'point':
+            raw = value_at(p.datum.values, str(settings['size'])) if settings.get('size') else 25
+            if not finite(raw) or raw < 0:
+                scene.issue('Point size requires a finite nonnegative value.')
+                continue
+            radius = math.sqrt(raw)
+            add_point(p, {'x': xs(p) - radius, 'y': ys(p.y) - radius, 'width': radius * 2, 'height': radius * 2}, [ellipse(xs(p), ys(p.y), radius, color_for(p), opacity=opacity)])
+    for name in series:
+        rows = [p for p in plotted if p.series == name]
+        shape = mark_for(rows[0]) if rows else mark
+        if shape not in ('line', 'area'):
+            continue
+        if len({repr(p.x) for p in rows}) != len(rows):
+            scene.issue('Line and area series require unique x coordinates.')
+            continue
+        segments: list[list[Point]] = [[]]
+        for category in categories if x_type == 'category' else [_js(p.x) for p in rows]:
+            p = next((r for r in rows if _js(r.x) == category), None)
+            if p and not p.gap:
+                segments[-1].append(p)
+            elif p and p.gap:
+                segments.append([])
+            elif settings.get('series_missing') == 'zero':
+                segments[-1].append(replace(rows[0], x=category, y=0.0))
+            elif settings.get('series_missing') == 'error':
+                scene.issue('Series %s is missing %s.' % (name, category))
+            else:
+                segments.append([])
+        for segment in [s for s in segments if s]:
+            coords = [(xs(p), ys(p.y + offsets.get(id(p), 0.0))) for p in segment]
+            bottom = [(xs(p), ys(offsets.get(id(p), 0.0))) for p in reversed(segment)]
+            color = color_for(segment[0])
+            extra: dict[str, Any] = {'fill-opacity': 0.2, 'opacity': segment[0].opacity if segment[0].opacity is not None else 1, 'stroke-width': 2}
+            if series.index(name) % 2:
+                extra['stroke-dasharray'] = '6 3'
+            prims = [path(points_path([*coords, *bottom] if shape == 'area' else coords, shape == 'area'), color, color if shape == 'area' else 'none', **extra)]
+            if shape == 'line' and not any(l.get('mark') == 'point' for l in layers):
+                prims += [ellipse(x, y, 3, color) for x, y in coords]
+            scene.add(name or shape, plot, prims, segment[0].datum.source, [c for p in segment for c in p.datum.contributors])
+    trend = settings.get('trend')
+    if trend and (not isinstance(trend, Mapping) or trend.get('show') is not False):
+        try:
+            method = str((trend.get('method') if isinstance(trend, Mapping) else None) or 'linear')
+            if method not in ('linear', 'loess'):
+                raise ValueError('Trend method must be linear or loess.')
+            if x_type != 'number':
+                raise ValueError('Trend requires numeric x.')
+            values = [(float(p.x), p.y) for p in plotted if not p.gap]
+            if method == 'linear':
+                slope, intercept = stats.linear_trend(values)
+                fitted = [(x, slope * x + intercept) for x in x_domain]
+            else:
+                fitted = stats.loess_trend(values)
+            ends = [(sx(x), ys(y)) for x, y in fitted]
+            scene.add('Linear trend' if method == 'linear' else 'LOESS trend', plot, [path(points_path(ends), '#dc2626', 'none', **{'stroke-dasharray': '6 3'})], 'view',
+                      [c for p in plotted for c in p.datum.contributors], 'Least-squares linear fit' if method == 'linear' else 'Local linear fit; tricube weights; 2/3 span; no robust iterations')
+        except (ValueError, ArithmeticError) as error:
+            scene.issue('Error: %s' % error, 'DDN-PJW04', 'warning')      # JavaScript's String(error)
+    if errors:
+        for p in [q for q in plotted if not q.gap]:
+            lo, hi = error_ends(p)
+            if not finite(lo) or not finite(hi) or lo > hi:
+                scene.issue('Error bounds must be finite and increasing.')
+                continue
+            x = xs(p)
+            scene.add('Error interval', bounds_of([(x, ys(lo)), (x, ys(hi))], 4),
+                      [path('M%s,%sV%sM%s,%sh8M%s,%sh8' % (ds._n(x), ds._n(ys(lo)), ds._n(ys(hi)), ds._n(x - 4), ds._n(ys(lo)), ds._n(x - 4), ds._n(ys(hi))), '#334155')],
+                      p.datum.source, p.datum.contributors)
+    if settings.get('iso') is True:
+        scene.caption('Top faces preserve the value scale; depth is a presentation setting.')
 
 
-def number_text_plain(value: float) -> str:
-    text = ('%.3f' % value).rstrip('0').rstrip('.')
-    return '0' if text in ('', '-0') else text
+def _gauge(scene: DataScene, points: list[Point], plot: dict[str, float], settings: Mapping[str, Any], add_point: Any) -> None:
+    target = settings.get('target')
+    if len(points) != 1 or points[0].y < 0 or points[0].y > 100 or (target is not None and (not finite(target) or target < 0 or target > 100)):
+        scene.issue('Gauge requires one value and optional target in 0..100.')
+        return
+    p = points[0]
+    radius = min(plot['width'] / 2 - 35, plot['height'] - 50)
+    cx, cy = plot['x'] + plot['width'] / 2, plot['y'] + radius + 12
+    inner = radius * 0.78
+    prims = [path(arc_path(cx, cy, radius, math.pi + math.pi * i / 4, math.pi + math.pi * (i + 1) / 4, inner), '#fff', COLORS[i]) for i in range(4)]
+    for i in range(5):
+        a = math.pi + math.pi * i / 4
+        prims.append(label(str(i * 25), cx + (radius + 22) * math.cos(a), cy + (radius + 22) * math.sin(a) + 4, 11, **{'text-anchor': 'middle'}))
+    a = math.pi + math.pi * p.y / 100
+    prims += [path('M%s,%sL%s,%s' % (ds._n(cx), ds._n(cy), ds._n(cx + (inner - 10) * math.cos(a)), ds._n(cy + (inner - 10) * math.sin(a))), '#1E2D43', 'none', **{'stroke-width': 3}),
+              ellipse(cx, cy, 5, '#1E2D43'), label('%s%%' % number_label(p.y), cx, cy - radius * 0.28, 26, **{'text-anchor': 'middle'}),
+              label(_js(p.x), cx, cy + 34, 14, **{'text-anchor': 'middle'})]
+    if finite(target):
+        t = math.pi + math.pi * target / 100
+        prims.append(path('M%s,%sL%s,%s' % (ds._n(cx + (radius + 2) * math.cos(t)), ds._n(cy + (radius + 2) * math.sin(t)), ds._n(cx + (radius + 16) * math.cos(t)),
+                                             ds._n(cy + (radius + 16) * math.sin(t))), '#1E2D43', 'none', **{'stroke-width': 3}))
+    add_point(p, plot, prims)
+    scene.caption('Gauge: 0–100%%; needle encodes value%s.' % ('; outer tick marks target %s%%' % _js(target) if finite(target) else ''))
 
 
-def _top(points: list[_Point], options: Mapping[str, Any]) -> tuple[list[_Point], str]:
-    k = options.get('k', 10)
-    if not (isinstance(k, int) and not isinstance(k, bool) and 1 <= k <= 100):
-        raise ChartError('k is a whole number from 1 to 100.')
-    if any(p.y is None for p in points):
-        raise ChartError('Top-k cannot take a missing value.')
-    order = {id(p): i for i, p in enumerate(points)}
-    ranked = sorted(points, key=lambda p: (-p.y, p.x, order[id(p)]))
-    chosen, rest = ranked[:k], ranked[k:]
-    keep_others = options.get('others') is not False
-    if rest and keep_others:
-        other = _Point(rest[0].datum, 'Others', sum(p.y for p in rest), None)
-        other.contributors = [c for p in rest for c in p.contributors]
-        other.color = OTHERS
-        chosen = chosen + [other]
-    text = 'Top %d categories by value' % k + ('; remaining values grouped as Others.' if keep_others else '.')
-    return chosen, text
+def _funnel(scene: DataScene, points: list[Point], plot: dict[str, float], settings: Mapping[str, Any], series_key: str, unit: str, add_point: Any) -> None:
+    if series_key or any(p.y < 0 for p in points):
+        scene.issue('Funnel requires nonnegative values without series.')
+        return
+    maximum = max([p.y for p in points] + [1.0])
+    height = max(20.0, plot['height'] / len(points))
+    center = plot['x'] + plot['width'] / 2
+    for i, p in enumerate(points):
+        top = plot['width'] * p.y / maximum
+        bottom = plot['width'] * (points[i + 1].y if i + 1 < len(points) else p.y) / maximum
+        y = plot['y'] + i * height
+        text = '%s: %s%s' % (_js(p.x), grouped(p.y), unit)
+        inside = scene.measure(text) < min(top, bottom) - 16
+        shape = [(center - top / 2, y), (center + top / 2, y), (center + bottom / 2, y + height), (center - bottom / 2, y + height)]
+        extra = {'text-anchor': 'middle' if inside else 'start', 'fill': '#ffffff' if inside else ds.DEFAULT_INK}
+        add_point(p, bounds_of(shape), [path(points_path(shape, True), '#fff', COLORS[i % 7]),
+                                        label(text, center if inside else center + max(top, bottom) / 2 + 12, y + height / 2 + 4, 12, **extra)])
+    scene.caption('Stage widths encode values; %d stages; total %s%s.' % (len(points), grouped(total([p.y for p in points])), unit))
+
+
+def _arcs(scene: DataScene, points: list[Point], plot: dict[str, float], settings: Mapping[str, Any], series_key: str, unit: str, mark: str, add_point: Any) -> None:
+    rows = _aggregate(points, str(settings.get('aggregate') or 'none'), scene)
+    if any(p.y < 0 for p in rows) or not total([p.y for p in rows]) > 0 or series_key:
+        scene.issue('Arc shares require nonnegative values and a positive total without series.')
+        return
+    whole = total([p.y for p in rows])
+    legend_w = min(240.0, plot['width'] * 0.35)
+    cx, cy = plot['x'] + (plot['width'] - legend_w) / 2, plot['y'] + plot['height'] / 2
+    radius = min(plot['width'] - legend_w - 24, plot['height']) / 2
+    angle = -math.pi / 2
+    for i, p in enumerate(rows):
+        end = angle + p.y / whole * math.pi * 2
+        if end > angle:
+            inner = min(radius * 0.9, float(settings['inner_radius']) if finite(settings.get('inner_radius')) else radius * 0.55) if mark == 'donut' else 0.0
+            prims = [path(arc_path(cx, cy, radius, angle, end, inner), '#fff', COLORS[i % 7])]
+            if p.y / whole > 0.05:
+                mid = (angle + end) / 2
+                prims.append(label('%s%%' % number_label(p.y / whole * 100), cx + math.cos(mid) * radius * 0.72, cy + math.sin(mid) * radius * 0.72, 11, **{'text-anchor': 'middle', 'fill': '#ffffff'}))
+            add_point(p, {'x': cx - radius, 'y': cy - radius, 'width': radius * 2, 'height': radius * 2}, prims)
+        angle = end
+    scene.legend([('%s: %s%s' % (_js(p.x), number_label(p.y), unit), COLORS[i % 7]) for i, p in enumerate(rows)], plot['x'] + plot['width'] - legend_w, plot['y'] + 20, True)
+    scene.caption('Shares of total %s%s; angles encode values.' % (number_label(whole), unit))
+
+
+def _radar(scene: DataScene, points: list[Point], plot: dict[str, float], settings: Mapping[str, Any], mark: str) -> None:
+    categories = unique([_js(p.x) for p in points])
+    series = unique([p.series for p in points])
+    limit = 40 if mark == 'radar' else 24
+    if len(categories) < (3 if mark == 'radar' else 2) or len(categories) > limit or len(points) != len({repr((p.x, p.series)) for p in points}):
+        scene.issue('Axes and series must have unique samples and stay within the axis bound.')
+        return
+    by_category = [[p for p in points if _js(p.x) == c] for c in categories]
+    domains = [extent([p.y for p in values]) for values in by_category]
+    maximum = max([p.y for p in points] + [1.0])
+    center = (plot['x'] + plot['width'] / 2, plot['y'] + plot['height'] / 2)
+    radius = min(plot['width'], plot['height']) * 0.42
+
+    def point(index: int, value: float | None) -> tuple[float, float]:
+        if mark == 'radar':
+            a = index * 2 * math.pi / len(categories) - math.pi / 2
+            v = value or 0.0
+            return center[0] + math.cos(a) * radius * v / maximum, center[1] + math.sin(a) * radius * v / maximum
+        constant = all(q.y == by_category[index][0].y for q in by_category[index])
+        x = plot['x'] + index * plot['width'] / (len(categories) - 1)
+        return x, (plot['y'] + plot['height'] / 2) if value is None or constant else scale(domains[index], [plot['y'] + plot['height'], plot['y']])(value)
+    if mark == 'radar' and any(p.y < 0 for p in points):
+        scene.issue('Radar values must be nonnegative.')
+        return
+    scene.legend([(name or str(scene.settings.get('y') or ''), COLORS[i % 7]) for i, name in enumerate(series)])
+    if mark == 'radar':
+        for ring in range(1, 5):
+            scene.add('Radar scale', plot, [path(points_path([point(i, maximum * ring / 4) for i in range(len(categories))], True), '#D9E3EF'),
+                                            label(number_label(maximum * ring / 4), center[0] + 6, center[1] - radius * ring / 4, 10)])
+    for i, category in enumerate(categories):
+        end = point(i, maximum) if mark == 'radar' else (plot['x'] + i * plot['width'] / (len(categories) - 1), plot['y'])
+        start = center if mark == 'radar' else (end[0], plot['y'] + plot['height'])
+        prims = [path(points_path([start, end]), '#cbd5e1'), label(category, end[0], end[1] - 6, 11, **{'text-anchor': 'middle'})]
+        if mark == 'parallelcoords':
+            prims += [label(number_label(domains[i][1]), end[0] + 6, end[1] + 14, 10), label(number_label(domains[i][0]), end[0] + 6, plot['y'] + plot['height'] - 4, 10)]
+        scene.add(category, plot, prims)
+    for si, name in enumerate(series):
+        members = [p for p in points if p.series == name]
+        coords: list[tuple[float, float]] = []
+        unknown = False
+        for i, category in enumerate(categories):
+            p = next((v for v in members if _js(v.x) == category), None)
+            if p is None:
+                if mark == 'radar':
+                    scene.issue('Radar requires a declared value at every series/axis intersection.')
+                    continue
+                unknown = True
+            if mark == 'parallelcoords' and all(v.y == by_category[i][0].y for v in by_category[i]):
+                unknown = True
+            coords.append(point(i, p.y if p else None))
+        if len(coords) != len(categories):
+            continue
+        if unknown:
+            scene.issue('Constant or missing axes are UNKNOWN at mid-height.', 'DDN-PJW04', 'warning')
+        color = COLORS[si % 7]
+        scene.add(name or mark, plot, [path(points_path(coords, mark == 'radar'), color, color if mark == 'radar' else 'none', **{'fill-opacity': 0.12}), *[ellipse(x, y, 3, color) for x, y in coords]],
+                  members[0].datum.source, [c for p in members for c in p.datum.contributors])
+    unit = ' ' + str(settings['unit']) if settings.get('unit') else ''
+    scene.caption('Shared radial scale: 0–%s%s.' % (number_label(maximum), unit) if mark == 'radar' else
+                  'Each axis is normalized independently; constant or missing values are UNKNOWN at mid-height.')
+
+
+def _candles(scene: DataScene, points: list[Point], plot: dict[str, float], settings: Mapping[str, Any], axes: Any, x_label: Any, add_point: Any) -> None:
+    rows = [(p, *(value_at(p.datum.values, str(settings.get(k) or k)) for k in ('open', 'high', 'low', 'close'))) for p in points]
+    if any(not all(finite(v) for v in r[1:]) or r[3] > min(r[1], r[4]) or r[2] < max(r[1], r[4]) for r in rows):
+        scene.issue('OHLC values must be finite and enclosed by low/high.')
+        return
+    domain = extent([v for r in rows for v in (r[3], r[2])])
+    ys = scale(domain, [plot['y'] + plot['height'], plot['y']])
+    step = plot['width'] / max(1, len(rows))
+    axes((0.0, float(len(rows))), domain, [x_label(r[0].x) for r in rows])
+    for i, (p, o, h, l, c) in enumerate(rows):
+        x = plot['x'] + (i + 0.5) * step
+        top, bottom = ys(max(o, c)), ys(min(o, c))
+        fill = COLORS[1] if c >= o else COLORS[2]
+        add_point(p, {'x': x - step * 0.22, 'y': ys(h), 'width': step * 0.44, 'height': ys(l) - ys(h)},
+                  [path('M%s,%sV%s' % (ds._n(x), ds._n(ys(h)), ds._n(ys(l))), fill), box({'x': x - step * 0.22, 'y': top, 'width': step * 0.44, 'height': max(1.0, bottom - top)}, fill)],
+                  'Open %s; high %s; low %s; close %s' % (_js(o), _js(h), _js(l), _js(c)))
+    scene.caption('OHLC: bodies span open to close; wicks span low to high; green indicates close at or above open, brown indicates a fall.')
