@@ -1,5 +1,5 @@
 import { object, str, num, pathValue } from './model.js';
-import { DataScene, finite, valueAt, colors, unique, sum, label, box, path, ellipse, extent, scale, interpolate, numberLabel, pointsPath, errorText } from './data-common.js';
+import { DataScene, finite, valueAt, colors, unique, sum, label, box, path, ellipse, extent, scale, interpolate, numberLabel, pointsPath, errorText, bindingTitle } from './data-common.js';
 import {} from './data-statistics.js';
 export function boundaryHistogram(values, boundaries, normalization = 'count', outside = 'error') {
     if (boundaries.length < 2 || boundaries.length > 101 || boundaries.some((value, index) => !finite(value) || index > 0 && value <= boundaries[index - 1]))
@@ -112,14 +112,18 @@ export function drawQuality(scene, mark, transform, data) {
         scene.issue('The quality transform needs at least one measured record.');
     if (scene.result.unavailable.length)
         return;
-    const plot = { x: scene.bounds.x + 52, y: scene.bounds.y + 50, width: Math.max(80, num(options.width, scene.bounds.width) - 110), height: Math.max(80, num(options.height, scene.bounds.height) - 122) };
+    const plot = { x: scene.bounds.x + 64, y: scene.bounds.y + 50, width: Math.max(80, num(options.width, scene.bounds.width) - 96), height: Math.max(80, num(options.height, scene.bounds.height) - 122) };
     const axes = (domain, categories, xDomain) => {
-        const primitives = [label(str(options.unit, yKey), plot.x, plot.y - 12, 11), path(`M${plot.x},${plot.y}V${plot.y + plot.height}H${plot.x + plot.width}`)];
+        const primitives = [label(str(options.unit, bindingTitle(yKey)), plot.x, plot.y - 12, 11), path(`M${plot.x},${plot.y}V${plot.y + plot.height}H${plot.x + plot.width}`)];
         for (let i = 0; i <= 5; i++) {
             const y = plot.y + plot.height * (1 - i / 5);
-            primitives.push(path(`M${plot.x},${y}H${plot.x + plot.width}`, '#e2e8f0'), label(numberLabel(interpolate(domain[0], domain[1], i / 5)), plot.x - 6, y + 4, 10, { 'text-anchor': 'end' }));
+            primitives.push(path(`M${plot.x},${y}H${plot.x + plot.width}`, '#e2e8f0', 'none', { 'stroke-width': 1 }), label(numberLabel(interpolate(domain[0], domain[1], i / 5)), plot.x - 6, y + 4, 10, { 'text-anchor': 'end' }));
             if (xDomain)
                 primitives.push(label(numberLabel(interpolate(xDomain[0], xDomain[1], i / 5)), plot.x + i * plot.width / 5, plot.y + plot.height + 18, 10, { 'text-anchor': 'middle' }));
+        }
+        if (domain[0] < 0 && domain[1] > 0) {
+            const zero = plot.y + plot.height * (1 - (0 - domain[0]) / (domain[1] - domain[0]));
+            primitives.push(path(`M${plot.x},${zero}H${plot.x + plot.width}`));
         }
         categories?.forEach((category, i) => primitives.push(label(category, plot.x + (i + .5) * plot.width / categories.length, plot.y + plot.height + 18, 10, { 'text-anchor': 'middle' })));
         scene.add(`${transform} axes`, plot, primitives);
@@ -141,10 +145,10 @@ export function drawQuality(scene, mark, transform, data) {
             const line = [];
             values.forEach((value, index) => {
                 const x = plot.x + (index + .5) * band, bounds = { x: x - band * .4, y: ys(value.value), width: band * .8, height: plot.y + plot.height - ys(value.value) };
-                scene.add(`${value.label}: ${value.value}`, bounds, [box(bounds, colors[index % colors.length], 'none')], rows[value.indices[0]].source, contributing(value.indices));
+                scene.add(`${value.label}: ${value.value}`, bounds, [box(bounds, colors[0], 'none')], rows[value.indices[0]].source, contributing(value.indices));
                 const y = percent(value.cumulative);
                 line.push([x, y]);
-                scene.add(`Cumulative ${value.cumulative}%`, { x: x - 4, y: y - 4, width: 8, height: 8 }, [ellipse(x, y, 4, '#dc2626')], rows[value.indices[0]].source, contributing(value.cumulativeIndices), 'Cumulative percentage of supplied measurements; prefix contributors retained.');
+                scene.add(`Cumulative ${numberLabel(value.cumulative)}%`, { x: x - 4, y: y - 4, width: 8, height: 8 }, [ellipse(x, y, 4, '#dc2626')], rows[value.indices[0]].source, contributing(value.cumulativeIndices), 'Cumulative percentage of supplied measurements; prefix contributors retained.');
             });
             scene.add('Pareto cumulative percentage', plot, [path(pointsPath(line), '#dc2626'), ...[0, 25, 50, 75, 100].map(value => label(`${value}%`, plot.x + plot.width + 6, percent(value) + 4, 10))], rows[0].source, rows.flatMap(row => row.contributors));
         }

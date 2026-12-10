@@ -32,6 +32,8 @@ export declare function extent(values: readonly number[], zero?: boolean): [
 export declare const scale: (domain: readonly number[], range: readonly number[]) => (value: number) => number;
 /** The text of a caught error: its message only, without the class name that String() would add. */
 export declare const errorText: (error: unknown) => string;
+/** The title a binding gives an axis: its last dotted part (`metadata.x_record.value` is `value`). */
+export declare const bindingTitle: (key: string) => string;
 export declare const numberLabel: (n: number) => string;
 export declare const box: (bounds: Bounds, fill?: string, stroke?: string, extra?: Record<string, Json>) => Primitive;
 export declare const ellipse: (x: number, y: number, r: number, fill?: string, extra?: Record<string, Json>) => Primitive;
