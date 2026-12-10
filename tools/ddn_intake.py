@@ -236,6 +236,9 @@ def refresh(source, work, destination, intake_tool):
             shutil.copy2(built / 'complete' / name, stage / 'complete' / name)
         for name in ('LICENSE', 'NOTICE.md'):
             shutil.copy2(snapshot / 'project/ddn' / name, stage / name)
+        # The standard fonts (Inter, Source Serif 4, JetBrains Mono, Caveat) with their licences and manifest: the server-side renderer measures text with the
+        # exact files the DDN rendering specification names (rendering-foundations section 4.1), so it reads them from here.
+        shutil.copytree(snapshot / 'project/ddn/assets/fonts', stage / 'fonts')
         modular = json.loads((stage / 'modular/manifest.json').read_text())
         (stage / 'integration.json').write_text(json.dumps({
             'contract': CONTRACT, 'api': '1.0', 'release': modular['releaseHash']}) + '\n')

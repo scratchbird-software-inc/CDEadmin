@@ -79,6 +79,11 @@ Simonov, distributed under the MIT licence. Only `yaml.safe_load` is used. The M
 licence text accompanies the installed package and must be included in derived
 distributions.
 
+Server-side DDN rendering measures text with fontTools 4.x (https://github.com/fonttools/fonttools, Copyright (c) 2017 Just van Rossum, MIT licence) and
+uharfbuzz 0.x (https://github.com/harfbuzz/uharfbuzz, MIT licence, wrapping HarfBuzz, Copyright (c) Google, Adobe, Mozilla, Behdad Esfahbod, MIT licence), reading the
+Inter, Source Serif 4, JetBrains Mono and Caveat font files that DDN supplies under the SIL Open Font License 1.1 (licences kept in
+web/pgadmin/static/vendor/ddn/current/fonts). The MIT licence texts accompany the installed packages and must be included in derived distributions.
+
 Ported PostgreSQL utilities
 ---------------------------
 

@@ -96,3 +96,6 @@ urllib3==2.7.*
 user-agents==2.2.0
 Werkzeug==3.1.*
 WTForms==3.2.*
+# Server-side DDN rendering (web/pgadmin/cdeadmin/ddn_render): fontTools reads the standard fonts (MIT), HarfBuzz via uharfbuzz shapes text (MIT).
+fonttools==4.*
+uharfbuzz==0.*

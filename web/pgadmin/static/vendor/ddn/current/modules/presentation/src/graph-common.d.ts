@@ -55,6 +55,12 @@ export declare function routeIntersects(points: readonly Point[], bounds: Bounds
  * crossing exactly on a sample vertex. The source curve stays smooth elsewhere. */
 export declare function crossingRoute(points: readonly Point[], prior: readonly (readonly Point[])[], mode: string): string;
 export declare function cleanRoute(points: readonly Point[]): Point[];
+/** Outward cardinal normal, including authored attachment sides. */
+export declare function portDirection(edge: ProjectedRecord, at: number, node: ProjectedRecord, point: Point): Point;
+/** Route between escape points; endpoint bodies remain obstacles for the middle
+ * section. Rounded corners reserve extra length so their visible straight
+ * segment still satisfies layout.port_clearance. Explicit waypoints bypass this. */
+export declare function portRoute(a: Point, b: Point, from: ProjectedRecord, to: ProjectedRecord, source: Point, target: Point, obstacles: readonly Bounds[], clearance: number, objectClearance: number, radius: number, parallel: number, prior: readonly (readonly Point[])[]): Point[];
 export declare function planRoutes(edges: readonly ProjectedRecord[], nodes: readonly ProjectedRecord[], all: readonly LocatedRecord[], profile: string, viewProperties: DataRecord): Map<ProjectedRecord, Point[]>;
 /**
  * Safety net for the connector router: a score for drawn connectors (crossings and lines through boxes they do not

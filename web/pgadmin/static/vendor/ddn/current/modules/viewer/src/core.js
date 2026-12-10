@@ -841,6 +841,8 @@ export function createViewer(element, options) {
         const context = canvas.getContext('2d');
         if (!context)
             return value.length * size * .58;
+        // Unhinted widths: with hinting on (Chromium's default on Linux) every width is rounded to a whole pixel, which is not the sum of the font's advances that the specification states.
+        context.textRendering = 'geometricPrecision';
         context.font = `${weight} ${size}px ${fontFamily(font)}`;
         return context.measureText(value).width;
     };

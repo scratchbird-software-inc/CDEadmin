@@ -457,7 +457,7 @@ export function cleanRoute(points) { const result = []; for (const p of points) 
     result.push(p);
 } return result; }
 /** Outward cardinal normal, including authored attachment sides. */
-function portDirection(edge, at, node, point) {
+export function portDirection(edge, at, node, point) {
     const terminal = symbolTerminals(node).find(t => Math.hypot(t.point[0] - point[0], t.point[1] - point[1]) < .01);
     if (terminal)
         return terminal.direction;
@@ -476,7 +476,7 @@ function portDirection(edge, at, node, point) {
 /** Route between escape points; endpoint bodies remain obstacles for the middle
  * section. Rounded corners reserve extra length so their visible straight
  * segment still satisfies layout.port_clearance. Explicit waypoints bypass this. */
-function portRoute(a, b, from, to, source, target, obstacles, clearance, objectClearance, radius, parallel, prior) {
+export function portRoute(a, b, from, to, source, target, obstacles, clearance, objectClearance, radius, parallel, prior) {
     const escape = (p, n, body) => {
         const face = n[0] ? n[0] > 0 ? body.x + body.width - p[0] : p[0] - body.x : n[1] > 0 ? body.y + body.height - p[1] : p[1] - body.y;
         const reach = Math.max(clearance + radius, face + objectClearance + radius + .01);

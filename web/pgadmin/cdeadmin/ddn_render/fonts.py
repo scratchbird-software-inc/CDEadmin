@@ -1,0 +1,126 @@
+##########################################################################
+#
+# CDEadmin - Multi-engine Database Administration
+#
+# Copyright (C) 2013 - 2026, The pgAdmin Development Team
+# This software is released under the PostgreSQL Licence
+#
+##########################################################################
+
+"""The standard fonts and the width of a string in them (DDN rendering-foundations, section 4.1).
+
+Layout depends on how wide text is, so the font and the measurement are fixed by the DDN rendering specification: the font key ``sans`` is Inter, ``serif`` Source
+Serif 4, ``monospace`` (``mono``) JetBrains Mono and ``handwriting`` Caveat, read from the exact files DDN names (``static/vendor/ddn/current/fonts``, copied there with
+their SHA-256 by the DDN intake). The width of a string is the sum of the horizontal advances of its shaped glyphs (kerning and standard ligatures on, no letter or
+word spacing) times the size over the units per em, with the weight axis set from the run's weight and the optical-size axis automatic (the size in logical pixels,
+held to the axis range).
+
+Libraries (licences recorded in NOTICE): fontTools (MIT) reads the woff2 files; HarfBuzz through uharfbuzz (MIT) shapes. A character the font does not hold is drawn by
+the browser with a fallback font and is outside the guarantee: ``covers`` says whether a string is wholly inside it.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import io
+import json
+import threading
+from pathlib import Path
+from typing import Any
+
+FONT_ROOT = Path(__file__).resolve().parents[2] / 'static' / 'vendor' / 'ddn' / 'current' / 'fonts'
+KEYS = {'sans': 'sans', 'serif': 'serif', 'mono': 'monospace', 'monospace': 'monospace', 'handwriting': 'handwriting'}
+DEFAULT_KEY = 'sans'
+
+
+class FontError(Exception):
+    """A font file is missing or is not the one the DDN manifest names."""
+
+
+class _Face:
+    """One font file, loaded once; the shaper is not thread-safe, so every measurement holds the face's lock."""
+
+    def __init__(self, path: Path, sha256: str) -> None:
+        from fontTools.ttLib import TTFont
+        import uharfbuzz as hb
+        raw = path.read_bytes()
+        if hashlib.sha256(raw).hexdigest() != sha256:
+            raise FontError('%s is not the font file DDN names (SHA-256 differs)' % path.name)
+        tt = TTFont(io.BytesIO(raw))
+        tt.flavor = None
+        data = io.BytesIO()
+        tt.save(data)
+        self.cmap = set(tt.getBestCmap() or ())
+        self.axes = {a.axisTag: (a.minValue, a.maxValue) for a in tt['fvar'].axes} if 'fvar' in tt else {}
+        self._face = hb.Face(data.getvalue())
+        self._font = hb.Font(self._face)
+        self.units_per_em = self._face.upem
+        self._hb = hb
+        self._lock = threading.Lock()
+
+    def width(self, text: str, size: float, weight: float) -> float:
+        if not text:
+            return 0.0
+        variations: dict[str, float] = {}
+        if 'wght' in self.axes:
+            low, high = self.axes['wght']
+            variations['wght'] = min(max(float(weight), low), high)
+        if 'opsz' in self.axes:
+            low, high = self.axes['opsz']
+            variations['opsz'] = min(max(float(size), low), high)             # automatic optical size (owner decision 2026-12-07)
+        with self._lock:
+            self._font.set_variations(variations)
+            buffer = self._hb.Buffer()
+            buffer.add_str(text)
+            buffer.guess_segment_properties()
+            self._hb.shape(self._font, buffer, {})
+            advance = sum(position.x_advance for position in (buffer.glyph_positions or ()))
+        return advance * float(size) / self.units_per_em
+
+
+_lock = threading.Lock()
+_faces: dict[tuple[str, bool], _Face] = {}
+_manifest: dict[str, Any] | None = None
+
+
+def manifest(root: Path | None = None) -> dict[str, Any]:
+    global _manifest
+    if root is not None:
+        return json.loads((root / 'manifest.json').read_text(encoding='utf-8'))
+    with _lock:
+        if _manifest is None:
+            path = FONT_ROOT / 'manifest.json'
+            if not path.is_file():
+                raise FontError('the DDN font pack is missing (%s): refresh the vendored DDN copy' % FONT_ROOT)
+            _manifest = json.loads(path.read_text(encoding='utf-8'))
+        return _manifest
+
+
+def face(font_key: str = DEFAULT_KEY, italic: bool = False) -> _Face:
+    """The face for a font key (sans, serif, monospace, handwriting) and style; an unknown key is the default font."""
+    category = KEYS.get(str(font_key or DEFAULT_KEY), KEYS[DEFAULT_KEY])
+    key = (category, bool(italic))
+    with _lock:
+        cached = _faces.get(key)
+    if cached is not None:
+        return cached
+    family = next((f for f in manifest()['families'] if f['category'] == category), None)
+    if family is None:
+        raise FontError('no font of category %s in the DDN manifest' % category)
+    wanted = 'italic' if italic else 'normal'
+    entry = next((f for f in family['files'] if f.get('style') == wanted), None) or family['files'][0]      # a family with no italic file draws upright
+    loaded = _Face(FONT_ROOT / entry['path'], entry['sha256'])
+    with _lock:
+        return _faces.setdefault(key, loaded)
+
+
+def text_width(text: str, font_key: str = DEFAULT_KEY, size: float = 16, weight: float = 400, italic: bool = False) -> float:
+    """The width in logical pixels of one line of text. A line break (U+2028) starts a new line: the width is that of the longest line."""
+    chosen = face(font_key, italic)
+    return max((chosen.width(line, size, weight) for line in str(text).split(' ')), default=0.0)
+
+
+def covers(text: str, font_key: str = DEFAULT_KEY, italic: bool = False) -> bool:
+    """Whether every character is in the font (otherwise the browser draws it with a fallback and its width is not specified)."""
+    cmap = face(font_key, italic).cmap
+    return all(ord(c) in cmap for c in str(text) if c != ' ')
