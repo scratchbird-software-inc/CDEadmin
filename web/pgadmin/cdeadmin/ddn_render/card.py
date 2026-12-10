@@ -85,6 +85,22 @@ def cut_with_ellipsis(text: str, width: float, measure: Callable[[str], float], 
     return text.rstrip() + ELLIPSIS
 
 
+def _cut_code(code: str, width: float, measure: Callable[[str], float], fixed: bool) -> list[str]:
+    """The type code in its column. A code wider than the column is cut, in a fixed-size card, to the letters that fit and a closing ellipsis (the reference keeps the
+    letters that fit the width before adding the ellipsis, so ``DST`` in a column 20 wide reads ``DS\u2026``; the card chapter does not say how)."""
+    lines = cut_lines(code, width, measure, 64, False)[0]
+    if not fixed:
+        return lines
+    out = []
+    for line in lines:
+        if measure(line) > width:
+            while line and measure(line) > width:
+                line = line[:-1]
+            line = line.rstrip() + ELLIPSIS
+        out.append(line)
+    return out
+
+
 def cut_lines(text: str, width: float, measure: Callable[[str], float], max_lines: int, fixed: bool) -> tuple[list[str], bool, bool]:
     """Cut a text into lines (card chapter, section 4). Returns the lines, whether lines were dropped, and whether the text was cut (ellipsis)."""
     lines: list[str] = []
@@ -208,7 +224,7 @@ def layout(spec: CardSpec) -> dict[str, Any]:
             size -= 1
             max_lines = max_lines_at(size)
             lines, dropped, cut = cut_lines(spec.title, title_width, title_width_of(size), max_lines, fixed)
-    type_lines = cut_lines(spec.code, type_width, m10, 64, False)[0] if typed_column else []
+    type_lines = _cut_code(spec.code, type_width, m10, fixed) if typed_column else []
     header = max((48 + 13 * len(type_lines)) if typed_column else (60 if spec.show_type else 40), 18 + len(lines) * size * 1.25)
     body = 0.0
     table_layout = None

@@ -23,15 +23,15 @@ layouts).
 from __future__ import annotations
 
 from pathlib import Path
-from typing import Any, Mapping
+from typing import Any, Mapping, Sequence
 
-from . import edges, painter, parse, roles, shapes, symbol
+from .layout import LayoutLink, LayoutNode, Settings, graph_layout
+from . import card as card_module, chen, edges, eventmodel, fishbone, frame, glyph, groups, painter, parse, railroad, roles, sequence, shapes, symbol, timing
+from . import relations as relations_module
 from .card import CardSpec, card_item, layout
 from .table import Column, TableSpec
 
-MARGIN = 20.0              # the space around the drawing (the view frame is not specified, so this is not DDN's frame)
-GAP = 40.0                 # between elements placed by the row fallback
-ROW_LIMIT = 1100.0
+MARGIN = 0.0               # positions are in diagram coordinates; the frame shifts the content into place
 DRAWN_SHAPES = ('card', 'activity', 'note', 'frame')
 
 
@@ -171,6 +171,66 @@ def _symbol(record: parse.Record, appearance: Mapping[str, Any], spec: CardSpec,
                            size=spec.size or 16.0, min_font=_num(_path(appearance, 'text', 'min_font'), 8.0) or 8.0, font=spec.font, label=label, gap=gap if gap is not None else 6.0)
 
 
+TREE_PROFILES = ('org.tree@1', 'wbs.tree@1', 'family.tree@1', 'fault.tree@1', 'event.tree@1')
+
+
+def _layout_settings(props: Mapping[str, Any], profile: str = '') -> Settings:
+    block = _path(props, 'layout') if isinstance(_path(props, 'layout'), Mapping) else {}
+    def num(key: str, default: float) -> float:
+        v = _num(block.get(key))
+        return default if v is None else float(v)
+    hubs = [i.get('id') if isinstance(i, Mapping) else i for i in (_path(block, 'hubs', 'items') or [])]
+    tree = (profile or str(props.get('profile') or '')) in TREE_PROFILES
+    algorithm = str(block.get('algorithm') or ('tree' if tree else 'grid'))
+    if tree and algorithm == 'auto':
+        algorithm = 'tree'
+    direction = block.get('direction') if isinstance(block.get('direction'), str) else ('down' if tree else None)
+    return Settings(algorithm=algorithm, gap=num('gap', 64.0), row_gap=num('row_gap', 64.0), columns=int(num('columns', 3)),
+                    direction=direction, root=block.get('root') if isinstance(block.get('root'), str) else None,
+                    hubs=[h for h in hubs if isinstance(h, str)], compound=bool(block.get('compound')), group_gap=num('group_gap', 100.0),
+                    group_by=block.get('group_by') if isinstance(block.get('group_by'), str) else None)
+
+
+def _group_of(record: Any, appearance: Mapping[str, Any], group_by: str | None = None) -> str | None:
+    if group_by:
+        value = record.role if group_by == 'role' else (appearance.get(group_by) or record.props.get(group_by))
+        return str(value) if value is not None else None
+    value = record.props.get('group') or appearance.get('group')
+    return value if isinstance(value, str) else None
+
+
+def _side(record: Any) -> str | None:
+    value = record.props.get('side')
+    return value if isinstance(value, str) else None
+
+
+def _sequence_scene(document: Mapping[str, Any], view: parse.Record, chosen: Sequence[parse.Record], relation_records: Sequence[parse.Record],
+                    appearance: Mapping[str, Any], diagnostics: list[dict[str, Any]], reference_root: Path | None, selected: Sequence[Any]) -> dict[str, Any]:
+    order = {i: n for n, i in enumerate(selected)}
+    messages = sorted(relation_records, key=lambda r: order.get(r.id, len(order)))
+
+    def card_for(record: parse.Record, x: float, y: float) -> dict[str, Any]:
+        spec = _card_spec(record, appearance.get(record.id, {}), view.props, reference_root)
+        if '.' in record.role:
+            diagnostics.append({'code': 'glyph-drawn-as-card', 'target': record.id, 'role': record.role})
+        return {'primitives': glyph.core_card(spec, x, y, 180.0, 60.0)}
+
+    if str(view.props.get('profile') or view.role) in timing.PROFILES:
+        stroke = {r.id: (_card_spec(r, appearance.get(r.id, {}), view.props, reference_root).border or _card_spec(r, appearance.get(r.id, {}), view.props, reference_root).symbol)
+                  for r in chosen}
+        items = timing.build(chosen, messages, stroke, diagnostics)
+    else:
+        items = sequence.build(chosen, messages, card_for, diagnostics)
+    diagnostics.append({'code': 'view-frame-inferred'})
+    paper = _path(view.props, 'background', 'color')
+    framed, bounds = frame.finish(items, title=str(view.props.get('title') or ''), profile=str(view.props.get('profile') or view.role or 'ddn@1'),
+                                  version=document['version'] or 'ddn-next-1', paper=paper if isinstance(paper, str) else '#ffffff')
+    scene: dict[str, Any] = {'bounds': bounds, 'items': framed, 'diagnostics': diagnostics, 'view': view.id, 'title': view.props.get('title', '')}
+    if isinstance(paper, str):
+        scene['paper'] = paper
+    return scene
+
+
 def build_scene(text: str, view_id: str | None = None, *, reference_root: Path | None = None) -> dict[str, Any]:
     """The scene of a view of cards. ``diagnostics`` lists what was left out or approximated."""
     document = parse.read_document(text)
@@ -184,27 +244,99 @@ def build_scene(text: str, view_id: str | None = None, *, reference_root: Path |
     appearance = {u['target']: u['props'] for u in view.uses}
     diagnostics: list[dict[str, Any]] = []
     relation_records = [r for r in document['records'] if r.kind == 'relation' and (not selected or r.id in selected)]
-    diagnostics.append({'code': 'view-frame-not-specified'})
+    diagnostics.append({'code': 'view-frame-inferred'})
     items: list[dict[str, Any]] = []
+    if str(view.props.get('profile') or view.role) in chen.PROFILES:
+        every = {r.id: r for r in document['records'] if r.kind == 'element'}
+        def entity_style(record: parse.Record) -> dict[str, Any]:
+            spec = _card_spec(record, appearance.get(record.id, {}), view.props, reference_root)
+            return {'fill': spec.fill, 'stroke': spec.border or spec.symbol, 'status': spec.status, 'status_fill': card_module.STATUS_FILL.get(spec.status, card_module.STATUS_OTHER)}
+        layout_block = _path(view.props, 'layout') if isinstance(_path(view.props, 'layout'), Mapping) else {}
+        items = chen.build(chosen, relation_records, every, layout_block, entity_style, diagnostics)
+        left = min((i['bounds']['x'] for i in items), default=32.0)
+        if left < 32.0:
+            items = [frame._shift(i, 32.0 - left, 0.0) for i in items]
+        diagnostics.append({'code': 'view-frame-inferred'})
+        paper = _path(view.props, 'background', 'color')
+        framed, bounds = frame.finish(items, title=str(view.props.get('title') or ''), profile=str(view.props.get('profile') or view.role or 'ddn@1'),
+                                      version=document['version'] or 'ddn-next-1', paper=paper if isinstance(paper, str) else '#ffffff')
+        return {'bounds': bounds, 'items': framed, 'diagnostics': diagnostics, 'view': view.id, 'title': view.props.get('title', ''), **({'paper': paper} if isinstance(paper, str) else {})}
+    if str(view.props.get('profile') or view.role) in eventmodel.PROFILES:
+        plan = eventmodel.plan(chosen, relation_records)
+        specs = {r.id: _card_spec(r, appearance.get(r.id, {}), view.props, reference_root) for r in plan['items']}
+        heights = {r.id: float(_num(_path(appearance.get(r.id, {}), 'size', 'height')) or 0) for r in plan['notes']}
+        placed_items = [eventmodel.element_item(r, plan['boxes'][r.id], specs[r.id].fill, specs[r.id].border or specs[r.id].symbol) for r in plan['items']]
+        nodes_ = [edges.Node(r.id, r.role, plan['boxes'][r.id]) for r in plan['items']]
+        by_id = {r.id: r for r in relation_records}
+        rels = []
+        for rid in plan['order']:
+            rec = by_id[rid]
+            route = plan['routes'][rid]
+            via = {'items': [{'x': x, 'y': y} for x, y in route['via']]}
+            app = {**appearance.get(rid, {}), 'route': {**(_path(appearance.get(rid, {}), 'route') or {}), 'via': via}}
+            rels.append(edges.Relation(rec.id, rec.role, rec.endpoints[0], rec.endpoints[1], rec.props, app, route['ends']))
+        drawn, notes_ = edges.draw_relations(nodes_, rels, profile='event.model@1', view=view.props, page='#ffffff', root=reference_root)
+        diagnostics.extend(notes_)
+        owner = plan['items'][0].id if plan['items'] else 'view'
+        em_items = [eventmodel.backdrop(plan, owner), *drawn, *placed_items, *eventmodel.note_items(plan, heights)]
+        diagnostics.append({'code': 'view-frame-inferred'})
+        paper = _path(view.props, 'background', 'color')
+        framed, bounds = frame.finish(em_items, title=str(view.props.get('title') or ''), profile=str(view.props.get('profile') or view.role or 'ddn@1'),
+                                      version=document['version'] or 'ddn-next-1', paper=paper if isinstance(paper, str) else '#ffffff')
+        return {'bounds': bounds, 'items': framed, 'diagnostics': diagnostics, 'view': view.id, 'title': view.props.get('title', ''), **({'paper': paper} if isinstance(paper, str) else {})}
+    if str(view.props.get('profile') or view.role) in fishbone.PROFILES:
+        spec = next((_card_spec(r, appearance.get(r.id, {}), view.props, reference_root) for r in chosen if r.role == 'quality.effect'), None)
+        table = relations_module.relation_role('quality.cause', reference_root)
+        def bone_colour(edge: parse.Record) -> str:
+            value = _path(edge.props, 'stroke', 'color')
+            return value if isinstance(value, str) else str((table or {}).get('colour') or '#334155')
+        bones = fishbone.build(chosen, relation_records, appearance, {'fill': spec.fill, 'stroke': spec.border or spec.symbol} if spec else {}, bone_colour, diagnostics,
+                               captions=_path(view.props, 'label', 'visible') is True, page=str(_path(view.props, 'background', 'color') or '#fff'))
+        if bones is not None:
+            diagnostics.append({'code': 'view-frame-inferred'})
+            paper = _path(view.props, 'background', 'color')
+            framed, bounds = frame.finish(bones, title=str(view.props.get('title') or ''), profile=str(view.props.get('profile') or view.role or 'ddn@1'),
+                                          version=document['version'] or 'ddn-next-1', paper=paper if isinstance(paper, str) else '#ffffff')
+            return {'bounds': bounds, 'items': framed, 'diagnostics': diagnostics, 'view': view.id, 'title': view.props.get('title', ''), **({'paper': paper} if isinstance(paper, str) else {})}
+    if str(view.props.get('profile') or view.role) in railroad.PROFILES:
+        rules = [r for r in chosen if r.role == 'rr.rule']
+        notes = [r for r in chosen if r.role != 'rr.rule']
+        heights = {r.id: float(_num(_path(appearance.get(r.id, {}), 'size', 'height')) or 0) for r in notes}
+        items = railroad.build(rules, notes, heights)
+        diagnostics.append({'code': 'view-frame-inferred'})
+        paper = _path(view.props, 'background', 'color')
+        framed, bounds = frame.finish(items, title=str(view.props.get('title') or ''), profile=str(view.props.get('profile') or view.role or 'ddn@1'),
+                                      version=document['version'] or 'ddn-next-1', paper=paper if isinstance(paper, str) else '#ffffff')
+        return {'bounds': bounds, 'items': framed, 'diagnostics': diagnostics, 'view': view.id, 'title': view.props.get('title', ''), **({'paper': paper} if isinstance(paper, str) else {})}
+    if str(view.props.get('profile') or view.role) in sequence.PROFILES + timing.PROFILES:
+        return _sequence_scene(document, view, chosen, relation_records, appearance, diagnostics, reference_root, selected)
     nodes: list[edges.Node] = []
-    cursor_x = cursor_y = row_height = 0.0
-    fallback = False
+    specs = {record.id: _card_spec(record, appearance.get(record.id, {}), view.props, reference_root) for record in chosen}
+    placed: dict[str, tuple[float, float]] = {}
+    free: list[Any] = []
     for record in chosen:
-        spec = _card_spec(record, appearance.get(record.id, {}), view.props, reference_root)
+        position = _path(appearance.get(record.id, {}), 'position')
+        if isinstance(position, Mapping) and _num(position.get('x')) is not None and _num(position.get('y')) is not None:
+            placed[record.id] = (float(position['x']), float(position['y']))
+        else:
+            free.append(record)
+    if free:
+        settings = _layout_settings(view.props, str(view.props.get('profile') or view.role))
+        sizes = {r.id: layout(specs[r.id]) for r in chosen}
+        lnodes = [LayoutNode(r.id, (placed[r.id][0], placed[r.id][1], sizes[r.id]['width'], sizes[r.id]['height']) if r.id in placed
+                             else (0.0, 0.0, sizes[r.id]['width'], sizes[r.id]['height']), pinned=r.id in placed,
+                             group=_group_of(r, appearance.get(r.id, {}), settings.group_by)) for r in chosen]
+        links = [LayoutLink(rel.endpoints[0], rel.endpoints[1], _side(rel)) for rel in relation_records if len(rel.endpoints) >= 2]
+        result = graph_layout(lnodes, links, settings)
+        for r in free:
+            placed[r.id] = (result[r.id][0], result[r.id][1])
+        diagnostics.append({'code': 'layout-computed', 'algorithm': settings.algorithm})
+    for record in chosen:
+        spec = specs[record.id]
         row = roles.element_role(record.role, reference_root)
         if row is not None and row['shape'] not in DRAWN_SHAPES:
             diagnostics.append({'code': 'shape-drawn-as-card', 'target': record.id, 'role': record.role, 'shape': row['shape']})
-        position = _path(appearance.get(record.id, {}), 'position')
-        if isinstance(position, Mapping) and _num(position.get('x')) is not None and _num(position.get('y')) is not None:
-            x, y = MARGIN + float(position['x']), MARGIN + float(position['y'])
-        else:
-            fallback = True
-            size = layout(spec)
-            if cursor_x and cursor_x + size['width'] > ROW_LIMIT:
-                cursor_x, cursor_y, row_height = 0.0, cursor_y + row_height + GAP, 0.0
-            x, y = MARGIN + cursor_x, MARGIN + cursor_y
-            cursor_x += size['width'] + GAP
-            row_height = max(row_height, size['height'])
+        x, y = placed[record.id]
         sym = _symbol(record, appearance.get(record.id, {}), spec, x, y, diagnostics, reference_root)
         item = sym if sym is not None else card_item(spec, x, y)
         items.append(item)
@@ -212,8 +344,6 @@ def build_scene(text: str, view_id: str | None = None, *, reference_root: Path |
         b = item['bounds']
         nodes.append(edges.Node(record.id, record.role, (b['x'] - MARGIN, b['y'] - MARGIN, b['width'], b['height']),
                                 plain=shape_name in (None, 'rectangle', 'rounded'), ellipse=shape_name in ('ellipse', 'circle')))
-    if fallback:
-        diagnostics.append({'code': 'layout-fallback-rows'})
     if relation_records:
         rels = [edges.Relation(r.id, r.role, r.endpoints[0], r.endpoints[1], r.props, appearance.get(r.id, {})) for r in relation_records if len(r.endpoints) >= 2]
         page = _path(view.props, 'background', 'color')
@@ -225,16 +355,19 @@ def build_scene(text: str, view_id: str | None = None, *, reference_root: Path |
             item['bounds'] = {**b, 'x': b['x'] + MARGIN, 'y': b['y'] + MARGIN}
             item['transform'] = [1, 0, 0, 1, MARGIN, MARGIN]
         items[0:0] = drawn
-    if items:
-        left = min(i['bounds']['x'] for i in items) - MARGIN
-        top = min(i['bounds']['y'] for i in items) - MARGIN
-        right = max(i['bounds']['x'] + i['bounds']['width'] for i in items) + MARGIN
-        bottom = max(i['bounds']['y'] + i['bounds']['height'] for i in items) + MARGIN
-        bounds = {'x': min(0.0, left), 'y': min(0.0, top), 'width': right - min(0.0, left), 'height': bottom - min(0.0, top)}
-    else:
-        bounds = {'x': 0, 'y': 0, 'width': 2 * MARGIN, 'height': 2 * MARGIN}
+    frames: list[dict[str, Any]] = []
+    boxes = {n.id: n.box for n in nodes}
+    for group in (_path(view.props, 'regions', 'items') or []):
+        if not isinstance(group, Mapping):
+            continue
+        box = groups.frame_bounds(group, boxes)
+        if box is not None:
+            frames.append(groups.group_item(group, box, _path(view.props, 'region', 'title', 'side'), _path(view.props, 'region', 'title', 'align'), group.get('role')))
+    items[0:0] = frames
     paper = _path(view.props, 'background', 'color')
-    scene: dict[str, Any] = {'bounds': bounds, 'items': items, 'diagnostics': diagnostics, 'view': view.id, 'title': view.props.get('title', '')}
+    framed, bounds = frame.finish(items, title=str(view.props.get('title') or ''), profile=str(view.props.get('profile') or view.role or 'ddn@1'),
+                                  version=document['version'] or 'ddn-next-1', paper=paper if isinstance(paper, str) else '#ffffff')
+    scene: dict[str, Any] = {'bounds': bounds, 'items': framed, 'diagnostics': diagnostics, 'view': view.id, 'title': view.props.get('title', '')}
     if isinstance(paper, str):
         scene['paper'] = paper
     return scene

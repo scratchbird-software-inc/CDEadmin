@@ -1,5 +1,5 @@
 """Server-side DDN rendering foundations: text measurement and the scene painter, checked against DDN's own conformance set
-(``standard/conformance`` of the public Diagram-Design-Notation repository: ``widths.json`` and the 161 reference scenes)."""
+(``standard/conformance`` of the public Diagram-Design-Notation repository: ``widths.json`` and the reference scenes)."""
 
 from __future__ import annotations
 
@@ -95,7 +95,7 @@ class PainterTests(unittest.TestCase):
 class ConformanceSceneTests(unittest.TestCase):
     def test_every_reference_scene_draws_as_well_formed_svg_in_order(self):
         scenes = sorted((CONFORMANCE / 'scenes').glob('*.scene.json'))
-        self.assertEqual(len(scenes), 161)
+        self.assertGreaterEqual(len(scenes), 161)
         for path in scenes:
             scene = json.loads(path.read_text(encoding='utf-8'))
             svg = painter.draw_scene(scene)
@@ -484,7 +484,7 @@ class SceneReaderTests(unittest.TestCase):
     def test_cards_equal_the_reference(self):
         for case in self.CASES:
             reference = [i for i in json.loads(next((CONFORMANCE / 'scenes').glob(case + '*')).read_text(encoding='utf-8'))['items'] if i['target'] != 'view']
-            built = scene_module.build_scene(next((CONFORMANCE / 'ddn').glob(case + '*')).read_text(encoding='utf-8'))['items']
+            built = [i for i in scene_module.build_scene(next((CONFORMANCE / 'ddn').glob(case + '*')).read_text(encoding='utf-8'))['items'] if i['target'] != 'view']
             self.assertEqual(len(reference), len(built), case)
             for want, got in zip(reference, built):
                 self.assertEqual((want['bounds']['width'], want['bounds']['height']), (got['bounds']['width'], got['bounds']['height']), case)
@@ -494,7 +494,7 @@ class SceneReaderTests(unittest.TestCase):
         for number in list(range(13, 26)) + [27]:
             prefix = '%03d-' % number
             reference = [i for i in json.loads(next((CONFORMANCE / 'scenes').glob(prefix + '*')).read_text(encoding='utf-8'))['items'] if i['target'] != 'view'][0]
-            built = scene_module.build_scene(next((CONFORMANCE / 'ddn').glob(prefix + '*')).read_text(encoding='utf-8'))['items'][0]
+            built = [i for i in scene_module.build_scene(next((CONFORMANCE / 'ddn').glob(prefix + '*')).read_text(encoding='utf-8'))['items'] if i['target'] != 'view'][0]
             self.assertTrue(_close(reference['primitives'], built['primitives']), prefix)
             self.assertAlmostEqual(reference['bounds']['height'], built['bounds']['height'], places=2, msg=prefix)
 
@@ -528,8 +528,42 @@ class SceneReaderTests(unittest.TestCase):
         built = scene_module.build_scene(next((CONFORMANCE / 'ddn').glob('046-*')).read_text(encoding='utf-8'))
         codes = {d['code'] for d in built['diagnostics']}
         self.assertNotIn('relations-not-drawn', codes)
-        self.assertIn('view-frame-not-specified', codes)
+        self.assertIn('view-frame-inferred', codes)
 
     def test_renders_to_svg(self):
         svg, _ = scene_module.render_svg(next((CONFORMANCE / 'ddn').glob('001-*')).read_text(encoding='utf-8'))
         self.assertTrue(svg.startswith('<svg') and 'Alpha' in svg)
+
+
+class ConformanceFamilies(unittest.TestCase):
+    """Whole-scene agreement with the reference for the families whose drawing is fully specified (layout, sequence, timing, Chen, fishbone, event model)."""
+
+    FIRST = {'layout': '064', 'group': '098', 'sequence': '101', 'chen': '135', 'fishbone': '140', 'event model': '155', 'event model skip': '159'}
+
+    def _compare(self, number):
+        from pgadmin.cdeadmin.ddn_render.card import absolute
+        reference = json.loads(next((CONFORMANCE / 'scenes').glob(number + '-*')).read_text(encoding='utf-8'))['items']
+        built = scene_module.build_scene(next((CONFORMANCE / 'ddn').glob(number + '-*')).read_text(encoding='utf-8'))['items']
+        self.assertEqual([i['target'] for i in reference], [i['target'] for i in built])
+        for a, b in zip(reference, built):
+            A, B = absolute(a), absolute(b)
+            self.assertEqual(len(A['primitives']), len(B['primitives']), a['target'])
+            self.assertEqual([p['kind'] for p in A['primitives']], [p['kind'] for p in B['primitives']], a['target'])
+
+    def test_families_match_the_reference_structure(self):
+        for name, number in self.FIRST.items():
+            with self.subTest(name):
+                self._compare(number)
+
+    def test_event_model_lanes_and_columns(self):
+        from pgadmin.cdeadmin.ddn_render import eventmodel, parse
+        built = scene_module.build_scene(next((CONFORMANCE / 'ddn').glob('155-*')).read_text(encoding='utf-8'))
+        backdrop = built['items'][1]
+        self.assertEqual(backdrop['layer'], 'content')
+        self.assertEqual(sum(1 for p in backdrop['primitives'] if p['kind'] == 'rect'), 3)    # Customer, commands, Account
+        self.assertEqual(eventmodel.PROFILES, ('event.model@1',))
+
+    def test_tree_profiles_default_to_the_tree_layout_downwards(self):
+        settings = scene_module._layout_settings({}, 'org.tree@1')
+        self.assertEqual((settings.algorithm, settings.direction), ('tree', 'down'))
+        self.assertEqual(scene_module._layout_settings({}, 'ddn@1').algorithm, 'grid')

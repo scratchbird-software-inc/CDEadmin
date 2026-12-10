@@ -33,7 +33,7 @@ STEREOTYPES = {'uml.include': 'include', 'uml.extend': 'extend', 'uml.import': '
                'sysml.refine': 'refine', 'sysml.trace': 'trace', 'sysml.copy': 'copy', 'sysml.master': 'master', 'sysml.allocate': 'allocate',
                'req.satisfies': 'satisfies', 'req.verifies': 'verifies'}
 FRAME_ROLES = ('uml.subject', 'network.rack')
-UNPLANNED_PROFILES = ('mindmap.basic@1',)
+UNPLANNED_PROFILES = ('mindmap.basic@1', 'event.model@1', 'org.tree@1', 'wbs.tree@1', 'family.tree@1', 'fault.tree@1', 'event.tree@1')
 
 
 @dataclass
@@ -54,6 +54,7 @@ class Relation:
     target: str
     props: Mapping[str, Any] = field(default_factory=dict)            # the relation's own properties
     appearance: Mapping[str, Any] = field(default_factory=dict)       # the view's appearance of the relation
+    ends: tuple[Point, Point] | None = None                           # end points given by the view's own layout (the event model), used as they are
 
 
 def _get(source: Mapping[str, Any], *path: str) -> Any:
@@ -217,6 +218,8 @@ def _edge_item(rel: Relation, nodes: Sequence[Node], index: Mapping[str, int], b
     targets = {'side': _get(rel.appearance, 'route', 'target_side'), 'fraction': _get(rel.appearance, 'route', 'target_fraction')}
     a, side_a = attachment.end_point(source.box, target.box, ellipse=source.ellipse, shaped=not source.plain, **sources)
     b, side_b = attachment.end_point(target.box, source.box, ellipse=target.ellipse, shaped=not target.plain, **targets)
+    if rel.ends is not None:
+        a, b = rel.ends
     same = rel.source == rel.target or a == b
     if rel.source == rel.target:
         if not sources['side']:
