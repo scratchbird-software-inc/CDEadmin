@@ -490,6 +490,19 @@ class SceneReaderTests(unittest.TestCase):
                 self.assertEqual((want['bounds']['width'], want['bounds']['height']), (got['bounds']['width'], got['bounds']['height']), case)
                 self.assertTrue(_close(want['primitives'], got['primitives']), case)
 
+    def test_named_shapes_and_boxes_equal_the_reference(self):
+        for number in list(range(13, 26)) + [27]:
+            prefix = '%03d-' % number
+            reference = [i for i in json.loads(next((CONFORMANCE / 'scenes').glob(prefix + '*')).read_text(encoding='utf-8'))['items'] if i['target'] != 'view'][0]
+            built = scene_module.build_scene(next((CONFORMANCE / 'ddn').glob(prefix + '*')).read_text(encoding='utf-8'))['items'][0]
+            self.assertTrue(_close(reference['primitives'], built['primitives']), prefix)
+            self.assertAlmostEqual(reference['bounds']['height'], built['bounds']['height'], places=2, msg=prefix)
+
+    def test_a_label_that_does_not_fit_goes_below_the_box(self):
+        from pgadmin.cdeadmin.ddn_render import symbol
+        item = symbol.box_item('x', 'rectangle', 'Extraordinarily_long_unbreakable_word', 0, 0, 40, 30)
+        self.assertGreater(item['bounds']['height'], 30)
+
     def test_what_is_left_out_is_reported(self):
         built = scene_module.build_scene(next((CONFORMANCE / 'ddn').glob('046-*')).read_text(encoding='utf-8'))
         codes = {d['code'] for d in built['diagnostics']}

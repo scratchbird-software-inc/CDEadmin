@@ -23,7 +23,7 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any, Mapping
 
-from . import painter, parse, roles
+from . import painter, parse, roles, shapes, symbol
 from .card import CardSpec, card_item, layout
 from .table import Column, TableSpec
 
@@ -120,6 +120,47 @@ def _card_spec(record: parse.Record, appearance: Mapping[str, Any], view_props: 
     return spec
 
 
+def _symbol(record: parse.Record, appearance: Mapping[str, Any], spec: CardSpec, x: float, y: float, diagnostics: list[dict[str, Any]],
+            reference_root: Path | None) -> dict[str, Any] | None:
+    """A plain labelled shape (``symbol.mode box``, ``symbol.shape`` or ``symbol.like``), or ``None`` when the element is drawn as a card."""
+    def pick(*keys: str) -> Any:
+        for source in (appearance, record.props):
+            value = _path(source, 'symbol', *keys)
+            if value is not None:
+                return value
+        return None
+
+    mode, shape, like = pick('mode'), pick('shape'), pick('like')
+    if mode == 'card' or mode in ('image', 'text'):
+        return None
+    if not (mode == 'box' or symbol.is_shape(shape) or isinstance(like, str)):
+        return None
+    sized = {k: _num(_path(source, 'size', k)) for k in ('width', 'height') for source in (record.props, appearance) if _num(_path(source, 'size', k)) is not None}
+    width, height = sized.get('width', 120.0), sized.get('height', 60.0)
+    fill = pick('fill') if isinstance(pick('fill'), str) else spec.fill
+    stroke = pick('color') if isinstance(pick('color'), str) else (spec.border or spec.symbol)
+    stroke_width = _num(pick('width'), 1.5) or 1.5
+    title = spec.title
+    label = pick('label') if isinstance(pick('label'), str) else 'auto'
+    gap = _num(pick('label_gap'), 6.0)
+    if isinstance(like, str):
+        if isinstance(shape, str) and symbol.is_shape(shape):
+            diagnostics.append({'code': 'symbol-like-and-shape', 'target': record.id})
+        try:
+            prims = shapes.draw(like, width, height, fill=fill, stroke=stroke, root=reference_root)
+        except shapes.ShapeUnsupported:
+            diagnostics.append({'code': 'symbol-like-unknown', 'target': record.id, 'like': like})
+            return symbol.box_item(record.id, 'rectangle', title, x, y, width, height, fill=fill, stroke=stroke, stroke_width=stroke_width, label=label, gap=gap or 6.0)
+        diagnostics.append({'code': 'symbol-like-label-unspecified', 'target': record.id, 'like': like})
+        for prim in prims:
+            for run in prim.get('runs', []):
+                if run['text'] == '' and title:
+                    run['text'] = title
+        return {'target': record.id, 'layer': 'content', 'bounds': {'x': x, 'y': y, 'width': width, 'height': height}, 'transform': [1, 0, 0, 1, x, y], 'primitives': prims}
+    return symbol.box_item(record.id, shape if symbol.is_shape(shape) else 'rectangle', title, x, y, width, height, fill=fill, stroke=stroke, stroke_width=stroke_width,
+                           size=spec.size or 16.0, min_font=_num(_path(appearance, 'text', 'min_font'), 8.0) or 8.0, font=spec.font, label=label, gap=gap if gap is not None else 6.0)
+
+
 def build_scene(text: str, view_id: str | None = None, *, reference_root: Path | None = None) -> dict[str, Any]:
     """The scene of a view of cards. ``diagnostics`` lists what was left out or approximated."""
     document = parse.read_document(text)
@@ -155,6 +196,10 @@ def build_scene(text: str, view_id: str | None = None, *, reference_root: Path |
             x, y = MARGIN + cursor_x, MARGIN + cursor_y
             cursor_x += size['width'] + GAP
             row_height = max(row_height, size['height'])
+        sym = _symbol(record, appearance.get(record.id, {}), spec, x, y, diagnostics, reference_root)
+        if sym is not None:
+            items.append(sym)
+            continue
         items.append(card_item(spec, x, y))
     if fallback:
         diagnostics.append({'code': 'layout-fallback-rows'})
