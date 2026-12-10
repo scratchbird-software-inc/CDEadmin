@@ -28,7 +28,7 @@ import math
 from typing import Any, Mapping, Sequence
 
 from .layout import LayoutLink, LayoutNode, Settings, graph_layout
-from . import attachment, chart, data_surfaces, record_table, mindmap, profileshape, rack, card as card_module, chen, edges, eventmodel, fishbone, frame, glyph, groups, painter, parse, railroad, roles, sequence, shapes, symbol, timing
+from . import attachment, chart, chart_geo, data_surfaces, record_table, mindmap, profileshape, rack, card as card_module, chen, edges, eventmodel, fishbone, frame, glyph, groups, painter, parse, railroad, roles, sequence, shapes, symbol, timing
 from . import relations as relations_module
 from .card import CardSpec, card_item, layout
 from .table import Column, TableSpec
@@ -385,7 +385,8 @@ def _child_projector(text: str, view: parse.Record, reference_root: Path | None,
     return project
 
 
-def build_scene(text: str, view_id: str | None = None, *, reference_root: Path | None = None, _inclusion_path: Sequence[str] = (), _panel_depth: int = 0) -> dict[str, Any]:
+def build_scene(text: str, view_id: str | None = None, *, reference_root: Path | None = None, _inclusion_path: Sequence[str] = (), _panel_depth: int = 0,
+                geography: Mapping[str, Any] | None = None) -> dict[str, Any]:
     """The scene of a view of cards. ``diagnostics`` lists what was left out or approximated. The underscore parameters belong to a composed panel's child view
     (:func:`_child_projector`): the views that include it and how deep it lies."""
     document = parse.read_document(text)
@@ -416,6 +417,15 @@ def build_scene(text: str, view_id: str | None = None, *, reference_root: Path |
         paper = _path(view.props, 'background', 'color')
         framed, bounds = frame.finish(chart_items, title=str(view.props.get('title') or ''), profile=str(view.props.get('profile') or view.role),
                                       version=document['version'] or 'ddn-next-1', paper=paper if isinstance(paper, str) else '#ffffff', fixed=chart_size)
+        scene = {'bounds': bounds, 'items': framed, 'diagnostics': diagnostics, 'view': view.id, 'title': view.props.get('title', '')}
+        if isinstance(paper, str):
+            scene['paper'] = paper
+        return scene
+    if chart_geo.is_geo(str(view.props.get('profile') or view.role)):
+        geo_items, geo_size = chart_geo.build({**view.props, 'profile': str(view.props.get('profile') or view.role)}, {**data_records, **elements}, diagnostics, geography)
+        paper = _path(view.props, 'background', 'color')
+        framed, bounds = frame.finish(geo_items, title=str(view.props.get('title') or ''), profile=str(view.props.get('profile') or view.role),
+                                      version=document['version'] or 'ddn-next-1', paper=paper if isinstance(paper, str) else '#ffffff', fixed=geo_size)
         scene = {'bounds': bounds, 'items': framed, 'diagnostics': diagnostics, 'view': view.id, 'title': view.props.get('title', '')}
         if isinstance(paper, str):
             scene['paper'] = paper

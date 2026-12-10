@@ -11,7 +11,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / 'web'))
 
-from pgadmin.cdeadmin.ddn_render import data_surfaces, scene as scene_module  # noqa: E402
+from pgadmin.cdeadmin.ddn_render import data_surfaces, decision_analysis, scene as scene_module  # noqa: E402
 
 
 def element(name, title, role='thing', extra=''):
@@ -308,7 +308,9 @@ class DecisionTests(unittest.TestCase):
                   view('decision.rules@1', refs('records', ['adult', 'senior']) + refs('inputs', ['age']) + refs('outputs', ['discount'])))
         self.assertEqual(errors(s), [])
         t = texts(s)
-        self.assertIn('Hit policy: unique · Coverage not checked', t)
+        self.assertIn('Hit policy: unique · Coverage unavailable: invalid contract', t)     # no input declares allowed_values: the contract cannot be analysed
+        self.assertIn('?', t)
+        self.assertNotIn('decision-analysis-unavailable', [d['code'] for d in s['diagnostics']])
         self.assertEqual(t[t.index('Rule'):t.index('Rule') + 3], ['Rule', 'If age', 'Then discount'])
         for cell in ('≥ 18', '≥ 65', '0', '10'):
             self.assertIn(cell, t)
@@ -321,6 +323,109 @@ class DecisionTests(unittest.TestCase):
 
     def test_needs_inputs(self):
         self.assertEqual(errors(build(view('decision.rules@1', ''))), ['Decision table needs 1..8 resolved inputs and 1..20 outputs.'])
+
+
+AGE_DOMAIN = '        content\n            allowed_values\n                type "number"\n                min 0\n                max 120\n'
+
+
+class DecisionCoverageTests(unittest.TestCase):
+    """The footer and badge come from the partition analysis of ``decision_analysis`` (the reference's ``analyzeProfile``); the expectations were
+    checked against the reference code run unchanged under Node (see ``OracleRegressionTests``)."""
+
+    @staticmethod
+    def rule(name, op, value, out):
+        return element(name, name, 'rule.row', '        metadata\n            x_rule\n                inputs\n                    age\n                        op "%s"\n'
+                       '                        value %s\n                outputs\n                    discount %d\n' % (op, value, out))
+
+    def table(self, rules, policy='unique', extra='', age=None):
+        names = [r[0] for r in rules]
+        options = refs('records', names) + refs('inputs', ['age']) + refs('outputs', ['discount']) + '                hit_policy "%s"\n' % policy + extra
+        return build(age if age is not None else element('age', 'age', 'thing', AGE_DOMAIN), element('discount', 'discount'),
+                     *[self.rule(*r) for r in rules], view('decision.rules@1', options))
+
+    def check(self, scene, coverage, badge, *evidence):
+        t = texts(scene)
+        self.assertEqual(errors(scene), [])
+        self.assertIn(coverage, t)
+        self.assertIn(badge, t)
+        self.assertEqual([x for x in t if x in ('C+', 'C\u2212', '?')], [badge])
+        text = ' '.join(t)
+        for part in evidence:
+            self.assertIn(part, text)
+
+    def test_complete_and_disjoint(self):
+        self.check(self.table([('a', 'lt', 18, 0), ('b', 'gte', 18, 5)]), 'Hit policy: unique \u00b7 Coverage complete', 'C+',
+                   'tested 5 boundary/interior combinations. No uncovered atom in the declared input domains. No overlapping rules.')
+
+    def test_gap_is_reported(self):
+        self.check(self.table([('a', 'lt', 18, 0), ('b', 'gte', 65, 1)]), 'Hit policy: unique \u00b7 Coverage incomplete: 2 uncovered partitions', 'C\u2212',
+                   'tested 7 boundary/interior combinations. No overlapping rules.')
+
+    def test_overlap_is_reported(self):
+        self.check(self.table([('a', 'lt', 30, 0), ('b', 'gte', 18, 1)]), 'Hit policy: unique \u00b7 Coverage complete', 'C+', '2 overlapping rule combinations.')
+
+    def test_first_hit_reports_shadowed_rules(self):
+        self.check(self.table([('a', 'lt', 30, 0), ('b', 'gte', 18, 1)], 'first'), 'Hit policy: first \u00b7 Coverage complete', 'C+', 'Shadowed first-hit rules: 0.')
+        self.check(self.table([('a', 'lt', 30, 0), ('b', 'lt', 18, 1)], 'first'), 'Hit policy: first \u00b7 Coverage incomplete: 3 uncovered partitions', 'C\u2212',
+                   'Shadowed first-hit rules: 1.')
+
+    def test_budget_exceeded(self):
+        self.check(self.table([('a', 'lt', 30, 0), ('b', 'gte', 18, 1)], 'unique', '                analysis_budget 2\n'),
+                   'Hit policy: unique \u00b7 Coverage not proven: analysis budget exceeded', '?')
+        t = texts(self.table([('a', 'lt', 30, 0), ('b', 'gte', 18, 1)], 'first', '                analysis_budget 2\n'))
+        self.assertIn('Shadowed first-hit rules: unknown (analysis incomplete).', ' '.join(t))
+
+    def test_coverage_none_is_not_checked(self):
+        self.check(self.table([('a', 'lt', 18, 0)], 'collect', '                coverage "none"\n'), 'Hit policy: collect \u00b7 Coverage not checked', '?',
+                   'Hit policy: collect; rules retain their declared order.')
+
+    def test_invalid_contract(self):
+        self.check(self.table([('a', 'lt', 18, 0)], age=element('age', 'age')), 'Hit policy: unique \u00b7 Coverage unavailable: invalid contract', '?')
+        self.check(self.table([('a', 'lt', 'x', 0)]), 'Hit policy: unique \u00b7 Coverage unavailable: invalid contract', '?')
+
+    def test_list_predicate_is_written_as_it_is(self):
+        self.assertEqual(data_surfaces.predicate_text([1, 2], True), '[1,2]')
+
+
+class DecisionAnalysisTests(unittest.TestCase):
+    """``decision_analysis.analyze_decision`` on its own (the cases the reference's ``analysis.ts`` documents)."""
+
+    NUM = {'name': 'x', 'type': 'number', 'min': 0, 'max': 10}
+
+    def analyze(self, domains, rules, policy='unique', coverage='report', budget=4096):
+        rules = [{'id': 'r%d' % i, 'inputs': r, 'outputs': {'o': i}} for i, r in enumerate(rules)]
+        return decision_analysis.analyze_decision(domains, rules, policy, coverage, budget)
+
+    def test_boundary_and_interior_points(self):
+        result = self.analyze([self.NUM], [{'x': {'op': 'lt', 'value': 5}}, {'x': {'op': 'gte', 'value': 5}}])
+        self.assertEqual((result['outcome'], result['tested'], result['overlaps'], result['uncovered']), ('valid', 5, [], []))   # 0, 2.5, 5, 7.5, 10
+
+    def test_open_and_closed_intervals(self):
+        gap = self.analyze([self.NUM], [{'x': {'op': 'interval', 'min': 0, 'max': 5, 'include_max': False}}, {'x': {'op': 'interval', 'min': 5, 'include_min': False}}])
+        self.assertEqual(gap['uncovered'], [{'x': 5}])
+        closed = self.analyze([self.NUM], [{'x': {'op': 'interval', 'min': 0, 'max': 5}}, {'x': {'op': 'interval', 'min': 5}}])
+        self.assertEqual((closed['overlaps'], closed['outcome']), ([['r0', 'r1']], 'invalid'))
+
+    def test_null_and_missing_cells(self):
+        domain = {**self.NUM, 'nullable': True, 'optional': True}
+        result = self.analyze([domain], [{'x': {'op': 'null'}}, {'x': {'op': 'missing'}}, {'x': {'op': 'gte', 'value': 0}}], coverage='error')
+        self.assertEqual((result['outcome'], result['uncovered']), ('valid', []))
+        self.assertEqual(self.analyze([domain], [{'x': {'op': 'gte', 'value': 0}}], coverage='error')['uncovered'], [{'x': None}, {}])
+
+    def test_enum_and_boolean(self):
+        domains = [{'name': 'c', 'type': 'enum', 'values': ['a', 'b']}, {'name': 'f', 'type': 'boolean'}]
+        result = self.analyze(domains, [{'c': 'a'}, {'c': {'op': 'in', 'values': ['a', 'b']}, 'f': True}], 'first')
+        self.assertEqual((result['tested'], len(result['overlaps']), result['firstHit']), (4, 1, {'outcome': 'complete', 'shadowed': []}))
+
+    def test_contract_errors(self):
+        self.assertIn('Enum domains require 1..30 unique nonnull scalar values', self.analyze([{'name': 'c', 'type': 'enum', 'values': []}], [])['errors'])
+        self.assertIn('Analysis budget must be an integer from 1 through 50000', self.analyze([self.NUM], [], budget=0)['errors'])
+        self.assertIn('Predicate names undeclared input y', self.analyze([self.NUM], [{'y': 1}])['errors'])
+        self.assertIn('Unknown predicate on x', self.analyze([self.NUM], [{'x': {'op': 'near'}}])['errors'])
+
+    def test_stable_equality_ignores_key_order_and_number_spelling(self):
+        self.assertTrue(decision_analysis.equal({'a': 1, 'b': [2.0]}, {'b': [2], 'a': 1.0}))
+        self.assertFalse(decision_analysis.equal(True, 1))
 
 
 class OracleRegressionTests(unittest.TestCase):

@@ -15,8 +15,7 @@ them, so every measure here is read from the reference drawing code and is repor
 
 Where this module differs from the reference (each is also a diagnostic where a view is affected):
 
-* ``decision.rules@1`` draws the rule table, the hit policy and the footer, but the coverage analysis (the reference's ``analyzeProfile`` partition search)
-  is not ported: the badge reads ``?`` and the coverage line reads "Coverage not checked", with the diagnostic ``decision-analysis-unavailable``.
+* ``decision.rules@1`` draws the coverage badge and footer from the bounded partition analysis of :mod:`decision_analysis` (the reference's ``analyzeProfile``).
 * A composed panel that holds a child view needs a callback that projects that view (``project_child``); without it the panel reports the same error the
   reference reports when its adapter is missing.
 * The text colour and font of the view's effective style are not applied (the data scene always draws ``sans`` in the standard ink).
@@ -33,6 +32,7 @@ from typing import Any, Callable, Mapping, Sequence
 
 from . import parse
 from .chart import numeric_date
+from .decision_analysis import analyze_view
 from .datascene import (COLORS, DataScene, Datum, box, ellipse, finite, items_of, iso_day, js_number, label, number_label, path, points_path, scale, value_at, _n)
 
 DAY = 86400000
@@ -1143,8 +1143,10 @@ def scalar_text(value: Any) -> str:
 def predicate_text(value: Any, present: bool) -> str:
     if not present:
         return 'any'
-    if not isinstance(value, Mapping):
+    if value is None or not isinstance(value, (Mapping, list)):
         return '= ' + scalar_text(value)
+    if isinstance(value, list):                                      # an array is an object without an op: it is written as it is
+        return scalar_text(value)
     op = text_of(value.get('op'))
     signs = {'eq': '=', 'ne': '≠', 'lt': '<', 'lte': '≤', 'gt': '>', 'gte': '≥'}
     if op in signs:
@@ -1204,12 +1206,24 @@ def draw_decision(scene: SurfaceScene) -> None:
     head_height = max(44 * s, *[(len(t) * 19 + 24) * s for t in heads])
     rows = [[scene.lines(v, widths[i] - 24 * s, 13) for i, v in enumerate(r[1])] for r in rules]
     row_heights = [max(42 * s, (max(len(c) for c in row) * 19 + 24) * s) for row in rows]
-    scene.diagnostics.append({'code': 'decision-analysis-unavailable', 'severity': 'warning', 'target': 'view',
-                              'message': 'The partition coverage analysis of the reference is not implemented; coverage is reported as not checked.'})
-    coverage = 'Coverage not checked'
-    shadowed = 'Shadowed first-hit rules: unknown (analysis incomplete).' if policy == 'first' else ''
-    explanation = ' '.join(p for p in (shadowed, 'First-match precedence follows the displayed rule order.' if policy == 'first' else
-                                       'Unique policy permits at most one matching rule.' if policy == 'unique' else 'Hit policy: %s; rules retain their declared order.' % policy) if p)
+    analysis = analyze_view(scene)
+    tested, uncovered, overlaps, errors = analysis['tested'], analysis['uncovered'], analysis['overlaps'], analysis['errors']
+    budget_exceeded = analysis['outcome'] == 'budget_exceeded'
+    complete = tested > 0 and not uncovered and not errors and not budget_exceeded
+    plural = lambda n: '' if n == 1 else 's'                          # noqa: E731
+    coverage = ('Coverage complete' if complete else 'Coverage not proven: analysis budget exceeded' if budget_exceeded
+                else 'Coverage unavailable: invalid contract' if errors
+                else 'Coverage incomplete: %d uncovered partition%s' % (len(uncovered), plural(len(uncovered))) if tested else 'Coverage not checked')
+    first_hit = analysis['firstHit']
+    shadowed = ('Shadowed first-hit rules: %d.' % len(first_hit['shadowed']) if first_hit['outcome'] == 'complete' and isinstance(first_hit['shadowed'], list)
+                else 'Shadowed first-hit rules: unknown (analysis incomplete).') if policy == 'first' else ''
+    explanation = ' '.join(p for p in (
+        shadowed, 'Partition analysis tested %d boundary/interior combinations.' % tested if tested else '',
+        'No uncovered atom in the declared input domains.' if complete else '',
+        '%d overlapping rule combination%s.' % (len(overlaps), plural(len(overlaps))) if overlaps
+        else ('No overlaps found among tested partitions.' if budget_exceeded else 'No overlapping rules.') if tested else '',
+        'First-match precedence follows the displayed rule order.' if policy == 'first' else 'Unique policy permits at most one matching rule.' if policy == 'unique'
+        else 'Hit policy: %s; rules retain their declared order.' % policy) if p)
     footer_lines = scene.lines(explanation, width - 24 * s, 11)
     top_lines = scene.lines('Hit policy: %s · %s' % (policy, coverage), width - 80 * s, 13)
     top_height = (len(top_lines) * 20 + 16) * s
@@ -1217,7 +1231,8 @@ def draw_decision(scene: SurfaceScene) -> None:
     bx, by = scene.bounds['x'], scene.bounds['y']
     scene.add('Decision hit policy: %s. %s' % (policy, coverage), _b(bx, by, width, top_height), block(top_lines, bx + 12 * s, by + 22 * s, 13, 20 * s, **{'font-weight': 600}))
     badge = _b(bx + width - 44 * s, by + 5 * s, 36 * s, 26 * s)
-    scene.add(coverage, badge, [box(badge, '#fff4df', 'none'), label('?', badge['x'] + badge['width'] / 2, badge['y'] + 18 * s, 12, **{'text-anchor': 'middle', 'font-weight': 700})],
+    scene.add(coverage, badge, [box(badge, '#e5f2ec' if complete else '#fff4df', 'none'),
+                                    label('C+' if complete else 'C\u2212' if tested and not budget_exceeded else '?', badge['x'] + badge['width'] / 2, badge['y'] + 18 * s, 12, **{'text-anchor': 'middle', 'font-weight': 700})],
               'view', ['view'], 'Coverage badge reports the bounded partition analysis, independently of the hit policy.')
     x, y = bx, by + top_height
     for ci, name in enumerate(columns):
