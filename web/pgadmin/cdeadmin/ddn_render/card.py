@@ -63,6 +63,7 @@ class CardSpec:
     centred: bool = False
     native: bool = True
     text_style: Mapping[str, Any] = field(default_factory=dict)
+    table: Any = None                          # a table.TableSpec: the body is a table (the table chapter), otherwise a note or nothing
 
 
 def _measure(font: str, size: float, weight: float) -> Callable[[str], float]:
@@ -177,6 +178,10 @@ def layout(spec: CardSpec) -> dict[str, Any]:
         width = max(width, longest_word + role_width + 48)
         if spec.fit == 'grow':
             width = max(width, widest_line + role_width + 48)
+        if spec.table is not None:
+            from . import table as table_module
+            spec.table.size, spec.table.font = S, spec.font
+            width = max(width, table_module.table_need(spec.table))
         width = max(width, spec.min_width)
         width = min(spec.widest, width)
     typed_column = spec.show_type and not spec.centred
@@ -205,16 +210,22 @@ def layout(spec: CardSpec) -> dict[str, Any]:
     type_lines = cut_lines(spec.code, type_width, m10, 64, False)[0] if typed_column else []
     header = max((48 + 13 * len(type_lines)) if typed_column else (60 if spec.show_type else 40), 18 + len(lines) * size * 1.25)
     body = 0.0
+    table_layout = None
     note_lines: list[str] = []
     note_size = max(12.0, 0.82 * S)
-    if spec.note:
+    if spec.table is not None:
+        from . import table as table_module
+        spec.table.size, spec.table.font, spec.table.fixed = S, spec.font, fixed
+        table_layout = table_module.layout(spec.table, width)
+        body = table_layout['body']
+    elif spec.note:
         note_lines = cut_lines(spec.note, width - 28, _measure(spec.font, note_size, 400), max(1, math.floor(spec.note_height / (note_size * 1.4))), True)[0]
         body = len(note_lines) * note_size * 1.4 + 20
     natural = max(100.0 if spec.native else 60.0, header + body + (28 if spec.badges else 8))
     height = min(spec.tallest, declared_h if declared_h is not None else max(natural, spec.min_height))
     overflow = bool(dropped) or header + body > height
     return {'width': width, 'height': height, 'title_offset': title_offset, 'title_width': title_width, 'type_lines': type_lines, 'lines': lines, 'size': size,
-            'header': header, 'body': body, 'note_lines': note_lines, 'note_size': note_size, 'overflow': overflow}
+            'header': header, 'body': body, 'note_lines': note_lines, 'note_size': note_size, 'overflow': overflow, 'table': table_layout}
 
 
 def card_item(spec: CardSpec, x: float = 0.0, y: float = 0.0) -> dict[str, Any]:
@@ -229,6 +240,9 @@ def card_item(spec: CardSpec, x: float = 0.0, y: float = 0.0) -> dict[str, Any]:
     elif spec.border_style == 'dotted':
         outline['paint']['stroke-dasharray'] = '2 3'
     prims: list[dict[str, Any]] = [outline]
+    if n['table'] is not None:
+        from . import table as table_module
+        prims.extend(table_module.paint(spec.table, n['table'], n['header']))
     if n['note_lines']:
         prims.append({'kind': 'text', 'runs': [{'text': line, 'x': 14, 'y': n['header'] + 10 + n['note_size'] * 1.4 * (i + 0.8), 'fontKey': spec.font,
                                                 'style': {'font-size': n['note_size'], 'fill': spec.text_colour, **style}} for i, line in enumerate(n['note_lines'])]})
@@ -261,3 +275,43 @@ def card_item(spec: CardSpec, x: float = 0.0, y: float = 0.0) -> dict[str, Any]:
         prims.append({'kind': 'text', 'runs': [{'text': ELLIPSIS, 'x': w - 23, 'y': h - 7, 'fontKey': spec.font, 'style': {'font-size': 14, 'fill': spec.text_colour}}]})
         item['clip'] = {'x': x, 'y': y, 'width': w, 'height': h}
     return item
+
+
+def translate_path(d: str, dx: float, dy: float) -> str:
+    """A path moved by (dx, dy): absolute commands move, relative ones stay (arc radii, flags and rotation stay)."""
+    out = []
+    for command, body in re.findall(r'([MmLlHhVvCcSsQqTtAaZz])([^MmLlHhVvCcSsQqTtAaZz]*)', d):
+        letter = command.upper()
+        numbers = [float(n) for n in re.findall(r'-?(?:\d+\.?\d*|\.\d+)(?:[eE][-+]?\d+)?', body)]
+        if letter == 'Z' or command.islower():
+            out.append(command + ' '.join(_fmt(n) for n in numbers))
+            continue
+        values: list[float] = []
+        if letter == 'H':
+            values = [n + dx for n in numbers]
+        elif letter == 'V':
+            values = [n + dy for n in numbers]
+        elif letter == 'A':
+            for i in range(0, len(numbers), 7):
+                rx, ry, rot, large, sweep, x, y = numbers[i:i + 7]
+                values += [rx, ry, rot, large, sweep, x + dx, y + dy]
+        else:
+            values = [n + (dx if i % 2 == 0 else dy) for i, n in enumerate(numbers)]
+        out.append(command + (',' if letter in 'ML' and False else '') + ' '.join(_fmt(v) for v in values))
+    return ''.join(out)
+
+
+def absolute(item: Mapping[str, Any]) -> dict[str, Any]:
+    """The item in scene coordinates with the identity transform (the form the reference writes for a card its view places beyond the frame margin)."""
+    dx, dy = item['transform'][4], item['transform'][5]
+    prims = []
+    for p in item['primitives']:
+        q = dict(p)
+        if p['kind'] == 'path':
+            q['d'] = translate_path(p['d'], dx, dy)
+        elif 'bounds' in p:
+            q['bounds'] = {**p['bounds'], 'x': p['bounds']['x'] + dx, 'y': p['bounds']['y'] + dy}
+        elif p['kind'] == 'text':
+            q['runs'] = [{**r, 'x': r['x'] + dx, 'y': r['y'] + dy} for r in p['runs']]
+        prims.append(q)
+    return {**item, 'transform': [1, 0, 0, 1, 0, 0], 'primitives': prims}

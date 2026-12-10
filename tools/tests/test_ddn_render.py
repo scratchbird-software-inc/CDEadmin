@@ -142,7 +142,7 @@ def _numbers_equal(a, b, path=''):
         if abs(a - b) > 0.0015:
             problems.append('%s %s != %s' % (path, a, b))
     elif isinstance(a, str) and isinstance(b, str) and a[:1] in 'MmHhVv' and re.search(r'\d', a):
-        shape = lambda t: re.sub(r'-?\d*\.?\d+', '#', t).replace(' ', '')
+        shape = lambda t: re.sub(r'-?\d*\.?\d+', '#', t).replace(' ', '').replace(',', '')
         values = lambda t: [float(v) for v in re.findall(r'-?\d*\.?\d+', t)]
         if shape(a) != shape(b) or any(abs(p - q) > 0.0015 for p, q in zip(values(a), values(b))):
             problems.append('%s path differs' % path)
@@ -259,3 +259,58 @@ class ShapeTests(unittest.TestCase):
         self.assertEqual(primitives[0]['paint']['stroke'], '#445566')
         with self.assertRaises(shapes.ShapeUnsupported):
             shapes.draw('no.such_role', 100, 60, root=self.root)
+
+
+# ---------------------------------------------------------------------------------------------------------------------------------------------------------
+# The table body (rendering-tables.md) against the reference scenes.
+
+from pgadmin.cdeadmin.ddn_render import table  # noqa: E402
+
+
+@unittest.skipUnless(REFERENCE.is_dir() and ICONS_TS.is_file(), 'the DDN reference files are not checked out')
+class TableTests(CardTests):
+    def _table_case(self, number):
+        ddn = next((CONFORMANCE / 'ddn').glob('%03d-*.ddn' % number)).read_text(encoding='utf-8')
+        scene = json.loads(next((CONFORMANCE / 'scenes').glob('%03d-*.scene.json' % number)).read_text(encoding='utf-8'))
+        reference = scene['items'][1]
+        columns = re.findall(r'item\n\s+id "([^"]+)"\n\s+label "([^"]*)"', ddn.split('rows')[0])
+        body = ddn.split('rows', 1)[1].split('view "view"')[0] if 'rows' in ddn else ''
+        rows = [re.findall(r'item "([^"]*)"', block) for block in re.split(r'\n\s{16}item\n', body)[1:]] if body else []
+        title = re.search(r'element "conf::n1" as "dataset"\n\s+with\n\s+id "[^"]*"\n\s+title "([^"]*)"', ddn).group(1)
+        spec = roles.card_spec('dataset', title, self.root, target='conf::n1')
+        spec.table = table.TableSpec([table.Column(i, label) for i, label in columns], rows)
+        with self._measure_from_the_set():
+            mine = card.absolute(card.card_item(spec, reference['bounds']['x'], reference['bounds']['y']))
+        return mine, reference
+
+    def test_tables_match_the_reference_scenes(self):
+        for number in (28, 29, 32):                      # two columns with rows, a widened column, and columns with no rows
+            mine, reference = self._table_case(number)
+            self.assertEqual(_numbers_equal(mine, reference), [], 'case %03d' % number)
+
+    def test_known_differences_from_the_chapter_are_the_ones_recorded(self):
+        """Open points for DDN, measured here: case 030 wraps its cells about 16 pixels narrower than the chapter's 'column width minus 16' (the reference wraps
+        'the approval' (93 wide) onto a new line in a 108 pixel cell), and cases 031 and 033 are given a card width of 95 pixels per column (570 and 285), which
+        the chapter's rule (the longest word of each column plus 16) does not reach. Until DDN explains them these cases are expected to differ, and only in
+        those numbers."""
+        for number in (30, 31, 33):
+            mine, reference = self._table_case(number)
+            problems = _numbers_equal(mine, reference)
+            self.assertTrue(problems, 'case %03d now matches: remove it from this list' % number)
+
+    def test_percentages_and_columns(self):
+        columns = [table.Column('a', percentage=70), table.Column('b', percentage=50), table.Column('c')]
+        shares = table.shares(columns)
+        self.assertAlmostEqual(sum(shares), 100.0)
+        self.assertEqual([round(v, 6) for v in shares], [50.0, 50.0, 0.0])       # the greatest (70) is lowered to the next (50): the excess of 20 is its alone
+        tied = table.shares([table.Column('a', percentage=60), table.Column('b', percentage=60), table.Column('c', percentage=20)])
+        self.assertEqual([round(v, 6) for v in tied], [40.0, 40.0, 20.0])         # ties are lowered together
+        self.assertEqual(table.shares([table.Column('a', percentage=30), table.Column('b', percentage=30)]), [30.0, 70.0])      # the last column takes the rest
+
+    def test_a_table_that_does_not_fit_is_a_grey_square(self):
+        spec = table.TableSpec([table.Column('a', min_chars=40)], [['x']])
+        laid = table.layout(spec, 100)
+        self.assertFalse(laid['fits'])
+        self.assertEqual(laid['body'], 40.0)
+        square = table.paint(spec, laid, 61)[0]
+        self.assertEqual(square['bounds'], {'x': 12, 'y': 69, 'width': 24, 'height': 24})
