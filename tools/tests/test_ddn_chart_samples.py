@@ -7,6 +7,7 @@ from __future__ import annotations
 import json
 import math
 import os
+import re
 import sys
 import unittest
 
@@ -83,7 +84,7 @@ class Histogram(unittest.TestCase):
         self.assertEqual([round(b['bounds']['x'], 3) for b in bars], [96.0, 256.0, 416.0, 576.0, 736.0])
         self.assertEqual({round(b['bounds']['width'], 3) for b in bars}, {159.0})                 # 160 less 10 % capped at 1
         self.assertEqual(bars[0]['primitives'][0]['paint']['fill'], '#337DB7')
-        self.assertEqual(texts(axes), ['count', '0', '1', '2', '3', '4', '5', '1', '2.6', '4.2', '5.8', '7.4', '9', 'metadata.x_record.v'])
+        self.assertEqual(texts(axes), ['count', '0', '1', '2', '3', '4', '5', '1', '2.6', '4.2', '5.8', '7.4', '9', 'v'])
         self.assertEqual(texts(caption), ['n=10; 5 equal-width bins; left inclusive, right exclusive except final bin; count.'])
 
     def test_automatic_bin_count_is_the_square_root_rule(self):
@@ -172,7 +173,7 @@ class QuantileDots(unittest.TestCase):
         items, diagnostics = samples(SAMPLE, mark='quantiledot')
         self.assertEqual(messages(diagnostics), [])
         axis, caption, dots = items[0], items[1], items[2:]
-        self.assertEqual(texts(axis), ['1', '3', '5', '7', '9', '10 quantiles of metadata.x_record.v'])
+        self.assertEqual(texts(axis), ['1', '3', '5', '7', '9', '10 quantiles of v'])
         self.assertEqual(texts(caption), ['10 equal-probability quantiles; vertical displacement avoids overlap and has no quantitative meaning.'])
         self.assertEqual(len(dots), 10)
         self.assertEqual(dots[0]['bounds'], {'x': 134.0, 'y': 562.0, 'width': 14, 'height': 14})     # R-7 value 1.45 at 96 + 800 * 0.45 / 8
@@ -198,11 +199,11 @@ class QualityHistogram(unittest.TestCase):
         items, diagnostics = build([{'m': v} for v in (1, 2, 2)], {**self.BASE, 'bins': [0, 2, 10]}, 'chart.quality@1')
         self.assertEqual(messages(diagnostics), [])
         axes, first, second, caption = items
-        self.assertEqual(texts(axes), ['metadata.x_record.m', '0', '0', '0.4', '2', '0.8', '4', '1.2', '6', '1.6', '8', '2', '10'])
+        self.assertEqual(texts(axes), ['m', '0', '0', '0.4', '2', '0.8', '4', '1.2', '6', '1.6', '8', '2', '10'])
         # [0, 2) holds 1, [2, 10] holds 2 (an exact boundary belongs to the upper bin)
         self.assertEqual((first['target'], second['target']), ('c::r1', 'c::r2'))
-        self.assertEqual(rounded(first['bounds']), {'x': 84.0, 'y': 342.0, 'width': 150.912, 'height': 234.0})
-        self.assertEqual(rounded(second['bounds']), {'x': 241.2, 'y': 108.0, 'width': 603.648, 'height': 468.0})
+        self.assertEqual(rounded(first['bounds']), {'x': 96.0, 'y': 342.0, 'width': 153.6, 'height': 234.0})
+        self.assertEqual(rounded(second['bounds']), {'x': 256.0, 'y': 108.0, 'width': 614.4, 'height': 468.0})
         self.assertEqual(texts(caption), ['Explicit bins; left inclusive, right exclusive except final upper boundary; count'])
 
     def test_refusals(self):
@@ -234,15 +235,15 @@ class QualityPareto(unittest.TestCase):
         axes, b_bar, b_dot, a_bar, a_dot, c_bar, c_dot, line, caption = items
         self.assertEqual(texts(axes)[-3:], ['B', 'A', 'C'])
         self.assertEqual([i['target'] for i in (b_bar, a_bar, c_bar)], ['c::r2', 'c::r1', 'c::r4'])     # A merges r1 and r3 and keeps the first source
-        self.assertEqual(rounded(b_bar['bounds']), {'x': 110.2, 'y': 108.0, 'width': 209.6, 'height': 468.0})
-        self.assertEqual(rounded(a_bar['bounds']), {'x': 372.2, 'y': 225.0, 'width': 209.6, 'height': 351.0})
-        self.assertEqual(rounded(c_bar['bounds']), {'x': 634.2, 'y': 459.0, 'width': 209.6, 'height': 117.0})
+        self.assertEqual(rounded(b_bar['bounds']), {'x': 122.667, 'y': 108.0, 'width': 213.333, 'height': 468.0})
+        self.assertEqual(rounded(a_bar['bounds']), {'x': 389.333, 'y': 225.0, 'width': 213.333, 'height': 351.0})
+        self.assertEqual(rounded(c_bar['bounds']), {'x': 656.0, 'y': 459.0, 'width': 213.333, 'height': 117.0})
         self.assertEqual(b_bar['primitives'][0]['paint']['fill'], '#337DB7')
-        self.assertEqual(a_bar['primitives'][0]['paint']['fill'], '#34976E')
+        self.assertEqual(a_bar['primitives'][0]['paint']['fill'], '#337DB7')          # one colour for every bar
         # cumulative 50, 87.5 and 100 % of 40
         self.assertEqual([d['bounds']['y'] + 4 for d in (b_dot, a_dot, c_dot)], [342.0, 166.5, 108.0])
         self.assertEqual(b_dot['primitives'][0]['paint']['fill'], '#dc2626')
-        self.assertEqual(paths(line)[0], 'M215,342L477,166.5L739,108')
+        self.assertEqual([round(float(n), 3) for n in re.findall(r'[\d.]+', paths(line)[0])], [229.333, 342, 496, 166.5, 762.667, 108])
         self.assertEqual(texts(line), ['0%', '25%', '50%', '75%', '100%'])
         self.assertEqual(texts(caption), ['Descending measurements; line shows cumulative percentage.'])
 
@@ -268,11 +269,11 @@ class QualityWaterfall(unittest.TestCase):
         axes, steps, caption = items[0], items[1:-1], items[-1]
         self.assertEqual(texts(axes)[-6:], ['Start', 'Up', 'Down', 'Sub', 'More', 'End'])
         self.assertEqual([s['target'] for s in steps], ['c::r%d' % n for n in range(1, 7)])
-        # domain 0..120 over 468 px; six bands of 131 px with bars 80 % wide
+        # domain 0..120 over 468 px; six bands of 133.33 px with bars 80 % wide
         first = steps[0]
-        self.assertEqual(rounded(first['bounds']), {'x': 97.1, 'y': 186.0, 'width': 104.8, 'height': 390.0})
+        self.assertEqual(rounded(first['bounds']), {'x': 109.333, 'y': 186.0, 'width': 106.667, 'height': 390.0})
         self.assertEqual(first['primitives'][0]['paint']['fill'], '#34976E')
-        self.assertEqual(first['primitives'][1]['d'], 'M201.9,186H228.1')
+        self.assertEqual([round(float(n), 3) for n in re.findall(r'[\d.]+', first['primitives'][1]['d'])], [216, 186, 242.667])
         self.assertEqual(first['primitives'][1]['paint']['stroke-dasharray'], '3 2')
         down = steps[2]
         self.assertEqual((down['bounds']['y'], down['bounds']['height']), (108.0, 195.0))

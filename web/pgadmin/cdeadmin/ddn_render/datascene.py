@@ -156,12 +156,19 @@ def color_scale(value: float, domain: Sequence[float]) -> str:
     return 'rgb(%d,%d,%d)' % (js_round(240 - 189 * t), js_round(245 - 120 * t), js_round(250 - 67 * t))
 
 
-def arc_path(cx: float, cy: float, radius: float, start: float, end: float, inner: float = 0.0) -> str:
-    if end - start >= math.pi * 2 - 1e-8:
-        end = start + math.pi * 2 - 1e-8
+def binding_title(key: str) -> str:
+    """The title a binding gives an axis: its last dotted part (``metadata.x_record.value`` is ``value``)."""
+    return key.split('.')[-1] or key
 
+
+def arc_path(cx: float, cy: float, radius: float, start: float, end: float, inner: float = 0.0) -> str:
     def p(r: float, a: float) -> str:
         return '%s,%s' % (_n(cx + r * jsmath.cos(a)), _n(cy + r * jsmath.sin(a)))
+    if end - start >= math.pi * 2 - 1e-8:
+        # A whole circle: an arc whose end is its start is omitted by SVG, so it is two half arcs (and, with a hole, a reversed inner circle).
+        def circle(r: float, sweep: int) -> str:
+            return 'M%sA%s,%s 0 1 %d %sA%s,%s 0 1 %d %sZ' % (p(r, start), _n(r), _n(r), sweep, p(r, start + math.pi), _n(r), _n(r), sweep, p(r, start))
+        return circle(radius, 1) + (circle(inner, 0) if inner > 0 else '')
     big = 1 if end - start > math.pi else 0
     head = 'M%sA%s,%s 0 %d 1 %s' % (p(radius, start), _n(radius), _n(radius), big, p(radius, end))
     if inner > 0:

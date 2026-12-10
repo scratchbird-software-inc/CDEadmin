@@ -249,7 +249,13 @@ def draw_chart(scene: DataScene, profile: str) -> None:
         gap = raw_y is None and settings.get('missing') == 'gap' and mark in ('bar', 'line', 'area', 'point') and not layers
         bad_x = (not finite(x)) if x_type in ('number', 'date') else (not isinstance(x, str) and not finite(x))
         if (not finite(raw_y) and not gap) or bad_x:
-            scene.issue('Record %s has an invalid %s value; numeric strings are not coerced.' % (d.source, 'y' if not finite(raw_y) else 'x'), 'DDN-CHART-DATA', 'error', d.source)
+            if finite(raw_y):
+                message = 'Record %s has an invalid x value; numeric strings are not coerced.' % d.source
+            elif raw_y is None:
+                message = 'Record %s has no value for y (field %s).' % (d.source, y_key)
+            else:
+                message = 'Record %s has a y value that is not a number (field %s).' % (d.source, y_key)
+            scene.issue(message, 'DDN-CHART-DATA', 'error', d.source)
             continue
         series = value_at(d.values, series_key) if series_key else ''
         if series_key and not isinstance(series, str) and not finite(series):
@@ -325,8 +331,9 @@ def draw_chart(scene: DataScene, profile: str) -> None:
     def x_label(value: Any) -> str:
         return date_label(value) if x_type == 'date' and finite(value) else _js(value)
 
-    def add_point(p: Point, bounds: Mapping[str, float], prims: list[dict[str, Any]], description: str = '') -> None:
-        name = '%s: %s%s' % (x_label(p.x), number_label(p.y), ' (%s)' % p.series if p.series else '')
+    def add_point(p: Point, bounds: Mapping[str, float], prims: list[dict[str, Any]], description: str = '', name: str | None = None) -> None:
+        if name is None:
+            name = '%s: %s%s' % (x_label(p.x), number_label(p.y), ' (%s)' % p.series if p.series else '')
         scene.add(name, bounds, prims, p.datum.source, p.datum.contributors, description)
         depth = value_at(p.datum.values, settings['depth']) if isinstance(settings.get('depth'), str) else None
         if scene.entries and finite(depth):
@@ -334,16 +341,22 @@ def draw_chart(scene: DataScene, profile: str) -> None:
 
     def axes(x_domain: tuple[float, float], y_domain: tuple[float, float], categories: list[str] | None = None) -> None:
         unit_text, y_text = settings.get('unit'), settings.get('y')
-        title = unit_text if isinstance(unit_text, str) else y_text if isinstance(y_text, str) else ''
         if mark == 'histogram':
             title = chart_samples.normalization_name(settings.get('normalize'))
         elif mark == 'density':
             title = 'Density'
+        elif mark == 'candlestick':
+            title = unit_text if isinstance(unit_text, str) else ''
+        else:
+            title = unit_text if isinstance(unit_text, str) else ds.binding_title(y_text if isinstance(y_text, str) else '')
         prims = [label(title, plot['x'], plot['y'] - 12, 11), path('M%s,%sV%sH%s' % (ds._n(plot['x']), ds._n(plot['y']), ds._n(plot['y'] + plot['height']), ds._n(plot['x'] + plot['width'])))]
         for i in range(6):
             y = plot['y'] + plot['height'] * (1 - i / 5)
-            prims.append(path('M%s,%sH%s' % (ds._n(plot['x']), ds._n(y), ds._n(plot['x'] + plot['width'])), '#e2e8f0'))
+            prims.append(path('M%s,%sH%s' % (ds._n(plot['x']), ds._n(y), ds._n(plot['x'] + plot['width'])), '#e2e8f0', **{'stroke-width': 1}))
             prims.append(label(number_label(interpolate(y_domain[0], y_domain[1], i / 5)), plot['x'] - 6, y + 4, 10, **{'text-anchor': 'end'}))
+        if y_domain[0] < 0 < y_domain[1]:
+            zero = plot['y'] + plot['height'] * (1 - (0 - y_domain[0]) / (y_domain[1] - y_domain[0]))
+            prims.append(path('M%s,%sH%s' % (ds._n(plot['x']), ds._n(zero), ds._n(plot['x'] + plot['width']))))
         if categories is not None:
             for i, name in enumerate(categories):
                 prims.append(label(name, plot['x'] + (i + 0.5) * plot['width'] / max(1, len(categories)), plot['y'] + plot['height'] + 18, 10, **{'text-anchor': 'middle'}))
@@ -352,7 +365,7 @@ def draw_chart(scene: DataScene, profile: str) -> None:
                 value = interpolate(x_domain[0], x_domain[1], i / 5)
                 prims.append(label(date_label(value) if x_type == 'date' else number_label(value), plot['x'] + plot['width'] * i / 5, plot['y'] + plot['height'] + 18, 10, **{'text-anchor': 'middle'}))
         if mark in ('histogram', 'density'):
-            prims.append(label(unit_text if isinstance(unit_text, str) else x_key, plot['x'] + plot['width'] / 2, plot['y'] + plot['height'] + 38, 11, **{'text-anchor': 'middle'}))
+            prims.append(label(unit_text if isinstance(unit_text, str) else ds.binding_title(x_key), plot['x'] + plot['width'] / 2, plot['y'] + plot['height'] + 38, 11, **{'text-anchor': 'middle'}))
         scene.add('Chart axes', {**plot, 'x': plot['x'] - 48, 'width': plot['width'] + 48, 'height': plot['height'] + 28}, prims)
 
     unit = ' ' + str(settings['unit']) if settings.get('unit') else ''
@@ -473,6 +486,8 @@ def _cartesian(scene: DataScene, points: list[Point], plot: dict[str, float], se
     if any(mark_for(p) in ('bar', 'topk') and x_type != 'category' for p in plotted):
         scene.issue('Layer marks must match the shared x-axis type.')
         return
+    bar_names = [s for s in series if next((mark_for(r) for r in plotted if r.series == s), None) in ('bar', 'topk')]
+    bar_centre: dict[int, float] = {}
     for p in plotted:
         if p.gap:
             scene.add('%s: missing' % x_label(p.x), {'x': xs(p) - 24, 'y': plot['y'] + plot['height'] + 22, 'width': 48, 'height': 18},
@@ -481,14 +496,15 @@ def _cartesian(scene: DataScene, points: list[Point], plot: dict[str, float], se
         shape = mark_for(p)
         opacity = p.opacity if p.opacity is not None else 1
         if shape in ('bar', 'topk'):
-            i = series.index(p.series)
+            i = bar_names.index(p.series) if p.series in bar_names else -1
             band = plot['width'] / max(1, len(categories))
-            width = band * 0.8 / (len(series) if arrangement == 'group' else 1)
+            width = band * 0.8 / (max(1, len(bar_names)) if arrangement == 'group' else 1)
             x = xs(p) - band * 0.4 + (i * width if arrangement == 'group' else 0)
             base = offsets[id(p)]
             y = ys(max(base, base + p.y))
             height = max(0.0, ys(min(base, base + p.y)) - y)
             bounds = {'x': x, 'y': y, 'width': max(1.0, width - 1), 'height': height}
+            bar_centre[id(p)] = x + width / 2
             add_point(p, bounds, [box(bounds, color_for(p), 'none', opacity=opacity)], 'Contributors: ' + ', '.join(p.datum.contributors))
         elif shape == 'point':
             raw = value_at(p.datum.values, str(settings['size'])) if settings.get('size') else 25
@@ -554,7 +570,7 @@ def _cartesian(scene: DataScene, points: list[Point], plot: dict[str, float], se
             if not finite(lo) or not finite(hi) or lo > hi:
                 scene.issue('Error bounds must be finite and increasing.')
                 continue
-            x = xs(p)
+            x = bar_centre.get(id(p), xs(p))
             scene.add('Error interval', bounds_of([(x, ys(lo)), (x, ys(hi))], 4),
                       [path('M%s,%sV%sM%s,%sh8M%s,%sh8' % (ds._n(x), ds._n(ys(lo)), ds._n(ys(hi)), ds._n(x - 4), ds._n(ys(lo)), ds._n(x - 4), ds._n(ys(hi))), '#334155')],
                       p.datum.source, p.datum.contributors)
@@ -616,15 +632,16 @@ def _arcs(scene: DataScene, points: list[Point], plot: dict[str, float], setting
     legend_w = min(240.0, plot['width'] * 0.35)
     cx, cy = plot['x'] + (plot['width'] - legend_w) / 2, plot['y'] + plot['height'] / 2
     radius = min(plot['width'] - legend_w - 24, plot['height']) / 2
+    hole = min(radius * 0.9, float(settings['inner_radius']) if finite(settings.get('inner_radius')) else radius * 0.55) if mark == 'donut' else 0.0
+    label_radius = (hole + radius) / 2 if hole > 0 else radius * 0.72
     angle = -math.pi / 2
     for i, p in enumerate(rows):
         end = angle + p.y / whole * math.pi * 2
         if end > angle:
-            inner = min(radius * 0.9, float(settings['inner_radius']) if finite(settings.get('inner_radius')) else radius * 0.55) if mark == 'donut' else 0.0
-            prims = [path(arc_path(cx, cy, radius, angle, end, inner), '#fff', COLORS[i % 7])]
+            prims = [path(arc_path(cx, cy, radius, angle, end, hole), '#fff', COLORS[i % 7])]
             if p.y / whole > 0.05:
                 mid = (angle + end) / 2
-                prims.append(label('%s%%' % number_label(p.y / whole * 100), cx + jsmath.cos(mid) * radius * 0.72, cy + jsmath.sin(mid) * radius * 0.72, 11, **{'text-anchor': 'middle', 'fill': '#ffffff'}))
+                prims.append(label('%s%%' % number_label(p.y / whole * 100), cx + jsmath.cos(mid) * label_radius, cy + jsmath.sin(mid) * label_radius, 11, **{'text-anchor': 'middle', 'fill': '#ffffff'}))
             add_point(p, {'x': cx - radius, 'y': cy - radius, 'width': radius * 2, 'height': radius * 2}, prims)
         angle = end
     scene.legend([('%s: %s%s' % (_js(p.x), number_label(p.y), unit), COLORS[i % 7]) for i, p in enumerate(rows)], plot['x'] + plot['width'] - legend_w, plot['y'] + 20, True)
@@ -655,7 +672,8 @@ def _radar(scene: DataScene, points: list[Point], plot: dict[str, float], settin
     if mark == 'radar' and any(p.y < 0 for p in points):
         scene.issue('Radar values must be nonnegative.')
         return
-    scene.legend([(name or str(scene.settings.get('y') or ''), COLORS[i % 7]) for i, name in enumerate(series)])
+    y_name = scene.settings.get('y')
+    scene.legend([(name or ds.binding_title(y_name if isinstance(y_name, str) else ''), COLORS[i % 7]) for i, name in enumerate(series)])
     if mark == 'radar':
         for ring in range(1, 5):
             scene.add('Radar scale', plot, [path(points_path([point(i, maximum * ring / 4) for i in range(len(categories))], True), '#D9E3EF'),
@@ -667,29 +685,36 @@ def _radar(scene: DataScene, points: list[Point], plot: dict[str, float], settin
         if mark == 'parallelcoords':
             prims += [label(number_label(domains[i][1]), end[0] + 6, end[1] + 14, 10), label(number_label(domains[i][0]), end[0] + 6, plot['y'] + plot['height'] - 4, 10)]
         scene.add(category, plot, prims)
+    omitted: list[str] = []
     for si, name in enumerate(series):
         members = [p for p in points if p.series == name]
         coords: list[tuple[float, float]] = []
-        unknown = False
+        unknown_at: list[bool] = []
+        absent: list[str] = []
         for i, category in enumerate(categories):
             p = next((v for v in members if _js(v.x) == category), None)
+            is_unknown = False
             if p is None:
                 if mark == 'radar':
                     scene.issue('Radar requires a declared value at every series/axis intersection.')
+                    absent.append(category)
                     continue
-                unknown = True
+                is_unknown = True
             if mark == 'parallelcoords' and all(v.y == by_category[i][0].y for v in by_category[i]):
-                unknown = True
+                is_unknown = True
+            unknown_at.append(is_unknown)
             coords.append(point(i, p.y if p else None))
         if len(coords) != len(categories):
+            omitted.append('%s (no value for %s)' % (name or mark, ', '.join(absent)))
             continue
+        unknown = any(unknown_at)
         if unknown:
             scene.issue('Constant or missing axes are UNKNOWN at mid-height.', 'DDN-PJW04', 'warning')
         color = COLORS[si % 7]
-        scene.add(name or mark, plot, [path(points_path(coords, mark == 'radar'), color, color if mark == 'radar' else 'none', **{'fill-opacity': 0.12}), *[ellipse(x, y, 3, color) for x, y in coords]],
+        scene.add(name or mark, plot, [path(points_path(coords, mark == 'radar'), color, color if mark == 'radar' else 'none', **{'fill-opacity': 0.12}), *[ellipse(x, y, 3, '#fff', stroke=color, **{'stroke-width': 1.5}) if unknown_at[k] else ellipse(x, y, 3, color) for k, (x, y) in enumerate(coords)]],
                   members[0].datum.source, [c for p in members for c in p.datum.contributors])
     unit = ' ' + str(settings['unit']) if settings.get('unit') else ''
-    scene.caption('Shared radial scale: 0–%s%s.' % (number_label(maximum), unit) if mark == 'radar' else
+    scene.caption('Shared radial scale: 0–%s%s.%s' % (number_label(maximum), unit, ' Omitted: %s.' % '; '.join(omitted) if omitted else '') if mark == 'radar' else
                   'Each axis is normalized independently; constant or missing values are UNKNOWN at mid-height.')
 
 
@@ -708,5 +733,5 @@ def _candles(scene: DataScene, points: list[Point], plot: dict[str, float], sett
         fill = COLORS[1] if c >= o else COLORS[2]
         add_point(p, {'x': x - step * 0.22, 'y': ys(h), 'width': step * 0.44, 'height': ys(l) - ys(h)},
                   [path('M%s,%sV%s' % (ds._n(x), ds._n(ys(h)), ds._n(ys(l))), fill), box({'x': x - step * 0.22, 'y': top, 'width': step * 0.44, 'height': max(1.0, bottom - top)}, fill)],
-                  'Open %s; high %s; low %s; close %s' % (_js(o), _js(h), _js(l), _js(c)))
+                  'Open %s; high %s; low %s; close %s' % (_js(o), _js(h), _js(l), _js(c)), '%s: close %s' % (x_label(p.x), number_label(c)))
     scene.caption('OHLC: bodies span open to close; wicks span low to high; green indicates close at or above open, brown indicates a fall.')

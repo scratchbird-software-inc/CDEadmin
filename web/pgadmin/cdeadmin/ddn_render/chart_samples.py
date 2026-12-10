@@ -176,10 +176,10 @@ def _quantile_dots(scene: Any, points: list[Any], samples: list[float], plot: Ma
     axis = [path('M%s,%sH%s' % (ds._n(plot['x']), ds._n(base), ds._n(plot['x'] + plot['width'])))]
     for i in range(5):
         x = plot['x'] + plot['width'] * i / 4
-        axis.append(path('M%s,%sV%s' % (ds._n(x), ds._n(plot['y']), ds._n(base)), '#E2E8F0'))
+        axis.append(path('M%s,%sV%s' % (ds._n(x), ds._n(plot['y']), ds._n(base)), '#E2E8F0', **{'stroke-width': 1}))
         axis.append(label(number_label(interpolate(xd[0], xd[1], i / 4)), x, base + 18, 10, **{'text-anchor': 'middle'}))
     unit = scene.settings.get('unit')
-    axis.append(label('%d quantiles of %s' % (count, string_or(unit, string_or(scene.settings.get('x')))), plot['x'], plot['y'] - 12, 11))
+    axis.append(label('%d quantiles of %s' % (count, string_or(unit, ds.binding_title(string_or(scene.settings.get('x'))))), plot['x'], plot['y'] - 12, 11))
     scene.add('Quantile sample axis', plot, axis)
     scene.caption('%d equal-probability quantiles%s; vertical displacement avoids overlap and has no quantitative meaning.' % (count, '; ' + js_text(unit) if unit else ''))
     for i in range(count):

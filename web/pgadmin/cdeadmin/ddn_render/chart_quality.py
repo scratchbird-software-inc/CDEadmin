@@ -152,17 +152,20 @@ def draw_quality(scene: Any, mark: str, transform: str, data: Sequence[Datum]) -
     if scene.unavailable:
         return
     b = scene.bounds
-    plot = {'x': b['x'] + 52, 'y': b['y'] + 50, 'width': max(80.0, number_or(options.get('width'), b['width']) - 110), 'height': max(80.0, number_or(options.get('height'), b['height']) - 122)}
+    plot = {'x': b['x'] + 64, 'y': b['y'] + 50, 'width': max(80.0, number_or(options.get('width'), b['width']) - 96), 'height': max(80.0, number_or(options.get('height'), b['height']) - 122)}
 
     def axes(domain: Sequence[float], categories: Sequence[str] | None = None, x_domain: Sequence[float] | None = None) -> None:
-        prims = [label(string_or(options.get('unit'), y_key), plot['x'], plot['y'] - 12, 11),
+        prims = [label(string_or(options.get('unit'), ds.binding_title(y_key)), plot['x'], plot['y'] - 12, 11),
                  path('M%s,%sV%sH%s' % (ds._n(plot['x']), ds._n(plot['y']), ds._n(plot['y'] + plot['height']), ds._n(plot['x'] + plot['width'])))]
         for i in range(6):
             y = plot['y'] + plot['height'] * (1 - i / 5)
-            prims.append(path('M%s,%sH%s' % (ds._n(plot['x']), ds._n(y), ds._n(plot['x'] + plot['width'])), '#e2e8f0'))
+            prims.append(path('M%s,%sH%s' % (ds._n(plot['x']), ds._n(y), ds._n(plot['x'] + plot['width'])), '#e2e8f0', **{'stroke-width': 1}))
             prims.append(label(number_label(interpolate(domain[0], domain[1], i / 5)), plot['x'] - 6, y + 4, 10, **{'text-anchor': 'end'}))
             if x_domain is not None:
                 prims.append(label(number_label(interpolate(x_domain[0], x_domain[1], i / 5)), plot['x'] + i * plot['width'] / 5, plot['y'] + plot['height'] + 18, 10, **{'text-anchor': 'middle'}))
+        if domain[0] < 0 < domain[1]:
+            zero = plot['y'] + plot['height'] * (1 - (0 - domain[0]) / (domain[1] - domain[0]))
+            prims.append(path('M%s,%sH%s' % (ds._n(plot['x']), ds._n(zero), ds._n(plot['x'] + plot['width']))))
         for i, category in enumerate(categories or []):
             prims.append(label(category, plot['x'] + (i + 0.5) * plot['width'] / len(categories), plot['y'] + plot['height'] + 18, 10, **{'text-anchor': 'middle'}))
         scene.add('%s axes' % transform, plot, prims)
@@ -202,10 +205,10 @@ def draw_quality(scene: Any, mark: str, transform: str, data: Sequence[Datum]) -
             for index, v in enumerate(values):
                 x = plot['x'] + (index + 0.5) * band
                 bounds = {'x': x - band * 0.4, 'y': ys(v.value), 'width': band * 0.8, 'height': base - ys(v.value)}
-                scene.add('%s: %s' % (v.label, js_number(v.value)), bounds, [box(bounds, COLORS[index % len(COLORS)], 'none')], rows[v.indices[0]].source, contributing(v.indices))
+                scene.add('%s: %s' % (v.label, js_number(v.value)), bounds, [box(bounds, COLORS[0], 'none')], rows[v.indices[0]].source, contributing(v.indices))
                 y = percent(v.cumulative)
                 line.append((x, y))
-                scene.add('Cumulative %s%%' % js_number(v.cumulative), {'x': x - 4, 'y': y - 4, 'width': 8, 'height': 8}, [ellipse(x, y, 4, '#dc2626')],
+                scene.add('Cumulative %s%%' % number_label(v.cumulative), {'x': x - 4, 'y': y - 4, 'width': 8, 'height': 8}, [ellipse(x, y, 4, '#dc2626')],
                           rows[v.indices[0]].source, contributing(v.cumulative_indices), 'Cumulative percentage of supplied measurements; prefix contributors retained.')
             scene.add('Pareto cumulative percentage', plot, [path(points_path(line), '#dc2626'), *[label('%d%%' % v, plot['x'] + plot['width'] + 6, percent(v) + 4, 10) for v in (0, 25, 50, 75, 100)]],
                       rows[0].source, [c for r in rows for c in r.contributors])
