@@ -503,10 +503,31 @@ class SceneReaderTests(unittest.TestCase):
         item = symbol.box_item('x', 'rectangle', 'Extraordinarily_long_unbreakable_word', 0, 0, 40, 30)
         self.assertGreater(item['bounds']['height'], 30)
 
+    def test_connectors_equal_the_reference(self):
+        """Lines, end marks, labels, leaders, crossings, authored routes, curves, self-loops, numbered labels and end labels (cases 046-074). Case 055 needs the
+        diamond role of the profile cards and is left out."""
+        for number in [n for n in range(46, 75) if n != 55]:
+            prefix = '%03d-' % number
+            reference = [i for i in json.loads(next((CONFORMANCE / 'scenes').glob(prefix + '*')).read_text(encoding='utf-8'))['items'] if i['layer'] == 'relations']
+            built = [i for i in scene_module.build_scene(next((CONFORMANCE / 'ddn').glob(prefix + '*')).read_text(encoding='utf-8'))['items'] if i['layer'] == 'relations']
+            self.assertEqual(len(reference), len(built), prefix)
+            for want, got in zip(reference, built):
+                self.assertTrue(_close(want['primitives'], got['primitives']), prefix)
+                self.assertAlmostEqual(want['bounds']['width'], got['bounds']['width'], places=2, msg=prefix)
+                self.assertAlmostEqual(want['bounds']['height'], got['bounds']['height'], places=2, msg=prefix)
+
+    def test_every_conformance_view_renders(self):
+        for path in sorted((CONFORMANCE / 'ddn').glob('*.ddn')):
+            try:
+                svg, _ = scene_module.render_svg(path.read_text(encoding='utf-8'))
+            except Exception as error:                       # noqa: BLE001 - report which case failed
+                self.fail('%s: %r' % (path.name, error))
+            ET.fromstring(svg)
+
     def test_what_is_left_out_is_reported(self):
         built = scene_module.build_scene(next((CONFORMANCE / 'ddn').glob('046-*')).read_text(encoding='utf-8'))
         codes = {d['code'] for d in built['diagnostics']}
-        self.assertIn('relations-not-drawn', codes)
+        self.assertNotIn('relations-not-drawn', codes)
         self.assertIn('view-frame-not-specified', codes)
 
     def test_renders_to_svg(self):

@@ -799,6 +799,7 @@
       "standard/codex/relation-contracts.json": "dd6924b45fc228dbe62ff2f4dc214e50a7cee341861459ff832388a8d7d7bcdd",
       "standard/codex/role-contracts.json": "689a210d5db5b782fe39402fcb3286820239e99d8f35e08e83d331465713604e",
       "standard/codex/view-workarea-application.json": "23657e77340fc7adfeac85b1e87f8f0a59218b389f3ab3be76f8ea6eee8f74aa",
+      "standard/presentation/reference/marks.json": "3b6a4cfbc166d36c4e251cc2492f2f9c2c2faa8b90d3251074c153556295aa6f",
       "standard/presentation/reference/roles.json": "86e1636f9b3ae01cabd2ef36f6d42e5c787a20c7c826aa694cf25249895dfeed",
       "standard/presentation/reference/shapes.json": "47580408ae5f6166a0f6ec0b72e0408ffb1e3b5917da867e0c4c74fd09e5b8bf",
       "tooling/bootstrap/library-lock.json": "91388c3c8bd7c1b094f878ef9864fafde63c8f75cf67798b703e8eb87dcc1c9b",
@@ -823,7 +824,7 @@
     }
   },
   "intake_tools": {
-    "ddn_intake.py": "34f98366781978f4e3dbf777c0e10b1da670fd12590e1cc9350ff022c955f02c",
+    "ddn_intake.py": "8002ee79d2b5b480d4fe48112959dae0f3289afa22e82611d1f883821ad8952a",
     "refresh_ddn.py": "9ec602ce33b03d6b20bb16b429428e2d9df868af3119ef094c416fd437cd497d",
     "ddn_next_native_geometry.py": "af9870d8699f8a70cec04fe6bb9913bb1a3e5089da25a1438bb062516cb34f1e",
     "ddn-next-native-geometry.md": "a4905b16fe40ff73eb41bbffa5abf32055ab2dbf7f5e39d78ceebf2097c9c83c",
@@ -1891,6 +1892,7 @@
     "modules/viewer/src/ui-theme.d.ts": "7ea5ab0750ad9cf576840a131b38020dce3b07769d30c1ef7fa42a6bc8f3a090",
     "modules/viewer/src/ui-theme.js": "1ad26e3a7cd30e28c1edba13e9031c46f188fa165b4957969b7f51a33bfdf072",
     "package.json": "5ae0ab30ae5bf218a2887398c7bd99b5478d6fded739d01d7d8032f45ec15ab2",
+    "reference/marks.json": "3b6a4cfbc166d36c4e251cc2492f2f9c2c2faa8b90d3251074c153556295aa6f",
     "reference/role-icon-paths.json": "5883eac5d836d6b804c123a388177d831a4923bc432428630c5da071350dca57",
     "reference/roles.json": "86e1636f9b3ae01cabd2ef36f6d42e5c787a20c7c826aa694cf25249895dfeed",
     "reference/shape-formulas.json": "f226b1e143c235bd44f86d6b1e5406fae8d7f62627c429733160cec31d7f11b8"

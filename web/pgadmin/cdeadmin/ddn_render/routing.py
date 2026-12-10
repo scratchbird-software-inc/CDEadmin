@@ -174,37 +174,46 @@ def crossing(points: Sequence[Point], prior: Sequence[Sequence[Point]], mode: st
                     continue
                 at = arc[i - 1] + t * (arc[i] - arc[i - 1])
                 if 7 < at < total - 7 and all(abs(at - f) >= 14 for f in found):
-                    found.append(at)
+                    x, y = p[0] + d1[0] * t, p[1] + d1[1] * t
+                    shared = any(abs(d1[0] * (w[1] - r[1]) - d1[1] * (w[0] - r[0])) < EPSILON and abs((x - r[0]) * d1[1] - (y - r[1]) * d1[0]) < EPSILON
+                                 and min(r[0], w[0]) - 0.01 <= x <= max(r[0], w[0]) + 0.01 and min(r[1], w[1]) - 0.01 <= y <= max(r[1], w[1]) + 0.01
+                                 for o2 in prior for r, w in zip(o2, o2[1:]))
+                    if not shared:                        # where the routes run together is a junction, not a crossing
+                        found.append(at)
     found.sort()
 
-    def at_arc(distance: float) -> Point:
-        for i in range(1, len(points)):
-            if distance <= arc[i] + 1e-9:
-                span = arc[i] - arc[i - 1] or 1
-                f = (distance - arc[i - 1]) / span
-                return points[i - 1][0] + f * (points[i][0] - points[i - 1][0]), points[i - 1][1] + f * (points[i][1] - points[i - 1][1])
-        return points[-1]
+    def at_arc(length: float) -> Point:
+        i = 1
+        while i < len(arc) - 1 and arc[i] < length:
+            i += 1
+        f = (length - arc[i - 1]) / max(0.001, arc[i] - arc[i - 1])
+        return points[i - 1][0] + (points[i][0] - points[i - 1][0]) * f, points[i - 1][1] + (points[i][1] - points[i - 1][1]) * f
 
     out = ['M%s,%s' % (_num(points[0][0]), _num(points[0][1]))]
-    marks = list(found)
-    for i in range(1, len(points)):
-        while marks and marks[0] <= arc[i]:
-            at = marks.pop(0)
-            start, end = at_arc(at - 6), at_arc(at + 6)
-            direction = (points[i][0] - points[i - 1][0], points[i][1] - points[i - 1][1])
-            length = math.hypot(*direction) or 1
-            side = (-direction[1] / length * 9, direction[0] / length * 9)       # 9 to the right of the direction of travel
-            middle = ((start[0] + end[0]) / 2 + side[0], (start[1] + end[1]) / 2 + side[1])
-            out.append('L%s,%s' % (_num(start[0]), _num(start[1])))
-            if mode == 'bridge':
-                out.append('Q%s,%s %s,%s' % (_num(middle[0]), _num(middle[1]), _num(end[0]), _num(end[1])))
-            elif mode == 'square_bridge':
-                out.append('L%s,%s' % (_num(start[0] + side[0]), _num(start[1] + side[1])))
-                out.append('L%s,%s' % (_num(end[0] + side[0]), _num(end[1] + side[1])))
-                out.append('L%s,%s' % (_num(end[0]), _num(end[1])))
-            else:
-                out.append('M%s,%s' % (_num(end[0]), _num(end[1])))
-        out.append('L%s,%s' % (_num(points[i][0]), _num(points[i][1])))
+    cursor = 0.0
+
+    def append(end: float) -> None:
+        nonlocal cursor
+        for i in range(1, len(arc)):
+            if cursor < arc[i] < end:
+                out.append('L%s,%s' % (_num(points[i][0]), _num(points[i][1])))
+        p = at_arc(end)
+        out.append('L%s,%s' % (_num(p[0]), _num(p[1])))
+        cursor = end
+
+    for hit in found:
+        start, end, middle = at_arc(hit - 6), at_arc(hit + 6), at_arc(hit)
+        span = math.hypot(end[0] - start[0], end[1] - start[1]) or 1.0
+        px, py = -(end[1] - start[1]) / span * 9, (end[0] - start[0]) / span * 9
+        append(hit - 6)
+        if mode == 'bridge':
+            out.append('Q%s,%s %s,%s' % (_num(middle[0] + px), _num(middle[1] + py), _num(end[0]), _num(end[1])))
+        elif mode == 'square_bridge':
+            out.append('L%s,%sL%s,%sL%s,%s' % (_num(start[0] + px), _num(start[1] + py), _num(end[0] + px), _num(end[1] + py), _num(end[0]), _num(end[1])))
+        else:
+            out.append('M%s,%s' % (_num(end[0]), _num(end[1])))
+        cursor = hit + 6
+    append(total)
     return ''.join(out)
 
 

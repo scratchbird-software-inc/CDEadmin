@@ -14,8 +14,10 @@
 
 What this covers, and what it does not (each gap is reported in the scene's ``diagnostics`` so a caller never mistakes it for a complete rendering):
 the roles drawn as cards (shape ``card``, ``activity``, ``note``), tables, notes (plain text), sizes, positions, colours, fonts and the type label switch.
-Not yet: roles drawn by the shape function (``frame`` and ``profile`` shapes are drawn as a card), relations, the view frame (DDN's rendering chapters do not
-describe it), and a layout for elements that have no position (they are placed in rows, which is not one of DDN's layouts).
+Relations are drawn by :mod:`edges` (planned orthogonal routes, authored and curved routes, end marks, captions, numbered and end labels, crossings). Not yet: roles
+drawn by the shape function (``profile`` shapes are drawn as a card, so a diamond role's connectors are not spread), the view frame (DDN's rendering chapters do not
+describe it; only its title band is honoured for labels), and a layout for elements that have no position (they are placed in rows, which is not one of DDN's
+layouts).
 """
 
 from __future__ import annotations
@@ -23,7 +25,7 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any, Mapping
 
-from . import painter, parse, roles, shapes, symbol
+from . import edges, painter, parse, roles, shapes, symbol
 from .card import CardSpec, card_item, layout
 from .table import Column, TableSpec
 
@@ -120,6 +122,14 @@ def _card_spec(record: parse.Record, appearance: Mapping[str, Any], view_props: 
     return spec
 
 
+def _symbol_shape(record: parse.Record, appearance: Mapping[str, Any]) -> str | None:
+    for source in (appearance, record.props):
+        value = _path(source, 'symbol', 'shape')
+        if symbol.is_shape(value):
+            return value
+    return None
+
+
 def _symbol(record: parse.Record, appearance: Mapping[str, Any], spec: CardSpec, x: float, y: float, diagnostics: list[dict[str, Any]],
             reference_root: Path | None) -> dict[str, Any] | None:
     """A plain labelled shape (``symbol.mode box``, ``symbol.shape`` or ``symbol.like``), or ``None`` when the element is drawn as a card."""
@@ -173,11 +183,10 @@ def build_scene(text: str, view_id: str | None = None, *, reference_root: Path |
     chosen = [elements[i] for i in selected if i in elements] if selected else list(elements.values())
     appearance = {u['target']: u['props'] for u in view.uses}
     diagnostics: list[dict[str, Any]] = []
-    relation_count = sum(1 for r in document['records'] if r.kind == 'relation' and (not selected or r.id in selected))
-    if relation_count:
-        diagnostics.append({'code': 'relations-not-drawn', 'count': relation_count})
+    relation_records = [r for r in document['records'] if r.kind == 'relation' and (not selected or r.id in selected)]
     diagnostics.append({'code': 'view-frame-not-specified'})
     items: list[dict[str, Any]] = []
+    nodes: list[edges.Node] = []
     cursor_x = cursor_y = row_height = 0.0
     fallback = False
     for record in chosen:
@@ -197,12 +206,25 @@ def build_scene(text: str, view_id: str | None = None, *, reference_root: Path |
             cursor_x += size['width'] + GAP
             row_height = max(row_height, size['height'])
         sym = _symbol(record, appearance.get(record.id, {}), spec, x, y, diagnostics, reference_root)
-        if sym is not None:
-            items.append(sym)
-            continue
-        items.append(card_item(spec, x, y))
+        item = sym if sym is not None else card_item(spec, x, y)
+        items.append(item)
+        shape_name = _symbol_shape(record, appearance.get(record.id, {}))
+        b = item['bounds']
+        nodes.append(edges.Node(record.id, record.role, (b['x'] - MARGIN, b['y'] - MARGIN, b['width'], b['height']),
+                                plain=shape_name in (None, 'rectangle', 'rounded'), ellipse=shape_name in ('ellipse', 'circle')))
     if fallback:
         diagnostics.append({'code': 'layout-fallback-rows'})
+    if relation_records:
+        rels = [edges.Relation(r.id, r.role, r.endpoints[0], r.endpoints[1], r.props, appearance.get(r.id, {})) for r in relation_records if len(r.endpoints) >= 2]
+        page = _path(view.props, 'background', 'color')
+        drawn, notes = edges.draw_relations(nodes, rels, profile=str(view.props.get('profile') or view.role), view=view.props, page=page if isinstance(page, str) else '#ffffff',
+                                            root=reference_root)
+        diagnostics.extend(notes)
+        for item in drawn:
+            b = item['bounds']
+            item['bounds'] = {**b, 'x': b['x'] + MARGIN, 'y': b['y'] + MARGIN}
+            item['transform'] = [1, 0, 0, 1, MARGIN, MARGIN]
+        items[0:0] = drawn
     if items:
         left = min(i['bounds']['x'] for i in items) - MARGIN
         top = min(i['bounds']['y'] for i in items) - MARGIN

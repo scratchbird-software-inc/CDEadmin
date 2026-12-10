@@ -26,7 +26,7 @@ INPUT_FILES = {'package.json', 'tsconfig.base.json',
     # Read by DDN's profile generator (packages/profiles/tools/generate.py).
     'standard/codex/GLOSSARY.md', 'standard/codex/view-workarea-application.json',
     # Read by the server-side renderer (the role table and the icon artwork; web/pgadmin/cdeadmin/ddn_render).
-    'standard/presentation/reference/roles.json', 'standard/presentation/reference/shapes.json',
+    'standard/presentation/reference/roles.json', 'standard/presentation/reference/shapes.json', 'standard/presentation/reference/marks.json',
     'tooling/optimizer/package.json', 'tooling/optimizer/package-lock.json',
     *(f'tooling/workspace/{name}.mjs' for name in BUILD_TOOLS)}
 
@@ -245,6 +245,7 @@ def refresh(source, work, destination, intake_tool):
         # The role table and the icon artwork of each role (Tabler Icons, MIT; the artwork is read from DDN's generated role-icons.ts as JSON path data).
         (stage / 'reference').mkdir()
         shutil.copy2(snapshot / 'standard/presentation/reference/roles.json', stage / 'reference/roles.json')
+        shutil.copy2(snapshot / 'standard/presentation/reference/marks.json', stage / 'reference/marks.json')       # the end marks of the relations (rendering-relations section 4)
         icon_source = (snapshot / 'project/ddn/packages/presentation/src/role-icons.ts').read_text(encoding='utf-8')
         icon_paths = {m.group(1): json.loads('[' + m.group(2) + ']')
                       for m in re.finditer(r'^ "([^"]+)": \[\n(.*?)\n \]', icon_source, re.S | re.M)}
