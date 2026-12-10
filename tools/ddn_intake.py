@@ -3,6 +3,7 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import re
 import shutil
 import subprocess
 import tempfile
@@ -24,6 +25,8 @@ INPUT_FILES = {'package.json', 'tsconfig.base.json',
     *(f'standard/codex/{name}.json' for name in ('profile-contracts','property-codex','ddn.schema','role-contracts','core-contracts','relation-contracts','css-map')),
     # Read by DDN's profile generator (packages/profiles/tools/generate.py).
     'standard/codex/GLOSSARY.md', 'standard/codex/view-workarea-application.json',
+    # Read by the server-side renderer (the role table and the icon artwork; web/pgadmin/cdeadmin/ddn_render).
+    'standard/presentation/reference/roles.json', 'standard/presentation/reference/shapes.json',
     'tooling/optimizer/package.json', 'tooling/optimizer/package-lock.json',
     *(f'tooling/workspace/{name}.mjs' for name in BUILD_TOOLS)}
 
@@ -239,6 +242,18 @@ def refresh(source, work, destination, intake_tool):
         # The standard fonts (Inter, Source Serif 4, JetBrains Mono, Caveat) with their licences and manifest: the server-side renderer measures text with the
         # exact files the DDN rendering specification names (rendering-foundations section 4.1), so it reads them from here.
         shutil.copytree(snapshot / 'project/ddn/assets/fonts', stage / 'fonts')
+        # The role table and the icon artwork of each role (Tabler Icons, MIT; the artwork is read from DDN's generated role-icons.ts as JSON path data).
+        (stage / 'reference').mkdir()
+        shutil.copy2(snapshot / 'standard/presentation/reference/roles.json', stage / 'reference/roles.json')
+        icon_source = (snapshot / 'project/ddn/packages/presentation/src/role-icons.ts').read_text(encoding='utf-8')
+        icon_paths = {m.group(1): json.loads('[' + m.group(2) + ']')
+                      for m in re.finditer(r'^ "([^"]+)": \[\n(.*?)\n \]', icon_source, re.S | re.M)}
+        if not icon_paths:
+            raise RuntimeError('DDN role-icons.ts has no icon artwork in the expected form; the server-side renderer cannot read it')
+        shapes = json.loads((snapshot / 'standard/presentation/reference/shapes.json').read_text(encoding='utf-8'))['roles']
+        (stage / 'reference/shape-formulas.json').write_text(json.dumps(
+            {role: {key: value for key, value in entry.items() if key != 'drawings'} for role, entry in shapes.items()}, sort_keys=True) + '\n', encoding='utf-8')
+        (stage / 'reference/role-icon-paths.json').write_text(json.dumps(icon_paths, sort_keys=True) + '\n', encoding='utf-8')
         modular = json.loads((stage / 'modular/manifest.json').read_text())
         (stage / 'integration.json').write_text(json.dumps({
             'contract': CONTRACT, 'api': '1.0', 'release': modular['releaseHash']}) + '\n')
