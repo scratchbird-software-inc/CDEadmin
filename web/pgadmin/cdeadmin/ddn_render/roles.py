@@ -49,4 +49,4 @@ def card_spec(role: str, title: str, root: Path | None = None, **inputs: Any) ->
         code = role.rsplit('.', 1)[-1].upper().replace('_', ' ')                 # the card chapter's rule for a role with no entry
         return CardSpec(title=title, code=code, **inputs)
     return CardSpec(title=title, code=row['code'], fill=row['fill'], symbol=row['colour'], outline_width=row['width'], icon=tuple(icons.get(row['icon'], ())),
-                    **inputs)
+                    shape=row['shape'], **inputs)

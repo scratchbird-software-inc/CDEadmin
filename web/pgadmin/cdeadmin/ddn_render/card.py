@@ -63,6 +63,7 @@ class CardSpec:
     centred: bool = False
     native: bool = True
     text_style: Mapping[str, Any] = field(default_factory=dict)
+    shape: str = 'card'                       # the role table's outline kind: card, activity (radius 12) or note (a corner cut by 16); others are drawn as a card
     table: Any = None                          # a table.TableSpec: the body is a table (the table chapter), otherwise a note or nothing
 
 
@@ -152,8 +153,8 @@ def scale_icon(path: str, left: float = ICON_BOX[0], top: float = ICON_BOX[1], b
     return ''.join(out)
 
 
-def _outline(x: float, y: float, w: float, h: float) -> str:
-    r = min(5.0, w / 2, h / 2)
+def _outline(x: float, y: float, w: float, h: float, radius: float = 5.0) -> str:
+    r = min(radius, w / 2, h / 2)
     f = _fmt
     return ('M%s,%sH%sQ%s,%s %s,%sV%sQ%s,%s %s,%sH%sQ%s,%s %s,%sV%sQ%s,%s %s,%sZ' % (
         f(x + r), f(y), f(x + w - r), f(x + w), f(y), f(x + w), f(y + r), f(y + h - r), f(x + w), f(y + h), f(x + w - r), f(y + h), f(x + r), f(x), f(y + h),
@@ -234,12 +235,22 @@ def card_item(spec: CardSpec, x: float = 0.0, y: float = 0.0) -> dict[str, Any]:
     w, h, S = n['width'], n['height'], n['size']
     border = spec.border or spec.symbol
     style = dict(spec.text_style)
-    outline = {'kind': 'path', 'd': _outline(0, 0, w, h), 'paint': {'fill': spec.fill, 'stroke': border, 'stroke-width': spec.outline_width}}
+    d = _outline(0, 0, w, h)
+    if spec.shape == 'activity':
+        d = _outline(0, 0, w, h, 12.0)
+    elif spec.shape == 'frame':
+        d = _outline(0, 0, w, h, 0.0)
+    elif spec.shape == 'note':
+        d = 'M0,0H%sL%s,16V%sH0Z M%s,0V16H%s' % (_fmt(w - 16), _fmt(w), _fmt(h), _fmt(w - 16), _fmt(w))
+    outline = {'kind': 'path', 'd': d, 'paint': {'fill': spec.fill, 'stroke': border, 'stroke-width': spec.outline_width}}
     if spec.border_style == 'dashed':
         outline['paint']['stroke-dasharray'] = '6 4'
     elif spec.border_style == 'dotted':
         outline['paint']['stroke-dasharray'] = '2 3'
     prims: list[dict[str, Any]] = [outline]
+    if spec.shape == 'frame':                                  # a frame role: a square outline with a dashed rule inset by 5
+        prims.append({'kind': 'rect', 'bounds': {'x': 5, 'y': 5, 'width': w - 10, 'height': h - 10},
+                      'paint': {'fill': 'none', 'stroke': border, 'stroke-width': 0.7, 'stroke-dasharray': '2 2'}})
     if n['table'] is not None:
         from . import table as table_module
         prims.extend(table_module.paint(spec.table, n['table'], n['header']))

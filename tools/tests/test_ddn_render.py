@@ -430,3 +430,72 @@ class PlannerTests(unittest.TestCase):
         frame, inner, other = (0, 0, 400, 200), (20, 20, 100, 50), (300, 20, 80, 50)
         routed = planner.route_connectors([frame, inner, other], [self.link(1, 2)], margin=14)
         self.assertTrue(routed[0].routed)
+
+
+# ---------------------------------------------------------------------------------------------------------------------------------------------------------
+# Reading DDN text into a scene (parse, scene).
+
+from pgadmin.cdeadmin.ddn_render import parse, scene as scene_module  # noqa: E402
+
+CONFORMANCE = Path('/home/dcalford/Sandbox/Diagram-Design-Notation/standard/conformance')
+
+
+def _close(a, b, tolerance=0.02):
+    """DDN's compare rule with its text-width tolerance: same shape, numbers (also those inside path strings) within the tolerance."""
+    import re
+    if isinstance(a, dict) and isinstance(b, dict):
+        return a.keys() == b.keys() and all(_close(a[k], b[k]) for k in a)
+    if isinstance(a, list) and isinstance(b, list):
+        return len(a) == len(b) and all(_close(x, y) for x, y in zip(a, b))
+    if isinstance(a, (int, float)) and isinstance(b, (int, float)) and not isinstance(a, bool):
+        return abs(a - b) <= tolerance
+    if isinstance(a, str) and isinstance(b, str) and re.search(r'\d', a):
+        ta, tb = (re.findall(r'-?\d+\.?\d*|[A-Za-z]', v) for v in (a, b))
+        return len(ta) == len(tb) and all(x == y or (re.match(r'-?\d', x) and re.match(r'-?\d', y) and abs(float(x) - float(y)) <= tolerance) for x, y in zip(ta, tb))
+    return a == b
+
+
+class ParseTests(unittest.TestCase):
+    def test_structure_and_values(self):
+        text = 'version ddn-next-1\n\nelement "a" as "dataset"\n    with\n        id "a"\n        title "A \\"quoted\\" title"\n        size\n            width 100\n            pinned true\n'
+        document = parse.read_document(text)
+        record = document['records'][0]
+        self.assertEqual((document['version'], record.kind, record.id, record.role), ('ddn-next-1', 'element', 'a', 'dataset'))
+        self.assertEqual(record.props['title'], 'A "quoted" title')
+        self.assertEqual(record.props['size'], {'width': 100, 'pinned': True})
+
+    def test_repeated_items_become_a_list(self):
+        text = 'view "v" as "ddn@1"\n    with\n        selection\n            include\n                item\n                    id "a"\n                item\n                    id "b"\n'
+        view = parse.read_document(text)['records'][0]
+        self.assertEqual(view.props['selection']['include']['items'], [{'id': 'a'}, {'id': 'b'}])
+
+    @unittest.skipUnless(CONFORMANCE.is_dir(), 'the DDN conformance set is not checked out')
+    def test_every_conformance_document_reads(self):
+        for path in sorted((CONFORMANCE / 'ddn').glob('*.ddn')):
+            self.assertTrue(parse.read_document(path.read_text(encoding='utf-8'))['records'], path.name)
+
+
+@unittest.skipUnless(CONFORMANCE.is_dir(), 'the DDN conformance set is not checked out')
+class SceneReaderTests(unittest.TestCase):
+    """A card read from DDN text equals DDN's reference card for the same text. Positions are not compared: the reference puts the content below a view frame
+    that DDN's rendering chapters do not describe."""
+    CASES = ['001-card-short', '004-card-long-word', '007-card-empty', '009-card-no-title', '012-card-service', '045-role-note']
+
+    def test_cards_equal_the_reference(self):
+        for case in self.CASES:
+            reference = [i for i in json.loads(next((CONFORMANCE / 'scenes').glob(case + '*')).read_text(encoding='utf-8'))['items'] if i['target'] != 'view']
+            built = scene_module.build_scene(next((CONFORMANCE / 'ddn').glob(case + '*')).read_text(encoding='utf-8'))['items']
+            self.assertEqual(len(reference), len(built), case)
+            for want, got in zip(reference, built):
+                self.assertEqual((want['bounds']['width'], want['bounds']['height']), (got['bounds']['width'], got['bounds']['height']), case)
+                self.assertTrue(_close(want['primitives'], got['primitives']), case)
+
+    def test_what_is_left_out_is_reported(self):
+        built = scene_module.build_scene(next((CONFORMANCE / 'ddn').glob('046-*')).read_text(encoding='utf-8'))
+        codes = {d['code'] for d in built['diagnostics']}
+        self.assertIn('relations-not-drawn', codes)
+        self.assertIn('view-frame-not-specified', codes)
+
+    def test_renders_to_svg(self):
+        svg, _ = scene_module.render_svg(next((CONFORMANCE / 'ddn').glob('001-*')).read_text(encoding='utf-8'))
+        self.assertTrue(svg.startswith('<svg') and 'Alpha' in svg)
