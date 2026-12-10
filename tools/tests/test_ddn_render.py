@@ -386,3 +386,47 @@ class AttachmentTests(unittest.TestCase):
         self.assertEqual(self.point((300, 0, 100, 50), shaped=True, outlines=self.DIAMOND), (100, 25))
         self.assertEqual(self.point((300, 0, 100, 50), shaped=True, outlines=self.DIAMOND, side='north', fraction=0.25), (25, 12.5))
         self.assertEqual(self.point((300, 0, 100, 50), shaped=True, outlines=[]), (100, 25))        # no outline: the box side
+
+
+# ---------------------------------------------------------------------------------------------------------------------------------------------------------
+# The connector planner (rendering-planner.md section 7, examples 1 to 7).
+
+from pgadmin.cdeadmin.ddn_render import planner  # noqa: E402
+
+
+class PlannerTests(unittest.TestCase):
+    """The worked examples are reproduced with a margin of 14, which is the reference router's own default. The chapter says the examples use margin 16, but its
+    numbers (a stub at 114, a lane at -40, gap middles at 125 and 255) are those of margin 14: an open point for DDN."""
+    A, B = (0, 0, 100, 50), (300, 0, 100, 50)
+
+    def plan(self, boxes, connectors, **kw):
+        routed = planner.route_connectors(boxes, connectors, margin=14, **kw)
+        return None if routed is None else [[(round(x, 2), round(y, 2)) for x, y in r.points] for r in routed]
+
+    @staticmethod
+    def link(a, b):
+        return planner.Connector(planner.End(a), planner.End(b))
+
+    def test_straight_and_offset(self):
+        self.assertEqual(self.plan([self.A, self.B], [self.link(0, 1)]), [[(100, 25), (300, 25)]])
+        self.assertEqual(self.plan([self.A, (300, 150, 100, 50)], [self.link(0, 1)]), [[(100, 25), (200, 25), (200, 175), (300, 175)]])
+
+    def test_an_obstacle_in_the_way(self):
+        self.assertEqual(self.plan([self.A, self.B, (150, -10, 60, 70)], [self.link(0, 1)]), [[(100, 25), (125, 25), (125, -40), (255, -40), (255, 25), (300, 25)]])
+
+    def test_a_pair_and_three_are_spread_apart(self):
+        self.assertEqual(self.plan([self.A, self.B], [self.link(0, 1), self.link(1, 0)]), [[(100, 17), (300, 17)], [(300, 33), (100, 33)]])
+        lines = self.plan([self.A, self.B], [self.link(0, 1)] * 3)
+        self.assertEqual([line[0][1] for line in lines], [9, 25, 41])
+
+    def test_a_fixed_end_keeps_its_stub_as_its_own_segment(self):
+        routed = self.plan([self.A, self.B], [planner.Connector(planner.End(0, (100, 10), 'east'), planner.End(1))])
+        self.assertEqual(routed, [[(100, 10), (114, 10), (114, 10), (200, 10), (200, 25), (300, 25)]])
+
+    def test_over_the_budget_there_is_no_plan(self):
+        self.assertIsNone(self.plan([self.A, self.B], [self.link(0, 1)], max_grid=4))
+
+    def test_a_container_is_not_an_obstacle(self):
+        frame, inner, other = (0, 0, 400, 200), (20, 20, 100, 50), (300, 20, 80, 50)
+        routed = planner.route_connectors([frame, inner, other], [self.link(1, 2)], margin=14)
+        self.assertTrue(routed[0].routed)
