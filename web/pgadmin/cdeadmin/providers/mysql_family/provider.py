@@ -1,6 +1,7 @@
 """Shared MySQL wire, distinct MySQL and MariaDB semantic profiles."""
 
 import copy
+import datetime
 import hashlib
 import json
 import os
@@ -46,7 +47,8 @@ MYSQL_PROFILE = PilotProfile(
      'partition', 'tablespace', 'logfile-group', 'ndb-node', 'x-collection',
      'user', 'role', 'privilege', 'plugin', 'component', 'library', 'loadable-function',
      'replication-channel', 'group-replication', 'group-replication-member', 'resource-group', 'system-variable', 'session', 'metric',
-     'character-set', 'collation', 'storage-engine', 'spatial-reference-system', 'server-link'),
+     'character-set', 'collation', 'storage-engine', 'spatial-reference-system', 'server-link',
+     'server-status'),
     ('mysql-shell', 'backup', 'replication', 'account-administration'),
     semantic_sql_dialect={
         'contract_complete': True,
@@ -97,7 +99,7 @@ MARIADB_PROFILE = PilotProfile(
      'plugin', 'available-plugin', 'replication-channel', 'server-link', 'loadable-function', 'metric', 'session',
      'system-variable', 'lock', 'lock-wait', 'table-storage', 'binary-log',
      'binary-log-event', 'binary-log-status', 'log-configuration',
-     'general-log-entry', 'slow-query', 'tls-configuration',
+     'general-log-entry', 'slow-query', 'tls-configuration', 'server-status',
      'character-set', 'collation', 'storage-engine'),
     ('mariadb-client', 'mariadb-dump', 'mariadb-upgrade', 'replication',
      'user-administration'),
@@ -193,6 +195,7 @@ def _administration(profile):
         'privilege': frozenset({'inspect', 'grant', 'revoke'}),
         'plugin': frozenset({'inspect', 'create', 'drop'}),
         'metric': frozenset({'inspect'}),
+        'server-status': frozenset({'inspect'}),
     }
     if profile is MYSQL_PROFILE:
         common['server'] |= frozenset({'refresh_session_metadata'})
@@ -282,7 +285,7 @@ def _administration(profile):
                 'session', 'system-variable', 'lock', 'lock-wait',
                 'table-storage', 'binary-log', 'binary-log-status',
                 'binary-log-event', 'log-configuration',
-                'general-log-entry', 'slow-query', 'tls-configuration'):
+                'general-log-entry', 'slow-query', 'tls-configuration', 'server-status'):
             common[resource_kind] = frozenset({'inspect'})
         common['system-variable'] = frozenset({'inspect', 'set_global'})
         common['session'] = frozenset({
@@ -2513,7 +2516,7 @@ def _resources(connection, request, profile=MYSQL_PROFILE):
                     'character-set', 'collation', 'storage-engine', 'replication-channel',
                     'group-replication', 'group-replication-member', 'server-link', 'spatial-reference-system', 'lock', 'lock-wait',
                     'binary-log', 'binary-log-status', 'binary-log-event', 'general-log-entry',
-                    'slow-query', 'log-configuration', 'tls-configuration'}:
+                    'slow-query', 'log-configuration', 'tls-configuration', 'server-status'}:
                 resource.setdefault('native', {})['navigator_scope'] = 'server'
             if (path and path[0] in system_databases) or (
                     kind == 'database' and name in system_databases):
@@ -3759,6 +3762,44 @@ def _resources(connection, request, profile=MYSQL_PROFILE):
             str(name).upper(): value
             for name, value in optional(status_source)
         }
+        limits = optional(
+            'SELECT @@max_connections, @@character_set_server, '
+            '@@collation_server, @@log_bin'
+        )
+        limit_names = ('max_connections', 'character_set_server', 'collation_server', 'log_bin')
+        observed_server = (
+            dict(zip(server_names, server_observation[0])) if server_observation else {})
+        limit_values = dict(zip(limit_names, limits[0])) if limits else {}
+
+        def status_number(name):
+            """A counter the server reported, or None: an absent value is never zero."""
+            raw = values.get(name.upper())
+            try:
+                return None if raw is None else int(raw)
+            except (TypeError, ValueError):
+                return None
+
+        # A read-only snapshot of what the server reports now. A value the server does not report is
+        # None, never zero; observed_at says when this one reading was taken.
+        add('server-status', [], 'Server status', {
+            'version': observed_server.get('version'),
+            'version_comment': observed_server.get('version_comment'),
+            'uptime_seconds': status_number('UPTIME'),
+            'threads_connected': status_number('THREADS_CONNECTED'),
+            'threads_running': status_number('THREADS_RUNNING'),
+            'max_connections': limit_values.get('max_connections'),
+            'max_used_connections': status_number('MAX_USED_CONNECTIONS'),
+            'connections_total': status_number('CONNECTIONS'),
+            'aborted_connects': status_number('ABORTED_CONNECTS'),
+            'questions': status_number('QUESTIONS'),
+            'slow_queries': status_number('SLOW_QUERIES'),
+            'character_set_server': limit_values.get('character_set_server'),
+            'collation_server': limit_values.get('collation_server'),
+            'log_bin': limit_values.get('log_bin'),
+            'default_storage_engine': observed_server.get('default_storage_engine'),
+            'observed_at': datetime.datetime.now(datetime.timezone.utc).isoformat(timespec='seconds'),
+            'administration': {'allowed_operations': ['inspect']},
+        })
         for metric in _metric_records(profile):
             native_name = metric['native_name']
             add('metric', ['Metrics'], native_name, {

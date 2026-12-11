@@ -139,6 +139,7 @@
       "group_id": "activity",
       "title": "Activity",
       "kinds": [
+        "server-status",
         "session",
         "metric"
       ],
@@ -187,7 +188,8 @@
     "view": "object.view",
     "x-collection": "object.table",
     "logfile-group": "object.tablespace",
-    "ndb-node": "object.server"
+    "ndb-node": "object.server",
+    "server-status": "object.statistics"
   },
   "system_object_group": "system",
   "resource_children": {

@@ -123,6 +123,7 @@
       "group_id": "activity",
       "title": "Activity",
       "kinds": [
+        "server-status",
         "session",
         "prepared-transaction"
       ],
@@ -236,6 +237,7 @@
     "pgagent-step": "object.job",
     "parameter-acl": "object.privilege",
     "prepared-transaction": "object.session",
-    "session": "object.session"
+    "session": "object.session",
+    "server-status": "object.statistics"
   }
 }

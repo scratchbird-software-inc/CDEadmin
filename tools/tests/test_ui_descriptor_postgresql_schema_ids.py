@@ -21,6 +21,8 @@ SHELL_IDS = {'variant'}
 # parameter resets and foreign option grids. They are sent to the provider,
 # never to a pgAdmin template, so they are not ui.js ids.
 PROVIDER_TREE_IDS = {
+    # Server status (DM-ADM-03): read-only values the provider reports; never sent to a pgAdmin template.
+    'started_at', 'uptime_seconds', 'observed_at', 'connections', 'active_sessions', 'max_connections', 'superuser_reserved_connections', 'in_recovery', 'data_checksums', 'wal_level', 'server_encoding', 'time_zone',
     # Native pg_attribute.attgenerated storage kind (s/v), absent from the inherited editor.
     'generated_kind',
     'revoke', 'reset_fillfactor', 'reset_toast_tuple_target',

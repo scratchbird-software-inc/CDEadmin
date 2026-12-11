@@ -1,0 +1,170 @@
+{
+  "schema": "cdeadmin.ui-form.v1",
+  "engine": "postgresql",
+  "family": "engine_object",
+  "resource_kinds": [
+    "server-status"
+  ],
+  "form_reference": "SR-F-031151",
+  "status": "complete",
+  "engine_tab_title": "PostgreSQL",
+  "omitted_tabs": [],
+  "gaps": [],
+  "fields": [
+    {
+      "field_id": "name",
+      "label": "Server status",
+      "tab": "General",
+      "control": "text",
+      "readonly": true,
+      "initial_value_path": [
+        "display_name"
+      ]
+    },
+    {
+      "field_id": "version",
+      "label": "Server version",
+      "tab": "General",
+      "control": "text",
+      "readonly": true,
+      "initial_value_path": [
+        "native",
+        "version"
+      ]
+    },
+    {
+      "field_id": "started_at",
+      "label": "Started at",
+      "tab": "General",
+      "control": "text",
+      "readonly": true,
+      "initial_value_path": [
+        "native",
+        "started_at"
+      ]
+    },
+    {
+      "field_id": "uptime_seconds",
+      "label": "Uptime (seconds)",
+      "tab": "General",
+      "control": "number",
+      "readonly": true,
+      "initial_value_path": [
+        "native",
+        "uptime_seconds"
+      ]
+    },
+    {
+      "field_id": "observed_at",
+      "label": "Read at",
+      "tab": "General",
+      "control": "text",
+      "readonly": true,
+      "initial_value_path": [
+        "native",
+        "observed_at"
+      ],
+      "help": "This is one reading taken when the server was inspected; it does not update."
+    },
+    {
+      "field_id": "connections",
+      "label": "Client connections",
+      "tab": "Definition",
+      "control": "number",
+      "readonly": true,
+      "initial_value_path": [
+        "native",
+        "connections"
+      ]
+    },
+    {
+      "field_id": "active_sessions",
+      "label": "Active sessions",
+      "tab": "Definition",
+      "control": "number",
+      "readonly": true,
+      "initial_value_path": [
+        "native",
+        "active_sessions"
+      ],
+      "help": "Empty unless this role is a superuser or a member of pg_read_all_stats: PostgreSQL does not describe other roles' sessions to anyone else."
+    },
+    {
+      "field_id": "max_connections",
+      "label": "Connection limit",
+      "tab": "Definition",
+      "control": "number",
+      "readonly": true,
+      "initial_value_path": [
+        "native",
+        "max_connections"
+      ]
+    },
+    {
+      "field_id": "superuser_reserved_connections",
+      "label": "Connections reserved for superusers",
+      "tab": "Definition",
+      "control": "number",
+      "readonly": true,
+      "initial_value_path": [
+        "native",
+        "superuser_reserved_connections"
+      ]
+    },
+    {
+      "field_id": "in_recovery",
+      "label": "In recovery",
+      "tab": "Engine",
+      "control": "boolean",
+      "readonly": true,
+      "initial_value_path": [
+        "native",
+        "in_recovery"
+      ]
+    },
+    {
+      "field_id": "data_checksums",
+      "label": "Data checksums",
+      "tab": "Engine",
+      "control": "text",
+      "readonly": true,
+      "initial_value_path": [
+        "native",
+        "data_checksums"
+      ]
+    },
+    {
+      "field_id": "wal_level",
+      "label": "WAL level",
+      "tab": "Engine",
+      "control": "text",
+      "readonly": true,
+      "initial_value_path": [
+        "native",
+        "wal_level"
+      ]
+    },
+    {
+      "field_id": "server_encoding",
+      "label": "Server encoding",
+      "tab": "Engine",
+      "control": "text",
+      "readonly": true,
+      "initial_value_path": [
+        "native",
+        "server_encoding"
+      ]
+    },
+    {
+      "field_id": "time_zone",
+      "label": "Server time zone",
+      "tab": "Engine",
+      "control": "text",
+      "readonly": true,
+      "initial_value_path": [
+        "native",
+        "time_zone"
+      ]
+    }
+  ]
+}

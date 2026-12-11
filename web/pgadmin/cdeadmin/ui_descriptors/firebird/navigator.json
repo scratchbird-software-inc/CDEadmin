@@ -12,6 +12,7 @@
       "title": "Monitoring",
       "icon_key": "folder.monitoring",
       "kinds": [
+        "server-status",
         "metric",
         "attachment"
       ],
@@ -289,6 +290,7 @@
     "authentication-mapping": "object.authentication-mapping",
     "global-authentication-mapping": "object.global-authentication-mapping",
     "database": "object.database",
-    "server": "object.server"
+    "server": "object.server",
+    "server-status": "object.statistics"
   }
 }

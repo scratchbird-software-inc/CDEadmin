@@ -7,6 +7,7 @@ CATALOG_KINDS = frozenset({
     'package', 'exception', 'role', 'character-set', 'collation', 'user',
     'publication', 'configuration', 'authentication-mapping',
     'global-authentication-mapping', 'privilege', 'shadow', 'storage-file', 'attachment',
+    'server-status',
 })
 
 

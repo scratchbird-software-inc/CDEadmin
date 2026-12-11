@@ -1051,6 +1051,22 @@
           "tier": 1
         }
       ]
+    },
+    {
+      "resource_kind": "server-status",
+      "family": "engine_object",
+      "title": "Server status",
+      "parent_kinds": [
+        "server"
+      ],
+      "operations": [
+        {
+          "operation_id": "inspect",
+          "tier": 1,
+          "mutation_class": "read"
+        }
+      ],
+      "form": "forms/server-status.form.json"
     }
   ],
   "sql_builder": {

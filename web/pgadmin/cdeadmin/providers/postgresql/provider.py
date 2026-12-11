@@ -76,20 +76,37 @@ EVIDENCE_REFERENCE = 'cde-prep-050:postgresql-preservation-20260831'
 CATALOG_KINDS = frozenset({'database', 'schema', 'table', 'conversion',
                            'operator-class', 'operator-family', 'access-method', 'transform', 'operator', 'aggregate', 'large-object',
                            'role', 'tablespace', 'replica-node',
-                           'pgagent-job'})
+                           'pgagent-job', 'server-status'})
 # Server-level kinds below the server root (M3, 2026-11-11): the inherited
 # tree's Login/Group Roles, Tablespaces, Replica Nodes and pgAgent Jobs
 # collections.
 SERVER_LEVEL_KINDS = frozenset({'role', 'tablespace', 'replica-node',
-                                'pgagent-job'})
+                                'pgagent-job', 'server-status'})
 # Relation kinds whose pg_attribute facts become column children (M3).
 COLUMN_OWNER_KINDS = frozenset({'table', 'partitioned-table', 'view',
                                 'materialized-view', 'foreign-table'})
 # Kinds listed at server scope (M3, 2026-11-11): the inherited tree's
 # server-level collections beside the databases.
 SERVER_SCOPE_KINDS = ('database', 'role', 'tablespace', 'replica-node',
-                      'pgagent-job')
+                      'pgagent-job', 'server-status')
 TABULAR_RENDER_CAPABILITY = 'postgresql.result.tabular.render'
+SERVER_STATUS_SQL = """SELECT 1 AS oid, 'Server status' AS name,
+    pg_catalog.current_setting('server_version') AS version,
+    pg_catalog.pg_postmaster_start_time()::pg_catalog.text AS started_at,
+    pg_catalog.floor(pg_catalog.date_part('epoch', pg_catalog.now() - pg_catalog.pg_postmaster_start_time()))::pg_catalog.int8 AS uptime_seconds,
+    (SELECT pg_catalog.count(*) FROM pg_catalog.pg_stat_activity WHERE backend_type = 'client backend')::pg_catalog.int8 AS connections,
+    pg_catalog.current_setting('max_connections')::pg_catalog.int8 AS max_connections,
+    pg_catalog.current_setting('superuser_reserved_connections')::pg_catalog.int8 AS superuser_reserved_connections,
+    CASE WHEN (SELECT rolsuper FROM pg_catalog.pg_roles WHERE rolname = current_user)
+              OR pg_catalog.pg_has_role(current_user, 'pg_read_all_stats', 'member')
+         THEN (SELECT pg_catalog.count(*) FROM pg_catalog.pg_stat_activity
+               WHERE backend_type = 'client backend' AND state = 'active')::pg_catalog.int8 END AS active_sessions,
+    pg_catalog.pg_is_in_recovery() AS in_recovery,
+    pg_catalog.current_setting('data_checksums') AS data_checksums,
+    pg_catalog.current_setting('wal_level') AS wal_level,
+    pg_catalog.current_setting('server_encoding') AS server_encoding,
+    pg_catalog.current_setting('TimeZone') AS time_zone,
+    pg_catalog.now()::pg_catalog.text AS observed_at"""
 
 TOOL_DISPOSITIONS = {
     'backup': 'provider-local-existing-tool',
@@ -397,6 +414,12 @@ class PostgreSQLCatalogSource:
                     row.update(has_connstr=has_connstr, steps=steps,
                                schedules=schedules)
             return rows
+        if catalog_kind == 'server-status':
+            # One read-only reading of what the server reports now, on the user's own connection. A value
+            # the server will not show this user is NULL (never zero): sessions of other roles are only
+            # described to superusers and members of pg_read_all_stats.
+            status, result = connection.execute_dict(SERVER_STATUS_SQL)
+            return self._rows(status, result)
         if catalog_kind == 'replica-node':
             # The inherited Replica Nodes collection: pg_stat_replication
             # rows joined to their slots, keyed by the walsender pid. The
@@ -2060,6 +2083,8 @@ class PostgreSQLProvider:
             if column in row:
                 native['privileges'] = parse_acl_items(row.get(column), codes)
                 apply_default_acl(catalog_kind, native, row, 0)
+        if catalog_kind == 'server-status':
+            native['status_facts'] = {key: value for key, value in row.items() if key not in ('oid', 'name')}
         if catalog_kind == 'pgagent-job':
             from .pgagent import facts as job_facts
             native['job_facts'] = job_facts(native)

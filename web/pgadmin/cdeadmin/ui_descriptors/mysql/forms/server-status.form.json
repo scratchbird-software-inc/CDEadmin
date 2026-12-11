@@ -1,0 +1,192 @@
+{
+  "schema": "cdeadmin.ui-form.v1",
+  "engine": "mysql",
+  "family": "engine_object",
+  "resource_kinds": [
+    "server-status"
+  ],
+  "form_reference": "SR-F-031150",
+  "status": "complete",
+  "engine_tab_title": "MySQL",
+  "omitted_tabs": [],
+  "gaps": [],
+  "fields": [
+    {
+      "field_id": "name",
+      "label": "Server status",
+      "tab": "General",
+      "control": "text",
+      "readonly": true,
+      "initial_value_path": [
+        "display_name"
+      ]
+    },
+    {
+      "field_id": "version",
+      "label": "Server version",
+      "tab": "General",
+      "control": "text",
+      "readonly": true,
+      "initial_value_path": [
+        "native",
+        "version"
+      ]
+    },
+    {
+      "field_id": "uptime_seconds",
+      "label": "Uptime (seconds)",
+      "tab": "General",
+      "control": "number",
+      "readonly": true,
+      "initial_value_path": [
+        "native",
+        "uptime_seconds"
+      ],
+      "help": "Seconds since the server started, as it reports now. Empty when the server does not report it."
+    },
+    {
+      "field_id": "observed_at",
+      "label": "Read at",
+      "tab": "General",
+      "control": "text",
+      "readonly": true,
+      "initial_value_path": [
+        "native",
+        "observed_at"
+      ],
+      "help": "This is one reading taken when the server was inspected; it does not update."
+    },
+    {
+      "field_id": "threads_connected",
+      "label": "Connected threads",
+      "tab": "Definition",
+      "control": "number",
+      "readonly": true,
+      "initial_value_path": [
+        "native",
+        "threads_connected"
+      ]
+    },
+    {
+      "field_id": "threads_running",
+      "label": "Running threads",
+      "tab": "Definition",
+      "control": "number",
+      "readonly": true,
+      "initial_value_path": [
+        "native",
+        "threads_running"
+      ]
+    },
+    {
+      "field_id": "max_connections",
+      "label": "Connection limit",
+      "tab": "Definition",
+      "control": "number",
+      "readonly": true,
+      "initial_value_path": [
+        "native",
+        "max_connections"
+      ]
+    },
+    {
+      "field_id": "max_used_connections",
+      "label": "Most connections used since start",
+      "tab": "Definition",
+      "control": "number",
+      "readonly": true,
+      "initial_value_path": [
+        "native",
+        "max_used_connections"
+      ]
+    },
+    {
+      "field_id": "connections_total",
+      "label": "Connection attempts since start",
+      "tab": "Definition",
+      "control": "number",
+      "readonly": true,
+      "initial_value_path": [
+        "native",
+        "connections_total"
+      ]
+    },
+    {
+      "field_id": "aborted_connects",
+      "label": "Failed connection attempts since start",
+      "tab": "Definition",
+      "control": "number",
+      "readonly": true,
+      "initial_value_path": [
+        "native",
+        "aborted_connects"
+      ]
+    },
+    {
+      "field_id": "questions",
+      "label": "Statements run since start",
+      "tab": "Definition",
+      "control": "number",
+      "readonly": true,
+      "initial_value_path": [
+        "native",
+        "questions"
+      ]
+    },
+    {
+      "field_id": "slow_queries",
+      "label": "Slow statements since start",
+      "tab": "Definition",
+      "control": "number",
+      "readonly": true,
+      "initial_value_path": [
+        "native",
+        "slow_queries"
+      ]
+    },
+    {
+      "field_id": "character_set_server",
+      "label": "Server character set",
+      "tab": "Engine",
+      "control": "text",
+      "readonly": true,
+      "initial_value_path": [
+        "native",
+        "character_set_server"
+      ]
+    },
+    {
+      "field_id": "collation_server",
+      "label": "Server collation",
+      "tab": "Engine",
+      "control": "text",
+      "readonly": true,
+      "initial_value_path": [
+        "native",
+        "collation_server"
+      ]
+    },
+    {
+      "field_id": "default_storage_engine",
+      "label": "Default storage engine",
+      "tab": "Engine",
+      "control": "text",
+      "readonly": true,
+      "initial_value_path": [
+        "native",
+        "default_storage_engine"
+      ]
+    },
+    {
+      "field_id": "log_bin",
+      "label": "Binary logging",
+      "tab": "Engine",
+      "control": "text",
+      "readonly": true,
+      "initial_value_path": [
+        "native",
+        "log_bin"
+      ]
+    }
+  ]
+}

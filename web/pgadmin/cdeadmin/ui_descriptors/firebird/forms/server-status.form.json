@@ -1,0 +1,225 @@
+{
+  "schema": "cdeadmin.ui-form.v1",
+  "engine": "firebird",
+  "family": "engine_object",
+  "resource_kinds": [
+    "server-status"
+  ],
+  "form_reference": "SR-F-031152",
+  "status": "complete",
+  "engine_tab_title": "Firebird",
+  "omitted_tabs": [],
+  "gaps": [],
+  "fields": [
+    {
+      "field_id": "name",
+      "label": "Server status",
+      "tab": "General",
+      "control": "text",
+      "readonly": true,
+      "initial_value_path": [
+        "display_name"
+      ]
+    },
+    {
+      "field_id": "engine_version",
+      "label": "Firebird version",
+      "tab": "General",
+      "control": "text",
+      "readonly": true,
+      "initial_value_path": [
+        "native",
+        "engine_version"
+      ]
+    },
+    {
+      "field_id": "uptime",
+      "label": "Uptime",
+      "tab": "General",
+      "control": "text",
+      "readonly": true,
+      "initial_value_path": [
+        "native",
+        "uptime"
+      ],
+      "help": "Firebird does not report when the server started."
+    },
+    {
+      "field_id": "observed_at",
+      "label": "Read at",
+      "tab": "General",
+      "control": "text",
+      "readonly": true,
+      "initial_value_path": [
+        "native",
+        "observed_at"
+      ],
+      "help": "One reading taken when the status was inspected; it does not update."
+    },
+    {
+      "field_id": "attachments",
+      "label": "User attachments",
+      "tab": "Definition",
+      "control": "number",
+      "readonly": true,
+      "initial_value_path": [
+        "native",
+        "attachments"
+      ]
+    },
+    {
+      "field_id": "active_statements",
+      "label": "Running statements",
+      "tab": "Definition",
+      "control": "number",
+      "readonly": true,
+      "initial_value_path": [
+        "native",
+        "active_statements"
+      ]
+    },
+    {
+      "field_id": "ods_major",
+      "label": "ODS major version",
+      "tab": "Definition",
+      "control": "text",
+      "readonly": true,
+      "initial_value_path": [
+        "native",
+        "ods_major"
+      ]
+    },
+    {
+      "field_id": "ods_minor",
+      "label": "ODS minor version",
+      "tab": "Definition",
+      "control": "text",
+      "readonly": true,
+      "initial_value_path": [
+        "native",
+        "ods_minor"
+      ]
+    },
+    {
+      "field_id": "page_size",
+      "label": "Page size",
+      "tab": "Definition",
+      "control": "text",
+      "readonly": true,
+      "initial_value_path": [
+        "native",
+        "page_size"
+      ]
+    },
+    {
+      "field_id": "allocated_pages",
+      "label": "Allocated pages",
+      "tab": "Definition",
+      "control": "text",
+      "readonly": true,
+      "initial_value_path": [
+        "native",
+        "allocated_pages"
+      ]
+    },
+    {
+      "field_id": "page_buffers",
+      "label": "Page buffers",
+      "tab": "Definition",
+      "control": "text",
+      "readonly": true,
+      "initial_value_path": [
+        "native",
+        "page_buffers"
+      ]
+    },
+    {
+      "field_id": "sql_dialect",
+      "label": "SQL dialect",
+      "tab": "Engine",
+      "control": "text",
+      "readonly": true,
+      "initial_value_path": [
+        "native",
+        "sql_dialect"
+      ]
+    },
+    {
+      "field_id": "forced_writes",
+      "label": "Forced writes",
+      "tab": "Engine",
+      "control": "text",
+      "readonly": true,
+      "initial_value_path": [
+        "native",
+        "forced_writes"
+      ]
+    },
+    {
+      "field_id": "read_only",
+      "label": "Read only",
+      "tab": "Engine",
+      "control": "text",
+      "readonly": true,
+      "initial_value_path": [
+        "native",
+        "read_only"
+      ]
+    },
+    {
+      "field_id": "sweep_interval",
+      "label": "Sweep interval",
+      "tab": "Engine",
+      "control": "text",
+      "readonly": true,
+      "initial_value_path": [
+        "native",
+        "sweep_interval"
+      ]
+    },
+    {
+      "field_id": "oldest_transaction",
+      "label": "Oldest transaction",
+      "tab": "Engine",
+      "control": "text",
+      "readonly": true,
+      "initial_value_path": [
+        "native",
+        "oldest_transaction"
+      ]
+    },
+    {
+      "field_id": "next_transaction",
+      "label": "Next transaction",
+      "tab": "Engine",
+      "control": "text",
+      "readonly": true,
+      "initial_value_path": [
+        "native",
+        "next_transaction"
+      ]
+    },
+    {
+      "field_id": "backup_state",
+      "label": "Backup state",
+      "tab": "Engine",
+      "control": "text",
+      "readonly": true,
+      "initial_value_path": [
+        "native",
+        "backup_state"
+      ]
+    },
+    {
+      "field_id": "shutdown_mode",
+      "label": "Shutdown mode",
+      "tab": "Engine",
+      "control": "text",
+      "readonly": true,
+      "initial_value_path": [
+        "native",
+        "shutdown_mode"
+      ]
+    }
+  ]
+}

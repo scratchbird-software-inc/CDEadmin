@@ -91,6 +91,7 @@
       "group_id": "operations",
       "title": "Administration",
       "kinds": [
+        "server-status",
         "server-link",
         "loadable-function",
         "session",
@@ -172,6 +173,7 @@
     "general-log-entry": "object.general-log-entry",
     "slow-query": "object.slow-query",
     "metric": "object.metric",
-    "tls-configuration": "object.tls-configuration"
+    "tls-configuration": "object.tls-configuration",
+    "server-status": "object.statistics"
   }
 }

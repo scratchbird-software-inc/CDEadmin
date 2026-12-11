@@ -181,6 +181,9 @@ def qualify(runtime_source, evidence, *, require_activation=False):
                 assert not any(item['resource_kind'] in {
                     'server', 'service-operation'} for item in
                     catalog['objects'])
+                # Attachments are a network-provider kind; the status block is offered in both.
+                assert not any(item['resource_kind'] == 'attachment' for item in resources)
+                assert sum(item['resource_kind'] == 'server-status' for item in resources) == 1
                 provider.close()
                 assert not provider.client._connections
                 provider = None

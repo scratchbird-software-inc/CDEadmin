@@ -594,7 +594,7 @@ class PostgreSQLProviderContractTests(unittest.TestCase):
             'tablespace': [{'oid': 1663, 'name': 'pg_default'}],
             # Replica Nodes and pgAgent Jobs (M3): listed at server scope
             # too; none here.
-            'replica-node': [], 'pgagent-job': [],
+            'replica-node': [], 'pgagent-job': [], 'server-status': [],
         }
         self.provider._catalog = SimpleNamespace(
             read=lambda kind, route, object_id=None: rows[kind])
@@ -618,7 +618,7 @@ class PostgreSQLProviderContractTests(unittest.TestCase):
 
     def test_server_scope_lists_replica_nodes_by_walsender_pid(self):
         rows = {'database': [], 'role': [], 'tablespace': [],
-                'pgagent-job': [],
+                'pgagent-job': [], 'server-status': [],
                 'replica-node': [{'pid': 4242, 'name': 'Standby [10.0.0.9]',
                                   'state': 'streaming',
                                   'slot_name': 'standby_a'}]}
@@ -653,9 +653,25 @@ class PostgreSQLProviderContractTests(unittest.TestCase):
         for key in ('resource_id', 'display_path', 'authority_path'):
             self.assertEqual(node[key], inspected[key], key)
 
+    def test_server_scope_lists_one_read_only_server_status(self):
+        rows = {'database': [], 'role': [], 'tablespace': [], 'replica-node': [], 'pgagent-job': [],
+                'server-status': [{'oid': 1, 'name': 'Server status', 'version': '18.3', 'uptime_seconds': 90,
+                                   'connections': 4, 'max_connections': 100, 'active_sessions': None}]}
+        self.provider._catalog = SimpleNamespace(read=lambda kind, route, object_id=None: rows[kind])
+        root = {**parent_resource('server'), 'resource_kind': 'server',
+                'authority_path': ['postgresql', 'endpoint', 'e1'], 'display_path': ['demo'], 'generation': 'g1',
+                'extensions': {'postgresql': {'child_kind': 'database', 'server_id': 7}}}
+        listed = self.provider.list_resources(root)
+        self.assertEqual(['server-status'], [item['resource_kind'] for item in listed])
+        native = listed[0]['extensions']['postgresql']['native']
+        self.assertEqual(90, native['uptime_seconds'])
+        # A value this role may not see stays empty; it is never turned into zero.
+        self.assertIsNone(native['active_sessions'])
+        self.assertEqual(['Server status'], listed[0]['display_path'])
+
     def test_server_scope_lists_pgagent_jobs_by_job_id(self):
         rows = {'database': [], 'role': [], 'tablespace': [],
-                'replica-node': [],
+                'replica-node': [], 'server-status': [],
                 'pgagent-job': [{'jobid': 3, 'jobname': 'nightly vacuum',
                                  'jobenabled': True, 'jlgstatus': 's',
                                  'jobclass': 'Routine Maintenance',

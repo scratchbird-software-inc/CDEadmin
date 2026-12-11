@@ -1632,6 +1632,20 @@
         }
       ],
       "form": "forms/x-collection.form.json"
+    },
+    {
+      "resource_kind": "server-status",
+      "family": "engine_object",
+      "title": "Server status",
+      "operations": [
+        {
+          "operation_id": "inspect",
+          "tier": 1,
+          "mutation_class": "read",
+          "support_state": "implemented"
+        }
+      ],
+      "form": "forms/server-status.form.json"
     }
   ],
   "sql_builder": {

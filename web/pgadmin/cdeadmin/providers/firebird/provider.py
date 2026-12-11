@@ -86,7 +86,7 @@ PROFILE = PilotProfile(
      'character-set', 'collation', 'external-function', 'blob-filter',
      'configuration', 'shadow', 'storage-file', 'attachment',
      'publication', 'authentication-mapping', 'global-authentication-mapping',
-     'service-operation', 'metric'),
+     'service-operation', 'metric', 'server-status'),
     ('isql', 'gbak', 'gfix', 'gstat', 'nbackup', 'user-administration'),
     semantic_sql_dialect={
         'contract_complete': True,
@@ -138,6 +138,7 @@ ADMINISTRATION = FirebirdAdministration(RelationalAdminDialect(
         'server': frozenset({'inspect'}),
         'shadow': shadows.OPERATIONS,
         'attachment': attachments.OPERATIONS,
+        'server-status': frozenset({'inspect'}),
         'storage-file': frozenset({'inspect'}),
         'database': frozenset({
             'inspect', 'create', 'alter', 'drop',
@@ -2390,8 +2391,27 @@ def _resources(connection, request):
             add('storage-file', [], primary, primary_file)
         database_native['files'] = database_files
         running = catalog_rows(attachments.STATEMENTS, 'attachment statements', required=False)
-        for row in catalog_rows(attachments.ATTACHMENTS, 'attachments', required=False):
-            add('attachment', [], str(row[0]), attachments.metadata(row, running))
+        attachment_rows = catalog_rows(attachments.ATTACHMENTS, 'attachments', required=False)
+        # Attachments are a network-provider kind: the embedded profile does not admit them.
+        if (request.get('route') or {}).get('attachment_mode') != 'embedded':
+            for row in attachment_rows:
+                add('attachment', [], str(row[0]), attachments.metadata(row, running))
+        # One read-only reading for the status block. Firebird reports no server start time, so there is no
+        # uptime; a value it does not report is None, never zero.
+        engine_rows = catalog_rows(
+            "SELECT RDB$GET_CONTEXT('SYSTEM', 'ENGINE_VERSION'), CURRENT_TIMESTAMP FROM RDB$DATABASE",
+            'engine version', required=False)
+        add('server-status', [], 'Server status', {
+            'engine_version': engine_rows[0][0] if engine_rows else None,
+            'observed_at': str(engine_rows[0][1]) if engine_rows else None,
+            'uptime': 'not reported by Firebird',
+            'attachments': sum(1 for row in attachment_rows if not row[6]) if attachment_rows else None,
+            'active_statements': len(running) if running is not None else None,
+            **{name: database_native.get(name) for name in (
+                'ods_major', 'ods_minor', 'page_size', 'allocated_pages', 'sql_dialect', 'forced_writes',
+                'read_only', 'sweep_interval', 'oldest_transaction', 'next_transaction', 'backup_state',
+                'shutdown_mode', 'page_buffers')},
+            'administration': {'allowed_operations': ['inspect']}})
         for number, rows in shadow_rows.items():
             metadata = shadows.metadata(number, rows)
             name = str(number)

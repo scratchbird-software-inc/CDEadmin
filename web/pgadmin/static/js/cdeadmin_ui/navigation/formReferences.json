@@ -2718,6 +2718,10 @@
       "reference": "SR-F-010019",
       "title": "Data models (ERD) navigator"
     },
+    "firebird-form-server-status": {
+      "reference": "SR-F-031152",
+      "title": "Firebird server status inspection form"
+    },
     "firebird-activity-details": {
       "reference": "SR-F-001355",
       "title": "Firebird activity details"
@@ -3030,6 +3034,10 @@
       "reference": "SR-F-030651",
       "title": "MariaDB TLS certificate and cipher posture inspection form"
     },
+    "mariadb-form-server-status": {
+      "reference": "SR-F-031149",
+      "title": "MariaDB server status inspection form"
+    },
     "mariadb-galera-workspace": {
       "reference": "SR-F-030344",
       "title": "MariaDB Galera (wsrep) Cluster Administration Workspace"
@@ -3093,6 +3101,10 @@
     "metadata-extraction": {
       "reference": "SR-F-001347",
       "title": "Metadata extraction"
+    },
+    "mysql-form-server-status": {
+      "reference": "SR-F-031150",
+      "title": "MySQL server status inspection form"
     },
     "mysql-alerts": {
       "reference": "SR-F-030062",
@@ -9949,6 +9961,10 @@
     "placeholder": {
       "reference": "SR-F-000003",
       "title": "Missing form"
+    },
+    "postgresql-form-server-status": {
+      "reference": "SR-F-031151",
+      "title": "PostgreSQL server status inspection form"
     },
     "postgresql-activity-locks": {
       "reference": "SR-F-030540",
