@@ -112,6 +112,13 @@ TABLES: tuple[tuple[str, str], ...] = (
         happened_at   VARCHAR(40) NOT NULL,
         detail        VARCHAR(400) DEFAULT '' NOT NULL
     )"""),
+    ('environment_path', """
+    CREATE TABLE environment_path (
+        user_id   INTEGER NOT NULL,
+        step_no   INTEGER NOT NULL,
+        name      VARCHAR(32) NOT NULL,
+        PRIMARY KEY (user_id, step_no)
+    )"""),
     ('asset_import_batch', """
     CREATE TABLE asset_import_batch (
         id           VARCHAR(36) NOT NULL PRIMARY KEY,

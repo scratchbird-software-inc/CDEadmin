@@ -303,6 +303,16 @@ export const DEFAULT_PROJECT_APPLICATIONS = Object.freeze([
     defaultLeftOpen: false,
   }),
   Object.freeze({
+    id: 'environments',
+    launcher: false,
+    label: 'Environments',
+    iconKey: 'tool.module-data-engine-manager',
+    supportsLeftDrawer: false,
+    supportsRightDrawer: false,
+    supportsTabbedIconBar: false,
+    defaultLeftOpen: false,
+  }),
+  Object.freeze({
     id: 'command-line',
     launcher: false,
     label: 'Command Line',

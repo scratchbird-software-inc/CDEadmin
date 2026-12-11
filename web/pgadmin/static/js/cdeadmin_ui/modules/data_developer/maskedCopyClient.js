@@ -33,6 +33,12 @@ export class MaskedCopyClient {
     return response?.data?.data || {needs_action: [], running: [], idle: [], counts: {needs_action: 0, running: 0, idle: 0}};
   }
 
+  // The promotion path, set on the Environments page of Data & Engine Manager; read-only here.
+  async environments() {
+    const response = await this.api.get('/cdeadmin/environments');
+    return response?.data?.data || null;
+  }
+
   // The test-data tool the engine's descriptor declares for a registered server: {engine, tab, label}.
   async testDataTool(sid) {
     const response = await this.api.post('/cdeadmin/data_developer/test_data_tool', {sid});

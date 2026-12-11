@@ -251,6 +251,19 @@ CANONICAL_APPLICATIONS: tuple[dict[str, Any], ...] = (
         'default_right_width': 280,
     },
     {
+        'id': 'environments',
+        'launcher': False,
+        'label': 'Environments',
+        'icon': 'tool.module-data-engine-manager',
+        'order': 166,
+        'supports_left_drawer': False,
+        'supports_right_drawer': False,
+        'supports_tabbed_icon_bar': False,
+        'supports_status_area': True,
+        'default_left_width': 240,
+        'default_right_width': 280,
+    },
+    {
         'id': 'command-line',
         'launcher': False,
         'label': 'Command Line',
@@ -346,6 +359,7 @@ DEFAULT_SECURITY_GROUPS: tuple[dict[str, Any], ...] = (
         'enabled_applications': [
             'data-navigator',
             'estate',
+            'environments',
             'sql-editor',
             'erd-designer',
             'cube-designer',
@@ -372,6 +386,7 @@ DEFAULT_SECURITY_GROUPS: tuple[dict[str, Any], ...] = (
         'enabled_applications': [
             'data-navigator',
             'estate',
+            'environments',
             'sql-editor',
             'cube-designer',
             'analytics',

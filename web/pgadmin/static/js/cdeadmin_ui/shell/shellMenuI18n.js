@@ -179,6 +179,7 @@ const CANONICAL_APP_IDS = Object.freeze([
   'project-explorer',
   'command-line',
   'estate',
+  'environments',
   'ml-vector',
   'ai-assistant',
   'ai-interface',

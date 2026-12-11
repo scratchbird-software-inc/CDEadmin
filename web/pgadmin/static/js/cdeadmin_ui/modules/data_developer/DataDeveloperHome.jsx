@@ -33,6 +33,12 @@ export default function DataDeveloperHome({client, connections, refreshKey = 0})
   const load = useCallback(async () => {
     const streams = typeof client.streams === 'function' ? await client.streams() : {needs_action: [], idle: [], counts: {needs_action: 0, running: 0, idle: 0}};
     const rows = (items, severity) => items.slice(0, 5).map((i) => ({id: i.id, label: `${i.label}: ${i.outcome === 'unknown' ? gettext('outcome unknown') : gettext('failed')}`, detail: i.summary, severity: i.outcome === 'unknown' ? 'warning' : severity, when: i.at, onOpen: () => open(i)}));
+    // The path is set on the Environments page of Data & Engine Manager and shown here read-only. If it cannot be read, say so: never a default that looks like the user's own.
+    let environments = null;
+    try { environments = typeof client.environments === 'function' ? await client.environments() : null; } catch(failure) { environments = null; }
+    const pathLines = environments
+      ? environments.path.map((e, index) => ({id: `env-${index}`, label: `${index + 1}. ${e.name}`, detail: e.connections.length === 1 ? gettext('1 connection') : gettext('%s connections').replace('%s', e.connections.length)}))
+      : [];
     return {
       glance: [
         {id: 'action', value: streams.counts.needs_action, label: gettext('Need action'), tone: streams.counts.needs_action ? 'bad' : 'neutral'},
@@ -43,8 +49,7 @@ export default function DataDeveloperHome({client, connections, refreshKey = 0})
       attention: rows(streams.needs_action, 'critical'),
       recent: streams.idle.slice(0, 5).map((i) => ({id: i.id, label: i.label, detail: i.summary, when: i.at, onOpen: () => open(i)})),
       panels: [
-        {id: 'env', title: gettext('Environments'), note: gettext('The path from Development through Staging to Production, with each environment\'s state, is planned. The path is set in Data & Engine Manager and shown here read-only.'), lines: [
-          {id: 'dev', label: gettext('Development'), state: 'planned'}, {id: 'staging', label: gettext('Staging'), state: 'planned'}, {id: 'prod', label: gettext('Production'), state: 'planned'}]},
+        {id: 'env', title: gettext('Environments'), note: environments ? gettext('Changes move along this path. It is set on the Environments page in Data & Engine Manager and shown here read-only.') : gettext('The path could not be read. It is set on the Environments page in Data & Engine Manager.'), lines: pathLines},
         {id: 'conn', title: gettext('Open connections'), lines: connections.slice(0, 6).map((c) => ({id: c.id, label: c.label || c.name || c.id, detail: ENGINE_WORDS[engineOf(c)] || c.engine || ''})),
           empty: gettext('No connection is open. Open one in the Data Navigator to copy data or see its limits.')},
         {id: 'planned', title: gettext('Still planned'), lines: STATUS_PAGES.map((p) => ({id: p.id, label: p.label, state: 'planned'}))},

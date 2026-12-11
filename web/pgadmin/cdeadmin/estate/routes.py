@@ -90,4 +90,39 @@ def init_app(app) -> None:
         except WorkStoreError as error:
             return jsonify(success=0, errormsg=str(error)), 400
 
+    def environment_path():
+        from .environments import EnvironmentPath
+        found = app.extensions.get('cdeadmin_environment_path')
+        if found is None:
+            found = app.extensions['cdeadmin_environment_path'] = EnvironmentPath()
+        return found
+
+    def environments_view(stored):
+        from pgadmin.model import Server
+        from pgadmin.cdeadmin.endpoints.environment_tags import get_environment_tag
+        from .environments import describe
+        servers = Server.query.filter_by(user_id=current_user.id).all()
+        return describe(stored, [(server.id, server.name, get_environment_tag(server)) for server in servers])
+
+    @api.route('/cdeadmin/environments', methods=['GET', 'PUT', 'DELETE'])
+    @pga_login_required
+    def environments():
+        try:
+            path = environment_path()
+            if request.method == 'GET':
+                stored = path.get(current_user.id)
+            elif request.method == 'DELETE':
+                stored = path.reset(current_user.id)
+            else:
+                body = request.get_json(silent=True)
+                if not isinstance(body, dict) or set(body) != {'path'}:
+                    return jsonify(success=0, errormsg='Send the path as a list of environment names.'), 400
+                stored = path.set(current_user.id, body['path'])
+            return jsonify(success=1, data=environments_view(stored))
+        except WorkStoreError as error:
+            return jsonify(success=0, errormsg=str(error)), 400
+        except Exception:  # noqa: BLE001 - say so; never a default path that looks like the user's own
+            app.logger.exception('The environments could not be read')
+            return jsonify(success=0, errormsg='The environments could not be read.'), 503
+
     app.register_blueprint(api)

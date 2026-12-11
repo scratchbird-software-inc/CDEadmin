@@ -29,7 +29,8 @@ const STREAMS = {
     {id: 'd', kind: 'job.masked_copy', label: 'Masked copy', outcome: 'cancelled', summary: 'A masked copy was cancelled', at: '2026-12-04T10:00:00Z'}],
   counts: {needs_action: 2, running: 0, idle: 2}, running_note: 'A run is recorded when it ends, so nothing is shown as running yet.',
 };
-const client = (over = {}) => ({streams: jest.fn().mockResolvedValue(STREAMS), ...over});
+const PATH = {path: [{name: 'Development', connections: []}, {name: 'Staging', connections: []}, {name: 'Production', connections: [{name: 'Shop'}]}]};
+const client = (over = {}) => ({streams: jest.fn().mockResolvedValue(STREAMS), environments: jest.fn().mockResolvedValue(PATH), ...over});
 beforeEach(() => { developerSelection.reset(); global.__connections = [{id: 'c1', label: 'Orders', engine: 'postgresql'}, {id: 'c2', label: 'Notes', engine: 'SQLite'}]; });
 
 describe('the limits table', () => {
@@ -138,7 +139,18 @@ describe('the Home', () => {
     expect(developerSelection.get().tab).toBe('testdata');
     expect(screen.getByRole('button', {name: /Compare two databases/})).toBeDisabled();
     expect(screen.getByRole('button', {name: /Plan and deploy a change/})).toBeDisabled();
-    expect(screen.getByRole('group', {name: 'Environments'})).toHaveTextContent('PLANNED');
+    const path = screen.getByRole('group', {name: 'Environments'});
+    expect(path).toHaveTextContent('1. Development');
+    expect(path).toHaveTextContent('3. Production');
+    expect(path).toHaveTextContent('1 connection');
+    expect(path).not.toHaveTextContent('PLANNED');
+  });
+  it('says the path could not be read and shows no default in its place', async () => {
+    global.__connections = [];
+    render(<Home client={client({environments: jest.fn().mockRejectedValue(new Error('x'))})} connections={[]} />);
+    const path = await screen.findByRole('group', {name: 'Environments'});
+    expect(path).toHaveTextContent('The path could not be read.');
+    expect(path).not.toHaveTextContent('Development');
   });
   it('is never blank with no work and no connection', async () => {
     global.__connections = [];
