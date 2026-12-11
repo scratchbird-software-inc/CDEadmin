@@ -52,7 +52,8 @@ class SQLiteMonitoringHost(DuckDBMonitoringHost):
                 if previous is not None:
                     previous.require(policy, 'configure')
                     self.runtime.enable(policy, previous.open_source,
-                                        previous.require, history_writer=self._history_writer(previous))
+                                        previous.require, history_writer=self._history_writer(previous),
+                                        observation_factory=self._observation_factory(previous))
                 else:
                     self.ownership.acquire()
                     grant = SQLiteFileGrant(policy, scope['route'],
@@ -60,7 +61,8 @@ class SQLiteMonitoringHost(DuckDBMonitoringHost):
                         self._authorizer(owner, sid, target))
                     try:
                         self.runtime.enable(policy, grant.open_source,
-                                            grant.require, history_writer=self._history_writer(grant))
+                                            grant.require, history_writer=self._history_writer(grant),
+                                            observation_factory=self._observation_factory(grant))
                     except BaseException:
                         grant.revoke()
                         raise

@@ -64,6 +64,8 @@ class ProcessOwnership:
 class MonitoringHost:
     engine = 'firebird'
     policy_fields = POLICY_FIELDS
+    alert_catalog = None   # set in __init__ for an engine that has metrics to alert on
+    alert_delivery = None
     def __init__(self, app, endpoint_service):
         self.app = app
         self.endpoints = endpoint_service
@@ -75,6 +77,13 @@ class MonitoringHost:
                 app.extensions['cdeadmin_monitoring_history'] = configured_history(app)
             self.history = app.extensions['cdeadmin_monitoring_history']
             self.policy_fields = self.policy_fields | {'history_enabled'}
+        from .metric_alerts import catalog_for
+        self.alert_catalog = catalog_for(self.engine)
+        self.alert_delivery = None
+        if self.alert_catalog is not None:
+            from .mysql_alert_delivery import AlertDelivery
+            self.policy_fields = self.policy_fields | {'alert_rules'}
+            self.alert_delivery = AlertDelivery(app, self.engine)
         self.keys = WorkerKeyRing(
             app.config.get('CDEADMIN_MONITORING_WORKER_KEYS', {}),
             app.config.get('CDEADMIN_MONITORING_WORKER_ACTIVE_KEY_ID'))
@@ -182,7 +191,33 @@ class MonitoringHost:
             return self._grant_snapshot(grant)
 
     def _observation_factory(self, grant):
-        return None
+        if self.alert_catalog is None or not grant.policy.alert_rules:
+            return None
+        from .metric_alerts import MetricAlerts
+        admitted = self.alert_delivery.admit(grant.policy)
+        def create():
+            return MetricAlerts(grant.policy, lambda evaluator, event, route:
+                self.alert_delivery.submit(evaluator, event, route, grant, admitted[route]),
+                self.alert_catalog, clock=self.runtime._clock)
+        return create
+
+    def alert_catalog_for(self, owner):
+        """What a policy may alert on, and where alerts can go; empty when the engine has nothing to measure."""
+        if self.alert_catalog is None:
+            return {}
+        return {'alert_catalog': {'metrics': [{'id': key, 'label': item[0], 'unit': item[1],
+            'source': item[2], 'action': item[3], 'scope': 'server'} for key, item in self.alert_catalog.metrics.items()],
+            'routes': self.alert_delivery.catalog(owner)}}
+
+    def silence(self, owner, sid, target, body):
+        if self.alert_catalog is None or not isinstance(body, dict) or set(body) != {'rule_id', 'seconds'}:
+            raise ValueError('Invalid alert action')
+        self.snapshot(owner, sid, target)
+        with self._lock:
+            grant = self._grants.get((owner, sid, target))
+            if grant is None:
+                raise ValueError('Start a collector policy first')
+            return self.runtime.silence(grant.policy, grant.require, body['rule_id'], body['seconds'])
 
     def _history_writer(self, grant):
         if self.history is None:
@@ -199,7 +234,7 @@ class MonitoringHost:
         # Provider authorization has the same admission as the current view.
         self.definition_scope(owner, sid, target)
         if self.history is None:
-            raise MonitoringHostUnavailable('ScratchBird history is not configured')
+            raise MonitoringHostUnavailable('Monitoring history is not configured')
         policy = MonitoringPolicy(owner, scope['endpoint_id'], target,
                                   interval_seconds=15 if target is None else 5)
         if set(arguments) - {'start', 'end', 'tier', 'limit', 'after', 'target_id'}:
@@ -258,6 +293,7 @@ class MonitoringHost:
                 databases.append({**registered, **observation(current, 'database')})
             result['databases'] = databases
             result['aggregate'] = aggregate(databases)
+        result.update(self.alert_catalog_for(owner))
         return result
 
     def inspect_statement(self, owner, sid, target, reference):
@@ -398,6 +434,7 @@ class MonitoringHost:
             for grant in self._grants.values():
                 grant.revoke()
             released = self.runtime.close()
+            released = released and (self.alert_delivery.close() if self.alert_delivery is not None else True)
             released = released and postgres_released and mysql_released and maria_released and duckdb_released and sqlite_released
             if released and self.ownership is not None:
                 self.ownership.close()
@@ -481,8 +518,13 @@ def init_app(app, endpoint_service):
             elif request.method == 'DELETE':
                 data = host.disable(current_user.id, sid, target)
             else:
-                data = host.enable(current_user.id, sid, target,
-                                   request.get_json(silent=True))
+                body = request.get_json(silent=True)
+                if isinstance(body, dict) and body.get('action') == 'silence':
+                    if set(body) != {'action', 'rule_id', 'seconds'}:
+                        raise ValueError('Invalid alert action')
+                    data = host.silence(current_user.id, sid, target, {key: value for key, value in body.items() if key != 'action'})
+                else:
+                    data = host.enable(current_user.id, sid, target, body)
             return jsonify(success=1, data=data)
         except PermissionError:
             return jsonify(success=0, errormsg='Monitoring scope is not authorized'), 403

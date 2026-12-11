@@ -32,16 +32,16 @@ class MonitoringPolicy:
     require_wire_encryption: bool = False
     expected_encryption_state: int | None = None
     native_metric_sources: tuple[str,...] = ()
-    mysql_alert_rules: tuple = ()
+    alert_rules: tuple = ()
 
     def __post_init__(self):
-        if self.mysql_alert_rules:
-            from .mysql_alerts import rules
-            object.__setattr__(self, 'mysql_alert_rules', rules(self.mysql_alert_rules))
-        elif not isinstance(self.mysql_alert_rules, (tuple, list)):
-            raise ValueError('Invalid MySQL alert rules')
+        if self.alert_rules:
+            from .metric_alerts import rules
+            object.__setattr__(self, 'alert_rules', rules(self.alert_rules))
+        elif not isinstance(self.alert_rules, (tuple, list)):
+            raise ValueError('Invalid alert rules')
         else:
-            object.__setattr__(self, 'mysql_alert_rules', ())
+            object.__setattr__(self, 'alert_rules', ())
         sources=self.native_metric_sources
         if (not isinstance(sources,(list,tuple)) or len(sources)>128 or
             any(not isinstance(value,str) or not value or len(value)>63 for value in sources) or len(set(sources))!=len(sources)):
@@ -125,7 +125,7 @@ class MonitoringRuntime:
             if len(self._jobs) >= self._capacity:
                 raise ValueError('Monitoring policy capacity reached')
             if policy.history_enabled and history_writer is None:
-                raise ValueError("ScratchBird history is not configured")
+                raise ValueError("Monitoring history is not configured")
             job = _Job(policy, source_factory, authorize, self._clock, history_writer, observation_factory)
             self._jobs[policy.key] = job
             job.thread.start()
@@ -146,7 +146,7 @@ class MonitoringRuntime:
         with self._lock:
             job = self._jobs.get(policy.key)
         if job is None or job.observer is None or job.stop.is_set() or self._clock() >= job.deadline:
-            raise ValueError('MySQL alert policy is not active')
+            raise ValueError('Alert policy is not active')
         return job.observer.silence(rule_id, seconds)
 
     def inspect_statement(self, policy, authorize, reference):

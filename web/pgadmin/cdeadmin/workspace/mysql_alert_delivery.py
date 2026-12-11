@@ -7,17 +7,21 @@ import threading
 from .monitoring_delegation import route_fingerprint
 
 
-class MySQLAlertDelivery:
-    def __init__(self, app):
-        self.app = app
+class AlertDelivery:
+    def __init__(self, app, engine='mysql'):
+        self.app, self.engine = app, engine
         self.queue = queue.Queue(maxsize=64)
         self.stop = threading.Event()
         self.thread = None
         self.lock = threading.Lock()
 
+    def _routes(self):
+        config = self.app.config
+        return config.get('CDEADMIN_ALERT_ROUTES', config.get('CDEADMIN_MYSQL_ALERT_ROUTES', {}))
+
     def _route(self, owner, route_id):
         from pgadmin.cdeadmin.report_delivery import init_app
-        routes = self.app.config.get('CDEADMIN_MYSQL_ALERT_ROUTES', {})
+        routes = self._routes()
         if not isinstance(routes, dict) or len(routes) > 64:
             raise ValueError('Invalid configured alert routes')
         value = routes.get(route_id)
@@ -34,7 +38,7 @@ class MySQLAlertDelivery:
 
     def catalog(self, owner):
         result = []
-        routes = self.app.config.get('CDEADMIN_MYSQL_ALERT_ROUTES', {})
+        routes = self._routes()
         if not isinstance(routes, dict) or len(routes) > 64:
             return result
         for route_id in routes:
@@ -47,7 +51,7 @@ class MySQLAlertDelivery:
 
     def admit(self, policy):
         return {rule.route_id: self._route(policy.owner_id, rule.route_id)[3]
-            for rule in policy.mysql_alert_rules if rule.route_id}
+            for rule in policy.alert_rules if rule.route_id}
 
     def submit(self, evaluator, event, route_id, grant, digest):
         with self.lock:
@@ -60,7 +64,7 @@ class MySQLAlertDelivery:
                 evaluator.receipt(event, {'state': 'failed', 'reason': 'delivery-queue-full'})
                 return
             if self.thread is None:
-                self.thread = threading.Thread(target=self._run, name='mysql-alert-delivery', daemon=True)
+                self.thread = threading.Thread(target=self._run, name=self.engine + '-alert-delivery', daemon=True)
                 self.thread.start()
 
     def _run(self):
@@ -81,16 +85,16 @@ class MySQLAlertDelivery:
                     if current != expected:
                         raise PermissionError('Alert route changed')
                     payload = {key: copy.deepcopy(value) for key, value in event.items() if key != 'delivery'}
-                    payload.update(schema='cdeadmin.mysql-alert.v1', endpoint_id=grant.policy.endpoint_id,
+                    payload.update(schema='cdeadmin.' + self.engine + '-alert.v1', endpoint_id=grant.policy.endpoint_id,
                         target_id=grant.policy.target_id)
                     grant.require(grant.policy, 'collect')
                     evaluator.receipt(event, {'state': 'delivering'})
                     started = True
                     result = service.deliver(grant.policy.owner_id, grant.policy.endpoint_id, {
-                        'request_key': event['event_id'], 'result_id': 'mysql-alert:' + event['event_id'],
+                        'request_key': event['event_id'], 'result_id': self.engine + '-alert:' + event['event_id'],
                         'format': 'json', 'profile_id': route['profile_id'], 'target': target,
                         'content': json.dumps(payload, sort_keys=True, allow_nan=False).encode(),
-                        'filename': 'mysql-alert-' + event['event_id'] + '.json', 'media_type': 'application/json'})
+                        'filename': self.engine + '-alert-' + event['event_id'] + '.json', 'media_type': 'application/json'})
                     # Do not expose destination/provider details through collector views.
                     evaluator.receipt(event, {key: result[key] for key in ('state', 'occurrence_id', 'error_type', 'completed_at')})
             except Exception as error:
@@ -111,3 +115,6 @@ class MySQLAlertDelivery:
         if self.thread is not None:
             self.thread.join(timeout=5)
         return self.thread is None or not self.thread.is_alive()
+
+
+MySQLAlertDelivery = AlertDelivery

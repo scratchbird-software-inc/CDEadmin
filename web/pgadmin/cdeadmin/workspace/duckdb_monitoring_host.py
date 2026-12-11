@@ -89,14 +89,16 @@ class DuckDBMonitoringHost(MySQLMonitoringHost):
                 if previous is not None:
                     previous.require(policy, 'configure')
                     self.runtime.enable(policy, previous.open_source, previous.require,
-                                        history_writer=self._history_writer(previous))
+                                        history_writer=self._history_writer(previous),
+                                        observation_factory=self._observation_factory(previous))
                 else:
                     self.ownership.acquire()
                     grant = DuckDBFileGrant(policy, scope['route'], scope['generation'],
                         self._authorizer(owner, sid, target))
                     try:
                         self.runtime.enable(policy, grant.open_source, grant.require,
-                                            history_writer=self._history_writer(grant))
+                                            history_writer=self._history_writer(grant),
+                                            observation_factory=self._observation_factory(grant))
                     except BaseException:
                         grant.revoke()
                         raise

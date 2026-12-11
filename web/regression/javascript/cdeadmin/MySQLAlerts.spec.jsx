@@ -23,7 +23,7 @@ it('configures native rules in policy mode and sends the complete typed policy',
   fireEvent.change(screen.getByLabelText('Threshold 1'), {target: {value: '9007199254740992'}});
   fireEvent.change(screen.getByLabelText('Duration seconds 1'), {target: {value: '10'}});
   fireEvent.click(screen.getByRole('button', {name: 'Start collection'}));
-  await waitFor(() => expect(api.post).toHaveBeenCalledWith('/cdeadmin/api/monitoring/mysql/7?target_id=db', expect.objectContaining({mysql_alert_rules: [expect.objectContaining({threshold: '9007199254740992', duration_seconds: 10})]})));
+  await waitFor(() => expect(api.post).toHaveBeenCalledWith('/cdeadmin/api/monitoring/mysql/7?target_id=db', expect.objectContaining({alert_rules: [expect.objectContaining({threshold: '9007199254740992', duration_seconds: 10})]})));
   await screen.findByText(/rule-1: firing/);
   expect(screen.getByLabelText('Threshold 1')).toBeDisabled();
   expect(screen.getByText(/9007199254740993/)).toBeVisible();
@@ -60,4 +60,17 @@ it('never exposes alert administration in a dashboard viewer', async () => {
   await screen.findByTestId('viewer');
   expect(screen.queryByRole('button', {name: 'Add alert rule'})).toBeNull();
   expect(screen.queryByRole('button', {name: 'Silence rule-1'})).toBeNull();
+});
+
+it('offers alert rules for any engine whose collector reports a catalog, and for none that reports none', async () => {
+  const mariadb = {metrics: [{id: 'free_space_percent', label: 'Free pages', unit: '%', action: 'Run VACUUM.'}], routes: []};
+  const api = {get: jest.fn(async () => ({data: {data: {state: 'disabled', samples: [], alert_catalog: mariadb}}})), post: jest.fn()};
+  getApiInstance.mockReturnValue(api);
+  const {unmount} = render(<Policy serverId={7} targetId="db" policyMode engine="sqlite" />);
+  await waitFor(() => expect(screen.getByRole('button', {name: 'Add alert rule'})).toBeEnabled());
+  unmount();
+  api.get.mockImplementation(async () => ({data: {data: {state: 'disabled', samples: []}}}));
+  render(<Policy serverId={7} targetId="db" policyMode engine="sqlite" />);
+  await waitFor(() => expect(api.get).toHaveBeenCalledTimes(3));
+  expect(screen.queryByRole('button', {name: 'Add alert rule'})).toBeNull();
 });

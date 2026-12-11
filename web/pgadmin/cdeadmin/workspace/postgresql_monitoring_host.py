@@ -281,12 +281,12 @@ class PostgreSQLMonitoringHost(MonitoringHost):
             if grant is None:
                 return {'state': 'disabled', 'samples': [], 'history': 'volatile',
                         'collection_available': self.available, 'navigation': navigation,
-                        'history_available': self.history is not None}
+                        'history_available': self.history is not None, **self.alert_catalog_for(owner)}
             current = self._authorizer(owner, sid, target)
             result = self.runtime.snapshot(grant.policy, lambda policy, purpose:
                 current(policy, purpose, grant.generation, grant.route_digest))
             return {**result, 'authentication': dict(grant.authentication), 'navigation': navigation,
-                    'history_available': self.history is not None,
+                    'history_available': self.history is not None, **self.alert_catalog_for(owner),
                     'policy': {field: getattr(grant.policy, field) for field in self.policy_fields}}
 
     def _historical_scope(self, owner, sid, target):
@@ -378,7 +378,8 @@ class PostgreSQLMonitoringHost(MonitoringHost):
             for grant in self._grants.values():
                 grant.revoke()
             # The common host owns the shared process lock.
-            return self.runtime.close()
+            released = self.runtime.close()
+            return released and (self.alert_delivery.close() if self.alert_delivery is not None else True)
 
 
 def init_app(app, shared_host):
@@ -480,7 +481,13 @@ def init_app(app, shared_host):
             elif request.method == 'DELETE':
                 data = host.disable(current_user.id, sid, target)
             else:
-                data = host.enable(current_user.id, sid, target, request.get_json(silent=True))
+                body = request.get_json(silent=True)
+                if isinstance(body, dict) and body.get('action') == 'silence':
+                    if set(body) != {'action', 'rule_id', 'seconds'}:
+                        raise ValueError('Invalid alert action')
+                    data = host.silence(current_user.id, sid, target, {key: value for key, value in body.items() if key != 'action'})
+                else:
+                    data = host.enable(current_user.id, sid, target, body)
             response = jsonify(success=1, data=data)
             response.headers['Cache-Control'] = 'no-store'
             return response

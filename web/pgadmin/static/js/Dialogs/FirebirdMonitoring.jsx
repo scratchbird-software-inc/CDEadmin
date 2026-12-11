@@ -11,6 +11,7 @@ import getApiInstance from '../api_instance';
 import url_for from 'sources/url_for';
 import gettext from 'sources/gettext';
 import FormReference from '../cdeadmin_ui/navigation/FormReference';
+import Alerts from './MySQLAlerts';
 import {DDNViewerSurface} from '../cdeadmin_ui/integrations/ddn';
 import {loadDDNLibraries} from '../cdeadmin_ui/integrations/ddn/library';
 import {bindPublication} from '../cdeadmin_ui/integrations/ddn/dashboardPublication.mjs';
@@ -30,7 +31,7 @@ export default function FirebirdMonitoring({serverId, targetId, policyMode=false
   const [policy, setPolicy] = useState({interval_seconds: targetId ? 5 : 15,
     retain_samples: 120, lease_seconds: 3600, history_enabled: false, heartbeat_enabled: false, heartbeat_timeout_seconds: null, metadata_interval_seconds: 60,
     max_transaction_age_seconds: 0, max_backup_state_seconds: 0,
-    require_wire_encryption: false, expected_encryption_state: null});
+    require_wire_encryption: false, expected_encryption_state: null, alert_rules: []});
   const endpoint = useMemo(() => engineMode ? url_for('cdeadmin_monitoring.fleet') : url_for('cdeadmin_monitoring.monitoring', {sid: serverId}) +
     (targetId ? `?target_id=${encodeURIComponent(targetId)}` : ''), [serverId, targetId, engineMode]);
   const definitionEndpoint = useMemo(() => {
@@ -157,7 +158,7 @@ export default function FirebirdMonitoring({serverId, targetId, policyMode=false
           value={policy[key]} onChange={(event) => setPolicy({...policy, [key]: Number(event.target.value)})} />)}
       <FormControlLabel label={gettext('Use completed refreshes as availability heartbeats')}
         control={<Checkbox checked={policy.heartbeat_enabled} onChange={(event) => setPolicy({...policy, heartbeat_enabled: event.target.checked})} />} />
-      <FormControlLabel label={gettext('Archive observations in configured ScratchBird history')}
+      <FormControlLabel label={gettext('Archive observations in the monitoring history')}
         control={<Checkbox checked={policy.history_enabled} onChange={(event) => setPolicy({...policy, history_enabled: event.target.checked})} />} />
       {snapshot?.history_storage && <Alert severity="info">History write: {snapshot.history_storage.status}.
         Unconfirmed writes: {snapshot.history_storage.failures}.</Alert>}
@@ -190,6 +191,10 @@ export default function FirebirdMonitoring({serverId, targetId, policyMode=false
           (snapshot?.attachment_mode !== 'embedded' && credentialMode === 'dedicated' && (!credentials.username || !credentials.password))} onClick={() => changePolicy()}>{gettext('Start collection')}</Button>
         <Button disabled={busy} onClick={() => changePolicy(true)}>{gettext('Stop collection')}</Button>
       </Box>
+      {snapshot?.alert_catalog && <Alerts endpoint={endpoint} catalog={snapshot.alert_catalog}
+        rules={snapshot?.authentication ? snapshot?.policy?.alert_rules || [] : policy.alert_rules}
+        onChange={alert_rules => setPolicy(value => ({...value, alert_rules}))} active={Boolean(snapshot?.authentication)}
+        busy={busy} alerts={snapshot?.alerts} />}
     </Box> : snapshot && <DDNViewerSurface files={files} snapshot={publishedView || undefined} entry="dashboard.ddn"
       view="dashboard" presentation viewSelection />}
   </Box>;

@@ -22,7 +22,7 @@ def sample(value='2', epoch='one', available=True):
 
 def evaluator(**rule):
     now, sent = [0], []
-    policy = MonitoringPolicy(1, 'endpoint', 'db', mysql_alert_rules=[{'id': 'r', 'metric': 'threads_running', **rule}])
+    policy = MonitoringPolicy(1, 'endpoint', 'db', alert_rules=[{'id': 'r', 'metric': 'threads_running', **rule}])
     alerts = MySQLAlerts(policy, lambda _a, event, route: sent.append((event, route)), clock=lambda: now[0])
     return alerts, now, sent
 
@@ -113,16 +113,16 @@ def test_rule_admission_rejects_invalid_or_unsupported_semantics(change):
 
 def test_policy_copies_rules_and_bounds_duplicate_identities():
     source = [{'id': 'r', 'metric': 'threads_running'}]
-    policy = MonitoringPolicy(1, 'endpoint', 'db', mysql_alert_rules=source)
+    policy = MonitoringPolicy(1, 'endpoint', 'db', alert_rules=source)
     source[0]['metric'] = 'other'
-    assert asdict(policy)['mysql_alert_rules'][0]['metric'] == 'threads_running'
-    with pytest.raises(ValueError): MonitoringPolicy(1, 'endpoint', 'db', mysql_alert_rules=source * 33)
-    with pytest.raises(ValueError): MonitoringPolicy(1, 'endpoint', 'db', mysql_alert_rules=[{'id': 'r', 'metric': 'threads_running'}] * 2)
+    assert asdict(policy)['alert_rules'][0]['metric'] == 'threads_running'
+    with pytest.raises(ValueError): MonitoringPolicy(1, 'endpoint', 'db', alert_rules=source * 33)
+    with pytest.raises(ValueError): MonitoringPolicy(1, 'endpoint', 'db', alert_rules=[{'id': 'r', 'metric': 'threads_running'}] * 2)
 
 
 def test_runtime_uses_observer_without_any_viewer_and_revocation_discards_late_samples():
     published = threading.Event()
-    policy = MonitoringPolicy(1, 'endpoint', 'db', mysql_alert_rules=[{'id': 'r', 'metric': 'threads_running'}])
+    policy = MonitoringPolicy(1, 'endpoint', 'db', alert_rules=[{'id': 'r', 'metric': 'threads_running'}])
     observer = MySQLAlerts(policy, lambda *_: None)
     original = observer.observe
     def observe(value, **kwargs):
@@ -145,7 +145,7 @@ def test_runtime_uses_observer_without_any_viewer_and_revocation_discards_late_s
 def test_sustained_outage_duration_survives_scheduled_failure_backoff():
     from pgadmin.cdeadmin.workspace.monitoring import _Job
     now, delivered = [0], []
-    policy = MonitoringPolicy(1, 'endpoint', 'db', mysql_alert_rules=[{
+    policy = MonitoringPolicy(1, 'endpoint', 'db', alert_rules=[{
         'id': 'outage', 'metric': 'collector_unavailable', 'duration_seconds': 30, 'route_id': 'ops'}])
     alerts = MySQLAlerts(policy, lambda *args: delivered.append(args), clock=lambda: now[0])
     source = Mock(sample=Mock(side_effect=ConnectionError('private server detail')))
@@ -170,7 +170,7 @@ def test_sustained_outage_duration_survives_scheduled_failure_backoff():
 def test_delivery_rechecks_live_grant_route_and_silence_without_retry(mode, monkeypatch):
     app = Flask(__name__)
     delivery = MySQLAlertDelivery(app)
-    policy = MonitoringPolicy(1, str(uuid.uuid4()), 'db', mysql_alert_rules=[{'id': 'r', 'metric': 'threads_running', 'route_id': 'ops'}])
+    policy = MonitoringPolicy(1, str(uuid.uuid4()), 'db', alert_rules=[{'id': 'r', 'metric': 'threads_running', 'route_id': 'ops'}])
     alerts = MySQLAlerts(policy, lambda *_: None)
     alerts.observe(sample()); event = alerts.events[-1]
     grant = NS(policy=policy, require=Mock(return_value=True))

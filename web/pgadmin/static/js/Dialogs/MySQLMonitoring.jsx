@@ -32,7 +32,7 @@ export default function MySQLMonitoring({serverId, targetId, policyMode=false, e
   const [publishedView, setPublishedView] = useState(null), [display, setDisplay] = useState('dashboard');
   const [page, setPage] = useState('dashboard');
   const [actionError, setActionError] = useState('');
-  const [policy, setPolicy] = useState({...defaults, ...(engine === 'mysql' ? {mysql_alert_rules: []} : {}), interval_seconds: targetId ? 5 : 15});
+  const [policy, setPolicy] = useState({...defaults, alert_rules: [], interval_seconds: targetId ? 5 : 15});
   const [mode, setMode] = useState('current'), [showPassword, setShowPassword] = useState(false);
   const [credentials, setCredentials] = useState({username: '', password: '', role: ''});
   const serial = useRef(0), changing = useRef(false);
@@ -42,7 +42,7 @@ export default function MySQLMonitoring({serverId, targetId, policyMode=false, e
     setSnapshot(null); setPublishedView(null); setBusy(false); setError(''); setActionError('');
     setDisplay('dashboard'); setPage('dashboard');
     setCredentials({username: '', password: '', role: ''}); setShowPassword(false); setMode('current');
-    setPolicy({...defaults, ...(engine === 'mysql' ? {mysql_alert_rules: []} : {}), interval_seconds: targetId ? 5 : 15});
+    setPolicy({...defaults, alert_rules: [], interval_seconds: targetId ? 5 : 15});
     const read = async () => {
       if(changing.current || pending) return;
       pending = true;
@@ -68,7 +68,7 @@ export default function MySQLMonitoring({serverId, targetId, policyMode=false, e
   }, [endpoint, targetId, definitionEndpoint, showPolicy, scope, engineMode, engine]);
   useEffect(() => {
     if(!showPolicy || !snapshot?.policy || snapshot.state === 'disabled') return;
-    setPolicy(value => ({...value, ...Object.fromEntries([...Object.keys(defaults), ...(engine === 'mysql' ? ['mysql_alert_rules'] : []), ...(['mysql', 'mariadb', 'duckdb', 'sqlite'].includes(engine) ? ['history_enabled'] : [])]
+    setPolicy(value => ({...value, ...Object.fromEntries([...Object.keys(defaults), 'alert_rules', ...(['mysql', 'mariadb', 'duckdb', 'sqlite'].includes(engine) ? ['history_enabled'] : [])]
       .filter(key => Object.hasOwn(snapshot.policy, key)).map(key => [key, snapshot.policy[key]]))}));
     if(snapshot.authentication) {
       setMode(snapshot.authentication.mode === 'dedicated' ? 'dedicated' : 'current');
@@ -142,8 +142,8 @@ export default function MySQLMonitoring({serverId, targetId, policyMode=false, e
           (!embedded && mode === 'dedicated' && (!credentials.username || !credentials.password))} onClick={() => change(false)}>Start collection</Button>
         <Button size="small" disabled={busy || !active} onClick={() => change(true)}>Stop collection</Button>
       </Box>
-      {engine === 'mysql' && <MySQLAlerts endpoint={endpoint} catalog={snapshot?.alert_catalog} rules={policy.mysql_alert_rules || []}
-        onChange={mysql_alert_rules => setPolicy(value => ({...value, mysql_alert_rules}))} active={active} busy={busy} alerts={snapshot?.alerts} />}
+      {snapshot?.alert_catalog && <MySQLAlerts endpoint={endpoint} catalog={snapshot?.alert_catalog} rules={policy.alert_rules || []}
+        onChange={alert_rules => setPolicy(value => ({...value, alert_rules}))} active={active} busy={busy} alerts={snapshot?.alerts} />}
     </> : <>
       {!engineMode && <TextField select size="small" label="Display" value={display} onChange={event => setDisplay(event.target.value)}>
         <MenuItem value="dashboard">Dashboard</MenuItem><MenuItem value="trends">Retained observations</MenuItem>

@@ -205,6 +205,7 @@ describe('Firebird monitoring destinations', () => {
       max_backup_state_seconds: 0,
       require_wire_encryption: false,
       expected_encryption_state: null,
+      alert_rules: [],
       heartbeat_enabled: true,
       heartbeat_timeout_seconds: null
     }));

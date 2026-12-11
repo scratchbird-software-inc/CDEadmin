@@ -79,3 +79,19 @@ baseline. Persistent monitoring samples use the existing optional ScratchBird
 integration. Its qualification remains owner-deferred and is separate from
 alert delivery occurrence records in the application database. Windows/macOS
 acceptance remains with the platform teams.
+
+Other engines
+-------------
+
+Since 11 December 2026 the same alert rules, silences and delivery routes are offered for every engine whose
+collector already reports something to alert on. A metric is listed only when its value is in the collector's
+own sample; a value that is missing, denied or after a counter reset is *unavailable*, never zero.
+
+* **MariaDB:** running threads, connection use, aborted connections, slow queries, disk temporary tables, buffer pool reads.
+* **PostgreSQL:** sessions waiting for a lock, idle in transaction, oldest transaction, connection use, deadlocks. A limited
+  statistics role reports these as unavailable.
+* **Firebird:** the oldest active, snapshot and transaction gaps, record lock waits, update conflicts.
+* **SQLite and DuckDB:** free space and file size only; they have no server load to measure.
+
+Every engine also offers *Collector unavailable*. ``CDEADMIN_ALERT_ROUTES`` names the delivery routes for all engines;
+``CDEADMIN_MYSQL_ALERT_ROUTES`` is still read when it is not set. The policy field is ``alert_rules``.

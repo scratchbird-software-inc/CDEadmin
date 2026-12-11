@@ -107,7 +107,7 @@ def qualify(output, browser_binary=None, driver_binary=None):
                         cursor.execute('UPDATE t SET n=n+1 WHERE id=1'); cursor.execute('SAVEPOINT alert_guard')
                         cursor.execute("SELECT CAST('original warning' AS UNSIGNED)"); cursor.fetchall()
                         cursor.execute('SHOW COUNT(*) WARNINGS'); warnings = cursor.fetchone()[0]; assert warnings
-                        started = call('post', {'interval_seconds': 5, 'mysql_alert_rules': rules,
+                        started = call('post', {'interval_seconds': 5, 'alert_rules': rules,
                             'credentials': {'username': 'root', 'password': password}})
                         # No viewer read drives either sampling or event delivery.
                         time.sleep(11)
@@ -140,7 +140,7 @@ def qualify(output, browser_binary=None, driver_binary=None):
                         # Real SMTP authentication/TLS/JSON attachment, and an
                         # accepted DATA payload with no acknowledgement.
                         modes['drop_after_data'] = True
-                        call('post', {'mysql_alert_rules': [{'id': 'uncertain', 'metric': 'threads_running', 'route_id': 'ops'}],
+                        call('post', {'alert_rules': [{'id': 'uncertain', 'metric': 'threads_running', 'route_id': 'ops'}],
                             'credentials': {'username': 'root', 'password': password}})
                         wait_for(lambda: any(e['delivery']['state'] == 'outcome_unknown' for e in call()['alerts']['events']))
                         count = len(messages); time.sleep(5.2); assert len(messages) == count
@@ -198,7 +198,7 @@ def qualify(output, browser_binary=None, driver_binary=None):
                         checks.append('native-InnoDB-blocked-writer-produces-lock-wait-evidence-and-releases-both-transactions')
                         # A changed registration revokes collector, view and
                         # silence authority; owner cleanup remains possible.
-                        call('post', {'mysql_alert_rules': [{'id': 'busy', 'metric': 'threads_running'}],
+                        call('post', {'alert_rules': [{'id': 'busy', 'metric': 'threads_running'}],
                             'credentials': {'username': 'root', 'password': password}})
                         from pgadmin.model import db, EndpointDatabaseTarget
                         with app.app_context():

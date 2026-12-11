@@ -4,6 +4,7 @@ import {Alert, Box, Button, Checkbox, FormControlLabel, MenuItem, TextField} fro
 import getApiInstance from '../api_instance';
 import url_for from 'sources/url_for';
 import FormReference from '../cdeadmin_ui/navigation/FormReference';
+import Alerts from './MySQLAlerts';
 import {bindPublication} from '../cdeadmin_ui/integrations/ddn/dashboardPublication.mjs';
 import {loadDDNLibraries} from '../cdeadmin_ui/integrations/ddn/library';
 import {DDNViewerSurface} from '../cdeadmin_ui/integrations/ddn';
@@ -26,7 +27,7 @@ export default function PostgresqlMonitoring({serverId, targetId, policyMode=fal
   const [credentials, setCredentials] = useState({username: '', password: '', role: ''});
   const [policy, setPolicy] = useState({interval_seconds: targetId ? 5 : 15,
     retain_samples: 120, lease_seconds: 3600, metadata_interval_seconds: 60,
-    native_metric_sources: [],
+    native_metric_sources: [], alert_rules: [],
     heartbeat_enabled: false, heartbeat_timeout_seconds: null, history_enabled: false});
   const endpoint = useMemo(() => engineMode ? url_for('cdeadmin_postgresql_monitoring.fleet') : url_for('cdeadmin_postgresql_monitoring.monitoring', {sid: serverId}) +
     (targetId ? `?target_id=${encodeURIComponent(targetId)}` : ''), [serverId, targetId, engineMode]);
@@ -160,6 +161,10 @@ export default function PostgresqlMonitoring({serverId, targetId, policyMode=fal
           snapshot.collection_available === false || (mode === 'dedicated' && (!credentials.username || !credentials.password))}>Start collection</Button>
         <Button size="small" onClick={() => change(true)} disabled={busy || snapshot?.state === 'disabled'}>Stop collection</Button>
       </Box>
+      {snapshot?.alert_catalog && <Box sx={{gridColumn: '1 / -1'}}>
+        <Alerts endpoint={endpoint} catalog={snapshot.alert_catalog} rules={active ? snapshot?.policy?.alert_rules || [] : policy.alert_rules}
+          onChange={alert_rules => setPolicy(value => ({...value, alert_rules}))} active={Boolean(active)} busy={busy} alerts={snapshot?.alerts} />
+      </Box>}
     </Box> : !error && <>
       {!engineMode && <TextField select size="small" label="Display" value={display} sx={{minWidth: 200, my: 1}}
         onChange={event => setDisplay(event.target.value)}>
