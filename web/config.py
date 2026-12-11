@@ -1247,10 +1247,12 @@ ALLOWED_LLM_API_URLS = [
 # Users can override this in their preferences.
 MAX_LLM_TOOL_ITERATIONS = 20
 
-# Optional native ScratchBird monitoring archive. Destination credentials belong
-# in the server environment named by password_env. Initialize the destination
-# explicitly with tools/cdeadmin_monitoring_history.py before enabling policies.
-CDEADMIN_MONITORING_HISTORY = {'enabled': False}
+# Monitoring history archive. The default destination is a local Firebird file
+# (monitoring_history.fdb beside the design store); a policy opts in with
+# history_enabled. To use ScratchBird instead, give 'connection' and 'namespace'
+# with 'password_env' (destination credentials belong in that environment
+# variable) and initialize it with tools/cdeadmin_monitoring_history.py.
+CDEADMIN_MONITORING_HISTORY = {'enabled': True, 'destination': 'local', 'namespace': 'local'}
 
 #############################################################################
 # Patch the default config with custom config and other manipulations

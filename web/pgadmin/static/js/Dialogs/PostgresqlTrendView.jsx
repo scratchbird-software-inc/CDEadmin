@@ -14,7 +14,7 @@ export default function PostgresqlTrendView({snapshot, scope, historical=false})
   const files = useMemo(() => postgresqlTrendFiles(snapshot, scope, databaseId, metric, limit), [snapshot, scope, databaseId, metric, limit]);
   return <Box sx={{minHeight: 450}}>
     <FormReference formKey="postgresql-recent-observations" />
-    <Alert severity="info">{historical ? 'Persisted ScratchBird observations.' : 'Past observations from this process only.'} Collection: {snapshot?.state || 'Unknown'}.
+    <Alert severity="info">{historical ? 'Persisted observations.' : 'Past observations from this process only.'} Collection: {snapshot?.state || 'Unknown'}.
       Retained: {snapshot?.samples?.length || 0}. Evicted: {snapshot?.retention_evictions || 0}.
       Latest sample age: {snapshot?.sample_age_seconds ?? 'Unknown'} seconds.
       Approximate points do not imply current availability. Exact values and gaps appear below.</Alert>

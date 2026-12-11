@@ -1,4 +1,6 @@
-"""ScratchBird monitoring archive. No source credentials or interactive queries.
+"""Monitoring archive: raw and rollup samples in a local Firebird file by default, or a ScratchBird destination.
+
+No source credentials or interactive queries.
 
 Each operation owns a destination transaction. A failed commit is unconfirmed;
 callers must not replay it. Schema creation is an explicit operator operation.
@@ -104,14 +106,14 @@ def measures(sample):
 
 class MonitoringHistory:
     def __init__(self, connect, *, namespace, raw_days=7, rollup_days=90,
-                 bucket_seconds=300, clock=time.time):
+                 bucket_seconds=300, clock=time.time, destination='scratchbird'):
         if not isinstance(namespace, str) or not 1 <= len(namespace) <= 128:
             raise ValueError('History namespace is required')
         if (type(raw_days) is not int or type(rollup_days) is not int or
                 not 1 <= raw_days <= rollup_days <= 3660 or
                 type(bucket_seconds) is not int or not 60 <= bucket_seconds <= 86400):
             raise ValueError('Invalid history retention')
-        self.connect, self.namespace, self.clock = connect, namespace, clock
+        self.connect, self.namespace, self.clock, self.destination = connect, namespace, clock, destination
         self.raw_days, self.rollup_days = raw_days, rollup_days
         self.bucket_us = bucket_seconds * 1000000
         self.lock = threading.RLock()
@@ -308,17 +310,29 @@ class MonitoringHistory:
             if tier == 'rollup':
                 sample['rates'] = {'status': 'gap', 'reason': 'downsampled-window'}
             samples.append(sample)
-        return {'history': 'scratchbird', 'state': 'historical', 'samples': samples,
+        return {'history': self.destination, 'state': 'historical', 'samples': samples,
                 'tier': tier, 'start_us': start, 'end_us': end, 'retention_cutoff_us': cutoff,
                 'bucket_seconds': self.bucket_us//1000000,
                 'next': (str(rows[-1][1])+':'+rows[-1][0]) if more else None}
 
 
 def configured_history(app):
-    """Trusted server config only; never accept destination secrets from HTTP."""
+    """Trusted server config only; never accept destination secrets from HTTP.
+
+    ``destination`` is ``local`` (the default: a Firebird file beside the design store) or ``scratchbird``
+    (an external destination, chosen by giving ``connection``).
+    """
     config = app.config.get('CDEADMIN_MONITORING_HISTORY')
     if not config or not config.get('enabled'):
         return None
+    destination = config.get('destination') or ('scratchbird' if 'connection' in config else 'local')
+    retention = {key: config[key] for key in ('raw_days', 'rollup_days', 'bucket_seconds') if key in config}
+    if destination == 'local':
+        from .monitoring_history_local import connector, default_history_path
+        return MonitoringHistory(connector(config.get('path') or default_history_path()),
+            namespace=config.get('namespace', 'local'), destination='local', **retention)
+    if destination != 'scratchbird':
+        raise ValueError('Unknown monitoring history destination')
     if not isinstance(config.get('connection'), dict) or any(
             key in config['connection'] for key in ('password', 'dsn')):
         raise ValueError('History connection requires environment credentials')
@@ -335,5 +349,4 @@ def configured_history(app):
         import scratchbird
         options = {**settings, 'password': os.environ[config['password_env']]}
         return scratchbird.connect(**options)
-    return MonitoringHistory(connect, namespace=config['namespace'],
-        **{key: config[key] for key in ('raw_days', 'rollup_days', 'bucket_seconds') if key in config})
+    return MonitoringHistory(connect, namespace=config['namespace'], **retention)

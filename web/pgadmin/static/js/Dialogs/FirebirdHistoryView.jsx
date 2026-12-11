@@ -40,7 +40,7 @@ export default function FirebirdHistoryView({serverId, targetId, engine='firebir
     } finally {if(token === serial.current) setBusy(false);}
   };
   return <Box sx={{my: 2}}>
-    <Alert severity="info">ScratchBird history is separate from current health. Empty windows do not prove continuous collection.
+    <Alert severity="info">Monitoring history is separate from current health. Empty windows do not prove continuous collection.
       Downsampled windows retain exact minima, maxima and counts in provenance; their representative rates are gaps.</Alert>
     <Box sx={{display: 'flex', gap: 1, my: 1}}>
       <TextField select size="small" label="History window" value={hours} disabled={busy} onChange={(event) => setHours(Number(event.target.value))}>

@@ -54,6 +54,26 @@ Still undecided: live behaviour of every row (not run); whether the native-port 
 
 Rows closed or advanced since the refresh above: DM-TREE-04, DM-MON-05, DM-MON-07, DM-OPS-06, DM-VER-01 and the grant-dialog half of DM-SEC-02. The evidence is in each row; none has been run against a live application. The counts in sections 5 and 6 that name viewers or search openers describe the state before this date.
 
+## Finished work: do not rebuild (checked 11 December 2026)
+
+Read this before starting a row. Each item is built; the evidence is in the row.
+
+| Area | Built | Where | Test |
+| --- | --- | --- | --- |
+| Sessions with a blocking chain | MariaDB, MySQL, PostgreSQL (server catalog export), Firebird attachments (no lock holder: the engine does not report one). PostgreSQL also has the Sessions and locks screen with fenced cancel/terminate. SQLite and DuckDB have no server sessions: nothing is offered | `mysql_family/provider.py`, `postgresql/server_catalog.py`, `firebird/attachments.py`, `PostgresqlActivityLocksWorkspace.jsx` | `test_mariadb_session_blocking.py`, `test_mysql_session_blocking.py`, `test_postgresql_session_blocking.py`, `test_firebird_attachments_live.py` |
+| Cancel statement, end attachment (Firebird) | Reviewed operations | `firebird/attachments.py`, `operations.json` | `test_firebird_attachments_live.py` |
+| Test restore | SQLite and DuckDB | `providers/restore_compare.py`, `duckdb/restore_test.py`, `sqlite/backup.py` | see DM-OPS-06 |
+| Backup and restore record | Five engines | `estate/records.py` | `test_estate.py` |
+| Metric alerts | Every engine whose collector reports a value to alert on: MySQL 11, MariaDB 7, PostgreSQL 6, Firebird 6, SQLite 3, DuckDB 3 | `workspace/metric_alerts.py`, `alert_catalogs.py`, `mysql_alerts.py`, `mysql_alert_delivery.py` | `test_metric_alerts.py`, `test_mysql_alerts.py` |
+| Dropped-connection alert, connection state, favourites | All engines | `connection_state/`, `user_dashboard/attention.py` | see DM-CONN-06 to 08 |
+| Monitoring history archive | Local Firebird file by default; ScratchBird optional | `workspace/monitoring_history.py`, `monitoring_history_local.py` | `test_monitoring_history_local.py`, `test_monitoring_history.py` |
+| Where used in designs | All engines | `tools.json`, `designShortcut.js` | `test_postgresql_tools_openers.py` |
+| SQL notebooks | Validation, project asset, UI | `workspace/sql_notebooks.py`, `SQLNotebook.jsx` | `test_sql_notebooks.py` |
+| Environment tag | The tag only; there is no Environments page | `endpoints/environment_tags.py` | `test_environment_tags.py` |
+
+Still open and decided by the owner or by the engine, not by missing code: server status (DM-ADM-03, needs a read-only status descriptor concept); a Test restore for engines that need a live server.
+
+
 ## 1. Documents this one owns, keeps and depends on
 
 | Document | Relationship |
@@ -157,7 +177,7 @@ Following the owner direction to bundle no vendor command-line tools, eight Post
 | --- | --- | --- | --- |
 | DM-MENU-01 | Context menu built from the node's declared actions, in 15 fixed categories, with only whitelisted handlers | Built | `ProviderContextMenu.js` |
 | DM-MENU-02 | Edit, inspect, drop, create (with child kinds) and tier 2 and 3 operations, disabled with a reason when the version cannot do them | Built | `familyEditorContextActions` |
-| DM-MENU-03 | Browse data, open SQL editor, generate SQL, where used, dependencies and dependents | **Partial (6 December 2026)** | Browse (`.browse` action) and Generate SQL (`context_menu.py` `_generate_sql_context_actions`, test `test_sql_surface_host.py`) built; Dependencies and Dependents tab in `ProviderObjectEditorHost.jsx` shows what the provider reports; a database-object "where used" action not found. Live not run |
+| DM-MENU-03 | Browse data, open SQL editor, generate SQL, where used, dependencies and dependents | **Built (11 December 2026; not run live)** | Browse (`.browse` action) and Generate SQL (`context_menu.py` `_generate_sql_context_actions`, test `test_sql_surface_host.py`); Dependencies and Dependents tab (`families/table.family.json`, shown by `ProviderObjectEditorHost.jsx`, what the provider reports); **"Where used in designs"** (`design_shortcut: where_used`, `integrations/ddn/designShortcut.js`) is declared in the `tools.json` of every engine; PostgreSQL's declaration was the one missing and is added (`test_postgresql_tools_openers.py`, `test_ui_descriptor_service.py` pass). |
 | DM-MENU-04 | Design shortcuts: design from this database, add to diagram, new cube or screen mesh from a table, query datasource for Analytics | Built | `DESIGN_SHORTCUT_TARGETS` |
 | DM-MENU-05 | PostgreSQL utilities (backup, restore, import/export, psql, grant wizard, search, maintenance, debugger, schema diff) | Built for PostgreSQL (declared; live not run) | Run through inherited code and the legacy identity bridge. `postgresql/tools.json` declares all nine (`open_inherited_tool`: backup, restore, import_export, psql, grant_wizard, search_objects, maintenance, debugger, schema_diff); Jest `ProviderContextMenu.spec.js`, `test_ui_descriptor_tools.py` |
 | DM-MENU-06 | Equivalent utilities for the other five engines | Partial | Per-engine admin workspaces and tools declared in `tools.json`; no other engine uses the inherited tools (none declares `open_inherited_tool`). Native openers counted 6 December 2026 in `tools.json`/`operations.json`: MySQL (physical and instance backups, restores, data archive import, search), MariaDB (physical backups and recovery, data archive import; no search opener), Firebird (backup, gbak and nbackup restore, import, search), SQLite (script dump and import, table export; no search opener), DuckDB (export/import database, copy; no search opener). Live not run |
@@ -212,9 +232,9 @@ Following the owner direction to bundle no vendor command-line tools, eight Post
 | DM-MON-01 | Server and database dashboard per engine, with time windows, deep statistics, auto-refresh and customisable sections | Built | `ObjectDashboardSurface.jsx` |
 | DM-MON-02 | Engine metric catalogues pinned per version | Built | `*_metrics_*.json` |
 | DM-MON-03 | Collectors on their own connections, independent of viewers | Built (back end) | `workspace/monitoring_host.py` |
-| DM-MON-04 | Persistent history | **Partial** | Written to an external destination only if `CDEADMIN_MONITORING_HISTORY` is set; otherwise the trend history is lost at restart. ScratchBird history work is on hold |
+| DM-MON-04 | Persistent history | **Built (11 December 2026)** | The archive (`workspace/monitoring_history.py`) now defaults to a local Firebird file, `monitoring_history.fdb` beside the design store (`workspace/monitoring_history_local.py`, own file because the volume is high; `CDEADMIN_MONITORING_HISTORY_PATH` moves it). `config.py` enables it by default; a policy still opts in with `history_enabled`. ScratchBird remains an optional destination, untested by owner direction. Tested against a real file (`test_monitoring_history_local.py`: write, roll up, read, page, prune, reopen after restart, 6 passed; `test_monitoring_history.py` 9 passed). User-facing text no longer says ScratchBird. |
 | DM-MON-05 | A viewer for every engine's dashboard | **Built (declarations and routing tests, 11 December 2026; not run live)** | SQLite and DuckDB now declare `relational_monitoring`, as Firebird, MySQL and MariaDB do. A PostgreSQL registration does not use `ProviderDashboard`: it keeps the inherited dashboard and its menu openers, so the earlier "No dashboard is configured" note did not apply to it |
-| DM-MON-06 | Alerting on a metric or a dropped connection | **Partial (6 December 2026)** | Dropped-connection alert built (DM-CONN-07). Metric alert: Analytics has job-keyed alerts; no per-connection metric alert source found |
+| DM-MON-06 | Alerting on a metric or a dropped connection | **Built (11 December 2026; Python tests live, front end by Jest)** | Dropped-connection alert (DM-CONN-07). **Metric alerts for every engine whose collector reports something to alert on:** one neutral rule engine (`workspace/metric_alerts.py`) with a per-engine catalog of the values that collector already puts in its sample (`workspace/alert_catalogs.py`; MySQL in `mysql_alerts.py`): MariaDB 7 metrics, PostgreSQL 6, Firebird 6, SQLite 3, DuckDB 3, MySQL 11. A value that is missing, denied or from a counter reset is *unavailable*, never zero. The rule editor (`Dialogs/MySQLAlerts.jsx`) appears in each engine's *Configure monitoring collection* tab when the host returns a catalog; no engine check in the UI. Tests: `test_metric_alerts.py` (15, including real samples from live PostgreSQL 18.3, MariaDB 12.2.2, Firebird and SQLite/DuckDB files), `test_mysql_alerts.py` (28), Jest `MySQLAlerts.spec.jsx`. Policy field renamed `mysql_alert_rules` to `alert_rules`. SQLite and DuckDB offer only storage metrics. Not run: delivery of a real notification on the new engines. |
 | DM-MON-07 | A summary of every monitored connection for the user dashboard | **Built (unit tests, 11 December 2026; not run live)** | `user_dashboard/health.py` reads what the collectors already hold (`MonitoringHost.observed`), one row per collection switched on: status, with "reporting" only when the collector's own probe completed, and the number of findings as the headline measure. Locked mode shows counts and no names The band's new strings are English only (acceptance item 8 needs all fifteen locales). |
 
 ### 6.9 Maintenance, data movement and test data (DM-OPS)
@@ -273,8 +293,8 @@ The module is acceptable for Alpha 0.4 when, for each of the six engines, all of
 | --- | --- |
 | Complete the draft operations (PostgreSQL 40, SQLite 113; none draft on 6 December 2026, 15 blocked on the environments in `docs/TEST_ENVIRONMENT_NEEDS.md`) | DM-EDIT-05 |
 | A dashboard viewer for every engine, or an honest "no dashboard" per engine (6 December 2026: viewers for Firebird, MySQL, MariaDB; PostgreSQL, SQLite, DuckDB declare none) | DM-MON-05 |
-| Persistent metric history | DM-MON-04 |
-| Connection state service, events and alerts (6 December 2026: DM-CONN-06, 07 built; DM-MON-06 metric half and DM-MON-07 still open) | DM-CONN-06, 07; DM-MON-06, 07 |
+| Persistent metric history (built 11 December 2026, local Firebird file) | DM-MON-04 |
+| Connection state service, events and alerts (6 December 2026: DM-CONN-06, 07 built; DM-MON-07 built 11 December 2026; DM-MON-06 metric alerts exist for MySQL only) | DM-CONN-06, 07; DM-MON-06, 07 |
 | Recents and favourites in the tree | DM-CONN-08 |
 | MariaDB security descriptor | DM-SEC-02 |
 | Confirm reach of backup, restore, import and export for each engine; DuckDB backup and restore | DM-MENU-06, DM-OPS-01 |

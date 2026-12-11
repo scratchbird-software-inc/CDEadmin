@@ -7,10 +7,12 @@ Persistent monitoring history
 
    Two things this page does not cover. A history route also exists for PostgreSQL (``workspace/postgresql_monitoring_host.py``) and a DuckDB monitoring host exists; neither was checked here. And until the ScratchBird work resumes, the user dashboard's persistent trends are planned to use one shared local store with rollups (owner, 2026-12-03; ``docs/USER_DASHBOARD.md`` section 9), not this archive.
 
-Firebird network/embedded database-file collectors and MySQL/MariaDB server/database
-collectors can opt into a native
-ScratchBird archive with
-``history_enabled: true`` in the monitoring policy. Collection remains independent
+Firebird network/embedded database-file collectors, MySQL/MariaDB server/database
+collectors, and the PostgreSQL, SQLite and DuckDB collectors can opt into the archive with
+``history_enabled: true`` in the monitoring policy. Since 11 December 2026 the archive is, by default,
+a local Firebird file, ``monitoring_history.fdb``, beside the design store (set
+``CDEADMIN_MONITORING_HISTORY_PATH`` to move it). It has its own file because history is high volume. A
+ScratchBird destination remains available (see Deployment); it is not tested here. Collection remains independent
 of viewers and user connections. The destination connection and transaction are
 owned by the archive writer. The source is never committed or rolled back by it.
 The in-memory dashboard still describes current collection; archived observations
@@ -19,6 +21,14 @@ The existing DDN trend renderer displays both original and downsampled samples.
 
 Deployment
 ----------
+
+The default needs no installation or configuration: ``config.py`` sets
+``CDEADMIN_MONITORING_HISTORY = {'enabled': True, 'destination': 'local', 'namespace': 'local'}``, and the
+file and its table are created on first use. Retention is 7 days raw and 90 days rolled up unless
+``raw_days``, ``rollup_days`` or ``bucket_seconds`` are set. It is tested against a real local file
+(``tools/tests/test_monitoring_history_local.py``: write, roll up, read, page, prune, reopen).
+
+To archive to ScratchBird instead, give ``connection``, ``password_env`` and ``namespace`` as below.
 
 Install the official ScratchBird Python native DB-API driver from the engine
 release matching your deployed ScratchBird runtime. No alternate SQL database is
