@@ -5,6 +5,7 @@
     {
       "operation_id": "backup_logical",
       "resource_kind": "database",
+      "records": "backup",
       "title": "Logical backup (gbak)",
       "menu": {
         "category": "backup_restore"
@@ -192,6 +193,7 @@
     {
       "operation_id": "restore_logical",
       "resource_kind": "database",
+      "records": "restore",
       "title": "Logical restore (gbak)",
       "menu": {
         "category": "backup_restore"
@@ -488,6 +490,7 @@
     {
       "operation_id": "backup_physical",
       "resource_kind": "database",
+      "records": "backup",
       "title": "Physical backup (nbackup)",
       "menu": {
         "category": "backup_restore"
@@ -614,6 +617,7 @@
     {
       "operation_id": "restore_physical",
       "resource_kind": "database",
+      "records": "restore",
       "title": "Physical restore (nbackup)",
       "menu": {
         "category": "backup_restore"

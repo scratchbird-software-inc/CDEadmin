@@ -544,6 +544,18 @@
                   "type": "string",
                   "description": "field receiving the grantee as a name"
                 },
+                "grantee_account": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["field", "kind_field", "user_kind", "role_kind"],
+                  "description": "one field receives name or name@host, split from the listed 'name'@'host'; a grantee with an empty host is a role",
+                  "properties": {
+                    "field": {"type": "string"},
+                    "kind_field": {"type": "string"},
+                    "user_kind": {"type": "string"},
+                    "role_kind": {"type": "string"}
+                  }
+                },
                 "grantee_grid": {
                   "type": "object",
                   "additionalProperties": false,
@@ -576,6 +588,22 @@
                   "description": "grid column receiving a column list; present when the engine's revoke accepts a column list for a column grant row"
                 }
               }
+            },
+            "object_join": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["separator", "parts"],
+              "description": "an operation that names its object as one qualified string (MariaDB: database.table) receives the tail of the object's path joined by the separator",
+              "properties": {
+                "separator": {"type": "string"},
+                "parts": {"type": "object", "additionalProperties": {"type": "integer", "minimum": 1},
+                          "description": "object kind to the number of path elements its name has; a kind not listed receives its own name"}
+              }
+            },
+            "unsupported_kinds": {
+              "type": "array",
+              "items": {"type": "string"},
+              "description": "object kinds whose grants are listed but which the grant and revoke operations cannot name; no grant or revoke is offered on them"
             },
             "object_by_kind": {
               "type": "object",

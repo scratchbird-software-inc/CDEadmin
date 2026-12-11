@@ -178,6 +178,7 @@ const CANONICAL_APP_IDS = Object.freeze([
   'schema-compare',
   'project-explorer',
   'command-line',
+  'estate',
   'ml-vector',
   'ai-assistant',
   'ai-interface',

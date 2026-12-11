@@ -94,6 +94,20 @@ describe('the user dashboard page', () => {
     expect(titles.indexOf('You')).toBeLessThan(titles.indexOf('Connections at a glance'));
   });
 
+  it('lists each monitored connection with its state and never shows an unread one as well', () => {
+    const health = tile('database_health', 'ok', {monitored: 2, counts: {ok: 1, stale: 1, failed: 0}, rows: [
+      {server_id: 1, name: 'ledger', database: 'main', engine: 'firebird', status: 'stale', findings: null, observed_at: null},
+      {server_id: 2, name: 'shop', database: null, engine: 'mysql', status: 'ok', findings: 2, observed_at: AS_OF},
+    ]});
+    render(<Page view={viewOf({database_health: health})} />);
+    expect(screen.getByText('ledger / main')).toBeInTheDocument();
+    expect(screen.getByText('firebird · Stale')).toBeInTheDocument();
+    expect(screen.getByText('STALE')).toBeInTheDocument();
+    expect(screen.getByText('mysql · Reporting · 2 findings')).toBeInTheDocument();
+    expect(screen.getByText('never')).toBeInTheDocument();
+    expect(screen.queryByText('Failed')).not.toBeInTheDocument();
+  });
+
   it('draws a tile the host left out of the view as absent, not blank', () => {
     const tiles = standardTiles();
     delete tiles.session;

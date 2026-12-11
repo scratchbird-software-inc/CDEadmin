@@ -12,6 +12,13 @@
 from __future__ import annotations
 
 
+def _health(app, user_id):
+    from pgadmin.cdeadmin.workspace.monitoring_host import MonitoringHost
+    from .health import database_health
+    hosts = {id(host): host for host in app.extensions.values() if isinstance(host, MonitoringHost)}
+    return database_health(list(hosts.values()), user_id)
+
+
 def definitions_for_user(user_id):
     """The user's registered endpoints as connection definitions.
 
@@ -203,7 +210,8 @@ def init_app(app) -> None:
         from .view import build_view
         summary = build_summary(
             user=user, user_id=user_id, connection_state=states,
-            recent_work=lambda: my_work(user_id), attention_feed=_feed(app))
+            recent_work=lambda: my_work(user_id), attention_feed=_feed(app),
+            health=lambda: _health(app, user_id))
         state = _state(app)
         answer = build_view(
             summary, mode=mode, layout=get_layout(_shell_store(app), user_id), user_id=user_id,

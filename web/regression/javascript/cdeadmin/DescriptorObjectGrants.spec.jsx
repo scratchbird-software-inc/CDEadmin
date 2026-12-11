@@ -1,11 +1,12 @@
 import {fireEvent, render, screen, waitFor} from '@testing-library/react';
 import Theme from 'sources/Theme';
 import DescriptorObjectGrants, {
-  grantRows, objectGrantsOffered, objectTypeValue, parseAccount, dialogValues, canRevoke, heldRows, heldAcrossDatabases, granteeSpelling, embeddedGrants, narrowedOperation,
+  grantRows, objectGrantsOffered, objectTypeValue, parseAccount, dialogValues, canRevoke, canName, heldRows, heldAcrossDatabases, granteeSpelling, embeddedGrants, narrowedOperation,
 } from '../../../pgadmin/static/js/cdeadmin_ui/security/DescriptorObjectGrants';
 import ObjectGrantsSurface, {objectContext} from '../../../pgadmin/static/js/cdeadmin_ui/security/ObjectGrantsSurface';
 import {resetDescriptorClient} from '../../../pgadmin/static/js/cdeadmin_ui/objects';
 import {loadEngineBundle} from '../families/familyFixtures';
+import mariadbSecurity from '../../../pgadmin/cdeadmin/ui_descriptors/mariadb/security.json';
 
 const mockMatrix = jest.fn();
 jest.mock('../../../pgadmin/static/js/cdeadmin_ui/security/ObjectPermissionsMatrix', () => ({
@@ -455,5 +456,36 @@ describe('PostgreSQL-shaped grants: rows carried on the object, defaults and col
     expect(await screen.findByText(/these are its default privileges/)).toBeInTheDocument();
     const table = await screen.findByRole('table', {name: 'Granted privileges'});
     expect(Array.from(table.querySelectorAll('tbody tr')).map((tr) => tr.querySelector('td').textContent)).toEqual(['(owner)', 'PUBLIC']);
+  });
+});
+
+describe('a grant dialog that names its object and grantee as single strings', () => {
+  const grants = mariadbSecurity.grants;
+  const operation = {fields: []};
+  it('joins the database and object name for kinds the operation qualifies', () => {
+    expect(dialogValues(grants, operation, 'table', 'orders', ['shop', 'orders'])).toEqual(
+      {object_type: 'TABLE', object_name: 'shop.orders'});
+    expect(dialogValues(grants, operation, 'view', 'v', ['shop', 'v']).object_type).toBe('TABLE');
+    expect(dialogValues(grants, operation, 'database', 'shop', ['shop'])).toEqual(
+      {object_type: 'DATABASE', object_name: 'shop'});
+  });
+  it('offers nothing for a name that cannot be told apart from a qualified one', () => {
+    expect(canName(grants, 'table', 'orders', ['shop', 'orders'])).toBe(true);
+    expect(canName(grants, 'table', 't', ['a.b', 't'])).toBe(false);
+    expect(canName(grants, 'database', 'a.b', ['a.b'])).toBe(false);
+    expect(canName(grants, 'package', 'p', ['d', 'p'])).toBe(false);
+  });
+  it('offers a plain privilege list only the privileges of this kind of object', () => {
+    const bundle = {security: {grants}, options: {dialect: {privileges: {table: ['SELECT']}}}};
+    const list = {fields: [{field_id: 'privileges', options: ['ALL PRIVILEGES', 'SELECT', 'SHUTDOWN'].map(value => ({value}))}]};
+    expect(narrowedOperation(bundle, list, 'table').fields[0].options.map(option => option.value)).toEqual(['ALL PRIVILEGES', 'SELECT']);
+  });
+  it('prefills an account as name@host and a role by name', () => {
+    const account = dialogValues(grants, operation, 'table', 't', ['d', 't'], {grantee: '\'app\'@\'%\'', privilege: 'SELECT'});
+    expect(account).toMatchObject({principal: 'app@%', principal_kind: 'USER', privileges: ['SELECT']});
+    const role = dialogValues(grants, operation, 'table', 't', ['d', 't'], {grantee: '\'readers\'@\'\'', privilege: 'SELECT'});
+    expect(role).toMatchObject({principal: 'readers', principal_kind: 'ROLE'});
+    expect(canRevoke(grants, {grantee: '\'app\'@\'%\'', column: ''})).toBe(true);
+    expect(canRevoke(grants, {grantee: '\'app\'@\'%\'', column: 'id'})).toBe(false);
   });
 });

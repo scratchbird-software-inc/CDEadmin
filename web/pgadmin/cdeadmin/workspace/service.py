@@ -16,6 +16,7 @@ the endpoint provider and are returned as opaque contract presentations.
 
 from __future__ import annotations
 
+import logging
 import base64
 import contextlib
 import copy
@@ -36,6 +37,7 @@ from pgadmin.cdeadmin.grid_contract import workspace_grid_contract
 
 
 APP_EXTENSION_KEY = 'cdeadmin_provider_workspace'
+LOGGER = logging.getLogger(__name__)
 
 
 class ProviderWorkspaceError(RuntimeError):
@@ -4062,6 +4064,7 @@ class ProviderWorkspaceService:
             self._record_visual_admin_audit(
                 server, context, exc.operation
             )
+            self._record_backup_proof(server, context, error=exc)
             # The provider may have applied the mutation before its response
             # was lost.  Force subsequent discovery to observe provider state
             # instead of serving a potentially stale cached resource tree.
@@ -4070,6 +4073,7 @@ class ProviderWorkspaceService:
         operation = result.get('control_operation')
         if isinstance(operation, dict):
             self._record_visual_admin_audit(server, context, operation)
+        self._record_backup_proof(server, context, result=result)
         created_target = result.get('provider_result', {}).get(
             'endpoint_database_target'
         ) if isinstance(result.get('provider_result'), dict) else None
@@ -4092,6 +4096,26 @@ class ProviderWorkspaceService:
             )
         self.resource_service.invalidate(context)
         return result
+
+    def _record_backup_proof(self, server, context, result=None, error=None):
+        """Keep the backup or restore an operation declared with ``records`` performed (DM-OPS-06)."""
+        try:
+            operation = (error.operation if error is not None else
+                         result.get('control_operation')) or {}
+            kind = operation.get('resource_kind')
+            name = operation.get('operation_kind')
+            bundle = endpoint_descriptor_bundle({'identity': {'profile_id': context.profile_id}})
+            records = next((row.get('records') for row in (bundle or {}).get('operations', ())
+                            if row['resource_kind'] == kind and row['operation_id'] == name), None)
+            if not records:
+                return
+            from pgadmin.cdeadmin.estate.records import BackupRecords, outcome_of
+            outcome, detail = outcome_of(result, error)
+            BackupRecords().add(
+                self._principal_id(server), server.id, records, outcome, detail=detail,
+                database=operation.get('target_display_name'))
+        except Exception:  # noqa: BLE001 - the native operation already happened; never hide its receipt
+            LOGGER.exception('The backup record could not be written')
 
     @staticmethod
     def _database_target_follow_up(result, action, callback):
@@ -5057,20 +5081,20 @@ class ProviderWorkspaceService:
         except ValueError as error:
             raise ProviderWorkspaceError(str(error)) from error
 
-    def firebird_metadata_search(self, server, request):
-        from .firebird_search import validate, search
-        if getattr(getattr(server, 'endpoint_profile', None), 'profile_id', None) not in {
-                'firebird-native', 'firebird-embedded'}:
-            raise ProviderWorkspaceError('Metadata search requires a Firebird endpoint')
+    def metadata_search(self, server, request):
+        from .metadata_search import validate, search
         try:
             target, query, fields, kind = validate(request)
         except ValueError as error:
             raise ProviderWorkspaceError(str(error)) from error
-        registered = self.endpoint_service.database_catalog(server)['targets']
-        if not any(item['target_id'] == target for item in registered):
+        registered = [item['target_id'] for item in self.endpoint_service.database_catalog(server)['targets']]
+        # A server with no registered database has one scope: the server itself.
+        if target not in (registered or ['cdeadmin-server-scope']):
             raise ProviderWorkspaceError('Database registration is unavailable')
         snapshot = self.navigator_snapshot(server, database_target_id=target)
-        return {'target_id': target, **search(snapshot, query, fields, kind)}
+        profile = getattr(getattr(server, 'endpoint_profile', None), 'profile_id', None)
+        engine = profile.split('-')[0] if profile else None
+        return {'target_id': target, **search(snapshot, query, fields, kind, engine=engine)}
 
     def firebird_editor_metadata(self, server, database_target_id):
         if getattr(getattr(server, 'endpoint_profile', None), 'profile_id', None) not in {
@@ -5892,6 +5916,8 @@ def init_app(
         init_app as init_user_dashboard_routes,
     )
     init_user_dashboard_routes(app)
+    from pgadmin.cdeadmin.estate.routes import init_app as init_estate_routes
+    init_estate_routes(app)
     from pgadmin.cdeadmin.work_store.routes import init_app as init_work_asset_routes
     init_work_asset_routes(app)
     from pgadmin.cdeadmin.design_store.activity_routes import init_app as init_activity_routes

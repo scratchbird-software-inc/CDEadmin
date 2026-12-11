@@ -154,6 +154,42 @@ ConnectionsBand.propTypes = {
   view: PropTypes.object.isRequired, large: PropTypes.bool,
 };
 
+// The status vocabulary's own states; a collection Robin may not read is a warning, not a success.
+const HEALTH_MARKS = {ok: 'ok', failed: 'failed', permission_limited: 'warning', stale: 'stale', unknown: 'unknown'};
+
+function healthLabel(status) {
+  return {ok: gettext('Reporting'), failed: gettext('Failed'), permission_limited: gettext('Permission limited'),
+    stale: gettext('Stale'), unknown: gettext('Unknown')}[status] || status;
+}
+
+function DatabaseHealthBand({view}) {
+  const data = view.data || {};
+  const rows = data.rows || [];
+  return <Band title={gettext('Database health')} asOf={view.as_of} stale={view.state === 'stale'}>
+    {view.state === 'unavailable' ? <Unavailable view={view} /> : <>
+      <Box sx={{display: 'flex', gap: 1.5, flexWrap: 'wrap'}}>
+        <Figure value={data.monitored} label={gettext('Collections')} />
+        {Object.entries(data.counts || {}).filter(([, count]) => count > 0).map(([status, count]) =>
+          <Figure key={status} value={count} label={healthLabel(status)} />)}
+      </Box>
+      {rows.length > 0 && <Box component="ul" sx={{listStyle: 'none', p: 0, m: 0}} data-cdeadmin-qa-key="database-health">
+        {rows.map((row) => <Box component="li" key={`${row.server_id}:${row.database || ''}`} sx={{
+          display: 'flex', alignItems: 'center', gap: 1.25, py: 0.5, borderBottom: 1, borderColor: 'divider'}}>
+          <StatusMark state={HEALTH_MARKS[row.status] || 'unknown'} />
+          <Box component="span">{[row.name, row.database].filter(Boolean).join(' / ')}</Box>
+          <Box component="span" sx={{color: 'text.secondary', fontSize: '0.8rem'}}>
+            {[row.engine, healthLabel(row.status),
+              row.findings === null || row.findings === undefined ? null : gettext('%s findings', row.findings)].filter(Boolean).join(' · ')}
+          </Box>
+          <Box component="span" sx={{marginLeft: 'auto', color: 'text.secondary', fontSize: '0.8rem'}}>
+            {row.observed_at ? formatAsOf(row.observed_at) : gettext('never')}</Box>
+        </Box>)}
+      </Box>}
+    </>}
+  </Band>;
+}
+DatabaseHealthBand.propTypes = {view: PropTypes.object.isRequired};
+
 function QuickStartsBand({view, onAction, enabled}) {
   const actions = view.data?.actions || [];
   return <Band title={gettext('Start something')}>
@@ -333,6 +369,7 @@ export default function UserDashboard({
     switch (tile.id) {
     case 'session': return <SessionBand key={tile.id} view={tile} />;
     case 'connections': return <ConnectionsBand key={tile.id} view={tile} large={locked || resting} />;
+    case 'database_health': return <DatabaseHealthBand key={tile.id} view={tile} />;
     case 'attention': return <AttentionBand key={tile.id} view={tile} enabled={actionsEnabled}
       onAcknowledge={onAcknowledge} onOpen={(item) => onAction?.('open_attention_item', item)} />;
     case 'quick_starts': return <QuickStartsBand key={tile.id} view={tile}

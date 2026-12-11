@@ -2780,7 +2780,7 @@
     },
     "firebird-metadata-search": {
       "reference": "SR-F-001361",
-      "title": "Firebird registered-database metadata search"
+      "title": "Registered-database metadata search"
     },
     "firebird-monitoring-details": {
       "reference": "SR-F-001377",

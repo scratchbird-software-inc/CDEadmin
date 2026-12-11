@@ -77,7 +77,7 @@ const FirebirdIsql = lazySurface(() => import('./FirebirdIsql'), 'FirebirdIsql')
 const FirebirdEvents = lazySurface(() => import('./FirebirdEvents'), 'FirebirdEvents');
 const FirebirdRowSql = lazySurface(() => import('./FirebirdRowSql'), 'FirebirdRowSql');
 const FirebirdTestData = lazySurface(() => import('./FirebirdTestData'), 'FirebirdTestData');
-const FirebirdMetadataSearch = lazySurface(() => import('./FirebirdMetadataSearch'), 'FirebirdMetadataSearch');
+const MetadataSearch = lazySurface(() => import('./MetadataSearch'), 'MetadataSearch');
 const FirebirdServerCatalog = lazySurface(() => import('./FirebirdServerCatalog'), 'FirebirdServerCatalog');
 const FirebirdExport = lazySurface(() => import('./FirebirdExport'), 'FirebirdExport');
 const PostgresqlCatalog = lazySurface(() => import('./PostgresqlCatalog'), 'PostgresqlCatalog');
@@ -6703,8 +6703,8 @@ export default function ProviderWorkspaceContent({
       {workspace && queryDatabaseTargetId && workspace.database_tool_tabs?.includes('postgresql-large-object-files') && tab === 'postgresql-large-object-files' && <PostgresqlLargeObjectFiles key={queryDatabaseTargetId} post={post} databaseTargetId={queryDatabaseTargetId} endpointUrl={endpointUrl} />}
       {workspace && tab === 'firebird-isql' && <FirebirdIsql post={post}
         databaseTargetId={queryDatabaseTargetId} />}
-      {workspace && tab === 'metadata-search' && <FirebirdMetadataSearch
-        targets={workspace.database_targets?.targets || []} post={post} onOpen={onOpenSearchResult} />}
+      {workspace && tab === 'metadata-search' && <MetadataSearch
+        targets={workspace.database_targets?.targets} post={post} onOpen={onOpenSearchResult} />}
       {workspace && tab === 'firebird-server-catalog' && ['firebird-native', 'firebird-embedded'].includes(workspace.endpoint?.profile_id) &&
         <FirebirdServerCatalog endpoint={workspace.endpoint} targets={workspace.database_targets?.targets || []} post={post} />}
       {!isDedicatedSurface && <FormReference formKey="workspace" />}

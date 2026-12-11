@@ -1,9 +1,9 @@
 import {fireEvent, render, screen, waitFor} from '@testing-library/react';
-import FirebirdMetadataSearch from 'sources/Dialogs/FirebirdMetadataSearch';
+import MetadataSearch from 'sources/Dialogs/MetadataSearch';
 import {withTheme} from '../fake_theme';
 
 describe('Firebird multi-database search', () => {
-  const Component = withTheme(FirebirdMetadataSearch);
+  const Component = withTheme(MetadataSearch);
   const targets = [{target_id: 'a', label: 'First'}, {target_id: 'b', label: 'Second'}];
   it('keeps partial successes and opens the exact database/object identity', async () => {
     const onOpen = jest.fn();

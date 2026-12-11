@@ -203,12 +203,20 @@ export function dialogValues(grants, operation, objectKind, objectName, objectPa
     const offset = path.length - 1 - (qualifiers.length - index);
     if(offset >= 0 && !dialog.object_by_kind?.[objectKind]) fixed[field] = path[offset];
   });
+  const parts = dialog.object_join?.parts?.[objectKind];
+  if(parts > 1 && path.length >= parts) fixed[dialog.object] = path.slice(-parts).join(dialog.object_join.separator);
   const named = dialog.object_arguments;
   if(named && objectNative?.[named.native_field] != null) fixed[named.field] = String(objectNative[named.native_field]);
   const target = dialog.row;
   if(row && target) {
     if(target.grantee_kind_field && row.granteeKind) fixed[target.grantee_kind_field] = row.granteeKind;
     if(target.grantee_field && row.granteeKind) fixed[target.grantee_field] = row.grantee;
+    if(target.grantee_account) {
+      const account = target.grantee_account;
+      const {user, host} = parseAccount(row.grantee);
+      fixed[account.field] = host ? `${user}@${host}` : user;
+      fixed[account.kind_field] = host ? account.user_kind : account.role_kind;
+    }
     if(target.grantee_grid) {
       const grid = target.grantee_grid;
       // With a host column the grantee is an account string to split; otherwise it is the name itself.
@@ -226,6 +234,16 @@ export function dialogValues(grants, operation, objectKind, objectName, objectPa
   return fixed;
 }
 
+/** Whether the grant operations can name this object: a name holding the join separator cannot be told apart from a qualified one. */
+export function canName(grants, objectKind, objectName, objectPath) {
+  const dialog = grants.dialog || {};
+  if(dialog.unsupported_kinds?.includes(objectKind)) return false;
+  const join = dialog.object_join;
+  if(!join) return true;
+  const count = join.parts[objectKind] || 1;
+  return (objectPath?.length ? objectPath.slice(-count) : [objectName]).every((part) => !String(part).includes(join.separator));
+}
+
 /** The operation with its privilege choices limited to what the engine grants on this kind of object
  *  (the dialect's per-kind list the descriptor names as grants.object_privileges); ALL stays as it is. */
 export function narrowedOperation(bundle, operation, objectKind) {
@@ -233,15 +251,16 @@ export function narrowedOperation(bundle, operation, objectKind) {
   const row = grants?.dialog?.row;
   const byKind = grants?.object_privileges ? bundle.options?.dialect?.[grants.object_privileges] : null;
   const allowed = byKind && !Array.isArray(byKind) ? byKind[objectKind] : null;
-  if(!operation || !Array.isArray(allowed) || !row?.privileges_field || !row.privilege_key) return operation;
+  if(!operation || !Array.isArray(allowed) || !row?.privileges_field) return operation;
   // A column list is offered only where the engine grants on columns of this kind of object.
   const columnsAllowed = !grants.column_privileges || Object.hasOwn(grants.column_privileges, objectKind);
   const keep = (option) => {
     const value = String(typeof option === 'object' ? option.value : option);
     return value.toUpperCase().startsWith('ALL') || allowed.includes(value);
   };
+  // A plain list of privilege names is narrowed in place; a grid narrows its privilege column.
   return {...operation, fields: (operation.fields || []).map((field) => (field.field_id === row.privileges_field
-    ? {...field, columns: (field.columns || [])
+    ? !row.privilege_key ? (Array.isArray(field.options) ? {...field, options: field.options.filter(keep)} : field) : {...field, columns: (field.columns || [])
       .filter((column) => columnsAllowed || column.field_id !== row.columns_key)
       .map((column) => (column.field_id === row.privilege_key && Array.isArray(column.options)
         ? {...column, options: column.options.filter(keep)} : column))}
@@ -252,7 +271,7 @@ export function narrowedOperation(bundle, operation, objectKind) {
 export function canRevoke(grants, row) {
   const target = grants.dialog?.row;
   if(!target) return false;
-  const named = target.grantee_grid || (target.grantee_kind_field && row.granteeKind);
+  const named = target.grantee_grid || target.grantee_account || (target.grantee_kind_field && row.granteeKind);
   return Boolean(named) && (!row.column || Boolean(target.columns_key));
 }
 
@@ -327,7 +346,7 @@ export default function DescriptorObjectGrants({
     return <EmptyState message={gettext('This engine does not grant on this kind of object.')} />;
   }
   const listing = grants.listing;
-  const editable = operations.grant && operations.revoke;
+  const editable = operations.grant && operations.revoke && canName(grants, objectKind, objectName, path);
   return <Box component="section" aria-label={gettext('Grants')} sx={{p: 1, display: 'flex', flexDirection: 'column', gap: 1}}>
     {editable && <Box sx={{display: 'flex', gap: 1}}>
       <Button intent="primary" onClick={() => open('grant')}>{gettext('Grant privileges')}</Button>

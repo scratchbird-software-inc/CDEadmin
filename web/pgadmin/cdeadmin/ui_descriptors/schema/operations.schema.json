@@ -93,6 +93,7 @@
               "typed_name"
             ]
           },
+          "records": {"enum": ["backup", "restore"], "description": "applying this operation is kept as a backup or restore in the connection's record"},
           "execution_host": {
             "type": "boolean",
             "description": "tier 3: needs the execution-host selector"

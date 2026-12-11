@@ -293,6 +293,16 @@ export const DEFAULT_PROJECT_APPLICATIONS = Object.freeze([
     defaultLeftOpen: true,
   }),
   Object.freeze({
+    id: 'estate',
+    launcher: false,
+    label: 'Versions and Backups',
+    iconKey: 'tool.module-data-engine-manager',
+    supportsLeftDrawer: false,
+    supportsRightDrawer: false,
+    supportsTabbedIconBar: false,
+    defaultLeftOpen: false,
+  }),
+  Object.freeze({
     id: 'command-line',
     launcher: false,
     label: 'Command Line',

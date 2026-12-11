@@ -4,6 +4,8 @@ import getApiInstance from 'sources/api_instance';
 import {resetDescriptorClient} from 'sources/cdeadmin_ui/objects/DescriptorClient';
 import mysql from '../../../pgadmin/cdeadmin/ui_descriptors/mysql/tools.json';
 import firebird from '../../../pgadmin/cdeadmin/ui_descriptors/firebird/tools.json';
+import sqlite from '../../../pgadmin/cdeadmin/ui_descriptors/sqlite/tools.json';
+import duckdb from '../../../pgadmin/cdeadmin/ui_descriptors/duckdb/tools.json';
 
 jest.mock('sources/api_instance');
 jest.mock('sources/components/EmptyPanelMessage', () => function Message(props) {return <div>{props.text}</div>;});
@@ -33,6 +35,14 @@ describe('shared provider dashboard routing', () => {
       expect(JSON.parse(screen.getByTestId(`${viewer}-viewer`).textContent).targetId).toBe('target-b');
       expect(screen.getByTestId(`${viewer}-viewer`)).not.toBe(previous);
       expect(api.get).toHaveBeenCalledTimes(1);
+    });
+  it.each([['sqlite', sqlite], ['duckdb', duckdb]])(
+    'opens the %s dashboard at both scopes from its own declaration', async (engine, declared) => {
+      api.get.mockResolvedValue({data: {success: 1, data: {tools: declared.tools}}});
+      const mounted = render(<ProviderDashboard engine={engine} serverId={6} />);
+      expect(JSON.parse((await screen.findByTestId('relational-viewer')).textContent).engine).toBe(engine);
+      mounted.rerender(<ProviderDashboard engine={engine} serverId={6} targetId="target" />);
+      expect(JSON.parse(screen.getByTestId('relational-viewer').textContent).targetId).toBe('target');
     });
   it('uses descriptor options rather than engine names to choose a renderer', async () => {
     api.get.mockResolvedValue({data: {success: 1, data: {tools: mysql.tools}}});

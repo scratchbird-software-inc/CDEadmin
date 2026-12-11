@@ -100,6 +100,18 @@ TABLES: tuple[tuple[str, str], ...] = (
         batch_id       VARCHAR(36),
         UNIQUE (asset_id, version)
     )"""),
+    ('backup_record', """
+    CREATE TABLE backup_record (
+        id            VARCHAR(36) NOT NULL PRIMARY KEY,
+        user_id       INTEGER NOT NULL,
+        server_id     INTEGER NOT NULL,
+        database_name VARCHAR(200) DEFAULT '' NOT NULL,
+        kind          VARCHAR(20) NOT NULL,
+        result        VARCHAR(10) NOT NULL,
+        source        VARCHAR(10) NOT NULL,
+        happened_at   VARCHAR(40) NOT NULL,
+        detail        VARCHAR(400) DEFAULT '' NOT NULL
+    )"""),
     ('asset_import_batch', """
     CREATE TABLE asset_import_batch (
         id           VARCHAR(36) NOT NULL PRIMARY KEY,
@@ -115,6 +127,7 @@ TABLES: tuple[tuple[str, str], ...] = (
 )
 
 INDEXES: tuple[tuple[str, str], ...] = (
+    ('idx_backup_record', 'CREATE INDEX idx_backup_record ON backup_record(user_id, server_id, happened_at)'),
     ('idx_asset_type', 'CREATE INDEX idx_asset_type ON asset(type_id, deleted_at)'),
     ('idx_asset_history_asset', 'CREATE INDEX idx_asset_history_asset ON asset_history(asset_id, version)'),
     ('idx_asset_history_batch', 'CREATE INDEX idx_asset_history_batch ON asset_history(batch_id)'),

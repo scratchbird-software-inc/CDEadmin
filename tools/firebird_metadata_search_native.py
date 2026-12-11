@@ -3,7 +3,7 @@
 
 def qualify(connection, other=None):
     from pgadmin.cdeadmin.providers.firebird.provider import _resources
-    from pgadmin.cdeadmin.workspace.firebird_search import search
+    from pgadmin.cdeadmin.workspace.metadata_search import search
     with connection.cursor() as cursor:
         cursor.execute('CREATE TABLE SEARCH_NATIVE (SEARCH_FIELD INTEGER)')
         cursor.execute("COMMENT ON TABLE SEARCH_NATIVE IS 'Needle Comment 世界'")

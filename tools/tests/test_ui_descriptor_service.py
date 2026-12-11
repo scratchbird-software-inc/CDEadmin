@@ -125,9 +125,13 @@ def test_bundle_carries_option_sources(service):
 
 @pytest.mark.parametrize('engine,viewer', [
     ('mysql', 'relational_monitoring'), ('firebird', 'firebird_monitoring'),
+    ('mariadb', 'relational_monitoring'), ('sqlite', 'relational_monitoring'),
+    ('duckdb', 'relational_monitoring'),
 ])
 def test_bundle_carries_dashboard_tools_for_each_scope(service, engine, viewer):
-    bundle = service.resolve_for_version(engine, '9.7.0' if engine == 'mysql' else '5.0.4')
+    version = {'mysql': '9.7.0', 'firebird': '5.0.4', 'mariadb': '12.2.2',
+               'sqlite': '3.53.0', 'duckdb': '1.5.2'}[engine]
+    bundle = service.resolve_for_version(engine, version)
     dashboards = [row for row in bundle['tools']
                   if row.get('arguments', {}).get('dashboard_viewer')]
     assert {row['scope'] for row in dashboards} == {'endpoint', 'database'}

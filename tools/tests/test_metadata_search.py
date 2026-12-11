@@ -1,9 +1,14 @@
-import config  # Initialize application configuration before ORM imports.
+import sys
+from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import Mock
+
 import pytest
-from pgadmin.cdeadmin.workspace.firebird_search import search, validate
-from pgadmin.cdeadmin.workspace.service import ProviderWorkspaceService, ProviderWorkspaceError
+
+sys.path[:0] = [str(Path(__file__).resolve().parents[2] / 'web')]
+import config  # noqa: E402,F401 - application configuration before ORM imports.
+from pgadmin.cdeadmin.workspace.metadata_search import search, validate  # noqa: E402
+from pgadmin.cdeadmin.workspace.service import ProviderWorkspaceService, ProviderWorkspaceError  # noqa: E402
 
 
 def snapshot():
@@ -35,16 +40,31 @@ def test_request_validation(change):
         validate({'target_id': 'db', 'query': 'x', 'fields': ['name'], **change})
 
 
+def test_search_reads_any_engine_namespace_and_comments():
+    resources = [{'resource_id': 't', 'resource_kind': 'table', 'display_name': 'orders',
+                  'extensions': {'mariadb': {'native': {'ddl': 'CREATE TABLE `orders` (`total` int)',
+                                                        'comment': 'Customer sales'}}}}]
+    found = {'generation': 'g', 'resources': resources}
+    assert search(found, 'total', {'source'})['match_count'] == 1
+    assert search(found, 'customer sales', {'description'})['match_count'] == 1
+
+
 def test_host_validates_registration_and_uses_explicit_target():
     service = object.__new__(ProviderWorkspaceService)
     service.endpoint_service = SimpleNamespace(database_catalog=Mock(return_value={'targets': [{'target_id': 'db'}]}))
     service.navigator_snapshot = Mock(return_value=snapshot())
-    server = SimpleNamespace(endpoint_profile=SimpleNamespace(profile_id='firebird-native'))
+    server = SimpleNamespace()
     request = {'target_id': 'db', 'query': 'program', 'fields': ['description']}
-    assert service.firebird_metadata_search(server, request)['match_count'] == 1
+    assert service.metadata_search(server, request)['match_count'] == 1
     service.navigator_snapshot.assert_called_once_with(server, database_target_id='db')
-    with pytest.raises(ProviderWorkspaceError):
-        service.firebird_metadata_search(server, {**request, 'target_id': 'unregistered'})
-    server.endpoint_profile.profile_id = 'mysql-native'
-    with pytest.raises(ProviderWorkspaceError):
-        service.firebird_metadata_search(server, request)
+    for target in ('unregistered', 'cdeadmin-server-scope'):
+        with pytest.raises(ProviderWorkspaceError):
+            service.metadata_search(server, {**request, 'target_id': target})
+
+
+def test_a_server_without_registered_databases_is_searched_whole():
+    service = object.__new__(ProviderWorkspaceService)
+    service.endpoint_service = SimpleNamespace(database_catalog=Mock(return_value={'targets': []}))
+    service.navigator_snapshot = Mock(return_value=snapshot())
+    request = {'target_id': 'cdeadmin-server-scope', 'query': 'program', 'fields': ['description']}
+    assert service.metadata_search(SimpleNamespace(), request)['match_count'] == 1

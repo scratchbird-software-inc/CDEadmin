@@ -22,7 +22,7 @@ export const MODULE_IDS = Object.freeze([
 
 export const MODULE_MEMBERS = Object.freeze({
   'data-navigator': Object.freeze([
-    app('sql-editor'), app('command-line'), mod('discovery_intelligence'), mod('quality'), mod('ml_vector'), mod('ai'),
+    app('sql-editor'), app('command-line'), app('estate'), mod('discovery_intelligence'), mod('quality'), mod('ml_vector'), mod('ai'),
     mod('ai_interface'),
   ]),
   analytics: Object.freeze([app('bi-designer'), app('bi-library'), app('bi-jobs')]),

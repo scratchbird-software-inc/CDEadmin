@@ -5,6 +5,7 @@
     {
       "operation_id": "backup",
       "resource_kind": "database",
+      "records": "backup",
       "title": "Back up database",
       "menu": {
         "category": "backup_restore"
@@ -42,6 +43,7 @@
     {
       "operation_id": "restore",
       "resource_kind": "database",
+      "records": "restore",
       "title": "Restore database",
       "menu": {
         "category": "backup_restore"

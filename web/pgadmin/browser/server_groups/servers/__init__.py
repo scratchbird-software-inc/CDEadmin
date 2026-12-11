@@ -3820,8 +3820,8 @@ class ServerNode(PGChildNodeView):
                     payload = service.firebird_replication_action(server, data.get('request'))
                 elif action == 'firebird_events':
                     payload = service.firebird_event_action(server, data.get('request'))
-                elif action == 'firebird_metadata_search':
-                    payload = service.firebird_metadata_search(server, data.get('request'))
+                elif action == 'metadata_search':
+                    payload = service.metadata_search(server, data.get('request'))
                 elif action == 'firebird_editor_metadata':
                     payload = service.firebird_editor_metadata(server, data.get('database_target_id'))
                 elif action in {'duckdb_editor_operation','duckdb_runtime_settings','duckdb_retained_schema','duckdb_retained_schema_receipts','sqlite_editor_operation','sqlite_retained_schema','sqlite_retained_schema_receipts','firebird_eds_pool','firebird_eds_pool_receipts','duckdb_session_receipts','mariadb_backup_stages', 'duckdb_attachments', 'duckdb_extensions', 'duckdb_database_copy', 'sqlite_extensions', 'sqlite_native_sessions', 'sqlite_native_arrays', 'sqlite_native_preupdate', 'sqlite_connection_settings', 'sqlite_connection_limits', 'sqlite_connection_config', 'mariadb_session_flagsets', 'mariadb_session_variables', 'mariadb_editor_context', 'sqlite_connection_pragmas', 'sqlite_connection_maintenance', 'source_validate', 'source_complete', 'source_catalog', 'native_script_prepare',

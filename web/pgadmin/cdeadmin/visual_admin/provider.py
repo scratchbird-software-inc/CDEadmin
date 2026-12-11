@@ -531,6 +531,11 @@ class ProviderVisualAdministration:
                     'resource_id'
                 )
             ),
+            'target_display_name': (
+                (presentation.get('target_resource') or {}).get(
+                    'display_name'
+                )
+            ),
             'stage': 'dispatch_started',
             'provider_result': None,
             'impact': copy.deepcopy(presentation.get('impact')),

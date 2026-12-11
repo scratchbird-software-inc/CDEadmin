@@ -33,8 +33,6 @@ from .layout import TILE_IDS  # noqa: E402  (the standard dashboard's tiles, in 
 WAITING = {
     'running_now': 'No run source reports to the dashboard yet (Analytics refreshes, ETL, CDC and quality runs '
                    'each keep their own record).',
-    'database_health': 'No monitoring collector is feeding the dashboard yet; trend history needs the shared '
-                       'history store (DM-MON-04).',
     'machines': 'Monitoring machines and processes belongs to the Health Reporter, which is not built yet.',
     'on_call': 'The Project Manager is not built yet.',
     'incidents': 'The Project Manager is not built yet.',
@@ -96,10 +94,24 @@ def _attention(now, feed, user_id):
         return _tile(now, reason='The attention feed could not be read.')
 
 
+def _database_health(now, health):
+    if health is None:
+        return _tile(now, reason='The monitoring collectors are not connected to this dashboard.')
+    try:
+        data = health()
+    except Exception:  # noqa: BLE001 - say so; never an empty list that looks like "all well"
+        return _tile(now, reason='The monitoring collectors could not be read.')
+    if not data['monitored']:
+        return _tile(now, reason='No monitoring collection is switched on. Switch it on from a connection\'s menu, under '
+                                 'monitoring configuration.')
+    return _tile(now, data)
+
+
 def build_summary(*, user: dict, user_id: int | None, connection_state,
                   now: datetime | None = None,
                   recent_work: Callable[[], Any] | None = None,
-                  attention_feed=None) -> dict[str, Any]:
+                  attention_feed=None,
+                  health: Callable[[], Any] | None = None) -> dict[str, Any]:
     """The tiles' data for one user.
 
     ``user`` has ``name`` and, if known, ``signed_in_at`` and ``last_sign_in``
@@ -121,6 +133,7 @@ def build_summary(*, user: dict, user_id: int | None, connection_state,
         'session': _session(now, user),
         'connections': _connections(now, connection_state, user_id),
         'attention': _attention(now, attention_feed, user_id),
+        'database_health': _database_health(now, health),
         'quick_starts': _tile(now, {'actions': list(QUICK_STARTS)}),
         'my_work': work,
         # Decision 5: until an administrator registers a master the tile says so and how; it is not an error.

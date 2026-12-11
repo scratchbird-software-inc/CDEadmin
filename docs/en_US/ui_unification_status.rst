@@ -290,6 +290,15 @@ count sets its maximum to zero in the enforcement file.
 Change log
 ----------
 
+One metadata search for every engine (2026-12-11)
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+``FirebirdMetadataSearch`` became ``MetadataSearch`` and is declared for MySQL,
+MariaDB, SQLite and DuckDB as well. Hand-written engine panels in
+``static/js/Dialogs``: 113 before, 112 after (the recorded maximum is lowered to
+112). ``ProviderWorkspaceContent.jsx`` lines: 7317 before and after. The other
+lint counts are unchanged.
+
 MySQL forms complete; one form per family; host-fixed variants (2026-11-05)
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 

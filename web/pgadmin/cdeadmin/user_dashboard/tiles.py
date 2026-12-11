@@ -82,8 +82,16 @@ def attention_status_view(data):
                         'worst': summary.get('worst')}}
 
 
+def database_health_status_view(data):
+    """How many collections are in each state, never a connection or database name."""
+    if not data:
+        return data
+    return {'monitored': data.get('monitored'), 'counts': data.get('counts'), 'rows': [], 'hidden': True}
+
+
 _STATUS_VIEWS: dict[str, Callable[[Any], Any]] = {
     'connections': connections_status_view, 'attention': attention_status_view,
+    'database_health': database_health_status_view,
 }
 
 
@@ -100,7 +108,7 @@ CATALOG: tuple[Mapping[str, Any], ...] = (
     _tile('connections', 'status', 10, 'connection state service', attention=True, action='open_data_explorer'),
     _tile('attention', 'status', 10, 'attention feed', attention=True, action='open_attention_item'),
     _tile('running_now', 'status', 60, 'run state of Analytics, ETL, CDC and quality runs (to follow)'),
-    _tile('database_health', 'status', 60, 'monitoring collectors (to follow)'),
+    _tile('database_health', 'status', 60, 'monitoring collectors'),
     _tile('machines', 'status', 60, 'Health Reporter (not built)'),
     _tile('my_work', 'hidden', 60, 'Activity journal (connections), favourites; SQL history, project store and job '
                                    'library to follow', action='open_recent'),

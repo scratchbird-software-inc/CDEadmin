@@ -1,10 +1,9 @@
-"""Literal metadata search over a scoped, provider-observed Firebird catalog."""
-from .firebird_catalog_export import native_metadata
+"""Literal metadata search over a scoped, provider-observed catalog of any engine."""
 
 FIELDS = {'name', 'kind', 'description', 'source', 'fields'}
 SOURCE_KEYS = {'definition', 'ddl', 'metadata_source', 'header_source', 'body_source',
                'expression_source', 'condition_source', 'default_source',
-               'validation_source', 'computed_source', 'source'}
+               'validation_source', 'computed_source', 'source', 'sql', 'create_statement'}
 FIELD_KEYS = {'columns', 'view_columns', 'parameters', 'field_name', 'field_source',
               'relation_name', 'type', 'type_sql', 'datatype', 'native_type'}
 
@@ -25,6 +24,17 @@ def validate(request):
     return target, query.casefold(), set(fields), kind
 
 
+def native_of(resource, engine=None):
+    """The engine's own catalog record for a resource: its own namespace first, else whichever namespace holds one."""
+    own = ((resource.get('extensions') or {}).get(engine) or {}) if engine else {}
+    if isinstance(own, dict) and isinstance(own.get('native'), dict):
+        return own['native']
+    for namespace in (resource.get('extensions') or {}).values():
+        if isinstance(namespace, dict) and isinstance(namespace.get('native'), dict):
+            return namespace['native']
+    return resource.get('native') or {}
+
+
 def strings(value, depth=0):
     if depth > 8:
         return
@@ -39,10 +49,10 @@ def strings(value, depth=0):
             yield from strings(item, depth + 1)
 
 
-def search(snapshot, query, fields, kind='', limit=500):
+def search(snapshot, query, fields, kind='', limit=500, engine=None):
     matches, total, missing_ddl, observations, warnings, coverage = [], 0, 0, [], [], []
     for resource in snapshot['resources']:
-        native = native_metadata(resource) or {}
+        native = native_of(resource, engine)
         if resource.get('resource_kind') == 'database':
             observations.extend(native.get('catalog_observations') or [])
             warnings.extend(native.get('catalog_warnings') or [])
@@ -57,7 +67,8 @@ def search(snapshot, query, fields, kind='', limit=500):
         if 'kind' in fields:
             candidates.append(('kind', resource.get('resource_kind', '')))
         if 'description' in fields:
-            candidates.extend(('description', text) for text in strings(native.get('description')))
+            for record in (native, native.get('catalog_metadata') or {}):
+                candidates.extend(('description', text) for key in ('description', 'comment') for text in strings(record.get(key)))
         for category, keys in (('source', SOURCE_KEYS), ('fields', FIELD_KEYS)):
             if category in fields:
                 for key in sorted(keys):

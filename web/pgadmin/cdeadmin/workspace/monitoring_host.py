@@ -304,6 +304,28 @@ class MonitoringHost:
             return self.runtime.inspect_details(grant.policy,
                 lambda policy, purpose: current(policy, purpose, grant.generation, grant.route_digest), reference)
 
+    def observed(self, owner):
+        """The newest snapshot of every collection this user has switched on. Passive: nothing is started or probed."""
+        from pgadmin.model import Server
+        with self._lock:
+            keys = [key for key in self._grants if key[0] == owner]
+        for _owner, sid, target in keys:
+            with self.app.app_context():
+                server = Server.query.filter_by(id=sid, user_id=owner).first()
+                if server is None:
+                    continue
+                names = {row.id: row.display_name for row in server.endpoint_profile.database_targets} \
+                    if server.endpoint_profile is not None else {}
+                found = {'server_id': sid, 'name': server.name, 'database': names.get(target) if target else None,
+                         'engine': self.engine}
+            try:
+                found['snapshot'] = self.snapshot(owner, sid, target)
+            except PermissionError:
+                found['snapshot'] = {'state': 'authorization-denied'}
+            except Exception:  # noqa: BLE001 - shown as unknown, never dropped from the list
+                found['snapshot'] = {}
+            yield found
+
     def fleet(self, owner):
         from pgadmin.model import Server, User
         from .monitoring_fleet import fleet_snapshot

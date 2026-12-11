@@ -72,7 +72,7 @@ def test_user_attributes_and_plugin_bound_alter_and_drop():
 
 def test_partial_authority_survives_catalog_export_and_search():
     from pgadmin.cdeadmin.workspace.firebird_catalog_export import build_export
-    from pgadmin.cdeadmin.workspace.firebird_search import search
+    from pgadmin.cdeadmin.workspace.metadata_search import search
     metadata = {'coverage_complete': False, 'catalog_coverage': {'state': 'partial'},
                 'catalog_observations': [{'section': 'tables', 'available': True}],
                 'catalog_warnings': ['Global mappings unavailable']}

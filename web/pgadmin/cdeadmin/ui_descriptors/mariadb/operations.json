@@ -446,6 +446,7 @@
     {
       "operation_id": "backup_logical",
       "resource_kind": "database",
+      "records": "backup",
       "title": "Back up database",
       "menu": {
         "category": "backup_restore"
@@ -650,6 +651,7 @@
     {
       "operation_id": "restore_logical",
       "resource_kind": "database",
+      "records": "restore",
       "title": "Restore database",
       "menu": {
         "category": "backup_restore"
@@ -5516,6 +5518,7 @@
     {
       "operation_id": "physical_backup",
       "resource_kind": "server",
+      "records": "backup",
       "title": "Create physical backup",
       "menu": {
         "category": "backup_restore"

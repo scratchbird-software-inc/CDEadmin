@@ -61,6 +61,7 @@
     {
       "operation_id": "export_database",
       "resource_kind": "database",
+      "records": "backup",
       "title": "Export database",
       "menu": {
         "category": "backup_restore"
@@ -101,6 +102,7 @@
     {
       "operation_id": "import_database",
       "resource_kind": "database",
+      "records": "restore",
       "title": "Import database",
       "menu": {
         "category": "backup_restore"

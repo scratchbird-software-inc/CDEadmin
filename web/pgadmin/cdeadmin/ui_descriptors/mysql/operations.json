@@ -4440,6 +4440,7 @@
     {
       "resource_kind": "database",
       "operation_id": "backup_logical",
+      "records": "backup",
       "title": "Back up database",
       "tier": 3,
       "status": "complete",
@@ -5030,6 +5031,7 @@
     {
       "resource_kind": "database",
       "operation_id": "restore_logical",
+      "records": "restore",
       "title": "Restore database",
       "tier": 3,
       "status": "complete",
@@ -8224,6 +8226,7 @@
     {
       "resource_kind": "server",
       "operation_id": "start_ndb_backup",
+      "records": "backup",
       "title": "Start cluster online backup",
       "menu": {
         "category": "backup_restore"

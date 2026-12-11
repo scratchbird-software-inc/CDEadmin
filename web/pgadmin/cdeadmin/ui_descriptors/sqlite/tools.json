@@ -60,7 +60,8 @@
       "icon": "tool.dashboard",
       "group": "availability",
       "arguments": {
-        "tab": "monitoring"
+        "tab": "monitoring",
+        "dashboard_viewer": "relational_monitoring"
       },
       "enabled_when": [
         "verified",
@@ -280,7 +281,8 @@
       "group": "availability",
       "mutation": "read",
       "arguments": {
-        "tab": "monitoring"
+        "tab": "monitoring",
+        "dashboard_viewer": "relational_monitoring"
       }
     },
     {
@@ -444,6 +446,37 @@
         ],
         "requires_database_target": true,
         "not_system_object": true
+      }
+    },
+    {
+      "command_id": "endpoint.sqlite.metadata_search",
+      "scope": "endpoint",
+      "slot": "after_verify",
+      "label": "Search objects...",
+      "description": "Find objects by name, kind, comment, definition or column.",
+      "handler": "open_workspace",
+      "icon": "action.view",
+      "group": "database",
+      "mutation": "read",
+      "arguments": {
+        "tab": "metadata-search"
+      },
+      "enabled_when": [
+        "verified"
+      ]
+    },
+    {
+      "command_id": "database.sqlite.metadata_search",
+      "scope": "database",
+      "slot": "post_tasks",
+      "label": "Search objects...",
+      "description": "Find objects by name, kind, comment, definition or column.",
+      "handler": "open_workspace",
+      "icon": "action.view",
+      "group": "database",
+      "mutation": "read",
+      "arguments": {
+        "tab": "metadata-search"
       }
     }
   ]

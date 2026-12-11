@@ -647,6 +647,37 @@
       "arguments": {
         "tab": "mysql-workload"
       }
+    },
+    {
+      "command_id": "endpoint.mysql.metadata_search",
+      "scope": "endpoint",
+      "slot": "after_verify",
+      "label": "Search objects...",
+      "description": "Find objects by name, kind, comment, definition or column.",
+      "handler": "open_workspace",
+      "icon": "action.view",
+      "group": "database",
+      "mutation": "read",
+      "arguments": {
+        "tab": "metadata-search"
+      },
+      "enabled_when": [
+        "verified"
+      ]
+    },
+    {
+      "command_id": "database.mysql.metadata_search",
+      "scope": "database",
+      "slot": "post_tasks",
+      "label": "Search objects...",
+      "description": "Find objects by name, kind, comment, definition or column.",
+      "handler": "open_workspace",
+      "icon": "action.view",
+      "group": "database",
+      "mutation": "read",
+      "arguments": {
+        "tab": "metadata-search"
+      }
     }
   ]
 }

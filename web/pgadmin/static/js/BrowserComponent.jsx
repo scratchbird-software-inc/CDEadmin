@@ -91,6 +91,7 @@ import ModuleHome from './cdeadmin_ui/shell/ModuleHome';
 import ProjectManagerSurface from './cdeadmin_ui/modules/project_manager/ProjectManagerSurface';
 import WorkNavigator from './cdeadmin_ui/modules/project_manager/WorkNavigator';
 import DataDeveloperSurface from './cdeadmin_ui/modules/data_developer/DataDeveloperSurface';
+import EstateSurface from './cdeadmin_ui/modules/data_engine_manager/EstateSurface';
 import ReportingSurface from './cdeadmin_ui/modules/reporting/ReportingSurface';
 import ReportNavigator from './cdeadmin_ui/modules/reporting/ReportNavigator';
 import {MODULES_WITH_HOME} from './cdeadmin_ui/shell/moduleCatalog';
@@ -4583,6 +4584,16 @@ function Layouts({browser: _browser, platform, topBarMode = 'menu'}) {
           />
         ),
         renderRightDrawer: inspectorRightDrawer,
+      };
+    }
+
+    if (appId === 'estate') {
+      return {
+        title: sequence > 1 ? `${appMeta.label} #${sequence}` : appMeta.label,
+        supportsLeftDrawer: false,
+        supportsRightDrawer: false,
+        supportsTabbedIconBar: false,
+        renderWorkArea: () => <EstateSurface />,
       };
     }
 

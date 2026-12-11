@@ -7,7 +7,11 @@ import PropTypes from 'prop-types';
 import {Alert, Box, Button, Checkbox, FormControlLabel, TextField, Typography} from '@mui/material';
 import FormReference from '../cdeadmin_ui/navigation/FormReference';
 
-export default function FirebirdMetadataSearch({targets, post, onOpen}) {
+// A server with no registered database is searched as a whole.
+const WHOLE_SERVER = [{target_id: 'cdeadmin-server-scope', label: 'This server'}];
+
+export default function MetadataSearch({targets: registered, post, onOpen}) {
+  const targets = registered?.length ? registered : WHOLE_SERVER;
   const [selected, setSelected] = useState([]);
   const [fields, setFields] = useState(['name', 'description', 'source', 'fields']);
   const [query, setQuery] = useState('');
@@ -30,7 +34,7 @@ export default function FirebirdMetadataSearch({targets, post, onOpen}) {
         if (stop.current || serial !== generation.current) break;
         let result;
         try {
-          result = await post({action: 'firebird_metadata_search', request: {target_id: target.target_id, query, kind, fields}});
+          result = await post({action: 'metadata_search', request: {target_id: target.target_id, query, kind, fields}});
           if (result.target_id !== target.target_id) throw new Error('ScopeMismatch');
         } catch {result = {error: 'Database search unavailable. Check registration, credentials and catalog access.'};}
         if (serial === generation.current) setResults(current => [...current, {target, ...result}]);
@@ -62,7 +66,7 @@ export default function FirebirdMetadataSearch({targets, post, onOpen}) {
         {(result.catalog_observations || []).filter(item => !item.available).map((item, index) => <Alert severity="warning" key={index}>{item.section}: unavailable ({item.error_type}).</Alert>)}
         <Box sx={{height: 360, minWidth: 0, overflow: 'auto'}}>
           <PagedDataGrid readOnly rows={result.matches} rowKeyGetter={row => row.resource_id}
-            gridId="firebird/metadata-search" aria-label="Metadata search matches" columns={[
+            gridId="provider/metadata-search" aria-label="Metadata search matches" columns={[
               {key: 'resource_kind', name: 'Kind', width: 120},
               {key: 'display_name', name: 'Object', minWidth: 200,
                 renderCell: ({row}) => (row.display_path || [row.display_name]).join(' / ')},
@@ -79,4 +83,4 @@ export default function FirebirdMetadataSearch({targets, post, onOpen}) {
     </Box>)}
   </Box>;
 }
-FirebirdMetadataSearch.propTypes = {targets: PropTypes.array.isRequired, post: PropTypes.func.isRequired, onOpen: PropTypes.func};
+MetadataSearch.propTypes = {targets: PropTypes.array, post: PropTypes.func.isRequired, onOpen: PropTypes.func};
