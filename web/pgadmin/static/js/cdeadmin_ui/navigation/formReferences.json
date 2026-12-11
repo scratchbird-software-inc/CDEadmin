@@ -10325,6 +10325,18 @@
     "operation:mariadb:privilege:revoke": {
       "reference": "SR-F-031145",
       "title": "MariaDB privilege: Revoke privileges"
+    },
+    "descriptor-form:firebird:attachment": {
+      "reference": "SR-F-031146",
+      "title": "Firebird attachment descriptor form"
+    },
+    "operation:firebird:attachment:cancel_statement": {
+      "reference": "SR-F-031147",
+      "title": "Firebird attachment: Cancel statement"
+    },
+    "operation:firebird:attachment:end_attachment": {
+      "reference": "SR-F-031148",
+      "title": "Firebird attachment: End attachment"
     }
   }
 }

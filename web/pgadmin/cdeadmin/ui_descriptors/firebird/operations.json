@@ -3092,6 +3092,34 @@
       ],
       "notes": "Drafted from the provider's own grant/revoke form (privileges.py, relational_admin._compile_firebird_role). Round-tripped on a live embedded Firebird 5 engine by tools/tests/test_ui_descriptor_security_firebird_live.py (dialog draft -> validate -> plan -> apply -> RDB$USER_PRIVILEGES observed).",
       "form_reference": "SR-F-031139"
+    },
+    {
+      "operation_id": "cancel_statement",
+      "resource_kind": "attachment",
+      "title": "Cancel statement",
+      "menu": {
+        "category": "maintenance"
+      },
+      "tier": 2,
+      "status": "complete",
+      "confirmation": "typed_name",
+      "fields": [],
+      "notes": "Round-tripped by tools/tests/test_firebird_attachments_live.py (plan -> apply on a live Firebird 5 server, effect observed).",
+      "form_reference": "SR-F-031147"
+    },
+    {
+      "operation_id": "end_attachment",
+      "resource_kind": "attachment",
+      "title": "End attachment",
+      "menu": {
+        "category": "maintenance"
+      },
+      "tier": 2,
+      "status": "complete",
+      "confirmation": "typed_name",
+      "fields": [],
+      "notes": "Round-tripped by tools/tests/test_firebird_attachments_live.py (plan -> apply on a live Firebird 5 server, effect observed).",
+      "form_reference": "SR-F-031148"
     }
   ]
 }

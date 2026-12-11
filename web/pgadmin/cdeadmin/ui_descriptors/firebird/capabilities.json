@@ -1059,6 +1059,29 @@
       "form": "forms/storage-file.form.json"
     },
     {
+      "resource_kind": "attachment",
+      "family": "engine_object",
+      "title": "Attachment",
+      "operations": [
+        {
+          "operation_id": "inspect",
+          "tier": 1,
+          "mutation_class": "read"
+        },
+        {
+          "operation_id": "cancel_statement",
+          "tier": 2,
+          "mutation_class": "destructive"
+        },
+        {
+          "operation_id": "end_attachment",
+          "tier": 2,
+          "mutation_class": "destructive"
+        }
+      ],
+      "form": "forms/attachment.form.json"
+    },
+    {
       "resource_kind": "configuration",
       "family": "engine_object",
       "title": "Effective configuration setting",

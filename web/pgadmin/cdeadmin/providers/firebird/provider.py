@@ -30,9 +30,10 @@ from ..relational_admin import (
     RelationalAdminDialect,
 )
 from . import columns, mappings, character_metadata, external_functions
+from .administration import FirebirdAdministration
 from . import packages, configuration
 from . import (
-    blob_filters, object_privileges, shadows, database_storage,
+    attachments, blob_filters, object_privileges, shadows, database_storage,
     database_encryption, shadow_activation, limbo, views, users,
 )
 from .backup_guid import normalize_backup_guid
@@ -83,7 +84,7 @@ PROFILE = PilotProfile(
      'constraint', 'domain', 'sequence', 'routine', 'trigger', 'procedure',
      'function', 'package', 'exception', 'user', 'role', 'privilege',
      'character-set', 'collation', 'external-function', 'blob-filter',
-     'configuration', 'shadow', 'storage-file',
+     'configuration', 'shadow', 'storage-file', 'attachment',
      'publication', 'authentication-mapping', 'global-authentication-mapping',
      'service-operation', 'metric'),
     ('isql', 'gbak', 'gfix', 'gstat', 'nbackup', 'user-administration'),
@@ -121,7 +122,7 @@ PROFILE = PilotProfile(
 )
 
 
-ADMINISTRATION = RelationalAdministration(RelationalAdminDialect(
+ADMINISTRATION = FirebirdAdministration(RelationalAdminDialect(
     engine_id='firebird',
     database_create_mode='firebird-driver',
     supports_cascade=False,
@@ -136,6 +137,7 @@ ADMINISTRATION = RelationalAdministration(RelationalAdminDialect(
     supported={
         'server': frozenset({'inspect'}),
         'shadow': shadows.OPERATIONS,
+        'attachment': attachments.OPERATIONS,
         'storage-file': frozenset({'inspect'}),
         'database': frozenset({
             'inspect', 'create', 'alter', 'drop',
@@ -2387,6 +2389,9 @@ def _resources(connection, request):
             database_files.insert(0, primary_file)
             add('storage-file', [], primary, primary_file)
         database_native['files'] = database_files
+        running = catalog_rows(attachments.STATEMENTS, 'attachment statements', required=False)
+        for row in catalog_rows(attachments.ATTACHMENTS, 'attachments', required=False):
+            add('attachment', [], str(row[0]), attachments.metadata(row, running))
         for number, rows in shadow_rows.items():
             metadata = shadows.metadata(number, rows)
             name = str(number)

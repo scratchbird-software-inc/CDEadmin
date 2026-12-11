@@ -26,6 +26,25 @@ from pgadmin.cdeadmin.engine_contracts import (
 )
 
 
+# Network-only tasks and the evidence behind them: embedded does not offer attachments (see embedded_provider.py).
+NETWORK_ONLY_TASK_PREFIX = 'visual_admin.attachment.'
+NETWORK_ONLY_PROOFS = {'firebird-5.0.4-attachments-live', 'firebird-5.0.4-attachments-parser'}
+
+
+def without_network_only(dialect):
+    """The shared dialect contract minus the tasks embedded does not offer."""
+    value = copy.deepcopy(dialect)
+    value['task_templates'] = [item for item in value['task_templates']
+                               if not item['task_id'].startswith(NETWORK_ONLY_TASK_PREFIX)]
+    value['proof_records'] = [item for item in value['proof_records']
+                              if item['evidence_id'] not in NETWORK_ONLY_PROOFS]
+    value['live_evidence_ids'] = [item for item in value['live_evidence_ids'] if item not in NETWORK_ONLY_PROOFS]
+    ids = [item['task_id'] for item in value['task_templates']]
+    value['coverage'].update(authoritative_task_ids=ids, authoritative_task_count=len(ids),
+                             implemented_task_count=len(ids))
+    return value
+
+
 def generate(receipt, receipt_digest):
     """Reject stale/incomplete evidence and divergent compiler semantics."""
     if not isinstance(receipt_digest, str) or not re.fullmatch(
@@ -47,11 +66,12 @@ def generate(receipt, receipt_digest):
             'Current complete native embedded evidence is required')
     local = embedded.ADMINISTRATION
     shared = network.ADMINISTRATION
-    if (type(shared) is not RelationalAdministration or
+    shared_ids = tuple(item for item in shared.dialect_task_ids() if not item.startswith(NETWORK_ONLY_TASK_PREFIX))
+    if (not isinstance(shared, RelationalAdministration) or
             set(vars(type(local))).difference({
                 '__module__', '__doc__', '__firstlineno__',
                 '__static_attributes__', 'catalog'}) or
-            local.dialect_task_ids() != shared.dialect_task_ids() or
+            local.dialect_task_ids() != shared_ids or
             receipt.get('task_ids') != list(local.dialect_task_ids())):
         raise ValueError(
             'Embedded SQL compiler equivalence is not established')
@@ -66,6 +86,7 @@ def generate(receipt, receipt_digest):
                           network.PROFILE.metrics_contract_file).read_text())
     validate_dialect_contract(dialect, network.PROFILE,
                               shared.dialect_task_ids())
+    dialect = without_network_only(dialect)
     validate_metrics_contract(metrics, network.PROFILE)
     observations = [item for item in metrics['native_observations']
                     if item['source'].startswith('MON$')]

@@ -1,0 +1,117 @@
+{
+  "schema": "cdeadmin.ui-form.v1",
+  "engine": "firebird",
+  "family": "engine_object",
+  "resource_kinds": [
+    "attachment"
+  ],
+  "form_reference": "SR-F-031146",
+  "status": "complete",
+  "engine_tab_title": "Firebird",
+  "omitted_tabs": [],
+  "gaps": [],
+  "fields": [
+    {
+      "field_id": "name",
+      "label": "Attachment number",
+      "tab": "General",
+      "control": "text",
+      "readonly": true,
+      "initial_value_path": [
+        "native",
+        "attachment_id"
+      ]
+    },
+    {
+      "field_id": "user",
+      "label": "User",
+      "tab": "General",
+      "control": "text",
+      "readonly": true,
+      "initial_value_path": [
+        "native",
+        "user"
+      ]
+    },
+    {
+      "field_id": "remote_address",
+      "label": "Client address",
+      "tab": "General",
+      "control": "text",
+      "readonly": true,
+      "initial_value_path": [
+        "native",
+        "remote_address"
+      ]
+    },
+    {
+      "field_id": "remote_process",
+      "label": "Client process",
+      "tab": "General",
+      "control": "text",
+      "readonly": true,
+      "initial_value_path": [
+        "native",
+        "remote_process"
+      ]
+    },
+    {
+      "field_id": "started",
+      "label": "Attached since",
+      "tab": "Definition",
+      "control": "text",
+      "readonly": true,
+      "initial_value_path": [
+        "native",
+        "started"
+      ]
+    },
+    {
+      "field_id": "state",
+      "label": "State",
+      "tab": "Definition",
+      "control": "text",
+      "readonly": true,
+      "initial_value_path": [
+        "native",
+        "state"
+      ]
+    },
+    {
+      "field_id": "statement_state",
+      "label": "Statement state",
+      "tab": "Definition",
+      "control": "text",
+      "readonly": true,
+      "initial_value_path": [
+        "native",
+        "statement_state"
+      ],
+      "help": "Stalled means the statement is waiting, for example on a lock."
+    },
+    {
+      "field_id": "blocked_by",
+      "label": "Waiting for session",
+      "tab": "Definition",
+      "control": "text",
+      "readonly": true,
+      "initial_value_path": [
+        "native",
+        "blocked_by"
+      ],
+      "help": "Firebird does not report which attachment holds the lock, so none is named."
+    },
+    {
+      "field_id": "sql_text",
+      "label": "Active SQL statement",
+      "tab": "Engine",
+      "control": "code",
+      "readonly": true,
+      "initial_value_path": [
+        "native",
+        "sql_text"
+      ],
+      "language": "sql"
+    }
+  ]
+}

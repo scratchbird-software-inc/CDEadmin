@@ -586,14 +586,20 @@ OBSERVED = {
 UNOBSERVABLE = {'remove_linger', 'upgrade_database'}
 # Privilege dialogs are round-tripped against a live engine by their own suite (RDB$USER_PRIVILEGES observed).
 OBSERVED_ELSEWHERE = {'grant', 'revoke'}
+# Attachment dialogs are round-tripped by tools/tests/test_firebird_attachments_live.py (the statement ran and the
+# attachment was observed to stop or close).
+OBSERVED_ATTACHMENTS = {'cancel_statement', 'end_attachment'}
 
 
 def test_every_declared_operation_is_exercised_and_the_descriptor_status_matches():
     declared = {key.split('@')[0] for key in OPERATIONS}
-    assert declared == OBSERVED | UNOBSERVABLE | OBSERVED_ELSEWHERE
+    assert declared == OBSERVED | UNOBSERVABLE | OBSERVED_ELSEWHERE | OBSERVED_ATTACHMENTS
     for key, operation in OPERATIONS.items():
         name = key.split('@')[0]
-        if name in OBSERVED_ELSEWHERE:
+        if name in OBSERVED_ATTACHMENTS:
+            assert operation['status'] == 'complete', key
+            assert 'test_firebird_attachments_live' in operation.get('notes', ''), key
+        elif name in OBSERVED_ELSEWHERE:
             assert operation['status'] == 'complete', key
             assert 'test_ui_descriptor_security_firebird_live' in operation.get('notes', ''), key
         elif name in OBSERVED:

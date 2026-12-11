@@ -35,6 +35,8 @@ def children(resources, prepared, state, visual_catalog=None):
 
     def category(item):
         kind, name = item['resource_kind'], item['display_name'].upper()
+        if kind == 'attachment':
+            return 'monitoring'
         if kind in {'table', 'view', 'metric'} and name.startswith('MON$'):
             return 'monitoring'
         if kind in {'table', 'view'} and name.startswith('SEC$'):

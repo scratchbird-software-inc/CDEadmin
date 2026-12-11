@@ -22,7 +22,7 @@ PROFILE = replace(
     metrics_contract_file='firebird_embedded_metrics_5_0_4.json',
     required_permissions=('embedded_runtime', 'filesystem'), admin_tools=(),
     resource_kinds=tuple(kind for kind in NETWORK_PROFILE.resource_kinds
-                         if kind != 'service-operation'))
+                         if kind not in {'service-operation', 'attachment'}))  # attachments: network provider only
 
 
 class EmbeddedAdministration(RelationalAdministration):
@@ -101,7 +101,7 @@ ADMINISTRATION = EmbeddedAdministration(replace(
                if kind == 'database' else operations)
         for kind, operations in (
             NETWORK_ADMINISTRATION.dialect.supported.items())
-        if kind not in {'server', 'service-operation'}
+        if kind not in {'server', 'service-operation', 'attachment'}
     }))
 
 

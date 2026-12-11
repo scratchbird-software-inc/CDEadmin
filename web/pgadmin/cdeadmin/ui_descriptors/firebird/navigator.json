@@ -12,7 +12,8 @@
       "title": "Monitoring",
       "icon_key": "folder.monitoring",
       "kinds": [
-        "metric"
+        "metric",
+        "attachment"
       ],
       "order": 1
     },

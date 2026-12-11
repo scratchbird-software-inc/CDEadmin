@@ -6,6 +6,7 @@ import json
 import pytest
 
 from tools.reference_engine_demos.generate_firebird_embedded_contracts import (
+    without_network_only,
     PACKAGE, generate,
 )
 from pgadmin.cdeadmin.engine_contracts import (
@@ -34,6 +35,7 @@ def test_embedded_uses_own_identity_without_relaxing_network_validation():
                          network.PROFILE.dialect_contract_file).read_text())
     with pytest.raises(EngineContractError, match='provider_id'):
         validate_dialect_contract(native, embedded.PROFILE)
+    native = without_network_only(native)  # embedded does not offer attachments
     assert dialect['task_templates'] == native['task_templates']
     assert dialect['proof_records'] == native['proof_records']
 

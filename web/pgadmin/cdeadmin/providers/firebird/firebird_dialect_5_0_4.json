@@ -30,8 +30,10 @@
       "session_settings": 9,
       "statements": 31
     },
-    "authoritative_task_count": 130,
+    "authoritative_task_count": 132,
     "authoritative_task_ids": [
+      "visual_admin.attachment.cancel_statement",
+      "visual_admin.attachment.end_attachment",
       "visual_admin.authentication-mapping.alter",
       "visual_admin.authentication-mapping.comment",
       "visual_admin.authentication-mapping.create",
@@ -163,7 +165,7 @@
       "visual_admin.view.revoke",
       "visual_admin.view.update"
     ],
-    "implemented_task_count": 130,
+    "implemented_task_count": 132,
     "language_acceptance_authority": "engine_parser",
     "scope": "cdeadmin_generated_tasks"
   },
@@ -8922,6 +8924,7 @@
     "firebird-sql"
   ],
   "live_evidence_ids": [
+    "firebird-5.0.4-attachments-live",
     "firebird-5.0.4-authentication-mappings-live",
     "firebird-5.0.4-blob-filters-live",
     "firebird-5.0.4-character-metadata-live",
@@ -9444,6 +9447,24 @@
       "format": "cdeadmin.firebird-database-encryption.v1",
       "license_id": "PostgreSQL",
       "sha256": "459a9647c1bb248afa2a015edafe7181646e9e84c70ecb212ec580e8637df87e"
+    },
+    {
+      "artifact": "firebird-attachments-evidence.json",
+      "authority": "Firebird 5.0.4 runtime",
+      "evidence_id": "firebird-5.0.4-attachments-live",
+      "evidence_kind": "live_execution",
+      "format": "cdeadmin.firebird-attachments.v1",
+      "license_id": "PostgreSQL",
+      "sha256": "ac6727a7837d8c7ad5a3e89a637d12b88b682b210b8f3afd0e2ad8636c692735"
+    },
+    {
+      "artifact": "firebird-attachments-evidence.json",
+      "authority": "Firebird 5.0.4 runtime",
+      "evidence_id": "firebird-5.0.4-attachments-parser",
+      "evidence_kind": "parser_acceptance",
+      "format": "cdeadmin.firebird-attachments.v1",
+      "license_id": "PostgreSQL",
+      "sha256": "ac6727a7837d8c7ad5a3e89a637d12b88b682b210b8f3afd0e2ad8636c692735"
     }
   ],
   "provider_id": "org.cdeadmin.firebird",
@@ -9495,6 +9516,41 @@
     }
   },
   "task_templates": [
+    {
+      "binding_style": "positional_question_mark",
+      "proof_ids": [
+        "firebird-5.0.4-grammar",
+        "firebird-5.0.4-attachments-parser",
+        "firebird-5.0.4-attachments-live"
+      ],
+      "required_bindings": [
+        "parameter_1",
+        "parameter_2"
+      ],
+      "source": "DELETE FROM MON$STATEMENTS WHERE MON$STATEMENT_ID = ? AND MON$ATTACHMENT_ID = ?",
+      "source_format": "ordered_native_statements",
+      "statements": [
+        "DELETE FROM MON$STATEMENTS WHERE MON$STATEMENT_ID = ? AND MON$ATTACHMENT_ID = ?"
+      ],
+      "task_id": "visual_admin.attachment.cancel_statement"
+    },
+    {
+      "binding_style": "positional_question_mark",
+      "proof_ids": [
+        "firebird-5.0.4-grammar",
+        "firebird-5.0.4-attachments-parser",
+        "firebird-5.0.4-attachments-live"
+      ],
+      "required_bindings": [
+        "parameter_1"
+      ],
+      "source": "DELETE FROM MON$ATTACHMENTS WHERE MON$ATTACHMENT_ID = ?",
+      "source_format": "ordered_native_statements",
+      "statements": [
+        "DELETE FROM MON$ATTACHMENTS WHERE MON$ATTACHMENT_ID = ?"
+      ],
+      "task_id": "visual_admin.attachment.end_attachment"
+    },
     {
       "binding_style": "positional_question_mark",
       "proof_ids": [
