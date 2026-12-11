@@ -8,7 +8,7 @@ import math
 
 from . import jsmath
 from . import datascene as ds
-from .datascene import COLORS, box, color_scale, extent, finite, interpolate, label, number_label, unique
+from .datascene import COLORS, box, color_scale, extent, finite, interpolate, label, number_label, ramp_position, unique
 
 DAY = 86400000
 MONTHS = ('Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec')
@@ -41,7 +41,6 @@ def draw_dense(scene, points, mark, plot, add_point):
         _density(scene, points, plot)
         return
     domain = extent([p.y for p in points])
-    scene.intensity(domain, str(settings.get('unit') or ''))
     if mark == 'calendar':
         _calendar(scene, points, plot, domain)
         return
@@ -53,6 +52,7 @@ def draw_dense(scene, points, mark, plot, add_point):
     if len({json.dumps([_js(p.x), p.series]) for p in points}) != len(points):
         scene.issue('Heatmap has duplicate category/series cells.')
         return
+    scene.intensity(domain, str(settings.get('unit') or ''))      # the checks come before the legend, so every refusal shows its message
     scene.caption('Color encodes cell value; missing category/series pairs are blank.')
     width = plot['width'] / max(1, len(columns))
     height = plot['height'] / max(1, len(rows))
@@ -63,7 +63,8 @@ def draw_dense(scene, points, mark, plot, add_point):
     for p in points:
         b = {'x': plot['x'] + columns.index(_js(p.x)) * width, 'y': plot['y'] + rows.index(p.series) * height, 'width': width, 'height': height}
         scene.add('%s, %s: %s' % (_js(p.x), p.series, _js(p.y)), b,
-                  [box(b, color_scale(p.y, domain), '#fff'), label(number_label(p.y), b['x'] + width / 2, b['y'] + height / 2 + 4, 11, **{'text-anchor': 'middle'})],
+                  [box(b, color_scale(p.y, domain), '#fff'), label(number_label(p.y), b['x'] + width / 2, b['y'] + height / 2 + 4, 11, **{'text-anchor': 'middle'},
+                       **({'fill': '#ffffff'} if ramp_position(p.y, domain) > .5 + 1e-9 else {}))],
                   p.datum.source, p.datum.contributors)
 
 
@@ -73,6 +74,7 @@ def _wordcloud(scene, points, plot):
         return
     maximum = max(p.y for p in points)
     occupied = []
+    omitted = []
     ordered = sorted(points, key=lambda p: (-p.y, _js(p.x), p.datum.ordinal))
     for index, p in enumerate(ordered):
         size = 15 + (max(30.0, min(58.0, plot['width'] / 9)) - 15) * math.sqrt(p.y / maximum)
@@ -91,12 +93,14 @@ def _wordcloud(scene, points, plot):
                 break
         if found is None:
             scene.issue('Word %s does not fit and is omitted.' % _js(p.x), 'DDN-PJW04', 'warning', p.datum.source)
+            omitted.append(_js(p.x))
             continue
         occupied.append(found)
         scene.add('%s: %s' % (_js(p.x), _js(p.y)), found,
                   [label(_js(p.x), found['x'] + width / 2, found['y'] + height / 2 + size * 0.35, size, **{'text-anchor': 'middle', 'fill': COLORS[index % len(COLORS)], 'font-weight': 700})],
                   p.datum.source, p.datum.contributors)
-    scene.caption('Word size encodes weight; placement is deterministic and has no quantitative meaning.')
+    scene.caption('Word size encodes weight; placement is deterministic and has no quantitative meaning.'
+                  + (' Omitted (no room): %s.' % ', '.join(omitted) if omitted else ''))
 
 
 def _density(scene, points, plot):
@@ -139,6 +143,8 @@ def _calendar(scene, points, plot, domain):
     if weeks > 5220:
         scene.issue('Calendar span exceeds 100 years.')
         return
+    scene.intensity(domain, str(scene.settings.get('unit') or ''))
+    lift = 16 if scene.settings.get('iso') else 0                # month names clear of the ISO week numbers
     for i, name in enumerate(('Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun')):
         scene.add(name, {'x': plot['x'] - 32, 'y': plot['y'] + i * cell, 'width': 30, 'height': cell}, [label(name, plot['x'] - 6, plot['y'] + (i + 0.65) * cell, 10, **{'text-anchor': 'end'})])
     month = ''
@@ -146,7 +152,7 @@ def _calendar(scene, points, plot, domain):
         date = _utc(start + week * 7 * DAY)
         name = '%s %d' % (MONTHS[date.month - 1], date.year)
         if name != month:
-            scene.add(name, {'x': plot['x'] + week * cell, 'y': plot['y'] - 24, 'width': cell, 'height': 20}, [label(name, plot['x'] + week * cell, plot['y'] - 10, 10)])
+            scene.add(name, {'x': plot['x'] + week * cell, 'y': plot['y'] - 24 - lift, 'width': cell, 'height': 20}, [label(name, plot['x'] + week * cell, plot['y'] - 10 - lift, 10)])
             month = name
     scene.caption('Monday-first calendar; UTC days; color encodes value; missing days are blank.')
     if scene.settings.get('iso'):

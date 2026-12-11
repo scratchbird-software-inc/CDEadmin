@@ -150,8 +150,13 @@ def bounds_of(points: Sequence[Sequence[float]], padding: float = 0.0) -> dict[s
     return {'x': x - padding, 'y': y - padding, 'width': right - x + padding * 2, 'height': bottom - y + padding * 2}
 
 
+def ramp_position(value: float, domain: Sequence[float]) -> float:
+    """The position of a value on a colour ramp, 0 to 1 (0.5 for a ramp of one value)."""
+    return 0.5 if domain[0] == domain[1] else max(0.0, min(1.0, scale(domain, [0, 1])(value)))
+
+
 def color_scale(value: float, domain: Sequence[float]) -> str:
-    t = 0.5 if domain[0] == domain[1] else max(0.0, min(1.0, scale(domain, [0, 1])(value)))
+    t = ramp_position(value, domain)
     js_round = lambda v: math.floor(v + 0.5)                       # JavaScript's Math.round: halves go up
     return 'rgb(%d,%d,%d)' % (js_round(240 - 189 * t), js_round(245 - 120 * t), js_round(250 - 67 * t))
 

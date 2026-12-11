@@ -28,15 +28,19 @@ def draw_distributions(scene, points, mark, plot, axes, add_point):
             try:
                 densities.append(stats.kernel_density([p.y for p in group], 61)[1])
             except ValueError as error:
-                scene.issue(str(error), 'DDN-PJ132')
+                scene.issue('%s The group is drawn as its median only.' % error, 'DDN-PJ132', 'warning')
                 densities.append(None)
     if scene.unavailable:
         return
-    domain = extent([d[0] for density in densities for d in density] if mark == 'violin' else [p.y for p in points])
+    # A violin group without a density is drawn as its median, so its values count towards the axis too.
+    domain = extent([d[0] for density in densities if density for d in density]
+                    + [p.y for group, density in zip(groups, densities) if not density for p in group]
+                    if mark == 'violin' else [p.y for p in points])
     ys = scale(domain, [plot['y'] + plot['height'], plot['y']])
     band = plot['width'] / max(1, len(categories))
     axes((0.0, float(len(categories))), domain, categories)
-    scene.caption('R-7 quartiles; median; Tukey 1.5-IQR whiskers and outliers.' if mark == 'boxplot'
+    minmax_whiskers = scene.settings.get('transform') == 'boxplot' and scene.settings.get('whiskers') == 'minmax'
+    scene.caption(('R-7 quartiles; median; min/max whiskers.' if minmax_whiskers else 'R-7 quartiles; median; Tukey 1.5-IQR whiskers and outliers.') if mark == 'boxplot'
                   else 'Gaussian KDE; common density scale; median and interquartile range.' if mark == 'violin'
                   else 'Each dot is one observation; horizontal displacement has no quantitative meaning.')
     minmax = scene.settings.get('whiskers') == 'minmax'
@@ -50,9 +54,11 @@ def draw_distributions(scene, points, mark, plot, axes, add_point):
                 f.low = min(p.y for p in group)
                 f.high = max(p.y for p in group)
                 f.outliers = []
-            if mark == 'violin':
+            if mark == 'violin' and not densities[index]:
+                prims.append(ellipse(x, ys(f.median), 4, '#fff', stroke='#334155'))
+            elif mark == 'violin':
                 density = densities[index]
-                maximum = max(d[1] for each in densities for d in each)
+                maximum = max(d[1] for each in densities if each for d in each)
                 half = band * 0.42
                 coordinates = ([[x - d[1] / maximum * half, ys(d[0])] for d in density]
                                + [[x + d[1] / maximum * half, ys(d[0])] for d in reversed(density)])
@@ -70,7 +76,8 @@ def draw_distributions(scene, points, mark, plot, axes, add_point):
             prims.append(label('n=%d' % len(group), x, plot['y'] + plot['height'] + 34, 10, **{'text-anchor': 'middle'}))
             scene.add('%s: median %s' % (categories[index], _js(f.median)), {'x': x - band * 0.45, 'y': plot['y'], 'width': band * 0.9, 'height': plot['height']}, prims,
                       group[0].datum.source, [c for p in group for c in p.datum.contributors],
-                      'R-7 quartiles %s, %s, %s; %s whiskers %s, %s' % (_js(f.q1), _js(f.median), _js(f.q3), 'Min/max' if minmax else 'Tukey', _js(f.low), _js(f.high)))
+                      'R-7 quartiles %s, %s, %s' % (_js(f.q1), _js(f.median), _js(f.q3))
+                      + ('' if mark == 'violin' else '; %s whiskers %s, %s' % ('Min/max' if minmax else 'Tukey', _js(f.low), _js(f.high))))
             if mark == 'boxplot':
                 for value, position in f.outliers:
                     p = group[position]

@@ -21,7 +21,9 @@ from pgadmin.cdeadmin.ddn_render.card import absolute  # noqa: E402
 
 CONFORMANCE = Path('/home/dcalford/Sandbox/Diagram-Design-Notation/standard/conformance')
 TOLERANCE = 0.02
-KNOWN_DIFFERENT = {'006', '010', '055', '076', '131', '147', '153', '157', '158', '160', '176', '177'}
+# 383: the reference scene wraps its caption with an estimated width (length x size x 0.58) because its measure pass never asked for the final
+# strings; ScratchRobin wraps with the font. Reported in RENDERING_FINDINGS_AND_DATA_NEEDS.md (word cloud caption).
+KNOWN_DIFFERENT = {'383', '006', '010', '055', '076', '131', '147', '153', '157', '158', '160', '176', '177'}
 
 
 def close(a, b):

@@ -115,12 +115,13 @@ class ViolinTests(unittest.TestCase):
         self.assertTrue(outline['d'].endswith('Z'))
         self.assertEqual(outline['d'].count('L'), 121)         # 61 points down and 61 points back
         self.assertEqual(a['primitives'][1]['paint']['stroke-width'], 5)
-        self.assertEqual(a['description'], 'R-7 quartiles 2, 3, 4; Tukey whiskers 1, 5')
+        self.assertEqual(a['description'], 'R-7 quartiles 2, 3, 4')   # a violin has no whiskers to describe
 
-    def test_a_group_of_one_is_unknown(self):
+    def test_a_group_of_one_is_drawn_as_its_median(self):
         built = build([{'label': 'A', 'value': 1}, {'label': 'B', 'value': 1}, {'label': 'B', 'value': 2}], 'violin', box_options())
-        self.assertEqual(named(built, 'A: median'), [])
-        self.assertEqual([(d['code'], d['message']) for d in built['diagnostics']], [('DDN-PJ132', 'KDE is UNKNOWN with fewer than two observations.')])
+        self.assertEqual([p['kind'] for p in named(built, 'A: median')[0]['primitives']], ['ellipse', 'text'])
+        self.assertEqual([(d['code'], d['message']) for d in built['diagnostics']],
+                         [('DDN-PJ132', 'KDE is UNKNOWN with fewer than two observations. The group is drawn as its median only.')])
 
 
 class DotPlotTests(unittest.TestCase):
@@ -178,7 +179,7 @@ class HeatmapTests(unittest.TestCase):
     def test_duplicate_cells_are_refused(self):
         built = build(self.ROWS + [{'label': 'Mon', 'value': 1, 'group': 'am'}], 'heatmap', self.OPTIONS)
         self.assertEqual([i['name'] for i in built['items'] if ', ' in i['name']], [])
-        self.assertEqual([i['name'] for i in built['items']], ['Intensity scale'])       # the scale is added before the cells are checked
+        self.assertEqual([i['name'] for i in built['items']], ['Projection needs valid data'])   # the checks come before the scale
         self.assertIn('Heatmap has duplicate category/series cells.', str(built['diagnostics']))
 
     def test_heatmap_requires_a_series(self):

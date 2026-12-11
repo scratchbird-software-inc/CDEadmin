@@ -189,6 +189,7 @@ def draw_hierarchy(scene, mark, rows):
                   [box(scene.bounds, '#eff6ff'), label('Total %s' % _js(root.value), scene.bounds['x'] + scene.bounds['width'] / 2, scene.bounds['y'] + scene.bounds['height'] / 2, 18,
                                                       **{'text-anchor': 'middle'})],
                   root.records[0].source, [c for r in root.records for c in r.contributors], 'Collapsed display at depth zero; all source contributors are retained.')
+        scene.caption('Total only (depth 0).')
         return
 
     def collapse(node: Tree) -> None:
@@ -289,18 +290,18 @@ def draw_hierarchy(scene, mark, rows):
         cy = bounds['y'] + bounds['height'] / 2
         ring = min(bounds['width'], bounds['height']) / (2 * max(1, maximum_depth))
 
-        def draw_ring(node: Tree, start: float, end: float) -> None:
+        def draw_ring(node: Tree, start: float, end: float, group: int = -1) -> None:
             if node is not root and end > start:
                 mid = (start + end) / 2
                 scene.add('%s: %s' % (node.key, _js(node.value)), bounds,
-                          [path(arc_path(cx, cy, ring * node.depth, start, end, ring * (node.depth - 1)), '#fff', fill(node), **{'fill-opacity': .45 + .5 * node.depth / maximum_depth}),
+                          [path(arc_path(cx, cy, ring * node.depth, start, end, ring * (node.depth - 1)), '#fff', COLORS[group % len(COLORS)], **{'fill-opacity': .45 + .5 * node.depth / maximum_depth}),
                            label(node.name, cx + jsmath.cos(mid) * ring * (node.depth - .5), cy + jsmath.sin(mid) * ring * (node.depth - .5) + 4, 11, **{'text-anchor': 'middle'})],
                           node.records[0].source, sources(node))
             angle = start
             for child in node.children:
                 nxt = angle + (end - start) * child.value / node.value
                 if child.value:
-                    draw_ring(child, angle, nxt)
+                    draw_ring(child, angle, nxt, root.children.index(child) if node is root else group)
                 angle = nxt
         draw_ring(root, -math.pi / 2, math.pi * 1.5)
         scene.caption('Sector angle encodes weight; concentric rings encode hierarchy depth.')
@@ -362,7 +363,7 @@ def draw_hierarchy(scene, mark, rows):
     factor = _min(_div(bounds['width'] - gap * max(0, count - 1), max(1.0, group_width)), _div(bounds['height'] - 40, max(1.0, 2 * _max(*[c.radius for c in root.children]))))
 
     def draw_circle(node: Tree, x: float, y: float) -> None:
-        if node is not root and (mark == 'circlepack' or not node.children):
+        if node is not root and node.value > 0 and (mark == 'circlepack' or not node.children):
             r = node.radius * factor
             prims = [ellipse(x, y, r, '#ffffff' if node.children else fill(node), **{'fill-opacity': 0 if node.children else .78, 'stroke': '#C6D5E6' if node.children else '#ffffff'})]
             if not node.children:
@@ -545,7 +546,8 @@ def draw_links(scene, mark, rows):
             incoming[link['target']] += thickness
             mid = (x1 + x2) / 2
             d = 'M%s,%sC%s,%s %s,%s %s,%s' % (_n(x1), _n(y1), _n(mid), _n(y1), _n(mid), _n(y2), _n(x2), _n(y2))
-            scene.add('%s → %s: %s' % (link['source'], link['target'], _js(link['value'])), bounds_of([[x1, y1], [x2, y2]], thickness / 2),
+            ribbon = {'x': min(x1, x2), 'y': min(y1, y2) - thickness / 2, 'width': abs(x2 - x1), 'height': abs(y2 - y1) + thickness}
+            scene.add('%s → %s: %s' % (link['source'], link['target'], _js(link['value'])), ribbon,
                       [path(d, colour(link), 'none', **{'stroke-width': thickness, 'stroke-opacity': .45})], link['datum'].source, link['datum'].contributors)
         for name in names:
             node = positions[name]
@@ -602,7 +604,12 @@ def draw_links(scene, mark, rows):
             d += 'L%s,%s' % (_n(route[-1][0]), _n(route[-1][1]))
         else:
             d = points_path([a, target])
-        scene.add('%s → %s: %s' % (link['source'], link['target'], _js(link['value'])), b,
+        item_bounds = b
+        if mark == 'arc':                                       # the half circle itself, not the whole plot
+            radius = abs(target[0] - a[0]) / 2
+            item_bounds = {'x': min(a[0], target[0]) - width / 2, 'y': (a[1] - radius if target[0] > a[0] else a[1]) - width / 2,
+                           'width': radius * 2 + width, 'height': radius + width}
+        scene.add('%s → %s: %s' % (link['source'], link['target'], _js(link['value'])), item_bounds,
                   [path(d, '#CBD7E6' if mark == 'force' else colour(link), 'none', **{'stroke-width': width, 'stroke-opacity': 1 if mark == 'force' else .6})],
                   link['datum'].source, link['datum'].contributors)
     for i, name in enumerate(names):
