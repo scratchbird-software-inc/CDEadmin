@@ -78,6 +78,30 @@
       ]
     },
     {
+      "field_id": "blocked_by",
+      "label": "Waiting for session",
+      "tab": "Definition",
+      "control": "text",
+      "readonly": true,
+      "initial_value_path": [
+        "native",
+        "blocked_by"
+      ],
+      "help": "Empty when no InnoDB lock wait involves this session."
+    },
+    {
+      "field_id": "blocking",
+      "label": "Blocking session",
+      "tab": "Definition",
+      "control": "text",
+      "readonly": true,
+      "initial_value_path": [
+        "native",
+        "blocking"
+      ],
+      "help": "Sessions waiting for a lock this session holds. Ending this session releases them."
+    },
+    {
       "field_id": "info",
       "label": "Active SQL statement",
       "tab": "Engine",

@@ -3536,6 +3536,19 @@ def _resources(connection, request, profile=MYSQL_PROFILE):
                 if srv_uuid_val:
                     record['server_uuid'] = srv_uuid_val
                 add('session', ['Sessions'], record['processlist_id'], record)
+            waits = optional_records(
+                'SELECT rt.PROCESSLIST_ID AS waiting_session, bt.PROCESSLIST_ID AS blocking_session '
+                'FROM performance_schema.data_lock_waits w '
+                'JOIN performance_schema.threads rt ON rt.THREAD_ID = w.REQUESTING_THREAD_ID '
+                'JOIN performance_schema.threads bt ON bt.THREAD_ID = w.BLOCKING_THREAD_ID')
+            for item in resources.values():
+                if item['resource_kind'] != 'session':
+                    continue
+                me = str(item['native'].get('processlist_id'))
+                item['native']['blocked_by'] = ', '.join(sorted(
+                    {str(w['blocking_session']) for w in waits if str(w['waiting_session']) == me}))
+                item['native']['blocking'] = ', '.join(sorted(
+                    {str(w['waiting_session']) for w in waits if str(w['blocking_session']) == me}))
             from .mysql_ndb import discover_ndb_resources
             discover_ndb_resources(
                 optional_records,
@@ -3603,6 +3616,21 @@ def _resources(connection, request, profile=MYSQL_PROFILE):
                     f"{record['blocking_trx_id']}"
                 )
                 add('lock-wait', ['Lock waits'], name, record)
+            # Who waits for whom, by session id: a session shows what blocks it and what it blocks.
+            waits = optional_records(
+                'SELECT waiting.trx_mysql_thread_id AS waiting_session, '
+                'blocking.trx_mysql_thread_id AS blocking_session '
+                'FROM information_schema.INNODB_LOCK_WAITS w '
+                'JOIN information_schema.INNODB_TRX waiting ON waiting.trx_id = w.requesting_trx_id '
+                'JOIN information_schema.INNODB_TRX blocking ON blocking.trx_id = w.blocking_trx_id')
+            for item in resources.values():
+                if item['resource_kind'] != 'session':
+                    continue
+                me = str(item['native'].get('id'))
+                item['native']['blocked_by'] = ', '.join(sorted(
+                    {str(w['blocking_session']) for w in waits if str(w['waiting_session']) == me}))
+                item['native']['blocking'] = ', '.join(sorted(
+                    {str(w['waiting_session']) for w in waits if str(w['blocking_session']) == me}))
             for record in optional_records(
                 'SELECT TABLE_SCHEMA, TABLE_NAME, ENGINE, TABLE_ROWS, '
                 'DATA_LENGTH, INDEX_LENGTH, DATA_FREE, AUTO_INCREMENT, '
