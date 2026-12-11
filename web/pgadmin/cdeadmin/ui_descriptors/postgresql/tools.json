@@ -724,6 +724,29 @@
       }
     },
     {
+      "command_id": "resource.{engine_id}.table.where_used_designs",
+      "scope": "resource",
+      "slot": "after_data",
+      "label": "Where used in designs...",
+      "description": "Inspect ERD models, cubes, BI questions/dashboards and screen meshes bound to this table.",
+      "handler": "open_tool",
+      "icon": "action.view",
+      "group": "object",
+      "priority": 64,
+      "arguments": {
+        "activity": "activity.erd-models",
+        "design_shortcut": "where_used"
+      },
+      "when": {
+        "resource_kinds": [
+          "table",
+          "partitioned-table"
+        ],
+        "requires_database_target": true,
+        "not_system_object": true
+      }
+    },
+    {
       "command_id": "endpoint.postgresql.server_catalog_ddn",
       "scope": "endpoint",
       "label": "PostgreSQL server catalog DDN...",
