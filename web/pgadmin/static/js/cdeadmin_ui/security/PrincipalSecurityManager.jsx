@@ -212,6 +212,9 @@ export default function PrincipalSecurityManager({
   fetchImpl = null,
 }) {
   const shell = useProjectShell();
+  // The shell context object is rebuilt on every instance update; its updateInstance callback is stable.
+  // Depending on the whole object re-ran the actions effect after each update it made (React error 185).
+  const updateShellInstance = shell?.updateInstance;
   const runFetch = useMemo(() => {
     if (fetchImpl) return fetchImpl;
     if (typeof window !== 'undefined' && typeof window.fetch === 'function') {
@@ -536,7 +539,7 @@ export default function PrincipalSecurityManager({
 
   // Wire unified TiB sections & Security menu into ProjectShell when hosted as a workspace tab
   useEffect(() => {
-    if (!shell?.updateInstance || !instanceId) return undefined;
+    if (!updateShellInstance || !instanceId) return undefined;
     const safeId = String(instanceId).replace(/[^a-zA-Z0-9_-]/g, '_');
     const mkId = (slug) => `secmgr.${safeId}.${slug}`;
     const actions = [
@@ -601,7 +604,7 @@ export default function PrincipalSecurityManager({
         target: {kind: T_ACTION_TARGET_KIND.CLIENT, invoke: () => void handleDropPrincipal()},
       },
     ];
-    shell.updateInstance(instanceId, {
+    updateShellInstance(instanceId, {
       actions,
       ribbonGroups: [
         {
@@ -623,8 +626,8 @@ export default function PrincipalSecurityManager({
     instanceId,
     loadPrincipals,
     mode,
-    shell,
     startCreate,
+    updateShellInstance,
   ]);
 
   const isUnifiedRoleEngine = ['postgresql', 'cockroachdb', 'yugabytedb'].includes(engine);
