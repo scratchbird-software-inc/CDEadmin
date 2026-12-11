@@ -1,5 +1,5 @@
 import { array, object, str, num, pathValue } from './model.js';
-import { DataScene, finite, valueAt, colors, label, box, path, ellipse, extent, scale, unique, sum, numberLabel, pointsPath, boundsOf, arcPath, colorScale, numericDate, mergedDatum, interpolate, errorText, bindingTitle } from './data-common.js';
+import { DataScene, finite, valueAt, colors, label, box, path, ellipse, extent, scale, unique, sum, numberLabel, pointsPath, boundsOf, arcPath, colorScale, numericDate, mergedDatum, interpolate, errorText, bindingTitle, rampPosition } from './data-common.js';
 import { fiveNumber, histogramBins, histogramPlan, inverseNormal, kernelDensity, linearTrend, loessTrend, quantileContributors } from './data-statistics.js';
 import { chartOptionErrors } from '../../profiles/src/projection-rules.js';
 import { drawQuality } from './data-quality.js';
@@ -572,15 +572,15 @@ function drawDistributions(scene, points, mark, plot, axes) {
             return kernelDensity(group.map(p => p.y), 61);
         }
         catch (error) {
-            scene.issue(errorText(error), 'DDN-PJ132');
+            scene.issue(`${errorText(error)} The group is drawn as its median only.`, 'DDN-PJ132', 'warning');
             return undefined;
         }
     }) : [];
     if (scene.result.unavailable.length)
         return;
-    const yd = extent(mark === 'violin' ? densities.flatMap(d => d.points.map(p => p[0])) : points.map(p => p.y)), ys = scale(yd, [plot.y + plot.height, plot.y]), band = plot.width / Math.max(1, categories.length);
+    const yd = extent(mark === 'violin' ? [...densities.flatMap(d => d ? d.points.map(p => p[0]) : []), ...groups.flatMap((group, i) => densities[i] ? [] : group.map(p => p.y))] : points.map(p => p.y)), ys = scale(yd, [plot.y + plot.height, plot.y]), band = plot.width / Math.max(1, categories.length);
     axes([0, categories.length], yd, categories);
-    scene.caption(mark === 'boxplot' ? 'R-7 quartiles; median; Tukey 1.5-IQR whiskers and outliers.' : mark === 'violin' ? 'Gaussian KDE; common density scale; median and interquartile range.' : 'Each dot is one observation; horizontal displacement has no quantitative meaning.');
+    scene.caption(mark === 'boxplot' ? (scene.settings.transform === 'boxplot' && scene.settings.whiskers === 'minmax' ? 'R-7 quartiles; median; min/max whiskers.' : 'R-7 quartiles; median; Tukey 1.5-IQR whiskers and outliers.') : mark === 'violin' ? 'Gaussian KDE; common density scale; median and interquartile range.' : 'Each dot is one observation; horizontal displacement has no quantitative meaning.');
     groups.forEach((group, index) => {
         const x = plot.x + (index + .5) * band, color = colors[index % colors.length];
         if (mark === 'boxplot' || mark === 'violin') {
@@ -590,8 +590,10 @@ function drawDistributions(scene, points, mark, plot, axes) {
                 f.high = Math.max(...group.map(p => p.y));
                 f.outliers = [];
             }
-            if (mark === 'violin') {
-                const density = densities[index], maximum = Math.max(...densities.flatMap(d => d.points.map(p => p[1]))), half = band * .42, coordinates = [...density.points.map(p => [x - p[1] / maximum * half, ys(p[0])]), ...[...density.points].reverse().map(p => [x + p[1] / maximum * half, ys(p[0])])];
+            if (mark === 'violin' && !densities[index])
+                primitives.push(ellipse(x, ys(f.median), 4, '#fff', { stroke: '#334155' }));
+            else if (mark === 'violin') {
+                const density = densities[index], maximum = Math.max(...densities.flatMap(d => d ? d.points.map(p => p[1]) : [])), half = band * .42, coordinates = [...density.points.map(p => [x - p[1] / maximum * half, ys(p[0])]), ...[...density.points].reverse().map(p => [x + p[1] / maximum * half, ys(p[0])])];
                 primitives.push(path(pointsPath(coordinates, true), color, color, { 'fill-opacity': .2, 'stroke-width': 2 }), path(`M${x},${ys(f.q1)}V${ys(f.q3)}`, '#334155', 'none', { 'stroke-width': 5 }), ellipse(x, ys(f.median), 4, '#fff', { stroke: '#334155' }));
             }
             else {
@@ -599,7 +601,7 @@ function drawDistributions(scene, points, mark, plot, axes) {
                 primitives.push(path(`M${x},${ys(f.low)}V${ys(f.q1)}M${x},${ys(f.q3)}V${ys(f.high)}M${x - w / 3},${ys(f.low)}h${w * 2 / 3}M${x - w / 3},${ys(f.high)}h${w * 2 / 3}`, color), box({ x: x - w / 2, y: ys(f.q3), width: w, height: Math.max(1, ys(f.q1) - ys(f.q3)) }, color, color, { 'fill-opacity': .22, 'stroke-width': 2 }), path(`M${x - w / 2},${ys(f.median)}h${w}`, color, 'none', { 'stroke-width': 3 }));
             }
             primitives.push(label(`n=${group.length}`, x, plot.y + plot.height + 34, 10, { 'text-anchor': 'middle' }));
-            scene.add(`${categories[index]}: median ${f.median}`, { x: x - band * .45, y: plot.y, width: band * .9, height: plot.height }, primitives, group[0].datum.source, group.flatMap(p => p.datum.contributors), `R-7 quartiles ${f.q1}, ${f.median}, ${f.q3}; ${scene.settings.whiskers === 'minmax' ? 'Min/max' : 'Tukey'} whiskers ${f.low}, ${f.high}`);
+            scene.add(`${categories[index]}: median ${f.median}`, { x: x - band * .45, y: plot.y, width: band * .9, height: plot.height }, primitives, group[0].datum.source, group.flatMap(p => p.datum.contributors), `R-7 quartiles ${f.q1}, ${f.median}, ${f.q3}${mark === 'violin' ? '' : `; ${scene.settings.whiskers === 'minmax' ? 'Min/max' : 'Tukey'} whiskers ${f.low}, ${f.high}`}`);
             if (mark === 'boxplot')
                 f.outliers.forEach(outlier => { const p = group[outlier.index], y = ys(outlier.value); scene.add(`Outlier ${outlier.value}`, { x: x - 4, y: y - 4, width: 8, height: 8 }, [ellipse(x, y, 4, '#fff', { stroke: color })], p.datum.source, p.datum.contributors); });
         }
@@ -631,7 +633,7 @@ function drawDense(scene, points, mark, plot) {
             scene.issue('Word clouds require at most 120 unique labels with positive weights.');
             return;
         }
-        const maximum = Math.max(...points.map(p => p.y)), occupied = [];
+        const maximum = Math.max(...points.map(p => p.y)), occupied = [], omitted = [];
         for (const [index, p] of [...points].sort((a, b) => b.y - a.y || (String(a.x) < String(b.x) ? -1 : String(a.x) > String(b.x) ? 1 : 0) || a.datum.ordinal - b.datum.ordinal).entries()) {
             const size = 15 + (Math.max(30, Math.min(58, plot.width / 9)) - 15) * Math.sqrt(p.y / maximum), width = scene.measure(String(p.x), size) * 1.08 + 10, height = size * 1.3 * num(pathValue(scene.effective, 'style.font_size'), 16) / 16;
             let found;
@@ -646,12 +648,13 @@ function drawDense(scene, points, mark, plot) {
             }
             if (!found) {
                 scene.issue(`Word ${p.x} does not fit and is omitted.`, 'DDN-PJW04', 'warning', p.datum.source.ref);
+                omitted.push(String(p.x));
                 continue;
             }
             occupied.push(found);
             scene.add(`${p.x}: ${p.y}`, found, [label(String(p.x), found.x + width / 2, found.y + height / 2 + size * .35, size, { 'text-anchor': 'middle', fill: colors[index % colors.length], 'font-weight': 700 })], p.datum.source, p.datum.contributors);
         }
-        scene.caption('Word size encodes weight; placement is deterministic and has no quantitative meaning.');
+        scene.caption(`Word size encodes weight; placement is deterministic and has no quantitative meaning.${omitted.length ? ` Omitted (no room): ${omitted.join(', ')}.` : ''}`);
         return;
     }
     if (mark === 'densityheatmap' && (points.every(p => p.x === points[0]?.x) || points.every(p => p.y === points[0]?.y))) {
@@ -683,7 +686,6 @@ function drawDense(scene, points, mark, plot) {
         return;
     }
     const domain = extent(points.map(p => p.y));
-    scene.intensity(domain, str(scene.settings.unit));
     if (mark === 'calendar') {
         if (new Set(points.map(p => new Date(Number(p.x)).toISOString().slice(0, 10))).size !== points.length) {
             scene.issue('Calendar has more than one value for a UTC day.');
@@ -694,12 +696,14 @@ function drawDense(scene, points, mark, plot) {
             scene.issue('Calendar span exceeds 100 years.');
             return;
         }
+        scene.intensity(domain, str(scene.settings.unit));
         ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].forEach((dayName, i) => scene.add(dayName, { x: plot.x - 32, y: plot.y + i * cell, width: 30, height: cell }, [label(dayName, plot.x - 6, plot.y + (i + .65) * cell, 10, { 'text-anchor': 'end' })]));
         let month = '';
         for (let week = 0; week < weeks; week++) {
             const date = new Date(start + week * 7 * day), name = date.toLocaleDateString('en-US', { month: 'short', year: 'numeric', timeZone: 'UTC' });
             if (name !== month) {
-                scene.add(name, { x: plot.x + week * cell, y: plot.y - 24, width: cell, height: 20 }, [label(name, plot.x + week * cell, plot.y - 10, 10)]);
+                const lift = scene.settings.iso ? 16 : 0;
+                scene.add(name, { x: plot.x + week * cell, y: plot.y - 24 - lift, width: cell, height: 20 }, [label(name, plot.x + week * cell, plot.y - 10 - lift, 10)]);
                 month = name;
             }
         }
@@ -721,10 +725,11 @@ function drawDense(scene, points, mark, plot) {
         scene.issue('Heatmap has duplicate category/series cells.');
         return;
     }
+    scene.intensity(domain, str(scene.settings.unit));
     scene.caption('Color encodes cell value; missing category/series pairs are blank.');
     const width = plot.width / Math.max(1, columns.length), height = plot.height / Math.max(1, rows.length);
     columns.forEach((c, i) => scene.add(c, plot, [label(c, plot.x + (i + .5) * width, plot.y + plot.height + 16, 11, { 'text-anchor': 'middle' })]));
     rows.forEach((r, i) => scene.add(r, plot, [label(r, plot.x - 6, plot.y + (i + .5) * height, 11, { 'text-anchor': 'end' })]));
-    points.forEach(p => { const b = { x: plot.x + columns.indexOf(String(p.x)) * width, y: plot.y + rows.indexOf(p.series) * height, width, height }; scene.add(`${p.x}, ${p.series}: ${p.y}`, b, [box(b, colorScale(p.y, domain), '#fff'), label(numberLabel(p.y), b.x + width / 2, b.y + height / 2 + 4, 11, { 'text-anchor': 'middle' })], p.datum.source, p.datum.contributors); });
+    points.forEach(p => { const b = { x: plot.x + columns.indexOf(String(p.x)) * width, y: plot.y + rows.indexOf(p.series) * height, width, height }; scene.add(`${p.x}, ${p.series}: ${p.y}`, b, [box(b, colorScale(p.y, domain), '#fff'), label(numberLabel(p.y), b.x + width / 2, b.y + height / 2 + 4, 11, { 'text-anchor': 'middle', ...(rampPosition(p.y, domain) > .5 + 1e-9 ? { fill: '#ffffff' } : {}) })], p.datum.source, p.datum.contributors); });
 }
 //# sourceMappingURL=data-charts.js.map

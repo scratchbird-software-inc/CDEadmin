@@ -44,6 +44,8 @@ export declare function boundsOf(points: readonly (readonly [
     number,
     number
 ])[], padding?: number): Bounds;
+/** The position of a value on a colour ramp, 0 to 1 (0.5 for a ramp of one value). */
+export declare const rampPosition: (value: number, domain: readonly number[]) => number;
 export declare function colorScale(value: number, domain: readonly number[]): string;
 export declare function arcPath(cx: number, cy: number, radius: number, start: number, end: number, inner?: number): string;
 export declare class DataScene {

@@ -60,6 +60,7 @@ export function drawHierarchy(scene, mark, data) {
     }
     if (displayDepth === 0) {
         scene.add(`Hierarchy summary: ${root.value}`, scene.bounds, [box(scene.bounds, '#eff6ff'), label(`Total ${root.value}`, scene.bounds.x + scene.bounds.width / 2, scene.bounds.y + scene.bounds.height / 2, 18, { 'text-anchor': 'middle' })], root.records[0].source, root.records.flatMap(record => record.contributors), 'Collapsed display at depth zero; all source contributors are retained.');
+        scene.caption('Total only (depth 0).');
         return;
     }
     const collapse = (node) => {
@@ -119,14 +120,14 @@ export function drawHierarchy(scene, mark, data) {
     }
     if (mark === 'sunburst') {
         const cx = bounds.x + bounds.width / 2, cy = bounds.y + bounds.height / 2, ring = Math.min(bounds.width, bounds.height) / (2 * Math.max(1, maximumDepth));
-        const draw = (node, start, end) => {
+        const draw = (node, start, end, group = -1) => {
             if (node !== root && end > start)
-                scene.add(`${node.key}: ${node.value}`, bounds, [path(arcPath(cx, cy, ring * node.depth, start, end, ring * (node.depth - 1)), '#fff', fill(node), { 'fill-opacity': .45 + .5 * node.depth / maximumDepth }), label(node.name, cx + Math.cos((start + end) / 2) * ring * (node.depth - .5), cy + Math.sin((start + end) / 2) * ring * (node.depth - .5) + 4, 11, { 'text-anchor': 'middle' })], node.records[0].source, sources(node));
+                scene.add(`${node.key}: ${node.value}`, bounds, [path(arcPath(cx, cy, ring * node.depth, start, end, ring * (node.depth - 1)), '#fff', colors[group % colors.length], { 'fill-opacity': .45 + .5 * node.depth / maximumDepth }), label(node.name, cx + Math.cos((start + end) / 2) * ring * (node.depth - .5), cy + Math.sin((start + end) / 2) * ring * (node.depth - .5) + 4, 11, { 'text-anchor': 'middle' })], node.records[0].source, sources(node));
             let angle = start;
             for (const child of node.children) {
                 const next = angle + (end - start) * child.value / node.value;
                 if (child.value)
-                    draw(child, angle, next);
+                    draw(child, angle, next, node === root ? root.children.indexOf(child) : group);
                 angle = next;
             }
         };
@@ -172,7 +173,7 @@ export function drawHierarchy(scene, mark, data) {
     const groupWidth = sum(root.children.map(child => 2 * child.radius)), gap = 24;
     const factor = Math.min((bounds.width - gap * Math.max(0, root.children.length - 1)) / Math.max(1, groupWidth), (bounds.height - 40) / Math.max(1, 2 * Math.max(...root.children.map(child => child.radius))));
     const draw = (node, x, y) => {
-        if (node !== root && (mark === 'circlepack' || !node.children.length))
+        if (node !== root && node.value > 0 && (mark === 'circlepack' || !node.children.length))
             scene.add(`${node.key}: ${node.value}`, { x: x - node.radius * factor, y: y - node.radius * factor, width: node.radius * factor * 2, height: node.radius * factor * 2 }, [ellipse(x, y, node.radius * factor, node.children.length ? '#ffffff' : fill(node), { 'fill-opacity': node.children.length ? 0 : .78, stroke: node.children.length ? '#C6D5E6' : '#ffffff' }), ...(!node.children.length ? [label(node.name, x, y + (mark === 'packedbubble' ? -3 : 4), 10, { 'text-anchor': 'middle' }), ...(mark === 'packedbubble' ? [label(valueLabel(node), x, y + 13, 10, { 'text-anchor': 'middle' })] : [])] : [])], node.records[0].source, sources(node), node.children.length ? 'Padded approximate container; area is not the sum of child areas.' : 'Leaf area encodes weight.');
         for (const child of node.children)
             draw(child, x + child.x * factor, y + child.y * factor);
@@ -262,7 +263,7 @@ export function drawLinks(scene, mark, data) {
             const a = positions.get(link.source), target = positions.get(link.target), thickness = link.value * factor, y1 = a.y + out.get(link.source) + thickness / 2, y2 = target.y + incoming.get(link.target) + thickness / 2, x1 = a.x + a.width, x2 = target.x;
             out.set(link.source, out.get(link.source) + thickness);
             incoming.set(link.target, incoming.get(link.target) + thickness);
-            scene.add(`${link.source} → ${link.target}: ${link.value}`, boundsOf([[x1, y1], [x2, y2]], thickness / 2), [path(`M${x1},${y1}C${(x1 + x2) / 2},${y1} ${(x1 + x2) / 2},${y2} ${x2},${y2}`, colors[links.indexOf(link) % colors.length], 'none', { 'stroke-width': thickness, 'stroke-opacity': .45 })], link.datum.source, link.datum.contributors);
+            scene.add(`${link.source} → ${link.target}: ${link.value}`, { x: Math.min(x1, x2), y: Math.min(y1, y2) - thickness / 2, width: Math.abs(x2 - x1), height: Math.abs(y2 - y1) + thickness }, [path(`M${x1},${y1}C${(x1 + x2) / 2},${y1} ${(x1 + x2) / 2},${y2} ${x2},${y2}`, colors[links.indexOf(link) % colors.length], 'none', { 'stroke-width': thickness, 'stroke-opacity': .45 })], link.datum.source, link.datum.contributors);
         }
         for (const name of names) {
             const bounds = positions.get(name);
@@ -319,7 +320,8 @@ export function drawLinks(scene, mark, data) {
         }
         else
             d = pointsPath([a, target]);
-        scene.add(`${link.source} → ${link.target}: ${link.value}`, b, [path(d, mark === 'force' ? '#CBD7E6' : colors[links.indexOf(link) % colors.length], 'none', { 'stroke-width': width, 'stroke-opacity': mark === 'force' ? 1 : .6 })], link.datum.source, link.datum.contributors);
+        const arcRadius = Math.abs(target[0] - a[0]) / 2, arcBounds = { x: Math.min(a[0], target[0]) - width / 2, y: (target[0] > a[0] ? a[1] - arcRadius : a[1]) - width / 2, width: arcRadius * 2 + width, height: arcRadius + width };
+        scene.add(`${link.source} → ${link.target}: ${link.value}`, mark === 'arc' ? arcBounds : b, [path(d, mark === 'force' ? '#CBD7E6' : colors[links.indexOf(link) % colors.length], 'none', { 'stroke-width': width, 'stroke-opacity': mark === 'force' ? 1 : .6 })], link.datum.source, link.datum.contributors);
     }
     names.forEach((name, i) => {
         const p = positions.get(name), r = mark === 'edgebundle' ? 3.5 : (mark === 'force' ? 5 : 4) + (mark === 'force' ? 12 : 10) * Math.sqrt(weights.get(name) / maximumWeight), rows = links.filter(l => l.source === name || l.target === name);

@@ -28,7 +28,9 @@ export const path = (d, stroke = '#64748b', fill = 'none', extra = {}) => ({ kin
 export const label = (text, x, y, size = 12, extra = {}) => ({ kind: 'text', runs: [{ text, x, y, fontKey: 'sans', style: { 'font-size': size, fill: '#243449', ...extra } }] });
 export const pointsPath = (points, close = false) => points.length ? 'M' + points.map(p => `${p[0]},${p[1]}`).join('L') + (close ? 'Z' : '') : '';
 export function boundsOf(points, padding = 0) { const xs = points.map(p => p[0]), ys = points.map(p => p[1]); const [x, right] = extent(xs), [y, bottom] = extent(ys); return { x: x - padding, y: y - padding, width: right - x + padding * 2, height: bottom - y + padding * 2 }; }
-export function colorScale(value, domain) { const t = Math.max(0, Math.min(1, domain[0] === domain[1] ? .5 : scale(domain, [0, 1])(value))); return `rgb(${Math.round(240 - 189 * t)},${Math.round(245 - 120 * t)},${Math.round(250 - 67 * t)})`; }
+/** The position of a value on a colour ramp, 0 to 1 (0.5 for a ramp of one value). */
+export const rampPosition = (value, domain) => Math.max(0, Math.min(1, domain[0] === domain[1] ? .5 : scale(domain, [0, 1])(value)));
+export function colorScale(value, domain) { const t = rampPosition(value, domain); return `rgb(${Math.round(240 - 189 * t)},${Math.round(245 - 120 * t)},${Math.round(250 - 67 * t)})`; }
 export function arcPath(cx, cy, radius, start, end, inner = 0) {
     const p = (r, a) => `${cx + r * Math.cos(a)},${cy + r * Math.sin(a)}`;
     if (end - start >= Math.PI * 2 - 1e-8) {
