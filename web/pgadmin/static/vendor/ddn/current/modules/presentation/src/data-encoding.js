@@ -5,6 +5,8 @@ export function matrixEncoding(encoding, values) {
     const mode = str(encoding.mode, 'numeric'), palette = array(encoding.colors).filter((value) => typeof value === 'string'), named = str(encoding.scale, 'blue');
     if (!['numeric', 'categorical', 'threshold'].includes(mode))
         throw new Error('Heatmap mode must be numeric, categorical or threshold.');
+    if (array(encoding.colors).some(value => typeof value !== 'string' || !/^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(value)))
+        throw new Error('Heatmap colors must be #rgb or #rrggbb.');
     if (!['blue', 'diverging', 'linear'].includes(named))
         throw new Error('Heatmap scale must be blue, diverging or linear.');
     const numeric = values.filter(finite), domain = object(encoding.domain), hasDomain = Object.keys(domain).length > 0;

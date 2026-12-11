@@ -65,8 +65,12 @@ export function drawMatrix(scene) {
         if (ends.length < 2 || !ends[0] || !ends[1])
             continue;
         const row = rows.findIndex(r => refKey(r.ref) === refKey(ends[0].ref)), column = columns.findIndex(r => refKey(r.ref) === refKey(ends[1].ref));
-        if (row < 0 || column < 0)
+        if (row < 0 || column < 0) {
+            const inside = (end) => rows.some(r => refKey(r.ref) === refKey(end.ref)) || columns.some(r => refKey(r.ref) === refKey(end.ref));
+            if (inside(ends[0]) || inside(ends[1]))
+                scene.issue(`Relation ${titleOf(relation.record)} is ignored: its first endpoint must be a row and its second a column.`, 'DDN-MATRIX-RELATION', 'warning', relation.ref);
             continue;
+        }
         const key = `${row}:${column}`;
         map.set(key, [...map.get(key) ?? [], relation]);
     }
@@ -93,33 +97,44 @@ export function drawMatrix(scene) {
             return;
         }
     }
+    const failed = new Set();
     const texts = rows.map((row, ri) => {
         let accountable = 0, responsible = 0;
         const cells = columns.map((_column, ci) => {
             const contributors = map.get(`${ri}:${ci}`) ?? [];
-            if (contributors.length > 1 && duplicateMode === 'error')
+            const fail = () => { failed.add(`${ri}:${ci}`); };
+            if (contributors.length > 1 && duplicateMode === 'error') {
+                fail();
                 scene.issue('Duplicate matrix assignments are not permitted.', 'DDN-MATRIX-DUPLICATE', 'error', contributors[1].ref);
+            }
             let result = contributors.map(relation => {
                 const metadata = object(relation.record.metadata), raw = ['matrix.raci@1', 'matrix.crud@1'].includes(profile) ? pathValue(metadata, 'x_assignment.code') : rawValue(relation);
                 if (profile === 'matrix.raci@1') {
-                    if (!['R', 'A', 'C', 'I'].includes(str(raw)))
+                    if (!['R', 'A', 'C', 'I'].includes(str(raw))) {
+                        fail();
                         scene.issue('RACI assignment must be R, A, C or I.');
+                    }
                     if (raw === 'A')
                         accountable++;
                     if (raw === 'R')
                         responsible++;
                 }
-                if (profile === 'matrix.crud@1' && (typeof raw !== 'string' || !/^[CRUD]+$/.test(raw) || new Set(raw).size !== raw.length))
+                if (profile === 'matrix.crud@1' && (typeof raw !== 'string' || !/^[CRUD]+$/.test(raw) || new Set(raw).size !== raw.length)) {
+                    fail();
                     scene.issue('CRUD assignment contains invalid or repeated letters.');
+                }
                 if (profile === 'matrix.storymap@1') {
                     const story = resolveRecord(scene.all, pathValue(metadata, 'x_story.task'), relation.file);
                     if (!story || story.record.role !== 'analysis.task') {
+                        fail();
                         scene.issue('Story cells must reference an analysis.task.');
                         return '';
                     }
                     const id = refKey(story.ref);
-                    if (usedStories.has(id))
+                    if (usedStories.has(id)) {
+                        fail();
                         scene.issue('A story appears in more than one cell or release.');
+                    }
                     usedStories.add(id);
                     return titleOf(story.record);
                 }
@@ -136,9 +151,13 @@ export function drawMatrix(scene) {
                 result = result.slice(-1);
             else if (duplicateMode === 'sum' && contributors.length) {
                 const raw = contributors.map(rawValue);
-                if (raw.some(value => !finite(value)))
+                if (raw.some(value => !finite(value))) {
+                    fail();
                     scene.issue('Summed matrix cells require finite numbers without string coercion.');
-                result = [String(sum(raw.filter(finite)))];
+                    result = ['—'];
+                }
+                else
+                    result = [String(sum(raw.filter(finite)))];
             }
             return result.join(' / ') || (heatmap ? '— no record' : '—');
         });
@@ -147,7 +166,7 @@ export function drawMatrix(scene) {
         return cells;
     });
     const s = fontScale(scene), rowWidth = Math.max(230 * s, Math.min(390 * s, Math.max(...rows.map(row => scene.measure(titleOf(row.record), 13))) + 32 * s));
-    const cellWidth = Math.max(130 * s, (num(settings.width, scene.bounds.width) - rowWidth) / columns.length), width = rowWidth + cellWidth * columns.length;
+    const cellWidth = Math.max(130 * s, Math.min(160 * s, (num(settings.width, scene.bounds.width) - rowWidth) / columns.length)), width = rowWidth + cellWidth * columns.length;
     const headingLines = columns.map(column => lines(scene, titleOf(column.record), cellWidth - 24 * s, 13)), headHeight = Math.max(75 * s, ...headingLines.map(text => (text.length * 19 + 30) * s));
     const size = profile === 'matrix.relations@1' || heatmap ? 13 : 17, rowLines = rows.map(row => lines(scene, titleOf(row.record), rowWidth - 28 * s, 13));
     const cellLines = texts.map(row => row.map(text => lines(scene, text, cellWidth - 24 * s, size)));
@@ -169,11 +188,12 @@ export function drawMatrix(scene) {
                     background = heatColor(rawValue(contributors[0]));
                 }
                 catch (error) {
+                    failed.add(`${ri}:${ci}`);
                     scene.issue(errorText(error));
                 }
             }
             const content = cellLines[ri][ci];
-            scene.add(`${titleOf(row.record)} / ${titleOf(column.record)}: ${texts[ri][ci]}`, b, [box(b, background), ...block(content, b.x + b.width / 2, b.y + b.height / 2 - (content.length - 1) * 23 * s / 2 + size * s * .35, size, 23 * s, { 'text-anchor': 'middle', 'font-weight': 600, fill: heatmap && contributors.length ? contrast(background) : '#243449' })], contributors[0] ?? row, [row.ref, column.ref, ...contributors.map(r => r.ref)], 'Row-to-column assignment; a missing cell is not zero or an implied relation.');
+            scene.add(`${titleOf(row.record)} / ${titleOf(column.record)}: ${texts[ri][ci]}`, b, [box(b, background), ...block(content, b.x + b.width / 2, b.y + b.height / 2 - (content.length - 1) * 23 * s / 2 + size * s * .35, size, 23 * s, { 'text-anchor': 'middle', 'font-weight': 600, fill: heatmap && contributors.length ? contrast(background) : '#243449' }), ...failed.has(`${ri}:${ci}`) ? [box({ x: b.x + 1, y: b.y + 1, width: b.width - 2, height: b.height - 2 }, 'none', '#dc2626', { 'stroke-width': 2 })] : []], contributors[0] ?? row, [row.ref, column.ref, ...contributors.map(r => r.ref)], 'Row-to-column assignment; a missing cell is not zero or an implied relation.');
         });
         top += height;
     });

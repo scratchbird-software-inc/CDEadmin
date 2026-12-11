@@ -12,7 +12,7 @@ export function chartOptionErrors(profileId, authored) {
     const specialized = profileId.slice(6).split('@')[0], transform = str(authored.transform), operation = ['histogram', 'pareto', 'waterfall', 'boxplot'].includes(transform), mark = str(authored.mark) || (operation ? transform === 'boxplot' ? 'boxplot' : 'bar' : ['basic', 'quality'].includes(specialized) ? 'bar' : specialized), layers = arr(authored.layers).map(obj);
     const errors = [];
     const common = ['width', 'height', 'records', 'mark', 'x', 'y', 'x_type', 'unit', 'aggregate', 'filter', 'order', 'missing'];
-    const specific = { bar: ['series', 'series_missing', 'arrangement', 'baseline', 'transform', 'layers', 'error'], line: ['series', 'series_missing', 'arrangement', 'transform', 'layers', 'error', 'trend'], area: ['series', 'series_missing', 'arrangement', 'baseline', 'transform', 'layers', 'error'], point: ['series', 'series_missing', 'transform', 'layers', 'size', 'error', 'trend'], pie: [], donut: ['inner_radius'], radar: ['series'], funnel: [], gauge: ['target'], candlestick: ['open', 'high', 'low', 'close'], histogram: ['bin_count', 'bins', 'normalize', 'outside', 'step'], density: [], qq: [], quantiledot: [], dotplot: [], beeswarm: [], boxplot: ['quartiles', 'whiskers'], violin: [], topk: ['k', 'others'], treemap: ['depth'], tidytree: ['depth'], radialtree: ['depth'], circlepack: ['depth'], sunburst: ['depth'], packedbubble: ['depth'], heatmap: ['series'], densityheatmap: ['bin_count'], calendar: ['iso'], parallelcoords: ['series'], wordcloud: [], sankey: ['target'], arc: ['target'], force: ['target'], edgebundle: ['target'] };
+    const specific = { bar: ['series', 'series_missing', 'arrangement', 'baseline', 'transform', 'layers', 'error'], line: ['series', 'series_missing', 'arrangement', 'transform', 'layers', 'error', 'trend'], area: ['series', 'series_missing', 'arrangement', 'baseline', 'transform', 'layers', 'error'], point: ['series', 'series_missing', 'transform', 'layers', 'size', 'error', 'trend'], pie: [], donut: ['inner_radius'], radar: ['series'], funnel: [], gauge: ['target', 'bands'], candlestick: ['open', 'high', 'low', 'close'], histogram: ['bin_count', 'bins', 'normalize', 'outside', 'step'], density: [], qq: [], quantiledot: [], dotplot: [], beeswarm: [], boxplot: ['quartiles', 'whiskers'], violin: [], topk: ['k', 'others'], treemap: ['depth'], tidytree: ['depth'], radialtree: ['depth'], circlepack: ['depth'], sunburst: ['depth'], packedbubble: ['depth'], heatmap: ['series'], densityheatmap: ['bin_count'], calendar: ['iso'], parallelcoords: ['series'], wordcloud: [], sankey: ['target'], arc: ['target'], force: ['target'], edgebundle: ['target'] };
     const operationFields = { histogram: ['bins', 'normalize', 'outside'], pareto: [], waterfall: ['step', 'baseline'], boxplot: ['quartiles', 'whiskers'] };
     if (!Object.hasOwn(specific, mark))
         errors.push('No chart operation is registered for ' + mark);
@@ -241,6 +241,11 @@ export function projectionDiagnostics(view, records, review) {
             if (rows.length > 1 || values.some(v => v < 0 || v > 100) || options.target !== undefined && (!num(options.target) || options.target < 0 || options.target > 100))
                 issue('DDN-GAUGE-RANGE', 'Gauge requires one value and optional target in 0..100');
         }
+        if (mark === 'gauge' && options.bands !== undefined) {
+            const b = options.bands;
+            if (!Array.isArray(b) || !b.length || b.length > 8 || b.some((x, i) => !num(obj(x).to) || obj(x).to <= (i ? obj(b[i - 1]).to : 0) || obj(x).color !== undefined && !(Number.isInteger(obj(x).color) && obj(x).color >= 0 || typeof obj(x).color === 'string' && /^#[0-9a-fA-F]{3,8}$/.test(obj(x).color))) || obj(b[b.length - 1]).to !== 100)
+                issue('DDN-GAUGE-BANDS', 'Gauge bands are one to eight {to, color} entries whose to rises to 100');
+        }
         if (mark === 'density' && values.length > 1 && new Set(values).size < 2)
             issue('DDN-DENSITY-UNKNOWN', 'Zero-variance data has no defined density estimate', view.ref, 'warning');
         if (['boxplot', 'violin'].includes(mark) && categories.size > 40)
@@ -346,13 +351,19 @@ export function projectionDiagnostics(view, records, review) {
             issue('DDN-MATRIX-REFERENCE', 'Matrix axes must resolve');
         if (new Set(rowItems.filter((r) => !!r).map(key)).size !== rowRefs.length || new Set(columnItems.filter((r) => !!r).map(key)).size !== columnRefs.length)
             issue('DDN-MATRIX-AXIS', 'Matrix axes must be unique');
+        /** Read exactly as the drawing reads it: RACI and CRUD take the assignment code, the others the `value` path of the record merged with its x_record. */
+        const valueOf = (link) => ['matrix.raci@1', 'matrix.crud@1'].includes(profile.id) ? getPath(link.item.record, 'metadata.x_assignment.code') : getPath({ ...link.item.record, ...obj(getPath(link.item.record, 'metadata.x_record')) }, str(options.value) || 'value');
         const cells = new Map(), rowCodes = new Map(), stories = new Set();
         for (const link of links.filter(l => l.item.record.role === options.relation)) {
-            if (!rowItems.includes(link.from) || !columnItems.includes(link.to))
+            if (!rowItems.includes(link.from) || !columnItems.includes(link.to)) {
+                const inside = (n) => [...rowItems, ...columnItems].some(r => r && key(r) === key(n));
+                if (inside(link.from) || inside(link.to))
+                    issue('DDN-MATRIX-RELATION', 'A relation is ignored: its first endpoint must be a row and its second a column', link.item.ref, 'warning');
                 continue;
+            }
             const id = key(link.from) + '\0' + key(link.to), existing = cells.get(id) ?? [];
             cells.set(id, [...existing, link]);
-            const value = options.value ? getPath(link.item.record, str(options.value)) : getPath(link.item.record, 'metadata.x_assignment.code');
+            const value = valueOf(link);
             if (profile.id === 'matrix.raci@1' && !['R', 'A', 'C', 'I'].includes(str(value)))
                 issue('DDN-RACI-CODE', 'RACI codes must be R, A, C or I', link.item.ref);
             if (profile.id === 'matrix.crud@1' && (!/^[CRUD]+$/.test(str(value)) || new Set(str(value)).size !== str(value).length))
@@ -368,9 +379,22 @@ export function projectionDiagnostics(view, records, review) {
                     stories.add(key(task));
             }
         }
+        const strictCells = ['matrix.raci@1', 'matrix.crud@1', 'matrix.heatmap@1'].includes(profile.id), merging = ['matrix.bcg@1', 'matrix.ansoff@1', 'matrix.tows@1', 'matrix.storymap@1'].includes(profile.id);
+        const mode = options.duplicates === undefined ? (merging ? 'join' : 'error') : str(options.duplicates);
+        if (!['error', 'join', 'first', 'last', 'sum'].includes(mode))
+            issue('DDN-MATRIX-DUPLICATES', 'Duplicates must be error, join, first, last or sum');
+        else if (['matrix.raci@1', 'matrix.crud@1'].includes(profile.id) && mode !== 'error')
+            issue('DDN-MATRIX-DUPLICATES', 'Responsibility and CRUD cells cannot merge duplicate assignments');
         for (const cell of cells.values())
-            if (cell.length > 1 && (options.duplicates !== 'join' || ['matrix.raci@1', 'matrix.crud@1', 'matrix.heatmap@1'].includes(profile.id)))
+            if (cell.length > 1 && (strictCells || mode === 'error'))
                 issue('DDN-MATRIX-DUPLICATE', 'Duplicate cell assignment is not allowed', cell[0].item.ref);
+        if (mode === 'sum')
+            for (const cell of cells.values())
+                for (const link of cell)
+                    if (!num(valueOf(link)))
+                        issue('DDN-MATRIX-SUM', 'Summed cells require finite numbers', link.item.ref);
+        if (arr(obj(options.encoding).colors).some(color => typeof color !== 'string' || !/^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(color)))
+            issue('DDN-MATRIX-COLORS', 'Heatmap colors must be #rgb or #rrggbb');
         if (profile.id === 'matrix.raci@1' && review)
             for (const row of rowItems)
                 if (row) {
@@ -395,7 +419,7 @@ export function projectionDiagnostics(view, records, review) {
         }
         if (profile.id === 'matrix.heatmap@1') {
             const encoding = obj(options.encoding), domain = obj(encoding.domain), range = obj(encoding.range), mode = str(encoding.mode) || 'numeric';
-            const values = [...cells.values()].flatMap(cell => cell.map(link => options.value ? getPath(link.item.record, str(options.value)) : getPath(link.item.record, 'metadata.x_assignment.code'))).filter(value => value !== undefined && value !== null);
+            const values = [...cells.values()].flatMap(cell => cell.map(link => valueOf(link))).filter(value => value !== undefined && value !== null);
             if (!['numeric', 'categorical', 'threshold'].includes(mode))
                 issue('DDN-MATRIX-ENCODING', 'Heatmap mode must be numeric, categorical or threshold');
             if (mode === 'numeric' || mode === 'threshold') {

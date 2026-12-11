@@ -167,13 +167,22 @@ export function drawChart(scene) {
             scene.issue('Gauge requires one value and optional target in 0..100.');
             return;
         }
+        const authoredBands = settings.bands;
+        if (authoredBands !== undefined && (!Array.isArray(authoredBands) || !authoredBands.length || authoredBands.length > 8 || authoredBands.some((b, i) => !finite(b?.to) || b.to <= (i ? authoredBands[i - 1].to : 0)) || authoredBands[authoredBands.length - 1].to !== 100)) {
+            scene.issue('Gauge bands must be one to eight entries whose to rises to 100.');
+            return;
+        }
+        const bands = authoredBands ?? [25, 50, 75, 100].map(to => ({ to, color: undefined })), bandColor = (band, i) => typeof band.color === 'number' ? colors[band.color % colors.length] : typeof band.color === 'string' ? band.color : colors[i % colors.length];
         const p = points[0], radius = Math.min(plot.width / 2 - 35, plot.height - 50), cx = plot.x + plot.width / 2, cy = plot.y + radius + 12, inner = radius * .78;
         const primitives = [];
-        for (let i = 0; i < 4; i++)
-            primitives.push(path(arcPath(cx, cy, radius, Math.PI + Math.PI * i / 4, Math.PI + Math.PI * (i + 1) / 4, inner), '#fff', colors[i]));
-        for (let i = 0; i <= 4; i++) {
-            const angle = Math.PI + Math.PI * i / 4;
-            primitives.push(label(String(i * 25), cx + (radius + 22) * Math.cos(angle), cy + (radius + 22) * Math.sin(angle) + 4, 11, { 'text-anchor': 'middle' }));
+        let from = 0;
+        bands.forEach((band, i) => {
+            primitives.push(path(arcPath(cx, cy, radius, Math.PI + Math.PI * from / 100, Math.PI + Math.PI * band.to / 100, inner), '#fff', bandColor(band, i)));
+            from = band.to;
+        });
+        for (const tick of [0, ...bands.map(b => b.to)]) {
+            const angle = Math.PI + Math.PI * tick / 100;
+            primitives.push(label(numberLabel(tick), cx + (radius + 22) * Math.cos(angle), cy + (radius + 22) * Math.sin(angle) + 4, 11, { 'text-anchor': 'middle' }));
         }
         const angle = Math.PI + Math.PI * p.y / 100;
         primitives.push(path(`M${cx},${cy}L${cx + (inner - 10) * Math.cos(angle)},${cy + (inner - 10) * Math.sin(angle)}`, '#1E2D43', 'none', { 'stroke-width': 3 }), ellipse(cx, cy, 5, '#1E2D43'), label(`${numberLabel(p.y)}%`, cx, cy - radius * .28, 26, { 'text-anchor': 'middle' }), label(String(p.x), cx, cy + 34, 14, { 'text-anchor': 'middle' }));
