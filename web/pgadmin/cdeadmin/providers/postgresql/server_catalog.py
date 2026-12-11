@@ -93,7 +93,10 @@ SECTIONS = (
         FROM pg_catalog.pg_stat_wal_receiver s ORDER BY pid'''),
     ('sessions', 'session', 'pg_stat_activity', '''SELECT
         jsonb_build_array(pid,backend_start)::text,pid::text,
-        ((to_jsonb(s)-'query') || jsonb_build_object('query_present',query IS NOT NULL,'query_redacted',true,'query_id',query_id::text))::text
+        ((to_jsonb(s)-'query') || jsonb_build_object('query_present',query IS NOT NULL,'query_redacted',true,'query_id',query_id::text,
+        'blocked_by',pg_catalog.array_to_string(pg_catalog.pg_blocking_pids(pid),', '),
+        'blocking',(SELECT COALESCE(string_agg(w.pid::text,', ' ORDER BY w.pid),'')
+            FROM pg_catalog.pg_stat_activity w WHERE s.pid = ANY(pg_catalog.pg_blocking_pids(w.pid)))))::text
         FROM pg_catalog.pg_stat_activity s ORDER BY pid'''),
     ('tls-sessions', 'tls-session', 'pg_stat_ssl',
         "SELECT pid::text,pid::text,(to_jsonb(s) || jsonb_build_object('client_serial',client_serial::text))::text FROM pg_catalog.pg_stat_ssl s ORDER BY pid"),
