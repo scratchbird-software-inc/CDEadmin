@@ -7,8 +7,8 @@ privileges it declares are privileges the server accepts. Skipped when the
 container is not running. Every account, role, table and routine this creates is
 dropped afterwards.
 
-Only the read side is declared (the descriptor is a draft with no grant dialog),
-so these tests change the server with plain statements and read the effect back
+The descriptor is complete (grant and revoke are covered by test_mariadb_privilege_operations_live.py);
+these tests change the server with plain statements and read the effect back
 through the provider.
 """
 import json
@@ -116,10 +116,10 @@ def _match(listing, kind, native, path):
             and all(native.get(k) == v for k, v in (spec.get('where') or {}).items()))
 
 
-def test_the_descriptor_is_a_read_side_draft_with_no_grant_dialog():
+def test_the_descriptor_is_complete_and_maps_the_grant_dialog():
     security = _security()
-    assert security['status'] == 'draft' and security['grants']['status'] == 'draft'
-    assert 'dialog' not in security['grants']
+    assert security['status'] == 'complete' and security['grants']['status'] == 'complete'
+    assert 'dialog' in security['grants']
 
 
 def test_accounts_and_roles_are_listed_apart_and_roles_have_no_host(env):
