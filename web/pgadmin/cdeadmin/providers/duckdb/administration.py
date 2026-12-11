@@ -307,6 +307,10 @@ class DuckDBAdministration(RelationalAdministration):
             ))
             return {'form_id': f'duckdb.{kind}.alter',
                 'title': f'Replace DuckDB {kind}', 'fields': fields}
+        if kind == 'database' and operation == 'test_restore':
+            return {'form_id': 'duckdb.database.test_restore', 'title': 'Test restore of a DuckDB export',
+                    'fields': [self._field('directory', 'Export directory', 'text', True,
+                                           'Absolute path under the registered filesystem root.')]}
         if kind == 'database' and operation in {'export_database', 'import_database'}:
             exporting = operation == 'export_database'
             fields = [self._field('directory', 'Export directory' if exporting else 'Import directory',
@@ -753,6 +757,12 @@ class DuckDBAdministration(RelationalAdministration):
         return directory
 
     def _compile_duckdb_database_operation(self, request):
+        if request['operation_id'] == 'test_restore':
+            directory = self._duckdb_operation_directory(
+                request['_provider_route'], request.get('draft', {}).get('directory'), importing=True)
+            return {'driver_operation': 'embedded-duckdb-test_restore', 'operation_id': 'test_restore',
+                    'options': {'directory': directory}, 'statements': [],
+                    'warnings': ['The export files are run as SQL in a throwaway database that can read only the export.']}
         compiled = super()._compile_duckdb_database_operation(request)
         if request['operation_id'] == 'export_database':
             compiled.setdefault('warnings', []).extend((
@@ -789,7 +799,22 @@ class DuckDBAdministration(RelationalAdministration):
             if 'duckdb_comment' in (request.get('provider_payload') or {}).get('compiled', {}):
                 from .object_metadata import apply
                 return apply(self, client, request, connection)
+            compiled = (request.get('provider_payload') or {}).get('compiled', {})
+            if compiled.get('driver_operation') == 'embedded-duckdb-test_restore':
+                return self._test_restore(client, request, compiled, connection)
             return super().apply(client, request, connection=connection)
+
+    def _test_restore(self, client, request, compiled, connection):
+        from .restore_test import test_restore
+        owns = connection is None
+        active = connection or client._connect({'route': dict(request['provider_payload']['route'])})
+        try:
+            observation = test_restore(active, compiled['options']['directory'])
+        finally:
+            if owns:
+                client._forget_and_close(active)
+        return {'accepted': True, 'commit_requested': False, 'rollback_requested': False, 'driver_observation_only': True,
+                'driver_observation': observation, 'transaction_finality_interpreted_by_common_code': False}
 
     def read_rows(self, client, request, connection=None):
         from .grid_values import input_envelope_spec

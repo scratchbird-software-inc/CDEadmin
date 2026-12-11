@@ -72,6 +72,36 @@
       "form_reference": "SR-F-030806"
     },
     {
+      "operation_id": "test_restore",
+      "resource_kind": "database",
+      "records": "restore_test",
+      "title": "Test restore",
+      "menu": {
+        "category": "backup_restore"
+      },
+      "tier": 3,
+      "status": "complete",
+      "confirmation": "none",
+      "fields": [
+        {
+          "field_id": "backup_path",
+          "label": "Absolute backup database filename",
+          "control": "text",
+          "required": true
+        },
+        {
+          "field_id": "backup_timeout",
+          "label": "Backup deadline (seconds)",
+          "control": "number",
+          "required": false,
+          "default": 30
+        }
+      ],
+      "notes": "Restores the backup file into a temporary copy and compares its objects and per-table row counts with the database as it is now; passed only when all match. The database is only read. A database changed since the backup will show differences.",
+      "execution_host": true,
+      "produces_log": true
+    },
+    {
       "operation_id": "integrity_check",
       "resource_kind": "database",
       "title": "Integrity check",

@@ -9,6 +9,60 @@ from pathlib import Path
 
 from pgadmin.cdeadmin.sdk import RelationalClientError
 from ..embedded_route import contained_database
+from ..restore_compare import compare
+
+
+def _open_backup(target):
+    """The backup file, read-only, after its header and a quick check."""
+    if not os.path.isfile(target):
+        raise RelationalClientError('SQLite restore source does not exist')
+    with open(target, 'rb') as stream:
+        if stream.read(16) != b'SQLite format 3\x00':
+            raise RelationalClientError(
+                'SQLite restore source has no SQLite header')
+    source = sqlite3.connect(Path(target).as_uri() + '?mode=ro', uri=True)
+    if source.execute('PRAGMA quick_check(1)').fetchone() != ('ok',):
+        source.close()
+        raise RelationalClientError(
+            'SQLite restore source failed quick_check')
+    return source
+
+
+def _contents(connection):
+    """The main database's objects and the row count of each table."""
+    objects = [(kind, name) for kind, name in connection.execute(
+        "SELECT type, name FROM main.sqlite_schema WHERE name NOT LIKE 'sqlite~_%' ESCAPE '~'")]
+    rows = {}
+    for kind, name in objects:
+        if kind != 'table':
+            continue
+        quoted = '"' + name.replace('"', '""') + '"'
+        try:
+            rows[name] = connection.execute(f'SELECT count(*) FROM main.{quoted}').fetchone()[0]
+        except sqlite3.Error:
+            rows[name] = None  # e.g. a virtual table whose module is absent
+    return objects, rows
+
+
+def _test_restore(connection, target, transfer):
+    """Restore the backup into a throwaway file and compare it with the active database, which is only read."""
+    source = _open_backup(target)
+    try:
+        with tempfile.TemporaryDirectory(prefix='cdeadmin-restore-test-') as scratch:
+            restored = sqlite3.connect(os.path.join(scratch, 'restored.sqlite'))
+            try:
+                transfer(source, restored)
+                check = restored.execute('PRAGMA quick_check(1)').fetchone()
+                if check != ('ok',):
+                    raise RelationalClientError('SQLite restored copy failed quick_check')
+                objects_copy, rows_copy = _contents(restored)
+            finally:
+                restored.close()
+    finally:
+        source.close()
+    objects_now, rows_now = _contents(connection)
+    return {'operation': 'sqlite-test-restore', 'backup_path': target, 'driver_returned': True,
+            **compare(objects_now, objects_copy, rows_now, rows_copy)}
 
 
 def database_operation(connection, route, operation, options):
@@ -22,7 +76,7 @@ def database_operation(connection, route, operation, options):
 
 
 def _database_operation(connection, route, operation, options):
-    if operation not in {'backup', 'restore'}:
+    if operation not in {'backup', 'restore', 'test_restore'}:
         raise RelationalClientError('SQLite database operation is unknown')
     if connection.in_transaction:
         raise RelationalClientError(
@@ -66,6 +120,8 @@ def _database_operation(connection, route, operation, options):
                 raise error from None
             raise
 
+    if operation == 'test_restore':
+        return _test_restore(connection, target, transfer)
     if operation == 'restore':
         if (route.get('read_only') or route.get('uri_mode') == 'ro' or
                 route.get('uri_immutable')):
@@ -73,16 +129,8 @@ def _database_operation(connection, route, operation, options):
                 'SQLite read-only routes cannot restore')
         if not os.path.isfile(target):
             raise RelationalClientError('SQLite restore source does not exist')
-        with open(target, 'rb') as stream:
-            if stream.read(16) != b'SQLite format 3\x00':
-                raise RelationalClientError(
-                    'SQLite restore source has no SQLite header')
-        uri = Path(target).as_uri() + '?mode=ro'
-        source = sqlite3.connect(uri, uri=True)
+        source = _open_backup(target)
         try:
-            if source.execute('PRAGMA quick_check(1)').fetchone() != ('ok',):
-                raise RelationalClientError(
-                    'SQLite restore source failed quick_check')
             transfer(source, connection)
         finally:
             source.close()

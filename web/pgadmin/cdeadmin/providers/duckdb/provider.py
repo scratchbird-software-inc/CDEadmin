@@ -122,7 +122,7 @@ ADMINISTRATION = DuckDBAdministration(RelationalAdminDialect(
         'database': frozenset({
             'inspect', 'create', 'drop', 'checkpoint',
             'force_checkpoint', 'vacuum', 'analyze',
-            'export_database', 'import_database', 'update_extensions',
+            'export_database', 'import_database', 'test_restore', 'update_extensions',
         }),
         'attached-database': frozenset({'inspect'}),
         'schema': frozenset({

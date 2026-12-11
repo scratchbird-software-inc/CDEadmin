@@ -76,7 +76,7 @@ def test_export_and_import_operations(live):
 
 def test_every_declared_database_operation_is_exercised():
     declared = {key.split('@')[0] for key, op in OPERATIONS.items() if op['resource_kind'] == 'database'}
-    exercised = {'checkpoint', 'force_checkpoint', 'vacuum', 'analyze', 'export_database', 'import_database'}
+    exercised = {'checkpoint', 'force_checkpoint', 'vacuum', 'analyze', 'export_database', 'import_database', 'test_restore'}
     # update_extensions needs network access to the extension repository; it is not round-tripped here.
     # These original-session dialogs are exercised by the typed task adapter,
     # its native regression suite and authenticated HTTP, rather than file apply.
@@ -94,3 +94,29 @@ def test_every_declared_database_operation_is_exercised():
         'editor_receipt_list', 'editor_receipt_get', 'editor_receipt_release',
     })
     assert declared - {'update_extensions'} == exercised
+
+
+def test_a_test_restore_compares_the_export_with_the_database(live, tmp_path):
+    path, route, client, connection, database = live
+    connection.close()
+    export = Path(route['filesystem_root']) / 'export'
+    run(client, route, database, 'export_database', {'directory': str(export)})
+    _planned, result = run(client, route, database, 'test_restore', {'directory': str(export)})
+    assert result['driver_observation']['matched'] is True and result['driver_observation']['tables_compared'] == 1
+    with duckdb.connect(str(path)) as changed:
+        changed.execute("INSERT INTO owner VALUES (2, 'b')")
+    _planned, result = run(client, route, database, 'test_restore', {'directory': str(export)})
+    assert result['driver_observation']['differences'] == ['table main.owner: 2 rows now, 1 restored']
+
+
+def test_a_test_restore_cannot_reach_beyond_the_export(live, tmp_path):
+    path, route, client, connection, database = live
+    connection.close()
+    export = Path(route['filesystem_root']) / 'export'
+    run(client, route, database, 'export_database', {'directory': str(export)})
+    outside = tmp_path.parent / (tmp_path.name + '-outside.csv')
+    (export / 'schema.sql').write_text(
+        (export / 'schema.sql').read_text() + f"\nCOPY (SELECT 1) TO '{outside}';\n")
+    with pytest.raises(Exception, match='test restore failed'):
+        run(client, route, database, 'test_restore', {'directory': str(export)})
+    assert not outside.exists()

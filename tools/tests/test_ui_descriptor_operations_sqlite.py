@@ -82,10 +82,29 @@ def test_backup_and_restore_operations(live):
     assert connection.execute('SELECT count(*) FROM owner').fetchone()[0] == 1
 
 
+def test_a_test_restore_passes_only_when_the_copy_matches(live):
+    path, route, client, connection, database = live
+    backup = Path(route['filesystem_root']) / 'copy.sqlite'
+    run(client, connection, route, database, 'backup', {'backup_path': str(backup), 'overwrite': True})
+    before = backup.read_bytes()
+    _planned, result = run(client, connection, route, database, 'test_restore', {'backup_path': str(backup)})
+    assert result['driver_observation']['matched'] is True and result['driver_observation']['tables_compared'] == 1
+    connection.execute("INSERT INTO owner VALUES (2, 'b')")
+    connection.execute('CREATE TABLE later(x)')
+    connection.commit()
+    _planned, result = run(client, connection, route, database, 'test_restore', {'backup_path': str(backup)})
+    observed = result['driver_observation']
+    assert observed['matched'] is False
+    assert observed['differences'] == ['table later: not in the restored copy', 'table owner: 2 rows now, 1 restored']
+    # Neither file is changed by testing.
+    assert backup.read_bytes() == before
+    assert connection.execute('SELECT count(*) FROM owner').fetchone()[0] == 2
+
+
 def test_every_declared_database_operation_is_exercised():
     declared = {key.split('@')[0] for key, op in OPERATIONS.items() if op['resource_kind'] == 'database'}
     exercised = {'integrity_check', 'quick_check', 'foreign_key_check', 'vacuum', 'incremental_vacuum', 'optimize',
-                 'analyze', 'reindex', 'reindex_original_session','analyze_original_session','shrink_memory_original_session','set_connection_pragma_case_sensitive_like', 'wal_checkpoint', 'backup', 'restore', 'set_connection_synchronous',
+                 'analyze', 'reindex', 'reindex_original_session','analyze_original_session','shrink_memory_original_session','set_connection_pragma_case_sensitive_like', 'wal_checkpoint', 'backup', 'restore', 'test_restore', 'set_connection_synchronous',
                  *('set_connection_limit_'+name for name in ('length','sql_length','column','expr_depth','compound_select','function_arg','attached','like_pattern_length','variable_number','trigger_depth','vdbe_op','worker_threads')),
                  *('set_connection_pragma_'+name for name in ('foreign_keys','query_only','recursive_triggers','read_uncommitted','reverse_unordered_selects','automatic_index','ignore_check_constraints','trusted_schema','legacy_alter_table','cell_size_check','full_column_names','short_column_names','count_changes','empty_result_callbacks','fullfsync','checkpoint_fullfsync','defer_foreign_keys','busy_timeout','wal_autocheckpoint','analysis_limit'))}
     from pgadmin.cdeadmin.providers.sqlite.connection_config import CONFIGS

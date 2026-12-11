@@ -125,6 +125,30 @@
       "form_reference": "SR-F-030764"
     },
     {
+      "operation_id": "test_restore",
+      "resource_kind": "database",
+      "records": "restore_test",
+      "title": "Test restore",
+      "menu": {
+        "category": "backup_restore"
+      },
+      "tier": 3,
+      "status": "complete",
+      "confirmation": "none",
+      "fields": [
+        {
+          "field_id": "directory",
+          "label": "Absolute DuckDB export directory",
+          "control": "text",
+          "required": true,
+          "help": "The directory must contain schema.sql and load.sql from EXPORT DATABASE."
+        }
+      ],
+      "notes": "Imports the export into a throwaway database (which can read only the export) and compares tables, views, indexes, sequences and per-table row counts with the database as it is now; passed only when all match.",
+      "execution_host": true,
+      "produces_log": true
+    },
+    {
       "operation_id": "update_extensions",
       "resource_kind": "database",
       "title": "Update all installed extensions",

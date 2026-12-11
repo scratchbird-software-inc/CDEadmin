@@ -103,13 +103,13 @@ _FIREBIRD_SERVICE_OPERATIONS = frozenset({
     'fixup_database', 'set_replica_mode', 'upgrade_database',
 })
 _SQLITE_DATABASE_OPERATIONS = frozenset({
-    'backup', 'restore', 'integrity_check', 'quick_check',
+    'backup', 'restore', 'test_restore', 'integrity_check', 'quick_check',
     'foreign_key_check', 'vacuum', 'incremental_vacuum', 'optimize',
     'analyze', 'reindex', 'wal_checkpoint',
 })
 _DUCKDB_DATABASE_OPERATIONS = frozenset({
     'checkpoint', 'force_checkpoint', 'vacuum', 'analyze',
-    'export_database', 'import_database',
+    'export_database', 'import_database', 'test_restore',
 })
 # Owner direction 2026-10-29: passwordless accounts may be created on the
 # engines that allow them. MySQL and MariaDB have their own account forms
@@ -283,7 +283,7 @@ class RelationalAdministration:
             return False
         if self.dialect.engine_id == 'sqlite' and (
                 resource_kind == 'database' and operation_id in {
-                    'backup', 'restore',
+                    'backup', 'restore', 'test_restore',
                 }):
             # These tasks call sqlite3_backup through the provider DB-API
             # adapter and do not generate SQL text.
@@ -2853,6 +2853,7 @@ class RelationalAdministration:
             'vacuum': set(), 'analyze': set(),
             'export_database': {'directory', 'format'},
             'import_database': {'directory'},
+            'test_restore': {'directory'},
         }[operation]
         errors = []
         if set(draft).difference(fields):
@@ -2861,11 +2862,11 @@ class RelationalAdministration:
                 'code': 'unknown_duckdb_database_operation_option',
                 'message': 'A DuckDB database operation option is unknown.',
             })
-        if operation in {'export_database', 'import_database'}:
+        if operation in {'export_database', 'import_database', 'test_restore'}:
             directory = draft.get('directory')
             try:
                 cls._duckdb_operation_directory(
-                    route, directory, importing=operation == 'import_database'
+                    route, directory, importing=operation != 'export_database'
                 )
             except RelationalClientError as exc:
                 errors.append({
@@ -2940,6 +2941,7 @@ class RelationalAdministration:
         fields = {
             'backup': {'backup_path', 'overwrite'},
             'restore': {'backup_path', 'confirmation'},
+            'test_restore': {'backup_path'},
             'integrity_check': {'max_errors'},
             'quick_check': {'max_errors'},
             'foreign_key_check': {'table'},
@@ -2958,7 +2960,7 @@ class RelationalAdministration:
                 'code': 'unknown_sqlite_database_operation_option',
                 'message': 'A SQLite database operation option is unknown.',
             })
-        if operation in {'backup', 'restore'}:
+        if operation in {'backup', 'restore', 'test_restore'}:
             path = draft.get('backup_path')
             if not isinstance(path, str) or not path.strip() or not (
                     os.path.isabs(path.strip())):
@@ -3313,7 +3315,8 @@ class RelationalAdministration:
                 'transaction_finality_interpreted_by_common_code': False,
             }
         if driver_operation in {
-                'embedded-sqlite-backup', 'embedded-sqlite-restore'}:
+                'embedded-sqlite-backup', 'embedded-sqlite-restore',
+                'embedded-sqlite-test_restore'}:
             owns_connection = connection is None
             operation_connection = connection or client._connect({
                 'route': route
@@ -4810,7 +4813,7 @@ class RelationalAdministration:
     def _compile_sqlite_database_operation(self, request):
         operation = request['operation_id']
         draft = request.get('draft', {})
-        if operation in {'backup', 'restore'}:
+        if operation in {'backup', 'restore', 'test_restore'}:
             return {
                 'driver_operation': f'embedded-sqlite-{operation}',
                 'operation_id': operation,

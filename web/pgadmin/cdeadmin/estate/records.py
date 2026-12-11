@@ -71,4 +71,8 @@ def outcome_of(result: dict | None = None, error=None) -> tuple[str, str]:
         return 'unknown', 'The response was lost; the outcome is not known.'
     if (result or {}).get('long_running'):
         return 'unknown', 'Started. The end of this job is not recorded here.'
+    # A test restore completes whether or not the copy matched: the comparison is the result.
+    observed = ((result or {}).get('provider_result') or {}).get('driver_observation') or {}
+    if observed.get('matched') is False:
+        return 'failed', '%d differences: %s' % (observed.get('difference_count', 0), '; '.join(observed.get('differences', [])[:3]))
     return 'passed', ''

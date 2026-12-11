@@ -33,6 +33,9 @@ def test_an_outcome_is_never_better_than_what_is_known():
     assert outcome_of(error=SimpleNamespace(operation={'unknown_outcome': False}))[0] == 'failed'
     assert outcome_of(error=SimpleNamespace(operation={'unknown_outcome': True}))[0] == 'unknown'
     assert outcome_of(error=RuntimeError('x'))[0] == 'unknown'
+    compared = {'matched': False, 'difference_count': 1, 'differences': ['table a: 2 rows now, 1 restored']}
+    assert outcome_of({'provider_result': {'driver_observation': compared}}) == (
+        'failed', '1 differences: table a: 2 rows now, 1 restored')
 
 
 def test_records_are_kept_per_user_and_the_estate_shows_the_newest(tmp_path):

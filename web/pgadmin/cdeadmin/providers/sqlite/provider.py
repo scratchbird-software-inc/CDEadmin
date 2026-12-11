@@ -280,7 +280,7 @@ class SQLiteAdministration(RelationalAdministration):
     def _validate_sqlite_database_operation(operation, draft, route):
         validate = RelationalAdministration._validate_sqlite_database_operation
         native_draft = dict(draft)
-        if operation not in {'backup', 'restore'}:
+        if operation not in {'backup', 'restore', 'test_restore'}:
             return validate(operation, native_draft, route)
         timeout = native_draft.pop('backup_timeout', 30)
         errors = validate(operation, native_draft, route)
@@ -312,7 +312,7 @@ ADMINISTRATION = SQLiteAdministration(RelationalAdminDialect(
     concept_resource_kinds={'schemas': ('database', 'attached-database')},
     supported={
         'database': frozenset({
-            'inspect', 'create', 'alter', 'drop', 'backup', 'restore',
+            'inspect', 'create', 'alter', 'drop', 'backup', 'restore', 'test_restore',
             'integrity_check', 'quick_check', 'foreign_key_check', 'vacuum',
             'incremental_vacuum', 'optimize', 'analyze', 'reindex',
             'wal_checkpoint',
