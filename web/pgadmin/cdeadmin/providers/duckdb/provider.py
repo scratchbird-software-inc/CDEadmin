@@ -67,6 +67,7 @@ PROFILE = PilotProfile(
         ('DuckDB physical query plan', 'EXPLAIN {source}'),
         ('DuckDB profiled query plan', 'EXPLAIN ANALYZE {source}'),
     ),
+    support_policy=True,
 )
 
 

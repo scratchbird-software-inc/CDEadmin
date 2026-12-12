@@ -27,7 +27,7 @@ def test_duckdb_descriptor_bundle_complete_for_all_16_kinds():
         assert entry.get('form'), f"Kind {entry['resource_kind']} missing form declaration"
     assert len(bundle['forms']) == 15
     assert all(op.get('status') == 'complete' for op in bundle['operations'])
-    assert len(bundle['operations']) == 34
+    assert len(bundle['operations']) == 35  # 34 plus Test restore (DM-D20)
 
 
 def test_duckdb_sequence_owned_by_reopen_non_durability(tmp_path):

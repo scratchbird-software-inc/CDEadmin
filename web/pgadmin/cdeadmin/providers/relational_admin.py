@@ -288,6 +288,10 @@ class RelationalAdministration:
             # These tasks call sqlite3_backup through the provider DB-API
             # adapter and do not generate SQL text.
             return False
+        if self.dialect.engine_id == 'duckdb' and (
+                resource_kind == 'database' and operation_id == 'test_restore'):
+            # Compiles no statements of its own: it runs the export in a throwaway database (DM-D20).
+            return False
         if self.dialect.engine_id == 'firebird' and (
                 resource_kind == 'database' and operation_id in
                 _FIREBIRD_SERVICE_OPERATIONS | {'test_restore'}):

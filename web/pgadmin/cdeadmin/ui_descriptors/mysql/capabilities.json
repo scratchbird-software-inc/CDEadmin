@@ -6,8 +6,7 @@
   ],
   "beta_tier": "full",
   "version_range": {
-    "minimum": "9.7.0",
-    "maximum_exclusive": "9.7.1",
+    "minimum": "8.4.0",
     "tested": [
       "9.7.0"
     ]

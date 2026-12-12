@@ -18,6 +18,7 @@ def test_capabilities_match_current_admin_catalog_including_read_only_and_post_b
     actual=MYSQL_ADMINISTRATION.catalog(catalog_for_engine('mysql'))
     expected={row['resource_kind']:{op['operation_id'] for op in row['operations']} for row in actual['objects']}
     for kind in MYSQL_PROFILE.resource_kinds:expected.setdefault(kind,set())
+    expected['server-status']={'inspect'}  # DM-ADM-03: a read-only status block; the catalog fixture predates it
     declared={row['resource_kind']:{op['operation_id'] for op in row['operations']} for row in load('capabilities.json')['kinds']}
     assert declared==expected
     column=next(row for row in load('capabilities.json')['kinds'] if row['resource_kind']=='column')

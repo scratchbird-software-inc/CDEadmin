@@ -949,7 +949,7 @@ def run_all(runtime, output):
     ui_svc = UIDescriptorService()
     fb_bundle = ui_svc.engine('firebird')
     v_range = fb_bundle['capabilities']['version_range']
-    assert v_range == {'minimum': '5.0.4', 'maximum_exclusive': '5.0.5', 'tested': ['5.0.4']}, v_range
+    assert v_range == {'minimum': '3.0.0', 'tested': ['5.0.4']}, v_range
 
     version_probes = {}
     for ver in ('3.0.0', '3.0.13', '4.0.5', '5.0.3', '5.0.4', '5.0.5', '6.0.0'):
@@ -1417,7 +1417,7 @@ def run_all(runtime, output):
                 desc_payload = desc_resp.get_json()
                 desc_bundle = desc_payload.get('data', desc_payload)
                 assert desc_bundle['capabilities']['version_range'] == {
-                    'minimum': '5.0.4', 'maximum_exclusive': '5.0.5', 'tested': ['5.0.4']
+                    'minimum': '3.0.0', 'tested': ['5.0.4']
                 }
 
                 # Verify runtime
@@ -1495,7 +1495,7 @@ def run_all(runtime, output):
                     'complete': True,
                     'history_tests': 'not run',
                     'checks': [
-                        'Authenticated GET /cdeadmin/api/ui/descriptors/firebird returned exact 5.0.4..<5.0.5 version_range and 184/182 descriptor bundle',
+                        'Authenticated GET /cdeadmin/api/ui/descriptors/firebird returned the 3.0.0 minimum version_range and 184/182 descriptor bundle',
                         'Authenticated endpoint verification succeeded against 5.0.4 runtime',
                         'Authenticated visual_admin_validate rejected obsolete DB_LOG statistics flag',
                         'Authenticated visual_admin_validate -> visual_admin_plan -> visual_admin_apply created HTTP_TBL_Q01 natively',

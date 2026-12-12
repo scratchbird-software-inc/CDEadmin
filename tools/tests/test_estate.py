@@ -18,12 +18,16 @@ TODAY = date(2026, 12, 11)
 def test_support_is_known_only_from_a_stated_date():
     assert support_of('postgresql', '14.2', TODAY)['state'] == 'ended'
     assert support_of('mariadb', '12.3.1-MariaDB', TODAY) == {'series': '12.3', 'state': 'supported', 'end_date': '2029-06-12'}
-    assert support_of('mariadb', '12.2.2', TODAY)['state'] == 'unknown'
+    assert support_of('mariadb', '12.2.2', TODAY) == {'series': '12.2', 'state': 'ending', 'end_date': '2027-05-28'}  # owner exception
+    assert support_of('mariadb', '10.6.28', TODAY) == {'series': '10.6', 'state': 'ended', 'end_date': '2026-07-06'}
+    assert support_of('mariadb', '99.1.0', TODAY)['state'] == 'unknown'  # newer than the table: never "supported"
     assert support_of('duckdb', 'v1.5.2', TODAY)['state'] == 'ending'
     assert support_of('postgresql', '180003', TODAY)['series'] == '18'
     assert support_of('postgresql', '12.22', TODAY) == {'series': '12', 'state': 'ended', 'end_date': None}
     assert support_of('mysql', '8.0.43', TODAY) == {'series': '8.0', 'state': 'ended', 'end_date': '2026-04'}
-    assert support_of('firebird', '5.0.4', TODAY)['state'] == 'unknown'
+    assert support_of('firebird', '5.0.4', TODAY) == {'series': '5.0', 'state': 'supported', 'end_date': None}  # on the roadmap, no date
+    assert support_of('firebird', '2.5.9', TODAY)['state'] == 'ended'
+    assert support_of('sqlite', '3.53.0', TODAY)['state'] == 'unknown'  # the SQLite project states no support window
     assert support_of('sqlite', None, TODAY) == {'series': None, 'state': 'unknown', 'end_date': None}
 
 

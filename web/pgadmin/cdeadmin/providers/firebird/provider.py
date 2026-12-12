@@ -119,6 +119,7 @@ PROFILE = PilotProfile(
     parameter_hint=(
         'Use a JSON array in ? placeholder order, '
         'for example [42, "text", null].'),
+    support_policy=True,
 )
 
 
@@ -2193,7 +2194,10 @@ def _resources(connection, request):
             elif kind in {'table', 'view'}:
                 rels_by_path.setdefault(tuple(entry['display_path']), []).append(entry)
 
-        catalog_reader = CatalogReader(cursor, _materialize_catalog_value)
+        cursor.execute("SELECT RDB$GET_CONTEXT('SYSTEM', 'ENGINE_VERSION') FROM RDB$DATABASE")
+        engine_version = str(cursor.fetchone()[0] or '')
+        engine_major = int(engine_version.split('.')[0]) if engine_version.split('.')[0].isdigit() else None
+        catalog_reader = CatalogReader(cursor, _materialize_catalog_value, engine_major)
         catalog_rows = catalog_reader.rows
 
         mapping_catalog = {}

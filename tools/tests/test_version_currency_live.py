@@ -53,8 +53,9 @@ def test_the_stored_version_is_the_servers_own_and_its_series_is_looked_up(engin
     assert re.match(r'\d+\.\d+\.\d+', version) and profile.accepts_runtime_version(version)
     shown = support_of(engine, version, TODAY)
     assert shown['series'] == '.'.join(version.split('.')[:2])
-    # No published end date is entered for these series, so the list says unknown and never "supported".
-    assert shown['state'] == 'unknown' and shown['end_date'] is None
+    # MariaDB 12.2 is admitted by the owner's exception to 28 May 2027; MySQL 9.7 is an LTS series with no calendar date on the project pages.
+    expected = {'mariadb': ('ending', '2027-05-28'), 'mysql': ('supported', None)}[engine]
+    assert (shown['state'], shown['end_date']) == expected
 
 
 def test_postgresql_18_3_is_supported_and_older_majors_are_dated_by_the_project_policy():
@@ -83,14 +84,20 @@ def test_sqlite_and_duckdb_report_versions_their_profiles_accept():
     assert support_of('duckdb', duckdb.__version__, TODAY) == {'series': '1.5', 'state': 'ending', 'end_date': '2027-03-01'}  # 80 days left, inside the 180-day window
 
 
-def test_a_version_a_profile_refuses_is_never_shown_as_verified():
-    """MySQL, Firebird and DuckDB admit one exact version, so any other server stays 'Not verified' in the list."""
+def test_admission_follows_what_each_project_still_supports():
+    """11 December 2026: a version the originating project supports is admitted, one it has stopped supporting is not."""
     from pgadmin.cdeadmin.providers.duckdb.provider import PROFILE as DUCKDB
     from pgadmin.cdeadmin.providers.firebird.provider import PROFILE as FIREBIRD
-    from pgadmin.cdeadmin.providers.mysql_family.provider import MYSQL_PROFILE
-    assert [MYSQL_PROFILE.accepts_runtime_version(v) for v in ('8.0.43', '8.4.5', '9.7.0', '9.7.1')] == [False, False, True, False]
-    assert [FIREBIRD.accepts_runtime_version(v) for v in ('4.0.5', '5.0.4', '5.0.5')] == [False, True, False]
-    assert [DUCKDB.accepts_runtime_version(v) for v in ('1.4.1', '1.5.2', '1.6.0')] == [False, True, False]
+    from pgadmin.cdeadmin.providers.mysql_family.provider import MARIADB_PROFILE, MYSQL_PROFILE
+    for profile, admitted, refused in (
+            (FIREBIRD, ('3.0.14', '4.0.7', '5.0.4', '5.0.5'), ('2.5.9', '6.0.0', '7.0.0')),
+            (MYSQL_PROFILE, ('8.4.13', '9.7.0', '9.7.4'), ('8.0.46', '9.0.1', '9.6.0')),
+            (MARIADB_PROFILE, ('10.11.14', '11.4.4', '11.8.9', '12.2.2', '12.3.3', '13.1.0'), ('10.6.28', '10.5.29', '11.2.6', '14.0.0')),
+            (DUCKDB, ('1.5.2', '2.0.1'), ('1.3.2', '1.4.5', '3.0.0'))):
+        assert [profile.accepts_runtime_version(v) for v in admitted] == [True] * len(admitted), profile.engine_id
+        assert [profile.accepts_runtime_version(v) for v in refused] == [False] * len(refused), profile.engine_id
+    assert FIREBIRD.version_support('3.0.14')['status'] == 'untested_in_range'
+    assert FIREBIRD.version_support('5.0.4')['status'] == 'reference'
 
 
 def test_the_estate_makes_no_network_request_of_its_own():

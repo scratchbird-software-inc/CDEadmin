@@ -88,6 +88,7 @@ MYSQL_PROFILE = PilotProfile(
         ('MySQL execution plan (executes query)', 'EXPLAIN ANALYZE FORMAT=TREE {source}'),
         ('MySQL JSON execution plan (executes query)', 'EXPLAIN ANALYZE FORMAT=JSON {source}'),
     ),
+    support_policy=True,
 )
 MARIADB_PROFILE = PilotProfile(
     'org.cdeadmin.mariadb', 'mariadb-native', 'mariadb', 'MariaDB', '12.2.2',
@@ -153,7 +154,7 @@ MARIADB_PROFILE = PilotProfile(
         ('MariaDB JSON execution analysis',
          'ANALYZE FORMAT=JSON {source}'),
     ),
-    minimum_version='10.6.0',
+    support_policy=True,
 )
 
 

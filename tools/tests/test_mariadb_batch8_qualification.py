@@ -88,11 +88,11 @@ def test_mariadb_proof_provenance_and_task_reconciliation_are_100_percent_resolv
     ]
     sql_tasks = set(MARIADB_ADMINISTRATION.dialect_task_ids())
     utility_ops = sorted(set(non_inspect_ops) - sql_tasks)
-    assert len(inspect_ops) == 40
+    assert len(inspect_ops) == 41  # 40 plus the read-only server status (DM-ADM-03)
     assert len(non_inspect_ops) == 138
     assert len(sql_tasks) == 129
     assert len(utility_ops) == 9
-    assert len(engine_operations('mariadb')) == 90
+    assert len(engine_operations('mariadb')) == 94  # 90 plus the grant and revoke operations (DM-SEC-02)
 
 
 def test_catalog_reader_preserves_15s_deadline_and_recovers_semaphore_slots():

@@ -101,6 +101,8 @@ class PilotProfile:
     minimum_version: str | None = None
     maximum_version_exclusive: str | None = None
     tested_versions: tuple[str, ...] = ()
+    #: Admit the versions the engine's own project still supports (``providers/version_policy.py``) instead of one exact version or a range.
+    support_policy: bool = False
     semantic_sql_dialect: Mapping[str, Any] | None = None
     semantic_materialization_kind: str | None = None
     semantic_materialization_defaults: Mapping[str, Any] | None = None
@@ -265,7 +267,9 @@ class PilotProfile:
             raise PilotProviderError(
                 'minimum_version must precede maximum_version_exclusive'
             )
-        if tested and self.minimum_version is None:
+        if self.support_policy and (self.minimum_version is not None or self.maximum_version_exclusive is not None):
+            raise PilotProviderError('a support policy replaces the version range')
+        if tested and self.minimum_version is None and not self.support_policy:
             raise PilotProviderError(
                 'tested_versions require a minimum_version range'
             )
@@ -294,7 +298,10 @@ class PilotProfile:
         )
 
     def accepts_runtime_version(self, observed):
-        """Apply the semantic provider's exact or numeric range policy."""
+        """Apply the semantic provider's exact, numeric range or project-support policy."""
+        if self.support_policy:
+            from pgadmin.cdeadmin.providers import version_policy
+            return version_policy.admitted(self.engine_id, observed)
         if self.minimum_version is None:
             return observed == self.exact_version
         try:
@@ -313,6 +320,9 @@ class PilotProfile:
 
     @property
     def version_requirement(self):
+        if self.support_policy:
+            from pgadmin.cdeadmin.providers import version_policy
+            return f'a series the {self.engine_name} project supports ({", ".join(version_policy.admitted_series(self.engine_id))})'
         if self.minimum_version is None:
             return self.exact_version
         maximum = (
@@ -335,6 +345,8 @@ class PilotProfile:
             status = 'reference'
         elif observed in self.tested_versions:
             status = 'tested'
+        elif self.support_policy:
+            status = 'untested_in_range'
         elif self.minimum_version is not None and all(
             self._version_less_than(value, observed) for value in known
         ):

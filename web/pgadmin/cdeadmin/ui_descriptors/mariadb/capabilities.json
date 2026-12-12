@@ -6,7 +6,7 @@
   ],
   "beta_tier": "full",
   "version_range": {
-    "minimum": "10.6.0",
+    "minimum": "10.11.0",
     "tested": [
       "12.2.2"
     ]
