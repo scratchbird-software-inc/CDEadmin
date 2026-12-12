@@ -8,7 +8,7 @@
 #
 ##########################################################################
 
-"""Generate DuckDB 1.5.2 native observations and metrics contracts."""
+"""Generate the DuckDB native observations and metrics contracts for one reference version."""
 
 from __future__ import annotations
 
@@ -82,10 +82,10 @@ def _evidence(authority, artifact, digest, format_name, license_id):
     }
 
 
-def collect_inventory():
-    if duckdb.__version__ != REFERENCE_VERSION:
+def collect_inventory(version=REFERENCE_VERSION):
+    if duckdb.__version__ != version:
         raise RuntimeError(
-            f'DuckDB runtime must be {REFERENCE_VERSION}, got '
+            f'DuckDB runtime must be {version}, got '
             f'{duckdb.__version__}'
         )
     connection = duckdb.connect(':memory:')
@@ -108,10 +108,10 @@ def collect_inventory():
         connection.close()
     return {
         'schema': 'cdeadmin.engine-metrics-inventory.v1',
-        'inventory_id': 'duckdb.metrics-inventory.1.5.2.v1',
+        'inventory_id': f'duckdb.metrics-inventory.{version}.v1',
         'engine_id': 'duckdb',
-        'reference_version': REFERENCE_VERSION,
-        'collection_authority': 'DuckDB 1.5.2 runtime catalogs',
+        'reference_version': version,
+        'collection_authority': f'DuckDB {version} runtime catalogs',
         'endpoint_selection': (
             'All no-argument DuckDB runtime, connection, memory, cache, '
             'logging, prepared-statement, temporary-storage, session, '
@@ -130,10 +130,14 @@ def collect_inventory():
     }
 
 
-def build_contract(inventory, inventory_path, live_path, source_archive):
+def build_contract(inventory, inventory_path, live_path, source_archive,
+                   version=REFERENCE_VERSION):
     live = json.loads(live_path.read_text(encoding='utf-8'))
+    # The runtime that ran the evidence must be the reference version; the
+    # provider profile's exact_version may name another until the reference
+    # is flipped, so it is recorded in the live evidence, not required.
     if (
-            live.get('exact_profile') != REFERENCE_VERSION or
+            live.get('observed_runtime_version') != version or
             live.get('graphical_object_activation_ready') is not True or
             live.get('credential_values_exported') is not False):
         raise RuntimeError('DuckDB exact live evidence is not admissible')
@@ -141,21 +145,21 @@ def build_contract(inventory, inventory_path, live_path, source_archive):
     live_digest = _sha256(live_path)
     source_digest = _sha256(source_archive)
     classification_evidence = [{
-        'evidence_id': 'duckdb-1.5.2-source-observation-catalog',
+        'evidence_id': f'duckdb-{version}-source-observation-catalog',
         **_evidence(
             'DuckDB Foundation', source_archive.name, source_digest,
-            'DuckDB 1.5.2 source archive', 'MIT',
+            f'DuckDB {version} source archive', 'MIT',
         ),
     }, {
-        'evidence_id': 'duckdb-1.5.2-runtime-observation-inventory',
+        'evidence_id': f'duckdb-{version}-runtime-observation-inventory',
         **_evidence(
-            'DuckDB 1.5.2 runtime', inventory_path.name, inventory_digest,
+            f'DuckDB {version} runtime', inventory_path.name, inventory_digest,
             'cdeadmin.engine-metrics-inventory.v1', 'PostgreSQL',
         ),
     }, {
-        'evidence_id': 'duckdb-1.5.2-live-observation-gate',
+        'evidence_id': f'duckdb-{version}-live-observation-gate',
         **_evidence(
-            'DuckDB 1.5.2 runtime', live_path.name, live_digest,
+            f'DuckDB {version} runtime', live_path.name, live_digest,
             'cdeadmin.relational-provider-live-verification.v1',
             'PostgreSQL',
         ),
@@ -185,7 +189,7 @@ def build_contract(inventory, inventory_path, live_path, source_archive):
                     f'{endpoint_id}.'
                 ),
                 'privilege': 'embedded_runtime',
-                'version_condition': REFERENCE_VERSION,
+                'version_condition': version,
                 'collection_cost': 'bounded_native_catalog_scan',
                 'poll_interval_seconds': 15 if metric else 60,
                 'cardinality': (
@@ -196,9 +200,9 @@ def build_contract(inventory, inventory_path, live_path, source_archive):
                     if endpoint_id in {'logs', 'variables'} else 'none'
                 ),
                 'evidence_ids': [
-                    'duckdb-1.5.2-source-observation-catalog',
-                    'duckdb-1.5.2-runtime-observation-inventory',
-                    'duckdb-1.5.2-live-observation-gate',
+                    f'duckdb-{version}-source-observation-catalog',
+                    f'duckdb-{version}-runtime-observation-inventory',
+                    f'duckdb-{version}-live-observation-gate',
                 ],
             })
             if metric:
@@ -211,22 +215,22 @@ def build_contract(inventory, inventory_path, live_path, source_archive):
                     'reset_behavior': 'current_observation',
                     'aggregation': 'sum_across_native_rows',
                     'evidence_ids': [
-                        'duckdb-1.5.2-runtime-observation-inventory',
-                        'duckdb-1.5.2-live-observation-gate',
+                        f'duckdb-{version}-runtime-observation-inventory',
+                        f'duckdb-{version}-live-observation-gate',
                     ],
                 })
     observation_ids = [item['observation_id'] for item in observations]
     metric_ids = [item['metric_id'] for item in metrics]
     return {
         'schema': 'cdeadmin.engine-metrics.v2',
-        'contract_id': 'duckdb.metrics.1.5.2.v1',
+        'contract_id': f'duckdb.metrics.{version}.v1',
         'provider_id': 'org.cdeadmin.duckdb',
         'profile_id': 'duckdb-native',
         'engine_id': 'duckdb',
         'interface_id': 'duckdb-native',
-        'reference_version': REFERENCE_VERSION,
+        'reference_version': version,
         'catalog_evidence': _evidence(
-            'DuckDB 1.5.2 runtime', inventory_path.name, inventory_digest,
+            f'DuckDB {version} runtime', inventory_path.name, inventory_digest,
             'cdeadmin.engine-metrics-inventory.v1', 'PostgreSQL',
         ),
         'classification_evidence': classification_evidence,
@@ -236,7 +240,7 @@ def build_contract(inventory, inventory_path, live_path, source_archive):
         'authoritative_observation_ids': observation_ids,
         'authoritative_metric_count': len(metric_ids),
         'authoritative_metric_ids': metric_ids,
-        'live_evidence_ids': ['duckdb-1.5.2-live-observation-gate'],
+        'live_evidence_ids': [f'duckdb-{version}-live-observation-gate'],
     }
 
 
@@ -246,8 +250,9 @@ def main():
     parser.add_argument('--live-evidence', type=Path, required=True)
     parser.add_argument('--inventory-output', type=Path, required=True)
     parser.add_argument('--contract-output', type=Path, required=True)
+    parser.add_argument('--reference-version', default=REFERENCE_VERSION)
     options = parser.parse_args()
-    inventory = collect_inventory()
+    inventory = collect_inventory(options.reference_version)
     options.inventory_output.parent.mkdir(parents=True, exist_ok=True)
     options.inventory_output.write_text(
         json.dumps(inventory, indent=2, sort_keys=True) + '\n',
@@ -256,6 +261,7 @@ def main():
     contract = build_contract(
         inventory, options.inventory_output.resolve(),
         options.live_evidence.resolve(), options.source_archive.resolve(),
+        options.reference_version,
     )
     options.contract_output.parent.mkdir(parents=True, exist_ok=True)
     options.contract_output.write_text(

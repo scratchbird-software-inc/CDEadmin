@@ -61,7 +61,9 @@ def test_duckdb_manifest_and_dialect_proof_hashes_match_resolved_files():
             target = DONOR_DIR / 'source-archive/duckdb-1.5.2.tar.gz'
         elif art == 'duckdb_dialect_inventory_1_5_2.json':
             target = ROOT / 'web/pgadmin/cdeadmin/providers/duckdb/duckdb_dialect_inventory_1_5_2.json'
-        elif art == ext_so.name:
+        elif art.startswith('_duckdb.') and art.endswith('.so'):
+            if duckdb.__version__ != '1.5.2':
+                continue  # the 1.5.2 contract records the 1.5.2 library; another version is checked against its own contract
             target = ext_so
         elif art.startswith('duckdb-qualification/'):
             target = QUAL_DIR.parent / art

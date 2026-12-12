@@ -4,7 +4,7 @@
     "provider_id": "org.cdeadmin.duckdb",
     "provider_version": "0.1.0",
     "profile_id": "duckdb-native",
-    "profile_version": "1.5.2",
+    "profile_version": "2.0.1",
     "evidence_reference": "cde-prep-150:actual-engine-pilots-20260831"
   },
   "package_type": "engine",
@@ -124,7 +124,7 @@
   },
   "extension_schema": null,
   "registration": {
-    "display_name": "DuckDB 1.5.2",
+    "display_name": "DuckDB 2.0.1",
     "workflow": "provider_endpoint",
     "browse_data": {
       "resource_kinds": [
@@ -142,7 +142,7 @@
       "server_verification": false,
       "create_and_activate": true
     },
-    "target_adapter_version": "1.5.2",
+    "target_adapter_version": "2.0.1",
     "connection_field_sets": [
       "duckdb-embedded-v1"
     ],
@@ -205,7 +205,7 @@
           ],
           "evidence": [
             "unit:test_cdeadmin_relational_providers",
-            "live:cde-rel-live:duckdb-1.5.2:20260901"
+            "live:cde-rel-live:duckdb-2.0.1:20261212"
           ]
         },
         "timeouts": {
@@ -247,7 +247,7 @@
           ],
           "evidence": [
             "unit:test_cdeadmin_relational_providers",
-            "live:cde-rel-live:duckdb-1.5.2:20260901"
+            "live:cde-rel-live:duckdb-2.0.1:20261212"
           ]
         }
       }
@@ -256,15 +256,15 @@
   "provenance": {
     "purpose": "CDE-REL-020 DuckDB exact-profile provider",
     "protocol": "embedded_duckdb",
-    "client_state": "duckdb_1.5.2_installed",
+    "client_state": "duckdb_2.0.1_installed",
     "runtime_state": "exact_provider_live_verified",
     "activation_gate": "passed_exact_dialect_and_primary_relational_object_evidence_pending_screenshot_and_manual_ui_review",
-    "live_evidence_reference": "cde-rel-live:duckdb-1.5.2:20260910",
+    "live_evidence_reference": "cde-rel-live:duckdb-2.0.1:20261212",
     "audit_qualification_summary": "duckdb-qualification/summary.json",
     "object_experience_gate": "passed",
-    "provider_live_evidence_sha256": "6fdb054badd542f25f1dd2178e2df8872e609417b6192b9febc61d1b79b3c0dc",
-    "object_evidence_sha256": "893272c80d1b615f4840e86da14be6eab9ce190432924f017b681eb475afc253",
+    "provider_live_evidence_sha256": "345548c4499bd0ca2048239c892c02c4b0a2265deac9c7b674c0f272998d078b",
+    "object_evidence_sha256": "afd59a3b10defb5a396cd2557d1939070fb305fa1f51ea45037e28f20db6dbd0",
     "strict_object_evidence_sha256": "fcd54d89c58943bb72fa9743bc775b7dc5fda7807b0601a9bc4995b324e258c8",
-    "metrics_live_evidence_sha256": "c202db562159ec8ebbb8309be29483780efbf34d0f55a809973b25c34b825ccb"
+    "metrics_live_evidence_sha256": "15990fb99311c13c6b8c72a235a6d996410109c7cd14992e2526790cc254582e"
   }
 }

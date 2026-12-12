@@ -50,6 +50,8 @@ VERSION_NUMBER_RANGES = {
     66: 'v1.3.0 - v1.3.2',
     67: 'v1.4.0 - v1.4.4',
     68: 'v1.5.0 - v1.5.2',
+    # DuckDB 2.0 writes this number for its default / 'latest' storage version, which DuckDB 1.5.x cannot open.
+    999: 'v2.0.0+ (latest)',
 }
 
 SERIALIZATION_VERSION_LABELS = {
@@ -60,6 +62,7 @@ SERIALIZATION_VERSION_LABELS = {
     5: 'v1.3.0+',
     6: 'v1.4.0+',
     7: 'v1.5.0+',
+    69: 'v2.0.0+',
 }
 
 CIPHER_CODES = {
@@ -68,9 +71,38 @@ CIPHER_CODES = {
     2: 'CTR',
 }
 
+# Header version_number values every tracked runtime can open, and the extra one only DuckDB 2.x opens.
+LEGACY_OPENABLE_VERSION_NUMBERS = range(VERSION_NUMBER_LOWER, VERSION_NUMBER_UPPER + 1)
+VERSION_NUMBER_LATEST_2X = 999
+
+#: Storage version Robin gives a database file it creates while running DuckDB 2.x, so the file stays openable by DuckDB 1.5.x
+#: (owner rule, 11 December 2026: until the shipped library moves). Configurable per request. DuckDB 1.x keeps its own default.
+CREATED_FILE_STORAGE_VERSION_2X = 'v1.5.0'
+
 ADMITTED_STORAGE_VERSIONS = (
     'v1.0.0', 'v1.1.0', 'v1.2.0', 'v1.3.0', 'v1.4.0', 'v1.5.0', 'v1.5.2', 'latest',
 )
+ADMITTED_STORAGE_VERSIONS_2X = ADMITTED_STORAGE_VERSIONS + ('v2.0.0', 'v2.0.1')
+
+
+def runtime_major() -> int:
+    from .versions import major
+    return major(duckdb.__version__) or 1
+
+
+def admitted_storage_versions() -> tuple:
+    return ADMITTED_STORAGE_VERSIONS_2X if runtime_major() >= 2 else ADMITTED_STORAGE_VERSIONS
+
+
+def default_created_storage_version() -> str | None:
+    """Explicit STORAGE_VERSION for a newly created file; ``None`` leaves the DuckDB 1.x default untouched."""
+    return CREATED_FILE_STORAGE_VERSION_2X if runtime_major() >= 2 else None
+
+
+def openable_version_numbers() -> tuple:
+    """Header version numbers the RUNNING DuckDB can open."""
+    extra = (VERSION_NUMBER_LATEST_2X,) if runtime_major() >= 2 else ()
+    return (*LEGACY_OPENABLE_VERSION_NUMBERS, *extra)
 
 
 def _quote(ident: str) -> str:
@@ -96,6 +128,7 @@ def inspect_storage_header(file_path: str | Path) -> dict:
             'size_bytes': size,
             'inode': [st.st_dev, st.st_ino],
             'valid_duckdb_magic': False,
+            'compatible_with_runtime': False,
             'compatible_with_runtime_1_5_2': False,
             'incompatibility_reason': 'File is smaller than DuckDB MainHeader magic offset (12 bytes)',
         }
@@ -110,6 +143,7 @@ def inspect_storage_header(file_path: str | Path) -> dict:
             'size_bytes': size,
             'inode': [st.st_dev, st.st_ino],
             'valid_duckdb_magic': False,
+            'compatible_with_runtime': False,
             'compatible_with_runtime_1_5_2': False,
             'incompatibility_reason': 'File does not contain DuckDB magic bytes (DUCK) at offset 8',
         }
@@ -128,13 +162,15 @@ def inspect_storage_header(file_path: str | Path) -> dict:
     cipher_code = enc_meta[2] if encrypted else 0
     cipher_name = CIPHER_CODES.get(cipher_code, f'UNKNOWN({cipher_code})') if encrypted else None
 
-    version_ok = VERSION_NUMBER_LOWER <= version_number <= VERSION_NUMBER_UPPER
+    version_ok = version_number in openable_version_numbers()
+    legacy_ok = version_number in LEGACY_OPENABLE_VERSION_NUMBERS
     incompat_reason = None
     if not version_ok:
         direction = 'older' if version_number < VERSION_NUMBER_LOWER else 'newer'
         incompat_reason = (
-            f'File storage version_number={version_number} ({direction}) is outside DuckDB 1.5.2 '
+            f'File storage version_number={version_number} ({direction}) is outside DuckDB {duckdb.__version__} '
             f'supported range [{VERSION_NUMBER_LOWER}..{VERSION_NUMBER_UPPER}]'
+            + (f' or {VERSION_NUMBER_LATEST_2X}' if runtime_major() >= 2 else '')
         )
 
     db_header_info = None
@@ -194,7 +230,10 @@ def inspect_storage_header(file_path: str | Path) -> dict:
         'database_header': db_header_info,
         'wal_present': wal_path.is_file(),
         'wal_size_bytes': wal_path.stat().st_size if wal_path.is_file() else 0,
-        'compatible_with_runtime_1_5_2': bool(version_ok and vector_ok),
+        # Openable by the DuckDB that is running now.
+        'compatible_with_runtime': bool(version_ok and vector_ok),
+        # Openable by DuckDB 1.5.x (the shipped-library floor), whichever DuckDB is running; false for a 2.x 'latest' file.
+        'compatible_with_runtime_1_5_2': bool(legacy_ok and vector_ok),
         'incompatibility_reason': incompat_reason,
     }
 
@@ -214,7 +253,7 @@ def _attach_db_on_memory(
     opts = ['READ_ONLY' if read_only else 'READ_WRITE']
     params = []
     if storage_version is not None:
-        if storage_version not in ADMITTED_STORAGE_VERSIONS:
+        if storage_version not in admitted_storage_versions():
             raise DuckDBStorageLifecycleError(f'Unsupported DuckDB storage_version: {storage_version!r}')
         opts.append("STORAGE_VERSION '" + storage_version + "'")
     if block_size is not None:
@@ -251,7 +290,7 @@ def probe_reopen_compatibility(
             'failure_kind': 'invalid_magic',
             'error': header_before['incompatibility_reason'],
         }
-    if not header_before['compatible_with_runtime_1_5_2']:
+    if not header_before['compatible_with_runtime']:
         return {
             'reopen_succeeded': False,
             'header_before': header_before,
@@ -348,12 +387,12 @@ def migrate_storage_profile(
     if Path(dst_path).exists():
         raise DuckDBStorageLifecycleError('target_path already exists; choose a fresh file path for storage conversion')
 
-    target_sv = request.get('target_storage_version', 'v1.5.2')
-    if target_sv not in ADMITTED_STORAGE_VERSIONS:
-        raise DuckDBStorageLifecycleError(f'target_storage_version must be one of {ADMITTED_STORAGE_VERSIONS}')
+    target_sv = request.get('target_storage_version') or default_created_storage_version() or 'v1.5.2'
+    if target_sv not in admitted_storage_versions():
+        raise DuckDBStorageLifecycleError(f'target_storage_version must be one of {admitted_storage_versions()}')
 
     src_header = inspect_storage_header(src_path)
-    if not src_header['compatible_with_runtime_1_5_2']:
+    if not src_header['compatible_with_runtime']:
         raise DuckDBStorageLifecycleError(src_header['incompatibility_reason'] or 'Incompatible source DuckDB file')
 
     con = duckdb.connect(':memory:')

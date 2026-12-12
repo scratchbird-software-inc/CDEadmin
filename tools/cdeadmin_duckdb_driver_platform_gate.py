@@ -65,7 +65,9 @@ def run(evidence):
         import duckdb
         import pyarrow
         receipt.update(duckdb=duckdb.__version__, pyarrow=pyarrow.__version__)
-        assert duckdb.__version__ == PROFILE.exact_version
+        from pgadmin.cdeadmin.providers.duckdb import versions
+        # Any tracked runtime qualifies (the profile's exact_version names only the current reference).
+        assert versions.tracked(duckdb.__version__), duckdb.__version__
         assert pyarrow.__version__ == '25.0.1'
         provider = create_provider(
             context, SimpleNamespace(require=lambda *_: None))

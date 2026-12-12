@@ -1,13 +1,25 @@
-"""DuckDB 1.5.2 parse-only SQL diagnostics and native script boundaries."""
+"""DuckDB parse-only SQL diagnostics and native script boundaries."""
 
 import hashlib
 import re
 
 from pgadmin.cdeadmin.data_studio.language_tools import LanguageToolError
+from . import versions
 
 
 MAX_SOURCE_BYTES = 2 * 1024 * 1024
 MAX_STATEMENTS = 1000
+
+
+def _type_name(statement):
+    """The native statement type's name, or ``???`` when the Python client has no enum member for it.
+
+    DuckDB 2.0.1's client raises ``ValueError: 29 is not a valid StatementType`` for ``UPDATE EXTENSIONS`` (1.5.2 reports ``???``).
+    """
+    try:
+        return statement.type.name
+    except ValueError:
+        return '???'
 
 
 def original_statements(source, parser):
@@ -20,6 +32,8 @@ def original_statements(source, parser):
     encoded=source.encode('utf8');spans=[];start=0;has_code=False
     for position,kind in duckdb.tokenize(source):
         if not 0<=position<len(encoded):raise ValueError('Native token offset is unavailable')
+        # DuckDB 2.0 tokenizes comments (1.5 skips them); a comment alone is not a statement.
+        if kind==duckdb.token_type.comment:continue
         if kind==duckdb.token_type.operator and encoded[position:position+1]==b';':
             if has_code:spans.append((start,position+1))
             start=position+1;has_code=False
@@ -36,19 +50,24 @@ def original_statements(source, parser):
         native=parser(text)
         if not native:raise ValueError('Native statement source is unavailable')
         result.append({'ordinal':ordinal,'source':text,'start':begin,'end':end,
-            'native_type':native[0].type.name if len(native)==1 else 'MULTI',
-            'native_expanded_types':[statement.type.name for statement in native]})
+            'native_type':_type_name(native[0]) if len(native)==1 else 'MULTI',
+            'native_expanded_types':[_type_name(statement) for statement in native]})
     return result
 
 
 def analyze(source, *, script=False, parser=None, on_native_error=None):
     if not isinstance(source, str) or len(source.encode('utf8')) > MAX_SOURCE_BYTES:
         raise LanguageToolError('Source must be text no larger than 2 MiB')
+    try:
+        import duckdb as _installed
+        installed = versions.bare(_installed.__version__)
+    except ImportError:
+        installed = versions.REFERENCE
     result = {
         'language_profile': 'duckdb-sql',
         'source_sha256': hashlib.sha256(source.encode('utf8')).hexdigest(),
-        'authority': 'duckdb-1.5.2-native-parser',
-        'parser_version': 'DuckDB 1.5.2',
+        'authority': 'duckdb-%s-native-parser' % installed,
+        'parser_version': 'DuckDB %s' % installed,
         'parser_context': 'retained-native-session' if parser is not None else 'independent-native-parser',
         'grammar_valid': None, 'syntax_valid': False,
         'script_ready': False, 'statements': [], 'diagnostics': [],
@@ -70,7 +89,7 @@ def analyze(source, *, script=False, parser=None, on_native_error=None):
     except ImportError:
         issue('PARSER_UNAVAILABLE', 'The DuckDB parser package is unavailable.')
         return result
-    if duckdb.__version__ != '1.5.2':
+    if not versions.tracked(duckdb.__version__):
         issue('PARSER_UNAVAILABLE', 'The installed DuckDB parser revision is not qualified.')
         return result
     try:

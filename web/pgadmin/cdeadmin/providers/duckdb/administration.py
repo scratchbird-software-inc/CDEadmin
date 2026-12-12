@@ -7,6 +7,7 @@ import re
 import time
 
 from ..relational_admin import RelationalAdministration
+from . import versions
 from ...sdk.relational import RelationalClientError
 
 
@@ -742,7 +743,7 @@ class DuckDBAdministration(RelationalAdministration):
         if request.get('resource_kind') == 'index' and request.get('operation_id') == 'create':
             result['command_preview']['native_index_capabilities'] = {
                 'admitted_methods': ['ART'], 'admitted_art_creation_options': [],
-                'authority': 'qualified DuckDB 1.5.2 built-in ART registration',
+                'authority': 'qualified DuckDB ' + versions.running() + ' built-in ART registration',
                 'extension_method_registry_enumerated': False}
         return result
 

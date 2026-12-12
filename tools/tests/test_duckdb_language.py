@@ -7,6 +7,7 @@ import threading
 import pytest
 
 import test_cdeadmin_relational_providers  # noqa: F401
+from pgadmin.cdeadmin.providers.duckdb import versions
 from pgadmin.cdeadmin.providers.duckdb.language import analyze
 from pgadmin.cdeadmin.providers.duckdb.provider import DuckDBPilotProvider
 
@@ -16,7 +17,8 @@ def test_native_boundaries_preserve_quoted_semicolons_and_unicode():
     source = "SELECT 'é;😀';\nSELECT $$x;y$$;"
     result = analyze(source, script=True)
     assert result['grammar_valid'] and result['script_ready']
-    assert result['authority'] == 'duckdb-1.5.2-native-parser'
+    import duckdb
+    assert result['authority'] == 'duckdb-%s-native-parser' % versions.bare(duckdb.__version__)
     assert len(result['statements']) == 2
     for statement in result['statements']:
         assert source[statement['start']:statement['end']] == statement['source']
@@ -94,7 +96,13 @@ def test_native_pragma_catalog_refusal_is_not_reported_as_invalid_grammar():
     import duckdb
     with duckdb.connect() as handle:
         result=analyze('PRAGMA deliberately_unknown_pragma',parser=handle.extract_statements)
-        assert result['grammar_valid'] is None and result['diagnostics'][0]['code']=='DUCKDB_PARSE_CONTEXT'
+        if versions.major(duckdb.__version__)>=2:
+            # DuckDB 2.0's PEG parser parses PRAGMA grammatically and leaves name resolution to execution, so the
+            # engine's own parser accepts this statement; no catalog refusal exists at parse time.
+            assert result['grammar_valid'] is True and not result['diagnostics']
+            assert result['statements'][0]['native_type']=='PRAGMA'
+        else:
+            assert result['grammar_valid'] is None and result['diagnostics'][0]['code']=='DUCKDB_PARSE_CONTEXT'
 
 
 def test_native_pragma_expansion_keeps_original_unicode_comments_and_script_boundaries():
@@ -106,7 +114,8 @@ def test_native_pragma_expansion_keeps_original_unicode_comments_and_script_boun
         first,second=result['statements']
         assert first['source']=="-- lead; é😀\nPRAGMA table_info('not;executed');"
         assert second['source']=="\nSELECT 'é;😀', $$body; value$$;"
-        assert first['native_expanded_types']==['SELECT']
+        # 1.5's bison parser rewrote PRAGMA into SELECT; 2.0's PEG parser keeps the PRAGMA statement type.
+        assert first['native_expanded_types']==(['PRAGMA'] if versions.major(duckdb.__version__)>=2 else ['SELECT'])
         for statement in result['statements']:
             assert source[statement['start']:statement['end']]==statement['source']
 

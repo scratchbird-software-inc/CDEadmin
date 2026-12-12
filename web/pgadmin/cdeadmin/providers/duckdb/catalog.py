@@ -78,6 +78,25 @@ def _capture_macro_source(connection, resources, account):
             connection.execute('COPY FROM DATABASE ' + quote(database) +
                 ' TO ' + quote(alias) + ' (SCHEMA)')
             connection.execute('USE ' + quote(alias))
+            # Only macro source is wanted from this scratch copy. DuckDB 2.x refuses EXPORT DATABASE for a table with a
+            # self-referencing foreign key, so drop the scratch tables first (referenced tables after their referrers;
+            # macros bind lazily and views are stored as text, so neither depends on the tables existing).
+            # Referencing tables go first, so no drop is ever refused (a refused drop would abort the caller's transaction on 2.x).
+            remaining = {(schema_name, table_name) for schema_name, table_name in connection.execute(
+                'SELECT schema_name, table_name FROM duckdb_tables() WHERE database_name = ' + literal(alias)).fetchall()}
+            referenced_by = {}
+            for schema_name, table_name, parent in connection.execute(
+                    'SELECT schema_name, table_name, referenced_table FROM duckdb_constraints() ' +
+                    "WHERE constraint_type = 'FOREIGN KEY' AND database_name = " + literal(alias)).fetchall():
+                referenced_by.setdefault((schema_name, parent), set()).add((schema_name, table_name))
+            while remaining:
+                ready = [table for table in sorted(remaining)
+                         if not (referenced_by.get(table, set()) - {table}) & remaining]
+                if not ready:
+                    ready = sorted(remaining)[:1]
+                for schema_name, table_name in ready:
+                    connection.execute('DROP TABLE ' + quote(alias) + '.' + quote(schema_name) + '.' + quote(table_name))
+                    remaining.discard((schema_name, table_name))
             connection.execute('EXPORT DATABASE ' + literal(exported))
             connection.execute('USE ' + quote(active_database) + '.' + quote(active_schema))
             connection.execute('DETACH ' + quote(alias))

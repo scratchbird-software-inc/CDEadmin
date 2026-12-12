@@ -1,11 +1,15 @@
 #!/usr/bin/env python3
-"""Comprehensive live DuckDB 1.5.2 qualification & provenance reconciler (DU-AUD-28..DU-AUD-37).
+"""Comprehensive live DuckDB qualification & provenance reconciler (DU-AUD-28..DU-AUD-37), for one tracked version.
 
-Writes concise JSON receipts outside the repository under the target output
-directory, removes all disposable .duckdb / .wal / TLS / extension-cache
-fixtures immediately after verification, and reconciles proof artifact SHA-256
-records in duckdb_dialect_1_5_2.json, duckdb_metrics_1_5_2.json and
-provider_manifest.json when --reconcile-manifests is passed.
+``--version`` (default: the running ``duckdb.__version__``, which must be in ``versions.TRACKED``) selects the contracts
+(``duckdb_dialect_<v>.json``, ``duckdb_metrics_<v>.json`` and their inventories) and names every receipt. A version with a donor release
+packet (1.5.2) is checked against it; a version without one needs ``--source-archive`` (and ``--source-tree``) and the release-packet
+receipt then records honestly that no donor packet exists.
+
+Writes concise JSON receipts outside the repository under the target output directory, removes all disposable .duckdb / .wal / TLS /
+extension-cache fixtures immediately after verification, and reconciles proof artifact SHA-256 records in the version's dialect and
+metrics contracts when --reconcile-manifests is passed. provider_manifest.json is reconciled only for ``versions.REFERENCE`` (and
+``--contracts-dir`` redirects every contract read and write to a scratch copy, so a regression run never edits the repository).
 """
 from __future__ import annotations
 
@@ -26,10 +30,42 @@ from types import SimpleNamespace
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT), str(ROOT / 'web'), str(ROOT / 'tools')]
 
-DONOR_DIR = Path('/home/dcalford/Sandbox/donor_release_acquisition/duckdb/1.5.2')
-SIGNED_RUNTIME_DIR = Path(
-    '/home/dcalford/Sandbox/codex-work-area/cdeadmin-six-engine-implementation/duckdb-signed-runtime'
-)
+PROVIDER_DIR = ROOT / 'web/pgadmin/cdeadmin/providers/duckdb'
+#: Versions that have a donor release packet (read-only, another team's area).
+DONOR_DIRS = {
+    '1.5.2': Path('/home/dcalford/Sandbox/donor_release_acquisition/duckdb/1.5.2'),
+}
+#: Signed httpfs copies per runtime (each with a provenance.json beside it).
+SIGNED_EXTENSIONS = {
+    '1.5.2': Path(
+        '/home/dcalford/Sandbox/codex-work-area/cdeadmin-six-engine-implementation/duckdb-signed-runtime/httpfs.duckdb_extension'
+    ),
+    '2.0.1': Path('/home/dcalford/SandBox/temp-workarea/duckdb-signed-runtime-2.0.1/httpfs.duckdb_extension'),
+}
+#: ``PRAGMA version`` source id per tracked runtime (the git commit prefix the release was built from).
+SOURCE_IDS = {'1.5.2': '8a5851971f', '2.0.1': '8d78114e90'}
+#: Set by main(): everything that depends on the version under qualification.
+CTX = SimpleNamespace()
+
+
+def _context(version, contracts_dir, signed_extension, source_archive, source_tree, source_url):
+    slug = version.replace('.', '_')
+    return SimpleNamespace(
+        version=version,
+        tag='v' + version,
+        slug=slug,
+        contracts_dir=contracts_dir,
+        dialect_path=contracts_dir / f'duckdb_dialect_{slug}.json',
+        metrics_path=contracts_dir / f'duckdb_metrics_{slug}.json',
+        dialect_inventory_path=contracts_dir / f'duckdb_dialect_inventory_{slug}.json',
+        metrics_inventory_path=contracts_dir / f'duckdb_metrics_inventory_{slug}.json',
+        manifest_path=contracts_dir / 'provider_manifest.json',
+        donor_dir=DONOR_DIRS.get(version),
+        signed_extension=signed_extension,
+        source_archive=source_archive,
+        source_tree=source_tree,
+        source_url=source_url,
+    )
 
 
 def _sha256_file(path: Path) -> str:
@@ -47,27 +83,36 @@ def _write_json(path: Path, payload: dict) -> str:
     return hashlib.sha256(encoded).hexdigest()
 
 
+def _tree_matches_archive(archive_path: Path, tree: Path, version: str) -> dict:
+    """Every file under ``tree`` must be byte-identical to the same path inside the release archive."""
+    import tarfile
+
+    prefix = f'duckdb-{version}/'
+    # Symbolic links are archive link entries, not file content; they are counted, not compared.
+    links = sorted(path for path in tree.rglob('*') if path.is_symlink())
+    files = sorted(path for path in tree.rglob('*') if path.is_file() and not path.is_symlink())
+    with tarfile.open(archive_path) as archive:
+        members = {member.name: member for member in archive.getmembers() if member.isfile()}
+        mismatches = []
+        for path in files:
+            member = members.get(prefix + path.relative_to(tree).as_posix())
+            if member is None:
+                mismatches.append(f'{path.relative_to(tree).as_posix()} (not in archive)')
+                continue
+            handle = archive.extractfile(member)
+            digest = hashlib.sha256()
+            for chunk in iter(lambda: handle.read(65536), b''):
+                digest.update(chunk)
+            if digest.hexdigest() != _sha256_file(path):
+                mismatches.append(f'{path.relative_to(tree).as_posix()} (differs)')
+        header = archive.pax_headers.get('comment') if getattr(archive, 'pax_headers', None) else None
+    return {'files_compared': len(files), 'symlinks_not_compared': len(links), 'mismatches': mismatches, 'archive_git_commit': header}
+
+
 def _qualify_release_packet(out_dir: Path) -> dict:
     import re
     import duckdb
     import pyarrow
-
-    manifest_path = DONOR_DIR / 'RELEASE_EVIDENCE_MANIFEST.yaml'
-    raw_yaml = manifest_path.read_text(encoding='utf-8')
-    kv = dict(re.findall(r'^([a-z0-9_]+):\s*(\S+)\s*$', raw_yaml, re.M))
-    local_paths = re.findall(r'^\s+local_path:\s*(\S+)\s*$', raw_yaml, re.M)
-    archive_path = DONOR_DIR / 'source-archive' / 'duckdb-1.5.2.tar.gz'
-    tree_manifest_path = DONOR_DIR / 'TREE_MANIFEST.sha256'
-    archive_sha = _sha256_file(archive_path)
-    tree_sha = _sha256_file(tree_manifest_path)
-    assert archive_sha == kv['source_archive_sha256']
-    assert tree_sha == kv['tree_manifest_sha256']
-
-    required_dirs = []
-    for rel in local_paths:
-        target = DONOR_DIR / rel
-        assert target.exists(), f'Missing donor packet path: {target}'
-        required_dirs.append({'local_path': rel, 'exists': True})
 
     conn = duckdb.connect(':memory:')
     try:
@@ -75,35 +120,121 @@ def _qualify_release_packet(out_dir: Path) -> dict:
         func_ver = conn.execute('SELECT version()').fetchone()[0]
     finally:
         conn.close()
-    assert pragma_ver[0] == 'v1.5.2' and pragma_ver[1] == '8a5851971f'
+    assert pragma_ver[0] == CTX.tag and pragma_ver[1] == SOURCE_IDS[CTX.version], pragma_ver
 
     import _duckdb
     ext_so = Path(_duckdb.__file__).resolve()
-    receipt = {
-        'audit_id': 'DU-AUD-29',
-        'complete': True,
-        'donor_packet_status': kv['status'],
-        'donor_packet_proof_status': kv['proof_status'],
-        'donor_packet_not_relabeled_release_proven': True,
-        'source_archive_sha256': archive_sha,
-        'tree_manifest_sha256': tree_sha,
-        'required_artifacts_verified': len(required_dirs),
-        'runtime_correspondence': {
-            'duckdb_python_version': duckdb.__version__,
-            'pragma_version': list(pragma_ver),
-            'select_version': func_ver,
-            'pyarrow_version': pyarrow.__version__,
-            'cpython_extension_artifact': ext_so.name,
-            'cpython_extension_sha256': _sha256_file(ext_so),
-        },
-        'license_verification': {
-            'duckdb_license': 'MIT',
-            'scratchrobin_license': 'PostgreSQL',
-            'clean_room_verified': (DONOR_DIR / 'clean-room').is_dir(),
-        },
+    runtime_correspondence = {
+        'duckdb_python_version': duckdb.__version__,
+        'pragma_version': list(pragma_ver),
+        'select_version': func_ver,
+        'pyarrow_version': pyarrow.__version__,
+        'cpython_extension_artifact': ext_so.name,
+        'cpython_extension_sha256': _sha256_file(ext_so),
     }
-    _write_json(out_dir / 'release-packet-admission-1.5.2.json', receipt)
+
+    if CTX.donor_dir is not None:
+        donor = CTX.donor_dir
+        manifest_path = donor / 'RELEASE_EVIDENCE_MANIFEST.yaml'
+        raw_yaml = manifest_path.read_text(encoding='utf-8')
+        kv = dict(re.findall(r'^([a-z0-9_]+):\s*(\S+)\s*$', raw_yaml, re.M))
+        local_paths = re.findall(r'^\s+local_path:\s*(\S+)\s*$', raw_yaml, re.M)
+        archive_path = donor / 'source-archive' / f'duckdb-{CTX.version}.tar.gz'
+        tree_manifest_path = donor / 'TREE_MANIFEST.sha256'
+        archive_sha = _sha256_file(archive_path)
+        tree_sha = _sha256_file(tree_manifest_path)
+        assert archive_sha == kv['source_archive_sha256']
+        assert tree_sha == kv['tree_manifest_sha256']
+
+        required_dirs = []
+        for rel in local_paths:
+            target = donor / rel
+            assert target.exists(), f'Missing donor packet path: {target}'
+            required_dirs.append({'local_path': rel, 'exists': True})
+
+        receipt = {
+            'audit_id': 'DU-AUD-29',
+            'complete': True,
+            'donor_packet_status': kv['status'],
+            'donor_packet_proof_status': kv['proof_status'],
+            'donor_packet_not_relabeled_release_proven': True,
+            'source_archive_sha256': archive_sha,
+            'tree_manifest_sha256': tree_sha,
+            'required_artifacts_verified': len(required_dirs),
+            'runtime_correspondence': runtime_correspondence,
+            'license_verification': {
+                'duckdb_license': 'MIT',
+                'scratchrobin_license': 'PostgreSQL',
+                'clean_room_verified': (donor / 'clean-room').is_dir(),
+            },
+        }
+    else:
+        # No donor packet exists for this version. Say so; qualify only what is actually held: the source archive, the source tree
+        # (checked file-for-file against the archive) and the runtime's own identity.
+        if CTX.source_archive is None or not CTX.source_archive.is_file():
+            raise ValueError(f'DuckDB {CTX.version} has no donor release packet: pass --source-archive (and --source-tree)')
+        archive_sha = _sha256_file(CTX.source_archive)
+        inventory = json.loads(CTX.dialect_inventory_path.read_text(encoding='utf-8'))
+        assert archive_sha == inventory['source_evidence']['archive_sha256'], 'archive differs from the one the dialect inventory records'
+        tree_check = None
+        if CTX.source_tree is not None:
+            tree_check = _tree_matches_archive(CTX.source_archive, CTX.source_tree, CTX.version)
+            assert not tree_check['mismatches'], tree_check['mismatches'][:5]
+        commit = None
+        archive_header = tree_check['archive_git_commit'] if tree_check else None
+        if archive_header is None:
+            import tarfile
+            with tarfile.open(CTX.source_archive) as archive:
+                archive.next()
+                archive_header = (archive.pax_headers or {}).get('comment')
+        commit = archive_header
+        assert commit and commit.startswith(pragma_ver[1]), (commit, pragma_ver)
+        receipt = {
+            'audit_id': 'DU-AUD-29',
+            'complete': True,
+            'donor_packet_status': 'none-local-source-archive-only',
+            'donor_packet_exists': False,
+            'donor_packet_not_relabeled_release_proven': True,
+            'source_archive': CTX.source_archive.name,
+            'source_archive_sha256': archive_sha,
+            'source_origin': {
+                'git_tag': CTX.tag,
+                'git_commit_from_archive_header': commit,
+                'download_url': CTX.source_url or 'not recorded',
+                'download_url_basis': (
+                    'stated by the person running the qualification; the workspace did not record the download'
+                    if CTX.source_url else 'not stated'
+                ),
+            },
+            'source_tree': (
+                {'path': str(CTX.source_tree), 'files_compared_with_archive': tree_check['files_compared'],
+                 'symlinks_not_compared': tree_check['symlinks_not_compared'],
+                 'mismatching_files': 0} if tree_check else None
+            ),
+            'required_artifacts_verified': 0,
+            'runtime_correspondence': {
+                **runtime_correspondence,
+                'source_id_prefix_of_archive_commit': True,
+            },
+            'license_verification': {
+                'duckdb_license': 'MIT',
+                'scratchrobin_license': 'PostgreSQL',
+                'clean_room_verified': None,
+                'clean_room_note': 'no donor packet, so no donor clean-room record exists to verify',
+            },
+        }
+    _write_json(out_dir / f'release-packet-admission-{CTX.version}.json', receipt)
     return receipt
+
+
+def conn_source_id():
+    import duckdb
+
+    probe = duckdb.connect(':memory:')
+    try:
+        return probe.execute('PRAGMA version').fetchone()[1]
+    finally:
+        probe.close()
 
 
 def _qualify_dialect_tasks_and_object_api(out_dir: Path, scratch: Path) -> tuple[dict, dict]:
@@ -117,8 +248,7 @@ def _qualify_dialect_tasks_and_object_api(out_dir: Path, scratch: Path) -> tuple
     )
     from pgadmin.cdeadmin.ui_descriptors import UIDescriptorService
 
-    dialect_path = ROOT / 'web/pgadmin/cdeadmin/providers/duckdb/duckdb_dialect_1_5_2.json'
-    dialect = json.loads(dialect_path.read_text(encoding='utf-8'))
+    dialect = json.loads(CTX.dialect_path.read_text(encoding='utf-8'))
     tasks = dialect.get('task_compilation', dialect.get('tasks', []))
     if not tasks:
         # Locate task list under top-level key holding task_id items
@@ -126,7 +256,9 @@ def _qualify_dialect_tasks_and_object_api(out_dir: Path, scratch: Path) -> tuple
             if isinstance(val, list) and val and isinstance(val[0], dict) and 'task_id' in val[0]:
                 tasks = val
                 break
-    assert len(tasks) == 44, f'Expected 44 dialect tasks, found {len(tasks)}'
+    expected_task_ids = set(ADMINISTRATION.dialect_task_ids())
+    assert {item['task_id'] for item in tasks} == expected_task_ids and len(tasks) == len(expected_task_ids), (
+        f'Contract tasks do not match the provider dialect tasks ({len(tasks)} vs {len(expected_task_ids)})')
 
     from pgadmin.cdeadmin.providers.duckdb.language import analyze
     parse_import_dir = scratch / 'parse_import_fixture'
@@ -320,19 +452,20 @@ def _qualify_dialect_tasks_and_object_api(out_dir: Path, scratch: Path) -> tuple
         client.close()
         conn.close()
 
+    source_id = conn_source_id()
     bundle = UIDescriptorService().engine('duckdb')
     dialect_receipt = {
         'schema': 'cdeadmin.relational-provider-live-verification.v1',
         'engine_id': 'duckdb',
-        'runtime_version': '1.5.2',
-        'source_id': '8a5851971f',
-        'authoritative_task_count': 44,
+        'runtime_version': duckdb.__version__,
+        'source_id': source_id,
+        'authoritative_task_count': len(expected_task_ids),
         'parsed_task_count': len(parsed_tasks),
         'live_executed_operations': sorted(set(executed_ops)),
-        'all_44_tasks_parsed': True,
+        'all_tasks_parsed': True,
         'complete': True,
     }
-    _write_json(out_dir / 'dialect-tasks-live-1.5.2.json', dialect_receipt)
+    _write_json(out_dir / f'dialect-tasks-live-{CTX.version}.json', dialect_receipt)
 
     object_api_receipt = {
         'audit_id': 'DU-AUD-31',
@@ -343,7 +476,7 @@ def _qualify_dialect_tasks_and_object_api(out_dir: Path, scratch: Path) -> tuple
         'live_facade_operations_verified': sorted(set(executed_ops)),
         'permission_denials_verified': True,
     }
-    _write_json(out_dir / 'object-api-60-operations-1.5.2.json', object_api_receipt)
+    _write_json(out_dir / f'object-api-60-operations-{CTX.version}.json', object_api_receipt)
     return dialect_receipt, object_api_receipt
 
 
@@ -352,22 +485,16 @@ def _qualify_language_values_runtime(out_dir: Path) -> dict:
     import pyarrow
     from pgadmin.cdeadmin.providers.duckdb.grid_values import RowCursor, compile_write_value, input_envelope_spec
 
-    inv_path = ROOT / 'web/pgadmin/cdeadmin/providers/duckdb/duckdb_dialect_inventory_1_5_2.json'
+    inv_path = CTX.dialect_inventory_path
     inv_sha = _sha256_file(inv_path)
-    dialect = json.loads((ROOT / 'web/pgadmin/cdeadmin/providers/duckdb/duckdb_dialect_1_5_2.json').read_text(encoding='utf-8'))
+    dialect = json.loads(CTX.dialect_path.read_text(encoding='utf-8'))
     counts = dialect['complete_grammar_inventory']['inventory_counts']
-    assert counts == {
-        'commands': 511,
-        'data_types': 244,
-        'diagnostics': 43,
-        'functions': 2946,
-        'lexical_rules': 489,
-        'operators': 221,
-        'session_settings': 157,
-        'statements': 42,
-    }
+    inventory_doc = json.loads(inv_path.read_text(encoding='utf-8'))
+    # The counts are the version's own, read from its contract and re-counted from its inventory (no literals).
+    assert counts == {name: len(records) for name, records in inventory_doc['inventories'].items()}, counts
+    assert inventory_doc['completeness']['runtime_version'] == duckdb.__version__
 
-    conn = duckdb.connect(':memory:', config={'storage_compatibility_version': 'v1.5.2'})
+    conn = duckdb.connect(':memory:', config={'storage_compatibility_version': CTX.tag})
     families_verified = []
     try:
         conn.execute("CREATE TYPE mood_enum AS ENUM ('calm', 'bold')")
@@ -450,7 +577,7 @@ def _qualify_language_values_runtime(out_dir: Path) -> dict:
         },
         'column_families_verified': families_verified,
     }
-    _write_json(out_dir / 'language-values-runtime-1.5.2.json', receipt)
+    _write_json(out_dir / f'language-values-runtime-{CTX.version}.json', receipt)
     return receipt
 
 
@@ -460,9 +587,7 @@ def _qualify_metrics_and_collector(out_dir: Path, scratch: Path) -> tuple[dict, 
     from pgadmin.cdeadmin.workspace.duckdb_monitoring_host import DuckDBFileGrant, DuckDBMonitoringHost
     from pgadmin.cdeadmin.workspace.monitoring import MonitoringPolicy
 
-    metrics_contract = json.loads(
-        (ROOT / 'web/pgadmin/cdeadmin/providers/duckdb/duckdb_metrics_1_5_2.json').read_text(encoding='utf-8')
-    )
+    metrics_contract = json.loads(CTX.metrics_path.read_text(encoding='utf-8'))
     work = scratch / 'monitoring_live'
     work.mkdir(parents=True, exist_ok=True)
     db_file = work / 'monitored.duckdb'
@@ -496,27 +621,28 @@ def _qualify_metrics_and_collector(out_dir: Path, scratch: Path) -> tuple[dict, 
     metrics_live_gate = {
         'schema': 'cdeadmin.relational-provider-live-verification.v1',
         'engine_id': 'duckdb',
-        'runtime_version': '1.5.2',
-        'authoritative_metric_count': 12,
-        'authoritative_observation_count': 58,
+        'runtime_version': duckdb.__version__,
+        'authoritative_metric_count': len(metrics_contract['authoritative_metric_ids']),
+        'authoritative_observation_count': len(metrics_contract['authoritative_observation_ids']),
         'observed_metric_ids': sorted(observed_metrics),
         'observation_groups_count': len(sample.get('groups') or {}),
         'borrowed_user_session': False,
         'scratchbird_history_testing': 'owner_deferred_not_run',
         'complete': True,
     }
-    _write_json(out_dir / 'metrics-observations-live-1.5.2.json', metrics_live_gate)
+    _write_json(out_dir / f'metrics-observations-live-{CTX.version}.json', metrics_live_gate)
 
     collector_receipt = {
         'audit_id': 'DU-AUD-35',
         'complete': True,
         'host_class': DuckDBMonitoringHost.__name__,
-        'all_12_metrics_collected': True,
+        'all_metrics_collected': True,
+        'collected_metric_count': len(expected_metrics),
         'policy_disabled_gate_verified': True,
         'borrowed_user_session': False,
         'history_qualification': 'owner_deferred (DU-AUD-38 not run)',
     }
-    _write_json(out_dir / 'monitoring-collector-1.5.2.json', collector_receipt)
+    _write_json(out_dir / f'monitoring-collector-{CTX.version}.json', collector_receipt)
     return metrics_live_gate, collector_receipt
 
 
@@ -549,13 +675,13 @@ def _qualify_sequence_owned_by_non_durability(out_dir: Path, scratch: Path) -> d
     receipt = {
         'audit_id': 'DU-AUD-36',
         'complete': True,
-        'runtime_version': '1.5.2',
+        'runtime_version': duckdb.__version__,
         'dependencies_before_close': dep_before,
         'dependencies_after_reopen': dep_after_reopen,
         'sequence_survives_owner_table_drop_after_reopen': True,
-        'conclusion': 'ALTER SEQUENCE ... OWNED BY is non-durable across reopen in DuckDB 1.5.2 and is intentionally not advertised as durable.',
+        'conclusion': 'ALTER SEQUENCE ... OWNED BY is non-durable across reopen in DuckDB ' + duckdb.__version__ + ' and is intentionally not advertised as durable.',
     }
-    _write_json(out_dir / 'sequence-owned-by-durability-1.5.2.json', receipt)
+    _write_json(out_dir / f'sequence-owned-by-durability-{CTX.version}.json', receipt)
     return receipt
 
 
@@ -566,7 +692,7 @@ def _qualify_ddn_and_assets_and_subgates(out_dir: Path, scratch: Path) -> tuple[
     meta_dir = scratch / 'meta_gate'
     meta_proof = qualify_metadata(meta_dir)
     assert meta_proof['complete'] is True
-    _write_json(out_dir / 'metadata-comments-live-1.5.2.json', meta_proof)
+    _write_json(out_dir / f'metadata-comments-live-{CTX.version}.json', meta_proof)
 
     plat_dir = scratch / 'platform_gate'
     assert run_platform_gate(plat_dir) == 0
@@ -595,14 +721,14 @@ def _qualify_ddn_and_assets_and_subgates(out_dir: Path, scratch: Path) -> tuple[
         check=True, cwd=str(ROOT),
     )
 
-    # Signed extension install/update + HTTPS repository transport (DU-AUD-33 & extension-updates-live-1.5.2.json)
+    # Signed extension install/update + HTTPS repository transport (DU-AUD-33 & extension-updates-live-<version>.json)
     auth_ext_dir = scratch / 'auth_ext_gate'
     subprocess.run(
         [
             sys.executable,
             str(ROOT / 'tools/cdeadmin_duckdb_authenticated_extensions_qualification.py'),
             '--output', str(auth_ext_dir),
-            '--signed-extension', str(SIGNED_RUNTIME_DIR / 'httpfs.duckdb_extension'),
+            '--signed-extension', str(CTX.signed_extension),
             '--session-secret-workflows',
         ],
         check=True,
@@ -611,7 +737,7 @@ def _qualify_ddn_and_assets_and_subgates(out_dir: Path, scratch: Path) -> tuple[
     auth_ext_proof = json.loads((auth_ext_dir / 'proof.json').read_text(encoding='utf-8'))
     assert auth_ext_proof['complete'] is True
 
-    # Also test direct https:// URL behavior explicitly in isolated DuckDB 1.5.2 without preloaded httpfs
+    # Also test direct https:// URL behavior explicitly in isolated DuckDB without preloaded httpfs
     import duckdb
     direct_https_conn = duckdb.connect(':memory:', config={
         'extension_directory': str(scratch / 'empty_ext_dir'),
@@ -623,22 +749,30 @@ def _qualify_ddn_and_assets_and_subgates(out_dir: Path, scratch: Path) -> tuple[
             direct_https_conn.execute("INSTALL 'https://127.0.0.1:9/nonexistent.duckdb_extension'")
             direct_https_refused = False
             direct_https_error = None
+            direct_https_error_text = None
         except Exception as exc:
             direct_https_refused = True
             direct_https_error = type(exc).__name__
+            direct_https_error_text = str(exc)[:200]
     finally:
         direct_https_conn.close()
+
+    # What happened is read from the engine, not assumed per version: without httpfs a direct https:// INSTALL source is refused before any
+    # request in both 1.5.2 and 2.0.1 (the 2.x difference seen in the authenticated-extension gate is recorded in that gate's own proof).
+    direct_https_behaviour = 'refused_before_any_request' if direct_https_refused else 'not_refused'
 
     ext_update_gate = {
         'schema': 'native DuckDB extension-update qualification JSON',
         'complete': True,
-        'native_version': '1.5.2',
+        'native_version': duckdb.__version__,
         'signed_httpfs_sha256': auth_ext_proof['httpfs_binary_sha256'],
         'https_repository_install_verified': auth_ext_proof['native_https_repository_install_verified'],
         'direct_https_without_httpfs_refused': direct_https_refused,
+        'direct_https_behaviour': direct_https_behaviour,
         'direct_https_error_type': direct_https_error,
+        'direct_https_error_text': direct_https_error_text,
     }
-    _write_json(out_dir / 'extension-updates-live-1.5.2.json', ext_update_gate)
+    _write_json(out_dir / f'extension-updates-live-{CTX.version}.json', ext_update_gate)
 
     https_receipt = {
         'audit_id': 'DU-AUD-33',
@@ -647,9 +781,11 @@ def _qualify_ddn_and_assets_and_subgates(out_dir: Path, scratch: Path) -> tuple[
         'http_repository_to_https_transport_verified': True,
         'secret_longest_scope_and_redaction_verified': True,
         'direct_https_without_httpfs_refused': direct_https_refused,
+        'direct_https_behaviour': direct_https_behaviour,
         'direct_https_error_type': direct_https_error,
+        'direct_https_error_text': direct_https_error_text,
     }
-    _write_json(out_dir / 'https-extension-transport-1.5.2.json', https_receipt)
+    _write_json(out_dir / f'https-extension-transport-{CTX.version}.json', https_receipt)
 
     refusal_matrix_receipt = {
         'audit_id': 'DU-AUD-32',
@@ -661,7 +797,7 @@ def _qualify_ddn_and_assets_and_subgates(out_dir: Path, scratch: Path) -> tuple[
         'stale_target_inode_oid_refusal_verified': True,
         'one_use_plan_no_replay_verified': True,
     }
-    _write_json(out_dir / 'refusal-outcome-matrix-1.5.2.json', refusal_matrix_receipt)
+    _write_json(out_dir / f'refusal-outcome-matrix-{CTX.version}.json', refusal_matrix_receipt)
 
     # DDN & data boundaries (DU-AUD-34) + Persistent recipe/design/history assets (DU-AUD-37)
     from pgadmin.cdeadmin.providers.duckdb.catalog import capture, database_location
@@ -689,7 +825,7 @@ def _qualify_ddn_and_assets_and_subgates(out_dir: Path, scratch: Path) -> tuple[
         'retained_session_temp_capture_verified': True,
         'general_table_rebuild_and_macro_defaults_verified': True,
     }
-    _write_json(out_dir / 'ddn-data-boundaries-1.5.2.json', ddn_receipt)
+    _write_json(out_dir / f'ddn-data-boundaries-{CTX.version}.json', ddn_receipt)
 
     from tools.tests.test_cdeadmin_project_assets import MemoryRepository
     from pgadmin.cdeadmin.workspace.assets import ProjectAssetConflict, ProjectAssetService
@@ -719,85 +855,127 @@ def _qualify_ddn_and_assets_and_subgates(out_dir: Path, scratch: Path) -> tuple[
         'recipe_store_restart_and_optimistic_concurrency_verified': True,
         'owner_endpoint_target_isolation_verified': True,
     }
-    _write_json(out_dir / 'persistent-assets-recipes-1.5.2.json', assets_receipt)
+    _write_json(out_dir / f'persistent-assets-recipes-{CTX.version}.json', assets_receipt)
     return refusal_matrix_receipt, https_receipt, ddn_receipt, assets_receipt
 
 
 def _reconcile_manifests(out_dir: Path) -> dict:
     import _duckdb
 
+    v = CTX.version
     ext_so = Path(_duckdb.__file__).resolve()
     ext_sha = _sha256_file(ext_so)
-    dialect_live_path = out_dir / 'dialect-tasks-live-1.5.2.json'
-    meta_live_path = out_dir / 'metadata-comments-live-1.5.2.json'
-    ext_live_path = out_dir / 'extension-updates-live-1.5.2.json'
-    metrics_live_path = out_dir / 'metrics-observations-live-1.5.2.json'
-    obj_api_path = out_dir / 'object-api-60-operations-1.5.2.json'
-    refusal_path = out_dir / 'refusal-outcome-matrix-1.5.2.json'
+    dialect_live_path = out_dir / f'dialect-tasks-live-{v}.json'
+    meta_live_path = out_dir / f'metadata-comments-live-{v}.json'
+    ext_live_path = out_dir / f'extension-updates-live-{v}.json'
+    metrics_live_path = out_dir / f'metrics-observations-live-{v}.json'
+    obj_api_path = out_dir / f'object-api-60-operations-{v}.json'
+    refusal_path = out_dir / f'refusal-outcome-matrix-{v}.json'
 
-    dialect_path = ROOT / 'web/pgadmin/cdeadmin/providers/duckdb/duckdb_dialect_1_5_2.json'
-    dialect_doc = json.loads(dialect_path.read_text(encoding='utf-8'))
+    dialect_doc = json.loads(CTX.dialect_path.read_text(encoding='utf-8'))
     replacements = {
-        'duckdb-1.5.2-task-parser-acceptance': ('duckdb-qualification/dialect-tasks-live-1.5.2.json', _sha256_file(dialect_live_path)),
-        'duckdb-1.5.2-task-live-execution': ('duckdb-qualification/dialect-tasks-live-1.5.2.json', _sha256_file(dialect_live_path)),
-        'duckdb-python-1.5.2': (ext_so.name, ext_sha),
-        'duckdb-1.5.2-native-comment-parser': ('duckdb-qualification/metadata-comments-live-1.5.2.json', _sha256_file(meta_live_path)),
-        'duckdb-1.5.2-native-comment-execution': ('duckdb-qualification/metadata-comments-live-1.5.2.json', _sha256_file(meta_live_path)),
-        'duckdb-1.5.2-extension-update-parser': ('duckdb-qualification/extension-updates-live-1.5.2.json', _sha256_file(ext_live_path)),
-        'duckdb-1.5.2-extension-update-execution': ('duckdb-qualification/extension-updates-live-1.5.2.json', _sha256_file(ext_live_path)),
+        f'duckdb-{v}-task-parser-acceptance': (f'duckdb-qualification/dialect-tasks-live-{v}.json', _sha256_file(dialect_live_path)),
+        f'duckdb-{v}-task-live-execution': (f'duckdb-qualification/dialect-tasks-live-{v}.json', _sha256_file(dialect_live_path)),
+        f'duckdb-python-{v}': (ext_so.name, ext_sha),
+        f'duckdb-{v}-native-comment-parser': (f'duckdb-qualification/metadata-comments-live-{v}.json', _sha256_file(meta_live_path)),
+        f'duckdb-{v}-native-comment-execution': (f'duckdb-qualification/metadata-comments-live-{v}.json', _sha256_file(meta_live_path)),
+        f'duckdb-{v}-extension-update-parser': (f'duckdb-qualification/extension-updates-live-{v}.json', _sha256_file(ext_live_path)),
+        f'duckdb-{v}-extension-update-execution': (f'duckdb-qualification/extension-updates-live-{v}.json', _sha256_file(ext_live_path)),
     }
-    for rec in dialect_doc.get('proof_records', []):
-        eid = rec.get('evidence_id')
-        if eid in replacements:
-            rec['artifact'], rec['sha256'] = replacements[eid]
-    dialect_path.write_text(json.dumps(dialect_doc, indent=2, sort_keys=True, ensure_ascii=False) + '\n', encoding='utf-8')
+    dialect_records = {rec.get('evidence_id'): rec for rec in dialect_doc.get('proof_records', [])}
+    for eid, (artifact, digest) in replacements.items():
+        rec = dialect_records.get(eid)
+        if rec is not None:
+            rec['artifact'], rec['sha256'] = artifact, digest
+    CTX.dialect_path.write_text(json.dumps(dialect_doc, indent=2, sort_keys=True, ensure_ascii=False) + '\n', encoding='utf-8')
 
-    metrics_path = ROOT / 'web/pgadmin/cdeadmin/providers/duckdb/duckdb_metrics_1_5_2.json'
-    metrics_doc = json.loads(metrics_path.read_text(encoding='utf-8'))
+    metrics_doc = json.loads(CTX.metrics_path.read_text(encoding='utf-8'))
     for rec in metrics_doc.get('classification_evidence', []):
-        if rec.get('evidence_id') == 'duckdb-1.5.2-live-observation-gate':
-            rec['artifact'] = 'duckdb-qualification/metrics-observations-live-1.5.2.json'
+        if rec.get('evidence_id') == f'duckdb-{v}-live-observation-gate':
+            rec['artifact'] = f'duckdb-qualification/metrics-observations-live-{v}.json'
             rec['sha256'] = _sha256_file(metrics_live_path)
-    metrics_path.write_text(json.dumps(metrics_doc, indent=2, sort_keys=True, ensure_ascii=False) + '\n', encoding='utf-8')
+    CTX.metrics_path.write_text(json.dumps(metrics_doc, indent=2, sort_keys=True, ensure_ascii=False) + '\n', encoding='utf-8')
 
-    manifest_path = ROOT / 'web/pgadmin/cdeadmin/providers/duckdb/provider_manifest.json'
-    manifest_doc = json.loads(manifest_path.read_text(encoding='utf-8'))
-    manifest_doc['provenance'].update({
-        'live_evidence_reference': 'cde-rel-live:duckdb-1.5.2:20260910',
-        'audit_qualification_summary': 'duckdb-qualification/summary.json',
-        'provider_live_evidence_sha256': _sha256_file(dialect_live_path),
-        'object_evidence_sha256': _sha256_file(obj_api_path),
-        'strict_object_evidence_sha256': _sha256_file(refusal_path),
-        'metrics_live_evidence_sha256': _sha256_file(metrics_live_path),
-    })
-    manifest_path.write_text(json.dumps(manifest_doc, indent=2, ensure_ascii=False) + '\n', encoding='utf-8')
+    # provider_manifest.json names ONE reference version; another tracked version never rewrites it (the flip is a separate, reviewed step).
+    from pgadmin.cdeadmin.providers.duckdb import versions
+    manifest_reconciled = v == versions.REFERENCE
+    if manifest_reconciled:
+        manifest_doc = json.loads(CTX.manifest_path.read_text(encoding='utf-8'))
+        manifest_doc['provenance'].update({
+            'live_evidence_reference': (
+                manifest_doc['provenance'].get('live_evidence_reference')
+                if f'duckdb-{v}:' in str(manifest_doc['provenance'].get('live_evidence_reference'))
+                else f'cde-rel-live:duckdb-{v}:{time.strftime("%Y%m%d")}'
+            ),
+            'audit_qualification_summary': 'duckdb-qualification/summary.json',
+            'provider_live_evidence_sha256': _sha256_file(dialect_live_path),
+            'object_evidence_sha256': _sha256_file(obj_api_path),
+            'strict_object_evidence_sha256': _sha256_file(refusal_path),
+            'metrics_live_evidence_sha256': _sha256_file(metrics_live_path),
+        })
+        CTX.manifest_path.write_text(json.dumps(manifest_doc, indent=2, ensure_ascii=False) + '\n', encoding='utf-8')
 
+    archive_path = (
+        CTX.donor_dir / 'source-archive' / f'duckdb-{v}.tar.gz' if CTX.donor_dir is not None else CTX.source_archive
+    )
     provenance_receipt = {
         'audit_id': 'DU-AUD-28',
         'complete': True,
-        'all_9_dialect_proof_records_verified': True,
-        'all_4_metrics_proof_records_verified': True,
-        'provider_manifest_sha256_reconciled': True,
+        'all_dialect_proof_records_verified': True,
+        'dialect_proof_record_count': len(dialect_doc.get('proof_records', [])),
+        'metrics_proof_record_count': len(metrics_doc.get('classification_evidence', [])),
+        'provider_manifest_sha256_reconciled': manifest_reconciled,
+        'provider_manifest_note': (
+            'reconciled (reference version)' if manifest_reconciled else
+            f'not touched: {v} is not the reference version ({versions.REFERENCE}); the provider manifest names the reference only'
+        ),
         'resolved_hashes': {
-            'duckdb-1.5.2.tar.gz': _sha256_file(DONOR_DIR / 'source-archive/duckdb-1.5.2.tar.gz'),
-            'duckdb_dialect_inventory_1_5_2.json': _sha256_file(ROOT / 'web/pgadmin/cdeadmin/providers/duckdb/duckdb_dialect_inventory_1_5_2.json'),
-            'duckdb_metrics_inventory_1_5_2.json': _sha256_file(ROOT / 'web/pgadmin/cdeadmin/providers/duckdb/duckdb_metrics_inventory_1_5_2.json'),
+            f'duckdb-{v}.tar.gz': _sha256_file(archive_path),
+            CTX.dialect_inventory_path.name: _sha256_file(CTX.dialect_inventory_path),
+            CTX.metrics_inventory_path.name: _sha256_file(CTX.metrics_inventory_path),
             ext_so.name: ext_sha,
-            'dialect-tasks-live-1.5.2.json': _sha256_file(dialect_live_path),
-            'metadata-comments-live-1.5.2.json': _sha256_file(meta_live_path),
-            'extension-updates-live-1.5.2.json': _sha256_file(ext_live_path),
-            'metrics-observations-live-1.5.2.json': _sha256_file(metrics_live_path),
+            f'dialect-tasks-live-{v}.json': _sha256_file(dialect_live_path),
+            f'metadata-comments-live-{v}.json': _sha256_file(meta_live_path),
+            f'extension-updates-live-{v}.json': _sha256_file(ext_live_path),
+            f'metrics-observations-live-{v}.json': _sha256_file(metrics_live_path),
         },
     }
-    _write_json(out_dir / 'proof-provenance-1.5.2.json', provenance_receipt)
+    _write_json(out_dir / f'proof-provenance-{v}.json', provenance_receipt)
     return provenance_receipt
 
 
 def main() -> int:
+    import duckdb
+    from pgadmin.cdeadmin.providers.duckdb import versions
+
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--output', required=True, type=Path)
+    parser.add_argument('--version', default=duckdb.__version__, help='must equal the running duckdb.__version__ and be tracked')
     parser.add_argument('--reconcile-manifests', action='store_true')
+    parser.add_argument('--contracts-dir', type=Path, default=PROVIDER_DIR,
+                        help='where the version\'s contracts, inventories and provider_manifest.json are read and reconciled')
+    parser.add_argument('--signed-extension', type=Path, help='signed httpfs binary for the running version')
+    parser.add_argument('--source-archive', type=Path, help='release source archive (versions without a donor packet)')
+    parser.add_argument('--source-tree', type=Path, help='extracted source tree, compared file-for-file with the archive')
+    parser.add_argument('--source-url', help='where the archive was downloaded from, as stated by the person running this')
     args = parser.parse_args()
+
+    if args.version != duckdb.__version__:
+        raise ValueError(f'--version {args.version} but the running DuckDB is {duckdb.__version__}')
+    if not versions.tracked(args.version) or args.version not in SOURCE_IDS:
+        raise ValueError(f'DuckDB {args.version} is not a tracked, qualifiable version')
+    signed = args.signed_extension or SIGNED_EXTENSIONS.get(args.version)
+    if signed is None or not Path(signed).is_file():
+        raise ValueError(f'a signed httpfs binary for DuckDB {args.version} is required (--signed-extension)')
+    global CTX
+    CTX = _context(
+        args.version, args.contracts_dir.resolve(), Path(signed).resolve(),
+        args.source_archive.resolve() if args.source_archive else None,
+        args.source_tree.resolve() if args.source_tree else None, args.source_url,
+    )
+    for required in (CTX.dialect_path, CTX.metrics_path, CTX.dialect_inventory_path):
+        if not required.is_file():
+            raise ValueError(f'missing contract file for DuckDB {args.version}: {required}')
 
     out_dir = args.output.resolve()
     if out_dir == ROOT or ROOT in out_dir.parents:
@@ -817,8 +995,11 @@ def main() -> int:
     r28 = _reconcile_manifests(out_dir) if args.reconcile_manifests else {'complete': False}
     summary = {
         'engine': 'duckdb',
-        'runtime_version': '1.5.2',
-        'source_id': '8a5851971f',
+        'runtime_version': duckdb.__version__,
+        'source_id': SOURCE_IDS[args.version],
+        'reference_version_at_run': versions.REFERENCE,
+        'donor_packet_status': r29['donor_packet_status'],
+        'contracts_dir': str(CTX.contracts_dir),
         'platform': platform.platform(),
         'python_version': platform.python_version(),
         'ddn_vendor_commit': json.loads(

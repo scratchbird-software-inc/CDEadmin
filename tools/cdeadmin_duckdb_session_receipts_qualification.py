@@ -19,9 +19,10 @@ from pgadmin import create_app
 from pgadmin.model import db,User,ServerGroup,Server,EndpointDatabaseTarget
 from pgadmin.cdeadmin.endpoints.profiles import registration_profile
 from flask import url_for
-if duckdb.__version__!='1.5.2':raise ValueError('Select native DuckDB 1.5.2')
+from pgadmin.cdeadmin.providers.duckdb import versions
+if not versions.tracked(duckdb.__version__):raise ValueError('Select a tracked native DuckDB version: '+', '.join(versions.TRACKED))
 if args.inspect_existing:
- app=create_app('ScratchRobin-native-duckdb-receipt-restart');app.PGADMIN_RUNTIME=False;app.PGADMIN_INT_KEY='';app.run_before_app_start();client=app.test_client()
+ app=create_app('ScratchRobin-native-duckdb-receipt-restart');app.PGADMIN_RUNTIME=False;app.config['USER_CONFIG_LOGIN_REQUIRED']=False;app.PGADMIN_INT_KEY='';app.run_before_app_start();client=app.test_client()
  fixture=json.loads((out/'receipt-fixture.json').read_text())
  with client.session_transaction() as session:session['_user_id']=str(fixture['owner']);session['_fresh']=True
  def forbidden(*_args,**_kwargs):raise AssertionError('Archive reconnected to a native engine')
@@ -34,7 +35,7 @@ if args.inspect_existing:
  (out/'restart-proof.json').write_text(json.dumps({'complete':True,'new_application_process':True,'native_connect_forbidden':True,'native_source_file_unavailable':not (out/'primary.duckdb').exists(),'receipts':len(fixture['receipts'])},indent=2)+'\n')
  raise SystemExit(0)
 path=out/'primary.duckdb';observer=duckdb.connect(str(path));observer.execute('CREATE TABLE pending(id INT)');other=out/'other . é.duckdb';secondary=duckdb.connect(str(other));secondary.execute('CREATE TABLE data(id INT)');secondary.execute('INSERT INTO data VALUES (7)');secondary.close()
-app=create_app('ScratchRobin-native-duckdb-session-receipts');app.PGADMIN_RUNTIME=False;app.PGADMIN_INT_KEY='';app.run_before_app_start();client=app.test_client()
+app=create_app('ScratchRobin-native-duckdb-session-receipts');app.PGADMIN_RUNTIME=False;app.config['USER_CONFIG_LOGIN_REQUIRED']=False;app.PGADMIN_INT_KEY='';app.run_before_app_start();client=app.test_client()
 proof={'complete':False,'platform':sys.platform,'native_version':duckdb.__version__,'history_testing':'not run','full_product_complete':False,'source_sha256':{}}
 for rel in ['web/pgadmin/cdeadmin/providers/duckdb/administration.py','web/pgadmin/cdeadmin/providers/duckdb/attachments.py','web/pgadmin/cdeadmin/providers/duckdb/driver.py','web/pgadmin/cdeadmin/data_studio/studio.py','web/pgadmin/cdeadmin/workspace/service.py','web/pgadmin/browser/server_groups/servers/__init__.py','web/pgadmin/static/js/Dialogs/DuckDBAttachment.jsx','web/pgadmin/cdeadmin/providers/duckdb/provider.py','web/pgadmin/cdeadmin/providers/duckdb/duckdb_dialect_1_5_2.json','web/pgadmin/static/js/Dialogs/ProviderWorkspaceContent.jsx']:
  proof['source_sha256'][rel]=hashlib.sha256((ROOT/rel).read_bytes()).hexdigest()
@@ -44,7 +45,8 @@ for rel in ['tools/cdeadmin_duckdb_session_receipts_qualification.py','web/pgadm
  proof['source_sha256'][rel]=hashlib.sha256((ROOT/rel).read_bytes()).hexdigest()
 try:
  with app.test_request_context('/'):
-  user=User.query.first();uid=user.id;group=ServerGroup.query.filter_by(user_id=uid).first();app.blueprints['NODE-engine_type'].connector_visibility['duckdb'].set(True,user_id=uid)
+  user=User.query.first();uid=user.id
+  group=ServerGroup.query.filter_by(user_id=uid).first();app.blueprints['NODE-engine_type'].connector_visibility['duckdb'].set(True,user_id=uid)
   server=Server(user_id=uid,servergroup_id=group.id,name='Owned DuckDB metadata',host=None,port=1,username='',maintenance_db=str(path),save_password=0)
   server._cde_endpoint_registration=registration_profile('duckdb-native');server._cde_endpoint_route_configuration={'database':str(path),'filesystem_root':str(out),'database_create_root':str(out)}
   db.session.add(server);db.session.commit();sid=server.id;target=str(uuid.uuid4());db.session.add(EndpointDatabaseTarget(id=target,endpoint_id=server.endpoint_profile.id,display_name=path.name,database=str(path),configuration='{}',active=1));db.session.commit()
@@ -224,6 +226,9 @@ try:
   assert encryption_canary.encode() not in file.read_bytes()
   if args.encrypted_copy:assert browser_key.encode() not in file.read_bytes()
  hidden=out/'offline-primary.duckdb';path.rename(hidden)
+ # Release this process's embedded application-store attachments so the restarted process can open the same files.
+ with app.app_context():
+  db.session.remove();db.engine.dispose()
  try:
   with (out/'restart.log').open('w') as log:
    subprocess.run([sys.executable,'-B',str(Path(__file__).resolve()),'--output',str(out),'--inspect-existing'],check=True,stdout=log,stderr=subprocess.STDOUT,timeout=90)

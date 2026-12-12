@@ -447,15 +447,19 @@ def _relational_editor_evidence(provider, request, engine):
             failures[label] = detail
             return False
 
-    def inspect_created(label, kind, name):
+    def inspect_created(label, kind, name, session_id=None):
+        scoped = (
+            {**request, 'session_id': session_id}
+            if session_id is not None else request
+        )
         try:
-            resources = provider.list_resources(request)
+            resources = provider.list_resources(scoped)
             resource = _target(resources, kind, name)
             if resource is None:
                 failures[label] = 'CreatedResourceMissing'
                 return None
             provider.inspect_resource({
-                **request, 'resource_id': resource['resource_id'],
+                **scoped, 'resource_id': resource['resource_id'],
             })
             record(kind, 'inspect')
         except Exception as exc:
@@ -2943,25 +2947,32 @@ def _relational_editor_evidence(provider, request, engine):
                     )
 
         secret_value = secrets.token_urlsafe(24)
+        # Secrets are managed on a retained editor session (DuckDB: native secret storage follows the session).
+        secret_session = provider.open_session(request)
         if attempt(
             'secret.create', 'secret', 'create', {
                 'name': 'cde_editor_http',
                 'secret_type': 'HTTP',
-                'scope': 'https://cdeadmin.invalid',
-                'persistent': True,
-                'properties': {'bearer_token': secret_value},
-            },
+                'persistence_mode': 'PERSISTENT',
+                'storage': 'local_file',
+                'properties': {
+                    'scope': ['https://cdeadmin.invalid'],
+                    'bearer_token': secret_value,
+                },
+            }, session_id=secret_session['session_id'],
         ):
             secret = inspect_created(
-                'secret.inspect', 'secret', 'cde_editor_http'
+                'secret.inspect', 'secret', 'cde_editor_http',
+                session_id=secret_session['session_id'],
             )
             if secret is not None:
                 attempt(
                     'secret.drop', 'secret', 'drop', {
                         'cascade': False,
-                        'confirmation': 'drop-live-editor-secret',
-                    }, secret,
+                        'confirmation': 'cde_editor_http',
+                    }, secret, session_id=secret_session['session_id'],
                 )
+        provider.close_session({'session_id': secret_session['session_id']})
         secret_value = ''
 
         if attempt(
@@ -2996,6 +3007,36 @@ def _relational_editor_evidence(provider, request, engine):
                         'confirmation': 'drop-live-editor-sequence',
                     }, sequence,
                 )
+
+        # DuckDB alters sequence parameters by CREATE OR REPLACE and says so; the state reset is confirmed explicitly.
+        if attempt(
+            'sequence.create-contract', 'sequence', 'create', {
+                'name': 'seq_contract_qual', 'parent': 'main',
+                'start': 1, 'increment': 1, 'cycle': False,
+            },
+        ):
+            sequence = inspect_created(
+                'sequence.inspect-contract', 'sequence', 'seq_contract_qual'
+            )
+            if sequence is not None:
+                attempt(
+                    'sequence.alter', 'sequence', 'alter', {
+                        'start': 100, 'increment': 10, 'no_minimum': True,
+                        'maximum': 1000, 'cycle': False,
+                        'reset_state_confirmed': True,
+                        'comment': 'Qualified sequence replacement',
+                    }, sequence,
+                )
+                sequence = inspect_created(
+                    'sequence.inspect-altered', 'sequence', 'seq_contract_qual'
+                )
+                if sequence is not None:
+                    attempt(
+                        'sequence.drop-contract', 'sequence', 'drop', {
+                            'cascade': False,
+                            'confirmation': 'seq_contract_qual',
+                        }, sequence,
+                    )
 
         if attempt(
             'type.create', 'type', 'create', {

@@ -423,6 +423,13 @@ def compile_operation(route, draft, origin, before, *, handle=None, authorize_se
                     row['path'] == identity['path'] and row['name'] == origin[0] for row in before)):
                 raise ValueError('The registered primary file cannot be reattached through another alias')
             target_spec = identity['path']
+            if (not memory and not read_only and not identity.get('ignored') and 'storage_version' not in draft.get('storage_options', {})
+                    and not os.path.exists(identity['path'])):
+                # A file this attachment creates stays openable by the older tested DuckDB until the owner moves the shipped library.
+                from .storage_lifecycle import default_created_storage_version
+                created_version = default_created_storage_version()
+                if created_version:
+                    options.append("STORAGE_VERSION '" + created_version + "'")
             attach_opts = ['READ_ONLY' if read_only else 'READ_WRITE', *options]
 
         elif source_type == 'httpfs':

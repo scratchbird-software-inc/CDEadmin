@@ -412,3 +412,10 @@ def test_native_type_resolution_keeps_attached_catalog_identity(client, tmp_path
         item['display_path'] == ['other_catalog', 'main', 'details'])
     assert resource['native']['catalog_metadata']['resolved_type'] == (
         'STRUCT(x INTEGER, y VARCHAR)')
+
+
+def test_statement_the_python_client_cannot_name_still_executes(client, tmp_path):
+    # DuckDB 2.0.1 parses UPDATE EXTENSIONS but its Python client has no StatementType for it.
+    h, _ = open_database(client, tmp_path)
+    pages = execute(client, h, 'UPDATE EXTENSIONS')
+    assert not pages[-1]['payload'].get('error'), pages[-1]

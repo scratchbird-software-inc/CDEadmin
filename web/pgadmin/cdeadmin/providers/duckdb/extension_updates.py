@@ -5,15 +5,28 @@ from copy import deepcopy
 from ...sdk import RelationalClientError
 from ...security.redaction import redact_text
 from .object_metadata import native
+from . import versions
 
-FIELDS = ('extension_name', 'loaded', 'installed', 'install_path', 'description',
+BASE_FIELDS = ('extension_name', 'loaded', 'installed', 'install_path', 'description',
     'aliases', 'extension_version', 'install_mode', 'installed_from')
-SELECT = 'SELECT ' + ','.join(FIELDS) + ' FROM duckdb_extensions() ORDER BY extension_name'
+# DuckDB 2.0 adds the signing key fingerprint; every column the running engine reports is kept.
+FIELDS = BASE_FIELDS + ('signature_key_fingerprint',)
+
+
+def present_fields(connection):
+    columns = {row[0] for row in connection.execute('SELECT column_name FROM (DESCRIBE SELECT * FROM duckdb_extensions())').fetchall()}
+    return tuple(name for name in FIELDS if name in columns)
+
+
+def complete(row):
+    return set(BASE_FIELDS) <= set(row) <= set(FIELDS)
 OPERATIONS = frozenset({('extension', 'update'), ('database', 'update_extensions')})
 
 
 def inventory(connection):
-    rows = [dict(zip(FIELDS, row)) for row in connection.execute(SELECT).fetchall()]
+    fields = present_fields(connection)
+    rows = [dict(zip(fields, row)) for row in connection.execute(
+        'SELECT ' + ','.join(fields) + ' FROM duckdb_extensions() ORDER BY extension_name').fetchall()]
     for row in rows:
         if isinstance(row['installed_from'], str):
             row['installed_from'] = redact_text(row['installed_from'])
@@ -40,7 +53,7 @@ def compile_operation(adapter, request):
         raise RelationalClientError('Select an exact DuckDB extension update address')
     value = native(target)
     observed_context = value.get('extension_update_context')
-    if not isinstance(observed_context, Mapping) or observed_context.get('runtime_version') != 'v1.5.2':
+    if not isinstance(observed_context, Mapping) or not versions.tracked(observed_context.get('runtime_version')):
         raise RelationalClientError('Exact native DuckDB extension installation context is unavailable')
     if kind == 'extension':
         baseline = value.get('catalog_metadata')
@@ -55,7 +68,7 @@ def compile_operation(adapter, request):
         if not isinstance(baseline, list):
             raise RelationalClientError('Complete native DuckDB extension inventory is unavailable')
         source = 'UPDATE EXTENSIONS'
-    if any(not isinstance(row, Mapping) or set(row) != set(FIELDS) for row in baseline):
+    if any(not isinstance(row, Mapping) or not complete(row) for row in baseline):
         raise RelationalClientError('Complete native DuckDB extension facts are required')
     return {'statements': [{'source': source, 'parameters': ()}],
         'duckdb_extension_update': {'kind': kind, 'operation': operation,

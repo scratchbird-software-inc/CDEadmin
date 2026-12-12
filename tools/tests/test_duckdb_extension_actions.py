@@ -1,5 +1,6 @@
 """Exact extension sources, original native-session effects and non-replay."""
 from unittest.mock import patch
+import duckdb
 import pytest
 import test_cdeadmin_relational_providers  # noqa: F401
 from pgadmin.cdeadmin.providers.duckdb.provider import _create_client
@@ -81,7 +82,7 @@ def test_repository_source_access_resolves_native_platform_version_and_alias_wit
     compiled=module.compile_operation(route,{'action':'install','extension_name':'httpfs',
         'repository_kind':'ALIAS','repository':'core','version':'13e18b3'})
     observed=module.source_access(handle,compiled,module.inventory(handle),module.environment(handle),None)
-    assert observed['lookup_url']=='http://extensions.duckdb.org/httpfs/13e18b3/v1.5.2/'+handle.execute('PRAGMA platform').fetchone()[0]+'/httpfs.duckdb_extension.gz'
+    assert observed['lookup_url']=='http://extensions.duckdb.org/httpfs/13e18b3/v'+duckdb.__version__+'/'+handle.execute('PRAGMA platform').fetchone()[0]+'/httpfs.duckdb_extension.gz'
     assert observed['selected_http_identity'] is None
     assert observed['native_authentication_success_inferred'] is False
     assert observed['credential_values_observed'] is False

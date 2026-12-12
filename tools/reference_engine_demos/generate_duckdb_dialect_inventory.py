@@ -8,7 +8,11 @@
 #
 ##########################################################################
 
-"""Generate the exact DuckDB 1.5.2 dialect inventory from local evidence."""
+"""Generate the exact DuckDB dialect inventory for one reference version from local evidence.
+
+DuckDB 1.x parses with a bison grammar (``third_party/libpg_query/grammar``); 2.x parses with a PEG grammar
+(``src/parser/peg/grammar``). The runtime half of the inventory is the same for both: it is read from the running library.
+"""
 
 from __future__ import annotations
 
@@ -22,7 +26,12 @@ import duckdb
 
 
 REFERENCE_VERSION = '1.5.2'
-GRAMMAR_RELATIVE = Path('third_party/libpg_query/grammar')
+#: Where each major version keeps its grammar, and how its statements and commands are read.
+GRAMMARS = {
+    '1': ('bison', Path('third_party/libpg_query/grammar')),
+    '2': ('peg', Path('src/parser/peg/grammar')),
+}
+GRAMMAR_RELATIVE = GRAMMARS['1'][1]
 EXCEPTION_RELATIVE = Path('src/include/duckdb/common/exception.hpp')
 
 
@@ -43,8 +52,40 @@ def _record(item_id, native_name, source, **details):
     }
 
 
-def _grammar_inventory(source_root):
-    grammar_root = source_root / GRAMMAR_RELATIVE
+def _grammar_inventory(source_root, version=REFERENCE_VERSION):
+    kind, relative_root = GRAMMARS[version.split('.')[0]]
+    if kind == 'peg':
+        return _peg_grammar_inventory(source_root, relative_root)
+    return _bison_grammar_inventory(source_root, relative_root)
+
+
+def _peg_grammar_inventory(source_root, relative_root):
+    """DuckDB 2.x: one statement per ``statements/*.gram`` file and one command per ``Name <-`` rule in any ``.gram`` file."""
+    grammar_root = source_root / relative_root
+    files = sorted(grammar_root.rglob('*.gram'))
+    if not files:
+        raise RuntimeError('DuckDB PEG grammar sources are unavailable')
+    statements = []
+    commands = []
+    for file_position, path in enumerate(files, 1):
+        relative = path.relative_to(source_root).as_posix()
+        text = path.read_text(encoding='utf-8')
+        if path.parent.name == 'statements':
+            statements.append(_record(
+                f'statements.{len(statements) + 1:04d}', path.stem,
+                relative, sha256=_sha256(path),
+            ))
+        for match in re.finditer(r'(?m)^([A-Za-z_][A-Za-z0-9_]*)\s*<-', text):
+            line = text.count('\n', 0, match.start()) + 1
+            commands.append(_record(
+                f'commands.{len(commands) + 1:04d}', match.group(1),
+                f'{relative}:{line}', grammar_file=file_position,
+            ))
+    return files, statements, commands
+
+
+def _bison_grammar_inventory(source_root, relative_root):
+    grammar_root = source_root / relative_root
     files = sorted(grammar_root.rglob('*.y'))
     if not files:
         raise RuntimeError('DuckDB grammar sources are unavailable')
@@ -93,10 +134,10 @@ def _diagnostics(source_root):
     return records
 
 
-def _runtime_inventory():
-    if duckdb.__version__ != REFERENCE_VERSION:
+def _runtime_inventory(version=REFERENCE_VERSION):
+    if duckdb.__version__ != version:
         raise RuntimeError(
-            f'DuckDB runtime must be {REFERENCE_VERSION}, got '
+            f'DuckDB runtime must be {version}, got '
             f'{duckdb.__version__}'
         )
     connection = duckdb.connect(':memory:')
@@ -186,9 +227,9 @@ def _runtime_inventory():
     }
 
 
-def generate(source_root, source_archive):
-    files, statements, commands = _grammar_inventory(source_root)
-    inventories = _runtime_inventory()
+def generate(source_root, source_archive, version=REFERENCE_VERSION):
+    files, statements, commands = _grammar_inventory(source_root, version)
+    inventories = _runtime_inventory(version)
     inventories.update({
         'statements': statements,
         'commands': commands,
@@ -202,14 +243,14 @@ def generate(source_root, source_archive):
     }
     return {
         'schema': 'cdeadmin.engine-dialect-inventory.v1',
-        'inventory_id': 'duckdb.dialect-inventory.1.5.2.v1',
+        'inventory_id': f'duckdb.dialect-inventory.{version}.v1',
         'engine_id': 'duckdb',
-        'reference_version': REFERENCE_VERSION,
-        'collection_authority': 'DuckDB 1.5.2 runtime and source parser',
+        'reference_version': version,
+        'collection_authority': f'DuckDB {version} runtime and source parser',
         'source_evidence': {
             'archive': source_archive.name,
             'archive_sha256': _sha256(source_archive),
-            'grammar_root': GRAMMAR_RELATIVE.as_posix(),
+            'grammar_root': GRAMMARS[version.split('.')[0]][1].as_posix(),
             'grammar_file_count': len(files),
             'exception_catalog': EXCEPTION_RELATIVE.as_posix(),
         },
@@ -230,9 +271,12 @@ def main():
     parser.add_argument('--source-root', type=Path, required=True)
     parser.add_argument('--source-archive', type=Path, required=True)
     parser.add_argument('--output', type=Path, required=True)
+    parser.add_argument('--reference-version', default=REFERENCE_VERSION,
+                        help='the DuckDB release the running library and the source tree both are')
     options = parser.parse_args()
     document = generate(
-        options.source_root.resolve(), options.source_archive.resolve()
+        options.source_root.resolve(), options.source_archive.resolve(),
+        options.reference_version,
     )
     options.output.parent.mkdir(parents=True, exist_ok=True)
     options.output.write_text(

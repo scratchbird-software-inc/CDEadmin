@@ -9,6 +9,7 @@ import uuid
 from pgadmin.cdeadmin.sdk import (
     RelationalDBAPIClient, RelationalClientError, load_optional_module,
 )
+from . import versions
 from .values import parameters, scalar
 from .unions import project, restore
 
@@ -39,6 +40,29 @@ def viability(connection):
         if 'current transaction is aborted' in str(exc).lower():
             return 'aborted'
         raise
+
+
+def unique_labels(names):
+    """Result labels with repeated names told apart as ``name``, ``name_1``, ``name_2``.
+
+    DuckDB 1.5 did this itself when a relation was materialised; 2.0 reports the repeated names unchanged. Values are positional, so no data is
+    ever lost either way, but a grid and a saved layout address a column by its label, so the provider makes the labels distinct on every version.
+    """
+    names = [str(name) for name in names]
+    taken, seen, result = set(names), {}, []
+    for name in names:
+        if names.count(name) == 1 or name not in seen:
+            seen[name] = 0
+            result.append(name)
+            continue
+        while True:
+            seen[name] += 1
+            candidate = f'{name}_{seen[name]}'
+            if candidate not in taken:
+                break
+        taken.add(candidate)
+        result.append(candidate)
+    return result
 
 
 class Execution:
@@ -107,15 +131,14 @@ class Execution:
                                 'plan': None,
                                 'measurement_scope': 'native parse; dispatch and local fetch/encode, including consumer backpressure'}
                 dispatch_started = time.perf_counter_ns()
-                if statement.type != duckdb.StatementType.TRANSACTION:
+                if versions.statement_type(statement) != duckdb.StatementType.TRANSACTION:
                     self.connection.execute(
                         'SET arrow_lossless_conversion=true')
                 if self.stop.is_set():
                     self.cancelled_before_execution = True
                     break
                 kinds = None
-                if (duckdb.ExpectedResultType.QUERY_RESULT in
-                        statement.expected_result_type):
+                if versions.returns_rows(statement):
                     relation = self.connection.sql(statement.query,
                                                    params=self.bound)
                     if relation is None:
@@ -126,10 +149,10 @@ class Execution:
                         self.metrics['fetch_ms'] = 0.0
                         self._put([], [], 0, True)
                         continue
-                    names = list(relation.columns)
+                    names = unique_labels(relation.columns)
                     relation, kinds = project(relation)
                     native = list(zip(names, kinds))
-                    if statement.type == duckdb.StatementType.SELECT and self.stop.is_set():
+                    if versions.statement_type(statement) == duckdb.StatementType.SELECT and self.stop.is_set():
                         self.cancelled_before_execution = True
                         break
                     reader = relation.to_arrow_reader(256)

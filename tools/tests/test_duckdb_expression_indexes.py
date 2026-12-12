@@ -95,6 +95,7 @@ def test_invalid_or_unqualified_inputs_fail_before_native_mutation(native, draft
 def test_plan_parses_but_never_evaluates_an_expression(native):
     client, source, route = native
     calls = []
+    source.execute('SELECT 1').fetchall()  # DuckDB 2.0 refuses create_function while the session's last result is unfinished
     source.create_function('owned_observer', lambda x: calls.append(x) or x, ['INTEGER'], 'INTEGER')
     client.plan_admin_operation(request(route, terms=[{'kind':'expression', 'value':'owned_observer(id)'}]))
     assert calls == []

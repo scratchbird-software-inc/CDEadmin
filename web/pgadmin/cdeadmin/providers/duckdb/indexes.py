@@ -1,5 +1,6 @@
 """Typed ordered native ART index terms; parse expressions without execution."""
 from ...sdk.relational import RelationalClientError
+from . import versions
 
 
 def compile_create(adapter, request):
@@ -10,8 +11,8 @@ def compile_create(adapter, request):
         raise RelationalClientError('Native index options must be an object')
     if set(options) - {'parent', 'table', 'columns', 'terms', 'unique', 'method', 'index_options'}:
         raise RelationalClientError('Unknown DuckDB index option')
-    if duckdb.__version__ != '1.5.2':
-        raise RelationalClientError('Native index terms need the qualified DuckDB 1.5.2 parser')
+    if not versions.tracked(duckdb.__version__):
+        raise RelationalClientError('Native index terms need a qualified DuckDB parser')
     if options.get('method', 'ART') != 'ART':
         raise RelationalClientError('Extension index methods need their qualified native adapter')
     extra = options.get('index_options', {})

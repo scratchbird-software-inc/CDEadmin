@@ -15,6 +15,7 @@ from pgadmin.cdeadmin.sdk import (
 from ..relational_admin import (
     RelationalAdminDialect,
 )
+from . import versions
 from .administration import DuckDBAdministration
 from .driver import DuckDBClient
 from .object_metadata import KINDS as COMMENT_KINDS
@@ -26,7 +27,7 @@ from ...sdk import sql_dialects
 
 
 PROFILE = PilotProfile(
-    'org.cdeadmin.duckdb', 'duckdb-native', 'duckdb', 'DuckDB', '1.5.2',
+    'org.cdeadmin.duckdb', 'duckdb-native', 'duckdb', 'DuckDB', versions.REFERENCE,
     'embedded_duckdb', 'relational', 'duckdb-sql', 'DuckDB SQL',
     'duckdb-native-transaction', 'columnar',
     ('database', 'attached-database', 'schema', 'table', 'column', 'view',
@@ -56,18 +57,19 @@ PROFILE = PilotProfile(
         ),
     },
     semantic_materialization_kind='materialization',
-    dialect_contract_id='duckdb.dialect.1.5.2.v1',
+    dialect_contract_id=f'duckdb.dialect.{versions.REFERENCE}.v1',
     dialect_evidence=(
-        'duckdb-1.5.2-source-and-runtime-inventory',
-        'duckdb-1.5.2-task-live-execution',
+        f'duckdb-{versions.REFERENCE}-source-and-runtime-inventory',
+        f'duckdb-{versions.REFERENCE}-task-live-execution',
     ),
-    dialect_contract_file='duckdb_dialect_1_5_2.json',
-    metrics_contract_file='duckdb_metrics_1_5_2.json',
+    dialect_contract_file=f'duckdb_dialect_{versions.REFERENCE.replace(".", "_")}.json',
+    metrics_contract_file=f'duckdb_metrics_{versions.REFERENCE.replace(".", "_")}.json',
     query_plan_templates=(
         ('DuckDB physical query plan', 'EXPLAIN {source}'),
         ('DuckDB profiled query plan', 'EXPLAIN ANALYZE {source}'),
     ),
     support_policy=True,
+    tested_versions=versions.TESTED,
 )
 
 
@@ -205,10 +207,10 @@ class DuckDBPilotProvider(NativeEditorProvider, ActualEnginePilotProvider):
                 result_types = result_types or []
                 parameter_types = parameter_types or []
                 names = []
-                if not statement.named_parameters and statement.type == StatementType.SELECT:
+                if not statement.named_parameters and versions.statement_type(statement) == StatementType.SELECT:
                     names = [row[0] for row in handle.execute(f'DESCRIBE {statement.query}').fetchall()]
                 return {
-                    'statement_type': statement.type.name,
+                    'statement_type': getattr(versions.statement_type(statement), 'name', '???'),
                     'statement_execution_requested': False,
                     'columns_complete': len(names) == len(result_types),
                     'parameters_complete': all(item != 'UNKNOWN' for item in parameter_types),

@@ -5,6 +5,7 @@ import os
 import uuid
 
 from ..embedded_route import contained_database
+from . import versions
 from .provider import _create_client
 from pgadmin.cdeadmin.sdk import RelationalClientError
 
@@ -147,7 +148,7 @@ class DuckDBMonitor:
             return {
                 'status': 'available',
                 'scope': 'database',
-                'contract_id': 'duckdb.metrics.1.5.2.v1',
+                'contract_id': f'duckdb.metrics.{versions.REFERENCE}.v1',
                 'sample_id': str(uuid.uuid4()),
                 'source_epoch': self._epoch,
                 'ended_at': ended_at,

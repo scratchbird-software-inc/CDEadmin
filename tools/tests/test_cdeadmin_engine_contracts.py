@@ -293,7 +293,7 @@ def test_firebird_exact_dialect_and_metric_inventories_are_activated():
         FIREBIRD_ADMINISTRATION.dialect_task_ids(),
     )
     assert len(checked_dialect['inventories']['lexical_rules']) == 518
-    assert len(checked_dialect['task_templates']) == 130
+    assert len(checked_dialect['task_templates']) == 132
 
     document = json.loads((
         WEB / 'pgadmin/cdeadmin/providers/firebird/'
@@ -323,36 +323,36 @@ def test_duckdb_exact_dialect_inventory_activates_generated_tasks():
     )
     assert result['dialect']['state'] == 'passed'
     assert result['dialect']['contract_id'] == (
-        'duckdb.dialect.1.5.2.v1'
+        'duckdb.dialect.2.0.1.v1'
     )
     assert result['metrics']['state'] == 'passed'
     assert result['metrics']['contract_id'] == (
-        'duckdb.metrics.1.5.2.v1'
+        'duckdb.metrics.2.0.1.v1'
     )
     document = json.loads((
         WEB / 'pgadmin/cdeadmin/providers/duckdb/'
-        'duckdb_dialect_1_5_2.json'
+        'duckdb_dialect_2_0_1.json'
     ).read_text(encoding='utf-8'))
     checked = validate_dialect_contract(
         document, DUCKDB, DUCKDB_ADMINISTRATION.dialect_task_ids()
     )
     assert checked['coverage']['authoritative_task_count'] == 45
     assert checked['coverage']['authoritative_inventory_counts'] == {
-        'lexical_rules': 489,
-        'statements': 42,
-        'commands': 511,
-        'data_types': 244,
-        'functions': 2946,
-        'operators': 221,
-        'session_settings': 157,
-        'diagnostics': 43,
+        'lexical_rules': 508,
+        'statements': 41,
+        'commands': 1148,
+        'data_types': 317,
+        'functions': 3327,
+        'operators': 241,
+        'session_settings': 167,
+        'diagnostics': 45,
     }
     metrics_document = json.loads((
         WEB / 'pgadmin/cdeadmin/providers/duckdb/'
-        'duckdb_metrics_1_5_2.json'
+        'duckdb_metrics_2_0_1.json'
     ).read_text(encoding='utf-8'))
     checked_metrics = validate_metrics_contract(metrics_document, DUCKDB)
-    assert checked_metrics['authoritative_observation_count'] == 58
+    assert checked_metrics['authoritative_observation_count'] == 59
     assert checked_metrics['authoritative_metric_count'] == 12
 
 

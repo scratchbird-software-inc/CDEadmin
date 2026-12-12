@@ -5094,6 +5094,21 @@ def test_sequence_replacement_does_not_drop_native_dependents(tmp_path):
             'owner', 'binding', 'file-1')
         outcome = applications.apply(request(receipt), 'owner', 'binding',
             lambda record: apply_review(provider, route, record))
+        observer = None
+        if not duckdb.__version__.startswith('1.'):
+            # DuckDB 2.0 refuses CREATE OR REPLACE SEQUENCE while a table default depends on it; the provider rolls the
+            # whole review back and leaves the sequence and its dependent untouched.
+            assert outcome['state'] == 'rolled_back', outcome
+            assert outcome['outcome']['error_type'] == 'DependencyException', outcome
+            observer = duckdb.connect(route['database'])
+            assert observer.execute("SELECT start_value FROM duckdb_sequences() "
+                "WHERE sequence_name='counter'").fetchone() == (3,)
+            assert observer.execute("SELECT count(*) FROM duckdb_tables() "
+                "WHERE table_name='dependent'").fetchone() == (1,)
+            observer.execute('INSERT INTO dependent DEFAULT VALUES')
+            assert observer.execute('SELECT id FROM dependent').fetchone() == (3,)
+            observer.close()
+            return
         assert outcome['state'] == 'committed' and outcome['outcome']['rediscovery_verified'], outcome
         observer = duckdb.connect(route['database'])
         assert observer.execute("SELECT start_value FROM duckdb_sequences() "
@@ -5153,6 +5168,16 @@ def test_reviewed_native_complete_type_replacement(tmp_path, name, original_type
             'owner', 'binding', 'file-1')
         outcome = applications.apply(request(receipt), 'owner', 'binding',
             lambda record: apply_review(provider, route, record))
+        if name == 'payload' and not duckdb.__version__.startswith('1.'):
+            # DuckDB 2.0 refuses to replace a type that a table column uses; the review rolls back and nothing changes.
+            assert outcome['state'] == 'rolled_back', outcome
+            assert outcome['outcome']['error_type'] == 'DependencyException', outcome
+            observer = duckdb.connect(route['database'])
+            assert observer.execute("SELECT data_type FROM duckdb_columns() "
+                "WHERE table_name='typed_payload' AND column_name='value'").fetchone() == (
+                    'STRUCT(k INTEGER, l VARCHAR)',)
+            observer.close()
+            return
         assert outcome['state'] == 'committed' and outcome['outcome']['rediscovery_verified'], outcome
         observer = duckdb.connect(route['database'])
         assert observer.execute(

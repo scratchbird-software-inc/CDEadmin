@@ -12,6 +12,7 @@ from urllib.parse import urlsplit
 from ...sdk import RelationalClientError
 from ...security.redaction import redact_text
 from ..embedded_route import contained_database
+from . import versions
 from .attachments import catalogs
 from .extension_updates import inventory, context
 
@@ -22,7 +23,7 @@ SETTINGS=('enable_external_access','allow_unsigned_extensions','allow_community_
 
 def environment(handle):
     result=context(handle)
-    if result['runtime_version']!='v1.5.2':raise ValueError('Exact native DuckDB 1.5.2 session required')
+    if not versions.tracked(result['runtime_version']):raise ValueError('A qualified native DuckDB session is required')
     result['settings']=dict(handle.execute('SELECT name,value FROM duckdb_settings() WHERE name IN ('+
         ','.join(['?']*len(SETTINGS))+') ORDER BY name',SETTINGS).fetchall())
     if set(result['settings'])!=set(SETTINGS):raise ValueError('Native extension admission settings are unavailable')
@@ -74,7 +75,7 @@ def source_access(handle, compiled, before, observed_environment, authorize_secr
         version = draft.get('version', '')
         name = compiled['extension_name']
         suffix = '/' + name + '/' + version if version else ''
-        url = base + suffix + '/v1.5.2/' + platform + '/' + name + '.duckdb_extension.gz'
+        url = base + suffix + '/' + versions.tag(handle.execute('SELECT library_version FROM pragma_version()').fetchone()[0]) + '/' + platform + '/' + name + '.duckdb_extension.gz'
         if base.startswith('http://') and loaded:url = 'https://' + url[len('http://'):]
     public_url(url)
     matches = handle.execute("SELECT name,persistent,storage FROM which_secret(?,'http')", [url]).fetchall()

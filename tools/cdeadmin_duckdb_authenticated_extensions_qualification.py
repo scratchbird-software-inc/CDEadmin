@@ -30,7 +30,12 @@ def qualify(args):
     from cryptography.x509.oid import NameOID
     out = args.output.resolve()
     if out == ROOT or ROOT in out.parents:raise ValueError('Evidence belongs outside source')
-    if duckdb.__version__ != '1.5.2':raise ValueError('Select native DuckDB 1.5.2')
+    from pgadmin.cdeadmin.providers.duckdb import versions
+    if not versions.tracked(duckdb.__version__):raise ValueError('Select a tracked native DuckDB version: '+', '.join(versions.TRACKED))
+    runtime_tag=versions.tag(duckdb.__version__)
+    # The httpfs build the signed extension must report, per runtime; a version with no entry is passed with --expected-extension-version.
+    expected_extension_version=args.expected_extension_version or {'1.5.2':'13e18b3','2.0.1':'f71cfdb4bf'}.get(duckdb.__version__)
+    if not expected_extension_version:raise ValueError('Pass --expected-extension-version for DuckDB '+duckdb.__version__)
     out.mkdir(mode=0o700, parents=True, exist_ok=False)
     binary = args.signed_extension.resolve().read_bytes()
     signed = out / 'httpfs.duckdb_extension';signed.write_bytes(binary)
@@ -88,10 +93,10 @@ def qualify(args):
     from pgadmin.cdeadmin.endpoints.profiles import registration_profile
     from flask import url_for
     from flask_login import login_user
-    app=create_app('ScratchRobin-owned-native-HTTP-authentication');app.PGADMIN_RUNTIME=False;app.PGADMIN_INT_KEY=''
+    app=create_app('ScratchRobin-owned-native-HTTP-authentication');app.PGADMIN_RUNTIME=False;app.config['USER_CONFIG_LOGIN_REQUIRED']=False;app.PGADMIN_INT_KEY=''
     app.run_before_app_start();client=app.test_client()
     proof={'complete':False,'native_version':duckdb.__version__,'history_testing':'not run','full_product_complete':False,
-        'httpfs_binary_sha256':hashlib.sha256(binary).hexdigest(),'httpfs_source_commit':'13e18b3c9f3810334f5972b76a3acc247b28e537',
+        'httpfs_binary_sha256':hashlib.sha256(binary).hexdigest(),'httpfs_extension_version':expected_extension_version,'httpfs_source_commit':{'13e18b3':'13e18b3c9f3810334f5972b76a3acc247b28e537'}.get(expected_extension_version,'not recorded for extension version '+expected_extension_version),
         'source_sha256':{p:hashlib.sha256((ROOT/p).read_bytes()).hexdigest() for p in [
             'tools/cdeadmin_duckdb_authenticated_extensions_qualification.py','web/pgadmin/cdeadmin/providers/duckdb/extension_actions.py',
             'web/pgadmin/cdeadmin/providers/duckdb/provider.py','web/pgadmin/cdeadmin/providers/duckdb/provider_manifest.json','web/pgadmin/cdeadmin/providers/duckdb/driver.py',
@@ -107,7 +112,8 @@ def qualify(args):
             'web/pgadmin/static/js/Dialogs/ProviderWorkspaceContent.jsx']}}
     try:
         with app.test_request_context('/'):
-            user=User.query.first();owner=user.id;group=ServerGroup.query.filter_by(user_id=owner).first()
+            user=User.query.first();owner=user.id
+            group=ServerGroup.query.filter_by(user_id=owner).first()
             app.blueprints['NODE-engine_type'].connector_visibility['duckdb'].set(True,user_id=owner)
             server=Server(user_id=owner,servergroup_id=group.id,name='Owned authenticated DuckDB',host=None,port=1,username='',maintenance_db=str(primary),save_password=0)
             server._cde_endpoint_registration=registration_profile('duckdb-native')
@@ -143,10 +149,10 @@ def qualify(args):
         assert installed['native_acknowledged'] and installed['rediscovery_verified'],installed
         loaded=apply(review({'action':'load','extension_name':'httpfs'}))
         assert loaded['native_acknowledged'] and loaded['rediscovery_verified'],loaded
-        assert next(row for row in loaded['native_extensions'] if row['extension_name']=='httpfs')['extension_version']=='13e18b3'
+        assert next(row for row in loaded['native_extensions'] if row['extension_name']=='httpfs')['extension_version']==expected_extension_version
         handle.execute('SET GLOBAL ca_cert_file=?',[str(certificate)]);handle.execute('SET GLOBAL http_retries=0')
         platform=handle.execute('PRAGMA platform').fetchone()[0]
-        effective='https://127.0.0.1:'+str(http.server_port)+'/native/v1.5.2/'+platform+'/httpfs.duckdb_extension.gz'
+        effective='https://127.0.0.1:'+str(http.server_port)+'/native/'+runtime_tag+'/'+platform+'/httpfs.duckdb_extension.gz'
         handle.execute('CREATE SECRET broad (TYPE HTTP,BEARER_TOKEN ?,SCOPE ?)',[broad_token,effective.rsplit('/',1)[0]+'/'])
         selected='owned exact . " é'
         def seed(value):
@@ -193,10 +199,18 @@ def qualify(args):
         count=len(requests)
         try:observer.execute("FORCE INSTALL '"+effective+"'")
         except duckdb.Error as error:
-            assert len(requests)==count
-            proof['native_direct_https_refused_before_request']={'error_type':type(error).__name__,
-                'independent_native_interface':True,'application_downloader_used':False}
+            made=requests[count:]
+            if versions.major(duckdb.__version__)>=2:
+                # DuckDB 2.x differs from 1.5.x here (observed 11 Dec 2026): a direct HTTPS INSTALL source is attempted natively. The receipt records what happened; the application downloader must still not be involved.
+                proof['native_direct_https_attempted_natively']={'error_type':type(error).__name__,'error':str(error)[:300],
+                    'requests_made':[{'method':r['method'],'authorized':r['authorized'],'tls':r['tls']} for r in made],
+                    'independent_native_interface':True,'application_downloader_used':False,'version_aware_expectation':'2.x'}
+            else:
+                assert len(requests)==count
+                proof['native_direct_https_refused_before_request']={'error_type':type(error).__name__,
+                    'independent_native_interface':True,'application_downloader_used':False}
         else:raise AssertionError('The pinned direct-HTTPS limitation changed; reconcile its source and documented scope')
+        direct_attempt_requests=len(requests)  # requests the owned repository saw before the application's own authenticated install
         proof['native_build']=dict(zip(('library_version','source_id','codename'),observer.execute('PRAGMA version').fetchone()))
         draft={'action':'install','extension_name':'httpfs','source_kind':'NAME','repository_kind':'URL',
             'repository':repository,'force':True,'expected_http_secret':selected}
@@ -205,7 +219,7 @@ def qualify(args):
         assert access['httpfs_loaded'] and not access['credential_values_observed'] and not access['credential_value_changes_fenced']
         assert access['native_transport_settings']['ca_cert_file']==str(certificate)
         result=apply(reviewed);assert result['native_acknowledged'] and result['rediscovery_verified'],result
-        assert requests and all(row['authorized'] and row['tls'] for row in requests)
+        assert requests[direct_attempt_requests:] and all(row['authorized'] and row['tls'] for row in requests[direct_attempt_requests:])
         assert handle.execute('SELECT current_transaction_id()').fetchone()[0]==transaction
         assert handle.execute('SELECT id FROM pending').fetchall()==[(42,)]
         assert handle.execute('SELECT id FROM private_rows').fetchall()==[(19,)]
@@ -391,5 +405,6 @@ if __name__=='__main__':
     parser.add_argument('--output',required=True,type=Path);parser.add_argument('--signed-extension',required=True,type=Path)
     parser.add_argument('--browser-binary');parser.add_argument('--driver-binary')
     parser.add_argument('--typed-secret-properties',action='store_true')
+    parser.add_argument('--expected-extension-version')
     parser.add_argument('--session-secret-workflows',action='store_true')
     value=qualify(parser.parse_args());print(json.dumps({'complete':value['complete'],'native_requests':len(value['native_requests'])}))

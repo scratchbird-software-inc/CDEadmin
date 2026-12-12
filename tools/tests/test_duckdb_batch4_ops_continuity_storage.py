@@ -28,8 +28,10 @@ from pgadmin.cdeadmin.providers.duckdb import (
 
 def test_du_aud_18_shell_provenance_and_matching_vs_mismatched_cli(tmp_path):
     prov = shell_tool.inspect_shell_provenance()
-    assert prov['python_runtime']['version'] == '1.5.2'
-    assert prov['python_runtime']['source_id'] == '8a5851971f'
+    # DuckDB's own source ids for the tracked releases.
+    expected = {'1.5.2': '8a5851971f', '2.0.1': '8d78114e90'}
+    assert prov['python_runtime']['version'] == duckdb.__version__
+    assert prov['python_runtime']['source_id'] == expected[duckdb.__version__]
 
     # Mismatched CLI binary wrapper MUST fail closed
     bad_cli = tmp_path / 'fake_duckdb_mismatch'
@@ -312,7 +314,8 @@ def test_du_aud_20_physical_continuity_wal_crash_drill_and_cutover(tmp_path):
 def test_du_aud_21_storage_header_inspection_upgrade_downgrade_and_encryption(tmp_path):
     # 1. Default file uses v1.0.0 compatibility (version_number == 64, serialization_compatibility == 1)
     v64_file = tmp_path / 'legacy_compat.duckdb'
-    c64 = duckdb.connect(str(v64_file))
+    # DuckDB 2.x writes a newer 'latest' storage version by default; ask for v1.0.0 explicitly so both versions give 64.
+    c64 = duckdb.connect(str(v64_file), config={'storage_compatibility_version': 'v1.0.0'})
     c64.execute('CREATE TABLE metrics (k VARCHAR, v INTEGER)')
     c64.execute("INSERT INTO metrics VALUES ('cpu', 85), ('mem', 60)")
     c64.close()
@@ -404,3 +407,22 @@ def test_du_aud_21_storage_header_inspection_upgrade_downgrade_and_encryption(tm
     assert h_fut['valid_duckdb_magic'] is True
     assert h_fut['version_number'] == 99
     assert h_fut['compatible_with_runtime_1_5_2'] is False
+    assert h_fut['compatible_with_runtime'] is False
+
+    # 7. A DuckDB 2.x default ('latest', version_number 999) file is recognised; only a 2.x runtime can open it.
+    if int(duckdb.__version__.split('.')[0]) >= 2:
+        latest_file = tmp_path / 'latest_2x.duckdb'
+        cl = duckdb.connect(str(latest_file))
+        cl.execute('CREATE TABLE t (a INTEGER)')
+        cl.close()
+        h_latest = storage_lifecycle.inspect_storage_header(latest_file)
+        assert h_latest['version_number'] == 999
+        assert h_latest['database_header']['serialization_compatibility'] == 69
+        assert h_latest['compatible_with_runtime'] is True
+        assert h_latest['compatible_with_runtime_1_5_2'] is False
+        # A file Robin creates (migration default) stays openable by DuckDB 1.5.x.
+        made = storage_lifecycle.migrate_storage_profile(
+            {'database': str(latest_file), 'filesystem_root': str(tmp_path)}, {'target_path': 'default_target.duckdb'}
+        )
+        assert made['target_header']['version_number'] == 68
+        assert made['target_header']['compatible_with_runtime_1_5_2'] is True

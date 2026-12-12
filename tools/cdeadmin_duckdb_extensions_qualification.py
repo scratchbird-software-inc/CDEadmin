@@ -15,8 +15,9 @@ def qualify(output):
     from pgadmin.cdeadmin.providers.duckdb.provider import ADMINISTRATION, _create_client, _resources
     from pgadmin.cdeadmin.providers.duckdb import extension_updates as updates
     from pgadmin.cdeadmin.sdk import RelationalClientError
-    if duckdb.__version__ != '1.5.2':
-        raise ValueError('Select exact DuckDB 1.5.2')
+    from pgadmin.cdeadmin.providers.duckdb import versions
+    if not versions.tracked(duckdb.__version__):
+        raise ValueError('Select a tracked native DuckDB version: ' + ', '.join(versions.TRACKED))
     output = Path(output).resolve()
     if output == ROOT or ROOT in output.parents:
         raise ValueError('Evidence belongs outside source')
@@ -46,7 +47,9 @@ def qualify(output):
         columns = [row[0] for row in owner.description]
         expected = [dict(zip(columns, row)) for row in owner.fetchall()]
         actual = [row['native']['catalog_metadata'] for row in _resources(owner, {}) if row['resource_kind'] == 'extension']
-        assert actual == expected and set(columns) == set(updates.FIELDS)
+        # Version-aware: DuckDB 2.x reports one more column (signature_key_fingerprint) than 1.x; the receipt names the expectation.
+        expected_columns = updates.FIELDS if versions.major(duckdb.__version__) >= 2 else updates.BASE_FIELDS
+        assert actual == expected and set(columns) == set(expected_columns)
         proof['all_native_extension_fields_verified'] = {'fields': columns, 'rows': len(actual)}
         resource = target('extension');record = resource['native']['catalog_metadata']
         binary = Path(record['install_path']);info = Path(str(binary)+'.info')

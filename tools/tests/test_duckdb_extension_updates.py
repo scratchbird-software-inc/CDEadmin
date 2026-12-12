@@ -33,7 +33,7 @@ def test_catalog_preserves_every_native_extension_field(fixture):
     columns = [row[0] for row in connection.execute('SELECT * FROM duckdb_extensions()').description]
     expected = sorted([dict(zip(columns, row)) for row in connection.fetchall()], key=lambda row: row['extension_name'])
     actual = sorted([row['native']['catalog_metadata'] for row in rows if row['resource_kind'] == 'extension'], key=lambda row: row['extension_name'])
-    assert actual == expected and set(columns) == set(updates.FIELDS)
+    assert actual == expected and set(updates.BASE_FIELDS) <= set(columns) <= set(updates.FIELDS)
     database = next(row for row in rows if row['resource_kind'] == 'database')
     assert database['native']['extension_inventory'] == actual
 
@@ -111,7 +111,7 @@ def test_repository_credentials_are_not_catalog_facts():
     connection = Mock()
     row = ['httpfs', True, True, '/owned/httpfs.duckdb_extension', 'Native HTTP',
         ['http'], 'version', 'REPOSITORY', 'https://operator:canary-password@repo.invalid/path?token=canary-token']
-    connection.execute.return_value.fetchall.return_value = [row]
+    connection.execute.return_value.fetchall.side_effect = [[(name,) for name in updates.BASE_FIELDS], [row]]
     result = updates.inventory(connection)
     assert result[0]['extension_name'] == 'httpfs' and result[0]['installed'] is True
     assert 'canary-password' not in str(result) and 'canary-token' not in str(result)

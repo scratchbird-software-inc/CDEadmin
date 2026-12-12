@@ -1,6 +1,7 @@
 """Native typed secret constants and caller-owned administration failures."""
 from types import SimpleNamespace
 
+import duckdb
 import pytest
 import test_cdeadmin_relational_providers  # noqa: F401
 
@@ -51,9 +52,17 @@ def test_typed_native_headers_scope_and_boolean_keep_pending_work_and_redact_pre
 def test_native_administration_refusal_does_not_rollback_caller_pending_data(native):
     handle=native.handle;handle.execute('INSERT INTO pending VALUES (42)')
     record=plan(native,'refused',{'unknown_native_http_property':'owned invalid option'})
-    with pytest.raises(RelationalClientError):
+    with pytest.raises(RelationalClientError) as refused:
         ADMINISTRATION.apply(native.client,record,connection=handle)
-    assert handle.execute('SELECT id FROM pending').fetchall()==[(42,)]
+    assert refused.value.rollback_requested is False and refused.value.commit_requested is False
+    if duckdb.__version__.split('.')[0]=='1':
+        assert handle.execute('SELECT id FROM pending').fetchall()==[(42,)]
+    else:
+        # DuckDB 2.0 itself invalidates the explicit transaction on any statement error (1.x kept it usable); the provider still
+        # issues no rollback, and the pending row stays in the aborted transaction until the caller decides.
+        with pytest.raises(duckdb.TransactionException,match='aborted'):
+            handle.execute('SELECT id FROM pending')
+        assert native.client.describe_transaction(handle)['native_transaction_viability']=='aborted'
     native.client.control_transaction(handle,'rollback')
     assert handle.execute('SELECT id FROM pending').fetchall()==[]
 

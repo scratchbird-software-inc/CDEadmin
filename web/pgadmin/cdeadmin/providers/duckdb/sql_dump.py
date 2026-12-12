@@ -552,6 +552,11 @@ def reload_sql_dump(
                 (first_w in {'CREATE', 'DROP'} and 'SECRET' in code_words[:5])):
             raise DuckDBSQLDumpError(f'Disallowed external/secret statement in SQL dump reload: {st.query.strip()[:80]}')
 
+    # A file created here stays openable by DuckDB 1.5.x while running 2.x (explicit version, overridable per request). An existing
+    # file keeps its own storage version: DuckDB refuses to lower it, so nothing is requested for it.
+    if not storage_version and not existed_before:
+        from .storage_lifecycle import default_created_storage_version
+        storage_version = default_created_storage_version()
     cfg = {'storage_compatibility_version': storage_version} if storage_version else {}
     conn = duckdb.connect(db_path, config=cfg) if cfg else duckdb.connect(db_path)
     executed = 0

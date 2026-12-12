@@ -142,6 +142,7 @@ def test_generated_source_value_is_observed_once_for_public_and_identity(native)
         calls.append(value)
         return value
 
+    handle.execute('SELECT 1').fetchall()  # DuckDB 2.0 refuses create_function while the session's last result is unfinished
     handle.create_function('observe_once', observe, side_effects=True)
     handle.execute('CREATE TABLE exact(id INT PRIMARY KEY, '
                    'n INT GENERATED ALWAYS AS (observe_once(id)))')

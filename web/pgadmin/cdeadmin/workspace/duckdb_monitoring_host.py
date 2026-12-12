@@ -9,6 +9,7 @@ from .monitoring_delegation import route_fingerprint
 from .monitoring_host import MonitoringHost, MonitoringHostUnavailable
 from .mysql_monitoring_host import MySQLMonitoringHost, init_app as init_native_host
 from ..providers.embedded_route import contained_database
+from ..providers.duckdb import versions
 
 
 class DuckDBFileGrant:
@@ -116,7 +117,7 @@ class DuckDBMonitoringHost(MySQLMonitoringHost):
         if target is not None:
             latest = (result.get('samples') or [None])[-1]
             result['display_bindings'] = {
-                'contract_id': 'duckdb.metrics.1.5.2.v1',
+                'contract_id': f'duckdb.metrics.{versions.REFERENCE}.v1',
                 'display_only': True,
                 'borrowed_sql_session': False,
                 'fresh_at': latest.get('ended_at') if isinstance(latest, dict) else None,

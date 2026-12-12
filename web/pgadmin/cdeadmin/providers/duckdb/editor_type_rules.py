@@ -6,6 +6,8 @@ Any visible non-core homonym or truncated symbol section disables affected rules
 conservatively (DU-AUD-02).
 """
 
+from . import versions
+
 
 def _core_rows(functions, name, allowed_kinds):
     rows = [row for row in functions if str(row[2]).lower() == name]
@@ -30,7 +32,7 @@ def _unshadowed_special(functions, name):
 
 
 def aggregate_type_rules(version, functions, truncated):
-    if str(version).removeprefix('v') != '1.5.2' or truncated:
+    if not versions.tracked(version) or truncated:
         return {}
     result = {}
     for name in (
@@ -68,9 +70,9 @@ def computed_type_rules(
     types_truncated=False,
     columns_truncated=False,
 ):
-    """Admit non-executing computed completion rules from verified 1.5.2 catalog facts."""
+    """Admit non-executing computed completion rules from verified catalog facts of a qualified version."""
     if (
-        str(version).removeprefix('v') != '1.5.2'
+        not versions.tracked(version)
         or truncated
         or types_truncated
         or columns_truncated

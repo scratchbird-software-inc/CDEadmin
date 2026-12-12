@@ -77,6 +77,18 @@ def test_creation_requires_explicit_intent_and_file_is_not_deleted_on_rollback(f
     handle.rollback();assert path.is_file()
 
 
+def test_created_file_stays_openable_by_the_older_tested_duckdb(fixture):
+    import struct
+    _, handle, _, other = fixture
+    path = other.parent/'older_openable.duckdb'
+    result = apply(fixture, review(fixture, path=str(path), read_only=False, create_if_missing=True))
+    assert result['rediscovery_verified']
+    handle.execute('CHECKPOINT'); handle.rollback()
+    version = struct.unpack('<Q', path.read_bytes()[12:20])[0]
+    # DuckDB 1.x keeps writing 64; 2.x must be told to write a version 1.5 can open (68), not its own newest (999).
+    assert version in (64, 68), version
+
+
 def test_native_ascii_alias_resolution_and_ignore_do_not_read_unused_file(fixture):
     _, handle, _, other = fixture
     record = review(fixture, alias='MiXeD é');assert apply(fixture, record)['rediscovery_verified']

@@ -71,7 +71,7 @@ def python_runtime_identity() -> dict:
         con.close()
     clean_ver = str(lib_ver).lstrip('v')
     if clean_ver != duckdb.__version__ or not PROFILE.accepts_runtime_version(clean_ver):
-        raise DuckDBShellError(f'Loaded Python duckdb library ({lib_ver}) is outside admitted 1.5.2 profile')
+        raise DuckDBShellError(f'Loaded Python duckdb library ({lib_ver}) is outside the qualified DuckDB versions')
     return {
         'version': clean_ver,
         'library_version': str(lib_ver),

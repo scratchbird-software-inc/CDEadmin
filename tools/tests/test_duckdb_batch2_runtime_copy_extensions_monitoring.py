@@ -89,12 +89,15 @@ def test_du_aud_03_runtime_settings_scopes_containment_redaction_and_reset(tmp_p
         # Sensitive setting scope enforcement + redaction when httpfs is loaded
         if any(r[0] == 'httpfs' and r[1] for r in handle.execute('SELECT extension_name, installed FROM duckdb_extensions()').fetchall()):
             handle.execute('LOAD httpfs')
+            # DuckDB 2.0 removed the legacy s3_* credential settings (credentials moved to secrets); the sensitive setting is then http_proxy_password.
+            sensitive = 's3_secret_access_key' if handle.execute(
+                "SELECT count(*) FROM duckdb_settings() WHERE name = 's3_secret_access_key'").fetchone()[0] else 'http_proxy_password'
             with pytest.raises(ValueError, match='supports native scope GLOBAL'):
                 settings_action(client, handle, route, {
-                    'operation': 'set', 'name': 's3_secret_access_key', 'scope': 'SESSION', 'value': 'super-secret-value',
+                    'operation': 'set', 'name': sensitive, 'scope': 'SESSION', 'value': 'super-secret-value',
                 })
             red = settings_action(client, handle, route, {
-                'operation': 'set', 'name': 's3_secret_access_key', 'scope': 'GLOBAL', 'value': 'super-secret-value',
+                'operation': 'set', 'name': sensitive, 'scope': 'GLOBAL', 'value': 'super-secret-value',
             })
             assert red['redacted'] is True
             assert red['observed_value'] == '<redacted>'
@@ -330,7 +333,7 @@ def test_du_aud_40_monitoring_delivers_all_12_authoritative_metrics(tmp_path):
     )
     try:
         sample = monitor.sample()
-        assert sample['contract_id'] == 'duckdb.metrics.1.5.2.v1'
+        assert sample['contract_id'] == 'duckdb.metrics.2.0.1.v1'
         assert set(sample['metrics']) == expected_metric_ids
         assert sample['metrics']['duckdb.approx_database_count.approx_count'] >= 1
         assert sample['metrics']['duckdb.connection_count.count'] >= 1

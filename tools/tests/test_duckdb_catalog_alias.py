@@ -1,4 +1,5 @@
 """Native SET ALIAS effects, original transactions and descendant identities."""
+import duckdb
 import pytest
 from test_duckdb_attachment_actions import fixture, review, apply
 from pgadmin.cdeadmin.providers.duckdb.attachments import action, catalogs
@@ -82,5 +83,9 @@ def test_renamed_catalog_stored_sql_is_not_falsely_reported_as_rewritten(fixture
     assert result['rediscovery_verified'] and not result['stored_sql_rewritten']
     assert result['alias_review']['external_or_dynamic_sql_dependencies'] == 'not-enumerable'
     stored_sql = handle.execute("SELECT sql FROM duckdb_views() WHERE database_name='next_alias' AND view_name='v'").fetchone()[0]
-    assert alias.replace(chr(34), chr(34)*2) in stored_sql
+    if duckdb.__version__.startswith('1.'):
+        assert alias.replace(chr(34), chr(34)*2) in stored_sql
+    else:
+        # DuckDB 2.0 stores the view without the catalog qualifier, so there is no stored reference to the old name to rewrite.
+        assert alias.replace(chr(34), chr(34)*2) not in stored_sql
     assert result['alias_review']['stored_sql_sources']

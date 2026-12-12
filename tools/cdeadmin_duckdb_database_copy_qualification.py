@@ -116,8 +116,9 @@ def qualify(output):
     import duckdb
     from pgadmin.cdeadmin.providers.duckdb.provider import DuckDBPilotProvider, _create_client
     from pgadmin.cdeadmin.providers.duckdb.attachments import quote
-    if duckdb.__version__ != '1.5.2':
-        raise ValueError('Select native DuckDB 1.5.2')
+    from pgadmin.cdeadmin.providers.duckdb import versions
+    if not versions.tracked(duckdb.__version__):
+        raise ValueError('Select a tracked native DuckDB version: ' + ', '.join(versions.TRACKED))
     output = Path(output).resolve()
     if output == ROOT or ROOT in output.parents:
         raise ValueError('Qualification evidence belongs outside source')

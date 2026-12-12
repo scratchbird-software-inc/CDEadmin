@@ -87,7 +87,7 @@ def extension(extension_fixture, operation, **draft):
 
 def test_extension_descriptor_load_and_native_inventory_preserve_pending_work(extension_fixture):
     client, handle, _ = extension_fixture
-    assert extension(extension_fixture, 'inventory')['context']['runtime_version'] == 'v1.5.2'
+    assert extension(extension_fixture, 'inventory')['context']['runtime_version'] == 'v' + __import__('duckdb').__version__
     handle.execute('INSERT INTO pending VALUES(29)')
     review = extension(extension_fixture, 'review_load', extension_name='json')
     applied = extension(extension_fixture, 'apply', review_id=review['review_id'], review_digest=review['review_digest'], confirmation='json', confirmed=True)
@@ -201,7 +201,7 @@ def secret_service(native):
     from pgadmin.cdeadmin.providers.duckdb.provider import PROFILE, _resources
     from pgadmin.cdeadmin.workspace.duckdb_editor_operations import secret_action
     from dataclasses import replace
-    assert native.handle.execute('SELECT version()').fetchone() == ('v1.5.2',)
+    assert native.handle.execute('SELECT version()').fetchone() == ('v' + __import__('duckdb').__version__,)
     verified = replace(context(PROFILE), runtime_verification_state='verified')
     provider = DuckDBPilotProvider(verified, SimpleNamespace(require=Mock(), allows=lambda *_: True), native.client)
     provider._sessions['original'] = SimpleNamespace(handle=native.handle)
