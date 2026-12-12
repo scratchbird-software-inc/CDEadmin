@@ -4769,7 +4769,7 @@ class ProviderWorkspaceService:
         from ..providers.firebird.provider import FirebirdProvider
         from ..providers.firebird.lock_print import (
             descriptor, normalize_options, resolve_host_scope,
-            build_cli_arguments, execute_lock_print,
+            read_plan, execute_lock_print,
         )
         from .firebird_schema_plan import digest
         from .firebird_lock_print_actions import LockPrintActions
@@ -4810,7 +4810,7 @@ class ProviderWorkspaceService:
                 return journal.review(owner, binding, {
                     'scope': scope,
                     'options': options,
-                    'cli_arguments': build_cli_arguments(scope['database'], options),
+                    'read_plan': read_plan(scope, options),
                 })
             if action == 'apply':
                 return journal.apply(

@@ -1,7 +1,7 @@
-"""Database-Wide Native SQL Script Exchange via matched `sqlite3 .dump` (SQ-AUD-15).
+"""Database-Wide Native SQL Script Exchange (SQ-AUD-15, UT-01).
 
 Produces complete database or table-scoped SQL dumps (DDL + INSERT data + sequence/FTS/view/trigger
-declarations) using the provenance-matched `sqlite3` CLI in `-readonly -safe -batch` mode,
+declarations) in process through `native_dump` (no external `sqlite3` executable),
 tracks NUL/newline/BLOB hex fidelity, publishes private `0600` artifacts for protected download,
 and provides atomic reviewed SQL script import with independent read-back verification.
 """
@@ -13,13 +13,11 @@ import os
 from pathlib import Path
 import re
 import sqlite3
-import tempfile
 
 from ...operations.fileio import publish_private_file
-from ...sdk.tool_process import observe_process
 from ..embedded_route import contained_database
 from .declarations import quote
-from .shell_tool import SQLiteShellError, verify_matching_cli
+from . import native_dump
 
 
 class SQLDumpError(ValueError):
@@ -98,7 +96,6 @@ def export_sql_dump(
     request: dict,
     *,
     artifact_path: Path | None = None,
-    explicit_binary: str | None = None,
 ) -> dict:
     if not isinstance(request, dict) or set(request) - {
         'data_only',
@@ -133,52 +130,18 @@ def export_sql_dump(
         raise SQLDumpError('SQLite SQL script dump requires an existing file-backed SQLite database')
     db_path = db_path.resolve(strict=True)
 
-    try:
-        provenance = verify_matching_cli(explicit_binary)
-    except SQLiteShellError as exc:
-        raise SQLDumpError(str(exc)) from None
-
     fidelity = _inspect_dump_fidelity(db_path, tables)
-    dump_args = ['.dump']
-    if data_only:
-        dump_args.append('--data-only')
-    if preserve_newlines:
-        dump_args.append('--newlines')
-    if exclude_system:
-        dump_args.append('--nosys')
+    try:
+        dumped = native_dump.dump_database(
+            str(db_path), tables=tables, data_only=data_only, exclude_system=exclude_system,
+            max_bytes=max_bytes)
+    except native_dump.DumpError as exc:
+        raise SQLDumpError(str(exc)) from None
+    script_text = dumped['script']
+    raw_bytes = script_text.encode('utf-8')
+    dot_cmd = 'native dump' + (' --data-only' if data_only else '') + (' --nosys' if exclude_system else '')
     if tables:
-        dump_args.extend(tables)
-    dot_cmd = ' '.join(dump_args)
-
-    safe_args = ['-safe'] if provenance.get('safe_flag_supported') else []
-    with tempfile.TemporaryDirectory(prefix='sr-sqlite-dump-') as tmp:
-        observed = observe_process(
-            [
-                provenance['binary_path'],
-                '-readonly',
-                *safe_args,
-                '-batch',
-                '-bail',
-                str(db_path),
-                dot_cmd,
-            ],
-            workspace=tmp,
-            environment=dict(os.environ),
-            input_bytes=b'',
-            input_stream=None,
-            timeout=120,
-            capture_limit=max_bytes + 1024,
-        )
-    raw_bytes = observed['stdout']
-    if observed.get('stdout_truncated') or len(raw_bytes) > max_bytes:
-        raise SQLDumpError(f'SQLite SQL dump exceeded byte budget ({max_bytes} bytes)')
-    if observed['return_code'] != 0:
-        err_txt = observed['stderr'].decode('utf-8', errors='replace')[:300]
-        raise SQLDumpError(f'sqlite3 .dump failed: {err_txt}')
-
-    script_text = raw_bytes.decode('utf-8', errors='replace')
-    if 'ROLLBACK; -- due to errors' in script_text:
-        raise SQLDumpError('sqlite3 .dump reported internal errors (ROLLBACK; -- due to errors)')
+        dot_cmd += ' ' + ' '.join(tables)
 
     sha = hashlib.sha256(raw_bytes).hexdigest()
     saved_artifact = None
@@ -191,11 +154,7 @@ def export_sql_dump(
     warnings = []
     if fidelity['contains_embedded_nul_in_text']:
         warnings.append(
-            'One or more TEXT values contain embedded NUL bytes; SQLite SQL text literals truncate at NUL unless stored as BLOB or binary backup.'
-        )
-    if not preserve_newlines and fidelity['contains_embedded_newlines']:
-        warnings.append(
-            'preserve_newlines=False encodes CR/LF via replace() expressions; enable preserve_newlines (--newlines) for literal newline characters.'
+            'One or more TEXT values contain embedded NUL bytes; they are written as CAST(X\'..\' AS TEXT) so they replay exactly.'
         )
 
     return {
@@ -216,8 +175,7 @@ def export_sql_dump(
         'script_preview': script_text[:preview_limit],
         'preview_truncated': len(script_text) > preview_limit,
         'artifact_saved': saved_artifact is not None,
-        'provenance': provenance,
-        'process_receipt': {k: v for k, v in observed.items() if k not in {'stdout', 'stderr'}},
+        'engine': dumped['engine'],
     }
 
 

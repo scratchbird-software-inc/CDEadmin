@@ -17,9 +17,9 @@ import time
 
 from ...operations.fileio import exclusive_file_lock
 from .host_runtime_grant import file_sha256, verify_same_host
+from .ods import OdsError, read_ods
 
 REQUIRED_BINARIES = ('firebird', 'isql', 'gbak', 'nbackup', 'gfix', 'gstat', 'fb_lock_print')
-_ODS_RE = re.compile(r'ODS version\s+(\d+)\.(\d+)', re.IGNORECASE)
 
 
 def descriptor():
@@ -265,28 +265,16 @@ def inspect_runtime_environment(host_scope):
 
 
 def inspect_database_ods(host_scope, database_path):
-    """Inspect physical database ODS version via Firebird gstat -h without SQL mutation."""
+    """Inspect physical database ODS version from the header page; no server, no SQL, no external tool."""
     rt = Path(host_scope['firebird_runtime_root'])
     db_file = Path(database_path)
     if not db_file.is_absolute() or db_file.is_symlink() or not db_file.is_file():
         raise ValueError('Database file for ODS inspection must be an existing canonical regular file')
-    env = _clean_env(rt, host_scope['firebird_lock_directory'])
-    proc = subprocess.run(
-        [str(rt / 'bin/gstat'), '-h', str(db_file)],
-        env=env, capture_output=True, text=True, timeout=15, check=False,
-    )
-    output = (proc.stdout or '') + '\n' + (proc.stderr or '')
-    match = _ODS_RE.search(output)
-    if match:
-        major, minor = int(match.group(1)), int(match.group(2))
-    else:
-        # Fallback to raw Firebird page-0 header (hdr_ods_version at offset 18)
-        header = db_file.read_bytes()[:128]
-        if len(header) < 68 or header[0] != 1:
-            raise ValueError('Unable to determine Firebird ODS version from header: ' + output[-300:].strip())
-        raw_ver = int.from_bytes(header[18:20], 'little')
-        major = raw_ver & 0x7FFF
-        minor = int.from_bytes(header[64:66], 'little')
+    try:
+        header = read_ods(db_file)
+    except OdsError as exc:
+        raise ValueError('Unable to determine Firebird ODS version from header: ' + str(exc)) from None
+    major, minor = header['major'], header['minor']
 
     if (major, minor) == (13, 1):
         compat = 'current_native_5_0'
@@ -524,15 +512,28 @@ def apply_runtime_operation(record):
         page_size = payload.get('page_size', 8192)
         if page_size not in {4096, 8192, 16384, 32768}:
             return {'state': 'rejected', 'native_dispatched': False, 'reason': 'Unsupported Firebird 5 page_size'}
+        restore_script = (
+            'import sys\n'
+            'from pathlib import Path\n'
+            'import firebird.driver as fb\n'
+            'rt, backup, dbp, page_size = Path(sys.argv[1]), sys.argv[2], sys.argv[3], int(sys.argv[4])\n'
+            'fb.driver_config.fb_client_library.value = str(rt / "lib/libfbclient.so.5.0.4")\n'
+            'srv_cfg = fb.driver_config.register_server("mig_rst_srv")\n'
+            'srv_cfg.config.value = "ServerMode = SuperClassic\\nProviders = Engine13"\n'
+            'with fb.connect_server("mig_rst_srv", user="SYSDBA") as srv:\n'
+            '    lines = []\n'
+            '    srv.database.restore(backup=backup, database=dbp, flags=fb.SrvRestoreFlag.CREATE, page_size=page_size, callback=lines.append)\n'
+            'errors = [ln for ln in lines if "ERROR" in ln.upper() or "gbak:" in ln and "failed" in ln.lower()]\n'
+            'if errors or not Path(dbp).is_file():\n'
+            '    sys.stderr.write("Firebird restore did not complete: " + " | ".join(errors or lines[-5:] or ["no output"]))\n'
+            '    sys.exit(1)\n'
+        )
         proc = subprocess.run(
-            [
-                str(rt / 'bin/gbak'), '-c',
-                '-p', str(page_size),
-                '-user', 'SYSDBA',
-                str(src_path), str(dst_path),
-            ],
+            [sys.executable, '-c', restore_script, str(rt), str(src_path), str(dst_path), str(page_size)],
             env=env, capture_output=True, text=True, timeout=60, check=False,
         )
+        if proc.returncode != 0 and dst_path.exists():
+            dst_path.unlink()
         if proc.returncode != 0:
             return {
                 'state': 'failed',

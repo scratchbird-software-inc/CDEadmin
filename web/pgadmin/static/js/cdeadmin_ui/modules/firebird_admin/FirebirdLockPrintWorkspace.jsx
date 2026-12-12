@@ -170,7 +170,7 @@ export default function FirebirdLockPrintWorkspace({
           <Stack direction="row" gap="standard" style={{alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap'}}>
             <Box>
               <Box component="h2" sx={{m: 0, fontSize: '1.1rem', fontWeight: 600}}>
-                {gettext('Firebird Lock Table Diagnostics (fb_lock_print)')}
+                {gettext('Firebird Lock Table Diagnostics')}
               </Box>
               <Box sx={{fontSize: '0.8125rem', color: 'text.secondary'}}>
                 {descriptor?.notes || gettext('Inspect database lock owners, wait chains, lock requests, and interactive lock-table throughput.')}
@@ -294,7 +294,7 @@ export default function FirebirdLockPrintWorkspace({
                   loading={busy}
                   onClick={handleReview}
                 >
-                  {gettext('Review fb_lock_print Command')}
+                  {gettext('Review Lock Table Read')}
                 </Button>
               </Stack>
             </Stack>
@@ -303,9 +303,9 @@ export default function FirebirdLockPrintWorkspace({
           {pendingReview && (
             <ReviewConfirmationCard
               review={pendingReview}
-              title={gettext('Reviewed fb_lock_print Execution')}
-              previewLabel={gettext('Resolved CLI arguments')}
-              previewText={(pendingReview.payload?.cli_arguments || []).join(' ')}
+              title={gettext('Reviewed Lock Table Read')}
+              previewLabel={gettext('Read plan')}
+              previewText={(pendingReview.payload?.read_plan || []).join('\n')}
               busy={busy}
               onApply={handleApply}
               onDiscard={() => setPendingReview(null)}
@@ -338,14 +338,6 @@ export default function FirebirdLockPrintWorkspace({
                       null,
                       2
                     )}
-                  />
-                )}
-                {executionResult?.outcome?.stdout && (
-                  <CodeEditor
-                    label={gettext('fb_lock_print output')}
-                    readonly
-                    language="text"
-                    value={executionResult.outcome.stdout}
                   />
                 )}
               </Stack>

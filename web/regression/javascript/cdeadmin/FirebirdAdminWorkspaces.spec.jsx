@@ -109,11 +109,11 @@ describe('FirebirdAdminWorkspaces (FB-UI-01 .. FB-UI-07)', () => {
     );
   });
 
-  it('FB-UI-02: reviews and executes fb_lock_print diagnostics with structured summary', async () => {
+  it('FB-UI-02: reviews and reads lock table diagnostics with structured summary', async () => {
     const LockPrint = withTheme(FirebirdLockPrintWorkspace);
     const customPost = makeMockPost({
       firebird_lock_print: (req) => {
-        if (req.action === 'describe') return {notes: 'Native fb_lock_print'};
+        if (req.action === 'describe') return {notes: 'Native lock table'};
         if (req.action === 'list') return {items: []};
         if (req.action === 'review') {
           return {
@@ -121,7 +121,7 @@ describe('FirebirdAdminWorkspaces (FB-UI-01 .. FB-UI-07)', () => {
             review_digest: '1234567890abcdef1234',
             state: 'reviewed',
             expires_at: 1900000000,
-            payload: {cli_arguments: ['fb_lock_print', '-d', '/srv/fb/employee.fdb', '-o', '-w', '-l', '-c']},
+            payload: {read_plan: ['Read the lock table file fb_lock_00', 'Decode: owners, locks']},
           };
         }
         if (req.action === 'apply') {
@@ -135,7 +135,6 @@ describe('FirebirdAdminWorkspaces (FB-UI-01 .. FB-UI-07)', () => {
               locks_observed: 5,
             },
             outcome: {
-              stdout: 'LOCK_HEADER BLOCK\n\tVersion: 145',
               parsed: {header: {version: 145}, owners: [], locks: []},
             },
           };
@@ -145,9 +144,9 @@ describe('FirebirdAdminWorkspaces (FB-UI-01 .. FB-UI-07)', () => {
     });
 
     render(<LockPrint endpointUrl="/ws/1" databaseTargetId="target-emp" customPost={customPost} />);
-    await waitFor(() => expect(screen.getByRole('button', {name: 'Review fb_lock_print Command'})).not.toBeDisabled());
-    fireEvent.click(screen.getByRole('button', {name: 'Review fb_lock_print Command'}));
-    await waitFor(() => expect(screen.getByText(/Reviewed fb_lock_print Execution/i)).toBeInTheDocument());
+    await waitFor(() => expect(screen.getByRole('button', {name: 'Review Lock Table Read'})).not.toBeDisabled());
+    fireEvent.click(screen.getByRole('button', {name: 'Review Lock Table Read'}));
+    await waitFor(() => expect(screen.getByText(/Reviewed Lock Table Read/i)).toBeInTheDocument());
     fireEvent.click(screen.getByRole('button', {name: 'Confirm & Apply Reviewed Operation'}));
     await waitFor(() => expect(screen.getByText(/Lock Table Observation/i)).toBeInTheDocument());
   });

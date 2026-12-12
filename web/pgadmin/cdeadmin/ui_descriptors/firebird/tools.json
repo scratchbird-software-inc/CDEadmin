@@ -607,7 +607,7 @@
     {
       "command_id": "database.firebird.lock_print",
       "scope": "database",
-      "label": "Native lock table diagnostics (fb_lock_print)...",
+      "label": "Native lock table diagnostics...",
       "handler": "open_workspace",
       "slot": "pre_lifecycle",
       "icon": "action.view",
