@@ -142,7 +142,7 @@ ADMINISTRATION = FirebirdAdministration(RelationalAdminDialect(
         'storage-file': frozenset({'inspect'}),
         'database': frozenset({
             'inspect', 'create', 'alter', 'drop',
-            'backup_logical', 'restore_logical', 'backup_physical',
+            'backup_logical', 'restore_logical', 'test_restore', 'backup_physical',
             'restore_physical', 'validate_database', 'repair_database',
             'sweep_database', 'database_statistics', 'shutdown_database',
             'bring_online', 'set_page_cache_size', 'set_sweep_interval',

@@ -874,6 +874,12 @@
           "support_state": "implemented"
         },
         {
+          "operation_id": "test_restore",
+          "tier": 3,
+          "mutation_class": "admin",
+          "support_state": "implemented"
+        },
+        {
           "operation_id": "backup_logical",
           "tier": 3,
           "mutation_class": "admin",

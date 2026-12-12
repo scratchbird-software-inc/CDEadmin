@@ -8594,6 +8594,10 @@
       "reference": "SR-F-000032",
       "title": "Firebird logical restore (gbak)"
     },
+    "operation:firebird_test_restore": {
+      "reference": "SR-F-031153",
+      "title": "Firebird test restore"
+    },
     "operation:firebird_restore_physical": {
       "reference": "SR-F-000033",
       "title": "Firebird physical restore (nbackup)"

@@ -488,6 +488,45 @@
       "form_reference": "SR-F-000032"
     },
     {
+      "operation_id": "test_restore",
+      "resource_kind": "database",
+      "records": "restore_test",
+      "title": "Test restore",
+      "menu": {
+        "category": "backup_restore"
+      },
+      "tier": 3,
+      "status": "complete",
+      "confirmation": "typed_name",
+      "execution_host": true,
+      "produces_log": true,
+      "form_reference": "SR-F-031153",
+      "fields": [
+        {
+          "field_id": "backup_file",
+          "label": "Backup filename on the Firebird server",
+          "group": "Files",
+          "control": "text",
+          "required": true
+        },
+        {
+          "field_id": "scratch_database",
+          "label": "Scratch database filename on the Firebird server",
+          "group": "Files",
+          "control": "text",
+          "required": true,
+          "help": "A new file that does not exist yet. It is created by the restore, compared with this database, then dropped."
+        },
+        {
+          "field_id": "confirmation",
+          "label": "Confirmation",
+          "control": "text",
+          "required": true
+        }
+      ],
+      "notes": "Restores the logical backup into the named scratch database (create only; an existing file is refused), compares its objects and per-table row counts with this database as it is now, then drops the scratch database. Passed only when all match. A database changed since the backup shows differences. This database is only read."
+    },
+    {
       "operation_id": "backup_physical",
       "resource_kind": "database",
       "records": "backup",

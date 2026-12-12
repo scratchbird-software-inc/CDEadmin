@@ -290,7 +290,8 @@ class RelationalAdministration:
             return False
         if self.dialect.engine_id == 'firebird' and (
                 resource_kind == 'database' and operation_id in
-                _FIREBIRD_SERVICE_OPERATIONS):
+                _FIREBIRD_SERVICE_OPERATIONS | {'test_restore'}):
+            # test_restore is a service restore plus catalog reads: no generated SQL.
             return False
         if self.dialect.engine_id == 'mysql' and (
                 resource_kind == 'database' and operation_id in
@@ -1298,6 +1299,15 @@ class RelationalAdministration:
                         'match the database path.'
                     ),
                 })
+        if (
+            self.dialect.engine_id == 'firebird' and
+            resource_kind == 'database' and operation_id == 'test_restore'
+        ):
+            from .firebird.restore_test import check_options
+            try:
+                check_options(draft, request.get('_provider_route', {}).get('database'))
+            except RelationalClientError as error:
+                errors.append({'field_id': None, 'code': 'invalid_firebird_test_restore', 'message': str(error)})
         if (
             self.dialect.engine_id == 'sqlite' and
             resource_kind == 'database' and
@@ -3337,6 +3347,16 @@ class RelationalAdministration:
                 'driver_observation': observation,
                 'transaction_finality_interpreted_by_common_code': False,
             }
+        if driver_operation == 'firebird-test-restore':
+            from .firebird.restore_test import run as run_test_restore
+            return {
+                'accepted': True,
+                'commit_requested': False,
+                'rollback_requested': False,
+                'driver_observation_only': True,
+                'driver_observation': run_test_restore(client, route, compiled.get('options', {})),
+                'transaction_finality_interpreted_by_common_code': False,
+            }
         if driver_operation in {'mysql-shell', 'mariadb-tools'}:
             observation = client.run_database_operation(
                 connection, route, compiled['operation_id'],
@@ -4381,6 +4401,23 @@ class RelationalAdministration:
                 operation != 'inspect'):
             return {
                 'statements': [self._compile_mariadb_replication(request)]
+            }
+        if (
+            self.dialect.engine_id == 'firebird' and
+            request['resource_kind'] == 'database' and
+            operation == 'test_restore'
+        ):
+            from .firebird.restore_test import check_options
+            options = check_options(request.get('draft', {}), request['_provider_route'].get('database'))
+            return {
+                'driver_operation': 'firebird-test-restore',
+                'operation_id': operation,
+                'options': options,
+                'statements': [],
+                'warnings': [
+                    'Restores the backup into the scratch database %s on the server, compares it with this database as it is now, '
+                    'then drops the scratch database. The restore only creates: an existing file is refused. This database is only read.'
+                    % options['scratch_database']],
             }
         if (
             self.dialect.engine_id == 'firebird' and
