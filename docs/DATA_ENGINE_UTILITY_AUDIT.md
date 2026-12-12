@@ -134,7 +134,7 @@ Each package gets its own specification with fixed goals and a verification suit
 | UT-04 | PostgreSQL native logical dump and restore (`pg_dump`, `pg_restore` formats) | Owner decision 3; licence allows reuse | PostgreSQL documentation; the source may be consulted | A4 |
 | UT-05 | PostgreSQL native base backup and verify (`pg_basebackup`, `pg_verifybackup`) over the replication protocol | PostgreSQL licence | Replication protocol and backup manifest documentation | A4 |
 | UT-06 | MySQL and MariaDB logical dump and load (clean-room) | Owner decision 1 | `docs/UT-06_MYSQL_MARIADB_NATIVE_DUMP_LOAD.md` | **Done 12 Dec 2026**: library (live tests on both engines, vendor tools as oracle) and both provider routes, with checksum verify and MySQL archive protection (spec section 9.1). Instance dumps stay on MySQL Shell |
-| UT-07 | MySQL and MariaDB binlog reader (clean-room) | Owner decision 1 | Public binlog event format and `COM_BINLOG_DUMP` documentation | A4 |
+| UT-07 | MySQL and MariaDB binlog reader (clean-room) | Owner decision 1 | `docs/UT-07_MYSQL_MARIADB_NATIVE_BINLOG_READER.md` | A4. **Library done 12 Dec 2026** (40 tests, live on both engines, byte-identical retrieval, exact replay); provider wiring open (spec section 7). Tagged GTIDs refused (layout not public) |
 | UT-08 | MySQL `CLONE` as the native physical route; MariaDB `mariadb-upgrade` steps as SQL | Owner decision 1 | Public documentation | A4 |
 
 Out of scope by decision 2: server install and lifecycle, `pg_ctl`, `mysqld`, `mysqlrouter`, `innochecksum`, `mariadb-backup`, `xtrabackup`, `pg_resetwal`, `pg_rewind`, `pg_upgrade` and the other tools that act on a data directory on the server host.
