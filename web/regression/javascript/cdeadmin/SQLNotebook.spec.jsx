@@ -2,7 +2,8 @@ import {fireEvent, render, screen, waitFor} from '@testing-library/react';
 import {withTheme} from '../fake_theme';
 import SQLNotebook from 'sources/cdeadmin_ui/projects/SQLNotebook';
 import {NOTEBOOK_TYPE, newNotebook, portableNotebook, rebindNotebook, retainedSnapshot,
-  notebookRequest, sameScope, validateNotebook} from 'sources/cdeadmin_ui/projects/SQLNotebookModel';
+  notebookRequest, sameScope, validateNotebook, upgradeNotebook, notebookEngine,
+  NOTEBOOK_FORMAT_V1} from 'sources/cdeadmin_ui/projects/SQLNotebookModel';
 
 const scope = {engine: 'mysql', endpoint_id: 'native-endpoint', database_target_id: 'database'};
 const content = {...newNotebook(scope), cells: [
@@ -111,5 +112,32 @@ describe('portable result retention', () => {
     expect(() => validateNotebook({...content, cells: [{id: 'n', kind: 'note', source: 'mysql://user:secret@host/db'}]})).toThrow('credential');
     const snapshot = retainedSnapshot({view_model: {columns: [{name: 'id'}], rows: [{id: '1'}]}}, 'SELECT other', scope, {0: 'retain'});
     expect(() => validateNotebook({...content, cells: [{...content.cells[1], snapshot}]})).toThrow('differs');
+  });
+});
+describe('six core engines', () => {
+  it('reads rows keyed by column key, as SQLite and DuckDB supply them', () => {
+    const rendered = {view_model: {columns: [{name: 'id', key: '0'}, {name: 'note', key: '1'}],
+      rows: [{'0': '9223372036854775807', '1': 'native 雪'}]}};
+    expect(retainedSnapshot(rendered, 'SELECT id, note FROM evidence', scope, {0: 'retain', 1: 'retain'}).rows)
+      .toEqual([['9223372036854775807', 'native 雪']]);
+  });
+  it.each(['postgresql', 'mysql', 'mariadb', 'firebird', 'sqlite', 'duckdb'])('accepts %s', engine => {
+    expect(validateNotebook({...content, scope: {...scope, engine}}).scope.engine).toBe(engine);
+  });
+  it('refuses other engines and keeps version one MySQL-only', () => {
+    expect(() => validateNotebook({...content, scope: {...scope, engine: 'tidb'}})).toThrow('six core engines');
+    const old = {...content, format: NOTEBOOK_FORMAT_V1};
+    expect(upgradeNotebook(old).format).toBe(content.format);
+    expect(() => validateNotebook({...old, scope: {...scope, engine: 'duckdb'}})).toThrow('MySQL');
+  });
+  it('maps language profiles to engines, Firebird network and embedded together', () => {
+    expect(['postgresql-sql', 'mysql-sql', 'mariadb-sql', 'firebird-sql', 'firebird-embedded', 'sqlite-sql', 'duckdb-sql'].map(notebookEngine))
+      .toEqual(['postgresql', 'mysql', 'mariadb', 'firebird', 'firebird', 'sqlite', 'duckdb']);
+    for(const other of ['tidb-sql', 'dolt-sql', 'ysql', 'xtdb-sql', '']) expect(notebookEngine(other)).toBeNull();
+  });
+  it('refuses other engines credential statements', () => {
+    for(const text of ["CREATE ROLE x PASSWORD 'p'", "CREATE SECRET s (TYPE s3)", "CREATE USER x IDENTIFIED VIA y"])
+      expect(() => validateNotebook({...content, cells: [{id: 'n', kind: 'note', source: text}]})).toThrow('credential');
+    expect(() => validateNotebook({...content, cells: [{id: 'n', kind: 'note', source: 'SELECT password FROM users'}]})).not.toThrow();
   });
 });

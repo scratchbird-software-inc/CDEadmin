@@ -62,6 +62,7 @@ import ProviderRowInput, {rowInputDraft, rowInputValue} from './ProviderRowInput
 import ProviderAdministrationResult from './ProviderAdministrationResult';
 import {mysqlQueryAttributes} from '../cdeadmin_ui/editors/mysqlQueryAttributes';
 import {useModalCloseGuard} from '../helpers/ModalCloseGuard';
+import {notebookEngine} from '../cdeadmin_ui/projects/SQLNotebookModel';
 import {promptAbandonUncommittedWork} from '../cdeadmin_ui/overlays/UncommittedWorkDialog';
 import {providerConnectionFieldGridSx} from
   'sources/cdeadmin_ui/foundations/providerConnectionLayout';
@@ -6801,7 +6802,7 @@ export default function ProviderWorkspaceContent({
         sx={{p: 0, flex: 1, display: tab === 'studio' ? 'flex' : 'none', flexDirection: 'column',
           minHeight: 0, minWidth: 0, overflow: 'auto'}}>
         <QueryToolToolbar aria-label="SQL execution toolbar">
-          {queryDatabaseTargetId && <Button onClick={() => {setNotebookMounted(true); setNotebookOpen(!notebookOpen);}}>{gettext('SQL notebook')}</Button>}
+          {queryDatabaseTargetId && notebookEngine(languageProfile) && <Button onClick={() => {setNotebookMounted(true); setNotebookOpen(!notebookOpen);}}>{gettext('SQL notebook')}</Button>}
           <QueryToolAction action="execute" title={gettext('Run')} disabled={busy || queryStreamActive || scriptLocked || querySessionBlocked || sessionPolicyUnknown || !!occurrenceId || !source.trim()}
             onClick={() => execute()} />
           {languageProfile === 'firebird-sql' && <QueryToolAction action="explain" title={gettext('Explain / query plan')}
@@ -6851,9 +6852,9 @@ export default function ProviderWorkspaceContent({
           <SQLConnectionSlot />
           {busy && <CircularProgress size={24} />}
         </QueryToolToolbar>
-        {notebookMounted && queryDatabaseTargetId && <Box sx={{display: notebookOpen ? 'block' : 'none', maxHeight: '55%', overflow: 'auto', flexShrink: 0}}>
+        {notebookMounted && queryDatabaseTargetId && notebookEngine(languageProfile) && <Box sx={{display: notebookOpen ? 'block' : 'none', maxHeight: '55%', overflow: 'auto', flexShrink: 0}}>
           <SQLNotebook key={endpointUrl + ':' + queryDatabaseTargetId}
-            scope={{engine: languageProfile.replace(/-sql$/, ''), endpoint_id: String(workspace.endpoint.endpoint_id), database_target_id: queryDatabaseTargetId}}
+            scope={{engine: notebookEngine(languageProfile), endpoint_id: String(workspace.endpoint.endpoint_id), database_target_id: queryDatabaseTargetId}}
             editorSource={source} rendered={rendered} executedSource={notebookExecutedSource?.context === endpointUrl + ':' + queryDatabaseTargetId ? notebookExecutedSource.source : null}
             onDirty={setNotebookDirty}
             disabled={busy || queryStreamActive || scriptLocked || querySessionBlocked || sessionPolicyUnknown || !!occurrenceId}

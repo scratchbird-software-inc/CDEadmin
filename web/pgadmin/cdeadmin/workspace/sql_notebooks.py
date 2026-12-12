@@ -4,7 +4,11 @@ import json
 import re
 
 ASSET_TYPE = 'cdeadmin.sql-notebook.v1'
-FORMAT = 'scratchrobin.sql-notebook@1'
+FORMAT_V1 = 'scratchrobin.sql-notebook@1'   # MySQL only; still read
+FORMAT = 'scratchrobin.sql-notebook@2'      # the six core engines
+FORMATS = (FORMAT_V1, FORMAT)
+# Firebird network and embedded share one engine id; the endpoint tells them apart.
+ENGINES = ('postgresql', 'mysql', 'mariadb', 'firebird', 'sqlite', 'duckdb')
 MAX_BYTES = 2 * 1024 * 1024
 SECRET = re.compile(
     r'-----BEGIN (?:ENCRYPTED |RSA |EC |OPENSSH )?PRIVATE KEY-----|'
@@ -12,7 +16,10 @@ SECRET = re.compile(
     r'\b(?:password|passwd|access_token|refresh_token|client_secret|api_key)'
     r'\s*[=:]\s*[\x22\x27]?[^\s\x22\x27,;]+|'
     r'\bIDENTIFIED\s+(?:WITH\s+\S+\s+)?(?:BY|AS)\b|'
-    r'\bSET\s+PASSWORD\b', re.I)
+    r'\bSET\s+PASSWORD\b|'
+    r'\b(?:ENCRYPTED\s+|UNENCRYPTED\s+)?PASSWORD\s*(?:\(|[\x22\x27])|'
+    r'\bIDENTIFIED\s+VIA\b|'
+    r'\bCREATE\s+(?:OR\s+REPLACE\s+)?(?:PERSISTENT\s+|TEMPORARY\s+)?SECRET\b', re.I)
 
 
 def _exact(value, fields, label):
@@ -34,13 +41,15 @@ def validate(value):
     The author must review notes, SQL literals and selected snapshot data.
     """
     _exact(value, {'format', 'scope', 'cells'}, 'document')
-    if value['format'] != FORMAT:
+    if value['format'] not in FORMATS:
         raise ValueError('Unsupported notebook format')
     scope = value['scope']
     if scope is not None:
         _exact(scope, {'engine', 'endpoint_id', 'database_target_id'}, 'connection scope')
-        if scope['engine'] != 'mysql':
-            raise ValueError('This notebook workflow requires native MySQL')
+        allowed = ENGINES if value['format'] == FORMAT else ('mysql',)
+        if scope['engine'] not in allowed:
+            raise ValueError('Select one of the six core engines' if value['format'] == FORMAT
+                             else 'This notebook format requires native MySQL')
         for name in ('endpoint_id', 'database_target_id'):
             _text(scope[name], 256)
     cells = value['cells']

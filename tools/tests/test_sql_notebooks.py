@@ -4,7 +4,7 @@ import pytest
 from pgadmin.cdeadmin.workspace.assets import (
     ProjectAssetService, ProjectAssetError, ProjectAssetConflict,
     ProjectAssetForbidden, ProjectAssetNotFound)
-from pgadmin.cdeadmin.workspace.sql_notebooks import ASSET_TYPE, FORMAT, validate
+from pgadmin.cdeadmin.workspace.sql_notebooks import ASSET_TYPE, FORMAT, FORMAT_V1, validate
 from tools.tests.test_cdeadmin_project_assets import MemoryRepository
 
 SCOPE = {'engine': 'mysql', 'endpoint_id': 'endpoint', 'database_target_id': 'target'}
@@ -111,3 +111,45 @@ def test_schema_and_duplicate_cell_constraints():
         body = request(document()); body[field] = change
         with pytest.raises(ProjectAssetError):
             assets.save_asset(1, (), 'p', 'asset', body)
+
+
+@pytest.mark.parametrize('engine', ['postgresql', 'mysql', 'mariadb', 'firebird', 'sqlite', 'duckdb'])
+def test_every_core_engine_can_scope_a_notebook(engine):
+    value = with_snapshot()
+    value['scope']['engine'] = value['cells'][1]['snapshot']['scope']['engine'] = engine
+    assert validate(value) == value
+
+
+@pytest.mark.parametrize('engine', ['oracle', 'mongodb', 'MySQL', ''])
+def test_other_engines_are_refused(engine):
+    value = document()
+    value['scope']['engine'] = engine
+    with pytest.raises(ValueError, match='core engines'):
+        validate(value)
+
+
+def test_version_one_documents_still_load_for_mysql_only():
+    old = document(); old['format'] = FORMAT_V1
+    assert validate(old) == old
+    other = copy.deepcopy(old); other['scope']['engine'] = 'duckdb'
+    with pytest.raises(ValueError, match='MySQL'):
+        validate(other)
+    with pytest.raises(ValueError, match='format'):
+        validate({**document(), 'format': 'scratchrobin.sql-notebook@3'})
+
+
+@pytest.mark.parametrize('text', [
+    "CREATE ROLE x LOGIN PASSWORD 'private'", "ALTER USER x ENCRYPTED PASSWORD 'private'",
+    "CREATE USER SYSDBA PASSWORD 'private'", "CREATE USER x IDENTIFIED VIA mysql_native_password USING PASSWORD('p')",
+    "CREATE SECRET s (TYPE s3, KEY_ID 'a', SECRET 'b')",
+    "CREATE OR REPLACE PERSISTENT SECRET s (TYPE s3)"])
+def test_other_engines_credential_statements_are_refused(text):
+    value = document(); value['cells'][1]['source'] = text
+    with pytest.raises(ValueError, match='credential'):
+        validate(value)
+
+
+@pytest.mark.parametrize('text', ['SELECT password FROM users', 'SELECT 1 AS secret_count', 'SELECT id FROM secrets'])
+def test_ordinary_sql_naming_credentials_is_not_refused(text):
+    value = document(); value['cells'][1]['source'] = text
+    assert validate(value) == value

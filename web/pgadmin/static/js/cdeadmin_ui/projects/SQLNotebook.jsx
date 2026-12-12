@@ -37,6 +37,7 @@ import {
   sameScope,
   sensitiveColumn,
   validateNotebook,
+  upgradeNotebook,
 } from './SQLNotebookModel';
 
 const POLICY_OPTIONS = [
@@ -133,7 +134,7 @@ export default function SQLNotebook({
     const value = requested ? await client.asset(pid, aid, requested) : latest;
     if (!mounted.current) return;
     if (value.asset_type !== NOTEBOOK_TYPE) throw new Error('Select a SQL notebook asset.');
-    const content = validateNotebook(value.content);
+    const content = upgradeNotebook(value.content);
     setDocument(content);
     setName(value.name);
     setVersion(latest.version);
@@ -399,7 +400,7 @@ export default function SQLNotebook({
                 if (file) {
                   perform(async () => {
                     if (file.size > NOTEBOOK_LIMIT) throw new Error('Notebook exceeds 2 MiB.');
-                    const next = portableNotebook(JSON.parse(await file.text()));
+                    const next = portableNotebook(upgradeNotebook(JSON.parse(await file.text())));
                     setDocument(next);
                     setAssetId('');
                     setVersion(0);

@@ -1,7 +1,9 @@
 export const NOTEBOOK_TYPE = 'cdeadmin.sql-notebook.v1';
-export const NOTEBOOK_FORMAT = 'scratchrobin.sql-notebook@1';
+export const NOTEBOOK_FORMAT_V1 = 'scratchrobin.sql-notebook@1';
+export const NOTEBOOK_FORMAT = 'scratchrobin.sql-notebook@2';
+export const NOTEBOOK_ENGINES = ['postgresql', 'mysql', 'mariadb', 'firebird', 'sqlite', 'duckdb'];
 export const NOTEBOOK_LIMIT = 2 * 1024 * 1024;
-const credential = /-----BEGIN (?:ENCRYPTED |RSA |EC |OPENSSH )?PRIVATE KEY-----|\b[a-z][a-z0-9+.-]*:\/\/[^\s/]+:[^\s/@]+@|\b(?:password|passwd|access_token|refresh_token|client_secret|api_key)\s*[=:]\s*["']?[^\s"',;]+|\bIDENTIFIED\s+(?:WITH\s+\S+\s+)?(?:BY|AS)\b|\bSET\s+PASSWORD\b/i;
+const credential = /-----BEGIN (?:ENCRYPTED |RSA |EC |OPENSSH )?PRIVATE KEY-----|\b[a-z][a-z0-9+.-]*:\/\/[^\s/]+:[^\s/@]+@|\b(?:password|passwd|access_token|refresh_token|client_secret|api_key)\s*[=:]\s*["']?[^\s"',;]+|\bIDENTIFIED\s+(?:WITH\s+\S+\s+)?(?:BY|AS)\b|\bSET\s+PASSWORD\b|\b(?:ENCRYPTED\s+|UNENCRYPTED\s+)?PASSWORD\s*(?:\(|["'])|\bIDENTIFIED\s+VIA\b|\bCREATE\s+(?:OR\s+REPLACE\s+)?(?:PERSISTENT\s+|TEMPORARY\s+)?SECRET\b/i;
 export const sensitiveColumn = /password|passwd|secret|token|private.?key|credential/i;
 const clone = value => JSON.parse(JSON.stringify(value));
 export function sameScope(left, right) {
@@ -18,10 +20,11 @@ function text(value, maximum, empty=false) {
 }
 export function validateNotebook(value) {
   exact(value, ['format', 'scope', 'cells']);
-  if(value.format !== NOTEBOOK_FORMAT) throw new Error('Unsupported notebook format.');
+  if(![NOTEBOOK_FORMAT_V1, NOTEBOOK_FORMAT].includes(value.format)) throw new Error('Unsupported notebook format.');
   if(value.scope !== null) {
     exact(value.scope, ['engine', 'endpoint_id', 'database_target_id']);
-    if(value.scope.engine !== 'mysql') throw new Error('Select native MySQL.');
+    const allowed = value.format === NOTEBOOK_FORMAT ? NOTEBOOK_ENGINES : ['mysql'];
+    if(!allowed.includes(value.scope.engine)) throw new Error(value.format === NOTEBOOK_FORMAT ? 'Select one of the six core engines.' : 'This notebook format requires native MySQL.');
     text(value.scope.endpoint_id, 256); text(value.scope.database_target_id, 256);
   }
   if(!Array.isArray(value.cells) || value.cells.length > 200) throw new Error('Notebook requires at most 200 cells.');
@@ -49,9 +52,18 @@ export function validateNotebook(value) {
   if(new TextEncoder().encode(JSON.stringify(value)).length > NOTEBOOK_LIMIT) throw new Error('Notebook exceeds 2 MiB.');
   return clone(value);
 }
+// Language profile -> notebook engine; null for engines outside the six. Firebird
+// network and embedded share one engine id and differ by endpoint.
+export function notebookEngine(languageProfile) {
+  const engine = String(languageProfile || '').replace(/-(?:sql|embedded)$/, '');
+  return NOTEBOOK_ENGINES.includes(engine) ? engine : null;
+}
+export function upgradeNotebook(value) {
+  return {...validateNotebook(value), format: NOTEBOOK_FORMAT};
+}
 export function newNotebook(scope=null) {return {format: NOTEBOOK_FORMAT, scope: clone(scope), cells: []};}
 export function rebindNotebook(value, scope) {
-  return validateNotebook({...value, scope, cells: value.cells.map(cell => cell.kind === 'sql' ? {...cell, snapshot: null} : cell)});
+  return validateNotebook({...value, format: NOTEBOOK_FORMAT, scope, cells: value.cells.map(cell => cell.kind === 'sql' ? {...cell, snapshot: null} : cell)});
 }
 export function portableNotebook(value) {
   const checked = validateNotebook(value);
@@ -61,11 +73,11 @@ export function portableNotebook(value) {
 export function retainedSnapshot(rendered, source, scope, policies) {
   const view = rendered?.view_model;
   if(!view || !Array.isArray(view.columns) || !Array.isArray(view.rows)) throw new Error('No tabular result page is available.');
-  const selected = view.columns.map((column, index) => ({name: column.name, index, policy: policies[index] || 'omit'})).filter(column => column.policy !== 'omit');
+  const selected = view.columns.map((column, index) => ({name: column.name, key: column.key ?? column.name, index, policy: policies[index] || 'omit'})).filter(column => column.policy !== 'omit');
   const snapshot = {columns: selected.map(column => column.name),
     rows: view.rows.slice(0, 100).map(row => selected.map(column => {
       if(column.policy === 'redact') return '[REDACTED]';
-      const item = Array.isArray(row) ? row[column.index] : row[column.name];
+      const item = Array.isArray(row) ? row[column.index] : (column.key in row ? row[column.key] : row[column.name]);
       return item === null || item === undefined ? null : typeof item === 'string' ? item : JSON.stringify(item);
     })), captured_at: new Date().toISOString(), source, scope: clone(scope),
     limited: !!rendered.page?.next_cursor || !!rendered.page?.provider_continuation || !!rendered.sampling_applied ||
