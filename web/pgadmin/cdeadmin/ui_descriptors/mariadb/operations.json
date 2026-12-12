@@ -457,9 +457,10 @@
       "fields": [
         {
           "field_id": "path",
-          "label": "New SQL dump file below the endpoint tool workspace",
+          "label": "SQL dump file",
           "control": "text",
-          "required": true
+          "required": true,
+          "help": "New file below the registered endpoint tool workspace on the ScratchRobin host. ScratchRobin writes the script and a checksum record beside it (<file>.cdeadmin.json)."
         },
         {
           "field_id": "include_schema",
@@ -477,17 +478,19 @@
         },
         {
           "field_id": "single_transaction",
-          "label": "Use one consistent transaction for transactional tables",
+          "label": "Use one consistent snapshot",
           "control": "boolean",
           "required": false,
-          "default": true
+          "default": true,
+          "help": "Reads every table from one consistent snapshot (START TRANSACTION WITH CONSISTENT SNAPSHOT)."
         },
         {
           "field_id": "lock_all_tables",
           "label": "Hold a global read lock for the entire dump",
           "control": "boolean",
           "required": false,
-          "default": false
+          "default": false,
+          "help": "Mutually exclusive with the consistent snapshot."
         },
         {
           "field_id": "add_drop_database",
@@ -525,77 +528,57 @@
           "default": true
         },
         {
-          "field_id": "dump_history",
-          "label": "Include system-versioned table history",
-          "control": "boolean",
-          "required": false,
-          "default": false
-        },
-        {
-          "field_id": "as_of",
-          "label": "Dump system-versioned rows as of this timestamp",
-          "control": "text",
-          "required": false
-        },
-        {
           "field_id": "hex_blob",
-          "label": "Write binary values in hexadecimal",
+          "label": "Write binary values as hexadecimal",
           "control": "boolean",
           "required": false,
           "default": true
         },
         {
           "field_id": "order_by_primary",
-          "label": "Write rows in primary-key order",
+          "label": "Order rows by primary key",
           "control": "boolean",
           "required": false,
           "default": false
         },
         {
           "field_id": "extended_insert",
-          "label": "Use multi-row INSERT statements",
+          "label": "Write multi-row INSERT statements",
           "control": "boolean",
           "required": false,
           "default": true
         },
         {
           "field_id": "complete_insert",
-          "label": "Include column names in INSERT statements",
+          "label": "Name the columns in every INSERT",
           "control": "boolean",
           "required": false,
           "default": false
         },
         {
           "field_id": "comments",
-          "label": "Include dump comments",
+          "label": "Include explanatory comments",
           "control": "boolean",
           "required": false,
           "default": true
         },
         {
           "field_id": "dump_date",
-          "label": "Include completion date",
+          "label": "Include the dump date",
           "control": "boolean",
           "required": false,
           "default": true
         },
         {
-          "field_id": "default_character_set",
-          "label": "Dump connection character set",
-          "control": "text",
-          "required": false,
-          "default": "utf8mb4"
-        },
-        {
           "field_id": "tz_utc",
-          "label": "Normalize timestamp columns to UTC",
+          "label": "Dump timestamps in UTC",
           "control": "boolean",
           "required": false,
           "default": true
         },
         {
           "field_id": "flush_logs",
-          "label": "Flush server logs before the dump",
+          "label": "Flush the binary log before the dump",
           "control": "boolean",
           "required": false,
           "default": false
@@ -609,43 +592,81 @@
           "options": [
             {
               "value": "NONE",
-              "label": "Do not emit CHANGE MASTER"
+              "label": "Do not write coordinates"
             },
             {
               "value": "COMMENTED",
-              "label": "Emit commented coordinates"
+              "label": "Write commented coordinates"
             },
             {
               "value": "EXECUTABLE",
-              "label": "Emit executable coordinates"
+              "label": "Write executable coordinates"
             }
-          ]
+          ],
+          "help": "Binary log file and position (and GTID position when selected) at the dump snapshot."
         },
         {
           "field_id": "gtid",
-          "label": "Use GTID coordinates with replication position",
+          "label": "Include the GTID position",
           "control": "boolean",
           "required": false,
-          "default": false
+          "default": false,
+          "help": "Needs replication coordinates."
         },
         {
-          "field_id": "compress_connection",
-          "label": "Compress the client/server connection",
-          "control": "boolean",
-          "required": false,
-          "default": false
-        },
-        {
-          "field_id": "max_allowed_packet",
-          "label": "Maximum packet bytes",
+          "field_id": "threads",
+          "label": "Threads",
           "control": "number",
           "required": false,
-          "default": 1073741824
+          "default": 1,
+          "min": 1,
+          "max": 64,
+          "help": "More than one thread needs the global read lock privilege; without it the dump runs on one thread and says so."
+        },
+        {
+          "field_id": "include_tables",
+          "label": "Include tables",
+          "control": "grid",
+          "required": false,
+          "item_kind": "string",
+          "columns": [
+            {
+              "field_id": "value",
+              "label": "Name",
+              "control": "text",
+              "required": true
+            }
+          ],
+          "help": "Dump only these tables. Leave empty for all tables."
+        },
+        {
+          "field_id": "exclude_tables",
+          "label": "Exclude tables",
+          "control": "grid",
+          "required": false,
+          "item_kind": "string",
+          "columns": [
+            {
+              "field_id": "value",
+              "label": "Name",
+              "control": "text",
+              "required": true
+            }
+          ],
+          "help": "Skip these tables."
+        },
+        {
+          "field_id": "dry_run",
+          "label": "Plan only (write nothing)",
+          "control": "boolean",
+          "required": false,
+          "default": false,
+          "help": "Reads the database and reports the size without creating the file."
         }
       ],
-      "execution_host": true,
+      "execution_host": false,
       "produces_log": true,
-      "notes": "Not yet round-tripped: the provider runs only the exact 12.2.2-MariaDB tool release (client check \"MariaDB tool must be from the exact 12.2.2 release\") and this host has the 10.11.14 tools, so the dialog draft stops before the tool starts; the draft was verified to plan and run correctly only with that version check bypassed in a scratch run. The test test_logical_backup_and_restore is written and skips unless the tool reports 12.2.2-MariaDB.",
+      "notes": "ScratchRobin writes and reads the SQL script itself; no external dump or client program runs.",
       "form_reference": "SR-F-030356"
     },
     {
@@ -662,63 +683,51 @@
       "fields": [
         {
           "field_id": "path",
-          "label": "ScratchRobin SQL dump file below the endpoint tool workspace",
+          "label": "SQL dump file",
+          "control": "text",
+          "required": true,
+          "help": "File written by ScratchRobin native backup, below the registered endpoint tool workspace. Its checksum record must be beside it."
+        },
+        {
+          "field_id": "confirmation",
+          "label": "Type the target database name to confirm",
           "control": "text",
           "required": true
         },
         {
           "field_id": "abort_on_error",
-          "label": "Abort at the first SQL error",
+          "label": "Stop at the first error",
           "control": "boolean",
           "required": false,
           "default": true
-        },
-        {
-          "field_id": "binary_mode",
-          "label": "Preserve binary input and disable unsafe client commands",
-          "control": "boolean",
-          "required": false,
-          "default": true
-        },
-        {
-          "field_id": "default_character_set",
-          "label": "Restore connection character set",
-          "control": "text",
-          "required": false,
-          "default": "utf8mb4"
-        },
-        {
-          "field_id": "compress_connection",
-          "label": "Compress the client/server connection",
-          "control": "boolean",
-          "required": false,
-          "default": false
-        },
-        {
-          "field_id": "max_allowed_packet",
-          "label": "Maximum packet bytes",
-          "control": "number",
-          "required": false,
-          "default": 1073741824
         },
         {
           "field_id": "show_warnings",
-          "label": "Return server warnings in the redacted observation",
-          "control": "boolean",
-          "required": false,
-          "default": true
-        },
-        {
-          "field_id": "dry_run",
-          "label": "Validate artifact metadata and checksum without restoring",
+          "label": "Report server warnings",
           "control": "boolean",
           "required": false,
           "default": false
+        },
+        {
+          "field_id": "checksum",
+          "label": "Verify restored table data against the dump checksums",
+          "control": "boolean",
+          "required": false,
+          "default": false,
+          "help": "Re-reads every restored table and compares row counts and content checksums."
+        },
+        {
+          "field_id": "dry_run",
+          "label": "Check only (change nothing)",
+          "control": "boolean",
+          "required": false,
+          "default": false,
+          "help": "Validates the checksum record and parses the script without running it."
         }
       ],
-      "execution_host": true,
+      "execution_host": false,
       "produces_log": true,
-      "notes": "Not yet round-tripped: the provider runs only the exact 12.2.2-MariaDB tool release (client check \"MariaDB tool must be from the exact 12.2.2 release\") and this host has the 10.11.14 tools, so the dialog draft stops before the tool starts; the draft was verified to plan and run correctly only with that version check bypassed in a scratch run. The test test_logical_backup_and_restore is written and skips unless the tool reports 12.2.2-MariaDB.",
+      "notes": "ScratchRobin writes and reads the SQL script itself; no external dump or client program runs.",
       "form_reference": "SR-F-030357"
     },
     {

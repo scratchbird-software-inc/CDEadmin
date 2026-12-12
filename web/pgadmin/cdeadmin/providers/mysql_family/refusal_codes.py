@@ -21,6 +21,7 @@ _L = r'(?:(?P<field>[A-Za-z0-9_.\[\]-]+)|.+?)'
 MYSQL_RULES = (
     # what MySQL or one of its utilities itself said
     ('native_tool_rejected', r'(?:Native|MySQL native)\b.* failed \(.*\).*'),
+    ('native_tool_rejected', r'.+ (?:backup refused|restore failed|verification failed): .*'),
     ('native_tool_rejected', r'Native NDB Cluster operation failed .*'),
     ('native_tool_rejected', r'MySQL X (?:Plugin rejected|Protocol connection failed|Protocol review failed|collection operation failed).*'),
     ('native_tool_rejected', r'MySQL rejected statement preparation .*'),
@@ -41,6 +42,10 @@ MYSQL_RULES = (
     ('unsupported_here', r'Unique .+ collection index is not supported by MySQL X Plugin'),
     ('unsupported_here', r'MySQL NDB Cluster storage engine .* is unavailable on this server .*'),
     ('unsupported_here', r'Object `.*`\.`.*` is .+, not a native MySQL X COLLECTION'),
+    ('duplicate_value', r'.+ backup artifact already exists'),
+    ('unsupported_here', r'.+ logical operation is unknown'),
+    ('value_required', r'.+ logical operations require a database'),
+    ('invalid_value', r'.+ logical options are invalid'),
     ('duplicate_value', r'Object `.*`\.`.*` already exists as .+, not a COLLECTION'),
     ('unsafe_syntax', r'.+ contains forbidden server-global, privilege, file, or schema-drop SQL'),
     ('invalid_value', r'(?:Native|Native NDB) .+ requires (?:bounded text without NUL|exact unsigned decimal text)'),

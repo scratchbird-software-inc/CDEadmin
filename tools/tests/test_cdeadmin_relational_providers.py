@@ -773,7 +773,7 @@ class RelationalInventoryTests(unittest.TestCase):
         observed['postgresql'] = '18.3'
         self.assertEqual({
             'postgresql': '18.3', 'mysql': '9.7.0',
-            'mariadb': '12.2.2', 'duckdb': '1.5.2',
+            'mariadb': '12.2.2', 'duckdb': '2.0.1',
             'firebird': '5.0.4', 'sqlite': '3.53.0',
         }, observed)
         self.assertEqual('relational', DUCKDB.model_family)
@@ -908,283 +908,93 @@ class RelationalInventoryTests(unittest.TestCase):
             operation_calls[0][2]['secret_argument'],
         )
 
-    def test_mysql_shell_backup_uses_workspace_and_private_json_secret(self):
-        observations = {}
-        leases = []
-
-        class ToolRunner:
-            def run(self, grant, arguments, **kwargs):
-                observations['grant'] = grant
-                observations['arguments'] = arguments
-                observations['input'] = kwargs.get('input_bytes', b'')
-                observations['redact_values'] = kwargs['redact_values']
-                observations['credentials'] = json.loads(kwargs['secret_config'])
-                script = Path(next(item.split('=', 1)[1] for item in arguments if item.startswith('--file=')))
-                observations['script'] = script
-                source = script.read_text(encoding='utf8')
-                observations['source'] = source
-                observations['secret_argument'] = kwargs['secret_argument']
-                encoded_path = source.split(
-                    'util.dumpSchemas(', 1
-                )[1].split(',', 1)[1].lstrip()
-                path_value, _end = json.JSONDecoder().raw_decode(encoded_path)
-                path = Path(path_value)
-                path.mkdir(parents=True)
-                (path / '@.json').write_text('{}', encoding='utf-8')
-                (path / '@.done.json').write_text('{}', encoding='utf-8')
-                (path / 'data.tsv.zst').write_bytes(b'qualified-data')
-                return {
-                    'executable_id': 'mysql-shell',
-                    'executable_sha256': 'a' * 64,
-                    'workspace': grant.workspace,
-                    'network_grant': {
-                        'host': grant.endpoint_host,
-                        'port': grant.endpoint_port,
-                    },
-                    'return_code': 0, 'stdout': 'completed', 'stderr': '',
-                    'stdout_truncated': False, 'stderr_truncated': False,
-                    'remote_finality_inferred': False,
-                    'local_process_observation_only': True,
-                }
-
-        def acquire(reference, principal, purpose, expected_kind):
-            observations.setdefault('acquisitions', []).append((
-                reference, principal, purpose, expected_kind,
-            ))
-            lease = SecretLease(b'mysql-shell-secret-canary')
-            leases.append(lease)
-            return lease
-
+    def test_mysql_native_logical_paths_and_missing_metadata_fail_closed(self):
         config = RelationalClientConfig(
-            profile=MYSQL_PROFILE, module_name='test.mysql.shell',
-            version_query='SELECT VERSION()',
-            connect_arguments=lambda route: route,
-            metadata_reader=lambda *_args: [],
-            credential_arguments={'database_password': 'password'},
-            secret_acquirer=acquire,
-        )
-        module = SimpleNamespace(connect=lambda **_kwargs: None)
-        with tempfile.TemporaryDirectory() as temporary:
-            client = MySQLDBAPIClient(
-                config, module=module, tool_runner=ToolRunner()
-            )
-            result = client.run_database_operation(None, {
-                'host': '127.0.0.1', 'port': 3306, 'user': 'operator',
-                'database': 'inventory', 'ssl_disabled': True,
-                'tool_workspace': temporary,
-                'credential_reference_id': 'secret-reference',
-                'principal_reference': 'operator-principal',
-            }, 'backup_logical', {
-                'path': 'backup-one', 'threads': 7,
-                'consistent': True, 'compression': 'zstd',
-            })
-            self.assertEqual(3, result['artifact_file_count'])
-            self.assertGreater(result['artifact_total_bytes'], 0)
-            self.assertEqual('', result['stdout'])
-            self.assertTrue((Path(temporary).resolve() / 'backup-one').is_dir())
-        self.assertEqual(b'', observations['input'])
-        self.assertEqual({'password': 'mysql-shell-secret-canary'}, observations['credentials'])
-        self.assertFalse(observations['script'].exists())
-        self.assertNotIn(
-            'mysql-shell-secret-canary', ' '.join(observations['arguments'])
-        )
-        self.assertEqual(
-            ('secret-reference', 'operator-principal', 'provider_tool',
-             'database_password'),
-            observations['acquisitions'][0],
-        )
-        self.assertTrue(leases[0].closed)
-        self.assertEqual({0}, set(leases[0]._buffer))
-        source = observations['source']
-        self.assertIn('util.dumpSchemas(["inventory"]', source)
-        self.assertIn('"threads":7', source)
-        self.assertNotIn('util.dumpSchemas', ' '.join(
-            observations['arguments']
-        ))
-        self.assertIsNone(observations['secret_argument'])
-        self.assertIn('"ssl-mode": "DISABLED"', source)
-
-    def test_mysql_shell_paths_and_restore_completion_fail_closed(self):
-        config = RelationalClientConfig(
-            profile=MYSQL_PROFILE, module_name='test.mysql.shell',
+            profile=MYSQL_PROFILE, module_name='test.mysql.native',
             version_query='SELECT VERSION()',
             connect_arguments=lambda route: route,
             metadata_reader=lambda *_args: [],
         )
+        refuse = SimpleNamespace(run=mock.Mock(side_effect=AssertionError('an external tool was started')))
         client = MySQLDBAPIClient(
-            config, module=SimpleNamespace(connect=lambda **_kwargs: None),
-            tool_runner=SimpleNamespace(run=mock.Mock()),
+            config, module=SimpleNamespace(connect=lambda **_kwargs: None), tool_runner=refuse,
         )
+        client._connect = lambda _request: SimpleNamespace(close=lambda: None)
+        client._forget_and_close = lambda _connection: None
         with tempfile.TemporaryDirectory() as temporary:
             route = {
                 'host': '127.0.0.1', 'port': 3306, 'user': 'operator',
                 'database': 'inventory', 'tool_workspace': temporary,
             }
-            with self.assertRaisesRegex(
-                    RelationalClientError, 'escapes'):
-                client.run_database_operation(
-                    None, route, 'backup_logical', {'path': '../outside'}
-                )
-            incomplete = Path(temporary).resolve() / 'incomplete'
-            incomplete.mkdir()
-            (incomplete / '@.json').write_text('{}', encoding='utf-8')
-            with self.assertRaisesRegex(
-                    RelationalClientError, 'completed dump'):
-                client.run_database_operation(
-                    None, route, 'restore_logical', {'path': 'incomplete'}
-                )
+            with self.assertRaisesRegex(RelationalClientError, 'escapes'):
+                client.run_database_operation(None, route, 'backup_logical', {'path': '../outside'})
+            (Path(temporary) / 'bare.sql').write_text('-- no metadata\n', encoding='utf-8')
+            with self.assertRaisesRegex(RelationalClientError, 'ScratchRobin metadata'):
+                client.run_database_operation(None, route, 'restore_logical', {'path': 'bare.sql'})
+            with self.assertRaisesRegex(RelationalClientError, 'ScratchRobin metadata'):
+                client.run_database_operation(None, route, 'verify_logical', {'path': 'bare.sql'})
+        refuse.run.assert_not_called()
 
-    def test_mariadb_native_tools_backup_restore_and_verify_artifact(self):
-        calls = []
-
-        class Cursor:
-            def __init__(self):
-                self.rows = []
-
-            def execute(self, source, parameters=None):
-                if source == 'SELECT VERSION()':
-                    self.rows = [('12.2.2-MariaDB-ubu2404',)]
-                elif 'information_schema.TABLES' in source:
-                    self.rows = [
-                        ('assets', 'BASE TABLE'),
-                        ('open_assets', 'VIEW'),
-                    ]
-                    self.parameters = parameters
-                else:
-                    raise AssertionError(source)
-
-            def fetchone(self):
-                return self.rows[0]
-
-            def fetchall(self):
-                return list(self.rows)
-
-            def close(self):
-                pass
+    def test_native_logical_backup_restore_and_verify_run_in_process(self):
+        """UT-06: both engines' schema-level flow writes, loads and verifies natively (no tool runner)."""
+        from pgadmin.cdeadmin.providers.mysql_family import native_dump, native_logical
 
         class Connection:
-            @staticmethod
-            def cursor():
-                return Cursor()
+            closed = 0
 
-        class ToolRunner:
-            def run(self, grant, arguments, **kwargs):
-                calls.append((grant.executable_id, list(arguments), kwargs))
-                if arguments == ['--version']:
-                    return {
-                        'return_code': 0,
-                        'stdout': 'client from 12.2.2-MariaDB', 'stderr': '',
-                    }
-                secret = kwargs['secret_config'].decode('utf-8')
-                self.assert_secret(secret)
-                self.assert_leading_config(kwargs)
-                if grant.executable_id == 'mariadb-dump':
-                    output = next(
-                        item.split('=', 1)[1] for item in arguments
-                        if item.startswith('--result-file=')
-                    )
-                    Path(output).write_bytes(
-                        b'-- MariaDB dump\nCREATE DATABASE inventory;\n'
-                    )
-                else:
-                    self.assert_restore_input(kwargs)
-                return {
-                    'executable_id': grant.executable_id,
-                    'executable_sha256': 'b' * 64,
-                    'workspace': grant.workspace,
-                    'network_grant': {
-                        'host': grant.endpoint_host,
-                        'port': grant.endpoint_port,
-                    },
-                    'return_code': 0, 'stdout': '', 'stderr': '',
-                    'stdout_truncated': False, 'stderr_truncated': False,
-                    'remote_finality_inferred': False,
-                    'local_process_observation_only': True,
-                }
+        seen = []
 
-            @staticmethod
-            def assert_secret(value):
-                assert value == '[client]\npassword="mariadb-secret"\n'
+        def fake_write(connection, path, database, *, engine, options=None, connection_factory=None):
+            seen.append(('write', database, engine, dict(options)))
+            Path(path).write_bytes(b'-- native dump\n')
+            Path(native_dump.metadata_path(path)).write_text('{}', encoding='utf-8')
+            return {'dump_sha256': 'a' * 64, 'dump_size': 15, 'dump_report': {'tables': 1}, 'source': {'version': '1'}}
 
-            @staticmethod
-            def assert_leading_config(kwargs):
-                assert kwargs['secret_argument'] == '--defaults-file={path}'
-                assert kwargs['secret_argument_position'] == 0
+        def fake_restore(connection, path, database, *, engine, options=None):
+            seen.append(('restore', database, engine, dict(options)))
+            return {'dry_run': False, 'statements': 2, 'artifact_sha256': 'a' * 64, 'artifact_total_bytes': 15,
+                    'object_postcondition_passed': True, 'observed_objects': [['assets', 'BASE TABLE']],
+                    'errors': 0, 'warnings': [], 'runtime_version': '12.2.2'}
 
-            @staticmethod
-            def assert_restore_input(kwargs):
-                assert Path(kwargs['input_path']).name == 'inventory.sql'
+        def fake_verify(connection, path, database, *, engine, compare_live=True):
+            seen.append(('verify', database, engine, compare_live))
+            return {'artifact_sha256': 'a' * 64, 'integrity_verified': True, 'data_verified': compare_live}
 
-        leases = []
+        class Client:
+            def _connect(self, _request):
+                return Connection()
 
-        def acquire(_reference, _principal, _purpose, _kind):
-            lease = SecretLease(b'mariadb-secret')
-            leases.append(lease)
-            return lease
+            def _forget_and_close(self, _connection):
+                pass
 
-        config = RelationalClientConfig(
-            profile=MARIADB_PROFILE, module_name='test.mariadb.tools',
-            version_query='SELECT VERSION()',
-            connect_arguments=lambda route: route,
-            metadata_reader=lambda *_args: [],
-            credential_arguments={'database_password': 'password'},
-            secret_acquirer=acquire,
-        )
-        module = SimpleNamespace(connect=lambda **_kwargs: Connection())
-        with tempfile.TemporaryDirectory() as workspace:
-            connection = Connection()
-            client = MariaDBDBAPIClient(
-                config, 'mariadb-tool-test', module=module,
-                tool_runner=ToolRunner(),
-            )
-            client._connect = lambda _request: connection
-            client._forget_and_close = lambda _connection: None
-            route = {
-                'host': '127.0.0.1', 'port': 3306, 'user': 'operator',
-                'database': 'inventory', 'tool_workspace': workspace,
-                'credential_reference_id': 'secret-reference',
-                'principal_reference': 'operator-principal',
-            }
-            backup = client.run_database_operation(
-                connection, route, 'backup_logical', {
-                    'path': 'inventory.sql', 'single_transaction': True,
-                    'add_drop_database': True, 'routines': True,
-                    'events': True, 'triggers': True,
-                }
-            )
-            dump_path = Path(workspace) / 'inventory.sql'
-            metadata_path = Path(workspace) / 'inventory.sql.cdeadmin.json'
-            self.assertTrue(dump_path.is_file())
-            self.assertTrue(metadata_path.is_file())
-            self.assertTrue(backup['mariadb_dump_completed'])
-            dump_call = next(item for item in calls if item[0] == (
-                'mariadb-dump') and item[1] != ['--version'])
-            self.assertNotIn('mariadb-secret', ' '.join(dump_call[1]))
-            self.assertEqual(
-                ['--databases', 'inventory'], dump_call[1][-2:]
-            )
-            restore = client.run_database_operation(
-                connection, route, 'restore_logical', {
-                    'path': 'inventory.sql', 'confirmation': 'inventory',
-                    'abort_on_error': True, 'binary_mode': True,
-                }
-            )
-            self.assertTrue(restore['mariadb_restore_completed'])
-            self.assertTrue(restore['restore_postcondition'][
-                'object_postcondition_passed'
-            ])
-            dump_path.write_bytes(b'tampered')
-            with self.assertRaisesRegex(
-                    RelationalClientError, 'checksum'):
-                client.run_database_operation(
-                    connection, route, 'restore_logical', {
-                        'path': 'inventory.sql',
-                        'confirmation': 'inventory',
-                    }
-                )
-        self.assertEqual(2, len(leases))
-        self.assertTrue(all(lease.closed for lease in leases))
-        self.assertTrue(all(set(lease._buffer) == {0} for lease in leases))
+        with tempfile.TemporaryDirectory() as workspace, \
+                mock.patch.object(native_dump, 'write_artifact', fake_write), \
+                mock.patch.object(native_dump, 'restore_artifact', fake_restore), \
+                mock.patch.object(native_dump, 'verify_artifact', fake_verify):
+            route = {'database': 'inventory', 'tool_workspace': workspace}
+
+            def resolve(workspace_value, value):
+                return Path(workspace_value) / value
+            for engine, label in (('mariadb', 'MariaDB'), ('mysql', 'MySQL')):
+                path = 'inventory-%s.sql' % engine
+                backup = native_logical.run(Client(), engine, route, 'backup_logical',
+                                            {'path': path, 'single_transaction': True, 'dry_run': False},
+                                            resolve, label=label)
+                self.assertTrue(backup['%s_dump_completed' % engine])
+                self.assertTrue((Path(workspace) / path).is_file())
+                self.assertEqual({'single_transaction': True}, seen[-1][3])  # path and dry_run never reach the dumper
+                with self.assertRaisesRegex(RelationalClientError, 'already exists'):
+                    native_logical.run(Client(), engine, route, 'backup_logical', {'path': path}, resolve, label=label)
+                restore = native_logical.run(Client(), engine, route, 'restore_logical',
+                                             {'path': path, 'confirmation': 'inventory', 'checksum': True},
+                                             resolve, label=label)
+                self.assertTrue(restore['%s_restore_completed' % engine])
+                self.assertTrue(restore['restore_postcondition']['object_postcondition_passed'])
+                verify = native_logical.run(Client(), engine, route, 'verify_logical', {'path': path}, resolve,
+                                            label=label)
+                self.assertTrue(verify['data_verified'] and verify['%s_verify_completed' % engine])
+            with self.assertRaisesRegex(RelationalClientError, 'unknown'):
+                native_logical.run(Client(), 'mysql', route, 'purge', {}, resolve, label='MySQL')
 
     def test_product_profile_catalog_has_no_implementation_selector(self):
         selections = json.loads(SELECTION_PATH.read_text(encoding='utf-8'))

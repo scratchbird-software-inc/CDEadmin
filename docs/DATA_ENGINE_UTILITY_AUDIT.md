@@ -133,7 +133,7 @@ Each package gets its own specification with fixed goals and a verification suit
 | UT-03 | Firebird lock table decoded natively (replaces `fb_lock_print`) | Owner decision 4 | `docs/UT-03_FIREBIRD_LOCK_TABLE_NATIVE.md` | **Done 12 Dec 2026** (16 tests, live; free-threaded run not possible here) |
 | UT-04 | PostgreSQL native logical dump and restore (`pg_dump`, `pg_restore` formats) | Owner decision 3; licence allows reuse | PostgreSQL documentation; the source may be consulted | A4 |
 | UT-05 | PostgreSQL native base backup and verify (`pg_basebackup`, `pg_verifybackup`) over the replication protocol | PostgreSQL licence | Replication protocol and backup manifest documentation | A4 |
-| UT-06 | MySQL and MariaDB logical dump and load (clean-room) | Owner decision 1 | Public SQL reference, `SHOW CREATE`, information schema, observed server behaviour | A4 |
+| UT-06 | MySQL and MariaDB logical dump and load (clean-room) | Owner decision 1 | `docs/UT-06_MYSQL_MARIADB_NATIVE_DUMP_LOAD.md` | **Done 12 Dec 2026**: library (live tests on both engines, vendor tools as oracle) and both provider routes, with checksum verify and MySQL archive protection (spec section 9.1). Instance dumps stay on MySQL Shell |
 | UT-07 | MySQL and MariaDB binlog reader (clean-room) | Owner decision 1 | Public binlog event format and `COM_BINLOG_DUMP` documentation | A4 |
 | UT-08 | MySQL `CLONE` as the native physical route; MariaDB `mariadb-upgrade` steps as SQL | Owner decision 1 | Public documentation | A4 |
 

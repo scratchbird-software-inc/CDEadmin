@@ -448,8 +448,7 @@ def require_release_tools(*programs):
             pytest.skip(f'{program} is not the 12.2.2-MariaDB release the provider requires: {found.strip()}')
 
 
-def test_logical_backup_and_restore(live):
-    require_release_tools('mariadb-dump', 'mariadb')
+def test_logical_backup_and_restore(live):  # native dump and load (UT-06): no external tool
     route, client, workspace = live
     # The dialog's path is relative to the endpoint tool workspace (route tool_workspace / tool_timeout).
     planned, result = run(live, 'database', 'backup_logical', {'path': 'dump.sql'}, name=DATABASE)

@@ -65,13 +65,34 @@ def track(client, route, path, options):
         raise
 
 
+def _native_documents(result):
+    """The dump's own metadata, shaped as the protection registry reads a completed dump (top, done)."""
+    files = {row['path']: row['sha256'] for row in result['artifact_manifest']}
+    path = Path(result['metadata_path'])
+    metadata = document(path, files[path.name])
+    if metadata.get('engine_id') != 'mysql':
+        raise RelationalClientError('Native backup metadata is for another engine')
+    report = metadata.get('dump_report') or {}
+    binlog = report.get('binlog') or {}
+    boundary = {}
+    if binlog:
+        boundary = {'file': binlog['file'], 'position': binlog['position']}
+        if binlog.get('gtid'):
+            boundary['gtidExecuted'] = binlog['gtid']
+    source = metadata.get('source') or {}
+    top = {'origin': 'dumpSchemas', 'schemas': [metadata.get('database')], 'serverVersion': source.get('version'),
+           'source': {'sysvars': {'server_uuid': source.get('server_uuid')}, 'binlog': boundary},
+           'consistent': report.get('consistent') is True,
+           # a position taken without the global read lock may not match the snapshot
+           'gtidExecutedInconsistent': bool(boundary) and report.get('position_exact') is not True}
+    return top, {'end': metadata.get('completed_at') or ''}
+
+
 def completed(ticket, result):
     if ticket is None:
         return result
     try:
-        files = {row['path']: row['sha256'] for row in result['artifact_manifest']}
-        top = document(Path(result['artifact_path']) / '@.json', files['@.json'])
-        done = document(Path(result['artifact_path']) / '@.done.json', files['@.done.json'])
+        top, done = _native_documents(result)
         registration = ticket.completed(top, done, result)
     except Exception as error:
         try:

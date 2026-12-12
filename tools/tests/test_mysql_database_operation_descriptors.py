@@ -34,7 +34,10 @@ def payload(operation, values=None):
 
 @pytest.mark.parametrize('operation', sorted(OPERATIONS))
 def test_each_database_operation_reaches_descriptor_fields_and_existing_permissions(operation):
-    value = payload(operation, {'path': 'dump', 'tables': [{'value': 't`雪'}]})
+    values = {'path': 'dump', 'tables': [{'value': 't`雪'}]}
+    if operation in {'backup_logical', 'restore_logical', 'verify_logical'}:
+        values = {'path': 'dump'}
+    value = payload(operation, values)
     admitted = service().validate(value)
     assert admitted['valid'], admitted['errors']
     assert service().plan(value)['state'] == 'ready'
@@ -47,44 +50,41 @@ def test_each_database_operation_reaches_descriptor_fields_and_existing_permissi
 
 
 @pytest.mark.parametrize('operation', ['backup_logical', 'restore_logical'])
-def test_unselected_optional_collections_are_absent_and_selected_empty_is_explicit(operation):
-    value = payload(operation, {'path': 'dump'})
-    assert not any(key.startswith(('include_', 'exclude_')) or key in {'where', 'partitions', 'compatibility', 'session_init_sql'} for key in value['draft'])
-    value = payload(operation, {'path': 'dump', 'set_include_tables': True})
-    assert value['draft']['include_tables'] == []
+def test_native_dump_form_offers_only_options_the_native_dumper_implements(operation):
+    from pgadmin.cdeadmin.providers.mysql_family import native_dump
+    fields = {f['field_id'] for f in DECLARED[operation+'@database']['fields']}
+    if operation == 'backup_logical':
+        assert fields - {'path', 'dry_run'} <= set(native_dump.DEFAULT_OPTIONS)
+        # nothing the native dumper cannot do is offered
+        assert not fields & {'ddl_only', 'data_only', 'chunking', 'compression', 'where', 'partitions', 'max_rate'}
+    else:
+        assert fields == {'path', 'confirmation', 'abort_on_error', 'show_warnings', 'checksum', 'dry_run'}
+
+
+def test_native_table_lists_are_optional_and_validated():
+    value = payload('backup_logical', {'path': 'dump'})
+    assert 'include_tables' not in value['draft'] or value['draft']['include_tables'] == []
+    value = payload('backup_logical', {'path': 'dump', 'include_tables': [{'value': 't`雪'}]})
     assert service().validate(value)['valid']
+    value['draft']['include_tables'] = 'not-a-list'
+    assert not service().validate(value)['valid']
 
 
-def test_shell_filter_records_and_nested_partition_lists_keep_native_names_and_conditions():
-    value = payload('backup_logical', {'path': 'dump', 'set_partitions': True,
-        'partitions': [{'table': 'inventory.t`雪', 'partitions': [{'value': 'p`雪'}, {'value': 'p2'}]}],
-        'set_where': True, 'where': [{'table': 'inventory.t`雪', 'condition': 'id > 0 AND note = \'雪\''}],
-        'set_include_tables': True, 'include_tables': [{'value': 'inventory.t`雪'}]})
-    admitted = service().validate(value)
-    assert admitted['valid'], admitted['errors']
-    native = normalize('backup_logical', admitted['draft'])
-    assert native['partitions'] == {'inventory.t`雪': ['p`雪', 'p2']}
-    assert native['where'] == {'inventory.t`雪': "id > 0 AND note = '雪'"}
-    assert native['include_tables'] == ['inventory.t`雪']
-    assert MySQLDBAPIClient._shell_options('backup_logical', native)['partitions'] == native['partitions']
-    assert service().plan(value)['state'] == 'ready'
+@pytest.mark.parametrize('operation,changes', [
+    ('backup_logical', {'single_transaction': True, 'lock_all_tables': True}),
+    ('backup_logical', {'include_schema': False, 'include_data': False}),
+    ('backup_logical', {'replication_position': 'EVERYTHING'}),
+    ('backup_logical', {'threads': True}), ('backup_logical', {'threads': 0}),
+    ('restore_logical', {'confirmation': 'other'}), ('verify_logical', {'compare_live': 'yes'}),
+    ('restore_logical', {'abort_on_error': 'no'})])
+def test_typed_controls_do_not_bypass_native_conflicts_or_confirmation(operation, changes):
+    assert not service().validate(payload(operation, {'path': 'dump', **changes}))['valid']
 
 
-@pytest.mark.parametrize('name,value', [('partitions', {'inventory.t': ['p0']}), ('where', {'inventory.t': 'id > 0'})])
-@pytest.mark.parametrize('encoded', [False, True])
-def test_existing_shell_mapping_and_encoded_transport_remain_accepted(name, value, encoded):
-    request = payload('backup_logical', {'path': 'dump'})
-    request['draft'][name] = json.dumps(value) if encoded else value
-    admitted = service().validate(request)
-    assert admitted['valid'], admitted['errors']
-    assert admitted['draft'][name] == value
-
-
-@pytest.mark.parametrize('rows', [[{'table': 'd.t', 'condition': 'id=1'}, {'table': 'd.t', 'condition': 'id=2'}],
-    [{'table': 'd.t', 'condition': 'id=1', 'extra': 'ignored'}], [{'table': 'd.t'}], [{'table': '', 'condition': '1'}]])
-def test_invalid_filter_records_cannot_be_planned(rows):
-    request = payload('backup_logical', {'path': 'dump', 'set_where': True, 'where': rows})
-    assert not service().validate(request)['valid']
+def test_native_backup_refuses_options_it_does_not_have():
+    value = payload('backup_logical', {'path': 'dump'})
+    value['draft']['ddl_only'] = True
+    assert not service().validate(value)['valid']
 
 
 def histogram(kind='singleton', data_type='int', rows=None):
@@ -139,29 +139,11 @@ def test_original_exported_histograms_are_not_reinterpreted_as_grid_records():
     assert service().validate(request)['valid']
 
 
-@pytest.mark.parametrize('operation,changes', [('backup_logical', {'ddl_only': True, 'data_only': True}),
-    ('backup_logical', {'consistent': False, 'skip_consistency_checks': True}),
-    ('restore_logical', {'drop_existing_objects': True, 'ignore_existing_objects': True}),
-    ('restore_logical', {'confirmation': 'other'}), ('verify_logical', {'confirmation': 'other'}),
-    ('restore_logical', {'background_threads': .5}), ('backup_logical', {'threads': True})])
-def test_typed_controls_do_not_bypass_existing_native_conflicts_or_confirmation(operation, changes):
-    assert not service().validate(payload(operation, {'path': 'dump', **changes}))['valid']
-
-
 def test_empty_histogram_keeps_numeric_frequency_types_required_by_mysql():
     request = payload('analyze_tables', {**histogram(), 'histogram_bucket_rows': []})
     imported = normalize('analyze_tables', request['draft'])['histogram_data']
     assert imported['buckets'] == []
     assert type(imported['sampling-rate']) is type(imported['null-values']) is float
-
-
-@pytest.mark.parametrize('operation', ['backup_logical', 'restore_logical'])
-def test_all_declared_shell_option_fields_resolve_to_the_existing_native_contract(operation):
-    row = DECLARED[operation+'@database']
-    roots = {(f.get('backend_field_id') or f['field_id']).split('.')[0]
-             for f in row['fields'] if not f.get('ui_only')}
-    assert roots == set(MySQLDBAPIClient._OPTION_NAMES[operation]) | {'path'} | (
-        {'confirmation', 'enable_local_infile'} if operation == 'restore_logical' else set())
 
 
 def test_retired_dump_browser_gate_fails_explicitly_before_creating_a_fixture(tmp_path):

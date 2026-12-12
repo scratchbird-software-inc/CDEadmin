@@ -2759,64 +2759,45 @@ class RelationalVisualAdministrationTests(unittest.TestCase):
             'repair_tables', 'checksum_tables',
         }})
 
-    def test_mysql_shell_backup_and_restore_are_driver_owned_plans(self):
+    def test_mysql_native_backup_and_restore_are_driver_owned_plans(self):
         route = {
             'host': 'mysql.example', 'port': 3306,
-            'route_id': 'mysql-shell-test', 'database': 'inventory',
-            'tool_workspace': '/srv/cdeadmin/mysql-shell',
+            'route_id': 'mysql-native-test', 'database': 'inventory',
+            'tool_workspace': '/srv/cdeadmin/mysql-native',
         }
         target = {
             'resource_kind': 'database', 'display_name': 'inventory',
             'display_path': ['inventory'],
         }
         backup_options = {
-            'path': 'inventory-backup', 'consistent': True,
-            'checksum': True, 'threads': 8,
-            'compression': 'zstd;level=22',
-            'include_tables': ['inventory.widgets'],
+            'path': 'inventory.sql', 'single_transaction': True,
+            'threads': 8, 'include_tables': ['widgets'],
+            'replication_position': 'COMMENTED',
         }
         backup = MYSQL_ADMINISTRATION.plan({
             'resource_kind': 'database', 'operation_id': 'backup_logical',
             'target_resource': target, 'draft': backup_options,
             '_provider_route': route,
         })
-        self.assertEqual(
-            'mysql-shell',
-            backup['provider_payload']['compiled']['driver_operation'],
-        )
-        self.assertEqual(
-            'backup_logical',
-            backup['provider_payload']['compiled']['operation_id'],
-        )
-        self.assertEqual(
-            backup_options,
-            backup['provider_payload']['compiled']['options'],
-        )
-        self.assertEqual(
-            [], backup['provider_payload']['compiled']['statements']
-        )
+        compiled = backup['provider_payload']['compiled']
+        self.assertEqual('native-logical', compiled['driver_operation'])
+        self.assertEqual('backup_logical', compiled['operation_id'])
+        self.assertEqual(backup_options, compiled['options'])
+        self.assertEqual([], compiled['statements'])
 
         restore_options = {
-            'path': 'inventory-backup', 'confirmation': 'inventory',
-            'drop_existing_objects': True, 'enable_local_infile': True,
-            'wait_dump_timeout': 0.5, 'schema': 'inventory_restored',
+            'path': 'inventory.sql', 'confirmation': 'inventory',
+            'checksum': True,
         }
         restore = MYSQL_ADMINISTRATION.plan({
             'resource_kind': 'database', 'operation_id': 'restore_logical',
             'target_resource': target, 'draft': restore_options,
             '_provider_route': route,
         })
-        self.assertEqual(
-            'mysql-shell',
-            restore['provider_payload']['compiled']['driver_operation'],
-        )
-        self.assertEqual(
-            restore_options,
-            restore['provider_payload']['compiled']['options'],
-        )
-        self.assertEqual(
-            [], restore['provider_payload']['compiled']['statements']
-        )
+        compiled = restore['provider_payload']['compiled']
+        self.assertEqual('native-logical', compiled['driver_operation'])
+        self.assertEqual(restore_options, compiled['options'])
+        self.assertEqual([], compiled['statements'])
         tasks = set(MYSQL_ADMINISTRATION.dialect_task_ids())
         self.assertNotIn('visual_admin.database.backup_logical', tasks)
         self.assertNotIn('visual_admin.database.restore_logical', tasks)
@@ -2942,7 +2923,7 @@ class RelationalVisualAdministrationTests(unittest.TestCase):
             }
         ))
 
-    def test_mariadb_backup_restore_plans_are_native_tool_owned(self):
+    def test_mariadb_backup_restore_plans_are_native_logical_plans(self):
         with tempfile.TemporaryDirectory() as workspace:
             route = {
                 'host': 'mariadb.example', 'port': 3306,
@@ -2970,7 +2951,7 @@ class RelationalVisualAdministrationTests(unittest.TestCase):
             )
             backup = MARIADB_ADMINISTRATION.plan(backup_request)
             self.assertEqual(
-                'mariadb-tools',
+                'native-logical',
                 backup['provider_payload']['compiled']['driver_operation'],
             )
             self.assertEqual(
@@ -2979,7 +2960,7 @@ class RelationalVisualAdministrationTests(unittest.TestCase):
 
             restore_options = {
                 'path': 'inventory.sql', 'confirmation': 'inventory',
-                'abort_on_error': True, 'binary_mode': True,
+                'abort_on_error': True,
             }
             restore_request = {
                 'resource_kind': 'database',
@@ -2992,7 +2973,7 @@ class RelationalVisualAdministrationTests(unittest.TestCase):
             )
             restore = MARIADB_ADMINISTRATION.plan(restore_request)
             self.assertEqual(
-                'mariadb-tools',
+                'native-logical',
                 restore['provider_payload']['compiled']['driver_operation'],
             )
             tasks = set(MARIADB_ADMINISTRATION.dialect_task_ids())
@@ -3018,64 +2999,43 @@ class RelationalVisualAdministrationTests(unittest.TestCase):
                 'mariadb_restore_logical', forms['restore_logical']
             )
 
-    def test_mysql_shell_restore_validation_fails_closed(self):
+    def test_mysql_native_logical_validation_fails_closed(self):
         route = {
-            'host': 'mysql.example', 'route_id': 'mysql-shell-test',
+            'host': 'mysql.example', 'route_id': 'mysql-native-test',
             'database': 'inventory',
-            'tool_workspace': '/srv/cdeadmin/mysql-shell',
+            'tool_workspace': '/srv/cdeadmin/mysql-native',
         }
         target = {
             'resource_kind': 'database', 'display_name': 'inventory',
             'display_path': ['inventory'],
         }
 
-        def error_codes(draft):
+        def error_codes(operation, draft, route=route):
             result = MYSQL_ADMINISTRATION.validate({
-                'resource_kind': 'database',
-                'operation_id': 'restore_logical',
+                'resource_kind': 'database', 'operation_id': operation,
                 'target_resource': target, 'draft': draft,
                 '_provider_route': route,
             })
             return {item['code'] for item in result['errors']}
 
-        self.assertEqual(set(), error_codes({
-            'path': 'inventory-backup', 'confirmation': 'inventory',
-            'wait_dump_timeout': 0.5,
+        self.assertEqual(set(), error_codes('restore_logical', {
+            'path': 'inventory.sql', 'confirmation': 'inventory',
         }))
-        self.assertIn(
-            'mysql_shell_restore_confirmation_mismatch', error_codes({
-                'path': 'inventory-backup', 'confirmation': 'wrong',
-            })
-        )
-        self.assertIn('mysql_shell_existing_object_conflict', error_codes({
-            'path': 'inventory-backup', 'confirmation': 'inventory',
-            'drop_existing_objects': True,
-            'ignore_existing_objects': True,
-        }))
-
-        backup_base = {
-            'resource_kind': 'database', 'operation_id': 'backup_logical',
-            'target_resource': target, '_provider_route': route,
-        }
-        accepted = MYSQL_ADMINISTRATION.validate({
-            **backup_base,
-            'draft': {
-                'path': 'inventory-backup',
-                'compression': 'zstd;level=22',
-            },
-        })
-        self.assertEqual([], accepted['errors'])
-        rejected = MYSQL_ADMINISTRATION.validate({
-            **backup_base,
-            'draft': {
-                'path': 'inventory-backup',
-                'compression': 'zstd;level=23',
-            },
-        })
-        self.assertIn(
-            'invalid_mysql_shell_compression',
-            {item['code'] for item in rejected['errors']},
-        )
+        self.assertIn('native_restore_confirmation_mismatch', error_codes(
+            'restore_logical', {'path': 'inventory.sql', 'confirmation': 'x'}))
+        self.assertIn('unknown_native_logical_option', error_codes(
+            'backup_logical', {'path': 'inventory.sql', 'compression': 'zstd'}))
+        self.assertIn('native_backup_lock_mode_conflict', error_codes(
+            'backup_logical', {'path': 'a.sql', 'single_transaction': True,
+                               'lock_all_tables': True}))
+        # MySQL reports its GTID position with the coordinates; the separate switch is MariaDB's
+        self.assertIn('unknown_native_logical_option',
+                      error_codes('backup_logical', {'path': 'a.sql', 'gtid': True}))
+        self.assertIn('native_logical_workspace_required', error_codes(
+            'backup_logical', {'path': 'a.sql'}, {**route, 'tool_workspace': '/'}))
+        self.assertEqual(set(), error_codes('verify_logical', {'path': 'a.sql'}))
+        self.assertIn('invalid_native_logical_path', error_codes(
+            'verify_logical', {'path': ''}))
 
     def test_relational_dialects_publish_fail_closed_concept_status(self):
         cases = (

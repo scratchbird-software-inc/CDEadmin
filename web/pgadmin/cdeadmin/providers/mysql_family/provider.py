@@ -33,7 +33,7 @@ from ..form_contracts import provider_form_contract
 from .mariadb_connections import Connector as _MariaDBConnectorFacade
 from .administration import MySQLAdministration, HANDLERS
 from .mariadb_administration import MariaDBAdministration
-from . import surface_row_read, surface_xa
+from . import native_dump, surface_row_read, surface_xa
 from .. import browse_builders
 from ...sdk import sql_dialects
 
@@ -708,23 +708,6 @@ class MariaDBDBAPIClient(RelationalDBAPIClient):
         return root, candidate
 
     @staticmethod
-    def _metadata_path(path):
-        return path.with_name(path.name + '.cdeadmin.json')
-
-    @staticmethod
-    def _file_sha256(path):
-        digest = hashlib.sha256()
-        size = 0
-        with path.open('rb') as stream:
-            while True:
-                chunk = stream.read(1024 * 1024)
-                if not chunk:
-                    break
-                digest.update(chunk)
-                size += len(chunk)
-        return digest.hexdigest(), size
-
-    @staticmethod
     def _defaults_file(password):
         if not isinstance(password, str) or '\x00' in password:
             raise RelationalCredentialError(
@@ -823,26 +806,6 @@ class MariaDBDBAPIClient(RelationalDBAPIClient):
             arguments.append('--compress')
         return arguments
 
-    @staticmethod
-    def _inventory(connection, database):
-        cursor = connection.cursor()
-        try:
-            cursor.execute('SELECT VERSION()')
-            version = _version(cursor.fetchone())
-            cursor.execute(
-                'SELECT TABLE_NAME, TABLE_TYPE FROM '
-                'information_schema.TABLES WHERE TABLE_SCHEMA = ? '
-                'ORDER BY TABLE_NAME',
-                (database,),
-            )
-            objects = [
-                {'name': str(name), 'type': str(object_type)}
-                for name, object_type in cursor.fetchall()
-            ]
-            return {'runtime_version': version, 'objects': objects}
-        finally:
-            cursor.close()
-
     def _invoke_tool(
             self, route, executable_id, arguments, password, *,
             input_path=None, accepted_return_codes=frozenset({0})):
@@ -920,77 +883,6 @@ class MariaDBDBAPIClient(RelationalDBAPIClient):
             )
         return arguments
 
-    def _backup_arguments(self, route, options, path):
-        arguments = self._connection_arguments(route, options)
-        arguments.extend([
-            '--quick', '--result-file=' + str(path),
-        ])
-        if options.get('include_schema', True) is False:
-            arguments.append('--no-create-info')
-        if options.get('include_data', True) is False:
-            arguments.append('--no-data')
-        if options.get('single_transaction', True):
-            arguments.append('--single-transaction')
-        elif options.get('lock_all_tables', False):
-            arguments.append('--lock-all-tables')
-        else:
-            arguments.append('--skip-lock-tables')
-        switches = (
-            ('add_drop_database', '--add-drop-database', None),
-            ('add_drop_table', '--add-drop-table', '--skip-add-drop-table'),
-            ('routines', '--routines', None),
-            ('events', '--events', None),
-            ('triggers', '--triggers', '--skip-triggers'),
-            ('dump_history', '--dump-history', None),
-            ('hex_blob', '--hex-blob', None),
-            ('order_by_primary', '--order-by-primary', None),
-            ('extended_insert', '--extended-insert',
-             '--skip-extended-insert'),
-            ('complete_insert', '--complete-insert', None),
-            ('comments', '--comments', '--skip-comments'),
-            ('dump_date', '--dump-date', '--skip-dump-date'),
-            ('tz_utc', '--tz-utc', '--skip-tz-utc'),
-            ('flush_logs', '--flush-logs', None),
-        )
-        defaults = {
-            'add_drop_database': True, 'add_drop_table': True,
-            'routines': True, 'events': True, 'triggers': True,
-            'dump_history': False, 'hex_blob': True,
-            'order_by_primary': False, 'extended_insert': True,
-            'complete_insert': False, 'comments': True, 'dump_date': True,
-            'tz_utc': True, 'flush_logs': False,
-        }
-        for field_id, enabled, disabled in switches:
-            if options.get(field_id, defaults[field_id]):
-                arguments.append(enabled)
-            elif disabled:
-                arguments.append(disabled)
-        if options.get('as_of'):
-            arguments.append('--as-of=' + str(options['as_of']))
-        position = options.get('replication_position', 'NONE')
-        if position != 'NONE':
-            arguments.append(
-                '--master-data=1' if position == 'EXECUTABLE'
-                else '--master-data=2'
-            )
-        if options.get('gtid'):
-            arguments.append('--gtid')
-        arguments.extend(['--databases', str(route['database'])])
-        return arguments
-
-    def _restore_arguments(self, route, options):
-        arguments = self._connection_arguments(route, options)
-        arguments.extend(['--batch', '--skip-auto-rehash'])
-        arguments.append(
-            '--abort-source-on-error'
-            if options.get('abort_on_error', True) else '--force'
-        )
-        if options.get('binary_mode', True):
-            arguments.append('--binary-mode')
-        if options.get('show_warnings', True):
-            arguments.append('--show-warnings')
-        return arguments
-
     def run_database_operation(
             self, connection, route, operation_id, options):
         if operation_id == 'purge_binary_logs':
@@ -1029,147 +921,12 @@ class MariaDBDBAPIClient(RelationalDBAPIClient):
             return super().run_database_operation(
                 connection, route, operation_id, options
             )
-        if not isinstance(options, dict):
-            raise RelationalClientError('MariaDB tool options are invalid')
-        _root, path = self._workspace_path(
-            route.get('tool_workspace'), options['path']
+        from . import native_logical
+        return native_logical.run(
+            self, 'mariadb', route, operation_id, options,
+            lambda workspace, value: self._workspace_path(workspace, value)[1],
+            label='MariaDB',
         )
-        metadata_path = self._metadata_path(path)
-        database = str(route.get('database') or '')
-        if operation_id == 'backup_logical':
-            if path.exists() or metadata_path.exists():
-                raise RelationalClientError(
-                    'MariaDB backup artifact already exists'
-                )
-            owns_connection = connection is None
-            inventory_connection = connection or self._connect({
-                'route': route
-            })
-            try:
-                before = self._inventory(inventory_connection, database)
-            finally:
-                if owns_connection:
-                    self._forget_and_close(inventory_connection)
-
-            def backup(password):
-                try:
-                    observation = self._invoke_tool(
-                        route, 'mariadb-dump',
-                        self._backup_arguments(route, options, path),
-                        password,
-                    )
-                    if not path.is_file():
-                        raise RelationalClientError(
-                            'MariaDB backup produced no dump file'
-                        )
-                    digest, size = self._file_sha256(path)
-                    if size == 0:
-                        raise RelationalClientError(
-                            'MariaDB backup produced an empty dump file'
-                        )
-                    metadata = {
-                        'schema': 'cdeadmin.mariadb-logical-backup.v1',
-                        'engine_id': 'mariadb',
-                        'reference_version': MARIADB_PROFILE.exact_version,
-                        'database': database,
-                        'dump_file': path.name,
-                        'dump_sha256': digest,
-                        'dump_size': size,
-                        'source_inventory': before,
-                        'backup_options': {
-                            key: value for key, value in options.items()
-                            if key != 'path'
-                        },
-                    }
-                    with metadata_path.open('x', encoding='utf-8') as stream:
-                        json.dump(metadata, stream, indent=2, sort_keys=True)
-                        stream.write('\n')
-                    return {
-                        **observation, 'operation_id': operation_id,
-                        'artifact_path': str(path),
-                        'metadata_path': str(metadata_path),
-                        'artifact_sha256': digest,
-                        'artifact_total_bytes': size,
-                        'mariadb_dump_completed': True,
-                        'driver_observation_only': True,
-                        'transaction_finality_interpreted_by_common_code':
-                            False,
-                    }
-                except Exception:
-                    path.unlink(missing_ok=True)
-                    metadata_path.unlink(missing_ok=True)
-                    raise
-
-            return self._tool_secret(route, backup)
-        if not path.is_file() or not metadata_path.is_file():
-            raise RelationalClientError(
-                'MariaDB restore source lacks its ScratchRobin metadata'
-            )
-        try:
-            metadata = json.loads(metadata_path.read_text(encoding='utf-8'))
-        except (OSError, UnicodeError, json.JSONDecodeError):
-            raise RelationalClientError(
-                'MariaDB restore metadata is invalid'
-            ) from None
-        metadata_mismatch = any((
-            metadata.get('schema') != 'cdeadmin.mariadb-logical-backup.v1',
-            metadata.get('engine_id') != 'mariadb',
-            metadata.get('reference_version') != MARIADB_PROFILE.exact_version,
-            metadata.get('database') != database,
-            metadata.get('dump_file') != path.name,
-        ))
-        if metadata_mismatch:
-            raise RelationalClientError(
-                'MariaDB restore metadata does not match the target'
-            )
-        digest, size = self._file_sha256(path)
-        if digest != metadata.get('dump_sha256') or size != metadata.get(
-                'dump_size'):
-            raise RelationalClientError(
-                'MariaDB restore dump checksum does not match metadata'
-            )
-        if options.get('dry_run'):
-            return {
-                'operation_id': operation_id, 'dry_run': True,
-                'artifact_path': str(path), 'artifact_sha256': digest,
-                'artifact_total_bytes': size,
-                'metadata_validated': True,
-                'driver_observation_only': True,
-                'transaction_finality_interpreted_by_common_code': False,
-            }
-
-        def restore(password):
-            observation = self._invoke_tool(
-                route, 'mariadb-client',
-                self._restore_arguments(route, options), password,
-                input_path=path,
-            )
-            verification = self._connect({'route': route})
-            try:
-                after = self._inventory(verification, database)
-            finally:
-                self._forget_and_close(verification)
-            expected = metadata.get('source_inventory', {}).get('objects')
-            if not isinstance(expected, list) or after['objects'] != expected:
-                raise RelationalClientError(
-                    'MariaDB restore object postcondition failed'
-                )
-            return {
-                **observation, 'operation_id': operation_id,
-                'artifact_path': str(path), 'artifact_sha256': digest,
-                'artifact_total_bytes': size,
-                'restore_postcondition': {
-                    'runtime_version': after['runtime_version'],
-                    'expected_objects': expected,
-                    'observed_objects': after['objects'],
-                    'object_postcondition_passed': True,
-                },
-                'mariadb_restore_completed': True,
-                'driver_observation_only': True,
-                'transaction_finality_interpreted_by_common_code': False,
-            }
-
-        return self._tool_secret(route, restore)
 
 
 class MySQLDBAPIClient(RelationalDBAPIClient):
@@ -1252,9 +1009,6 @@ class MySQLDBAPIClient(RelationalDBAPIClient):
                 'flush live_plan xcollection ndb').split():
             key = 'mysql_'+suffix
             if key in compiled:return HANDLERS[key].bind_review(self, planned)
-        if compiled.get('driver_operation') == 'mysql-shell' and compiled.get('operation_id') == 'verify_logical':
-            from .mysql_dump_verification import bind_review
-            return bind_review(self, planned)
         for key in ('mysql_column_masking','mysql_foreign_server','mysql_spatial_reference'):
             if key in compiled:return HANDLERS[key].bind_review(self, planned)
         return planned
@@ -1704,91 +1458,6 @@ class MySQLDBAPIClient(RelationalDBAPIClient):
             options[field] != ''
         }
 
-    @staticmethod
-    def _artifact_manifest(path):
-        files = []
-        total = 0
-        for item in sorted(path.rglob('*')):
-            if not item.is_file():
-                continue
-            digest = hashlib.sha256()
-            size = 0
-            with item.open('rb') as stream:
-                while True:
-                    chunk = stream.read(1024 * 1024)
-                    if not chunk:
-                        break
-                    digest.update(chunk)
-                    size += len(chunk)
-            total += size
-            files.append({
-                'path': str(item.relative_to(path)),
-                'size': size, 'sha256': digest.hexdigest(),
-            })
-        return files, total
-
-    @staticmethod
-    def _selected_restore_schemas(path, options):
-        try:
-            metadata = json.loads((path / '@.json').read_text(
-                encoding='utf-8'
-            ))
-        except (OSError, UnicodeError, json.JSONDecodeError):
-            raise RelationalClientError(
-                'MySQL Shell dump metadata is invalid'
-            ) from None
-        schemas = metadata.get('schemas')
-        if not isinstance(schemas, list) or not schemas or not all(
-                isinstance(item, str) and item for item in schemas):
-            raise RelationalClientError(
-                'MySQL Shell dump has no verifiable schema inventory'
-            )
-        includes = options.get('include_schemas')
-        excludes = set(options.get('exclude_schemas') or [])
-        if includes:
-            schemas = [item for item in schemas if item in set(includes)]
-        schemas = [item for item in schemas if item not in excludes]
-        if options.get('schema'):
-            if len(schemas) != 1:
-                raise RelationalClientError(
-                    'MySQL Shell target schema requires one selected schema'
-                )
-            schemas = [options['schema']]
-        if not schemas:
-            raise RelationalClientError(
-                'MySQL Shell restore selected no schemas to verify'
-            )
-        return schemas
-
-    def _verify_restore(self, route, path, options):
-        schemas = self._selected_restore_schemas(path, options)
-        verification = self._connect({'route': route})
-        cursor = None
-        try:
-            cursor = verification.cursor()
-            cursor.execute('SELECT VERSION()')
-            version = _version(cursor.fetchone())
-            cursor.execute(
-                'SELECT SCHEMA_NAME FROM information_schema.SCHEMATA '
-                'WHERE SCHEMA_NAME IN (' +
-                ','.join(['%s'] * len(schemas)) + ')', tuple(schemas),
-            )
-            observed = sorted(str(row[0]) for row in cursor.fetchall())
-            if observed != sorted(schemas):
-                raise RelationalClientError(
-                    'MySQL Shell restore schema postcondition failed'
-                )
-            return {
-                'runtime_version': version,
-                'expected_schemas': sorted(schemas),
-                'observed_schemas': observed,
-                'schema_postcondition_passed': True,
-            }
-        finally:
-            if cursor is not None:
-                cursor.close()
-            self._forget_and_close(verification)
-
     def run_database_operation(
             self, connection, route, operation_id, options):
         with self._native_operation():
@@ -1796,143 +1465,26 @@ class MySQLDBAPIClient(RelationalDBAPIClient):
 
     def _run_database_operation(
             self, connection, route, operation_id, options):
-        if operation_id == 'verify_logical':
-            from .mysql_dump_verification import verify
-            return verify(self, route, options)
-        if operation_id not in {'backup_logical', 'restore_logical'}:
+        if operation_id not in {'backup_logical', 'restore_logical', 'verify_logical'}:
             return super().run_database_operation(
                 connection, route, operation_id, options
             )
-        if not isinstance(options, dict):
-            raise RelationalClientError('MySQL Shell options are invalid')
-        _root, path = self._workspace_path(
-            route.get('tool_workspace'), options['path'],
-            'MySQL Shell dump path',
-        )
-        if operation_id == 'backup_logical':
-            if path.exists():
-                raise RelationalClientError(
-                    'MySQL Shell backup path already exists'
-                )
-            database = str(route.get('database') or '')
-            method = 'dumpSchemas'
-            operands = [[database], str(path)]
-        else:
-            if not path.is_dir() or not (path / '@.json').is_file() or not (
-                    path / '@.done.json').is_file():
-                raise RelationalClientError(
-                    'MySQL Shell restore source is not a completed dump'
-                )
-            method = 'loadDump'
-            operands = [str(path)]
-        effective_options = dict(options)
-        progress_file = effective_options.get('progress_file')
-        if progress_file:
-            _progress_root, progress_path = self._workspace_path(
-                route.get('tool_workspace'), progress_file,
-                'MySQL Shell progress file',
-            )
-            effective_options['progress_file'] = str(progress_path)
-        if operation_id == 'restore_logical':
-            self._selected_restore_schemas(path, effective_options)
-        shell_options = self._shell_options(operation_id, effective_options)
-        source = 'util.%s(%s)' % (
-            method,
-            ', '.join(json.dumps(value, separators=(',', ':')) for value in (
-                *operands, shell_options,
-            )),
-        )
-        def invoke_native(passwords):
-            try:
-                from .mysql_shell_tools import run
-                observation = run(self, route, source, passwords)
-            except ProviderToolError as exc:
-                raise RelationalClientError(str(exc)) from None
-            if observation['return_code'] != 0:
-                raise RelationalClientError(
-                    'MySQL Shell operation failed; inspect the redacted '
-                    'provider observation'
-                )
-            if effective_options.get('dry_run'):
-                return {
-                    **observation,
-                    'stdout': '', 'stderr': '',
-                    'operation_id': operation_id,
-                    'artifact_path': str(path),
-                    'mysql_shell_completed': True,
-                    'dry_run': True,
-                    'driver_observation_only': True,
-                    'transaction_finality_interpreted_by_common_code': False,
-                }
-            files, total = self._artifact_manifest(path)
-            if not files or not (path / '@.json').is_file() or not (
-                    path / '@.done.json').is_file():
-                raise RelationalClientError(
-                    'MySQL Shell operation has no verifiable dump metadata'
-                )
-            return {
-                **observation,
-                'stdout': '', 'stderr': '',
-                'operation_id': operation_id,
-                'artifact_path': str(path),
-                'artifact_file_count': len(files),
-                'artifact_total_bytes': total,
-                'artifact_manifest': files,
-                'mysql_shell_completed': True,
-                'driver_observation_only': True,
-                'transaction_finality_interpreted_by_common_code': False,
-            }
+        from . import native_logical
+        from .mysql_backup_events import track, completed
 
-        if operation_id == 'backup_logical':
-            def invoke(passwords):
-                from .mysql_backup_events import track, completed
-                with track(self, route, path, effective_options) as ticket:
-                    return completed(ticket, invoke_native(passwords))
-        else:
-            invoke = invoke_native
+        def protected(path, backup):
+            with track(self, route, path, options) as ticket:
+                if ticket is not None:
+                    # archive retention needs the binary log position that matches the snapshot
+                    options['exact_position'] = True
+                return completed(ticket, backup())
 
-        enable_local_infile = (
-            operation_id == 'restore_logical' and
-            effective_options.get('enable_local_infile') is True
+        return native_logical.run(
+            self, 'mysql', route, operation_id, options,
+            lambda workspace, value: self._workspace_path(
+                workspace, value, 'MySQL dump path')[1],
+            label='MySQL', wrap_backup=protected,
         )
-        if not enable_local_infile:
-            result = self._tool_secrets(route, invoke)
-        else:
-            owns_connection = connection is None
-            settings_connection = connection or self._connect({
-                'route': route
-            })
-            settings_cursor = None
-            changed = False
-            try:
-                settings_cursor = settings_connection.cursor()
-                settings_cursor.execute('SELECT @@GLOBAL.local_infile')
-                prior = bool(settings_cursor.fetchone()[0])
-                if not prior:
-                    settings_cursor.execute('SET GLOBAL local_infile = ON')
-                    changed = True
-                result = self._tool_secrets(route, invoke)
-                result['local_infile_temporarily_enabled'] = changed
-                result['local_infile_prior_state'] = prior
-            finally:
-                try:
-                    if changed:
-                        if settings_cursor is None:
-                            settings_cursor = settings_connection.cursor()
-                        settings_cursor.execute(
-                            'SET GLOBAL local_infile = OFF'
-                        )
-                finally:
-                    if settings_cursor is not None:
-                        settings_cursor.close()
-                    if owns_connection:
-                        self._forget_and_close(settings_connection)
-        if operation_id == 'restore_logical' and not effective_options.get(
-                'dry_run'):
-            result['restore_postcondition'] = self._verify_restore(
-                route, path, effective_options
-            )
-        return result
 
 
 class MySQLPilotProvider(NativeEditorProvider, ActualEnginePilotProvider):

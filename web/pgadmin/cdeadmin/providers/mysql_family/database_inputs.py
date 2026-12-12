@@ -22,37 +22,6 @@ def _text(value):
     return value
 
 
-def _mapping(value, option):
-    if isinstance(value, Mapping):
-        return deepcopy(dict(value))
-    if not isinstance(value, list):
-        raise RelationalClientError('Select structured Shell filter records')
-    result = {}
-    child = 'partitions' if option == 'partitions' else 'condition'
-    for row in value:
-        if not isinstance(row, Mapping) or set(row) != {'table', child}:
-            raise RelationalClientError('A Shell filter record is invalid')
-        table = _text(row['table'])
-        if table in result:
-            raise RelationalClientError('A Shell filter table is duplicated')
-        item = row[child]
-        if option == 'partitions':
-            if not isinstance(item, list):
-                raise RelationalClientError('Select a list of partition names')
-            names = []
-            for part in item:
-                if isinstance(part, Mapping):
-                    if set(part) != {'value'}:
-                        raise RelationalClientError('A partition record is invalid')
-                    part = part['value']
-                names.append(_text(part))
-            item = names
-        else:
-            item = _text(item)
-        result[table] = item
-    return result
-
-
 def _integer(value, minimum, maximum):
     if isinstance(value, str) and re.fullmatch(r'-?(?:0|[1-9][0-9]*)', value):
         value = int(value)
@@ -124,10 +93,6 @@ def normalize(operation, draft):
     if not isinstance(draft, Mapping):
         raise RelationalClientError('Select structured database operation inputs')
     result = deepcopy(dict(draft))
-    if operation == 'backup_logical':
-        for name in ('partitions', 'where'):
-            if name in result:
-                result[name] = _mapping(result[name], name)
     if operation == 'analyze_tables' and result.get('histogram_data') is not None:
         result['histogram_data'] = _histogram(result['histogram_data'])
     return result

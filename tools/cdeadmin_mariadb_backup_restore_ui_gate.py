@@ -259,8 +259,7 @@ def _apply(driver, wait, case):
     if result.get('accepted') is not True or not observation.get(
             completion_key):
         raise RuntimeError(f'{case["case_id"]} did not complete')
-    if observation.get('return_code') != 0 or not observation.get(
-            'artifact_sha256'):
+    if not observation.get('artifact_sha256'):
         raise RuntimeError(f'{case["case_id"]} has no artifact proof')
     if case['operation_id'] == 'restore_logical' and not observation.get(
             'restore_postcondition', {}).get('object_postcondition_passed'):

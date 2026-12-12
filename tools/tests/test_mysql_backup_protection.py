@@ -101,22 +101,6 @@ def test_missing_tool_reply_keeps_the_original_error_and_a_durable_hold_without_
     client._connect.assert_not_called()
 
 
-def test_native_dump_acknowledgement_survives_changed_metadata_and_still_protects_archives(tmp_path):
-    registry = Registry(tmp_path / 'registry'); endpoint = str(uuid.uuid4()); source = {'server_uuid': str(uuid.uuid4()), 'version': '9.7.0'}
-    ticket = registry.scoped(1, endpoint).begin(source, 'native', str(tmp_path), {})
-    files = []
-    for name in ('@.json', '@.done.json'):
-        path = tmp_path / name; path.write_text('{}')
-        files.append({'path': name, 'sha256': hashlib.sha256(path.read_bytes()).hexdigest()})
-    (tmp_path / '@.json').write_text('{"changed":"after native manifest"}')
-    native = {'artifact_path': str(tmp_path), 'artifact_manifest': files, 'mysql_shell_completed': True}
-    result = events.completed(ticket, native)
-    assert result['mysql_shell_completed'] and result['archive_backup_protection']['native_backup_acknowledgement_unchanged']
-    record = registry.list(1, endpoint)['backups'][0]
-    assert record['state'] == 'protection_unconfirmed' and record['native_dump_completion_acknowledged']
-    assert registry.protected({'source': source}, registry.protections(1, endpoint))
-
-
 def test_a_backup_on_an_alias_registration_protects_the_same_native_source_only(tmp_path):
     registry = Registry(tmp_path); endpoint, alias = str(uuid.uuid4()), str(uuid.uuid4())
     source = {'server_uuid': str(uuid.uuid4()), 'version': '9.7.0'}
@@ -171,3 +155,45 @@ def test_removed_registration_holds_can_be_inspected_and_retired_only_by_their_o
     with pytest.raises(retention.BinlogArchiveError):protection.action(service,2,endpoint,'retire',request)
     assert protection.action(service,1,endpoint,'retire',request)['state']=='retired'
     assert registry.list(2,endpoint,all_registrations=True)['backups'][0]['state']=='pending_native_reply'
+
+
+def _native_artifact(tmp_path, source, **report):
+    """A native dump artifact's metadata file and the manifest the provider returns for it."""
+    import json
+    dump = tmp_path / 'native.sql'; dump.write_text('-- native\n')
+    metadata = tmp_path / 'native.sql.cdeadmin.json'
+    metadata.write_text(json.dumps({
+        'engine_id': 'mysql', 'database': 'native', 'completed_at': '2026-12-12T00:00:00Z',
+        'source': {'version': source['version'], 'server_uuid': source['server_uuid']},
+        'dump_report': {'consistent': True, 'position_exact': True,
+                        'binlog': {'file': 'native.000001', 'position': 4096, 'gtid': 'native:1-9'}, **report}}))
+    files = [{'path': item.name, 'sha256': hashlib.sha256(item.read_bytes()).hexdigest()} for item in (dump, metadata)]
+    return {'artifact_path': str(dump), 'metadata_path': str(metadata), 'artifact_manifest': files,
+            'artifact_total_bytes': 30}
+
+
+def test_a_native_schema_dump_registers_its_binlog_boundary_for_archive_protection(tmp_path):
+    registry = Registry(tmp_path / 'registry'); endpoint = str(uuid.uuid4())
+    source = {'server_uuid': str(uuid.uuid4()), 'version': '9.7.0'}
+    ticket = registry.scoped(1, endpoint).begin(source, 'native', str(tmp_path / 'native.sql'), {})
+    result = events.completed(ticket, _native_artifact(tmp_path, source))
+    record = registry.list(1, endpoint)['backups'][0]
+    assert result['archive_backup_protection']['backup_id'] == record['backup_id']
+    assert record['native_boundary'] == {'file': 'native.000001', 'position': '4096', 'gtidExecuted': 'native:1-9'}
+    assert record['native_consistent'] is True and record['native_gtid_snapshot_inconsistent'] is False
+    # a position taken without the global read lock is recorded as not matching the snapshot
+    other = registry.scoped(1, endpoint).begin(source, 'native', str(tmp_path / 'native.sql'), {})
+    events.completed(other, _native_artifact(tmp_path, source, position_exact=False))
+    assert any(row['native_gtid_snapshot_inconsistent'] for row in registry.list(1, endpoint)['backups'])
+
+
+def test_a_native_dump_whose_metadata_changed_after_the_manifest_is_unconfirmed_but_protects(tmp_path):
+    registry = Registry(tmp_path / 'registry'); endpoint = str(uuid.uuid4())
+    source = {'server_uuid': str(uuid.uuid4()), 'version': '9.7.0'}
+    ticket = registry.scoped(1, endpoint).begin(source, 'native', str(tmp_path / 'native.sql'), {})
+    native = _native_artifact(tmp_path, source)
+    (tmp_path / 'native.sql.cdeadmin.json').write_text('{"changed": true}')
+    result = events.completed(ticket, native)
+    assert result['archive_backup_protection']['native_backup_acknowledgement_unchanged']
+    assert registry.list(1, endpoint)['backups'][0]['state'] == 'protection_unconfirmed'
+    assert registry.protected({'source': source}, registry.protections(1, endpoint))

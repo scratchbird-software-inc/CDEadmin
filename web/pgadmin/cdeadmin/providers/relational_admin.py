@@ -146,13 +146,13 @@ _MARIADB_DATABASE_OPERATIONS = frozenset({
     'analyze_tables', 'check_objects', 'optimize_tables',
     'repair_objects', 'checksum_tables',
 })
-_MARIADB_TOOL_DATABASE_OPERATIONS = frozenset({
+_MARIADB_NATIVE_LOGICAL_OPERATIONS = frozenset({
     'backup_logical', 'restore_logical',
 })
 _MARIADB_TOOL_SERVER_OPERATIONS = frozenset({
     'check_upgrade_required',
 })
-_MYSQL_SHELL_DATABASE_OPERATIONS = frozenset({
+_MYSQL_NATIVE_LOGICAL_OPERATIONS = frozenset({
     'backup_logical', 'restore_logical', 'verify_logical',
 })
 
@@ -299,11 +299,11 @@ class RelationalAdministration:
             return False
         if self.dialect.engine_id == 'mysql' and (
                 resource_kind == 'database' and operation_id in
-                _MYSQL_SHELL_DATABASE_OPERATIONS):
+                _MYSQL_NATIVE_LOGICAL_OPERATIONS):
             return False
         if self.dialect.engine_id == 'mariadb' and (
                 resource_kind == 'database' and operation_id in
-                _MARIADB_TOOL_DATABASE_OPERATIONS):
+                _MARIADB_NATIVE_LOGICAL_OPERATIONS):
             return False
         if self.dialect.engine_id == 'mariadb' and (
                 resource_kind == 'server' and operation_id in
@@ -1472,10 +1472,10 @@ class RelationalAdministration:
         if (
             self.dialect.engine_id == 'mariadb' and
             resource_kind == 'database' and
-            operation_id in _MARIADB_TOOL_DATABASE_OPERATIONS
+            operation_id in _MARIADB_NATIVE_LOGICAL_OPERATIONS
         ):
-            errors.extend(self._validate_mariadb_tool_operation(
-                operation_id, draft, request.get('_provider_route', {})
+            errors.extend(self._validate_native_logical_operation(
+                'mariadb', operation_id, draft, request.get('_provider_route', {})
             ))
         if self.dialect.engine_id == 'mariadb' and resource_kind in {
                 'user', 'role', 'privilege'}:
@@ -1529,10 +1529,10 @@ class RelationalAdministration:
         if (
             self.dialect.engine_id == 'mysql' and
             resource_kind == 'database' and
-            operation_id in _MYSQL_SHELL_DATABASE_OPERATIONS
+            operation_id in _MYSQL_NATIVE_LOGICAL_OPERATIONS
         ):
-            errors.extend(self._validate_mysql_shell_operation(
-                operation_id, draft, request.get('_provider_route', {})
+            errors.extend(self._validate_native_logical_operation(
+                'mysql', operation_id, draft, request.get('_provider_route', {})
             ))
         return {'errors': errors}
 
@@ -2066,8 +2066,6 @@ class RelationalAdministration:
         fields = backup_fields if operation == 'backup_logical' else (
             restore_fields
         )
-        if operation == 'verify_logical':
-            fields = {'path', 'confirmation', 'source_schema', 'threads', 'enable_local_infile'}
         errors = []
         unknown = set(draft).difference(fields)
         if unknown:
@@ -2197,7 +2195,7 @@ class RelationalAdministration:
                 'message': 'Drop-existing and ignore-existing are mutually '
                            'exclusive.',
             })
-        if operation in {'restore_logical', 'verify_logical'}:
+        if operation == 'restore_logical':
             expected = route.get('database')
             if draft.get('confirmation') != expected:
                 errors.append({
@@ -2580,151 +2578,67 @@ class RelationalAdministration:
         )
 
     @staticmethod
-    def _validate_mariadb_tool_operation(operation, draft, route):
-        backup_fields = {
-            'path', 'include_schema', 'include_data',
-            'single_transaction', 'lock_all_tables', 'add_drop_database',
-            'add_drop_table', 'routines', 'events', 'triggers',
-            'dump_history', 'as_of', 'hex_blob', 'order_by_primary',
-            'extended_insert', 'complete_insert', 'comments', 'dump_date',
-            'default_character_set', 'tz_utc', 'flush_logs',
-            'replication_position', 'gtid', 'compress_connection',
-            'max_allowed_packet',
-        }
-        restore_fields = {
-            'path', 'confirmation', 'abort_on_error', 'binary_mode',
-            'default_character_set', 'compress_connection',
-            'max_allowed_packet', 'show_warnings', 'dry_run',
-        }
-        fields = backup_fields if operation == 'backup_logical' else (
-            restore_fields
-        )
+    def _validate_native_logical_operation(engine, operation, draft, route):
+        """Validate the MySQL and MariaDB native logical backup, restore and verify forms (UT-06)."""
+        label = 'MariaDB' if engine == 'mariadb' else 'MySQL'
+        common = {'include_schema', 'include_data', 'single_transaction', 'lock_all_tables', 'add_drop_database',
+                  'add_drop_table', 'routines', 'events', 'triggers', 'hex_blob', 'order_by_primary',
+                  'extended_insert', 'complete_insert', 'comments', 'dump_date', 'tz_utc', 'flush_logs',
+                  'replication_position', 'include_tables', 'exclude_tables', 'threads', 'dry_run'}
+        fields = {
+            'backup_logical': {'path'} | common | ({'gtid'} if engine == 'mariadb' else set()),
+            'restore_logical': {'path', 'confirmation', 'abort_on_error', 'show_warnings', 'checksum', 'dry_run'},
+            'verify_logical': {'path', 'compare_live'},
+        }[operation]
         errors = []
+
+        def error(field_id, code, message):
+            errors.append({'field_id': field_id, 'code': code, 'message': message})
         if set(draft).difference(fields):
-            errors.append({
-                'field_id': None,
-                'code': 'unknown_mariadb_tool_option',
-                'message': 'A MariaDB backup or restore option is unknown.',
-            })
-        database = (
-            route.get('database') if isinstance(route, Mapping) else None
-        )
+            error(None, 'unknown_native_logical_option', '%s backup, restore or verify option is unknown.' % label)
+        database = route.get('database') if isinstance(route, Mapping) else None
         if not isinstance(database, str) or not database.strip():
-            errors.append({
-                'field_id': None,
-                'code': 'mariadb_tool_database_required',
-                'message': 'MariaDB backup and restore require a database.',
-            })
-        workspace = (
-            route.get('tool_workspace')
-            if isinstance(route, Mapping) else None
-        )
+            error(None, 'native_logical_database_required', '%s backup and restore require a database.' % label)
+        workspace = route.get('tool_workspace') if isinstance(route, Mapping) else None
         if not isinstance(workspace, str) or not os.path.isabs(workspace) or (
-                os.path.realpath(workspace) in {
-                    '/', os.path.realpath(os.path.expanduser('~'))}):
-            errors.append({
-                'field_id': None,
-                'code': 'mariadb_tool_workspace_required',
-                'message': (
-                    'MariaDB backup and restore require a safe absolute tool '
-                    'workspace.'
-                ),
-            })
+                os.path.realpath(workspace) in {'/', os.path.realpath(os.path.expanduser('~'))}):
+            error(None, 'native_logical_workspace_required',
+                  '%s backup and restore require a safe absolute tool workspace.' % label)
         path = draft.get('path')
         if not isinstance(path, str) or not path.strip() or '\x00' in path:
-            errors.append({
-                'field_id': 'path',
-                'code': 'invalid_mariadb_tool_path',
-                'message': 'MariaDB backup or restore path is invalid.',
-            })
-        boolean_fields = (
-            backup_fields.difference({
-                'path', 'as_of', 'default_character_set',
-                'replication_position', 'max_allowed_packet',
-            }) if operation == 'backup_logical' else
-            restore_fields.difference({
-                'path', 'confirmation', 'default_character_set',
-                'max_allowed_packet',
-            })
-        )
-        for field_id in boolean_fields:
+            error('path', 'invalid_native_logical_path', '%s dump file path is invalid.' % label)
+        non_boolean = {'path', 'confirmation', 'replication_position', 'include_tables', 'exclude_tables', 'threads'}
+        for field_id in sorted(fields - non_boolean):
             if field_id in draft and not isinstance(draft[field_id], bool):
-                errors.append({
-                    'field_id': field_id,
-                    'code': 'invalid_mariadb_tool_boolean',
-                    'message': 'MariaDB tool switches must be true or false.',
-                })
-        character_set = draft.get('default_character_set', 'utf8mb4')
-        if not isinstance(character_set, str) or re.fullmatch(
-                r'[A-Za-z0-9_$-]{1,64}', character_set) is None:
-            errors.append({
-                'field_id': 'default_character_set',
-                'code': 'invalid_mariadb_tool_character_set',
-                'message': 'MariaDB tool character set is invalid.',
-            })
-        packet = draft.get('max_allowed_packet', 1073741824)
-        if isinstance(packet, bool) or not isinstance(packet, int) or not (
-                4096 <= packet <= 1073741824):
-            errors.append({
-                'field_id': 'max_allowed_packet',
-                'code': 'invalid_mariadb_tool_packet_size',
-                'message': 'MariaDB maximum packet size is invalid.',
-            })
+                error(field_id, 'invalid_native_logical_boolean', 'Switches must be true or false.')
+        for field_id in ('include_tables', 'exclude_tables'):
+            if field_id in draft and (
+                    not isinstance(draft[field_id], list) or not all(
+                        isinstance(item, str) and item and '\x00' not in item and len(item) <= 64
+                        for item in draft[field_id])):
+                error(field_id, 'invalid_native_logical_names', 'Table lists must hold native object names.')
+        if 'threads' in draft and (isinstance(draft['threads'], bool) or not isinstance(draft['threads'], int) or
+                                   not 1 <= draft['threads'] <= 64):
+            error('threads', 'invalid_native_logical_threads', 'Threads must be between 1 and 64.')
         if operation == 'backup_logical':
-            if draft.get('include_schema', True) is False and draft.get(
-                    'include_data', True) is False:
-                errors.append({
-                    'field_id': 'include_data',
-                    'code': 'empty_mariadb_backup',
-                    'message': 'A MariaDB backup must include schema or data.',
-                })
-            if draft.get('single_transaction', True) and draft.get(
-                    'lock_all_tables', False):
-                errors.append({
-                    'field_id': 'lock_all_tables',
-                    'code': 'mariadb_backup_lock_mode_conflict',
-                    'message': (
-                        'Single-transaction and global-lock backup modes are '
-                        'mutually exclusive.'
-                    ),
-                })
-            as_of = draft.get('as_of')
-            if as_of not in {None, ''} and (
-                    not isinstance(as_of, str) or '\x00' in as_of or
-                    len(as_of) > 128):
-                errors.append({
-                    'field_id': 'as_of',
-                    'code': 'invalid_mariadb_backup_as_of',
-                    'message': 'MariaDB backup AS OF value is invalid.',
-                })
-            if as_of not in {None, ''} and draft.get('dump_history', False):
-                errors.append({
-                    'field_id': 'dump_history',
-                    'code': 'mariadb_backup_history_mode_conflict',
-                    'message': 'AS OF and full history cannot be combined.',
-                })
+            if draft.get('include_schema', True) is False and draft.get('include_data', True) is False:
+                error('include_data', 'empty_native_backup', 'A backup must include schema or data.')
+            if draft.get('single_transaction', True) and draft.get('lock_all_tables', False):
+                error('lock_all_tables', 'native_backup_lock_mode_conflict',
+                      'Single-transaction and global-lock backup modes are mutually exclusive.')
             position = draft.get('replication_position', 'NONE')
             if position not in {'NONE', 'COMMENTED', 'EXECUTABLE'}:
-                errors.append({
-                    'field_id': 'replication_position',
-                    'code': 'invalid_mariadb_replication_position',
-                    'message': 'MariaDB replication position mode is invalid.',
-                })
+                error('replication_position', 'invalid_native_replication_position',
+                      'Replication position mode is invalid.')
             if draft.get('gtid', False) and position == 'NONE':
-                errors.append({
-                    'field_id': 'gtid',
-                    'code': 'mariadb_gtid_requires_replication_position',
-                    'message': 'GTID output requires replication coordinates.',
-                })
-        elif draft.get('confirmation') != database:
-            errors.append({
-                'field_id': 'confirmation',
-                'code': 'mariadb_restore_confirmation_mismatch',
-                'message': (
-                    'Restore confirmation must exactly match the target '
-                    'database.'
-                ),
-            })
+                error('gtid', 'native_gtid_requires_replication_position',
+                      'GTID output requires replication coordinates.')
+            if position != 'NONE' and not draft.get('single_transaction', True):
+                error('replication_position', 'native_position_requires_single_transaction',
+                      'Replication coordinates need a single-transaction dump.')
+        elif operation == 'restore_logical' and draft.get('confirmation') != database:
+            error('confirmation', 'native_restore_confirmation_mismatch',
+                  'Restore confirmation must exactly match the target database.')
         return errors
 
     @staticmethod
@@ -3361,7 +3275,7 @@ class RelationalAdministration:
                 'driver_observation': run_test_restore(client, route, compiled.get('options', {})),
                 'transaction_finality_interpreted_by_common_code': False,
             }
-        if driver_operation in {'mysql-shell', 'mariadb-tools'}:
+        if driver_operation in {'native-logical', 'mariadb-tools'}:
             observation = client.run_database_operation(
                 connection, route, compiled['operation_id'],
                 compiled.get('options', {}),
@@ -4504,10 +4418,10 @@ class RelationalAdministration:
         if (
                 self.dialect.engine_id == 'mariadb' and
                 request['resource_kind'] == 'database' and
-                operation in _MARIADB_TOOL_DATABASE_OPERATIONS
+                operation in _MARIADB_NATIVE_LOGICAL_OPERATIONS
         ):
             return {
-                'driver_operation': 'mariadb-tools',
+                'driver_operation': 'native-logical',
                 'operation_id': operation,
                 'options': copy.deepcopy(request.get('draft', {})),
                 'statements': [],
@@ -4526,10 +4440,10 @@ class RelationalAdministration:
         if (
                 self.dialect.engine_id == 'mysql' and
                 request['resource_kind'] == 'database' and
-                operation in _MYSQL_SHELL_DATABASE_OPERATIONS
+                operation in _MYSQL_NATIVE_LOGICAL_OPERATIONS
         ):
             return {
-                'driver_operation': 'mysql-shell',
+                'driver_operation': 'native-logical',
                 'operation_id': operation,
                 'options': copy.deepcopy(request.get('draft', {})),
                 'statements': [],

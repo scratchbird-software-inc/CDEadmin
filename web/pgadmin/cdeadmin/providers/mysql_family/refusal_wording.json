@@ -26,7 +26,6 @@
   "Select a database-qualified MySQL X collection": "Choose a database-qualified MySQL X collection.",
   "Select a default database or a qualified owning table": "Choose a default database or a qualified owning table.",
   "Select a finite native histogram number": "Choose a finite histogram number.",
-  "Select a list of partition names": "Choose a list of partition names.",
   "Select a native MySQL Rewriter operation": "Choose a MySQL Rewriter operation.",
   "Select a native MySQL X collection resource": "Choose a MySQL X collection resource.",
   "Select a native MySQL column masking operation": "Choose a MySQL column masking operation.",
@@ -135,7 +134,6 @@
   "Select password or private_key for ssh_auth_mode": "Choose password or private_key for ssh_auth_mode.",
   "Select read, write, mixed, key, or update for auto_load_type": "Choose read, write, mixed, key, or update for auto_load_type.",
   "Select sample/full mode and a 1–6,000 row budget": "Choose sample/full mode and a 1–6,000 row budget.",
-  "Select structured Shell filter records": "Choose structured Shell filter records.",
   "Select structured database operation inputs": "Choose structured database operation inputs.",
   "Select structured histogram data": "Choose structured histogram data.",
   "Select structured index properties": "Choose structured index properties.",
@@ -171,12 +169,6 @@
   "Supply the new native password explicitly": "Supply the new password explicitly."
  },
  "code": {
-  "A Shell filter record is invalid": {
-   "code": "invalid_value"
-  },
-  "A Shell filter table is duplicated": {
-   "code": "duplicate_value"
-  },
   "A bounded deterministic SQL mode value is required": {
    "code": "value_required"
   },
@@ -188,9 +180,6 @@
   },
   "A managed source name is required": {
    "code": "value_required"
-  },
-  "A partition record is invalid": {
-   "code": "invalid_value"
   },
   "A selected exact native MyISAM index is unavailable": {
    "code": "stale_listing"
@@ -507,15 +496,6 @@
   "MariaDB autocommit acknowledgement is unknown": {
    "code": "operation_state_unclear"
   },
-  "MariaDB backup artifact already exists": {
-   "code": "duplicate_value"
-  },
-  "MariaDB backup produced an empty dump file": {
-   "code": "native_tool_rejected"
-  },
-  "MariaDB backup produced no dump file": {
-   "code": "native_tool_rejected"
-  },
   "MariaDB client is closing": {
    "code": "provider_unavailable"
   },
@@ -527,21 +507,6 @@
   },
   "MariaDB dump path must be a child path": {
    "code": "invalid_value"
-  },
-  "MariaDB restore dump checksum does not match metadata": {
-   "code": "file_invalid"
-  },
-  "MariaDB restore metadata does not match the target": {
-   "code": "stale_listing"
-  },
-  "MariaDB restore metadata is invalid": {
-   "code": "file_invalid"
-  },
-  "MariaDB restore object postcondition failed": {
-   "code": "native_tool_rejected"
-  },
-  "MariaDB restore source lacks its ScratchRobin metadata": {
-   "code": "file_invalid"
   },
   "MariaDB session outcome is unknown": {
    "code": "operation_state_unclear"
@@ -563,9 +528,6 @@
   },
   "MariaDB tool must be from the exact 12.2.2 release": {
    "code": "version_required"
-  },
-  "MariaDB tool options are invalid": {
-   "code": "invalid_value"
   },
   "MariaDB tool timeout is invalid": {
    "code": "invalid_value"
@@ -596,30 +558,6 @@
   },
   "MySQL FLUSH review connection release is unconfirmed": {
    "code": "operation_state_unclear"
-  },
-  "MySQL Shell backup path already exists": {
-   "code": "duplicate_value"
-  },
-  "MySQL Shell dump has no verifiable schema inventory": {
-   "code": "file_invalid"
-  },
-  "MySQL Shell dump metadata is invalid": {
-   "code": "file_invalid"
-  },
-  "MySQL Shell operation failed; inspect the redacted provider observation": {
-   "code": "native_tool_rejected"
-  },
-  "MySQL Shell operation has no verifiable dump metadata": {
-   "code": "file_invalid"
-  },
-  "MySQL Shell options are invalid": {
-   "code": "invalid_value"
-  },
-  "MySQL Shell restore schema postcondition failed": {
-   "code": "native_tool_rejected"
-  },
-  "MySQL Shell restore source is not a completed dump": {
-   "code": "file_invalid"
   },
   "MySQL Shell timeout is invalid": {
    "code": "invalid_value"
@@ -1786,8 +1724,6 @@
   "MySQL 9.7 removed FLUSH HOSTS; use TRUNCATE TABLE performance_schema.host_cache",
   "MySQL Shell credential binding is unavailable",
   "MySQL Shell credentials are unavailable",
-  "MySQL Shell restore selected no schemas to verify",
-  "MySQL Shell target schema requires one selected schema",
   "MySQL Shell workspace is unsafe",
   "MySQL character-set connection is unavailable",
   "MySQL character-set cursor is unavailable",
@@ -1808,6 +1744,7 @@
   "Native JSON does not accept nonfinite numbers",
   "Native JSON numeric overflow",
   "Native Shell credential factor bindings changed",
+  "Native backup metadata is for another engine",
   "Native engine attributes require JSON values",
   "Native factor changes are separate from first-factor/dual-password changes",
   "Omit the individual engine name when selecting all engines",
