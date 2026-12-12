@@ -53,7 +53,7 @@ Legend for "Runs through": **native** = our process over the driver or an engine
 | Logical restore | native replay of the dump file is not confirmed | `provider.py` | Not read |
 | Physical backup, prepare, recover (`mariadb-backup`) | external | `mariadb_physical.py:667,763,937` | GPL, file access. Hard |
 | Binary logs and replay (`mariadb-binlog`) | external | `mariadb_binlog_*.py`, `continuous_binlog.py` | Clean-room reader as for MySQL |
-| `mariadb-upgrade` | external | `mariadb_host_upgrade.py`, `mariadb_physical.py` | Mostly SQL against system tables; candidate to replace after reading its documented steps |
+| `mariadb-upgrade` | external | `mariadb_host_upgrade.py`, `mariadb_physical.py` | Host-lifecycle step (owner ruling 12 Dec 2026): system-table migration ships with the server release and cannot be reproduced clean-room. See `docs/UT-08_MYSQL_CLONE_AND_MARIADB_UPGRADE.md` |
 | Check, repair, checksum | native SQL | `operations.json` | Already native |
 | Server install, service control | external host processes | `mariadb_host_services.py` | Keep as host operations |
 
@@ -135,8 +135,8 @@ Each package gets its own specification with fixed goals and a verification suit
 | UT-05 | PostgreSQL native base backup and verify (`pg_basebackup`, `pg_verifybackup`) over the replication protocol | PostgreSQL licence | Replication protocol and backup manifest documentation | A4 |
 | UT-06 | MySQL and MariaDB logical dump and load (clean-room) | Owner decision 1 | `docs/UT-06_MYSQL_MARIADB_NATIVE_DUMP_LOAD.md` | **Done 12 Dec 2026**: library (live tests on both engines, vendor tools as oracle) and both provider routes, with checksum verify and MySQL archive protection (spec section 9.1). Instance dumps stay on MySQL Shell |
 | UT-07 | MySQL and MariaDB binlog reader (clean-room) | Owner decision 1 | `docs/UT-07_MYSQL_MARIADB_NATIVE_BINLOG_READER.md` | A4. **Library done 12 Dec 2026** (40 tests, live on both engines, byte-identical retrieval, exact replay); provider wiring open (spec section 7). Tagged GTIDs refused (layout not public) |
-| UT-08 | MySQL `CLONE` as the native physical route; MariaDB `mariadb-upgrade` steps as SQL | Owner decision 1 | Public documentation | A4 |
+| UT-08 | MySQL `CLONE` as the native physical route; MariaDB `mariadb-upgrade` steps as SQL | Owner decision 1 | `docs/UT-08_MYSQL_CLONE_AND_MARIADB_UPGRADE.md` | **Done 12 Dec 2026**: CLONE local and remote verified live (4 tests); `mariadb-upgrade` classified a host-lifecycle step by the owner (system-table migration cannot be reproduced clean-room) |
 
 Out of scope by decision 2: server install and lifecycle, `pg_ctl`, `mysqld`, `mysqlrouter`, `innochecksum`, `mariadb-backup`, `xtrabackup`, `pg_resetwal`, `pg_rewind`, `pg_upgrade` and the other tools that act on a data directory on the server host.
 
-Ruled 12 December 2026: `mariadb-backup` and `xtrabackup` are host utilities, not client utilities. They stay as admitted host operations and are not replaced.
+Ruled 12 December 2026: `mariadb-backup`, `xtrabackup` and `mariadb-upgrade` are host utilities, not client utilities. They stay as admitted host operations and are not replaced.
