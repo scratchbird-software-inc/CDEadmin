@@ -8,7 +8,7 @@ import pytest
 ROOT = Path(__file__).resolve().parents[2]
 sys.path[:0] = [str(ROOT / 'web')]
 from pgadmin.cdeadmin.estate.records import BackupRecords, outcome_of  # noqa: E402
-from pgadmin.cdeadmin.estate.routes import estate_rows  # noqa: E402
+from pgadmin.cdeadmin.estate.routes import estate_rows, pg_version_text  # noqa: E402
 from pgadmin.cdeadmin.estate.support import support_of  # noqa: E402
 from pgadmin.cdeadmin.work_store.store import WorkStore, WorkStoreError  # noqa: E402
 
@@ -128,3 +128,18 @@ def test_a_real_sqlite_backup_through_the_apply_path_is_recorded(tmp_path, monke
     row, = BackupRecords(store).list(1)
     assert (row['server_id'], row['kind'], row['result'], row['source']) == (7, 'backup', 'passed', 'robin')
     assert row['database_name'] == database['display_name']
+
+
+def test_an_open_inherited_postgresql_connection_shows_the_version_it_reports():
+    inherited = SimpleNamespace(id=1, name='main', endpoint_profile=None)
+    closed = SimpleNamespace(id=2, name='idle', endpoint_profile=None)
+    profile = SimpleNamespace(profile_id='mariadb-native', runtime_identity=SimpleNamespace(verified_runtime_version='12.3.1'))
+    registered = SimpleNamespace(id=3, name='maria', endpoint_profile=profile)
+    reported = {1: 180003, 2: None}
+    rows = {row['name']: row for row in estate_rows([inherited, closed, registered], {}, TODAY, connected_version=lambda server: pg_version_text(reported.get(server.id)))}
+    assert (rows['main']['version'], rows['main']['support']['state']) == ('18.3', 'supported')
+    assert (rows['idle']['version'], rows['idle']['support']['state']) == (None, 'unknown')  # not connected: not verified
+    assert rows['maria']['version'] == '12.3.1'  # a provider's own verified version is never replaced by this
+    assert pg_version_text(140012) == '14.12' and estate_rows([inherited], {}, TODAY, connected_version=lambda s: pg_version_text(140012))[0]['support']['state'] == 'ended'
+    for bad in (None, True, 90624, '180003', 12):
+        assert pg_version_text(bad) is None

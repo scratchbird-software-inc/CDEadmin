@@ -18,8 +18,17 @@ def engine_of(profile_id: str) -> str:
     return str(profile_id or '').split('-')[0]
 
 
-def estate_rows(servers, newest, today: date) -> list[dict]:
-    """One row per connection, none left out. ``newest`` is ``BackupRecords.latest``."""
+def pg_version_text(number) -> str | None:
+    """``180003`` as ``18.3``: the form the server reports through the connection (major * 10000 + minor, from version 10)."""
+    if isinstance(number, bool) or not isinstance(number, int) or number < 100000:
+        return None
+    return f'{number // 10000}.{number % 10000}'
+
+
+def estate_rows(servers, newest, today: date, connected_version=None) -> list[dict]:
+    """One row per connection, none left out. ``newest`` is ``BackupRecords.latest``.
+
+    ``connected_version(server)`` gives the version an open inherited PostgreSQL connection reports, or ``None``."""
     from .support import support_of
     rows = []
     for server in servers:
@@ -28,6 +37,8 @@ def estate_rows(servers, newest, today: date) -> list[dict]:
         engine = engine_of(profile.profile_id) if profile is not None else 'postgresql'
         identity = getattr(profile, 'runtime_identity', None)
         version = getattr(identity, 'verified_runtime_version', None)
+        if profile is None and version is None and connected_version is not None:
+            version = connected_version(server)
         proof = newest.get(server.id, {})
         rows.append({'server_id': server.id, 'name': server.name, 'engine': engine, 'version': version,
                      'support': support_of(engine, version, today),
@@ -59,6 +70,15 @@ def init_app(app) -> None:
         from pgadmin.model import Server
         return Server.query.filter_by(id=server_id, user_id=current_user.id).first()
 
+    def connected_version(server):
+        """What the open connection of an inherited PostgreSQL registration reports; nothing when it is not connected."""
+        try:
+            from pgadmin.utils.driver.registry import DriverRegistry
+            manager = DriverRegistry.get('psycopg3').connection_manager(server.id)
+            return pg_version_text(manager.version) if manager.connected() else None
+        except Exception:  # noqa: BLE001 - not connected or no manager: say not verified, never guess
+            return None
+
     @api.route('/cdeadmin/estate', methods=['GET'])
     @pga_login_required
     def estate():
@@ -67,7 +87,7 @@ def init_app(app) -> None:
         from .support import READ_ON
         try:
             rows = estate_rows(Server.query.filter_by(user_id=current_user.id).all(), records().latest(current_user.id),
-                               datetime.now(timezone.utc).date())
+                               datetime.now(timezone.utc).date(), connected_version=connected_version)
         except Exception:  # noqa: BLE001 - say so; never an empty estate that looks complete
             app.logger.exception('The estate could not be read')
             return jsonify(success=0, errormsg='The estate could not be read.'), 503
