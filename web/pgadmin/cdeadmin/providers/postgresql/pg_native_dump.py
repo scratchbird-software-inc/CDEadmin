@@ -109,8 +109,6 @@ SYSTEM_SCHEMA = "n.nspname !~ '^pg_' AND n.nspname <> 'information_schema'"
 # Objects the dumper does not cover, as (label, SQL returning a count).  Only objects outside
 # extensions and system schemas count.
 CENSUS = [
-    ('ordered-set or hypothetical aggregate', "SELECT count(*) FROM pg_aggregate a JOIN pg_proc p ON p.oid=a.aggfnoid JOIN pg_namespace n ON n.oid=p.pronamespace WHERE a.aggkind <> 'n' AND " + SYSTEM_SCHEMA +
-     " AND NOT EXISTS (SELECT 1 FROM pg_depend d WHERE d.classid='pg_proc'::regclass AND d.objid=p.oid AND d.deptype='e')"),
     ('large object', "SELECT count(*) FROM pg_largeobject_metadata"),
     ('privileges changed on extension member columns', "SELECT count(*) FROM pg_attribute a JOIN pg_class c ON c.oid=a.attrelid JOIN pg_depend d ON d.classid='pg_class'::regclass AND d.objid=c.oid AND d.deptype='e' "
      "WHERE a.attnum > 0 AND COALESCE(a.attacl, '{}'::aclitem[]) IS DISTINCT FROM COALESCE((SELECT ip.initprivs FROM pg_init_privs ip WHERE ip.classoid='pg_class'::regclass AND ip.objoid=c.oid AND ip.objsubid=a.attnum), '{}'::aclitem[])"),
@@ -741,6 +739,11 @@ class Dumper:
             target = '%s %s' % (object_kind, item.name_key[len(item.desc) + 1:])
             if item.desc == 'AGGREGATE':
                 target = target.replace('(*)', '()')       # privileges name an aggregate as a function
+                if ' ORDER BY ' in target:                   # an ordered-set aggregate lists its direct arguments, then its ordered ones
+                    head, _, tail = target.partition('(')
+                    direct, _, ordered = tail[:-1].partition(' ORDER BY ')
+                    arguments = [a.strip().replace('VARIADIC ', '', 1) for a in (direct.split(', ') if direct else []) + ordered.split(', ')]
+                    target = '%s(%s)' % (head, ', '.join(arguments))
             statements = ['REVOKE ALL ON %s FROM PUBLIC;' % target, 'REVOKE ALL ON %s FROM %s;' % (target, ident_static(owner))]
             by_grantee = {}
             for g in grants:

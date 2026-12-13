@@ -282,7 +282,7 @@ def aggregates(dumper):
                                 %s AS transfn_n, %s AS finalfn_n, %s AS combinefn_n, %s AS serialfn_n, %s AS deserialfn_n,
                                 %s AS mtransfn_n, %s AS minvtransfn_n, %s AS mfinalfn_n
                          FROM pg_aggregate a JOIN pg_proc p ON p.oid=a.aggfnoid JOIN pg_namespace n ON n.oid=p.pronamespace
-                         WHERE a.aggkind = 'n' AND %s%s ORDER BY p.oid""" % (
+                         WHERE %s%s ORDER BY p.oid""" % (
         _fn('a.aggtransfn'), _fn('NULLIF(a.aggfinalfn,0)'), _fn('NULLIF(a.aggcombinefn,0)'), _fn('NULLIF(a.aggserialfn,0)'),
         _fn('NULLIF(a.aggdeserialfn,0)'), _fn('NULLIF(a.aggmtransfn,0)'), _fn('NULLIF(a.aggminvtransfn,0)'), _fn('NULLIF(a.aggmfinalfn,0)'),
         SYSTEM_SCHEMA, _not_extension('pg_proc', 'p')))
@@ -292,11 +292,12 @@ def aggregates(dumper):
         details = ['    SFUNC = %s' % row['transfn_n'], '    STYPE = %s' % row['transtype']]
         if row['aggtransspace']:
             details.append('    SSPACE = %d' % row['aggtransspace'])
+        normal_default = 'r' if row['aggkind'] == 'n' else 'w'      # the final function of an ordered-set aggregate may modify its state by default
         if row['finalfn_n']:
             details.append('    FINALFUNC = %s' % row['finalfn_n'])
             if row['aggfinalextra']:
                 details.append('    FINALFUNC_EXTRA')
-            if row['aggfinalmodify'] != 'r':
+            if row['aggfinalmodify'] != normal_default:
                 details.append('    FINALFUNC_MODIFY = %s' % {'s': 'SHAREABLE', 'w': 'READ_WRITE'}[row['aggfinalmodify']])
         if row['combinefn_n']:
             details.append('    COMBINEFUNC = %s' % row['combinefn_n'])
@@ -322,6 +323,8 @@ def aggregates(dumper):
                 details.append('    MINITCOND = %s' % _literal(dumper, row['aggminitval']))
         if row['sortop']:
             details.append('    SORTOP = %s' % row['sortop'])
+        if row['aggkind'] == 'h':
+            details.append('    HYPOTHETICAL')
         if row['proparallel'] != 'u':
             details.append('    PARALLEL = %s' % {'s': 'safe', 'r': 'restricted', 'u': 'unsafe'}[row['proparallel']])
         signature = row['args'] if row['pronargs'] else '*'

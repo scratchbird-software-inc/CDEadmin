@@ -133,6 +133,11 @@ CREATE AGGREGATE app.ut04_sum(integer) (SFUNC = int4pl, STYPE = integer, INITCON
 CREATE AGGREGATE app.ut04_moving(integer) (SFUNC = int4pl, STYPE = integer, MSFUNC = int4pl, MINVFUNC = int4mi, MSTYPE = integer, MINITCOND = '0', FINALFUNC = int4abs, FINALFUNC_MODIFY = SHAREABLE);
 CREATE AGGREGATE app.ut04_star(*) (SFUNC = int8inc, STYPE = bigint, INITCOND = '0');
 ALTER AGGREGATE app.ut04_sum(integer) OWNER TO ut04_role;
+CREATE AGGREGATE app.ut04_ord(float8 ORDER BY float8) (SFUNC = ordered_set_transition, STYPE = internal, FINALFUNC = percentile_disc_final, FINALFUNC_EXTRA);
+CREATE AGGREGATE app.ut04_hyp(VARIADIC "any" ORDER BY VARIADIC "any") (SFUNC = ordered_set_transition_multi, STYPE = internal, FINALFUNC = rank_final, FINALFUNC_EXTRA, HYPOTHETICAL);
+COMMENT ON AGGREGATE app.ut04_ord(float8 ORDER BY float8) IS 'ordered';
+ALTER AGGREGATE app.ut04_hyp(VARIADIC "any" ORDER BY VARIADIC "any") OWNER TO ut04_role;
+GRANT EXECUTE ON FUNCTION app.ut04_ord(float8, float8) TO ut04_role;
 COMMENT ON AGGREGATE app.ut04_sum(integer) IS 'sums';
 GRANT EXECUTE ON FUNCTION app.ut04_sum(integer) TO ut04_role;
 CREATE FUNCTION app.eqx(integer, integer) RETURNS boolean LANGUAGE sql IMMUTABLE AS 'SELECT $1 = $2';
@@ -310,7 +315,7 @@ def test_fixture_holds_every_follow_up_kind(source):
     for marker in ('CREATE POLICY', 'CREATE EVENT TRIGGER', 'CREATE STATISTICS', 'ALTER DEFAULT PRIVILEGES', 'CREATE CAST', 'GRANT SELECT(id', 'CREATE COLLATION',
                    'FORCE ROW LEVEL', 'CREATE AGGREGATE', 'CREATE OPERATOR', 'CREATE CONVERSION', 'CREATE TEXT SEARCH PARSER', 'CREATE TEXT SEARCH TEMPLATE',
                    'CREATE TEXT SEARCH DICTIONARY', 'CREATE TEXT SEARCH CONFIGURATION', 'CREATE PUBLICATION', 'ADD TABLE ONLY', 'ADD TABLES IN SCHEMA',
-                   "CREATE FOREIGN DATA WRAPPER", "CREATE TABLE app.ut04_typed OF app.pair", "CREATE TABLE app.ut04_typed_plain OF app.pair", "GRANT ALL ON FUNCTION public.file_fdw_handler", "pg_buffercache TO ut04_role", "ON TYPE public.citext TO ut04_role WITH GRANT OPTION", "CREATE TYPE app.ut04_base (", "CREATE TYPE app.ut04_fix;", "COMMENT ON TYPE app.ut04_fix", "CREATE SERVER", "CREATE USER MAPPING", "CREATE FOREIGN TABLE", "COMMENT ON FOREIGN TABLE", "ON FOREIGN SERVER ut04_srv", "COMMENT ON AGGREGATE", "COMMENT ON OPERATOR", "COMMENT ON PUBLICATION", "ALTER AGGREGATE app.ut04_sum(integer) OWNER TO ut04_role", "CREATE EXTENSION IF NOT EXISTS ut04cfg", "CREATE TRANSFORM FOR app.pair LANGUAGE plpgsql", "COMMENT ON TRANSFORM FOR app.pair"):
+                   "CREATE FOREIGN DATA WRAPPER", "CREATE TABLE app.ut04_typed OF app.pair", "CREATE TABLE app.ut04_typed_plain OF app.pair", "GRANT ALL ON FUNCTION public.file_fdw_handler", "pg_buffercache TO ut04_role", "ON TYPE public.citext TO ut04_role WITH GRANT OPTION", "CREATE TYPE app.ut04_base (", "CREATE TYPE app.ut04_fix;", "COMMENT ON TYPE app.ut04_fix", "CREATE SERVER", "CREATE USER MAPPING", "CREATE FOREIGN TABLE", "COMMENT ON FOREIGN TABLE", "ON FOREIGN SERVER ut04_srv", "COMMENT ON AGGREGATE", "COMMENT ON OPERATOR", "COMMENT ON PUBLICATION", "ALTER AGGREGATE app.ut04_sum(integer) OWNER TO ut04_role", "CREATE EXTENSION IF NOT EXISTS ut04cfg", "CREATE TRANSFORM FOR app.pair LANGUAGE plpgsql", "HYPOTHETICAL", "ORDER BY double precision", "COMMENT ON TRANSFORM FOR app.pair"):
         assert marker in text, marker
 
 
@@ -463,18 +468,16 @@ def test_unsupported_objects_are_refused_by_name_not_dropped(source):
     with connect('ut04src') as c:
         large = c.execute('SELECT lo_create(0)').fetchone()[0]
         c.execute('GRANT SELECT (relfilenode) ON public.pg_buffercache TO ut04_role')
-        c.execute('CREATE AGGREGATE app.ut04_ord(float8 ORDER BY float8) (sfunc = ordered_set_transition, stype = internal, finalfunc = percentile_disc_final, finalfunc_extra)')
     try:
         with connect('ut04src') as c, pytest.raises(nd.DumpUnsupported) as info:
             nd.dump_database(c, str(source['dir'] / 'refused.dump'))
-        assert 'ordered-set or hypothetical aggregate' in info.value.found and 'large object' in info.value.found and 'privileges changed on extension member columns' in info.value.found
+        assert 'large object' in info.value.found and 'privileges changed on extension member columns' in info.value.found
         assert not os.path.exists(str(source['dir'] / 'refused.dump'))
         with connect('ut04src') as c:
             report = nd.dump_database(c, str(source['dir'] / 'allowed.dump'), allow_unsupported=True)
-        assert report['unsupported'].get('ordered-set or hypothetical aggregate') == 1
+        assert report['unsupported'].get('large object') == 1
     finally:
         with connect('ut04src') as c:
-            c.execute('DROP AGGREGATE app.ut04_ord(float8 ORDER BY float8)')
             c.execute('SELECT lo_unlink(%s)', (large,))
             c.execute('REVOKE SELECT (relfilenode) ON public.pg_buffercache FROM ut04_role')
 
