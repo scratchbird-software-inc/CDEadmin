@@ -88,8 +88,8 @@ def test_replication_only_capture_uses_private_tar_and_preserves_ack_before_map_
     class Tools:
         def __init__(self,_paths):pass
         def identify(self,*_args):return {'available':True,'version':'PostgreSQL 18.3','executable_sha256':'a'*64}
-        def execute(self,name,directory,arguments,**kwargs):
-            dispatch.append((name,arguments));return {'return_code':0,'process_observation':{'cleanup_confirmed':True}}
+        def base_backup(self,directory,parameters,options,destination,**kwargs):
+            dispatch.append((options,str(destination),kwargs));return {'return_code':0,'process_observation':{'cleanup_confirmed':True}}
         def verify(self,*args,**kwargs):return {'return_code':0,'process_observation':{'cleanup_confirmed':True}}
     monkeypatch.setattr(module,'PhysicalTools',Tools)
     monkeypatch.setattr(module,'manifest',lambda *_args,**_kwargs:{'system_identifier':source['system_identifier']})
@@ -105,9 +105,9 @@ def test_replication_only_capture_uses_private_tar_and_preserves_ack_before_map_
         if result['state'] in {'failed','unknown'}:break
         assert time.monotonic()<deadline;time.sleep(.01)
     assert result['state']=='failed' and result['native_backup_acknowledged'] is True
-    assert '--format=tar' in dispatch[0][1] and len(dispatch)==1
-    assert not any(value.startswith('--tablespace-mapping=') for value in dispatch[0][1])
-    assert ('native-tar-capture' in next(value for value in dispatch[0][1] if value.startswith('--pgdata=')))==(format=='plain')
+    assert dispatch[0][0]['format']=='tar' and len(dispatch)==1
+    assert not dispatch[0][2]['tablespaces']
+    assert ('native-tar-capture' in dispatch[0][1])==(format=='plain')
     assert manager.start(request,1,endpoint,native_source,'configuration',ContinuityTransport({}))['state']=='failed'
     assert len(dispatch)==1
 
@@ -135,7 +135,7 @@ def test_native_backup_acknowledgement_survives_later_transport_release_failure(
     class Tools:
         def __init__(self,_paths):pass
         def identify(self,*_args):return {'available':True,'version':'PostgreSQL 18.3','executable_sha256':'a'*64}
-        def execute(self,*args,**kwargs):
+        def base_backup(self,*args,**kwargs):
             dispatch.append(args);return {'return_code':0,'process_observation':{'cleanup_confirmed':True}}
     class Transport:
         closed=False;attempts=0

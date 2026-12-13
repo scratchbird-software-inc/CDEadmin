@@ -16,7 +16,9 @@ from ..operations.fileio import (
     exclusive_file_lock, private_file, private_directory, publish_private_file)
 from ..operations.store import JsonOperationStore
 from .job_liveness import worker_stopped
-from ..providers.postgresql.continuity import ContinuityError, PhysicalTools, backup_options, backup_arguments, combine_options, combine_arguments, manifest
+from ..providers.postgresql.continuity import ContinuityError, backup_options, combine_options, combine_arguments, manifest
+# Backup and verification run in process; the name stays `PhysicalTools` for the job layer and its tests.
+from ..providers.postgresql.continuity_native import NativePhysicalTools as PhysicalTools
 from ..providers.postgresql.continuity_recovery import recovery_options, independent_copy, recovery_command, read_result
 from ..providers.postgresql.continuity_tar import materialize,tablespace_observation
 from ..providers.postgresql import continuity_wal
@@ -627,9 +629,9 @@ class PostgreSQLContinuityJobs:
                 native_options={**record['options'],'format':'tar'} if replication_only else record['options']
                 native_destination=directory/'native-tar-capture' if replication_only and record['options']['format']=='plain' else destination
                 with transport.parameters() as parameters:
-                    result=tools.execute('pg_basebackup',directory,
-                        backup_arguments(native_options,native_destination,incremental_manifest=paths[0]/'backup_manifest' if paths else None,tablespaces=tablespaces),
-                        parameters=parameters,timeout=record['options']['timeout_seconds'],progress=progress,cancel_signal=signal)
+                    result=tools.base_backup(directory,parameters,native_options,native_destination,tablespaces=tablespaces,
+                        incremental_manifest=paths[0]/'backup_manifest' if paths else None,
+                        timeout=record['options']['timeout_seconds'],progress=progress,cancel_signal=signal)
                     self.update(record,tool_observation=result,native_backup_acknowledged=result['return_code']==0,
                         native_capture_format=native_options['format'],native_capture_location=str(native_destination))
                 if replication_only and result['return_code']==0 and not result['process_observation'].get('cancel_requested'):

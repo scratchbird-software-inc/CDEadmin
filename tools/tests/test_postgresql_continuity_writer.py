@@ -24,6 +24,12 @@ def owned(tmp_path):
             'timeline':1,'lsn':'0/100','tablespaces':[],'summarize_wal':'on'}
     reviewed=jobs.review({'operation':'full_backup'},1,endpoint,source,'owned',paths)
     record=jobs.load(reviewed['job_id'],1,endpoint)
+    # Backup and verification run in process now; these tests cover the vendor-process writer that remains
+    # for host tools (pg_combinebackup, receivers), so give the record the vendor identities.
+    from pgadmin.cdeadmin.providers.postgresql.continuity import PhysicalTools
+    vendor=PhysicalTools(paths)
+    jobs.update(record,tool_identities={name:vendor.identify(name,jobs.root) for name in ('pg_basebackup','pg_verifybackup')})
+    record=jobs.load(reviewed['job_id'],1,endpoint)
     directory=jobs.directory(record);directory.mkdir(parents=True)
     jobs.update(record,state='active',worker_identity=[999999999,0],started_at=time.time())
     try:yield jobs,record,endpoint,directory,paths

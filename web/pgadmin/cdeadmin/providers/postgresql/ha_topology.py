@@ -2,7 +2,7 @@
 
 Provides:
 - Live primary/standby topology, lag, slot, and WAL receiver inspection
-- Production standby bootstrap (`pg_basebackup -R -X stream`) on granted local or SSH hosts
+- Production standby bootstrap (native base backup with standby configuration) on granted local or SSH hosts
 - Controlled standby promotion (`pg_promote` / `pg_ctl promote`)
 - Coordinated switchover with primary read-only fencing, LSN catchup verification, and promotion
 - Authorized host `pg_ctl` (`status`, `start`, `stop`, `restart`, `reload`) lifecycle management
@@ -191,59 +191,25 @@ def execute_standby_bootstrap(
     start_standby: bool = False,
     application_name: str | None = None,
 ) -> dict:
-    """Bootstrap a physical streaming standby with `pg_basebackup -R -X stream`."""
+    """Bootstrap a physical streaming standby with a native base backup (the equivalent of `pg_basebackup -R -X stream`)."""
     if standby_datadir.exists() and any(standby_datadir.iterdir()):
         raise ContinuityError('Standby destination directory must be empty before bootstrap')
     standby_datadir.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
 
-    pg_basebackup = str(Path(paths['pg_basebackup']))
-    cmd = [
-        pg_basebackup,
-        '-D', str(standby_datadir),
-        '-R',
-        '-X', 'stream',
-        '--checkpoint=fast',
-        '--no-password',
-    ]
-    if slot_name:
-        if not SLOT_RE.fullmatch(slot_name):
-            raise ContinuityError('Invalid physical replication slot name')
-        cmd.extend(['-S', slot_name])
-        if create_slot:
-            cmd.append('-C')
-
-    env = os.environ.copy()
-    if primary_params.get('host'):
-        env['PGHOST'] = str(primary_params['host'])
-    if primary_params.get('port'):
-        env['PGPORT'] = str(primary_params['port'])
-    if primary_params.get('user'):
-        env['PGUSER'] = str(primary_params['user'])
-    if primary_params.get('dbname'):
-        env['PGDATABASE'] = str(primary_params['dbname'])
+    if slot_name and not SLOT_RE.fullmatch(slot_name):
+        raise ContinuityError('Invalid physical replication slot name')
+    from .pg_native_basebackup import BackupError, base_backup
+    connection = {key: primary_params[key] for key in ('host', 'port', 'user', 'password', 'sslmode', 'sslrootcert',
+                                                        'sslcert', 'sslkey', 'hostaddr') if primary_params.get(key)}
     if application_name:
-        env['PGAPPNAME'] = re.sub(r'[^a-zA-Z0-9_.-]', '_', application_name)[:60]
-
-    pw_file = None
+        connection['application_name'] = re.sub(r'[^a-zA-Z0-9_.-]', '_', application_name)[:60]
     try:
-        if primary_params.get('password'):
-            pw_file = standby_datadir.parent / f'.pgpass-{uuid.uuid4().hex[:8]}'
-            h = primary_params.get('host') or '*'
-            p = primary_params.get('port') or '*'
-            u = primary_params.get('user') or '*'
-            pw = str(primary_params['password']).replace('\\', '\\\\').replace(':', '\\:')
-            pw_file.write_text(f'{h}:{p}:*:{u}:{pw}\n', encoding='utf8')
-            private_file(pw_file)
-            env['PGPASSFILE'] = str(pw_file)
-
-        proc = subprocess.run(cmd, env=env, capture_output=True, text=True, timeout=300, check=False)
-        if proc.returncode != 0:
-            raise ContinuityError(
-                f'pg_basebackup standby bootstrap failed: {(proc.stderr or proc.stdout).strip()[:512]}'
-            )
-    finally:
-        if pw_file is not None:
-            pw_file.unlink(missing_ok=True)
+        # In-process base backup over the replication protocol; the standby configuration it writes omits the password.
+        base_backup(connection, standby_datadir, {'wal_method': 'stream', 'checkpoint': 'fast', 'write_recovery_conf': True,
+                                                  'slot': slot_name or '', 'create_slot': bool(slot_name and create_slot),
+                                                  'timeout_seconds': 300})
+    except BackupError as error:
+        raise ContinuityError(f'Native standby bootstrap failed: {str(error)[:512]}') from None
 
     private_directory(standby_datadir)
     if not (standby_datadir / 'standby.signal').is_file():
