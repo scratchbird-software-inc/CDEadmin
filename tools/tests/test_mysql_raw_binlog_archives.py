@@ -94,12 +94,13 @@ def test_unconfirmed_native_writers_never_publish_a_checkpoint(tmp_path,monkeypa
     monkeypatch.setattr(raw,'connection_arguments',lambda *_args:['--host=localhost'])
     monkeypatch.setattr(raw,'framing',lambda *_args,**_kwargs:(4,1,4))
     monkeypatch.setattr(raw,'verify_frames',lambda *_args,**_kwargs:{})
-    class Runner:
-        def run(self,grant,arguments,**_kwargs):
-            stage='retrieval' if '--raw' in arguments else 'parser'
-            if stage=='retrieval':(Path(grant.workspace)/'archive.incoming/native.1').write_bytes(b'\xfebin')
-            return {'return_code':0,'executable_sha256':'trusted','process_observation':{'cleanup_confirmed':stage!=uncertain_stage}}
-    client=SimpleNamespace(_tool_runner=Runner(),_discard_failed_session=lambda _connection:None)
+    def shaped(stage):
+        return {'return_code':0,'stderr':'','executable_sha256':'trusted','process_observation':{'cleanup_confirmed':stage!=uncertain_stage}}
+    def retrieve(route,family,password,name,destination,expected,source_server_id,cancel):
+        Path(destination).write_bytes(b'\xfebin');return shaped('retrieval')
+    monkeypatch.setattr(raw.native,'retrieve',retrieve)
+    monkeypatch.setattr(raw.native,'verify_files',lambda paths,family,cancel=None:shaped('parser'))
+    client=SimpleNamespace(_discard_failed_session=lambda _connection:None)
     transport=raw.ArchiveTransport(client,{},SecretLease(b'[client]\n'),object())
     record={'source':source,'program':program,'options':{'log_names':['native.1'],'timeout_seconds':30},
         'source_state':{'selected_logs':[{'Log_name':'native.1','File_size':'4','Encrypted':'No'}]}}

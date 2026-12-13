@@ -279,7 +279,8 @@ def decode_query(event):
             count = status[cursor]
             names = []
             offset = cursor + 1
-            for _ in range(count):
+            # 254 marks "more databases than the event lists" (DROP DATABASE writes it); no names follow.
+            for _ in range(0 if count == 254 else count):
                 end = status.index(b'\0', offset)
                 names.append(status[offset:end])
                 offset = end + 1

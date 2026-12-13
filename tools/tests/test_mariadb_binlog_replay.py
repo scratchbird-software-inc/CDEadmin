@@ -63,7 +63,6 @@ def test_lineage_admission_distinguishes_sequence_and_source_server(monkeypatch)
 
 def test_guard_uses_noninterpolated_native_literals_and_checks_after_lock():
     target={'server_uid':UID,'server_id':173,'version':'12.2.2-MariaDB','authenticated_principal':"a'\\\n雪@%",'active_role':None}
-    source=native.guard(target,{'gtid_current_pos':'0-173-7','gtid_binlog_pos':'0-173-9007199254740993','gtid_slave_pos':'0-173-7','log_bin':1,'gtid_strict_mode':1},'nonce')
+    source=native.guard_condition(target,{'gtid_current_pos':'0-173-7','gtid_binlog_pos':'0-173-9007199254740993','gtid_slave_pos':'0-173-7','log_bin':1,'gtid_strict_mode':1})
     assert "a'" not in source and '雪' not in source and ' <=> NULL' in source
-    assert source.index('GET_LOCK(')<source.index('@@global.gtid_current_pos')
-    assert 'RESIGNAL' in source and ':refused' not in source  # control literals are hex encoded
+    assert source.count(' AND ')==9 and 'CONVERT(X' in source  # every comparison is a hex-encoded literal

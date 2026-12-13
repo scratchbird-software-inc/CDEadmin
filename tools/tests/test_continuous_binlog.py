@@ -73,27 +73,36 @@ def test_only_closed_files_with_a_later_native_file_are_sealed_through_the_famil
         verify_frames=lambda *_a, **_k: {'native-checks': family}, verify=verify,
         connection_arguments=lambda *_a: ['--host=127.0.0.1', '--port=3306'])
     monkeypatch.setattr(receiver, 'adapter', lambda selected: fake if selected==family else None)
-    class Runner:
-        def run(self, grant, arguments, **kwargs):
-            calls.append((grant.executable_id, arguments))
-            if '--raw' in arguments:
-                receiving=Path(grant.workspace)/'receiving'; (receiving/first).write_bytes(data)
-                event={'pid': 999999999, 'process_create_time': 0, 'elapsed_seconds': 0}
-                kwargs['progress'](event)
-                assert not metadata_seen  # An active file is not a complete archive.
-                captured['logs'][0]['closed']=True
-                captured['logs'].append({'Log_name': second, 'File_size': '4', 'closed': False, **({'Encrypted': 'No'} if family=='mysql' else {})})
-                time.sleep(1.02)
-                kwargs['progress'](event)
-                assert not metadata_seen  # Catalog rotation alone does not close the local handle.
-                (receiving/second).write_bytes(b'\xfebin')
-                time.sleep(1.02); kwargs['progress'](event)
-                assert metadata_seen and not (receiving/first).exists() and (receiving/second).exists()
-                kwargs['cancel_signal'].signal.set()
-                return {'return_code': -15, 'executable_sha256': 'a'*64, 'process_observation': {'cleanup_confirmed': True, 'cancel_requested': True}}
-            assert '--verify-binlog-checksum' in arguments and '--short-form' in arguments
-            return {'return_code': 0, 'executable_sha256': 'a'*64, 'process_observation': {'cleanup_confirmed': True}}
-    client=SimpleNamespace(_tool_runner=Runner(), _connection_arguments=lambda *_a: ['--host=127.0.0.1', '--port=3306'], _discard_failed_session=lambda _c: None)
+    receiving_path=tmp_path/'receiver'/'receiving'
+    event={'native_receiver': 'running'}
+    def s0():
+        (receiving_path/first).write_bytes(data)
+        assert not metadata_seen  # An active file is not a complete archive.
+        captured['logs'][0]['closed']=True
+        captured['logs'].append({'Log_name': second, 'File_size': '4', 'closed': False, **({'Encrypted': 'No'} if family=='mysql' else {})})
+        time.sleep(1.02); return True
+    def s1():
+        assert not metadata_seen  # Catalog rotation alone does not close the local handle.
+        (receiving_path/second).write_bytes(b'\xfebin')
+        time.sleep(1.02); return True
+    def s2():
+        assert metadata_seen and not (receiving_path/first).exists() and (receiving_path/second).exists()
+        cancellation.signal.set(); return False
+    steps=[s0, s1, s2]
+    class FakeReceiver:
+        def __init__(self, route, fam, password, start_file, directory, server_id, on_event=None):
+            calls.append(('receiver', {'family': fam, 'server_id': server_id, 'start_file': start_file, 'password': password}))
+            self.i=0; self.thread=SimpleNamespace(published=lambda: [])
+        def start(self): pass
+        def alive(self):
+            step=steps[self.i]; self.i+=1; return step()
+        def stop(self): pass
+        def finish(self, started, cancelled):
+            return {'return_code': -15, 'executable_sha256': 'a'*64, 'process_observation': {'cleanup_confirmed': True, 'cancel_requested': True}}
+    monkeypatch.setattr(receiver.binlog_native, 'Receiver', FakeReceiver)
+    monkeypatch.setattr(receiver.binlog_native, 'verify_files', lambda paths, fam, cancel=None: calls.append(('verify', fam)) or
+        {'return_code': 0, 'executable_sha256': 'a'*64, 'stderr': '', 'process_observation': {'cleanup_confirmed': True}})
+    client=SimpleNamespace(_discard_failed_session=lambda _c: None)
     archives=MySQLBinlogJobs(tmp_path/'archives.json', tmp_path/'archives')
     directory=tmp_path/'receiver'; directory.mkdir()
     record={'job_id': str(uuid.uuid4()), 'owner': 1, 'endpoint_id': endpoint, 'configuration': 'owned',
@@ -111,10 +120,9 @@ def test_only_closed_files_with_a_later_native_file_are_sealed_through_the_famil
     child=archives.load(result['last_archive_job_ids'][0], 1, endpoint)
     assert child['state']=='completed' and child['continuation']['continuous_receiver_job_id']==record['job_id']
     assert child['parent_receiver_job_id']==record['job_id'] and metadata_seen[-1]['native_parser_verification']['tool_version']==program['tool_version']
-    raw_calls=[args for _name, args in calls if '--raw' in args]
-    assert len(raw_calls)==1
-    expected='--connection-server-id=99' if family=='mysql' else '--stop-never-slave-server-id=99'
-    assert expected in raw_calls[0] and '--stop-never' in raw_calls[0]
+    started=[args for name, args in calls if name=='receiver']
+    assert len(started)==1 and started[0]=={'family': family, 'server_id': 99, 'start_file': first, 'password': 'private'}
+    assert ('verify', family) in calls
     assert len(events[-1]['last_archive_job_ids'])<=10
 
 
@@ -128,12 +136,18 @@ def test_failed_receipt_callback_stops_the_native_receiver_before_it_can_become_
         signal=threading.Event()
         def is_set(self): return self.signal.is_set()
     cancel=Cancellation()
-    class Runner:
-        def run(self,_grant,_arguments,**kwargs):
-            kwargs['progress']({'pid': 999999999})
+    class FakeReceiver:
+        def __init__(self, *args, **kwargs): self.thread=SimpleNamespace(published=lambda: []); self.ticks=0
+        def start(self): pass
+        def alive(self):
+            self.ticks+=1
+            return self.ticks<50 and not cancel.is_set()      # runs until the failed callback cancels it
+        def stop(self): pass
+        def finish(self, started, cancelled):
             assert cancel.is_set()
             return {'return_code': -15, 'process_observation': {'cleanup_confirmed': True, 'cancel_requested': True}}
-    client=SimpleNamespace(_tool_runner=Runner(), _discard_failed_session=lambda _c: None)
+    monkeypatch.setattr(receiver.binlog_native, 'Receiver', FakeReceiver)
+    client=SimpleNamespace(_discard_failed_session=lambda _c: None)
     transport=receiver.ReceiverTransport('mysql',client,{},SecretLease(b'[client]\npassword="private"\n'),object(),None)
     record={'source': identity, 'program': {**program, 'execution_host': {**program['execution_host'], 'hostname': socket.gethostname()}},
             'options': {'start_file': 'native.000001', 'receiver_server_id': 99, 'timeout_seconds': None}}

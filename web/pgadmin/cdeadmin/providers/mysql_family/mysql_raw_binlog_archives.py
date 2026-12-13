@@ -11,6 +11,7 @@ from .mysql_binlog_archives import BinlogArchiveError,manifest,_json,seal
 from .mysql_binlog_integrity import verify_frames,BinlogIntegrityError
 from ...operations.fileio import private_directory,private_file
 from ...sdk.tooling import ProviderToolGrant
+from . import binlog_native as native
 from ...security import SecretLease
 
 
@@ -77,12 +78,8 @@ def connection_arguments(client,route):
 
 
 def program_identity(client,route,workspace,*,cancel=None,progress=None):
-    grant=ProviderToolGrant('mysql-binlog',str(workspace),str(route.get('host') or 'localhost'),int(route.get('port',3306)),timeout_seconds=30)
-    result=client._tool_runner.run(grant,['--no-defaults','--no-login-paths','--version'],cancel_signal=cancel,progress=progress)
-    if result['return_code']!=0 or not re.search(r'\bVer 9\.7\.0\b',result['stdout']+' '+result['stderr']):
-        raise BinlogArchiveError('Native raw archives require mysqlbinlog9.7.0')
-    return {'executable_sha256':result['executable_sha256'],'tool_version':'9.7.0',
-        'execution_host':{key:result['execution_host'][key] for key in ('kind','platform')}}
+    """The native reader replaces `mysqlbinlog`; its identity is the hash of the modules that run."""
+    return native.identity('mysql')
 
 
 def framing(path,*,cancel=None):
@@ -163,42 +160,33 @@ class ArchiveTransport:
             program=program_identity(self.client,self.route,directory,cancel=cancel,progress=progress)
             if program!=record['program']:raise BinlogArchiveError('Native archive program or execution host changed')
             archive=directory/'archive.incoming';archive.mkdir(mode=0o700);private_directory(archive)
-            grant=ProviderToolGrant('mysql-binlog',str(directory),str(self.route.get('host') or 'localhost'),int(self.route.get('port',3306)),
-                timeout_seconds=record['options']['timeout_seconds'],allow_unbounded_runtime=record['options']['timeout_seconds'] is None)
-            connection_args=connection_arguments(self.client,self.route)
-            native=[];tools=[]
+            logs=[];tools=[]
             for selected in record['source_state']['selected_logs']:
                 if cancel.is_set():raise InterruptedError('Native archive cancelled')
-                result=self.credentials.use(lambda view:self.client._tool_runner.run(grant,
-                    [*connection_args,'--read-from-remote-server','--raw','--verify-binlog-checksum','--result-file='+str(archive)+os.sep,'--',selected['Log_name']],
-                    secret_config=bytes(view),secret_argument='--defaults-file={path}',secret_argument_position=0,
-                    cancel_signal=cancel,progress=progress))
+                path=archive/selected['Log_name']
+                result=self.credentials.use(lambda view:native.retrieve(self.route,'mysql',native.password_of(view),selected['Log_name'],path,
+                    decoded_length(selected),record['source'].get('server_id'),cancel))
                 last={key:value for key,value in result.items() if key not in {'stdout','stderr'}};tools.append(last)
                 if result['process_observation'].get('cleanup_confirmed') is not True:
-                    raise BinlogArchiveError('Native MySQL raw retrieval process cleanup is unconfirmed')
-                if result['return_code']!=0:raise BinlogArchiveError('Native MySQL raw retrieval did not return successfully')
-                path=archive/selected['Log_name'];private_file(path);size,count,last_kind=framing(path,cancel=cancel)
+                    raise BinlogArchiveError('Native MySQL raw retrieval cleanup is unconfirmed')
+                if result['return_code']!=0:raise BinlogArchiveError('Native MySQL raw retrieval did not return successfully: '+result['stderr'][:300])
+                private_file(path);size,count,last_kind=framing(path,cancel=cancel)
                 if size!=decoded_length(selected):raise BinlogArchiveError('Native raw log length differs from the complete closed server file')
                 integrity=verify_frames(path,'none',size,count,cancel=cancel)
-                native.append({'name':selected['Log_name'],'decoded_bytes':str(size),'event_count':str(count),
+                logs.append({'name':selected['Log_name'],'decoded_bytes':str(size),'event_count':str(count),
                     'server_file_bytes':selected['File_size'],'server_file_encrypted':selected['Encrypted'],'native_integrity':integrity,'last_event_type':last_kind})
-            # Native SQL decoding can materialize LOAD DATA fragments. Keep
-            # those files inside a private, disposable execution-host grant;
-            # one ordered parser invocation preserves cross-file load state.
-            temporary=directory/'verification-load';temporary.mkdir(mode=0o700);private_directory(temporary)
-            checked=self.client._tool_runner.run(grant,['--no-defaults','--no-login-paths','--verify-binlog-checksum','--short-form',
-                '--local-load='+str(temporary),'--',*[str(Path('archive.incoming')/row['name']) for row in native]],
-                cancel_signal=cancel,progress=progress)
+            # One ordered parser pass over every retrieved file, as the vendor decoder ran.
+            checked=native.verify_files([archive/row['name'] for row in logs],'mysql',cancel)
             last={key:value for key,value in checked.items() if key not in {'stdout','stderr'}};tools.append(last)
             if checked['process_observation'].get('cleanup_confirmed') is not True:
                 raise BinlogArchiveError('Native MySQL archive parser cleanup is unconfirmed')
-            if checked['return_code']!=0:raise BinlogArchiveError('The native MySQL parser refused the archived log range')
+            if checked['return_code']!=0:raise BinlogArchiveError('The native MySQL parser refused the archived log range: '+checked['stderr'][:300])
             if last['executable_sha256']!=program['executable_sha256']:raise BinlogArchiveError('Native archive verifier changed during execution')
-            shutil.rmtree(temporary)
+            native_rows=logs
             after=capture(self.observer)
             if after['identity']!=record['source'] or selected_logs(after,record['options'])!=record['source_state']['selected_logs']:
                 raise BinlogArchiveError('Native MySQL source or closed-log range changed during retrieval')
-            metadata={'format':'mysql-raw-binlog@9.7.0','source':record['source'],'logs':native,
+            metadata={'format':'mysql-raw-binlog@9.7.0','source':record['source'],'logs':native_rows,
                 'source_observation_scope':'native_server_uuid_before_and_after_utility_retrieval_with_registered_transport_policy',
                 'native_parser_verification':{'tool_version':program['tool_version'],'executable_sha256':program['executable_sha256'],
                     'scope':'original_native_parser_postimages_bound_to_sealed_archive_bytes'}}
@@ -213,7 +201,4 @@ class ArchiveTransport:
                 'native_operation_returned':True,'remote_database_mutation':False}
         except BaseException as error:
             if last is not None and not getattr(error,'observation',None) and not getattr(error,'process_observation',None):error.observation=last
-            observed=getattr(error,'process_observation',None) or getattr(error,'observation',{})
-            if observed.get('process_observation',{}).get('cleanup_confirmed') is not False:
-                shutil.rmtree(directory/'verification-load',ignore_errors=True)
             raise

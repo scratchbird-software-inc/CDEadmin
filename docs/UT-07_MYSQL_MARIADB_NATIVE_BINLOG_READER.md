@@ -63,6 +63,29 @@ Replace the external `mysqlbinlog` and `mariadb-binlog` programs in the four pla
 
 Sources: `sr-live-mysql`, `sr-live-mariadb`. Targets (disposable, started with the `docker run` lines in the test module's docstring): MySQL 9.7.0 on 56010 (GTID on), MariaDB 12.2.2 on 56011. The vendor tools were not used as oracles: the server file and `SHOW BINLOG EVENTS` are the oracles.
 
-## 7. Wiring (open)
+## 7. Wiring (done 12 Dec 2026, except where noted)
 
-The jobs that run the vendor programs are `mysql_raw_binlog_archives.py`, `mariadb_binlog_archives.py` (`ArchiveTransport.execute`), `continuous_binlog.py`, `mysql_raw_binlog_replay.py`, `workspace/mysql_binlog_replay_jobs.py` and the MariaDB twins. They carry process-observation, durable-tool and termination-confirmation semantics that do not apply to an in-process thread: cancellation becomes `abort()`, and "native process termination confirmed" becomes "thread joined and connection closed". Wiring changes receipts, so it needs the job and receipt contract restated first.
+`providers/mysql_family/binlog_native.py` adapts the library to the job and receipt contracts. A run returns the vendor tool's result shape (`return_code`, `stderr`, `process_observation`, `control`, `native_diagnostics`). The executable identity is the SHA-256 of `binlog_format`, `binlog_stream`, `binlog_replay` and `binlog_native`, with the version the vendor program reported (`9.7.0`, `12.2.2-MariaDB`). `process_observation.cleanup_confirmed` is true once the worker thread is joined and its connection closed. Cancellation shuts the socket down, which wakes a blocked read.
+
+| Job | Before | Now |
+| --- | --- | --- |
+| MySQL raw and MariaDB archive (`ArchiveTransport.execute`) | `--raw` retrieval per log, then one ordered `--short-form` parse | `dump_closed_log` per log (byte-identical to the server file, length checked), then one ordered `verify_files` pass |
+| Continuous receiver and its seal (`ReceiverTransport.execute`, `seal_received`) | `--stop-never` child process with a progress callback | `BinlogReceiver` thread polled by the same publication loop; seal parses with `verify_files` |
+| MySQL raw replay (`run_load`, `previous_gtids`, `program_identity`) | `mysqlbinlog` decode to SQL, then the `mysql` client with the guard script | `previous_gtids_text`, then `replay`: one session takes the advisory lock, checks the reviewed guard condition, and executes `Replayer` statements |
+| MariaDB replay (`run_load`, `program_identity`) | `mariadb-binlog` decode, then the `mariadb` client | the same executor. A GTID start position becomes the set of archived GTIDs the target already holds (`exclude_mariadb`) |
+
+The guard keeps its meaning: the same identity, GTID, `local_infile` and log-position comparisons run under the same lock before any statement is applied. A refusal reports `stage: checking_target` and applies nothing. The session executes statements directly, so the client-side `DELIMITER` and `PREPARE` tricks are gone.
+
+Behaviour that differs from the vendor tools:
+
+* **Statement-format LOAD DATA, incidents, XA and compressed events refuse** (`ReplayUnsupported`) where the vendor decoder wrote a local file. The job fails before the first statement is dispatched.
+* **MariaDB session collations.** The target cannot name MariaDB 12's UCA-14 collations, so the replay leaves the target's defaults and reports every such id in `unresolved_collation_ids` in the receipt (section 4).
+* **Tagged GTIDs** (MySQL 8.4+) still refuse, in both reading and replay.
+* The query status variable `updated_db_names` with count 254 (`DROP DATABASE`) is now decoded. A live log exposed it; a regression test covers it.
+
+Still outside this wiring:
+
+* `mysql_binlog_replay.py` replays through MySQL Shell's `util.loadBinlogs`. That is a different utility, not the binary-log tools, and it stays an admitted client tool.
+* `mariadb_physical.py` decodes logs with `mariadb-binlog` inside its host-lifecycle point-in-time recovery, which also uses `--stop-datetime`. It moves with the other host-lifecycle steps.
+
+Verification: `test_mysql_binlog_native_wiring.py` runs the archive job, the receiver job and both replay jobs live on `sr-live-mysql`, `sr-live-mariadb` and the two disposable targets. It compares retrieved files byte for byte with the server's, compares replayed data checksums, covers the stale-guard refusal and a corrupted log, and fails if any vendor process starts. The 16 existing binlog test files were adjusted where they faked the tool runner.

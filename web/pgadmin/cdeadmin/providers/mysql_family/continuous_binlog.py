@@ -9,6 +9,7 @@ import stat
 import threading
 import time
 
+from . import binlog_native
 from .mysql_binlog_archives import BinlogArchiveError, seal
 from ...operations.fileio import (
     private_directory, private_file, publish_private_file)
@@ -96,14 +97,7 @@ def seal_received(native,client,family,record,workspace,source_directory,chosen,
             'last_event_type': last, 'native_integrity': integrity,
             'server_file_bytes': row['File_size'],
             **({'server_file_encrypted': row['Encrypted']} if family == 'mysql' else {})})
-    temporary = workspace/'verification-load'; temporary.mkdir(mode=0o700); private_directory(temporary)
-    tool = 'mysql-binlog' if family == 'mysql' else 'mariadb-binlog'
-    parser_grant = ProviderToolGrant(tool, str(workspace), grant.endpoint_host, grant.endpoint_port,
-        timeout_seconds=record['options']['timeout_seconds'], allow_unbounded_runtime=record['options']['timeout_seconds'] is None)
-    arguments = ['--no-defaults', *(['--no-login-paths'] if family == 'mysql' else []),
-        '--verify-binlog-checksum', '--short-form', '--local-load='+str(temporary), '--',
-        *[str(Path('archive.incoming')/row['name']) for row in native_rows]]
-    checked = client._tool_runner.run(parser_grant, arguments, cancel_signal=cancel, progress=progress)
+    checked = binlog_native.verify_files([incoming/row['name'] for row in native_rows], family, cancel)
     if checked['process_observation'].get('cleanup_confirmed') is not True:
         error=BinlogArchiveError('Native snapshot parser termination is unconfirmed')
         error.observation={key:value for key,value in checked.items() if key not in {'stdout','stderr'}}
@@ -111,7 +105,6 @@ def seal_received(native,client,family,record,workspace,source_directory,chosen,
     if cancel.is_set(): raise InterruptedError('Native receiver snapshot verification cancelled')
     if checked['return_code'] != 0 or checked['executable_sha256'] != record['program']['executable_sha256']:
         raise BinlogArchiveError('The reviewed native parser refused the receiver snapshot')
-    shutil.rmtree(temporary)
     after = native.capture(observer)
     verify_selection = native.selected_logs(after, {'log_names': [row['Log_name'] for row in chosen]})
     if after['identity'] != record['source'] or verify_selection != chosen:
@@ -243,16 +236,21 @@ class ReceiverTransport:
                 # Receipt/progress persistence can fail before a catalog pass.
                 # The native process must not outlive a disabled callback.
                 failure.append(error); cancel.signal.set()
-        connection_arguments = (native.connection_arguments(self.client, self.route) if self.family == 'mysql' else
-            [item for item in self.client._connection_arguments({**self.route, 'host': self.route.get('host') or 'localhost'},
-                {'compress_connection': bool(self.route.get('compress'))}) if not item.startswith(('--default-character-set=', '--max-allowed-packet='))])
-        arguments = [*connection_arguments, '--read-from-remote-server', '--raw',
-            '--stop-never', '--verify-binlog-checksum',
-            ('--connection-server-id=' if self.family == 'mysql' else '--stop-never-slave-server-id=')+str(record['options']['receiver_server_id']),
-            '--result-file='+str(receiving)+os.sep, '--', record['options']['start_file']]
-        result = self.credentials.use(lambda view: self.client._tool_runner.run(grant, arguments,
-            secret_config=bytes(view), secret_argument='--defaults-file={path}', secret_argument_position=0,
-            cancel_signal=cancel, progress=collect))
+        started = time.monotonic()
+        limit = record['options']['timeout_seconds']
+        receiver = self.credentials.use(lambda view: binlog_native.Receiver(self.route, self.family, binlog_native.password_of(view),
+            record['options']['start_file'], receiving, record['options']['receiver_server_id']))
+        receiver.start(); timed_out = False
+        try:
+            while receiver.alive():
+                if cancel.is_set(): break
+                if limit is not None and time.monotonic() - started > limit: timed_out = True; break
+                collect({'native_receiver': 'running', 'receiver_files': receiver.thread.published()[-3:]})
+                time.sleep(0.25)
+        finally:
+            receiver.stop()
+        result = receiver.finish(started, cancel.is_set())
+        result['process_observation']['timed_out'] = timed_out
         receipt = {key: value for key, value in result.items() if key not in {'stdout', 'stderr'}}
         if failure:
             error = BinlogArchiveError('Native receiver publication failed ('+type(failure[0]).__name__+'); retained archives remain independent and this receiver is not repeated')

@@ -15,6 +15,7 @@ from . import mariadb_binlog_archives as archive
 from .mysql_binlog_archives import BinlogArchiveError,rows
 from ...operations.fileio import private_directory,private_file
 from ...sdk.tooling import ProviderToolGrant
+from . import binlog_native as native
 
 
 def gtids(value):
@@ -136,12 +137,10 @@ def admission(connection,artifact,selected,observed):
 
 
 def program_identity(client,route,workspace,*,cancel=None,progress=None):
-    decoder=archive.program_identity(client,route,workspace,cancel=cancel,progress=progress)
-    grant=ProviderToolGrant('mariadb-client',str(workspace),str(route.get('host') or 'localhost'),int(route.get('port',3306)),timeout_seconds=30)
-    result=client._tool_runner.run(grant,['--no-defaults','--version'],cancel_signal=cancel,progress=progress)
-    if result['return_code']!=0 or not re.search(r'\b12\.2\.2-MariaDB\b',result['stdout']+' '+result['stderr']):raise BinlogArchiveError('Native replay requires mariadb client12.2.2')
-    return {'decoder':decoder,'client':{'executable_sha256':result['executable_sha256'],'tool_version':'12.2.2-MariaDB',
-        'execution_host':{key:result['execution_host'][key] for key in ('kind','platform')}},'execution_host':decoder['execution_host']}
+    """The native reader and replay executor replace `mariadb-binlog` and the `mariadb` client."""
+    identity=native.identity('mariadb')
+    return {'decoder':identity,'client':{'executable_sha256':identity['executable_sha256'],'tool_version':'12.2.2-MariaDB',
+        'execution_host':{key:identity['execution_host'][key] for key in ('kind','platform')}},'execution_host':identity['execution_host']}
 
 
 def lock_name(target):return 'cdeadmin:mariadb-replay:'+hashlib.sha256(target['server_uid'].encode('ascii')).hexdigest()[:40]
@@ -154,15 +153,12 @@ def _literal(value):
     return "CONVERT(X'"+str(value).encode('utf8').hex()+"' USING utf8mb4)"
 
 
-def guard(target,before,nonce):
-    comparisons=['NOT ('+expr+' <=> '+_literal(value)+')' for expr,value in [
+def guard_condition(target,before):
+    tests=[expr+' <=> '+_literal(value) for expr,value in [
         ('@@server_uid',target['server_uid']),('VERSION()',target['version']),('@@server_id',target['server_id']),
         ('CURRENT_USER()',target['authenticated_principal']),('CURRENT_ROLE()',target['active_role']),
         *[('@@global.'+name,before[name]) for name in ('gtid_current_pos','gtid_binlog_pos','gtid_slave_pos','log_bin','gtid_strict_mode')]]]
-    return ('DELIMITER //\nBEGIN NOT ATOMIC\nDECLARE EXIT HANDLER FOR SQLEXCEPTION BEGIN SELECT '+_literal('CDEADMIN_REPLAY_'+nonce+':refused')+'; RESIGNAL; END;\n'
-        'IF GET_LOCK('+_literal(lock_name(target))+',0) IS NOT TRUE THEN SIGNAL SQLSTATE \'45000\' SET MESSAGE_TEXT=\'Another native replay holds this target\'; END IF;\n'
-        'IF '+ ' OR '.join(comparisons)+' THEN SIGNAL SQLSTATE \'45000\' SET MESSAGE_TEXT=\'Native replay target changed\'; END IF;\n'
-        'SELECT '+_literal('CDEADMIN_REPLAY_'+nonce+':invoked')+';\nEND//\nDELIMITER ;\n')
+    return ' AND '.join('('+test+')' for test in tests)
 
 
 def run_load(client,route,credentials,directory,target,before,selected,observed,workspace,expected_program,*,cancel=None,progress=None,boundary=lambda:None):
@@ -171,43 +167,24 @@ def run_load(client,route,credentials,directory,target,before,selected,observed,
         directory.resolve().relative_to(workspace.resolve())
         program=program_identity(client,route,workspace,cancel=cancel,progress=progress)
         if program!=expected_program:raise BinlogArchiveError('Native replay executable or execution host changed')
-        loads=workspace/'native-load';loads.mkdir(mode=0o700);private_directory(loads)
-        decoded=workspace/'decoded.sql';private_file_workspace=workspace/'replay.sql'
-        grant=ProviderToolGrant('mariadb-binlog',str(workspace),str(route.get('host') or 'localhost'),int(route.get('port',3306)),
-            timeout_seconds=selected['timeout_seconds'],allow_unbounded_runtime=selected['timeout_seconds'] is None)
         names=observed['log_names'];stop=observed['stop_before' if selected['stop_mode']=='before' else 'stop_after'] if selected['stop_mode']!='all' else None
         if stop is not None:names=names[:stop['file_index']+1]
-        arguments=['--no-defaults','--verify-binlog-checksum','--gtid-strict-mode','--local-load='+str(loads),'--result-file='+str(decoded)]
         archived_domains=gtids(observed['end_gtid_pos'])
-        native_start=position({domain:value for domain,value in gtids(before['replay_gtid_pos']).items() if domain in archived_domains})
-        if native_start:arguments.append('--start-position='+native_start)
-        if stop is not None:arguments.append('--stop-position='+str(stop['position']))
-        result=client._tool_runner.run(grant,[*arguments,'--',*[str(directory/name) for name in names]],cancel_signal=cancel,progress=progress)
-        last={key:value for key,value in result.items() if key not in {'stdout','stderr'}};decoder_observation=dict(last)
-        if result['return_code']!=0 or result['executable_sha256']!=program['decoder']['executable_sha256']:
-            raise BinlogArchiveError('Native MariaDB decoder refused the archived GTID range')
-        private_file(decoded);nonce=uuid.uuid4().hex;marker='CDEADMIN_REPLAY_'+nonce+':'
-        with private_file_workspace.open('xb') as stream:
-            private_file(private_file_workspace);stream.write(guard(target,before,nonce).encode('utf8'))
-            with decoded.open('rb') as source:shutil.copyfileobj(source,stream,1024*1024)
-            stream.write(('\nDELIMITER ;\nSELECT '+_literal(marker+'returned')+';\nSELECT RELEASE_LOCK('+_literal(lock_name(target))+');\n').encode('utf8'));stream.flush();os.fsync(stream.fileno())
-        arguments=client._connection_arguments({**route,'host':route.get('host') or 'localhost'}, {'compress_connection':bool(route.get('compress'))})
-        arguments=[item for item in arguments if not item.startswith('--default-character-set=')]
-        arguments.extend(['--default-character-set=utf8mb4','--batch','--raw','--skip-column-names','--skip-reconnect','--binary-mode','--skip-print-query-on-error','--skip-auto-rehash'])
-        grant=ProviderToolGrant('mariadb-client',str(workspace),str(route.get('host') or 'localhost'),int(route.get('port',3306)),
-            timeout_seconds=selected['timeout_seconds'],allow_unbounded_runtime=selected['timeout_seconds'] is None)
-        boundary();dispatched=True
-        result=credentials.use(lambda view:client._tool_runner.run(grant,arguments,input_path=private_file_workspace,
-            secret_config=bytes(view),secret_argument='--defaults-file={path}',secret_argument_position=0,cancel_signal=cancel,progress=progress))
+        start={domain:seq for domain,(server,seq) in gtids(before['replay_gtid_pos']).items() if domain in archived_domains}
+        paths=[str(directory/name) for name in names]
+        options={'exclude_mariadb':native.mariadb_covered(paths,start),'unresolved_collations':'target_default'}
+        if stop is not None:options['stop_position']=int(stop['position'])
+        nonce=uuid.uuid4().hex;marker='CDEADMIN_REPLAY_'+nonce+':'
+        def reached():
+            nonlocal dispatched
+            boundary();dispatched=True
+        result=credentials.use(lambda view:native.replay(route,'mariadb',native.password_of(view),paths,lock=lock_name(target),
+            condition=guard_condition(target,before),replayer_options=options,cancel=cancel,marker=marker,boundary=reached))
         last={key:value for key,value in result.items() if key not in {'stdout','stderr'}}
         if result['executable_sha256']!=program['client']['executable_sha256']:raise BinlogArchiveError('Native replay client changed during dispatch')
-        markers=[line[len(marker):] for line in result['stdout'].splitlines() if line.startswith(marker)]
-        control=None
-        if markers==['refused']:control={'native_load_invoked':False,'native_load_returned':False,'stage':'checking_target'}
-        elif markers in (['invoked'],['invoked','returned']):control={'native_load_invoked':True,'native_load_returned':markers[-1]=='returned','stage':'returned' if markers[-1]=='returned' else 'loading'}
-        diagnostics=[{'native_code':int(code),'sqlstate':state} for code,state in re.findall(r'ERROR ([0-9]+) \(([A-Z0-9]{5})\)',result.get('stderr',''))]
-        return {'native_diagnostics':diagnostics,'control':control,'tool':{key:result[key] for key in ('executable_id','executable_sha256','execution_host','network_grant','return_code','process_observation')},
-            'decoder':decoder_observation,'program':program,'automatic_retry':False,'data_recovery_verified':False}
+        control=result['control'];diagnostics=result['native_diagnostics'];decoder_observation=dict(last)
+        return {'native_diagnostics':diagnostics,'control':control,'tool':{key:result.get(key) for key in ('executable_id','executable_sha256','execution_host','network_grant','return_code','process_observation')},
+            'decoder':decoder_observation,'unresolved_collation_ids':result.get('unresolved_collation_ids',[]),'program':program,'automatic_retry':False,'data_recovery_verified':False}
     except BaseException as error:
         observation=getattr(error,'process_observation',None) or last
         if observation is not None:error.observation={key:value for key,value in observation.items() if key not in {'stdout','stderr'}}

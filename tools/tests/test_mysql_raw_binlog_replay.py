@@ -57,38 +57,30 @@ def test_native_factor_three_is_not_shifted_into_factor_two():
     assert 'password2' not in actual
 
 
-def test_native_header_is_staged_inside_the_filesystem_grant(tmp_path):
-    source=tmp_path/'source';work=tmp_path/'work';source.mkdir();work.mkdir()
-    original=b'\xfebin'+frame(15)+frame(34);(source/'native.1').write_bytes(original)
-    class Runner:
-        def run(self,grant,args,**_kwargs):
-            staged=Path(args[-1]);assert staged.parent==work and staged.read_bytes()==original[:23]
-            destination=Path(next(value.split('=',1)[1] for value in args if value.startswith('--result-file=')))
-            destination.write_bytes(b'# native banner\n# event\tPrevious-GTIDs\n# native-gtid-set\n# at 23\n')
-            return {'return_code':0,'executable_sha256':'decoder'}
-    observed={'first_group':{},'start_boundary':{'file':'native.1'},'header_end_position':'23'}
-    assert native.previous_gtids(type('Client',(),{'_tool_runner':Runner()})(),{'host':'localhost'},source,observed,work,
-        {'decoder':{'executable_sha256':'decoder'}})=='native-gtid-set'
-    assert (source/'native.1').read_bytes()==original
+def test_native_reader_renders_previous_gtids_without_a_process(tmp_path):
+    import struct
+    from test_mysql_binlog_reader import fake_format_description,make_event
+    sid=bytes.fromhex('11111111222233334444555555555555')
+    body=struct.pack('<Q',1)+sid+struct.pack('<Q',2)+struct.pack('<QQ',1,6)+struct.pack('<QQ',8,9)
+    data=b'\xfebin'+fake_format_description()+make_event(35,body,position=4+len(fake_format_description()))
+    (tmp_path/'native.1').write_bytes(data)
+    observed={'start_boundary':{'file':'native.1'}}
+    assert native.previous_gtids(None,{'host':'localhost'},tmp_path,observed,tmp_path,None)=='11111111-2222-3333-4444-555555555555:1-5:8'
+    (tmp_path/'native.1').write_bytes(b'\xfebin')
+    with pytest.raises(BinlogArchiveError,match='refused the raw starting GTID state'):
+        native.previous_gtids(None,{'host':'localhost'},tmp_path,observed,tmp_path,None)
 
 
 def test_completed_decoder_does_not_prove_later_client_termination(tmp_path,monkeypatch):
     source=tmp_path/'input';source.mkdir();(source/'native.1').write_bytes(b'owned native input')
     program={'decoder':{'executable_sha256':'decoder'},'client':{'executable_sha256':'client'}}
     monkeypatch.setattr(native,'program_identity',lambda *args,**kwargs:program)
-    monkeypatch.setattr(native,'guard',lambda *args:'DO 0;\n')
-    monkeypatch.setattr(native.archive,'connection_arguments',lambda *args:[])
-    class Runner:
-        def run(self,grant,args,**kwargs):
-            if grant.durable_name=='raw-replay-decoder':
-                Path(next(value.split('=',1)[1] for value in args if value.startswith('--result-file='))).write_text('DO 0;\n')
-                return {'return_code':0,'executable_sha256':'decoder','process_observation':{'cleanup_confirmed':True}}
-            assert grant.durable_name=='raw-replay-client' and '--skip-reconnect' in args
-            assert kwargs['input_path'].read_text().startswith('DO 0;')
-            raise ConnectionError('Lost original SQL client observer')
+    def lost(*args,**kwargs):raise ConnectionError('Lost original SQL client observer')
+    monkeypatch.setattr(native.native,'replay',lost)
+    monkeypatch.setattr(native,'guard_condition',lambda *args:'1')
     class Credentials:
         def use(self,callback):return callback(b'[client]\n')
     with pytest.raises(ConnectionError) as caught:
-        native.run_load(type('Client',(),{'_tool_runner':Runner()})(),{'host':'localhost'},Credentials(),source,{'server_uuid':str(uuid.uuid4())},
+        native.run_load(type('Client',(),{})(),{'host':'localhost'},Credentials(),source,{'server_uuid':str(uuid.uuid4())},
             {'gtid_executed':''},options(),{'start_boundary':{'position':'4','file_index':0},'log_names':['native.1']},tmp_path,program)
     assert getattr(caught.value,'observation',None) is None

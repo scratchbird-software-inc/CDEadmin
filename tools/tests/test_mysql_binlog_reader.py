@@ -298,6 +298,10 @@ def test_g4_query_status_variables_and_gtid_sets():
     decoded = bf.decode_query(event)
     assert decoded['database'] == b'app' and decoded['sql'] == b'SELECT 1'
     assert decoded['sql_mode'] == 5 and decoded['charset'] == {'client': 255, 'connection': 255, 'server': 255}
+    overflow = b'\x0c\xfe' + b'\x01' + struct.pack('<Q', 7)     # DROP DATABASE: 254 means "too many to list", no names follow
+    body = struct.pack('<IIBHH', 9, 0, 3, 0, len(overflow)) + overflow + b'app\0' + b'DROP DATABASE x'
+    decoded = bf.decode_query(bf.Event(0, 2, 'QUERY', 1, 1, 0, 0, 0, body, b''))
+    assert decoded['status']['updated_db_names'] == [] and decoded['sql_mode'] == 7
     unknown = struct.pack('<IIBHH', 9, 0, 0, 0, 2) + b'\x63\x00' + b'\0' + b'x'
     with pytest.raises(bf.BinlogFormatError, match='Unknown query status'):
         bf.decode_query(bf.Event(0, 2, 'QUERY', 1, 1, 0, 0, 0, unknown, b''))

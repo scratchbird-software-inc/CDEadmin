@@ -12,6 +12,7 @@ from .mysql_binlog_archives import BinlogArchiveError,rows,_json
 from .mysql_clone import configure
 from ...operations.fileio import private_directory,private_file
 from ...sdk.tooling import ProviderToolGrant
+from . import binlog_native as native
 from ...security import SecretLease
 
 
@@ -102,12 +103,10 @@ def capture_target(connection):
 
 
 def program_identity(client,route,workspace,*,cancel=None,progress=None):
-    decoder=archive.program_identity(client,route,workspace,cancel=cancel,progress=progress)
-    grant=ProviderToolGrant('mysql-client',str(workspace),str(route.get('host') or 'localhost'),int(route.get('port',3306)),timeout_seconds=30)
-    result=client._tool_runner.run(grant,['--no-defaults','--no-login-paths','--version'],cancel_signal=cancel,progress=progress)
-    if result['return_code']!=0 or not re.search(r'\bVer 9\.7\.0\b',result['stdout']+' '+result['stderr']):raise BinlogArchiveError('Native raw recovery requires mysql9.7.0')
-    return {'decoder':decoder,'client':{'tool_version':'9.7.0','executable_sha256':result['executable_sha256'],
-        'execution_host':{key:result['execution_host'][key] for key in ('kind','platform')}},'execution_host':decoder['execution_host']}
+    """The native reader and replay executor replace `mysqlbinlog` and the `mysql` client."""
+    identity=native.identity('mysql')
+    return {'decoder':identity,'client':{'tool_version':'9.7.0','executable_sha256':identity['executable_sha256'],
+        'execution_host':{key:identity['execution_host'][key] for key in ('kind','platform')}},'execution_host':identity['execution_host']}
 
 
 def _grant(executable,route,workspace,timeout,*,durable_name=None):
@@ -116,41 +115,13 @@ def _grant(executable,route,workspace,timeout,*,durable_name=None):
 
 
 def previous_gtids(client,route,directory,observed,workspace,expected,*,cancel=None,progress=None):
-    """Let the native decoder read PREVIOUS_GTIDS, including tagged SID formats."""
-    workspace=Path(workspace);path=workspace/('native-header-'+uuid.uuid4().hex+'.sql');first=observed['first_group']
-    header=workspace/('native-header-'+uuid.uuid4().hex+'.bin');remaining=int(observed['header_end_position'])
-    with (Path(directory)/observed['start_boundary']['file']).open('rb') as incoming,header.open('xb') as outgoing:
-        private_file(header)
-        while remaining:
-            if cancel is not None and cancel.is_set():raise InterruptedError('Native header staging cancelled')
-            chunk=incoming.read(min(remaining,1024*1024))
-            if not chunk:raise BinlogArchiveError('Native header changed during staging')
-            outgoing.write(chunk);remaining-=len(chunk)
-        outgoing.flush();os.fsync(outgoing.fileno())
-    result=client._tool_runner.run(_grant('mysql-binlog',route,workspace,30),['--no-defaults','--no-login-paths',
-        '--verify-binlog-checksum','--result-file='+str(path),'--',str(header)],
-        cancel_signal=cancel,progress=progress)
-    try:
-        private_file(path)
-        if result['return_code']!=0 or result['executable_sha256']!=expected['decoder']['executable_sha256']:
-            raise BinlogArchiveError('The native decoder refused the raw starting GTID state')
-        found=False;parts=[]
-        with path.open('rb') as stream:
-            for line in stream:
-                if b'\tPrevious-GTIDs' in line:
-                    if found:raise BinlogArchiveError('Native starting GTID observation is ambiguous')
-                    found=True;continue
-                if found:
-                    if line.startswith(b'# at ') or not line.startswith(b'# '):break
-                    value=line[2:].strip().decode('ascii')
-                    if value!='[empty]':parts.append(value)
-        if not found:raise BinlogArchiveError('Native starting GTID state is unavailable')
-        return ''.join(parts)
-    except BaseException as error:
-        error.observation={key:value for key,value in result.items() if key not in {'stdout','stderr'}};raise
-    finally:
-        if result.get('process_observation',{}).get('cleanup_confirmed') is True:
-            header.unlink(missing_ok=True);path.unlink(missing_ok=True)
+    """Read PREVIOUS_GTIDS natively from the first archived file's header."""
+    path=Path(directory)/observed['start_boundary']['file']
+    try:return native.previous_gtids_text(path)
+    except (BinlogArchiveError,OSError,ValueError) as error:
+        raise BinlogArchiveError('The native decoder refused the raw starting GTID state: '+str(error)[:200]) from None
+    except Exception as error:
+        raise BinlogArchiveError('The native decoder refused the raw starting GTID state: '+str(error)[:200]) from None
 
 
 def admission(connection,artifact,observed,previous,selected):
@@ -191,7 +162,7 @@ def _literal(value):
 def lock_name(target):return 'cdeadmin:binlog-load:'+target['server_uuid']
 
 
-def guard(target,state,nonce):
+def guard_condition(target,state):
     tests=[expr+' <=> '+_literal(value) for expr,value in [
         ('@@server_uuid',target['server_uuid']),('VERSION()',target['version']),('@@server_id',target['server_id']),
         ('CURRENT_USER()',target['authenticated_principal']),('CURRENT_ROLE()',target['active_role']),
@@ -199,12 +170,7 @@ def guard(target,state,nonce):
         ('@@global.local_infile',state['local_infile'])]]
     tests.extend(['(SELECT JSON_UNQUOTE(JSON_EXTRACT(LOCAL,\'$.binary_log_file\')) FROM performance_schema.log_status) <=> '+_literal(state['binary_log_file']),
         '(SELECT CAST(JSON_EXTRACT(LOCAL,\'$.binary_log_position\') AS CHAR) FROM performance_schema.log_status) <=> '+_literal(state['binary_log_position'])])
-    marker='CDEADMIN_REPLAY_'+nonce+':'
-    return ('SET @cdeadmin_raw_lock=GET_LOCK('+_literal(lock_name(target))+',0);\n'
-        'SET @cdeadmin_raw_allowed=(@cdeadmin_raw_lock=1 AND '+' AND '.join('('+test+')' for test in tests)+');\n'
-        'SELECT IF(@cdeadmin_raw_allowed,'+_literal(marker+'invoked')+','+_literal(marker+'refused')+');\n'
-        'SET @cdeadmin_raw_guard=IF(@cdeadmin_raw_allowed,\'DO 0\',\'CDEADMIN_NATIVE_RAW_TARGET_CHANGED\');\n'
-        'PREPARE cdeadmin_raw_guard FROM @cdeadmin_raw_guard;EXECUTE cdeadmin_raw_guard;DEALLOCATE PREPARE cdeadmin_raw_guard;\n')
+    return ' AND '.join('('+test+')' for test in tests)
 
 
 def run_load(client,route,credentials,directory,target,state,selected,observed,workspace,expected_program,*,cancel=None,progress=None,boundary=lambda:None):
@@ -213,40 +179,26 @@ def run_load(client,route,credentials,directory,target,state,selected,observed,w
         directory.resolve().relative_to(workspace.resolve())
         program=program_identity(client,route,workspace,cancel=cancel,progress=progress)
         if program!=expected_program:raise BinlogArchiveError('Native raw replay executable or execution host changed')
-        loads=workspace/'native-load';loads.mkdir(mode=0o700);private_directory(loads)
-        decoded=workspace/'decoded.sql';sql=workspace/'replay.sql'
         stop=observed['stop_before' if selected['stop_mode']=='before' else 'stop_after'] if selected['stop_mode']!='all' else None
         start=observed['start_boundary'];end=len(observed['log_names']) if stop is None else stop['file_index']+1
         names=observed['log_names'][start['file_index']:end]
-        args=['--no-defaults','--no-login-paths','--verify-binlog-checksum','--local-load='+str(loads),'--result-file='+str(decoded)]
-        if start['position']!='4':args.append('--start-position='+start['position'])
-        if state['gtid_executed']:args.append('--exclude-gtids='+state['gtid_executed'])
-        if stop is not None:args.append('--stop-position='+stop['position'])
-        result=client._tool_runner.run(_grant('mysql-binlog',route,workspace,selected['timeout_seconds'],durable_name='raw-replay-decoder'),
-            [*args,'--',*[str(directory/name) for name in names]],cancel_signal=cancel,progress=progress)
-        last={key:value for key,value in result.items() if key not in {'stdout','stderr'}};decoder=dict(last)
-        if result['return_code']!=0 or result['executable_sha256']!=program['decoder']['executable_sha256']:raise BinlogArchiveError('The native decoder refused raw replay input')
-        private_file(decoded);nonce=uuid.uuid4().hex;marker='CDEADMIN_REPLAY_'+nonce+':'
-        with sql.open('xb') as stream:
-            private_file(sql);stream.write(guard(target,state,nonce).encode('utf8'))
-            with decoded.open('rb') as source:shutil.copyfileobj(source,stream,1024*1024)
-            stream.write(('\nDELIMITER ;\nSELECT '+_literal(marker+'returned')+';\nSELECT RELEASE_LOCK('+_literal(lock_name(target))+');\n').encode('utf8'));stream.flush();os.fsync(stream.fileno())
-        args=[*archive.connection_arguments(client,route),'--batch','--raw','--skip-column-names','--binary-mode','--skip-reconnect',
-            '--local-infile=0','--load-data-local-dir='+str(loads)]
-        # Decoder termination cannot establish termination of the next client.
+        options={'exclude_gtids':state['gtid_executed'] or None,'emit_anonymous_gtid_next':True,'unresolved_collations':'refuse'}
+        if start['position']!='4':options['start_position']=int(start['position'])
+        if stop is not None:options['stop_position']=int(stop['position'])
+        nonce=uuid.uuid4().hex;marker='CDEADMIN_REPLAY_'+nonce+':'
+        # Decoder termination cannot establish termination of the next session.
         last=None
-        boundary();dispatched=True
-        result=credentials.use(lambda view:client._tool_runner.run(_grant('mysql-client',route,workspace,selected['timeout_seconds'],durable_name='raw-replay-client'),args,
-            input_path=sql,secret_config=bytes(view),secret_argument='--defaults-file={path}',secret_argument_position=0,
-            cancel_signal=cancel,progress=progress))
+        def reached():
+            nonlocal dispatched
+            boundary();dispatched=True
+        result=credentials.use(lambda view:native.replay(route,'mysql',native.passwords_of(view).get('password',''),[str(directory/name) for name in names],
+            lock=lock_name(target),condition=guard_condition(target,state),replayer_options=options,cancel=cancel,marker=marker,boundary=reached))
         last={key:value for key,value in result.items() if key not in {'stdout','stderr'}}
         if result['executable_sha256']!=program['client']['executable_sha256']:raise BinlogArchiveError('Native raw replay client changed during dispatch')
-        markers=[line[len(marker):] for line in result['stdout'].splitlines() if line.startswith(marker)]
-        control=None
-        if markers==['refused']:control={'native_load_invoked':False,'native_load_returned':False,'stage':'checking_target'}
-        elif markers in (['invoked'],['invoked','returned']):control={'native_load_invoked':True,'native_load_returned':markers[-1]=='returned','stage':'returned' if markers[-1]=='returned' else 'loading'}
-        diagnostics=[{'native_code':int(code),'sqlstate':code_state} for code,code_state in re.findall(r'ERROR ([0-9]+) \(([A-Z0-9]{5})\)',result.get('stderr',''))]
-        return {'control':control,'tool':{key:result[key] for key in ('executable_id','executable_sha256','execution_host','network_grant','return_code','process_observation')},
+        control=result['control']
+        diagnostics=result['native_diagnostics']
+        decoder=dict(last)
+        return {'control':control,'tool':{key:result.get(key) for key in ('executable_id','executable_sha256','execution_host','network_grant','return_code','process_observation')},
             'decoder':decoder,'native_diagnostics':diagnostics,'program':program,'automatic_retry':False,'data_recovery_verified':False}
     except BaseException as error:
         observed_error=getattr(error,'process_observation',None) or last
