@@ -81,6 +81,33 @@ def casts(dumper):
         dumper.cast_types.append((item.key, row['castsource'], row['casttarget']))
 
 
+def transforms(dumper):
+    """CREATE TRANSFORM (UT-04 follow-up 8): no schema and no owner; named by type and language."""
+    rows = _q(dumper, """SELECT t.oid, t.trftype, t.trflang, format_type(t.trftype, NULL) AS type, quote_ident(l.lanname) AS lang,
+                                NULLIF(t.trffromsql, 0)::oid AS fromsql, NULLIF(t.trftosql, 0)::oid AS tosql,
+                                CASE WHEN t.trffromsql <> 0 THEN t.trffromsql::regprocedure::text END AS fromname,
+                                CASE WHEN t.trftosql <> 0 THEN t.trftosql::regprocedure::text END AS toname
+                         FROM pg_transform t JOIN pg_language l ON l.oid=t.trflang
+                         WHERE NOT EXISTS (SELECT 1 FROM pg_depend d WHERE d.classid='pg_transform'::regclass AND d.objid=t.oid AND d.deptype='e')
+                         ORDER BY t.oid""")
+    for row in rows:
+        target = 'FOR %s LANGUAGE %s' % (row['type'], row['lang'])
+        parts = []
+        if row['fromsql']:
+            parts.append('    FROM SQL WITH FUNCTION %s' % row['fromname'])
+        if row['tosql']:
+            parts.append('    TO SQL WITH FUNCTION %s' % row['toname'])
+        item = _item(dumper, ('pg_transform', row['oid']), 'TRANSFORM', target, owner='',
+                     defn='CREATE TRANSFORM %s (\n%s\n);\n' % (target, ',\n'.join(parts)), drop_stmt='DROP TRANSFORM %s;\n' % target,
+                     name_key='TRANSFORM ' + target)
+        for function in (row['fromsql'], row['tosql']):
+            if function:
+                item.deps.add(('pg_proc', function))
+        item.deps.add(('pg_language', row['trflang']))
+        dumper.cast_types = getattr(dumper, 'cast_types', [])
+        dumper.cast_types.append((item.key, row['trftype'], row['trftype']))       # same type dependency a cast has
+
+
 def row_security(dumper):
     from .pg_native_dump import SYSTEM_SCHEMA, ident
     rows = _q(dumper, """SELECT c.oid, c.relname, c.relrowsecurity, c.relforcerowsecurity, n.nspname, quote_ident(n.nspname)||'.'||quote_ident(c.relname) AS tq,

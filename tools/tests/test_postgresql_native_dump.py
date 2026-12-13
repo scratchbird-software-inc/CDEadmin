@@ -83,6 +83,11 @@ CREATE EXTENSION file_fdw;
 CREATE EXTENSION pg_buffercache;
 CREATE EXTENSION citext;
 CREATE EXTENSION ut04cfg;
+CREATE FUNCTION app.ut04_tr_from(internal) RETURNS internal IMMUTABLE LANGUAGE internal AS 'array_subscript_handler';
+CREATE FUNCTION app.ut04_tr_to(internal) RETURNS app.pair IMMUTABLE LANGUAGE internal AS 'record_in';
+CREATE TRANSFORM FOR app.pair LANGUAGE plpgsql (FROM SQL WITH FUNCTION app.ut04_tr_from(internal), TO SQL WITH FUNCTION app.ut04_tr_to(internal));
+CREATE TRANSFORM FOR app.pair LANGUAGE sql (FROM SQL WITH FUNCTION app.ut04_tr_from(internal));
+COMMENT ON TRANSFORM FOR app.pair LANGUAGE plpgsql IS 'pair transform';
 INSERT INTO public.ut04_cfg_plain (k, v) VALUES ('a', 'one'), ('b', E'tab\there');
 CREATE TYPE app.ut04_base;
 CREATE FUNCTION app.ut04_in(cstring) RETURNS app.ut04_base LANGUAGE internal IMMUTABLE STRICT AS 'textin';
@@ -305,7 +310,7 @@ def test_fixture_holds_every_follow_up_kind(source):
     for marker in ('CREATE POLICY', 'CREATE EVENT TRIGGER', 'CREATE STATISTICS', 'ALTER DEFAULT PRIVILEGES', 'CREATE CAST', 'GRANT SELECT(id', 'CREATE COLLATION',
                    'FORCE ROW LEVEL', 'CREATE AGGREGATE', 'CREATE OPERATOR', 'CREATE CONVERSION', 'CREATE TEXT SEARCH PARSER', 'CREATE TEXT SEARCH TEMPLATE',
                    'CREATE TEXT SEARCH DICTIONARY', 'CREATE TEXT SEARCH CONFIGURATION', 'CREATE PUBLICATION', 'ADD TABLE ONLY', 'ADD TABLES IN SCHEMA',
-                   "CREATE FOREIGN DATA WRAPPER", "CREATE TABLE app.ut04_typed OF app.pair", "CREATE TABLE app.ut04_typed_plain OF app.pair", "GRANT ALL ON FUNCTION public.file_fdw_handler", "pg_buffercache TO ut04_role", "ON TYPE public.citext TO ut04_role WITH GRANT OPTION", "CREATE TYPE app.ut04_base (", "CREATE TYPE app.ut04_fix;", "COMMENT ON TYPE app.ut04_fix", "CREATE SERVER", "CREATE USER MAPPING", "CREATE FOREIGN TABLE", "COMMENT ON FOREIGN TABLE", "ON FOREIGN SERVER ut04_srv", "COMMENT ON AGGREGATE", "COMMENT ON OPERATOR", "COMMENT ON PUBLICATION", "ALTER AGGREGATE app.ut04_sum(integer) OWNER TO ut04_role", "CREATE EXTENSION IF NOT EXISTS ut04cfg"):
+                   "CREATE FOREIGN DATA WRAPPER", "CREATE TABLE app.ut04_typed OF app.pair", "CREATE TABLE app.ut04_typed_plain OF app.pair", "GRANT ALL ON FUNCTION public.file_fdw_handler", "pg_buffercache TO ut04_role", "ON TYPE public.citext TO ut04_role WITH GRANT OPTION", "CREATE TYPE app.ut04_base (", "CREATE TYPE app.ut04_fix;", "COMMENT ON TYPE app.ut04_fix", "CREATE SERVER", "CREATE USER MAPPING", "CREATE FOREIGN TABLE", "COMMENT ON FOREIGN TABLE", "ON FOREIGN SERVER ut04_srv", "COMMENT ON AGGREGATE", "COMMENT ON OPERATOR", "COMMENT ON PUBLICATION", "ALTER AGGREGATE app.ut04_sum(integer) OWNER TO ut04_role", "CREATE EXTENSION IF NOT EXISTS ut04cfg", "CREATE TRANSFORM FOR app.pair LANGUAGE plpgsql", "COMMENT ON TRANSFORM FOR app.pair"):
         assert marker in text, marker
 
 
@@ -438,9 +443,11 @@ def test_restore_options(source):
         assert c.execute("select relowner::regrole::text from pg_class where oid='app.child'::regclass").fetchone()[0] == 'postgres'
         nr.restore_archive(c, path, data_only=True)
         assert c.execute('select count(*) from app.parent').fetchone()[0] == 21
-        c.execute('DROP CAST (app.mood AS text)')       # a schema filter leaves database-wide casts and event triggers out, as pg_restore -n does
+        c.execute('DROP CAST (app.mood AS text)')       # a schema filter leaves database-wide casts, transforms and event triggers out, as pg_restore -n does
         c.execute('DROP EVENT TRIGGER ut04_evt')
         c.execute('DROP CAST (app.pair AS text)')
+        c.execute('DROP TRANSFORM FOR app.pair LANGUAGE plpgsql')
+        c.execute('DROP TRANSFORM FOR app.pair LANGUAGE sql')
         result = nr.restore_archive(c, path, clean=True, schemas=['app'])
         assert result['errors'] == []
         assert c.execute('select count(*) from app.parent').fetchone()[0] == 21

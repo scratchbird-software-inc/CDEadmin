@@ -38,7 +38,7 @@ DUMP_VERSION = 'cdeadmin-native 1'
 
 PRIORITY = {
     'ENCODING': 0, 'STDSTRINGS': 0, 'SEARCHPATH': 0,
-    'SCHEMA': 1, 'PROCEDURAL LANGUAGE': 2, 'COLLATION': 3, 'EXTENSION': 5, 'CAST': 7, 'AGGREGATE': 9, 'OPERATOR': 10, 'CONVERSION': 12,
+    'SCHEMA': 1, 'PROCEDURAL LANGUAGE': 2, 'COLLATION': 3, 'EXTENSION': 5, 'CAST': 7, 'TRANSFORM': 8, 'AGGREGATE': 9, 'OPERATOR': 10, 'CONVERSION': 12,
     'TEXT SEARCH PARSER': 13, 'TEXT SEARCH TEMPLATE': 14, 'TEXT SEARCH DICTIONARY': 15, 'TEXT SEARCH CONFIGURATION': 16,
     'FOREIGN DATA WRAPPER': 17, 'SERVER': 18, 'USER MAPPING': 19, 'FOREIGN TABLE': 20, 'SHELL TYPE': 6, 'TYPE': 6, 'DOMAIN': 6, 'FUNCTION': 8, 'PROCEDURE': 8,
     'TABLE': 20, 'VIEW': 20, 'MATERIALIZED VIEW': 20, 'SEQUENCE': 20, 'TABLE ATTACH': 21,
@@ -111,7 +111,6 @@ SYSTEM_SCHEMA = "n.nspname !~ '^pg_' AND n.nspname <> 'information_schema'"
 CENSUS = [
     ('ordered-set or hypothetical aggregate', "SELECT count(*) FROM pg_aggregate a JOIN pg_proc p ON p.oid=a.aggfnoid JOIN pg_namespace n ON n.oid=p.pronamespace WHERE a.aggkind <> 'n' AND " + SYSTEM_SCHEMA +
      " AND NOT EXISTS (SELECT 1 FROM pg_depend d WHERE d.classid='pg_proc'::regclass AND d.objid=p.oid AND d.deptype='e')"),
-    ('transform', "SELECT count(*) FROM pg_transform"),
     ('large object', "SELECT count(*) FROM pg_largeobject_metadata"),
     ('privileges changed on extension member columns', "SELECT count(*) FROM pg_attribute a JOIN pg_class c ON c.oid=a.attrelid JOIN pg_depend d ON d.classid='pg_class'::regclass AND d.objid=c.oid AND d.deptype='e' "
      "WHERE a.attnum > 0 AND COALESCE(a.attacl, '{}'::aclitem[]) IS DISTINCT FROM COALESCE((SELECT ip.initprivs FROM pg_init_privs ip WHERE ip.classoid='pg_class'::regclass AND ip.objoid=c.oid AND ip.objsubid=a.attnum), '{}'::aclitem[])"),
@@ -130,9 +129,9 @@ def census(connection):
 
 
 COMMENTED_CATALOGS = ('pg_collation', 'pg_operator', 'pg_conversion', 'pg_ts_parser', 'pg_ts_template', 'pg_ts_dict', 'pg_ts_config', 'pg_event_trigger',
-                      'pg_publication', 'pg_statistic_ext', 'pg_policy', 'pg_cast', 'pg_language', 'pg_foreign_data_wrapper', 'pg_foreign_server')
+                      'pg_publication', 'pg_statistic_ext', 'pg_policy', 'pg_cast', 'pg_transform', 'pg_language', 'pg_foreign_data_wrapper', 'pg_foreign_server')
 COMMENT_BY_NAME = ('FOREIGN TABLE', 'FOREIGN DATA WRAPPER', 'SERVER', 'AGGREGATE', 'OPERATOR', 'COLLATION', 'CONVERSION', 'STATISTICS', 'TEXT SEARCH PARSER', 'TEXT SEARCH TEMPLATE', 'TEXT SEARCH DICTIONARY',
-                   'TEXT SEARCH CONFIGURATION', 'EVENT TRIGGER', 'PUBLICATION', 'CAST', 'PROCEDURAL LANGUAGE')
+                   'TEXT SEARCH CONFIGURATION', 'EVENT TRIGGER', 'PUBLICATION', 'CAST', 'TRANSFORM', 'PROCEDURAL LANGUAGE')
 
 
 class Dumper:
@@ -207,6 +206,7 @@ class Dumper:
             more.text_search(self)
             more.foreign_servers(self)
             more.casts(self)
+            more.transforms(self)
             more.row_security(self)
             more.extended_statistics(self)
             more.event_triggers(self)
@@ -1095,10 +1095,10 @@ def write_plain(path, entries, data_for, *, dbname, remote_version, clean=False)
                     out.write(piece)
 
 
-CLEAN_DESCS = ('FK CONSTRAINT', 'SCHEMA', 'EXTENSION', 'TYPE', 'DOMAIN', 'FUNCTION', 'PROCEDURE', 'SEQUENCE', 'TABLE', 'VIEW', 'MATERIALIZED VIEW', 'CAST', 'COLLATION', 'EVENT TRIGGER',
+CLEAN_DESCS = ('FK CONSTRAINT', 'SCHEMA', 'EXTENSION', 'TYPE', 'DOMAIN', 'FUNCTION', 'PROCEDURE', 'SEQUENCE', 'TABLE', 'VIEW', 'MATERIALIZED VIEW', 'CAST', 'TRANSFORM', 'COLLATION', 'EVENT TRIGGER',
                'AGGREGATE', 'OPERATOR', 'CONVERSION', 'TEXT SEARCH PARSER', 'TEXT SEARCH TEMPLATE', 'TEXT SEARCH DICTIONARY', 'TEXT SEARCH CONFIGURATION',
                'PUBLICATION', 'PROCEDURAL LANGUAGE', 'FOREIGN TABLE', 'SERVER', 'FOREIGN DATA WRAPPER', 'USER MAPPING')
-_DROP_KINDS = ('FOREIGN TABLE', 'SERVER', 'FOREIGN DATA WRAPPER', 'USER MAPPING', 'CAST', 'COLLATION', 'EVENT TRIGGER', 'AGGREGATE', 'OPERATOR', 'CONVERSION', 'TEXT SEARCH PARSER', 'TEXT SEARCH TEMPLATE',
+_DROP_KINDS = ('FOREIGN TABLE', 'SERVER', 'FOREIGN DATA WRAPPER', 'USER MAPPING', 'CAST', 'TRANSFORM', 'COLLATION', 'EVENT TRIGGER', 'AGGREGATE', 'OPERATOR', 'CONVERSION', 'TEXT SEARCH PARSER', 'TEXT SEARCH TEMPLATE',
                'TEXT SEARCH DICTIONARY', 'TEXT SEARCH CONFIGURATION', 'PUBLICATION', 'PROCEDURAL LANGUAGE', 'TABLE', 'VIEW', 'MATERIALIZED VIEW', 'SEQUENCE', 'TYPE', 'DOMAIN', 'FUNCTION', 'PROCEDURE', 'SCHEMA', 'EXTENSION')
 
 
