@@ -23,6 +23,7 @@ connections that import the exported snapshot.
 """
 from dataclasses import dataclass, field
 import heapq
+import re
 import os
 import tempfile
 import threading
@@ -31,21 +32,24 @@ import zlib
 from psycopg import sql as psycopg_sql
 
 from . import pg_archive as pa
+from . import pg_native_dump_more as more
 
 DUMP_VERSION = 'cdeadmin-native 1'
 
 PRIORITY = {
     'ENCODING': 0, 'STDSTRINGS': 0, 'SEARCHPATH': 0,
-    'SCHEMA': 1, 'EXTENSION': 5, 'TYPE': 6, 'DOMAIN': 6, 'FUNCTION': 8, 'PROCEDURE': 8,
+    'SCHEMA': 1, 'PROCEDURAL LANGUAGE': 2, 'COLLATION': 3, 'EXTENSION': 5, 'CAST': 7, 'AGGREGATE': 9, 'OPERATOR': 10, 'CONVERSION': 12,
+    'TEXT SEARCH PARSER': 13, 'TEXT SEARCH TEMPLATE': 14, 'TEXT SEARCH DICTIONARY': 15, 'TEXT SEARCH CONFIGURATION': 16, 'TYPE': 6, 'DOMAIN': 6, 'FUNCTION': 8, 'PROCEDURE': 8,
     'TABLE': 20, 'VIEW': 20, 'MATERIALIZED VIEW': 20, 'SEQUENCE': 20, 'TABLE ATTACH': 21,
     'DEFAULT': 23, 'SEQUENCE OWNED BY': 23,
     'TABLE DATA': 25, 'SEQUENCE SET': 26,
-    'CONSTRAINT': 30, 'INDEX': 31, 'INDEX ATTACH': 32, 'RULE': 34, 'TRIGGER': 35, 'FK CONSTRAINT': 36,
+    'CONSTRAINT': 30, 'INDEX': 31, 'INDEX ATTACH': 32, 'RULE': 34, 'TRIGGER': 35, 'FK CONSTRAINT': 36, 'STATISTICS': 33, 'POLICY': 37, 'ROW SECURITY': 37, 'PUBLICATION': 38, 'PUBLICATION TABLE': 38, 'PUBLICATION TABLES IN SCHEMA': 38, 'DEFAULT ACL': 40, 'EVENT TRIGGER': 41,
     'COMMENT': 90, 'ACL': 91, 'MATERIALIZED VIEW DATA': 99,
 }
 SECTION = {
     'TABLE DATA': pa.SECTION_DATA, 'SEQUENCE SET': pa.SECTION_DATA, 'MATERIALIZED VIEW DATA': pa.SECTION_POST_DATA,
     'CONSTRAINT': pa.SECTION_POST_DATA, 'INDEX': pa.SECTION_POST_DATA, 'INDEX ATTACH': pa.SECTION_POST_DATA,
+    'STATISTICS': pa.SECTION_POST_DATA, 'POLICY': pa.SECTION_POST_DATA, 'ROW SECURITY': pa.SECTION_POST_DATA, 'DEFAULT ACL': pa.SECTION_POST_DATA, 'EVENT TRIGGER': pa.SECTION_POST_DATA,
     'RULE': pa.SECTION_POST_DATA, 'TRIGGER': pa.SECTION_POST_DATA, 'FK CONSTRAINT': pa.SECTION_POST_DATA,
     'COMMENT': pa.SECTION_NONE, 'ACL': pa.SECTION_NONE,
 }
@@ -104,32 +108,14 @@ SYSTEM_SCHEMA = "n.nspname !~ '^pg_' AND n.nspname <> 'information_schema'"
 # Objects the dumper does not cover, as (label, SQL returning a count).  Only objects outside
 # extensions and system schemas count.
 CENSUS = [
-    ('aggregate', "SELECT count(*) FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace WHERE p.prokind='a' AND " + SYSTEM_SCHEMA +
+    ('ordered-set or hypothetical aggregate', "SELECT count(*) FROM pg_aggregate a JOIN pg_proc p ON p.oid=a.aggfnoid JOIN pg_namespace n ON n.oid=p.pronamespace WHERE a.aggkind <> 'n' AND " + SYSTEM_SCHEMA +
      " AND NOT EXISTS (SELECT 1 FROM pg_depend d WHERE d.classid='pg_proc'::regclass AND d.objid=p.oid AND d.deptype='e')"),
-    ('operator', "SELECT count(*) FROM pg_operator o JOIN pg_namespace n ON n.oid=o.oprnamespace WHERE " + SYSTEM_SCHEMA +
-     " AND NOT EXISTS (SELECT 1 FROM pg_depend d WHERE d.classid='pg_operator'::regclass AND d.objid=o.oid AND d.deptype='e')"),
-    ('cast', "SELECT count(*) FROM pg_cast c WHERE c.oid >= 16384 AND NOT EXISTS (SELECT 1 FROM pg_depend d WHERE d.classid='pg_cast'::regclass AND d.objid=c.oid AND d.deptype IN ('e','i'))"),
-    ('collation', "SELECT count(*) FROM pg_collation c JOIN pg_namespace n ON n.oid=c.collnamespace WHERE " + SYSTEM_SCHEMA +
-     " AND NOT EXISTS (SELECT 1 FROM pg_depend d WHERE d.classid='pg_collation'::regclass AND d.objid=c.oid AND d.deptype='e')"),
-    ('conversion', "SELECT count(*) FROM pg_conversion c JOIN pg_namespace n ON n.oid=c.connamespace WHERE " + SYSTEM_SCHEMA),
-    ('text search object', "SELECT (SELECT count(*) FROM pg_ts_config c JOIN pg_namespace n ON n.oid=c.cfgnamespace WHERE " + SYSTEM_SCHEMA +
-     ")+(SELECT count(*) FROM pg_ts_dict c JOIN pg_namespace n ON n.oid=c.dictnamespace WHERE " + SYSTEM_SCHEMA +
-     ")+(SELECT count(*) FROM pg_ts_template c JOIN pg_namespace n ON n.oid=c.tmplnamespace WHERE " + SYSTEM_SCHEMA +
-     ")+(SELECT count(*) FROM pg_ts_parser c JOIN pg_namespace n ON n.oid=c.prsnamespace WHERE " + SYSTEM_SCHEMA + ')'),
     ('foreign data wrapper or server', "SELECT (SELECT count(*) FROM pg_foreign_data_wrapper WHERE oid>=16384)+(SELECT count(*) FROM pg_foreign_server WHERE oid>=16384)"),
     ('foreign table', "SELECT count(*) FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace WHERE c.relkind='f' AND " + SYSTEM_SCHEMA),
-    ('publication', "SELECT count(*) FROM pg_publication"),
-    ('event trigger', "SELECT count(*) FROM pg_event_trigger"),
-    ('row-level security policy', "SELECT count(*) FROM pg_policy"),
-    ('table with row security enabled', "SELECT count(*) FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace WHERE (c.relrowsecurity OR c.relforcerowsecurity) AND " + SYSTEM_SCHEMA),
-    ('extended statistics', "SELECT count(*) FROM pg_statistic_ext"),
     ('transform', "SELECT count(*) FROM pg_transform"),
     ('large object', "SELECT count(*) FROM pg_largeobject_metadata"),
-    ('procedural language', "SELECT count(*) FROM pg_language WHERE oid>=16384"),
     ('base type', "SELECT count(*) FROM pg_type t JOIN pg_namespace n ON n.oid=t.typnamespace WHERE t.typtype='b' AND t.typelem=0 AND t.typrelid=0 AND " + SYSTEM_SCHEMA +
      " AND NOT EXISTS (SELECT 1 FROM pg_depend d WHERE d.classid='pg_type'::regclass AND d.objid=t.oid AND d.deptype='e')"),
-    ('default privileges', "SELECT count(*) FROM pg_default_acl"),
-    ('column privileges', "SELECT count(*) FROM pg_attribute a JOIN pg_class c ON c.oid=a.attrelid JOIN pg_namespace n ON n.oid=c.relnamespace WHERE a.attacl IS NOT NULL AND " + SYSTEM_SCHEMA),
     ('security label', "SELECT count(*) FROM pg_seclabel"),
     ('extension configuration table', "SELECT count(*) FROM pg_extension WHERE extconfig IS NOT NULL"),
 ]
@@ -143,6 +129,12 @@ def census(connection):
         if value:
             found[label] = value
     return found
+
+
+COMMENTED_CATALOGS = ('pg_collation', 'pg_operator', 'pg_conversion', 'pg_ts_parser', 'pg_ts_template', 'pg_ts_dict', 'pg_ts_config', 'pg_event_trigger',
+                      'pg_publication', 'pg_statistic_ext', 'pg_policy', 'pg_cast', 'pg_language')
+COMMENT_BY_NAME = ('AGGREGATE', 'OPERATOR', 'COLLATION', 'CONVERSION', 'STATISTICS', 'TEXT SEARCH PARSER', 'TEXT SEARCH TEMPLATE', 'TEXT SEARCH DICTIONARY',
+                   'TEXT SEARCH CONFIGURATION', 'EVENT TRIGGER', 'PUBLICATION', 'CAST', 'PROCEDURAL LANGUAGE')
 
 
 class Dumper:
@@ -206,10 +198,24 @@ class Dumper:
         self.constraints()
         self.indexes()
         self.rules_triggers()
+        if self.include_schema:
+            more.languages(self)
+            more.collations(self)
+            more.aggregates(self)
+            more.operators(self)
+            more.conversions(self)
+            more.text_search(self)
+            more.casts(self)
+            more.row_security(self)
+            more.extended_statistics(self)
+            more.event_triggers(self)
+            more.publications(self)
+            more.default_privileges(self)
         if self.include_comments:
             self.comments()
         if self.include_acl:
             self.acls()
+            more.column_privileges(self)
         self.dependencies()
         self.order_data_by_foreign_keys()
 
@@ -636,6 +642,7 @@ class Dumper:
         objects = []
         for item in list(self.items.values()):
             if item.key[0] in ('pg_namespace', 'pg_extension', 'pg_type', 'pg_proc', 'pg_constraint', 'pg_trigger', 'pg_rewrite', 'index') or \
+                    item.key[0] in COMMENTED_CATALOGS or \
                     (item.key[0] == 'pg_class' and item.desc in ('TABLE', 'VIEW', 'MATERIALIZED VIEW', 'SEQUENCE')):
                 objects.append(item)
         for item in objects:
@@ -678,13 +685,15 @@ class Dumper:
         if item.desc in ('CONSTRAINT', 'FK CONSTRAINT'):
             table, constraint = name.split(' ', 1)[1].rsplit('.', 1)
             return 'CONSTRAINT %s ON %s' % (constraint, table)
-        if item.desc in ('TRIGGER', 'RULE'):
+        if item.desc in COMMENT_BY_NAME:
+            return name
+        if item.desc in ('TRIGGER', 'RULE', 'POLICY'):
             table, trig = name.split(' ', 1)[1].rsplit('.', 1)
             return '%s %s ON %s' % (item.desc, ident_static(trig), table)
         return None
 
     def acls(self):
-        letters = {'TABLE': 'r', 'VIEW': 'r', 'MATERIALIZED VIEW': 'r', 'SEQUENCE': 's', 'SCHEMA': 'n', 'FUNCTION': 'f', 'PROCEDURE': 'f', 'TYPE': 'T', 'DOMAIN': 'T'}
+        letters = {'TABLE': 'r', 'VIEW': 'r', 'MATERIALIZED VIEW': 'r', 'SEQUENCE': 's', 'SCHEMA': 'n', 'FUNCTION': 'f', 'PROCEDURE': 'f', 'AGGREGATE': 'f', 'TYPE': 'T', 'DOMAIN': 'T'}
         for item in list(self.items.values()):
             if item.desc not in letters or item.key[0] not in ('pg_class', 'pg_namespace', 'pg_proc', 'pg_type'):
                 continue
@@ -701,9 +710,11 @@ class Dumper:
             owner = item.owner
             if any(g['grantor_name'] != owner for g in grants):
                 raise DumpUnsupported({'privilege granted by a role other than the owner': 1})
-            object_kind = {'TABLE': 'TABLE', 'VIEW': 'TABLE', 'MATERIALIZED VIEW': 'TABLE', 'SEQUENCE': 'SEQUENCE', 'SCHEMA': 'SCHEMA', 'FUNCTION': 'FUNCTION',
+            object_kind = {'TABLE': 'TABLE', 'VIEW': 'TABLE', 'MATERIALIZED VIEW': 'TABLE', 'SEQUENCE': 'SEQUENCE', 'SCHEMA': 'SCHEMA', 'FUNCTION': 'FUNCTION', 'AGGREGATE': 'FUNCTION',
                            'PROCEDURE': 'PROCEDURE', 'TYPE': 'TYPE', 'DOMAIN': 'DOMAIN'}[item.desc]
             target = '%s %s' % (object_kind, item.name_key.split(' ', 1)[1] if item.desc != 'MATERIALIZED VIEW' else item.name_key.split(' ', 2)[2])
+            if item.desc == 'AGGREGATE':
+                target = target.replace('(*)', '()')       # privileges name an aggregate as a function
             statements = ['REVOKE ALL ON %s FROM PUBLIC;' % target, 'REVOKE ALL ON %s FROM %s;' % (target, ident_static(owner))]
             by_grantee = {}
             for g in grants:
@@ -728,6 +739,15 @@ class Dumper:
                 type_to_item[row['oid']] = ('pg_type', row['typelem'])
             elif row['typelem'] and row['typelem'] in type_to_item:
                 type_to_item[row['oid']] = type_to_item[row['typelem']]
+        for key, source_type, target_type in getattr(self, 'cast_types', []):
+            for type_oid in (source_type, target_type):
+                target = type_to_item.get(type_oid)
+                if target in known:
+                    self.items[key].deps.add(target)
+        for key, type_oid in getattr(self, 'operator_types', []):
+            target = type_to_item.get(type_oid)
+            if target in known:
+                self.items[key].deps.add(target)
         attrdefs = {row['oid']: row['adrelid'] for row in q(self.c, 'SELECT oid, adrelid FROM pg_attrdef')}
         for row in q(self.c, """SELECT classid::regclass::text AS classid, objid, refclassid::regclass::text AS refclassid, refobjid
                                 FROM pg_depend WHERE deptype='n' AND refclassid IN ('pg_class'::regclass,'pg_type'::regclass,'pg_proc'::regclass,'pg_namespace'::regclass)"""):
@@ -1041,8 +1061,11 @@ def write_plain(path, entries, data_for, *, dbname, remote_version, clean=False)
                     out.write(piece)
 
 
-CLEAN_DESCS = ('FK CONSTRAINT', 'SCHEMA', 'EXTENSION', 'TYPE', 'DOMAIN', 'FUNCTION', 'PROCEDURE', 'SEQUENCE', 'TABLE', 'VIEW', 'MATERIALIZED VIEW')
-_DROP_KINDS = ('TABLE', 'VIEW', 'MATERIALIZED VIEW', 'SEQUENCE', 'TYPE', 'DOMAIN', 'FUNCTION', 'PROCEDURE', 'SCHEMA', 'EXTENSION')
+CLEAN_DESCS = ('FK CONSTRAINT', 'SCHEMA', 'EXTENSION', 'TYPE', 'DOMAIN', 'FUNCTION', 'PROCEDURE', 'SEQUENCE', 'TABLE', 'VIEW', 'MATERIALIZED VIEW', 'CAST', 'COLLATION', 'EVENT TRIGGER',
+               'AGGREGATE', 'OPERATOR', 'CONVERSION', 'TEXT SEARCH PARSER', 'TEXT SEARCH TEMPLATE', 'TEXT SEARCH DICTIONARY', 'TEXT SEARCH CONFIGURATION',
+               'PUBLICATION', 'PROCEDURAL LANGUAGE')
+_DROP_KINDS = ('CAST', 'COLLATION', 'EVENT TRIGGER', 'AGGREGATE', 'OPERATOR', 'CONVERSION', 'TEXT SEARCH PARSER', 'TEXT SEARCH TEMPLATE',
+               'TEXT SEARCH DICTIONARY', 'TEXT SEARCH CONFIGURATION', 'PUBLICATION', 'PROCEDURAL LANGUAGE', 'TABLE', 'VIEW', 'MATERIALIZED VIEW', 'SEQUENCE', 'TYPE', 'DOMAIN', 'FUNCTION', 'PROCEDURE', 'SCHEMA', 'EXTENSION')
 
 
 def tolerant_drop(entry):
@@ -1083,16 +1106,22 @@ def statement_text(entry):
 
 
 OWNED = {'TABLE': 'TABLE', 'VIEW': 'VIEW', 'MATERIALIZED VIEW': 'MATERIALIZED VIEW', 'SEQUENCE': 'SEQUENCE', 'TYPE': 'TYPE',
-         'DOMAIN': 'DOMAIN', 'FUNCTION': 'FUNCTION', 'PROCEDURE': 'PROCEDURE', 'SCHEMA': 'SCHEMA'}
+         'DOMAIN': 'DOMAIN', 'FUNCTION': 'FUNCTION', 'PROCEDURE': 'PROCEDURE', 'SCHEMA': 'SCHEMA', 'COLLATION': 'COLLATION', 'STATISTICS': 'STATISTICS',
+         'AGGREGATE': 'AGGREGATE', 'OPERATOR': 'OPERATOR', 'CONVERSION': 'CONVERSION', 'TEXT SEARCH DICTIONARY': 'TEXT SEARCH DICTIONARY',
+         'TEXT SEARCH CONFIGURATION': 'TEXT SEARCH CONFIGURATION', 'PUBLICATION': 'PUBLICATION', 'EVENT TRIGGER': 'EVENT TRIGGER',
+         'PROCEDURAL LANGUAGE': 'PROCEDURAL LANGUAGE'}
 
 
 def owner_statement(entry):
     kind = OWNED.get(entry.desc)
     if not kind or not entry.owner:
         return ''
-    if entry.desc == 'SCHEMA':
+    if entry.desc in ('SCHEMA', 'PUBLICATION', 'EVENT TRIGGER', 'PROCEDURAL LANGUAGE'):
         target = ident_static(entry.tag)
-    elif entry.desc in ('FUNCTION', 'PROCEDURE'):
+    elif entry.desc == 'OPERATOR':
+        sides = [re.search(r'^\s+%s = (.+?),?$' % word, entry.defn, re.M) for word in ('LEFTARG', 'RIGHTARG')]
+        target = '%s.%s (%s, %s)' % (ident_static(entry.namespace), entry.tag, *(m.group(1) if m else 'NONE' for m in sides))
+    elif entry.desc in ('FUNCTION', 'PROCEDURE', 'AGGREGATE'):
         name, _, args = entry.tag.partition('(')
         target = '%s.%s(%s' % (ident_static(entry.namespace), ident_static(name), args)
     else:

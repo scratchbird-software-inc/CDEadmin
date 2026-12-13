@@ -79,6 +79,53 @@ ALTER TABLE app.child OWNER TO ut04_role;
 GRANT SELECT ON app.parent TO ut04_role;
 GRANT USAGE ON SCHEMA app TO ut04_role;
 GRANT SELECT, UPDATE ON SEQUENCE app.free_seq TO PUBLIC;
+CREATE COLLATION app.ut04_coll (provider = icu, locale = 'und-u-ks-level2', deterministic = false);
+CREATE COLLATION app.ut04_libc (provider = libc, locale = 'C');
+CREATE FUNCTION app.mood_text(app.mood) RETURNS text LANGUAGE sql IMMUTABLE AS 'SELECT $1::text';
+CREATE CAST (app.mood AS text) WITH FUNCTION app.mood_text(app.mood) AS ASSIGNMENT;
+CREATE CAST (app.pair AS text) WITH INOUT AS IMPLICIT;
+ALTER TABLE app.parent ENABLE ROW LEVEL SECURITY;
+ALTER TABLE app.child ENABLE ROW LEVEL SECURITY;
+ALTER TABLE app.child FORCE ROW LEVEL SECURITY;
+CREATE POLICY p_all ON app.parent USING (amount IS NULL OR amount >= 0);
+CREATE POLICY p_role ON app.parent AS RESTRICTIVE FOR UPDATE TO ut04_role USING (id > 0) WITH CHECK (id > 0);
+CREATE POLICY p_ins ON app.child FOR INSERT WITH CHECK (parent_id > 0);
+CREATE STATISTICS app.parent_stats (dependencies, ndistinct) ON mood, amount FROM app.parent;
+CREATE STATISTICS app.parent_expr ON (lower(name)), amount FROM app.parent;
+CREATE FUNCTION app.evt() RETURNS event_trigger LANGUAGE plpgsql AS 'BEGIN NULL; END';
+CREATE EVENT TRIGGER ut04_evt ON ddl_command_end WHEN TAG IN ('CREATE TABLE', 'DROP TABLE') EXECUTE FUNCTION app.evt();
+ALTER EVENT TRIGGER ut04_evt DISABLE;
+ALTER DEFAULT PRIVILEGES IN SCHEMA app GRANT SELECT ON TABLES TO ut04_role;
+ALTER DEFAULT PRIVILEGES GRANT EXECUTE ON FUNCTIONS TO ut04_role;
+GRANT SELECT (id, name), UPDATE (name) ON app.parent TO ut04_role;
+CREATE AGGREGATE app.ut04_sum(integer) (SFUNC = int4pl, STYPE = integer, INITCOND = '0', COMBINEFUNC = int4pl, PARALLEL = safe);
+CREATE AGGREGATE app.ut04_moving(integer) (SFUNC = int4pl, STYPE = integer, MSFUNC = int4pl, MINVFUNC = int4mi, MSTYPE = integer, MINITCOND = '0', FINALFUNC = int4abs, FINALFUNC_MODIFY = SHAREABLE);
+CREATE AGGREGATE app.ut04_star(*) (SFUNC = int8inc, STYPE = bigint, INITCOND = '0');
+ALTER AGGREGATE app.ut04_sum(integer) OWNER TO ut04_role;
+COMMENT ON AGGREGATE app.ut04_sum(integer) IS 'sums';
+GRANT EXECUTE ON FUNCTION app.ut04_sum(integer) TO ut04_role;
+CREATE FUNCTION app.eqx(integer, integer) RETURNS boolean LANGUAGE sql IMMUTABLE AS 'SELECT $1 = $2';
+CREATE FUNCTION app.negx(integer) RETURNS integer LANGUAGE sql IMMUTABLE AS 'SELECT -$1';
+CREATE OPERATOR app.=== (FUNCTION = app.eqx, LEFTARG = integer, RIGHTARG = integer, COMMUTATOR = OPERATOR(app.===), RESTRICT = eqsel, JOIN = eqjoinsel, HASHES);
+CREATE OPERATOR app.!!! (FUNCTION = app.negx, RIGHTARG = integer);
+COMMENT ON OPERATOR app.===(integer, integer) IS 'same';
+ALTER OPERATOR app.!!!(NONE, integer) OWNER TO ut04_role;
+CREATE CONVERSION app.ut04_conv FOR 'UTF8' TO 'LATIN1' FROM utf8_to_iso8859_1;
+COMMENT ON CONVERSION app.ut04_conv IS 'conv';
+CREATE TEXT SEARCH PARSER app.ut04_parser (START = prsd_start, GETTOKEN = prsd_nexttoken, END = prsd_end, LEXTYPES = prsd_lextype, HEADLINE = prsd_headline);
+CREATE TEXT SEARCH TEMPLATE app.ut04_tmpl (INIT = dsimple_init, LEXIZE = dsimple_lexize);
+CREATE TEXT SEARCH DICTIONARY app.ut04_dict (TEMPLATE = pg_catalog.simple, stopwords = 'english');
+CREATE TEXT SEARCH DICTIONARY app.ut04_dict2 (TEMPLATE = app.ut04_tmpl);
+CREATE TEXT SEARCH CONFIGURATION app.ut04_cfg (PARSER = pg_catalog."default");
+ALTER TEXT SEARCH CONFIGURATION app.ut04_cfg ADD MAPPING FOR asciiword, word WITH app.ut04_dict, english_stem;
+ALTER TEXT SEARCH CONFIGURATION app.ut04_cfg ADD MAPPING FOR int WITH app.ut04_dict2;
+ALTER TEXT SEARCH CONFIGURATION app.ut04_cfg OWNER TO ut04_role;
+COMMENT ON TEXT SEARCH CONFIGURATION app.ut04_cfg IS 'cfg';
+CREATE PUBLICATION ut04_pub1 FOR TABLE app.parent (id, name) WHERE (id > 0), app.child WITH (publish = 'insert, update', publish_via_partition_root = true);
+CREATE PUBLICATION ut04_pub2 FOR TABLES IN SCHEMA "Odd Schema";
+CREATE PUBLICATION ut04_pub3 FOR ALL TABLES WITH (publish = 'insert');
+COMMENT ON PUBLICATION ut04_pub2 IS 'odd';
+ALTER PUBLICATION ut04_pub3 OWNER TO ut04_role;
 COMMENT ON FUNCTION app.add(integer, integer) IS 'adds';
 COMMENT ON INDEX app.child_parent_idx IS 'partial';
 INSERT INTO app.parent (name, mood, amount, tags, blobby, p, n) SELECT 'p' || g, 'happy', g * 3.5, ARRAY['a','b' || g], decode('00ff' || lpad(to_hex(g),2,'0'),'hex'), ROW(g,'x')::app.pair, g FROM generate_series(1,20) g;
@@ -164,7 +211,7 @@ def source(tmp_path_factory):
     vendor('psql', '-U', 'postgres', '-h', '127.0.0.1', '-d', 'ut04src', '-q', '-v', 'ON_ERROR_STOP=1', stdin=SCHEMA)
     yield {'schema': schema_text('ut04src'), 'digest': digest('ut04src'), 'dir': tmp_path_factory.mktemp('ut04')}
     with connect('postgres') as c:
-        for db in ('ut04src', 'ut04_a', 'ut04_b', 'ut04_c', 'ut04_d', 'ut04_e', 'ut04_f'):
+        for db in ('ut04src', 'ut04_g', 'ut04_h', 'ut04_a', 'ut04_b', 'ut04_c', 'ut04_d', 'ut04_e', 'ut04_f'):
             c.execute('DROP DATABASE IF EXISTS %s WITH (FORCE)' % db)
         c.execute('DROP ROLE IF EXISTS ut04_role')
 
@@ -182,6 +229,15 @@ def native_dump(source, name='native.dump', **options):
     with connect('ut04src') as c:
         report = nd.dump_database(c, path, **options)
     return path, report
+
+
+def test_fixture_holds_every_follow_up_kind(source):
+    text = '\n'.join(source['schema'])
+    for marker in ('CREATE POLICY', 'CREATE EVENT TRIGGER', 'CREATE STATISTICS', 'ALTER DEFAULT PRIVILEGES', 'CREATE CAST', 'GRANT SELECT(id', 'CREATE COLLATION',
+                   'FORCE ROW LEVEL', 'CREATE AGGREGATE', 'CREATE OPERATOR', 'CREATE CONVERSION', 'CREATE TEXT SEARCH PARSER', 'CREATE TEXT SEARCH TEMPLATE',
+                   'CREATE TEXT SEARCH DICTIONARY', 'CREATE TEXT SEARCH CONFIGURATION', 'CREATE PUBLICATION', 'ADD TABLE ONLY', 'ADD TABLES IN SCHEMA',
+                   "COMMENT ON AGGREGATE", "COMMENT ON OPERATOR", "COMMENT ON PUBLICATION", "ALTER AGGREGATE app.ut04_sum(integer) OWNER TO ut04_role"):
+        assert marker in text, marker
 
 
 def test_native_dump_restored_by_native_restore(source):
@@ -313,6 +369,9 @@ def test_restore_options(source):
         assert c.execute("select relowner::regrole::text from pg_class where oid='app.child'::regclass").fetchone()[0] == 'postgres'
         nr.restore_archive(c, path, data_only=True)
         assert c.execute('select count(*) from app.parent').fetchone()[0] == 21
+        c.execute('DROP CAST (app.mood AS text)')       # a schema filter leaves database-wide casts and event triggers out, as pg_restore -n does
+        c.execute('DROP EVENT TRIGGER ut04_evt')
+        c.execute('DROP CAST (app.pair AS text)')
         result = nr.restore_archive(c, path, clean=True, schemas=['app'])
         assert result['errors'] == []
         assert c.execute('select count(*) from app.parent').fetchone()[0] == 21
@@ -326,20 +385,39 @@ def test_restore_options(source):
 
 def test_unsupported_objects_are_refused_by_name_not_dropped(source):
     with connect('ut04src') as c:
-        c.execute('CREATE COLLATION app.ut04_c (provider = icu, locale = \'und\')')
-        c.execute('CREATE AGGREGATE app.ut04_agg(int) (sfunc = int4pl, stype = int)')
+        c.execute('CREATE FOREIGN DATA WRAPPER ut04_fdw')
+        c.execute('CREATE AGGREGATE app.ut04_ord(float8 ORDER BY float8) (sfunc = ordered_set_transition, stype = internal, finalfunc = percentile_disc_final, finalfunc_extra)')
     try:
         with connect('ut04src') as c, pytest.raises(nd.DumpUnsupported) as info:
             nd.dump_database(c, str(source['dir'] / 'refused.dump'))
-        assert 'aggregate' in info.value.found and 'collation' in info.value.found
+        assert 'ordered-set or hypothetical aggregate' in info.value.found and 'foreign data wrapper or server' in info.value.found
         assert not os.path.exists(str(source['dir'] / 'refused.dump'))
         with connect('ut04src') as c:
             report = nd.dump_database(c, str(source['dir'] / 'allowed.dump'), allow_unsupported=True)
-        assert report['unsupported'].get('aggregate') == 1
+        assert report['unsupported'].get('ordered-set or hypothetical aggregate') == 1
     finally:
         with connect('ut04src') as c:
-            c.execute('DROP AGGREGATE app.ut04_agg(int)')
-            c.execute('DROP COLLATION app.ut04_c')
+            c.execute('DROP AGGREGATE app.ut04_ord(float8 ORDER BY float8)')
+            c.execute('DROP FOREIGN DATA WRAPPER ut04_fdw')
+
+
+def test_procedural_language_with_system_handlers_round_trips(source):
+    # The vendor dumper writes such a language without its handlers, which no vendor restore can replay;
+    # the native dump names the handlers, so its own restore recreates the language exactly.
+    fresh('ut04_g')
+    fresh('ut04_h')
+    with connect('ut04_g') as c:
+        c.execute('CREATE LANGUAGE ut04_lang HANDLER plpgsql_call_handler INLINE plpgsql_inline_handler VALIDATOR plpgsql_validator')
+        c.execute("COMMENT ON LANGUAGE ut04_lang IS 'custom'")
+        path = str(source['dir'] / 'lang.dump')
+        if os.path.exists(path):
+            os.remove(path)
+        assert nd.dump_database(c, path)['unsupported'] == {}
+    with connect('ut04_h') as c:
+        assert nr.restore_archive(c, path)['errors'] == []
+    assert schema_text('ut04_g') == schema_text('ut04_h')
+    with connect('ut04_h') as c:
+        assert c.execute("select lanpltrusted, lanplcallfoid::regproc::text from pg_language where lanname='ut04_lang'").fetchone() == (False, 'plpgsql_call_handler')
 
 
 def test_no_vendor_process_is_started(source, monkeypatch):

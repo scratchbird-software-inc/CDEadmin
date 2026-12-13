@@ -1,0 +1,487 @@
+"""Further object kinds for the native PostgreSQL dumper (UT-04 follow-up 1).
+
+Collations, casts, row-level security, extended statistics, event triggers,
+default privileges and column privileges.  Each function adds ``Item`` entries
+to the dumper; the dumper's census no longer refuses these kinds.
+"""
+from . import pg_archive as pa
+
+
+def _q(dumper, sql, args=None):
+    from .pg_native_dump import q
+    return q(dumper.c, sql, args)
+
+
+def _literal(dumper, text):
+    return _q(dumper, 'SELECT quote_literal(%s) AS l', (text,))[0]['l']
+
+
+def _item(dumper, *args, **kwargs):
+    from .pg_native_dump import Item
+    return dumper.add(Item(*args, **kwargs))
+
+
+def _ext(dumper, catalog, oid):
+    return (catalog, oid) in dumper.extension_objects
+
+
+def collations(dumper):
+    from .pg_native_dump import SYSTEM_SCHEMA
+    version = int(_q(dumper, 'SHOW server_version_num')[0]['server_version_num'])
+    locale_column = 'c.colllocale' if version >= 170000 else 'c.colliculocale'
+    rows = _q(dumper, """SELECT c.oid, c.collname, c.collprovider, c.collisdeterministic, c.collcollate, c.collctype, %s AS locale,
+                                %s AS rules, n.nspname, quote_ident(n.nspname) AS nsq, quote_ident(c.collname) AS q,
+                                pg_get_userbyid(c.collowner) AS owner
+                         FROM pg_collation c JOIN pg_namespace n ON n.oid=c.collnamespace WHERE %s""" % (
+        locale_column, 'c.collicurules' if version >= 160000 else 'NULL', SYSTEM_SCHEMA))
+    for row in rows:
+        if not dumper.selected_schema(row['nspname']) or _ext(dumper, 'pg_collation', row['oid']):
+            continue
+        provider = {'i': 'icu', 'c': 'libc', 'b': 'builtin'}[row['collprovider']]
+        parts = ['provider = ' + provider]
+        if not row['collisdeterministic']:
+            parts.append('deterministic = false')
+        if row['collprovider'] == 'c':
+            if row['collcollate'] == row['collctype']:
+                parts.append('locale = ' + _literal(dumper, row['collcollate']))
+            else:
+                parts.append('lc_collate = ' + _literal(dumper, row['collcollate']))
+                parts.append('lc_ctype = ' + _literal(dumper, row['collctype']))
+        else:
+            parts.append('locale = ' + _literal(dumper, row['locale']))
+        if row['rules']:
+            parts.append('rules = ' + _literal(dumper, row['rules']))
+        name = '%s.%s' % (row['nsq'], row['q'])
+        item = _item(dumper, ('pg_collation', row['oid']), 'COLLATION', row['collname'], namespace=row['nspname'], owner=row['owner'],
+                     defn='CREATE COLLATION %s (%s);\n' % (name, ', '.join(parts)), drop_stmt='DROP COLLATION %s;\n' % name,
+                     name_key='COLLATION ' + name)
+        item.deps.add(('pg_namespace', _namespace_oid(dumper, row['nspname'])))
+
+
+def _namespace_oid(dumper, name):
+    return _q(dumper, 'SELECT oid FROM pg_namespace WHERE nspname=%s', (name,))[0]['oid']
+
+
+def casts(dumper):
+    rows = _q(dumper, """SELECT c.oid, c.castfunc, c.castcontext, c.castmethod, format_type(c.castsource, NULL) AS src,
+                                format_type(c.casttarget, NULL) AS dst, c.castsource, c.casttarget,
+                                CASE WHEN c.castfunc <> 0 THEN pg_get_function_identity_arguments(c.castfunc) END AS args,
+                                CASE WHEN c.castfunc <> 0 THEN (SELECT quote_ident(n.nspname)||'.'||quote_ident(p.proname) FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace WHERE p.oid=c.castfunc) END AS func
+                         FROM pg_cast c WHERE c.oid >= 16384
+                           AND NOT EXISTS (SELECT 1 FROM pg_depend d WHERE d.classid='pg_cast'::regclass AND d.objid=c.oid AND d.deptype IN ('e','i'))""")
+    for row in rows:
+        method = ('WITH FUNCTION %s(%s)' % (row['func'], row['args'])) if row['castfunc'] else ('WITH INOUT' if row['castmethod'] == 'i' else 'WITHOUT FUNCTION')
+        context = {'i': ' AS IMPLICIT', 'a': ' AS ASSIGNMENT', 'e': ''}[row['castcontext']]
+        spec = '(%s AS %s)' % (row['src'], row['dst'])
+        item = _item(dumper, ('pg_cast', row['oid']), 'CAST', '%s AS %s' % (row['src'], row['dst']),
+                     defn='CREATE CAST %s\n    %s%s;\n' % (spec, method, context), drop_stmt='DROP CAST %s;\n' % spec, name_key='CAST ' + spec)
+        if row['castfunc']:
+            item.deps.add(('pg_proc', row['castfunc']))
+        dumper.cast_types = getattr(dumper, 'cast_types', [])
+        dumper.cast_types.append((item.key, row['castsource'], row['casttarget']))
+
+
+def row_security(dumper):
+    from .pg_native_dump import SYSTEM_SCHEMA, ident
+    rows = _q(dumper, """SELECT c.oid, c.relname, c.relrowsecurity, c.relforcerowsecurity, n.nspname, quote_ident(n.nspname)||'.'||quote_ident(c.relname) AS tq,
+                                pg_get_userbyid(c.relowner) AS owner
+                         FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace
+                         WHERE (c.relrowsecurity OR c.relforcerowsecurity) AND c.relkind IN ('r','p') AND """ + SYSTEM_SCHEMA)
+    for row in rows:
+        if ('pg_class', row['oid']) not in dumper.items:
+            continue
+        text = ''
+        if row['relrowsecurity']:
+            text += 'ALTER TABLE %s ENABLE ROW LEVEL SECURITY;\n' % row['tq']
+        if row['relforcerowsecurity']:
+            text += 'ALTER TABLE %s FORCE ROW LEVEL SECURITY;\n' % row['tq']
+        item = _item(dumper, ('row_security', row['oid']), 'ROW SECURITY', row['relname'], namespace=row['nspname'], owner=row['owner'],
+                     defn=text, name_key='ROW SECURITY ' + row['tq'])
+        item.deps.add(('pg_class', row['oid']))
+    for row in _q(dumper, """SELECT p.oid, p.polname, p.polcmd, p.polpermissive, p.polroles, c.oid AS reloid, c.relname, n.nspname,
+                                    quote_ident(n.nspname)||'.'||quote_ident(c.relname) AS tq, quote_ident(p.polname) AS q,
+                                    pg_get_expr(p.polqual, p.polrelid) AS qual, pg_get_expr(p.polwithcheck, p.polrelid) AS chk,
+                                    pg_get_userbyid(c.relowner) AS owner,
+                                    ARRAY(SELECT quote_ident(pg_get_userbyid(r)) FROM unnest(p.polroles) r WHERE r <> 0) AS names
+                             FROM pg_policy p JOIN pg_class c ON c.oid=p.polrelid JOIN pg_namespace n ON n.oid=c.relnamespace ORDER BY p.oid"""):
+        if ('pg_class', row['reloid']) not in dumper.items:
+            continue
+        command = {'r': 'SELECT', 'a': 'INSERT', 'w': 'UPDATE', 'd': 'DELETE'}.get(row['polcmd'])
+        text = 'CREATE POLICY %s ON %s' % (row['q'], row['tq'])
+        if not row['polpermissive']:
+            text += ' AS RESTRICTIVE'
+        if command:
+            text += ' FOR ' + command
+        if row['names']:
+            text += ' TO ' + ', '.join(row['names'])
+        if row['qual']:
+            text += '\n  USING (%s)' % row['qual']
+        if row['chk']:
+            text += '\n  WITH CHECK (%s)' % row['chk']
+        item = _item(dumper, ('pg_policy', row['oid']), 'POLICY', '%s %s' % (row['relname'], row['polname']), namespace=row['nspname'], owner=row['owner'],
+                     defn=text + ';\n', drop_stmt='DROP POLICY %s ON %s;\n' % (row['q'], row['tq']), name_key='POLICY %s.%s' % (row['tq'], row['polname']))
+        item.deps.add(('pg_class', row['reloid']))
+
+
+def extended_statistics(dumper):
+    for row in _q(dumper, """SELECT s.oid, s.stxname, s.stxrelid, n.nspname, quote_ident(n.nspname)||'.'||quote_ident(s.stxname) AS sq,
+                                    pg_get_statisticsobjdef(s.oid) AS d, pg_get_userbyid(s.stxowner) AS owner, s.stxstattarget
+                             FROM pg_statistic_ext s JOIN pg_namespace n ON n.oid=s.stxnamespace ORDER BY s.oid"""):
+        if not dumper.selected_schema(row['nspname']) or ('pg_class', row['stxrelid']) not in dumper.items or _ext(dumper, 'pg_statistic_ext', row['oid']):
+            continue
+        text = row['d'] + ';\n'
+        if row['stxstattarget'] is not None:
+            text += 'ALTER STATISTICS %s SET STATISTICS %d;\n' % (row['sq'], row['stxstattarget'])
+        item = _item(dumper, ('pg_statistic_ext', row['oid']), 'STATISTICS', row['stxname'], namespace=row['nspname'], owner=row['owner'],
+                     defn=text, drop_stmt='DROP STATISTICS %s;\n' % row['sq'], name_key='STATISTICS ' + row['sq'])
+        item.deps.add(('pg_class', row['stxrelid']))
+
+
+def event_triggers(dumper):
+    for row in _q(dumper, """SELECT e.oid, e.evtname, e.evtevent, e.evtenabled, e.evttags, e.evtfoid, quote_ident(e.evtname) AS q,
+                                    pg_get_userbyid(e.evtowner) AS owner,
+                                    (SELECT quote_ident(n.nspname)||'.'||quote_ident(p.proname) FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace WHERE p.oid=e.evtfoid) AS func
+                             FROM pg_event_trigger e ORDER BY e.oid"""):
+        if _ext(dumper, 'pg_event_trigger', row['oid']):
+            continue
+        text = 'CREATE EVENT TRIGGER %s ON %s' % (row['q'], row['evtevent'])
+        if row['evttags']:
+            text += '\n         WHEN TAG IN (%s)' % ', '.join(_literal(dumper, tag) for tag in row['evttags'])
+        text += '\n   EXECUTE FUNCTION %s();\n' % row['func']
+        modes = {'D': 'DISABLE', 'A': 'ENABLE ALWAYS', 'R': 'ENABLE REPLICA'}
+        if row['evtenabled'] in modes:
+            text += 'ALTER EVENT TRIGGER %s %s;\n' % (row['q'], modes[row['evtenabled']])
+        item = _item(dumper, ('pg_event_trigger', row['oid']), 'EVENT TRIGGER', row['evtname'], owner=row['owner'], defn=text,
+                     drop_stmt='DROP EVENT TRIGGER %s;\n' % row['q'], name_key='EVENT TRIGGER ' + row['q'])
+        item.deps.add(('pg_proc', row['evtfoid']))
+
+
+OBJECT_TYPES = {'r': 'TABLES', 'S': 'SEQUENCES', 'f': 'FUNCTIONS', 'T': 'TYPES', 'n': 'SCHEMAS'}
+
+
+def default_privileges(dumper):
+    rows = _q(dumper, """SELECT d.oid, d.defaclobjtype, d.defaclnamespace, pg_get_userbyid(d.defaclrole) AS owner, quote_ident(pg_get_userbyid(d.defaclrole)) AS ownerq,
+                                (SELECT quote_ident(nspname) FROM pg_namespace WHERE oid=d.defaclnamespace) AS nsq,
+                                (SELECT nspname FROM pg_namespace WHERE oid=d.defaclnamespace) AS ns,
+                                d.defaclacl IS NOT NULL AS has
+                         FROM pg_default_acl d ORDER BY d.oid""")
+    for row in rows:
+        kind = OBJECT_TYPES[row['defaclobjtype']]
+        letter = row['defaclobjtype']
+        grants = _q(dumper, """SELECT x.grantee, x.privilege_type AS priv, x.is_grantable,
+                                      CASE WHEN x.grantee=0 THEN 'PUBLIC' ELSE quote_ident(pg_get_userbyid(x.grantee)) END AS who, pg_get_userbyid(x.grantor) AS grantor
+                               FROM (SELECT (aclexplode(defaclacl)).* FROM pg_default_acl WHERE oid=%s) x ORDER BY x.grantee, x.privilege_type""", (row['oid'],))
+        scope = 'ALTER DEFAULT PRIVILEGES FOR ROLE %s%s' % (row['ownerq'], (' IN SCHEMA ' + row['nsq']) if row['nsq'] else '')
+        statements = []
+        if not row['nsq']:
+            # a database-wide default replaces the built-in one: revoke what is not listed, then grant what is
+            builtin = _q(dumper, """SELECT x.grantee, CASE WHEN x.grantee=0 THEN 'PUBLIC' ELSE quote_ident(pg_get_userbyid(x.grantee)) END AS who
+                                    FROM (SELECT (aclexplode(acldefault(%s, d.defaclrole))).* FROM pg_default_acl d WHERE d.oid=%s) x GROUP BY x.grantee""", (letter, row['oid']))
+            present = {g['grantee'] for g in grants}
+            for entry in builtin:
+                if entry['grantee'] not in present:
+                    statements.append('%s REVOKE ALL ON %s FROM %s;' % (scope, kind, entry['who']))
+            for entry in builtin:
+                if entry['grantee'] in present:
+                    statements.append('%s REVOKE ALL ON %s FROM %s;' % (scope, kind, entry['who']))
+        by_who = {}
+        for g in grants:
+            by_who.setdefault((g['who'], bool(g['is_grantable'])), []).append(g['priv'])
+        for (who, grantable), privileges in by_who.items():
+            statements.append('%s GRANT %s ON %s TO %s%s;' % (scope, ', '.join(privileges), kind, who, ' WITH GRANT OPTION' if grantable else ''))
+        if not statements:
+            continue
+        item = _item(dumper, ('pg_default_acl', row['oid']), 'DEFAULT ACL', '%s %s' % (row['ns'] or '', kind), namespace=row['ns'] or '', owner=row['owner'],
+                     defn='\n'.join(statements) + '\n', name_key='DEFAULT ACL %s %s %s' % (row['owner'], row['ns'] or '', kind))
+        if row['defaclnamespace']:
+            item.deps.add(('pg_namespace', row['defaclnamespace']))
+
+
+def column_privileges(dumper):
+    from .pg_native_dump import SYSTEM_SCHEMA
+    rows = _q(dumper, """SELECT c.oid, c.relname, c.relkind, n.nspname, quote_ident(n.nspname)||'.'||quote_ident(c.relname) AS tq, a.attnum, quote_ident(a.attname) AS col,
+                                pg_get_userbyid(c.relowner) AS owner
+                         FROM pg_attribute a JOIN pg_class c ON c.oid=a.attrelid JOIN pg_namespace n ON n.oid=c.relnamespace
+                         WHERE a.attacl IS NOT NULL AND NOT a.attisdropped AND """ + SYSTEM_SCHEMA + ' ORDER BY c.oid, a.attnum')
+    by_table = {}
+    for row in rows:
+        by_table.setdefault(row['oid'], []).append(row)
+    for oid, columns in by_table.items():
+        if ('pg_class', oid) not in dumper.items:
+            continue
+        statements = []
+        table = columns[0]
+        for column in columns:
+            grants = _q(dumper, """SELECT x.privilege_type AS priv, x.is_grantable, CASE WHEN x.grantee=0 THEN 'PUBLIC' ELSE quote_ident(pg_get_userbyid(x.grantee)) END AS who,
+                                          pg_get_userbyid(x.grantor) AS grantor
+                                   FROM (SELECT (aclexplode(attacl)).* FROM pg_attribute WHERE attrelid=%s AND attnum=%s) x ORDER BY x.grantee, x.privilege_type""",
+                       (oid, column['attnum']))
+            if any(g['grantor'] != table['owner'] for g in grants):
+                from .pg_native_dump import DumpUnsupported
+                raise DumpUnsupported({'privilege granted by a role other than the owner': 1})
+            by_who = {}
+            for g in grants:
+                by_who.setdefault((g['who'], bool(g['is_grantable'])), []).append('%s(%s)' % (g['priv'], column['col']))
+            for (who, grantable), privileges in by_who.items():
+                statements.append('GRANT %s ON TABLE %s TO %s%s;' % (', '.join(privileges), table['tq'], who, ' WITH GRANT OPTION' if grantable else ''))
+        item = _item(dumper, ('column_acl', oid), 'ACL', 'COLUMN %s' % table['relname'], namespace=table['nspname'], owner=table['owner'],
+                     defn='\n'.join(statements) + '\n', name_key='ACL COLUMNS ' + table['tq'])
+        item.deps.add(('pg_class', oid))
+
+
+# ---------------------------------------------------------------------------
+# follow-up 2: aggregates, operators, conversions, text search objects,
+# publications and procedural languages
+# ---------------------------------------------------------------------------
+def _fn(column):
+    """SQL naming a function by oid as pg_dump prints it (qualified unless in pg_catalog)."""
+    return ("(SELECT CASE WHEN fn.nspname='pg_catalog' THEN '' ELSE quote_ident(fn.nspname)||'.' END||quote_ident(fp.proname) "
+            "FROM pg_proc fp JOIN pg_namespace fn ON fn.oid=fp.pronamespace WHERE fp.oid=%s)" % column)
+
+
+def _not_extension(catalog, alias='x'):
+    return " AND NOT EXISTS (SELECT 1 FROM pg_depend xd WHERE xd.classid='%s'::regclass AND xd.objid=%s.oid AND xd.deptype='e')" % (catalog, alias)
+
+
+def aggregates(dumper):
+    from .pg_native_dump import SYSTEM_SCHEMA
+    rows = _q(dumper, """SELECT p.oid, p.proname, n.nspname, quote_ident(n.nspname)||'.'||quote_ident(p.proname) AS name, a.*,
+                                pg_get_function_arguments(p.oid) AS args, pg_get_function_identity_arguments(p.oid) AS idargs,
+                                pg_get_userbyid(p.proowner) AS owner, p.proparallel, p.pronargs,
+                                format_type(a.aggtranstype, NULL) AS transtype, format_type(a.aggmtranstype, NULL) AS mtranstype,
+                                CASE WHEN a.aggsortop <> 0 THEN (SELECT 'OPERATOR('||quote_ident(on_.nspname)||'.'||o.oprname||')' FROM pg_operator o JOIN pg_namespace on_ ON on_.oid=o.oprnamespace WHERE o.oid=a.aggsortop) END AS sortop,
+                                %s AS transfn_n, %s AS finalfn_n, %s AS combinefn_n, %s AS serialfn_n, %s AS deserialfn_n,
+                                %s AS mtransfn_n, %s AS minvtransfn_n, %s AS mfinalfn_n
+                         FROM pg_aggregate a JOIN pg_proc p ON p.oid=a.aggfnoid JOIN pg_namespace n ON n.oid=p.pronamespace
+                         WHERE a.aggkind = 'n' AND %s%s ORDER BY p.oid""" % (
+        _fn('a.aggtransfn'), _fn('NULLIF(a.aggfinalfn,0)'), _fn('NULLIF(a.aggcombinefn,0)'), _fn('NULLIF(a.aggserialfn,0)'),
+        _fn('NULLIF(a.aggdeserialfn,0)'), _fn('NULLIF(a.aggmtransfn,0)'), _fn('NULLIF(a.aggminvtransfn,0)'), _fn('NULLIF(a.aggmfinalfn,0)'),
+        SYSTEM_SCHEMA, _not_extension('pg_proc', 'p')))
+    for row in rows:
+        if not dumper.selected_schema(row['nspname']):
+            continue
+        details = ['    SFUNC = %s' % row['transfn_n'], '    STYPE = %s' % row['transtype']]
+        if row['aggtransspace']:
+            details.append('    SSPACE = %d' % row['aggtransspace'])
+        if row['finalfn_n']:
+            details.append('    FINALFUNC = %s' % row['finalfn_n'])
+            if row['aggfinalextra']:
+                details.append('    FINALFUNC_EXTRA')
+            if row['aggfinalmodify'] != 'r':
+                details.append('    FINALFUNC_MODIFY = %s' % {'s': 'SHAREABLE', 'w': 'READ_WRITE'}[row['aggfinalmodify']])
+        if row['combinefn_n']:
+            details.append('    COMBINEFUNC = %s' % row['combinefn_n'])
+        if row['serialfn_n']:
+            details.append('    SERIALFUNC = %s' % row['serialfn_n'])
+        if row['deserialfn_n']:
+            details.append('    DESERIALFUNC = %s' % row['deserialfn_n'])
+        if row['agginitval'] is not None:
+            details.append('    INITCOND = %s' % _literal(dumper, row['agginitval']))
+        if row['mtransfn_n']:
+            details.append('    MSFUNC = %s' % row['mtransfn_n'])
+            details.append('    MINVFUNC = %s' % row['minvtransfn_n'])
+            details.append('    MSTYPE = %s' % row['mtranstype'])
+            if row['aggmtransspace']:
+                details.append('    MSSPACE = %d' % row['aggmtransspace'])
+            if row['mfinalfn_n']:
+                details.append('    MFINALFUNC = %s' % row['mfinalfn_n'])
+                if row['aggmfinalextra']:
+                    details.append('    MFINALFUNC_EXTRA')
+                if row['aggmfinalmodify'] != 'r':
+                    details.append('    MFINALFUNC_MODIFY = %s' % {'s': 'SHAREABLE', 'w': 'READ_WRITE'}[row['aggmfinalmodify']])
+            if row['aggminitval'] is not None:
+                details.append('    MINITCOND = %s' % _literal(dumper, row['aggminitval']))
+        if row['sortop']:
+            details.append('    SORTOP = %s' % row['sortop'])
+        if row['proparallel'] != 'u':
+            details.append('    PARALLEL = %s' % {'s': 'safe', 'r': 'restricted', 'u': 'unsafe'}[row['proparallel']])
+        signature = row['args'] if row['pronargs'] else '*'
+        identity = row['idargs'] if row['pronargs'] else '*'
+        defn = 'CREATE AGGREGATE %s(%s) (\n%s\n);\n' % (row['name'], signature, ',\n'.join(details))
+        item = _item(dumper, ('pg_proc', row['oid']), 'AGGREGATE', '%s(%s)' % (row['proname'], identity), namespace=row['nspname'], owner=row['owner'],
+                     defn=defn, drop_stmt='DROP AGGREGATE %s(%s);\n' % (row['name'], identity), name_key='AGGREGATE %s(%s)' % (row['name'], identity))
+        for function in ('aggtransfn', 'aggfinalfn', 'aggcombinefn', 'aggserialfn', 'aggdeserialfn', 'aggmtransfn', 'aggminvtransfn', 'aggmfinalfn'):
+            if row[function]:
+                item.deps.add(('pg_proc', row[function]))
+
+
+def operators(dumper):
+    from .pg_native_dump import SYSTEM_SCHEMA
+    rows = _q(dumper, """SELECT o.oid, o.oprname, o.oprleft, o.oprright, o.oprcom, o.oprnegate, o.oprcanhash, o.oprcanmerge, o.oprcode, n.nspname,
+                                quote_ident(n.nspname) AS nsq, pg_get_userbyid(o.oprowner) AS owner,
+                                CASE WHEN o.oprleft <> 0 THEN format_type(o.oprleft, NULL) END AS lt, CASE WHEN o.oprright <> 0 THEN format_type(o.oprright, NULL) END AS rt,
+                                %s AS code, %s AS restrict, %s AS joinsel,
+                                (SELECT 'OPERATOR('||quote_ident(cn.nspname)||'.'||c.oprname||')' FROM pg_operator c JOIN pg_namespace cn ON cn.oid=c.oprnamespace WHERE c.oid=o.oprcom) AS com,
+                                (SELECT 'OPERATOR('||quote_ident(cn.nspname)||'.'||c.oprname||')' FROM pg_operator c JOIN pg_namespace cn ON cn.oid=c.oprnamespace WHERE c.oid=o.oprnegate) AS neg
+                         FROM pg_operator o JOIN pg_namespace n ON n.oid=o.oprnamespace WHERE %s%s ORDER BY o.oid""" % (
+        _fn('o.oprcode'), _fn('NULLIF(o.oprrest,0)'), _fn('NULLIF(o.oprjoin,0)'), SYSTEM_SCHEMA, _not_extension('pg_operator', 'o')))
+    for row in rows:
+        if not dumper.selected_schema(row['nspname']):
+            continue
+        details = ['    FUNCTION = %s' % row['code']]
+        if row['lt']:
+            details.append('    LEFTARG = %s' % row['lt'])
+        if row['rt']:
+            details.append('    RIGHTARG = %s' % row['rt'])
+        if row['com']:
+            details.append('    COMMUTATOR = %s' % row['com'])
+        if row['neg']:
+            details.append('    NEGATOR = %s' % row['neg'])
+        if row['oprcanmerge']:
+            details.append('    MERGES')
+        if row['oprcanhash']:
+            details.append('    HASHES')
+        if row['restrict']:
+            details.append('    RESTRICT = %s' % row['restrict'])
+        if row['joinsel']:
+            details.append('    JOIN = %s' % row['joinsel'])
+        name = '%s.%s' % (row['nsq'], row['oprname'])
+        signature = '%s, %s' % (row['lt'] or 'NONE', row['rt'] or 'NONE')
+        item = _item(dumper, ('pg_operator', row['oid']), 'OPERATOR', row['oprname'], namespace=row['nspname'], owner=row['owner'],
+                     defn='CREATE OPERATOR %s (\n%s\n);\n' % (name, ',\n'.join(details)), drop_stmt='DROP OPERATOR %s(%s);\n' % (name, signature),
+                     name_key='OPERATOR %s(%s)' % (name, signature))
+        item.deps.add(('pg_proc', row['oprcode']))
+        for oid in (row['oprleft'], row['oprright']):
+            if oid:
+                dumper.operator_types = getattr(dumper, 'operator_types', [])
+                dumper.operator_types.append((item.key, oid))
+
+
+def conversions(dumper):
+    from .pg_native_dump import SYSTEM_SCHEMA
+    for row in _q(dumper, """SELECT c.oid, c.conname, c.condefault, n.nspname, quote_ident(n.nspname)||'.'||quote_ident(c.conname) AS name, pg_get_userbyid(c.conowner) AS owner,
+                                    pg_encoding_to_char(c.conforencoding) AS src, pg_encoding_to_char(c.contoencoding) AS dst, c.conproc, %s AS func
+                             FROM pg_conversion c JOIN pg_namespace n ON n.oid=c.connamespace WHERE %s%s ORDER BY c.oid""" % (
+            _fn('c.conproc'), SYSTEM_SCHEMA, _not_extension('pg_conversion', 'c'))):
+        if not dumper.selected_schema(row['nspname']):
+            continue
+        item = _item(dumper, ('pg_conversion', row['oid']), 'CONVERSION', row['conname'], namespace=row['nspname'], owner=row['owner'],
+                     defn='CREATE %sCONVERSION %s FOR %s TO %s FROM %s;\n' % ('DEFAULT ' if row['condefault'] else '', row['name'], _literal(dumper, row['src']),
+                                                                              _literal(dumper, row['dst']), row['func']),
+                     drop_stmt='DROP CONVERSION %s;\n' % row['name'], name_key='CONVERSION ' + row['name'])
+        item.deps.add(('pg_proc', row['conproc']))
+
+
+def text_search(dumper):
+    from .pg_native_dump import SYSTEM_SCHEMA
+    def named(catalog, alias, ns_column, name_column):
+        return ('quote_ident(n.nspname)||\'.\'||quote_ident(%s.%s)' % (alias, name_column))
+    for row in _q(dumper, """SELECT p.oid, p.prsname, n.nspname, quote_ident(n.nspname)||'.'||quote_ident(p.prsname) AS name,
+                                    %s AS s, %s AS g, %s AS e, %s AS h, %s AS l, p.prsstart, p.prstoken, p.prsend, p.prsheadline, p.prslextype
+                             FROM pg_ts_parser p JOIN pg_namespace n ON n.oid=p.prsnamespace WHERE %s%s ORDER BY p.oid""" % (
+            _fn('p.prsstart'), _fn('p.prstoken'), _fn('p.prsend'), _fn('NULLIF(p.prsheadline,0)'), _fn('p.prslextype'), SYSTEM_SCHEMA,
+            _not_extension('pg_ts_parser', 'p'))):
+        if not dumper.selected_schema(row['nspname']):
+            continue
+        details = ['    START = %s' % row['s'], '    GETTOKEN = %s' % row['g'], '    END = %s' % row['e']]
+        if row['h']:
+            details.append('    HEADLINE = %s' % row['h'])
+        details.append('    LEXTYPES = %s' % row['l'])
+        item = _item(dumper, ('pg_ts_parser', row['oid']), 'TEXT SEARCH PARSER', row['prsname'], namespace=row['nspname'],
+                     defn='CREATE TEXT SEARCH PARSER %s (\n%s\n);\n' % (row['name'], ',\n'.join(details)), drop_stmt='DROP TEXT SEARCH PARSER %s;\n' % row['name'],
+                     name_key='TEXT SEARCH PARSER ' + row['name'])
+        for column in ('prsstart', 'prstoken', 'prsend', 'prsheadline', 'prslextype'):
+            if row[column]:
+                item.deps.add(('pg_proc', row[column]))
+    for row in _q(dumper, """SELECT t.oid, t.tmplname, n.nspname, quote_ident(n.nspname)||'.'||quote_ident(t.tmplname) AS name,
+                                    %s AS i, %s AS l, t.tmplinit, t.tmpllexize
+                             FROM pg_ts_template t JOIN pg_namespace n ON n.oid=t.tmplnamespace WHERE %s%s ORDER BY t.oid""" % (
+            _fn('NULLIF(t.tmplinit,0)'), _fn('t.tmpllexize'), SYSTEM_SCHEMA, _not_extension('pg_ts_template', 't'))):
+        if not dumper.selected_schema(row['nspname']):
+            continue
+        details = (['    INIT = %s' % row['i']] if row['i'] else []) + ['    LEXIZE = %s' % row['l']]
+        item = _item(dumper, ('pg_ts_template', row['oid']), 'TEXT SEARCH TEMPLATE', row['tmplname'], namespace=row['nspname'],
+                     defn='CREATE TEXT SEARCH TEMPLATE %s (\n%s\n);\n' % (row['name'], ',\n'.join(details)), drop_stmt='DROP TEXT SEARCH TEMPLATE %s;\n' % row['name'],
+                     name_key='TEXT SEARCH TEMPLATE ' + row['name'])
+        for column in ('tmplinit', 'tmpllexize'):
+            if row[column]:
+                item.deps.add(('pg_proc', row[column]))
+    for row in _q(dumper, """SELECT d.oid, d.dictname, d.dicttemplate, d.dictinitoption, n.nspname, quote_ident(n.nspname)||'.'||quote_ident(d.dictname) AS name,
+                                    pg_get_userbyid(d.dictowner) AS owner,
+                                    (SELECT quote_ident(tn.nspname)||'.'||quote_ident(t.tmplname) FROM pg_ts_template t JOIN pg_namespace tn ON tn.oid=t.tmplnamespace WHERE t.oid=d.dicttemplate) AS template
+                             FROM pg_ts_dict d JOIN pg_namespace n ON n.oid=d.dictnamespace WHERE %s%s ORDER BY d.oid""" % (SYSTEM_SCHEMA, _not_extension('pg_ts_dict', 'd'))):
+        if not dumper.selected_schema(row['nspname']):
+            continue
+        details = ['    TEMPLATE = %s' % row['template']]
+        if row['dictinitoption']:
+            details.append('    ' + row['dictinitoption'])
+        item = _item(dumper, ('pg_ts_dict', row['oid']), 'TEXT SEARCH DICTIONARY', row['dictname'], namespace=row['nspname'], owner=row['owner'],
+                     defn='CREATE TEXT SEARCH DICTIONARY %s (\n%s\n);\n' % (row['name'], ',\n'.join(details)), drop_stmt='DROP TEXT SEARCH DICTIONARY %s;\n' % row['name'],
+                     name_key='TEXT SEARCH DICTIONARY ' + row['name'])
+        item.deps.add(('pg_ts_template', row['dicttemplate']))
+    for row in _q(dumper, """SELECT c.oid, c.cfgname, c.cfgparser, n.nspname, quote_ident(n.nspname)||'.'||quote_ident(c.cfgname) AS name, pg_get_userbyid(c.cfgowner) AS owner,
+                                    (SELECT quote_ident(pn.nspname)||'.'||quote_ident(p.prsname) FROM pg_ts_parser p JOIN pg_namespace pn ON pn.oid=p.prsnamespace WHERE p.oid=c.cfgparser) AS parser
+                             FROM pg_ts_config c JOIN pg_namespace n ON n.oid=c.cfgnamespace WHERE %s%s ORDER BY c.oid""" % (SYSTEM_SCHEMA, _not_extension('pg_ts_config', 'c'))):
+        if not dumper.selected_schema(row['nspname']):
+            continue
+        text = 'CREATE TEXT SEARCH CONFIGURATION %s (\n    PARSER = %s\n);\n' % (row['name'], row['parser'])
+        dictionaries = set()
+        for mapping in _q(dumper, """SELECT t.alias, array_agg(DISTINCT m.mapdict) AS ids,
+                                            array_agg(quote_ident(dn.nspname)||'.'||quote_ident(d.dictname) ORDER BY m.mapseqno) AS names
+                                     FROM pg_ts_config_map m JOIN pg_ts_dict d ON d.oid=m.mapdict JOIN pg_namespace dn ON dn.oid=d.dictnamespace
+                                          JOIN LATERAL ts_token_type(%s::oid) t ON t.tokid=m.maptokentype
+                                     WHERE m.mapcfg=%s GROUP BY t.alias, m.maptokentype ORDER BY m.maptokentype""", (row['cfgparser'], row['oid'])):
+            names = [name.replace('"pg_catalog".', 'pg_catalog.') if False else name for name in mapping['names']]
+            text += 'ALTER TEXT SEARCH CONFIGURATION %s\n    ADD MAPPING FOR %s WITH %s;\n' % (row['name'], mapping['alias'], ', '.join(names))
+            dictionaries.update(mapping['ids'])
+        item = _item(dumper, ('pg_ts_config', row['oid']), 'TEXT SEARCH CONFIGURATION', row['cfgname'], namespace=row['nspname'], owner=row['owner'],
+                     defn=text, drop_stmt='DROP TEXT SEARCH CONFIGURATION %s;\n' % row['name'], name_key='TEXT SEARCH CONFIGURATION ' + row['name'])
+        item.deps.add(('pg_ts_parser', row['cfgparser']))
+        for dictionary in dictionaries:
+            item.deps.add(('pg_ts_dict', dictionary))
+
+
+def languages(dumper):
+    for row in _q(dumper, """SELECT l.oid, l.lanname, quote_ident(l.lanname) AS q, l.lanpltrusted, pg_get_userbyid(l.lanowner) AS owner,
+                                    l.lanplcallfoid, l.laninline, l.lanvalidator,
+                                    %s AS handler, %s AS inline, %s AS validator
+                             FROM pg_language l WHERE l.oid >= 16384 AND NOT l.lanispl IS NULL AND l.lanispl%s ORDER BY l.oid""" % (
+            _fn('NULLIF(l.lanplcallfoid,0)'), _fn('NULLIF(l.laninline,0)'), _fn('NULLIF(l.lanvalidator,0)'), _not_extension('pg_language', 'l'))):
+        text = 'CREATE %sPROCEDURAL LANGUAGE %s' % ('TRUSTED ' if row['lanpltrusted'] else '', row['q'])
+        if row['handler']:
+            text += ' HANDLER %s' % row['handler']
+        if row['inline']:
+            text += ' INLINE %s' % row['inline']
+        if row['validator']:
+            text += ' VALIDATOR %s' % row['validator']
+        item = _item(dumper, ('pg_language', row['oid']), 'PROCEDURAL LANGUAGE', row['lanname'], owner=row['owner'], defn=text + ';\n',
+                     drop_stmt='DROP PROCEDURAL LANGUAGE %s;\n' % row['q'], name_key='PROCEDURAL LANGUAGE ' + row['q'])
+        for column in ('lanplcallfoid', 'laninline', 'lanvalidator'):
+            if row[column]:
+                item.deps.add(('pg_proc', row[column]))
+
+
+def publications(dumper):
+    version = int(_q(dumper, 'SHOW server_version_num')[0]['server_version_num'])
+    generated = 'p.pubgencols' if version >= 180000 else "'n'"
+    for row in _q(dumper, """SELECT p.oid, p.pubname, quote_ident(p.pubname) AS q, p.puballtables, p.pubinsert, p.pubupdate, p.pubdelete, p.pubtruncate, p.pubviaroot,
+                                    %s AS gen, pg_get_userbyid(p.pubowner) AS owner
+                             FROM pg_publication p ORDER BY p.oid""" % generated):
+        publish = [name for name, flag in (('insert', 'pubinsert'), ('update', 'pubupdate'), ('delete', 'pubdelete'), ('truncate', 'pubtruncate')) if row[flag]]
+        options = ["publish = '%s'" % ', '.join(publish), 'publish_via_partition_root = %s' % ('true' if row['pubviaroot'] else 'false')]
+        if row['gen'] == 's':
+            options.append("publish_generated_columns = stored")
+        text = 'CREATE PUBLICATION %s%s WITH (%s);\n' % (row['q'], ' FOR ALL TABLES' if row['puballtables'] else '', ', '.join(options))
+        publication = _item(dumper, ('pg_publication', row['oid']), 'PUBLICATION', row['pubname'], owner=row['owner'], defn=text,
+                            drop_stmt='DROP PUBLICATION %s;\n' % row['q'], name_key='PUBLICATION ' + row['q'], section=pa.SECTION_POST_DATA)
+        for rel in _q(dumper, """SELECT r.oid, r.prrelid, c.relname, n.nspname, quote_ident(n.nspname)||'.'||quote_ident(c.relname) AS tq,
+                                        pg_get_expr(r.prqual, r.prrelid) AS qual,
+                                        (SELECT string_agg(quote_ident(a.attname), ', ' ORDER BY a.attnum) FROM pg_attribute a WHERE a.attrelid=r.prrelid AND a.attnum = ANY (r.prattrs)) AS cols
+                                 FROM pg_publication_rel r JOIN pg_class c ON c.oid=r.prrelid JOIN pg_namespace n ON n.oid=c.relnamespace
+                                 WHERE r.prpubid=%s ORDER BY r.oid""", (row['oid'],)):
+            if ('pg_class', rel['prrelid']) not in dumper.items:
+                continue
+            text = 'ALTER PUBLICATION %s ADD TABLE ONLY %s' % (row['q'], rel['tq'])
+            if rel['cols']:
+                text += ' (%s)' % rel['cols']
+            if rel['qual']:
+                text += ' WHERE (%s)' % rel['qual']
+            entry = _item(dumper, ('pg_publication_rel', rel['oid']), 'PUBLICATION TABLE', '%s %s' % (row['pubname'], rel['relname']), namespace=rel['nspname'],
+                          owner=row['owner'], defn=text + ';\n', name_key='PUBLICATION TABLE %s %s' % (row['q'], rel['tq']), section=pa.SECTION_POST_DATA)
+            entry.deps.update({publication.key, ('pg_class', rel['prrelid'])})
+        for ns in _q(dumper, """SELECT r.oid, n.oid AS nsoid, n.nspname, quote_ident(n.nspname) AS nsq FROM pg_publication_namespace r JOIN pg_namespace n ON n.oid=r.pnnspid
+                                WHERE r.pnpubid=%s ORDER BY r.oid""", (row['oid'],)):
+            entry = _item(dumper, ('pg_publication_namespace', ns['oid']), 'PUBLICATION TABLES IN SCHEMA', '%s %s' % (row['pubname'], ns['nspname']), namespace=ns['nspname'],
+                          owner=row['owner'], defn='ALTER PUBLICATION %s ADD TABLES IN SCHEMA %s;\n' % (row['q'], ns['nsq']),
+                          name_key='PUBLICATION TABLES IN SCHEMA %s %s' % (row['q'], ns['nsq']), section=pa.SECTION_POST_DATA)
+            entry.deps.update({publication.key, ('pg_namespace', ns['nsoid'])})

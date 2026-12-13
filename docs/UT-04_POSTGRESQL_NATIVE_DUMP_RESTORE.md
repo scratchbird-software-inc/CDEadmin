@@ -26,15 +26,19 @@ Order: object-type priority (as in `pg_dump_sort.c`) repaired by `pg_depend` and
 
 ## 3. Declared scope
 
-Covered: schemas, extensions, enum, composite, domain and range types, sequences (with values and ownership), ordinary, unlogged, partitioned, partition and inheriting tables (identity, generated, collation, storage, compression, statistics, options, tablespace, access method, replica identity), check, primary, unique, exclusion and foreign-key constraints, indexes (cluster, replica identity, partition attach), views and materialized views (with data refresh), functions and procedures, triggers and their enable state, rules, comments, privileges and ownership, table data through `COPY`.
+Covered: schemas, extensions, enum, composite, domain and range types, sequences (with values and ownership), ordinary, unlogged, partitioned, partition and inheriting tables (identity, generated, collation, storage, compression, statistics, options, tablespace, access method, replica identity), check, primary, unique, exclusion and foreign-key constraints, indexes (cluster, replica identity, partition attach), views and materialized views (with data refresh), functions and procedures, triggers and their enable state, rules, comments, privileges and ownership, table data through `COPY`; and (follow-up 1, 12 Dec 2026, `pg_native_dump_more.py`) collations, casts, row-level security (enable/force and policies), extended statistics, event triggers, default privileges and column privileges; and (follow-up 2, same file) aggregates (ordinary, with moving-aggregate and parallel options), operators, conversions, text search parsers, templates, dictionaries and configurations (with mappings), publications (tables with column lists and row filters, tables in schema, all tables) and procedural languages.
 
-Refused by name (census before output): aggregates, operators, casts, collations, conversions, text search objects, foreign data wrappers, servers and foreign tables, publications, event triggers, row-level security, extended statistics, transforms, large objects, procedural languages, base types, default privileges, column privileges, security labels, extension configuration tables, typed tables, and privileges granted by a role other than the owner. Each is a gap to close, not an inapplicable feature (project rule); they are the next increments.
+Refused by name (census before output): ordered-set and hypothetical aggregates, foreign data wrappers, servers and foreign tables, transforms, large objects, base types, security labels, extension configuration tables, typed tables, and privileges granted by a role other than the owner. Each is a gap to close, not an inapplicable feature (project rule); they are the next increments.
 
 ## 4. Hub wiring
 
 `workspace/postgresql_operations_hub.py` `logical_backup_*` now runs these modules: the catalog reports `engine: native` and formats `custom`, `plain`; review keeps the digest contract; start runs backup, restore (custom through `pg_native_restore`, plain through `pg_script`) and archive contents in process. The `tar` format is refused by name (not produced natively). New request field `jobs` (1 to 8). The Logical Tools form no longer offers tar and no longer names the vendor programs.
 
 ## 5. Known limits
+
+- Follow-up 2: a language that uses system handlers is dumped by the vendor tool without them (`CREATE OR REPLACE PROCEDURAL LANGUAGE x;`), which no vendor restore replays; the native dump names the handlers. Operator owner statements are derived from the definition because the archive tag carries the name only, as the vendor tag does.
+
+- Follow-up 1 kinds are verified by the same round trip as the rest: the restored database's `pg_dump -s` text equals the source's. A schema filter leaves database-wide casts, collations in other schemas and event triggers out, as `pg_restore -n` does, so a filtered `clean` restore needs them dropped first.
 
 - Tested on PostgreSQL 18.3 only. Older server versions need their catalog differences read (for example `attstattarget`, not-null constraints in `pg_constraint`, generated virtual columns) before the claim is made.
 - The restorer runs the archive's statements; it does not re-order by dependency (the archive carries the order). A vendor archive restores because `pg_dump` already sorted it.
