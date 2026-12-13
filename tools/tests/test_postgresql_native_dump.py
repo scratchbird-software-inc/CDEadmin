@@ -79,6 +79,7 @@ ALTER TABLE app.child OWNER TO ut04_role;
 GRANT SELECT ON app.parent TO ut04_role;
 GRANT USAGE ON SCHEMA app TO ut04_role;
 GRANT SELECT, UPDATE ON SEQUENCE app.free_seq TO PUBLIC;
+CREATE EXTENSION file_fdw;
 CREATE COLLATION app.ut04_coll (provider = icu, locale = 'und-u-ks-level2', deterministic = false);
 CREATE COLLATION app.ut04_libc (provider = libc, locale = 'C');
 CREATE FUNCTION app.mood_text(app.mood) RETURNS text LANGUAGE sql IMMUTABLE AS 'SELECT $1::text';
@@ -126,6 +127,23 @@ CREATE PUBLICATION ut04_pub2 FOR TABLES IN SCHEMA "Odd Schema";
 CREATE PUBLICATION ut04_pub3 FOR ALL TABLES WITH (publish = 'insert');
 COMMENT ON PUBLICATION ut04_pub2 IS 'odd';
 ALTER PUBLICATION ut04_pub3 OWNER TO ut04_role;
+CREATE FOREIGN DATA WRAPPER ut04_wrap HANDLER file_fdw_handler OPTIONS (debug 'true', mode 'x');
+CREATE SERVER ut04_file FOREIGN DATA WRAPPER file_fdw;
+CREATE FOREIGN TABLE app.ut04_csv (a text, b integer) SERVER ut04_file OPTIONS (filename '/tmp/ut04.csv', format 'csv', header 'true');
+CREATE SERVER ut04_srv TYPE 'rem' VERSION '1.2' FOREIGN DATA WRAPPER ut04_wrap OPTIONS (host 'h', port '5432');
+CREATE USER MAPPING FOR ut04_role SERVER ut04_srv OPTIONS (user 'u', password 'p');
+CREATE USER MAPPING FOR PUBLIC SERVER ut04_srv;
+CREATE FOREIGN TABLE app.ut04_ft (id integer NOT NULL, note text OPTIONS (column_name 'n') COLLATE "C" DEFAULT 'd', CONSTRAINT ft_chk CHECK (id > 0)) SERVER ut04_srv OPTIONS (schema_name 's', table_name 't');
+CREATE FOREIGN TABLE app.ut04_ft_child (extra integer) INHERITS (app.ut04_ft) SERVER ut04_srv;
+ALTER FOREIGN TABLE app.ut04_ft OWNER TO ut04_role;
+ALTER SERVER ut04_srv OWNER TO ut04_role;
+COMMENT ON FOREIGN TABLE app.ut04_ft IS 'remote';
+COMMENT ON COLUMN app.ut04_ft.note IS 'remote note';
+COMMENT ON SERVER ut04_srv IS 'srv';
+COMMENT ON FOREIGN DATA WRAPPER ut04_wrap IS 'wrap';
+GRANT USAGE ON FOREIGN DATA WRAPPER ut04_wrap TO ut04_role;
+GRANT USAGE ON FOREIGN SERVER ut04_srv TO PUBLIC;
+GRANT SELECT ON app.ut04_ft TO ut04_role;
 COMMENT ON FUNCTION app.add(integer, integer) IS 'adds';
 COMMENT ON INDEX app.child_parent_idx IS 'partial';
 INSERT INTO app.parent (name, mood, amount, tags, blobby, p, n) SELECT 'p' || g, 'happy', g * 3.5, ARRAY['a','b' || g], decode('00ff' || lpad(to_hex(g),2,'0'),'hex'), ROW(g,'x')::app.pair, g FROM generate_series(1,20) g;
@@ -236,7 +254,7 @@ def test_fixture_holds_every_follow_up_kind(source):
     for marker in ('CREATE POLICY', 'CREATE EVENT TRIGGER', 'CREATE STATISTICS', 'ALTER DEFAULT PRIVILEGES', 'CREATE CAST', 'GRANT SELECT(id', 'CREATE COLLATION',
                    'FORCE ROW LEVEL', 'CREATE AGGREGATE', 'CREATE OPERATOR', 'CREATE CONVERSION', 'CREATE TEXT SEARCH PARSER', 'CREATE TEXT SEARCH TEMPLATE',
                    'CREATE TEXT SEARCH DICTIONARY', 'CREATE TEXT SEARCH CONFIGURATION', 'CREATE PUBLICATION', 'ADD TABLE ONLY', 'ADD TABLES IN SCHEMA',
-                   "COMMENT ON AGGREGATE", "COMMENT ON OPERATOR", "COMMENT ON PUBLICATION", "ALTER AGGREGATE app.ut04_sum(integer) OWNER TO ut04_role"):
+                   "CREATE FOREIGN DATA WRAPPER", "CREATE SERVER", "CREATE USER MAPPING", "CREATE FOREIGN TABLE", "COMMENT ON FOREIGN TABLE", "ON FOREIGN SERVER ut04_srv", "COMMENT ON AGGREGATE", "COMMENT ON OPERATOR", "COMMENT ON PUBLICATION", "ALTER AGGREGATE app.ut04_sum(integer) OWNER TO ut04_role"):
         assert marker in text, marker
 
 
@@ -385,12 +403,13 @@ def test_restore_options(source):
 
 def test_unsupported_objects_are_refused_by_name_not_dropped(source):
     with connect('ut04src') as c:
-        c.execute('CREATE FOREIGN DATA WRAPPER ut04_fdw')
+        large = c.execute('SELECT lo_create(0)').fetchone()[0]
+        c.execute('GRANT EXECUTE ON FUNCTION public.file_fdw_handler() TO ut04_role')
         c.execute('CREATE AGGREGATE app.ut04_ord(float8 ORDER BY float8) (sfunc = ordered_set_transition, stype = internal, finalfunc = percentile_disc_final, finalfunc_extra)')
     try:
         with connect('ut04src') as c, pytest.raises(nd.DumpUnsupported) as info:
             nd.dump_database(c, str(source['dir'] / 'refused.dump'))
-        assert 'ordered-set or hypothetical aggregate' in info.value.found and 'foreign data wrapper or server' in info.value.found
+        assert 'ordered-set or hypothetical aggregate' in info.value.found and 'large object' in info.value.found and 'privileges changed on extension members' in info.value.found
         assert not os.path.exists(str(source['dir'] / 'refused.dump'))
         with connect('ut04src') as c:
             report = nd.dump_database(c, str(source['dir'] / 'allowed.dump'), allow_unsupported=True)
@@ -398,7 +417,8 @@ def test_unsupported_objects_are_refused_by_name_not_dropped(source):
     finally:
         with connect('ut04src') as c:
             c.execute('DROP AGGREGATE app.ut04_ord(float8 ORDER BY float8)')
-            c.execute('DROP FOREIGN DATA WRAPPER ut04_fdw')
+            c.execute('SELECT lo_unlink(%s)', (large,))
+            c.execute('REVOKE EXECUTE ON FUNCTION public.file_fdw_handler() FROM ut04_role')
 
 
 def test_procedural_language_with_system_handlers_round_trips(source):
@@ -418,6 +438,25 @@ def test_procedural_language_with_system_handlers_round_trips(source):
     assert schema_text('ut04_g') == schema_text('ut04_h')
     with connect('ut04_h') as c:
         assert c.execute("select lanpltrusted, lanplcallfoid::regproc::text from pg_language where lanname='ut04_lang'").fetchone() == (False, 'plpgsql_call_handler')
+
+
+def test_foreign_partition_and_inheritance_round_trip(source):
+    fresh('ut04_g')
+    fresh('ut04_h')
+    with connect('ut04_g') as c:
+        c.execute('CREATE EXTENSION file_fdw')
+        c.execute('CREATE FOREIGN DATA WRAPPER w HANDLER file_fdw_handler')
+        c.execute("CREATE SERVER s FOREIGN DATA WRAPPER w OPTIONS (a 'it''s')")
+        c.execute('CREATE TABLE p (id int, region text) PARTITION BY LIST (region)')
+        c.execute("CREATE FOREIGN TABLE pf PARTITION OF p FOR VALUES IN ('far') SERVER s OPTIONS (k 'v')")
+        c.execute('CREATE TABLE pl PARTITION OF p FOR VALUES IN (\'near\')')
+        path = str(source['dir'] / 'foreign.dump')
+        if os.path.exists(path):
+            os.remove(path)
+        assert nd.dump_database(c, path)['unsupported'] == {}
+    with connect('ut04_h') as c:
+        assert nr.restore_archive(c, path)['errors'] == []
+    assert schema_text('ut04_g') == schema_text('ut04_h')
 
 
 def test_no_vendor_process_is_started(source, monkeypatch):

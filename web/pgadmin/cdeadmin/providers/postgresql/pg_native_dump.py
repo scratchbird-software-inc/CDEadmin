@@ -39,7 +39,8 @@ DUMP_VERSION = 'cdeadmin-native 1'
 PRIORITY = {
     'ENCODING': 0, 'STDSTRINGS': 0, 'SEARCHPATH': 0,
     'SCHEMA': 1, 'PROCEDURAL LANGUAGE': 2, 'COLLATION': 3, 'EXTENSION': 5, 'CAST': 7, 'AGGREGATE': 9, 'OPERATOR': 10, 'CONVERSION': 12,
-    'TEXT SEARCH PARSER': 13, 'TEXT SEARCH TEMPLATE': 14, 'TEXT SEARCH DICTIONARY': 15, 'TEXT SEARCH CONFIGURATION': 16, 'TYPE': 6, 'DOMAIN': 6, 'FUNCTION': 8, 'PROCEDURE': 8,
+    'TEXT SEARCH PARSER': 13, 'TEXT SEARCH TEMPLATE': 14, 'TEXT SEARCH DICTIONARY': 15, 'TEXT SEARCH CONFIGURATION': 16,
+    'FOREIGN DATA WRAPPER': 17, 'SERVER': 18, 'USER MAPPING': 19, 'FOREIGN TABLE': 20, 'TYPE': 6, 'DOMAIN': 6, 'FUNCTION': 8, 'PROCEDURE': 8,
     'TABLE': 20, 'VIEW': 20, 'MATERIALIZED VIEW': 20, 'SEQUENCE': 20, 'TABLE ATTACH': 21,
     'DEFAULT': 23, 'SEQUENCE OWNED BY': 23,
     'TABLE DATA': 25, 'SEQUENCE SET': 26,
@@ -110,12 +111,14 @@ SYSTEM_SCHEMA = "n.nspname !~ '^pg_' AND n.nspname <> 'information_schema'"
 CENSUS = [
     ('ordered-set or hypothetical aggregate', "SELECT count(*) FROM pg_aggregate a JOIN pg_proc p ON p.oid=a.aggfnoid JOIN pg_namespace n ON n.oid=p.pronamespace WHERE a.aggkind <> 'n' AND " + SYSTEM_SCHEMA +
      " AND NOT EXISTS (SELECT 1 FROM pg_depend d WHERE d.classid='pg_proc'::regclass AND d.objid=p.oid AND d.deptype='e')"),
-    ('foreign data wrapper or server', "SELECT (SELECT count(*) FROM pg_foreign_data_wrapper WHERE oid>=16384)+(SELECT count(*) FROM pg_foreign_server WHERE oid>=16384)"),
-    ('foreign table', "SELECT count(*) FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace WHERE c.relkind='f' AND " + SYSTEM_SCHEMA),
     ('transform', "SELECT count(*) FROM pg_transform"),
     ('large object', "SELECT count(*) FROM pg_largeobject_metadata"),
     ('base type', "SELECT count(*) FROM pg_type t JOIN pg_namespace n ON n.oid=t.typnamespace WHERE t.typtype='b' AND t.typelem=0 AND t.typrelid=0 AND " + SYSTEM_SCHEMA +
      " AND NOT EXISTS (SELECT 1 FROM pg_depend d WHERE d.classid='pg_type'::regclass AND d.objid=t.oid AND d.deptype='e')"),
+    ('privileges changed on extension members', "SELECT (SELECT count(*) FROM pg_proc p JOIN pg_depend d ON d.classid='pg_proc'::regclass AND d.objid=p.oid AND d.deptype='e' "
+     "WHERE COALESCE(p.proacl, acldefault('f', p.proowner)) IS DISTINCT FROM COALESCE((SELECT ip.initprivs FROM pg_init_privs ip WHERE ip.classoid='pg_proc'::regclass AND ip.objoid=p.oid AND ip.objsubid=0), acldefault('f', p.proowner)))"
+     " + (SELECT count(*) FROM pg_class c JOIN pg_depend d ON d.classid='pg_class'::regclass AND d.objid=c.oid AND d.deptype='e' WHERE c.relkind IN ('r','v','m','f','S') "
+     "AND COALESCE(c.relacl, (CASE WHEN c.relkind='S' THEN acldefault('s', c.relowner) ELSE acldefault('r', c.relowner) END)) IS DISTINCT FROM COALESCE((SELECT ip.initprivs FROM pg_init_privs ip WHERE ip.classoid='pg_class'::regclass AND ip.objoid=c.oid AND ip.objsubid=0), (CASE WHEN c.relkind='S' THEN acldefault('s', c.relowner) ELSE acldefault('r', c.relowner) END)))"),
     ('security label', "SELECT count(*) FROM pg_seclabel"),
     ('extension configuration table', "SELECT count(*) FROM pg_extension WHERE extconfig IS NOT NULL"),
 ]
@@ -132,8 +135,8 @@ def census(connection):
 
 
 COMMENTED_CATALOGS = ('pg_collation', 'pg_operator', 'pg_conversion', 'pg_ts_parser', 'pg_ts_template', 'pg_ts_dict', 'pg_ts_config', 'pg_event_trigger',
-                      'pg_publication', 'pg_statistic_ext', 'pg_policy', 'pg_cast', 'pg_language')
-COMMENT_BY_NAME = ('AGGREGATE', 'OPERATOR', 'COLLATION', 'CONVERSION', 'STATISTICS', 'TEXT SEARCH PARSER', 'TEXT SEARCH TEMPLATE', 'TEXT SEARCH DICTIONARY',
+                      'pg_publication', 'pg_statistic_ext', 'pg_policy', 'pg_cast', 'pg_language', 'pg_foreign_data_wrapper', 'pg_foreign_server')
+COMMENT_BY_NAME = ('FOREIGN TABLE', 'FOREIGN DATA WRAPPER', 'SERVER', 'AGGREGATE', 'OPERATOR', 'COLLATION', 'CONVERSION', 'STATISTICS', 'TEXT SEARCH PARSER', 'TEXT SEARCH TEMPLATE', 'TEXT SEARCH DICTIONARY',
                    'TEXT SEARCH CONFIGURATION', 'EVENT TRIGGER', 'PUBLICATION', 'CAST', 'PROCEDURAL LANGUAGE')
 
 
@@ -205,6 +208,7 @@ class Dumper:
             more.operators(self)
             more.conversions(self)
             more.text_search(self)
+            more.foreign_servers(self)
             more.casts(self)
             more.row_security(self)
             more.extended_statistics(self)
@@ -249,7 +253,7 @@ class Dumper:
                                 FROM pg_extension e JOIN pg_namespace n ON n.oid=e.extnamespace WHERE e.extname <> 'plpgsql'"""):
             if not self.include_schema:
                 continue
-            self.add(Item(('pg_extension', row['oid']), 'EXTENSION', row['extname'], owner=row['owner'],
+            self.add(Item(('pg_extension', row['oid']), 'EXTENSION', row['extname'], owner='',      # the vendor tool records none; pg_restore refuses an owner here
                           defn='CREATE EXTENSION IF NOT EXISTS %s WITH SCHEMA %s;\n' % (row['q'], row['nsq']),
                           drop_stmt='DROP EXTENSION %s;\n' % row['q'], name_key='EXTENSION ' + row['q']))
 
@@ -349,7 +353,7 @@ class Dumper:
                                    (SELECT quote_ident(a.amname) FROM pg_am a WHERE a.oid=c.relam AND c.relkind IN ('r','p','m')) AS am,
                                    (SELECT amname FROM pg_am WHERE oid=(SELECT oid FROM pg_am WHERE amname=current_setting('default_table_access_method'))) AS defaultam
                             FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace
-                            WHERE c.relkind IN ('r','p','v','m','S') AND """ + SYSTEM_SCHEMA + " ORDER BY c.oid")
+                            WHERE c.relkind IN ('r','p','v','m','S','f') AND """ + SYSTEM_SCHEMA + " ORDER BY c.oid")
         for row in rows:
             if not self.selected_table(row['nspname'], row['relname']) or ('pg_class', row['oid']) in self.extension_objects:
                 continue
@@ -360,7 +364,7 @@ class Dumper:
                     self.sequence(row, identity=True)
                 else:
                     self.sequence(row)
-            elif kind in ('r', 'p'):
+            elif kind in ('r', 'p', 'f'):
                 self.table(row)
             elif kind == 'v':
                 self.view(row)
@@ -412,23 +416,28 @@ class Dumper:
         attrs = q(self.c, """SELECT a.attnum, a.attname, quote_ident(a.attname) AS q, format_type(a.atttypid, a.atttypmod) AS t, a.attnotnull, a.atthasdef,
                                     a.attislocal, a.attidentity, a.attgenerated, a.attstorage, t.typstorage, a.attcompression,
                                     a.attstattarget, a.attoptions, pg_get_expr(d.adbin, d.adrelid) AS def,
+                                    (SELECT string_agg(quote_ident(option_name)||' '||quote_literal(option_value), ', ' ORDER BY option_name) FROM pg_options_to_table(a.attfdwoptions)) AS fdwopts,
                                     (SELECT quote_ident(cn.nspname)||'.'||quote_ident(cc.collname) FROM pg_collation cc JOIN pg_namespace cn ON cn.oid=cc.collnamespace
                                       WHERE cc.oid=a.attcollation AND a.attcollation <> t.typcollation) AS coll,
-                                    (SELECT conname FROM pg_constraint WHERE conrelid=a.attrelid AND contype='n' AND conkey=ARRAY[a.attnum]::int2[] LIMIT 1) AS nnname
+                                    (SELECT conname FROM pg_constraint WHERE conrelid=a.attrelid AND contype='n' AND conkey=ARRAY[a.attnum]::int2[] LIMIT 1) AS nnname,
+                                    (SELECT conislocal FROM pg_constraint WHERE conrelid=a.attrelid AND contype='n' AND conkey=ARRAY[a.attnum]::int2[] LIMIT 1) AS nnlocal
                              FROM pg_attribute a JOIN pg_type t ON t.oid=a.atttypid LEFT JOIN pg_attrdef d ON d.adrelid=a.attrelid AND d.adnum=a.attnum
                              WHERE a.attrelid=%s AND a.attnum>0 AND NOT a.attisdropped ORDER BY a.attnum""", (oid,))
         parents = q(self.c, """SELECT quote_ident(pn.nspname)||'.'||quote_ident(p.relname) AS pq, p.oid FROM pg_inherits i JOIN pg_class p ON p.oid=i.inhparent
                                JOIN pg_namespace pn ON pn.oid=p.relnamespace WHERE i.inhrelid=%s ORDER BY i.inhseqno""", (oid,))
         inherits = bool(parents) and not row['relispartition']
+        foreign = row['relkind'] == 'f'
         columns = []
         post = []
         for a in attrs:
             if inherits and not a['attislocal']:
                 # inherited column: only local differences need restating
-                if a['attnotnull']:
+                if a['attnotnull'] and (a['nnname'] is None or a['nnlocal']):      # an inherited constraint comes with the parent
                     post.append('ALTER TABLE ONLY %s ALTER COLUMN %s SET NOT NULL;' % (qualified, a['q']))
                 continue
             text = '%s %s' % (a['q'], a['t'])
+            if foreign and a['fdwopts']:
+                text += ' OPTIONS (%s)' % a['fdwopts']
             if a['coll']:
                 text += ' COLLATE ' + a['coll']
             if a['attidentity']:
@@ -467,7 +476,7 @@ class Dumper:
             else:
                 post.append('ALTER TABLE ONLY %s ADD CONSTRAINT %s %s;' % (qualified, con['n'], con['d']))
         persistence = 'UNLOGGED ' if row['relpersistence'] == 'u' else ''
-        defn = 'CREATE %sTABLE %s' % (persistence, qualified)
+        defn = 'CREATE %s%sTABLE %s' % (persistence, 'FOREIGN ' if foreign else '', qualified)
         if row['reloftype']:
             typed = q(self.c, 'SELECT format_type(%s, NULL) AS t', (row['reloftype'],))[0]['t']
             defn += ' OF ' + typed
@@ -475,6 +484,12 @@ class Dumper:
         defn += ' (\n    ' + ',\n    '.join(columns) + '\n)' if columns or not (parents and inherits) else ' (\n)'
         if inherits:
             defn += '\nINHERITS (%s)' % ', '.join(p['pq'] for p in parents)
+        if foreign:
+            server = q(self.c, """SELECT s.oid, quote_ident(s.srvname) AS q, (SELECT string_agg(quote_ident(option_name)||' '||quote_literal(option_value), ',\n    ' ORDER BY option_name)
+                                      FROM pg_options_to_table(ft.ftoptions)) AS opts FROM pg_foreign_table ft JOIN pg_foreign_server s ON s.oid=ft.ftserver WHERE ft.ftrelid=%s""", (oid,))[0]
+            defn += '\nSERVER ' + server['q']
+            if server['opts']:
+                defn += '\nOPTIONS (\n    %s\n)' % server['opts']
         if row['relkind'] == 'p':
             defn += '\nPARTITION BY ' + q(self.c, 'SELECT pg_get_partkeydef(%s) AS d', (oid,))[0]['d']
         if row['am'] and row['am'] != row['defaultam']:
@@ -486,14 +501,17 @@ class Dumper:
         defn += ';\n'
         if post:
             defn += '\n'.join(post) + '\n'
-        if row['relreplident'] not in ('d',):
+        if row['relreplident'] not in ('d',) and not foreign:
             names = {'n': 'NOTHING', 'f': 'FULL'}
             if row['relreplident'] in names:
                 defn += 'ALTER TABLE ONLY %s REPLICA IDENTITY %s;\n' % (qualified, names[row['relreplident']])
         if self.include_schema:
-            item = self.add(Item(key, 'TABLE', row['relname'], namespace=row['nspname'], owner=row['owner'], defn=defn,
-                                 drop_stmt='DROP TABLE %s;\n' % qualified, relkind=ord(row['relkind']), name_key='TABLE ' + qualified,
+            description = 'FOREIGN TABLE' if foreign else 'TABLE'
+            item = self.add(Item(key, description, row['relname'], namespace=row['nspname'], owner=row['owner'], defn=defn,
+                                 drop_stmt='DROP %s %s;\n' % (description, qualified), relkind=ord(row['relkind']), name_key=description + ' ' + qualified,
                                  tablespace=row['tablespace'] or '', tableam=row['am'] or ''))
+            if foreign:
+                item.deps.add(('pg_foreign_server', server['oid']))
             if row['relispartition']:
                 bound = q(self.c, """SELECT pg_get_expr(relpartbound, oid) AS b, (SELECT quote_ident(pn.nspname)||'.'||quote_ident(p.relname) FROM pg_inherits i JOIN pg_class p ON p.oid=i.inhparent
                                        JOIN pg_namespace pn ON pn.oid=p.relnamespace WHERE i.inhrelid=c.oid) AS parent, (SELECT inhparent FROM pg_inherits WHERE inhrelid=c.oid) AS parent_oid
@@ -643,7 +661,7 @@ class Dumper:
         for item in list(self.items.values()):
             if item.key[0] in ('pg_namespace', 'pg_extension', 'pg_type', 'pg_proc', 'pg_constraint', 'pg_trigger', 'pg_rewrite', 'index') or \
                     item.key[0] in COMMENTED_CATALOGS or \
-                    (item.key[0] == 'pg_class' and item.desc in ('TABLE', 'VIEW', 'MATERIALIZED VIEW', 'SEQUENCE')):
+                    (item.key[0] == 'pg_class' and item.desc in ('TABLE', 'VIEW', 'MATERIALIZED VIEW', 'SEQUENCE', 'FOREIGN TABLE')):
                 objects.append(item)
         for item in objects:
             catalog, oid = item.key
@@ -656,12 +674,14 @@ class Dumper:
                     target = self.comment_target(item)
                     tag = item.desc + ' ' + item.tag
                 else:
-                    if item.desc not in ('TABLE', 'VIEW', 'MATERIALIZED VIEW'):
+                    if item.desc not in ('TABLE', 'VIEW', 'MATERIALIZED VIEW', 'FOREIGN TABLE'):
                         continue
                     column = q(self.c, 'SELECT quote_ident(attname) AS q, attname FROM pg_attribute WHERE attrelid=%s AND attnum=%s', (oid, row['objsubid']))
                     if not column:
                         continue
                     target = 'COLUMN %s.%s' % (item.name_key.split(' ', 1)[1] if item.desc == 'TABLE' else item.name_key.split(' ', 1)[1], column[0]['q'])
+                    if item.desc == 'FOREIGN TABLE':
+                        target = 'COLUMN %s.%s' % (item.name_key.split(' ', 2)[2], column[0]['q'])
                     if item.desc in ('VIEW', 'MATERIALIZED VIEW'):
                         target = 'COLUMN %s.%s' % (item.name_key.split(' ', 1)[1] if item.desc == 'VIEW' else item.name_key.split(' ', 2)[2], column[0]['q'])
                     tag = 'COLUMN %s.%s' % (item.tag, column[0]['attname'])
@@ -693,12 +713,14 @@ class Dumper:
         return None
 
     def acls(self):
-        letters = {'TABLE': 'r', 'VIEW': 'r', 'MATERIALIZED VIEW': 'r', 'SEQUENCE': 's', 'SCHEMA': 'n', 'FUNCTION': 'f', 'PROCEDURE': 'f', 'AGGREGATE': 'f', 'TYPE': 'T', 'DOMAIN': 'T'}
+        letters = {'TABLE': 'r', 'VIEW': 'r', 'MATERIALIZED VIEW': 'r', 'SEQUENCE': 's', 'SCHEMA': 'n', 'FUNCTION': 'f', 'PROCEDURE': 'f', 'AGGREGATE': 'f', 'TYPE': 'T', 'DOMAIN': 'T',
+               'FOREIGN TABLE': 'r', 'FOREIGN DATA WRAPPER': 'F', 'SERVER': 'S'}
         for item in list(self.items.values()):
-            if item.desc not in letters or item.key[0] not in ('pg_class', 'pg_namespace', 'pg_proc', 'pg_type'):
+            if item.desc not in letters or item.key[0] not in ('pg_class', 'pg_namespace', 'pg_proc', 'pg_type', 'pg_foreign_data_wrapper', 'pg_foreign_server'):
                 continue
             catalog, oid = item.key
-            column = {'pg_class': ('relacl', 'relowner'), 'pg_namespace': ('nspacl', 'nspowner'), 'pg_proc': ('proacl', 'proowner'), 'pg_type': ('typacl', 'typowner')}[catalog]
+            column = {'pg_class': ('relacl', 'relowner'), 'pg_namespace': ('nspacl', 'nspowner'), 'pg_proc': ('proacl', 'proowner'), 'pg_type': ('typacl', 'typowner'),
+                      'pg_foreign_data_wrapper': ('fdwacl', 'fdwowner'), 'pg_foreign_server': ('srvacl', 'srvowner')}[catalog]
             row = q(self.c, '''SELECT %s IS NOT NULL AND %s <> acldefault(%%s, %s)
                                       AND NOT EXISTS (SELECT 1 FROM pg_init_privs ip WHERE ip.classoid=%%s::regclass AND ip.objoid=%s.oid AND ip.objsubid=0 AND ip.initprivs=%s)
                                       AS custom FROM %s WHERE oid=%%s''' % (column[0], column[0], column[1], catalog, column[0], catalog), (letters[item.desc], catalog, oid))
@@ -711,8 +733,9 @@ class Dumper:
             if any(g['grantor_name'] != owner for g in grants):
                 raise DumpUnsupported({'privilege granted by a role other than the owner': 1})
             object_kind = {'TABLE': 'TABLE', 'VIEW': 'TABLE', 'MATERIALIZED VIEW': 'TABLE', 'SEQUENCE': 'SEQUENCE', 'SCHEMA': 'SCHEMA', 'FUNCTION': 'FUNCTION', 'AGGREGATE': 'FUNCTION',
-                           'PROCEDURE': 'PROCEDURE', 'TYPE': 'TYPE', 'DOMAIN': 'DOMAIN'}[item.desc]
-            target = '%s %s' % (object_kind, item.name_key.split(' ', 1)[1] if item.desc != 'MATERIALIZED VIEW' else item.name_key.split(' ', 2)[2])
+                           'PROCEDURE': 'PROCEDURE', 'TYPE': 'TYPE', 'DOMAIN': 'DOMAIN', 'FOREIGN TABLE': 'TABLE',
+                           'FOREIGN DATA WRAPPER': 'FOREIGN DATA WRAPPER', 'SERVER': 'FOREIGN SERVER'}[item.desc]
+            target = '%s %s' % (object_kind, item.name_key[len(item.desc) + 1:])
             if item.desc == 'AGGREGATE':
                 target = target.replace('(*)', '()')       # privileges name an aggregate as a function
             statements = ['REVOKE ALL ON %s FROM PUBLIC;' % target, 'REVOKE ALL ON %s FROM %s;' % (target, ident_static(owner))]
@@ -1063,8 +1086,8 @@ def write_plain(path, entries, data_for, *, dbname, remote_version, clean=False)
 
 CLEAN_DESCS = ('FK CONSTRAINT', 'SCHEMA', 'EXTENSION', 'TYPE', 'DOMAIN', 'FUNCTION', 'PROCEDURE', 'SEQUENCE', 'TABLE', 'VIEW', 'MATERIALIZED VIEW', 'CAST', 'COLLATION', 'EVENT TRIGGER',
                'AGGREGATE', 'OPERATOR', 'CONVERSION', 'TEXT SEARCH PARSER', 'TEXT SEARCH TEMPLATE', 'TEXT SEARCH DICTIONARY', 'TEXT SEARCH CONFIGURATION',
-               'PUBLICATION', 'PROCEDURAL LANGUAGE')
-_DROP_KINDS = ('CAST', 'COLLATION', 'EVENT TRIGGER', 'AGGREGATE', 'OPERATOR', 'CONVERSION', 'TEXT SEARCH PARSER', 'TEXT SEARCH TEMPLATE',
+               'PUBLICATION', 'PROCEDURAL LANGUAGE', 'FOREIGN TABLE', 'SERVER', 'FOREIGN DATA WRAPPER', 'USER MAPPING')
+_DROP_KINDS = ('FOREIGN TABLE', 'SERVER', 'FOREIGN DATA WRAPPER', 'USER MAPPING', 'CAST', 'COLLATION', 'EVENT TRIGGER', 'AGGREGATE', 'OPERATOR', 'CONVERSION', 'TEXT SEARCH PARSER', 'TEXT SEARCH TEMPLATE',
                'TEXT SEARCH DICTIONARY', 'TEXT SEARCH CONFIGURATION', 'PUBLICATION', 'PROCEDURAL LANGUAGE', 'TABLE', 'VIEW', 'MATERIALIZED VIEW', 'SEQUENCE', 'TYPE', 'DOMAIN', 'FUNCTION', 'PROCEDURE', 'SCHEMA', 'EXTENSION')
 
 
@@ -1109,14 +1132,14 @@ OWNED = {'TABLE': 'TABLE', 'VIEW': 'VIEW', 'MATERIALIZED VIEW': 'MATERIALIZED VI
          'DOMAIN': 'DOMAIN', 'FUNCTION': 'FUNCTION', 'PROCEDURE': 'PROCEDURE', 'SCHEMA': 'SCHEMA', 'COLLATION': 'COLLATION', 'STATISTICS': 'STATISTICS',
          'AGGREGATE': 'AGGREGATE', 'OPERATOR': 'OPERATOR', 'CONVERSION': 'CONVERSION', 'TEXT SEARCH DICTIONARY': 'TEXT SEARCH DICTIONARY',
          'TEXT SEARCH CONFIGURATION': 'TEXT SEARCH CONFIGURATION', 'PUBLICATION': 'PUBLICATION', 'EVENT TRIGGER': 'EVENT TRIGGER',
-         'PROCEDURAL LANGUAGE': 'PROCEDURAL LANGUAGE'}
+         'PROCEDURAL LANGUAGE': 'PROCEDURAL LANGUAGE', 'FOREIGN TABLE': 'FOREIGN TABLE', 'SERVER': 'SERVER', 'FOREIGN DATA WRAPPER': 'FOREIGN DATA WRAPPER'}
 
 
 def owner_statement(entry):
     kind = OWNED.get(entry.desc)
     if not kind or not entry.owner:
         return ''
-    if entry.desc in ('SCHEMA', 'PUBLICATION', 'EVENT TRIGGER', 'PROCEDURAL LANGUAGE'):
+    if entry.desc in ('SCHEMA', 'PUBLICATION', 'EVENT TRIGGER', 'PROCEDURAL LANGUAGE', 'SERVER', 'FOREIGN DATA WRAPPER'):
         target = ident_static(entry.tag)
     elif entry.desc == 'OPERATOR':
         sides = [re.search(r'^\s+%s = (.+?),?$' % word, entry.defn, re.M) for word in ('LEFTARG', 'RIGHTARG')]

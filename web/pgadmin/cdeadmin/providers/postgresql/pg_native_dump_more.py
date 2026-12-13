@@ -485,3 +485,54 @@ def publications(dumper):
                           owner=row['owner'], defn='ALTER PUBLICATION %s ADD TABLES IN SCHEMA %s;\n' % (row['q'], ns['nsq']),
                           name_key='PUBLICATION TABLES IN SCHEMA %s %s' % (row['q'], ns['nsq']), section=pa.SECTION_POST_DATA)
             entry.deps.update({publication.key, ('pg_namespace', ns['nsoid'])})
+
+
+def _options(expression, separator=',\n    '):
+    return ("(SELECT string_agg(quote_ident(option_name)||' '||quote_literal(option_value), '%s' ORDER BY option_name) "
+            "FROM pg_options_to_table(%s))" % (separator.replace("'", "''"), expression))
+
+
+def foreign_servers(dumper):
+    """Foreign data wrappers, servers and user mappings (foreign tables are built with the other tables)."""
+    for row in _q(dumper, """SELECT w.oid, w.fdwname, quote_ident(w.fdwname) AS q, pg_get_userbyid(w.fdwowner) AS owner, w.fdwhandler, w.fdwvalidator,
+                                    %s AS handler, %s AS validator, %s AS opts
+                             FROM pg_foreign_data_wrapper w WHERE w.oid >= 16384 ORDER BY w.oid""" % (
+            _fn('NULLIF(w.fdwhandler,0)'), _fn('NULLIF(w.fdwvalidator,0)'), _options('w.fdwoptions'))):
+        if _ext(dumper, 'pg_foreign_data_wrapper', row['oid']):
+            continue
+        text = 'CREATE FOREIGN DATA WRAPPER %s' % row['q']
+        if row['handler']:
+            text += '\n    HANDLER %s' % row['handler']
+        if row['validator']:
+            text += '\n    VALIDATOR %s' % row['validator']
+        if row['opts']:
+            text += '\n    OPTIONS (\n    %s\n)' % row['opts']
+        item = _item(dumper, ('pg_foreign_data_wrapper', row['oid']), 'FOREIGN DATA WRAPPER', row['fdwname'], owner=row['owner'], defn=text + ';\n',
+                     drop_stmt='DROP FOREIGN DATA WRAPPER %s;\n' % row['q'], name_key='FOREIGN DATA WRAPPER ' + row['q'])
+        for column in ('fdwhandler', 'fdwvalidator'):
+            if row[column]:
+                item.deps.add(('pg_proc', row[column]))
+    for row in _q(dumper, """SELECT s.oid, s.srvname, quote_ident(s.srvname) AS q, s.srvfdw, s.srvtype, s.srvversion, quote_ident(w.fdwname) AS wq,
+                                    pg_get_userbyid(s.srvowner) AS owner, %s AS opts
+                             FROM pg_foreign_server s JOIN pg_foreign_data_wrapper w ON w.oid=s.srvfdw ORDER BY s.oid""" % _options('s.srvoptions')):
+        text = 'CREATE SERVER %s' % row['q']
+        if row['srvtype']:
+            text += ' TYPE %s' % _literal(dumper, row['srvtype'])
+        if row['srvversion']:
+            text += ' VERSION %s' % _literal(dumper, row['srvversion'])
+        text += ' FOREIGN DATA WRAPPER %s' % row['wq']
+        if row['opts']:
+            text += '\n    OPTIONS (\n    %s\n)' % row['opts']
+        server = _item(dumper, ('pg_foreign_server', row['oid']), 'SERVER', row['srvname'], owner=row['owner'], defn=text + ';\n',
+                       drop_stmt='DROP SERVER %s;\n' % row['q'], name_key='SERVER ' + row['q'])
+        server.deps.add(('pg_foreign_data_wrapper', row['srvfdw']))
+        for mapping in _q(dumper, """SELECT m.oid, m.umuser, CASE WHEN m.umuser=0 THEN 'PUBLIC' ELSE quote_ident(pg_get_userbyid(m.umuser)) END AS who,
+                                            CASE WHEN m.umuser=0 THEN 'public' ELSE pg_get_userbyid(m.umuser) END AS rolename, %s AS opts
+                                     FROM pg_user_mapping m WHERE m.umserver=%%s ORDER BY m.oid""" % _options('m.umoptions'), (row['oid'],)):
+            text = 'CREATE USER MAPPING FOR %s SERVER %s' % (mapping['who'], row['q'])
+            if mapping['opts']:
+                text += '\n    OPTIONS (\n    %s\n)' % mapping['opts']
+            entry = _item(dumper, ('pg_user_mapping', mapping['oid']), 'USER MAPPING', '%s SERVER %s' % (mapping['rolename'], row['srvname']), owner=row['owner'],
+                          defn=text + ';\n', drop_stmt='DROP USER MAPPING FOR %s SERVER %s;\n' % (mapping['who'], row['q']),
+                          name_key='USER MAPPING %s SERVER %s' % (mapping['who'], row['q']))
+            entry.deps.add(server.key)
