@@ -3915,6 +3915,13 @@ class SqlSurfaceHostService:
 
         with self._lock:
             existing = self._surfaces.get(surface_id)
+            if existing is not None and (
+                    existing.user_id != user_id
+                    or existing.server_id != server_id):
+                # The client's surface id repeats across servers; never hand
+                # one server's editor state to another.
+                self._surfaces.pop(surface_id, None)
+                existing = None
             if existing is not None and existing.user_id == user_id:
                 if request.get('database_target_id') and not existing.database_target_id:
                     existing.database_target_id = request.get('database_target_id')

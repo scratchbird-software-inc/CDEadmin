@@ -660,3 +660,39 @@ def test_column_comment_enrichment_from_child_resources_and_128_char_cap(tmp_pat
     assert len(cols_by_name['BALANCE']['comment']) == 128
 
 
+
+
+def test_reused_client_surface_id_does_not_carry_another_servers_scope(tmp_path):
+    """The client's surface id repeats per page; a second server or table must
+    get its own surface, not the first one's database target and rows."""
+    host = DataSurfaceHostService(
+        layout_store=SurfaceLayoutStore(tmp_path / 'layouts.db'))
+    ws = FakeFirebirdWorkspaceService()
+    first = host._get_or_create_surface(ws, _make_server(), {
+        'surface_id': 'ds-shared', 'target_resource': _target(),
+        'database_target_id': 'target-a', 'language_profile': 'firebird-sql',
+    })
+    again = host._get_or_create_surface(ws, _make_server(), {
+        'surface_id': 'ds-shared', 'target_resource': _target(),
+        'database_target_id': 'target-a',
+    })
+    assert again is first
+
+    other_server = host._get_or_create_surface(
+        ws, SimpleNamespace(id=9, user_id=1), {
+            'surface_id': 'ds-shared', 'target_resource': _target(),
+            'database_target_id': 'target-b',
+            'language_profile': 'firebird-sql',
+        })
+    assert other_server is not first
+    assert other_server.server_id == 9
+    assert other_server.database_target_id == 'target-b'
+
+    other_table = host._get_or_create_surface(
+        ws, SimpleNamespace(id=9, user_id=1), {
+            'surface_id': 'ds-shared',
+            'target_resource': {**_target(), 'resource_id': 'table:OTHER'},
+            'database_target_id': 'target-b',
+        })
+    assert other_table is not other_server
+    assert other_table.target_resource['resource_id'] == 'table:OTHER'

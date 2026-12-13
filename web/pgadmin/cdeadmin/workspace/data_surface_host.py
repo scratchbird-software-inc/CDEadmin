@@ -754,6 +754,20 @@ class DataSurfaceHostService:
         if len(surface.messages) > 500:
             surface.messages = surface.messages[-500:]
 
+    @staticmethod
+    def _same_surface_scope(existing, user_id, server_id, request):
+        """True when a request addresses the same server, database and object."""
+        if existing.user_id != user_id or existing.server_id != server_id:
+            return False
+        db_target = request.get('database_target_id') or None
+        if db_target is not None and db_target != existing.database_target_id:
+            return False
+        resource = (request.get('target_resource') or {}).get('resource_id')
+        known = (existing.target_resource or {}).get('resource_id')
+        if resource and known and resource != known:
+            return False
+        return True
+
     def _get_or_create_surface(
         self,
         workspace_service: Any,
@@ -768,7 +782,22 @@ class DataSurfaceHostService:
 
         with self._lock:
             existing = self._surfaces.get(surface_id)
-            if existing is not None and existing.user_id == user_id:
+            if existing is not None and not self._same_surface_scope(
+                    existing, user_id, server_id, request):
+                # The client's surface id is only unique per page: the same
+                # instance id is reused for another server, database or
+                # table.  Retire the old surface rather than serve its rows
+                # and its (now wrong) database target.
+                self._surfaces.pop(surface_id, None)
+                if existing.user_id == user_id and existing.session_id:
+                    try:
+                        workspace_service.close_session(
+                            server, existing.session_id,
+                            existing.database_target_id)
+                    except Exception:
+                        pass
+                existing = None
+            if existing is not None:
                 self._surfaces.move_to_end(surface_id)
                 return existing
 
