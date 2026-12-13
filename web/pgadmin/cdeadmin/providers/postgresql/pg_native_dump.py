@@ -113,10 +113,8 @@ CENSUS = [
      " AND NOT EXISTS (SELECT 1 FROM pg_depend d WHERE d.classid='pg_proc'::regclass AND d.objid=p.oid AND d.deptype='e')"),
     ('transform', "SELECT count(*) FROM pg_transform"),
     ('large object', "SELECT count(*) FROM pg_largeobject_metadata"),
-    ('privileges changed on extension members', "SELECT (SELECT count(*) FROM pg_proc p JOIN pg_depend d ON d.classid='pg_proc'::regclass AND d.objid=p.oid AND d.deptype='e' "
-     "WHERE COALESCE(p.proacl, acldefault('f', p.proowner)) IS DISTINCT FROM COALESCE((SELECT ip.initprivs FROM pg_init_privs ip WHERE ip.classoid='pg_proc'::regclass AND ip.objoid=p.oid AND ip.objsubid=0), acldefault('f', p.proowner)))"
-     " + (SELECT count(*) FROM pg_class c JOIN pg_depend d ON d.classid='pg_class'::regclass AND d.objid=c.oid AND d.deptype='e' WHERE c.relkind IN ('r','v','m','f','S') "
-     "AND COALESCE(c.relacl, (CASE WHEN c.relkind='S' THEN acldefault('s', c.relowner) ELSE acldefault('r', c.relowner) END)) IS DISTINCT FROM COALESCE((SELECT ip.initprivs FROM pg_init_privs ip WHERE ip.classoid='pg_class'::regclass AND ip.objoid=c.oid AND ip.objsubid=0), (CASE WHEN c.relkind='S' THEN acldefault('s', c.relowner) ELSE acldefault('r', c.relowner) END)))"),
+    ('privileges changed on extension member columns', "SELECT count(*) FROM pg_attribute a JOIN pg_class c ON c.oid=a.attrelid JOIN pg_depend d ON d.classid='pg_class'::regclass AND d.objid=c.oid AND d.deptype='e' "
+     "WHERE a.attnum > 0 AND COALESCE(a.attacl, '{}'::aclitem[]) IS DISTINCT FROM COALESCE((SELECT ip.initprivs FROM pg_init_privs ip WHERE ip.classoid='pg_class'::regclass AND ip.objoid=c.oid AND ip.objsubid=a.attnum), '{}'::aclitem[])"),
     ('security label', "SELECT count(*) FROM pg_seclabel"),
     ('extension configuration table', "SELECT count(*) FROM pg_extension WHERE extconfig IS NOT NULL"),
 ]
@@ -219,6 +217,7 @@ class Dumper:
         if self.include_acl:
             self.acls()
             more.column_privileges(self)
+            more.extension_privileges(self)
         self.dependencies()
         self.order_data_by_foreign_keys()
 

@@ -80,6 +80,8 @@ GRANT SELECT ON app.parent TO ut04_role;
 GRANT USAGE ON SCHEMA app TO ut04_role;
 GRANT SELECT, UPDATE ON SEQUENCE app.free_seq TO PUBLIC;
 CREATE EXTENSION file_fdw;
+CREATE EXTENSION pg_buffercache;
+CREATE EXTENSION citext;
 CREATE TYPE app.ut04_base;
 CREATE FUNCTION app.ut04_in(cstring) RETURNS app.ut04_base LANGUAGE internal IMMUTABLE STRICT AS 'textin';
 CREATE FUNCTION app.ut04_out(app.ut04_base) RETURNS cstring LANGUAGE internal IMMUTABLE STRICT AS 'textout';
@@ -160,6 +162,10 @@ COMMENT ON FOREIGN DATA WRAPPER ut04_wrap IS 'wrap';
 GRANT USAGE ON FOREIGN DATA WRAPPER ut04_wrap TO ut04_role;
 GRANT USAGE ON FOREIGN SERVER ut04_srv TO PUBLIC;
 GRANT SELECT ON app.ut04_ft TO ut04_role;
+GRANT EXECUTE ON FUNCTION public.file_fdw_handler() TO ut04_role;
+REVOKE EXECUTE ON FUNCTION public.file_fdw_validator(text[], oid) FROM PUBLIC;
+GRANT SELECT ON public.pg_buffercache TO ut04_role;
+GRANT USAGE ON TYPE public.citext TO ut04_role WITH GRANT OPTION;
 COMMENT ON FUNCTION app.add(integer, integer) IS 'adds';
 COMMENT ON INDEX app.child_parent_idx IS 'partial';
 INSERT INTO app.parent (name, mood, amount, tags, blobby, p, n) SELECT 'p' || g, 'happy', g * 3.5, ARRAY['a','b' || g], decode('00ff' || lpad(to_hex(g),2,'0'),'hex'), ROW(g,'x')::app.pair, g FROM generate_series(1,20) g;
@@ -270,7 +276,7 @@ def test_fixture_holds_every_follow_up_kind(source):
     for marker in ('CREATE POLICY', 'CREATE EVENT TRIGGER', 'CREATE STATISTICS', 'ALTER DEFAULT PRIVILEGES', 'CREATE CAST', 'GRANT SELECT(id', 'CREATE COLLATION',
                    'FORCE ROW LEVEL', 'CREATE AGGREGATE', 'CREATE OPERATOR', 'CREATE CONVERSION', 'CREATE TEXT SEARCH PARSER', 'CREATE TEXT SEARCH TEMPLATE',
                    'CREATE TEXT SEARCH DICTIONARY', 'CREATE TEXT SEARCH CONFIGURATION', 'CREATE PUBLICATION', 'ADD TABLE ONLY', 'ADD TABLES IN SCHEMA',
-                   "CREATE FOREIGN DATA WRAPPER", "CREATE TYPE app.ut04_base (", "CREATE TYPE app.ut04_fix;", "COMMENT ON TYPE app.ut04_fix", "CREATE SERVER", "CREATE USER MAPPING", "CREATE FOREIGN TABLE", "COMMENT ON FOREIGN TABLE", "ON FOREIGN SERVER ut04_srv", "COMMENT ON AGGREGATE", "COMMENT ON OPERATOR", "COMMENT ON PUBLICATION", "ALTER AGGREGATE app.ut04_sum(integer) OWNER TO ut04_role"):
+                   "CREATE FOREIGN DATA WRAPPER", "GRANT ALL ON FUNCTION public.file_fdw_handler", "pg_buffercache TO ut04_role", "ON TYPE public.citext TO ut04_role WITH GRANT OPTION", "CREATE TYPE app.ut04_base (", "CREATE TYPE app.ut04_fix;", "COMMENT ON TYPE app.ut04_fix", "CREATE SERVER", "CREATE USER MAPPING", "CREATE FOREIGN TABLE", "COMMENT ON FOREIGN TABLE", "ON FOREIGN SERVER ut04_srv", "COMMENT ON AGGREGATE", "COMMENT ON OPERATOR", "COMMENT ON PUBLICATION", "ALTER AGGREGATE app.ut04_sum(integer) OWNER TO ut04_role"):
         assert marker in text, marker
 
 
@@ -420,12 +426,12 @@ def test_restore_options(source):
 def test_unsupported_objects_are_refused_by_name_not_dropped(source):
     with connect('ut04src') as c:
         large = c.execute('SELECT lo_create(0)').fetchone()[0]
-        c.execute('GRANT EXECUTE ON FUNCTION public.file_fdw_handler() TO ut04_role')
+        c.execute('GRANT SELECT (relfilenode) ON public.pg_buffercache TO ut04_role')
         c.execute('CREATE AGGREGATE app.ut04_ord(float8 ORDER BY float8) (sfunc = ordered_set_transition, stype = internal, finalfunc = percentile_disc_final, finalfunc_extra)')
     try:
         with connect('ut04src') as c, pytest.raises(nd.DumpUnsupported) as info:
             nd.dump_database(c, str(source['dir'] / 'refused.dump'))
-        assert 'ordered-set or hypothetical aggregate' in info.value.found and 'large object' in info.value.found and 'privileges changed on extension members' in info.value.found
+        assert 'ordered-set or hypothetical aggregate' in info.value.found and 'large object' in info.value.found and 'privileges changed on extension member columns' in info.value.found
         assert not os.path.exists(str(source['dir'] / 'refused.dump'))
         with connect('ut04src') as c:
             report = nd.dump_database(c, str(source['dir'] / 'allowed.dump'), allow_unsupported=True)
@@ -434,7 +440,7 @@ def test_unsupported_objects_are_refused_by_name_not_dropped(source):
         with connect('ut04src') as c:
             c.execute('DROP AGGREGATE app.ut04_ord(float8 ORDER BY float8)')
             c.execute('SELECT lo_unlink(%s)', (large,))
-            c.execute('REVOKE EXECUTE ON FUNCTION public.file_fdw_handler() FROM ut04_role')
+            c.execute('REVOKE SELECT (relfilenode) ON public.pg_buffercache FROM ut04_role')
 
 
 def test_procedural_language_with_system_handlers_round_trips(source):

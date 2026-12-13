@@ -597,3 +597,72 @@ def base_types(dumper):
             if row[column]:
                 full.deps.add(('pg_proc', row[column]))
                 dumper.support_functions[row[column]] = full.key
+
+
+# ---------------------------------------------------------------------------
+# follow-up 5: privileges changed on extension members
+# ---------------------------------------------------------------------------
+def _acl_rows(dumper, expression):
+    return {(r['grantee'], r['priv']): (r['is_grantable'], r['grantor'], r['who']) for r in _q(
+        dumper, """SELECT x.grantee, x.privilege_type AS priv, x.is_grantable, pg_get_userbyid(x.grantor) AS grantor,
+                          CASE WHEN x.grantee=0 THEN 'PUBLIC' ELSE quote_ident(pg_get_userbyid(x.grantee)) END AS who
+                   FROM (SELECT (aclexplode(%s)).*) x""" % expression)}
+
+
+def extension_privileges(dumper):
+    """Grants and revokes on objects an extension owns, relative to the privileges its script left (pg_init_privs)."""
+    from .pg_native_dump import DumpUnsupported
+    specs = (
+        ('pg_proc', 'proacl', 'proowner', "acldefault('f', o.proowner)", """SELECT o.oid, o.prokind AS kind, o.oid::regprocedure::text AS name, n.nspname, pg_get_userbyid(o.proowner) AS owner, o.proowner AS ownerid
+                                                FROM pg_proc o JOIN pg_namespace n ON n.oid=o.pronamespace"""),
+        ('pg_class', 'relacl', 'relowner', "(CASE WHEN o.relkind='S' THEN acldefault('s', o.relowner) ELSE acldefault('r', o.relowner) END)", """SELECT o.oid, o.relkind AS kind, quote_ident(n.nspname)||'.'||quote_ident(o.relname) AS name, n.nspname,
+                                                pg_get_userbyid(o.relowner) AS owner, o.relowner AS ownerid
+                                                FROM pg_class o JOIN pg_namespace n ON n.oid=o.relnamespace WHERE o.relkind IN ('r','p','v','m','f','S')"""),
+        ('pg_type', 'typacl', 'typowner', "acldefault('T', o.typowner)", """SELECT o.oid, o.typtype AS kind, quote_ident(n.nspname)||'.'||quote_ident(o.typname) AS name, n.nspname, pg_get_userbyid(o.typowner) AS owner, o.typowner AS ownerid
+                                                FROM pg_type o JOIN pg_namespace n ON n.oid=o.typnamespace WHERE o.typelem = 0 OR o.typtype <> 'b'"""),
+    )
+    from .pg_native_dump import SYSTEM_SCHEMA
+    for catalog, acl, owner_column, letter, select in specs:
+        glue = ' AND ' if ' WHERE ' in select else ' WHERE '
+        rows = _q(dumper, """%s%s%s AND EXISTS (SELECT 1 FROM pg_depend xd WHERE xd.classid='%s'::regclass AND xd.objid=o.oid AND xd.deptype='e')
+                              AND COALESCE(o.%s, %s) IS DISTINCT FROM
+                                  COALESCE((SELECT ip.initprivs FROM pg_init_privs ip WHERE ip.classoid='%s'::regclass AND ip.objoid=o.oid AND ip.objsubid=0), %s)
+                              ORDER BY o.oid""" % (select, glue, SYSTEM_SCHEMA, catalog, acl, letter, catalog, letter))
+        for row in rows:
+            if not dumper.selected_schema(row['nspname']):
+                continue
+            default = ("'s'" if row['kind'] == 'S' else "'r'") if catalog == 'pg_class' else ("'f'" if catalog == 'pg_proc' else "'T'")
+            baseline = _acl_rows(dumper, "COALESCE((SELECT ip.initprivs FROM pg_init_privs ip WHERE ip.classoid='%s'::regclass AND ip.objoid=%d AND ip.objsubid=0), acldefault(%s, %d))" % (
+                catalog, row['oid'], default, row['ownerid']))
+            current = _acl_rows(dumper, "COALESCE((SELECT %s FROM %s WHERE oid=%d), acldefault(%s, %d))" % (acl, catalog, row['oid'], default, row['ownerid']))
+            if any(entry[1] != row['owner'] for entry in current.values()):
+                raise DumpUnsupported({'privilege granted by a role other than the owner': 1})
+            if catalog == 'pg_proc':
+                kind = 'PROCEDURE' if row['kind'] == 'p' else 'FUNCTION'
+            elif catalog == 'pg_class':
+                kind = 'SEQUENCE' if row['kind'] == 'S' else 'TABLE'
+            else:
+                kind = 'DOMAIN' if row['kind'] == 'd' else 'TYPE'
+            target = '%s %s' % (kind, row['name'])
+            statements = []
+            for who in sorted({entry[2] for entry in baseline.values()} | {entry[2] for entry in current.values()}):
+                for privilege in sorted({key[1] for key in list(baseline) + list(current)}):
+                    before = next((v for k, v in baseline.items() if k[1] == privilege and v[2] == who), None)
+                    after = next((v for k, v in current.items() if k[1] == privilege and v[2] == who), None)
+                    if before == after or (before and after and before[0] == after[0]):
+                        continue
+                    if after is None:
+                        statements.append('REVOKE %s ON %s FROM %s;' % (privilege, target, who))
+                    elif before is None:
+                        statements.append('GRANT %s ON %s TO %s%s;' % (privilege, target, who, ' WITH GRANT OPTION' if after[0] else ''))
+                    elif before[0] and not after[0]:
+                        statements.append('REVOKE GRANT OPTION FOR %s ON %s FROM %s;' % (privilege, target, who))
+                    else:
+                        statements.append('GRANT %s ON %s TO %s WITH GRANT OPTION;' % (privilege, target, who))
+            if not statements:
+                continue
+            extension = _q(dumper, "SELECT refobjid FROM pg_depend WHERE classid=%s::regclass AND objid=%s AND deptype='e' AND refclassid='pg_extension'::regclass", (catalog, row['oid']))
+            item = _item(dumper, ('extension_acl', catalog, row['oid']), 'ACL', '%s %s' % (kind, row['name']), namespace=row['nspname'], owner=row['owner'],
+                         defn='\n'.join(statements) + '\n', name_key='ACL EXTENSION MEMBER %s %s' % (kind, row['name']), section=pa.SECTION_NONE)
+            if extension:
+                item.deps.add(('pg_extension', extension[0]['refobjid']))
