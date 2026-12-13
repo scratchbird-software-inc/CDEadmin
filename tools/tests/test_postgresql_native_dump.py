@@ -82,6 +82,8 @@ GRANT SELECT, UPDATE ON SEQUENCE app.free_seq TO PUBLIC;
 CREATE EXTENSION file_fdw;
 CREATE EXTENSION pg_buffercache;
 CREATE EXTENSION citext;
+CREATE EXTENSION ut04cfg;
+INSERT INTO public.ut04_cfg_plain (k, v) VALUES ('a', 'one'), ('b', E'tab\there');
 CREATE TYPE app.ut04_base;
 CREATE FUNCTION app.ut04_in(cstring) RETURNS app.ut04_base LANGUAGE internal IMMUTABLE STRICT AS 'textin';
 CREATE FUNCTION app.ut04_out(app.ut04_base) RETURNS cstring LANGUAGE internal IMMUTABLE STRICT AS 'textout';
@@ -247,8 +249,30 @@ def digest(db):
     return out
 
 
+EXTENSION_DIR = '/usr/share/postgresql/18/extension'
+TEST_EXTENSIONS = {
+    'ut04cfg': """CREATE TABLE ut04_cfg_plain (id serial PRIMARY KEY, k text NOT NULL, v text);
+SELECT pg_catalog.pg_extension_config_dump('ut04_cfg_plain', '');
+SELECT pg_catalog.pg_extension_config_dump(pg_get_serial_sequence('ut04_cfg_plain', 'id'), '');
+""",
+    'ut04cond': """CREATE TABLE ut04_cfg_cond (k text PRIMARY KEY, builtin boolean NOT NULL DEFAULT false);
+SELECT pg_catalog.pg_extension_config_dump('ut04_cfg_cond', 'WHERE NOT builtin');
+""",
+}
+
+
+def install_test_extensions():
+    """Two disposable extensions that register configuration tables, written into the throwaway server."""
+    for name, script in TEST_EXTENSIONS.items():
+        control = "comment = 'UT-04 test extension'\ndefault_version = '1.0'\nrelocatable = false\n"
+        for suffix, text in (('.control', control), ('--1.0.sql', script)):
+            done = vendor('sh', '-c', 'cat > %s/%s%s' % (EXTENSION_DIR, name, suffix), stdin=text)
+            assert done.returncode == 0, done.stderr
+
+
 @pytest.fixture(scope='module')
 def source(tmp_path_factory):
+    install_test_extensions()
     with connect('postgres') as c:
         c.execute('DROP DATABASE IF EXISTS ut04src WITH (FORCE)')
         c.execute('DROP ROLE IF EXISTS ut04_role')
@@ -281,13 +305,13 @@ def test_fixture_holds_every_follow_up_kind(source):
     for marker in ('CREATE POLICY', 'CREATE EVENT TRIGGER', 'CREATE STATISTICS', 'ALTER DEFAULT PRIVILEGES', 'CREATE CAST', 'GRANT SELECT(id', 'CREATE COLLATION',
                    'FORCE ROW LEVEL', 'CREATE AGGREGATE', 'CREATE OPERATOR', 'CREATE CONVERSION', 'CREATE TEXT SEARCH PARSER', 'CREATE TEXT SEARCH TEMPLATE',
                    'CREATE TEXT SEARCH DICTIONARY', 'CREATE TEXT SEARCH CONFIGURATION', 'CREATE PUBLICATION', 'ADD TABLE ONLY', 'ADD TABLES IN SCHEMA',
-                   "CREATE FOREIGN DATA WRAPPER", "CREATE TABLE app.ut04_typed OF app.pair", "CREATE TABLE app.ut04_typed_plain OF app.pair", "GRANT ALL ON FUNCTION public.file_fdw_handler", "pg_buffercache TO ut04_role", "ON TYPE public.citext TO ut04_role WITH GRANT OPTION", "CREATE TYPE app.ut04_base (", "CREATE TYPE app.ut04_fix;", "COMMENT ON TYPE app.ut04_fix", "CREATE SERVER", "CREATE USER MAPPING", "CREATE FOREIGN TABLE", "COMMENT ON FOREIGN TABLE", "ON FOREIGN SERVER ut04_srv", "COMMENT ON AGGREGATE", "COMMENT ON OPERATOR", "COMMENT ON PUBLICATION", "ALTER AGGREGATE app.ut04_sum(integer) OWNER TO ut04_role"):
+                   "CREATE FOREIGN DATA WRAPPER", "CREATE TABLE app.ut04_typed OF app.pair", "CREATE TABLE app.ut04_typed_plain OF app.pair", "GRANT ALL ON FUNCTION public.file_fdw_handler", "pg_buffercache TO ut04_role", "ON TYPE public.citext TO ut04_role WITH GRANT OPTION", "CREATE TYPE app.ut04_base (", "CREATE TYPE app.ut04_fix;", "COMMENT ON TYPE app.ut04_fix", "CREATE SERVER", "CREATE USER MAPPING", "CREATE FOREIGN TABLE", "COMMENT ON FOREIGN TABLE", "ON FOREIGN SERVER ut04_srv", "COMMENT ON AGGREGATE", "COMMENT ON OPERATOR", "COMMENT ON PUBLICATION", "ALTER AGGREGATE app.ut04_sum(integer) OWNER TO ut04_role", "CREATE EXTENSION IF NOT EXISTS ut04cfg"):
         assert marker in text, marker
 
 
 def test_native_dump_restored_by_native_restore(source):
     path, report = native_dump(source)
-    assert report['unsupported'] == {} and report['tables_with_data'] == 12
+    assert report['unsupported'] == {} and report['tables_with_data'] == 13
     fresh('ut04_a')
     with connect('ut04_a') as c:
         assert nr.restore_archive(c, path)['errors'] == []
@@ -529,7 +553,7 @@ def test_script_runner_restores_vendor_and_native_plain_dumps(source):
         fresh(name)
         with connect(name) as c:
             report = pg_script.run_script(c, text)
-        assert report['errors'] == [] and report['copies'] == 12
+        assert report['errors'] == [] and report['copies'] == 13
         assert_same(source, name)
 
 
@@ -541,3 +565,31 @@ def test_script_runner_refuses_other_psql_commands_and_bad_text():
         list(pg_script.iter_script("select 'abc;"))
     items = list(pg_script.iter_script("-- c\n/* a /* nested */ b */ select $q$;$q$; select E'\\';' ;\nCOPY t (a) FROM stdin;\n1\n\\.\n"))
     assert [item[0] for item in items] == ['sql', 'sql', 'copy'] and items[2][2] == b'1\n'
+
+
+def test_extension_configuration_rows_follow_the_registered_condition(source):
+    """A configuration table dumps only the rows its condition matches; the same rows as the vendor tool."""
+    with connect('ut04src') as c:
+        c.execute('CREATE EXTENSION ut04cond')
+        c.execute("INSERT INTO public.ut04_cfg_cond VALUES ('user1', false), ('shipped', true), ('user2', false)")
+    try:
+        path, report = native_dump(source, 'cond.dump')
+        assert report['unsupported'] == {}
+        for name, restore in (('ut04_a', 'native'), ('ut04_b', 'vendor')):
+            fresh(name)
+            if restore == 'native':
+                with connect(name) as c:
+                    nr.restore_archive(c, path)
+            else:
+                subprocess.run(['docker', 'cp', path, CONTAINER + ':/tmp/cond.dump'], check=True)
+                done = vendor('pg_restore', '-U', 'postgres', '-h', '127.0.0.1', '-d', name, '/tmp/cond.dump')
+                assert done.returncode == 0, done.stderr
+            with connect(name) as c:
+                assert c.execute('SELECT k FROM public.ut04_cfg_cond ORDER BY k').fetchall() == [('user1',), ('user2',)]
+                assert c.execute('SELECT count(*)::text, max(id)::text FROM public.ut04_cfg_plain').fetchone() == ('2', '2')
+                assert c.execute("SELECT nextval(pg_get_serial_sequence('public.ut04_cfg_plain', 'id'))::text").fetchone() == ('3',)
+        vendor_out = vendor('pg_dump', '-U', 'postgres', '-h', '127.0.0.1', '-a', '-t', 'public.ut04_cfg_cond', 'ut04src').stdout
+        assert 'user1' in vendor_out and 'shipped' not in vendor_out
+    finally:
+        with connect('ut04src') as c:
+            c.execute('DROP EXTENSION ut04cond')

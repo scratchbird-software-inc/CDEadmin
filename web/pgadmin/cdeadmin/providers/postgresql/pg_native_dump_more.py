@@ -666,3 +666,39 @@ def extension_privileges(dumper):
                          defn='\n'.join(statements) + '\n', name_key='ACL EXTENSION MEMBER %s %s' % (kind, row['name']), section=pa.SECTION_NONE)
             if extension:
                 item.deps.add(('pg_extension', extension[0]['refobjid']))
+
+
+def extension_config_data(dumper):
+    """Rows of the tables an extension marked with pg_extension_config_dump (UT-04 follow-up 7).
+
+    The table itself belongs to the extension and is recreated by CREATE EXTENSION; only the
+    rows that match the registered condition are dumped, as the vendor tool does.  Sequences
+    owned by those tables get their position restored too.
+    """
+    if not dumper.include_data:
+        return
+    rows = _q(dumper, """SELECT e.oid AS extoid, c.oid, c.relname, c.relkind, n.nspname, quote_ident(n.nspname) AS nsq, quote_ident(c.relname) AS q,
+                                pg_get_userbyid(c.relowner) AS owner, c.relpersistence, cfg.condition
+                         FROM pg_extension e
+                         CROSS JOIN LATERAL unnest(e.extconfig, e.extcondition) AS cfg(tbl, condition)
+                         JOIN pg_class c ON c.oid=cfg.tbl JOIN pg_namespace n ON n.oid=c.relnamespace
+                         ORDER BY e.oid, cfg.tbl""")
+    for row in rows:
+        if not dumper.selected_table(row['nspname'], row['relname']) or row['relpersistence'] == 't':
+            continue
+        qualified = '%s.%s' % (row['nsq'], row['q'])
+        if row['relkind'] == 'S':
+            dumper.sequence(dict(row), identity=True)       # data only: the extension creates the sequence
+            continue
+        cols = [c['q'] for c in _q(dumper, """SELECT quote_ident(attname) AS q FROM pg_attribute
+                                              WHERE attrelid=%s AND attnum > 0 AND NOT attisdropped AND attgenerated = '' ORDER BY attnum""", (row['oid'],))]
+        condition = (row['condition'] or '').strip() or None
+        copy = 'COPY %s (%s) FROM stdin;\n' % (qualified, ', '.join(cols))
+        item = _item(dumper, ('data', row['oid']), 'TABLE DATA', row['relname'], namespace=row['nspname'], owner=row['owner'], copy_stmt=copy,
+                     name_key='TABLE DATA ' + qualified, data_table=(row['oid'], qualified, cols, condition))
+        item.deps.add(('pg_extension', row['extoid']))
+        dumper.table_keys[row['oid']] = ('pg_class', row['oid'])
+        for seq in _q(dumper, """SELECT s.oid, s.relname, sn.nspname, quote_ident(sn.nspname) AS nsq, quote_ident(s.relname) AS q, pg_get_userbyid(s.relowner) AS owner, s.relpersistence
+                                 FROM pg_depend d JOIN pg_class s ON s.oid=d.objid AND s.relkind='S' JOIN pg_namespace sn ON sn.oid=s.relnamespace
+                                 WHERE d.classid='pg_class'::regclass AND d.refclassid='pg_class'::regclass AND d.refobjid=%s AND d.deptype IN ('a','i')""", (row['oid'],)):
+            dumper.sequence(dict(seq, relkind='S'), identity=True)

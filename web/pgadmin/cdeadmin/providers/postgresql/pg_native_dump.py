@@ -83,7 +83,7 @@ class Item:
     tableam: str = ''
     deps: set = field(default_factory=set)       # keys
     section: int = 0
-    data_table: tuple = None    # (oid, schema, name, columns) for TABLE DATA
+    data_table: tuple = None    # (oid, qualified name, columns[, row condition]) for TABLE DATA
     name_key: str = ''
     dump_id: int = 0
 
@@ -116,7 +116,6 @@ CENSUS = [
     ('privileges changed on extension member columns', "SELECT count(*) FROM pg_attribute a JOIN pg_class c ON c.oid=a.attrelid JOIN pg_depend d ON d.classid='pg_class'::regclass AND d.objid=c.oid AND d.deptype='e' "
      "WHERE a.attnum > 0 AND COALESCE(a.attacl, '{}'::aclitem[]) IS DISTINCT FROM COALESCE((SELECT ip.initprivs FROM pg_init_privs ip WHERE ip.classoid='pg_class'::regclass AND ip.objoid=c.oid AND ip.objsubid=a.attnum), '{}'::aclitem[])"),
     ('security label', "SELECT count(*) FROM pg_seclabel"),
-    ('extension configuration table', "SELECT count(*) FROM pg_extension WHERE extconfig IS NOT NULL"),
 ]
 
 
@@ -194,6 +193,7 @@ class Dumper:
         self.types()
         self.functions()
         self.relations()
+        more.extension_config_data(self)
         self.constraints()
         self.indexes()
         self.rules_triggers()
@@ -924,9 +924,12 @@ COPY_END = b'\\.\n\n\n'
 
 def table_data(connection, table):
     """Yield the COPY text rows of one table, then the end marker."""
-    _oid, qualified, cols = table
+    _oid, qualified, cols = table[:3]
+    condition = table[3] if len(table) > 3 else None
+    statement = ('COPY (SELECT %s FROM %s %s) TO STDOUT' % (', '.join(cols), qualified, condition) if condition
+                 else 'COPY %s (%s) TO STDOUT' % (qualified, ', '.join(cols)))
     with connection.cursor() as cursor:
-        with cursor.copy('COPY %s (%s) TO STDOUT' % (qualified, ', '.join(cols))) as copy:
+        with cursor.copy(statement) as copy:
             for chunk in copy:
                 yield bytes(chunk)
     yield COPY_END
