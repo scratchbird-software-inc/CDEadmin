@@ -425,6 +425,7 @@ class Dumper:
                                JOIN pg_namespace pn ON pn.oid=p.relnamespace WHERE i.inhrelid=%s ORDER BY i.inhseqno""", (oid,))
         inherits = bool(parents) and not row['relispartition']
         foreign = row['relkind'] == 'f'
+        typed_table = bool(row['reloftype'])
         columns = []
         post = []
         for a in attrs:
@@ -433,10 +434,10 @@ class Dumper:
                 if a['attnotnull'] and (a['nnname'] is None or a['nnlocal']):      # an inherited constraint comes with the parent
                     post.append('ALTER TABLE ONLY %s ALTER COLUMN %s SET NOT NULL;' % (qualified, a['q']))
                 continue
-            text = '%s %s' % (a['q'], a['t'])
+            text = ('%s WITH OPTIONS' % a['q']) if typed_table else '%s %s' % (a['q'], a['t'])
             if foreign and a['fdwopts']:
                 text += ' OPTIONS (%s)' % a['fdwopts']
-            if a['coll']:
+            if a['coll'] and not typed_table:
                 text += ' COLLATE ' + a['coll']
             if a['attidentity']:
                 seq = q(self.c, """SELECT quote_ident(sn.nspname)||'.'||quote_ident(s.relname) AS sq, ps.seqstart, ps.seqincrement, ps.seqmax, ps.seqmin, ps.seqcache, ps.seqcycle
@@ -454,7 +455,8 @@ class Dumper:
                     text += ' CONSTRAINT %s NOT NULL' % ident(self.c, a['nnname'])
                 else:
                     text += ' NOT NULL'
-            columns.append(text)
+            if not (typed_table and text == '%s WITH OPTIONS' % a['q']):       # a typed table restates only what differs from its type
+                columns.append(text)
             if a['attstorage'] != a['typstorage']:
                 names = {'p': 'PLAIN', 'e': 'EXTERNAL', 'm': 'MAIN', 'x': 'EXTENDED'}
                 post.append('ALTER TABLE ONLY %s ALTER COLUMN %s SET STORAGE %s;' % (qualified, a['q'], names[a['attstorage']]))
@@ -475,11 +477,12 @@ class Dumper:
                 post.append('ALTER TABLE ONLY %s ADD CONSTRAINT %s %s;' % (qualified, con['n'], con['d']))
         persistence = 'UNLOGGED ' if row['relpersistence'] == 'u' else ''
         defn = 'CREATE %s%sTABLE %s' % (persistence, 'FOREIGN ' if foreign else '', qualified)
-        if row['reloftype']:
-            typed = q(self.c, 'SELECT format_type(%s, NULL) AS t', (row['reloftype'],))[0]['t']
-            defn += ' OF ' + typed
-            raise DumpUnsupported({'typed table': 1})
-        defn += ' (\n    ' + ',\n    '.join(columns) + '\n)' if columns or not (parents and inherits) else ' (\n)'
+        if typed_table:
+            defn += ' OF ' + q(self.c, 'SELECT format_type(%s, NULL) AS t', (row['reloftype'],))[0]['t']
+            if columns:
+                defn += ' (\n    ' + ',\n    '.join(columns) + '\n)'
+        else:
+            defn += ' (\n    ' + ',\n    '.join(columns) + '\n)' if columns or not (parents and inherits) else ' (\n)'
         if inherits:
             defn += '\nINHERITS (%s)' % ', '.join(p['pq'] for p in parents)
         if foreign:
@@ -510,6 +513,8 @@ class Dumper:
                                  tablespace=row['tablespace'] or '', tableam=row['am'] or ''))
             if foreign:
                 item.deps.add(('pg_foreign_server', server['oid']))
+            if typed_table:
+                item.deps.add(('pg_type', row['reloftype']))
             if row['relispartition']:
                 bound = q(self.c, """SELECT pg_get_expr(relpartbound, oid) AS b, (SELECT quote_ident(pn.nspname)||'.'||quote_ident(p.relname) FROM pg_inherits i JOIN pg_class p ON p.oid=i.inhparent
                                        JOIN pg_namespace pn ON pn.oid=p.relnamespace WHERE i.inhrelid=c.oid) AS parent, (SELECT inhparent FROM pg_inherits WHERE inhrelid=c.oid) AS parent_oid
