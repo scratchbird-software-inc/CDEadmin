@@ -40,7 +40,7 @@ PRIORITY = {
     'ENCODING': 0, 'STDSTRINGS': 0, 'SEARCHPATH': 0,
     'SCHEMA': 1, 'PROCEDURAL LANGUAGE': 2, 'COLLATION': 3, 'EXTENSION': 5, 'CAST': 7, 'AGGREGATE': 9, 'OPERATOR': 10, 'CONVERSION': 12,
     'TEXT SEARCH PARSER': 13, 'TEXT SEARCH TEMPLATE': 14, 'TEXT SEARCH DICTIONARY': 15, 'TEXT SEARCH CONFIGURATION': 16,
-    'FOREIGN DATA WRAPPER': 17, 'SERVER': 18, 'USER MAPPING': 19, 'FOREIGN TABLE': 20, 'TYPE': 6, 'DOMAIN': 6, 'FUNCTION': 8, 'PROCEDURE': 8,
+    'FOREIGN DATA WRAPPER': 17, 'SERVER': 18, 'USER MAPPING': 19, 'FOREIGN TABLE': 20, 'SHELL TYPE': 6, 'TYPE': 6, 'DOMAIN': 6, 'FUNCTION': 8, 'PROCEDURE': 8,
     'TABLE': 20, 'VIEW': 20, 'MATERIALIZED VIEW': 20, 'SEQUENCE': 20, 'TABLE ATTACH': 21,
     'DEFAULT': 23, 'SEQUENCE OWNED BY': 23,
     'TABLE DATA': 25, 'SEQUENCE SET': 26,
@@ -113,8 +113,6 @@ CENSUS = [
      " AND NOT EXISTS (SELECT 1 FROM pg_depend d WHERE d.classid='pg_proc'::regclass AND d.objid=p.oid AND d.deptype='e')"),
     ('transform', "SELECT count(*) FROM pg_transform"),
     ('large object', "SELECT count(*) FROM pg_largeobject_metadata"),
-    ('base type', "SELECT count(*) FROM pg_type t JOIN pg_namespace n ON n.oid=t.typnamespace WHERE t.typtype='b' AND t.typelem=0 AND t.typrelid=0 AND " + SYSTEM_SCHEMA +
-     " AND NOT EXISTS (SELECT 1 FROM pg_depend d WHERE d.classid='pg_type'::regclass AND d.objid=t.oid AND d.deptype='e')"),
     ('privileges changed on extension members', "SELECT (SELECT count(*) FROM pg_proc p JOIN pg_depend d ON d.classid='pg_proc'::regclass AND d.objid=p.oid AND d.deptype='e' "
      "WHERE COALESCE(p.proacl, acldefault('f', p.proowner)) IS DISTINCT FROM COALESCE((SELECT ip.initprivs FROM pg_init_privs ip WHERE ip.classoid='pg_proc'::regclass AND ip.objoid=p.oid AND ip.objsubid=0), acldefault('f', p.proowner)))"
      " + (SELECT count(*) FROM pg_class c JOIN pg_depend d ON d.classid='pg_class'::regclass AND d.objid=c.oid AND d.deptype='e' WHERE c.relkind IN ('r','v','m','f','S') "
@@ -203,6 +201,7 @@ class Dumper:
         self.rules_triggers()
         if self.include_schema:
             more.languages(self)
+            more.base_types(self)
             more.collations(self)
             more.aggregates(self)
             more.operators(self)
@@ -260,7 +259,7 @@ class Dumper:
     def types(self):
         if not self.include_schema:
             return
-        rows = q(self.c, """SELECT t.oid, t.typname, t.typtype, t.typbasetype, t.typtypmod, t.typnotnull, t.typdefault,
+        rows = q(self.c, """SELECT t.oid, t.typname, t.typtype, t.typbasetype, t.typtypmod, t.typnotnull, t.typdefault, t.typdefaultbin IS NULL AS rawdefault, t.typdefault IS NOT DISTINCT FROM (SELECT b.typdefault FROM pg_type b WHERE b.oid=t.typbasetype) AS inherited_default, quote_literal(t.typdefault) AS defaultliteral,
                                    t.typcollation, t.typrelid, n.nspname, quote_ident(n.nspname) AS nsq, quote_ident(t.typname) AS q,
                                    pg_get_userbyid(t.typowner) AS owner, format_type(t.typbasetype, t.typtypmod) AS basetype,
                                    (SELECT quote_ident(cn.nspname)||'.'||quote_ident(cc.collname) FROM pg_collation cc JOIN pg_namespace cn ON cn.oid=cc.collnamespace
@@ -294,8 +293,8 @@ class Dumper:
                 defn = 'CREATE DOMAIN %s AS %s' % (qualified, row['basetype'])
                 if row['collation']:
                     defn += '\n    COLLATE ' + row['collation']
-                if row['typdefault'] is not None:
-                    defn += '\n    DEFAULT ' + row['typdefault']
+                if row['typdefault'] is not None and not (row['rawdefault'] and row['inherited_default']):      # CREATE DOMAIN copies the base default itself
+                    defn += '\n    DEFAULT ' + (row['defaultliteral'] if row['rawdefault'] else row['typdefault'])    # a default copied from the base type is raw text
                 if row['typnotnull']:
                     defn += '\n    NOT NULL'
                 for con in q(self.c, "SELECT quote_ident(conname) AS n, pg_get_constraintdef(oid) AS d, convalidated FROM pg_constraint WHERE contypid=%s AND contype='c' ORDER BY conname", (row['oid'],)):
@@ -784,6 +783,8 @@ class Dumper:
             target = (row['refclassid'], row['refobjid'])
             if row['refclassid'] == 'pg_type':
                 target = type_to_item.get(row['refobjid'], target)
+            if source[0] == 'pg_proc' and self.support_functions_of(source) == target:
+                target = ('shell', target[1])         # a type's own functions need only its shell
             if source in known and target in known and source != target:
                 self.items[source].deps.add(target)
         # views depend through their rewrite rule
@@ -817,6 +818,9 @@ class Dumper:
         for item in self.items.values():
             if item.desc != 'EXTENSION':
                 continue
+
+    def support_functions_of(self, source):
+        return getattr(self, 'support_functions', {}).get(source[1])
 
     def order_data_by_foreign_keys(self):
         """Child table data after parent table data, so a data-only restore into an existing schema works.
@@ -1092,14 +1096,17 @@ _DROP_KINDS = ('FOREIGN TABLE', 'SERVER', 'FOREIGN DATA WRAPPER', 'USER MAPPING'
 
 
 def tolerant_drop(entry):
-    """The entry's drop statement made tolerant of an object that is already gone."""
-    text = entry.drop_stmt
+    """The entry's drop statements made tolerant of an object that is already gone (one statement per line)."""
+    return ''.join(_tolerant_statement(line + '\n') for line in entry.drop_stmt.splitlines() if line.strip())
+
+
+def _tolerant_statement(text):
     if text.startswith('ALTER TABLE ONLY ') and ' DROP CONSTRAINT ' in text:
         return text.replace('ALTER TABLE ONLY ', 'ALTER TABLE IF EXISTS ONLY ', 1).replace(' DROP CONSTRAINT ', ' DROP CONSTRAINT IF EXISTS ', 1)
     for kind in _DROP_KINDS:
         prefix = 'DROP %s ' % kind
         if text.startswith(prefix):
-            return prefix + 'IF EXISTS ' + text[len(prefix):]
+            return text if text[len(prefix):].startswith('IF EXISTS ') else prefix + 'IF EXISTS ' + text[len(prefix):]
     return text
 
 

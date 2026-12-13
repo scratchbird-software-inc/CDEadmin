@@ -80,6 +80,22 @@ GRANT SELECT ON app.parent TO ut04_role;
 GRANT USAGE ON SCHEMA app TO ut04_role;
 GRANT SELECT, UPDATE ON SEQUENCE app.free_seq TO PUBLIC;
 CREATE EXTENSION file_fdw;
+CREATE TYPE app.ut04_base;
+CREATE FUNCTION app.ut04_in(cstring) RETURNS app.ut04_base LANGUAGE internal IMMUTABLE STRICT AS 'textin';
+CREATE FUNCTION app.ut04_out(app.ut04_base) RETURNS cstring LANGUAGE internal IMMUTABLE STRICT AS 'textout';
+CREATE FUNCTION app.ut04_recv(internal) RETURNS app.ut04_base LANGUAGE internal IMMUTABLE STRICT AS 'textrecv';
+CREATE FUNCTION app.ut04_send(app.ut04_base) RETURNS bytea LANGUAGE internal IMMUTABLE STRICT AS 'textsend';
+CREATE TYPE app.ut04_base (INPUT = app.ut04_in, OUTPUT = app.ut04_out, RECEIVE = app.ut04_recv, SEND = app.ut04_send, INTERNALLENGTH = VARIABLE,
+  ALIGNMENT = int4, STORAGE = extended, CATEGORY = 'S', PREFERRED = true, DEFAULT = 'dflt', DELIMITER = ';', COLLATABLE = true);
+CREATE TYPE app.ut04_fix;
+CREATE FUNCTION app.ut04_fix_in(cstring) RETURNS app.ut04_fix LANGUAGE internal IMMUTABLE STRICT AS 'int4in';
+CREATE FUNCTION app.ut04_fix_out(app.ut04_fix) RETURNS cstring LANGUAGE internal IMMUTABLE STRICT AS 'int4out';
+CREATE TYPE app.ut04_fix (INPUT = app.ut04_fix_in, OUTPUT = app.ut04_fix_out, INTERNALLENGTH = 4, PASSEDBYVALUE, ALIGNMENT = int4, STORAGE = plain);
+CREATE DOMAIN app.ut04_dom AS app.ut04_base DEFAULT 'own';
+CREATE TABLE app.ut04_uses (b app.ut04_base, d app.ut04_dom, f app.ut04_fix[]);
+ALTER TYPE app.ut04_base OWNER TO ut04_role;
+COMMENT ON TYPE app.ut04_fix IS 'fixed';
+GRANT USAGE ON TYPE app.ut04_fix TO ut04_role;
 CREATE COLLATION app.ut04_coll (provider = icu, locale = 'und-u-ks-level2', deterministic = false);
 CREATE COLLATION app.ut04_libc (provider = libc, locale = 'C');
 CREATE FUNCTION app.mood_text(app.mood) RETURNS text LANGUAGE sql IMMUTABLE AS 'SELECT $1::text';
@@ -254,13 +270,13 @@ def test_fixture_holds_every_follow_up_kind(source):
     for marker in ('CREATE POLICY', 'CREATE EVENT TRIGGER', 'CREATE STATISTICS', 'ALTER DEFAULT PRIVILEGES', 'CREATE CAST', 'GRANT SELECT(id', 'CREATE COLLATION',
                    'FORCE ROW LEVEL', 'CREATE AGGREGATE', 'CREATE OPERATOR', 'CREATE CONVERSION', 'CREATE TEXT SEARCH PARSER', 'CREATE TEXT SEARCH TEMPLATE',
                    'CREATE TEXT SEARCH DICTIONARY', 'CREATE TEXT SEARCH CONFIGURATION', 'CREATE PUBLICATION', 'ADD TABLE ONLY', 'ADD TABLES IN SCHEMA',
-                   "CREATE FOREIGN DATA WRAPPER", "CREATE SERVER", "CREATE USER MAPPING", "CREATE FOREIGN TABLE", "COMMENT ON FOREIGN TABLE", "ON FOREIGN SERVER ut04_srv", "COMMENT ON AGGREGATE", "COMMENT ON OPERATOR", "COMMENT ON PUBLICATION", "ALTER AGGREGATE app.ut04_sum(integer) OWNER TO ut04_role"):
+                   "CREATE FOREIGN DATA WRAPPER", "CREATE TYPE app.ut04_base (", "CREATE TYPE app.ut04_fix;", "COMMENT ON TYPE app.ut04_fix", "CREATE SERVER", "CREATE USER MAPPING", "CREATE FOREIGN TABLE", "COMMENT ON FOREIGN TABLE", "ON FOREIGN SERVER ut04_srv", "COMMENT ON AGGREGATE", "COMMENT ON OPERATOR", "COMMENT ON PUBLICATION", "ALTER AGGREGATE app.ut04_sum(integer) OWNER TO ut04_role"):
         assert marker in text, marker
 
 
 def test_native_dump_restored_by_native_restore(source):
     path, report = native_dump(source)
-    assert report['unsupported'] == {} and report['tables_with_data'] == 9
+    assert report['unsupported'] == {} and report['tables_with_data'] == 10
     fresh('ut04_a')
     with connect('ut04_a') as c:
         assert nr.restore_archive(c, path)['errors'] == []
@@ -459,6 +475,25 @@ def test_foreign_partition_and_inheritance_round_trip(source):
     assert schema_text('ut04_g') == schema_text('ut04_h')
 
 
+def test_domain_inherits_the_default_of_a_base_type(source):
+    fresh('ut04_g')
+    fresh('ut04_h')
+    with connect('ut04_g') as c:
+        c.execute('CREATE TYPE bt')
+        c.execute("CREATE FUNCTION bt_in(cstring) RETURNS bt LANGUAGE internal IMMUTABLE STRICT AS 'textin'")
+        c.execute("CREATE FUNCTION bt_out(bt) RETURNS cstring LANGUAGE internal IMMUTABLE STRICT AS 'textout'")
+        c.execute("CREATE TYPE bt (INPUT = bt_in, OUTPUT = bt_out, INTERNALLENGTH = VARIABLE, DEFAULT = 'dflt')")
+        c.execute('CREATE DOMAIN d AS bt')
+        path = str(source['dir'] / 'inherit.dump')
+        if os.path.exists(path):
+            os.remove(path)
+        nd.dump_database(c, path)
+    with connect('ut04_h') as c:
+        assert nr.restore_archive(c, path)['errors'] == []
+        assert c.execute("select typdefault, typdefaultbin is null from pg_type where oid='d'::regtype").fetchone() == ('dflt', True)
+    assert schema_text('ut04_g') == schema_text('ut04_h')
+
+
 def test_no_vendor_process_is_started(source, monkeypatch):
     calls = []
     real = subprocess.Popen
@@ -483,7 +518,7 @@ def test_script_runner_restores_vendor_and_native_plain_dumps(source):
         fresh(name)
         with connect(name) as c:
             report = pg_script.run_script(c, text)
-        assert report['errors'] == [] and report['copies'] == 9
+        assert report['errors'] == [] and report['copies'] == 10
         assert_same(source, name)
 
 

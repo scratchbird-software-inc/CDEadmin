@@ -247,6 +247,8 @@ def aggregates(dumper):
     from .pg_native_dump import SYSTEM_SCHEMA
     rows = _q(dumper, """SELECT p.oid, p.proname, n.nspname, quote_ident(n.nspname)||'.'||quote_ident(p.proname) AS name, a.*,
                                 pg_get_function_arguments(p.oid) AS args, pg_get_function_identity_arguments(p.oid) AS idargs,
+                                a.aggtransfn::oid AS aggtransfn, a.aggfinalfn::oid AS aggfinalfn, a.aggcombinefn::oid AS aggcombinefn, a.aggserialfn::oid AS aggserialfn,
+                                a.aggdeserialfn::oid AS aggdeserialfn, a.aggmtransfn::oid AS aggmtransfn, a.aggminvtransfn::oid AS aggminvtransfn, a.aggmfinalfn::oid AS aggmfinalfn,
                                 pg_get_userbyid(p.proowner) AS owner, p.proparallel, p.pronargs,
                                 format_type(a.aggtranstype, NULL) AS transtype, format_type(a.aggmtranstype, NULL) AS mtranstype,
                                 CASE WHEN a.aggsortop <> 0 THEN (SELECT 'OPERATOR('||quote_ident(on_.nspname)||'.'||o.oprname||')' FROM pg_operator o JOIN pg_namespace on_ ON on_.oid=o.oprnamespace WHERE o.oid=a.aggsortop) END AS sortop,
@@ -307,7 +309,7 @@ def aggregates(dumper):
 
 def operators(dumper):
     from .pg_native_dump import SYSTEM_SCHEMA
-    rows = _q(dumper, """SELECT o.oid, o.oprname, o.oprleft, o.oprright, o.oprcom, o.oprnegate, o.oprcanhash, o.oprcanmerge, o.oprcode, n.nspname,
+    rows = _q(dumper, """SELECT o.oid, o.oprname, o.oprleft, o.oprright, o.oprcom, o.oprnegate, o.oprcanhash, o.oprcanmerge, o.oprcode::oid AS oprcode, n.nspname,
                                 quote_ident(n.nspname) AS nsq, pg_get_userbyid(o.oprowner) AS owner,
                                 CASE WHEN o.oprleft <> 0 THEN format_type(o.oprleft, NULL) END AS lt, CASE WHEN o.oprright <> 0 THEN format_type(o.oprright, NULL) END AS rt,
                                 %s AS code, %s AS restrict, %s AS joinsel,
@@ -350,7 +352,7 @@ def operators(dumper):
 def conversions(dumper):
     from .pg_native_dump import SYSTEM_SCHEMA
     for row in _q(dumper, """SELECT c.oid, c.conname, c.condefault, n.nspname, quote_ident(n.nspname)||'.'||quote_ident(c.conname) AS name, pg_get_userbyid(c.conowner) AS owner,
-                                    pg_encoding_to_char(c.conforencoding) AS src, pg_encoding_to_char(c.contoencoding) AS dst, c.conproc, %s AS func
+                                    pg_encoding_to_char(c.conforencoding) AS src, pg_encoding_to_char(c.contoencoding) AS dst, c.conproc::oid AS conproc, %s AS func
                              FROM pg_conversion c JOIN pg_namespace n ON n.oid=c.connamespace WHERE %s%s ORDER BY c.oid""" % (
             _fn('c.conproc'), SYSTEM_SCHEMA, _not_extension('pg_conversion', 'c'))):
         if not dumper.selected_schema(row['nspname']):
@@ -367,7 +369,7 @@ def text_search(dumper):
     def named(catalog, alias, ns_column, name_column):
         return ('quote_ident(n.nspname)||\'.\'||quote_ident(%s.%s)' % (alias, name_column))
     for row in _q(dumper, """SELECT p.oid, p.prsname, n.nspname, quote_ident(n.nspname)||'.'||quote_ident(p.prsname) AS name,
-                                    %s AS s, %s AS g, %s AS e, %s AS h, %s AS l, p.prsstart, p.prstoken, p.prsend, p.prsheadline, p.prslextype
+                                    %s AS s, %s AS g, %s AS e, %s AS h, %s AS l, p.prsstart::oid AS prsstart, p.prstoken::oid AS prstoken, p.prsend::oid AS prsend, p.prsheadline::oid AS prsheadline, p.prslextype::oid AS prslextype
                              FROM pg_ts_parser p JOIN pg_namespace n ON n.oid=p.prsnamespace WHERE %s%s ORDER BY p.oid""" % (
             _fn('p.prsstart'), _fn('p.prstoken'), _fn('p.prsend'), _fn('NULLIF(p.prsheadline,0)'), _fn('p.prslextype'), SYSTEM_SCHEMA,
             _not_extension('pg_ts_parser', 'p'))):
@@ -384,7 +386,7 @@ def text_search(dumper):
             if row[column]:
                 item.deps.add(('pg_proc', row[column]))
     for row in _q(dumper, """SELECT t.oid, t.tmplname, n.nspname, quote_ident(n.nspname)||'.'||quote_ident(t.tmplname) AS name,
-                                    %s AS i, %s AS l, t.tmplinit, t.tmpllexize
+                                    %s AS i, %s AS l, t.tmplinit::oid AS tmplinit, t.tmpllexize::oid AS tmpllexize
                              FROM pg_ts_template t JOIN pg_namespace n ON n.oid=t.tmplnamespace WHERE %s%s ORDER BY t.oid""" % (
             _fn('NULLIF(t.tmplinit,0)'), _fn('t.tmpllexize'), SYSTEM_SCHEMA, _not_extension('pg_ts_template', 't'))):
         if not dumper.selected_schema(row['nspname']):
@@ -536,3 +538,62 @@ def foreign_servers(dumper):
                           defn=text + ';\n', drop_stmt='DROP USER MAPPING FOR %s SERVER %s;\n' % (mapping['who'], row['q']),
                           name_key='USER MAPPING %s SERVER %s' % (mapping['who'], row['q']))
             entry.deps.add(server.key)
+
+
+# ---------------------------------------------------------------------------
+# follow-up 4: base types
+# ---------------------------------------------------------------------------
+ALIGNMENT = {'c': 'char', 's': 'int2', 'i': 'int4', 'd': 'double'}
+STORAGE = {'p': 'plain', 'e': 'external', 'm': 'main', 'x': 'extended'}
+SUPPORT = (('typinput', 'INPUT'), ('typoutput', 'OUTPUT'), ('typreceive', 'RECEIVE'), ('typsend', 'SEND'), ('typmodin', 'TYPMOD_IN'),
+           ('typmodout', 'TYPMOD_OUT'), ('typanalyze', 'ANALYZE'), ('typsubscript', 'SUBSCRIPT'))
+
+
+def base_types(dumper):
+    """Base types: a shell type first (the support functions return it), the definition after the functions."""
+    from .pg_native_dump import SYSTEM_SCHEMA
+    for row in _q(dumper, """SELECT t.oid, t.typname, n.nspname, quote_ident(n.nspname)||'.'||quote_ident(t.typname) AS name, pg_get_userbyid(t.typowner) AS owner,
+                                    t.typlen, t.typbyval, t.typalign, t.typstorage, t.typcategory, t.typispreferred, t.typdefault, t.typdelim, t.typcollation,
+                                    t.typelem, CASE WHEN t.typelem <> 0 THEN format_type(t.typelem, NULL) END AS elem,
+                                    t.typinput::oid AS typinput, t.typoutput::oid AS typoutput, t.typreceive::oid AS typreceive, t.typsend::oid AS typsend, t.typmodin::oid AS typmodin,
+                                    t.typmodout::oid AS typmodout, t.typanalyze::oid AS typanalyze, t.typsubscript::oid AS typsubscript,
+                                    %s AS f_typinput, %s AS f_typoutput, %s AS f_typreceive, %s AS f_typsend, %s AS f_typmodin, %s AS f_typmodout,
+                                    %s AS f_typanalyze, %s AS f_typsubscript
+                             FROM pg_type t JOIN pg_namespace n ON n.oid=t.typnamespace
+                             WHERE t.typtype='b' AND t.typrelid=0 AND NOT EXISTS (SELECT 1 FROM pg_type e WHERE e.typarray=t.oid) AND %s%s ORDER BY t.oid""" % (
+            _fn('NULLIF(t.typinput,0)'), _fn('NULLIF(t.typoutput,0)'), _fn('NULLIF(t.typreceive,0)'), _fn('NULLIF(t.typsend,0)'),
+            _fn('NULLIF(t.typmodin,0)'), _fn('NULLIF(t.typmodout,0)'), _fn('NULLIF(t.typanalyze,0)'), _fn('NULLIF(t.typsubscript,0)'),
+            SYSTEM_SCHEMA, _not_extension('pg_type', 't'))):
+        if not dumper.selected_schema(row['nspname']):
+            continue
+        details = ['    INTERNALLENGTH = %s' % ('variable' if row['typlen'] == -1 else row['typlen'])]
+        for column, word in SUPPORT:
+            if row['f_' + column]:
+                details.append('    %s = %s' % (word, row['f_' + column]))
+        if row['typcategory'] != 'U':
+            details.append('    CATEGORY = %s' % _literal(dumper, row['typcategory']))
+        if row['typispreferred']:
+            details.append('    PREFERRED = true')
+        if row['typdefault'] is not None:
+            details.append('    DEFAULT = %s' % _literal(dumper, row['typdefault']))
+        if row['elem']:
+            details.append('    ELEMENT = %s' % row['elem'])
+        if row['typdelim'] != ',':
+            details.append('    DELIMITER = %s' % _literal(dumper, row['typdelim']))
+        if row['typcollation']:
+            details.append('    COLLATABLE = true')
+        details.append('    ALIGNMENT = %s' % ALIGNMENT[row['typalign']])
+        details.append('    STORAGE = %s' % STORAGE[row['typstorage']])
+        if row['typbyval']:
+            details.append('    PASSEDBYVALUE')
+        shell = _item(dumper, ('shell', row['oid']), 'SHELL TYPE', row['typname'], namespace=row['nspname'], owner=row['owner'],
+                      defn='CREATE TYPE %s;\n' % row['name'], name_key='SHELL TYPE ' + row['name'])
+        full = _item(dumper, ('pg_type', row['oid']), 'TYPE', row['typname'], namespace=row['nspname'], owner=row['owner'],
+                     defn='CREATE TYPE %s (\n%s\n);\n' % (row['name'], ',\n'.join(details)), drop_stmt='DROP TYPE %s CASCADE;\n' % row['name'],       # the type and its support functions depend on each other; dependents in the archive are already gone
+                     name_key='TYPE ' + row['name'])
+        full.deps.add(shell.key)
+        dumper.support_functions = getattr(dumper, 'support_functions', {})
+        for column, _ in SUPPORT:
+            if row[column]:
+                full.deps.add(('pg_proc', row[column]))
+                dumper.support_functions[row[column]] = full.key
