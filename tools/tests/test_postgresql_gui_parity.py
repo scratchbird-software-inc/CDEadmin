@@ -389,9 +389,9 @@ def test_pg_ui_12_logical_backup_restore_copy_search_and_bulk_grants(parity_env)
         ).fetchone()
         assert priv_after == (True, False)
 
-    # 5. Supervised pg_dump -> pg_restore --list (TOC) -> drop table -> pg_restore!
+    # 5. Native logical dump -> archive TOC listing -> drop schema -> native restore (UT-04)
     cat0 = _post_ops(parity_env, 'logical_backup_catalog')['data']
-    assert Path(cat0['pg_dump']).is_file() and Path(cat0['pg_restore']).is_file()
+    assert cat0['engine'] == 'native' and cat0['formats'] == ['custom', 'plain']
 
     rev_bk = _post_ops(parity_env, 'logical_backup_review', {
         'task': 'backup',

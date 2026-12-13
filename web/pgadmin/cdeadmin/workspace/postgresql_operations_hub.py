@@ -8,8 +8,6 @@ import json
 import os
 from pathlib import Path
 import re
-import shutil
-import subprocess
 import threading
 import time
 import uuid
@@ -21,7 +19,7 @@ from psycopg.rows import dict_row
 from ..operations.fileio import exclusive_file_lock, private_directory
 from ..operations.store import JsonOperationStore
 from ..providers.postgresql.continuity import ContinuityError
-from .postgresql_continuity_service import artifact_context, paths_for_app
+from .postgresql_continuity_service import artifact_context
 from .postgresql_monitoring_host import PostgreSQLMonitoringHost
 
 _IDENT_RE = re.compile(r'^[A-Za-z_][A-Za-z0-9_$]{0,62}$')
@@ -163,29 +161,6 @@ def _logical_backup_dir(service, app, owner: int, endpoint: str, host_authorized
     root.mkdir(parents=True, exist_ok=True, mode=0o700)
     private_directory(root)
     return root
-
-
-def _find_pg_tool(app, tool_name: str) -> str:
-    for cfg_key in ('CDEADMIN_POSTGRESQL_HOST_BINARY_PATH', 'CDEADMIN_POSTGRESQL_CONTINUITY_BINARY_PATH'):
-        cfg_dir = app.config.get(cfg_key)
-        if cfg_dir:
-            cand = Path(cfg_dir) / tool_name
-            if cand.is_file() and os.access(cand, os.X_OK):
-                return str(cand)
-    try:
-        paths = paths_for_app(app)
-        if isinstance(paths, dict) and paths.get(tool_name):
-            return str(paths[tool_name])
-    except Exception:
-        pass
-    for ver in ('18', '17', '16', '15'):
-        cand = Path(f'/usr/lib/postgresql/{ver}/bin/{tool_name}')
-        if cand.is_file() and os.access(cand, os.X_OK):
-            return str(cand)
-    found = shutil.which(tool_name)
-    if found:
-        return found
-    raise ContinuityError(f'Required PostgreSQL utility {tool_name!r} was not found on application host')
 
 
 def action(service, server, operation: str, request: dict, *, host_authorized: bool = False) -> dict:
@@ -671,7 +646,7 @@ def action(service, server, operation: str, request: dict, *, host_authorized: b
             'mode': payload['mode'],
         })
 
-    # 7. Native Logical Backup (pg_dump) & Restore (pg_restore / psql)
+    # 7. Native logical backup and restore (UT-04): the custom and plain dump formats, no vendor process
     if operation == 'logical_backup_catalog':
         bdir = _logical_backup_dir(service, current_app, owner, endpoint, host_authorized)
         archives = sorted(
@@ -685,8 +660,8 @@ def action(service, server, operation: str, request: dict, *, host_authorized: b
         )
         return {
             'backup_dir': str(bdir),
-            'pg_dump': _find_pg_tool(current_app, 'pg_dump'),
-            'pg_restore': _find_pg_tool(current_app, 'pg_restore'),
+            'engine': 'native',
+            'formats': ['custom', 'plain'],
             'archives': archives[:50],
         }
 
@@ -700,14 +675,19 @@ def action(service, server, operation: str, request: dict, *, host_authorized: b
         if not re.match(r'^[A-Za-z0-9._-]{1,120}$', filename) or '..' in filename:
             raise ContinuityError('Archive filename must contain only safe [A-Za-z0-9._-] characters')
         fmt = str(request.get('format') or 'custom').strip().lower()
-        if fmt not in {'custom', 'plain', 'tar'}:
-            raise ContinuityError('Format must be custom, plain or tar')
+        if fmt == 'tar':
+            raise ContinuityError('The tar archive format is not produced natively; use the custom or plain format')
+        if fmt not in {'custom', 'plain'}:
+            raise ContinuityError('Format must be custom or plain')
         schema_only = bool(request.get('schema_only', False))
         data_only = bool(request.get('data_only', False))
         if schema_only and data_only:
             raise ContinuityError('schema_only and data_only cannot both be enabled')
         clean_objs = bool(request.get('clean', False))
         schema_filter = _require_ident(request['schema'], 'schema') if request.get('schema') else None
+        jobs = int(request.get('jobs') or 1)
+        if jobs < 1 or jobs > 8:
+            raise ContinuityError('Parallel jobs must be between 1 and 8')
         return _save_review(service, owner, endpoint, 'logical_backup', {
             'task': task,
             'filename': filename,
@@ -716,6 +696,7 @@ def action(service, server, operation: str, request: dict, *, host_authorized: b
             'data_only': data_only,
             'clean': clean_objs,
             'schema': schema_filter,
+            'jobs': jobs,
             'database_target_id': db_target,
         })
 
@@ -728,62 +709,55 @@ def action(service, server, operation: str, request: dict, *, host_authorized: b
         if archive_path.parent != bdir:
             raise ContinuityError('Archive path escapes logical backup directory')
         params = _sql_conn_params(service, server, database_target_id=payload.get('database_target_id'))
-        pw_file = bdir / f'.pgpass-{uuid.uuid4().hex}'
-        env = {'PATH': os.environ.get('PATH', '/usr/bin:/bin'), 'LC_ALL': 'C'}
+        from ..providers.postgresql import pg_archive, pg_native_dump, pg_native_restore, pg_script
+
+        def open_connection():
+            return psycopg.connect(**params, connect_timeout=15)
+
+        task = payload['task']
+        jobs = int(payload.get('jobs') or 1)
         try:
-            if params.get('password'):
-                fd = os.open(str(pw_file), os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
-                with os.fdopen(fd, 'w', encoding='utf8') as fh:
-                    fh.write(f"*:*:*:{params['user']}:{params['password']}\n")
-                env['PGPASSFILE'] = str(pw_file)
-            conn_args = ['-h', str(params['host']), '-p', str(params['port']), '-U', str(params['user']), '-w']
-            if payload['task'] == 'backup':
-                fmt_flag = {'custom': 'c', 'plain': 'p', 'tar': 't'}[payload['format']]
-                cmd = [_find_pg_tool(current_app, 'pg_dump'), *conn_args, '-F', fmt_flag, '-f', str(archive_path)]
-                if payload['schema_only']:
-                    cmd.append('--schema-only')
-                if payload['data_only']:
-                    cmd.append('--data-only')
-                if payload['clean']:
-                    cmd.extend(['--clean', '--if-exists'])
-                if payload['schema']:
-                    cmd.extend(['-n', payload['schema']])
-                cmd.append(str(params['dbname']))
-            elif payload['task'] == 'toc':
+            if task == 'backup':
+                if archive_path.exists():
+                    raise ContinuityError(f'Archive {payload["filename"]} already exists')
+                with open_connection() as conn:
+                    outcome = pg_native_dump.dump_database(
+                        conn, str(archive_path), format=payload['format'], jobs=jobs, connection_factory=open_connection,
+                        schemas=[payload['schema']] if payload['schema'] else None,
+                        include_schema=not payload['data_only'], include_data=not payload['schema_only'], clean=payload['clean'])
+                result = {'task': task, 'filename': payload['filename'], 'entries': outcome['entries'], 'jobs': outcome['jobs'],
+                          'tables_with_data': outcome['tables_with_data'], 'server_version': outcome['server_version']}
+            elif task == 'toc':
                 if not archive_path.is_file():
                     raise ContinuityError(f'Archive {payload["filename"]} does not exist')
-                cmd = [_find_pg_tool(current_app, 'pg_restore'), '--list', str(archive_path)]
+                reader = pg_archive.ArchiveReader.open(str(archive_path))
+                try:
+                    listing = ['; Archive created for database %s, server %s' % (reader.dbname, reader.remote_version),
+                               '; Entries: %d' % len(reader.toc)]
+                    for entry in reader.toc:
+                        listing.append('%d; %s %s %s %s' % (entry.dump_id, entry.desc, entry.namespace or '-', entry.tag, entry.owner or '-'))
+                finally:
+                    reader.close()
+                result = {'task': task, 'filename': payload['filename'], 'stdout': '\n'.join(listing)[-20000:]}
             else:
                 if not archive_path.is_file():
                     raise ContinuityError(f'Archive {payload["filename"]} does not exist')
-                if payload['format'] == 'plain':
-                    cmd = [_find_pg_tool(current_app, 'psql'), *conn_args, '-v', 'ON_ERROR_STOP=1', '-d', str(params['dbname']), '-f', str(archive_path)]
-                else:
-                    cmd = [_find_pg_tool(current_app, 'pg_restore'), *conn_args, '-d', str(params['dbname'])]
-                    if payload['clean']:
-                        cmd.extend(['--clean', '--if-exists'])
-                    if payload['schema_only']:
-                        cmd.append('--schema-only')
-                    if payload['data_only']:
-                        cmd.append('--data-only')
-                    if payload['schema']:
-                        cmd.extend(['-n', payload['schema']])
-                    cmd.append(str(archive_path))
-            proc = subprocess.run(cmd, env=env, capture_output=True, text=True, timeout=120)
-            if proc.returncode != 0:
-                _complete_review(service, owner, endpoint, job_id, 'failed', {
-                    'returncode': proc.returncode,
-                    'stderr': proc.stderr[-2000:],
-                })
-                raise ContinuityError(f'Logical {payload["task"]} failed: {proc.stderr.strip()[:400]}')
-            return _complete_review(service, owner, endpoint, job_id, 'completed', {
-                'task': payload['task'],
-                'filename': payload['filename'],
-                'size_bytes': archive_path.stat().st_size if archive_path.is_file() else 0,
-                'stdout': proc.stdout[-4000:],
-            })
-        finally:
-            if pw_file.exists():
-                pw_file.unlink(missing_ok=True)
+                with open_connection() as conn:
+                    if payload['format'] == 'plain':
+                        report = pg_script.run_script(conn, archive_path.read_text(encoding='utf8'))
+                        result = {'task': task, 'filename': payload['filename'], 'statements': report['statements'], 'copies': report['copies']}
+                    else:
+                        report = pg_native_restore.restore_archive(
+                            conn, str(archive_path), clean=payload['clean'], schema_only=payload['schema_only'],
+                            data_only=payload['data_only'], schemas=[payload['schema']] if payload['schema'] else None,
+                            jobs=jobs, connection_factory=open_connection)
+                        result = {'task': task, 'filename': payload['filename'], 'executed': report['executed'], 'errors': report['errors']}
+        except ContinuityError:
+            raise
+        except Exception as error:      # noqa: BLE001 - recorded on the job, then reported
+            _complete_review(service, owner, endpoint, job_id, 'failed', {'error': str(error)[-2000:]})
+            raise ContinuityError(f'Logical {task} failed: {str(error).strip()[:1500]}') from error
+        result['size_bytes'] = archive_path.stat().st_size if archive_path.is_file() else 0
+        return _complete_review(service, owner, endpoint, job_id, 'completed', result)
 
     raise ContinuityError(f'Unsupported PostgreSQL operations hub action: {operation!r}')

@@ -258,13 +258,13 @@ export default function PostgresqlLogicalToolsWorkspace({
   return (
     <Stack gap="md">
       <PostgresqlSectionCard
-        title={gettext('Supervised Logical Backup (pg_dump) & Restore (pg_restore)')}
+        title={gettext('Logical Backup and Restore')}
         actions={<FormReference reference="SR-F-030542" />}
       >
         <Stack gap="sm">
           <Banner status="info">
             {gettext(
-              'Provides native logical pg_dump / pg_restore archives, streaming COPY CSV import/export, fast catalog search, and reviewed bulk privilege grants.'
+              'Provides logical backup and restore in the pg_dump custom and plain formats, run by ScratchRobin itself, streaming COPY CSV import/export, fast catalog search, and reviewed bulk privilege grants.'
             )}
           </Banner>
           {error && <ValidationMessage status="error">{error}</ValidationMessage>}
@@ -279,9 +279,9 @@ export default function PostgresqlLogicalToolsWorkspace({
               label={gettext('Logical Task')}
               value={logicalTask}
               options={[
-                {value: 'backup', label: 'Logical Backup (pg_dump)'},
-                {value: 'restore', label: 'Logical Restore (pg_restore / psql)'},
-                {value: 'toc', label: 'Inspect Archive TOC (pg_restore --list)'},
+                {value: 'backup', label: 'Logical Backup'},
+                {value: 'restore', label: 'Logical Restore'},
+                {value: 'toc', label: 'Inspect Archive Contents'},
               ]}
               onChange={setLogicalTask}
             />
@@ -294,9 +294,8 @@ export default function PostgresqlLogicalToolsWorkspace({
               label={gettext('Archive Format')}
               value={archiveFormat}
               options={[
-                {value: 'custom', label: 'Custom (-Fc)'},
-                {value: 'plain', label: 'Plain SQL (-Fp)'},
-                {value: 'tar', label: 'Tar (-Ft)'},
+                {value: 'custom', label: 'Custom archive'},
+                {value: 'plain', label: 'Plain SQL script'},
               ]}
               onChange={setArchiveFormat}
             />

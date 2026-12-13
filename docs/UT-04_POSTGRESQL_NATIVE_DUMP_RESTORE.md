@@ -1,0 +1,43 @@
+# UT-04: PostgreSQL native logical dump and restore
+
+Status: library and hub wiring done (12 Dec 2026), within the declared scope in section 3. Basis: owner decision 3 (the PostgreSQL licence allows reuse; the PostgreSQL 18.3 `pg_dump` source was consulted for the archive layout and the object ordering).
+Parent: `docs/DATA_ENGINE_UTILITY_AUDIT.md` section 7.
+
+## 1. Goals (pass/fail)
+
+| Id | Goal | Verified by |
+|---|---|---|
+| G1 | Our dump, restored by our restorer, reproduces the source: vendor `pg_dump -s` text identical (the random `\restrict` token aside), per-table row count and content digest identical, sequence values identical | `test_native_dump_restored_by_native_restore` |
+| G2 | Our custom archive is accepted by the vendor `pg_restore` (`--exit-on-error`) and gives the same result | `test_native_dump_restored_by_vendor_pg_restore`, `test_archive_toc_is_readable_by_vendor_pg_restore_list` |
+| G3 | A vendor `pg_dump -Fc` archive is restored by our restorer with the same result | `test_vendor_dump_restored_by_native_restore` |
+| G4 | Our plain script runs under the vendor `psql` (`ON_ERROR_STOP`) with the same result; and `pg_script.run_script` runs a plain script natively | `test_plain_script_runs_under_psql`, hub parity test |
+| G5 | The archive reader and writer round-trip a vendor archive (TOC and data) | `test_archive_layer_round_trips_a_vendor_archive` |
+| G6 | One consistent snapshot (repeatable read, read only, `ACCESS SHARE` locks first) while writers run | `test_snapshot_is_consistent_while_writers_run` |
+| G7 | Parallel dump and restore use real threads on their own connections (dump connections import the exported snapshot) | `test_parallel_dump_and_restore_use_real_threads` |
+| G8 | Restore options: dry run, schema only, data only, clean, no owner, no privileges, no comments, schema and table selection, single transaction, continue on error | `test_restore_options` |
+| G9 | Anything the dumper does not cover is refused by name before any output is written (nothing silently dropped); `allow_unsupported` dumps the rest and reports what was left out | `test_unsupported_objects_are_refused_by_name_not_dropped` |
+| G10 | No process is started and no vendor tool is used by the code under test | `test_no_vendor_process_is_started`, hub code carries no `subprocess` |
+
+## 2. Format
+
+Custom archive version 1.16.0 as written by PostgreSQL 18: header, table of contents written twice (placeholder offsets, then in place), one gzip stream per table in 64 KiB chunks. Reading accepts 1.14 to 1.16 with none, gzip or zstd data; LZ4 and archives written to a pipe (no offsets) are refused by name. Plain format is the SQL script `pg_dump -Fp` would print for the same entries, with `clean` adding tolerant drops in reverse order.
+
+Order: object-type priority (as in `pg_dump_sort.c`) repaired by `pg_depend` and by the structure the dumper knows (type of a column, default expression, view body, trigger function, inheritance, partition parent, foreign-key target data first so a data-only restore into an existing schema works; a loop of mutual keys skips the edge). Sections: pre-data, data, post-data; comments and privileges directly after their object.
+
+## 3. Declared scope
+
+Covered: schemas, extensions, enum, composite, domain and range types, sequences (with values and ownership), ordinary, unlogged, partitioned, partition and inheriting tables (identity, generated, collation, storage, compression, statistics, options, tablespace, access method, replica identity), check, primary, unique, exclusion and foreign-key constraints, indexes (cluster, replica identity, partition attach), views and materialized views (with data refresh), functions and procedures, triggers and their enable state, rules, comments, privileges and ownership, table data through `COPY`.
+
+Refused by name (census before output): aggregates, operators, casts, collations, conversions, text search objects, foreign data wrappers, servers and foreign tables, publications, event triggers, row-level security, extended statistics, transforms, large objects, procedural languages, base types, default privileges, column privileges, security labels, extension configuration tables, typed tables, and privileges granted by a role other than the owner. Each is a gap to close, not an inapplicable feature (project rule); they are the next increments.
+
+## 4. Hub wiring
+
+`workspace/postgresql_operations_hub.py` `logical_backup_*` now runs these modules: the catalog reports `engine: native` and formats `custom`, `plain`; review keeps the digest contract; start runs backup, restore (custom through `pg_native_restore`, plain through `pg_script`) and archive contents in process. The `tar` format is refused by name (not produced natively). New request field `jobs` (1 to 8). The Logical Tools form no longer offers tar and no longer names the vendor programs.
+
+## 5. Known limits
+
+- Tested on PostgreSQL 18.3 only. Older server versions need their catalog differences read (for example `attstattarget`, not-null constraints in `pg_constraint`, generated virtual columns) before the claim is made.
+- The restorer runs the archive's statements; it does not re-order by dependency (the archive carries the order). A vendor archive restores because `pg_dump` already sorted it.
+- Parallel restore loads table data after the pre-data entries and before post-data, as `pg_restore -j` does, but does not parallelise index builds.
+- Plain-script runner accepts the `\restrict` / `\unrestrict` guard lines only; any other backslash command is refused.
+- Not run on a free-threaded interpreter here (threads are real by design).
