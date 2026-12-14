@@ -53,8 +53,10 @@ def export_workspace(metadata, records):
             lines.append(ddn.record_definition('empty', 'No rows in this export', {}, module=module, block='rows'))
             refs.append('rows.empty')
         title = f'{metadata.get("title", "Buffered query data")} — page {page}; {len(records)} exported rows'
-        source = header + ddn.record_definition('capture', 'Static export coverage',
-            {'native_json': encoded(provenance)}, module=module, block='provenance')
+        # DDN requires an authored id to be unique within the work area, so the
+        # provenance record is written once, in the entry file, not on every page.
+        source = header + (ddn.record_definition('capture', 'Static export coverage',
+            {'native_json': encoded(provenance)}, module=module, block='provenance') if page == 1 else '')
         source += '\n'.join(lines) + ddn.table_view('result_' + str(page), title, refs, definitions)
         if len(source.encode('utf-16-le')) // 2 > 2000000:
             raise ResultLimitError('DDN result file exceeds its document limit')

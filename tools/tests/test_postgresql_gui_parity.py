@@ -446,8 +446,10 @@ def test_pg_parity_2_51_declared_kinds_26_forms_and_pg18_constraint_gates():
     svc = UIDescriptorService()
     b18 = svc.resolve_for_version('postgresql', '18.3')
     b17 = svc.resolve_for_version('postgresql', '17.4')
-    assert len(b18['kinds']) == 51
-    assert len(b18['forms']) == 41
+    # 52 since DM-ADM-03 (commit 93cf4d289) added the read-only 'server-status' kind to the 51 declared here.
+    assert len(b18['kinds']) == 52
+    assert 'server-status' in b18['kinds']
+    assert len(b18['forms']) == 42  # 41 + the server-status form (DM-ADM-03)
 
     expected_engine_objects = (
         'access-method', 'cast', 'collation', 'conversion',

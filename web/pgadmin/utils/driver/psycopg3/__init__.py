@@ -30,6 +30,7 @@ from pgadmin.utils.exception import ObjectGone
 from .keywords import scan_keyword
 from ..abstract import BaseDriver
 from .connection import Connection
+from .typecast import PGADMIN_ADAPTERS
 from .server_manager import ServerManager
 
 connection_restore_lock = Lock()
@@ -263,7 +264,8 @@ class Driver(BaseDriver):
                 sslkey=kwargs['sslkey'],
                 sslrootcert=kwargs['sslrootcert'],
                 sslcompression=True if kwargs[
-                    'sslcompression'] else False
+                    'sslcompression'] else False,
+                context=PGADMIN_ADAPTERS
             )
 
     def release_connection(self, sid, database=None, conn_id=None):

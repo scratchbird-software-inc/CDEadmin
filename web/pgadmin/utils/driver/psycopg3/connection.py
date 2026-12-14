@@ -35,7 +35,7 @@ from .cursor import DictCursor, AsyncDictCursor, AsyncDictServerCursor
 from .typecast import register_binary_data_typecasters, \
     register_global_typecasters, register_string_typecasters, \
     register_binary_typecasters, register_array_to_string_typecasters, \
-    register_numeric_typecasters, ALL_JSON_TYPES
+    register_numeric_typecasters, ALL_JSON_TYPES, PGADMIN_ADAPTERS
 from .encoding import get_encoding, configure_driver_encodings
 from pgadmin.utils.text_sanitize import sanitize_external_text
 from pgadmin.utils import csv_lib as csv
@@ -377,7 +377,8 @@ class Connection(BaseConnection):
                             connection_string,
                             cursor_factory=AsyncDictCursor,
                             autocommit=autocommit,
-                            prepare_threshold=manager.prepare_threshold
+                            prepare_threshold=manager.prepare_threshold,
+                            context=PGADMIN_ADAPTERS
                         )
                     pg_conn = asyncio.run(connectdbserver())
                     pg_conn.server_cursor_factory = AsyncDictServerCursor
@@ -385,7 +386,8 @@ class Connection(BaseConnection):
                     pg_conn = psycopg.Connection.connect(
                         connection_string,
                         cursor_factory=DictCursor,
-                        prepare_threshold=manager.prepare_threshold)
+                        prepare_threshold=manager.prepare_threshold,
+                        context=PGADMIN_ADAPTERS)
 
         except psycopg.Error as e:
             manager.stop_ssh_tunnel()
@@ -1491,7 +1493,8 @@ WHERE db.datname = current_database()""")
                     self.db, manager.user, password)
 
                 pg_conn = psycopg.connect(connection_string,
-                                          cursor_factory=DictCursor)
+                                          cursor_factory=DictCursor,
+                                          context=PGADMIN_ADAPTERS)
         except psycopg.Error as e:
             if hasattr(e, 'pgerror'):
                 msg = e.pgerror
@@ -1717,7 +1720,8 @@ Failed to reset the connection to the server due to following error:
                         self.db, self.manager.user, password)
 
                     pg_conn = psycopg.connect(connection_string,
-                                              cursor_factory=DictCursor)
+                                              cursor_factory=DictCursor,
+                                              context=PGADMIN_ADAPTERS)
 
                 # Get the cursor and run the query
                 cur = pg_conn.cursor()

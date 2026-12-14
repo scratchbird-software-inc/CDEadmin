@@ -660,7 +660,7 @@ def run(argv):
             benchmarking_set = True
         elif option == '-c':
             benchmarking_set = True
-            nclients = parse_int(value, '-c/--clients', 1, 2 ** 31 - 1)
+            nclients = parse_int(value, '-c/--client', 1, 2 ** 31 - 1)
         elif option == '-d':
             settings.dbname = value
         elif option == '-F':

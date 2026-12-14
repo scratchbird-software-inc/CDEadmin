@@ -129,34 +129,42 @@ PSYCOPG_SUPPORTED_RANGE_ARRAY_TYPES = (3905, 3927, 3907, 3913, 3909, 3911)
 PSYCOPG_SUPPORTED_MULTIRANGE_ARRAY_TYPES = (6155, 6150, 6157, 6151, 6152, 6153)
 
 
+# pgAdmin's loaders make numbers, dates and bytea arrive as text.  They belong
+# to pgAdmin's own connections only: registering them on psycopg's process-wide
+# map changed what every other psycopg connection in the application returned
+# (a bigint count came back as the string '7'), so they live on a private map
+# that pgAdmin's connections pass as ``context=``.
+PGADMIN_ADAPTERS = psycopg.adapt.AdaptersMap(psycopg.adapters)
+
+
 def register_global_typecasters():
+    """Register pgAdmin's type casters on its private adapters map.
+
+    The name is kept for callers; the map is ``PGADMIN_ADAPTERS`` and is
+    applied per connection, never to psycopg's global registry.
+    """
+    adapters = PGADMIN_ADAPTERS
     # This registers a unicode type caster for datatype 'RECORD_ARRAY'.
-    psycopg.adapters.register_loader(
-        2287, TextLoaderpgAdmin)
+    adapters.register_loader(2287, TextLoaderpgAdmin)
 
     for typ in TO_STRING_DATATYPES + TO_STRING_NUMERIC_DATATYPES +\
             PSYCOPG_SUPPORTED_RANGE_TYPES + PSYCOPG_SUPPORTED_MULTIRANGE_TYPES:
-        psycopg.adapters.register_loader(typ,
-                                         TextLoaderpgAdmin)
+        adapters.register_loader(typ, TextLoaderpgAdmin)
 
     # Define type caster to convert pg array types of above types into
     # array of string type
     for typ in TO_ARRAY_OF_STRING_DATATYPES:
-        psycopg.adapters.register_loader(typ, TextLoaderpgAdmin)
+        adapters.register_loader(typ, TextLoaderpgAdmin)
 
-    psycopg.adapters.register_loader("json",
-                                     TextLoaderpgAdmin)
-    psycopg.adapters.register_loader("jsonb",
-                                     TextLoaderpgAdmin)
-
-    # psycopg.types.json.set_json_loads(loads=lambda x: x)
+    adapters.register_loader("json", TextLoaderpgAdmin)
+    adapters.register_loader("jsonb", TextLoaderpgAdmin)
 
     class JsonDumperpgAdmin(_JsonDumper):
 
         def dump(self, obj):
             return self.dumps(obj).encode()
 
-    psycopg.adapters.register_dumper(dict, JsonDumperpgAdmin)
+    adapters.register_dumper(dict, JsonDumperpgAdmin)
 
 
 def register_string_typecasters(connection):
@@ -239,8 +247,8 @@ class InetLoader(InetLoader):
 
 
 # The new classes can be registered globally, on a connection, on a cursor
-psycopg.adapters.register_loader("inet", InetLoader)
-psycopg.adapters.register_loader("cidr", InetLoader)
+PGADMIN_ADAPTERS.register_loader("inet", InetLoader)
+PGADMIN_ADAPTERS.register_loader("cidr", InetLoader)
 
 
 class ByteaLoader(Loader):
