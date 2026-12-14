@@ -13,7 +13,7 @@ DuckDB runs in-process, so the only version a user meets is the library Robin sh
 contracts are built from; ``TESTED`` are older versions whose tests stay mandatory until their project support ends (1.5: 1 March 2027). A
 guard that used to say "exactly 1.5.2" asks :func:`tracked` instead, so a version nobody has qualified still fails closed.
 
-Admission by project support is decided separately (``providers/version_policy.py``); a version can be admitted without being tracked, and
+Admission by project support is decided separately (``sdk/version_policy.py``); a version can be admitted without being tracked, and
 is then refused by the guards that depend on catalogs extracted from a specific release.
 """
 

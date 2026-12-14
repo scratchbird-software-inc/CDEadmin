@@ -30,12 +30,12 @@ const PARAM_TYPES = ['text', 'number', 'date', 'period', 'choice', 'person', 'as
 
 function blockSummary(template, block) {
   switch (block.type) {
-    case 'heading': return segmentsText(template, block.text, {});
-    case 'text': return segmentsText(template, block.content, {}).slice(0, 80);
-    case 'table': return `${block.columns.length} columns`;
-    case 'prompt': return block.label;
-    case 'chart': return block.alt || 'no alternative text yet';
-    default: return '';
+  case 'heading': return segmentsText(template, block.text, {});
+  case 'text': return segmentsText(template, block.content, {}).slice(0, 80);
+  case 'table': return `${block.columns.length} columns`;
+  case 'prompt': return block.label;
+  case 'chart': return block.alt || 'no alternative text yet';
+  default: return '';
   }
 }
 

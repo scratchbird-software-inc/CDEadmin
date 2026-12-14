@@ -31,7 +31,7 @@ export function JoinDialog({open, job, datasource, onPreview, onSave, onClose, b
   const set = (key, value) => setS((cur) => ({...cur, [key]: value}));
   const named = (name) => inputs.find((d) => d.name === name);
 
-  useEffect(() => { if (open) { setS(stateFromJoin(datasource, job)); setSql({text: '', error: ''}); } }, [open, datasource]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (open) { setS(stateFromJoin(datasource, job)); setSql({text: '', error: ''}); } }, [open, datasource]);
 
   const def = useMemo(() => joinFromState(s), [s]);
   const complete = s.name.trim() && s.left && s.right && s.left !== s.right && def.derived.joins[0].on.length && def.derived.select.length;
@@ -42,7 +42,7 @@ export function JoinDialog({open, job, datasource, onPreview, onSave, onClose, b
       onPreview(def).then((r) => { if (live) setSql({text: r.sql, error: ''}); }).catch((e) => { if (live) setSql({text: '', error: e.message}); });
     }, 250);
     return () => { live = false; clearTimeout(timer); };
-  }, [open, def, complete]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [open, def, complete]);
 
   const pickSide = (key, name) => setS((cur) => {
     const next = {...cur, [key]: name, pairs: [{left: '', right: ''}]};

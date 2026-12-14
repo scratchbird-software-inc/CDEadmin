@@ -700,3 +700,10 @@ def test_counting_sink_dry_run(engine, conn, source):
     sink = nd.CountingSink()
     report = nd.dump_database(conn, source, sink, engine=engine, options={})
     assert sink.bytes == report['bytes'] and sink.bytes > 1000 and report['rows'] == 40
+
+
+def test_an_empty_include_list_means_all_tables():
+    """The form sends an empty list when nothing is entered and says to leave it empty for all tables."""
+    from pgadmin.cdeadmin.providers.mysql_family import native_dump
+    assert native_dump._validate_options({'include_tables': []})['include_tables'] is None
+    assert native_dump._validate_options({'include_tables': ['a']})['include_tables'] == ['a']

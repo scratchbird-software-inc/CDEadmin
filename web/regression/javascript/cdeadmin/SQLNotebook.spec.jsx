@@ -136,7 +136,7 @@ describe('six core engines', () => {
     for(const other of ['tidb-sql', 'dolt-sql', 'ysql', 'xtdb-sql', '']) expect(notebookEngine(other)).toBeNull();
   });
   it('refuses other engines credential statements', () => {
-    for(const text of ["CREATE ROLE x PASSWORD 'p'", "CREATE SECRET s (TYPE s3)", "CREATE USER x IDENTIFIED VIA y"])
+    for(const text of ['CREATE ROLE x PASSWORD \'p\'', 'CREATE SECRET s (TYPE s3)', 'CREATE USER x IDENTIFIED VIA y'])
       expect(() => validateNotebook({...content, cells: [{id: 'n', kind: 'note', source: text}]})).toThrow('credential');
     expect(() => validateNotebook({...content, cells: [{id: 'n', kind: 'note', source: 'SELECT password FROM users'}]})).not.toThrow();
   });

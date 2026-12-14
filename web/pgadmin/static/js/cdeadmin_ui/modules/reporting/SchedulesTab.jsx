@@ -95,7 +95,7 @@ export default function SchedulesTab({client, templates}) {
             </>) : null}
           <Button intent="primary" disabled={!name.trim() || !templateId} onClick={create}>Create schedule</Button>
         </Box>
-        <div role="note">Event triggers wait for the incident record: nothing raises "incident resolved" yet, so an event trigger saved now does not run until it exists.</div>
+        <div role="note">Event triggers wait for the incident record: nothing raises &quot;incident resolved&quot; yet, so an event trigger saved now does not run until it exists.</div>
         {data.items.length === 0 ? <div>No schedules yet.</div> : (
           <table aria-label="Schedules" style={{borderCollapse: 'collapse', width: '100%'}}>
             <thead><tr>{['Name', 'Trigger', 'Next run', 'Last run', 'Result'].map((h) => <th key={h} scope="col" style={{textAlign: 'left'}}>{h}</th>)}<th scope="col" /></tr></thead>

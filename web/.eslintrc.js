@@ -52,6 +52,7 @@ module.exports = [
       globals: {
         ...globals.browser,
         ...globals.es2017,
+        globalThis: 'readonly',
         ...globals.amd,
         '_': 'readonly',
         'module': 'readonly',

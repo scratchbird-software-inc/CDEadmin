@@ -9,8 +9,7 @@
 
 // The marks of a BI chart card in the shared DDN viewer: clickable only when a host asks for it, dimmed when another mark is selected.
 
-import React from 'react';
-import {render, screen, fireEvent} from '@testing-library/react';
+import {render, fireEvent} from '@testing-library/react';
 import {RobinTiledCanvas} from 'sources/cdeadmin_ui/integrations/ddn/RobinTiledCanvas';
 
 function sceneWith(chartType, rows) {

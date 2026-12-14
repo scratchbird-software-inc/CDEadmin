@@ -26,6 +26,7 @@ def test_catalog_distinguishes_stored_buffers_and_unavailable_observations(
         stored):
     cursor = Mock()
     cursor.fetchall.return_value = []
+    cursor.fetchone.return_value = ('5.0.4',)
     get_info = Mock(return_value=stored)
     if stored == 'denied':
         get_info.side_effect = RuntimeError('private-native-secret-canary')

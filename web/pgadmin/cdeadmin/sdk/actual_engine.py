@@ -101,7 +101,7 @@ class PilotProfile:
     minimum_version: str | None = None
     maximum_version_exclusive: str | None = None
     tested_versions: tuple[str, ...] = ()
-    #: Admit the versions the engine's own project still supports (``providers/version_policy.py``) instead of one exact version or a range.
+    #: Admit the versions the engine's own project still supports (``sdk/version_policy.py``) instead of one exact version or a range.
     support_policy: bool = False
     semantic_sql_dialect: Mapping[str, Any] | None = None
     semantic_materialization_kind: str | None = None
@@ -300,7 +300,7 @@ class PilotProfile:
     def accepts_runtime_version(self, observed):
         """Apply the semantic provider's exact, numeric range or project-support policy."""
         if self.support_policy:
-            from pgadmin.cdeadmin.providers import version_policy
+            from pgadmin.cdeadmin.sdk import version_policy
             return version_policy.admitted(self.engine_id, observed)
         if self.minimum_version is None:
             return observed == self.exact_version
@@ -321,7 +321,7 @@ class PilotProfile:
     @property
     def version_requirement(self):
         if self.support_policy:
-            from pgadmin.cdeadmin.providers import version_policy
+            from pgadmin.cdeadmin.sdk import version_policy
             return f'a series the {self.engine_name} project supports ({", ".join(version_policy.admitted_series(self.engine_id))})'
         if self.minimum_version is None:
             return self.exact_version

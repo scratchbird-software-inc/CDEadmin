@@ -77,7 +77,7 @@ def test_catalog_preserves_available_process_facts_or_explicit_unavailability(av
     def execute(source,*_):
         nonlocal current
         current=[ROW] if source==eds_pool.SQL and available else []
-    cursor.execute.side_effect=execute;cursor.fetchall.side_effect=lambda:current
+    cursor.execute.side_effect=execute;cursor.fetchall.side_effect=lambda:current;cursor.fetchone.return_value=('5.0.4',)
     resources=_resources(SimpleNamespace(cursor=lambda:cursor,info=SimpleNamespace()),{})
     for kind in ('database','server'):
         row=next(value for value in resources if value['resource_kind']==kind)

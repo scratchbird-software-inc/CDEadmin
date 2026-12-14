@@ -333,6 +333,5 @@ BasePage.propTypes = {
   children: CustomPropTypes.children,
   messages: PropTypes.arrayOf(PropTypes.array),
   productVersion: PropTypes.string,
-  buildTime: PropTypes.string,
   brandQaKey: PropTypes.string,
 };

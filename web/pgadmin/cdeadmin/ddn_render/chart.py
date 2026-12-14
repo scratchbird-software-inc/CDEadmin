@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import datetime
 import math
+import re
 from dataclasses import dataclass, field, replace
 from typing import Any, Mapping
 
@@ -142,7 +143,7 @@ _SPECIFIC = {
     'line': ('series', 'series_missing', 'arrangement', 'transform', 'layers', 'error', 'trend'),
     'area': ('series', 'series_missing', 'arrangement', 'baseline', 'transform', 'layers', 'error'),
     'point': ('series', 'series_missing', 'transform', 'layers', 'size', 'error', 'trend'),
-    'pie': (), 'donut': ('inner_radius',), 'radar': ('series',), 'funnel': (), 'gauge': ('target',), 'candlestick': ('open', 'high', 'low', 'close'),
+    'pie': (), 'donut': ('inner_radius',), 'radar': ('series',), 'funnel': (), 'gauge': ('target', 'bands'), 'candlestick': ('open', 'high', 'low', 'close'),
     'histogram': ('bin_count', 'bins', 'normalize', 'outside', 'step'), 'density': (), 'qq': (), 'quantiledot': (), 'dotplot': (), 'beeswarm': (),
     'boxplot': ('quartiles', 'whiskers'), 'violin': (), 'topk': ('k', 'others'), 'treemap': ('depth',), 'tidytree': ('depth',), 'radialtree': ('depth',),
     'circlepack': ('depth',), 'sunburst': ('depth',), 'packedbubble': ('depth',), 'heatmap': ('series',), 'densityheatmap': ('bin_count',),
@@ -578,19 +579,49 @@ def _cartesian(scene: DataScene, points: list[Point], plot: dict[str, float], se
         scene.caption('Top faces preserve the value scale; depth is a presentation setting.')
 
 
+def _gauge_bands(option: Any) -> list[tuple[float, float, str]] | None:
+    """The bands of a gauge as (from, to, colour); None when the option is not one to eight entries whose ``to`` rises strictly to 100."""
+    if option is None:
+        option = [{'to': 25}, {'to': 50}, {'to': 75}, {'to': 100}]
+    if isinstance(option, Mapping) and set(option) == {'items'}:  # a DDN list option arrives as {'items': [...]}
+        option = option['items']
+    if not isinstance(option, (list, tuple)) or not 1 <= len(option) <= 8:
+        return None
+    bands, previous = [], 0.0
+    for i, entry in enumerate(option):
+        end = entry.get('to') if isinstance(entry, Mapping) else None
+        if isinstance(end, bool) or not finite(end) or not end > previous:
+            return None
+        colour = entry.get('color')
+        if isinstance(colour, str) and re.fullmatch(r'#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})', colour):
+            fill = colour
+        elif isinstance(colour, (int, float)) and not isinstance(colour, bool) and float(colour).is_integer():
+            fill = COLORS[int(colour) % 7]
+        else:
+            fill = COLORS[i % 7]
+        bands.append((previous, float(end), fill))
+        previous = float(end)
+    return bands if previous == 100 else None
+
+
 def _gauge(scene: DataScene, points: list[Point], plot: dict[str, float], settings: Mapping[str, Any], add_point: Any) -> None:
     target = settings.get('target')
     if len(points) != 1 or points[0].y < 0 or points[0].y > 100 or (target is not None and (not finite(target) or target < 0 or target > 100)):
         scene.issue('Gauge requires one value and optional target in 0..100.')
         return
+    bands = _gauge_bands(settings.get('bands'))
+    if bands is None:
+        scene.issue('Gauge bands must be one to eight entries whose to rises to 100.')
+        return
     p = points[0]
     radius = min(plot['width'] / 2 - 35, plot['height'] - 50)
     cx, cy = plot['x'] + plot['width'] / 2, plot['y'] + radius + 12
     inner = radius * 0.78
-    prims = [path(arc_path(cx, cy, radius, math.pi + math.pi * i / 4, math.pi + math.pi * (i + 1) / 4, inner), '#fff', COLORS[i]) for i in range(4)]
-    for i in range(5):
-        a = math.pi + math.pi * i / 4
-        prims.append(label(str(i * 25), cx + (radius + 22) * jsmath.cos(a), cy + (radius + 22) * jsmath.sin(a) + 4, 11, **{'text-anchor': 'middle'}))
+    prims = [path(arc_path(cx, cy, radius, math.pi + math.pi * start / 100, math.pi + math.pi * end / 100, inner), '#fff', colour)
+             for start, end, colour in bands]
+    for tick in [0] + [end for _start, end, _colour in bands]:
+        a = math.pi + math.pi * tick / 100
+        prims.append(label(number_label(tick), cx + (radius + 22) * jsmath.cos(a), cy + (radius + 22) * jsmath.sin(a) + 4, 11, **{'text-anchor': 'middle'}))
     a = math.pi + math.pi * p.y / 100
     prims += [path('M%s,%sL%s,%s' % (ds._n(cx), ds._n(cy), ds._n(cx + (inner - 10) * jsmath.cos(a)), ds._n(cy + (inner - 10) * jsmath.sin(a))), '#1E2D43', 'none', **{'stroke-width': 3}),
               ellipse(cx, cy, 5, '#1E2D43'), label('%s%%' % number_label(p.y), cx, cy - radius * 0.28, 26, **{'text-anchor': 'middle'}),

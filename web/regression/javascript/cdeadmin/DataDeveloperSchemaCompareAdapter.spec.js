@@ -28,7 +28,7 @@ function api() {
       data = {supportState: 'supported_via_cdeadmin', providerVersion: found.engine, warnings: [], evidence: {}, nativeDetails: {},
         value: {schema: 'cdeadmin.schema-compare.snapshot.v1', schemaVersion: 1, snapshotId: `snapshot-${body.side.sid}`,
           engine: found.engine, revision: `rev-${body.side.sid}`, objects: found.objects}};
-    } else if(url.endsWith('/render')) data = {nativeStatement: `CREATE TABLE added (\n  a int\n);`, executable: true, warnings: [], nativeDetails: {}};
+    } else if(url.endsWith('/render')) data = {nativeStatement: 'CREATE TABLE added (\n  a int\n);', executable: true, warnings: [], nativeDetails: {}};
     else data = {unchanged: true, revision: body.revision, providerVersion: 'sqlite', engine: 'sqlite', warnings: []};
     return {data: {data}};
   })};

@@ -35,7 +35,7 @@ export function DisplayView({client, jobId, display, refreshKey = 0, filters = {
     client.displayDdn(jobId, display.name, filters).then((data) => { if (live) setDoc(data); })
       .catch((e) => { if (live) setError(e.message); });
     return () => { live = false; };
-  }, [client, jobId, display.name, display.chart_type, JSON.stringify(display.mapping), JSON.stringify(display.aggregate), JSON.stringify(display.options), JSON.stringify(filters), refreshKey]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [client, jobId, display.name, display.chart_type, JSON.stringify(display.mapping), JSON.stringify(display.aggregate), JSON.stringify(display.options), JSON.stringify(filters), refreshKey]);
 
   const exports = display.result_policy?.export?.allowed ? display.result_policy.export.formats : [];
   const showTable = async () => {

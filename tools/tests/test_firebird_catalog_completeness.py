@@ -17,6 +17,7 @@ def users(rows):
         current = rows if 'FROM SEC$USERS ORDER BY' in source else []
     cursor.execute.side_effect = execute
     cursor.fetchall.side_effect = lambda: current
+    cursor.fetchone.return_value = ('5.0.4',)
     return _resources(SimpleNamespace(cursor=lambda: cursor, info=SimpleNamespace()), {})
 
 

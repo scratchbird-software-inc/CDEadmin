@@ -64,6 +64,7 @@ def catalog(domain='RDB$1', constraint=None, relation_type=0,
 
     cursor.execute.side_effect = execute
     cursor.fetchall.side_effect = lambda: current
+    cursor.fetchone.return_value = ('5.0.4',)
     connection = SimpleNamespace(cursor=lambda: cursor,
                                  info=SimpleNamespace())
     values = _resources(connection, {'route': {'database': 'fixture.fdb'}})

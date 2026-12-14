@@ -145,7 +145,7 @@ export default function AssetGrid({client, typeId: chosenType, onTypeChange, onC
     try {
       for (let i = 0; i < targets.length; i += 1) {
         const value = lines[i].split('\t')[0];
-        // eslint-disable-next-line no-await-in-loop
+         
         await client.update(targets[i].id, key === 'name' ? {name: value, expectedVersion: targets[i].version}
           : {values: {[key]: value === '' ? null : value}, expectedVersion: targets[i].version});
         done += 1;
@@ -173,7 +173,7 @@ export default function AssetGrid({client, typeId: chosenType, onTypeChange, onC
     let done = 0;
     try {
       for (let i = 0; i < targets.length; i += 1) {
-        // eslint-disable-next-line no-await-in-loop
+         
         await client.remove(targets[i].id, targets[i].version);
         done += 1;
       }

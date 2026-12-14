@@ -10,7 +10,7 @@
 """Vendor support end dates (DM-D19), shown in the Versions and Backups list.
 
 PostgreSQL's dates come from ``providers/postgresql/support_policy.py``; MySQL, MariaDB, Firebird and DuckDB come from
-``providers/version_policy.py``, the same table that decides which versions ScratchRobin admits, so the list and the admission cannot
+``sdk/version_policy.py``, the same table that decides which versions ScratchRobin admits, so the list and the admission cannot
 disagree. A series the project states no support window for (SQLite) is ``unknown``, never "supported". A series the project lists as
 maintained without an end date (Firebird, MySQL LTS) is ``supported`` with no date shown.
 """

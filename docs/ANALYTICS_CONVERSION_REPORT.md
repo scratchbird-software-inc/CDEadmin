@@ -123,6 +123,7 @@ Source files that name them (generated bundles excluded):
 * `web/pgadmin/static/js/cdeadmin_ui/navigation/formReferences.json` (7)
 * `web/pgadmin/static/js/cdeadmin_ui/shell/ProjectShell.jsx` (4)
 * `web/pgadmin/static/js/cdeadmin_ui/shell/actionPlacementEngine.js` (1)
+* `web/pgadmin/static/js/cdeadmin_ui/shell/moduleCatalog.js` (2)
 * `web/pgadmin/static/js/cdeadmin_ui/shell/settings/SecurityAccessEditor.jsx` (2)
 * `web/pgadmin/static/js/cdeadmin_ui/shell/shellMenuI18n.js` (2)
 * `web/pgadmin/static/js/cdeadmin_ui/shell/tibStandardConfig.js` (1)

@@ -2,7 +2,7 @@
  * The Design & Planning module as one place (docs/DESIGN_PLANNING.md, UI_PATTERNS.md): Home first, the Design Navigator in the mockup's order with planned surfaces marked and opening a status
  * page, a model or a cube opening its designer in the work area, and the Home reading the design store. The designers themselves are tested in their own specs and mocked here.
  */
-import {act, fireEvent, render, screen, waitFor, within} from '@testing-library/react';
+import {act, fireEvent, render, screen, within} from '@testing-library/react';
 import {withTheme} from '../fake_theme';
 
 jest.mock('sources/cdeadmin_ui/integrations/ddn/ERDDesignerSurface', () => ({ERDDesignerSurface: ({projectId, designId}) => <div data-testid="erd-surface">{`ERD ${projectId}/${designId}`}</div>}));

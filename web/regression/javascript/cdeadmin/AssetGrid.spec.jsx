@@ -149,9 +149,9 @@ describe('AssetGrid', () => {
 
 describe('ProjectManagerSurface', () => {
   it('opens on Home, first, and Assets shows the grid', async () => {
-    // eslint-disable-next-line global-require
+     
     const ProjectManagerSurface = require('sources/cdeadmin_ui/modules/project_manager/ProjectManagerSurface').default;
-    // eslint-disable-next-line global-require
+     
     const {workSelection} = require('sources/cdeadmin_ui/modules/project_manager/workSelection');
     workSelection.reset();
     const Surface = withTheme(ProjectManagerSurface);

@@ -1000,16 +1000,16 @@ function BiCardWidgetSvg({widget, onSelectMark = null, selectedMark = ''}) {
                 fill={picked || CHART_COLORS[idx % CHART_COLORS.length]}
               />
               {showValues && (
-              <text
-                x={bx + barW / 2}
-                y={by - 4}
-                textAnchor="middle"
-                fontSize={9.5}
-                fontWeight={600}
-                fill="#334155"
-              >
-                {fmt.short(b.value)}
-              </text>
+                <text
+                  x={bx + barW / 2}
+                  y={by - 4}
+                  textAnchor="middle"
+                  fontSize={9.5}
+                  fontWeight={600}
+                  fill="#334155"
+                >
+                  {fmt.short(b.value)}
+                </text>
               )}
               <text
                 x={bx + barW / 2}
@@ -1458,7 +1458,7 @@ export function RobinTiledCanvas({
   // only the top of its chart): fit again once, when the real size is first known.
   useEffect(() => {
     if (measured && scene) fitWorkarea();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+
   }, [measured]);
 
   // Stream missing spatial tiles intersecting the current camera + 1-tile prefetch margin

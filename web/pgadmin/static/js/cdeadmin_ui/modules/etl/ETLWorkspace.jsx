@@ -7,7 +7,7 @@ import PropTypes from 'prop-types';
 import {Box} from '@mui/material';
 import {Button} from '../../primitives/Button';
 import {StructuredField} from '../../primitives/StructuredField';
-import {NumberField, TextArea, TextField} from '../../primitives/Field';
+import {NumberField, TextField} from '../../primitives/Field';
 import {Checkbox, Select} from '../../primitives/Choice';
 import {SearchField} from '../../primitives/AdvancedControls';
 import {ResourcePicker, SecretPicker, TreeRow} from '../../navigation/AdvancedNavigation';

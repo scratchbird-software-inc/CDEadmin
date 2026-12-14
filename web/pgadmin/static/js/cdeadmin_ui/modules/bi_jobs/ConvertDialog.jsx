@@ -32,7 +32,7 @@ export function ConvertDialog({open, job, projects, onCheck, onConvert, onClose,
   const [result, setResult] = useState(null);
   useEffect(() => {
     if (open) { setProject(''); setRef(connections[0]?.connection_ref || ''); setResult(null); }
-  }, [open]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [open]);
   // The project list arrives after the dialog opens, so the first project is chosen once it is here.
   useEffect(() => {
     if (open && !project && projects.length) setProject(projects[0].value);

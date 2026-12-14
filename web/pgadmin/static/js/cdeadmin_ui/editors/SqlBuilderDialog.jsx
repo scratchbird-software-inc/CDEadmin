@@ -295,9 +295,9 @@ function SelectEditor({label, select, onChange, scope}) {
           choices={choices} options={options} kinds={ALL_EXPRESSION_KINDS}
           windowNames={(select.windows || []).map((window) => window.name.trim()).filter(Boolean)}
           onChange={(expr) => set({columns: replaceAt(select.columns, index, {...column, expr})})} /> :
-        <OperandEditor label={`${label} column ${index + 1}`} operand={column} choices={choices}
-          options={options} kinds={['column', 'aggregate', 'window', 'text', 'number', 'null', 'all']}
-          onChange={(next) => set({columns: replaceAt(select.columns, index, {...column, ...next})})} />}
+          <OperandEditor label={`${label} column ${index + 1}`} operand={column} choices={choices}
+            options={options} kinds={['column', 'aggregate', 'window', 'text', 'number', 'null', 'all']}
+            onChange={(next) => set({columns: replaceAt(select.columns, index, {...column, ...next})})} />}
         {column.kind !== 'all' && <TextField size="small" label={`${label} column ${index + 1} alias`}
           value={column.alias} onChange={(event) => set({columns: replaceAt(select.columns, index,
             {...column, alias: event.target.value})})} />}

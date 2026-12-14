@@ -364,15 +364,15 @@ describe('resting in the shell', () => {
 
   it('covers the whole area, leaves on any press, and is offered from the session dialog', () => {
     const shell = read('shell/ProjectShell.jsx');
-    expect(shell).toContain("{resting && !locked && userDashboard && (");
+    expect(shell).toContain('{resting && !locked && userDashboard && (');
     // The cover must be the themed (MUI) Box: the design system's own Box ignores inset,
     // zIndex and the theme colour, which left the cover zero-sized in the browser.
     const cover = shell.slice(shell.indexOf('data-cdeadmin-qa-key="user-dashboard-resting"') - 40);
     expect(cover.slice(0, 40)).toContain('<ThemedBox');
-    expect(shell).toContain("import {Box as ThemedBox} from '@mui/material';");
+    expect(shell).toContain('import {Box as ThemedBox} from \'@mui/material\';');
     expect(shell).toContain('onPointerDown={leaveRest}');
     expect(shell).toContain('onKeyDown={leaveRest}');
-    expect(shell).toContain("cloneElement(userDashboard, {mode: 'resting'})");
+    expect(shell).toContain('cloneElement(userDashboard, {mode: \'resting\'})');
     expect(shell).toContain('onRest={userDashboard ? restOnDashboard : undefined}');
     expect(shell).toContain('enabled: Boolean(userDashboard) && !locked && !resting');
     // locking ends resting
@@ -402,8 +402,8 @@ describe('layout keys the dashboard relies on', () => {
     ['UserDashboard.jsx'].forEach((file) => {
       const source = fs.readFileSync(path.join(dir, file), 'utf8');
       // It imports the MUI Box, so inset and zIndex work; guard the import itself.
-      expect(source).toContain("from '@mui/material'");
-      expect(source).not.toContain("from '../primitives/Layout'");
+      expect(source).toContain('from \'@mui/material\'');
+      expect(source).not.toContain('from \'../primitives/Layout\'');
     });
   });
 });

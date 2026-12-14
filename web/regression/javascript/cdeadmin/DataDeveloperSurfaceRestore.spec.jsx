@@ -1,7 +1,6 @@
 /////////////////////////////////////////////////////////////
 // The three connected frameworks as the application opens them: each module's surface restored with the host, then rendered.
 /////////////////////////////////////////////////////////////
-import React from 'react';
 import {render, screen, waitFor} from '@testing-library/react';
 import {
   DiagnosticsService, FederatedSearchService, PlatformEventService, RelationshipGraphService, TaskExecutionService,

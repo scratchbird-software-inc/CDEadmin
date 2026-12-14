@@ -74,7 +74,7 @@ export function DashboardView({client, job, dashboard, viewKey = 0, typedFilters
   useEffect(() => {
     setTab(dashboard.tabs?.[0]?.id || 'main');
     setTypedFilters(defaultFilterValues(dashboard));
-  }, [dashboard.id, dashboard.name]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [dashboard.id, dashboard.name]);
   useEffect(() => {
     if (!refresh) return undefined;
     const timer = setInterval(() => setTick((n) => n + 1), refresh * 1000);

@@ -35,7 +35,7 @@ export function DisplayDialog({open, job, display, onSave, onClose, busy = false
 
   useEffect(() => {
     if (open) setH(history(stateFromDisplay(display, datasources[0]?.name || '')));
-  }, [open, display]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [open, display]);
 
   const columns = useMemo(() => {
     const ds = datasources.find((d) => d.name === s.datasource);

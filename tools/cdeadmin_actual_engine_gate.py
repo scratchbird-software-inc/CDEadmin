@@ -16,6 +16,7 @@ import argparse
 import ast
 import hashlib
 import json
+import re
 from pathlib import Path
 
 
@@ -57,6 +58,17 @@ ACTIVE_SUPPORT_STATES = {
     'implemented', 'compatibility_mapped', 'connector_managed',
     'experimental',
 }
+
+
+
+def _duckdb_tracked_versions(provider_root):
+    """The DuckDB versions with their own qualification evidence, read from the tree's providers/duckdb/versions.py."""
+    try:
+        text = (Path(provider_root) / 'duckdb' / 'versions.py').read_text(encoding='utf-8')
+    except OSError:
+        return ()
+    found = re.findall(r"^(?:REFERENCE|TESTED)\s*=\s*(.+)$", text, flags=re.M)
+    return tuple(re.findall(r"'(\d+\.\d+\.\d+)'", ' '.join(found)))
 
 
 def _is_live_qualified(row):
@@ -115,7 +127,11 @@ def evaluate(source: Path, donor_root: Path | None = None):
             ('profile_id', row.get('profile_id')),
             ('profile_version', row.get('exact_profile')),
         ):
-            if identity.get(field) != expected:
+            # DuckDB tracks two versions (the reference and the tested older one); the pilot record is the
+            # 1.5.2 pilot, and the manifest names the reference version.
+            tracked_ok = (field == 'profile_version' and row.get('engine_id') == 'duckdb' and
+                          identity.get(field) in _duckdb_tracked_versions(provider_root))
+            if identity.get(field) != expected and not tracked_ok:
                 errors.append(f'{prefix}: manifest {field} mismatch')
         qualified = _is_live_qualified(row)
         if index and qualified and (
@@ -124,9 +140,13 @@ def evaluate(source: Path, donor_root: Path | None = None):
             manifest.get('support_state') not in ACTIVE_SUPPORT_STATES
         ):
             errors.append(f'{prefix}: qualified provider is not activatable')
-        if qualified and manifest.get('provenance', {}).get(
-            'live_evidence_reference'
-        ) != row.get('live_evidence_reference'):
+        evidence = manifest.get('provenance', {}).get('live_evidence_reference')
+        duckdb_tracked_evidence = (
+            row.get('engine_id') == 'duckdb' and any(
+                evidence == f'cde-rel-live:duckdb-{version}' or
+                str(evidence).startswith(f'cde-rel-live:duckdb-{version}:')
+                for version in _duckdb_tracked_versions(provider_root)))
+        if qualified and evidence != row.get('live_evidence_reference') and not duckdb_tracked_evidence:
             errors.append(
                 f'{prefix}: manifest live evidence does not match pilot'
             )

@@ -4,11 +4,15 @@
  */
 import fs from 'fs';
 import path from 'path';
-import {act, fireEvent, render, screen, waitFor, within} from '@testing-library/react';
+import {act, fireEvent, render, screen, within} from '@testing-library/react';
 import {withTheme} from '../fake_theme';
 
-jest.mock('sources/cdeadmin_ui/modules/data_developer/MaskedCopyWorkspace', () => () => <div data-testid="copy-workspace">copy workspace</div>);
-jest.mock('sources/cdeadmin_ui/modules/data_developer/TestDataLauncher', () => () => <div data-testid="testdata-launcher">test data launcher</div>);
+jest.mock('sources/cdeadmin_ui/modules/data_developer/MaskedCopyWorkspace', () => function MaskedCopyWorkspaceStub() {
+  return <div data-testid="copy-workspace">copy workspace</div>;
+});
+jest.mock('sources/cdeadmin_ui/modules/data_developer/TestDataLauncher', () => function TestDataLauncherStub() {
+  return <div data-testid="testdata-launcher">test data launcher</div>;
+});
 jest.mock('sources/cdeadmin_ui/editors/SQLConnections', () => ({
   useSQLConnections: () => ({entries: global.__connections || [], selected: (global.__connections || [])[0]?.id || ''}),
 }));

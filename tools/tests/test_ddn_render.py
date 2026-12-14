@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import json
+import os
 import sys
 import unittest
 import xml.etree.ElementTree as ET
@@ -13,7 +14,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2] / 'web'))
 
 from pgadmin.cdeadmin.ddn_render import fonts, painter  # noqa: E402
 
-CONFORMANCE = Path('/home/dcalford/Sandbox/Diagram-Design-Notation/standard/conformance')
+CONFORMANCE = Path(os.environ.get('CDEADMIN_DDN_CONFORMANCE', '/home/dcalford/Sandbox/Diagram-Design-Notation/standard/conformance'))
 SVG = '{http://www.w3.org/2000/svg}'
 
 
@@ -31,7 +32,9 @@ class MeasurementTests(unittest.TestCase):
                 continue
             measured = fonts.text_width(entry['text'], entry['fontKey'], entry['size'], entry['weight'])
             checked += 1
-            if abs(measured - entry['width']) > 0.01 and not (entry['weight'] >= 600 and entry['size'] == 24 and abs(measured - entry['width']) < 2):
+            # The known class: each comma at Inter bold 24 px is 0.734 wider in the browser than the font's own advance.
+            commas = entry['text'].count(',') if entry['weight'] >= 600 and entry['size'] == 24 else 0
+            if abs(measured - entry['width']) > 0.01 and not (commas and abs(abs(measured - entry['width']) - 0.734 * commas) < 0.02):
                 outside.append((entry['text'], entry['size'], entry['weight'], entry['width'], round(measured, 3)))
         self.assertGreater(checked, 1000)
         self.assertEqual(outside, [])
@@ -434,7 +437,7 @@ class PlannerTests(unittest.TestCase):
 
 from pgadmin.cdeadmin.ddn_render import parse, scene as scene_module  # noqa: E402
 
-CONFORMANCE = Path('/home/dcalford/Sandbox/Diagram-Design-Notation/standard/conformance')
+CONFORMANCE = Path(os.environ.get('CDEADMIN_DDN_CONFORMANCE', '/home/dcalford/Sandbox/Diagram-Design-Notation/standard/conformance'))
 
 
 def _close(a, b, tolerance=0.02):

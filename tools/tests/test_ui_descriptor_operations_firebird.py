@@ -166,9 +166,11 @@ class Env(SimpleNamespace):
 def env():
     client = _create_client(SimpleNamespace(acquire_secret=lambda *_args: SecretLease(SETTINGS['password'])))
     state = Env(client=client, created=[], native=[], observer=f'ops_observer_{UNIQUE}')
-    driver.driver_config.register_server(
-        state.observer, f"[{state.observer}]\nhost = {SETTINGS['host']}\nport = {SETTINGS['port']}\n"
-                        f"user = {SETTINGS['user']}\npassword = {SETTINGS['password']}\n")
+    # Other modules import this fixture, so it runs once per importing module; register the observer once.
+    if driver.driver_config.get_server(state.observer) is None:
+        driver.driver_config.register_server(
+            state.observer, f"[{state.observer}]\nhost = {SETTINGS['host']}\nport = {SETTINGS['port']}\n"
+                            f"user = {SETTINGS['user']}\npassword = {SETTINGS['password']}\n")
     wrapped = client._server_operation_error
     client._server_operation_error = lambda error: (state.native.append(f'{type(error).__name__}: {error}'),
                                                     wrapped(error))[1]
@@ -589,11 +591,13 @@ OBSERVED_ELSEWHERE = {'grant', 'revoke'}
 # Attachment dialogs are round-tripped by tools/tests/test_firebird_attachments_live.py (the statement ran and the
 # attachment was observed to stop or close).
 OBSERVED_ATTACHMENTS = {'cancel_statement', 'end_attachment'}
+# The test restore is observed live (a scratch database restored and compared) by tools/tests/test_firebird_test_restore_live.py.
+OBSERVED_TEST_RESTORE = {'test_restore'}
 
 
 def test_every_declared_operation_is_exercised_and_the_descriptor_status_matches():
     declared = {key.split('@')[0] for key in OPERATIONS}
-    assert declared == OBSERVED | UNOBSERVABLE | OBSERVED_ELSEWHERE | OBSERVED_ATTACHMENTS
+    assert declared == OBSERVED | UNOBSERVABLE | OBSERVED_ELSEWHERE | OBSERVED_ATTACHMENTS | OBSERVED_TEST_RESTORE
     for key, operation in OPERATIONS.items():
         name = key.split('@')[0]
         if name in OBSERVED_ATTACHMENTS:

@@ -74,7 +74,7 @@ export function DashboardDialog({open, job, dashboard, onSave, onClose, busy = f
   const inTab = cardsOfTab(s.cards, tab);
   const card = s.cards.find((c) => c.id === selected);
   const shownDisplays = [...new Set(s.cards.filter((c) => c.kind === 'display').map((c) => c.display))];
-  const columns = useMemo(() => dashboardColumns(job, shownDisplays), [job, shownDisplays.join('|')]); // eslint-disable-line react-hooks/exhaustive-deps
+  const columns = useMemo(() => dashboardColumns(job, shownDisplays), [job, shownDisplays.join('|')]);
   const rows = Math.max(8, ...inTab.map((c) => c.y + c.h));
   const apply = (result) => { setNote(result.ok ? '' : result.reason); if (result.ok) edit({cards: result.cards}); };
 

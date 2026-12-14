@@ -36,7 +36,6 @@ import {
   retainedSnapshot,
   sameScope,
   sensitiveColumn,
-  validateNotebook,
   upgradeNotebook,
 } from './SQLNotebookModel';
 

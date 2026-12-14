@@ -1,4 +1,4 @@
-/* global globalThis */
+
 import {fireEvent, render, screen, waitFor} from '@testing-library/react';
 import SQLiteCatalog from 'sources/Dialogs/SQLiteCatalog';
 import {withTheme} from '../fake_theme';

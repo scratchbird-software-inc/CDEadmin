@@ -25,7 +25,6 @@ import {
   CUBE_OPEN_EVENT,
   ERD_MODEL_OPEN_EVENT,
   SCREEN_MESH_OPEN_EVENT,
-  requestBIDesignCreate,
   requestERDModelCreate,
 } from 'sources/cdeadmin_ui/integrations/ddn';
 

@@ -1,7 +1,7 @@
 import {compactFormSx} from '../cdeadmin_ui/foundations/compactFormLayout';
 import {useEffect, useState} from 'react';
 import PropTypes from 'prop-types';
-import {Alert, Box, Button, Checkbox, FormControlLabel, TextField} from '@mui/material';
+import {Alert, Box, Button, Checkbox, FormControlLabel} from '@mui/material';
 import FormReference from '../cdeadmin_ui/navigation/FormReference';
 import useFirebirdDataSession from './firebirdDataSession';
 import {stageTestData, firebirdTransactionIdle} from './firebirdTestDataHelpers';

@@ -11,7 +11,6 @@
 // them) and says plainly what is planned, so no module opens to an empty area. Figures that need an engine that does not exist yet are not shown as zero.
 
 import {useCallback} from 'react';
-import PropTypes from 'prop-types';
 import gettext from 'sources/gettext';
 import HomePage from './HomePage';
 import {useMemberTiles} from './useMemberTiles';

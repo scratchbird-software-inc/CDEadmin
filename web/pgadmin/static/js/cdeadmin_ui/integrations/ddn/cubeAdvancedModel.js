@@ -261,7 +261,7 @@ export function saveBridge(model, draft) {
 export function removeBridge(model, groupId, dimensionId) {
   return {...model, measure_groups: model.measure_groups.map((g) => (g.id !== groupId ? g : {...g, dimension_usage: g.dimension_usage.map((u) => {
     if (u.dimension_id !== dimensionId) return u;
-    const {bridge, ...rest} = u;                                    // eslint-disable-line no-unused-vars
+    const {bridge, ...rest} = u;                                     
     return {...rest, relationship_kind: 'regular'};
   })}))};
 }

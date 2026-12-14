@@ -46,6 +46,7 @@ def resources(grants, creators=(), creator_error=False):
 
     cursor.execute.side_effect = execute
     cursor.fetchall.side_effect = lambda: rows
+    cursor.fetchone.return_value = ('5.0.4',)
     connection = Mock(info=SimpleNamespace())
     connection.cursor.return_value = cursor
     result = _resources(connection, {'route': {'database': 'sample.fdb'}})

@@ -11,7 +11,6 @@
 // still to establish, each with its reason and never hidden. The person can look at another engine's limits; the engine of the first open connection is the default.
 
 import {useMemo} from 'react';
-import PropTypes from 'prop-types';
 import gettext from 'sources/gettext';
 import {Box} from '../../primitives/Layout';
 import {Select} from '../../primitives/Choice';

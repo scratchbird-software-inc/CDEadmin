@@ -353,6 +353,9 @@ def _validate_options(options):
         if merged[key] is not None and (not isinstance(merged[key], (list, tuple)) or
                                         not all(isinstance(x, str) for x in merged[key])):
             raise DumpError('%s must be a list of names' % key)
+    # The form's grid sends an empty list when nothing is entered, and says "leave empty for all tables".
+    if merged['include_tables'] is not None and len(merged['include_tables']) == 0:
+        merged['include_tables'] = None
     if not isinstance(merged['max_statement_bytes'], int) or merged['max_statement_bytes'] < 1024:
         raise DumpError('max_statement_bytes must be at least 1024')
     if not isinstance(merged['threads'], int) or not 1 <= merged['threads'] <= 64:

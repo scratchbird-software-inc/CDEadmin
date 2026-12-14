@@ -36,7 +36,8 @@ export UT05_WORK="${UT05_WORK:-$root/temp-workarea/ut05}"
 # Unix sockets are limited to 107 bytes, so pytest's temporary directories must be short.
 # It must also be outside the repository: the Firebird release tests refuse evidence inside it.
 basetemp="$(dirname "$root")/temp-workarea/bt"
-export TMPDIR="$root/temp-workarea/tmp"
+# Short and outside the repository: PostgreSQL Unix sockets are limited to 107 bytes and the Firebird release tests refuse evidence inside it.
+export TMPDIR="$(dirname "$root")/temp-workarea/tmp"
 PG_IMAGE=postgres:18.3
 
 stages=(); pytest_args=()
@@ -77,6 +78,14 @@ preflight() {
     for image in "$PG_IMAGE" mariadb:12.2.2 mysql:9.7.0 firebirdsql/firebird:5.0.4; do
         docker image inspect "$image" >/dev/null 2>&1 || die "image $image is not pulled: docker pull $image"
     done
+    # A developer's web/config_local.py (gitignored) overrides the isolated configuration the application tests write.
+    if [[ -e web/config_local.py && ${SR_MOVE_CONFIG_LOCAL:-0} == 1 ]]; then
+        mkdir -p temp-workarea/saved
+        mv web/config_local.py temp-workarea/saved/config_local.py
+        trap 'mv -n "$root/temp-workarea/saved/config_local.py" "$root/web/config_local.py" 2>/dev/null || true' EXIT
+        echo "web/config_local.py moved to temp-workarea/saved/ for this run; restored on exit"
+    fi
+    [[ ! -e web/config_local.py ]] || die "web/config_local.py exists and breaks the tests that build the application in an isolated directory. Move it away for the run (mv web/config_local.py temp-workarea/saved/) and put it back afterwards, or set SR_MOVE_CONFIG_LOCAL=1 and the script does both"
     mkdir -p "$TMPDIR" "$UT05_WORK" "$out_base"
     echo "preflight ok"
 }
@@ -137,6 +146,35 @@ record_manifest() {
     } > "$dir/manifest.txt"
 }
 
+pin_ddn_reference() {
+    # The DDN conformance data is the reference the renderer is tested against. Use the revision the vendored DDN copy records
+    # (source.revision in its manifest), not whatever the DDN project committed last: read-only 'git archive' of the DDN checkout.
+    local ddn=${SCRATCHROBIN_DDN_SOURCE:-}
+    [[ -n $ddn ]] || for candidate in "$(dirname "$root")/Diagram-Design-Notation" "$HOME/Sandbox/Diagram-Design-Notation"; do
+        [[ -d $candidate/.git ]] && ddn=$candidate && break
+    done
+    [[ -n $ddn ]] || die "the DDN checkout was not found (set SCRATCHROBIN_DDN_SOURCE)"
+    local rev; rev=$("$python" -c "import json;print(json.load(open('web/pgadmin/static/vendor/ddn/current/resource-manifest.json'))['source']['revision'])")
+    local target="$1/ddn-reference"
+    mkdir -p "$target"
+    git -C "$ddn" archive "$rev" standard project/ddn/packages/presentation/src/role-icons.ts | tar -x -C "$target"
+    export CDEADMIN_DDN_CONFORMANCE="$target/standard/conformance"
+    echo "ddn_reference_revision: $rev" >> "$1/ddn-reference.txt"
+}
+
+wait_for_quiet_host() {
+    # The startup-time budget is a wall-clock measurement: on a busy host it fails for reasons that are not the code.
+    # Wait (up to 15 minutes) until the one-minute load average is below half the cores, and record what it was.
+    local cores limit load
+    cores=$(nproc); limit=$((cores / 2))
+    for _ in $(seq 90); do
+        load=$(cut -d' ' -f1 /proc/loadavg)
+        awk -v l="$load" -v m="$limit" 'BEGIN{exit !(l < m)}' && break
+        sleep 10
+    done
+    echo "load average before the gates: $load (cores $cores, wanted below $limit)" | tee -a "$1/manifest.txt"
+}
+
 test_stage() {
     say test
     preflight
@@ -151,14 +189,18 @@ test_stage() {
     source "$state/env.sh"
     export UT04_PG_PASSWORD; UT04_PG_PASSWORD=$(cat "$state/pw")
     export QA_PG_PORT=54329
+    # The startup-time budget is measured on a fast disk (the gate says so itself); the checkout may be on a slow one.
+    export CDEADMIN_QUALITY_STARTUP_DIR="${CDEADMIN_QUALITY_STARTUP_DIR:-/tmp}"
     # The inherited gate tests use the web package; tools/tests/conftest.py adds what else it needs.
     export PYTHONPATH="$root/web"
+    pin_ddn_reference "$dir"
     record_manifest "$dir"
     local rc_py=0 rc_gate=0 rc_js=0
     say "python suite: tools/tests (several hours; output in $dir/pytest.txt)"
     bash tools/development/test.sh tools/tests --basetemp="$basetemp" -rs -q \
         --junitxml="$dir/pytest.xml" "${pytest_args[@]}" > "$dir/pytest.txt" 2>&1 || rc_py=$?
     tail -3 "$dir/pytest.txt"
+    wait_for_quiet_host "$dir"
     say "gates (make check-gates)"
     make check-gates PYTHON="$python" > "$dir/gates.txt" 2>&1 || rc_gate=$?
     tail -3 "$dir/gates.txt"

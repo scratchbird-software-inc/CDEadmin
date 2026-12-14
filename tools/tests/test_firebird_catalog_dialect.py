@@ -22,6 +22,7 @@ def catalog(dialect, *, interrupt=False, close_failure=False):
                 raise KeyboardInterrupt('owned catalog interruption')
     cursor.execute.side_effect = execute
     cursor.fetchall.return_value = []
+    cursor.fetchone.return_value = ('5.0.4',)
     if close_failure:
         cursor.close.side_effect = RuntimeError('owned cursor close failure')
     connection = SimpleNamespace(cursor=lambda: cursor,

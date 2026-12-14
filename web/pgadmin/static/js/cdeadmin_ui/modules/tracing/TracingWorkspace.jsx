@@ -7,7 +7,7 @@ import PropTypes from 'prop-types';
 import {Box} from '@mui/material';
 import {Button} from '../../primitives/Button';
 import {Select} from '../../primitives/Choice';
-import {TextArea, TextField} from '../../primitives/Field';
+import { TextField} from '../../primitives/Field';
 import {SearchField} from '../../primitives/AdvancedControls';
 import {TreeRow} from '../../navigation/AdvancedNavigation';
 import {Toolbar} from '../../layout/WorkbenchChrome';

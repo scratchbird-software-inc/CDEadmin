@@ -446,7 +446,14 @@ def test_sampler_cancel_and_vanishing_table(live, tmp_path):
 def test_sampler_does_not_block_other_work(live):
     started = time.monotonic()
     samplers = [lt.LockSampler(live['lock'], live['db'], 1, 3, 'aotw').start() for _ in range(2)]
-    errors, decoded = [], []
+    errors, decoded, finished = [], [], [0.0, 0.0]
+
+    def watch(index):
+        samplers[index].join(60)
+        finished[index] = time.monotonic()
+    watchers = [threading.Thread(target=watch, args=(i,)) for i in range(2)]
+    for w in watchers:
+        w.start()
 
     def decode_loop():
         try:
@@ -461,10 +468,14 @@ def test_sampler_does_not_block_other_work(live):
     for t in threads:
         t.join(30)
     assert not errors and decoded.count('active') == 16 * 20
+    for w in watchers:
+        w.join(60)
     for s in samplers:
-        assert s.join(10)
-    elapsed = time.monotonic() - started
-    assert elapsed < 6.5, elapsed  # two 3 s samplers ran together, not one after the other
+        assert s.join(30)
+    # Two 3 s samplers that ran together finish together; one after the other, about 3 s apart. The finish
+    # times are compared (not the total run time) so that a busy host does not decide the outcome.
+    assert abs(finished[0] - finished[1]) < 2.0, finished
+    assert max(finished) - started < 30
     assert all(len(s.result()['interactive_samples']) == 3 for s in samplers)
 
 

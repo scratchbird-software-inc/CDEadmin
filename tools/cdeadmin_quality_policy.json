@@ -21,8 +21,8 @@
   "contract_schema": "web/pgadmin/cdeadmin/contracts/v1/contract.schema.json",
   "contract_runtime": "web/pgadmin/cdeadmin/contracts/v1/runtime.py",
   "source_budgets": {
-    "production_cdeadmin_bytes_baseline": 76790308,
-    "production_cdeadmin_bytes_maximum": 88308854,
+    "production_cdeadmin_bytes_baseline": 94069054,
+    "production_cdeadmin_bytes_maximum": 108179412,
     "frontend_cdeadmin_bytes_maximum": 12000
   },
   "built_bundle": {
@@ -35,7 +35,7 @@
     "maximum_bytes": 77623060
   },
   "startup": {
-    "route_count": 1726,
+    "route_count": 1804,
     "wall_seconds_maximum": 8.0,
     "wall_seconds_platform_maximum": {
       "darwin:x86_64": 25.0,

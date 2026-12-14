@@ -48,7 +48,7 @@ export default function DesignRightDrawer({client}) {
       .then((answer) => { if (live) setVersions(Array.isArray(answer) ? answer : (answer?.versions || [])); })
       .catch((e) => { if (live) { setError(e?.message || gettext('The history could not be read.')); setVersions([]); } });
     return () => { live = false; };
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+
   }, [item?.projectId, item?.designId, selection.changes]);
 
   if (!item) {

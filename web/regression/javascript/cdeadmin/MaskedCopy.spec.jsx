@@ -126,9 +126,9 @@ describe('MaskedCopyWorkspace', () => {
 
 describe('DataDeveloperSurface', () => {
   it('opens on Home and offers the Test data and Masked copy tabs', async () => {
-    // eslint-disable-next-line global-require
+     
     const DataDeveloperSurface = require('sources/cdeadmin_ui/modules/data_developer/DataDeveloperSurface').default;
-    // eslint-disable-next-line global-require
+     
     require('sources/cdeadmin_ui/modules/data_developer/developerSelection').developerSelection.reset();
     const Surface = withTheme(DataDeveloperSurface);
     render(<Surface client={{...makeClient(), streams: jest.fn().mockResolvedValue({needs_action: [], running: [], idle: [], counts: {needs_action: 0, running: 0, idle: 0}})}} />);
@@ -141,7 +141,7 @@ describe('DataDeveloperSurface', () => {
 
 
 describe('TestDataLauncher', () => {
-  // eslint-disable-next-line global-require
+   
   const Launcher = withTheme(require('sources/cdeadmin_ui/modules/data_developer/TestDataLauncher').default);
 
   it('opens the dialog the engine\'s descriptor names for the chosen connected database', async () => {

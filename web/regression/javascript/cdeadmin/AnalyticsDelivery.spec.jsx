@@ -2,7 +2,7 @@
  * Alerts and subscriptions of a job (docs/ANALYTICS_MODULE.md AN-DLV-01 to AN-DLV-07, AN-DLV-13; mockup 28): the form model, and the dialog's rule that nothing
  * is switched on without a person seeing where it sends.
  */
-import {act, fireEvent, render, screen, waitFor} from '@testing-library/react';
+import {act, fireEvent, render, screen} from '@testing-library/react';
 import {
   channelSummary, deliveryFromState, emptyDelivery, parseFilters, parseRecipients, problems, stateFromDelivery, stateText,
 } from 'sources/cdeadmin_ui/modules/bi_jobs/deliveryModel';

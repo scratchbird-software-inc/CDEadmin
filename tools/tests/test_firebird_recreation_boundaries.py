@@ -41,6 +41,7 @@ def test_external_routine_body_is_optional_quoted_text(
 
     cursor.execute.side_effect = execute
     cursor.fetchall.side_effect = lambda: rows
+    cursor.fetchone.return_value = ('5.0.4',)
     handle = SimpleNamespace(cursor=lambda: cursor,
                              info=SimpleNamespace(sql_dialect=dialect))
     native = next(item['native'] for item in
@@ -102,6 +103,7 @@ def catalog(dialect, security, body, comment):
             rows = [('S', 7, 3, 'SYSDBA', comment)]
     cursor.execute.side_effect = execute
     cursor.fetchall.side_effect = lambda: rows
+    cursor.fetchone.return_value = ('5.0.4',)
     handle = SimpleNamespace(cursor=lambda: cursor,
                              info=SimpleNamespace(sql_dialect=dialect))
     return {item['resource_kind']: item['native'] for item in
@@ -198,6 +200,7 @@ def test_parameter_comments_are_exported_after_routine(
 
     cursor.execute.side_effect = execute
     cursor.fetchall.side_effect = lambda: rows
+    cursor.fetchone.return_value = ('5.0.4',)
     handle = SimpleNamespace(cursor=lambda: cursor,
                              info=SimpleNamespace(sql_dialect=dialect))
     resources = _resources(handle, {'route': {'database': 'fixture'}})
@@ -250,6 +253,7 @@ def test_object_comments_preserve_statement_boundaries(dialect, comment, kind):
 
     cursor.execute.side_effect = execute
     cursor.fetchall.side_effect = lambda: rows
+    cursor.fetchone.return_value = ('5.0.4',)
     handle = SimpleNamespace(cursor=lambda: cursor,
                              info=SimpleNamespace(sql_dialect=dialect))
     objects = _resources(handle, {'route': {'database': 'fixture'}})

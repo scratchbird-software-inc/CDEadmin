@@ -34,7 +34,7 @@ EXCLUDED_KINDS = frozenset({
     'database', 'server', 'attached-database', 'metric', 'service-operation', 'pragma', 'native-function', 'native-collation',
     'native-module', 'module', 'setting', 'configuration', 'variable', 'status-variable', 'system-variable', 'user', 'role', 'session', 'process',
     'plugin', 'component', 'engine', 'extension-available', 'tablespace', 'replication-slot', 'privilege',
-    'monitor', 'log', 'job', 'lock', 'transaction', 'connection', 'file', 'filespace', 'host', 'account', 'grant', 'privilege',
+    'monitor', 'log', 'job', 'lock', 'transaction', 'connection', 'attachment', 'server-status', 'file', 'filespace', 'host', 'account', 'grant', 'privilege',
 })
 # Facts that differ between two equal schemas, so they are not compared.
 VOLATILE = re.compile(r'(?i)^(oid|.*_oid|resource_id|navigator_parent_resource_id|statistics|state|estimated_rows|row_count|data_type_id|'

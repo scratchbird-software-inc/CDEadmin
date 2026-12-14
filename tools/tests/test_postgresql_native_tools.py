@@ -556,6 +556,8 @@ def pgb_normal(text):
     text = re.sub(r'^pgbench \(.*\)$', 'pgbench (VERSION)', text, flags=re.M)
     text = re.sub(r'\d+\.\d+ s', 'N s', text)
     text = re.sub(r'(?m)^(?:[^\n]*/)?pgbench: ', 'pgbench: ', text)
+    # 18.3 spells the option '-c/--clients' in this message, 18.6 '-c/--client' (the real long option); the native port follows 18.6.
+    text = text.replace('-c/--clients must', '-c/--client must')
     return text
 
 

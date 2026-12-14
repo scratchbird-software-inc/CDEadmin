@@ -36,7 +36,7 @@ export function analyticsHomeData(jobs, library, open) {
       {id: 'status', title: gettext('Jobs by status'), bar: [
         {label: 'APPROVED', value: count('APPROVED'), color: '#2e7d32'}, {label: 'PENDING', value: count('PENDING'), color: '#b45309'},
         {label: 'DRAFT', value: count('DRAFT'), color: '#6b7280'}, {label: 'WIP', value: count('WIP'), color: '#9ca3af'}],
-        empty: gettext('No jobs yet.')},
+      empty: gettext('No jobs yet.')},
       {id: 'delivery', title: gettext('Refresh and delivery'), note: gettext('Alerts, subscriptions, embeds and the dashboard server are off until an administrator enables each one in Settings. Refresh results are in the Monitor.')},
     ],
   };

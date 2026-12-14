@@ -31,19 +31,19 @@ export function newBlock(type, ctx = {}) {
   const firstSample = Object.keys(ctx.samples || {})[0] || 'sample_data';
   const source = {kind: 'sample', name: firstSample};
   switch (type) {
-    case 'heading': return {id, type, level: 2, text: [{text: 'Heading'}], sensitive: false};
-    case 'text': return {id, type, content: [{text: 'Write here.'}], sensitive: false};
-    case 'table': return {id, type, source, columns: [{field: 'Name', label: 'Name', format: 'text', align: 'left'}], sort: [], group_by: null, totals: [],
-      caption: '', max_rows: 200, sensitive: false};
-    case 'chart': return {id, type, display: {job_id: '', display: ''}, width: 100, alt: '', caption: '', sensitive: false};
-    case 'image': return {id, type, alt: '', caption: '', media_type: 'image/png', data: '', sensitive: false};
-    case 'page_break': return {id, type, sensitive: false};
-    case 'toc': return {id, type, max_level: 3, sensitive: false};
-    case 'sign_off': return {id, type, approvers: [{name: '', role: ''}], sensitive: false};
-    case 'prompt': return {id, type, label: 'Impact', guidance: '', needed_to_send: false, sensitive: false};
-    case 'conditional': return {id, type, condition: {kind: 'rows_exist', source, negate: false}, blocks: [], sensitive: false};
-    case 'repeat': return {id, type, source, group_by: '', blocks: [], sensitive: false};
-    default: throw new Error(`Unknown block type ${type}`);
+  case 'heading': return {id, type, level: 2, text: [{text: 'Heading'}], sensitive: false};
+  case 'text': return {id, type, content: [{text: 'Write here.'}], sensitive: false};
+  case 'table': return {id, type, source, columns: [{field: 'Name', label: 'Name', format: 'text', align: 'left'}], sort: [], group_by: null, totals: [],
+    caption: '', max_rows: 200, sensitive: false};
+  case 'chart': return {id, type, display: {job_id: '', display: ''}, width: 100, alt: '', caption: '', sensitive: false};
+  case 'image': return {id, type, alt: '', caption: '', media_type: 'image/png', data: '', sensitive: false};
+  case 'page_break': return {id, type, sensitive: false};
+  case 'toc': return {id, type, max_level: 3, sensitive: false};
+  case 'sign_off': return {id, type, approvers: [{name: '', role: ''}], sensitive: false};
+  case 'prompt': return {id, type, label: 'Impact', guidance: '', needed_to_send: false, sensitive: false};
+  case 'conditional': return {id, type, condition: {kind: 'rows_exist', source, negate: false}, blocks: [], sensitive: false};
+  case 'repeat': return {id, type, source, group_by: '', blocks: [], sensitive: false};
+  default: throw new Error(`Unknown block type ${type}`);
   }
 }
 

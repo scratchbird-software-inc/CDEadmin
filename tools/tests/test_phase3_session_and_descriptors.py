@@ -561,6 +561,7 @@ def test_all_14_firebird_engine_object_forms_and_promoted_operations_complete():
     # those hooks without relabeling their draft presentation as accepted.
     from pgadmin.cdeadmin.workspace.duckdb_editor_operations import contract as duck_editor_contract
     duck_editor_ids = {row['operation_id'] for row in duck_editor_contract()['operations']}
+    MYSQL_MASKING_IN_PROGRESS = {'set_masking_policy', 'drop_masking_policy'}
     for engine_id in ('mysql', 'duckdb'):
         ops_doc = json.loads(
             (DESCRIPTORS_DIR / engine_id / 'operations.json').read_text(encoding='utf-8')
@@ -570,6 +571,9 @@ def test_all_14_firebird_engine_object_forms_and_promoted_operations_complete():
             for op in ops_doc['operations']
             if op.get('status') == 'draft'
             and not (engine_id == 'duckdb' and op['operation_id'] in duck_editor_ids)
+            # Owner ruling 2026-12-13: MySQL masking operations stay in progress until the Enterprise
+            # object_policy component can be exercised (see capabilities.json support_state 'experimental').
+            and not (engine_id == 'mysql' and op['operation_id'] in MYSQL_MASKING_IN_PROGRESS)
         ]
         assert drafts == [], f'{engine_id} still has draft operations: {drafts}'
 

@@ -86,7 +86,7 @@ export function DatasourceDialog({open, job, datasource, client, onSave, onClose
     setSearch('');
     setObjects([]);
     setS(datasource ? stateFromDatasource(datasource) : emptyDatasourceState(connections[0]?.connection_ref || ''));
-  }, [open, datasource]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [open, datasource]);
 
   useEffect(() => {
     if (!open || local || isQuery || !serverId) { setObjects([]); return undefined; }

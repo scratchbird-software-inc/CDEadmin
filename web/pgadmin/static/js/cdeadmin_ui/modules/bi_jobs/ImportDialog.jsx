@@ -34,7 +34,7 @@ export function ImportDialog({open, job, onCheck, onImport, onClose, busy = fals
 
   useEffect(() => {
     if (open) { setSource('superset'); setFile(null); setResult(null); setRef(connections[0]?.connection_ref || ''); }
-  }, [open]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [open]);
 
   const check = async () => { setResult(await onCheck(source, file, ref)); };
   const summary = result ? summariseImport(result) : null;

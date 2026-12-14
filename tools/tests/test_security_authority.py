@@ -758,37 +758,16 @@ def test_flask_security_endpoints_sqlite_duckdb_and_four_sql_engines_roundtrip()
     host.register_test_server(
         203, 'mysql', lambda _db: _FakeConnection(my_handler, my_executed)
     )
-    # MySQL principals are administered through its provider operations (design Decision 21): this
-    # endpoint refuses them rather than writing to the same accounts. MariaDB, which has no descriptor
-    # of its own, still uses this host.
+    # MySQL and MariaDB principals are administered through their provider operations (design Decision 21):
+    # this endpoint refuses them rather than writing to the same accounts.
     refused = client.get('/cdeadmin/api/security/principals?sid=203&scope=server')
     assert refused.status_code == 400
     assert 'provider operations' in str(refused.get_json())
 
-    maria_executed: list[str] = []
-
-    def maria_handler(sql: str, params: tuple):
-        if 'CURRENT_USER()' in sql:
-            return ('cu',), [('root@localhost',)]
-        if 'USER_PRIVILEGES' in sql:
-            return ('g', 'p'), [("'root'@'localhost'", 'SUPER')]
-        if 'FROM mysql.user' in sql:
-            return ('u', 'h', 'is_role', 'plugin', 'max_user_connections', 'default_role'), [
-                ('root', 'localhost', 'N', 'mysql_native_password', 0, 'reporting_role'),
-                ('reporting_role', '', 'Y', '', 0, ''),
-            ]
-        if 'FROM mysql.global_priv' in sql:
-            return ('u', 'h', 'lk'), [('root', 'localhost', 'false')]
-        if 'FROM mysql.roles_mapping' in sql:
-            return ('h', 'u', 'r', 'adm'), [('localhost', 'root', 'reporting_role', 'Y')]
-        return (), []
-
-    host.register_test_server(
-        204, 'mariadb', lambda _db: _FakeConnection(maria_handler, maria_executed)
-    )
-    maria_p = client.get('/cdeadmin/api/security/principals?sid=204&scope=server').get_json()
-    assert maria_p['roles'][0]['name'] == 'reporting_role'
-    assert maria_p['users'][0]['member_of'][0]['default_role'] is True
+    host.register_test_server(204, 'mariadb', lambda _db: _FakeConnection(lambda sql, params: ((), []), []))
+    refused = client.get('/cdeadmin/api/security/principals?sid=204&scope=server')
+    assert refused.status_code == 400
+    assert 'provider operations' in str(refused.get_json())
 
 
 def test_non_dba_graceful_degradation_for_postgresql():
