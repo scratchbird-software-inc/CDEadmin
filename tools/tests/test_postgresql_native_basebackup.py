@@ -7,7 +7,7 @@ Needs a disposable PostgreSQL 18 server whose work directory is mounted at the s
     docker run -d --name ut05-pg -e POSTGRES_PASSWORD=ut05pw -p 127.0.0.1:56020:5432 \
         -v $WORK:$WORK postgres:18.3 -c wal_level=replica -c max_wal_senders=10 -c summarize_wal=on
     docker exec ut05-pg bash -c "echo 'host replication all all scram-sha-256' >> /var/lib/postgresql/18/docker/pg_hba.conf"
-(WORK is /home/dcalford/SandBox/temp-workarea/ut05.)  The tests create their own role, tablespace and tables.
+(WORK is $UT05_WORK, default /home/dcalford/SandBox/temp-workarea/ut05; tools/development/verify_all.sh starts this server.)  The tests create their own role, tablespace and tables.
 """
 import os
 import shutil
@@ -28,7 +28,7 @@ from pgadmin.cdeadmin.providers.postgresql.pg_crc32c import crc32c
 
 CONTAINER = 'ut05-pg'
 PORT = 56020
-WORK = '/home/dcalford/SandBox/temp-workarea/ut05'
+WORK = os.environ.get('UT05_WORK', '/home/dcalford/SandBox/temp-workarea/ut05')
 PARAMS = dict(host='127.0.0.1', port=PORT, user='ut05_repl', password='replpw')
 
 
