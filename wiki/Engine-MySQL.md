@@ -160,4 +160,4 @@ Two cautions on these numbers. First, the 123 operations include two column-mask
 - **Defaults are written differently** from other databases in diagrams: MySQL shows the bare value, MariaDB shows it quoted (finding 60).
 - **The counts in the main design document differ** from our recount (for example forms and tools). We use our recount.
 
-Status recorded 13 December 2026 from the source code and the running demo; see the [engine matrix](Engine-Status-Matrix).
+Documentation last reviewed: 13 December 2026, from the source code and the running demo; see the [engine matrix](Engine-Status-Matrix).

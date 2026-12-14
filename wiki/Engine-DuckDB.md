@@ -140,4 +140,4 @@ Note that we have not recorded a browser run of every DuckDB screen. "Implemente
 - The demo's saved Analytics job sample reported a DuckDB column problem when it was seeded (finding 6).
 - Earlier, opening the data viewer for some engines including DuckDB failed with a "400" error because one server's view was reused for another. This was fixed on 13 Dec 2026 and checked in the running demo for DuckDB (finding 96).
 
-Status recorded 13 December 2026 from the source code and the running demo; see the [engine matrix](Engine-Status-Matrix).
+Documentation last reviewed: 13 December 2026, from the source code and the running demo; see the [engine matrix](Engine-Status-Matrix).

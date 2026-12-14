@@ -172,4 +172,4 @@ A count of 94 operations means they are built and described in the app. It does 
 
 ---
 
-Status recorded 13 December 2026 from the source code and the running demo; see the [engine matrix](Engine-Status-Matrix).
+Documentation last reviewed: 13 December 2026, from the source code and the running demo; see the [engine matrix](Engine-Status-Matrix).

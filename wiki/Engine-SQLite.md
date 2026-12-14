@@ -144,4 +144,4 @@ SQLite has no server and no user accounts, so some features other databases have
 - A SQLite connection test on a new file once failed with "not persisted"; this was fixed on a hand check, and an automated test for it is still owed (finding 39).
 - The entity-relationship diagram import was checked through the app on SQLite (finding 55), but the diagram designer still gets surface fixes only until other modules are finished.
 
-Status recorded 13 December 2026 from the source code and the running demo; see the [engine matrix](Engine-Status-Matrix).
+Documentation last reviewed: 13 December 2026, from the source code and the running demo; see the [engine matrix](Engine-Status-Matrix).

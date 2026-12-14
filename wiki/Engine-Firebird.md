@@ -181,4 +181,4 @@ These use Firebird's own service interface built into ScratchRobin. They do not 
 - A fuller run of the whole test suite has not been repeated since the latest changes. The last recorded whole run (28 Nov 2026) is out of date.
 - Importing a Firebird database into a diagram was verified live on Firebird 5.0.4 (finding 55).
 
-Status recorded 13 December 2026 from the source code and the running demo; see the [engine matrix](Engine-Status-Matrix).
+Documentation last reviewed: 13 December 2026, from the source code and the running demo; see the [engine matrix](Engine-Status-Matrix).

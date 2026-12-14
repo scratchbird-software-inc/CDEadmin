@@ -135,4 +135,4 @@ Each item below is built or partly built, but is held back for the reason given.
 - A removed server can leave its tab on screen until the page is reloaded (finding 73).
 - The data viewer once reused one server's view for another; this was fixed on 13 Dec (finding 96) and checked on other engines in the demo, not on PostgreSQL, whose menu item still does not respond.
 
-Status recorded 13 December 2026 from the source code and the running demo; see the [engine matrix](Engine-Status-Matrix).
+Documentation last reviewed: 13 December 2026, from the source code and the running demo; see the [engine matrix](Engine-Status-Matrix).
