@@ -10,6 +10,9 @@
 **More guides**
 
 - [Engine workflows](Engine-Workflows)
+- [The six databases at a glance](Engine-Status-Matrix)
+  - [PostgreSQL](Engine-PostgreSQL) · [MySQL](Engine-MySQL) · [MariaDB](Engine-MariaDB)
+  - [Firebird](Engine-Firebird) · [SQLite](Engine-SQLite) · [DuckDB](Engine-DuckDB)
 - [Schema review](Schema-Review)
 - [Dashboards and monitoring](Dashboards-and-Monitoring)
 - [SQL history](SQL-History-and-Saved-Work)

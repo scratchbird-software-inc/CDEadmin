@@ -20,7 +20,7 @@
 
 ## More guides
 
-[Engine workflows](Engine-Workflows) · [Schema diagrams and reviewed changes](Schema-Review) · [Dashboards and monitoring](Dashboards-and-Monitoring) · [SQL history and saved work](SQL-History-and-Saved-Work)
+[Engine workflows](Engine-Workflows) · [The six databases at a glance](Engine-Status-Matrix) · [Schema diagrams and reviewed changes](Schema-Review) · [Dashboards and monitoring](Dashboards-and-Monitoring) · [SQL history and saved work](SQL-History-and-Saved-Work)
 
 
 ## For developers
