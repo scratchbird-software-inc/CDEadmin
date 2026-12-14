@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="The seven ScratchRobin modules and the state of each at 13 December 2026: implemented, in progress and planned.">
+  <meta name="theme-color" content="#09233a">
+  <title>The seven modules: ScratchRobin</title>
+  <link rel="icon" type="image/x-icon" href="assets/brand/favicon.ico">
+  <link rel="icon" type="image/svg+xml" href="assets/brand/scratchrobin.svg">
+  <link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="./" aria-label="ScratchRobin home">
+        <img class="brand-symbol" src="assets/brand/scratchrobin-dark.svg" alt="">
+        <span><strong>ScratchRobin</strong><small>Free and open source</small></span>
+      </a>
+      <nav aria-label="Primary navigation">
+        <a href="./">Home</a>
+        <a href="who-is-it-for.html">Who it is for</a>
+        <a href="whats-in-alpha-0-4.html">What is in Alpha 0.4</a>
+        <a href="engines.html">The six databases</a>
+        <a href="modules.html">The seven modules</a>
+        <a class="nav-cta" href="https://github.com/scratchbird-software-inc/CDEadmin">Source code <span aria-hidden="true">↗</span></a>
+      </nav>
+    </div>
+  </header>
+  <main id="main">
+    <section class="page-top">
+      <div class="wrap narrow">
+        <p class="section-kicker">ALPHA 0.4 (IN PREPARATION) · AS OF 13 DECEMBER 2026</p>
+        <h1>The seven modules</h1>
+        <p class="page-lead">Alpha 0.4 is not released yet. Here is each module, and what is done, being finished and still to come.</p>
+      </div>
+    </section>
+    <section class="prose-section">
+      <div class="wrap narrow prose">
+<p><strong>How we label things.</strong> <em>Implemented</em>: built, in the app, with automated tests. <em>In progress</em>: built or partly built, but it still needs an outside vendor tool or has not yet been proven against a live server. <em>Planned</em>: not built yet, and intended. <em>Not planned</em>: deliberately left out, with a reason.</p>
+<p>ScratchRobin is made of seven modules that share one look, one set of connections and one user dashboard. The Data &amp; Engine Manager is one of the seven. Each module has its own section below.</p>
+<h2>Data &amp; Engine Manager</h2>
+<p>The Data Navigator and the SQL Editor: browse, edit and manage the six supported databases, with dashboards and maintenance.</p>
+<p><strong>Implemented:</strong> browsing, editing with a SQL preview, security and maintenance operations, dashboards, for the six databases. <strong>In progress:</strong> anything still needing an outside vendor tool; PostgreSQL moving to the newer tree. <strong>Planned:</strong> the other eighteen databases, one at a time.</p>
+<p><a href="https://github.com/scratchbird-software-inc/CDEadmin/wiki/Engine-Status-Matrix">More detail</a></p>
+<h2>Analytics</h2>
+<p>Jobs that bring data together, charts, dashboards, a library, and delivery.</p>
+<p><strong>Implemented:</strong> jobs, data sources (live, stored copy, local), displays, dashboards, library with sharing; import and export with other BI tools. Alerts, e-mailed reports, embeds, the dashboard server and AI drafting exist but are switched off until a person turns them on. <strong>In progress:</strong> Monitor and settings screens, cube explorer and cube data source.</p>
+<p><a href="https://github.com/scratchbird-software-inc/CDEadmin/wiki/Analytics">More detail</a></p>
+<h2>Project Manager</h2>
+<p>Scheduling, tasks, assets and project charting.</p>
+<p><strong>In progress:</strong> only the local store and the asset registry exist. <strong>Planned:</strong> the screens, work items, planning and incident reports.</p>
+<h2>Design &amp; Planning</h2>
+<p>Entity-relationship diagrams, whiteboards, mind maps and documentation.</p>
+<p><strong>Implemented:</strong> the Design Navigator and the diagram designers, with the ERD designer getting surface fixes only for now. <strong>In progress:</strong> testing against every supported database. <strong>Planned:</strong> whiteboard, mind maps and documentation tools.</p>
+<p><a href="https://github.com/scratchbird-software-inc/CDEadmin/wiki/Schema-Review">More detail</a></p>
+<h2>Reporting</h2>
+<p>Report templates, reports with sign-off, schedules and export formats.</p>
+<p><strong>Implemented:</strong> templates (five standard ones), a report editor, schedules, and writers for Markdown, HTML, PDF, Word, OpenDocument, Excel and CSV. <strong>In progress:</strong> proof of every output and delivery path against live data.</p>
+<h2>Data Developer</h2>
+<p>Import and export, schema comparison, screen mesh designer, change data capture and replication.</p>
+<p><strong>Implemented:</strong> streams board, data masking and copying, schema comparison. <strong>In progress:</strong> screen mesh designer, change data capture and replication. <strong>Planned:</strong> data migration and database Git support.</p>
+<h2>Health Reporter</h2>
+<p>Hardware and service monitoring in the class of Nagios, Zabbix and Datadog.</p>
+<p><strong>Planned:</strong> almost all of it. Only a Nagios configuration reader exists today. Database dashboards live in the Data &amp; Engine Manager.</p>
+<p><a href="https://github.com/scratchbird-software-inc/CDEadmin/wiki/Dashboards-and-Monitoring">More detail</a></p>
+<h2>User dashboard (shared)</h2>
+<p>The page Robin opens on. Every module feeds it tiles and items that need attention. <strong>Implemented:</strong> the page, its modes, twelve tiles (six with a data source) and customising. <strong>In progress:</strong> the remaining tiles.</p>
+        <p class="prose-note">Documentation last reviewed: 13 December 2026, from the source code and the running demo. We change this project most days; for the newest state see the <a href="https://github.com/scratchbird-software-inc/CDEadmin/commits/master">change history</a>.</p>
+      </div>
+    </section>
+  </main>
+  <footer class="site-footer"><div class="wrap footer-inner"><span>ScratchRobin is free software under the PostgreSQL Licence. It began as an independent fork of pgAdmin 4 (9.17) and is not affiliated with the pgAdmin team. Figures and screenshots as of 13 December 2026.</span><span><a href="https://github.com/scratchbird-software-inc/CDEadmin/blob/master/LICENSE">Licence</a><a href="https://github.com/scratchbird-software-inc/CDEadmin/blob/master/NOTICE">Notices</a><a href="https://github.com/scratchbird-software-inc/CDEadmin/blob/master/SECURITY.md">Security</a></span></div></footer>
+</body>
+</html>

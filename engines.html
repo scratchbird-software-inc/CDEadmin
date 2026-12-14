@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="What ScratchRobin Alpha 0.4 does today for PostgreSQL, MySQL, MariaDB, Firebird, SQLite and DuckDB, and what is still in progress. As of 13 December 2026.">
+  <meta name="theme-color" content="#09233a">
+  <title>The six databases: ScratchRobin</title>
+  <link rel="icon" type="image/x-icon" href="assets/brand/favicon.ico">
+  <link rel="icon" type="image/svg+xml" href="assets/brand/scratchrobin.svg">
+  <link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="./" aria-label="ScratchRobin home">
+        <img class="brand-symbol" src="assets/brand/scratchrobin-dark.svg" alt="">
+        <span><strong>ScratchRobin</strong><small>Free and open source</small></span>
+      </a>
+      <nav aria-label="Primary navigation">
+        <a href="./">Home</a>
+        <a href="who-is-it-for.html">Who it is for</a>
+        <a href="whats-in-alpha-0-4.html">What is in Alpha 0.4</a>
+        <a href="engines.html">The six databases</a>
+        <a href="modules.html">The seven modules</a>
+        <a class="nav-cta" href="https://github.com/scratchbird-software-inc/CDEadmin">Source code <span aria-hidden="true">↗</span></a>
+      </nav>
+    </div>
+  </header>
+  <main id="main">
+    <section class="page-top">
+      <div class="wrap narrow">
+        <p class="section-kicker">ALPHA 0.4 (IN PREPARATION) · AS OF 13 DECEMBER 2026</p>
+        <h1>The six databases</h1>
+        <p class="page-lead">Alpha 0.4 is not released yet. For each of the six supported databases, here is what works, what is still being finished, what is planned and what we will not do.</p>
+      </div>
+    </section>
+    <section class="prose-section">
+      <div class="wrap narrow prose">
+<p><strong>How we label things.</strong> <em>Implemented</em>: built, in the app, with automated tests. <em>In progress</em>: built or partly built, but it still needs an outside vendor tool or has not yet been proven against a live server. <em>Planned</em>: not built yet, and intended. <em>Not planned</em>: deliberately left out, with a reason.</p>
+<p>Alpha 0.4 supports six databases. Each has a full page on our wiki; this page is the short version. Every picture was taken from the running demo.</p>
+<h2>PostgreSQL</h2>
+<p><em>Versions: Any version the PostgreSQL project supports.</em></p>
+<p>Browse the server, edit objects with forms that show their SQL, watch a live dashboard, and run many maintenance tasks. Still in progress: the demo opens the older inherited tree, Browse data and Query Tool from that menu did nothing, and Backup from the menu still asks for the outside <code>pg_dump</code> tool, although ScratchRobin has its own native dump in the code.</p>
+<p><img src="assets/screenshots/52-postgresql-server-dashboard.png" alt="PostgreSQL in ScratchRobin" style="max-width:100%;height:auto"></p>
+<p><a href="https://github.com/scratchbird-software-inc/CDEadmin/wiki/Engine-PostgreSQL">Everything about PostgreSQL: implemented, in progress, planned, not planned</a></p>
+<h2>MySQL</h2>
+<p><em>Versions: 8.4 LTS and 9.7 LTS.</em></p>
+<p>Browse and edit data, a table editor with a SQL preview, a large set of maintenance and security operations, and a dashboard. In progress: physical backups and some tooling still use outside programs (MySQL Shell, XtraBackup, Percona Toolkit), and column masking is not usable yet.</p>
+<p><img src="assets/screenshots/57-mysql-browse-data.png" alt="MySQL in ScratchRobin" style="max-width:100%;height:auto"></p>
+<p><a href="https://github.com/scratchbird-software-inc/CDEadmin/wiki/Engine-MySQL">Everything about MySQL: implemented, in progress, planned, not planned</a></p>
+<h2>MariaDB</h2>
+<p><em>Versions: 10.11 and newer; 12.2.2 is the reference.</em></p>
+<p>Browse and edit data, edit objects with a SQL preview, maintenance and security operations. In progress: many live checks were skipped on 13 December because the test machine lacked the MariaDB connection component, so they are declared, not proven.</p>
+<p><img src="assets/screenshots/61-mariadb-browse-data.png" alt="MariaDB in ScratchRobin" style="max-width:100%;height:auto"></p>
+<p><a href="https://github.com/scratchbird-software-inc/CDEadmin/wiki/Engine-MariaDB">Everything about MariaDB: implemented, in progress, planned, not planned</a></p>
+<h2>Firebird</h2>
+<p><em>Versions: 5.0.4 tested; 3.0 and 4.0 accepted (server and embedded).</em></p>
+<p>Browse and edit data, edit objects, backup and repair through Firebird's own service interface, and a dashboard. In progress: replication set-up still calls Firebird's <code>nbackup</code> and <code>gfix</code> programs.</p>
+<p><img src="assets/screenshots/66-firebird-browse-data.png" alt="Firebird in ScratchRobin" style="max-width:100%;height:auto"></p>
+<p><a href="https://github.com/scratchbird-software-inc/CDEadmin/wiki/Engine-Firebird">Everything about Firebird: implemented, in progress, planned, not planned</a></p>
+<h2>SQLite</h2>
+<p><em>Versions: 3.35.0 and newer; 3.53.0 is the reference.</em></p>
+<p>The widest set of operations of the six. Browse and edit data, edit objects, dump and restore without the <code>sqlite3</code> program. In progress: renaming objects other things depend on, and shell-style inspection, still call the outside <code>sqlite3</code> program.</p>
+<p><img src="assets/screenshots/71-sqlite-browse-data.png" alt="SQLite in ScratchRobin" style="max-width:100%;height:auto"></p>
+<p><a href="https://github.com/scratchbird-software-inc/CDEadmin/wiki/Engine-SQLite">Everything about SQLite: implemented, in progress, planned, not planned</a></p>
+<h2>DuckDB</h2>
+<p><em>Versions: 1.5.2 and 2.0.1 both supported.</em></p>
+<p>Browse and edit data, edit objects, extensions and import and export. The shipped library is still 1.5.2 until the project decides to move to 2.0.</p>
+<p><img src="assets/screenshots/76-duckdb-browse-data.png" alt="DuckDB in ScratchRobin" style="max-width:100%;height:auto"></p>
+<p><a href="https://github.com/scratchbird-software-inc/CDEadmin/wiki/Engine-DuckDB">Everything about DuckDB: implemented, in progress, planned, not planned</a></p>
+<p>Side by side: <a href="https://github.com/scratchbird-software-inc/CDEadmin/wiki/Engine-Status-Matrix">the six databases at a glance</a>.</p>
+        <p class="prose-note">Documentation last reviewed: 13 December 2026, from the source code and the running demo. We change this project most days; for the newest state see the <a href="https://github.com/scratchbird-software-inc/CDEadmin/commits/master">change history</a>.</p>
+      </div>
+    </section>
+  </main>
+  <footer class="site-footer"><div class="wrap footer-inner"><span>ScratchRobin is free software under the PostgreSQL Licence. It began as an independent fork of pgAdmin 4 (9.17) and is not affiliated with the pgAdmin team. Figures and screenshots as of 13 December 2026.</span><span><a href="https://github.com/scratchbird-software-inc/CDEadmin/blob/master/LICENSE">Licence</a><a href="https://github.com/scratchbird-software-inc/CDEadmin/blob/master/NOTICE">Notices</a><a href="https://github.com/scratchbird-software-inc/CDEadmin/blob/master/SECURITY.md">Security</a></span></div></footer>
+</body>
+</html>
