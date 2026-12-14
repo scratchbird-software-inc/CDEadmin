@@ -535,15 +535,15 @@
           "operation_id": "drop_masking_policy",
           "tier": 2,
           "mutation_class": "admin",
-          "support_state": "post_beta_closed_source",
-          "notes": "Core reference syntax does not provide the closed object_policy implementation; post beta. Not a beta menu operation."
+          "support_state": "experimental",
+          "notes": "In progress (owner ruling 2026-12-13). The masking component is closed source (object_policy in MySQL Enterprise); the Community server provides only the reference syntax, so this cannot be proven live. Not yet a usable menu operation."
         },
         {
           "operation_id": "set_masking_policy",
           "tier": 2,
           "mutation_class": "admin",
-          "support_state": "post_beta_closed_source",
-          "notes": "Core reference syntax does not provide the closed object_policy implementation; post beta. Not a beta menu operation."
+          "support_state": "experimental",
+          "notes": "In progress (owner ruling 2026-12-13). The masking component is closed source (object_policy in MySQL Enterprise); the Community server provides only the reference syntax, so this cannot be proven live. Not yet a usable menu operation."
         }
       ]
     },

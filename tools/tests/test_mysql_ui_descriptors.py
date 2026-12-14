@@ -22,7 +22,8 @@ def test_capabilities_match_current_admin_catalog_including_read_only_and_post_b
     declared={row['resource_kind']:{op['operation_id'] for op in row['operations']} for row in load('capabilities.json')['kinds']}
     assert declared==expected
     column=next(row for row in load('capabilities.json')['kinds'] if row['resource_kind']=='column')
-    assert all(op['support_state']=='post_beta_closed_source' for op in column['operations'] if 'masking_policy' in op['operation_id'])
+    # Owner ruling 2026-12-13: the two masking operations are in progress, not post-beta.
+    assert all(op['support_state']=='experimental' for op in column['operations'] if 'masking_policy' in op['operation_id'])
 
 
 def test_every_stored_routine_field_binding_reaches_its_native_create_or_alter_path():

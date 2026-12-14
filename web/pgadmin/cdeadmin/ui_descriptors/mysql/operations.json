@@ -8552,7 +8552,7 @@
       "tier": 2,
       "confirmation": "typed_name",
       "produces_log": true,
-      "status": "complete",
+      "status": "draft",
       "fields": [
         {
           "field_id": "policy_name",
@@ -8576,7 +8576,7 @@
       "tier": 2,
       "confirmation": "typed_name",
       "produces_log": true,
-      "status": "complete",
+      "status": "draft",
       "fields": [],
       "form_reference": "SR-F-030332"
     }
