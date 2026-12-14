@@ -14,7 +14,10 @@
 #
 # PYTHON: exactly CPython 3.14.8, standard (GIL) build, from .venv, which is made on
 # .native/python (built by 'dev.sh interpreter' from the 3.14.8 source, linked to the tracked
-# SQLite 3.53.0).  Not the system python3 (3.12 here): it gives false failures.  Not python3.14t.
+# SQLite 3.53.0).  Not the system python3 (3.12 here): it gives false failures.
+# The free-threaded build (python3.14t) is the owner's target but is not yet usable: some dependencies
+# cannot be installed on it or turn the GIL back on when imported (docs/ALPHA400_FINDINGS.md, FT-1, FT-2).
+# This script therefore runs the standard build until that is resolved.
 # Never add temp-workarea/pglast-pkg or similar directories to PYTHONPATH: .venv has its own pglast.
 #
 # Evidence goes to temp-workarea/verify/<UTC time>/ and temp-workarea/verify/latest points at it:
@@ -31,7 +34,8 @@ out_base="$root/temp-workarea/verify"
 # The base-backup tests need a work directory that the host and the server container share.
 export UT05_WORK="${UT05_WORK:-$root/temp-workarea/ut05}"
 # Unix sockets are limited to 107 bytes, so pytest's temporary directories must be short.
-basetemp="$root/temp-workarea/bt"
+# It must also be outside the repository: the Firebird release tests refuse evidence inside it.
+basetemp="$(dirname "$root")/temp-workarea/bt"
 export TMPDIR="$root/temp-workarea/tmp"
 PG_IMAGE=postgres:18.3
 
@@ -59,6 +63,13 @@ preflight() {
     [[ $version == "$REQUIRED_PYTHON" ]] || die "python is $version, required $REQUIRED_PYTHON (.venv must be made from .native/python)"
     [[ $gil == True ]] || die "free-threaded python is not supported for this suite"
     echo "python $version at $python (GIL build)"
+    # .venv must match the requirements files; a missing package (fonttools once) fails hundreds of tests.
+    if command -v uv >/dev/null; then
+        local pending
+        pending=$(uv pip install --python "$python" --dry-run -r requirements.txt -r tools/reference_engine_demos/requirements.txt \
+            -r web/regression/requirements.txt 2>&1 | grep -E '^ [+~-] ' || true)
+        [[ -z $pending ]] || die ".venv is out of date with the requirements (would change: $(echo "$pending" | tr -s ' \n' ' ')). Run: uv pip install --python .venv/bin/python -r requirements.txt -r tools/reference_engine_demos/requirements.txt -r web/regression/requirements.txt"
+    fi
     local missing=()
     for tool in docker node corepack go cc make git; do command -v "$tool" >/dev/null || missing+=("$tool"); done
     ((${#missing[@]})) && die "missing tools: ${missing[*]} (see docs/AI_AGENT_TEST_ENVIRONMENT_SETUP.md)"
