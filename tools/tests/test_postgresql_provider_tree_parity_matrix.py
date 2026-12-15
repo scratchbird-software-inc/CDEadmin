@@ -100,7 +100,7 @@ MATRIX = {
 # Conditions still open before the provider tree may become the default.
 # Each names the evidence that closes it.
 DEFAULT_BLOCKERS = {
-    'G10': 'the debugger was never exercised (no pldbgapi in the demo image)',
+    'G10': 'the debugger UI and indirect mode are unverified, and the demo image has no pldbgapi; Schema Diff stays inherited until M7',
     'G14': 'Search Objects found nothing for an existing table; not '
            're-checked',
     'click-through': 'no browser click-through of the provider tree has been '
