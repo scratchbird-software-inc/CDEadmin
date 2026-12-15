@@ -185,16 +185,20 @@ class Dumper:
         self.extension_objects = {(row['classid'], row['objid']) for row in q(
             self.c, "SELECT classid::regclass::text AS classid, objid FROM pg_depend WHERE deptype='e' AND refclassid='pg_extension'::regclass")}
         self.preamble()
-        self.schemas_()
-        self.extensions()
-        self.types()
-        self.functions()
+        # As pg_dump -t: naming tables selects those tables (with their indexes, constraints, triggers, rules,
+        # comments and privileges) and nothing else; schemas, extensions, types and functions are not written.
+        only_tables = self.tables is not None
+        if not only_tables:
+            self.schemas_()
+            self.extensions()
+            self.types()
+            self.functions()
         self.relations()
         more.extension_config_data(self)
         self.constraints()
         self.indexes()
         self.rules_triggers()
-        if self.include_schema:
+        if self.include_schema and not only_tables:
             more.languages(self)
             more.base_types(self)
             more.collations(self)
@@ -341,6 +345,16 @@ class Dumper:
                           name_key=kind + ' ' + qualified))
 
     # -------------------------------------------------------------- relations
+    def owned_by_selected_table(self, sequence_oid):
+        """A sequence owned by (or the identity sequence of) a column of a table the filter selects goes with that table."""
+        for owner in q(self.c, """SELECT tn.nspname, t.relname FROM pg_depend d JOIN pg_class t ON t.oid=d.refobjid
+                                  JOIN pg_namespace tn ON tn.oid=t.relnamespace
+                                  WHERE d.classid='pg_class'::regclass AND d.objid=%s AND d.refclassid='pg_class'::regclass
+                                    AND d.deptype IN ('a','i')""", (sequence_oid,)):
+            if self.selected_table(owner['nspname'], owner['relname']):
+                return True
+        return False
+
     def relations(self):
         rows = q(self.c, """SELECT c.oid, c.relname, c.relkind, c.relpersistence, c.relispartition, c.reloptions, c.relhasindex,
                                    n.nspname, quote_ident(n.nspname) AS nsq, quote_ident(c.relname) AS q, pg_get_userbyid(c.relowner) AS owner,
@@ -351,7 +365,10 @@ class Dumper:
                             FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace
                             WHERE c.relkind IN ('r','p','v','m','S','f') AND """ + SYSTEM_SCHEMA + " ORDER BY c.oid")
         for row in rows:
-            if not self.selected_table(row['nspname'], row['relname']) or ('pg_class', row['oid']) in self.extension_objects:
+            if ('pg_class', row['oid']) in self.extension_objects:
+                continue
+            if not self.selected_table(row['nspname'], row['relname']) and not (
+                    row['relkind'] == 'S' and self.tables is not None and self.owned_by_selected_table(row['oid'])):
                 continue
             kind = row['relkind']
             if kind == 'S':

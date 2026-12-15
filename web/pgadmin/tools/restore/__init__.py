@@ -19,6 +19,7 @@ from flask_babel import gettext as _
 from flask_security import current_user, permissions_required
 from pgadmin.user_login_check import pga_login_required
 from pgadmin.misc.bgprocess.processes import BatchProcess, IProcessDesc
+from pgadmin.cdeadmin.providers.postgresql.native_tools import cli_arguments as native_cli_arguments
 from pgadmin.utils import PgAdminModule, fs_short_path, does_utility_exist, \
     get_server, filename_with_file_manager_path
 from pgadmin.utils.ajax import make_json_response, bad_request, \
@@ -406,25 +407,21 @@ def get_sql_util_args(data, manager, server, filepath):
 
 
 def use_restore_utility(data, manager, server, driver, conn, filepath):
-    utility = manager.utility('restore')
-    ret_val = does_utility_exist(utility)
-    if ret_val:
-        return ret_val, None, None
+    # The native restore reads the custom archive itself: no pg_restore is needed.
+    utility, utility_args = native_cli_arguments('restore')
 
     args = get_restore_util_args(data, manager, server, driver, conn, filepath)
 
-    return None, utility, args
+    return None, utility, utility_args + args
 
 
 def use_sql_utility(data, manager, server, filepath):
-    utility = manager.utility('sql')
-    ret_val = does_utility_exist(utility)
-    if ret_val:
-        return ret_val, None, None
+    # A plain script is run by the native script runner: no psql is needed.
+    utility, utility_args = native_cli_arguments('sql')
 
     args = get_sql_util_args(data, manager, server, filepath)
 
-    return None, utility, args
+    return None, utility, utility_args + args
 
 
 @blueprint.route('/job/<int:sid>', methods=['POST'], endpoint='create_job')
@@ -516,12 +513,4 @@ def check_utility_exists(sid):
     driver = get_driver(PG_DEFAULT_DRIVER)
     manager = driver.connection_manager(server.id)
 
-    utility = manager.utility('restore')
-    ret_val = does_utility_exist(utility)
-    if ret_val:
-        return make_json_response(
-            success=0,
-            errormsg=ret_val
-        )
-
-    return make_json_response(success=1)
+    return make_json_response(success=1)      # the native restore needs no utility

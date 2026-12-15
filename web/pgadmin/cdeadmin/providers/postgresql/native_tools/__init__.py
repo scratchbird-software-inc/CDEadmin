@@ -35,6 +35,15 @@ def bin_directory():
     return Path(__file__).resolve().parent / 'bin'
 
 
+def cli_arguments(command):
+    """``cmd`` and ``args`` for a background job that runs the native dump, restore or script run (``dump``,
+    ``restore``, ``sql``) with the command line the inherited Backup and Restore dialogs build: no vendor
+    ``pg_dump``, ``pg_restore`` or ``psql`` is started."""
+    if command not in ('dump', 'restore', 'sql'):
+        raise ValueError('command is dump, restore or sql')
+    return 'python', [str(bin_directory() / 'pg_native_launcher.py'), command]
+
+
 def launcher(name):
     """The launcher of a ported tool, or ``None`` when this platform cannot run it (no POSIX launchers)."""
     if name not in NATIVE_TOOLS or os.name != 'posix':

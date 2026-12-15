@@ -17,6 +17,7 @@ from flask import render_template, request, current_app, Response
 from flask_babel import gettext
 from pgadmin.user_login_check import pga_login_required
 from pgadmin.misc.bgprocess.processes import BatchProcess, IProcessDesc
+from pgadmin.cdeadmin.providers.postgresql.native_tools import cli_arguments as native_cli_arguments
 from pgadmin.utils import PgAdminModule, does_utility_exist, get_server, \
     filename_with_file_manager_path
 from pgadmin.utils.ajax import make_json_response, bad_request, unauthorized
@@ -450,15 +451,19 @@ def create_backup_objects_job(sid):
             errormsg=gettext("Please connect to the server first.")
         )
 
-    utility = manager.utility('backup') if backup_obj_type == 'objects' \
-        else manager.utility('backup_server')
-
-    ret_val = does_utility_exist(utility)
-    if ret_val:
-        return make_json_response(
-            success=0,
-            errormsg=ret_val
-        )
+    # Databases, schemas and tables are backed up by the native dump (no pg_dump needed); the server and
+    # global-object backups still run pg_dumpall.
+    native = backup_obj_type == 'objects'
+    if native:
+        utility, utility_args = native_cli_arguments('dump')
+    else:
+        utility, utility_args = manager.utility('backup_server'), []
+        ret_val = does_utility_exist(utility)
+        if ret_val:
+            return make_json_response(
+                success=0,
+                errormsg=ret_val
+            )
 
     args = _get_args_params_values(
         data, conn, backup_obj_type, backup_file, server, manager)
@@ -478,7 +483,7 @@ def create_backup_objects_job(sid):
                     *args,
                     database=data['database']
                 ),
-                cmd=utility, args=escaped_args, manager_obj=manager
+                cmd=utility, args=utility_args + escaped_args, manager_obj=manager
             )
         else:
             p = BatchProcess(
@@ -535,8 +540,10 @@ def check_utility_exists(sid, backup_obj_type):
     driver = get_driver(PG_DEFAULT_DRIVER)
     manager = driver.connection_manager(server.id)
 
-    utility = manager.utility('backup') if backup_obj_type == 'objects' \
-        else manager.utility('backup_server')
+    if backup_obj_type == 'objects':
+        return make_json_response(success=1)      # the native dump needs no utility
+
+    utility = manager.utility('backup_server')
 
     ret_val = does_utility_exist(utility)
     if ret_val:
