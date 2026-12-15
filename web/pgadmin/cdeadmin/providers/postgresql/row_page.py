@@ -7,7 +7,9 @@ from decimal import Decimal
 import math
 from uuid import UUID, uuid4
 
+import psycopg
 from psycopg import sql
+from psycopg.rows import tuple_row
 from psycopg.types.json import Jsonb
 
 
@@ -40,7 +42,10 @@ class RowPage:
         self.identities = {}
         self.keys = []
         self.operations = []
-        with connection.cursor() as catalog:
+        # The inherited driver's cursor class forces dict rows and ignores a
+        # requested row factory; this page indexes rows by position, so it
+        # uses plain psycopg cursors on the same connection (G15).
+        with psycopg.Cursor(connection, row_factory=tuple_row) as catalog:
             def catalog_query(source, parameters):
                 with native_scope():
                     catalog.execute(source, parameters)
@@ -108,9 +113,9 @@ class RowPage:
                                       insertable=supported and 'insert' in self.operations,
                                       editable=supported and 'update' in self.operations and name not in self.keys)
                         column['read_only'] = not column['editable']
-        self.cursor = connection.cursor(
-            name='scratchrobin_' + token, scrollable=False,
-            withhold=connection.autocommit,
+        self.cursor = psycopg.ServerCursor(
+            connection, 'scratchrobin_' + token, row_factory=tuple_row,
+            scrollable=False, withhold=connection.autocommit,
         )
         try:
             with native_scope():

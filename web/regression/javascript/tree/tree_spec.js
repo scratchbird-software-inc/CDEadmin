@@ -49,6 +49,23 @@ describe('provider-tree identity bridge (M6, 2026-11-11)', () => {
     expect(info.schema).toMatchObject({_id: 2200, _label: 'public'});
     expect(info.table).toMatchObject({_id: 24601, _label: 'orders'});
   });
+  it('keeps provider folders out of the hierarchy of the objects below them (G10)', () => {
+    const fn = {_type: 'cde_resource', cde_resource_kind: 'function', label: 'f',
+      cde_legacy_route: {gid: 1, sid: 7, did: 16384, scid: 2200, tid: null, oid: 76335, node_type: 'function'}};
+    // The real application registers the folder as a node that has an id.
+    const pgBrowser = {Nodes: {server: {hasId: true}, database: {hasId: true}, schema: {hasId: true},
+      function: {hasId: true}, cde_resource_group: {hasId: true}}};
+    const tree = TreeFake.build({
+      id: 'root', children: [{id: 'server_7', data: {_type: 'server', _id: 7, label: 'pg'}, children: [
+        {id: 'db', data: target, children: [{id: 'schemas', data: {_type: 'cde_resource_group', _id: 'g1', label: 'Schemas'}, children: [
+          {id: 'public', data: schema, children: [{id: 'funcs', data: {_type: 'cde_resource_group', _id: 'g2', label: 'Functions'}, children: [
+            {id: 'f', data: fn}]}]}]}]}]}]}, pgBrowser);
+    const below = Tree.prototype.getTreeNodeHierarchy.call(tree, tree.findNode('/browser/server_7/db/schemas/public/funcs/f'));
+    expect(Object.keys(below).sort()).toEqual(['database', 'function', 'schema', 'server']);
+    // Selecting the folder itself still describes it.
+    const own = Tree.prototype.getTreeNodeHierarchy.call(tree, tree.findNode('/browser/server_7/db/schemas/public/funcs'));
+    expect(own.cde_resource_group).toMatchObject({_id: 'g2'});
+  });
 });
 
 const treeTests = (treeClass, setDefaultCallBack) => {

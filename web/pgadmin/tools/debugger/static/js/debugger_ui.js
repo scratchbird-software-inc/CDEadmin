@@ -11,13 +11,16 @@
 import gettext from 'sources/gettext';
 import pgAdmin from 'sources/pgadmin';
 import DebuggerArgumentComponent from './components/DebuggerArgumentComponent';
+import { legacyNodeData } from 'sources/tree/tree_utils';
 
 export default class FunctionArguments {
 
   show(debugInfo, restartDebug, isEdbProc, transId) {
     let t = pgAdmin.Browser.tree,
       i = t.selected(),
-      d = i ? t.itemData(i) : undefined;
+      // A provider-tree item stands for an inherited node (G10); the argument
+      // dialog branches on the inherited type.
+      d = i ? legacyNodeData(t.itemData(i)) : undefined;
 
     if (!d)
       return;

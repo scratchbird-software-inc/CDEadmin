@@ -100,12 +100,13 @@ MATRIX = {
 # Conditions still open before the provider tree may become the default.
 # Each names the evidence that closes it.
 DEFAULT_BLOCKERS = {
-    'G10': 'the debugger UI and indirect mode are unverified, and the demo image has no pldbgapi; Schema Diff stays inherited until M7',
+    'G10': 'Set breakpoint (indirect mode) is unverified; Schema Diff stays inherited until M7',
     'G14': 'Search Objects found nothing for an existing table; not '
            're-checked',
-    'click-through': 'no browser click-through of the provider tree has been '
-                     'recorded since the inherited-tree listeners were '
-                     'restored (G1)',
+    'click-through': 'only the table (Edit, Preview SQL, Browse data) and '
+                     'function (Debug) paths have been clicked through on '
+                     'the provider tree (G17); the other kinds, Set '
+                     'breakpoint and the tools have not',
     'draft': 'the PostgreSQL security descriptor is still draft; marking it '
              'complete makes the legacy host refuse PostgreSQL '
              'registrations (ui_unification_status.rst)',

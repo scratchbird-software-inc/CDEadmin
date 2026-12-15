@@ -494,7 +494,12 @@ export class Tree {
     do {
       // Provider-tree items stand for inherited nodes (legacyNodeData).
       const currentNodeData = legacyNodeData(item.getData());
-      if (currentNodeData._type in this.Nodes && this.Nodes[currentNodeData._type].hasId) {
+      // A provider-tree folder (Functions, Tables...) between an object and
+      // its schema has no inherited counterpart. Left in the hierarchy it
+      // adds a bogus id to every URL built from the ancestors, e.g.
+      // /debugger/init/function/<sid>/<did>/<scid>/<folder>/<fid> (G10).
+      const isOuterFolder = node_cnt > 0 && currentNodeData._type === 'cde_resource_group';
+      if (!isOuterFolder && currentNodeData._type in this.Nodes && this.Nodes[currentNodeData._type].hasId) {
         const nodeType = mapType(currentNodeData._type, node_cnt);
         if (result[nodeType] === undefined) {
           result[nodeType] = _.extend({}, currentNodeData, {
