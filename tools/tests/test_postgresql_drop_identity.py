@@ -231,6 +231,17 @@ def test_native_other_cluster_with_same_database_parent_and_table_oids_cannot_re
         with psycopg.connect(other_dsn, autocommit=True) as other:
             # Consume native schema OIDs, never edit catalogs or force OIDs.
             # The independent clusters must really have colliding addresses.
+            # The shared test server's OID counter keeps advancing over a long run, so the target may be tens of
+            # thousands ahead of a fresh cluster: close most of the gap inside the server, then step singly.
+            other.execute('CREATE SCHEMA sr_oid_alignment')
+            oid = other.execute("SELECT oid FROM pg_namespace WHERE nspname='sr_oid_alignment'").fetchone()[0]
+            other.execute('DROP SCHEMA sr_oid_alignment')
+            coarse = expected['schema_oid'] - 1 - oid - 200
+            while coarse > 0:       # one statement is one transaction: keep each under max_locks_per_transaction
+                step = min(coarse, 50)
+                other.execute('DO $$ BEGIN FOR i IN 1..%d LOOP CREATE SCHEMA sr_oid_alignment; '
+                              'DROP SCHEMA sr_oid_alignment; END LOOP; END $$' % step)
+                coarse -= step
             for _ in range(4096):
                 other.execute('CREATE SCHEMA sr_oid_alignment')
                 oid = other.execute("SELECT oid FROM pg_namespace WHERE nspname='sr_oid_alignment'").fetchone()[0]

@@ -189,6 +189,8 @@ test_stage() {
     source "$state/env.sh"
     export UT04_PG_PASSWORD; UT04_PG_PASSWORD=$(cat "$state/pw")
     export QA_PG_PORT=54329
+    # The gates run Firebird tests too (ui-descriptors-check); test.sh sets this for pytest, make does not.
+    eval "$("$python" "$root/tools/development/firebird_runtime.py" --env)"
     # The startup-time budget is measured on a fast disk (the gate says so itself); the checkout may be on a slow one.
     export CDEADMIN_QUALITY_STARTUP_DIR="${CDEADMIN_QUALITY_STARTUP_DIR:-/tmp}"
     # The inherited gate tests use the web package; tools/tests/conftest.py adds what else it needs.

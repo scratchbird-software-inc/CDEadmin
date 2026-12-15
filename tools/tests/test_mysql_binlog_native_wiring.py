@@ -163,10 +163,13 @@ def test_receiver_job_publishes_closed_files_identical_to_the_server(family, tmp
     transport = receiver.ReceiverTransport(family, SimpleNamespace(_discard_failed_session=lambda _c: None), route_for(family),
                                            lease_for(family), open_source(family), archives)
     outcome = {}
+    published = []      # the receiver's own progress reports: a batch counts once it is sealed and recorded
 
     def run():
         try:
-            outcome['result'] = transport.execute(record, directory, cancellation, lambda _event: None)
+            outcome['result'] = transport.execute(
+                record, directory, cancellation,
+                lambda event: published.append(event['published_batches']) if event.get('published_batches') else None)
         except BaseException as error:      # noqa: BLE001
             outcome['error'] = error
 
@@ -177,7 +180,7 @@ def test_receiver_job_publishes_closed_files_identical_to_the_server(family, tmp
         time.sleep(1.5)
         flush(writer, 3)
         deadline = time.monotonic() + 40
-        while time.monotonic() < deadline and not outcome and not list((tmp_path / 'archives').glob('**/archive/archive.json')):
+        while time.monotonic() < deadline and not outcome and not published:   # cancelling while a batch is being sealed would abandon it
             time.sleep(0.5)
     finally:
         cancellation.signal.set()

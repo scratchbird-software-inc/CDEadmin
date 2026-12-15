@@ -207,3 +207,11 @@ The first full run of `tools/development/verify_all.sh` (25,236 Python tests, th
 - **127. Decisions taken without the owner, to confirm:** (a) the production source-size budget was re-baselined to 94,069,054 bytes with the ceiling 15% above (108,179,412), the same rule as 2026-11-01; (b) the startup route count is pinned at 1,804; (c) the actual-engine pilot gate accepts any tracked DuckDB version (2.0.1 reference, 1.5.2 tested) for the manifest, because the pilot record is the historical 1.5.2 record; (d) the known-findings list for the 67 renderer cases above.
 - **128. Open: startup time and memory.** The application starts in 6.5 to 9.7 s depending on host load (budget 8.0 s) and its peak memory is 258,584 KiB of a 262,144 KiB budget. The script waits for a quiet host before the timing gates and records the load. Reducing startup is real work (it was about 3 s on 2026-11-02).
 - **FT-3:** `duckdb` and `grpcio` also turn the GIL back on at import (seven extensions in all); the stand-in `orjson` (`temp-workarea/ft/standin/`, experiment only) lets `pymilvus` import.
+
+## Second full run (2026-12-14) and its repair
+
+The second full run (evidence `temp-workarea/verify/20261214T221306Z/`) ended FAIL with 2 failed tests of 25,237 (30 skipped, 0 errors), Jest passing, and one gate failing. All three causes were in tests or the script, none in the product:
+
+- **129.** `ui-descriptors-check` ran the Firebird operation tests without `CDEADMIN_FIREBIRD_CLIENT_LIBRARY` (pytest's `test.sh` sets it, `make` does not). `verify_all.sh` now exports the Firebird runtime environment before the gates.
+- **130.** `test_native_other_cluster_with_same_database_parent_and_table_oids_cannot_receive_drop` advanced a fresh cluster's OID counter at most 4,096 steps, but after a long run the shared server's counter is far ahead (the target was 25,455). It now closes the gap inside the server in chunks of 50 and then steps singly.
+- **131.** `test_receiver_job_publishes_closed_files_identical_to_the_server` cancelled the receiver as soon as `archive.json` existed, but the receiver counts a batch only after sealing it; under host load the cancel abandoned the batch (published 0). Reproduced 4 of 10 under load; the test now waits for the receiver's own progress report of a published batch (10 of 10 pass under load).
