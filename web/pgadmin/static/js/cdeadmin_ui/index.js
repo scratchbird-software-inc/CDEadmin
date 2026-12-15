@@ -43,6 +43,7 @@ export {DiffDataGrid, normalizeDiffKind} from './data/DiffDataGrid';
 export {
   DEFAULT_QUERY_LIMITS,
   QueryExecutionToolbarCluster,
+  QueryFetchLimitsPopover,
   QueryStepStatusFooter,
   readDefaultQueryLimits,
   resolveQueryEngineCapabilities,

@@ -17,5 +17,6 @@ export {
 } from './QueryExecutionController';
 export {
   QueryExecutionToolbarCluster,
+  QueryFetchLimitsPopover,
   QueryStepStatusFooter,
 } from './QueryFetchPopover';

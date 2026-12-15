@@ -17,6 +17,100 @@ const STEP_PRESETS = [50, 100, 250, 500, 1000];
 const MAX_PRESETS = [500, 1000, 5000, 10000, 50000];
 
 /**
+ * The Fetch & Step Limits popover on its own: the result-set toolbar uses it without the run/pause/cancel cluster.
+ */
+export function QueryFetchLimitsPopover({
+  maxRows = 5000,
+  rowsPerStep = 250,
+  onMaxRowsChange,
+  onRowsPerStepChange,
+  capabilities = {supportsCancel: true, cancelMechanism: 'Supported'},
+  disabled = false,
+  qaKey,
+}) {
+  return (
+    <span data-qa={qaKey} style={{display: 'inline-flex'}}>
+      <ScratchPopoverPalette
+        title="Query Step & Max Row Limits"
+        width={280}
+        trigger={(
+          <IconButton
+            label={`Fetch limits: ${rowsPerStep} rows/step, max ${maxRows}`}
+            title={`Fetch limits: ${rowsPerStep} rows/step · max ${maxRows} rows`}
+            disabled={disabled}
+          >
+            <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
+              <line x1="2.5" y1="4.5" x2="13.5" y2="4.5" />
+              <circle cx="6" cy="4.5" r="1.6" fill="currentColor" />
+              <line x1="2.5" y1="8.5" x2="13.5" y2="8.5" />
+              <circle cx="10.5" cy="8.5" r="1.6" fill="currentColor" />
+              <line x1="2.5" y1="12.5" x2="13.5" y2="12.5" />
+              <circle cx="7.5" cy="12.5" r="1.6" fill="currentColor" />
+            </svg>
+          </IconButton>
+        )}
+      >
+        <div style={{display: 'flex', flexDirection: 'column', gap: 10}}>
+          <NumberField
+            label="Rows per Step"
+            value={rowsPerStep}
+            inputProps={{min: 1, max: maxRows}}
+            onChange={(e) => onRowsPerStepChange?.(Number(e.target.value))}
+          />
+          <div style={{display: 'flex', flexWrap: 'wrap', gap: 4}}>
+            {STEP_PRESETS.map((n) => (
+              <button
+                key={n}
+                type="button"
+                className="sr-bui-chip"
+                data-active={rowsPerStep === n ? 'true' : undefined}
+                onClick={() => onRowsPerStepChange?.(n)}
+              >
+                {n}
+              </button>
+            ))}
+          </div>
+
+          <NumberField
+            label="Max Rows"
+            value={maxRows}
+            inputProps={{min: 1, max: 1000000}}
+            onChange={(e) => onMaxRowsChange?.(Number(e.target.value))}
+          />
+          <div style={{display: 'flex', flexWrap: 'wrap', gap: 4}}>
+            {MAX_PRESETS.map((n) => (
+              <button
+                key={n}
+                type="button"
+                className="sr-bui-chip"
+                data-active={maxRows === n ? 'true' : undefined}
+                onClick={() => onMaxRowsChange?.(n)}
+              >
+                {n.toLocaleString()}
+              </button>
+            ))}
+          </div>
+
+          <div style={{fontSize: '0.71rem', color: 'var(--sr-text-muted)', paddingTop: 4, borderTop: '1px solid var(--sr-border-subtle)'}}>
+            Engine cancel: <strong>{capabilities?.supportsCancel ? capabilities.cancelMechanism : 'Unsupported'}</strong>
+          </div>
+        </div>
+      </ScratchPopoverPalette>
+    </span>
+  );
+}
+
+QueryFetchLimitsPopover.propTypes = {
+  maxRows: PropTypes.number,
+  rowsPerStep: PropTypes.number,
+  onMaxRowsChange: PropTypes.func,
+  onRowsPerStepChange: PropTypes.func,
+  capabilities: PropTypes.object,
+  disabled: PropTypes.bool,
+  qaKey: PropTypes.string,
+};
+
+/**
  * Compact 4-icon query execution cluster for Area 3b or inline query surfaces:
  * [▶ Run] [⏸ Pause] [⏹ Cancel (engine capability-gated)] [🔢 Fetch & Step Limits Popover]
  */
@@ -86,72 +180,14 @@ export function QueryExecutionToolbarCluster({
         </IconButton>
       </Tooltip>
 
-      <ScratchPopoverPalette
-        title="Query Step & Max Row Limits"
-        width={280}
-        trigger={(
-          <IconButton
-            label={`Fetch limits: ${rowsPerStep} rows/step, max ${maxRows}`}
-            title={`Fetch limits: ${rowsPerStep} rows/step · max ${maxRows} rows`}
-            disabled={disabled}
-          >
-            <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
-              <line x1="2.5" y1="4.5" x2="13.5" y2="4.5" />
-              <circle cx="6" cy="4.5" r="1.6" fill="currentColor" />
-              <line x1="2.5" y1="8.5" x2="13.5" y2="8.5" />
-              <circle cx="10.5" cy="8.5" r="1.6" fill="currentColor" />
-              <line x1="2.5" y1="12.5" x2="13.5" y2="12.5" />
-              <circle cx="7.5" cy="12.5" r="1.6" fill="currentColor" />
-            </svg>
-          </IconButton>
-        )}
-      >
-        <div style={{display: 'flex', flexDirection: 'column', gap: 10}}>
-          <NumberField
-            label="Rows per Step"
-            value={rowsPerStep}
-            inputProps={{min: 1, max: maxRows}}
-            onChange={(e) => onRowsPerStepChange?.(Number(e.target.value))}
-          />
-          <div style={{display: 'flex', flexWrap: 'wrap', gap: 4}}>
-            {STEP_PRESETS.map((n) => (
-              <button
-                key={n}
-                type="button"
-                className="sr-bui-chip"
-                data-active={rowsPerStep === n ? 'true' : undefined}
-                onClick={() => onRowsPerStepChange?.(n)}
-              >
-                {n}
-              </button>
-            ))}
-          </div>
-
-          <NumberField
-            label="Max Rows"
-            value={maxRows}
-            inputProps={{min: 1, max: 1000000}}
-            onChange={(e) => onMaxRowsChange?.(Number(e.target.value))}
-          />
-          <div style={{display: 'flex', flexWrap: 'wrap', gap: 4}}>
-            {MAX_PRESETS.map((n) => (
-              <button
-                key={n}
-                type="button"
-                className="sr-bui-chip"
-                data-active={maxRows === n ? 'true' : undefined}
-                onClick={() => onMaxRowsChange?.(n)}
-              >
-                {n.toLocaleString()}
-              </button>
-            ))}
-          </div>
-
-          <div style={{fontSize: '0.71rem', color: 'var(--sr-text-muted)', paddingTop: 4, borderTop: '1px solid var(--sr-border-subtle)'}}>
-            Engine cancel: <strong>{capabilities?.supportsCancel ? capabilities.cancelMechanism : 'Unsupported'}</strong>
-          </div>
-        </div>
-      </ScratchPopoverPalette>
+      <QueryFetchLimitsPopover
+        maxRows={maxRows}
+        rowsPerStep={rowsPerStep}
+        capabilities={capabilities}
+        onMaxRowsChange={onMaxRowsChange}
+        onRowsPerStepChange={onRowsPerStepChange}
+        disabled={disabled}
+      />
     </div>
   );
 }
