@@ -246,6 +246,32 @@ describe('Catalog page tabs, active-page Tabbed-Icon-Bar icons, and work-area cl
     expect(events).toContain('pgadmin:utility:show');
   });
 
+  it('opens a tab in the shell when the inherited tree launches a tool (Browse data, Query Tool, psql, Schema Diff, ERD) (G1)', async () => {
+    const pgAdmin = createFakePgAdmin();
+    pgAdmin.Browser.docker = {};
+    pgAdmin.Browser.getDockerHandler = (_panelId, docker) => ({docker, focus: () => {}});
+    const Component = withTheme(CatalogShellHarness);
+    render(<Component pgAdmin={pgAdmin} />);
+
+    const launches = [
+      ['id-query-tool_501', 'Browse customers'],
+      ['id-psql-tool_502', 'psql customers'],
+      ['id-schema-diff_503', 'Schema diff demo'],
+      ['id-erd-tool_504', 'ERD demo'],
+    ];
+    launches.forEach(([panelId, title]) => {
+      act(() => {
+        pgAdmin.Browser.Events.trigger(
+          'pgadmin:tool:show', panelId, `/tool/${panelId}`, {title}, {title}, false
+        );
+      });
+    });
+    const labels = (await screen.findAllByRole('tab')).map((t) => t.getAttribute('aria-label') || t.textContent);
+    launches.forEach(([, title]) => {
+      expect(labels.some((l) => l && l.includes(title))).toBe(true);
+    });
+  });
+
   it('formats catalog page tab titles cleanly across database, server, connector, and object nodes', () => {
     expect(formatCatalogPageTitle(null)).toBe('Data Navigator');
     expect(

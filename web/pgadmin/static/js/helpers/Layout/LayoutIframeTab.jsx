@@ -20,9 +20,11 @@ export default function LayoutIframeTab({target, src, children}) {
     if (!selfRef.current || !iframeTarget) return;
 
     let lastKnownPosition = null;
+    let frameId = null;
+    let stopped = false;
 
     const updatePositionAndSize = () => {
-      if (!selfRef.current) return;
+      if (stopped || !selfRef.current) return;
       const rect = selfRef.current.getBoundingClientRect();
       // The shell no longer wraps a tab in an element carrying the target id, so the ancestor can be absent;
       // an element that is not laid out (display none) has no offset parent and counts as hidden.
@@ -49,13 +51,15 @@ export default function LayoutIframeTab({target, src, children}) {
         lastKnownPosition = rect;
       }
 
-      requestAnimationFrame(updatePositionAndSize); // Schedule the next check
+      frameId = requestAnimationFrame(updatePositionAndSize); // Schedule the next check
     };
 
     updatePositionAndSize(); // initial update
 
     return () => {
-      cancelAnimationFrame(updatePositionAndSize);
+      // The frame id, not the callback, is what cancelAnimationFrame takes; the loop used to run for ever.
+      if (frameId !== null) cancelAnimationFrame(frameId);
+      stopped = true;
     };
   }, [iframeTarget]);
 
