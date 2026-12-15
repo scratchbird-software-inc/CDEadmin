@@ -147,6 +147,12 @@ def seed_postgresql_family(engine):
             "VALUES (%s,%s,%s,%s,%s,%s)", WORK_ORDERS
         )
         if engine == "postgresql":
+            # The demo image preloads the debugger library (see demo_estate).
+            cursor.execute("CREATE EXTENSION IF NOT EXISTS pldbgapi")
+            cursor.execute(
+                "CREATE OR REPLACE FUNCTION service.debug_demo_double(a integer) "
+                "RETURNS integer LANGUAGE plpgsql AS $$ DECLARE b integer; "
+                "BEGIN b := a * 2; RETURN b; END $$")
             cursor.execute(
                 "CREATE SEQUENCE IF NOT EXISTS service.inspection_number "
                 "START 5000"

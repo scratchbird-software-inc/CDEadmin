@@ -110,6 +110,13 @@ CONTAINERS = {
                 "POSTGRES_PASSWORD": PASSWORD,
                 "POSTGRES_DB": "cdeadmin_demo"},
         "volumes": (("cdeadmin-demo-postgresql", "/var/lib/postgresql"),),
+        # The PL/pgSQL debugger (pldbgapi) needs the extension library
+        # preloaded; the stock image has neither, so the demo runs a local
+        # image derived from it (the catalog still pre-pulls the base).
+        "derive": ("cdeadmin-demo-postgresql:18.3-pldebugger",
+                   "postgresql-18-pldebugger"),
+        "args": ("-c", "shared_preload_libraries=plugin_debugger"),
+        "configuration": "postgresql-18.3-pldebugger-v1",
     },
     "mysql": {
         "image": "mysql:9.7.0", "ports": ((53306, 3306),),
@@ -292,19 +299,46 @@ def container_name(engine):
     return f"cdeadmin-demo-{ALIASES.get(engine, engine).replace('_', '-')}"
 
 
+def effective_image(spec):
+    """The image a container runs: a derived local image when the spec has one."""
+    derive = spec.get("derive")
+    return derive[0] if derive else spec["image"]
+
+
+def ensure_derived_image(spec):
+    """Build the local image that adds one Debian package to the base image."""
+    derive = spec.get("derive")
+    if not derive:
+        return
+    tag, package = derive
+    if subprocess.run(["docker", "image", "inspect", tag],
+                      stdout=subprocess.DEVNULL,
+                      stderr=subprocess.DEVNULL).returncode == 0:
+        return
+    dockerfile = (
+        f"FROM {spec['image']}\n"
+        "RUN apt-get update && apt-get install -y --no-install-recommends "
+        f"{package} && rm -rf /var/lib/apt/lists/*\n"
+    )
+    print("+ docker build -t", tag, "(adds", package + ")", flush=True)
+    subprocess.run(["docker", "build", "-q", "-t", tag, "-"],
+                   input=dockerfile, text=True, check=True)
+
+
 def create_standard_container(engine):
     actual = ALIASES.get(engine, engine)
     spec = CONTAINERS[actual]
     name = container_name(actual)
+    ensure_derived_image(spec)
     if docker_exists(name):
         inspected = run(
             ["docker", "inspect", "--format", "{{.Config.Image}}", name],
             capture=True,
         ).stdout.strip()
-        if inspected != spec["image"]:
+        if inspected not in (spec["image"], effective_image(spec)):
             raise RuntimeError(
                 f"{name} already exists with image {inspected}; expected "
-                f"{spec['image']}. It was not replaced."
+                f"{effective_image(spec)}. It was not replaced."
             )
         configuration = spec.get("configuration")
         if configuration is None:
@@ -341,7 +375,7 @@ def create_standard_container(engine):
         command += ["-e", f"{key}={value}"]
     for volume, destination in spec.get("volumes", ()):
         command += ["-v", f"{volume}:{destination}"]
-    command.append(spec["image"])
+    command.append(effective_image(spec))
     command += list(spec.get("args", ()))
     run(command)
 

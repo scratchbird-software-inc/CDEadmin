@@ -186,7 +186,7 @@ bash tools/development/dev.sh pull all --include-opt-in
 
 | Engine / Component | Exact Docker Image to Download | Container Name(s) | Host Loopback Port(s) | Default Demo User / Auth & Target DB | Client Extraction (`dev.sh clients`) |
 | --- | --- | --- | --- | --- | --- |
-| **PostgreSQL 18.3** (`postgresql`) | `postgres:18.3` | `cdeadmin-demo-postgresql` | `127.0.0.1:55432` -> `5432` | `cdeadmin_demo` / `<DEMO_PASSWORD>`, DB `cdeadmin_demo` | Uses host `libpq` / `psycopg` |
+| **PostgreSQL 18.3** (`postgresql`) | `postgres:18.3`, run as a local image that adds `postgresql-18-pldebugger` (built on first start) | `cdeadmin-demo-postgresql` | `127.0.0.1:55432` -> `5432` | `cdeadmin_demo` / `<DEMO_PASSWORD>`, DB `cdeadmin_demo` | Uses host `libpq` / `psycopg` |
 | **Firebird 5.0.4** (`firebird`) | `firebirdsql/firebird:5.0.4` | `cdeadmin-demo-firebird` | `127.0.0.1:53050` -> `3050` | `SYSDBA` / `<DEMO_PASSWORD>`, `/var/lib/firebird/data/cdeadmin_demo.fdb` | Extracts `libfbclient.so.5.0.4` |
 | **MySQL 9.7.0** (`mysql`) | `mysql:9.7.0` | `cdeadmin-demo-mysql` | `127.0.0.1:53306` -> `3306` | `cdeadmin_demo` (and `root`) / `<DEMO_PASSWORD>`, DB `cdeadmin_demo` | Extracts `mysqlsh` 9.7.0 + private OpenSSL 3.5.1 |
 | **MariaDB 12.2.2** (`mariadb`) | `mariadb:12.2.2` | `cdeadmin-demo-mariadb` | `127.0.0.1:53307` -> `3306` | `cdeadmin_demo` (and `root`) / `<DEMO_PASSWORD>`, DB `cdeadmin_demo` (ROW binlog) | Extracts `mariadb`, `mariadb-dump`, `mariadb-upgrade`, `mariadb-binlog`, `mariadb-admin` |
