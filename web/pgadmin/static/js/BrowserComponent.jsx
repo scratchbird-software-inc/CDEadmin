@@ -53,6 +53,8 @@ import pgWindow from 'sources/window';
 import { useWorkspace, WorkspaceProvider } from '../../misc/workspaces/static/js/WorkspaceProvider';
 import { PgAdminProvider, usePgAdmin } from './PgAdminProvider';
 import { ApplicationStateProvider } from '../../settings/static/ApplicationStateProvider';
+import UtilityView from './UtilityView';
+import ToolView from './ToolView';
 import { appAutoUpdateNotifier } from './helpers/appAutoUpdateNotifier';
 import {
   Box,
@@ -3208,7 +3210,16 @@ export function ProjectShellDockerBridge({config = [], enabled = false, platform
     return undefined;
   }, [adapter, config, enabled, pgAdmin]);
 
-  return null;
+  // The inherited tools and utility dialogs announce themselves with 'pgadmin:tool:show' and
+  // 'pgadmin:utility:show'; these two views are the listeners that open them as tabs of the shell. They were
+  // mounted by the old Layout and were lost with it (2026-11-14), so Browse data, Query Tool, Backup, Restore,
+  // Import/Export, Maintenance and the other inherited actions did nothing (G1).
+  return (
+    <>
+      <UtilityView dockerObj={adapter} />
+      <ToolView dockerObj={adapter} />
+    </>
+  );
 }
 
 ProjectShellDockerBridge.propTypes = {

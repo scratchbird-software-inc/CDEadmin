@@ -29,6 +29,7 @@ import {
   catalogNodeIdentityKey,
   formatCatalogPageTitle,
 } from 'sources/BrowserComponent';
+import {ApplicationStateProvider} from '../../../pgadmin/settings/static/ApplicationStateProvider';
 import endpointProfiles from 'pgadmin.cdeadmin.endpoint_profiles';
 import {BROWSER_PANELS} from '../../../pgadmin/browser/static/js/constants';
 import {providerContextMenuItems} from '../../../pgadmin/browser/static/js/ProviderContextMenu';
@@ -204,20 +205,22 @@ function CatalogShellHarness({pgAdmin, onExposeRegistries}) {
 
   return (
     <PgAdminProvider value={pgAdmin}>
-      <ProjectShellProvider
-        username="dba@scratchrobin.org"
-        actionsRegistry={actionsRegistry}
-        menuRegistry={menuRegistry}
-        applicationFactory={applicationFactory}
-        fetchImpl={fetchImpl}
-      >
-        <ProjectShellDockerBridge />
-        <CatalogPageCoordinator />
-        <ProjectTopMenuBar />
-        <div style={{height: 680}}>
-          <ProjectWorkbenchFrame />
-        </div>
-      </ProjectShellProvider>
+      <ApplicationStateProvider>
+        <ProjectShellProvider
+          username="dba@scratchrobin.org"
+          actionsRegistry={actionsRegistry}
+          menuRegistry={menuRegistry}
+          applicationFactory={applicationFactory}
+          fetchImpl={fetchImpl}
+        >
+          <ProjectShellDockerBridge />
+          <CatalogPageCoordinator />
+          <ProjectTopMenuBar />
+          <div style={{height: 680}}>
+            <ProjectWorkbenchFrame />
+          </div>
+        </ProjectShellProvider>
+      </ApplicationStateProvider>
     </PgAdminProvider>
   );
 }
@@ -231,6 +234,16 @@ describe('Catalog page tabs, active-page Tabbed-Icon-Bar icons, and work-area cl
       isLoading: false,
       failed: false,
     });
+  });
+
+  it('listens for the inherited tools and utility dialogs, so Browse data, Query Tool, Backup and Restore open (G1)', () => {
+    const pgAdmin = createFakePgAdmin();
+    pgAdmin.Browser.docker = {};
+    const Component = withTheme(CatalogShellHarness);
+    render(<Component pgAdmin={pgAdmin} />);
+    const events = pgAdmin.Browser.Events.on.mock.calls.map((call) => call[0]);
+    expect(events).toContain('pgadmin:tool:show');
+    expect(events).toContain('pgadmin:utility:show');
   });
 
   it('formats catalog page tab titles cleanly across database, server, connector, and object nodes', () => {

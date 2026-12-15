@@ -24,7 +24,11 @@ export default function LayoutIframeTab({target, src, children}) {
     const updatePositionAndSize = () => {
       if (!selfRef.current) return;
       const rect = selfRef.current.getBoundingClientRect();
-      rect.visibility = selfRef.current.closest('#'+target).style.visibility;
+      // The shell no longer wraps a tab in an element carrying the target id, so the ancestor can be absent;
+      // an element that is not laid out (display none) has no offset parent and counts as hidden.
+      const host = selfRef.current.closest('#'+target);
+      rect.visibility = host ? host.style.visibility :
+        (selfRef.current.offsetParent === null ? 'hidden' : 'visible');
 
       // Only update the iframe's position if the position has actually changed
       if (
