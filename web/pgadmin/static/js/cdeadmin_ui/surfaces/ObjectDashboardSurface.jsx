@@ -45,6 +45,36 @@ const WINDOW_LABELS = {
   '365d': () => gettext('Last 365 Days (1h Rollup)'),
 };
 
+const hierarchyCache = new WeakMap();
+
+/**
+ * A node of the inherited PostgreSQL tree carries only its own id and its parent's id (`_pid`), which for a
+ * table is the schema, not the server; the dashboard then asked for a server that does not exist and reported
+ * the endpoint as not connected (G4). The server, database and schema come from the tree hierarchy instead.
+ * Provider-tree nodes already carry `server_id` and are returned unchanged.
+ */
+export function withTreeHierarchy(nodeData, hierarchy) {
+  if (!nodeData || hierarchy?.server?._id === undefined) return nodeData;
+  const type = String(nodeData._type || '');
+  if (type === 'server' || type.startsWith('cde_') || nodeData.server_id !== undefined) return nodeData;
+  const database = hierarchy.database;
+  const schema = hierarchy.schema || hierarchy.catalog;
+  const key = [hierarchy.server._id, database?._id ?? '', database?.label ?? '', schema?.label ?? ''].join('|');
+  const cached = hierarchyCache.get(nodeData);
+  if (cached && cached.key === key) return cached.value;
+  const value = {
+    ...nodeData,
+    server_id: hierarchy.server._id,
+    ...(database?._id !== undefined && nodeData.cde_database_target_id === undefined
+      ? {cde_database_target_id: String(database._id)}
+      : {}),
+    ...(database?.label && !nodeData.database ? {database: database.label} : {}),
+    ...(schema?.label && !nodeData.schema ? {schema: schema.label} : {}),
+  };
+  hierarchyCache.set(nodeData, {key, value});
+  return value;
+}
+
 export function extractNodeQueryParams(nodeData) {
   if (!nodeData) return {};
   const nodeType = String(nodeData._type || '');

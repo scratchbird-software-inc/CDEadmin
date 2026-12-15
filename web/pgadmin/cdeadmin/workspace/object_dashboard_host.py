@@ -560,6 +560,16 @@ class ObjectDashboardHost:
         scope = _normalize_scope(params)
         server = _resolve_owned_server(scope['server_id'])
         eng_info = _resolve_engine_info(server, scope['engine_id'])
+        if eng_info['workflow'] == 'provider_endpoint' \
+                and eng_info['engine_id'] == 'postgresql':
+            # A node of the inherited tree names its database by the OID;
+            # the provider addresses it as 'postgresql-database:<oid>', and
+            # rejected the bare number, so the dashboard said the endpoint
+            # was not connected (G4).
+            from pgadmin.cdeadmin.providers.postgresql.connection_target \
+                import database_target
+            scope['database_target_id'] = database_target(
+                scope['database_target_id'])
         engine_id = eng_info['engine_id']
         engine_label = eng_info['engine_label']
         obj_kind = scope['object_kind']

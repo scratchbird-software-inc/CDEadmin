@@ -100,8 +100,6 @@ MATRIX = {
 # Conditions still open before the provider tree may become the default.
 # Each names the evidence that closes it.
 DEFAULT_BLOCKERS = {
-    'G4': 'the object dashboard says the endpoint is not connected for a '
-          'table in a connected server',
     'G10': 'the debugger was never exercised (no pldbgapi in the demo image)',
     'G14': 'Search Objects found nothing for an existing table; not '
            're-checked',

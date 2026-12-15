@@ -19,6 +19,22 @@ def initial_database(server):
     return next(iter(targets)) if len(targets) == 1 else None
 
 
+TARGET_PREFIX = 'postgresql-database:'
+
+
+def database_target(oid):
+    """The server-scoped target name for a database OID, the inverse of
+    ``database_oid``; an empty or malformed value stays empty so nothing is
+    guessed. A value that already is a target is returned unchanged."""
+    text = str(oid or '').strip()
+    if text.startswith(TARGET_PREFIX):
+        return text
+    if not text.isascii() or not text.isdecimal() or text.startswith('0') \
+            or len(text) > 10:
+        return ''
+    return TARGET_PREFIX + text
+
+
 def database_oid(target):
     """Decode an explicit server-scoped target without guessing a database."""
     if target is None or target is Ellipsis:

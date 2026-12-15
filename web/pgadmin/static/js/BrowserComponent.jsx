@@ -87,7 +87,7 @@ import {openFamilyCreate} from '../../browser/static/js/ProviderObjectEditor';
 import {SchemaCompareWorkspace} from './cdeadmin_ui/modules/schema_compare/SchemaCompareWorkspace';
 import HostResources from './cdeadmin_ui/modules/data_developer/frameworks/HostResources';
 import {hostFrameworks} from './cdeadmin_ui/modules/data_developer/frameworks/hostFrameworks';
-import ObjectDashboardSurface from './cdeadmin_ui/surfaces/ObjectDashboardSurface';
+import ObjectDashboardSurface, {withTreeHierarchy} from './cdeadmin_ui/surfaces/ObjectDashboardSurface';
 import ShellUserDashboard from './cdeadmin_ui/user_dashboard/ShellUserDashboard';
 import ModuleHome from './cdeadmin_ui/shell/ModuleHome';
 import ProjectManagerSurface from './cdeadmin_ui/modules/project_manager/ProjectManagerSurface';
@@ -1908,11 +1908,15 @@ export function DataNavigatorWorkArea({instanceId}) {
     shell?.instances?.find((inst) => inst.instanceId === instanceId) || shell?.focusedInstance || null;
   const isUnboundNavigator = instance?.meta?.isUnboundNavigator !== false;
   const boundNodeItem = isUnboundNavigator ? null : instance?.meta?.boundNodeItem || null;
-  const boundNodeData = isUnboundNavigator
+  const rawBoundNodeData = isUnboundNavigator
     ? null
     : (boundNodeItem && pgAdmin?.Browser?.tree?.itemData?.(boundNodeItem)) ||
       instance?.meta?.boundNodeData ||
       null;
+  // An inherited-tree node knows only its parent's id; the server and database come from the hierarchy.
+  const boundNodeData = rawBoundNodeData && boundNodeItem
+    ? withTreeHierarchy(rawBoundNodeData, pgAdmin?.Browser?.tree?.getTreeNodeHierarchy?.(boundNodeItem))
+    : rawBoundNodeData;
   const selectedNodeType = boundNodeData?._type || null;
   const dashboardCapable = isDashboardCapableNodeType(selectedNodeType);
   const activeView =
