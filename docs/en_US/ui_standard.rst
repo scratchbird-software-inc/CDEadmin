@@ -41,7 +41,8 @@ G-2  Every inherited menu action and tool entry point has a provider
 G-3  Every Query Tool capability is present in the Data Navigator SQL Editor or
      is recorded as dropped by the owner (Query History, Scratch Pad, Macros,
      Explain options, Notifications, Messages, Data Output, file open/save,
-     cancel, commit and rollback). This needs a written feature diff first.
+     cancel, commit and rollback). The first-cut diff is
+     ``docs/QUERY_TOOL_FEATURE_DIFF.md`` (static; needs live verification).
 G-4  The tools (Backup, Restore, Import/Export, Maintenance, Grant Wizard,
      Search Objects, Schema Diff, Debugger, PSQL) run as operation dialogs or
      registered tools without a vendor binary, per the 2026-12-12 native
