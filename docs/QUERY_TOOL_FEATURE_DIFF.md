@@ -114,3 +114,22 @@ Needed to reach parity (or an owner decision to drop):
 2. Owner rulings on gaps 5, 6 and 10 (drop or keep). These are product decisions, not engineering ones.
 3. Specify gaps 1, 3, 4 and 9 in `data_navigator_surfaces.rst` before implementing, since each adds a shared component.
 4. Then close G-3 in the parity matrix with the final table.
+
+## 10. Follow-up 2026-12-15: macros, Scratch Pad and AI assistant (owner: the new interface must have all three)
+
+Checked whether each exists in the new interface and whether old and new are duplicated.
+
+| Feature | Legacy | New interface | Verdict |
+|---|---|---|---|
+| **Macros** (user keystroke bound to SQL; manage macros) | `tools/sqleditor/utils/macros.py` with the `Macros` and `UserMacros` tables; toolbar menu and manager dialog | None for SQL. `CommandRegistry.js` has a *command macro* (`cdeadmin.command-macro.v1`: up to 1000 steps of registered commands, `macroCallable` per command). It is a different concept: it runs commands, not SQL text, and has no editor, keystroke binding or storage | Old only. The new command-macro engine is a possible base, not a duplicate |
+| **Scratch Pad** | one panel in `QueryToolComponent.jsx` | none | Old only |
+| **AI assistant** | `pgadmin.llm` (providers anthropic, docker, ollama, openai; `llm/tools/database.py`; report generator) behind `sqleditor.nlq_chat_stream` and `NLQChatPanel` in the Query Tool | a second, separate system: `cdeadmin/ai_governance/` (about 7,800 lines: plans, approvals, vault, gateway, connectors, audit, row egress) and the `cdeadmin_ui/modules/ai` module (assistant dock, sessions, context scopes, plan and diff review, audit), launched from the shell as "AI Assistant" and permission-gated (`ai.use`). `SqlEditorSurface.jsx` has no hook into it | **Duplicated and not connected.** Two AI back ends, two provider configurations (`pgadmin.llm.providers` versus `ai_governance.providers`), two front ends. The governed system is the one the owner's BI direction describes (bring-your-own-key, draft-only, a person accepts) |
+
+Consequences and proposed order:
+
+1. **AI:** make the governed module the only AI. Add an "Ask AI" entry to the SQL Editor that sends the query and schema context to the module and returns a draft the user can insert or replace, with plan/diff review applying. Then retire `pgadmin.llm`, the NLQ route and `NLQChatPanel` (C5: no two implementations). Needs a decision on whether the governed module's providers cover what `llm/providers` offered (docker model runner is the one without an obvious counterpart; not checked).
+2. **Macros:** specify first. Proposal: SQL macros are saved items that bind a key chord to SQL text, stored with snippets and Quick Queries (one library, three ways to invoke), with a manager in the SQL Editor's Snippets and Saved group. Migrate existing `UserMacros` rows. The command-macro engine stays separate.
+3. **Scratch Pad:** specify first. Proposal: a per-session free-text pane in the SQL Editor's lower drawer, kept with the saved layout for the object; no server storage unless the owner wants it.
+4. Add all three to `data_navigator_surfaces.rst` before implementation. Gaps 5, 6 and 10 in section 8 become "implement", not "decide".
+
+Not verified: that the governed AI module works end to end on this build, and whether `ai.use` is granted in the demo.

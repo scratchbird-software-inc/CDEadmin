@@ -513,12 +513,33 @@ def engine_names_in_menu_labels() -> int:
     return found
 
 
+GETTEXT_LITERAL = re.compile(r"gettext\(\s*(['\"`])((?:\\.|(?!\1).)*)\1")
+
+
+def engine_names_in_ui_labels(ui_files) -> tuple[int, Counter]:
+    """User-visible ``gettext('...')`` strings in UI code that carry an engine name (N3)."""
+    total, per_file = 0, Counter()
+    for path in ui_files:
+        if "node_modules" in path.parts or "generated" in path.parts:
+            continue
+        try:
+            text = path.read_text(errors="ignore")
+        except OSError:
+            continue
+        found = sum(1 for m in GETTEXT_LITERAL.finditer(text) if ENGINE_NAME_IN_LABEL.search(m.group(2)))
+        if found:
+            total += found
+            per_file[str(path.relative_to(REPO))] = found
+    return total, per_file
+
+
 def lint_counts() -> dict:
     web = REPO / "web" / "pgadmin"
     providers = list((web / "cdeadmin" / "providers").rglob("*.py"))
     ui_dirs = [web / "static" / "js" / "Dialogs", web / "static" / "js" / "cdeadmin_ui",
                web / "browser" / "static" / "js", web / "browser" / "server_groups" / "servers" / "static" / "js"]
     ui_files = [p for d in ui_dirs for p in d.rglob("*") if p.suffix in (".js", ".jsx", ".ts", ".tsx")]
+    ui_label_names, ui_label_files = engine_names_in_ui_labels(ui_files)
     json_controls, json_files = count_matches(providers, re.compile(r"['\"]json['\"]\s*[,)]"))
     mui_imports, mui_files = count_matches(ui_files, re.compile(r"from\s+['\"]@mui/"))
     engine_branches, branch_files = count_matches(
@@ -559,6 +580,8 @@ def lint_counts() -> dict:
         "engine_panels_in_dialogs": len(panels),
         "engine_branches_in_context_menu": menu_branches,
         "engine_names_in_menu_labels": engine_names_in_menu_labels(),
+        "engine_names_in_ui_labels": ui_label_names,
+        "engine_names_in_ui_labels_top_files": ui_label_files.most_common(8),
         "shared_monolith_lines": shared,
     }
 
@@ -594,7 +617,8 @@ def main() -> int:
                         "engine_prop_branches_in_ui_code",
                         "security_ui_engine_branches", "engine_panels_in_dialogs",
                         "engine_branches_in_context_menu",
-                        "engine_names_in_menu_labels"):
+                        "engine_names_in_menu_labels",
+                        "engine_names_in_ui_labels"):
                 print(f"  {key:40s} {counts[key]}")
             for key, lines in counts["shared_monolith_lines"].items():
                 print(f"  {key:40s} {lines} lines")

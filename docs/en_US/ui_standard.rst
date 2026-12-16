@@ -74,8 +74,11 @@ N3  **Labels name the action, never the engine.** No engine name in a menu
     label, tab title, dialog title or button. The engine is shown by where the
     node is, not by repeating it. A native keyword that matters goes in help
     text or in the dialog body ("Character set" with the keyword in help).
-    *Enforced:* the lint count ``engine_names_in_menu_labels`` (65 on
-    2026-12-15; ``tools/ui_lint_maximums.json``) may not grow. It must reach
+    *Enforced:* two lint counts may not grow (``tools/ui_lint_maximums.json``):
+    ``engine_names_in_menu_labels`` (65 on 2026-12-15; ``tools.json`` labels and
+    ``operations.json`` titles) and ``engine_names_in_ui_labels`` (431; every
+    ``gettext('...')`` literal in UI code, which includes dialogs, surfaces and
+    ``server.js``). They must reach
     zero; each cleaned label lowers the maximum in the same commit.
 N4  **Menu categories** are exactly the fixed list in ``ui_unified_design.rst``
     Section 7 (Create, Open, Definition and lifecycle, Maintenance, Backup and
