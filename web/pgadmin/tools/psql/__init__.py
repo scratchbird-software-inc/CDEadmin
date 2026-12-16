@@ -306,7 +306,15 @@ def start_process(data):
     """
     @copy_current_request_context
     def read_and_forward_pty_output(sid, data):
-        pty_handel_io(connection_data, data, sid)
+        try:
+            pty_handel_io(connection_data, data, sid)
+        except Exception as error:      # noqa: BLE001
+            # A failure in this background task used to vanish and leave a blank terminal.
+            app.logger.exception('The PSQL terminal could not start')
+            sio.emit('conn_error',
+                     {'error': 'Error while starting the terminal: '
+                               '{0}'.format(error)},
+                     namespace='/pty', room=sid)
 
     # Check user is authenticated and PSQL is enabled in config.
     if current_user.is_authenticated and config.ENABLE_PSQL:
