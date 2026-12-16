@@ -10,6 +10,7 @@ import json
 import os
 import select
 import struct
+import sys
 
 import config
 import re
@@ -414,7 +415,10 @@ def get_connection_str(db, manager):
     conn_attr_list = list()
     # The terminal is the native one (pg_native_psql.py); no psql program is run.
     program, program_args = native_cli_arguments('psql')
-    conn_attr_list.append(program)
+    # 'python' is a placeholder for the application's own interpreter (the
+    # background-job runner substitutes it the same way); a bare name is only
+    # found when it happens to be on PATH.
+    conn_attr_list.append(sys.executable if program == 'python' else program)
     conn_attr_list.extend(program_args)
     conn_attr_list.append(conn_attr)
     return conn_attr_list
