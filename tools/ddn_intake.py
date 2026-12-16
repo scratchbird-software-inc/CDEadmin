@@ -246,9 +246,14 @@ def refresh(source, work, destination, intake_tool):
         (stage / 'reference').mkdir()
         shutil.copy2(snapshot / 'standard/presentation/reference/roles.json', stage / 'reference/roles.json')
         shutil.copy2(snapshot / 'standard/presentation/reference/marks.json', stage / 'reference/marks.json')       # the end marks of the relations (rendering-relations section 4)
-        icon_source = (snapshot / 'project/ddn/packages/presentation/src/role-icons.ts').read_text(encoding='utf-8')
-        icon_paths = {m.group(1): json.loads('[' + m.group(2) + ']')
-                      for m in re.finditer(r'^ "([^"]+)": \[\n(.*?)\n \]', icon_source, re.S | re.M)}
+        # DDN loads role icons by role family (2026-12): the artwork is spread over role-icons-<family>.ts modules, each
+        # with its own ICON_PATHS table, and role-icons.ts only holds the loaders. Older captures kept it all in role-icons.ts.
+        icon_paths = {}
+        icon_dir = snapshot / 'project/ddn/packages/presentation/src'
+        for icon_file in sorted(icon_dir.glob('role-icons*.ts')):
+            icon_source = icon_file.read_text(encoding='utf-8')
+            for m in re.finditer(r'^ "([^"]+)": \[\n(.*?)\n \]', icon_source, re.S | re.M):
+                icon_paths[m.group(1)] = json.loads('[' + m.group(2) + ']')
         if not icon_paths:
             raise RuntimeError('DDN role-icons.ts has no icon artwork in the expected form; the server-side renderer cannot read it')
         shapes = json.loads((snapshot / 'standard/presentation/reference/shapes.json').read_text(encoding='utf-8'))['roles']

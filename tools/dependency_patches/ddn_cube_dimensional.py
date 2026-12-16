@@ -8,6 +8,7 @@ never modified.
 """
 import copy
 import json
+import re
 from pathlib import Path
 
 CONTRACTS = 'standard/codex'
@@ -47,6 +48,22 @@ def _replace_once(text: str, old: str, new: str, label: str) -> str:
             f'{old[:72]}'
         )
     return text.replace(old, new)
+
+
+def _bump_count(text: str, prefix: str, label: str) -> str:
+    """Raise a generate.py consistency count by one for the profile this patch adds.
+
+    The count tracks how many families DDN itself registers, so it is read from the
+    captured source instead of being pinned to one DDN revision (pinning it broke the
+    intake whenever DDN added a profile). The assert's shape is still checked.
+    """
+    pattern = re.compile(re.escape(prefix) + r'==(\d+)')
+    found = pattern.findall(text)
+    if len(found) != 1:
+        raise RuntimeError(
+            f'DDN consumer patch anchor changed ({label}): {prefix[:72]}'
+        )
+    return pattern.sub(lambda m: f'{prefix}=={int(m.group(1)) + 1}', text)
 
 
 def apply(root):
@@ -199,12 +216,10 @@ def apply(root):
 
     gen_path = root / 'project/ddn/packages/profiles/tools/generate.py'
     gen_text = gen_path.read_text()
-    gen_text = _replace_once(
+    gen_text = _bump_count(
         gen_text,
         'assert len({key for family in families.values() '
-        'for key in family})==164',
-        'assert len({key for family in families.values() '
-        'for key in family})==165',
+        'for key in family})',
         'generate.py family count',
     )
     gen_text = _replace_once(
@@ -214,10 +229,9 @@ def apply(root):
         "part='erd'",
         'generate.py shard routing',
     )
-    gen_text = _replace_once(
+    gen_text = _bump_count(
         gen_text,
-        'assert sum(map(len,shards.values()))==160',
-        'assert sum(map(len,shards.values()))==161',
+        'assert sum(map(len,shards.values()))',
         'generate.py shard count',
     )
     gen_path.write_text(gen_text)
