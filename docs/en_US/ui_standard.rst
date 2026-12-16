@@ -44,10 +44,9 @@ G-2  Every inherited menu action and tool entry point has a provider
      password) are declared in the PostgreSQL ``tools.json`` and act on the
      registration behind the endpoint node; the foreign-table TRUNCATE and
      trigger toggles are provider operations (``foreign-table`` kind), valid on
-     PostgreSQL 14+ with a wrapper that implements TRUNCATE. They are ``draft``
-     in ``operations.json`` and excluded from the 18.3 dialect contract
-     (``UNQUALIFIED_TASKS``) until a live round trip and the proof run cover
-     them (structural tests only today), and shortcut keys are not covered.
+     PostgreSQL 14+ with a wrapper that implements TRUNCATE. Round-tripped live on PostgreSQL 18.3
+     (postgres_fdw loopback, 2026-12-16); still excluded from the 18.3 dialect
+     contract (``UNQUALIFIED_TASKS``) until its proof run covers them, and shortcut keys are not covered.
 G-3  Every Query Tool capability is present in the Data Navigator SQL Editor or
      is recorded as dropped by the owner (Query History, Scratch Pad, Macros,
      Explain options, Notifications, Messages, Data Output, file open/save,

@@ -62,6 +62,7 @@ TESTED = {'read@large-object', 'write@large-object', 'truncate@large-object',
           'reload@server', 'restore-point@server', 'wal-replay-pause@server', 'wal-replay-resume@server',
           'vacuum@schema', 'analyze@schema', 'vacuum@database', 'analyze@database',
           'reassign-owned@role', 'drop-owned@role', 'move-objects@tablespace', 'run-now@pgagent-job',
+          'truncate@foreign-table', 'enable-triggers@foreign-table', 'disable-triggers@foreign-table',
           'count-rows@table', 'reset-statistics@table', 'enable-triggers@table', 'disable-triggers@table',
           'create-partition@table', 'attach-partition@table', 'detach-partition@table',
           'create-partition@partitioned-table', 'attach-partition@partitioned-table',
@@ -2515,6 +2516,39 @@ def test_table_count_reset_and_trigger_toggles(live):
     assert enabled() == 'D'
     plan, outcome = run(live, 'enable-triggers', kind='table', native=native)
     assert enabled() == 'O'
+
+
+@live_only
+def test_foreign_table_truncate_and_trigger_toggles(live):
+    """G-2 (2026-12-15): the inherited foreign-table node's TRUNCATE and trigger
+    toggles, observed on a postgres_fdw table that loops back to this server."""
+    fresh_table('ft_src', 7)
+    query('CREATE EXTENSION IF NOT EXISTS postgres_fdw')
+    query('DROP FOREIGN TABLE IF EXISTS public.ft_remote')
+    query('DROP SERVER IF EXISTS ft_loop CASCADE')
+    port = one("SELECT current_setting('port')")
+    query(f"CREATE SERVER ft_loop FOREIGN DATA WRAPPER postgres_fdw "
+          f"OPTIONS (host '127.0.0.1', port '{port}', dbname '{DATABASE}')")
+    query("CREATE USER MAPPING FOR CURRENT_USER SERVER ft_loop OPTIONS (user 'postgres')")
+    query("CREATE FOREIGN TABLE public.ft_remote (id int, grp int, payload text) "
+          "SERVER ft_loop OPTIONS (schema_name 'public', table_name 'ft_src')")
+    query('CREATE OR REPLACE FUNCTION public.ft_noop() RETURNS trigger LANGUAGE plpgsql AS '
+          '$$ BEGIN RETURN NEW; END $$')
+    query('CREATE TRIGGER ft_trg BEFORE INSERT ON public.ft_remote '
+          'FOR EACH ROW EXECUTE FUNCTION public.ft_noop()')
+    enabled = lambda: one("SELECT tgenabled FROM pg_trigger WHERE tgname='ft_trg'")
+    assert enabled() == 'O'
+    plan, outcome = maintain(live, 'disable-triggers', 'foreign-table', 'ft_remote')
+    assert plan['confirmation_required'] is True
+    assert enabled() == 'D'
+    maintain(live, 'enable-triggers', 'foreign-table', 'ft_remote')
+    assert enabled() == 'O'
+    with pytest.raises(Exception, match='confirm'):
+        maintain(live, 'truncate', 'foreign-table', 'ft_remote', confirmed=False)
+    assert one('SELECT count(*) FROM public.ft_src') == 7
+    plan, outcome = maintain(live, 'truncate', 'foreign-table', 'ft_remote')
+    assert plan['command_preview']['statement'] == 'TRUNCATE TABLE "public"."ft_remote" CONTINUE IDENTITY RESTRICT'
+    assert one('SELECT count(*) FROM public.ft_src') == 0  # the remote rows are gone
 
 
 # -- M7 (2026-11-11): column editor, provider-native, observed live --------------------------------

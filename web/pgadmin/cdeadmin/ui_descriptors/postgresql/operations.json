@@ -5601,7 +5601,7 @@
         "order": 50
       },
       "tier": 2,
-      "status": "draft",
+      "status": "complete",
       "confirmation": "typed_name",
       "fields": [
         {
@@ -5617,7 +5617,7 @@
           "required": false
         }
       ],
-      "notes": "G-2 (2026-12-15): the inherited foreign-table node offered it. TRUNCATE on a foreign table needs PostgreSQL 14+ and a foreign data wrapper that implements it (postgres_fdw does); otherwise the server refuses it and that refusal is the receipt. Draft until it is round-tripped on a live server (needs a foreign table; the table kind of this operation is round-tripped).",
+      "notes": "G-2 (2026-12-15): the inherited foreign-table node offered it. TRUNCATE on a foreign table needs PostgreSQL 14+ and a foreign data wrapper that implements it (postgres_fdw does); otherwise the server refuses it and that refusal is the receipt. Round-tripped by tools/tests/test_ui_descriptor_operations_postgresql.py::test_foreign_table_truncate_and_trigger_toggles on a live PostgreSQL 18.3 server with a postgres_fdw loopback foreign table (2026-12-16); the 18.3 dialect proof run does not cover it yet (UNQUALIFIED_TASKS).",
       "form_reference": "SR-F-031154"
     },
     {
@@ -5629,10 +5629,10 @@
         "order": 70
       },
       "tier": 2,
-      "status": "draft",
+      "status": "complete",
       "confirmation": "none",
       "fields": [],
-      "notes": "G-2 (2026-12-15): the inherited foreign-table node offered it. ALTER TABLE ... ENABLE TRIGGER ALL, valid on a foreign table. Draft until it is round-tripped on a live server (needs a foreign table; the table kind of this operation is round-tripped).",
+      "notes": "G-2 (2026-12-15): the inherited foreign-table node offered it. ALTER TABLE ... ENABLE TRIGGER ALL, valid on a foreign table. Round-tripped by tools/tests/test_ui_descriptor_operations_postgresql.py::test_foreign_table_truncate_and_trigger_toggles on a live PostgreSQL 18.3 server with a postgres_fdw loopback foreign table (2026-12-16); the 18.3 dialect proof run does not cover it yet (UNQUALIFIED_TASKS).",
       "form_reference": "SR-F-031155"
     },
     {
@@ -5644,10 +5644,10 @@
         "order": 80
       },
       "tier": 2,
-      "status": "draft",
+      "status": "complete",
       "confirmation": "confirm",
       "fields": [],
-      "notes": "G-2 (2026-12-15): the inherited foreign-table node offered it. ALTER TABLE ... DISABLE TRIGGER ALL, valid on a foreign table. Draft until it is round-tripped on a live server (needs a foreign table; the table kind of this operation is round-tripped).",
+      "notes": "G-2 (2026-12-15): the inherited foreign-table node offered it. ALTER TABLE ... DISABLE TRIGGER ALL, valid on a foreign table. Round-tripped by tools/tests/test_ui_descriptor_operations_postgresql.py::test_foreign_table_truncate_and_trigger_toggles on a live PostgreSQL 18.3 server with a postgres_fdw loopback foreign table (2026-12-16); the 18.3 dialect proof run does not cover it yet (UNQUALIFIED_TASKS).",
       "form_reference": "SR-F-031156"
     }
   ]
