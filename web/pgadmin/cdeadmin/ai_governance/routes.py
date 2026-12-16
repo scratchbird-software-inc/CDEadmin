@@ -878,6 +878,48 @@ def init_app(app) -> None:
         return answer(lambda: {'enabled': ai_policy(app.config).enabled,
                                'providers': providers_for(app).listing(ai_policy(app.config))})
 
+    # -- a person's own assistant for the SQL Editor (personal.py) ---------------------------------------------------------------
+    def personal_service():
+        from pgadmin.cdeadmin.workspace.assets import service_for_app
+        return service_for_app(app)
+
+    @api.route('/cdeadmin/ai/personal', methods=['GET'])
+    @pga_login_required
+    def personal_status():
+        def work():
+            from . import personal
+            who = request_actor()
+            if 'ai.use' not in who.permissions:
+                raise ApprovalFailure('AUTHORIZATION_DENIED', 'The current user lacks ai.use.')
+            policy = ai_policy(app.config)
+            return {**personal.status(personal_service(), who.id, who.role_ids), 'enabled': policy.enabled,
+                    'providers': providers_for(app).listing(policy)}
+        return answer(work)
+
+    @api.route('/cdeadmin/ai/personal', methods=['POST'])
+    @pga_login_required
+    def personal_ensure():
+        body = body_of()
+        if body is None:
+            return jsonify(success=0, errormsg='A JSON object is required.'), 400
+
+        def work():
+            from . import personal
+            who = request_actor()
+            if 'ai.use' not in who.permissions:
+                raise ApprovalFailure('AUTHORIZATION_DENIED', 'The current user lacks ai.use.')
+            policy = ai_policy(app.config)
+            if not policy.enabled:
+                raise GovernanceError('AI is not enabled by the administrator.')
+            provider = str(body.get('provider') or '')
+            if provider not in {p.get('id') for p in providers_for(app).listing(policy) if p.get('available')}:
+                raise GovernanceError('The provider %r is not available.' % provider)
+            return personal.ensure(personal_service(), who.id, who.role_ids, provider=provider,
+                                   model=str(body.get('model') or ''), runtime_class=str(body.get('runtimeClass') or 'remote'),
+                                   credential_ref=body.get('credentialRef') or None,
+                                   classification_max=str(body.get('classificationMax') or 'INTERNAL'))
+        return answer(work)
+
     @api.route('/cdeadmin/ai/providers/<provider_id>', methods=['PUT'])
     @pga_login_required
     def save_provider(provider_id):
