@@ -67,9 +67,16 @@ G-4  The tools (Backup, Restore, Import/Export, Maintenance, Grant Wizard,
      sections, ``--encoding``, ``--inserts``, no-publications,
      no-subscriptions, no-unlogged-table-data, no-toast-compression and
      no-table-access-method. Objects in a non-default tablespace are dumped
-     without their tablespace (the native dump never selects one). Still the
-     vendor program: the interactive PSQL tool, so G-4 stays open. The
-     Debugger needs the ``pldbgapi`` extension on the server (an extension,
+     without their tablespace (the native dump never selects one). The PSQL
+     tool is a native terminal (``pg_native_psql.py``): statements and
+     backslash commands run through psycopg and print the way psql prints
+     them (aligned, unaligned, CSV and expanded layouts, command tags,
+     notices, ``\\timing``, ``\\x``, ``\\pset``, variables, the ``\\d`` family,
+     ``\\copy`` and ``\\watch``). Not supported, and said so when tried:
+     ``\\!`` shell escapes, the pager, ``\\e`` editors, large objects,
+     ``\\crosstabview`` and ``\\h`` help; local-file commands (``\\i``,
+     ``\\o``, ``\\copy``) are refused unless a desktop session sets
+     ``CDEADMIN_PSQL_LOCAL_FILES=1``. The tool no longer needs the psql program. The Debugger needs the ``pldbgapi`` extension on the server (an extension,
      not a client binary).
 G-5  A click-through of every node kind on the provider tree, recorded per
      kind. The click-through so far covers table (Edit, Preview SQL, Browse

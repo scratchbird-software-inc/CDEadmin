@@ -30,6 +30,8 @@ from pgadmin.utils import get_complete_file_path
 from pgadmin.authenticate import socket_login_required, \
     socket_permissions_required
 from pgadmin.model import Server
+from pgadmin.cdeadmin.providers.postgresql.native_tools import \
+    cli_arguments as native_cli_arguments
 from pgadmin.utils.server_access import get_server
 from pgadmin.tools.user_management.PgAdminPermissions import AllPermissionTypes
 
@@ -318,20 +320,7 @@ def start_process(data):
             data['db'] = db
 
             _, manager = _get_connection(int(data['sid']), data)
-            psql_utility = manager.utility('sql')
-            if psql_utility is None or not os.path.exists(psql_utility):
-                sio.emit('pty-output',
-                         {
-                             'result': gettext(
-                                 'PSQL utility not found. Specify the valid '
-                                 'binary path in the preferences for the '
-                                 'appropriate server version, or select '
-                                 '"Set as default" to use an existing binary '
-                                 'path.'),
-                             'error': True},
-                         namespace='/pty', room=request.sid)
-                return
-            connection_data = get_connection_str(psql_utility, db,
+            connection_data = get_connection_str(db,
                                                  manager)
             connection_successful = True
         except Exception as e:
@@ -403,10 +392,9 @@ def _get_connection(sid, data):
         raise
 
 
-def get_connection_str(psql_utility, db, manager):
+def get_connection_str(db, manager):
     """
     Get connection string(through connection dsn)
-    :param psql_utility: PostgreSQL binary path.
     :param db: database name to connect specific db.
     :return: connection attribute list for PSQL connection.
     """
@@ -416,7 +404,10 @@ def get_connection_str(psql_utility, db, manager):
     conn_attr = manager.create_connection_string(database, user)
 
     conn_attr_list = list()
-    conn_attr_list.append(psql_utility)
+    # The terminal is the native one (pg_native_psql.py); no psql program is run.
+    program, program_args = native_cli_arguments('psql')
+    conn_attr_list.append(program)
+    conn_attr_list.extend(program_args)
     conn_attr_list.append(conn_attr)
     return conn_attr_list
 

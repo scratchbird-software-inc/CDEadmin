@@ -310,6 +310,12 @@ def _opener_for(parameters, role=None):
     return lambda name: _opener({**parameters, 'dbname': name}, role)()
 
 
+def run_psql(argv, out=sys.stdout):
+    """The PSQL tool's terminal: ``CONNECTION_STRING`` (the password in ``PGPASSWORD``), run natively."""
+    from pgadmin.cdeadmin.providers.postgresql import pg_native_psql
+    return pg_native_psql.main(argv)
+
+
 def run_copy(argv, out=sys.stdout):
     """The Import/Export dialog's psql ``\\copy``, run natively: ``--dbname D --file F --copy-direction from|to
     --copy-statement "COPY ... STDIN|STDOUT WITH (...)"``. The file is on this (client) side, as ``\\copy`` has it."""
@@ -344,13 +350,13 @@ def run_copy(argv, out=sys.stdout):
     return 0
 
 
-COMMANDS = {'dump': run_dump, 'dumpall': run_dumpall, 'restore': run_restore, 'sql': run_sql, 'copy': run_copy}
+COMMANDS = {'dump': run_dump, 'dumpall': run_dumpall, 'restore': run_restore, 'sql': run_sql, 'copy': run_copy, 'psql': run_psql}
 
 
 def main(argv=None):
     argv = list(sys.argv[1:] if argv is None else argv)
     if not argv or argv[0] not in COMMANDS:
-        print('usage: pg_native_cli.py dump|dumpall|restore|sql|copy ARGS...', file=sys.stderr)
+        print('usage: pg_native_cli.py dump|dumpall|restore|sql|copy|psql ARGS...', file=sys.stderr)
         return 2
     try:
         return COMMANDS[argv[0]](argv[1:])
