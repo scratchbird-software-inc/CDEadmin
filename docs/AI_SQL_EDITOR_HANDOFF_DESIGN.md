@@ -1,6 +1,6 @@
 # AI in the SQL Editor: hand-off to the governed host, and retiring the Query Tool chat
 
-Date: 2026-12-15. Status: **design and findings; no code written.** Owner direction: the new interface must have an AI assistant (2026-12-15). Related: `docs/QUERY_TOOL_FEATURE_DIFF.md` section 10, `docs/AI_HOST_AUTHORITY_DESIGN.md`, `docs/AI_HOST_MODEL_AND_CONNECTORS_DESIGN.md`, `docs/en_US/ui_standard.rst` (C5: no two implementations).
+Date: 2026-12-15. Status: **owner approved the recommendations on 2026-12-15; first slice built (section 8); live proof and retirement of the legacy chat still to do.** Owner direction: the new interface must have an AI assistant (2026-12-15). Related: `docs/QUERY_TOOL_FEATURE_DIFF.md` section 10, `docs/AI_HOST_AUTHORITY_DESIGN.md`, `docs/AI_HOST_MODEL_AND_CONNECTORS_DESIGN.md`, `docs/en_US/ui_standard.rst` (C5: no two implementations).
 
 ## 1. What exists (read from the source, not run)
 
@@ -58,3 +58,18 @@ Once section 3 works and has a live proof on the demo: remove `NLQChatPanel.jsx`
 - A component test for the panel: context preview, insert and replace, no execution, hidden without `ai.use`, disabled reasons.
 - A lint check that the panel adds no engine branch and no new `Dialogs/` file (existing counts).
 - A live check (recorded, not a unit test) with a local model on the demo.
+
+## 8. Built so far (2026-12-15)
+
+Owner answers: personal automatic project; the AI module's settings are the one setup place (the panel carries only a minimal provider and model choice until that screen is confirmed); migrate legacy preferences where they map, never keys; build first, prove live, then retire.
+
+- **Host:** `ai_governance/personal.py` makes the person's project `ai-personal-<user>` on first use with eight assets (assistant, agent, model, tool, data, approval, budget, retention, instruction). It is read-only and advisory: no tools, no plans, no stored messages or prompts, one context scope (`editor`, exposure `content`). Existing assets are never overwritten, so an administrator's tightening survives. Routes `GET` and `POST /cdeadmin/ai/personal` (status with the provider list; ensure). `ai.use` is required; sharing editor text additionally needs the separate `ai.use_sensitive_data` permission, which the host enforces and the panel reports. Tests: `tools/tests/test_ai_governance_personal.py` (9), all assets pass the host's own validators; with the existing gateway tests 54 pass.
+- **Page:** `modules/ai/SqlAssistantClient.js` (client and helpers), `surfaces/SqlAiPanel.jsx` (one shared panel, no engine branches), wired into `SqlEditorSurface.jsx` as an "AI" right-drawer view and an "Ask AI..." entry in the Edit menu. The person ticks what is shared (selection or whole query, last error, plan); replies offer Insert at cursor, Replace query and Copy; nothing is run. Jest: `SqlAiPanel.spec.jsx` (12); `SqlEditorSurface.spec.jsx` (23) still passes. Lint counts did not grow.
+
+Not done:
+1. **Live proof.** No local model is installed on this machine (no `ollama`), so no real model call has been made. The host is exercised with a fake transport only. Install a local model, or give a provider record and key, then record a click-through on the demo.
+2. **Permissions in the demo.** The demo user needs `ai.use`, `ai.use_sensitive_data`, and an administrator needs `CDEADMIN_AI_ENABLED` and an allowed provider.
+3. **Object names and column types as context** (design section 3.1) are not sent yet; only SQL, error and plan are.
+4. **Migrate legacy chat preferences, then retire** `NLQChatPanel`, `nlq_chat_stream` and `pgadmin/llm` (section 5), after live proof.
+5. The panel's provider and model choice and the stored-key-name field are a stopgap. A key must already exist in the vault; the page has no screen to store one.
+6. Conversation text is kept by the host only while the personal policy allows; the personal policy keeps nothing, so a conversation lasts for the open panel.

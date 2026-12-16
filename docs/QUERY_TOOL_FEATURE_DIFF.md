@@ -133,3 +133,8 @@ Consequences and proposed order:
 4. Add all three to `data_navigator_surfaces.rst` before implementation. Gaps 5, 6 and 10 in section 8 become "implement", not "decide".
 
 Not verified: that the governed AI module works end to end on this build, and whether `ai.use` is granted in the demo.
+
+## 11. Corrections and progress, 2026-12-15 (later)
+
+- **Query history:** the new SQL Editor's history drawer also contains `SqlPersistentHistoryPanel` (persisted history, with a dialect scope for Firebird), which section 4 and gap 4 did not account for. Persistence exists; duration, rows affected, day grouping and removal in that panel are still unchecked. Treat gap 4 as Partial, not Absent, until it is checked.
+- **AI assistant:** first slice built; see `docs/AI_SQL_EDITOR_HANDOFF_DESIGN.md` section 8. Gap 10 is now "implemented, awaiting live proof".

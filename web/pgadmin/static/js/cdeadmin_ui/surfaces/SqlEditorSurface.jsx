@@ -73,6 +73,7 @@ import SurfaceInformation from './SurfaceInformation';
 import FieldTypeDefaultsDialog from './FieldTypeDefaultsDialog';
 import ColumnDisplaySettingsDialog from './ColumnDisplaySettingsDialog';
 import SurfaceMetadata from './SurfaceMetadata';
+import SqlAiPanel from './SqlAiPanel';
 import {convertRecordField, recordConversionPair, useRecordConversions} from './recordConversions';
 import ColumnOrderDialog from './RecordColumnOrderDialog';
 import {
@@ -3116,6 +3117,24 @@ export default function SqlEditorSurface({
       );
     }
 
+    if (ds.panel === 'ai') {
+      const errorMessage = (hostData?.messages || []).filter((msg) => msg.severity === 'error').map((msg) => msg.text || msg.message)
+        .filter(Boolean).slice(-1)[0] || surfaceError || '';
+      return (
+        <SqlAiPanel
+          shared={{
+            sql: editorRef.current?.getValue?.() ?? sqlTextRef.current,
+            selection: editorRef.current?.getSelection?.() ?? selectionText,
+            error: errorMessage,
+            plan: activeResult?.plan_text || hostData?.plan_text || '',
+            dialect: languageProfile || engineId,
+          }}
+          onInsert={(text) => insertSnippetText(text, false)}
+          onReplace={(text) => insertSnippetText(text, true)}
+        />
+      );
+    }
+
     if (ds.panel === 'value_inspector') {
       const targetRow = rows[ds.valueRowIndex] || currentRow;
       const colName = ds.valueColName || activeColName;
@@ -3955,6 +3974,9 @@ export default function SqlEditorSurface({
     const historyDrawerId = reg('history_drawer', 'action.history', gettext('History'), () =>
       handlersRef.current.openRightDrawerWith({panel: 'history'})
     );
+    const askAiId = reg('ask_ai', 'tool.ai', gettext('Ask AI…'), () =>
+      handlersRef.current.openRightDrawerWith({panel: 'ai'})
+    );
     const saveAnyId = reg('save_any', 'action.save', gettext('Save…'), () =>
       handlersRef.current.openSaveDialog('quick_query', false)
     );
@@ -4486,6 +4508,7 @@ export default function SqlEditorSurface({
         label: gettext('Edit'),
         items: [
           {id: `${pfx}.m.fmt`, actionId: formatSqlId, label: gettext('Format SQL'), index: 10},
+          {id: `${pfx}.m.ask_ai`, actionId: askAiId, label: gettext('Ask AI…'), index: 12},
           {id: `${pfx}.m.sep_e1`, type: 'separator', index: 15},
           {
             id: `${pfx}.m.copy_res`,
@@ -4638,6 +4661,7 @@ export default function SqlEditorSurface({
         {id: 'snippets', label: gettext('Snippets')},
         {id: 'visual_inspector', label: gettext('Builder')},
         {id: 'history', label: gettext('History')},
+        {id: 'ai', label: gettext('AI')},
       ],
       actions: regList,
       ribbonTabs,
