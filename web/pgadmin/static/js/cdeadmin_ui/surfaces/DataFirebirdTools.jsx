@@ -164,7 +164,7 @@ export function DataFirebirdBlobDialog({
   return (
     <Dialog
       open={open}
-      title={gettext('%s — Dedicated Firebird BLOB Editor', column.name)}
+      title={gettext('%s — Dedicated BLOB Editor', column.name)}
       formReference="SR-F-001360"
       size="large"
       busy={busy}
@@ -423,7 +423,7 @@ export function DataFirebirdRowSqlDialog({
   return (
     <Dialog
       open={open}
-      title={gettext('Generate Native Firebird Row SQL — %s', tableName)}
+      title={gettext('Generate Native Row SQL — %s', tableName)}
       formReference="SR-F-001362"
       size="large"
       onClose={onClose}
@@ -537,7 +537,7 @@ export function DataFirebirdRowSqlDialog({
         {plans.length > 0 && (
           <Stack gap="standard">
             <CodeEditor
-              label={gettext('Generated Firebird SQL (%s statement(s))', plans.length)}
+              label={gettext('Generated SQL (%s statement(s))', plans.length)}
               readonly
               language="sql"
               value={plans.map((p) => p.source).join('\n')}

@@ -142,7 +142,7 @@ export function SqlMariaDBSessionDialog({
       const res = await callHost('mariadb_session_variables', {request: req});
       setVarInspect(res);
       setVarReview(null);
-      setNotice(gettext('Updated MariaDB original-session variable %s.', res.variable || variableName));
+      setNotice(gettext('Updated original-session variable %s.', res.variable || variableName));
     } catch (err) {
       setError(err?.message || String(err));
     } finally {
@@ -209,7 +209,7 @@ export function SqlMariaDBSessionDialog({
       const res = await callHost('mariadb_session_flagsets', {request: req});
       setFlagInspect(res);
       setFlagReview(null);
-      setNotice(gettext('Updated MariaDB session %s flags.', flagsetName));
+      setNotice(gettext('Updated session %s flags.', flagsetName));
     } catch (err) {
       setError(err?.message || String(err));
     } finally {
@@ -393,7 +393,7 @@ export function SqlMariaDBAnalyzeConsentDialog({open, busy = false, onConfirm, o
   return (
     <Dialog
       open={open}
-      title={gettext('Run MariaDB ANALYZE FORMAT=JSON (Executes Statement)')}
+      title={gettext('Run ANALYZE FORMAT=JSON (Executes Statement)')}
       size="medium"
       onClose={onClose}
       actions={

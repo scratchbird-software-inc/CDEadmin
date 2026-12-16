@@ -1311,7 +1311,7 @@ def _resource_group_creation_actions(profile, resource_kind, visual_catalog,
             ('Manage Users & Roles...' if engine_id in {'mysql', 'mariadb', 'tidb', 'dolt'}
              else 'Manage Server Users...' if engine_id == 'firebird' and is_server_scope
              else 'Manage Cluster Roles...' if engine_id in {'postgresql', 'cockroachdb', 'yugabytedb'}
-             else 'Manage Firebird roles...'),
+             else 'Manage roles...'),
             'open_tool', icon='action.security', group='security',
             priority=45, mutation='admin',
             arguments={

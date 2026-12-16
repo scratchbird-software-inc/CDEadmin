@@ -6,7 +6,7 @@
     {
       "command_id": "connector.firebird.create_database",
       "scope": "connector",
-      "label": "Create a Firebird database through this listener...",
+      "label": "Create a database through this listener...",
       "handler": "register_endpoint",
       "slot": "profile",
       "icon": "action.create_database",
@@ -24,7 +24,7 @@
     {
       "command_id": "connector.firebird.register_database",
       "scope": "connector",
-      "label": "Register an existing Firebird database...",
+      "label": "Register an existing database...",
       "handler": "register_endpoint",
       "slot": "profile",
       "icon": "action.attach",
@@ -42,7 +42,7 @@
     {
       "command_id": "connector.firebird.docker",
       "scope": "connector",
-      "label": "Provision Firebird in Docker...",
+      "label": "Provision in Docker...",
       "handler": "open_firebird_docker",
       "icon": "action.create_database",
       "group": "register",
@@ -56,7 +56,7 @@
     {
       "command_id": "connector.firebird.monitoring",
       "scope": "connector",
-      "label": "Firebird engine dashboard...",
+      "label": "Engine dashboard...",
       "handler": "open_firebird_fleet",
       "icon": "tool.dashboard",
       "group": "information",
@@ -132,7 +132,7 @@
     {
       "command_id": "endpoint.firebird.monitoring",
       "scope": "endpoint",
-      "label": "Firebird server dashboard...",
+      "label": "Server dashboard...",
       "handler": "open_workspace",
       "slot": "after_verify",
       "icon": "action.view",
@@ -234,7 +234,7 @@
     {
       "command_id": "endpoint.firebird.activate_shadow",
       "scope": "endpoint",
-      "label": "Recover a Firebird shadow...",
+      "label": "Recover a shadow...",
       "handler": "open_workspace",
       "slot": "after_lifecycle",
       "icon": "action.restore",
@@ -263,7 +263,7 @@
     {
       "command_id": "database.firebird.registration_clone",
       "scope": "database",
-      "label": "Clone Firebird registration...",
+      "label": "Clone registration...",
       "handler": "open_workspace",
       "slot": "pre_lifecycle",
       "icon": "action.edit",
@@ -278,7 +278,7 @@
     {
       "command_id": "database.firebird.registration_move",
       "scope": "database",
-      "label": "Move Firebird registration...",
+      "label": "Move registration...",
       "handler": "open_workspace",
       "slot": "pre_lifecycle",
       "icon": "action.edit",
@@ -293,7 +293,7 @@
     {
       "command_id": "database.firebird.test_data",
       "scope": "database",
-      "label": "Generate Firebird test data...",
+      "label": "Generate test data...",
       "handler": "open_workspace",
       "slot": "pre_lifecycle",
       "icon": "action.edit",
@@ -317,7 +317,7 @@
     {
       "command_id": "database.firebird.monitoring",
       "scope": "database",
-      "label": "Firebird database dashboard...",
+      "label": "Database dashboard...",
       "handler": "open_workspace",
       "slot": "pre_lifecycle",
       "icon": "action.view",
@@ -344,7 +344,7 @@
     {
       "command_id": "database.firebird.isql",
       "scope": "database",
-      "label": "Open external Firebird ISQL...",
+      "label": "Open external ISQL...",
       "handler": "open_workspace",
       "slot": "pre_lifecycle",
       "icon": "action.script",
@@ -409,7 +409,7 @@
     {
       "command_id": "database.firebird.security.role",
       "scope": "database",
-      "label": "Manage Firebird roles...",
+      "label": "Manage roles...",
       "handler": "open_tool",
       "slot": "post_lifecycle",
       "icon": "action.security",
@@ -429,7 +429,7 @@
     {
       "command_id": "database.firebird.security.privilege",
       "scope": "database",
-      "label": "Manage Firebird grants and privileges...",
+      "label": "Manage grants and privileges...",
       "handler": "open_tool",
       "slot": "post_lifecycle",
       "icon": "action.security",
@@ -622,7 +622,7 @@
     {
       "command_id": "endpoint.firebird.host_configuration",
       "scope": "endpoint",
-      "label": "Manage Firebird host configuration files...",
+      "label": "Manage host configuration files...",
       "handler": "open_workspace",
       "slot": "after_verify",
       "icon": "action.edit",
@@ -644,7 +644,7 @@
     {
       "command_id": "endpoint.firebird.plugin_deployment",
       "scope": "endpoint",
-      "label": "Manage Firebird plugins and UDR modules...",
+      "label": "Manage plugins and UDR modules...",
       "handler": "open_workspace",
       "slot": "after_verify",
       "icon": "action.edit",
@@ -666,7 +666,7 @@
     {
       "command_id": "endpoint.firebird.runtime_lifecycle",
       "scope": "endpoint",
-      "label": "Manage Firebird runtime & ODS migration...",
+      "label": "Manage runtime & ODS migration...",
       "handler": "open_workspace",
       "slot": "after_verify",
       "icon": "action.restore",
@@ -688,7 +688,7 @@
     {
       "command_id": "database.firebird.migrate_ods",
       "scope": "database",
-      "label": "Migrate Firebird ODS version...",
+      "label": "Migrate ODS version...",
       "handler": "open_workspace",
       "slot": "pre_lifecycle",
       "icon": "action.restore",
@@ -719,7 +719,7 @@
     {
       "command_id": "endpoint.firebird.replication",
       "scope": "endpoint",
-      "label": "Manage Firebird journal replication...",
+      "label": "Manage journal replication...",
       "handler": "open_workspace",
       "slot": "after_verify",
       "icon": "action.edit",
@@ -741,7 +741,7 @@
     {
       "command_id": "database.firebird.replication",
       "scope": "database",
-      "label": "Manage Firebird journal replication...",
+      "label": "Manage journal replication...",
       "handler": "open_workspace",
       "slot": "pre_lifecycle",
       "icon": "action.edit",
@@ -772,7 +772,7 @@
     {
       "command_id": "database.firebird.metadata_search",
       "scope": "database",
-      "label": "Search Firebird metadata...",
+      "label": "Search metadata...",
       "handler": "open_workspace",
       "slot": "pre_lifecycle",
       "icon": "action.view",
@@ -831,7 +831,7 @@
     {
       "command_id": "database.firebird.data_import",
       "scope": "database",
-      "label": "Import Firebird data archive...",
+      "label": "Import data archive...",
       "handler": "open_workspace",
       "slot": "pre_lifecycle",
       "icon": "action.import",

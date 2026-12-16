@@ -6,7 +6,7 @@
     {
       "command_id": "connector.duckdb.monitoring",
       "scope": "connector",
-      "label": "DuckDB engine dashboard...",
+      "label": "Engine dashboard...",
       "handler": "open_duckdb_fleet",
       "icon": "tool.dashboard",
       "group": "information",
@@ -18,7 +18,7 @@
     {
       "command_id": "connector.duckdb.dashboard_editor",
       "scope": "connector",
-      "label": "Edit DuckDB engine dashboard...",
+      "label": "Edit engine dashboard...",
       "handler": "open_duckdb_dashboard_editor",
       "icon": "action.edit",
       "group": "information",
@@ -31,7 +31,7 @@
     {
       "command_id": "endpoint.duckdb.monitoring",
       "scope": "endpoint",
-      "label": "DuckDB registered-file dashboard...",
+      "label": "Registered-file dashboard...",
       "handler": "open_workspace",
       "slot": "after_verify",
       "icon": "tool.dashboard",
@@ -51,7 +51,7 @@
     {
       "command_id": "endpoint.duckdb.catalog_ddn",
       "scope": "endpoint",
-      "label": "Registered DuckDB files and DDN...",
+      "label": "Registered files and DDN...",
       "handler": "open_workspace",
       "slot": "after_verify",
       "icon": "action.export",
@@ -71,7 +71,7 @@
     {
       "command_id": "endpoint.duckdb.dashboard_editor",
       "scope": "endpoint",
-      "label": "Edit DuckDB dashboard...",
+      "label": "Edit dashboard...",
       "handler": "open_duckdb_dashboard_editor",
       "slot": "after_verify",
       "icon": "action.edit",
@@ -87,7 +87,7 @@
     {
       "command_id": "database.duckdb.catalog_ddn",
       "scope": "database",
-      "label": "DuckDB metadata and DDN diagrams...",
+      "label": "Metadata and DDN diagrams...",
       "handler": "open_workspace",
       "slot": "pre_lifecycle",
       "icon": "action.export",
@@ -99,7 +99,7 @@
     {
       "command_id": "database.duckdb.monitoring",
       "scope": "database",
-      "label": "DuckDB database dashboard...",
+      "label": "Database dashboard...",
       "handler": "open_workspace",
       "slot": "post_tasks",
       "icon": "tool.dashboard",
@@ -113,7 +113,7 @@
     {
       "command_id": "database.duckdb.monitoring_policy",
       "scope": "database",
-      "label": "Configure DuckDB monitoring collection...",
+      "label": "Configure monitoring collection...",
       "handler": "open_workspace",
       "slot": "post_tasks",
       "icon": "tool.dashboard",
@@ -126,7 +126,7 @@
     {
       "command_id": "database.duckdb.dashboard_editor",
       "scope": "database",
-      "label": "Edit DuckDB dashboard...",
+      "label": "Edit dashboard...",
       "handler": "open_duckdb_dashboard_editor",
       "slot": "post_tasks",
       "icon": "action.edit",
@@ -136,7 +136,7 @@
     {
       "command_id": "database.duckdb.test_data",
       "scope": "database",
-      "label": "Generate DuckDB test data...",
+      "label": "Generate test data...",
       "handler": "open_workspace",
       "slot": "post_tasks",
       "icon": "action.insert",
@@ -149,7 +149,7 @@
     {
       "command_id": "database.duckdb.copy",
       "scope": "database",
-      "label": "Native DuckDB COPY...",
+      "label": "Native COPY...",
       "handler": "open_workspace",
       "slot": "post_tasks",
       "icon": "action.export",
@@ -162,7 +162,7 @@
     {
       "command_id": "database.duckdb.attachment",
       "scope": "database",
-      "label": "Plan native DuckDB attachment...",
+      "label": "Plan native attachment...",
       "handler": "open_workspace",
       "slot": "post_tasks",
       "icon": "action.connect",
@@ -175,7 +175,7 @@
     {
       "command_id": "database.duckdb.receipts",
       "scope": "database",
-      "label": "Saved DuckDB operation receipts...",
+      "label": "Saved operation receipts...",
       "handler": "open_workspace",
       "slot": "post_tasks",
       "icon": "action.view",
@@ -188,7 +188,7 @@
     {
       "command_id": "database.duckdb.extension_sources",
       "scope": "database",
-      "label": "Install or load DuckDB extensions...",
+      "label": "Install or load extensions...",
       "handler": "open_workspace",
       "slot": "post_tasks",
       "icon": "action.settings",
@@ -201,7 +201,7 @@
     {
       "command_id": "database.duckdb.runtime_settings",
       "scope": "database",
-      "label": "DuckDB runtime settings and session tasks...",
+      "label": "Runtime settings and session tasks...",
       "handler": "open_workspace",
       "slot": "post_tasks",
       "icon": "action.settings",
@@ -214,7 +214,7 @@
     {
       "command_id": "database.duckdb.retained_schema",
       "scope": "database",
-      "label": "DuckDB original-session DDN schema...",
+      "label": "Original-session DDN schema...",
       "handler": "open_workspace",
       "slot": "post_tasks",
       "icon": "tool.erd",
@@ -227,7 +227,7 @@
     {
       "command_id": "database.duckdb.shell",
       "scope": "database",
-      "label": "DuckDB directive and SQL batch runner...",
+      "label": "Directive and SQL batch runner...",
       "handler": "open_workspace",
       "slot": "post_tasks",
       "icon": "tool.query",
@@ -240,7 +240,7 @@
     {
       "command_id": "database.duckdb.sql_dump",
       "scope": "database",
-      "label": "DuckDB single-stream SQL dump and reload...",
+      "label": "Single-stream SQL dump and reload...",
       "handler": "open_workspace",
       "slot": "post_tasks",
       "icon": "action.export",
@@ -253,7 +253,7 @@
     {
       "command_id": "database.duckdb.continuity_storage",
       "scope": "database",
-      "label": "DuckDB continuity, WAL drill and storage lifecycle...",
+      "label": "Continuity, WAL drill and storage lifecycle...",
       "handler": "open_workspace",
       "slot": "post_tasks",
       "icon": "action.backup",
@@ -266,7 +266,7 @@
     {
       "command_id": "endpoint.duckdb.continuity_storage",
       "scope": "endpoint",
-      "label": "DuckDB continuity, WAL drill and storage lifecycle...",
+      "label": "Continuity, WAL drill and storage lifecycle...",
       "handler": "open_workspace",
       "slot": "after_verify",
       "icon": "action.backup",
@@ -286,7 +286,7 @@
     {
       "command_id": "resource.duckdb.table.copy",
       "scope": "resource",
-      "label": "Native DuckDB COPY...",
+      "label": "Native COPY...",
       "handler": "open_workspace",
       "slot": "after_data",
       "icon": "action.export",

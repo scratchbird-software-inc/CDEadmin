@@ -1823,7 +1823,7 @@ export default function SqlEditorSurface({
         script = entries.length > 1 || entries.some(([kind]) => kind !== 'sql');
         formatted = formatFirebird(source);
         if (JSON.stringify(entries) !== JSON.stringify(signature(formatted))) {
-          throw new Error(gettext('Formatting would change Firebird statement boundaries.'));
+          throw new Error(gettext('Formatting would change statement boundaries.'));
         }
       } else {
         if (/^\s*DELIMITER\b/im.test(source)) {
@@ -4322,7 +4322,7 @@ export default function SqlEditorSurface({
                 actionId: termMenuId,
                 items: [
                   {id: ';', label: gettext('Semicolon (;)')},
-                  {id: '^', label: gettext('Caret (^) — Firebird PSQL')},
+                  {id: '^', label: gettext('Caret (^) — PSQL')},
                   {id: '!!', label: gettext('Double Bang (!!)')},
                   {id: '~', label: gettext('Tilde (~)')},
                   {id: 'set_term_block', label: gettext('Wrap in SET TERM ^ ; … ^')},
@@ -4481,7 +4481,7 @@ export default function SqlEditorSurface({
             },
             {
               id: `${pfx}.m.mysql_query_attrs`,
-              label: gettext('MySQL Query Attributes & Session Observation…'),
+              label: gettext('Query Attributes & Session Observation…'),
               index: 37,
               callback: () => setMysqlAttributesOpen(true),
             },
@@ -4519,7 +4519,7 @@ export default function SqlEditorSurface({
           ...(isSQLite ? [
             {
               id: `${pfx}.m.sq_explain`,
-              label: gettext('Run SQLite EXPLAIN QUERY PLAN / VDBE Bytecode…'),
+              label: gettext('Run EXPLAIN QUERY PLAN / VDBE Bytecode…'),
               index: 36,
               disabled: executing,
               callback: () => setSqliteExplainOpen(true),
@@ -4534,7 +4534,7 @@ export default function SqlEditorSurface({
           ...(isDuckDB ? [
             {
               id: `${pfx}.m.du_explain`,
-              label: gettext('Run DuckDB EXPLAIN / EXPLAIN ANALYZE Plan Inspector…'),
+              label: gettext('Run EXPLAIN / EXPLAIN ANALYZE Plan Inspector…'),
               index: 36,
               disabled: executing,
               callback: () => setDuckdbExplainOpen(true),

@@ -279,6 +279,12 @@ describe('PostgreSQL surfaced Administration, Host Utilities, Continuity/HA, Sna
       wal: true,
       settings: true,
       generic_plan: false,
+      verbose: false,
+      costs: true,
+      timing: true,
+      summary: true,
+      memory: false,
+      serialize: false,
     });
     ua();
 

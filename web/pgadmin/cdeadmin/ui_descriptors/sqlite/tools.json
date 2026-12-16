@@ -6,7 +6,7 @@
     {
       "command_id": "connector.sqlite.monitoring",
       "scope": "connector",
-      "label": "SQLite engine dashboard...",
+      "label": "Engine dashboard...",
       "handler": "open_sqlite_fleet",
       "icon": "tool.dashboard",
       "group": "information",
@@ -18,7 +18,7 @@
     {
       "command_id": "connector.sqlite.dashboard_editor",
       "scope": "connector",
-      "label": "Edit SQLite engine dashboard...",
+      "label": "Edit engine dashboard...",
       "handler": "open_sqlite_dashboard_editor",
       "icon": "action.edit",
       "group": "information",
@@ -31,7 +31,7 @@
     {
       "command_id": "endpoint.sqlite.recovery",
       "scope": "endpoint",
-      "label": "Recover SQLite file...",
+      "label": "Recover file...",
       "handler": "open_workspace",
       "slot": "after_verify",
       "icon": "action.restore",
@@ -54,7 +54,7 @@
     {
       "command_id": "endpoint.sqlite.monitoring",
       "scope": "endpoint",
-      "label": "SQLite registered-file dashboard...",
+      "label": "Registered-file dashboard...",
       "handler": "open_workspace",
       "slot": "after_verify",
       "icon": "tool.dashboard",
@@ -74,7 +74,7 @@
     {
       "command_id": "endpoint.sqlite.catalog_ddn",
       "scope": "endpoint",
-      "label": "Registered SQLite files and DDN...",
+      "label": "Registered files and DDN...",
       "handler": "open_workspace",
       "slot": "after_verify",
       "icon": "action.export",
@@ -94,7 +94,7 @@
     {
       "command_id": "endpoint.sqlite.dashboard_editor",
       "scope": "endpoint",
-      "label": "Edit SQLite dashboard...",
+      "label": "Edit dashboard...",
       "handler": "open_sqlite_dashboard_editor",
       "slot": "after_verify",
       "icon": "action.edit",
@@ -143,7 +143,7 @@
     {
       "command_id": "database.sqlite.recovery",
       "scope": "database",
-      "label": "Recover SQLite file...",
+      "label": "Recover file...",
       "handler": "open_workspace",
       "slot": "pre_lifecycle",
       "icon": "action.restore",
@@ -160,7 +160,7 @@
     {
       "command_id": "database.sqlite.catalog_ddn",
       "scope": "database",
-      "label": "SQLite metadata and DDN diagrams...",
+      "label": "Metadata and DDN diagrams...",
       "handler": "open_workspace",
       "slot": "pre_lifecycle",
       "icon": "action.export",
@@ -172,7 +172,7 @@
     {
       "command_id": "database.sqlite.test_data",
       "scope": "database",
-      "label": "Generate SQLite test data...",
+      "label": "Generate test data...",
       "handler": "open_workspace",
       "slot": "pre_lifecycle",
       "icon": "action.edit",
@@ -248,7 +248,7 @@
     {
       "command_id": "database.sqlite.shell",
       "scope": "database",
-      "label": "Native SQLite shell inspection...",
+      "label": "Native shell inspection...",
       "handler": "open_workspace",
       "slot": "post_tasks",
       "icon": "action.view",
@@ -274,7 +274,7 @@
     {
       "command_id": "database.sqlite.monitoring",
       "scope": "database",
-      "label": "SQLite database dashboard...",
+      "label": "Database dashboard...",
       "handler": "open_workspace",
       "slot": "post_tasks",
       "icon": "tool.dashboard",
@@ -288,7 +288,7 @@
     {
       "command_id": "database.sqlite.monitoring_policy",
       "scope": "database",
-      "label": "Configure SQLite monitoring collection...",
+      "label": "Configure monitoring collection...",
       "handler": "open_workspace",
       "slot": "post_tasks",
       "icon": "tool.dashboard",
@@ -301,7 +301,7 @@
     {
       "command_id": "database.sqlite.dashboard_editor",
       "scope": "database",
-      "label": "Edit SQLite dashboard...",
+      "label": "Edit dashboard...",
       "handler": "open_sqlite_dashboard_editor",
       "slot": "post_tasks",
       "icon": "action.edit",
@@ -311,7 +311,7 @@
     {
       "command_id": "resource.sqlite.table.export_sql",
       "scope": "resource",
-      "label": "Export SQLite table as native SQL...",
+      "label": "Export table as native SQL...",
       "handler": "open_workspace",
       "slot": "after_data",
       "icon": "action.export",

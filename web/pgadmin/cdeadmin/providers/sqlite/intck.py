@@ -26,7 +26,7 @@ INTCK_SOURCES = {
 NON_RECOVERY_DISCLAIMER = (
     'SQLite ext/intck performs incremental B-tree and index corruption diagnostics across unlocked '
     'read batches so writers are not continuously blocked. It is less exhaustive than full PRAGMA '
-    'integrity_check and never repairs or recovers damaged data (use Recover SQLite file for reconstruction).'
+    'integrity_check and never repairs or recovers damaged data (use Recover file for reconstruction).'
 )
 
 

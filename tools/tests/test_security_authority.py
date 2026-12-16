@@ -140,13 +140,13 @@ def test_security_manager_context_menus_across_server_and_database_scopes():
     )
     fb_db_labels = {a['label']: a for a in fb_db_actions}
     assert 'Manage Firebird users...' not in fb_db_labels
-    assert fb_db_labels['Manage Firebird roles...']['handler'] == 'open_tool'
-    assert fb_db_labels['Manage Firebird roles...']['arguments']['surface'] == 'security.manager'
-    assert fb_db_labels['Manage Firebird roles...']['arguments']['scope'] == 'database'
-    assert fb_db_labels['Manage Firebird roles...']['arguments']['initial_kind'] == 'role'
-    assert fb_db_labels['Manage Firebird grants and privileges...']['arguments']['surface'] == 'security.manager'
-    assert fb_db_labels['Manage Firebird grants and privileges...']['arguments']['scope'] == 'database'
-    assert fb_db_labels['Manage Firebird grants and privileges...']['arguments']['initial_kind'] == 'role'
+    assert fb_db_labels['Manage roles...']['handler'] == 'open_tool'
+    assert fb_db_labels['Manage roles...']['arguments']['surface'] == 'security.manager'
+    assert fb_db_labels['Manage roles...']['arguments']['scope'] == 'database'
+    assert fb_db_labels['Manage roles...']['arguments']['initial_kind'] == 'role'
+    assert fb_db_labels['Manage grants and privileges...']['arguments']['surface'] == 'security.manager'
+    assert fb_db_labels['Manage grants and privileges...']['arguments']['scope'] == 'database'
+    assert fb_db_labels['Manage grants and privileges...']['arguments']['initial_kind'] == 'role'
 
     # PostgreSQL <Server>
     pg_tools = _declared_tools('postgresql')

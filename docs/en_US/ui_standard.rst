@@ -75,11 +75,21 @@ N3  **Labels name the action, never the engine.** No engine name in a menu
     node is, not by repeating it. A native keyword that matters goes in help
     text or in the dialog body ("Character set" with the keyword in help).
     *Enforced:* two lint counts may not grow (``tools/ui_lint_maximums.json``):
-    ``engine_names_in_menu_labels`` (65 on 2026-12-15; ``tools.json`` labels and
-    ``operations.json`` titles) and ``engine_names_in_ui_labels`` (431; every
-    ``gettext('...')`` literal in UI code, which includes dialogs, surfaces and
-    ``server.js``). They must reach
-    zero; each cleaned label lowers the maximum in the same commit.
+    ``engine_names_in_menu_labels`` (``tools.json`` labels and ``operations.json``
+    titles; **0 since 2026-12-15**, from 65, so it can never rise again) and
+    ``engine_names_in_ui_labels`` (every ``gettext('...')`` literal in UI code;
+    431 on 2026-12-15, 389 after the shared surfaces were cleaned). The second
+    count is blunt: it also counts sentences and messages, where naming the
+    engine is accurate and allowed. What remains (2026-12-15) is, by kind:
+    messages and help sentences (kept); the engine pickers and per-engine client
+    directory preferences (the engine is the value, kept); native names used as
+    identifiers such as ``sqlite3_blob_open`` (kept); and titles and buttons
+    inside per-engine panels (``Dialogs/``, the ``*_admin`` workspaces,
+    ``ProviderWorkspaceContent.jsx``, ``server.js``). Those panels are
+    scheduled for removal under G-1 to G-7, so their labels are cleaned by
+    deleting them, not by renaming. Dashboard document names (for example
+    "Engine dashboard") are saved data, not labels, and are not renamed. Each
+    cleaned label lowers the maximum in the same commit.
 N4  **Menu categories** are exactly the fixed list in ``ui_unified_design.rst``
     Section 7 (Create, Open, Definition and lifecycle, Maintenance, Backup and
     restore, Replication and availability, Security, Diagnostics, Refresh).

@@ -502,7 +502,7 @@ def test_the_test_data_tool_route_keeps_to_the_users_servers(api, monkeypatch):
     monkeypatch.setattr(routes, '_engine_of', lambda server: 'sqlite')
     c = api.client
     ok = c.post('/cdeadmin/data_developer/test_data_tool', json={'sid': 1})
-    assert ok.status_code == 200 and ok.get_json()['data'] == {'engine': 'sqlite', 'tab': 'sqlite-test-data', 'label': 'Generate SQLite test data'}
+    assert ok.status_code == 200 and ok.get_json()['data'] == {'engine': 'sqlite', 'tab': 'sqlite-test-data', 'label': 'Generate test data'}
     assert c.post('/cdeadmin/data_developer/test_data_tool', json={'sid': 99}).status_code == 400
     assert c.post('/cdeadmin/data_developer/test_data_tool', json={'sid': 'x'}).status_code == 400
     monkeypatch.setattr(routes, '_engine_of', lambda server: 'redis')

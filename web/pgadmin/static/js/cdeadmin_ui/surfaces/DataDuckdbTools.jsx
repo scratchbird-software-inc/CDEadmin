@@ -146,7 +146,7 @@ export function DataDuckdbRowSqlDialog({
   return (
     <Dialog
       open={open}
-      title={gettext('Generate DuckDB Row SQL & COPY Snippet')}
+      title={gettext('Generate Row SQL & COPY Snippet')}
       onClose={onClose}
       size="lg"
     >
@@ -154,7 +154,7 @@ export function DataDuckdbRowSqlDialog({
         <FormReference reference="SR-F-030594" />
         <Grid columns={2} gap="sm">
           <Select
-            label={gettext('DuckDB Statement Variant')}
+            label={gettext('Statement Variant')}
             value={mode}
             options={[
               {value: 'upsert', label: 'INSERT ... ON CONFLICT DO UPDATE'},

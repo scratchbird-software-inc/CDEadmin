@@ -566,7 +566,7 @@
       "command_id": "endpoint.mysql.utilities",
       "scope": "endpoint",
       "slot": "after_verify",
-      "label": "Host storage & benchmark utilities (myisamchk, innochecksum, ibd2sdi, mysqlslap)...",
+      "label": "Host storage & benchmark utilities...",
       "handler": "open_workspace",
       "icon": "action.settings",
       "group": "maintenance",

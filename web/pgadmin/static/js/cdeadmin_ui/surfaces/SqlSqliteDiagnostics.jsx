@@ -70,7 +70,7 @@ export function SqlSqliteSessionDialog({
       const sid = await ensureSession();
       if (sid) return sid;
     }
-    throw new Error(gettext('Open a SQLite query session first.'));
+    throw new Error(gettext('Open a query session first.'));
   };
 
   const handleValidateSyntax = async () => {
@@ -247,11 +247,11 @@ export function SqlSqliteSessionDialog({
         {error && <ValidationMessage status="error">{error}</ValidationMessage>}
 
         <Panel style={{padding: 12}}>
-          <strong>{gettext('Non-Executing SQLite Grammar Validation & Retained TEMP/Attached Catalog')}</strong>
+          <strong>{gettext('Non-Executing Grammar Validation & Retained TEMP/Attached Catalog')}</strong>
           <Stack gap="sm">
             <Stack direction="row" gap="sm" style={{alignItems: 'center'}}>
               <Button variant="primary" disabled={busy} onClick={handleValidateSyntax}>
-                {gettext('Validate SQLite Syntax Without Execution')}
+                {gettext('Validate Syntax Without Execution')}
               </Button>
               <Checkbox
                 label={gettext('Include sqlite_schema system objects')}
@@ -453,7 +453,7 @@ export function SqlSqliteExplainDialog({
   return (
     <Dialog
       open={open}
-      title={gettext('SQLite EXPLAIN QUERY PLAN & VDBE Bytecode')}
+      title={gettext('EXPLAIN QUERY PLAN & VDBE Bytecode')}
       onClose={onClose}
       size="md"
     >
@@ -465,7 +465,7 @@ export function SqlSqliteExplainDialog({
           )}
         </Banner>
         <Select
-          label={gettext('SQLite Explain Mode')}
+          label={gettext('Explain Mode')}
           value={explainMode}
           options={[
             {value: 'query_plan', label: 'EXPLAIN QUERY PLAN (Scan, Search & Temp B-Tree Tree)'},
@@ -481,7 +481,7 @@ export function SqlSqliteExplainDialog({
               onRunExplain(previewSql, explainMode);
             }}
           >
-            {gettext('Execute SQLite Explain')}
+            {gettext('Execute Explain')}
           </Button>
           <Button variant="secondary" onClick={onClose}>
             {gettext('Cancel')}

@@ -65,7 +65,7 @@ export function SqlDuckdbSessionDialog({
       const sid = await ensureSession();
       if (sid) return sid;
     }
-    throw new Error(gettext('Open a DuckDB query session first.'));
+    throw new Error(gettext('Open a query session first.'));
   };
 
   const handleValidateSyntax = async () => {
@@ -186,7 +186,7 @@ export function SqlDuckdbSessionDialog({
           <Stack gap="sm">
             <Stack direction="row" gap="sm" style={{alignItems: 'center'}}>
               <Button variant="primary" disabled={busy} onClick={handleValidateSyntax}>
-                {gettext('Validate DuckDB Syntax')}
+                {gettext('Validate Syntax')}
               </Button>
               <Button variant="secondary" disabled={busy} onClick={handleDescribeStatement}>
                 {gettext('PREPARE & Inspect Types')}
@@ -268,7 +268,7 @@ export function SqlDuckdbSessionDialog({
                   {(settingsResult.settings?.length ?? 0) > 0 && (
                     <UnifiedDataGrid
                       caption={gettext('Session Runtime Settings')}
-                      ariaLabel={gettext('DuckDB session runtime settings')}
+                      ariaLabel={gettext('Session runtime settings')}
                       searchable
                       exportable
                       minHeight={130}
@@ -354,7 +354,7 @@ export function SqlDuckdbExplainDialog({
   return (
     <Dialog
       open={open}
-      title={gettext('DuckDB EXPLAIN & EXPLAIN ANALYZE Plan Inspector')}
+      title={gettext('EXPLAIN & EXPLAIN ANALYZE Plan Inspector')}
       onClose={onClose}
       size="md"
     >
@@ -404,7 +404,7 @@ export function SqlDuckdbExplainDialog({
             disabled={isAnalyze && !confirmAnalyze}
             onClick={() => onRunExplain(previewSql, explainMode)}
           >
-            {gettext('Execute DuckDB Explain')}
+            {gettext('Execute Explain')}
           </Button>
           <Button variant="secondary" onClick={onClose}>
             {gettext('Cancel')}

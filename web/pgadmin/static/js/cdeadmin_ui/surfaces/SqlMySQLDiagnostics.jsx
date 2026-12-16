@@ -70,7 +70,7 @@ export function SqlMySQLQueryAttributesDialog({
         const key = r.name.trim();
         if (!key) continue;
         if (Object.prototype.hasOwnProperty.call(nextObj, key)) {
-          throw new Error(gettext('Duplicate MySQL query attribute name: %s', key));
+          throw new Error(gettext('Duplicate query attribute name: %s', key));
         }
         if (r.type === 'number') {
           const n = Number(r.value);
@@ -93,7 +93,7 @@ export function SqlMySQLQueryAttributesDialog({
   return (
     <Dialog
       open={open}
-      title={gettext('MySQL Per-Statement Query Attributes & Session Observation')}
+      title={gettext('Per-Statement Query Attributes & Session Observation')}
       formReference="SR-F-030201"
       size="large"
       onClose={onClose}
@@ -123,7 +123,7 @@ export function SqlMySQLQueryAttributesDialog({
         <Panel variant="outlined" style={{padding: 12}}>
           <Stack gap="standard">
             <strong>{gettext('Observed Native Session Transaction State')}</strong>
-            <table style={{width: '100%', borderCollapse: 'collapse', fontSize: '0.8rem'}} aria-label={gettext('MySQL session observation')}>
+            <table style={{width: '100%', borderCollapse: 'collapse', fontSize: '0.8rem'}} aria-label={gettext('Session observation')}>
               <tbody>
                 <tr style={{borderBottom: '1px solid var(--sr-border-subtle)'}}>
                   <th style={{textAlign: 'left', padding: 6}}>{gettext('Session state')}</th>
@@ -217,7 +217,7 @@ export function SqlMySQLAnalyzeConsentDialog({open, busy = false, onConfirm, onC
   return (
     <Dialog
       open={open}
-      title={gettext('Run MySQL EXPLAIN ANALYZE (Executes Statement)')}
+      title={gettext('Run EXPLAIN ANALYZE (Executes Statement)')}
       size="medium"
       onClose={onClose}
       actions={

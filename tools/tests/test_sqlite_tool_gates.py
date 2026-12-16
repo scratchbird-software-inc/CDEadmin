@@ -29,7 +29,7 @@ def _recover(scope, slot, runtime_version, **state):
             'verified': True, 'database_target_id': 'target',
             'runtime_version': runtime_version, **state})
     return next(action for action in actions
-                if action['label'] == 'Recover SQLite file...')
+                if action['label'] == 'Recover file...')
 
 
 @pytest.mark.parametrize('scope,slot', [

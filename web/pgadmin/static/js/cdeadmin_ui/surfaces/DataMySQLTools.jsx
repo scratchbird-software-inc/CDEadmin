@@ -142,7 +142,7 @@ export function DataMySQLSpatialDialog({
   return (
     <Dialog
       open={open}
-      title={gettext('%s — MySQL Spatial WKT / GeoJSON Inspector', column.name)}
+      title={gettext('%s — Spatial WKT / GeoJSON Inspector', column.name)}
       formReference="SR-F-030202"
       size="large"
       onClose={onClose}
@@ -381,7 +381,7 @@ export function DataMySQLRowSqlDialog({
   return (
     <Dialog
       open={open}
-      title={gettext('Generate Native MySQL Row SQL — %s', tableName)}
+      title={gettext('Generate Native Row SQL — %s', tableName)}
       formReference="SR-F-030203"
       size="large"
       onClose={onClose}
@@ -406,7 +406,7 @@ export function DataMySQLRowSqlDialog({
 
         <Grid columns="repeat(auto-fit, minmax(220px, 1fr))">
           <Select
-            label={gettext('MySQL statement kind')}
+            label={gettext('Statement kind')}
             size="small"
             options={[
               {value: 'insert', label: 'INSERT INTO'},
@@ -462,7 +462,7 @@ export function DataMySQLRowSqlDialog({
 
         {generated && (
           <Stack gap="standard">
-            <CodeEditor label={gettext('Generated MySQL SQL')} readonly language="sql" value={generated.sql} />
+            <CodeEditor label={gettext('Generated SQL')} readonly language="sql" value={generated.sql} />
             {!inlineLiterals && (
               <CodeEditor
                 label={gettext('Ordered %s positional parameters')}

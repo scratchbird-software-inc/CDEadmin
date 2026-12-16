@@ -186,10 +186,10 @@ describe('provider-owned Object Explorer menus', () => {
     // M2 (2026-11-10): the inherited database node's dashboard, re-declared for provider nodes.
     const menus = providerContextMenuItems({cde_context_actions: [
       action({command_id: 'database.postgresql.monitoring', handler: 'open_postgresql_monitor',
-        label: 'PostgreSQL dashboard...', menu_group: 'availability',
+        label: 'Dashboard...', menu_group: 'availability',
         arguments: {database_target_id: 'postgresql-database:16384'}}),
       action({command_id: 'database.postgresql.monitoring_policy', handler: 'open_postgresql_monitor',
-        label: 'Configure PostgreSQL monitoring...', menu_group: 'availability', mutation_class: 'admin',
+        label: 'Configure monitoring...', menu_group: 'availability', mutation_class: 'admin',
         arguments: {database_target_id: 'postgresql-database:16384', policy_mode: true}}),
     ]});
     expect(menus.map(menu => menu.commandId)).toEqual([

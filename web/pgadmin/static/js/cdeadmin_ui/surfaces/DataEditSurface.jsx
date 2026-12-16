@@ -2807,7 +2807,7 @@ export default function DataEditSurface({
             ? [
               {
                 id: `${pfx}.mnu.fb_row_sql`,
-                label: gettext('Generate Firebird Row SQL (INSERT/UPDATE/UPSERT/IN)…'),
+                label: gettext('Generate Row SQL (INSERT/UPDATE/UPSERT/IN)…'),
                 iconKey: 'action.sql_preview',
                 disabled: rows.length === 0,
                 index: 225,
@@ -2815,7 +2815,7 @@ export default function DataEditSurface({
               },
               {
                 id: `${pfx}.mnu.fb_blob_editor`,
-                label: gettext('Dedicated Firebird BLOB Editor…'),
+                label: gettext('Dedicated BLOB Editor…'),
                 iconKey: 'action.edit',
                 disabled: !activeColObj || !/BLOB/i.test(activeColObj.native_type || ''),
                 index: 228,
@@ -2827,7 +2827,7 @@ export default function DataEditSurface({
             ? [
               {
                 id: `${pfx}.mnu.mysql_row_sql`,
-                label: gettext('Generate MySQL Row SQL (INSERT/ON DUPLICATE KEY/UPDATE/IN)…'),
+                label: gettext('Generate Row SQL (INSERT/ON DUPLICATE KEY/UPDATE/IN)…'),
                 iconKey: 'action.sql_preview',
                 disabled: rows.length === 0,
                 index: 225,
@@ -2835,7 +2835,7 @@ export default function DataEditSurface({
               },
               {
                 id: `${pfx}.mnu.mysql_spatial_editor`,
-                label: gettext('MySQL Spatial WKT / GeoJSON Inspector…'),
+                label: gettext('Spatial WKT / GeoJSON Inspector…'),
                 iconKey: 'action.edit',
                 disabled: !activeColObj || !isMySQLSpatialType(activeColObj.native_type || activeColObj.data_type || ''),
                 index: 228,
@@ -2887,7 +2887,7 @@ export default function DataEditSurface({
             ? [
               {
                 id: `${pfx}.mnu.du_row_sql`,
-                label: gettext('Generate DuckDB Row SQL & COPY Snippet…'),
+                label: gettext('Generate Row SQL & COPY Snippet…'),
                 iconKey: 'action.sql_preview',
                 disabled: rows.length === 0,
                 index: 225,

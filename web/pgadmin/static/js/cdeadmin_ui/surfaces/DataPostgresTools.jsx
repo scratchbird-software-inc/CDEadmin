@@ -112,7 +112,7 @@ export function DataPostgresRowSqlDialog({
   return (
     <Dialog
       open={open}
-      title={gettext('Generate PostgreSQL Row SQL')}
+      title={gettext('Generate Row SQL')}
       onClose={onClose}
       size="lg"
     >

@@ -127,7 +127,7 @@ try:
    def owned_server(browser):
     return next((node for node in browser.find_elements(By.CSS_SELECTOR,'.file-name') if node.is_displayed() and browser.execute_script('const t=window.pgAdmin.Browser.tree;const d=t.itemData(t.itemFrom(arguments[0].closest(".file-entry")));return d?._type==="server" && String(d._id ?? d.id)===String(arguments[1]);',node,sid)),None)
    label=wait.until(owned_server).text;expand(wait,label,('Connectors','DuckDB'));base=('Connectors','DuckDB',label)
-   database=wait.until(lambda browser:named_tree_item(browser,path.name,base));invoke_context_action(wait,driver,database,('Database workspace','Plan native DuckDB attachment...'),handle_endpoint_prompt=False)
+   database=wait.until(lambda browser:named_tree_item(browser,path.name,base));invoke_context_action(wait,driver,database,('Database workspace','Plan native attachment...'),handle_endpoint_prompt=False)
    def label_node(label):
     node=wait.until(lambda browser:browser.execute_script('return Array.from(document.querySelectorAll("label")).find(e => e.getClientRects().length && e.textContent.trim().replace(/\\*$/, "").trim() === arguments[0]) || null;',label))
     driver.execute_script('arguments[0].scrollIntoView({block:"nearest"});',node)
@@ -199,13 +199,13 @@ try:
      else:raise AssertionError('Browser encrypted copy accepted a wrong key')
     finally:wrong.close()
     proof['browser_encrypted_copy']={'gui_attachment_and_copy_review_apply':True,'reviewed_native_storage_visible':True,'key_cleared_after_review':True,'independent_commit_detach_reopen_exact_data':True,'wrong_key_refused':True}
-   tab=wait.until(lambda browser:next((node for node in browser.find_elements(By.CSS_SELECTOR,'[data-cdeadmin-tab-id^="id-provider-workspace-"]') if node.is_displayed() and 'Plan native DuckDB attachment' in node.text),None))
+   tab=wait.until(lambda browser:next((node for node in browser.find_elements(By.CSS_SELECTOR,'[data-cdeadmin-tab-id^="id-provider-workspace-"]') if node.is_displayed() and 'Plan native attachment' in node.text),None))
    tab.find_element(By.TAG_NAME,'button').click()
    wait.until(lambda _browser:not app.extensions['cdeadmin_data_studio']._sessions)
    database=wait.until(lambda browser:named_tree_item(browser,path.name,base))
-   invoke_context_action(wait,driver,database,('Database workspace','Saved DuckDB operation receipts...'),handle_endpoint_prompt=False)
+   invoke_context_action(wait,driver,database,('Database workspace','Saved operation receipts...'),handle_endpoint_prompt=False)
    click('Load saved DuckDB receipts')
-   wait.until(lambda browser:any(node.is_displayed() for node in browser.find_elements(By.CSS_SELECTOR,'[aria-label="Saved DuckDB operation receipts"]')))
+   wait.until(lambda browser:any(node.is_displayed() for node in browser.find_elements(By.CSS_SELECTOR,'[aria-label="Saved operation receipts"]')))
    inspection=wait.until(lambda browser:next((node for node in browser.find_elements(By.TAG_NAME,'button') if node.is_displayed() and node.is_enabled() and node.get_attribute('aria-label')=='Inspect saved DuckDB receipt '+receipt_ids[0]),None))
    driver.execute_script('arguments[0].scrollIntoView({block:"nearest"});',inspection);inspection.click()
    saved=wait.until(lambda browser:next((node for node in browser.find_elements(By.CSS_SELECTOR,'[aria-label="Saved DuckDB receipt details"]') if node.is_displayed()),None))

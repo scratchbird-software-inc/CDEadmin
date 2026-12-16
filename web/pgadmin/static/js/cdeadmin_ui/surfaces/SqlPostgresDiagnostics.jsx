@@ -199,7 +199,7 @@ export function SqlPostgresAnalyzeConsentDialog({
           <Checkbox label="COSTS" checked={costs} onChange={setCosts} />
           <Checkbox label="TIMING" checked={timing && !genericPlan} disabled={genericPlan} onChange={setTiming} />
           <Checkbox label="SUMMARY" checked={summary} onChange={setSummary} />
-          <Checkbox label={gettext('MEMORY (PostgreSQL 17 and later)')} checked={memory} onChange={setMemory} />
+          <Checkbox label={gettext('MEMORY (17 and later)')} checked={memory} onChange={setMemory} />
           <Checkbox
             label={gettext('GENERIC_PLAN (non-executing parameter plan)')}
             checked={genericPlan}
@@ -210,7 +210,7 @@ export function SqlPostgresAnalyzeConsentDialog({
           />
         </Grid>
         <Select
-          label={gettext('SERIALIZE (PostgreSQL 17 and later)')}
+          label={gettext('SERIALIZE (17 and later)')}
           value={genericPlan ? '' : serialize}
           disabled={genericPlan}
           options={[{value: '', label: gettext('Off')}, {value: 'text', label: 'TEXT'}, {value: 'binary', label: 'BINARY'}]}

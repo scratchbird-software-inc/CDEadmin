@@ -312,7 +312,7 @@ def browser_qualify(args,out,app,sid,primary,repository,selected,post,proof):
             if buttons and buttons[0].is_enabled():buttons[0].click()
             return False
         database=wait.until(owned_database)
-        invoke_context_action(wait,driver,database,('Database workspace','Install or load DuckDB extensions...'),handle_endpoint_prompt=False)
+        invoke_context_action(wait,driver,database,('Database workspace','Install or load extensions...'),handle_endpoint_prompt=False)
         def label_node(label):
             node=wait.until(lambda browser:browser.execute_script('return Array.from(document.querySelectorAll("label")).find(e => e.getClientRects().length && e.textContent.trim().replace(/\\*$/, "").trim()===arguments[0]) || null;',label))
             driver.execute_script('arguments[0].scrollIntoView({block:"nearest"});',node)
@@ -380,7 +380,7 @@ def browser_qualify(args,out,app,sid,primary,repository,selected,post,proof):
             value=json.loads(node.get_attribute('textContent'))
             return value if value['state']=='acknowledged' and value['native_acknowledged'] and value['rediscovery_verified'] else False
         result=wait.until(acknowledged);click('Read extension receipt');assert wait.until(acknowledged)==result
-        tab=wait.until(lambda browser:next((node for node in browser.find_elements(By.CSS_SELECTOR,'[data-cdeadmin-tab-id^="id-provider-workspace-"]') if node.is_displayed() and 'Install or load DuckDB extensions' in node.text),None))
+        tab=wait.until(lambda browser:next((node for node in browser.find_elements(By.CSS_SELECTOR,'[data-cdeadmin-tab-id^="id-provider-workspace-"]') if node.is_displayed() and 'Install or load extensions' in node.text),None))
         tab.find_element(By.TAG_NAME,'button').click()
         wait.until(lambda _browser:not app.extensions['cdeadmin_data_studio']._sessions)
         retained=post('duckdb_session_receipts',{'operation':'get','review_id':result['review_id']})

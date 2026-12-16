@@ -132,7 +132,7 @@ export function DataSqliteRowSqlDialog({
   return (
     <Dialog
       open={open}
-      title={gettext('Generate SQLite Row SQL')}
+      title={gettext('Generate Row SQL')}
       onClose={onClose}
       size="lg"
     >
@@ -140,7 +140,7 @@ export function DataSqliteRowSqlDialog({
         <FormReference reference="SR-F-030569" />
         <Grid columns={2} gap="sm">
           <Select
-            label={gettext('SQLite Statement Variant')}
+            label={gettext('Statement Variant')}
             value={mode}
             options={[
               {value: 'upsert', label: 'INSERT ... ON CONFLICT DO UPDATE'},

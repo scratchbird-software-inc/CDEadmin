@@ -254,7 +254,7 @@ def browser(app,output,path,sid,target_label,binary,driver_binary,*,external_con
                             button.click();navigation['reexpansions']+=1;navigation['last_expand']=time.monotonic();break
             return False
         database=wait.until(database_ready)
-        invoke_context_action(wait,driver,database,('Database workspace','SQLite metadata and DDN diagrams...'),handle_endpoint_prompt=False)
+        invoke_context_action(wait,driver,database,('Database workspace','Metadata and DDN diagrams...'),handle_endpoint_prompt=False)
         def click(label):
             def attempt(browser):
                 for node in browser.find_elements(By.TAG_NAME,'button'):

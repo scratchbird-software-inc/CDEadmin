@@ -167,7 +167,7 @@ def browser(app, output, sid, binary, driver_binary):
         node.click()
         wait.until(lambda browser: 'SQLite embedded connection' in browser.find_element(By.TAG_NAME, 'body').text)
         node = wait.until(registration)
-        invoke_context_action(wait, driver, node, ('Database workspace', 'Recover SQLite file...'), handle_endpoint_prompt=False)
+        invoke_context_action(wait, driver, node, ('Database workspace', 'Recover file...'), handle_endpoint_prompt=False)
         def click(label):
             def attempt(browser):
                 for button in browser.find_elements(By.TAG_NAME, 'button'):

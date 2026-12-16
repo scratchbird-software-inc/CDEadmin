@@ -400,7 +400,7 @@ describe('SQLite Native Administration Workspaces (SQ-AUD-09, 10, 11, 12, 13, 15
     ));
     const {unmount: u1} = render(<SessionDlg />);
     expect(screen.getByText('SR-F-030567')).toBeInTheDocument();
-    fireEvent.click(screen.getByText('Validate SQLite Syntax Without Execution'));
+    fireEvent.click(screen.getByText('Validate Syntax Without Execution'));
     await waitFor(() => expect(screen.getByText(/"grammar_valid": true/)).toBeInTheDocument());
     u1();
 
@@ -414,7 +414,7 @@ describe('SQLite Native Administration Workspaces (SQ-AUD-09, 10, 11, 12, 13, 15
     ));
     const {unmount: u2} = render(<ExplainDlg />);
     expect(screen.getByText('SR-F-030568')).toBeInTheDocument();
-    fireEvent.click(screen.getByText('Execute SQLite Explain'));
+    fireEvent.click(screen.getByText('Execute Explain'));
     expect(onRunExplain).toHaveBeenCalledWith('EXPLAIN QUERY PLAN SELECT * FROM items;', 'query_plan');
     u2();
 

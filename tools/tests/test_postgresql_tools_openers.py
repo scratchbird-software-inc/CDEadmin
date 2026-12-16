@@ -22,15 +22,15 @@ SERVER_JS = (ROOT / 'web/pgadmin/browser/server_groups/servers/static/js/'
              'server.js')
 
 EXPECTED = {
-    'database.postgresql.monitoring': 'PostgreSQL dashboard...',
+    'database.postgresql.monitoring': 'Dashboard...',
     'database.postgresql.monitoring_policy':
-        'Configure PostgreSQL monitoring...',
-    'database.postgresql.dashboard_editor': 'Edit PostgreSQL dashboard...',
-    'database.postgresql.catalog_ddn': 'PostgreSQL catalog DDN...',
-    'database.postgresql.test_data': 'Generate PostgreSQL test data...',
+        'Configure monitoring...',
+    'database.postgresql.dashboard_editor': 'Edit dashboard...',
+    'database.postgresql.catalog_ddn': 'Catalog DDN...',
+    'database.postgresql.test_data': 'Generate test data...',
     'database.postgresql.large_object_files':
-        'PostgreSQL large-object files...',
-    'database.postgresql.advanced_objects': 'PostgreSQL advanced objects...',
+        'Large-object files...',
+    'database.postgresql.advanced_objects': 'Advanced objects...',
 }
 
 

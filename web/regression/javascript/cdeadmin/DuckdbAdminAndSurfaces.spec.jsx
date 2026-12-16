@@ -364,7 +364,7 @@ describe('DuckDB Native Administration Workspaces & SQL/Data Surface Parity (SR-
     render(<ExplainWrapped />);
     expect(screen.getByText('SR-F-030593')).toBeInTheDocument();
 
-    fireEvent.click(screen.getByText('Execute DuckDB Explain'));
+    fireEvent.click(screen.getByText('Execute Explain'));
     expect(onRunExplain).toHaveBeenCalledWith('EXPLAIN SELECT * FROM items;', 'logical_physical');
   });
 
