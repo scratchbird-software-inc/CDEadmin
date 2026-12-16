@@ -16,9 +16,24 @@ import {Box} from '../primitives/Layout';
 import {Button} from '../primitives/Button';
 import {TextField} from '../primitives/Field';
 import {Checkbox, Select} from '../primitives/Choice';
+import {Banner} from '../feedback/Indicators';
 import {filterHistory, formatElapsed, groupByDay} from './sqlHistory';
 
-export default function SqlHistoryPanel({entries, onReplace, onInsert, onRemove, onClear, disabled}) {
+function PolicyEditor({policy, onSave, disabled}) {
+  const [draft, setDraft] = useState(policy);
+  const set = (patch) => setDraft((cur) => ({...cur, ...patch}));
+  const number = (key) => (e) => set({[key]: Number(e?.target ? e.target.value : e) || 0});
+  return <Box sx={{display: 'grid', gap: 0.75}} data-cdeadmin-qa-key="sql-surface-history-policy">
+    <Checkbox label={gettext('Keep the SQL I run in history')} checked={Boolean(draft.capture_source)}
+      onChange={(value) => set({capture_source: Boolean(value)})} />
+    <TextField label={gettext('Keep for (days)')} type="number" value={String(draft.retention_days)} onChange={number('retention_days')} />
+    <TextField label={gettext('Most entries kept')} type="number" value={String(draft.max_records)} onChange={number('max_records')} />
+    <Button size="small" disabled={disabled} onClick={() => onSave(draft)}>{gettext('Save history settings')}</Button>
+  </Box>;
+}
+PolicyEditor.propTypes = {policy: PropTypes.object.isRequired, onSave: PropTypes.func.isRequired, disabled: PropTypes.bool};
+
+export default function SqlHistoryPanel({entries, policy, onConfigure, onReplace, onInsert, onRemove, onClear, disabled}) {
   const [search, setSearch] = useState('');
   const [status, setStatus] = useState('');
   const [confirmClear, setConfirmClear] = useState(false);
@@ -26,12 +41,15 @@ export default function SqlHistoryPanel({entries, onReplace, onInsert, onRemove,
   const groups = useMemo(() => groupByDay(shown), [shown]);
   return <Box data-cdeadmin-qa-key="sql-surface-history-list" sx={{display: 'grid', gap: 1}}>
     <strong>{gettext('SQL History')}</strong>
+    {policy && !policy.capture_source && <Banner status="info">
+      {gettext('SQL history is off. Turn on "Keep the SQL I run in history" below to keep what you run on this database.')}</Banner>}
+    {policy && <PolicyEditor key={JSON.stringify(policy)} policy={policy} onSave={onConfigure} disabled={disabled} />}
     <TextField label={gettext('Search history')} value={search} onChange={(e) => setSearch(e.target.value)} />
     <Select label={gettext('Outcome')} value={status} onChange={setStatus} options={[
       {value: '', label: gettext('Any')}, {value: 'ok', label: gettext('Succeeded')},
       {value: 'error', label: gettext('Failed')}, {value: 'cancelled', label: gettext('Cancelled')}]} />
     {(entries || []).length === 0 && <div style={{fontSize: '0.78rem', opacity: 0.75}}>
-      {gettext('Statements run against this database are kept here.')}</div>}
+      {gettext('Statements run against this database are listed here when history is on.')}</div>}
     {(entries || []).length > 0 && shown.length === 0 && <div style={{fontSize: '0.78rem', opacity: 0.75}}>
       {gettext('No history matches.')}</div>}
     {groups.map((group) => <div key={group.day || 'unknown'} style={{display: 'grid', gap: 6}}>
@@ -44,10 +62,12 @@ export default function SqlHistoryPanel({entries, onReplace, onInsert, onRemove,
           <span>{String(item.timestamp || '').slice(11, 19)} · {formatElapsed(item.elapsed_ms)}
             {item.rows ? ` · ${item.rows} ${gettext('rows')}` : ''}</span>
         </div>
-        <pre style={{margin: 0, fontSize: '0.75rem', whiteSpace: 'pre-wrap', maxHeight: 90, overflow: 'auto'}}>{item.sql}</pre>
+        {typeof item.sql === 'string' ?
+          <pre style={{margin: 0, fontSize: '0.75rem', whiteSpace: 'pre-wrap', maxHeight: 90, overflow: 'auto'}}>{item.sql}</pre> :
+          <div style={{fontSize: '0.75rem', fontStyle: 'italic'}}>{gettext('SQL not kept')}{item.omitted ? ` (${item.omitted})` : ''}</div>}
         <div style={{display: 'flex', gap: 6}}>
-          <Button size="small" onClick={() => onReplace(item.sql)}>{gettext('Replace Editor')}</Button>
-          <Button size="small" onClick={() => onInsert(item.sql)}>{gettext('Insert')}</Button>
+          {typeof item.sql === 'string' && <Button size="small" onClick={() => onReplace(item.sql)}>{gettext('Replace Editor')}</Button>}
+          {typeof item.sql === 'string' && <Button size="small" onClick={() => onInsert(item.sql)}>{gettext('Insert')}</Button>}
           <Button size="small" disabled={disabled} onClick={() => onRemove(item.id)}>{gettext('Remove')}</Button>
         </div>
       </div>)}
@@ -61,5 +81,5 @@ export default function SqlHistoryPanel({entries, onReplace, onInsert, onRemove,
   </Box>;
 }
 
-SqlHistoryPanel.propTypes = {entries: PropTypes.array, onReplace: PropTypes.func.isRequired, onInsert: PropTypes.func.isRequired,
+SqlHistoryPanel.propTypes = {entries: PropTypes.array, policy: PropTypes.object, onConfigure: PropTypes.func, onReplace: PropTypes.func.isRequired, onInsert: PropTypes.func.isRequired,
   onRemove: PropTypes.func.isRequired, onClear: PropTypes.func.isRequired, disabled: PropTypes.bool};

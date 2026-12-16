@@ -72,3 +72,22 @@ def test_history_failure_does_not_replay_or_block_postgresql_execution():
         'SELECT 1', False, 'statement', execute)
     execute.assert_called_once_with()
     assert result['occurrence_id'] == 'original' and result['sql_history']['warning']
+
+
+def test_the_editor_reports_how_a_recorded_request_ended_and_a_person_can_remove_one(store):
+    store.configure(SCOPE, POLICY)
+    first = store.record(SCOPE, 'SELECT 1')['entry_id']
+    second = store.record(SCOPE, 'SELECT 2')['entry_id']
+    assert store.finish(SCOPE, first, status='ok', elapsed_ms=12.5, rows=3, statements=1)
+    assert store.finish(SCOPE, second, status='error', elapsed_ms=1)
+    by_source = {e['source']: e for e in store.read(SCOPE)['entries']}
+    assert by_source['SELECT 1']['status'] == 'ok' and by_source['SELECT 1']['rows'] == 3
+    assert by_source['SELECT 2']['status'] == 'error'
+    for bad in ({'status': 'done'}, {'elapsed_ms': -1}, {'rows': 'many'}, {'source': 'SELECT secret'}):
+        with pytest.raises(HistoryError):
+            store.finish(SCOPE, first, **bad)
+    other = HistoryScope(2, 2, SCOPE.target, 'postgresql-sql', 'postgresql')
+    assert not store.finish(other, first, status='ok')
+    assert not store.remove(other, first)
+    assert store.remove(SCOPE, first) and not store.remove(SCOPE, first)
+    assert [e['source'] for e in store.read(SCOPE)['entries']] == ['SELECT 2']

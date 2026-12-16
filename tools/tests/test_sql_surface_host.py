@@ -1714,33 +1714,77 @@ def test_postgresql_explain_options_build_the_native_option_list(options, expect
     assert build_pg_explain_options(options) == expected
 
 
-def test_sql_history_records_outcome_and_rows_and_can_be_removed_and_cleared(tmp_path):
+class HistoryWorkspace(FakeSqlWorkspaceService):
+    """The fake workspace with the real SQL history store behind it, as ProviderWorkspaceService wires it."""
+
+    def __init__(self, store):
+        super().__init__()
+        from pgadmin.cdeadmin.workspace.query_history import HistoryScope
+        self.store = store
+        self.scope = HistoryScope(1, 5, 'demo.fdb', 3, engine='firebird')
+
+    def execute(self, server, session_id, source, **options):
+        entry = self.store.record(self.scope, source, kind='statement')
+        result = super().execute(server, session_id, source, **options)
+        return {**result, 'sql_history': entry}
+
+    def query_history_finish(self, server, target, dialect, entry_id, **fields):
+        return self.store.finish(self.scope, entry_id, **fields)
+
+    def query_history_action(self, server, action, request):
+        if action == 'query_history_read':
+            return self.store.read(self.scope, request.get('search', ''))
+        if action == 'query_history_configure':
+            return {'policy': self.store.configure(self.scope, request['policy'])}
+        if action == 'query_history_remove':
+            return {'removed': self.store.remove(self.scope, request['entry_id'])}
+        if action == 'query_history_clear' and request.get('confirmed'):
+            return self.store.clear(self.scope)
+        raise ValueError(action)
+
+
+def test_the_editor_history_is_the_scoped_store_with_outcome_policy_and_removal(tmp_path):
+    from sqlalchemy import create_engine
+    from pgadmin.model import QueryHistoryModel
+    from pgadmin.cdeadmin.workspace.query_history import QueryHistory
+    engine = create_engine('sqlite:///' + str(tmp_path / 'history.db'))
+    QueryHistoryModel.__table__.create(engine)
+    store = QueryHistory(engine, QueryHistoryModel)
+
     def make():
         return SqlSurfaceHostService(
             snippets_store=SqlSnippetsStore(tmp_path / 'snips.db'),
             quick_query_store=QuickQueryStore(tmp_path / 'qq.db'),
             layout_store=SurfaceLayoutStore(tmp_path / 'lay.db'))
-    host, ws, srv = make(), FakeSqlWorkspaceService(), SimpleNamespace(id=5, user_id=1)
+    host, ws, srv = make(), HistoryWorkspace(store), SimpleNamespace(id=5, user_id=1)
     base = {'surface_id': 'ss-h', 'engine_id': 'firebird', 'language_profile': 'firebird-sql', 'database_target_id': 'demo.fdb'}
-    host.dispatch(ws, srv, {**base, 'sub_action': 'open'})
+    run = lambda h, source: h.dispatch(ws, srv, {**base, 'sub_action': 'execute', 'mode': 'statement', 'sql_source': source})
+
+    # history is opt-in: with capture off nothing is kept, and the editor says what the policy is
+    opened = host.dispatch(ws, srv, {**base, 'sub_action': 'open'})
+    assert opened['query_history'] == [] and opened['query_history_policy']['capture_source'] is False
+    assert run(host, 'SELECT 0 FROM RDB$DATABASE')['query_history'] == []
+
+    configured = host.dispatch(ws, srv, {**base, 'sub_action': 'configure_history',
+                                         'policy': {'capture_source': True, 'retention_days': 30, 'max_records': 500}})
+    assert configured['query_history_policy']['capture_source'] is True
     for source in ('SELECT 1 FROM RDB$DATABASE', 'SELECT 2 FROM RDB$DATABASE'):
-        state = host.dispatch(ws, srv, {**base, 'sub_action': 'execute', 'mode': 'statement', 'sql_source': source})
+        state = run(host, source)
     history = state['query_history']
     assert [h['sql'] for h in history] == ['SELECT 2 FROM RDB$DATABASE', 'SELECT 1 FROM RDB$DATABASE']
     newest = history[0]
-    assert newest['status'] == 'ok' and newest['statements'] == 1 and newest['rows'] >= 1
-    assert newest['id'].startswith('qhist:') and newest['elapsed_ms'] >= 0
+    assert newest['status'] == 'ok' and newest['statements'] == 1 and newest['rows'] >= 1 and newest['elapsed_ms'] >= 0
+    assert newest['timestamp'].startswith('20') and newest['mode'] == 'statement'
 
-    # it survives a new host (a restart), keyed by the stored record so it can still be removed
-    again = make()
-    reopened = again.dispatch(ws, srv, {**base, 'sub_action': 'open'})
-    assert [h['sql'] for h in reopened['query_history']] == [h['sql'] for h in history]
-    assert {h['id'] for h in reopened['query_history']} == {h['id'] for h in history}
+    # credential-bearing SQL keeps its outcome but never its text
+    secret = run(host, "ALTER USER bob PASSWORD 'hunter2'")['query_history'][0]
+    assert secret['sql'] is None and secret['omitted'] == 'Sensitive source omitted'
 
-    left = again.dispatch(ws, srv, {**base, 'sub_action': 'delete_history', 'history_id': newest['id']})
-    assert [h['sql'] for h in left['query_history']] == ['SELECT 1 FROM RDB$DATABASE']
-    assert again.dispatch(ws, srv, {**base, 'sub_action': 'delete_history', 'history_id': 'qhist:not-mine'})['query_history'] == left['query_history']
-    third = make().dispatch(ws, srv, {**base, 'sub_action': 'open'})
-    assert [h['sql'] for h in third['query_history']] == ['SELECT 1 FROM RDB$DATABASE']
-    assert make().dispatch(ws, srv, {**base, 'sub_action': 'clear_history'})['query_history'] == []
+    # it survives a new host (a restart) and can still be removed
+    reopened = make().dispatch(ws, srv, {**base, 'sub_action': 'open'})
+    assert [h['id'] for h in reopened['query_history']] == [h['id'] for h in run(host, 'SELECT 3 FROM RDB$DATABASE')['query_history'][1:]]
+    left = host.dispatch(ws, srv, {**base, 'sub_action': 'delete_history', 'history_id': newest['id']})
+    assert newest['id'] not in [h['id'] for h in left['query_history']]
+    assert host.dispatch(ws, srv, {**base, 'sub_action': 'delete_history', 'history_id': 'not-mine'})['query_history'] == left['query_history']
+    assert host.dispatch(ws, srv, {**base, 'sub_action': 'clear_history'})['query_history'] == []
     assert make().dispatch(ws, srv, {**base, 'sub_action': 'open'})['query_history'] == []

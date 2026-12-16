@@ -5110,7 +5110,7 @@ class ProviderWorkspaceService:
         if factory is None:
             raise ProviderWorkspaceError('SQL history persistence is unavailable')
         if not isinstance(request, dict) or set(request) - {
-                'database_target_id', 'client_sql_dialect', 'search', 'policy', 'confirmed'}:
+                'database_target_id', 'client_sql_dialect', 'search', 'policy', 'confirmed', 'entry_id'}:
             raise ProviderWorkspaceError('Invalid SQL history request')
         scope = self._history_context(server, request.get('database_target_id'), request.get('client_sql_dialect'))
         try:
@@ -5121,9 +5121,22 @@ class ProviderWorkspaceService:
                 return {'policy': history.configure(scope, request.get('policy'))}
             if action == 'query_history_clear' and request.get('confirmed') is True:
                 return history.clear(scope)
+            if action == 'query_history_remove' and isinstance(request.get('entry_id'), str):
+                return {'removed': history.remove(scope, request['entry_id'])}
             raise HistoryError('Unknown SQL history action or missing clear confirmation')
         except HistoryError as error:
             raise ProviderWorkspaceError(str(error)) from None
+
+    def query_history_finish(self, server, target, dialect, entry_id, **fields):
+        """The editor reports how a recorded request ended (outcome, time, rows). Quietly does nothing when history is off or
+        unavailable: a missing outcome must never fail the statement."""
+        factory = getattr(self, 'query_history_factory', None)
+        if factory is None or not isinstance(entry_id, str):
+            return False
+        try:
+            return factory().finish(self._history_context(server, target, dialect), entry_id, **fields)
+        except Exception:
+            return False
 
     def _record_query_request(self, server, target, dialect, source, sensitive, kind, execute):
         """Hand a statement to the workspace, record it in the SQL history when that is on, and note in the user's activity journal that

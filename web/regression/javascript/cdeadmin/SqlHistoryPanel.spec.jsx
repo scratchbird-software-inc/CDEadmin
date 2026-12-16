@@ -63,6 +63,27 @@ describe('History panel', () => {
     expect(h.onClear).toHaveBeenCalledTimes(1);
   });
 
+  it('shows entries whose SQL was not kept, without a way to load them', () => {
+    render(<Panel entries={[{id: 'x', timestamp: at('2026-12-15', '10:00:00'), mode: 'statement', sql: null,
+      omitted: 'Sensitive source omitted', status: 'ok', elapsed_ms: 2}]} {...handlers()} />);
+    expect(screen.getByText(/SQL not kept \(Sensitive source omitted\)/)).toBeInTheDocument();
+    expect(screen.queryByText('Replace Editor')).toBeNull();
+    expect(screen.queryByText('Insert')).toBeNull();
+    expect(screen.getByText('Remove')).toBeInTheDocument();
+  });
+
+  it('says history is off and saves the settings the person chooses', () => {
+    const onConfigure = jest.fn();
+    render(<Panel entries={[]} policy={{capture_source: false, retention_days: 30, max_records: 500}}
+      onConfigure={onConfigure} {...handlers()} />);
+    expect(screen.getByText(/SQL history is off/)).toBeInTheDocument();
+    fireEvent.click(screen.getByLabelText('Keep the SQL I run in history'));
+    fireEvent.change(screen.getByLabelText('Keep for (days)'), {target: {value: '7'}});
+    fireEvent.change(screen.getByLabelText('Most entries kept'), {target: {value: '250'}});
+    fireEvent.click(screen.getByText('Save history settings'));
+    expect(onConfigure).toHaveBeenCalledWith({capture_source: true, retention_days: 7, max_records: 250});
+  });
+
   it('says so when there is no history', () => {
     render(<Panel entries={[]} {...handlers()} />);
     expect(screen.getByText(/Statements run against this database/)).toBeInTheDocument();

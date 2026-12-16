@@ -84,7 +84,6 @@ import {convertRecordField, recordConversionPair, useRecordConversions} from './
 import ColumnOrderDialog from './RecordColumnOrderDialog';
 import {
   SqlFirebirdSessionToolsDialog,
-  SqlPersistentHistoryPanel,
   SqlProfilerAndStatsView,
   SqlProfilerConsentDialog,
 } from './SqlFirebirdDiagnostics';
@@ -3093,25 +3092,22 @@ export default function SqlEditorSurface({
           data-cdeadmin-qa-key="sql-surface-3b-history"
           sx={{p: 1.5, display: 'grid', gap: 1.5}}
         >
-          <SqlPersistentHistoryPanel
-            post={post}
-            databaseTargetId={databaseTargetId}
-            clientSqlDialect={clientSqlDialect}
-            supportsDialectScope={isFirebird}
-            onLoadSql={(src) => insertSnippetText(src, true)}
-            disabled={executing}
-          />
           <SqlHistoryPanel
             entries={hostData?.query_history || EMPTY_ARRAY}
+            policy={hostData?.query_history_policy || null}
             disabled={executing}
+            onConfigure={async (policy) => {
+              const res = await callHost('configure_history', {policy, client_sql_dialect: clientSqlDialect});
+              setHostData((cur) => ({...cur, query_history: res?.query_history || EMPTY_ARRAY, query_history_policy: res?.query_history_policy || null}));
+            }}
             onReplace={(sql) => insertSnippetText(sql, true)}
             onInsert={(sql) => insertSnippetText(sql, false)}
             onRemove={async (id) => {
-              const res = await callHost('delete_history', {history_id: id});
+              const res = await callHost('delete_history', {history_id: id, client_sql_dialect: clientSqlDialect});
               setHostData((cur) => ({...cur, query_history: res?.query_history || EMPTY_ARRAY}));
             }}
             onClear={async () => {
-              const res = await callHost('clear_history', {});
+              const res = await callHost('clear_history', {client_sql_dialect: clientSqlDialect});
               setHostData((cur) => ({...cur, query_history: res?.query_history || EMPTY_ARRAY}));
             }}
           />

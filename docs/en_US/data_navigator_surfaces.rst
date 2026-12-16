@@ -370,31 +370,44 @@ open.
 SQL history (owner direction, 2026-12-15)
 -----------------------------------------
 
-HIS-01. The SQL Editor's history is kept by the host, not the browser: each run
-of the Execute actions adds an entry (id, time, mode, SQL, elapsed milliseconds,
-outcome ``ok``/``error``/``cancelled``, rows returned, statement count) for this
-person, server and database, and up to 500 entries survive a restart. A run
-marked sensitive is kept for the session only. The browser-side list that was
-lost on reload is removed.
+There is one SQL history: the scoped store in ``workspace/query_history.py``
+(per person, server, database target and, for Firebird, client SQL dialect). The
+earlier Firebird-scoped panel and the editor's own list were merged into it.
 
-HIS-02. The drawer lists entries newest first, grouped by day, with outcome,
-time taken and rows, and can filter by SQL text and outcome. Replace Editor and
-Insert load an entry; Remove deletes one entry; Remove all history deletes every
-entry of this database after a confirmation. Only entries listed for the person
-on that database can be removed.
+HIS-01. The host records each statement the editor sends, once, where the
+request is made. When the editor sees how it ended it reports the outcome
+(``ok``, ``error`` or ``cancelled``), elapsed milliseconds, rows returned and
+statement count; these hold no SQL text, parameters or results. Entries survive a
+restart.
 
-HIS-03. Rows affected by INSERT, UPDATE and DELETE are not recorded: the host
-sees a count only in the statement message. A run's "rows" is the rows returned.
-The inherited Query Tool's "show internal queries" toggle has no counterpart
-because the editor records only the statements a person runs.
+HIS-02. Privacy rules are those of the store and apply to everything the drawer
+shows: history is **opt-in** (default off; the drawer says so and offers the
+switch); retention days (1 to 365) and most entries kept (1 to 1000) are set per
+database; credential-bearing SQL (PASSWORD, SECRET, TOKEN, CREATE/ALTER USER,
+CONNECT, IDENTIFIED BY, credential URIs, ATTACH where the engine makes it a
+credential or file path) is recorded as an entry with no text and the reason; SQL
+over 64 KiB is not kept. A run marked sensitive keeps no text.
 
-Status, 2026-12-15: HIS-01 to HIS-03 implemented (``sqlHistory.js``,
-``SqlHistoryPanel.jsx``; host actions ``delete_history`` and ``clear_history``).
-Open: the history drawer still also contains the Firebird-scoped opt-in
-"Persistent Scoped SQL History" panel (``query_history_*`` actions, its own
-retention policy and store). That is a second history store; whether to merge it
-into this one, or keep it as a deliberate privacy-scoped retention, is an owner
-decision. Not done: a check on the real demo.
+HIS-03. The drawer lists entries newest first, grouped by day, with outcome,
+time taken and rows. It filters by SQL text and outcome. Replace Editor and
+Insert load an entry that has SQL; Remove deletes one entry; Remove all history
+deletes every entry of that database after a confirmation. Only the person's own
+entries on that database can be seen, changed or removed.
+
+HIS-04. Rows affected by INSERT, UPDATE and DELETE are not recorded (the editor
+sees that count only in the statement message). The inherited "show internal
+queries" toggle has no counterpart: the editor records only what a person runs.
+
+Status, 2026-12-15: HIS-01 to HIS-04 implemented (``QueryHistory.finish`` and
+``remove``; ``ProviderWorkspaceService.query_history_finish`` and
+``query_history_remove``; host actions ``list_history``, ``delete_history``,
+``clear_history`` and ``configure_history``; ``SqlHistoryPanel.jsx`` with the
+settings). ``SqlPersistentHistoryPanel`` and the host's own history writes are
+removed. Defaults: the existing opt-in default is kept, so nothing is recorded
+until a person turns history on (change ``DEFAULT_POLICY`` only on owner
+direction). Open: the older provider-workspace SQL console still embeds
+``Dialogs/FirebirdQueryHistory.jsx`` (same store, ``query_history_*`` actions); it
+goes when that console is retired. No check on the real demo yet.
 
 Open details and required follow-up
 -----------------------------------

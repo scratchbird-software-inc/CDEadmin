@@ -3711,7 +3711,7 @@ class ServerNode(PGChildNodeView):
                         'firebird_schema_apply', 'firebird_schema_receipt',
                         'firebird_design_read', 'firebird_design_save',
                         'firebird_relational_review',
-                        'query_history_read', 'query_history_configure', 'query_history_clear', 'firebird_events', 'firebird_trace', 'firebird_lock_print', 'firebird_object_templates', 'firebird_isql_context'}:
+                        'query_history_read', 'query_history_configure', 'query_history_clear', 'query_history_remove', 'firebird_events', 'firebird_trace', 'firebird_lock_print', 'firebird_object_templates', 'firebird_isql_context'}:
                     resource_request = data.get('request') or {}
                     if not isinstance(resource_request, dict) or (
                             resource_request.get('database_target_id') not in
@@ -3798,7 +3798,7 @@ class ServerNode(PGChildNodeView):
                         statistics_mode=data.get('statistics_mode', False),
                         **({'mysql_query_attributes':data['mysql_query_attributes']} if 'mysql_query_attributes' in data else {}),
                     )
-                elif action in {'query_history_read', 'query_history_configure', 'query_history_clear'}:
+                elif action in {'query_history_read', 'query_history_configure', 'query_history_clear', 'query_history_remove'}:
                     payload = service.query_history_action(server, action, data.get('request'))
                 elif action == 'firebird_object_templates':
                     payload = service.firebird_object_templates(server, data.get('request'))

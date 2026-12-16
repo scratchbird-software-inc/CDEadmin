@@ -3729,9 +3729,6 @@ def parse_sql_to_visual_model(
 # ============================================================================
 
 
-HISTORY_KEEP = 500   # entries of the editor's SQL history kept per person, server and database
-
-
 PG_EXPLAIN_ANALYZE_ONLY = ('buffers', 'wal', 'timing', 'serialize')
 
 
@@ -3954,6 +3951,10 @@ class SqlEditorSurfaceState:
     full_catalog_items: list[dict[str, Any]] = field(default_factory=list)
     visual_catalog_objects: list[dict[str, Any]] = field(default_factory=list)
     query_history: list[dict[str, Any]] = field(default_factory=list)
+    history_policy: dict[str, Any] | None = None
+    history_loaded: bool = False
+    history_dialect: int | None = None
+    last_history_entry: str | None = None
     messages: list[dict[str, Any]] = field(default_factory=list)
     timings_ms: dict[str, float] = field(default_factory=lambda: {
         'prepare_ms': 0.0,
@@ -4059,26 +4060,44 @@ class SqlSurfaceHostService:
                 engine_id=eng,
                 parameter_shape=str(request.get('parameter_shape') or 'array'),
             )
-            try:
-                stored_hist = self.layout_store._db.list_metrics_history_records(
-                    'query_history',
-                    user_id=user_id,
-                    server_id=server_id,
-                    database_target_id=state.database_target_id,
-                    limit=HISTORY_KEEP,
-                )
-                if stored_hist:
-                    state.query_history = [
-                        {**item['payload'], 'id': item.get('record_id') or item['payload'].get('id')}
-                        for item in reversed(stored_hist)
-                        if isinstance(item.get('payload'), dict)
-                    ]
-            except Exception:
-                pass
             self._surfaces[surface_id] = state
             while len(self._surfaces) > 48:
                 self._surfaces.popitem(last=False)
             return state
+
+    def _history_dialect(self, surface, request):
+        """Firebird history is kept per client SQL dialect; the other engines have one scope."""
+        if surface.language_profile != 'firebird-sql':
+            return None
+        dialect = request.get('client_sql_dialect') if isinstance(request, dict) else None
+        if dialect in (1, 2, 3):
+            surface.history_dialect = dialect
+        return surface.history_dialect or 3
+
+    def _refresh_history(self, workspace_service, server, surface, request):
+        """Read this person's history of the database from the one history store and keep it on the surface (HIS-01)."""
+        surface.history_loaded = True
+        try:
+            scope = {'database_target_id': surface.database_target_id}
+            dialect = self._history_dialect(surface, request)
+            if dialect is not None:
+                scope['client_sql_dialect'] = dialect
+            read = workspace_service.query_history_action(server, 'query_history_read', scope)
+        except Exception:                      # history not admitted for this engine, or its store is unavailable
+            surface.query_history, surface.history_policy = [], None
+            return
+        surface.history_policy = read.get('policy')
+        surface.query_history = [{
+            'id': entry.get('entry_id'),
+            'timestamp': datetime.fromtimestamp(float(entry.get('created_at') or 0), timezone.utc).isoformat(),
+            'mode': entry.get('kind') or 'statement',
+            'sql': entry.get('source'),
+            'omitted': entry.get('source_omitted_reason'),
+            'status': entry.get('status') or ('error' if entry.get('request_state') == 'request-error' else ''),
+            'elapsed_ms': entry.get('elapsed_ms'),
+            'rows': entry.get('rows'),
+            'statements': entry.get('statements'),
+        } for entry in read.get('entries', [])]
 
     def _ensure_session(
         self,
@@ -4634,6 +4653,7 @@ class SqlSurfaceHostService:
         if execution:
             execution.check_stop()
         occurrence = workspace_service.execute(server, **exec_payload)
+        surface.last_history_entry = (occurrence.get('sql_history') or {}).get('entry_id')
         occ_id = occurrence.get('occurrence_id')
 
         if execution:
@@ -5248,7 +5268,8 @@ class SqlSurfaceHostService:
                 'fanout_warnings': fanout_warnings,
                 'catalog_objects': surface.visual_catalog_objects,
             },
-            'query_history': list(reversed(surface.query_history[-HISTORY_KEEP:])),
+            'query_history': list(surface.query_history),
+            'query_history_policy': surface.history_policy,
             'messages': list(reversed(surface.messages)),
         }
 
@@ -5678,20 +5699,22 @@ class SqlSurfaceHostService:
 
         surface = self._get_or_create_surface(server, request)
 
-        if sub_action in ('delete_history', 'clear_history'):
-            with surface.lock:
-                # only this person's entries for this database are listed on the surface, so only those can be removed
-                drop = ([str(request.get('history_id') or '')] if sub_action == 'delete_history'
-                        else [str(item.get('id')) for item in surface.query_history])
-                known = {str(item.get('id')) for item in surface.query_history}
-                for rid in drop:
-                    if rid in known:
-                        try:
-                            self.layout_store._db.delete_metrics_history_record(rid)
-                        except Exception:
-                            pass
-                surface.query_history = [item for item in surface.query_history if str(item.get('id')) not in drop]
-                return {'query_history': list(reversed(surface.query_history[-HISTORY_KEEP:]))}
+        if not surface.history_loaded and sub_action != 'execute':
+            self._refresh_history(workspace_service, server, surface, request)
+
+        if sub_action in ('list_history', 'delete_history', 'clear_history', 'configure_history'):
+            scope = {'database_target_id': surface.database_target_id,
+                     **({'client_sql_dialect': d} if (d := self._history_dialect(surface, request)) is not None else {})}
+            if sub_action == 'delete_history':
+                workspace_service.query_history_action(server, 'query_history_remove',
+                                                       {**scope, 'entry_id': str(request.get('history_id') or '')})
+            elif sub_action == 'clear_history':
+                workspace_service.query_history_action(server, 'query_history_clear', {**scope, 'confirmed': True})
+            elif sub_action == 'configure_history':
+                workspace_service.query_history_action(server, 'query_history_configure',
+                                                       {**scope, 'policy': request.get('policy')})
+            self._refresh_history(workspace_service, server, surface, request)
+            return {'query_history': list(surface.query_history), 'query_history_policy': surface.history_policy}
         with surface.lock:
             if 'page_size' in request and request['page_size']:
                 surface.page_size = max(10, min(1000, int(request['page_size'])))
@@ -6250,6 +6273,7 @@ class SqlSurfaceHostService:
                     req_mysql_attrs = dict(raw_mysql_attrs)
                 new_results: list[SqlResultSetBuffer] = []
                 stmt_summaries: list[dict[str, Any]] = []
+                history_ids: list[Any] = []
                 had_error = False
                 cancelled = False
                 execution_id = request.get('execution_id')
@@ -6281,6 +6305,7 @@ class SqlSurfaceHostService:
 
                     for ordinal, (seg, values) in enumerate(zip(segments, statement_params), start=1):
                         t_seg = time.perf_counter()
+                        surface.last_history_entry = None
                         try:
                             rs = self._execute_single_statement(
                                 workspace_service,
@@ -6304,6 +6329,7 @@ class SqlSurfaceHostService:
                             dt_seg = round((time.perf_counter() - t_seg) * 1000.0, 2)
                             if rs is not None:
                                 new_results.append(rs)
+                            history_ids.append(surface.last_history_entry)
                             stmt_summaries.append({
                                 'ordinal': ordinal,
                                 'start_line': seg.start_line,
@@ -6315,6 +6341,7 @@ class SqlSurfaceHostService:
                         except SqlSurfaceExecutionCancelled as err:
                             cancelled = True
                             self._log(surface, 'warning', 'Cancel', str(err), line=seg.start_line)
+                            history_ids.append(surface.last_history_entry)
                             stmt_summaries.append({
                                 'ordinal': ordinal, 'start_line': seg.start_line,
                                 'status': 'cancelled', 'rows_returned': 0,
@@ -6325,6 +6352,7 @@ class SqlSurfaceHostService:
                         except RuntimeError as err:
                             had_error = True
                             dt_seg = round((time.perf_counter() - t_seg) * 1000.0, 2)
+                            history_ids.append(surface.last_history_entry)
                             stmt_summaries.append({
                                 'ordinal': ordinal,
                                 'start_line': seg.start_line,
@@ -6349,33 +6377,16 @@ class SqlSurfaceHostService:
                 if new_results or not (had_error or cancelled):
                     surface.result_sets = new_results
                     surface.active_result_index = 0
-                hist_entry = {
-                    'id': f'qhist:{uuid.uuid4()}',
-                    'timestamp': _now_iso(),
-                    'mode': exec_mode,
-                    'sql': selected_sql or surface.sql_source,
-                    'elapsed_ms': round(total_ms, 2),
-                    'result_sets': len(new_results),
-                    'status': 'cancelled' if cancelled else 'error' if had_error else 'ok',
-                    'rows': sum(int(item.get('rows_returned') or 0) for item in stmt_summaries),
-                    'statements': len(stmt_summaries),
-                }
-                surface.query_history.append(hist_entry)
-                del surface.query_history[:-HISTORY_KEEP]
-                if not req_hist_sensitive:
-                    try:
-                        self.layout_store._db.save_metrics_history_record(
-                            record_id=hist_entry['id'],
-                            user_id=user_id,
-                            record_kind='query_history',
-                            server_id=surface.server_id,
-                            database_target_id=str(surface.database_target_id or ''),
-                            engine_id=str(surface.engine_id or ''),
-                            payload=hist_entry,
-                            updated_at=hist_entry['timestamp'],
-                        )
-                    except Exception:
-                        pass
+                finish_history = getattr(workspace_service, 'query_history_finish', None)
+                for entry_id, summary in zip(history_ids, stmt_summaries):
+                    if entry_id and finish_history:
+                        state = str(summary.get('status') or '')
+                        finish_history(
+                            server, surface.database_target_id, self._history_dialect(surface, request), entry_id,
+                            status='cancelled' if state == 'cancelled' else 'ok' if state == 'ok' else 'error',
+                            elapsed_ms=float(summary.get('elapsed_ms') or 0), rows=int(summary.get('rows_returned') or 0),
+                            statements=1)
+                self._refresh_history(workspace_service, server, surface, request)
 
                 if surface.session_id and hasattr(workspace_service, 'transaction'):
                     try:

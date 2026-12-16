@@ -183,6 +183,36 @@ class QueryHistory:
             return {'recorded': True, 'entry_id': identity, 'source_omitted_reason': reason}
         return self._run(scope, save)
 
+    FINISH_FIELDS = {'status': ('ok', 'error', 'cancelled'), 'elapsed_ms': None, 'rows': None, 'statements': None}
+
+    def finish(self, scope, entry_id, **fields):
+        """What the editor observed when the request ended: ``status`` (ok, error, cancelled), ``elapsed_ms``, ``rows`` returned and
+        ``statements``. Never SQL text, parameters or results."""
+        if set(fields) - set(self.FINISH_FIELDS):
+            raise HistoryError('Unknown SQL history outcome field')
+        if 'status' in fields and fields['status'] not in self.FINISH_FIELDS['status']:
+            raise HistoryError('History outcome must be ok, error or cancelled')
+        for key in ('elapsed_ms', 'rows', 'statements'):
+            if key in fields and (type(fields[key]) not in (int, float) or fields[key] < 0):
+                raise HistoryError(key + ' must be a non-negative number')
+        def update(session):
+            for row, entry in self._entries(session, scope, self._policy(session, scope)):
+                if entry['entry_id'] == entry_id:
+                    entry.update(fields)
+                    row.query_info = encode(entry)
+                    return True
+            return False
+        return self._run(scope, update)
+
+    def remove(self, scope, entry_id):
+        def drop(session):
+            for row, entry in self._entries(session, scope, self._policy(session, scope)):
+                if entry['entry_id'] == entry_id:
+                    session.delete(row)
+                    return True
+            return False
+        return self._run(scope, drop)
+
     def observation(self, scope, entry_id, state):
         if state not in ('accepted', 'request-error', 'prepared', 'preparation-rejected'):
             raise HistoryError('History state is a host request observation')

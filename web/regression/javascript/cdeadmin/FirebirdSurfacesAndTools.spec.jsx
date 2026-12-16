@@ -11,7 +11,6 @@ import {fireEvent, render, screen, waitFor} from '@testing-library/react';
 import {withTheme} from '../fake_theme';
 import {
   SqlFirebirdSessionToolsDialog,
-  SqlPersistentHistoryPanel,
   SqlProfilerAndStatsView,
   SqlProfilerConsentDialog,
 } from 'sources/cdeadmin_ui/surfaces/SqlFirebirdDiagnostics';
@@ -73,34 +72,6 @@ describe('Firebird surfaced SQL, Data, Operation, Recipe & Schema Compare UX (FB
     expect(runBtn).not.toBeDisabled();
     fireEvent.click(runBtn);
     expect(onConfirm).toHaveBeenCalledTimes(1);
-  });
-
-  it('FB-UI-09: loads, configures, and clears persistent Firebird SQL history', async () => {
-    const post = jest.fn(async (payload) => {
-      if (payload.action === 'query_history_read') {
-        return {
-          config: {retention_limit: 500, logging_enabled: true},
-          entries: [
-            {
-              entry_id: 'h-1',
-              recorded_at: '2026-11-21T10:00:00Z',
-              source: 'SELECT * FROM EMPLOYEE',
-              statement_kind: 'SELECT',
-              client_sql_dialect: 3,
-              status: 'succeeded',
-            },
-          ],
-          total: 1,
-        };
-      }
-      return {config: {retention_limit: 250, logging_enabled: true}, entries: [], total: 0};
-    });
-    const onLoadSql = jest.fn();
-    const ThemedHistory = withTheme(SqlPersistentHistoryPanel);
-    render(<ThemedHistory post={post} databaseTargetId="db-1" onLoadSql={onLoadSql} />);
-    expect(await screen.findByText(/SELECT \* FROM EMPLOYEE/)).toBeVisible();
-    fireEvent.click(screen.getByRole('button', {name: /Load into Editor/i}));
-    expect(onLoadSql).toHaveBeenCalledWith('SELECT * FROM EMPLOYEE');
   });
 
   it('FB-UI-10: surfaces EDS External Connection Pool inventory, review/apply, traps, and stream reader', async () => {

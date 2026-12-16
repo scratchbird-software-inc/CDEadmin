@@ -15,7 +15,7 @@ export const STATUSES = Object.freeze(['ok', 'error', 'cancelled']);
 export function filterHistory(entries, search = '', status = '') {
   const needle = String(search || '').trim().toLowerCase();
   return (entries || []).filter((entry) => (!status || entry.status === status)
-    && (!needle || String(entry.sql || '').toLowerCase().includes(needle)));
+    && (!needle || String(entry.sql ?? '').toLowerCase().includes(needle)));
 }
 
 /** [{day: 'YYYY-MM-DD', entries}] in the order given, split where the local day changes. */
