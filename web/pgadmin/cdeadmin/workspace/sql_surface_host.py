@@ -3729,6 +3729,9 @@ def parse_sql_to_visual_model(
 # ============================================================================
 
 
+AUTO_ROLLBACK_PROFILES = frozenset({'postgresql-sql', 'firebird-sql', 'mysql-sql', 'mariadb-sql', 'sqlite-sql'})
+
+
 PG_EXPLAIN_ANALYZE_ONLY = ('buffers', 'wal', 'timing', 'serialize')
 
 
@@ -3952,6 +3955,7 @@ class SqlEditorSurfaceState:
     visual_catalog_objects: list[dict[str, Any]] = field(default_factory=list)
     query_history: list[dict[str, Any]] = field(default_factory=list)
     history_policy: dict[str, Any] | None = None
+    auto_rollback: bool = False
     history_loaded: bool = False
     history_dialect: int | None = None
     last_history_entry: str | None = None
@@ -5166,6 +5170,7 @@ class SqlSurfaceHostService:
             'xa_state': native_transaction.get('xa_state'),
             'session_id': surface.session_id,
             'autocommit': surface.autocommit,
+            'auto_rollback': surface.auto_rollback,
             'terminator': surface.terminator,
             'sql_source': surface.sql_source,
             'detected_parameters': extract_query_parameters(surface.sql_source),
@@ -5788,6 +5793,8 @@ class SqlSurfaceHostService:
                         result.row_operations = []
                 else:
                     surface.autocommit = enabled
+            if 'auto_rollback' in request and request['auto_rollback'] is not None:
+                surface.auto_rollback = bool(request['auto_rollback'])
             if 'terminator' in request and request['terminator']:
                 surface.terminator = str(request['terminator']).strip() or ';'
             if 'active_result_index' in request and request['active_result_index'] is not None:
@@ -6387,6 +6394,17 @@ class SqlSurfaceHostService:
                             elapsed_ms=float(summary.get('elapsed_ms') or 0), rows=int(summary.get('rows_returned') or 0),
                             statements=1)
                 self._refresh_history(workspace_service, server, surface, request)
+
+                if (had_error and surface.auto_rollback and not surface.autocommit and surface.session_id
+                        and surface.language_profile in AUTO_ROLLBACK_PROFILES):
+                    # a failed statement leaves an open transaction unusable (PostgreSQL) or half done; end it as the person asked
+                    try:
+                        surface.transaction = workspace_service.transaction_action(
+                            server, surface.session_id, 'rollback', database_target_id=surface.database_target_id)
+                        surface.tx_dirty_since_boundary = False
+                        self._log(surface, 'info', 'Auto Rollback', 'The transaction was rolled back after the error.')
+                    except Exception as rollback_error:
+                        self._log(surface, 'warning', 'Auto Rollback', f'Automatic rollback failed: {rollback_error}')
 
                 if surface.session_id and hasattr(workspace_service, 'transaction'):
                     try:

@@ -63,7 +63,7 @@ CopyButton.propTypes = {
 };
 
 
-export default function CodeMirror({className, currEditor, showCopyBtn=false, customKeyMap=[], onTextSelect, formatOverride, ...props}) {
+export default function CodeMirror({className, currEditor, showCopyBtn=false, customKeyMap=[], onTextSelect, formatOverride, commandsRef, ...props}) {
   const editor = useRef();
   const [[showFind, isReplace, findKey], setShowFind] = useState([false, false, false]);
   const [showGoto, setShowGoto] = useState(false);
@@ -127,6 +127,23 @@ export default function CodeMirror({className, currEditor, showCopyBtn=false, cu
     [parseShortcutValue(editorPrefs.format_sql, true)]: formatSQL,
     [parseShortcutValue(preferences.auto_complete, true)]: startCompletion,
   };
+
+  // The same actions the keyboard shortcuts run, for a host that offers them in a menu.
+  if (commandsRef) {
+    const changeCase = (fn) => {
+      const view = editor.current;
+      const text = view?.getSelection();
+      if (view && text) view.replaceSelection(fn(text));
+    };
+    commandsRef.current = {
+      find: () => setTimeout(() => setShowFind((prev) => [true, false, !prev[2]]), 0),
+      replace: () => setTimeout(() => setShowFind((prev) => [true, true, !prev[2]]), 0),
+      gotoLine: () => setShowGoto(true),
+      toggleComment: () => editor.current?.execCommand('toggleComment'),
+      upperCase: () => changeCase((text) => text.toUpperCase()),
+      lowerCase: () => changeCase((text) => text.toLowerCase()),
+    };
+  }
 
   const finalCustomKeyMap = useMemo(() => [
     {

@@ -1788,3 +1788,28 @@ def test_the_editor_history_is_the_scoped_store_with_outcome_policy_and_removal(
     assert host.dispatch(ws, srv, {**base, 'sub_action': 'delete_history', 'history_id': 'not-mine'})['query_history'] == left['query_history']
     assert host.dispatch(ws, srv, {**base, 'sub_action': 'clear_history'})['query_history'] == []
     assert make().dispatch(ws, srv, {**base, 'sub_action': 'open'})['query_history'] == []
+
+
+@pytest.mark.parametrize('auto_rollback, autocommit, rolled_back', [
+    (True, False, True),     # asked for, and a transaction is open: end it
+    (False, False, False),   # not asked for: leave the transaction for the person to decide
+    (True, True, False),     # auto-commit has no open transaction to end
+])
+def test_auto_rollback_on_error_ends_the_open_transaction_only_when_asked(tmp_path, auto_rollback, autocommit, rolled_back):
+    host = SqlSurfaceHostService(
+        snippets_store=SqlSnippetsStore(tmp_path / 'snips.db'),
+        quick_query_store=QuickQueryStore(tmp_path / 'qq.db'),
+        layout_store=SurfaceLayoutStore(tmp_path / 'lay.db'))
+    ws, srv = FakeSqlWorkspaceService(), SimpleNamespace(id=5, user_id=1)
+    base = {'surface_id': 'ss-r', 'engine_id': 'firebird', 'language_profile': 'firebird-sql', 'database_target_id': 'demo.fdb'}
+    opened = host.dispatch(ws, srv, {**base, 'sub_action': 'open', 'auto_rollback': auto_rollback, 'autocommit': autocommit})
+    assert opened['auto_rollback'] is auto_rollback
+    ws.fail_next_error = 'Dynamic SQL Error: Table UNKNOWN not found'
+    state = host.dispatch(ws, srv, {**base, 'sub_action': 'execute', 'mode': 'statement', 'sql_source': 'SELECT * FROM UNKNOWN'})
+    assert state['last_execution_had_error'] is True
+    assert (any(action == 'rollback' for _sid, action in ws.tx_actions)) is rolled_back
+    assert any('rolled back after the error' in m['message'] for m in state['messages']) is rolled_back
+    # a statement that succeeds never triggers it
+    ws.tx_actions.clear()
+    host.dispatch(ws, srv, {**base, 'sub_action': 'execute', 'mode': 'statement', 'sql_source': 'SELECT 1 FROM RDB$DATABASE'})
+    assert not any(action == 'rollback' for _sid, action in ws.tx_actions)

@@ -409,6 +409,41 @@ direction). Open: the older provider-workspace SQL console still embeds
 ``Dialogs/FirebirdQueryHistory.jsx`` (same store, ``query_history_*`` actions); it
 goes when that console is retired. No check on the real demo yet.
 
+Editor commands and session options (owner direction, 2026-12-15)
+------------------------------------------------------------------
+
+EDC-01. The shared code editor already has find, replace, go to line and column,
+toggle comment and format, on keyboard shortcuts set in preferences. The SQL
+Editor also offers them in its Edit menu (Find, Replace, Go to Line, Toggle
+Comment, Uppercase Selection, Lowercase Selection), so they can be found without
+knowing the shortcut. Both routes run the same commands (``commandsRef`` of
+``ReactCodeMirror``). Case changes act on the selection only.
+
+EDC-02. **Roll Back on Error** (Query menu, off by default, per editor): when a
+statement fails while a transaction is open (auto-commit off), the host rolls it
+back and says so in Messages. It never acts in auto-commit, and never after a
+success. It is offered for the engines that have an editor transaction.
+
+EDC-03. **Rows per fetch** in the fetch-limits dialog offers 100, 500, 1000,
+5000 and 10000 as quick choices beside the free entry; it sets the maximum rows
+buffered.
+
+EDC-04. Not built, with reasons. *Use server cursor*: the host already pages a
+bounded buffer (page size, maximum rows), so a cursor option would be a second
+way to bound the same fetch; no engine need is recorded. *Notifications*
+(LISTEN/NOTIFY): needs the PostgreSQL provider to listen on the retained session
+and report notifications, which does not exist; an owner decision is needed
+before a provider operation is specified. *Connection bar* (switch server or
+database in the open editor): the unified design opens an editor from an object
+in the browser tree, so a different database is a different editor; kept as a
+design position, owner to confirm. *End-of-line indicator*: the editor holds
+text with ``\n`` and does not preserve a file's line endings, so there is
+nothing true to show.
+
+Status, 2026-12-15: EDC-01 to EDC-03 implemented and tested; EDC-04 open. The
+status bar already shows endpoint, transaction state, terminator, result and row
+counts, elapsed time and line and column.
+
 Open details and required follow-up
 -----------------------------------
 

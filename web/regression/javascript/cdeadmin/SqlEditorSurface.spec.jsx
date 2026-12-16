@@ -680,6 +680,29 @@ describe('Surface 2 — SqlEditorSurface & SurfaceExportDialog', () => {
     expect(document.querySelector('[data-cdeadmin-qa-key="sql-editor-surface"]')).not.toBeNull();
   });
 
+  test('the Edit menu offers the editor commands and the Query menu a roll-back-on-error switch the host receives', async () => {
+    const postMock = jest.fn(async () => makeSqlHostResponse());
+    await act(async () => {
+      render(<TestShell><SqlSurfaceLauncher postMock={postMock} /></TestShell>);
+    });
+    await act(async () => { fireEvent.click(screen.getByRole('menuitem', {name: 'Edit'})); });
+    for (const suffix of ['find', 'replace', 'goto_line', 'toggle_comment', 'upper_case', 'lower_case']) {
+      expect(document.querySelector(`[data-command-id$=".${suffix}"]`)).not.toBeNull();
+    }
+    const labels = ['Find…', 'Replace…', 'Go to Line…', 'Toggle Comment', 'Uppercase Selection', 'Lowercase Selection'];
+    labels.forEach((label) => expect(document.querySelector(`[aria-label="${label}"]`)).not.toBeNull());
+    await act(async () => {
+      fireEvent.click(document.querySelector('[data-command-id$=".goto_line"]'));
+    });
+    await act(async () => { fireEvent.click(screen.getByRole('menuitem', {name: 'Query'})); });
+    const rollback = document.querySelector('[data-command-id$=".auto_rollback"]');
+    expect(rollback).not.toBeNull();
+    await act(async () => { fireEvent.click(rollback); });
+    expect(postMock).toHaveBeenCalledWith(expect.objectContaining({
+      request: expect.objectContaining({sub_action: 'set_options', auto_rollback: true}),
+    }));
+  });
+
   test('the Scratch Pad view keeps text for the tab and offers insert and replace', async () => {
     const postMock = jest.fn(async () => makeSqlHostResponse());
     await act(async () => {

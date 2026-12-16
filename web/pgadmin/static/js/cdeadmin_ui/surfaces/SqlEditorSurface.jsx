@@ -40,6 +40,7 @@ import {sqlEditorActionHints} from './surfaceActionHints';
 import {Box} from '../primitives/Layout';
 import {Button} from '../primitives/Button';
 import {TextArea, TextField} from '../primitives/Field';
+import {Select} from '../primitives/Choice';
 import {ScratchScrollArea} from '../base/ScratchScrollArea';
 import ContextMenu from '../navigation/ContextMenu';
 import {Dialog} from '../overlays/Dialog';
@@ -298,6 +299,7 @@ export default function SqlEditorSurface({
   const instId = instanceScope?.instanceId || 'sql-surface-standalone';
   const surfaceIdRef = useRef(`ss-${instId}`);
   const editorRef = useRef(null);
+  const editorCommandsRef = useRef(null);   // find, replace, go to line, comment, case: set by the shared editor
   const fileInputRef = useRef(null);
   const canvasApiRef = useRef(null);
   const resourcesRef = useRef(resources);
@@ -2139,6 +2141,14 @@ export default function SqlEditorSurface({
         setSurfaceError(error?.message || String(error));
       }
     },
+    setAutoRollback: async (nextVal) => {
+      setSurfaceError('');
+      try {
+        applyHostState(await callHost('set_options', {auto_rollback: nextVal}));
+      } catch (error) {
+        setSurfaceError(error?.message || String(error));
+      }
+    },
     selectResultIndex: async (idx) => {
       const resp = await callHost('select_result', {result_index: idx});
       applyHostState(resp);
@@ -3846,6 +3856,14 @@ export default function SqlEditorSurface({
         ? T_ACTION_STATUS.DISABLED : T_ACTION_STATUS.ENABLED}
     );
 
+    const autoRollbackId = reg(
+      'auto_rollback',
+      'action.check',
+      gettext('Roll Back on Error'),
+      () => handlersRef.current.setAutoRollback(!hostData?.auto_rollback),
+      {checked: Boolean(hostData?.auto_rollback), status: executing ? T_ACTION_STATUS.DISABLED : T_ACTION_STATUS.ENABLED}
+    );
+
     // Record & Bookmark Navigation Group (|< << < > >> >| ! !< !>) — Surface 1 parity!
     const winOff = hostData?.window_offset || 0;
     const winSz = hostData?.window_size || limitsDraft.pageSize || 200;
@@ -4026,6 +4044,13 @@ export default function SqlEditorSurface({
     const scratchId = reg('scratch_drawer', 'action.savepoint', gettext('Scratch Pad'), () =>
       handlersRef.current.openRightDrawerWith({panel: 'scratch'})
     );
+    const editorCommand = (key, label, run) => reg(key, 'action.script', label, () => run(editorCommandsRef.current));
+    const findId = editorCommand('find', gettext('Find…'), (c) => c?.find());
+    const replaceId = editorCommand('replace', gettext('Replace…'), (c) => c?.replace());
+    const gotoLineId = editorCommand('goto_line', gettext('Go to Line…'), (c) => c?.gotoLine());
+    const toggleCommentId = editorCommand('toggle_comment', gettext('Toggle Comment'), (c) => c?.toggleComment());
+    const upperCaseId = editorCommand('upper_case', gettext('Uppercase Selection'), (c) => c?.upperCase());
+    const lowerCaseId = editorCommand('lower_case', gettext('Lowercase Selection'), (c) => c?.lowerCase());
     const askAiId = reg('ask_ai', 'tool.ai', gettext('Ask AI'), () =>
       handlersRef.current.openRightDrawerWith({panel: 'ai'})
     );
@@ -4312,7 +4337,7 @@ export default function SqlEditorSurface({
             controls: [
               ...(startTransactionId ? [startTransactionId] : []),
               ...(prepareTransactionId ? [prepareTransactionId] : []),
-              commitId, rollbackId, autocommitId,
+              commitId, rollbackId, autocommitId, autoRollbackId,
             ],
           },
           {
@@ -4545,6 +4570,7 @@ export default function SqlEditorSurface({
           {id: `${pfx}.m.commit`, actionId: commitId, label: gettext('Commit Transaction'), index: 50},
           {id: `${pfx}.m.rollback`, actionId: rollbackId, label: gettext('Rollback Transaction'), index: 60},
           {id: `${pfx}.m.autocommit`, actionId: autocommitId, label: gettext('Auto-Commit'), index: 70},
+          {id: `${pfx}.m.auto_rollback`, actionId: autoRollbackId, label: gettext('Roll Back on Error'), index: 72},
           {id: `${pfx}.m.sep2`, type: 'separator', index: 75},
           {id: `${pfx}.m.open_sql`, actionId: openSqlFileId, label: gettext('Open .sql File…'), index: 80},
           {id: `${pfx}.m.qq`, actionId: quickQueriesId, label: gettext('Quick Queries…'), index: 90},
@@ -4559,6 +4585,13 @@ export default function SqlEditorSurface({
         index: 20,
         label: gettext('Edit'),
         items: [
+          {id: `${pfx}.m.find`, actionId: findId, label: gettext('Find…'), index: 1},
+          {id: `${pfx}.m.replace`, actionId: replaceId, label: gettext('Replace…'), index: 2},
+          {id: `${pfx}.m.goto_line`, actionId: gotoLineId, label: gettext('Go to Line…'), index: 3},
+          {id: `${pfx}.m.toggle_comment`, actionId: toggleCommentId, label: gettext('Toggle Comment'), index: 4},
+          {id: `${pfx}.m.upper_case`, actionId: upperCaseId, label: gettext('Uppercase Selection'), index: 5},
+          {id: `${pfx}.m.lower_case`, actionId: lowerCaseId, label: gettext('Lowercase Selection'), index: 6},
+          {id: `${pfx}.m.sep_edit`, type: 'separator', index: 8},
           {id: `${pfx}.m.fmt`, actionId: formatSqlId, label: gettext('Format SQL'), index: 10},
           {id: `${pfx}.m.ask_ai`, actionId: askAiId, label: gettext('Ask AI'), index: 12},
           {id: `${pfx}.m.macros`, actionId: macrosId, label: gettext('Macros'), index: 14},
@@ -4895,6 +4928,7 @@ export default function SqlEditorSurface({
         autocomplete
         autocompleteOnKeyPress
         customKeyMap={editorKeyMap}
+        commandsRef={editorCommandsRef}
         currEditor={(view) => {
           editorRef.current = view;
         }}
@@ -6105,6 +6139,13 @@ export default function SqlEditorSurface({
             onChange={(e) =>
               setLimitsDraft((p) => ({...p, pageSize: Number(e.target.value) || 200}))
             }
+          />
+          <Select
+            label={gettext('Rows per fetch')}
+            value={[100, 500, 1000, 5000, 10000].includes(Number(limitsDraft.maxRows)) ? String(limitsDraft.maxRows) : ''}
+            onChange={(value) => value && setLimitsDraft((p) => ({...p, maxRows: Number(value)}))}
+            options={[{value: '', label: gettext('Custom')},
+              ...[100, 500, 1000, 5000, 10000].map((n) => ({value: String(n), label: String(n)}))]}
           />
           <TextField
             label={gettext('Max Buffered Rows')}
