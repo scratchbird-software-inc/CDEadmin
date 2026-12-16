@@ -74,6 +74,9 @@ import FieldTypeDefaultsDialog from './FieldTypeDefaultsDialog';
 import ColumnDisplaySettingsDialog from './ColumnDisplaySettingsDialog';
 import SurfaceMetadata from './SurfaceMetadata';
 import SqlAiPanel from './SqlAiPanel';
+import SqlMacrosPanel from './SqlMacrosPanel';
+import SqlScratchPad from './SqlScratchPad';
+import {macroEntries, macroKeymap, substituteSelection} from './sqlMacros';
 import {convertRecordField, recordConversionPair, useRecordConversions} from './recordConversions';
 import ColumnOrderDialog from './RecordColumnOrderDialog';
 import {
@@ -582,6 +585,25 @@ export default function SqlEditorSurface({
     },
     [instId]
   );
+
+  // Macros are snippets with a chord (data_navigator_surfaces.rst MAC-01). They need the whole list, not the drawer's filtered one.
+  const [macroSnippets, setMacroSnippets] = useState(EMPTY_ARRAY);
+  const refreshMacros = useCallback(async () => {
+    try {
+      const res = await callHost('list_snippets', {});
+      const list = res?.snippets?.snippets || res?.snippets;
+      if (Array.isArray(list)) setMacroSnippets(list);
+    } catch {
+      // Non-fatal in offline/unit setups
+    }
+  }, [callHost]);
+  // The inherited Query Tool's macros are imported once per person (MAC-05); the host remembers that it has.
+  const legacyMacrosTried = useRef(false);
+  useEffect(() => {
+    if (legacyMacrosTried.current) { refreshMacros(); return; }
+    legacyMacrosTried.current = true;
+    callHost('import_legacy_macros', {}).catch(() => null).finally(() => refreshMacros());
+  }, [callHost, refreshMacros]);
 
   const refreshSnippets = useCallback(
     async (overrides = {}) => {
@@ -1239,13 +1261,16 @@ export default function SqlEditorSurface({
 
   const runSql = useCallback(
     async (mode = 'statement', skipParamPrompt = false, extraExecFlags = {}) => {
-      const liveText = editorRef.current?.getValue?.() ?? sqlTextRef.current;
-      if (liveText !== sqlTextRef.current) {
-        setSqlText(liveText);
+      const {macroSql, ...execFlags} = extraExecFlags;
+      const editorText = editorRef.current?.getValue?.() ?? sqlTextRef.current;
+      if (macroSql == null && editorText !== sqlTextRef.current) {
+        setSqlText(editorText);
       }
-      const liveSel = editorRef.current?.getSelection?.() ?? selectionText;
+      // A macro runs its own SQL; the editor's text is left alone (data_navigator_surfaces.rst MAC-03).
+      const liveText = macroSql ?? editorText;
+      const liveSel = macroSql != null ? '' : (editorRef.current?.getSelection?.() ?? selectionText);
       const cur = editorRef.current?.getCursor?.();
-      const cursorOffset = computeCursorOffset(liveText, cur || {line: cursorPos.line, ch: cursorPos.col - 1});
+      const cursorOffset = macroSql != null ? 0 : computeCursorOffset(liveText, cur || {line: cursorPos.line, ch: cursorPos.col - 1});
 
       if (!String(liveText || '').trim()) return;
 
@@ -1254,7 +1279,7 @@ export default function SqlEditorSurface({
         sqlSource: liveText,
         selectionText: mode === 'statement' ? liveSel : '',
         cursorOffset,
-        ...extraExecFlags,
+        ...execFlags,
       };
 
       if (!skipParamPrompt && mode !== 'explain') {
@@ -1851,6 +1876,19 @@ export default function SqlEditorSurface({
       cur === SQL_SURFACE_VIEWS.SQL_DATA ? SQL_SURFACE_VIEWS.SQL_DATA : SQL_SURFACE_VIEWS.SQL
     );
   }, []);
+
+  // A macro runs (or inserts) its own SQL with $SELECTION$ replaced (data_navigator_surfaces.rst MAC-03).
+  const runMacro = useCallback((macro) => {
+    const selection = editorRef.current?.getSelection?.() ?? '';
+    const sql = substituteSelection(macro.sql, selection);
+    if (!sql.trim()) return;
+    if (macro.run) {
+      handlersRef.current.runSql('script', false, {macroSql: sql});
+    } else {
+      insertSnippetText(sql, false);
+    }
+  }, [insertSnippetText]);
+  const macros = useMemo(() => macroEntries(macroSnippets), [macroSnippets]);
 
   const openSaveDialog = useCallback(
     (kind = 'quick_query', fromSelection = false, effectiveQuery = null) => {
@@ -3117,6 +3155,45 @@ export default function SqlEditorSurface({
       );
     }
 
+    if (ds.panel === 'macros') {
+      return (
+        <SqlMacrosPanel
+          snippets={macroSnippets}
+          current={{sql: editorRef.current?.getValue?.() ?? sqlTextRef.current, selection: editorRef.current?.getSelection?.() ?? selectionText}}
+          engineId={normEngine || 'ansi'}
+          disabled={executing}
+          onRun={runMacro}
+          onSave={async (snippet) => {
+            const res = await callHost('save_snippet', {snippet: {...snippet, scope: snippet.scope || 'personal'}});
+            if (res?.snippets) setSnippetsPayload(res.snippets);
+            await refreshMacros();
+          }}
+          onDelete={async (id) => {
+            const res = await callHost('delete_snippet', {snippet_id: id});
+            if (res?.snippets) setSnippetsPayload(res.snippets);
+            await refreshMacros();
+          }}
+        />
+      );
+    }
+
+    if (ds.panel === 'scratch') {
+      return (
+        <SqlScratchPad
+          storageKey={instId}
+          onInsert={(text) => insertSnippetText(text, false)}
+          onReplace={(text) => insertSnippetText(text, true)}
+          onSaveSnippet={async (text) => {
+            const first = text.trim().split('\n')[0].slice(0, 60) || gettext('Scratch note');
+            const res = await callHost('save_snippet', {snippet: {title: first, sql_text: text, engine_id: normEngine || 'ansi',
+              scope: 'personal', tags: []}});
+            if (res?.snippets) setSnippetsPayload(res.snippets);
+            await refreshMacros();
+          }}
+        />
+      );
+    }
+
     if (ds.panel === 'ai') {
       const errorMessage = (hostData?.messages || []).filter((msg) => msg.severity === 'error').map((msg) => msg.text || msg.message)
         .filter(Boolean).slice(-1)[0] || surfaceError || '';
@@ -3500,6 +3577,16 @@ export default function SqlEditorSurface({
     visualFidelity,
     visualLossNotes,
     visualModel,
+    macroSnippets,
+    runMacro,
+    refreshMacros,
+    instId,
+    normEngine,
+    executing,
+    hostData,
+    surfaceError,
+    languageProfile,
+    engineId,
   ]);
 
   const renderRightDrawerRef = useRef(renderRightDrawerContent);
@@ -3974,7 +4061,13 @@ export default function SqlEditorSurface({
     const historyDrawerId = reg('history_drawer', 'action.history', gettext('History'), () =>
       handlersRef.current.openRightDrawerWith({panel: 'history'})
     );
-    const askAiId = reg('ask_ai', 'tool.ai', gettext('Ask AI…'), () =>
+    const macrosId = reg('macros_drawer', 'action.savepoint', gettext('Macros'), () =>
+      handlersRef.current.openRightDrawerWith({panel: 'macros'})
+    );
+    const scratchId = reg('scratch_drawer', 'action.savepoint', gettext('Scratch Pad'), () =>
+      handlersRef.current.openRightDrawerWith({panel: 'scratch'})
+    );
+    const askAiId = reg('ask_ai', 'tool.ai', gettext('Ask AI'), () =>
       handlersRef.current.openRightDrawerWith({panel: 'ai'})
     );
     const saveAnyId = reg('save_any', 'action.save', gettext('Save…'), () =>
@@ -4289,7 +4382,7 @@ export default function SqlEditorSurface({
             id: 'library',
             sectionId: 'SEC-QLIB',
             label: gettext('Snippets & Saved'),
-            controls: [snippetsDrawerId, quickQueriesId, historyDrawerId, saveAnyId],
+            controls: [snippetsDrawerId, macrosId, scratchId, quickQueriesId, historyDrawerId, askAiId, saveAnyId],
           },
         ],
       },
@@ -4508,7 +4601,9 @@ export default function SqlEditorSurface({
         label: gettext('Edit'),
         items: [
           {id: `${pfx}.m.fmt`, actionId: formatSqlId, label: gettext('Format SQL'), index: 10},
-          {id: `${pfx}.m.ask_ai`, actionId: askAiId, label: gettext('Ask AI…'), index: 12},
+          {id: `${pfx}.m.ask_ai`, actionId: askAiId, label: gettext('Ask AI'), index: 12},
+          {id: `${pfx}.m.macros`, actionId: macrosId, label: gettext('Macros'), index: 14},
+          {id: `${pfx}.m.scratch`, actionId: scratchId, label: gettext('Scratch Pad'), index: 16},
           {id: `${pfx}.m.sep_e1`, type: 'separator', index: 15},
           {
             id: `${pfx}.m.copy_res`,
@@ -4661,6 +4756,8 @@ export default function SqlEditorSurface({
         {id: 'snippets', label: gettext('Snippets')},
         {id: 'visual_inspector', label: gettext('Builder')},
         {id: 'history', label: gettext('History')},
+        {id: 'macros', label: gettext('Macros')},
+        {id: 'scratch', label: gettext('Scratch Pad')},
         {id: 'ai', label: gettext('AI')},
       ],
       actions: regList,
@@ -4747,8 +4844,9 @@ export default function SqlEditorSurface({
           return true;
         },
       },
+      ...macroKeymap(macros, (macro) => runMacro(macro)),
     ],
-    []
+    [macros, runMacro]
   );
 
   // Render SQL Editor Pane
@@ -4792,6 +4890,11 @@ export default function SqlEditorSurface({
               id: 'ctx-save-snippet',
               label: gettext('Save Selection as Tagged Snippet…'),
               onSelect: () => openSaveDialog('snippet', true),
+            },
+            {
+              id: 'ctx-add-macro',
+              label: gettext('Add to Macros'),
+              onSelect: () => handlersRef.current.openRightDrawerWith({panel: 'macros'}),
             },
             {
               id: 'ctx-save-qq',

@@ -138,3 +138,4 @@ Not verified: that the governed AI module works end to end on this build, and wh
 
 - **Query history:** the new SQL Editor's history drawer also contains `SqlPersistentHistoryPanel` (persisted history, with a dialect scope for Firebird), which section 4 and gap 4 did not account for. Persistence exists; duration, rows affected, day grouping and removal in that panel are still unchecked. Treat gap 4 as Partial, not Absent, until it is checked.
 - **AI assistant:** first slice built; see `docs/AI_SQL_EDITOR_HANDOFF_DESIGN.md` section 8. Gap 10 is now "implemented, awaiting live proof".
+- **Macros and Scratch Pad (gaps 5 and 6):** specified (`data_navigator_surfaces.rst` MAC and SCR rules) and implemented, with automated tests; no click-through on the demo yet.

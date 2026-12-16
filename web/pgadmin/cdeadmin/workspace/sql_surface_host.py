@@ -651,6 +651,71 @@ class SqlSnippetsStore:
                 cleaned.append(norm)
         return cleaned
 
+    # -- macros (docs/en_US/data_navigator_surfaces.rst MAC-01..MAC-03) --------------------------------------------------------
+    MACRO_CHORD = re.compile(r'^(?:Alt\+|Ctrl\+Shift\+)[0-9A-Z]$')
+
+    @classmethod
+    def normalize_macro(cls, value: Any) -> dict[str, Any] | None:
+        """A snippet's ``macro`` object, or None when it is not a macro. An empty chord is allowed (an imported macro that
+        still needs one); a chord outside MAC-02 is refused."""
+        if value in (None, False, ''):
+            return None
+        if not isinstance(value, dict):
+            raise ValueError('A macro must be an object with a chord and a run flag.')
+        chord = str(value.get('chord') or '').strip()
+        if chord and not cls.MACRO_CHORD.match(chord):
+            raise ValueError('The chord must be Alt+ or Ctrl+Shift+ followed by 0-9 or A-Z.')
+        return {'chord': chord, 'run': bool(value.get('run', True))}
+
+    def _chord_holder(self, user_id: int, engine_id: str, chord: str, own_id: str) -> str:
+        """The title of another macro of this person that holds the chord for the engine, or ''."""
+        records = self._db.list_metrics_history_records('sql_snippet', user_id=int(user_id), limit=2000)
+        for record in records:
+            payload = record.get('payload')
+            if not isinstance(payload, dict) or str(payload.get('snippet_id')) == own_id:
+                continue
+            macro = payload.get('macro')
+            if not isinstance(macro, dict) or macro.get('chord') != chord:
+                continue
+            if int(payload.get('owner_user_id') or 0) != int(user_id):
+                continue
+            other = str(payload.get('engine_id') or 'ansi')
+            # an engine-neutral ('ansi') macro is offered on every engine, so it collides with every engine's chords
+            if other == engine_id or 'ansi' in (other, engine_id):
+                return str(payload.get('title') or payload.get('snippet_id'))
+        return ''
+
+    LEGACY_MARKER = ('sql_surface', 'legacy_macros_imported')
+
+    def import_legacy_macros(self, user_id: int, rows: list[dict[str, Any]]) -> dict[str, Any]:
+        """MAC-05: the person's rows of the inherited ``user_macros`` table become personal snippets, once. ``rows`` hold
+        ``id``, ``name``, ``sql`` and the inherited key (``alt``, ``control``, ``key``). Nothing inherited is changed or deleted."""
+        domain, key = self.LEGACY_MARKER
+        if self._db.get_user_preference(int(user_id), domain, key, False):
+            return {'imported': 0, 'needs_chord': 0, 'already': True}
+        imported = needs = 0
+        used: set[str] = set()
+        for row in rows or []:
+            letter = str(row.get('key') or '').strip().upper()
+            chord = ''
+            if len(letter) == 1 and letter.isalnum():
+                chord = ('Alt+' if row.get('alt') else 'Ctrl+Shift+' if row.get('control') else '') + letter
+                if not self.MACRO_CHORD.match(chord) or chord in used:
+                    chord = ''
+            sid = 'legacy-macro-%s' % row.get('id')
+            if self.get_snippet(sid):
+                continue
+            if chord and self._chord_holder(user_id, 'ansi', chord, sid):
+                chord = ''
+            self.save_snippet(user_id, {'snippet_id': sid, 'title': str(row.get('name') or 'Macro'), 'engine_id': 'ansi',
+                                        'sql_text': str(row.get('sql') or ''), 'scope': 'personal',
+                                        'macro': {'chord': chord, 'run': True}})
+            used.add(chord) if chord else None
+            imported += 1
+            needs += 0 if chord else 1
+        self._db.save_user_preference(int(user_id), domain, key, True)
+        return {'imported': imported, 'needs_chord': needs, 'already': False}
+
     def save_snippet(
         self,
         user_id: int,
@@ -668,6 +733,11 @@ class SqlSnippetsStore:
         project_id = str(payload.get('project_id') or '').strip()
         favorite = bool(payload.get('favorite'))
         sql_text = str(payload.get('sql_text') or '')
+        macro = self.normalize_macro(payload.get('macro'))
+        if macro and macro['chord']:
+            holder = self._chord_holder(user_id, engine_id, macro['chord'], sid)
+            if holder:
+                raise ValueError('%s is already used by the macro "%s".' % (macro['chord'], holder))
         tags = self._normalize_tags(payload.get('tags'))
         if engine_id and engine_id not in tags:
             tags.insert(0, engine_id)
@@ -685,6 +755,7 @@ class SqlSnippetsStore:
             'favorite': favorite,
             'sql_text': sql_text,
             'tags': sorted(set(tags)),
+            **({'macro': macro} if macro else {}),
             'updated_at': now,
         }
         self._db.save_metrics_history_record(
@@ -716,6 +787,7 @@ class SqlSnippetsStore:
             'favorite': bool(p.get('favorite')),
             'sql_text': str(p.get('sql_text') or ''),
             'tags': sorted(str(t) for t in (p.get('tags') or [])),
+            **({'macro': p['macro']} if isinstance(p.get('macro'), dict) else {}),
             'updated_at': str(p.get('updated_at') or rec['updated_at']),
         }
 
@@ -806,6 +878,7 @@ class SqlSnippetsStore:
                 'favorite': bool(r.get('favorite')),
                 'sql_text': str(r.get('sql_text') or ''),
                 'tags': item_tags,
+                **({'macro': r['macro']} if isinstance(r.get('macro'), dict) else {}),
                 'updated_at': str(r.get('updated_at') or ''),
             })
 
@@ -5437,6 +5510,20 @@ class SqlSurfaceHostService:
                     user_id, engine_id=request.get('engine_id')
                 ),
             }
+
+        if sub_action == 'import_legacy_macros':
+            rows = []
+            try:
+                from pgadmin.model import Macros, UserMacros
+                for found in (UserMacros.query.filter_by(uid=user_id).all()):
+                    key = Macros.query.filter_by(id=found.mid).first() if found.mid else None
+                    rows.append({'id': found.id, 'name': found.name, 'sql': found.sql,
+                                 'alt': bool(key and key.alt), 'control': bool(key and key.control),
+                                 'key': key.key if key else ''})
+            except Exception:                       # the inherited database is not present: nothing to import
+                rows = []
+            return {**self.snippets_store.import_legacy_macros(user_id, rows),
+                    'snippets': self.snippets_store.search_snippets(user_id, engine_id=request.get('engine_id'))}
 
         if sub_action in ('snippets_delete', 'delete_snippet'):
             deleted = self.snippets_store.delete_snippet(

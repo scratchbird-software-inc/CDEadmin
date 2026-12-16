@@ -1637,3 +1637,62 @@ def test_visual_builder_recursive_cte_and_window_analytics_compile_and_execute_l
     assert resynced['model']['ctes'][0]['recursive'] is True
     assert len(resynced['model']['windows']) == 1
 
+
+
+def test_a_macro_is_a_snippet_with_a_chord_that_is_unique_per_person_and_engine(tmp_path):
+    store = SqlSnippetsStore(tmp_path / 'macros.db')
+    first = store.save_snippet(1, {'title': 'Row count', 'engine_id': 'postgresql', 'sql_text': 'select count(*) from $SELECTION$',
+                                   'macro': {'chord': 'Alt+C', 'run': True}})
+    assert first['macro'] == {'chord': 'Alt+C', 'run': True}
+    listed = [i for i in store.search_snippets(1, engine_id='postgresql')['snippets'] if i.get('macro')]
+    assert [i['title'] for i in listed] == ['Row count'] and listed[0]['macro']['chord'] == 'Alt+C'
+    # the same chord for the same engine is refused, naming the holder; another engine or another person may use it
+    with pytest.raises(ValueError, match='Row count'):
+        store.save_snippet(1, {'title': 'Other', 'engine_id': 'postgresql', 'sql_text': 'select 1', 'macro': {'chord': 'Alt+C'}})
+    assert store.save_snippet(1, {'title': 'Other engine', 'engine_id': 'mysql', 'sql_text': 'select 1',
+                                  'macro': {'chord': 'Alt+C'}})['macro']['chord'] == 'Alt+C'
+    assert store.save_snippet(2, {'title': 'Someone else', 'engine_id': 'postgresql', 'sql_text': 'select 1',
+                                  'macro': {'chord': 'Alt+C'}})['macro']['chord'] == 'Alt+C'
+    # saving the macro again keeps its own chord; run=False means insert only
+    again = store.save_snippet(1, {'snippet_id': first['snippet_id'], 'title': 'Row count', 'engine_id': 'postgresql',
+                                   'sql_text': 'select 1', 'macro': {'chord': 'Alt+C', 'run': False}})
+    assert again['macro'] == {'chord': 'Alt+C', 'run': False}
+
+
+@pytest.mark.parametrize('chord', ['F5', 'Ctrl+C', 'Alt+a', 'Alt+10', 'Ctrl+Shift+', 'Shift+A'])
+def test_chords_outside_the_rule_are_refused(tmp_path, chord):
+    store = SqlSnippetsStore(tmp_path / 'macros.db')
+    with pytest.raises(ValueError):
+        store.save_snippet(1, {'title': 'x', 'sql_text': 'select 1', 'macro': {'chord': chord}})
+
+
+def test_an_imported_macro_may_wait_for_a_chord_and_a_plain_snippet_has_no_macro(tmp_path):
+    store = SqlSnippetsStore(tmp_path / 'macros.db')
+    waiting = store.save_snippet(1, {'title': 'Needs key', 'sql_text': 'select 1', 'macro': {'chord': ''}})
+    plain = store.save_snippet(1, {'title': 'Plain', 'sql_text': 'select 2'})
+    assert waiting['macro'] == {'chord': '', 'run': True} and 'macro' not in plain
+
+
+def test_legacy_macros_import_once_with_mapped_chords_and_never_collide(tmp_path):
+    store = SqlSnippetsStore(tmp_path / 'legacy.db')
+    rows = [{'id': 1, 'name': 'Count', 'sql': 'select count(*) from $SELECTION$', 'alt': True, 'control': False, 'key': 'c'},
+            {'id': 2, 'name': 'Peek', 'sql': 'select * from $SELECTION$', 'alt': False, 'control': True, 'key': '1'},
+            {'id': 3, 'name': 'Clash', 'sql': 'select 1', 'alt': True, 'control': False, 'key': 'C'},
+            {'id': 4, 'name': 'Odd', 'sql': 'select 2', 'alt': True, 'control': False, 'key': 'F5'}]
+    result = store.import_legacy_macros(1, rows)
+    assert result == {'imported': 4, 'needs_chord': 2, 'already': False}
+    by_title = {i['title']: i for i in store.search_snippets(1, engine_id='postgresql')['snippets'] if i.get('macro')}
+    assert by_title['Count']['macro'] == {'chord': 'Alt+C', 'run': True}
+    assert by_title['Peek']['macro']['chord'] == 'Ctrl+Shift+1'
+    assert by_title['Clash']['macro']['chord'] == '' and by_title['Odd']['macro']['chord'] == ''
+    # once only: a macro the person deletes does not come back
+    store.delete_snippet(1, by_title['Count']['snippet_id'])
+    assert store.import_legacy_macros(1, rows) == {'imported': 0, 'needs_chord': 0, 'already': True}
+    assert 'Count' not in {i['title'] for i in store.search_snippets(1, engine_id='postgresql')['snippets']}
+
+
+def test_an_engine_neutral_macro_blocks_the_chord_on_every_engine(tmp_path):
+    store = SqlSnippetsStore(tmp_path / 'ansi.db')
+    store.save_snippet(1, {'title': 'Everywhere', 'engine_id': 'ansi', 'sql_text': 'select 1', 'macro': {'chord': 'Alt+E'}})
+    with pytest.raises(ValueError, match='Everywhere'):
+        store.save_snippet(1, {'title': 'PG', 'engine_id': 'postgresql', 'sql_text': 'select 1', 'macro': {'chord': 'Alt+E'}})

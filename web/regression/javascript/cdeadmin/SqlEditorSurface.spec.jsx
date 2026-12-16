@@ -658,6 +658,40 @@ describe('Surface 2 — SqlEditorSurface & SurfaceExportDialog', () => {
     );
   });
 
+  test('macros come from the snippet store, run their own SQL from the drawer, and leave the editor text alone', async () => {
+    const macro = {snippet_id: 'm1', title: 'Customer count', sql_text: 'SELECT COUNT(*) FROM CUSTOMERS', scope: 'personal',
+      engine_id: 'firebird', tags: ['firebird'], macro: {chord: 'Alt+C', run: true}};
+    const postMock = jest.fn(async ({request}) => {
+      if (request.sub_action === 'list_snippets') return {snippets: [macro], available_tags: [], active_tags: [], tag_mode: 'and'};
+      if (request.sub_action === 'check_parameters') return {parameters: []};
+      return makeSqlHostResponse();
+    });
+    await act(async () => {
+      render(<TestShell><SqlSurfaceLauncher postMock={postMock} initialSql="SELECT 1 FROM RDB$DATABASE" /></TestShell>);
+    });
+    await act(async () => { fireEvent.click(screen.getByRole('button', {name: 'Macros'})); });
+    expect(document.querySelector('[data-cdeadmin-qa-key="sql-surface-macros"]')).not.toBeNull();
+    expect(screen.getByText('Customer count')).toBeInTheDocument();
+    expect(screen.getByText('Alt+C')).toBeInTheDocument();
+    await act(async () => { fireEvent.click(screen.getByText('Run')); });
+    const executed = postMock.mock.calls.map(([call]) => call.request).filter((request) => request.sub_action === 'execute');
+    expect(executed).toHaveLength(1);
+    expect(executed[0].sql_source).toBe('SELECT COUNT(*) FROM CUSTOMERS');
+    expect(document.querySelector('[data-cdeadmin-qa-key="sql-editor-surface"]')).not.toBeNull();
+  });
+
+  test('the Scratch Pad view keeps text for the tab and offers insert and replace', async () => {
+    const postMock = jest.fn(async () => makeSqlHostResponse());
+    await act(async () => {
+      render(<TestShell><SqlSurfaceLauncher postMock={postMock} /></TestShell>);
+    });
+    await act(async () => { fireEvent.click(screen.getByRole('button', {name: 'Scratch Pad'})); });
+    const pad = screen.getByRole('textbox', {name: 'Scratch Pad'});
+    await act(async () => { fireEvent.change(pad, {target: {value: 'remember: id 42'}}); });
+    expect(window.sessionStorage.getItem('scratchrobin.sql-scratch.sql-customers-tab')).toBe('remember: id 42');
+    expect(screen.getByText('Insert at cursor')).not.toBeDisabled();
+  });
+
   test('SurfaceExportDialog dynamically switches format-specific settings for CSV/TSV, XLSX/ODS, and PDF', async () => {
     const onExportHost = jest.fn(async () => ({
       filename: 'report.pdf',

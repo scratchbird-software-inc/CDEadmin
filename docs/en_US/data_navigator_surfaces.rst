@@ -269,6 +269,70 @@ Additional owner decisions, 2026-11-18
   its metadata. When no object is selected, Information shows the effective
   query, including its filters and sorting.
 
+Macros and Scratch Pad (owner direction, 2026-12-15)
+----------------------------------------------------
+
+The SQL Editor has both, as in the inherited Query Tool, built on the stores the
+Editor already has (``docs/QUERY_TOOL_FEATURE_DIFF.md`` gaps 5 and 6). They are
+not new surfaces: each is a right-drawer view of the SQL Editor.
+
+MAC-01. A **macro** is a saved SQL item that runs from a key chord. It is a
+Tagged Snippet with a ``macro`` object, ``{chord, run}``, so it has a title, tags,
+description, engine, scope (personal or project) and favourite like any
+snippet, and it appears in the Snippets drawer with a chord badge. There is no
+second store.
+
+MAC-02. **Chords.** ``Alt+<key>`` or ``Ctrl+Shift+<key>`` where ``<key>`` is
+``0``-``9`` or ``A``-``Z``. Function keys and Ctrl-only chords are not offered,
+because F5, F9 and the browser and editor Ctrl shortcuts already have meanings.
+A chord is unique among a person's macros for one engine; saving a duplicate is
+refused with the name of the macro that holds it.
+
+MAC-03. **Running.** Pressing the chord in the editor runs the macro through the
+same path as Execute Statement: same parameter prompt, transaction handling,
+history entry, cancellation and messages. A macro with ``run: false`` inserts its
+SQL at the cursor instead. The placeholder ``$SELECTION$`` is replaced by the
+selected text (empty when nothing is selected), by literal substitution: the
+selection is never interpreted as a replacement pattern. The macro's SQL does not
+replace the editor's text.
+
+MAC-04. **Manage macros** is the Macros drawer view: list with chord, title and
+run/insert mode; New from the editor (selection or whole text, offered a chord
+that is free); Edit; Delete; Run. The Edit menu has "Macros" to open it, and the
+editor context menu offers "Add to macros" for a selection.
+
+MAC-05. **Migration.** A person's rows in the inherited ``user_macros`` table are
+imported once as personal snippets with ``run: true``, keeping their name and SQL.
+The inherited key (control or alt plus a key) maps to ``Ctrl+Shift+<key>`` or
+``Alt+<key>``; a key outside MAC-02 imports without a chord and is listed as
+needing one. Import is idempotent (keyed by the inherited id) and never deletes
+the inherited rows.
+
+SCR-01. The **Scratch Pad** is a free-text note area in the SQL Editor's right
+drawer, for text that is not part of the query: pasted values, notes, fragments.
+It is not executed and not sent anywhere, including to the AI assistant unless
+the person copies text out of it.
+
+SCR-02. Its text belongs to the open SQL Editor tab. It survives switching drawer
+views and re-rendering, is held only in the browser session for that tab, and is
+discarded when the tab is closed. Closing a tab with scratch text does not prompt.
+The drawer says this once, in the pad.
+
+SCR-03. Actions: Insert at cursor, Replace query (the same two actions the
+History and AI views offer), Save as snippet, Clear. Copying uses the editor's
+normal text controls.
+
+Status, 2026-12-15: MAC-01 to MAC-05 and SCR-01 to SCR-03 are implemented
+(``sql_surface_host.py`` snippet ``macro`` field, chord rule and uniqueness,
+legacy import with a once-only marker; ``SqlMacrosPanel.jsx``, ``sqlMacros.js``,
+``SqlScratchPad.jsx``; ribbon buttons in Snippets & Saved, Edit-menu entries,
+drawer tabs, and "Add to Macros" in the editor context menu, which opens the
+Macros view where New from editor takes the selection). Not done: a check on
+the real demo (no click-through yet). Tests:
+``test_sql_surface_host.py`` (macro, chord and legacy import cases),
+``SqlMacrosAndScratch.spec.jsx``, and two cases in ``SqlEditorSurface.spec.jsx``
+that run a macro from the drawer and keep Scratch Pad text.
+
 Open details and required follow-up
 -----------------------------------
 
