@@ -1,0 +1,208 @@
+.. _ui_standard:
+
+*****************************************
+ScratchRobin UI naming, interface and coding standard
+*****************************************
+
+*Owner direction, 2026-12-15. Status: first issue. It consolidates what
+``ui_unified_design.rst`` and ``compact_forms.rst`` already decide, adds the
+rulings below, and says for every rule whether a check enforces it today.
+Where it disagrees with those two documents, they are to be amended to match;
+until then the earlier text stands. The analysis behind it is
+``docs/UI_NORMALIZATION_REPORT.md``.*
+
+Owner rulings (2026-12-15)
+**************************
+
+1. The provider tree is the one interface for every engine, PostgreSQL
+   included. It becomes the default for PostgreSQL once it does everything the
+   inherited interface does (the removal gate below), not before.
+2. When the provider tree does everything the inherited interface does, the
+   inherited interface is removed. Nothing is kept as a second implementation.
+3. There is one naming, interface and coding standard (this document). An
+   engine differs from another only where the engine itself differs, and the
+   difference is declared in its descriptors, not coded into a shared surface.
+
+Removal gate for the inherited PostgreSQL interface
+***************************************************
+
+The inherited tree, its menus, its Query Tool and its node dialogs are removed
+in one revertible commit, with a dated note, when all of these hold and each
+has recorded evidence:
+
+G-1  Every inherited node type is classified in
+     ``tools/tests/test_postgresql_provider_tree_parity_matrix.py`` and every
+     mapped kind has an editor, with its recorded ``gaps`` either fixed or
+     owner-accepted one by one.
+G-2  Every inherited menu action and tool entry point has a provider
+     equivalent (including Count Rows, Truncate, Reset Statistics, Refresh,
+     Scripts and the shortcut keys), checked by a test that lists the inherited
+     actions.
+G-3  Every Query Tool capability is present in the Data Navigator SQL Editor or
+     is recorded as dropped by the owner (Query History, Scratch Pad, Macros,
+     Explain options, Notifications, Messages, Data Output, file open/save,
+     cancel, commit and rollback). This needs a written feature diff first.
+G-4  The tools (Backup, Restore, Import/Export, Maintenance, Grant Wizard,
+     Search Objects, Schema Diff, Debugger, PSQL) run as operation dialogs or
+     registered tools without a vendor binary, per the 2026-12-12 native
+     replacement decision.
+G-5  A click-through of every node kind on the provider tree, recorded per
+     kind. The click-through so far covers table (Edit, Preview SQL, Browse
+     data) and function (Debug) only (finding G17).
+G-6  The PostgreSQL security descriptor is complete, so the legacy host no
+     longer needs to refuse PostgreSQL registrations.
+G-7  ``verify_all.sh`` passes with the inherited tree switched off.
+
+Until then the per-server opt-in stays and the inherited tree remains the
+default; flipping the default is the same commit that closes G-1 to G-7.
+
+Naming standard
+***************
+
+N1  **One word per function.** A function has one label on every engine. The
+    label is chosen once, in the shared vocabulary, and engines reuse it.
+    Fixed vocabulary today: Browse data, Edit, Drop, To Diagram, Dashboard,
+    Edit dashboard, Search objects, Generate test data, Configure monitoring,
+    Import data, Export data, Backup, Restore, Maintenance, Manage privileges.
+    A new function proposes its label for the vocabulary before it ships.
+N2  **Sentence case**, imperative verb first, no trailing full stop. A trailing
+    ellipsis (``...``) means the action opens a dialog that needs more input.
+    "Search objects", not "Search Objects"; "Generate test data", not
+    "Generate PostgreSQL Test Data".
+N3  **Labels name the action, never the engine.** No engine name in a menu
+    label, tab title, dialog title or button. The engine is shown by where the
+    node is, not by repeating it. A native keyword that matters goes in help
+    text or in the dialog body ("Character set" with the keyword in help).
+    *Enforced:* the lint count ``engine_names_in_menu_labels`` (65 on
+    2026-12-15; ``tools/ui_lint_maximums.json``) may not grow. It must reach
+    zero; each cleaned label lowers the maximum in the same commit.
+N4  **Menu categories** are exactly the fixed list in ``ui_unified_design.rst``
+    Section 7 (Create, Open, Definition and lifecycle, Maintenance, Backup and
+    restore, Replication and availability, Security, Diagnostics, Refresh).
+    Names such as "Object workspace", "Generate SQL", "Object operations" and
+    "Information" that shipped menus use today are either added to Section 7 by
+    an owner decision or folded into the nine. *Not enforced yet*: open
+    decision D4 in the report.
+N5  **Tab names** come from the canonical list per object family (General,
+    Columns, Constraints, Partitions, Options, Security, Statistics, SQL and
+    the family's own). "Engine" is the holding tab for a native option that
+    fits no canonical tab and is never a place to collect more than a screen of
+    fields. A tab used by one engine and no family is proposed in the design's
+    open decisions. *Partly enforced* by the descriptor validator.
+N6  **Identifiers.** ``kind``, ``operation_id``, ``field_id`` and
+    ``command_id`` are lower-case snake or dotted ids; the same concept uses
+    the same id on every engine (``comment``, ``owner``, ``schema``,
+    ``tablespace``). Form files are ``<family>.form.json`` named by family, not
+    by engine. A user-visible string is never an id.
+N7  **Surfaces and tabs in open panels.** A data tab is titled with the
+    object's name, never its numeric id. A panel title is "<kind>: <name>".
+    (The PostgreSQL data tab shows the OID today; defect in the report.)
+N8  **Engine vocabulary in help only.** Engine-specific words ("TOAST", "ODS",
+    "VDBE") appear where the user is configuring that native feature, with a
+    plain-language label first.
+
+Interface standard
+******************
+
+I1  **Two data surfaces, one chrome.** Browse data is the Data Viewer. SQL is
+    the SQL Editor. Both come from the Data Navigator design
+    (``data_navigator_surfaces.rst``) and look the same on every engine: same
+    ribbon groups, same order, same drawers. An engine adds controls only
+    through declared engine tools (I6), in a fixed slot.
+I2  **Unsupported means absent, not disabled-by-default.** A control the engine
+    cannot do is not drawn. A control the engine can do but cannot do right now
+    is shown disabled with the reason on hover (not connected, version too
+    old, permission missing, utility not installed).
+I3  **Every feature the engine has is reachable.** Each native object kind,
+    option and operation has a typed control or a grid, a place in a family
+    tab or a menu, and a descriptor entry. A backend operation without a
+    ``ui_descriptors`` entry is not counted as surfaced
+    (``firebird_functional_completion.rst``). No raw JSON or free-text "native
+    action" controls.
+I4  **Menus.** One structure for every node on every engine: the quick actions
+    at the top (Edit, Drop, Browse data, and the object's common quick actions),
+    then the fixed categories (N4). Every action that has a shortcut shows it,
+    and the same action has the same shortcut on every engine. A submenu with
+    one item is flattened. Items an engine omits are not drawn.
+I5  **Forms.** An object is opened from the one tree and edited in its family
+    editor: the same tabs in the same order. Every mutating form has a SQL tab
+    showing the provider plan, and Apply and Cancel in the same place. No kind
+    pickers, operation pickers, in-panel trees or workspace tabs as a way to
+    reach an object. Density and geometry follow ``compact_forms.rst``.
+I6  **Engine tools.** A native capability that is more than a form (BLOB
+    stream reader, spatial staging, PRAGMA tuning, EDS pool) is a tool opened
+    from the Tools slot of the node's menu, declared in ``tools.json``, and
+    built from shared controls. It is not a separate surface and not a new
+    file under ``static/js/Dialogs/``.
+I7  **Large categories are grouped.** A menu category over about twelve
+    entries is grouped by object kind or function, or becomes a searchable
+    operations list. (SQLite Maintenance has 185 entries today.)
+I8  **Shared notices.** A notice appears only when it helps the user decide
+    something. Developer-facing text such as "the editor is intentionally
+    empty" is not shown on a working grid.
+I9  **Design system only.** UI code imports from ``cdeadmin_ui`` primitives,
+    not from ``@mui/*`` directly (lint: ``mui_imports_in_ui_code``). Colour,
+    language and scheme switch without a restart; every user-facing string is
+    translatable.
+I10 **Wording of problems.** An error says what failed, on what object, and
+    what the user can do. It never shows an internal exception name or an HTTP
+    status alone (the Browse data crash showed "status code 502").
+
+Coding standard
+***************
+
+C1  **Declarative first.** Forms, tree layout, operations, menu placement and
+    capability live in ``web/pgadmin/cdeadmin/ui_descriptors/<engine>/``. No
+    branches in ``relational_admin.py``, ``ProviderWorkspaceContent.jsx``,
+    ``server.js``, ``navigator.py``, ``context_menu.py`` or any shared
+    renderer. If a feature cannot be expressed in the descriptor, stop and
+    record an open decision naming the missing field or behaviour.
+C2  **No engine branches in UI code.** ``engine_id ===``, ``profile_id ===``
+    and ``languageProfile ===`` are forbidden outside the descriptor loader and
+    the provider backends. Behaviour differences are options declared by the
+    descriptors that any engine can use. *Enforced by lint counts*
+    (``engine_literal_branches_in_ui_code``, ``engine_prop_branches_in_ui_code``,
+    ``engine_branches_in_context_menu``, ``security_ui_engine_branches``);
+    each may only go down.
+C3  **No new panels.** No new files under ``static/js/Dialogs/``. A form is an
+    operation dialog or an editor tab; a tool is registered under Tools.
+    *Enforced:* ``engine_panels_in_dialogs`` may only go down.
+C4  **Ship the whole feature.** A provider operation lands with its
+    ``operations.json`` entry, its form, and its family test, or it is
+    recorded as unsurfaced in the engine's status page.
+C5  **Delete as you migrate.** When an engine's descriptor for a family
+    lands, the legacy branch, form or panel it replaces is removed in the same
+    change. The same applies to the inherited PostgreSQL interface at the
+    removal gate. Two implementations of one thing do not coexist.
+C6  **Rows and cursors.** Provider code that receives a connection from the
+    inherited driver must not assume tuple rows: that driver's cursors return
+    dict rows and ignore a requested row factory. Use plain ``psycopg``
+    cursors with an explicit row factory (finding G17).
+C7  **Inherited-node bridge.** Code that reads tree ancestors uses
+    ``getTreeNodeHierarchy`` and ``legacyNodeData``; provider folders are not
+    ancestors (finding G17). Dialogs that branch on a node type receive the
+    bridged node, never the raw provider item.
+C8  **Tests are the evidence.** A defect fix lands with a test that fails
+    without the fix. A UI change is complete when the descriptor validator, the
+    lint rules and the family render tests pass, and the change summary reports
+    the lint counts before and after. A test against a live server skips when
+    the server is absent and is named as such.
+C9  **Comments and files.** Comments say why, not what. Python follows the
+    inherited ``coding_standards.rst`` for indentation and line length; new
+    files carry the PostgreSQL Licence header. Third-party code needs its
+    licence recorded before it is referenced.
+C10 **Quality gate.** ``make ui-descriptors-check`` runs the descriptor
+    validator and the lint counts; ``tools/ui_lint_maximums.json`` holds the
+    ceilings. A ceiling is lowered in the same commit that removes the
+    violations and is never raised.
+
+Open items this standard does not yet settle
+********************************************
+
+* Section 7 category list versus shipped menu names (N4, report D4).
+* The shared vocabulary in N1 needs an owner pass; it is seeded from the
+  labels in use.
+* The shortcut-key set for the provider menu (I4, report D3).
+* The Query Tool feature diff (G-3, report D1).
+* Which engine tools stay as tools and which dissolve into shared controls
+  (I6, report D8).

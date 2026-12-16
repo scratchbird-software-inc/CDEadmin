@@ -494,6 +494,25 @@ def count_matches(paths, pattern: re.Pattern) -> tuple[int, Counter]:
     return total, per_file
 
 
+# Menu labels name the action, never the engine (ui_standard.rst, N3).
+ENGINE_NAME_IN_LABEL = re.compile(
+    r"PostgreSQL|Postgres|MySQL|MariaDB|Firebird|SQLite|DuckDB|CockroachDB|YugabyteDB|"
+    r"\bDolt\b|TiDB|Vitess|immudb|XTDB|Cassandra|MongoDB|Redis|ClickHouse|Neo4j|Milvus|"
+    r"OpenSearch|InfluxDB|TiKV|FoundationDB|Ignite", re.I)
+
+
+def engine_names_in_menu_labels() -> int:
+    """Menu entries (tools.json labels, operations.json titles) that carry an engine name."""
+    found = 0
+    for path in sorted(DESCRIPTORS.glob("*/tools.json")):
+        for entry in json.loads(path.read_text()).get("tools", []):
+            found += bool(ENGINE_NAME_IN_LABEL.search(entry.get("label", "")))
+    for path in sorted(DESCRIPTORS.glob("*/operations.json")):
+        for entry in json.loads(path.read_text()).get("operations", []):
+            found += bool(ENGINE_NAME_IN_LABEL.search(entry.get("title", "")))
+    return found
+
+
 def lint_counts() -> dict:
     web = REPO / "web" / "pgadmin"
     providers = list((web / "cdeadmin" / "providers").rglob("*.py"))
@@ -539,6 +558,7 @@ def lint_counts() -> dict:
         "security_ui_engine_branches": security_prop_branches,
         "engine_panels_in_dialogs": len(panels),
         "engine_branches_in_context_menu": menu_branches,
+        "engine_names_in_menu_labels": engine_names_in_menu_labels(),
         "shared_monolith_lines": shared,
     }
 
@@ -573,7 +593,8 @@ def main() -> int:
                         "engine_literal_branches_in_ui_code",
                         "engine_prop_branches_in_ui_code",
                         "security_ui_engine_branches", "engine_panels_in_dialogs",
-                        "engine_branches_in_context_menu"):
+                        "engine_branches_in_context_menu",
+                        "engine_names_in_menu_labels"):
                 print(f"  {key:40s} {counts[key]}")
             for key, lines in counts["shared_monolith_lines"].items():
                 print(f"  {key:40s} {lines} lines")

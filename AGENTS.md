@@ -664,6 +664,17 @@ recorded; they do not hold up that implementation handoff or establish full
 cross-platform product acceptance. Further comparison research must not
 automatically expand the agreed MySQL feature queue.
 
+## One UI standard and the end of the inherited PostgreSQL interface (owner direction, 2026-12-15)
+
+The provider tree is the single interface for every engine, PostgreSQL
+included. It becomes the PostgreSQL default when it does everything the
+inherited interface does, and the inherited interface is then removed (one
+revertible commit, dated note). The removal gate (G-1 to G-7), and the naming,
+interface and coding rules (N, I, C), are in `docs/en_US/ui_standard.rst`; the
+analysis is `docs/UI_NORMALIZATION_REPORT.md`. Do not add engine names to menu
+labels (lint `engine_names_in_menu_labels`), do not branch shared UI on an
+engine, and do not keep two implementations of one thing.
+
 ## Unified UI design (owner direction, 2026-10-25)
 
 The owning design document is `docs/en_US/ui_unified_design.rst`. It supersedes per-engine form reviews for structure; `compact_forms.rst`
