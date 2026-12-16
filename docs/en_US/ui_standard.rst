@@ -37,7 +37,13 @@ G-1  Every inherited node type is classified in
 G-2  Every inherited menu action and tool entry point has a provider
      equivalent (including Count Rows, Truncate, Reset Statistics, Refresh,
      Scripts and the shortcut keys), checked by a test that lists the inherited
-     actions.
+     actions. *Evidence (2026-12-15):*
+     ``tools/tests/test_postgresql_inherited_actions_parity.py`` classifies
+     every inherited menu action. Seven are open gaps, recorded in the test:
+     Change Password, Copy Server and Clear SSH Tunnel Password on the server
+     node, and the four foreign-table trigger/truncate items (confirm whether
+     the inherited behaviour is valid before building anything). Shortcut keys
+     are not covered yet.
 G-3  Every Query Tool capability is present in the Data Navigator SQL Editor or
      is recorded as dropped by the owner (Query History, Scratch Pad, Macros,
      Explain options, Notifications, Messages, Data Output, file open/save,
