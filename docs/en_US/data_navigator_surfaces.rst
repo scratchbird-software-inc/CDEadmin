@@ -428,19 +428,18 @@ EDC-03. **Rows per fetch** in the fetch-limits dialog offers 100, 500, 1000,
 5000 and 10000 as quick choices beside the free entry; it sets the maximum rows
 buffered.
 
-EDC-04. Not built, with reasons. *Use server cursor*: the host already pages a
-bounded buffer (page size, maximum rows), so a cursor option would be a second
-way to bound the same fetch; no engine need is recorded. *Notifications*
-(LISTEN/NOTIFY): needs the PostgreSQL provider to listen on the retained session
-and report notifications, which does not exist; an owner decision is needed
-before a provider operation is specified. *Connection bar* (switch server or
-database in the open editor): the unified design opens an editor from an object
-in the browser tree, so a different database is a different editor; kept as a
-design position, owner to confirm. *End-of-line indicator*: the editor holds
-text with ``\n`` and does not preserve a file's line endings, so there is
-nothing true to show.
+EDC-04. Decided, 2026-12-15, by the owner. *Use server cursor*: dropped. The host
+already pages a bounded buffer (page size, maximum rows), so a cursor option would
+be a second way to bound the same fetch. *Connection bar* (switch server or
+database in the open editor): confirmed not to be built; the unified design opens
+an editor from an object in the browser tree, so a different database is a
+different editor. *Notifications* (LISTEN/NOTIFY): to be specified separately and
+built from that specification: see ``sql_editor_notifications.rst`` (written,
+not implemented). *End-of-line indicator*: not built; the editor holds text with
+``\n`` and does not preserve a file's line endings, so there is nothing true to
+show.
 
-Status, 2026-12-15: EDC-01 to EDC-03 implemented and tested; EDC-04 open. The
+Status, 2026-12-15: EDC-01 to EDC-03 implemented and tested; EDC-04 decided (notifications specified, not built). The
 status bar already shows endpoint, transaction state, terminator, result and row
 counts, elapsed time and line and column.
 

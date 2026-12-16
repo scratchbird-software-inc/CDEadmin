@@ -43,6 +43,7 @@ upstream attribution.
    ui_unified_design
    ui_standard
    data_navigator_surfaces
+   sql_editor_notifications
    data_navigator_outstanding_work
    ui_unification_status
    ui_server_editor_retirement
