@@ -451,19 +451,10 @@ def create_backup_objects_job(sid):
             errormsg=gettext("Please connect to the server first.")
         )
 
-    # Databases, schemas and tables are backed up by the native dump (no pg_dump needed); the server and
-    # global-object backups still run pg_dumpall.
+    # Every backup runs natively: a database, schemas or tables through the native dump, the server and the
+    # global objects through the native cluster dump. No pg_dump or pg_dumpall is needed.
     native = backup_obj_type == 'objects'
-    if native:
-        utility, utility_args = native_cli_arguments('dump')
-    else:
-        utility, utility_args = manager.utility('backup_server'), []
-        ret_val = does_utility_exist(utility)
-        if ret_val:
-            return make_json_response(
-                success=0,
-                errormsg=ret_val
-            )
+    utility, utility_args = native_cli_arguments('dump' if native else 'dumpall')
 
     args = _get_args_params_values(
         data, conn, backup_obj_type, backup_file, server, manager)
@@ -493,7 +484,7 @@ def create_backup_objects_job(sid):
                     server.id, bfile,
                     *args
                 ),
-                cmd=utility, args=escaped_args, manager_obj=manager
+                cmd=utility, args=utility_args + escaped_args, manager_obj=manager
             )
 
         p.set_env_variables(server)
@@ -540,18 +531,7 @@ def check_utility_exists(sid, backup_obj_type):
     driver = get_driver(PG_DEFAULT_DRIVER)
     manager = driver.connection_manager(server.id)
 
-    if backup_obj_type == 'objects':
-        return make_json_response(success=1)      # the native dump needs no utility
-
-    utility = manager.utility('backup_server')
-
-    ret_val = does_utility_exist(utility)
-    if ret_val:
-        return make_json_response(
-            success=0,
-            errormsg=ret_val
-        )
-
+    # The native dump and cluster dump need no utility.
     return make_json_response(success=1)
 
 

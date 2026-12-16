@@ -39,8 +39,8 @@ def cli_arguments(command):
     """``cmd`` and ``args`` for a background job that runs the native dump, restore or script run (``dump``,
     ``restore``, ``sql``, ``copy``) with the command line the inherited Backup and Restore dialogs build: no vendor
     ``pg_dump``, ``pg_restore`` or ``psql`` is started."""
-    if command not in ('dump', 'restore', 'sql', 'copy'):
-        raise ValueError('command is dump, restore, sql or copy')
+    if command not in ('dump', 'dumpall', 'restore', 'sql', 'copy'):
+        raise ValueError('command is dump, dumpall, restore, sql or copy')
     return 'python', [str(bin_directory() / 'pg_native_launcher.py'), command]
 
 

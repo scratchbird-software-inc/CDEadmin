@@ -253,11 +253,61 @@ def run_sql(argv, out=sys.stdout):
     from pgadmin.cdeadmin.providers.postgresql import pg_script
     open_connection = _opener(_connect_parameters(args), args.role)
     with open_connection() as connection:
-        report = pg_script.run_script(connection, Path(args.file).read_text(encoding='utf8'))
+        report = pg_script.run_script(connection, Path(args.file).read_text(encoding='utf8'),
+                                      connect=_opener_for(_connect_parameters(args), args.role))
     print('native script run into %s: %d statements, %d copies' % (args.dbname, report['statements'], report['copies']), file=out)
     for error in report['errors'][:50]:
         print('error: %s' % error, file=sys.stderr)
     return 1 if report['errors'] else 0
+
+
+def run_dumpall(argv, out=sys.stdout):
+    """The Backup dialog's server and global-objects backups, as it would give them to ``pg_dumpall``."""
+    parser = _parser('native', clean_flags=('--clean', '-c'))
+    parser.add_argument('--database', dest='maintenance_db')
+    for flag in ('--globals-only', '--roles-only', '--tablespaces-only', '--no-tablespaces', '--no-role-passwords',
+                 '--no-security-labels', '--if-exists'):
+        parser.add_argument(flag, action='store_true')
+    args, rest = parser.parse_known_args(argv)
+    sections = [item for item in rest if item.startswith('--section')]
+    if sections:
+        raise Refused('Choosing sections (%s) is not supported natively; use Only data or Only schema' % ', '.join(sections))
+    _refuse_rest(rest, 'The native cluster dump')
+    if [item for item in rest if not item.startswith('-')]:
+        raise Refused('A cluster dump takes no database name; the maintenance database is --database')
+    if not args.file:
+        raise Refused('A file name is required (--file)')
+    if args.schema_only and args.data_only:
+        raise Refused('Only data and only schema exclude each other')
+    if args.roles_only and args.tablespaces_only:
+        raise Refused('Only roles and only tablespaces exclude each other')
+    if args.if_exists and not args.clean:
+        raise Refused('IF EXISTS applies only together with Clean')
+    globals_only = args.globals_only or args.roles_only or args.tablespaces_only
+    args.dbname = args.maintenance_db or args.dbname
+    from pgadmin.cdeadmin.providers.postgresql import pg_native_dumpall
+    parameters = _connect_parameters(args)
+    open_connection = _opener(parameters, args.role)
+    target = Path(args.file)
+    if target.is_file():
+        target.unlink()          # the file chooser has already asked the user whether to replace it
+    with open_connection() as connection:
+        report = pg_native_dumpall.dump_cluster(
+            connection, str(target),
+            open_database=_opener_for(parameters, args.role),
+            include_roles=not args.tablespaces_only, include_tablespaces=not args.roles_only and not args.no_tablespaces,
+            include_databases=not globals_only, include_schema=not args.data_only, include_data=not args.schema_only,
+            include_owner=not args.no_owner, include_acl=not args.no_privileges, include_comments=not args.no_comments,
+            include_security_labels=not args.no_security_labels, include_tablespace_clauses=not args.no_tablespaces,
+            include_role_passwords=not args.no_role_passwords, clean=args.clean, if_exists=args.if_exists)
+    print('native cluster dump: %d roles, %d tablespaces, %d databases, written to %s' % (
+        report['roles'], report['tablespaces'], len(report['databases']), args.file), file=out)
+    return 0
+
+
+def _opener_for(parameters, role=None):
+    """``open(name)``: a context-managed connection to another database of the same server."""
+    return lambda name: _opener({**parameters, 'dbname': name}, role)()
 
 
 def run_copy(argv, out=sys.stdout):
@@ -294,13 +344,13 @@ def run_copy(argv, out=sys.stdout):
     return 0
 
 
-COMMANDS = {'dump': run_dump, 'restore': run_restore, 'sql': run_sql, 'copy': run_copy}
+COMMANDS = {'dump': run_dump, 'dumpall': run_dumpall, 'restore': run_restore, 'sql': run_sql, 'copy': run_copy}
 
 
 def main(argv=None):
     argv = list(sys.argv[1:] if argv is None else argv)
     if not argv or argv[0] not in COMMANDS:
-        print('usage: pg_native_cli.py dump|restore|sql|copy ARGS...', file=sys.stderr)
+        print('usage: pg_native_cli.py dump|dumpall|restore|sql|copy ARGS...', file=sys.stderr)
         return 2
     try:
         return COMMANDS[argv[0]](argv[1:])

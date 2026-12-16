@@ -56,12 +56,21 @@ G-4  The tools (Backup, Restore, Import/Export, Maintenance, Grant Wizard,
      Search Objects, Schema Diff, Debugger, PSQL) run as operation dialogs or
      registered tools without a vendor binary, per the 2026-12-12 native
      replacement decision.
-     *Evidence (2026-12-16):* Backup (databases, schemas, tables), Restore and
-     Import/Export now run natively; Maintenance, Grant Wizard, Search Objects
-     and Schema Diff start no vendor program. Still the vendor program: server
-     and globals backup (``pg_dumpall``) and the interactive PSQL tool, so G-4
-     stays open. The Debugger needs the ``pldbgapi`` extension on the server
-     (an extension, not a client binary).
+     *Evidence (2026-12-16):* Backup (databases, schemas, tables, the server
+     and the global objects), Restore and Import/Export now run natively, as do
+     Maintenance, Grant Wizard, Search Objects and Schema Diff. The server and
+     global-object backups are the native cluster dump (roles with password
+     hashes, memberships, role and database settings, tablespaces, CREATE
+     DATABASE with owner, privileges and comment, then ``\connect`` and the
+     native dump of each database); the native script runner replays it,
+     ``\connect`` included. Not supported, and refused by name: choosing
+     sections, ``--encoding``, ``--inserts``, no-publications,
+     no-subscriptions, no-unlogged-table-data, no-toast-compression and
+     no-table-access-method. Objects in a non-default tablespace are dumped
+     without their tablespace (the native dump never selects one). Still the
+     vendor program: the interactive PSQL tool, so G-4 stays open. The
+     Debugger needs the ``pldbgapi`` extension on the server (an extension,
+     not a client binary).
 G-5  A click-through of every node kind on the provider tree, recorded per
      kind. The click-through so far covers table (Edit, Preview SQL, Browse
      data) and function (Debug) only (finding G17).
