@@ -11,6 +11,7 @@
 
 import json
 import copy
+import secrets
 
 from flask import Response, render_template, request, current_app
 from flask_babel import gettext as _
@@ -26,6 +27,7 @@ from pgadmin.model import Server
 from pgadmin.utils.server_access import get_server
 from pgadmin.utils.constants import SERVER_NOT_FOUND
 from pgadmin.settings import get_setting, store_setting
+from pgadmin.cdeadmin.providers.postgresql.native_tools import cli_arguments as native_cli_arguments
 from pgadmin.tools.user_management.PgAdminPermissions import AllPermissionTypes
 
 MODULE_NAME = 'import_export'
@@ -85,7 +87,7 @@ class IEMessage(IProcessDesc):
         replace_next = False
         for arg in _args:
             if arg and len(arg) >= 2 and arg.startswith('--'):
-                if arg == '--command':
+                if arg in ('--command', '--copy-statement'):
                     replace_next = True
                 self._cmd += ' ' + arg
             elif replace_next:
@@ -401,14 +403,8 @@ def create_import_export_job(sid):
     if not connected:
         return bad_request(errormsg=_("Please connect to the server first..."))
 
-    # Get the utility path from the connection manager
-    utility = manager.utility('sql')
-    ret_val = does_utility_exist(utility)
-    if ret_val:
-        return make_json_response(
-            success=0,
-            errormsg=ret_val
-        )
+    # The native copy runs the COPY itself: no psql is needed.
+    utility, utility_args = native_cli_arguments('copy')
     # Copy request data to store
     new_settings = copy.deepcopy(data)
 
@@ -513,12 +509,27 @@ def create_import_export_job(sid):
 
     # Create the COPY FROM/TO  from template
     temp_path = 'import_export/sql/#{0}#/cmd.sql'.format(manager.version)
-    query = render_template(temp_path, conn=conn, data=data, columns=cols,
+    # The template writes psql's \copy with the file as a quoted literal; a
+    # random token stands in for that literal so it can be turned into the
+    # server-side COPY ... STDIN/STDOUT the native copy runs (the file is
+    # read or written on this side, as \copy does).
+    token = secrets.token_hex(16)
+    query = render_template(temp_path, conn=conn,
+                            data={**data, 'filename': token}, columns=cols,
                             not_null_columns=not_null_cols,
                             null_columns=null_cols,
                             force_quote_columns=quote_cols)
+    marker = 'STDIN' if data['is_import'] else 'STDOUT'
+    literal = "'" + token + "'"
+    if not query.startswith('\\copy ') or query.count(literal) != 1:
+        return bad_request(errormsg=_('The copy statement could not be built.'))
+    statement = 'COPY ' + query[len('\\copy '):].replace(literal, marker)
 
-    args = ['--command', query]
+    copy_args = [
+        '--dbname', data['database'], '--file', data['filename'],
+        '--copy-direction', 'from' if data['is_import'] else 'to',
+        '--copy-statement', statement]
+    args = utility_args + copy_args
 
     try:
         io_params = {
@@ -534,7 +545,7 @@ def create_import_export_job(sid):
 
         p = BatchProcess(
             desc=IEMessage(
-                *args,
+                *copy_args,
                 **io_params
             ),
             cmd=utility, args=args, manager_obj=manager
@@ -606,12 +617,5 @@ def check_utility_exists(sid):
     driver = get_driver(PG_DEFAULT_DRIVER)
     manager = driver.connection_manager(server.id)
 
-    utility = manager.utility('sql')
-    ret_val = does_utility_exist(utility)
-    if ret_val:
-        return make_json_response(
-            success=0,
-            errormsg=ret_val
-        )
-
+    # The native copy needs no psql.
     return make_json_response(success=1)

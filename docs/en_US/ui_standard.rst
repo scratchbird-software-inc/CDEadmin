@@ -56,6 +56,12 @@ G-4  The tools (Backup, Restore, Import/Export, Maintenance, Grant Wizard,
      Search Objects, Schema Diff, Debugger, PSQL) run as operation dialogs or
      registered tools without a vendor binary, per the 2026-12-12 native
      replacement decision.
+     *Evidence (2026-12-16):* Backup (databases, schemas, tables), Restore and
+     Import/Export now run natively; Maintenance, Grant Wizard, Search Objects
+     and Schema Diff start no vendor program. Still the vendor program: server
+     and globals backup (``pg_dumpall``) and the interactive PSQL tool, so G-4
+     stays open. The Debugger needs the ``pldbgapi`` extension on the server
+     (an extension, not a client binary).
 G-5  A click-through of every node kind on the provider tree, recorded per
      kind. The click-through so far covers table (Edit, Preview SQL, Browse
      data) and function (Debug) only (finding G17).

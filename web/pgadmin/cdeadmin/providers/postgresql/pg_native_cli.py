@@ -260,13 +260,47 @@ def run_sql(argv, out=sys.stdout):
     return 1 if report['errors'] else 0
 
 
-COMMANDS = {'dump': run_dump, 'restore': run_restore, 'sql': run_sql}
+def run_copy(argv, out=sys.stdout):
+    """The Import/Export dialog's psql ``\\copy``, run natively: ``--dbname D --file F --copy-direction from|to
+    --copy-statement "COPY ... STDIN|STDOUT WITH (...)"``. The file is on this (client) side, as ``\\copy`` has it."""
+    parser = _parser('native')
+    parser.add_argument('--copy-direction', choices=('from', 'to'))
+    parser.add_argument('--copy-statement')
+    args, rest = parser.parse_known_args(argv)
+    _refuse_rest(rest, 'The native copy')
+    if not args.file or not args.dbname or not args.copy_direction or not args.copy_statement:
+        raise Refused('A database, a file, a direction and a COPY statement are required')
+    statement = args.copy_statement.strip().rstrip(';')
+    marker = 'STDIN' if args.copy_direction == 'from' else 'STDOUT'
+    if not statement.upper().startswith('COPY ') or marker not in statement.upper():
+        raise Refused('The statement must be COPY ... %s ...' % marker)
+    open_connection = _opener(_connect_parameters(args), args.role)
+    count = 0
+    with open_connection() as connection:
+        with connection.cursor() as cursor:
+            if args.copy_direction == 'from':
+                with open(args.file, 'rb') as source, cursor.copy(statement) as copy:
+                    while True:
+                        chunk = source.read(1 << 20)
+                        if not chunk:
+                            break
+                        copy.write(chunk)
+            else:
+                with open(args.file, 'wb') as target, cursor.copy(statement) as copy:
+                    for chunk in copy:
+                        target.write(bytes(chunk))
+            count = cursor.rowcount
+    print('native copy %s %s: %s rows' % (args.copy_direction, args.dbname, count if count is not None and count >= 0 else 'n/a'), file=out)
+    return 0
+
+
+COMMANDS = {'dump': run_dump, 'restore': run_restore, 'sql': run_sql, 'copy': run_copy}
 
 
 def main(argv=None):
     argv = list(sys.argv[1:] if argv is None else argv)
     if not argv or argv[0] not in COMMANDS:
-        print('usage: pg_native_cli.py dump|restore|sql ARGS...', file=sys.stderr)
+        print('usage: pg_native_cli.py dump|restore|sql|copy ARGS...', file=sys.stderr)
         return 2
     try:
         return COMMANDS[argv[0]](argv[1:])
