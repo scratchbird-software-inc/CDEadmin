@@ -182,6 +182,16 @@ describe('provider-owned Object Explorer menus', () => {
     expect(schemaDiff).toHaveBeenCalled();
     expect(() => openInheritedTool('vacuum', 'item-1')).toThrow(/not known/);
   });
+  it('opens the server-registration actions on the inherited server item (G-2)', () => {
+    const callbacks = {change_password: jest.fn(), clear_sshtunnel_password: jest.fn(), show_obj_properties: jest.fn()};
+    pgAdmin.Browser.Nodes = {...(pgAdmin.Browser.Nodes || {}), server: {callbacks}};
+    openInheritedTool('change_password', 'srv-1');
+    expect(callbacks.change_password).toHaveBeenCalledWith({item: 'srv-1'});
+    openInheritedTool('clear_tunnel_password', 'srv-1');
+    expect(callbacks.clear_sshtunnel_password).toHaveBeenCalledWith({item: 'srv-1'});
+    openInheritedTool('copy_server', 'srv-1');
+    expect(callbacks.show_obj_properties).toHaveBeenCalledWith({action: 'copy', item: 'srv-1'});
+  });
   it('admits the PostgreSQL per-database dashboard the provider tree declares', () => {
     // M2 (2026-11-10): the inherited database node's dashboard, re-declared for provider nodes.
     const menus = providerContextMenuItems({cde_context_actions: [

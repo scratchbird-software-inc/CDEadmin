@@ -5591,6 +5591,64 @@
       ],
       "notes": "Object privileges on an existing object (or every object of a family in a schema). NULL ACLs are shown as the family default. Parameter privileges and default privileges are their own kinds.",
       "form_reference": "SR-F-031141"
+    },
+    {
+      "operation_id": "truncate",
+      "resource_kind": "foreign-table",
+      "title": "Truncate",
+      "menu": {
+        "category": "maintenance",
+        "order": 50
+      },
+      "tier": 2,
+      "status": "draft",
+      "confirmation": "typed_name",
+      "fields": [
+        {
+          "field_id": "restart_identity",
+          "label": "Restart identity (reset owned sequences)",
+          "control": "boolean",
+          "required": false
+        },
+        {
+          "field_id": "cascade",
+          "label": "Cascade to tables with foreign keys to this table",
+          "control": "boolean",
+          "required": false
+        }
+      ],
+      "notes": "G-2 (2026-12-15): the inherited foreign-table node offered it. TRUNCATE on a foreign table needs PostgreSQL 14+ and a foreign data wrapper that implements it (postgres_fdw does); otherwise the server refuses it and that refusal is the receipt. Draft until it is round-tripped on a live server (needs a foreign table; the table kind of this operation is round-tripped).",
+      "form_reference": "SR-F-031154"
+    },
+    {
+      "operation_id": "enable-triggers",
+      "resource_kind": "foreign-table",
+      "title": "Enable all triggers",
+      "menu": {
+        "category": "lifecycle",
+        "order": 70
+      },
+      "tier": 2,
+      "status": "draft",
+      "confirmation": "none",
+      "fields": [],
+      "notes": "G-2 (2026-12-15): the inherited foreign-table node offered it. ALTER TABLE ... ENABLE TRIGGER ALL, valid on a foreign table. Draft until it is round-tripped on a live server (needs a foreign table; the table kind of this operation is round-tripped).",
+      "form_reference": "SR-F-031155"
+    },
+    {
+      "operation_id": "disable-triggers",
+      "resource_kind": "foreign-table",
+      "title": "Disable all triggers",
+      "menu": {
+        "category": "lifecycle",
+        "order": 80
+      },
+      "tier": 2,
+      "status": "draft",
+      "confirmation": "confirm",
+      "fields": [],
+      "notes": "G-2 (2026-12-15): the inherited foreign-table node offered it. ALTER TABLE ... DISABLE TRIGGER ALL, valid on a foreign table. Draft until it is round-tripped on a live server (needs a foreign table; the table kind of this operation is round-tripped).",
+      "form_reference": "SR-F-031156"
     }
   ]
 }

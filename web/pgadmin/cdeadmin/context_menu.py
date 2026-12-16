@@ -802,7 +802,8 @@ def endpoint_context_actions(
         is_password_saved: bool = False,
         can_manage: bool = True,
         runtime_version: str | None = None,
-        favourite: bool = False) -> list[dict[str, Any]]:
+        favourite: bool = False,
+        tunnel_password_saved: bool = False) -> list[dict[str, Any]]:
     """Resolve an endpoint's menus without any PostgreSQL inheritance."""
     engine_id = _required(profile.get('engine_id'), 'engine_id')
     ready = verification_state == 'verified'
@@ -822,6 +823,8 @@ def endpoint_context_actions(
         'route_kind': profile.get('route_kind'),
         'verified': ready, 'verified_reason': blocked, 'owner': can_manage,
         'runtime_version': runtime_version if ready else None,
+        'tunnel_password_saved': tunnel_password_saved,
+        'tunnel_password_saved_reason': 'No SSH tunnel password is saved.',
     }
     actions.extend(declared_tool_actions(
         engine_id, 'endpoint', 'after_verify', state=tool_state))

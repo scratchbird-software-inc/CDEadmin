@@ -18,6 +18,19 @@ class PostgreSQLContractProfile:
 PROFILE=PostgreSQLContractProfile()
 
 
+#: Provider-native tasks added after the 18.3 proof run and not yet proved by
+#: it (parser and execution proofs on a live 18.3 server, see
+#: tools/cdeadmin_postgresql_batch6_proofs.py). They are excluded here so the
+#: contract keeps claiming only what it proved; requalify, then remove the
+#: entry. G-2, 2026-12-15: the inherited foreign-table node's TRUNCATE and
+#: trigger toggles.
+UNQUALIFIED_TASKS = frozenset({
+    'postgresql.foreign-table.truncate',
+    'postgresql.foreign-table.enable-triggers',
+    'postgresql.foreign-table.disable-triggers',
+})
+
+
 def dialect_task_ids():
     # Preserved pgAdmin HTTP/form workflows retain their own qualification.
     # This contract covers the exact executable provider-native SQL compiler set.
@@ -27,4 +40,6 @@ def dialect_task_ids():
         for obj in adapt_catalog({'objects': []})['objects']
         for operation in obj['operations']
         if operation.get('execution_route') == 'provider-native'
+        and f"postgresql.{obj['resource_kind']}.{operation['operation_id']}"
+        not in UNQUALIFIED_TASKS
     ))

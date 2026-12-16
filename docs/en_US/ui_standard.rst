@@ -39,11 +39,15 @@ G-2  Every inherited menu action and tool entry point has a provider
      Scripts and the shortcut keys), checked by a test that lists the inherited
      actions. *Evidence (2026-12-15):*
      ``tools/tests/test_postgresql_inherited_actions_parity.py`` classifies
-     every inherited menu action. Seven are open gaps, recorded in the test:
-     Change Password, Copy Server and Clear SSH Tunnel Password on the server
-     node, and the four foreign-table trigger/truncate items (confirm whether
-     the inherited behaviour is valid before building anything). Shortcut keys
-     are not covered yet.
+     every inherited menu action and has no open gap. The three server
+     registration actions (Change password, Copy registration, Clear SSH tunnel
+     password) are declared in the PostgreSQL ``tools.json`` and act on the
+     registration behind the endpoint node; the foreign-table TRUNCATE and
+     trigger toggles are provider operations (``foreign-table`` kind), valid on
+     PostgreSQL 14+ with a wrapper that implements TRUNCATE. They are ``draft``
+     in ``operations.json`` and excluded from the 18.3 dialect contract
+     (``UNQUALIFIED_TASKS``) until a live round trip and the proof run cover
+     them (structural tests only today), and shortcut keys are not covered.
 G-3  Every Query Tool capability is present in the Data Navigator SQL Editor or
      is recorded as dropped by the owner (Query History, Scratch Pad, Macros,
      Explain options, Notifications, Messages, Data Output, file open/save,

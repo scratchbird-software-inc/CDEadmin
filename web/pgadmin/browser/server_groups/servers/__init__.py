@@ -224,6 +224,7 @@ def _cde_endpoint_actions(server, profile):
     return endpoint_context_actions(
         profile, state,
         is_password_saved=bool(server.save_password),
+        tunnel_password_saved=bool(server.tunnel_password),
         can_manage=not _is_non_owner(server),
         runtime_version=_runtime_node_fields(server)[
             'verified_runtime_version'],
@@ -1110,6 +1111,7 @@ class ServerModule(sg.ServerGroupPluginModule):
                     endpoint_context_actions(
                         profile, verification_state,
                         is_password_saved=bool(server.save_password),
+                        tunnel_password_saved=bool(server.tunnel_password),
                         can_manage=not _is_non_owner(server),
                         runtime_version=_runtime_node_fields(server)[
                             'verified_runtime_version'],

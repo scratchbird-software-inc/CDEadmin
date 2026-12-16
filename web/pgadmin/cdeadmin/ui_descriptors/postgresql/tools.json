@@ -835,6 +835,62 @@
       "enabled_when": [
         "verified"
       ]
+    },
+    {
+      "command_id": "endpoint.postgresql.change_password",
+      "scope": "endpoint",
+      "slot": "after_verify",
+      "label": "Change password...",
+      "description": "Change the password of the role this registration connects as (ALTER ROLE).",
+      "handler": "open_inherited_tool",
+      "icon": "action.security",
+      "group": "endpoint",
+      "priority": 82,
+      "mutation": "admin",
+      "arguments": {
+        "tool": "change_password"
+      },
+      "enabled_when": [
+        "verified",
+        "owner"
+      ]
+    },
+    {
+      "command_id": "endpoint.postgresql.clear_tunnel_password",
+      "scope": "endpoint",
+      "slot": "after_verify",
+      "label": "Clear SSH tunnel password",
+      "description": "Forget the saved SSH tunnel password for this registration.",
+      "handler": "open_inherited_tool",
+      "icon": "action.security",
+      "group": "endpoint",
+      "priority": 83,
+      "mutation": "admin",
+      "arguments": {
+        "tool": "clear_tunnel_password"
+      },
+      "enabled_when": [
+        "owner",
+        "tunnel_password_saved"
+      ]
+    },
+    {
+      "command_id": "endpoint.postgresql.copy_server",
+      "scope": "endpoint",
+      "slot": "after_verify",
+      "label": "Copy registration...",
+      "description": "Register a new server from this registration's settings.",
+      "handler": "open_inherited_tool",
+      "icon": "action.copy",
+      "group": "endpoint",
+      "priority": 84,
+      "mutation": "admin",
+      "arguments": {
+        "tool": "copy_server"
+      },
+      "enabled_when": [
+        "owner"
+      ]
     }
   ]
 }

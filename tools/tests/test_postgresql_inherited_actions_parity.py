@@ -24,7 +24,8 @@ PATTERN = re.compile(
     r"(?:label:\s*gettext\('([^']+)'\))", re.S)
 
 # (node, action) -> ('op', kind, operation title) | ('field', kind, field id)
-# | ('shell', where) | ('other_engine', reason) | ('post_beta', reason)
+# | ('tool', provider tool command id) | ('shell', where)
+# | ('other_engine', reason) | ('post_beta', reason)
 # | ('gap', what is missing)
 EXPLICIT = {
     ('check_constraint', 'validate_check_constraint'): ('field', 'constraint', 'validate'),
@@ -32,10 +33,10 @@ EXPLICIT = {
     ('database', 'connect_database'): ('shell', 'provider tree connects on open'),
     ('database', 'disconnect_database'): ('shell', 'provider tree disconnect'),
     ('database', 'delete_database_force'): ('code', 'providers/postgresql/databases.py', "field('force'"),
-    ('foreign_table', 'disable_all_triggers'): ('gap', 'foreign-table has no trigger toggle operation'),
-    ('foreign_table', 'enable_all_triggers'): ('gap', 'foreign-table has no trigger toggle operation'),
-    ('foreign_table', 'truncate_foreign_table_cascade'): ('gap', 'PostgreSQL has no TRUNCATE for foreign tables here; confirm inherited behaviour'),
-    ('foreign_table', 'truncate_foreign_table_identity'): ('gap', 'same as truncate cascade'),
+    ('foreign_table', 'disable_all_triggers'): ('op', 'foreign-table', 'Disable all triggers'),
+    ('foreign_table', 'enable_all_triggers'): ('op', 'foreign-table', 'Enable all triggers'),
+    ('foreign_table', 'truncate_foreign_table_cascade'): ('op', 'foreign-table', 'Truncate'),
+    ('foreign_table', 'truncate_foreign_table_identity'): ('op', 'foreign-table', 'Truncate'),
     ('mview', 'refresh_mview_data'): ('op', 'materialized-view', 'Refresh data'),
     ('mview', 'refresh_mview_nodata'): ('op', 'materialized-view', 'Refresh data'),
     ('partition', 'detach_partition'): ('op', 'table', 'Detach partition'),
@@ -56,9 +57,9 @@ EXPLICIT = {
     ('server', 'connect_server'): ('shell', 'registration connect'),
     ('server', 'disconnect_server'): ('shell', 'ProviderContextMenu disconnect_server'),
     ('server', 'clear_saved_password'): ('shell', 'ProviderContextMenu clear_saved_password'),
-    ('server', 'clear_sshtunnel_password'): ('gap', 'no provider-tree menu entry'),
-    ('server', 'change_password'): ('gap', 'no provider-tree menu entry'),
-    ('server', 'copy_server'): ('gap', 'no provider-tree menu entry'),
+    ('server', 'clear_sshtunnel_password'): ('tool', 'endpoint.postgresql.clear_tunnel_password'),
+    ('server', 'change_password'): ('tool', 'endpoint.postgresql.change_password'),
+    ('server', 'copy_server'): ('tool', 'endpoint.postgresql.copy_server'),
     ('server', 'restore_point'): ('op', 'server', 'Create restore point'),
     ('server', 'wal_replay_pause'): ('op', 'server', 'Pause WAL replay'),
     ('server', 'wal_replay_resume'): ('op', 'server', 'Resume WAL replay'),
@@ -149,23 +150,18 @@ class InheritedActionParityTests(unittest.TestCase):
             self.assertIn(key, inherited, f'stale row {key}')
             if row[0] == 'op':
                 self.assertIn((row[1], row[2]), have, key)
+            elif row[0] == 'tool':
+                tools = json.loads((DESC / 'tools.json').read_text())['tools']
+                self.assertIn(row[1], {t['command_id'] for t in tools}, key)
             elif row[0] == 'code':
                 source = (WEB / 'pgadmin' / 'cdeadmin' / row[1]).read_text()
                 self.assertIn(row[2], source, key)
             elif row[0] == 'field':
                 self.assertIn(row[2], form_fields(row[1]), key)
 
-    def test_open_gaps_are_the_recorded_ones(self):
+    def test_no_inherited_action_is_an_open_gap(self):
         gaps = sorted(k for k, v in EXPLICIT.items() if v[0] == 'gap')
-        self.assertEqual([
-            ('foreign_table', 'disable_all_triggers'),
-            ('foreign_table', 'enable_all_triggers'),
-            ('foreign_table', 'truncate_foreign_table_cascade'),
-            ('foreign_table', 'truncate_foreign_table_identity'),
-            ('server', 'change_password'),
-            ('server', 'clear_sshtunnel_password'),
-            ('server', 'copy_server')], gaps,
-            'fix a gap or have the owner accept it, then update this list')
+        self.assertEqual([], gaps, 'fix a gap or have the owner accept it')
 
 
 if __name__ == '__main__':

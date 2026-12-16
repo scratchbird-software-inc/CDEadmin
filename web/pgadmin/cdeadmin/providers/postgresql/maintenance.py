@@ -25,6 +25,11 @@ MAINTENANCE_OPERATIONS = {
                         'create-partition', 'attach-partition', 'detach-partition'}),
     # A partitioned table takes the partition operations and the row count (M7).
     'partitioned-table': frozenset({'create-partition', 'attach-partition', 'count-rows'}),
+    # G-2 (2026-12-15): the inherited foreign-table node offered TRUNCATE and
+    # the trigger toggles. TRUNCATE on a foreign table needs PostgreSQL 14+
+    # and a foreign data wrapper that implements it; the server refuses the
+    # statement otherwise and that refusal is the receipt.
+    'foreign-table': frozenset({'truncate', 'enable-triggers', 'disable-triggers'}),
     'index': frozenset({'reindex', 'attach-partition'}),
     'partitioned-index': frozenset({'reindex', 'attach-partition'}),
     # Schema and database scope VACUUM/ANALYZE (M6, 2026-11-11): a schema
@@ -65,6 +70,7 @@ CONFIRMED = frozenset({
     ('server', 'resolve-prepared-transaction'),
     ('role', 'reassign-owned'), ('role', 'drop-owned'), ('tablespace', 'move-objects'),
     ('pgagent-job', 'run-now'), ('table', 'disable-triggers'), ('table', 'detach-partition'),
+    ('foreign-table', 'truncate'), ('foreign-table', 'disable-triggers'),
 })
 MUTATION_CLASSES = {
     'vacuum': 'admin', 'analyze': 'admin', 'reindex': 'admin', 'reindex-system': 'admin', 'cluster': 'admin',
@@ -105,6 +111,9 @@ _OPTIONS = {
     ('database', 'reindex-system'): {'concurrently', 'verbose', 'tablespace'},
     ('table', 'cluster'): {'index', 'verbose'},
     ('table', 'truncate'): {'restart_identity', 'cascade', 'confirmation'},
+    ('foreign-table', 'truncate'): {'restart_identity', 'cascade', 'confirmation'},
+    ('foreign-table', 'enable-triggers'): set(),
+    ('foreign-table', 'disable-triggers'): set(),
     ('materialized-view', 'refresh'): {'concurrently', 'with_data'},
     ('server', 'checkpoint'): {'wait_timeout_ms'},
     ('server', 'reload'): set(),
@@ -240,7 +249,7 @@ def compile_operation(kind, operation, native, draft):
         return _server_operation(operation, draft)
     if key in DATABASE_PICKED:
         return _database_picked_operation(kind, operation, native, draft)
-    if kind in {'table', 'partitioned-table'} and operation in {
+    if kind in {'table', 'partitioned-table', 'foreign-table'} and operation in {
             'count-rows', 'reset-statistics', 'enable-triggers', 'disable-triggers'}:
         return _table_operation(operation, native)
     if operation in {'create-partition', 'attach-partition', 'detach-partition'} and kind in {'table', 'partitioned-table'}:

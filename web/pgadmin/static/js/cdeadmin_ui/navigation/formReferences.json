@@ -10357,6 +10357,18 @@
     "operation:firebird:attachment:end_attachment": {
       "reference": "SR-F-031148",
       "title": "Firebird attachment: End attachment"
+    },
+    "operation:postgresql:foreign-table:truncate": {
+      "reference": "SR-F-031154",
+      "title": "PostgreSQL foreign table: Truncate"
+    },
+    "operation:postgresql:foreign-table:enable-triggers": {
+      "reference": "SR-F-031155",
+      "title": "PostgreSQL foreign table: Enable all triggers"
+    },
+    "operation:postgresql:foreign-table:disable-triggers": {
+      "reference": "SR-F-031156",
+      "title": "PostgreSQL foreign table: Disable all triggers"
     }
   }
 }

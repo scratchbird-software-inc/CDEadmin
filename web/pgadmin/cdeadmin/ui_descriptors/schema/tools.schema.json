@@ -130,7 +130,8 @@
             "enum": [
               "verified",
               "owner",
-              "available"
+              "available",
+              "tunnel_password_saved"
             ]
           },
           "description": "all must hold; the first failing one supplies the disabled reason"

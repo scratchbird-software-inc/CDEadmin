@@ -577,7 +577,9 @@ function dispatch(action, args, context) {
       __itemData: context.itemData,
     });
   case 'open_inherited_tool':
-    return openInheritedTool(args.tool, item);
+    // The registration actions (change password, clear tunnel password, copy)
+    // belong to the server registration the endpoint stands for.
+    return openInheritedTool(args.tool, SERVER_REGISTRATION_TOOLS.has(args.tool) ? endpoint.item : item);
   case 'add_to_diagram':
     // To Diagram: args.diagram is the submenu choice (see toDiagramEntry).
     return import('sources/cdeadmin_ui/integrations/ddn/toDiagramMenu')
@@ -778,9 +780,18 @@ export function providerContextMenuItems(itemData, item=null) {
  * legacyNodeData, which turn a provider database target or resource into
  * the inherited node they stand for, so they run unchanged.
  */
+const SERVER_REGISTRATION_TOOLS = new Set(['change_password', 'clear_tunnel_password', 'copy_server']);
+
 export function openInheritedTool(tool, item) {
   const browser = pgAdmin.Browser;
+  const serverNode = browser.Nodes?.server;
   switch(tool) {
+  case 'change_password':
+    return serverNode.callbacks.change_password.call(serverNode, {item});
+  case 'clear_tunnel_password':
+    return serverNode.callbacks.clear_sshtunnel_password.call(serverNode, {item});
+  case 'copy_server':
+    return serverNode.callbacks.show_obj_properties.call(serverNode, {action: 'copy', item});
   case 'backup':
     return browser.Backup.backupObjects(null, item);
   case 'restore':
