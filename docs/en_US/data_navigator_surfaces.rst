@@ -367,6 +367,35 @@ server version to hide options it lacks, and a plan read against a real server
 MySQL workload and provider workspace views; moving it onto the shared view is
 open.
 
+SQL history (owner direction, 2026-12-15)
+-----------------------------------------
+
+HIS-01. The SQL Editor's history is kept by the host, not the browser: each run
+of the Execute actions adds an entry (id, time, mode, SQL, elapsed milliseconds,
+outcome ``ok``/``error``/``cancelled``, rows returned, statement count) for this
+person, server and database, and up to 500 entries survive a restart. A run
+marked sensitive is kept for the session only. The browser-side list that was
+lost on reload is removed.
+
+HIS-02. The drawer lists entries newest first, grouped by day, with outcome,
+time taken and rows, and can filter by SQL text and outcome. Replace Editor and
+Insert load an entry; Remove deletes one entry; Remove all history deletes every
+entry of this database after a confirmation. Only entries listed for the person
+on that database can be removed.
+
+HIS-03. Rows affected by INSERT, UPDATE and DELETE are not recorded: the host
+sees a count only in the statement message. A run's "rows" is the rows returned.
+The inherited Query Tool's "show internal queries" toggle has no counterpart
+because the editor records only the statements a person runs.
+
+Status, 2026-12-15: HIS-01 to HIS-03 implemented (``sqlHistory.js``,
+``SqlHistoryPanel.jsx``; host actions ``delete_history`` and ``clear_history``).
+Open: the history drawer still also contains the Firebird-scoped opt-in
+"Persistent Scoped SQL History" panel (``query_history_*`` actions, its own
+retention policy and store). That is a second history store; whether to merge it
+into this one, or keep it as a deliberate privacy-scoped retention, is an owner
+decision. Not done: a check on the real demo.
+
 Open details and required follow-up
 -----------------------------------
 

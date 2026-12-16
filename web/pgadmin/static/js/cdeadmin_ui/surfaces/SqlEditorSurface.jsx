@@ -74,6 +74,7 @@ import FieldTypeDefaultsDialog from './FieldTypeDefaultsDialog';
 import ColumnDisplaySettingsDialog from './ColumnDisplaySettingsDialog';
 import SurfaceMetadata from './SurfaceMetadata';
 import SqlAiPanel from './SqlAiPanel';
+import SqlHistoryPanel from './SqlHistoryPanel';
 import SqlMacrosPanel from './SqlMacrosPanel';
 import SqlPlanGraph from './SqlPlanGraph';
 import {parsePostgresPlan} from './sqlPostgresPlan';
@@ -413,7 +414,6 @@ export default function SqlEditorSurface({
   const [quickQueryModalOpen, setQuickQueryModalOpen] = useState(false);
   const [activeQuickQueryId, setActiveQuickQueryId] = useState(initialQuickQueryId || '');
   const [activeQuickQueryName, setActiveQuickQueryName] = useState('');
-  const [localQueryHistory, setLocalQueryHistory] = useState(EMPTY_ARRAY);
 
   // Save / Snippet / Export / Limits / Connection Modals
   const [saveModalOpen, setSaveModalOpen] = useState(false);
@@ -1213,17 +1213,6 @@ export default function SqlEditorSurface({
         setIsInsertDraft(false);
         setRowDraft(null);
         setActiveRowIndex(0);
-
-        setLocalQueryHistory((prev) => [
-          {
-            id: `qh-${Date.now()}`,
-            timestamp: new Date().toISOString(),
-            mode: execSpec.mode,
-            sql: (execSpec.selectionText || execSpec.sqlSource || '').trim(),
-            ok: !resp?.last_execution_had_error && !resp?.last_execution_cancelled,
-          },
-          ...prev.slice(0, 99),
-        ]);
 
         // Auto-switch view per Surface 2 specification:
         if (resp?.last_execution_had_error || resp?.last_execution_cancelled) {
@@ -3112,49 +3101,20 @@ export default function SqlEditorSurface({
             onLoadSql={(src) => insertSnippetText(src, true)}
             disabled={executing}
           />
-          <strong>{gettext('Current Session SQL History')}</strong>
-          {localQueryHistory.length === 0 ? (
-            <div style={{fontSize: '0.78rem', opacity: 0.75}}>
-              {gettext('Statements executed in this session appear here.')}
-            </div>
-          ) : (
-            localQueryHistory.map((item) => (
-              <div
-                key={item.id}
-                style={{
-                  padding: 8,
-                  borderRadius: 6,
-                  border: '1px solid var(--sr-border-subtle)',
-                  display: 'grid',
-                  gap: 4,
-                }}
-              >
-                <div style={{display: 'flex', justifyContent: 'space-between', fontSize: '0.72rem', opacity: 0.75}}>
-                  <span>{item.mode.toUpperCase()}</span>
-                  <span>{item.timestamp.slice(11, 19)}</span>
-                </div>
-                <pre
-                  style={{
-                    margin: 0,
-                    fontSize: '0.75rem',
-                    whiteSpace: 'pre-wrap',
-                    maxHeight: 90,
-                    overflow: 'auto',
-                  }}
-                >
-                  {item.sql}
-                </pre>
-                <div style={{display: 'flex', gap: 6}}>
-                  <Button size="small" onClick={() => insertSnippetText(item.sql, true)}>
-                    {gettext('Replace Editor')}
-                  </Button>
-                  <Button size="small" onClick={() => insertSnippetText(item.sql, false)}>
-                    {gettext('Insert')}
-                  </Button>
-                </div>
-              </div>
-            ))
-          )}
+          <SqlHistoryPanel
+            entries={hostData?.query_history || EMPTY_ARRAY}
+            disabled={executing}
+            onReplace={(sql) => insertSnippetText(sql, true)}
+            onInsert={(sql) => insertSnippetText(sql, false)}
+            onRemove={async (id) => {
+              const res = await callHost('delete_history', {history_id: id});
+              setHostData((cur) => ({...cur, query_history: res?.query_history || EMPTY_ARRAY}));
+            }}
+            onClear={async () => {
+              const res = await callHost('clear_history', {});
+              setHostData((cur) => ({...cur, query_history: res?.query_history || EMPTY_ARRAY}));
+            }}
+          />
         </Box>
       );
     }
@@ -3558,7 +3518,6 @@ export default function SqlEditorSurface({
     insertSnippetText,
     isEditableResult,
     isEditingRow,
-    localQueryHistory,
     openSaveDialog,
     pushVisualModelUpdate,
     resources,

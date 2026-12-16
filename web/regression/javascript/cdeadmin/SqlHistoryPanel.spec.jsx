@@ -1,0 +1,71 @@
+/////////////////////////////////////////////////////////////
+//
+// CDEadmin - Multi-engine Database Administration
+//
+// Copyright (C) 2013 - 2026, The pgAdmin Development Team
+// This software is released under the PostgreSQL Licence
+//
+//////////////////////////////////////////////////////////////
+
+import {fireEvent, render, screen} from '@testing-library/react';
+import '@testing-library/jest-dom';
+import {withTheme} from '../fake_theme';
+import SqlHistoryPanel from '../../../pgadmin/static/js/cdeadmin_ui/surfaces/SqlHistoryPanel';
+import {filterHistory, formatElapsed, groupByDay} from '../../../pgadmin/static/js/cdeadmin_ui/surfaces/sqlHistory';
+
+const Panel = withTheme(SqlHistoryPanel);
+const at = (day, time) => new Date(`${day}T${time}`).toISOString();
+const entries = [
+  {id: 'a', timestamp: at('2026-12-15', '10:00:00'), mode: 'statement', sql: 'select * from orders', status: 'ok', elapsed_ms: 12.4, rows: 40},
+  {id: 'b', timestamp: at('2026-12-15', '09:00:00'), mode: 'script', sql: 'update orders set x = 1', status: 'error', elapsed_ms: 1500},
+  {id: 'c', timestamp: at('2026-12-14', '08:00:00'), mode: 'statement', sql: 'select 1', status: 'cancelled', elapsed_ms: 3},
+];
+
+describe('history helpers', () => {
+  it('filters by SQL text and outcome, groups by local day and formats durations', () => {
+    expect(filterHistory(entries, 'ORDERS').map((e) => e.id)).toEqual(['a', 'b']);
+    expect(filterHistory(entries, 'orders', 'error').map((e) => e.id)).toEqual(['b']);
+    expect(filterHistory(entries, '', 'cancelled').map((e) => e.id)).toEqual(['c']);
+    expect(groupByDay(entries).map((g) => [g.day, g.entries.length])).toEqual([['2026-12-15', 2], ['2026-12-14', 1]]);
+    expect(groupByDay([{id: 'x', timestamp: 'nonsense'}])[0].day).toBe('');
+    expect([formatElapsed(12.4), formatElapsed(1500), formatElapsed(undefined)]).toEqual(['12 ms', '1.50 s', '']);
+  });
+});
+
+describe('History panel', () => {
+  const handlers = () => ({onReplace: jest.fn(), onInsert: jest.fn(), onRemove: jest.fn(), onClear: jest.fn()});
+
+  it('lists entries by day with outcome, time taken and rows, and filters them', () => {
+    render(<Panel entries={entries} {...handlers()} />);
+    expect(screen.getByText('2026-12-15')).toBeInTheDocument();
+    expect(screen.getByText('2026-12-14')).toBeInTheDocument();
+    expect(screen.getByText(/12 ms · 40 rows/)).toBeInTheDocument();
+    expect(screen.getByText(/1\.50 s/)).toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText('Search history'), {target: {value: 'update'}});
+    expect(screen.queryByText('select * from orders')).toBeNull();
+    expect(screen.getByText('update orders set x = 1')).toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText('Search history'), {target: {value: 'zzz'}});
+    expect(screen.getByText('No history matches.')).toBeInTheDocument();
+  });
+
+  it('loads, removes and clears (clearing only after confirmation)', () => {
+    const h = handlers();
+    render(<Panel entries={entries} {...h} />);
+    fireEvent.click(screen.getAllByText('Replace Editor')[0]);
+    fireEvent.click(screen.getAllByText('Insert')[1]);
+    fireEvent.click(screen.getAllByText('Remove')[2]);
+    expect(h.onReplace).toHaveBeenCalledWith('select * from orders');
+    expect(h.onInsert).toHaveBeenCalledWith('update orders set x = 1');
+    expect(h.onRemove).toHaveBeenCalledWith('c');
+    expect(screen.getByText('Remove all history')).toBeDisabled();
+    fireEvent.click(screen.getByLabelText(/Confirm removing all history/));
+    fireEvent.click(screen.getByText('Remove all history'));
+    expect(h.onClear).toHaveBeenCalledTimes(1);
+  });
+
+  it('says so when there is no history', () => {
+    render(<Panel entries={[]} {...handlers()} />);
+    expect(screen.getByText(/Statements run against this database/)).toBeInTheDocument();
+    expect(screen.queryByText('Remove all history')).toBeNull();
+  });
+});

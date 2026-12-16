@@ -1712,3 +1712,35 @@ def test_an_engine_neutral_macro_blocks_the_chord_on_every_engine(tmp_path):
 def test_postgresql_explain_options_build_the_native_option_list(options, expected):
     from pgadmin.cdeadmin.workspace.sql_surface_host import build_pg_explain_options
     assert build_pg_explain_options(options) == expected
+
+
+def test_sql_history_records_outcome_and_rows_and_can_be_removed_and_cleared(tmp_path):
+    def make():
+        return SqlSurfaceHostService(
+            snippets_store=SqlSnippetsStore(tmp_path / 'snips.db'),
+            quick_query_store=QuickQueryStore(tmp_path / 'qq.db'),
+            layout_store=SurfaceLayoutStore(tmp_path / 'lay.db'))
+    host, ws, srv = make(), FakeSqlWorkspaceService(), SimpleNamespace(id=5, user_id=1)
+    base = {'surface_id': 'ss-h', 'engine_id': 'firebird', 'language_profile': 'firebird-sql', 'database_target_id': 'demo.fdb'}
+    host.dispatch(ws, srv, {**base, 'sub_action': 'open'})
+    for source in ('SELECT 1 FROM RDB$DATABASE', 'SELECT 2 FROM RDB$DATABASE'):
+        state = host.dispatch(ws, srv, {**base, 'sub_action': 'execute', 'mode': 'statement', 'sql_source': source})
+    history = state['query_history']
+    assert [h['sql'] for h in history] == ['SELECT 2 FROM RDB$DATABASE', 'SELECT 1 FROM RDB$DATABASE']
+    newest = history[0]
+    assert newest['status'] == 'ok' and newest['statements'] == 1 and newest['rows'] >= 1
+    assert newest['id'].startswith('qhist:') and newest['elapsed_ms'] >= 0
+
+    # it survives a new host (a restart), keyed by the stored record so it can still be removed
+    again = make()
+    reopened = again.dispatch(ws, srv, {**base, 'sub_action': 'open'})
+    assert [h['sql'] for h in reopened['query_history']] == [h['sql'] for h in history]
+    assert {h['id'] for h in reopened['query_history']} == {h['id'] for h in history}
+
+    left = again.dispatch(ws, srv, {**base, 'sub_action': 'delete_history', 'history_id': newest['id']})
+    assert [h['sql'] for h in left['query_history']] == ['SELECT 1 FROM RDB$DATABASE']
+    assert again.dispatch(ws, srv, {**base, 'sub_action': 'delete_history', 'history_id': 'qhist:not-mine'})['query_history'] == left['query_history']
+    third = make().dispatch(ws, srv, {**base, 'sub_action': 'open'})
+    assert [h['sql'] for h in third['query_history']] == ['SELECT 1 FROM RDB$DATABASE']
+    assert make().dispatch(ws, srv, {**base, 'sub_action': 'clear_history'})['query_history'] == []
+    assert make().dispatch(ws, srv, {**base, 'sub_action': 'open'})['query_history'] == []

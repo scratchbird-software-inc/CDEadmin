@@ -3729,6 +3729,9 @@ def parse_sql_to_visual_model(
 # ============================================================================
 
 
+HISTORY_KEEP = 500   # entries of the editor's SQL history kept per person, server and database
+
+
 PG_EXPLAIN_ANALYZE_ONLY = ('buffers', 'wal', 'timing', 'serialize')
 
 
@@ -4062,11 +4065,11 @@ class SqlSurfaceHostService:
                     user_id=user_id,
                     server_id=server_id,
                     database_target_id=state.database_target_id,
-                    limit=50,
+                    limit=HISTORY_KEEP,
                 )
                 if stored_hist:
                     state.query_history = [
-                        dict(item['payload'])
+                        {**item['payload'], 'id': item.get('record_id') or item['payload'].get('id')}
                         for item in reversed(stored_hist)
                         if isinstance(item.get('payload'), dict)
                     ]
@@ -5245,7 +5248,7 @@ class SqlSurfaceHostService:
                 'fanout_warnings': fanout_warnings,
                 'catalog_objects': surface.visual_catalog_objects,
             },
-            'query_history': list(reversed(surface.query_history[-50:])),
+            'query_history': list(reversed(surface.query_history[-HISTORY_KEEP:])),
             'messages': list(reversed(surface.messages)),
         }
 
@@ -5674,6 +5677,21 @@ class SqlSurfaceHostService:
             return execution.request_cancel(workspace_service, server, owner.database_target_id)
 
         surface = self._get_or_create_surface(server, request)
+
+        if sub_action in ('delete_history', 'clear_history'):
+            with surface.lock:
+                # only this person's entries for this database are listed on the surface, so only those can be removed
+                drop = ([str(request.get('history_id') or '')] if sub_action == 'delete_history'
+                        else [str(item.get('id')) for item in surface.query_history])
+                known = {str(item.get('id')) for item in surface.query_history}
+                for rid in drop:
+                    if rid in known:
+                        try:
+                            self.layout_store._db.delete_metrics_history_record(rid)
+                        except Exception:
+                            pass
+                surface.query_history = [item for item in surface.query_history if str(item.get('id')) not in drop]
+                return {'query_history': list(reversed(surface.query_history[-HISTORY_KEEP:]))}
         with surface.lock:
             if 'page_size' in request and request['page_size']:
                 surface.page_size = max(10, min(1000, int(request['page_size'])))
@@ -6332,18 +6350,22 @@ class SqlSurfaceHostService:
                     surface.result_sets = new_results
                     surface.active_result_index = 0
                 hist_entry = {
-                    'id': f'qh-{len(surface.query_history) + 1}',
+                    'id': f'qhist:{uuid.uuid4()}',
                     'timestamp': _now_iso(),
                     'mode': exec_mode,
                     'sql': selected_sql or surface.sql_source,
                     'elapsed_ms': round(total_ms, 2),
                     'result_sets': len(new_results),
+                    'status': 'cancelled' if cancelled else 'error' if had_error else 'ok',
+                    'rows': sum(int(item.get('rows_returned') or 0) for item in stmt_summaries),
+                    'statements': len(stmt_summaries),
                 }
                 surface.query_history.append(hist_entry)
+                del surface.query_history[:-HISTORY_KEEP]
                 if not req_hist_sensitive:
                     try:
                         self.layout_store._db.save_metrics_history_record(
-                            record_id=f'qhist:{uuid.uuid4()}',
+                            record_id=hist_entry['id'],
                             user_id=user_id,
                             record_kind='query_history',
                             server_id=surface.server_id,
