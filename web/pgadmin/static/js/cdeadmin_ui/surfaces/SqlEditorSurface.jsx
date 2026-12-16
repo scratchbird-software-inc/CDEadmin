@@ -75,6 +75,8 @@ import ColumnDisplaySettingsDialog from './ColumnDisplaySettingsDialog';
 import SurfaceMetadata from './SurfaceMetadata';
 import SqlAiPanel from './SqlAiPanel';
 import SqlMacrosPanel from './SqlMacrosPanel';
+import SqlPlanGraph from './SqlPlanGraph';
+import {parsePostgresPlan} from './sqlPostgresPlan';
 import SqlScratchPad from './SqlScratchPad';
 import {macroEntries, macroKeymap, substituteSelection} from './sqlMacros';
 import {convertRecordField, recordConversionPair, useRecordConversions} from './recordConversions';
@@ -754,6 +756,8 @@ export default function SqlEditorSurface({
 
   // Active Result Set & Surface 1 Data Columns / Rows
   const activeResult = hostData?.active_result || null;
+  const planSource = activeResult?.plan_text || hostData?.plan_text || '';
+  const pgPlanGraph = useMemo(() => parsePostgresPlan(planSource), [planSource]);
   const columns = useMemo(
     () => (activeResult?.columns || EMPTY_ARRAY).map(col => ({...col, editable: col.editable ?? !col.read_only})),
     [activeResult?.columns]
@@ -5369,6 +5373,10 @@ export default function SqlEditorSurface({
           profiling={hostData?.profiling}
           statistics={hostData?.query_statistics}
         />
+
+        {isPostgres && (
+          <SqlPlanGraph graph={pgPlanGraph} />
+        )}
 
         {(isMySQL || isMariaDB) && (
           <SqlMySQLPlanGraphView

@@ -1696,3 +1696,19 @@ def test_an_engine_neutral_macro_blocks_the_chord_on_every_engine(tmp_path):
     store.save_snippet(1, {'title': 'Everywhere', 'engine_id': 'ansi', 'sql_text': 'select 1', 'macro': {'chord': 'Alt+E'}})
     with pytest.raises(ValueError, match='Everywhere'):
         store.save_snippet(1, {'title': 'PG', 'engine_id': 'postgresql', 'sql_text': 'select 1', 'macro': {'chord': 'Alt+E'}})
+
+
+@pytest.mark.parametrize('options, expected', [
+    (None, 'ANALYZE, BUFFERS, WAL, SETTINGS, FORMAT JSON'),
+    ({'buffers': False, 'wal': False, 'settings': False}, 'ANALYZE, FORMAT JSON'),
+    ({'verbose': True, 'costs': False, 'timing': False, 'summary': False, 'memory': True, 'serialize': 'binary',
+      'buffers': False, 'wal': False, 'settings': False},
+     'ANALYZE, VERBOSE, COSTS OFF, TIMING OFF, SERIALIZE BINARY, SUMMARY OFF, MEMORY, FORMAT JSON'),
+    ({'serialize': True, 'buffers': False, 'wal': False, 'settings': False}, 'ANALYZE, SERIALIZE TEXT, FORMAT JSON'),
+    # a generic plan is not executed, so options that need ANALYZE are not sent
+    ({'generic_plan': True, 'buffers': True, 'wal': True, 'timing': False, 'serialize': 'text', 'verbose': True},
+     'GENERIC_PLAN, VERBOSE, SETTINGS, FORMAT JSON'),
+])
+def test_postgresql_explain_options_build_the_native_option_list(options, expected):
+    from pgadmin.cdeadmin.workspace.sql_surface_host import build_pg_explain_options
+    assert build_pg_explain_options(options) == expected

@@ -150,8 +150,8 @@ describe('MySQL surfaced Utilities, Native Create, SQL Diagnostics & Spatial/Row
 
     const ThemedGraph = withTheme(SqlMySQLPlanGraphView);
     render(<ThemedGraph planText={treePlan} />);
-    expect(screen.getByText(/Interactive MySQL Operator Plan \(TREE\)/i)).toBeVisible();
-    expect(screen.getByRole('tree', {name: /Native MySQL operator graph/i})).toBeVisible();
+    expect(screen.getByText(/Operator Plan \(TREE\)/i)).toBeVisible();
+    expect(screen.getByRole('tree', {name: /Operator graph/i})).toBeVisible();
 
     const onConfirm = jest.fn();
     const ThemedConsent = withTheme(SqlMySQLAnalyzeConsentDialog);

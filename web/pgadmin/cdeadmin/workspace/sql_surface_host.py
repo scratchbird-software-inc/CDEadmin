@@ -3729,6 +3729,44 @@ def parse_sql_to_visual_model(
 # ============================================================================
 
 
+PG_EXPLAIN_ANALYZE_ONLY = ('buffers', 'wal', 'timing', 'serialize')
+
+
+def build_pg_explain_options(options: dict[str, Any] | None) -> str:
+    """The option list of ``EXPLAIN (...)`` for the SQL Editor's PostgreSQL plan request.
+
+    ``generic_plan`` plans without running the statement, so it never carries the options that need ANALYZE (BUFFERS,
+    WAL, TIMING, SERIALIZE). ``serialize`` is False/None, True/'text' or 'binary'. The server refuses an option it does
+    not have (MEMORY and SERIALIZE need 17, GENERIC_PLAN 16, WAL 13, SETTINGS 12); that refusal reaches the user as is.
+    """
+    opts = options if isinstance(options, dict) else {}
+    generic = bool(opts.get('generic_plan'))
+    parts = ['GENERIC_PLAN'] if generic else ['ANALYZE']
+    if opts.get('verbose'):
+        parts.append('VERBOSE')
+    if opts.get('costs') is False:
+        parts.append('COSTS OFF')
+    if not generic:
+        if opts.get('buffers', True):
+            parts.append('BUFFERS')
+        if opts.get('wal', True):
+            parts.append('WAL')
+        if opts.get('timing') is False:
+            parts.append('TIMING OFF')
+        serialize = opts.get('serialize')
+        if serialize:
+            kind = str(serialize).lower() if str(serialize).lower() in ('text', 'binary') else 'text'
+            parts.append('SERIALIZE ' + kind.upper())
+    if opts.get('settings', True):
+        parts.append('SETTINGS')
+    if opts.get('summary') is False:
+        parts.append('SUMMARY OFF')
+    if opts.get('memory'):
+        parts.append('MEMORY')
+    parts.append('FORMAT JSON')
+    return ', '.join(parts)
+
+
 def _mysql_parameter_specs(source, spans):
     if spans and any(name is None for _, _, name in spans) and any(
         name is not None for _, _, name in spans
@@ -4513,16 +4551,7 @@ class SqlSurfaceHostService:
                 effective_sql = f'ANALYZE FORMAT=JSON {effective_sql}'
         elif analyze_mode and single_statement and surface.language_profile == 'postgresql-sql':
             if not re.match(r'^\s*(?:--[^\n]*\n|/\*[\s\S]*?\*/\s*)*EXPLAIN\b', effective_sql, re.IGNORECASE):
-                opts_map = pg_explain_options if isinstance(pg_explain_options, dict) else {}
-                pg_opts = ['GENERIC_PLAN'] if opts_map.get('generic_plan') else ['ANALYZE']
-                if opts_map.get('buffers', True):
-                    pg_opts.append('BUFFERS')
-                if not opts_map.get('generic_plan') and opts_map.get('wal', True):
-                    pg_opts.append('WAL')
-                if opts_map.get('settings', True):
-                    pg_opts.append('SETTINGS')
-                pg_opts.append('FORMAT JSON')
-                effective_sql = f"EXPLAIN ({', '.join(pg_opts)}) {effective_sql}"
+                effective_sql = f'EXPLAIN ({build_pg_explain_options(pg_explain_options)}) {effective_sql}'
 
         mysql_specs = None
         if surface.language_profile == 'mysql-sql':
@@ -4814,6 +4843,13 @@ class SqlSurfaceHostService:
 
         if not plan_text and len(cols) == 1 and cols[0]['name'].upper() in ('EXPLAIN', 'ANALYZE') and len(normalized_rows) == 1:
             explain_cell = normalized_rows[0]['values'].get(cols[0]['name'])
+            if isinstance(explain_cell, str) and explain_cell.strip():
+                plan_text = explain_cell
+        if (not plan_text and surface.language_profile == 'postgresql-sql' and len(cols) == 1
+                and cols[0]['name'].upper() == 'QUERY PLAN' and len(normalized_rows) == 1):
+            explain_cell = normalized_rows[0]['values'].get(cols[0]['name'])
+            if isinstance(explain_cell, (list, dict)):
+                explain_cell = json.dumps(explain_cell)
             if isinstance(explain_cell, str) and explain_cell.strip():
                 plan_text = explain_cell
 

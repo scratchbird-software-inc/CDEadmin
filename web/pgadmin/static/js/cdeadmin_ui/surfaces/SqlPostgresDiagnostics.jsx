@@ -167,6 +167,12 @@ export function SqlPostgresAnalyzeConsentDialog({
   const [wal, setWal] = useState(true);
   const [settingsOpt, setSettingsOpt] = useState(true);
   const [genericPlan, setGenericPlan] = useState(false);
+  const [verbose, setVerbose] = useState(false);
+  const [costs, setCosts] = useState(true);
+  const [timing, setTiming] = useState(true);
+  const [summary, setSummary] = useState(true);
+  const [memory, setMemory] = useState(false);
+  const [serialize, setSerialize] = useState('');
   const [consentChecked, setConsentChecked] = useState(false);
 
   if (!open) return null;
@@ -189,6 +195,11 @@ export function SqlPostgresAnalyzeConsentDialog({
           <Checkbox label="BUFFERS" checked={buffers} onChange={setBuffers} />
           <Checkbox label="WAL" checked={wal} onChange={setWal} />
           <Checkbox label="SETTINGS" checked={settingsOpt} onChange={setSettingsOpt} />
+          <Checkbox label="VERBOSE" checked={verbose} onChange={setVerbose} />
+          <Checkbox label="COSTS" checked={costs} onChange={setCosts} />
+          <Checkbox label="TIMING" checked={timing && !genericPlan} disabled={genericPlan} onChange={setTiming} />
+          <Checkbox label="SUMMARY" checked={summary} onChange={setSummary} />
+          <Checkbox label={gettext('MEMORY (PostgreSQL 17 and later)')} checked={memory} onChange={setMemory} />
           <Checkbox
             label={gettext('GENERIC_PLAN (non-executing parameter plan)')}
             checked={genericPlan}
@@ -198,6 +209,13 @@ export function SqlPostgresAnalyzeConsentDialog({
             }}
           />
         </Grid>
+        <Select
+          label={gettext('SERIALIZE (PostgreSQL 17 and later)')}
+          value={genericPlan ? '' : serialize}
+          disabled={genericPlan}
+          options={[{value: '', label: gettext('Off')}, {value: 'text', label: 'TEXT'}, {value: 'binary', label: 'BINARY'}]}
+          onChange={setSerialize}
+        />
         <Checkbox
           label={gettext('I understand EXPLAIN ANALYZE executes the statement on the connected PostgreSQL session')}
           checked={consentChecked || genericPlan}
@@ -214,6 +232,12 @@ export function SqlPostgresAnalyzeConsentDialog({
                 wal: !genericPlan && wal,
                 settings: settingsOpt,
                 generic_plan: genericPlan,
+                verbose,
+                costs,
+                timing,
+                summary,
+                memory,
+                serialize: genericPlan || !serialize ? false : serialize,
               })
             }
           >

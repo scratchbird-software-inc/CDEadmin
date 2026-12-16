@@ -333,6 +333,40 @@ the real demo (no click-through yet). Tests:
 ``SqlMacrosAndScratch.spec.jsx``, and two cases in ``SqlEditorSurface.spec.jsx``
 that run a macro from the drawer and keep Scratch Pad text.
 
+Plans and Explain options (owner direction, 2026-12-15)
+-------------------------------------------------------
+
+PLN-01. There is one plan view for every engine (``SqlPlanGraph.jsx``). It shows
+the operator tree, the selected operator's native facts, the plan's totals
+(for PostgreSQL planning and execution time) and, when the plan was run, the
+operators with the greatest exclusive time. An engine contributes only a parser
+that turns its native plan into the shared graph (nodes with label, path,
+parent, children and facts; roots; metadata). A second plan component for an
+engine is a defect.
+
+PLN-02. The PostgreSQL parser reads ``EXPLAIN (FORMAT JSON)``. Exclusive time of
+an operator is its inclusive time over all loops less that of its children. A
+plan that is not JSON, not a PostgreSQL plan, or beyond the graph limits (4 MiB,
+500 nodes, 64 levels) is shown as text with the reason; it is never guessed.
+
+PLN-03. The PostgreSQL Explain dialog offers ANALYZE-based options BUFFERS, WAL,
+TIMING, SERIALIZE (off, text, binary), and VERBOSE, COSTS, SUMMARY, SETTINGS,
+MEMORY, and GENERIC_PLAN. A generic plan does not run the statement, so the
+options that need ANALYZE (BUFFERS, WAL, TIMING, SERIALIZE) are not sent with
+it. The host builds the option list (``build_pg_explain_options``); the server's
+own refusal of an option it lacks (MEMORY and SERIALIZE need 17, GENERIC_PLAN
+16, WAL 13, SETTINGS 12) reaches the user unchanged. Running ANALYZE needs the
+confirmation already required.
+
+Status, 2026-12-15: PLN-01 to PLN-03 implemented (``sqlPostgresPlan.js``,
+``SqlPlanGraph.jsx``; the MySQL and MariaDB view now uses it, with neutral
+labels). Not done: remembering Explain settings between runs, reading the
+server version to hide options it lacks, and a plan read against a real server
+(the tests use a plan document, not a live ``EXPLAIN``). The inherited
+``Dialogs/MySQLQueryPlan.jsx`` is a second plan component still in use by the
+MySQL workload and provider workspace views; moving it onto the shared view is
+open.
+
 Open details and required follow-up
 -----------------------------------
 
