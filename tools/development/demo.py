@@ -171,7 +171,7 @@ def settings(master_password):
             'CDEADMIN_DESIGN_STORE_PATH': f'{folder}/designs.fdb',
             'LOG_FILE': f'{folder}/cdeadmin.log', 'SESSION_DB_PATH': f'{folder}/sessions',
             'STORAGE_DIR': f'{folder}/storage', 'AZURE_CREDENTIAL_CACHE_DIR': f'{folder}/azure',
-            'KERBEROS_CCACHE_DIR': f'{folder}/kerberos', 'MASTER_PASSWORD_REQUIRED': bool(master_password),
+            'KERBEROS_CCACHE_DIR': f'{folder}/kerberos', 'MASTER_PASSWORD_REQUIRED': bool(master_password), 'ENABLE_PSQL': True,
             'USER_CONFIGURATION_DATABASE_PATH': vault_path(), 'USER_CONFIGURATION_DATABASE_DSN': None,
             'ALLOW_SAVE_PASSWORD': True, 'USE_OS_SECRET_STORAGE': False,
             'SEND_FILE_MAX_AGE_DEFAULT': 0,

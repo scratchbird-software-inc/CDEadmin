@@ -7,7 +7,7 @@
 //
 //////////////////////////////////////////////////////////////
 
-import { getRandomInt, hasBinariesConfiguration, getServerColors } from 'sources/utils';
+import { getRandomInt, getServerColors } from 'sources/utils';
 import { retrieveAncestorOfTypeServer } from 'sources/tree/tree_utils';
 import { generateTitle } from 'tools/sqleditor/static/js/sqleditor_title';
 import { AllPermissionTypes, BROWSER_PANELS, WORKSPACES } from '../../../../browser/static/js/constants';
@@ -132,11 +132,8 @@ export default class Psql {
       };
 
     }else{
-      const serverInformation = retrieveAncestorOfTypeServer(pgBrowser, treeIdentifier, gettext('PSQL Error'));
-      if (!hasBinariesConfiguration(pgBrowser, serverInformation)) {
-        return;
-      }
-
+      retrieveAncestorOfTypeServer(pgBrowser, treeIdentifier, gettext('PSQL Error'));
+      // The terminal is native (pg_native_psql.py), so no PostgreSQL binary path is needed.
       const node = pgBrowser.tree.findNodeByDomElement(treeIdentifier);
       if (node === undefined || !node.getData()) {
         pgAdmin.Browser.notifier.alert(
