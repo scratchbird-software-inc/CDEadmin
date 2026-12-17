@@ -228,3 +228,11 @@ The second full run (evidence `temp-workarea/verify/20261214T221306Z/`) ended FA
      profiles, the railroad and event-model views. Other findings: the TypeScript rules sources (profiles/src/*.ts) for most process profiles are not in the snapshot, so
      behaviour comes from the chapters and the conformance cases only; flow-metrics chapter section 7 says slate text, the scenes show the view text colour.
      Case 006 (card-unicode) cannot match: Japanese text is not in the font, so its width is the browser's fallback font (unspecified by DDN, `fonts.covers`).
+
+134. DDN rendering, remaining conformance differences (2026-12-17): cases 006, 147 and 176 differ from the reference, 949 of 952 match. For the DDN owner (data, not code):
+     (a) rendering-route-geometry.md section 2 says an orthogonal route's candidates are scored after repeated points are removed; the reference scores them before, so a
+     candidate that collapses to a straight line also counts a zero-length blocked segment (cases 076, 055). ScratchRobin follows the reference; the spec text should change.
+     (b) 147: a fishbone with no effect is "an ordinary graph"; the reference draws each element as a plain 248x60 card (centred title, status dot, no type label) and adds
+     the method caption in the annotations layer; no chapter says so. (c) 176: a curved context connector of a mind map that meets another card is redrawn as a detour
+     (clearance 18, corner radius 18; decorateEdge); not documented. (d) 006: the reference measured Japanese text with the browser's fallback font; DDN does not specify
+     that width. Event-model captions keep clear of earlier routes (157, 158) and the mind map's context routes follow rendering-mindmap.md section 4 (177): implemented.

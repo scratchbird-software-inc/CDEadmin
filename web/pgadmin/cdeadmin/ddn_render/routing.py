@@ -75,7 +75,8 @@ def orthogonal(a: Point, b: Point, obstacles: Sequence[Box] = ()) -> list[Point]
     scored = []
     for index, points in enumerate(candidates):
         deduped = [p for i, p in enumerate(points) if i == 0 or p != points[i - 1]]
-        blocked = sum(1 for i in range(1, len(deduped)) for o in obstacles if _blocked(deduped[i - 1], deduped[i], o))
+        # the reference counts the blocked segments of the candidate as made, before repeated points are removed (rendering-route-geometry.md section 2 says after)
+        blocked = sum(1 for i in range(1, len(points)) for o in obstacles if _blocked(points[i - 1], points[i], o))
         length = sum(abs(deduped[i][0] - deduped[i - 1][0]) + abs(deduped[i][1] - deduped[i - 1][1]) for i in range(1, len(deduped)))
         scored.append((blocked, length, index, deduped))
     scored.sort(key=lambda s: (s[0], s[1], s[2]))                  # equal scores keep the order above

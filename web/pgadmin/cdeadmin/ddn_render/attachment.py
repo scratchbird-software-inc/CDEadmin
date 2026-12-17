@@ -89,3 +89,117 @@ def end_point(box: Box, other: Box, *, side: str | None = None, fraction: float 
     chosen = automatic_side(box, other)
     f = automatic_fraction(box, other, chosen, shaped)
     return side_point(box, chosen, f, ellipse=ellipse, outlines=outlines if shaped else None, automatic=True), chosen
+
+
+def _path_outlines(d: str, tx: float, ty: float) -> list[list[Point]]:
+    """The closed outlines of one filled path (absolute M L H V Q C Z only; each sub-path is its own outline; Q sampled at 8 points, C at 16). Another command gives none."""
+    import re
+    tokens = re.findall(r'[A-Za-z]|-?\d+\.?\d*(?:e[-+]?\d+)?', d)
+    found: list[list[Point]] = []
+    polygon: list[Point] = []
+    i, command, x, y = 0, '', 0.0, 0.0
+
+    def nxt() -> float:
+        nonlocal i
+        i += 1
+        return float(tokens[i - 1])
+
+    try:
+        while i < len(tokens):
+            if re.match(r'[A-Za-z]', tokens[i]):
+                command = tokens[i]
+                i += 1
+            if command in ('M', 'L'):
+                if command == 'M' and polygon:
+                    found.append(polygon)
+                    polygon = []
+                x, y = nxt(), nxt()
+                polygon.append((x + tx, y + ty))
+                if command == 'M':
+                    command = 'L'
+            elif command == 'H':
+                x = nxt()
+                polygon.append((x + tx, y + ty))
+            elif command == 'V':
+                y = nxt()
+                polygon.append((x + tx, y + ty))
+            elif command == 'Q':
+                c1, c2, e1, e2 = nxt(), nxt(), nxt(), nxt()
+                for k in range(1, 9):
+                    t = k / 8
+                    u = 1 - t
+                    polygon.append((u * u * x + 2 * u * t * c1 + t * t * e1 + tx, u * u * y + 2 * u * t * c2 + t * t * e2 + ty))
+                x, y = e1, e2
+            elif command == 'C':
+                c1, c2, d1, d2, e1, e2 = nxt(), nxt(), nxt(), nxt(), nxt(), nxt()
+                for k in range(1, 17):
+                    t = k / 16
+                    u = 1 - t
+                    polygon.append((u ** 3 * x + 3 * u * u * t * c1 + 3 * u * t * t * d1 + t ** 3 * e1 + tx, u ** 3 * y + 3 * u * u * t * c2 + 3 * u * t * t * d2 + t ** 3 * e2 + ty))
+                x, y = e1, e2
+            elif command in ('Z', 'z'):
+                command = ''
+            else:
+                return []
+    except (ValueError, IndexError):
+        return []
+    if polygon:
+        found.append(polygon)
+    return [p for p in found if len(p) > 2]
+
+
+def item_outlines(item: dict, box: Box) -> list[list[Point]]:
+    """Section 3: the outlines an element draws: its filled paths, and rectangles at least half the box's width and height."""
+    t = item.get('transform') or [1, 0, 0, 1, 0, 0]
+    tx, ty = t[4], t[5]
+    result: list[list[Point]] = []
+    for p in item.get('primitives', ()):
+        fill = (p.get('paint') or {}).get('fill')
+        if p.get('kind') == 'rect' and p['bounds']['width'] >= box[2] / 2 - 0.01 and p['bounds']['height'] >= box[3] / 2 - 0.01 and fill != 'none':
+            r = p['bounds']
+            result.append([(r['x'] + tx, r['y'] + ty), (r['x'] + r['width'] + tx, r['y'] + ty), (r['x'] + r['width'] + tx, r['y'] + r['height'] + ty), (r['x'] + tx, r['y'] + r['height'] + ty)])
+        elif p.get('kind') == 'path' and fill not in ('none', 'transparent'):
+            result.extend(_path_outlines(p['d'], tx, ty))
+    return result
+
+
+def is_plain_box(item: dict, box: Box) -> bool:
+    """A plain box: a drawn rectangle covers the whole port box."""
+    t = item.get('transform') or [1, 0, 0, 1, 0, 0]
+    return any(p.get('kind') == 'rect' and abs(p['bounds']['width'] - box[2]) < 0.5 and abs(p['bounds']['height'] - box[3]) < 0.5
+               and abs(p['bounds']['x'] + t[4] - box[0]) < 0.5 and abs(p['bounds']['y'] + t[5] - box[1]) < 0.5 for p in item.get('primitives', ()))
+
+
+def straight_side(item: dict, box: Box, side: str) -> bool:
+    """rendering-planner.md section 2: the outline runs straight along at least 60 % of the side (a plain box always; a rounded corner counts as cut; a diamond's point, an
+    ellipse and a curved side do not)."""
+    import re
+    if is_plain_box(item, box):
+        return True
+    t = item.get('transform') or [1, 0, 0, 1, 0, 0]
+    vertical = side in ('east', 'west')
+    line = {'north': box[1], 'south': box[1] + box[3], 'west': box[0], 'east': box[0] + box[2]}[side]
+    length = box[3] if vertical else box[2]
+    for p in item.get('primitives', ()):
+        if p.get('kind') != 'path' or not re.search(r'Z\s*$', p['d'], re.I) or re.search(r'[CASTcastq]', p['d']):
+            continue
+        pts: list[Point] = []
+        for c in re.finditer(r'([MLHVQ])([^MLHVQZ]*)', p['d']):
+            n = [float(v) for v in re.split(r'[\s,]+', c.group(2).strip()) if v]
+            last = pts[-1] if pts else None
+            if c.group(1) == 'H' and last and n:
+                pts.append((n[0] + t[4], last[1]))
+            elif c.group(1) == 'V' and last and n:
+                pts.append((last[0], n[0] + t[5]))
+            elif len(n) >= 2:
+                pts.append((n[-2] + t[4], n[-1] + t[5]))
+        if len(pts) < 3:
+            continue
+        covered = 0.0
+        for i, q in enumerate(pts):
+            r = pts[(i + 1) % len(pts)]
+            if (abs(q[0] - line) < 0.75 and abs(r[0] - line) < 0.75) if vertical else (abs(q[1] - line) < 0.75 and abs(r[1] - line) < 0.75):
+                covered += abs(r[1] - q[1]) if vertical else abs(r[0] - q[0])
+        if covered >= length * 0.6:
+            return True
+    return False

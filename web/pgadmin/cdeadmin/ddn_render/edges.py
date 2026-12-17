@@ -33,6 +33,7 @@ STEREOTYPES = {'uml.include': 'include', 'uml.extend': 'extend', 'uml.import': '
                'sysml.refine': 'refine', 'sysml.trace': 'trace', 'sysml.copy': 'copy', 'sysml.master': 'master', 'sysml.allocate': 'allocate',
                'req.satisfies': 'satisfies', 'req.verifies': 'verifies'}
 FRAME_ROLES = ('uml.subject', 'network.rack')
+DIAMOND_ROLES = ('flow.decision', 'flow.gateway', 'flow.merge', 'state.choice', 'cmmn.sentry', 'chen.association')
 UNPLANNED_PROFILES = ('mindmap.basic@1', 'event.model@1', 'org.tree@1', 'wbs.tree@1', 'family.tree@1', 'fault.tree@1', 'event.tree@1')
 
 
@@ -44,6 +45,7 @@ class Node:
     box: Box
     plain: bool = True
     ellipse: bool = False
+    item: Mapping[str, Any] | None = None                              # the drawn item: its outline decides where a connector meets a shaped element
 
 
 @dataclass
@@ -125,6 +127,7 @@ def draw_relations(nodes: Sequence[Node], rels: Sequence[Relation], *, profile: 
         plan_index = {n.id: i for i, n in enumerate(plan_nodes)}
         planned: list[Relation] = []
         connectors: list[planner.Connector] = []
+        spreadable: list[tuple[int, int, Node, Node, str]] = []
         for rel in drawn:
             if _via(rel) or routing_of(rel) != 'orthogonal' or rel.source not in plan_index or rel.target not in plan_index:
                 continue
@@ -133,18 +136,40 @@ def draw_relations(nodes: Sequence[Node], rels: Sequence[Relation], *, profile: 
                 node, peer = nodes[index[own]], nodes[index[other]]
                 chosen = _get(rel.appearance, 'route', 'source_side' if at == 0 else 'target_side')
                 fraction = _get(rel.appearance, 'route', 'source_fraction' if at == 0 else 'target_fraction')
-                point, side = attachment.end_point(node.box, peer.box, side=chosen, fraction=fraction, ellipse=node.ellipse, shaped=not node.plain)
                 facing = attachment.automatic_side(node.box, peer.box)
                 mid = attachment.side_point(node.box, facing, 0.5)
-                if chosen is None and fraction is None and node.plain and math.hypot(point[0] - mid[0], point[1] - mid[1]) < 0.5:
+                if node.item is not None and not node.ellipse:         # a drawn element follows its outline (rendering-attachment.md section 3)
+                    point, side = attachment.end_point(node.box, peer.box, side=chosen, fraction=fraction, shaped=True, outlines=attachment.item_outlines(node.item, node.box))
+                    straight = attachment.straight_side(node.item, node.box, facing)
+                else:
+                    point, side = attachment.end_point(node.box, peer.box, side=chosen, fraction=fraction, ellipse=node.ellipse, shaped=not node.plain)
+                    straight = node.plain
+                if chosen is None and fraction is None and straight and math.hypot(point[0] - mid[0], point[1] - mid[1]) < 0.5:
                     ends.append(planner.End(plan_index[own]) if own == other else planner.End(plan_index[own], None, facing))
                 else:
                     ends.append(planner.End(plan_index[own], point, side))
+                    if chosen is None and fraction is None and own != other and node.role in DIAMOND_ROLES and node.item is not None:
+                        spreadable.append((len(connectors), at, node, peer, facing))
             if rel.source == rel.target and ((ends[0].point is None and ends[1].point is None)
                                               or (ends[0].point and ends[1].point and math.hypot(ends[0].point[0] - ends[1].point[0], ends[0].point[1] - ends[1].point[1]) < 0.5)):
                 continue
             connectors.append(planner.Connector(ends[0], ends[1]))
             planned.append(rel)
+        groups: dict[tuple[str, str], list[tuple[int, int, Node, Node, str]]] = {}
+        for entry in spreadable:
+            groups.setdefault((entry[2].id, entry[4]), []).append(entry)
+        for group in groups.values():                       # rendering-planner.md section 2.1: ends on one side of a diamond are spread by fractions
+            if len(group) < 2:
+                continue
+            vertical = group[0][4] in ('north', 'south')
+            order = sorted(range(len(group)), key=lambda i: (_centre(group[i][3].box)[0 if vertical else 1], i))
+            for rank, i in enumerate(order):
+                k, at, node, peer, facing = group[i]
+                fraction = max(0.15, min(0.85, (rank + 1) / (len(group) + 1)))
+                point = attachment.side_point(node.box, facing, fraction, outlines=attachment.item_outlines(node.item, node.box))
+                old = connectors[k]
+                moved = planner.End(old.source.box if at == 0 else old.target.box, point, facing)
+                connectors[k] = planner.Connector(moved, old.target) if at == 0 else planner.Connector(old.source, moved)
         if connectors:
             routed = planner.route_connectors([n.box for n in plan_nodes], connectors, margin=clearance)
             if routed:
@@ -168,7 +193,8 @@ def draw_relations(nodes: Sequence[Node], rels: Sequence[Relation], *, profile: 
         other_planned = {rel.id: [p for k, p in plan.items() if k != rel.id] for rel in drawn} if use else {}
         for number, rel in enumerate(drawn, 1):
             items.append(_edge_item(rel, nodes, index, boxes, obstacles, reserved, prior, plan.get(rel.id) if use else None, other_planned.get(rel.id),
-                                    fan_out, fan_in, view, clearance, port_clearance, crossings, routing_of(rel), page, root, diagnostics, number))
+                                    fan_out, fan_in, view, clearance, port_clearance, crossings, routing_of(rel), page, root, diagnostics, number,
+                                    profile == 'event.model@1'))
         return items, prior
 
     before, before_routes = draw(False)
@@ -210,15 +236,22 @@ def _score(routes: Sequence[Sequence[Point]], nodes: Sequence[Node]) -> int:
     return crossings * 3 + through * 5
 
 
+def _end_point(node: Node, peer: Node, side: Any = None, fraction: Any = None) -> tuple[Point, str]:
+    """Where a connector meets ``node``: an element that draws its own outline is met on that outline (rendering-attachment.md section 3)."""
+    if node.item is not None and not node.ellipse:
+        return attachment.end_point(node.box, peer.box, side=side, fraction=fraction, shaped=True, outlines=attachment.item_outlines(node.item, node.box))
+    return attachment.end_point(node.box, peer.box, side=side, fraction=fraction, ellipse=node.ellipse, shaped=not node.plain)
+
+
 def _edge_item(rel: Relation, nodes: Sequence[Node], index: Mapping[str, int], boxes: Sequence[Box], obstacles: Sequence[Box], reserved: list[Box],
                prior: list[list[Point]], planned: Sequence[Point] | None, other_planned: Sequence[Sequence[Point]] | None, fan_out: Mapping[str, int],
                fan_in: Mapping[str, int], view: Mapping[str, Any], clearance: float, port_clearance: float, crossing_mode: str, routing_kind: str, page: str, root: Path | None,
-               diagnostics: list[dict[str, Any]], number: int = 0) -> dict[str, Any]:
+               diagnostics: list[dict[str, Any]], number: int = 0, drawn_routes_block: bool = False) -> dict[str, Any]:
     source, target = nodes[index[rel.source]], nodes[index[rel.target]]
     sources = {'side': _get(rel.appearance, 'route', 'source_side'), 'fraction': _get(rel.appearance, 'route', 'source_fraction')}
     targets = {'side': _get(rel.appearance, 'route', 'target_side'), 'fraction': _get(rel.appearance, 'route', 'target_fraction')}
-    a, side_a = attachment.end_point(source.box, target.box, ellipse=source.ellipse, shaped=not source.plain, **sources)
-    b, side_b = attachment.end_point(target.box, source.box, ellipse=target.ellipse, shaped=not target.plain, **targets)
+    a, side_a = _end_point(source, target, **sources)
+    b, side_b = _end_point(target, source, **targets)
     if rel.ends is not None:
         a, b = rel.ends
     same = rel.source == rel.target or a == b
@@ -266,7 +299,12 @@ def _edge_item(rel: Relation, nodes: Sequence[Node], index: Mapping[str, int], b
                     ((1 - t) ** 3) * a[1] + 3 * (1 - t) ** 2 * t * c1[1] + 3 * (1 - t) * t * t * c2[1] + t ** 3 * b[1]) for t in (i / 32 for i in range(33))]
         points = [a, b]
         tangent_pair = (tuple(c1), tuple(c2))
-    d = curve_d if curve_d else routing.crossing(cleaned, prior, crossing_mode)
+    rounded_d = None
+    if routing_kind in ('curved', 'string') and not direct and not endpoint_routing:           # a curved connector with waypoints turns its corners with rounded joins
+        radius = float(_get(rel.appearance, 'route', 'curve_radius') or _get(view, 'layout', 'curve_radius') or 32)
+        rounded_d = routing.rounded(cleaned, radius)
+        cleaned = routing.rounded_points(cleaned, radius)
+    d = curve_d if curve_d else rounded_d if rounded_d else routing.crossing(cleaned, prior, crossing_mode)
     prior.append(cleaned)
     marks = [str(m) for m in (_styled(rel, 'marks') or []) if isinstance(m, (str, int))] if isinstance(_styled(rel, 'marks'), list) else []
     look = relations.style(rel.role, colour=_styled(rel, 'stroke', 'color'), width=_styled(rel, 'stroke', 'weight') or _styled(rel, 'stroke', 'width'),
@@ -292,7 +330,8 @@ def _edge_item(rel: Relation, nodes: Sequence[Node], index: Mapping[str, int], b
             return
         size = font * (float(_get(rel.props, 'style', 'font_size') or 16) / 16)
         lines = relations.label_lines(value, at, size)
-        route_boxes = [(min(p[0], q[0]) - 3, min(p[1], q[1]) - 3, abs(q[0] - p[0]) + 6, abs(q[1] - p[1]) + 6) for route in (other_planned or ()) for p, q in zip(route, route[1:])]
+        others = [r for r in prior if r is not label_route] if drawn_routes_block else other_planned    # the event model keeps a caption off the lines drawn before it
+        route_boxes = [(min(p[0], q[0]) - 3, min(p[1], q[1]) - 3, abs(q[0] - p[0]) + 6, abs(q[1] - p[1]) + 6) for route in (others or ()) for p, q in zip(route, route[1:])]
         placement = relations.place_label('\n'.join(lines), at, [*obstacles, *route_boxes] if route_boxes else obstacles, reserved, size, avoid_route=endpoint_routing,
                                           start=fan_out.get(rel.source, 0) > 1, end=fan_in.get(rel.target, 0) > 1, routes=[r for r in prior if r is not label_route])
         if 'leader' in placement:
@@ -327,3 +366,112 @@ def _edge_item(rel: Relation, nodes: Sequence[Node], index: Mapping[str, int], b
     ys = [p[1] for p in cleaned] + [v for b_ in label_boxes for v in (b_[1], b_[1] + b_[3])]
     bounds = {'x': min(xs) - 18, 'y': min(ys) - 18, 'width': max(1.0, max(xs) - min(xs)) + 36, 'height': max(1.0, max(ys) - min(ys)) + 36}
     return {'target': rel.id, 'layer': 'relations', 'bounds': bounds, 'transform': [1, 0, 0, 1, 0, 0], 'primitives': prims}
+
+
+def _routes_cross(a: Sequence[Point], b: Sequence[Point]) -> bool:
+    """Proper interior crossings of two routes; touching end points are not crossovers (the mind map's ``routesCross``)."""
+    if not a or not b or max(p[0] for p in a) < min(p[0] for p in b) or max(p[0] for p in b) < min(p[0] for p in a) \
+            or max(p[1] for p in a) < min(p[1] for p in b) or max(p[1] for p in b) < min(p[1] for p in a):
+        return False
+    for i in range(1, len(a)):
+        for j in range(1, len(b)):
+            p, q, r, s = a[i - 1], a[i], b[j - 1], b[j]
+            dx, dy, ux, uy = q[0] - p[0], q[1] - p[1], s[0] - r[0], s[1] - r[1]
+            den = dx * uy - dy * ux
+            if abs(den) < 1e-8:
+                if abs((r[0] - p[0]) * dy - (r[1] - p[1]) * dx) < 1e-8:
+                    axis = 0 if abs(dx) >= abs(dy) else 1
+                    if min(max(p[axis], q[axis]), max(r[axis], s[axis])) - max(min(p[axis], q[axis]), min(r[axis], s[axis])) > 1e-6:
+                        return True
+                continue
+            t = ((r[0] - p[0]) * uy - (r[1] - p[1]) * ux) / den
+            u = ((r[0] - p[0]) * dy - (r[1] - p[1]) * dx) / den
+            if 0 <= t <= 1 and 0 <= u <= 1 and not (i == 1 and t == 0 or i == len(a) - 1 and t == 1) and not (j == 1 and u == 0 or j == len(b) - 1 and u == 1):
+                return True
+    return False
+
+
+def draw_context_relations(nodes: Sequence[Node], specs: Sequence[Mapping[str, Any]], branches: Sequence[Sequence[Point]], *, view: Mapping[str, Any], page: str = '#ffffff',
+                           root: Path | None = None) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
+    """The external (context) relations of a mind map, rendering-mindmap.md section 4. Each ``spec`` has ``rel`` (a relation whose ``ends`` are the two end points),
+    ``normals`` (the outward direction of each end that is on a topic, else ``None``) and ``topic_nodes`` (the ids of its two end elements). The relations are tried in order:
+    the curve itself, then six routes through the stubs 20 beyond each end; the first that is clear is taken, else the curve is kept with a warning."""
+    diagnostics: list[dict[str, Any]] = []
+    index = {n.id: i for i, n in enumerate(nodes)}
+    clearance = max(0.0, float(_get(view, 'layout', 'object_clearance') or 16))
+    port_clearance = max(0.0, float(_get(view, 'layout', 'port_clearance') or 28))
+    boxes = [n.box for n in nodes]
+    obstacles: list[Box] = [(-1e6, 0.0, 2e6, BAND), *[n.box for n in nodes if n.role != 'uml.subject']]
+    fan_out: dict[str, int] = {}
+    fan_in: dict[str, int] = {}
+    for spec in specs:
+        fan_out[spec['rel'].source] = fan_out.get(spec['rel'].source, 0) + 1
+        fan_in[spec['rel'].target] = fan_in.get(spec['rel'].target, 0) + 1
+    prior: list[list[Point]] = [list(b) for b in branches]
+    reserved: list[Box] = []
+    items: list[dict[str, Any]] = []
+    for number, spec in enumerate(specs, 1):
+        base: Relation = spec['rel']
+        a, b = base.ends
+        tension = float(_get(base.appearance, 'route', 'curve_tension') or _get(view, 'layout', 'curve_tension') or 0.5)
+        reach = max(24.0, math.hypot(b[0] - a[0], b[1] - a[1]) * tension)
+        n0, n1 = spec['normals']
+        c1 = (a[0] + n0[0] * reach, a[1] + n0[1] * reach) if n0 else (a[0] + (b[0] - a[0]) * tension, a[1])
+        c2 = (b[0] + n1[0] * reach, b[1] + n1[1] * reach) if n1 else (b[0] - (b[0] - a[0]) * tension, b[1])
+        route = dict(_get(base.appearance, 'route') or {})
+        route['routing'] = 'curved'
+        authored = bool(_via(base))
+
+        def render(via: Sequence[Point] | None = None):
+            tracks = [list(r) for r in prior]
+            labels = list(reserved)
+            record = {**route, 'via': {'items': [{'x': x, 'y': y} for x, y in via]}} if via else route
+            rel = Relation(base.id, base.role, base.source, base.target, base.props, {**base.appearance, 'route': record}, None if via else (c1, c2), base.ends)
+            local: list[dict[str, Any]] = []
+            item = _edge_item(rel, nodes, index, boxes, obstacles, labels, tracks, None, None, fan_out, fan_in, view, clearance, port_clearance, 'none', 'curved', page, root, local, number)
+            return item, tracks[-1], labels, local
+
+        def clear(points: Sequence[Point]) -> bool:
+            interior = list(points)
+            if len(interior) > 1:
+                for at, neighbour in ((0, 1), (len(interior) - 1, len(interior) - 2)):
+                    p, q = points[at], points[neighbour]
+                    distance = max(1.0, math.hypot(q[0] - p[0], q[1] - p[1]))
+                    interior[at] = (p[0] + (q[0] - p[0]) * 0.01 / distance, p[1] + (q[1] - p[1]) * 0.01 / distance)
+            for node in nodes:
+                x, y, w, h = node.box
+                if node.id in spec['topic_nodes']:
+                    if routing.route_intersects(interior, (x + 0.1, y + 0.1, w - 0.2, h - 0.2)):
+                        return False
+                elif routing.route_intersects(points, node.box):
+                    return False
+            return not any(_routes_cross(points, track) for track in prior)
+
+        chosen = render()
+        is_clear = clear(chosen[1])
+        if not is_clear and not authored:
+            def stub(point: Point, box: Box) -> Point:
+                if point[0] <= box[0] + 0.01:
+                    return point[0] - 20, point[1]
+                if point[0] >= box[0] + box[2] - 0.01:
+                    return point[0] + 20, point[1]
+                return point[0], point[1] + (-20 if point[1] <= box[1] + 0.01 else 20)
+
+            start, end = stub(a, nodes[index[base.source]].box), stub(b, nodes[index[base.target]].box)
+            margin = 36 + number * 14
+            top, bottom = min(bx[1] for bx in boxes) - margin, max(bx[1] + bx[3] for bx in boxes) + margin
+            left, right = min(bx[0] for bx in boxes) - margin, max(bx[0] + bx[2] for bx in boxes) + margin
+            for via in ([start, (start[0], end[1]), end], [start, (end[0], start[1]), end], [start, (start[0], top), (end[0], top), end], [start, (start[0], bottom), (end[0], bottom), end],
+                        [start, (left, start[1]), (left, end[1]), end], [start, (right, start[1]), (right, end[1]), end]):
+                candidate = render(via)
+                if clear(candidate[1]):
+                    chosen, is_clear = candidate, True
+                    break
+        if not is_clear:
+            diagnostics.append({'code': 'mindmap-route-conflict', 'target': base.id})
+        item, points, labels, local = chosen
+        diagnostics.extend(local)
+        prior.append(points)
+        reserved[:] = labels
+        items.append(item)
+    return items, diagnostics

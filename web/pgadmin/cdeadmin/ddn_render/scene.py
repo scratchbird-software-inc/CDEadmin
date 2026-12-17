@@ -15,7 +15,7 @@
 What this covers, and what it does not (each gap is reported in the scene's ``diagnostics`` so a caller never mistakes it for a complete rendering):
 the roles drawn as cards (shape ``card``, ``activity``, ``note``), tables, notes (plain text), sizes, positions, colours, fonts and the type label switch.
 Relations are drawn by :mod:`edges` (planned orthogonal routes, authored and curved routes, end marks, captions, numbered and end labels, crossings). Not yet: roles
-drawn by the shape function (``profile`` shapes are drawn as a card, so a diamond role's connectors are not spread), the view frame (DDN's rendering chapters do not
+drawn by the shape function (``profile`` shapes are drawn as a card), the view frame (DDN's rendering chapters do not
 describe it; only its title band is honoured for labels), and a layout for elements that have no position (they are placed in rows, which is not one of DDN's
 layouts).
 """
@@ -700,7 +700,7 @@ def _build_scene(text: str, view_id: str | None = None, *, reference_root: Path 
         shape_name = _symbol_shape(record, appearance.get(record.id, {}))
         b = item['bounds']
         nodes.append(edges.Node(record.id, record.role, (b['x'] - MARGIN, b['y'] - MARGIN, b['width'], b['height']),
-                                plain=shape_name in (None, 'rectangle', 'rounded') and _graph_kind(record.role, view) != 'circle', ellipse=shape_name in ('ellipse', 'circle') or _graph_kind(record.role, view) == 'circle'))
+                                plain=shape_name in (None, 'rectangle', 'rounded') and _graph_kind(record.role, view) != 'circle', ellipse=shape_name in ('ellipse', 'circle') or _graph_kind(record.role, view) == 'circle', item=item))
     mind_rels: list[Any] = []
     branch_items: list[dict[str, Any]] = []
     if str(view.props.get('profile') or view.role) in mindmap.PROFILES and relation_records:
@@ -716,24 +716,29 @@ def _build_scene(text: str, view_id: str | None = None, *, reference_root: Path 
                 topic = r.endpoints[0] if ends_in[0] else r.endpoints[1]
                 other = r.endpoints[1] if ends_in[0] else r.endpoints[0]
                 external.append((r, topic, box_of[other]))
-        branch_items, ext = mindmap.build({n.id: n.box for n in nodes if n.id in topic_ids}, internal, appearance, diagnostics, reference_root, external)
+        branch_items, ext, branch_samples = mindmap.build({n.id: n.box for n in nodes if n.id in topic_ids}, internal, appearance, diagnostics, reference_root, external)
         items[0:0] = branch_items
-        mind_rels = []
+        context_specs = []
         for r, topic, other_box in external:
             info = ext[r.id]
             a = info['a']
             b, _unused = attachment.end_point(other_box, box_of[topic])
-            length = max(1.0, math.hypot(b[0] - a[0], b[1] - a[1]))
-            c1 = (a[0] + (-1 if info['side'] == 'left' else 1) * length / 2, a[1])
-            c2 = (b[0] - (b[0] - a[0]) * 0.5, b[1])
-            app = {**appearance.get(r.id, {}), 'route': {**(_path(appearance.get(r.id, {}), 'route') or {}), 'routing': 'curved'}}
             if info['topic_first']:
-                mind_rels.append(edges.Relation(r.id, r.role, r.endpoints[0], r.endpoints[1], r.props, app, (c1, c2), (a, b)))
+                context_specs.append({'rel': edges.Relation(r.id, r.role, r.endpoints[0], r.endpoints[1], r.props, appearance.get(r.id, {}), None, (a, b)),
+                                      'normals': (info['normal'], None)})
             else:
-                mind_rels.append(edges.Relation(r.id, r.role, r.endpoints[0], r.endpoints[1], r.props, app, (c2, c1), (b, a)))
+                context_specs.append({'rel': edges.Relation(r.id, r.role, r.endpoints[0], r.endpoints[1], r.props, appearance.get(r.id, {}), None, (b, a)),
+                                      'normals': (None, info['normal'])})
         relation_records = [r for r in relation_records if r not in internal and r not in [m for m, _t, _o in external]]
-    if relation_records or mind_rels:
-        rels = [edges.Relation(r.id, r.role, r.endpoints[0], r.endpoints[1], r.props, appearance.get(r.id, {})) for r in relation_records if len(r.endpoints) >= 2] + mind_rels
+        for spec in context_specs:
+            spec['topic_nodes'] = (spec['rel'].source, spec['rel'].target)       # the two ends of a relation are the only cards it may touch
+        context_items, context_notes = edges.draw_context_relations(nodes, context_specs, branch_samples, view=view.props,
+                                                                    page=_path(view.props, 'background', 'color') if isinstance(_path(view.props, 'background', 'color'), str) else '#ffffff', root=reference_root)
+        diagnostics.extend(context_notes)
+        items[len(branch_items):len(branch_items)] = context_items
+        mind_rels = context_items
+    if relation_records:
+        rels = [edges.Relation(r.id, r.role, r.endpoints[0], r.endpoints[1], r.props, appearance.get(r.id, {})) for r in relation_records if len(r.endpoints) >= 2]
         page = _path(view.props, 'background', 'color')
         drawn, notes = edges.draw_relations(nodes, rels, profile=str(view.props.get('profile') or view.role), view=view.props, page=page if isinstance(page, str) else '#ffffff',
                                             root=reference_root)
@@ -742,7 +747,7 @@ def _build_scene(text: str, view_id: str | None = None, *, reference_root: Path 
             b = item['bounds']
             item['bounds'] = {**b, 'x': b['x'] + MARGIN, 'y': b['y'] + MARGIN}
             item['transform'] = [1, 0, 0, 1, MARGIN, MARGIN]
-        at = len(branch_items) if mind_rels else 0
+        at = len(branch_items) + len(mind_rels)
         items[at:at] = drawn
     frames: list[dict[str, Any]] = []
     boxes = {n.id: n.box for n in nodes}

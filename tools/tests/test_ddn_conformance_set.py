@@ -23,7 +23,7 @@ CONFORMANCE = Path(os.environ.get('CDEADMIN_DDN_CONFORMANCE', '/home/dcalford/Sa
 TOLERANCE = 0.02
 # Cases 383 and 010 matched after the 2026-12-16 refresh (DDN revision 0e72a0af0) and left the list, as did 397, 398, 404, 426, 443 and 477 below.
 KNOWN_DIFFERENT = {
-    '006', '055', '076', '147', '153', '157', '158', '176', '177',
+    '006', '147', '176',
 }
 # DDN inserted the twelve extruded-chart cases 387 to 398 on 2026-12-13 and numbered every later case 12 higher; the numbers below follow the new numbering.
 # The matrices, maps, timelines, panels, canvases and record tables of 2026-12-11 to 13 are drawn (the grid, rendering-grid.md; docs/ALPHA400_FINDINGS.md, finding 119).

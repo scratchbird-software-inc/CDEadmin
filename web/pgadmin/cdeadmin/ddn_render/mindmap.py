@@ -26,7 +26,7 @@ def _side_of(value: Any) -> str | None:
 
 
 def build(topics: Mapping[str, Box], links: Sequence[Any], appearance: Mapping[str, Mapping[str, Any]], diagnostics: list[dict[str, Any]], root_dir: Any = None,
-          externals: Sequence[tuple[Any, str, Box]] = ()) -> tuple[list[dict[str, Any]], dict[str, dict[str, Any]]]:
+          externals: Sequence[tuple[Any, str, Box]] = ()) -> tuple[list[dict[str, Any]], dict[str, dict[str, Any]], list[list[tuple[float, float]]]]:
     """``links`` are the internal relations (records with ``id``, ``endpoints`` and ``props``); returns one item per branch, in the order of the relations."""
     def route(rid: str, key: str) -> Any:
         block = appearance.get(rid, {}).get('route')
@@ -77,9 +77,19 @@ def build(topics: Mapping[str, Box], links: Sequence[Any], appearance: Mapping[s
             ob = topics[other]
             slots.setdefault((who, end_side[(link.id, role_key)]), []).append((ob[1] + ob[3] / 2, order, link.id, role_key))
     # an external relation (one topic end, the other a context element) shares the sides of its topic with the branches (section 4)
+    roots = [t for t in topics if t not in parents]
+    only_root = roots[0] if len(roots) == 1 else None
     ext_side: dict[str, str] = {}
     for order, (rel, topic, other) in enumerate(externals, start=len(links)):
         tb = topics[topic]
+        topic_second = rel.endpoints[1] == topic and rel.endpoints[0] != topic
+        authored_vertical = route(rel.id, 'target_side' if topic_second else 'source_side')
+        if topic_second and topic == only_root and authored_vertical in ('north', 'south'):      # the only vertical end of a mind map (mm-context-north)
+            ext_side[rel.id] = str(authored_vertical)
+            slots.setdefault((topic, str(authored_vertical)), []).append((other[0] + other[2] / 2, order, rel.id, 'x'))
+            continue
+        if authored_vertical in ('north', 'south'):
+            diagnostics.append({'code': 'mindmap-horizontal-attachment', 'target': rel.id})
         side = outward_of(topic) if not cycle else None
         if side is None:
             authored = _side_of(route(rel.id, 'source_side' if rel.endpoints[0] == topic else 'target_side'))
@@ -91,8 +101,9 @@ def build(topics: Mapping[str, Box], links: Sequence[Any], appearance: Mapping[s
         entries.sort(key=lambda e: (e[0], e[1]))
         for k, (_, _, rid, role_key) in enumerate(entries, start=1):
             bx, by, bw, bh = topics[who]
-            place[(rid, role_key)] = by + bh * k / (len(entries) + 1)
+            place[(rid, role_key)] = k / (len(entries) + 1) if side in ('north', 'south') else by + bh * k / (len(entries) + 1)
     items: list[dict[str, Any]] = []
+    samples: list[list[tuple[float, float]]] = []
     for link in links:
         p, c = link.endpoints
         if (link.id, 'p') not in end_side:
@@ -111,6 +122,7 @@ def build(topics: Mapping[str, Box], links: Sequence[Any], appearance: Mapping[s
             t = i / 32
             pts.append(((1 - t) ** 3 * a[0] + 3 * (1 - t) ** 2 * t * c1[0] + 3 * (1 - t) * t * t * c2[0] + t ** 3 * b[0],
                         (1 - t) ** 3 * a[1] + 3 * (1 - t) ** 2 * t * c1[1] + 3 * (1 - t) * t * t * c2[1] + t ** 3 * b[1]))
+        samples.append(pts)
         xs, ys = [q[0] for q in pts], [q[1] for q in pts]
         look = relations_module.style(link.role, colour=_get(link, appearance, 'stroke', 'color'), width=_get(link, appearance, 'stroke', 'weight') or _get(link, appearance, 'stroke', 'width'),
                                       dash=_get(link, appearance, 'stroke', 'dash'), marks=[], root=root_dir)
@@ -122,9 +134,13 @@ def build(topics: Mapping[str, Box], links: Sequence[Any], appearance: Mapping[s
     ext: dict[str, dict[str, Any]] = {}
     for rel, topic, other in externals:
         tb, side = topics[topic], ext_side[rel.id]
+        if side in ('north', 'south'):
+            a = (tb[0] + tb[2] * place[(rel.id, 'x')], tb[1] + (tb[3] if side == 'south' else 0.0))
+            ext[rel.id] = {'a': a, 'side': side, 'topic_first': rel.endpoints[0] == topic, 'normal': (0.0, -1.0 if side == 'north' else 1.0)}
+            continue
         a = (tb[0] if side == 'left' else tb[0] + tb[2], place[(rel.id, 'x')])
-        ext[rel.id] = {'a': a, 'side': side, 'topic_first': rel.endpoints[0] == topic}
-    return items, ext
+        ext[rel.id] = {'a': a, 'side': side, 'topic_first': rel.endpoints[0] == topic, 'normal': (-1.0 if side == 'left' else 1.0, 0.0)}
+    return items, ext, samples
 
 
 def _get(link: Any, appearance: Mapping[str, Mapping[str, Any]], *path: str) -> Any:
