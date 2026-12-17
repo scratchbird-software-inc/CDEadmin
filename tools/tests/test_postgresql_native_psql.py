@@ -213,3 +213,35 @@ def test_the_launcher_runs_a_real_terminal_session(tmp_path):
     text = collected.decode('utf8', errors='replace')
     assert 'Native SQL terminal' in text and 'answer' in text and ' 42' in text
     assert process.returncode == 0
+
+
+# -- the error position (LINE n: and a caret) -------------------------------------------------------------
+def test_error_context_points_at_the_position():
+    query = 'select 1 select count(*) from ASSETS;'
+    text = ps.error_context(query, query.index('select count') + 1)
+    assert text == 'LINE 1: select 1 select count(*) from ASSETS;\n' + ' ' * (len('LINE 1: ') + 9) + '^'
+
+
+def test_error_context_names_the_line_of_a_multi_line_statement():
+    query = 'select 1,\n       oops,\n       2'
+    text = ps.error_context(query, query.index('oops') + 1)
+    assert text.startswith('LINE 2:        oops,') and text.endswith('^')
+    assert text.splitlines()[1].index('^') == len('LINE 2: ') + 7
+
+
+def test_error_context_cuts_a_long_line_around_the_error_like_psql():
+    query = 'select ' + ', '.join('c%d' % i for i in range(40)) + ', oops from t'
+    position = query.index('oops') + 1
+    first, caret = ps.error_context(query, position).splitlines()
+    assert first.startswith('LINE 1: ...') and len(first) <= len('LINE 1: ') + 3 + ps.DISPLAY_SIZE + 3
+    assert first[caret.index('^'):].startswith('oops')
+    assert ps.error_context('select 1', 0) == '' and ps.error_context('', 3) == ''
+
+
+@live_only
+def test_a_syntax_error_shows_the_line_and_caret():
+    text = session("select 1 select 2;\n\\q")      # PostgreSQL reports the error at the 2 (position 17)
+    lines = text.splitlines()
+    first = next(i for i, l in enumerate(lines) if l.startswith('ERROR:  syntax error'))
+    assert lines[first + 1] == 'LINE 1: select 1 select 2;'
+    assert lines[first + 2] == ' ' * (len('LINE 1: ') + 16) + '^'

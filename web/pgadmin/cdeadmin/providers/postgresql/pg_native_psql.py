@@ -298,6 +298,39 @@ Variables and scripts
 """
 
 
+DISPLAY_SIZE = 60        # psql's width for the query line shown under an error
+MIN_RIGHT_CUT = 10       # and the context it keeps to the right of the error
+
+
+def error_context(query, position):
+    """The ``LINE n: ...`` line and the caret line ``psql`` prints under an error that has a position (1-based, in characters).
+
+    A long line is cut around the error the way psql cuts it, with ``...`` marking each cut."""
+    if not query or not position or position < 1 or position > len(query) + 1:
+        return ''
+    offset = position - 1
+    start = query.rfind('\n', 0, offset) + 1
+    end = query.find('\n', offset)
+    end = len(query) if end < 0 else end
+    line_number = query.count('\n', 0, offset) + 1
+    line = query[start:end]
+    column = offset - start
+    left = right = False
+    begin, finish = 0, len(line)
+    if finish - begin > DISPLAY_SIZE:
+        if column + MIN_RIGHT_CUT > DISPLAY_SIZE:
+            begin += column + MIN_RIGHT_CUT - DISPLAY_SIZE
+            left = True
+        if finish - begin > DISPLAY_SIZE:
+            finish = begin + DISPLAY_SIZE
+            right = True
+    shown = line[begin:finish].replace('\t', ' ')
+    head = 'LINE %d: ' % line_number
+    text = head + ('...' if left else '') + shown + ('...' if right else '')
+    caret = ' ' * (len(head) + (3 if left else 0) + column - begin) + '^'
+    return text + '\n' + caret
+
+
 class Quit(Exception):
     pass
 
@@ -443,7 +476,7 @@ class Shell:
             raise
         except Exception as error:      # noqa: BLE001 - reported the way psql reports it
             self.flush_notices()
-            self.report(error)
+            self.report(error, statement)
             if self.variables.get('ON_ERROR_STOP') == 'on':
                 raise Quit() from error
             return False
@@ -457,12 +490,19 @@ class Shell:
             self.warn(text)
         self._notices.clear()
 
-    def report(self, error):
+    def report(self, error, query=None):
         diag = getattr(error, 'diag', None)
         message = diag.message_primary if diag is not None and diag.message_primary else str(error).strip()
         severity = (diag.severity if diag is not None and diag.severity else 'ERROR')
         self.warn('%s:  %s' % (severity, message))
         if diag is not None:
+            try:
+                position = int(diag.statement_position) if diag.statement_position else 0
+            except (TypeError, ValueError):
+                position = 0
+            context = error_context(query, position)
+            if context:
+                self.warn(context)
             if diag.message_detail:
                 self.warn('DETAIL:  %s' % diag.message_detail)
             if diag.message_hint:
