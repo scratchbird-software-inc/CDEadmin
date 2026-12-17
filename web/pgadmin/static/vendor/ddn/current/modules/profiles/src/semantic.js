@@ -16,6 +16,7 @@ import { computeForce } from './force.js';
 import { computeWhys } from './whys.js';
 import { computeIrel } from './irel.js';
 import { computePdpc } from './pdpc.js';
+import { computeOkr } from './okr.js';
 import { computeBacklog } from './backlog.js';
 import { computeDaily } from './daily.js';
 import { computeReview } from './review.js';
@@ -747,6 +748,13 @@ export function completeProfileDiagnostics(view, records, review = false) {
         const found = computePdpc(objects.map(n => { const x = object(meta(n, 'x_pdpc')); return { key: key(n), title: text(n.record.title) || text(n.record.name), kind: x.kind, note: x.note, feasible: x.feasible }; }), links.filter(l => role(l.item) === 'assoc' && byKey.has(key(l.from)) && byKey.has(key(l.to))).map(l => ({ from: key(l.from), to: key(l.to) })));
         for (const f of found.issues)
             issue(f.code, f.message, (f.key ? byKey.get(f.key)?.ref : undefined) ?? view.ref, ['DDN-PDPC-OBJECTIVE', 'DDN-PDPC-PARENT', 'DDN-PDPC-CYCLE'].includes(f.code) && !(f.incomplete && !review) ? 'error' : 'warning');
+    }
+    if (profileId === 'okr.tree@1') {
+        // The kind (an unknown one is an error, a missing one a warning while drafting and an error in a review), the right kind of parent, no cycle, the numbers of a key result and a target different from its start (errors); a key result with no target, an objective with no owner and a node with no parent are warnings; a missing period is a warning while drafting and an error in a review (the progress formula and the checks are in okr.ts). Nothing here judges the quality of an objective.
+        const nodesOf = nodes.filter(n => role(n) === 'object'), byKey = new Map(nodesOf.map(n => [key(n), n]));
+        const found = computeOkr(nodesOf.map(n => { const x = object(meta(n, 'x_okr')); return { key: key(n), title: text(n.record.title) || text(n.record.name), kind: x.kind, owner: x.owner, note: x.note, start: x.start, current: x.current, target: x.target, unit: x.unit, status: x.status }; }), links.filter(l => role(l.item) === 'assoc' && byKey.has(key(l.from)) && byKey.has(key(l.to))).map(l => ({ from: key(l.from), to: key(l.to) })), getPath(view.record, 'projection.options.period'));
+        for (const f of found.issues)
+            issue(f.code, f.message, (f.key ? byKey.get(f.key)?.ref : undefined) ?? view.ref, f.error || (f.incomplete && review) ? 'error' : 'warning');
     }
     if (profileId === 'dmaic.project@1') {
         // Five phases, each named once (a missing name is a warning while drafting, an error in a review); a phase has entries; baseline and target are numbers; a passed gate does not follow an open one and has something to review (the placing is in dmaic.ts).

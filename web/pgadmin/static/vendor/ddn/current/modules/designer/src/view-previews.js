@@ -95,6 +95,7 @@ const profiles = {
     'retro.board@1': ['retro'],
     'dod.sheet@1': ['dod'],
     'burndown.chart@1': ['burndown'],
+    'okr.tree@1': ['okr'],
     'a3.sheet@1': ['a3'],
     'force.field@1': ['forcefield'],
     'panels.pyramid@1': ['pyramid'],
@@ -629,6 +630,11 @@ function preview(document, example) {
             line(10, 22, 114, 86, muted, 1.2);
             path('M10,22L24,28L38,40L52,44L66,60L80,66L94,76L108,82', colours[0], 2);
             [[24, 28], [52, 44], [80, 66], [108, 82]].forEach(([x, y]) => circle(x, y, 2.5, colours[0], true));
+            break;
+        }
+        case 'okr': {
+            rect(6, 2, 108, 10, muted, 3);
+            [6, 64].forEach((x, i) => { rect(x, 18, 50, 14, colours[0], 3); rect(x + 8, 38, 42, 12, colours[(i + 1) % 4], 3); rect(x + 16, 56, 34, 10, colours[2], 3); rect(x + 8, 72, 42, 12, colours[(i + 1) % 4], 3); line(x + 4, 32, x + 4, 44, muted, 1); line(x + 4, 44, x + 8, 44, muted, 1); line(x + 12, 50, x + 12, 61, muted, 1); line(x + 12, 61, x + 16, 61, muted, 1); line(x + 4, 44, x + 4, 78, muted, 1); line(x + 4, 78, x + 8, 78, muted, 1); });
             break;
         }
         case 'backlog': {

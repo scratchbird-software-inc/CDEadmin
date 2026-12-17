@@ -14,6 +14,7 @@ import { computeDmaic, dmaicPhaseTitle, dmaicMeasureText, DMAIC_PHASES } from '.
 import { computeEightd, eightdName, eightdDescription, eightdDoneText, eightdCauseText, EIGHTD_DISCIPLINES } from '../../profiles/src/eightd.js';
 import { computeWhys, whysCaption } from '../../profiles/src/whys.js';
 import { computePdpc, pdpcCaption, pdpcFailureText } from '../../profiles/src/pdpc.js';
+import { computeOkr, okrCaption, okrPeriodText, okrOwnerText, okrStatusText, okrProgressText } from '../../profiles/src/okr.js';
 import { computeBacklog, backlogCount } from '../../profiles/src/backlog.js';
 import { computeDaily, dailyCount, dailyCaption } from '../../profiles/src/daily.js';
 import { computeReview, reviewCount, reviewCaption, REVIEW_LINKS } from '../../profiles/src/review.js';
@@ -2259,6 +2260,142 @@ function pdpcChart(entries, all, frame, view) {
     return [...linkOut, ...marks, ...out];
 }
 /**
+ * okr.tree@1 (catalogue C014): one OKR tree. A band names the review period; the objectives stand in a row beneath it (placed by the tree layout of the standard,
+ * rendering-layout.md section 5), and under each objective its key results and initiatives are stacked in the order written, each key result followed by its
+ * initiatives. The kinds, the checks, the progress of each key result (the one linear formula) and the counts come from computeOkr (the rules are in OKR-RULES.md).
+ * The nodes are objects with x_okr; the links are assoc connectors from the parent to the child. Every number is a fixed constant or the label estimate
+ * (graphLabelBounds), so each program can compute the same picture: the arithmetic is in rendering-okr.md. Notes stand to the right.
+ */
+function okrTree(entries, all, frame, viewProperties, view) {
+    const options = object(pathValue(viewProperties, 'projection.options'));
+    const nodes = entries.filter(e => e.definition.record.category !== 'relation'), edges = entries.filter(e => e.definition.record.category === 'relation');
+    const objects = nodes.filter(n => n.definition.record.role === 'object'), notesIn = nodes.filter(n => n.definition.record.role === 'note');
+    const setting = (e) => object(metadata(e.definition.record, 'x_okr')), key = (e) => refKey(e.definition.ref);
+    const byKey = new Map(objects.map(n => [key(n), n]));
+    const ends = (edge) => { const a = endEntry(edge, 0, objects, all), b = endEntry(edge, 1, objects, all); return a && b ? [a, b] : undefined; };
+    const linkEnds = edges.map(e => [e, ends(e)]);
+    const result = computeOkr(objects.map(n => { const x = setting(n); return { key: key(n), title: titleOf(n.definition.record), kind: x.kind, owner: x.owner, note: x.note, start: x.start, current: x.current, target: x.target, unit: x.unit, status: x.status }; }), linkEnds.flatMap(([, p]) => p ? [{ from: key(p[0]), to: key(p[1]) }] : []), options.period);
+    const PAD = 10, COL_W = 256, GAP = 48, LEVEL = 28, VGAP = 14, DETAIL = 14, RAIL = 12, BAND_H = 32, BAND_GAP = 12;
+    const KINDS = {
+        objective: { W: 256, size: 15, line: 19, minH: 52, indent: 0 }, result: { W: 232, size: 14, line: 18, minH: 48, indent: 24 }, initiative: { W: 208, size: 13, line: 17, minH: 40, indent: 48 }
+    };
+    const ink = '#1e293b', slate = '#64748b', line_ = '#94a3b8', green = '#15803d', red = '#b91c1c', blue = '#1d4ed8';
+    const wrap = (text, limit, size) => {
+        const lines = [];
+        let current = '';
+        for (const word of text.split(/\s+/).filter(Boolean)) {
+            if (current && graphLabelBounds(current + ' ' + word, 0, 0, size).width > limit) {
+                lines.push(current);
+                current = word;
+            }
+            else
+                current = current ? current + ' ' + word : word;
+        }
+        if (current)
+            lines.push(current);
+        return lines.length ? lines : [''];
+    };
+    const placed = result.nodes.flatMap(node => {
+        const entry = byKey.get(node.key);
+        if (!entry)
+            return [];
+        const k = KINDS[node.kind], limit = k.W - 2 * PAD;
+        const titleLines = wrap(node.title, limit, k.size);
+        const details = [node.owner ? okrOwnerText(node.owner) : '', node.numbers, node.status ? okrStatusText(node.status) : '', node.note].filter(Boolean);
+        const detailLines = details.flatMap(d => wrap(d, limit, 11)), progressText = node.progress === undefined ? '' : okrProgressText(node.progress);
+        const c = PAD + k.line * titleLines.length + (detailLines.length ? 4 + DETAIL * detailLines.length : 0) + (progressText ? 4 + 16 : 0) + PAD;
+        return [{ node, entry, titleLines, detailLines, progressText, width: k.W, height: Math.max(k.minH, c) }];
+    });
+    const out = [];
+    if (!placed.length) {
+        for (const e of edges)
+            out.push(e);
+        return [...out, ...notesIn];
+    }
+    const byNode = new Map(placed.map(p => [p.node.key, p]));
+    const objectives = placed.filter(p => p.node.kind === 'objective');
+    // The objectives: the row of a forest of trees as the tree layout of the standard places it (rendering-layout.md section 5: cells 256 wide, gap 48, left to right in the order
+    // written), starting at x = frame.x + 32. The period band, when there is one, is the first row, at y = frame.y + 64; the objectives follow it 12 below; with no period they start at y = frame.y + 64.
+    const boxes = new Map();
+    const left = frame.x + 32, bandTop = frame.y + 64, top = result.period ? bandTop + BAND_H + BAND_GAP : bandTop;
+    objectives.forEach((o, i) => boxes.set(o.node.key, { x: left + (COL_W + GAP) * i, y: top, width: o.width, height: o.height }));
+    const rowHeight = objectives.length ? Math.max(...objectives.map(o => o.height)) : 0;
+    // The parent of a key result is the first linked node of kind objective; of an initiative the first linked key result or objective (the order of the links as written).
+    const parentOf = (p) => p.node.kind === 'objective' ? undefined : p.node.parents.find(k => { const kind = byNode.get(k)?.node.kind; return kind === 'objective' || (kind === 'result' && p.node.kind === 'initiative'); });
+    const kidsOf = (parent) => placed.filter(p => parentOf(p) === parent.node.key);
+    const stack = (items, x, y0) => { let y = y0; for (const p of items) {
+        boxes.set(p.node.key, { x: x + KINDS[p.node.kind].indent, y, width: p.width, height: p.height });
+        y += p.height + VGAP;
+    } };
+    // Under an objective: its key results and initiatives in the order written, each key result followed by its initiatives.
+    const column = (parent) => kidsOf(parent).flatMap(c => c.node.kind === 'result' ? [c, ...kidsOf(c)] : [c]);
+    for (const o of objectives)
+        stack(column(o), boxes.get(o.node.key).x, top + rowHeight + LEVEL);
+    // A key result or initiative that hangs under nothing right goes in one more column at the right of the objectives, in the order written, each key result followed by its initiatives.
+    const rightOfObjectives = objectives.length ? Math.max(...objectives.map(o => boxes.get(o.node.key).x + o.width)) + GAP : left;
+    const loose = placed.filter(p => !boxes.has(p.node.key) && !parentOf(p));
+    stack(loose.flatMap(p => p.node.kind === 'result' ? [p, ...kidsOf(p)] : [p]), rightOfObjectives, top);
+    const owner = placed[0].entry;
+    const centreOf = (b) => b.x + b.width / 2;
+    for (const p of placed) {
+        const { node } = p, b = boxes.get(node.key);
+        if (!b)
+            continue;
+        const k = KINDS[node.kind], tx = b.x + PAD;
+        const stroke = node.kind === 'objective' ? blue : node.kind === 'initiative' ? green : slate;
+        const fill = node.kind === 'objective' ? '#eff6ff' : node.kind === 'initiative' ? '#f0fdf4' : '#ffffff';
+        const prims = [rounded(b, fill, stroke, 8, node.kind === 'objective' ? 2.5 : 1.5)];
+        let c = b.y + PAD;
+        p.titleLines.forEach((l, i) => { if (l)
+            prims.push(label(l, tx, c + k.size + k.line * i, k.size, ink, { 'font-weight': node.kind === 'objective' ? 700 : node.kind === 'result' ? 600 : 400 })); });
+        c += k.line * p.titleLines.length;
+        if (p.detailLines.length) {
+            p.detailLines.forEach((l, i) => prims.push(label(l, tx, c + 4 + 11 + DETAIL * i, 11, ink, { opacity: .7 })));
+            c += 4 + DETAIL * p.detailLines.length;
+        }
+        if (p.progressText)
+            prims.push(label(p.progressText, tx, c + 4 + 12, 12, ink, { 'font-weight': 700 }));
+        const description = node.kind === 'objective' ? 'Objective: ' + node.title : node.kind === 'result' ? 'Key result: ' + node.title + (node.progress === undefined ? '' : ', progress ' + node.progress + '%') : 'Initiative: ' + node.title + (node.status ? ', status ' + node.status : '');
+        out.push(changed(p.entry, b, prims, description + (node.owner ? ', owner ' + node.owner : '') + (node.note ? ': ' + node.note : '')));
+    }
+    // The links: a rail 12 inside the parent's left edge, from the parent's bottom down to the middle of the child and across to its left edge. A link the rules do not allow
+    // (reported as DDN-OKR-PARENT or DDN-OKR-CYCLE) is drawn as a dashed red line from the middle of the bottom of its start to the middle of the top of its end.
+    const linkOut = [];
+    for (const [edge, pair] of linkEnds) {
+        const a = pair && boxes.get(key(pair[0])), z = pair && boxes.get(key(pair[1]));
+        if (!pair || !a || !z)
+            continue;
+        const from = byNode.get(key(pair[0])).node.kind, to = byNode.get(key(pair[1])).node.kind;
+        const description = 'Link from ' + titleOf(pair[0].definition.record) + ' to ' + titleOf(pair[1].definition.record);
+        if ((from === 'objective' && (to === 'result' || to === 'initiative')) || (from === 'result' && to === 'initiative')) {
+            const sx = a.x + RAIL, sy = a.y + a.height, ey = z.y + z.height / 2;
+            linkOut.push(changed(edge, { x: Math.min(sx, z.x), y: Math.min(sy, ey), width: Math.abs(z.x - sx), height: Math.abs(ey - sy) }, [path(`M${sx},${sy}V${ey}H${z.x}`, 'none', slate, 1.5)], description));
+        }
+        else {
+            const sx = centreOf(a), sy = a.y + a.height, ex = centreOf(z), ey = z.y;
+            linkOut.push(changed(edge, { x: Math.min(sx, ex), y: Math.min(sy, ey), width: Math.abs(ex - sx), height: Math.abs(ey - sy) }, [line([sx, sy], [ex, ey], red, 1.5, '4 3')], description));
+        }
+    }
+    // The period band above the objectives, as wide as the boxes below it (at least as wide as its text).
+    const marks = [];
+    const everyBox = [...boxes.values()], leftAll = Math.min(...everyBox.map(b => b.x)), topAll = Math.min(...everyBox.map(b => b.y)), bottomAll = Math.max(...everyBox.map(b => b.y + b.height));
+    let rightAll = Math.max(...everyBox.map(b => b.x + b.width));
+    if (result.period) {
+        const text = okrPeriodText(result.period), band = { x: leftAll, y: bandTop, width: Math.max(rightAll - leftAll, graphLabelBounds(text, 0, 0, 14).width + 24), height: BAND_H };
+        rightAll = Math.max(rightAll, band.x + band.width);
+        marks.push(mark(owner, view, 'okr-period', band, [rounded(band, '#f1f5f9', line_, 6, 1), label(text, band.x + 12, band.y + 21, 14, ink, { 'font-weight': 600 })], text));
+    }
+    const caption = okrCaption(result.objectives, result.results, result.initiatives), strip = { x: leftAll, y: bottomAll + 24, width: graphLabelBounds(caption, 0, 0, 13).width + 16, height: 28 };
+    out.push(mark(owner, view, 'okr-summary', strip, [rounded(strip, '#f8fafc', line_, 6, 1), label(caption, strip.x + 8, strip.y + 19, 13, ink, { 'font-weight': 600 })], caption));
+    let noteY = result.period ? bandTop : topAll;
+    for (const note of notesIn) {
+        const b = { x: rightAll + 24, y: noteY, width: 220, height: note.item.bounds.height || 80 };
+        noteY += b.height + 20;
+        out.push(changed(note, b, note.item.primitives.length ? note.item.primitives.map(q => q) : [box(b, '#fff7d6', '#d4b84a', 1)], titleOf(note.definition.record)));
+    }
+    return [...linkOut, ...marks, ...out];
+}
+/**
  * backlog.list@1 (catalogues C040 and C041): one product backlog, a header band with the product goal (and the sprint goal), then the items in the order
  * written, drawn as numbered rows. Items with the same sprint name are drawn together under a heading with that name, the sprints in the order their names
  * first appear, followed by the items with no sprint under "Backlog"; rank numbers are the written positions. The groups, ranks and checks come from
@@ -4349,6 +4486,8 @@ export function projectGraphProfile(snapshot, view, entries, options = {}) {
         return { entries: resolvedText(whysTree(entries, all, frame, view), profile), diagnostics, unavailable };
     if (profile === 'irel.diagram@1')
         return { entries: resolvedText(irelDiagram(entries, all, frame, view), profile), diagnostics, unavailable };
+    if (profile === 'okr.tree@1')
+        return { entries: resolvedText(okrTree(entries, all, frame, options.viewProperties ?? view.record, view), profile), diagnostics, unavailable };
     if (profile === 'burndown.chart@1')
         return { entries: resolvedText(burndownChart(entries, frame, options.viewProperties ?? view.record, view), profile), diagnostics, unavailable };
     if (profile === 'dod.sheet@1')
