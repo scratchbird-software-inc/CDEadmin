@@ -1,0 +1,161 @@
+##########################################################################
+#
+# CDEadmin - Multi-engine Database Administration
+#
+# Copyright (C) 2013 - 2026, The pgAdmin Development Team
+# This software is released under the PostgreSQL Licence
+#
+##########################################################################
+
+"""The dataset lineage diagram (``lineage.dataset@1``), drawn as ``rendering-lineage.md`` and ``lineageDecorate`` in graph-profiles.ts say.
+
+Datasets are the standard cards of the role, placed in ranks left to right by the shared layered layout (``layout.gap`` 200 by default); each ``derives`` connector is an
+arrow from the upstream to the derived dataset, its line set by its confidence and its caption by its transform; a source and an output carry a marker, a dataset its
+version and owner as small text, and a key under the picture names the line styles.
+"""
+
+from __future__ import annotations
+
+from typing import Any, Mapping
+
+from . import card as card_module, parse, vision
+from . import proc_shared_lii as s
+from .layout import LayoutLink, LayoutNode, Settings, graph_layout
+from .proc_lineage_edges import LineageRelation, draw_lineage_relations
+from .edges import Node
+
+DASH = {'observed': None, 'declared': '6 4', 'inferred': '2 3'}
+NOT_STATED = '10 4 2 4 2 4'
+MARKERS = {'source': ('#dcfce7', '#15803d'), 'output': ('#ede9fe', '#6d28d9')}
+
+
+def _confidence(meta: Mapping[str, Any]) -> str:
+    value = meta.get('confidence')
+    return value if value in DASH else ''
+
+
+def _settings(view: parse.Record) -> Settings:
+    block = s.deep(view.props, 'layout')
+    block = block if isinstance(block, Mapping) else {}
+
+    def number(key: str, default: float) -> float:
+        value = block.get(key)
+        return float(value) if isinstance(value, (int, float)) and not isinstance(value, bool) else default
+
+    algorithm = block.get('algorithm') if isinstance(block.get('algorithm'), str) and block.get('algorithm') != 'auto' else 'layered'
+    return Settings(algorithm=algorithm, gap=number('gap', 200.0), row_gap=number('row_gap', 64.0), columns=int(number('columns', 3)),
+                    direction=block.get('direction') if isinstance(block.get('direction'), str) else None, compound=bool(block.get('compound')),
+                    group_gap=number('group_gap', 100.0))
+
+
+def build(view: parse.Record, document: Mapping[str, Any], diagnostics: list[dict[str, Any]]):
+    from . import scene
+    elements, relations = s.selection(view, document)
+    if not elements:
+        return None
+    appearance = {u['target']: u['props'] for u in view.uses}
+    specs = {r.id: scene._card_spec(r, appearance.get(r.id, {}), view.props, None) for r in elements}
+    theme = vision.theme_info(s.deep(view.props, 'style', 'theme'))
+    if theme is not None and theme.strict:                  # a strict theme paints the cards with its surface and its line colour wherever the file chose none (project-core.ts)
+        for r in elements:
+            for field_name, value, path in (('fill', theme.surface, ('background', 'color')), ('symbol', theme.rule, ('symbol', 'color'))):
+                if not any(isinstance(scene._path(source, *path), str) for source in (r.props, appearance.get(r.id, {}))):
+                    setattr(specs[r.id], field_name, value)
+    sizes = {r.id: {'width': 248.0, 'height': 72.0} for r in elements}            # every role without a dot is the core card, 248 by 72
+    placed: dict[str, tuple[float, float]] = {}
+    for r in elements:
+        position = scene._path(appearance.get(r.id, {}), 'position')
+        if isinstance(position, Mapping) and scene._num(position.get('x')) is not None and scene._num(position.get('y')) is not None:
+            placed[r.id] = (float(position['x']), float(position['y']))
+    settings = _settings(view)
+    nodes = [LayoutNode(r.id, (*placed[r.id], sizes[r.id]['width'], sizes[r.id]['height']) if r.id in placed else (0.0, 0.0, sizes[r.id]['width'], sizes[r.id]['height']),
+                        pinned=r.id in placed, group=scene._group_of(r, appearance.get(r.id, {}), None)) for r in elements]
+    derives = [r for r in relations if r.role == 'derives' and len(r.endpoints) >= 2]
+    result = graph_layout(nodes, [LayoutLink(r.endpoints[0], r.endpoints[1], None) for r in relations if len(r.endpoints) >= 2], settings)
+    diagnostics.append({'code': 'layout-computed', 'algorithm': settings.algorithm})
+    items: list[dict[str, Any]] = []
+    boxes: dict[str, tuple[float, float, float, float]] = {}
+    datasets = []
+    for r in elements:
+        x, y = result[r.id][0], result[r.id][1]
+        w, h = sizes[r.id]['width'], sizes[r.id]['height']
+        item = scene._core_card_item(r.id, r.role, specs[r.id], x, y)
+        boxes[r.id] = (x, y, w, h)
+        colour = s.ink_of(r, view)
+        if r.role == 'dataset':
+            datasets.append(r)
+            meta = s.metadata(r, 'x_lineage')
+            kind = meta.get('kind') if meta.get('kind') in ('source', 'derived', 'output') else 'derived'
+            extra: list[dict[str, Any]] = []
+            if kind != 'derived':
+                pw = s.estimate(kind, 10)
+                fill, stroke = MARKERS[kind]
+                px, py = w - 20 - pw, -8.0                                           # the item's own coordinates (its transform is the place of the box)
+                extra += [s.rounded(px, py, pw, 16, fill, stroke, 8, 1), s.label(kind, px + pw / 2, py + 12, 10, colour, **{'text-anchor': 'middle', 'font-weight': 600})]
+            detail = ' · '.join(p for p in ('version ' + s.text_of(meta.get('version')) if s.text_of(meta.get('version')) else '',
+                                            'owner ' + s.text_of(meta.get('owner')) if s.text_of(meta.get('owner')) else '') if p)
+            if detail:
+                extra.append(s.label(detail, 4, h + 13, 10, colour, opacity=0.7))
+            item = {**item, 'primitives': [*item['primitives'], *extra]}
+        item['target'] = r.id
+        items.append(item)
+    graph_nodes = [Node(r.id, r.role, boxes[r.id]) for r in elements]
+    rels = []
+    for r in relations:
+        if len(r.endpoints) < 2:
+            continue
+        props = dict(r.props)
+        app = dict(appearance.get(r.id, {}))
+        detail = ''
+        if r.role == 'derives':
+            meta = s.metadata(r, 'x_lineage')
+            transform = s.text_of(meta.get('transform'))
+            if transform:
+                props['title'] = transform
+            detail = ' · '.join(p for p in (s.text_of(meta.get('extracted')), s.text_of(meta.get('source'))) if p)
+            if theme is not None and theme.strict and not isinstance(scene._path(app, 'stroke', 'color') or scene._path(props, 'stroke', 'color'), str):
+                app = {**app, 'stroke': {**(app.get('stroke') if isinstance(app.get('stroke'), Mapping) else {}), 'color': theme.rule}}
+            authored = scene._path(app, 'stroke', 'dash') if scene._path(app, 'stroke', 'dash') is not None else scene._path(props, 'stroke', 'dash')
+            if authored is None:
+                confidence = _confidence(meta)
+                dash = DASH[confidence] if confidence else NOT_STATED
+                if confidence == 'observed':
+                    dash = 'solid'
+                if dash is not None:
+                    app = {**app, 'stroke': {**(app.get('stroke') if isinstance(app.get('stroke'), Mapping) else {}), 'dash': dash}}
+        rels.append(LineageRelation(r.id, r.role, r.endpoints[0], r.endpoints[1], props, app, detail=detail))
+    page = scene._path(view.props, 'background', 'color')
+    drawn, notes = draw_lineage_relations(graph_nodes, rels, profile='lineage.dataset@1', view=view.props, page=page if isinstance(page, str) else '#ffffff', root=None)
+    diagnostics.extend(notes)
+    if theme is not None and theme.strict:                  # the head of an arrow is filled with the theme's accent, its line is the theme's line colour
+        for item in drawn:
+            item['primitives'] = [{**p, 'paint': {**p['paint'], 'fill': theme.accent}} if p['kind'] == 'path' and p['paint'].get('fill') not in (None, 'none') and p['paint'].get('fill') == p['paint'].get('stroke') == theme.rule
+                                  else p for p in item['primitives']]
+    items = [*drawn, *items]
+    # the key
+    links = [r for r in relations if r.role == 'derives' and len(r.endpoints) >= 2]
+    if datasets and drawn:
+        styles = [('observed', None), ('declared', '6 4'), ('inferred', '2 3')]
+        if any(not _confidence(s.metadata(r, 'x_lineage')) for r in links):
+            styles.append(('not stated', NOT_STATED))
+        stroke = '#86415D'
+        for item in drawn:
+            for prim in item['primitives']:
+                if prim['kind'] == 'path' and prim['paint'].get('fill') == 'none' and prim['paint'].get('stroke-width') == 2.5:
+                    stroke = prim['paint']['stroke']
+                    break
+            else:
+                continue
+            break
+        left = min(boxes[d.id][0] for d in datasets)
+        bottom = max([boxes[d.id][1] + boxes[d.id][3] for d in datasets] + [i['bounds']['y'] + i['bounds']['height'] for i in drawn])
+        top = bottom + 24
+        ink = s.ink_of(datasets[0], view)
+        prims = [s.label('Confidence:', left, top + 14, 11, ink, **{'font-weight': 600})]
+        x = left + s.estimate('Confidence:', 11) + 12
+        for name, dash in styles:
+            prims.append(s.line((x, top + 10), (x + 36, top + 10), stroke, 2.5, dash))
+            prims.append(s.label(name, x + 42, top + 14, 11, ink))
+            x += 42 + s.estimate(name, 11) + 14
+        items.append(s.item('view', (left, top, x - left, 24), prims))
+    return items, None

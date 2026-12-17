@@ -42,7 +42,7 @@ ALLOCATED = {'x': 32.0, 'y': 58.0, 'width': 896.0, 'height': 590.0}
 MATRIX_PROFILES = ('matrix.raci@1', 'matrix.crud@1', 'matrix.relations@1', 'matrix.heatmap@1', 'matrix.bcg@1', 'matrix.ansoff@1', 'matrix.tows@1', 'matrix.storymap@1')
 PANEL_PROFILES = ('panels.basic@1', 'panels.composed@1', 'panels.journey@1', 'panels.pyramid@1', 'panels.venn@1', 'canvas.bmc@1', 'canvas.lean@1', 'canvas.pest@1',
                   'canvas.pestle@1', 'canvas.porter5@1', 'canvas.empathy@1', 'canvas.scorecard@1')
-TIMELINE_PROFILES = ('timeline.basic@1',)
+TIMELINE_PROFILES = ('timeline.basic@1', 'timeline.gantt@1')
 DECISION_PROFILES = ('decision.rules@1',)
 PROFILES = MATRIX_PROFILES + PANEL_PROFILES + TIMELINE_PROFILES + DECISION_PROFILES
 FAMILIES = ('matrix.', 'panels.', 'canvas.', 'timeline.', 'decision.')
@@ -1183,6 +1183,52 @@ def business_calendar_position(start: float, end: float, weekdays: Sequence[Any]
     return lambda time: coordinate(time) - base
 
 
+@dataclass(eq=False)
+class _Item:
+    """A record of a timeline with its start and end (a gantt group takes those of the records under it)."""
+    datum: Datum
+    start: Moment
+    end: Moment
+
+
+@dataclass(eq=False)
+class _Node:
+    item: _Item
+    level: int = 0
+    parent: Any = None
+    children: list = field(default_factory=list)
+
+
+_MONTH_NAMES = {
+    'en': ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+    'cs': ['led', 'úno', 'bře', 'dub', 'kvě', 'čvn', 'čvc', 'srp', 'zář', 'říj', 'lis', 'pro'],
+    'de': ['Jan', 'Feb', 'Mär', 'Apr', 'Mai', 'Jun', 'Jul', 'Aug', 'Sep', 'Okt', 'Nov', 'Dez'],
+    'es': ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'],
+    'fr': ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'],
+    'id': ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'],
+    'it': ['gen', 'feb', 'mar', 'apr', 'mag', 'giu', 'lug', 'ago', 'set', 'ott', 'nov', 'dic'],
+    'pl': ['sty', 'lut', 'mar', 'kwi', 'maj', 'cze', 'lip', 'sie', 'wrz', 'paź', 'lis', 'gru'],
+    'pt-BR': ['jan.', 'fev.', 'mar.', 'abr.', 'mai.', 'jun.', 'jul.', 'ago.', 'set.', 'out.', 'nov.', 'dez.'],
+    'ru': ['янв.', 'февр.', 'март', 'апр.', 'май', 'июнь', 'июль', 'авг.', 'сент.', 'окт.', 'нояб.', 'дек.'],
+    'sv': ['jan', 'feb', 'mar', 'apr', 'maj', 'jun', 'jul', 'aug', 'sep', 'okt', 'nov', 'dec']}
+
+
+def month_label(language: str, month: int, year: int) -> str:
+    """The label of a month (0 to 11) on the band of the weekly scale (month-names.ts): a table of the standard, never the system's locale."""
+    if language in ('ja', 'zh-Hans', 'zh-Hant'):
+        return '%d年%d月' % (year, month + 1)
+    if language == 'ko':
+        return '%d년 %d월' % (year, month + 1)
+    return '%s %d' % (_MONTH_NAMES.get(language, _MONTH_NAMES['en'])[month], year)
+
+
+def _next_month(civil: float) -> float:
+    """The first instant of the month after the one the civil time lies in (``Date.UTC(year, month + 1, 1)``)."""
+    date = _civil_date(civil)
+    year, month = (date.year + 1, 1) if date.month == 12 else (date.year, date.month + 1)
+    return (datetime.date(year, month, 1) - datetime.date(1970, 1, 1)).days * DAY
+
+
 def draw_timeline(scene: SurfaceScene) -> None:
     settings = scene.settings
     start_key, end_key = text_of(settings.get('start'), 'start'), text_of(settings.get('end'), 'end')
@@ -1192,16 +1238,16 @@ def draw_timeline(scene: SurfaceScene) -> None:
     if calendar not in ('gregorian', 'fiscal', 'business'):
         scene.issue('Timeline calendar must be gregorian, fiscal or business.')
         return
-    items: list[tuple[Datum, Moment, Moment]] = []
+    items: list[_Item] = []
     try:
         zone = _zone(zone_name)
         for datum in data:
             raw_start, raw_end = value_at(datum.values, start_key), value_at(datum.values, end_key)
-            items.append((datum, timeline_moment(raw_start, zone), timeline_moment(raw_start if raw_end is None else raw_end, zone)))
+            items.append(_Item(datum, timeline_moment(raw_start, zone), timeline_moment(raw_start if raw_end is None else raw_end, zone)))
     except SurfaceError as error:
         scene.issue('Timezone/date %s: %s' % (zone_name, error))
         return
-    if any(e.instant < s.instant for _, s, e in items):
+    if any(i.end.instant < i.start.instant for i in items):
         scene.issue('Timeline end cannot precede start.')
         return
     if not items:
@@ -1218,8 +1264,62 @@ def draw_timeline(scene: SurfaceScene) -> None:
 
     def coordinate(m: Moment) -> float:
         return m.civil if business else m.instant
-    minimum = min(coordinate(s) for _, s, _ in items)
-    maximum = max(coordinate(e) for _, _, e in items)
+    gantt = scene.props.get('profile') == 'timeline.gantt@1'
+    raw_grid = mapping(settings.get('grid'))
+    hierarchy_raw = mapping(raw_grid.get('hierarchy'))
+    parent_key = hierarchy_raw['parent'] if gantt and isinstance(hierarchy_raw.get('parent'), str) else ''
+    nodes: dict[int, _Node] = {}
+
+    def ids_of(item: _Item) -> list[str]:
+        return [js_text(v) for v in (item.datum.source, value_at(item.datum.values, 'id')) if v is not None and v != '']
+    if parent_key:                                  # a gantt chart: records name their parent; the rows are in tree order (rendering-grid.md, section 14)
+        by_id: dict[str, _Item] = {}
+        roots: list[_Node] = []
+        ordered_items: list[_Item] = []
+        for item in items:
+            nodes[id(item)] = _Node(item)
+            for key in ids_of(item):
+                by_id[key] = item
+        for item in items:
+            raw = value_at(item.datum.values, parent_key)
+            node = nodes[id(item)]
+            if raw is None or raw == '':
+                roots.append(node)
+                continue
+            parent = by_id.get(js_text(raw))
+            if parent is None or parent is item:
+                scene.issue('A timeline parent is not one of the records.')
+                return
+            node.parent = nodes[id(parent)]
+            node.parent.children.append(node)
+
+        def visit(node: _Node, level: int) -> None:
+            node.level = level
+            ordered_items.append(node.item)
+            for child in node.children:
+                visit(child, level + 1)
+        for root in roots:
+            visit(root, 0)
+        if len(ordered_items) != len(items):
+            scene.issue('Timeline parents form a cycle.')
+            return
+        items = ordered_items
+
+        def summarise(node: _Node) -> None:
+            if not node.children:
+                return
+            for child in node.children:
+                summarise(child)
+            kids = [child.item for child in node.children]
+            lo, hi = kids[0], kids[0]
+            for k in kids[1:]:
+                lo = lo if coordinate(lo.start) <= coordinate(k.start) else k
+                hi = hi if coordinate(hi.end) >= coordinate(k.end) else k
+            node.item.start, node.item.end = lo.start, hi.end
+        for root in roots:
+            summarise(root)
+    minimum = min(coordinate(i.start) for i in items)
+    maximum = max(coordinate(i.end) for i in items)
     business_position: Callable[[float], float] = lambda t: t - minimum
     try:
         business_days(minimum, minimum, weekdays, holidays)
@@ -1233,10 +1333,30 @@ def draw_timeline(scene: SurfaceScene) -> None:
     def position(m: Moment) -> float:
         return business_position(m.civil) if business else m.instant - minimum
     s = scene.ratio
-    names = [js_text(v if (v := value_at(d.values, label_key)) is not None else title_of(scene.by_id.get(d.source) or scene.records[d.source])) for d, _, _ in items]
-    # the label column is a grid (rendering-grid.md, sections 13 and 14): auto width from the widest text, rows as tall as their lines and the bar, stripes, alignment, overrides
-    read = grid_module.read_grid(settings.get('grid'), s, grid_module.GridDefaults(padding={'x': 12, 'y': 9}, gap=0, row_min=40, align='left', valign='middle', line_height=1.5,
-                                                                                    border_color='#e2e8f0', head_font=grid_module.GridFont(size=12, weight=600)))
+    # A group is shown closed when the file declares it so or the session closed it, unless the session opened it (the person's own choice wins).
+    session = mapping(settings.get('session'))
+    declared_ids = {js_text(v) for v in listify(hierarchy_raw.get('collapsed'))}
+    closed_ids = {js_text(v) for v in listify(session.get('closed'))}
+    opened_ids = {js_text(v) for v in listify(session.get('open'))}
+
+    def is_closed(item: _Item) -> bool:
+        ids = ids_of(item)
+        return False if any(i in opened_ids for i in ids) else any(i in closed_ids or i in declared_ids for i in ids)
+
+    def hidden(item: _Item) -> bool:
+        node = nodes.get(id(item))
+        node = node.parent if node else None
+        while node:
+            if is_closed(node.item):
+                return True
+            node = node.parent
+        return False
+    rows = [i for i in items if not hidden(i)]
+    names = [js_text(v if (v := value_at(i.datum.values, label_key)) is not None else title_of(scene.by_id.get(i.datum.source) or scene.records[i.datum.source])) for i in rows]
+    progress_key, bar_settings = text_of(settings.get('progress'), 'progress'), mapping(settings.get('bar'))
+    # the label columns are a grid (rendering-grid.md, sections 13 and 14): auto width from the widest text, rows as tall as their lines and the bar, stripes, alignment, overrides
+    read = grid_module.read_grid(settings.get('grid'), s, grid_module.GridDefaults(padding={'x': 12, 'y': 6 if gantt else 9}, gap=0, row_min=32 if gantt else 40, align='left', valign='middle',
+                                                                                    line_height=1.5, border_color='#e2e8f0', head_font=grid_module.GridFont(size=12, weight=600)))
     if isinstance(read, str):
         scene.issue(read)
         return
@@ -1245,44 +1365,128 @@ def draw_timeline(scene: SurfaceScene) -> None:
     text_size = grid.font.size if grid.font.size is not None else 12
     text_weight = grid.font.weight if grid.font.weight is not None else 400
     text_line = text_size * (grid.line_height if grid.line_height is not None else 1.5)
-    raw_grid = mapping(settings.get('grid'))
-    show_head = mapping(raw_grid.get('header')).get('visible') is True
-    if grid.fields:
+    head_wanted = mapping(raw_grid.get('header')).get('visible')
+    show_head = head_wanted is not False if gantt else head_wanted is True
+    if not gantt and grid.fields:
         scene.issue('The columns of a timeline are named by their index.')
         return
-    if grid_module.gantt_only(grid):
+    if not gantt and grid_module.gantt_only(grid):
         scene.issue(grid_module.GANTT_ONLY)
         return
-    if any(index > 0 for index in grid.columns):
+    if not gantt and any(index > 0 for index in grid.columns):
         scene.issue('A grid column index is beyond the last column.')
         return
     if grid.cells:
         scene.issue('A grid cell of a timeline names its row by its place.')
         return
-    column = grid.columns.get(0) or grid_module.GridColumn()
+    col_list = (grid.ordered if grid.ordered else [grid_module.GridColumn(field=label_key)]) if gantt else [grid.columns.get(0) or grid_module.GridColumn()]
+    n_cols = len(col_list)
     for place, cell in grid.positional.items():
         r, c = (int(v) for v in place.split(':'))
-        if r >= len(items) or c >= 1:
+        if r >= len(rows) or c >= n_cols:
             scene.issue('A grid cell is outside the grid.')
             return
         if (cell.rowspan or 1) > 1 or (cell.colspan or 1) > 1:
             scene.issue('The rows of a timeline cannot be merged.')
             return
     measure = lambda value, size=12, weight=400: fonts.text_width(value, 'sans', size * s, weight)
-    spec = column.width or (dataclasses.replace(grid.column_width, min=max(grid.column_width.min, 120 * s)) if raw_grid.get('column_width') is None else grid.column_width)
-    title = column.title or ''
-    if show_head and title and spec.mode == 'auto':
-        need = grid_module.text_needs(measure, title, grid.header.font.size if grid.header.font.size is not None else 12,
-                                      grid.header.font.weight if grid.header.font.weight is not None else 600)[0] + (pad_l + pad_r)
-        spec = dataclasses.replace(spec, min=max(spec.min, min(spec.max, need)))
-    table_cells = [grid_module.TableCell(row, 0, 1, 1, names[row], text_size, text_weight, text_line, column.wrap) for row in range(len(items))]
+
+    def position(m: Moment) -> float:
+        return business_position(m.civil) if business else m.instant - minimum
+
+    # the share done of every record: a leaf's own field, a group's mean of the leaves under it weighted by their length (rendering-grid.md, section 14)
+    def clamp_share(value: Any) -> float:
+        return max(0.0, min(100.0, float(value))) if isinstance(value, (int, float)) and not isinstance(value, bool) and finite(value) else 0.0
+
+    def running(values: Sequence[float]) -> float:
+        out = 0.0
+        for v in values:
+            out += v
+        return out
+    progress: dict[int, float] = {}
+
+    def share(item: _Item) -> float:
+        node = nodes.get(id(item))
+        if not node or not node.children:
+            own = clamp_share(value_at(item.datum.values, progress_key))
+            progress[id(item)] = own
+            return own
+        leaves: list[_Item] = []
+
+        def collect(n: _Node) -> None:
+            if n.children:
+                for child in n.children:
+                    collect(child)
+            else:
+                leaves.append(n.item)
+        collect(node)
+        weights = [max(0.0, position(leaf.end) - position(leaf.start)) for leaf in leaves]
+        weight_total = running(weights)
+        values = [clamp_share(value_at(leaf.datum.values, progress_key)) for leaf in leaves]
+        mean = running([v * weights[k] for k, v in enumerate(values)]) / weight_total if weight_total > 0 else running(values) / len(values)
+        progress[id(item)] = mean
+        return mean
+    if gantt:
+        for item in items:
+            share(item)
+
+    def kind_of(c: int) -> str:
+        return col_list[c].kind or ('hierarchy' if gantt and c == 0 and grid.hierarchy else 'text')
+    marker_slot = 14 * s if (grid.hierarchy.marker if grid.hierarchy else 'none') == 'triangle' else 0
+    level_of = lambda item: nodes[id(item)].level if id(item) in nodes else 0                     # noqa: E731
+    is_group = lambda item: (grid.hierarchy.summary if grid.hierarchy else True) and id(item) in nodes and len(nodes[id(item)].children) > 0   # noqa: E731
+    indent_step = (grid.hierarchy.indent if grid.hierarchy else 16)
+
+    def cell_text(item: _Item, row: int, c: int) -> str:
+        kind = kind_of(c)
+        field = col_list[c].field if col_list[c].field is not None else (label_key if c == 0 else '')
+        if kind in ('progress_ring', 'percent'):
+            return '%d%%' % _js_round(progress.get(id(item), 0.0) if field == progress_key or not field else clamp_share(value_at(item.datum.values, field)))
+        value = names[row] if field == label_key or not field else value_at(item.datum.values, field)
+        return '' if value is None else js_text(value)
+
+    def indent_of(item: _Item, c: int) -> float:
+        return level_of(item) * indent_step * s + marker_slot if kind_of(c) == 'hierarchy' else 22 * s if kind_of(c) == 'progress_ring' else 0.0
+    table_cells = [grid_module.TableCell(row, c, 1, 1, cell_text(item, row, c), text_size, 600 if is_group(item) and kind_of(c) == 'hierarchy' else text_weight, text_line,
+                                         column.wrap, indent_of(item, c)) for row, item in enumerate(rows) for c, column in enumerate(col_list)]
+    specs = []
+    for c, column in enumerate(col_list):
+        spec = column.width or (dataclasses.replace(grid.column_width, min=max(grid.column_width.min, 120 * s)) if c == 0 and raw_grid.get('column_width') is None else grid.column_width)
+        title = column.title or ''
+        if show_head and title and spec.mode == 'auto':
+            need = grid_module.text_needs(measure, title, grid.header.font.size if grid.header.font.size is not None else 12,
+                                          grid.header.font.weight if grid.header.font.weight is not None else 600)[0] + (pad_l + pad_r)
+            spec = dataclasses.replace(spec, min=max(spec.min, min(spec.max, need)))
+        specs.append(spec)
     layout = grid_module.layout_table(measure, grid, grid_module.TableSpec(
-        columns=1, rows=len(items), cells=table_cells, specs=[spec], row_spec=lambda row: grid.rows[row].height if row in grid.rows and grid.rows[row].height else grid.row_height,
+        columns=n_cols, rows=len(rows), cells=table_cells, specs=specs, row_spec=lambda row: grid.rows[row].height if row in grid.rows and grid.rows[row].height else grid.row_height,
         target=None, pad_l=pad_l, pad_r=pad_r, pad_t=pad_t, pad_b=pad_b, gap_x=0, gap_y=0))
+    first = items[0].start
+    for i in items[1:]:
+        first = first if coordinate(first) < coordinate(i.start) else i.start            # a tie keeps the later record, as the reference's reduce does
+    last = items[0].end
+    for i in items[1:]:
+        last = last if coordinate(last) > coordinate(i.end) else i.end
+    # the weekly scale (gantt only): a tick at every first day of a week strictly inside the axis; fewer than two of them, and the chart keeps the automatic scale
+    week_names = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday']
+    week_start_name = text_of(settings.get('week_start'), 'monday')
+    week_start = max(0, week_names.index(week_start_name) if week_start_name in week_names else -1)
+    scale_name = text_of(settings.get('scale'), 'week') if gantt else 'auto'
+    week_ticks: list[Moment] = []
+    if scale_name == 'week':
+        day = math.floor(first.civil / DAY)
+        while day * DAY <= last.civil:
+            if (day + 3) % 7 == week_start:
+                tick = timeline_moment(iso_date(day * DAY), zone)
+                if minimum < coordinate(tick) < maximum and (not week_ticks or position(tick) > position(week_ticks[-1])):
+                    week_ticks.append(tick)
+            day += 1
+    weekly = len(week_ticks) >= 2
+    col_left = lambda c: scene.bounds['x'] + total(layout.widths[:c])                                  # noqa: E731
     label_width = total(layout.widths)
     width = max(360 * s, number(settings.get('width'), scene.bounds['width']) - label_width - 16 * s)
     left = scene.bounds['x'] + label_width
-    axis = scene.bounds['y'] + (52 if calendar == 'fiscal' else 36) * s
+    axis = scene.bounds['y'] + (52 if calendar == 'fiscal' or weekly else 36) * s
     name_lines = layout.lines
     row_heights = layout.heights
     body_height = total(row_heights)
@@ -1296,12 +1500,6 @@ def draw_timeline(scene: SurfaceScene) -> None:
         fiscal_year = date.year + (1 if fiscal > 1 and date.month >= fiscal else 0)
         quarter = ((date.month - fiscal + 12) % 12) // 3 + 1
         return text + (' · FY%d Q%d' % (fiscal_year, quarter) if calendar == 'fiscal' else '')
-    first = items[0][1]
-    for _, st, _ in items[1:]:
-        first = first if coordinate(first) < coordinate(st) else st            # a tie keeps the later record, as the reference's reduce does
-    last = items[0][2]
-    for _, _, en in items[1:]:
-        last = last if coordinate(last) > coordinate(en) else en
     ticks = [first]
     tick_count = max(2, min(7, math.floor(width / ((200 if calendar == 'fiscal' else 110) * s))))
     days = (last.civil - first.civil) / DAY
@@ -1327,68 +1525,209 @@ def draw_timeline(scene: SurfaceScene) -> None:
         return fmt(m)
     axis_prims: list[dict[str, Any]] = [path('M%s,%sh%s' % (_n(left), _n(axis), _n(width)))]
     previous = -math.inf
-    last_width = scene.measure(tick_text(last), 10)
-    for i, tick in enumerate(ticks):
-        x = left + position(tick) / span * width
-        text = tick_text(tick)
-        anchor = 'start' if i == 0 else 'end' if i == len(ticks) - 1 else 'middle'
-        text_width = scene.measure(text, 10)
-        text_left = x - (text_width / 2 if anchor == 'middle' else text_width if anchor == 'end' else 0)
-        axis_prims.append(path('M%s,%sv%s' % (_n(x), _n(axis), _n(body_height)), '#dbe3ed'))
-        if 0 < i < len(ticks) - 1 and (text_left < previous + 10 * s or x + text_width / 2 > left + width - last_width - 12 * s):
-            continue
-        axis_prims.append(label(text, x, axis - 10 * s, 10, **{'text-anchor': anchor}))
-        previous = text_left + text_width
+    if weekly:
+        # every k-th week start, k the least whole number that leaves 40 units between two of them; the band above names the months
+        spacing = (position(week_ticks[1]) - position(week_ticks[0])) / span * width
+        every = max(1, math.ceil(40 * s / max(spacing, 1e-6)))
+        for i, tick in enumerate(week_ticks):
+            if i % every != 0:
+                continue
+            x = left + position(tick) / span * width
+            axis_prims.append(path('M%s,%sv%s' % (_n(x), _n(axis - 26 * s), _n(body_height + 26 * s)), '#dbe3ed'))
+            axis_prims.append(label('%02d' % _civil_date(tick.civil).day, x + 3 * s, axis - 10 * s, 10))
+        spans = [first]
+        cursor = _next_month(first.civil)
+        while cursor < last.civil:
+            at = timeline_moment(iso_date(cursor), zone)
+            if minimum < coordinate(at) < maximum:
+                spans.append(at)
+            cursor = _next_month(cursor)
+        language = text_of(settings.get('language'), 'en')
+        for i, m in enumerate(spans):
+            x = left + position(m) / span * width
+            following = left + position(spans[i + 1]) / span * width if i + 1 < len(spans) else left + width
+            date = _civil_date(m.civil)
+            text = month_label(language, date.month - 1, date.year)
+            if i > 0:
+                axis_prims.append(path('M%s,%sv%s' % (_n(x), _n(axis - 52 * s), _n(26 * s)), '#dbe3ed'))
+            if following - x >= scene.measure(text, 10) + 6 * s:
+                axis_prims.append(label(text, x + 3 * s, axis - 34 * s, 10, **{'font-weight': 600}))
+    else:
+        last_width = scene.measure(tick_text(last), 10)
+        for i, tick in enumerate(ticks):
+            x = left + position(tick) / span * width
+            text = tick_text(tick)
+            anchor = 'start' if i == 0 else 'end' if i == len(ticks) - 1 else 'middle'
+            text_width = scene.measure(text, 10)
+            text_left = x - (text_width / 2 if anchor == 'middle' else text_width if anchor == 'end' else 0)
+            axis_prims.append(path('M%s,%sv%s' % (_n(x), _n(axis), _n(body_height)), '#dbe3ed'))
+            if 0 < i < len(ticks) - 1 and (text_left < previous + 10 * s or x + text_width / 2 > left + width - last_width - 12 * s):
+                continue
+            axis_prims.append(label(text, x, axis - 10 * s, 10, **{'text-anchor': anchor}))
+            previous = text_left + text_width
     scene.add('Timeline axis', _b(left, scene.bounds['y'], width, axis - scene.bounds['y'] + body_height), axis_prims)
     placed: dict[str, list[dict[str, float]]] = {}
+    row_span: dict[int, tuple[float, float]] = {}
     row_top = axis
     make = lambda value, x, y, size, style: label(value, x, y, size, **style)
-    if show_head and (title or grid.header.background):                      # nothing to draw: no title and no band
-        hb = _b(scene.bounds['x'], scene.bounds['y'], layout.widths[0], axis - scene.bounds['y'])
-        head_size = grid.header.font.size if grid.header.font.size is not None else 12
-        head_weight = grid.header.font.weight if grid.header.font.weight is not None else 600
-        head_lines = grid_module.fit_lines(measure, grid, title, hb['width'] - (pad_l + pad_r), head_size, head_weight) if title else []
-        used = len(head_lines) * (head_size + 6)
-        offset = (hb['height'] - used) / 2 if grid.header.valign == 'middle' else hb['height'] - used - pad_b if grid.header.valign == 'bottom' else pad_t
-        head_style = {'font-weight': head_weight, **({'fill': grid.header.font.color} if grid.header.font.color else {})}
-        scene.add(title or 'Timeline heading', hb,
-                  [*([box(hb, grid.header.background, 'none')] if grid.header.background else []),
-                   *[run for k, line in enumerate(head_lines) for run in grid_module.aligned_line(
-                       measure, line, hb['x'] + pad_l, hb['width'] - (pad_l + pad_r), grid.header.align, k == len(head_lines) - 1,
-                       hb['y'] + max(0, offset) + k * (head_size + 6) + (head_size + 6) / 2 + head_size * .35, head_size, head_style, head_weight, make)]])
+
+    def stripe(index: int) -> str | None:
+        return grid.stripe_odd if index % 2 == 0 else grid.stripe_even
+
+    def row_background(index: int, top: float, height: float) -> list[dict[str, Any]]:
+        own_row = grid.rows.get(index)
+        whole = (own_row.background if own_row else None) or stripe(index)
+        out = [box(_b(scene.bounds['x'], top, label_width + width, height), whole, 'none')] if whole else []
+        for c, column in enumerate(col_list):
+            place = grid.positional.get('%d:%d' % (index, c))
+            tint = (place.background if place else None) or column.background
+            if tint:
+                out.append(box(_b(col_left(c), top, layout.widths[c], height), tint, 'none'))
+        return out
+
+    def row_cells(index: int, top: float, height: float) -> list[dict[str, Any]]:
+        out: list[dict[str, Any]] = []
+        item = rows[index]
+        for c, column in enumerate(col_list):
+            place = grid.positional.get('%d:%d' % (index, c))
+            align = (place.align if place and place.align else None) or column.align or ('right' if kind_of(c) == 'percent' else grid.align)
+            valign = (place.valign if place and place.valign else None) or column.valign or grid.valign
+            line_list = name_lines[index * n_cols + c]
+            used = len(line_list) * text_line
+            offset = (height - used) / 2 if valign == 'middle' else height - used - pad_b if valign == 'bottom' else pad_t
+            colour = (place.color if place and place.color else None) or grid.font.color
+            weight = 600 if is_group(item) and kind_of(c) == 'hierarchy' else text_weight
+            x0 = col_left(c) + pad_l + indent_of(item, c)
+            room = layout.widths[c] - (pad_l + pad_r) - indent_of(item, c)
+            first_line = top + max(0, offset) + text_line / 2 + text_size * .35
+            style = {**({'fill': colour} if colour else {}), **({} if weight == 400 else {'font-weight': weight})}
+            text = [run for k, line in enumerate(line_list) for run in grid_module.aligned_line(
+                measure, line, x0, room, align, k == len(line_list) - 1, first_line + k * text_line, text_size, style, weight, make)]
+            decoration: list[dict[str, Any]] = []
+            if kind_of(c) == 'hierarchy' and marker_slot and is_group(item):
+                # a triangle, pointing down when the group is open and right when it is collapsed (drawn, so it does not depend on a font)
+                closed = is_closed(item)
+                mx, my = col_left(c) + pad_l + level_of(item) * indent_step * s + 1 * s, top + height / 2
+                decoration.append(path('M%s,%sL%s,%sL%s,%sZ' % (_n(mx), _n(my - 4 * s), _n(mx + 6 * s), _n(my), _n(mx), _n(my + 4 * s)) if closed
+                                       else 'M%s,%sL%s,%sL%s,%sZ' % (_n(mx - 1 * s), _n(my - 3 * s), _n(mx + 7 * s), _n(my - 3 * s), _n(mx + 3 * s), _n(my + 4 * s)), '#64748b', '#64748b'))
+            if kind_of(c) == 'progress_ring':
+                cx, cy, r = col_left(c) + pad_l + 8 * s, top + height / 2, 8 * s
+                done = progress[id(item)] if id(item) in progress else clamp_share(value_at(item.datum.values, column.field if column.field is not None else progress_key))
+                circle = 'M%s,%sa%s,%s 0 1,0 %s,0a%s,%s 0 1,0 %s,0' % (_n(cx - r), _n(cy), _n(r), _n(r), _n(2 * r), _n(r), _n(r), _n(-2 * r))
+                decoration.append(path(circle, '#e5e7eb', 'none', **{'stroke-width': 2 * s}))
+                if done >= 99.5:
+                    decoration.append(path(circle, row_color(item), 'none', **{'stroke-width': 2 * s}))
+                elif done > 0:
+                    angle = done / 100 * 2 * math.pi
+                    ex, ey = cx + r * math.sin(angle), cy - r * math.cos(angle)
+                    decoration.append(path('M%s,%sA%s,%s 0 %d,1 %s,%s' % (_n(cx), _n(cy - r), _n(r), _n(r), 1 if done > 50 else 0, _n(ex), _n(ey)), row_color(item), 'none', **{'stroke-width': 2 * s}))
+            out.extend(decoration + text)
+        return out
+    # the colour of a row: one for each group (the top record of its branch) or for each value of a field; a plain timeline colours by row
+    colour_key = text_of(bar_settings.get('color'))
+    group_order: dict[Any, int] = {}
+
+    def row_color(item: _Item) -> str:
+        if not gantt:
+            return COLORS[rows.index(item) % len(COLORS)]
+        if colour_key and colour_key != 'parent':
+            raw = value_at(item.datum.values, colour_key)
+            key: Any = ('value', type(raw).__name__, js_text(raw))
+        else:
+            node = nodes.get(id(item))
+            while node and node.parent:
+                node = node.parent
+            key = ('item', id(node.item if node else item))
+        if key not in group_order:
+            group_order[key] = len(group_order)
+        return COLORS[group_order[key] % len(COLORS)]
+
+    def mix(hex_colour: str, amount: float) -> str:
+        n = int(hex_colour[1:], 16)
+        return '#' + ''.join('%02x' % _js_round(v + (255 - v) * amount) for v in (n >> 16 & 255, n >> 8 & 255, n & 255))
+    if show_head:
+        for c, column in enumerate(col_list):
+            title = column.title or ''
+            if not title and not grid.header.background:                     # nothing to draw: no title and no band
+                continue
+            hb = _b(col_left(c), scene.bounds['y'], layout.widths[c], axis - scene.bounds['y'])
+            head_size = grid.header.font.size if grid.header.font.size is not None else 12
+            head_weight = grid.header.font.weight if grid.header.font.weight is not None else 600
+            head_lines = grid_module.fit_lines(measure, grid, title, hb['width'] - (pad_l + pad_r), head_size, head_weight) if title else []
+            used = len(head_lines) * (head_size + 6)
+            offset = (hb['height'] - used) / 2 if grid.header.valign == 'middle' else hb['height'] - used - pad_b if grid.header.valign == 'bottom' else pad_t
+            head_style = {'font-weight': head_weight, **({'fill': grid.header.font.color} if grid.header.font.color else {})}
+            scene.add(title or 'Timeline heading', hb,
+                      [*([box(hb, grid.header.background, 'none')] if grid.header.background else []),
+                       *[run for k, line in enumerate(head_lines) for run in grid_module.aligned_line(
+                           measure, line, hb['x'] + pad_l, hb['width'] - (pad_l + pad_r), grid.header.align, k == len(head_lines) - 1,
+                           hb['y'] + max(0, offset) + k * (head_size + 6) + (head_size + 6) / 2 + head_size * .35, head_size, head_style, head_weight, make)]])
     border_extra = {**({'stroke-width': grid.border_width} if mapping(raw_grid.get('borders')).get('width') is not None else {}),
                     **({'stroke-dasharray': grid.border_dash} if grid.border_dash is not None else {})}
-    for index, (datum, st, en) in enumerate(items):
-        x, end = left + position(st) / span * width, left + position(en) / span * width
+    bar_height = (number(bar_settings.get('height'), 18) if gantt else 22) * s
+    radius = (number(bar_settings.get('radius'), 4) if gantt else 0) * s
+    fill_mode = text_of(bar_settings.get('progress'), 'darker')
+    for index, item in enumerate(rows):
+        x, end = left + position(item.start) / span * width, left + position(item.end) / span * width
         height = row_heights[index]
-        y = row_top + (height - 22 * s) / 2
-        b = _b(x, y, max(4 * s, end - x), 22 * s)
-        title_text, color = names[index], COLORS[index % len(COLORS)]
-        mark = (path(points_path([(x, y), (x + 7 * s, y + 11 * s), (x, y + 22 * s), (x - 7 * s, y + 11 * s)], True), color, color) if st.instant == en.instant
-                else box(b, color, 'none'))
-        own_row, place = grid.rows.get(index), grid.positional.get('%d:0' % index)
-        whole = (own_row.background if own_row else None) or (grid.stripe_odd if index % 2 == 0 else grid.stripe_even)
-        background_label = (place.background if place else None) or column.background
-        backgrounds = [*([box(_b(scene.bounds['x'], row_top, label_width + width, height), whole, 'none')] if whole else []),
-                       *([box(_b(scene.bounds['x'], row_top, layout.widths[0], height), background_label, 'none')] if background_label else [])]
-        align = (place.align if place and place.align else None) or column.align or grid.align
-        valign = (place.valign if place and place.valign else None) or column.valign or grid.valign
-        line_list = name_lines[index]
-        used = len(line_list) * text_line
-        offset = (height - used) / 2 if valign == 'middle' else height - used - pad_b if valign == 'bottom' else pad_t
-        colour = (place.color if place and place.color else None) or grid.font.color
-        style = {**({'fill': colour} if colour else {}), **({} if text_weight == 400 else {'font-weight': text_weight})}
-        first_line = row_top + max(0, offset) + text_line / 2 + text_size * .35
-        text_runs = [run for k, line in enumerate(line_list) for run in grid_module.aligned_line(
-            measure, line, scene.bounds['x'] + pad_l, layout.widths[0] - (pad_l + pad_r), align, k == len(line_list) - 1, first_line + k * text_line, text_size, style, text_weight, make)]
+        group = gantt and bool(is_group(item))
+        thick = 10 * s if group else bar_height
+        y = row_top + (height - thick) / 2
+        b = _b(x, y, max(4 * s, end - x), thick)
+        title_text, color = names[index], row_color(item)
+        done = progress.get(id(item), 0.0)
+        bar: list[dict[str, Any]] = []
+        if item.start.instant == item.end.instant:
+            bar.append(path(points_path([(x, y), (x + 7 * s, y + thick / 2), (x, y + thick), (x - 7 * s, y + thick / 2)], True), color, color))
+        elif not gantt:
+            bar.append(box(b, color, 'none'))
+        elif group:
+            # a summary bar: a flat bar from the first start to the last end, its progress darker, and a diamond at its end
+            base = color if fill_mode in ('none', 'lighter') else mix(color, .55)
+            over = mix(color, .5) if fill_mode == 'lighter' else color
+            bar.append(box(b, base, 'none', rx=2 * s, ry=2 * s))
+            if fill_mode != 'none' and done > 0:
+                bar.append(box({**b, 'width': b['width'] * done / 100}, over, 'none', rx=2 * s, ry=2 * s))
+            bar.append(path(points_path([(b['x'] + b['width'], y - 2 * s), (b['x'] + b['width'] + 5 * s, y + thick / 2), (b['x'] + b['width'], y + thick + 2 * s),
+                                         (b['x'] + b['width'] - 5 * s, y + thick / 2)], True), color, color))
+        else:
+            base = color if fill_mode in ('none', 'lighter') else mix(color, .55)
+            over = mix(color, .5) if fill_mode == 'lighter' else color
+            bar.append(box(b, base, 'none', rx=radius, ry=radius))
+            if fill_mode != 'none' and done > 0:
+                bar.append(box({**b, 'width': max(min(b['width'], 2 * radius), b['width'] * done / 100)}, over, 'none', rx=radius, ry=radius))
         rule = [] if grid.border_none else [path('M%s,%sH%s' % (_n(scene.bounds['x']), _n(row_top + height), _n(left + width)), grid.border_color, 'none', **border_extra)]
-        scene.add('%s: %s–%s' % (title_text, fmt(st), fmt(en)), b, [*backgrounds, *rule, *text_runs, mark],
-                  datum.source, datum.contributors,
-                  '%s elapsed hours; %s wall hours in %s.' % (js_text((en.instant - st.instant) / 3600000), js_text((en.civil - st.civil) / 3600000), zone_name)
-                  + (' Business days are end-exclusive; local weekdays and holidays are excluded.' if business else ''))
-        placed.setdefault(datum.source, []).append(b)
+        scene.add('%s: %s–%s' % (title_text, fmt(item.start), fmt(item.end)), b, [*row_background(index, row_top, height), *rule, *row_cells(index, row_top, height), *bar],
+                  item.datum.source, item.datum.contributors,
+                  '%s elapsed hours; %s wall hours in %s.' % (js_text((item.end.instant - item.start.instant) / 3600000), js_text((item.end.civil - item.start.civil) / 3600000), zone_name)
+                  + (' Business days are end-exclusive; local weekdays and holidays are excluded.' if business else '')
+                  + (' %s %d%%.' % ('Group; progress' if group else 'Progress', _js_round(done)) if gantt else ''))
+        placed.setdefault(item.datum.source, []).append(b)
+        row_span[id(b)] = (row_top, height)
         row_top += height
+    # a record hidden by a collapsed group is reached through the summary bar of the nearest visible group above it
+    for item in items:
+        if not hidden(item):
+            continue
+        node = nodes[id(item)].parent if id(item) in nodes else None
+        while node and hidden(node.item):
+            node = node.parent
+        target = placed.get(node.item.datum.source) if node else None
+        if target:
+            placed[item.datum.source] = target
     scene.add('Timeline calendar', _b(scene.bounds['x'], row_top + 10 * s, label_width + width, (len(caption) * 16 + 20) * s), block(caption, scene.bounds['x'], row_top + 28 * s, 11, 16 * s))
+    if gantt and 'today' in settings:
+        # the day to mark is declared, never read from a clock, so the same file always draws the same picture; outside the axis: no line
+        today = None
+        try:
+            today = timeline_moment(settings.get('today'), zone)
+        except Exception:
+            scene.issue('The today date must be an ISO date or a zoned timestamp.')
+        if today is not None and minimum <= coordinate(today) <= maximum:
+            x = left + position(today) / span * width
+            scene.add('Today', _b(x - 1, axis, 2, body_height),
+                      [path('M%s,%sv%s' % (_n(x), _n(axis), _n(body_height)), '#2563eb', 'none', **{'stroke-width': 1.5 * s}),
+                       path('M%s,%sh%sl%s,%sZ' % (_n(x - 4 * s), _n(axis), _n(8 * s), _n(-4 * s), _n(6 * s)), '#2563eb', '#2563eb')])
     for ref in listify(settings.get('dependencies')):
         relation = scene.lookup(ref)
         if not relation:
@@ -1403,10 +1742,23 @@ def draw_timeline(scene: SurfaceScene) -> None:
             scene.issue('Timeline dependency endpoints must identify one unambiguous displayed record each.')
             continue
         x, y, x2, y2 = a['x'] + a['width'], a['y'] + a['height'] / 2, b['x'], b['y'] + b['height'] / 2
-        scene.add(title_of(relation), _b(min(x, x2), min(y, y2), max(1.0, abs(x - x2)), max(1.0, abs(y - y2))),
-                  [path('M%s,%sh8V%sH%s' % (_n(x), _n(y), _n(y2), _n(x2))),
+        route = 'M%s,%sh8V%sH%s' % (_n(x), _n(y), _n(y2), _n(x2))
+        area = _b(min(x, x2), min(y, y2), max(1.0, abs(x - x2)), max(1.0, abs(y - y2)))
+        if gantt:
+            # an elbow: right 8, down (or up) to the target's row, right into it; when the target starts too close to the source's end, go round by a lane inside the source's row
+            gap = 8 * s
+            home_top, home_height = row_span[id(a)]
+            lane = (a['y'] + a['height'] + home_top + home_height) / 2 if y2 >= y else (home_top + a['y']) / 2
+            if x2 >= x + gap + 6 * s:
+                route = 'M%s,%sH%sV%sH%s' % (_n(x), _n(y), _n(x + gap), _n(y2), _n(x2))
+            else:
+                route = 'M%s,%sH%sV%sH%sV%sH%s' % (_n(x), _n(y), _n(x + gap), _n(lane), _n(x2 - gap), _n(y2), _n(x2))
+                left0, right0 = min(x2 - gap, x), max(x + gap, x2)
+                top0, bottom0 = min(y, y2, lane), max(y, y2, lane)
+                area = _b(left0, top0, max(1.0, right0 - left0), max(1.0, bottom0 - top0))
+        scene.add(title_of(relation), area,
+                  [path(route),
                    path('M%s,%sL%s,%sL%s,%sZ' % (_n(x2 - 6 * s), _n(y2 - 4 * s), _n(x2), _n(y2), _n(x2 - 6 * s), _n(y2 + 4 * s)), '#64748b', '#64748b')], rid(relation))
-
 
 # -- decision --------------------------------------------------------------------------------------------------------------------------------------------------
 _MISSING = object()          # a property the record does not have (JavaScript's undefined), as opposed to one that is null

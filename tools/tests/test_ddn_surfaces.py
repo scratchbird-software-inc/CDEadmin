@@ -493,6 +493,6 @@ if __name__ == '__main__':
 
 class NotDrawnProfileTests(unittest.TestCase):
     def test_a_process_diagram_that_is_not_drawn_is_refused_with_a_message(self):
-        s = build(view('kanban.board@1', ''))
-        self.assertEqual(errors(s), ['The kanban.board@1 diagram is not drawn by this version; no ScratchRobin tool uses it yet.'])
-        self.assertIn('The kanban.board@1 diagram is not drawn by this version; no ScratchRobin tool uses it yet.', texts(s))
+        s = build(view('okr.tree@1', ''))
+        self.assertEqual(errors(s), ['The okr.tree@1 diagram is not drawn by this version; no ScratchRobin tool uses it yet.'])
+        self.assertIn('The okr.tree@1 diagram is not drawn by this version; no ScratchRobin tool uses it yet.', texts(s))

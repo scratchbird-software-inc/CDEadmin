@@ -387,10 +387,31 @@ def _child_projector(text: str, view: parse.Record, reference_root: Path | None,
 
 # The diagram types DDN added from 2026-12-12 that no ScratchRobin tool draws yet (the Project Manager and Design & Planning modules have no specification): a view of one
 # of them is refused with a message rather than drawn as cards, which would be a wrong picture.
-NOT_DRAWN = frozenset({
-    'timeline.gantt@1', 'kanban.board@1', 'flow.metrics@1', 'resource.load@1', 'lineage.dataset@1', 'incident.timeline@1', 'sipoc.table@1', 'pdca.cycle@1',
-    'dmaic.project@1', 'eightd.report@1', 'whys.tree@1', 'a3.sheet@1', 'force.field@1', 'irel.diagram@1', 'pdpc.chart@1', 'backlog.list@1', 'daily.board@1',
-    'review.sheet@1', 'retro.board@1', 'dod.sheet@1', 'burndown.chart@1', 'okr.tree@1'})
+NOT_DRAWN = frozenset({'okr.tree@1'})
+
+
+# The process and Agile diagram types, each drawn by its own module with ``build(view, document, diagnostics) -> (items, size) | None`` (``size`` is the fixed size of the
+# view, or None to take the extent of the items as the graph diagrams do). A profile whose module does not exist yet is refused (NOT_DRAWN).
+PROCESS_MODULES = {
+    'kanban.board@1': 'proc_kanban', 'flow.metrics@1': 'proc_flow', 'resource.load@1': 'proc_load', 'lineage.dataset@1': 'proc_lineage',
+    'incident.timeline@1': 'proc_incident', 'sipoc.table@1': 'proc_sipoc', 'pdca.cycle@1': 'proc_pdca', 'dmaic.project@1': 'proc_dmaic', 'eightd.report@1': 'proc_eightd',
+    'whys.tree@1': 'proc_whys', 'a3.sheet@1': 'proc_a3', 'force.field@1': 'proc_force', 'irel.diagram@1': 'proc_irel', 'pdpc.chart@1': 'proc_pdpc',
+    'backlog.list@1': 'proc_backlog', 'daily.board@1': 'proc_daily', 'review.sheet@1': 'proc_review', 'retro.board@1': 'proc_retro', 'dod.sheet@1': 'proc_dod',
+    'burndown.chart@1': 'proc_burndown'}
+
+
+def process_profile(profile: str):
+    """The module that draws a process or Agile diagram type, or None while there is none."""
+    name = PROCESS_MODULES.get(profile)
+    if name is None:
+        return None
+    import importlib
+    try:
+        return importlib.import_module('.' + name, __package__)
+    except ModuleNotFoundError as error:
+        if error.name and error.name.endswith(name):
+            return None
+        raise
 
 
 def _title_wide(size: tuple[float, float], title: str) -> tuple[float, float]:
@@ -438,6 +459,19 @@ def _build_scene(text: str, view_id: str | None = None, *, reference_root: Path 
     diagnostics.append({'code': 'view-frame-inferred'})
     items: list[dict[str, Any]] = []
     data_records = {r.id: r for r in document['records'] if r.kind == 'data'}
+    process = process_profile(str(view.props.get('profile') or view.role))
+    if process is not None:                                                  # the process and Agile diagrams: one module each (``proc_*.py``), see PROCESS_MODULES
+        drawn = process.build(view, document, diagnostics)
+        if drawn is not None:
+            items, size = drawn
+            paper = _path(view.props, 'background', 'color')
+            title = str(view.props.get('title') or '')
+            framed, bounds = frame.finish(items, title=title, profile=str(view.props.get('profile') or view.role), version=document['version'] or 'ddn-next-1',
+                                          paper=paper if isinstance(paper, str) else '#ffffff', fixed=None if size is None else _title_wide(size, title))
+            scene = {'bounds': bounds, 'items': framed, 'diagnostics': diagnostics, 'view': view.id, 'title': view.props.get('title', '')}
+            if isinstance(paper, str):
+                scene['paper'] = paper
+            return scene
     if str(view.props.get('profile') or view.role) in NOT_DRAWN:
         profile = str(view.props.get('profile') or view.role)
         message = 'The %s diagram is not drawn by this version; no ScratchRobin tool uses it yet.' % profile
