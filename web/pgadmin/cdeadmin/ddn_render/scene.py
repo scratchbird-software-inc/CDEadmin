@@ -385,6 +385,14 @@ def _child_projector(text: str, view: parse.Record, reference_root: Path | None,
     return project
 
 
+# The diagram types DDN added from 2026-12-12 that no ScratchRobin tool draws yet (the Project Manager and Design & Planning modules have no specification): a view of one
+# of them is refused with a message rather than drawn as cards, which would be a wrong picture.
+NOT_DRAWN = frozenset({
+    'timeline.gantt@1', 'kanban.board@1', 'flow.metrics@1', 'resource.load@1', 'lineage.dataset@1', 'incident.timeline@1', 'sipoc.table@1', 'pdca.cycle@1',
+    'dmaic.project@1', 'eightd.report@1', 'whys.tree@1', 'a3.sheet@1', 'force.field@1', 'irel.diagram@1', 'pdpc.chart@1', 'backlog.list@1', 'daily.board@1',
+    'review.sheet@1', 'retro.board@1', 'dod.sheet@1', 'burndown.chart@1', 'okr.tree@1'})
+
+
 def _title_wide(size: tuple[float, float], title: str) -> tuple[float, float]:
     """The view is at least as wide as its title (24 high) and 40 (project-core.ts: the width of a view that has not a fixed size)."""
     return (max(size[0], fonts.text_width(title, 'sans', 24, 400) + 40) if title else size[0], size[1])
@@ -425,6 +433,16 @@ def _build_scene(text: str, view_id: str | None = None, *, reference_root: Path 
     diagnostics.append({'code': 'view-frame-inferred'})
     items: list[dict[str, Any]] = []
     data_records = {r.id: r for r in document['records'] if r.kind == 'data'}
+    if str(view.props.get('profile') or view.role) in NOT_DRAWN:
+        profile = str(view.props.get('profile') or view.role)
+        message = 'The %s diagram is not drawn by this version; no ScratchRobin tool uses it yet.' % profile
+        diagnostics.append({'code': 'DDN-PROFILE-NOT-DRAWN', 'severity': 'error', 'message': message, 'target': view.id})
+        text = {'kind': 'text', 'runs': [{'text': message, 'x': 40.0, 'y': 82.0, 'fontKey': 'sans', 'style': {'font-size': 12, 'fill': '#1f2933'}}]}
+        paper = _path(view.props, 'background', 'color')
+        framed, bounds = frame.finish([{'target': view.id, 'layer': 'content', 'bounds': {'x': 32.0, 'y': 58.0, 'width': 896.0, 'height': 40.0}, 'transform': [1, 0, 0, 1, 0, 0],
+                                        'primitives': [text]}], title=str(view.props.get('title') or ''), profile=profile, version=document['version'] or 'ddn-next-1',
+                                      paper=paper if isinstance(paper, str) else '#ffffff', fixed=_title_wide((960.0, 160.0), str(view.props.get('title') or '')))
+        return {'bounds': bounds, 'items': framed, 'diagnostics': diagnostics, 'view': view.id, 'title': view.props.get('title', '')}
     if str(view.props.get('profile') or view.role) == 'table.records@1':
         table_items, table_size = record_table.build(view.props, view.id, list(document['records']), diagnostics)
         paper = _path(view.props, 'background', 'color')
