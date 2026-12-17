@@ -28,7 +28,7 @@ import math
 from typing import Any, Mapping, Sequence
 
 from .layout import LayoutLink, LayoutNode, Settings, graph_layout
-from . import fonts, attachment, chart, chart_geo, data_surfaces, record_table, mindmap, profileshape, rack, card as card_module, chen, edges, eventmodel, fishbone, frame, glyph, groups, painter, parse, railroad, roles, sequence, shapes, symbol, timing
+from . import fonts, vision, attachment, chart, chart_geo, data_surfaces, record_table, mindmap, profileshape, rack, card as card_module, chen, edges, eventmodel, fishbone, frame, glyph, groups, painter, parse, railroad, roles, sequence, shapes, symbol, timing
 from . import relations as relations_module
 from .card import CardSpec, card_item, layout
 from .table import Column, TableSpec
@@ -412,7 +412,12 @@ def _view_target(scene: dict[str, Any], view_id: str) -> dict[str, Any]:
 def build_scene(text: str, view_id: str | None = None, *, reference_root: Path | None = None, _inclusion_path: Sequence[str] = (), _panel_depth: int = 0,
                 geography: Mapping[str, Any] | None = None) -> dict[str, Any]:
     scene = _build_scene(text, view_id, reference_root=reference_root, _inclusion_path=_inclusion_path, _panel_depth=_panel_depth, geography=geography)
-    return _view_target(scene, scene['view'])
+    scene = _view_target(scene, scene['view'])
+    own = next((r for r in parse.read_document(text)['records'] if r.kind == 'view' and r.id == scene['view']), None)
+    theme = _path(own.props, 'style', 'theme') if own is not None else None
+    if vision.theme_info(theme):                                               # a dark or high-contrast theme repaints the drawing (vision-aids.ts)
+        scene['items'] = vision.apply(scene['items'], theme, own.props)
+    return scene
 
 
 def _build_scene(text: str, view_id: str | None = None, *, reference_root: Path | None = None, _inclusion_path: Sequence[str] = (), _panel_depth: int = 0,

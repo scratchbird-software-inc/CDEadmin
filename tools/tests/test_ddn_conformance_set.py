@@ -27,10 +27,6 @@ KNOWN_DIFFERENT = {
 }
 # DDN inserted the twelve extruded-chart cases 387 to 398 on 2026-12-13 and numbered every later case 12 higher; the numbers below follow the new numbering.
 # The matrices, maps, timelines, panels, canvases and record tables of 2026-12-11 to 13 are drawn (the grid, rendering-grid.md; docs/ALPHA400_FINDINGS.md, finding 119).
-# The dark theme of DDN (2026-12-13; rendering-grid.md, section 15): the fills and the ink of matrices, tables, panels and canvases on a dark paper. Open port work.
-DARK_THEME = {
-    '625', '626', '627', '628', '629', '630',
-}
 # Diagram types DDN added from 2026-12-12 (gantt chart, Kanban, flow metrics, resource load, lineage, incident timeline, SIPOC, PDCA, DMAIC, 8D, five whys, A3,
 # force field, interrelationship, PDPC, backlog, daily board, review, retrospective, definition of done, burndown). No ScratchRobin designer draws them yet
 # (Project Manager and Design & Planning have no specification); the host refuses such a view rather than draw it wrongly.
@@ -64,7 +60,7 @@ NEW_PROFILES = {
     '918', '919', '920', '921', '922', '923', '924', '925', '926', '927', '928', '929',
     '930', '931',
 }
-KNOWN_DIFFERENT = KNOWN_DIFFERENT | DARK_THEME | NEW_PROFILES
+KNOWN_DIFFERENT = KNOWN_DIFFERENT | NEW_PROFILES
 
 
 def close(a, b):
