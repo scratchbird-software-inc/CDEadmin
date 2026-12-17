@@ -42,7 +42,7 @@ def build(*parts, view=None):
 
 
 def prims(scene, target, kind):
-    return [p for item in scene['items'] if item['target'] == target for p in item['primitives'] if p['kind'] == kind]
+    return [p for item in scene['items'] if item['target'] == target and item['layer'] == 'content' for p in item['primitives'] if p['kind'] == kind]
 
 
 def runs(scene, target):
@@ -167,7 +167,7 @@ element "e2" as "record"
 
     def test_a_grid_setting_that_is_wrong_replaces_the_table_by_its_message(self):
         scene = build(DATA, table_view('                grid\n                    column_width 0\n'))
-        item = next(i for i in scene['items'] if i['target'] == 'v')
+        item = next(i for i in scene['items'] if i['target'] == 'v' and i['layer'] == 'content')
         self.assertEqual(item['bounds']['height'], 40.0)
         self.assertEqual([r for r in runs(scene, 'v')][0][0], 'A grid size must be a positive number, auto, fill or an object.')
         self.assertEqual(scene['bounds']['height'], 160.0)

@@ -26,33 +26,14 @@ KNOWN_DIFFERENT = {
     '006', '055', '076', '131', '147', '153', '157', '158', '160', '176', '177',
 }
 # DDN inserted the twelve extruded-chart cases 387 to 398 on 2026-12-13 and numbered every later case 12 higher; the numbers below follow the new numbering.
-# Open renderer work, not yet reported as differences in the geometry: DDN specified the matrices (RACI, CRUD, relationships, heatmap, strategy
-# matrices, story map), the maps (outlines, symbols, choropleths) and one more timeline case on 2026-12-11 and 12; the server-side renderer does not
-# implement them yet (docs/ALPHA400_FINDINGS.md, finding 119). Each case leaves this list when it matches (the second test asks for it).
-NOT_YET_IMPLEMENTED = {
-    '399', '400', '401', '402', '403', '405', '406', '407', '408', '411', '412', '413',
-    '414', '415', '417', '418', '419', '420', '421', '422', '423', '424', '425', '428',
-    '429', '430', '432', '433', '434', '437', '465', '466', '467', '468', '469', '470',
-    '471', '472', '473', '474', '475', '476', '478', '479', '480', '481', '482', '483',
-    '484', '485', '486', '487', '488', '490', '491', '492', '493', '496', '497', '498',
-    '499',
-}
+# The matrices, maps, timelines, panels, canvases and record tables of 2026-12-11 to 13 are drawn (the grid, rendering-grid.md; docs/ALPHA400_FINDINGS.md, finding 119).
 # Extruded charts (`iso: true`, `depth`), rendering-chart-extruded.md, added by DDN on 2026-12-13: not yet drawn by the server-side renderer.
 EXTRUDED_CHARTS = {
     '387', '388', '389', '390', '391', '392', '393', '394', '395', '396',
 }
-# The grid settings of DDN (2026-12-11 to 13; rendering-grid.md): matrices, record tables, panels, canvases, timelines and maps are sized by `projection.options.grid`
-# (auto sizing is the default), with headers, stripes, merging, borders and the dark-theme fills. Open port work for the profiles the host already draws.
-GRID_SETTINGS = {
-    '409', '410', '416', '438', '439', '440', '441', '446', '447', '448', '449', '450',
-    '451', '452', '453', '454', '455', '456', '457', '458', '459', '460', '461', '462',
-    '463', '464', '489', '500', '501', '502', '503', '504', '505', '506', '507', '510',
-    '511', '512', '513', '514', '515', '516', '518', '527', '528', '529', '530', '531',
-    '532', '533', '534', '535', '536', '537', '538', '539', '540', '541', '542', '543',
-    '544', '545', '546', '547', '548', '549', '550', '551', '552', '553', '554', '555',
-    '556', '557', '558', '573', '574', '575', '576', '577', '578', '579', '580', '581',
-    '582', '583', '584', '585', '586', '587', '588', '589', '590', '591', '592', '593',
-    '594', '595', '596', '597', '612', '613', '625', '626', '627', '628', '629', '630',
+# The dark theme of DDN (2026-12-13; rendering-grid.md, section 15): the fills and the ink of matrices, tables, panels and canvases on a dark paper. Open port work.
+DARK_THEME = {
+    '625', '626', '627', '628', '629', '630',
 }
 # Diagram types DDN added from 2026-12-12 (gantt chart, Kanban, flow metrics, resource load, lineage, incident timeline, SIPOC, PDCA, DMAIC, 8D, five whys, A3,
 # force field, interrelationship, PDPC, backlog, daily board, review, retrospective, definition of done, burndown). No ScratchRobin designer draws them yet
@@ -87,7 +68,7 @@ NEW_PROFILES = {
     '918', '919', '920', '921', '922', '923', '924', '925', '926', '927', '928', '929',
     '930', '931',
 }
-KNOWN_DIFFERENT = KNOWN_DIFFERENT | NOT_YET_IMPLEMENTED | EXTRUDED_CHARTS | GRID_SETTINGS | NEW_PROFILES
+KNOWN_DIFFERENT = KNOWN_DIFFERENT | EXTRUDED_CHARTS | DARK_THEME | NEW_PROFILES
 
 
 def close(a, b):

@@ -28,7 +28,7 @@ import math
 from typing import Any, Mapping, Sequence
 
 from .layout import LayoutLink, LayoutNode, Settings, graph_layout
-from . import attachment, chart, chart_geo, data_surfaces, record_table, mindmap, profileshape, rack, card as card_module, chen, edges, eventmodel, fishbone, frame, glyph, groups, painter, parse, railroad, roles, sequence, shapes, symbol, timing
+from . import fonts, attachment, chart, chart_geo, data_surfaces, record_table, mindmap, profileshape, rack, card as card_module, chen, edges, eventmodel, fishbone, frame, glyph, groups, painter, parse, railroad, roles, sequence, shapes, symbol, timing
 from . import relations as relations_module
 from .card import CardSpec, card_item, layout
 from .table import Column, TableSpec
@@ -385,7 +385,29 @@ def _child_projector(text: str, view: parse.Record, reference_root: Path | None,
     return project
 
 
+def _title_wide(size: tuple[float, float], title: str) -> tuple[float, float]:
+    """The view is at least as wide as its title (24 high) and 40 (project-core.ts: the width of a view that has not a fixed size)."""
+    return (max(size[0], fonts.text_width(title, 'sans', 24, 400) + 40) if title else size[0], size[1])
+
+
+def _view_target(scene: dict[str, Any], view_id: str) -> dict[str, Any]:
+    """The items of the view itself (its frame, its surface) are targeted at the view's own id, as the reference does; ``view`` is the name the drawing code uses."""
+    if view_id != 'view':
+        for item in scene['items']:
+            if item.get('target') == 'view':
+                item['target'] = view_id
+            if item.get('contributors') == ['view']:
+                item['contributors'] = [view_id]
+    return scene
+
+
 def build_scene(text: str, view_id: str | None = None, *, reference_root: Path | None = None, _inclusion_path: Sequence[str] = (), _panel_depth: int = 0,
+                geography: Mapping[str, Any] | None = None) -> dict[str, Any]:
+    scene = _build_scene(text, view_id, reference_root=reference_root, _inclusion_path=_inclusion_path, _panel_depth=_panel_depth, geography=geography)
+    return _view_target(scene, scene['view'])
+
+
+def _build_scene(text: str, view_id: str | None = None, *, reference_root: Path | None = None, _inclusion_path: Sequence[str] = (), _panel_depth: int = 0,
                 geography: Mapping[str, Any] | None = None) -> dict[str, Any]:
     """The scene of a view of cards. ``diagnostics`` lists what was left out or approximated. The underscore parameters belong to a composed panel's child view
     (:func:`_child_projector`): the views that include it and how deep it lies."""
@@ -407,7 +429,8 @@ def build_scene(text: str, view_id: str | None = None, *, reference_root: Path |
         table_items, table_size = record_table.build(view.props, view.id, list(document['records']), diagnostics)
         paper = _path(view.props, 'background', 'color')
         framed, bounds = frame.finish(table_items, title=str(view.props.get('title') or ''), profile='table.records@1',
-                                      version=document['version'] or 'ddn-next-1', paper=paper if isinstance(paper, str) else '#ffffff', fixed=table_size)
+                                      version=document['version'] or 'ddn-next-1', paper=paper if isinstance(paper, str) else '#ffffff',
+                                      fixed=_title_wide(table_size, str(view.props.get('title') or '')))
         scene = {'bounds': bounds, 'items': framed, 'diagnostics': diagnostics, 'view': view.id, 'title': view.props.get('title', '')}
         if isinstance(paper, str):
             scene['paper'] = paper
@@ -438,7 +461,8 @@ def build_scene(text: str, view_id: str | None = None, *, reference_root: Path |
                                                          {r.id: r for r in document['records'] if r.kind == 'selection'})
         paper = _path(view.props, 'background', 'color')
         framed, bounds = frame.finish(surface_items, title=str(view.props.get('title') or ''), profile=str(view.props.get('profile') or view.role),
-                                      version=document['version'] or 'ddn-next-1', paper=paper if isinstance(paper, str) else '#ffffff', fixed=surface_size)
+                                      version=document['version'] or 'ddn-next-1', paper=paper if isinstance(paper, str) else '#ffffff',
+                                      fixed=_title_wide(surface_size, str(view.props.get('title') or '')))
         scene = {'bounds': bounds, 'items': framed, 'diagnostics': diagnostics, 'view': view.id, 'title': view.props.get('title', '')}
         if isinstance(paper, str):
             scene['paper'] = paper

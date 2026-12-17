@@ -11,7 +11,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / 'web'))
 
-from pgadmin.cdeadmin.ddn_render import data_surfaces, decision_analysis, scene as scene_module  # noqa: E402
+from pgadmin.cdeadmin.ddn_render import data_surfaces, decision_analysis, fonts, scene as scene_module  # noqa: E402
 
 
 def element(name, title, role='thing', extra=''):
@@ -66,26 +66,29 @@ class UsageMatrixTests(unittest.TestCase):
 
     def test_frame_and_geometry(self):
         s = self.document()
-        # 230 + 2 * 333 = 896 wide (the allocated width), 75 + 62 + 40 (caption) = 177 high; the frame adds 32 + 32 and 58 + 32 + 30.
-        self.assertEqual((s['bounds']['width'], s['bounds']['height']), (960.0, 297.0))
+        # DDN 2026-12-11 (rendering-grid.md, section 6): the columns are as wide as their text (auto, 80 at least) plus 2 * 12 of padding, the rows 43 high (13 * 1.4 + 2 * 12 = 42.2
+        # rounded up with the heading lines of 19); the caption (two lines of 16 and 24) below; the frame adds 58 above and 62 below.
         self.assertEqual(errors(s), [])
         boxes = [r['bounds'] for r in rects(s)]
-        self.assertEqual(boxes[1], {'x': 32.0, 'y': 58.0, 'width': 230.0, 'height': 75.0})
-        self.assertEqual(boxes[2], {'x': 262.0, 'y': 58.0, 'width': 333.0, 'height': 75.0})
-        self.assertEqual(boxes[3], {'x': 595.0, 'y': 58.0, 'width': 333.0, 'height': 75.0})
-        self.assertEqual(boxes[4], {'x': 32.0, 'y': 133.0, 'width': 230.0, 'height': 62.0})
+        self.assertEqual((s['bounds']['width'], s['bounds']['height']), (boxes[0]['width'], 58 + 43 + 43 + 2 * 16 + 24 + 62))
+        self.assertEqual({k: boxes[1][k] for k in ('x', 'y', 'height')}, {'x': 32.0, 'y': 58.0, 'height': 43.0})
+        self.assertAlmostEqual(boxes[2]['x'], boxes[1]['x'] + boxes[1]['width'], places=3)
+        self.assertAlmostEqual(boxes[3]['x'], boxes[2]['x'] + boxes[2]['width'], places=3)
+        self.assertEqual({k: boxes[4][k] for k in ('x', 'y', 'width', 'height')}, {'x': 32.0, 'y': 101.0, 'width': boxes[1]['width'], 'height': 43.0})
+        self.assertGreaterEqual(min(b['width'] for b in boxes[2:4]), 80.0)
 
     def test_texts_in_item_order(self):
         s = self.document()
         self.assertEqual(texts(s)[3:], ['RELATIONSHIP MATRIX', 'Date', 'Customer', 'Sales', 'regular (active)', '—',
-                                        'Cells derive from declared relationships; an empty cell is not an invented relation.'])
+                                        'Cells derive from declared relationships; an empty cell is not an', 'invented relation.'])
 
     def test_cell_text_is_centred_on_the_cell(self):
         s = self.document()
         cell = next(r for r in runs(s) if r['text'] == 'regular (active)')
+        boxes = [r['bounds'] for r in rects(s)]
         self.assertEqual(cell['style']['text-anchor'], 'middle')
-        self.assertEqual(cell['x'], 428.5)                      # 262 + 333 / 2
-        self.assertAlmostEqual(cell['y'], 133 + 31 + 13 * .35, places=2)
+        self.assertAlmostEqual(cell['x'], boxes[5]['x'] + boxes[5]['width'] / 2, places=2)
+        self.assertAlmostEqual(cell['y'], 101 + (43 - 13 * 1.4) / 2 + 13 * 1.4 / 2 + 13 * .35, places=2)
         self.assertEqual(cell['style']['font-size'], 13)
 
     def test_missing_relation_role_is_an_error_not_a_guess(self):
@@ -128,7 +131,7 @@ class MatrixProfileTests(unittest.TestCase):
         s = self.raci()
         t = texts(s)
         self.assertIn('ACTIVITY / RESPONSIBILITY', t)
-        self.assertEqual(t[t.index('Order') + 1:t.index('Order') + 3], ['A', 'R'])
+        self.assertEqual(t[t.index('Pay') + 1:t.index('Pay') + 3], ['A', 'R'])        # the headings, then the row headings, then the cells in row order
         self.assertEqual([d['message'] for d in s['diagnostics'] if d.get('severity') == 'warning'], ['RACI row Pay needs exactly one A and at least one R.'])
         self.assertEqual(errors(s), [])
         self.assertEqual(next(r for r in runs(s) if r['text'] == 'A')['style']['font-size'], 17)       # RACI cells are 17 pixels, relation cells 13
@@ -163,8 +166,8 @@ class TimelineTests(unittest.TestCase):
 
     def test_frame(self):
         s = self.document()
-        # axis 58 + 36; three rows of 42; caption (16 + 30); the frame adds 58 + 32 + 30 around a 208-high surface.
-        self.assertEqual((s['bounds']['width'], s['bounds']['height']), (960.0, 328.0))
+        # axis 58 + 36; three rows of 40 (the grid's minimum row); caption (16 + 30); the frame adds 58 + 32 + 30 around a 202-high surface.
+        self.assertEqual((s['bounds']['width'], s['bounds']['height']), (960.0, 322.0))
         self.assertEqual(errors(s), [])
 
     def test_axis_ticks_every_five_days(self):
@@ -172,22 +175,22 @@ class TimelineTests(unittest.TestCase):
         axis = [r for r in runs(s) if r['y'] == 84.0]
         self.assertEqual([r['text'] for r in axis], ['2026-01-01', '2026-01-06', '2026-01-11', '2026-01-16', '2026-01-21', '2026-01-26', '2026-01-31'])
         self.assertEqual([r['style']['text-anchor'] for r in axis][::3], ['start', 'middle', 'end'])
-        self.assertAlmostEqual(axis[1]['x'], 212 + 700 * 5 / 30, places=2)
+        self.assertAlmostEqual(axis[1]['x'], 152 + 760 * 5 / 30, places=2)
 
     def test_bars_share_a_proportional_scale(self):
         s = self.document()
         bars = [r for r in rects(s) if r['paint']['fill'] in ('#337DB7', '#34976E')]
-        self.assertEqual([(b['bounds']['x'], b['bounds']['y'], b['bounds']['height']) for b in bars], [(212.0, 104.0, 22.0), (445.333, 146.0, 22.0)])
-        self.assertAlmostEqual(bars[0]['bounds']['width'], 700 / 3, places=2)                 # ten of thirty days
-        self.assertAlmostEqual(bars[1]['bounds']['width'], 700 * 2 / 3, places=2)
+        self.assertEqual([(b['bounds']['x'], b['bounds']['y'], b['bounds']['height']) for b in bars], [(152.0, 103.0, 22.0), (405.333, 143.0, 22.0)])
+        self.assertAlmostEqual(bars[0]['bounds']['width'], 760 / 3, places=2)                 # ten of thirty days; the label column is 120 wide (auto, 120 at least)
+        self.assertAlmostEqual(bars[1]['bounds']['width'], 760 * 2 / 3, places=2)
 
     def test_milestone_is_a_diamond(self):
         s = self.document()
-        self.assertIn('M912,188L919,199L912,210L905,199Z', paths(s))
+        self.assertIn('M912,183L919,194L912,205L905,194Z', paths(s))
 
     def test_dependency_connector(self):
         s = self.document()
-        self.assertIn('M445.3333333333333,115h8V157H445.3333333333333', paths(s))          # from the end of Design (x 445.33.., y 115) to the start of Build (y 157); path numbers are written in full
+        self.assertIn('M405.3333333333333,114h8V154H405.3333333333333', paths(s))          # from the end of Design (x 405.33.., y 114) to the start of Build (y 154); path numbers are written in full
 
     def test_labels_and_caption(self):
         s = self.document()
@@ -245,10 +248,12 @@ class PanelTests(unittest.TestCase):
         s = build(view('canvas.pest@1', ''))
         self.assertEqual(errors(s), [])
         boxes = [r['bounds'] for r in rects(s)][1:]
-        # unit 230 (the 207.5 share of 896 is below the 230 minimum), gap 22, one row of 160; four panels.
-        self.assertEqual(boxes[0], {'x': 32.0, 'y': 58.0, 'width': 230.0, 'height': 160.0})
-        self.assertEqual(boxes[3], {'x': 32.0 + 3 * 252, 'y': 58.0, 'width': 230.0, 'height': 160.0})
-        self.assertEqual(s['bounds']['height'], 58 + 184 + 62)
+        # DDN 2026-12-11: the tracks are as wide as the text of their panel (auto, 48 to 320, with 2 * 18 of padding) and the row 120 high (a canvas), the gap 22.
+        widths = [b['width'] for b in boxes]
+        self.assertEqual([b['height'] for b in boxes], [120.0] * 4)
+        self.assertAlmostEqual(boxes[0]['width'], fonts.text_width('political', 'sans', 14, 700) + 36, places=3)
+        self.assertAlmostEqual(boxes[3]['x'], 32.0 + sum(widths[:3]) + 3 * 22, places=3)
+        self.assertEqual(s['bounds']['height'], 58 + 120 + 24 + 62)
         self.assertEqual([t for t in texts(s)[3:]], ['political', 'economic', 'social', 'technological'])
 
     def test_bmc_has_nine_panels_in_a_ten_column_grid(self):
@@ -257,7 +262,8 @@ class PanelTests(unittest.TestCase):
         self.assertEqual(texts(s)[3:], ['Key partners', 'Key activities', 'Key resources', 'Value proposition', 'Customer relationships', 'Channels', 'Customer segments',
                                         'Cost structure', 'Revenue streams'])
         vp = [r['bounds'] for r in rects(s)][1:][3]
-        self.assertEqual((vp['width'], vp['height']), (230 * 2 + 22, 160 * 2 + 22))
+        self.assertEqual(vp['height'], 120 * 2 + 22)                                             # two rows of 120 and the gap
+        self.assertGreater(vp['width'], 2 * 48)
 
     def test_panels_with_items(self):
         s = build(element('n1', 'Idea', 'note', '        content\n            text "Try it"\n'),

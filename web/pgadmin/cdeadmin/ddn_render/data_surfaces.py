@@ -23,6 +23,7 @@ Where this module differs from the reference (each is also a diagnostic where a 
 from __future__ import annotations
 
 import calendar as _calendar
+import dataclasses
 import datetime
 import json
 import math
@@ -30,7 +31,8 @@ import re
 from dataclasses import dataclass, field
 from typing import Any, Callable, Mapping, Sequence
 
-from . import jsmath, parse
+from . import fonts, jsmath, parse
+from . import grid as grid_module
 from .chart import numeric_date
 from .decision_analysis import analyze_view
 from .datascene import (COLORS, DataScene, Datum, box, ellipse, finite, items_of, iso_day, js_number, label, number_label, path, points_path, scale, value_at, _n)
@@ -298,6 +300,8 @@ def matrix_encoding(encoding: Mapping[str, Any], values: Sequence[Any]) -> Calla
     named = text_of(encoding.get('scale'), 'blue')
     if mode not in ('numeric', 'categorical', 'threshold'):
         raise SurfaceError('Heatmap mode must be numeric, categorical or threshold.')
+    if any(not isinstance(c, str) or not re.fullmatch(r'#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})', c) for c in listify(encoding.get('colors'))):
+        raise SurfaceError('Heatmap colors must be #rgb or #rrggbb.')
     if named not in ('blue', 'diverging', 'linear'):
         raise SurfaceError('Heatmap scale must be blue, diverging or linear.')
     numeric = [v for v in values if finite(v)]
@@ -416,12 +420,15 @@ def draw_matrix(scene: SurfaceScene) -> None:
             scene.issue(str(error))
             return
     texts: list[list[str]] = []
+    failed: set[str] = set()                                                  # the cells with an error: they are outlined in red
     for ri, row in enumerate(rows):
         accountable = responsible = 0
         row_texts: list[str] = []
         for ci in range(len(columns)):
             contributors = cells.get((ri, ci), [])
+            fail = lambda ri=ri, ci=ci: failed.add('%d:%d' % (ri, ci))
             if len(contributors) > 1 and duplicate_mode == 'error':
+                fail()
                 scene.issue('Duplicate matrix assignments are not permitted.', 'DDN-MATRIX-DUPLICATE', 'error', rid(contributors[1]))
             result: list[str] = []
             for relation in contributors:
@@ -429,20 +436,24 @@ def draw_matrix(scene: SurfaceScene) -> None:
                 raw = path_value(metadata, 'x_assignment.code') if profile in ('matrix.raci@1', 'matrix.crud@1') else raw_value(relation)
                 if profile == 'matrix.raci@1':
                     if text_of(raw) not in ('R', 'A', 'C', 'I'):
+                        fail()
                         scene.issue('RACI assignment must be R, A, C or I.')
                     if raw == 'A':
                         accountable += 1
                     if raw == 'R':
                         responsible += 1
                 if profile == 'matrix.crud@1' and (not isinstance(raw, str) or not re.fullmatch(r'[CRUD]+', raw) or len(set(raw)) != len(raw)):
+                    fail()
                     scene.issue('CRUD assignment contains invalid or repeated letters.')
                 if profile == 'matrix.storymap@1':
                     story = scene.lookup(path_value(metadata, 'x_story.task'))
                     if not story or story.role != 'analysis.task':
+                        fail()
                         scene.issue('Story cells must reference an analysis.task.')
                         result.append('')
                         continue
                     if rid(story) in used_stories:
+                        fail()
                         scene.issue('A story appears in more than one cell or release.')
                     used_stories.add(rid(story))
                     result.append(title_of(story))
@@ -460,58 +471,169 @@ def draw_matrix(scene: SurfaceScene) -> None:
             elif duplicate_mode == 'sum' and contributors:
                 raw_values = [raw_value(r) for r in contributors]
                 if any(not finite(v) for v in raw_values):
+                    fail()
                     scene.issue('Summed matrix cells require finite numbers without string coercion.')
-                result = [js_text(total([v for v in raw_values if finite(v)]))]
+                    result = ['—']
+                else:
+                    result = [js_text(total([v for v in raw_values if finite(v)]))]
             row_texts.append(' / '.join(result) or ('— no record' if heatmap else '—'))
         if profile == 'matrix.raci@1' and (accountable != 1 or responsible < 1):
             scene.issue('RACI row %s needs exactly one A and at least one R.' % title_of(row), 'DDN-RACI-COMPLETE', 'warning', rid(row))
         texts.append(row_texts)
     s = scene.ratio
-    row_width = max(230 * s, min(390 * s, max(scene.measure(title_of(r), 13) for r in rows) + 32 * s))
-    cell_width = max(130 * s, (number(settings.get('width'), scene.bounds['width']) - row_width) / len(columns))
-    width = row_width + cell_width * len(columns)
-    heading_lines = [scene.lines(title_of(c), cell_width - 24 * s, 13) for c in columns]
-    head_height = max(75 * s, *[(len(t) * 19 + 30) * s for t in heading_lines])
-    size = 13 if profile == 'matrix.relations@1' or heatmap else 17
-    row_lines = [scene.lines(title_of(r), row_width - 28 * s, 13) for r in rows]
-    cell_lines = [[scene.lines(t, cell_width - 24 * s, size) for t in row] for row in texts]
-    row_heights = [max(62 * s, (max(len(row_lines[ri]), *[len(t) for t in cell_lines[ri]]) * 23 + 25) * s) for ri in range(len(rows))]
-    caption = scene.lines(MATRIX_CAPTIONS.get(profile, ''), width - 24 * s, 11)
-    scene.surface_bounds(width, head_height + total(row_heights) + (len(caption) * 16 + 24) * s)
-    x, y = scene.bounds['x'], scene.bounds['y']
-    scene.add('Matrix heading', _b(x, y, row_width, head_height), [
-        box(_b(x, y, row_width, head_height), '#f5f7fb'),
-        *block(scene.lines(MATRIX_HEADINGS.get(profile, 'MATRIX'), row_width - 32 * s, 11), x + 16 * s, y + 28 * s, 11, 16 * s, **{'font-weight': 600})])
-    for ci, column in enumerate(columns):
-        b = _b(x + row_width + ci * cell_width, y, cell_width, head_height)
-        scene.add(title_of(column), b, [box(b, '#f5f7fb'), *block(heading_lines[ci], b['x'] + 12 * s, y + 28 * s, 13, 19 * s, **{'font-weight': 600})], rid(column))
-    top = y + head_height
-    for ri, row in enumerate(rows):
-        height = row_heights[ri]
-        fill = '#f5f7fb' if ri % 2 else '#ffffff'
-        head = _b(x, top, row_width, height)
-        lines = row_lines[ri]
-        scene.add(title_of(row), head, [box(head, fill), *block(lines, x + 14 * s, top + height / 2 - (len(lines) - 1) * 19 * s / 2 + 5 * s, 13, 19 * s, **{'font-weight': 600})], rid(row))
+    cell_size = 13 if profile == 'matrix.relations@1' or heatmap else 17
+    read = grid_module.read_grid(settings.get('grid'), s, grid_module.GridDefaults(
+        padding={'x': 12, 'y': 12}, gap=0, row_min=0, col_min=80, align='center', valign='middle', line_height=1.4,
+        head_font=grid_module.GridFont(size=13, weight=600), row_header_font=grid_module.GridFont(size=13, weight=600), border_color='#cbd5e1'))
+    if isinstance(read, str):
+        scene.issue(read)
+        return
+    grid = read
+    pad_l, pad_r, pad_t, pad_b = grid.pad_l, grid.pad_r, grid.pad_t, grid.pad_b
+    body_size = grid.font.size if grid.font.size is not None else cell_size
+    body_weight = grid.font.weight if grid.font.weight is not None else 600
+    body_line = body_size * (grid.line_height if grid.line_height is not None else 1.4)
+    head_font, row_font = grid.header.font, grid.row_header.font
+    head_size = head_font.size if head_font.size is not None else 13
+    head_weight = head_font.weight if head_font.weight is not None else 600
+    row_size = row_font.size if row_font.size is not None else 13
+    row_weight = row_font.weight if row_font.weight is not None else 600
+    corner_size = max(8, head_size - 2)
+    if any(index >= len(columns) for index in grid.columns):
+        scene.issue('A grid column index is beyond the last column.')
+        return
+    if grid.fields:
+        scene.issue('The columns of a matrix are named by their index.')
+        return
+    if grid_module.gantt_only(grid):
+        scene.issue(grid_module.GANTT_ONLY)
+        return
+    # merged cells: a declared span of body cells; the cell shows the text of its top left cell
+    merges: dict[str, tuple[int, int]] = {}
+    covered: set[str] = set()
+    for place, cell in grid.positional.items():
+        r, c = (int(v) for v in place.split(':'))
+        rowspan, colspan = cell.rowspan or 1, cell.colspan or 1
+        if r >= len(rows) or c >= len(columns):
+            scene.issue('A grid cell is outside the grid.')
+            return
+        if rowspan == 1 and colspan == 1:
+            continue
+        if r + rowspan > len(rows) or c + colspan > len(columns):
+            scene.issue('A merged cell goes beyond the grid.')
+            return
+        for rr in range(r, r + rowspan):
+            for cc in range(c, c + colspan):
+                key = '%d:%d' % (rr, cc)
+                if key in covered:
+                    scene.issue('Merged cells overlap.')
+                    return
+                covered.add(key)
+        merges[place] = (rowspan, colspan)
+    head = 1 if grid.header.visible else 0
+    heading = MATRIX_HEADINGS.get(profile, 'MATRIX')
+    table_cells: list[grid_module.TableCell] = []
+    cell_list: list[tuple[int, int, int, int, int]] = []
+    if head:
+        table_cells.append(grid_module.TableCell(0, 0, 1, 1, heading, corner_size, 600, corner_size + 6))
         for ci, column in enumerate(columns):
-            contributors = cells.get((ri, ci), [])
-            b = _b(x + row_width + ci * cell_width, top, cell_width, height)
-            background = fill
-            if heatmap and contributors:
-                try:
-                    background = heat_colour(raw_value(contributors[0]))
-                except SurfaceError as error:
-                    scene.issue(str(error))
-            content = cell_lines[ri][ci]
-            ink = contrast(background) if heatmap and contributors else '#243449'
-            scene.add('%s / %s: %s' % (title_of(row), title_of(column), texts[ri][ci]), b,
-                      [box(b, background), *block(content, b['x'] + b['width'] / 2, b['y'] + b['height'] / 2 - (len(content) - 1) * 23 * s / 2 + size * s * .35, size, 23 * s,
-                                                  **{'text-anchor': 'middle', 'font-weight': 600, 'fill': ink})],
-                      rid(contributors[0]) if contributors else rid(row), [rid(row), rid(column), *[rid(r) for r in contributors]],
-                      'Row-to-column assignment; a missing cell is not zero or an implied relation.')
-        top += height
-    legend_height = matrix_legend(scene, encoding, values, heat_colour, x + row_width, top + 18 * s, width - row_width) + 30 * s if heatmap else 0.0
-    footer = _b(x, top + legend_height, width, (len(caption) * 16 + 24) * s)
-    scene.add('Matrix interpretation', footer, block(caption, x + 12 * s, footer['y'] + 20 * s, 11, 16 * s))
+            own = grid.columns.get(ci)
+            table_cells.append(grid_module.TableCell(0, ci + 1, 1, 1, own.title if own is not None and own.title is not None else title_of(column), head_size, head_weight, head_size + 6))
+    for ri, row in enumerate(rows):
+        table_cells.append(grid_module.TableCell(ri + head, 0, 1, 1, title_of(row), row_size, row_weight, row_size + 6))
+    for ri in range(len(rows)):
+        for ci in range(len(columns)):
+            key = '%d:%d' % (ri, ci)
+            merge = merges.get(key)
+            if key in covered and merge is None:
+                continue
+            rowspan, colspan = merge if merge else (1, 1)
+            cell_list.append((ri, ci, rowspan, colspan, len(table_cells)))
+            own = grid.columns.get(ci)
+            table_cells.append(grid_module.TableCell(ri + head, ci + 1, rowspan, colspan, texts[ri][ci], body_size, body_weight, body_line, own.wrap if own is not None else None))
+    measure = lambda value, size=12, weight=400: fonts.text_width(value, 'sans', size * s, weight)
+    available = number(settings.get('width'), scene.bounds['width'])
+    specs = [grid.row_header_width, *[(grid.columns[i].width if i in grid.columns and grid.columns[i].width is not None else grid.column_width) for i in range(len(columns))]]
+
+    def row_spec(row: int) -> grid_module.Size:
+        if row < head:
+            return grid.header.height
+        own = grid.rows.get(row - head)
+        return own.height if own is not None and own.height is not None else grid.row_height
+    target = None if grid.width is None else grid.width.value if grid.width.mode == 'fixed' else available
+    layout = grid_module.layout_table(measure, grid, grid_module.TableSpec(
+        columns=len(columns) + 1, rows=len(rows) + head, cells=table_cells, specs=specs, row_spec=row_spec, target=target, pad_l=pad_l, pad_r=pad_r, pad_t=pad_t, pad_b=pad_b,
+        gap_x=grid.gap_x, gap_y=grid.gap_y, min_height=number(settings.get('height'), 0) or None))
+    x0, y0 = scene.bounds['x'], scene.bounds['y']
+    col_x = lambda c: x0 + total(layout.widths[:c]) + grid.gap_x * c
+    row_y = lambda r: y0 + total(layout.heights[:r]) + grid.gap_y * r
+    span_width = lambda c, n: total(layout.widths[c:c + n]) + grid.gap_x * (n - 1)
+    span_height = lambda r, n: total(layout.heights[r:r + n]) + grid.gap_y * (n - 1)
+    width = span_width(0, len(columns) + 1)
+    caption_text = MATRIX_CAPTIONS.get(profile, '')
+    caption_width = max(width, min(320 * s, max([0.0, *[scene.measure(line, 11) for line in re.split(r'\r?\n', caption_text)]])) + 24 * s)
+    caption = scene.lines(caption_text, caption_width - 24 * s, 11)
+    grid_bottom = y0 + total(layout.heights) + grid.gap_y * max(0, len(rows) + head - 1)
+    scene.surface_bounds(max(width, caption_width), grid_bottom - y0 + (len(caption) * 16 + 24) * s)
+    make = lambda value, x, y, size, style: label(value, x, y, size, **style)
+
+    def text_of_cell(box_: Mapping[str, float], line_list: Sequence[str], size: float, weight: float, line_height: float, align: str, valign: str, style: Mapping[str, Any]) -> list[dict[str, Any]]:
+        """The lines of a cell in its box: aligned across and down, the baseline a third of a size below the middle of its line."""
+        block_height = len(line_list) * line_height
+        offset = (box_['height'] - block_height) / 2 if valign == 'middle' else box_['height'] - block_height - pad_b if valign == 'bottom' else pad_t
+        out: list[dict[str, Any]] = []
+        for k, line in enumerate(line_list):
+            out.extend(grid_module.aligned_line(measure, line, box_['x'] + pad_l, box_['width'] - (pad_l + pad_r), align, k == len(line_list) - 1,
+                                                box_['y'] + max(0, offset) + k * line_height + line_height / 2 + size * .35, size, style, weight, make))
+        return out
+    outline = grid_module.outline_paint(grid)
+    stroke = grid_module.outline_colour(grid)
+    stripe = lambda ri: (grid.stripe_odd or '#ffffff') if ri % 2 == 0 else (grid.stripe_even or '#f5f7fb')
+    if head:
+        b = _b(col_x(0), row_y(0), layout.widths[0], layout.heights[0])
+        scene.add('Matrix heading', b, [box(b, grid.header.background or '#f5f7fb', stroke, **outline),
+                                        *text_of_cell(b, layout.lines[0], corner_size, 600, corner_size + 6, grid.header.align, grid.header.valign,
+                                                      {**({'fill': head_font.color} if head_font.color else {}), 'font-weight': 600})])
+        for ci, column in enumerate(columns):
+            cb = _b(col_x(ci + 1), row_y(0), layout.widths[ci + 1], layout.heights[0])
+            own = grid.columns.get(ci)
+            scene.add(own.title if own is not None and own.title is not None else title_of(column), cb,
+                      [box(cb, grid.header.background or '#f5f7fb', stroke, **outline),
+                       *text_of_cell(cb, layout.lines[ci + 1], head_size, head_weight, head_size + 6, grid.header.align, grid.header.valign,
+                                     {'font-weight': head_weight, **({'fill': head_font.color} if head_font.color else {})})], rid(column))
+    for ri, row in enumerate(rows):
+        rb = _b(col_x(0), row_y(ri + head), layout.widths[0], layout.heights[ri + head])
+        index_of_row = next(i for i, c in enumerate(table_cells) if c.row == ri + head and c.column == 0)
+        own_row = grid.rows.get(ri)
+        row_fill = (own_row.background if own_row is not None else None) or grid.row_header.background or stripe(ri)
+        scene.add(title_of(row), rb, [box(rb, row_fill, stroke, **outline),
+                                      *text_of_cell(rb, layout.lines[index_of_row], row_size, row_weight, row_size + 6, grid.row_header.align, grid.row_header.valign,
+                                                    {'font-weight': row_weight, **({'fill': row_font.color} if row_font.color else {})})], rid(row))
+    for ri, ci, rowspan, colspan, index in cell_list:
+        contributors = [r for dr in range(rowspan) for dc in range(colspan) for r in cells.get((ri + dr, ci + dc), [])]
+        anchor = cells.get((ri, ci), [])
+        b = _b(col_x(ci + 1), row_y(ri + head), span_width(ci + 1, colspan), span_height(ri + head, rowspan))
+        place, column, row_override = grid.positional.get('%d:%d' % (ri, ci)), grid.columns.get(ci), grid.rows.get(ri)
+        background = ((place.background if place else None) or (row_override.background if row_override else None) or (column.background if column else None) or stripe(ri))
+        if heatmap and anchor:
+            try:
+                background = heat_colour(raw_value(anchor[0]))
+            except SurfaceError as error:
+                failed.add('%d:%d' % (ri, ci))
+                scene.issue(str(error))
+        align = (place.align if place and place.align else None) or (column.align if column and column.align else None) or grid.align
+        valign = (place.valign if place and place.valign else None) or (column.valign if column and column.valign else None) or grid.valign
+        ink = contrast(background) if heatmap and anchor else (place.color if place and place.color else None) or grid.font.color or '#243449'
+        failed_cell = '%d:%d' % (ri, ci) in failed
+        scene.add('%s / %s: %s' % (title_of(rows[ri]), title_of(columns[ci]), texts[ri][ci]), b,
+                  [box(b, background, stroke, **outline),
+                   *text_of_cell(b, layout.lines[index], body_size, body_weight, body_line, align, valign, {'fill': ink, 'font-weight': body_weight}),
+                   *([box(_b(b['x'] + 1, b['y'] + 1, b['width'] - 2, b['height'] - 2), 'none', '#dc2626', **{'stroke-width': 2})] if failed_cell else [])],
+                  rid(anchor[0]) if anchor else rid(rows[ri]), [rid(rows[ri]), rid(columns[ci]), *[rid(r) for r in contributors]],
+                  'Row-to-column assignment; a missing cell is not zero or an implied relation.')
+    legend_height = matrix_legend(scene, encoding, values, heat_colour, col_x(1), grid_bottom + 18 * s, width - layout.widths[0]) + 30 * s if heatmap else 0.0
+    footer = _b(x0, grid_bottom + legend_height, max(width, caption_width), (len(caption) * 16 + 24) * s)
+    scene.add('Matrix interpretation', footer, block(caption, x0 + 12 * s, footer['y'] + 20 * s, 11, 16 * s))
 
 
 def matrix_legend(scene: SurfaceScene, encoding: Mapping[str, Any], values: Sequence[Any], colour: Callable[[Any], str], x: float, y: float, width: float) -> float:
@@ -654,9 +776,28 @@ def draw_panels(scene: SurfaceScene) -> None:
         draw_pyramid(scene, panels)
         return
     s = scene.ratio
-    gap, padding = 22 * s, 18 * s
+    read = grid_module.read_grid(settings.get('grid'), s, grid_module.GridDefaults(padding=18, gap=22, row_min=120 if profile.startswith('canvas.') else 0))
+    if isinstance(read, str):
+        scene.issue(read)
+        return
+    grid = read
+    pad_l, pad_r, pad_t, pad_b, gap_x, gap_y = grid.pad_l, grid.pad_r, grid.pad_t, grid.pad_b, grid.gap_x, grid.gap_y
     row_count = max(1, *[int(p.row + p.rowspan) for p in panels]) if panels else 1
-    unit_width = max(230 * s, (number(settings.get('width'), scene.bounds['width']) - gap * (columns - 1)) / columns)
+    if any(index >= columns for index in grid.columns):
+        scene.issue('A grid column index is beyond the last column.')
+        return
+    if any(not any(p.id == key for p in panels) for key in grid.cells):
+        scene.issue('A grid cell names a panel that is not in the grid.')
+        return
+    if grid.fields:
+        scene.issue('The columns of a panel grid are named by their index.')
+        return
+    if grid.positional:
+        scene.issue('A grid cell of a panel grid names its panel by its id.')
+        return
+    if grid_module.gantt_only(grid):
+        scene.issue(grid_module.GANTT_ONLY)
+        return
     child_sizes: dict[int, Mapping[str, float]] = {}
     for p in [p for p in panels if p.child]:
         if profile != 'panels.composed@1' or (p.child.props.get('profile') or p.child.role) == 'panels.composed@1' or rid(p.child) == rid(scene.view):
@@ -667,63 +808,129 @@ def draw_panels(scene: SurfaceScene) -> None:
             continue
         child = scene.project_child(p.child, _b(scene.bounds['x'], scene.bounds['y'], 1050 * s, 650 * s))
         child_sizes[id(p)] = child['bounds']
-        unit_width = max(unit_width, (child['bounds']['width'] + padding * 2 - gap * (p.colspan - 1)) / p.colspan)
-    width = unit_width * columns + gap * (columns - 1)
-    row_heights = [160 * s for _ in range(row_count)]
+    head_font = grid.header.font
+    head_size = head_font.size if head_font.size is not None else 14
+    head_weight = head_font.weight if head_font.weight is not None else 700
+    body_size = grid.font.size if grid.font.size is not None else 12
+    title_size = body_size + 2
+    body_line, title_line, head_line = body_size * 1.5, title_size + 6, head_size + 6
+    measure = lambda value, size=12, weight=400: fonts.text_width(value, 'sans', size * s, weight)
+    wrapped = lambda text, space, size, weight=400: grid_module.fit_lines(measure, grid, text, space, size, weight)
+
+    def need_of(p: Panel) -> grid_module.TrackNeed:
+        """The one-line and the widest-word widths of a panel's text, for sizing the tracks (section 3 of rendering-grid.md)."""
+        pieces = [(p.title, head_size, head_weight)]
+        for item in p.items:
+            pieces.extend([(title_of(item), title_size, 600), (text_of(path_value(item.props, 'content.text')), body_size, 400)])
+        pieces = [piece for piece in pieces if piece[0]]
+        child = child_sizes.get(id(p))
+        natural_text = max([0.0, *[measure(line, size, weight) for text, size, weight in pieces for line in re.split(r'\r?\n', text)]])
+        natural = child['width'] if child is not None else natural_text
+        word = child['width'] if child is not None else max([0.0, *[measure(w, size, weight) for text, size, weight in pieces for w in grid_module._words(text)]]) if grid.wrap else natural
+        return grid_module.TrackNeed(int(p.column), int(p.colspan), natural + pad_l + pad_r, word + pad_l + pad_r)
+    specs = [grid.columns[i].width if i in grid.columns and grid.columns[i].width is not None else grid.column_width for i in range(columns)]
+    available = number(settings.get('width'), scene.bounds['width'])
+    target = None if grid.width is None else grid.width.value if grid.width.mode == 'fixed' else available
+    tracks = grid_module.track_widths(specs, [need_of(p) for p in panels], gap_x, target, grid.max_width)
+    width = total(tracks) + gap_x * (columns - 1)
+    track_left = lambda column: total(tracks[:column]) + gap_x * column
 
     def panel_width(p: Panel) -> float:
-        return unit_width * p.colspan + gap * (p.colspan - 1)
-    headings = {id(p): scene.lines(p.title, panel_width(p) - padding * 2, 14) for p in panels}
+        return total(tracks[int(p.column):int(p.column + p.colspan)]) + gap_x * (p.colspan - 1)
+
+    def align_of(p: Panel) -> str:
+        own, col = grid.cells.get(p.id), grid.columns.get(int(p.column))
+        return (own.align if own and own.align else None) or (col.align if col and col.align else None) or grid.align
+
+    def valign_of(p: Panel) -> str:
+        own, col = grid.cells.get(p.id), grid.columns.get(int(p.column))
+        return (own.valign if own and own.valign else None) or (col.valign if col and col.valign else None) or grid.valign
+    headings = {id(p): wrapped(p.title, panel_width(p) - pad_l - pad_r, head_size, head_weight) for p in panels}
+    header_spec = grid.header.height
 
     def header_height(p: Panel) -> float:
-        return (len(headings[id(p)]) * 20 + 24) * s
-    content = {id(p): [{'item': i, 'title': scene.lines(title_of(i), panel_width(p) - padding * 2, 14),
-                        'body': scene.lines(text_of(path_value(i.props, 'content.text')), panel_width(p) - padding * 2, 12)} for i in p.items] for p in panels}
+        return header_spec.value if header_spec.mode == 'fixed' else max(header_spec.min, len(headings[id(p)]) * head_line + 24 * s)
+    content = {id(p): [{'item': i, 'title': wrapped(title_of(i), panel_width(p) - pad_l - pad_r, title_size, 600),
+                        'body': wrapped(text_of(path_value(i.props, 'content.text')), panel_width(p) - pad_l - pad_r, body_size)} for i in p.items] for p in panels}
+    item_height = lambda c: len(c['title']) * title_line + (len(c['body']) * body_line if any(c['body']) else 0) + 25 * s
+
+    def row_spec(row: int) -> grid_module.Size:
+        own = grid.rows.get(row)
+        return own.height if own is not None and own.height is not None else grid.row_height
+    row_heights = [row_spec(r).value if row_spec(r).mode == 'fixed' else row_spec(r).min for r in range(row_count)]
     for p in sorted(panels, key=lambda p: p.rowspan):
         emotion = profile == 'panels.journey@1' and p.id == 'emotions'
         child_height = child_sizes[id(p)]['height'] if id(p) in child_sizes else None
         r0, r1 = int(p.row), int(p.row + p.rowspan)
-        needed = header_height(p) + (220 * s if emotion else child_height + padding * 2 if child_height is not None else
-                                     20 * s + total([(len(c['title']) * 20 + (len(c['body']) * 18 if any(c['body']) else 0) + 25) * s for c in content[id(p)]]))
-        existing = total(row_heights[r0:r1]) + gap * (p.rowspan - 1)
-        extra = max(0.0, needed - existing) / p.rowspan
-        for r in range(r0, r1):
-            row_heights[r] += extra
+        needed = header_height(p) + (220 * s if emotion else child_height + pad_t + pad_b if child_height is not None else 20 * s + total([item_height(c) for c in content[id(p)]]))
+        flexible = [r for r in range(r0, r1) if row_spec(r).mode != 'fixed']
+        existing = total(row_heights[r0:r1]) + gap_y * (p.rowspan - 1)
+        extra = max(0.0, needed - existing)
+        for r in flexible:
+            row_heights[r] += extra / len(flexible)
+    for r, height in enumerate(row_heights):
+        spec = row_spec(r)
+        if spec.mode == 'auto' and height > spec.max:
+            row_heights[r] = spec.max
     minimum = number(settings.get('height'))
-    current = total(row_heights) + gap * (row_count - 1)
-    if minimum > current:
-        for r in range(row_count):
-            row_heights[r] += (minimum - current) / row_count
+    current = total(row_heights) + gap_y * (row_count - 1)
+    flexible_rows = [r for r in range(row_count) if row_spec(r).mode != 'fixed']
+    if minimum > current and flexible_rows:
+        for r in flexible_rows:
+            row_heights[r] += (minimum - current) / len(flexible_rows)
 
     def row_top(row: int) -> float:
-        return scene.bounds['y'] + total(row_heights[:row]) + row * gap
-    scene.surface_bounds(width, total(row_heights) + gap * (row_count - 1) + 24 * s)
+        return scene.bounds['y'] + total(row_heights[:row]) + row * gap_y
+    scene.surface_bounds(width, total(row_heights) + gap_y * (row_count - 1) + 24 * s)
     frames: dict[int, dict[str, float]] = {}
+    make = lambda value, x, y, size, style: label(value, x, y, size, **style)
+    stroke, outline = grid_module.outline_colour(grid), grid_module.outline_paint(grid)
     for p in panels:
         r0, r1 = int(p.row), int(p.row + p.rowspan)
-        b = _b(scene.bounds['x'] + p.column * (unit_width + gap), row_top(r0), panel_width(p), total(row_heights[r0:r1]) + gap * (p.rowspan - 1))
+        cell, column, row = grid.cells.get(p.id), grid.columns.get(int(p.column)), grid.rows.get(r0)
+        parity = grid.stripe_odd if r0 % 2 == 0 else grid.stripe_even
+        fill = (cell.background if cell else None) or (row.background if row else None) or (column.background if column else None) or parity or '#ffffff'
+        b = _b(scene.bounds['x'] + track_left(int(p.column)), row_top(r0), panel_width(p), total(row_heights[r0:r1]) + gap_y * (p.rowspan - 1))
         header = header_height(p)
         frames[id(p)] = b
-        scene.add(p.title, b, [box(b, '#ffffff', '#94a3b8'), *block(headings[id(p)], b['x'] + padding, b['y'] + 28 * s, 14, 20 * s, **{'font-weight': 700}),
-                               path('M%s,%sh%s' % (_n(b['x']), _n(b['y'] + header), _n(b['width'])), '#cbd5e1')], rid(p.source), [rid(p.source)])
+        head = headings[id(p)]
+        header_fill = [box(_b(b['x'], b['y'], b['width'], header), grid.header.background, 'none')] if grid.header.background else []
+        header_style = {'font-weight': head_weight, **({'fill': head_font.color} if head_font.color else {})}
+        block_height = len(head) * head_line
+        top_offset = (header - block_height) / 2 if grid.header.valign == 'middle' else header - block_height - 10 * s if grid.header.valign == 'bottom' else 14 * s
+        header_text = [run for k, line in enumerate(head) for run in grid_module.aligned_line(
+            measure, line, b['x'] + pad_l, b['width'] - pad_l - pad_r, grid.header.align, k == len(head) - 1, b['y'] + max(0, top_offset) + head_size + k * head_line,
+            head_size, header_style, head_weight, make)]
+        rule = [] if grid.header.border_none else [path('M%s,%sh%s' % (_n(b['x']), _n(b['y'] + header), _n(b['width'])), grid.header.border_color, 'none', **grid_module.rule_paint(grid.header))]
+        scene.add(p.title, b, [box(b, fill, stroke, **outline), *header_fill, *header_text, *rule], rid(p.source), [rid(p.source)])
         scene.entries[-1]['clip'] = {'x': b['x'] - 1, 'y': b['y'] - 1, 'width': b['width'] + 2, 'height': b['height'] + 2}
         if p.child and id(p) in child_sizes and scene.project_child:
             natural = child_sizes[id(p)]
-            child_bounds = _b(b['x'] + padding + max(0.0, b['width'] - padding * 2 - natural['width']) / 2, b['y'] + header + padding, natural['width'], natural['height'])
+            child_bounds = _b(b['x'] + pad_l + max(0.0, b['width'] - pad_l - pad_r - natural['width']) / 2, b['y'] + header + pad_t, natural['width'], natural['height'])
             child = scene.project_child(p.child, child_bounds)
             scene.entries.extend(child['entries'])
             scene.diagnostics.extend(child.get('diagnostics', []))
             scene.unavailable.extend(child.get('unavailable', []))
         if profile == 'panels.journey@1' and p.id == 'emotions':
-            continue
-        y = b['y'] + header + 26 * s
-        for c in content[id(p)]:
+            continue                                                         # emotion records are measurements on the curve, not duplicate note cards
+        listing = content[id(p)]
+        extent = total([item_height(c) for c in listing]) - 12 * s
+        free = max(0.0, b['height'] - header - 20 * s - extent)
+        valign = valign_of(p)
+        shift = free / 2 if valign == 'middle' else free if valign == 'bottom' else 0.0
+        align = align_of(p)
+        y = b['y'] + header + 26 * s + shift
+        colour = {'fill': cell.color} if cell and cell.color else {'fill': grid.font.color} if grid.font.color else {}
+        for c in listing:
             body = c['body'] if any(c['body']) else []
-            h = (len(c['title']) * 20 + len(body) * 18 + 25) * s
-            cb = _b(b['x'] + padding, y - 16 * s, b['width'] - padding * 2, h - 12 * s)
+            h = item_height({'title': c['title'], 'body': body})
+            cb = _b(b['x'] + pad_l, y - 16 * s, b['width'] - pad_l - pad_r, h - 12 * s)
             name = ': '.join(t for t in (title_of(c['item']), text_of(path_value(c['item'].props, 'content.text'))) if t)
-            scene.add(name, cb, [box(cb, 'none', 'none'), *block(c['title'], cb['x'], y, 14, 20 * s, **{'font-weight': 600}), *block(body, cb['x'], y + len(c['title']) * 20 * s, 12, 18 * s)],
-                      rid(c['item']), [rid(c['item'])])
+            title_runs = [run for k, line in enumerate(c['title']) for run in grid_module.aligned_line(
+                measure, line, cb['x'], cb['width'], align, k == len(c['title']) - 1, y + k * title_line, title_size, {'font-weight': 600, **colour}, 600, make)]
+            body_runs = [run for k, line in enumerate(body) for run in grid_module.aligned_line(
+                measure, line, cb['x'], cb['width'], align, k == len(body) - 1, y + len(c['title']) * title_line + k * body_line, body_size, colour, 400, make)]
+            scene.add(name, cb, [box(cb, 'none', 'none'), *title_runs, *body_runs], rid(c['item']), [rid(c['item'])])
             y += h
     if profile == 'panels.journey@1':
         phases = sorted((p for p in panels if p.id.startswith('phase-')), key=lambda p: p.column)
@@ -1027,12 +1234,57 @@ def draw_timeline(scene: SurfaceScene) -> None:
         return business_position(m.civil) if business else m.instant - minimum
     s = scene.ratio
     names = [js_text(v if (v := value_at(d.values, label_key)) is not None else title_of(scene.by_id.get(d.source) or scene.records[d.source])) for d, _, _ in items]
-    label_width = max(180 * s, min(300 * s, max(scene.measure(n, 12) for n in names) + 24 * s))
+    # the label column is a grid (rendering-grid.md, sections 13 and 14): auto width from the widest text, rows as tall as their lines and the bar, stripes, alignment, overrides
+    read = grid_module.read_grid(settings.get('grid'), s, grid_module.GridDefaults(padding={'x': 12, 'y': 9}, gap=0, row_min=40, align='left', valign='middle', line_height=1.5,
+                                                                                    border_color='#e2e8f0', head_font=grid_module.GridFont(size=12, weight=600)))
+    if isinstance(read, str):
+        scene.issue(read)
+        return
+    grid = read
+    pad_l, pad_r, pad_t, pad_b = grid.pad_l, grid.pad_r, grid.pad_t, grid.pad_b
+    text_size = grid.font.size if grid.font.size is not None else 12
+    text_weight = grid.font.weight if grid.font.weight is not None else 400
+    text_line = text_size * (grid.line_height if grid.line_height is not None else 1.5)
+    raw_grid = mapping(settings.get('grid'))
+    show_head = mapping(raw_grid.get('header')).get('visible') is True
+    if grid.fields:
+        scene.issue('The columns of a timeline are named by their index.')
+        return
+    if grid_module.gantt_only(grid):
+        scene.issue(grid_module.GANTT_ONLY)
+        return
+    if any(index > 0 for index in grid.columns):
+        scene.issue('A grid column index is beyond the last column.')
+        return
+    if grid.cells:
+        scene.issue('A grid cell of a timeline names its row by its place.')
+        return
+    column = grid.columns.get(0) or grid_module.GridColumn()
+    for place, cell in grid.positional.items():
+        r, c = (int(v) for v in place.split(':'))
+        if r >= len(items) or c >= 1:
+            scene.issue('A grid cell is outside the grid.')
+            return
+        if (cell.rowspan or 1) > 1 or (cell.colspan or 1) > 1:
+            scene.issue('The rows of a timeline cannot be merged.')
+            return
+    measure = lambda value, size=12, weight=400: fonts.text_width(value, 'sans', size * s, weight)
+    spec = column.width or (dataclasses.replace(grid.column_width, min=max(grid.column_width.min, 120 * s)) if raw_grid.get('column_width') is None else grid.column_width)
+    title = column.title or ''
+    if show_head and title and spec.mode == 'auto':
+        need = grid_module.text_needs(measure, title, grid.header.font.size if grid.header.font.size is not None else 12,
+                                      grid.header.font.weight if grid.header.font.weight is not None else 600)[0] + (pad_l + pad_r)
+        spec = dataclasses.replace(spec, min=max(spec.min, min(spec.max, need)))
+    table_cells = [grid_module.TableCell(row, 0, 1, 1, names[row], text_size, text_weight, text_line, column.wrap) for row in range(len(items))]
+    layout = grid_module.layout_table(measure, grid, grid_module.TableSpec(
+        columns=1, rows=len(items), cells=table_cells, specs=[spec], row_spec=lambda row: grid.rows[row].height if row in grid.rows and grid.rows[row].height else grid.row_height,
+        target=None, pad_l=pad_l, pad_r=pad_r, pad_t=pad_t, pad_b=pad_b, gap_x=0, gap_y=0))
+    label_width = total(layout.widths)
     width = max(360 * s, number(settings.get('width'), scene.bounds['width']) - label_width - 16 * s)
     left = scene.bounds['x'] + label_width
     axis = scene.bounds['y'] + (52 if calendar == 'fiscal' else 36) * s
-    name_lines = [scene.lines(n, label_width - 24 * s, 12) for n in names]
-    row_heights = [max(42 * s, (len(t) * 18 + 18) * s) for t in name_lines]
+    name_lines = layout.lines
+    row_heights = layout.heights
     body_height = total(row_heights)
     caption = scene.lines('%s calendar · %s · Intervals are end-exclusive; diamonds are milestones.' % (calendar[0].upper() + calendar[1:], zone_name)
                           + (' Non-working weekdays and holidays are excluded.' if business else ''), label_width + width, 11)
@@ -1090,18 +1342,47 @@ def draw_timeline(scene: SurfaceScene) -> None:
     scene.add('Timeline axis', _b(left, scene.bounds['y'], width, axis - scene.bounds['y'] + body_height), axis_prims)
     placed: dict[str, list[dict[str, float]]] = {}
     row_top = axis
+    make = lambda value, x, y, size, style: label(value, x, y, size, **style)
+    if show_head and (title or grid.header.background):                      # nothing to draw: no title and no band
+        hb = _b(scene.bounds['x'], scene.bounds['y'], layout.widths[0], axis - scene.bounds['y'])
+        head_size = grid.header.font.size if grid.header.font.size is not None else 12
+        head_weight = grid.header.font.weight if grid.header.font.weight is not None else 600
+        head_lines = grid_module.fit_lines(measure, grid, title, hb['width'] - (pad_l + pad_r), head_size, head_weight) if title else []
+        used = len(head_lines) * (head_size + 6)
+        offset = (hb['height'] - used) / 2 if grid.header.valign == 'middle' else hb['height'] - used - pad_b if grid.header.valign == 'bottom' else pad_t
+        head_style = {'font-weight': head_weight, **({'fill': grid.header.font.color} if grid.header.font.color else {})}
+        scene.add(title or 'Timeline heading', hb,
+                  [*([box(hb, grid.header.background, 'none')] if grid.header.background else []),
+                   *[run for k, line in enumerate(head_lines) for run in grid_module.aligned_line(
+                       measure, line, hb['x'] + pad_l, hb['width'] - (pad_l + pad_r), grid.header.align, k == len(head_lines) - 1,
+                       hb['y'] + max(0, offset) + k * (head_size + 6) + (head_size + 6) / 2 + head_size * .35, head_size, head_style, head_weight, make)]])
+    border_extra = {**({'stroke-width': grid.border_width} if mapping(raw_grid.get('borders')).get('width') is not None else {}),
+                    **({'stroke-dasharray': grid.border_dash} if grid.border_dash is not None else {})}
     for index, (datum, st, en) in enumerate(items):
         x, end = left + position(st) / span * width, left + position(en) / span * width
         height = row_heights[index]
         y = row_top + (height - 22 * s) / 2
         b = _b(x, y, max(4 * s, end - x), 22 * s)
-        title, color = names[index], COLORS[index % len(COLORS)]
-        lines = name_lines[index]
+        title_text, color = names[index], COLORS[index % len(COLORS)]
         mark = (path(points_path([(x, y), (x + 7 * s, y + 11 * s), (x, y + 22 * s), (x - 7 * s, y + 11 * s)], True), color, color) if st.instant == en.instant
                 else box(b, color, 'none'))
-        scene.add('%s: %s–%s' % (title, fmt(st), fmt(en)), b,
-                  [path('M%s,%sH%s' % (_n(scene.bounds['x']), _n(row_top + height), _n(left + width)), '#e2e8f0'),
-                   *block(lines, scene.bounds['x'] + 3 * s, row_top + height / 2 - (len(lines) - 1) * 18 * s / 2 + 4 * s, 12, 18 * s), mark],
+        own_row, place = grid.rows.get(index), grid.positional.get('%d:0' % index)
+        whole = (own_row.background if own_row else None) or (grid.stripe_odd if index % 2 == 0 else grid.stripe_even)
+        background_label = (place.background if place else None) or column.background
+        backgrounds = [*([box(_b(scene.bounds['x'], row_top, label_width + width, height), whole, 'none')] if whole else []),
+                       *([box(_b(scene.bounds['x'], row_top, layout.widths[0], height), background_label, 'none')] if background_label else [])]
+        align = (place.align if place and place.align else None) or column.align or grid.align
+        valign = (place.valign if place and place.valign else None) or column.valign or grid.valign
+        line_list = name_lines[index]
+        used = len(line_list) * text_line
+        offset = (height - used) / 2 if valign == 'middle' else height - used - pad_b if valign == 'bottom' else pad_t
+        colour = (place.color if place and place.color else None) or grid.font.color
+        style = {**({'fill': colour} if colour else {}), **({} if text_weight == 400 else {'font-weight': text_weight})}
+        first_line = row_top + max(0, offset) + text_line / 2 + text_size * .35
+        text_runs = [run for k, line in enumerate(line_list) for run in grid_module.aligned_line(
+            measure, line, scene.bounds['x'] + pad_l, layout.widths[0] - (pad_l + pad_r), align, k == len(line_list) - 1, first_line + k * text_line, text_size, style, text_weight, make)]
+        rule = [] if grid.border_none else [path('M%s,%sH%s' % (_n(scene.bounds['x']), _n(row_top + height), _n(left + width)), grid.border_color, 'none', **border_extra)]
+        scene.add('%s: %s–%s' % (title_text, fmt(st), fmt(en)), b, [*backgrounds, *rule, *text_runs, mark],
                   datum.source, datum.contributors,
                   '%s elapsed hours; %s wall hours in %s.' % (js_text((en.instant - st.instant) / 3600000), js_text((en.civil - st.civil) / 3600000), zone_name)
                   + (' Business days are end-exclusive; local weekdays and holidays are excluded.' if business else ''))

@@ -275,6 +275,19 @@ def _ref_key(file: str, ident: str) -> str:
     return json.dumps([file, ident], separators=(',', ':'))
 
 
+def _plain(value: Any, key: str = '') -> Any:
+    """GeoJSON written as DDN properties: an ``item`` list is an array, and a ``properties`` written without a value is an empty object."""
+    if isinstance(value, Mapping):
+        if list(value) == ['items'] and isinstance(value['items'], list):
+            return [_plain(v) for v in value['items']]
+        return {k: _plain(v, k) for k, v in value.items()}
+    if isinstance(value, list):
+        return [_plain(v) for v in value]
+    if value is True and key == 'properties':
+        return {}
+    return value
+
+
 def _resolve_geography(scene: DataScene, geography: str, file: str, supplied: Mapping[str, Any]) -> Any:
     """The declared geography as supplied data (not yet parsed), or ``None`` when it is unavailable. ``(value, asset_id)``."""
     geography_file, name = file, geography
@@ -309,7 +322,7 @@ def _resolve_geography(scene: DataScene, geography: str, file: str, supplied: Ma
             node = _object(node).get(part, _UNDEFINED)
             if node is _UNDEFINED:
                 break
-        raw = node
+        raw = _plain(node) if node is not _UNDEFINED else node
     if raw is _UNDEFINED and geography in supplied:
         raw = supplied[geography]
     if raw is _UNDEFINED and geography.strip().startswith('{'):

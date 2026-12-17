@@ -210,8 +210,8 @@ def _stroke(raw: Mapping[str, Any], s: float) -> tuple[str | None, bool]:
         'A grid border style must be solid, dashed, dotted or none.')
     dash = '%s %s' % (js_number(6 * s), js_number(3 * s)) if style == 'dashed' else '%s %s' % (js_number(1 * s), js_number(3 * s)) if style == 'dotted' else None
     if raw.get('dash') is not None:
-        d = raw['dash']
-        if not isinstance(d, list) or len(d) != 2 or not all(_num(v) and v >= 0 for v in d) or d[0] + d[1] <= 0:
+        d = _array(raw['dash'])
+        if len(d) != 2 or not all(_num(v) and v >= 0 for v in d) or d[0] + d[1] <= 0:
             bad('A grid border dash must be two numbers from 0, the length drawn and the length left.')
         dash = '%s %s' % (js_number(d[0] * s), js_number(d[1] * s))
     return (None if dash is None or style == 'none' else dash), style == 'none'
