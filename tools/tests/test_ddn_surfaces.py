@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import sys
 import unittest
+from unittest import mock
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / 'web'))
@@ -493,6 +494,9 @@ if __name__ == '__main__':
 
 class NotDrawnProfileTests(unittest.TestCase):
     def test_a_process_diagram_that_is_not_drawn_is_refused_with_a_message(self):
-        s = build(view('okr.tree@1', ''))
+        # no diagram type is refused today, so the situation is made by withdrawing the OKR tree's drawing module and listing it as not drawn
+        modules = {k: v for k, v in scene_module.PROCESS_MODULES.items() if k != 'okr.tree@1'}
+        with mock.patch.object(scene_module, 'PROCESS_MODULES', modules), mock.patch.object(scene_module, 'NOT_DRAWN', frozenset({'okr.tree@1'})):
+            s = build(view('okr.tree@1', ''))
         self.assertEqual(errors(s), ['The okr.tree@1 diagram is not drawn by this version; no ScratchRobin tool uses it yet.'])
         self.assertIn('The okr.tree@1 diagram is not drawn by this version; no ScratchRobin tool uses it yet.', texts(s))

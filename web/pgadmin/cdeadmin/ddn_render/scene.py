@@ -387,7 +387,7 @@ def _child_projector(text: str, view: parse.Record, reference_root: Path | None,
 
 # The diagram types DDN added from 2026-12-12 that no ScratchRobin tool draws yet (the Project Manager and Design & Planning modules have no specification): a view of one
 # of them is refused with a message rather than drawn as cards, which would be a wrong picture.
-NOT_DRAWN = frozenset({'okr.tree@1'})
+NOT_DRAWN: frozenset[str] = frozenset()
 
 
 # The process and Agile diagram types, each drawn by its own module with ``build(view, document, diagnostics) -> (items, size) | None`` (``size`` is the fixed size of the
@@ -397,7 +397,7 @@ PROCESS_MODULES = {
     'incident.timeline@1': 'proc_incident', 'sipoc.table@1': 'proc_sipoc', 'pdca.cycle@1': 'proc_pdca', 'dmaic.project@1': 'proc_dmaic', 'eightd.report@1': 'proc_eightd',
     'whys.tree@1': 'proc_whys', 'a3.sheet@1': 'proc_a3', 'force.field@1': 'proc_force', 'irel.diagram@1': 'proc_irel', 'pdpc.chart@1': 'proc_pdpc',
     'backlog.list@1': 'proc_backlog', 'daily.board@1': 'proc_daily', 'review.sheet@1': 'proc_review', 'retro.board@1': 'proc_retro', 'dod.sheet@1': 'proc_dod',
-    'burndown.chart@1': 'proc_burndown'}
+    'burndown.chart@1': 'proc_burndown', 'okr.tree@1': 'proc_okr'}
 
 
 def process_profile(profile: str):
