@@ -17,7 +17,7 @@ from typing import Any, Mapping
 from . import jsmath
 from . import datascene as ds
 from . import statistics as stats
-from .datascene import (COLORS, DataScene, Datum, arc_path, box, bounds_of, ellipse, extent, finite, grouped, interpolate, items_of, label, number_label, path,
+from .datascene import (COLORS, DataScene, js_number, Datum, arc_path, box, bounds_of, ellipse, extent, finite, grouped, interpolate, items_of, label, number_label, path,
                         points_path, scale, total, unique, value_at)
 
 PROFILES = ('chart.basic@1',)
@@ -125,11 +125,79 @@ def build(props: Mapping[str, Any], records: Mapping[str, Any], diagnostics: lis
     scene = DataScene({**options, 'mark': options.get('mark') or _default_mark(profile)}, records, selection, bounds, ratio)
     scene.authored = dict(options)
     draw_chart(scene, profile)
+    extrude(scene)
     items = scene.finish()
     diagnostics.extend({'code': d['code'], 'message': d['message'], 'target': d['target']} for d in scene.diagnostics)
     width = ALLOCATED['x'] + scene.extent_w + 32                    # the view takes the size of its content plus 32; the footer adds 30
     height = ALLOCATED['y'] + scene.extent_h + 32 + 30
     return [{k: v for k, v in item.items() if k not in ('name', 'contributors', 'description')} for item in items], (width, height)
+
+
+def _shade(colour: Any) -> str:
+    """The colour of a wall: each channel of ``#rrggbb`` (or ``rgb(r,g,b)``) times 0.62, halves up; any other notation is one grey (rendering-chart-extruded.md, section 7)."""
+    text = colour if isinstance(colour, str) else ''
+    if re.fullmatch(r'#[0-9a-fA-F]{6}', text):
+        return '#' + ''.join('%02x' % math.floor(int(text[i:i + 2], 16) * .62 + .5) for i in (1, 3, 5))
+    match = re.fullmatch(r'rgb\((\d+),\s*(\d+),\s*(\d+)\)', text)
+    return 'rgb(%s)' % ','.join(str(math.floor(int(v) * .62 + .5)) for v in match.groups()) if match else '#475569'
+
+
+def extrude(scene: DataScene) -> None:
+    """``extrudeChart`` (data-isometric.ts): with ``iso: true`` the bar, area, pie, donut and treemap marks get depth faces up and to the right, put before the marks; the top faces
+    are the flat chart, unchanged. The sheet grows to the right by the greatest depth times sqrt(3) / 2."""
+    settings = scene.settings
+    if settings.get('iso') is not True or scene.unavailable:
+        return
+    mark = str(settings.get('mark') or 'bar')
+    if mark not in ('bar', 'area', 'pie', 'donut', 'treemap'):
+        return
+    sides: list[dict[str, Any]] = []
+    deepest = 0.0
+    for index, entry in enumerate(scene.entries):
+        if entry['target'] == 'view':
+            continue
+        depth = scene.extrusion_depths.get(index)
+        if depth is None:
+            depth = 0.0 if isinstance(settings.get('depth'), str) else float(settings['depth']) if finite(settings.get('depth')) else 18.0
+        if depth == 0:
+            continue
+        deepest = max(deepest, depth)
+        dx, dy = depth * math.sqrt(3) / 2, -depth / 2
+        filled = [p for p in entry['primitives'] if p['kind'] not in ('text', 'image') and p.get('paint', {}).get('fill') not in (None, '', 'none', 'transparent')]
+        base = {k: v for k, v in entry.items() if k != 'primitives'}
+        moved = {**base['bounds'], 'y': base['bounds']['y'] + dy, 'width': base['bounds']['width'] + dx, 'height': base['bounds']['height'] - dy}
+        rectangles = [p for p in filled if p['kind'] == 'rect']
+        if rectangles:
+            walls = []
+            for p in rectangles:
+                b = p['bounds']
+                x, y, right, bottom = b['x'], b['y'], b['x'] + b['width'], b['y'] + b['height']
+                d = 'M%s,%sL%s,%sL%s,%sL%s,%sL%s,%sL%s,%sZ' % tuple(js_number(v) for v in (x, y, x + dx, y + dy, right + dx, y + dy, right + dx, bottom + dy, right, bottom, x, bottom))
+                walls.append({'kind': 'path', 'd': d, 'paint': {**p['paint'], 'fill': _shade(p['paint'].get('fill')), 'stroke': 'none'}})
+            sides.append({**base, 'bounds': moved, 'primitives': walls})
+        curves = [p for p in filled if p['kind'] in ('path', 'ellipse')]
+        if mark == 'area':
+            for p in curves:
+                if p['kind'] != 'path':
+                    continue
+                numbers = [float(v) for v in re.findall(r'[+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?', p['d'], re.I)]
+                points = [(numbers[i * 2], numbers[i * 2 + 1]) for i in range(len(numbers) // 4)]
+                if not points:
+                    continue
+                ribbon = [*points, *[(x + dx, y + dy) for x, y in reversed(points)]]
+                wall = {'kind': 'path', 'd': 'M' + 'L'.join('%s,%s' % (js_number(x), js_number(y)) for x, y in ribbon) + 'Z',
+                        'paint': {'fill': _shade(p['paint'].get('fill')), 'stroke': 'none', 'fill-opacity': .65, 'opacity': p['paint'].get('opacity', 1)}}
+                sides.append({**base, 'bounds': moved, 'primitives': [wall]})
+            continue
+        if curves:
+            m = entry['transform']
+            for step in range(12, 0, -1):
+                amount = step / 12
+                sides.append({**base, 'transform': [m[0], m[1], m[2], m[3], m[4] + dx * amount, m[5] + dy * amount],
+                              'primitives': [{**p, 'paint': {**p['paint'], 'fill': _shade(p['paint'].get('fill')), 'stroke': 'none'}} for p in curves]})
+    first = max(0, next((i for i, e in enumerate(scene.entries) if e['target'] != 'view'), -1))
+    scene.entries[first:first] = sides
+    scene.extent_w += deepest * math.sqrt(3) / 2
 
 
 def _default_mark(profile: str) -> str:

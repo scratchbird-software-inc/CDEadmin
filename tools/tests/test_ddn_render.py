@@ -651,15 +651,10 @@ class FamilyTree(unittest.TestCase):
         self.assertIn('1948 \u2013 2019', dates)
 
 
-from test_ddn_conformance_set import EXTRUDED_CHARTS as EXTRUDED  # noqa: E402
-
-
 class BarCharts(unittest.TestCase):
     def test_every_bar_chart_case_equals_the_reference(self):
         for path in sorted((CONFORMANCE / 'ddn').glob('*chart-*.ddn')):
             number = path.name[:3]
-            if number in EXTRUDED:      # extruded charts are open port work (see test_ddn_conformance_set)
-                continue
             if number == '383':      # caption wrapped from an estimated width by the reference (see test_ddn_conformance_set)
                 continue
             with self.subTest(number):

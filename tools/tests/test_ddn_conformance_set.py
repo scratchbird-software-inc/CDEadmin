@@ -27,10 +27,6 @@ KNOWN_DIFFERENT = {
 }
 # DDN inserted the twelve extruded-chart cases 387 to 398 on 2026-12-13 and numbered every later case 12 higher; the numbers below follow the new numbering.
 # The matrices, maps, timelines, panels, canvases and record tables of 2026-12-11 to 13 are drawn (the grid, rendering-grid.md; docs/ALPHA400_FINDINGS.md, finding 119).
-# Extruded charts (`iso: true`, `depth`), rendering-chart-extruded.md, added by DDN on 2026-12-13: not yet drawn by the server-side renderer.
-EXTRUDED_CHARTS = {
-    '387', '388', '389', '390', '391', '392', '393', '394', '395', '396',
-}
 # The dark theme of DDN (2026-12-13; rendering-grid.md, section 15): the fills and the ink of matrices, tables, panels and canvases on a dark paper. Open port work.
 DARK_THEME = {
     '625', '626', '627', '628', '629', '630',
@@ -68,7 +64,7 @@ NEW_PROFILES = {
     '918', '919', '920', '921', '922', '923', '924', '925', '926', '927', '928', '929',
     '930', '931',
 }
-KNOWN_DIFFERENT = KNOWN_DIFFERENT | EXTRUDED_CHARTS | DARK_THEME | NEW_PROFILES
+KNOWN_DIFFERENT = KNOWN_DIFFERENT | DARK_THEME | NEW_PROFILES
 
 
 def close(a, b):
