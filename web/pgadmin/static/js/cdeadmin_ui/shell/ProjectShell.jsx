@@ -7,6 +7,7 @@
 //
 //////////////////////////////////////////////////////////////
 
+import * as localeList from '../i18n/locales';
 import QuickQueryShortcuts from '../editors/QuickQueryShortcuts';
 import {
   Component,
@@ -324,23 +325,7 @@ export const DEFAULT_PROJECT_APPLICATIONS = Object.freeze([
   }),
 ]);
 
-const DEFAULT_SUPPORTED_LANGUAGES = Object.freeze([
-  {code: 'en', label: 'English'},
-  {code: 'zh_Hans_CN', label: '中文（简体）'},
-  {code: 'zh_Hant_TW', label: '中文（繁體）'},
-  {code: 'cs', label: 'Čeština'},
-  {code: 'fr', label: 'Français'},
-  {code: 'de', label: 'Deutsch'},
-  {code: 'id', label: 'Bahasa Indonesia'},
-  {code: 'it', label: 'Italiano'},
-  {code: 'ja', label: '日本語'},
-  {code: 'ko', label: '한국어'},
-  {code: 'pl', label: 'Polski'},
-  {code: 'pt_BR', label: 'Português (Brasil)'},
-  {code: 'ru', label: 'Русский'},
-  {code: 'es', label: 'Español'},
-  {code: 'sv', label: 'Svenska'},
-]);
+const DEFAULT_SUPPORTED_LANGUAGES = Object.freeze(localeList.languages().map((row) => ({code: row.code, label: row.native})));
 
 function csrfHeaders() {
   if (typeof window === 'undefined') return {};
@@ -859,6 +844,7 @@ export function ProjectShellProvider({
     seedStandardTiBActions(actionsRegistry);
     syncShellActionStrings(actionsRegistry);
     actionsRegistry.setLocale(locale);
+    localeList.applyDdnLanguage(locale);
   }, [actionsRegistry, locale]);
 
   // Synchronize centralized Action Definitions (text, icon, hint, status, target) from Settings

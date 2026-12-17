@@ -20,6 +20,7 @@ from pgadmin.preferences.listing import _group_pref_by_categories
 
 from pgadmin.settings import delete_tool_data
 from pgadmin.user_login_check import pga_login_required
+from pgadmin.utils import locales
 from pgadmin.utils import PgAdminModule
 from pgadmin.utils.ajax import success_return, \
     make_response as ajax_response, internal_server_error
@@ -228,7 +229,7 @@ def save():
 
         language = 'en'
         if user_languages:
-            language = user_languages.get() or language
+            language = locales.normalize(user_languages.get(), language) or language
 
         domain = dict()
         if config.COOKIE_DEFAULT_DOMAIN and \

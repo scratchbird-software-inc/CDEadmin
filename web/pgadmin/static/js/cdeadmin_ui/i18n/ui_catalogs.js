@@ -148,7 +148,7 @@
       "app.discovery.label": "Discovery Intelligence",
       "app.discovery.hint": "Search catalog metadata, glossary terms, lineage, and semantic ownership."
     },
-    "zh_Hans_CN": {
+    "zh-Hans": {
       "shell.nav.aria": "主菜单",
       "shell.nav.utilities_aria": "语言与外观",
       "shell.system.label": "系统会话菜单",
@@ -286,7 +286,7 @@
       "app.discovery.label": "数据发现与智能",
       "app.discovery.hint": "搜索目录元数据、术语表、血缘关系和语义归属。"
     },
-    "zh_Hant_TW": {
+    "zh-Hant": {
       "shell.nav.aria": "主選單",
       "shell.nav.utilities_aria": "語言與外觀",
       "shell.system.label": "系統工作階段選單",
@@ -1528,7 +1528,7 @@
       "app.discovery.label": "Eksploracja metadanych",
       "app.discovery.hint": "Przeszukuj metadane katalogu, słownik pojęć i pochodzenie danych."
     },
-    "pt_BR": {
+    "pt-BR": {
       "shell.nav.aria": "Menu principal",
       "shell.nav.utilities_aria": "Idioma e aparência",
       "shell.system.label": "Menu da sessão do sistema",
@@ -2082,7 +2082,7 @@
     }
   },
   "gettext": {
-    "zh_Hans_CN": {
+    "zh-Hans": {
       "Data Navigator": "数据导航器",
       "Navigator": "导航器",
       "Settings": "设置",
@@ -2789,7 +2789,7 @@
       "Active Statement Terminator": "当前语句分隔符",
       "Add the current query to an Analytics job as a query datasource": "将当前查询作为查询数据源添加到分析作业"
     },
-    "zh_Hant_TW": {
+    "zh-Hant": {
       "Data Navigator": "資料導覽器",
       "Navigator": "導覽器",
       "Settings": "設定",
@@ -9152,7 +9152,7 @@
       "Active Statement Terminator": "Aktywny separator poleceń",
       "Add the current query to an Analytics job as a query datasource": "Dodaj bieżące zapytanie do zadania analitycznego jako źródło danych zapytania"
     },
-    "pt_BR": {
+    "pt-BR": {
       "Data Navigator": "Navegador de Dados",
       "Navigator": "Navegador",
       "Settings": "Configurações",

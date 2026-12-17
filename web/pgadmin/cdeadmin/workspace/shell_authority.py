@@ -30,6 +30,7 @@ from datetime import datetime, timezone
 from typing import Any, Callable
 
 import config as app_config_module
+from pgadmin.utils import locales
 from flask import Blueprint, current_app, jsonify, make_response, request, session
 from flask_login import current_user
 
@@ -1800,10 +1801,11 @@ def init_app(app: Any, db_path: str | None = None) -> ShellAuthorityStore:
         except Exception:
             pass
         return jsonify({
-            'current': current_lang,
+            'current': locales.normalize(current_lang, 'en'),
             'languages': [
-                {'code': str(code), 'label': str(label)}
-                for code, label in langs.items()
+                {'code': str(row['code']), 'label': str(row['name']), 'native': str(row['native']), 'dir': str(row['dir']), 'review': str(row['review']),
+                 'ddn': str(row['ddn'])}
+                for row in locales.languages() if row['code'] in langs
             ],
             'catalog': _load_locale_catalog(current_lang),
         })
@@ -1815,9 +1817,9 @@ def init_app(app: Any, db_path: str | None = None) -> ShellAuthorityStore:
             return denied
         body = request.get_json(silent=True) or {}
         langs = getattr(app_config_module, 'LANGUAGES', {'en': 'English'}) or {'en': 'English'}
-        requested = str(body.get('language') or 'en').strip()
+        requested = locales.normalize(str(body.get('language') or 'en'))
         if requested not in langs:
-            return jsonify({'error': f'Unsupported language: {requested}', 'code': 'invalid_language'}), 400
+            return jsonify({'error': f"Unsupported language: {body.get('language')}", 'code': 'invalid_language'}), 400
         try:
             from pgadmin.utils.preferences import Preferences
             pref = Preferences.module('misc').preference('user_language')
@@ -2184,7 +2186,7 @@ SCRATCHROBIN_UI_TRANSLATIONS: dict[str, dict[str, str]] = {
         'Help': 'Aiuto',
         'Settings': 'Impostazioni',
     },
-    'pt_BR': {
+    'pt-BR': {
         'Data Navigator': 'Navegador de Dados',
         'Navigator': 'Navegador',
         'Connectors': 'Conectores',
@@ -2260,7 +2262,7 @@ SCRATCHROBIN_UI_TRANSLATIONS: dict[str, dict[str, str]] = {
         'Help': '도움말',
         'Settings': '설정',
     },
-    'zh_Hans_CN': {
+    'zh-Hans': {
         'Data Navigator': '数据导航器',
         'Navigator': '导航器',
         'Connectors': '连接器',
@@ -2285,7 +2287,7 @@ SCRATCHROBIN_UI_TRANSLATIONS: dict[str, dict[str, str]] = {
         'Help': '帮助',
         'Settings': '设置',
     },
-    'zh_Hant_TW': {
+    'zh-Hant': {
         'Data Navigator': '資料導覽器',
         'Navigator': '導覽器',
         'Connectors': '連接器',
@@ -2426,8 +2428,8 @@ def _load_shared_ui_catalogs() -> dict[str, dict[str, str]]:
 
 
 def _load_locale_catalog(locale_code: str) -> dict[str, str]:
-    code = str(locale_code or 'en').strip()
-    if not code or code == 'en':
+    code = locales.normalize(str(locale_code or 'en'), 'en')
+    if code == 'en':
         return {}
     cached = _LOCALE_CATALOG_CACHE.get(code)
     if cached is not None:
@@ -2436,7 +2438,7 @@ def _load_locale_catalog(locale_code: str) -> dict[str, str]:
     try:
         from babel.support import Translations
         translations_dir = os.path.join(current_app.root_path, 'translations')
-        trans = Translations.load(translations_dir, [code])
+        trans = Translations.load(translations_dir, [locales.gettext_name(code)])
         raw_catalog = getattr(trans, '_catalog', None) or {}
         for key, val in raw_catalog.items():
             if not isinstance(val, str) or not val:
@@ -2453,10 +2455,10 @@ def _load_locale_catalog(locale_code: str) -> dict[str, str]:
                 merged.setdefault(key[0], val)
     except Exception:
         pass
-    overlay = SCRATCHROBIN_UI_TRANSLATIONS.get(code) or SCRATCHROBIN_UI_TRANSLATIONS.get(code.split('_')[0]) or {}
+    overlay = SCRATCHROBIN_UI_TRANSLATIONS.get(code) or SCRATCHROBIN_UI_TRANSLATIONS.get(code.split('-')[0]) or {}
     merged.update(overlay)
     shared = _load_shared_ui_catalogs()
-    shared_overlay = shared.get(code) or shared.get(code.split('_')[0]) or {}
+    shared_overlay = shared.get(code) or shared.get(code.split('-')[0]) or {}
     merged.update(shared_overlay)
     if merged:
         _LOCALE_CATALOG_CACHE[code] = merged

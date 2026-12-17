@@ -283,8 +283,8 @@ def test_color_schemes_typography_placements_engines_and_security(tmp_path):
 
     # 5. All 15 supported languages ship complete gettext + shell catalogs
     expected_codes = {
-        'en', 'zh_Hans_CN', 'zh_Hant_TW', 'cs', 'fr', 'de', 'id', 'it',
-        'ja', 'ko', 'pl', 'pt_BR', 'ru', 'es', 'sv',
+        'en', 'zh-Hans', 'zh-Hant', 'cs', 'fr', 'de', 'id', 'it',
+        'ja', 'ko', 'pl', 'pt-BR', 'ru', 'es', 'sv',
     }
     listed_codes = {row['code'] for row in lang_get_payload['languages']}
     assert expected_codes.issubset(listed_codes)

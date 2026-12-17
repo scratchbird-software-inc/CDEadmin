@@ -932,8 +932,8 @@ describe('Catalog page tabs, active-page Tabbed-Icon-Bar icons, and work-area cl
   it('ships complete 15-language catalogs and retranslates context menu items immediately on language switch', () => {
     const expectedLangs = [
       'en',
-      'zh_Hans_CN',
-      'zh_Hant_TW',
+      'zh-Hans',
+      'zh-Hant',
       'cs',
       'fr',
       'de',
@@ -942,7 +942,7 @@ describe('Catalog page tabs, active-page Tabbed-Icon-Bar icons, and work-area cl
       'ja',
       'ko',
       'pl',
-      'pt_BR',
+      'pt-BR',
       'ru',
       'es',
       'sv',

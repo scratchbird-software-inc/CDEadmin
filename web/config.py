@@ -44,24 +44,12 @@ from branding import APP_NAME, APP_ICON, APP_COPYRIGHT, APP_PATH, \
 # Path to the online help.
 HELP_PATH = '../../../docs/en_US/_build/html/'
 
-# Languages we support in the UI
-LANGUAGES = {
-    'en': 'English',
-    'zh_Hans_CN': 'Chinese (Simplified)',
-    'zh_Hant_TW': 'Chinese (Traditional)',
-    'cs': 'Czech',
-    'fr': 'French',
-    'de': 'German',
-    'id': 'Indonesian',
-    'it': 'Italian',
-    'ja': 'Japanese',
-    'ko': 'Korean',
-    'pl': 'Polish',
-    'pt_BR': 'Portuguese (Brazilian)',
-    'ru': 'Russian',
-    'es': 'Spanish',
-    'sv': 'Swedish'
-}
+# Languages we support in the UI: BCP 47 code -> English name, from the one list
+# (pgadmin/static/js/cdeadmin_ui/i18n/languages.json; see pgadmin/utils/locales.py).
+import json as _json
+with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'pgadmin', 'static', 'js', 'cdeadmin_ui', 'i18n', 'languages.json'),
+          encoding='utf-8') as _languages:
+    LANGUAGES = {_row['code']: _row['name'] for _row in _json.load(_languages)['languages']}
 
 # DO NOT CHANGE UNLESS YOU KNOW WHAT YOU ARE DOING!
 # List of modules to skip when dynamically loading

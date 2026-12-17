@@ -8,6 +8,7 @@
 //////////////////////////////////////////////////////////////
 
 import gettext from 'sources/gettext';
+import {normalizeLocale} from '../i18n/locales';
 import rawUiCatalogs from 'sources/cdeadmin_ui/i18n/ui_catalogs';
 
 const uiCatalogs = (rawUiCatalogs && rawUiCatalogs.default) || rawUiCatalogs || {};
@@ -49,21 +50,9 @@ export function normalizeShellLocale(locale) {
   const raw = String(locale || 'en').trim();
   if (!raw) return 'en';
   if (SHELL_STRINGS[raw]) return raw;
-  const hyphenToUnderscore = raw.replace(/-/g, '_');
-  if (SHELL_STRINGS[hyphenToUnderscore]) return hyphenToUnderscore;
-  const lower = hyphenToUnderscore.toLowerCase();
-  if (lower.startsWith('zh_hans') || lower === 'zh_cn' || lower === 'zh') {
-    return 'zh_Hans_CN';
-  }
-  if (lower.startsWith('zh_hant') || lower === 'zh_tw' || lower === 'zh_hk') {
-    return 'zh_Hant_TW';
-  }
-  if (lower.startsWith('pt')) {
-    return 'pt_BR';
-  }
-  const base = hyphenToUnderscore.split('_')[0].toLowerCase();
-  if (SHELL_STRINGS[base]) return base;
-  return hyphenToUnderscore;
+  const code = normalizeLocale(raw, null);
+  if (code && SHELL_STRINGS[code]) return code;
+  return code || raw;
 }
 
 /**

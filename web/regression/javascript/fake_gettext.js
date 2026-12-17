@@ -9,6 +9,7 @@
 
 import translations from 'translations';
 import uiCatalogs from '../../pgadmin/static/js/cdeadmin_ui/i18n/ui_catalogs.json';
+import {normalizeLocale} from '../../pgadmin/static/js/cdeadmin_ui/i18n/locales';
 
 const BUILTIN_UI_CATALOGS = uiCatalogs?.gettext || {};
 
@@ -28,21 +29,10 @@ Object.keys(BUILTIN_UI_CATALOGS).forEach((loc) => {
 });
 
 function resolveBuiltinCatalog(normalizedLocale) {
-  if (!normalizedLocale || normalizedLocale === 'en') return null;
-  const underscored = normalizedLocale.replace(/-/g, '_');
-  if (BUILTIN_UI_CATALOGS[underscored]) return BUILTIN_UI_CATALOGS[underscored];
-  const lower = underscored.toLowerCase();
-  if (lower.startsWith('zh_hans') || lower === 'zh_cn' || lower === 'zh') {
-    return BUILTIN_UI_CATALOGS.zh_Hans_CN || null;
-  }
-  if (lower.startsWith('zh_hant') || lower === 'zh_tw' || lower === 'zh_hk') {
-    return BUILTIN_UI_CATALOGS.zh_Hant_TW || null;
-  }
-  if (lower.startsWith('pt')) {
-    return BUILTIN_UI_CATALOGS.pt_BR || null;
-  }
-  const baseLang = underscored.split('_')[0].toLowerCase();
-  return BUILTIN_UI_CATALOGS[baseLang] || null;
+  if (!normalizedLocale) return null;
+  const code = normalizeLocale(normalizedLocale, null);
+  if (!code || code === 'en') return null;
+  return BUILTIN_UI_CATALOGS[code] || null;
 }
 
 function lookupRawTranslation(text) {

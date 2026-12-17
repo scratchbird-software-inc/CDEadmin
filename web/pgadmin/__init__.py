@@ -45,7 +45,7 @@ import config
 
 from pgadmin.model import db, Role, Server, SharedServer, ServerGroup, \
     User, Keys, Version, SCHEMA_VERSION as CURRENT_SCHEMA_VERSION
-from pgadmin.utils import PgAdminModule, driver, KeyManager, heartbeat
+from pgadmin.utils import PgAdminModule, driver, KeyManager, heartbeat, locales
 from pgadmin.utils.db_utils import normalize_database_uri
 from pgadmin.utils.lazy_url_rules import LazyBuilderRule
 from pgadmin.utils.preferences import Preferences
@@ -350,7 +350,8 @@ def create_app(app_name=None):
                     request.cookies, 'PGADMIN_LANGUAGE', language
                 )
 
-        return language
+        # The preference, form, session and cookie hold a BCP 47 code (older values may use an underscore spelling); Babel loads its own folder name.
+        return locales.gettext_name(language)
 
     babel.init_app(app, locale_selector=get_locale)
     ##########################################################################
@@ -703,6 +704,7 @@ def create_app(app_name=None):
                 'user_language'
             )
 
+            language = locales.normalize(language)
             if user_languages and language:
                 language = user_languages.set(language)
 

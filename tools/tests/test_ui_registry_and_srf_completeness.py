@@ -29,8 +29,8 @@ VALIDATE_SCRIPT = REPO_ROOT / 'tools' / 'validate_ui_descriptors.py'
 LINT_MAXIMUMS = REPO_ROOT / 'tools' / 'ui_lint_maximums.json'
 
 EXPECTED_NON_ENGLISH_LOCALES = (
-    'zh_Hans_CN',
-    'zh_Hant_TW',
+    'zh-Hans',
+    'zh-Hant',
     'cs',
     'fr',
     'de',
@@ -39,7 +39,7 @@ EXPECTED_NON_ENGLISH_LOCALES = (
     'ja',
     'ko',
     'pl',
-    'pt_BR',
+    'pt-BR',
     'ru',
     'es',
     'sv',
