@@ -48,9 +48,15 @@ def _empty(x: float, y: float, size: float = 15, colour: str = INK, anchor: bool
 
 
 def _cut(title: str, room: float, size: float = 16, narrow: bool = False) -> str:
-    """The title cut to a character count (0.56 × size per character), closed with an ellipsis."""
-    limit = max(1, int(room // (0.56 * size)))
-    return title if len(title) < limit or (len(title) == limit and not narrow) else title[:max(1, limit - 1)].rstrip() + '…'
+    """The title cut to the room it has, closed with an ellipsis. DDN measures the cut at the weight the title is drawn in (600) with the ellipsis counted; the
+    earlier character-count rule (0.56 x size per character) was inferred from the cases and is retired (DDN 2026-12-11, conformance builder measures to a fixed point)."""
+    measure = lambda text: fonts.text_width(text, 'sans', size, 600)
+    if measure(title) <= room:
+        return title
+    out = title
+    while len(out) > 1 and measure(out.rstrip() + '…') > room:
+        out = out[:-1]
+    return out.rstrip() + '…'
 
 
 def draw(spec: CardSpec, role: str, x: float, y: float, w: float = WIDTH, h: float = HEIGHT) -> dict[str, Any]:

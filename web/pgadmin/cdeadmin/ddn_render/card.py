@@ -86,15 +86,15 @@ def cut_with_ellipsis(text: str, width: float, measure: Callable[[str], float], 
 
 
 def _cut_code(code: str, width: float, measure: Callable[[str], float], fixed: bool) -> list[str]:
-    """The type code in its column. A code wider than the column is cut, in a fixed-size card, to the letters that fit and a closing ellipsis (the reference keeps the
-    letters that fit the width before adding the ellipsis, so ``DST`` in a column 20 wide reads ``DS\u2026``; the card chapter does not say how)."""
+    """The type code in its column. A code wider than the column is cut, in a fixed-size card, to the letters that fit and a closing ellipsis (the ellipsis is counted in
+    the width, so ``DST`` in a column 20 wide reads ``D\u2026``)."""
     lines = cut_lines(code, width, measure, 64, False)[0]
     if not fixed:
         return lines
     out = []
     for line in lines:
         if measure(line) > width:
-            while line and measure(line) > width:
+            while len(line) > 1 and measure(line.rstrip() + ELLIPSIS) > width:          # the ellipsis is counted (DDN, 2026-12-11)
                 line = line[:-1]
             line = line.rstrip() + ELLIPSIS
         out.append(line)
