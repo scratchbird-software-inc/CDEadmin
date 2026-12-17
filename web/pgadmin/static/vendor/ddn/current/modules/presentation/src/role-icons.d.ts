@@ -1,4 +1,5 @@
-/** The icon (a Tabler outline icon name) drawn for each element role. */
-export declare const ROLE_ICONS: Readonly<Record<string, string>>;
-/** The path data of each icon, on a 24 x 24 grid, drawn as an outline 1.5 wide with round caps and joins. */
-export declare const ICON_PATHS: Readonly<Record<string, readonly string[]>>;
+/** The loaders of the icons of each role family (a role's family is the part before its first dot; `native` when it has none). Small families share a module; each module is a chunk in the modular build. */
+export declare const ROLE_ICON_FAMILIES: Readonly<Record<string, () => Promise<{
+    readonly ROLE_ICONS: Readonly<Record<string, string>>;
+    readonly ICON_PATHS: Readonly<Record<string, readonly string[]>>;
+}>>>;

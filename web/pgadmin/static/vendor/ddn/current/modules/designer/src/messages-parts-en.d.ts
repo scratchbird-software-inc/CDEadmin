@@ -308,4 +308,6 @@ export declare const designerPartMessages: {
     readonly 'liveSource.conflict': "The diagram changed while you were editing the source text. Reload source to see the change, then reapply your edit.";
     readonly 'resizeHandles.hint': "Drag to resize. Arrow keys resize; Shift uses smaller steps. Escape cancels a drag.";
     readonly 'resizeHandles.resize': "Resize {title}";
+    readonly 'designer.palette.grid': "Grid settings…";
+    readonly 'designer.grid.none': "This view has no grid settings.";
 };

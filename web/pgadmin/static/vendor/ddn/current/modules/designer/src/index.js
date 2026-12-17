@@ -66,6 +66,7 @@ export function createDesigner(viewer, options) {
     }
     const openAppearance = (...args) => deferred(import('./appearance.js'), module => { module.openAppearance(...args); });
     const openSymbol = (...args) => deferred(import('./symbol.js'), module => { module.openSymbol(...args); });
+    const openGridPanel = (...args) => deferred(import('./grid-panel.js'), module => { module.openGridPanel(...args); });
     const openProperties = (...args) => deferred(import('./properties.js'), module => { module.openProperties(...args); });
     const newDiagramDialog = (...args) => deferred(import('./new-diagram.js'), module => { module.newDiagramDialog(...args); });
     const cleanups = [];
@@ -150,7 +151,7 @@ export function createDesigner(viewer, options) {
     function nativeCommand(command, target, args, profile) { const entry = selected(); return apply({ kind: 'profile-command', profile: profile ?? str(entry?.view.record.profile, 'ddn@1'), command, target, arguments: jsonValue(args) }); }
     const toolbarGroups = new Map();
     // The English names are internal ids for buttons[...] and has(...); the visible text and tooltips come from the catalogue.
-    const toolKeys = { 'Add view': 'designer.tool.addView', 'Add entity': 'designer.tool.addEntity', 'Add element': 'designer.tool.addElement', 'Add existing element': 'designer.tool.addExisting', 'Connect': 'designer.tool.connect', 'Reflow': 'designer.tool.reflow', 'Appearance & presets': 'designer.tool.appearance', 'Properties': 'designer.tool.properties', 'Rename': 'designer.tool.rename', 'Undo': 'designer.tool.undo', 'Redo': 'designer.tool.redo', 'Delete': 'designer.tool.delete', 'Workarea': 'designer.tool.workarea', 'Draft': 'designer.tool.draft', 'Columns': 'designer.tool.columns', 'Table': 'designer.tool.table', 'Details': 'designer.tool.details', 'Paper & attachments': 'designer.tool.paper', 'Symbol & label': 'designer.tool.symbol', 'Profile details': 'designer.tool.profileDetails', 'Projection': 'designer.tool.projection', 'Status': 'designer.tool.status', 'Remove from view': 'designer.tool.removeFromView', 'Datasets': 'designer.tool.datasets', 'Source': 'designer.tool.source' };
+    const toolKeys = { 'Add view': 'designer.tool.addView', 'Add entity': 'designer.tool.addEntity', 'Add element': 'designer.tool.addElement', 'Add existing element': 'designer.tool.addExisting', 'Connect': 'designer.tool.connect', 'Reflow': 'designer.tool.reflow', 'Appearance & presets': 'designer.tool.appearance', 'Properties': 'designer.tool.properties', 'Rename': 'designer.tool.rename', 'Undo': 'designer.tool.undo', 'Redo': 'designer.tool.redo', 'Delete': 'designer.tool.delete', 'Workarea': 'designer.tool.workarea', 'Draft': 'designer.tool.draft', 'Columns': 'designer.tool.columns', 'Table': 'designer.tool.table', 'Details': 'designer.tool.details', 'Paper & attachments': 'designer.tool.paper', 'Symbol & label': 'designer.tool.symbol', 'Profile details': 'designer.tool.profileDetails', 'Projection': 'designer.tool.projection', 'Grid': 'designer.tool.grid', 'Status': 'designer.tool.status', 'Remove from view': 'designer.tool.removeFromView', 'Datasets': 'designer.tool.datasets', 'Source': 'designer.tool.source' };
     const tipKeys = Object.fromEntries(Object.entries(toolKeys).map(([name, key]) => [name, key.replace('designer.tool.', 'designer.tip.')]));
     const groupKeys = { Create: 'designer.group.create', History: 'designer.group.history', Document: 'designer.group.document', Selection: 'designer.group.selection' };
     function button(label, action) {
@@ -640,6 +641,16 @@ export function createDesigner(viewer, options) {
             };
         });
     }
+    const hasGrid = (entry) => { const profile = getProfile(str(entry.view.record.profile)); return !!profile && childSchema(codex.roots[profile.projection_schema], 'grid') !== undefined; };
+    /** The grid panel of the selected view (rendering-grid.md): it loads when asked for, so views without a grid never carry it. */
+    function gridPanel(entry = requireSelection()) {
+        if (!hasGrid(entry)) {
+            handle.announce(t('designer.grid.none'));
+            return;
+        }
+        const options = pathValue(entry.view.record, 'projection.options');
+        openGridPanel({ document, panel, profile: str(entry.view.record.profile), options: options && typeof options === 'object' && !Array.isArray(options) ? JSON.parse(JSON.stringify(options)) : {}, commit: async (next) => { await set(entry.view.ref, 'projection.options', next); }, session: () => handle.groupSession(entry.view.ref), forget: () => handle.resetGroupSession(entry.view.ref) });
+    }
     function profileEditor(projection = false, entry = requireSelection()) {
         const snapshot = handle.runtime.snapshot();
         if (!snapshot)
@@ -1075,7 +1086,10 @@ export function createDesigner(viewer, options) {
             searchWrap.hidden = true;
             const actions = document.createElement('div');
             actions.className = 'ddn-dock-actions';
-            for (const [label, run] of [[t('designer.palette.dataSources'), () => datasets()], [t('designer.palette.projection'), () => profileEditor(true)]]) {
+            const dockActions = [[t('designer.palette.dataSources'), () => datasets()], [t('designer.palette.projection'), () => profileEditor(true)]];
+            if (hasGrid({ view }))
+                dockActions.push([t('designer.palette.grid'), () => gridPanel()]);
+            for (const [label, run] of dockActions) {
                 const button = document.createElement('button');
                 button.type = 'button';
                 button.textContent = label;
@@ -1683,6 +1697,7 @@ export function createDesigner(viewer, options) {
     add('Appearance & presets', guarded(() => openAppearance(viewer, panel, applyProperties)));
     add('Profile details', guarded(() => profileEditor()));
     add('Projection', guarded(() => profileEditor(true)));
+    add('Grid', guarded(() => gridPanel()));
     add('Status', guarded(() => statusDialog()));
     add('Remove from view', guarded(() => removeFromView()));
     add('Delete', guarded(() => deleteItem()));

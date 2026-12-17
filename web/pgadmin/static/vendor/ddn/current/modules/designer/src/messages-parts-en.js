@@ -314,6 +314,7 @@ export const designerPartMessages = {
     'liveSource.conflict': 'The diagram changed while you were editing the source text. Reload source to see the change, then reapply your edit.',
     'resizeHandles.hint': 'Drag to resize. Arrow keys resize; Shift uses smaller steps. Escape cancels a drag.',
     'resizeHandles.resize': 'Resize {title}',
+    'designer.palette.grid': 'Grid settings…', 'designer.grid.none': 'This view has no grid settings.',
 };
 registerCatalogue('en', designerPartMessages);
 //# sourceMappingURL=messages-parts-en.js.map

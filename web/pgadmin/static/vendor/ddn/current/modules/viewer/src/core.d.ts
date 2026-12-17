@@ -34,6 +34,12 @@ export interface ViewerHandle {
         y: number;
     };
     announce(message: string): void;
+    /** The groups a person opened and closed in a gantt chart this session (never written to the file), and a way to forget them once the file says the same. */
+    groupSession(view: Ref): {
+        readonly open: readonly string[];
+        readonly closed: readonly string[];
+    };
+    resetGroupSession(view: Ref): void;
 }
 export declare function getViewerHandle(viewer: Viewer): ViewerHandle;
 /** Small UI previews use the same SVG realization as the canvas, without assets

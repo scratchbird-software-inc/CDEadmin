@@ -34,6 +34,34 @@ function hatch(bounds, angle, spacing) {
     }
     return d;
 }
+/** Relative luminance (0 black .. 1 white) of a #rgb or #rrggbb colour; undefined for anything else, such as `none`. */
+function lightness(value) {
+    const ratio = contrastRatio(value, '#000000');
+    return ratio === undefined ? undefined : ratio * .05 - .05;
+}
+/**
+ * Dark themes on drawn surfaces. Matrices, tables, canvases and panels paint their cells with fixed light colours.
+ * Under a theme marked `dark` those colours are mapped to the theme: a near-white fill becomes the surface, a light
+ * grey fill (a stripe) becomes the background, dark text becomes the ink, and light lines become the line
+ * colour. Mid-tone colours (series, accents, authored colours) are left alone. Other
+ * themes return the entry as is.
+ */
+export function darkSurfaces(entry) {
+    const info = themeInfo(pathValue(entry.effective ?? {}, 'style.theme'));
+    if (!info?.dark)
+        return entry;
+    const fill = (value) => { const l = lightness(value); return l === undefined ? value : l > .97 ? info.surface : l > .85 ? info.background : value; };
+    const line = (value) => { const l = lightness(value); return l === undefined ? value : l > .6 ? info.rule : value; };
+    const primitives = entry.item.primitives.map((primitive) => {
+        if (primitive.kind === 'text') {
+            return { ...primitive, runs: primitive.runs.map(run => { const l = lightness(run.style.fill); return l !== undefined && l < .25 ? { ...run, style: { ...run.style, fill: info.ink } } : run; }) };
+        }
+        if (!('paint' in primitive))
+            return primitive;
+        return { ...primitive, paint: { ...primitive.paint, ...(primitive.paint.fill !== undefined ? { fill: fill(primitive.paint.fill) } : {}), ...(primitive.paint.stroke !== undefined ? { stroke: line(primitive.paint.stroke) } : {}) } };
+    });
+    return { ...entry, item: { ...entry.item, primitives } };
+}
 /**
  * Apply a high-contrast theme to one projected item: line and outline widths × lineScale; chart series colours
  * replaced by the theme's colour-blind-safe set, with a dash style per series on lines and hatching per series on

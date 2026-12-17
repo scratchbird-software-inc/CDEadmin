@@ -2,15 +2,25 @@
 
 Copyright (c) 2026 ScratchBird Software Inc. and DDN contributors.
 
-DDN (Diagram Design Notation), its viewer, visual designer and verifier are free,
-open-source software for general public use, sponsored by
-[ScratchBird Software Inc.](https://scratchbird.ca).
+DDN (Diagram Design Notation) is free and open. Two licences apply:
 
-DDN's own implementation, documentation, examples and website code are
-licensed under the GNU General Public License, version 2 or (at your option) any
-later version (`GPL-2.0-or-later`). You may use, study, modify and redistribute
-them under that licence. DDN is distributed without warranty; see the complete
-[GPL text](LICENSE).
+- **The DDN notation: the `standard/` directory.** The language, codex, profile
+  contracts, presentation and layout rules, utility contracts and conformance
+  set are under the **PostgreSQL License** (see [standard/LICENSE](standard/LICENSE)).
+  Anyone may use, copy, modify and distribute them for any purpose, without fee
+  and without a written agreement, if the copyright notice and licence text stay
+  with them.
+- **The tools: everything else.** The viewer, visual designer and verifier, and
+  DDN's own documentation, examples and website code are licensed under the GNU
+  General Public License, version 2 or (at your option) any later version
+  (`GPL-2.0-or-later`). You may use, study, modify and redistribute them under
+  that licence. See the complete [GPL text](LICENSE).
+
+You are free to make your own tools that read, write or draw DDN, specialised
+for your own needs. The notation puts no limit on them. Code copied from the
+DDN tools stays under the GPL.
+
+DDN is distributed without warranty.
 
 The [public DDN project](https://github.com/ScratchBird-Software-Inc/Diagram-Design-Notation)
 is the home for source, releases and contributions.
@@ -23,9 +33,9 @@ is the home for source, releases and contributions.
 - [ScratchBird CDE](https://scratchbird.ca/bird) — the suite's data platform.
 - [ScratchRobin](https://scratchbird.ca/robin) — the suite's client application.
 
-DDN works independently in the browser. Its GPL licence does not require a
+DDN works independently in the browser. Its licences do not require a
 Weaver subscription, and Weaver's separate commercial terms do not restrict
-use of DDN under the GPL.
+use of DDN under them.
 
 ## Third-party resources
 

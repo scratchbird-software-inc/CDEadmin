@@ -16,7 +16,7 @@ export interface DataProfileProjection {
 }
 export interface DataProjectionOptions {
     resolve?: Resolve;
-    measure?: (text: string, size: number, font: string) => number;
+    measure?: (text: string, size: number, font: string, weight?: number) => number;
     projectChild?: (view: LocatedRecord, bounds: Bounds) => DataProfileProjection;
 }
 export declare const colors: string[];
@@ -62,7 +62,11 @@ export declare class DataScene {
     readonly extrusionDepths: Map<string, number>;
     constructor(snapshot: ModelSnapshot, view: LocatedRecord, bounds: Bounds, effective: DataRecord, options: DataProjectionOptions);
     issue(message: string, code?: string, severity?: 'error' | 'warning', target?: Ref): void;
-    add(name: string, bounds: Bounds, primitives: Primitive[], source?: LocatedRecord, contributors?: readonly Ref[], description?: string, paperSurface?: boolean): void;
+    add(name: string, bounds: Bounds, primitives: Primitive[], source?: LocatedRecord, contributors?: readonly Ref[], description?: string, paperSurface?: boolean, toggle?: {
+        group: string;
+        closed: boolean;
+        bounds: Bounds;
+    }): void;
     finish(): DataProfileProjection;
     /** Legend/caption entries belong to the view, never to measured records. */
     legend(items: readonly {
@@ -74,7 +78,7 @@ export declare class DataScene {
     selection(): LocatedRecord[];
     data(): Datum[];
     wrap(text: string, width: number, size?: number): string[];
-    measure(text: string, size?: number): number;
+    measure(text: string, size?: number, weight?: number): number;
 }
 export declare function mergedDatum(values: DataRecord, rows: readonly Datum[]): Datum;
 export declare function quantile(values: readonly number[], p: number): number;

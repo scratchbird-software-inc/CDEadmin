@@ -20,6 +20,7 @@ export declare const designerMessages: {
     readonly 'designer.tool.symbol': "Symbol & label";
     readonly 'designer.tool.profileDetails': "Profile details";
     readonly 'designer.tool.projection': "Projection";
+    readonly 'designer.tool.grid': "Grid";
     readonly 'designer.tool.status': "Status";
     readonly 'designer.tool.removeFromView': "Remove from view";
     readonly 'designer.tool.datasets': "Datasets";
@@ -45,6 +46,7 @@ export declare const designerMessages: {
     readonly 'designer.tip.symbol': "How the element is drawn: card, image symbol or bare text, and where its name sits";
     readonly 'designer.tip.appearance': "Colours, fonts, textures and saved presets";
     readonly 'designer.tip.profileDetails': "Notation-specific details for this element";
+    readonly 'designer.tip.grid': "Edit the grid of this view: header, rows, columns and merged cells";
     readonly 'designer.tip.projection': "How this data-bound view is projected (chart, matrix, …)";
     readonly 'designer.tip.datasets': "Datasets that feed data-bound views";
     readonly 'designer.tip.status': "Design status: in progress, in review, accepted";

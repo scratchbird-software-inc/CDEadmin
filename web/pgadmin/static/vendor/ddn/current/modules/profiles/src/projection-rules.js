@@ -1,3 +1,4 @@
+import { gridRules } from './grid-rules.js';
 import { getProfile } from './core.js';
 import { getPath, isRecord, stableStringify } from './schema-core.js';
 import { profileSelection } from './semantic.js';
@@ -59,6 +60,7 @@ export function projectionDiagnostics(view, records, review) {
     const issue = (code, message, target = view.ref, severity = 'error') => result.push({ code, severity, message, target, rule: 'ddn.profile.' + profile.id });
     const incomplete = (message) => { if (review)
         issue('DDN-PROJECTION-INCOMPLETE', message, view.ref, 'warning'); };
+    const checkGrid = (shape) => gridRules(options.grid, shape, issue);
     const binding = (row, name, fallback) => getPath(row.values, str(options[name]) || fallback || name);
     const rows = projectionRows(view, records);
     const geoMark = str(options.mark) || (profile.id === 'geo.outline@1' ? 'outline' : profile.id === 'geo.symbols@1' ? 'symbol' : 'choropleth');
@@ -343,6 +345,7 @@ export function projectionDiagnostics(view, records, review) {
     }
     if (profile.projection === 'matrix') {
         const rowRefs = arr(options.rows), columnRefs = arr(options.columns), rowItems = rowRefs.map(r => resolve(r)), columnItems = columnRefs.map(r => resolve(r));
+        checkGrid({ kind: 'matrix', columns: columnRefs.length, rows: rowRefs.length });
         if (review && (!rowRefs.length || !columnRefs.length || !str(options.relation)))
             incomplete('Matrix needs explicit rows, columns and relation role');
         if (rowRefs.length * columnRefs.length > 5000 || columnRefs.length > 40)
@@ -490,6 +493,7 @@ export function projectionDiagnostics(view, records, review) {
                     issue('DDN-PANEL-DEPTH', 'Embedded panels support one child-view level', target.ref);
             }
         }
+        checkGrid({ kind: 'panels', columns, ids });
         const required = profile.standard_overrides['template.required_panel_ids'];
         if (Array.isArray(required) && review && required.some(id => !ids.has(str(id))))
             issue('DDN-CANVAS-PANELS', 'Canvas is missing required named blocks');
@@ -583,6 +587,42 @@ export function projectionDiagnostics(view, records, review) {
             catch {
                 issue('DDN-TIMEZONE-UNKNOWN', 'Named timezone is unavailable in this host', view.ref, 'warning');
             }
+        checkGrid({ kind: 'timeline', columns: 1, gantt: profile.id === 'timeline.gantt@1' });
+        if (profile.id === 'timeline.gantt@1') {
+            // The tree of a gantt chart: every parent is one of the records (by its id, or its `id` field), and no chain of parents comes back to itself.
+            const parentKey = str(obj(obj(options.grid).hierarchy).parent), ids = new Map(), parents = [];
+            if (parentKey) {
+                rows.forEach((row, i) => { for (const id of [row.source.id, row.values.id])
+                    if (id !== undefined && id !== null && id !== '')
+                        ids.set(String(id), i); });
+                let unknown = false;
+                rows.forEach((row, i) => { const raw = row.values[parentKey]; if (raw === undefined || raw === null || raw === '') {
+                    parents[i] = undefined;
+                    return;
+                } const at = ids.get(String(raw)); if (at === undefined || at === i) {
+                    unknown = true;
+                    parents[i] = undefined;
+                }
+                else
+                    parents[i] = at; });
+                if (unknown)
+                    issue('DDN-TIMELINE-PARENT', 'A timeline parent is not one of the records');
+                else if (rows.some((_, i) => { const seen = new Set(); for (let at = i; at !== undefined; at = parents[at]) {
+                    if (seen.has(at))
+                        return true;
+                    seen.add(at);
+                } return false; }))
+                    issue('DDN-TIMELINE-CYCLE', 'Timeline parents form a cycle');
+            }
+            if (options.today !== undefined && (typeof options.today !== 'string' || !validDate(options.today)))
+                issue('DDN-TIMELINE-TODAY', 'The today value must be an ISO date or a zoned timestamp');
+            const progressKey = str(options.progress) || 'progress';
+            for (const row of rows) {
+                const value = row.values[progressKey];
+                if (value !== undefined && value !== null && (typeof value !== 'number' || value < 0 || value > 100))
+                    issue('DDN-TIMELINE-PROGRESS', 'Progress is a number from 0 to 100; a value outside it is clamped', row.source, 'warning');
+            }
+        }
         if (options.calendar !== undefined && !['gregorian', 'fiscal', 'business'].includes(str(options.calendar)))
             issue('DDN-TIMELINE-CALENDAR', 'Calendar must be gregorian, fiscal or business');
     }
@@ -614,10 +654,11 @@ export function projectionDiagnostics(view, records, review) {
             incomplete('Geographic projection requires host-supplied geography');
         if (!['outline', 'symbol', 'choropleth'].includes(geoMark))
             issue('DDN-GEO-MARK', 'Geographic projections admit outline, symbol or choropleth marks');
+        const planar = str(options.method) === 'cartesian'; /* the fields are read as the drawing reads them: longitude and latitude (x and y on a plan), region and value */
         if (geoMark === 'symbol')
             for (const row of rows) {
-                const longitude = binding(row, 'x'), latitude = binding(row, 'y');
-                if (!num(longitude) || longitude < -180 || longitude > 180 || !num(latitude) || latitude < -90 || latitude > 90)
+                const longitude = binding(row, 'x', planar ? 'x' : 'longitude'), latitude = binding(row, 'y', planar ? 'y' : 'latitude');
+                if (!num(longitude) || !num(latitude) || !planar && (longitude < -180 || longitude > 180 || latitude < -90 || latitude > 90))
                     issue('DDN-GEO-COORDINATE', 'Geographic coordinates must be finite longitude/latitude in range', row.source);
                 if (options.size !== undefined && (!num(binding(row, 'size')) || binding(row, 'size') < 0))
                     issue('DDN-GEO-SIZE', 'Symbol size must be finite and nonnegative', row.source);
@@ -625,7 +666,7 @@ export function projectionDiagnostics(view, records, review) {
         if (geoMark === 'choropleth') {
             const seen = new Set();
             for (const row of rows) {
-                const region = binding(row, 'x'), value = binding(row, 'value');
+                const region = binding(row, 'x', 'region'), value = options.y !== undefined ? binding(row, 'y') : binding(row, 'value');
                 const id = stableStringify(region ?? null);
                 if (region === undefined || seen.has(id))
                     issue('DDN-GEO-REGION', 'Choropleth region keys must be present and unique', row.source);

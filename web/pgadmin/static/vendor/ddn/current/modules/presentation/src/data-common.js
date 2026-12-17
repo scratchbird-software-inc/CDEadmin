@@ -69,7 +69,7 @@ export class DataScene {
         if (severity === 'error')
             this.result.unavailable.push(`${code}:${refKey(target)}`);
     }
-    add(name, bounds, primitives, source = this.view, contributors = [source.ref], description = '', paperSurface = false) {
+    add(name, bounds, primitives, source = this.view, contributors = [source.ref], description = '', paperSurface = false, toggle) {
         const validBounds = (value) => Object.values(value).every(finite) && value.width >= 0 && value.height >= 0;
         const invalid = !validBounds(bounds) || primitives.some(primitive => primitive.kind === 'path' ? /NaN|Infinity/.test(primitive.d) : primitive.kind === 'text' ? primitive.runs.some(run => !finite(run.x) || !finite(run.y)) : !validBounds(primitive.bounds));
         if (invalid) {
@@ -87,6 +87,9 @@ export class DataScene {
                     bounds = { x, y, width: Math.max(bounds.x + bounds.width, left + width) - x, height: Math.max(bounds.y + bounds.height, run.y + size * .25) - y };
                 }
         const item = { occurrence, target: source.ref, view: this.view.ref, layer: 'content', bounds, transform: [1, 0, 0, 1, 0, 0], primitives, hitTargets: unique(contributors.map(refKey)).map((key, i) => ({ id: `${occurrence}:${i}`, target: JSON.parse(key) })).map(hit => ({ id: hit.id, target: { file: hit.target[0], id: hit.target[1] }, bounds })), accessible: { role: 'graphics-symbol', label: name, description }, evidence: 'current' };
+        // A group a viewer may open or close: a hit target whose id says so (`…:toggle:open|closed:<group>`); it is not part of what is drawn.
+        if (toggle)
+            item.hitTargets.push({ id: `${occurrence}:toggle:${toggle.closed ? 'closed' : 'open'}:${encodeURIComponent(toggle.group)}`, target: source.ref, bounds: toggle.bounds });
         const resolved = paperSurface && this.options.resolve ? this.options.resolve(source.ref, { view: this.view.ref }) : undefined;
         const effective = resolved?.values ?? this.effective;
         const background = resolved?.properties.find(p => p.path === 'background.color');
@@ -224,7 +227,7 @@ export class DataScene {
             lines.push(current.trimEnd());
         return lines;
     }
-    measure(text, size = 12) { const actual = size * num(pathValue(this.effective, 'style.font_size'), 16) / 16; return this.options.measure?.(text, actual, str(pathValue(this.effective, 'style.font'), 'sans')) ?? text.length * actual * .6; }
+    measure(text, size = 12, weight = 400) { const actual = size * num(pathValue(this.effective, 'style.font_size'), 16) / 16; return this.options.measure?.(text, actual, str(pathValue(this.effective, 'style.font'), 'sans'), weight) ?? text.length * actual * .6 * (weight > 400 ? 1.06 : 1); }
 }
 export function mergedDatum(values, rows) { const first = rows[0]; return { ...first, values, contributors: rows.flatMap(row => row.contributors) }; }
 export function quantile(values, p) {

@@ -7,6 +7,7 @@ import { createRuntime } from '../../runtime/src/native.js';
 import { t, label, relabel, onLocaleChange } from './i18n.js';
 import './messages-en.js';
 import { resolveProperties, themeInfo, validatePreview, parseStylesheet } from '../../defaults/src/index.js';
+import { loadRoleIcons } from '../../presentation/src/role-icon-draw.js';
 import { publicationScene, resolveRecord, projectSnapshot, availableProjectionProfiles, recordTableData, findRecord, refKey, nameOf as titleOf, records, tableData, object, str, num, pathValue, unionBounds } from '../../presentation/src/native.js';
 import { installUITheme } from './ui-theme.js';
 import { uiIcon } from './ui-icons.js';
@@ -349,6 +350,9 @@ export function createViewer(element, options) {
     };
     const on = (target, type, listener, settings) => { target.addEventListener(type, listener, settings); cleanups.push(() => target.removeEventListener(type, listener, settings)); };
     const announce = (message) => { status.textContent = message; };
+    // What a person opened or closed in a gantt chart this session (a `viewState` for the projection): kept here, never written to the file; the control that changes it loads on demand.
+    const groupState = {};
+    const groupControl = () => import('./group-toggle.js');
     function viewBox() { return { x: viewport.bounds.x, y: viewport.bounds.y, width: viewport.bounds.width / viewport.zoom, height: viewport.bounds.height / viewport.zoom }; }
     function screenScale(view = viewport) {
         const rect = svg.getBoundingClientRect();
@@ -434,6 +438,8 @@ export function createViewer(element, options) {
             title.textContent = item.accessible.label + (item.accessible.description ? ` — ${item.accessible.description}` : '');
             group.append(title);
             appendItem(document, group, item, assets, clipPrefix);
+            if (item.hitTargets.some(hit => hit.id.includes(':toggle:')))
+                void groupControl().then(module => module.controls(svg, group, item, groupState, () => { styleGeneration++; schedule(); }));
             const record = entry?.definition.record;
             for (const dot of group.querySelectorAll('[data-status-dot]')) {
                 dot.setAttribute('tabindex', '0');
@@ -985,13 +991,14 @@ export function createViewer(element, options) {
             stage.style.backgroundColor = cssPaint(workareaBackground);
         }
         diagnostics = [...runtimeDiagnostics, ...(report?.diagnostics ?? [])];
+        await loadRoleIcons(all.map(entry => str(entry.record.role)));
         const geographyProblems = await loadGeography(snapshot, current);
         if (!current())
             return;
         diagnostics.push(...geographyProblems);
         if (!current())
             return;
-        const project = () => projectSnapshot(snapshot, { ...(onlyView ? { onlyView } : {}), resolve: (target, context) => styledResolve(snapshot, target, context), measure, geography, assetSizes: assetSizes(), ...(preview ? { preview } : {}), supports: profile => availableProjectionProfiles.has(profile) && !!registrations(runtime.registry).profiles?.some(p => p.id === profile) });
+        const project = () => projectSnapshot(snapshot, { ...(onlyView ? { onlyView } : {}), ...(Object.keys(groupState).length ? { viewState: groupState } : {}), resolve: (target, context) => styledResolve(snapshot, target, context), measure, geography, assetSizes: assetSizes(), ...(preview ? { preview } : {}), supports: profile => availableProjectionProfiles.has(profile) && !!registrations(runtime.registry).profiles?.some(p => p.id === profile) });
         let nextProjection = project();
         const fontRequests = nextProjection.items.flatMap(item => item.primitives.flatMap(primitive => primitive.kind === 'text' ? primitive.runs.map(run => ({ family: run.fontKey, style: (run.style?.['font-style'] === 'italic' ? 'italic' : 'normal') })) : []));
         if (await ensureFontResources(document, fontRequests)) {
@@ -1019,6 +1026,8 @@ export function createViewer(element, options) {
             historyIndex = -1;
             restored = undefined;
             expandedView = undefined;
+            for (const view in groupState)
+                delete groupState[view];
         }
         if (standalone) {
             expandedView = projection.views[0]?.ref;
@@ -1775,7 +1784,9 @@ export function createViewer(element, options) {
                 runtime.destroy();
         },
     };
-    handles.set(viewer, { runtime, element, surface: svg, container, overlays, ownerDocument: document, scene: () => projection, viewport: () => viewport, selected: () => selection, clearSelection, expanded: () => expandedView, stage, subscribeOpen(listener) { openListeners.add(listener); return () => openListeners.delete(listener); }, selectedEntry: () => projection?.entries.find(e => selectedOccurrence ? e.item.occurrence === selectedOccurrence : !!selection && refKey(e.definition.ref) === refKey(selection)), select, subscribeSelection(listener) { selectionListeners.add(listener); return () => selectionListeners.delete(listener); }, refresh: async () => { schedule(); await waitForRendering(); }, setVerification: (enabled) => { if (verifyOnRefresh === enabled)
+    const groupSession = (view) => { const entry = groupState[refKey(view)]?.['projection.options.session']; return { open: [...entry?.open ?? []], closed: [...entry?.closed ?? []] }; };
+    const resetGroupSession = (view) => { delete groupState[refKey(view)]; styleGeneration++; schedule(); };
+    handles.set(viewer, { groupSession, resetGroupSession, runtime, element, surface: svg, container, overlays, ownerDocument: document, scene: () => projection, viewport: () => viewport, selected: () => selection, clearSelection, expanded: () => expandedView, stage, subscribeOpen(listener) { openListeners.add(listener); return () => openListeners.delete(listener); }, selectedEntry: () => projection?.entries.find(e => selectedOccurrence ? e.item.occurrence === selectedOccurrence : !!selection && refKey(e.definition.ref) === refKey(selection)), select, subscribeSelection(listener) { selectionListeners.add(listener); return () => selectionListeners.delete(listener); }, refresh: async () => { schedule(); await waitForRendering(); }, setVerification: (enabled) => { if (verifyOnRefresh === enabled)
             return; verifyOnRefresh = enabled; schedule(); }, whenRendered: waitForRendering, diagnostics: () => diagnostics, toWorld, announce });
     if (runtime.snapshot())
         schedule();

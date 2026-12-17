@@ -85,6 +85,35 @@ export function mountShell(factories) {
             display.presentation = host?.matchMedia?.('(prefers-color-scheme: dark)').matches ? 'contrast-dark' : 'contrast-light';
     }
     catch { /* Preferences are optional. */ }
+    // The website's look is the tools' look: a ?theme= from a site link wins, then the website's own saved choice
+    // (ddn.interface.v1), then this tool's earlier choice. A choice made here is written back for the website.
+    const SITE_PREFERENCE_KEY = 'ddn.interface.v1';
+    const siteTheme = () => { try {
+        const name = JSON.parse(localStorage.getItem(SITE_PREFERENCE_KEY) ?? 'null')?.name;
+        return name === 'system' || UI_THEME_NAMES.includes(name) ? name : undefined;
+    }
+    catch {
+        return undefined;
+    } };
+    const followSiteTheme = urlTheme ?? siteTheme();
+    if (followSiteTheme)
+        display.theme = followSiteTheme;
+    const shareTheme = (name) => {
+        if (!name)
+            return;
+        try {
+            localStorage.setItem(SITE_PREFERENCE_KEY, JSON.stringify({ name, overrides: {} }));
+        }
+        catch { /* Preferences are optional. */ }
+        try {
+            const next = new URL(host.location.href);
+            if (next.searchParams.has('theme')) {
+                next.searchParams.set('theme', name);
+                host.history.replaceState(null, '', next.href);
+            }
+        }
+        catch { /* A page without history keeps its address. */ }
+    };
     const displayPreferences = () => ({ ...display, theme: display.theme ?? urlTheme ?? 'system' });
     const saveDisplay = () => { try {
         localStorage.setItem(DISPLAY_KEY, JSON.stringify(display));
@@ -1816,7 +1845,7 @@ body[data-ddn-ui-presentation]:not([data-ddn-ui-presentation=standard]){line-hei
             return control;
         };
         const apply = () => { saveDisplay(); applyDisplay(); applyViewSettings(); };
-        const theme = select(t('shell.display.colours'), themeLabels, display.theme ?? 'system', value => { display.theme = value; apply(); });
+        const theme = select(t('shell.display.colours'), themeLabels, display.theme ?? 'system', value => { display.theme = value; shareTheme(display.theme); apply(); });
         const profile = select(t('shell.display.profile'), Object.fromEntries(UI_PRESENTATION_NAMES.map(name => [name, profileLabels[name]])), display.presentation ?? 'system', value => { display.presentation = value; theme.disabled = value.startsWith('contrast-'); apply(); });
         theme.disabled = profile.value.startsWith('contrast-');
         const note = doc.createElement('p');

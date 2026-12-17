@@ -4,6 +4,25 @@ import { analyzeDecision, calculateCriticalPath } from './analysis.js';
 import { flatTraceAnalysis } from './analysis-profile.js';
 import { projectionDiagnostics, projectionRows } from './projection-rules.js';
 import { parseRailroad, railroadReferences } from './railroad.js';
+import { computeFlow } from './flow-metrics.js';
+import { computeLoad } from './resource-load.js';
+import { computeIncident } from './incident.js';
+import { computeSipoc } from './sipoc.js';
+import { computePdca } from './pdca.js';
+import { computeDmaic } from './dmaic.js';
+import { computeEightd } from './eightd.js';
+import { computeA3 } from './a3.js';
+import { computeForce } from './force.js';
+import { computeWhys } from './whys.js';
+import { computeIrel } from './irel.js';
+import { computePdpc } from './pdpc.js';
+import { computeBacklog } from './backlog.js';
+import { computeDaily } from './daily.js';
+import { computeReview } from './review.js';
+import { computeRetro } from './retro.js';
+import { computeDod } from './dod.js';
+import { computeBurndown } from './burndown.js';
+import { computeLineage } from './lineage.js';
 const object = (v) => isRecord(v) ? v : {};
 const array = (v) => Array.isArray(v) ? v : [];
 const text = (v) => typeof v === 'string' ? v : '';
@@ -237,7 +256,7 @@ export function completeProfileDiagnostics(view, records, review = false) {
             if (incoming(n, parents).length > 2)
                 issue('DDN-FAMILY-PARENTS', 'At most two parents are supported', n.ref);
     }
-    if (/^(flow\.|uml\.activity|sysml\.activity)/.test(profileId)) {
+    if (/^(flow\.(?!metrics@)|uml\.activity|sysml\.activity)/.test(profileId)) {
         const flow = links.filter(l => ['flow.next', 'flow.continues', 'uml.flow'].includes(role(l.item))), active = nodes.filter(n => !/annotation|note|data|lane|group/.test(role(n)));
         const starts = active.filter(n => /(?:^|\.)start$|initial$/.test(role(n))), ends = active.filter(n => /(?:^|\.)end$|final$|terminate$/.test(role(n)));
         if (review && active.length && (!starts.length || !ends.length))
@@ -587,6 +606,183 @@ export function completeProfileDiagnostics(view, records, review = false) {
             if (span && span > limit)
                 issue('DDN-GRID-SPAN', `Block spans ${span} columns but its grid has ${limit}; it is drawn full width`, n.ref, 'warning');
         }
+    }
+    if (profileId === 'resource.load@1') {
+        // Dates are real and consistent, capacity and amount are numbers, every assignment is under one resource, a resource is within capacity, assignments are inside the range (the figures are in resource-load.ts).
+        const byKey = new Map(nodes.map(n => [key(n), n])), owned = new Set();
+        const resources = nodes.filter(n => role(n) === 'container').map(r => {
+            const x = object(meta(r, 'x_load'));
+            const assignments = (Array.isArray(r.record.members) ? r.record.members : []).flatMap(m => {
+                const member = object(m), k = (text(member.file) || r.file) + '\0' + text(member.id), n = byKey.get(k);
+                if (!n || role(n) !== 'object')
+                    return [];
+                owned.add(k);
+                const a = object(meta(n, 'x_load'));
+                return [{ key: k, title: text(n.record.title) || text(n.record.name), from: a.from, to: a.to, amount: a.amount }];
+            });
+            return { key: key(r), title: text(r.record.title) || text(r.record.name), capacity: x.capacity, unit: x.unit, assignments };
+        });
+        const loose = nodes.filter(n => role(n) === 'object' && !owned.has(key(n))).map(n => ({ key: key(n), title: text(n.record.title) || text(n.record.name) }));
+        const options = (name) => getPath(view.record, 'projection.options.' + name);
+        for (const f of computeLoad(resources, loose, options('bucket'), options('range_start'), options('range_end')).issues)
+            issue(f.code, f.message, (f.key ? byKey.get(f.key)?.ref : undefined) ?? view.ref, f.code === 'DDN-LOAD-DATES' && !(f.incomplete && !review) ? 'error' : 'warning');
+    }
+    if (profileId === 'lineage.dataset@1') {
+        // No dataset is derived from itself; a link says how sure it is (missing is a warning while drafting, an error in a review); the extracted day is real; a dataset with no links is a warning (the figures are in lineage.ts).
+        const datasets = nodes.filter(n => role(n) === 'dataset'), byKey = new Map(datasets.map(n => [key(n), n]));
+        const found = computeLineage(datasets.map(n => ({ key: key(n), title: text(n.record.title) || text(n.record.name) })), links.filter(l => role(l.item) === 'derives' && byKey.has(key(l.from)) && byKey.has(key(l.to))).map(l => { const x = object(meta(l.item, 'x_lineage')); return { key: key(l.item), from: key(l.from), to: key(l.to), extracted: x.extracted, confidence: x.confidence }; }));
+        const targets = new Map([...datasets.map(n => [key(n), n.ref]), ...links.map(l => [key(l.item), l.item.ref])]);
+        for (const f of found.issues)
+            issue(f.code, f.message, (f.key ? targets.get(f.key) : undefined) ?? view.ref, f.code === 'DDN-LINEAGE-ORPHAN' || (f.code === 'DDN-LINEAGE-CONFIDENCE' && f.incomplete && !review) ? 'warning' : 'error');
+    }
+    if (profileId === 'incident.timeline@1') {
+        // Times can be read (a missing time or kind is a warning while drafting, an error in a review), mitigated and resolved are not before detected, every entry has a known kind, a hypothesis or an action has its state, a detected entry exists (the figures are in incident.ts).
+        const entries = nodes.filter(n => role(n) === 'object'), byKey = new Map(entries.map(n => [key(n), n]));
+        const found = computeIncident(entries.map(n => { const x = object(meta(n, 'x_incident')); return { key: key(n), title: text(n.record.title) || text(n.record.name), time: x.time, kind: x.kind, who: x.who, state: x.state, runbook: x.runbook }; }));
+        for (const f of found.issues)
+            issue(f.code, f.message, (f.key ? byKey.get(f.key)?.ref : undefined) ?? view.ref, f.code === 'DDN-INCIDENT-TIME' && !(f.incomplete && !review) || (f.code === 'DDN-INCIDENT-KIND' && review) ? 'error' : 'warning');
+    }
+    if (profileId === 'sipoc.table@1') {
+        // Five columns, each named once (a missing name is a warning while drafting, an error in a review); a column has entries; the process has 3 to 8 steps; a link joins adjacent columns (the placing is in sipoc.ts).
+        const entries = nodes.filter(n => role(n) === 'object'), byKey = new Map(nodes.map(n => [key(n), n]));
+        const containers = nodes.filter(n => role(n) === 'container').map(c => ({ key: key(c), title: text(c.record.title) || text(c.record.name), column: object(meta(c, 'x_sipoc')).column, members: (Array.isArray(c.record.members) ? c.record.members : []).map(m => { const member = object(m); return (text(member.file) || c.file) + '\0' + text(member.id); }) }));
+        const found = computeSipoc(containers, entries.map(n => ({ key: key(n), title: text(n.record.title) || text(n.record.name), note: object(meta(n, 'x_sipoc')).note })), links.filter(l => role(l.item) === 'assoc').map(l => ({ key: key(l.item), from: key(l.from), to: key(l.to) })));
+        const targets = new Map([...byKey].map(([k, n]) => [k, n.ref]).concat(links.map(l => [key(l.item), l.item.ref])));
+        for (const f of found.issues)
+            issue(f.code, f.message, (f.key ? targets.get(f.key) : undefined) ?? view.ref, f.code === 'DDN-SIPOC-COLUMN' && !(f.incomplete && !review) ? 'error' : 'warning');
+    }
+    if (profileId === 'pdca.cycle@1') {
+        // Four stages, each named once (a missing name is a warning while drafting, an error in a review); a stage has entries; a Check entry has a target and an observed value together, both numbers; an Act decision is adopt, adapt or abandon (the placing is in pdca.ts).
+        const entries = nodes.filter(n => role(n) === 'object'), byKey = new Map(nodes.map(n => [key(n), n]));
+        const containers = nodes.filter(n => role(n) === 'container').map(c => ({ key: key(c), title: text(c.record.title) || text(c.record.name), stage: object(meta(c, 'x_pdca')).stage, members: (Array.isArray(c.record.members) ? c.record.members : []).map(m => { const member = object(m); return (text(member.file) || c.file) + '\0' + text(member.id); }) }));
+        const found = computePdca(containers, entries.map(n => { const x = object(meta(n, 'x_pdca')); return { key: key(n), title: text(n.record.title) || text(n.record.name), note: x.note, measure: x.measure, target: x.target, observed: x.observed, direction: x.direction, decision: x.decision }; }));
+        for (const f of found.issues)
+            issue(f.code, f.message, (f.key ? byKey.get(f.key)?.ref : undefined) ?? view.ref, (f.code === 'DDN-PDCA-STAGE' && !(f.incomplete && !review)) || f.code === 'DDN-PDCA-NUMBER' ? 'error' : 'warning');
+    }
+    if (profileId === 'eightd.report@1') {
+        // Eight disciplines, each named once (a missing name is a warning while drafting, an error in a review); empty, order, cause, validation and member checks (the placing is in eightd.ts).
+        const entries = nodes.filter(n => role(n) === 'object'), byKey = new Map(nodes.map(n => [key(n), n]));
+        const containers = nodes.filter(n => role(n) === 'container').map(c => { const x = object(meta(c, 'x_eightd')); return { key: key(c), title: text(c.record.title) || text(c.record.name), discipline: x.discipline, status: x.status, members: (Array.isArray(c.record.members) ? c.record.members : []).map(m => { const member = object(m); return (text(member.file) || c.file) + '\0' + text(member.id); }) }; });
+        const found = computeEightd(containers, entries.map(n => { const x = object(meta(n, 'x_eightd')); return { key: key(n), title: text(n.record.title) || text(n.record.name), note: x.note, kind: x.kind, owner: x.owner, verified: x.verified }; }));
+        for (const f of found.issues)
+            issue(f.code, f.message, (f.key ? byKey.get(f.key)?.ref : undefined) ?? view.ref, (f.code === 'DDN-8D-DISCIPLINE' && !(f.incomplete && !review)) ? 'error' : 'warning');
+    }
+    if (profileId === 'a3.sheet@1') {
+        // Seven sections, each named once (a missing name or placing is a warning while drafting, an error in a review); empty, target, analysis and owner warnings; due dates and numbers are errors when wrong (the placing is in a3.ts).
+        const entries = nodes.filter(n => role(n) === 'object'), byKey = new Map(nodes.map(n => [key(n), n]));
+        const containers = nodes.filter(n => role(n) === 'container').map(c => { const x = object(meta(c, 'x_a3')); return { key: key(c), title: text(c.record.title) || text(c.record.name), section: x.section, members: (Array.isArray(c.record.members) ? c.record.members : []).map(m => { const member = object(m); return (text(member.file) || c.file) + '\0' + text(member.id); }) }; });
+        const found = computeA3(containers, entries.map(n => { const x = object(meta(n, 'x_a3')); return { key: key(n), title: text(n.record.title) || text(n.record.name), note: x.note, kind: x.kind, owner: x.owner, due: x.due, baseline: x.baseline, target: x.target, unit: x.unit }; }));
+        for (const f of found.issues)
+            issue(f.code, f.message, (f.key ? byKey.get(f.key)?.ref : undefined) ?? view.ref, (f.code === 'DDN-A3-SECTION' && !(f.incomplete && !review)) || f.code === 'DDN-A3-DATE' || f.code === 'DDN-A3-NUMBER' ? 'error' : 'warning');
+    }
+    if (profileId === 'force.field@1') {
+        // Two sides, each named once; a change option; scores are whole numbers from 1 to 5; evidence, empty and mixed warnings (the placing is in force.ts). Missing things are warnings while drafting and errors in a review.
+        const entries = nodes.filter(n => role(n) === 'object'), byKey = new Map(nodes.map(n => [key(n), n]));
+        const containers = nodes.filter(n => role(n) === 'container').map(c => { const x = object(meta(c, 'x_force')); return { key: key(c), title: text(c.record.title) || text(c.record.name), side: x.side, members: (Array.isArray(c.record.members) ? c.record.members : []).map(m => { const member = object(m); return (text(member.file) || c.file) + '\0' + text(member.id); }) }; });
+        const found = computeForce(containers, entries.map(n => { const x = object(meta(n, 'x_force')); return { key: key(n), title: text(n.record.title) || text(n.record.name), note: x.note, evidence: x.evidence, score: x.score }; }), getPath(view.record, 'projection.options.change'));
+        for (const f of found.issues)
+            issue(f.code, f.message, (f.key ? byKey.get(f.key)?.ref : undefined) ?? view.ref, (['DDN-FORCE-SIDE', 'DDN-FORCE-CHANGE'].includes(f.code) && !(f.incomplete && !review)) || f.code === 'DDN-FORCE-SCORE' ? 'error' : 'warning');
+    }
+    if (profileId === 'whys.tree@1') {
+        // One problem, no cycle, one parent for every other node (a missing problem or parent is a warning while drafting, an error in a review); a supported why has evidence, an action follows a supported why, a status is read on a why only (the levels and figures are in whys.ts).
+        const objects = nodes.filter(n => role(n) === 'object'), byKey = new Map(objects.map(n => [key(n), n]));
+        const found = computeWhys(objects.map(n => { const x = object(meta(n, 'x_whys')); return { key: key(n), title: text(n.record.title) || text(n.record.name), kind: x.kind, status: x.status, owner: x.owner, note: x.note }; }), links.filter(l => role(l.item) === 'assoc' && byKey.has(key(l.from)) && byKey.has(key(l.to))).map(l => ({ from: key(l.from), to: key(l.to) })));
+        for (const f of found.issues)
+            issue(f.code, f.message, (f.key ? byKey.get(f.key)?.ref : undefined) ?? view.ref, ['DDN-WHYS-PROBLEM', 'DDN-WHYS-CYCLE', 'DDN-WHYS-PARENT'].includes(f.code) && !(f.incomplete && !review) ? 'error' : 'warning');
+    }
+    if (profileId === 'irel.diagram@1') {
+        // No issue influences itself (an error); a repeated influence, an issue with no influence, fewer than two issues and more than twelve are warnings (the counts are in irel.ts).
+        const objects = nodes.filter(n => role(n) === 'object'), byKey = new Map(objects.map(n => [key(n), n]));
+        const mine = links.filter(l => role(l.item) === 'sysml.trace' && byKey.has(key(l.from)) && byKey.has(key(l.to)));
+        const found = computeIrel(objects.map(n => { const x = object(meta(n, 'x_irel')); return { key: key(n), title: text(n.record.title) || text(n.record.name), note: x.note }; }), mine.map(l => ({ key: key(l.item), from: key(l.from), to: key(l.to) })));
+        const targets = new Map([...objects.map(n => [key(n), n.ref]), ...mine.map(l => [key(l.item), l.item.ref])]);
+        for (const f of found.issues)
+            issue(f.code, f.message, (f.key ? targets.get(f.key) : undefined) ?? view.ref, f.code === 'DDN-IREL-SELF' ? 'error' : 'warning');
+    }
+    if (profileId === 'daily.board@1') {
+        // A sprint goal (a missing one is a warning while drafting, an error in a review); every entry has a kind (a missing kind likewise, an unknown one always an error); a status on an impediment is open or resolved; a link goes from an impediment to a work item (an error); an open impediment says when it was raised (the columns and counts are in daily.ts).
+        const objects = nodes.filter(n => role(n) === 'object'), byKey = new Map(objects.map(n => [key(n), n]));
+        const found = computeDaily(objects.map(n => { const x = object(meta(n, 'x_daily')); return { key: key(n), title: text(n.record.title) || text(n.record.name), kind: x.kind, state: x.state, owner: x.owner, note: x.note, raised: x.raised, status: x.status }; }), links.filter(l => role(l.item) === 'assoc' && byKey.has(key(l.from)) && byKey.has(key(l.to))).map(l => ({ from: key(l.from), to: key(l.to) })), getPath(view.record, 'projection.options.sprint_goal'), getPath(view.record, 'projection.options.day'));
+        for (const f of found.issues)
+            issue(f.code, f.message, (f.key ? byKey.get(f.key)?.ref : undefined) ?? view.ref, f.error || (f.incomplete && review) ? 'error' : 'warning');
+    }
+    if (profileId === 'review.sheet@1') {
+        // A sprint goal (a missing one is a warning while drafting, an error in a review); every entry has a kind (a missing kind likewise, an unknown one always an error); a status is read on a change and is proposed, accepted or declined; a link goes from evidence to an outcome or from feedback to a change (an error); an outcome has linked evidence (the columns and counts are in review.ts).
+        const objects = nodes.filter(n => role(n) === 'object'), byKey = new Map(objects.map(n => [key(n), n]));
+        const found = computeReview(objects.map(n => { const x = object(meta(n, 'x_review')); return { key: key(n), title: text(n.record.title) || text(n.record.name), kind: x.kind, note: x.note, source: x.source, status: x.status }; }), links.filter(l => role(l.item) === 'assoc' && byKey.has(key(l.from)) && byKey.has(key(l.to))).map(l => ({ from: key(l.from), to: key(l.to) })), getPath(view.record, 'projection.options.sprint_goal'), getPath(view.record, 'projection.options.sprint'));
+        for (const f of found.issues)
+            issue(f.code, f.message, (f.key ? byKey.get(f.key)?.ref : undefined) ?? view.ref, f.error || (f.incomplete && review) ? 'error' : 'warning');
+    }
+    if (profileId === 'retro.board@1') {
+        // Every entry has a kind (a missing kind is a warning while drafting, an error in a review; an unknown one always an error); a status is read on an action and is open, done or dropped; a link goes from a contribution to a prompt or a theme, or from a theme to an action (an error); an open action has an owner; a done action has a follow-up; a theme has contributions (the columns and counts are in retro.ts).
+        const objects = nodes.filter(n => role(n) === 'object'), byKey = new Map(objects.map(n => [key(n), n]));
+        const found = computeRetro(objects.map(n => { const x = object(meta(n, 'x_retro')); return { key: key(n), title: text(n.record.title) || text(n.record.name), kind: x.kind, note: x.note, author: x.author, owner: x.owner, due: x.due, status: x.status, followup: x.followup }; }), links.filter(l => role(l.item) === 'assoc' && byKey.has(key(l.from)) && byKey.has(key(l.to))).map(l => ({ from: key(l.from), to: key(l.to) })), getPath(view.record, 'projection.options.sprint'));
+        for (const f of found.issues)
+            issue(f.code, f.message, (f.key ? byKey.get(f.key)?.ref : undefined) ?? view.ref, f.error || (f.incomplete && review) ? 'error' : 'warning');
+    }
+    if (profileId === 'dod.sheet@1') {
+        // The sheet has a version (missing is a warning while drafting, an error in a review); every entry has a kind (missing likewise; an unknown one always an error); checked is read on a criterion and is yes or no; a link goes from an evidence item or a scope item to a criterion (an error); a criterion marked checked yes has evidence linked to it; the sheet has criteria (the columns and counts are in dod.ts). Nothing computes whether the increment is done.
+        const objects = nodes.filter(n => role(n) === 'object'), byKey = new Map(objects.map(n => [key(n), n]));
+        const found = computeDod(objects.map(n => { const x = object(meta(n, 'x_dod')); return { key: key(n), title: text(n.record.title) || text(n.record.name), kind: x.kind, note: x.note, checked: x.checked, source: x.source }; }), links.filter(l => role(l.item) === 'assoc' && byKey.has(key(l.from)) && byKey.has(key(l.to))).map(l => ({ from: key(l.from), to: key(l.to) })), getPath(view.record, 'projection.options.version'), getPath(view.record, 'projection.options.increment'));
+        for (const f of found.issues)
+            issue(f.code, f.message, (f.key ? byKey.get(f.key)?.ref : undefined) ?? view.ref, f.error || (f.incomplete && review) ? 'error' : 'warning');
+    }
+    if (profileId === 'burndown.chart@1') {
+        // Every day has a label (missing is a warning while drafting, an error in a review); remaining and ideal, when written, are numbers that are not negative (an error); the chart has days; no two days share a label; the ideal series is on every day or on none (the days, the axis and the checks are in burndown.ts). Nothing here says whether the sprint is on track.
+        const days = nodes.filter(n => role(n) === 'object'), byKey = new Map(days.map(n => [key(n), n]));
+        const found = computeBurndown(days.map(n => { const x = object(meta(n, 'x_burndown')); return { key: key(n), title: text(n.record.title) || text(n.record.name), day: x.day, remaining: x.remaining, ideal: x.ideal }; }), getPath(view.record, 'projection.options.unit'), getPath(view.record, 'projection.options.sprint'));
+        for (const f of found.issues)
+            issue(f.code, f.message, (f.key ? byKey.get(f.key)?.ref : undefined) ?? view.ref, f.error || (f.incomplete && review) ? 'error' : 'warning');
+    }
+    if (profileId === 'backlog.list@1') {
+        // A product goal (a missing one is a warning while drafting, an error in a review); items; an item selected into a sprint is ready; ready is yes or no; no two items share a title. All the others are warnings (the groups and ranks are in backlog.ts).
+        const items = nodes.filter(n => role(n) === 'object'), byKey = new Map(items.map(n => [key(n), n]));
+        const found = computeBacklog(items.map(n => { const x = object(meta(n, 'x_backlog')); return { key: key(n), title: text(n.record.title) || text(n.record.name), size: x.size, ready: x.ready, sprint: x.sprint, note: x.note, evidence: x.evidence, owner: x.owner }; }), getPath(view.record, 'projection.options.product_goal'), getPath(view.record, 'projection.options.sprint_goal'));
+        for (const f of found.issues)
+            issue(f.code, f.message, (f.key ? byKey.get(f.key)?.ref : undefined) ?? view.ref, f.code === 'DDN-BACKLOG-GOAL' && !(f.incomplete && !review) ? 'error' : 'warning');
+    }
+    if (profileId === 'pdpc.chart@1') {
+        // One objective (a missing one is a warning while drafting, an error in a review), the right kind of parent, no cycle; a failure with no countermeasure, a feasible mark that is not yes or no on a countermeasure, and a node with no parent are warnings (the kinds and counts are in pdpc.ts).
+        const objects = nodes.filter(n => role(n) === 'object'), byKey = new Map(objects.map(n => [key(n), n]));
+        const found = computePdpc(objects.map(n => { const x = object(meta(n, 'x_pdpc')); return { key: key(n), title: text(n.record.title) || text(n.record.name), kind: x.kind, note: x.note, feasible: x.feasible }; }), links.filter(l => role(l.item) === 'assoc' && byKey.has(key(l.from)) && byKey.has(key(l.to))).map(l => ({ from: key(l.from), to: key(l.to) })));
+        for (const f of found.issues)
+            issue(f.code, f.message, (f.key ? byKey.get(f.key)?.ref : undefined) ?? view.ref, ['DDN-PDPC-OBJECTIVE', 'DDN-PDPC-PARENT', 'DDN-PDPC-CYCLE'].includes(f.code) && !(f.incomplete && !review) ? 'error' : 'warning');
+    }
+    if (profileId === 'dmaic.project@1') {
+        // Five phases, each named once (a missing name is a warning while drafting, an error in a review); a phase has entries; baseline and target are numbers; a passed gate does not follow an open one and has something to review (the placing is in dmaic.ts).
+        const entries = nodes.filter(n => role(n) === 'object'), byKey = new Map(nodes.map(n => [key(n), n]));
+        const containers = nodes.filter(n => role(n) === 'container').map(c => { const x = object(meta(c, 'x_dmaic')); return { key: key(c), title: text(c.record.title) || text(c.record.name), phase: x.phase, gate: x.gate, gateNote: x.gate_note, members: (Array.isArray(c.record.members) ? c.record.members : []).map(m => { const member = object(m); return (text(member.file) || c.file) + '\0' + text(member.id); }) }; });
+        const found = computeDmaic(containers, entries.map(n => { const x = object(meta(n, 'x_dmaic')); return { key: key(n), title: text(n.record.title) || text(n.record.name), note: x.note, kind: x.kind, baseline: x.baseline, target: x.target, unit: x.unit }; }));
+        for (const f of found.issues)
+            issue(f.code, f.message, (f.key ? byKey.get(f.key)?.ref : undefined) ?? view.ref, (f.code === 'DDN-DMAIC-PHASE' && !(f.incomplete && !review)) || f.code === 'DDN-DMAIC-NUMBER' ? 'error' : 'warning');
+    }
+    if (profileId === 'kanban.board@1') {
+        // A card is in one column; a column holds no more cards than its WIP limit; a card in no column is listed under the board.
+        const owner = new Map(), held = new Map();
+        for (const column of nodes.filter(n => role(n) === 'container')) {
+            for (const m of Array.isArray(column.record.members) ? column.record.members : []) {
+                const member = object(m), k = (text(member.file) || column.file) + '\0' + text(member.id), first = owner.get(k);
+                if (first && first !== column)
+                    issue('DDN-KANBAN-COLUMN', 'A card can be in only one column', column.ref);
+                else if (!first) {
+                    owner.set(k, column);
+                    held.set(key(column), (held.get(key(column)) ?? 0) + 1);
+                }
+            }
+            const wip = object(meta(column, 'x_kanban')).wip, cards = held.get(key(column)) ?? 0;
+            if (typeof wip === 'number' && cards > wip)
+                issue('DDN-KANBAN-WIP', `Column holds ${cards} cards but its limit is ${wip}`, column.ref, 'warning');
+        }
+        for (const n of nodes.filter(n => role(n) === 'object'))
+            if (!owner.has(key(n)))
+                issue('DDN-KANBAN-NOCOLUMN', 'This card is in no column; it is listed under the board', n.ref, 'warning');
+    }
+    if (profileId === 'flow.metrics@1') {
+        // The cutoff is declared (an error in a review, a warning while drafting, so that an empty view can still be edited); dates are real and consistent; an item with a date after the cutoff is ignored (the figures are in flow-metrics.ts).
+        const byKey = new Map(nodes.map(n => [key(n), n]));
+        const flow = computeFlow(nodes.filter(n => role(n) === 'object').map(n => { const x = object(meta(n, 'x_flow')); return { key: key(n), title: text(n.record.title), arrived: x.arrived, started: x.started, finished: x.finished, class: x.class }; }), getPath(view.record, 'projection.options.cutoff'), getPath(view.record, 'projection.options.window_start'));
+        for (const f of flow.issues)
+            issue(f.code, f.message, (f.key ? byKey.get(f.key)?.ref : undefined) ?? view.ref, f.code === 'DDN-FLOW-AFTERCUTOFF' || (f.code === 'DDN-FLOW-CUTOFF' && !review) ? 'warning' : 'error');
     }
     if (profileId === 'packet.layout@1')
         for (const n of nodes.filter(n => role(n) === 'record')) {

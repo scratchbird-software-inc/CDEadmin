@@ -4,7 +4,7 @@ export const surfaceProfileIds = Object.freeze([
     ...['raci', 'crud', 'relations', 'heatmap', 'bcg', 'ansoff', 'tows', 'storymap'].map(name => `matrix.${name}@1`),
     ...['basic', 'composed', 'journey', 'pyramid', 'venn'].map(name => `panels.${name}@1`),
     ...['bmc', 'lean', 'pest', 'pestle', 'porter5', 'empathy', 'scorecard'].map(name => `canvas.${name}@1`),
-    'timeline.basic@1', 'decision.rules@1'
+    'timeline.basic@1', 'timeline.gantt@1', 'decision.rules@1'
 ]);
 export const dataProfileIds = Object.freeze([...chartProfileIds, ...surfaceProfileIds, ...geographyProfileIds]);
 //# sourceMappingURL=data-catalogue.js.map

@@ -34,6 +34,7 @@ const profiles = {
     'chart.radar@1': ['radar'],
     'chart.funnel@1': ['funnel'],
     'timeline.basic@1': ['timeline'],
+    'timeline.gantt@1': ['timeline'],
     'fishbone.basic@1': ['fishbone'],
     'matrix.heatmap@1': ['heatmap', 1],
     'chart.quality@1': ['quality'],
@@ -76,6 +77,26 @@ const profiles = {
     'agent.flow@1': ['agents'],
     'event.model@1': ['eventmodel'],
     'railroad.syntax@1': ['railroad'],
+    'kanban.board@1': ['kanban'],
+    'flow.metrics@1': ['flowmetrics'],
+    'resource.load@1': ['resourceload'],
+    'lineage.dataset@1': ['lineage'],
+    'incident.timeline@1': ['incident'],
+    'sipoc.table@1': ['sipoc'],
+    'pdca.cycle@1': ['pdca'],
+    'dmaic.project@1': ['dmaic'],
+    'eightd.report@1': ['eightd'],
+    'whys.tree@1': ['whys'],
+    'irel.diagram@1': ['irel'],
+    'pdpc.chart@1': ['pdpc'],
+    'backlog.list@1': ['backlog'],
+    'daily.board@1': ['daily'],
+    'review.sheet@1': ['review'],
+    'retro.board@1': ['retro'],
+    'dod.sheet@1': ['dod'],
+    'burndown.chart@1': ['burndown'],
+    'a3.sheet@1': ['a3'],
+    'force.field@1': ['forcefield'],
     'panels.pyramid@1': ['pyramid'],
     'panels.venn@1': ['venn'],
     'uml.sequence@1': ['sequence'],
@@ -513,6 +534,147 @@ function preview(document, example) {
             rect(62, 52, 36, 26, colours[3], 1);
             rect(104, 52, 36, 26, colours[0], 1);
             arrow(33, 32, 33, 40);
+            break;
+        }
+        case 'flowmetrics': {
+            [0, 1, 2, 3].forEach(i => rect(10 + i * 38, 8, 34, 20, colours[i % 4], 1));
+            [[10, 60], [40, 90], [26, 120]].forEach(([x, w], i) => rect(x, 38 + i * 17, w, 10, colours[i], 1));
+            break;
+        }
+        case 'resourceload': {
+            [0, 1].forEach(i => { rect(10, 10 + i * 40, 36, 14, muted, 1); rect(52, 10 + i * 40, 98, 14, colours[i], 1); rect(52, 28 + i * 40, 22, 10, i ? colours[2] : colours[3], 1); rect(76, 28 + i * 40, 22, 10, muted, 1); rect(100, 28 + i * 40, 22, 10, muted, 1); });
+            break;
+        }
+        case 'incident': {
+            line(30, 10, 30, 86, muted, 2);
+            [0, 1, 2, 3].forEach(i => { circle(30, 18 + i * 20, 5, colours[i]); rect(44, 12 + i * 20, [84, 64, 96, 52][i], 12, colours[i], 1); });
+            break;
+        }
+        case 'sipoc': {
+            [0, 1, 2, 3, 4].forEach(i => { rect(6 + i * 30, 8, 26, 12, muted, 1); [0, 1, 2].forEach(j => rect(6 + i * 30, 26 + j * 20, 26, 14, colours[i % 4], 1)); });
+            break;
+        }
+        case 'pdca': {
+            [[16, 8], [96, 8], [96, 58], [16, 58]].forEach(([x, y], i) => rect(x, y, 48, 30, colours[i], 3));
+            arrow(64, 23, 96, 23);
+            arrow(120, 38, 120, 58);
+            arrow(96, 73, 64, 73);
+            arrow(40, 58, 40, 38);
+            break;
+        }
+        case 'eightd': {
+            [0, 1, 2, 3].forEach(i => { rect(4 + i * 30, 8, 26, 38, colours[i % 4], 2); rect(4 + i * 30, 52, 26, 38, colours[(i + 1) % 4], 2); rect(6 + i * 30, 12, 10, 6, muted, 1); rect(6 + i * 30, 56, 10, 6, muted, 1); });
+            break;
+        }
+        case 'a3': {
+            rect(4, 4, 112, 10, muted, 1);
+            [[4, 20, 52, 20], [4, 44, 52, 20], [4, 68, 52, 22]].forEach(([x, y, w, h], i) => rect(x, y, w, h, colours[i % 4], 2));
+            [[62, 20, 54, 26], [62, 50, 54, 18], [62, 72, 54, 18]].forEach(([x, y, w, h], i) => rect(x, y, w, h, colours[(i + 1) % 4], 2));
+            break;
+        }
+        case 'forcefield': {
+            rect(48, 26, 24, 38, muted, 3);
+            [[4, 8], [4, 38], [4, 68]].forEach(([x, y], i) => { rect(x, y, 30, 18, colours[0], 2); arrow(34, y + 9, 48, 45); });
+            [[86, 20], [86, 56]].forEach(([x, y]) => { rect(x, y, 30, 18, colours[1], 2); arrow(86, y + 9, 72, 45); });
+            break;
+        }
+        case 'irel': {
+            const at = [[60, 8], [104, 40], [88, 76], [32, 76], [16, 40]];
+            at.forEach(([x, y], i) => rect(x - 12, y - 6, 24, 14, colours[i % 4], 3));
+            arrow(60, 22, 92, 38);
+            arrow(98, 54, 92, 74);
+            arrow(76, 82, 44, 82);
+            arrow(28, 76, 22, 54);
+            arrow(26, 38, 50, 18);
+            arrow(60, 26, 36, 72);
+            break;
+        }
+        case 'daily': {
+            rect(6, 2, 108, 12, colours[0], 3);
+            [6, 44, 82].forEach((x, i) => { rect(x, 20, 32, 70, muted, 3); line(x + 4, 26, x + 28, 26, muted, 1.2); [0, 1].forEach(j => { if (i === 1 && j === 1)
+                return; rect(x + 3, 32 + j * 24, 26, 18, colours[(i + 1) % 4], 3); }); });
+            circle(60, 41, 3, colours[2], true);
+            line(38, 41, 44, 41, muted, 1);
+            break;
+        }
+        case 'review': {
+            rect(6, 2, 108, 12, colours[0], 3);
+            [6, 34, 62, 90].forEach((x, i) => { rect(x, 20, 24, 70, muted, 3); line(x + 3, 26, x + 21, 26, muted, 1.2); rect(x + 3, 32, 18, 18, colours[(i + 1) % 4], 3); if (i !== 1)
+                rect(x + 3, 56, 18, 18, colours[(i + 2) % 4], 3); });
+            line(30, 41, 37, 41, muted, 1);
+            line(86, 65, 93, 65, muted, 1);
+            break;
+        }
+        case 'retro': {
+            rect(6, 2, 108, 12, colours[0], 3);
+            [6, 34, 62, 90].forEach((x, i) => { rect(x, 20, 24, 70, muted, 3); line(x + 3, 26, x + 21, 26, muted, 1.2); rect(x + 3, 32, 18, 18, colours[(i + 1) % 4], 3); if (i !== 2)
+                rect(x + 3, 56, 18, 18, colours[(i + 2) % 4], 3); });
+            line(30, 41, 37, 41, muted, 1);
+            line(58, 41, 65, 41, muted, 1);
+            line(86, 65, 93, 65, muted, 1);
+            break;
+        }
+        case 'dod': {
+            rect(6, 2, 108, 12, colours[0], 3);
+            [6, 46, 86].forEach((x, i) => { rect(x, 20, 28, 70, muted, 3); line(x + 3, 26, x + 25, 26, muted, 1.2); rect(x + 3, 32, 22, 18, colours[(i + 1) % 4], 3); if (i !== 2)
+                rect(x + 3, 56, 22, 18, colours[(i + 2) % 4], 3); });
+            path('M50,38L53,41L58,35', colours[2], 1.5);
+            line(34, 41, 43, 41, muted, 1);
+            line(74, 41, 83, 41, muted, 1);
+            break;
+        }
+        case 'burndown': {
+            line(10, 6, 10, 86, muted, 1);
+            line(10, 86, 114, 86, muted, 1);
+            line(10, 22, 114, 86, muted, 1.2);
+            path('M10,22L24,28L38,40L52,44L66,60L80,66L94,76L108,82', colours[0], 2);
+            [[24, 28], [52, 44], [80, 66], [108, 82]].forEach(([x, y]) => circle(x, y, 2.5, colours[0], true));
+            break;
+        }
+        case 'backlog': {
+            rect(6, 2, 108, 14, colours[0], 3);
+            [22, 42, 62].forEach((y, i) => { rect(6, y, 108, 16, colours[(i + 1) % 4], 3); circle(14, y + 8, 3, colours[(i + 1) % 4], true); line(24, y + 8, 70, y + 8, muted, 1.2); rect(80, y + 4, 16, 8, colours[(i + 1) % 4], 4); if (i < 2)
+                path(`M102,${y + 8}L105,${y + 11}L110,${y + 5}`, colours[2], 1.5);
+            else
+                circle(106, y + 8, 3, muted); });
+            line(6, 84, 114, 84, muted, 1);
+            break;
+        }
+        case 'pdpc': {
+            rect(36, 2, 48, 14, colours[0], 3);
+            [[4, 34], [48, 34], [92, 34]].forEach(([x, y], i) => rect(x, y, 24, 14, colours[i + 1], 3));
+            arrow(60, 16, 16, 34);
+            arrow(60, 16, 60, 34);
+            arrow(60, 16, 104, 34);
+            arrow(28, 41, 48, 41);
+            arrow(72, 41, 92, 41);
+            [[10, 60], [54, 60]].forEach(([x, y], i) => rect(x, y, 20, 12, colours[(i + 2) % 4], 3));
+            arrow(16, 48, 18, 60);
+            arrow(60, 48, 62, 60);
+            rect(16, 80, 18, 10, colours[3], 3);
+            arrow(20, 72, 24, 80);
+            break;
+        }
+        case 'whys': {
+            rect(4, 38, 26, 24, colours[0], 3);
+            [[44, 14], [44, 62]].forEach(([x, y], i) => rect(x, y, 30, 22, colours[i + 1], 3));
+            [[88, 4], [88, 32]].forEach(([x, y], i) => rect(x, y, 28, 20, colours[(i + 2) % 4], 3));
+            rect(88, 66, 28, 20, colours[3], 3);
+            arrow(30, 50, 44, 25);
+            arrow(30, 50, 44, 73);
+            arrow(74, 25, 88, 14);
+            arrow(74, 25, 88, 42);
+            arrow(74, 73, 88, 76);
+            break;
+        }
+        case 'dmaic': {
+            [0, 1, 2, 3, 4].forEach(i => { rect(4 + i * 30, 8, 26, 14, colours[i % 4], 3); rect(5 + i * 30, 28, 24, [34, 24, 40, 18, 28][i], muted, 1); });
+            break;
+        }
+        case 'kanban': {
+            [0, 1, 2].forEach(i => { rect(10 + i * 49, 8, 44, 80, muted, 1); rect(14 + i * 49, 16, 36, 12, colours[i], 1); if (i < 2)
+                rect(14 + i * 49, 33, 36, 12, colours[(i + 1) % 4], 1); if (i === 0)
+                rect(14, 50, 36, 12, colours[3], 1); });
             break;
         }
         case 'packet': {

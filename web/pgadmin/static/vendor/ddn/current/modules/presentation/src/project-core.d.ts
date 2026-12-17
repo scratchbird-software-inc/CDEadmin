@@ -48,6 +48,8 @@ export interface ProjectionOptions {
     /** The width of a text; `weight` (standard 400) is the font weight it will be drawn in. */
     readonly measure?: (text: string, size: number, font: string, weight?: number) => number;
     readonly preview?: Readonly<Record<string, Json>>;
+    /** A viewer's own state of a view, by the view's `refKey`: values at paths, applied to that view as a preview is but never written to the file (the groups a person has opened or closed in a gantt chart). */
+    readonly viewState?: Readonly<Record<string, Readonly<Record<string, Json>>>>;
     readonly supports?: (profile: string) => boolean;
     readonly geography?: ReadonlyMap<string, unknown>;
     readonly assetSizes?: ReadonlyMap<string, AssetSize>;

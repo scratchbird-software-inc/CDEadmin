@@ -1,4 +1,14 @@
-import { ICON_PATHS, ROLE_ICONS } from './role-icons.js';
+import { ROLE_ICON_FAMILIES } from './role-icons.js';
+/** The part of a role before its first dot is its family; a role without a dot belongs to `native`. The icons of a family are a module of their own. */
+export const iconFamilyOf = (role) => role.includes('.') ? role.slice(0, role.indexOf('.')) : 'native';
+const iconOf = {}, artwork = {}, installedFamilies = new Set();
+/** Install the icons of a family. */
+export function installRoleIcons(family, icons) { Object.assign(iconOf, icons.ROLE_ICONS); Object.assign(artwork, icons.ICON_PATHS); installedFamilies.add(family); }
+/** Load the icons of the families of these roles (every family when none are given) before projecting. A family already loaded costs nothing. */
+export async function loadRoleIcons(roles) {
+    const wanted = new Set(roles ? [...roles].filter(Boolean).map(iconFamilyOf) : Object.keys(ROLE_ICON_FAMILIES));
+    await Promise.all([...wanted].filter(family => !installedFamilies.has(family) && ROLE_ICON_FAMILIES[family]).map(async (family) => installRoleIcons(family, await ROLE_ICON_FAMILIES[family]())));
+}
 const NUMBER = /[-+]?(?:\d+\.?\d*|\.\d+)(?:e[-+]?\d+)?/y;
 /** How many numbers each path command takes, and which of them (by position in the group) are coordinates of an x, a y, a radius or an arc flag. */
 const ARITY = { m: 2, l: 2, h: 1, v: 1, c: 6, s: 4, q: 4, t: 2, a: 7, z: 0 };
@@ -52,7 +62,7 @@ export function transformPath(d, s, tx, ty) {
 }
 /** The icon of an element role, drawn as an outline in the box (the 24 x 24 grid of the artwork is scaled to the shorter side of the box and centred). */
 export function roleIcon(role, b, color) {
-    const name = ROLE_ICONS[role], parts = name ? ICON_PATHS[name] : undefined;
+    const name = iconOf[role], parts = name ? artwork[name] : undefined;
     if (!parts)
         return undefined;
     const size = Math.min(b.width, b.height), s = size / 24, tx = b.x + (b.width - size) / 2, ty = b.y + (b.height - size) / 2;

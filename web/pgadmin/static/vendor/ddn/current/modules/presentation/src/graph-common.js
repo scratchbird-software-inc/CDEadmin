@@ -2,6 +2,7 @@ import { routeConnectors } from './connector-router.js';
 import { roleDescriptor, knownSelectionKey } from '../../profiles/src/core.js';
 import { ruleItems } from '../../profiles/src/selection.js';
 import { isMindmapTopic } from '../../profiles/src/mindmap.js';
+import { lineageConfidence, LINEAGE_DASH } from '../../profiles/src/lineage.js';
 import { estimateText } from './text-estimate.js';
 import { groupTitlePrimitives, isAlign, isSide } from './group-title.js';
 import { array, object, str, num, pathValue, records, resolveRecord, refKey, titleOf, nameOf } from './model.js';
@@ -215,6 +216,8 @@ export function guardText(value) {
 export function edgeLabel(entry, all = []) {
     const record = entry.definition.record, role = str(record.role), transition = object(metadata(record, 'x_transition')), message = object(metadata(record, 'x_message'));
     let title = typeof record.title === 'string' ? record.title : str(record.name);
+    if (role === 'derives' && str(object(metadata(record, 'x_lineage')).transform))
+        title = str(object(metadata(record, 'x_lineage')).transform);
     if (role === 'state.transition')
         title = `${str(transition.event)}${transition.guard ? ' [' + guardText(transition.guard) + ']' : ''}${transition.effect ? ' / ' + str(transition.effect) : ''}` || title;
     if (role === 'navigation') {
@@ -793,7 +796,7 @@ export function decorateEdge(edge, nodes, all, profile, frame, labelObstacles, r
             d = crossing;
     }
     priorRoutes.push(labelPoints);
-    const dash = styled(edge, 'stroke.dash', marks.includes('forbidden') || marks.includes('tentative') ? '6 4' : render.pattern ?? (dashed ? '6 4' : '')), dashPattern = Array.isArray(dash) ? dash.join(' ') : dash === 'dotted' ? '2 3' : dash === 'dashed' ? '6 4' : typeof dash === 'string' && dash !== 'solid' ? dash : undefined;
+    const confidence = profile === 'lineage.dataset@1' && role === 'derives' ? lineageConfidence(object(metadata(record, 'x_lineage')).confidence) : undefined, dash = styled(edge, 'stroke.dash', marks.includes('forbidden') || marks.includes('tentative') ? '6 4' : confidence ? LINEAGE_DASH[confidence] : render.pattern ?? (dashed ? '6 4' : '')), dashPattern = Array.isArray(dash) ? dash.join(' ') : dash === 'dotted' ? '2 3' : dash === 'dashed' ? '6 4' : typeof dash === 'string' && dash !== 'solid' ? dash : undefined;
     const routePrimitive = path(d, 'none', stroke, num(styled(edge, 'stroke.weight', styled(edge, 'stroke.width', render.width)), 1.5), dashPattern), handdrawn = str(styled(edge, 'style.look', pathValue(viewProperties ?? edge.view.record, 'style.look'))) === 'handdrawn';
     const ps = [handdrawn ? sketchPrimitive(routePrimitive, num(pathValue(edge.effective, 'style.seed'), 42), num(pathValue(edge.effective, 'style.roughness'), 1)) : routePrimitive];
     if (marks.includes('forbidden')) {
@@ -833,26 +836,27 @@ export function decorateEdge(edge, nodes, all, profile, frame, labelObstacles, r
     if (role === 'vsm.einfo')
         ps.push(path(`M${a[0]},${a[1]}L${(a[0] + b[0]) / 2 - 12},${(a[1] + b[1]) / 2 + 10}L${(a[0] + b[0]) / 2 + 12},${(a[1] + b[1]) / 2 - 10}L${b[0]},${b[1]}`, 'none', stroke));
     const labelBounds = [], textScale = num(pathValue(edge.effective, 'style.font_size'), 16) / 16;
-    const addLabel = (value, at, font = 12, numeric = false) => {
-        if (!value)
+    const addLabel = (value, at, font = 12, numeric = false, detail = '') => {
+        if (!value && !detail)
             return;
         // Narrow connector gaps need wrapped labels, not a distant single-line
         // caption below the whole diagram. End labels remain a compact block.
-        const horizontalGap = Math.abs((at.at(-1)?.[0] ?? 0) - (at[0]?.[0] ?? 0)), available = horizontalGap < 48 ? 180 : Math.max(48, Math.min(180, horizontalGap - 16)), lines = [];
-        for (const word of value.split(/\s+/)) {
-            const previous = lines.at(-1), candidate = previous ? previous + ' ' + word : word;
-            if (previous && graphLabelBounds(candidate, 0, 0, font * textScale).width > available)
-                lines.push(word);
+        const horizontalGap = Math.abs((at.at(-1)?.[0] ?? 0) - (at[0]?.[0] ?? 0)), available = horizontalGap < 48 ? 180 : Math.max(48, Math.min(180, horizontalGap - 16)), wrapped = (text, size) => { const out = []; for (const word of text.split(/\s+/).filter(Boolean)) {
+            const previous = out.at(-1), candidate = previous ? previous + ' ' + word : word;
+            if (previous && graphLabelBounds(candidate, 0, 0, size).width > available)
+                out.push(word);
             else if (previous)
-                lines[lines.length - 1] = candidate;
+                out[out.length - 1] = candidate;
             else
-                lines.push(word);
-        }
+                out.push(word);
+        } return out; };
+        // A lineage arrow has a second, smaller block under its caption (the extracted day and the source), placed in the same box.
+        const lines = value ? wrapped(value, font * textScale) : [], detailLines = detail ? wrapped(detail, 10 * textScale) : [];
         const fan = fanCounts(all, nodes), others = priorRoutes.filter(route => route !== labelPoints && route !== at);
         const avoid = { start: (fan.out.get(refKey(from.definition.ref)) ?? 0) > 1, end: (fan.in.get(refKey(to.definition.ref)) ?? 0) > 1, routes: others };
         // With a router plan every route is known: a caption also keeps off the other connectors' lines.
         const routeBounds = (otherPlanned ?? []).flatMap(route => route.slice(1).map((q, i) => { const p = route[i]; return { x: Math.min(p[0], q[0]) - 3, y: Math.min(p[1], q[1]) - 3, width: Math.abs(q[0] - p[0]) + 6, height: Math.abs(q[1] - p[1]) + 6 }; }));
-        const placement = placeGraphLabel(lines.join('\n'), at, routeBounds.length ? [...labelObstacles, ...routeBounds] : labelObstacles, reservedLabels, font * textScale, endpointRouting, avoid);
+        const placement = placeGraphLabel([...lines, ...detailLines].join('\n'), at, routeBounds.length ? [...labelObstacles, ...routeBounds] : labelObstacles, reservedLabels, font * textScale, endpointRouting, avoid);
         labelBounds.push(placement.bounds);
         if (placement.leader)
             ps.push(placement.leader);
@@ -862,12 +866,14 @@ export function decorateEdge(edge, nodes, all, profile, frame, labelObstacles, r
             ps.push(oval({ x: cx - 11, y: cy - 11, width: 22, height: 22 }, fill, '#64748b', .8), label(value, cx, cy + 4, 11, '#334155', { 'text-anchor': 'middle' }));
         }
         else
-            ps.push(box(placement.bounds, fill, 'none', 0), ...lines.map((text, i) => label(text, placement.point[0], placement.point[1] + i * font * textScale * 1.25, font, '#334155')));
+            ps.push(box(placement.bounds, fill, 'none', 0), ...lines.map((text, i) => label(text, placement.point[0], placement.point[1] + i * font * textScale * 1.25, font, '#334155')), ...detailLines.map((text, i) => label(text, placement.point[0], placement.point[1] + (lines.length + i) * font * textScale * 1.25, 10, '#64748b')));
     };
     const wireWithoutLabel = electricalWireWithoutLabel(edge, from, to);
     edge = { ...edge, wireWithoutLabel };
     const presentation = relationPresentation(edge, viewProperties);
-    addLabel(relationCaption(edge, edgeLabel(edge, all), viewProperties), labelPoints, 12, presentation.mode === 'numbers');
+    // A lineage arrow carries, under its caption, the day the link was recorded and where the claim comes from.
+    const lineageDetail = profile === 'lineage.dataset@1' && role === 'derives' ? [str(object(metadata(record, 'x_lineage')).extracted), str(object(metadata(record, 'x_lineage')).source)].filter(Boolean).join(' \u00b7 ') : '';
+    addLabel(relationCaption(edge, edgeLabel(edge, all), viewProperties), labelPoints, 12, presentation.mode === 'numbers', lineageDetail);
     const endlabels = object(metadata(record, 'x_endlabels'));
     for (const [key, p] of [['source', a], ['target', b]]) {
         const endLabel = object(endlabels[key]);

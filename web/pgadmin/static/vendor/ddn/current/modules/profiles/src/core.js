@@ -1,3 +1,4 @@
+import { gridRules } from './grid-rules.js';
 import { suggest, withSuggestions } from '../../model/src/index.js';
 import { codex, getPath, isRecord, validateSchema } from './schema-core.js';
 import { isMindmapTopic, mindmapKey, mindmapRelationKind } from './mindmap.js';
@@ -376,6 +377,8 @@ export function nativeProfileDiagnostics(normalized, view, records, review = fal
             if (columns.length > 30 || keys.some(x => typeof x !== 'string' || !x) || new Set(keys).size !== keys.length)
                 issue('DDN-TABLE-COLUMNS', 'Record-table columns require 1..30 unique nonempty keys');
             const bound = columns.filter(isRecord).map(c => ({ key: String(c.id), path: typeof c.path === 'string' ? c.path : String(c.id) }));
+            const rowCount = providers.reduce((n, provider) => { const t = provider.owner === 'data' ? provider.record : isRecord(provider.record.data) ? provider.record.data : undefined; return n + (t ? Array.isArray(t.rows) ? t.rows.length : 0 : 1); }, 0);
+            gridRules(getPath(view.record, 'projection.options.grid'), { kind: 'table', columns: keys.length, fields: keys.filter((x) => typeof x === 'string'), rows: rowCount }, (code, message) => issue(code, message));
             if (bound.some(c => c.path.split('.').some(p => ['__proto__', 'prototype', 'constructor'].includes(p))))
                 issue('DDN-TABLE-BINDING', 'Unsafe record property binding');
             const missing = getPath(view.record, 'projection.options.missing') ?? 'error';
