@@ -28,7 +28,7 @@ import math
 from typing import Any, Mapping, Sequence
 
 from .layout import LayoutLink, LayoutNode, Settings, graph_layout
-from . import fonts, vision, attachment, chart, chart_geo, data_surfaces, record_table, mindmap, profileshape, rack, card as card_module, chen, edges, eventmodel, fishbone, frame, glyph, groups, painter, parse, railroad, roles, sequence, shapes, symbol, timing
+from . import proc_kit_quality, fonts, vision, attachment, chart, chart_geo, data_surfaces, record_table, mindmap, profileshape, rack, card as card_module, chen, edges, eventmodel, fishbone, frame, glyph, groups, painter, parse, railroad, roles, sequence, shapes, symbol, timing
 from . import relations as relations_module
 from .card import CardSpec, card_item, layout
 from .table import Column, TableSpec
@@ -400,6 +400,11 @@ PROCESS_MODULES = {
     'burndown.chart@1': 'proc_burndown', 'okr.tree@1': 'proc_okr'}
 
 
+def _with_cards(items: list[dict[str, Any]], cards: Mapping[str, dict[str, Any]]) -> list[dict[str, Any]]:
+    """Each note item keeps its box and takes the drawing of its card (``proc_kit_quality.note_cards``)."""
+    return [{**i, 'primitives': cards[i['target']]['primitives']} if i['target'] in cards and i['layer'] == 'content' else i for i in items]
+
+
 def process_profile(profile: str):
     """The module that draws a process or Agile diagram type, or None while there is none."""
     name = PROCESS_MODULES.get(profile)
@@ -542,7 +547,8 @@ def _build_scene(text: str, view_id: str | None = None, *, reference_root: Path 
     if str(view.props.get('profile') or view.role) in eventmodel.PROFILES:
         plan = eventmodel.plan(chosen, relation_records)
         specs = {r.id: _card_spec(r, appearance.get(r.id, {}), view.props, reference_root) for r in plan['items']}
-        heights = {r.id: float(_num(_path(appearance.get(r.id, {}), 'size', 'height')) or 0) for r in plan['notes']}
+        cards = proc_kit_quality.note_cards(view, chosen, appearance)
+        heights = {r.id: cards[r.id]['bounds']['height'] for r in plan['notes'] if r.id in cards}
         placed_items = [eventmodel.element_item(r, plan['boxes'][r.id], specs[r.id].fill, specs[r.id].border or specs[r.id].symbol) for r in plan['items']]
         nodes_ = [edges.Node(r.id, r.role, plan['boxes'][r.id]) for r in plan['items']]
         by_id = {r.id: r for r in relation_records}
@@ -556,7 +562,7 @@ def _build_scene(text: str, view_id: str | None = None, *, reference_root: Path 
         drawn, notes_ = edges.draw_relations(nodes_, rels, profile='event.model@1', view=view.props, page='#ffffff', root=reference_root)
         diagnostics.extend(notes_)
         owner = plan['items'][0].id if plan['items'] else 'view'
-        em_items = [eventmodel.backdrop(plan, owner), *drawn, *placed_items, *eventmodel.note_items(plan, heights)]
+        em_items = [eventmodel.backdrop(plan, owner), *drawn, *placed_items, *_with_cards(eventmodel.note_items(plan, heights), cards)]
         diagnostics.append({'code': 'view-frame-inferred'})
         paper = _path(view.props, 'background', 'color')
         framed, bounds = frame.finish(em_items, title=str(view.props.get('title') or ''), profile=str(view.props.get('profile') or view.role or 'ddn@1'),
@@ -579,8 +585,9 @@ def _build_scene(text: str, view_id: str | None = None, *, reference_root: Path 
     if str(view.props.get('profile') or view.role) in railroad.PROFILES:
         rules = [r for r in chosen if r.role == 'rr.rule']
         notes = [r for r in chosen if r.role != 'rr.rule']
-        heights = {r.id: float(_num(_path(appearance.get(r.id, {}), 'size', 'height')) or 0) for r in notes}
-        items = railroad.build(rules, notes, heights)
+        cards = proc_kit_quality.note_cards(view, chosen, appearance)
+        heights = {r.id: cards[r.id]['bounds']['height'] for r in notes if r.id in cards}
+        items = _with_cards(railroad.build(rules, notes, heights), cards)
         diagnostics.append({'code': 'view-frame-inferred'})
         paper = _path(view.props, 'background', 'color')
         framed, bounds = frame.finish(items, title=str(view.props.get('title') or ''), profile=str(view.props.get('profile') or view.role or 'ddn@1'),

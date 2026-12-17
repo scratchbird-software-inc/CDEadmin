@@ -23,15 +23,12 @@ CONFORMANCE = Path(os.environ.get('CDEADMIN_DDN_CONFORMANCE', '/home/dcalford/Sa
 TOLERANCE = 0.02
 # Cases 383 and 010 matched after the 2026-12-16 refresh (DDN revision 0e72a0af0) and left the list, as did 397, 398, 404, 426, 443 and 477 below.
 KNOWN_DIFFERENT = {
-    '006', '055', '076', '131', '147', '153', '157', '158', '160', '176', '177',
+    '006', '055', '076', '147', '153', '157', '158', '176', '177',
 }
 # DDN inserted the twelve extruded-chart cases 387 to 398 on 2026-12-13 and numbered every later case 12 higher; the numbers below follow the new numbering.
 # The matrices, maps, timelines, panels, canvases and record tables of 2026-12-11 to 13 are drawn (the grid, rendering-grid.md; docs/ALPHA400_FINDINGS.md, finding 119).
 # Diagram types DDN added from 2026-12-12 are all drawn (the process and Agile modules proc_*.py, the gantt chart in data_surfaces.py), except the position of the note card
-# in the pdca, dmaic and eightd note cases (721, 736, 752): the reference puts it where the generic layout of the whole view put it, which no chapter describes (finding 133).
-NEW_PROFILES = {
-    '721', '736', '752',
-}
+NEW_PROFILES = set()
 KNOWN_DIFFERENT = KNOWN_DIFFERENT | NEW_PROFILES
 
 

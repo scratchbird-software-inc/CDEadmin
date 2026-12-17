@@ -232,17 +232,22 @@ def _core_note(spec: Any, x: float, y: float) -> tuple[list[Prim], float, float]
 def note_items(view: parse.Record, document: Mapping[str, Any], gathered: Gathered, x: float, y: float, diagnostics: list[dict[str, Any]]) -> list[dict[str, Any]]:
     """Notes stand at ``x``, from ``y`` down, 220 wide and as high as the note's own card, 20 apart (the chapters).
 
-    The reference scenes carry the note's card where the generic layout of the whole view put it (far from its box: finding ``note-card-placed-by-generic-layout``);
-    this draws the same card, at its box, so the note is where the chapter says it stands. The generic position depends on the size of every other element's card
-    in that layout, which no chapter describes."""
+    The note's card is drawn where the generic layout of the view puts the note: cell ``index`` of the grid of the selected elements (containers included, in the order
+    of the selection; 300 by 220 from (32, 64) by default), while the item's box stays where the chapter says (the reference's own scenes, finding 133)."""
     if not gathered.notes:
         return []
     from . import scene as scene_module                                       # late: scene imports this module's siblings
     appearance = {u['target']: u['props'] for u in view.uses}
+    settings = scene_module._layout_settings(view.props, str(view.props.get('profile') or view.role))
+    columns = max(1, settings.columns)
     out: list[dict[str, Any]] = []
     top = y
-    for note in gathered.notes:
-        prims, _width, height = _core_note(scene_module._card_spec(note, appearance.get(note.id, {}), view.props, None), x, top)
+    for index, note in enumerate(gathered.chosen):
+        if note.role != 'note':
+            continue
+        cx = 32.0 + (index % columns) * (236.0 + settings.gap)
+        cy = 64.0 + (index // columns) * (156.0 + settings.row_gap)
+        prims, _width, height = _core_note(scene_module._card_spec(note, appearance.get(note.id, {}), view.props, None), cx, cy)
         out.append(item(note.id, x, top, 220.0, height, prims))
         top += height + 20
     return out

@@ -184,7 +184,7 @@ def _note_card(record: parse.Record, appearance: Mapping[str, Any], view: parse.
     title_width = max(8.0, width - 14 - offset)
     lines = cut_lines(text, title_width, measure, 64, width >= spec.widest or spec.width is not None)[0]
     header = max(48.0, 18 + len(lines) * size * 1.25)
-    height = max(60.0, header + 8)
+    height = float(spec.height) if spec.height is not None else max(60.0, header + 8)
     stroke = spec.border or spec.symbol
     prims: list[dict[str, Any]] = [box(x, y, width, height, spec.fill, stroke, spec.outline_width)]
     for i, line in enumerate(lines):
@@ -221,4 +221,17 @@ def note_items(view: parse.Record, document: Mapping[str, Any], x: float, top: f
         b = bounds(x, y, 220.0, height)
         y += height + 20
         out.append({**card, 'bounds': b})
+    return out
+
+
+def note_cards(view: parse.Record, chosen: Sequence[parse.Record], appearance: Mapping[str, Mapping[str, Any]]) -> dict[str, dict[str, Any]]:
+    """The card of every note of a view, at the cell its element takes in the generic grid of the selection (finding 133): the reference keeps this card as the
+    note's drawing in every diagram type, while the item's box stands where the diagram's own chapter puts it."""
+    from . import scene as host
+    settings = host._layout_settings(view.props, str(view.props.get('profile') or view.role))
+    columns = max(1, settings.columns)
+    out: dict[str, dict[str, Any]] = {}
+    for index, record in enumerate(chosen):
+        if record.role == 'note':
+            out[record.id] = _note_card(record, appearance.get(record.id, {}), view, 32.0 + (index % columns) * (CELL_W + settings.gap), 64.0 + (index // columns) * (CELL_H + settings.row_gap))
     return out
