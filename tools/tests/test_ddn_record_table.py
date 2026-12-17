@@ -54,21 +54,27 @@ class RecordTableTests(unittest.TestCase):
         self.scene = build(DATA, table_view('                order\n                    item\n                        key "qty"\n                        direction "desc"\n'))
 
     def test_frame_follows_the_table(self):
-        # three rows of 1.3 * 16 + 8 = 28.8; the note (one line of 11 * 1.4) and 26 follow; the view adds 58 above and 32 below
-        height = 3 * 28.8 + 15.4 + 26
+        # DDN 2026-12-11 (rendering-grid.md, section 10): the table is as wide as its text (auto columns, 48 to 320), not the width available; the frame is 58 above, 62 below
+        rects = prims(self.scene, 'v', 'rect')
+        width = sum(r['bounds']['width'] for r in rects[:2])
+        note = 4 * 15.4                                                                    # the caption wraps in a table this narrow: four lines of 11 * 1.4 and an ellipsis
+        height = 3 * 28.8 + note + 26
         self.assertAlmostEqual(self.scene['items'][1]['bounds']['height'], height, 6)
         self.assertEqual(self.scene['items'][1]['bounds']['x'], 32.0)
         self.assertEqual(self.scene['items'][1]['bounds']['y'], 58.0)
-        self.assertEqual(self.scene['items'][1]['bounds']['width'], 896.0)
-        self.assertEqual(self.scene['bounds']['width'], 960.0)                              # max(960, 896 + 64)
-        self.assertAlmostEqual(self.scene['bounds']['height'], height + 90, 6)
+        self.assertAlmostEqual(self.scene['items'][1]['bounds']['width'], max(width, 120.0), 6)
+        self.assertEqual(self.scene['bounds']['width'], 960.0)                              # max(960, width + 64)
+        self.assertAlmostEqual(self.scene['bounds']['height'], height + 120, 6)
 
     def test_columns_rows_and_order(self):
         text = runs(self.scene, 'v')
-        self.assertEqual([t[0] for t in text[:6]], ['name', 'qty', 'Beta', '12', 'Alpha', '3'][0:1] + ['qty', 'Beta', '12', 'Alpha', '3'])
-        # two automatic columns share 100 percent: 448 each; the right-aligned column's text ends 8 before its right edge (32 + 896 - 8)
-        self.assertEqual(text[1][1:], (920.0, 78.0, 'end'))
-        self.assertEqual(text[0][1:], (40.0, 78.0, 'start'))                               # header baseline: 58 + 4 + 16
+        self.assertEqual([t[0] for t in text[:6]], ['name', 'qty', 'Beta', '12', 'Alpha', '3'])
+        rects = prims(self.scene, 'v', 'rect')
+        right_edge = rects[1]['bounds']['x'] + rects[1]['bounds']['width']
+        self.assertAlmostEqual(text[3][1], right_edge - 8, 6)                               # the right-aligned column's body text ends 8 before its right edge
+        self.assertEqual(text[3][3], 'end')
+        self.assertIsNone(text[1][3])                                                      # a heading is aligned by the header's setting (left), not by the column's code
+        self.assertEqual(text[0][1:], (40.0, 78.0, None))                               # header baseline: 58 + 4 + 16
         self.assertAlmostEqual(text[2][2], 58 + 28.8 + 4 + 16, 6)                           # the second row, sorted by qty descending: Beta (12) before Alpha (3)
 
     def test_fills_alternate(self):
@@ -76,15 +82,20 @@ class RecordTableTests(unittest.TestCase):
         self.assertEqual([f for _, f in fills], ['#eef2f6', '#ffffff', '#f5f7fb'])
 
     def test_note_stands_below_the_table(self):
-        note = runs(self.scene, 'v')[-1]
-        self.assertEqual(note[0], record_table.NOTE)
-        self.assertAlmostEqual(note[2], 58 + 3 * 28.8 + 22, 6)
-        self.assertEqual(note[1], 40.0)
+        note = runs(self.scene, 'v')[6:]
+        self.assertEqual(' '.join(t[0] for t in note[:4]), 'Source-bound table · no expression or decision-rule')       # four lines, the last cut with an ellipsis
+        self.assertEqual(note[4][0], '…')
+        self.assertAlmostEqual(note[0][2], 58 + 3 * 28.8 + 22, 6)
+        self.assertEqual(note[0][1], 40.0)
 
-    def test_width_option_and_frame(self):
-        scene = build(DATA, table_view('                width 1000\n'))
-        self.assertEqual(scene['items'][1]['bounds']['width'], 1000.0)
-        self.assertEqual(scene['bounds']['width'], 1064.0)
+    def test_width_is_the_width_available_to_a_fill_table(self):
+        # the option width is no longer a minimum (DDN 2026-12-11): auto columns are as wide as their text; only a column with a percentage fills the width available
+        plain = build(DATA, table_view('                width 1000\n'))
+        self.assertLess(plain['items'][1]['bounds']['width'], 400)
+        percent = DATA.replace('id "name"', 'id "name"\n                percentage 30').replace('id "qty"', 'id "qty"\n                percentage 70')
+        filled = build(percent, table_view('                width 1000\n'))
+        self.assertAlmostEqual(filled['items'][1]['bounds']['width'], 1000.0, 6)
+        self.assertEqual(filled['bounds']['width'], 1064.0)
 
     def test_filter_columns_and_paths(self):
         records = '''element "e1" as "record"
@@ -120,10 +131,11 @@ element "e2" as "record"
                 '                columns\n                    item\n                        id "nope"\n')
         reported = build(records, 'view "v" as "table.records@1"\n    with\n        id "v"\n        projection\n            options\n' + base)
         self.assertEqual([d['message'] for d in reported['diagnostics'] if d.get('code') == 'table-projection'], ['A record is missing a declared table column.'])
-        self.assertEqual(runs(reported, 'v')[:2][1][0], '')
+        self.assertEqual(runs(reported, 'v')[0][0], 'nope')                                 # an empty cell draws no text (alignedLine)
+        self.assertEqual(runs(reported, 'v')[1][0], 'Source-bound')
         skipped = build(records, 'view "v" as "table.records@1"\n    with\n        id "v"\n        projection\n            options\n' + base + '                missing "skip"\n')
         self.assertEqual([d for d in skipped['diagnostics'] if d.get('code') == 'table-projection'], [])
-        self.assertAlmostEqual(skipped['items'][1]['bounds']['height'], 28.8 + 15.4 + 26, 6)   # the header row only
+        self.assertAlmostEqual(skipped['items'][1]['bounds']['height'], 28.8 + 4 * 15.4 + 26, 6)   # the header row only, and the caption on four lines
 
     def test_unknown_reference_is_reported(self):
         scene = build(table_view().replace('"d1"', '"nope"'))
@@ -153,12 +165,12 @@ element "e2" as "record"
         self.assertEqual(record_table.column_percentages([{'percentage': 80}, {'percentage': 60}]), [50, 50])
         self.assertEqual(record_table.column_percentages([{'percentage': 20}, {'percentage': 20}]), [20, 80])
 
-    def test_a_table_that_does_not_fit_shows_the_square(self):
-        scene = build(DATA, table_view('                width 30\n'))
+    def test_a_grid_setting_that_is_wrong_replaces_the_table_by_its_message(self):
+        scene = build(DATA, table_view('                grid\n                    column_width 0\n'))
         item = next(i for i in scene['items'] if i['target'] == 'v')
-        self.assertEqual(item['bounds']['height'], 32.0)
-        self.assertEqual([r for r in runs(scene, 'v') if r[0] == 'Table cannot fit'][0][1:3], (64.0, 76.0))
-        self.assertEqual(scene['bounds']['height'], 122.0)
+        self.assertEqual(item['bounds']['height'], 40.0)
+        self.assertEqual([r for r in runs(scene, 'v')][0][0], 'A grid size must be a positive number, auto, fill or an object.')
+        self.assertEqual(scene['bounds']['height'], 160.0)
 
     def test_data_records_are_read(self):
         document = parse.read_document('version ddn-next-1\n\n' + DATA)

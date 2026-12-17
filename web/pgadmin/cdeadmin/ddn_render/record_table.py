@@ -22,12 +22,13 @@ above (``style.font_size``, ``style.font``, ``text.color``, ``table.header``, ``
 """
 from __future__ import annotations
 
+import dataclasses
 import functools
 import math
 import re
 from typing import Any, Callable, Mapping, Sequence
 
-from . import fonts, parse
+from . import fonts, grid as grid_module, parse
 from .data_surfaces import js_text, json_text, listify, mapping, number, path_value, rid, text_of, title_of
 
 VIEW_WIDTH = 960.0                       # the default size of a view
@@ -345,39 +346,160 @@ def _note(value: str, x: float, y: float, width: float, size: float, colour: str
     return prims, offset
 
 
-def table_primitives(columns: Sequence[Mapping[str, Any]], rows: Sequence[Sequence[Any]], x: float, y: float, width: float, props: Mapping[str, Any]) -> tuple[list[dict[str, Any]], float]:
+def _legacy_align(code: str) -> tuple[str, str]:
+    """The old column ``alignment`` code: ``l``, ``c`` or ``r`` across, then ``t``, ``m`` or ``b`` down."""
+    return ('right' if code[:1] == 'r' else 'center' if code[:1] == 'c' else 'left', 'bottom' if code[1:2] == 'b' else 'middle' if code[1:2] == 'm' else 'top')
+
+
+def record_grid(columns: Sequence[Mapping[str, Any]], rows: Sequence[Sequence[Any]], x: float, y: float, available: float, props: Mapping[str, Any],
+                raw: Any) -> dict[str, Any]:
+    """A record table drawn as a grid (rendering-grid.md, section 10; ``recordTableGrid``): the columns of the data, the header row and the rows, sized by the settings
+    of ``projection.options.grid`` (auto by default). The old column settings are read as grid settings: ``percentage`` is the weight of a ``fill`` column (and makes the
+    table fill the width), ``min_chars`` and ``max_chars`` bound an auto width, ``alignment`` is the alignment of the column."""
     size = number(path_value(props, 'style.font_size'), 16)
     font = text_of(path_value(props, 'style.font'), 'sans')
     colour = text_of(path_value(props, 'text.color'), '#1f2933')
-    measure = lambda value: fonts.text_width(value, font, size, 400)
-    header = path_value(props, 'table.header') is not False
-    try:
-        table = layout_table(columns, rows, width, measure, min_chars=number(path_value(props, 'table.min_chars'), 1), max_lines=number(path_value(props, 'table.max_lines'), 6),
-                             line_height=size * 1.3, header=header)
-    except ValueError:                                                       # an invalid column percentage: the reference refuses the projection
-        return [_label('Table cannot fit', x + 32, y + 18, size, colour, font)], 32.0
-    if not table['fits']:
-        return [_rect(x, y, 24, 24, '#9ca3af', '#4b5563'), _label('Table cannot fit', x + 32, y + 18, size, colour, font)], 32.0
-    prims: list[dict[str, Any]] = []
-    top = y
-    for index, row in enumerate(table['rows']):
-        left = x
-        is_header = header and index == 0
-        for i, cell in enumerate(row['cells']):
-            cell_width = table['widths'][i]
-            alignment = text_of(columns[i].get('alignment'), 'lt')
-            vertical = alignment[1] if len(alignment) > 1 else None
-            prims.append(_rect(left, top, cell_width, row['height'], '#eef2f6' if is_header else '#ffffff' if index % 2 else '#f5f7fb', '#cbd5e1', 0.6))
-            tx = left + cell_width - 8 if alignment[:1] == 'r' else left + cell_width / 2 if alignment[:1] == 'c' else left + 8
-            anchor = 'end' if alignment[:1] == 'r' else 'middle' if alignment[:1] == 'c' else 'start'
-            free = row['height'] - len(cell) * size * 1.3
-            offset = free - 4 if vertical == 'b' else free / 2 if vertical == 'm' else 4
-            for k, line in enumerate(cell):
-                prims.append(_label(line, tx, top + offset + size + k * size * 1.3, size, colour, font, **{'text-anchor': anchor, **({'font-weight': 600} if is_header else {})}))
-            left += cell_width
-        top += row['height']
-    note, note_height = _note(NOTE, x + 8, y + table['height'] + 22, width - 16, 11, colour, lambda value: fonts.text_width(value, font, 11, 400), 4, font)
-    return [*prims, *note], table['height'] + note_height + 26
+    s = size / 16
+    read = grid_module.read_grid(raw, s, grid_module.GridDefaults(padding={'x': 8, 'y': 4}, gap=0, row_min=0, line_height=1.3, head_font=grid_module.GridFont(weight=600),
+                                                                    border_color='#cbd5e1', border_width=0.6, max_lines=number(path_value(props, 'table.max_lines'), 6)))
+    error = lambda message: {'primitives': [], 'width': 0.0, 'height': 0.0, 'error': message}
+    if isinstance(read, str):
+        return error(read)
+    grid = read
+    pad_l, pad_r, pad_t, pad_b = grid.pad_l, grid.pad_r, grid.pad_t, grid.pad_b
+    show_header = path_value(props, 'table.header') is not False and grid.header.visible
+    measure = lambda value, font_size=size, weight=400: fonts.text_width(value, font, font_size, weight)
+    zero = measure('0', size)
+    body_size = grid.font.size or size
+    head_size = grid.header.font.size or size
+    head_weight = grid.header.font.weight or 600
+    body_weight = grid.font.weight or 400
+    head = 1 if show_header else 0
+    for index in grid.columns:
+        if index >= len(columns):
+            return error('A grid column index is beyond the last column.')
+    for name in grid.fields:
+        if not any(c.get('id') == name for c in columns):
+            return error('A grid column names a field that is not a column of the table.')
+    if grid_module.gantt_only(grid):
+        return error(grid_module.GANTT_ONLY)
+
+    def override(i: int) -> grid_module.GridColumn:
+        merged = grid_module.GridColumn()
+        for source in (grid.fields.get(columns[i].get('id')), grid.columns.get(i)):
+            if source is not None:
+                for key, value in vars(source).items():
+                    if value is not None:
+                        setattr(merged, key, value)
+        return merged
+    merges: dict[str, tuple[int, int]] = {}
+    covered: set[str] = set()
+    for place, cell in grid.positional.items():
+        r, c = (int(v) for v in place.split(':'))
+        rowspan, colspan = cell.rowspan or 1, cell.colspan or 1
+        if r >= len(rows) or c >= len(columns):
+            return error('A grid cell is outside the grid.')
+        if rowspan == 1 and colspan == 1:
+            continue
+        if r + rowspan > len(rows) or c + colspan > len(columns):
+            return error('A merged cell goes beyond the grid.')
+        for rr in range(r, r + rowspan):
+            for cc in range(c, c + colspan):
+                key = '%d:%d' % (rr, cc)
+                if key in covered:
+                    return error('Merged cells overlap.')
+                covered.add(key)
+        merges[place] = (rowspan, colspan)
+    cells: list[grid_module.TableCell] = []
+    body_cells: list[tuple[int, int, int, int, int]] = []
+    line_height = grid.line_height or 1.3
+    if head:
+        for ci, column in enumerate(columns):
+            o = override(ci)
+            label = column.get('label') if column.get('label') is not None else column.get('id')
+            cells.append(grid_module.TableCell(0, ci, 1, 1, o.title if o.title is not None else str(label), head_size, head_weight, head_size * line_height, o.wrap))
+    for ri, row in enumerate(rows):
+        for ci, column in enumerate(columns):
+            key = '%d:%d' % (ri, ci)
+            merge = merges.get(key)
+            if key in covered and merge is None:
+                continue
+            rowspan, colspan = merge if merge else (1, 1)
+            body_cells.append((ri, ci, rowspan, colspan, len(cells)))
+            cells.append(grid_module.TableCell(ri + head, ci, rowspan, colspan, _text(row[ci] if ci < len(row) else None), body_size, body_weight, body_size * line_height,
+                                               override(ci).wrap))
+    percentages = any(_finite(c.get('percentage')) for c in columns)
+    specs: list[grid_module.Size] = []
+    for i, column in enumerate(columns):
+        own = override(i).width
+        if own is not None:
+            specs.append(own)
+            continue
+        spec = grid.column_width
+        if _finite(column.get('percentage')) and column['percentage'] > 0:
+            spec = dataclasses.replace(spec, mode='fill', max=math.inf, weight=column['percentage'])
+        if _finite(column.get('min_chars')) and column['min_chars'] > 0:
+            spec = dataclasses.replace(spec, min=max(spec.min, zero * column['min_chars'] + (pad_l + pad_r)))
+        if _finite(column.get('max_chars')) and column['max_chars'] > 0 and spec.mode == 'auto':
+            spec = dataclasses.replace(spec, max=max(spec.min, zero * column['max_chars'] + (pad_l + pad_r)))
+        specs.append(spec)
+    row_spec = lambda row: grid.header.height if row < head else (grid.rows[row - head].height if row - head in grid.rows and grid.rows[row - head].height else grid.row_height)
+    if grid.width is None:
+        target = available if percentages else None
+    else:
+        target = grid.width.value if grid.width.mode == 'fixed' else available
+    laid = grid_module.layout_table(measure, grid, grid_module.TableSpec(columns=len(columns), rows=len(rows) + head, cells=cells, specs=specs, row_spec=row_spec, target=target,
+                                                                         pad_l=pad_l, pad_r=pad_r, pad_t=pad_t, pad_b=pad_b, gap_x=0.0, gap_y=0.0))
+    col_x = lambda c: x + sum(laid.widths[:c])
+    row_y = lambda r: y + sum(laid.heights[:r])
+    span_w = lambda c, n: sum(laid.widths[c:c + n])
+    span_h = lambda r, n: sum(laid.heights[r:r + n])
+    primitives: list[dict[str, Any]] = []
+
+    def make(value: str, px: float, py: float, font_size: float, style: Mapping[str, Any]) -> dict[str, Any]:
+        extra = {k: v for k, v in style.items() if k != 'fill'}
+        return _label(value, px, py, font_size, style.get('fill', colour) if isinstance(style.get('fill'), str) else colour, font, **extra)
+
+    def place(box: tuple[float, float, float, float], line_list: Sequence[str], font_size: float, weight: float, row_line: float, align: str, valign: str, fill: str, ink: str) -> None:
+        bx, by, bw, bh = box
+        rect = _rect(bx, by, bw, bh, fill, grid_module.outline_colour(grid), grid.border_width)
+        if grid.border_dash is not None:
+            rect['paint'] = {**rect['paint'], 'stroke-dasharray': grid.border_dash}
+        primitives.append(rect)
+        block = len(line_list) * row_line
+        offset = (bh - block) / 2 if valign == 'middle' else bh - block - pad_b if valign == 'bottom' else pad_t
+        for k, line in enumerate(line_list):
+            primitives.extend(grid_module.aligned_line(measure, line, bx + pad_l, bw - pad_l - pad_r, align, k == len(line_list) - 1, by + max(0.0, offset) + k * row_line + font_size,
+                                                       font_size, {'fill': ink, **({'font-weight': weight} if weight != 400 else {})}, weight, make))
+    if head:
+        for ci in range(len(columns)):
+            place((col_x(ci), row_y(0), laid.widths[ci], laid.heights[0]), laid.lines[ci], head_size, head_weight, head_size * line_height, grid.header.align, grid.header.valign,
+                  grid.header.background or '#eef2f6', grid.header.font.color or colour)
+    for ri, ci, rowspan, colspan, index in body_cells:
+        column = override(ci)
+        cell = grid.positional.get('%d:%d' % (ri, ci))
+        row = grid.rows.get(ri)
+        codes = _legacy_align(text_of(columns[ci].get('alignment'), 'lt'))
+        fill = (cell.background if cell and cell.background else row.background if row and row.background else column.background
+                or (grid.stripe_odd or '#ffffff' if ri % 2 == 0 else grid.stripe_even or '#f5f7fb'))
+        place((col_x(ci), row_y(ri + head), span_w(ci, colspan), span_h(ri + head, rowspan)), laid.lines[index], body_size, body_weight, body_size * line_height,
+              (cell.align if cell and cell.align else column.align or (grid.align if grid.align_set else codes[0])),
+              (cell.valign if cell and cell.valign else column.valign or (grid.valign if grid.valign_set else codes[1])), fill,
+              cell.color if cell and cell.color else grid.font.color or colour)
+    return {'primitives': primitives, 'width': sum(laid.widths), 'height': sum(laid.heights)}
+
+
+def table_primitives(columns: Sequence[Mapping[str, Any]], rows: Sequence[Sequence[Any]], x: float, y: float, width: float, props: Mapping[str, Any],
+                     raw: Any = None) -> tuple[list[dict[str, Any]], float, float]:
+    """The primitives of a record table, the height of the table and its caption, and the width the table takes."""
+    size = number(path_value(props, 'style.font_size'), 16)
+    font = text_of(path_value(props, 'style.font'), 'sans')
+    colour = text_of(path_value(props, 'text.color'), '#1f2933')
+    table = record_grid(columns, rows, x, y, width, props, raw)
+    if table.get('error'):
+        return [_label(table['error'], x + 8, y + 24, size, colour, font)], 40.0, width
+    note, note_height = _note(NOTE, x + 8, y + table['height'] + 22, max(120.0, table['width']) - 16, 11, colour, lambda value: fonts.text_width(value, font, 11, 400), 4, font)
+    return [*table['primitives'], *note], table['height'] + note_height + 26, table['width']
 
 
 def build(props: Mapping[str, Any], view_id: str, records: Sequence[parse.Record], diagnostics: list[dict[str, Any]]) -> tuple[list[dict[str, Any]], tuple[float, float]]:
@@ -386,7 +508,8 @@ def build(props: Mapping[str, Any], view_id: str, records: Sequence[parse.Record
     diagnostics.extend(data['diagnostics'])
     options = mapping(mapping(props.get('projection')).get('options'))
     width = number(options.get('width'), max(32.0, VIEW_WIDTH - 64))
-    prims, height = table_primitives(data['columns'], data['rows'], ORIGIN_X, ORIGIN_Y, width, props)
-    bounds = {'x': ORIGIN_X, 'y': ORIGIN_Y, 'width': width, 'height': height}
+    prims, height, drawn_width = table_primitives(data['columns'], data['rows'], ORIGIN_X, ORIGIN_Y, width, props, options.get('grid'))
+    table_width = max(drawn_width, 120.0)                                      # the item is at least 120 wide (project-core.ts)
+    bounds = {'x': ORIGIN_X, 'y': ORIGIN_Y, 'width': table_width, 'height': height}
     item = {'target': view_id, 'layer': 'content', 'bounds': bounds, 'transform': [1, 0, 0, 1, 0, 0], 'primitives': prims}
-    return [item], (max(VIEW_WIDTH, width + 64), height + 90)
+    return [item], (max(VIEW_WIDTH, table_width + 64), height + 120)          # the table and its place (58 down, 32 in) plus the 30 of the footer band: 62 below the content

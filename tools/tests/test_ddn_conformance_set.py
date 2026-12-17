@@ -22,19 +22,20 @@ from pgadmin.cdeadmin.ddn_render.card import absolute  # noqa: E402
 CONFORMANCE = Path(os.environ.get('CDEADMIN_DDN_CONFORMANCE', '/home/dcalford/Sandbox/Diagram-Design-Notation/standard/conformance'))
 TOLERANCE = 0.02
 # Cases 383 and 010 matched after the 2026-12-16 refresh (DDN revision 0e72a0af0) and left the list, as did 397, 398, 404, 426, 443 and 477 below.
-KNOWN_DIFFERENT = {'006', '055', '076', '131', '147', '153', '157', '158', '160', '176', '177'}
+KNOWN_DIFFERENT = {
+    '006', '055', '076', '131', '147', '153', '157', '158', '160', '176', '177',
+}
 # DDN inserted the twelve extruded-chart cases 387 to 398 on 2026-12-13 and numbered every later case 12 higher; the numbers below follow the new numbering.
 # Open renderer work, not yet reported as differences in the geometry: DDN specified the matrices (RACI, CRUD, relationships, heatmap, strategy
 # matrices, story map), the maps (outlines, symbols, choropleths) and one more timeline case on 2026-12-11 and 12; the server-side renderer does not
 # implement them yet (docs/ALPHA400_FINDINGS.md, finding 119). Each case leaves this list when it matches (the second test asks for it).
 NOT_YET_IMPLEMENTED = {
-    '399', '400', '401', '402', '403', '405', '406', '407', '408',
-    '411', '412', '413', '414', '415', '417', '418', '419', '420',
-    '421', '422', '423', '424', '425', '428', '429', '430', '432',
-    '433', '434', '437', '465', '466', '467', '468', '469', '470',
-    '471', '472', '473', '474', '475', '476', '478', '479', '480',
-    '481', '482', '483', '484', '485', '486', '487', '488', '490',
-    '491', '492', '493', '496', '497', '498', '499',
+    '399', '400', '401', '402', '403', '405', '406', '407', '408', '411', '412', '413',
+    '414', '415', '417', '418', '419', '420', '421', '422', '423', '424', '425', '428',
+    '429', '430', '432', '433', '434', '437', '465', '466', '467', '468', '469', '470',
+    '471', '472', '473', '474', '475', '476', '478', '479', '480', '481', '482', '483',
+    '484', '485', '486', '487', '488', '490', '491', '492', '493', '496', '497', '498',
+    '499',
 }
 # Extruded charts (`iso: true`, `depth`), rendering-chart-extruded.md, added by DDN on 2026-12-13: not yet drawn by the server-side renderer.
 EXTRUDED_CHARTS = {
@@ -49,11 +50,9 @@ GRID_SETTINGS = {
     '511', '512', '513', '514', '515', '516', '518', '527', '528', '529', '530', '531',
     '532', '533', '534', '535', '536', '537', '538', '539', '540', '541', '542', '543',
     '544', '545', '546', '547', '548', '549', '550', '551', '552', '553', '554', '555',
-    '556', '557', '558', '559', '560', '561', '562', '563', '564', '565', '566', '567',
-    '568', '569', '570', '571', '572', '573', '574', '575', '576', '577', '578', '579',
-    '580', '581', '582', '583', '584', '585', '586', '587', '588', '589', '590', '591',
-    '592', '593', '594', '595', '596', '597', '612', '613', '625', '626', '627', '628',
-    '629', '630',
+    '556', '557', '558', '573', '574', '575', '576', '577', '578', '579', '580', '581',
+    '582', '583', '584', '585', '586', '587', '588', '589', '590', '591', '592', '593',
+    '594', '595', '596', '597', '612', '613', '625', '626', '627', '628', '629', '630',
 }
 # Diagram types DDN added from 2026-12-12 (gantt chart, Kanban, flow metrics, resource load, lineage, incident timeline, SIPOC, PDCA, DMAIC, 8D, five whys, A3,
 # force field, interrelationship, PDPC, backlog, daily board, review, retrospective, definition of done, burndown). No ScratchRobin designer draws them yet
