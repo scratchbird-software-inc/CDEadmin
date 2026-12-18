@@ -397,7 +397,8 @@ PROCESS_MODULES = {
     'incident.timeline@1': 'proc_incident', 'sipoc.table@1': 'proc_sipoc', 'pdca.cycle@1': 'proc_pdca', 'dmaic.project@1': 'proc_dmaic', 'eightd.report@1': 'proc_eightd',
     'whys.tree@1': 'proc_whys', 'a3.sheet@1': 'proc_a3', 'force.field@1': 'proc_force', 'irel.diagram@1': 'proc_irel', 'pdpc.chart@1': 'proc_pdpc',
     'backlog.list@1': 'proc_backlog', 'daily.board@1': 'proc_daily', 'review.sheet@1': 'proc_review', 'retro.board@1': 'proc_retro', 'dod.sheet@1': 'proc_dod',
-    'burndown.chart@1': 'proc_burndown', 'okr.tree@1': 'proc_okr'}
+    'burndown.chart@1': 'proc_burndown', 'okr.tree@1': 'proc_okr',
+    'smap.map@1': 'proc_smap', 'scen.board@1': 'proc_scen'}
 
 
 def _with_cards(items: list[dict[str, Any]], cards: Mapping[str, dict[str, Any]]) -> list[dict[str, Any]]:

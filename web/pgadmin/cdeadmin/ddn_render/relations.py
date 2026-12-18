@@ -126,7 +126,10 @@ def _char_factor(ch: str) -> float:
 
 def label_width(value: str, size: float) -> float:
     """Section 2: the fixed estimate, not the font measurement, so every program counts the same boxes."""
-    return sum(_char_factor(ch) * size for ch in value) + 8
+    total = 0.0
+    for ch in value:                           # a plain left-to-right sum, as the reference adds it: Python 3.12's sum() of floats is compensated and can differ in the last bit (164.00000000000003 against 164)
+        total += _char_factor(ch) * size
+    return total + 8
 
 
 def label_box(value: str, x: float, y: float, size: float, anchor: str = 'start') -> Box:
