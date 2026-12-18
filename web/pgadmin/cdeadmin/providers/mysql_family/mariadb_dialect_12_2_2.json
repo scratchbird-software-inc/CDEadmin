@@ -38203,7 +38203,7 @@
       "evidence_kind": "parser_acceptance",
       "format": "cdeadmin.relational-provider-live-verification.v1",
       "license_id": "PostgreSQL",
-      "sha256": "8a7ad1870bc93bd3beff004c1c1efa4d9e43fda7c21b7f8e02ac1ea177f9459d"
+      "sha256": "77b0a2e527390ed3a732399789314ea136b68337fc44ca2d899f27563f6cea92"
     },
     {
       "artifact": "mariadb-12.2.2-generic-tasks-current.json",
@@ -38212,7 +38212,7 @@
       "evidence_kind": "live_execution",
       "format": "cdeadmin.relational-provider-live-verification.v1",
       "license_id": "PostgreSQL",
-      "sha256": "8a7ad1870bc93bd3beff004c1c1efa4d9e43fda7c21b7f8e02ac1ea177f9459d"
+      "sha256": "77b0a2e527390ed3a732399789314ea136b68337fc44ca2d899f27563f6cea92"
     },
     {
       "artifact": "mariadb-12.2.2-partitions-current.json",
@@ -38221,7 +38221,7 @@
       "evidence_kind": "parser_acceptance",
       "format": "JSON native execution and independent observation summary",
       "license_id": "PostgreSQL",
-      "sha256": "97cb7acf0de6fd464750df1766db4aa389ef85322bc515ba020b73e712d99670"
+      "sha256": "a5407953bd8dddc467d0171e2049f47c7bc6ec01d90ddfd2c688d61e19c66dcb"
     },
     {
       "artifact": "mariadb-12.2.2-partitions-current.json",
@@ -38230,7 +38230,7 @@
       "evidence_kind": "live_execution",
       "format": "JSON native execution and independent observation summary",
       "license_id": "PostgreSQL",
-      "sha256": "97cb7acf0de6fd464750df1766db4aa389ef85322bc515ba020b73e712d99670"
+      "sha256": "a5407953bd8dddc467d0171e2049f47c7bc6ec01d90ddfd2c688d61e19c66dcb"
     },
     {
       "artifact": "mariadb-12.2.2-server_objects-current.json",
@@ -38239,7 +38239,7 @@
       "evidence_kind": "parser_acceptance",
       "format": "JSON native execution and independent observation summary",
       "license_id": "PostgreSQL",
-      "sha256": "99ba9a21752226121c810ed45aba54f74bb05be0b5ef1c36cf70ae062881703f"
+      "sha256": "fd81527c4ec031b85f6b107341c660384873d4b36eebb7cdcaf2309d4e2f9ff8"
     },
     {
       "artifact": "mariadb-12.2.2-server_objects-current.json",
@@ -38248,7 +38248,7 @@
       "evidence_kind": "live_execution",
       "format": "JSON native execution and independent observation summary",
       "license_id": "PostgreSQL",
-      "sha256": "99ba9a21752226121c810ed45aba54f74bb05be0b5ef1c36cf70ae062881703f"
+      "sha256": "fd81527c4ec031b85f6b107341c660384873d4b36eebb7cdcaf2309d4e2f9ff8"
     },
     {
       "artifact": "mariadb-12.2.2-server_management-current.json",
@@ -38257,7 +38257,7 @@
       "evidence_kind": "parser_acceptance",
       "format": "JSON native execution and independent observation summary",
       "license_id": "PostgreSQL",
-      "sha256": "a69daca5fa433007ed35e0ab2cdb4a61ccc1438dd76eae65a395389c1dcaf19a"
+      "sha256": "1fb5540440d0ddab097589050a090af3adaed3c07b69b3805d6b87a1c830c882"
     },
     {
       "artifact": "mariadb-12.2.2-server_management-current.json",
@@ -38266,7 +38266,7 @@
       "evidence_kind": "live_execution",
       "format": "JSON native execution and independent observation summary",
       "license_id": "PostgreSQL",
-      "sha256": "a69daca5fa433007ed35e0ab2cdb4a61ccc1438dd76eae65a395389c1dcaf19a"
+      "sha256": "1fb5540440d0ddab097589050a090af3adaed3c07b69b3805d6b87a1c830c882"
     },
     {
       "artifact": "mariadb-12.2.2-extended_tasks-current.json",
@@ -38275,7 +38275,7 @@
       "evidence_kind": "parser_acceptance",
       "format": "JSON native execution and independent observation summary",
       "license_id": "PostgreSQL",
-      "sha256": "5150aa0ed87d38a58aab7008fabab85756a3ddaf2038529a708d54437397c711"
+      "sha256": "1fd0ca58dab6e08a3f64d0b81635a2279c73b006e77ab4356d7eb76b68f1c817"
     },
     {
       "artifact": "mariadb-12.2.2-extended_tasks-current.json",
@@ -38284,7 +38284,7 @@
       "evidence_kind": "live_execution",
       "format": "JSON native execution and independent observation summary",
       "license_id": "PostgreSQL",
-      "sha256": "5150aa0ed87d38a58aab7008fabab85756a3ddaf2038529a708d54437397c711"
+      "sha256": "1fd0ca58dab6e08a3f64d0b81635a2279c73b006e77ab4356d7eb76b68f1c817"
     }
   ],
   "provider_id": "org.cdeadmin.mariadb",

@@ -389,15 +389,22 @@ The declared administration task set is 129 tasks
 in the owner work area ``temp-workarea/ft_mariadb/tasks_gate``) produced live
 execution receipts that together name all 129 task ids: generic runner 65,
 partitions and packages 20, server objects 5, server management 20, extended
-tasks 21 (two ids appear in two jobs). The gate itself still reports
-*incomplete*: the generic job records one object-operation failure,
-``database.backup_logical`` (the shared native-logical validator refuses the four
-form defaults ``compress_connection``, ``default_character_set``, ``dump_history`` and
-``max_allowed_packet`` that the shared portfolio catalog supplies), so its
-receipt is not accepted by the reconciliation and the 65 generic ids are not
-counted until that is fixed. The five receipt files named in the dialect
-inventory's proof records were not on disk; this run's receipts replace them in
-content but have different hashes, and the recorded hashes are not yet updated.
+tasks 21 (two ids appear in two jobs). That first run reported the gate
+*incomplete*: the generic job recorded one failure, ``database.backup_logical``,
+because the portfolio catalog offered logical backup and restore options
+(``dump_history``, ``as_of``, ``default_character_set``, ``compress_connection``,
+``max_allowed_packet``, ``binary_mode``) that the native logical path does not
+implement and the shared validator refuses. Those options were removed from the
+two forms and from the qualification callers. The rerun on 18 December 2026
+(source revision after commit de5323cfb, the tree unchanged during the run) reports
+``complete: true``: all five jobs pass, 129 task ids qualified, none missing or
+unexpected. The five receipts were retained in the owner reports folder
+(``progress_reports/audit-2026-12-17/mariadb-task-receipts``) and their hashes are
+recorded in the dialect inventory's proof records. The gate qualifies the
+declared tasks against the live 12.2.2 server only; it is not browser, platform or
+archive acceptance, and the vendor-tool dependence recorded elsewhere on this page
+remains in progress. The options removed from the backup and restore forms are
+not offered until they are implemented natively.
 Independent
 catalog reconciliation compares 30 categories and ten native DDN child-fact sets
 for privileged and restricted accounts, and checks navigator reachability, exact

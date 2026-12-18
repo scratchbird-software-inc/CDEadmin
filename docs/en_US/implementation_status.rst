@@ -110,10 +110,9 @@ versions named there.
        ScratchBird; current Windows and macOS runs.
    * - **MariaDB**
      - Its own catalog, history, monitoring and diagram workflows (it is not
-       treated as MySQL). 129 declared tasks; a 17 December 2026 live run produced receipts naming all 129,
-       but the consolidated gate is incomplete (one failing logical-backup operation).
-     - Reconcile the remaining task receipts, then the same end-to-end and
-       browser review.
+       treated as MySQL). 129 declared tasks; the consolidated live gate on 18 December 2026 qualifies all 129
+       (``complete: true``).
+     - The same end-to-end and browser review; vendor-tool replacements.
    * - **Firebird** (server and embedded)
      - All 128 declared server administration tasks pass through 24 native
        checks. Embedded Firebird has its own profile and passed its attachment

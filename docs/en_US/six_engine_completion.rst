@@ -436,9 +436,8 @@ all four product requirements above.
        or all native operational families. History native acceptance is blocked.
    * - MariaDB
      - Independent 30-category reconciliation and native DDN child facts;
-       129 declared administration tasks: live receipts name all 129 (17 December
-       2026 run), but the consolidated gate is incomplete until one generic-job
-       failure, ``database.backup_logical``, is fixed.
+       129 declared administration tasks: the consolidated live gate qualifies all 129
+       (18 December 2026 run, ``complete: true``).
      - MariaDB catalog-backed completion is wired (``mariadb_completion.py``;
        ``test_mariadb_completion`` passes, 17 December 2026). Source checking is the
        server's PREPARE per statement and needs a live session; there is no offline
