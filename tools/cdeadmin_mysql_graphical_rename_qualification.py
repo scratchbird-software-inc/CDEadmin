@@ -37,8 +37,11 @@ def qualify(options,output):
             catalog=build_export(captured['resources'],endpoint_id='ep',target_id='target',generation=captured['generation'],engine='mysql')['snapshot']
             original=build_diagram(captured['resources'],{'endpoint_id':'ep','database_target_id':'target'})['snapshot']
             edited=deepcopy(original)
-            source=edited['files']['relations.ddn'];assert source.count('"note" {')==1
-            edited['files']['relations.ddn']=source.replace('"note" {','"memo`é" {')
+            source=edited['files']['relations.ddn']
+            # The ERD is the DDN element/record dialect: a field is an ``element ... as "field"`` titled with its column name and
+            # mirrored by a ``field_title_json`` relations record (the old ``"note" {`` field-block form no longer exists).
+            assert source.count('title "note"')==2 and source.count('field_title_json """note"""')==1
+            edited['files']['relations.ddn']=source.replace('title "note"','title "memo`é"').replace('field_title_json """note"""','field_title_json """memo`é"""')
             handed=handoff(catalog,original,edited,engine='mysql',allow_column_renames=True)
             before=read_catalog(handed['baseline'],engine='mysql');desired=read_catalog(handed['desired'],engine='mysql')
             row=next(row for row in desired['rows'].values() if row['kind']=='table')

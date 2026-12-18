@@ -82,11 +82,23 @@ def test_native_catalog_adds_untyped_generated_and_empty_table_definitions(tmp_p
             assert connection.execute('SELECT doubled,stored FROM owned').fetchone()==(16,17)
 
 
+def _add_column_check_tests_existing_rows():
+    """ALTER TABLE ... ADD COLUMN with a CHECK refuses when existing rows violate
+    it only in newer SQLite releases (the 3.35.0 floor adds the column and keeps
+    the rows); the refusal under test belongs to the engine, not to ScratchRobin."""
+    with closing(sqlite3.connect(':memory:')) as probe:
+        probe.execute('CREATE TABLE t(a)');probe.execute('INSERT INTO t VALUES(1)')
+        try:probe.execute('ALTER TABLE t ADD COLUMN b CHECK(b<0) DEFAULT 5')
+        except sqlite3.Error:return True
+        return False
+
+
 @pytest.mark.parametrize('clause,message',[
     ('stored AS (id * 2) STORED','STORED'),
     ('stamp TEXT DEFAULT CURRENT_TIMESTAMP','non-constant'),
     ('must_have TEXT NOT NULL','NOT NULL'),
-    ('checked INTEGER CHECK(id < 0)','CHECK'),
+    pytest.param('checked INTEGER CHECK(id < 0)','CHECK',marks=pytest.mark.skipif(not _add_column_check_tests_existing_rows(),
+        reason='not run: this SQLite runtime does not test existing rows against an added CHECK (3.35.0)')),
 ])
 def test_actual_rows_own_native_refusal_and_prior_stages_roll_back(tmp_path,clause,message):
     path=tmp_path/'native-refusal.sqlite';baseline,desired=models(path,['first_untyped',clause])
@@ -141,6 +153,7 @@ def test_catalog_append_revalidates_parent_and_children_under_write_lock(tmp_pat
         assert 'extra' not in [item[1] for item in connection.execute('PRAGMA table_xinfo(owned)')]
 
 
+@pytest.mark.skipif(sqlite3.sqlite_version_info<(3,37,0),reason='not run: STRICT tables need SQLite 3.37.0 or later')
 def test_native_append_keeps_strict_without_rowid_and_foreign_key_definitions(tmp_path):
     path=tmp_path/'strict.sqlite'
     baseline,desired=models(path,['extra TEXT','linked INTEGER REFERENCES parent(id)'],base=(

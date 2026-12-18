@@ -1,9 +1,9 @@
 SQLite driver development and platform qualification
 ===================================================
 
-*Documentation last reviewed: 4 December 2026, for Alpha 0.4 (in preparation, not yet released). Checked against the pins and tooling that day: the engine version equals `tools/reference_engine_demos/engine_versions.json`; each driver version named equals its pin (`requirements.txt`, `tools/reference_engine_demos/requirements.txt`, the provider's approved-version set) and the installed package; every script path named exists. The functional checklists, receipts, platform steps and behaviour described were not re-run.*
+*Documentation last reviewed: 18 December 2026 for the version-gated tests below (rest as checked 4 December 2026), for Alpha 0.4 (in preparation, not yet released). Checked against the pins and tooling that day: the engine version equals `tools/reference_engine_demos/engine_versions.json`; each driver version named equals its pin (`requirements.txt`, `tools/reference_engine_demos/requirements.txt`, the provider's approved-version set) and the installed package; every script path named exists. The functional checklists, receipts, platform steps and behaviour described were not re-run.*
 
-The admitted profile is SQLite 3.53.0 through Python's ``sqlite3`` module.
+The reference profile is SQLite 3.53.0 through Python's ``sqlite3`` module; any runtime from the 3.35.0 floor is admitted (see the note below).
 The Python version alone does not identify the embedded SQLite runtime. Bundle
 and test the actual library used by the application's Python interpreter;
 never replace the operating system's SQLite library. This profile's native
@@ -37,6 +37,16 @@ packaging ``_sqlite3`` and its native library.
    gates qualify the 3.53.0 reference only; other versions are qualified by
    the live task proof and the version matrix, which needs a Python whose
    ``_sqlite3`` links libsqlite3 dynamically.
+
+   Test gating (2026-12-18): a test that needs a feature the runtime lacks
+   probes the runtime and skips with the reason, and a companion test asserts
+   the refusal where one exists: ``test_older_runtime_refuses_constraint_alter_forms_without_mutation``
+   and ``test_runtime_without_drop_column_authorization_refuses`` in
+   ``test_sqlite_retained_alter.py``, ``test_runtime_without_fts_flush_rolls_back_and_preserves_pending_work``
+   in ``test_sqlite_fts_maintenance.py``. Suites run on a tracked runtime with
+   ``LD_LIBRARY_PATH=tools/reference_engine_demos/runtime/sqlite-tracked/<version>/lib``
+   (the interpreter's ``_sqlite3`` links libsqlite3 dynamically); ``conftest.py``
+   then selects the matching tracked CLI.
 
 Check the interpreter which will run ScratchRobin::
 

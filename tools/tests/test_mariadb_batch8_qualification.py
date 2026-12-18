@@ -97,7 +97,11 @@ def test_mariadb_proof_provenance_and_task_reconciliation_are_100_percent_resolv
 
 def test_catalog_reader_preserves_15s_deadline_and_recovers_semaphore_slots():
     src = inspect.getsource(catalog_import)
-    assert 'timeout=15' in src
+    # Stale 'timeout=15' assertion updated: commit 7370584d9 made the reader deadline
+    # bounded and configurable (60 s default, CDEADMIN_DDN_READER_TIMEOUT, floor 5 s)
+    # because a loaded host needs more than 15 s. The deadline must still exist and be passed to subprocess.run.
+    assert 'timeout=_reader_timeout()' in src
+    assert catalog_import._reader_timeout() >= 5.0
     assert 'BoundedSemaphore(2)' in src
     assert catalog_import._SLOTS._initial_value == 2
 

@@ -115,7 +115,9 @@ def help_text(name):
 def dump(individual, quiet, locator, fork, limit, reader):
     spc, db, rel = locator
     name = FORK_NAMES[fork]
-    if limit != INVALID_BLOCK:
+    # --quiet prints nothing. PostgreSQL 18.3 still printed the "limit" line under -q; the current minor
+    # (18.7, observed 2026-12-17 on the same summary files) is silent, as its help text says, so follow it.
+    if limit != INVALID_BLOCK and not quiet:
         print('TS %u, DB %u, REL %u, FORK %s: limit %u' % (spc, db, rel, name, limit))
     blocks = reader.blocks()
     if quiet:

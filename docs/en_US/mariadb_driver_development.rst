@@ -1,7 +1,7 @@
 MariaDB driver development and platform handoff
 ===============================================
 
-*Documentation last reviewed: 4 December 2026, for Alpha 0.4 (in preparation, not yet released). Checked against the pins and tooling that day: the engine version equals `tools/reference_engine_demos/engine_versions.json`; each driver version named equals its pin (`requirements.txt`, `tools/reference_engine_demos/requirements.txt`, the provider's approved-version set) and the installed package; every script path named exists. The functional checklists, receipts, platform steps and behaviour described were not re-run.*
+*Vendor-CLI status note added 17 December 2026. Documentation last reviewed: 4 December 2026, for Alpha 0.4 (in preparation, not yet released). Checked against the pins and tooling that day: the engine version equals `tools/reference_engine_demos/engine_versions.json`; each driver version named equals its pin (`requirements.txt`, `tools/reference_engine_demos/requirements.txt`, the provider's approved-version set) and the installed package; every script path named exists. The functional checklists, receipts, platform steps and behaviour described were not re-run.*
 
 Full engine acceptance is governed by ``mariadb_functional_completion.rst``.
 Driver qualification alone does not close that checklist.
@@ -115,8 +115,12 @@ reconnect is rejected; failover applies before session establishment only.
 
 MariaDB native LOCAL import supports its own Boolean switch; MySQL's optional
 path-restricted import setting is not advertised for this connector. Native
-administrative executables remain separately installed MariaDB tools and keep
-their existing grants/workspace restrictions. These driver receipts do not claim
+administrative executables (``mariadb-backup``, ``mariadb-binlog``, ``mariadb-upgrade``,
+the offline Aria/MyISAM/InnoDB file tools and ``mariadb-slap``) remain separately installed
+MariaDB tools and keep their existing grants/workspace restrictions. Under the owner's
+rule that vendor-CLI dependence is work in progress, the operations that call them are
+in progress until native replacements exist; ``check_upgrade_required`` has only been
+round-tripped against exact 12.2.2 tools. These driver receipts do not claim
 blanket console, management workflow or platform UX acceptance.
 
 Original-session diagnostics and passive status

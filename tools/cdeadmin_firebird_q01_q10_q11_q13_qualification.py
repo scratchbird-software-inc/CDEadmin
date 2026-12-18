@@ -960,7 +960,14 @@ def run_all(runtime, output):
         }
     assert version_probes['5.0.4']['network_profile_admitted'] is True
     assert version_probes['5.0.4']['embedded_profile_admitted'] is True
-    assert all(not version_probes[v]['network_profile_admitted'] for v in ('3.0.0', '3.0.13', '4.0.5', '5.0.3', '5.0.5', '6.0.0'))
+    # Owner direction 2026-12-11 (sdk/version_policy.py): the profile admits every Firebird series the project still
+    # supports (3.0, 4.0, 5.0), not only the exact reference version this check assumed before that direction. Those
+    # admitted series are reported 'untested_in_range'; 6.0 is an alpha series and stays refused ('unlisted').
+    assert all(version_probes[v]['network_profile_admitted'] and version_probes[v]['embedded_profile_admitted']
+               for v in ('3.0.0', '3.0.13', '4.0.5', '5.0.3', '5.0.5'))
+    assert all(version_probes[v]['support_status'] == 'untested_in_range' for v in ('3.0.0', '3.0.13', '4.0.5', '5.0.3', '5.0.5'))
+    assert version_probes['5.0.4']['support_status'] == 'reference'
+    assert not version_probes['6.0.0']['network_profile_admitted'] and not version_probes['6.0.0']['embedded_profile_admitted']
 
     with tempfile.TemporaryDirectory(prefix='cdeadmin-fb-qbatch4-') as temp:
         area = Path(temp).resolve()

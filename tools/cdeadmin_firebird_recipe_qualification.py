@@ -44,7 +44,11 @@ def qualify(runtime, output):
             root = Path(area)
             stage = root/'runtime'
             _stage_runtime(runtime, stage)
-            (stage/'firebird.conf').write_text('Providers = Engine13\nSecurityDatabase = ' +
+            # SuperClassic: the application store is a Firebird file since 2026-11-29, and the fresh-process
+            # read below must open it while this process still has the embedded engine loaded. The default
+            # SuperServer mode gives one process exclusive use of the file ("Database already opened with
+            # engine instance, incompatible with current").
+            (stage/'firebird.conf').write_text('ServerMode = SuperClassic\nProviders = Engine13\nSecurityDatabase = ' +
                                                str(stage/'security5.fdb')+'\n')
             (stage/'databases.conf').write_text('')
             os.environ.update(FIREBIRD=str(stage), FIREBIRD_LOCK=str(stage/'lock'),

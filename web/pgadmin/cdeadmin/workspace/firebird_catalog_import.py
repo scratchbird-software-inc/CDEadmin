@@ -82,6 +82,9 @@ def _read_catalog(source, node, *, engine, verify):
                                 capture_output=True, timeout=_reader_timeout(), env=env, check=False)
         if result.returncode:
             message = 'Invalid or unsupported native catalog DDN document'
+            if not result.stdout.strip():
+                # No diagnostics at all: the reader was killed or failed to run, which is not a verdict on the document.
+                message += ' (the DDN reader exited with code %s and reported nothing)' % result.returncode
             # Admit codes and source offsets only; never parser messages/source.
             try:
                 diagnostics = json.loads(result.stdout)['diagnostics']

@@ -467,6 +467,19 @@ def _relational_editor_evidence(provider, request, engine):
             return None
         return resource
 
+    def duckdb_comment(resource):
+        # DuckDB COMMENT ON is a dialect-dependent generated task for seven
+        # resource kinds (table, column, view, index, sequence, type, macro).
+        # Exercise each one live so dialect qualification covers it.
+        if engine == 'duckdb' and resource is not None:
+            attempt(
+                f"{resource['resource_kind']}.comment",
+                resource['resource_kind'], 'comment', {
+                    'comment': 'cde qualification comment',
+                    'confirmation': resource['display_name'],
+                }, resource,
+            )
+
     resources = provider.list_resources(request)
     qualification = _target(resources, 'table', 'qualification')
     if qualification is None:
@@ -772,6 +785,7 @@ def _relational_editor_evidence(provider, request, engine):
 
     if qualification is not None:
         qualified_table = '.'.join(qualification['display_path'])
+        duckdb_comment(qualification)
         if attempt(
             'column.create', 'column', 'create', {
                 'name': 'editor_note', 'table': qualified_table,
@@ -781,6 +795,7 @@ def _relational_editor_evidence(provider, request, engine):
         ):
             resources = provider.list_resources(request)
             column = _target(resources, 'column', 'editor_note')
+            duckdb_comment(column)
             if column is not None and provider.client.supports_admin_operation(
                     'column', 'alter'):
                 attempt(
@@ -823,6 +838,7 @@ def _relational_editor_evidence(provider, request, engine):
             view = inspect_created(
                 'view.inspect', 'view', 'cde_editor_view'
             )
+            duckdb_comment(view)
             if view is not None:
                 if provider.client.supports_admin_operation('view', 'alter'):
                     attempt(
@@ -934,6 +950,7 @@ def _relational_editor_evidence(provider, request, engine):
                 index = inspect_created(
                     'index.inspect', 'index', 'cde_editor_index'
                 )
+                duckdb_comment(index)
             if index is not None:
                 if provider.client.supports_admin_operation('index', 'alter'):
                     attempt(
@@ -3000,6 +3017,7 @@ def _relational_editor_evidence(provider, request, engine):
             sequence = inspect_created(
                 'sequence.inspect', 'sequence', 'cde_editor_sequence'
             )
+            duckdb_comment(sequence)
             if sequence is not None:
                 attempt(
                     'sequence.drop', 'sequence', 'drop', {
@@ -3048,6 +3066,7 @@ def _relational_editor_evidence(provider, request, engine):
             data_type = inspect_created(
                 'type.inspect', 'type', 'cde_editor_mood'
             )
+            duckdb_comment(data_type)
             if data_type is not None:
                 attempt(
                     'type.drop', 'type', 'drop', {
@@ -3065,6 +3084,7 @@ def _relational_editor_evidence(provider, request, engine):
             macro = inspect_created(
                 'macro.inspect', 'macro', 'cde_editor_double'
             )
+            duckdb_comment(macro)
             if macro is not None:
                 attempt(
                     'macro.alter', 'macro', 'alter', {

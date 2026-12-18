@@ -12,6 +12,21 @@ from pgadmin.cdeadmin.workspace.sqlite_schema_plan import plan
 from pgadmin.cdeadmin.workspace.sqlite_schema_apply import SQLiteSchemaApplications, apply_review
 
 
+def _runtime_accepts(statement):
+    with sqlite3.connect(':memory:') as probe:
+        try:
+            probe.execute(statement)
+            return True
+        except sqlite3.Error:
+            return False
+
+
+# STRICT tables arrived in SQLite 3.37.0; the 3.35.0 floor refuses the keyword
+# (test_sqlite_table_options.py covers that refusal).
+NEEDS_STRICT = pytest.mark.skipif(not _runtime_accepts('CREATE TABLE strict_probe(a INT) STRICT'),
+                                  reason='not run: STRICT tables need SQLite 3.37.0 or later')
+
+
 def reviewed(tmp_path, initial, target, *, extra=()):
     path, desired_path = tmp_path / 'live.sqlite', tmp_path / 'desired.sqlite'
     for file, source in ((path, initial), (desired_path, target)):
@@ -48,6 +63,7 @@ def reviewed(tmp_path, initial, target, *, extra=()):
     return provider, route, path, desired_path, review
 
 
+@NEEDS_STRICT
 def test_types_generated_strict_unique_and_retained_bindings(tmp_path):
     provider, route, path, target_path, review = reviewed(tmp_path,
         'CREATE TABLE "main"."owned"(id INTEGER PRIMARY KEY, note TEXT, calculated INT AS(id*2) VIRTUAL)',
@@ -77,6 +93,7 @@ def test_types_generated_strict_unique_and_retained_bindings(tmp_path):
         provider.client.close()
 
 
+@NEEDS_STRICT
 def test_new_primary_key_storage_mode_and_foreign_key(tmp_path):
     provider, route, path, _, review = reviewed(tmp_path,
         'CREATE TABLE "main"."owned"(id INTEGER, code TEXT)',
@@ -99,7 +116,7 @@ def test_new_primary_key_storage_mode_and_foreign_key(tmp_path):
 
 @pytest.mark.parametrize('target,dependency', [
     ('(id INT, note TEXT UNIQUE)', None),
-    ('(id INT, note INT) STRICT', None),
+    pytest.param('(id INT, note INT) STRICT', None, marks=NEEDS_STRICT),
     ('(id INT CHECK(id>10), note TEXT)', None),
     ('(id INT REFERENCES parent(id), note TEXT)', None),
     ('(id INT)', 'CREATE VIEW retained AS SELECT note FROM owned'),

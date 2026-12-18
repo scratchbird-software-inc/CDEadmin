@@ -85,6 +85,32 @@ def program():
     return selected
 
 
+_SAFE_MODE = {}
+
+
+def _supports_safe_mode(executable):
+    """Whether this shell has the ``-safe`` option.
+
+    SQLite 3.35.0, the declared version floor, has no ``-safe`` option and
+    refuses to start with it ("unknown option"), so every rename dependency
+    rewrite failed on the floor version. Its ``-help`` text is the
+    authority. Without the option the script still runs in an empty
+    in-memory database, one statement per declaration and no shell
+    commands (shell_statement); only the shell's own safe mode is absent,
+    because that shell does not have one.
+    """
+    key = str(executable)
+    if key not in _SAFE_MODE:
+        try:
+            observed = observe_process([key, '-help'], workspace=str(Path(key).parent),
+                environment=dict(os.environ), input_bytes=b'', input_stream=None,
+                timeout=15, capture_limit=1 << 20)
+            _SAFE_MODE[key] = b'-safe' in bytes(observed['stdout']) + bytes(observed['stderr'])
+        except OSError:
+            _SAFE_MODE[key] = True
+    return _SAFE_MODE[key]
+
+
 def mappings(connection, selected, rebindings):
     relations = []
     for (name,) in connection.execute("SELECT name FROM sqlite_schema WHERE type='table' AND name NOT LIKE 'sqlite_%'"):
@@ -187,7 +213,7 @@ def rewrite(connection, declarations, selected, rebindings, *, view_columns=(),
     try:
         with tempfile.TemporaryDirectory(prefix='cde-sqlite-bind-') as directory:
             init = Path(directory) / 'empty-init'; init.write_bytes(b'')
-            observed = observe_process([str(executable), '-safe', '-batch', '-bail', '-init', str(init), ':memory:'],
+            observed = observe_process([str(executable), *(['-safe'] if _supports_safe_mode(executable) else []), '-batch', '-bail', '-init', str(init), ':memory:'],
                 workspace=directory, environment=dict(os.environ), input_bytes=script.encode('utf8'), input_stream=None,
                 timeout=30, capture_limit=LIMIT)
     except OSError:

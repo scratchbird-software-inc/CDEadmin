@@ -40,6 +40,9 @@ DOCKER_CONTEXT_RE = re.compile(r'^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$')
 SAFE_IDENT_RE = re.compile(r'^[A-Za-z0-9_@#$ -]{1,64}$')
 
 
+PROC_SCAN_SECONDS = 30.0
+
+
 class UtilityHostError(ValueError):
     """Raised when an execution-host precondition, path, or tool check fails."""
 
@@ -319,62 +322,85 @@ class LocalHostSession:
             except OSError:
                 continue
 
+        watched_names = {sp.name for sp in sentinel_paths}
+
         # 3. Scan /proc for running mysqld/mariadbd on datadir OR any open fd to watched_inodes
         daemon_names = {'mysqld', 'mariadbd', 'mysqld_safe', 'mariadbd-safe'}
         proc_root = Path('/proc')
-        if proc_root.is_dir():
-            fd_checked = 0
-            for entry in proc_root.iterdir():
-                if not entry.name.isdigit():
-                    continue
-                pid_int = int(entry.name)
-                if pid_int == os.getpid():
-                    continue
-                comm = ''
-                try:
-                    comm = (entry / 'comm').read_text(encoding='utf-8', errors='ignore').strip()
-                except OSError:
-                    continue
-                is_daemon = comm in daemon_names
-                if is_daemon:
+
+        def scan_proc():
+            if proc_root.is_dir():
+                fd_checked = 0
+                for entry in proc_root.iterdir():
+                    if not entry.name.isdigit():
+                        continue
+                    pid_int = int(entry.name)
+                    if pid_int == os.getpid():
+                        continue
+                    comm = ''
                     try:
-                        cwd_resolved = (entry / 'cwd').resolve()
-                        if cwd_resolved == datadir or datadir in cwd_resolved.parents:
-                            holder_pids.add(pid_int)
-                            reasons.append(f'daemon_cwd:{comm}:{pid_int}')
+                        comm = (entry / 'comm').read_text(encoding='utf-8', errors='ignore').strip()
                     except OSError:
-                        pass
-                    try:
-                        cmdline = (entry / 'cmdline').read_bytes().decode('utf-8', errors='ignore').replace('\x00', ' ')
-                        if str(datadir) in cmdline:
-                            holder_pids.add(pid_int)
-                            reasons.append(f'daemon_cmdline:{comm}:{pid_int}')
-                    except OSError:
-                        pass
-                try:
-                    for fd_entry in (entry / 'fd').iterdir():
-                        fd_checked += 1
-                        if fd_checked > 250000:
-                            break
+                        continue
+                    is_daemon = comm in daemon_names
+                    if is_daemon:
                         try:
-                            st = fd_entry.stat()
+                            cwd_resolved = (entry / 'cwd').resolve()
+                            if cwd_resolved == datadir or datadir in cwd_resolved.parents:
+                                holder_pids.add(pid_int)
+                                reasons.append(f'daemon_cwd:{comm}:{pid_int}')
                         except OSError:
-                            continue
-                        if (st.st_dev, st.st_ino) in watched_inodes:
-                            holder_pids.add(pid_int)
-                            reasons.append(f'open_fd_inode:{comm or "proc"}:{pid_int}')
-                            break
-                        if is_daemon and st.st_dev == datadir_stat.st_dev:
+                            pass
+                        try:
+                            cmdline = (entry / 'cmdline').read_bytes().decode('utf-8', errors='ignore').replace('\x00', ' ')
+                            if str(datadir) in cmdline:
+                                holder_pids.add(pid_int)
+                                reasons.append(f'daemon_cmdline:{comm}:{pid_int}')
+                        except OSError:
+                            pass
+                    try:
+                        for fd_entry in (entry / 'fd').iterdir():
+                            fd_checked += 1
+                            if fd_checked > 250000:
+                                break
                             try:
-                                target_link = Path(os.readlink(fd_entry))
-                                if target_link == datadir or datadir in target_link.parents:
-                                    holder_pids.add(pid_int)
-                                    reasons.append(f'daemon_open_fd:{comm}:{pid_int}')
-                                    break
+                                if not is_daemon:
+                                    # readlink reads only procfs link text and never touches the target
+                                    # filesystem; stat() of a descriptor on a hung FUSE mount blocks forever,
+                                    # so only descriptors named like a watched sentinel/target file are stat()ed.
+                                    link_name = Path(os.readlink(fd_entry).removesuffix(' (deleted)')).name
+                                    if link_name not in watched_names:
+                                        continue
                             except OSError:
-                                pass
-                except OSError:
-                    continue
+                                continue
+                            try:
+                                st = fd_entry.stat()
+                            except OSError:
+                                continue
+                            if (st.st_dev, st.st_ino) in watched_inodes:
+                                holder_pids.add(pid_int)
+                                reasons.append(f'open_fd_inode:{comm or "proc"}:{pid_int}')
+                                break
+                            if is_daemon and st.st_dev == datadir_stat.st_dev:
+                                try:
+                                    target_link = Path(os.readlink(fd_entry))
+                                    if target_link == datadir or datadir in target_link.parents:
+                                        holder_pids.add(pid_int)
+                                        reasons.append(f'daemon_open_fd:{comm}:{pid_int}')
+                                        break
+                                except OSError:
+                                    pass
+                    except OSError:
+                        continue
+
+        # stat() on a descriptor that lives on a hung FUSE mount blocks in the kernel and cannot be
+        # interrupted, so the scan runs in a daemon thread under a deadline. If it does not finish,
+        # absence of writers is not verified and the check fails closed.
+        scan_thread = threading.Thread(target=scan_proc, name='datadir-proc-scan', daemon=True)
+        scan_thread.start()
+        scan_thread.join(PROC_SCAN_SECONDS)
+        if scan_thread.is_alive():
+            reasons.append('proc_scan_incomplete')
 
         # 4. Non-mutating POSIX advisory lock probe on target files
         for tf in target_files:

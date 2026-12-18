@@ -1,10 +1,26 @@
 Firebird driver development and platform handoff
 ===============================================
 
-*Documentation last reviewed: 4 December 2026, for Alpha 0.4 (in preparation, not yet released). Checked against the pins and tooling that day: the engine version equals `tools/reference_engine_demos/engine_versions.json`; each driver version named equals its pin (`requirements.txt`, `tools/reference_engine_demos/requirements.txt`, the provider's approved-version set) and the installed package; every script path named exists. The functional checklists, receipts, platform steps and behaviour described were not re-run.*
+*Documentation last reviewed: 17 December 2026, for Alpha 0.4 (in preparation, not yet released). Checked against the pins and tooling that day: the engine version equals `tools/reference_engine_demos/engine_versions.json`; the driver pin equals `requirements.txt`, `tools/reference_engine_demos/requirements.txt` and the installed package; every script path named exists. The version-policy paragraph below was checked against `sdk/version_policy.py`, the capabilities file and live runs on Firebird 3.0.14, 4.0.7 and 5.0.4 containers (Linux only). The functional checklists, receipts, platform steps and behaviour described elsewhere were not all re-run.*
 
-ScratchRobin's Firebird provider targets Firebird 5.0.4 and currently pins
-``firebird-driver==1.10.11``. Both authenticated network attachments and local
+ScratchRobin's Firebird provider targets Firebird 5.0.4 (the reference and only
+*qualified* version) and currently pins ``firebird-driver==1.10.11``.
+
+Version policy (owner direction 2026-12-11, ``sdk/version_policy.py``): a server
+is admitted when the Firebird project still supports its series. The stable
+series 3.0, 4.0 and 5.0 are admitted; 2.5 (discontinued 24 June 2019) and 6.0
+(alpha, not a stable series) are refused. The capabilities file
+(``ui_descriptors/firebird/capabilities.json``) declares ``version_range``
+minimum 3.0.0 and tested ``["5.0.4"]``. Every admitted version other than 5.0.4
+is reported as ``untested_in_range``: it may connect, be listed and use the
+features whose own version gates pass, but it has no qualification of its own.
+Evidence on 2026-12-17: ``tools/tests/test_older_versions_live.py`` started
+``firebirdsql/firebird:3`` (3.0.14) and ``:4`` (4.0.7) containers, admitted both,
+listed their catalog (server, database, table, view, column, index, constraint,
+server-status; publications only from 4.0) through the 5.0.4 client library, and
+passed. That is admission and catalog listing, not a feature qualification; the
+other test files and qualification scripts run against 5.0.4 only, except the
+ODS migration tests, which build Firebird 3 and 4 databases as upgrade inputs. Both authenticated network attachments and local
 embedded attachments use the native Firebird client API. The backend team owns
 driver correctness, engine-specific operations, capability reporting and
 functional forms. Windows and macOS teams own native UX refinement and platform

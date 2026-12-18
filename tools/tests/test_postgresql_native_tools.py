@@ -160,6 +160,14 @@ def test_pg_walsummary_matches_on_real_summaries_in_every_mode(populated, tmp_pa
     assert files
     for mode in ((), ('-i',), ('-q',), ('--individual', '--quiet')):
         vendor, native = both('pg_walsummary', *mode, *files)
+        if ('-q' in mode or '--quiet' in mode) and vendor != native:
+            # PostgreSQL 18.3's pg_walsummary printed the ': limit N' lines even under --quiet; later minors (18.7
+            # checked 2026-12-17) are silent. Native follows the current minor. Accept the older oracle only when it
+            # shows exactly that defect (limit lines and nothing else), never a different difference.
+            assert native == (0, '', ''), mode
+            assert vendor[0] == 0 and vendor[2] == '' and vendor[1], mode
+            assert all(': limit ' in line for line in vendor[1].splitlines()), mode
+            continue
         assert vendor == native, mode
     assert vendor[0] == 0
     vendor, native = both('pg_walsummary', *files[:1], '-i')

@@ -270,7 +270,10 @@ def qualify(runtime, output):
 
             # 3. Foreign-owner server refusal + revoked maintenance_admin refusal + remote TCP vs same-host grant manifest.
             with app.test_request_context('/'):
-                other_user = User(username='restricted', email='restricted@example.invalid', password='x', active=True, auth_source='internal')
+                # The User model (and the schema create_all() builds for this isolated store) declares
+                # auth_source unique, so a second 'internal' user cannot exist beside the desktop user;
+                # the foreign owner only needs to be a different principal, so it uses another source.
+                other_user = User(username='restricted', email='restricted@example.invalid', password='x', active=True, auth_source='ldap')
                 db.session.add(other_user)
                 db.session.commit()
                 other_group = ServerGroup(user_id=other_user.id, name='Foreign group')

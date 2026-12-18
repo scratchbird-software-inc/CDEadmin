@@ -13,6 +13,23 @@ from test_sqlite_schema_virtual_creation import Context,workspace
 from types import SimpleNamespace
 from copy import deepcopy
 
+def _fts5_supported(settings):
+    """Keep the FTS5 settings this runtime accepts. ``secure-delete`` and
+    ``deletemerge`` arrived after SQLite 3.35.0 and ``insttoken`` in 3.53.0; an
+    older runtime refuses them (SQL logic error). The rebinding behaviour under
+    test does not depend on any one of them, only on preserving what is set."""
+    kept=[]
+    for key,value in settings:
+        with closing(sqlite3.connect(':memory:')) as probe:
+            probe.execute('CREATE VIRTUAL TABLE probe USING fts5(body)')
+            try:probe.execute('INSERT INTO probe(probe,rank) VALUES(?,?)',(key,value))
+            except sqlite3.Error:continue
+        kept.append((key,value))
+    return kept
+
+
+FTS5_FULL=_fts5_supported([('automerge',8),('usermerge',4),('crisismerge',10),('deletemerge',11),('pgsz',1024),('hashsize',16384),('rank','bm25(2.0)'),('secure-delete',1),('insttoken',1)])
+FTS5_ADDED=_fts5_supported([('automerge',8),('pgsz',1024),('rank','bm25(2.0)'),('secure-delete',1)])
 CASES=[(module,'owner',failure) for module in ('fts4','fts5') for failure in (None,'stale','rollback','denied','lost_commit')]
 CASES += [(module,mode,None) for module in ('fts4','fts5') for mode in ('chain','rowid','unrelated')]
 CASES += [(module,mode,failure) for module in ('fts4','fts5') for mode in ('public','public-chain')
@@ -38,7 +55,7 @@ def test_reviewed_native_external_content_rebinding_preserves_rows_and_settings(
         connection.execute('CREATE VIRTUAL TABLE '+quote(search)+' USING "'+module+'"(body,content=\'owner\'\'雪\''+(",content_rowid='id'" if module=='fts5' else ",languageid='lang'" if language else '')+')')
         connection.execute('INSERT INTO '+quote(search)+'('+quote(search)+") VALUES('rebuild')")
         if module=='fts5':
-            for key,value in [('automerge',8),('usermerge',4),('crisismerge',10),('deletemerge',11),('pgsz',1024),('hashsize',16384),('rank','bm25(2.0)'),('secure-delete',1),('insttoken',1)]:
+            for key,value in FTS5_FULL:
                 connection.execute('INSERT INTO '+quote(search)+'('+quote(search)+',rank) VALUES(?,?)',(key,value))
         else:connection.execute('INSERT INTO '+quote(search)+'('+quote(search)+") VALUES('automerge=4')")
         function='function' in mode;derived='derived' in mode
@@ -180,7 +197,7 @@ def test_native_fts_creation_preserves_settings_and_refuses_unreachable_catalog_
             connection.execute('CREATE TABLE owner(id INTEGER PRIMARY KEY)')
             if file==target:
                 connection.execute(source)
-                for key,value in [('automerge',8),('pgsz',1024),('rank','bm25(2.0)'),('secure-delete',1)]:connection.execute('INSERT INTO added(added,rank) VALUES(?,?)',(key,value))
+                for key,value in FTS5_ADDED:connection.execute('INSERT INTO added(added,rank) VALUES(?,?)',(key,value))
             connection.commit()
     provider=SQLiteProvider(Context(),SimpleNamespace(require=Mock()),_create_client());route={'database':str(path),'filesystem_root':str(tmp_path)}
     try:
@@ -205,5 +222,5 @@ def test_native_fts_creation_preserves_settings_and_refuses_unreachable_catalog_
         result=service.sqlite_schema_application('owned','sqlite_schema_apply',{'database_target_id':'file',**{key:reviewed[key] for key in ('review_id','review_digest')},'confirmed':True})
         assert result['state']=='committed' and result['outcome']['rediscovery_verified'],result
         with closing(sqlite3.connect(path)) as observer:
-            assert configuration(observer,'main','added','fts5')['commands']==[['automerge',8],['pgsz',1024],['rank','bm25(2.0)'],['secure-delete',1]]
+            assert configuration(observer,'main','added','fts5')['commands']==[list(item) for item in FTS5_ADDED]
     finally:provider.close()

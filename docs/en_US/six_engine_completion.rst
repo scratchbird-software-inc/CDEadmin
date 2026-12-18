@@ -67,7 +67,7 @@ Version and installation identity
 ---------------------------------
 
 The current application profiles target MySQL 9.7.0, MariaDB 12.2.2,
-PostgreSQL 18.3, DuckDB 1.5.2, SQLite 3.53.0 and Firebird 5.0.4. These are the
+PostgreSQL 18.3, DuckDB 2.0.1 (reference; 1.5.2 also tested, DM-D23), SQLite 3.53.0 and Firebird 5.0.4. These are the
 profile versions under review, not a statement about the latest vendor release.
 Record edition/build, interface, installed extensions/plugins/storage engines,
 compile options, database configuration and session language modes separately.
@@ -337,7 +337,7 @@ remains open for every engine; a scoped workflow is not the full denominator.
        administration, remote-host lifecycle/upgrades and complete installed-
        extension/language/HA coverage. Temporary replication-protocol streams
        and replication-only credential admission require their remaining adapters.
-   * - DuckDB 1.5.2
+   * - DuckDB 2.0.1 and 1.5.2
      - Native attached/session catalogs, functions/types/macros, retained
        completion, native parsing and nested/indexed/positional member binding,
        including grouped receivers and explicitly named CTE projection positions.
@@ -436,9 +436,13 @@ all four product requirements above.
        or all native operational families. History native acceptance is blocked.
    * - MariaDB
      - Independent 30-category reconciliation and native DDN child facts;
-       88/88 declared administration tasks have scoped native receipts.
-     - Shared MySQL editor dialect; catalog-backed completion is not wired.
-       Source checking is lexical; Oracle/package grammar is not fully checked.
+       129 declared administration tasks: live receipts name all 129 (17 December
+       2026 run), but the consolidated gate is incomplete until one generic-job
+       failure, ``database.backup_logical``, is fixed.
+     - MariaDB catalog-backed completion is wired (``mariadb_completion.py``;
+       ``test_mariadb_completion`` passes, 17 December 2026). Source checking is the
+       server's PREPARE per statement and needs a live session; there is no offline
+       MariaDB-versioned grammar, and Oracle/package bodies are not fully checked.
      - Open. PITR/physical recovery and full native operational coverage need
        dedicated workflows/evidence. History native acceptance is blocked.
    * - PostgreSQL

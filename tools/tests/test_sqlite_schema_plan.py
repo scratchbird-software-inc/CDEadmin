@@ -769,6 +769,8 @@ def test_rebuild_preserves_implicit_unique_index_and_enforcement(tmp_path):
         provider.client.close()
 
 
+@pytest.mark.skipif(sqlite3.sqlite_version_info<(3,37,0),
+                    reason='not run: the test reads PRAGMA table_list, added in SQLite 3.37.0')
 def test_rebuild_preserves_without_rowid_composite_key(tmp_path):
     path = tmp_path / 'without-rowid.sqlite'
     with sqlite3.connect(path) as connection:

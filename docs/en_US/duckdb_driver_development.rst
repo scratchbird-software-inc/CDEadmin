@@ -1,9 +1,17 @@
 DuckDB driver development and platform qualification
 ===================================================
 
-*Documentation last reviewed: 4 December 2026, for Alpha 0.4 (in preparation, not yet released). Checked against the pins and tooling that day: the engine version equals `tools/reference_engine_demos/engine_versions.json`; each driver version named equals its pin (`requirements.txt`, `tools/reference_engine_demos/requirements.txt`, the provider's approved-version set) and the installed package; every script path named exists. The functional checklists, receipts, platform steps and behaviour described were not re-run.*
+*Documentation last reviewed: 17 December 2026 (the version paragraph below); the rest 4 December 2026, for Alpha 0.4 (in preparation, not yet released). Checked against the pins and tooling that day: the engine version equals `tools/reference_engine_demos/engine_versions.json`; each driver version named equals its pin (`requirements.txt`, `tools/reference_engine_demos/requirements.txt`, the provider's approved-version set) and the installed package; every script path named exists. The functional checklists, receipts, platform steps and behaviour described were not re-run.*
 
-The admitted native profile is DuckDB 1.5.2 with PyArrow 25.0.1. Install both
+The admitted native profiles are DuckDB 2.0.1 (the reference version, DM-D23) and
+DuckDB 1.5.2 (tested; its tests stay mandatory until project support ends on
+1 March 2027), with PyArrow 25.0.1. The shipped wheel is ``duckdb==1.5.2``;
+2.0.1 is installed separately for qualification (``make duckdb-test`` runs the
+46 ``tools/tests/*duckdb*`` files on both, using ``DUCKDB2_PATH``, default
+``../temp-workarea/duckdb2``). Versions are listed once in
+``providers/duckdb/versions.py`` (``REFERENCE``, ``TESTED``); a version outside
+that list fails closed. The supported floor is 1.5.0 (``providers/version_policy.py``;
+the former 1.1.0 floor ended with DM-D22). Install both
 into the application's Python environment, matching its platform architecture.
 The driver is embedded; it does not invent network authentication, TLS,
 server roles or savepoints which this engine does not provide.

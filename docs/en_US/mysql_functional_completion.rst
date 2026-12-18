@@ -1,11 +1,43 @@
 MySQL engine functional completion
 ==================================
 
-*Documentation last reviewed: 4 December 2026, for Alpha 0.4 (in preparation, not yet released). Checked by a program that day (``tools/doc_labels.py``): 131 of 176 labels and names this page puts in emphasis or literal text are present in the application's source. **45 were not found**: "--desktop-only --browser-binary ... --driver-binary", "CATALOG_MUTATE", "CDEADMIN_GENERATED_PASSWORD_TTL", "CDEADMIN_MYSQL_SANDBOX_ENABLED = True", "CDEADMIN_MYSQL_VARIABLE_FIXTURE", "CMP-MY-01", "CMP-MY-02", "CMP-MY-03" and 37 more. They may be renamed, ordinary emphasis, or features that have changed or gone, so treat this page as **unverified** until someone compares it with the interface.*
+*Documentation last reviewed: 17 December 2026 (operation and form status counts and priority surfacing corrected, see the status correction below; the rest of the page was last reviewed 4 December 2026), for Alpha 0.4 (in preparation, not yet released). Checked by a program (``tools/doc_labels.py``): 144 of 190 labels and names this page puts in emphasis or literal text are present in the application's source. **46 were not found**: "--desktop-only --browser-binary ... --driver-binary", "CATALOG_MUTATE", "CDEADMIN_GENERATED_PASSWORD_TTL", "CDEADMIN_MYSQL_SANDBOX_ENABLED = True", "CDEADMIN_MYSQL_VARIABLE_FIXTURE", "CMP-MY-01", "CMP-MY-02", "CMP-MY-03" and 37 more. They may be renamed, ordinary emphasis, or features that have changed or gone, so treat this page as **unverified** until someone compares it with the interface.*
 
 Product-wide catalog, editor and complete native management acceptance is
 defined in :doc:`six_engine_completion`. The scoped receipts below do not close
 the open requirements recorded there.
+
+Descriptor status correction, 2026-12-17
+----------------------------------------
+
+Later sections of this page record historical statements such as "all operation
+entries stay draft" and "the 89/91 operation descriptors retain their draft
+status". They describe the state when each batch landed and are superseded. At
+source revision 7370584d9 (working tree) the MySQL descriptor folder
+(``web/pgadmin/cdeadmin/ui_descriptors/mysql/``) holds 123 operation entries:
+121 complete and 2 draft (``set_masking_policy`` and
+``drop_masking_policy``, in progress by owner ruling; working masking needs the
+closed-source Enterprise object_policy component and is post beta), and 29 forms
+all ``complete``. Counted with ``json`` over ``operations.json`` and
+``forms/*.json``; ``tools/validate_ui_descriptors.py`` passes. Status ``complete``
+is a descriptor/validator state; it is not by itself native qualification or human
+presentation acceptance.
+
+Surfacing of the comparison priorities through descriptors (checked 2026-12-17):
+CMP-MY-04 (execution plan) is the ``explain_for_connection`` operation on the
+``server`` and ``session`` kinds (``mysql_live_plans``) and has operation
+entries. CMP-MY-05 (online schema change) has **no** ``operations.json`` or
+``tools.json`` entry: it is reached through the ``MySQLControlledChange`` panel
+(``static/js/Dialogs/``) from the catalog/DDN workspace via the
+mysql_online_ddl and mysql_schema browser actions, which the unified UI design
+counts as a legacy panel, not as descriptor-declared surfacing. CMP-MY-10 (schema
+deployment) is a supported local operator/CI command line
+(``tools/cdeadmin_mysql_deploy.py``) with no application UI entry, as its
+section states. CMP-MY-11 (notebooks) is reached through the shared project
+navigator ``cdeadmin.sql-notebook.v1`` asset and ``SQLNotebook`` component, which
+are engine-neutral, not through a MySQL descriptor entry. The CMP-MY-05 gap is
+recorded as unsurfaced in descriptor terms until a descriptor operation or tool
+entry exists.
 
 The current target is native MySQL 9.7.0 with Connector/Python 26.7.0.
 MariaDB is a separate engine and is not accepted as MySQL qualification.
@@ -2915,7 +2947,7 @@ through both connectors, authenticated plan/apply and a three-member group
 covering all ten group actions. The shared OperationDialog projection gap is
 still Decision12: reorganize grids and hidden COUNT/DEFINITIONS inputs remain
 explicitly unsurfaced until that bridge lands. Family partition-grid changes
-remain Decision9. All operation entries stay draft. Twenty-two remaining beta
+remain Decision9. All operation entries stay draft (historical; superseded by the 2026-12-17 correction at the top). Twenty-two remaining beta
 tier2/3 entries and the independent native inventory/diagnostics reconciliation
 remain open, alongside the previously recorded shared UI/protected-result gaps.
 
@@ -3179,7 +3211,7 @@ and reset failover configuration for every channel. The four scoped actions
 belong to the selected asynchronous channel; reset belongs to the server and
 requires an explicit all-channel acknowledgement. Each ships with typed fields
 and a Replication menu descriptor. No Engine-object lifecycle form or shared
-renderer is added. The89 operation descriptors retain their draft status.
+renderer is added. The89 operation descriptors retain their draft status (historical; superseded by the 2026-12-17 correction at the top).
 
 Calls own independent connections, bind exact parameters and recheck the native
 instance, principal, active roles and selected configuration before dispatch.
@@ -3290,7 +3322,7 @@ SQL tasks only after source-matched native/parser evidence. Task counts qualify
 these statements, not full product completeness.
 
 The corresponding Table/Server/User descriptors and91 operation entries remain
-at their recorded draft status. New retained-session selection, explicit refresh
+at their recorded draft status (historical; superseded by the 2026-12-17 correction at the top). New retained-session selection, explicit refresh
 and protected reveal/recovery controls are **unsurfaced** pending the front-end
 stream. Decisions9/11/12/13/14/15 and the presentation portion of16/17 are the
 shared handoff. No shared renderer, schema, shell, menu JavaScript or family test

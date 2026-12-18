@@ -2,6 +2,7 @@
 import argparse
 from copy import deepcopy
 import json
+import re
 from pathlib import Path
 import secrets
 import sys
@@ -18,6 +19,9 @@ from pgadmin.cdeadmin.workspace.mysql_erd import build_diagram
 from pgadmin.cdeadmin.workspace.mysql_relational_constraints import FORMAT
 from pgadmin.cdeadmin.workspace.mysql_schema_plan import plan
 from pgadmin.cdeadmin.workspace.mysql_schema_apply import MySQLSchemaApplications
+from pgadmin.cdeadmin.workspace import ddn_source as ddn
+sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
+from tools.tests.physical_roundtrip import FILE,_run
 
 
 def qualify(options,output):
@@ -37,22 +41,25 @@ def qualify(options,output):
                 captured=capture(connection,database)
                 catalog=build_export(captured['resources'],engine='mysql',endpoint_id='ep',target_id='target',generation=captured['generation'])['snapshot']
                 diagram=build_diagram(captured['resources'],{'endpoint_id':'ep','database_target_id':'target'})
-                original=diagram['snapshot'];desired=deepcopy(original);source=desired['files']['relations.ddn']
+                original=diagram['snapshot'];desired=deepcopy(original)
                 resources={row['display_name']:row['resource_id'] for row in captured['resources'] if row['resource_kind']=='table'}
                 aliases={identity:alias for alias,identity in diagram['resource_mapping'].items()}
                 intent={'format':FORMAT,'action':action,'name':'parent_fk' if action=='create' else 'parent_fk_changed',
                     'columns':['parent_id'],'referenced_columns':['id'],'on_delete':'RESTRICT' if action=='create' else 'CASCADE','on_update':'CASCADE'}
+                # The ERD is the DDN element/record dialect: a relationship is a ``relation`` element plus a
+                # ``scratchrobin.mysql.relations`` record whose ``native_json`` carries the reviewed intent, edited through the public edit API.
                 if action=='create':
-                    at=source.rfind('\n}\nview ');assert at>=0
-                    relation='\nrelation authored_fk "New native foreign key" @'+aliases[resources['child']]+' -> @'+aliases[resources['p']]+' {kind:ref;enforcement:database;uid:"authored-fk";x_record:{native_json:'+quote(quote(intent))+'};}'
-                    source=source[:at]+relation+source[at:]
+                    desired={**original,'files':{**original['files'],FILE:original['files'][FILE]+ddn.relation_edge(
+                        'authored_fk','New native foreign key',aliases[resources['child']],aliases[resources['p']],'authored-fk',
+                        {'native_json':quote(intent)},'scratchrobin.mysql.relations')}}
                 else:
                     rows=read_relations(original,engine='mysql');edge=next(edge for row in rows.values() for edge in row.get('graphical_relationships',[]))
                     if action=='drop':intent={'format':FORMAT,'action':'drop','confirmation':'parent_fk_changed'}
-                    old='native_json:'+quote(edge['native_json']);assert source.count(old)==1
-                    source=source.replace(old,'native_json:'+quote(quote(intent)),1)
-                    if action=='replace':source=source.replace('-> @'+aliases[resources['p']],'-> @'+aliases[resources['q']],1)
-                desired['files']['relations.ddn']=source
+                    (edge_id,)=re.findall(r'^relation "([^"]+)" as "ref"',original['files'][FILE],re.M)
+                    edits=[{'target':{'file':FILE,'id':'relations.mapping_'+edge_id},'path':'metadata.x_record.record.native_json','value':quote(intent)}]
+                    if action=='replace':edits.append({'target':{'file':FILE,'id':edge_id},'path':'endpoints','value':[
+                        {'definition':ddn.ref(aliases[resources['child']])},{'definition':ddn.ref(aliases[resources['q']])}]})
+                    desired=_run(original,edits)
                 handed=handoff(catalog,original,desired,engine='mysql',allow_foreign_keys=True)
                 before=read_catalog(handed['baseline'],engine='mysql');after=read_catalog(handed['desired'],engine='mysql')
                 preview=plan(before,after,before);assert preview['ready_for_review'],preview

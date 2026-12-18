@@ -342,6 +342,13 @@ plan, apply, re-inspect, pre-fill, and alter where MySQL supports it).
 
 PostgreSQL forms stay ``draft``: phase 5 has not started.
 
+*Correction, 2026-12-17:* this line is stale. ``tools/validate_ui_descriptors.py`` reports all 42 PostgreSQL
+family forms ``complete`` (52 kinds, 81 operations), and ``tools/tests/test_ui_descriptor_operations_postgresql.py``
+(70 tests, live effects) passed on 2026-12-17 against the disposable server ``sr-live-pg``, PostgreSQL 18.3
+(Debian 18.3-1.pgdg13+1, ``postgres --version`` in the container). That closes the "16.15, not 18.3" gap for
+the operations below; it does not change the five ``blocked`` host operations or the G-3, G-5, G-6 and G-7
+gates.
+
 Descriptor check passes; typed grids in CockroachDB and YugabyteDB contracts (2026-11-04)
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 

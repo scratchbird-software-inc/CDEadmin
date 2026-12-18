@@ -145,6 +145,18 @@ def test_native_fts_settings_refusal_and_private_row_deletion_are_not_silent_res
     finally: provider.close()
 
 
+def _fts5_secure_delete_available():
+    with closing(sqlite3.connect(':memory:')) as probe:
+        try:
+            probe.execute('CREATE VIRTUAL TABLE probe USING fts5(body)')
+            probe.execute("INSERT INTO probe(probe, rank) VALUES('secure-delete', 1)")
+            return True
+        except sqlite3.Error:
+            return False
+
+
+@pytest.mark.skipif(not _fts5_secure_delete_available(),
+                    reason='not run: FTS5 secure-delete is newer than this SQLite runtime (3.35.0 refuses it)')
 def test_configuration_generation_preserves_observed_secure_delete_index_format(tmp_path):
     path = tmp_path / 'format.sqlite'
     with closing(sqlite3.connect(path)) as seed:

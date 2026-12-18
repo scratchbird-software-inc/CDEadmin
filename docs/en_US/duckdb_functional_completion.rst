@@ -1,9 +1,11 @@
 DuckDB engine functional completion
 ==================================
 
-*Documentation last reviewed: 4 December 2026, for Alpha 0.4 (in preparation, not yet released). Checked by a program that day (``tools/doc_labels.py``): 51 of 65 labels and names this page puts in emphasis or literal text are present in the application's source. **14 were not found**: "ALTER SEQUENCE ... OWNED BY", "ALTER TABLE ... ADD COLUMN struct_column.field", "ALTER VIEW ... AS", "ALTER VIEW ... RENAME TO", "CAST(expression AS type", "COMMENT ON MACRO", "CREATE OR REPLACE MACRO ... AS TABLE", "CREATE OR REPLACE SEQUENCE" and 6 more. They may be renamed, ordinary emphasis, or features that have changed or gone, so treat this page as **unverified** until someone compares it with the interface.*
+*Documentation last reviewed: 17 December 2026 (version policy, qualification and test-gate paragraphs only; the rest 4 December 2026), for Alpha 0.4 (in preparation, not yet released). Checked by a program that day (``tools/doc_labels.py``): 51 of 65 labels and names this page puts in emphasis or literal text are present in the application's source. **14 were not found**: "ALTER SEQUENCE ... OWNED BY", "ALTER TABLE ... ADD COLUMN struct_column.field", "ALTER VIEW ... AS", "ALTER VIEW ... RENAME TO", "CAST(expression AS type", "COMMENT ON MACRO", "CREATE OR REPLACE MACRO ... AS TABLE", "CREATE OR REPLACE SEQUENCE" and 6 more. They may be renamed, ordinary emphasis, or features that have changed or gone, so treat this page as **unverified** until someone compares it with the interface.*
 
-The native target is DuckDB 1.5.2 and PyArrow 25.0.1. This contract supplements
+*Versions, reviewed 17 December 2026 (DM-D23, ``docs/DATA_ENGINE_MANAGER.md``): DuckDB 2.0.1 is the reference version, from which the dialect and metrics contracts (``duckdb_dialect_2_0_1.json``, ``duckdb_metrics_2_0_1.json``) are built. DuckDB 1.5.2 is a tested version with its own contracts; its tests stay mandatory until project support ends on 1 March 2027. The same 46 ``tools/tests/*duckdb*`` test files must pass on both. The shipped wheel stays ``duckdb==1.5.2`` until the owner says otherwise. The supported floor is 1.5.0 (``providers/version_policy.py``; 1.4 and older are past project support), not the 1.1.0 floor older notes mention. Where this page says "1.5.2" for a native behaviour below, it describes the 1.5.2 observation; 2.0.1 differences are the ones DM-D23 lists (failed secret statements abort the caller's transaction, ``CREATE OR REPLACE`` of a used sequence or type is refused, the ``s3_*`` credential settings are gone, ``PRAGMA`` names resolve at execution, stored view SQL drops the catalog qualifier, ``EXPORT DATABASE`` refuses self-referencing foreign keys, ``UPDATE EXTENSIONS`` has no Python statement type). Run both with ``make duckdb-test`` (``duckdb-test-1.5.2`` and ``duckdb-test-2.0.1``; the latter takes ``DUCKDB2_PATH``) and the live receipts with ``make duckdb-live-verify``.*
+
+The native targets are DuckDB 2.0.1 (reference) and 1.5.2 (tested), with PyArrow 25.0.1. This contract supplements
 ``duckdb_driver_development.rst``, the shared SQL editor, compact forms, navigation
 and DDN roundtrip contracts. Native driver qualification alone does not establish
 completion of management workflows.
@@ -803,8 +805,10 @@ DUCK-COMP-07: Contextual compact forms
   acknowledgement, validate one native CREATE statement before dispatch,
   and show the reviewed statement. The DDN preservation path remains stricter
   and blocks a replacement that would silently discard metadata.
-  The exact DuckDB 1.5.2 dialect contract must cover all 35 executable
-  generated tasks, including view Alter and Rename; a missing task blocks the
+  The exact DuckDB dialect contract (each of 2.0.1 and 1.5.2) must cover every
+  executable generated task that depends on SQL text (45 as counted by
+  ``dialect_task_ids()``; the 35 entries of ``operations.json`` are a different,
+  declared-operation count), including view Alter and Rename; a missing task blocks the
   entire provider dialect gate and therefore all generated forms. Qualification
   consumes live parser and execution evidence from the current provider and
   retains the evidence digest with the contract.
@@ -815,6 +819,18 @@ DUCK-COMP-08: Qualification and cleanup
   Refresh DDN and qualify immutable captured inputs. Preserve failure inventory
   and evidence outside the repository. Clean up only owned disposable fixtures.
   Static forms and driver receipts alone do not prove full engine completion.
+  Qualification receipts (``tools/cdeadmin_relational_provider_live_verify.py
+  --engine duckdb``): ``activation_ready`` is true only for a run without
+  ``--dialect-qualification`` (the SQL-query category is excluded from a dialect
+  run, so a dialect-run receipt always reads ``activation_ready: false``).
+  ``dialect_qualification_ready`` needs live evidence for every dialect task. As
+  of 17 December 2026 the verifier exercises 43 of the 45 on a throwaway
+  database (the seven COMMENT ON kinds were added that day); the two extension
+  update tasks (``extension.update``, ``database.update_extensions``) need an
+  installed, non-built-in extension file in an isolated extension directory and
+  stay covered by ``test_duckdb_extension_updates.py`` and the extension
+  qualification scripts, not by the verifier, so ``dialect_qualification_ready``
+  remains false and DUCK-COMP-08 stays in progress.
 
 Remaining completion and ownership
 ----------------------------------

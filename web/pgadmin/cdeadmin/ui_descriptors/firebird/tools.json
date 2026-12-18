@@ -176,7 +176,7 @@
     {
       "command_id": "endpoint.firebird.restore_logical",
       "scope": "endpoint",
-      "label": "Restore database (gbak)...",
+      "label": "Restore database...",
       "handler": "open_workspace",
       "slot": "after_lifecycle",
       "icon": "action.restore",
@@ -205,7 +205,7 @@
     {
       "command_id": "endpoint.firebird.restore_physical",
       "scope": "endpoint",
-      "label": "Restore physical backup (nbackup)...",
+      "label": "Restore physical backup...",
       "handler": "open_workspace",
       "slot": "after_lifecycle",
       "icon": "action.restore",

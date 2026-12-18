@@ -38,12 +38,23 @@ def qualify(options, output):
             captured = capture(connection, database)
             catalog = build_export(captured['resources'], endpoint_id='ep', target_id='target', generation=captured['generation'], engine='mysql')
             exported = read_catalog(json.dumps(catalog['snapshot']), engine='mysql')
-            original = build_diagram(captured['resources'], {'endpoint_id': 'ep', 'database_target_id': 'target'})['snapshot']
-            desired = deepcopy(original)
-            field = 'field new_column "n`é" {uid:"new-owned-field";datatype:"varchar(40)";nullable:true;description:"owner comment";}'
-            source = desired['files'][desired['entry']]
-            assert source.count('fields {') == 1
-            desired['files'][desired['entry']] = source.replace('fields {', 'fields {' + field, 1)
+            diagram = build_diagram(captured['resources'], {'endpoint_id': 'ep', 'database_target_id': 'target'})
+            original = diagram['snapshot']
+            # The ERD is the DDN element/record dialect (no ``fields {`` blocks): a new column is a ``field`` element joined to its
+            # table through ``members`` plus a typed ``scratchrobin.mysql.relations`` record, edited through the public DDN edit API.
+            from tools.tests.physical_roundtrip import FILE, _members, _run, key_of
+            from pgadmin.cdeadmin.workspace import ddn_source as ddn
+            from pgadmin.cdeadmin.workspace.firebird_relational_review import read_relations
+            (table,) = [row for row in read_relations(original, engine='mysql').values() if row['resource_id'].endswith(',"t"]')]
+            table_key = key_of(diagram, table['resource_id'])
+            values = {'datatype': 'varchar(40)', 'nullable': True, 'description': 'owner comment'}
+            new_uid = table['uid'] + ':new:owned'
+            field = ddn.native_field('owned_new', 'n`é', new_uid, values)
+            seeded = {**original, 'files': {**original['files'], FILE: original['files'][FILE] + field['source'] + ddn.annotation(
+                'owned_new', 'n`é', new_uid, {'subject_kind': 'field', 'parent_id': table_key,
+                    'field_properties_json': json.dumps(values)}, 'scratchrobin.mysql.relations')}}
+            desired = _run(seeded, [{'target': {'file': FILE, 'id': table_key}, 'path': 'members',
+                'value': [ddn.ref(item) for item in [*_members(seeded, table_key), 'owned_new']]}])
             try: handoff(catalog['snapshot'], original, desired, engine='mysql')
             except ValueError: pass
             else: raise AssertionError('Unknown graphical field was admitted without explicit option')

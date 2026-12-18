@@ -45,12 +45,15 @@ def qualify(output):
                 assert handle.execute("SELECT count(*) FROM duckdb_tables() WHERE temporary AND table_name='private'").fetchone()==(1,)
                 assert handle.execute("SELECT current_setting('max_expression_depth')").fetchone()==(200,)
                 assert handle.execute('SELECT current_transaction_id()').fetchone()[0]==transaction
-                unknown=validate('PRAGMA deliberately_unknown_pragma');assert unknown['grammar_valid'] is None and unknown['diagnostics'][0]['code']=='DUCKDB_PARSE_CONTEXT'
+                unknown=validate('PRAGMA deliberately_unknown_pragma')
+                # DM-D23: DuckDB 2.0 resolves PRAGMA names at execution, so the parser accepts an unknown one; 1.5 needs a parse context.
+                if duckdb.__version__.startswith('1.'):assert unknown['grammar_valid'] is None and unknown['diagnostics'][0]['code']=='DUCKDB_PARSE_CONTEXT'
+                else:assert unknown['grammar_valid'] is True,unknown
                 original="-- retained; é😀\nPRAGMA table_info('pending'); SELECT 'é;😀', $$body; text$$; /* tail; */"
                 expanded=validate(original,True)
                 assert expanded['grammar_valid'] and expanded['script_ready'] and len(expanded['statements'])==2
                 assert expanded['statements'][0]['source']=="-- retained; é😀\nPRAGMA table_info('pending');"
-                assert expanded['statements'][0]['native_expanded_types']==['SELECT']
+                assert expanded['statements'][0]['native_expanded_types']==(['SELECT'] if duckdb.__version__.startswith('1.') else ['PRAGMA'])  # 2.0 keeps the PRAGMA statement type (DM-D23)
                 for statement in expanded['statements']:assert original[statement['start']:statement['end']]==statement['source']
                 assert handle.execute('SELECT * FROM pending').fetchall()==[(42,)]
                 secret="SELECT 'do-not-echo-private-source' FROM ;";invalid=validate(secret)

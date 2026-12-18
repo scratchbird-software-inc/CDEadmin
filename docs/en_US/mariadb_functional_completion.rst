@@ -1,7 +1,7 @@
 MariaDB engine functional completion
 ====================================
 
-*Documentation last reviewed: 4 December 2026, for Alpha 0.4 (in preparation, not yet released). Checked by a program that day (``tools/doc_labels.py``): 10 of 11 labels and names this page puts in emphasis or literal text are present in the application's source; not found: "native.mariadb_change". A label's presence in the source does not show that the screen is as described; the page was not compared with the running interface.*
+*Task counts and gate status re-checked against a live run on 17 December 2026. Documentation last reviewed: 4 December 2026, for Alpha 0.4 (in preparation, not yet released). Checked by a program that day (``tools/doc_labels.py``): 10 of 11 labels and names this page puts in emphasis or literal text are present in the application's source; not found: "native.mariadb_change". A label's presence in the source does not show that the screen is as described; the page was not compared with the running interface.*
 
 Product-wide catalog, editor and complete native management acceptance is
 defined in :doc:`six_engine_completion`. The scoped receipts below do not close
@@ -381,7 +381,24 @@ fixture workflow runs those portable consumers after the driver proof and
 retains separate receipts. Connector/Python requires its patched 1.1.14 build;
 MySQL connector receipts do not transfer.
 
-The consolidated administration gate qualifies all 88 declared tasks. Independent
+The declared administration task set is 129 tasks
+(``providers/mysql_family/mariadb_dialect_12_2_2.json``); the earlier 63, 88 and
+88/88 figures counted older inventories and are retired. A run of
+``tools/cdeadmin_mariadb_tasks_gate.py`` on 17 December 2026 (source revision
+7370584d9, exact MariaDB 12.2.2 containers, receipts retained outside the repository
+in the owner work area ``temp-workarea/ft_mariadb/tasks_gate``) produced live
+execution receipts that together name all 129 task ids: generic runner 65,
+partitions and packages 20, server objects 5, server management 20, extended
+tasks 21 (two ids appear in two jobs). The gate itself still reports
+*incomplete*: the generic job records one object-operation failure,
+``database.backup_logical`` (the shared native-logical validator refuses the four
+form defaults ``compress_connection``, ``default_character_set``, ``dump_history`` and
+``max_allowed_packet`` that the shared portfolio catalog supplies), so its
+receipt is not accepted by the reconciliation and the 65 generic ids are not
+counted until that is fixed. The five receipt files named in the dialect
+inventory's proof records were not on disk; this run's receipts replace them in
+content but have different hashes, and the recorded hashes are not yet updated.
+Independent
 catalog reconciliation compares 30 categories and ten native DDN child-fact sets
 for privileged and restricted accounts, and checks navigator reachability, exact
 identities, orphan grants and explicit denied observations. These receipts are

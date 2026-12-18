@@ -1,7 +1,7 @@
 Firebird standard dashboards: metric and presentation proposal
 *************************************************************
 
-*Documentation last reviewed: 4 December 2026, for Alpha 0.4 (in preparation, not yet released). Checked by a program that day (``tools/doc_labels.py``): 4 of 7 labels and names this page puts in emphasis or literal text are present in the application's source. **3 were not found**: "CDEADMIN_MONITORING_PROCESS_MODE = 'single'", "Edit dashboard draft", "firebird-observations-v1". They may be renamed, ordinary emphasis, or features that have changed or gone, so treat this page as **unverified** until someone compares it with the interface.*
+*Documentation last reviewed: 17 December 2026, for Alpha 0.4 (in preparation, not yet released). Checked by a program that day (tools/doc_labels.py): 9 of 12 labels and names this page puts in emphasis or literal text, excluding this note, are present in the application's source. The 3 not found were checked by hand: the setting CDEADMIN_MONITORING_PROCESS_MODE is tested against the value single in workspace/monitoring_host.py (the page writes the setting with its value, which a literal search cannot match); the contract name firebird-observations-v1 is built at run time from the engine id in workspace/dashboard_definitions.py; and the 'Edit dashboard draft' label from the earlier check was stale (the action is Edit dashboard..., now corrected in the text). A label's presence in the source does not show that the screen is as described; the page was not compared with the running interface, so treat presentation details as unverified.*
 
 Scope and evidence
 ==================
@@ -507,6 +507,7 @@ host integration obligation. Embedded attachments are not admitted by this
 network credential contract.
 
 The initial web host admits only ``CDEADMIN_MONITORING_PROCESS_MODE = 'single'``
+(``workspace/monitoring_host.py`` compares the setting with ``'single'``)
 with a supplied ``CDEADMIN_MONITORING_WORKER_KEYS`` key ring,
 ``CDEADMIN_MONITORING_WORKER_ACTIVE_KEY_ID`` and
 ``CDEADMIN_MONITORING_LOCK_PATH``. An OS-held exclusive lock prevents a second
@@ -596,7 +597,9 @@ cross-scope references are refused. Removed targets cannot be edited through an
 old dashboard URL. The initial designer authority is the active registration
 owner; project sharing alone grants no native monitoring rights.
 
-The context action **Edit dashboard draft...** opens the separate DDN unified
+The context action **Edit dashboard...** (``tools.json`` commands
+``connector.firebird.dashboard_editor``, ``endpoint.firebird.dashboard_editor`` and
+``database.firebird.dashboard_editor``) opens the separate DDN unified
 editor with its static form reference. Standard templates have unavailable
 metric values and never receive live telemetry. Saving a draft cannot change
 collection policy, native metadata, or the dashboard currently being displayed.
@@ -645,7 +648,8 @@ published asset is a separate immutable DDN revision. Saving later drafts does
 not change it. A stale publication version conflicts. Collection permissions,
 policies and native state are unaffected by publication.
 
-The initial binding contract is ``firebird-observations-v1``: one dashboard.ddn
+The initial binding contract is ``firebird-observations-v1`` (the source composes the
+name as the engine id plus ``-observations-v1`` in ``workspace/dashboard_definitions.py``): one dashboard.ddn
 file, one observations block, string-valued value/unit/rate records, no imports,
 and only admitted record identifiers for engine summaries, registered endpoint/
 database details, scoped aggregates/findings, service metrics or database metrics.

@@ -2963,7 +2963,13 @@ existing file import/export workflow. Native row staging and explicit
 commit/rollback continue through the existing dedicated Firebird data session.
 
 Managed Firebird database user trace (FB-AUD-02, partial)
-------------------------------------------------------
+---------------------------------------------------------
+
+*Superseded 2026-12-17:* this first section records the 2026-11-16 database-scoped
+lifecycle. The service-scope, external-session and system-audit work is in the
+later section "FB-AUD-02: native trace service, external session and
+system-audit lifecycle"; the workspace entry is surfaced in ``tools.json`` and
+the ``firebird-trace`` workspace, so "partial" no longer describes the backend.
 
 The database tool descriptor declares ``database.firebird.trace`` with
 ``tab=firebird-trace``, ``workspace_action=firebird_trace`` and
@@ -3439,17 +3445,26 @@ authenticated HTTP context issuance, actual Engine13 5.0.4 ``isql`` attachment
 cross-host ``boot_id`` refusal and replaced-inode refusal. Windows/macOS host
 launchers and UI presentation acceptance remain with their owning teams.
 
-FB-AUD-10: native fb_lock_print diagnostic utility
---------------------------------------------------
+FB-AUD-10: native lock-table diagnostics (replaces fb_lock_print)
+------------------------------------------------------------------
 
-``web/pgadmin/cdeadmin/providers/firebird/lock_print.py``,
+*Revised 2026-12-17.* Earlier text described an adapter around the vendor
+``fb_lock_print`` executable (binary SHA-256 verification, ``-r/-w/-o`` flags,
+spawned process group). That is no longer the implementation. Utility
+replacement UT-03 (commit 2943be9e6) reads the Firebird 5.0.4 shared-memory lock
+table natively; no vendor executable is run.
+
+``web/pgadmin/cdeadmin/providers/firebird/lock_print.py`` (adapter, option
+validation, host scope), ``web/pgadmin/cdeadmin/providers/firebird/lock_table.py``
+(``decode_table`` and ``LockSampler``, which decode the lock-table file),
 ``web/pgadmin/cdeadmin/workspace/firebird_lock_print_actions.py`` and the
 authenticated workspace action ``firebird_lock_print`` (surfaced in
-``ui_descriptors/firebird/tools.json`` as ``database.firebird.lock_print``)
-provide a reviewed, one-use, structured diagnostic adapter around Firebird
-5.0.4 ``fb_lock_print``.
+``ui_descriptors/firebird/tools.json`` as ``database.firebird.lock_print``,
+labelled "Native lock table diagnostics...") provide a reviewed, one-use,
+structured diagnostic.
 
 ``describe`` returns ``scratchrobin.firebird.lock-print-api@1`` with
+``utility="firebird_lock_table"``, ``replaces="fb_lock_print"``,
 ``published_as_default_metric=false`` and ``supported_platforms=["linux"]``.
 Access requires endpoint ownership plus ``administer`` and
 ``maintenance_admin`` permissions; lock-table dumps are never published into
@@ -3461,36 +3476,33 @@ routes require an explicit operator grant in
 (``scratchrobin.firebird.host-tools@1``) binding ``endpoint_id``,
 ``firebird_runtime_root``, ``firebird_lock_directory`` and allowed canonical
 database paths on the application host, refusing remote TCP servers without a
-local shared-memory grant.
+local shared-memory grant. The runtime root is a host-path binding only; no
+binary in it is executed or hashed.
 
 ``normalize_options`` validates snapshot flags (``owners``, ``locks``,
 ``requests``, ``history``, ``waiting_only``, ``pending_only``,
 ``consistent_mutex``, ``series``) and interactive counter sampling
 (``interactive_seconds``, ``interactive_interval``, ``interactive_counters``
-subset of ``aotw``), enforcing native CLI dependencies (``-r`` and ``-w``
-require ``-o``; ``-s`` requires ``-l``; ``-n`` requires ``-o`` or ``-l``;
-interactive sampling is mutually exclusive with snapshot flags) and bounded
-``timeout_seconds`` (1..60). ``execute_lock_print`` revalidates ``boot_id``,
-database ``(device, inode)`` and ``fb_lock_print`` binary SHA-256 before
-spawning a process group without a shell or ``ISC_*`` credentials, kills the
-process group with ``SIGKILL`` on timeout, and parses ``LOCK_HEADER BLOCK``,
-``OWNER BLOCK`` (including ``waits_on_offsets`` and ``is_waiting``),
-``LOCK BLOCK``, ``REQUEST BLOCK``, unmapped idle lock-table state
-(``unmapped_no_active_attachments``) and interactive counter samples/averages.
-Raw ``AST``/``argument`` pointer addresses are always redacted, and raw lock
+subset of ``aotw``). The option dependencies keep the vendor utility's
+semantics: ``requests`` and ``waiting_only`` require ``owners``; ``series``
+requires ``locks``; ``pending_only`` requires ``owners`` or ``locks``;
+interactive sampling is mutually exclusive with snapshot flags; ``timeout_seconds``
+is bounded 1..60. ``execute_lock_print`` revalidates ``boot_id`` and the
+database ``(device, inode)`` before decoding, runs the decode in a bounded
+thread (state ``timed_out`` on expiry; the sampler is cancelled), and returns
+decoded ``LOCK_HEADER``, owner, lock and request blocks, the idle/unmapped
+lock-table state and interactive counter samples/averages. Raw
+``AST``/``argument`` pointer addresses are always redacted, and raw lock
 ``Key`` values are redacted unless ``include_raw_lock_keys=true``,
 ``sensitive_lock_data_confirmed=true`` and ``confirmation`` matches the exact
 database filename.
 
-Owned Linux Firebird 5.0.4 qualification
-(``tools/cdeadmin_firebird_lock_print_qualification.py``) verifies unmapped
-idle lock-table detection, real cross-process Classic Engine13 lock-waiter
-contention (observing the blocked ``isql`` PID and redacted lock keys),
-interactive counter sampling, unauthenticated refusal, remote-TCP refusal
-versus same-host grant-manifest admission, stale-inode pre-dispatch refusal,
-one-use review retirement, ``no-store`` headers and absence of raw lock output
-on disk. Native Windows/macOS availability and UI presentation acceptance
-remain with their owning teams.
+Unit evidence: ``tools/tests/test_firebird_lock_table_native.py`` and
+``tools/tests/test_firebird_lock_print.py``. Linux-only qualification script:
+``tools/cdeadmin_firebird_lock_print_qualification.py`` (a locally staged
+Firebird 5.0.4 runtime supplies the contended engine; the vendor utility is not
+used by the product path). Native Windows/macOS availability and UI
+presentation acceptance remain with their owning teams.
 
 FB-AUD-01: stale destructive and mutation target-identity guard
 ---------------------------------------------------------------

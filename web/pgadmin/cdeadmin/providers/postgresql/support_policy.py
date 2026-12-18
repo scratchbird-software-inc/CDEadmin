@@ -9,7 +9,7 @@ the exact profile version 18.3.
 The table below follows the project's versioning policy: a major version
 receives minor releases for five years after its initial release, and the
 final minor release is in the November after that. Dates come from
-https://www.postgresql.org/support/versioning/ as read on 2026-11-10;
+https://www.postgresql.org/support/versioning/ as read on 2026-12-17;
 ``POLICY_READ_ON`` records that date so a stale table is visible. The test
 ``test_postgresql_support_policy.py`` checks the table against the five-year
 rule, so an entry cannot drift from the policy unnoticed.
@@ -21,7 +21,7 @@ version gate, never assumed from admission.
 """
 from datetime import date
 
-POLICY_READ_ON = date(2026, 11, 10)
+POLICY_READ_ON = date(2026, 12, 17)
 
 # major -> (initial release, final minor release). Five years of support
 # per the project policy; the final release lands in November.
@@ -32,6 +32,9 @@ SUPPORTED_MAJORS = {
     16: (date(2023, 9, 14), date(2028, 11, 9)),
     17: (date(2024, 9, 26), date(2029, 11, 8)),
     18: (date(2025, 9, 25), date(2030, 11, 14)),
+    # 19 was released 2026-11-19 (versioning page read 2026-12-17). Admission only widens what
+    # may connect; the dialect/metrics/template contracts stay pinned to 18.3.
+    19: (date(2026, 11, 19), date(2031, 11, 19)),
 }
 
 

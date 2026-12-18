@@ -13,6 +13,43 @@ from pgadmin.cdeadmin.workspace import sqlite_retained_alter as alter
 RAW_CONSTRAINT_TOKEN=sqlite3.sqlite_version_info==(3,53,0)
 
 
+def _constraint_alter_supported():
+    """ALTER TABLE ... DROP/ADD CONSTRAINT and SET/DROP NOT NULL arrived in
+    SQLite 3.53.0; the floor (3.35.0) and 3.45.1 runtimes give a syntax error.
+    Probe the runtime rather than comparing a version number."""
+    probe=sqlite3.connect(':memory:')
+    try:
+        probe.execute('CREATE TABLE t(a INTEGER NOT NULL)')
+        probe.execute('ALTER TABLE t ALTER COLUMN a DROP NOT NULL')
+        return True
+    except sqlite3.Error:return False
+    finally:probe.close()
+
+
+def _drop_column_authorizable():
+    """The retained ALTER path proves its target from the authorizer callback
+    that EXPLAIN ALTER TABLE ... DROP COLUMN raises. SQLite 3.35.0 (the floor)
+    runs DROP COLUMN but raises no SQLITE_ALTER_TABLE callback, so the path
+    cannot verify the target and refuses (fails closed); 3.45.1 and later report it."""
+    probe=sqlite3.connect(':memory:');seen=[]
+    try:
+        probe.execute('CREATE TABLE t(a,b)')
+        probe.set_authorizer(lambda code,*rest:(seen.append(code),sqlite3.SQLITE_OK)[1])
+        probe.execute('EXPLAIN ALTER TABLE main.t DROP COLUMN b').fetchall()
+        return sqlite3.SQLITE_ALTER_TABLE in seen
+    except sqlite3.Error:return False
+    finally:probe.close()
+
+
+CONSTRAINT_ALTER=_constraint_alter_supported()
+DROP_COLUMN_AUTHORIZABLE=_drop_column_authorizable()
+NEEDS_CONSTRAINT_ALTER=pytest.mark.skipif(not CONSTRAINT_ALTER,
+    reason='not run: this SQLite runtime has no ALTER TABLE constraint forms (added in 3.53.0); the refusal is covered by test_older_runtime_refuses_constraint_alter_forms_without_mutation')
+NEEDS_DROP_COLUMN_AUTHORIZATION=pytest.mark.skipif(not DROP_COLUMN_AUTHORIZABLE,
+    reason='not run: this SQLite runtime raises no authorizer callback for DROP COLUMN (3.35.0), so the retained path refuses it; see test_runtime_without_drop_column_authorization_refuses')
+CONSTRAINT_ACTIONS={'drop-constraint','drop-not-null','set-not-null','add-check'}
+
+
 def prepare_owned(client,handle):
     for namespace in ('main','temp','team.雪'):
         name=quote(namespace)+'.native_alter'
@@ -30,7 +67,8 @@ def review(client,handle,baseline,changes):
 
 
 @pytest.mark.parametrize('namespace',['main','temp','team.雪'])
-@pytest.mark.parametrize('action',['rename-table','rename-column','drop-column','drop-constraint','drop-not-null','set-not-null','add-check'])
+@pytest.mark.parametrize('action',[pytest.param(a,marks=NEEDS_CONSTRAINT_ALTER) if a in CONSTRAINT_ACTIONS else pytest.param(a,marks=NEEDS_DROP_COLUMN_AUTHORIZATION) if a=='drop-column' else a
+    for a in ['rename-table','rename-column','drop-column','drop-constraint','drop-not-null','set-not-null','add-check']])
 def test_all_native_alter_forms_preserve_original_rows_namespace_and_savepoint(owned,namespace,action):
     client,handle,*_=owned
     baseline=prepare_owned(client,handle)
@@ -65,7 +103,7 @@ def test_all_native_alter_forms_preserve_original_rows_namespace_and_savepoint(o
     assert not client._uncertain
 
 
-@pytest.mark.parametrize('action',['set-not-null','add-check'])
+@pytest.mark.parametrize('action',[pytest.param('set-not-null',marks=NEEDS_CONSTRAINT_ALTER),pytest.param('add-check',marks=NEEDS_CONSTRAINT_ALTER)])
 def test_native_existing_data_refusal_rolls_back_earlier_alter_and_preserves_caller_work(owned,action):
     client,handle,*_=owned
     baseline=prepare_owned(client,handle)
@@ -120,6 +158,7 @@ def test_pinned_native_trigger_shadowing_refusal_does_not_mutate_original_state(
     assert not client._uncertain
 
 
+@NEEDS_CONSTRAINT_ALTER
 def test_pinned_native_quoted_constraint_lookup_refusal_preserves_original_state(owned):
     client,handle,*_=owned
     handle.execute('CREATE TABLE main.quoted_constraint(id INTEGER,CONSTRAINT "name with spaces" CHECK(id>0))')
@@ -141,6 +180,7 @@ def test_pinned_native_quoted_constraint_lookup_refusal_preserves_original_state
     assert handle.execute('SELECT * FROM main.owned').fetchall()==[(93,)]
 
 
+@NEEDS_CONSTRAINT_ALTER
 def test_native_constraint_quote_characters_select_the_exact_literal_identity(owned):
     client,handle,*_=owned
     handle.execute('CREATE TABLE main.literal_constraints(id INTEGER,CONSTRAINT positive CHECK(id>0),CONSTRAINT """positive""" CHECK(id<10))')
@@ -159,6 +199,7 @@ def test_native_constraint_quote_characters_select_the_exact_literal_identity(ow
     assert handle.execute('SELECT * FROM main.owned').fetchall()==[(93,)]
 
 
+@NEEDS_CONSTRAINT_ALTER
 def test_new_column_authorization_argument_is_preserved_on_original_policy_refusal(owned):
     client,handle,*_=owned
     baseline=prepare_owned(client,handle);seen=[]
@@ -210,3 +251,29 @@ def test_generated_native_ddl_preserves_original_file_settings_and_capability_ob
     assert original and all(desired['rows'][key]==row for key,row in original.items())
     assert all(row['native']['observation_scope']=='retained-session' for row in original.values())
     assert handle.execute('SELECT optional FROM main.native_alter').fetchall()==[('pending',)]
+
+
+@pytest.mark.skipif(CONSTRAINT_ALTER,reason='this runtime has the constraint ALTER forms; the other tests cover them')
+@pytest.mark.parametrize('action',sorted(CONSTRAINT_ACTIONS))
+def test_older_runtime_refuses_constraint_alter_forms_without_mutation(owned,action):
+    client,handle,*_=owned
+    baseline=prepare_owned(client,handle)
+    arguments={'drop-constraint':{'name':'positive'},'drop-not-null':{'column':'nn'},
+        'set-not-null':{'column':'optional','conflict':'ABORT'},
+        'add-check':{'expression':'id < 10','name':'extra','conflict':'FAIL'}}
+    changes=[{'action':action,'resource_id':_resource_id('table',['main'],'native_alter'),**arguments[action]}]
+    original=handle.execute('SELECT sql FROM main.sqlite_schema WHERE name=\'native_alter\'').fetchone()[0]
+    with pytest.raises((ValueError,sqlite3.DatabaseError)):review(client,handle,baseline,changes)
+    assert handle.execute('SELECT sql FROM main.sqlite_schema WHERE name=\'native_alter\'').fetchone()[0]==original
+    assert handle.execute('SELECT rowid,* FROM main.native_alter').fetchall()==[(1,7,'pending',8,'x')]
+    assert not client._uncertain
+
+
+@pytest.mark.skipif(DROP_COLUMN_AUTHORIZABLE,reason='this runtime reports DROP COLUMN to the authorizer; the other tests cover it')
+def test_runtime_without_drop_column_authorization_refuses(owned):
+    client,handle,*_=owned
+    baseline=prepare_owned(client,handle)
+    changes=[{'action':'drop-column','resource_id':_resource_id('table',['main'],'native_alter'),'column':'gone'}]
+    with pytest.raises(ValueError,match='targets another object'):review(client,handle,baseline,changes)
+    assert [row[1] for row in handle.execute('PRAGMA main.table_info(native_alter)')]==['id','optional','gone','nn']
+    assert not client._uncertain

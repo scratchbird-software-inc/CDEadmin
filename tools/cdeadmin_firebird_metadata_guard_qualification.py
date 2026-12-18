@@ -583,7 +583,9 @@ def qualify_http(runtime, output):
                     display_name=db_path.name, database=str(db_path), configuration='{}', active=1,
                 ))
                 other = User(username='foreign_owner', email='foreign@example.invalid',
-                             password='x', active=True, fs_uniquifier=uuid.uuid4().hex, auth_source='internal')
+                             password='x', active=True, fs_uniquifier=uuid.uuid4().hex,
+                             # User.auth_source is declared unique, so a second 'internal' user cannot exist beside the desktop user.
+                             auth_source='ldap')
                 db.session.add(other)
                 db.session.flush()
                 other_group = ServerGroup(user_id=other.id, name='Foreign')

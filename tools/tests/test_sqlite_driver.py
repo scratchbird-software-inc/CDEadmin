@@ -317,7 +317,11 @@ def test_busy_backup_deadline_preserves_existing_file(client, tmp_path):
             client.run_database_operation(handle, route, 'backup', {
                 'backup_path': str(target), 'overwrite': True,
                 'backup_timeout': .05})
-        assert time.monotonic() - started < 1
+        # SQLite 3.35.0's backup step waits about one second on a busy source
+        # before it reports back, so the deadline is only checked once a second
+        # there (measured: progress callbacks at 0.0 s and 1.0 s; 3.45.1 reports
+        # every 10 ms). The deadline is still honoured, with that coarser grain.
+        assert time.monotonic() - started < (1 if sqlite3.sqlite_version_info >= (3, 45, 1) else 2)
         assert previous == target.read_bytes()
     finally:
         lock.rollback()

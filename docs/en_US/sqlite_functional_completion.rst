@@ -1,10 +1,11 @@
 SQLite engine functional completion
 ===================================
 
-*Documentation last reviewed: 4 December 2026, for Alpha 0.4 (in preparation, not yet released). Checked by a program that day (``tools/doc_labels.py``): 23 of 26 labels and names this page puts in emphasis or literal text are present in the application's source; not found: "carray(:items", "encoding: carray", "sqlite3_carray_bind_v2". A label's presence in the source does not show that the screen is as described; the page was not compared with the running interface.*
+*Documentation last reviewed: 18 December 2026 (version evidence, rename rewriter and test counts below; the rest of the page was last checked 4 December 2026), for Alpha 0.4 (in preparation, not yet released). Checked by a program that day (``tools/doc_labels.py``): 23 of 26 labels and names this page puts in emphasis or literal text are present in the application's source; not found: "carray(:items", "encoding: carray", "sqlite3_carray_bind_v2". A label's presence in the source does not show that the screen is as described; the page was not compared with the running interface.*
 
-The native target is SQLite 3.53.0 through the application's Python SQLite
-binding. This contract supplements ``sqlite_driver_development.rst``, the
+The native reference target is SQLite 3.53.0, and any runtime from the declared
+floor (3.35.0, see the note below) is admitted, through the application's Python
+SQLite binding. This contract supplements ``sqlite_driver_development.rst``, the
 shared SQL editor, compact forms, navigation and DDN roundtrip contracts.
 Driver qualification alone does not establish management-workflow completion.
 
@@ -33,6 +34,45 @@ Driver qualification alone does not establish management-workflow completion.
    gates qualify the 3.53.0 reference only; other versions are qualified by
    the live task proof and the version matrix, which needs a Python whose
    ``_sqlite3`` links libsqlite3 dynamically.
+
+   Verified 2026-12-18 (full run of the 97 SQLite test files, one process per
+   tracked runtime, ``LD_LIBRARY_PATH`` set to that runtime's ``lib``):
+
+   * 3.53.0 (reference): 1,368 passed, 43 skipped in the first pass; of those
+     skips, the 41 that need the native configuration helper pass (64 tests)
+     once the helper is built (``tools/development/sqlite_config.py``), and the
+     CLI comparison in ``test_sqlite_native_dump.py`` now finds the tracked
+     CLI; the one remaining skip is a test of the pre-3.37 STRICT refusal.
+   * 3.45.1 and 3.35.0: after version-gating the tests listed in
+     ``sqlite_driver_development.rst``, every file passes; the skips are the
+     native helpers (session and array 3.53.0+, preupdate 3.45.1+, recovery,
+     RBU, expert, intck and configuration helpers are built for 3.53.0 only)
+     and features the runtime lacks (see below). Both versions are therefore
+     listed in ``version_range.tested``. This covers the provider, workspace and
+     descriptor test files; the browser gates ``tools/cdeadmin_sqlite_*_ui_gate.py``
+     were not run on any version.
+   * Features absent below 3.53.0 or at the floor, each refused, never faked:
+     ALTER TABLE ADD/DROP CONSTRAINT and SET/DROP NOT NULL (3.53.0 only);
+     DROP COLUMN through the retained path on 3.35.0 (the runtime raises no
+     authorizer event for it, so the target cannot be verified and the plan is
+     refused); FTS5 ``secure-delete`` and ``deletemerge`` settings (absent in
+     3.35.0), ``insttoken`` (3.53.0); the FTS ``flush`` command (absent in
+     3.35.0); STRICT tables and ``PRAGMA table_list`` (3.37.0); an added CHECK
+     tested against existing rows (not on 3.35.0); RIGHT and FULL OUTER JOIN
+     (3.39.0). The SQL builder offers RIGHT and FULL joins from 3.39.0
+     (SQLite release notes; the tracked 3.35.0 runtime refuses them and the
+     3.45.1 and 3.53.0 runtimes accept them; no 3.39 to 3.44 runtime is
+     tracked here, so that part rests on the release notes).
+   * The rename dependency rewriter uses the external ``sqlite3`` shell
+     (``workspace/sqlite_native_rebind.py``) in a safe, empty, in-memory child
+     with ``.testctrl internal_functions``; SQLite 3.35.0's shell has no
+     ``-safe`` option, which made every rename rewrite fail there until the
+     option was made conditional on the shell's own ``-help`` text. This
+     external executable dependency, and the one in ``sqlite_shell_inspect``,
+     remain in progress (not replaced natively).
+   * Observed difference: on 3.35.0 a backup waiting on a busy source reports
+     progress about once a second, so a short backup deadline is honoured with
+     a one second grain (3.45.1 and later report every 10 ms).
 
 SQLITE-COMP-01: File and catalog identity
   An endpoint represents registered database files, not a remote server.

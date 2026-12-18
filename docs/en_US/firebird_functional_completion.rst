@@ -1,7 +1,7 @@
 Firebird functional completion
 *****************************
 
-*Documentation last reviewed: 4 December 2026, for Alpha 0.4 (in preparation, not yet released). Checked by a program that day (``tools/doc_labels.py``): 11 of 13 labels and names this page puts in emphasis or literal text are present in the application's source; not found: "CLEAR OLDEST", "not yet surfaced through an accepted family form". A label's presence in the source does not show that the screen is as described; the page was not compared with the running interface.*
+*Documentation last reviewed: 17 December 2026, for Alpha 0.4 (in preparation, not yet released). Checked by a program that day (``tools/doc_labels.py``): 22 of 23 labels and names this page puts in emphasis or literal text are present in the application's source; not found: "CLEAR OLDEST", which is an EDS-pool command keyword present in ``providers/firebird/eds_pool.py`` (inside a longer help string) and in the grammar inventory. The trace-workflow wording that earlier failed the check was rewritten. A label's presence in the source does not show that the screen is as described; the page was not compared with the running interface.*
 
 Product-wide catalog, editor and complete native management acceptance is
 defined in :doc:`six_engine_completion`. Network and embedded modes require
@@ -933,20 +933,52 @@ Firebird5.0.4 runtime. Optional browser arguments exercise the production editor
 The receipts qualify their recorded interfaces and host, not the full Firebird
 inventory, other platforms, human forms or deferred ScratchBird history.
 
-Managed database trace backend progress (2026-11-16)
+Vendor executable dependence (reviewed 2026-12-17)
 --------------------------------------------------
 
-FB-AUD-02 remains partial. The backend now implements a reviewed, one-use,
-database-scoped native user-trace lifecycle with private bounded output,
-separate reader/control Services attachments, native session observations,
-expiry, explicit cleanup retry and durable metadata receipts. The tool entry
-and typed ``firebird_trace`` / ``describe`` API are UI-group handoff hooks.
-This workflow is **not yet surfaced through an accepted family form**; its
-backend evidence does not constitute form presentation acceptance or a new
-implemented UI panel. See ``six_engine_audit_implementation.rst`` for the full
-request/response contract and limits.
+Owner ruling: dependence on a vendor command-line utility is **in progress**,
+not complete. Checked in source on 2026-12-17:
 
-Server/service capture, system-audit configuration, externally created native
-session administration and the remaining restricted-account/network/native
-option matrix remain outstanding. Windows/macOS and human UI qualification
-remain with their owning teams. No ScratchBird history qualification was run.
+* Native, no vendor executable: lock-table diagnostics (``lock_table.py``;
+  FB-AUD-10), backup, restore, validate, repair, sweep, statistics, user
+  administration and trace (Services API through the driver).
+* Still running a vendor executable: the journal-replication workflow runs
+  ``bin/nbackup -F ... -SEQ`` on the replica and, when no service connection is
+  supplied, ``bin/gfix -replica`` and ``-mode read_write``
+  (``replication_workflow.py``); external ISQL (FB-COMP-14) launches an
+  operator-chosen ``isql`` by definition (``service.py``).
+* A presence check only: the runtime lifecycle verifies that ``isql``, ``gbak``,
+  ``nbackup``, ``gfix``, ``gstat`` and ``fb_lock_print`` exist and records their
+  SHA-256 (``runtime_lifecycle.py``, ``REQUIRED_BINARIES``); it executes none of
+  them except the ``firebird`` server binary it starts. The provider's capability
+  tag list still carries the utility names (``provider.py``).
+
+Managed trace workflow status (revised 2026-12-17)
+--------------------------------------------------
+
+The 2026-11-16 text of this section called the trace workflow a backend with
+UI-group handoff hooks that was "not yet surfaced through an accepted family
+form". That is no longer accurate for the surface and the backend:
+
+* ``ui_descriptors/firebird/tools.json`` declares ``database.firebird.trace``
+  ("Native trace...") and ``endpoint.firebird.trace`` ("Native service & session
+  trace...", ``trace_scope=services``). Both open the ``firebird-trace``
+  workspace (``FirebirdTraceWorkspace.jsx``, form reference SR-F-030090, "Firebird
+  native service, session and audit trace workspace") through the typed
+  ``firebird_trace`` / ``describe`` API.
+* The backend covers database-scoped user trace, engine-instance service trace
+  (``start_services``; scopes ``database``, ``services``, ``database_and_services``),
+  external native-session inventory and reviewed suspend/resume/stop controls,
+  and system-audit configuration rendering with bounded log tail
+  (``trace_config.py``, ``trace_sessions.py``). The authoritative contract and the
+  qualification scripts are FB-AUD-02 (second section) in
+  ``six_engine_audit_implementation.rst``; the earlier "partial" heading in that
+  document is superseded by it.
+* Whether the workspace is an **accepted** family form is the human form team's
+  decision. It is not recorded here as accepted; acceptance belongs to the
+  platform and form-validation owners.
+
+Still outstanding: externally created native session administration beyond the
+reviewed external controls, the remaining restricted-account/network/native
+option matrix, and Windows/macOS and human UI qualification, which remain with
+their owning teams. No ScratchBird history qualification was run.

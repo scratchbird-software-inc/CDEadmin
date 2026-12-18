@@ -2,6 +2,7 @@ import {firebirdTokens, formatFirebird} from 'sources/cdeadmin_ui/editors/firebi
 import {firebirdSQLConfig} from 'sources/cdeadmin_ui/editors/firebirdSyntax';
 import {EditorState} from '@codemirror/state';
 import {CompletionContext} from '@codemirror/autocomplete';
+import {ensureSyntaxTree} from '@codemirror/language';
 import {schemaCompletionSource, sql} from '@codemirror/lang-sql';
 
 describe('Firebird source formatting and completion', () => {
@@ -51,6 +52,10 @@ describe('Firebird source formatting and completion', () => {
       {resource_kind: 'column', display_name: 'value', display_path: ['db', 'lower.name', 'value']},
     ]);
     const state = EditorState.create({doc: 'SELECT "lower.name".', extensions: [sql(config)]});
+    // syntaxTree() returns whatever the time-budgeted initial parse finished; on a heavily loaded machine that can be an
+    // incomplete tree, and the completion then sees no parent path and offers the top-level names (seen at load average
+    // 30 on 2026-12-17, passing alone). An open editor view finishes parsing before it completes, so parse fully first.
+    ensureSyntaxTree(state, state.doc.length, 10000);
     const result = schemaCompletionSource(config)(new CompletionContext(state, state.doc.length, true));
     expect(result?.options.map(option => option.apply)).toContain('"value"');
   });

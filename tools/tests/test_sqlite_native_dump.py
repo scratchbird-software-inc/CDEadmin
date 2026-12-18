@@ -152,7 +152,11 @@ def test_text_exact(tmp_path, raw):
 
 # G5
 def _matching_cli():
-    exe = shutil.which('sqlite3')
+    # Prefer the CLI the suite provisioned for this interpreter's version
+    # (tools/tests/conftest.py sets CDEADMIN_SQLITE_BINARY); the PATH one is
+    # usually another release, which made this comparison skip on a host that
+    # does have the matching tracked CLI.
+    exe = os.environ.get('CDEADMIN_SQLITE_BINARY') or shutil.which('sqlite3')
     if not exe:
         return None
     out = subprocess.run([exe, '--version'], capture_output=True, text=True).stdout.split()

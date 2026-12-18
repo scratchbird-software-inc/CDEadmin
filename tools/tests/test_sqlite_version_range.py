@@ -35,8 +35,9 @@ def test_versions_below_the_floor_or_malformed_are_refused(version):
 
 @pytest.mark.parametrize('version,status', [
     ('3.53.0', 'reference'),
-    ('3.45.1', 'untested_in_range'),
-    ('3.35.0', 'untested_in_range'),
+    ('3.45.1', 'tested'),
+    ('3.35.0', 'tested'),
+    ('3.40.1', 'untested_in_range'),
     ('3.53.1', 'newer_than_tracked'),
     ('3.60.0', 'newer_than_tracked'),
 ])

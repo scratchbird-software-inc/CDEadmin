@@ -53,18 +53,55 @@ class VersionReadingTests(unittest.TestCase):
 
 
 class AdmissionTests(unittest.TestCase):
-    TODAY = date(2026, 11, 10)
+    # The current date, not a fixed one: the expectations are derived from the
+    # table so the test stays correct as majors reach end of life.
+    TODAY = date.today()
+
+    def _supported(self):
+        return [m for m, (_i, f) in sorted(policy.SUPPORTED_MAJORS.items())
+                if self.TODAY <= f]
+
+    def _retired(self):
+        return [m for m, (_i, f) in sorted(policy.SUPPORTED_MAJORS.items())
+                if self.TODAY > f]
+
+    def test_the_snapshot_is_not_in_the_future(self):
+        self.assertLessEqual(policy.POLICY_READ_ON, self.TODAY)
+
+    def test_the_table_lists_a_major_the_project_has_released(self):
+        # Fails when the newest major in the table has been superseded by a
+        # major whose initial release is already past, i.e. the table was not
+        # refreshed from https://www.postgresql.org/support/versioning/.
+        newest = max(policy.SUPPORTED_MAJORS)
+        self.assertLessEqual(policy.SUPPORTED_MAJORS[newest][0],
+                             max(self.TODAY, policy.POLICY_READ_ON))
+        self.assertIn(newest, policy.SUPPORTED_MAJORS)
+
+    def test_19_is_listed_and_5_years_supported(self):
+        # Versioning page read 2026-12-17: 19 released 2026-11-19.
+        self.assertEqual(policy.SUPPORTED_MAJORS[19],
+                         (date(2026, 11, 19), date(2031, 11, 19)))
 
     def test_admits_every_version_the_project_supports_today(self):
-        for version in (140000, '14.20', 150000, 160015, 170006, 180003,
-                        180004, '18.9'):
-            self.assertIsNone(policy.admission_error(version, self.TODAY),
-                              version)
+        self.assertTrue(self._supported())
+        for major in self._supported():
+            for minor in (0, 3, 20):
+                self.assertIsNone(
+                    policy.admission_error(major * 10000 + minor, self.TODAY),
+                    (major, minor))
+            self.assertIsNone(policy.admission_error('%d.9' % major,
+                                                     self.TODAY), major)
 
-    def test_refuses_a_major_past_its_final_release(self):
-        error = policy.admission_error(130022, self.TODAY)
-        self.assertIn('13.22', error)
-        self.assertIn('no longer supported', error)
+    def test_refuses_every_major_past_its_final_release(self):
+        for major in self._retired():
+            final = policy.SUPPORTED_MAJORS[major][1].isoformat()
+            error = policy.admission_error(major * 10000 + 22, self.TODAY)
+            self.assertIn('%d.22' % major, error)
+            self.assertIn('no longer supported', error)
+            self.assertIn(final, error)
+
+    def test_13_is_retired_since_2025_11_13(self):
+        error = policy.admission_error(130022, date(2026, 12, 17))
         self.assertIn('2025-11-13', error)
 
     def test_the_window_closes_on_the_final_release_date(self):
@@ -75,11 +112,20 @@ class AdmissionTests(unittest.TestCase):
                          policy.support_state(140020, day_after))
 
     def test_a_major_outside_the_table_is_refused_with_the_snapshot_date(self):
-        error = policy.admission_error(190000, self.TODAY)
-        self.assertIn('19.0', error)
-        self.assertIn('2026-11-10', error)
+        newer = max(policy.SUPPORTED_MAJORS) + 1
+        error = policy.admission_error(newer * 10000, self.TODAY)
+        self.assertIn('%d.0' % newer, error)
+        self.assertIn(policy.POLICY_READ_ON.isoformat(), error)
         self.assertIn('support_policy.py', error)
-        self.assertIn('12.22', policy.admission_error(120022, self.TODAY))
+        older = min(policy.SUPPORTED_MAJORS) - 1
+        self.assertIn('%d.22' % older,
+                      policy.admission_error(older * 10000 + 22, self.TODAY))
+
+    def test_capabilities_list_the_supported_majors_today(self):
+        caps = policy.effective_capabilities_for_version(180003, self.TODAY)
+        self.assertEqual(caps['supported_majors'], self._supported())
+        self.assertEqual(caps['minimum_supported_version'],
+                         '%d.0' % self._supported()[0])
 
 
 if __name__ == '__main__':

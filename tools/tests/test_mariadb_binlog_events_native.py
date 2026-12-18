@@ -13,6 +13,13 @@ from pgadmin.cdeadmin.providers.mysql_family.provider import _resources, MARIADB
 @pytest.fixture
 def binary_events(native):
     n = native
+    # The tests assert every retained log is read completely (a 200-event window). A long-lived
+    # shared live server accumulates far more events than that from other tests, which made these
+    # assertions fail on server state rather than on the code. Start from one fresh log:
+    # rotate, then purge everything before it, so only events written by this fixture remain.
+    n.cursor.execute('FLUSH BINARY LOGS')
+    n.cursor.execute('SHOW BINARY LOGS')
+    n.cursor.execute("PURGE BINARY LOGS TO '%s'" % n.cursor.fetchall()[-1][0].replace("'", ''))
     n.cursor.execute('CREATE TABLE IF NOT EXISTS binlog_bytes(b BLOB)')
     n.cursor.execute('INSERT INTO binlog_bytes VALUES(?)', (b'\x00\xff\xfe\x80abc',))
     n.cursor.execute("INSERT INTO binlog_bytes VALUES('UTF8 雪')")

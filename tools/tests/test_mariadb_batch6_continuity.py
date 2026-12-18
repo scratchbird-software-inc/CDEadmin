@@ -412,3 +412,21 @@ def test_mariadb_ui_descriptors_for_batch6():
     tool_cmds = {t['command_id'] for t in bundle['tools']}
     for suffix in ('physical', 'archive_retention', 'host', 'upgrade', 'galera'):
         assert f'endpoint.{{engine_id}}.{suffix}' in tool_cmds or f'endpoint.mariadb.{suffix}' in tool_cmds
+
+
+def test_datadir_writer_scan_fails_closed_when_a_descriptor_lookup_hangs(tmp_path, monkeypatch):
+    # Regression for the /proc scan that hung forever on a stuck FUSE descriptor: the scan now runs
+    # under a deadline and, when it cannot finish, reports absence of writers as NOT verified.
+    import threading
+    datadir = tmp_path / 'data'
+    datadir.mkdir()
+    (datadir / 'ibdata1').write_bytes(b'x')
+    release = threading.Event()
+    monkeypatch.setattr(mariadb_host_upgrade, 'SCAN_SECONDS', 0.5)
+    monkeypatch.setattr(mariadb_host_upgrade.os, 'readlink', lambda *_a, **_k: release.wait(30) and '')
+    try:
+        result = mariadb_host_upgrade.check_no_active_datadir_writers(datadir)
+    finally:
+        release.set()
+    assert result['verified_absent'] is False
+    assert result['scan_incomplete'] is True

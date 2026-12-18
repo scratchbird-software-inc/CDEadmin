@@ -7,7 +7,7 @@ Needs a disposable PostgreSQL 18 server whose work directory is mounted at the s
     docker run -d --name ut05-pg -e POSTGRES_PASSWORD=ut05pw -p 127.0.0.1:56020:5432 \
         -v $WORK:$WORK postgres:18.3 -c wal_level=replica -c max_wal_senders=10 -c summarize_wal=on
     docker exec ut05-pg bash -c "echo 'host replication all all scram-sha-256' >> /var/lib/postgresql/18/docker/pg_hba.conf"
-(WORK is $UT05_WORK, default /home/dcalford/SandBox/temp-workarea/ut05; tools/development/verify_all.sh starts this server.)  The tests create their own role, tablespace and tables.
+(WORK is $UT05_WORK, default: the container's own same-path mount (see _shared_work_directory); tools/development/verify_all.sh starts this server.)  The tests create their own role, tablespace and tables.
 """
 import os
 import shutil
@@ -28,7 +28,31 @@ from pgadmin.cdeadmin.providers.postgresql.pg_crc32c import crc32c
 
 CONTAINER = 'ut05-pg'
 PORT = 56020
-WORK = os.environ.get('UT05_WORK', '/home/dcalford/SandBox/temp-workarea/ut05')
+
+
+def _shared_work_directory():
+    """The directory the ut05-pg container shares with the host, at the same path.
+
+    The container is started by tools/development/verify_all.sh with UT05_WORK=$root/temp-workarea/ut05
+    (inside the repository checkout), whereas an older default here was <workspace>/temp-workarea/ut05. With
+    that mismatch the vendor oracles ran inside the container saw an unrelated directory ("backup_manifest: No
+    such file", "PG_VERSION: No such file") and five tests failed although the code under test was right
+    (investigated 2026-12-17: all 18 pass once both sides use the same path). So: honour UT05_WORK when set,
+    otherwise use the container's own same-path bind mount, otherwise the old default.
+    """
+    if os.environ.get('UT05_WORK'):
+        return os.environ['UT05_WORK']
+    try:
+        out = subprocess.run(
+            ['docker', 'inspect', CONTAINER, '--format', '{{range .Mounts}}{{if eq .Source .Destination}}{{.Source}}{{"\\n"}}{{end}}{{end}}'],
+            capture_output=True, text=True, timeout=20)
+        mounts = [line for line in out.stdout.split() if line.endswith('/ut05')]
+    except (OSError, subprocess.SubprocessError):
+        mounts = []
+    return mounts[0] if mounts else '/home/dcalford/SandBox/temp-workarea/ut05'
+
+
+WORK = _shared_work_directory()
 PARAMS = dict(host='127.0.0.1', port=PORT, user='ut05_repl', password='replpw')
 
 

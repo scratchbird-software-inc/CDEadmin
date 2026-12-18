@@ -16,6 +16,7 @@ from pathlib import Path
 import pwd
 import re
 import shutil
+import threading
 import time
 
 from ...operations.fileio import durable_replace, private_directory, private_file
@@ -79,31 +80,44 @@ def check_no_active_datadir_writers(datadir):
         return {'verified_absent': True, 'holder_pids': []}
 
     holders = []
-    deadline = time.monotonic() + SCAN_SECONDS
-    for proc_entry in Path('/proc').iterdir():
-        if time.monotonic() > deadline:
-            # Not finished in time: the absence of writers is not verified (fail closed), whatever was found so far.
-            return {'verified_absent': False, 'holder_pids': sorted(holders), 'scan_incomplete': True}
-        if not proc_entry.name.isdigit():
-            continue
-        fd_dir = proc_entry / 'fd'
-        try:
-            for fd in fd_dir.iterdir():
-                try:
-                    fst = fd.stat()
-                    if (fst.st_dev, fst.st_ino) not in targets:
+    finished = threading.Event()
+    names = ('ibdata1', 'aria_log_control')
+
+    def scan():
+        for proc_entry in Path('/proc').iterdir():
+            if not proc_entry.name.isdigit():
+                continue
+            try:
+                for fd in (proc_entry / 'fd').iterdir():
+                    try:
+                        # readlink reads only the procfs link text and never touches the target
+                        # filesystem; a stat() on a descriptor whose file lives on a hung FUSE mount
+                        # blocks forever in the kernel, so only descriptors that are named like the
+                        # datadir control files are stat()ed.
+                        link = os.readlink(fd)
+                        if not link.startswith('/') or Path(link.removesuffix(' (deleted)')).name not in names:
+                            continue
+                        fst = fd.stat()
+                        if (fst.st_dev, fst.st_ino) not in targets:
+                            continue
+                        fdinfo = (proc_entry / 'fdinfo' / fd.name).read_text(encoding='utf-8', errors='replace')
+                        m_flags = re.search(r'^flags:\s*([0-7]+)', fdinfo, re.MULTILINE)
+                        if m_flags and (int(m_flags.group(1), 8) & 0o3) == 0:
+                            # O_RDONLY / O_PATH handle (e.g. virtiofsd lookup cache), not a writer
+                            continue
+                        holders.append(int(proc_entry.name))
+                        break
+                    except OSError:
                         continue
-                    fdinfo = (proc_entry / 'fdinfo' / fd.name).read_text(encoding='utf-8', errors='replace')
-                    m_flags = re.search(r'^flags:\s*([0-7]+)', fdinfo, re.MULTILINE)
-                    if m_flags and (int(m_flags.group(1), 8) & 0o3) == 0:
-                        # O_RDONLY / O_PATH handle (e.g. virtiofsd lookup cache), not a writer
-                        continue
-                    holders.append(int(proc_entry.name))
-                    break
-                except OSError:
-                    continue
-        except OSError:
-            continue
+            except OSError:
+                continue
+        finished.set()
+
+    # A single blocked syscall cannot be interrupted, so the scan runs in a daemon thread and the
+    # deadline is enforced by the caller: when it expires, absence of writers is not verified (fail closed).
+    threading.Thread(target=scan, name='datadir-writer-scan', daemon=True).start()
+    if not finished.wait(SCAN_SECONDS):
+        return {'verified_absent': False, 'holder_pids': sorted(set(holders)), 'scan_incomplete': True}
     return {'verified_absent': len(holders) == 0, 'holder_pids': sorted(holders)}
 
 

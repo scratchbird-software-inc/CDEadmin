@@ -1,7 +1,35 @@
 PostgreSQL functional completion
 *******************************
 
-*Documentation last reviewed: 4 December 2026, for Alpha 0.4 (in preparation, not yet released). Checked by a program that day (``tools/doc_labels.py``): 69 of 78 labels and names this page puts in emphasis or literal text are present in the application's source; not found: "ALTER TABLE ONLY ... ADD COLUMN", "ALTER TABLE ONLY ... ENABLE [REPLICA|ALWAYS] TRIGGER|RULE", "catalog_row.relname", "drop: true", "native.add_columns", "native.children.pg_attribute" and 3 more. A label's presence in the source does not show that the screen is as described; the page was not compared with the running interface.*
+*Documentation last reviewed: 17 December 2026 (test-run section and version policy only; the rest was last reviewed 4 December 2026), for Alpha 0.4 (in preparation, not yet released). Checked by a program that day (``tools/doc_labels.py``): 69 of 78 labels and names this page puts in emphasis or literal text are present in the application's source; not found: "ALTER TABLE ONLY ... ADD COLUMN", "ALTER TABLE ONLY ... ENABLE [REPLICA|ALWAYS] TRIGGER|RULE", "catalog_row.relname", "drop: true", "native.add_columns", "native.children.pg_attribute" and 3 more. A label's presence in the source does not show that the screen is as described; the page was not compared with the running interface.*
+
+Test run of 2026-12-17
+======================
+
+Run against the disposable live server ``sr-live-pg`` (PostgreSQL 18.3, Debian 18.3-1.pgdg13+1) with the live
+environment sourced. Every ``tools/tests/*postgresql*`` file (106 files plus ``test_postgresql_native_basebackup.py``)
+was run: 1,880 tests, none skipped; 1,797 passed in the first sweep, 65 errored on a host-binary mismatch in
+the local PostgreSQL tools (the copied 18.3 binary loaded the host's 18.7 ``plpgsql.so``; rerun with the host 18.7 tools as
+oracle, 79 of 81 passed and the two failures are the ``pg_walsummary`` item below, fixed), and the 18 base-backup tests
+passed once the path mismatch below was removed. Raw logs and junit files are under
+``temp-workarea/ft_postgresql/``. What this shows: the provider, descriptor, native-tool and live-effect tests pass on
+18.3. What it does not show: the closed-source EDB items (post beta), the five ``blocked`` host operations
+(``host_initdb``, ``host_pg_createsubscriber``, ``host_pg_resetwal``, ``host_pg_rewind``, ``host_pg_upgrade``, which still need
+the vendor tool and stay "in progress"), PostgreSQL 19 (admitted by version policy, not run), the Query Tool
+parity diff (G-3), a click-through of every node kind (G-5), the security descriptor (G-6, still ``draft``) and
+``verify_all.sh`` with the inherited tree off (G-7). The inherited tree therefore stays the default.
+
+* ``test_postgresql_native_basebackup.py`` (18 tests) failed in some runs because the oracle commands run inside the
+  ``ut05-pg`` container, which shares ``<repository>/temp-workarea/ut05`` with the host (``verify_all.sh`` starts it that
+  way), while the test defaulted to ``<workspace>/temp-workarea/ut05``. The container then saw an unrelated directory
+  ("backup_manifest: No such file", "PG_VERSION: No such file"). This was a test-environment path mismatch, not a defect
+  in the native WAL reader or base-backup code; all 18 pass once both sides use the same directory, and the test now
+  finds the container's mount itself.
+* ``pg_walsummary --quiet``: PostgreSQL 18.3's own program printed the ``limit`` lines under ``--quiet``; the 18.7 minor does
+  not (checked on identical summary files). The native port now follows the current minor and the tests accept the older
+  oracle only when it shows exactly that defect.
+* The support table (``providers/postgresql/support_policy.py``) was re-read from the PostgreSQL versioning page on
+  2026-12-17: 13 and 14 are end of life, 19 (released 2026-11-19) is listed.
 
 Scope and layout direction
 ==========================

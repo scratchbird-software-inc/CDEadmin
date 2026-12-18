@@ -1,7 +1,7 @@
 PostgreSQL driver development and platform qualification
 =======================================================
 
-*Documentation last reviewed: 4 December 2026, for Alpha 0.4 (in preparation, not yet released). Checked against the pins and tooling that day: the engine version equals `tools/reference_engine_demos/engine_versions.json`; each driver version named equals its pin (`requirements.txt`, `tools/reference_engine_demos/requirements.txt`, the provider's approved-version set) and the installed package; every script path named exists. The functional checklists, receipts, platform steps and behaviour described were not re-run.*
+*Documentation last reviewed: 17 December 2026 (version policy only; the rest was last reviewed 4 December 2026), for Alpha 0.4 (in preparation, not yet released). Checked against the pins and tooling that day: the engine version equals `tools/reference_engine_demos/engine_versions.json`; each driver version named equals its pin (`requirements.txt`, `tools/reference_engine_demos/requirements.txt`, the provider's approved-version set) and the installed package; every script path named exists. The functional checklists, receipts, platform steps and behaviour described were not re-run.*
 
 ScratchRobin preserves pgAdmin's PostgreSQL administration, connection editor,
 Query Tool, import/export, backup/restore and native utilities. Provider Data
@@ -19,7 +19,15 @@ admits every PostgreSQL version the PostgreSQL project supports and refuses a
 version the project has retired, with the reason and the final release date.
 The table of supported majors and the date it was read live in
 ``providers/postgresql/support_policy.py``; a test checks it against the
-project's five-year rule. The profile version above still names the version
+project's five-year rule. Version policy as read on 2026-12-17 from
+https://www.postgresql.org/support/versioning/: majors 15, 16, 17, 18 and 19
+(19 released 2026-11-19, final release 2031-11-19) are supported; 13 (final
+release 2025-11-13) and 14 (final release 2026-11-12) have reached end of life
+and are refused with the reason and final-release date; the declared minimum is
+15.0. Admission of 19 only lets it connect: it has not been run live, and the
+dialect, metrics and template contracts stay pinned to 18.3. The test uses the
+current date, so a major passing its final release changes the expected result
+without an edit. The profile version above still names the version
 the dialect, metrics and template contracts were qualified on; whether a
 feature exists on an admitted version is decided per feature by its own
 version gate, never assumed from admission.

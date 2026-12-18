@@ -75,7 +75,7 @@ Legend for "Runs through": **native** = our process over the driver or an engine
 | Utility | Runs through | Evidence | Note |
 |---|---|---|---|
 | Backup | native (`sqlite3` `Connection.backup`) | `providers/sqlite/backup.py:111` | |
-| SQL script dump and import | **external** `sqlite3 .dump` (matched binary, provenance-checked) | `providers/sqlite/sql_dump.py` | Public domain: reuse the shell's dump logic as a library function |
+| SQL script dump and import | native (UT-01) | `providers/sqlite/native_dump.py`; `sql_dump.py` imports no subprocess | Replaced the external `.dump`; the `test_structure_matches_cli` comparison is test-only |
 | Interactive shell | **external** `sqlite3` | `shell_tool.py` | Optional; replace with the SQL editor |
 | intck, rbu, expert, recovery | our own worker processes over the library | `intck.py`, `rbu.py`, `expert.py`, `recovery.py` | Native (workers run our Python) |
 

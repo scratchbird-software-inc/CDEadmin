@@ -12,7 +12,8 @@ sys.path[:0]=[str(ROOT/'web'),str(ROOT/'tools'),str(ROOT)]
 def qualify(output):
     import duckdb
     from pgadmin.cdeadmin.providers.native_editor import metadata
-    if duckdb.__version__!='1.5.2':raise ValueError('Select native DuckDB1.5.2')
+    from pgadmin.cdeadmin.providers.duckdb import versions
+    if not versions.tracked(duckdb.__version__):raise ValueError('Select a tracked native DuckDB version: '+', '.join(versions.TRACKED))
     output=Path(output).resolve()
     if output==ROOT or ROOT in output.parents:raise ValueError('Evidence belongs outside the source checkout')
     output.mkdir(parents=True,exist_ok=False,mode=0o700)

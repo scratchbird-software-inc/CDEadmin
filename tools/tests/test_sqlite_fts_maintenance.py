@@ -55,6 +55,36 @@ def test_native_index_maintenance_settings_and_queries(tmp_path, module, operati
     finally: client.close()
 
 
+def _flush_command_available():
+    """The FTS 'flush' special command is absent from SQLite 3.35.0 (the floor):
+    it answers SQL logic error for fts3, fts4 and fts5; 3.45.1 accepts it."""
+    with closing(sqlite3.connect(':memory:')) as probe:
+        try:
+            probe.execute('CREATE VIRTUAL TABLE probe USING fts5(body)')
+            probe.execute("INSERT INTO probe(probe) VALUES('flush')")
+            return True
+        except sqlite3.Error:
+            return False
+
+
+FLUSH_AVAILABLE = _flush_command_available()
+
+
+@pytest.mark.skipif(FLUSH_AVAILABLE, reason='this runtime has the FTS flush command; the staged-flush test covers it')
+def test_runtime_without_fts_flush_rolls_back_and_preserves_pending_work(tmp_path):
+    path, client, route, resource = fixture(tmp_path, 'fts5')
+    try:
+        connection = client._connect({'route': route})
+        connection.execute('INSERT INTO pending VALUES(42)'); connection.execute('SAVEPOINT caller')
+        result = ADMINISTRATION.apply(client, plan(route, resource, 'fts_flush'), connection=connection)
+        assert not result['accepted'] and result['native_fts_maintenance']['native_outcome'] == 'rolled_back', result
+        assert result['native_fts_maintenance']['native_error']['name'] == 'SQLITE_ERROR'
+        connection.execute('ROLLBACK TO caller')
+        assert connection.execute('SELECT * FROM pending').fetchall() == [(42,)]
+    finally: client.close()
+
+
+@pytest.mark.skipif(not FLUSH_AVAILABLE, reason='not run: the FTS flush command is absent from this SQLite runtime (3.35.0)')
 @pytest.mark.parametrize('module', ['fts3', 'fts4', 'fts5'])
 def test_native_session_flush_and_failed_task_preserve_pending_work(tmp_path, module):
     path, client, route, resource = fixture(tmp_path, module)

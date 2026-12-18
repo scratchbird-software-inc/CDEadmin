@@ -250,6 +250,33 @@ cdeadmin-semantic-live:
 cdeadmin-semantic-live-duckdb:
 	$(MAKE) cdeadmin-semantic-live ENGINE=duckdb
 
+# DuckDB dual-version gate (DM-D23): the 2.0.1 reference and the 1.5.2 tested version, both mandatory.
+# 1.5.2 is the venv wheel. 2.0.1 is a separate install placed first on PYTHONPATH: DUCKDB2_PATH (default
+# ../temp-workarea/duckdb2, read-only; made with `pip install --target <dir> duckdb==2.0.1`). Raw output goes under
+# DUCKDB_OUT (default ../temp-workarea/ft_duckdb), never /tmp.
+DUCKDB2_PATH ?= $(CURDIR)/../temp-workarea/duckdb2
+DUCKDB_OUT ?= $(CURDIR)/../temp-workarea/ft_duckdb
+DUCKDB_TESTS = $(wildcard tools/tests/*duckdb*.py)
+duckdb-test-1.5.2:
+	@mkdir -p $(DUCKDB_OUT)/tmp
+	TMPDIR=$(DUCKDB_OUT)/tmp PYTHONPATH=web $(PYTHON) -c "import duckdb,sys; sys.exit(0 if duckdb.__version__=='1.5.2' else 'venv duckdb is '+duckdb.__version__)"
+	TMPDIR=$(DUCKDB_OUT)/tmp PYTHONPATH=web $(PYTHON) -m pytest -q -p no:cacheprovider --basetemp=$(DUCKDB_OUT)/bt152 -rs $(DUCKDB_TESTS)
+duckdb-test-2.0.1:
+	@mkdir -p $(DUCKDB_OUT)/tmp
+	TMPDIR=$(DUCKDB_OUT)/tmp PYTHONPATH=$(DUCKDB2_PATH):web $(PYTHON) -c "import duckdb,sys; sys.exit(0 if duckdb.__version__=='2.0.1' else 'duckdb is '+duckdb.__version__+', expected 2.0.1 in DUCKDB2_PATH')"
+	TMPDIR=$(DUCKDB_OUT)/tmp PYTHONPATH=$(DUCKDB2_PATH):web $(PYTHON) -m pytest -q -p no:cacheprovider --basetemp=$(DUCKDB_OUT)/bt201 -rs $(DUCKDB_TESTS)
+duckdb-test: duckdb-test-2.0.1 duckdb-test-1.5.2
+# Live receipts on both versions: activation, then unactivated dialect qualification.
+duckdb-live-verify:
+	@mkdir -p $(DUCKDB_OUT)/qual $(DUCKDB_OUT)/tmp
+	for v in 1.5.2 2.0.1; do \
+	  if [ $$v = 2.0.1 ]; then pp=$(DUCKDB2_PATH):web:tools:tools/tests; else pp=web:tools:tools/tests; fi; \
+	  for mode in "" --dialect-qualification; do \
+	    TMPDIR=$(DUCKDB_OUT)/tmp PYTHONPATH=$$pp $(PYTHON) tools/cdeadmin_relational_provider_live_verify.py --engine duckdb $$mode \
+	      --output $(DUCKDB_OUT)/qual/live-$$v$${mode:+-dialect}.json; \
+	  done; \
+	done
+
 cdeadmin-semantic-live-sqlite:
 	$(MAKE) cdeadmin-semantic-live ENGINE=sqlite
 
@@ -506,7 +533,7 @@ msg-update:
 	cdeadmin-resource-explorer-test cdeadmin-data-studio-test \
 	cdeadmin-result-renderer-test cdeadmin-semantic-model-test \
 	cdeadmin-semantic-live cdeadmin-semantic-live-duckdb \
-	cdeadmin-semantic-live-sqlite cdeadmin-operation-bus-test \
+	cdeadmin-semantic-live-sqlite duckdb-test duckdb-test-1.5.2 duckdb-test-2.0.1 duckdb-live-verify cdeadmin-operation-bus-test \
 	cdeadmin-security-isolation-test cdeadmin-quality-infrastructure-test \
 	cdeadmin-product-identity-test cdeadmin-product-identity-check \
 	cdeadmin-product-identity-coverage cdeadmin-branding-inventory \

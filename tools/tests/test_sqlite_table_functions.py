@@ -21,7 +21,11 @@ def test_lazy_native_modules_include_hidden_arguments_without_running_wrapped_pr
         connection.execute("INSERT INTO owned VALUES(1,'committed')"); connection.commit()
         source_id = connection.execute('SELECT sqlite_source_id()').fetchone()[0]
         initial = {row[0] for row in connection.execute('PRAGMA module_list')}
-        assert 'json_each' not in initial
+        # SQLite 3.35.0 and 3.45.1 list the JSON table functions in the module
+        # list from the start; the lazy registration this test pins is the
+        # 3.53.0 reference runtime's (observed on all three tracked runtimes).
+        if sqlite3.sqlite_version_info >= (3, 53, 0):
+            assert 'json_each' not in initial
         connection.create_function('sqlite_version', 0, lambda: calls.append('version') or 'poisoned')
         connection.create_function('sqlite_source_id', 0, lambda: calls.append('source') or 'poisoned')
         connection.execute('BEGIN'); connection.execute("INSERT INTO owned VALUES(2,'pending')")
@@ -32,18 +36,31 @@ def test_lazy_native_modules_include_hidden_arguments_without_running_wrapped_pr
         connection.set_authorizer(policy)
         resources = _resources(connection, {})
         functions = {row['native']['name']: row for row in resources if row['native'].get('function_type') == 'table'}
-        for name in ('json_each', 'json_tree', 'jsonb_each', 'jsonb_tree', 'pragma_table_info', 'pragma_table_xinfo'):
+        # The jsonb_* table functions are in newer runtimes only (3.45.1 has the
+        # jsonb scalar functions but not jsonb_each/jsonb_tree); ask the runtime.
+        with closing(sqlite3.connect(':memory:')) as probe:
+            try:
+                probe.execute("SELECT * FROM jsonb_each(jsonb('{}'))")
+                jsonb_tables = ('jsonb_each', 'jsonb_tree')
+            except sqlite3.Error:
+                jsonb_tables = ()
+        for name in ('json_each', 'json_tree', *jsonb_tables,
+                     'pragma_table_info', 'pragma_table_xinfo'):
             assert name in functions, name
             observation = functions[name]['native']['table_function_observation']
             assert observation['available'] and observation['observation_complete'], observation
-        # carray, dbstat and sqlite_dbpage exist only when the build enables
-        # them. Read that from the compile options, independently of the
-        # provider: an enabled module must be discovered, a missing one not.
+        # carray, dbstat and sqlite_dbpage exist only when the build provides
+        # them. Read that from a plain connection's module list, independently
+        # of the provider: a listed module must be discovered, a missing one
+        # not. Neither source decides alone: 3.53.0 registers some modules lazily
+        # (carray is absent from the module list until used but its compile option
+        # is set), and the 3.35.0 build lists sqlite_dbpage without ENABLE_DBPAGE_VTAB.
         with closing(sqlite3.connect(':memory:')) as probe:
+            modules = {row[0] for row in probe.execute('PRAGMA module_list')}
             options = {row[0] for row in probe.execute('PRAGMA compile_options')}
         for name, option in (('carray', 'ENABLE_CARRAY'), ('dbstat', 'ENABLE_DBSTAT_VTAB'),
                              ('sqlite_dbpage', 'ENABLE_DBPAGE_VTAB')):
-            assert (name in functions) == (option in options), (name, option)
+            assert (name in functions) == (name in modules or option in options), (name, option)
             if name in functions:
                 observation = functions[name]['native']['table_function_observation']
                 assert observation['available'] and observation['observation_complete'], observation
