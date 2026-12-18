@@ -5485,6 +5485,10 @@ class ProviderWorkspaceService:
             if action == 'source_catalog':
                 return self.studio_service.session_catalog(context, data.get('session_id'),
                     include_system=data.get('include_system', False))
+            if action == 'session_notifications':
+                return self.studio_service.session_notifications(
+                    context, data.get('session_id'), data.get('notification_action'),
+                    {'after_sequence': data.get('after_sequence', 0)})
             if action == 'source_format_context':
                 source = data.get('source')
                 if not isinstance(source, str) or len(source.encode('utf8')) > 1024 * 1024:

@@ -23,7 +23,7 @@ def qualify(output, browser_binary=None, driver_binary=None):
     output.mkdir(parents=True, exist_ok=False, mode=0o700)
     paths = [str(Path(__file__).relative_to(ROOT)), 'tools/mysql_query_plan_probe.cjs',
              'web/pgadmin/static/js/Dialogs/mysqlPlanPresentation.js',
-             'web/pgadmin/static/js/Dialogs/MySQLQueryPlan.jsx',
+             'web/pgadmin/static/js/cdeadmin_ui/surfaces/SqlMySQLDiagnostics.jsx',
              'web/pgadmin/static/js/Dialogs/ProviderWorkspaceContent.jsx',
              'web/pgadmin/cdeadmin/providers/mysql_family/provider.py']
     proof = {'complete': False, 'history_testing': 'not run', 'interfaces': [],
@@ -247,21 +247,21 @@ def browser(app, output, sid, password, binary, driver_binary):
             button = wait.until(lambda browser: next((b for b in browser.find_elements(By.TAG_NAME, 'button') if b.is_displayed() and b.is_enabled() and b.get_attribute('aria-label') == title), None))
             driver.execute_script('arguments[0].scrollIntoView({block:"nearest"});', button)
             button.click()
-            graph = wait.until(lambda browser: next((n for n in browser.find_elements(By.CSS_SELECTOR, '[aria-label="Native MySQL operator graph"]') if n.is_displayed()), None))
-            wait.until(lambda browser: kind in browser.find_element(By.CSS_SELECTOR, '[aria-label="MySQL query plan"]').text)
+            graph = wait.until(lambda browser: next((n for n in browser.find_elements(By.CSS_SELECTOR, '[aria-label="Operator graph"]') if n.is_displayed()), None))
+            wait.until(lambda browser: kind in browser.find_element(By.CSS_SELECTOR, '[aria-label="Query plan"]').text)
             assert len(graph.find_elements(By.CSS_SELECTOR, '[role="treeitem"]')) >= 2
-            inspect = graph.find_element(By.CSS_SELECTOR, '[aria-label="Inspect operator 2"]')
+            inspect = graph.find_elements(By.CSS_SELECTOR, '[role="treeitem"]')[1].find_element(By.CSS_SELECTOR, 'button:last-of-type')
             driver.execute_script('arguments[0].scrollIntoView({block:"center"});', inspect)
             inspect.click()
             wait.until(lambda browser: 'inputs' in browser.find_element(By.CSS_SELECTOR, '[aria-label="Selected native operator"]').text
                        if kind == 'JSON version 2' else bool(browser.find_element(By.CSS_SELECTOR, '[aria-label="Selected native operator"]').text))
-            raw = driver.find_element(By.CSS_SELECTOR, '[aria-label="Original MySQL plan text"]')
+            raw = driver.find_element(By.CSS_SELECTOR, '[aria-label="Original plan text"]')
             text = driver.execute_script('return arguments[0].textContent;', raw)
             assert text and ('query_plan' in text if kind.startswith('JSON') else '->' in text)
             if title.endswith('(executes query)'):
                 marker = 'actual time=' if kind == 'TREE' else '"actual_rows"'
                 wait.until(lambda browser: marker in browser.execute_script(
-                    'return arguments[0].textContent;', browser.find_element(By.CSS_SELECTOR, '[aria-label="Original MySQL plan text"]')))
+                    'return arguments[0].textContent;', browser.find_element(By.CSS_SELECTOR, '[aria-label="Original plan text"]')))
             checks.append({'control': title, 'format': kind, 'native_text_available': True})
         driver.save_screenshot(str(output / 'native-query-plans.png'))
         errors = [row for row in driver.get_log('browser') if row['level'] == 'SEVERE']

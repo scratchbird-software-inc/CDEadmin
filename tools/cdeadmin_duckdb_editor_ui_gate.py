@@ -150,12 +150,12 @@ def run(options):
         # configuration clone. No bound values or result rows enter history.
         _show_engine_options(driver, wait)
         _click_workspace_button(driver, wait, 'SQL history')
-        remembered = _workspace_checkbox(driver, wait, 'Remember SQL source')
+        remembered = _workspace_checkbox(driver, wait, 'Keep the SQL I run in history')
         if not remembered.is_selected():
             remembered.click()
-        _click_workspace_button(driver, wait, 'Save history policy')
+        _click_workspace_button(driver, wait, 'Save history settings')
         wait.until(lambda value: (
-            (control := _workspace_checkbox(value, wait, 'Remember SQL source'))
+            (control := _workspace_checkbox(value, wait, 'Keep the SQL I run in history'))
             is not None and control.is_selected()))
         _screen(driver, options, 'history-policy', screenshots)
         _input(driver, 'Query parameters (JSON object or array)', '[42]')
@@ -163,9 +163,9 @@ def run(options):
         _run_query(driver, wait, 'SELECT ? AS bound_value', '42', 'DuckDB', options.output_root)
         _screen(driver, options, 'bound-result', screenshots)
         _show_engine_options(driver, wait)
-        _click_workspace_button(driver, wait, 'Search / refresh history')
+        _click_workspace_button(driver, wait, 'Refresh history')
         wait.until(lambda value: any(item.is_displayed() and 'SELECT ? AS bound_value' in item.text
-            for item in value.find_elements(By.CSS_SELECTOR, '[aria-label="Retained SQL history"]')))
+            for item in value.find_elements(By.CSS_SELECTOR, '[data-cdeadmin-qa-key="sql-surface-history-list"]')))
         _screen(driver, options, 'retained-history', screenshots)
         _input(driver, 'Query parameters (JSON object or array)', '{}')
         _show_data_output(driver, wait)

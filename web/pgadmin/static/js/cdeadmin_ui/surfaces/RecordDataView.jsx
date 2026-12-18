@@ -1722,6 +1722,9 @@ export default function RecordDataView({model}) {
                   },
                 ]
                 : []),
+              ...(typeof model.cellMenuItems === 'function'
+                ? model.cellMenuItems(gridMenu.rowIndex, gridMenu.colName)
+                : []),
               {id: 'sep1', separator: true},
               {
                 id: 'select_row',

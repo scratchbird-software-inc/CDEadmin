@@ -333,6 +333,45 @@ the real demo (no click-through yet). Tests:
 ``SqlMacrosAndScratch.spec.jsx``, and two cases in ``SqlEditorSurface.spec.jsx``
 that run a macro from the drawer and keep Scratch Pad text.
 
+Editor surface declarations (owner direction, 2026-12-15; gate G-3)
+--------------------------------------------------------------------
+
+SRF-01. The SQL Editor surface holds no engine test. What a profile adds to it is
+declared in ``ui_descriptors/language_profiles.json``: a profile names a
+``surface`` entry, and the entry lists Query-menu ``commands`` (generic ids
+``analyze_plan``, ``session_diagnostics``, ``query_attributes``,
+``profile_statement``, ``session_tools``, ``collect_statistics``), ``capabilities``
+(``attachment_statistics``, ``client_sql_dialect``, ``query_attributes``,
+``parameter_scan_blocks_run``), a ``plan_format`` (``json-graph`` or ``text-tree``,
+PLN-01) and a ``save_tag``. A profile's ``editor_language`` selects the code
+editor language. The schema is ``schema/surfaces.schema.json``; the validator
+(``validate_language_surfaces``) rejects an unknown command or capability, a
+dangling reference, an engine name in a label and a shortcut in a label.
+
+SRF-02. The profile or the engine id selects the entry, with or without a
+``-native`` or ``-sql`` suffix. The dialogs behind the commands live in
+``surfaces/sqlSurfaceExtensions.jsx``, keyed by the declared entry; the editor
+only asks for the menu items, the dialogs, the plan view and the fetch-limits
+extras. A new engine adds a descriptor entry and, only if it has its own dialogs,
+a registry entry in that module; it never adds a branch to the editor.
+
+SRF-03. Labels name the action, never the engine; the native keyword goes in the
+dialog itself. A shortcut is shown beside the label, never inside it: the Query
+menu and the editor's context menu show ``Execute Statement`` with ``F9``,
+``Execute Script`` with ``F5``, and the Window menu ``Rename Tab`` with ``F2``
+(ui_standard I4).
+
+Status, 2026-12-15: SRF-01 to SRF-03 implemented (``sqlSurfaceExtensions.jsx``,
+``sqlSurfaceDeclaration`` in ``sqlLanguageProfiles.js``); the editor no longer has
+the ``isMySQL``, ``isMariaDB``, ``isPostgres``, ``isSQLite``, ``isDuckDB`` or
+``isFirebird`` flags. Tests: ``SqlSurfaceExtension.spec.jsx``,
+``tools/tests/test_ui_surface_declarations.py`` and the engine surface specs.
+Changes of behaviour: the fetch-limits dialog says "Client SQL Dialect" and
+"Capture attachment query statistics ..." (the engine name and ``MON$`` are gone
+from the labels), and the Firebird-only translation of the old label exists for
+French only. Not done: the dialog titles inside the per-engine diagnostics
+modules still name their engine (they are separate files, outside this gate item).
+
 Plans and Explain options (owner direction, 2026-12-15)
 -------------------------------------------------------
 
@@ -358,14 +397,31 @@ own refusal of an option it lacks (MEMORY and SERIALIZE need 17, GENERIC_PLAN
 16, WAL 13, SETTINGS 12) reaches the user unchanged. Running ANALYZE needs the
 confirmation already required.
 
+PLN-04. The Explain options a person sets in the dialog are remembered per
+person and per declared surface (the PostgreSQL option set under ``postgresql``),
+in the person's preference store (domain ``sql_surface``, key
+``explain_settings:<surface>``), not in the browser, so they follow the person to
+another machine. The remembered set is the dialog's switches (BUFFERS, WAL,
+SETTINGS, VERBOSE, COSTS, TIMING, SUMMARY, MEMORY, GENERIC_PLAN) and SERIALIZE
+(off, text, binary), kept as the person left them, not as sent (a generic plan
+sends fewer). The host reads them when the dialog opens (``explain_settings_read``)
+and saves them when the person runs the plan (``explain_settings_save``); unknown
+keys are dropped, a value of another type is ignored, and a failed read leaves the
+dialog on its defaults. The confirmation that ANALYZE executes the statement is
+never remembered: it is asked on every run.
+
 Status, 2026-12-15: PLN-01 to PLN-03 implemented (``sqlPostgresPlan.js``,
-``SqlPlanGraph.jsx``; the MySQL and MariaDB view now uses it, with neutral
-labels). Not done: remembering Explain settings between runs, reading the
-server version to hide options it lacks, and a plan read against a real server
-(the tests use a plan document, not a live ``EXPLAIN``). The inherited
-``Dialogs/MySQLQueryPlan.jsx`` is a second plan component still in use by the
-MySQL workload and provider workspace views; moving it onto the shared view is
-open.
+``SqlPlanGraph.jsx``). PLN-04 implemented (``SqlSnippetsStore.read_explain_settings``
+and ``save_explain_settings`` in ``sql_surface_host.py``; the dialog applies and
+reports the settings; ``test_sql_surface_host.py``, ``SqlPostgresPlan.spec.jsx``).
+The inherited ``Dialogs/MySQLQueryPlan.jsx`` is deleted: the provider workspace's
+Explain tab and the MySQL workload view use ``SqlMySQLPlanResult`` (the notes, the
+shared graph and the native text), so the shared view is the only plan component.
+Not done: reading the server version to hide options it lacks, and a plan read
+against a real server (the tests use a plan document, not a live ``EXPLAIN``; the
+live browser gates ``cdeadmin_mysql_query_plans_qualification.py`` and
+``cdeadmin_mysql_workload_qualification.py`` were updated for the shared view's
+labels and not run).
 
 SQL history (owner direction, 2026-12-15)
 -----------------------------------------
@@ -394,20 +450,38 @@ Insert load an entry that has SQL; Remove deletes one entry; Remove all history
 deletes every entry of that database after a confirmation. Only the person's own
 entries on that database can be seen, changed or removed.
 
-HIS-04. Rows affected by INSERT, UPDATE and DELETE are not recorded (the editor
-sees that count only in the statement message). The inherited "show internal
-queries" toggle has no counterpart: the editor records only what a person runs.
+HIS-04. The inherited "show internal queries" toggle has no counterpart: the
+editor records only what a person runs.
 
-Status, 2026-12-15: HIS-01 to HIS-04 implemented (``QueryHistory.finish`` and
+HIS-05. **Rows affected.** A statement that returns no rows (INSERT, UPDATE,
+DELETE and other row-count statements) reports the count the driver gives. The
+host keeps it as ``rows_affected``, never mixed with ``rows`` (rows returned): it
+is in the statement's summary row (the Rows column shows it when nothing was
+returned), in the Messages text ("Statement completed (N row(s) affected)", and
+zero is shown as zero), and in the history entry's outcome, which the drawer shows
+as "N rows affected". A driver that gives no count, or a negative one (the
+DB-API's "unknown"), leaves ``rows_affected`` absent; the editor never infers it.
+It is a number only: no SQL text or values. A script records one count per
+statement entry.
+
+Status, 2026-12-15: HIS-01 to HIS-05 implemented (``QueryHistory.finish`` and
 ``remove``; ``ProviderWorkspaceService.query_history_finish`` and
 ``query_history_remove``; host actions ``list_history``, ``delete_history``,
 ``clear_history`` and ``configure_history``; ``SqlHistoryPanel.jsx`` with the
 settings). ``SqlPersistentHistoryPanel`` and the host's own history writes are
 removed. Defaults: the existing opt-in default is kept, so nothing is recorded
 until a person turns history on (change ``DEFAULT_POLICY`` only on owner
-direction). Open: the older provider-workspace SQL console still embeds
-``Dialogs/FirebirdQueryHistory.jsx`` (same store, ``query_history_*`` actions); it
-goes when that console is retired. No check on the real demo yet.
+direction). The provider-workspace SQL console is not retired: it is the SQL
+panel whenever no project shell is present (``Dialogs/index.jsx``,
+``isDedicatedSqlSurface``) and its tests drive it. Its own history control
+(``Dialogs/FirebirdQueryHistory.jsx``) is deleted; the console's Engine options
+tab now shows ``surfaces/SqlStoredHistory.jsx``, which is ``SqlHistoryPanel`` over
+the same ``query_history_*`` actions (one history, one panel; the console adds a
+Refresh button because it does not report outcomes back). Dropped with it, for
+the owner to confirm: the console's Previous/Next history entry stepping (the
+editor never had it). No check on the real demo yet.
+
+Rows affected (HIS-05): ``_execute_single_statement`` records the driver's count; ``QueryHistory.finish`` takes ``rows_affected``; tests in ``test_sql_surface_host.py`` and ``test_query_history.py`` and ``SqlHistoryPanel.spec.jsx``. Not checked against a live server for each engine's driver count.
 
 Editor commands and session options (owner direction, 2026-12-15)
 ------------------------------------------------------------------
@@ -434,14 +508,130 @@ be a second way to bound the same fetch. *Connection bar* (switch server or
 database in the open editor): confirmed not to be built; the unified design opens
 an editor from an object in the browser tree, so a different database is a
 different editor. *Notifications* (LISTEN/NOTIFY): to be specified separately and
-built from that specification: see ``sql_editor_notifications.rst`` (written,
-not implemented). *End-of-line indicator*: not built; the editor holds text with
+built from that specification: see ``sql_editor_notifications.rst`` (implemented
+2026-12-18 and verified on PostgreSQL 18.3; its status note lists what is not
+proven live). *End-of-line indicator*: not built; the editor holds text with
 ``\n`` and does not preserve a file's line endings, so there is nothing true to
 show.
 
 Status, 2026-12-15: EDC-01 to EDC-03 implemented and tested; EDC-04 decided (notifications specified, not built). The
 status bar already shows endpoint, transaction state, terminator, result and row
 counts, elapsed time and line and column.
+
+Result charts, geometry and small editor commands (owner direction, 2026-12-17; gate G-3)
+-----------------------------------------------------------------------------------------
+
+The inherited Query Tool had a Graph Visualiser and a Geometry viewer. Both are
+carried into the SQL Editor as shared components; neither adds a chart library, a
+map library or a network request.
+
+GRV-01. **Graph** is a right-drawer view of the active result set (View/Results
+menu item *Graph*, the Graph control of the result toolbar). It is a hand-off of
+the result's rows to the shared DDN chart path (``DDNViewerSurface`` over the
+host scene engine, the path Analytics displays and reports use). The editor owns
+no chart component and does not use Chart.js. Rows are not sent back to the host:
+the host reads the active result set's own view (after the result's filters and
+sorts) and writes the DDN document there (``report_templates.display_ddn.report_ddn``,
+the one-shot chart writer reports already use).
+
+GRV-02. **Capabilities kept from the Graph Visualiser.** Chart type: line, stacked
+line, bar, stacked bar, pie. X axis (a label for a pie): any column that is not an
+array, or the row number. Y axis (the value for a pie): one or more numeric
+columns; several Y columns are several series. The chart is made when the person
+presses Generate, it is redrawn from the current result when the result changes
+(the choices that still name a column are kept), and the controls collapse. Stacked
+line is a stacked area (DDN ``area`` with ``stack``) because DDN draws a stacked
+line as filled. Zoom to original is the viewer's Fit; Download is the viewer's SVG
+export (the Query Tool saved PNG; SVG is the form the shared viewer produces).
+
+GRV-03. **Bounds and honesty.** A chart draws at most 500 rows (the report chart
+limit); the panel says how many rows the result has and how many were drawn, and a
+pie of more than 500 slices is refused with that reason. The Query Tool preference
+set for graphs (show data points, different point styles, mouse tracking, line
+width) is not carried: the shared viewer draws marks with DDN's own defaults, and a
+display option that DDN does not state is not applied (see ``display_ddn``). A
+column the chart cannot use (no numeric Y, a non-numeric Y chosen) is refused with
+the reason, never drawn as something else. Values reach the host as stored in the
+result buffer; numbers are read as numbers, other values as text.
+
+GRV-04. **Host action.** ``result_chart`` (SQL surface action) takes ``chart_type``
+(``line``, ``stacked_line``, ``bar``, ``stacked_bar``, ``pie``), ``x`` (a column
+name or ``<Row Number>``) and ``y`` (list of column names) and returns the DDN
+workspace (``files``, ``entry``, ``view``), the number of rows in the view and the
+number drawn. It never modifies the result, session or history. A request that
+names an unknown column, no Y column, or a non-numeric Y column is a refusal with
+the reason.
+
+GEO-01. **Geometry** is a right-drawer view (Result menu *Show Geometry*, and the
+cell menu item *Show Geometry* on a geometry cell). It shows the geometry values
+of one geometry column of the active result as outlines, through DDN
+``geo.outline@1`` over the shared viewer (the same view the MySQL spatial staging
+dialog uses). The cell menu item draws the selected cell's value alone; the Result
+menu item draws the column. There is no tile layer, no network request and no
+third-party map library: the Query Tool's base maps and custom tile providers are
+not carried, because a tile fetch is an outward request the host does not make for
+a cell; the outline is drawn on the unit plane (``cartesian``) for any SRID but
+4326 and as ``equirectangular`` for 4326.
+
+GEO-02. **What is a geometry column.** A language profile of
+``ui_descriptors/language_profiles.json`` (the entry ``sqlLanguageProfile`` returns,
+beside ``field_conversion_pairs``) declares ``result_geometry`` with
+``native_types`` (type names compared case-insensitively against the column's
+native type, ignoring modifiers such as ``(Point,4326)``). Declared: PostgreSQL
+(``geometry``, ``geography``), MySQL and MariaDB (the spatial type names), on both
+the ``-sql`` profile and the plain engine key. A profile with no
+``result_geometry`` offers no Geometry control (ribbon, View menu and cell menu).
+The editor code does not name an engine.
+
+GEO-03. **Accepted cell forms.** The provider may return a geometry as: EWKB or
+WKB hexadecimal text (what PostGIS returns for an unconverted value), EWKT or WKT
+text (optionally ``SRID=n;``), GeoJSON text or object, or a binary value
+(``encoding`` ``base64``) holding WKB. All are decoded by shared code
+(``resultGeometry.js``) into GeoJSON; WKB/EWKB covers point, line string, polygon,
+the multi-forms and collections, two, three (Z) and four (ZM) coordinates, either
+byte order and the EWKB SRID flag; only the first two ordinates are drawn. A value
+that is none of these, or is truncated, is listed with its row number and the
+reason, and the others are still drawn. At most 1000 values are drawn per view and
+the panel says when more exist. Curved and other types WKB can hold but GeoJSON
+cannot (circular strings, TIN) are refused with the reason. A MySQL internal
+geometry value (four-byte SRID then WKB) is accepted by the binary form when the
+provider returns it without conversion.
+
+GEO-04. **Not carried.** Layer switching of base maps; EPSG projection selection
+(coordinates are drawn as stored; a geography value is drawn as longitude and
+latitude); per-feature popups of the Query Tool (a row's other columns are listed
+under the drawing instead).
+
+EDC-05. **Toggle case.** Edit menu item *Toggle Case*: when the selection equals
+its upper-case form it becomes lower case, otherwise upper case (the Query Tool
+rule). It acts on the selection only and is a command of the shared editor like
+Uppercase and Lowercase.
+
+EDC-06. **Filter by Selection and Exclude by Selection** are items of the result
+grid's cell menu. They add a result filter on the right-clicked cell's column:
+equal to the cell's value (exact, case-sensitive; new filter operators
+``eq_exact`` and ``neq_exact``, a number sent back as text still matches the same
+number, a boolean matches its text), or not equal (a NULL cell never matches
+``neq_exact``, as in SQL). A NULL cell gives
+*is null* / *is not null*. They add to the filters already applied (an identical
+filter is not added twice) and are removed with Clear Filters. A cell whose value
+is a structure (JSON object or array) offers neither. The filter is on the result
+buffer's view, like every result filter; it does not re-run the statement.
+
+EDC-07. **Keyboard shortcut preferences: open, not built.** The Query Tool had
+about 73 shortcut preferences. The shared editor's find, replace, go to line,
+comment and format shortcuts are preference-driven already (``editor`` module);
+the run, explain, transaction and result shortcuts of the SQL Editor are fixed
+(F5, F9, Ctrl+B and the others shown in menus). A configurable set for the
+remaining shortcuts depends on the shortcut-key rule for the provider menu
+(``ui_standard.rst`` I4, report D3), which the owner has not decided. Recorded as
+an open decision, not dropped.
+
+Status, 2026-12-17: GRV-01 to GRV-04, GEO-01 to GEO-03, EDC-05 and EDC-06
+implemented and Jest/pytest tested (see ``progress_reports/audit-2026-12-17/g3-viewers.md``
+for counts); EDC-07 open. The PostgreSQL container used for live checks has no
+PostGIS, so geometry decoding was checked on EWKB/WKT literals and a live text
+round trip, not on a PostGIS column.
 
 Open details and required follow-up
 -----------------------------------

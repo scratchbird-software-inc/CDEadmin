@@ -1,7 +1,10 @@
 import {fireEvent, render, screen, within} from '@testing-library/react';
-import MySQLQueryPlan from '../../../pgadmin/static/js/Dialogs/MySQLQueryPlan';
+import '@testing-library/jest-dom';
+import {withTheme} from '../fake_theme';
+import {SqlMySQLPlanResult} from '../../../pgadmin/static/js/cdeadmin_ui/surfaces/SqlMySQLDiagnostics';
 import {mysqlPlanText, parseMySQLPlan, PLAN_LIMITS} from '../../../pgadmin/static/js/Dialogs/mysqlPlanPresentation';
 
+const ThemedPlan = withTheme(SqlMySQLPlanResult);
 const rendered = text => ({view_model: {columns: [{name: 'EXPLAIN', native_name: 'EXPLAIN'}], rows: [{EXPLAIN: text}]}});
 const nativeJSON = '{"query_plan":{"operation":"Filter: café <img src=x>","estimated_rows":9007199254740993,"estimated_total_cost":0.1234567890123456789,"inputs":[{"operation":"Table scan on t","actual_rows":2,"actual_loops":0,"actual_first_row_ms":null}]},"json_schema_version":"2.0"}';
 
@@ -61,30 +64,31 @@ describe('native MySQL graphical plans', () => {
     expect(mysqlPlanText({view_model: {columns: [{name: 'EXPLAIN'}], rows: [[nativeJSON], [nativeJSON]]}})).toBeNull();
   });
 
-  it('renders connected native operators, exact facts and escaped source; selection/collapse never execute SQL', () => {
-    render(<MySQLQueryPlan rendered={rendered(nativeJSON)} />);
-    expect(screen.getByRole('tree', {name: 'Native MySQL operator graph'})).toBeVisible();
-    expect(screen.getByLabelText('Original MySQL plan text').textContent).toBe(nativeJSON);
+  it('renders the native plan on the shared graph with exact facts and escaped source; selection never executes SQL', () => {
+    render(<ThemedPlan rendered={rendered(nativeJSON)} />);
+    const tree = screen.getByRole('tree', {name: 'Operator graph'});
+    expect(tree).toBeVisible();
+    expect(screen.getByLabelText('Original plan text').textContent).toBe(nativeJSON);
     expect(document.querySelector('img')).toBeNull();
     expect(screen.getByLabelText('Selected native operator')).toHaveTextContent('9007199254740993');
-    fireEvent.click(screen.getByRole('button', {name: 'Inspect operator 2'}));
+    const items = within(tree).getAllByRole('treeitem');
+    expect(items).toHaveLength(2);
+    fireEvent.click(within(items[1]).getAllByRole('button').pop());
     expect(within(screen.getByLabelText('Selected native operator')).getByText('actual_loops')).toBeVisible();
-    fireEvent.click(screen.getByRole('button', {name: 'Collapse operator'}));
-    expect(screen.queryByRole('button', {name: 'Inspect operator 2'})).toBeNull();
     expect(screen.getByText(/Costs are not elapsed milliseconds/)).toBeVisible();
   });
 
   it('separates requested execution and incomplete delivery from native plan observations', () => {
-    render(<MySQLQueryPlan rendered={rendered(nativeJSON)} analyzeRequested pending failed />);
+    render(<ThemedPlan rendered={rendered(nativeJSON)} analyzeRequested pending failed />);
     expect(screen.getByText(/EXPLAIN ANALYZE was requested and executes/)).toBeVisible();
     expect(screen.getByText(/does not establish successful completion/)).toBeVisible();
     expect(screen.getByRole('tree')).toBeVisible();
   });
 
   it('keeps the original text for a native plan that cannot be graphed', () => {
-    render(<MySQLQueryPlan rendered={rendered('{broken native text')} />);
+    render(<ThemedPlan rendered={rendered('{broken native text')} />);
     expect(screen.getByText(/Graphical presentation is unavailable/)).toBeVisible();
-    expect(screen.getByLabelText('Original MySQL plan text').textContent).toBe('{broken native text');
+    expect(screen.getByLabelText('Original plan text').textContent).toBe('{broken native text');
     expect(screen.queryByRole('tree')).toBeNull();
   });
 });

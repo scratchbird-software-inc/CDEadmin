@@ -7,7 +7,7 @@
 //
 //////////////////////////////////////////////////////////////
 
-import {useState} from 'react';
+import {useEffect, useState} from 'react';
 import PropTypes from 'prop-types';
 import gettext from 'sources/gettext';
 import {Box, Grid, Panel, Stack} from '../primitives/Layout';
@@ -162,6 +162,8 @@ export function SqlPostgresAnalyzeConsentDialog({
   open,
   onClose,
   onConfirmAnalyze,
+  initialSettings = null,
+  onRemember = null,
 }) {
   const [buffers, setBuffers] = useState(true);
   const [wal, setWal] = useState(true);
@@ -174,6 +176,22 @@ export function SqlPostgresAnalyzeConsentDialog({
   const [memory, setMemory] = useState(false);
   const [serialize, setSerialize] = useState('');
   const [consentChecked, setConsentChecked] = useState(false);
+
+  // PLN-04: the person's remembered settings (never the confirmation).
+  useEffect(() => {
+    if (!initialSettings) return;
+    const s = initialSettings;
+    if (typeof s.buffers === 'boolean') setBuffers(s.buffers);
+    if (typeof s.wal === 'boolean') setWal(s.wal);
+    if (typeof s.settings === 'boolean') setSettingsOpt(s.settings);
+    if (typeof s.generic_plan === 'boolean') setGenericPlan(s.generic_plan);
+    if (typeof s.verbose === 'boolean') setVerbose(s.verbose);
+    if (typeof s.costs === 'boolean') setCosts(s.costs);
+    if (typeof s.timing === 'boolean') setTiming(s.timing);
+    if (typeof s.summary === 'boolean') setSummary(s.summary);
+    if (typeof s.memory === 'boolean') setMemory(s.memory);
+    if (typeof s.serialize === 'string') setSerialize(s.serialize);
+  }, [initialSettings]);
 
   if (!open) return null;
 
@@ -225,7 +243,11 @@ export function SqlPostgresAnalyzeConsentDialog({
           <Button
             variant="primary"
             disabled={!consentChecked && !genericPlan}
-            onClick={() =>
+            onClick={() => {
+              onRemember?.({
+                buffers, wal, settings: settingsOpt, generic_plan: genericPlan, verbose, costs, timing, summary, memory,
+                serialize,
+              });
               onConfirmAnalyze({
                 analyze: !genericPlan,
                 buffers,
@@ -238,8 +260,8 @@ export function SqlPostgresAnalyzeConsentDialog({
                 summary,
                 memory,
                 serialize: genericPlan || !serialize ? false : serialize,
-              })
-            }
+              });
+            }}
           >
             {genericPlan ? gettext('Run EXPLAIN (GENERIC_PLAN)') : gettext('Execute EXPLAIN ANALYZE')}
           </Button>
@@ -253,6 +275,8 @@ export function SqlPostgresAnalyzeConsentDialog({
 }
 
 SqlPostgresAnalyzeConsentDialog.propTypes = {
+  initialSettings: PropTypes.object,
+  onRemember: PropTypes.func,
   open: PropTypes.bool.isRequired,
   onClose: PropTypes.func.isRequired,
   onConfirmAnalyze: PropTypes.func.isRequired,

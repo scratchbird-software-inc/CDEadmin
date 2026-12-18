@@ -146,6 +146,22 @@
         }
       }
     },
+    "sql_notifications": {
+      "type": "object",
+      "description": "The SQL Editor shows its Notifications panel for this engine (docs/en_US/sql_editor_notifications.rst NTF-01, NTF-11). Declared by PostgreSQL only.",
+      "required": [
+        "available"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "available": {
+          "type": "boolean"
+        },
+        "notes": {
+          "type": "string"
+        }
+      }
+    },
     "sql_builder": {
       "type": "object",
       "description": "Visual SQL builder (owner direction 2026-11-06, option b). Declares every option of cdeadmin/sdk/sql_builder.py OPTIONS: available, an optional version gate on the connected runtime, and the reason shown when it is greyed out.",

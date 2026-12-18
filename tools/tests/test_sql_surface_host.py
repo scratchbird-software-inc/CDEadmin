@@ -1813,3 +1813,68 @@ def test_auto_rollback_on_error_ends_the_open_transaction_only_when_asked(tmp_pa
     ws.tx_actions.clear()
     host.dispatch(ws, srv, {**base, 'sub_action': 'execute', 'mode': 'statement', 'sql_source': 'SELECT 1 FROM RDB$DATABASE'})
     assert not any(action == 'rollback' for _sid, action in ws.tx_actions)
+
+
+def test_explain_settings_are_remembered_per_person_and_surface_and_sanitised(tmp_path):
+    store = SqlSnippetsStore(tmp_path / 'explain.db')
+    assert store.read_explain_settings(1, 'postgresql') == {'explain_settings': {}}
+    saved = store.save_explain_settings(1, 'postgresql', {
+        'buffers': False, 'wal': True, 'verbose': True, 'serialize': 'BINARY', 'memory': 'yes',
+        'analyze': True, 'consent': True, 'sql': 'select 1'})
+    # only known switches of the right type survive; consent and SQL are never kept
+    assert saved == {'explain_settings': {'buffers': False, 'wal': True, 'verbose': True, 'serialize': 'binary'}}
+    assert store.read_explain_settings(1, 'postgresql') == saved
+    assert store.read_explain_settings(2, 'postgresql') == {'explain_settings': {}}
+    assert store.read_explain_settings(1, 'sqlite') == {'explain_settings': {}}
+    assert store.save_explain_settings(1, 'postgresql', {'serialize': False})['explain_settings'] == {'serialize': ''}
+    with pytest.raises(ValueError):
+        store.read_explain_settings(1, '')
+
+
+def test_rows_affected_reach_the_summary_messages_and_history_without_being_taken_for_rows_returned(tmp_path):
+    """HIS-05: the driver's count for a statement without a result set; zero stays zero, unknown stays absent."""
+    from sqlalchemy import create_engine
+    from pgadmin.model import QueryHistoryModel
+    from pgadmin.cdeadmin.workspace.query_history import QueryHistory
+    engine = create_engine('sqlite:///' + str(tmp_path / 'affected.db'))
+    QueryHistoryModel.__table__.create(engine)
+    store = QueryHistory(engine, QueryHistoryModel)
+    host = SqlSurfaceHostService(
+        snippets_store=SqlSnippetsStore(tmp_path / 'snips.db'),
+        quick_query_store=QuickQueryStore(tmp_path / 'qq.db'),
+        layout_store=SurfaceLayoutStore(tmp_path / 'lay.db'))
+    ws, srv = HistoryWorkspace(store), SimpleNamespace(id=5, user_id=1)
+    base = {'surface_id': 'ss-a', 'engine_id': 'firebird', 'language_profile': 'firebird-sql', 'database_target_id': 'demo.fdb'}
+    host.dispatch(ws, srv, {**base, 'sub_action': 'configure_history',
+                            'policy': {'capture_source': True, 'retention_days': 30, 'max_records': 500}})
+
+    def run(source, rowcount):
+        original = ws.execute
+
+        def execute(server, *args, **options):
+            result = original(server, *args, **options)
+            ws._occurrences[result['occurrence_id']]['occurrence']['result']['rowcount'] = rowcount
+            ws._occurrences[result['occurrence_id']]['rendered_result'] = {'rowcount': rowcount}
+            return result
+        ws.execute = execute
+        try:
+            return host.dispatch(ws, srv, {**base, 'sub_action': 'execute', 'mode': 'statement', 'sql_source': source})
+        finally:
+            ws.execute = original
+
+    state = run('UPDATE T SET A = 1', 7)
+    summary = state['statement_summaries'][0]
+    assert summary['rows_affected'] == 7 and summary['rows_returned'] == 0
+    assert any('7 row(s) affected' in m['message'] for m in state['messages'])
+    entry = state['query_history'][0]
+    assert entry['rows_affected'] == 7 and not entry['rows']
+
+    zero = run('DELETE FROM T WHERE 1 = 0', 0)
+    assert zero['statement_summaries'][0]['rows_affected'] == 0
+    assert any('0 row(s) affected' in m['message'] for m in zero['messages'])
+    assert zero['query_history'][0]['rows_affected'] == 0
+
+    for unknown in (-1, None):
+        state = run('CREATE TABLE U (A INT)', unknown)
+        assert 'rows_affected' not in state['statement_summaries'][0]
+        assert state['query_history'][0]['rows_affected'] is None

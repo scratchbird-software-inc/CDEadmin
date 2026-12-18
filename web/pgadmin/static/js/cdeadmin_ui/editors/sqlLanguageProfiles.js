@@ -10,6 +10,21 @@ export function sqlLanguageProfile(languageProfile, engineId) {
     {syntax_family: 'standard', native_transaction_close_warning: false};
 }
 
+// Editor-surface commands, capabilities and plan format declared per profile
+// (`surface` names an entry of `surfaces` in language_profiles.json). Either the
+// language profile or the engine id may select it, with or without a
+// `-native`/`-sql` suffix, so the surface needs no engine tests of its own.
+const stripSuffix = (value) => String(value || '').toLowerCase().replace(/-(native|sql)$/, '');
+
+export function sqlSurfaceDeclaration(languageProfile, engineId) {
+  for (const key of [languageProfile, engineId]) {
+    const profiles = declarations.profiles;
+    const name = (profiles[key] || profiles[stripSuffix(key)] || {}).surface;
+    if (name && declarations.surfaces[name]) return {id: name, ...declarations.surfaces[name]};
+  }
+  return null;
+}
+
 const dialects = {mariadb: MariaSQL, mysql: MySQL, postgresql: PostgreSQL, sqlite: SQLite};
 const builders = {
   firebird: (editor, dialect, resources) => firebirdSQLConfig(editor.keywords || '', dialect, resources, editor.reserved_words),

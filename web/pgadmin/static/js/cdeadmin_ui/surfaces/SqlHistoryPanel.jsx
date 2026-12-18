@@ -60,7 +60,8 @@ export default function SqlHistoryPanel({entries, policy, onConfigure, onReplace
           <span>{String(item.mode || '').toUpperCase()} · {item.status === 'error' ? gettext('Failed') :
             item.status === 'cancelled' ? gettext('Cancelled') : gettext('Succeeded')}</span>
           <span>{String(item.timestamp || '').slice(11, 19)} · {formatElapsed(item.elapsed_ms)}
-            {item.rows ? ` · ${item.rows} ${gettext('rows')}` : ''}</span>
+            {item.rows ? ` · ${item.rows} ${gettext('rows')}` : ''}
+            {Number.isInteger(item.rows_affected) ? ` · ${item.rows_affected} ${gettext('rows affected')}` : ''}</span>
         </div>
         {typeof item.sql === 'string' ?
           <pre style={{margin: 0, fontSize: '0.75rem', whiteSpace: 'pre-wrap', maxHeight: 90, overflow: 'auto'}}>{item.sql}</pre> :

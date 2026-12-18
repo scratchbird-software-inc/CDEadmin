@@ -4901,6 +4901,7 @@
       "Page Size": "Taille de page",
       "Max Buffered Rows": "Nombre maximal de lignes en mémoire",
       "Firebird SQL Dialect": "Dialecte SQL de Firebird",
+      "Client SQL Dialect": "Dialecte SQL du client",
       "Dialect 3 — Modern SQL": "Dialecte 3 — SQL moderne",
       "Dialect 1 — Legacy": "Dialecte 1 — ancien SQL",
       "Bound SQL Surface Connection": "Connexion de l’éditeur SQL",

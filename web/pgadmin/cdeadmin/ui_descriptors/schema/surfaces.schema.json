@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "cdeadmin.ui-surfaces.v1",
+  "title": "SQL Editor surface declarations (the `surfaces` map of language_profiles.json)",
+  "description": "What a profile adds to the shared SQL Editor surface: Query-menu commands, capabilities and the plan format. The surface reads these; it holds no engine tests (data_navigator_surfaces.rst, SRF rules). Labels name the action, never the engine.",
+  "type": "object",
+  "additionalProperties": {
+    "$ref": "#/$defs/surface"
+  },
+  "$defs": {
+    "surface": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["commands"],
+      "properties": {
+        "capabilities": {
+          "type": "array",
+          "items": {"enum": ["attachment_statistics", "client_sql_dialect", "query_attributes", "parameter_scan_blocks_run"]}
+        },
+        "plan_format": {"enum": ["json-graph", "text-tree"]},
+        "save_tag": {"type": "string"},
+        "commands": {
+          "type": "array",
+          "items": {"$ref": "#/$defs/command"}
+        }
+      }
+    },
+    "command": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "label", "index"],
+      "properties": {
+        "id": {"enum": ["analyze_plan", "session_diagnostics", "query_attributes", "profile_statement", "session_tools", "collect_statistics"]},
+        "label": {"type": "string"},
+        "index": {"type": "integer"},
+        "toggle": {"type": "boolean"}
+      }
+    }
+  }
+}

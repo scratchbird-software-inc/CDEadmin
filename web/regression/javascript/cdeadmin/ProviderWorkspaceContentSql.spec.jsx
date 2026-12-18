@@ -12,6 +12,8 @@ import {
   requestSQLSource, installSharedHooks, installWorkspaceHooks,
 } from './providerWorkspaceContentShared';
 
+import {within} from '@testing-library/react';
+
 jest.mock('../../../pgadmin/static/js/api_instance');
 // Execution contract tests use a text adapter; the native browser gate covers CodeMirror.
 jest.mock('../../../pgadmin/static/js/cdeadmin_ui/editors/CodeEditor', () => ({__esModule: true,
@@ -302,10 +304,10 @@ describe('ProviderWorkspaceContent (SQL sessions and execution)', () => {
     render(<ProviderWorkspaceContent closeModal={jest.fn()} endpointUrl="/workspace/1" initialTab="studio"
       initialContext={{database_target_id: 'mysql-target'}} />);
     fireEvent.click(await screen.findByRole('button', {name: 'MySQL JSON query plan'}));
-    expect(await screen.findByRole('tree', {name: 'Native MySQL operator graph'})).toBeVisible();
-    expect(screen.getByLabelText('Original MySQL plan text').textContent).toBe(text);
+    expect(await screen.findByRole('tree', {name: 'Operator graph'})).toBeVisible();
+    expect(screen.getByLabelText('Original plan text').textContent).toBe(text);
     expect(screen.getByLabelText('Selected native operator')).toHaveTextContent('9007199254740993');
-    fireEvent.click(screen.getByRole('button', {name: 'Inspect operator 1'}));
+    fireEvent.click(within(screen.getByRole('tree', {name: 'Operator graph'})).getAllByRole('treeitem')[0].querySelector('button:last-of-type'));
     expect(api.post.mock.calls.filter(([, value]) => value.action === 'execute')).toHaveLength(1);
     expect(api.post.mock.calls.some(([, value]) => value.action === 'transaction_action')).toBe(false);
   });

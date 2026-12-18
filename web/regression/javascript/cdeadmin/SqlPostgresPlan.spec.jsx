@@ -98,4 +98,21 @@ describe('PostgreSQL Explain options dialog', () => {
     fireEvent.click(screen.getByText('Run EXPLAIN (GENERIC_PLAN)'));
     expect(onConfirmAnalyze).toHaveBeenCalledWith(expect.objectContaining({generic_plan: true, analyze: false, serialize: false}));
   });
+
+  it('opens on the remembered settings, reports what the person left (not what was sent) and never remembers the confirmation', () => {
+    const onRemember = jest.fn();
+    const onConfirmAnalyze = jest.fn();
+    render(<Dialog open onClose={jest.fn()} onConfirmAnalyze={onConfirmAnalyze} onRemember={onRemember}
+      initialSettings={{buffers: false, verbose: true, memory: true, generic_plan: true, serialize: 'binary', unknown: 1}} />);
+    expect(screen.getByLabelText('BUFFERS')).not.toBeChecked();
+    expect(screen.getByLabelText('VERBOSE')).toBeChecked();
+    expect(screen.getByLabelText(/MEMORY/)).toBeChecked();
+    expect(screen.getByLabelText(/I understand EXPLAIN ANALYZE/)).toBeChecked();   // generic plan does not execute
+    fireEvent.click(screen.getByText('Run EXPLAIN (GENERIC_PLAN)'));
+    expect(onRemember).toHaveBeenCalledWith(expect.objectContaining({
+      buffers: false, verbose: true, memory: true, generic_plan: true, serialize: 'binary', wal: true,
+    }));
+    expect(onRemember.mock.calls[0][0]).not.toHaveProperty('consent');
+    expect(onConfirmAnalyze).toHaveBeenCalledWith(expect.objectContaining({serialize: false, wal: false}));
+  });
 });

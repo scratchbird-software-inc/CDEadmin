@@ -83,7 +83,9 @@ const FirebirdServerCatalog = lazySurface(() => import('./FirebirdServerCatalog'
 const FirebirdExport = lazySurface(() => import('./FirebirdExport'), 'FirebirdExport');
 const PostgresqlCatalog = lazySurface(() => import('./PostgresqlCatalog'), 'PostgresqlCatalog');
 const MySQLCatalog = lazySurface(() => import('./MySQLCatalog'), 'MySQLCatalog');
-const MySQLQueryPlan = lazySurface(() => import('./MySQLQueryPlan'), 'MySQLQueryPlan');
+const SqlMySQLPlanResult = lazySurface(
+  () => import('../cdeadmin_ui/surfaces/SqlMySQLDiagnostics').then((module) => ({default: module.SqlMySQLPlanResult})),
+  'SqlMySQLPlanResult');
 const MariaDBCatalog = lazySurface(() => import('./MariaDBCatalog'), 'MariaDBCatalog');
 const DuckDBCatalog = lazySurface(() => import('./DuckDBCatalog'), 'DuckDBCatalog');
 const SQLiteCatalog = lazySurface(() => import('./SQLiteCatalog'), 'SQLiteCatalog');
@@ -108,7 +110,7 @@ const MySQLTestData = lazySurface(() => import('./MySQLTestData'), 'MySQLTestDat
 const PostgresqlServerCatalog = lazySurface(() => import('./PostgresqlServerCatalog'), 'PostgresqlServerCatalog');
 const PostgresqlContinuity = lazySurface(() => import('./PostgresqlContinuity'), 'PostgresqlContinuity');
 const PostgresqlLargeObjectFiles = lazySurface(() => import('./PostgresqlLargeObjectFiles'), 'PostgresqlLargeObjectFiles');
-const FirebirdQueryHistory = lazySurface(() => import('./FirebirdQueryHistory'), 'FirebirdQueryHistory');
+const SqlStoredHistory = lazySurface(() => import('../cdeadmin_ui/surfaces/SqlStoredHistory'), 'SqlStoredHistory');
 const FirebirdProfiler = lazySurface(() => import('./FirebirdProfiler'), 'FirebirdProfiler');
 const FirebirdSessionTraps = lazySurface(() => import('./FirebirdSessionTraps'), 'FirebirdSessionTraps');
 const FirebirdScript = lazySurface(() => import('./FirebirdScript'), 'FirebirdScript');
@@ -6896,9 +6898,10 @@ export default function ProviderWorkspaceContent({
             <FormControlLabel label={gettext('Omit this sensitive source from SQL history')} control={<Checkbox
               checked={historySensitive} disabled={busy || scriptLocked || Boolean(occurrenceId)}
               onChange={(event) => setHistorySensitive(event.target.checked)} />} />
-            <FirebirdQueryHistory post={post} databaseTargetId={queryDatabaseTargetId}
-              engine={languageProfile === 'firebird-sql' ? 'firebird' : languageProfile === 'mysql-sql' ? 'mysql' : languageProfile === 'mariadb-sql' ? 'mariadb' : languageProfile === 'duckdb-sql' ? 'duckdb' : languageProfile === 'sqlite-sql' ? 'sqlite' : 'postgresql'} dialect={languageProfile === 'firebird-sql' ? clientSqlDialect : undefined}
-              onLoad={setSource} notice={historyNotice} disabled={busy || scriptLocked || Boolean(occurrenceId)} />
+            <SqlStoredHistory post={post} databaseTargetId={queryDatabaseTargetId}
+              dialect={languageProfile === 'firebird-sql' ? clientSqlDialect : undefined}
+              onLoad={setSource} onInsert={(text) => setSource((current) => (current ? `${current}\n${text}` : text))}
+              notice={historyNotice} disabled={busy || scriptLocked || Boolean(occurrenceId)} />
           </>}
           {languageProfile === 'firebird-sql' && <>
             <FormControlLabel label={gettext('Allow native profiler storage and replacement of any active profile on this attachment')}
@@ -7065,7 +7068,7 @@ export default function ProviderWorkspaceContent({
           </Box>
           <Box role="tabpanel" aria-label="Explain" hidden={resultPresentation !== 'plan'}>
             {languageProfile === 'firebird-sql' && <FirebirdQueryPlan result={firebirdPlan} />}
-            {rendered && requestedPlan && languageProfile === 'mysql-sql' && <MySQLQueryPlan
+            {rendered && requestedPlan && languageProfile === 'mysql-sql' && <SqlMySQLPlanResult
               key={rendered.result_id || rendered.descriptor?.result_id || source}
               rendered={rendered} analyzeRequested={mysqlAnalyzeRequested}
               pending={Boolean(occurrenceId)} failed={Boolean(nativePage?.error || querySessionBlocked)} />}

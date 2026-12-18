@@ -478,6 +478,14 @@ def _row_matches_filter(values: dict[str, Any], flt: dict[str, Any]) -> bool:
         return cell_str.lower() == needle_str.lower()
     if op == 'neq':
         return cell_str.lower() != needle_str.lower()
+    if op in ('eq_exact', 'neq_exact'):
+        same = cell_str == needle_str or (isinstance(cell, bool) and cell_str.lower() == needle_str.lower())
+        if not same and isinstance(cell, (int, float)) and not isinstance(cell, bool):
+            try:                                     # a number sent back as text (1.0 and 1) is still the same number
+                same = float(cell) == float(needle_str)
+            except ValueError:
+                same = False
+        return same if op == 'eq_exact' else not same
     if op == 'contains':
         return needle_str.lower() in cell_str.lower()
     if op == 'starts_with':

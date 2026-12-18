@@ -88,7 +88,7 @@ describe('MySQL workload investigation', () => {
       name: 'Capture native estimated plan'
     }));
     await screen.findByRole('tree', {
-      name: 'Native MySQL operator graph'
+      name: 'Operator graph'
     });
     expect(post.mock.calls[2][0]).toEqual({
       action: 'mysql_workload_plan',

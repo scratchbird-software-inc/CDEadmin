@@ -279,6 +279,7 @@ class _SessionState:
     row_page: object = None
     row_snapshot: object = None
     prepared_gid: str | None = None
+    notifications: object = None
     lock: object = field(default_factory=threading.RLock)
 
 
@@ -2494,6 +2495,8 @@ class PostgreSQLProvider:
             if not status:
                 raise PostgreSQLProviderError('PostgreSQL connection failed')
         state.attached = True
+        from .notifications import attach
+        attach(state)
 
     @_session_serialized
     def describe_transaction(self, request):
@@ -2521,6 +2524,44 @@ class PostgreSQLProvider:
             'authority_reference': 'provider:org.pgadmin.postgresql',
             'extensions': {},
         }
+
+    @_session_serialized
+    def notifications_read(self, request):
+        """NTF-08: buffered LISTEN/NOTIFY entries of one retained session; never waits on a running statement."""
+        from . import notifications
+        self.permissions.require('execute')
+        payload = _mapping(request)
+        state = self._sessions.get(payload.get('session_id'))
+        if state is None:
+            raise PostgreSQLProviderError('PostgreSQL session is unavailable')
+        after = payload.get('after_sequence', 0)
+        if type(after) is not int or after < 0:
+            raise PostgreSQLProviderError('after_sequence must be a non-negative integer')
+        with state.lock:
+            try:
+                if not state.uncertain:
+                    self._ensure_native_connection(state)
+            except PostgreSQLProviderError:
+                pass  # a lost connection marks the session uncertain; the read then reports it as lost
+            executing = any(op.session_id == payload['session_id'] and not op.operation['terminal']
+                            for op in self._operations.values())
+            try:
+                answer = notifications.read(state, after, executing=executing)
+            except RuntimeError as error:
+                raise PostgreSQLProviderError(str(error)) from None
+        return dict(answer, session_id=payload['session_id'])
+
+    @_session_serialized
+    def notifications_clear(self, request):
+        """NTF-08: empty this session's buffer; nothing changes on the server."""
+        from . import notifications
+        self.permissions.require('execute')
+        payload = _mapping(request)
+        state = self._sessions.get(payload.get('session_id'))
+        if state is None:
+            raise PostgreSQLProviderError('PostgreSQL session is unavailable')
+        with state.lock:
+            return dict(notifications.clear(state), session_id=payload['session_id'])
 
     @_session_serialized
     def control_transaction(self, request):

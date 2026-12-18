@@ -17,7 +17,7 @@ import {Checkbox, Select} from '../primitives/Choice';
 import {Banner, ValidationMessage} from '../feedback/Indicators';
 import {Dialog} from '../overlays/Dialog';
 import {mysqlQueryAttributes} from '../editors/mysqlQueryAttributes';
-import {parseMySQLPlan} from '../../Dialogs/mysqlPlanPresentation';
+import {mysqlPlanText, parseMySQLPlan} from '../../Dialogs/mysqlPlanPresentation';
 import SqlPlanGraph from './SqlPlanGraph';
 
 /**
@@ -284,4 +284,49 @@ export function SqlMySQLPlanGraphView({planText = '', mysqlDiagnostics = null}) 
 SqlMySQLPlanGraphView.propTypes = {
   planText: PropTypes.string,
   mysqlDiagnostics: PropTypes.object,
+};
+
+/**
+ * A plan carried by a provider result (the provider workspace's Explain tab and the
+ * workload view) on the one shared plan view (PLN-01): notes about what the plan
+ * does and does not establish, the shared graph, and the native text.
+ */
+export function SqlMySQLPlanResult({rendered, analyzeRequested = false, pending = false, failed = false}) {
+  const source = mysqlPlanText(rendered);
+  const graph = useMemo(() => parseMySQLPlan(source), [source]);
+  return (
+    <Stack gap="standard" aria-label={gettext('Query plan')} data-cdeadmin-qa-key="plan-result">
+      <Banner status="info">
+        {analyzeRequested
+          ? gettext('EXPLAIN ANALYZE was requested and executes the statement on the selected SQL session. A displayed plan does not establish commit or rollback.')
+          : gettext('Native optimizer estimates are shown as reported. Costs are not elapsed milliseconds; links follow the native plan nesting.')}
+      </Banner>
+      {(pending || failed || rendered?.page?.next_cursor) && (
+        <Banner status="warning">
+          {gettext('This execution or result delivery is incomplete, failed, or awaiting observation. Returned plan text does not establish successful completion.')}
+        </Banner>
+      )}
+      {graph.available
+        ? <SqlPlanGraph graph={graph} formKey="mysql-query-plan" />
+        : (
+          <Banner status="info">
+            {gettext('Graphical presentation is unavailable.')} {graph.reason} {gettext('The original result remains available.')}
+          </Banner>
+        )}
+      {source !== null && (
+        <details>
+          <summary>{gettext('Original native plan text')}</summary>
+          <pre aria-label={gettext('Original plan text')}
+            style={{whiteSpace: 'pre-wrap', overflowWrap: 'anywhere', maxHeight: 460, overflow: 'auto'}}>{source}</pre>
+        </details>
+      )}
+    </Stack>
+  );
+}
+
+SqlMySQLPlanResult.propTypes = {
+  rendered: PropTypes.object,
+  analyzeRequested: PropTypes.bool,
+  pending: PropTypes.bool,
+  failed: PropTypes.bool,
 };

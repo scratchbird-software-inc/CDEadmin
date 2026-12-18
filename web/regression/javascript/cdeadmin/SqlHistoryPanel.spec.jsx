@@ -35,6 +35,17 @@ describe('history helpers', () => {
 describe('History panel', () => {
   const handlers = () => ({onReplace: jest.fn(), onInsert: jest.fn(), onRemove: jest.fn(), onClear: jest.fn()});
 
+  it('shows the rows a statement affected, zero included, apart from rows returned (HIS-05)', () => {
+    render(<Panel entries={[
+      {id: 'u', timestamp: at('2026-12-15', '11:00:00'), mode: 'statement', sql: 'update t set a = 1', status: 'ok', elapsed_ms: 4, rows_affected: 7},
+      {id: 'd', timestamp: at('2026-12-15', '11:01:00'), mode: 'statement', sql: 'delete from t where 1 = 0', status: 'ok', elapsed_ms: 2, rows_affected: 0},
+      {id: 'c', timestamp: at('2026-12-15', '11:02:00'), mode: 'statement', sql: 'create table u (a int)', status: 'ok', elapsed_ms: 2},
+    ]} {...handlers()} />);
+    expect(screen.getByText(/4 ms · 7 rows affected/)).toBeInTheDocument();
+    expect(screen.getByText(/2 ms · 0 rows affected/)).toBeInTheDocument();
+    expect(screen.queryAllByText(/rows affected/)).toHaveLength(2);
+  });
+
   it('lists entries by day with outcome, time taken and rows, and filters them', () => {
     render(<Panel entries={entries} {...handlers()} />);
     expect(screen.getByText('2026-12-15')).toBeInTheDocument();

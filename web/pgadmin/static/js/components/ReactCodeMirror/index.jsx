@@ -142,6 +142,8 @@ export default function CodeMirror({className, currEditor, showCopyBtn=false, cu
       toggleComment: () => editor.current?.execCommand('toggleComment'),
       upperCase: () => changeCase((text) => text.toUpperCase()),
       lowerCase: () => changeCase((text) => text.toLowerCase()),
+      // Upper case unless the selection already is (the Query Tool rule), then lower case.
+      toggleCase: () => changeCase((text) => (text === text.toUpperCase() ? text.toLowerCase() : text.toUpperCase())),
     };
   }
 

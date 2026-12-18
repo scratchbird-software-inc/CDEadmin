@@ -277,6 +277,27 @@ def check_security_descriptor(engine, engine_dir, caps, schemas, errors):
 
 
 
+def validate_language_surfaces(schemas=None, doc=None) -> list[str]:
+    """language_profiles.json: every `surfaces` entry fits its schema, names no engine in
+    a label and every profile `surface` reference resolves (ui_standard N3, rule 5)."""
+    errors: list[str] = []
+    doc = doc if doc is not None else load(DESCRIPTORS / "language_profiles.json")
+    schemas = schemas or SchemaSet(DESCRIPTORS / "schema")
+    surfaces = doc.get("surfaces", {})
+    schemas.check(surfaces, schemas.schemas["surfaces.schema.json"],
+                  schemas.schemas["surfaces.schema.json"], "language_profiles.surfaces", errors)
+    for name, surface in surfaces.items():
+        for command in surface.get("commands", []):
+            if ENGINE_NAME_IN_LABEL.search(command.get("label", "")):
+                errors.append(f"language_profiles.surfaces.{name}: label names an engine: {command['label']!r}")
+            if re.search(r"\((?:F\d+|Ctrl|Alt|Shift)[^)]*\)", command.get("label", "")):
+                errors.append(f"language_profiles.surfaces.{name}: label carries a shortcut: {command['label']!r}")
+    for key, profile in doc.get("profiles", {}).items():
+        if "surface" in profile and profile["surface"] not in surfaces:
+            errors.append(f"language_profiles.profiles.{key}: unknown surface {profile['surface']!r}")
+    return errors
+
+
 def validate_descriptors(strict_pending: bool) -> tuple[list[str], dict]:
     errors: list[str] = []
     schemas = SchemaSet(DESCRIPTORS / "schema")
@@ -297,6 +318,7 @@ def validate_descriptors(strict_pending: bool) -> tuple[list[str], dict]:
         if isinstance(entry, dict) and entry.get("reference")
     }
     seen_descriptor_form_refs: dict[str, str] = {}
+    errors.extend(validate_language_surfaces(schemas))
 
     families = {}
     for path in sorted((DESCRIPTORS / "families").glob("*.family.json")):
@@ -323,6 +345,9 @@ def validate_descriptors(strict_pending: bool) -> tuple[list[str], dict]:
         caps = load(engine_dir / "capabilities.json")
         schemas.check(caps, schemas.schemas["capabilities.schema.json"], schemas.schemas["capabilities.schema.json"],
                       f"{engine}/capabilities.json", errors)
+        if (caps.get("sql_notifications") or {}).get("available") and engine != "postgresql":
+            errors.append(f"{engine}/capabilities.json: sql_notifications is declared by PostgreSQL only "
+                          "(docs/en_US/sql_editor_notifications.rst NTF-01)")
         kinds_by_form = {}
         for kind in caps.get("kinds", []):
             report["kinds"] += 1

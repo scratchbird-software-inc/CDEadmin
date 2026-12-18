@@ -80,35 +80,21 @@ import SqlMacrosPanel from './SqlMacrosPanel';
 import SqlPlanGraph from './SqlPlanGraph';
 import {parsePostgresPlan} from './sqlPostgresPlan';
 import SqlScratchPad from './SqlScratchPad';
+import SqlResultChartPanel from './SqlResultChartPanel';
+import SqlResultGeometryPanel from './SqlResultGeometryPanel';
+import {isGeometryColumn} from './resultGeometry';
+import {cellMenuItems} from './resultCellMenu';
+import {SqlNotificationsDrawer} from './SqlNotificationsPanel';
 import {macroEntries, macroKeymap, substituteSelection} from './sqlMacros';
 import {convertRecordField, recordConversionPair, useRecordConversions} from './recordConversions';
 import ColumnOrderDialog from './RecordColumnOrderDialog';
+import {SqlProfilerAndStatsView} from './SqlFirebirdDiagnostics';
 import {
-  SqlFirebirdSessionToolsDialog,
-  SqlProfilerAndStatsView,
-  SqlProfilerConsentDialog,
-} from './SqlFirebirdDiagnostics';
-import {
-  SqlMySQLAnalyzeConsentDialog,
-  SqlMySQLPlanGraphView,
-  SqlMySQLQueryAttributesDialog,
-} from './SqlMySQLDiagnostics';
-import {
-  SqlMariaDBAnalyzeConsentDialog,
-  SqlMariaDBSessionDialog,
-} from './SqlMariaDBDiagnostics';
-import {
-  SqlPostgresAnalyzeConsentDialog,
-  SqlPostgresSessionDialog,
-} from './SqlPostgresDiagnostics';
-import {
-  SqlSqliteExplainDialog,
-  SqlSqliteSessionDialog,
-} from './SqlSqliteDiagnostics';
-import {
-  SqlDuckdbExplainDialog,
-  SqlDuckdbSessionDialog,
-} from './SqlDuckdbDiagnostics';
+  SqlSurfaceExtensionDialogs,
+  SqlSurfaceLimitsExtras,
+  SqlSurfacePlanView,
+  useSqlSurfaceExtension,
+} from './sqlSurfaceExtensions';
 import {
   defaultLayoutState,
   orderedColumns,
@@ -128,11 +114,6 @@ import {
 
 const GUTTER_WIDTH = 58;
 const EMPTY_ARRAY = Object.freeze([]);
-const MYSQL_SURFACE_KEYS = new Set(['mysql', 'mysql-native', 'mysql-sql']);
-const MARIADB_SURFACE_KEYS = new Set(['mariadb', 'mariadb-native', 'mariadb-sql']);
-const POSTGRES_SURFACE_KEYS = new Set(['postgresql', 'postgresql-native', 'postgresql-sql']);
-const SQLITE_SURFACE_KEYS = new Set(['sqlite', 'sqlite-native', 'sqlite-sql']);
-const DUCKDB_SURFACE_KEYS = new Set(['duckdb', 'duckdb-native', 'duckdb-sql']);
 
 export const SQL_SURFACE_VIEWS = Object.freeze({
   SQL: 'sql',
@@ -431,28 +412,7 @@ export default function SqlEditorSurface({
   const [exportInitialFormat, setExportInitialFormat] = useState('csv');
   const [limitsModalOpen, setLimitsModalOpen] = useState(false);
   const [connectionModalOpen, setConnectionModalOpen] = useState(false);
-  const [collectStatistics, setCollectStatistics] = useState(false);
   const [historySensitive, setHistorySensitive] = useState(false);
-  const [profilerConsentOpen, setProfilerConsentOpen] = useState(false);
-  const [mysqlAttributesOpen, setMysqlAttributesOpen] = useState(false);
-  const [mysqlQueryAttrs, setMysqlQueryAttrs] = useState({});
-  const [mysqlAnalyzeConsentOpen, setMysqlAnalyzeConsentOpen] = useState(false);
-  const [mariadbSessionOpen, setMariadbSessionOpen] = useState(false);
-  const [mariadbAnalyzeConsentOpen, setMariadbAnalyzeConsentOpen] = useState(false);
-  const [postgresSessionOpen, setPostgresSessionOpen] = useState(false);
-  const [postgresAnalyzeConsentOpen, setPostgresAnalyzeConsentOpen] = useState(false);
-  const [sqliteSessionOpen, setSqliteSessionOpen] = useState(false);
-  const [sqliteExplainOpen, setSqliteExplainOpen] = useState(false);
-  const [duckdbSessionOpen, setDuckdbSessionOpen] = useState(false);
-  const [duckdbExplainOpen, setDuckdbExplainOpen] = useState(false);
-  const [sessionToolsOpen, setSessionToolsOpen] = useState(Boolean(initialSessionToolsTab));
-  const [sessionToolsTab, setSessionToolsTab] = useState(initialSessionToolsTab || 'eds_pool');
-  useEffect(() => {
-    if (initialSessionToolsTab) {
-      setSessionToolsTab(initialSessionToolsTab);
-      setSessionToolsOpen(true);
-    }
-  }, [initialSessionToolsTab]);
   const [contextMenuState, setContextMenuState] = useState({
     open: false,
     x: 0,
@@ -522,12 +482,9 @@ export default function SqlEditorSurface({
     [engineId, languageProfile]
   );
   const languageOptions = useMemo(() => sqlLanguageProfile(languageProfile, engineId), [languageProfile, engineId]);
-  const isFirebird = languageOptions.native_transaction_close_warning;
-  const isMySQL = MYSQL_SURFACE_KEYS.has(languageProfile) || MYSQL_SURFACE_KEYS.has(engineId);
-  const isMariaDB = MARIADB_SURFACE_KEYS.has(languageProfile) || MARIADB_SURFACE_KEYS.has(engineId);
-  const isPostgres = POSTGRES_SURFACE_KEYS.has(languageProfile) || POSTGRES_SURFACE_KEYS.has(engineId);
-  const isSQLite = SQLITE_SURFACE_KEYS.has(languageProfile) || SQLITE_SURFACE_KEYS.has(engineId);
-  const isDuckDB = DUCKDB_SURFACE_KEYS.has(languageProfile) || DUCKDB_SURFACE_KEYS.has(engineId);
+  const nativeCloseWarning = languageOptions.native_transaction_close_warning;
+  const ext = useSqlSurfaceExtension(languageProfile, engineId, initialSessionToolsTab);
+  const {collectStatistics, queryAttributes} = ext;
   const sqlEditorConfig = useMemo(() => sqlLanguageConfig(languageOptions, activeLanguage?.editor, clientSqlDialect, resources),
     [languageOptions, activeLanguage?.editor, clientSqlDialect, resources]);
 
@@ -763,6 +720,11 @@ export default function SqlEditorSurface({
     () => (activeResult?.columns || EMPTY_ARRAY).map(col => ({...col, editable: col.editable ?? !col.read_only})),
     [activeResult?.columns]
   );
+  // Geometry columns are those the language profile's surface declares (GEO-02); no engine test here.
+  const geometryColumnNames = useMemo(
+    () => columns.filter((col) => isGeometryColumn(col, languageOptions)).map((col) => col.name),
+    [columns, languageOptions]
+  );
   const rows = useMemo(() => {
     const base = activeResult?.rows || EMPTY_ARRAY;
     if (isInsertDraft && rowDraft) {
@@ -834,7 +796,7 @@ export default function SqlEditorSurface({
     const decision = await promptAbandonUncommittedWork({
       surfaceTitle: endpointLabel ? `sql: ${endpointLabel}` : gettext('SQL Editor'),
       stagedCount: hostData?.staged_count || 0,
-      isFirebird,
+      isFirebird: nativeCloseWarning,
     });
     if (decision === 'cancel') return false;
     try {
@@ -849,7 +811,7 @@ export default function SqlEditorSurface({
       return false;
     }
     return true;
-  }, [callHost, endpointLabel, hostData?.staged_count, hostData?.xa_state, isFirebird]);
+  }, [callHost, endpointLabel, hostData?.staged_count, hostData?.xa_state, nativeCloseWarning]);
 
   const confirmCloseGuardRef = useRef(confirmCloseGuard);
   confirmCloseGuardRef.current = confirmCloseGuard;
@@ -1186,10 +1148,10 @@ export default function SqlEditorSurface({
           ...(execSpec.profileMode ? {profile_mode: true} : {}),
           ...(execSpec.analyzeMode ? {analyze_mode: true} : {}),
           ...(execSpec.pgExplainOptions ? {pg_explain_options: execSpec.pgExplainOptions} : {}),
-          ...(isMySQL && Object.keys(mysqlQueryAttrs).length > 0 && execSpec.mode !== 'explain'
-            ? {mysql_query_attributes: mysqlQueryAttrs}
+          ...(ext.has('query_attributes') && Object.keys(queryAttributes).length > 0 && execSpec.mode !== 'explain'
+            ? {mysql_query_attributes: queryAttributes}
             : {}),
-          ...(isFirebird && collectStatistics && execSpec.mode === 'statement'
+          ...(ext.has('attachment_statistics') && collectStatistics && execSpec.mode === 'statement'
             ? {statistics_mode: true}
             : {}),
           ...(historySensitive ? {history_sensitive: true} : {}),
@@ -1244,11 +1206,10 @@ export default function SqlEditorSurface({
       clientSqlDialect,
       collectStatistics,
       historySensitive,
-      isFirebird,
-      isMySQL,
+      ext.has,
       limitsDraft.maxRows,
       limitsDraft.pageSize,
-      mysqlQueryAttrs,
+      queryAttributes,
       terminator,
     ]
   );
@@ -1896,11 +1857,11 @@ export default function SqlEditorSurface({
           : ''
       );
       setSaveDescription('');
-      setSaveTagsText(isFirebird ? 'firebird, dml' : `${normEngine}, dml`);
+      setSaveTagsText(`${ext.saveTag || normEngine}, dml`);
       setSaveShortcut('');
       setSaveModalOpen(true);
     },
-    [activeQuickQueryName, isFirebird, normEngine, selectionText, targetResource?.display_name]
+    [activeQuickQueryName, ext.saveTag, normEngine, selectionText, targetResource?.display_name]
   );
 
   const handleConfirmSave = useCallback(async () => {
@@ -3147,6 +3108,30 @@ export default function SqlEditorSurface({
       );
     }
 
+    if (ds.panel === 'graph') {
+      return (
+        <SqlResultChartPanel
+          columns={columns}
+          rows={rows}
+          resultKey={`${activeResultIdxKey}:${activeResult?.statement_sql || activeResult?.title || ''}:${activeResult?.total_view_rows ?? rows.length}`}
+          callHost={callHost}
+          disabled={executing}
+        />
+      );
+    }
+
+    if (ds.panel === 'geometry') {
+      return (
+        <SqlResultGeometryPanel
+          rows={rows}
+          geometryColumns={geometryColumnNames}
+          column={ds.geometryColumn || ''}
+          rowIndex={Number.isInteger(ds.geometryRowIndex) ? ds.geometryRowIndex : null}
+          onColumnChange={(name) => openRightDrawerWith({geometryColumn: name, geometryRowIndex: null})}
+        />
+      );
+    }
+
     if (ds.panel === 'scratch') {
       return (
         <SqlScratchPad
@@ -3162,6 +3147,10 @@ export default function SqlEditorSurface({
           }}
         />
       );
+    }
+
+    if (ds.panel === 'notifications' && hostData?.sql_notifications) {
+      return <SqlNotificationsDrawer callHost={callHost} autocommit={autocommit} uncommitted={hasUncommitted} />;
     }
 
     if (ds.panel === 'ai') {
@@ -3556,6 +3545,9 @@ export default function SqlEditorSurface({
     surfaceError,
     languageProfile,
     engineId,
+    autocommit,
+    hasUncommitted,
+    geometryColumnNames,
   ]);
 
   const renderRightDrawerRef = useRef(renderRightDrawerContent);
@@ -4044,6 +4036,19 @@ export default function SqlEditorSurface({
     const scratchId = reg('scratch_drawer', 'action.savepoint', gettext('Scratch Pad'), () =>
       handlersRef.current.openRightDrawerWith({panel: 'scratch'})
     );
+    const notificationsId = hostData?.sql_notifications
+      ? reg('notifications_drawer', 'action.history', gettext('Notifications'), () =>
+        handlersRef.current.openRightDrawerWith({panel: 'notifications'}))
+      : null;
+    const graphId = reg('result_graph', 'action.savepoint', gettext('Graph'), () =>
+      handlersRef.current.openRightDrawerWith({panel: 'graph'}),
+      {status: rows.length === 0 ? T_ACTION_STATUS.DISABLED : T_ACTION_STATUS.ENABLED}
+    );
+    const geometryId = geometryColumnNames.length
+      ? reg('result_geometry', 'action.savepoint', gettext('Show Geometry'), () =>
+        handlersRef.current.openRightDrawerWith({panel: 'geometry', geometryColumn: '', geometryRowIndex: null}),
+      {status: rows.length === 0 ? T_ACTION_STATUS.DISABLED : T_ACTION_STATUS.ENABLED})
+      : null;
     const editorCommand = (key, label, run) => reg(key, 'action.script', label, () => run(editorCommandsRef.current));
     const findId = editorCommand('find', gettext('Find…'), (c) => c?.find());
     const replaceId = editorCommand('replace', gettext('Replace…'), (c) => c?.replace());
@@ -4051,6 +4056,7 @@ export default function SqlEditorSurface({
     const toggleCommentId = editorCommand('toggle_comment', gettext('Toggle Comment'), (c) => c?.toggleComment());
     const upperCaseId = editorCommand('upper_case', gettext('Uppercase Selection'), (c) => c?.upperCase());
     const lowerCaseId = editorCommand('lower_case', gettext('Lowercase Selection'), (c) => c?.lowerCase());
+    const toggleCaseId = editorCommand('toggle_case', gettext('Toggle Case'), (c) => c?.toggleCase());
     const askAiId = reg('ask_ai', 'tool.ai', gettext('Ask AI'), () =>
       handlersRef.current.openRightDrawerWith({panel: 'ai'})
     );
@@ -4354,6 +4360,8 @@ export default function SqlEditorSurface({
               navLastId,
               bookmarkPrevId,
               bookmarkNextId,
+              graphId,
+              ...(geometryId ? [geometryId] : []),
             ],
           },
           {
@@ -4366,7 +4374,7 @@ export default function SqlEditorSurface({
             id: 'library',
             sectionId: 'SEC-QLIB',
             label: gettext('Snippets & Saved'),
-            controls: [snippetsDrawerId, macrosId, scratchId, quickQueriesId, historyDrawerId, askAiId, saveAnyId],
+            controls: [snippetsDrawerId, macrosId, scratchId, ...(notificationsId ? [notificationsId] : []), quickQueriesId, historyDrawerId, askAiId, saveAnyId],
           },
         ],
       },
@@ -4440,112 +4448,13 @@ export default function SqlEditorSurface({
         index: PROJECT_TOP_MENU_INDICES.CONTEXT_PRIMARY, // 15
         label: gettext('Query'),
         items: [
-          {id: `${pfx}.m.exec_stmt`, actionId: execStmtId, label: gettext('Execute Statement (F9)'), index: 10},
-          {id: `${pfx}.m.exec_script`, actionId: execScriptId, label: gettext('Execute Script (F5)'), index: 20},
+          {id: `${pfx}.m.exec_stmt`, actionId: execStmtId, label: gettext('Execute Statement'), shortcut: 'F9', index: 10},
+          {id: `${pfx}.m.exec_script`, actionId: execScriptId, label: gettext('Execute Script'), shortcut: 'F5', index: 20},
           {id: `${pfx}.m.explain`, actionId: explainId, label: gettext('Explain / Plan'), index: 30},
           ...(prepareId ? [{
             id: `${pfx}.m.prepare_statement`, actionId: prepareId, label: gettext('Prepare Statement'), index: 35,
           }] : []),
-          ...(isFirebird ? [
-            {
-              id: `${pfx}.m.fb_profile`,
-              label: gettext('Profile Statement (RDB$PROFILER)…'),
-              index: 36,
-              disabled: executing,
-              callback: () => setProfilerConsentOpen(true),
-            },
-            {
-              id: `${pfx}.m.fb_stats`,
-              label: gettext('Collect Attachment Statistics (MON$)'),
-              checked: collectStatistics,
-              index: 37,
-              callback: () => setCollectStatistics((v) => !v),
-            },
-            {
-              id: `${pfx}.m.fb_session_tools`,
-              label: gettext('EDS Pool, Session Traps & Stream Reader…'),
-              index: 38,
-              callback: () => {
-                setSessionToolsTab('eds_pool');
-                setSessionToolsOpen(true);
-              },
-            },
-          ] : []),
-          ...(isMySQL ? [
-            {
-              id: `${pfx}.m.mysql_explain_analyze`,
-              label: gettext('Run EXPLAIN ANALYZE (Executes Statement)…'),
-              index: 36,
-              disabled: executing,
-              callback: () => setMysqlAnalyzeConsentOpen(true),
-            },
-            {
-              id: `${pfx}.m.mysql_query_attrs`,
-              label: gettext('Query Attributes & Session Observation…'),
-              index: 37,
-              callback: () => setMysqlAttributesOpen(true),
-            },
-          ] : []),
-          ...(isMariaDB ? [
-            {
-              id: `${pfx}.m.mariadb_analyze_json`,
-              label: gettext('Run ANALYZE FORMAT=JSON (Executes Statement)…'),
-              index: 36,
-              disabled: executing,
-              callback: () => setMariadbAnalyzeConsentOpen(true),
-            },
-            {
-              id: `${pfx}.m.mariadb_session_diag`,
-              label: gettext('MariaDB Session Variables, Flagsets & Context…'),
-              index: 37,
-              callback: () => setMariadbSessionOpen(true),
-            },
-          ] : []),
-          ...(isPostgres ? [
-            {
-              id: `${pfx}.m.pg_explain_analyze`,
-              label: gettext('Run EXPLAIN ANALYZE / GENERIC_PLAN…'),
-              index: 36,
-              disabled: executing,
-              callback: () => setPostgresAnalyzeConsentOpen(true),
-            },
-            {
-              id: `${pfx}.m.pg_session_diag`,
-              label: gettext('PostgreSQL Session Framing, Retained Catalog & Grammar…'),
-              index: 37,
-              callback: () => setPostgresSessionOpen(true),
-            },
-          ] : []),
-          ...(isSQLite ? [
-            {
-              id: `${pfx}.m.sq_explain`,
-              label: gettext('Run EXPLAIN QUERY PLAN / VDBE Bytecode…'),
-              index: 36,
-              disabled: executing,
-              callback: () => setSqliteExplainOpen(true),
-            },
-            {
-              id: `${pfx}.m.sq_session_diag`,
-              label: gettext('SQLite Session Tuning, ATTACH Namespaces, Captures & Grammar…'),
-              index: 37,
-              callback: () => setSqliteSessionOpen(true),
-            },
-          ] : []),
-          ...(isDuckDB ? [
-            {
-              id: `${pfx}.m.du_explain`,
-              label: gettext('Run EXPLAIN / EXPLAIN ANALYZE Plan Inspector…'),
-              index: 36,
-              disabled: executing,
-              callback: () => setDuckdbExplainOpen(true),
-            },
-            {
-              id: `${pfx}.m.du_session_diag`,
-              label: gettext('DuckDB Session Settings, Catalog Attachments, PREPARE & Grammar…'),
-              index: 37,
-              callback: () => setDuckdbSessionOpen(true),
-            },
-          ] : []),
+          ...ext.menuItems(pfx, executing),
           {
             id: `${pfx}.m.hist_sensitive`,
             label: gettext('Suppress Sensitive SQL from Persistent History'),
@@ -4591,11 +4500,13 @@ export default function SqlEditorSurface({
           {id: `${pfx}.m.toggle_comment`, actionId: toggleCommentId, label: gettext('Toggle Comment'), index: 4},
           {id: `${pfx}.m.upper_case`, actionId: upperCaseId, label: gettext('Uppercase Selection'), index: 5},
           {id: `${pfx}.m.lower_case`, actionId: lowerCaseId, label: gettext('Lowercase Selection'), index: 6},
+          {id: `${pfx}.m.toggle_case`, actionId: toggleCaseId, label: gettext('Toggle Case'), index: 7},
           {id: `${pfx}.m.sep_edit`, type: 'separator', index: 8},
           {id: `${pfx}.m.fmt`, actionId: formatSqlId, label: gettext('Format SQL'), index: 10},
           {id: `${pfx}.m.ask_ai`, actionId: askAiId, label: gettext('Ask AI'), index: 12},
           {id: `${pfx}.m.macros`, actionId: macrosId, label: gettext('Macros'), index: 14},
           {id: `${pfx}.m.scratch`, actionId: scratchId, label: gettext('Scratch Pad'), index: 16},
+          ...(notificationsId ? [{id: `${pfx}.m.notifications`, actionId: notificationsId, label: gettext('Notifications'), index: 17}] : []),
           {id: `${pfx}.m.sep_e1`, type: 'separator', index: 15},
           {
             id: `${pfx}.m.copy_res`,
@@ -4702,6 +4613,8 @@ export default function SqlEditorSurface({
           {id: `${pfx}.m.sep_v1`, type: 'separator', index: 75},
           {id: `${pfx}.m.snips`, actionId: snippetsDrawerId, label: gettext('SQL Snippets Drawer'), index: 80},
           {id: `${pfx}.m.hist`, actionId: historyDrawerId, label: gettext('Query History Drawer'), index: 90},
+          {id: `${pfx}.m.graph`, actionId: graphId, label: gettext('Graph'), index: 92},
+          ...(geometryId ? [{id: `${pfx}.m.geometry`, actionId: geometryId, label: gettext('Show Geometry'), index: 93}] : []),
           {
             id: `${pfx}.field_type_defaults`,
             label: gettext('Field Type Defaults…'),
@@ -4727,7 +4640,7 @@ export default function SqlEditorSurface({
           {
             id: `${pfx}.m.rename_tab`,
             replacesId: 'shell.window.rename_tab',
-            label: gettext('Rename Tab… (F2)'),
+            label: gettext('Rename Tab…'),
             shortcut: 'F2',
             index: 41,
             callback: () => shellRef.current?.requestTabRename?.(instId),
@@ -4750,6 +4663,7 @@ export default function SqlEditorSurface({
         {id: 'history', label: gettext('History')},
         {id: 'macros', label: gettext('Macros')},
         {id: 'scratch', label: gettext('Scratch Pad')},
+        ...(hostData?.sql_notifications ? [{id: 'notifications', label: gettext('Notifications')}] : []),
         {id: 'ai', label: gettext('AI')},
       ],
       actions: regList,
@@ -4776,7 +4690,7 @@ export default function SqlEditorSurface({
     executing,
     hasUncommitted,
     historySensitive,
-    isFirebird,
+    ext.menuItems,
     hostData?.active_result_index,
     hostData?.object_layout_key,
     hostData?.result_count,
@@ -4794,12 +4708,14 @@ export default function SqlEditorSurface({
     languageOptions.syntax_family,
     languageOptions.native_transaction_prepare,
     hostData?.session_id,
+    hostData?.sql_notifications,
     hostData?.xa_state,
     hostData?.staged_count,
     hostData?.prepared_transaction_id,
     hostData?.transaction_prepare_state,
     limitsDraft.pageSize,
     rows.length,
+    geometryColumnNames,
     stableConfirmCloseGuard,
     stableRenderRightDrawer,
     stableRenderStatus,
@@ -4854,12 +4770,14 @@ export default function SqlEditorSurface({
           items: [
             {
               id: 'ctx-exec-stmt',
-              label: gettext('Execute Statement (F9)'),
+              label: gettext('Execute Statement'),
+              shortcut: 'F9',
               onSelect: () => runSql('statement'),
             },
             {
               id: 'ctx-exec-script',
-              label: gettext('Execute Script (F5)'),
+              label: gettext('Execute Script'),
+              shortcut: 'F5',
               onSelect: () => runSql('script'),
             },
             {
@@ -4923,7 +4841,7 @@ export default function SqlEditorSurface({
         value={sqlText}
         onChange={(val) => setSqlText(val)}
         onTextSelect={(sel) => setSelectionText(sel || '')}
-        language={isFirebird ? 'firebird' : 'sql'}
+        language={languageOptions.editor_language || 'sql'}
         sqlConfig={sqlEditorConfig}
         autocomplete
         autocompleteOnKeyPress
@@ -5033,6 +4951,11 @@ export default function SqlEditorSurface({
     openHeaderContextMenu: recordHeaderMenu,
     openMiniFormContextMenu: recordFormMenu,
     openRightDrawerWith: recordDrawer,
+    cellMenuItems: (rowIndex, colName) => cellMenuItems({
+      rows, rowIndex, colName, filters: activeResult?.filters || EMPTY_ARRAY, geometryColumns: geometryColumnNames,
+      applyFilters: handleApplyFilters,
+      openGeometry: (name, index) => openRightDrawerWith({panel: 'geometry', geometryColumn: name, geometryRowIndex: index}),
+    }),
     quickFindText: '',
     rowDraft,
     rows,
@@ -5363,16 +5286,12 @@ export default function SqlEditorSurface({
           statistics={hostData?.query_statistics}
         />
 
-        {isPostgres && (
-          <SqlPlanGraph graph={pgPlanGraph} />
-        )}
-
-        {(isMySQL || isMariaDB) && (
-          <SqlMySQLPlanGraphView
-            planText={activeResult?.plan_text || hostData?.plan_text || ''}
-            mysqlDiagnostics={hostData?.mysql_diagnostics || null}
-          />
-        )}
+        <SqlSurfacePlanView
+          format={ext.planFormat}
+          graph={pgPlanGraph}
+          planText={activeResult?.plan_text || hostData?.plan_text || ''}
+          diagnostics={hostData?.mysql_diagnostics || null}
+        />
 
         {(hostData?.statement_summaries || []).length > 0 && (
           <UnifiedDataGrid
@@ -5389,7 +5308,7 @@ export default function SqlEditorSurface({
             rows={hostData.statement_summaries.map((st, idx) => ({
               ...st,
               id: st.ordinal ?? idx + 1,
-              rows_count: st.rows_returned ?? st.rows_affected ?? 0,
+              rows_count: st.rows_returned || st.rows_affected || 0,
               elapsed_display: `${st.elapsed_ms ?? 0} ms`,
             }))}
             readOnly
@@ -6154,53 +6073,13 @@ export default function SqlEditorSurface({
               setLimitsDraft((p) => ({...p, maxRows: Number(e.target.value) || 1000}))
             }
           />
-          {isFirebird && (
-            <>
-              <div className="sr-field">
-                <label className="sr-field-label" htmlFor={`${surfaceIdRef.current}-sql-dialect`}>
-                  {gettext('Firebird SQL Dialect')}
-                </label>
-                <select
-                  id={`${surfaceIdRef.current}-sql-dialect`}
-                  className="sr-input"
-                  value={clientSqlDialect}
-                  onChange={(e) => setClientSqlDialect(Number(e.target.value) || 3)}
-                >
-                  <option value={3}>{gettext('Dialect 3 — Modern SQL')}</option>
-                  <option value={1}>{gettext('Dialect 1 — Legacy')}</option>
-                </select>
-              </div>
-              <label style={{display: 'flex', alignItems: 'center', gap: 8, fontSize: '0.82rem'}}>
-                <input
-                  type="checkbox"
-                  checked={collectStatistics}
-                  onChange={(e) => setCollectStatistics(e.target.checked)}
-                />
-                {gettext('Capture attachment MON$ query statistics on single-statement runs')}
-              </label>
-              <div style={{display: 'flex', gap: 8, flexWrap: 'wrap'}}>
-                <Button
-                  size="small"
-                  onClick={() => {
-                    setLimitsModalOpen(false);
-                    setProfilerConsentOpen(true);
-                  }}
-                >
-                  {gettext('Run Profiled Statement (RDB$PROFILER)…')}
-                </Button>
-                <Button
-                  size="small"
-                  onClick={() => {
-                    setLimitsModalOpen(false);
-                    setSessionToolsTab('eds_pool');
-                    setSessionToolsOpen(true);
-                  }}
-                >
-                  {gettext('EDS Pool / Traps / Stream Reader…')}
-                </Button>
-              </div>
-            </>
-          )}
+          <SqlSurfaceLimitsExtras
+            ext={ext}
+            surfaceId={surfaceIdRef.current}
+            clientSqlDialect={clientSqlDialect}
+            setClientSqlDialect={setClientSqlDialect}
+            closeLimits={() => setLimitsModalOpen(false)}
+          />
           <label style={{display: 'flex', alignItems: 'center', gap: 8, fontSize: '0.82rem'}}>
             <input
               type="checkbox"
@@ -6261,156 +6140,21 @@ export default function SqlEditorSurface({
         onExportHost={(req) => callHost('export_formatted', req)}
       />
 
-      {isFirebird && (
-        <>
-          <SqlProfilerConsentDialog
-            open={profilerConsentOpen}
-            busy={executing}
-            onClose={() => setProfilerConsentOpen(false)}
-            onConfirm={() => {
-              setProfilerConsentOpen(false);
-              runSql('statement', false, {profileMode: true});
-            }}
-          />
-          <SqlFirebirdSessionToolsDialog
-            open={sessionToolsOpen}
-            onClose={() => setSessionToolsOpen(false)}
-            post={post}
-            databaseTargetId={databaseTargetId}
-            sessionId={hostData?.session_id || null}
-            ensureSession={ensureSurfaceSession}
-            sqlSource={sqlText}
-            clientSqlDialect={clientSqlDialect}
-            initialTab={sessionToolsTab}
-            onExecuteTrapSql={(trapSql) => {
-              setSqlText(trapSql);
-              editorRef.current?.setValue?.(trapSql);
-              dispatchExecution({
-                mode: 'statement',
-                sqlSource: trapSql,
-                selectionText: trapSql,
-                cursorOffset: 0,
-              });
-            }}
-          />
-        </>
-      )}
-      {isMySQL && (
-        <>
-          <SqlMySQLQueryAttributesDialog
-            open={mysqlAttributesOpen}
-            attributesObject={mysqlQueryAttrs}
-            transaction={hostData?.transaction || null}
-            onSaveAttributes={setMysqlQueryAttrs}
-            onClose={() => setMysqlAttributesOpen(false)}
-          />
-          <SqlMySQLAnalyzeConsentDialog
-            open={mysqlAnalyzeConsentOpen}
-            busy={executing}
-            onClose={() => setMysqlAnalyzeConsentOpen(false)}
-            onConfirm={() => {
-              setMysqlAnalyzeConsentOpen(false);
-              runSql('statement', false, {analyzeMode: true});
-            }}
-          />
-        </>
-      )}
-      {isMariaDB && (
-        <>
-          <SqlMariaDBSessionDialog
-            open={mariadbSessionOpen}
-            transaction={hostData?.transaction || null}
-            callHost={callHost}
-            onClose={() => setMariadbSessionOpen(false)}
-          />
-          <SqlMariaDBAnalyzeConsentDialog
-            open={mariadbAnalyzeConsentOpen}
-            busy={executing}
-            onClose={() => setMariadbAnalyzeConsentOpen(false)}
-            onConfirm={() => {
-              setMariadbAnalyzeConsentOpen(false);
-              runSql('statement', false, {analyzeMode: true});
-            }}
-          />
-        </>
-      )}
-      {isPostgres && (
-        <>
-          <SqlPostgresSessionDialog
-            open={postgresSessionOpen}
-            transaction={hostData?.transaction || null}
-            editorSource={sqlText}
-            callHost={callHost}
-            onClose={() => setPostgresSessionOpen(false)}
-          />
-          <SqlPostgresAnalyzeConsentDialog
-            open={postgresAnalyzeConsentOpen}
-            onClose={() => setPostgresAnalyzeConsentOpen(false)}
-            onConfirmAnalyze={(pgExplainOptions) => {
-              setPostgresAnalyzeConsentOpen(false);
-              runSql('statement', false, {analyzeMode: true, pgExplainOptions});
-            }}
-          />
-        </>
-      )}
-      {isSQLite && (
-        <>
-          <SqlSqliteSessionDialog
-            open={sqliteSessionOpen}
-            transaction={hostData?.transaction || null}
-            editorSource={sqlText}
-            sessionId={hostData?.session_id || null}
-            databaseTargetId={databaseTargetId}
-            ensureSession={ensureSurfaceSession}
-            callHost={callHost}
-            post={post}
-            onInsertSql={(snippet) => {
-              setSqlText((prev) => (prev ? `${prev}\n${snippet}` : snippet));
-              setSqliteSessionOpen(false);
-            }}
-            onClose={() => setSqliteSessionOpen(false)}
-          />
-          <SqlSqliteExplainDialog
-            open={sqliteExplainOpen}
-            editorSource={sqlText}
-            onClose={() => setSqliteExplainOpen(false)}
-            onRunExplain={(explainSql) => {
-              setSqliteExplainOpen(false);
-              setSqlText(explainSql);
-              runSql('statement', false);
-            }}
-          />
-        </>
-      )}
-      {isDuckDB && (
-        <>
-          <SqlDuckdbSessionDialog
-            open={duckdbSessionOpen}
-            transaction={hostData?.transaction || null}
-            editorSource={sqlText}
-            sessionId={hostData?.session_id || null}
-            databaseTargetId={databaseTargetId}
-            ensureSession={ensureSurfaceSession}
-            callHost={callHost}
-            post={post}
-            onInsertSql={(snippet) => {
-              setSqlText((prev) => (prev ? `${prev}\n${snippet}` : snippet));
-              setDuckdbSessionOpen(false);
-            }}
-            onClose={() => setDuckdbSessionOpen(false)}
-          />
-          <SqlDuckdbExplainDialog
-            open={duckdbExplainOpen}
-            editorSource={sqlText}
-            onClose={() => setDuckdbExplainOpen(false)}
-            onRunExplain={(explainSql) => {
-              setDuckdbExplainOpen(false);
-              setSqlText(explainSql);
-              runSql('statement', false);
-            }}
-          />
-        </>
-      )}
+      <SqlSurfaceExtensionDialogs
+        ext={ext}
+        executing={executing}
+        hostData={hostData}
+        callHost={callHost}
+        post={post}
+        databaseTargetId={databaseTargetId}
+        ensureSurfaceSession={ensureSurfaceSession}
+        sqlText={sqlText}
+        setSqlText={setSqlText}
+        editorRef={editorRef}
+        dispatchExecution={dispatchExecution}
+        runSql={runSql}
+        clientSqlDialect={clientSqlDialect}
+      />
     </Box>
   );
 }

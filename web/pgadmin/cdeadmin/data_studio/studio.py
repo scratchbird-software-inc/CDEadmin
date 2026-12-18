@@ -358,6 +358,15 @@ class DataStudioService:
         return describe({'session_id': session.session_id, 'source': source})
 
     @serialized_execution
+    def session_notifications(self, context, session_id, action, request):
+        """NTF-08: read or clear the retained session's notification buffer (providers that declare it)."""
+        session, binding = self._operational_session(context, session_id)
+        call = getattr(binding.instance, {'read': 'notifications_read', 'clear': 'notifications_clear'}.get(action, ''), None)
+        if not callable(call):
+            raise DataStudioAccessError('Notifications are unavailable for this provider')
+        return call({**request, 'session_id': session.session_id})
+
+    @serialized_execution
     def recover_surface_transaction(self, context, session_id, resolution, gid):
         session, binding = self._operational_session(context, session_id)
         recover = getattr(binding.instance, 'recover_surface_transaction', None)

@@ -183,16 +183,17 @@ class QueryHistory:
             return {'recorded': True, 'entry_id': identity, 'source_omitted_reason': reason}
         return self._run(scope, save)
 
-    FINISH_FIELDS = {'status': ('ok', 'error', 'cancelled'), 'elapsed_ms': None, 'rows': None, 'statements': None}
+    FINISH_FIELDS = {'status': ('ok', 'error', 'cancelled'), 'elapsed_ms': None, 'rows': None, 'rows_affected': None,
+                     'statements': None}
 
     def finish(self, scope, entry_id, **fields):
-        """What the editor observed when the request ended: ``status`` (ok, error, cancelled), ``elapsed_ms``, ``rows`` returned and
-        ``statements``. Never SQL text, parameters or results."""
+        """What the editor observed when the request ended: ``status`` (ok, error, cancelled), ``elapsed_ms``, ``rows`` returned, ``rows_affected`` (the
+        driver's count for a statement that returns none; HIS-05) and ``statements``. Never SQL text, parameters or results."""
         if set(fields) - set(self.FINISH_FIELDS):
             raise HistoryError('Unknown SQL history outcome field')
         if 'status' in fields and fields['status'] not in self.FINISH_FIELDS['status']:
             raise HistoryError('History outcome must be ok, error or cancelled')
-        for key in ('elapsed_ms', 'rows', 'statements'):
+        for key in ('elapsed_ms', 'rows', 'rows_affected', 'statements'):
             if key in fields and (type(fields[key]) not in (int, float) or fields[key] < 0):
                 raise HistoryError(key + ' must be a non-negative number')
         def update(session):

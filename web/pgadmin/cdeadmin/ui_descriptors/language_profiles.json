@@ -1,7 +1,54 @@
 {
   "schema": "cdeadmin.ui-language-profiles.v1",
+  "surfaces": {
+    "firebird": {
+      "capabilities": ["attachment_statistics", "client_sql_dialect"],
+      "save_tag": "firebird",
+      "commands": [
+        {"id": "profile_statement", "label": "Profile Statement\u2026", "index": 36},
+        {"id": "collect_statistics", "label": "Collect Attachment Statistics", "index": 37, "toggle": true},
+        {"id": "session_tools", "label": "EDS Pool, Session Traps & Stream Reader\u2026", "index": 38}
+      ]
+    },
+    "mysql": {
+      "capabilities": ["query_attributes", "parameter_scan_blocks_run"],
+      "plan_format": "text-tree",
+      "commands": [
+        {"id": "analyze_plan", "label": "Run EXPLAIN ANALYZE (Executes Statement)\u2026", "index": 36},
+        {"id": "query_attributes", "label": "Query Attributes & Session Observation\u2026", "index": 37}
+      ]
+    },
+    "mariadb": {
+      "plan_format": "text-tree",
+      "commands": [
+        {"id": "analyze_plan", "label": "Run ANALYZE FORMAT=JSON (Executes Statement)\u2026", "index": 36},
+        {"id": "session_diagnostics", "label": "Session Variables, Flagsets & Context\u2026", "index": 37}
+      ]
+    },
+    "postgresql": {
+      "plan_format": "json-graph",
+      "commands": [
+        {"id": "analyze_plan", "label": "Run EXPLAIN ANALYZE / GENERIC_PLAN\u2026", "index": 36},
+        {"id": "session_diagnostics", "label": "Session Framing, Retained Catalog & Grammar\u2026", "index": 37}
+      ]
+    },
+    "sqlite": {
+      "commands": [
+        {"id": "analyze_plan", "label": "Run EXPLAIN QUERY PLAN / VDBE Bytecode\u2026", "index": 36},
+        {"id": "session_diagnostics", "label": "Session Tuning, ATTACH Namespaces, Captures & Grammar\u2026", "index": 37}
+      ]
+    },
+    "duckdb": {
+      "commands": [
+        {"id": "analyze_plan", "label": "Run EXPLAIN / EXPLAIN ANALYZE Plan Inspector\u2026", "index": 36},
+        {"id": "session_diagnostics", "label": "Session Settings, Catalog Attachments, PREPARE & Grammar\u2026", "index": 37}
+      ]
+    }
+  },
   "profiles": {
     "firebird-sql": {
+      "surface": "firebird",
+      "editor_language": "firebird",
       "syntax_family": "firebird",
       "native_statement_prepare": true,
       "native_transaction_start": true,
@@ -16,16 +63,21 @@
       "identifier_quote": "\""
     },
     "firebird": {
+      "surface": "firebird",
+      "editor_language": "firebird",
       "syntax_family": "firebird",
       "native_transaction_close_warning": true,
       "identifier_quote": "\""
     },
     "firebird-embedded": {
+      "surface": "firebird",
+      "editor_language": "firebird",
       "syntax_family": "firebird",
       "native_transaction_close_warning": true,
       "identifier_quote": "\""
     },
     "duckdb-sql": {
+      "surface": "duckdb",
       "native_statement_prepare": true,
       "field_conversion_pairs": [
         {
@@ -38,11 +90,14 @@
       "identifier_quote": "\""
     },
     "duckdb": {
+      "surface": "duckdb",
       "syntax_family": "duckdb",
       "native_transaction_close_warning": false,
       "identifier_quote": "\""
     },
     "mariadb-sql": {
+      "result_geometry": {"native_types": ["geometry", "point", "linestring", "polygon", "multipoint", "multilinestring", "multipolygon", "geometrycollection", "geomcollection"]},
+      "surface": "mariadb",
       "native_transaction_prepare": true,
       "native_statement_prepare": true,
       "field_conversion_pairs": [
@@ -58,6 +113,8 @@
       "identifier_quote": "`"
     },
     "mariadb": {
+      "result_geometry": {"native_types": ["geometry", "point", "linestring", "polygon", "multipoint", "multilinestring", "multipolygon", "geometrycollection", "geomcollection"]},
+      "surface": "mariadb",
       "native_transaction_prepare": true,
       "native_statement_prepare": true,
       "syntax_family": "mariadb",
@@ -65,6 +122,8 @@
       "identifier_quote": "`"
     },
     "mysql-sql": {
+      "result_geometry": {"native_types": ["geometry", "point", "linestring", "polygon", "multipoint", "multilinestring", "multipolygon", "geometrycollection", "geomcollection"]},
+      "surface": "mysql",
       "native_transaction_prepare": true,
       "native_statement_prepare": true,
       "field_conversion_pairs": [
@@ -80,6 +139,8 @@
       "identifier_quote": "`"
     },
     "mysql": {
+      "result_geometry": {"native_types": ["geometry", "point", "linestring", "polygon", "multipoint", "multilinestring", "multipolygon", "geometrycollection", "geomcollection"]},
+      "surface": "mysql",
       "native_transaction_prepare": true,
       "native_statement_prepare": true,
       "syntax_family": "mysql",
@@ -117,6 +178,8 @@
       "identifier_quote": "`"
     },
     "postgresql-sql": {
+      "result_geometry": {"native_types": ["geometry", "geography"]},
+      "surface": "postgresql",
       "native_transaction_prepare": true,
       "field_conversion_pairs": [
         {
@@ -131,6 +194,8 @@
       "identifier_quote": "\""
     },
     "postgresql": {
+      "result_geometry": {"native_types": ["geometry", "geography"]},
+      "surface": "postgresql",
       "native_transaction_prepare": true,
       "syntax_family": "postgresql",
       "native_transaction_close_warning": false,
@@ -172,6 +237,7 @@
       "identifier_quote": "\""
     },
     "sqlite-sql": {
+      "surface": "sqlite",
       "native_statement_prepare": true,
       "field_conversion_pairs": [
         {
@@ -185,6 +251,7 @@
       "identifier_quote": "\""
     },
     "sqlite": {
+      "surface": "sqlite",
       "native_statement_prepare": true,
       "syntax_family": "sqlite",
       "native_transaction_close_warning": false,

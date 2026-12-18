@@ -3,7 +3,7 @@ import PropTypes from 'prop-types';
 import {Alert, Box, Button, Checkbox, FormControlLabel, MenuItem, TextField, Typography} from '@mui/material';
 import {DDNViewerSurface} from '../cdeadmin_ui/integrations/ddn';
 import {dashboardPanelFiles} from '../cdeadmin_ui/integrations/ddn/dashboardPanels';
-import MySQLQueryPlan from './MySQLQueryPlan';
+import {SqlMySQLPlanResult} from '../cdeadmin_ui/surfaces/SqlMySQLDiagnostics';
 import FormReference from '../cdeadmin_ui/navigation/FormReference';
 import UnifiedDataGrid from '../cdeadmin_ui/data/UnifiedDataGrid';
 
@@ -149,7 +149,7 @@ export default function MySQLWorkload({post, databaseTargetId=null}) {
       <Box component="pre" aria-label="Private native SQL sample" sx={{whiteSpace: 'pre-wrap', overflowWrap: 'anywhere'}}>{sample.query_sample_text}</Box>
       <Button disabled={busy || !consent} onClick={() => run('plan', {...selectedRequest, confirmed: true, sample_sha256: sample.sample_sha256}, setPlan)}>Capture native estimated plan</Button>
     </Box>}
-    {plan && <><Alert severity="info">{plan.basis}</Alert><MySQLQueryPlan rendered={plan.rendered} /></>}
+    {plan && <><Alert severity="info">{plan.basis}</Alert><SqlMySQLPlanResult rendered={plan.rendered} /></>}
     <Typography component="h4">Scoped slow-log analysis</Typography>
     <Alert severity="info">Choose one schema and a UTC window of at most 24 hours. TABLE reads the latest 100 matching entries.
       File input accepts up to 1 MiB / 500 complete UTF-8 native long-format entries; include the preceding use statement for schema context.

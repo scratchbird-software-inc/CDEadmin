@@ -687,6 +687,39 @@ class SqlSnippetsStore:
 
     LEGACY_MARKER = ('sql_surface', 'legacy_macros_imported')
 
+    # -- remembered Explain settings (data_navigator_surfaces.rst PLN-04) ---------------------------------------------------
+    EXPLAIN_FLAGS = ('buffers', 'wal', 'settings', 'generic_plan', 'verbose', 'costs', 'timing', 'summary', 'memory')
+    EXPLAIN_SERIALIZE = ('', 'text', 'binary')
+    EXPLAIN_DOMAIN = 'sql_surface'
+
+    @classmethod
+    def normalize_explain_settings(cls, value: Any) -> dict[str, Any]:
+        """The known switches as booleans and SERIALIZE as '', 'text' or 'binary'; anything else is dropped."""
+        value = value if isinstance(value, dict) else {}
+        result: dict[str, Any] = {flag: value[flag] for flag in cls.EXPLAIN_FLAGS if isinstance(value.get(flag), bool)}
+        if 'serialize' in value:
+            serialize = value['serialize']
+            serialize = '' if serialize is False or serialize is None else serialize
+            if isinstance(serialize, str) and serialize.lower() in cls.EXPLAIN_SERIALIZE:
+                result['serialize'] = serialize.lower()
+        return result
+
+    @staticmethod
+    def _explain_key(surface: Any) -> str:
+        name = re.sub(r'[^a-z0-9_-]', '', str(surface or '').lower())[:32]
+        if not name:
+            raise ValueError('Name the surface whose Explain settings are meant.')
+        return 'explain_settings:' + name
+
+    def read_explain_settings(self, user_id: int, surface: Any) -> dict[str, Any]:
+        stored = self._db.get_user_preference(int(user_id), self.EXPLAIN_DOMAIN, self._explain_key(surface), {})
+        return {'explain_settings': self.normalize_explain_settings(stored)}
+
+    def save_explain_settings(self, user_id: int, surface: Any, settings: Any) -> dict[str, Any]:
+        clean = self.normalize_explain_settings(settings)
+        self._db.save_user_preference(int(user_id), self.EXPLAIN_DOMAIN, self._explain_key(surface), clean)
+        return {'explain_settings': clean}
+
     def import_legacy_macros(self, user_id: int, rows: list[dict[str, Any]]) -> dict[str, Any]:
         """MAC-05: the person's rows of the inherited ``user_macros`` table become personal snippets, once. ``rows`` hold
         ``id``, ``name``, ``sql`` and the inherited key (``alt``, ``control``, ``key``). Nothing inherited is changed or deleted."""
@@ -3959,6 +3992,7 @@ class SqlEditorSurfaceState:
     history_loaded: bool = False
     history_dialect: int | None = None
     last_history_entry: str | None = None
+    last_rows_affected: int | None = None
     messages: list[dict[str, Any]] = field(default_factory=list)
     timings_ms: dict[str, float] = field(default_factory=lambda: {
         'prepare_ms': 0.0,
@@ -4100,6 +4134,7 @@ class SqlSurfaceHostService:
             'status': entry.get('status') or ('error' if entry.get('request_state') == 'request-error' else ''),
             'elapsed_ms': entry.get('elapsed_ms'),
             'rows': entry.get('rows'),
+            'rows_affected': entry.get('rows_affected'),
             'statements': entry.get('statements'),
         } for entry in read.get('entries', [])]
 
@@ -4894,7 +4929,12 @@ class SqlSurfaceHostService:
                 pass
 
         if not cols and not normalized_rows:
-            affected = res_obj.get('rowcount') or rendered.get('rowcount')
+            affected = res_obj.get('rowcount')
+            if affected is None:
+                affected = rendered.get('rowcount')
+            # HIS-05: the driver's count as a number, zero kept; absent or negative ("unknown") is not a count
+            affected = affected if isinstance(affected, int) and not isinstance(affected, bool) and affected >= 0 else None
+            surface.last_rows_affected = affected
             msg_detail = (
                 f'Statement completed ({affected} row(s) affected).'
                 if affected is not None
@@ -5275,8 +5315,14 @@ class SqlSurfaceHostService:
             },
             'query_history': list(surface.query_history),
             'query_history_policy': surface.history_policy,
+            'sql_notifications': self._sql_notifications_declared(surface.engine_id),
             'messages': list(reversed(surface.messages)),
         }
+
+    @staticmethod
+    def _sql_notifications_declared(engine_id):
+        from .sql_notifications_host import declared
+        return declared(engine_id)
 
     def _ensure_visual_catalog(
         self,
@@ -5576,6 +5622,13 @@ class SqlSurfaceHostService:
                 ),
             }
 
+        if sub_action == 'explain_settings_read':
+            return self.snippets_store.read_explain_settings(user_id, request.get('explain_surface'))
+
+        if sub_action == 'explain_settings_save':
+            return self.snippets_store.save_explain_settings(
+                user_id, request.get('explain_surface'), request.get('settings'))
+
         if sub_action == 'import_legacy_macros':
             rows = []
             try:
@@ -5720,6 +5773,9 @@ class SqlSurfaceHostService:
                                                        {**scope, 'policy': request.get('policy')})
             self._refresh_history(workspace_service, server, surface, request)
             return {'query_history': list(surface.query_history), 'query_history_policy': surface.history_policy}
+        if sub_action in ('notifications_read', 'notifications_clear', 'notifications_command'):
+            from .sql_notifications_host import serve as serve_notifications
+            return serve_notifications(self, workspace_service, server, surface, sub_action, request)
         with surface.lock:
             if 'page_size' in request and request['page_size']:
                 surface.page_size = max(10, min(1000, int(request['page_size'])))
@@ -6313,6 +6369,7 @@ class SqlSurfaceHostService:
                     for ordinal, (seg, values) in enumerate(zip(segments, statement_params), start=1):
                         t_seg = time.perf_counter()
                         surface.last_history_entry = None
+                        surface.last_rows_affected = None
                         try:
                             rs = self._execute_single_statement(
                                 workspace_service,
@@ -6342,6 +6399,8 @@ class SqlSurfaceHostService:
                                 'start_line': seg.start_line,
                                 'status': 'ok',
                                 'rows_returned': len(rs.raw_rows) if rs is not None else 0,
+                                **({'rows_affected': surface.last_rows_affected}
+                                   if surface.last_rows_affected is not None else {}),
                                 'elapsed_ms': dt_seg,
                                 'sql_preview': seg.sql.splitlines()[0][:80] if seg.sql else '',
                             })
@@ -6392,6 +6451,7 @@ class SqlSurfaceHostService:
                             server, surface.database_target_id, self._history_dialect(surface, request), entry_id,
                             status='cancelled' if state == 'cancelled' else 'ok' if state == 'ok' else 'error',
                             elapsed_ms=float(summary.get('elapsed_ms') or 0), rows=int(summary.get('rows_returned') or 0),
+                            **({'rows_affected': summary['rows_affected']} if 'rows_affected' in summary else {}),
                             statements=1)
                 self._refresh_history(workspace_service, server, surface, request)
 
@@ -6739,6 +6799,19 @@ class SqlSurfaceHostService:
                     'distinct_count': len(freq),
                     'top_values': [{'value': k, 'count': c} for k, c in freq.most_common(25)],
                 }
+
+            if sub_action == 'result_chart':
+                active_rs = (
+                    surface.result_sets[surface.active_result_index]
+                    if 0 <= surface.active_result_index < len(surface.result_sets)
+                    else None
+                )
+                if not active_rs:
+                    raise ValueError('There is no result set to chart.')
+                from .sql_result_chart import build_result_chart
+                return build_result_chart(
+                    active_rs.columns, [active_rs.raw_rows[i] for i in active_rs.view_indices], request
+                )
 
             if sub_action == 'close_surface':
                 if surface.session_id:

@@ -248,7 +248,7 @@ def browser(app, output, sid, password, binary, driver_binary, window):
         click('Inspect private native sample')
         wait.until(lambda b: b.find_element(By.CSS_SELECTOR, '[aria-label="Private native SQL sample"]'))
         click('Capture native estimated plan')
-        wait.until(lambda b: b.find_element(By.CSS_SELECTOR, '[aria-label="Native MySQL operator graph"]'))
+        wait.until(lambda b: b.find_element(By.CSS_SELECTOR, '[aria-label="Operator graph"]'))
         driver.save_screenshot(str(output/'native-workload.png'))
         click('Clear private SQL')
         assert not driver.find_elements(By.CSS_SELECTOR, '[aria-label="Private native SQL sample"]')

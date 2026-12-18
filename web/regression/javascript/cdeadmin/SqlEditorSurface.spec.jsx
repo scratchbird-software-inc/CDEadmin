@@ -403,7 +403,7 @@ describe('Surface 2 — SqlEditorSurface & SurfaceExportDialog', () => {
       fireEvent.click(screen.getByRole('tab', {name: 'Format et disposition'}));
       fireEvent.click(screen.getByRole('button', {name: 'Limites de récupération…'}));
       const limits = await screen.findByRole('dialog', {name: 'Session SQL et limites de récupération'});
-      expect(within(limits).getByRole('combobox', {name: 'Dialecte SQL de Firebird'})).toHaveValue('3');
+      expect(within(limits).getByRole('combobox', {name: 'Dialecte SQL du client'})).toHaveValue('3');
       expect(within(limits).getByRole('option', {name: 'Dialecte 1 — ancien SQL'})).toBeInTheDocument();
       fireEvent.click(within(limits).getByRole('button', {name: 'Annuler'}));
       fireEvent.click(screen.getByRole('button', {name: 'Détails de la connexion…'}));
@@ -686,10 +686,10 @@ describe('Surface 2 — SqlEditorSurface & SurfaceExportDialog', () => {
       render(<TestShell><SqlSurfaceLauncher postMock={postMock} /></TestShell>);
     });
     await act(async () => { fireEvent.click(screen.getByRole('menuitem', {name: 'Edit'})); });
-    for (const suffix of ['find', 'replace', 'goto_line', 'toggle_comment', 'upper_case', 'lower_case']) {
+    for (const suffix of ['find', 'replace', 'goto_line', 'toggle_comment', 'upper_case', 'lower_case', 'toggle_case']) {
       expect(document.querySelector(`[data-command-id$=".${suffix}"]`)).not.toBeNull();
     }
-    const labels = ['Find…', 'Replace…', 'Go to Line…', 'Toggle Comment', 'Uppercase Selection', 'Lowercase Selection'];
+    const labels = ['Find…', 'Replace…', 'Go to Line…', 'Toggle Comment', 'Uppercase Selection', 'Lowercase Selection', 'Toggle Case'];
     labels.forEach((label) => expect(document.querySelector(`[aria-label="${label}"]`)).not.toBeNull());
     await act(async () => {
       fireEvent.click(document.querySelector('[data-command-id$=".goto_line"]'));

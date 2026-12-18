@@ -21,7 +21,7 @@ describe('shared editor commands', () => {
       render(<Editor value="select abc from t" language="sql" commandsRef={commandsRef} currEditor={(v) => { view = v; }} />);
     });
     expect(Object.keys(commandsRef.current).sort()).toEqual(
-      ['find', 'gotoLine', 'lowerCase', 'replace', 'toggleComment', 'upperCase']);
+      ['find', 'gotoLine', 'lowerCase', 'replace', 'toggleCase', 'toggleComment', 'upperCase']);
     commandsRef.current.upperCase();                       // nothing selected: nothing changes
     expect(view.getValue()).toBe('select abc from t');
     view.dispatch({selection: {anchor: 7, head: 10}});
@@ -31,6 +31,12 @@ describe('shared editor commands', () => {
     await act(async () => { commandsRef.current.upperCase(); });
     expect(view.getValue()).toBe('SELECT ABC from t');
     await act(async () => { commandsRef.current.lowerCase(); });
+    expect(view.getValue()).toBe('select ABC from t');
+    // Toggle Case (EDC-05): upper unless the selection already is upper, then lower.
+    view.dispatch({selection: {anchor: 7, head: 10}});
+    await act(async () => { commandsRef.current.toggleCase(); });
+    expect(view.getValue()).toBe('select abc from t');
+    await act(async () => { commandsRef.current.toggleCase(); });
     expect(view.getValue()).toBe('select ABC from t');
     await act(async () => { commandsRef.current.gotoLine(); });
   });

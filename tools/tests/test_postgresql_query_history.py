@@ -80,10 +80,12 @@ def test_the_editor_reports_how_a_recorded_request_ended_and_a_person_can_remove
     second = store.record(SCOPE, 'SELECT 2')['entry_id']
     assert store.finish(SCOPE, first, status='ok', elapsed_ms=12.5, rows=3, statements=1)
     assert store.finish(SCOPE, second, status='error', elapsed_ms=1)
+    assert store.finish(SCOPE, second, rows_affected=0)
     by_source = {e['source']: e for e in store.read(SCOPE)['entries']}
     assert by_source['SELECT 1']['status'] == 'ok' and by_source['SELECT 1']['rows'] == 3
-    assert by_source['SELECT 2']['status'] == 'error'
-    for bad in ({'status': 'done'}, {'elapsed_ms': -1}, {'rows': 'many'}, {'source': 'SELECT secret'}):
+    assert by_source['SELECT 2']['status'] == 'error' and by_source['SELECT 2']['rows_affected'] == 0
+    assert 'rows_affected' not in by_source['SELECT 1']
+    for bad in ({'status': 'done'}, {'elapsed_ms': -1}, {'rows': 'many'}, {'rows_affected': -1}, {'source': 'SELECT secret'}):
         with pytest.raises(HistoryError):
             store.finish(SCOPE, first, **bad)
     other = HistoryScope(2, 2, SCOPE.target, 'postgresql-sql', 'postgresql')
