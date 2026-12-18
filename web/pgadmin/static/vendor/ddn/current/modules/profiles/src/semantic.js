@@ -17,6 +17,8 @@ import { computeWhys } from './whys.js';
 import { computeIrel } from './irel.js';
 import { computePdpc } from './pdpc.js';
 import { computeOkr } from './okr.js';
+import { computeSmap } from './smap.js';
+import { computeScen } from './scen.js';
 import { computeBacklog } from './backlog.js';
 import { computeDaily } from './daily.js';
 import { computeReview } from './review.js';
@@ -755,6 +757,24 @@ export function completeProfileDiagnostics(view, records, review = false) {
         const found = computeOkr(nodesOf.map(n => { const x = object(meta(n, 'x_okr')); return { key: key(n), title: text(n.record.title) || text(n.record.name), kind: x.kind, owner: x.owner, note: x.note, start: x.start, current: x.current, target: x.target, unit: x.unit, status: x.status }; }), links.filter(l => role(l.item) === 'assoc' && byKey.has(key(l.from)) && byKey.has(key(l.to))).map(l => ({ from: key(l.from), to: key(l.to) })), getPath(view.record, 'projection.options.period'));
         for (const f of found.issues)
             issue(f.code, f.message, (f.key ? byKey.get(f.key)?.ref : undefined) ?? view.ref, f.error || (f.incomplete && review) ? 'error' : 'warning');
+    }
+    if (profileId === 'scen.board@1') {
+        // The kind of each column and entry (an unknown one is an error, a missing one a warning while drafting and an error in a review), exactly one baseline (the same severities), every entry in a column, a finite number in every measure (errors); a measure with different units in different columns, a label twice in one column, a scenario with no narrative and a scenario that changes nothing are warnings (the checks are in scen.ts). Nothing here judges how likely a scenario is.
+        const entries = nodes.filter(n => role(n) === 'object'), columns = nodes.filter(n => role(n) === 'container');
+        const found = computeScen(columns.map(c => { const x = object(meta(c, 'x_scen')); return { key: key(c), title: text(c.record.title) || text(c.record.name), kind: x.kind, note: x.note, owner: x.owner, members: (Array.isArray(c.record.members) ? c.record.members : []).map(m => { const member = object(m); return (text(member.file) || c.file) + '\0' + text(member.id); }) }; }), entries.map(n => { const x = object(meta(n, 'x_scen')); return { key: key(n), title: text(n.record.title) || text(n.record.name), kind: x.kind, label: x.label, value: x.value, unit: x.unit, text: x.text, note: x.note, owner: x.owner }; }));
+        const targets = new Map(nodes.map(n => [key(n), n.ref]));
+        for (const f of found.issues)
+            issue(f.code, f.message, (f.key ? targets.get(f.key) : undefined) ?? view.ref, f.error || (f.incomplete && review) ? 'error' : 'warning');
+    }
+    if (profileId === 'smap.map@1') {
+        // The kind of a perspective and of an objective (an unknown one is an error, a missing one a warning while drafting and an error in a review), an objective inside a perspective, no hypothesis from an objective to itself (errors); a hypothesis written twice, a perspective with no objective and an objective with no hypothesis are warnings; a hypothesis with no text is a warning while drafting and an error in a review (the checks are in smap.ts). Nothing here judges whether a hypothesis is true.
+        const objects = nodes.filter(n => role(n) === 'object'), byKey = new Map(objects.map(n => [key(n), n]));
+        const bands = nodes.filter(n => role(n) === 'container');
+        const mine = links.filter(l => role(l.item) === 'sysml.trace' && byKey.has(key(l.from)) && byKey.has(key(l.to)));
+        const found = computeSmap(bands.map(c => ({ key: key(c), title: text(c.record.title) || text(c.record.name), kind: object(meta(c, 'x_smap')).kind, members: (Array.isArray(c.record.members) ? c.record.members : []).map(m => { const member = object(m); return (text(member.file) || c.file) + '\0' + text(member.id); }) })), objects.map(n => { const x = object(meta(n, 'x_smap')); return { key: key(n), title: text(n.record.title) || text(n.record.name), kind: x.kind, owner: x.owner, note: x.note }; }), mine.map(l => { const x = object(meta(l.item, 'x_smap')); return { key: key(l.item), from: key(l.from), to: key(l.to), hypothesis: x.hypothesis, strength: x.strength }; }));
+        const targets = new Map([...nodes.map(n => [key(n), n.ref]), ...mine.map(l => [key(l.item), l.item.ref])]);
+        for (const f of found.issues)
+            issue(f.code, f.message, (f.key ? targets.get(f.key) : undefined) ?? view.ref, f.error || (f.incomplete && review) ? 'error' : 'warning');
     }
     if (profileId === 'dmaic.project@1') {
         // Five phases, each named once (a missing name is a warning while drafting, an error in a review); a phase has entries; baseline and target are numbers; a passed gate does not follow an open one and has something to review (the placing is in dmaic.ts).

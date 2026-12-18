@@ -14,6 +14,8 @@ import { computeDmaic, dmaicPhaseTitle, dmaicMeasureText, DMAIC_PHASES } from '.
 import { computeEightd, eightdName, eightdDescription, eightdDoneText, eightdCauseText, EIGHTD_DISCIPLINES } from '../../profiles/src/eightd.js';
 import { computeWhys, whysCaption } from '../../profiles/src/whys.js';
 import { computePdpc, pdpcCaption, pdpcFailureText } from '../../profiles/src/pdpc.js';
+import { computeSmap, smapCaption, SMAP_NOTE, SMAP_PER_ROW } from '../../profiles/src/smap.js';
+import { computeScen, scenCaption } from '../../profiles/src/scen.js';
 import { computeOkr, okrCaption, okrPeriodText, okrOwnerText, okrStatusText, okrProgressText } from '../../profiles/src/okr.js';
 import { computeBacklog, backlogCount } from '../../profiles/src/backlog.js';
 import { computeDaily, dailyCount, dailyCaption } from '../../profiles/src/daily.js';
@@ -2260,6 +2262,297 @@ function pdpcChart(entries, all, frame, view) {
     return [...linkOut, ...marks, ...out];
 }
 /**
+ * smap.map@1 (catalogue C015): one strategy map. The perspectives (containers) are horizontal bands stacked top to bottom in the order written, each labelled on the left;
+ * the objectives (objects) held by a perspective stand inside its band, left to right in the order written, four to a row. The hypotheses (sysml.trace connectors, written
+ * from the objective believed to help to the objective it helps) are straight arrows between the box edges, drawn under the boxes, each with its hypothesis text on the
+ * arrow when the text fits in free space. A fixed note under the title says the arrows are the author's hypotheses, not proven causes. The groups, the checks and the
+ * caption come from computeSmap (the rules are in SMAP-RULES.md); nothing is measured, scored or coloured by strength. Every number is a fixed constant or the label
+ * estimate (graphLabelBounds), so each program can compute the same picture: the arithmetic is in rendering-strategy-map.md. Notes stand to the right.
+ */
+function smapMap(entries, all, frame, view) {
+    const nodes = entries.filter(e => e.definition.record.category !== 'relation'), edges = entries.filter(e => e.definition.record.category === 'relation');
+    const objects = nodes.filter(n => n.definition.record.role === 'object'), bandsIn = nodes.filter(n => n.definition.record.role === 'container'), notesIn = nodes.filter(n => n.definition.record.role === 'note');
+    const key = (e) => refKey(e.definition.ref), byKey = new Map(objects.map(n => [key(n), n]));
+    const ends = (edge) => { const a = endEntry(edge, 0, objects, all), b = endEntry(edge, 1, objects, all); return a && b ? [a, b] : undefined; };
+    const linkEnds = edges.map(e => [e, ends(e)]);
+    const result = computeSmap(bandsIn.map(c => ({ key: key(c), title: titleOf(c.definition.record), kind: object(metadata(c.definition.record, 'x_smap')).kind, members: memberRecords(c, all).map(m => refKey(m.ref)) })), objects.map(n => { const x = object(metadata(n.definition.record, 'x_smap')); return { key: key(n), title: titleOf(n.definition.record), kind: x.kind, owner: x.owner, note: x.note }; }), linkEnds.flatMap(([e, p]) => { if (!p)
+        return []; const x = object(metadata(e.definition.record, 'x_smap')); return [{ key: key(e), from: key(p[0]), to: key(p[1]), hypothesis: x.hypothesis, strength: x.strength }]; }));
+    const W = 184, GAP_X = 48, GAP_Y = 48, PAD = 10, BAND_PAD = 16, LABEL_W = 148, BAND_GAP = 40, MIN_BAND = 72, MIN_H = 56, TITLE = 13, TITLE_LINE = 17, SMALL = 11, SMALL_LINE = 14;
+    const HEAD = 10, HEAD_HALF = 4, SHIFT = 6, PILL_H = 18, PILL_MAX = 240;
+    const ink = '#1e293b', slate = '#64748b', line_ = '#94a3b8', pale = '#cbd5e1';
+    const wrap = (text, limit, size) => {
+        const lines = [];
+        let current = '';
+        for (const word of text.split(/\s+/).filter(Boolean)) {
+            if (current && graphLabelBounds(current + ' ' + word, 0, 0, size).width > limit) {
+                lines.push(current);
+                current = word;
+            }
+            else
+                current = current ? current + ' ' + word : word;
+        }
+        if (current)
+            lines.push(current);
+        return lines.length ? lines : [''];
+    };
+    const round = (v) => Math.round(v * 100) / 100;
+    const boxInfo = new Map(result.objectives.flatMap(o => {
+        const entry = byKey.get(o.key);
+        if (!entry)
+            return [];
+        const titleLines = wrap(o.title, W - 2 * PAD, TITLE), details = [o.owner ? 'Owner: ' + o.owner : '', o.note].filter(Boolean).flatMap(d => wrap(d, W - 2 * PAD, SMALL));
+        return [[o.key, { o, entry, titleLines, details, height: Math.max(MIN_H, PAD + TITLE_LINE * titleLines.length + (details.length ? 4 + SMALL_LINE * details.length : 0) + PAD) }]];
+    }));
+    const groups = [...result.bands.map((b, i) => ({ band: b, entry: bandsIn.find(c => key(c) === b.key), title: b.title, keys: b.objectives.filter(k => boxInfo.has(k)), loose: false, index: i })),
+        ...(result.loose.some(k => boxInfo.has(k)) ? [{ band: undefined, entry: undefined, title: 'No perspective', keys: result.loose.filter(k => boxInfo.has(k)), loose: true, index: result.bands.length }] : [])];
+    const out = [];
+    const left = frame.x + 32, noteTop = frame.y + 64, firstTop = noteTop + 20 + 16;
+    const owner = objects[0] ?? bandsIn[0] ?? nodes[0];
+    if (!groups.length || !owner) {
+        for (const e of edges)
+            out.push(e);
+        return [...out, ...nodes];
+    }
+    const cols = Math.min(SMAP_PER_ROW, Math.max(1, ...groups.map(g => g.keys.length)));
+    const bandW = LABEL_W + BAND_PAD + cols * W + (cols - 1) * GAP_X + BAND_PAD, firstX = left + LABEL_W + BAND_PAD;
+    const boxes = new Map(), bandOut = [], labelBoxes = [];
+    let top = firstTop;
+    for (const g of groups) {
+        const labelLines = wrap(g.title, LABEL_W - 24, 14), rows = [];
+        for (let i = 0; i < g.keys.length; i += SMAP_PER_ROW)
+            rows.push(g.keys.slice(i, i + SMAP_PER_ROW));
+        const rowH = rows.map(r => Math.max(...r.map(k => boxInfo.get(k).height)));
+        const height = Math.max(MIN_BAND, 24 + 18 * labelLines.length, 2 * BAND_PAD + rowH.reduce((s, h) => s + h, 0) + GAP_Y * Math.max(0, rows.length - 1));
+        let y = top + BAND_PAD;
+        rows.forEach((r, ri) => { r.forEach((k, ci) => boxes.set(k, { x: firstX + ci * (W + GAP_X), y, width: W, height: rowH[ri] })); y += rowH[ri] + GAP_Y; });
+        const b = { x: left, y: top, width: bandW, height }, prims = [rounded(b, g.loose ? '#ffffff' : '#f1f5f9', line_, 6, 1, g.loose ? '6 4' : undefined), line([left + LABEL_W, top], [left + LABEL_W, top + height], pale, 1)];
+        labelLines.forEach((l, i) => { if (l) {
+            prims.push(label(l, left + 12, top + 24 + 18 * i, 14, ink, { 'font-weight': 600 }));
+            labelBoxes.push({ x: left + 12, y: top + 10 + 18 * i, width: graphLabelBounds(l, 0, 0, 14).width, height: 18 });
+        } });
+        const description = g.loose ? 'Objectives in no perspective' : `Perspective ${g.index + 1} of ${result.bands.length}: ${g.title}, ${g.keys.length} ${g.keys.length === 1 ? 'objective' : 'objectives'}`;
+        bandOut.push(g.entry ? changed(g.entry, b, prims, description) : mark(owner, view, 'smap-loose', b, prims, description));
+        top += height + BAND_GAP;
+    }
+    const bottom = top - BAND_GAP, right = left + bandW;
+    // The objectives.
+    const boxOut = [];
+    for (const o of result.objectives) {
+        const info = boxInfo.get(o.key), b = boxes.get(o.key);
+        if (!info || !b)
+            continue;
+        const prims = [rounded(b, '#ffffff', slate, 8, 1.5)];
+        let c = b.y + PAD;
+        info.titleLines.forEach((l, i) => { if (l)
+            prims.push(label(l, b.x + PAD, c + TITLE + TITLE_LINE * i, TITLE, ink, { 'font-weight': 600 })); });
+        c += TITLE_LINE * info.titleLines.length;
+        info.details.forEach((l, i) => prims.push(label(l, b.x + PAD, c + 4 + SMALL + SMALL_LINE * i, SMALL, ink, { opacity: .7 })));
+        boxOut.push(changed(info.entry, b, prims, `Objective: ${o.title}` + (o.owner ? ', owner ' + o.owner : '') + (o.note ? ': ' + o.note : '')));
+    }
+    // The hypotheses: along the line between the centres of the two boxes, from the edge of the first to the edge of the second; two hypotheses between the same two objectives
+    // (one each way) are each moved 6 to the right of the way they go. The text sits on the arrow when it fits in free space (at most 240 wide, and not within 4 of a box, a perspective label, another text, an arrowhead or another arrow), else only in the description.
+    const edgePoint = (b, toward) => {
+        const mx = b.x + b.width / 2, my = b.y + b.height / 2, dx = toward[0] - mx, dy = toward[1] - my;
+        const t = Math.min(dx ? b.width / 2 / Math.abs(dx) : Infinity, dy ? b.height / 2 / Math.abs(dy) : Infinity);
+        return [round(mx + dx * t), round(my + dy * t)];
+    };
+    const centreOf = (b) => [b.x + b.width / 2, b.y + b.height / 2];
+    const hit = (a, b, grow) => a.x < b.x + b.width + grow && b.x < a.x + a.width + grow && a.y < b.y + b.height + grow && b.y < a.y + a.height + grow;
+    // A segment meets a rectangle (Liang-Barsky), the rectangle grown by `grow`.
+    const meets = (p, q, r, grow) => {
+        const x0 = r.x - grow, x1 = r.x + r.width + grow, y0 = r.y - grow, y1 = r.y + r.height + grow, dx = q[0] - p[0], dy = q[1] - p[1];
+        let t0 = 0, t1 = 1;
+        for (const [pp, qq] of [[-dx, p[0] - x0], [dx, x1 - p[0]], [-dy, p[1] - y0], [dy, y1 - p[1]]]) {
+            if (pp === 0) {
+                if (qq < 0)
+                    return false;
+                continue;
+            }
+            const s = qq / pp;
+            if (pp < 0) {
+                if (s > t1)
+                    return false;
+                if (s > t0)
+                    t0 = s;
+            }
+            else {
+                if (s < t0)
+                    return false;
+                if (s < t1)
+                    t1 = s;
+            }
+        }
+        return true;
+    };
+    const drawn = new Set(), byPair = new Map(result.links.map(l => [l.from + '\u0000' + l.to, l]));
+    const arrows = [];
+    for (const [edge, pair] of linkEnds) {
+        const a = pair && boxes.get(key(pair[0])), z = pair && boxes.get(key(pair[1]));
+        if (!a || !z || !pair)
+            continue;
+        const id = key(pair[0]) + '\u0000' + key(pair[1]), link = byPair.get(id);
+        if (!link || drawn.has(id))
+            continue;
+        drawn.add(id);
+        const ca = centreOf(a), cz = centreOf(z), len = Math.hypot(cz[0] - ca[0], cz[1] - ca[1]), ux = (cz[0] - ca[0]) / len, uy = (cz[1] - ca[1]) / len;
+        const sx = link.opposite ? -SHIFT * uy : 0, sy = link.opposite ? SHIFT * ux : 0;
+        const e0 = edgePoint(a, cz), e1 = edgePoint(z, ca), p0 = [round(e0[0] + sx), round(e0[1] + sy)], p1 = [round(e1[0] + sx), round(e1[1] + sy)];
+        const l2 = Math.hypot(p1[0] - p0[0], p1[1] - p0[1]);
+        arrows.push({ edge, pair, link, p0, p1, d: [(p1[0] - p0[0]) / l2, (p1[1] - p0[1]) / l2] });
+    }
+    const headBox = (k) => ({ x: k.p1[0] - HEAD, y: k.p1[1] - HEAD, width: 2 * HEAD, height: 2 * HEAD });
+    const linkOut = [], pills = [];
+    for (const k of arrows) {
+        const { edge, pair, link, p0, p1, d } = k, base = [p1[0] - HEAD * d[0], p1[1] - HEAD * d[1]];
+        const prims = [line(p0, p1, slate, 1.5), polygon([p1, [round(base[0] - HEAD_HALF * d[1]), round(base[1] + HEAD_HALF * d[0])], [round(base[0] + HEAD_HALF * d[1]), round(base[1] - HEAD_HALF * d[0])]], slate, slate, 1)];
+        let bounds = { x: Math.min(p0[0], p1[0]), y: Math.min(p0[1], p1[1]), width: Math.abs(p1[0] - p0[0]), height: Math.abs(p1[1] - p0[1]) };
+        const text = [link.hypothesis, link.strength ? `(${link.strength})` : ''].filter(Boolean).join(' ');
+        if (text) {
+            const tw = graphLabelBounds(text, 0, 0, SMALL).width, mid = [round((p0[0] + p1[0]) / 2), round((p0[1] + p1[1]) / 2)];
+            const pill = { x: round(mid[0] - (tw + 10) / 2), y: round(mid[1] - PILL_H / 2), width: round(tw + 10), height: PILL_H };
+            const free = tw <= PILL_MAX && ![...boxes.values(), ...labelBoxes, ...pills, ...arrows.map(headBox)].some(b => hit(pill, b, 4)) && !arrows.some(o => o !== k && meets(o.p0, o.p1, pill, 4));
+            if (free) {
+                pills.push(pill);
+                prims.push(rounded(pill, '#ffffff', pale, 4, 1), label(text, mid[0], mid[1] + 4, SMALL, ink, { 'text-anchor': 'middle' }));
+                const l = Math.min(bounds.x, pill.x), t = Math.min(bounds.y, pill.y), r = Math.max(bounds.x + bounds.width, pill.x + pill.width), bt = Math.max(bounds.y + bounds.height, pill.y + pill.height);
+                bounds = { x: l, y: t, width: r - l, height: bt - t };
+            }
+        }
+        linkOut.push(changed(edge, bounds, prims, `Hypothesis: achieving ${titleOf(pair[0].definition.record)} helps achieve ${titleOf(pair[1].definition.record)}` + (link.hypothesis ? ': ' + link.hypothesis : '') + (link.strength ? ', strength ' + link.strength : '')));
+    }
+    // The fixed note under the title, the caption under the last band, and the notes to the right.
+    const noteText = SMAP_NOTE, noteBounds = { x: left, y: noteTop, width: graphLabelBounds(noteText, 0, 0, 13).width, height: 20 };
+    out.push(mark(owner, view, 'smap-note', noteBounds, [label(noteText, left, noteTop + 15, 13, ink, { 'font-style': 'italic' })], noteText));
+    const caption = smapCaption(result.bands.length, result.objectives.length, result.links.length), strip = { x: left, y: bottom + 24, width: graphLabelBounds(caption, 0, 0, 13).width + 16, height: 28 };
+    out.push(mark(owner, view, 'smap-summary', strip, [rounded(strip, '#f8fafc', line_, 6, 1), label(caption, strip.x + 8, strip.y + 19, 13, ink, { 'font-weight': 600 })], caption));
+    let noteY = firstTop;
+    for (const note of notesIn) {
+        const b = { x: right + 24, y: noteY, width: 220, height: note.item.bounds.height || 80 };
+        noteY += b.height + 20;
+        out.push(changed(note, b, note.item.primitives.length ? note.item.primitives.map(q => q) : [box(b, '#fff7d6', '#d4b84a', 1)], titleOf(note.definition.record)));
+    }
+    return [...bandOut, ...linkOut, ...boxOut, ...out];
+}
+/**
+ * scen.board@1 (catalogue C022): one scenario board. The columns (containers of kind baseline or scenario) stand left to right in the order written, each with a header; the entries
+ * (objects) held by a column are its assumptions, measures and narratives. Rows are the labels in order of first appearance, in three groups with a heading each (Assumptions, Measures,
+ * Narratives; entries of no known kind go in a fourth, Other entries); a cell with no entry shows "-". A measure cell of a scenario shows the plain difference from the baseline's measure
+ * on the same row. The rows, the differences, the checks and the caption come from computeScen (the rules are in SCEN-RULES.md). All text is drawn: cells wrap and rows grow. Every number is a
+ * fixed constant or the label estimate (graphLabelBounds), so each program can compute the same picture: the arithmetic is in rendering-scenario.md. Notes stand to the right.
+ */
+function scenBoard(entries, all, frame, view) {
+    const nodes = entries.filter(e => e.definition.record.category !== 'relation'), edges = entries.filter(e => e.definition.record.category === 'relation');
+    const objects = nodes.filter(n => n.definition.record.role === 'object'), columnsIn = nodes.filter(n => n.definition.record.role === 'container'), notesIn = nodes.filter(n => n.definition.record.role === 'note');
+    const key = (e) => refKey(e.definition.ref), byKey = new Map(objects.map(n => [key(n), n])), columnByKey = new Map(columnsIn.map(c => [key(c), c]));
+    const result = computeScen(columnsIn.map(c => { const x = object(metadata(c.definition.record, 'x_scen')); return { key: key(c), title: titleOf(c.definition.record), kind: x.kind, note: x.note, owner: x.owner, members: memberRecords(c, all).map(m => refKey(m.ref)) }; }), objects.map(n => { const x = object(metadata(n.definition.record, 'x_scen')); return { key: key(n), title: titleOf(n.definition.record), kind: x.kind, label: x.label, value: x.value, unit: x.unit, text: x.text, note: x.note, owner: x.owner }; }));
+    const LEFT = 32, TOP = 64, LABEL_W = 156, COL_W = 216, GAP = 8, PAD = 8, HEAD_MIN = 48, NAME = 14, NAME_LINE = 18, MAIN = 12, MAIN_LINE = 16, SMALL = 11, SMALL_LINE = 14, ROW_MIN = 32, GROUP_H = 26, ROW_GAP = 4, GROUP_GAP = 12, BLOCK_GAP = 6;
+    const ink = '#1e293b', slate = '#64748b', line_ = '#94a3b8', pale = '#cbd5e1';
+    const wrap = (text, limit, size) => {
+        const lines = [];
+        let current = '';
+        for (const word of text.split(/\s+/).filter(Boolean)) {
+            if (current && graphLabelBounds(current + ' ' + word, 0, 0, size).width > limit) {
+                lines.push(current);
+                current = word;
+            }
+            else
+                current = current ? current + ' ' + word : word;
+        }
+        if (current)
+            lines.push(current);
+        return lines.length ? lines : [''];
+    };
+    const out = [];
+    const owner = objects[0] ?? columnsIn[0] ?? nodes[0];
+    const left = frame.x + LEFT, top = frame.y + TOP, n = result.columns.length;
+    if (!n || !owner) {
+        for (const e of edges)
+            out.push(e);
+        return [...out, ...nodes];
+    }
+    const colX = (i) => left + LABEL_W + GAP + i * (COL_W + GAP), tableW = LABEL_W + n * (COL_W + GAP), right = left + tableW;
+    const limit = COL_W - 2 * PAD;
+    // The headers: the title, then the tag, the owner and the note in small type.
+    const heads = result.columns.map(c => {
+        const titleLines = wrap(c.title, limit, NAME), details = [c.tag, c.owner ? 'Owner: ' + c.owner : '', c.note].filter(Boolean).flatMap(d => wrap(d, limit, SMALL));
+        return { c, titleLines, details, height: PAD + NAME_LINE * titleLines.length + (details.length ? 4 + SMALL_LINE * details.length : 0) + PAD };
+    });
+    const headH = Math.max(HEAD_MIN, ...heads.map(h => h.height));
+    const marks = [], headOut = [], entryOut = [];
+    heads.forEach((h, i) => {
+        const b = { x: colX(i), y: top, width: COL_W, height: headH }, c = h.c;
+        const prims = [rounded(b, c.kind === 'baseline' ? '#eff6ff' : c.loose ? '#ffffff' : '#f1f5f9', c.kind === 'baseline' ? slate : line_, 6, c.kind === 'baseline' ? 1.5 : 1, c.loose ? '6 4' : undefined)];
+        h.titleLines.forEach((l, j) => { if (l)
+            prims.push(label(l, b.x + PAD, top + PAD + NAME + NAME_LINE * j, NAME, ink, { 'font-weight': 600 })); });
+        const base = top + PAD + NAME_LINE * h.titleLines.length;
+        h.details.forEach((l, j) => prims.push(label(l, b.x + PAD, base + 4 + SMALL + SMALL_LINE * j, SMALL, ink, { opacity: .7 })));
+        const description = c.loose ? 'Entries in no column' : `${c.tag || 'Column'} ${i + 1} of ${n}: ${c.title}`;
+        const entry = columnByKey.get(c.key);
+        headOut.push(entry ? changed(entry, b, prims, description) : mark(owner, view, 'scen-loose', b, prims, description));
+    });
+    const blockOf = (entry, diff) => {
+        if (!entry)
+            return { entry, main: ['-'], diff: undefined, details: [], height: MAIN_LINE };
+        const text = [entry.text, entry.group === 'measure' ? entry.unit : ''].filter(Boolean).join(' ') || '-';
+        const main = wrap(text, limit, MAIN), details = [entry.owner ? 'Owner: ' + entry.owner : '', entry.note].filter(Boolean).flatMap(d => wrap(d, limit, SMALL));
+        return { entry, main, diff, details, height: MAIN_LINE * main.length + (diff ? MAIN_LINE : 0) + (details.length ? 4 + SMALL_LINE * details.length : 0) };
+    };
+    let y = top + headH + 8, bottom = top + headH;
+    for (const g of result.groups) {
+        const bar = { x: left, y, width: tableW, height: GROUP_H };
+        marks.push(mark(owner, view, 'scen-group-' + g.id, bar, [rounded(bar, '#e2e8f0', line_, 4, 1), label(g.heading, bar.x + PAD, y + 18, 13, ink, { 'font-weight': 600 })], g.heading));
+        y += GROUP_H + ROW_GAP;
+        const one = g.id === 'other' ? 'Entry' : g.id[0].toUpperCase() + g.id.slice(1);
+        g.rows.forEach((row, ri) => {
+            const labelLines = wrap(row.label, LABEL_W - 2 * PAD, MAIN);
+            const cells = row.cells.map(c => c.entries.length ? c.entries.map(e => blockOf(e, c.difference)) : [blockOf(undefined, undefined)]);
+            const heights = cells.map(blocks => 2 * PAD + blocks.reduce((sum, b) => sum + b.height, 0) + BLOCK_GAP * (blocks.length - 1));
+            const height = Math.max(ROW_MIN, 2 * PAD + MAIN_LINE * labelLines.length, ...heights);
+            const lb = { x: left, y, width: LABEL_W, height };
+            marks.push(mark(owner, view, `scen-row-${g.id}-${ri}`, lb, [rounded(lb, '#f8fafc', pale, 4, 1), ...labelLines.map((l, j) => label(l, left + PAD, y + PAD + MAIN + MAIN_LINE * j, MAIN, ink, { 'font-weight': 600 }))], `${one}: ${row.label}`));
+            cells.forEach((blocks, ci) => {
+                const b = { x: colX(ci), y, width: COL_W, height }, empty = !blocks[0].entry;
+                const prims = [rounded(b, '#ffffff', pale, 4, 1)];
+                if (empty)
+                    prims.push(label('-', b.x + PAD, y + PAD + MAIN, MAIN, ink, { opacity: .7 }));
+                marks.push(mark(owner, view, `scen-cell-${g.id}-${ri}-${ci}`, b, prims, empty ? `${row.label}: nothing in ${result.columns[ci].title}` : `${row.label}: ${result.columns[ci].title}`));
+                let cy = y + PAD;
+                for (const block of blocks) {
+                    if (block.entry) {
+                        const bp = [];
+                        block.main.forEach((l, j) => { if (l)
+                            bp.push(label(l, b.x + PAD, cy + MAIN + MAIN_LINE * j, MAIN, ink)); });
+                        let c = cy + MAIN_LINE * block.main.length;
+                        if (block.diff) {
+                            bp.push(label(block.diff, b.x + PAD, c + MAIN, MAIN, ink, { 'font-weight': 600 }));
+                            c += MAIN_LINE;
+                        }
+                        block.details.forEach((l, j) => bp.push(label(l, b.x + PAD, c + 4 + SMALL + SMALL_LINE * j, SMALL, ink, { opacity: .7 })));
+                        const eb = { x: b.x, y: cy, width: COL_W, height: block.height };
+                        const e = byKey.get(block.entry.key);
+                        const description = `${one}${block.entry.label ? ' ' + block.entry.label : ''}: ${block.main.join(' ')}${block.diff ? ', difference from the baseline ' + block.diff : ''}`;
+                        if (e)
+                            entryOut.push(changed(e, eb, bp, description));
+                    }
+                    cy += block.height + BLOCK_GAP;
+                }
+            });
+            y += height + ROW_GAP;
+            bottom = y - ROW_GAP;
+        });
+        y += GROUP_GAP - ROW_GAP;
+    }
+    const caption = scenCaption(result.scenarios, result.assumptions, result.measures), strip = { x: left, y: bottom + 24, width: graphLabelBounds(caption, 0, 0, 13).width + 16, height: 28 };
+    out.push(mark(owner, view, 'scen-summary', strip, [rounded(strip, '#f8fafc', line_, 6, 1), label(caption, strip.x + 8, strip.y + 19, 13, ink, { 'font-weight': 600 })], caption));
+    let noteY = top;
+    for (const note of notesIn) {
+        const b = { x: right + 24, y: noteY, width: 220, height: note.item.bounds.height || 80 };
+        noteY += b.height + 20;
+        out.push(changed(note, b, note.item.primitives.length ? note.item.primitives.map(q => q) : [box(b, '#fff7d6', '#d4b84a', 1)], titleOf(note.definition.record)));
+    }
+    return [...headOut, ...marks, ...entryOut, ...out];
+}
+/**
  * okr.tree@1 (catalogue C014): one OKR tree. A band names the review period; the objectives stand in a row beneath it (placed by the tree layout of the standard,
  * rendering-layout.md section 5), and under each objective its key results and initiatives are stacked in the order written, each key result followed by its
  * initiatives. The kinds, the checks, the progress of each key result (the one linear formula) and the counts come from computeOkr (the rules are in OKR-RULES.md).
@@ -4486,6 +4779,10 @@ export function projectGraphProfile(snapshot, view, entries, options = {}) {
         return { entries: resolvedText(whysTree(entries, all, frame, view), profile), diagnostics, unavailable };
     if (profile === 'irel.diagram@1')
         return { entries: resolvedText(irelDiagram(entries, all, frame, view), profile), diagnostics, unavailable };
+    if (profile === 'smap.map@1')
+        return { entries: resolvedText(smapMap(entries, all, frame, view), profile), diagnostics, unavailable };
+    if (profile === 'scen.board@1')
+        return { entries: resolvedText(scenBoard(entries, all, frame, view), profile), diagnostics, unavailable };
     if (profile === 'okr.tree@1')
         return { entries: resolvedText(okrTree(entries, all, frame, options.viewProperties ?? view.record, view), profile), diagnostics, unavailable };
     if (profile === 'burndown.chart@1')

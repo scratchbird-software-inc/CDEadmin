@@ -28,7 +28,8 @@ KNOWN_DIFFERENT = {
 # DDN inserted the twelve extruded-chart cases 387 to 398 on 2026-12-13 and numbered every later case 12 higher; the numbers below follow the new numbering.
 # The matrices, maps, timelines, panels, canvases and record tables of 2026-12-11 to 13 are drawn (the grid, rendering-grid.md; docs/ALPHA400_FINDINGS.md, finding 119).
 # Diagram types DDN added from 2026-12-12 are all drawn (the process and Agile modules proc_*.py, the gantt chart in data_surfaces.py), except the position of the note card
-NEW_PROFILES = set()
+# DDN added the strategy map (cases 953 to 970, 'smap') and the scenario board scen.board@1 (971 to 988) on 2026-12-17/18 (revision 3a70cc4ea); not yet drawn here.
+NEW_PROFILES = {'%d' % n for n in range(953, 989)}
 KNOWN_DIFFERENT = KNOWN_DIFFERENT | NEW_PROFILES
 
 
