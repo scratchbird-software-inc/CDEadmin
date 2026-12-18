@@ -63,6 +63,9 @@ def read_datadir_upgrade_info(datadir):
     return None
 
 
+SCAN_SECONDS = 30.0
+
+
 def check_no_active_datadir_writers(datadir):
     """Verify no running process on this host holds open ibdata1 or aria_log_control in datadir."""
     datadir = Path(datadir).resolve(strict=False)
@@ -76,7 +79,11 @@ def check_no_active_datadir_writers(datadir):
         return {'verified_absent': True, 'holder_pids': []}
 
     holders = []
+    deadline = time.monotonic() + SCAN_SECONDS
     for proc_entry in Path('/proc').iterdir():
+        if time.monotonic() > deadline:
+            # Not finished in time: the absence of writers is not verified (fail closed), whatever was found so far.
+            return {'verified_absent': False, 'holder_pids': sorted(holders), 'scan_incomplete': True}
         if not proc_entry.name.isdigit():
             continue
         fd_dir = proc_entry / 'fd'

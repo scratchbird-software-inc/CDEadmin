@@ -3,6 +3,7 @@ from . import ddn_source as ddn
 from decimal import Decimal
 import hashlib
 import json
+import os
 import re
 from pathlib import Path
 import subprocess
@@ -12,6 +13,14 @@ from .firebird_catalog_export import MAX_BYTES, MAX_DDN_UNITS
 
 _RUNNER = Path(__file__).parent / 'ddn/read_catalog.mjs'
 _SLOTS = threading.BoundedSemaphore(2)
+
+
+def _reader_timeout() -> float:
+    """Seconds the node DDN reader may take: 60 by default (a loaded host needs more than the old fixed 15), ``CDEADMIN_DDN_READER_TIMEOUT`` overrides it."""
+    try:
+        return max(5.0, float(os.environ.get('CDEADMIN_DDN_READER_TIMEOUT', '60')))
+    except ValueError:
+        return 60.0
 
 
 def _pairs(items):
@@ -70,7 +79,7 @@ def _read_catalog(source, node, *, engine, verify):
         result = subprocess.run([ddn.node_executable(node), ddn.NODE_HEAP_OPTION, str(_RUNNER), engine,
                                  *(() if verify else ('own-export',))],
                                 input=json.dumps(snapshot, ensure_ascii=False), text=True, encoding='utf-8',
-                                capture_output=True, timeout=15, env=env, check=False)
+                                capture_output=True, timeout=_reader_timeout(), env=env, check=False)
         if result.returncode:
             message = 'Invalid or unsupported native catalog DDN document'
             # Admit codes and source offsets only; never parser messages/source.
