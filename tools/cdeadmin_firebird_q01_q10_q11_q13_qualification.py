@@ -2,7 +2,7 @@
 - FB-Q11: Declared version admission consistency (5.0.4 exact runtime vs legacy ODS migration)
 - FB-Q13: UI descriptor field/schema parity + full live family & Tier-2/3 round-trip suites
 - FB-Q10: Complete proof recovery/regeneration & 100% SHA-256 source/receipt resolution (58/58)
-- FB-Q01: Full 184 network + 182 embedded operation execution matrix & native failure retention
+- FB-Q01: Full 189 network + 184 embedded operation execution matrix & native failure retention
 """
 import argparse
 from contextlib import ExitStack
@@ -979,7 +979,7 @@ def run_all(runtime, output):
         _stage_runtime(runtime, stage)
         _materialize_writable_runtime(stage)
 
-        # Compile & install sample DbCrypt + KeyHolder so ALL 184/182 ops AND test_ui_descriptor_operations_firebird round-trip live!
+        # Compile & install sample DbCrypt + KeyHolder so ALL 189/184 ops AND test_ui_descriptor_operations_firebird round-trip live!
         dbcrypt_so, keyholder_so = _compile_sample_crypt_plugins(staging)
         (staging / 'fbSampleDbCrypt.conf').write_text('Auto = false\n', encoding='utf-8')
         (staging / 'fbSampleKeyHolder.conf').write_text('Auto = true\nKeyOWNED = 90\nOnlyOwnKey = false\n', encoding='utf-8')
@@ -1074,7 +1074,8 @@ def run_all(runtime, output):
             desc_tier1 = {(k, op) for k, info in fb_bundle['kinds'].items() for op in info['tier1']}
             desc_tier23 = {(o['resource_kind'], o['operation_id']): o for o in fb_bundle['operations']}
             assert set(net_ops_map) == (desc_tier1 | set(desc_tier23))
-            assert set(emb_ops_map) == set(net_ops_map) - {('server', 'inspect'), ('service-operation', 'inspect')}
+            # The embedded provider has no server, service-operation or attachment kinds (attachments are network-only).
+            assert set(emb_ops_map) == {key for key in net_ops_map if key[0] != 'attachment'} - {('server', 'inspect'), ('service-operation', 'inspect')}
 
             field_mismatches = []
             for (rk, oid), dop in sorted(desc_tier23.items()):
@@ -1294,7 +1295,7 @@ def run_all(runtime, output):
             )
 
             # -----------------------------------------------------------------
-            # 4. FB-Q01: Execute ALL 184 network + 182 embedded operations
+            # 4. FB-Q01: Execute ALL 189 network + 184 embedded operations
             # -----------------------------------------------------------------
             with ExitStack() as stack:
                 # Network mode (184 operations)

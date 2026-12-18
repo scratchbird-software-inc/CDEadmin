@@ -11,12 +11,14 @@ class FirebirdAdministration(RelationalAdministration):
         for resource in value.get('objects', []):
             if resource['resource_kind'] != 'attachment':
                 continue
-            resource['operations'] = [{
+            inspect = next((item for item in resource.get('operations', []) if item['operation_id'] == 'inspect'), None)
+            resource['operations'] = [inspect or {
                 'operation_id': 'inspect', 'title': 'Inspect', 'mutation_class': 'read',
-                'target_required': True, 'confirmation_required': False}] + [{
+                'target_required': True, 'confirmation_required': False, 'form': self._form('attachment', 'inspect')}] + [{
                 'operation_id': operation, 'title': attachments.form(operation, self._field)['title'],
                 'mutation_class': 'destructive', 'target_required': True,
-                'confirmation_required': True} for operation in sorted(attachments.OPERATIONS - {'inspect'})]
+                'confirmation_required': True, 'form': attachments.form(operation, self._field)}
+                for operation in sorted(attachments.OPERATIONS - {'inspect'})]
         return value
 
     def _form(self, kind, operation):

@@ -349,6 +349,14 @@
         {"field_id": "role", "label": "SQL role", "control": "text", "required": false}
       ]
     },
+    "firebird_test_restore": {
+      "title": "Test restore",
+      "fields": [
+        {"field_id": "backup_file", "label": "Backup filename on the Firebird server", "control": "text", "required": true, "max_length": 4096},
+        {"field_id": "scratch_database", "label": "Scratch database filename on the Firebird server", "control": "text", "required": true, "max_length": 4096},
+        {"field_id": "confirmation", "label": "Confirmation", "control": "text", "required": true, "max_length": 4096}
+      ]
+    },
     "firebird_restore_physical": {
       "title": "Firebird physical restore (nbackup)",
       "fields": [
@@ -697,6 +705,7 @@
       {"operation_id": "drop", "title": "Drop database", "mutation_class": "destructive", "form_id": "firebird_database_drop", "target_required": true, "confirmation_required": true},
       {"operation_id": "backup_logical", "title": "Logical backup (gbak)", "mutation_class": "admin", "form_id": "firebird_backup_logical", "target_required": true, "required_permissions": ["backup_admin"]},
       {"operation_id": "restore_logical", "title": "Logical restore (gbak)", "mutation_class": "destructive", "form_id": "firebird_restore_logical", "target_required": false, "confirmation_required": true, "required_permissions": ["restore_admin"]},
+      {"operation_id": "test_restore", "title": "Test restore", "mutation_class": "admin", "form_id": "firebird_test_restore", "target_required": true, "confirmation_required": true, "required_permissions": ["restore_admin"]},
       {"operation_id": "backup_physical", "title": "Physical backup (nbackup)", "mutation_class": "admin", "form_id": "firebird_backup_physical", "target_required": true, "required_permissions": ["backup_admin"]},
       {"operation_id": "restore_physical", "title": "Physical restore (nbackup)", "mutation_class": "destructive", "form_id": "firebird_restore_physical", "target_required": false, "confirmation_required": true, "required_permissions": ["restore_admin"]},
       {"operation_id": "validate_database", "title": "Validate database", "mutation_class": "admin", "form_id": "firebird_validate_database", "target_required": true, "required_permissions": ["maintenance_admin"]},
@@ -906,7 +915,9 @@
         {"resource_kind": "storage-file", "title": "Storage file", "parent_kinds": ["database", "shadow"], "navigator_group": "storage", "operation_profile": "read_only", "editor": {"sections": ["properties", "operations"]}},
         {"resource_kind": "configuration", "title": "Effective configuration setting", "parent_kinds": ["database"], "operation_profile": "read_only", "editor": {"sections": ["properties", "operations"]}},
         {"resource_kind": "publication", "title": "Publication", "operation_profile": "definition", "editor": {"sections": ["properties", "dependencies", "dependents", "privileges", "operations"]}},
-        {"resource_kind": "service-operation", "title": "Service operation", "operation_profile": "operational", "editor": {"sections": ["properties", "state", "operations"]}}
+        {"resource_kind": "service-operation", "title": "Service operation", "operation_profile": "operational", "editor": {"sections": ["properties", "state", "operations"]}},
+        {"resource_kind": "attachment", "title": "Attachment", "parent_kinds": ["database"], "operation_profile": "read_only", "editor": {"sections": ["properties", "state", "operations"]}},
+        {"resource_kind": "server-status", "title": "Server status", "operation_profile": "read_only", "editor": {"sections": ["properties", "state", "statistics", "operations"]}}
       ]
     },
     {
