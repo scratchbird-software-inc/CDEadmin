@@ -136,8 +136,9 @@ def add_native_summaries(n):
     return paths
 
 
-def test_native_generated_wal_summary_range_individual_and_quiet(native):
-    n = native;paths = add_native_summaries(n)
+def test_native_generated_wal_summary_range_individual_and_quiet(native, request):
+    n = native; vendor_run = request.node.callspec.params['native'] == 'vendor'
+    paths = add_native_summaries(n)
     ids = ['summary_' + str(i) for i in range(len(paths))]
     for values in [dict(individual=False, quiet=False), dict(individual=True, quiet=False), dict(individual=False, quiet=True)]:
         record, refresh = review(n, 'host_pg_walsummary', summary_ids=ids, confirmation='WAL summaries', **values)
@@ -149,7 +150,8 @@ def test_native_generated_wal_summary_range_individual_and_quiet(native):
             # --quiet prints nothing. PostgreSQL 18.3's own pg_walsummary still printed the ': limit N' lines under
             # --quiet (a defect fixed in a later minor; 18.7 checked 2026-12-17 is silent), so an 18.3 oracle may
             # show those lines and nothing else; the native port is silent as documented.
-            assert output == ''
+            # The vendor run executes that same binary, so it must reproduce the oracle exactly.
+            assert output == (expected if vendor_run else '')
             assert expected == '' or all(': limit ' in line for line in expected.splitlines())
         else:
             assert output == expected

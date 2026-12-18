@@ -61,7 +61,10 @@ prepare_tools() {
     docker cp sr-live-mariadb:/usr/bin/mariadb-upgrade "$bin/mariadb-upgrade"
     docker cp sr-live-mariadb:/usr/bin/mariadb "$bin/mariadb"
     docker cp sr-live-mysql:/usr/libexec/mysqlsh/mysqlbinlog "$bin/mysqlbinlog"
-    rm -rf "$bin/pgbin"; docker cp sr-live-pg:/usr/lib/postgresql/18/bin "$bin/pgbin"
+    # The server finds its extension libraries (plpgsql.so ...) relative to its own directory, so copy bin and lib together;
+    # a bare copy of bin would load the host's own, differently versioned, libraries.
+    rm -rf "$bin/pgbin" "$bin/pg18"; mkdir -p "$bin/pg18"
+    docker cp sr-live-pg:/usr/lib/postgresql/18/bin "$bin/pg18/bin"; docker cp sr-live-pg:/usr/lib/postgresql/18/lib "$bin/pg18/lib"
     for lib in libicudata.so.76.1 libicui18n.so.76.1 libicuuc.so.76.1; do
         docker cp "sr-live-pg:/usr/lib/x86_64-linux-gnu/$lib" "$bin/lib/$lib"; ln -sf "$lib" "$bin/lib/${lib%.1}"
     done
@@ -84,7 +87,7 @@ _s="$state"
 _pw=\$(cat "\$_s/pw")
 export CDEADMIN_ROUNDTRIP_POSTGRESQL="{\"host\":\"127.0.0.1\",\"port\":56001,\"user\":\"postgres\",\"password\":\"\$_pw\",\"database\":\"postgres\",\"server_file_dir\":\"\$_s/pgfiles\",\"tablespace_dir\":\"\$_s/pgts\"}"
 export CDEADMIN_POSTGRESQL_DROP_TEST="{\"host\":\"127.0.0.1\",\"port\":56001,\"user\":\"postgres\",\"password\":\"\$_pw\",\"dbname\":\"postgres\"}"
-export CDEADMIN_POSTGRESQL_HOST_TOOL_TEST_BIN="\$_s/bin/pgbin"
+export CDEADMIN_POSTGRESQL_HOST_TOOL_TEST_BIN="\$_s/bin/pg18/bin"
 export CDEADMIN_ROUNDTRIP_MARIADB="{\"host\":\"127.0.0.1\",\"port\":56002,\"user\":\"sr_admin\",\"password\":\"\$_pw\"}"
 export CDEADMIN_ROUNDTRIP_MARIADB_BINLOG="\$CDEADMIN_ROUNDTRIP_MARIADB"
 export CDEADMIN_MARIADB_FLAGS_TEST='{"host":"127.0.0.1","port":56002,"user":"root","password":"","database":"owned_management"}'
