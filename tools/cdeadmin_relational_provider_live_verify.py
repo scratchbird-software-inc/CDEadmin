@@ -617,7 +617,6 @@ def _relational_editor_evidence(provider, request, engine):
                                 'path': 'qualification.sql',
                                 'confirmation': str(route['database']),
                                 'abort_on_error': True,
-                                'binary_mode': True,
                             }
                         backup_passed = attempt(
                             'database.backup_logical', 'database',
