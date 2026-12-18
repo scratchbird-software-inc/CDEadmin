@@ -71,7 +71,7 @@ CASES = (
             'triggers': True, 'hex_blob': True,
             'order_by_primary': True, 'extended_insert': True,
             'complete_insert': True, 'comments': True, 'dump_date': False,
-            'default_character_set': 'utf8mb4', 'tz_utc': True,
+            'tz_utc': True,
             'flush_logs': False, 'replication_position': 'NONE',
             'gtid': False,
         },
