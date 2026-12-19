@@ -4613,6 +4613,10 @@ class SqlSurfaceHostService:
         elif analyze_mode and single_statement and surface.language_profile == 'postgresql-sql':
             if not re.match(r'^\s*(?:--[^\n]*\n|/\*[\s\S]*?\*/\s*)*EXPLAIN\b', effective_sql, re.IGNORECASE):
                 effective_sql = f'EXPLAIN ({build_pg_explain_options(pg_explain_options)}) {effective_sql}'
+        elif plan_only and single_statement and surface.language_profile == 'postgresql-sql':
+            # Explain Plan on a plain statement plans it without running it; the provider accepts only an explicit EXPLAIN.
+            if not re.match(r'^\s*(?:--[^\n]*\n|/\*[\s\S]*?\*/\s*)*EXPLAIN\b', effective_sql, re.IGNORECASE):
+                effective_sql = f'EXPLAIN {effective_sql}'
 
         mysql_specs = None
         if surface.language_profile == 'mysql-sql':

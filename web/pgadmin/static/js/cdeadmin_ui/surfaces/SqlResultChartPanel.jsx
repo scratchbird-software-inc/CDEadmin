@@ -107,7 +107,7 @@ export default function SqlResultChartPanel({columns, rows, resultKey, callHost,
           : gettext('Drawing %s rows.', chart.rows_drawn)}
       </div>
       <Box style={{height: 360, overflow: 'auto'}}>
-        <DDNViewerSurface files={chart.files} entry={chart.entry} view={chart.view}
+        <DDNViewerSurface files={chart.files} entry={chart.viewer_entry || chart.entry} view={chart.viewer_view === undefined ? chart.view : chart.viewer_view}
           showViewSelector={false} onExport={(svg) => downloadSvg(svg)} />
       </Box>
     </>}

@@ -1878,3 +1878,37 @@ def test_rows_affected_reach_the_summary_messages_and_history_without_being_take
         state = run('CREATE TABLE U (A INT)', unknown)
         assert 'rows_affected' not in state['statement_summaries'][0]
         assert state['query_history'][0]['rows_affected'] is None
+
+
+@pytest.mark.parametrize('sql,expected', [
+    ('select 1 as n', 'EXPLAIN select 1 as n'),
+    ('explain select 1', 'explain select 1'),
+    ('-- note\nEXPLAIN (COSTS OFF) select 1', '-- note\nEXPLAIN (COSTS OFF) select 1'),
+])
+def test_postgresql_explain_plan_sends_an_explicit_explain_the_provider_accepts(tmp_path, sql, expected):
+    """The Explain Plan button plans a plain statement without running it; the provider refuses a plan request that is not an EXPLAIN."""
+    host = SqlSurfaceHostService(
+        snippets_store=SqlSnippetsStore(tmp_path / 'snippets.db'),
+        quick_query_store=QuickQueryStore(tmp_path / 'queries.db'),
+        layout_store=SurfaceLayoutStore(tmp_path / 'layouts.db'),
+    )
+    host._postgresql_autocommit = lambda *_args, **_kwargs: None      # the session's autocommit is not what is under test
+    server = SimpleNamespace(id=12, user_id=1)
+    calls = []
+
+    def execute(_server, **request):
+        calls.append(request)
+        return {'occurrence_id': 'plan'}
+
+    def poll(_server, _occurrence, **_request):
+        return {'occurrence': {'operation': {'terminal': True}, 'result': {'columns': [], 'rows': []}}}
+
+    workspace = SimpleNamespace(
+        open_session=lambda *_args, **_kwargs: {'session_id': 'retained'},
+        execute=execute, poll=poll, transaction=lambda *_args: {'state': 'active'},
+    )
+    host.dispatch(workspace, server, {
+        'surface_id': 'surface', 'language_profile': 'postgresql-sql', 'engine_id': 'postgresql',
+        'database_target_id': 'test', 'sub_action': 'explain_plan', 'sql_source': sql,
+    })
+    assert calls and calls[0]['plan_mode'] is True and calls[0]['source'] == expected

@@ -34,6 +34,7 @@ CHART_TYPES: dict[str, tuple[str, bool]] = {
 ROW_NUMBER = '<Row Number>'
 ROW_NUMBER_COLUMN = 'Row Number'
 ENTRY = 'result_chart.ddn'
+VIEWER_ENTRY = 'result_chart_viewer.ddn'
 VIEW = 'display_view'
 
 
@@ -50,6 +51,22 @@ def _number(value: Any) -> bool:
     except (TypeError, ValueError):
         return False
     return str(value).strip() != ''
+
+
+def _viewer_document(chart_type: str, kind: str, stacked: bool, category: str, y: Sequence[str], table: Sequence[Sequence[Any]],
+                     mapping: Mapping[str, Any], options: Mapping[str, Any]) -> str | None:
+    """The same chart in the shape the host's viewer scene engine draws (the Analytics display writer), or ``None`` if it cannot be.
+
+    ``ENTRY`` is the plain DDN chart, the export form; the viewer's scene engine draws only question-shaped documents, so the
+    panel is given this one.
+    """
+    from ..bi_jobs.display import BIJobError, viewer_ddn
+    display = {'name': 'result', 'title': '', 'datasources': ['result'], 'chart_type': kind,
+               'mapping': dict(mapping), 'options': dict(options)}
+    try:
+        return viewer_ddn(display, [category, *y], [list(r) for r in table])
+    except (BIJobError, ValueError, KeyError):
+        return None
 
 
 def build_result_chart(columns: Sequence[Mapping[str, Any]], rows: Sequence[Mapping[str, Any]], request: Mapping[str, Any]) -> dict[str, Any]:
@@ -100,10 +117,16 @@ def build_result_chart(columns: Sequence[Mapping[str, Any]], rows: Sequence[Mapp
         text = report_ddn(kind, [category] + y, table, mapping=mapping, options=options, title='')
     except SourceUnavailable as problem:
         raise ValueError(str(problem)) from problem
+    files = {ENTRY: text}
+    viewer = _viewer_document(chart_type, kind, stacked, category, y, table[:MAX_POINTS], mapping, options)
+    if viewer:
+        files[VIEWER_ENTRY] = viewer
     return {
-        'files': {ENTRY: text},
+        'files': files,
         'entry': ENTRY,
         'view': VIEW,
+        'viewer_entry': VIEWER_ENTRY if viewer else ENTRY,
+        'viewer_view': None if viewer else VIEW,
         'chart_type': chart_type,
         'rows_in_view': len(table),
         'rows_drawn': drawn,
