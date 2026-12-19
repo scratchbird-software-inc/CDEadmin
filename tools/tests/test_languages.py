@@ -63,6 +63,14 @@ class LanguageList(unittest.TestCase):
 
 
 class Normalisation(unittest.TestCase):
+    def test_the_script_copy_of_the_list_matches_the_json(self):
+        """The page loads its files through requirejs, which cannot read .json, so languages.js carries the same table."""
+        import re
+        folder = os.path.join(ROOT, 'web/pgadmin/static/js/cdeadmin_ui/i18n')
+        text = open(os.path.join(folder, 'languages.js'), encoding='utf-8').read()
+        body = text[text.index('return ') + len('return '):text.rindex('});')].rstrip().rstrip(';')
+        self.assertEqual(json.loads(body), json.loads(open(os.path.join(folder, 'languages.json'), encoding='utf-8').read()))
+
     def test_legacy_and_regional_spellings_map_to_the_code(self):
         cases = {'pt_BR': 'pt-BR', 'pt-br': 'pt-BR', 'pt': 'pt-BR', 'pt-PT': 'pt-BR', 'zh_Hans_CN': 'zh-Hans', 'zh_Hant_TW': 'zh-Hant', 'zh': 'zh-Hans',
                  'zh-CN': 'zh-Hans', 'zh-SG': 'zh-Hans', 'zh-TW': 'zh-Hant', 'zh-HK': 'zh-Hant', 'fr-CA': 'fr', 'de_DE': 'de', 'EN': 'en', 'ja': 'ja'}

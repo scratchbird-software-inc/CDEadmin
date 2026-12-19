@@ -12,7 +12,15 @@
 // Every language is named by its BCP 47 code ('pt-BR', 'zh-Hans'). Older underscore spellings ('pt_BR', 'zh_Hans_CN') and plain
 // regional codes ('zh_TW', 'pt') are read and mapped to the one code; nothing writes them.
 
-const table = require('./languages.json');
+(function (root, factory) {
+  if (typeof define === 'function' && define.amd) {
+    define(['sources/cdeadmin_ui/i18n/languages'], factory);
+  } else if (typeof module === 'object' && module.exports) {
+    module.exports = factory(require('./languages'));
+  } else {
+    root.__SCRATCHROBIN_LOCALES__ = factory(root.__SCRATCHROBIN_LANGUAGES__);
+  }
+})(typeof globalThis !== 'undefined' ? globalThis : this, function (table) {
 
 const fold = (value) => String(value).trim().replace(/_/g, '-').toLowerCase();
 const index = new Map();
@@ -46,4 +54,5 @@ function applyDdnLanguage(code, storage) {
   return ddnLanguage(code);
 }
 
-module.exports = {DEFAULT_LOCALE, DDN_LANGUAGE_KEY, normalizeLocale, languages, directionOf, ddnLanguage, applyDdnLanguage};
+return {DEFAULT_LOCALE, DDN_LANGUAGE_KEY, normalizeLocale, languages, directionOf, ddnLanguage, applyDdnLanguage};
+});
