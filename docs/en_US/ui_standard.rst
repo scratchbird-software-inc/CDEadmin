@@ -52,6 +52,22 @@ G-3  Every Query Tool capability is present in the Data Navigator SQL Editor or
      Explain options, Notifications, Messages, Data Output, file open/save,
      cancel, commit and rollback). The first-cut diff is
      ``docs/QUERY_TOOL_FEATURE_DIFF.md`` (static; needs live verification).
+     *Evidence (2026-12-19):* clicked through on the PostgreSQL 18.7 demo
+     (provider tree, local dev app). Confirmed live: the editor opens and runs
+     statements; Edit menu (Notifications, Macros, Scratch Pad, Ask AI, Toggle
+     Case, Format SQL); Notifications end to end (listen, send, commit,
+     receive); Explain Plan (after the fix below); the Graph panel for a line
+     and a bar chart; the history drawer (opt-in, off by default). Defects
+     found and fixed: the interface-locale list was loaded through a module
+     requirejs cannot read (the renderer hung on typing); Explain Plan sent
+     the bare statement and the host refused it (HTTP 400); the Graph panel
+     drew nothing because the scene engine does not draw a plain chart
+     document. Not yet checked live: Geometry (the demo image has no PostGIS),
+     History with rows affected, Macros, Scratch Pad, Ask AI, and the Graph
+     for stacked line, stacked bar and pie (checked host-side only). G-3 stays
+     open until those are clicked through and the owner rules on the items
+     listed in section 12 of the feature diff. Report:
+     ``progress_reports/audit-2026-12-17/g3-surface.md``.
 G-4  The tools (Backup, Restore, Import/Export, Maintenance, Grant Wizard,
      Search Objects, Schema Diff, Debugger, PSQL) run as operation dialogs or
      registered tools without a vendor binary, per the 2026-12-12 native

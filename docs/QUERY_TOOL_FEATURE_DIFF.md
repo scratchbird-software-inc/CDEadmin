@@ -147,3 +147,25 @@ Not verified: that the governed AI module works end to end on this build, and wh
 
 - **Graph, Geometry and small editor commands (gaps 8, 9, 11), 2026-12-18:** specified (`data_navigator_surfaces.rst` GRV, GEO, EDC-05 to EDC-07) and built. *Graph*: right-drawer view, host action `result_chart` writes the DDN chart (`report_ddn`), the shared DDN viewer draws it; line, stacked line, bar, stacked bar and pie kept; zoom is the viewer's Fit, download is SVG (the Query Tool saved PNG); the point/line/tooltip graph preferences are not carried (DDN draws its own marks); at most 500 rows. *Geometry*: right-drawer view and cell menu item for columns a language profile declares (`result_geometry`: PostgreSQL, MySQL, MariaDB); decodes EWKB/WKB hex, WKT/EWKT, GeoJSON and base64 WKB in shared code and draws `geo.outline@1`; base maps, tile providers and EPSG selection are not carried (no network request). *Toggle Case* built. *Filter by Selection / Exclude by Selection* built in the result cell menu. *Keyboard shortcut preferences*: open decision (EDC-07), not built.
 - **Gap 13, engine names and branches in the editor surface (2026-12-15):** done in the surface. `SqlEditorSurface.jsx` no longer has `isMySQL`, `isMariaDB`, `isPostgres`, `isSQLite`, `isDuckDB` or `isFirebird`; commands, capabilities and plan format are declared per profile (`language_profiles.json` `surfaces`, schema `surfaces.schema.json`, validator `validate_language_surfaces`, SRF-01 to SRF-03) and rendered by `sqlSurfaceExtensions.jsx`. The labels in the list above no longer carry an engine name or `RDB$`/`MON$`; shortcuts (F9, F5, F2) are shown beside labels, not in them. Left: the per-engine diagnostics dialogs (separate files) still title themselves with their engine, and the `Caret (^) - PSQL` choice stays (it names the language, not an engine). Not translated again: only the French catalog carries "Client SQL Dialect".
+
+## 12. Click-through and what is still open, 2026-12-19
+
+Live click-through on the PostgreSQL 18.7 demo (provider tree). Detail: `progress_reports/audit-2026-12-17/g3-surface.md`.
+
+| Item | Result |
+|---|---|
+| Editor opens, runs statements | Confirmed |
+| Edit menu entries (Notifications, Macros, Scratch Pad, Ask AI, Toggle Case, Format SQL) | Present |
+| Notifications (gap 3) | Confirmed end to end: listen, send, commit, receive |
+| Explain Plan (gaps 1, 2) | Confirmed after fix: PostgreSQL now gets an explicit `EXPLAIN`; test `test_postgresql_explain_plan_sends_an_explicit_explain_the_provider_accepts` |
+| Graph (gap 8) | Line and bar confirmed live after fix; stacked line, stacked bar and pie checked host-side only |
+| History drawer (gap 4) | Opens; opt-in and off by default; rows affected not checked |
+| Geometry (gap 9) | Not checked: the demo image has no PostGIS |
+| Macros, Scratch Pad, Ask AI (gaps 5, 6, 10) | Not checked |
+
+Defects found and fixed: the interface-locale list was loaded through `languages.json`, which requirejs cannot read (the renderer hung while typing; now `i18n/languages.js`); Explain Plan returned HTTP 400; the Graph panel drew nothing because the scene engine does not draw a plain `chart.basic` document (the result now also carries a viewer document, `result_chart_viewer.ddn`).
+
+Owner decisions still open: SVG instead of PNG for the chart export, the 500-row chart cap, dropped graph display preferences; outline-only geometry; keyboard shortcut preferences (EDC-07, D3); which other engines declare geometry (CockroachDB, DuckDB spatial, Dolt, TiDB); whether CockroachDB and YugabyteDB YSQL are admitted for Notifications; the console's Previous/Next history stepping, dropped in the history merge.
+
+G-3 is not closed: the unchecked rows above need a live click-through, and the decisions above need rulings.
+
