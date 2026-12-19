@@ -17,7 +17,11 @@ import { computeWhys } from './whys.js';
 import { computeIrel } from './irel.js';
 import { computePdpc } from './pdpc.js';
 import { computeOkr } from './okr.js';
+import { computeOst } from './ost.js';
+import { computeImpact } from './impact.js';
+import { computeExp } from './exp.js';
 import { computeSmap } from './smap.js';
+import { computeDd } from './dd.js';
 import { computeScen } from './scen.js';
 import { computeBacklog } from './backlog.js';
 import { computeDaily } from './daily.js';
@@ -766,6 +770,16 @@ export function completeProfileDiagnostics(view, records, review = false) {
         for (const f of found.issues)
             issue(f.code, f.message, (f.key ? targets.get(f.key) : undefined) ?? view.ref, f.error || (f.incomplete && review) ? 'error' : 'warning');
     }
+    if (profileId === 'dd.diamond@1') {
+        // The phase word of each phase (unknown, repeated or missing is an error), the kind of a phase and of a record (an unknown one is an error, a missing one a warning while drafting and an error in a review), a record inside a phase, no arrow from a record to itself (errors); an arrow written twice, a deliver phase with no evidence record and a record with no arrow are warnings; an arrow with no why text is a warning while drafting and an error in a review (the checks are in dd.ts). Nothing here judges an arrow that goes back, skips a phase or a phase that is missing.
+        const objects = nodes.filter(n => role(n) === 'object'), byKey = new Map(objects.map(n => [key(n), n]));
+        const phases = nodes.filter(n => role(n) === 'container');
+        const mine = links.filter(l => role(l.item) === 'sysml.trace' && byKey.has(key(l.from)) && byKey.has(key(l.to)));
+        const found = computeDd(phases.map(c => { const x = object(meta(c, 'x_dd')); return { key: key(c), title: text(c.record.title) || text(c.record.name), kind: x.kind, phase: x.phase, note: x.note, members: (Array.isArray(c.record.members) ? c.record.members : []).map(m => { const member = object(m); return (text(member.file) || c.file) + '\0' + text(member.id); }) }; }), objects.map(n => { const x = object(meta(n, 'x_dd')); return { key: key(n), title: text(n.record.title) || text(n.record.name), kind: x.kind, round: x.round, source: x.source, note: x.note }; }), mine.map(l => { const x = object(meta(l.item, 'x_dd')); return { key: key(l.item), from: key(l.from), to: key(l.to), why: x.why }; }));
+        const targets = new Map([...nodes.map(n => [key(n), n.ref]), ...mine.map(l => [key(l.item), l.item.ref])]);
+        for (const f of found.issues)
+            issue(f.code, f.message, (f.key ? targets.get(f.key) : undefined) ?? view.ref, f.error || (f.incomplete && review) ? 'error' : 'warning');
+    }
     if (profileId === 'smap.map@1') {
         // The kind of a perspective and of an objective (an unknown one is an error, a missing one a warning while drafting and an error in a review), an objective inside a perspective, no hypothesis from an objective to itself (errors); a hypothesis written twice, a perspective with no objective and an objective with no hypothesis are warnings; a hypothesis with no text is a warning while drafting and an error in a review (the checks are in smap.ts). Nothing here judges whether a hypothesis is true.
         const objects = nodes.filter(n => role(n) === 'object'), byKey = new Map(objects.map(n => [key(n), n]));
@@ -775,6 +789,27 @@ export function completeProfileDiagnostics(view, records, review = false) {
         const targets = new Map([...nodes.map(n => [key(n), n.ref]), ...mine.map(l => [key(l.item), l.item.ref])]);
         for (const f of found.issues)
             issue(f.code, f.message, (f.key ? targets.get(f.key) : undefined) ?? view.ref, f.error || (f.incomplete && review) ? 'error' : 'warning');
+    }
+    if (profileId === 'ost.tree@1') {
+        // The kind (an unknown one is an error, a missing one a warning while drafting and an error in a review), exactly one outcome (a warning while drafting, an error in a review), the right kind of parent and no cycle (errors); evidence, source, status, an assumption with no test and a node with no parent are warnings (the checks are in ost.ts). Nothing here scores or ranks an opportunity or judges a test result.
+        const nodesOf = nodes.filter(n => role(n) === 'object'), byKey = new Map(nodesOf.map(n => [key(n), n]));
+        const found = computeOst(nodesOf.map(n => { const x = object(meta(n, 'x_ost')); return { key: key(n), title: text(n.record.title) || text(n.record.name), kind: x.kind, note: x.note, owner: x.owner, source: x.source, evidence: x.evidence, status: x.status, result: x.result }; }), links.filter(l => role(l.item) === 'assoc' && byKey.has(key(l.from)) && byKey.has(key(l.to))).map(l => ({ from: key(l.from), to: key(l.to) })));
+        for (const f of found.issues)
+            issue(f.code, f.message, (f.key ? byKey.get(f.key)?.ref : undefined) ?? view.ref, f.error || (f.incomplete && review) ? 'error' : 'warning');
+    }
+    if (profileId === 'impact.map@1') {
+        // The kind (an unknown one is an error, a missing one a warning while drafting and an error in a review), exactly one goal (a warning while drafting, an error in a review), the right kind of parent and no cycle (errors); status, measure, evidence, an actor or impact with nothing under it and a node with no parent are warnings (the checks are in impact.ts). Nothing here scores anything or counts a deliverable as a realised impact.
+        const nodesOf = nodes.filter(n => role(n) === 'object'), byKey = new Map(nodesOf.map(n => [key(n), n]));
+        const found = computeImpact(nodesOf.map(n => { const x = object(meta(n, 'x_impact')); return { key: key(n), title: text(n.record.title) || text(n.record.name), kind: x.kind, note: x.note, owner: x.owner, measure: x.measure, status: x.status, evidence: x.evidence }; }), links.filter(l => role(l.item) === 'assoc' && byKey.has(key(l.from)) && byKey.has(key(l.to))).map(l => ({ from: key(l.from), to: key(l.to) })));
+        for (const f of found.issues)
+            issue(f.code, f.message, (f.key ? byKey.get(f.key)?.ref : undefined) ?? view.ref, f.error || (f.incomplete && review) ? 'error' : 'warning');
+    }
+    if (profileId === 'exp.record@1') {
+        // The kind (an unknown one is an error, a missing one a warning while drafting and an error in a review), the right kind of parent and no cycle (errors); a decision word other than accept, reject or inconclusive is an error; the other checks are warnings (the checks are in exp.ts). Nothing here decides a hypothesis or says whether a criterion was met.
+        const nodesOf = nodes.filter(n => role(n) === 'object'), byKey = new Map(nodesOf.map(n => [key(n), n]));
+        const found = computeExp(nodesOf.map(n => { const x = object(meta(n, 'x_exp')); return { key: key(n), title: text(n.record.title) || text(n.record.name), kind: x.kind, note: x.note, owner: x.owner, decision: x.decision, reason: x.reason, status: x.status, method: x.method, date: x.date, source: x.source }; }), links.filter(l => role(l.item) === 'assoc' && byKey.has(key(l.from)) && byKey.has(key(l.to))).map(l => ({ from: key(l.from), to: key(l.to) })));
+        for (const f of found.issues)
+            issue(f.code, f.message, (f.key ? byKey.get(f.key)?.ref : undefined) ?? view.ref, f.error || (f.incomplete && review) ? 'error' : 'warning');
     }
     if (profileId === 'dmaic.project@1') {
         // Five phases, each named once (a missing name is a warning while drafting, an error in a review); a phase has entries; baseline and target are numbers; a passed gate does not follow an open one and has something to review (the placing is in dmaic.ts).

@@ -1,7 +1,7 @@
 {
   "format": "ddn-language-chunks-1",
   "english": {
-    "keys": 2033
+    "keys": 2041
   },
   "languages": [
     {
@@ -18,27 +18,27 @@
       "name": "Deutsch",
       "draft": true,
       "file": "languages/de.js",
-      "keys": 2033,
-      "rawBytes": 149636,
-      "sha256": "2bd4cfd5b127221157c7e4dbfe595e567793b5872aaa88601b3072fd84dc8edb"
+      "keys": 2041,
+      "rawBytes": 150363,
+      "sha256": "8ef03be6a519ee0f66eaaf2ca4bea92b69478dc0f3b16e4c44196f6f826b9e38"
     },
     {
       "locale": "es",
       "name": "Español",
       "draft": true,
       "file": "languages/es.js",
-      "keys": 2045,
-      "rawBytes": 149430,
-      "sha256": "e5eb78dfbe70af03ae5cc1e9f040b8e2bad35783e51d15e7f6ccfb48453bb8c1"
+      "keys": 2053,
+      "rawBytes": 150159,
+      "sha256": "62e4296c5a08c6814532df632e92ab22295a0dab5f8e231255eab0937615ba90"
     },
     {
       "locale": "fr",
       "name": "Français",
       "draft": true,
       "file": "languages/fr.js",
-      "keys": 2045,
-      "rawBytes": 153810,
-      "sha256": "bd7e335252db629eafd40620eda2e0de97da78c02143663525e27ecba2877da7"
+      "keys": 2053,
+      "rawBytes": 154583,
+      "sha256": "fae64bb6be860a053356beb54a0684f8c3d6e56081843332cf4e33b082efb141"
     },
     {
       "locale": "id",
@@ -63,9 +63,9 @@
       "name": "日本語",
       "draft": true,
       "file": "languages/ja.js",
-      "keys": 2021,
-      "rawBytes": 167319,
-      "sha256": "f5603e7347268936b22232ddee17726e10a6f26576abaeed9008afadff89d163"
+      "keys": 2029,
+      "rawBytes": 168109,
+      "sha256": "7a20d900e92f488ec750f29a5c1b56411c68d03163b3048b4e40728f0c2aaf37"
     },
     {
       "locale": "ko",

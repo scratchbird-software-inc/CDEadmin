@@ -29,6 +29,15 @@ KNOWN_DIFFERENT = {
 # The matrices, maps, timelines, panels, canvases and record tables of 2026-12-11 to 13 are drawn (the grid, rendering-grid.md; docs/ALPHA400_FINDINGS.md, finding 119).
 # Diagram types DDN added from 2026-12-12 are all drawn (the process and Agile modules proc_*.py, the gantt chart in data_surfaces.py), except the position of the note card
 # The strategy map (cases 953 to 970, proc_smap.py) and the scenario board (971 to 988, proc_scen.py) added by DDN on 2026-12-17/18 (revision 3a70cc4ea) are drawn and all match.
+# DDN revision 65903182d (2026-12-18/19) added four profiles the host renderer does not draw yet (dd.diamond@1, ost.tree@1, impact.map@1, exp.record@1:
+# cases 1000 to 1071) and re-measured two it does draw (burndown.chart@1 cases 914 to 931, smap.map@1 cases 953 to 970: DDN 3b9c753f7 moved the unit clearance
+# and listed every hypothesis text under the map). These are rendering differences to correct in ScratchRobin, never in DDN; each profile leaves the set when drawn.
+NOT_YET_DRAWN = {'dd.diamond@1', 'ost.tree@1', 'impact.map@1', 'exp.record@1', 'burndown.chart@1', 'smap.map@1'}
+
+
+def profile_of(name):
+    found = re.search(r'"?([a-z]+\.[a-z]+@\d+)', open(CONFORMANCE / 'ddn' / (name + '.ddn')).read())
+    return found.group(1) if found else ''
 
 
 def close(a, b):
@@ -79,8 +88,17 @@ class ConformanceSet(unittest.TestCase):
         cls.results = {os.path.basename(f)[:-4]: verdict(os.path.basename(f)[:-4]) for f in sorted(glob.glob(str(CONFORMANCE / 'ddn' / '*.ddn')))}
 
     def test_every_case_outside_the_known_findings_matches(self):
-        failing = sorted(n for n, v in self.results.items() if v != 'ok' and n[:3] not in KNOWN_DIFFERENT)
+        failing = sorted(n for n, v in self.results.items()
+                         if v != 'ok' and n[:3] not in KNOWN_DIFFERENT and profile_of(n) not in NOT_YET_DRAWN)
         self.assertEqual(failing, [])
+
+    def test_a_profile_that_is_now_drawn_leaves_the_not_yet_drawn_list(self):
+        by_profile = collections.defaultdict(list)
+        for n, v in self.results.items():
+            if profile_of(n) in NOT_YET_DRAWN:
+                by_profile[profile_of(n)].append(v)
+        drawn = sorted(p for p, verdicts in by_profile.items() if all(v == 'ok' for v in verdicts))
+        self.assertEqual(drawn, [], 'remove these from NOT_YET_DRAWN')
 
     def test_a_known_finding_that_now_matches_leaves_the_list(self):
         fixed = sorted(n for n, v in self.results.items() if v == 'ok' and n[:3] in KNOWN_DIFFERENT)

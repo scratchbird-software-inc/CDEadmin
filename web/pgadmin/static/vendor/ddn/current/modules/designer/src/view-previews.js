@@ -90,6 +90,7 @@ const profiles = {
     'irel.diagram@1': ['irel'],
     'smap.map@1': ['smap'],
     'scen.board@1': ['scen'],
+    'dd.diamond@1': ['dd'],
     'pdpc.chart@1': ['pdpc'],
     'backlog.list@1': ['backlog'],
     'daily.board@1': ['daily'],
@@ -98,6 +99,9 @@ const profiles = {
     'dod.sheet@1': ['dod'],
     'burndown.chart@1': ['burndown'],
     'okr.tree@1': ['okr'],
+    'ost.tree@1': ['ost'],
+    'impact.map@1': ['impact'],
+    'exp.record@1': ['exp'],
     'a3.sheet@1': ['a3'],
     'force.field@1': ['forcefield'],
     'panels.pyramid@1': ['pyramid'],
@@ -594,6 +598,13 @@ function preview(document, example) {
             [[4, 24], [44, 24], [84, 24], [4, 46], [44, 46], [84, 46], [4, 68], [44, 68], [84, 68]].forEach(([x, y]) => rect(x, y, 32, 16, muted, 2));
             break;
         }
+        case 'dd': {
+            [[6, 10], [62, 10]].forEach(([x, y]) => rect(x, y, 52, 28, muted, 3));
+            [[4, 50], [32, 50], [62, 50], [90, 50]].forEach(([x, y], i) => rect(x, y, 26, 22, colours[i % 4], 3));
+            arrow(30, 61, 60, 61);
+            arrow(90, 71, 60, 76);
+            break;
+        }
         case 'irel': {
             const at = [[60, 8], [104, 40], [88, 76], [32, 76], [16, 40]];
             at.forEach(([x, y], i) => rect(x - 12, y - 6, 24, 14, colours[i % 4], 3));
@@ -650,6 +661,23 @@ function preview(document, example) {
         case 'okr': {
             rect(6, 2, 108, 10, muted, 3);
             [6, 64].forEach((x, i) => { rect(x, 18, 50, 14, colours[0], 3); rect(x + 8, 38, 42, 12, colours[(i + 1) % 4], 3); rect(x + 16, 56, 34, 10, colours[2], 3); rect(x + 8, 72, 42, 12, colours[(i + 1) % 4], 3); line(x + 4, 32, x + 4, 44, muted, 1); line(x + 4, 44, x + 8, 44, muted, 1); line(x + 12, 50, x + 12, 61, muted, 1); line(x + 12, 61, x + 16, 61, muted, 1); line(x + 4, 44, x + 4, 78, muted, 1); line(x + 4, 78, x + 8, 78, muted, 1); });
+            break;
+        }
+        case 'ost': {
+            rect(40, 2, 40, 12, colours[0], 3);
+            [8, 44, 80].forEach((x, i) => { rect(x, 26, 32, 12, colours[(i + 1) % 4], 3); line(60, 14, x + 16, 26, muted, 1); rect(x, 50, 32, 12, colours[2], 3); line(x + 16, 38, x + 16, 50, muted, 1); rect(x, 74, 32, 12, colours[3], 3); line(x + 16, 62, x + 16, 74, muted, 1); });
+            break;
+        }
+        case 'impact': {
+            rect(40, 2, 40, 12, colours[0], 3);
+            [8, 44, 80].forEach((x, i) => { rect(x, 26, 32, 12, colours[(i + 1) % 4], 3); line(60, 14, x + 16, 26, muted, 1); rect(x, 50, 32, 12, colours[2], 3); line(x + 16, 38, x + 16, 50, muted, 1); rect(x, 74, 32, 12, colours[3], 3); line(x + 16, 62, x + 16, 74, muted, 1); });
+            line(2, 8, 2, 80, muted, 1);
+            break;
+        }
+        case 'exp': {
+            rect(2, 2, 36, 12, colours[0], 3);
+            rect(44, 2, 36, 12, colours[0], 3);
+            [2, 44].forEach((x, i) => { rect(x, 26, 36, 12, colours[1], 3); line(x + 18, 14, x + 18, 26, muted, 1); rect(x, 50, 16, 12, colours[2], 3); rect(x + 20, 50, 16, 12, colours[3], 3); line(x + 18, 38, x + 8, 50, muted, 1); line(x + 18, 38, x + 28, 50, muted, 1); });
             break;
         }
         case 'backlog': {

@@ -1,9 +1,0 @@
-/*! DDN — Diagram Design Notation
- * Copyright (c) 2026 ScratchBird Software Inc. and DDN contributors.
- * SPDX-License-Identifier: GPL-2.0-or-later
- * Free and open-source software. See LICENSE and NOTICE.md.
- * Sponsored by ScratchBird Software Inc. — https://scratchbird.ca
- * Public project: https://github.com/ScratchBird-Software-Inc/Diagram-Design-Notation
- */
-(()=>{"use strict";const e=globalThis.DDN_MODULES;if(!e)throw Error("Missing DDN module runtime");e.register({id:"chunk-8c3b32e07616e76ead68",version:"ddn-next-1",dependencies:["chunk-865ae7f97575511632b9","chunk-930f3a62ecd2be9eec4b"],modules:[{id:"shared/chunk-VEXO6FOA.js",bytes:1132,sha256:"8b63591a3e43631350963fc89f15374f07e9d62331b5e3e62f97a10599006c9d",dependencies:["shared/chunk-CPKI5VLX.js","shared/chunk-N4FRJU5T.js"]}],hash:"aa148fe3e39b0eda85f787fe998ea77fa33d9ddc58409adfe89db2a113363ff1"},{"shared/chunk-VEXO6FOA.js":function(d,s,a,t){"use strict";Object.defineProperty(s,"__esModule",{value:!0});const r=a("shared/chunk-CPKI5VLX.js");(0,a("shared/chunk-N4FRJU5T.js").b)({...r.a,id:"graphs-specialist",profiles:["fishbone.basic@1","state.flat@1","org.tree@1","wbs.tree@1","state.composite@1","pert.cpm@1","fault.tree@1","event.tree@1","wireframe.ui@1","family.tree@1","dmn.drd@1","msc.basic@1","vsm.basic@1","fbd.basic@1","ladder.basic@1","wireframe.ui@2","wireframe.flow@1","dimensional.star@1","quadrant.chart@1","cynefin.domains@1","packet.layout@1","block.grid@1","git.history@1","agent.flow@1","event.model@1","railroad.syntax@1","kanban.board@1","resource.load@1","lineage.dataset@1","incident.timeline@1","sipoc.table@1","pdca.cycle@1","dmaic.project@1","eightd.report@1","whys.tree@1","a3.sheet@1","force.field@1","irel.diagram@1","pdpc.chart@1","backlog.list@1","daily.board@1","review.sheet@1","retro.board@1","dod.sheet@1","burndown.chart@1","okr.tree@1","smap.map@1","scen.board@1"]})}})})();
-
