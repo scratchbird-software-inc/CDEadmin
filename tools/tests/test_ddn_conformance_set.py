@@ -29,10 +29,10 @@ KNOWN_DIFFERENT = {
 # The matrices, maps, timelines, panels, canvases and record tables of 2026-12-11 to 13 are drawn (the grid, rendering-grid.md; docs/ALPHA400_FINDINGS.md, finding 119).
 # Diagram types DDN added from 2026-12-12 are all drawn (the process and Agile modules proc_*.py, the gantt chart in data_surfaces.py), except the position of the note card
 # The strategy map (cases 953 to 970, proc_smap.py) and the scenario board (971 to 988, proc_scen.py) added by DDN on 2026-12-17/18 (revision 3a70cc4ea) are drawn and all match.
-# DDN revision 65903182d (2026-12-18/19) added four profiles the host renderer does not draw yet (dd.diamond@1, ost.tree@1, impact.map@1, exp.record@1:
-# cases 1000 to 1071) and re-measured two it does draw (burndown.chart@1 cases 914 to 931, smap.map@1 cases 953 to 970: DDN 3b9c753f7 moved the unit clearance
-# and listed every hypothesis text under the map). These are rendering differences to correct in ScratchRobin, never in DDN; each profile leaves the set when drawn.
-NOT_YET_DRAWN = {'dd.diamond@1', 'ost.tree@1', 'impact.map@1', 'exp.record@1', 'burndown.chart@1', 'smap.map@1'}
+# DDN revision 65903182d (2026-12-18/19) added four profiles (dd.diamond@1, ost.tree@1, impact.map@1, exp.record@1: cases 1000 to 1071) and re-measured two
+# (burndown.chart@1, smap.map@1); all six are drawn and match (proc_dd, proc_ost, proc_impact, proc_exp, proc_burndown, proc_smap). A profile DDN adds that the host
+# renderer does not draw yet is listed here, and the second test asks for its removal once it matches.
+NOT_YET_DRAWN: set[str] = set()
 
 
 def profile_of(name):

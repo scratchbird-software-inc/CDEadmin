@@ -9,8 +9,8 @@
 
 """Strategy maps, ``smap.map@1`` (``rendering-strategy-map.md``, ``smapMap`` in ``graph-profiles.ts``, the counts and checks in ``profiles/src/smap.ts``, the rules in ``SMAP-RULES.md``).
 
-Perspectives are bands stacked top to bottom, objectives stand in them (four to a row), and each hypothesis is a straight arrow between box edges, drawn under the boxes, with its
-text on the arrow only when it fits in free space. The only values worked out are the three caption counts; an arrow is the author's belief and is never coloured by strength."""
+Perspectives are bands stacked top to bottom, objectives stand in them (four to a row), and each hypothesis is a straight arrow between box edges, drawn under the boxes, with a number badge; every hypothesis text is
+listed in full under the caption (``n. from to to: text (strength)``). The only values worked out are the three caption counts; an arrow is the author's belief and is never coloured by strength."""
 
 from __future__ import annotations
 
@@ -22,7 +22,8 @@ from . import proc_kit_quality as kit
 
 W, GAP_X, GAP_Y, PAD, BAND_PAD, LABEL_W, BAND_GAP, MIN_BAND, MIN_H = 184.0, 48.0, 48.0, 10.0, 16.0, 148.0, 40.0, 72.0, 56.0
 TITLE, TITLE_LINE, SMALL, SMALL_LINE, PER_ROW = 13.0, 17.0, 11.0, 14.0, 4
-HEAD, HEAD_HALF, SHIFT, PILL_H, PILL_MAX = 10.0, 4.0, 6.0, 18.0, 240.0
+HEAD, HEAD_HALF, SHIFT = 10.0, 4.0, 6.0
+BADGE_R, BADGE_AT, BADGE_STEP, LIST_LINE, LIST_GAP, LIST_INDENT, LIST_SIZE = 9.0, 24.0, 20.0, 17.0, 6.0, 28.0, 13.0
 SLATE, LINE, PALE = '#64748b', '#94a3b8', '#cbd5e1'
 NOTE = "Arrows show the author's hypotheses, not proven causes"
 Box = tuple[float, float, float, float]       # x, y, width, height
@@ -108,30 +109,8 @@ def _edge_point(b: Box, toward: tuple[float, float]) -> tuple[float, float]:
     return (_round(mx + dx * t), _round(my + dy * t))
 
 
-def _hit(a: Box, b: Box, grow: float) -> bool:
-    return a[0] < b[0] + b[2] + grow and b[0] < a[0] + a[2] + grow and a[1] < b[1] + b[3] + grow and b[1] < a[1] + a[3] + grow
-
-
-def _meets(p: tuple[float, float], q: tuple[float, float], r: Box, grow: float) -> bool:
-    """A segment meets a rectangle grown by ``grow`` (Liang-Barsky)."""
-    x0, x1, y0, y1 = r[0] - grow, r[0] + r[2] + grow, r[1] - grow, r[1] + r[3] + grow
-    dx, dy = q[0] - p[0], q[1] - p[1]
-    t0, t1 = 0.0, 1.0
-    for pp, qq in ((-dx, p[0] - x0), (dx, x1 - p[0]), (-dy, p[1] - y0), (dy, y1 - p[1])):
-        if pp == 0:
-            if qq < 0:
-                return False
-            continue
-        s = qq / pp
-        if pp < 0:
-            if s > t1:
-                return False
-            t0 = max(t0, s)
-        else:
-            if s < t0:
-                return False
-            t1 = min(t1, s)
-    return True
+def _near_box(c: tuple[float, float], r: Box) -> float:
+    return math.hypot(c[0] - min(max(c[0], r[0]), r[0] + r[2]), c[1] - min(max(c[1], r[1]), r[1] + r[3]))
 
 
 def build(view: parse.Record, document: Mapping[str, Any], diagnostics: list[dict[str, Any]]) -> tuple[list[dict[str, Any]], tuple[float, float] | None] | None:
@@ -205,10 +184,13 @@ def build(view: parse.Record, document: Mapping[str, Any], diagnostics: list[dic
         c += TITLE_LINE * len(i['title'])
         prims += [kit.label(text, b[0] + PAD, c + 4 + SMALL + SMALL_LINE * k, SMALL, {'opacity': 0.7}) for k, text in enumerate(i['details'])]
         box_items.append(kit.item(o.id, kit.bounds(*b), prims))
-    # the hypotheses
+    # the hypotheses: an arrow and a number badge each; the whole text is in the numbered list under the caption
     kept = {(link['from'], link['to']): link for link in result['links']}
     drawn: set[tuple[str, str]] = set()
-    arrows: list[dict[str, Any]] = []
+    link_items: list[dict[str, Any]] = []
+    badge_items: list[dict[str, Any]] = []
+    badges: list[tuple[float, float]] = []
+    listed: list[tuple[int, str]] = []
     for e in ends:
         if e is None:
             continue
@@ -219,6 +201,7 @@ def build(view: parse.Record, document: Mapping[str, Any], diagnostics: list[dic
         if link is None or pair in drawn or a is None or z is None:
             continue
         drawn.add(pair)
+        number = result['links'].index(link) + 1
         ca, cz = (a[0] + a[2] / 2, a[1] + a[3] / 2), (z[0] + z[2] / 2, z[1] + z[3] / 2)
         length = math.hypot(cz[0] - ca[0], cz[1] - ca[1])
         ux, uy = (cz[0] - ca[0]) / length, (cz[1] - ca[1]) / length
@@ -226,34 +209,45 @@ def build(view: parse.Record, document: Mapping[str, Any], diagnostics: list[dic
         e0, e1 = _edge_point(a, cz), _edge_point(z, ca)
         p0, p1 = (_round(e0[0] + sx), _round(e0[1] + sy)), (_round(e1[0] + sx), _round(e1[1] + sy))
         span = math.hypot(p1[0] - p0[0], p1[1] - p0[1])
-        arrows.append({'rel': rel, 'link': link, 'p0': p0, 'p1': p1, 'd': ((p1[0] - p0[0]) / span, (p1[1] - p0[1]) / span)})
-    heads = [(k['p1'][0] - HEAD, k['p1'][1] - HEAD, 2 * HEAD, 2 * HEAD) for k in arrows]
-    link_items: list[dict[str, Any]] = []
-    pills: list[Box] = []
-    for k in arrows:
-        p0, p1, d, link = k['p0'], k['p1'], k['d'], k['link']
+        d = ((p1[0] - p0[0]) / span, (p1[1] - p0[1]) / span)
         base = (p1[0] - HEAD * d[0], p1[1] - HEAD * d[1])
         prims = [kit.line(p0, p1, SLATE, 1.5), kit.polygon([p1, (_round(base[0] - HEAD_HALF * d[1]), _round(base[1] + HEAD_HALF * d[0])),
                                                              (_round(base[0] + HEAD_HALF * d[1]), _round(base[1] - HEAD_HALF * d[0]))], SLATE, SLATE, 1)]
-        bx, by, bw, bh = min(p0[0], p1[0]), min(p0[1], p1[1]), abs(p1[0] - p0[0]), abs(p1[1] - p0[1])
-        text = ' '.join(t for t in (link['hypothesis'], '(%s)' % link['strength'] if link['strength'] else '') if t)
-        if text:
-            tw = kit.estimate(text, SMALL)
-            mid = (_round((p0[0] + p1[0]) / 2), _round((p0[1] + p1[1]) / 2))
-            pill: Box = (_round(mid[0] - (tw + 10) / 2), _round(mid[1] - PILL_H / 2), _round(tw + 10), PILL_H)
-            others = [*boxes.values(), *label_boxes, *pills, *heads]
-            free = tw <= PILL_MAX and not any(_hit(pill, b, 4) for b in others) and not any(o is not k and _meets(o['p0'], o['p1'], pill, 4) for o in arrows)
-            if free:
-                pills.append(pill)
-                prims += [kit.rounded(pill[0], pill[1], pill[2], pill[3], '#ffffff', PALE, 4, 1), kit.label(text, mid[0], mid[1] + 4, SMALL, {'text-anchor': 'middle'})]
-                lft, tp = min(bx, pill[0]), min(by, pill[1])
-                rgt, bt = max(bx + bw, pill[0] + pill[2]), max(by + bh, pill[1] + pill[3])
-                bx, by, bw, bh = lft, tp, rgt - lft, bt - tp
-        link_items.append(kit.item(k['rel'].id, kit.bounds(bx, by, bw, bh), prims, 'relations'))
+        link_items.append(kit.item(rel.id, kit.bounds(min(p0[0], p1[0]), min(p0[1], p1[1]), abs(p1[0] - p0[0]), abs(p1[1] - p0[1])), prims, 'relations'))
+        d0 = min(BADGE_AT, span / 2)
+        obstacles = [*boxes.values(), *label_boxes]
+        at = (_round(p0[0] + d[0] * d0 + sx), _round(p0[1] + d[1] * d0 + sy))
+        for k in range(4):
+            found = None
+            for dist in (d0 + BADGE_STEP * k, span - d0 - BADGE_STEP * k):
+                if not 0 < dist < span:
+                    continue
+                c = (_round(p0[0] + d[0] * dist + sx), _round(p0[1] + d[1] * dist + sy))
+                if not any(math.hypot(o[0] - c[0], o[1] - c[1]) < 2 * BADGE_R + 2 for o in badges) and not any(_near_box(c, r) < BADGE_R + 2 for r in obstacles):
+                    found = c
+                    break
+            if found is not None:
+                at = found
+                break
+        badges.append(at)
+        bx, by = _round(at[0] - BADGE_R), _round(at[1] - BADGE_R)
+        badge_items.append(kit.item('view', kit.bounds(bx, by, 2 * BADGE_R, 2 * BADGE_R),
+                                    [kit.oval(bx, by, 2 * BADGE_R, 2 * BADGE_R, '#ffffff', '#1e293b', 1.5),
+                                     kit.label(str(number), at[0], _round(at[1] + 4), SMALL, {'font-weight': 600, 'text-anchor': 'middle'})]))
+        listed.append((number, '%s to %s: %s%s' % (kit.title_of(a_rec), kit.title_of(z_rec), link['hypothesis'] or '(no hypothesis written)',
+                                                  ' (%s)' % link['strength'] if link['strength'] else '')))
     note_w = kit.estimate(NOTE, 13)
     marks = [kit.item('view', kit.bounds(left, note_top, note_w, 20), [kit.label(NOTE, left, note_top + 15, 13, {'font-style': 'italic'})])]
     text = caption(len(result['bands']), len(objects), len(result['links']))
     wide = kit.estimate(text, 13) + 16
     marks.append(kit.item('view', kit.bounds(left, bottom + 24, wide, 28),
                           [kit.rounded(left, bottom + 24, wide, 28, '#f8fafc', LINE, 6, 1), kit.label(text, left + 8, bottom + 24 + 19, 13, {'font-weight': 600})]))
-    return band_items + link_items + box_items + marks + kit.note_items(view, document, right + 24, first_top), None
+    list_y = bottom + 24 + 28 + 20
+    for number, entry in listed:
+        lines = kit.wrap(entry, band_w - LIST_INDENT, LIST_SIZE)
+        height = LIST_LINE * len(lines)
+        marks.append(kit.item('view', kit.bounds(left, list_y, band_w, height),
+                              [kit.label('%d.' % number, left, list_y + 13, LIST_SIZE, {'font-weight': 600}),
+                               *[kit.label(t, left + LIST_INDENT, list_y + 13 + LIST_LINE * i, LIST_SIZE) for i, t in enumerate(lines)]]))
+        list_y += height + LIST_GAP
+    return band_items + link_items + box_items + badge_items + marks + kit.note_items(view, document, right + 24, first_top), None

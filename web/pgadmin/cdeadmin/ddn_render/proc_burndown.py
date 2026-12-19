@@ -25,6 +25,7 @@ from . import procplot as P
 COLOUR = '#337DB7'                   # the first colour of the chart palette
 GRID, AXIS, PALE, FRAME = '#e2e8f0', '#64748b', '#f8fafc', '#94a3b8'
 SLOT, MIN_W, H, AXIS_W, PLOT_TOP, LEGEND_GAP, SAMPLE, R = 56, 280, 240, 56, 58, 16, 24, 4
+UNIT_Y, NUM_SIZE = 32, 11
 
 
 def _r12(value: float) -> float:
@@ -109,7 +110,7 @@ def build(view: parse.Record, document: Mapping[str, Any], diagnostics: list[dic
         plot.append(P.label(number_label(tick), px - 6, y + 4, 10, P.INK, **{'text-anchor': 'end'}))
     plot.append(P.path('M%s,%sV%sH%s' % (P.n(px), P.n(plot_top), P.n(plot_bottom), P.n(plot_right)), 'none', AXIS, 1.5))
     if unit:
-        plot.append(P.label(P.cut(unit, W, 12), px, top + 40, 12, P.INK))
+        plot.append(P.label(P.cut(unit, W, 12), px, top + UNIT_Y, 12, P.INK))
     if not n:
         plot.append(P.label('No days written', px + W / 2, plot_top + H / 2, 14, P.INK, **{'text-anchor': 'middle', 'opacity': 0.7}))
     out.append(P.mark('view', {'x': left, 'y': top, 'width': AXIS_W + W, 'height': PLOT_TOP + H + 24}, plot))
@@ -147,7 +148,10 @@ def build(view: parse.Record, document: Mapping[str, Any], diagnostics: list[dic
         if d['remaining'] is not None:
             y = y_of(d['remaining'])
             prims.append(P.oval({'x': x - R, 'y': y - R, 'width': 2 * R, 'height': 2 * R}, COLOUR, '#ffffff', 1.5))
-            prims.append(P.label(js_number(d['remaining']), x, y - 9, 11, P.INK, **{'text-anchor': 'middle', 'font-weight': 600}))
+            # the number stands over its point, never further left than 4 right of the vertical axis
+            number = js_number(d['remaining'])
+            number_x = max(x, px + 4 + P.estimate(number, NUM_SIZE) / 2)
+            prims.append(P.label(number, number_x, y - 9, NUM_SIZE, P.INK, **{'text-anchor': 'middle', 'font-weight': 600}))
         if d['label']:
             prims.append(P.label(P.cut(d['label'], slot - 4, 10), x, plot_bottom + 18, 10, P.INK, **{'text-anchor': 'middle'}))
         out.append(P.mark(d['id'], {'x': px + i * slot, 'y': plot_top, 'width': slot, 'height': H + 24}, prims))
