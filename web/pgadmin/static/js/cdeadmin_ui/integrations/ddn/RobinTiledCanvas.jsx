@@ -399,6 +399,10 @@ export function serializeRobinSceneToSvg(scene, tilesOverride = null) {
   }
 
   for (const w of merged.widgets) {
+    if (w.widget_kind === 'drawing') {
+      out.push(`<g>${w.markup || ''}</g>`);
+      continue;
+    }
     out.push(
       `<g><rect x="${w.x}" y="${w.y}" width="${w.width}" height="${w.height}" rx="8" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"/>`,
       `<rect x="${w.x}" y="${w.y}" width="${w.width}" height="34" rx="8" fill="#f1f5f9"/>`,
@@ -421,6 +425,14 @@ export function serializeRobinSceneToSvg(scene, tilesOverride = null) {
  * colour per cell, from its conditional formatting) and, when the host passes `onSelectMark`, rows that can be clicked and a `selectedMark`
  * (the first cell's text) that keeps its row at full strength while the others are dimmed. Without them it draws as it always did.
  */
+/*
+ * A drawing made by the host renderer exactly as the DDN reference draws it (the scene's primitives written as SVG by the server, which escapes every
+ * value and writes only the elements and attributes of the DDN rendering foundations). It is drawn as given: no layout, hover or editing here.
+ */
+function HostDrawingSvg({widget}) {
+  return <g data-cdeadmin-host-drawing="true" dangerouslySetInnerHTML={{__html: widget.markup || ''}} />;
+}
+
 function DataGridWidgetSvg({widget, onSelectMark = null, selectedMark = ''}) {
   const {x, y, width, height, title, headers = [], rows = []} = widget;
   const colCount = Math.max(1, headers.length);
@@ -1909,6 +1921,9 @@ export function RobinTiledCanvas({
             }
             if (w.widget_kind === 'screen_frame') {
               return <ScreenFrameWidgetSvg key={w.id} widget={w} />;
+            }
+            if (w.widget_kind === 'drawing') {
+              return <HostDrawingSvg key={w.id} widget={w} />;
             }
             return null;
           })}

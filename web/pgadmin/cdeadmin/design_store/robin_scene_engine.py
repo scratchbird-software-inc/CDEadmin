@@ -1517,6 +1517,37 @@ def _compile_cube_matrix_or_grid(
     }]
 
 
+
+def _host_drawn(profile: str) -> bool:
+    """Whether ddn_render draws this profile with a drawing of its own (the process and Agile diagrams, charts and geographic charts)."""
+    from ..ddn_render import chart_geo, scene as host_scene
+    return bool(profile) and (profile in host_scene.PROCESS_MODULES or profile.startswith('chart.') or chart_geo.is_geo(profile))
+
+
+def _compile_host_drawing(
+    ddn_text: str, ddn_sha: str, view_id: str, profile: str, views: list[dict[str, Any]], tile_size: int,
+) -> dict[str, Any] | None:
+    """The view as one ``drawing`` widget carrying the host renderer's SVG, or ``None`` when the host renderer cannot draw it (the caller falls back)."""
+    from ..ddn_render import painter, scene as host_scene
+    try:
+        built = host_scene.build_scene(ddn_text, view_id)
+        x, y, width, height = painter.scene_bounds(built)
+        if width <= 0 or height <= 0 or not built.get('items'):
+            return None
+        svg = painter.draw_scene(built)
+    except Exception:  # noqa: BLE001 - a document the host renderer refuses is drawn by the graph engine as before
+        return None
+    inner = svg[svg.index('>') + 1:svg.rindex('</svg>')]
+    widget = {
+        'id': 'host-drawing', 'widget_kind': 'drawing', 'title': '', 'x': x, 'y': y, 'width': width, 'height': height, 'markup': inner,
+    }
+    # the tiles are large enough that a drawing touches at most four (the scene's padding straddles the origin); the client keeps one copy by id
+    size = max(int(tile_size), int(max(abs(x) + width, abs(y) + height)) + 1)
+    bounds = _compute_overall_bounds([], [], [], [widget], size)
+    manifest, by_coord = _slice_scene_into_tiles(ddn_sha, view_id, size, [], [], [], [widget], bounds)
+    return _assemble_scene(ddn_sha, view_id, profile, views, size, bounds, [], [], [], [widget], manifest, by_coord)
+
+
 def compile_robin_scene(
     ddn_text: str,
     *,
@@ -1599,6 +1630,14 @@ def compile_robin_scene(
         cached = GLOBAL_ROBIN_SCENE_CACHE.get(ddn_sha, sel_vid, tile_size)
         if cached is not None:
             return cached
+
+    # Views of a profile the host renderer (ddn_render) draws as the DDN reference does: one drawing, not nodes and lines
+    if _host_drawn(sel_profile):
+        drawing = _compile_host_drawing(ddn_text, ddn_sha, sel_vid, sel_profile, views, tile_size)
+        if drawing is not None:
+            if use_cache and not pinned_positions:
+                GLOBAL_ROBIN_SCENE_CACHE.put(ddn_sha, sel_vid, tile_size, drawing)
+            return drawing
 
     # Cube Matrix / Aggregation Grid views
     if sel_vid in ('cube_usage_matrix', 'cube_aggregation_grid') or sel_profile in (
