@@ -59,8 +59,9 @@ def names(value: Any) -> list[str]:
     return out
 
 
-def _issue(code: str, message: str, key: str | None, error: bool = False) -> dict[str, Any]:
-    return {'code': code, 'severity': 'error' if error else 'warning', 'message': message, 'target': key}
+def _issue(code: str, message: str, key: str | None, error: bool = False, incomplete: bool = False) -> dict[str, Any]:
+    # ``incomplete``: only missing, a warning in a draft and an error in a review (``scene.build_scene(review=True)``)
+    return {'code': code, 'severity': 'error' if error else 'warning', 'message': message, 'target': key, **({'incomplete': True} if incomplete else {})}
 
 
 def analyse(groups_in: Sequence[Mapping[str, Any]], notes_in: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
@@ -185,7 +186,7 @@ def analyse(groups_in: Sequence[Mapping[str, Any]], notes_in: Sequence[Mapping[s
         if not b['notes']:
             issues.append(_issue('DDN-AFFINITY-EMPTY', 'This group has no note: put the notes written for this group inside it', b['key']))
     for n in loose:
-        issues.append(_issue('DDN-AFFINITY-UNGROUPED', 'This note is in no group: write it inside a group', n['key']))
+        issues.append(_issue('DDN-AFFINITY-UNGROUPED', 'This note is in no group: write it inside a group', n['key'], incomplete=True))
     return {'blocks': blocks, 'groups': len(group_blocks), 'notes': len(every), 'pins': sum(1 for n in every if n['pin']), 'issues': issues}
 
 

@@ -42,7 +42,7 @@ def stage_name(stage: str) -> str:
 
 
 def _issue(code: str, message: str, key: str | None = None, incomplete: bool = False, error: bool = False) -> dict[str, Any]:
-    return {'code': code, 'severity': 'error' if error else 'warning', 'message': message, 'target': key if key else 'view'}
+    return {'code': code, 'severity': 'error' if error else 'warning', 'message': message, 'target': key if key else 'view', **({'incomplete': True} if incomplete else {})}
 
 
 def analyse(stages: Sequence[Mapping[str, Any]], inputs: Sequence[Mapping[str, Any]], links: Sequence[Mapping[str, Any]], prompt: Any,

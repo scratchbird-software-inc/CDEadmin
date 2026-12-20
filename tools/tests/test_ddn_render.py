@@ -680,3 +680,27 @@ class BarCharts(unittest.TestCase):
         self.assertEqual(chart.number_text(1.4000000000000001), '1.4')
         self.assertEqual(chart.number_text(123456.0), '123460')
         self.assertEqual(chart.number_text(0.0), '0')
+
+
+class ReviewFlagTests(unittest.TestCase):
+    """A diagnostic marked ``incomplete`` is a warning in a draft and an error in a review; a wrong value is an error in both (the reference's ``review`` flag)."""
+
+    def test_apply_review_promotes_only_the_incomplete_ones(self):
+        from pgadmin.cdeadmin.ddn_render import scene
+        found = [{'code': 'A', 'severity': 'warning', 'incomplete': True}, {'code': 'B', 'severity': 'error'}, {'code': 'C', 'severity': 'warning'}]
+        scene.apply_review(found, True)
+        self.assertEqual([d['severity'] for d in found], ['error', 'error', 'warning'])
+        scene.apply_review(found, False)
+        self.assertEqual([d['severity'] for d in found], ['warning', 'error', 'warning'])
+
+    def test_a_profile_without_its_prompt_is_a_warning_in_a_draft_and_an_error_in_review(self):
+        from pgadmin.cdeadmin.ddn_render import scene
+        if not CONFORMANCE.is_dir():
+            self.skipTest('the DDN conformance set is not checked out')
+        source = (CONFORMANCE / 'ddn').glob('*brain*.ddn')
+        cases = [p for p in sorted(source) if 'prompt' in p.name or 'no-prompt' in p.name]
+        for path in cases or sorted((CONFORMANCE / 'ddn').glob('*brain*.ddn')):
+            draft = [d for d in scene.build_scene(path.read_text(encoding='utf-8'))['diagnostics'] if d.get('incomplete')]
+            review = [d for d in scene.build_scene(path.read_text(encoding='utf-8'), review=True)['diagnostics'] if d.get('incomplete')]
+            self.assertEqual([d['severity'] for d in draft], ['warning'] * len(draft))
+            self.assertEqual([d['severity'] for d in review], ['error'] * len(review))

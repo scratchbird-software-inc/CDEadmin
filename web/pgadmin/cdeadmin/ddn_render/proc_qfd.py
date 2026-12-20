@@ -51,7 +51,7 @@ def band(value: float) -> int:
 
 
 def _issue(code: str, message: str, key: str | None = None, flag: str | None = None) -> dict[str, Any]:
-    return {'code': code, 'severity': 'error' if flag == 'error' else 'warning', 'message': message, 'target': key or 'view'}
+    return {'code': code, 'severity': 'error' if flag == 'error' else 'warning', 'message': message, 'target': key or 'view', **({'incomplete': True} if flag == 'incomplete' else {})}
 
 
 def _weight(value: Any) -> tuple[float | None, str, str]:

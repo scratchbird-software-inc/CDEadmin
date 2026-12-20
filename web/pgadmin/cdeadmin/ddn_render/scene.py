@@ -441,9 +441,20 @@ def _view_target(scene: dict[str, Any], view_id: str) -> dict[str, Any]:
     return scene
 
 
+def apply_review(diagnostics: Sequence[dict[str, Any]], review: bool) -> None:
+    """A diagnostic marked ``incomplete`` says something is only missing (a value, a prompt, a baseline): a warning while the file is a draft or in progress and an
+    error when it is in review (``completeProfileDiagnostics(..., review)`` in the reference). A wrong value is an error either way and carries no mark."""
+    for d in diagnostics:
+        if d.get('incomplete'):
+            d['severity'] = 'error' if review else 'warning'
+
+
 def build_scene(text: str, view_id: str | None = None, *, reference_root: Path | None = None, _inclusion_path: Sequence[str] = (), _panel_depth: int = 0,
-                geography: Mapping[str, Any] | None = None) -> dict[str, Any]:
+                geography: Mapping[str, Any] | None = None, review: bool = False) -> dict[str, Any]:
+    """The scene of a view. ``review`` is True when the document is being reviewed (the status In-review or a check before it): the diagnostics marked ``incomplete``
+    are then errors instead of warnings (:func:`apply_review`)."""
     scene = _build_scene(text, view_id, reference_root=reference_root, _inclusion_path=_inclusion_path, _panel_depth=_panel_depth, geography=geography)
+    apply_review(scene.get('diagnostics') or (), review)
     scene = _view_target(scene, scene['view'])
     own = next((r for r in parse.read_document(text)['records'] if r.kind == 'view' and r.id == scene['view']), None)
     theme = _path(own.props, 'style', 'theme') if own is not None else None

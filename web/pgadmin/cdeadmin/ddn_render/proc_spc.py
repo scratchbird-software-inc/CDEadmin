@@ -55,8 +55,8 @@ def _written(value: Any) -> str:
     return value if isinstance(value, str) else js_number(value) if isinstance(value, (int, float)) and not isinstance(value, bool) else 'true' if value is True else 'false' if value is False else str(value)
 
 
-def _issue(code: str, message: str, key: str | None, severity: str = 'warning') -> dict[str, Any]:
-    return {'code': code, 'severity': severity, 'message': message, 'target': key}
+def _issue(code: str, message: str, key: str | None, severity: str = 'warning', incomplete: bool = False) -> dict[str, Any]:
+    return {'code': code, 'severity': severity, 'message': message, 'target': key, **({'incomplete': True} if incomplete else {})}
 
 
 def compute(inputs: Sequence[Mapping[str, Any]], unit: Any, baseline_option: Any) -> dict[str, Any]:
@@ -97,7 +97,7 @@ def compute(inputs: Sequence[Mapping[str, Any]], unit: Any, baseline_option: Any
     elif valid < 2:
         usable = False
         if inputs:
-            issues.append(_issue('DDN-SPC-BASELINE', 'The baseline has %d valid point%s; at least 2 are needed to compute the limits' % (valid, '' if valid == 1 else 's'), None))
+            issues.append(_issue('DDN-SPC-BASELINE', 'The baseline has %d valid point%s; at least 2 are needed to compute the limits' % (valid, '' if valid == 1 else 's'), None, incomplete=True))
     previous, count = None, 0
     with_mr = []
     for r in rows:

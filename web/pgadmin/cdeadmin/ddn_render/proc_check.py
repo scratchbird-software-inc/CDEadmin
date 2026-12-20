@@ -98,8 +98,8 @@ def analyse(rows_in: Sequence[Mapping[str, Any]], columns_in: Any = None) -> dic
     """``computeCheck``: the columns, the cells, the sums and the diagnostics. Each input has ``key``, ``title`` and optionally ``kind``, ``group``, ``note``, ``counts``."""
     issues: list[dict[str, Any]] = []
 
-    def add(code: str, message: str, key: str | None = None, error: bool = False) -> None:
-        issues.append({'code': code, 'severity': 'error' if error else 'warning', 'message': message, 'target': key})
+    def add(code: str, message: str, key: str | None = None, error: bool = False, incomplete: bool = False) -> None:
+        issues.append({'code': code, 'severity': 'error' if error else 'warning', 'message': message, 'target': key, **({'incomplete': True} if incomplete else {})})
     for r in rows_in:
         kind = clean(r.get('kind'))
         if kind and kind != KIND:
@@ -168,7 +168,7 @@ def analyse(rows_in: Sequence[Mapping[str, Any]], columns_in: Any = None) -> dic
     if not rows:
         add('DDN-CHECK-EMPTY', 'No category is written')
     if not columns:
-        add('DDN-CHECK-COLUMNS', 'No column can be determined: write check_columns or counts')
+        add('DDN-CHECK-COLUMNS', 'No column can be determined: write check_columns or counts', None, False, True)
     return {'columns': columns, 'rows': rows, 'repeated': repeated, 'column_totals': column_totals, 'grand': sum(totals) if totals else None, 'issues': issues}
 
 

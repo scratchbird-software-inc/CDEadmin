@@ -90,8 +90,8 @@ def analyse(rounds_in: Sequence[Mapping[str, Any]], objects_in: Sequence[Mapping
     object_keys = {o['key'] for o in objects_in}
     by_key = {o['key']: o for o in objects_in}
 
-    def add(code: str, severity: str, message: str, key: str | None) -> None:
-        issues.append({'code': code, 'severity': severity, 'message': message, 'target': key or 'view'})
+    def add(code: str, severity: str, message: str, key: str | None, incomplete: bool = False) -> None:
+        issues.append({'code': code, 'severity': severity, 'message': message, 'target': key or 'view', **({'incomplete': True} if incomplete else {})})
     for r in rounds_in:
         kind = kit.text_of(r.get('kind'))
         if kind and kind != 'round':
@@ -222,9 +222,9 @@ def analyse(rounds_in: Sequence[Mapping[str, Any]], objects_in: Sequence[Mapping
     if not rounds:
         add('DDN-MVOTE-EMPTY', 'warning', 'No round, item or ballot is written', None)
     if not question_text:
-        add('DDN-MVOTE-QUESTION', 'warning', 'No question is written', None)
+        add('DDN-MVOTE-QUESTION', 'warning', 'No question is written', None, True)
     if any_ballot and not allowance_text:
-        add('DDN-MVOTE-ALLOWANCE', 'warning', 'Ballots are written but no allowance', None)
+        add('DDN-MVOTE-ALLOWANCE', 'warning', 'Ballots are written but no allowance', None, True)
     return {'rounds': rounds, 'issues': issues, 'allowance': allowance}
 
 

@@ -73,10 +73,11 @@ def analyse(features_in: Sequence[Mapping[str, Any]], objects_in: Sequence[Mappi
     issues: list[dict[str, Any]] = []
     table = parse_table(table_in)
 
-    def add(code: str, message: str, key: str | None = None, error: bool = False) -> None:
-        issues.append({'code': code, 'severity': 'error' if error else 'warning', 'message': message, 'target': key if key is not None else 'view'})
+    def add(code: str, message: str, key: str | None = None, error: bool = False, incomplete: bool = False) -> None:
+        issues.append({'code': code, 'severity': 'error' if error else 'warning', 'message': message, 'target': key if key is not None else 'view',
+                       **({'incomplete': True} if incomplete else {})})
     if not table['written']:
-        add('DDN-KANO-TABLE', 'No kano_table is written')
+        add('DDN-KANO-TABLE', 'No kano_table is written', None, False, True)
     if table['bad']:
         add('DDN-KANO-TABLE', 'A kano_table part must read functional/dysfunctional=category with the fixed answer and category words', None, True)
     if table['repeated']:
