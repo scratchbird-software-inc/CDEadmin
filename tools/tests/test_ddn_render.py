@@ -335,6 +335,9 @@ class RouteGeometryTests(unittest.TestCase):
 
     def test_rounded_and_clean(self):
         self.assertEqual(routing.rounded([(0, 0), (100, 0), (100, 100)], 10), 'M0,0L90,0Q100,0 100,10L100,100')
+        # A route of one point (a zero-length connection) has no segment to cross; it used to raise IndexError.
+        self.assertEqual(routing.crossing([(5, 7)], [[(0, 0), (10, 10)]]), 'M5,7')
+        self.assertEqual(routing.crossing([], []), '')
         self.assertEqual(routing.rounded([(0, 0), (100, 0), (100, 8)], 10), 'M0,0L96,0Q100,0 100,4L100,8')
         self.assertEqual(routing.clean([(0, 0), (0, 0), (50, 0), (100, 0), (100, 50), (100, 50)]), [(0, 0), (100, 0), (100, 50)])
         self.assertEqual(routing.rounded([(0, 0)], 10), '')

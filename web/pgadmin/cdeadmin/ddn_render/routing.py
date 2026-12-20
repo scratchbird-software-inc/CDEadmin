@@ -155,6 +155,8 @@ def route_intersects(points: Sequence[Point], box: Box) -> bool:
 
 def crossing(points: Sequence[Point], prior: Sequence[Sequence[Point]], mode: str = 'gap') -> str:
     """Section 5: the path of a route with its crossings of earlier routes marked as a gap, a bridge or a square bridge."""
+    if len(points) < 2:                                   # a route of one point has no segment to cross
+        return 'M%s,%s' % (_num(points[0][0]), _num(points[0][1])) if points else ''
     arc = [0.0]
     for i in range(1, len(points)):
         arc.append(arc[-1] + math.hypot(points[i][0] - points[i - 1][0], points[i][1] - points[i - 1][1]))
