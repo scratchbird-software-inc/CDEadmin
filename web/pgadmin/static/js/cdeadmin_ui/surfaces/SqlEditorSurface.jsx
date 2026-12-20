@@ -255,6 +255,9 @@ LiveDrawerView.propTypes = {
  *   - Shared Multi-Format Export Dialog (`CSV/TSV`, `XLSX`, `ODS`, `PDF`, `JSON`, `SQL`)
  *   - Focus-merged Top Menus (`Query 15`, `Edit 20`, `View 25`, `Window 70`) + Firebird Close Guard
  */
+// Drawer panels that have a tab in the shell's right-drawer bar (ids match the rightViews registered below).
+const DRAWER_TAB_PANELS = new Set(['snippets', 'visual_inspector', 'history', 'macros', 'scratch', 'notifications', 'ai']);
+
 export default function SqlEditorSurface({
   endpointLabel = '',
   engineId = 'relational',
@@ -541,10 +544,29 @@ export default function SqlEditorSurface({
         if (curInst && !curInst.rightOpen) {
           curShell.toggleInstanceRightDrawer?.(instId);
         }
+        // Keep the shell's drawer tab bar on the panel actually shown.
+        if (merged.panel && curInst?.rightMode !== merged.panel) {
+          curShell.updateInstance?.(instId, {rightMode: merged.panel});
+        }
       }
     },
     [instId]
   );
+
+  // A click on a drawer tab changes the shell's rightMode only; follow it so the content matches the highlighted tab.
+  const shellRightMode = shell?.instances?.find((i) => i.instanceId === instId)?.rightMode;
+  useEffect(() => {
+    if (!shellRightMode || !instId) return;
+    const current = drawerStateRef.current.panel;
+    if (shellRightMode === current) return;
+    if (DRAWER_TAB_PANELS.has(shellRightMode)) {
+      const merged = {...drawerStateRef.current, panel: shellRightMode};
+      drawerStateRef.current = merged;
+      setDrawerState(merged);
+    } else {
+      shellRef.current?.updateInstance?.(instId, {rightMode: current});
+    }
+  }, [shellRightMode, instId]);
 
   // Macros are snippets with a chord (data_navigator_surfaces.rst MAC-01). They need the whole list, not the drawer's filtered one.
   const [macroSnippets, setMacroSnippets] = useState(EMPTY_ARRAY);

@@ -703,6 +703,26 @@ describe('Surface 2 — SqlEditorSurface & SurfaceExportDialog', () => {
     }));
   });
 
+  test('a click on a right-drawer tab switches the drawer content, and a menu action moves the highlighted tab', async () => {
+    const postMock = jest.fn(async ({request}) => {
+      if (request.sub_action === 'list_snippets') return {snippets: [], available_tabs: [], available_tags: [], active_tags: [], tag_mode: 'and'};
+      return makeSqlHostResponse();
+    });
+    await act(async () => {
+      render(<TestShell><SqlSurfaceLauncher postMock={postMock} /></TestShell>);
+    });
+    await act(async () => { fireEvent.click(screen.getByRole('button', {name: 'Scratch Pad'})); });
+    const bar = () => within(document.querySelector('[aria-label="Right Side Drawer"]'));
+    expect(screen.getByRole('textbox', {name: 'Scratch Pad'})).toBeInTheDocument();
+    // The drawer's own tab bar selects the panel (it used to change only the highlight).
+    await act(async () => { fireEvent.click(bar().getByRole('button', {name: 'Macros'})); });
+    expect(document.querySelector('[data-cdeadmin-qa-key="sql-surface-macros"]')).not.toBeNull();
+    expect(screen.queryByRole('textbox', {name: 'Scratch Pad'})).toBeNull();
+    await act(async () => { fireEvent.click(bar().getByRole('button', {name: 'Scratch Pad'})); });
+    expect(screen.getByRole('textbox', {name: 'Scratch Pad'})).toBeInTheDocument();
+    expect(document.querySelector('[data-cdeadmin-qa-key="sql-surface-macros"]')).toBeNull();
+  });
+
   test('the Scratch Pad view keeps text for the tab and offers insert and replace', async () => {
     const postMock = jest.fn(async () => makeSqlHostResponse());
     await act(async () => {
