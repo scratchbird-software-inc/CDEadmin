@@ -95,8 +95,8 @@ Note that we have not recorded a browser run of every DuckDB screen. "Implemente
 ## In progress
 
 - **Moving the shipped library to DuckDB 2.0.** Reason: the shipped library stays at 1.5.2 until the project decides. Support for the 1.5 line ends on 1 March 2027.
-- **Evidence for the 1.5.2 build.** Reason: on the test machine two provenance tests failed because the installed DuckDB binary is not the exact build the evidence was recorded against. This is a record-keeping mismatch, not a found fault, but "every test passes on both versions" is not proven there.
-- **Test results.** Reason: tests exist (46 files plus 15 browser-side test files). A partial run on 13 Dec had 56 passed and 1 failed in the first group, and a longer run stopped early at the same failure. The failures were the evidence mismatch above. A full pass count was not established, and the 2.0.1 results were not re-run.
+- **Evidence for the 1.5.2 build.** On 19 Dec 2026 the 46 DuckDB test files passed on 1.5.2 with no failures, including the provenance tests that failed on 13 December, so that mismatch no longer shows on the test machine.
+- **Test results.** On 19 Dec 2026 the 46 DuckDB test files ran on both versions: 1.5.2 had 1,065 passed; 2.0.1 had 1,064 passed and 1 skipped; none failed. The 15 browser-side test files were not part of this run.
 - **Remaining diagram and schema changes.** Reason: some changes that need dependent objects to be rebuilt are not yet handled.
 - **SQL editor depth.** Reason: smarter completion for computed arguments, function families and overloads is open. We also note the SQL formatter falls back to a PostgreSQL style rather than native DuckDB formatting.
 - **Extensions and attachments.** Reason: remote database attachments, and copying from extension-backed foreign catalogs, remain open.
@@ -140,4 +140,4 @@ Note that we have not recorded a browser run of every DuckDB screen. "Implemente
 - The demo's saved Analytics job sample reported a DuckDB column problem when it was seeded (finding 6).
 - Earlier, opening the data viewer for some engines including DuckDB failed with a "400" error because one server's view was reused for another. This was fixed on 13 Dec 2026 and checked in the running demo for DuckDB (finding 96).
 
-Documentation last reviewed: 13 December 2026, from the source code and the running demo; see the [engine matrix](Engine-Status-Matrix).
+Documentation last reviewed: 13 December 2026, from the source code and the running demo; see the [engine matrix](Engine-Status-Matrix). Test results were updated on 19 December 2026; the rest was last reviewed on 13 December.

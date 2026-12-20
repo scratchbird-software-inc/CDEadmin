@@ -119,14 +119,14 @@ A count of 94 operations means they are built and described in the app. It does 
 - **Offline repair tools (aria_chk, myisamchk and similar):** these run vendor programs on the server machine. No live run was found.
 - **Converting a table to or from a partition, and exchanging partitions:** the plan is checked, but applying it failed on the 10.11 test server because it needs newer MariaDB syntax. It needs a 12.x test run.
 - **Pre-upgrade table check:** the test needs the exact 12.2.2 tool, and the test machine has 10.11 tools, so the test skips.
-- **Live proof for the 94 operations:** the live test file exists, but it was skipped in the 13 December check because the special MariaDB connection component was not built on the test machine. The notes cite an earlier 10.11 run whose output was not kept. The test run on 13 December was not a pass: about 54 live tests were skipped and several errored, for the reason above.
-- **Tests that need a dedicated test server (index caches, XA, sequences, session blocking, shutdown, diagnostics):** written, but skipped on 13 December.
+- **Live proof for the 94 operations:** on 19 December 2026 the 56 MariaDB test files ran against a live MariaDB 12.2.2 server: 565 passed, 1 failed and 1 was skipped. The earlier 13 December skips (the special connection component was not built on the test machine) no longer occurred. The one failure is a proof-record check: a stored proof file no longer matches its recorded checksum, which points to stale evidence rather than a product fault, but it was not traced. Nothing was run on 10.11 in this pass.
+- **Tests that need a dedicated test server:** the shutdown test is still skipped because it needs a disposable server whose exit can be observed independently. The 19 December run did not skip the index-cache, XA, sequence, session-blocking or diagnostics tests.
 - **Users and roles:** a click-through in a browser was done on 11 December 2026, but the live automated tests did not run on 13 December. Column-level and package-level grants and a Membership tab are not built yet.
 - **Dashboards:** the dashboard menu entries and routing are in place, but the dashboard viewer was not run live for MariaDB.
 - **Search objects:** declared for MariaDB, not run live.
 - **Transfer between databases through a diagram file:** the back end is built, but a MariaDB live run is not recorded.
 - **Backup records:** the record keeping is built, but only a SQLite backup has been shown end to end, not MariaDB.
-- **Logical backup, one follow-up:** `test_threads_and_fallback` errored in the 13 December run, and the backup with a stored password was not run.
+- **Logical backup, one follow-up:** `test_threads_and_fallback` passed in the 19 December run. The backup with a stored password was not run separately.
 - **History in ScratchBird:** the connection is wired, but its testing is deliberately on hold. The local file history is the default.
 - **MariaDB 13.0 and 13.1:** accepted, but their end-of-support dates rest on one reading of the vendor page. 13.0 ends on 31 December 2026.
 - **Windows and macOS:** not checked here. Those teams provide their own evidence.
@@ -172,4 +172,4 @@ A count of 94 operations means they are built and described in the app. It does 
 
 ---
 
-Documentation last reviewed: 13 December 2026, from the source code and the running demo; see the [engine matrix](Engine-Status-Matrix).
+Documentation last reviewed: 13 December 2026, from the source code and the running demo; see the [engine matrix](Engine-Status-Matrix). Test results were updated on 19 December 2026; the rest was last reviewed on 13 December.

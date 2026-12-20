@@ -46,7 +46,17 @@ As of 3 December 2026. The module list comes from ``docs/MODULE_MAP.md``.
        conversion report (``docs/ANALYTICS_CONVERSION_REPORT.md``).
    * - Data & Engine Manager
      - The Data Navigator and SQL Editor work for the six supported databases
-       today. To be finished before the gate.
+       today. To be finished before the gate. *Update, 19 December 2026:* the
+       automated test suites for all six databases ran against live servers
+       (PostgreSQL 1,913 passed; MySQL 2,842 passed, 3 skipped; MariaDB 565
+       passed, 1 failed on a stale proof record, 1 skipped; Firebird 11,649
+       passed with 7 failures fixed the same day; SQLite 1,370 passed, 48
+       skipped; DuckDB 1,065 passed on 1.5.2 and 1,064 passed, 1 skipped on
+       2.0.1). This is test evidence, not a click-through of every screen.
+       Still open before the gate: PostgreSQL still opens the inherited tree
+       by default (gates G-5 to G-7 in :doc:`ui_standard`), the SQL Editor
+       parity checks (G-3), vendor-tool replacements and the live
+       qualification scripts listed on each engine's page.
    * - Design & Planning
      - Includes the ERD designer. The ERD gets **surface fixes only** for now;
        it will be tested against every supported database when we return to it.

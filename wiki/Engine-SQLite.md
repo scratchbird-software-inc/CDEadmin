@@ -14,7 +14,7 @@ SQLite has no server and no user accounts, so some features other databases have
 | Operations defined (things you can do to an object) | 214: 204 complete, 10 blocked (see In progress) |
 | Editing forms | 13 |
 | Tools and openers in menus | 27 |
-| Automated tests with "sqlite" in the name | 1,411 tests in 97 files |
+| Automated tests with "sqlite" in the name | 1,418 tests in 97 files (19 Dec 2026 run) |
 
 **Status legend:** Implemented = built, in the app, tests exist. In progress = built or partly built but depends on an outside tool or is not yet proven live. Planned = not yet built, intended. Not planned = deliberately out, with reason.
 
@@ -106,7 +106,7 @@ SQLite has no server and no user accounts, so some features other databases have
 - **Renaming things that other objects depend on** (views, triggers, full-text content views): built, with about 120 tests, but it calls the outside `sqlite3` command-line program and refuses unless it matches the loaded SQLite exactly. Until ScratchRobin does this natively, it is not counted as done.
 - **Shell inspection (read-only `.schema`, `.tables` and similar):** also relies on the outside `sqlite3` program; a native replacement is intended.
 - **Ten blocked operations:** these need special SQLite builds or platforms that were not available for proof. Two are directory settings (need a helper that is not built on the test machine; one exists only on Windows). Seven are debug-only settings (need a debug build of SQLite). One is a macOS-only locking setting. Refusals are tested; real effects are not.
-- **Reference-version proof:** the full test suite has not been recorded on SQLite 3.53.0. On 13 Dec the suite was run on an older SQLite (3.45.1). It had 152 failures and 16 errors, which were not all diagnosed. Most traced to the older SQLite, a missing outside program or a missing library; 6 rename-test failures were not explained. A separate run of the table-alter tests on 3.53.0 passed (31 of 31). Version 3.35.0 was not run.
+- **Reference-version proof:** on 19 Dec 2026 the 97 SQLite test files ran on SQLite 3.53.0 (the reference version): 1,370 passed, 48 skipped and none failed. The skips depend on the runtime (features it lacks or a missing outside program) and were not itemised. The 13 December failures all came from running on an older SQLite (3.45.1). Version 3.35.0, the minimum, was not run.
 - **Recovery, resumable bulk update, index advisor and session helpers:** built, but their helper libraries were not usable on the test machine, so they are not proven here.
 - **Password question on file databases:** a plain file has no password, but the connect dialog can still ask for one after a restart (findings 46 and 71, partly fixed).
 - **Backup records:** SQLite SQL-script backups are not yet written into the backup history.
@@ -144,4 +144,4 @@ SQLite has no server and no user accounts, so some features other databases have
 - A SQLite connection test on a new file once failed with "not persisted"; this was fixed on a hand check, and an automated test for it is still owed (finding 39).
 - The entity-relationship diagram import was checked through the app on SQLite (finding 55), but the diagram designer still gets surface fixes only until other modules are finished.
 
-Documentation last reviewed: 13 December 2026, from the source code and the running demo; see the [engine matrix](Engine-Status-Matrix).
+Documentation last reviewed: 13 December 2026, from the source code and the running demo; see the [engine matrix](Engine-Status-Matrix). Test results were updated on 19 December 2026; the rest was last reviewed on 13 December.

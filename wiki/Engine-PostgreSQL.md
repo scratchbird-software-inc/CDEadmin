@@ -14,7 +14,7 @@ PostgreSQL is a widely used open-source database. ScratchRobin can register a Po
 | Maintenance, host and similar operations | 78 (73 complete, 5 blocked, 0 draft) |
 | Create, alter, drop and grant entries | 156 |
 | Tool entries on menus | 43 |
-| Automated test files with "postgresql" in the name | 98 (about 981 tests) |
+| Automated test files with "postgresql" in the name | 108 (1,913 tests run on 19 Dec 2026) |
 
 **Status legend.** Implemented = built, in the app, tests exist. In progress = built or partly built but depends on an outside tool or is not yet proven live. Planned = not yet built, intended. Not planned = deliberately out, with the reason.
 
@@ -60,7 +60,7 @@ PostgreSQL is a widely used open-source database. ScratchRobin can register a Po
 
 - Run vacuum, analyze, reindex, cluster, truncate, refresh of materialized views, checkpoint and reload of configuration from the object's menu, each with a plan and a receipt.
 - Reset statistics and move objects between tablespaces.
-- Run diagnostics that ScratchRobin has rebuilt itself, with no outside program: control-file reading, timing and file-sync tests, checksum and structure checks, a benchmark with three built-in scenarios, and WAL archive cleanup. Tests exist, but the comparison tests against the original programs were skipped in the last run.
+- Run diagnostics that ScratchRobin has rebuilt itself, with no outside program: control-file reading, timing and file-sync tests, checksum and structure checks, a benchmark with three built-in scenarios, and WAL archive cleanup. Tests exist and passed in the 19 Dec 2026 run; none were skipped.
 
 ### SQL editor
 
@@ -102,7 +102,7 @@ Each item below is built or partly built, but is held back for the reason given.
 - **Debugger.** The opener exists, but the demo has no debugger extension installed, so it was never run.
 - **Schema comparison.** Uses the older Schema Diff tool for now.
 - **Replication and failover workflows.** Large parts are built; production restore, promotion, failover and upgrade workflows are still open.
-- **Live proof.** Many tests are gated on a live server. A run on 13 Dec recorded 76 passed, 120 skipped and none failed, but the skipped ones did not run. Some operation checks were done on 16.15, not 18.3.
+- **Live proof.** On 19 Dec 2026 the 108 PostgreSQL test files ran against a live PostgreSQL 18.3 server: 1,913 passed, none failed, none skipped. That run covers the tests that exist; it is not a browser click-through, and it does not cover the inherited tree and menu. It used 18.3 only; earlier operation checks on 16.15 were not repeated.
 - **Monitoring history** is off unless switched on; ScratchBird history testing is deferred.
 
 ## Planned
@@ -135,4 +135,4 @@ Each item below is built or partly built, but is held back for the reason given.
 - A removed server can leave its tab on screen until the page is reloaded (finding 73).
 - The data viewer once reused one server's view for another; this was fixed on 13 Dec (finding 96) and checked on other engines in the demo, not on PostgreSQL, whose menu item still does not respond.
 
-Documentation last reviewed: 13 December 2026, from the source code and the running demo; see the [engine matrix](Engine-Status-Matrix).
+Documentation last reviewed: 13 December 2026, from the source code and the running demo; see the [engine matrix](Engine-Status-Matrix). Test results were updated on 19 December 2026; the rest was last reviewed on 13 December.

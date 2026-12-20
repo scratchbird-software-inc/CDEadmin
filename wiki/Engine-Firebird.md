@@ -142,6 +142,7 @@ These use Firebird's own service interface built into ScratchRobin. They do not 
 - **Test restore depth.** It compares objects and row counts only, not indexes, generator values or grants.
 - **Windows and macOS.** Docker start-up, `isql` launch and local maintenance are qualified on Linux only. Windows and macOS belong to the platform teams.
 - **Embedded files.** Connection lists and server-wide user management are not offered for an embedded file, and local user management was not confirmed.
+- **Whole-suite run in one process.** Running every Firebird test in a single process crashed with a segmentation fault inside the Firebird driver, when a connection that a test left open was cleaned up. The tests pass when run file by file. The test that leaves the connection open has not been found.
 - **Per-action live proof.** Our record says each of the 44 actions was run against a live Firebird. Our run on 13 Dec did not repeat it, because it needs a setting that was not supplied.
 - **Reconciliation of the full catalog.** Matching every capability against current source is still open for network and embedded separately.
 
@@ -177,8 +178,8 @@ These use Firebird's own service interface built into ScratchRobin. They do not 
 - The data viewer once showed an error ("request failed") for Firebird because it reused the wrong server's data (finding 96). This was fixed on 13 Dec 2026 and verified in the running demo for Firebird.
 - The demo Firebird database contains a leftover test table named `test`, which appears in the screenshots on this page (finding 100).
 - The registration form needs a typed password even for a test account that has none (finding 59).
-- Test run on 13 Dec 2026: of the Firebird tests we ran, 50 passed, 5 were skipped and 1 failed. The failure was a timing test on the lock table that took 9 to 16 seconds instead of under 6.5. The machine was busy, and the cause was not diagnosed.
+- Test run on 19 Dec 2026: all 300 Firebird test files ran against a live Firebird 5.0.4 server, one file at a time: 11,649 passed, none skipped and 7 failed in 3 files. All 7 were fixed the same day and those files pass on rerun. Five were test drift: the form tests had not been updated for Test restore and the attachment cancel and end actions. Two were stale evidence: the embedded-attachment proof recorded the hash of a source file that had since changed, so it was regenerated from a fresh run of the embedded qualification. The lock-table timing failure of 13 December did not recur. The rest of the Firebird suite was not re-run after those fixes.
 - A fuller run of the whole test suite has not been repeated since the latest changes. The last recorded whole run (28 Nov 2026) is out of date.
 - Importing a Firebird database into a diagram was verified live on Firebird 5.0.4 (finding 55).
 
-Documentation last reviewed: 13 December 2026, from the source code and the running demo; see the [engine matrix](Engine-Status-Matrix).
+Documentation last reviewed: 13 December 2026, from the source code and the running demo; see the [engine matrix](Engine-Status-Matrix). Test results were updated on 19 December 2026; the rest was last reviewed on 13 December.

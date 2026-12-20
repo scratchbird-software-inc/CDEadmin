@@ -20,7 +20,7 @@ Two cautions on these numbers. First, the 123 operations include two column-mask
 
 ## What you can do today (Implemented)
 
-"Implemented" means the feature is built and has tests. It does not mean every test passed on every run. See "Known issues" for the test results we recorded on 13 December.
+"Implemented" means the feature is built and has tests. It does not mean every test passed on every run. See "Known issues" for the test results from 19 December.
 
 ### Connect and browse
 
@@ -152,12 +152,12 @@ Two cautions on these numbers. First, the 123 operations include two column-mask
 
 ## Known issues we have found
 
-- **Test runs on 13 December were not clean.** Tests exist for the dump, binary-log and clone features. A run that day had failures and setup errors (a database deadlock during the dump test, and four binary-log tests). They may come from shared test servers, but the cause was not diagnosed, so we do not claim these features as verified today.
-- **Some tests were skipped** because the needed setup (a second server, a Shell grammar library) was not present.
+- **Test run on 19 December 2026.** All 176 MySQL test files ran against a live MySQL 9.7.0 server: 2,842 passed, none failed. The dump deadlock and the binary-log failures seen on 13 December did not recur; the cause of those was never diagnosed, so they may have come from shared test servers.
+- **Three tests were skipped:** MySQL clone needs a second reachable server (`ut08-recipient`), so clone was not exercised; one binary-log test is skipped because the test source accepts an empty password; and the sequence test applies only to MariaDB.
 - **The data viewer failed for MySQL until 13 December** ("Request failed with status code 400"). This was fixed the same day and checked in the running demo (finding 96).
 - **Databases are not listed under a registered MySQL server.** You add each one with "Register existing database" first (finding 61).
 - **The first cell in the data grid is left-aligned** while the others are right-aligned. Cosmetic (finding 105).
 - **Defaults are written differently** from other databases in diagrams: MySQL shows the bare value, MariaDB shows it quoted (finding 60).
 - **The counts in the main design document differ** from our recount (for example forms and tools). We use our recount.
 
-Documentation last reviewed: 13 December 2026, from the source code and the running demo; see the [engine matrix](Engine-Status-Matrix).
+Documentation last reviewed: 13 December 2026, from the source code and the running demo; see the [engine matrix](Engine-Status-Matrix). Test results were updated on 19 December 2026; the rest was last reviewed on 13 December.
