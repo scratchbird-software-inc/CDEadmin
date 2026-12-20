@@ -5,9 +5,10 @@ UI unification status
 
 .. note::
 
-   Documentation last reviewed: 3 December 2026. The status figures on this page
-   were last updated on 2 December 2026 (1 days earlier) and have **not** been re-baselined
-   for Alpha 0.4, so treat them as history. The current summary is
+   Documentation last reviewed: 19 December 2026. The phase table, both family
+   tables and the lint counts were regenerated from the descriptor files and the
+   validator on that date. The change log below is history: its entries record
+   what was true when each was written. The current summary is
    :doc:`implementation_status`.
 
 
@@ -46,17 +47,17 @@ Phase status
      - in progress
      - ``cdeadmin_ui/objects``: ObjectEditor (canonical tabs, SQL tab = provider plan), OperationDialog, FieldControl, RecordGrid, KeyValueEditor, menu model; descriptor service ``/cdeadmin/api/ui/descriptors``; tree activation opens the family editor when the engine declares one (legacy workspace fallback). Second increment: ``options.json`` per engine feeds selects and reference pickers (dialect lists + catalog lists from the endpoint's resources); descriptor entries (Edit, Create, tier 2/3 operations in the OperationDialog) merged into the tree context menu with legacy duplicates retired; Statistics / Dependencies / Indexes / Triggers tabs read the inspected resource. Third increment: Data tab opens the provider row grid; variant switches are ``ui_only`` and default from the kind; record pre-fill primitives (dotted keys, derive/filter/pluck/pattern rules, ``record_children`` for inventories that list columns as separate resources). Fourth increment: the in-panel Resource Explorer (flat object tree, filter, breadcrumb, context menu) is gone; the Resources tab hands off to the Object Explorer tree and keeps only catalog refresh/paging. Remaining: PostgreSQL routing
    * - 3
-     - Engine descriptors (Firebird, MySQL, MariaDB, DuckDB, SQLite)
-     - in progress
-     - Firebird 10/10, MariaDB 8/8, DuckDB 8/8, SQLite 6/6 forms ``complete`` by live round trip (server forms through the registration contract, ``tools/tests/test_ui_descriptor_server_forms.py``). MySQL: owned by the MySQL stream. 2026-11-05: MySQL 8/8 forms ``complete`` by live round trip on MySQL 9.7.0 (``tools/tests/test_ui_descriptor_roundtrip_mysql.py``, ``tools/tests/test_ui_descriptor_server_forms.py``). PostgreSQL: drafts pass the ui.js schema-id gate; 5 large-object tier 2/3 operations ``complete`` on PostgreSQL 16.15 (not 18.3); routing is phase 5. Family table below. (2026-11-04: the seven parity engines have their own table below; their Server forms are ``draft``.)
+     - Engine descriptors (the six beta engines)
+     - done for forms; operations partly open
+     - All 10 families are ``complete`` or recorded ``n/a`` for PostgreSQL, MySQL, MariaDB, Firebird, DuckDB and SQLite, and for the seven parity engines (tables below, regenerated 2026-12-19 from ``ui_descriptors/<engine>/forms``). The descriptor round-trip tests passed in the 2026-12-19 six-engine run (PostgreSQL 1,913, MySQL 2,842, MariaDB 565, Firebird 11,649, SQLite 1,370, DuckDB 1,065 passed; failures and skips are listed in :doc:`implementation_status` and the engine pages). Operations in ``operations.json``: PostgreSQL 81 (76 complete, 5 blocked on host tools), MySQL 123 (121 complete, 2 draft), MariaDB 94, Firebird 44, SQLite 214 (204 complete, 10 blocked), DuckDB 35. Open: the two MySQL drafts and the blocked host-level operations.
    * - 4
      - Operations, panels, menus
      - in progress
-     - ``tools.json`` per engine declares the tool/dashboard/registration openers; ``context_menu.py`` appends them through ``declared_tool_actions`` instead of ``engine_id`` branches (Firebird, DuckDB, SQLite migrated with a 480-scenario output snapshot unchanged; MySQL/MariaDB branches left to the MySQL stream). SQLite and DuckDB database operations (17) are ``complete`` by dialog-draft round trips (``tools/tests/test_ui_descriptor_operations_{sqlite,duckdb}.py``) and their legacy menu task lists are deleted; the tree serves them from ``operations.json`` through the OperationDialog, which now resolves database-node targets and sends typed confirmations as the draft's ``confirmation``. Branch count gated: 35 -> 14 (``engine_branches_in_context_menu``). Panel count below
+     - *2026-12-19: 110 hand-written engine panels remain in ``static/js/Dialogs`` (maximum 112); ``engine_branches_in_context_menu`` is 13.* ``tools.json`` per engine declares the tool/dashboard/registration openers; ``context_menu.py`` appends them through ``declared_tool_actions`` instead of ``engine_id`` branches (Firebird, DuckDB, SQLite migrated with a 480-scenario output snapshot unchanged; MySQL/MariaDB branches left to the MySQL stream). SQLite and DuckDB database operations (17) are ``complete`` by dialog-draft round trips (``tools/tests/test_ui_descriptor_operations_{sqlite,duckdb}.py``) and their legacy menu task lists are deleted; the tree serves them from ``operations.json`` through the OperationDialog, which now resolves database-node targets and sends typed confirmations as the draft's ``confirmation``. Branch count gated: 35 -> 14 (``engine_branches_in_context_menu``). Panel count below
    * - 5
      - PostgreSQL convergence, beta acceptance
-     - not started
-     - 
+     - in progress
+     - Removal gate G-1 to G-7 in :doc:`ui_standard`. 2026-12-19: G-1 (node types classified by test; the owner's acceptance of each recorded gap is not evidenced) and G-2 (every inherited menu action classified, no open gap; shortcut keys not covered) are partly met; G-3 (SQL Editor parity) is partly clicked through and open; G-4 (native tools, no vendor binary) is substantially done, with the unsupported options refused by name; G-5 (node-kind click-through), G-6 (security descriptor) and G-7 (``verify_all.sh`` with the inherited tree off) are open. The inherited tree is still the default; the provider tree is a per-server opt-in.
 
 Family descriptor status per engine
 -----------------------------------
@@ -76,81 +77,77 @@ on the tested version). ``n/a`` = family omitted with a reason in ``omitted_fami
      - DuckDB
      - SQLite
    * - Table
-     - draft (54f, 6g)
+     - complete (63f, 6g)
      - complete (34f, 9g)
-     - complete (7f, 5g)
-     - complete (11f, 1g)
-     - complete (7f, 2g)
-     - complete (11f, 5g)
+     - complete (30f, 0g)
+     - complete (12f, 1g)
+     - complete (7f, 0g)
+     - complete (41f, 1g)
    * - View
-     - draft (27f, 2g)
+     - complete (29f, 2g)
      - complete (10f, 2g)
-     - complete (3f, 2g)
-     - complete (2f, 1g)
+     - complete (10f, 0g)
+     - complete (3f, 1g)
      - complete (5f, 0g)
      - complete (3f, 1g)
    * - Index
-     - draft (24f, 2g)
+     - complete (25f, 2g)
      - complete (14f, 4g)
-     - complete (5f, 2g)
-     - complete (10f, 0g)
-     - complete (5f, 0g)
-     - complete (5f, 1g)
+     - complete (16f, 0g)
+     - complete (11f, 0g)
+     - complete (7f, 0g)
+     - complete (7f, 0g)
    * - Routine
-     - draft (57f, 4g)
+     - complete (58f, 4g)
      - complete (31f, 4g)
-     - complete (10f, 2g)
-     - complete (9f, 0g)
+     - complete (18f, 0g)
+     - complete (10f, 0g)
      - complete (7f, 0g)
      - n/a
    * - Trigger
-     - draft (30f, 3g)
+     - complete (30f, 3g)
      - complete (11f, 1g)
-     - complete (6f, 2g)
-     - complete (7f, 0g)
-     - n/a
-     - complete (8f, 1g)
-   * - Sequence
-     - draft (19f, 0g)
+     - complete (12f, 0g)
+     - complete (8f, 0g)
      - n/a
      - complete (8f, 0g)
-     - complete (7f, 0g)
-     - complete (7f, 1g)
+   * - Sequence
+     - complete (25f, 0g)
+     - n/a
+     - complete (20f, 0g)
+     - complete (9f, 0g)
+     - complete (16f, 0g)
      - n/a
    * - Type
-     - draft (47f, 4g)
+     - complete (51f, 4g)
      - n/a
      - n/a
-     - complete (7f, 0g)
-     - complete (5f, 0g)
+     - complete (17f, 0g)
+     - complete (13f, 0g)
      - n/a
    * - Role
-     - draft (18f, 2g)
+     - complete (21f, 2g)
      - complete (45f, 6g)
      - complete (22f, 2g)
-     - complete (10f, 1g)
+     - complete (14f, 1g)
      - n/a
      - n/a
    * - Database
-     - draft (33f, 2g)
+     - complete (34f, 2g)
      - complete (6f, 1g)
      - complete (6f, 0g)
-     - complete (11f, 0g)
-     - complete (2f, 3g)
+     - complete (12f, 0g)
+     - complete (12f, 0g)
      - complete (9f, 0g)
    * - Server
-     - draft (46f, 5g)
+     - complete (46f, 5g)
      - complete (48f, 1g)
      - complete (38f, 0g)
      - complete (53f, 0g)
      - complete (10f, 0g)
      - complete (17f, 0g)
 
-Note 2026-11-04: field and gap counts in the table above have moved since it was written (status
-values unchanged): MySQL Table now draft (34f, 7g), SQLite Table complete (13f, 4g), MariaDB
-Routine complete (13f, 2g), MariaDB Trigger complete (6f, 3g), MySQL Server draft (41f, 3g).
-MariaDB's Type ``n/a`` is now recorded in ``mariadb/omitted_families.json`` with its live probe
-(there was no omission file before).
+Regenerated 2026-12-19. A family with several forms shows their summed field and gap counts and the number of forms.
 
 Parity engines (added 2026-11-04)
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -254,37 +251,46 @@ with the legacy dialog as the fallback.
      - complete (67f, 0g)
      - complete (44f, 0g)
 
-Baseline lint counts (2026-10-25)
----------------------------------
+Regenerated 2026-12-19 from the same sources; the 2026-11-04 introduction above is history.
 
-Reported by the validator. Each should only go down; the phase that retires a
+Lint counts (baseline 2026-10-25, current 2026-12-19)
+-----------------------------------------------------
+
+Reported by the validator (``tools/validate_ui_descriptors.py --counts``). The recorded maximums in ``tools/ui_lint_maximums.json`` have not been lowered to these current counts (for example ``@mui`` imports: maximum 242, current 178). Each should only go down; the phase that retires a
 count sets its maximum to zero in the enforcement file.
 
 .. list-table::
    :header-rows: 1
-   :widths: 50 15 35
+   :widths: 40 20 12 28
 
    * - Count
      - Baseline
+     - Current (2026-12-19)
      - Retired by
    * - ``json`` controls in provider form code
      - 305
+     - 299
      - Phase 3 (per engine)
    * - Direct ``@mui`` imports in UI code
      - 244
+     - 178
      - Phase 2 (shell) and 4 (panels)
    * - Engine-literal branches in UI code
      - 111
+     - 106
      - Phase 2 and 4
    * - Hand-written engine panels in ``static/js/Dialogs``
      - 113
+     - 110
      - Phase 4 (target: tool panels only, about 70)
    * - ``ProviderWorkspaceContent.jsx`` lines
      - 8528 (8230 after the in-panel Resource Explorer was removed, 2026-10-25;
        6543 after ``SemanticModelWorkspace`` was retired, 2026-10-28)
+     - 7321
      - Phase 5 (deleted)
    * - ``relational_admin.py`` lines
      - 8942
+     - 9721
      - Phase 3 (``_form()`` and ``catalog()`` patching removed)
 
 Change log

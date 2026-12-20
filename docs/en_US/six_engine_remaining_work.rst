@@ -3,11 +3,61 @@ Six-engine remaining work
 
 .. note::
 
-   Documentation last reviewed: 3 December 2026. The status figures on this page
-   were last updated on 25 October 2026 (39 days earlier) and have **not** been re-baselined
-   for Alpha 0.4, so treat them as history. The current summary is
-   :doc:`implementation_status`.
+   Documentation last reviewed: 19 December 2026. The backlog below is the
+   **2026-10-18 baseline** and was not re-derived. It is kept as history, with the
+   status section that follows recording only what the 19 December test run and the
+   descriptor files establish. Items below are not closed by that section unless it
+   says so. The current summary is :doc:`implementation_status`.
 
+Status on 19 December 2026
+==========================
+
+What the 2026-12-19 run establishes (automated suites against live servers:
+PostgreSQL 18.3, MySQL 9.7.0, MariaDB 12.2.2, Firebird 5.0.4, SQLite 3.53.0,
+DuckDB 1.5.2 and 2.0.1; not browser click-throughs):
+
+.. list-table::
+   :header-rows: 1
+   :widths: 16 84
+
+   * - Engine
+     - Result and what is still open
+   * - PostgreSQL
+     - 1,913 passed, none failed or skipped (108 files). Open: the inherited tree
+       is still the default (gates G-3, G-5, G-6, G-7 in :doc:`ui_standard`); five
+       host-level operations are blocked (``initdb``, ``pg_createsubscriber``,
+       ``pg_resetwal``, ``pg_rewind``, ``pg_upgrade``).
+   * - MySQL
+     - 2,842 passed, 3 skipped (176 files). The 13 December dump and binary-log
+       failures did not recur. Open: MySQL clone was not exercised (no second
+       reachable server); two operations remain ``draft``; Enterprise masking is
+       post beta; the 2026-10-22 priorities and the vendor-utility replacements are
+       not re-verified here.
+   * - MariaDB
+     - 565 passed, 1 failed, 1 skipped (56 files). The failure is a proof-record
+       checksum that no longer matches its file (stale evidence, not traced). The
+       shutdown test needs a dedicated disposable server.
+   * - Firebird
+     - 11,649 passed, none skipped, 300 files run one at a time; 7 failures (test
+       drift and a stale embedded-evidence receipt) were fixed the same day. A
+       single-process run of all Firebird tests crashes in the driver (see the
+       engine page); the Firebird live qualification matrix and the scripts that
+       start their own servers were not run.
+   * - SQLite
+     - 1,370 passed, 48 skipped, none failed (97 files) on 3.53.0. The 3.35.0
+       floor was not run.
+   * - DuckDB
+     - 1,065 passed on 1.5.2; 1,064 passed, 1 skipped on 2.0.1 (46 files). The 15
+       browser-side test files were not part of the run.
+
+Not covered by that run, and therefore still open from the baseline: the
+browser-driven gates, the graphical qualification scripts, scripts that start
+their own database containers, ScratchBird history testing (deferred by the
+owner), Windows and macOS qualification (platform teams), and the post-beta
+Enterprise items recorded below.
+
+Original baseline
+=================
 
 Status baseline: 2026-10-18, source ``ec52d652a``.
 

@@ -11,7 +11,7 @@ PostgreSQL is a widely used open-source database. ScratchRobin can register a Po
 | Object kinds the product knows (tables, roles, indexes and so on) | 52 |
 | Kinds shown in the browsing tree | 56, in 10 groups |
 | Editing forms marked complete | 42 |
-| Maintenance, host and similar operations | 78 (73 complete, 5 blocked, 0 draft) |
+| Maintenance, host and similar operations | 81 (76 complete, 5 blocked, 0 draft; recounted 19 Dec 2026) |
 | Create, alter, drop and grant entries | 156 |
 | Tool entries on menus | 43 |
 | Automated test files with "postgresql" in the name | 108 (1,913 tests run on 19 Dec 2026) |

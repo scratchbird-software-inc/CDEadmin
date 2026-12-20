@@ -142,7 +142,7 @@ These use Firebird's own service interface built into ScratchRobin. They do not 
 - **Test restore depth.** It compares objects and row counts only, not indexes, generator values or grants.
 - **Windows and macOS.** Docker start-up, `isql` launch and local maintenance are qualified on Linux only. Windows and macOS belong to the platform teams.
 - **Embedded files.** Connection lists and server-wide user management are not offered for an embedded file, and local user management was not confirmed.
-- **Whole-suite run in one process.** Running every Firebird test in a single process crashed with a segmentation fault inside the Firebird driver, when a connection that a test left open was cleaned up. The tests pass when run file by file. The test that leaves the connection open has not been found.
+- **Whole-suite run in one process.** Running every Firebird test in one process crashed with a segmentation fault inside the Firebird driver. The cause was a test, not the product: a migration test generated a script that never closed its database engine, so a pooled connection was cleaned up late and the driver failed. The test now closes it. A single-process run was past the old crash point (54% through) with no fatal error when this page was updated; its final totals were not recorded here.
 - **Per-action live proof.** Our record says each of the 44 actions was run against a live Firebird. Our run on 13 Dec did not repeat it, because it needs a setting that was not supplied.
 - **Reconciliation of the full catalog.** Matching every capability against current source is still open for network and embedded separately.
 

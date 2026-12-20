@@ -82,10 +82,13 @@ def test_a_later_migration_runs_on_the_firebird_store(tmp_path):
     (scripts / 'env.py').write_text(
         'from alembic import context\nfrom sqlalchemy import create_engine\n'
         'engine = create_engine(context.config.get_main_option("sqlalchemy.url"))\n'
-        'with engine.connect() as connection:\n'
-        '    context.configure(connection=connection)\n'
-        '    context.run_migrations()\n'
-        '    connection.commit()\n')
+        'try:\n'
+        '    with engine.connect() as connection:\n'
+        '        context.configure(connection=connection)\n'
+        '        context.run_migrations()\n'
+        '        connection.commit()\n'
+        'finally:\n'
+        '    engine.dispose()\n')   # a pooled Firebird connection must not outlive its engine
     (scripts / 'versions' / 'r1.py').write_text(
         'import sqlalchemy as sa\nfrom alembic import op\n'
         'revision = "r1"\ndown_revision = None\n'

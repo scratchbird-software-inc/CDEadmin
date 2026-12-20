@@ -17,13 +17,13 @@ Alpha 0.4 is for six databases. Each has its own page with the full detail. This
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
 | Versions | Any version the PostgreSQL project supports | 8.4 LTS and 9.7 LTS | 10.11 up; 12.2.2 is the reference | 5.0.4 tested; 3.0 and 4.0 accepted | 3.35.0 up; 3.53.0 is the reference | 1.5.2 and 2.0.1 both supported |
 | Kinds of object known | 52 | 37 | 37 | 30 | 16 | 16 |
-| Operations defined | 78 | 123 | 94 | 44 | 214 | 35 |
+| Operations defined | 81 | 123 | 94 | 44 | 214 | 35 |
 | Opens data in the demo (13 Dec 2026) | Not working from the menu yet | Yes | Yes | Yes | Yes | Yes |
 | Table editor with a SQL preview | Properties form with a SQL tab | Yes | Yes | Yes | Yes | Yes |
 | Main outside-tool dependence still open | `pg_dump` from the menu | MySQL Shell, XtraBackup, Percona Toolkit | The 10.11 and 12.2.2 command-line checkers (some tests skipped on 13 Dec) | `nbackup` and `gfix` in replication set-up | `sqlite3` for renames and shell inspection | None recorded |
 | Closed-source features left out | EDB Advanced Server | MySQL Enterprise masking | No specific item identified yet | None recorded | Not applicable | Not applicable |
 
-Counts were recounted from the source on 13 December 2026. They count what is built, not what has been proven against a live server.
+Counts were recounted from the source on 13 December 2026 and operation counts were checked again on 19 December 2026; only PostgreSQL changed (78 to 81). They count what is built, not what has been proven against a live server.
 
 ## Things to know before you rely on this
 
