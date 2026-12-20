@@ -1525,12 +1525,12 @@ def _host_drawn(profile: str) -> bool:
 
 
 def _compile_host_drawing(
-    ddn_text: str, ddn_sha: str, view_id: str, profile: str, views: list[dict[str, Any]], tile_size: int,
+    ddn_text: str, ddn_sha: str, view_id: str, profile: str, views: list[dict[str, Any]], tile_size: int, review: bool = False,
 ) -> dict[str, Any] | None:
     """The view as one ``drawing`` widget carrying the host renderer's SVG, or ``None`` when the host renderer cannot draw it (the caller falls back)."""
     from ..ddn_render import painter, scene as host_scene
     try:
-        built = host_scene.build_scene(ddn_text, view_id)
+        built = host_scene.build_scene(ddn_text, view_id, review=review)
         x, y, width, height = painter.scene_bounds(built)
         if width <= 0 or height <= 0 or not built.get('items'):
             return None
@@ -1545,7 +1545,10 @@ def _compile_host_drawing(
     size = max(int(tile_size), int(max(abs(x) + width, abs(y) + height)) + 1)
     bounds = _compute_overall_bounds([], [], [], [widget], size)
     manifest, by_coord = _slice_scene_into_tiles(ddn_sha, view_id, size, [], [], [], [widget], bounds)
-    return _assemble_scene(ddn_sha, view_id, profile, views, size, bounds, [], [], [], [widget], manifest, by_coord)
+    scene = _assemble_scene(ddn_sha, view_id, profile, views, size, bounds, [], [], [], [widget], manifest, by_coord)
+    # what the host renderer found wrong with the document (the coded diagnostics only: the others describe the drawing, not the document)
+    scene['diagnostics'] = [{'severity': 'warning', **d} for d in built.get('diagnostics', ()) if d.get('message')]
+    return scene
 
 
 def compile_robin_scene(
@@ -1555,16 +1558,20 @@ def compile_robin_scene(
     pinned_positions: Mapping[str, Mapping[str, Any]] | None = None,
     tile_size: int = 1024,
     use_cache: bool = True,
+    review: bool = False,
 ) -> dict[str, Any]:
-    """Compile a DDN document into a complete host-laid-out, tiled Robin Scene."""
+    """Compile a DDN document into a complete host-laid-out, tiled Robin Scene.
+
+    ``review`` is True when the design version is in review: the host renderer then reports what is only missing (``incomplete``) as errors instead of warnings."""
     if tile_size < 128:
         raise ValueError('tile_size must be at least 128 pixels')
 
     ddn_sha = hashlib.sha256((ddn_text or '').encode('utf-8')).hexdigest()
+    cache_sha = ddn_sha + ':review' if review else ddn_sha          # the scene's diagnostics differ in review, so it has its own cache entry
     req_view = (view_id or '').strip()
 
     if use_cache and not pinned_positions:
-        cached = GLOBAL_ROBIN_SCENE_CACHE.get(ddn_sha, req_view or '__default__', tile_size)
+        cached = GLOBAL_ROBIN_SCENE_CACHE.get(cache_sha, req_view or '__default__', tile_size)
         if cached is not None:
             return cached
 
@@ -1597,7 +1604,7 @@ def compile_robin_scene(
             c_bounds, [], [], [], active_widgets, m_tiles, tiles_map,
         )
         if use_cache and not pinned_positions:
-            GLOBAL_ROBIN_SCENE_CACHE.put(ddn_sha, sel_vid, tile_size, scene)
+            GLOBAL_ROBIN_SCENE_CACHE.put(cache_sha, sel_vid, tile_size, scene)
         return scene
 
     # Specialized profile compilation: Screen Mesh & Screen Flow
@@ -1616,7 +1623,7 @@ def compile_robin_scene(
             c_bounds, sm_nodes, sm_edges, [], sm_widgets, m_tiles, tiles_map,
         )
         if use_cache and not pinned_positions:
-            GLOBAL_ROBIN_SCENE_CACHE.put(ddn_sha, sel_vid, tile_size, scene)
+            GLOBAL_ROBIN_SCENE_CACHE.put(cache_sha, sel_vid, tile_size, scene)
         return scene
 
     if not views:
@@ -1627,16 +1634,16 @@ def compile_robin_scene(
     sel_profile = sel_view_obj['profile']
 
     if use_cache and not pinned_positions:
-        cached = GLOBAL_ROBIN_SCENE_CACHE.get(ddn_sha, sel_vid, tile_size)
+        cached = GLOBAL_ROBIN_SCENE_CACHE.get(cache_sha, sel_vid, tile_size)
         if cached is not None:
             return cached
 
     # Views of a profile the host renderer (ddn_render) draws as the DDN reference does: one drawing, not nodes and lines
     if _host_drawn(sel_profile):
-        drawing = _compile_host_drawing(ddn_text, ddn_sha, sel_vid, sel_profile, views, tile_size)
+        drawing = _compile_host_drawing(ddn_text, ddn_sha, sel_vid, sel_profile, views, tile_size, review)
         if drawing is not None:
             if use_cache and not pinned_positions:
-                GLOBAL_ROBIN_SCENE_CACHE.put(ddn_sha, sel_vid, tile_size, drawing)
+                GLOBAL_ROBIN_SCENE_CACHE.put(cache_sha, sel_vid, tile_size, drawing)
             return drawing
 
     # Cube Matrix / Aggregation Grid views
@@ -1654,7 +1661,7 @@ def compile_robin_scene(
                 c_bounds, [], [], [], grid_widgets, m_tiles, tiles_map,
             )
             if use_cache and not pinned_positions:
-                GLOBAL_ROBIN_SCENE_CACHE.put(ddn_sha, sel_vid, tile_size, scene)
+                GLOBAL_ROBIN_SCENE_CACHE.put(cache_sha, sel_vid, tile_size, scene)
             return scene
         except Exception:
             pass
@@ -1857,9 +1864,9 @@ def compile_robin_scene(
         c_bounds, placed_nodes, routed_edges, zones, [], m_tiles, tiles_map,
     )
     if use_cache and not pinned_positions:
-        GLOBAL_ROBIN_SCENE_CACHE.put(ddn_sha, sel_vid, tile_size, scene)
+        GLOBAL_ROBIN_SCENE_CACHE.put(cache_sha, sel_vid, tile_size, scene)
         if not req_view:
-            GLOBAL_ROBIN_SCENE_CACHE.put(ddn_sha, '__default__', tile_size, scene)
+            GLOBAL_ROBIN_SCENE_CACHE.put(cache_sha, '__default__', tile_size, scene)
     return scene
 
 

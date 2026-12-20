@@ -2251,7 +2251,8 @@ def _register_routes(app, project_asset_service) -> None:
             design = store.get_design(design_id, version=version)
             ddn_text = design['version']['ddn_text']
             scene = compile_robin_scene(
-                ddn_text, view_id=view_id, tile_size=tile_size
+                ddn_text, view_id=view_id, tile_size=tile_size,
+                review=design['version'].get('status') == 'in_review',
             )
             return slice_scene_response(scene, coords=coords)
 
@@ -2274,7 +2275,8 @@ def _register_routes(app, project_asset_service) -> None:
         def _make_svg(store: DesignStore, _proc: StoreDDNProcess):
             design = store.get_design(design_id, version=version)
             scene = compile_robin_scene(
-                design['version']['ddn_text'], view_id=view_id
+                design['version']['ddn_text'], view_id=view_id,
+                review=design['version'].get('status') == 'in_review',
             )
             return {'svg': render_scene_to_svg(scene), 'view_id': scene['view_id']}
 

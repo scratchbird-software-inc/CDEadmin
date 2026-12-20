@@ -41,3 +41,17 @@ def test_a_profile_the_host_renderer_does_not_take_over_keeps_the_graph_engine()
     erd = 'version ddn-next-1\n\nview "main" as "ddn@1"\n    with\n\nelement "a"\n    with\n        label "A"\n'
     scene = compile_robin_scene(erd, use_cache=False)
     assert not any(w.get('widget_kind') == 'drawing' for w in scene['widgets'])
+
+
+def test_the_scene_carries_the_host_diagnostics_and_a_review_makes_the_missing_ones_errors():
+    text = case('1081')                                                        # brain-no-prompt: the prompt is only missing
+    draft = compile_robin_scene(text)
+    review = compile_robin_scene(text, review=True)
+    missing = lambda scene: [d['severity'] for d in scene['diagnostics'] if d['code'] == 'DDN-BRAIN-PROMPT']
+    assert missing(draft) == ['warning'] and missing(review) == ['error']
+    assert missing(compile_robin_scene(text)) == ['warning']                  # the review scene did not replace the draft's cached one
+    served = slice_scene_response(review)
+    assert any(d['code'] == 'DDN-BRAIN-PROMPT' and d['severity'] == 'error' for d in served['diagnostics'])
+    wrong = compile_robin_scene(case('1080'))                                 # brain-unknown-kind: a wrong value is an error in a draft too
+    kinds = [d['severity'] for d in wrong['diagnostics'] if d['code'] == 'DDN-BRAIN-KIND']
+    assert kinds and set(kinds) == {'error'}
