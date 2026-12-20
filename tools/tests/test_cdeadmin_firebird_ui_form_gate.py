@@ -91,11 +91,11 @@ class FirebirdUIFormGateTests(unittest.TestCase):
 
     def test_gate_covers_every_firebird_database_service_form(self):
         operations = firebird_service_forms()
-        self.assertEqual(21, len(operations))
-        self.assertEqual(21, len({
+        self.assertEqual(22, len(operations))
+        self.assertEqual(22, len({
             operation['operation_id'] for operation in operations
         }))
-        self.assertEqual(21, len({
+        self.assertEqual(22, len({
             operation['form_id'] for operation in operations
         }))
         self.assertEqual({
@@ -105,8 +105,8 @@ class FirebirdUIFormGateTests(unittest.TestCase):
             'restore_physical', 'set_access_mode', 'set_page_cache_size',
             'set_replica_mode', 'set_space_reservation',
             'set_sql_dialect', 'set_sweep_interval', 'set_write_mode',
-            'shutdown_database', 'sweep_database', 'upgrade_database',
-            'validate_database',
+            'shutdown_database', 'sweep_database', 'test_restore',
+            'upgrade_database', 'validate_database',
         }, {operation['operation_id'] for operation in operations})
 
     def test_normal_completion_order_excludes_only_fault_fixtures(self):
@@ -190,7 +190,7 @@ class FirebirdUIFormGateTests(unittest.TestCase):
             'backup_logical', 'backup_physical', 'database_statistics',
             'restore_logical', 'restore_physical', 'set_page_cache_size',
             'set_sweep_interval', 'shutdown_database', 'sweep_database',
-            'validate_database',
+            'test_restore', 'validate_database',
         }, set(VALIDATION_CASES))
         operations = {
             operation['operation_id']: operation

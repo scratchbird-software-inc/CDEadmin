@@ -86,7 +86,7 @@ NORMAL_COMPLETION_ORDER = (
     'set_sql_dialect', 'remove_linger', 'set_replica_mode',
     'upgrade_database', 'database_statistics', 'validate_database',
     'sweep_database', 'backup_logical', 'restore_logical',
-    'backup_physical', 'restore_physical', 'repair_database',
+    'test_restore', 'backup_physical', 'restore_physical', 'repair_database',
     'shutdown_database', 'bring_online',
 )
 PREVIEW_VALUES = {
@@ -121,6 +121,15 @@ PREVIEW_VALUES = {
             '/var/lib/firebird/data/cdeadmin-ui-form-gate-restore.fdb'
         ),
     },
+    'test_restore': {
+        'Backup filename on the Firebird server': (
+            '/var/lib/firebird/data/cdeadmin-ui-form-gate.fbk'
+        ),
+        'Scratch database filename on the Firebird server': (
+            '/var/lib/firebird/data/cdeadmin-ui-form-gate-test-restore.fdb'
+        ),
+        'Confirmation': 'cdeadmin-ui-form-gate',
+    },
     'set_page_cache_size': {'Default page buffers': '4096'},
     'set_sweep_interval': {'Sweep interval (transactions; 0 disables '
                            'automatic sweep)': '20000'},
@@ -138,6 +147,11 @@ VALIDATION_CASES = {
         'expected': 'Backup filename on the Firebird server is required.',
     },
     'restore_logical': {
+        'field_id': 'backup_file',
+        'kind': 'required',
+        'expected': 'Backup filename on the Firebird server is required.',
+    },
+    'test_restore': {
         'field_id': 'backup_file',
         'kind': 'required',
         'expected': 'Backup filename on the Firebird server is required.',
@@ -726,6 +740,13 @@ def completion_values(options, operation_id):
             'Restored database filename on the Firebird server': (
                 f'{prefix}-gbak.fdb'
             ),
+        },
+        'test_restore': {
+            'Backup filename on the Firebird server': f'{prefix}.fbk',
+            'Scratch database filename on the Firebird server': (
+                f'{prefix}-test-restore.fdb'
+            ),
+            'Confirmation': getattr(options, 'database', ''),
         },
         'backup_physical': {
             'Physical backup filename on the Firebird server': (

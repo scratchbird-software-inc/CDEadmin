@@ -585,6 +585,9 @@ def _preview_values(kind, operation, target, engine_id):
                 'filename': '/var/lib/firebird/data/cde_ui_preview.shd',
                 'confirmation': str(name), 'preserve_files': True,
             })
+        if kind == 'attachment' and operation_id in {
+                'cancel_statement', 'end_attachment'}:
+            return rendered({'confirmation': str(name)})
         if operation_id in {'grant', 'revoke'} and kind in {
                 'table', 'view', 'column', 'procedure', 'function',
                 'external-function', 'package', 'sequence', 'exception'}:
