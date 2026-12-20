@@ -1,0 +1,144 @@
+{
+  "complete": true,
+  "engine": "mariadb",
+  "version": "12.2.2",
+  "failures": [],
+  "task_sources": {
+    "visual_admin.server.inspect_engine_status": [
+      "SHOW ENGINE `InnoDB` STATUS",
+      "SHOW ENGINE ALL STATUS"
+    ],
+    "visual_admin.server.inspect_engine_logs": [
+      "SHOW ENGINE `InnoDB` LOGS",
+      "SHOW ENGINE ALL LOGS"
+    ],
+    "visual_admin.server.inspect_engine_mutex": [
+      "SHOW ENGINE `InnoDB` MUTEX",
+      "SHOW ENGINE ALL MUTEX"
+    ],
+    "visual_admin.server.inspect_live_explain": [
+      "SHOW EXPLAIN FOR 47",
+      "SHOW EXPLAIN FORMAT=JSON FOR 55"
+    ],
+    "visual_admin.server.inspect_live_analyze": [
+      "SHOW ANALYZE FOR 51",
+      "SHOW ANALYZE FORMAT=JSON FOR 59"
+    ],
+    "visual_admin.server.inspect_prepared_xa": [
+      "XA RECOVER FORMAT=RAW",
+      "XA RECOVER FORMAT=RAW",
+      "XA RECOVER FORMAT=RAW",
+      "XA RECOVER FORMAT=RAW",
+      "XA RECOVER FORMAT=RAW",
+      "XA RECOVER FORMAT=RAW"
+    ],
+    "visual_admin.server.commit_prepared_xa": [
+      "XA COMMIT X'FF000585344437044EDEA950A55185A3C49C',X'00FE',0",
+      "XA COMMIT X'FF005DE959A3FAE94B03836C0B157ADCCBD1',X'00FE',1",
+      "XA COMMIT X'FF0063A4289AAEC6447CAEB272EE3CCD01D7',X'00FE',2147483647"
+    ],
+    "visual_admin.server.rollback_prepared_xa": [
+      "XA ROLLBACK X'FF000E611BF37AC941659D9E859F45114424',X'00FE',0",
+      "XA ROLLBACK X'FF0042B53B925B4049ED8E75445B092831BD',X'00FE',1",
+      "XA ROLLBACK X'FF001FAD7B305C134071A61A655380B4F12D',X'00FE',2147483647"
+    ],
+    "visual_admin.server.configure_key_cache": [
+      "SET GLOBAL `owned_f6e35e17cc85`.`key_buffer_size`=%s",
+      "SET GLOBAL `owned_f6e35e17cc85`.`key_cache_block_size`=%s",
+      "SET GLOBAL `owned_f6e35e17cc85`.`key_cache_division_limit`=%s",
+      "SET GLOBAL `owned_f6e35e17cc85`.`key_cache_age_threshold`=%s",
+      "SET GLOBAL `owned_f6e35e17cc85`.`key_cache_file_hash_size`=%s",
+      "SET GLOBAL `owned_f6e35e17cc85`.`key_cache_segments`=%s",
+      "SET GLOBAL `owned_f6e35e17cc85`.`key_cache_division_limit`=DEFAULT",
+      "SET GLOBAL `owned_87aebc9474d8`.`key_buffer_size`=%s"
+    ],
+    "visual_admin.server.inspect_key_caches": [
+      "SELECT * FROM information_schema.KEY_CACHES ORDER BY KEY_CACHE_NAME,SEGMENT_NUMBER"
+    ],
+    "visual_admin.server.inspect_key_cache": [
+      "SELECT @@GLOBAL.`owned_f6e35e17cc85`.`key_buffer_size`,@@GLOBAL.`owned_f6e35e17cc85`.`key_cache_block_size`,@@GLOBAL.`owned_f6e35e17cc85`.`key_cache_division_limit`,@@GLOBAL.`owned_f6e35e17cc85`.`key_cache_age_threshold`,@@GLOBAL.`owned_f6e35e17cc85`.`key_cache_file_hash_size`,@@GLOBAL.`owned_f6e35e17cc85`.`key_cache_segments`"
+    ],
+    "visual_admin.server.release_key_cache": [
+      "SET GLOBAL `owned_f6e35e17cc85`.`key_buffer_size`=%s"
+    ],
+    "visual_admin.server.assign_index_cache": [
+      "CACHE INDEX `owned_management`.`cached_a` INDEX (`ix`),`owned_management`.`cached_b` INDEX (`PRIMARY`) IN `owned_87aebc9474d8`",
+      "CACHE INDEX `owned_management`.`cached_parts` PARTITION (`p0`) IN `owned_87aebc9474d8`"
+    ],
+    "visual_admin.server.preload_index_cache": [
+      "LOAD INDEX INTO CACHE `owned_management`.`cached_a` INDEX (`ix`) IGNORE LEAVES,`owned_management`.`cached_b` INDEX (`PRIMARY`) IGNORE LEAVES",
+      "LOAD INDEX INTO CACHE `owned_management`.`cached_parts` PARTITION (`p0`)"
+    ],
+    "visual_admin.server.start_all_replicas": [
+      "START ALL SLAVES IO_THREAD",
+      "START ALL SLAVES SQL_THREAD",
+      "START ALL SLAVES"
+    ],
+    "visual_admin.server.stop_all_replicas": [
+      "STOP ALL SLAVES IO_THREAD",
+      "STOP ALL SLAVES SQL_THREAD",
+      "STOP ALL SLAVES",
+      "STOP ALL SLAVES"
+    ],
+    "visual_admin.server.reset_default_replica": [
+      "RESET SLAVE '' ALL"
+    ],
+    "visual_admin.server.reset_query_cache": [
+      "RESET QUERY CACHE"
+    ],
+    "visual_admin.server.reset_binary_logs": [
+      "RESET MASTER TO 9"
+    ],
+    "visual_admin.server.shutdown_server": [
+      "SHUTDOWN"
+    ]
+  },
+  "history_qualification": "not run",
+  "test_sources": {
+    "test_mariadb_server_diagnostics.py": "4114b915f86bd4efd5846423ff66d75322676e0fb1ee13d1603ae7d9bc428101",
+    "test_mariadb_live_plans.py": "89f5f27f71d37be5b23fd73aca93f089af1fb7808e9e9f4a597548fadc638c39",
+    "test_mariadb_binlog_events_native.py": "363b721244423d00070e0389504b10c0cc5ffd46a86fbceb1b72e4688ba84b55",
+    "test_mariadb_prepared_xa.py": "d91ac4858dc459b97662e6b37591e080a8896dbd0dcec21457e08414e349120d",
+    "test_mariadb_key_caches.py": "6465b49c8fae2284c1405950a858a2d6f992e7da424ddfbf19401623487e8092",
+    "test_mariadb_all_channels.py": "74ecd8bb6b782a64af1a1a0d8edf426ff4bfb7a5cd42a815f52a7b5ce45de385",
+    "test_mariadb_sequence_options.py": "4cd5bee8a0c010720518b58c7a4fe6c78269f76c6529d41b89e6f026d044cb87",
+    "test_mariadb_shutdown.py": "477d5a22c977a2d34a7f282a9da5316d11dce0726369c536842652bb1498cfb1"
+  },
+  "test_exit_code": 0,
+  "shutdown_request_sha256": "044fda16244e8fd75c34be959b66e629d30b0d55c2d4e28d9d153493141c5448",
+  "fixture": {
+    "image": {
+      "requested_reference": "mariadb:12.2.2",
+      "image_id": "sha256:6a4c4bbf0447c2247801309513fcc0dd17c3f35390368139ce419387fdd1144d",
+      "repo_digests": [
+        "mariadb@sha256:6a4c4bbf0447c2247801309513fcc0dd17c3f35390368139ce419387fdd1144d"
+      ]
+    },
+    "owned_server_stopped": true,
+    "container_name": "sr-mariadb-44de6af3accb26f8",
+    "container_id": "1ad2422c8996c69b6695bdd81079782af1899fd0ffb55699eb52636e6a4fad77",
+    "owned_volume_names": [
+      "24d0857ba0cc4ce48498ce8d0b247eba89e2db110f7268acf9daac2a14eb3d4c"
+    ],
+    "engine_version": "12.2.2",
+    "server_uid": "ONDt7pCKc/tyRXBXkilhWblHb20=",
+    "engine_version_raw": "12.2.2-MariaDB-ubu2404-log",
+    "native_shutdown_acknowledged": true,
+    "native_process_exit_observed": true,
+    "native_process_state": {
+      "Status": "exited",
+      "Running": false,
+      "Paused": false,
+      "Restarting": false,
+      "OOMKilled": false,
+      "Dead": false,
+      "Pid": 0,
+      "ExitCode": 0,
+      "Error": "",
+      "StartedAt": "2026-12-18T06:07:16.301317835Z",
+      "FinishedAt": "2026-12-18T06:07:58.311226277Z"
+    },
+    "owned_container_removed": true,
+    "owned_fixture_volumes_removed": true
+  }
+}

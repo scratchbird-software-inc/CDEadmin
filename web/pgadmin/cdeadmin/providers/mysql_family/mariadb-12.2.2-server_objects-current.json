@@ -1,0 +1,28 @@
+{
+  "complete": true,
+  "engine": "mariadb",
+  "version": "12.2.2",
+  "checks": [
+    "native_bound_remote_options_and_selected_alter_preserve_omitted_values",
+    "native_disabled_binary_log_is_explicitly_unavailable_without_false_catalog_failure",
+    "all_four_native_udf_returns_and_aggregate_observed_in_explorer_and_server_ddn",
+    "independent_global_attachment_cannot_drop_same_name_stored_routine_after_udf_removal"
+  ],
+  "task_sources": {
+    "visual_admin.server-link.create": [
+      "CREATE SERVER `owned_server_e3a47cc929d6cc18` FOREIGN DATA WRAPPER `mysql` OPTIONS (HOST %s, DATABASE %s, USER %s, PASSWORD %s, PORT %s, SOCKET %s, OWNER %s)"
+    ],
+    "visual_admin.server-link.alter": [
+      "ALTER SERVER `owned_server_e3a47cc929d6cc18` OPTIONS (PASSWORD %s)"
+    ],
+    "visual_admin.loadable-function.create": [
+      "CREATE AGGREGATE FUNCTION `sr_owned_aggregate` RETURNS INTEGER SONAME %s"
+    ],
+    "visual_admin.loadable-function.drop": [
+      "DROP FUNCTION `sr_owned_integer`"
+    ],
+    "visual_admin.server-link.drop": [
+      "DROP SERVER `owned_server_e3a47cc929d6cc18`"
+    ]
+  }
+}

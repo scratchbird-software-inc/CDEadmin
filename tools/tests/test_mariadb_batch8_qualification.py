@@ -27,7 +27,7 @@ from ui_descriptor_roundtrip import engine_operations
 
 ROOT = Path(__file__).resolve().parents[2]
 PROVIDER_DIR = ROOT / 'web/pgadmin/cdeadmin/providers/mysql_family'
-PROOFS_DIR = Path('/home/dcalford/Sandbox/codex-work-area/cdeadmin-six-engine-implementation/mariadb-batch8-qualification/proofs')
+PROOFS_DIR = PROVIDER_DIR   # the receipts are kept beside the contracts
 DONOR_ARCHIVE = Path('/home/dcalford/Sandbox/donor_release_acquisition/mariadb/12.2.2/source-archive/mariadb-12.2.2.tar.gz')
 
 

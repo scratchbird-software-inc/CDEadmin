@@ -1,0 +1,1807 @@
+{
+  "activation_ready": false,
+  "categories": {
+    "admin": "passed",
+    "fault": "passed",
+    "language_api": "passed",
+    "resource": "passed",
+    "result": "passed",
+    "security": "passed",
+    "semantic_query": "excluded_from_dialect_qualification",
+    "transaction": "passed"
+  },
+  "common_transaction_finality_interpreted": false,
+  "credential_values_exported": false,
+  "dialect_qualification_ready": false,
+  "engine_id": "mariadb",
+  "error_message": null,
+  "error_type": null,
+  "exact_profile": "12.2.2",
+  "graphical_object_activation_ready": true,
+  "isolated_runtime_container": true,
+  "missing_dialect_task_ids": [
+    "visual_admin.function.alter",
+    "visual_admin.function.create_or_replace",
+    "visual_admin.index.rename",
+    "visual_admin.index.visibility",
+    "visual_admin.loadable-function.create",
+    "visual_admin.loadable-function.drop",
+    "visual_admin.package.create_body",
+    "visual_admin.package.create_specification",
+    "visual_admin.package.drop_body",
+    "visual_admin.package.replace_body",
+    "visual_admin.package.replace_specification",
+    "visual_admin.partition.analyze",
+    "visual_admin.partition.check",
+    "visual_admin.partition.convert_to_table",
+    "visual_admin.partition.drop",
+    "visual_admin.partition.exchange",
+    "visual_admin.partition.optimize",
+    "visual_admin.partition.rebuild",
+    "visual_admin.partition.reorganize",
+    "visual_admin.partition.repair",
+    "visual_admin.partition.truncate",
+    "visual_admin.procedure.alter",
+    "visual_admin.procedure.create_or_replace",
+    "visual_admin.server-link.alter",
+    "visual_admin.server-link.create",
+    "visual_admin.server-link.drop",
+    "visual_admin.server.assign_index_cache",
+    "visual_admin.server.commit_prepared_xa",
+    "visual_admin.server.configure_key_cache",
+    "visual_admin.server.flush",
+    "visual_admin.server.inspect_available_plugins",
+    "visual_admin.server.inspect_engine_logs",
+    "visual_admin.server.inspect_engine_mutex",
+    "visual_admin.server.inspect_engine_status",
+    "visual_admin.server.inspect_key_cache",
+    "visual_admin.server.inspect_key_caches",
+    "visual_admin.server.inspect_live_analyze",
+    "visual_admin.server.inspect_live_explain",
+    "visual_admin.server.inspect_prepared_xa",
+    "visual_admin.server.preload_index_cache",
+    "visual_admin.server.release_key_cache",
+    "visual_admin.server.reset_binary_logs",
+    "visual_admin.server.reset_default_replica",
+    "visual_admin.server.reset_query_cache",
+    "visual_admin.server.rollback_prepared_xa",
+    "visual_admin.server.shutdown_server",
+    "visual_admin.server.start_all_replicas",
+    "visual_admin.server.stop_all_replicas",
+    "visual_admin.table.add_application_period",
+    "visual_admin.table.add_partitions",
+    "visual_admin.table.add_system_versioning",
+    "visual_admin.table.coalesce_partitions",
+    "visual_admin.table.convert_from_table",
+    "visual_admin.table.drop_application_period",
+    "visual_admin.table.drop_system_versioning",
+    "visual_admin.table.drop_temporary",
+    "visual_admin.table.flush",
+    "visual_admin.table.partition_by",
+    "visual_admin.table.remove_partitioning",
+    "visual_admin.table.rotate_system_time_partitions",
+    "visual_admin.table.truncate_system_versioning_history",
+    "visual_admin.trigger.alter",
+    "visual_admin.trigger.create_or_replace",
+    "visual_admin.view.create_or_replace"
+  ],
+  "object_experience_evidence": {
+    "concepts": {
+      "relational": {
+        "columns": {
+          "operations": {
+            "column": [
+              "create",
+              "drop",
+              "inspect",
+              "rename"
+            ]
+          },
+          "status": "passed"
+        },
+        "constraints": {
+          "operations": {
+            "constraint": [
+              "create",
+              "drop",
+              "inspect"
+            ]
+          },
+          "status": "passed"
+        },
+        "databases": {
+          "operations": {
+            "database": [
+              "alter",
+              "analyze_tables",
+              "backup_logical",
+              "check_objects",
+              "checksum_tables",
+              "create",
+              "drop",
+              "inspect",
+              "optimize_tables",
+              "repair_objects",
+              "restore_logical"
+            ]
+          },
+          "status": "passed"
+        },
+        "extensions_and_plugins": {
+          "operations": {
+            "plugin": [
+              "create",
+              "drop",
+              "inspect"
+            ]
+          },
+          "status": "passed"
+        },
+        "functions": {
+          "operations": {
+            "function": [
+              "create",
+              "drop",
+              "inspect"
+            ]
+          },
+          "status": "passed"
+        },
+        "indexes": {
+          "operations": {
+            "index": [
+              "alter",
+              "create",
+              "drop",
+              "inspect"
+            ]
+          },
+          "status": "passed"
+        },
+        "jobs_and_events": {
+          "operations": {
+            "event": [
+              "alter",
+              "create",
+              "drop",
+              "inspect"
+            ]
+          },
+          "status": "passed"
+        },
+        "partitions": {
+          "operations": {
+            "partition": [
+              "inspect"
+            ]
+          },
+          "status": "passed"
+        },
+        "procedures": {
+          "operations": {
+            "package": [
+              "alter",
+              "create",
+              "drop",
+              "inspect"
+            ],
+            "procedure": [
+              "create",
+              "drop",
+              "inspect"
+            ]
+          },
+          "status": "passed"
+        },
+        "replication_objects": {
+          "operations": {
+            "replication-channel": [
+              "alter",
+              "create",
+              "inspect",
+              "reset",
+              "start",
+              "stop"
+            ]
+          },
+          "status": "passed"
+        },
+        "roles_and_grants": {
+          "operations": {
+            "privilege": [
+              "grant",
+              "inspect",
+              "revoke"
+            ],
+            "role": [
+              "create",
+              "drop",
+              "grant",
+              "inspect",
+              "revoke",
+              "set_default"
+            ]
+          },
+          "status": "passed"
+        },
+        "schemas": {
+          "operations": {
+            "database": [
+              "alter",
+              "analyze_tables",
+              "backup_logical",
+              "check_objects",
+              "checksum_tables",
+              "create",
+              "drop",
+              "inspect",
+              "optimize_tables",
+              "repair_objects",
+              "restore_logical"
+            ]
+          },
+          "status": "passed"
+        },
+        "sequences": {
+          "operations": {
+            "sequence": [
+              "alter",
+              "create",
+              "drop",
+              "inspect",
+              "rename"
+            ]
+          },
+          "status": "passed"
+        },
+        "servers": {
+          "operations": {
+            "server": [
+              "check_upgrade_required",
+              "inspect"
+            ]
+          },
+          "status": "passed"
+        },
+        "tables": {
+          "operations": {
+            "table": [
+              "alter",
+              "create",
+              "delete",
+              "drop",
+              "insert",
+              "inspect",
+              "rename",
+              "update"
+            ]
+          },
+          "status": "passed"
+        },
+        "tablespaces_and_filespaces": {
+          "operations": {
+            "tablespace": [
+              "inspect"
+            ]
+          },
+          "status": "passed"
+        },
+        "triggers": {
+          "operations": {
+            "trigger": [
+              "create",
+              "drop",
+              "inspect"
+            ]
+          },
+          "status": "passed"
+        },
+        "views": {
+          "operations": {
+            "view": [
+              "alter",
+              "create",
+              "drop",
+              "inspect"
+            ]
+          },
+          "status": "passed"
+        }
+      }
+    },
+    "dialect_task_evidence": {
+      "visual_admin.binary-log-status.rotate": {
+        "command_preview": {
+          "driver_operation": null,
+          "engine_id": "mariadb",
+          "operation": "rotate_binary-log-status",
+          "provider_constructed": true,
+          "statements": [
+            {
+              "parameter_count": 0,
+              "parameters_redacted": false,
+              "source": "FLUSH BINARY LOGS"
+            }
+          ]
+        },
+        "live_execution": "passed"
+      },
+      "visual_admin.binary-log.purge_before": {
+        "command_preview": {
+          "driver_operation": "mariadb-tools",
+          "engine_id": "mariadb",
+          "operation": "purge_before_binary-log",
+          "provider_constructed": true,
+          "statements": [
+            {
+              "parameter_count": 0,
+              "parameters_redacted": false,
+              "source": "PURGE BINARY LOGS TO 'mariadb-bin.000003'"
+            }
+          ]
+        },
+        "live_execution": "passed"
+      },
+      "visual_admin.column.create": {
+        "command_preview": {
+          "driver_operation": null,
+          "engine_id": "mariadb",
+          "operation": "create_column",
+          "provider_constructed": true,
+          "statements": [
+            {
+              "parameter_count": 0,
+              "parameters_redacted": false,
+              "source": "ALTER TABLE `cde_live_c7f1d8b4ed4b`.`qualification` ADD `editor_note` INTEGER"
+            }
+          ]
+        },
+        "live_execution": "passed"
+      },
+      "visual_admin.column.drop": {
+        "command_preview": {
+          "driver_operation": null,
+          "engine_id": "mariadb",
+          "operation": "drop_column",
+          "provider_constructed": true,
+          "statements": [
+            {
+              "parameter_count": 0,
+              "parameters_redacted": false,
+              "source": "ALTER TABLE `cde_live_c7f1d8b4ed4b`.`qualification` DROP COLUMN `editor_comment`"
+            }
+          ]
+        },
+        "live_execution": "passed"
+      },
+      "visual_admin.column.rename": {
+        "command_preview": {
+          "driver_operation": null,
+          "engine_id": "mariadb",
+          "operation": "rename_column",
+          "provider_constructed": true,
+          "statements": [
+            {
+              "parameter_count": 0,
+              "parameters_redacted": false,
+              "source": "ALTER TABLE `cde_live_c7f1d8b4ed4b`.`qualification` RENAME COLUMN `editor_note` TO `editor_comment`"
+            }
+          ]
+        },
+        "live_execution": "passed"
+      },
+      "visual_admin.constraint.create": {
+        "command_preview": {
+          "driver_operation": null,
+          "engine_id": "mariadb",
+          "operation": "create_constraint",
+          "provider_constructed": true,
+          "statements": [
+            {
+              "parameter_count": 0,
+              "parameters_redacted": false,
+              "source": "ALTER TABLE `cde_live_c7f1d8b4ed4b`.`qualification` ADD CONSTRAINT `cde_editor_unique` UNIQUE (`id`, `value`)"
+            }
+          ]
+        },
+        "live_execution": "passed"
+      },
+      "visual_admin.constraint.drop": {
+        "command_preview": {
+          "driver_operation": null,
+          "engine_id": "mariadb",
+          "operation": "drop_constraint",
+          "provider_constructed": true,
+          "statements": [
+            {
+              "parameter_count": 0,
+              "parameters_redacted": false,
+              "source": "ALTER TABLE `cde_live_c7f1d8b4ed4b`.`qualification` DROP CONSTRAINT `cde_editor_unique`"
+            }
+          ]
+        },
+        "live_execution": "passed"
+      },
+      "visual_admin.database.alter": {
+        "command_preview": {
+          "driver_operation": null,
+          "engine_id": "mariadb",
+          "operation": "alter_database",
+          "provider_constructed": true,
+          "statements": [
+            {
+              "parameter_count": 0,
+              "parameters_redacted": false,
+              "source": "ALTER DATABASE `cde_editor_database` DEFAULT CHARACTER SET `utf8mb4`"
+            }
+          ]
+        },
+        "live_execution": "passed"
+      },
+      "visual_admin.database.analyze_tables": {
+        "command_preview": {
+          "driver_operation": null,
+          "engine_id": "mariadb",
+          "operation": "analyze_tables_database",
+          "provider_constructed": true,
+          "statements": [
+            {
+              "parameter_count": 0,
+              "parameters_redacted": false,
+              "source": "ANALYZE LOCAL TABLE `cde_live_c7f1d8b4ed4b`.`qualification` PERSISTENT FOR ALL"
+            }
+          ]
+        },
+        "live_execution": "passed"
+      },
+      "visual_admin.database.check_objects": {
+        "command_preview": {
+          "driver_operation": null,
+          "engine_id": "mariadb",
+          "operation": "check_objects_database",
+          "provider_constructed": true,
+          "statements": [
+            {
+              "parameter_count": 0,
+              "parameters_redacted": false,
+              "source": "CHECK VIEW `cde_live_c7f1d8b4ed4b`.`cde_qualification_view` FOR UPGRADE"
+            }
+          ]
+        },
+        "live_execution": "passed"
+      },
+      "visual_admin.database.checksum_tables": {
+        "command_preview": {
+          "driver_operation": null,
+          "engine_id": "mariadb",
+          "operation": "checksum_tables_database",
+          "provider_constructed": true,
+          "statements": [
+            {
+              "parameter_count": 0,
+              "parameters_redacted": false,
+              "source": "CHECKSUM TABLE `cde_live_c7f1d8b4ed4b`.`qualification` QUICK"
+            }
+          ]
+        },
+        "live_execution": "passed"
+      },
+      "visual_admin.database.create": {
+        "command_preview": {
+          "driver_operation": null,
+          "engine_id": "mariadb",
+          "operation": "create_database",
+          "provider_constructed": true,
+          "statements": [
+            {
+              "parameter_count": 0,
+              "parameters_redacted": false,
+              "source": "CREATE DATABASE `cde_editor_database`"
+            }
+          ]
+        },
+        "live_execution": "passed"
+      },
+      "visual_admin.database.drop": {
+        "command_preview": {
+          "driver_operation": null,
+          "engine_id": "mariadb",
+          "operation": "drop_database",
+          "provider_constructed": true,
+          "statements": [
+            {
+              "parameter_count": 0,
+              "parameters_redacted": false,
+              "source": "DROP DATABASE `cde_editor_database`"
+            }
+          ]
+        },
+        "live_execution": "passed"
+      },
+      "visual_admin.database.optimize_tables": {
+        "command_preview": {
+          "driver_operation": null,
+          "engine_id": "mariadb",
+          "operation": "optimize_tables_database",
+          "provider_constructed": true,
+          "statements": [
+            {
+              "parameter_count": 0,
+              "parameters_redacted": false,
+              "source": "OPTIMIZE LOCAL TABLE `cde_live_c7f1d8b4ed4b`.`qualification` NOWAIT"
+            }
+          ]
+        },
+        "live_execution": "passed"
+      },
+      "visual_admin.database.repair_objects": {
+        "command_preview": {
+          "driver_operation": null,
+          "engine_id": "mariadb",
+          "operation": "repair_objects_database",
+          "provider_constructed": true,
+          "statements": [
+            {
+              "parameter_count": 0,
+              "parameters_redacted": false,
+              "source": "REPAIR LOCAL TABLE `cde_live_c7f1d8b4ed4b`.`cde_repair_probe` QUICK"
+            }
+          ]
+        },
+        "live_execution": "passed"
+      },
+      "visual_admin.event.alter": {
+        "command_preview": {
+          "driver_operation": null,
+          "engine_id": "mariadb",
+          "operation": "alter_event",
+          "provider_constructed": true,
+          "statements": [
+            {
+              "parameter_count": 0,
+              "parameters_redacted": false,
+              "source": "ALTER EVENT `cde_live_c7f1d8b4ed4b`.`cde_editor_event` ON SCHEDULE EVERY 2 DAY ON COMPLETION PRESERVE DISABLE DO SELECT 2"
+            }
+          ]
+        },
+        "live_execution": "passed"
+      },
+      "visual_admin.event.create": {
+        "command_preview": {
+          "driver_operation": null,
+          "engine_id": "mariadb",
+          "operation": "create_event",
+          "provider_constructed": true,
+          "statements": [
+            {
+              "parameter_count": 0,
+              "parameters_redacted": false,
+              "source": "CREATE EVENT `cde_live_c7f1d8b4ed4b`.`cde_editor_event` ON SCHEDULE EVERY 1 DAY ON COMPLETION PRESERVE ENABLE DO SELECT 1"
+            }
+          ]
+        },
+        "live_execution": "passed"
+      },
+      "visual_admin.event.drop": {
+        "command_preview": {
+          "driver_operation": null,
+          "engine_id": "mariadb",
+          "operation": "drop_event",
+          "provider_constructed": true,
+          "statements": [
+            {
+              "parameter_count": 0,
+              "parameters_redacted": false,
+              "source": "DROP EVENT `cde_live_c7f1d8b4ed4b`.`cde_editor_event`"
+            }
+          ]
+        },
+        "live_execution": "passed"
+      },
+      "visual_admin.function.create": {
+        "command_preview": {
+          "driver_operation": null,
+          "effective_sql_mode": "STRICT_TRANS_TABLES,ERROR_FOR_DIVISION_BY_ZERO,NO_AUTO_CREATE_USER,NO_ENGINE_SUBSTITUTION",
+          "engine_id": "mariadb",
+          "native_execution_identity": {
+            "active_role": null,
+            "authenticated_session": "cde_live_c7f1d8b4ed4b@172.17.0.1",
+            "database": "cde_live_c7f1d8b4ed4b",
+            "effective_principal": "cde_live_c7f1d8b4ed4b@%",
+            "server_uid": "ZWePOowoGdhKjzUUBctGY9/Nx18=",
+            "sql_mode": "STRICT_TRANS_TABLES,ERROR_FOR_DIVISION_BY_ZERO,NO_AUTO_CREATE_USER,NO_ENGINE_SUBSTITUTION",
+            "version": "12.2.2-MariaDB-ubu2404-log"
+          },
+          "native_object_observation": {
+            "dependent_views_referencing_name": [],
+            "present": false,
+            "routine_grants": [],
+            "state_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "stored_sql_mode": null
+          },
+          "operation": "create_function",
+          "provider_constructed": true,
+          "statements": [
+            {
+              "parameter_count": 0,
+              "parameters_redacted": false,
+              "source": "CREATE FUNCTION `cde_live_c7f1d8b4ed4b`.`cde_editor_function` () RETURNS INTEGER DETERMINISTIC RETURN 1"
+            }
+          ]
+        },
+        "live_execution": "passed"
+      },
+      "visual_admin.function.drop": {
+        "command_preview": {
+          "driver_operation": null,
+          "engine_id": "mariadb",
+          "operation": "drop_function",
+          "provider_constructed": true,
+          "statements": [
+            {
+              "parameter_count": 0,
+              "parameters_redacted": false,
+              "source": "DROP FUNCTION `cde_live_c7f1d8b4ed4b`.`cde_editor_function`"
+            }
+          ]
+        },
+        "live_execution": "passed"
+      },
+      "visual_admin.index.alter": {
+        "command_preview": {
+          "driver_operation": null,
+          "engine_id": "mariadb",
+          "native_execution_identity": {
+            "active_role": null,
+            "authenticated_session": "cde_live_c7f1d8b4ed4b@172.17.0.1",
+            "database": "cde_live_c7f1d8b4ed4b",
+            "effective_principal": "cde_live_c7f1d8b4ed4b@%",
+            "server_uid": "ZWePOowoGdhKjzUUBctGY9/Nx18=",
+            "sql_mode": "STRICT_TRANS_TABLES,ERROR_FOR_DIVISION_BY_ZERO,NO_AUTO_CREATE_USER,NO_ENGINE_SUBSTITUTION",
+            "version": "12.2.2-MariaDB-ubu2404-log"
+          },
+          "native_index_observation": {
+            "key_parts": [
+              [
+                1,
+                "value",
+                null,
+                "A",
+                "BTREE",
+                "NO",
+                ""
+              ]
+            ],
+            "table_structure_sha256": "316f96ca614406b84ab83c02dcbf77e8720519ebb951f0a36e8cd5998212ac03"
+          },
+          "operation": "alter_index",
+          "provider_constructed": true,
+          "statements": [
+            {
+              "parameter_count": 0,
+              "parameters_redacted": false,
+              "source": "ALTER TABLE `cde_live_c7f1d8b4ed4b`.`qualification` ALTER INDEX `cde_editor_index` IGNORED"
+            }
+          ]
+        },
+        "live_execution": "passed"
+      },
+      "visual_admin.index.create": {
+        "command_preview": {
+          "driver_operation": null,
+          "engine_id": "mariadb",
+          "native_execution_identity": {
+            "active_role": null,
+            "authenticated_session": "cde_live_c7f1d8b4ed4b@172.17.0.1",
+            "database": "cde_live_c7f1d8b4ed4b",
+            "effective_principal": "cde_live_c7f1d8b4ed4b@%",
+            "server_uid": "ZWePOowoGdhKjzUUBctGY9/Nx18=",
+            "sql_mode": "STRICT_TRANS_TABLES,ERROR_FOR_DIVISION_BY_ZERO,NO_AUTO_CREATE_USER,NO_ENGINE_SUBSTITUTION",
+            "version": "12.2.2-MariaDB-ubu2404-log"
+          },
+          "native_index_observation": {
+            "key_parts": [],
+            "table_structure_sha256": "6394072993432874a3e61bd1772c6ee03e75481b2d0fbfc24e1c48e18ca20782"
+          },
+          "operation": "create_index",
+          "provider_constructed": true,
+          "statements": [
+            {
+              "parameter_count": 0,
+              "parameters_redacted": false,
+              "source": "CREATE INDEX `cde_editor_index` ON `cde_live_c7f1d8b4ed4b`.`qualification` (`value`)"
+            }
+          ]
+        },
+        "live_execution": "passed"
+      },
+      "visual_admin.index.drop": {
+        "command_preview": {
+          "driver_operation": null,
+          "engine_id": "mariadb",
+          "operation": "drop_index",
+          "provider_constructed": true,
+          "statements": [
+            {
+              "parameter_count": 0,
+              "parameters_redacted": false,
+              "source": "DROP INDEX `cde_editor_index` ON `cde_live_c7f1d8b4ed4b`.`qualification`"
+            }
+          ]
+        },
+        "live_execution": "passed"
+      },
+      "visual_admin.package.alter": {
+        "command_preview": {
+          "driver_operation": null,
+          "engine_id": "mariadb",
+          "operation": "alter_package",
+          "provider_constructed": true,
+          "statements": [
+            {
+              "parameter_count": 0,
+              "parameters_redacted": false,
+              "source": "CREATE OR REPLACE PACKAGE `cde_live_c7f1d8b4ed4b`.`cde_editor_package` PROCEDURE VALUE_ONE(); END"
+            },
+            {
+              "parameter_count": 0,
+              "parameters_redacted": false,
+              "source": "CREATE OR REPLACE PACKAGE BODY `cde_live_c7f1d8b4ed4b`.`cde_editor_package` PROCEDURE VALUE_ONE() BEGIN SELECT 2; END; END"
+            }
+          ]
+        },
+        "live_execution": "passed"
+      },
+      "visual_admin.package.create": {
+        "command_preview": {
+          "driver_operation": null,
+          "engine_id": "mariadb",
+          "operation": "create_package",
+          "provider_constructed": true,
+          "statements": [
+            {
+              "parameter_count": 0,
+              "parameters_redacted": false,
+              "source": "CREATE PACKAGE `cde_live_c7f1d8b4ed4b`.`cde_editor_package` PROCEDURE VALUE_ONE(); END"
+            },
+            {
+              "parameter_count": 0,
+              "parameters_redacted": false,
+              "source": "CREATE PACKAGE BODY `cde_live_c7f1d8b4ed4b`.`cde_editor_package` PROCEDURE VALUE_ONE() BEGIN SELECT 1; END; END"
+            }
+          ]
+        },
+        "live_execution": "passed"
+      },
+      "visual_admin.package.drop": {
+        "command_preview": {
+          "driver_operation": null,
+          "engine_id": "mariadb",
+          "operation": "drop_package",
+          "provider_constructed": true,
+          "statements": [
+            {
+              "parameter_count": 0,
+              "parameters_redacted": false,
+              "source": "DROP PACKAGE `cde_live_c7f1d8b4ed4b`.`cde_editor_package`"
+            }
+          ]
+        },
+        "live_execution": "passed"
+      },
+      "visual_admin.plugin.create": {
+        "command_preview": {
+          "driver_operation": null,
+          "engine_id": "mariadb",
+          "operation": "create_plugin",
+          "provider_constructed": true,
+          "statements": [
+            {
+              "parameter_count": 0,
+              "parameters_redacted": false,
+              "source": "INSTALL PLUGIN `metadata_lock_info` SONAME 'metadata_lock_info.so'"
+            }
+          ]
+        },
+        "live_execution": "passed"
+      },
+      "visual_admin.plugin.drop": {
+        "command_preview": {
+          "driver_operation": null,
+          "engine_id": "mariadb",
+          "operation": "drop_plugin",
+          "provider_constructed": true,
+          "statements": [
+            {
+              "parameter_count": 0,
+              "parameters_redacted": false,
+              "source": "UNINSTALL PLUGIN `METADATA_LOCK_INFO`"
+            }
+          ]
+        },
+        "live_execution": "passed"
+      },
+      "visual_admin.privilege.grant": {
+        "command_preview": {
+          "driver_operation": null,
+          "engine_id": "mariadb",
+          "operation": "grant_privilege",
+          "provider_constructed": true,
+          "statements": [
+            {
+              "parameter_count": 0,
+              "parameters_redacted": false,
+              "source": "GRANT SELECT ON `cde_live_c7f1d8b4ed4b`.`qualification` TO 'cde_editor_user'@'%'"
+            }
+          ]
+        },
+        "live_execution": "passed"
+      },
+      "visual_admin.privilege.revoke": {
+        "command_preview": {
+          "driver_operation": null,
+          "engine_id": "mariadb",
+          "operation": "revoke_privilege",
+          "provider_constructed": true,
+          "statements": [
+            {
+              "parameter_count": 0,
+              "parameters_redacted": false,
+              "source": "REVOKE SELECT ON `cde_live_c7f1d8b4ed4b`.`qualification` FROM 'cde_editor_user'@'%'"
+            }
+          ]
+        },
+        "live_execution": "passed"
+      },
+      "visual_admin.procedure.create": {
+        "command_preview": {
+          "driver_operation": null,
+          "effective_sql_mode": "STRICT_TRANS_TABLES,ERROR_FOR_DIVISION_BY_ZERO,NO_AUTO_CREATE_USER,NO_ENGINE_SUBSTITUTION",
+          "engine_id": "mariadb",
+          "native_execution_identity": {
+            "active_role": null,
+            "authenticated_session": "cde_live_c7f1d8b4ed4b@172.17.0.1",
+            "database": "cde_live_c7f1d8b4ed4b",
+            "effective_principal": "cde_live_c7f1d8b4ed4b@%",
+            "server_uid": "ZWePOowoGdhKjzUUBctGY9/Nx18=",
+            "sql_mode": "STRICT_TRANS_TABLES,ERROR_FOR_DIVISION_BY_ZERO,NO_AUTO_CREATE_USER,NO_ENGINE_SUBSTITUTION",
+            "version": "12.2.2-MariaDB-ubu2404-log"
+          },
+          "native_object_observation": {
+            "dependent_views_referencing_name": [],
+            "present": false,
+            "routine_grants": [],
+            "state_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "stored_sql_mode": null
+          },
+          "operation": "create_procedure",
+          "provider_constructed": true,
+          "statements": [
+            {
+              "parameter_count": 0,
+              "parameters_redacted": false,
+              "source": "CREATE PROCEDURE `cde_live_c7f1d8b4ed4b`.`cde_editor_procedure` () BEGIN SELECT 1; END"
+            }
+          ]
+        },
+        "live_execution": "passed"
+      },
+      "visual_admin.procedure.drop": {
+        "command_preview": {
+          "driver_operation": null,
+          "engine_id": "mariadb",
+          "operation": "drop_procedure",
+          "provider_constructed": true,
+          "statements": [
+            {
+              "parameter_count": 0,
+              "parameters_redacted": false,
+              "source": "DROP PROCEDURE `cde_live_c7f1d8b4ed4b`.`cde_editor_procedure`"
+            }
+          ]
+        },
+        "live_execution": "passed"
+      },
+      "visual_admin.replication-channel.alter": {
+        "command_preview": {
+          "driver_operation": null,
+          "engine_id": "mariadb",
+          "operation": "alter_replication-channel",
+          "provider_constructed": true,
+          "statements": [
+            {
+              "parameter_count": 0,
+              "parameters_redacted": false,
+              "source": "CHANGE MASTER 'cde_editor_replication' TO MASTER_CONNECT_RETRY=2, MASTER_RETRY_COUNT=2"
+            }
+          ]
+        },
+        "live_execution": "passed"
+      },
+      "visual_admin.replication-channel.create": {
+        "command_preview": {
+          "driver_operation": null,
+          "engine_id": "mariadb",
+          "operation": "create_replication-channel",
+          "provider_constructed": true,
+          "statements": [
+            {
+              "parameter_count": 0,
+              "parameters_redacted": false,
+              "source": "CHANGE MASTER 'cde_editor_replication' TO MASTER_HOST='127.0.0.1', MASTER_USER='nobody', MASTER_PORT=2, MASTER_CONNECT_RETRY=1, MASTER_RETRY_COUNT=1, MASTER_DELAY=0, MASTER_SSL=0, MASTER_SSL_VERIFY_SERVER_CERT=0, MASTER_DEMOTE_TO_SLAVE=0, MASTER_USE_GTID=NO, MASTER_PASSWORD=<redacted>"
+            }
+          ]
+        },
+        "live_execution": "passed"
+      },
+      "visual_admin.replication-channel.reset": {
+        "command_preview": {
+          "driver_operation": null,
+          "engine_id": "mariadb",
+          "operation": "reset_replication-channel",
+          "provider_constructed": true,
+          "statements": [
+            {
+              "parameter_count": 0,
+              "parameters_redacted": false,
+              "source": "RESET SLAVE 'cde_editor_replication' ALL"
+            }
+          ]
+        },
+        "live_execution": "passed"
+      },
+      "visual_admin.replication-channel.start": {
+        "command_preview": {
+          "driver_operation": null,
+          "engine_id": "mariadb",
+          "operation": "start_replication-channel",
+          "provider_constructed": true,
+          "statements": [
+            {
+              "parameter_count": 0,
+              "parameters_redacted": false,
+              "source": "START SLAVE 'cde_editor_replication'"
+            }
+          ]
+        },
+        "live_execution": "passed"
+      },
+      "visual_admin.replication-channel.stop": {
+        "command_preview": {
+          "driver_operation": null,
+          "engine_id": "mariadb",
+          "operation": "stop_replication-channel",
+          "provider_constructed": true,
+          "statements": [
+            {
+              "parameter_count": 0,
+              "parameters_redacted": false,
+              "source": "STOP SLAVE 'cde_editor_replication'"
+            }
+          ]
+        },
+        "live_execution": "passed"
+      },
+      "visual_admin.role.create": {
+        "command_preview": {
+          "driver_operation": null,
+          "engine_id": "mariadb",
+          "operation": "create_role",
+          "provider_constructed": true,
+          "statements": [
+            {
+              "parameter_count": 0,
+              "parameters_redacted": false,
+              "source": "CREATE ROLE `cde_editor_role`"
+            }
+          ]
+        },
+        "live_execution": "passed"
+      },
+      "visual_admin.role.drop": {
+        "command_preview": {
+          "driver_operation": null,
+          "engine_id": "mariadb",
+          "operation": "drop_role",
+          "provider_constructed": true,
+          "statements": [
+            {
+              "parameter_count": 0,
+              "parameters_redacted": false,
+              "source": "DROP ROLE `cde_editor_role`"
+            }
+          ]
+        },
+        "live_execution": "passed"
+      },
+      "visual_admin.role.grant": {
+        "command_preview": {
+          "driver_operation": null,
+          "engine_id": "mariadb",
+          "operation": "grant_role",
+          "provider_constructed": true,
+          "statements": [
+            {
+              "parameter_count": 0,
+              "parameters_redacted": false,
+              "source": "GRANT `cde_editor_role` TO 'cde_editor_user'@'%' WITH ADMIN OPTION"
+            }
+          ]
+        },
+        "live_execution": "passed"
+      },
+      "visual_admin.role.revoke": {
+        "command_preview": {
+          "driver_operation": null,
+          "engine_id": "mariadb",
+          "operation": "revoke_role",
+          "provider_constructed": true,
+          "statements": [
+            {
+              "parameter_count": 0,
+              "parameters_redacted": false,
+              "source": "REVOKE `cde_editor_role` FROM 'cde_editor_user'@'%'"
+            }
+          ]
+        },
+        "live_execution": "passed"
+      },
+      "visual_admin.role.set_default": {
+        "command_preview": {
+          "driver_operation": null,
+          "engine_id": "mariadb",
+          "operation": "set_default_role",
+          "provider_constructed": true,
+          "statements": [
+            {
+              "parameter_count": 0,
+              "parameters_redacted": false,
+              "source": "SET DEFAULT ROLE `cde_editor_role` FOR 'cde_editor_user'@'%'"
+            }
+          ]
+        },
+        "live_execution": "passed"
+      },
+      "visual_admin.sequence.alter": {
+        "command_preview": {
+          "driver_operation": null,
+          "engine_id": "mariadb",
+          "operation": "alter_sequence",
+          "provider_constructed": true,
+          "statements": [
+            {
+              "parameter_count": 0,
+              "parameters_redacted": false,
+              "source": "ALTER SEQUENCE `cde_live_c7f1d8b4ed4b`.`cde_editor_sequence` INCREMENT BY 2 RESTART WITH 10"
+            }
+          ]
+        },
+        "live_execution": "passed"
+      },
+      "visual_admin.sequence.create": {
+        "command_preview": {
+          "driver_operation": null,
+          "engine_id": "mariadb",
+          "operation": "create_sequence",
+          "provider_constructed": true,
+          "statements": [
+            {
+              "parameter_count": 0,
+              "parameters_redacted": false,
+              "source": "CREATE SEQUENCE `cde_editor_sequence` START WITH 1 INCREMENT BY 1 NOCYCLE"
+            }
+          ]
+        },
+        "live_execution": "passed"
+      },
+      "visual_admin.sequence.drop": {
+        "command_preview": {
+          "driver_operation": null,
+          "engine_id": "mariadb",
+          "operation": "drop_sequence",
+          "provider_constructed": true,
+          "statements": [
+            {
+              "parameter_count": 0,
+              "parameters_redacted": false,
+              "source": "DROP SEQUENCE `cde_live_c7f1d8b4ed4b`.`cde_editor_sequence_renamed`"
+            }
+          ]
+        },
+        "live_execution": "passed"
+      },
+      "visual_admin.sequence.rename": {
+        "command_preview": {
+          "driver_operation": null,
+          "engine_id": "mariadb",
+          "operation": "rename_sequence",
+          "provider_constructed": true,
+          "statements": [
+            {
+              "parameter_count": 0,
+              "parameters_redacted": false,
+              "source": "RENAME TABLE `cde_live_c7f1d8b4ed4b`.`cde_editor_sequence` TO `cde_live_c7f1d8b4ed4b`.`cde_editor_sequence_renamed`"
+            }
+          ]
+        },
+        "live_execution": "passed"
+      },
+      "visual_admin.session.terminate_connection": {
+        "command_preview": {
+          "driver_operation": null,
+          "engine_id": "mariadb",
+          "operation": "terminate_connection_session",
+          "provider_constructed": true,
+          "statements": [
+            {
+              "parameter_count": 0,
+              "parameters_redacted": false,
+              "source": "KILL SOFT CONNECTION 147"
+            }
+          ]
+        },
+        "live_execution": "passed"
+      },
+      "visual_admin.session.terminate_query": {
+        "command_preview": {
+          "driver_operation": null,
+          "engine_id": "mariadb",
+          "operation": "terminate_query_session",
+          "provider_constructed": true,
+          "statements": [
+            {
+              "parameter_count": 0,
+              "parameters_redacted": false,
+              "source": "KILL SOFT QUERY 144"
+            }
+          ]
+        },
+        "live_execution": "passed"
+      },
+      "visual_admin.system-variable.set_global": {
+        "command_preview": {
+          "driver_operation": null,
+          "engine_id": "mariadb",
+          "operation": "set_global_system-variable",
+          "provider_constructed": true,
+          "statements": [
+            {
+              "parameter_count": 0,
+              "parameters_redacted": false,
+              "source": "SET GLOBAL `MAX_CONNECTIONS` = 151"
+            }
+          ]
+        },
+        "live_execution": "passed"
+      },
+      "visual_admin.table.alter": {
+        "command_preview": {
+          "driver_operation": null,
+          "engine_id": "mariadb",
+          "operation": "alter_table",
+          "provider_constructed": true,
+          "statements": [
+            {
+              "parameter_count": 0,
+              "parameters_redacted": false,
+              "source": "ALTER TABLE `cde_live_c7f1d8b4ed4b`.`cde_editor_probe` ADD `note` INTEGER"
+            }
+          ]
+        },
+        "live_execution": "passed"
+      },
+      "visual_admin.table.create": {
+        "command_preview": {
+          "driver_operation": null,
+          "engine_id": "mariadb",
+          "operation": "create_table",
+          "provider_constructed": true,
+          "statements": [
+            {
+              "parameter_count": 0,
+              "parameters_redacted": false,
+              "source": "CREATE TABLE `cde_live_c7f1d8b4ed4b`.`cde_editor_probe` (`id` INTEGER NOT NULL PRIMARY KEY, `value` INTEGER)"
+            }
+          ]
+        },
+        "live_execution": "passed"
+      },
+      "visual_admin.table.delete": {
+        "command_preview": {
+          "driver_operation": null,
+          "engine_id": "mariadb",
+          "operation": "delete_table",
+          "provider_constructed": true,
+          "statements": [
+            {
+              "parameter_count": 2,
+              "parameters_redacted": true,
+              "source": "DELETE FROM `cde_live_c7f1d8b4ed4b`.`qualification` WHERE `id` = %s AND `value` = %s AND `event_date` IS NULL"
+            }
+          ]
+        },
+        "live_execution": "passed"
+      },
+      "visual_admin.table.drop": {
+        "command_preview": {
+          "driver_operation": null,
+          "engine_id": "mariadb",
+          "native_target_identity": {
+            "create_time": "2026-12-18 06:04:54",
+            "engine_id": "mariadb",
+            "innodb_identity_status": "observed",
+            "innodb_name": "cde_live_c7f1d8b4ed4b/cde_editor_probe_renamed",
+            "innodb_space_id": "14",
+            "innodb_table_id": "24",
+            "requested_schema": "cde_live_c7f1d8b4ed4b",
+            "requested_table_name": "cde_editor_probe_renamed",
+            "review_nonce": "ed382de8c25c43f0b96c617745e4536c",
+            "schema": "cde_live_c7f1d8b4ed4b",
+            "server_identity": {
+              "authenticated_principal": "cde_live_c7f1d8b4ed4b@172.17.0.1",
+              "effective_principal": "cde_live_c7f1d8b4ed4b@%",
+              "engine": "mariadb",
+              "lower_case_table_names": 0,
+              "server_id": "1",
+              "server_uid": "ZWePOowoGdhKjzUUBctGY9/Nx18=",
+              "version": "12.2.2-MariaDB-ubu2404-log"
+            },
+            "storage_engine": "InnoDB",
+            "table_collation": "utf8mb4_uca1400_ai_ci",
+            "table_name": "cde_editor_probe_renamed",
+            "table_type": "BASE TABLE"
+          },
+          "operation": "drop_table",
+          "provider_constructed": true,
+          "statements": [
+            {
+              "parameter_count": 0,
+              "parameters_redacted": false,
+              "source": "DROP TABLE `cde_live_c7f1d8b4ed4b`.`cde_editor_probe_renamed`"
+            }
+          ]
+        },
+        "live_execution": "passed"
+      },
+      "visual_admin.table.insert": {
+        "command_preview": {
+          "driver_operation": null,
+          "engine_id": "mariadb",
+          "operation": "insert_table",
+          "provider_constructed": true,
+          "statements": [
+            {
+              "parameter_count": 2,
+              "parameters_redacted": true,
+              "source": "INSERT INTO `cde_live_c7f1d8b4ed4b`.`qualification` (`id`, `value`) VALUES (%s, %s)"
+            }
+          ]
+        },
+        "live_execution": "passed"
+      },
+      "visual_admin.table.rename": {
+        "command_preview": {
+          "driver_operation": null,
+          "engine_id": "mariadb",
+          "operation": "rename_table",
+          "provider_constructed": true,
+          "statements": [
+            {
+              "parameter_count": 0,
+              "parameters_redacted": false,
+              "source": "ALTER TABLE `cde_live_c7f1d8b4ed4b`.`cde_editor_probe` RENAME TO `cde_editor_probe_renamed`"
+            }
+          ]
+        },
+        "live_execution": "passed"
+      },
+      "visual_admin.table.update": {
+        "command_preview": {
+          "driver_operation": null,
+          "engine_id": "mariadb",
+          "operation": "update_table",
+          "provider_constructed": true,
+          "statements": [
+            {
+              "parameter_count": 3,
+              "parameters_redacted": true,
+              "source": "UPDATE `cde_live_c7f1d8b4ed4b`.`qualification` SET `value` = %s WHERE `id` = %s AND `value` = %s AND `event_date` IS NULL"
+            }
+          ]
+        },
+        "live_execution": "passed"
+      },
+      "visual_admin.trigger.create": {
+        "command_preview": {
+          "driver_operation": null,
+          "effective_sql_mode": "STRICT_TRANS_TABLES,ERROR_FOR_DIVISION_BY_ZERO,NO_AUTO_CREATE_USER,NO_ENGINE_SUBSTITUTION",
+          "engine_id": "mariadb",
+          "native_execution_identity": {
+            "active_role": null,
+            "authenticated_session": "cde_live_c7f1d8b4ed4b@172.17.0.1",
+            "database": "cde_live_c7f1d8b4ed4b",
+            "effective_principal": "cde_live_c7f1d8b4ed4b@%",
+            "server_uid": "ZWePOowoGdhKjzUUBctGY9/Nx18=",
+            "sql_mode": "STRICT_TRANS_TABLES,ERROR_FOR_DIVISION_BY_ZERO,NO_AUTO_CREATE_USER,NO_ENGINE_SUBSTITUTION",
+            "version": "12.2.2-MariaDB-ubu2404-log"
+          },
+          "native_object_observation": {
+            "ordered_triggers": [],
+            "present": false,
+            "state_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "stored_sql_mode": null,
+            "table_structure_sha256": "6394072993432874a3e61bd1772c6ee03e75481b2d0fbfc24e1c48e18ca20782"
+          },
+          "operation": "create_trigger",
+          "provider_constructed": true,
+          "statements": [
+            {
+              "parameter_count": 0,
+              "parameters_redacted": false,
+              "source": "CREATE TRIGGER `cde_live_c7f1d8b4ed4b`.`cde_editor_trigger` BEFORE INSERT ON `cde_live_c7f1d8b4ed4b`.`qualification` FOR EACH ROW\nSET NEW.value = NEW.value"
+            }
+          ]
+        },
+        "live_execution": "passed"
+      },
+      "visual_admin.trigger.drop": {
+        "command_preview": {
+          "driver_operation": null,
+          "engine_id": "mariadb",
+          "operation": "drop_trigger",
+          "provider_constructed": true,
+          "statements": [
+            {
+              "parameter_count": 0,
+              "parameters_redacted": false,
+              "source": "DROP TRIGGER `cde_live_c7f1d8b4ed4b`.`cde_editor_trigger`"
+            }
+          ]
+        },
+        "live_execution": "passed"
+      },
+      "visual_admin.user.alter": {
+        "command_preview": {
+          "driver_operation": null,
+          "engine_id": "mariadb",
+          "operation": "alter_user",
+          "provider_constructed": true,
+          "statements": [
+            {
+              "parameter_count": 0,
+              "parameters_redacted": false,
+              "source": "ALTER USER 'cde_editor_user'@'%' IDENTIFIED BY <redacted> ACCOUNT LOCK PASSWORD EXPIRE NEVER"
+            }
+          ]
+        },
+        "live_execution": "passed"
+      },
+      "visual_admin.user.create": {
+        "command_preview": {
+          "driver_operation": null,
+          "engine_id": "mariadb",
+          "operation": "create_user",
+          "provider_constructed": true,
+          "statements": [
+            {
+              "parameter_count": 0,
+              "parameters_redacted": false,
+              "source": "CREATE USER 'cde_editor_user'@'%' IDENTIFIED BY <redacted> REQUIRE NONE WITH MAX_QUERIES_PER_HOUR 0 MAX_UPDATES_PER_HOUR 0 MAX_CONNECTIONS_PER_HOUR 0 MAX_USER_CONNECTIONS 0 MAX_STATEMENT_TIME 0 ACCOUNT UNLOCK PASSWORD EXPIRE NEVER"
+            }
+          ]
+        },
+        "live_execution": "passed"
+      },
+      "visual_admin.user.drop": {
+        "command_preview": {
+          "driver_operation": null,
+          "engine_id": "mariadb",
+          "operation": "drop_user",
+          "provider_constructed": true,
+          "statements": [
+            {
+              "parameter_count": 0,
+              "parameters_redacted": false,
+              "source": "DROP USER 'cde_editor_user_renamed'@'%'"
+            }
+          ]
+        },
+        "live_execution": "passed"
+      },
+      "visual_admin.user.rename": {
+        "command_preview": {
+          "driver_operation": null,
+          "engine_id": "mariadb",
+          "operation": "rename_user",
+          "provider_constructed": true,
+          "statements": [
+            {
+              "parameter_count": 0,
+              "parameters_redacted": false,
+              "source": "RENAME USER 'cde_editor_user'@'%' TO 'cde_editor_user_renamed'@'%'"
+            }
+          ]
+        },
+        "live_execution": "passed"
+      },
+      "visual_admin.view.alter": {
+        "command_preview": {
+          "driver_operation": null,
+          "effective_sql_mode": "STRICT_TRANS_TABLES,ERROR_FOR_DIVISION_BY_ZERO,NO_AUTO_CREATE_USER,NO_ENGINE_SUBSTITUTION",
+          "engine_id": "mariadb",
+          "native_execution_identity": {
+            "active_role": null,
+            "authenticated_session": "cde_live_c7f1d8b4ed4b@172.17.0.1",
+            "database": "cde_live_c7f1d8b4ed4b",
+            "effective_principal": "cde_live_c7f1d8b4ed4b@%",
+            "server_uid": "ZWePOowoGdhKjzUUBctGY9/Nx18=",
+            "sql_mode": "STRICT_TRANS_TABLES,ERROR_FOR_DIVISION_BY_ZERO,NO_AUTO_CREATE_USER,NO_ENGINE_SUBSTITUTION",
+            "version": "12.2.2-MariaDB-ubu2404-log"
+          },
+          "native_object_observation": {
+            "dependent_views_referencing_name": [],
+            "present": true,
+            "state_sha256": "950b1338fb8b7fd1b3413a2bd45fe20d584cdd3b1acb22506706ffb903b04b31"
+          },
+          "operation": "alter_view",
+          "provider_constructed": true,
+          "statements": [
+            {
+              "parameter_count": 0,
+              "parameters_redacted": false,
+              "source": "ALTER ALGORITHM=UNDEFINED DEFINER=`cde_live_c7f1d8b4ed4b`@`%` SQL SECURITY DEFINER VIEW `cde_live_c7f1d8b4ed4b`.`cde_editor_view` AS SELECT id FROM qualification"
+            }
+          ]
+        },
+        "live_execution": "passed"
+      },
+      "visual_admin.view.create": {
+        "command_preview": {
+          "driver_operation": null,
+          "effective_sql_mode": "STRICT_TRANS_TABLES,ERROR_FOR_DIVISION_BY_ZERO,NO_AUTO_CREATE_USER,NO_ENGINE_SUBSTITUTION",
+          "engine_id": "mariadb",
+          "native_execution_identity": {
+            "active_role": null,
+            "authenticated_session": "cde_live_c7f1d8b4ed4b@172.17.0.1",
+            "database": "cde_live_c7f1d8b4ed4b",
+            "effective_principal": "cde_live_c7f1d8b4ed4b@%",
+            "server_uid": "ZWePOowoGdhKjzUUBctGY9/Nx18=",
+            "sql_mode": "STRICT_TRANS_TABLES,ERROR_FOR_DIVISION_BY_ZERO,NO_AUTO_CREATE_USER,NO_ENGINE_SUBSTITUTION",
+            "version": "12.2.2-MariaDB-ubu2404-log"
+          },
+          "native_object_observation": {
+            "dependent_views_referencing_name": [],
+            "present": false,
+            "state_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+          },
+          "operation": "create_view",
+          "provider_constructed": true,
+          "statements": [
+            {
+              "parameter_count": 0,
+              "parameters_redacted": false,
+              "source": "CREATE ALGORITHM=UNDEFINED SQL SECURITY DEFINER VIEW `cde_live_c7f1d8b4ed4b`.`cde_editor_view` AS SELECT id, value FROM qualification"
+            }
+          ]
+        },
+        "live_execution": "passed"
+      },
+      "visual_admin.view.drop": {
+        "command_preview": {
+          "driver_operation": null,
+          "engine_id": "mariadb",
+          "operation": "drop_view",
+          "provider_constructed": true,
+          "statements": [
+            {
+              "parameter_count": 0,
+              "parameters_redacted": false,
+              "source": "DROP VIEW `cde_live_c7f1d8b4ed4b`.`cde_editor_view`"
+            }
+          ]
+        },
+        "live_execution": "passed"
+      }
+    },
+    "engine_id": "mariadb",
+    "evidence_scope": "inspection-and-visual-editor-operations",
+    "exact_profile": "12.2.2",
+    "native_operation_observations": {
+      "binary-log.purge_before": {
+        "driver_observation_only": true,
+        "operation_id": "purge_binary_logs"
+      },
+      "database.backup_logical": {
+        "driver_observation_only": true,
+        "operation_id": "backup_logical"
+      },
+      "database.restore_logical": {
+        "driver_observation_only": true,
+        "operation_id": "restore_logical"
+      },
+      "server.check_upgrade_required": {
+        "check_is_read_only": true,
+        "driver_observation_only": true,
+        "local_process_observation_only": true,
+        "operation_id": "check_upgrade_required",
+        "remote_finality_inferred": false,
+        "return_code": 1,
+        "tool_version_identity": "12.2.2-MariaDB",
+        "upgrade_check_completed": true,
+        "upgrade_required": false
+      }
+    },
+    "operation_failures": {},
+    "passed_resource_operations": {
+      "available-plugin": [
+        "inspect"
+      ],
+      "binary-log": [
+        "inspect",
+        "purge_before"
+      ],
+      "binary-log-event": [
+        "inspect"
+      ],
+      "binary-log-status": [
+        "inspect",
+        "rotate"
+      ],
+      "character-set": [
+        "inspect"
+      ],
+      "collation": [
+        "inspect"
+      ],
+      "column": [
+        "create",
+        "drop",
+        "inspect",
+        "rename"
+      ],
+      "constraint": [
+        "create",
+        "drop",
+        "inspect"
+      ],
+      "database": [
+        "alter",
+        "analyze_tables",
+        "backup_logical",
+        "check_objects",
+        "checksum_tables",
+        "create",
+        "drop",
+        "inspect",
+        "optimize_tables",
+        "repair_objects",
+        "restore_logical"
+      ],
+      "event": [
+        "alter",
+        "create",
+        "drop",
+        "inspect"
+      ],
+      "function": [
+        "create",
+        "drop",
+        "inspect"
+      ],
+      "general-log-entry": [
+        "inspect"
+      ],
+      "index": [
+        "alter",
+        "create",
+        "drop",
+        "inspect"
+      ],
+      "lock": [
+        "inspect"
+      ],
+      "lock-wait": [
+        "inspect"
+      ],
+      "log-configuration": [
+        "inspect"
+      ],
+      "metric": [
+        "inspect"
+      ],
+      "package": [
+        "alter",
+        "create",
+        "drop",
+        "inspect"
+      ],
+      "partition": [
+        "inspect"
+      ],
+      "plugin": [
+        "create",
+        "drop",
+        "inspect"
+      ],
+      "privilege": [
+        "grant",
+        "inspect",
+        "revoke"
+      ],
+      "procedure": [
+        "create",
+        "drop",
+        "inspect"
+      ],
+      "replication-channel": [
+        "alter",
+        "create",
+        "inspect",
+        "reset",
+        "start",
+        "stop"
+      ],
+      "role": [
+        "create",
+        "drop",
+        "grant",
+        "inspect",
+        "revoke",
+        "set_default"
+      ],
+      "sequence": [
+        "alter",
+        "create",
+        "drop",
+        "inspect",
+        "rename"
+      ],
+      "server": [
+        "check_upgrade_required",
+        "inspect"
+      ],
+      "server-link": [
+        "inspect"
+      ],
+      "server-status": [
+        "inspect"
+      ],
+      "session": [
+        "inspect",
+        "terminate_connection",
+        "terminate_query"
+      ],
+      "slow-query": [
+        "inspect"
+      ],
+      "storage-engine": [
+        "inspect"
+      ],
+      "system-variable": [
+        "inspect",
+        "set_global"
+      ],
+      "table": [
+        "alter",
+        "create",
+        "delete",
+        "drop",
+        "insert",
+        "inspect",
+        "rename",
+        "update"
+      ],
+      "table-storage": [
+        "inspect"
+      ],
+      "tablespace": [
+        "inspect"
+      ],
+      "tls-configuration": [
+        "inspect"
+      ],
+      "trigger": [
+        "create",
+        "drop",
+        "inspect"
+      ],
+      "user": [
+        "alter",
+        "create",
+        "drop",
+        "inspect",
+        "rename"
+      ],
+      "view": [
+        "alter",
+        "create",
+        "drop",
+        "inspect"
+      ]
+    },
+    "raw_commands_used": false,
+    "schema": "cdeadmin.provider-object-live-evidence.v1"
+  },
+  "qualified_dialect_task_ids": [
+    "visual_admin.binary-log-status.rotate",
+    "visual_admin.binary-log.purge_before",
+    "visual_admin.column.create",
+    "visual_admin.column.drop",
+    "visual_admin.column.rename",
+    "visual_admin.constraint.create",
+    "visual_admin.constraint.drop",
+    "visual_admin.database.alter",
+    "visual_admin.database.analyze_tables",
+    "visual_admin.database.check_objects",
+    "visual_admin.database.checksum_tables",
+    "visual_admin.database.create",
+    "visual_admin.database.drop",
+    "visual_admin.database.optimize_tables",
+    "visual_admin.database.repair_objects",
+    "visual_admin.event.alter",
+    "visual_admin.event.create",
+    "visual_admin.event.drop",
+    "visual_admin.function.create",
+    "visual_admin.function.drop",
+    "visual_admin.index.alter",
+    "visual_admin.index.create",
+    "visual_admin.index.drop",
+    "visual_admin.package.alter",
+    "visual_admin.package.create",
+    "visual_admin.package.drop",
+    "visual_admin.plugin.create",
+    "visual_admin.plugin.drop",
+    "visual_admin.privilege.grant",
+    "visual_admin.privilege.revoke",
+    "visual_admin.procedure.create",
+    "visual_admin.procedure.drop",
+    "visual_admin.replication-channel.alter",
+    "visual_admin.replication-channel.create",
+    "visual_admin.replication-channel.reset",
+    "visual_admin.replication-channel.start",
+    "visual_admin.replication-channel.stop",
+    "visual_admin.role.create",
+    "visual_admin.role.drop",
+    "visual_admin.role.grant",
+    "visual_admin.role.revoke",
+    "visual_admin.role.set_default",
+    "visual_admin.sequence.alter",
+    "visual_admin.sequence.create",
+    "visual_admin.sequence.drop",
+    "visual_admin.sequence.rename",
+    "visual_admin.session.terminate_connection",
+    "visual_admin.session.terminate_query",
+    "visual_admin.system-variable.set_global",
+    "visual_admin.table.alter",
+    "visual_admin.table.create",
+    "visual_admin.table.delete",
+    "visual_admin.table.drop",
+    "visual_admin.table.insert",
+    "visual_admin.table.rename",
+    "visual_admin.table.update",
+    "visual_admin.trigger.create",
+    "visual_admin.trigger.drop",
+    "visual_admin.user.alter",
+    "visual_admin.user.create",
+    "visual_admin.user.drop",
+    "visual_admin.user.rename",
+    "visual_admin.view.alter",
+    "visual_admin.view.create",
+    "visual_admin.view.drop"
+  ],
+  "runtime_image": {
+    "image_id": "sha256:6a4c4bbf0447c2247801309513fcc0dd17c3f35390368139ce419387fdd1144d",
+    "repo_digests": [
+      "mariadb@sha256:6a4c4bbf0447c2247801309513fcc0dd17c3f35390368139ce419387fdd1144d"
+    ],
+    "requested_reference": "mariadb:12.2.2"
+  },
+  "schema": "cdeadmin.relational-provider-live-verification.v1",
+  "secret_access_events": 169,
+  "semantic_query_blocker": null,
+  "semantic_query_evidence": null,
+  "server_stopped": true,
+  "temporary_account_removed": true,
+  "transaction_round_trip_evidence": null,
+  "unactivated_dialect_qualification": true
+}

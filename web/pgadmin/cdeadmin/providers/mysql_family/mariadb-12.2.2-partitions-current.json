@@ -1,0 +1,79 @@
+{
+  "complete": true,
+  "engine": "mariadb",
+  "version": "12.2.2",
+  "checks": [
+    "native_partition_maintenance_keeps_independently_observed_rows",
+    "native_convert_out_and_in_preserve_data_and_consume_standalone_table",
+    "native_exchange_changes_partition_rows_with_explicit_validation",
+    "native_reorganize_add_truncate_drop_remove_partitioning_rediscover_visible_effects",
+    "native_hash_partition_creation_count_addition_and_coalesce",
+    "independent_oracle_package_declaration_body_lifecycle_compiles_and_executes_native_tasks"
+  ],
+  "task_sources": {
+    "visual_admin.partition.analyze": [
+      "ALTER TABLE `owned_partitions_108d258f716cfd0a`.`ranged` ANALYZE PARTITION `p0`"
+    ],
+    "visual_admin.partition.check": [
+      "ALTER TABLE `owned_partitions_108d258f716cfd0a`.`ranged` CHECK PARTITION `p0`"
+    ],
+    "visual_admin.partition.optimize": [
+      "ALTER TABLE `owned_partitions_108d258f716cfd0a`.`ranged` OPTIMIZE PARTITION `p0`"
+    ],
+    "visual_admin.partition.repair": [
+      "ALTER TABLE `owned_partitions_108d258f716cfd0a`.`ranged` REPAIR PARTITION `p0`"
+    ],
+    "visual_admin.partition.rebuild": [
+      "ALTER TABLE `owned_partitions_108d258f716cfd0a`.`ranged` REBUILD PARTITION `p0`"
+    ],
+    "visual_admin.partition.convert_to_table": [
+      "ALTER TABLE `owned_partitions_108d258f716cfd0a`.`ranged` CONVERT PARTITION `p1` TO TABLE `owned_partitions_108d258f716cfd0a`.`detached` WITH VALIDATION"
+    ],
+    "visual_admin.table.convert_from_table": [
+      "ALTER TABLE `owned_partitions_108d258f716cfd0a`.`ranged` CONVERT TABLE `owned_partitions_108d258f716cfd0a`.`detached` TO PARTITION p1 VALUES LESS THAN (20) WITH VALIDATION"
+    ],
+    "visual_admin.partition.exchange": [
+      "ALTER TABLE `owned_partitions_108d258f716cfd0a`.`ranged` EXCHANGE PARTITION `p0` WITH TABLE `owned_partitions_108d258f716cfd0a`.`exchange_table` WITH VALIDATION"
+    ],
+    "visual_admin.partition.reorganize": [
+      "ALTER TABLE `owned_partitions_108d258f716cfd0a`.`ranged` REORGANIZE PARTITION `p1` INTO (PARTITION p1a VALUES LESS THAN (15),PARTITION p1b VALUES LESS THAN (20))"
+    ],
+    "visual_admin.table.add_partitions": [
+      "ALTER TABLE `owned_partitions_108d258f716cfd0a`.`hashed` ADD PARTITION PARTITIONS 2"
+    ],
+    "visual_admin.partition.truncate": [
+      "ALTER TABLE `owned_partitions_108d258f716cfd0a`.`ranged` TRUNCATE PARTITION `p0`"
+    ],
+    "visual_admin.partition.drop": [
+      "ALTER TABLE `owned_partitions_108d258f716cfd0a`.`ranged` DROP PARTITION `p2`"
+    ],
+    "visual_admin.table.remove_partitioning": [
+      "ALTER TABLE `owned_partitions_108d258f716cfd0a`.`ranged` REMOVE PARTITIONING"
+    ],
+    "visual_admin.table.partition_by": [
+      "ALTER TABLE `owned_partitions_108d258f716cfd0a`.`hashed` PARTITION BY HASH(id) PARTITIONS 2"
+    ],
+    "visual_admin.table.coalesce_partitions": [
+      "ALTER TABLE `owned_partitions_108d258f716cfd0a`.`hashed` COALESCE PARTITION 1"
+    ],
+    "visual_admin.package.create_specification": [
+      "SET SESSION sql_mode=%s",
+      "CREATE PACKAGE `owned_partitions_108d258f716cfd0a`.`qualified_pkg` AS FUNCTION answer RETURN INT; END"
+    ],
+    "visual_admin.package.create_body": [
+      "SET SESSION sql_mode=%s",
+      "CREATE PACKAGE BODY `owned_partitions_108d258f716cfd0a`.`qualified_pkg` AS FUNCTION answer RETURN INT AS BEGIN RETURN 42; END; END"
+    ],
+    "visual_admin.package.replace_body": [
+      "SET SESSION sql_mode=%s",
+      "CREATE OR REPLACE PACKAGE BODY `owned_partitions_108d258f716cfd0a`.`qualified_pkg` AS FUNCTION answer RETURN INT AS BEGIN RETURN 43; END; END"
+    ],
+    "visual_admin.package.drop_body": [
+      "DROP PACKAGE BODY `owned_partitions_108d258f716cfd0a`.`qualified_pkg`"
+    ],
+    "visual_admin.package.replace_specification": [
+      "SET SESSION sql_mode=%s",
+      "CREATE OR REPLACE PACKAGE `owned_partitions_108d258f716cfd0a`.`qualified_pkg` AS FUNCTION replacement RETURN INT; END"
+    ]
+  }
+}

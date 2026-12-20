@@ -34,8 +34,10 @@ DuckDB 1.5.2 and 2.0.1; not browser click-throughs):
        post beta; the 2026-10-22 priorities and the vendor-utility replacements are
        not re-verified here.
    * - MariaDB
-     - 565 passed, 1 failed, 1 skipped (56 files). The failure is a proof-record
-       checksum that no longer matches its file (stale evidence, not traced). The
+     - 565 passed, 1 failed, 1 skipped (56 files). The failure was a proof-record
+       checksum: the metrics contract still pinned the 20 November receipt while the
+       dialect contract pinned the 18 December one. Fixed afterwards (metrics re-pinned,
+       receipts kept beside the contracts). The
        shutdown test needs a dedicated disposable server.
    * - Firebird
      - 11,649 passed, none skipped, 300 files run one at a time; 7 failures (test

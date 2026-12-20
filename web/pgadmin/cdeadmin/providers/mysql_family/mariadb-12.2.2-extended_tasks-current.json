@@ -1,0 +1,296 @@
+{
+  "checks": [
+    "server_and_table_flush_and_all_plugins_verified",
+    "retained_temporary_drop_preserves_base_table_and_uncommitted_tx",
+    "native_index_visibility_rename_and_alter_verified",
+    "native_system_versioning_and_application_period_lifecycle_verified",
+    "native_view_routine_and_trigger_alter_and_replace_preserve_order_and_semantics"
+  ],
+  "complete": true,
+  "engine": "mariadb",
+  "failures": [],
+  "task_evidence": {
+    "visual_admin.function.alter": {
+      "live_execution": "passed",
+      "statements": [
+        {
+          "parameter_count": 1,
+          "parameters_redacted": true,
+          "source": "ALTER FUNCTION `owned_extended_65f03d203e39`.`f_items` SQL SECURITY INVOKER COMMENT %s"
+        }
+      ]
+    },
+    "visual_admin.function.create_or_replace": {
+      "live_execution": "passed",
+      "statements": [
+        {
+          "parameter_count": 0,
+          "parameters_redacted": false,
+          "source": "CREATE OR REPLACE FUNCTION `owned_extended_65f03d203e39`.`f_items` (`p_id` INT) RETURNS INT DETERMINISTIC READS SQL DATA SQL SECURITY INVOKER COMMENT 'updated fn' RETURN (SELECT COUNT(*) + 10 FROM items WHERE id = p_id)"
+        }
+      ]
+    },
+    "visual_admin.index.alter": {
+      "live_execution": "passed",
+      "statements": [
+        {
+          "parameter_count": 0,
+          "parameters_redacted": false,
+          "source": "ALTER TABLE `owned_extended_65f03d203e39`.`items` ALTER INDEX `ix_items_label_v2` NOT IGNORED"
+        },
+        {
+          "parameter_count": 0,
+          "parameters_redacted": false,
+          "source": "ALTER TABLE `owned_extended_65f03d203e39`.`items` RENAME INDEX `ix_items_label_v2` TO `ix_items_label_v3`"
+        }
+      ]
+    },
+    "visual_admin.index.rename": {
+      "live_execution": "passed",
+      "statements": [
+        {
+          "parameter_count": 0,
+          "parameters_redacted": false,
+          "source": "ALTER TABLE `owned_extended_65f03d203e39`.`items` RENAME INDEX `ix_items_label` TO `ix_items_label_v2`"
+        }
+      ]
+    },
+    "visual_admin.index.visibility": {
+      "live_execution": "passed",
+      "statements": [
+        {
+          "parameter_count": 0,
+          "parameters_redacted": false,
+          "source": "ALTER TABLE `owned_extended_65f03d203e39`.`items` ALTER INDEX `ix_items_label` IGNORED"
+        }
+      ]
+    },
+    "visual_admin.procedure.alter": {
+      "live_execution": "passed",
+      "statements": [
+        {
+          "parameter_count": 1,
+          "parameters_redacted": true,
+          "source": "ALTER PROCEDURE `owned_extended_65f03d203e39`.`p_items` SQL SECURITY INVOKER COMMENT %s"
+        }
+      ]
+    },
+    "visual_admin.procedure.create_or_replace": {
+      "live_execution": "passed",
+      "statements": [
+        {
+          "parameter_count": 0,
+          "parameters_redacted": false,
+          "source": "CREATE OR REPLACE PROCEDURE `owned_extended_65f03d203e39`.`p_items` (IN `p_id` INT) NOT DETERMINISTIC READS SQL DATA SQL SECURITY INVOKER COMMENT 'updated proc' BEGIN SELECT id, label FROM items WHERE id = p_id; END"
+        }
+      ]
+    },
+    "visual_admin.server.flush": {
+      "live_execution": "passed",
+      "statements": [
+        {
+          "parameter_count": 0,
+          "parameters_redacted": false,
+          "source": "FLUSH NO_WRITE_TO_BINLOG STATUS, HOSTS"
+        }
+      ]
+    },
+    "visual_admin.server.inspect_available_plugins": {
+      "live_execution": "passed",
+      "statements": [
+        {
+          "parameter_count": 0,
+          "parameters_redacted": false,
+          "source": "SELECT PLUGIN_NAME, PLUGIN_VERSION, PLUGIN_STATUS, PLUGIN_TYPE, PLUGIN_TYPE_VERSION, PLUGIN_LIBRARY, PLUGIN_LIBRARY_VERSION, PLUGIN_AUTHOR, PLUGIN_DESCRIPTION, PLUGIN_LICENSE, LOAD_OPTION, PLUGIN_MATURITY, PLUGIN_AUTH_VERSION FROM information_schema.ALL_PLUGINS ORDER BY PLUGIN_NAME, PLUGIN_TYPE"
+        }
+      ]
+    },
+    "visual_admin.table.add_application_period": {
+      "live_execution": "passed",
+      "statements": [
+        {
+          "parameter_count": 0,
+          "parameters_redacted": false,
+          "source": "ALTER TABLE `owned_extended_65f03d203e39`.`period_items` ADD COLUMN `valid_from` DATE NOT NULL, ADD COLUMN `valid_to` DATE NOT NULL, ADD PERIOD FOR `valid_window` (`valid_from`, `valid_to`)"
+        }
+      ]
+    },
+    "visual_admin.table.add_system_versioning": {
+      "live_execution": "passed",
+      "statements": [
+        {
+          "parameter_count": 0,
+          "parameters_redacted": false,
+          "source": "ALTER TABLE `owned_extended_65f03d203e39`.`items` ADD COLUMN `row_s` TIMESTAMP(6) GENERATED ALWAYS AS ROW START INVISIBLE, ADD COLUMN `row_e` TIMESTAMP(6) GENERATED ALWAYS AS ROW END INVISIBLE, ADD PERIOD FOR SYSTEM_TIME (`row_s`, `row_e`), ADD SYSTEM VERSIONING"
+        }
+      ]
+    },
+    "visual_admin.table.drop_application_period": {
+      "live_execution": "passed",
+      "statements": [
+        {
+          "parameter_count": 0,
+          "parameters_redacted": false,
+          "source": "ALTER TABLE `owned_extended_65f03d203e39`.`period_items` DROP PERIOD FOR `valid_window`"
+        }
+      ]
+    },
+    "visual_admin.table.drop_system_versioning": {
+      "live_execution": "passed",
+      "statements": [
+        {
+          "parameter_count": 0,
+          "parameters_redacted": false,
+          "source": "ALTER TABLE `owned_extended_65f03d203e39`.`items` DROP COLUMN `row_s`, DROP COLUMN `row_e`, DROP SYSTEM VERSIONING"
+        }
+      ]
+    },
+    "visual_admin.table.drop_temporary": {
+      "live_execution": "passed",
+      "statements": [
+        {
+          "parameter_count": 0,
+          "parameters_redacted": false,
+          "source": "DROP TEMPORARY TABLE `owned_extended_65f03d203e39`.`items`"
+        }
+      ]
+    },
+    "visual_admin.table.flush": {
+      "live_execution": "passed",
+      "statements": [
+        {
+          "parameter_count": 0,
+          "parameters_redacted": false,
+          "source": "FLUSH NO_WRITE_TO_BINLOG TABLES `owned_extended_65f03d203e39`.`items`"
+        }
+      ]
+    },
+    "visual_admin.table.rotate_system_time_partitions": {
+      "live_execution": "passed",
+      "statements": [
+        {
+          "parameter_count": 0,
+          "parameters_redacted": false,
+          "source": "ALTER TABLE `owned_extended_65f03d203e39`.`items` PARTITION BY SYSTEM_TIME LIMIT 100 PARTITIONS 3"
+        }
+      ]
+    },
+    "visual_admin.table.truncate_system_versioning_history": {
+      "live_execution": "passed",
+      "statements": [
+        {
+          "parameter_count": 0,
+          "parameters_redacted": false,
+          "source": "DELETE HISTORY FROM `owned_extended_65f03d203e39`.`items`"
+        }
+      ]
+    },
+    "visual_admin.trigger.alter": {
+      "live_execution": "passed",
+      "statements": [
+        {
+          "parameter_count": 0,
+          "parameters_redacted": false,
+          "source": "CREATE OR REPLACE TRIGGER `owned_extended_65f03d203e39`.`trg_items` BEFORE INSERT ON `owned_extended_65f03d203e39`.`items` FOR EACH ROW FOLLOWS `trg_anchor`\nSET NEW.label = COALESCE(NEW.label, 'altered')"
+        }
+      ]
+    },
+    "visual_admin.trigger.create_or_replace": {
+      "live_execution": "passed",
+      "statements": [
+        {
+          "parameter_count": 0,
+          "parameters_redacted": false,
+          "source": "CREATE OR REPLACE TRIGGER `owned_extended_65f03d203e39`.`trg_items` BEFORE INSERT ON `owned_extended_65f03d203e39`.`items` FOR EACH ROW FOLLOWS `trg_anchor`\nSET NEW.label = COALESCE(NEW.label, 'replaced')"
+        }
+      ]
+    },
+    "visual_admin.view.alter": {
+      "live_execution": "passed",
+      "statements": [
+        {
+          "parameter_count": 0,
+          "parameters_redacted": false,
+          "source": "ALTER ALGORITHM=MERGE DEFINER=`root`@`%` SQL SECURITY INVOKER VIEW `owned_extended_65f03d203e39`.`v_items` AS SELECT id, label FROM items WHERE id > 0"
+        }
+      ]
+    },
+    "visual_admin.view.create_or_replace": {
+      "live_execution": "passed",
+      "statements": [
+        {
+          "parameter_count": 0,
+          "parameters_redacted": false,
+          "source": "CREATE OR REPLACE ALGORITHM=UNDEFINED DEFINER=`root`@`%` SQL SECURITY DEFINER VIEW `owned_extended_65f03d203e39`.`v_items` AS SELECT id, UPPER(label) AS label FROM items"
+        }
+      ]
+    }
+  },
+  "task_sources": {
+    "visual_admin.function.alter": [
+      "ALTER FUNCTION `owned_extended_65f03d203e39`.`f_items` SQL SECURITY INVOKER COMMENT %s"
+    ],
+    "visual_admin.function.create_or_replace": [
+      "CREATE OR REPLACE FUNCTION `owned_extended_65f03d203e39`.`f_items` (`p_id` INT) RETURNS INT DETERMINISTIC READS SQL DATA SQL SECURITY INVOKER COMMENT 'updated fn' RETURN (SELECT COUNT(*) + 10 FROM items WHERE id = p_id)"
+    ],
+    "visual_admin.index.alter": [
+      "ALTER TABLE `owned_extended_65f03d203e39`.`items` ALTER INDEX `ix_items_label_v2` NOT IGNORED",
+      "ALTER TABLE `owned_extended_65f03d203e39`.`items` RENAME INDEX `ix_items_label_v2` TO `ix_items_label_v3`"
+    ],
+    "visual_admin.index.rename": [
+      "ALTER TABLE `owned_extended_65f03d203e39`.`items` RENAME INDEX `ix_items_label` TO `ix_items_label_v2`"
+    ],
+    "visual_admin.index.visibility": [
+      "ALTER TABLE `owned_extended_65f03d203e39`.`items` ALTER INDEX `ix_items_label` IGNORED"
+    ],
+    "visual_admin.procedure.alter": [
+      "ALTER PROCEDURE `owned_extended_65f03d203e39`.`p_items` SQL SECURITY INVOKER COMMENT %s"
+    ],
+    "visual_admin.procedure.create_or_replace": [
+      "CREATE OR REPLACE PROCEDURE `owned_extended_65f03d203e39`.`p_items` (IN `p_id` INT) NOT DETERMINISTIC READS SQL DATA SQL SECURITY INVOKER COMMENT 'updated proc' BEGIN SELECT id, label FROM items WHERE id = p_id; END"
+    ],
+    "visual_admin.server.flush": [
+      "FLUSH NO_WRITE_TO_BINLOG STATUS, HOSTS"
+    ],
+    "visual_admin.server.inspect_available_plugins": [
+      "SELECT PLUGIN_NAME, PLUGIN_VERSION, PLUGIN_STATUS, PLUGIN_TYPE, PLUGIN_TYPE_VERSION, PLUGIN_LIBRARY, PLUGIN_LIBRARY_VERSION, PLUGIN_AUTHOR, PLUGIN_DESCRIPTION, PLUGIN_LICENSE, LOAD_OPTION, PLUGIN_MATURITY, PLUGIN_AUTH_VERSION FROM information_schema.ALL_PLUGINS ORDER BY PLUGIN_NAME, PLUGIN_TYPE"
+    ],
+    "visual_admin.table.add_application_period": [
+      "ALTER TABLE `owned_extended_65f03d203e39`.`period_items` ADD COLUMN `valid_from` DATE NOT NULL, ADD COLUMN `valid_to` DATE NOT NULL, ADD PERIOD FOR `valid_window` (`valid_from`, `valid_to`)"
+    ],
+    "visual_admin.table.add_system_versioning": [
+      "ALTER TABLE `owned_extended_65f03d203e39`.`items` ADD COLUMN `row_s` TIMESTAMP(6) GENERATED ALWAYS AS ROW START INVISIBLE, ADD COLUMN `row_e` TIMESTAMP(6) GENERATED ALWAYS AS ROW END INVISIBLE, ADD PERIOD FOR SYSTEM_TIME (`row_s`, `row_e`), ADD SYSTEM VERSIONING"
+    ],
+    "visual_admin.table.drop_application_period": [
+      "ALTER TABLE `owned_extended_65f03d203e39`.`period_items` DROP PERIOD FOR `valid_window`"
+    ],
+    "visual_admin.table.drop_system_versioning": [
+      "ALTER TABLE `owned_extended_65f03d203e39`.`items` DROP COLUMN `row_s`, DROP COLUMN `row_e`, DROP SYSTEM VERSIONING"
+    ],
+    "visual_admin.table.drop_temporary": [
+      "DROP TEMPORARY TABLE `owned_extended_65f03d203e39`.`items`"
+    ],
+    "visual_admin.table.flush": [
+      "FLUSH NO_WRITE_TO_BINLOG TABLES `owned_extended_65f03d203e39`.`items`"
+    ],
+    "visual_admin.table.rotate_system_time_partitions": [
+      "ALTER TABLE `owned_extended_65f03d203e39`.`items` PARTITION BY SYSTEM_TIME LIMIT 100 PARTITIONS 3"
+    ],
+    "visual_admin.table.truncate_system_versioning_history": [
+      "DELETE HISTORY FROM `owned_extended_65f03d203e39`.`items`"
+    ],
+    "visual_admin.trigger.alter": [
+      "CREATE OR REPLACE TRIGGER `owned_extended_65f03d203e39`.`trg_items` BEFORE INSERT ON `owned_extended_65f03d203e39`.`items` FOR EACH ROW FOLLOWS `trg_anchor`\nSET NEW.label = COALESCE(NEW.label, 'altered')"
+    ],
+    "visual_admin.trigger.create_or_replace": [
+      "CREATE OR REPLACE TRIGGER `owned_extended_65f03d203e39`.`trg_items` BEFORE INSERT ON `owned_extended_65f03d203e39`.`items` FOR EACH ROW FOLLOWS `trg_anchor`\nSET NEW.label = COALESCE(NEW.label, 'replaced')"
+    ],
+    "visual_admin.view.alter": [
+      "ALTER ALGORITHM=MERGE DEFINER=`root`@`%` SQL SECURITY INVOKER VIEW `owned_extended_65f03d203e39`.`v_items` AS SELECT id, label FROM items WHERE id > 0"
+    ],
+    "visual_admin.view.create_or_replace": [
+      "CREATE OR REPLACE ALGORITHM=UNDEFINED DEFINER=`root`@`%` SQL SECURITY DEFINER VIEW `owned_extended_65f03d203e39`.`v_items` AS SELECT id, UPPER(label) AS label FROM items"
+    ]
+  },
+  "version": "12.2.2"
+}

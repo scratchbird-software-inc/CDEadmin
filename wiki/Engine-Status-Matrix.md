@@ -28,7 +28,7 @@ Counts were recounted from the source on 13 December 2026 and operation counts w
 ## Things to know before you rely on this
 
 - **PostgreSQL** still opens the older, inherited tree and menu in the demo. Moving it to the newer tree is planned work.
-- **Automated tests** were run for all six against live servers on 19 December 2026 (PostgreSQL 18.3, MySQL 9.7.0, MariaDB 12.2.2, Firebird 5.0.4, SQLite 3.53.0, DuckDB 1.5.2 and 2.0.1). Results: PostgreSQL 1,913 passed; MySQL 2,842 passed, 3 skipped; MariaDB 565 passed, 1 failed (a stale proof record), 1 skipped; Firebird 11,649 passed in 300 files run one at a time (7 failures found and fixed the same day); SQLite 1,370 passed, 48 skipped; DuckDB 1,065 passed on 1.5.2 and 1,064 passed, 1 skipped on 2.0.1. These are the automated test suites, not browser click-throughs, and the engine pages say what each run did not cover.
+- **Automated tests** were run for all six against live servers on 19 December 2026 (PostgreSQL 18.3, MySQL 9.7.0, MariaDB 12.2.2, Firebird 5.0.4, SQLite 3.53.0, DuckDB 1.5.2 and 2.0.1). Results: PostgreSQL 1,913 passed; MySQL 2,842 passed, 3 skipped; MariaDB 565 passed, 1 failed (a mismatched proof checksum, fixed afterwards), 1 skipped; Firebird 11,649 passed in 300 files run one at a time (7 failures found and fixed the same day); SQLite 1,370 passed, 48 skipped; DuckDB 1,065 passed on 1.5.2 and 1,064 passed, 1 skipped on 2.0.1. These are the automated test suites, not browser click-throughs, and the engine pages say what each run did not cover.
 - **Screenshots** on the engine pages were taken from the running demo on 13 December 2026. Problems we noticed while taking them are listed on each page.
 
 Back to [Home](Home).

@@ -649,7 +649,7 @@
       "evidence_id": "mariadb-12.2.2-live-observation-gate",
       "format": "cdeadmin.relational-provider-live-verification.v1",
       "license_id": "PostgreSQL",
-      "sha256": "8a7ad1870bc93bd3beff004c1c1efa4d9e43fda7c21b7f8e02ac1ea177f9459d"
+      "sha256": "77b0a2e527390ed3a732399789314ea136b68337fc44ca2d899f27563f6cea92"
     }
   ],
   "contract_id": "mariadb.metrics.12.2.2.v1",
