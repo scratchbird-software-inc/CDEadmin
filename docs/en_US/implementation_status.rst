@@ -49,8 +49,8 @@ As of 3 December 2026. The module list comes from ``docs/MODULE_MAP.md``.
        today. To be finished before the gate. *Update, 19 December 2026:* the
        automated test suites for all six databases ran against live servers
        (PostgreSQL 1,913 passed; MySQL 2,842 passed, 3 skipped; MariaDB 565
-       passed, 1 failed on a mismatched proof checksum (fixed afterwards), 1 skipped; Firebird 11,649
-       passed with 7 failures fixed the same day; SQLite 1,370 passed, 48
+       passed, 1 failed on a mismatched proof checksum (fixed afterwards), 1 skipped; Firebird 11,656
+       passed in one process after 7 failures were fixed the same day; SQLite 1,370 passed, 48
        skipped; DuckDB 1,065 passed on 1.5.2 and 1,064 passed, 1 skipped on
        2.0.1). This is test evidence, not a click-through of every screen.
        Still open before the gate: PostgreSQL still opens the inherited tree

@@ -41,9 +41,10 @@ DuckDB 1.5.2 and 2.0.1; not browser click-throughs):
        shutdown test needs a dedicated disposable server.
    * - Firebird
      - 11,649 passed, none skipped, 300 files run one at a time; 7 failures (test
-       drift and a stale embedded-evidence receipt) were fixed the same day. A
-       single-process run of all Firebird tests crashes in the driver (see the
-       engine page); the Firebird live qualification matrix and the scripts that
+       drift and a stale embedded-evidence receipt) were fixed the same day. After
+       the fixes all 300 files ran in one process: 11,656 passed, none failed (the
+       earlier single-process crash was a test that left an engine open, now fixed).
+       The Firebird live qualification matrix and the scripts that
        start their own servers were not run.
    * - SQLite
      - 1,370 passed, 48 skipped, none failed (97 files) on 3.53.0. The 3.35.0
