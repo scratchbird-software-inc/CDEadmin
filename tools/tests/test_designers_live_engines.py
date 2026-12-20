@@ -313,7 +313,13 @@ def test_production_create_app_mounts_design_store_in_data_dir(tmp_path):
         ''.join(f'{k} = {v!r}\n' for k, v in isolated.items()),
         encoding='utf-8',
     )
+    # config.py puts web/ first on sys.path, so a developer's git-ignored web/config_local.py
+    # would win over the isolated one above. Register the isolated module before config loads.
     probe = (
+        'import importlib.util, sys\n'
+        'spec = importlib.util.spec_from_file_location("config_local", "config_local.py")\n'
+        'sys.modules["config_local"] = importlib.util.module_from_spec(spec)\n'
+        'spec.loader.exec_module(sys.modules["config_local"])\n'
         'import json\n'
         'from pgadmin import create_app\n'
         'app = create_app()\n'
