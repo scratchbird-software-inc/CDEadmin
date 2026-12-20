@@ -20,6 +20,16 @@ import { computeOkr } from './okr.js';
 import { computeOst } from './ost.js';
 import { computeImpact } from './impact.js';
 import { computeExp } from './exp.js';
+import { computeBrain } from './brain.js';
+import { computeAffinity } from './affinity.js';
+import { computeNgt } from './ngt.js';
+import { computeMvote } from './mvote.js';
+import { computeCheck } from './check.js';
+import { computeQfd } from './qfd.js';
+import { computeKano } from './kano.js';
+import { computeSpag } from './spag.js';
+import { computeOoo } from './ooo.js';
+import { computeQplan } from './qplan.js';
 import { computeSmap } from './smap.js';
 import { computeDd } from './dd.js';
 import { computeScen } from './scen.js';
@@ -29,6 +39,7 @@ import { computeReview } from './review.js';
 import { computeRetro } from './retro.js';
 import { computeDod } from './dod.js';
 import { computeBurndown } from './burndown.js';
+import { computeSpc } from './spc.js';
 import { computeLineage } from './lineage.js';
 const object = (v) => isRecord(v) ? v : {};
 const array = (v) => Array.isArray(v) ? v : [];
@@ -634,6 +645,15 @@ export function completeProfileDiagnostics(view, records, review = false) {
         for (const f of computeLoad(resources, loose, options('bucket'), options('range_start'), options('range_end')).issues)
             issue(f.code, f.message, (f.key ? byKey.get(f.key)?.ref : undefined) ?? view.ref, f.code === 'DDN-LOAD-DATES' && !(f.incomplete && !review) ? 'error' : 'warning');
     }
+    if (profileId === 'spag.diagram@1') {
+        // The scale and unit (a scale that is not a finite number above 0 is an error; a scale with no unit and a unit with no scale are warnings), the kinds, the order and the two ends of each step (errors), a path that is broken or repeats an order, repeated places and repeated steps, and a diagram with no place or no step (warnings); the checks are in spag.ts. Positions and lengths are drawing matters and are not checked here.
+        const objects = nodes.filter(n => role(n) === 'object'), byKey = new Map(objects.map(n => [key(n), n]));
+        const mine = links.filter(l => role(l.item) === 'assoc');
+        const found = computeSpag(objects.map(n => ({ key: key(n), title: text(n.record.title) || text(n.record.name), kind: object(meta(n, 'x_spag')).kind })), mine.map(l => { const x = object(meta(l.item, 'x_spag')); return { key: key(l.item), from: key(l.from), to: key(l.to), kind: x.kind, path: x.path, order: x.order, note: x.note }; }), getPath(view.record, 'projection.options.spag_scale'), getPath(view.record, 'projection.options.spag_unit'));
+        const targets = new Map([...byKey].map(([k, n]) => [k, n.ref]).concat(mine.map(l => [key(l.item), l.item.ref])));
+        for (const f of found.issues)
+            issue(f.code, f.message, (f.key ? targets.get(f.key) : undefined) ?? view.ref, f.error ? 'error' : 'warning');
+    }
     if (profileId === 'lineage.dataset@1') {
         // No dataset is derived from itself; a link says how sure it is (missing is a warning while drafting, an error in a review); the extracted day is real; a dataset with no links is a warning (the figures are in lineage.ts).
         const datasets = nodes.filter(n => role(n) === 'dataset'), byKey = new Map(datasets.map(n => [key(n), n]));
@@ -770,12 +790,100 @@ export function completeProfileDiagnostics(view, records, review = false) {
         for (const f of found.issues)
             issue(f.code, f.message, (f.key ? targets.get(f.key) : undefined) ?? view.ref, f.error || (f.incomplete && review) ? 'error' : 'warning');
     }
+    if (profileId === 'brain.record@1') {
+        // The kind of an idea and of a round (a wrong word is an error; a missing kind is accepted), no round inside a round or an idea inside an idea (errors); a missing prompt is a warning while drafting and an error in a review; a status other than kept or parked, no idea in the record or in a round, and two ideas with the same text are warnings (the checks are in brain.ts). Nothing here judges, ranks or groups an idea.
+        const ideas = nodes.filter(n => role(n) === 'object'), rounds = nodes.filter(n => role(n) === 'container');
+        const membersOf = (n) => (Array.isArray(n.record.members) ? n.record.members : []).map(m => { const member = object(m); return (text(member.file) || n.file) + '\0' + text(member.id); });
+        const found = computeBrain(rounds.map(c => { const x = object(meta(c, 'x_brain')); return { key: key(c), title: text(c.record.title) || text(c.record.name), kind: x.kind, members: membersOf(c) }; }), ideas.map(n => { const x = object(meta(n, 'x_brain')); return { key: key(n), title: text(n.record.title) || text(n.record.name), kind: x.kind, contributor: x.contributor, round: x.round, note: x.note, status: x.status, members: membersOf(n) }; }), getPath(view.record, 'projection.options.prompt'));
+        const targets = new Map(nodes.map(n => [key(n), n.ref]));
+        for (const f of found.issues)
+            issue(f.code, f.message, (f.key ? targets.get(f.key) : undefined) ?? view.ref, f.error || (f.incomplete && review) ? 'error' : 'warning');
+    }
+    if (profileId === 'ngt.record@1') {
+        // The kind of a private list and of an idea (a wrong word is an error; a missing kind is accepted), no list inside a list or an idea, no idea inside an idea (errors); a ranks part that does not read as name:number or whose number is not finite (an error), a participant named twice in one idea (a warning), a participant who ranked only some of the ideas, a combined idea in no private list and a record with no combined idea (warnings); a missing question, and ranks with no ranking_scale, are warnings while drafting and errors in a review (the checks are in ngt.ts). Nothing here interprets the scale, orders or ranks an idea or names a winner.
+        const ideas = nodes.filter(n => role(n) === 'object'), lists = nodes.filter(n => role(n) === 'container');
+        const membersOf = (n) => (Array.isArray(n.record.members) ? n.record.members : []).map(m => { const member = object(m); return (text(member.file) || n.file) + '\0' + text(member.id); });
+        const found = computeNgt(lists.map(c => { const x = object(meta(c, 'x_ngt')); return { key: key(c), title: text(c.record.title) || text(c.record.name), kind: x.kind, members: membersOf(c) }; }), ideas.map(n => { const x = object(meta(n, 'x_ngt')); return { key: key(n), title: text(n.record.title) || text(n.record.name), kind: x.kind, by: x.by, clarification: x.clarification, ranks: x.ranks, members: membersOf(n) }; }), getPath(view.record, 'projection.options.question'), getPath(view.record, 'projection.options.ranking_scale'));
+        const targets = new Map(nodes.map(n => [key(n), n.ref]));
+        for (const f of found.issues)
+            issue(f.code, f.message, (f.key ? targets.get(f.key) : undefined) ?? view.ref, f.error || (f.incomplete && review) ? 'error' : 'warning');
+    }
+    if (profileId === 'spc.chart@1') {
+        // A value that is not a finite number (an error; a missing value is a warning), a spc_baseline that is not a whole number from 2 to the number of valid points (an error), fewer than 2 valid points in the baseline (a warning while drafting, an error in a review), no points and two points with the same label (warnings). A flagged point is never a diagnostic (the statistics are in spc.ts).
+        const points = nodes.filter(n => role(n) === 'object'), targets = new Map(points.map(n => [key(n), n.ref]));
+        const found = computeSpc(points.map(n => { const x = object(meta(n, 'x_spc')); return { key: key(n), title: text(n.record.title) || text(n.record.name), label: x.label, value: x.value, note: x.note }; }), getPath(view.record, 'projection.options.unit'), getPath(view.record, 'projection.options.spc_baseline'));
+        for (const f of found.issues)
+            issue(f.code, f.message, (f.key ? targets.get(f.key) : undefined) ?? view.ref, f.error || (f.incomplete && review) ? 'error' : 'warning');
+    }
+    if (profileId === 'check.sheet@1') {
+        // The kind of a row (a wrong word is an error; a missing kind is accepted), counts that do not read as Label:number with a whole non-negative number or that name a column that is not on the sheet (errors), a category, a column or a counted column written twice (warnings), a sheet with no category (a warning), and a sheet whose columns cannot be determined (a warning while drafting, an error in a review); the checks are in check.ts. Nothing here sorts, scores or claims that a count is reliable.
+        const rows = nodes.filter(n => role(n) === 'object');
+        const found = computeCheck(rows.map(n => { const x = object(meta(n, 'x_check')); return { key: key(n), title: text(n.record.title) || text(n.record.name), kind: x.kind, group: x.group, note: x.note, counts: x.counts }; }), getPath(view.record, 'projection.options.check_columns'));
+        const targets = new Map(nodes.map(n => [key(n), n.ref]));
+        for (const f of found.issues)
+            issue(f.code, f.message, (f.key ? targets.get(f.key) : undefined) ?? view.ref, f.error || (f.incomplete && review) ? 'error' : 'warning');
+    }
+    if (profileId === 'qfd.house@1') {
+        // The kind of each object (a wrong word is an error; a missing kind is a warning while drafting), the weight of a need (a wrong one is an error, a missing one a warning while drafting), the links of a need (unread parts and titles that match no characteristic are errors), the direction and the roof correlations (wrong words, a need at an end and a characteristic correlated with itself are errors), repeated titles, repeated pairs and empty houses (warnings), and a missing qfd_strengths legend (a warning while drafting); the checks are in qfd.ts. Nothing here ranks a characteristic or decides a trade-off.
+        const objects = nodes.filter(n => role(n) === 'object'), byKey = new Map(objects.map(n => [key(n), n]));
+        const mine = links.filter(l => role(l.item) === 'assoc' && byKey.has(key(l.from)) && byKey.has(key(l.to)));
+        const found = computeQfd(objects.map(n => { const x = object(meta(n, 'x_qfd')); return { key: key(n), title: text(n.record.title) || text(n.record.name), kind: x.kind, weight: x.weight, unit: x.unit, direction: x.direction, note: x.note, links: x.links }; }), mine.map(l => ({ key: key(l.item), from: key(l.from), to: key(l.to), correlation: object(meta(l.item, 'x_qfd')).correlation })), getPath(view.record, 'projection.options.qfd_strengths'));
+        const targets = new Map([...objects.map(n => [key(n), n.ref]), ...mine.map(l => [key(l.item), l.item.ref])]);
+        for (const f of found.issues)
+            issue(f.code, f.message, (f.key ? targets.get(f.key) : undefined) ?? view.ref, f.error || (f.incomplete && review) ? 'error' : 'warning');
+    }
+    if (profileId === 'kano.model@1') {
+        // The kano_table (missing is a warning while drafting and an error in a review; a part that does not read, an unknown word or a cell written twice with different categories is an error), the answers and the pair of each response looked up in the author's table (errors), the kinds, a response outside every feature, a feature in a feature and an object in an object (errors), repeated feature titles and empty features (warnings); the checks are in kano.ts. Nothing here infers a preference or recommends what to build.
+        const objects = nodes.filter(n => role(n) === 'object'), features = nodes.filter(n => role(n) === 'container');
+        const membersOf = (n) => (Array.isArray(n.record.members) ? n.record.members : []).map(m => { const member = object(m); return (text(member.file) || n.file) + '\0' + text(member.id); });
+        const found = computeKano(features.map(c => { const x = object(meta(c, 'x_kano')); return { key: key(c), title: text(c.record.title) || text(c.record.name), kind: x.kind, note: x.note, members: membersOf(c) }; }), objects.map(n => { const x = object(meta(n, 'x_kano')); return { key: key(n), title: text(n.record.title) || text(n.record.name), kind: x.kind, functional: x.functional, dysfunctional: x.dysfunctional, who: x.who, note: x.note, members: membersOf(n) }; }), getPath(view.record, 'projection.options.kano_table'));
+        const targets = new Map(nodes.map(n => [key(n), n.ref]));
+        for (const f of found.issues)
+            issue(f.code, f.message, (f.key ? targets.get(f.key) : undefined) ?? view.ref, f.error || (f.incomplete && review) ? 'error' : 'warning');
+    }
+    if (profileId === 'mvote.record@1') {
+        // The kind of a round, an item and a ballot (a wrong word is an error; a missing kind is accepted), no round inside a round and no object inside an object (errors); a votes part that does not read as title:number, a number that is not finite or is negative, a vote for an item that is not in the round (errors), a ballot whose votes used exceed the number read from the allowance, a voter on two ballots or two items with one title in a round (warnings), a round with no item or no ballot (warnings); a missing question, and ballots with no allowance, are warnings while drafting and errors in a review (the checks are in mvote.ts). Nothing here picks a winner, orders an item or reads a pin as a vote.
+        const objects = nodes.filter(n => role(n) === 'object'), rounds = nodes.filter(n => role(n) === 'container');
+        const membersOf = (n) => (Array.isArray(n.record.members) ? n.record.members : []).map(m => { const member = object(m); return (text(member.file) || n.file) + '\0' + text(member.id); });
+        const found = computeMvote(rounds.map(c => { const x = object(meta(c, 'x_mvote')); return { key: key(c), title: text(c.record.title) || text(c.record.name), kind: x.kind, members: membersOf(c) }; }), objects.map(n => { const x = object(meta(n, 'x_mvote')); return { key: key(n), title: text(n.record.title) || text(n.record.name), kind: x.kind, voter: x.voter, votes: x.votes, members: membersOf(n) }; }), getPath(view.record, 'projection.options.question'), getPath(view.record, 'projection.options.allowance'));
+        const targets = new Map(nodes.map(n => [key(n), n.ref]));
+        for (const f of found.issues)
+            issue(f.code, f.message, (f.key ? targets.get(f.key) : undefined) ?? view.ref, f.error || (f.incomplete && review) ? 'error' : 'warning');
+    }
+    if (profileId === 'affinity.record@1') {
+        // The kind of a group and of a note (a wrong word is an error; a missing kind is accepted), no group inside a group or a note, no note inside a note (errors), an also name that is the note's own group (an error) or matches no group (a warning), a note outside every group (a warning while drafting, an error in a review), two groups with the same title or two notes with the same text in one group, a group with no note and a view with no note (warnings); the checks are in affinity.ts. Nothing here ranks, scores, counts a pin as a vote or claims that the groups are agreed.
+        const notes = nodes.filter(n => role(n) === 'object'), groups = nodes.filter(n => role(n) === 'container');
+        const membersOf = (n) => (Array.isArray(n.record.members) ? n.record.members : []).map(m => { const member = object(m); return (text(member.file) || n.file) + '\0' + text(member.id); });
+        const found = computeAffinity(groups.map(c => { const x = object(meta(c, 'x_affinity')); return { key: key(c), title: text(c.record.title) || text(c.record.name), kind: x.kind, note: x.note, members: membersOf(c) }; }), notes.map(n => { const x = object(meta(n, 'x_affinity')); return { key: key(n), title: text(n.record.title) || text(n.record.name), kind: x.kind, also: x.also, pin: x.pin, contributor: x.contributor, members: membersOf(n) }; }));
+        const targets = new Map(nodes.map(n => [key(n), n.ref]));
+        for (const f of found.issues)
+            issue(f.code, f.message, (f.key ? targets.get(f.key) : undefined) ?? view.ref, f.error || (f.incomplete && review) ? 'error' : 'warning');
+    }
     if (profileId === 'dd.diamond@1') {
         // The phase word of each phase (unknown, repeated or missing is an error), the kind of a phase and of a record (an unknown one is an error, a missing one a warning while drafting and an error in a review), a record inside a phase, no arrow from a record to itself (errors); an arrow written twice, a deliver phase with no evidence record and a record with no arrow are warnings; an arrow with no why text is a warning while drafting and an error in a review (the checks are in dd.ts). Nothing here judges an arrow that goes back, skips a phase or a phase that is missing.
         const objects = nodes.filter(n => role(n) === 'object'), byKey = new Map(objects.map(n => [key(n), n]));
         const phases = nodes.filter(n => role(n) === 'container');
         const mine = links.filter(l => role(l.item) === 'sysml.trace' && byKey.has(key(l.from)) && byKey.has(key(l.to)));
         const found = computeDd(phases.map(c => { const x = object(meta(c, 'x_dd')); return { key: key(c), title: text(c.record.title) || text(c.record.name), kind: x.kind, phase: x.phase, note: x.note, members: (Array.isArray(c.record.members) ? c.record.members : []).map(m => { const member = object(m); return (text(member.file) || c.file) + '\0' + text(member.id); }) }; }), objects.map(n => { const x = object(meta(n, 'x_dd')); return { key: key(n), title: text(n.record.title) || text(n.record.name), kind: x.kind, round: x.round, source: x.source, note: x.note }; }), mine.map(l => { const x = object(meta(l.item, 'x_dd')); return { key: key(l.item), from: key(l.from), to: key(l.to), why: x.why }; }));
+        const targets = new Map([...nodes.map(n => [key(n), n.ref]), ...mine.map(l => [key(l.item), l.item.ref])]);
+        for (const f of found.issues)
+            issue(f.code, f.message, (f.key ? targets.get(f.key) : undefined) ?? view.ref, f.error || (f.incomplete && review) ? 'error' : 'warning');
+    }
+    if (profileId === 'ooo.record@1') {
+        // The stage word of each stage (unknown or written twice is an error, missing a warning while drafting and an error in a review), the kind of a stage, an entry inside a stage (errors), a link from a later stage to an earlier or the same stage or to something that is not an entry, a link from an entry to itself (errors); a link written twice, an output with no recorded input and a record with no entry are warnings; a missing prompt is a warning while drafting and an error in a review (the checks are in ooo.ts). Nothing here ranks an entry, measures participation or says that a stage was completed, and nothing judges a missing stage or a link that skips one.
+        const objects = nodes.filter(n => role(n) === 'object');
+        const stages = nodes.filter(n => role(n) === 'container');
+        const mine = links.filter(l => role(l.item) === 'sysml.trace');
+        const found = computeOoo(stages.map(c => { const x = object(meta(c, 'x_ooo')); return { key: key(c), title: text(c.record.title) || text(c.record.name), kind: x.kind, stage: x.stage, note: x.note, members: (Array.isArray(c.record.members) ? c.record.members : []).map(m => { const member = object(m); return (text(member.file) || c.file) + '\0' + text(member.id); }) }; }), objects.map(n => { const x = object(meta(n, 'x_ooo')); return { key: key(n), title: text(n.record.title) || text(n.record.name), who: x.who, note: x.note }; }), mine.map(l => ({ key: key(l.item), from: key(l.from), to: key(l.to) })), getPath(view.record, 'projection.options.prompt'), new Set(nodes.map(n => key(n))));
+        const targets = new Map([...nodes.map(n => [key(n), n.ref]), ...mine.map(l => [key(l.item), l.item.ref])]);
+        for (const f of found.issues)
+            issue(f.code, f.message, (f.key ? targets.get(f.key) : undefined) ?? view.ref, f.error || (f.incomplete && review) ? 'error' : 'warning');
+    }
+    if (profileId === 'qplan.sheet@1') {
+        // The plan name (a warning while drafting, an error in a review), the kind of a step, lists longer than the characteristics, a link to something that is not a step, from a step to itself or to an earlier step (errors); a characteristic with no criterion or no method, a step with controls and no owner, a step number or a link written twice and a plan with no step are warnings (the checks are in qplan.ts). Nothing here certifies a plan or says that a criterion was met.
+        const objects = nodes.filter(n => role(n) === 'object');
+        const mine = links.filter(l => role(l.item) === 'sysml.trace');
+        const found = computeQplan(objects.map(n => { const x = object(meta(n, 'x_qplan')); return { key: key(n), title: text(n.record.title) || text(n.record.name), kind: x.kind, number: x.number, owner: x.owner, note: x.note, characteristics: x.characteristics, methods: x.methods, criteria: x.criteria, evidence: x.evidence }; }), mine.map(l => ({ key: key(l.item), from: key(l.from), to: key(l.to) })), getPath(view.record, 'projection.options.plan'), new Set(nodes.map(n => key(n))));
         const targets = new Map([...nodes.map(n => [key(n), n.ref]), ...mine.map(l => [key(l.item), l.item.ref])]);
         for (const f of found.issues)
             issue(f.code, f.message, (f.key ? targets.get(f.key) : undefined) ?? view.ref, f.error || (f.incomplete && review) ? 'error' : 'warning');

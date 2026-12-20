@@ -1,9 +1,0 @@
-/*! DDN — Diagram Design Notation
- * Copyright (c) 2026 ScratchBird Software Inc. and DDN contributors.
- * SPDX-License-Identifier: GPL-2.0-or-later
- * Free and open-source software. See LICENSE and NOTICE.md.
- * Sponsored by ScratchBird Software Inc. — https://scratchbird.ca
- * Public project: https://github.com/ScratchBird-Software-Inc/Diagram-Design-Notation
- */
-(()=>{"use strict";const c=globalThis.DDN_MODULES;if(!c)throw Error("Missing DDN module runtime");c.register({id:"chunk-dcb9e8cd0e618f9c0071",version:"ddn-next-1",dependencies:["chunk-17d76318e335e4b8b640","chunk-2bbdc9906d9a261b719a","chunk-3108ed9901d15db679e8","chunk-333afadc0c5e79ba088c","chunk-3af38a8bbf386274f74c","chunk-755f6f6a279c851aa317","chunk-7d9121b3fc63621fe8e8","chunk-84b71bfba0c4e50d7b65","chunk-91942e974d1a7958c661","chunk-a3f59804e77b296a25fa","chunk-e475a73c9f0ee5471d18"],modules:[{id:"verify-charts-density-calendar.js",bytes:484,sha256:"7b804cbff344ab5cd627df4537cf767570e3f8ea7b910032b86b0990f185ae43",dependencies:["shared/chunk-XH4UNGKL.js","shared/chunk-WRGM7UMS.js","shared/chunk-YBL42G77.js","shared/chunk-Q6QCJLPV.js","shared/chunk-QM24JYL7.js","shared/chunk-UMGMSWWX.js","shared/chunk-HSZNDJ7F.js","shared/chunk-SBRKNX2A.js","shared/chunk-44P67IWY.js","shared/chunk-6OEYBZWS.js","shared/chunk-XLWNFKME.js"]}],hash:"9befb5f98186dfabca5ca911771d8bdd5a860040a8254777e5b116de9a6fc140"},{"verify-charts-density-calendar.js":function(d,h,s,a){"use strict";Object.defineProperty(h,"__esModule",{value:!0}),s("shared/chunk-XH4UNGKL.js"),s("shared/chunk-WRGM7UMS.js"),s("shared/chunk-YBL42G77.js"),s("shared/chunk-Q6QCJLPV.js"),s("shared/chunk-QM24JYL7.js"),s("shared/chunk-UMGMSWWX.js"),s("shared/chunk-HSZNDJ7F.js"),s("shared/chunk-SBRKNX2A.js"),s("shared/chunk-44P67IWY.js"),s("shared/chunk-6OEYBZWS.js"),s("shared/chunk-XLWNFKME.js")}})})();
-

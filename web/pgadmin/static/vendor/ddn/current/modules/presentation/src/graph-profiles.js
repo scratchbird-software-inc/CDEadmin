@@ -1,6 +1,7 @@
 import { graphNodeDimensions } from './node-dimensions.js';
 import { prepareRelationPresentation, relationCaption } from './relation-presentation.js';
 import { center, identity, finiteBounds, changed, mark, memberRecords, endEntry, resolvedText, provisionalNodes, styled, edgeLabel, graphLabelBounds, decorateEdge, planRoutes, routingScore, boundaryPoint, layoutNative, regionFrames, graphAdornments, inlineInteractions } from './graph-common.js';
+import { themeInfo } from '../../defaults/src/index.js';
 import { projectNativeGraph } from './graph-native.js';
 import { roleDescriptor } from '../../profiles/src/core.js';
 import { parseRailroad } from '../../profiles/src/railroad.js';
@@ -17,6 +18,16 @@ import { computePdpc, pdpcCaption, pdpcFailureText } from '../../profiles/src/pd
 import { computeDd, ddCaption, ddPhaseName, ddKindName } from '../../profiles/src/dd.js';
 import { computeSmap, smapCaption, SMAP_NOTE, SMAP_PER_ROW } from '../../profiles/src/smap.js';
 import { computeScen, scenCaption } from '../../profiles/src/scen.js';
+import { computeBrain, brainCaption, BRAIN_PER_ROW } from '../../profiles/src/brain.js';
+import { computeAffinity, affinityCaption, affinityCount, AFFINITY_PER_ROW } from '../../profiles/src/affinity.js';
+import { computeNgt, ngtCaption, ngtCount, ngtNumber, ngtPeople } from '../../profiles/src/ngt.js';
+import { computeOoo, oooCaption, oooStageName } from '../../profiles/src/ooo.js';
+import { computeQplan, qplanCaption } from '../../profiles/src/qplan.js';
+import { computeQfd, qfdBand, qfdCaption, qfdNumber } from '../../profiles/src/qfd.js';
+import { computeKano, kanoCaption, KANO_ANSWERS, KANO_CATEGORIES } from '../../profiles/src/kano.js';
+import { computeSpag, spagCaption, spagLengthText } from '../../profiles/src/spag.js';
+import { computeCheck, checkCaption, checkNumber, tallyStrokes, tallyWidth, TALLY_HEIGHT, TALLY_OVERSHOOT } from '../../profiles/src/check.js';
+import { computeMvote, mvoteCaption, mvoteItemCount, mvoteVoterCount, mvoteNumber } from '../../profiles/src/mvote.js';
 import { computeExp, expCaption, expKindName, expOwnerText, expMethodText, expStatusText, expDateText, expSourceText, expReasonText, expDecisionText } from '../../profiles/src/exp.js';
 import { computeImpact, impactCaption, impactKindName, impactOwnerText, impactMeasureText, impactStatusText, impactEvidenceText, IMPACT_LEVELS } from '../../profiles/src/impact.js';
 import { computeOst, ostCaption, ostKindName, ostOwnerText, ostSourceText, ostEvidenceText, ostStatusText, ostResultText } from '../../profiles/src/ost.js';
@@ -26,7 +37,9 @@ import { computeDaily, dailyCount, dailyCaption } from '../../profiles/src/daily
 import { computeReview, reviewCount, reviewCaption, REVIEW_LINKS } from '../../profiles/src/review.js';
 import { computeRetro, retroCount, retroCaption, RETRO_LINKS } from '../../profiles/src/retro.js';
 import { computeDod, dodCount, dodCaption, DOD_LINKS } from '../../profiles/src/dod.js';
-import { computeBurndown, burndownCaption } from '../../profiles/src/burndown.js';
+import { computeBurndown, burndownCaption, burndownAxis } from '../../profiles/src/burndown.js';
+import { computeSpc, spcCaption, spcNumber } from '../../profiles/src/spc.js';
+import { spcRange } from './spc-axis.js';
 import { numberLabel, pointsPath, colors } from './data-common.js';
 import { computeIrel, irelCaption, irelRadius, irelCentre } from '../../profiles/src/irel.js';
 import { computeForce, forceName, forceCountText, forceWeight, FORCE_SIDES } from '../../profiles/src/force.js';
@@ -2448,6 +2461,338 @@ function ddDiamond(entries, all, frame, view) {
     return [...colOut, ...linkOut, ...cardOut, ...badgeOut, ...out];
 }
 /**
+ * ooo.record@1 (catalogue C036): one 1-2-4-All record. A header band holds the prompt and the minutes as written; under it four stage columns stand left to right in the fixed order solo,
+ * pairs, fours, all (a stage that was not written is an empty dashed column labelled with its word). The entries (objects) held by a stage are cards stacked in its column in the order written,
+ * each with a coloured stripe for its stage, the who text above the title and the note under it. The links (sysml.trace connectors, written from the earlier entry to the later entry it fed) are
+ * straight, drawn under the cards between the facing edges, each with a small number badge near its start; the numbered list under the caption gives each link as "n. from to to", so no
+ * authored text is ever left out for lack of room (the links may cross other cards or links). A stage with an unknown or repeated word and the entries in no stage stand in dashed extra columns
+ * after the four. The columns, the numbers, the checks and the caption come from computeOoo (the rules are in OOO-RULES.md); nothing ranks an entry or says that a stage was completed. Every number
+ * is a fixed constant or the label estimate (graphLabelBounds), so each program can compute the same picture: the arithmetic is in rendering-one-two-four-all.md. Notes stand to the right.
+ */
+function oooRecord(entries, all, frame, viewProperties, view) {
+    const options = object(pathValue(viewProperties, 'projection.options'));
+    const nodes = entries.filter(e => e.definition.record.category !== 'relation'), edges = entries.filter(e => e.definition.record.category === 'relation');
+    const objects = nodes.filter(n => n.definition.record.role === 'object'), stagesIn = nodes.filter(n => n.definition.record.role === 'container'), notesIn = nodes.filter(n => n.definition.record.role === 'note');
+    const key = (e) => refKey(e.definition.ref), byKey = new Map(objects.map(n => [key(n), n])), stageByKey = new Map(stagesIn.map(c => [key(c), c]));
+    const ends = (edge) => { const a = endEntry(edge, 0, objects, all), b = endEntry(edge, 1, objects, all); return a && b ? [a, b] : undefined; };
+    const linkEnds = edges.map(e => [e, ends(e)]);
+    const result = computeOoo(stagesIn.map(c => { const x = object(metadata(c.definition.record, 'x_ooo')); return { key: key(c), title: titleOf(c.definition.record), kind: x.kind, stage: x.stage, note: x.note, members: memberRecords(c, all).map(m => refKey(m.ref)) }; }), objects.map(n => { const x = object(metadata(n.definition.record, 'x_ooo')); return { key: key(n), title: titleOf(n.definition.record), who: x.who, note: x.note }; }), linkEnds.flatMap(([e, p]) => p ? [{ key: key(e), from: key(p[0]), to: key(p[1]) }] : []), options.prompt);
+    const trimmed = (v) => typeof v === 'string' ? v.trim() : '', prompt = trimmed(options.prompt), minutes = trimmed(options.minutes);
+    const COL_GAP = 16, COL_PAD = 12, CARD_MIN = 184, PAD = 10, STRIPE = 5, GAP_Y = 40, MIN_H = 56, MIN_COL = 120, TITLE = 13, TITLE_LINE = 17, SMALL = 11, SMALL_LINE = 14, NAME = 14, NAME_LINE = 17;
+    const BADGE_R = 9, BADGE_AT = 24, BADGE_STEP = 20, HEAD = 10, HEAD_HALF = 4, SHIFT = 6, LIST_LINE = 17, LIST_GAP = 6, LIST_INDENT = 28, LIST_SIZE = 13, PROMPT = 16, PROMPT_LINE = 20, BAND_PAD = 8, BAND_GAP = 16;
+    const ink = '#1e293b', slate = '#64748b', line_ = '#94a3b8', blue = '#1d4ed8';
+    const stripes = ['#3b82f6', '#f59e0b', '#8b5cf6', '#10b981'];
+    const wrap = (text, limit, size) => {
+        const lines = [];
+        let current = '';
+        for (const word of text.split(/\s+/).filter(Boolean)) {
+            if (current && graphLabelBounds(current + ' ' + word, 0, 0, size).width > limit) {
+                lines.push(current);
+                current = word;
+            }
+            else
+                current = current ? current + ' ' + word : word;
+        }
+        if (current)
+            lines.push(current);
+        return lines.length ? lines : [''];
+    };
+    const widest = (text, size) => Math.max(0, ...text.split(/\s+/).filter(Boolean).map(w => Math.ceil(graphLabelBounds(w, 0, 0, size).width)));
+    const round = (v) => Math.round(v * 100) / 100;
+    const out = [];
+    const left = frame.x + 32, top = frame.y + 64;
+    const owner = objects[0] ?? stagesIn[0] ?? nodes[0];
+    if (!owner) {
+        for (const e of edges)
+            out.push(e);
+        return [...out, ...nodes];
+    }
+    // The width of a card: 184, or more when one word of the card (or of a column head) is wider than the room for text.
+    const cardTexts = result.entries.flatMap(r => [[r.title, TITLE], [r.who, SMALL], [r.note, SMALL]]), headTexts = result.columns.flatMap(c => [[c.title || (c.stage ? oooStageName(c.stage) : ''), NAME], [c.note, SMALL]]);
+    const need = Math.max(...cardTexts.map(([t, s]) => widest(t, s) + 2 * PAD + STRIPE), ...headTexts.map(([t, s]) => widest(t, s)));
+    const CARD_W = Math.max(CARD_MIN, need), COL_W = CARD_W + 2 * COL_PAD, textW = CARD_W - 2 * PAD - STRIPE;
+    const n = result.columns.length, totalW = n * COL_W + (n - 1) * COL_GAP, right = left + totalW, colX = (i) => left + i * (COL_W + COL_GAP);
+    // The header band: the prompt, then the minutes as written; as wide as the columns, or wider when a word needs it.
+    const bandW = Math.max(totalW, widest(prompt, PROMPT) + 2 * PAD, widest(minutes ? 'Minutes: ' + minutes : '', TITLE) + 2 * PAD), bandText = bandW - 2 * PAD;
+    const promptLines = prompt ? wrap(prompt, bandText, PROMPT) : [], minutesLines = minutes ? wrap('Minutes: ' + minutes, bandText, TITLE) : [];
+    let colsTop = top;
+    if (promptLines.length || minutesLines.length) {
+        const height = BAND_PAD + (promptLines.length ? 16 + PROMPT_LINE * promptLines.length : 0) + (minutesLines.length ? 4 + TITLE_LINE * minutesLines.length : 0) + BAND_PAD, b = { x: left, y: top, width: bandW, height };
+        const prims = [rounded(b, '#eff6ff', blue, 8, 1.5)];
+        let cy = top + BAND_PAD;
+        if (promptLines.length) {
+            prims.push(label('Prompt', left + PAD, cy + SMALL, SMALL, ink, { 'font-weight': 600, opacity: .75 }));
+            cy += 16;
+            promptLines.forEach((l, j) => { if (l)
+                prims.push(label(l, left + PAD, cy + PROMPT + PROMPT_LINE * j, PROMPT, ink, { 'font-weight': 700 })); });
+            cy += PROMPT_LINE * promptLines.length;
+        }
+        minutesLines.forEach((l, j) => prims.push(label(l, left + PAD, cy + 4 + TITLE + TITLE_LINE * j, TITLE, ink)));
+        out.push(mark(owner, view, 'ooo-prompt', b, prims, [prompt ? 'Prompt: ' + prompt : '', minutes ? 'Minutes: ' + minutes : ''].filter(Boolean).join('. ')));
+        colsTop = top + height + BAND_GAP;
+    }
+    // The cards.
+    const info = new Map(result.entries.flatMap(r => {
+        const entry = byKey.get(r.key);
+        if (!entry)
+            return [];
+        const whoLines = r.who ? wrap(r.who, textW, SMALL) : [], titleLines = wrap(r.title, textW, TITLE), noteLines = r.note ? wrap(r.note, textW, SMALL) : [];
+        return [[r.key, { r, entry, whoLines, titleLines, noteLines, height: Math.max(MIN_H, PAD + SMALL_LINE * whoLines.length + (whoLines.length ? 2 : 0) + TITLE_LINE * titleLines.length + (noteLines.length ? 4 + SMALL_LINE * noteLines.length : 0) + PAD) }]];
+    }));
+    // The column heads inside the columns: the name of the stage (the title as written, or the stage word with a capital letter) and the note; "No stage" for the entries in no stage.
+    const heads = result.columns.map(c => {
+        const lines = [];
+        const add = (text, size, italic) => { for (const l of wrap(text, CARD_W, size))
+            lines.push({ text: l, size, italic }); };
+        add(c.role === 'loose' ? 'No stage' : c.title || (c.stage ? oooStageName(c.stage) : '-'), NAME, false);
+        if (c.note)
+            add(c.note, SMALL, true);
+        return { lines, height: lines.reduce((s, l) => s + (l.size === NAME ? NAME_LINE : SMALL_LINE), 0) };
+    });
+    const colInner = result.columns.map((c, i) => 12 + heads[i].height + 8 + c.entries.filter(k => info.has(k)).reduce((s, k, j) => s + (j ? GAP_Y : 0) + info.get(k).height, 0) + 12);
+    const colH = Math.max(MIN_COL, ...colInner);
+    const boxes = new Map(), colOut = [];
+    result.columns.forEach((c, i) => {
+        const x = colX(i), b = { x, y: colsTop, width: COL_W, height: colH };
+        const prims = [rounded(b, '#f1f5f9', line_, 6, 1, c.role === 'fixed' && c.written ? undefined : '6 4')];
+        let y = colsTop + 12;
+        for (const l of heads[i].lines) {
+            const step = l.size === NAME ? NAME_LINE : SMALL_LINE;
+            prims.push(label(l.text, x + COL_PAD, y + l.size, l.size, ink, { ...(l.size === NAME ? { 'font-weight': 600 } : {}), ...(l.italic ? { 'font-style': 'italic' } : {}) }));
+            y += step;
+        }
+        y += 8;
+        for (const k of c.entries) {
+            const card = info.get(k);
+            if (!card)
+                continue;
+            boxes.set(k, { x: x + COL_PAD, y, width: CARD_W, height: card.height });
+            y += card.height + GAP_Y;
+        }
+        const count = `${c.entries.length} ${c.entries.length === 1 ? 'entry' : 'entries'}`;
+        const description = c.role === 'fixed' ? `Stage ${i + 1} of 4: ${c.title || oooStageName(c.stage)}${c.written ? '' : ' (not written)'}, ${count}`
+            : c.role === 'loose' ? `Entries in no stage, ${count}` : `${c.role === 'repeat' ? 'Stage written twice' : 'Stage with an unknown word'}: ${c.title}, ${count}`;
+        const entry = c.key ? stageByKey.get(c.key) : undefined;
+        colOut.push(entry ? changed(entry, b, prims, description) : mark(owner, view, 'ooo-column-' + (c.role === 'loose' ? 'none' : c.stage ?? i) + (c.role === 'fixed' ? '' : '-' + i), b, prims, description));
+    });
+    const colsBottom = colsTop + colH;
+    // The cards.
+    const cardOut = [];
+    for (const r of result.entries) {
+        const card = info.get(r.key), b = boxes.get(r.key);
+        if (!card || !b)
+            continue;
+        const known = r.rank === undefined ? '#94a3b8' : stripes[r.rank], tx = b.x + PAD + STRIPE;
+        const prims = [rounded(b, '#ffffff', slate, 8, 1.5), box({ x: b.x + 1, y: b.y + 8, width: STRIPE, height: b.height - 16 }, known, 'none', 0)];
+        let c = b.y + PAD;
+        card.whoLines.forEach((l, i) => { if (l)
+            prims.push(label(l, tx, c + SMALL + SMALL_LINE * i, SMALL, ink, { 'font-weight': 600, opacity: .75 })); });
+        c += SMALL_LINE * card.whoLines.length + (card.whoLines.length ? 2 : 0);
+        card.titleLines.forEach((l, i) => { if (l)
+            prims.push(label(l, tx, c + TITLE + TITLE_LINE * i, TITLE, ink, { 'font-weight': 600 })); });
+        c += TITLE_LINE * card.titleLines.length;
+        card.noteLines.forEach((l, i) => prims.push(label(l, tx, c + 4 + SMALL + SMALL_LINE * i, SMALL, ink, { opacity: .7 })));
+        cardOut.push(changed(card.entry, b, prims, `Entry: ${r.title}` + (r.who ? ', ' + r.who : '') + (r.note ? ': ' + r.note : '')));
+    }
+    // The links: along the line between the centres of the two cards, from the edge of the first to the edge of the second; two links between the same two entries (one each way) are each
+    // moved 6 to the right of the way they go. The badge stands on the link 24 from its start (half the length of a short link), moved a further 6 to the right when the link has one the other way; when it would touch an earlier badge or a card it is moved 20 at a time along the link, first on from the start and then back from the end.
+    const edgePoint = (b, toward) => {
+        const mx = b.x + b.width / 2, my = b.y + b.height / 2, dx = toward[0] - mx, dy = toward[1] - my;
+        const t = Math.min(dx ? b.width / 2 / Math.abs(dx) : Infinity, dy ? b.height / 2 / Math.abs(dy) : Infinity);
+        return [round(mx + dx * t), round(my + dy * t)];
+    };
+    const centreOf = (b) => [b.x + b.width / 2, b.y + b.height / 2];
+    const linkOut = [], badgeOut = [], drawn = new Set(), byPair = new Map(result.links.map(l => [l.from + '\u0000' + l.to, l])), badges = [];
+    const opposite = (l) => byPair.has(l.to + '\u0000' + l.from);
+    for (const [edge, pair] of linkEnds) {
+        const a = pair && boxes.get(key(pair[0])), z = pair && boxes.get(key(pair[1]));
+        if (!a || !z || !pair)
+            continue;
+        const id = key(pair[0]) + '\u0000' + key(pair[1]), link = byPair.get(id);
+        if (!link || drawn.has(id))
+            continue;
+        drawn.add(id);
+        const ca = centreOf(a), cz = centreOf(z), len = Math.hypot(cz[0] - ca[0], cz[1] - ca[1]), ux = (cz[0] - ca[0]) / len, uy = (cz[1] - ca[1]) / len;
+        const sx = opposite(link) ? -SHIFT * uy : 0, sy = opposite(link) ? SHIFT * ux : 0;
+        const e0 = edgePoint(a, cz), e1 = edgePoint(z, ca), p0 = [round(e0[0] + sx), round(e0[1] + sy)], p1 = [round(e1[0] + sx), round(e1[1] + sy)];
+        const l2 = Math.hypot(p1[0] - p0[0], p1[1] - p0[1]), d = [(p1[0] - p0[0]) / l2, (p1[1] - p0[1]) / l2], base = [p1[0] - HEAD * d[0], p1[1] - HEAD * d[1]];
+        const prims = [line(p0, p1, slate, 1.5), polygon([p1, [round(base[0] - HEAD_HALF * d[1]), round(base[1] + HEAD_HALF * d[0])], [round(base[0] + HEAD_HALF * d[1]), round(base[1] - HEAD_HALF * d[0])]], slate, slate, 1)];
+        const bounds = { x: Math.min(p0[0], p1[0]), y: Math.min(p0[1], p1[1]), width: Math.abs(p1[0] - p0[0]), height: Math.abs(p1[1] - p0[1]) };
+        linkOut.push(changed(edge, bounds, prims, `Link ${link.number}: ${titleOf(pair[0].definition.record)} fed ${titleOf(pair[1].definition.record)}`));
+        const d0 = Math.min(BADGE_AT, l2 / 2), at0 = [round(p0[0] + d[0] * d0 + sx), round(p0[1] + d[1] * d0 + sy)];
+        const at = [...Array(4).keys()].flatMap(k => [d0 + BADGE_STEP * k, l2 - d0 - BADGE_STEP * k]).filter(dist => dist > 0 && dist < l2).map((dist) => [round(p0[0] + d[0] * dist + sx), round(p0[1] + d[1] * dist + sy)])
+            .find(c => !badges.some(o => Math.hypot(o[0] - c[0], o[1] - c[1]) < 2 * BADGE_R + 2) && ![...boxes.values()].some(r => Math.hypot(c[0] - Math.min(Math.max(c[0], r.x), r.x + r.width), c[1] - Math.min(Math.max(c[1], r.y), r.y + r.height)) < BADGE_R + 2)) ?? at0;
+        badges.push(at);
+        const text = String(link.number), bb = { x: round(at[0] - BADGE_R), y: round(at[1] - BADGE_R), width: 2 * BADGE_R, height: 2 * BADGE_R };
+        badgeOut.push(mark(owner, view, 'ooo-badge-' + link.number, bb, [oval(bb, '#ffffff', ink, 1.5), label(text, at[0], round(at[1] + 4), SMALL, ink, { 'font-weight': 600, 'text-anchor': 'middle' })], `Link ${link.number}`));
+    }
+    // The caption under the columns, the numbered list under the caption, and the notes to the right.
+    const caption = oooCaption(result), strip = { x: left, y: colsBottom + 24, width: graphLabelBounds(caption, 0, 0, 13).width + 16, height: 28 };
+    out.push(mark(owner, view, 'ooo-summary', strip, [rounded(strip, '#f8fafc', line_, 6, 1), label(caption, strip.x + 8, strip.y + 19, 13, ink, { 'font-weight': 600 })], caption));
+    let y = strip.y + strip.height + 20;
+    const listW = Math.max(totalW, ...result.links.flatMap(l => { const a = byKey.get(l.from), z = byKey.get(l.to); return a && z ? [LIST_INDENT + widest(titleOf(a.definition.record), LIST_SIZE), LIST_INDENT + widest(titleOf(z.definition.record), LIST_SIZE)] : []; }));
+    for (const link of result.links) {
+        const a = byKey.get(link.from), z = byKey.get(link.to);
+        if (!a || !z)
+            continue;
+        const text = `${titleOf(a.definition.record)} to ${titleOf(z.definition.record)}`, lines = wrap(text, listW - LIST_INDENT, LIST_SIZE), b = { x: left, y, width: listW, height: LIST_LINE * lines.length };
+        out.push(mark(owner, view, 'ooo-list-' + link.number, b, [label(`${link.number}.`, left, y + 13, LIST_SIZE, ink, { 'font-weight': 600 }), ...lines.map((l, i) => label(l, left + LIST_INDENT, y + 13 + LIST_LINE * i, LIST_SIZE, ink))], `${link.number}. ${text}`));
+        y += b.height + LIST_GAP;
+    }
+    let noteY = colsTop;
+    for (const note of notesIn) {
+        const b = { x: Math.max(right, left + bandW) + 24, y: noteY, width: 220, height: note.item.bounds.height || 80 };
+        noteY += b.height + 20;
+        out.push(changed(note, b, note.item.primitives.length ? note.item.primitives.map(q => q) : [box(b, '#fff7d6', '#d4b84a', 1)], titleOf(note.definition.record)));
+    }
+    return [...colOut, ...linkOut, ...cardOut, ...badgeOut, ...out];
+}
+/**
+ * qplan.sheet@1 (catalogue C071): one quality plan. A header band holds the plan name and the scope as written; under it stands one table with the columns Step, Characteristic, Method, Acceptance criterion,
+ * Owner and Evidence. Each step is one block of rows (as many rows as the longest of its four lists, at least one): the step cell (number, name, note) and the owner cell span the block, the lists are
+ * aligned by position. The links (sysml.trace connectors, written from the earlier step to the later step it feeds) are small arrows in a flow column to the left of the table, each with a number badge
+ * (the badge conventions of the 1-2-4-All record); the numbered list under the caption gives each link as "n. A feeds B", so no authored text is ever left out. Columns and rows grow to hold every word.
+ * The steps, the numbers, the checks and the caption come from computeQplan (the rules are in QPLAN-RULES.md); nothing certifies a plan or says that a criterion was met. Every number is a fixed constant
+ * or the label estimate (graphLabelBounds), so each program can compute the same picture: the arithmetic is in rendering-quality-plan.md. Notes stand to the right.
+ */
+function qplanSheet(entries, all, frame, viewProperties, view) {
+    const options = object(pathValue(viewProperties, 'projection.options'));
+    const nodes = entries.filter(e => e.definition.record.category !== 'relation'), edges = entries.filter(e => e.definition.record.category === 'relation');
+    const objects = nodes.filter(n => n.definition.record.role === 'object'), notesIn = nodes.filter(n => n.definition.record.role === 'note');
+    const key = (e) => refKey(e.definition.ref), byKey = new Map(objects.map(n => [key(n), n]));
+    const linkEnds = edges.map(e => { const a = endEntry(e, 0, objects, all), b = endEntry(e, 1, objects, all); return [e, a && b ? [a, b] : undefined]; });
+    const result = computeQplan(objects.map(n => { const x = object(metadata(n.definition.record, 'x_qplan')); return { key: key(n), title: titleOf(n.definition.record), kind: x.kind, number: x.number, owner: x.owner, note: x.note, characteristics: x.characteristics, methods: x.methods, criteria: x.criteria, evidence: x.evidence }; }), linkEnds.flatMap(([e, p]) => p ? [{ key: key(e), from: key(p[0]), to: key(p[1]) }] : []), options.plan);
+    const trimmed = (v) => typeof v === 'string' ? v.trim() : '', plan = trimmed(options.plan), scope = trimmed(options.qplan_scope);
+    const PAD = 12, CARD_PAD = 8, TITLE = 13, TITLE_LINE = 17, TEXT = 12, LINE = 15, SMALL = 11, SMALL_LINE = 14, CELL_PAD = 6, MIN_ROW = 28, BLOCK_GAP = 16;
+    const LANE0 = 16, LANE_STEP = 22, BADGE_R = 9, HEAD = 10, HEAD_HALF = 4, LIST_LINE = 17, LIST_GAP = 6, LIST_INDENT = 28, LIST_SIZE = 13;
+    const ink = '#1e293b', slate = '#64748b', line_ = '#94a3b8', pale = '#cbd5e1', blue = '#1d4ed8';
+    const wrap = (text, limit, size) => {
+        const lines = [];
+        let current = '';
+        for (const word of text.split(/\s+/).filter(Boolean)) {
+            if (current && graphLabelBounds(current + ' ' + word, 0, 0, size).width > limit) {
+                lines.push(current);
+                current = word;
+            }
+            else
+                current = current ? current + ' ' + word : word;
+        }
+        if (current)
+            lines.push(current);
+        return lines;
+    };
+    const widest = (text, size) => Math.max(0, ...text.split(/\s+/).filter(Boolean).map(w => Math.ceil(graphLabelBounds(w, 0, 0, size).width)));
+    const round = (v) => Math.round(v * 100) / 100;
+    const out = [];
+    const owner = objects[0] ?? nodes[0];
+    if (!owner)
+        return out;
+    const steps = result.steps, left = frame.x + 32, top = frame.y + 64;
+    // The columns: a base width, or more when one word of the column (or of its heading) is wider than the room for text.
+    const heads = ['Step', 'Characteristic', 'Method', 'Acceptance criterion', 'Owner', 'Evidence'], base = [160, 160, 140, 160, 110, 140];
+    const colW = heads.map((h, c) => Math.max(base[c], widest(h, SMALL) + 2 * CELL_PAD, ...steps.flatMap(s => c === 0 ? [widest(s.number, TITLE), widest(s.title, TITLE), widest(s.note, SMALL)] : c === 4 ? [widest(s.owner, TEXT)]
+        : s.rows.map(r => widest([r.characteristic, r.method, r.criterion, r.evidence][c === 1 ? 0 : c === 2 ? 1 : c === 3 ? 2 : 3], TEXT))).map(w => w + 2 * CELL_PAD)));
+    const tableW = colW.reduce((a, b) => a + b, 0), L = result.links.length, flowW = L ? LANE0 + LANE_STEP * (L - 1) + BADGE_R + 12 : 0, totalW = flowW + tableW;
+    const tableX = left + flowW, colX = colW.map((_, c) => tableX + colW.slice(0, c).reduce((a, b) => a + b, 0));
+    // The header band: the plan name, then the scope as written; as wide as flow column and table, or wider when a word needs it.
+    const bandW = Math.max(totalW, 360, widest(plan, 16) + 2 * PAD, widest(scope ? 'Scope: ' + scope : '', TITLE) + 2 * PAD), bandText = bandW - 2 * PAD;
+    const planLines = plan ? wrap(plan, bandText, 16) : [], scopeLines = scope ? wrap('Scope: ' + scope, bandText, TITLE) : [];
+    let y = top;
+    if (planLines.length || scopeLines.length) {
+        const height = CARD_PAD + 20 * planLines.length + (planLines.length && scopeLines.length ? 4 : 0) + TITLE_LINE * scopeLines.length + CARD_PAD, b = { x: left, y: top, width: bandW, height };
+        const prims = [rounded(b, '#eff6ff', blue, 8, 1.5)];
+        planLines.forEach((l, j) => prims.push(label(l, left + PAD, top + CARD_PAD + 16 + 20 * j, 16, ink, { 'font-weight': 700 })));
+        const sy = top + CARD_PAD + 20 * planLines.length + (planLines.length ? 4 : 0);
+        scopeLines.forEach((l, j) => prims.push(label(l, left + PAD, sy + TITLE + TITLE_LINE * j, TITLE, ink)));
+        out.push(mark(owner, view, 'qplan-band', b, prims, [plan ? 'Plan: ' + plan : '', scope ? 'Scope: ' + scope : ''].filter(Boolean).join('. ')));
+        y = top + height + BLOCK_GAP;
+    }
+    // The header row.
+    const headLines = heads.map((h, c) => wrap(h, colW[c] - 2 * CELL_PAD, SMALL)), headH = Math.max(28, 2 * CELL_PAD + SMALL_LINE * Math.max(...headLines.map(h => h.length)));
+    const headPrims = [];
+    heads.forEach((_, c) => {
+        headPrims.push(rounded({ x: colX[c], y, width: colW[c], height: headH }, '#f1f5f9', pale, 4, 1));
+        headLines[c].forEach((l, j) => headPrims.push(label(l, colX[c] + CELL_PAD, y + CELL_PAD + SMALL + SMALL_LINE * j, SMALL, ink, { 'font-weight': 700 })));
+    });
+    const blockOut = [];
+    blockOut.push(mark(owner, view, 'qplan-head', { x: tableX, y, width: tableW, height: headH }, headPrims, 'Columns: ' + heads.join(', ')));
+    // The blocks: the heights of the rows from the longest cell, the block no lower than the step cell and the owner cell need.
+    let ry = y + headH;
+    const blocks = new Map();
+    steps.forEach((s, i) => {
+        const cells = (r) => [r.characteristic, r.method, r.criterion, r.evidence].map((t, k) => t ? wrap(t, colW[k === 0 ? 1 : k === 1 ? 2 : k === 2 ? 3 : 5] - 2 * CELL_PAD, TEXT) : []);
+        const count = Math.max(1, s.rows.length), grid = s.rows.map(cells);
+        const heights = Array.from({ length: count }, (_, j) => Math.max(MIN_ROW, 2 * CELL_PAD + LINE * Math.max(0, ...(grid[j] ?? []).map(l => l.length))));
+        const numLines = [s.number], titleLines = s.title ? wrap(s.title, colW[0] - 2 * CELL_PAD, TITLE) : [], noteLines = s.note ? wrap(s.note, colW[0] - 2 * CELL_PAD, SMALL) : [], ownerLines = s.owner ? wrap(s.owner, colW[4] - 2 * CELL_PAD, TEXT) : [];
+        const need = Math.max(2 * CELL_PAD + TITLE_LINE * (numLines.length + titleLines.length) + SMALL_LINE * noteLines.length, 2 * CELL_PAD + LINE * ownerLines.length);
+        const have = heights.reduce((a, b) => a + b, 0);
+        if (have < need)
+            heights[count - 1] += need - have;
+        const height = Math.max(have, need), bounds = { x: tableX, y: ry, width: tableW, height }, p = [];
+        p.push(rounded({ x: colX[0], y: ry, width: colW[0], height }, '#f1f5f9', pale, 4, 1));
+        let ty = ry + CELL_PAD;
+        p.push(label(s.number, colX[0] + CELL_PAD, ty + TITLE, TITLE, ink, { 'font-weight': 700 }));
+        ty += TITLE_LINE;
+        titleLines.forEach((l, j) => p.push(label(l, colX[0] + CELL_PAD, ty + TITLE + TITLE_LINE * j, TITLE, ink, { 'font-weight': 600 })));
+        ty += TITLE_LINE * titleLines.length;
+        noteLines.forEach((l, j) => p.push(label(l, colX[0] + CELL_PAD, ty + SMALL + SMALL_LINE * j, SMALL, ink, { opacity: .75 })));
+        p.push(rounded({ x: colX[4], y: ry, width: colW[4], height }, '#ffffff', pale, 4, 1));
+        ownerLines.forEach((l, j) => p.push(label(l, colX[4] + CELL_PAD, ry + CELL_PAD + TEXT + LINE * j, TEXT, ink)));
+        let rowY = ry;
+        for (let j = 0; j < count; j++) {
+            [1, 2, 3, 5].forEach((c, k) => {
+                p.push(rounded({ x: colX[c], y: rowY, width: colW[c], height: heights[j] }, '#ffffff', pale, 4, 1));
+                (grid[j]?.[k] ?? []).forEach((l, m) => p.push(label(l, colX[c] + CELL_PAD, rowY + CELL_PAD + TEXT + LINE * m, TEXT, ink)));
+            });
+            rowY += heights[j];
+        }
+        const e = byKey.get(s.key);
+        blocks.set(s.key, { top: ry, height });
+        blockOut.push(e ? changed(e, bounds, p, `Step ${s.number}: ${s.title}` + (s.owner ? `, owner ${s.owner}` : '') + `, ${s.controls} ${s.controls === 1 ? 'control' : 'controls'}`) : mark(owner, view, 'qplan-step-' + i, bounds, p, `Step ${s.number}`));
+        ry += height;
+    });
+    const tableBottom = ry;
+    // The links: a small arrow in the flow column, from the middle of the block of the earlier step to the middle of the block of the later step (several links that start or end at one step are 8 apart around the middle), in a lane of its own (22 apart, the first 16 from the left), arrowhead pointing into the table; the badge stands on the middle of the lane.
+    const linkOut = [], badgeOut = [], drawn = new Set(), byPair = new Map(result.links.map(l => [l.from + '\u0000' + l.to, l]));
+    for (const [edge, pair] of linkEnds) {
+        if (!pair)
+            continue;
+        const id = key(pair[0]) + '\u0000' + key(pair[1]), link = byPair.get(id), a = blocks.get(key(pair[0])), z = blocks.get(key(pair[1]));
+        if (!link || !a || !z || drawn.has(id))
+            continue;
+        drawn.add(id);
+        const spread = (side) => { const group = result.links.filter(l => l[side] === link[side]); return (group.indexOf(link) - (group.length - 1) / 2) * 8; };
+        const lane = left + LANE0 + LANE_STEP * (link.number - 1), ya = round(a.top + a.height / 2 + spread('from')), yz = round(z.top + z.height / 2 + spread('to')), base = tableX - HEAD;
+        const prims = [path(`M${tableX},${ya}H${lane}V${yz}H${base}`, 'none', slate, 1.5), polygon([[tableX, yz], [base, yz - HEAD_HALF], [base, yz + HEAD_HALF]], slate, slate, 1)];
+        const sa = byKey.get(key(pair[0])), sz = byKey.get(key(pair[1]));
+        linkOut.push(changed(edge, { x: lane, y: ya, width: tableX - lane, height: yz - ya }, prims, `Link ${link.number}: ${sa ? titleOf(sa.definition.record) : ''} feeds ${sz ? titleOf(sz.definition.record) : ''}`));
+        const mid = round((ya + yz) / 2), bb = { x: lane - BADGE_R, y: mid - BADGE_R, width: 2 * BADGE_R, height: 2 * BADGE_R };
+        badgeOut.push(mark(owner, view, 'qplan-badge-' + link.number, bb, [oval(bb, '#ffffff', ink, 1.5), label(String(link.number), lane, round(mid + 4), SMALL, ink, { 'font-weight': 600, 'text-anchor': 'middle' })], `Link ${link.number}`));
+    }
+    // The caption under the table, the numbered list under the caption, and the notes to the right.
+    const caption = qplanCaption(result), strip = { x: left, y: tableBottom + 24, width: graphLabelBounds(caption, 0, 0, 13).width + 16, height: 28 };
+    out.push(mark(owner, view, 'qplan-summary', strip, [rounded(strip, '#f8fafc', line_, 6, 1), label(caption, strip.x + 8, strip.y + 19, 13, ink, { 'font-weight': 600 })], caption));
+    const named = new Map(steps.map(s => [s.key, s.title ? `${s.number} ${s.title}` : s.number]));
+    const listW = Math.max(totalW, ...result.links.flatMap(l => [LIST_INDENT + widest(named.get(l.from) ?? '', LIST_SIZE), LIST_INDENT + widest(named.get(l.to) ?? '', LIST_SIZE)]));
+    let ly = strip.y + strip.height + 20;
+    for (const link of result.links) {
+        const text = `${named.get(link.from)} feeds ${named.get(link.to)}`, lines = wrap(text, listW - LIST_INDENT, LIST_SIZE), b = { x: left, y: ly, width: listW, height: LIST_LINE * lines.length };
+        out.push(mark(owner, view, 'qplan-list-' + link.number, b, [label(`${link.number}.`, left, ly + 13, LIST_SIZE, ink, { 'font-weight': 600 }), ...lines.map((l, i) => label(l, left + LIST_INDENT, ly + 13 + LIST_LINE * i, LIST_SIZE, ink))], `${link.number}. ${text}`));
+        ly += b.height + LIST_GAP;
+    }
+    const noteOut = [];
+    let noteY = top;
+    for (const note of notesIn) {
+        const b = { x: left + Math.max(bandW, totalW) + 24, y: noteY, width: 220, height: note.item.bounds.height || 80 };
+        noteY += b.height + 20;
+        // The note's own drawing is made where the note stands in the view; it is moved by the difference between that place and the place it takes beside the plan (text, rectangles and ellipses; other shapes are not moved).
+        const dx = b.x - note.item.bounds.x, dy = b.y - note.item.bounds.y;
+        const moved = (q) => q.kind === 'text' ? { ...q, runs: q.runs.map(r => ({ ...r, x: r.x + dx, y: r.y + dy })) } : q.kind === 'rect' || q.kind === 'ellipse' ? { ...q, bounds: { ...q.bounds, x: q.bounds.x + dx, y: q.bounds.y + dy } } : q;
+        noteOut.push(changed(note, b, note.item.primitives.length ? note.item.primitives.map(moved) : [box(b, '#fff7d6', '#d4b84a', 1)], titleOf(note.definition.record)));
+    }
+    return [...out, ...blockOut, ...linkOut, ...badgeOut, ...noteOut];
+}
+/**
  * smap.map@1 (catalogue C015): one strategy map. The perspectives (containers) are horizontal bands stacked top to bottom in the order written, each labelled on the left;
  * the objectives (objects) held by a perspective stand inside its band, left to right in the order written, four to a row. The hypotheses (sysml.trace connectors, written
  * from the objective believed to help to the objective it helps) are straight arrows between the box edges, drawn under the boxes, each with a small number badge; a numbered list under the caption gives every hypothesis in full ("n. from to to: text (strength)"), so no authored text is hidden. A fixed note under the title says the arrows are the author's hypotheses, not proven causes. The groups, the checks and the
@@ -2708,6 +3053,1435 @@ function scenBoard(entries, all, frame, view) {
         out.push(changed(note, b, note.item.primitives.length ? note.item.primitives.map(q => q) : [box(b, '#fff7d6', '#d4b84a', 1)], titleOf(note.definition.record)));
     }
     return [...headOut, ...marks, ...entryOut, ...out];
+}
+/**
+ * brain.record@1 (catalogue C030): one brainstorm record. A header band holds the prompt (the view option, as written, wrapped); under it the blocks stand one below the other, each with its
+ * heading (the round's name) and its ideas as cards in a grid left to right, at most four in a row. The unlabelled block (ideas outside every round and with no round text) comes first, then
+ * the blocks made from round text, then the container rounds in the order written. A card shows the idea, then its contributor and note in small type, and its status word as written; a parked
+ * idea has a dashed outline. The blocks, the counts and the checks come from computeBrain (the rules are in BRAIN-RULES.md). All text is drawn: cards grow. Every number is a fixed constant or
+ * the label estimate (graphLabelBounds), so each program can compute the same picture: the arithmetic is in rendering-brainstorm.md. Notes stand to the right.
+ */
+function brainRecord(entries, all, frame, viewProperties, view) {
+    const options = object(pathValue(viewProperties, 'projection.options'));
+    const nodes = entries.filter(e => e.definition.record.category !== 'relation');
+    const objects = nodes.filter(n => n.definition.record.role === 'object'), roundsIn = nodes.filter(n => n.definition.record.role === 'container'), notesIn = nodes.filter(n => n.definition.record.role === 'note');
+    const key = (e) => refKey(e.definition.ref), byKey = new Map(objects.map(n => [key(n), n])), roundByKey = new Map(roundsIn.map(c => [key(c), c]));
+    const members = (e) => memberRecords(e, all).map(m => refKey(m.ref));
+    const result = computeBrain(roundsIn.map(c => { const x = object(metadata(c.definition.record, 'x_brain')); return { key: key(c), title: titleOf(c.definition.record), kind: x.kind, members: members(c) }; }), objects.map(n => { const x = object(metadata(n.definition.record, 'x_brain')); return { key: key(n), title: titleOf(n.definition.record), kind: x.kind, contributor: x.contributor, round: x.round, note: x.note, status: x.status, members: members(n) }; }), options.prompt);
+    const LEFT = 32, TOP = 64, PAD = 12, CARD_W = 200, GAP = 12, CARD_PAD = 10, TITLE = 13, TITLE_LINE = 17, SMALL = 11, SMALL_LINE = 14, HEAD_LINE = 16, MIN_CARD = 48, HEAD_SIZE = 14, HEAD_LINE_H = 18, BLOCK_GAP = 16, PROMPT = 16, PROMPT_LINE = 20;
+    const ink = '#1e293b', slate = '#64748b', line_ = '#94a3b8', pale = '#cbd5e1', blue = '#1d4ed8', amber = '#b45309';
+    const wrap = (text, limit, size) => {
+        const lines = [];
+        let current = '';
+        for (const word of text.split(/\s+/).filter(Boolean)) {
+            if (current && graphLabelBounds(current + ' ' + word, 0, 0, size).width > limit) {
+                lines.push(current);
+                current = word;
+            }
+            else
+                current = current ? current + ' ' + word : word;
+        }
+        if (current)
+            lines.push(current);
+        return lines.length ? lines : [''];
+    };
+    const widest = (text, size) => Math.max(0, ...text.split(/\s+/).filter(Boolean).map(w => graphLabelBounds(w, 0, 0, size).width));
+    const out = [];
+    const owner = objects[0] ?? roundsIn[0] ?? nodes[0];
+    if (!owner)
+        return out;
+    const detailsOf = (idea) => [idea.contributor ? 'From: ' + idea.contributor : '', idea.note].filter(Boolean);
+    const ideas = result.blocks.flatMap(b => b.ideas);
+    // The width of a card: 200, or wide enough for the widest word of any card; the width of the blocks: four cards across, or wide enough for the widest word of the prompt or a heading.
+    let cardW = CARD_W;
+    for (const i of ideas)
+        for (const [text, size] of [[i.text, TITLE], [i.status, SMALL], ...detailsOf(i).map(d => [d, SMALL])])
+            cardW = Math.max(cardW, Math.ceil(widest(text, size)) + 2 * CARD_PAD);
+    let blockW = BRAIN_PER_ROW * cardW + (BRAIN_PER_ROW - 1) * GAP + 2 * PAD;
+    for (const [text, size] of [[result.prompt, PROMPT], ...result.blocks.map(b => [b.heading, HEAD_SIZE])])
+        blockW = Math.max(blockW, Math.ceil(widest(text, size)) + 2 * PAD);
+    const left = frame.x + LEFT, top = frame.y + TOP, textLimit = blockW - 2 * PAD, cardLimit = cardW - 2 * CARD_PAD;
+    let y = top;
+    // The header band: the word Prompt in small type, then the prompt as written.
+    if (result.prompt) {
+        const lines = wrap(result.prompt, textLimit, PROMPT), b = { x: left, y, width: blockW, height: CARD_PAD + HEAD_LINE + PROMPT_LINE * lines.length + CARD_PAD };
+        const prims = [rounded(b, '#eff6ff', blue, 8, 1.5), label('Prompt', left + PAD, y + CARD_PAD + SMALL, SMALL, ink, { 'font-weight': 600, opacity: .75 })];
+        lines.forEach((l, j) => { if (l)
+            prims.push(label(l, left + PAD, y + CARD_PAD + HEAD_LINE + PROMPT + PROMPT_LINE * j, PROMPT, ink, { 'font-weight': 700 })); });
+        out.push(mark(owner, view, 'brain-prompt', b, prims, 'Prompt: ' + result.prompt));
+        y += b.height + BLOCK_GAP;
+    }
+    const blockOut = [], cardOut = [];
+    let bottom = y - (result.prompt ? BLOCK_GAP : 0), right = left + blockW, roundNumber = 0;
+    result.blocks.forEach((block, bi) => {
+        const headLines = block.heading ? wrap(block.heading, textLimit, HEAD_SIZE) : [], headH = headLines.length ? CARD_PAD + HEAD_LINE_H * headLines.length + 6 : 0;
+        const cardsTop = y + (headLines.length ? headH + 4 : PAD);
+        // The cards of a row are as tall as the tallest of the row.
+        const cards = block.ideas.map(idea => {
+            const titleLines = wrap(idea.text, cardLimit, TITLE), small = detailsOf(idea).flatMap(d => wrap(d, cardLimit, SMALL));
+            return { idea, titleLines, small, height: Math.max(MIN_CARD, CARD_PAD + (idea.status ? HEAD_LINE : 0) + TITLE_LINE * titleLines.length + (small.length ? 4 + SMALL_LINE * small.length : 0) + CARD_PAD) };
+        });
+        const placedCards = [];
+        let rowTop = cardsTop;
+        for (let r = 0; r * BRAIN_PER_ROW < cards.length; r++) {
+            const row = cards.slice(r * BRAIN_PER_ROW, (r + 1) * BRAIN_PER_ROW), height = Math.max(...row.map(c => c.height));
+            row.forEach((card, c) => placedCards.push({ card, b: { x: left + PAD + c * (cardW + GAP), y: rowTop, width: cardW, height } }));
+            rowTop += height + GAP;
+        }
+        const blockBottom = (cards.length ? rowTop - GAP : cardsTop - 4) + PAD, bb = { x: left, y, width: blockW, height: blockBottom - y };
+        const prims = [rounded(bb, '#f8fafc', pale, 8, 1)];
+        headLines.forEach((l, j) => { if (l)
+            prims.push(label(l, left + PAD, y + CARD_PAD + HEAD_SIZE + HEAD_LINE_H * j, HEAD_SIZE, ink, { 'font-weight': 600 })); });
+        if (block.source !== 'unlabelled')
+            roundNumber++;
+        const description = block.source === 'unlabelled' ? 'Ideas in no round' : `Round ${roundNumber} of ${result.rounds}: ${block.heading}`;
+        const entry = block.key ? roundByKey.get(block.key) : undefined;
+        blockOut.push(entry ? changed(entry, bb, prims, description) : mark(owner, view, 'brain-block-' + bi, bb, prims, description));
+        for (const { card, b } of placedCards) {
+            const e = byKey.get(card.idea.key);
+            if (!e)
+                continue;
+            const p = [rounded(b, card.idea.parked ? '#f8fafc' : '#fffbeb', card.idea.parked ? slate : amber, 6, 1.5, card.idea.parked ? '4 3' : undefined)];
+            let c = b.y + CARD_PAD;
+            if (card.idea.status) {
+                p.push(label(card.idea.status, b.x + CARD_PAD, c + SMALL, SMALL, ink, { 'font-weight': 600, opacity: .75 }));
+                c += HEAD_LINE;
+            }
+            card.titleLines.forEach((l, j) => { if (l)
+                p.push(label(l, b.x + CARD_PAD, c + TITLE + TITLE_LINE * j, TITLE, ink)); });
+            c += TITLE_LINE * card.titleLines.length;
+            card.small.forEach((l, j) => p.push(label(l, b.x + CARD_PAD, c + 4 + SMALL + SMALL_LINE * j, SMALL, ink, { opacity: .7 })));
+            cardOut.push(changed(e, b, p, `Idea: ${[card.idea.text, ...detailsOf(card.idea), card.idea.status].filter(Boolean).join(', ')}`));
+        }
+        y = blockBottom + BLOCK_GAP;
+        bottom = blockBottom;
+    });
+    const caption = brainCaption(result.ideas, result.rounds, result.parked), strip = { x: left, y: bottom + 24, width: graphLabelBounds(caption, 0, 0, 13).width + 16, height: 28 };
+    const captionOut = mark(owner, view, 'brain-summary', strip, [rounded(strip, '#f8fafc', line_, 6, 1), label(caption, strip.x + 8, strip.y + 19, 13, ink, { 'font-weight': 600 })], caption);
+    const noteOut = [];
+    let noteY = top;
+    for (const note of notesIn) {
+        const b = { x: right + 24, y: noteY, width: 220, height: note.item.bounds.height || 80 };
+        noteY += b.height + 20;
+        noteOut.push(changed(note, b, note.item.primitives.length ? note.item.primitives.map(q => q) : [box(b, '#fff7d6', '#d4b84a', 1)], titleOf(note.definition.record)));
+    }
+    return [...out, ...blockOut, ...cardOut, captionOut, ...noteOut];
+}
+/**
+ * affinity.record@1 (catalogue C031): one affinity grouping record. The groups stand as blocks in a grid left to right, at most four in a row, wrapping to the next row, in the order written;
+ * the Ungrouped block (notes written outside every group, dashed) comes last. A block has a heading (the group's name), a count line ("n notes", with "(+m also)" when m notes elsewhere name
+ * this group in also), the group's remark in small type when it has one, and its note cards stacked under it in the order written. A card shows its original number (#n, the position of the
+ * note among all the notes of the view in the order written), a pin mark when the note has a pin, the note, the contributor, the pin reason and one tag for each group the note is also annotated
+ * with. The blocks, the numbers, the counts and the checks come from computeAffinity (the rules are in AFFINITY-RULES.md). All text is drawn: cards and blocks grow. Every number is a fixed
+ * constant or the label estimate (graphLabelBounds), so each program can compute the same picture: the arithmetic is in rendering-affinity.md. Notes stand to the right.
+ */
+function affinityRecord(entries, all, frame, view) {
+    const nodes = entries.filter(e => e.definition.record.category !== 'relation');
+    const objects = nodes.filter(n => n.definition.record.role === 'object'), groupsIn = nodes.filter(n => n.definition.record.role === 'container'), notesIn = nodes.filter(n => n.definition.record.role === 'note');
+    const key = (e) => refKey(e.definition.ref), byKey = new Map(objects.map(n => [key(n), n])), groupByKey = new Map(groupsIn.map(c => [key(c), c]));
+    const members = (e) => memberRecords(e, all).map(m => refKey(m.ref));
+    const result = computeAffinity(groupsIn.map(c => { const x = object(metadata(c.definition.record, 'x_affinity')); return { key: key(c), title: titleOf(c.definition.record), kind: x.kind, note: x.note, members: members(c) }; }), objects.map(n => { const x = object(metadata(n.definition.record, 'x_affinity')); return { key: key(n), title: titleOf(n.definition.record), kind: x.kind, also: x.also, pin: x.pin, contributor: x.contributor, members: members(n) }; }));
+    const LEFT = 32, TOP = 64, PAD = 12, CARD_W = 200, GAP = 8, CARD_PAD = 10, TITLE = 13, TITLE_LINE = 17, SMALL = 11, SMALL_LINE = 14, NUM_LINE = 16, MIN_CARD = 48, HEAD_SIZE = 14, HEAD_LINE_H = 18, BLOCK_GAP = 16, TAG_PAD = 6, TAG_GAP = 4;
+    const ink = '#1e293b', slate = '#64748b', line_ = '#94a3b8', pale = '#cbd5e1', amber = '#b45309', rose = '#be123c', sky = '#0369a1';
+    const wrap = (text, limit, size) => {
+        const lines = [];
+        let current = '';
+        for (const word of text.split(/\s+/).filter(Boolean)) {
+            if (current && graphLabelBounds(current + ' ' + word, 0, 0, size).width > limit) {
+                lines.push(current);
+                current = word;
+            }
+            else
+                current = current ? current + ' ' + word : word;
+        }
+        if (current)
+            lines.push(current);
+        return lines.length ? lines : [''];
+    };
+    const widest = (text, size) => Math.max(0, ...text.split(/\s+/).filter(Boolean).map(w => graphLabelBounds(w, 0, 0, size).width));
+    const out = [];
+    const owner = objects[0] ?? groupsIn[0] ?? nodes[0];
+    if (!owner)
+        return out;
+    const tagText = (name) => 'also: ' + name, pinText = (pin) => 'Pin: ' + pin, fromText = (who) => 'From: ' + who;
+    const notes = result.blocks.flatMap(b => b.notes);
+    // The width of a block: 224 (a card of 200 and 12 each side), or wide enough for the widest word of any card text, tag or block text; the cards fill the block.
+    let cardW = CARD_W;
+    for (const n of notes)
+        for (const [text, size, extra] of [[n.text, TITLE, 0], ...(n.contributor ? [[fromText(n.contributor), SMALL, 0]] : []), ...(n.pin ? [[pinText(n.pin), SMALL, 0]] : []), ...n.also.map(a => [tagText(a), SMALL, 2 * TAG_PAD])])
+            cardW = Math.max(cardW, Math.ceil(widest(text, size)) + 2 * CARD_PAD + extra);
+    let blockW = cardW + 2 * PAD;
+    for (const b of result.blocks)
+        blockW = Math.max(blockW, Math.ceil(widest(b.heading, HEAD_SIZE)) + 2 * PAD, Math.ceil(widest(b.remark, SMALL)) + 2 * PAD);
+    cardW = blockW - 2 * PAD;
+    const left = frame.x + LEFT, top = frame.y + TOP, textLimit = blockW - 2 * PAD, cardLimit = cardW - 2 * CARD_PAD;
+    // The cards: each is as tall as its text needs.
+    const layoutCard = (n) => {
+        const titleLines = wrap(n.text, cardLimit, TITLE), fromLines = n.contributor ? wrap(fromText(n.contributor), cardLimit, SMALL) : [], pinLines = n.pin ? wrap(pinText(n.pin), cardLimit, SMALL) : [];
+        const tags = n.also.map(a => { const lines = wrap(tagText(a), cardLimit - 2 * TAG_PAD, SMALL); return { lines, width: Math.ceil(Math.max(...lines.map(l => graphLabelBounds(l, 0, 0, SMALL).width))) + 2 * TAG_PAD, height: SMALL_LINE * lines.length + 6 }; });
+        const height = Math.max(MIN_CARD, CARD_PAD + NUM_LINE + TITLE_LINE * titleLines.length + (fromLines.length ? 4 + SMALL_LINE * fromLines.length : 0) + (pinLines.length ? 4 + SMALL_LINE * pinLines.length : 0)
+            + (tags.length ? 4 + tags.reduce((sum, t) => sum + t.height, 0) + TAG_GAP * (tags.length - 1) : 0) + CARD_PAD);
+        return { note: n, titleLines, fromLines, pinLines, tags, height };
+    };
+    const blockLayout = result.blocks.map(block => {
+        const headLines = block.heading ? wrap(block.heading, textLimit, HEAD_SIZE) : [], remarkLines = block.remark ? wrap(block.remark, textLimit, SMALL) : [];
+        const cardsTop = CARD_PAD + HEAD_LINE_H * headLines.length + 2 + SMALL_LINE + SMALL_LINE * remarkLines.length + 8;
+        const cards = block.notes.map(layoutCard);
+        return { block, headLines, remarkLines, cardsTop, cards, height: cardsTop + cards.reduce((sum, c) => sum + c.height, 0) + GAP * Math.max(0, cards.length - 1) + PAD };
+    });
+    const blockOut = [], cardOut = [];
+    let y = top, bottom = top, right = left + blockW, groupNumber = 0;
+    for (let r = 0; r * AFFINITY_PER_ROW < blockLayout.length; r++) {
+        const row = blockLayout.slice(r * AFFINITY_PER_ROW, (r + 1) * AFFINITY_PER_ROW), height = Math.max(...row.map(b => b.height));
+        row.forEach((layout, c) => {
+            const { block } = layout, bb = { x: left + c * (blockW + BLOCK_GAP), y, width: blockW, height };
+            right = Math.max(right, bb.x + blockW);
+            const ungrouped = block.source === 'ungrouped';
+            const prims = [rounded(bb, '#f8fafc', ungrouped ? slate : pale, 8, 1, ungrouped ? '4 3' : undefined)];
+            layout.headLines.forEach((l, j) => { if (l)
+                prims.push(label(l, bb.x + PAD, y + CARD_PAD + HEAD_SIZE + HEAD_LINE_H * j, HEAD_SIZE, ink, { 'font-weight': 600 })); });
+            const countY = y + CARD_PAD + HEAD_LINE_H * layout.headLines.length + 2 + SMALL;
+            prims.push(label(affinityCount(block.notes.length, block.alsoCount), bb.x + PAD, countY, SMALL, ink, { opacity: .75 }));
+            layout.remarkLines.forEach((l, j) => prims.push(label(l, bb.x + PAD, countY + SMALL_LINE * (j + 1), SMALL, ink, { opacity: .7 })));
+            if (!ungrouped)
+                groupNumber++;
+            const description = ungrouped ? `Notes in no group: ${affinityCount(block.notes.length, 0)}` : `Group ${groupNumber} of ${result.groups}: ${block.heading}, ${affinityCount(block.notes.length, block.alsoCount)}`;
+            const entry = block.key ? groupByKey.get(block.key) : undefined;
+            blockOut.push(entry ? changed(entry, bb, prims, description) : mark(owner, view, 'affinity-block-' + (r * AFFINITY_PER_ROW + c), bb, prims, description));
+            let cy = y + layout.cardsTop;
+            for (const card of layout.cards) {
+                const e = byKey.get(card.note.key);
+                const b = { x: bb.x + PAD, y: cy, width: cardW, height: card.height };
+                cy += card.height + GAP;
+                if (!e)
+                    continue;
+                const n = card.note, p = [rounded(b, '#fffbeb', amber, 6, 1.5)];
+                p.push(label('#' + n.number, b.x + CARD_PAD, b.y + CARD_PAD + SMALL, SMALL, ink, { 'font-weight': 700, opacity: .75 }));
+                if (n.pin) {
+                    const px = b.x + b.width - CARD_PAD - 5, py = b.y + CARD_PAD;
+                    p.push(oval({ x: px - 4, y: py, width: 8, height: 8 }, rose, rose, 1), line([px, py + 8], [px, py + 14], rose, 1.5));
+                }
+                let c2 = b.y + CARD_PAD + NUM_LINE;
+                card.titleLines.forEach((l, j) => { if (l)
+                    p.push(label(l, b.x + CARD_PAD, c2 + TITLE + TITLE_LINE * j, TITLE, ink)); });
+                c2 += TITLE_LINE * card.titleLines.length;
+                if (card.fromLines.length) {
+                    card.fromLines.forEach((l, j) => p.push(label(l, b.x + CARD_PAD, c2 + 4 + SMALL + SMALL_LINE * j, SMALL, ink, { opacity: .7 })));
+                    c2 += 4 + SMALL_LINE * card.fromLines.length;
+                }
+                if (card.pinLines.length) {
+                    card.pinLines.forEach((l, j) => p.push(label(l, b.x + CARD_PAD, c2 + 4 + SMALL + SMALL_LINE * j, SMALL, ink, { 'font-weight': 600 })));
+                    c2 += 4 + SMALL_LINE * card.pinLines.length;
+                }
+                if (card.tags.length) {
+                    c2 += 4;
+                    card.tags.forEach(t => {
+                        const tb = { x: b.x + CARD_PAD, y: c2, width: t.width, height: t.height };
+                        p.push(rounded(tb, '#e0f2fe', sky, 8, 1));
+                        t.lines.forEach((l, j) => p.push(label(l, tb.x + TAG_PAD, tb.y + 2 + SMALL + SMALL_LINE * j, SMALL, ink)));
+                        c2 += t.height + TAG_GAP;
+                    });
+                }
+                cardOut.push(changed(e, b, p, `Note #${n.number}: ${[n.text, n.contributor ? fromText(n.contributor) : '', n.pin ? pinText(n.pin) : '', ...n.also.map(tagText)].filter(Boolean).join(', ')}`));
+            }
+        });
+        y += height + BLOCK_GAP;
+        bottom = y - BLOCK_GAP;
+    }
+    const caption = affinityCaption(result.groups, result.notes, result.pins), strip = { x: left, y: bottom + 24, width: graphLabelBounds(caption, 0, 0, 13).width + 16, height: 28 };
+    const captionOut = mark(owner, view, 'affinity-summary', strip, [rounded(strip, '#f8fafc', line_, 6, 1), label(caption, strip.x + 8, strip.y + 19, 13, ink, { 'font-weight': 600 })], caption);
+    const noteOut = [];
+    let noteY = top;
+    for (const note of notesIn) {
+        const b = { x: right + 24, y: noteY, width: 220, height: note.item.bounds.height || 80 };
+        noteY += b.height + 20;
+        noteOut.push(changed(note, b, note.item.primitives.length ? note.item.primitives.map(q => q) : [box(b, '#fff7d6', '#d4b84a', 1)], titleOf(note.definition.record)));
+    }
+    return [...blockOut, ...cardOut, captionOut, ...noteOut];
+}
+/**
+ * ngt.record@1 (catalogue C032): one nominal group technique record. A header band holds the question, the scale and the participants as written; under it the four phases stand left to
+ * right, each under its own heading: (1) the private lists, one small column for each participant, the ideas stacked in the order written; (2) the combined list, one card for each idea in the
+ * round-robin order, each with its number #n and its "By" line; (3) the clarification, a note beside each idea that has one; (4) the ranking, a table with a header row and one row for each
+ * combined idea, a column for each participant and a Total column holding the plain sum. The rows of the phases 2, 3 and 4 are as tall as the tallest of the three, so one idea reads straight
+ * across. The lists, the sums and the checks come from computeNgt (the rules are in NGT-RULES.md). All text is drawn: cards, columns and the band grow. Every number is a fixed constant or the
+ * label estimate (graphLabelBounds), so each program can compute the same picture: the arithmetic is in rendering-nominal-group.md. Notes stand to the right.
+ */
+function ngtRecord(entries, all, frame, viewProperties, view) {
+    const options = object(pathValue(viewProperties, 'projection.options'));
+    const nodes = entries.filter(e => e.definition.record.category !== 'relation');
+    const objects = nodes.filter(n => n.definition.record.role === 'object'), listsIn = nodes.filter(n => n.definition.record.role === 'container'), notesIn = nodes.filter(n => n.definition.record.role === 'note');
+    const key = (e) => refKey(e.definition.ref), byKey = new Map(objects.map(n => [key(n), n])), listByKey = new Map(listsIn.map(c => [key(c), c]));
+    const members = (e) => memberRecords(e, all).map(m => refKey(m.ref));
+    const result = computeNgt(listsIn.map(c => { const x = object(metadata(c.definition.record, 'x_ngt')); return { key: key(c), title: titleOf(c.definition.record), kind: x.kind, members: members(c) }; }), objects.map(n => { const x = object(metadata(n.definition.record, 'x_ngt')); return { key: key(n), title: titleOf(n.definition.record), kind: x.kind, by: x.by, clarification: x.clarification, ranks: x.ranks, members: members(n) }; }), options.question, options.ranking_scale);
+    const trimmed = (v) => typeof v === 'string' ? v.trim() : '', question = trimmed(options.question), scaleText = trimmed(options.ranking_scale), peopleText = trimmed(options.participants);
+    const LEFT = 32, TOP = 64, PAD = 12, GAP = 16, COL_GAP = 8, COL_PAD = 8, CARD_PAD = 8, ROW_GAP = 8, TITLE = 13, TITLE_LINE = 17, SMALL = 11, SMALL_LINE = 14, HEAD_LINE = 17, HEAD_SIZE = 13, PHASE = 12, PHASE_LINE = 16, PROMPT = 16, PROMPT_LINE = 20, MIN_ROW = 40, BLOCK_GAP = 16, CELL_PAD = 6;
+    const ink = '#1e293b', slate = '#64748b', line_ = '#94a3b8', pale = '#cbd5e1', blue = '#1d4ed8', amber = '#b45309', green = '#047857';
+    const wrap = (text, limit, size) => {
+        const lines = [];
+        let current = '';
+        for (const word of text.split(/\s+/).filter(Boolean)) {
+            if (current && graphLabelBounds(current + ' ' + word, 0, 0, size).width > limit) {
+                lines.push(current);
+                current = word;
+            }
+            else
+                current = current ? current + ' ' + word : word;
+        }
+        if (current)
+            lines.push(current);
+        return lines.length ? lines : [''];
+    };
+    const widest = (text, size) => Math.max(0, ...text.split(/\s+/).filter(Boolean).map(w => graphLabelBounds(w, 0, 0, size).width));
+    const whole = (text, size) => graphLabelBounds(text, 0, 0, size).width;
+    const out = [];
+    const owner = objects[0] ?? listsIn[0] ?? nodes[0];
+    if (!owner)
+        return out;
+    const detailsOf = (i) => [i.by ? 'By: ' + i.by : '', i.clarification ? 'Clarified: ' + i.clarification : '', i.ranks ? 'Ranks: ' + i.ranks : ''].filter(Boolean);
+    const byText = (who) => 'By: ' + who;
+    const cellTexts = result.ideas.map(i => result.participants.map(p => { const mine = i.ranks.filter(r => r.name.trim().toLowerCase().replace(/\s+/g, ' ') === p.trim().toLowerCase().replace(/\s+/g, ' ')); return mine.length ? mine.map(r => ngtNumber(r.value)).join(' + ') : '-'; }));
+    const totalTexts = result.ideas.map(i => i.total === undefined ? '-' : ngtNumber(i.total));
+    const hasPrivates = result.privates.length > 0, hasClar = result.ideas.some(i => i.clarification), hasTable = result.participants.length > 0;
+    // The widths: the private column, the combined card, the clarification note, the ranking columns.
+    let privW = 160;
+    for (const p of result.privates) {
+        privW = Math.max(privW, Math.ceil(widest(p.heading, HEAD_SIZE)) + 2 * COL_PAD);
+        for (const i of p.ideas)
+            for (const [text, size] of [[i.text, TITLE], ...detailsOf(i).map(d => [d, SMALL])])
+                privW = Math.max(privW, Math.ceil(widest(text, size)) + 2 * COL_PAD + 2 * CARD_PAD);
+    }
+    const numW = Math.max(34, Math.ceil(whole('#' + result.ideas.length, SMALL)) + 10);
+    let combW = 240;
+    for (const i of result.ideas)
+        for (const [text, size] of [[i.text, TITLE], ...(i.by ? [[byText(i.by), SMALL]] : [])])
+            combW = Math.max(combW, Math.ceil(widest(text, size)) + 2 * CARD_PAD + numW);
+    let clarW = 200;
+    for (const i of result.ideas)
+        if (i.clarification)
+            clarW = Math.max(clarW, Math.ceil(widest(i.clarification, SMALL)) + 2 * CARD_PAD);
+    const colW = result.participants.map((p, c) => Math.max(56, Math.ceil(Math.max(widest(p, SMALL), ...cellTexts.map(r => whole(r[c], TITLE)))) + 2 * CELL_PAD));
+    const totalW = Math.max(56, Math.ceil(Math.max(whole('Total', SMALL), ...totalTexts.map(t => whole(t, TITLE)))) + 2 * CELL_PAD);
+    const tableW = hasTable ? colW.reduce((a, b) => a + b, 0) + totalW : 0;
+    const privRegionW = hasPrivates ? result.privates.length * privW + (result.privates.length - 1) * COL_GAP : 0;
+    // The regions, left to right.
+    const left = frame.x + LEFT, top = frame.y + TOP;
+    let x = left;
+    const privX = x;
+    if (hasPrivates)
+        x += privRegionW + GAP;
+    const combX = x;
+    x += combW + GAP;
+    const clarX = x;
+    if (hasClar)
+        x += clarW + GAP;
+    const tableX = x;
+    if (hasTable)
+        x += tableW + GAP;
+    const contentW = x - GAP - left;
+    const phases = [];
+    if (hasPrivates)
+        phases.push(['1. Private idea capture', privX, privRegionW]);
+    phases.push(['2. Round-robin recording', combX, combW]);
+    if (hasClar)
+        phases.push(['3. Clarification', clarX, clarW]);
+    if (hasTable)
+        phases.push(['4. Individual ranking', tableX, tableW]);
+    // The header band: the question, then the scale and the participants as written.
+    const bandW = Math.max(contentW, 360), textLimit = bandW - 2 * PAD;
+    const questionLines = question ? wrap(question, textLimit, PROMPT) : [], scaleLines = scaleText ? wrap('Scale: ' + scaleText, textLimit, TITLE) : [], peopleLines = peopleText ? wrap('Participants: ' + peopleText, textLimit, TITLE) : [];
+    let y = top;
+    if (questionLines.length || scaleLines.length || peopleLines.length) {
+        const prims = [];
+        let cy = top + CARD_PAD;
+        const heightOf = CARD_PAD + (questionLines.length ? 16 + PROMPT_LINE * questionLines.length : 0) + (scaleLines.length ? 4 + TITLE_LINE * scaleLines.length : 0) + (peopleLines.length ? 4 + TITLE_LINE * peopleLines.length : 0) + CARD_PAD;
+        const b = { x: left, y: top, width: bandW, height: heightOf };
+        prims.push(rounded(b, '#eff6ff', blue, 8, 1.5));
+        if (questionLines.length) {
+            prims.push(label('Question', left + PAD, cy + SMALL, SMALL, ink, { 'font-weight': 600, opacity: .75 }));
+            cy += 16;
+            questionLines.forEach((l, j) => { if (l)
+                prims.push(label(l, left + PAD, cy + PROMPT + PROMPT_LINE * j, PROMPT, ink, { 'font-weight': 700 })); });
+            cy += PROMPT_LINE * questionLines.length;
+        }
+        if (scaleLines.length) {
+            scaleLines.forEach((l, j) => prims.push(label(l, left + PAD, cy + 4 + TITLE + TITLE_LINE * j, TITLE, ink)));
+            cy += 4 + TITLE_LINE * scaleLines.length;
+        }
+        if (peopleLines.length) {
+            peopleLines.forEach((l, j) => prims.push(label(l, left + PAD, cy + 4 + TITLE + TITLE_LINE * j, TITLE, ink)));
+            cy += 4 + TITLE_LINE * peopleLines.length;
+        }
+        out.push(mark(owner, view, 'ngt-question', b, prims, [question ? 'Question: ' + question : '', scaleText ? 'Scale: ' + scaleText : '', peopleText ? 'Participants: ' + peopleText : ''].filter(Boolean).join('. ')));
+        y = top + heightOf + BLOCK_GAP;
+    }
+    // The phase headings.
+    const phaseLines = phases.map(([text, , w]) => wrap(text, w, PHASE));
+    const phaseH = PHASE_LINE * Math.max(...phaseLines.map(l => l.length)) + 6;
+    phases.forEach(([text, px], i) => {
+        const lines = phaseLines[i], b = { x: px, y, width: phases[i][2], height: phaseH };
+        out.push(mark(owner, view, 'ngt-phase-' + i, b, lines.map((l, j) => label(l, px, y + PHASE + PHASE_LINE * j, PHASE, ink, { 'font-weight': 700 })), text));
+    });
+    const regionTop = y + phaseH;
+    // The private columns: the participant's name, the count, the cards stacked in the order written.
+    const privLayout = result.privates.map(p => {
+        const headLines = wrap(p.heading, privW - 2 * COL_PAD, HEAD_SIZE), cardsTop = COL_PAD + HEAD_LINE * headLines.length + 2 + SMALL_LINE + 8;
+        const cards = p.ideas.map(i => {
+            const titleLines = wrap(i.text, privW - 2 * COL_PAD - 2 * CARD_PAD, TITLE), detailLines = detailsOf(i).flatMap(d => wrap(d, privW - 2 * COL_PAD - 2 * CARD_PAD, SMALL));
+            return { idea: i, titleLines, detailLines, height: Math.max(32, 2 * CARD_PAD + TITLE_LINE * titleLines.length + (detailLines.length ? 2 + SMALL_LINE * detailLines.length : 0)) };
+        });
+        return { list: p, headLines, cardsTop, cards, height: cardsTop + cards.reduce((s, c) => s + c.height, 0) + ROW_GAP * Math.max(0, cards.length - 1) + COL_PAD };
+    });
+    const privH = Math.max(0, ...privLayout.map(l => l.height));
+    const listOut = [], cardOut = [], tableOut = [];
+    privLayout.forEach((layout, c) => {
+        const bb = { x: privX + c * (privW + COL_GAP), y: regionTop, width: privW, height: privH }, p = layout.list;
+        const prims = [rounded(bb, '#f8fafc', pale, 8, 1)];
+        layout.headLines.forEach((l, j) => { if (l)
+            prims.push(label(l, bb.x + COL_PAD, regionTop + COL_PAD + HEAD_SIZE + HEAD_LINE * j, HEAD_SIZE, ink, { 'font-weight': 600 })); });
+        prims.push(label(ngtCount(p.ideas.length), bb.x + COL_PAD, regionTop + COL_PAD + HEAD_LINE * layout.headLines.length + 2 + SMALL, SMALL, ink, { opacity: .75 }));
+        const description = `Private list ${c + 1} of ${result.privates.length}: ${p.heading}, ${ngtCount(p.ideas.length)}`, entry = listByKey.get(p.key);
+        listOut.push(entry ? changed(entry, bb, prims, description) : mark(owner, view, 'ngt-private-' + c, bb, prims, description));
+        let cy = regionTop + layout.cardsTop;
+        for (const card of layout.cards) {
+            const b = { x: bb.x + COL_PAD, y: cy, width: privW - 2 * COL_PAD, height: card.height };
+            cy += card.height + ROW_GAP;
+            const e = byKey.get(card.idea.key);
+            if (!e)
+                continue;
+            const q = [rounded(b, '#ffffff', line_, 6, 1)];
+            card.titleLines.forEach((l, j) => { if (l)
+                q.push(label(l, b.x + CARD_PAD, b.y + CARD_PAD + TITLE + TITLE_LINE * j, TITLE, ink)); });
+            card.detailLines.forEach((l, j) => q.push(label(l, b.x + CARD_PAD, b.y + CARD_PAD + TITLE_LINE * card.titleLines.length + 2 + SMALL + SMALL_LINE * j, SMALL, ink, { opacity: .7 })));
+            cardOut.push(changed(e, b, q, `Private idea of ${p.heading}: ${card.idea.text}`));
+        }
+    });
+    // The table header.
+    const headLinesOf = result.participants.map((p, c) => wrap(p, colW[c] - 2 * CELL_PAD, SMALL).concat([]));
+    const headRowH = hasTable ? Math.max(30, 2 * CELL_PAD + SMALL_LINE * Math.max(1, ...headLinesOf.map(l => l.length))) : 0;
+    if (hasTable) {
+        const prims = [];
+        let cx = tableX;
+        result.participants.forEach((p, c) => {
+            const b = { x: cx, y: regionTop, width: colW[c], height: headRowH };
+            prims.push(rounded(b, '#f1f5f9', pale, 4, 1));
+            headLinesOf[c].forEach((l, j) => { if (l)
+                prims.push(label(l, cx + colW[c] / 2, regionTop + CELL_PAD + SMALL + SMALL_LINE * j, SMALL, ink, { 'font-weight': 700, 'text-anchor': 'middle' })); });
+            cx += colW[c];
+        });
+        const tb = { x: cx, y: regionTop, width: totalW, height: headRowH };
+        prims.push(rounded(tb, '#f1f5f9', pale, 4, 1), label('Total', cx + totalW / 2, regionTop + CELL_PAD + SMALL, SMALL, ink, { 'font-weight': 700, 'text-anchor': 'middle' }));
+        tableOut.push(mark(owner, view, 'ngt-rank-head', { x: tableX, y: regionTop, width: tableW, height: headRowH }, prims, 'Ranking columns: ' + [...result.participants, 'Total'].join(', ')));
+    }
+    // The rows: the combined card, its clarification and its row of the table, as tall as the tallest of the three.
+    let ry = regionTop + (hasTable ? headRowH + ROW_GAP : 0), rowsBottom = regionTop;
+    result.ideas.forEach((idea, j) => {
+        const titleLines = wrap(idea.text, combW - 2 * CARD_PAD - numW, TITLE), byLines = idea.by ? wrap(byText(idea.by), combW - 2 * CARD_PAD - numW, SMALL) : [];
+        const clarLines = idea.clarification ? wrap(idea.clarification, clarW - 2 * CARD_PAD, SMALL) : [];
+        const cardH = 2 * CARD_PAD + TITLE_LINE * titleLines.length + (byLines.length ? 2 + SMALL_LINE * byLines.length : 0), clarH = clarLines.length ? 2 * CARD_PAD + SMALL_LINE * clarLines.length : 0;
+        const height = Math.max(MIN_ROW, cardH, clarH);
+        const b = { x: combX, y: ry, width: combW, height }, e = byKey.get(idea.key);
+        if (e) {
+            const p = [rounded(b, '#fffbeb', amber, 6, 1.5), label('#' + idea.number, b.x + CARD_PAD, b.y + CARD_PAD + SMALL, SMALL, ink, { 'font-weight': 700, opacity: .75 })];
+            titleLines.forEach((l, k) => { if (l)
+                p.push(label(l, b.x + CARD_PAD + numW, b.y + CARD_PAD + TITLE + TITLE_LINE * k, TITLE, ink)); });
+            byLines.forEach((l, k) => p.push(label(l, b.x + CARD_PAD + numW, b.y + CARD_PAD + TITLE_LINE * titleLines.length + 2 + SMALL + SMALL_LINE * k, SMALL, ink, { opacity: .7 })));
+            cardOut.push(changed(e, b, p, `Idea #${idea.number}: ${[idea.text, idea.by ? byText(idea.by) : ''].filter(Boolean).join(', ')}`));
+        }
+        if (clarLines.length) {
+            const cb = { x: clarX, y: ry, width: clarW, height }, p = [rounded(cb, '#ecfdf5', green, 6, 1)];
+            clarLines.forEach((l, k) => { if (l)
+                p.push(label(l, cb.x + CARD_PAD, cb.y + CARD_PAD + SMALL + SMALL_LINE * k, SMALL, ink)); });
+            tableOut.push(mark(owner, view, 'ngt-clarification-' + j, cb, p, `Clarification of idea #${idea.number}: ${idea.clarification}`));
+        }
+        if (hasTable) {
+            const p = [];
+            let cx = tableX;
+            result.participants.forEach((_, c) => {
+                const cb = { x: cx, y: ry, width: colW[c], height }, text = cellTexts[j][c];
+                p.push(rounded(cb, '#ffffff', pale, 4, 1), label(text, cx + colW[c] / 2, ry + height / 2 + TITLE / 3, TITLE, ink, { 'text-anchor': 'middle', ...(text === '-' ? { opacity: .7 } : {}) }));
+                cx += colW[c];
+            });
+            const text = totalTexts[j];
+            p.push(rounded({ x: cx, y: ry, width: totalW, height }, '#f1f5f9', pale, 4, 1), label(text, cx + totalW / 2, ry + height / 2 + TITLE / 3, TITLE, ink, { 'text-anchor': 'middle', 'font-weight': 700, ...(text === '-' ? { opacity: .7 } : {}) }));
+            const said = result.participants.map((n, c) => `${n} ${cellTexts[j][c]}`).join(', ');
+            tableOut.push(mark(owner, view, 'ngt-rank-' + j, { x: tableX, y: ry, width: tableW, height }, p, `Ranks of idea #${idea.number}: ${said}; total ${text}`));
+        }
+        ry += height + ROW_GAP;
+        rowsBottom = ry - ROW_GAP;
+    });
+    const bottom = Math.max(rowsBottom, regionTop + privH), right = left + Math.max(bandW, contentW);
+    const caption = ngtCaption(ngtPeople(result), result.ideas.length, result.ideas.filter(i => i.ranks.length).length), strip = { x: left, y: bottom + 24, width: graphLabelBounds(caption, 0, 0, 13).width + 16, height: 28 };
+    const captionOut = mark(owner, view, 'ngt-summary', strip, [rounded(strip, '#f8fafc', line_, 6, 1), label(caption, strip.x + 8, strip.y + 19, 13, ink, { 'font-weight': 600 })], caption);
+    const noteOut = [];
+    let noteY = top;
+    for (const note of notesIn) {
+        const b = { x: right + 24, y: noteY, width: 220, height: note.item.bounds.height || 80 };
+        noteY += b.height + 20;
+        noteOut.push(changed(note, b, note.item.primitives.length ? note.item.primitives.map(q => q) : [box(b, '#fff7d6', '#d4b84a', 1)], titleOf(note.definition.record)));
+    }
+    return [...out, ...listOut, ...cardOut, ...tableOut, captionOut, ...noteOut];
+}
+/**
+ * check.sheet@1 (catalogue C065): one check sheet. A header band holds the sheet name and the period as written; under it stands one table: the group (when any row has one) and the category on the left,
+ * one column for each label, a Total column on the right and a Total row at the bottom. A cell holding a whole number from 1 to 20 is drawn as tally marks (groups of four strokes crossed by a fifth)
+ * with the number written small beside them, a larger number is drawn as the number only, zero or no count is left empty. The columns, the cells, the totals and the checks come from computeCheck
+ * (the rules are in CHECK-RULES.md). All text is drawn: columns, rows and the band grow. Every number is a fixed constant or the label estimate (graphLabelBounds), so each program can compute the
+ * same picture: the arithmetic is in rendering-check-sheet.md. Notes stand to the right.
+ */
+function checkSheet(entries, frame, viewProperties, view) {
+    const options = object(pathValue(viewProperties, 'projection.options'));
+    const nodes = entries.filter(e => e.definition.record.category !== 'relation');
+    const objects = nodes.filter(n => n.definition.record.role === 'object'), notesIn = nodes.filter(n => n.definition.record.role === 'note');
+    const key = (e) => refKey(e.definition.ref), byKey = new Map(objects.map(n => [key(n), n]));
+    const result = computeCheck(objects.map(n => { const x = object(metadata(n.definition.record, 'x_check')); return { key: key(n), title: titleOf(n.definition.record), kind: x.kind, group: x.group, note: x.note, counts: x.counts }; }), options.check_columns);
+    const trimmed = (v) => typeof v === 'string' ? v.trim() : '', sheet = trimmed(options.sheet), period = trimmed(options.period);
+    const LEFT = 32, TOP = 64, PAD = 12, CARD_PAD = 8, TITLE = 13, TITLE_LINE = 17, SMALL = 11, SMALL_LINE = 14, MIN_ROW = 32, BLOCK_GAP = 16, CELL_PAD = 6, FOOT = 32;
+    const ink = '#1e293b', line_ = '#94a3b8', pale = '#cbd5e1', blue = '#1d4ed8';
+    // Dark theme: a drawn stroke is not recoloured by the theme as text is, so the tally strokes take the ink of the theme themselves.
+    const theme = themeInfo(pathValue(viewProperties, 'style.theme')), tallyInk = theme?.dark ? theme.ink : ink;
+    const wrap = (text, limit, size) => {
+        const lines = [];
+        let current = '';
+        for (const word of text.split(/\s+/).filter(Boolean)) {
+            if (current && graphLabelBounds(current + ' ' + word, 0, 0, size).width > limit) {
+                lines.push(current);
+                current = word;
+            }
+            else
+                current = current ? current + ' ' + word : word;
+        }
+        if (current)
+            lines.push(current);
+        return lines.length ? lines : [''];
+    };
+    const widest = (text, size) => Math.max(0, ...text.split(/\s+/).filter(Boolean).map(w => graphLabelBounds(w, 0, 0, size).width));
+    const whole = (text, size) => graphLabelBounds(text, 0, 0, size).width;
+    const out = [];
+    const owner = objects[0] ?? nodes[0];
+    if (!owner)
+        return out;
+    const rows = result.rows, cols = result.columns, grouped = rows.some(r => r.group !== '');
+    const numberText = (v) => v === undefined ? '' : checkNumber(v);
+    // What a cell holds: a tally of 1 to 20 with its digits, a larger number alone, or nothing (zero or no count).
+    const tallied = (n) => n !== undefined && n >= 1 && n <= 20;
+    const contentWidth = (n) => n === undefined || n < 1 ? 0 : tallied(n) ? TALLY_OVERSHOOT + tallyWidth(n) + 6 + Math.ceil(whole(checkNumber(n), SMALL)) : Math.ceil(whole(checkNumber(n), TITLE));
+    // The widths.
+    let catW = Math.max(160, Math.ceil(whole('Category', SMALL)) + 2 * CELL_PAD);
+    for (const r of rows)
+        catW = Math.max(catW, Math.ceil(widest(r.title, TITLE)) + 2 * CELL_PAD, Math.ceil(widest(r.note, SMALL)) + 2 * CELL_PAD);
+    let groupW = 0;
+    if (grouped) {
+        groupW = Math.max(96, Math.ceil(whole('Group', SMALL)) + 2 * CELL_PAD);
+        for (const r of rows)
+            groupW = Math.max(groupW, Math.ceil(widest(r.group, TITLE)) + 2 * CELL_PAD);
+    }
+    const colW = cols.map((label, c) => Math.max(56, Math.ceil(widest(label, SMALL)) + 2 * CELL_PAD, ...rows.map(r => contentWidth(r.cells[c]) + 2 * CELL_PAD), Math.ceil(whole(numberText(result.columnTotals[c]), TITLE)) + 2 * CELL_PAD));
+    const totalTexts = rows.map(r => numberText(r.total)), grandText = numberText(result.grand);
+    const totalW = Math.max(56, Math.ceil(whole('Total', SMALL)) + 2 * CELL_PAD, ...[...totalTexts, grandText].map(t => Math.ceil(whole(t, TITLE)) + 2 * CELL_PAD));
+    const tableW = groupW + catW + colW.reduce((a, b) => a + b, 0) + totalW;
+    const left = frame.x + LEFT, top = frame.y + TOP;
+    // The header band: the sheet name, then the period as written.
+    const bandW = Math.max(tableW, 360), textLimit = bandW - 2 * PAD;
+    const sheetLines = sheet ? wrap(sheet, textLimit, 16) : [], periodLines = period ? wrap('Period: ' + period, textLimit, TITLE) : [];
+    let y = top;
+    if (sheetLines.length || periodLines.length) {
+        const heightOf = CARD_PAD + 20 * sheetLines.length + (sheetLines.length && periodLines.length ? 4 : 0) + TITLE_LINE * periodLines.length + CARD_PAD, b = { x: left, y: top, width: bandW, height: heightOf };
+        const prims = [rounded(b, '#eff6ff', blue, 8, 1.5)];
+        sheetLines.forEach((l, j) => { if (l)
+            prims.push(label(l, left + PAD, top + CARD_PAD + 16 + 20 * j, 16, ink, { 'font-weight': 700 })); });
+        const py = top + CARD_PAD + 20 * sheetLines.length + (sheetLines.length ? 4 : 0);
+        periodLines.forEach((l, j) => prims.push(label(l, left + PAD, py + TITLE + TITLE_LINE * j, TITLE, ink)));
+        out.push(mark(owner, view, 'check-band', b, prims, [sheet ? 'Sheet: ' + sheet : '', period ? 'Period: ' + period : ''].filter(Boolean).join('. ')));
+        y = top + heightOf + BLOCK_GAP;
+    }
+    // The header row, then the rows (with the heights the group cells need), then the Total row.
+    const headers = cols.map((label, c) => wrap(label, colW[c] - 2 * CELL_PAD, SMALL));
+    const headH = Math.max(30, 2 * CELL_PAD + SMALL_LINE * Math.max(1, ...headers.map(h => h.length)));
+    const rowLines = rows.map(r => ({ title: wrap(r.title, catW - 2 * CELL_PAD, TITLE), note: r.note ? wrap(r.note, catW - 2 * CELL_PAD, SMALL) : [] }));
+    const heights = rows.map((_, i) => Math.max(MIN_ROW, 2 * CELL_PAD + TITLE_LINE * rowLines[i].title.length + SMALL_LINE * rowLines[i].note.length));
+    const norm = (r) => r.group.toLowerCase().replace(/\s+/g, ' ');
+    const runs = [];
+    if (grouped)
+        rows.forEach((r, i) => { const last = runs[runs.length - 1]; if (last && norm(rows[last.from]) === norm(r))
+            last.to = i;
+        else
+            runs.push({ from: i, to: i, text: r.group, lines: r.group ? wrap(r.group, groupW - 2 * CELL_PAD, TITLE) : [] }); });
+    for (const run of runs) {
+        const need = run.lines.length ? 2 * CELL_PAD + TITLE_LINE * run.lines.length : 0;
+        let have = 0;
+        for (let i = run.from; i <= run.to; i++)
+            have += heights[i];
+        if (have < need)
+            heights[run.to] += need - have;
+    }
+    const tableX = left, headTop = y;
+    const xs = [];
+    {
+        let x = tableX + groupW + catW;
+        for (const w of colW) {
+            xs.push(x);
+            x += w;
+        }
+    }
+    const totalX = tableX + groupW + catW + colW.reduce((a, b) => a + b, 0);
+    const headPrims = [];
+    const headCell = (x, w, lines, anchor) => {
+        headPrims.push(rounded({ x, y: headTop, width: w, height: headH }, '#f1f5f9', pale, 4, 1));
+        lines.forEach((l, j) => { if (l)
+            headPrims.push(label(l, anchor === 'middle' ? x + w / 2 : x + CELL_PAD, headTop + CELL_PAD + SMALL + SMALL_LINE * j, SMALL, ink, { 'font-weight': 700, ...(anchor === 'middle' ? { 'text-anchor': 'middle' } : {}) })); });
+    };
+    if (grouped)
+        headCell(tableX, groupW, ['Group'], 'start');
+    headCell(tableX + groupW, catW, ['Category'], 'start');
+    cols.forEach((_, c) => headCell(xs[c], colW[c], headers[c], 'middle'));
+    headCell(totalX, totalW, ['Total'], 'middle');
+    const cellOut = [];
+    cellOut.push(mark(owner, view, 'check-head', { x: tableX, y: headTop, width: tableW, height: headH }, headPrims, 'Columns: ' + [...(grouped ? ['Group'] : []), 'Category', ...cols, 'Total'].join(', ')));
+    let ry = headTop + headH;
+    const rowTops = [];
+    rows.forEach((r, i) => {
+        const height = heights[i], rb = { x: tableX, y: ry, width: tableW, height }, p = [];
+        rowTops.push(ry);
+        const cx = tableX + groupW;
+        p.push(rounded({ x: cx, y: ry, width: catW, height }, '#ffffff', pale, 4, 1));
+        rowLines[i].title.forEach((l, k) => { if (l)
+            p.push(label(l, cx + CELL_PAD, ry + CELL_PAD + TITLE + TITLE_LINE * k, TITLE, ink)); });
+        rowLines[i].note.forEach((l, k) => { if (l)
+            p.push(label(l, cx + CELL_PAD, ry + CELL_PAD + TITLE_LINE * rowLines[i].title.length + SMALL + SMALL_LINE * k, SMALL, ink, { opacity: .75 })); });
+        cols.forEach((_, c) => {
+            const n = r.cells[c], x = xs[c], w = colW[c];
+            p.push(rounded({ x, y: ry, width: w, height }, '#ffffff', pale, 4, 1));
+            if (n === undefined || n < 1)
+                return;
+            const start = x + (w - contentWidth(n)) / 2;
+            if (tallied(n)) {
+                const x0 = start + TALLY_OVERSHOOT, y0 = ry + (height - TALLY_HEIGHT) / 2;
+                p.push(path(tallyStrokes(n, x0, y0).map(s => `M${s.x1},${s.y1}L${s.x2},${s.y2}`).join(''), 'none', tallyInk, 1.5));
+                p.push(label(checkNumber(n), x0 + tallyWidth(n) + 6, ry + height / 2 + SMALL / 3, SMALL, ink));
+            }
+            else
+                p.push(label(checkNumber(n), x + w / 2, ry + height / 2 + TITLE / 3, TITLE, ink, { 'text-anchor': 'middle' }));
+        });
+        p.push(rounded({ x: totalX, y: ry, width: totalW, height }, '#f1f5f9', pale, 4, 1));
+        if (totalTexts[i])
+            p.push(label(totalTexts[i], totalX + totalW / 2, ry + height / 2 + TITLE / 3, TITLE, ink, { 'text-anchor': 'middle', 'font-weight': 700 }));
+        const said = cols.map((label_, c) => r.cells[c] === undefined ? '' : `${label_} ${r.cells[c]}`).filter(Boolean).join(', ');
+        const description = `Category ${r.title}${r.group ? ' (group ' + r.group + ')' : ''}: ${said || 'no counts'}${r.total === undefined ? '' : '; total ' + r.total}`, e = byKey.get(r.key);
+        cellOut.push(e ? changed(e, rb, p, description) : mark(owner, view, 'check-row-' + i, rb, p, description));
+        ry += height;
+    });
+    // The group cells: one for each run of consecutive rows with the same group text, as wide as the group column and as high as its rows.
+    runs.forEach((run, k) => {
+        const top_ = rowTops[run.from], bottom_ = rowTops[run.to] + heights[run.to], gb = { x: tableX, y: top_, width: groupW, height: bottom_ - top_ };
+        const p = [rounded(gb, run.text ? '#f1f5f9' : '#ffffff', pale, 4, 1)];
+        run.lines.forEach((l, j) => { if (l)
+            p.push(label(l, tableX + CELL_PAD, top_ + CELL_PAD + TITLE + TITLE_LINE * j, TITLE, ink, { 'font-weight': 600 })); });
+        cellOut.push(mark(owner, view, 'check-group-' + k, gb, p, run.text ? `Group ${run.text}: ${run.to - run.from + 1} ${run.to === run.from ? 'category' : 'categories'}` : 'No group'));
+    });
+    // The Total row: the word Total across the group and category columns, the total of each column, the grand total.
+    const fp = [rounded({ x: tableX, y: ry, width: groupW + catW, height: FOOT }, '#f1f5f9', pale, 4, 1), label('Total', tableX + CELL_PAD, ry + FOOT / 2 + TITLE / 3, TITLE, ink, { 'font-weight': 600 })];
+    cols.forEach((_, c) => {
+        fp.push(rounded({ x: xs[c], y: ry, width: colW[c], height: FOOT }, '#f1f5f9', pale, 4, 1));
+        const t = numberText(result.columnTotals[c]);
+        if (t)
+            fp.push(label(t, xs[c] + colW[c] / 2, ry + FOOT / 2 + TITLE / 3, TITLE, ink, { 'text-anchor': 'middle', 'font-weight': 700 }));
+    });
+    fp.push(rounded({ x: totalX, y: ry, width: totalW, height: FOOT }, '#f1f5f9', pale, 4, 1));
+    if (grandText)
+        fp.push(label(grandText, totalX + totalW / 2, ry + FOOT / 2 + TITLE / 3, TITLE, ink, { 'text-anchor': 'middle', 'font-weight': 700 }));
+    cellOut.push(mark(owner, view, 'check-total', { x: tableX, y: ry, width: tableW, height: FOOT }, fp, 'Total: ' + [...cols.map((c, i) => `${c} ${numberText(result.columnTotals[i]) || 'none'}`), `all ${grandText || 'none'}`].join(', ')));
+    const tableBottom = ry + FOOT;
+    // The counts that did not read, and those for a column that is not on the sheet, as written, under the table.
+    const extra = [];
+    if (result.repeated.length)
+        extra.push(...wrap(`Column written twice, drawn once: ${result.repeated.join('; ')}`, tableW, SMALL));
+    for (const r of rows) {
+        if (r.notRead.length)
+            extra.push(...wrap(`Not read, ${r.title || '-'}: ${r.notRead.join('; ')}`, tableW, SMALL));
+        if (r.offSheet.length)
+            extra.push(...wrap(`Not on the sheet, ${r.title || '-'}: ${r.offSheet.join('; ')}`, tableW, SMALL));
+    }
+    const extraOut = [];
+    let bottom = tableBottom;
+    if (extra.length) {
+        const eb = { x: tableX, y: tableBottom + 8, width: tableW, height: SMALL_LINE * extra.length };
+        extraOut.push(mark(owner, view, 'check-extra', eb, extra.map((l, j) => label(l, tableX, tableBottom + 8 + SMALL + SMALL_LINE * j, SMALL, ink, { opacity: .8 })), extra.join(' ')));
+        bottom = tableBottom + 8 + SMALL_LINE * extra.length;
+    }
+    const right = left + Math.max(bandW, tableW);
+    const caption = checkCaption(rows.length, cols.length, result.grand ?? 0), strip = { x: left, y: bottom + 24, width: graphLabelBounds(caption, 0, 0, 13).width + 16, height: 28 };
+    const captionOut = mark(owner, view, 'check-summary', strip, [rounded(strip, '#f8fafc', line_, 6, 1), label(caption, strip.x + 8, strip.y + 19, 13, ink, { 'font-weight': 600 })], caption);
+    const noteOut = [];
+    let noteY = top;
+    for (const note of notesIn) {
+        const b = { x: right + 24, y: noteY, width: 220, height: note.item.bounds.height || 80 };
+        noteY += b.height + 20;
+        // The note's own drawing is made where the note stands in the view; it is moved by the difference between that place and the place it takes beside the sheet (text, rectangles and ellipses; other shapes are not moved).
+        const dx = b.x - note.item.bounds.x, dy = b.y - note.item.bounds.y;
+        const moved = (q) => q.kind === 'text' ? { ...q, runs: q.runs.map(r => ({ ...r, x: r.x + dx, y: r.y + dy })) } : q.kind === 'rect' || q.kind === 'ellipse' ? { ...q, bounds: { ...q.bounds, x: q.bounds.x + dx, y: q.bounds.y + dy } } : q;
+        noteOut.push(changed(note, b, note.item.primitives.length ? note.item.primitives.map(moved) : [box(b, '#fff7d6', '#d4b84a', 1)], titleOf(note.definition.record)));
+    }
+    return [...out, ...cellOut, ...extraOut, captionOut, ...noteOut];
+}
+/**
+ * qfd.house@1 (catalogue C067): one house of quality. The needs stand as rows (title, note and weight on the left), the characteristics as columns of one common width (the heading holds the direction
+ * glyph, the title, the unit and the note), the cell where a need and a characteristic meet shows the number written on the need with a ring style (1 open circle, 3 double ring, 9 filled circle;
+ * any other number is the number alone), the bottom row Importance holds the sum of weight x number over the needs, and above the headings stands the roof: a triangle whose diamond cells hold a plus or a
+ * minus for each pair of characteristics the author correlated. The cells, the importance and the checks come from computeQfd (the rules are in QFD-RULES.md). All text is drawn: a text that has no place
+ * in the house is drawn under it as written. Every number is a fixed constant or the label estimate (graphLabelBounds), so each program can compute the same picture: the arithmetic is in rendering-qfd.md.
+ * Notes stand to the right.
+ */
+function qfdHouse(entries, all, frame, viewProperties, view) {
+    const options = object(pathValue(viewProperties, 'projection.options'));
+    const nodes = entries.filter(e => e.definition.record.category !== 'relation'), edges = entries.filter(e => e.definition.record.category === 'relation');
+    const objects = nodes.filter(n => n.definition.record.role === 'object'), notesIn = nodes.filter(n => n.definition.record.role === 'note');
+    const key = (e) => refKey(e.definition.ref), byKey = new Map(objects.map(n => [key(n), n]));
+    const ends = (edge) => { const a = endEntry(edge, 0, objects, all), b = endEntry(edge, 1, objects, all); return a && b ? [a, b] : undefined; };
+    const linkEnds = edges.map(e => [e, ends(e)]);
+    const result = computeQfd(objects.map(n => { const x = object(metadata(n.definition.record, 'x_qfd')); return { key: key(n), title: titleOf(n.definition.record), kind: x.kind, weight: x.weight, unit: x.unit, direction: x.direction, note: x.note, links: x.links }; }), linkEnds.flatMap(([e, p]) => p ? [{ key: key(e), from: key(p[0]), to: key(p[1]), correlation: object(metadata(e.definition.record, 'x_qfd')).correlation }] : []), options.qfd_strengths);
+    const LEFT = 32, TOP = 64, CELL_PAD = 6, TITLE = 13, TITLE_LINE = 17, SMALL = 11, SMALL_LINE = 14, MIN_ROW = 40, FOOT = 36, GLYPH_BAND = 22, MIN_COL = 72, SYMBOL = 18, SYMBOL_GAP = 6, BLOCK_GAP = 12;
+    const ink = '#1e293b', line_ = '#94a3b8', pale = '#cbd5e1';
+    // Dark theme: a drawn stroke is not recoloured by the theme as text is, so the symbols and glyphs take the ink of the theme themselves.
+    const theme = themeInfo(pathValue(viewProperties, 'style.theme')), symInk = theme?.dark ? theme.ink : ink;
+    const wrap = (text, limit, size) => {
+        const lines = [];
+        let current = '';
+        for (const word of text.split(/\s+/).filter(Boolean)) {
+            if (current && graphLabelBounds(current + ' ' + word, 0, 0, size).width > limit) {
+                lines.push(current);
+                current = word;
+            }
+            else
+                current = current ? current + ' ' + word : word;
+        }
+        if (current)
+            lines.push(current);
+        return lines.length ? lines : [''];
+    };
+    const widest = (text, size) => Math.max(0, ...text.split(/\s+/).filter(Boolean).map(w => graphLabelBounds(w, 0, 0, size).width));
+    const whole = (text, size) => graphLabelBounds(text, 0, 0, size).width;
+    const out = [];
+    const owner = objects[0] ?? nodes[0];
+    if (!owner)
+        return out;
+    const needs = result.needs, chars = result.chars, c = chars.length;
+    const weightText = (n) => n.weight !== undefined ? qfdNumber(n.weight) : n.written;
+    const cellWidth = (v) => v === undefined ? 0 : qfdBand(v) ? SYMBOL + SYMBOL_GAP + Math.ceil(whole(qfdNumber(v), SMALL)) : Math.ceil(whole(qfdNumber(v), TITLE));
+    // The widths: the need column, the weight column and ONE width for every characteristic column (so that the roof cells are diamonds).
+    let needW = 180;
+    for (const n of needs)
+        needW = Math.max(needW, Math.ceil(widest(n.title, TITLE)) + 2 * CELL_PAD, Math.ceil(widest(n.note, SMALL)) + 2 * CELL_PAD);
+    const weightW = Math.max(64, Math.ceil(whole('Weight', SMALL)) + 2 * CELL_PAD, ...needs.map(n => Math.ceil(whole(weightText(n), TITLE)) + 2 * CELL_PAD));
+    let colW = MIN_COL;
+    for (const ch of chars)
+        colW = Math.max(colW, Math.ceil(Math.max(widest(ch.title, SMALL), widest(ch.unit, SMALL), widest(ch.note, SMALL), whole(qfdNumber(ch.importance), TITLE))) + 2 * CELL_PAD);
+    for (const n of needs)
+        for (const v of n.cells)
+            colW = Math.max(colW, cellWidth(v) + 2 * CELL_PAD);
+    const tableW = needW + weightW + c * colW, left = frame.x + LEFT, top = frame.y + TOP, x0 = left + needW + weightW;
+    const headLines = chars.map(ch => ({ title: wrap(ch.title, colW - 2 * CELL_PAD, SMALL), unit: ch.unit ? wrap(ch.unit, colW - 2 * CELL_PAD, SMALL) : [], note: ch.note ? wrap(ch.note, colW - 2 * CELL_PAD, SMALL) : [] }));
+    const headH = CELL_PAD + GLYPH_BAND + SMALL_LINE * Math.max(1, ...headLines.map(h => h.title.length + h.unit.length + h.note.length)) + CELL_PAD;
+    const needLines = needs.map(n => ({ title: wrap(n.title, needW - 2 * CELL_PAD, TITLE), note: n.note ? wrap(n.note, needW - 2 * CELL_PAD, SMALL) : [] }));
+    const heights = needs.map((_, i) => Math.max(MIN_ROW, 2 * CELL_PAD + TITLE_LINE * needLines[i].title.length + SMALL_LINE * needLines[i].note.length));
+    // The roof: a triangle over the columns, drawn only when at least one correlation is drawn; its diamond cell for the columns i < j is centred half way between the two column centres, (j - i) half column widths above the headings.
+    const roofH = result.roof.length ? c * colW / 2 : 0, base = top + roofH, headTop = base;
+    const centreX = (i) => x0 + (i + .5) * colW;
+    const roofOut = [];
+    if (roofH) {
+        const prims = [polygon([[x0 + c * colW / 2, top], [x0, base], [x0 + c * colW, base]], '#f8fafc', pale, 1)];
+        let d = '';
+        for (let k = 1; k < c; k++) {
+            const t = (c - k) * colW / 2, u = k * colW / 2;
+            d += `M${x0 + k * colW},${base}L${x0 + k * colW + t},${base - t}M${x0 + k * colW},${base}L${x0 + k * colW - u},${base - u}`;
+        }
+        if (d)
+            prims.push(path(d, 'none', pale, 1));
+        roofOut.push(mark(owner, view, 'qfd-roof', { x: x0, y: top, width: c * colW, height: roofH }, prims, `Roof of ${result.roof.length} correlation${result.roof.length === 1 ? '' : 's'}`));
+        for (const r of result.roof) {
+            const e = linkEnds.find(([edge]) => key(edge) === r.key)?.[0], cx = (centreX(r.i) + centreX(r.j)) / 2, cy = base - (r.j - r.i) * colW / 2;
+            const bounds = { x: cx - colW / 2, y: cy - colW / 2, width: colW, height: colW }, sign = r.sign === '+' ? `M${cx - 6},${cy}L${cx + 6},${cy}M${cx},${cy - 6}L${cx},${cy + 6}` : `M${cx - 6},${cy}L${cx + 6},${cy}`;
+            const description = `${r.sign === '+' ? 'Positive' : 'Negative'} correlation between ${chars[r.i].title} and ${chars[r.j].title}`, prims2 = [path(sign, 'none', symInk, 2.5)];
+            roofOut.push(e ? changed(e, bounds, prims2, description) : mark(owner, view, 'qfd-roof-' + r.key, bounds, prims2, description));
+        }
+    }
+    // The heading row: Need and Weight, then one heading for each characteristic with its direction glyph.
+    const cellOut = [];
+    const plain = (x, y, w, h, fill = '#ffffff') => rounded({ x, y, width: w, height: h }, fill, pale, 4, 1);
+    const headPrims = [plain(left, headTop, needW, headH, '#f1f5f9'), label('Need', left + CELL_PAD, headTop + CELL_PAD + GLYPH_BAND + SMALL, SMALL, ink, { 'font-weight': 700 }), plain(left + needW, headTop, weightW, headH, '#f1f5f9'), label('Weight', left + needW + weightW / 2, headTop + CELL_PAD + GLYPH_BAND + SMALL, SMALL, ink, { 'font-weight': 700, 'text-anchor': 'middle' })];
+    cellOut.push(mark(owner, view, 'qfd-head', { x: left, y: headTop, width: needW + weightW, height: headH }, headPrims, 'Columns: Need, Weight'));
+    chars.forEach((ch, k) => {
+        const x = x0 + k * colW, cx = x + colW / 2, gy = headTop + CELL_PAD + GLYPH_BAND / 2, p = [plain(x, headTop, colW, headH, '#f1f5f9')];
+        if (ch.direction === 'up')
+            p.push(path(`M${cx},${gy + 7}L${cx},${gy - 7}M${cx - 4},${gy - 3}L${cx},${gy - 7}L${cx + 4},${gy - 3}`, 'none', symInk, 2));
+        else if (ch.direction === 'down')
+            p.push(path(`M${cx},${gy - 7}L${cx},${gy + 7}M${cx - 4},${gy + 3}L${cx},${gy + 7}L${cx + 4},${gy + 3}`, 'none', symInk, 2));
+        else if (ch.direction === 'target')
+            p.push(oval({ x: cx - 6, y: gy - 6, width: 12, height: 12 }, 'none', symInk, 2));
+        let n = 0;
+        const put = (lines, extra) => lines.forEach(l => { if (l)
+            p.push(label(l, cx, headTop + CELL_PAD + GLYPH_BAND + SMALL + SMALL_LINE * n, SMALL, ink, { 'text-anchor': 'middle', ...extra })); n++; });
+        put(headLines[k].title, { 'font-weight': 700 });
+        put(headLines[k].unit, { opacity: .75 });
+        put(headLines[k].note, { opacity: .75 });
+        const description = `Characteristic ${k + 1} of ${c}: ${ch.title}${ch.unit ? ' (' + ch.unit + ')' : ''}${ch.direction ? ', direction ' + ch.direction : ''}, importance ${qfdNumber(ch.importance)}`, e = byKey.get(ch.key);
+        const b = { x, y: headTop, width: colW, height: headH };
+        cellOut.push(e ? changed(e, b, p, description) : mark(owner, view, 'qfd-char-' + k, b, p, description));
+    });
+    // The rows.
+    let ry = headTop + headH;
+    needs.forEach((nd, i) => {
+        const height = heights[i], rb = { x: left, y: ry, width: tableW, height }, p = [plain(left, ry, needW, height)];
+        needLines[i].title.forEach((l, j) => { if (l)
+            p.push(label(l, left + CELL_PAD, ry + CELL_PAD + TITLE + TITLE_LINE * j, TITLE, ink)); });
+        needLines[i].note.forEach((l, j) => p.push(label(l, left + CELL_PAD, ry + CELL_PAD + TITLE_LINE * needLines[i].title.length + SMALL + SMALL_LINE * j, SMALL, ink, { opacity: .75 })));
+        p.push(plain(left + needW, ry, weightW, height, '#f1f5f9'));
+        if (weightText(nd))
+            p.push(label(weightText(nd), left + needW + weightW / 2, ry + height / 2 + TITLE / 3, TITLE, ink, { 'text-anchor': 'middle', 'font-weight': 700 }));
+        chars.forEach((_, k) => {
+            const v = nd.cells[k], x = x0 + k * colW, cy = ry + height / 2;
+            p.push(plain(x, ry, colW, height));
+            if (v === undefined)
+                return;
+            const band = qfdBand(v), num = qfdNumber(v);
+            if (!band) {
+                p.push(label(num, x + colW / 2, cy + TITLE / 3, TITLE, ink, { 'text-anchor': 'middle' }));
+                return;
+            }
+            const sx = x + (colW - cellWidth(v)) / 2, scx = sx + SYMBOL / 2, r = SYMBOL / 2 - 1;
+            // The filled circle is a thick ring (radius r / 2, line r wide): a stroke takes the ink of the theme, a fill would be turned into the surface colour by the dark theme.
+            if (band === 9)
+                p.push(oval({ x: scx - r / 2, y: cy - r / 2, width: r, height: r }, 'none', symInk, r));
+            else {
+                p.push(oval({ x: scx - r, y: cy - r, width: 2 * r, height: 2 * r }, 'none', symInk, 1.5));
+                if (band === 3)
+                    p.push(oval({ x: scx - r / 2, y: cy - r / 2, width: r, height: r }, 'none', symInk, 1.5));
+            }
+            p.push(label(num, sx + SYMBOL + SYMBOL_GAP, cy + SMALL / 3, SMALL, ink));
+        });
+        const said = chars.map((ch, k) => nd.cells[k] === undefined ? '' : `${ch.title} ${qfdNumber(nd.cells[k])}`).filter(Boolean).join(', ');
+        const description = `Need ${nd.title}${weightText(nd) ? ', weight ' + weightText(nd) : ''}: ${said || 'no links'}`, e = byKey.get(nd.key);
+        cellOut.push(e ? changed(e, rb, p, description) : mark(owner, view, 'qfd-need-' + i, rb, p, description));
+        ry += height;
+    });
+    // The Importance row.
+    const fp = [plain(left, ry, needW + weightW, FOOT, '#f1f5f9'), label('Importance', left + CELL_PAD, ry + FOOT / 2 + TITLE / 3, TITLE, ink, { 'font-weight': 600 })];
+    chars.forEach((ch, k) => { fp.push(plain(x0 + k * colW, ry, colW, FOOT, '#f1f5f9'), label(qfdNumber(ch.importance), x0 + k * colW + colW / 2, ry + FOOT / 2 + TITLE / 3, TITLE, ink, { 'text-anchor': 'middle', 'font-weight': 700 })); });
+    cellOut.push(mark(owner, view, 'qfd-importance', { x: left, y: ry, width: tableW, height: FOOT }, fp, 'Importance: ' + (chars.map(ch => `${ch.title} ${qfdNumber(ch.importance)}`).join(', ') || 'none')));
+    const tableBottom = ry + FOOT, textLimit = Math.max(tableW, 360);
+    // The key under the table: the legend as written, the ring styles and the arithmetic.
+    const strengths = typeof options.qfd_strengths === 'string' ? options.qfd_strengths.trim() : '';
+    const keyLines = [...(strengths ? wrap('Strengths: ' + strengths, textLimit, SMALL) : []), ...wrap('Rings: 1 open circle, 3 double ring, 9 filled circle; any other number is shown as the number alone.', textLimit, SMALL), ...wrap('Importance = the sum over the needs of (weight x the number in the cell).', textLimit, SMALL)];
+    // What has no place in the house, as written.
+    const title_ = (t) => t || '-', extra = [];
+    for (const u of result.unplaced)
+        extra.push(...wrap(`Not in the house, ${title_(u.title)}: kind ${u.kind || 'missing'}`, textLimit, SMALL));
+    for (const nd of needs) {
+        if (nd.notRead.length)
+            extra.push(...wrap(`Not read, ${title_(nd.title)}: ${nd.notRead.join('; ')}`, textLimit, SMALL));
+        if (nd.offHouse.length)
+            extra.push(...wrap(`No such characteristic, ${title_(nd.title)}: ${nd.offHouse.join('; ')}`, textLimit, SMALL));
+        if (nd.repeated.length)
+            extra.push(...wrap(`Named twice, ${title_(nd.title)}: ${nd.repeated.join('; ')}`, textLimit, SMALL));
+    }
+    for (const ch of chars)
+        if (ch.badDirection)
+            extra.push(...wrap(`Direction not read, ${title_(ch.title)}: ${ch.badDirection}`, textLimit, SMALL));
+    for (const s of result.skipped)
+        extra.push(...wrap(`Correlation not drawn, ${title_(s.a)} and ${title_(s.b)}: ${s.word || 'no word'}`, textLimit, SMALL));
+    const keyOut = [];
+    const block = (id, lines, y, description) => {
+        keyOut.push(mark(owner, view, id, { x: left, y, width: textLimit, height: SMALL_LINE * lines.length }, lines.map((l, j) => label(l, left, y + SMALL + SMALL_LINE * j, SMALL, ink, { opacity: .8 })), description));
+        return y + SMALL_LINE * lines.length;
+    };
+    let bottom = block('qfd-key', keyLines, tableBottom + BLOCK_GAP, keyLines.join(' '));
+    if (extra.length)
+        bottom = block('qfd-extra', extra, bottom + BLOCK_GAP, extra.join(' '));
+    const right = left + Math.max(tableW, textLimit);
+    const caption = qfdCaption(needs.length, c), strip = { x: left, y: bottom + 24, width: graphLabelBounds(caption, 0, 0, 13).width + 16, height: 28 };
+    const captionOut = mark(owner, view, 'qfd-summary', strip, [rounded(strip, '#f8fafc', line_, 6, 1), label(caption, strip.x + 8, strip.y + 19, 13, ink, { 'font-weight': 600 })], caption);
+    const noteOut = [];
+    let noteY = top;
+    for (const note of notesIn) {
+        const b = { x: right + 24, y: noteY, width: 220, height: note.item.bounds.height || 80 };
+        noteY += b.height + 20;
+        // The note's own drawing is made where the note stands in the view; it is moved by the difference between that place and the place it takes beside the house (text, rectangles and ellipses; other shapes are not moved).
+        const dx = b.x - note.item.bounds.x, dy = b.y - note.item.bounds.y;
+        const moved = (q) => q.kind === 'text' ? { ...q, runs: q.runs.map(r => ({ ...r, x: r.x + dx, y: r.y + dy })) } : q.kind === 'rect' || q.kind === 'ellipse' ? { ...q, bounds: { ...q.bounds, x: q.bounds.x + dx, y: q.bounds.y + dy } } : q;
+        noteOut.push(changed(note, b, note.item.primitives.length ? note.item.primitives.map(moved) : [box(b, '#fff7d6', '#d4b84a', 1)], titleOf(note.definition.record)));
+    }
+    return [...roofOut, ...cellOut, ...keyOut, captionOut, ...noteOut];
+}
+/**
+ * mvote.record@1 (catalogue C033): one multivoting record. A header band holds the question and the allowance as written; under it each round stands as a block, one under the other, in the
+ * order written: its heading, then a table whose rows are the items in the order written, whose columns are the ballots in the order written (the header is the voter) and whose last column
+ * Total holds the plain sum of the row, and a footer row Votes used holding the plain sum of each ballot. A vote for a title that is in no item is drawn as an extra row marked "not in this round",
+ * and a votes part that does not read is drawn under the table as written. The rounds, the sums and the checks come from computeMvote (the rules are in MVOTE-RULES.md). All text is drawn:
+ * columns, rows and the band grow. Every number is a fixed constant or the label estimate (graphLabelBounds), so each program can compute the same picture: the arithmetic is in
+ * rendering-multivote.md. Notes stand to the right.
+ */
+function mvoteRecord(entries, all, frame, viewProperties, view) {
+    const options = object(pathValue(viewProperties, 'projection.options'));
+    const nodes = entries.filter(e => e.definition.record.category !== 'relation');
+    const objects = nodes.filter(n => n.definition.record.role === 'object'), roundsIn = nodes.filter(n => n.definition.record.role === 'container'), notesIn = nodes.filter(n => n.definition.record.role === 'note');
+    const key = (e) => refKey(e.definition.ref), byKey = new Map(objects.map(n => [key(n), n])), roundByKey = new Map(roundsIn.map(c => [key(c), c]));
+    const members = (e) => memberRecords(e, all).map(m => refKey(m.ref));
+    const result = computeMvote(roundsIn.map(c => { const x = object(metadata(c.definition.record, 'x_mvote')); return { key: key(c), title: titleOf(c.definition.record), kind: x.kind, members: members(c) }; }), objects.map(n => { const x = object(metadata(n.definition.record, 'x_mvote')); return { key: key(n), title: titleOf(n.definition.record), kind: x.kind, voter: x.voter, votes: x.votes, members: members(n) }; }), options.question, options.allowance);
+    const trimmed = (v) => typeof v === 'string' ? v.trim() : '', question = trimmed(options.question), allowanceText = trimmed(options.allowance);
+    const LEFT = 32, TOP = 64, PAD = 12, COL_PAD = 8, CARD_PAD = 8, TITLE = 13, TITLE_LINE = 17, SMALL = 11, SMALL_LINE = 14, HEAD_LINE = 17, PROMPT = 16, PROMPT_LINE = 20, MIN_ROW = 32, BLOCK_GAP = 16, CELL_PAD = 6;
+    const ink = '#1e293b', line_ = '#94a3b8', pale = '#cbd5e1', blue = '#1d4ed8';
+    const wrap = (text, limit, size) => {
+        const lines = [];
+        let current = '';
+        for (const word of text.split(/\s+/).filter(Boolean)) {
+            if (current && graphLabelBounds(current + ' ' + word, 0, 0, size).width > limit) {
+                lines.push(current);
+                current = word;
+            }
+            else
+                current = current ? current + ' ' + word : word;
+        }
+        if (current)
+            lines.push(current);
+        return lines.length ? lines : [''];
+    };
+    const widest = (text, size) => Math.max(0, ...text.split(/\s+/).filter(Boolean).map(w => graphLabelBounds(w, 0, 0, size).width));
+    const whole = (text, size) => graphLabelBounds(text, 0, 0, size).width;
+    const out = [];
+    const owner = objects[0] ?? roundsIn[0] ?? nodes[0];
+    if (!owner)
+        return out;
+    const cellText = (numbers) => numbers.length ? numbers.map(mvoteNumber).join(' + ') : '-';
+    const totalText = (total) => total === undefined ? '-' : mvoteNumber(total);
+    // The header of a ballot column: the voter as written, then the title of the ballot when it says something else.
+    const headerOf = (b) => {
+        const voter = b.voter, title = b.title && b.title.trim().toLowerCase().replace(/\s+/g, ' ') !== voter.trim().toLowerCase().replace(/\s+/g, ' ') ? b.title : '';
+        return voter ? { strong: voter, weak: title } : { strong: title || '-', weak: '' };
+    };
+    // The widths of every round: the item column, a column for each ballot, the Total column.
+    const layouts = result.rounds.map(round => {
+        const rows = [...round.items.map(i => ({ text: i.text, extra: false, cells: i.cells, total: i.total, key: i.key })), ...round.extras.map(x => ({ text: x.text, extra: true, cells: x.cells, total: x.total, key: undefined }))];
+        let itemW = Math.max(200, Math.ceil(whole('Votes used', TITLE)) + 2 * CELL_PAD, Math.ceil(whole('Item', SMALL)) + 2 * CELL_PAD);
+        for (const r of rows)
+            itemW = Math.max(itemW, Math.ceil(widest(r.text, TITLE)) + 2 * CELL_PAD, r.extra ? Math.ceil(widest('not in this round', SMALL)) + 2 * CELL_PAD : 0);
+        const usedTexts = round.ballots.map(b => totalText(b.used));
+        const colW = round.ballots.map((b, c) => { const h = headerOf(b); return Math.max(56, Math.ceil(Math.max(widest(h.strong, SMALL), widest(h.weak, SMALL), whole(usedTexts[c], TITLE), ...rows.map(r => whole(cellText(r.cells[c]), TITLE)))) + 2 * CELL_PAD); });
+        const totalW = Math.max(56, Math.ceil(Math.max(whole('Total', SMALL), ...rows.map(r => whole(totalText(r.total), TITLE)))) + 2 * CELL_PAD);
+        const tableW = itemW + colW.reduce((a, b) => a + b, 0) + totalW;
+        return { round, rows, itemW, colW, totalW, tableW, panelW: tableW + 2 * COL_PAD, usedTexts };
+    });
+    const left = frame.x + LEFT, top = frame.y + TOP;
+    const contentW = Math.max(0, ...layouts.map(l => l.panelW));
+    // The header band: the question, then the allowance as written.
+    const bandW = Math.max(contentW, 360), textLimit = bandW - 2 * PAD;
+    const questionLines = question ? wrap(question, textLimit, PROMPT) : [], allowanceLines = allowanceText ? wrap('Allowance: ' + allowanceText, textLimit, TITLE) : [];
+    let y = top;
+    if (questionLines.length || allowanceLines.length) {
+        const prims = [];
+        let cy = top + CARD_PAD;
+        const heightOf = CARD_PAD + (questionLines.length ? 16 + PROMPT_LINE * questionLines.length : 0) + (allowanceLines.length ? 4 + TITLE_LINE * allowanceLines.length : 0) + CARD_PAD;
+        const b = { x: left, y: top, width: bandW, height: heightOf };
+        prims.push(rounded(b, '#eff6ff', blue, 8, 1.5));
+        if (questionLines.length) {
+            prims.push(label('Question', left + PAD, cy + SMALL, SMALL, ink, { 'font-weight': 600, opacity: .75 }));
+            cy += 16;
+            questionLines.forEach((l, j) => { if (l)
+                prims.push(label(l, left + PAD, cy + PROMPT + PROMPT_LINE * j, PROMPT, ink, { 'font-weight': 700 })); });
+            cy += PROMPT_LINE * questionLines.length;
+        }
+        if (allowanceLines.length)
+            allowanceLines.forEach((l, j) => prims.push(label(l, left + PAD, cy + 4 + TITLE + TITLE_LINE * j, TITLE, ink)));
+        out.push(mark(owner, view, 'mvote-question', b, prims, [question ? 'Question: ' + question : '', allowanceText ? 'Allowance: ' + allowanceText : ''].filter(Boolean).join('. ')));
+        y = top + heightOf + BLOCK_GAP;
+    }
+    const panelOut = [], cellOut = [];
+    let bottom = y;
+    layouts.forEach((lay, r) => {
+        const { round, rows, itemW, colW, totalW, tableW, panelW, usedTexts } = lay;
+        const headingLines = round.heading ? wrap(round.heading, tableW, TITLE) : [];
+        const tableX = left + COL_PAD, tableTop = y + COL_PAD + (headingLines.length ? HEAD_LINE * headingLines.length + 8 : 0);
+        const headers = round.ballots.map((b, c) => { const h = headerOf(b); return { strong: wrap(h.strong, colW[c] - 2 * CELL_PAD, SMALL), weak: h.weak ? wrap(h.weak, colW[c] - 2 * CELL_PAD, SMALL) : [] }; });
+        const headH = Math.max(30, 2 * CELL_PAD + SMALL_LINE * Math.max(1, ...headers.map(h => h.strong.length + h.weak.length)));
+        const rowLayout = rows.map(row => { const lines = wrap(row.text, itemW - 2 * CELL_PAD, TITLE); return { row, lines, height: Math.max(MIN_ROW, 2 * CELL_PAD + TITLE_LINE * lines.length + (row.extra ? SMALL_LINE : 0)) }; });
+        const FOOT = 32;
+        const rowsBottom = tableTop + headH + rowLayout.reduce((s, l) => s + l.height, 0), tableBottom = rowsBottom + FOOT;
+        const notReadLines = round.ballots.flatMap(b => b.notRead.length ? wrap(`Not read, ${b.voter || b.title || '-'}: ${b.notRead.join('; ')}`, tableW, SMALL) : []);
+        const panelH = tableBottom - y + (notReadLines.length ? 8 + SMALL_LINE * notReadLines.length : 0) + COL_PAD;
+        const pb = { x: left, y, width: panelW, height: panelH };
+        const prims = [rounded(pb, '#f8fafc', pale, 8, 1)];
+        headingLines.forEach((l, j) => { if (l)
+            prims.push(label(l, tableX, y + COL_PAD + TITLE + HEAD_LINE * j, TITLE, ink, { 'font-weight': 700 })); });
+        notReadLines.forEach((l, j) => prims.push(label(l, tableX, tableBottom + 8 + SMALL + SMALL_LINE * j, SMALL, ink, { opacity: .8 })));
+        const roundDescription = `Round ${r + 1} of ${result.rounds.length}${round.heading ? ': ' + round.heading : ''}, ${round.items.length} ${round.items.length === 1 ? 'item' : 'items'}, ${round.ballots.length} ${round.ballots.length === 1 ? 'ballot' : 'ballots'}`, entry = round.key === undefined ? undefined : roundByKey.get(round.key);
+        panelOut.push(entry ? changed(entry, pb, prims, roundDescription) : mark(owner, view, 'mvote-round-' + r, pb, prims, roundDescription));
+        // The header row: Item and Total, and the header cell of each ballot (the element of the ballot).
+        const hb = { x: tableX, y: tableTop, width: tableW, height: headH };
+        const hp = [rounded({ x: tableX, y: tableTop, width: itemW, height: headH }, '#f1f5f9', pale, 4, 1), label('Item', tableX + CELL_PAD, tableTop + CELL_PAD + SMALL, SMALL, ink, { 'font-weight': 700 })];
+        const tx = tableX + itemW + colW.reduce((a, b) => a + b, 0);
+        hp.push(rounded({ x: tx, y: tableTop, width: totalW, height: headH }, '#f1f5f9', pale, 4, 1), label('Total', tx + totalW / 2, tableTop + CELL_PAD + SMALL, SMALL, ink, { 'font-weight': 700, 'text-anchor': 'middle' }));
+        cellOut.push(mark(owner, view, 'mvote-head-' + r, hb, hp, 'Columns: Item, ' + [...round.ballots.map(b => headerOf(b).strong), 'Total'].join(', ')));
+        let cx = tableX + itemW;
+        round.ballots.forEach((b, c) => {
+            const cb = { x: cx, y: tableTop, width: colW[c], height: headH }, p = [rounded(cb, '#f1f5f9', pale, 4, 1)];
+            headers[c].strong.forEach((l, j) => { if (l)
+                p.push(label(l, cx + colW[c] / 2, tableTop + CELL_PAD + SMALL + SMALL_LINE * j, SMALL, ink, { 'font-weight': 700, 'text-anchor': 'middle' })); });
+            headers[c].weak.forEach((l, j) => { if (l)
+                p.push(label(l, cx + colW[c] / 2, tableTop + CELL_PAD + SMALL + SMALL_LINE * (headers[c].strong.length + j), SMALL, ink, { 'text-anchor': 'middle', opacity: .7 })); });
+            const e = byKey.get(b.key), description = `Ballot of ${headerOf(b).strong}, votes used ${usedTexts[c]}`;
+            cellOut.push(e ? changed(e, cb, p, description) : mark(owner, view, `mvote-ballot-${r}-${c}`, cb, p, description));
+            cx += colW[c];
+        });
+        // The rows: the item, a cell for each ballot, the total.
+        let ry = tableTop + headH;
+        rowLayout.forEach((lay2, j) => {
+            const { row, lines, height } = lay2, rb = { x: tableX, y: ry, width: tableW, height }, p = [rounded({ x: tableX, y: ry, width: itemW, height }, '#ffffff', pale, 4, 1)];
+            lines.forEach((l, k) => { if (l)
+                p.push(label(l, tableX + CELL_PAD, ry + CELL_PAD + TITLE + TITLE_LINE * k, TITLE, ink)); });
+            if (row.extra)
+                p.push(label('not in this round', tableX + CELL_PAD, ry + CELL_PAD + TITLE_LINE * lines.length + SMALL, SMALL, ink, { opacity: .7 }));
+            let x2 = tableX + itemW;
+            round.ballots.forEach((_, c) => {
+                const text = cellText(row.cells[c]);
+                p.push(rounded({ x: x2, y: ry, width: colW[c], height }, '#ffffff', pale, 4, 1), label(text, x2 + colW[c] / 2, ry + height / 2 + TITLE / 3, TITLE, ink, { 'text-anchor': 'middle', ...(text === '-' ? { opacity: .7 } : {}) }));
+                x2 += colW[c];
+            });
+            const total = totalText(row.total);
+            p.push(rounded({ x: x2, y: ry, width: totalW, height }, '#f1f5f9', pale, 4, 1), label(total, x2 + totalW / 2, ry + height / 2 + TITLE / 3, TITLE, ink, { 'text-anchor': 'middle', 'font-weight': 700, ...(total === '-' ? { opacity: .7 } : {}) }));
+            const said = round.ballots.map((b, c) => `${headerOf(b).strong} ${cellText(row.cells[c])}`).join(', '), e = row.key === undefined ? undefined : byKey.get(row.key);
+            const description = `${row.extra ? 'Vote for an item not in this round' : 'Item'} ${row.text}: ${said}; total ${total}`;
+            cellOut.push(e ? changed(e, rb, p, description) : mark(owner, view, `mvote-row-${r}-${j}`, rb, p, description));
+            ry += height;
+        });
+        // The footer: Votes used for each ballot.
+        const fp = [rounded({ x: tableX, y: ry, width: itemW, height: FOOT }, '#f1f5f9', pale, 4, 1), label('Votes used', tableX + CELL_PAD, ry + FOOT / 2 + TITLE / 3, TITLE, ink, { 'font-weight': 600 })];
+        let fx = tableX + itemW;
+        round.ballots.forEach((_, c) => {
+            const text = usedTexts[c];
+            fp.push(rounded({ x: fx, y: ry, width: colW[c], height: FOOT }, '#f1f5f9', pale, 4, 1), label(text, fx + colW[c] / 2, ry + FOOT / 2 + TITLE / 3, TITLE, ink, { 'text-anchor': 'middle', 'font-weight': 700, ...(text === '-' ? { opacity: .7 } : {}) }));
+            fx += colW[c];
+        });
+        fp.push(rounded({ x: fx, y: ry, width: totalW, height: FOOT }, '#f1f5f9', pale, 4, 1));
+        cellOut.push(mark(owner, view, 'mvote-used-' + r, { x: tableX, y: ry, width: tableW, height: FOOT }, fp, 'Votes used: ' + round.ballots.map((b, c) => `${headerOf(b).strong} ${usedTexts[c]}`).join(', ')));
+        y += panelH + BLOCK_GAP;
+        bottom = y - BLOCK_GAP;
+    });
+    const right = left + bandW;
+    const caption = mvoteCaption(result.rounds.length, mvoteItemCount(result), mvoteVoterCount(result)), strip = { x: left, y: bottom + 24, width: graphLabelBounds(caption, 0, 0, 13).width + 16, height: 28 };
+    const captionOut = mark(owner, view, 'mvote-summary', strip, [rounded(strip, '#f8fafc', line_, 6, 1), label(caption, strip.x + 8, strip.y + 19, 13, ink, { 'font-weight': 600 })], caption);
+    const noteOut = [];
+    let noteY = top;
+    for (const note of notesIn) {
+        const b = { x: right + 24, y: noteY, width: 220, height: note.item.bounds.height || 80 };
+        noteY += b.height + 20;
+        noteOut.push(changed(note, b, note.item.primitives.length ? note.item.primitives.map(q => q) : [box(b, '#fff7d6', '#d4b84a', 1)], titleOf(note.definition.record)));
+    }
+    return [...out, ...panelOut, ...cellOut, captionOut, ...noteOut];
+}
+/**
+ * spag.diagram@1 (catalogue C070): one spaghetti diagram. The places stand at the positions and sizes the author gave them (position.x, position.y: the top-left corner; size.width, size.height; 140 by 56 when not
+ * written) on a plan frame that is just large enough to hold them; each step is a straight arrow between the facing edges of two places in the line style and colour of its alternative, with its order number in a small
+ * circle on the line; steps between the same two places are drawn side by side. A legend names each alternative and a table under the drawing gives its steps, places and length. The alternatives, the lengths and
+ * the checks come from computeSpag (the rules are in SPAG-RULES.md). Every number is a fixed constant, the author's positions or the label estimate (graphLabelBounds), so each program can compute the same picture:
+ * the arithmetic is in rendering-spaghetti.md. All text is drawn: what has no place in the picture is drawn as written under the table. Notes stand to the right.
+ */
+function spagDiagram(entries, all, frame, viewProperties, view) {
+    const options = object(pathValue(viewProperties, 'projection.options'));
+    const nodes = entries.filter(e => e.definition.record.category !== 'relation'), edges = entries.filter(e => e.definition.record.category === 'relation');
+    const objects = nodes.filter(n => n.definition.record.role === 'object'), notesIn = nodes.filter(n => n.definition.record.role === 'note');
+    const key = (e) => refKey(e.definition.ref), byKey = new Map(objects.map(n => [key(n), n]));
+    const ends = (edge) => { const a = endEntry(edge, 0, nodes, all), b = endEntry(edge, 1, nodes, all); return a && b ? [a, b] : undefined; };
+    const linkEnds = edges.map(e => [e, ends(e)]);
+    const DEF_W = 140, DEF_H = 56, LEFT = 32, TOP = 64, PLAN_PAD = 16, MIN_PLAN_W = 360, MIN_PLAN_H = 200, TITLE = 12, TITLE_LINE = 15, BOX_PAD = 8, OFFSET = 20, HEAD = 10, HALF = 4, BADGE = 9, SMALL = 11, SMALL_LINE = 14, BLOCK_GAP = 16, SAMPLE = 36, HEAD_H = 28, ROW_MIN = 28, CELL_PAD = 6, FALLBACK_GAP = 24, FALLBACK_DROP = 40;
+    const ink = '#1e293b', line_ = '#94a3b8', pale = '#cbd5e1', boxLine = '#64748b';
+    // The line styles in the fixed order: each alternative takes the next one, and the seventh starts again at the first.
+    const DASH = ['', '8 5', '2 4', '10 4 2 4', '16 6', '10 4 2 4 2 4'], STROKE = colors.slice(0, 6);
+    const wrap = (text, limit, size) => {
+        const lines = [];
+        let current = '';
+        for (const word of text.split(/\s+/).filter(Boolean)) {
+            if (current && graphLabelBounds(current + ' ' + word, 0, 0, size).width > limit) {
+                lines.push(current);
+                current = word;
+            }
+            else
+                current = current ? current + ' ' + word : word;
+        }
+        if (current)
+            lines.push(current);
+        return lines.length ? lines : [''];
+    };
+    const widest = (text, size) => Math.max(0, ...text.split(/\s+/).filter(Boolean).map(w => graphLabelBounds(w, 0, 0, size).width));
+    const whole = (text, size) => graphLabelBounds(text, 0, 0, size).width;
+    // The position and size the author gave each object (both coordinates are needed for a position).
+    const finite = (v) => typeof v === 'number' && Number.isFinite(v);
+    const spec = (n) => {
+        const at = object(n.appearance?.record.position), size = object(n.appearance?.record.size), placed = finite(at.x) && finite(at.y);
+        return { x: placed ? at.x : 0, y: placed ? at.y : 0, w: finite(size.width) && size.width > 0 ? size.width : DEF_W, h: finite(size.height) && size.height > 0 ? size.height : DEF_H, placed };
+    };
+    const specs = new Map(objects.map(n => [key(n), spec(n)]));
+    const result = computeSpag(objects.map(n => { const s = specs.get(key(n)); return { key: key(n), title: titleOf(n.definition.record), kind: object(metadata(n.definition.record, 'x_spag')).kind, centre: s.placed ? [s.x + s.w / 2, s.y + s.h / 2] : undefined }; }), linkEnds.flatMap(([e, p]) => p ? [{ key: key(e), from: key(p[0]), to: key(p[1]), kind: object(metadata(e.definition.record, 'x_spag')).kind, path: object(metadata(e.definition.record, 'x_spag')).path, order: object(metadata(e.definition.record, 'x_spag')).order, note: object(metadata(e.definition.record, 'x_spag')).note }] : []), options.spag_scale, options.spag_unit);
+    const out = [];
+    const owner = objects[0] ?? nodes[0];
+    if (!owner)
+        return out;
+    const placeList = result.places.map(p => ({ ...p, entry: byKey.get(p.key), spec: specs.get(p.key) }));
+    // The places that have no position stand in a row under the plan: left edge of the plan, below the lowest place.
+    const placedList = placeList.filter(p => p.spec.placed);
+    const baseLeft = placedList.length ? Math.min(...placedList.map(p => p.spec.x)) : 0, baseBottom = placedList.length ? Math.max(...placedList.map(p => p.spec.y + p.spec.h)) : 0;
+    let fx = baseLeft;
+    const at = new Map();
+    for (const p of placeList) {
+        if (p.spec.placed)
+            at.set(p.key, { x: p.spec.x, y: p.spec.y, w: p.spec.w, h: p.spec.h });
+        else {
+            at.set(p.key, { x: fx, y: baseBottom + FALLBACK_DROP, w: p.spec.w, h: p.spec.h });
+            fx += p.spec.w + FALLBACK_GAP;
+        }
+    }
+    // The drawn box: the written width (wider only when a word is wider than the box), the height grown to hold the wrapped title; both grow about the centre, so the centre is the author's.
+    const drawn = new Map(placeList.map(p => {
+        const a = at.get(p.key), cx = a.x + a.w / 2, cy = a.y + a.h / 2, w = Math.max(a.w, Math.ceil(widest(p.title, TITLE)) + 2 * BOX_PAD);
+        const lines = p.title ? wrap(p.title, w - 2 * BOX_PAD, TITLE) : [], h = Math.max(a.h, 2 * BOX_PAD + TITLE_LINE * lines.length);
+        return [p.key, { box: { x: cx - w / 2, y: cy - h / 2, width: w, height: h }, cx, cy, lines }];
+    }));
+    const boxes = [...drawn.values()].map(d => d.box);
+    const minX = boxes.length ? Math.min(...boxes.map(b => b.x)) : 0, minY = boxes.length ? Math.min(...boxes.map(b => b.y)) : 0, maxX = boxes.length ? Math.max(...boxes.map(b => b.x + b.width)) : 0, maxY = boxes.length ? Math.max(...boxes.map(b => b.y + b.height)) : 0;
+    const planW = Math.max(MIN_PLAN_W, maxX - minX + 2 * PLAN_PAD), planH = Math.max(boxes.length ? MIN_PLAN_H : 120, maxY - minY + 2 * PLAN_PAD);
+    // The legend, the table and the text under them are measured first, because the width of the page is the widest of them.
+    const alts = result.alternatives, scale = result.scale;
+    const altName = (name) => name || '(unnamed)';
+    const lengthTexts = alts.map(a => spagLengthText(a, scale));
+    const headers = ['Alternative', 'Steps', 'Places', 'Length'];
+    const nameW = Math.max(120, Math.ceil(Math.max(widest(headers[0], SMALL), ...alts.map(a => widest(altName(a.name), TITLE)))) + 2 * CELL_PAD, Math.min(260, Math.ceil(Math.max(0, ...alts.map(a => whole(altName(a.name), TITLE)))) + 2 * CELL_PAD));
+    const numW = (head, values) => Math.max(56, Math.ceil(Math.max(whole(head, SMALL), ...values.map(v => whole(v, TITLE)))) + 2 * CELL_PAD);
+    const stepsW = numW(headers[1], alts.map(a => String(a.steps.length))), placesW = numW(headers[2], alts.map(a => String(a.places))), lenW = numW(headers[3], lengthTexts);
+    const colW = [nameW, stepsW, placesW, lenW], tableW = colW.reduce((a, b) => a + b, 0);
+    const contentW = Math.max(planW, tableW), textLimit = Math.max(contentW, 360);
+    const left = frame.x + LEFT;
+    let top = frame.y + TOP;
+    const noteLines = typeof options.spag_note === 'string' && options.spag_note.trim() ? wrap(options.spag_note.trim(), textLimit, TITLE) : [];
+    if (noteLines.length) {
+        const nb = { x: left, y: top, width: textLimit, height: TITLE_LINE * noteLines.length };
+        out.push(mark(owner, view, 'spag-note', nb, noteLines.map((l, j) => label(l, left, top + TITLE + TITLE_LINE * j, TITLE, ink, { opacity: .8 })), noteLines.join(' ')));
+        top += nb.height + 8;
+    }
+    // The plan frame and the places. Drawn position = plan left/top + (author position - the plan's own top-left corner).
+    const planBox = { x: left, y: top, width: planW, height: planH };
+    const planX = minX - PLAN_PAD, planY = minY - PLAN_PAD, dx = left - planX, dy = top - planY;
+    out.push(mark(owner, view, 'spag-plan', planBox, [rounded(planBox, 'none', line_, 6, 1)], 'Plan'));
+    const placeOut = [], where = new Map();
+    placeList.forEach((p, k) => {
+        const d = drawn.get(p.key), b = { x: d.box.x + dx, y: d.box.y + dy, width: d.box.width, height: d.box.height }, cx = d.cx + dx, cy = d.cy + dy;
+        where.set(p.key, { x: cx, y: cy });
+        const prims = [rounded(b, '#f8fafc', boxLine, 6, 1.5)];
+        const first = cy - TITLE_LINE * d.lines.length / 2 + TITLE;
+        d.lines.forEach((l, j) => { if (l)
+            prims.push(label(l, cx, first + TITLE_LINE * j - 1, TITLE, ink, { 'text-anchor': 'middle', 'font-weight': 600 })); });
+        placeOut.push(changed(p.entry, b, prims, `Place ${k + 1} of ${placeList.length}: ${p.title || '-'}`));
+    });
+    // The steps. Several steps between the same two places (in either direction) are drawn side by side, OFFSET apart, in the order written.
+    const order = new Map(placeList.map((p, i) => [p.key, i]));
+    const stepList = alts.flatMap((a, ai) => a.steps.map(s => ({ s, ai, alt: a })));
+    const pairKey = (s) => [order.get(s.from), order.get(s.to)].sort((x, y) => x - y).join('/');
+    const pairSteps = new Map();
+    for (const item of stepList.slice().sort((p, q) => p.s.written - q.s.written)) {
+        const k = pairKey(item.s);
+        pairSteps.set(k, [...(pairSteps.get(k) ?? []), item]);
+    }
+    const edgeByKey = new Map(linkEnds.map(([e]) => [key(e), e])), stepOut = [], sameSpot = [];
+    const titleOfPlace = (k) => placeList.find(p => p.key === k)?.title ?? '';
+    // The part of the straight line p + t d (t from 0 to length) that lies inside a rectangle, as [enter, exit], or undefined.
+    const through = (p, d, r) => {
+        let lo = -Infinity, hi = Infinity;
+        for (const [o, v, a, b] of [[p[0], d[0], r.x, r.x + r.width], [p[1], d[1], r.y, r.y + r.height]]) {
+            if (Math.abs(v) < 1e-9) {
+                if (o < a || o > b)
+                    return undefined;
+            }
+            else {
+                const t1 = (a - o) / v, t2 = (b - o) / v;
+                lo = Math.max(lo, Math.min(t1, t2));
+                hi = Math.min(hi, Math.max(t1, t2));
+            }
+        }
+        return lo <= hi ? [lo, hi] : undefined;
+    };
+    for (const { s, ai, alt } of stepList) {
+        const a = where.get(s.from), b = where.get(s.to);
+        if (!a || !b)
+            continue;
+        const group = pairSteps.get(pairKey(s)), k = group.findIndex(g => g.s.key === s.key), m = group.length;
+        const first = order.get(s.from) < order.get(s.to) ? a : b, second = first === a ? b : a, span = Math.hypot(second.x - first.x, second.y - first.y);
+        if (span === 0) {
+            sameSpot.push(`Step ${s.n} of ${altName(alt.name)} joins two places at the same position and is not drawn: ${titleOfPlace(s.from) || '-'} to ${titleOfPlace(s.to) || '-'}`);
+            continue;
+        }
+        const nx = -(second.y - first.y) / span, ny = (second.x - first.x) / span, off = (k - (m - 1) / 2) * OFFSET;
+        const p0 = [a.x + nx * off, a.y + ny * off], p1 = [b.x + nx * off, b.y + ny * off], len = Math.hypot(p1[0] - p0[0], p1[1] - p0[1]), d = [(p1[0] - p0[0]) / len, (p1[1] - p0[1]) / len];
+        const bf = drawn.get(s.from).box, bt = drawn.get(s.to).box, rf = { x: bf.x + dx, y: bf.y + dy, width: bf.width, height: bf.height }, rt = { x: bt.x + dx, y: bt.y + dy, width: bt.width, height: bt.height };
+        // A line that misses a box (a side-by-side offset larger than half the box) is cut at the box grown by the offset on every side.
+        const grown = (r) => ({ x: r.x - Math.abs(off), y: r.y - Math.abs(off), width: r.width + 2 * Math.abs(off), height: r.height + 2 * Math.abs(off) });
+        const leave = through(p0, d, rf) ?? through(p0, d, grown(rf)), enter = through(p0, d, rt) ?? through(p0, d, grown(rt));
+        let t0 = leave ? Math.max(0, leave[1]) : 0, t1 = enter ? Math.min(len, enter[0]) : len;
+        if (t1 - t0 < 2 * HEAD) {
+            t0 = 0;
+            t1 = len;
+        }
+        const tip = [p0[0] + d[0] * t1, p0[1] + d[1] * t1], base = [tip[0] - d[0] * HEAD, tip[1] - d[1] * HEAD], start = [p0[0] + d[0] * t0, p0[1] + d[1] * t0];
+        const colour = STROKE[ai % 6], dash = DASH[ai % 6], mid = [(start[0] + tip[0]) / 2, (start[1] + tip[1]) / 2];
+        const prims = [line(start, base, colour, 2, dash), path(`M${tip[0]},${tip[1]}L${base[0] - d[1] * HALF},${base[1] + d[0] * HALF}L${base[0] + d[1] * HALF},${base[1] - d[0] * HALF}Z`, colour, colour, 1),
+            oval({ x: mid[0] - BADGE, y: mid[1] - BADGE, width: 2 * BADGE, height: 2 * BADGE }, '#f8fafc', colour, 1.5), label(String(s.n), mid[0], mid[1] + 3.5, 10, ink, { 'text-anchor': 'middle', 'font-weight': 700 })];
+        const xs = [start[0], tip[0], mid[0] - BADGE, mid[0] + BADGE], ys = [start[1], tip[1], mid[1] - BADGE, mid[1] + BADGE], bounds = { x: Math.min(...xs), y: Math.min(...ys), width: Math.max(...xs) - Math.min(...xs), height: Math.max(...ys) - Math.min(...ys) };
+        const edge = edgeByKey.get(s.key), description = `Step ${s.n} of ${altName(alt.name)}: ${titleOfPlace(s.from) || '-'} to ${titleOfPlace(s.to) || '-'}`;
+        stepOut.push(edge ? changed(edge, bounds, prims, description) : mark(owner, view, 'spag-step-' + s.key, bounds, prims, description));
+    }
+    let bottom = top + planH;
+    // What is missing, then the legend.
+    const message = !result.places.length ? 'No place is written' : !alts.length ? 'No step is written' : '';
+    const cells = [];
+    if (message) {
+        const my = bottom + BLOCK_GAP;
+        cells.push(mark(owner, view, 'spag-message', { x: left, y: my, width: whole(message, 14), height: 18 }, [label(message, left, my + 14, 14, ink, { opacity: .7 })], message));
+        bottom = my + 18;
+    }
+    if (alts.length) {
+        const ly = bottom + BLOCK_GAP, lp = [];
+        let y = ly;
+        alts.forEach((a, i) => {
+            const lines = wrap(altName(a.name), Math.max(60, textLimit - SAMPLE - 16), TITLE), rowH = Math.max(18, TITLE_LINE * lines.length), cy = y + rowH / 2, colour = STROKE[i % 6], tipX = left + SAMPLE;
+            lp.push(line([left, cy], [tipX - HEAD, cy], colour, 2, DASH[i % 6]), path(`M${tipX},${cy}L${tipX - HEAD},${cy - HALF}L${tipX - HEAD},${cy + HALF}Z`, colour, colour, 1));
+            lines.forEach((l, j) => lp.push(label(l, left + SAMPLE + 10, y + TITLE + TITLE_LINE * j - 1, TITLE, ink)));
+            y += rowH;
+        });
+        const how = wrap('The number on a line is the order of the step in its alternative. Steps between the same two places are drawn side by side.', textLimit, SMALL);
+        how.forEach((l, j) => lp.push(label(l, left, y + 4 + SMALL + SMALL_LINE * j, SMALL, ink, { opacity: .8 })));
+        y += 4 + SMALL_LINE * how.length;
+        cells.push(mark(owner, view, 'spag-legend', { x: left, y: ly, width: textLimit, height: y - ly }, lp, 'Legend: ' + alts.map(a => altName(a.name)).join(', ')));
+        bottom = y;
+        // The table: one row for each alternative in the order written.
+        const ty = bottom + BLOCK_GAP, tp = [];
+        const cell = (x, y2, w, h, fill) => rounded({ x, y: y2, width: w, height: h }, fill, pale, 4, 1);
+        let x = left;
+        headers.forEach((h, c) => { tp.push(cell(x, ty, colW[c], HEAD_H, '#f1f5f9'), label(h, c ? x + colW[c] - CELL_PAD : x + CELL_PAD, ty + HEAD_H / 2 + SMALL / 3, SMALL, ink, { 'font-weight': 700, ...(c ? { 'text-anchor': 'end' } : {}) })); x += colW[c]; });
+        let ry = ty + HEAD_H;
+        alts.forEach((a, i) => {
+            const lines = wrap(altName(a.name), nameW - 2 * CELL_PAD, TITLE), rowH = Math.max(ROW_MIN, TITLE_LINE * lines.length + 2 * CELL_PAD + 1), texts = [lines.join('\n'), String(a.steps.length), String(a.places), lengthTexts[i]];
+            let cx = left;
+            texts.forEach((t, c) => {
+                tp.push(cell(cx, ry, colW[c], rowH, '#ffffff'));
+                if (c === 0)
+                    lines.forEach((l, j) => tp.push(label(l, cx + CELL_PAD, ry + CELL_PAD + TITLE + TITLE_LINE * j - 1, TITLE, ink)));
+                else
+                    tp.push(label(t, cx + colW[c] - CELL_PAD, ry + rowH / 2 + TITLE / 3, TITLE, ink, { 'text-anchor': 'end' }));
+                cx += colW[c];
+            });
+            ry += rowH;
+        });
+        cells.push(mark(owner, view, 'spag-table', { x: left, y: ty, width: tableW, height: ry - ty }, tp, 'Table: ' + alts.map((a, i) => `${altName(a.name)}, ${a.steps.length} steps, ${a.places} places, ${lengthTexts[i]}`).join('; ')));
+        bottom = ry;
+    }
+    // What has no place in the picture, as written.
+    const extra = [];
+    for (const o of result.other)
+        extra.push(...wrap(`Not a place, ${o.title || '-'}: kind ${o.kind}`, textLimit, SMALL));
+    for (const u of result.unread)
+        extra.push(...wrap(`Step not read (${u.why}): ${u.from || '-'} to ${u.to || '-'}`, textLimit, SMALL));
+    for (const t of sameSpot)
+        extra.push(...wrap(t, textLimit, SMALL));
+    for (const a of alts)
+        for (const s of a.steps)
+            if (s.note)
+                extra.push(...wrap(`${altName(a.name)}, step ${s.n}, ${titleOfPlace(s.from) || '-'} to ${titleOfPlace(s.to) || '-'}: ${s.note}`, textLimit, SMALL));
+    const loose = placeList.filter(p => !p.spec.placed).map(p => p.title || '-');
+    if (loose.length)
+        extra.push(...wrap(`No position is written, so these places stand in a row under the plan and no length is measured for a step that touches them: ${loose.join(', ')}`, textLimit, SMALL));
+    if (extra.length) {
+        const ey = bottom + BLOCK_GAP;
+        cells.push(mark(owner, view, 'spag-extra', { x: left, y: ey, width: textLimit, height: SMALL_LINE * extra.length }, extra.map((l, j) => label(l, left, ey + SMALL + SMALL_LINE * j, SMALL, ink, { opacity: .8 })), extra.join(' ')));
+        bottom = ey + SMALL_LINE * extra.length;
+    }
+    const caption = spagCaption(result.places.length, alts.length, alts.reduce((t, a) => t + a.steps.length, 0)), strip = { x: left, y: bottom + 24, width: graphLabelBounds(caption, 0, 0, 13).width + 16, height: 28 };
+    const captionOut = mark(owner, view, 'spag-summary', strip, [rounded(strip, '#f8fafc', line_, 6, 1), label(caption, strip.x + 8, strip.y + 19, 13, ink, { 'font-weight': 600 })], caption);
+    const right = left + textLimit, noteOut = [];
+    let noteY = frame.y + TOP;
+    for (const note of notesIn) {
+        const b = { x: right + 24, y: noteY, width: 220, height: note.item.bounds.height || 80 };
+        noteY += b.height + 20;
+        // The note's own drawing is made where the note stands in the view; it is moved by the difference between that place and the place it takes beside the picture (text, rectangles and ellipses; other shapes are not moved).
+        const mx = b.x - note.item.bounds.x, my = b.y - note.item.bounds.y;
+        const moved = (q) => q.kind === 'text' ? { ...q, runs: q.runs.map(r => ({ ...r, x: r.x + mx, y: r.y + my })) } : q.kind === 'rect' || q.kind === 'ellipse' ? { ...q, bounds: { ...q.bounds, x: q.bounds.x + mx, y: q.bounds.y + my } } : q;
+        noteOut.push(changed(note, b, note.item.primitives.length ? note.item.primitives.map(moved) : [box(b, '#fff7d6', '#d4b84a', 1)], titleOf(note.definition.record)));
+    }
+    return [...out, ...placeOut, ...stepOut, ...cells, captionOut, ...noteOut];
+}
+/**
+ * kano.model@1 (catalogue C068): one Kano model record. At the top the author's classification table (kano_table) stands as a 5 x 5 grid (the functional answers as rows, the dysfunctional answers as columns,
+ * both in the fixed order like, expect, neutral, tolerate, dislike, the category word in each cell the author wrote and a blank cell for each cell not written), then a key of the six category colours.
+ * Under it each feature stands as a panel in the order written: its name and note, a stacked horizontal bar of its six category counts (the categories in the fixed order, segments of zero omitted, all bars on one
+ * scale, no segment narrower than the minimum), the six counts written as text under the bar, the number of responses, the most common category and the list of the who and note texts. The responses are
+ * not drawn one by one except as counts. The categories, the counts and the checks come from computeKano (the rules are in KANO-RULES.md). All text is drawn: what has no place in the picture is drawn as written
+ * under the panels. Every number is a fixed constant or the label estimate (graphLabelBounds), so each program can compute the same picture: the arithmetic is in rendering-kano.md. Notes stand to the right.
+ */
+function kanoModel(entries, all, frame, viewProperties, view) {
+    const options = object(pathValue(viewProperties, 'projection.options'));
+    const nodes = entries.filter(e => e.definition.record.category !== 'relation');
+    const objects = nodes.filter(n => n.definition.record.role === 'object'), featuresIn = nodes.filter(n => n.definition.record.role === 'container'), notesIn = nodes.filter(n => n.definition.record.role === 'note');
+    const key = (e) => refKey(e.definition.ref), featureByKey = new Map(featuresIn.map(c => [key(c), c]));
+    const members = (e) => memberRecords(e, all).map(m => refKey(m.ref));
+    const result = computeKano(featuresIn.map(c => { const x = object(metadata(c.definition.record, 'x_kano')); return { key: key(c), title: titleOf(c.definition.record), kind: x.kind, note: x.note, members: members(c) }; }), objects.map(n => { const x = object(metadata(n.definition.record, 'x_kano')); return { key: key(n), title: typeof n.definition.record.title === 'string' ? n.definition.record.title : '', kind: x.kind, functional: x.functional, dysfunctional: x.dysfunctional, who: x.who, note: x.note, members: members(n) }; }), options.kano_table);
+    const LEFT = 32, TOP = 64, PAD = 8, CELL_PAD = 6, TITLE = 13, TITLE_LINE = 17, SMALL = 11, SMALL_LINE = 14, BLOCK_GAP = 16, COL_GAP = 16, NAME_MIN = 180, BAR_W = 360, BAR_H = 24, MIN_SEG = 24, HEAD_H = 40, ROW_H = 28, MIN_COL = 64, SWATCH = 12, INFO_MIN = 96;
+    const ink = '#1e293b', line_ = '#94a3b8', pale = '#cbd5e1';
+    // The colour of each category: a strong outline colour (kept by the dark theme) and a pale fill (mapped to the theme's background by the dark theme; the number and the words are text and take the theme's ink).
+    const strong = ['#15803d', '#1d4ed8', '#b91c1c', '#64748b', '#a16207', '#7e22ce'], tint = ['#dcfce7', '#eff6ff', '#fef2f2', '#f1f5f9', '#fef3c7', '#f5f3ff'];
+    const wrap = (text, limit, size) => {
+        const lines = [];
+        let current = '';
+        for (const word of text.split(/\s+/).filter(Boolean)) {
+            if (current && graphLabelBounds(current + ' ' + word, 0, 0, size).width > limit) {
+                lines.push(current);
+                current = word;
+            }
+            else
+                current = current ? current + ' ' + word : word;
+        }
+        if (current)
+            lines.push(current);
+        return lines.length ? lines : [''];
+    };
+    const widest = (text, size) => Math.max(0, ...text.split(/\s+/).filter(Boolean).map(w => graphLabelBounds(w, 0, 0, size).width));
+    const whole = (text, size) => graphLabelBounds(text, 0, 0, size).width;
+    const out = [];
+    const owner = objects[0] ?? featuresIn[0] ?? nodes[0];
+    if (!owner)
+        return out;
+    const features = result.features, table = result.table;
+    // The table: a corner cell, the five answers as column heads and as row heads, 25 cells.
+    const answers = KANO_ANSWERS, left = frame.x + LEFT, top = frame.y + TOP;
+    const rowHeadW = Math.ceil(Math.max(whole('Dysfunctional', SMALL), ...answers.map(a => whole(a, SMALL)))) + 2 * CELL_PAD;
+    const colW = Math.max(MIN_COL, Math.ceil(Math.max(...KANO_CATEGORIES.map(c => whole(c, SMALL)), ...answers.map(a => whole(a, SMALL)))) + 2 * CELL_PAD);
+    const tableW = rowHeadW + 5 * colW, gridH = HEAD_H + 5 * ROW_H;
+    const countsOf = (f) => f.counts.map((c, i) => `${KANO_CATEGORIES[i]} ${c}`).join(', ');
+    const classifiedOf = (f) => f.counts.reduce((a, b) => a + b, 0);
+    const maxN = Math.max(0, ...features.map(f => f.responses.length)), unit = maxN ? BAR_W / maxN : 0;
+    // The segments of every bar: the width of a segment is the larger of the minimum and count x unit; the minimum also holds the digits of the number.
+    const segmentsOf = (f) => { let x = 0; return f.counts.flatMap((c, i) => { if (!c)
+        return []; const w = Math.max(MIN_SEG, Math.ceil(whole(String(c), SMALL)) + 8, c * unit), s = { i, c, x, w }; x += w; return [s]; }); };
+    const segs = features.map(segmentsOf), barLen = segs.map(s => s.reduce((a, b) => a + b.w, 0));
+    const barArea = Math.max(BAR_W, ...barLen);
+    const nameW = Math.max(NAME_MIN, Math.ceil(Math.max(0, ...features.map(f => Math.max(widest(f.title, TITLE), widest(f.note, SMALL), widest(f.badKind ? 'Kind not read: ' + f.badKind : '', SMALL))))));
+    const countText = (n) => `${n} ${n === 1 ? 'response' : 'responses'}`, unclassifiedOf = (f) => f.responses.length - classifiedOf(f);
+    const infoLines = (f) => [countText(f.responses.length), f.mostCommon, ...(unclassifiedOf(f) ? [`not classified: ${unclassifiedOf(f)}`] : [])];
+    const infoW = Math.max(INFO_MIN, Math.ceil(Math.max(0, ...features.flatMap(f => infoLines(f).map((l, j) => whole(l, j === 2 ? SMALL : TITLE))))));
+    const panelW = PAD + nameW + COL_GAP + barArea + COL_GAP + infoW + PAD, contentW = Math.max(tableW, panelW), textLimit = Math.max(contentW, 360);
+    const cellOut = [], panelOut = [];
+    // The heading and the grid.
+    const headLines = [...wrap('Classification table', textLimit, TITLE), ...wrap(table.written ? 'Rows: the functional answer (how it feels if the feature is present). Columns: the dysfunctional answer (how it feels if the feature is absent).' : 'No kano_table is written, so no cell is filled. Rows: the functional answer. Columns: the dysfunctional answer.', textLimit, SMALL)];
+    const headTitleLines = wrap('Classification table', textLimit, TITLE).length;
+    const headH = TITLE_LINE * headTitleLines + SMALL_LINE * (headLines.length - headTitleLines);
+    const hp = headLines.map((l, j) => j < headTitleLines ? label(l, left, top + TITLE + TITLE_LINE * j, TITLE, ink, { 'font-weight': 700 }) : label(l, left, top + TITLE_LINE * headTitleLines + SMALL + SMALL_LINE * (j - headTitleLines), SMALL, ink, { opacity: .8 }));
+    cellOut.push(mark(owner, view, 'kano-heading', { x: left, y: top, width: textLimit, height: headH }, hp, headLines.join(' ')));
+    const gridTop = top + headH + 8, gp = [];
+    const cell = (x, y, w, h, fill) => rounded({ x, y, width: w, height: h }, fill, pale, 4, 1);
+    gp.push(cell(left, gridTop, rowHeadW, HEAD_H, '#f1f5f9'), label('Dysfunctional', left + rowHeadW - CELL_PAD, gridTop + CELL_PAD + SMALL, SMALL, ink, { 'font-weight': 700, 'text-anchor': 'end' }), label('Functional', left + CELL_PAD, gridTop + HEAD_H - CELL_PAD - 2, SMALL, ink, { 'font-weight': 700 }));
+    answers.forEach((a, c) => gp.push(cell(left + rowHeadW + c * colW, gridTop, colW, HEAD_H, '#f1f5f9'), label(a, left + rowHeadW + c * colW + colW / 2, gridTop + HEAD_H / 2 + SMALL / 3, SMALL, ink, { 'font-weight': 700, 'text-anchor': 'middle' })));
+    const written = [];
+    answers.forEach((f, r) => {
+        const y = gridTop + HEAD_H + r * ROW_H;
+        gp.push(cell(left, y, rowHeadW, ROW_H, '#f1f5f9'), label(f, left + CELL_PAD, y + ROW_H / 2 + SMALL / 3, SMALL, ink, { 'font-weight': 700 }));
+        answers.forEach((d, c) => {
+            const category = table.cells.get(f + '/' + d), at = category ? KANO_CATEGORIES.indexOf(category) : -1, x = left + rowHeadW + c * colW;
+            gp.push(cell(x, y, colW, ROW_H, at >= 0 ? tint[at] : '#ffffff'));
+            if (at >= 0) {
+                gp.push(label(category, x + colW / 2, y + ROW_H / 2 + SMALL / 3, SMALL, ink, { 'text-anchor': 'middle' }));
+                written.push(`${f}/${d} ${category}`);
+            }
+        });
+    });
+    cellOut.push(mark(owner, view, 'kano-table', { x: left, y: gridTop, width: tableW, height: gridH }, gp, 'Classification table: ' + (written.join(', ') || 'no cell written')));
+    // The key: a swatch and the word of each category, in the fixed order, wrapped at the text limit.
+    const keyTop = gridTop + gridH + BLOCK_GAP, kp = [];
+    let kx = left + whole('Bar colours, in this order:', SMALL) + 8, ky = keyTop;
+    kp.push(label('Bar colours, in this order:', left, ky + SMALL, SMALL, ink, { opacity: .8 }));
+    KANO_CATEGORIES.forEach((c, i) => {
+        const w = SWATCH + 4 + whole(c, SMALL);
+        if (kx + w > left + textLimit && kx > left) {
+            kx = left;
+            ky += SMALL_LINE + 4;
+        }
+        kp.push(box({ x: kx, y: ky + SMALL - SWATCH + 2, width: SWATCH, height: SWATCH }, tint[i], strong[i], 2), label(c, kx + SWATCH + 4, ky + SMALL, SMALL, ink));
+        kx += w + 14;
+    });
+    const keyLines = wrap(`Each bar counts the responses of a feature in these categories, left to right; a category with no response is left out of the bar. A segment is at least ${MIN_SEG} wide. All bars use one scale: the feature with the most responses is ${BAR_W} wide.`, textLimit, SMALL);
+    const keyNoteTop = ky + SMALL_LINE + 6;
+    keyLines.forEach((l, j) => kp.push(label(l, left, keyNoteTop + SMALL + SMALL_LINE * j, SMALL, ink, { opacity: .8 })));
+    const keyH = keyNoteTop + SMALL_LINE * keyLines.length - keyTop;
+    cellOut.push(mark(owner, view, 'kano-key', { x: left, y: keyTop, width: textLimit, height: keyH }, kp, 'Bar colours in order: ' + KANO_CATEGORIES.join(', ')));
+    // The panels.
+    let y = keyTop + keyH + BLOCK_GAP, bottom = y - BLOCK_GAP;
+    features.forEach((f, k) => {
+        const nameLines = f.title ? wrap(f.title, nameW, TITLE) : [], noteLines = f.note ? wrap(f.note, nameW, SMALL) : [], kindLines = f.badKind ? wrap('Kind not read: ' + f.badKind, nameW, SMALL) : [];
+        const leftH = TITLE_LINE * nameLines.length + (noteLines.length || kindLines.length ? 4 : 0) + SMALL_LINE * (noteLines.length + kindLines.length);
+        const countLines = wrap(countsOf(f), barArea, SMALL), midH = BAR_H + 6 + SMALL_LINE * countLines.length, info = infoLines(f), rightH = TITLE_LINE * Math.min(2, info.length) + (info.length > 2 ? SMALL_LINE : 0);
+        const topH = Math.max(leftH, midH, rightH, BAR_H);
+        const listLines = f.responses.flatMap(r => {
+            const lines = [];
+            if (r.category === undefined)
+                lines.push(...wrap(`Not classified, ${r.who || r.title || 'a response'}: ${r.functional || '-'}/${r.dysfunctional || '-'}`, panelW - 2 * PAD, SMALL));
+            const text = [r.title, [r.who, r.note].filter(Boolean).join(': ')].filter(Boolean).join(' - ');
+            if (text)
+                lines.push(...wrap(text, panelW - 2 * PAD, SMALL));
+            return lines;
+        });
+        const panelH = PAD + topH + (listLines.length ? 8 + SMALL_LINE * listLines.length : 0) + PAD, pb = { x: left, y, width: panelW, height: panelH };
+        const barX = left + PAD + nameW + COL_GAP, infoX = barX + barArea + COL_GAP, ty = y + PAD;
+        const prims = [rounded(pb, '#f8fafc', pale, 8, 1)];
+        nameLines.forEach((l, j) => { if (l)
+            prims.push(label(l, left + PAD, ty + TITLE + TITLE_LINE * j, TITLE, ink, { 'font-weight': 700 })); });
+        [...noteLines, ...kindLines].forEach((l, j) => { if (l)
+            prims.push(label(l, left + PAD, ty + TITLE_LINE * nameLines.length + 4 + SMALL + SMALL_LINE * j, SMALL, ink, { opacity: .8 })); });
+        countLines.forEach((l, j) => prims.push(label(l, barX, ty + BAR_H + 6 + SMALL + SMALL_LINE * j, SMALL, ink)));
+        info.forEach((l, j) => prims.push(j < 2 ? label(l, infoX, ty + TITLE + TITLE_LINE * j, TITLE, ink, j === 0 ? { 'font-weight': 700 } : {}) : label(l, infoX, ty + TITLE_LINE * 2 + SMALL, SMALL, ink, { opacity: .8 })));
+        listLines.forEach((l, j) => prims.push(label(l, left + PAD, ty + topH + 8 + SMALL + SMALL_LINE * j, SMALL, ink, { opacity: .8 })));
+        const entry = featureByKey.get(f.key), description = `Feature ${k + 1} of ${features.length}: ${f.title || '-'}, ${countText(f.responses.length)}, ${f.mostCommon}`;
+        panelOut.push(entry ? changed(entry, pb, prims, description) : mark(owner, view, 'kano-feature-' + k, pb, prims, description));
+        // The bar: one segment for each category with a response, the number inside, and a short rule at its start so that an empty bar still shows where it begins.
+        const bp = [line([barX, ty], [barX, ty + BAR_H], line_, 1)];
+        segs[k].forEach(s => {
+            bp.push(box({ x: barX + s.x, y: ty, width: s.w, height: BAR_H }, tint[s.i], strong[s.i], 2), label(String(s.c), barX + s.x + s.w / 2, ty + BAR_H / 2 + SMALL / 3, SMALL, ink, { 'font-weight': 700, 'text-anchor': 'middle' }));
+        });
+        cellOut.push(mark(owner, view, 'kano-bar-' + k, { x: barX, y: ty, width: Math.max(1, barLen[k]), height: BAR_H }, bp, `Bar of ${f.title || '-'}: ${countsOf(f)}`));
+        y += panelH + BLOCK_GAP;
+        bottom = y - BLOCK_GAP;
+    });
+    // What has no place in the picture, as written.
+    const title_ = (t) => t || '-', extra = [];
+    for (const part of table.bad)
+        extra.push(...wrap(`Table part not read: ${part}`, textLimit, SMALL));
+    for (const part of table.repeated)
+        extra.push(...wrap(`Table cell written twice, not used: ${part}`, textLimit, SMALL));
+    for (const r of result.outside)
+        extra.push(...wrap(`Outside every feature, ${[r.title, [r.who, r.note].filter(Boolean).join(': ')].filter(Boolean).join(' - ') || '-'}: ${r.functional || '-'}/${r.dysfunctional || '-'}`, textLimit, SMALL));
+    for (const o of result.other)
+        extra.push(...wrap(`Not a response, ${title_(o.title)}: kind ${o.kind}`, textLimit, SMALL));
+    if (extra.length) {
+        const ey = bottom + BLOCK_GAP;
+        cellOut.push(mark(owner, view, 'kano-extra', { x: left, y: ey, width: textLimit, height: SMALL_LINE * extra.length }, extra.map((l, j) => label(l, left, ey + SMALL + SMALL_LINE * j, SMALL, ink, { opacity: .8 })), extra.join(' ')));
+        bottom = ey + SMALL_LINE * extra.length;
+    }
+    const right = left + Math.max(contentW, textLimit);
+    const caption = kanoCaption(features.length, features.reduce((a, f) => a + f.responses.length, 0)), strip = { x: left, y: bottom + 24, width: graphLabelBounds(caption, 0, 0, 13).width + 16, height: 28 };
+    const captionOut = mark(owner, view, 'kano-summary', strip, [rounded(strip, '#f8fafc', line_, 6, 1), label(caption, strip.x + 8, strip.y + 19, 13, ink, { 'font-weight': 600 })], caption);
+    const noteOut = [];
+    let noteY = top;
+    for (const note of notesIn) {
+        const b = { x: right + 24, y: noteY, width: 220, height: note.item.bounds.height || 80 };
+        noteY += b.height + 20;
+        // The note's own drawing is made where the note stands in the view; it is moved by the difference between that place and the place it takes beside the picture (text, rectangles and ellipses; other shapes are not moved).
+        const dx = b.x - note.item.bounds.x, dy = b.y - note.item.bounds.y;
+        const moved = (q) => q.kind === 'text' ? { ...q, runs: q.runs.map(r => ({ ...r, x: r.x + dx, y: r.y + dy })) } : q.kind === 'rect' || q.kind === 'ellipse' ? { ...q, bounds: { ...q.bounds, x: q.bounds.x + dx, y: q.bounds.y + dy } } : q;
+        noteOut.push(changed(note, b, note.item.primitives.length ? note.item.primitives.map(moved) : [box(b, '#fff7d6', '#d4b84a', 1)], titleOf(note.definition.record)));
+    }
+    return [...cellOut.slice(0, 3), ...panelOut, ...cellOut.slice(3), captionOut, ...noteOut];
 }
 /**
  * okr.tree@1 (catalogue C014): one OKR tree. A band names the review period; the objectives stand in a row beneath it (placed by the tree layout of the standard,
@@ -3889,6 +5663,159 @@ function burndownChart(entries, frame, viewProperties, view) {
         const b = { x: plotRight + 24, y: noteY, width: 220, height: note.item.bounds.height || 80 };
         noteY += b.height + 20;
         out.push(changed(note, b, note.item.primitives.length ? note.item.primitives.map(q => q) : [box(b, '#fff7d6', '#d4b84a', 1)], titleOf(note.definition.record)));
+    }
+    return out;
+}
+/**
+ * spc.chart@1 (catalogue C066, initial statistical-control pack): an individuals and moving-range control chart from numbers the author wrote. One element (object) for
+ * each point, in the order written, evenly spaced. The statistics (X-bar, MR-bar, UCL, LCL, the flags) come from computeSpc and the vertical range of the individuals
+ * chart from spcRange; every other number is a fixed constant or the label estimate (graphLabelBounds), so each program can compute the same picture: the formulas are in
+ * rendering-control-chart.md. Nothing here judges a process: a flagged point is drawn and counted, and no rule suite, capability or "in control" verdict exists.
+ */
+function spcChart(entries, frame, viewProperties, view) {
+    const options = object(pathValue(viewProperties, 'projection.options'));
+    const nodes = entries.filter(e => e.definition.record.category !== 'relation');
+    const objects = nodes.filter(n => n.definition.record.role === 'object'), notesIn = nodes.filter(n => n.definition.record.role === 'note');
+    const setting = (e) => object(metadata(e.definition.record, 'x_spc')), key = (e) => refKey(e.definition.ref);
+    const result = computeSpc(objects.map(n => { const x = setting(n); return { key: key(n), title: titleOf(n.definition.record), label: x.label, value: x.value, note: x.note }; }), options.unit, options.spc_baseline);
+    const MIN_SLOT = 44, MIN_W = 280, H1 = 240, H2 = 120, PAD1 = 26, PAD2 = 14, R = 4;
+    const ink = '#1e293b', grid = '#e2e8f0', axisColour = '#64748b', limitColour = '#dc2626', pale = '#f8fafc', line_ = '#94a3b8', blue = colors[0];
+    const wrap = (text, limit, size) => {
+        const lines = [];
+        let current = '';
+        for (const word of text.split(/\s+/).filter(Boolean)) {
+            if (current && graphLabelBounds(current + ' ' + word, 0, 0, size).width > limit) {
+                lines.push(current);
+                current = word;
+            }
+            else
+                current = current ? current + ' ' + word : word;
+        }
+        return current ? [...lines, current] : lines;
+    };
+    const out = [], owner = objects[0] ?? nodes[0];
+    if (!owner)
+        return out;
+    const n = result.points.length, ucl = result.ucl, lcl = result.lcl, xbar = result.xbar, mrbar = result.mrbar, limits = ucl !== undefined && lcl !== undefined && xbar !== undefined && mrbar !== undefined;
+    // The vertical ranges: the individuals chart covers every valid value and both limits; the moving-range chart runs from 0 to a nice maximum of the largest moving range.
+    const values = result.points.flatMap(p => p.value === undefined ? [] : [p.value]), mrs = result.points.flatMap(p => p.mr === undefined ? [] : [p.mr]);
+    const yr = spcRange(values.length || limits ? Math.min(...values, ...(limits ? [lcl] : [])) : 0, values.length || limits ? Math.max(...values, ...(limits ? [ucl] : [])) : 1);
+    const mr = burndownAxis(Math.max(0, ...mrs, mrbar ?? 0));
+    // Widths: the vertical axis column holds the widest tick label; a slot holds the longest word of a point label; the right column holds the widest line label.
+    const tickWidth = Math.max(0, ...yr.ticks.map(t => graphLabelBounds(numberLabel(t), 0, 0, 10).width), ...mr.ticks.map(t => graphLabelBounds(numberLabel(t), 0, 0, 10).width));
+    const AXIS_W = Math.max(56, Math.ceil(tickWidth) + 14);
+    const words = result.points.flatMap(p => p.label.split(/\s+/).filter(Boolean)).map(w => graphLabelBounds(w, 0, 0, 10).width);
+    const SLOT = Math.max(MIN_SLOT, Math.ceil(Math.max(0, ...words)) + 8);
+    const lineLabels = limits ? [`UCL = ${spcNumber(ucl)}`, `X-bar = ${spcNumber(xbar)}`, `LCL = ${spcNumber(lcl)}`, `MR-bar = ${spcNumber(mrbar)}`] : [];
+    const GUT = lineLabels.length ? Math.ceil(Math.max(...lineLabels.map(t => graphLabelBounds(t, 0, 0, 11).width))) + 12 : 0;
+    const left = frame.x + 20, top = frame.y + 64, W = Math.max(MIN_W, SLOT * n), slot = W / Math.max(1, n), PX = left + AXIS_W, plotRight = PX + W;
+    const plotTop = top + 62, plotBottom = plotTop + H1;
+    const yOf = (v) => plotBottom - PAD1 - (v - yr.lo) / (yr.hi - yr.lo) * (H1 - 2 * PAD1), xOf = (i) => PX + (i + .5) * slot;
+    const labelLines = result.points.map(p => wrap(p.label, slot - 4, 10)), maxLines = Math.max(1, ...labelLines.map(l => l.length));
+    const labelsBottom = plotBottom + 16 + 12 * (maxLines - 1) + 3;
+    const baseIdx = result.points.flatMap((p, i) => p.inBaseline ? [i] : []);
+    const bracketY = labelsBottom + 10, belowBracket = baseIdx.length ? bracketY + 16 : labelsBottom;
+    const mrTop = belowBracket + 24, mrPlotTop = mrTop + 26, mrPlotBottom = mrPlotTop + H2;
+    const yMr = (v) => mrPlotBottom - PAD2 - v / mr.max * (H2 - 2 * PAD2);
+    // The individuals plot: grid lines and tick labels, the two axes, the heading, the unit and (with no point) a plain sentence.
+    const plot = [label('Individuals', PX, top + 14, 13, ink, { 'font-weight': 700 })];
+    yr.ticks.forEach(t => { const y = yOf(t); plot.push(path(`M${PX},${y}H${plotRight}`, 'none', grid, 1), label(numberLabel(t), PX - 6, y + 4, 10, ink, { 'text-anchor': 'end' })); });
+    plot.push(path(`M${PX},${plotTop}V${plotBottom}H${plotRight}`, 'none', axisColour, 1.5));
+    if (result.unit)
+        plot.push(label(result.unit, PX, top + 38, 12, ink));
+    if (!n)
+        plot.push(label('No points written', PX + W / 2, plotTop + H1 / 2, 14, ink, { 'text-anchor': 'middle', opacity: .7 }));
+    out.push(mark(owner, view, 'spc-plot', { x: left, y: top, width: AXIS_W + W, height: plotBottom - top }, plot, `Individuals chart${result.unit ? ' in ' + result.unit : ''}, axis from ${numberLabel(yr.lo)} to ${numberLabel(yr.hi)}`));
+    // The centre line and the limits (dashed), with their labels in the right column; the labels of lines that are close are moved apart by 14 (the limits move away from the centre line).
+    if (limits) {
+        const yX = yOf(xbar), yU = yOf(ucl), yL = yOf(lcl), lx = plotRight + 8, ys = [Math.min(yU + 4, yX + 4 - 14), yX + 4, Math.max(yL + 4, yX + 4 + 14)];
+        const dashed = [[yU, limitColour], [yX, axisColour], [yL, limitColour]];
+        out.push(mark(owner, view, 'spc-limits', { x: PX, y: Math.min(yU, ys[0] - 10), width: W + GUT, height: Math.max(yL, ys[2]) - Math.min(yU, ys[0] - 10) + 10 }, [...dashed.map(([y, c]) => path(`M${PX},${y}H${plotRight}`, 'none', c, 1.5, '6 4')), ...[0, 1, 2].map(i => label(lineLabels[i], lx, ys[i], 11, ink))], `Centre line ${spcNumber(xbar)}, limits ${spcNumber(lcl)} and ${spcNumber(ucl)}`));
+    }
+    // The line: one path for each run of points next to each other that have a value; a point without a value breaks it and nothing is interpolated.
+    const runs = (pick) => {
+        const found = [];
+        let run = [];
+        result.points.forEach((p, i) => { if (pick(p) !== undefined)
+            run.push(i);
+        else {
+            if (run.length)
+                found.push(run);
+            run = [];
+        } });
+        if (run.length)
+            found.push(run);
+        return found;
+    };
+    const joins = (pick, yFor) => runs(pick).filter(r => r.length > 1).map(r => path(pointsPath(r.map(i => [xOf(i), yFor(pick(result.points[i]))])), 'none', blue, 2.5));
+    const valueLine = joins(p => p.value, yOf);
+    if (valueLine.length)
+        out.push(mark(owner, view, 'spc-line', { x: PX, y: plotTop, width: W, height: H1 }, valueLine, 'Individuals line'));
+    // The moving-range chart: heading, grid, ticks, axes, the dashed mean line with its label, and the line.
+    const mrPlot = [label('Moving range', PX, mrTop + 14, 13, ink, { 'font-weight': 700 })];
+    mr.ticks.forEach(t => { const y = yMr(t); mrPlot.push(path(`M${PX},${y}H${plotRight}`, 'none', grid, 1), label(numberLabel(t), PX - 6, y + 4, 10, ink, { 'text-anchor': 'end' })); });
+    mrPlot.push(path(`M${PX},${mrPlotTop}V${mrPlotBottom}H${plotRight}`, 'none', axisColour, 1.5));
+    out.push(mark(owner, view, 'spc-mr-plot', { x: left, y: mrTop, width: AXIS_W + W, height: mrPlotBottom - mrTop }, mrPlot, `Moving-range chart, axis from 0 to ${numberLabel(mr.max)}`));
+    if (limits)
+        out.push(mark(owner, view, 'spc-mr-mean', { x: PX, y: yMr(mrbar) - 10, width: W + GUT, height: 20 }, [path(`M${PX},${yMr(mrbar)}H${plotRight}`, 'none', axisColour, 1.5, '6 4'), label(lineLabels[3], plotRight + 8, yMr(mrbar) + 4, 11, ink)], `Mean moving range ${spcNumber(mrbar)}`));
+    const mrLine = joins(p => p.mr, yMr);
+    if (mrLine.length)
+        out.push(mark(owner, view, 'spc-mr-line', { x: PX, y: mrPlotTop, width: W, height: H2 }, mrLine, 'Moving-range line'));
+    // The points: the marker (a ring and the word "outside" for a flagged point), the label under the axis and the moving-range marker; one item for each element, as wide as its slot.
+    const byKey = new Map(objects.map(o => [key(o), o]));
+    result.points.forEach((p, i) => {
+        const node = byKey.get(p.key);
+        if (!node)
+            return;
+        const x = xOf(i), prims = [];
+        if (p.value !== undefined) {
+            const y = yOf(p.value);
+            if (p.flagged) {
+                const above = p.value > ucl;
+                prims.push(oval({ x: x - 9, y: y - 9, width: 18, height: 18 }, 'none', limitColour, 2), label('outside', x, above ? y - 14 : y + 20, 11, ink, { 'text-anchor': 'middle', 'font-weight': 600 }));
+            }
+            prims.push(oval({ x: x - R, y: y - R, width: 2 * R, height: 2 * R }, p.flagged ? limitColour : blue, '#ffffff', 1.5));
+        }
+        labelLines[i].forEach((t, k) => prims.push(label(t, x, plotBottom + 16 + 12 * k, 10, ink, { 'text-anchor': 'middle' })));
+        if (p.mr !== undefined)
+            prims.push(oval({ x: x - R, y: yMr(p.mr) - R, width: 2 * R, height: 2 * R }, blue, '#ffffff', 1.5));
+        out.push(changed(node, { x: PX + i * slot, y: plotTop, width: slot, height: mrPlotBottom - plotTop }, prims, `Point ${p.label || '(no label)'}: ${p.value === undefined ? 'no value' : spcNumber(p.value)}${p.flagged ? ', outside the limits' : ''}`));
+    });
+    // The baseline bracket under the labels and the caption.
+    if (baseIdx.length) {
+        const x1 = xOf(baseIdx[0]) - slot / 2 + 4, x2 = xOf(baseIdx[baseIdx.length - 1]) + slot / 2 - 4, text = `baseline (${baseIdx.length})`;
+        out.push(mark(owner, view, 'spc-baseline', { x: x1, y: bracketY - 5, width: x2 - x1, height: 24 }, [path(`M${x1},${bracketY - 5}V${bracketY}H${x2}V${bracketY - 5}`, 'none', axisColour, 1.5), label(text, (x1 + x2) / 2, bracketY + 13, 10, ink, { 'text-anchor': 'middle' })], `Baseline: the first ${baseIdx.length} points`));
+    }
+    const caption = spcCaption(result.valid, result.baseline, result.flagged), strip = { x: left, y: mrPlotBottom + 24, width: graphLabelBounds(caption, 0, 0, 13).width + 16, height: 28 };
+    out.push(mark(owner, view, 'spc-summary', strip, [rounded(strip, pale, line_, 6, 1), label(caption, strip.x + 8, strip.y + 19, 13, ink, { 'font-weight': 600 })], caption));
+    // Every authored text that has no place in the charts is written out under the caption: the notes of the points, the points that were not plotted (a missing value, or the value as written) and a baseline that could not be used.
+    const sections = [
+        ['Notes', result.points.filter(p => p.note).flatMap(p => wrap(`${p.label ? p.label + ': ' : ''}${p.note}`, AXIS_W + W - 8, 11))],
+        ['Not plotted', [...result.points.filter(p => p.value === undefined).flatMap(p => wrap(`${p.label || '(no label)'}: ${p.written ? p.written : 'no value'}`, AXIS_W + W - 8, 11)), ...(result.badBaseline ? [`spc_baseline was not used: ${result.badBaseline}`] : [])]],
+    ];
+    const listed = sections.filter(([, lines]) => lines.length);
+    if (listed.length) {
+        const prims = [];
+        let y = strip.y + 52;
+        for (const [title, lines] of listed) {
+            prims.push(label(title, left, y, 12, ink, { 'font-weight': 700 }));
+            y += 18;
+            for (const t of lines) {
+                prims.push(label(t, left, y, 11, ink));
+                y += 14;
+            }
+            y += 8;
+        }
+        out.push(mark(owner, view, 'spc-notes', { x: left, y: strip.y + 38, width: AXIS_W + W, height: y - strip.y - 46 }, prims, 'Notes of the points and the points not plotted'));
+    }
+    let noteY = top;
+    for (const note of notesIn) {
+        const b = { x: plotRight + GUT + 24, y: noteY, width: 220, height: note.item.bounds.height || 80 };
+        noteY += b.height + 20;
+        // The note's own drawing is made where the note stands in the view; it is moved by the difference between that place and the place it takes beside the chart (text, rectangles and ellipses; other shapes are not moved).
+        const dx = b.x - note.item.bounds.x, dy = b.y - note.item.bounds.y;
+        const moved = (q) => q.kind === 'text' ? { ...q, runs: q.runs.map(r => ({ ...r, x: r.x + dx, y: r.y + dy })) } : q.kind === 'rect' || q.kind === 'ellipse' ? { ...q, bounds: { ...q.bounds, x: q.bounds.x + dx, y: q.bounds.y + dy } } : q;
+        out.push(changed(note, b, note.item.primitives.length ? note.item.primitives.map(moved) : [box(b, '#fff7d6', '#d4b84a', 1)], titleOf(note.definition.record)));
     }
     return out;
 }
@@ -5344,6 +7271,28 @@ export function projectGraphProfile(snapshot, view, entries, options = {}) {
         return { entries: resolvedText(scenBoard(entries, all, frame, view), profile), diagnostics, unavailable };
     if (profile === 'ost.tree@1')
         return { entries: resolvedText(ostTree(entries, all, frame, view), profile), diagnostics, unavailable };
+    if (profile === 'affinity.record@1')
+        return { entries: resolvedText(affinityRecord(entries, all, frame, view), profile), diagnostics, unavailable };
+    if (profile === 'ngt.record@1')
+        return { entries: resolvedText(ngtRecord(entries, all, frame, options.viewProperties ?? view.record, view), profile), diagnostics, unavailable };
+    if (profile === 'ooo.record@1')
+        return { entries: resolvedText(oooRecord(entries, all, frame, options.viewProperties ?? view.record, view), profile), diagnostics, unavailable };
+    if (profile === 'qplan.sheet@1')
+        return { entries: resolvedText(qplanSheet(entries, all, frame, options.viewProperties ?? view.record, view), profile), diagnostics, unavailable };
+    if (profile === 'spc.chart@1')
+        return { entries: resolvedText(spcChart(entries, frame, options.viewProperties ?? view.record, view), profile), diagnostics, unavailable };
+    if (profile === 'qfd.house@1')
+        return { entries: resolvedText(qfdHouse(entries, all, frame, options.viewProperties ?? view.record, view), profile), diagnostics, unavailable };
+    if (profile === 'check.sheet@1')
+        return { entries: resolvedText(checkSheet(entries, frame, options.viewProperties ?? view.record, view), profile), diagnostics, unavailable };
+    if (profile === 'spag.diagram@1')
+        return { entries: resolvedText(spagDiagram(entries, all, frame, options.viewProperties ?? view.record, view), profile), diagnostics, unavailable };
+    if (profile === 'kano.model@1')
+        return { entries: resolvedText(kanoModel(entries, all, frame, options.viewProperties ?? view.record, view), profile), diagnostics, unavailable };
+    if (profile === 'mvote.record@1')
+        return { entries: resolvedText(mvoteRecord(entries, all, frame, options.viewProperties ?? view.record, view), profile), diagnostics, unavailable };
+    if (profile === 'brain.record@1')
+        return { entries: resolvedText(brainRecord(entries, all, frame, options.viewProperties ?? view.record, view), profile), diagnostics, unavailable };
     if (profile === 'exp.record@1')
         return { entries: resolvedText(expRecord(entries, all, frame, view), profile), diagnostics, unavailable };
     if (profile === 'impact.map@1')

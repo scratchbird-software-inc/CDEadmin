@@ -98,10 +98,21 @@ const profiles = {
     'retro.board@1': ['retro'],
     'dod.sheet@1': ['dod'],
     'burndown.chart@1': ['burndown'],
+    'spc.chart@1': ['spc'],
     'okr.tree@1': ['okr'],
     'ost.tree@1': ['ost'],
     'impact.map@1': ['impact'],
     'exp.record@1': ['exp'],
+    'brain.record@1': ['brain'],
+    'affinity.record@1': ['affinity'],
+    'ngt.record@1': ['ngt'],
+    'mvote.record@1': ['mvote'],
+    'ooo.record@1': ['ooo'],
+    'qplan.sheet@1': ['qplan'],
+    'check.sheet@1': ['check'],
+    'qfd.house@1': ['qfd'],
+    'kano.model@1': ['kano'],
+    'spag.diagram@1': ['spag'],
     'a3.sheet@1': ['a3'],
     'force.field@1': ['forcefield'],
     'panels.pyramid@1': ['pyramid'],
@@ -678,6 +689,107 @@ function preview(document, example) {
             rect(2, 2, 36, 12, colours[0], 3);
             rect(44, 2, 36, 12, colours[0], 3);
             [2, 44].forEach((x, i) => { rect(x, 26, 36, 12, colours[1], 3); line(x + 18, 14, x + 18, 26, muted, 1); rect(x, 50, 16, 12, colours[2], 3); rect(x + 20, 50, 16, 12, colours[3], 3); line(x + 18, 38, x + 8, 50, muted, 1); line(x + 18, 38, x + 28, 50, muted, 1); });
+            break;
+        }
+        case 'brain': {
+            rect(2, 2, 78, 10, colours[0], 3);
+            rect(2, 16, 78, 22, colours[1], 3);
+            rect(2, 42, 78, 22, colours[1], 3);
+            [6, 30, 54].forEach(x => { rect(x, 19, 20, 16, colours[2], 2); });
+            [6, 30].forEach(x => { rect(x, 45, 20, 16, colours[3], 2); });
+            break;
+        }
+        case 'affinity': {
+            [2, 44].forEach((x, i) => { rect(x, 2, 36, 62, colours[1], 3); rect(x + 4, 6, 28, 8, colours[0], 2); rect(x + 4, 18, 28, 12, colours[2], 2); rect(x + 4, 34, 28, 12, colours[3], 2); if (i === 0)
+                rect(x + 4, 50, 28, 10, colours[2], 2); });
+            line(40, 24, 44, 24, muted, 1);
+            break;
+        }
+        case 'ngt': {
+            rect(2, 2, 78, 10, colours[1], 2);
+            rect(2, 16, 22, 46, colours[2], 2);
+            rect(28, 16, 28, 46, colours[3], 2);
+            rect(60, 16, 20, 46, colours[2], 2);
+            line(28, 30, 56, 30, muted, 1);
+            line(28, 44, 56, 44, muted, 1);
+            line(60, 30, 80, 30, muted, 1);
+            line(60, 44, 80, 44, muted, 1);
+            break;
+        }
+        case 'mvote': {
+            rect(2, 2, 78, 10, colours[1], 2);
+            rect(2, 16, 78, 46, colours[2], 2);
+            [16, 30, 44].forEach(y => line(2, y + 10, 80, y + 10, muted, 1));
+            [30, 46, 62].forEach(x => line(x, 16, x, 62, muted, 1));
+            rect(32, 18, 12, 6, colours[3], 1);
+            rect(48, 32, 12, 6, colours[3], 1);
+            rect(64, 46, 12, 6, colours[3], 1);
+            break;
+        }
+        case 'check': {
+            rect(2, 2, 78, 10, colours[1], 2);
+            rect(2, 16, 78, 46, colours[2], 2);
+            [28, 40, 52].forEach(y => line(2, y, 80, y, muted, 1));
+            [30, 46, 62].forEach(x => line(x, 16, x, 62, muted, 1));
+            [[34, 20], [34, 32], [50, 44], [66, 32]].forEach(([x, y]) => { [0, 3, 6].forEach(d => line(x + d, y, x + d, y + 6, colours[3], 1.2)); });
+            break;
+        }
+        case 'qfd': {
+            add('polygon', { points: '41,6 21,26 61,26', stroke: muted, 'stroke-width': 1.2, fill: 'none' });
+            rect(2, 28, 78, 34, colours[2], 2);
+            [40, 52].forEach(y => line(2, y, 80, y, muted, 1));
+            [28, 44, 60].forEach(x => line(x, 28, x, 62, muted, 1));
+            circle(36, 34, 3.5, colours[3], true);
+            circle(52, 46, 3.5, colours[3]);
+            circle(36, 56, 3.5, colours[3]);
+            line(41, 16, 41, 20, colours[3], 1.5);
+            break;
+        }
+        case 'spag': {
+            rect(2, 2, 78, 60, colours[1], 3);
+            rect(8, 8, 18, 12, colours[2], 2);
+            rect(54, 8, 18, 12, colours[2], 2);
+            rect(8, 44, 18, 12, colours[2], 2);
+            rect(54, 44, 18, 12, colours[2], 2);
+            arrow(26, 14, 54, 14, colours[3]);
+            arrow(14, 20, 14, 44, colours[3]);
+            arrow(26, 50, 54, 50, colours[3]);
+            arrow(24, 20, 56, 44, muted);
+            break;
+        }
+        case 'kano': {
+            rect(2, 2, 40, 28, colours[2], 2);
+            [12, 21].forEach(y => line(2, y, 42, y, muted, 1));
+            [15, 28].forEach(x => line(x, 2, x, 30, muted, 1));
+            rect(48, 4, 30, 6, colours[1], 1);
+            rect(2, 38, 46, 8, colours[3], 1);
+            rect(48, 38, 18, 8, colours[1], 1);
+            rect(2, 52, 20, 8, colours[3], 1);
+            rect(22, 52, 34, 8, colours[1], 1);
+            break;
+        }
+        case 'qplan': {
+            rect(2, 2, 78, 10, colours[1], 2);
+            [16, 30, 44].forEach(y => { rect(2, y, 14, 12, colours[2], 1); [18, 34, 50, 66].forEach(x => rect(x, y, 13, 12, colours[3], 1)); });
+            arrow(0, 22, 2, 36, muted);
+            break;
+        }
+        case 'ooo': {
+            rect(2, 2, 78, 10, colours[1], 2);
+            [2, 22, 42, 62].forEach((x, i) => { rect(x, 16, 16, 46, colours[2], 2); rect(x + 3, 20, 10, 8, colours[3], 1); if (i > 0)
+                rect(x + 3, 34, 10, 8, colours[3], 1); if (i < 3)
+                line(x + 13, 24, x + 22, 24, muted, 1); });
+            break;
+        }
+        case 'spc': {
+            line(10, 6, 10, 86, muted, 1);
+            line(10, 86, 114, 86, muted, 1);
+            line(10, 18, 114, 18, colours[1], 1);
+            line(10, 40, 114, 40, muted, 1);
+            line(10, 62, 114, 62, colours[1], 1);
+            path('M10,44L26,36L42,48L58,38L74,30L90,14L106,40', colours[0], 2);
+            [[10, 44], [26, 36], [42, 48], [58, 38], [74, 30], [106, 40]].forEach(([x, y]) => circle(x, y, 2.5, colours[0], true));
+            circle(90, 14, 4, colours[2]);
             break;
         }
         case 'backlog': {
