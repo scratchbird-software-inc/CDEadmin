@@ -403,7 +403,9 @@ PROCESS_MODULES = {
     # DDN revision 588b47742 (2026-12-20): eleven more; each module is written to the conformance cases 1072 to 1326 and is refused (NOT_DRAWN) until it exists.
     'brain.record@1': 'proc_brain', 'affinity.record@1': 'proc_affinity', 'ngt.record@1': 'proc_ngt', 'mvote.record@1': 'proc_mvote', 'ooo.record@1': 'proc_ooo',
     'check.sheet@1': 'proc_check', 'spc.chart@1': 'proc_spc', 'qfd.house@1': 'proc_qfd', 'kano.model@1': 'proc_kano', 'spag.diagram@1': 'proc_spag',
-    'qplan.sheet@1': 'proc_qplan'}
+    'qplan.sheet@1': 'proc_qplan',
+    # DDN revision 2c1554e6d (2026-12-21): the architecture decision log, cases 1327 to 1351.
+    'adr.log@1': 'proc_adr'}
 
 
 def _with_cards(items: list[dict[str, Any]], cards: Mapping[str, dict[str, Any]]) -> list[dict[str, Any]]:
