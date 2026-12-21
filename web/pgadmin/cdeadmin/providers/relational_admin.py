@@ -3689,6 +3689,16 @@ class RelationalAdministration:
                 None if len(item) < 2 else str(item[1])
                 for item in description
             )
+            reader = getattr(getattr(client, 'config', None),
+                             'query_columns_reader', None)
+            if reader is not None and self.dialect.engine_id != 'firebird':
+                # The DB-API description holds a type code for some drivers
+                # (MariaDB, MySQL); the provider's reader names it, which is
+                # what the editor matches (the Geometry action, for example).
+                described = tuple(reader(cursor))[hidden:]
+                if len(described) == len(native_types):
+                    native_types = tuple(item.get('native_type')
+                                         for item in described)
             if self.dialect.engine_id == 'firebird':
                 native_types = tuple(meta['native_type'] for meta in
                                      firebird_grid_values.describe_columns(

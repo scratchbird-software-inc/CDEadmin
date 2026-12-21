@@ -46,7 +46,7 @@ def _type_names():
 def columns(cursor):
     descriptions = cursor.description or ()
     type_names = _type_names()
-    metadata = cursor.metadata or {}
+    metadata = getattr(cursor, 'metadata', None) or {}
     bases = [str(item[0]) or f'column_{i + 1}'
              for i, item in enumerate(descriptions)]
     reserved, used, result = set(bases), set(), []

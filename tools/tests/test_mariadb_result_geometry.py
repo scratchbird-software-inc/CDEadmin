@@ -66,3 +66,34 @@ def test_the_live_server_reports_geometry_as_the_code_the_client_names():
     assert description[0][1] == mariadb.constants.FIELD_TYPE.GEOMETRY == 255
     geometry, number = columns_of(description)
     assert is_geometry(geometry) and not is_geometry(number)
+
+
+def test_the_browse_data_grid_names_a_geometry_column_on_the_live_server():
+    """Browse data reads rows through ``RelationalAdministration.read_rows``, which had its own ``str(type_code)``; the grid's columns carry the name too."""
+    try:
+        socket.create_connection((LIVE['host'], LIVE['port']), timeout=2).close()
+    except OSError:
+        pytest.skip('sr-live-mariadb is not running: not run')
+    from pgadmin.cdeadmin.providers.mysql_family import provider
+    client = provider._create_client(provider.MARIADB_PROFILE, SimpleNamespace(), SimpleNamespace(pool_namespace='result-geometry-grid-test'))
+    connection = mariadb.connect(autocommit=True, **LIVE)
+    database = 'cdeadmin_geo_grid_test'
+    try:
+        cursor = connection.cursor()
+        cursor.execute('CREATE DATABASE IF NOT EXISTS ' + database)
+        cursor.execute('CREATE TABLE %s.places(id INT PRIMARY KEY, shape GEOMETRY, label VARCHAR(20))' % database)
+        cursor.execute("INSERT INTO %s.places VALUES (1, ST_GeomFromText('POINT(1 2)'), 'a')" % database)
+        page = provider.MARIADB_ADMINISTRATION.read_rows(client, {
+            '_provider_route': {'route_id': 'grid-geometry-test', 'host': LIVE['host']},
+            'target_resource': {'resource_id': 'table:%s:places' % database, 'resource_kind': 'table', 'display_name': 'places',
+                                'display_path': [database, 'places']},
+            'limit': 10,
+        }, connection=connection)
+        cursor.execute('DROP DATABASE ' + database)
+    finally:
+        try:
+            connection.cursor().execute('DROP DATABASE IF EXISTS ' + database)
+        finally:
+            connection.close()
+    columns = {c['name']: c for c in page['columns']}
+    assert is_geometry(columns['shape']) and not is_geometry(columns['id']) and not is_geometry(columns['label'])

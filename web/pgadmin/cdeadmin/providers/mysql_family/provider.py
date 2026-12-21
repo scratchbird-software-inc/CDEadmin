@@ -3509,6 +3509,8 @@ def _create_client(profile, permissions, context):
         from pgadmin.cdeadmin.sdk import load_optional_module
         load_optional_module('mysql.connector')
         from . import mysql_values
+    else:
+        from . import mariadb_values
     module_name = (
         'mysql.connector' if profile is MYSQL_PROFILE else 'mariadb'
     )
@@ -3554,7 +3556,7 @@ def _create_client(profile, permissions, context):
         query_parameter_normalizer=(
             mysql_values.parameters if profile is MYSQL_PROFILE else None),
         query_columns_reader=(
-            mysql_values.columns if profile is MYSQL_PROFILE else None),
+            mysql_values.columns if profile is MYSQL_PROFILE else mariadb_values.columns),
         administration=(
             MYSQL_ADMINISTRATION if profile is MYSQL_PROFILE
             else MARIADB_ADMINISTRATION
