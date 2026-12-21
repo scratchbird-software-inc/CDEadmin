@@ -30,6 +30,7 @@ import { computeKano } from './kano.js';
 import { computeSpag } from './spag.js';
 import { computeOoo } from './ooo.js';
 import { computeQplan } from './qplan.js';
+import { computeAdr } from './adr.js';
 import { computeSmap } from './smap.js';
 import { computeDd } from './dd.js';
 import { computeScen } from './scen.js';
@@ -884,6 +885,15 @@ export function completeProfileDiagnostics(view, records, review = false) {
         const objects = nodes.filter(n => role(n) === 'object');
         const mine = links.filter(l => role(l.item) === 'sysml.trace');
         const found = computeQplan(objects.map(n => { const x = object(meta(n, 'x_qplan')); return { key: key(n), title: text(n.record.title) || text(n.record.name), kind: x.kind, number: x.number, owner: x.owner, note: x.note, characteristics: x.characteristics, methods: x.methods, criteria: x.criteria, evidence: x.evidence }; }), mine.map(l => ({ key: key(l.item), from: key(l.from), to: key(l.to) })), getPath(view.record, 'projection.options.plan'), new Set(nodes.map(n => key(n))));
+        const targets = new Map([...nodes.map(n => [key(n), n.ref]), ...mine.map(l => [key(l.item), l.item.ref])]);
+        for (const f of found.issues)
+            issue(f.code, f.message, (f.key ? targets.get(f.key) : undefined) ?? view.ref, f.error || (f.incomplete && review) ? 'error' : 'warning');
+    }
+    if (profileId === 'adr.log@1') {
+        // The log name and a missing status (warnings while drafting, errors in a review), an unknown status word, a link to something that is not a record, from a record to itself or closing a cycle (errors); a decided record with no decision, a record with no context, a record number or a link written twice, a superseded record and the links that disagree and a log with no record are warnings (the checks are in adr.ts). Nothing here judges a decision.
+        const objects = nodes.filter(n => role(n) === 'object');
+        const mine = links.filter(l => role(l.item) === 'sysml.trace');
+        const found = computeAdr(objects.map(n => { const x = object(meta(n, 'x_adr')); return { key: key(n), title: text(n.record.title) || text(n.record.name), number: x.number, status: x.status, date: x.date, context: x.context, decision: x.decision, alternatives: x.alternatives, rationale: x.rationale, consequences: x.consequences }; }), mine.map(l => ({ key: key(l.item), from: key(l.from), to: key(l.to) })), getPath(view.record, 'projection.options.adr_log'), new Set(nodes.map(n => key(n))));
         const targets = new Map([...nodes.map(n => [key(n), n.ref]), ...mine.map(l => [key(l.item), l.item.ref])]);
         for (const f of found.issues)
             issue(f.code, f.message, (f.key ? targets.get(f.key) : undefined) ?? view.ref, f.error || (f.incomplete && review) ? 'error' : 'warning');

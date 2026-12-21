@@ -23,6 +23,7 @@ import { computeAffinity, affinityCaption, affinityCount, AFFINITY_PER_ROW } fro
 import { computeNgt, ngtCaption, ngtCount, ngtNumber, ngtPeople } from '../../profiles/src/ngt.js';
 import { computeOoo, oooCaption, oooStageName } from '../../profiles/src/ooo.js';
 import { computeQplan, qplanCaption } from '../../profiles/src/qplan.js';
+import { computeAdr, adrCaption } from '../../profiles/src/adr.js';
 import { computeQfd, qfdBand, qfdCaption, qfdNumber } from '../../profiles/src/qfd.js';
 import { computeKano, kanoCaption, KANO_ANSWERS, KANO_CATEGORIES } from '../../profiles/src/kano.js';
 import { computeSpag, spagCaption, spagLengthText } from '../../profiles/src/spag.js';
@@ -2791,6 +2792,152 @@ function qplanSheet(entries, all, frame, viewProperties, view) {
         noteOut.push(changed(note, b, note.item.primitives.length ? note.item.primitives.map(moved) : [box(b, '#fff7d6', '#d4b84a', 1)], titleOf(note.definition.record)));
     }
     return [...out, ...blockOut, ...linkOut, ...badgeOut, ...noteOut];
+}
+/**
+ * adr.log@1 (catalogue C087): one architecture decision log. A header band holds the log name (and the optional note) as written; under it the records stand as cards, one under the other in the order written. A card holds
+ * a coloured chip with the status word, the number, the title, the date and the sections Context, Decision, Alternatives (one bullet each), Rationale and Consequences, each only when it was written. The supersession links
+ * (sysml.trace connectors, written from the NEWER record to the OLDER one) are arrows in a column to the left of the cards, each with a number badge (the conventions of the quality plan); the numbered list under the caption
+ * gives each as "n. A supersedes B", so no authored text is ever left out. Cards grow to hold every word. The records, the checks and the caption come from computeAdr (the rules are in ADR-RULES.md); nothing here decides or
+ * judges a decision. Every number is a fixed constant or the label estimate (graphLabelBounds): the arithmetic is in rendering-adr.md.
+ */
+function adrLog(entries, all, frame, viewProperties, view) {
+    const options = object(pathValue(viewProperties, 'projection.options'));
+    const nodes = entries.filter(e => e.definition.record.category !== 'relation'), edges = entries.filter(e => e.definition.record.category === 'relation');
+    const objects = nodes.filter(n => n.definition.record.role === 'object'), notesIn = nodes.filter(n => n.definition.record.role === 'note');
+    const key = (e) => refKey(e.definition.ref), byKey = new Map(objects.map(n => [key(n), n]));
+    const linkEnds = edges.map(e => { const a = endEntry(e, 0, objects, all), b = endEntry(e, 1, objects, all); return [e, a && b ? [a, b] : undefined]; });
+    const result = computeAdr(objects.map(n => { const x = object(metadata(n.definition.record, 'x_adr')); return { key: key(n), title: titleOf(n.definition.record), number: x.number, status: x.status, date: x.date, context: x.context, decision: x.decision, alternatives: x.alternatives, rationale: x.rationale, consequences: x.consequences }; }), linkEnds.flatMap(([e, p]) => p ? [{ key: key(e), from: key(p[0]), to: key(p[1]) }] : []), options.adr_log);
+    const trimmed = (v) => typeof v === 'string' ? v.trim() : '', log = trimmed(options.adr_log), note = trimmed(options.adr_note);
+    const PAD = 12, CARD_PAD = 8, CARD_MIN = 520, CARD_GAP = 16, CHIP_H = 20, CHIP_GAP = 10, TEXT = 12, LINE = 15, SMALL = 11, SMALL_LINE = 14, TITLE = 14, TITLE_LINE = 18, NUM = 13, NUM_LINE = 17, BULLET = 14, SECTION_GAP = 8, MIN_CARD = 40;
+    const LANE0 = 16, LANE_STEP = 22, BADGE_R = 9, HEAD = 10, HEAD_HALF = 4, LIST_LINE = 17, LIST_GAP = 6, LIST_INDENT = 28, LIST_SIZE = 13;
+    const ink = '#1e293b', slate = '#64748b', label_ = '#475569', line_ = '#94a3b8', pale = '#cbd5e1', blue = '#1d4ed8';
+    // The chip of each status word: a white chip (the night theme turns it into the surface colour, and the word takes the ink of the theme) with an outline and a dot of one mid-tone colour that is seen on both a light and a dark surface; any other word has a grey chip.
+    const chips = { proposed: '#d97706', accepted: '#16a34a', rejected: '#dc2626', deprecated: '#94a3b8', superseded: '#8b5cf6' };
+    const wrap = (text, limit, size) => {
+        const lines = [];
+        let current = '';
+        for (const word of text.split(/\s+/).filter(Boolean)) {
+            if (current && graphLabelBounds(current + ' ' + word, 0, 0, size).width > limit) {
+                lines.push(current);
+                current = word;
+            }
+            else
+                current = current ? current + ' ' + word : word;
+        }
+        if (current)
+            lines.push(current);
+        return lines;
+    };
+    const widest = (text, size) => Math.max(0, ...text.split(/\s+/).filter(Boolean).map(w => Math.ceil(graphLabelBounds(w, 0, 0, size).width)));
+    const round = (v) => Math.round(v * 100) / 100;
+    const out = [];
+    const owner = objects[0] ?? nodes[0];
+    if (!owner)
+        return out;
+    const records = result.records, left = frame.x + 32, top = frame.y + 64;
+    const chipW = (status) => status ? Math.ceil(graphLabelBounds(status, 0, 0, SMALL).width) + 26 : 0;
+    const sections = (r) => [['Context', r.context], ['Decision', r.decision], ['Alternatives', ''], ['Rationale', r.rationale], ['Consequences', r.consequences]].filter(([n, t]) => n === 'Alternatives' ? r.alternatives.length : t);
+    // The width of every card: at least 520, or more when one word of any card needs it.
+    const need = (r) => Math.max(chipW(r.status) + (r.status ? CHIP_GAP : 0) + widest(r.number, NUM), widest(r.title, TITLE), widest(r.date, TEXT), widest(r.context, TEXT), widest(r.decision, TEXT), widest(r.rationale, TEXT), widest(r.consequences, TEXT), ...r.alternatives.map(a => BULLET + widest(a, TEXT)), 90) + 2 * PAD;
+    const cardW = Math.max(CARD_MIN, ...records.map(need)), textW = cardW - 2 * PAD;
+    const L = result.links.length, flowW = L ? LANE0 + LANE_STEP * (L - 1) + BADGE_R + 12 : 0, totalW = flowW + cardW, cardX = left + flowW;
+    // The header band: the log name, then the note as written.
+    const bandW = Math.max(totalW, 360, widest(log, 16) + 2 * PAD, widest(note, NUM) + 2 * PAD), bandText = bandW - 2 * PAD;
+    const logLines = log ? wrap(log, bandText, 16) : [], noteLines = note ? wrap(note, bandText, NUM) : [];
+    let y = top;
+    if (logLines.length || noteLines.length) {
+        const height = CARD_PAD + 20 * logLines.length + (logLines.length && noteLines.length ? 4 : 0) + NUM_LINE * noteLines.length + CARD_PAD, b = { x: left, y: top, width: bandW, height };
+        const prims = [rounded(b, '#eff6ff', blue, 8, 1.5)];
+        logLines.forEach((l, j) => prims.push(label(l, left + PAD, top + CARD_PAD + 16 + 20 * j, 16, ink, { 'font-weight': 700 })));
+        const sy = top + CARD_PAD + 20 * logLines.length + (logLines.length ? 4 : 0);
+        noteLines.forEach((l, j) => prims.push(label(l, left + PAD, sy + NUM + NUM_LINE * j, NUM, ink)));
+        out.push(mark(owner, view, 'adr-band', b, prims, [log ? 'Log: ' + log : '', note].filter(Boolean).join('. ')));
+        y = top + height + CARD_GAP;
+    }
+    // The cards, in the order written.
+    const cardOut = [], blocks = new Map();
+    records.forEach((r, i) => {
+        const x0 = cardX + PAD, p = [], cw = chipW(r.status), ox = cw ? cw + CHIP_GAP : 0;
+        const numLines = r.number ? wrap(r.number, textW - ox, NUM) : [], titleLines = r.title ? wrap(r.title, textW, TITLE) : [], dateLines = r.date ? wrap(r.date, textW, TEXT) : [];
+        const headH = Math.max(cw ? CHIP_H : 0, NUM_LINE * numLines.length);
+        let cy = y + PAD;
+        const body = [];
+        if (cw) {
+            const colour = chips[r.status] ?? '#94a3b8';
+            body.push(rounded({ x: x0, y: cy, width: cw, height: CHIP_H }, '#ffffff', colour, 10, 1.5), oval({ x: x0 + 6, y: cy + 6, width: 8, height: 8 }, colour, colour, 1), label(r.status, x0 + 18, cy + 14, SMALL, ink, { 'font-weight': 700 }));
+        }
+        numLines.forEach((l, j) => body.push(label(l, x0 + ox, cy + 15 + NUM_LINE * j, NUM, ink, { 'font-weight': 700 })));
+        cy += headH;
+        if (titleLines.length) {
+            cy += headH ? 6 : 0;
+            titleLines.forEach((l, j) => body.push(label(l, x0, cy + TITLE + TITLE_LINE * j, TITLE, ink, { 'font-weight': 600 })));
+            cy += TITLE_LINE * titleLines.length;
+        }
+        if (dateLines.length) {
+            cy += headH || titleLines.length ? 2 : 0;
+            dateLines.forEach((l, j) => body.push(label(l, x0, cy + TEXT + LINE * j, TEXT, label_)));
+            cy += LINE * dateLines.length;
+        }
+        for (const [name, text] of sections(r)) {
+            cy += cy > y + PAD ? SECTION_GAP : 0;
+            body.push(label(name, x0, cy + SMALL, SMALL, label_, { 'font-weight': 700 }));
+            cy += SMALL_LINE;
+            if (name === 'Alternatives') {
+                r.alternatives.forEach(a => { wrap(a, textW - BULLET, TEXT).forEach((l, j) => { if (!j)
+                    body.push(oval({ x: x0 + 1.5, y: cy + TEXT - 8.5, width: 5, height: 5 }, line_, line_, 1)); body.push(label(l, x0 + BULLET, cy + TEXT, TEXT, ink)); cy += LINE; }); });
+            }
+            else {
+                wrap(text, textW, TEXT).forEach(l => { body.push(label(l, x0, cy + TEXT, TEXT, ink)); cy += LINE; });
+            }
+        }
+        const height = Math.max(cy + PAD - y, MIN_CARD), b = { x: cardX, y, width: cardW, height };
+        p.push(rounded(b, '#ffffff', pale, 8, 1.5), ...body);
+        const e = byKey.get(r.key);
+        blocks.set(r.key, { top: y, height });
+        const desc = `Record ${r.name}: ${r.title}` + (r.status ? `, ${r.status}` : '');
+        cardOut.push(e ? changed(e, b, p, desc) : mark(owner, view, 'adr-record-' + i, b, p, desc));
+        y += height + CARD_GAP;
+    });
+    const cardsBottom = records.length ? y - CARD_GAP : y;
+    // The links: an arrow in the flow column from the middle of the newer card to the middle of the older card (several links that start or end at one card are 8 apart around the middle), in a lane of its own (22 apart, the first 16 from the left), arrowhead pointing into the card; the badge stands on the middle of the lane.
+    const linkOut = [], badgeOut = [], drawn = new Set(), byPair = new Map(result.links.map(l => [l.from + '\u0000' + l.to, l]));
+    for (const [edge, pair] of linkEnds) {
+        if (!pair)
+            continue;
+        const id = key(pair[0]) + '\u0000' + key(pair[1]), link = byPair.get(id), a = blocks.get(key(pair[0])), z = blocks.get(key(pair[1]));
+        if (!link || !a || !z || drawn.has(id))
+            continue;
+        drawn.add(id);
+        const spread = (side) => { const group = result.links.filter(l => l[side] === link[side]); return (group.indexOf(link) - (group.length - 1) / 2) * 8; };
+        const lane = left + LANE0 + LANE_STEP * (link.number - 1), ya = round(a.top + a.height / 2 + spread('from')), yz = round(z.top + z.height / 2 + spread('to')), base = cardX - HEAD;
+        const prims = [path(`M${cardX},${ya}H${lane}V${yz}H${base}`, 'none', slate, 1.5), polygon([[cardX, yz], [base, yz - HEAD_HALF], [base, yz + HEAD_HALF]], slate, slate, 1)];
+        const sa = records.find(r => r.key === key(pair[0])), sz = records.find(r => r.key === key(pair[1]));
+        linkOut.push(changed(edge, { x: lane, y: Math.min(ya, yz), width: cardX - lane, height: Math.abs(yz - ya) }, prims, `Link ${link.number}: ${sa?.name ?? ''} supersedes ${sz?.name ?? ''}`));
+        const mid = round((ya + yz) / 2), bb = { x: lane - BADGE_R, y: mid - BADGE_R, width: 2 * BADGE_R, height: 2 * BADGE_R };
+        badgeOut.push(mark(owner, view, 'adr-badge-' + link.number, bb, [oval(bb, '#ffffff', ink, 1.5), label(String(link.number), lane, round(mid + 4), SMALL, ink, { 'font-weight': 600, 'text-anchor': 'middle' })], `Link ${link.number}`));
+    }
+    // The caption under the cards, the numbered list under the caption, and the notes to the right.
+    const caption = adrCaption(result), strip = { x: left, y: cardsBottom + 24, width: graphLabelBounds(caption, 0, 0, 13).width + 16, height: 28 };
+    out.push(mark(owner, view, 'adr-summary', strip, [rounded(strip, '#f8fafc', line_, 6, 1), label(caption, strip.x + 8, strip.y + 19, 13, ink, { 'font-weight': 600 })], caption));
+    const named = new Map(records.map(r => [r.key, r.name]));
+    const listW = Math.max(totalW, ...result.links.flatMap(l => [LIST_INDENT + widest(named.get(l.from) ?? '', LIST_SIZE), LIST_INDENT + widest(named.get(l.to) ?? '', LIST_SIZE)]));
+    let ly = strip.y + strip.height + 20;
+    for (const link of result.links) {
+        const text = `${named.get(link.from)} supersedes ${named.get(link.to)}`, lines = wrap(text, listW - LIST_INDENT, LIST_SIZE), b = { x: left, y: ly, width: listW, height: LIST_LINE * lines.length };
+        out.push(mark(owner, view, 'adr-list-' + link.number, b, [label(`${link.number}.`, left, ly + 13, LIST_SIZE, ink, { 'font-weight': 600 }), ...lines.map((l, i) => label(l, left + LIST_INDENT, ly + 13 + LIST_LINE * i, LIST_SIZE, ink))], `${link.number}. ${text}`));
+        ly += b.height + LIST_GAP;
+    }
+    const noteOut = [];
+    let noteY = top;
+    for (const n of notesIn) {
+        const b = { x: left + Math.max(bandW, totalW) + 24, y: noteY, width: 220, height: n.item.bounds.height || 80 };
+        noteY += b.height + 20;
+        // The note's own drawing is made where the note stands in the view; it is moved by the difference between that place and the place it takes beside the log (text, rectangles and ellipses; other shapes are not moved).
+        const dx = b.x - n.item.bounds.x, dy = b.y - n.item.bounds.y;
+        const moved = (q) => q.kind === 'text' ? { ...q, runs: q.runs.map(r => ({ ...r, x: r.x + dx, y: r.y + dy })) } : q.kind === 'rect' || q.kind === 'ellipse' ? { ...q, bounds: { ...q.bounds, x: q.bounds.x + dx, y: q.bounds.y + dy } } : q;
+        noteOut.push(changed(n, b, n.item.primitives.length ? n.item.primitives.map(moved) : [box(b, '#fff7d6', '#d4b84a', 1)], titleOf(n.definition.record)));
+    }
+    return [...out, ...cardOut, ...linkOut, ...badgeOut, ...noteOut];
 }
 /**
  * smap.map@1 (catalogue C015): one strategy map. The perspectives (containers) are horizontal bands stacked top to bottom in the order written, each labelled on the left;
@@ -7279,6 +7426,8 @@ export function projectGraphProfile(snapshot, view, entries, options = {}) {
         return { entries: resolvedText(oooRecord(entries, all, frame, options.viewProperties ?? view.record, view), profile), diagnostics, unavailable };
     if (profile === 'qplan.sheet@1')
         return { entries: resolvedText(qplanSheet(entries, all, frame, options.viewProperties ?? view.record, view), profile), diagnostics, unavailable };
+    if (profile === 'adr.log@1')
+        return { entries: resolvedText(adrLog(entries, all, frame, options.viewProperties ?? view.record, view), profile), diagnostics, unavailable };
     if (profile === 'spc.chart@1')
         return { entries: resolvedText(spcChart(entries, frame, options.viewProperties ?? view.record, view), profile), diagnostics, unavailable };
     if (profile === 'qfd.house@1')
