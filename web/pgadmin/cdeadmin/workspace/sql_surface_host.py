@@ -1196,6 +1196,8 @@ def generate_universal_object_sql(
     native_ddl = str(
         props.get('ddl')
         or props.get('source')
+        # the MySQL-family catalogs keep the server's complete SHOW CREATE statement here, and say whether it was read
+        or (props.get('definition') if props.get('definition_available') else None)
         or inspected.get('ddl')
         or inspected.get('source')
         or ''
