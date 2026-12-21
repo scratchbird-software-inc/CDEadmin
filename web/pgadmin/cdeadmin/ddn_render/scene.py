@@ -405,7 +405,17 @@ PROCESS_MODULES = {
     'check.sheet@1': 'proc_check', 'spc.chart@1': 'proc_spc', 'qfd.house@1': 'proc_qfd', 'kano.model@1': 'proc_kano', 'spag.diagram@1': 'proc_spag',
     'qplan.sheet@1': 'proc_qplan',
     # DDN revision 2c1554e6d (2026-12-21): the architecture decision log, cases 1327 to 1351.
-    'adr.log@1': 'proc_adr'}
+    'adr.log@1': 'proc_adr',
+    # DDN revision 2c1554e6d: the threat model, cases 1352 to 1383.
+    'tm.model@1': 'proc_tm',
+    # DDN revision 2c1554e6d: the control-to-evidence map, cases 1437 to 1460.
+    'cte.map@1': 'proc_cte',
+    # DDN revision 2c1554e6d: the AI risk assessment record, cases 1411 to 1436.
+    'air.risk@1': 'proc_air',
+    # DDN revision 2c1554e6d: the risk response plan, cases 1461 to 1488.
+    'rrp.plan@1': 'proc_rrp',
+    # DDN revision 2c1554e6d: the cybersecurity current and target profile, cases 1384 to 1410.
+    'csf.profile@1': 'proc_csf'}
 
 
 def _with_cards(items: list[dict[str, Any]], cards: Mapping[str, dict[str, Any]]) -> list[dict[str, Any]]:

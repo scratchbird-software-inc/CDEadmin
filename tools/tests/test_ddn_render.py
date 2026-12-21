@@ -38,7 +38,10 @@ class MeasurementTests(unittest.TestCase):
             # such pair counts like a comma. Another bold string holds one such pair without the effect, so a pair may count or not (finding for the owner).
             commas = (entry['text'].count(',') + entry['text'].count('. ')) if entry['weight'] >= 600 else 0
             extra = entry['size'] * 0.0306 * (entry['weight'] - 400) / 300
-            pairs = entry['text'].count('. ') if entry['weight'] >= 600 else 0
+            # 2026-12-21 (case 1415, "LOAN APPLICANTS ,credit OFFICERS"): a bold comma written straight before a letter may also go without the effect (the other commas
+            # in the set, with a space or an end after them, always have it); such a comma may count or not (finding for the owner).
+            tight = len(re.findall(r',(?=[A-Za-z])', entry['text'])) if entry['weight'] >= 600 else 0
+            pairs = (entry['text'].count('. ') if entry['weight'] >= 600 else 0) + tight
             known = commas and any(abs(abs(measured - entry['width']) - extra * (commas - skipped)) < 0.1 * commas for skipped in range(pairs + 1))
             if abs(measured - entry['width']) > 0.01 and not known:
                 outside.append((entry['text'], entry['size'], entry['weight'], entry['width'], round(measured, 3)))

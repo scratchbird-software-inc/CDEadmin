@@ -22,6 +22,7 @@ from pgadmin.cdeadmin.ddn_render.card import absolute  # noqa: E402
 CONFORMANCE = Path(os.environ.get('CDEADMIN_DDN_CONFORMANCE', '/home/dcalford/Sandbox/Diagram-Design-Notation/standard/conformance'))
 TOLERANCE = 0.02
 # Cases 383 and 010 matched after the 2026-12-16 refresh (DDN revision 0e72a0af0) and left the list, as did 397, 398, 404, 426, 443 and 477 below.
+# The case number is matched whole (a three-digit entry once also caught cases 1470 to 1479).
 KNOWN_DIFFERENT = {
     '006', '147', '176',
 }
@@ -89,7 +90,7 @@ class ConformanceSet(unittest.TestCase):
 
     def test_every_case_outside_the_known_findings_matches(self):
         failing = sorted(n for n, v in self.results.items()
-                         if v != 'ok' and n[:3] not in KNOWN_DIFFERENT and profile_of(n) not in NOT_YET_DRAWN)
+                         if v != 'ok' and n.split('-')[0] not in KNOWN_DIFFERENT and profile_of(n) not in NOT_YET_DRAWN)
         self.assertEqual(failing, [])
 
     def test_a_profile_that_is_now_drawn_leaves_the_not_yet_drawn_list(self):
@@ -101,7 +102,7 @@ class ConformanceSet(unittest.TestCase):
         self.assertEqual(drawn, [], 'remove these from NOT_YET_DRAWN')
 
     def test_a_known_finding_that_now_matches_leaves_the_list(self):
-        fixed = sorted(n for n, v in self.results.items() if v == 'ok' and n[:3] in KNOWN_DIFFERENT)
+        fixed = sorted(n for n, v in self.results.items() if v == 'ok' and n.split('-')[0] in KNOWN_DIFFERENT)
         self.assertEqual(fixed, [], 'remove these from KNOWN_DIFFERENT')
 
 
