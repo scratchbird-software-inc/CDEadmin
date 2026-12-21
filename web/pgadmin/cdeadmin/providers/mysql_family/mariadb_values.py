@@ -33,8 +33,19 @@ def value(item):
         'MariaDB result requires exact native decoding')
 
 
+def _type_names():
+    """The connector's field type names by code (``FIELD_TYPE``). The DB-API description gives only the code, and the editor matches names (the
+    language profile's ``result_geometry.native_types``, for example), so a code is named here; one the connector does not name stays its number."""
+    try:
+        from mariadb.constants import FIELD_TYPE
+    except ImportError:  # no connector, no result to describe
+        return {}
+    return {getattr(FIELD_TYPE, key): key for key in dir(FIELD_TYPE) if key.isupper() and isinstance(getattr(FIELD_TYPE, key), int)}
+
+
 def columns(cursor):
     descriptions = cursor.description or ()
+    type_names = _type_names()
     metadata = cursor.metadata or {}
     bases = [str(item[0]) or f'column_{i + 1}'
              for i, item in enumerate(descriptions)]
@@ -56,7 +67,7 @@ def columns(cursor):
         flags = native.get('flags')
         result.append({
             'name': name, 'native_name': str(item[0]), 'ordinal': i,
-            'native_type': str(item[1]), 'native_type_code': item[1],
+            'native_type': type_names.get(item[1], str(item[1])), 'native_type_code': item[1],
             'nullable': item[6] if len(item) > 6 else None,
             'unsigned': bool(flags & 32) if flags is not None else None,
             'native_metadata': native,
