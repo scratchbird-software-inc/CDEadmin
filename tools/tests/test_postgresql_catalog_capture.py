@@ -68,3 +68,15 @@ def test_capture_cannot_borrow_existing_transaction():
     with pytest.raises(ValueError, match='own idle'):
         capture(connection, 16384)
     connection.execute.assert_not_called()
+
+
+def test_capture_leaves_out_internal_triggers_and_composite_relations():
+    """The tree listed FK constraint triggers (tgisinternal) and a composite type's pg_class row as objects.
+
+    Found in the G-5 click-through: internal triggers cannot be edited or dropped, and composite types are edited
+    under Types, so listing the relation row duplicated them.
+    """
+    from pgadmin.cdeadmin.providers.postgresql.catalog_capture import CATALOGS
+    by_catalog = {row[0]: row for row in CATALOGS}
+    assert by_catalog['pg_trigger'][5] == 'NOT c.tgisinternal'
+    assert "'c'" not in by_catalog['pg_class'][5]
