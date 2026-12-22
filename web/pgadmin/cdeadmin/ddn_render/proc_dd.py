@@ -51,8 +51,8 @@ def analyse(phases: list[dict[str, Any]], records: list[dict[str, Any]], links: 
     records: key, title, kind, round, source, note; links: key, from, to, why)."""
     issues: list[dict[str, Any]] = []
 
-    def issue(code: str, message: str, target: str, severity: str) -> None:
-        issues.append({'code': code, 'severity': severity, 'message': message, 'target': target})
+    def issue(code: str, message: str, target: str, severity: str, incomplete: bool = False) -> None:
+        issues.append({'code': code, 'severity': severity, 'message': message, 'target': target, **({'incomplete': True} if incomplete else {})})
 
     keys = {r['key'] for r in records}
     fixed: dict[str, tuple[dict[str, Any], list[str]]] = {}
@@ -61,7 +61,7 @@ def analyse(phases: list[dict[str, Any]], records: list[dict[str, Any]], links: 
     for phase in phases:
         kind = phase['kind'].strip() if isinstance(phase['kind'], str) else phase['kind']
         if kind is None or kind == '':
-            issue('DDN-DD-KIND', 'This phase has no kind: write x_dd.kind phase', phase['key'], 'warning')
+            issue('DDN-DD-KIND', 'This phase has no kind: write x_dd.kind phase', phase['key'], 'warning', True)
         elif kind != 'phase':
             issue('DDN-DD-KIND', 'The kind of a phase must be phase', phase['key'], 'error')
         mine: list[str] = []
@@ -75,7 +75,7 @@ def analyse(phases: list[dict[str, Any]], records: list[dict[str, Any]], links: 
             if word:
                 issue('DDN-DD-PHASE', 'The phase word "%s" is not discover, define, develop or deliver: this phase is drawn after the four' % word, phase['key'], 'error')
             else:
-                issue('DDN-DD-PHASE', 'This phase has no x_dd.phase: write discover, define, develop or deliver; it is drawn after the four', phase['key'], 'warning')
+                issue('DDN-DD-PHASE', 'This phase has no x_dd.phase: write discover, define, develop or deliver; it is drawn after the four', phase['key'], 'warning', True)
             extras.append((phase, 'unknown', mine))
             continue
         if word in fixed:
@@ -96,7 +96,7 @@ def analyse(phases: list[dict[str, Any]], records: list[dict[str, Any]], links: 
     cleaned = [{**r, 'kind': _clean(r['kind']), 'round': _clean(r['round']), 'source': _clean(r['source']), 'note': _clean(r['note'])} for r in records]
     for r in cleaned:
         if not r['kind']:
-            issue('DDN-DD-KIND', 'This record has no kind: write x_dd.kind research, problem, concept or evidence', r['key'], 'warning')
+            issue('DDN-DD-KIND', 'This record has no kind: write x_dd.kind research, problem, concept or evidence', r['key'], 'warning', True)
         elif r['kind'] not in KINDS:
             issue('DDN-DD-KIND', 'The kind of a record must be research, problem, concept or evidence', r['key'], 'error')
         if r['key'] not in taken:
@@ -122,7 +122,7 @@ def analyse(phases: list[dict[str, Any]], records: list[dict[str, Any]], links: 
         seen.add(pair)
         kept.append({'key': link['key'] or '%s\x00%s' % pair, 'from': link['from'], 'to': link['to'], 'why': _clean(link['why']), 'number': len(kept) + 1})
         if not _clean(link['why']):
-            issue('DDN-DD-WHY', 'This arrow has no why text: say in words what led from one record to the other', target, 'warning')
+            issue('DDN-DD-WHY', 'This arrow has no why text: say in words what led from one record to the other', target, 'warning', True)
     touched = {k for link in kept for k in (link['from'], link['to'])}
     if len(records) >= 2:
         for r in records:

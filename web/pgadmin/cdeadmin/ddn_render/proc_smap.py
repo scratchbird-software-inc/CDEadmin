@@ -47,7 +47,8 @@ def _judge(kind: Any, want: str, what: str, key: str, out: list[dict[str, Any]])
     """A missing kind is only incomplete (a warning while drafting), an unknown one is an error, a known kind in the wrong place is a perspective error."""
     written = kind.strip() if isinstance(kind, str) else kind
     if written is None or written == '':
-        out.append({'code': 'DDN-SMAP-KIND', 'severity': 'warning', 'message': 'This %s has no kind: write x_smap.kind %s' % (what, want), 'target': key})
+        out.append({'code': 'DDN-SMAP-KIND', 'severity': 'warning', 'message': 'This %s has no kind: write x_smap.kind %s' % (what, want), 'target': key,
+                    'incomplete': True})
     elif written == want:
         return
     elif written in ('perspective', 'objective'):
@@ -91,7 +92,7 @@ def analyse(bands: list[dict[str, Any]], objectives: list[dict[str, Any]], links
         seen.add(pair)
         kept.append(link)
         if not _clean(link['hypothesis']):
-            issues.append({'code': 'DDN-SMAP-HYPOTHESIS', 'severity': 'warning', 'target': link['key'],
+            issues.append({'code': 'DDN-SMAP-HYPOTHESIS', 'severity': 'warning', 'target': link['key'], 'incomplete': True,
                            'message': 'This link has no hypothesis text: say in words what you believe, because a bare arrow can be read as proven'})
     touched = {k for link in kept for k in (link['from'], link['to'])}
     if len(objectives) >= 2:

@@ -18,8 +18,8 @@ from __future__ import annotations
 from typing import Any, Mapping
 
 from . import parse
-from .proc_phases import (GREEN, LINE_GREY, RED, SLATE, box, caption_item, estimate, figure, gather, is_number, item, label, line, note_items, oval, path, polygon, rounded,
-                          setting, text_of, title_of, wrap)
+from .proc_phases import (GREEN, LINE_GREY, RED, SLATE, box, caption_item, chosen_elements, estimate, figure, gather, is_number, item, label, line, note_items, oval, path, polygon, rounded,
+                          setting, text_of, title_of, wrap, _member_ids)
 
 PHASES = ('define', 'measure', 'analyze', 'improve', 'control')
 COLOURS = {'define': ('#eff6ff', '#3b82f6'), 'measure': ('#fffbeb', '#d97706'), 'analyze': ('#f5f3ff', '#7c3aed'), 'improve': ('#f0fdfa', '#0d9488'), 'control': ('#fdf2f8', '#db2777')}
@@ -91,7 +91,87 @@ class _Entry:
         return item(self.record.id, x + PAD, y, ENTRY_W, self.height, prims)
 
 
+def _given(value: Any) -> bool:
+    return value is not None and not (isinstance(value, str) and value.strip() == '')
+
+
+def _diagnostic(code: str, message: str, key: str | None, *, error: bool = False, incomplete: bool = False) -> dict[str, Any]:
+    """The severity of a DMAIC issue, as ``completeProfileDiagnostics`` gives it: a missing phase name or an entry in no phase is only incomplete (a warning in a draft, an
+    error in a review, ``scene.apply_review``), every other phase issue and a measure that is not a number are errors, the rest warnings."""
+    return {'code': code, 'severity': 'error' if error else 'warning', 'message': message, 'target': key or 'view', **({'incomplete': True} if incomplete else {})}
+
+
+def issues(view: parse.Record, document: Mapping[str, Any]) -> list[dict[str, Any]]:
+    """``computeDmaic``'s issues: five phases, each named once; entries in a phase; baseline and target are numbers; a passed gate does not follow an open one."""
+    chosen = chosen_elements(view, document)
+    elements = [r for r in document['records'] if r.kind == 'element']
+    entries = [r for r in chosen if r.role == 'object']
+    by_id = {e.id: e for e in entries}
+    out: list[dict[str, Any]] = []
+    built: set[str] = set()
+
+    def build_entry(entry: parse.Record) -> None:
+        x = setting(entry, 'x_dmaic')
+        if text_of(x.get('kind')) != 'measure':
+            return
+        for name in ('baseline', 'target'):
+            if _given(x.get(name)) and not is_number(x.get(name)):
+                out.append(_diagnostic('DDN-DMAIC-NUMBER', '%s: the %s must be a number' % (title_of(entry), name), entry.id, error=True))
+    placed: dict[str, str] = {}
+    in_container: set[str] = set()
+    claimed: dict[str, parse.Record] = {}
+    held: dict[str, list[parse.Record]] = {p: [] for p in PHASES}
+    for container in (r for r in chosen if r.role == 'container'):
+        written = text_of(setting(container, 'x_dmaic').get('phase'))
+        phase: str | None = None
+        if not written:
+            out.append(_diagnostic('DDN-DMAIC-PHASE', 'A phase needs x_dmaic.phase: define, measure, analyze, improve or control', container.id, incomplete=True))
+        elif written not in PHASES:
+            out.append(_diagnostic('DDN-DMAIC-PHASE', '"%s" is not a DMAIC phase: use define, measure, analyze, improve or control' % written, container.id, error=True))
+        elif written in claimed:
+            out.append(_diagnostic('DDN-DMAIC-PHASE', 'Two containers are the %s phase; their entries are drawn together in it' % written, container.id, error=True))
+            phase = written
+        else:
+            claimed[written] = container
+            phase = written
+        for member in _member_ids(container, elements):
+            if member not in by_id:
+                continue
+            if member in in_container:
+                out.append(_diagnostic('DDN-DMAIC-PHASE', 'An entry can be in only one phase', container.id, error=True))
+                continue
+            in_container.add(member)
+            build_entry(by_id[member])
+            built.add(member)
+            if phase:
+                held[phase].append(by_id[member])
+                placed[member] = phase
+    for entry in entries:
+        if entry.id in placed:
+            continue
+        if entry.id not in built:
+            build_entry(entry)
+        if entry.id not in in_container:
+            out.append(_diagnostic('DDN-DMAIC-PHASE', 'This entry is in no phase; it is listed under the picture', entry.id, incomplete=True))
+    for phase in PHASES:
+        if not held[phase]:
+            out.append(_diagnostic('DDN-DMAIC-EMPTY', 'The %s phase has no entries' % phase, claimed[phase].id if phase in claimed else None))
+    open_gates: list[str] = []
+    for phase in PHASES:
+        owner = claimed.get(phase)
+        passed = phase != 'control' and owner is not None and text_of(setting(owner, 'x_dmaic').get('gate')) == 'passed'
+        if passed and owner is not None:
+            if open_gates:
+                out.append(_diagnostic('DDN-DMAIC-ORDER', 'The %s gate is passed but the %s gate is still open' % (phase, open_gates[0]), owner.id))
+            if not any(text_of(setting(e, 'x_dmaic').get('kind')) in ('evidence', 'artifact') for e in held[phase]):
+                out.append(_diagnostic('DDN-DMAIC-EVIDENCE', 'The %s gate is passed but the phase has no entry of kind evidence or artifact to review' % phase, owner.id))
+        else:
+            open_gates.append(phase)
+    return out
+
+
 def build(view: parse.Record, document: Mapping[str, Any], diagnostics: list[dict[str, Any]]) -> tuple[list[dict[str, Any]], tuple[float, float] | None] | None:
+    diagnostics.extend(issues(view, document))
     found = gather(view, document, 'x_dmaic', 'phase', PHASES)
     entries = {phase: [_Entry(r) for r in found.entries[phase]] for phase in PHASES}
 

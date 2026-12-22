@@ -61,8 +61,40 @@ def _members(column: parse.Record, nodes: list[parse.Record]) -> list[parse.Reco
     return [m for m in found if m.role not in ('note', 'container')]
 
 
+def issues(chosen: list[parse.Record]) -> list[dict[str, Any]]:
+    """The diagnostics of ``completeProfileDiagnostics`` for a board: a card is in one column (an error), a column holds no more cards than its WIP limit and a card in no
+    column is listed under the board (warnings). Nothing here is only incomplete, so a review changes no severity."""
+    out: list[dict[str, Any]] = []
+    owner: dict[str, str] = {}
+    for column in (n for n in chosen if n.role == 'container'):
+        members = column.props.get('members')
+        held = 0
+        for m in (members.get('items') or []) if isinstance(members, Mapping) else []:
+            member = m.get('id') if isinstance(m, Mapping) else m
+            if not isinstance(member, str):
+                continue
+            first = owner.get(member)
+            if first is not None and first != column.id:
+                out.append({'code': 'DDN-KANBAN-COLUMN', 'severity': 'error', 'message': 'A card can be in only one column', 'target': column.id})
+            elif first is None:
+                owner[member] = column.id
+                held += 1
+        wip = c.settings(column, 'x_kanban').get('wip')
+        if isinstance(wip, (int, float)) and not isinstance(wip, bool) and held > wip:
+            out.append({'code': 'DDN-KANBAN-WIP', 'severity': 'warning', 'message': 'Column holds %d cards but its limit is %s' % (held, _shown(wip)), 'target': column.id})
+    for n in chosen:
+        if n.role == 'object' and n.id not in owner:
+            out.append({'code': 'DDN-KANBAN-NOCOLUMN', 'severity': 'warning', 'message': 'This card is in no column; it is listed under the board', 'target': n.id})
+    return out
+
+
+def _shown(value: float) -> str:
+    return str(int(value)) if float(value).is_integer() else repr(float(value))
+
+
 def build(view: parse.Record, document: Mapping[str, Any], diagnostics: list[dict[str, Any]]) -> tuple[list[dict[str, Any]], tuple[float, float] | None] | None:
     chosen = c.chosen_elements(view, document)
+    diagnostics.extend(issues(chosen))
     ink = c.text_colour(view)
     columns = [n for n in chosen if n.role == 'container']
     parent_of: dict[str, str] = {}

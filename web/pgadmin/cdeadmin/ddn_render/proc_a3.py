@@ -16,6 +16,8 @@ from typing import Any, Mapping
 
 from . import parse
 from . import proc_kit_quality as kit
+from .proc_flow import parse_day
+from .proc_qplan import _issue
 
 SECTIONS = ('background', 'current', 'target', 'analysis', 'countermeasures', 'plan', 'followup')
 NAMES = {'background': 'Background', 'current': 'Current condition', 'target': 'Target', 'analysis': 'Analysis', 'countermeasures': 'Countermeasures', 'plan': 'Plan', 'followup': 'Follow-up'}
@@ -25,6 +27,81 @@ COLOURS = {'background': ('#eff6ff', '#3b82f6'), 'current': ('#fef2f2', '#dc2626
            'countermeasures': ('#fffbeb', '#d97706'), 'plan': ('#ecfeff', '#0891b2'), 'followup': ('#f7fee7', '#65a30d')}
 KIND_COLOURS = {'fact': ('#f1f5f9', '#475569'), 'measure': ('#fffbeb', '#b45309'), 'action': ('#f0fdfa', '#0f766e'), 'evidence': ('#fef9c3', '#a16207')}
 COUNTING = ('countermeasures', 'plan')
+KINDS = ('fact', 'measure', 'action', 'evidence')
+
+
+def issues(containers: list[parse.Record], objects: list[parse.Record]) -> list[dict[str, Any]]:
+    """``computeA3`` issues. A missing section name or an entry in no section is marked ``incomplete`` (warning in a draft, error in a review); an unknown or doubled section,
+    an entry in two sections, a due date that is not a day and a measure figure that is not a number are errors; empty, target, analysis and owner checks are warnings."""
+    out: list[dict[str, Any]] = []
+    by_id = {o.id: o for o in objects}
+    placed: set[str] = set()
+    in_container: set[str] = set()
+    claimed: dict[str, parse.Record] = {}
+    held: dict[str, list[parse.Record]] = {s: [] for s in SECTIONS}
+    checked: set[str] = set()
+
+    def kind_of(record: parse.Record) -> str:
+        written = kit.text_of(kit.section(record.props, 'x_a3').get('kind'))
+        return written if written in KINDS else ''
+
+    def entry(record: parse.Record) -> None:
+        if record.id in checked:
+            return
+        checked.add(record.id)
+        x = kit.section(record.props, 'x_a3')
+        title = kit.title_of(record)
+        kind = kind_of(record)
+        if kind == 'action':
+            due = kit.text_of(x.get('due'))
+            if due and parse_day(due) is None:
+                out.append(_issue('DDN-A3-DATE', '%s: the due date "%s" is not a date (use YYYY-MM-DD)' % (title, due), record.id, error=True))
+        elif kind == 'measure':
+            for name in ('baseline', 'target'):
+                raw = x.get(name)
+                if raw is not None and not (isinstance(raw, str) and raw.strip() == '') and kit.number_text(raw) is None:
+                    out.append(_issue('DDN-A3-NUMBER', '%s: the %s must be a number' % (title, name), record.id, error=True))
+
+    for container in containers:
+        written = kit.text_of(kit.section(container.props, 'x_a3').get('section'))
+        section = None
+        if not written:
+            out.append(_issue('DDN-A3-SECTION', 'A section needs x_a3.section: background, current, target, analysis, countermeasures, plan or followup', container.id, incomplete=True))
+        elif written not in SECTIONS:
+            out.append(_issue('DDN-A3-SECTION', '"%s" is not an A3 section: use background, current, target, analysis, countermeasures, plan or followup' % written, container.id, error=True))
+        elif written in claimed:
+            out.append(_issue('DDN-A3-SECTION', 'Two containers are the %s section; their entries are drawn together in it' % written, container.id, error=True))
+            section = written
+        else:
+            claimed[written] = container
+            section = written
+        for member in kit.member_ids(container):
+            if member not in by_id:
+                continue
+            if member in in_container:
+                out.append(_issue('DDN-A3-SECTION', 'An entry can be in only one section', container.id, error=True))
+                continue
+            in_container.add(member)
+            entry(by_id[member])
+            if section:
+                held[section].append(by_id[member])
+                placed.add(member)
+    unplaced = [o for o in objects if o.id not in placed]
+    for record in unplaced:
+        entry(record)
+        if record.id not in in_container:
+            out.append(_issue('DDN-A3-SECTION', 'This entry is in no section; it is listed under the sheet', record.id, incomplete=True))
+    for section in SECTIONS:
+        if not held[section]:
+            out.append(_issue('DDN-A3-EMPTY', 'The %s section has no entries' % NAMES[section], claimed[section].id if section in claimed else None))
+    if 'target' in claimed and not any(kind_of(r) == 'measure' and kit.number_text(kit.section(r.props, 'x_a3').get('target')) is not None for r in held['target']):
+        out.append(_issue('DDN-A3-TARGET', 'The Target section has no measure entry with a numeric target', claimed['target'].id))
+    if held['countermeasures'] and not held['analysis']:
+        out.append(_issue('DDN-A3-ANALYSIS', 'Countermeasures are written but the Analysis section has no entries: countermeasures need some analysis behind them', claimed['countermeasures'].id))
+    for record in [r for s in SECTIONS for r in held[s]] + unplaced:
+        if kind_of(record) == 'action' and not kit.text_of(kit.section(record.props, 'x_a3').get('owner')):
+            out.append(_issue('DDN-A3-OWNER', 'The action "%s" has no owner' % kit.title_of(record), record.id))
+    return out
 COL, GX, GY, SP, STRIP_H, STRIP_GAP, PAD, HEAD, COUNT_H, NUM_W, NUM_H = 390.0, 16.0, 16.0, 12.0, 32.0, 12.0, 10.0, 60.0, 22.0, 28.0, 24.0
 ENTRY_GAP, EPAD, LINE, SMALL, MIN_ENTRY, BADGE_H, ROW_GAP = 8.0, 10.0, 17.0, 14.0, 36.0, 16.0, 6.0
 ENTRY_W = COL - 2 * PAD
@@ -86,6 +163,7 @@ def build(view: parse.Record, document: Mapping[str, Any], diagnostics: list[dic
     objects = [r for r in elements if r.role == 'object']
     containers = [r for r in elements if r.role == 'container']
     entries = {r.id: _Entry(r) for r in objects}
+    diagnostics.extend(issues(containers, objects))
     owner_text, date_text = kit.text_of(kit.option(view, 'owner')), kit.text_of(kit.option(view, 'date'))
     stripped = bool(owner_text or date_text)
     left, top = 20.0, 64.0

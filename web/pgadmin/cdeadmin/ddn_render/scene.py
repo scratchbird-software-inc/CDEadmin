@@ -29,6 +29,7 @@ from typing import Any, Mapping, Sequence
 
 from .layout import LayoutLink, LayoutNode, Settings, graph_layout
 from . import proc_kit_quality, fonts, vision, attachment, chart, chart_geo, data_surfaces, record_table, mindmap, profileshape, rack, card as card_module, chen, edges, eventmodel, fishbone, frame, glyph, groups, painter, parse, railroad, roles, sequence, shapes, symbol, timing
+from . import review_rules
 from . import relations as relations_module
 from .card import CardSpec, card_item, layout
 from .table import Column, TableSpec
@@ -467,6 +468,7 @@ def build_scene(text: str, view_id: str | None = None, *, reference_root: Path |
     are then errors instead of warnings (:func:`apply_review`)."""
     scene = _build_scene(text, view_id, reference_root=reference_root, _inclusion_path=_inclusion_path, _panel_depth=_panel_depth, geography=geography)
     apply_review(scene.get('diagnostics') or (), review)
+    review_rules.apply(scene, text, review)                                    # the structural rules that depend on the review flag (semantic.ts completeProfileDiagnostics)
     scene = _view_target(scene, scene['view'])
     own = next((r for r in parse.read_document(text)['records'] if r.kind == 'view' and r.id == scene['view']), None)
     theme = _path(own.props, 'style', 'theme') if own is not None else None

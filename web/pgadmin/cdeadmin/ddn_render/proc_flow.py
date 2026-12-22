@@ -16,6 +16,7 @@ number is a fixed constant or the label estimate of ``rendering-labels.md`` sect
 from __future__ import annotations
 
 import datetime
+import re
 from typing import Any, Mapping
 
 from . import parse
@@ -102,12 +103,65 @@ def compute(items: list[dict[str, Any]], cutoff_text: Any, window_text: Any) -> 
     return result
 
 
+def issues(items: list[dict[str, Any]], cutoff_text: Any, window_text: Any) -> list[dict[str, Any]]:
+    """The diagnostics of ``computeFlow`` and their severities in ``completeProfileDiagnostics``: a missing cutoff is only incomplete (a warning in a draft, an error in a
+    review, so that an empty view can still be edited), an item with a date after the cutoff is a warning (it is ignored), every other date problem is an error."""
+    out: list[dict[str, Any]] = []
+
+    def add(code: str, message: str, key: str | None = None, severity: str = 'error', incomplete: bool = False) -> None:
+        out.append({'code': code, 'severity': severity, 'message': message, 'target': key or 'view', **({'incomplete': True} if incomplete else {})})
+    missing = cutoff_text is None or (isinstance(cutoff_text, str) and not cutoff_text.strip())
+    cutoff = None if missing else _strict_day(cutoff_text)
+    if missing:
+        add('DDN-FLOW-CUTOFF', 'A flow view needs an observation cutoff date (projection.options.cutoff, YYYY-MM-DD)', severity='warning', incomplete=True)
+    elif cutoff is None:
+        add('DDN-FLOW-DATES', 'The observation cutoff is not a real date (write YYYY-MM-DD)')
+    requested = None if window_text is None else _strict_day(window_text)
+    if window_text is not None and requested is None:
+        add('DDN-FLOW-DATES', 'The window start is not a real date (write YYYY-MM-DD)')
+    if requested is not None and cutoff is not None and requested > cutoff:
+        add('DDN-FLOW-DATES', 'The window start is after the observation cutoff')
+    for raw in items:
+        key = raw['key']
+        listed = raw.get('finished') if isinstance(raw.get('finished'), list) else None
+        if listed is not None and len(listed) > 1:
+            add('DDN-FLOW-DATES', 'An item can finish only once; reopened items are not supported', key)
+            continue
+        days: dict[str, int | None] = {}
+        ok = True
+        for name, value in (('arrived', raw.get('arrived')), ('started', raw.get('started')), ('finished', (listed[0] if listed else None) if listed is not None else raw.get('finished'))):
+            if value is None:
+                days[name] = None
+            elif _strict_day(value) is None:
+                add('DDN-FLOW-DATES', 'The %s date is not a real date (write YYYY-MM-DD)' % name, key)
+                ok = False
+            else:
+                days[name] = _strict_day(value)
+        if not ok:
+            continue
+        if days['finished'] is not None and days['started'] is None:
+            add('DDN-FLOW-DATES', 'This item has a finish date but no start date; the start is not guessed', key)
+        elif days['finished'] is not None and days['started'] is not None and days['finished'] < days['started']:
+            add('DDN-FLOW-DATES', 'This item finishes before it starts', key)
+        elif cutoff is not None and any(d is not None and d > cutoff for d in days.values()):
+            add('DDN-FLOW-AFTERCUTOFF', 'This item has a date after the observation cutoff; it is ignored', key, 'warning')
+    return out
+
+
+def _strict_day(value: Any) -> int | None:
+    """A strict ``YYYY-MM-DD`` (ASCII digits) real calendar day as days since 1970-01-01, or None (the reference's ``parseDay``)."""
+    if not isinstance(value, str) or not re.fullmatch(r'[0-9]{4}-[0-9]{2}-[0-9]{2}', value):
+        return None
+    return parse_day(value)
+
+
 def build(view: parse.Record, document: Mapping[str, Any], diagnostics: list[dict[str, Any]]) -> tuple[list[dict[str, Any]], tuple[float, float] | None] | None:
     records = P.chosen(view, document)
     objects = [r for r in records if r.role == 'object']
     notes = [r for r in records if r.role == 'note']
     flow = compute([{'key': r.id, 'title': str(r.props.get('title') if r.props.get('title') is not None else r.id), **{k: v for k, v in P.setting(r, 'x_flow').items()}} for r in objects],
                    P.option(view, 'cutoff'), P.option(view, 'window_start'))
+    diagnostics.extend(issues([{'key': r.id, **{k: v for k, v in P.setting(r, 'x_flow').items()}} for r in objects], P.option(view, 'cutoff'), P.option(view, 'window_start')))
     by_key = {i['key']: i for i in flow['items']}
     left, top = 20.0, 64.0
     out: list[dict[str, Any]] = []

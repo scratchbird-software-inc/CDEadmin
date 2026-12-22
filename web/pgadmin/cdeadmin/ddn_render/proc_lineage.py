@@ -23,6 +23,8 @@ from . import proc_shared_lii as s
 from .layout import LayoutLink, LayoutNode, Settings, graph_layout
 from .proc_lineage_edges import LineageRelation, draw_lineage_relations
 from .edges import Node
+from .proc_flow import parse_day
+from .proc_qplan import _issue
 
 DASH = {'observed': None, 'declared': '6 4', 'inferred': '2 3'}
 NOT_STATED = '10 4 2 4 2 4'
@@ -46,6 +48,85 @@ def _settings(view: parse.Record) -> Settings:
     return Settings(algorithm=algorithm, gap=number('gap', 200.0), row_gap=number('row_gap', 64.0), columns=int(number('columns', 3)),
                     direction=block.get('direction') if isinstance(block.get('direction'), str) else None, compound=bool(block.get('compound')),
                     group_gap=number('group_gap', 100.0))
+
+
+_ABSENT = object()
+
+
+def _cycles(keys: list[str], links: list[Mapping[str, Any]]) -> list[list[str]]:
+    """``lineageCycles``: the groups of datasets reachable from one another (Tarjan, iterative) and a dataset linked to itself, in declaration order."""
+    index = {k: i for i, k in enumerate(keys)}
+    out: list[list[int]] = [[] for _ in keys]
+    self_linked: set[int] = set()
+    for link in links:
+        a, b = index.get(link['from']), index.get(link['to'])
+        if a is None or b is None:
+            continue
+        if a == b:
+            self_linked.add(a)
+        elif b not in out[a]:
+            out[a].append(b)
+    order, low, on_stack, stack, groups, counter = [-1] * len(keys), [0] * len(keys), [False] * len(keys), [], [], 0
+    for root in range(len(keys)):
+        if order[root] != -1:
+            continue
+        work = [[root, 0]]
+        order[root] = low[root] = counter
+        counter += 1
+        stack.append(root)
+        on_stack[root] = True
+        while work:
+            v, at = work[-1]
+            if at < len(out[v]):
+                work[-1][1] += 1
+                w = out[v][at]
+                if order[w] == -1:
+                    order[w] = low[w] = counter
+                    counter += 1
+                    stack.append(w)
+                    on_stack[w] = True
+                    work.append([w, 0])
+                elif on_stack[w]:
+                    low[v] = min(low[v], order[w])
+            else:
+                work.pop()
+                if work:
+                    parent = work[-1][0]
+                    low[parent] = min(low[parent], low[v])
+                if low[v] == order[v]:
+                    group = []
+                    while True:
+                        w = stack.pop()
+                        on_stack[w] = False
+                        group.append(w)
+                        if w == v:
+                            break
+                    groups.append(sorted(group))
+    return [[keys[i] for i in g] for g in sorted((g for g in groups if len(g) > 1 or g[0] in self_linked), key=lambda g: g[0])]
+
+
+def analyse(datasets: list[Mapping[str, Any]], links: list[Mapping[str, Any]]) -> list[dict[str, Any]]:
+    """``computeLineage`` with its severities as ``completeProfileDiagnostics`` sets them: a cycle, a confidence that is not one of the three and a day that is not real are
+    errors; a link with no confidence is incomplete (a warning in a draft, an error in a review); a dataset with no links is a warning."""
+    issues: list[dict[str, Any]] = []
+    title = {d['key']: d['title'] or d['key'] for d in datasets}
+    for group in _cycles([d['key'] for d in datasets], links):
+        message = '"%s" is derived from itself' % title[group[0]] if len(group) == 1 else 'These datasets are derived from one another: ' + ', '.join('"%s"' % title[k] for k in group)
+        issues.append(_issue('DDN-LINEAGE-CYCLE', message, group[0], error=True))
+    for link in links:
+        ends = '"%s" to "%s"' % (title.get(link['from'], link['from']), title.get(link['to'], link['to']))
+        confidence = link['confidence']
+        if confidence is _ABSENT:
+            issues.append(_issue('DDN-LINEAGE-CONFIDENCE', 'The link from %s does not say how sure it is: set confidence to declared, observed or inferred' % ends, link['key'], incomplete=True))
+        elif confidence not in DASH:
+            issues.append(_issue('DDN-LINEAGE-CONFIDENCE', 'The confidence of the link from %s must be declared, observed or inferred' % ends, link['key'], error=True))
+        if link['extracted'] is not _ABSENT and parse_day(link['extracted']) is None:
+            issues.append(_issue('DDN-LINEAGE-DATE', 'The extracted day of the link from %s must be a real day written YYYY-MM-DD' % ends, link['key'], error=True))
+    linked = {k for link in links for k in (link['from'], link['to'])}
+    for d in datasets:
+        if d['key'] not in linked:
+            issues.append(_issue('DDN-LINEAGE-ORPHAN', '"%s" has no links: nothing is derived from it and it is derived from nothing' % title[d['key']], d['key']))
+    return issues
 
 
 def build(view: parse.Record, document: Mapping[str, Any], diagnostics: list[dict[str, Any]]):
@@ -99,6 +180,14 @@ def build(view: parse.Record, document: Mapping[str, Any], diagnostics: list[dic
             item = {**item, 'primitives': [*item['primitives'], *extra]}
         item['target'] = r.id
         items.append(item)
+    dataset_ids = {r.id for r in datasets}
+    checked = []
+    for r in derives:
+        if r.endpoints[0] in dataset_ids and r.endpoints[1] in dataset_ids:
+            x = s.metadata(r, 'x_lineage')
+            checked.append({'key': r.id, 'from': r.endpoints[0], 'to': r.endpoints[1], 'extracted': x.get('extracted', _ABSENT), 'confidence': x.get('confidence', _ABSENT)})
+    for issue in analyse([{'key': r.id, 'title': s.title_of(r)} for r in datasets], checked):
+        diagnostics.append({**issue, 'target': issue['target'] if issue['target'] is not None else view.id})
     graph_nodes = [Node(r.id, r.role, boxes[r.id]) for r in elements]
     rels = []
     for r in relations:

@@ -166,9 +166,49 @@ def _plural(n: int, one: str, many: str) -> str:
     return '%d %s' % (n, one if n == 1 else many)
 
 
+def _issue(code: str, message: str, key: str | None) -> dict[str, Any]:
+    """``completeProfileDiagnostics``: DDN-IREL-SELF is an error, the others are warnings; nothing is only missing, so nothing is marked ``incomplete``."""
+    return {'code': code, 'severity': 'error' if code == 'DDN-IREL-SELF' else 'warning', 'message': message, 'target': key}
+
+
+def _diagnose(view: parse.Record, issues: list[parse.Record], relation_records: list[parse.Record], diagnostics: list[dict[str, Any]]) -> None:
+    """``computeIrel`` (irel.ts): the issues of the diagram, in the order the reference finds them."""
+    keys = [r.id for r in issues]
+    known = set(keys)
+    out: list[dict[str, Any]] = []
+    seen: set[tuple[str, str]] = set()
+    degree = {k: 0 for k in keys}
+    for rel in relation_records:
+        if rel.role != 'sysml.trace' or len(rel.endpoints) < 2:
+            continue
+        a, z = rel.endpoints[0], rel.endpoints[1]
+        if a not in known or z not in known:
+            continue
+        if a == z:
+            out.append(_issue('DDN-IREL-SELF', 'An issue cannot influence itself: this influence is not drawn and not counted', rel.id))
+            continue
+        if (a, z) in seen:
+            out.append(_issue('DDN-IREL-DUPLICATE', 'This influence is written twice; it is drawn and counted once', rel.id))
+            continue
+        seen.add((a, z))
+        degree[a] += 1
+        degree[z] += 1
+    if len(keys) < 2:
+        out.append(_issue('DDN-IREL-SMALL', 'An interrelationship diagram needs at least two issues', keys[0] if keys else None))
+    if len(keys) > 12:
+        out.append(_issue('DDN-IREL-LARGE', 'A circle of %d issues is hard to read; 12 or fewer read well' % len(keys), keys[12]))
+    if len(keys) >= 2:
+        for k in keys:
+            if not degree[k]:
+                out.append(_issue('DDN-IREL-ORPHAN', 'This issue has no influence at all: connect it to another issue or remove it', k))
+    for issue in out:
+        diagnostics.append({**issue, 'target': issue['target'] if issue['target'] is not None else view.id})
+
+
 def build(view: parse.Record, document: Mapping[str, Any], diagnostics: list[dict[str, Any]]) -> tuple[list[dict[str, Any]], tuple[float, float] | None] | None:
     chosen, relation_records = members(view, document)
     issues = [r for r in chosen if r.role == 'object']
+    _diagnose(view, issues, relation_records, diagnostics)
     notes = [r for r in chosen if r.role == 'note']
     by_id = {r.id: r for r in issues}
     links: list[tuple[parse.Record, str, str]] = []          # the influences drawn, in the order written

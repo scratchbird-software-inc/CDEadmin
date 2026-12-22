@@ -49,10 +49,94 @@ def _plural(n: int, one: str, many: str) -> str:
     return '%d %s' % (n, one if n == 1 else many)
 
 
+PARENT_KIND = {'step': 'objective', 'failure': 'step', 'countermeasure': 'failure'}
+
+
+def _issue(code: str, message: str, key: str | None, **flags: bool) -> dict[str, Any]:
+    """``completeProfileDiagnostics``: DDN-PDPC-OBJECTIVE, -PARENT and -CYCLE are errors unless marked ``incomplete`` (a warning in a draft, an error in a review);
+    the others are warnings."""
+    always = code in ('DDN-PDPC-OBJECTIVE', 'DDN-PDPC-PARENT', 'DDN-PDPC-CYCLE') and not flags.get('incomplete')
+    out: dict[str, Any] = {'code': code, 'severity': 'error' if always else 'warning', 'message': message, 'target': key}
+    if flags.get('incomplete'):
+        out['incomplete'] = True
+    return out
+
+
+def _diagnose(view: parse.Record, objects: list[parse.Record], relation_records: list[parse.Record], diagnostics: list[dict[str, Any]]) -> None:
+    """``computePdpc`` (pdpc.ts): the issues of the chart, in the order the reference finds them."""
+    def clean(v: Any) -> str:
+        return v.strip() if isinstance(v, str) else ''
+
+    keys = [r.id for r in objects]
+    children: dict[str, list[str]] = {k: [] for k in keys}
+    parents: dict[str, list[str]] = {k: [] for k in keys}
+    for rel in relation_records:
+        if rel.role != 'assoc' or len(rel.endpoints) < 2:
+            continue
+        a, z = rel.endpoints[0], rel.endpoints[1]
+        if a not in children or z not in children:
+            continue
+        if z not in children[a]:
+            children[a].append(z)
+        if a not in parents[z]:
+            parents[z].append(a)
+    meta = {r.id: setting(r, 'x_pdpc') for r in objects}
+    kinds = {k: (clean(meta[k].get('kind')) if clean(meta[k].get('kind')) in KINDS else 'step') for k in keys}
+    issues: list[dict[str, Any]] = []
+    objectives = [k for k in keys if kinds[k] == 'objective']
+    if len(objectives) > 1:
+        issues.append(_issue('DDN-PDPC-OBJECTIVE', 'A chart has exactly one objective, and %d nodes are kind objective' % len(objectives), objectives[1]))
+    elif not objectives and keys:
+        issues.append(_issue('DDN-PDPC-OBJECTIVE', 'A chart needs one node with x_pdpc.kind objective', keys[0], incomplete=True))
+    for k in keys:
+        wanted = PARENT_KIND.get(kinds[k])
+        if not wanted:
+            if parents[k]:
+                issues.append(_issue('DDN-PDPC-PARENT', 'The objective is the top of the chart and cannot have a parent', k))
+            continue
+        if any(kinds[p] != wanted for p in parents[k]):
+            issues.append(_issue('DDN-PDPC-PARENT', 'A %s hangs under a %s, and this one is linked from something else' % (kinds[k], wanted), k))
+        elif len(parents[k]) > 1:
+            issues.append(_issue('DDN-PDPC-PARENT', 'This node has %d parents; a %s hangs under exactly one %s' % (len(parents[k]), kinds[k], wanted), k))
+        elif not parents[k]:
+            issues.append(_issue('DDN-PDPC-ORPHAN', 'This %s has no parent: connect it to the %s it hangs under' % (kinds[k], wanted), k))
+
+    def reaches(start: str, target: str) -> bool:
+        seen: set[str] = set()
+        stack = list(children[start])
+        while stack:
+            at = stack.pop()
+            if at == target:
+                return True
+            if at in seen:
+                continue
+            seen.add(at)
+            stack.extend(children[at])
+        return False
+
+    in_cycle = [k for k in keys if reaches(k, k)]
+    if in_cycle:
+        issues.append(_issue('DDN-PDPC-CYCLE', 'The links go round in a circle through %s: a node cannot hang under itself' % ('one node' if len(in_cycle) == 1 else '%d nodes' % len(in_cycle)), in_cycle[0]))
+    for k in keys:
+        if kinds[k] == 'failure' and not any(kinds[c] == 'countermeasure' for c in children[k]):
+            issues.append(_issue('DDN-PDPC-UNCOVERED', 'This failure has no countermeasure under it', k))
+    for k in keys:
+        written = clean(meta[k].get('feasible'))
+        if not written:
+            continue
+        if kinds[k] != 'countermeasure':
+            issues.append(_issue('DDN-PDPC-FEASIBLE', 'A feasible mark is read on a countermeasure only', k))
+        elif written not in ('yes', 'no'):
+            issues.append(_issue('DDN-PDPC-FEASIBLE', 'feasible is yes or no; any other word is not drawn', k))
+    for issue in issues:
+        diagnostics.append({**issue, 'target': issue['target'] if issue['target'] is not None else view.id})
+
+
 def build(view: parse.Record, document: Mapping[str, Any], diagnostics: list[dict[str, Any]]) -> tuple[list[dict[str, Any]], tuple[float, float] | None] | None:
     chosen, relation_records = members(view, document)
     objects = [r for r in chosen if r.role == 'object']
     notes = [r for r in chosen if r.role == 'note']
+    _diagnose(view, objects, relation_records, diagnostics)
     nodes: list[Node] = []
     for r in objects:
         x = setting(r, 'x_pdpc')

@@ -19,6 +19,7 @@ from typing import Any, Mapping
 
 from . import parse
 from . import proc_agile_common as c
+from .proc_qplan import _issue
 
 COL_W, GAP, PAD, CPAD, HEAD, CARD_GAP, MIN_CARD, MARK_W, EMPTY, DAY_MAX, BAND_GAP = 240.0, 24.0, 10.0, 8.0, 32.0, 8.0, 44.0, 22.0, 40.0, 300.0, 20.0
 CARD_W = COL_W - 2 * CPAD
@@ -71,6 +72,40 @@ def _plural(n: int, one: str, many: str) -> str:
     return '%d %s' % (n, one if n == 1 else many)
 
 
+def _issues(view: parse.Record, document: Mapping[str, Any], objects: list[parse.Record], entries: list[_Entry]) -> list[dict[str, Any]]:
+    """``computeDaily`` issues with the severities of ``completeProfileDiagnostics``: a missing goal or kind is ``incomplete`` (warning in a draft, error in a review);
+    an unknown kind and a link not from an impediment to a work item are errors; the rest warnings."""
+    out: list[dict[str, Any]] = []
+    if not c.option(view, 'sprint_goal'):
+        out.append(_issue('DDN-DAILY-GOAL', 'A daily board needs a sprint goal: set the view option sprint_goal', None, incomplete=True))
+    for n, e in zip(objects, entries):
+        x = c.settings(n, 'x_daily')
+        written, status = c.text_field(x, 'kind'), c.text_field(x, 'status')
+        if not written:
+            out.append(_issue('DDN-DAILY-KIND', 'This entry has no kind: set x_daily.kind to work, impediment or update', n.id, incomplete=True))
+        elif not e.kind:
+            out.append(_issue('DDN-DAILY-KIND', 'kind is work, impediment or update, and "%s" is none of them' % written, n.id, error=True))
+        if status:
+            if e.kind and e.kind != 'impediment':
+                out.append(_issue('DDN-DAILY-STATUS', 'A status is read on an impediment only', n.id))
+            elif status not in ('open', 'resolved'):
+                out.append(_issue('DDN-DAILY-STATUS', 'status is open or resolved; any other word draws no mark', n.id))
+        if e.status == 'open' and not e.raised:
+            out.append(_issue('DDN-DAILY-STALE', 'This open impediment says nothing about when it was raised: set raised', n.id))
+    by_key = {e.record.id: e for e in entries}
+    seen: set[tuple[str, str]] = set()
+    for rel in c.selected_relations(view, document):
+        if len(rel.endpoints) < 2 or rel.endpoints[0] not in by_key or rel.endpoints[1] not in by_key or (rel.endpoints[0], rel.endpoints[1]) in seen:
+            continue
+        seen.add((rel.endpoints[0], rel.endpoints[1]))
+        a, z = by_key[rel.endpoints[0]], by_key[rel.endpoints[1]]
+        if a.kind != 'impediment':
+            out.append(_issue('DDN-DAILY-LINK', 'A link starts at an impediment and ends at the work item it blocks, and this one starts at something else', rel.endpoints[0], error=True))
+        elif z.kind != 'work':
+            out.append(_issue('DDN-DAILY-LINK', 'A link starts at an impediment and ends at the work item it blocks, and this one ends at something else', rel.endpoints[1], error=True))
+    return out
+
+
 def build(view: parse.Record, document: Mapping[str, Any], diagnostics: list[dict[str, Any]]) -> tuple[list[dict[str, Any]], tuple[float, float] | None] | None:
     chosen = c.chosen_elements(view, document)
     ink = c.text_colour(view)
@@ -87,6 +122,7 @@ def build(view: parse.Record, document: Mapping[str, Any], diagnostics: list[dic
         status = c.text_field(x, 'status')
         entries.append(_Entry(n, c.title_of(n), kind, c.text_field(x, 'state'), c.text_field(x, 'owner'), c.text_field(x, 'note'), c.text_field(x, 'raised'),
                               status if kind == 'impediment' and status in ('open', 'resolved') else ''))
+    diagnostics.extend(_issues(view, document, objects, entries))
     columns: list[tuple[str, str, list[_Entry]]] = [(kind, heading, [e for e in entries if e.kind == kind]) for kind, heading in KINDS]
     if any(not e.kind for e in entries):
         columns.append(('', 'Unsorted', [e for e in entries if not e.kind]))

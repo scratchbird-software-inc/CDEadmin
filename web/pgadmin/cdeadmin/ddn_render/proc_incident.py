@@ -22,6 +22,7 @@ from typing import Any, Mapping
 
 from . import parse
 from . import proc_shared_lii as s
+from .proc_qplan import _issue
 
 KINDS = {'detected': ('#fef2f2', '#b91c1c'), 'update': ('#f1f5f9', '#475569'), 'hypothesis': ('#f5f3ff', '#6d28d9'), 'action': ('#eff6ff', '#1d4ed8'),
          'mitigated': ('#fef3c7', '#b45309'), 'resolved': ('#dcfce7', '#15803d')}
@@ -60,6 +61,47 @@ def _span(first: float | None, later: float | None) -> str:
     return str(int(math.floor((later - first) / 60 + 1e-9)))
 
 
+def _written(value: Any) -> str:
+    return value.strip() if isinstance(value, str) else str(value).lower() if isinstance(value, bool) else str(value) if isinstance(value, (int, float)) else ''
+
+
+def analyse(inputs: list[Mapping[str, Any]]) -> list[dict[str, Any]]:
+    """``computeIncident`` with its severities as ``completeProfileDiagnostics`` sets them: a time that is missing is incomplete (a warning in a draft, an error in a review) and a
+    time that cannot be read is an error; a kind that is missing or unknown is incomplete; a missing or wrong state, an entry earlier than the first detected entry and a
+    timeline with no detected entry are warnings."""
+    issues: list[dict[str, Any]] = []
+    staged = []
+    for index, node in enumerate(inputs):
+        key, name = node['key'], node['title'] or node['key']
+        kind_text, time_text, state_text = _written(node.get('kind')), _written(node.get('time')), _written(node.get('state'))
+        kind = kind_text if kind_text in KINDS else None
+        instant = read_time(node['time']) if isinstance(node.get('time'), str) else None
+        allowed = STATES.get(kind) if kind else None
+        if not time_text:
+            issues.append(_issue('DDN-INCIDENT-TIME', '"%s" has no time: set x_incident.time to a date and time such as 2026-03-01T14:05' % name, key, incomplete=True))
+        elif instant is None:
+            issues.append(_issue('DDN-INCIDENT-TIME', 'The time "%s" of "%s" cannot be read: write YYYY-MM-DDTHH:MM, with an offset such as Z or +01:00 if you wish' % (time_text, name), key, error=True))
+        if not kind_text:
+            issues.append(_issue('DDN-INCIDENT-KIND', '"%s" has no kind: set x_incident.kind to %s' % (name, ', '.join(KINDS)), key, incomplete=True))
+        elif not kind:
+            issues.append(_issue('DDN-INCIDENT-KIND', 'The kind "%s" of "%s" is not one of %s' % (kind_text, name, ', '.join(KINDS)), key, incomplete=True))
+        if allowed:
+            if not state_text:
+                issues.append(_issue('DDN-INCIDENT-STATE', 'The %s "%s" does not say its state: set x_incident.state to %s' % (kind, name, ', '.join(allowed)), key))
+            elif state_text not in allowed:
+                issues.append(_issue('DDN-INCIDENT-STATE', 'The state "%s" of the %s "%s" must be %s' % (state_text, kind, name, ', '.join(allowed)), key))
+        staged.append({'key': key, 'title': name, 'time': time_text, 'instant': instant, 'kind': kind, 'index': index})
+    entries = sorted([e for e in staged if e['instant'] is not None], key=lambda e: (e['instant'], e['index'])) + [e for e in staged if e['instant'] is None]
+    detected = next((e for e in entries if e['kind'] == 'detected' and e['instant'] is not None), None)
+    if entries and not any(e['kind'] == 'detected' for e in entries):
+        issues.append(_issue('DDN-INCIDENT-NOBEGIN', 'No entry has the kind detected: say when the incident was detected', None))
+    if detected:
+        for e in entries:
+            if e['kind'] in ('mitigated', 'resolved') and e['instant'] is not None and e['instant'] < detected['instant']:
+                issues.append(_issue('DDN-INCIDENT-ORDER', '"%s" (%s, %s) is earlier than the first detected entry (%s)' % (e['title'], e['kind'], e['time'], detected['time']), e['key']))
+    return issues
+
+
 def build(view: parse.Record, document: Mapping[str, Any], diagnostics: list[dict[str, Any]]):
     elements, relations = s.selection(view, document)
     opts = s.options(view)
@@ -74,6 +116,8 @@ def build(view: parse.Record, document: Mapping[str, Any], diagnostics: list[dic
                         'kind': s.text_of(meta.get('kind')), 'who': s.text_of(meta.get('who')), 'state': s.text_of(meta.get('state')), 'runbook': s.text_of(meta.get('runbook'))})
     if not entries and not notes:
         return None                                                                  # a view with no element draws nothing
+    for issue in analyse([{'key': e['record'].id, 'title': s.title_of(e['record']), **{n: s.metadata(e['record'], 'x_incident').get(n) for n in ('time', 'kind', 'state')}} for e in entries]):
+        diagnostics.append({**issue, 'target': issue['target'] if issue['target'] is not None else view.id})
     ordered = sorted([e for e in entries if e['instant'] is not None], key=lambda e: e['instant']) + [e for e in entries if e['instant'] is None]
     left, top = 20.0, 64.0
     time_w = max([116.0] + [s.estimate(e['time'] or 'no time', 12) for e in entries])

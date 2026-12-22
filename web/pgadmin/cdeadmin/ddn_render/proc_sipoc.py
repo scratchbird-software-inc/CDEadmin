@@ -20,12 +20,68 @@ from typing import Any, Mapping
 
 from . import parse
 from . import proc_shared_lii as s
+from .proc_qplan import _issue
 
 COLUMNS = ('supplier', 'input', 'process', 'output', 'customer')
 HEADINGS = {'supplier': ('Suppliers', 'Who gives us what we need'), 'input': ('Inputs', 'What we need to start'), 'process': ('Process', 'The main steps, in order'),
             'output': ('Outputs', 'What the process produces'), 'customer': ('Customers', 'Who receives the outputs')}
 W, GAP, PAD, HEAD, BOX_GAP, LINE, NOTE_LINE, MIN, NOTCH, CHAIN_GAP, NUM = 180.0, 44.0, 10.0, 54.0, 10.0, 17.0, 14.0, 36.0, 12.0, 4.0, 24.0
 SLATE, BLUE = '#64748b', '#3b82f6'
+
+
+def issues(containers: list[parse.Record], objects: list[parse.Record], relations: list[parse.Record]) -> list[dict[str, Any]]:
+    """``computeSipoc`` issues. A missing column name or an entry in no column is marked ``incomplete`` (a warning in a draft, an error in a review); a name that is not a
+    column, a second container for a column and an entry in two columns are errors; an empty column, the step count and a link that is not drawn are warnings
+    (``completeProfileDiagnostics``: ``DDN-SIPOC-COLUMN`` is an error unless incomplete, the rest warnings)."""
+    out: list[dict[str, Any]] = []
+    by_id = {o.id for o in objects}
+    placed: dict[str, str] = {}
+    in_container: set[str] = set()
+    claimed: dict[str, str] = {}
+    held: dict[str, int] = {c: 0 for c in COLUMNS}
+    for container in containers:
+        written = s.text_of(s.metadata(container, 'x_sipoc').get('column'))
+        column = None
+        if not written:
+            out.append(_issue('DDN-SIPOC-COLUMN', 'A column needs x_sipoc.column: supplier, input, process, output or customer', container.id, incomplete=True))
+        elif written not in COLUMNS:
+            out.append(_issue('DDN-SIPOC-COLUMN', '"%s" is not a SIPOC column: use supplier, input, process, output or customer' % written, container.id, error=True))
+        elif written in claimed:
+            out.append(_issue('DDN-SIPOC-COLUMN', 'Two containers are the %s column; their entries are drawn together in it' % written, container.id, error=True))
+            column = written
+        else:
+            claimed[written] = container.id
+            column = written
+        for member in (m.get('id') if isinstance(m, Mapping) else m for m in (s.deep(container.props, 'members', 'items') or [])):
+            if not isinstance(member, str) or member not in by_id:
+                continue
+            if member in in_container:
+                out.append(_issue('DDN-SIPOC-COLUMN', 'An entry can be in only one column', container.id, error=True))
+                continue
+            in_container.add(member)
+            if column:
+                placed[member] = column
+                held[column] += 1
+    for entry in objects:
+        if entry.id not in placed and entry.id not in in_container:
+            out.append(_issue('DDN-SIPOC-COLUMN', 'This entry is in no column; it is listed under the table', entry.id, incomplete=True))
+    for column in COLUMNS:
+        if not held[column]:
+            out.append(_issue('DDN-SIPOC-EMPTY', 'The %s column has no entries' % column, claimed.get(column)))
+    steps = held['process']
+    if 0 < steps < 3:
+        out.append(_issue('DDN-SIPOC-STEPS', 'The process has %d %s; a SIPOC process usually has 3 to 8' % (steps, 'step' if steps == 1 else 'steps'), claimed.get('process')))
+    if steps > 8:
+        out.append(_issue('DDN-SIPOC-STEPS', 'The process has %d steps; a SIPOC process usually has 3 to 8, so use a flow or BPMN diagram for the detail' % steps, claimed.get('process')))
+    for relation in relations:
+        if relation.role != 'assoc' or len(relation.endpoints) < 2:
+            continue
+        a, z = placed.get(relation.endpoints[0]), placed.get(relation.endpoints[1])
+        if a is None or z is None:
+            out.append(_issue('DDN-SIPOC-LINK', 'A link must join two entries that are in columns; it is not drawn', relation.id))
+        elif abs(COLUMNS.index(a) - COLUMNS.index(z)) != 1:
+            out.append(_issue('DDN-SIPOC-LINK', 'A link must join entries in adjacent columns, not %s and %s; it is not drawn' % (a, z), relation.id))
+    return out
 
 
 def build(view: parse.Record, document: Mapping[str, Any], diagnostics: list[dict[str, Any]]):
@@ -35,6 +91,7 @@ def build(view: parse.Record, document: Mapping[str, Any], diagnostics: list[dic
     containers = [e for e in elements if e.role == 'container']
     notes = [e for e in elements if e.role == 'note']
     by_id = {e.id: e for e in objects}
+    diagnostics.extend(issues(containers, objects, relations))
     # the columns: the first container naming a column is that column; the entries of every container naming it are drawn in it, the first container's first
     claimed: dict[str, parse.Record] = {}
     members: dict[str, list[str]] = {c: [] for c in COLUMNS}
@@ -135,7 +192,6 @@ def build(view: parse.Record, document: Mapping[str, Any], diagnostics: list[dic
             continue
         a, z = relation.endpoints[0], relation.endpoints[1]
         if a not in boxes or z not in boxes or abs(column_of[a] - column_of[z]) != 1:
-            diagnostics.append({'code': 'DDN-SIPOC-LINK', 'severity': 'warning', 'target': relation.id})
             continue
         forward = column_of[a] < column_of[z]
         p0, p1 = anchor(a, 'right' if forward else 'left'), anchor(z, 'left' if forward else 'right')

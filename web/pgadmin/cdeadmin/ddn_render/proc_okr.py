@@ -73,11 +73,11 @@ class _Node:
 def _issues(nodes: list[_Node], period: str) -> list[dict[str, Any]]:
     out: list[dict[str, Any]] = []
 
-    def add(code: str, severity: str, message: str, node: _Node | None) -> None:
-        out.append({'code': code, 'severity': severity, 'message': message, 'target': node.id if node else 'view'})
+    def add(code: str, severity: str, message: str, node: _Node | None, incomplete: bool = False) -> None:
+        out.append({'code': code, 'severity': severity, 'message': message, 'target': node.id if node else 'view', **({'incomplete': True} if incomplete else {})})
     for n in nodes:
         if not n.written:
-            add('DDN-OKR-KIND', 'warning', 'This node has no kind: set x_okr.kind to objective, result or initiative (it is drawn as a key result)', n)
+            add('DDN-OKR-KIND', 'warning', 'This node has no kind: set x_okr.kind to objective, result or initiative (it is drawn as a key result)', n, True)
         elif n.written not in KINDS:
             add('DDN-OKR-KIND', 'error', '"%s" is not a kind: use objective, result or initiative (it is drawn as a key result)' % n.written, n)
     for n in nodes:
@@ -126,7 +126,7 @@ def _issues(nodes: list[_Node], period: str) -> list[dict[str, Any]]:
         if n.written == 'objective' and not n.owner:
             add('DDN-OKR-OWNER', 'warning', 'This objective has no owner: set x_okr.owner', n)
     if not period and nodes:
-        add('DDN-OKR-PERIOD', 'warning', 'This view has no review period: set the view option period, for example "2026 Q1"', None)
+        add('DDN-OKR-PERIOD', 'warning', 'This view has no review period: set the view option period, for example "2026 Q1"', None, True)
     return out
 
 

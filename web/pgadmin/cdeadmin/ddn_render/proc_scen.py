@@ -70,7 +70,8 @@ def caption(scenarios: int, assumptions: int, measures: int) -> str:
 def _judge(kind: Any, allowed: tuple[str, ...], what: str, key: str, wrong_place: tuple[str, ...], out: list[dict[str, Any]]) -> None:
     written = kind.strip() if isinstance(kind, str) else kind
     if written is None or written == '':
-        out.append({'code': 'DDN-SCEN-KIND', 'severity': 'warning', 'message': 'This %s has no kind: write x_scen.kind %s' % (what, ', '.join(allowed)), 'target': key})
+        out.append({'code': 'DDN-SCEN-KIND', 'severity': 'warning', 'message': 'This %s has no kind: write x_scen.kind %s' % (what, ', '.join(allowed)), 'target': key,
+                    'incomplete': True})
     elif isinstance(written, str) and written in allowed:
         return
     elif isinstance(written, str) and written in wrong_place:
@@ -128,7 +129,7 @@ def analyse(columns_in: list[dict[str, Any]], entries_in: list[dict[str, Any]]) 
         columns.append({'key': '\0loose', 'title': 'No column', 'kind': None, 'tag': '', 'owner': '', 'note': '', 'loose': True, 'entries': loose})
     baselines = [c for c in columns if c['kind'] == 'baseline']
     if len(baselines) != 1:
-        issues.append({'code': 'DDN-SCEN-BASELINE', 'severity': 'warning', 'target': 'view',
+        issues.append({'code': 'DDN-SCEN-BASELINE', 'severity': 'warning', 'target': 'view', 'incomplete': True,
                        'message': 'There is more than one baseline: keep one; the differences are taken from the first' if baselines
                        else 'There is no baseline column: add one column of kind baseline; no difference can be worked out without it'})
     base = baselines[0] if baselines else None

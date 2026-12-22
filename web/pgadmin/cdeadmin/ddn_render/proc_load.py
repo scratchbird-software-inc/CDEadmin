@@ -23,6 +23,7 @@ from typing import Any, Mapping
 from . import parse
 from . import procplot as P
 from .proc_flow import EPOCH, format_day, parse_day
+from .proc_qplan import _issue
 
 LABEL_W, PLOT_GAP, BAR_PAD, STRIP = 200, 8, 2, 24
 RULE, WARN = '#cbd5e1', '#b91c1c'
@@ -118,6 +119,124 @@ def compute(resources: list[dict[str, Any]], loose: list[dict[str, Any]], bucket
     return {'bucket': bucket, 'buckets': buckets, 'resources': out_resources}
 
 
+def _given(value: Any) -> bool:
+    return not (value is None or (isinstance(value, str) and not value.strip()))
+
+
+def analyse(resources: list[dict[str, Any]], loose: list[dict[str, Any]], bucket_text: Any, start_text: Any, end_text: Any) -> list[dict[str, Any]]:
+    """The issues of ``computeLoad`` with their severities as ``completeProfileDiagnostics`` sets them. ``DDN-LOAD-DATES`` is an error, except for a value that is only missing
+    (a capacity, a date, an amount, a resource), which is incomplete (a warning in a draft, an error in a review); ``DDN-LOAD-RANGE`` and ``DDN-LOAD-OVER`` are warnings.
+    Each resource has ``key``, ``title``, the raw ``capacity``, ``unit`` and its ``assignments`` (``key``, ``title``, the raw ``from``, ``to`` and ``amount``)."""
+    issues: list[dict[str, Any]] = []
+
+    def dates(message: str, key: str | None, incomplete: bool = False) -> None:
+        issues.append(_issue('DDN-LOAD-DATES', message, key, incomplete=True) if incomplete else _issue('DDN-LOAD-DATES', message, key, error=True))
+
+    bucket = 'week'
+    if _given(bucket_text):
+        if bucket_text in ('day', 'week', 'month'):
+            bucket = bucket_text
+        else:
+            dates('The bucket must be day, week or month; week is used', None)
+    seen: set[str] = set()
+    staged = []
+    for resource in resources:
+        capacity = hundredths(resource['capacity'])
+        if capacity is None:
+            given = _given(resource['capacity'])
+            dates('%s: the capacity must be a number, 0 or more' % resource['title'] if given else '%s: the capacity is missing (x_load.capacity, a number per bucket)' % resource['title'],
+                  resource['key'], not given)
+        assignments = []
+        for item in resource['assignments']:
+            if item['key'] in seen:
+                dates('An assignment can be under only one resource', item['key'])
+                continue
+            seen.add(item['key'])
+            ok = True
+
+            def bad(message: str, incomplete: bool = False, item: dict[str, Any] = item) -> None:
+                dates('%s: %s' % (item['title'], message), item['key'], incomplete)
+
+            days = []
+            for name in ('from', 'to'):
+                value = item[name]
+                if not _given(value):
+                    bad('the %s date is missing (write YYYY-MM-DD)' % name, True)
+                    ok = False
+                    days.append(None)
+                else:
+                    day = parse_day(value)
+                    if day is None:
+                        bad('the %s date is not a real date (write YYYY-MM-DD)' % name)
+                        ok = False
+                    days.append(day)
+            if days[0] is not None and days[1] is not None and days[1] < days[0]:
+                bad('the to date is before the from date')
+                ok = False
+            amount = hundredths(item['amount'])
+            if amount is None:
+                given = _given(item['amount'])
+                bad('the amount must be a number, 0 or more' if given else 'the amount is missing (x_load.amount, units per bucket)', not given)
+                ok = False
+            assignments.append({'key': item['key'], 'title': item['title'], 'ok': ok, 'from': days[0], 'to': days[1], 'amount': amount})
+        staged.append((resource, capacity, assignments))
+    for item in loose:
+        dates('%s: an assignment must be under a resource' % item['title'], item['key'], True)
+    valid = [a for _, _, assignments in staged for a in assignments if a['ok']]
+
+    def stated(name: str, value: Any) -> int | None:
+        if not _given(value):
+            return None
+        day = parse_day(value)
+        if day is None:
+            dates('The %s is not a real date (write YYYY-MM-DD)' % name, None)
+        return day
+
+    start, end = stated('range_start', start_text), stated('range_end', end_text)
+    if start is None and valid:
+        start = min(a['from'] for a in valid)
+    if end is None and valid:
+        end = max(a['to'] for a in valid)
+    buckets: list[dict[str, int]] = []
+    if start is not None and end is not None:
+        if end < start:
+            dates('The range ends before it starts', None)
+            start = end = None
+        else:
+            at = _bucket_start(start, bucket)
+            while at <= end and len(buckets) <= MAX_BUCKETS:
+                nxt = _next_start(at, bucket)
+                buckets.append({'start': at, 'end': nxt - 1})
+                at = nxt
+            if len(buckets) > MAX_BUCKETS:
+                dates('The range needs more than %d %s buckets: use a larger bucket or a shorter range' % (MAX_BUCKETS, bucket), None)
+                buckets = []
+                start = end = None
+    else:
+        start = end = None
+    for resource, capacity, assignments in staged:
+        loads = [0] * len(buckets)
+        for a in assignments:
+            if not a['ok'] or start is None or end is None:
+                continue
+            first_day, last_day = max(a['from'], start), min(a['to'], end)
+            if first_day > last_day:
+                issues.append(_issue('DDN-LOAD-RANGE', '%s: it is outside the stated range and is not drawn' % a['title'], a['key']))
+                continue
+            if first_day != a['from'] or last_day != a['to']:
+                issues.append(_issue('DDN-LOAD-RANGE', '%s: it is clipped to the stated range' % a['title'], a['key']))
+            first = next(i for i, b in enumerate(buckets) if b['start'] <= first_day <= b['end'])
+            last = next(i for i, b in enumerate(buckets) if b['start'] <= last_day <= b['end'])
+            for i in range(first, last + 1):
+                loads[i] += a['amount']
+        unit = resource['unit']
+        for i, b in enumerate(buckets):
+            if capacity is not None and loads[i] > capacity:
+                issues.append(_issue('DDN-LOAD-OVER', '%s is booked %s against a capacity of %s%s in the %s bucket starting %s' % (
+                    resource['title'], format_units(loads[i]), format_units(capacity), ' ' + unit if unit else '', bucket, format_day(b['start'])), resource['key']))
+    return issues
+
+
 def _members(resource: parse.Record, records: list[parse.Record], document: Mapping[str, Any]) -> list[str]:
     """The ids a resource owns: its declared ``members`` in order, then any element whose ``parent`` is the resource."""
     declared = resource.props.get('members')
@@ -156,8 +275,11 @@ def build(view: parse.Record, document: Mapping[str, Any], diagnostics: list[dic
             owned.add(key)
             assignments.append({'key': key, 'title': _title(m), 'from': a.get('from'), 'to': a.get('to'), 'amount': a.get('amount')})
         capacity = hundredths(x.get('capacity'))
-        inputs.append({'key': res.id, 'title': _title(res), 'capacity': capacity, 'unit': P.trimmed(x.get('unit')), 'assignments': assignments})
+        inputs.append({'key': res.id, 'title': _title(res), 'capacity': capacity, 'capacity_raw': x.get('capacity'), 'unit': P.trimmed(x.get('unit')), 'assignments': assignments})
     loose_in = [r for r in records if r.role == 'object' and r.id not in owned]
+    for issue in analyse([{**i, 'capacity': i['capacity_raw'], 'assignments': [dict(a) for a in i['assignments']]} for i in inputs], [{'key': r.id, 'title': _title(r)} for r in loose_in],
+                         P.option(view, 'bucket'), P.option(view, 'range_start'), P.option(view, 'range_end')):
+        diagnostics.append({**issue, 'target': issue['target'] if issue['target'] is not None else view.id})
     load = compute(inputs, [{'key': r.id, 'title': _title(r)} for r in loose_in], P.option(view, 'bucket'), P.option(view, 'range_start'), P.option(view, 'range_end'))
     bw = 60 if load['bucket'] == 'month' else 44
     buckets = load['buckets']

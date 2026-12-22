@@ -17,8 +17,10 @@ from __future__ import annotations
 from typing import Any, Mapping
 
 from . import parse
+from .proc_qplan import _issue
 from .proc_phases import (GREEN, LINE_GREY, RED, SLATE, box, caption_item, estimate, figure, gather, is_number, item, label, line, note_items, oval, polygon, rounded,
                           setting, text_of, title_of, wrap)
+from .proc_phases import _member_ids, chosen_elements
 
 STAGES = ('plan', 'do', 'check', 'act')
 COLOURS = {'plan': ('#eff6ff', '#3b82f6'), 'do': ('#fffbeb', '#d97706'), 'check': ('#f5f3ff', '#7c3aed'), 'act': ('#f0fdfa', '#0d9488')}
@@ -28,6 +30,76 @@ MIN_ENTRY, MIN_ROW, CHIP_H, ROW_GAP, HEAD_LEN, HEAD_HALF = 36.0, 120.0, 18.0, 6.
 ENTRY_W = W - 2 * PAD
 LIMIT = ENTRY_W - 2 * ENTRY_PAD
 LEFT, TOP = 20.0, 64.0
+
+
+def issues(view: parse.Record, document: Mapping[str, Any]) -> list[dict[str, Any]]:
+    """``computePdca`` issues. A missing stage name or an entry in no stage is marked ``incomplete`` (warning in a draft, error in a review); an unknown or doubled stage, an entry
+    in two stages and a Check figure that is not a number are errors; an empty stage, a target without an observed value (or the reverse) and an unknown decision are warnings."""
+    out: list[dict[str, Any]] = []
+    chosen = chosen_elements(view, document)
+    elements = [r for r in document['records'] if r.kind == 'element']
+    objects = {r.id: r for r in chosen if r.role == 'object'}
+    placed: set[str] = set()
+    in_container: set[str] = set()
+    claimed: dict[str, str] = {}
+    held = {s: 0 for s in STAGES}
+    checked: set[str] = set()
+
+    def entry(record: parse.Record, stage: str | None) -> None:
+        if record.id in checked:
+            return
+        checked.add(record.id)
+        x = setting(record, 'x_pdca')
+        title = title_of(record)
+        if stage == 'check':
+            for name in ('target', 'observed'):
+                raw = x.get(name)
+                if raw is not None and not (isinstance(raw, str) and raw.strip() == '') and not is_number(raw):
+                    out.append(_issue('DDN-PDCA-NUMBER', '%s: the %s must be a number' % (title, name), record.id, error=True))
+
+            def given(raw: Any) -> bool:
+                return raw is not None and not (isinstance(raw, str) and raw.strip() == '')
+            if given(x.get('target')) != given(x.get('observed')):
+                out.append(_issue('DDN-PDCA-MEASURE', '%s: a target and an observed value go together; the mark met or not met needs both' % title, record.id))
+        elif stage == 'act':
+            decision = text_of(x.get('decision'))
+            if decision and decision not in DECISIONS:
+                out.append(_issue('DDN-PDCA-DECISION', '%s: the decision "%s" is not adopt, adapt or abandon' % (title, decision), record.id))
+
+    for container in (r for r in chosen if r.role == 'container'):
+        written = text_of(setting(container, 'x_pdca').get('stage'))
+        stage = None
+        if not written:
+            out.append(_issue('DDN-PDCA-STAGE', 'A stage needs x_pdca.stage: plan, do, check or act', container.id, incomplete=True))
+        elif written not in STAGES:
+            out.append(_issue('DDN-PDCA-STAGE', '"%s" is not a PDCA stage: use plan, do, check or act' % written, container.id, error=True))
+        elif written in claimed:
+            out.append(_issue('DDN-PDCA-STAGE', 'Two containers are the %s stage; their entries are drawn together in it' % written, container.id, error=True))
+            stage = written
+        else:
+            claimed[written] = container.id
+            stage = written
+        for member in _member_ids(container, elements):
+            if member not in objects:
+                continue
+            if member in in_container:
+                out.append(_issue('DDN-PDCA-STAGE', 'An entry can be in only one stage', container.id, error=True))
+                continue
+            in_container.add(member)
+            entry(objects[member], stage)
+            if stage:
+                held[stage] += 1
+                placed.add(member)
+    for ident, record in objects.items():
+        if ident in placed:
+            continue
+        entry(record, None)
+        if ident not in in_container:
+            out.append(_issue('DDN-PDCA-STAGE', 'This entry is in no stage; it is listed under the picture', ident, incomplete=True))
+    for stage in STAGES:
+        if not held[stage]:
+            out.append(_issue('DDN-PDCA-EMPTY', 'The %s stage has no entries' % stage, claimed.get(stage)))
+    return out
 
 
 def stage_title(stage: str, variant: str) -> str:
@@ -124,6 +196,7 @@ def _arrow(a: tuple[float, float], z: tuple[float, float], dash: str | None = No
 def build(view: parse.Record, document: Mapping[str, Any], diagnostics: list[dict[str, Any]]) -> tuple[list[dict[str, Any]], tuple[float, float] | None] | None:
     options = (view.props.get('projection') or {}).get('options') if isinstance(view.props.get('projection'), Mapping) else None
     variant = 'pdsa' if isinstance(options, Mapping) and isinstance(options.get('variant'), str) and options['variant'].strip() == 'pdsa' else 'pdca'
+    diagnostics.extend(issues(view, document))
     found = gather(view, document, 'x_pdca', 'stage', STAGES)
     entries = {stage: [_Entry(r, stage) for r in found.entries[stage]] for stage in STAGES}
 

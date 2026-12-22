@@ -47,8 +47,8 @@ def analyse(inputs: list[dict[str, Any]], links: list[dict[str, Any]]) -> dict[s
     status, result; links: from, to)."""
     issues: list[dict[str, Any]] = []
 
-    def issue(code: str, message: str, target: str, severity: str) -> None:
-        issues.append({'code': code, 'severity': severity, 'message': message, 'target': target})
+    def issue(code: str, message: str, target: str, severity: str, incomplete: bool = False) -> None:
+        issues.append({'code': code, 'severity': severity, 'message': message, 'target': target, **({'incomplete': True} if incomplete else {})})
 
     keys = {n['key'] for n in inputs}
     children: dict[str, list[str]] = {n['key']: [] for n in inputs}
@@ -99,13 +99,13 @@ def analyse(inputs: list[dict[str, Any]], links: list[dict[str, Any]]) -> dict[s
     for n in inputs:
         w = written[n['key']]
         if not w:
-            issue('DDN-OST-KIND', 'This node has no kind: set x_ost.kind to outcome, opportunity, solution, assumption or test (it is drawn plain)', n['key'], 'warning')
+            issue('DDN-OST-KIND', 'This node has no kind: set x_ost.kind to outcome, opportunity, solution, assumption or test (it is drawn plain)', n['key'], 'warning', True)
         elif not kinds[n['key']]:
             issue('DDN-OST-KIND', '"%s" is not a kind: use outcome, opportunity, solution, assumption or test (it is drawn plain)' % w, n['key'], 'error')
     outcomes = [n for n in nodes if n['kind'] == 'outcome']
     if inputs and len(outcomes) != 1:
         issue('DDN-OST-OUTCOME', 'This tree has %d outcomes; it has exactly one' % len(outcomes) if outcomes else 'This tree has no outcome: set x_ost.kind outcome on the node at the top',
-              outcomes[0]['key'] if outcomes else 'view', 'warning')
+              outcomes[0]['key'] if outcomes else 'view', 'warning', True)
     wanted = {'outcome': 'nothing', 'opportunity': 'the outcome or an opportunity', 'solution': 'an opportunity', 'assumption': 'a solution', 'test': 'an assumption'}
     for n in nodes:
         if not n['kind']:

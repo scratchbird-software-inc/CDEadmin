@@ -15,6 +15,9 @@ from __future__ import annotations
 from typing import Any, Mapping, Sequence
 
 from . import parse
+from .proc_qplan import _issue
+from .proc_review import _checked_links
+from .proc_sheets_common import _meta, _selected, text as _text
 from .proc_sheets_common import (AMBER, BLUE, GREEN, LINE, PALE, PALE_AMBER, PALE_BLUE, PALE_GREEN, PALE_VIOLET, PAD, SLATE, VIOLET, Entry, Sheet, build as build_sheet, cut, label,
                                  rounded)
 
@@ -72,5 +75,40 @@ SHEET = Sheet(metadata='x_retro', kinds=(('prompt', 'Prompts'), ('contribution',
               links=(('contribution', 'prompt'), ('contribution', 'theme'), ('theme', 'action')), options=('sprint',))
 
 
+def _issues(view: parse.Record, document: Mapping[str, Any]) -> list[dict[str, Any]]:
+    """``computeRetro`` with the severities of ``completeProfileDiagnostics``: a missing kind is ``incomplete`` (warning in a draft, error in a review); an unknown kind and
+    a link joining another pair are errors; the rest are warnings."""
+    out: list[dict[str, Any]] = []
+    entries: dict[str, dict[str, str]] = {}
+    for n in (n for n in _selected(view, document)[0] if n.role == 'object'):
+        m = _meta(n, 'x_retro')
+        written, status = _text(m.get('kind')), _text(m.get('status'))
+        kind = written if written in ('prompt', 'contribution', 'theme', 'action') else ''
+        entries[n.id] = {'kind': kind, 'status': status if kind == 'action' and status in STATUSES else '', 'owner': _text(m.get('owner')) if kind == 'action' else '',
+                         'followup': _text(m.get('followup')) if kind == 'action' else ''}
+        if not written:
+            out.append(_issue('DDN-RETRO-KIND', 'This entry has no kind: set x_retro.kind to prompt, contribution, theme or action', n.id, incomplete=True))
+        elif not kind:
+            out.append(_issue('DDN-RETRO-KIND', 'kind is prompt, contribution, theme or action, and "%s" is none of them' % written, n.id, error=True))
+        if status:
+            if kind and kind != 'action':
+                out.append(_issue('DDN-RETRO-STATUS', 'A status is read on an action only', n.id))
+            elif status not in STATUSES:
+                out.append(_issue('DDN-RETRO-STATUS', 'status is open, done or dropped; any other word is not drawn', n.id))
+    good = _checked_links(view, document, {k: v['kind'] for k, v in entries.items()}, SHEET.links, 'DDN-RETRO-LINK',
+                          'A link goes from a contribution to a prompt, from a contribution to a theme or from a theme to an action, and this one joins another pair', out)
+    grouped = {z for _a, z in good if entries[z]['kind'] == 'theme'}
+    for key, e in entries.items():
+        if e['kind'] == 'theme' and key not in grouped:
+            out.append(_issue('DDN-RETRO-THEME', 'Theme with no contributions: link contributions to this theme', key))
+        if e['kind'] == 'action' and e['status'] == 'open' and not e['owner']:
+            out.append(_issue('DDN-RETRO-OWNER', 'Open action with no owner: set x_retro.owner', key))
+        if e['kind'] == 'action' and e['status'] == 'done' and not e['followup']:
+            out.append(_issue('DDN-RETRO-FOLLOWUP', 'Action claimed done without a recorded follow-up: set x_retro.followup', key))
+    return out
+
+
 def build(view: parse.Record, document: Mapping[str, Any], diagnostics: list[dict[str, Any]]) -> tuple[list[dict[str, Any]], tuple[float, float] | None] | None:
-    return build_sheet(SHEET, view, document, diagnostics)
+    built = build_sheet(SHEET, view, document, [])
+    diagnostics.extend(_issues(view, document))
+    return built

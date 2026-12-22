@@ -19,6 +19,7 @@ from typing import Any, Mapping
 
 from . import parse
 from . import proc_agile_common as c
+from .proc_qplan import _issue
 
 W, PAD, TX, TL, HEAD, ROW_GAP, GROUP_GAP, MIN_ROW = 720.0, 10.0, 44.0, 360.0, 28.0, 6.0, 20.0, 40.0
 BADGE_H, BADGE_MAX, BADGE_MIN, MARK_X, HEAD_LIMIT = 20.0, 240.0, 32.0, 26.0, 580.0
@@ -69,6 +70,24 @@ def build(view: parse.Record, document: Mapping[str, Any], diagnostics: list[dic
         items.append(_Item(n, rank, c.title_of(n), c.text_field(x, 'size'), ready if ready in ('yes', 'no') else '', c.text_field(x, 'sprint'), c.text_field(x, 'owner'),
                            c.text_field(x, 'note'), c.text_field(x, 'evidence')))
     product, sprint_goal = c.option(view, 'product_goal'), c.option(view, 'sprint_goal')
+    # `computeBacklog`: a missing product goal is incomplete (warning in a draft, error in a review); every other issue is a warning.
+    if not product:
+        diagnostics.append(_issue('DDN-BACKLOG-GOAL', 'A backlog needs a product goal: set the view option product_goal', None, incomplete=True))
+    if not items:
+        diagnostics.append(_issue('DDN-BACKLOG-EMPTY', 'The backlog has no items', None))
+    first_with: set[str] = set()
+    for it in items:
+        written = c.text_field(c.settings(it.record, 'x_backlog'), 'ready')
+        if written and written not in ('yes', 'no'):
+            diagnostics.append(_issue('DDN-BACKLOG-VALUE', 'ready is yes or no; any other word draws no mark', it.record.id))
+        if it.sprint and it.ready != 'yes':
+            diagnostics.append(_issue('DDN-BACKLOG-READY', 'This item is selected into %s but is not marked ready' % it.sprint, it.record.id))
+        title = c.text_field(it.record.props, 'title') or c.text_field(it.record.props, 'name')
+        if title:
+            if title in first_with:
+                diagnostics.append(_issue('DDN-BACKLOG-DUPLICATE', 'Another item already has the title "%s"' % title, it.record.id))
+            else:
+                first_with.add(title)
     left, top = 20.0, 64.0
     # The header band: the product goal, then the sprint goal when there is one.
     goal_lines = c.wrap(product or 'No product goal written', W - 2 * PAD, 15)

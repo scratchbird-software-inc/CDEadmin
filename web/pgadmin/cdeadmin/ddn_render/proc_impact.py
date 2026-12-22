@@ -106,8 +106,9 @@ def reaching_themselves(inputs: Sequence[Mapping[str, Any]], shape: Mapping[str,
     return [n['key'] for n in inputs if reaches(n['key'], n['key'])]
 
 
-def _issue(code: str, message: str, key: str, error: bool = False) -> dict[str, Any]:
-    return {'code': code, 'severity': 'error' if error else 'warning', 'message': message, 'target': key}
+def _issue(code: str, message: str, key: str, error: bool = False, incomplete: bool = False) -> dict[str, Any]:
+    """``error`` is a wrong value (an error always); ``incomplete`` something only missing (a warning in a draft, an error in a review: ``scene.apply_review``)."""
+    return {'code': code, 'severity': 'error' if error else 'warning', 'message': message, 'target': key, **({'incomplete': True} if incomplete else {})}
 
 
 def judge_shape(inputs: Sequence[Mapping[str, Any]], shape: Mapping[str, Any], prefix: str, listing: str, top: str, parent_kinds: Mapping[str, Sequence[str]],
@@ -116,7 +117,7 @@ def judge_shape(inputs: Sequence[Mapping[str, Any]], shape: Mapping[str, Any], p
     for n in inputs:
         written = clean(n['kind'])
         if not written:
-            issues.append(_issue('DDN-%s-KIND' % prefix, 'This node has no kind: set x_%s.kind to %s (it is drawn plain)' % (prefix.lower(), listing), n['key']))
+            issues.append(_issue('DDN-%s-KIND' % prefix, 'This node has no kind: set x_%s.kind to %s (it is drawn plain)' % (prefix.lower(), listing), n['key'], incomplete=True))
         elif not shape[n['key']]['kind']:
             issues.append(_issue('DDN-%s-KIND' % prefix, '"%s" is not a kind: use %s (it is drawn plain)' % (written, listing), n['key'], True))
     for n in inputs:
@@ -154,7 +155,7 @@ def analyse(inputs: Sequence[Mapping[str, Any]], links: Sequence[tuple[str, str]
     goals = [n for n in nodes if n['kind'] == 'goal']
     if inputs and len(goals) != 1:
         issues.append(_issue('DDN-IMPACT-GOAL', 'This map has %d goals; it has exactly one' % len(goals) if goals else 'This map has no goal: set x_impact.kind goal on the node at the top',
-                             goals[0]['key'] if goals else 'view'))
+                             goals[0]['key'] if goals else 'view', incomplete=True))
     for n in nodes:
         kind = n['kind']
         if n['status']:
