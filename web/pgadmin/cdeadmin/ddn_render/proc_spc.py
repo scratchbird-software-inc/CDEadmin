@@ -23,14 +23,11 @@ from . import parse
 from . import procplot as P
 from .datascene import js_number, number_label
 from .proc_burndown import axis as burndown_axis
+from .proc_support import round12
 
 BLUE = '#337DB7'                     # the first colour of the chart palette
 GRID, AXIS, LIMIT, PALE, FRAME = '#e2e8f0', '#64748b', '#dc2626', '#f8fafc', '#94a3b8'
 MIN_SLOT, MIN_W, H1, H2, PAD1, PAD2, R = 44, 280, 240, 120, 26, 14, 4
-
-
-def _r12(value: float) -> float:
-    return float('%.12g' % value)
 
 
 def spc_number(value: float) -> str:
@@ -110,12 +107,12 @@ def compute(inputs: Sequence[Mapping[str, Any]], unit: Any, baseline_option: Any
         with_mr.append({**r, 'mr': mr, 'baseline': usable and count <= size})
     base = [r for r in with_mr if r['baseline']]
     mrs = [r['mr'] for r in base if r['mr'] is not None]
-    xbar = _r12(sum(r['value'] for r in base) / len(base)) if usable and base else None
-    mrbar = _r12(sum(mrs) / len(mrs)) if usable and mrs else None
+    xbar = round12(sum(r['value'] for r in base) / len(base)) if usable and base else None
+    mrbar = round12(sum(mrs) / len(mrs)) if usable and mrs else None
     have = xbar is not None and mrbar is not None
-    ucl = _r12(xbar + 2.66 * mrbar) if have else None
-    lcl = _r12(xbar - 2.66 * mrbar) if have else None
-    points = [{**r, 'flagged': ucl is not None and r['value'] is not None and (_r12(r['value']) > ucl or _r12(r['value']) < lcl)} for r in with_mr]
+    ucl = round12(xbar + 2.66 * mrbar) if have else None
+    lcl = round12(xbar - 2.66 * mrbar) if have else None
+    points = [{**r, 'flagged': ucl is not None and r['value'] is not None and (round12(r['value']) > ucl or round12(r['value']) < lcl)} for r in with_mr]
     return {'unit': _clean(unit), 'points': points, 'valid': valid, 'baseline': size if usable else 0, 'flagged': sum(1 for p in points if p['flagged']),
             'xbar': xbar if have else None, 'mrbar': mrbar if have else None, 'ucl': ucl, 'lcl': lcl, 'bad_baseline': bad, 'issues': issues}
 
@@ -126,10 +123,10 @@ def spc_range(lowest: float, highest: float) -> tuple[float, float, float, list[
     exponent = math.floor(math.log10(hi - lo)) - 1
     while True:
         for m in (1, 2, 5):
-            step = _r12(m * 10.0 ** exponent)
-            a, b = math.floor(_r12(lo / step)), math.ceil(_r12(hi / step))
+            step = round12(m * 10.0 ** exponent)
+            a, b = math.floor(round12(lo / step)), math.ceil(round12(hi / step))
             if b - a <= 6:
-                return _r12(a * step), _r12(b * step), step, [_r12((a + i) * step) for i in range(b - a + 1)]
+                return round12(a * step), round12(b * step), step, [round12((a + i) * step) for i in range(b - a + 1)]
         exponent += 1
 
 
