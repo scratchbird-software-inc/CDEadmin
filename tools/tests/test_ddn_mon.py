@@ -12,7 +12,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / 'web'))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from pgadmin.cdeadmin.ddn_render import proc_mon as m, scene  # noqa: E402
+from pgadmin.cdeadmin.ddn_render import proc_mon as m, proc_support, scene  # noqa: E402
 import test_ddn_conformance_set as conformance  # noqa: E402
 
 
@@ -60,12 +60,12 @@ class AgainstTheReference(unittest.TestCase):
 
 class Numbers(unittest.TestCase):
     def test_shown_numbers(self):
-        self.assertEqual([m.shown(v) for v in (42.123456, 1.5, -0.0, 42, 0.00001, 100.0)], ['42.1235', '1.5', '0', '42', '0', '100'])
+        self.assertEqual([proc_support.shown_number(v) for v in (42.123456, 1.5, -0.0, 42, 0.00001, 100.0)], ['42.1235', '1.5', '0', '42', '0', '100'])
 
     def test_fraction_is_clamped_and_rounded(self):
-        self.assertEqual(m.fraction(150, {'min': 0, 'max': 100}), 1.0)
-        self.assertEqual(m.fraction(-5, {'min': 0, 'max': 100}), 0.0)
-        self.assertEqual(m.fraction(0.1 + 0.2, {'min': 0, 'max': 0.6}), 0.5)
+        self.assertEqual(proc_support.range_fraction(150, {'min': 0, 'max': 100}), 1.0)
+        self.assertEqual(proc_support.range_fraction(-5, {'min': 0, 'max': 100}), 0.0)
+        self.assertEqual(proc_support.range_fraction(0.1 + 0.2, {'min': 0, 'max': 0.6}), 0.5)
 
 
 class States(unittest.TestCase):

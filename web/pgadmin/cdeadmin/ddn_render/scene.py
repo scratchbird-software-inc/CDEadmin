@@ -424,7 +424,9 @@ PROCESS_MODULES = {
     # DDN revision eaa8f8930: the postmortem record, cases 1489 to 1513.
     'pm.record@1': 'proc_pm',
     # DDN revision eaa8f8930: the service request record, cases 1514 to 1538.
-    'req.board@1': 'proc_req'}
+    'req.board@1': 'proc_req',
+    # DDN revision cf2f2c8b7: the service-level review, cases 1598 to 1623.
+    'slr.review@1': 'proc_slr'}
 
 
 def _with_cards(items: list[dict[str, Any]], cards: Mapping[str, dict[str, Any]]) -> list[dict[str, Any]]:

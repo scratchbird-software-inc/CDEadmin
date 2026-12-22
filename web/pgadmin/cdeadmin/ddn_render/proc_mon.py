@@ -21,7 +21,7 @@ from typing import Any, Mapping, Sequence
 from . import parse, vision
 from . import proc_shared_lii as s
 from .proc_burndown import axis as _axis
-from .proc_support import bold_label, clean_text, make_issue, move_prim, sized_note, widest_word, wrap_text
+from .proc_support import bold_label, clean_text, js_text, make_issue, move_prim, range_fraction, round12, shown_number, sized_note, widest_word, wrap_text
 
 SEVERITIES = ('info', 'warning', 'critical')
 PAD, CARD_PAD, TITLE, TITLE_LINE, TEXT, LINE, SMALL, SMALL_LINE, CELL_PAD, MIN_ROW, BLOCK_GAP, HEAD, RCHIP_H, BAR, MARK_ROW, LABEL_GAP = (
@@ -32,35 +32,9 @@ S_HEADS, S_BASE = ('Source', 'Value', 'Gauge', 'Age', 'Note'), (190.0, 100.0, 24
 E_HEADS, E_BASE = ('Time', 'Severity', 'Source', 'Event'), (130.0, 112.0, 170.0, 360.0)
 
 
-def _r12(value: float) -> float:
-    return float('%.12g' % value)
-
-
 def _num(value: Any) -> float | None:
     """``num``: a finite number (a boolean is not one)."""
     return value if isinstance(value, (int, float)) and not isinstance(value, bool) and math.isfinite(value) else None
-
-
-def _js(value: Any) -> str:
-    """JavaScript ``String(value)`` for what a document can hold."""
-    if value is None:
-        return 'null'
-    if isinstance(value, bool):
-        return 'true' if value else 'false'
-    if isinstance(value, float) and value.is_integer() and abs(value) < 1e21:
-        return str(int(value))
-    return value if isinstance(value, str) else str(value)
-
-
-def shown(value: float) -> str:
-    """``monNumber``: at most 4 decimals, trailing zeros removed, never ``-0``."""
-    text = ('%.4f' % value).rstrip('0').rstrip('.')
-    return text if text not in ('', '-0') else '0'
-
-
-def fraction(value: float, rng: Mapping[str, float]) -> float:
-    """``monFraction``: the position of a number on a gauge, 0 to 1, clamped."""
-    return min(1.0, max(0.0, (_r12(value) - _r12(rng['min'])) / (_r12(rng['max']) - _r12(rng['min']))))
 
 
 def _same(text: str) -> str:
@@ -82,7 +56,7 @@ def analyse(inputs: Sequence[Mapping[str, Any]], board: Any, asof: Any, stale_op
     if stale_option is not None:
         stale = _num(stale_option)
         if stale is None or stale <= 0:
-            issues.append(make_issue('DDN-MON-VALUE', 'mon_stale must be a finite number above 0 (minutes), and %s is not one' % _js(stale_option), None, error=True))
+            issues.append(make_issue('DDN-MON-VALUE', 'mon_stale must be a finite number above 0 (minutes), and %s is not one' % js_text(stale_option), None, error=True))
             stale = None
 
     def bad(key: str, message: str) -> None:
@@ -93,7 +67,7 @@ def analyse(inputs: Sequence[Mapping[str, Any]], board: Any, asof: Any, stale_op
             return None
         n = _num(v)
         if n is None:
-            bad(key, '%s must be a finite number, and "%s" is not one' % (name, _js(v)))
+            bad(key, '%s must be a finite number, and "%s" is not one' % (name, js_text(v)))
         return n
 
     titles = {_same(str(i.get('title') or '')) for i in inputs if not clean_text(i.get('kind')) or clean_text(i.get('kind')) == 'source'}
@@ -123,7 +97,7 @@ def analyse(inputs: Sequence[Mapping[str, Any]], board: Any, asof: Any, stale_op
         bad_ok = not bad_word or bad_word in ('above', 'below')
         if not bad_ok:
             issues.append(make_issue('DDN-MON-THRESHOLD', 'bad must be above or below, and "%s" is neither' % bad_word, key, error=True))
-        if warn is not None and crit is not None and (_r12(warn) > _r12(crit) if direction == 'above' else _r12(warn) < _r12(crit)):
+        if warn is not None and crit is not None and (round12(warn) > round12(crit) if direction == 'above' else round12(warn) < round12(crit)):
             issues.append(make_issue('DDN-MON-THRESHOLD', 'With bad above, warn must not be greater than crit' if direction == 'above' else 'With bad below, warn must not be less than crit', key, error=True))
         if title:
             k = _same(title)
@@ -135,7 +109,7 @@ def analyse(inputs: Sequence[Mapping[str, Any]], board: Any, asof: Any, stale_op
             issues.append(make_issue('DDN-MON-VALUE', 'This source has no value', key))
 
         def hit(t: float, v: float) -> bool:
-            return _r12(v) >= _r12(t) if direction == 'above' else _r12(v) <= _r12(t)
+            return round12(v) >= round12(t) if direction == 'above' else round12(v) <= round12(t)
 
         if value is None or not bad_ok or (warn is None and crit is None):
             state = ''
@@ -146,19 +120,19 @@ def analyse(inputs: Sequence[Mapping[str, Any]], board: Any, asof: Any, stale_op
         else:
             state = 'ok'
         usable = age is not None and age >= 0
-        fresh = '' if stale is None or not usable else 'stale' if _r12(age) > _r12(stale) else 'fresh'
+        fresh = '' if stale is None or not usable else 'stale' if round12(age) > round12(stale) else 'fresh'
         largest = max([0, *[v for v in (value, warn, crit) if v is not None]])
         lo = 0 if lo is None else lo
-        hi = _axis(_r12(largest))[1] if hi is None else hi
+        hi = _axis(round12(largest))[1] if hi is None else hi
         rng = None
-        if _r12(lo) < _r12(hi):
+        if round12(lo) < round12(hi):
             rng = {'min': lo, 'max': hi}
         elif node.get('min') is not None or node.get('max') is not None:
-            issues.append(make_issue('DDN-MON-RANGE', 'min (%s) must be less than max (%s)' % (shown(lo), shown(hi)), key, error=True))
-        off = '' if value is None or rng is None else 'low' if _r12(value) < _r12(rng['min']) else 'high' if _r12(value) > _r12(rng['max']) else ''
+            issues.append(make_issue('DDN-MON-RANGE', 'min (%s) must be less than max (%s)' % (shown_number(lo), shown_number(hi)), key, error=True))
+        off = '' if value is None or rng is None else 'low' if round12(value) < round12(rng['min']) else 'high' if round12(value) > round12(rng['max']) else ''
         sources.append({'key': key, 'title': title, 'unit': clean_text(node.get('unit')), 'observed': clean_text(node.get('observed')), 'note': clean_text(node.get('note')), 'value': value,
-                        'written': _js(node.get('value')) if value is None and node.get('value') is not None else '', 'age': age,
-                        'age_written': _js(node.get('age')) if age is None and node.get('age') is not None else '', 'warn': warn, 'crit': crit, 'bad': direction,
+                        'written': js_text(node.get('value')) if value is None and node.get('value') is not None else '', 'age': age,
+                        'age_written': js_text(node.get('age')) if age is None and node.get('age') is not None else '', 'warn': warn, 'crit': crit, 'bad': direction,
                         'state': state, 'fresh': fresh, 'range': rng, 'off': off, 'scale': any(node.get(n) is not None for n in ('value', 'warn', 'crit', 'min', 'max'))})
     if not sources and not events and not others:
         issues.append(make_issue('DDN-MON-EMPTY', 'No source and no event is written', None))
@@ -193,14 +167,14 @@ def _labels_of(src: Mapping[str, Any]) -> list[dict[str, Any]]:
     rng = src['range']
     items: list[dict[str, Any]] = []
     if rng:
-        items += [{'text': shown(rng['min']), 'v': rng['min'], 'at': 'start'}, {'text': shown(rng['max']), 'v': rng['max'], 'at': 'end'}]
+        items += [{'text': shown_number(rng['min']), 'v': rng['min'], 'at': 'start'}, {'text': shown_number(rng['max']), 'v': rng['max'], 'at': 'end'}]
     else:
         items.append({'text': 'no scale', 'v': 0, 'at': 'start'})
     for word, v, colour in (('warn', src['warn'], '#d97706'), ('crit', src['crit'], '#dc2626')):
         if v is None:
             continue
         out = rng and ('low' if v < rng['min'] else 'high' if v > rng['max'] else '')
-        items.append({'text': '%s %s%s' % (word, shown(v), ' (off scale)' if out else ''), 'v': v, 'at': 'start' if not rng or out == 'low' else 'end' if out == 'high' else 'tick',
+        items.append({'text': '%s %s%s' % (word, shown_number(v), ' (off scale)' if out else ''), 'v': v, 'at': 'start' if not rng or out == 'low' else 'end' if out == 'high' else 'tick',
                       **({'tick': colour} if rng and not out else {})})
     return items
 
@@ -210,7 +184,7 @@ def _place_labels(src: Mapping[str, Any], bar_w: float) -> list[dict[str, Any]]:
     placed: list[dict[str, Any]] = []
     for it in _labels_of(src):
         w = _whole(it['text'], SMALL)
-        x0 = 0.0 if it['at'] == 'start' else bar_w - w if it['at'] == 'end' else min(max(fraction(it['v'], src['range']) * bar_w - w / 2, 0.0), bar_w - w)
+        x0 = 0.0 if it['at'] == 'start' else bar_w - w if it['at'] == 'end' else min(max(range_fraction(it['v'], src['range']) * bar_w - w / 2, 0.0), bar_w - w)
         row = 0
         while any(q['row'] == row and x0 < q['x1'] + LABEL_GAP and x0 + w > q['x0'] - LABEL_GAP for q in placed):
             row += 1
@@ -244,10 +218,10 @@ def build(view: parse.Record, document: Mapping[str, Any], diagnostics: list[dic
         return w + 2 * CELL_PAD
 
     def value_text(src: Mapping[str, Any]) -> str:
-        return ' '.join(p for p in (shown(src['value']) if src['value'] is not None else src['written'], src['unit']) if p)
+        return ' '.join(p for p in (shown_number(src['value']) if src['value'] is not None else src['written'], src['unit']) if p)
 
     def age_text(src: Mapping[str, Any]) -> str:
-        return shown(src['age']) + ' min' if src['age'] is not None else src['age_written']
+        return shown_number(src['age']) + ' min' if src['age'] is not None else src['age_written']
 
     def s_max(c: int, *widths: float) -> float:
         return max(S_BASE[c], need(widest_word(S_HEADS[c], SMALL)), *[need(w) for w in widths])
@@ -271,7 +245,7 @@ def build(view: parse.Record, document: Mapping[str, Any], diagnostics: list[dic
 
     s_table, e_table = sum(s_w), sum(e_w)
     asof_text = 'As of ' + asof if asof else ''
-    stale_text = 'Stale after %s min' % shown(result['stale']) if result['stale'] is not None else ''
+    stale_text = 'Stale after %s min' % shown_number(result['stale']) if result['stale'] is not None else ''
     band_w = max(s_table, e_table, 360.0, widest_word(board, 16) + 2 * PAD, widest_word(asof_text, TITLE) + 2 * PAD, widest_word(stale_text, TITLE) + 2 * PAD, widest_word(note, TITLE) + 2 * PAD)
     band_text = band_w - 2 * PAD
     wide = max(band_w, s_table, e_table)
@@ -348,9 +322,9 @@ def build(view: parse.Record, document: Mapping[str, Any], diagnostics: list[dic
                 p.append(s.rounded(bx, bar_y, bar_w, BAR, '#ffffff', LINE_COLOUR, 3, 1))
                 if rng:
                     def pos(v: float) -> float:
-                        return bx + fraction(v, rng) * bar_w
+                        return bx + range_fraction(v, rng) * bar_w
 
-                    if src['value'] is not None and fraction(src['value'], rng) > 0:
+                    if src['value'] is not None and range_fraction(src['value'], rng) > 0:
                         p.append(s.rounded(bx, bar_y, pos(src['value']) - bx, BAR, box_ink, 'none', 3, 0))
                     for l in labels:
                         if l.get('tick'):

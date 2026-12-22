@@ -170,3 +170,29 @@ def note_card(spec: Any, x: float, y: float) -> tuple[list[dict[str, Any]], floa
         prims.append({'kind': 'rect', 'bounds': {'x': x + width - 26, 'y': y + height - 20, 'width': 24, 'height': 18}, 'paint': {'fill': spec.fill, 'stroke': 'none', 'stroke-width': 0}})
         prims.append({'kind': 'text', 'runs': [{'text': card.ELLIPSIS, 'x': x + width - 23, 'y': y + height - 7, 'fontKey': spec.font, 'style': {'font-size': 14, 'fill': spec.text_colour}}]})
     return prims, height
+
+
+def js_text(value: Any) -> str:
+    """JavaScript ``String(value)`` for what a document can hold."""
+    if value is None:
+        return 'null'
+    if isinstance(value, bool):
+        return 'true' if value else 'false'
+    if isinstance(value, float) and value.is_integer() and abs(value) < 1e21:
+        return str(int(value))
+    return value if isinstance(value, str) else str(value)
+
+
+def shown_number(value: float) -> str:
+    """``monNumber``: at most 4 decimals, trailing zeros removed, never ``-0``."""
+    text = ('%.4f' % value).rstrip('0').rstrip('.')
+    return text if text not in ('', '-0') else '0'
+
+
+def range_fraction(value: float, rng: Mapping[str, float]) -> float:
+    """``monFraction``: the position of a number on a gauge, 0 to 1, clamped."""
+    return min(1.0, max(0.0, (round12(value) - round12(rng['min'])) / (round12(rng['max']) - round12(rng['min']))))
+
+
+def round12(value: float) -> float:
+    return float('%.12g' % value)
