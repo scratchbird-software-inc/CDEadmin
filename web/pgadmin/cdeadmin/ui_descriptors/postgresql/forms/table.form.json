@@ -105,6 +105,9 @@
       "field_id": "columns",
       "label": "Columns",
       "control": "grid",
+      "modes": [
+        "create"
+      ],
       "tab": "Columns",
       "required": true,
       "reorderable": true,
@@ -605,6 +608,9 @@
       "field_id": "primary_key",
       "label": "Primary key",
       "control": "grid",
+      "modes": [
+        "create"
+      ],
       "tab": "Constraints",
       "group": "Primary key",
       "native_keyword": "PRIMARY KEY",
@@ -732,6 +738,9 @@
       "field_id": "foreign_key",
       "label": "Foreign keys",
       "control": "grid",
+      "modes": [
+        "create"
+      ],
       "tab": "Constraints",
       "group": "Foreign keys",
       "native_keyword": "FOREIGN KEY",
@@ -983,6 +992,9 @@
       "field_id": "check_constraint",
       "label": "Check",
       "control": "grid",
+      "modes": [
+        "create"
+      ],
       "tab": "Constraints",
       "group": "Check",
       "native_keyword": "CHECK",
@@ -1077,6 +1089,9 @@
       "field_id": "unique_constraint",
       "label": "Unique",
       "control": "grid",
+      "modes": [
+        "create"
+      ],
       "tab": "Constraints",
       "group": "Unique",
       "native_keyword": "UNIQUE",
@@ -1213,6 +1228,9 @@
       "field_id": "exclude_constraint",
       "label": "Exclude",
       "control": "grid",
+      "modes": [
+        "create"
+      ],
       "tab": "Constraints",
       "group": "Exclude",
       "native_keyword": "EXCLUDE",
