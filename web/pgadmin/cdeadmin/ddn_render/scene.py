@@ -416,7 +416,15 @@ PROCESS_MODULES = {
     # DDN revision 2c1554e6d: the risk response plan, cases 1461 to 1488.
     'rrp.plan@1': 'proc_rrp',
     # DDN revision 2c1554e6d: the cybersecurity current and target profile, cases 1384 to 1410.
-    'csf.profile@1': 'proc_csf'}
+    'csf.profile@1': 'proc_csf',
+    # DDN revision eaa8f8930: the change record log, cases 1570 to 1597.
+    'chg.log@1': 'proc_chg',
+    # DDN revision eaa8f8930: the monitoring snapshot, cases 1539 to 1569.
+    'mon.board@1': 'proc_mon',
+    # DDN revision eaa8f8930: the postmortem record, cases 1489 to 1513.
+    'pm.record@1': 'proc_pm',
+    # DDN revision eaa8f8930: the service request record, cases 1514 to 1538.
+    'req.board@1': 'proc_req'}
 
 
 def _with_cards(items: list[dict[str, Any]], cards: Mapping[str, dict[str, Any]]) -> list[dict[str, Any]]:
