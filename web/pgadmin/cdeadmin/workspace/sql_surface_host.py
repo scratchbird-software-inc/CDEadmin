@@ -1475,7 +1475,7 @@ def generate_universal_object_sql(
 
     if r_kind == 'table':
         cols_ddl = ',\n  '.join(
-            f"{_quote_ident(str(c['name']), eng)} {c.get('native_type') or 'VARCHAR(100)'}"
+            f"{_quote_ident(str(c['name']), eng)} {c.get('ddl_type') or c.get('native_type') or 'VARCHAR(100)'}"
             + (' NOT NULL' if c.get('nullable') is False else '')
             for c in cols_meta
             if c.get('name')

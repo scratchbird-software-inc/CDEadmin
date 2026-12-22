@@ -3689,6 +3689,7 @@ class RelationalAdministration:
                 None if len(item) < 2 else str(item[1])
                 for item in description
             )
+            ddl_types = (None,) * len(native_types)
             reader = getattr(getattr(client, 'config', None),
                              'query_columns_reader', None)
             if reader is not None and self.dialect.engine_id != 'firebird':
@@ -3699,6 +3700,8 @@ class RelationalAdministration:
                 if len(described) == len(native_types):
                     native_types = tuple(item.get('native_type')
                                          for item in described)
+                    ddl_types = tuple(item.get('ddl_type')
+                                      for item in described)
             if self.dialect.engine_id == 'firebird':
                 native_types = tuple(meta['native_type'] for meta in
                                      firebird_grid_values.describe_columns(
@@ -3853,6 +3856,8 @@ class RelationalAdministration:
                     {
                         'name': name,
                         'native_type': native_types[index],
+                        **({'ddl_type': ddl_types[index]}
+                           if ddl_types[index] else {}),
                         **({'input_kind': input_kinds[index]}
                            if input_kinds[index] else {}),
                         **({'input_kind': 'array',

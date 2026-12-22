@@ -43,6 +43,63 @@ def _type_names():
     return {getattr(FIELD_TYPE, key): key for key in dir(FIELD_TYPE) if key.isupper() and isinstance(getattr(FIELD_TYPE, key), int)}
 
 
+_INTEGERS = {'TINY': 'TINYINT', 'SHORT': 'SMALLINT', 'INT24': 'MEDIUMINT', 'LONG': 'INT', 'LONGLONG': 'BIGINT'}
+_TEMPORAL = {'TIME': 'TIME', 'TIME2': 'TIME', 'DATETIME': 'DATETIME', 'DATETIME2': 'DATETIME', 'TIMESTAMP': 'TIMESTAMP', 'TIMESTAMP2': 'TIMESTAMP'}
+
+
+def ddl_type(type_name, **description):
+    """The column type DDL would write for a result column, from what the connector reports, or ``None`` when it cannot be told.
+
+    The description holds the type code, the length in characters (``display_size``) or bytes (``internal_size``), the precision and scale of a decimal and
+    the flags and character set; it does not hold the values of an ENUM or SET, so those are written as text with a comment. A result column is
+    not a table column: ``UUID`` and ``INET6`` read as CHAR, and a display width of an integer is not reported."""
+    try:
+        return _ddl_type(type_name, **description)
+    except (TypeError, ValueError):    # a description without the sizes a type needs
+        return None
+
+
+def _ddl_type(type_name, *, display_size, internal_size, precision, scale, decimals, flags, charset):
+    unsigned = bool(flags and flags & 32)
+    binary = charset == 63
+    if type_name in _INTEGERS:
+        return _INTEGERS[type_name] + (' UNSIGNED' if unsigned else '')
+    if type_name == 'BIT':
+        return 'BIT(%d)' % internal_size
+    if type_name in ('DECIMAL', 'NEWDECIMAL'):
+        # the precision is reported only when the scale is not 0; the length is the digits, a sign when signed and a point when there is a scale
+        digits = internal_size - (1 if scale else 0) - (0 if unsigned else 1)
+        return 'DECIMAL(%d,%d)%s' % (digits, scale, ' UNSIGNED' if unsigned else '')
+    if type_name in ('FLOAT', 'DOUBLE'):
+        return type_name + (' UNSIGNED' if unsigned else '')
+    if type_name in ('DATE', 'NEWDATE', 'YEAR'):
+        return 'DATE' if type_name != 'YEAR' else 'YEAR'
+    if type_name in _TEMPORAL:
+        return _TEMPORAL[type_name] + ('(%d)' % decimals if decimals else '')
+    if type_name in ('STRING', 'VAR_STRING', 'VARCHAR'):
+        if flags and flags & 256:
+            return 'TEXT /* ENUM: its values are not in a result */'
+        if flags and flags & 2048:
+            return 'TEXT /* SET: its values are not in a result */'
+        fixed = type_name == 'STRING'
+        if binary:
+            return ('BINARY(%d)' if fixed else 'VARBINARY(%d)') % internal_size
+        return ('CHAR(%d)' if fixed else 'VARCHAR(%d)') % display_size
+    if type_name in ('TINY_BLOB', 'MEDIUM_BLOB', 'LONG_BLOB', 'BLOB'):
+        if binary:
+            size = internal_size
+            return ('LONGBLOB' if size < 0 or size > 16777215 else 'MEDIUMBLOB' if size > 65535 else 'BLOB' if size > 255 else 'TINYBLOB')
+        size = display_size
+        return 'LONGTEXT' if size > 16777215 else 'MEDIUMTEXT' if size > 65535 else 'TEXT' if size > 255 else 'TINYTEXT'
+    if type_name in ('JSON', 'GEOMETRY'):
+        return type_name
+    return None
+
+
+def _field(item, index):
+    return item[index] if len(item) > index else None
+
+
 def columns(cursor):
     descriptions = cursor.description or ()
     type_names = _type_names()
@@ -71,6 +128,9 @@ def columns(cursor):
             'nullable': item[6] if len(item) > 6 else None,
             'unsigned': bool(flags & 32) if flags is not None else None,
             'native_metadata': native,
+            'ddl_type': ddl_type(
+                type_names.get(item[1]), display_size=_field(item, 2), internal_size=_field(item, 3), precision=_field(item, 4), scale=_field(item, 5),
+                decimals=native.get('decimals'), flags=flags, charset=native.get('charset')),
             'cell_type': 'json' if native.get('charset') == 63 and
             item[1] in {15, 16, 249, 250, 251, 252, 253, 254, 255} else 'text',
             'metadata_source': 'mariadb-connector-python.column-definition',

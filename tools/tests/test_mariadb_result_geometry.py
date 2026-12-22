@@ -97,3 +97,4 @@ def test_the_browse_data_grid_names_a_geometry_column_on_the_live_server():
             connection.close()
     columns = {c['name']: c for c in page['columns']}
     assert is_geometry(columns['shape']) and not is_geometry(columns['id']) and not is_geometry(columns['label'])
+    assert [columns[name].get('ddl_type') for name in ('id', 'shape', 'label')] == ['INT', 'GEOMETRY', 'VARCHAR(20)']   # the type a script would write
