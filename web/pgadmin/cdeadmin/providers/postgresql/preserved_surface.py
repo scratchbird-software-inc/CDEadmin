@@ -118,7 +118,7 @@ PRESERVED_SURFACE_CONCEPTS = {
         {
             'type': ('create', 'alter', 'drop', 'inspect'),
             'aggregate': ('create', 'alter', 'drop', 'inspect'),
-            'cast': ('create', 'drop', 'inspect'),
+            'cast': ('create', 'alter', 'drop', 'inspect'),
             'access-method': ('create', 'drop', 'inspect'),
             'transform': ('create', 'drop', 'inspect'),
             'collation': ('create', 'alter', 'drop', 'inspect'),

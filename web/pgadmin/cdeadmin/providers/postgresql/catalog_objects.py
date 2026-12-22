@@ -3,8 +3,8 @@ tree (M5, 2026-11-11).
 
 Casts: CREATE CAST (source AS target) WITH FUNCTION f(args) | WITHOUT
 FUNCTION | WITH INOUT [AS ASSIGNMENT | AS IMPLICIT], COMMENT ON CAST, DROP
-CAST; a cast has no alter on the preserved surface (its comment is set at
-creation), so the provider offers none either.
+CAST; a cast alters only its comment (COMMENT ON CAST), as pgAdmin's cast
+dialog does; another function or context is drop and create.
 Collations: CREATE COLLATION schema.name (LOCALE | LC_COLLATE + LC_CTYPE,
 PROVIDER, DETERMINISTIC, RULES, VERSION) or FROM another collation, owner,
 comment; ALTER COLLATION RENAME TO / OWNER TO / SET SCHEMA / REFRESH
@@ -104,9 +104,14 @@ def _cast_create(draft):
 
 
 def _cast_alter(native, draft):
-    raise PostgreSQLNativeAdminError(
-        'a cast has no alter; drop and create it for another function, '
-        'context or comment')
+    """A cast has only its comment to alter; the function and context need drop and create."""
+    current = native.get('cast_facts') or cast_facts(native)
+    if 'description' not in draft or (draft['description'] or None) == (
+            current['description'] or None):
+        raise PostgreSQLNativeAdminError(
+            'nothing to change; a cast keeps its function and context '
+            'once created, so drop and create it to change those')
+    return [_comment('CAST', _cast_target(current), draft['description'])]
 
 
 def _cast_drop(native, draft):
@@ -352,7 +357,7 @@ def form(kind, operation, field):
                         required=True)]
     elif kind == 'cast':
         if alter:
-            raise PostgreSQLNativeAdminError('a cast has no alter')
+            fields = [field('description', 'Comment', 'multiline', **initial('description'))]
         else:
             fields = [
                 field('srctyp', 'Source type', required=True),

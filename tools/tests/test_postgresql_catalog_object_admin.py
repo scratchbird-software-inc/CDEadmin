@@ -67,9 +67,12 @@ def test_cast_lifecycle():
     assert statements('cast', 'create', {
         'srctyp': 'a', 'trgtyp': 'b', 'castmethod': 'inout'}) == [
         'CREATE CAST (a AS b) WITH INOUT']
-    # The preserved surface admits no cast alter, so neither does the provider.
-    with pytest.raises(PostgreSQLNativeAdminError):
-        compile_kind('cast', 'alter', {'description': 'narrow'})
+    # A cast alters only its comment (COMMENT ON CAST); the function and context need drop and create.
+    native = {'sql_identity': '(text AS integer)', 'comment': 'old'}
+    assert compile_kind('cast', 'alter', {'description': 'narrow'}, native=native)['statement'] == (
+        "COMMENT ON CAST (text AS integer) IS 'narrow'")
+    with pytest.raises(PostgreSQLNativeAdminError, match='nothing to change'):
+        compile_kind('cast', 'alter', {'description': 'old'}, native=native)
     with pytest.raises(PostgreSQLNativeAdminError, match='argument types'):
         compile_kind('cast', 'create', {'srctyp': 'a', 'trgtyp': 'b',
                                         'proname': 'f'})
@@ -170,7 +173,4 @@ def test_forms_and_routes():
                   for op in resource['operations']}
         assert routes['create'] == routes['drop'] == 'provider-native', kind
         assert routes['inspect'] == 'legacy-preserved', kind
-        if kind == 'cast':
-            assert 'alter' not in routes
-        else:
-            assert routes['alter'] == 'provider-native', kind
+        assert routes['alter'] == 'provider-native', kind
