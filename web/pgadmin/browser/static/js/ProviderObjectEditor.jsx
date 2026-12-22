@@ -560,7 +560,11 @@ export async function operationTarget(post, itemData) {
   if(itemData._type !== 'cde_database_target') return null;
   const page = await post({action: 'resource_page', request: {}}).catch(() => null);
   const databases = (page?.items || []).filter((row) => row.resource_kind === 'database');
-  return databases.length === 1 ? databases[0] : null;
+  if(databases.length === 1) return databases[0];
+  // A server-wide listing (PostgreSQL) carries every database: the node's own one is the match by name.
+  const name = itemData.cde_database || itemData.label || itemData._label;
+  const named = databases.filter((row) => row.display_name === name || row.name === name);
+  return named.length === 1 ? named[0] : null;
 }
 
 function kindTitle(bundle, kind) {

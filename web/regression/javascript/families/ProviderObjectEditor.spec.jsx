@@ -239,6 +239,14 @@ describe('family editor tree glue', () => {
 });
 
 describe('operation targets', () => {
+  it('resolves a database node to its own row when the page lists every database of the server', async () => {
+    const rows = ['postgres', 'g5fx_db', 'template1'].map((name) => ({resource_kind: 'database', resource_id: `id-${name}`, display_name: name}));
+    const post = async () => ({items: [...rows, {resource_kind: 'schema', resource_id: 's', display_name: 'public'}]});
+    const node = {_type: 'cde_database_target', label: 'g5fx_db', cde_database: 'g5fx_db'};
+    expect((await operationTarget(post, node)).resource_id).toBe('id-g5fx_db');
+    expect(await operationTarget(post, {...node, label: 'missing', cde_database: 'missing'})).toBeNull();
+  });
+
   it('inspects a tree resource and resolves a database node to its one database resource', async () => {
     const calls = [];
     const post = async (payload) => {
