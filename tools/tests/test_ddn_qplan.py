@@ -72,6 +72,12 @@ class Checks(unittest.TestCase):
         self.assertEqual(found(r), [('DDN-QPLAN-DUPLICATE', 'warning', 'b')])
         self.assertEqual(found(q.analyse([], [], 'p')), [('DDN-QPLAN-EMPTY', 'warning', None)])
 
+    def test_a_link_to_a_note_is_reported_by_the_whole_scene(self):
+        """The reference passes every selected node as ``known``, so a link from a step to a note is an error (it is neither drawn nor counted)."""
+        from pgadmin.cdeadmin.ddn_render import scene
+        text = (conformance.CONFORMANCE / 'ddn' / '1310-qplan-link-to-note.ddn').read_text()
+        self.assertEqual([(d['code'], d['severity']) for d in scene.build_scene(text)['diagnostics'] if d['code'].startswith('DDN-Q')], [('DDN-QPLAN-LINK', 'error')])
+
 
 if __name__ == '__main__':
     unittest.main()

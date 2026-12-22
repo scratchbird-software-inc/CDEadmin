@@ -123,7 +123,8 @@ def build(view: parse.Record, document: Mapping[str, Any], diagnostics: list[dic
     for o in objects:
         x = s.metadata(o, 'x_qplan')
         inputs.append({'key': o.id, 'title': s.title_of(o), **{n: x.get(n) for n in ('kind', 'number', 'owner', 'note', 'characteristics', 'methods', 'criteria', 'evidence')}})
-    result = analyse(inputs, [{'key': r.id, 'from': a.id, 'to': z.id} for r, a, z in ends], opts.get('plan'))
+    joined = [{'key': r.id, 'from': r.endpoints[0], 'to': r.endpoints[1]} for r in relations if len(r.endpoints) >= 2]
+    result = analyse(inputs, joined, opts.get('plan'), [e.id for e in elements])
     for issue in result['issues']:
         diagnostics.append({**issue, 'target': issue['target'] if issue['target'] is not None else view.id})
     plan, scope = s.text_of(opts.get('plan')), s.text_of(opts.get('qplan_scope'))
