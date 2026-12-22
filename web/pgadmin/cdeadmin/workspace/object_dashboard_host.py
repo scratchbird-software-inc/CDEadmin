@@ -835,7 +835,8 @@ class ObjectDashboardHost:
                 'raw_kind': scope['raw_kind'],
                 'object_key': scope['object_key'],
                 'title': title_name,
-                'subtitle': f'{engine_label} · {obj_kind.capitalize()}',
+                # Every resource kind shares the table dashboard; the heading names the real kind.
+                'subtitle': f"{engine_label} · {str(scope['raw_kind'] or obj_kind).replace('_', ' ').capitalize()}",
                 'engine_id': engine_id,
                 'engine_label': engine_label,
                 'server_id': scope['server_id'],

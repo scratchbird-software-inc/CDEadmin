@@ -433,3 +433,14 @@ def test_sqlite_and_duckdb_dashboards_deep_refresh_and_flask_endpoints(
         'rollup_5m_days': 60,
         'rollup_1h_days': 730,
     }
+
+
+def test_a_sequence_keeps_its_own_kind_beside_the_shared_table_dashboard():
+    """Every resource kind uses the table dashboard, but the heading names the
+    real kind (a sequence read "Table" in the G-5 click-through)."""
+    from pgadmin.cdeadmin.workspace.object_dashboard_host import _normalize_scope
+    scope = _normalize_scope({'node_type': 'cde_resource', 'object_kind': 'sequence',
+                              'resource_id': 'postgresql:pg_class:88519',
+                              'object_name': 'g5fx_seq', 'server_id': 28})
+    assert scope['object_kind'] == 'table'
+    assert scope['raw_kind'] == 'sequence'
