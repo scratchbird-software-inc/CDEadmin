@@ -694,7 +694,13 @@ def form(operation, field):
     for field_id in _FAMILY_FIELDS[operation]:
         label = field_id.replace('_', ' ').capitalize()
         if field_id in _GRIDS:
-            fields.append(field(field_id, label, 'grid', columns=[]))
+            # The editor lists a partitioned table's existing partitions from
+            # the table facts (partition_name, bound); the raw capture rows
+            # carry schema and name instead, so the Name column came up empty
+            # and blocked Preview SQL.
+            initial = ({'initial_value_path': ['table_facts', 'partitions']}
+                       if alter and field_id == 'partitions' else {})
+            fields.append(field(field_id, label, 'grid', columns=[], **initial))
         elif field_id in _BOOLEANS:
             fields.append(field(field_id, label, 'boolean'))
         elif field_id in ('autovacuum_enabled', 'toast_autovacuum_enabled'):
