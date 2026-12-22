@@ -282,3 +282,24 @@ def test_aggregate_uses_canonical_qualified_identity_and_validates_its_target():
         compile_native_admin(payload)
     native.update(identity_arguments='', sql_identity='"Odd schema".sum()')
     assert '(*)' in compile_native_admin(payload)['statement']
+
+
+def test_aggregate_alter_accepts_the_family_editor_fields():
+    """The routine editor sends the object's own fields, not an action word
+    (G-5: Preview SQL on an aggregate said 'Alter action is required')."""
+    from pglast import parse_sql
+    result = compile_native_admin(aggregate_request('alter', description="a 'note'"))
+    assert result['statement'] == 'COMMENT ON AGGREGATE "Odd schema".sum (integer) IS \'a \'\'note\'\'\''
+    parse_sql(result['statement'])
+    both = compile_native_admin(aggregate_request('alter', description=None, funcowner='New owner'))
+    statements = both['statement'].split(';\n')
+    assert statements[0].endswith('IS NULL')
+    assert statements[1].endswith('OWNER TO "New owner"')
+    with pytest.raises(PostgreSQLNativeAdminError):
+        compile_native_admin(aggregate_request('alter'))
+
+
+def test_aggregate_alter_validator_form_admits_the_comment_field():
+    from pgadmin.cdeadmin.providers.postgresql.routines import form
+    fields = form('aggregate', 'alter', lambda field_id, label, control='text', **kw: {'field_id': field_id})['fields']
+    assert 'description' in {item['field_id'] for item in fields}

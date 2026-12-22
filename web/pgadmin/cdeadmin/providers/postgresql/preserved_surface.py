@@ -512,7 +512,8 @@ def adapt_catalog(catalog):
         if kind in {'view', 'materialized-view'}:
             from .views import form as view_form
             return view_form(kind, operation_id, field)
-        if kind in {'function', 'procedure'}:
+        if kind in {'function', 'procedure'} or (
+                kind == 'aggregate' and operation_id == 'alter'):
             from .routines import form as routine_form
             return routine_form(kind, operation_id, field)
         if kind == 'index':

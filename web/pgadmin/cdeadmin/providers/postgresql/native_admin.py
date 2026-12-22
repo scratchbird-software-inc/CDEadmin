@@ -660,6 +660,24 @@ def _operator_admin(operation, native, draft):
     return {'statement': statement, 'read_only': operation == 'inspect'}
 
 
+def _aggregate_family_alter(identity, draft):
+    """ALTER/COMMENT statements for the family editor's changed fields."""
+    statements = []
+    if 'description' in draft:
+        value = draft['description']
+        statements.append('COMMENT ON AGGREGATE ' + identity + ' IS ' + (
+            'NULL' if value is None or value == '' else _literal(value, 'comment')))
+    for field, clause, label in (('funcowner', ' OWNER TO ', 'owner'),
+                                 ('pronamespace', ' SET SCHEMA ', 'schema'),
+                                 ('name', ' RENAME TO ', 'name')):
+        if draft.get(field) not in (None, ''):
+            statements.append('ALTER AGGREGATE ' + identity + clause
+                              + _identifier(draft[field], label))
+    if not statements:
+        raise PostgreSQLNativeAdminError('Unsupported native aggregate alteration')
+    return ';\n'.join(statements)
+
+
 def _aggregate_admin(operation, native, draft):
     from pglast import parse_sql, ast
     from pglast.stream import RawStream
@@ -713,7 +731,11 @@ def _aggregate_admin(operation, native, draft):
             statement = 'DROP AGGREGATE ' + identity + (' CASCADE' if _flag(draft, 'cascade') else ' RESTRICT')
         else:
             action = draft.get('action')
-            if action == 'comment':
+            if action is None:
+                # The family routine editor sends the object's own fields
+                # (comment, owner, name, schema), not an action word.
+                statement = _aggregate_family_alter(identity, draft)
+            elif action == 'comment':
                 value = draft.get('value')
                 statement = 'COMMENT ON AGGREGATE ' + identity + ' IS ' + ('NULL' if value is None or value == '' else _literal(value, 'comment'))
             elif action in {'owner', 'schema', 'rename'}:
