@@ -22,7 +22,7 @@ import {Checkbox, Select} from '../primitives/Choice';
 import {ComboBox, MultiSelect, Radio} from '../primitives/AdvancedControls';
 import {Box} from '../primitives/Layout';
 import CodeEditor from '../editors/CodeEditor';
-import {fieldOptions} from './descriptors';
+import {fieldOptions, isInexactWholeNumber} from './descriptors';
 import {isProseCodeField} from './formCellLayout';
 import {resolveSmartOptions, resolveSmartPlaceholder} from './smartFieldDefaults';
 import RecordGrid from './RecordGrid';
@@ -123,7 +123,8 @@ export default function FieldControl({field, value, onChange, draft={}, context=
   if(control === 'number') {
     return <NumberField {...common} value={value ?? ''} placeholder={placeholder}
       inputProps={{...common.inputProps, min: field.min, max: field.max}}
-      onChange={(event) => onChange(event.target.value === '' ? '' : Number(event.target.value))} />;
+      onChange={(event) => onChange(event.target.value === '' ? '' :
+        (isInexactWholeNumber(event.target.value) ? event.target.value.trim() : Number(event.target.value)))} />;
   }
   if(control === 'boolean') {
     return <div className="sr-field" data-cdeadmin-qa-key={qaKey}

@@ -38,6 +38,13 @@ const TIER1_MENU = {
 };
 
 /** Merge a family skeleton and an engine form into render order. */
+// A whole number beyond 2**53 (a bigint bound such as 9223372036854775807) cannot be held by a JavaScript number:
+// it stays the exact text the provider sent, and the provider reads text as a whole number.
+export function isInexactWholeNumber(text) {
+  const value = String(text).trim();
+  return /^[+-]?\d+$/.test(value) && !Number.isSafeInteger(Number(value));
+}
+
 export function resolveForm(family, form) {
   if(!family) throw new Error(`unknown family ${form?.family}`);
   const omitted = Object.fromEntries((form.omitted_tabs || []).map((row) => [row.tab, row.reason]));
@@ -377,7 +384,7 @@ export function initialDraft(form, {mode='create', record={}}={}) {
       // A native record can hold a number as text ("0"); a number control sends a number.
       if(field.control === 'number' && typeof existing === 'string') {
         if(existing.trim() === '') existing = undefined; // no value in the record: the field's own default applies
-        else if(Number.isFinite(Number(existing))) existing = Number(existing);
+        else if(Number.isFinite(Number(existing)) && !isInexactWholeNumber(existing)) existing = Number(existing);
       }
       if(existing !== undefined && !(existing === '' && smartDefault !== undefined)) {
         draft[field.field_id] = field.control === 'grid' && Array.isArray(existing) ?

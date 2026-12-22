@@ -1,6 +1,6 @@
 import {
   activeFields, editorAvailable, fieldOptions, fieldVisible, formForKind, initialDraft, menuForKind,
-  operationContext, resolveBundle, resolveForm, toBackendDraft, toOperationDraft, validateDraft,
+  isInexactWholeNumber, operationContext, resolveBundle, resolveForm, toBackendDraft, toOperationDraft, validateDraft,
 } from '../../../pgadmin/static/js/cdeadmin_ui/objects/descriptors';
 import {loadEngineBundle, loadFamilies} from './familyFixtures';
 
@@ -358,5 +358,22 @@ describe('empty_as_null', () => {
   it('clearing a set value in alter mode sends null, so the stored route key is removed', () => {
     expect(toBackendDraft(form, {failover: []}, {mode: 'alter', baseline: {failover: [{host: 'b'}]}}))
       .toEqual({cde_route_failover: null});
+  });
+});
+
+describe('whole numbers a JavaScript number cannot hold', () => {
+  it('keeps a bigint bound as its exact text instead of rounding it to 9223372036854776000', () => {
+    expect(isInexactWholeNumber('9223372036854775807')).toBe(true);
+    expect(isInexactWholeNumber('-9223372036854775808')).toBe(true);
+    expect(isInexactWholeNumber('9007199254740991')).toBe(false);
+    expect(isInexactWholeNumber('42')).toBe(false);
+    expect(isInexactWholeNumber('1.5')).toBe(false);
+    expect(isInexactWholeNumber('')).toBe(false);
+  });
+  it('turns a text number into a number in the draft only when that is exact', () => {
+    const form = {tabs: [{tab: 'General', fields: [
+      {field_id: 'maximum', control: 'number', tab: 'General'}, {field_id: 'cache', control: 'number', tab: 'General'}]}]};
+    expect(initialDraft(form, {mode: 'alter', record: {maximum: '9223372036854775807', cache: '1'}}))
+      .toEqual({maximum: '9223372036854775807', cache: 1});
   });
 });
