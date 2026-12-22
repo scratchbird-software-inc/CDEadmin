@@ -14,10 +14,19 @@ below, so no schema change is needed and the flag is cleared with the
 endpoint.
 """
 import json
+import os
 from datetime import datetime, timezone
 
 PROVIDER_TREE_KEY = 'postgresql_provider_tree'
 EXTENSION_SCHEMA = 'cdeadmin.endpoint.extensions.v1'
+# Removal gate G-7 (ui_standard.rst): with this set to 1 every preserved
+# PostgreSQL registration is browsed through the provider tree, whatever its
+# per-server choice, so the suite can run with the inherited tree off.
+PROVIDER_TREE_ONLY_ENV = 'CDEADMIN_PROVIDER_TREE_ONLY'
+
+
+def provider_tree_only():
+    return os.environ.get(PROVIDER_TREE_ONLY_ENV, '') == '1'
 
 
 def _extension(server):
@@ -45,6 +54,8 @@ def is_preserved_postgresql(server):
 
 def provider_tree_enabled(server):
     """Whether the server is browsed through the provider tree."""
+    if provider_tree_only() and is_preserved_postgresql(server):
+        return True
     extension = _extension(server)
     if extension is None:
         return False

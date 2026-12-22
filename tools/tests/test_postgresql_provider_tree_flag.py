@@ -1,5 +1,6 @@
 """A PostgreSQL registration can choose the provider tree per server."""
 import json
+import os
 import sys
 import unittest
 from pathlib import Path
@@ -32,6 +33,12 @@ class FlagTests(unittest.TestCase):
                                lambda s: s._preserved)
         patcher.start()
         self.addCleanup(patcher.stop)
+        # These tests cover the per-server choice; the tree-only setting (G-7)
+        # has its own test and must not leak in from the environment.
+        env = patch.dict('os.environ')
+        env.start()
+        self.addCleanup(env.stop)
+        os.environ.pop(tree.PROVIDER_TREE_ONLY_ENV, None)
 
     def test_default_is_the_inherited_tree(self):
         self.assertFalse(tree.provider_tree_enabled(server()))
@@ -49,6 +56,17 @@ class FlagTests(unittest.TestCase):
         self.assertEqual({'other': 1}, json.loads(
             item.endpoint_profile.extension_profile.profile_data))
         self.assertFalse(tree.provider_tree_enabled(item))
+
+    def test_provider_tree_only_setting_overrides_the_per_server_choice(self):
+        with patch.dict('os.environ', {tree.PROVIDER_TREE_ONLY_ENV: '1'}):
+            self.assertTrue(tree.provider_tree_enabled(server()))
+            self.assertTrue(tree.provider_tree_enabled(
+                SimpleNamespace(endpoint_profile=None, _preserved=True)))
+            # Only preserved PostgreSQL registrations are affected.
+            self.assertFalse(tree.provider_tree_enabled(
+                server(preserved=False)))
+        with patch.dict('os.environ', {tree.PROVIDER_TREE_ONLY_ENV: '0'}):
+            self.assertFalse(tree.provider_tree_enabled(server()))
 
     def test_only_a_true_value_enables(self):
         self.assertFalse(tree.provider_tree_enabled(

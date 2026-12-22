@@ -103,6 +103,9 @@ G-6  The PostgreSQL security descriptor is complete, so the legacy host no
      role membership and object Grant/Revoke dialogs were clicked through on
      the provider tree.
 G-7  ``verify_all.sh`` passes with the inherited tree switched off.
+     "Off" means ``CDEADMIN_PROVIDER_TREE_ONLY=1``: every preserved PostgreSQL
+     registration is browsed through the provider tree whatever its per-server
+     choice (2026-12-22). Run the suite with it set and record the result.
 
 Until then the per-server opt-in stays and the inherited tree remains the
 default; flipping the default is the same commit that closes G-1 to G-7.
