@@ -2696,6 +2696,12 @@ class ServerNode(PGChildNodeView):
         if not crypt_key_present:
             raise CryptKeyMissing
 
+        # The registration form leaves the maintenance database empty (its descriptor default is
+        # `postgres`, as psql does); fill it so a registration without a service is not refused.
+        if (not provider_endpoint and not embedded_endpoint and
+                data.get('db') is None and not data.get('service')):
+            data['db'] = 'postgres'
+
         # Some fields can be provided with service file so they are optional
         generic_user_absent = False
         if provider_endpoint and not embedded_endpoint:
