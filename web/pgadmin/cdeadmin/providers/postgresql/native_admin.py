@@ -615,6 +615,28 @@ def _operator_options(values, *, creating=False):
     return clauses
 
 
+def _operator_family_alter(identity, native, draft):
+    """ALTER/COMMENT statements for the family editor's changed fields."""
+    statements = []
+    owner = draft.get('owner')
+    if owner not in (None, ''):
+        statements.append('ALTER OPERATOR ' + identity + ' OWNER TO ' + _identifier(owner, 'owner'))
+    if 'description' in draft and (draft['description'] or None) != (native.get('comment') or None):
+        value = draft['description']
+        statements.append('COMMENT ON OPERATOR ' + identity + ' IS ' + (
+            'NULL' if value is None or value == '' else _literal(value, 'comment')))
+    options = draft.get('options')
+    if options:
+        clauses = _operator_options(options)
+        statements.append('ALTER OPERATOR ' + identity + ' SET (' + ', '.join(clauses) + ')')
+    target = draft.get('schema')
+    if target not in (None, '') and target != native.get('schema'):
+        statements.append('ALTER OPERATOR ' + identity + ' SET SCHEMA ' + _identifier(target, 'schema'))
+    if not statements:
+        raise PostgreSQLNativeAdminError('Unsupported native operator alteration')
+    return statements
+
+
 def _operator_admin(operation, native, draft):
     source = draft if operation == 'create' else native
     name = _operator_symbol(source.get('name'))
@@ -643,6 +665,8 @@ def _operator_admin(operation, native, draft):
         if draft.get('confirmation') != name:
             raise PostgreSQLNativeAdminError('drop confirmation does not match object name')
         statement = 'DROP OPERATOR ' + identity + (' CASCADE' if _flag(draft, 'cascade') else ' RESTRICT')
+    elif draft.get('action') is None:
+        statement = ';\n'.join(_operator_family_alter(identity, native, draft))
     else:
         action = draft.get('action')
         if action in {'owner', 'schema'}:

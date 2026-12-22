@@ -303,3 +303,22 @@ def test_aggregate_alter_validator_form_admits_the_comment_field():
     from pgadmin.cdeadmin.providers.postgresql.routines import form
     fields = form('aggregate', 'alter', lambda field_id, label, control='text', **kw: {'field_id': field_id})['fields']
     assert 'description' in {item['field_id'] for item in fields}
+
+
+def test_operator_family_editor_fields_compile_without_an_action_picker():
+    """The Edit dialog sends owner/comment/options/schema fields; the old Alter action picker is optional."""
+    native = {'schema': 'g5', 'name': '###', 'left_type': 'integer', 'right_type': 'integer', 'comment': 'old'}
+    target = {'extensions': {'postgresql': {'native': native}}}
+
+    def alter(draft):
+        return compile_native_admin({'resource_kind': 'operator', 'operation_id': 'alter',
+                                     'target_resource': target, 'draft': draft})['statement']
+    assert alter({'description': 'new'}) == 'COMMENT ON OPERATOR "g5".### (integer, integer) IS \'new\''
+    assert alter({'description': 'old', 'schema': 'g5', 'owner': 'bob'}) == (
+        'ALTER OPERATOR "g5".### (integer, integer) OWNER TO "bob"')
+    assert alter({'schema': 'other'}).endswith('SET SCHEMA "other"')
+    assert 'SET (RESTRICT = NONE)' in alter({'options': {'restrict': None}})
+    with pytest.raises(PostgreSQLNativeAdminError):
+        alter({'description': 'old', 'schema': 'g5'})
+    # the action form still works
+    assert alter({'action': 'comment', 'value': 'x'}).startswith('COMMENT ON OPERATOR')

@@ -26,46 +26,28 @@
       "tab": "General",
       "control": "text",
       "required": true,
-      "modes": [
-        "create"
-      ]
+      "help": "A different schema runs SET SCHEMA."
     },
     {
-      "field_id": "action",
-      "label": "Alter action",
-      "tab": "General",
-      "control": "select",
-      "options": [
-        {
-          "value": "owner",
-          "label": "Change owner"
-        },
-        {
-          "value": "schema",
-          "label": "Move to schema"
-        },
-        {
-          "value": "comment",
-          "label": "Set or remove comment"
-        },
-        {
-          "value": "options",
-          "label": "Change optimization options"
-        }
-      ],
-      "modes": [
-        "alter"
-      ],
-      "required": true
-    },
-    {
-      "field_id": "value",
-      "label": "Target owner, schema or comment",
+      "field_id": "owner",
+      "label": "Owner",
       "tab": "General",
       "control": "text",
       "modes": [
         "alter"
-      ]
+      ],
+      "native_keyword": "OWNER TO",
+      "help": "Empty keeps the owner."
+    },
+    {
+      "field_id": "description",
+      "label": "Comment",
+      "tab": "General",
+      "control": "text",
+      "modes": [
+        "alter"
+      ],
+      "native_keyword": "COMMENT ON OPERATOR"
     },
     {
       "field_id": "function",

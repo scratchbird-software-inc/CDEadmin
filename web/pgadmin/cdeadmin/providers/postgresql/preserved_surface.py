@@ -569,15 +569,11 @@ def adapt_catalog(catalog):
                       field('right_type', 'Right operand type', required=True, catalog_kind='type'),
                       field('options', 'Optimization options', 'json', help='Optional commutator, negator, restrict, join function references and hashes/merges booleans.')]
         elif kind == 'operator' and operation_id == 'alter':
-            fields = [field('action', 'Alter action', 'select', True, options=[
-                {'value': 'owner', 'label': 'Change owner'},
-                {'value': 'schema', 'label': 'Move to schema'},
-                {'value': 'comment', 'label': 'Set or remove comment'},
-                {'value': 'options', 'label': 'Change optimization options'}]),
-                field('value', 'Owner, schema or comment', visible_when={'field_id': 'action', 'in': ['owner', 'schema', 'comment']}),
-                field('options', 'Optimization options', 'json', required=True,
-                      visible_when={'field_id': 'action', 'equals': 'options'},
-                      help='restrict/join: function or null to remove; commutator/negator: operator reference; hashes/merges: true to enable.')]
+            fields = [field('schema', 'Schema', help='A different schema runs SET SCHEMA.'),
+                      field('owner', 'Owner', help='Empty keeps the owner.'),
+                      field('description', 'Comment', 'multiline'),
+                      field('options', 'Optimization options', 'json',
+                            help='restrict/join: function or null to remove; commutator/negator: operator reference; hashes/merges: true to enable.')]
         elif operation_id == 'create' and kind == 'access-method':
             fields = [field('name', 'Name', required=True),
                       field('method_type', 'Method type', 'select', True, options=[
