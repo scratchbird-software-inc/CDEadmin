@@ -308,15 +308,3 @@ def test_partitions_grid_creates_attaches_and_detaches():
     assert statements('alter', {'relacl': [{'grantee': 'ops',
                                             'privileges': 'm'}]}) == [
         'GRANT MAINTAIN ON TABLE "shop"."orders" TO "ops"']
-
-
-def test_alter_form_reads_existing_partitions_from_the_table_facts():
-    """Without the path the editor listed raw capture rows (schema, name) and
-    the partition Name column came up empty, blocking Preview SQL."""
-    from pgadmin.cdeadmin.providers.postgresql.tables import form
-    def field(field_id, label, control='text', **extra):
-        return {'field_id': field_id, 'control': control, **extra}
-    alter = {item['field_id']: item for item in form('alter', field)['fields']}
-    assert alter['partitions']['initial_value_path'] == ['table_facts', 'partitions']
-    create = {item['field_id']: item for item in form('create', field)['fields']}
-    assert 'initial_value_path' not in create['partitions']

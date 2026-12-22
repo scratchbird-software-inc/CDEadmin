@@ -218,6 +218,15 @@ describe('OperationDialog with a confirm-type operation carrying a typed confirm
   });
 });
 
+describe('recordFromResource for a partitioned table', () => {
+  it('reads the table facts, so an existing partition keeps its name instead of the raw capture row', () => {
+    const resource = {resource_id: 'p1', resource_kind: 'partitioned-table', display_name: 'sales', extensions: {postgresql: {native: {
+      partitions: [{oid: 7, schema: 's', name: 'sales_2026'}],
+      table_facts: {partitions: [{oid: 7, partition_name: 's.sales_2026'}], relkind: 'p'}}}}};
+    expect(recordFromResource(resource).partitions).toEqual([{oid: 7, partition_name: 's.sales_2026'}]);
+  });
+});
+
 describe('recordFromResource with record_children', () => {
   const {recordFromResource, isChildOf} = require('../../../pgadmin/static/js/cdeadmin_ui/objects/ProviderObjectEditorHost');
   it('folds child resources into the declared grid fields', () => {

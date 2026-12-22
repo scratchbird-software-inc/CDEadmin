@@ -61,6 +61,9 @@ export function recordFromResource(resource, {form=null, resources=[]}={}) {
   const kindFactsKey = `${String(resource.resource_kind || '').replace(/-/g, '_')}_facts`;
   const kindFacts = (
     (native[kindFactsKey] && typeof native[kindFactsKey] === 'object' ? native[kindFactsKey] : null) ||
+    // A partitioned table is edited with the table's facts (it has no facts of its own).
+    (resource.resource_kind === 'partitioned-table' && native.table_facts && typeof native.table_facts === 'object'
+      ? native.table_facts : null) ||
     (native.routine_facts && typeof native.routine_facts === 'object' ? native.routine_facts : null) ||
     (native.view_facts && typeof native.view_facts === 'object' ? native.view_facts : null) ||
     (native.text_search_facts && typeof native.text_search_facts === 'object' ? native.text_search_facts : null) ||
