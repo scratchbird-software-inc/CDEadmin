@@ -27,6 +27,15 @@ import { computeMvote } from './mvote.js';
 import { computeCheck } from './check.js';
 import { computeQfd } from './qfd.js';
 import { computeKano } from './kano.js';
+import { computeTm } from './tm.js';
+import { computeCsf } from './csf.js';
+import { computeAir } from './air.js';
+import { computeRrp } from './rrp.js';
+import { computePm } from './pm.js';
+import { computeReq } from './req.js';
+import { computeChg } from './chg.js';
+import { computeMon } from './mon.js';
+import { computeCte } from './cte.js';
 import { computeSpag } from './spag.js';
 import { computeOoo } from './ooo.js';
 import { computeQplan } from './qplan.js';
@@ -894,6 +903,72 @@ export function completeProfileDiagnostics(view, records, review = false) {
         const objects = nodes.filter(n => role(n) === 'object');
         const mine = links.filter(l => role(l.item) === 'sysml.trace');
         const found = computeAdr(objects.map(n => { const x = object(meta(n, 'x_adr')); return { key: key(n), title: text(n.record.title) || text(n.record.name), number: x.number, status: x.status, date: x.date, context: x.context, decision: x.decision, alternatives: x.alternatives, rationale: x.rationale, consequences: x.consequences }; }), mine.map(l => ({ key: key(l.item), from: key(l.from), to: key(l.to) })), getPath(view.record, 'projection.options.adr_log'), new Set(nodes.map(n => key(n))));
+        const targets = new Map([...nodes.map(n => [key(n), n.ref]), ...mine.map(l => [key(l.item), l.item.ref])]);
+        for (const f of found.issues)
+            issue(f.code, f.message, (f.key ? targets.get(f.key) : undefined) ?? view.ref, f.error || (f.incomplete && review) ? 'error' : 'warning');
+    }
+    if (profileId === 'tm.model@1') {
+        // The checklist and a missing status (warnings while drafting, errors in a review), the kinds, an unknown status word, a target that is missing or matches nothing, a flow whose end is not an asset or that starts and ends at one asset, a boundary three deep, a threat or flow in a container and anything in an asset or a threat (errors); a target that matches more than one thing, a mitigated threat with no mitigations, a mitigated or accepted threat with no evidence, repeated assets, flows and threats and a model with no asset are warnings (the checks are in tm.ts). Nothing here finds a threat, claims coverage or scores a risk.
+        const objects = nodes.filter(n => role(n) === 'object'), boundaries = nodes.filter(n => role(n) === 'container'), mine = links.filter(l => role(l.item) === 'assoc');
+        const membersOf = (n) => (Array.isArray(n.record.members) ? n.record.members : []).map(m => { const member = object(m); return (text(member.file) || n.file) + '\0' + text(member.id); });
+        const found = computeTm(objects.map(n => { const x = object(meta(n, 'x_tm')); return { key: key(n), title: text(n.record.title) || text(n.record.name), kind: x.kind, type: x.type, note: x.note, category: x.category, target: x.target, status: x.status, mitigations: x.mitigations, evidence: x.evidence, members: membersOf(n) }; }), boundaries.map(c => ({ key: key(c), title: text(c.record.title) || text(c.record.name), kind: object(meta(c, 'x_tm')).kind, members: membersOf(c) })), mine.map(l => { const x = object(meta(l.item, 'x_tm')); return { key: key(l.item), from: key(l.from), to: key(l.to), kind: x.kind, name: x.name, data: x.data, protocol: x.protocol }; }), getPath(view.record, 'projection.options.tm_checklist'), new Set(nodes.map(n => key(n))));
+        const targets = new Map([...nodes.map(n => [key(n), n.ref]), ...mine.map(l => [key(l.item), l.item.ref])]);
+        for (const f of found.issues)
+            issue(f.code, f.message, (f.key ? targets.get(f.key) : undefined) ?? view.ref, f.error || (f.incomplete && review) ? 'error' : 'warning');
+    }
+    if (profileId === 'csf.profile@1') {
+        // The profile name, the levels and a missing state (warnings while drafting, errors in a review), too few or repeated levels, a state that is not a level and an unknown kind (errors); a state claimed without evidence, an outcome below target with no action, an identifier written twice and no outcome are warnings (the checks are in csf.ts). Nothing here certifies a profile, scores it or says that it is complete.
+        const found = computeCsf(nodes.filter(n => role(n) === 'object').map(n => { const x = object(meta(n, 'x_csf')); return { key: key(n), title: text(n.record.title) || text(n.record.name), kind: x.kind, outcome: x.outcome, function: x.function, category: x.category, current: x.current, target: x.target, evidence: x.evidence, action: x.action, note: x.note }; }), getPath(view.record, 'projection.options.csf_profile'), getPath(view.record, 'projection.options.csf_levels'));
+        const targets = new Map(nodes.map(n => [key(n), n.ref]));
+        for (const f of found.issues)
+            issue(f.code, f.message, (f.key ? targets.get(f.key) : undefined) ?? view.ref, f.error || (f.incomplete && review) ? 'error' : 'warning');
+    }
+    if (profileId === 'air.risk@1') {
+        // The system name and the purpose and a missing response (warnings while drafting, errors in a review), an unknown kind, response or status, a stakeholder that no element has, a stage that is not in air_stages and a repeated stage name (errors); a risk with no stakeholder or no stage, an accepted or monitored risk with no evaluation, a mitigated, transferred or avoided risk with no action, a repeated title and no risk are warnings (the checks are in air.ts). Nothing here judges a system or scores a risk.
+        const found = computeAir(nodes.filter(n => role(n) === 'object').map(n => { const x = object(meta(n, 'x_air')); return { key: key(n), title: text(n.record.title) || text(n.record.name), kind: x.kind, interest: x.interest, stakeholders: x.stakeholders, stage: x.stage, framework: x.framework, evaluation: x.evaluation, response: x.response, action: x.action, status: x.status, note: x.note }; }), getPath(view.record, 'projection.options.air_system'), getPath(view.record, 'projection.options.air_purpose'), getPath(view.record, 'projection.options.air_stages'));
+        const targets = new Map(nodes.map(n => [key(n), n.ref]));
+        for (const f of found.issues)
+            issue(f.code, f.message, (f.key ? targets.get(f.key) : undefined) ?? view.ref, f.error || (f.incomplete && review) ? 'error' : 'warning');
+    }
+    if (profileId === 'rrp.plan@1') {
+        // The plan name, the levels and a response (warnings while drafting, errors in a review), too few or repeated levels, an unknown kind, response or status and an assessment that is not a level (errors); a missing assessment, an accepted plan with no one named, actions with no owner, no trigger, an assessment that rises, a closed plan with no evidence, an id written twice and no plan are warnings (the checks are in rrp.ts). Nothing here accepts a risk, schedules a remedy, scores a risk or says that a plan is adequate.
+        const found = computeRrp(nodes.filter(n => role(n) === 'object').map(n => { const x = object(meta(n, 'x_rrp')); return { key: key(n), title: text(n.record.title) || text(n.record.name), kind: x.kind, id: x.id, response: x.response, owner: x.owner, trigger: x.trigger, actions: x.actions, before: x.before, after: x.after, accepted_by: x.accepted_by, evidence: x.evidence, status: x.status, note: x.note }; }), getPath(view.record, 'projection.options.rrp_plan'), getPath(view.record, 'projection.options.rrp_levels'));
+        const targets = new Map(nodes.map(n => [key(n), n.ref]));
+        for (const f of found.issues)
+            issue(f.code, f.message, (f.key ? targets.get(f.key) : undefined) ?? view.ref, f.error || (f.incomplete && review) ? 'error' : 'warning');
+    }
+    if (profileId === 'pm.record@1') {
+        // The title and a missing kind (warnings while drafting, errors in a review), an unknown kind, an unknown status and an address that matches no factor (errors); a factor with no action, an action with no factor or no owner, a done action with no evidence, a factor with no evidence, an event with no time, a title written twice and an empty record are warnings (the checks are in pm.ts). Nothing here infers a cause, names a root cause, assigns blame or says that a follow-up will prevent a recurrence.
+        const found = computePm(nodes.filter(n => role(n) === 'object').map(n => { const x = object(meta(n, 'x_pm')); return { key: key(n), title: text(n.record.title) || text(n.record.name), kind: x.kind, time: x.time, source: x.source, category: x.category, evidence: x.evidence, owner: x.owner, due: x.due, status: x.status, addresses: x.addresses, note: x.note }; }), getPath(view.record, 'projection.options.pm_title'));
+        const targets = new Map(nodes.map(n => [key(n), n.ref]));
+        for (const f of found.issues)
+            issue(f.code, f.message, (f.key ? targets.get(f.key) : undefined) ?? view.ref, f.error || (f.incomplete && review) ? 'error' : 'warning');
+    }
+    if (profileId === 'req.board@1') {
+        // The record name and the stages (warnings while drafting, errors in a review), too few or repeated stages, an unknown kind and a stage that is not one of the stages (errors); a missing stage, a provided item that matches no needs item, a request at the last stage with information outstanding or no evidence, a request with no owner, an id written twice and an empty record are warnings (the checks are in req.ts). A missing kind is accepted. Nothing here provisions, fulfils or decides anything, and nothing measures age or service levels.
+        const found = computeReq(nodes.filter(n => role(n) === 'object').map(n => { const x = object(meta(n, 'x_req')); return { key: key(n), title: text(n.record.title) || text(n.record.name), kind: x.kind, id: x.id, requester: x.requester, owner: x.owner, needs: x.needs, provided: x.provided, stage: x.stage, evidence: x.evidence, note: x.note }; }), getPath(view.record, 'projection.options.req_board'), getPath(view.record, 'projection.options.req_stages'));
+        const targets = new Map(nodes.map(n => [key(n), n.ref]));
+        for (const f of found.issues)
+            issue(f.code, f.message, (f.key ? targets.get(f.key) : undefined) ?? view.ref, f.error || (f.incomplete && review) ? 'error' : 'warning');
+    }
+    if (profileId === 'mon.board@1') {
+        // The snapshot name and the as-of moment (warnings while drafting, errors in a review), an unknown kind, a number that is not finite or a negative age, a mon_stale that is not above 0, warn and crit on the wrong sides of each other, a bad word that is not above or below, min not below max and an unknown severity (errors); a source with no value, an event whose source matches no source title, a source title written twice and an empty snapshot are warnings (the checks are in mon.ts). A missing kind is accepted as a source. Nothing here ingests, alerts or says that anything is healthy.
+        const found = computeMon(nodes.filter(n => role(n) === 'object').map(n => { const x = object(meta(n, 'x_mon')); return { key: key(n), title: text(n.record.title) || text(n.record.name), kind: x.kind, value: x.value, unit: x.unit, age: x.age, observed: x.observed, warn: x.warn, crit: x.crit, bad: x.bad, min: x.min, max: x.max, note: x.note, time: x.time, source: x.source, severity: x.severity }; }), getPath(view.record, 'projection.options.mon_board'), getPath(view.record, 'projection.options.mon_asof'), getPath(view.record, 'projection.options.mon_stale'));
+        const targets = new Map(nodes.map(n => [key(n), n.ref]));
+        for (const f of found.issues)
+            issue(f.code, f.message, (f.key ? targets.get(f.key) : undefined) ?? view.ref, f.error || (f.incomplete && review) ? 'error' : 'warning');
+    }
+    if (profileId === 'chg.log@1') {
+        // The log name (a warning while drafting, an error in a review), an unknown kind, status or outcome word and an approval record that does not parse or whose decision is not approved, rejected or deferred (errors); a met item that matches no criterion, a scheduled, implemented or closed change with no approved record or with a rejected record, an outcome on a change that has not been implemented, a closed change with no outcome, no plan, no affected objects, an id written twice and an empty log are warnings (the checks are in chg.ts). A missing kind is accepted. An approval is only a written record: nothing here approves, blocks or schedules a change.
+        const found = computeChg(nodes.filter(n => role(n) === 'object').map(n => { const x = object(meta(n, 'x_chg')); return { key: key(n), title: text(n.record.title) || text(n.record.name), kind: x.kind, id: x.id, type: x.type, affected: x.affected, plan: x.plan, criteria: x.criteria, met: x.met, approvals: x.approvals, status: x.status, outcome: x.outcome, result: x.result, note: x.note }; }), getPath(view.record, 'projection.options.chg_log'));
+        const targets = new Map(nodes.map(n => [key(n), n.ref]));
+        for (const f of found.issues)
+            issue(f.code, f.message, (f.key ? targets.get(f.key) : undefined) ?? view.ref, f.error || (f.incomplete && review) ? 'error' : 'warning');
+    }
+    if (profileId === 'cte.map@1') {
+        // The map name (a warning while drafting, an error in a review), an unknown kind or review word, a mapping that does not go from a control to an evidence item or joins an element to itself (errors); a control with no evidence, an evidence item mapped to no control, a reviewed control with no evidence, an id or a mapping written twice and a map with no control are warnings (the checks are in cte.ts). Nothing here certifies compliance, judges evidence or says that two controls are equivalent.
+        const mine = links.filter(l => role(l.item) === 'sysml.trace');
+        const found = computeCte(nodes.filter(n => role(n) === 'object').map(n => { const x = object(meta(n, 'x_cte')); return { key: key(n), title: text(n.record.title) || text(n.record.name), kind: x.kind, id: x.id, version: x.version, scope: x.scope, owner: x.owner, review: x.review, date: x.date, source: x.source, note: x.note }; }), mine.map(l => ({ key: key(l.item), from: key(l.from), to: key(l.to), coverage: object(meta(l.item, 'x_cte')).coverage })), getPath(view.record, 'projection.options.cte_map'), new Set(nodes.map(n => key(n))));
         const targets = new Map([...nodes.map(n => [key(n), n.ref]), ...mine.map(l => [key(l.item), l.item.ref])]);
         for (const f of found.issues)
             issue(f.code, f.message, (f.key ? targets.get(f.key) : undefined) ?? view.ref, f.error || (f.incomplete && review) ? 'error' : 'warning');

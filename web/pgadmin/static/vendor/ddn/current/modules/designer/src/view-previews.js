@@ -110,6 +110,15 @@ const profiles = {
     'ooo.record@1': ['ooo'],
     'qplan.sheet@1': ['qplan'],
     'adr.log@1': ['adr'],
+    'tm.model@1': ['tm'],
+    'csf.profile@1': ['csf'],
+    'air.risk@1': ['air'],
+    'cte.map@1': ['cte'],
+    'rrp.plan@1': ['rrp'],
+    'pm.record@1': ['pm'],
+    'req.board@1': ['req'],
+    'mon.board@1': ['mon'],
+    'chg.log@1': ['chg'],
     'check.sheet@1': ['check'],
     'qfd.house@1': ['qfd'],
     'kano.model@1': ['kano'],
@@ -779,6 +788,64 @@ function preview(document, example) {
             rect(2, 2, 78, 8, colours[1], 2);
             [14, 32, 50].forEach(y => { rect(8, y, 72, 15, colours[2], 2); rect(11, y + 3, 16, 5, colours[3], 1); rect(30, y + 3, 30, 5, colours[1], 1); line(11, y + 11, 70, y + 11, muted, 1); });
             arrow(2, 22, 2, 40, muted);
+            break;
+        }
+        case 'tm': {
+            rect(2, 4, 52, 40, colours[1], 6);
+            rect(8, 12, 14, 10, colours[2], 2);
+            rect(32, 12, 14, 10, colours[3], 2);
+            rect(58, 12, 20, 10, colours[2], 2);
+            rect(58, 30, 20, 10, colours[3], 2);
+            arrow(22, 17, 32, 17, muted);
+            arrow(46, 17, 58, 17, muted);
+            rect(8, 52, 70, 6, colours[1], 1);
+            rect(8, 62, 70, 6, colours[1], 1);
+            break;
+        }
+        case 'csf': {
+            rect(2, 2, 78, 8, colours[1], 2);
+            [16, 34, 52].forEach(y => { rect(2, y, 24, 14, colours[2], 2); [0, 1, 2, 3].forEach(i => rect(30 + i * 6, y + 2, 5, 5, i < 2 ? colours[3] : colours[1], 1)); [0, 1, 2, 3].forEach(i => rect(58 + i * 5, y + 2, 4, 5, i < 3 ? colours[3] : colours[1], 1)); line(30, y + 12, 80, y + 12, muted, 1); });
+            break;
+        }
+        case 'cte': {
+            rect(2, 2, 78, 8, colours[1], 2);
+            [0, 1, 2].forEach(i => { rect(2, 14 + i * 16, 26, 12, colours[2], 2); rect(54, 14 + i * 16, 26, 12, colours[1], 2); });
+            line(28, 20, 54, 20, muted, 1);
+            line(28, 36, 54, 52, muted, 1);
+            line(28, 52, 54, 36, muted, 1);
+            break;
+        }
+        case 'rrp': {
+            rect(2, 2, 78, 8, colours[1], 2);
+            [16, 34, 52].forEach(y => { rect(2, y, 22, 14, colours[2], 2); rect(28, y + 4, 14, 6, colours[3], 3); [0, 1, 2, 3].forEach(i => rect(48 + i * 4, y + 3, 3, 5, i < 3 ? colours[3] : colours[1], 1)); [0, 1, 2, 3].forEach(i => rect(66 + i * 4, y + 3, 3, 5, i < 1 ? colours[3] : colours[1], 1)); line(28, y + 12, 80, y + 12, muted, 1); });
+            break;
+        }
+        case 'pm': {
+            rect(2, 2, 78, 8, colours[1], 2);
+            line(14, 16, 14, 58, muted, 1);
+            [18, 32, 46].forEach((y, k) => { rect(11, y, 6, 6, colours[3], 3); rect(22, y, k === 1 ? 40 : 54, 5, colours[2], 2); line(22, y + 8, 22 + (k === 1 ? 22 : 30), y + 8, muted, 1); });
+            break;
+        }
+        case 'req': {
+            rect(2, 2, 78, 8, colours[1], 2);
+            [16, 28, 40, 52].forEach((y, k) => { rect(4, y, 5, 5, colours[3], 1); rect(12, y, k === 1 ? 36 : 48, 5, colours[2], 2); rect(58, y + 1, 3, 3, colours[0], 1); rect(63, y + 1, 3, 3, k < 2 ? colours[0] : muted, 1); rect(68, y + 1, 3, 3, k < 1 ? colours[0] : muted, 1); });
+            break;
+        }
+        case 'mon': {
+            rect(2, 2, 78, 8, colours[1], 2);
+            [16, 28, 40, 52].forEach((y, k) => { rect(4, y, 5, 5, colours[3], 1); rect(12, y, 22, 5, colours[2], 2); rect(38, y + 1, 28, 3, muted, 1); rect(38 + [10, 22, 16, 6][k], y - 1, 3, 7, colours[0], 1); rect(70, y, 8, 5, colours[k === 1 ? 1 : 0], 2); });
+            break;
+        }
+        case 'chg': {
+            rect(2, 2, 78, 8, colours[1], 2);
+            [16, 28, 40, 52].forEach((y, k) => { rect(4, y, 7, 5, colours[2], 1); rect(14, y, 18, 5, muted, 1); rect(36, y, 4, 5, colours[3], 1); rect(42, y, 4, 5, k < 2 ? colours[3] : muted, 1); rect(52, y, 12, 5, colours[0], 2); rect(68, y, 10, 5, colours[k === 1 ? 1 : 0], 2); });
+            break;
+        }
+        case 'air': {
+            rect(2, 2, 78, 8, colours[1], 2);
+            [0, 1, 2, 3].forEach(i => rect(2 + i * 20, 14, 18, 8, colours[2], 2));
+            [0, 1, 2].forEach(i => rect(2 + i * 26, 26, 24, 6, colours[1], 3));
+            [38, 48, 58].forEach((y, i) => { rect(2, y, 78, 8, colours[1], 1); rect(52, y + 1, 14, 6, colours[3], 3); line(8, y + 4, 40, y + 4, muted, 1); });
             break;
         }
         case 'ooo': {

@@ -5,7 +5,7 @@
   "language": "ddn-next-1",
   "identitySource": {
     "source": "standard/utilities/contracts/modules.json",
-    "sha256": "5f8bba6a35be0ae93398b1c811aa65d0e9bd203268375a4ba5d1b121d193c699"
+    "sha256": "59ac7800e591da7b230838edac9dfdc23ff2db646058564160225bb491e7f821"
   },
   "scope": "Declaration-only DDN utility ABI. No parser, renderer or factory implementation is included.",
   "files": [
