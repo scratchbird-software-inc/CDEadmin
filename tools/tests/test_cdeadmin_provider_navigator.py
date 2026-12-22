@@ -634,6 +634,9 @@ class KindLabelTests(unittest.TestCase):
         from pgadmin.cdeadmin.navigator import kind_label
         self.assertEqual('Operator classes', kind_label('operator-class'))
         self.assertEqual('Operator families', kind_label('operator-family'))
+        # A kind ending in a consonant and y pluralises with ies (the tree read 'Row policys').
+        self.assertEqual('Row policies', kind_label('row-policy'))
+        self.assertEqual('Keys', kind_label('key'))
         self.assertEqual('Replica Nodes', kind_label('replica-node'))
         self.assertEqual('pgAgent Jobs', kind_label('pgagent-job'))
         self.assertEqual('Text search dictionaries',

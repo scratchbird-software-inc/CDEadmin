@@ -85,9 +85,10 @@ def kind_label(kind):
     if value in _KIND_LABELS:
         return _KIND_LABELS[value]
     words = value.replace('_', ' ').replace('-', ' ').strip()
-    return words[:1].upper() + words[1:] + (
-        '' if words.endswith('s') else 's'
-    )
+    label = words[:1].upper() + words[1:]
+    if len(label) > 1 and label.endswith('y') and label[-2].lower() not in 'aeiou':
+        return label[:-1] + 'ies'  # policy -> policies
+    return label + ('' if label.endswith('s') else 's')
 
 
 def server_display_name(host, fallback):
