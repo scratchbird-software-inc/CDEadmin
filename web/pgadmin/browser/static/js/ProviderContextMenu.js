@@ -1060,6 +1060,9 @@ export function providerTreeContextActions(itemData, item=null) {
   if (descriptorOperationIds.has('family-editor-edit')) descriptorOperationIds.add('alter');
   if (descriptorOperationIds.has('family-editor-inspect')) descriptorOperationIds.add('inspect');
   if (descriptorOperationIds.has('family-editor-drop')) descriptorOperationIds.add('drop');
+  // A database node edited with the family editor has no separate connection form to open.
+  if (descriptorOperationIds.has('family-editor-edit') && itemData?._type === 'cde_database_target' &&
+      itemData.cde_family_database_editor === true) descriptorOperationIds.add('edit');
   if (nodeType === 'cde_resource_group' &&
       descriptorEntries.some((entry) => String(entry.id || '').startsWith('family-editor-create'))) {
     descriptorOperationIds.add('create');

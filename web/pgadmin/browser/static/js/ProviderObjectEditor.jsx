@@ -439,6 +439,21 @@ async function tryOpenDatabaseEditor(itemData, item, {mode}) {
     displayName: database.display_name || itemData.label || itemData._label});
 }
 
+/** Drop a database node: the dialog runs on the database's own resource, resolved as the editor does. */
+async function openDatabaseDrop(itemData, item) {
+  const context = treeContext(itemData, item);
+  if(!context) return false;
+  const serverNode = pgAdmin.Browser.Nodes.server;
+  const targetId = resolveDatabaseTargetId(itemData, item);
+  const endpointUrl = providerEndpointUrl(serverNode, context.endpoint.item, context.endpoint.data, targetId);
+  const post = makePost(context.api, endpointUrl, targetId,
+    {onAuthRequired: () => promptEndpointVerification(context.endpoint.item, targetId)});
+  const database = await operationTarget(post, itemData);
+  if(!database?.resource_id) return false;
+  return openFamilyDrop({...itemData, _type: 'cde_resource', cde_resource_kind: 'database',
+    cde_resource_id: database.resource_id, cde_database_target_id: targetId}, item);
+}
+
 /** Open the family editor in create mode for a child kind under a tree node. */
 export function openFamilyCreate(itemData, item, resourceKind) {
   const context = treeContext(itemData, item);
@@ -615,6 +630,10 @@ export function familyEditorContextActions(itemData, item) {
   } else if(itemData._type === 'cde_resource' && nodeEditorAvailable(bundle, resourceKind, itemData, 'inspect')) {
     entries.push({category: 'common', id: 'family-editor-inspect', label: gettext('Inspect...'), iconKey: 'action.properties',
       intent: 'default', enabled: true, execute: () => tryOpenFamilyEditor(itemData, item, {mode: 'inspect'})});
+  }
+  if(databaseEditor && bundle.kinds.database?.tier1?.includes('drop')) {
+    entries.push({category: 'common', id: 'family-editor-drop', label: gettext('Drop...'), iconKey: 'action.delete',
+      intent: 'destructive', enabled: true, execute: () => openDatabaseDrop(itemData, item)});
   }
   if(itemData._type === 'cde_resource' && resourceKind !== 'server' && (
     bundle.kinds[resourceKind]?.tier1?.includes('drop') ||

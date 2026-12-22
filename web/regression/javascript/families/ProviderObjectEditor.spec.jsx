@@ -107,6 +107,7 @@ describe('family editor tree glue', () => {
     await client.bundle('postgresql', {version: '18.3'});
     const entries = (data) => familyEditorContextActions(data, 'db').map((entry) => entry.id);
     expect(entries(pgDatabase)).toContain('family-editor-edit');
+    expect(entries(pgDatabase)).toContain('family-editor-drop');
     // Engines whose workspace forms work keep them: no flag, no family Edit on the database node.
     expect(entries({...pgDatabase, cde_family_database_editor: false})).not.toContain('family-editor-edit');
   });
