@@ -31,8 +31,21 @@ def test_facts_read_the_captured_row_and_child():
         'schema': 'service', 'name': 'inspection_number', 'comment': None,
         'cycled': False, 'relpersistence': False, 'seqowner': None,
         'relacl': ['app_owner=rwU/app_owner'], 'increment': 1, 'start': 5000,
-        'minimum': 1, 'maximum': 9223372036854775807, 'cache': 1}
+        'minimum': 1, 'maximum': '9223372036854775807', 'cache': 1}
     assert facts({})['name'] is None
+
+
+def test_a_bound_beyond_the_exact_double_range_reaches_the_dialog_as_text():
+    """The default bigint maximum shown as a JSON number reads
+    9223372036854776000 in the dialog; it travels as exact text, and an
+    unchanged value sent back produces no clause."""
+    assert facts(NATIVE)['maximum'] == '9223372036854775807'
+    assert facts(NATIVE)['start'] == 5000
+    sent_back = {'maximum': '9223372036854775807'}
+    with pytest.raises(PostgreSQLNativeAdminError, match='nothing to change'):
+        compile_sequence('alter', sent_back)
+    assert 'MAXVALUE 9223372036854775806' in compile_sequence(
+        'alter', {'maximum': '9223372036854775806'})['statement']
 
 
 def test_create_compiles_every_clause_in_native_order():

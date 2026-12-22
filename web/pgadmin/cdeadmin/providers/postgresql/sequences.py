@@ -30,6 +30,16 @@ _NATIVE_COUNTERS = {'increment': 'seqincrement', 'start': 'seqstart',
                     'minimum': 'seqmin', 'maximum': 'seqmax',
                     'cache': 'seqcache'}
 _INT64 = 2 ** 63
+# JSON numbers reach the dialog as doubles, which hold whole numbers exactly
+# only up to 2**53: a bigint bound beyond that (the default maximum is
+# 9223372036854775807) is sent as its exact decimal text instead.
+_EXACT_NUMBER = 2 ** 53
+
+
+def _wire(value):
+    if isinstance(value, int) and not isinstance(value, bool) and abs(value) > _EXACT_NUMBER:
+        return str(value)
+    return value
 
 
 def _blank(value):
@@ -50,6 +60,13 @@ def _integer(value, label, *, minimum=None):
     return value
 
 
+def _same(known, value):
+    try:
+        return int(known) == int(value)
+    except (TypeError, ValueError):
+        return known == value
+
+
 def facts(native, relations=None, attributes=None):
     """The target's current values, as the dialog and the compiler see
     them: schema, name, counters, cycle, persistence, comment, owner acl."""
@@ -67,7 +84,7 @@ def facts(native, relations=None, attributes=None):
         'seqowner': native.get('owner') or row.get('owner_name'),
     }
     for key, column in _NATIVE_COUNTERS.items():
-        result[key] = sequence.get(column)
+        result[key] = _wire(sequence.get(column))
     if 'seqtypid' in sequence and sequence.get('seqtypid') is not None:
         try:
             result['data_type'] = _SEQ_TYPES.get(int(sequence['seqtypid']), 'bigint')
@@ -205,7 +222,7 @@ def _counter_clauses(draft, current):
         value = _integer(value, key, minimum=1 if key == 'cache' else None)
         if key == 'increment' and value == 0:
             raise PostgreSQLNativeAdminError('increment must not be zero')
-        if current is not None and current.get(key) == value:
+        if current is not None and _same(current.get(key), value):
             continue
         clauses.append(f'{keyword} {value}')
     if 'cycled' in draft and draft['cycled'] is not None:
@@ -271,7 +288,7 @@ def _alter(native, draft):
         raise PostgreSQLNativeAdminError(
             'choose either current value or restart at start value, not both')
     if not _blank(draft.get('current_value')) and (
-            draft['current_value'] != current.get('current_value')):
+            not _same(draft['current_value'], current.get('current_value'))):
         value = _integer(draft['current_value'], 'current value')
         # As the inherited dialog: the next nextval returns this value. The
         # regclass literal carries the quoted identifiers (live check).

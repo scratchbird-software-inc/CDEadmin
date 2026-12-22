@@ -1622,7 +1622,8 @@ class PostgreSQLProvider:
                     if status and isinstance(rows, dict) and rows.get('rows'):
                         lv = rows['rows'][0].get('last_value')
                         if lv is not None:
-                            native.setdefault('sequence_facts', {})['current_value'] = int(lv)
+                            from .sequences import _wire as _sequence_wire
+                            native.setdefault('sequence_facts', {})['current_value'] = _sequence_wire(int(lv))
             except Exception:
                 pass
         return resource
