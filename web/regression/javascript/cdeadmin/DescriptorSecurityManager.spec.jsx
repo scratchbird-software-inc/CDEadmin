@@ -147,11 +147,11 @@ describe('SecurityManagerSurface', () => {
     expect(screen.queryByTestId('legacy-manager')).not.toBeInTheDocument();
   });
 
-  it('keeps an engine whose descriptor is still a draft on the previous manager', async () => {
-    const {api} = makeApi('postgresql', []);
-    render(<Theme><SecurityManagerSurface api={api} endpointUrl="/ws/1" {...legacyProps} /></Theme>);
+  it('keeps an engine without a complete security descriptor on the previous manager', async () => {
+    const {api} = makeApi('sqlite', []);
+    render(<Theme><SecurityManagerSurface api={api} endpointUrl="/ws/1" {...legacyProps} engine="sqlite" /></Theme>);
     expect(await screen.findByTestId('legacy-manager')).toBeInTheDocument();
-    expect(mockLegacy.mock.calls[0][0]).toMatchObject({sid: 3, engine: 'postgresql'});
+    expect(mockLegacy.mock.calls[0][0]).toMatchObject({sid: 3, engine: 'sqlite'});
   });
 
   it('falls back to the previous manager when no endpoint is known', () => {

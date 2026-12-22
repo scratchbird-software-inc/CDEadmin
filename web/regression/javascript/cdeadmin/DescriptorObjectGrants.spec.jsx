@@ -65,7 +65,7 @@ describe('grant rows read through the descriptor', () => {
   it('offers grants only for engines with a complete descriptor and grantable kinds', () => {
     expect(objectGrantsOffered(bundle, 'table')).toBe(true);
     expect(objectGrantsOffered(bundle, 'trigger')).toBe(false);
-    expect(objectGrantsOffered(loadEngineBundle('postgresql'), 'table')).toBe(false);
+    expect(objectGrantsOffered(loadEngineBundle('postgresql'), 'table')).toBe(true);
     expect(objectGrantsOffered(loadEngineBundle('mysql'), 'table')).toBe(true);
     expect(objectGrantsOffered(loadEngineBundle('mysql'), 'server')).toBe(false);
     expect(objectGrantsOffered(loadEngineBundle('sqlite'), 'table')).toBe(false);
@@ -149,9 +149,9 @@ describe('ObjectGrantsSurface', () => {
     expect(screen.queryByTestId('legacy-matrix')).not.toBeInTheDocument();
   });
 
-  it('keeps a draft engine on the previous permissions matrix', async () => {
-    const {api} = makeApi('postgresql');
-    render(<Theme><ObjectGrantsSurface api={api} boundNodeData={{...node, cde_engine_id: 'postgresql'}} /></Theme>);
+  it('keeps an engine without a complete security descriptor on the previous permissions matrix', async () => {
+    const {api} = makeApi('sqlite');
+    render(<Theme><ObjectGrantsSurface api={api} boundNodeData={{...node, cde_engine_id: 'sqlite'}} /></Theme>);
     expect(await screen.findByTestId('legacy-matrix')).toBeInTheDocument();
   });
 

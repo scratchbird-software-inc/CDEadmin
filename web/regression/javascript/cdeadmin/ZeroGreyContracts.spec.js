@@ -177,7 +177,7 @@ describe('CDEadmin Zero-Grey executable contracts', () => {
       '--cde-motion-normal': '250ms',
       '--cde-layer-menu': 1000,
       '--cde-layer-context-menu': 1100,
-      '--cde-layer-popover': 1200,
+      '--cde-layer-popover': 2400,
       '--cde-layer-modal-backdrop': 2000,
       '--cde-layer-dialog': 2100,
       '--cde-layer-tooltip': 3000,

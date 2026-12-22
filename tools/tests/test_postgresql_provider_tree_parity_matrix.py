@@ -107,9 +107,6 @@ DEFAULT_BLOCKERS = {
                      'function (Debug) paths have been clicked through on '
                      'the provider tree (G17); the other kinds, Set '
                      'breakpoint and the tools have not',
-    'draft': 'the PostgreSQL security descriptor is still draft; marking it '
-             'complete makes the legacy host refuse PostgreSQL '
-             'registrations (ui_unification_status.rst)',
 }
 
 

@@ -791,7 +791,9 @@ export function presentationCssVariables(presentation) {
     '--cde-layer-toolbar': 100,
     '--cde-layer-menu': 1000,
     '--cde-layer-context-menu': 1100,
-    '--cde-layer-popover': 1200,
+    // Above the dialog (2100) so a select or popover opened inside a dialog is not hidden behind it; the
+    // consumers' own fallback is 2400. Found in the G-6 check: the Grant dialog's privilege list rendered behind it.
+    '--cde-layer-popover': 2400,
     '--cde-layer-modal-backdrop': 2000,
     '--cde-layer-dialog': 2100,
     '--cde-layer-tooltip': 3000,

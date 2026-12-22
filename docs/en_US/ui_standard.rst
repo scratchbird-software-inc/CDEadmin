@@ -99,6 +99,9 @@ G-5  A click-through of every node kind on the provider tree, recorded per
      data) and function (Debug) only (finding G17).
 G-6  The PostgreSQL security descriptor is complete, so the legacy host no
      longer needs to refuse PostgreSQL registrations.
+     Met 2026-12-22: the descriptor is ``complete`` and the Security manager,
+     role membership and object Grant/Revoke dialogs were clicked through on
+     the provider tree.
 G-7  ``verify_all.sh`` passes with the inherited tree switched off.
 
 Until then the per-server opt-in stays and the inherited tree remains the
