@@ -394,6 +394,9 @@ function openEditorPanel({context, itemData, item, resourceKind, resourceId, mod
  * id when it opened, or false when the legacy workspace should handle it.
  */
 export async function tryOpenFamilyEditor(itemData, item, {mode='alter'}={}) {
+  if(itemData?._type === 'cde_database_target') {
+    return itemData.cde_family_database_editor === true ? tryOpenDatabaseEditor(itemData, item, {mode}) : false;
+  }
   if(itemData?._type !== 'cde_resource' || !itemData.cde_resource_kind) return false;
   const context = treeContext(itemData, item);
   if(!context) return false;
@@ -409,6 +412,31 @@ export async function tryOpenFamilyEditor(itemData, item, {mode='alter'}={}) {
   if(!(await confirmResourceExists(context, itemData, item))) return null;
   return openEditorPanel({context, itemData, item, resourceKind: itemData.cde_resource_kind,
     resourceId: itemData.cde_resource_id, mode, displayName: itemData.label || itemData._label});
+}
+
+/**
+ * A database node carries a registration target id, not a provider resource id, so its editor opens on the one
+ * database resource of the page scoped to that target (the same resolution the operations use).
+ */
+async function tryOpenDatabaseEditor(itemData, item, {mode}) {
+  const context = treeContext(itemData, item);
+  if(!context) return false;
+  let bundle;
+  try {
+    bundle = await descriptorClient(context.api).bundle(context.engine, {version: context.version});
+  } catch {
+    return false;
+  }
+  if(!nodeEditorAvailable(bundle, 'database', itemData, mode)) return false;
+  const serverNode = pgAdmin.Browser.Nodes.server;
+  const targetId = resolveDatabaseTargetId(itemData, item);
+  const endpointUrl = providerEndpointUrl(serverNode, context.endpoint.item, context.endpoint.data, targetId);
+  const post = makePost(context.api, endpointUrl, targetId,
+    {onAuthRequired: () => promptEndpointVerification(context.endpoint.item, targetId)});
+  const database = await operationTarget(post, itemData);
+  if(!database?.resource_id) return false;
+  return openEditorPanel({context, itemData, item, resourceKind: 'database', resourceId: database.resource_id, mode,
+    displayName: database.display_name || itemData.label || itemData._label});
 }
 
 /** Open the family editor in create mode for a child kind under a tree node. */
@@ -575,7 +603,9 @@ export function familyEditorContextActions(itemData, item) {
   const entries = [];
   const resourceKind = providerServer ? 'server' :
     itemData._type === 'cde_database_target' ? 'database' : itemData.cde_resource_kind;
-  if(itemData._type === 'cde_resource' && nodeEditorAvailable(bundle, resourceKind, itemData, 'alter')) {
+  // A database node opens the family editor only where the server says its workspace form set is not served.
+  const databaseEditor = itemData._type === 'cde_database_target' && itemData.cde_family_database_editor === true;
+  if((itemData._type === 'cde_resource' || databaseEditor) && nodeEditorAvailable(bundle, resourceKind, itemData, 'alter')) {
     entries.push({category: 'common', id: 'family-editor-edit', label: gettext('Edit...'), iconKey: 'action.edit',
       intent: 'default', enabled: true, execute: () => tryOpenFamilyEditor(itemData, item, {mode: 'alter'})});
   } else if(itemData._type === 'cde_resource' && nodeEditorAvailable(bundle, resourceKind, itemData, 'inspect')) {

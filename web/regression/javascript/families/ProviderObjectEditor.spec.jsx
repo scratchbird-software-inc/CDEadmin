@@ -95,6 +95,22 @@ describe('family editor tree glue', () => {
       ['family-editor-create-extension', 'family-editor-create-schema', 'family-editor-create-sequence']));
   });
 
+  it('offers a PostgreSQL database node the family editor, which retires its dead-end legacy Alter', async () => {
+    const pgServer = {_type: 'server', _id: 18, cde_provider_tree: true, connected: true, cde_engine_id: 'postgresql',
+      runtime_verification_state: 'legacy', verified_runtime_version: '18.3', cde_context_actions: [], label: 'pg'};
+    const pgDatabase = {_type: 'cde_database_target', _id: 'postgresql-database:16384', cde_engine_id: 'postgresql',
+      label: 'demo', cde_context_actions: [], cde_family_database_editor: true};
+    installTree({pgserver: {data: pgServer}, db: {data: pgDatabase, parent: 'pgserver'}});
+    resetDescriptorClient();
+    const client = descriptorClient({get: async () => ({data: {success: 1, data: loadEngineBundle('postgresql')}}),
+      post: async () => ({})});
+    await client.bundle('postgresql', {version: '18.3'});
+    const entries = (data) => familyEditorContextActions(data, 'db').map((entry) => entry.id);
+    expect(entries(pgDatabase)).toContain('family-editor-edit');
+    // Engines whose workspace forms work keep them: no flag, no family Edit on the database node.
+    expect(entries({...pgDatabase, cde_family_database_editor: false})).not.toContain('family-editor-edit');
+  });
+
   it('builds the workspace endpoint url with the database target', () => {
     expect(providerEndpointUrl(pgAdmin.Browser.Nodes.server, 'server', serverData, 'db 1'))
       .toBe('/browser/server/cde_workspace/1/7?database_target_id=db%201');

@@ -367,6 +367,11 @@ def _cde_database_nodes(gid, sid, profile, catalog, runtime_version=None,
             'cde_database_active': effective_active,
             'cde_server_verified': bool(server_verified),
             'cde_native_editor_kinds': list(native_create_kinds),
+            # PostgreSQL's database workspace form set is not served to the
+            # workspace host, so its legacy Alter database dead-ended; the
+            # database is edited with the family editor (G-5 click-through,
+            # 2026-12-22).  Other engines keep their workspace forms.
+            'cde_family_database_editor': profile['engine_id'] == 'postgresql',
             'cde_endpoint': True,
             'cde_engine_id': profile['engine_id'],
             'cde_profile_id': profile['profile_id'],
