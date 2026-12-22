@@ -23,8 +23,9 @@ PROFILE=PostgreSQLContractProfile()
 #: tools/cdeadmin_postgresql_batch6_proofs.py). They are excluded here so the
 #: contract keeps claiming only what it proved; requalify, then remove the
 #: entry. G-2, 2026-12-15: the inherited foreign-table node's TRUNCATE and
-#: trigger toggles.
+#: trigger toggles. G-5, 2026-12-22: a cast's comment edit (COMMENT ON CAST).
 UNQUALIFIED_TASKS = frozenset({
+    'postgresql.cast.alter',
     'postgresql.foreign-table.truncate',
     'postgresql.foreign-table.enable-triggers',
     'postgresql.foreign-table.disable-triggers',
