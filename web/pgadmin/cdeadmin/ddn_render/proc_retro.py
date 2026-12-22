@@ -15,11 +15,11 @@ from __future__ import annotations
 from typing import Any, Mapping, Sequence
 
 from . import parse
-from .proc_qplan import _issue
 from .proc_review import _checked_links
 from .proc_sheets_common import _meta, _selected, text as _text
 from .proc_sheets_common import (AMBER, BLUE, GREEN, LINE, PALE, PALE_AMBER, PALE_BLUE, PALE_GREEN, PALE_VIOLET, PAD, SLATE, VIOLET, Entry, Sheet, build as build_sheet, cut, label,
                                  rounded)
+from .proc_support import make_issue
 
 PROFILE = 'retro.board@1'
 STATUSES = ('open', 'done', 'dropped')
@@ -87,24 +87,24 @@ def _issues(view: parse.Record, document: Mapping[str, Any]) -> list[dict[str, A
         entries[n.id] = {'kind': kind, 'status': status if kind == 'action' and status in STATUSES else '', 'owner': _text(m.get('owner')) if kind == 'action' else '',
                          'followup': _text(m.get('followup')) if kind == 'action' else ''}
         if not written:
-            out.append(_issue('DDN-RETRO-KIND', 'This entry has no kind: set x_retro.kind to prompt, contribution, theme or action', n.id, incomplete=True))
+            out.append(make_issue('DDN-RETRO-KIND', 'This entry has no kind: set x_retro.kind to prompt, contribution, theme or action', n.id, incomplete=True))
         elif not kind:
-            out.append(_issue('DDN-RETRO-KIND', 'kind is prompt, contribution, theme or action, and "%s" is none of them' % written, n.id, error=True))
+            out.append(make_issue('DDN-RETRO-KIND', 'kind is prompt, contribution, theme or action, and "%s" is none of them' % written, n.id, error=True))
         if status:
             if kind and kind != 'action':
-                out.append(_issue('DDN-RETRO-STATUS', 'A status is read on an action only', n.id))
+                out.append(make_issue('DDN-RETRO-STATUS', 'A status is read on an action only', n.id))
             elif status not in STATUSES:
-                out.append(_issue('DDN-RETRO-STATUS', 'status is open, done or dropped; any other word is not drawn', n.id))
+                out.append(make_issue('DDN-RETRO-STATUS', 'status is open, done or dropped; any other word is not drawn', n.id))
     good = _checked_links(view, document, {k: v['kind'] for k, v in entries.items()}, SHEET.links, 'DDN-RETRO-LINK',
                           'A link goes from a contribution to a prompt, from a contribution to a theme or from a theme to an action, and this one joins another pair', out)
     grouped = {z for _a, z in good if entries[z]['kind'] == 'theme'}
     for key, e in entries.items():
         if e['kind'] == 'theme' and key not in grouped:
-            out.append(_issue('DDN-RETRO-THEME', 'Theme with no contributions: link contributions to this theme', key))
+            out.append(make_issue('DDN-RETRO-THEME', 'Theme with no contributions: link contributions to this theme', key))
         if e['kind'] == 'action' and e['status'] == 'open' and not e['owner']:
-            out.append(_issue('DDN-RETRO-OWNER', 'Open action with no owner: set x_retro.owner', key))
+            out.append(make_issue('DDN-RETRO-OWNER', 'Open action with no owner: set x_retro.owner', key))
         if e['kind'] == 'action' and e['status'] == 'done' and not e['followup']:
-            out.append(_issue('DDN-RETRO-FOLLOWUP', 'Action claimed done without a recorded follow-up: set x_retro.followup', key))
+            out.append(make_issue('DDN-RETRO-FOLLOWUP', 'Action claimed done without a recorded follow-up: set x_retro.followup', key))
     return out
 
 

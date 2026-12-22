@@ -21,7 +21,7 @@ from typing import Any, Mapping
 from . import parse
 from .datascene import js_number, number_label
 from . import procplot as P
-from .proc_qplan import _issue
+from .proc_support import make_issue
 
 COLOUR = '#337DB7'                   # the first colour of the chart palette
 GRID, AXIS, PALE, FRAME = '#e2e8f0', '#64748b', '#f8fafc', '#94a3b8'
@@ -84,20 +84,20 @@ def build(view: parse.Record, document: Mapping[str, Any], diagnostics: list[dic
         label = _day(x.get('day'))
         # `computeBurndown`: no label is incomplete (warning in a draft, error in a review); a repeated label a warning; a bad number an error always.
         if not label:
-            diagnostics.append(_issue('DDN-BURNDOWN-DAY', 'This element has no day label: set x_burndown.day', r.id, incomplete=True))
+            diagnostics.append(make_issue('DDN-BURNDOWN-DAY', 'This element has no day label: set x_burndown.day', r.id, incomplete=True))
         elif label in labels:
-            diagnostics.append(_issue('DDN-BURNDOWN-DUPLICATE', 'Two days are labelled "%s"' % label, r.id))
+            diagnostics.append(make_issue('DDN-BURNDOWN-DUPLICATE', 'Two days are labelled "%s"' % label, r.id))
         else:
             labels.add(label)
         for name, bad, raw in (('remaining', bad_r, x.get('remaining')), ('ideal', bad_i, x.get('ideal'))):
             if bad:
-                diagnostics.append(_issue('DDN-BURNDOWN-NUMBER', '%s is a number that is not negative, and %s is not one' % (name, js_number(raw) if isinstance(raw, (int, float)) and not isinstance(raw, bool) else '"%s"' % raw), r.id, error=True))
+                diagnostics.append(make_issue('DDN-BURNDOWN-NUMBER', '%s is a number that is not negative, and %s is not one' % (name, js_number(raw) if isinstance(raw, (int, float)) and not isinstance(raw, bool) else '"%s"' % raw), r.id, error=True))
         days.append({'id': r.id, 'label': _day(x.get('day')), 'remaining': remaining, 'ideal': ideal, 'raw': x.get('remaining')})
     if not objects:
-        diagnostics.append(_issue('DDN-BURNDOWN-EMPTY', 'This chart has no days: add one element for each day with x_burndown.day and remaining', None))
+        diagnostics.append(make_issue('DDN-BURNDOWN-EMPTY', 'This chart has no days: add one element for each day with x_burndown.day and remaining', None))
     with_ideal = sum(1 for r in objects if P.setting(r, 'x_burndown').get('ideal') is not None)
     if 0 < with_ideal < len(objects):
-        diagnostics.append(_issue('DDN-BURNDOWN-IDEAL', '%d of %d days have an ideal value, so the dashed line has gaps' % (with_ideal, len(objects)), None))
+        diagnostics.append(make_issue('DDN-BURNDOWN-IDEAL', '%d of %d days have an ideal value, so the dashed line has gaps' % (with_ideal, len(objects)), None))
     largest = max([d[k] for d in days for k in ('remaining', 'ideal') if d[k] is not None], default=0.0)
     _step, maximum, ticks = axis(largest)
     n = len(days)

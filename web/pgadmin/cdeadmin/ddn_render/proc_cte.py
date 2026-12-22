@@ -20,7 +20,7 @@ from typing import Any, Mapping, Sequence
 
 from . import parse
 from . import proc_shared_lii as s
-from .proc_qplan import _clean, _moved, _round, _same, _sized_note, _widest, _wrap
+from .proc_support import clean_text, move_prim, round2, sized_note, squash_text, widest_word, wrap_text
 
 REVIEWS = ('draft', 'in review', 'reviewed', 'rejected')
 DOT = {'draft': '#64748b', 'in review': '#d97706', 'reviewed': '#16a34a', 'rejected': '#dc2626'}
@@ -44,28 +44,28 @@ def analyse(inputs: Sequence[Mapping[str, Any]], links: Sequence[Mapping[str, An
     controls: list[dict[str, Any]] = []
     evidence: list[dict[str, Any]] = []
     counts = {w: 0 for w in REVIEWS}
-    if not _clean(name):
+    if not clean_text(name):
         issues.append(_issue('DDN-CTE-MAP', 'No map name is written (cte_map)', None, incomplete=True))
     for node in inputs:
-        kind = _clean(node.get('kind'))
-        item = {'key': node['key'], 'title': _clean(node.get('title')), 'id': _clean(node.get('id')), 'version': _clean(node.get('version')),
-                'owner': _clean(node.get('owner')), 'note': _clean(node.get('note'))}
+        kind = clean_text(node.get('kind'))
+        item = {'key': node['key'], 'title': clean_text(node.get('title')), 'id': clean_text(node.get('id')), 'version': clean_text(node.get('version')),
+                'owner': clean_text(node.get('owner')), 'note': clean_text(node.get('note'))}
         if kind == 'evidence':
-            evidence.append({**item, 'date': _clean(node.get('date')), 'source': _clean(node.get('source'))})
+            evidence.append({**item, 'date': clean_text(node.get('date')), 'source': clean_text(node.get('source'))})
             continue
         if kind and kind != 'control':
             issues.append(_issue('DDN-CTE-KIND', 'The kind of an object must be control or evidence', node['key'], error=True))
-        review = _clean(node.get('review'))
+        review = clean_text(node.get('review'))
         ok = review in REVIEWS
         if review and not ok:
             issues.append(_issue('DDN-CTE-REVIEW', 'The review word "%s" is not one of draft, in review, reviewed, rejected' % review, node['key'], error=True))
         if ok:
             counts[review] += 1
-        controls.append({**item, 'scope': _clean(node.get('scope')), 'review': review, 'known': ok})
+        controls.append({**item, 'scope': clean_text(node.get('scope')), 'review': review, 'known': ok})
     for items, what in ((controls, 'controls'), (evidence, 'evidence items')):
         seen: set[str] = set()
         for x in items:
-            same = _same(x['id'])
+            same = squash_text(x['id'])
             if not same:
                 continue
             if same in seen:
@@ -95,7 +95,7 @@ def analyse(inputs: Sequence[Mapping[str, Any]], links: Sequence[Mapping[str, An
             issues.append(_issue('DDN-CTE-DUPLICATE', 'This mapping is written twice; it is drawn and counted once', at))
             continue
         seen_pair.add((a, z))
-        kept.append({'key': link.get('key') or a + '\u0000' + z, 'from': a, 'to': z, 'number': len(kept) + 1, 'coverage': _clean(link.get('coverage'))})
+        kept.append({'key': link.get('key') or a + '\u0000' + z, 'from': a, 'to': z, 'number': len(kept) + 1, 'coverage': clean_text(link.get('coverage'))})
     mapped = {lk['from'] for lk in kept}
     used = {lk['to'] for lk in kept}
     for c in controls:
@@ -177,23 +177,23 @@ def build(view: parse.Record, document: Mapping[str, Any], diagnostics: list[dic
 
     specs = [{'item': c, 'head': heading(c), 'lines': fields(c), 'chip': c['review']} for c in result['controls']]
     specs += [{'item': e, 'head': heading(e), 'lines': fields(e), 'chip': ''} for e in result['evidence']]
-    need = max([_widest('Controls', TITLE), _widest('Evidence', TITLE),
-                *[w + 2 * PAD + STRIPE for sp in specs for w in (_widest(sp['head'], TITLE), *[_widest(ln, TEXT) for ln in sp['lines']], chip_w(sp['chip']) if sp['chip'] else 0)]])
+    need = max([widest_word('Controls', TITLE), widest_word('Evidence', TITLE),
+                *[w + 2 * PAD + STRIPE for sp in specs for w in (widest_word(sp['head'], TITLE), *[widest_word(ln, TEXT) for ln in sp['lines']], chip_w(sp['chip']) if sp['chip'] else 0)]])
     card_w = max(CARD_MIN, float(need))
     text_w = card_w - 2 * PAD - STRIPE
     total_w = 2 * card_w + GAP_X
     xs = [left, left + card_w + GAP_X]
     info: dict[str, dict[str, Any]] = {}
     for sp in specs:
-        head_lines = _wrap(sp['head'], text_w, TITLE)
-        field_lines = [ln for t in sp['lines'] for ln in _wrap(t, text_w, TEXT)]
+        head_lines = wrap_text(sp['head'], text_w, TITLE)
+        field_lines = [ln for t in sp['lines'] for ln in wrap_text(t, text_w, TEXT)]
         height = max(MIN_H, PAD + TITLE_LINE * len(head_lines) + (4 + LINE * len(field_lines) if field_lines else 0) + (CHIP_GAP + CHIP_H if sp['chip'] else 0) + PAD)
         info[sp['item']['key']] = {**sp, 'head_lines': head_lines, 'field_lines': field_lines, 'height': height}
-    band_w = max(total_w, _widest(map_name, NAME) + 2 * PAD, _widest('Scope: ' + scope if scope else '', TITLE) + 2 * PAD, _widest(note, SMALL) + 2 * PAD)
+    band_w = max(total_w, widest_word(map_name, NAME) + 2 * PAD, widest_word('Scope: ' + scope if scope else '', TITLE) + 2 * PAD, widest_word(note, SMALL) + 2 * PAD)
     band_text = band_w - 2 * PAD
-    name_lines = _wrap(map_name, band_text, NAME) if map_name else []
-    scope_lines = _wrap('Scope: ' + scope, band_text, TITLE) if scope else []
-    note_lines = _wrap(note, band_text, SMALL) if note else []
+    name_lines = wrap_text(map_name, band_text, NAME) if map_name else []
+    scope_lines = wrap_text('Scope: ' + scope, band_text, TITLE) if scope else []
+    note_lines = wrap_text(note, band_text, SMALL) if note else []
     out: list[dict[str, Any]] = []
     cols_top = top
     if name_lines or scope_lines or note_lines:
@@ -257,7 +257,7 @@ def build(view: parse.Record, document: Mapping[str, Any], diagnostics: list[dic
     seen_to: dict[str, int] = {}
 
     def spread(b: tuple[float, float, float, float], n: int, i: int) -> float:
-        return _round(b[1] + b[3] / 2 + (i - (n - 1) / 2) * (min(LINK_STEP, math.floor((b[3] - 16) / (n - 1))) if n > 1 else 0))
+        return round2(b[1] + b[3] / 2 + (i - (n - 1) / 2) * (min(LINK_STEP, math.floor((b[3] - 16) / (n - 1))) if n > 1 else 0))
 
     placed: dict[str, tuple[tuple[float, float], tuple[float, float]]] = {}
     for lk in result['links']:
@@ -275,8 +275,8 @@ def build(view: parse.Record, document: Mapping[str, Any], diagnostics: list[dic
         length = math.hypot(p1[0] - p0[0], p1[1] - p0[1])
         d = ((p1[0] - p0[0]) / length, (p1[1] - p0[1]) / length)
         base = (p1[0] - HEAD_LEN * d[0], p1[1] - HEAD_LEN * d[1])
-        prims = [s.line(p0, p1, SLATE, 1.5), s.polygon([p1, (_round(base[0] - HEAD_HALF * d[1]), _round(base[1] + HEAD_HALF * d[0])),
-                                                       (_round(base[0] + HEAD_HALF * d[1]), _round(base[1] - HEAD_HALF * d[0]))], SLATE, SLATE, 1)]
+        prims = [s.line(p0, p1, SLATE, 1.5), s.polygon([p1, (round2(base[0] - HEAD_HALF * d[1]), round2(base[1] + HEAD_HALF * d[0])),
+                                                       (round2(base[0] + HEAD_HALF * d[1]), round2(base[1] - HEAD_HALF * d[0]))], SLATE, SLATE, 1)]
         link_out.append(s.item(edge.id, (min(p0[0], p1[0]), min(p0[1], p1[1]), abs(p1[0] - p0[0]), abs(p1[1] - p0[1])), prims, 'relations'))
         d0 = min(BADGE_AT, length / 2)
         dists: list[float] = []
@@ -284,12 +284,12 @@ def build(view: parse.Record, document: Mapping[str, Any], diagnostics: list[dic
         while d0 + BADGE_STEP * k <= length - d0 - BADGE_STEP * k + 1e-9:
             dists += [d0 + BADGE_STEP * k, length - d0 - BADGE_STEP * k]
             k += 1
-        at0 = (_round(p0[0] + d[0] * d0), _round(p0[1] + d[1] * d0))
+        at0 = (round2(p0[0] + d[0] * d0), round2(p0[1] + d[1] * d0))
         at = at0
         for dist in dists:
             if not 0 < dist < length:
                 continue
-            cand = (_round(p0[0] + d[0] * dist), _round(p0[1] + d[1] * dist))
+            cand = (round2(p0[0] + d[0] * dist), round2(p0[1] + d[1] * dist))
             if any(math.hypot(o[0] - cand[0], o[1] - cand[1]) < 2 * BADGE_R + 2 for o in badges):
                 continue
             if any(math.hypot(cand[0] - min(max(cand[0], r[0]), r[0] + r[2]), cand[1] - min(max(cand[1], r[1]), r[1] + r[3])) < BADGE_R + 2 for r in boxes.values()):
@@ -299,10 +299,10 @@ def build(view: parse.Record, document: Mapping[str, Any], diagnostics: list[dic
             at = cand
             break
         badges.append(at)
-        bx, by_ = _round(at[0] - BADGE_R), _round(at[1] - BADGE_R)
+        bx, by_ = round2(at[0] - BADGE_R), round2(at[1] - BADGE_R)
         badge_out.append(s.item('view', (bx, by_, 2 * BADGE_R, 2 * BADGE_R),
                                 [s.oval(bx, by_, 2 * BADGE_R, 2 * BADGE_R, '#ffffff', INK, 1.5),
-                                 _bold(str(link['number']), at[0], _round(at[1] + 4), SMALL, **{'font-weight': 600, 'text-anchor': 'middle'})]))
+                                 _bold(str(link['number']), at[0], round2(at[1] + 4), SMALL, **{'font-weight': 600, 'text-anchor': 'middle'})]))
     cap = caption(result)
     strip_w = s.estimate(cap, 13) + 16
     strip_y = cols_bottom + 24
@@ -311,10 +311,10 @@ def build(view: parse.Record, document: Mapping[str, Any], diagnostics: list[dic
     for lk in result['links']:
         text = '%s evidenced by %s' % (name_of(info[lk['from']]['item']), name_of(info[lk['to']]['item'])) + (' (%s)' % lk['coverage'] if lk['coverage'] else '')
         texts.append((lk, text))
-    list_w = max([total_w, *[LIST_INDENT + _widest(t, LIST_SIZE) for _, t in texts]])
+    list_w = max([total_w, *[LIST_INDENT + widest_word(t, LIST_SIZE) for _, t in texts]])
     ly = strip_y + 28.0 + 20
     for lk, text in texts:
-        lines = _wrap(text, list_w - LIST_INDENT, LIST_SIZE)
+        lines = wrap_text(text, list_w - LIST_INDENT, LIST_SIZE)
         out.append(s.item('view', (left, ly, list_w, LIST_LINE * len(lines)),
                           [_bold('%d.' % lk['number'], left, ly + 13, LIST_SIZE, **{'font-weight': 600}), *[_bold(ln, left + LIST_INDENT, ly + 13 + LIST_LINE * i, LIST_SIZE) for i, ln in enumerate(lines)]]))
         ly += LIST_LINE * len(lines) + LIST_GAP
@@ -323,13 +323,13 @@ def build(view: parse.Record, document: Mapping[str, Any], diagnostics: list[dic
     appearance = {u['target']: u['props'] for u in view.uses}
     for nt in notes:
         prims, height = cards[nt.id]
-        sized = _sized_note(nt, appearance.get(nt.id, {}), view)
+        sized = sized_note(nt, appearance.get(nt.id, {}), view)
         if sized is not None:
             prims, height = sized
         height = height or 80.0
         bx = left + max(band_w, total_w) + 24
         first = next((q for q in prims if q['kind'] == 'rect'), None)
         dx, dy = (bx - first['bounds']['x'], note_y - first['bounds']['y']) if first else (0.0, 0.0)
-        out.append(s.item(nt.id, (bx, note_y, 220.0, height), [_moved(q, dx, dy) for q in prims] or [s.box(bx, note_y, 220.0, height, '#fff7d6', '#d4b84a', 1)]))
+        out.append(s.item(nt.id, (bx, note_y, 220.0, height), [move_prim(q, dx, dy) for q in prims] or [s.box(bx, note_y, 220.0, height, '#fff7d6', '#d4b84a', 1)]))
         note_y += height + 20
     return [*card_out, *link_out, *badge_out, *out], None

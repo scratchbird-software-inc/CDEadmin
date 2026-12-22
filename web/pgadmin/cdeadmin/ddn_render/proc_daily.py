@@ -19,7 +19,7 @@ from typing import Any, Mapping
 
 from . import parse
 from . import proc_agile_common as c
-from .proc_qplan import _issue
+from .proc_support import make_issue
 
 COL_W, GAP, PAD, CPAD, HEAD, CARD_GAP, MIN_CARD, MARK_W, EMPTY, DAY_MAX, BAND_GAP = 240.0, 24.0, 10.0, 8.0, 32.0, 8.0, 44.0, 22.0, 40.0, 300.0, 20.0
 CARD_W = COL_W - 2 * CPAD
@@ -77,21 +77,21 @@ def _issues(view: parse.Record, document: Mapping[str, Any], objects: list[parse
     an unknown kind and a link not from an impediment to a work item are errors; the rest warnings."""
     out: list[dict[str, Any]] = []
     if not c.option(view, 'sprint_goal'):
-        out.append(_issue('DDN-DAILY-GOAL', 'A daily board needs a sprint goal: set the view option sprint_goal', None, incomplete=True))
+        out.append(make_issue('DDN-DAILY-GOAL', 'A daily board needs a sprint goal: set the view option sprint_goal', None, incomplete=True))
     for n, e in zip(objects, entries):
         x = c.settings(n, 'x_daily')
         written, status = c.text_field(x, 'kind'), c.text_field(x, 'status')
         if not written:
-            out.append(_issue('DDN-DAILY-KIND', 'This entry has no kind: set x_daily.kind to work, impediment or update', n.id, incomplete=True))
+            out.append(make_issue('DDN-DAILY-KIND', 'This entry has no kind: set x_daily.kind to work, impediment or update', n.id, incomplete=True))
         elif not e.kind:
-            out.append(_issue('DDN-DAILY-KIND', 'kind is work, impediment or update, and "%s" is none of them' % written, n.id, error=True))
+            out.append(make_issue('DDN-DAILY-KIND', 'kind is work, impediment or update, and "%s" is none of them' % written, n.id, error=True))
         if status:
             if e.kind and e.kind != 'impediment':
-                out.append(_issue('DDN-DAILY-STATUS', 'A status is read on an impediment only', n.id))
+                out.append(make_issue('DDN-DAILY-STATUS', 'A status is read on an impediment only', n.id))
             elif status not in ('open', 'resolved'):
-                out.append(_issue('DDN-DAILY-STATUS', 'status is open or resolved; any other word draws no mark', n.id))
+                out.append(make_issue('DDN-DAILY-STATUS', 'status is open or resolved; any other word draws no mark', n.id))
         if e.status == 'open' and not e.raised:
-            out.append(_issue('DDN-DAILY-STALE', 'This open impediment says nothing about when it was raised: set raised', n.id))
+            out.append(make_issue('DDN-DAILY-STALE', 'This open impediment says nothing about when it was raised: set raised', n.id))
     by_key = {e.record.id: e for e in entries}
     seen: set[tuple[str, str]] = set()
     for rel in c.selected_relations(view, document):
@@ -100,9 +100,9 @@ def _issues(view: parse.Record, document: Mapping[str, Any], objects: list[parse
         seen.add((rel.endpoints[0], rel.endpoints[1]))
         a, z = by_key[rel.endpoints[0]], by_key[rel.endpoints[1]]
         if a.kind != 'impediment':
-            out.append(_issue('DDN-DAILY-LINK', 'A link starts at an impediment and ends at the work item it blocks, and this one starts at something else', rel.endpoints[0], error=True))
+            out.append(make_issue('DDN-DAILY-LINK', 'A link starts at an impediment and ends at the work item it blocks, and this one starts at something else', rel.endpoints[0], error=True))
         elif z.kind != 'work':
-            out.append(_issue('DDN-DAILY-LINK', 'A link starts at an impediment and ends at the work item it blocks, and this one ends at something else', rel.endpoints[1], error=True))
+            out.append(make_issue('DDN-DAILY-LINK', 'A link starts at an impediment and ends at the work item it blocks, and this one ends at something else', rel.endpoints[1], error=True))
     return out
 
 

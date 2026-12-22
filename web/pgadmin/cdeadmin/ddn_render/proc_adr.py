@@ -22,7 +22,7 @@ from typing import Any, Mapping, Sequence
 
 from . import parse
 from . import proc_shared_lii as s
-from .proc_qplan import _clean, _issue, _moved, _n, _round, _sized_note, _widest, _wrap
+from .proc_support import clean_text, make_issue, move_prim, num_text, round2, sized_note, widest_word, wrap_text
 
 STATUSES = ('proposed', 'accepted', 'rejected', 'deprecated', 'superseded')
 CAPTION_ORDER = ('accepted', 'proposed', 'rejected', 'deprecated', 'superseded')
@@ -49,25 +49,25 @@ def analyse(inputs: Sequence[Mapping[str, Any]], links: Sequence[Mapping[str, An
     records: list[dict[str, Any]] = []
     for node in inputs:
         key = node['key']
-        number, status = _clean(node.get('number')), _clean(node.get('status'))
-        r = {'key': key, 'title': node['title'], 'number': number, 'status': status, 'date': _clean(node.get('date')), 'context': _clean(node.get('context')),
-             'decision': _clean(node.get('decision')), 'alternatives': items_of(node.get('alternatives')), 'rationale': _clean(node.get('rationale')),
-             'consequences': _clean(node.get('consequences')), 'name': number or node['title']}
+        number, status = clean_text(node.get('number')), clean_text(node.get('status'))
+        r = {'key': key, 'title': node['title'], 'number': number, 'status': status, 'date': clean_text(node.get('date')), 'context': clean_text(node.get('context')),
+             'decision': clean_text(node.get('decision')), 'alternatives': items_of(node.get('alternatives')), 'rationale': clean_text(node.get('rationale')),
+             'consequences': clean_text(node.get('consequences')), 'name': number or node['title']}
         if not status:
-            issues.append(_issue('DDN-ADR-STATUS', 'This record has no status', key, incomplete=True))
+            issues.append(make_issue('DDN-ADR-STATUS', 'This record has no status', key, incomplete=True))
         elif status not in STATUSES:
-            issues.append(_issue('DDN-ADR-STATUS', 'The status "%s" is not one of proposed, accepted, rejected, deprecated, superseded' % status, key, error=True))
+            issues.append(make_issue('DDN-ADR-STATUS', 'The status "%s" is not one of proposed, accepted, rejected, deprecated, superseded' % status, key, error=True))
         if status in ('accepted', 'rejected', 'deprecated', 'superseded') and not r['decision']:
-            issues.append(_issue('DDN-ADR-FIELD', 'A %s record with no decision text' % status, key))
+            issues.append(make_issue('DDN-ADR-FIELD', 'A %s record with no decision text' % status, key))
         if not r['context']:
-            issues.append(_issue('DDN-ADR-FIELD', 'A record with no context', key))
+            issues.append(make_issue('DDN-ADR-FIELD', 'A record with no context', key))
         records.append(r)
     seen: dict[str, str] = {}
     for r in records:
         if r['number']:
             n = _same(r['number'])
             if n in seen:
-                issues.append(_issue('DDN-ADR-DUPLICATE', 'The record number %s is used twice' % r['number'], r['key']))
+                issues.append(make_issue('DDN-ADR-DUPLICATE', 'The record number %s is used twice' % r['number'], r['key']))
             else:
                 seen[n] = r['key']
     ids = {r['key'] for r in records}
@@ -92,7 +92,7 @@ def analyse(inputs: Sequence[Mapping[str, Any]], links: Sequence[Mapping[str, An
         a, z = link['from'], link['to']
 
         def bad(message: str) -> None:
-            issues.append(_issue('DDN-ADR-SUPERSEDE', message + ': this link is not drawn and not counted', at, error=True))
+            issues.append(make_issue('DDN-ADR-SUPERSEDE', message + ': this link is not drawn and not counted', at, error=True))
 
         if a not in ids or z not in ids:
             if a in known and z in known:
@@ -102,7 +102,7 @@ def analyse(inputs: Sequence[Mapping[str, Any]], links: Sequence[Mapping[str, An
             bad('A record cannot supersede itself')
             continue
         if (a, z) in pairs:
-            issues.append(_issue('DDN-ADR-DUPLICATE', 'This link is written twice; it is drawn and counted once', at))
+            issues.append(make_issue('DDN-ADR-DUPLICATE', 'This link is written twice; it is drawn and counted once', at))
             continue
         if reaches(z, a):
             bad('This link closes a cycle of supersessions')
@@ -113,13 +113,13 @@ def analyse(inputs: Sequence[Mapping[str, Any]], links: Sequence[Mapping[str, An
     old = {link['to'] for link in kept}
     for r in records:
         if r['key'] in old and r['status'] and r['status'] != 'superseded':
-            issues.append(_issue('DDN-ADR-SUPERSEDE', 'This record is superseded by a link but its status is %s, not superseded' % r['status'], r['key']))
+            issues.append(make_issue('DDN-ADR-SUPERSEDE', 'This record is superseded by a link but its status is %s, not superseded' % r['status'], r['key']))
         if r['status'] == 'superseded' and r['key'] not in old:
-            issues.append(_issue('DDN-ADR-SUPERSEDE', 'The status is superseded but no link supersedes this record', r['key']))
+            issues.append(make_issue('DDN-ADR-SUPERSEDE', 'The status is superseded but no link supersedes this record', r['key']))
     if not records:
-        issues.append(_issue('DDN-ADR-EMPTY', 'No record is written', None))
-    if not _clean(log):
-        issues.append(_issue('DDN-ADR-LOG', 'No log name is written', None, incomplete=True))
+        issues.append(make_issue('DDN-ADR-EMPTY', 'No record is written', None))
+    if not clean_text(log):
+        issues.append(make_issue('DDN-ADR-LOG', 'No log name is written', None, incomplete=True))
     return {'records': records, 'links': kept, 'issues': issues}
 
 
@@ -163,9 +163,9 @@ def build(view: parse.Record, document: Mapping[str, Any], diagnostics: list[dic
                                                 ('Consequences', r['consequences'])) if (r['alternatives'] if name == 'Alternatives' else text)]
 
     def need(r: Mapping[str, Any]) -> float:
-        return max(chip_w(r['status']) + (CHIP_GAP if r['status'] else 0) + _widest(r['number'], NUM), _widest(r['title'], TITLE), _widest(r['date'], TEXT),
-                   _widest(r['context'], TEXT), _widest(r['decision'], TEXT), _widest(r['rationale'], TEXT), _widest(r['consequences'], TEXT),
-                   *[BULLET + _widest(a, TEXT) for a in r['alternatives']], 90.0) + 2 * PAD
+        return max(chip_w(r['status']) + (CHIP_GAP if r['status'] else 0) + widest_word(r['number'], NUM), widest_word(r['title'], TITLE), widest_word(r['date'], TEXT),
+                   widest_word(r['context'], TEXT), widest_word(r['decision'], TEXT), widest_word(r['rationale'], TEXT), widest_word(r['consequences'], TEXT),
+                   *[BULLET + widest_word(a, TEXT) for a in r['alternatives']], 90.0) + 2 * PAD
 
     card_w = max([CARD_MIN, *[need(r) for r in records]])
     text_w = card_w - 2 * PAD
@@ -173,10 +173,10 @@ def build(view: parse.Record, document: Mapping[str, Any], diagnostics: list[dic
     flow_w = LANE0 + LANE_STEP * (n_links - 1) + BADGE_R + 12 if n_links else 0.0
     total_w = flow_w + card_w
     card_x = left + flow_w
-    band_w = max(total_w, 360.0, _widest(log, 16) + 2 * PAD, _widest(note, NUM) + 2 * PAD)
+    band_w = max(total_w, 360.0, widest_word(log, 16) + 2 * PAD, widest_word(note, NUM) + 2 * PAD)
     band_text = band_w - 2 * PAD
-    log_lines = _wrap(log, band_text, 16) if log else []
-    note_lines = _wrap(note, band_text, NUM) if note else []
+    log_lines = wrap_text(log, band_text, 16) if log else []
+    note_lines = wrap_text(note, band_text, NUM) if note else []
     out: list[dict[str, Any]] = []
     y = top
     if log_lines or note_lines:
@@ -195,9 +195,9 @@ def build(view: parse.Record, document: Mapping[str, Any], diagnostics: list[dic
         x0 = card_x + PAD
         cw = chip_w(r['status'])
         ox = cw + CHIP_GAP if cw else 0.0
-        num_lines = _wrap(r['number'], text_w - ox, NUM) if r['number'] else []
-        title_lines = _wrap(r['title'], text_w, TITLE) if r['title'] else []
-        date_lines = _wrap(r['date'], text_w, TEXT) if r['date'] else []
+        num_lines = wrap_text(r['number'], text_w - ox, NUM) if r['number'] else []
+        title_lines = wrap_text(r['title'], text_w, TITLE) if r['title'] else []
+        date_lines = wrap_text(r['date'], text_w, TEXT) if r['date'] else []
         head_h = max(CHIP_H if cw else 0.0, NUM_LINE * len(num_lines))
         cy = y + PAD
         body: list[dict[str, Any]] = []
@@ -224,13 +224,13 @@ def build(view: parse.Record, document: Mapping[str, Any], diagnostics: list[dic
             cy += SMALL_LINE
             if name == 'Alternatives':
                 for a in r['alternatives']:
-                    for j, ln in enumerate(_wrap(a, text_w - BULLET, TEXT)):
+                    for j, ln in enumerate(wrap_text(a, text_w - BULLET, TEXT)):
                         if not j:
                             body.append(s.oval(x0 + 1.5, cy + TEXT - 8.5, 5, 5, LINE_COLOUR, LINE_COLOUR, 1))
                         body.append(_bold(ln, x0 + BULLET, cy + TEXT, TEXT))
                         cy += LINE
             else:
-                for ln in _wrap(text, text_w, TEXT):
+                for ln in wrap_text(text, text_w, TEXT):
                     body.append(_bold(ln, x0, cy + TEXT, TEXT))
                     cy += LINE
         height = max(cy + PAD - y, MIN_CARD)
@@ -255,25 +255,25 @@ def build(view: parse.Record, document: Mapping[str, Any], diagnostics: list[dic
             return (group.index(link) - (len(group) - 1) / 2) * 8
 
         lane = left + LANE0 + LANE_STEP * (link['number'] - 1)
-        ya = _round(a[0] + a[1] / 2 + spread('from'))
-        yz = _round(z[0] + z[1] / 2 + spread('to'))
+        ya = round2(a[0] + a[1] / 2 + spread('from'))
+        yz = round2(z[0] + z[1] / 2 + spread('to'))
         base = card_x - HEAD
-        d = 'M%s,%sH%sV%sH%s' % (_n(card_x), _n(ya), _n(lane), _n(yz), _n(base))
+        d = 'M%s,%sH%sV%sH%s' % (num_text(card_x), num_text(ya), num_text(lane), num_text(yz), num_text(base))
         prims = [s.path(d, 'none', SLATE, 1.5), s.polygon([(card_x, yz), (base, yz - HEAD_HALF), (base, yz + HEAD_HALF)], SLATE, SLATE, 1)]
         link_out.append(s.item(edge.id, (lane, min(ya, yz), card_x - lane, abs(yz - ya)), prims, 'relations'))
-        mid = _round((ya + yz) / 2)
+        mid = round2((ya + yz) / 2)
         badge_out.append(s.item('view', (lane - BADGE_R, mid - BADGE_R, 2 * BADGE_R, 2 * BADGE_R),
                                 [s.oval(lane - BADGE_R, mid - BADGE_R, 2 * BADGE_R, 2 * BADGE_R, '#ffffff', INK, 1.5),
-                                 _bold(str(link['number']), lane, _round(mid + 4), SMALL, **{'font-weight': 600, 'text-anchor': 'middle'})]))
+                                 _bold(str(link['number']), lane, round2(mid + 4), SMALL, **{'font-weight': 600, 'text-anchor': 'middle'})]))
     cap = caption(result)
     strip_w, strip_y = s.estimate(cap, 13) + 16, cards_bottom + 24
     out.append(s.item('view', (left, strip_y, strip_w, 28.0), [s.rounded(left, strip_y, strip_w, 28.0, '#f8fafc', LINE_COLOUR, 6, 1),
                                                                 _bold(cap, left + 8, strip_y + 19, 13, **{'font-weight': 600})]))
     named = {r['key']: r['name'] for r in records}
-    list_w = max([total_w, *[LIST_INDENT + _widest(named.get(k, ''), LIST_SIZE) for link in result['links'] for k in (link['from'], link['to'])]])
+    list_w = max([total_w, *[LIST_INDENT + widest_word(named.get(k, ''), LIST_SIZE) for link in result['links'] for k in (link['from'], link['to'])]])
     ly = strip_y + 28.0 + 20
     for link in result['links']:
-        lines = _wrap('%s supersedes %s' % (named.get(link['from']), named.get(link['to'])), list_w - LIST_INDENT, LIST_SIZE)
+        lines = wrap_text('%s supersedes %s' % (named.get(link['from']), named.get(link['to'])), list_w - LIST_INDENT, LIST_SIZE)
         out.append(s.item('view', (left, ly, list_w, LIST_LINE * len(lines)),
                           [_bold('%d.' % link['number'], left, ly + 13, LIST_SIZE, **{'font-weight': 600}),
                            *[_bold(ln, left + LIST_INDENT, ly + 13 + LIST_LINE * i, LIST_SIZE) for i, ln in enumerate(lines)]]))
@@ -284,13 +284,13 @@ def build(view: parse.Record, document: Mapping[str, Any], diagnostics: list[dic
     appearance = {u['target']: u['props'] for u in view.uses}
     for nt in notes:
         prims, height = cards[nt.id]
-        sized = _sized_note(nt, appearance.get(nt.id, {}), view)      # the declared size of a note: the shared note card ignores it (open issue with the DDN team)
+        sized = sized_note(nt, appearance.get(nt.id, {}), view)      # the declared size of a note: the shared note card ignores it (open issue with the DDN team)
         if sized is not None:
             prims, height = sized
         height = height or 80.0
         bx = left + max(band_w, total_w) + 24
         first = next((q for q in prims if q['kind'] == 'rect'), None)
         dx, dy = (bx - first['bounds']['x'], note_y - first['bounds']['y']) if first else (0.0, 0.0)
-        note_out.append(s.item(nt.id, (bx, note_y, 220.0, height), [_moved(q, dx, dy) for q in prims] or [s.box(bx, note_y, 220.0, height, '#fff7d6', '#d4b84a', 1)]))
+        note_out.append(s.item(nt.id, (bx, note_y, 220.0, height), [move_prim(q, dx, dy) for q in prims] or [s.box(bx, note_y, 220.0, height, '#fff7d6', '#d4b84a', 1)]))
         note_y += height + 20
     return [*out, *card_out, *link_out, *badge_out, *note_out], None

@@ -21,7 +21,7 @@ from typing import Any, Mapping, Sequence
 
 from . import parse, vision
 from . import proc_shared_lii as s
-from .proc_qplan import _clean, _issue, _moved, _sized_note, _same, _widest, _wrap
+from .proc_support import clean_text, make_issue, move_prim, sized_note, squash_text, widest_word, wrap_text
 
 KIND = 'outcome'
 HEADS = ('Outcome', 'Current', 'Target', 'Gap', 'Evidence', 'Action')
@@ -40,15 +40,15 @@ def analyse(inputs: Sequence[Mapping[str, Any]], profile: Any, levels_text: Any)
     """``computeCsf``. Each input has ``key``, ``title`` and the values ``kind``, ``outcome``, ``function``, ``category``, ``current``, ``target``, ``evidence``, ``action``, ``note``."""
     issues: list[dict[str, Any]] = []
     levels = levels_of(levels_text)
-    names = [_same(n) for n in levels]
-    if not _clean(profile):
-        issues.append(_issue('DDN-CSF-PROFILE', 'No profile name is written', None, incomplete=True))
+    names = [squash_text(n) for n in levels]
+    if not clean_text(profile):
+        issues.append(make_issue('DDN-CSF-PROFILE', 'No profile name is written', None, incomplete=True))
     if not levels:
-        issues.append(_issue('DDN-CSF-LEVELS', 'No levels are written (csf_levels): no state can be read', None, incomplete=True))
+        issues.append(make_issue('DDN-CSF-LEVELS', 'No levels are written (csf_levels): no state can be read', None, incomplete=True))
     elif len(set(names)) < 2:
-        issues.append(_issue('DDN-CSF-LEVELS', 'csf_levels needs at least two different names', None, error=True))
+        issues.append(make_issue('DDN-CSF-LEVELS', 'csf_levels needs at least two different names', None, error=True))
     elif len(set(names)) < len(names):
-        issues.append(_issue('DDN-CSF-LEVELS', 'csf_levels names a level twice: the first one is used', None, error=True))
+        issues.append(make_issue('DDN-CSF-LEVELS', 'csf_levels names a level twice: the first one is used', None, error=True))
     seen: dict[str, str] = {}
     rows: list[dict[str, Any]] = []
     below = at = above = unset = 0
@@ -58,18 +58,18 @@ def analyse(inputs: Sequence[Mapping[str, Any]], profile: Any, levels_text: Any)
         kind = s_.get('kind')
         kind = kind.strip() if isinstance(kind, str) else kind
         if kind is not None and kind != '' and kind != KIND:
-            issues.append(_issue('DDN-CSF-KIND', 'The kind of an outcome must be outcome', key, error=True))
-        current, target = _clean(s_.get('current')), _clean(s_.get('target'))
+            issues.append(make_issue('DDN-CSF-KIND', 'The kind of an outcome must be outcome', key, error=True))
+        current, target = clean_text(s_.get('current')), clean_text(s_.get('target'))
 
         def at_(text: str) -> int:
-            return names.index(_same(text)) if levels and text and _same(text) in names else -1
+            return names.index(squash_text(text)) if levels and text and squash_text(text) in names else -1
 
         cl, tl = at_(current), at_(target)
         for word, text, level in (('current', current, cl), ('target', target, tl)):
             if not text:
-                issues.append(_issue('DDN-CSF-STATE', 'The %s state is missing' % word, key, incomplete=True))
+                issues.append(make_issue('DDN-CSF-STATE', 'The %s state is missing' % word, key, incomplete=True))
             elif levels and level < 0:
-                issues.append(_issue('DDN-CSF-STATE', 'The %s state "%s" is not one of the levels' % (word, text), key, error=True))
+                issues.append(make_issue('DDN-CSF-STATE', 'The %s state "%s" is not one of the levels' % (word, text), key, error=True))
         gap = '' if cl < 0 or tl < 0 else 'below target' if cl < tl else 'above target' if cl > tl else 'at target'
         if gap == 'below target':
             below += 1
@@ -79,24 +79,24 @@ def analyse(inputs: Sequence[Mapping[str, Any]], profile: Any, levels_text: Any)
             above += 1
         else:
             unset += 1
-        outcome, fn, evidence, action = _clean(s_.get('outcome')), _clean(s_.get('function')), _clean(s_.get('evidence')), _clean(s_.get('action'))
+        outcome, fn, evidence, action = clean_text(s_.get('outcome')), clean_text(s_.get('function')), clean_text(s_.get('evidence')), clean_text(s_.get('action'))
         if cl > 0 and not evidence:
-            issues.append(_issue('DDN-CSF-EVIDENCE', 'A state is claimed without evidence', key))
+            issues.append(make_issue('DDN-CSF-EVIDENCE', 'A state is claimed without evidence', key))
         if gap == 'below target' and not action:
-            issues.append(_issue('DDN-CSF-ACTION', 'This outcome is below target and has no improvement action', key))
+            issues.append(make_issue('DDN-CSF-ACTION', 'This outcome is below target and has no improvement action', key))
         if outcome:
-            ident = _same(outcome)
+            ident = squash_text(outcome)
             if ident in seen:
-                issues.append(_issue('DDN-CSF-DUPLICATE', 'The outcome identifier %s is used twice' % outcome, key))
+                issues.append(make_issue('DDN-CSF-DUPLICATE', 'The outcome identifier %s is used twice' % outcome, key))
             else:
                 seen[ident] = key
-        f = _same(fn)
+        f = squash_text(fn)
         heading = ('function' if (f != last or first) else 'none') if f else ('no-function' if last else 'none')
         last, first = f, False
-        rows.append({'key': key, 'title': s_['title'], 'outcome': outcome, 'function': fn, 'category': _clean(s_.get('category')), 'note': _clean(s_.get('note')),
+        rows.append({'key': key, 'title': s_['title'], 'outcome': outcome, 'function': fn, 'category': clean_text(s_.get('category')), 'note': clean_text(s_.get('note')),
                      'evidence': evidence, 'action': action, 'current': current, 'target': target, 'currentLevel': cl, 'targetLevel': tl, 'gap': gap, 'heading': heading})
     if not rows:
-        issues.append(_issue('DDN-CSF-EMPTY', 'No outcome is written', None))
+        issues.append(make_issue('DDN-CSF-EMPTY', 'No outcome is written', None))
     return {'levels': levels, 'rows': rows, 'below': below, 'at': at, 'above': above, 'unset': unset, 'issues': issues}
 
 
@@ -144,13 +144,13 @@ def build(view: parse.Record, document: Mapping[str, Any], diagnostics: list[dic
         return levels[level] if level >= 0 else r[which]
 
     need = lambda w: w + 2 * CELL_PAD
-    out_w = max([BASE[0], need(_widest('Outcome', SMALL)), *[need(w) for r in rows for w in (_widest(r['outcome'], TITLE), _widest(r['title'], TEXT),
-                _widest('Category: ' + r['category'] if r['category'] else '', SMALL), _widest(r['note'], SMALL))]])
-    state_w = max([BASE[1], need(strip_w), need(_widest('Current', SMALL)), *[need(w) for r in rows for w in (_widest(state_name(r, 'current'), TEXT), _widest(state_name(r, 'target'), TEXT))]])
-    gap_w = max(BASE[3], need(_widest('Gap', SMALL)), need(max(_whole('below target', TEXT), _whole('at target', TEXT), _whole('above target', TEXT))) + GAP_SLACK)
-    ev_w = max([BASE[4], *[need(_widest(r['evidence'], TEXT)) for r in rows], need(_widest('Evidence', SMALL))])
-    act_w = max([BASE[5], *[need(_widest(r['action'], TEXT)) for r in rows], need(_widest('Action', SMALL))])
-    heading_need = max([0.0, *[need(_widest(r['function'], TITLE)) for r in rows], need(_widest('No function written', TITLE))])
+    out_w = max([BASE[0], need(widest_word('Outcome', SMALL)), *[need(w) for r in rows for w in (widest_word(r['outcome'], TITLE), widest_word(r['title'], TEXT),
+                widest_word('Category: ' + r['category'] if r['category'] else '', SMALL), widest_word(r['note'], SMALL))]])
+    state_w = max([BASE[1], need(strip_w), need(widest_word('Current', SMALL)), *[need(w) for r in rows for w in (widest_word(state_name(r, 'current'), TEXT), widest_word(state_name(r, 'target'), TEXT))]])
+    gap_w = max(BASE[3], need(widest_word('Gap', SMALL)), need(max(_whole('below target', TEXT), _whole('at target', TEXT), _whole('above target', TEXT))) + GAP_SLACK)
+    ev_w = max([BASE[4], *[need(widest_word(r['evidence'], TEXT)) for r in rows], need(widest_word('Evidence', SMALL))])
+    act_w = max([BASE[5], *[need(widest_word(r['action'], TEXT)) for r in rows], need(widest_word('Action', SMALL))])
+    heading_need = max([0.0, *[need(widest_word(r['function'], TITLE)) for r in rows], need(widest_word('No function written', TITLE))])
     col_w = [out_w, state_w, state_w, gap_w, ev_w, act_w]
     if sum(col_w) < heading_need:
         col_w = [out_w + heading_need - sum(col_w), state_w, state_w, gap_w, ev_w, act_w]
@@ -158,12 +158,12 @@ def build(view: parse.Record, document: Mapping[str, Any], diagnostics: list[dic
     col_x = [table_x + sum(col_w[:c]) for c in range(6)]
     chips = []
     for name in levels:
-        lines = _wrap(name, CHIP_MAX - 2 * CHIP_PAD, TEXT)
+        lines = wrap_text(name, CHIP_MAX - 2 * CHIP_PAD, TEXT)
         chips.append({'name': name, 'lines': lines, 'width': max([0.0, *[_whole(ln, TEXT) for ln in lines]]) + 2 * CHIP_PAD, 'height': max(24.0, 10 + LINE * len(lines))})
-    band_w = max([table_w, 360.0, _widest(profile, 16) + 2 * PAD if _whole(profile, 16) > 0 else 0.0, _widest(note, TITLE) + 2 * PAD, *[c['width'] + 2 * PAD for c in chips]])
+    band_w = max([table_w, 360.0, widest_word(profile, 16) + 2 * PAD if _whole(profile, 16) > 0 else 0.0, widest_word(note, TITLE) + 2 * PAD, *[c['width'] + 2 * PAD for c in chips]])
     band_text = band_w - 2 * PAD
-    profile_lines = _wrap(profile, band_text, 16) if profile else []
-    note_lines = _wrap(note, band_text, TITLE) if note else []
+    profile_lines = wrap_text(profile, band_text, 16) if profile else []
+    note_lines = wrap_text(note, band_text, TITLE) if note else []
     places: list[tuple[float, float, dict[str, Any], bool]] = []
     cx = cy = line_h = ladder_h = 0.0
     for i, c in enumerate(chips):
@@ -203,7 +203,7 @@ def build(view: parse.Record, document: Mapping[str, Any], diagnostics: list[dic
             prims.append(_text(ln, left + PAD, by + TITLE + TITLE_LINE * j, TITLE))
         out.append(s.item('view', (left, top, band_w, height), prims))
         y = top + height + BLOCK_GAP
-    head_lines = [_wrap(h, col_w[c] - 2 * CELL_PAD, SMALL) for c, h in enumerate(HEADS)]
+    head_lines = [wrap_text(h, col_w[c] - 2 * CELL_PAD, SMALL) for c, h in enumerate(HEADS)]
     head_h = max(28.0, 2 * CELL_PAD + SMALL_LINE * max(len(h) for h in head_lines))
     head_prims: list[dict[str, Any]] = []
     for c in range(6):
@@ -215,21 +215,21 @@ def build(view: parse.Record, document: Mapping[str, Any], diagnostics: list[dic
     for r in rows:
         if r['heading'] != 'none':
             text = r['function'] if r['heading'] == 'function' else 'No function written'
-            lines = _wrap(text, table_w - 2 * CELL_PAD, TITLE)
+            lines = wrap_text(text, table_w - 2 * CELL_PAD, TITLE)
             height = max(MIN_ROW, 2 * CELL_PAD + TITLE_LINE * len(lines))
             body.append(s.item('view', (table_x, ry, table_w, height), [s.rounded(table_x, ry, table_w, height, '#f1f5f9', LINE_COLOUR, 4, 1),
                                                                          *[_text(ln, table_x + CELL_PAD, ry + CELL_PAD + TITLE + TITLE_LINE * j, TITLE, **{'font-weight': 700}) for j, ln in enumerate(lines)]]))
             ry += height
         w0 = col_w[0] - 2 * CELL_PAD
-        id_lines = _wrap(r['outcome'], w0, TITLE) if r['outcome'] else []
-        title_lines = _wrap(r['title'], w0, TEXT) if r['title'] else []
-        cat_lines = _wrap('Category: ' + r['category'], w0, SMALL) if r['category'] else []
-        note_l = _wrap(r['note'], w0, SMALL) if r['note'] else []
-        cur_lines = _wrap(state_name(r, 'current'), state_w - 2 * CELL_PAD, TEXT)
-        tar_lines = _wrap(state_name(r, 'target'), state_w - 2 * CELL_PAD, TEXT)
-        gap_lines = _wrap(r['gap'], gap_w - 2 * CELL_PAD, TEXT) if r['gap'] else []
-        ev_lines = _wrap(r['evidence'], ev_w - 2 * CELL_PAD, TEXT)
-        act_lines = _wrap(r['action'], act_w - 2 * CELL_PAD, TEXT)
+        id_lines = wrap_text(r['outcome'], w0, TITLE) if r['outcome'] else []
+        title_lines = wrap_text(r['title'], w0, TEXT) if r['title'] else []
+        cat_lines = wrap_text('Category: ' + r['category'], w0, SMALL) if r['category'] else []
+        note_l = wrap_text(r['note'], w0, SMALL) if r['note'] else []
+        cur_lines = wrap_text(state_name(r, 'current'), state_w - 2 * CELL_PAD, TEXT)
+        tar_lines = wrap_text(state_name(r, 'target'), state_w - 2 * CELL_PAD, TEXT)
+        gap_lines = wrap_text(r['gap'], gap_w - 2 * CELL_PAD, TEXT) if r['gap'] else []
+        ev_lines = wrap_text(r['evidence'], ev_w - 2 * CELL_PAD, TEXT)
+        act_lines = wrap_text(r['action'], act_w - 2 * CELL_PAD, TEXT)
 
         def state_h(ls: list[str]) -> float:
             return 2 * CELL_PAD + LINE * len(ls) + (4 if ls else 0) + BOX if n else 2 * CELL_PAD + LINE * len(ls)
@@ -268,13 +268,13 @@ def build(view: parse.Record, document: Mapping[str, Any], diagnostics: list[dic
     appearance = {u['target']: u['props'] for u in view.uses}
     for nt in notes:
         prims, height = cards[nt.id]
-        sized = _sized_note(nt, appearance.get(nt.id, {}), view)      # the declared size of a note: the shared note card ignores it (open issue with the DDN team)
+        sized = sized_note(nt, appearance.get(nt.id, {}), view)      # the declared size of a note: the shared note card ignores it (open issue with the DDN team)
         if sized is not None:
             prims, height = sized
         height = height or 80.0
         bx = left + max(band_w, table_w) + 24
         first_rect = next((q for q in prims if q['kind'] == 'rect'), None)
         dx, dy = (bx - first_rect['bounds']['x'], note_y - first_rect['bounds']['y']) if first_rect else (0.0, 0.0)
-        out.append(s.item(nt.id, (bx, note_y, 220.0, height), [_moved(q, dx, dy) for q in prims] or [s.box(bx, note_y, 220.0, height, '#fff7d6', '#d4b84a', 1)]))
+        out.append(s.item(nt.id, (bx, note_y, 220.0, height), [move_prim(q, dx, dy) for q in prims] or [s.box(bx, note_y, 220.0, height, '#fff7d6', '#d4b84a', 1)]))
         note_y += height + 20
     return out, None

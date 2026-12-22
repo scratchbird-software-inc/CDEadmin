@@ -20,7 +20,7 @@ from typing import Any, Mapping, Sequence
 
 from . import parse, vision
 from . import proc_shared_lii as s
-from .proc_qplan import _clean, _issue, _moved, _sized_note, _widest, _wrap
+from .proc_support import clean_text, make_issue, move_prim, sized_note, widest_word, wrap_text
 
 KIND = 'change'
 STATUSES = ('proposed', 'approved', 'scheduled', 'implemented', 'closed', 'cancelled')
@@ -54,19 +54,19 @@ def analyse(inputs: Sequence[Mapping[str, Any]], log: Any) -> dict[str, Any]:
     issues: list[dict[str, Any]] = []
     counts = [0] * len(STATUSES)
     seen: set[str] = set()
-    if not _clean(log):
-        issues.append(_issue('DDN-CHG-LOG', 'No log name is written (chg_log)', None, incomplete=True))
+    if not clean_text(log):
+        issues.append(make_issue('DDN-CHG-LOG', 'No log name is written (chg_log)', None, incomplete=True))
     rows: list[dict[str, Any]] = []
     for i, n in enumerate(inputs):
         key = n['key']
-        kind, status, outcome = _clean(n.get('kind')), _clean(n.get('status')), _clean(n.get('outcome'))
-        ident, plan, affected = _clean(n.get('id')), _clean(n.get('plan')), items_of(n.get('affected'))
+        kind, status, outcome = clean_text(n.get('kind')), clean_text(n.get('status')), clean_text(n.get('outcome'))
+        ident, plan, affected = clean_text(n.get('id')), clean_text(n.get('plan')), items_of(n.get('affected'))
 
         def bad(code: str, message: str) -> None:
-            issues.append(_issue(code, message, key, error=True))
+            issues.append(make_issue(code, message, key, error=True))
 
         def warn(code: str, message: str) -> None:
-            issues.append(_issue(code, message, key))
+            issues.append(make_issue(code, message, key))
 
         if kind and kind != KIND:
             bad('DDN-CHG-KIND', 'The kind of a change must be change')
@@ -117,11 +117,11 @@ def analyse(inputs: Sequence[Mapping[str, Any]], log: Any) -> dict[str, Any]:
                 warn('DDN-CHG-DUPLICATE', 'The change identifier %s is used twice' % ident)
             else:
                 seen.add(k)
-        rows.append({'key': key, 'number': i + 1, 'title': _clean(n.get('title')), 'id': ident, 'type': _clean(n.get('type')), 'affected': affected, 'plan': plan,
+        rows.append({'key': key, 'number': i + 1, 'title': clean_text(n.get('title')), 'id': ident, 'type': clean_text(n.get('type')), 'affected': affected, 'plan': plan,
                      'criteria': criteria, 'extras': extras, 'met': sum(1 for c in criteria if c['met']), 'approvals': approvals, 'status': status, 'statusKnown': status_known,
-                     'outcome': outcome, 'outcomeKnown': outcome_known, 'result': _clean(n.get('result')), 'note': _clean(n.get('note'))})
+                     'outcome': outcome, 'outcomeKnown': outcome_known, 'result': clean_text(n.get('result')), 'note': clean_text(n.get('note'))})
     if not rows:
-        issues.append(_issue('DDN-CHG-EMPTY', 'No change is written', None))
+        issues.append(make_issue('DDN-CHG-EMPTY', 'No change is written', None))
     return {'rows': rows, 'counts': counts, 'issues': issues}
 
 
@@ -179,25 +179,25 @@ def build(view: parse.Record, document: Mapping[str, Any], diagnostics: list[dic
         return w + 2 * CELL_PAD
 
     def col_max(c: int, *widths: float) -> float:
-        return max([BASE[c], need(_widest(HEADS[c], SMALL)), *[need(w) for w in widths]])
+        return max([BASE[c], need(widest_word(HEADS[c], SMALL)), *[need(w) for w in widths]])
 
     col_w = [
         col_max(0, _whole(str(len(rows)), TITLE)),
-        col_max(1, *[w for r in rows for w in (_widest(r['id'], TITLE), _widest(r['title'], TEXT), _widest(r['note'], SMALL))]),
-        col_max(2, *[_widest(r['type'], TEXT) for r in rows]),
-        col_max(3, *[_widest(a, TEXT) for r in rows for a in r['affected']]),
-        col_max(4, *[_widest(r['plan'], TEXT) for r in rows]),
-        col_max(5, *[BOX + IGAP + _widest(x['text'], TEXT) for r in rows for x in crit_of(r)], *[_whole('%d of %d' % (r['met'], len(r['criteria'])), SMALL) for r in rows if r['criteria']]),
-        col_max(6, *[max(_widest(a['who'], TEXT), _chip_w(a['decision'])) if a['parsed'] else _widest(a['text'], TEXT) for r in rows for a in r['approvals']]),
+        col_max(1, *[w for r in rows for w in (widest_word(r['id'], TITLE), widest_word(r['title'], TEXT), widest_word(r['note'], SMALL))]),
+        col_max(2, *[widest_word(r['type'], TEXT) for r in rows]),
+        col_max(3, *[widest_word(a, TEXT) for r in rows for a in r['affected']]),
+        col_max(4, *[widest_word(r['plan'], TEXT) for r in rows]),
+        col_max(5, *[BOX + IGAP + widest_word(x['text'], TEXT) for r in rows for x in crit_of(r)], *[_whole('%d of %d' % (r['met'], len(r['criteria'])), SMALL) for r in rows if r['criteria']]),
+        col_max(6, *[max(widest_word(a['who'], TEXT), _chip_w(a['decision'])) if a['parsed'] else widest_word(a['text'], TEXT) for r in rows for a in r['approvals']]),
         col_max(7, *[_chip_w(r['status']) for r in rows if r['status']]),
-        col_max(8, *[w for r in rows for w in (_chip_w(r['outcome']) if r['outcome'] else 0, _widest(r['result'], TEXT))]),
+        col_max(8, *[w for r in rows for w in (_chip_w(r['outcome']) if r['outcome'] else 0, widest_word(r['result'], TEXT))]),
     ]
     table_w, table_x = sum(col_w), left
     col_x = [table_x + sum(col_w[:c]) for c in range(9)]
-    band_w = max(table_w, 360.0, _widest(log, 16) + 2 * PAD, _widest(note, TITLE) + 2 * PAD)
+    band_w = max(table_w, 360.0, widest_word(log, 16) + 2 * PAD, widest_word(note, TITLE) + 2 * PAD)
     band_text = band_w - 2 * PAD
-    log_lines = _wrap(log, band_text, 16) if log else []
-    note_lines = _wrap(note, band_text, TITLE) if note else []
+    log_lines = wrap_text(log, band_text, 16) if log else []
+    note_lines = wrap_text(note, band_text, TITLE) if note else []
     out: list[dict[str, Any]] = []
     y = top
     if log_lines or note_lines:
@@ -212,7 +212,7 @@ def build(view: parse.Record, document: Mapping[str, Any], diagnostics: list[dic
             prims.append(_text(ln, left + PAD, by + TITLE + TITLE_LINE * j, TITLE))
         out.append(s.item('view', (left, top, band_w, height), prims))
         y = top + height + BLOCK_GAP
-    head_lines = [_wrap(h, col_w[c] - 2 * CELL_PAD, SMALL) for c, h in enumerate(HEADS)]
+    head_lines = [wrap_text(h, col_w[c] - 2 * CELL_PAD, SMALL) for c, h in enumerate(HEADS)]
     head_h = max(28.0, 2 * CELL_PAD + SMALL_LINE * max(len(h) for h in head_lines))
     head_prims: list[dict[str, Any]] = []
     for c in range(9):
@@ -225,25 +225,25 @@ def build(view: parse.Record, document: Mapping[str, Any], diagnostics: list[dic
         def inner(c: int) -> float:
             return col_w[c] - 2 * CELL_PAD
 
-        id_l = _wrap(r['id'], inner(1), TITLE) if r['id'] else []
-        title_l, note_l = _wrap(r['title'], inner(1), TEXT), _wrap(r['note'], inner(1), SMALL)
-        crit_l = [{'on': x['on'], 'lines': _wrap(x['text'], inner(5) - BOX - IGAP, TEXT)} for x in crit_of(r)]
+        id_l = wrap_text(r['id'], inner(1), TITLE) if r['id'] else []
+        title_l, note_l = wrap_text(r['title'], inner(1), TEXT), wrap_text(r['note'], inner(1), SMALL)
+        crit_l = [{'on': x['on'], 'lines': wrap_text(x['text'], inner(5) - BOX - IGAP, TEXT)} for x in crit_of(r)]
         crit_n = sum(len(x['lines']) for x in crit_l)
         tally = '%d of %d' % (r['met'], len(r['criteria'])) if r['criteria'] else ''
-        aff_l = [_wrap(a, inner(3), TEXT) for a in r['affected']]
+        aff_l = [wrap_text(a, inner(3), TEXT) for a in r['affected']]
         aff_n = sum(len(x) for x in aff_l)
-        plain = [(c, _wrap(t, inner(c), TEXT)) for c, t in ((2, r['type']), (4, r['plan']))]
+        plain = [(c, wrap_text(t, inner(c), TEXT)) for c, t in ((2, r['type']), (4, r['plan']))]
         recs = []
         for a in r['approvals']:
             if not a['parsed']:
-                lines = _wrap(a['text'], inner(6), TEXT)
+                lines = wrap_text(a['text'], inner(6), TEXT)
                 recs.append({'a': a, 'lines': lines, 'single': False, 'height': LINE * len(lines)})
                 continue
-            lines = _wrap(a['who'], inner(6), TEXT)
+            lines = wrap_text(a['who'], inner(6), TEXT)
             single = len(lines) == 1 and _whole(lines[0], TEXT) + IGAP + _chip_w(a['decision']) <= inner(6)
             recs.append({'a': a, 'lines': lines, 'single': single, 'height': RCHIP_H if single else LINE * len(lines) + 4 + RCHIP_H})
         rec_h = sum(x['height'] for x in recs) + REC_GAP * max(0, len(recs) - 1)
-        res_l = _wrap(r['result'], inner(8), TEXT)
+        res_l = wrap_text(r['result'], inner(8), TEXT)
         out_h = (RCHIP_H + (4 if res_l else 0) if r['outcome'] else 0) + LINE * len(res_l)
         height = max(MIN_ROW, 2 * CELL_PAD + TITLE_LINE * len(id_l) + LINE * len(title_l) + SMALL_LINE * len(note_l), 2 * CELL_PAD + LINE * aff_n,
                      2 * CELL_PAD + LINE * crit_n + (4 + SMALL_LINE if tally else 0), 2 * CELL_PAD + rec_h, 2 * CELL_PAD + (RCHIP_H if r['status'] else 0), 2 * CELL_PAD + out_h,
@@ -311,13 +311,13 @@ def build(view: parse.Record, document: Mapping[str, Any], diagnostics: list[dic
     appearance = {u['target']: u['props'] for u in view.uses}
     for nt in notes:
         prims, height = cards[nt.id]
-        sized = _sized_note(nt, appearance.get(nt.id, {}), view)      # the declared size of a note: the shared note card ignores it (open issue with the DDN team)
+        sized = sized_note(nt, appearance.get(nt.id, {}), view)      # the declared size of a note: the shared note card ignores it (open issue with the DDN team)
         if sized is not None:
             prims, height = sized
         height = height or 80.0
         bx = left + max(band_w, table_w) + 24
         first_rect = next((q for q in prims if q['kind'] == 'rect'), None)
         dx, dy = (bx - first_rect['bounds']['x'], note_y - first_rect['bounds']['y']) if first_rect else (0.0, 0.0)
-        out.append(s.item(nt.id, (bx, note_y, 220.0, height), [_moved(q, dx, dy) for q in prims] or [s.box(bx, note_y, 220.0, height, '#fff7d6', '#d4b84a', 1)]))
+        out.append(s.item(nt.id, (bx, note_y, 220.0, height), [move_prim(q, dx, dy) for q in prims] or [s.box(bx, note_y, 220.0, height, '#fff7d6', '#d4b84a', 1)]))
         note_y += height + 20
     return out, None

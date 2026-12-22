@@ -20,7 +20,7 @@ from typing import Any, Mapping
 
 from . import parse
 from . import proc_shared_lii as s
-from .proc_qplan import _issue
+from .proc_support import make_issue
 
 COLUMNS = ('supplier', 'input', 'process', 'output', 'customer')
 HEADINGS = {'supplier': ('Suppliers', 'Who gives us what we need'), 'input': ('Inputs', 'What we need to start'), 'process': ('Process', 'The main steps, in order'),
@@ -43,11 +43,11 @@ def issues(containers: list[parse.Record], objects: list[parse.Record], relation
         written = s.text_of(s.metadata(container, 'x_sipoc').get('column'))
         column = None
         if not written:
-            out.append(_issue('DDN-SIPOC-COLUMN', 'A column needs x_sipoc.column: supplier, input, process, output or customer', container.id, incomplete=True))
+            out.append(make_issue('DDN-SIPOC-COLUMN', 'A column needs x_sipoc.column: supplier, input, process, output or customer', container.id, incomplete=True))
         elif written not in COLUMNS:
-            out.append(_issue('DDN-SIPOC-COLUMN', '"%s" is not a SIPOC column: use supplier, input, process, output or customer' % written, container.id, error=True))
+            out.append(make_issue('DDN-SIPOC-COLUMN', '"%s" is not a SIPOC column: use supplier, input, process, output or customer' % written, container.id, error=True))
         elif written in claimed:
-            out.append(_issue('DDN-SIPOC-COLUMN', 'Two containers are the %s column; their entries are drawn together in it' % written, container.id, error=True))
+            out.append(make_issue('DDN-SIPOC-COLUMN', 'Two containers are the %s column; their entries are drawn together in it' % written, container.id, error=True))
             column = written
         else:
             claimed[written] = container.id
@@ -56,7 +56,7 @@ def issues(containers: list[parse.Record], objects: list[parse.Record], relation
             if not isinstance(member, str) or member not in by_id:
                 continue
             if member in in_container:
-                out.append(_issue('DDN-SIPOC-COLUMN', 'An entry can be in only one column', container.id, error=True))
+                out.append(make_issue('DDN-SIPOC-COLUMN', 'An entry can be in only one column', container.id, error=True))
                 continue
             in_container.add(member)
             if column:
@@ -64,23 +64,23 @@ def issues(containers: list[parse.Record], objects: list[parse.Record], relation
                 held[column] += 1
     for entry in objects:
         if entry.id not in placed and entry.id not in in_container:
-            out.append(_issue('DDN-SIPOC-COLUMN', 'This entry is in no column; it is listed under the table', entry.id, incomplete=True))
+            out.append(make_issue('DDN-SIPOC-COLUMN', 'This entry is in no column; it is listed under the table', entry.id, incomplete=True))
     for column in COLUMNS:
         if not held[column]:
-            out.append(_issue('DDN-SIPOC-EMPTY', 'The %s column has no entries' % column, claimed.get(column)))
+            out.append(make_issue('DDN-SIPOC-EMPTY', 'The %s column has no entries' % column, claimed.get(column)))
     steps = held['process']
     if 0 < steps < 3:
-        out.append(_issue('DDN-SIPOC-STEPS', 'The process has %d %s; a SIPOC process usually has 3 to 8' % (steps, 'step' if steps == 1 else 'steps'), claimed.get('process')))
+        out.append(make_issue('DDN-SIPOC-STEPS', 'The process has %d %s; a SIPOC process usually has 3 to 8' % (steps, 'step' if steps == 1 else 'steps'), claimed.get('process')))
     if steps > 8:
-        out.append(_issue('DDN-SIPOC-STEPS', 'The process has %d steps; a SIPOC process usually has 3 to 8, so use a flow or BPMN diagram for the detail' % steps, claimed.get('process')))
+        out.append(make_issue('DDN-SIPOC-STEPS', 'The process has %d steps; a SIPOC process usually has 3 to 8, so use a flow or BPMN diagram for the detail' % steps, claimed.get('process')))
     for relation in relations:
         if relation.role != 'assoc' or len(relation.endpoints) < 2:
             continue
         a, z = placed.get(relation.endpoints[0]), placed.get(relation.endpoints[1])
         if a is None or z is None:
-            out.append(_issue('DDN-SIPOC-LINK', 'A link must join two entries that are in columns; it is not drawn', relation.id))
+            out.append(make_issue('DDN-SIPOC-LINK', 'A link must join two entries that are in columns; it is not drawn', relation.id))
         elif abs(COLUMNS.index(a) - COLUMNS.index(z)) != 1:
-            out.append(_issue('DDN-SIPOC-LINK', 'A link must join entries in adjacent columns, not %s and %s; it is not drawn' % (a, z), relation.id))
+            out.append(make_issue('DDN-SIPOC-LINK', 'A link must join entries in adjacent columns, not %s and %s; it is not drawn' % (a, z), relation.id))
     return out
 
 

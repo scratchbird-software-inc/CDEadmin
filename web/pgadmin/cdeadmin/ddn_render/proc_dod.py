@@ -16,10 +16,10 @@ from typing import Any, Mapping, Sequence
 
 from . import parse
 from .proc_agile_common import option
-from .proc_qplan import _issue
 from .proc_review import _checked_links
 from .proc_sheets_common import _meta, _selected, text as _text
 from .proc_sheets_common import (BLUE, LINE, PAD, PALE_BLUE, PALE_VIOLET, VIOLET, Entry, Sheet, build as build_sheet, cut, label, rounded, CARD_W)
+from .proc_support import make_issue
 from .sequence import _fmt, _path
 
 PROFILE = 'dod.sheet@1'
@@ -81,7 +81,7 @@ def _issues(view: parse.Record, document: Mapping[str, Any]) -> list[dict[str, A
     kind and a link joining another pair are errors; the rest are warnings."""
     out: list[dict[str, Any]] = []
     if not option(view, 'version'):
-        out.append(_issue('DDN-DOD-VERSION', 'This sheet has no version: set the view option version to the version of the Definition of Done', None, incomplete=True))
+        out.append(make_issue('DDN-DOD-VERSION', 'This sheet has no version: set the view option version to the version of the Definition of Done', None, incomplete=True))
     entries: dict[str, dict[str, str]] = {}
     for n in (n for n in _selected(view, document)[0] if n.role == 'object'):
         m = _meta(n, 'x_dod')
@@ -89,23 +89,23 @@ def _issues(view: parse.Record, document: Mapping[str, Any]) -> list[dict[str, A
         kind = written if written in ('scope', 'criterion', 'evidence') else ''
         entries[n.id] = {'kind': kind, 'checked': checked if kind == 'criterion' and checked in ('yes', 'no') else ''}
         if not written:
-            out.append(_issue('DDN-DOD-KIND', 'This entry has no kind: set x_dod.kind to scope, criterion or evidence', n.id, incomplete=True))
+            out.append(make_issue('DDN-DOD-KIND', 'This entry has no kind: set x_dod.kind to scope, criterion or evidence', n.id, incomplete=True))
         elif not kind:
-            out.append(_issue('DDN-DOD-KIND', 'kind is scope, criterion or evidence, and "%s" is none of them' % written, n.id, error=True))
+            out.append(make_issue('DDN-DOD-KIND', 'kind is scope, criterion or evidence, and "%s" is none of them' % written, n.id, error=True))
         if checked:
             if kind and kind != 'criterion':
-                out.append(_issue('DDN-DOD-CHECKED', 'checked is read on a criterion only', n.id))
+                out.append(make_issue('DDN-DOD-CHECKED', 'checked is read on a criterion only', n.id))
             elif checked not in ('yes', 'no'):
-                out.append(_issue('DDN-DOD-CHECKED', 'checked is yes or no; any other word is not drawn', n.id))
+                out.append(make_issue('DDN-DOD-CHECKED', 'checked is yes or no; any other word is not drawn', n.id))
     kinds = {k: v['kind'] for k, v in entries.items()}
     good = _checked_links(view, document, kinds, SHEET.links, 'DDN-DOD-LINK',
                           'A link goes from an evidence item to a criterion or from a scope item to a criterion, and this one joins another pair', out)
     supported = {z for a, z in good if kinds[a] == 'evidence'}
     for key, e in entries.items():
         if e['kind'] == 'criterion' and e['checked'] == 'yes' and key not in supported:
-            out.append(_issue('DDN-DOD-EVIDENCE', 'Criterion checked without recorded evidence: link an evidence item to it', key))
+            out.append(make_issue('DDN-DOD-EVIDENCE', 'Criterion checked without recorded evidence: link an evidence item to it', key))
     if not any(e['kind'] == 'criterion' for e in entries.values()):
-        out.append(_issue('DDN-DOD-CRITERIA', 'This sheet has no criteria: add entries with x_dod.kind criterion', None))
+        out.append(make_issue('DDN-DOD-CRITERIA', 'This sheet has no criteria: add entries with x_dod.kind criterion', None))
     return out
 
 

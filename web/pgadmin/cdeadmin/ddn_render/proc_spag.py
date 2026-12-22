@@ -21,6 +21,7 @@ from typing import Any, Mapping, Sequence
 
 from . import parse
 from . import proc_kit_quality as kit
+from .proc_support import is_finite_number, is_number, line_through, note_column
 
 PLACE, STEP = 'place', 'step'
 COLOURS = ('#337DB7', '#34976E', '#AC6538', '#8259B1', '#967421', '#347D8E')
@@ -42,15 +43,11 @@ def same_text(text: str) -> str:
     return ' '.join(text.strip().lower().split())
 
 
-def _is_number(value: Any) -> bool:
-    return isinstance(value, (int, float)) and not isinstance(value, bool)
-
-
 def spag_scale(value: Any, unit: Any) -> dict[str, Any]:
     """``spag_scale``: a finite number above 0, written as a number or as text that reads as one."""
     text = clean(value)
-    written = _is_number(value) or text != ''
-    n = float(value) if _is_number(value) else float(text) if _NUMBER.match(text) else math.nan
+    written = is_number(value) or text != ''
+    n = float(value) if is_number(value) else float(text) if _NUMBER.match(text) else math.nan
     return {'value': n if math.isfinite(n) and n > 0 else None, 'written': written, 'unit': clean(unit)}
 
 
@@ -134,8 +131,8 @@ def analyse(places_in: Sequence[Mapping[str, Any]], steps_in: Sequence[Mapping[s
         raw = s.get('order')
         text = clean(raw)
         if raw is not None and not (isinstance(raw, str) and text == ''):
-            if (_is_number(raw) and float(raw).is_integer()) if _is_number(raw) else bool(_WHOLE.match(text)):
-                order = int(raw) if _is_number(raw) else int(text)
+            if (is_number(raw) and float(raw).is_integer()) if is_number(raw) else bool(_WHOLE.match(text)):
+                order = int(raw) if is_number(raw) else int(text)
             else:
                 issues.append(_issue('DDN-SPAG-STEP', 'The order of a step must be a whole number', s['key'], True))
         name = clean(s.get('path'))
@@ -179,23 +176,6 @@ def analyse(places_in: Sequence[Mapping[str, Any]], steps_in: Sequence[Mapping[s
 
 # ---- the drawing -----------------------------------------------------------------------------------------------------------------------------------------
 
-def _through(p: tuple[float, float], d: tuple[float, float], r: tuple[float, float, float, float]) -> tuple[float, float] | None:
-    """The part of the line ``p + t d`` inside the rectangle (x, y, width, height), as (enter, exit)."""
-    lo, hi = -math.inf, math.inf
-    for o, v, a, b in ((p[0], d[0], r[0], r[0] + r[2]), (p[1], d[1], r[1], r[1] + r[3])):
-        if abs(v) < 1e-9:
-            if o < a or o > b:
-                return None
-        else:
-            t1, t2 = (a - o) / v, (b - o) / v
-            lo, hi = max(lo, min(t1, t2)), min(hi, max(t1, t2))
-    return (lo, hi) if lo <= hi else None
-
-
-def _finite(v: Any) -> bool:
-    return _is_number(v) and math.isfinite(v)
-
-
 def build(view: parse.Record, document: Mapping[str, Any], diagnostics: list[dict[str, Any]]) -> tuple[list[dict[str, Any]], tuple[float, float] | None] | None:
     elements, relation_records = kit.selected_records(view, document)
     objects = [r for r in elements if r.role == 'object']
@@ -207,10 +187,10 @@ def build(view: parse.Record, document: Mapping[str, Any], diagnostics: list[dic
         props = appearance.get(o.id, {})
         at = props.get('position') if isinstance(props.get('position'), Mapping) else {}
         size = props.get('size') if isinstance(props.get('size'), Mapping) else {}
-        placed = _finite(at.get('x')) and _finite(at.get('y'))
+        placed = is_finite_number(at.get('x')) and is_finite_number(at.get('y'))
         specs[o.id] = {'x': float(at['x']) if placed else 0.0, 'y': float(at['y']) if placed else 0.0, 'placed': placed,
-                       'w': float(size['width']) if _finite(size.get('width')) and size['width'] > 0 else DEF_W,
-                       'h': float(size['height']) if _finite(size.get('height')) and size['height'] > 0 else DEF_H}
+                       'w': float(size['width']) if is_finite_number(size.get('width')) and size['width'] > 0 else DEF_W,
+                       'h': float(size['height']) if is_finite_number(size.get('height')) and size['height'] > 0 else DEF_H}
     links = [rel for rel in relation_records if len(rel.endpoints) >= 2 and rel.endpoints[0] in in_view and rel.endpoints[1] in in_view]
     places_in = []
     for o in objects:
@@ -338,8 +318,8 @@ def build(view: parse.Record, document: Mapping[str, Any], diagnostics: list[dic
         def grown(r: tuple[float, float, float, float]) -> tuple[float, float, float, float]:
             return (r[0] - grow, r[1] - grow, r[2] + 2 * grow, r[3] + 2 * grow)
 
-        leave = _through(p0, d, rf) or _through(p0, d, grown(rf))
-        enter = _through(p0, d, rt) or _through(p0, d, grown(rt))
+        leave = line_through(p0, d, rf) or line_through(p0, d, grown(rf))
+        enter = line_through(p0, d, rt) or line_through(p0, d, grown(rt))
         t0 = max(0.0, leave[1]) if leave else 0.0
         t1 = min(length, enter[0]) if enter else length
         if t1 - t0 < 2 * HEAD:
@@ -436,45 +416,5 @@ def build(view: parse.Record, document: Mapping[str, Any], diagnostics: list[dic
     wide = est(text, 13) + 16
     cy0 = bottom + 24
     summary = kit.item('view', kit.bounds(left, cy0, wide, 28), [kit.rounded(left, cy0, wide, 28, '#f8fafc', LINE_COLOUR, 6, 1), kit.label(text, left + 8, cy0 + 19, 13, {'font-weight': 600})])
-    return out + step_out + cells + [summary] + _notes(view, [r for r in elements if r.role == 'note'], left + limit + 24, TOP), None
+    return out + step_out + cells + [summary] + note_column(view, [r for r in elements if r.role == 'note'], left + limit + 24, TOP), None
 
-
-def _notes(view: parse.Record, notes: Sequence[parse.Record], x: float, top: float) -> list[dict[str, Any]]:
-    """Notes stand 24 right of the widest block, 220 wide and 20 apart; the note's own card is moved to its place (the reference moves text, rectangles and ellipses)."""
-    from . import scene as host
-    appearance = {u['target']: u['props'] for u in view.uses}
-    out: list[dict[str, Any]] = []
-    y = top
-    for note in notes:
-        prims, height = _note_card(host._card_spec(note, appearance.get(note.id, {}), view.props, None), x, y)
-        height = height or 80.0
-        out.append(kit.item(note.id, kit.bounds(x, y, 220.0, height), prims))
-        y += height + 20
-    return out
-
-
-def _note_card(spec: Any, x: float, y: float) -> tuple[list[dict[str, Any]], float]:
-    """The core card of a note (title 52 in, no type label): as ``proc_phases._core_note`` but a written size is kept, the title is cut to it and a cut shows the ellipsis chip."""
-    from . import card
-    size = float(spec.size)
-    measure = card._measure(spec.font, size, 600)
-    if spec.width is not None:
-        width = float(spec.width)
-    else:
-        widest = max((measure(t) for t in spec.title.split(card.LINE_BREAK)), default=0.0)
-        longest = max((measure(w) for w in card._words(spec.title.replace(card.LINE_BREAK, ' '))), default=0.0)
-        width = min(spec.widest, max(248.0, min(360.0, widest + 86), longest + 86))
-    room = min(spec.tallest, spec.height or spec.tallest) - 22
-    lines, dropped, _cut = card.cut_lines(spec.title, max(20.0, width - 82), measure, max(1, min(64, math.floor(room / (size * 1.25)))), spec.width is not None or width >= spec.widest)
-    header = max(40.0, 18 + len(lines) * size * 1.25)
-    height = min(spec.tallest, float(spec.height)) if spec.height is not None else max(60.0, header + 8)
-    prims: list[dict[str, Any]] = [{'kind': 'rect', 'bounds': {'x': x, 'y': y, 'width': width, 'height': height}, 'paint': {'fill': spec.fill, 'stroke': spec.border or spec.symbol, 'stroke-width': spec.outline_width}}]
-    for k, text in enumerate(lines):
-        prims.append({'kind': 'text', 'runs': [{'text': text, 'x': x + 52, 'y': y + 18 + 0.8 * size + 1.25 * size * k, 'fontKey': spec.font,
-                                                'style': {'font-size': size, 'fill': spec.text_colour, 'font-weight': 600, **dict(spec.text_style)}}]})
-    prims.append({'kind': 'ellipse', 'bounds': {'x': x + width - 17, 'y': y + 9, 'width': 7, 'height': 7},
-                  'paint': {'fill': card.STATUS_FILL.get(spec.status, card.STATUS_OTHER), 'stroke': '#ffffff', 'stroke-width': 1, 'ddn-design-status': spec.status}})
-    if dropped or header > height:
-        prims.append({'kind': 'rect', 'bounds': {'x': x + width - 26, 'y': y + height - 20, 'width': 24, 'height': 18}, 'paint': {'fill': spec.fill, 'stroke': 'none', 'stroke-width': 0}})
-        prims.append({'kind': 'text', 'runs': [{'text': card.ELLIPSIS, 'x': x + width - 23, 'y': y + height - 7, 'fontKey': spec.font, 'style': {'font-size': 14, 'fill': spec.text_colour}}]})
-    return prims, height

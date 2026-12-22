@@ -17,7 +17,7 @@ from typing import Any, Mapping
 from . import parse
 from . import proc_kit_quality as kit
 from .proc_flow import parse_day
-from .proc_qplan import _issue
+from .proc_support import make_issue
 
 SECTIONS = ('background', 'current', 'target', 'analysis', 'countermeasures', 'plan', 'followup')
 NAMES = {'background': 'Background', 'current': 'Current condition', 'target': 'Target', 'analysis': 'Analysis', 'countermeasures': 'Countermeasures', 'plan': 'Plan', 'followup': 'Follow-up'}
@@ -55,22 +55,22 @@ def issues(containers: list[parse.Record], objects: list[parse.Record]) -> list[
         if kind == 'action':
             due = kit.text_of(x.get('due'))
             if due and parse_day(due) is None:
-                out.append(_issue('DDN-A3-DATE', '%s: the due date "%s" is not a date (use YYYY-MM-DD)' % (title, due), record.id, error=True))
+                out.append(make_issue('DDN-A3-DATE', '%s: the due date "%s" is not a date (use YYYY-MM-DD)' % (title, due), record.id, error=True))
         elif kind == 'measure':
             for name in ('baseline', 'target'):
                 raw = x.get(name)
                 if raw is not None and not (isinstance(raw, str) and raw.strip() == '') and kit.number_text(raw) is None:
-                    out.append(_issue('DDN-A3-NUMBER', '%s: the %s must be a number' % (title, name), record.id, error=True))
+                    out.append(make_issue('DDN-A3-NUMBER', '%s: the %s must be a number' % (title, name), record.id, error=True))
 
     for container in containers:
         written = kit.text_of(kit.section(container.props, 'x_a3').get('section'))
         section = None
         if not written:
-            out.append(_issue('DDN-A3-SECTION', 'A section needs x_a3.section: background, current, target, analysis, countermeasures, plan or followup', container.id, incomplete=True))
+            out.append(make_issue('DDN-A3-SECTION', 'A section needs x_a3.section: background, current, target, analysis, countermeasures, plan or followup', container.id, incomplete=True))
         elif written not in SECTIONS:
-            out.append(_issue('DDN-A3-SECTION', '"%s" is not an A3 section: use background, current, target, analysis, countermeasures, plan or followup' % written, container.id, error=True))
+            out.append(make_issue('DDN-A3-SECTION', '"%s" is not an A3 section: use background, current, target, analysis, countermeasures, plan or followup' % written, container.id, error=True))
         elif written in claimed:
-            out.append(_issue('DDN-A3-SECTION', 'Two containers are the %s section; their entries are drawn together in it' % written, container.id, error=True))
+            out.append(make_issue('DDN-A3-SECTION', 'Two containers are the %s section; their entries are drawn together in it' % written, container.id, error=True))
             section = written
         else:
             claimed[written] = container
@@ -79,7 +79,7 @@ def issues(containers: list[parse.Record], objects: list[parse.Record]) -> list[
             if member not in by_id:
                 continue
             if member in in_container:
-                out.append(_issue('DDN-A3-SECTION', 'An entry can be in only one section', container.id, error=True))
+                out.append(make_issue('DDN-A3-SECTION', 'An entry can be in only one section', container.id, error=True))
                 continue
             in_container.add(member)
             entry(by_id[member])
@@ -90,17 +90,17 @@ def issues(containers: list[parse.Record], objects: list[parse.Record]) -> list[
     for record in unplaced:
         entry(record)
         if record.id not in in_container:
-            out.append(_issue('DDN-A3-SECTION', 'This entry is in no section; it is listed under the sheet', record.id, incomplete=True))
+            out.append(make_issue('DDN-A3-SECTION', 'This entry is in no section; it is listed under the sheet', record.id, incomplete=True))
     for section in SECTIONS:
         if not held[section]:
-            out.append(_issue('DDN-A3-EMPTY', 'The %s section has no entries' % NAMES[section], claimed[section].id if section in claimed else None))
+            out.append(make_issue('DDN-A3-EMPTY', 'The %s section has no entries' % NAMES[section], claimed[section].id if section in claimed else None))
     if 'target' in claimed and not any(kind_of(r) == 'measure' and kit.number_text(kit.section(r.props, 'x_a3').get('target')) is not None for r in held['target']):
-        out.append(_issue('DDN-A3-TARGET', 'The Target section has no measure entry with a numeric target', claimed['target'].id))
+        out.append(make_issue('DDN-A3-TARGET', 'The Target section has no measure entry with a numeric target', claimed['target'].id))
     if held['countermeasures'] and not held['analysis']:
-        out.append(_issue('DDN-A3-ANALYSIS', 'Countermeasures are written but the Analysis section has no entries: countermeasures need some analysis behind them', claimed['countermeasures'].id))
+        out.append(make_issue('DDN-A3-ANALYSIS', 'Countermeasures are written but the Analysis section has no entries: countermeasures need some analysis behind them', claimed['countermeasures'].id))
     for record in [r for s in SECTIONS for r in held[s]] + unplaced:
         if kind_of(record) == 'action' and not kit.text_of(kit.section(record.props, 'x_a3').get('owner')):
-            out.append(_issue('DDN-A3-OWNER', 'The action "%s" has no owner' % kit.title_of(record), record.id))
+            out.append(make_issue('DDN-A3-OWNER', 'The action "%s" has no owner' % kit.title_of(record), record.id))
     return out
 COL, GX, GY, SP, STRIP_H, STRIP_GAP, PAD, HEAD, COUNT_H, NUM_W, NUM_H = 390.0, 16.0, 16.0, 12.0, 32.0, 12.0, 10.0, 60.0, 22.0, 28.0, 24.0
 ENTRY_GAP, EPAD, LINE, SMALL, MIN_ENTRY, BADGE_H, ROW_GAP = 8.0, 10.0, 17.0, 14.0, 36.0, 16.0, 6.0

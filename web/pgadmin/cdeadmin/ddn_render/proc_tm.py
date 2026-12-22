@@ -24,8 +24,7 @@ from typing import Any, Mapping, Sequence
 from . import parse
 from . import proc_kit_quality as kit
 from . import proc_shared_lii as s
-from .proc_qplan import _issue, _n, _round, _widest, _wrap
-from .proc_spag import _finite, _notes, _through
+from .proc_support import is_finite_number, line_through, make_issue, note_column, num_text, round2, widest_word, wrap_text
 
 STATUSES = ('open', 'mitigated', 'accepted', 'transferred')
 DOT = {'open': '#dc2626', 'mitigated': '#16a34a', 'accepted': '#d97706', 'transferred': '#2563eb'}
@@ -63,7 +62,7 @@ def analyse(items_in: Sequence[Mapping[str, Any]], boundaries_in: Sequence[Mappi
     known_set = set(known)
 
     def add(code: str, message: str, key: str | None = None, error: bool = False, incomplete: bool = False) -> None:
-        issues.append(_issue(code, message, key, error=error, incomplete=incomplete))
+        issues.append(make_issue(code, message, key, error=error, incomplete=incomplete))
 
     if not _text(checklist):
         add('DDN-TM-CHECKLIST', 'No tm_checklist is written', None, False, True)
@@ -277,14 +276,14 @@ def build(view: parse.Record, document: Mapping[str, Any], diagnostics: list[dic
         props = appearance.get(a['key'], {})
         at = props.get('position') if isinstance(props.get('position'), Mapping) else {}
         size = props.get('size') if isinstance(props.get('size'), Mapping) else {}
-        placed = _finite(at.get('x')) and _finite(at.get('y'))
+        placed = is_finite_number(at.get('x')) and is_finite_number(at.get('y'))
         spec[a['key']] = {'x': float(at['x']) if placed else 0.0, 'y': float(at['y']) if placed else 0.0, 'placed': placed,
-                          'w': float(size['width']) if _finite(size.get('width')) and size['width'] > 0 else DEF_W, 'h': float(size['height']) if _finite(size.get('height')) and size['height'] > 0 else DEF_H}
+                          'w': float(size['width']) if is_finite_number(size.get('width')) and size['width'] > 0 else DEF_W, 'h': float(size['height']) if is_finite_number(size.get('height')) and size['height'] > 0 else DEF_H}
     lines: dict[str, dict[str, Any]] = {}
     for a in assets:
         sp = spec[a['key']]
-        w = max(sp['w'], max(_widest(a['title'], NAME), _widest(a['type'], TYPE)) + 2 * BOX_PAD)
-        n, t = _wrap(a['title'], w - 2 * BOX_PAD, NAME), _wrap(a['type'], w - 2 * BOX_PAD, TYPE)
+        w = max(sp['w'], max(widest_word(a['title'], NAME), widest_word(a['type'], TYPE)) + 2 * BOX_PAD)
+        n, t = wrap_text(a['title'], w - 2 * BOX_PAD, NAME), wrap_text(a['type'], w - 2 * BOX_PAD, TYPE)
         lines[a['key']] = {'w': w, 'n': n, 't': t, 'h': max(sp['h'], ASSET_TOP + NAME_LINE * len(n) + ((2 + TYPE_LINE * len(t)) if t else 0) + BOX_PAD)}
     boxes: dict[str, Box] = {}
     rect: dict[str, Box] = {}
@@ -312,8 +311,8 @@ def build(view: parse.Record, document: Mapping[str, Any], diagnostics: list[dic
         if not parts:
             return None
         u = _union(parts)
-        width = max(u[2] + 2 * BPAD, _widest(b['title'], BTITLE) + 2 * BOX_PAD)
-        t = _wrap(b['title'], width - 2 * BOX_PAD, BTITLE)
+        width = max(u[2] + 2 * BPAD, widest_word(b['title'], BTITLE) + 2 * BOX_PAD)
+        t = wrap_text(b['title'], width - 2 * BOX_PAD, BTITLE)
         height = BTITLE_TOP + BLINE * len(t)
         btitle[k] = t
         rect[k] = (u[0] - BPAD, u[1] - height - BGAP, width, u[3] + height + BGAP + BPAD)
@@ -336,8 +335,8 @@ def build(view: parse.Record, document: Mapping[str, Any], diagnostics: list[dic
             loose.append('%s (written inside %s)' % (a['title'] or '-', inside) if inside else a['title'] or '-')
     for b in bounds_list:
         if b['key'] not in rect:
-            w = max(DEF_W, _widest(b['title'], BTITLE) + 2 * BOX_PAD)
-            t = _wrap(b['title'], w - 2 * BOX_PAD, BTITLE)
+            w = max(DEF_W, widest_word(b['title'], BTITLE) + 2 * BOX_PAD)
+            t = wrap_text(b['title'], w - 2 * BOX_PAD, BTITLE)
             h = max(DEF_H, BTITLE_TOP + BLINE * len(t) + BPAD)
             btitle[b['key']] = t
             rect[b['key']] = (fx, base_bottom + FALLBACK_DROP, w, h)
@@ -372,7 +371,7 @@ def build(view: parse.Record, document: Mapping[str, Any], diagnostics: list[dic
     label_rows: dict[str, dict[str, Any]] = {}
     for f in flows:
         small = ' | '.join(x for x in (f['data'], f['protocol']) if x)
-        rows = [*[{'text': t, 'size': FL_NAME, 'weight': 600, 'h': FL_LINE} for t in _wrap(f['name'], FL_LIMIT, FL_NAME)], *[{'text': t, 'size': FL_SMALL, 'weight': 400, 'h': FL_SMALL_LINE} for t in _wrap(small, FL_LIMIT, FL_SMALL)]]
+        rows = [*[{'text': t, 'size': FL_NAME, 'weight': 600, 'h': FL_LINE} for t in wrap_text(f['name'], FL_LIMIT, FL_NAME)], *[{'text': t, 'size': FL_SMALL, 'weight': 400, 'h': FL_SMALL_LINE} for t in wrap_text(small, FL_LIMIT, FL_SMALL)]]
         label_rows[f['key']] = {'rows': rows, 'w': max(_whole(r['text'], r['size']) for r in rows) + 2 * FL_PAD_X if rows else 0.0, 'h': sum(r['h'] for r in rows) + 2 * FL_PAD_Y if rows else 0.0}
     spacing = {k: FLOW_OFFSET if len(group) < 3 else max([FLOW_OFFSET, *[label_rows[g]['h'] + 2 * LABEL_GAP for g in group]]) for k, group in pairs.items()}
     draws: list[dict[str, Any]] = []
@@ -402,8 +401,8 @@ def build(view: parse.Record, document: Mapping[str, Any], diagnostics: list[dic
         def grown(r: Box) -> Box:
             return (r[0] - grow, r[1] - grow, r[2] + 2 * grow, r[3] + 2 * grow)
 
-        leave = _through(p0, d, ba) or _through(p0, d, grown(ba))
-        enter = _through(p0, d, bb) or _through(p0, d, grown(bb))
+        leave = line_through(p0, d, ba) or line_through(p0, d, grown(ba))
+        enter = line_through(p0, d, bb) or line_through(p0, d, grown(bb))
         t0 = max(0.0, leave[1]) if leave else 0.0
         t1 = min(length, enter[0]) if enter else length
         if t1 - t0 < 2 * HEAD:
@@ -437,7 +436,7 @@ def build(view: parse.Record, document: Mapping[str, Any], diagnostics: list[dic
         for bk in f['crossings']:
             r = rect.get(bk)
             member_end = 0 if bk in asset_chain[f['from']] else 1
-            hit = _through(p0, d, r) if r is not None else None
+            hit = line_through(p0, d, r) if r is not None else None
             cand = [t for t in hit if t >= t0 - 1e-6 and t <= t1 + 1e-6] if hit else []
             if cand:
                 bars.append(at(min(cand) if member_end == 0 else max(cand)))
@@ -464,13 +463,13 @@ def build(view: parse.Record, document: Mapping[str, Any], diagnostics: list[dic
     col_w: list[float] = []
     for c, h in enumerate(HEADS):
         cells_c = [x for t in threats for x in cell_text(t)[c] if x]
-        w_min = max([_widest(h, SMALL), *[_widest(x, TXT) for x in cells_c]]) + indent(c) + 2 * CELL_PAD
+        w_min = max([widest_word(h, SMALL), *[widest_word(x, TXT) for x in cells_c]]) + indent(c) + 2 * CELL_PAD
         w_full = max([_whole(h, SMALL), *[_whole(x, TXT) for x in cells_c]]) + indent(c) + 2 * CELL_PAD
         col_w.append(max(40.0 if c == 0 else 0.0, w_min, min(w_full, CAPS[c]) if CAPS[c] else w_full))
     table_w = sum(col_w)
     text_limit = max(bbox[2], table_w, 360.0)
     y = top
-    band_lines = [ln for t in line_texts if t for ln in _wrap(t, text_limit - 2 * BAND_PAD, NAME + 1)]
+    band_lines = [ln for t in line_texts if t for ln in wrap_text(t, text_limit - 2 * BAND_PAD, NAME + 1)]
     out: list[dict[str, Any]] = []
     if band_lines:
         height = 2 * BOX_PAD + 18 * len(band_lines)
@@ -482,10 +481,10 @@ def build(view: parse.Record, document: Mapping[str, Any], diagnostics: list[dic
     dx, dy = left - bbox[0], y - bbox[1]
 
     def X(v: float) -> float:
-        return _round(v + dx)
+        return round2(v + dx)
 
     def Y(v: float) -> float:
-        return _round(v + dy)
+        return round2(v + dy)
 
     def P(p: tuple[float, float]) -> tuple[float, float]:
         return (X(p[0]), Y(p[1]))
@@ -529,12 +528,12 @@ def build(view: parse.Record, document: Mapping[str, Any], diagnostics: list[dic
         lb = moved(w['label']['box']) if w['label'] else None
         if w['label'] and lb:
             for ln in w['label']['lines']:
-                prims.append(s.label(ln['text'], lb[0] + lb[2] / 2, _round(lb[1] + ln['dy'] - 1), ln['size'], **{'text-anchor': 'middle', 'font-weight': ln['weight']}))
-        prims.append(s.path('M%s,%sL%s,%sL%s,%sZ' % (_n(tip[0]), _n(tip[1]), _n(_round(base[0] - d[1] * HALF)), _n(_round(base[1] + d[0] * HALF)), _n(_round(base[0] + d[1] * HALF)),
-                                                    _n(_round(base[1] - d[0] * HALF))), SLATE, SLATE, 1))
+                prims.append(s.label(ln['text'], lb[0] + lb[2] / 2, round2(lb[1] + ln['dy'] - 1), ln['size'], **{'text-anchor': 'middle', 'font-weight': ln['weight']}))
+        prims.append(s.path('M%s,%sL%s,%sL%s,%sZ' % (num_text(tip[0]), num_text(tip[1]), num_text(round2(base[0] - d[1] * HALF)), num_text(round2(base[1] + d[0] * HALF)), num_text(round2(base[0] + d[1] * HALF)),
+                                                    num_text(round2(base[1] - d[0] * HALF))), SLATE, SLATE, 1))
         for q in w['bars']:
             p = P(q)
-            prims.append(s.line((_round(p[0] - d[1] * BAR), _round(p[1] + d[0] * BAR)), (_round(p[0] + d[1] * BAR), _round(p[1] - d[0] * BAR)), BAR_COLOUR, 3))
+            prims.append(s.line((round2(p[0] - d[1] * BAR), round2(p[1] + d[0] * BAR)), (round2(p[0] + d[1] * BAR), round2(p[1] - d[0] * BAR)), BAR_COLOUR, 3))
         xs = [st[0], tip[0], *([lb[0], lb[0] + lb[2]] if lb else [])]
         ys = [st[1], tip[1], *([lb[1], lb[1] + lb[3]] if lb else [])]
         flow_out.append(s.item(w['f']['key'], (min(xs), min(ys), max(xs) - min(xs), max(ys) - min(ys)), prims, 'relations'))
@@ -560,7 +559,7 @@ def build(view: parse.Record, document: Mapping[str, Any], diagnostics: list[dic
             x += col_w[c]
         ry = ty + HEAD_H
         for t in threats:
-            wrapped = [[_wrap(p, col_w[c] - 2 * CELL_PAD - indent(c), TXT) for p in paras if p] for c, paras in enumerate(cell_text(t))]
+            wrapped = [[wrap_text(p, col_w[c] - 2 * CELL_PAD - indent(c), TXT) for p in paras if p] for c, paras in enumerate(cell_text(t))]
             row_h = max(ROW_MIN, TXT_LINE * max([1, *[sum(len(ls) for ls in w) for w in wrapped]]) + 2 * CELL_PAD + 1)
             cx = left
             for c, paras in enumerate(wrapped):
@@ -581,18 +580,18 @@ def build(view: parse.Record, document: Mapping[str, Any], diagnostics: list[dic
     extra: list[str] = []
     for a in assets:
         if a['note']:
-            extra += _wrap('Asset %s: %s' % (a['title'] or '-', a['note']), text_limit, SMALL)
+            extra += wrap_text('Asset %s: %s' % (a['title'] or '-', a['note']), text_limit, SMALL)
     for t in threats:
         if t['note']:
-            extra += _wrap('Threat %d: %s' % (t['number'], t['note']), text_limit, SMALL)
+            extra += wrap_text('Threat %d: %s' % (t['number'], t['note']), text_limit, SMALL)
     for u in result['unread']:
-        extra += _wrap('Not read (%s): %s' % (u['why'], u['title'] or '-'), text_limit, SMALL)
+        extra += wrap_text('Not read (%s): %s' % (u['why'], u['title'] or '-'), text_limit, SMALL)
     for t in same_place:
-        extra += _wrap(t, text_limit, SMALL)
+        extra += wrap_text(t, text_limit, SMALL)
     if loose:
-        extra += _wrap('No position is written, so these assets stand in a row under the diagram, outside every drawn boundary: ' + ', '.join(loose), text_limit, SMALL)
+        extra += wrap_text('No position is written, so these assets stand in a row under the diagram, outside every drawn boundary: ' + ', '.join(loose), text_limit, SMALL)
     if loose_boundaries:
-        extra += _wrap('These boundaries have no asset with a position inside them, so each stands as an empty region in the row: ' + ', '.join(loose_boundaries), text_limit, SMALL)
+        extra += wrap_text('These boundaries have no asset with a position inside them, so each stands as an empty region in the row: ' + ', '.join(loose_boundaries), text_limit, SMALL)
     if extra:
         ey = bottom + BLOCK_GAP
         cells.append(s.item('view', (left, ey, text_limit, SMALL_LINE * len(extra)), [s.label(t, left, ey + SMALL + SMALL_LINE * j, SMALL, **{'opacity': 0.8}) for j, t in enumerate(extra)]))
@@ -600,4 +599,4 @@ def build(view: parse.Record, document: Mapping[str, Any], diagnostics: list[dic
     cap = caption(result)
     strip = (left, bottom + 24, _whole(cap, 13) + 16, 28.0)
     caption_out = s.item('view', strip, [s.rounded(*strip, '#f8fafc', LINE_COLOUR, 6, 1), s.label(cap, strip[0] + 8, strip[1] + 19, 13, **{'font-weight': 600})])
-    return [*out, *region_out, *flow_out, *asset_out, *badge_out, *cells, caption_out, *_notes(view, notes, left + text_limit + 24, top)], None
+    return [*out, *region_out, *flow_out, *asset_out, *badge_out, *cells, caption_out, *note_column(view, notes, left + text_limit + 24, top)], None

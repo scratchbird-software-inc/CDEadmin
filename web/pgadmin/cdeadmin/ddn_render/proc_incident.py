@@ -22,7 +22,7 @@ from typing import Any, Mapping
 
 from . import parse
 from . import proc_shared_lii as s
-from .proc_qplan import _issue
+from .proc_support import make_issue
 
 KINDS = {'detected': ('#fef2f2', '#b91c1c'), 'update': ('#f1f5f9', '#475569'), 'hypothesis': ('#f5f3ff', '#6d28d9'), 'action': ('#eff6ff', '#1d4ed8'),
          'mitigated': ('#fef3c7', '#b45309'), 'resolved': ('#dcfce7', '#15803d')}
@@ -78,27 +78,27 @@ def analyse(inputs: list[Mapping[str, Any]]) -> list[dict[str, Any]]:
         instant = read_time(node['time']) if isinstance(node.get('time'), str) else None
         allowed = STATES.get(kind) if kind else None
         if not time_text:
-            issues.append(_issue('DDN-INCIDENT-TIME', '"%s" has no time: set x_incident.time to a date and time such as 2026-03-01T14:05' % name, key, incomplete=True))
+            issues.append(make_issue('DDN-INCIDENT-TIME', '"%s" has no time: set x_incident.time to a date and time such as 2026-03-01T14:05' % name, key, incomplete=True))
         elif instant is None:
-            issues.append(_issue('DDN-INCIDENT-TIME', 'The time "%s" of "%s" cannot be read: write YYYY-MM-DDTHH:MM, with an offset such as Z or +01:00 if you wish' % (time_text, name), key, error=True))
+            issues.append(make_issue('DDN-INCIDENT-TIME', 'The time "%s" of "%s" cannot be read: write YYYY-MM-DDTHH:MM, with an offset such as Z or +01:00 if you wish' % (time_text, name), key, error=True))
         if not kind_text:
-            issues.append(_issue('DDN-INCIDENT-KIND', '"%s" has no kind: set x_incident.kind to %s' % (name, ', '.join(KINDS)), key, incomplete=True))
+            issues.append(make_issue('DDN-INCIDENT-KIND', '"%s" has no kind: set x_incident.kind to %s' % (name, ', '.join(KINDS)), key, incomplete=True))
         elif not kind:
-            issues.append(_issue('DDN-INCIDENT-KIND', 'The kind "%s" of "%s" is not one of %s' % (kind_text, name, ', '.join(KINDS)), key, incomplete=True))
+            issues.append(make_issue('DDN-INCIDENT-KIND', 'The kind "%s" of "%s" is not one of %s' % (kind_text, name, ', '.join(KINDS)), key, incomplete=True))
         if allowed:
             if not state_text:
-                issues.append(_issue('DDN-INCIDENT-STATE', 'The %s "%s" does not say its state: set x_incident.state to %s' % (kind, name, ', '.join(allowed)), key))
+                issues.append(make_issue('DDN-INCIDENT-STATE', 'The %s "%s" does not say its state: set x_incident.state to %s' % (kind, name, ', '.join(allowed)), key))
             elif state_text not in allowed:
-                issues.append(_issue('DDN-INCIDENT-STATE', 'The state "%s" of the %s "%s" must be %s' % (state_text, kind, name, ', '.join(allowed)), key))
+                issues.append(make_issue('DDN-INCIDENT-STATE', 'The state "%s" of the %s "%s" must be %s' % (state_text, kind, name, ', '.join(allowed)), key))
         staged.append({'key': key, 'title': name, 'time': time_text, 'instant': instant, 'kind': kind, 'index': index})
     entries = sorted([e for e in staged if e['instant'] is not None], key=lambda e: (e['instant'], e['index'])) + [e for e in staged if e['instant'] is None]
     detected = next((e for e in entries if e['kind'] == 'detected' and e['instant'] is not None), None)
     if entries and not any(e['kind'] == 'detected' for e in entries):
-        issues.append(_issue('DDN-INCIDENT-NOBEGIN', 'No entry has the kind detected: say when the incident was detected', None))
+        issues.append(make_issue('DDN-INCIDENT-NOBEGIN', 'No entry has the kind detected: say when the incident was detected', None))
     if detected:
         for e in entries:
             if e['kind'] in ('mitigated', 'resolved') and e['instant'] is not None and e['instant'] < detected['instant']:
-                issues.append(_issue('DDN-INCIDENT-ORDER', '"%s" (%s, %s) is earlier than the first detected entry (%s)' % (e['title'], e['kind'], e['time'], detected['time']), e['key']))
+                issues.append(make_issue('DDN-INCIDENT-ORDER', '"%s" (%s, %s) is earlier than the first detected entry (%s)' % (e['title'], e['kind'], e['time'], detected['time']), e['key']))
     return issues
 
 

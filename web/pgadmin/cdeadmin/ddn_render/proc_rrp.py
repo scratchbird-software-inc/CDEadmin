@@ -21,7 +21,7 @@ from typing import Any, Mapping, Sequence
 
 from . import parse, vision
 from . import proc_shared_lii as s
-from .proc_qplan import _clean, _issue, _moved, _sized_note, _widest, _wrap
+from .proc_support import clean_text, make_issue, move_prim, sized_note, widest_word, wrap_text
 
 KIND = 'plan'
 RESPONSES = ('mitigate', 'avoid', 'transfer', 'accept', 'escalate')
@@ -50,34 +50,34 @@ def analyse(inputs: Sequence[Mapping[str, Any]], plan: Any, levels_text: Any) ->
     issues: list[dict[str, Any]] = []
     levels = items_of(levels_text)
     names = [same(x) for x in levels]
-    if not _clean(plan):
-        issues.append(_issue('DDN-RRP-PLAN', 'No plan name is written (rrp_plan)', None, incomplete=True))
+    if not clean_text(plan):
+        issues.append(make_issue('DDN-RRP-PLAN', 'No plan name is written (rrp_plan)', None, incomplete=True))
     if not levels:
-        issues.append(_issue('DDN-RRP-LEVELS', 'No levels are written (rrp_levels): no assessment can be read', None, incomplete=True))
+        issues.append(make_issue('DDN-RRP-LEVELS', 'No levels are written (rrp_levels): no assessment can be read', None, incomplete=True))
     elif len(set(names)) < 2:
-        issues.append(_issue('DDN-RRP-LEVELS', 'rrp_levels needs at least two different names', None, error=True))
+        issues.append(make_issue('DDN-RRP-LEVELS', 'rrp_levels needs at least two different names', None, error=True))
     elif len(set(names)) < len(names):
-        issues.append(_issue('DDN-RRP-LEVELS', 'rrp_levels names a level twice: the first one is used', None, error=True))
+        issues.append(make_issue('DDN-RRP-LEVELS', 'rrp_levels names a level twice: the first one is used', None, error=True))
     seen: set[str] = set()
     counts = {w: 0 for w in RESPONSES}
     change_counts = {'lower': 0, 'same': 0, 'higher': 0}
     rows: list[dict[str, Any]] = []
     for i, node in enumerate(inputs):
         key = node['key']
-        kind = _clean(node.get('kind'))
+        kind = clean_text(node.get('kind'))
         if kind and kind != KIND:
-            issues.append(_issue('DDN-RRP-KIND', 'The kind of a plan must be plan', key, error=True))
-        response, status = _clean(node.get('response')), _clean(node.get('status'))
+            issues.append(make_issue('DDN-RRP-KIND', 'The kind of a plan must be plan', key, error=True))
+        response, status = clean_text(node.get('response')), clean_text(node.get('status'))
         known = response in RESPONSES
         if not response:
-            issues.append(_issue('DDN-RRP-RESPONSE', 'This plan has no response', key, incomplete=True))
+            issues.append(make_issue('DDN-RRP-RESPONSE', 'This plan has no response', key, incomplete=True))
         elif not known:
-            issues.append(_issue('DDN-RRP-RESPONSE', 'The response "%s" is not one of avoid, mitigate, transfer, accept, escalate' % response, key, error=True))
+            issues.append(make_issue('DDN-RRP-RESPONSE', 'The response "%s" is not one of avoid, mitigate, transfer, accept, escalate' % response, key, error=True))
         else:
             counts[response] += 1
         if status and status not in STATUSES:
-            issues.append(_issue('DDN-RRP-STATUS', 'The status "%s" is not one of planned, active, closed' % status, key, error=True))
-        before, after = _clean(node.get('before')), _clean(node.get('after'))
+            issues.append(make_issue('DDN-RRP-STATUS', 'The status "%s" is not one of planned, active, closed' % status, key, error=True))
+        before, after = clean_text(node.get('before')), clean_text(node.get('after'))
 
         def at(text: str) -> int:
             return names.index(same(text)) if levels and text and same(text) in names else -1
@@ -85,35 +85,35 @@ def analyse(inputs: Sequence[Mapping[str, Any]], plan: Any, levels_text: Any) ->
         bl, al = at(before), at(after)
         for word, text, level in (('before', before, bl), ('after', after, al)):
             if not text:
-                issues.append(_issue('DDN-RRP-STATE', 'The %s assessment is missing' % word, key))
+                issues.append(make_issue('DDN-RRP-STATE', 'The %s assessment is missing' % word, key))
             elif levels and level < 0:
-                issues.append(_issue('DDN-RRP-STATE', 'The %s assessment "%s" is not one of the levels' % (word, text), key, error=True))
+                issues.append(make_issue('DDN-RRP-STATE', 'The %s assessment "%s" is not one of the levels' % (word, text), key, error=True))
         change = '' if bl < 0 or al < 0 else 'lower' if al < bl else 'higher' if al > bl else 'same'
         if change:
             change_counts[change] += 1
         actions = items_of(node.get('actions'))
-        owner, trigger, accepted, evidence, ident = (_clean(node.get(n)) for n in ('owner', 'trigger', 'accepted_by', 'evidence', 'id'))
+        owner, trigger, accepted, evidence, ident = (clean_text(node.get(n)) for n in ('owner', 'trigger', 'accepted_by', 'evidence', 'id'))
         if response == 'accept' and not accepted:
-            issues.append(_issue('DDN-RRP-ACCEPT', 'Residual risk accepted by no named person', key))
+            issues.append(make_issue('DDN-RRP-ACCEPT', 'Residual risk accepted by no named person', key))
         if actions and not owner:
-            issues.append(_issue('DDN-RRP-OWNER', 'This plan has actions and no owner', key))
+            issues.append(make_issue('DDN-RRP-OWNER', 'This plan has actions and no owner', key))
         if not trigger:
-            issues.append(_issue('DDN-RRP-TRIGGER', 'This plan has no trigger', key))
+            issues.append(make_issue('DDN-RRP-TRIGGER', 'This plan has no trigger', key))
         if change == 'higher':
-            issues.append(_issue('DDN-RRP-HIGHER', 'Residual assessment above the starting assessment', key))
+            issues.append(make_issue('DDN-RRP-HIGHER', 'Residual assessment above the starting assessment', key))
         if status == 'closed' and not evidence:
-            issues.append(_issue('DDN-RRP-CLOSED', 'Closed without follow-up evidence', key))
+            issues.append(make_issue('DDN-RRP-CLOSED', 'Closed without follow-up evidence', key))
         if ident:
             k = same(ident)
             if k in seen:
-                issues.append(_issue('DDN-RRP-DUPLICATE', 'The plan identifier %s is used twice' % ident, key))
+                issues.append(make_issue('DDN-RRP-DUPLICATE', 'The plan identifier %s is used twice' % ident, key))
             else:
                 seen.add(k)
-        rows.append({'key': key, 'number': i + 1, 'title': _clean(node.get('title')), 'id': ident, 'response': response, 'known': known, 'owner': owner, 'trigger': trigger,
+        rows.append({'key': key, 'number': i + 1, 'title': clean_text(node.get('title')), 'id': ident, 'response': response, 'known': known, 'owner': owner, 'trigger': trigger,
                      'actions': actions, 'before': before, 'after': after, 'before_level': bl, 'after_level': al, 'change': change, 'accepted_by': accepted,
-                     'evidence': evidence, 'status': status, 'note': _clean(node.get('note'))})
+                     'evidence': evidence, 'status': status, 'note': clean_text(node.get('note'))})
     if not rows:
-        issues.append(_issue('DDN-RRP-EMPTY', 'No plan is written', None))
+        issues.append(make_issue('DDN-RRP-EMPTY', 'No plan is written', None))
     return {'levels': levels, 'rows': rows, 'counts': counts, **change_counts, 'issues': issues}
 
 
@@ -168,33 +168,33 @@ def build(view: parse.Record, document: Mapping[str, Any], diagnostics: list[dic
         return _whole(word, SMALL) + 26.0
 
     def col_max(c: int, *widths: float) -> float:
-        return max(BASE[c], need(_widest(HEADS[c], SMALL)), *[need(w) for w in widths])
+        return max(BASE[c], need(widest_word(HEADS[c], SMALL)), *[need(w) for w in widths])
 
     col_w = [
         col_max(0, _whole(str(len(rows)), TITLE)),
-        col_max(1, *[w for r in rows for w in (_widest(r['id'], TITLE), _widest(r['title'], TEXT), _widest(r['note'], SMALL))]),
-        max(BASE[2], need(_widest('Response', SMALL)), *[need(chip_w(r['response'])) for r in rows if r['response']]),
-        col_max(3, *[_widest(r['owner'], TEXT) for r in rows]),
-        col_max(4, *[_widest(r['trigger'], TEXT) for r in rows]),
-        col_max(5, *[BULLET + _widest(a, TEXT) for r in rows for a in r['actions']]),
-        col_max(6, strip_w, *[_widest(state_name(r, 'before'), TEXT) for r in rows]),
-        col_max(7, strip_w, *[_widest(state_name(r, 'after'), TEXT) for r in rows]),
+        col_max(1, *[w for r in rows for w in (widest_word(r['id'], TITLE), widest_word(r['title'], TEXT), widest_word(r['note'], SMALL))]),
+        max(BASE[2], need(widest_word('Response', SMALL)), *[need(chip_w(r['response'])) for r in rows if r['response']]),
+        col_max(3, *[widest_word(r['owner'], TEXT) for r in rows]),
+        col_max(4, *[widest_word(r['trigger'], TEXT) for r in rows]),
+        col_max(5, *[BULLET + widest_word(a, TEXT) for r in rows for a in r['actions']]),
+        col_max(6, strip_w, *[widest_word(state_name(r, 'before'), TEXT) for r in rows]),
+        col_max(7, strip_w, *[widest_word(state_name(r, 'after'), TEXT) for r in rows]),
         col_max(8, _whole('higher', TEXT)),
-        col_max(9, *[_widest(r['accepted_by'], TEXT) for r in rows]),
-        col_max(10, *[_widest(r['evidence'], TEXT) for r in rows]),
-        col_max(11, *[_widest(r['status'], TEXT) for r in rows]),
+        col_max(9, *[widest_word(r['accepted_by'], TEXT) for r in rows]),
+        col_max(10, *[widest_word(r['evidence'], TEXT) for r in rows]),
+        col_max(11, *[widest_word(r['status'], TEXT) for r in rows]),
     ]
     table_w = sum(col_w)
     table_x = left
     col_x = [table_x + sum(col_w[:c]) for c in range(12)]
     chips = []
     for name in levels:
-        lines = _wrap(name, CHIP_MAX - 2 * CHIP_PAD, TEXT)
+        lines = wrap_text(name, CHIP_MAX - 2 * CHIP_PAD, TEXT)
         chips.append({'name': name, 'lines': lines, 'width': max(_whole(ln, TEXT) for ln in lines) + 2 * CHIP_PAD, 'height': max(24.0, 10 + LINE * len(lines))})
-    band_w = max(table_w, 360.0, _widest(plan, 16) + 2 * PAD, _widest(note, TITLE) + 2 * PAD, *[c['width'] + 2 * PAD for c in chips])
+    band_w = max(table_w, 360.0, widest_word(plan, 16) + 2 * PAD, widest_word(note, TITLE) + 2 * PAD, *[c['width'] + 2 * PAD for c in chips])
     band_text = band_w - 2 * PAD
-    plan_lines = _wrap(plan, band_text, 16) if plan else []
-    note_lines = _wrap(note, band_text, TITLE) if note else []
+    plan_lines = wrap_text(plan, band_text, 16) if plan else []
+    note_lines = wrap_text(note, band_text, TITLE) if note else []
     places: list[tuple[float, float, dict[str, Any], bool]] = []
     cx = cy = line_h = ladder_h = 0.0
     for i, c in enumerate(chips):
@@ -235,7 +235,7 @@ def build(view: parse.Record, document: Mapping[str, Any], diagnostics: list[dic
             prims.append(_bold(ln, left + PAD, by + TITLE + TITLE_LINE * j, TITLE))
         out.append(s.item('view', (left, top, band_w, height), prims))
         y = top + height + BLOCK_GAP
-    head_lines = [_wrap(h, col_w[c] - 2 * CELL_PAD, SMALL) for c, h in enumerate(HEADS)]
+    head_lines = [wrap_text(h, col_w[c] - 2 * CELL_PAD, SMALL) for c, h in enumerate(HEADS)]
     head_h = max(28.0, 2 * CELL_PAD + SMALL_LINE * max(len(h) for h in head_lines))
     head_prims: list[dict[str, Any]] = []
     for c in range(12):
@@ -248,13 +248,13 @@ def build(view: parse.Record, document: Mapping[str, Any], diagnostics: list[dic
         def inner(c: int) -> float:
             return col_w[c] - 2 * CELL_PAD
 
-        id_l = _wrap(r['id'], inner(1), TITLE) if r['id'] else []
-        title_l = _wrap(r['title'], inner(1), TEXT)
-        note_l = _wrap(r['note'], inner(1), SMALL)
-        act_l = [_wrap(a, inner(5) - BULLET, TEXT) for a in r['actions']]
+        id_l = wrap_text(r['id'], inner(1), TITLE) if r['id'] else []
+        title_l = wrap_text(r['title'], inner(1), TEXT)
+        note_l = wrap_text(r['note'], inner(1), SMALL)
+        act_l = [wrap_text(a, inner(5) - BULLET, TEXT) for a in r['actions']]
         act_n = sum(len(x) for x in act_l)
-        plain = [(c, _wrap(t, inner(c), TEXT)) for c, t in ((3, r['owner']), (4, r['trigger']), (9, r['accepted_by']), (10, r['evidence']), (11, r['status']))]
-        bef_l, aft_l = _wrap(state_name(r, 'before'), inner(6), TEXT), _wrap(state_name(r, 'after'), inner(7), TEXT)
+        plain = [(c, wrap_text(t, inner(c), TEXT)) for c, t in ((3, r['owner']), (4, r['trigger']), (9, r['accepted_by']), (10, r['evidence']), (11, r['status']))]
+        bef_l, aft_l = wrap_text(state_name(r, 'before'), inner(6), TEXT), wrap_text(state_name(r, 'after'), inner(7), TEXT)
 
         def state_h(lines: list[str]) -> float:
             return 2 * CELL_PAD + LINE * len(lines) + (4 if lines else 0) + BOX if n else 2 * CELL_PAD + LINE * len(lines)
@@ -307,13 +307,13 @@ def build(view: parse.Record, document: Mapping[str, Any], diagnostics: list[dic
     appearance = {u['target']: u['props'] for u in view.uses}
     for nt in notes:
         prims, height = cards[nt.id]
-        sized = _sized_note(nt, appearance.get(nt.id, {}), view)      # the declared size of a note: the shared note card ignores it (open issue with the DDN team)
+        sized = sized_note(nt, appearance.get(nt.id, {}), view)      # the declared size of a note: the shared note card ignores it (open issue with the DDN team)
         if sized is not None:
             prims, height = sized
         height = height or 80.0
         bx = left + max(band_w, table_w) + 24
         first = next((q for q in prims if q['kind'] == 'rect'), None)
         dx, dy = (bx - first['bounds']['x'], note_y - first['bounds']['y']) if first else (0.0, 0.0)
-        out.append(s.item(nt.id, (bx, note_y, 220.0, height), [_moved(q, dx, dy) for q in prims] or [s.box(bx, note_y, 220.0, height, '#fff7d6', '#d4b84a', 1)]))
+        out.append(s.item(nt.id, (bx, note_y, 220.0, height), [move_prim(q, dx, dy) for q in prims] or [s.box(bx, note_y, 220.0, height, '#fff7d6', '#d4b84a', 1)]))
         note_y += height + 20
     return out, None

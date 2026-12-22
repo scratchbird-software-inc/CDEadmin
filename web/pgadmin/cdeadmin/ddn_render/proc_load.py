@@ -23,7 +23,7 @@ from typing import Any, Mapping
 from . import parse
 from . import procplot as P
 from .proc_flow import EPOCH, format_day, parse_day
-from .proc_qplan import _issue
+from .proc_support import make_issue
 
 LABEL_W, PLOT_GAP, BAR_PAD, STRIP = 200, 8, 2, 24
 RULE, WARN = '#cbd5e1', '#b91c1c'
@@ -130,7 +130,7 @@ def analyse(resources: list[dict[str, Any]], loose: list[dict[str, Any]], bucket
     issues: list[dict[str, Any]] = []
 
     def dates(message: str, key: str | None, incomplete: bool = False) -> None:
-        issues.append(_issue('DDN-LOAD-DATES', message, key, incomplete=True) if incomplete else _issue('DDN-LOAD-DATES', message, key, error=True))
+        issues.append(make_issue('DDN-LOAD-DATES', message, key, incomplete=True) if incomplete else make_issue('DDN-LOAD-DATES', message, key, error=True))
 
     bucket = 'week'
     if _given(bucket_text):
@@ -221,10 +221,10 @@ def analyse(resources: list[dict[str, Any]], loose: list[dict[str, Any]], bucket
                 continue
             first_day, last_day = max(a['from'], start), min(a['to'], end)
             if first_day > last_day:
-                issues.append(_issue('DDN-LOAD-RANGE', '%s: it is outside the stated range and is not drawn' % a['title'], a['key']))
+                issues.append(make_issue('DDN-LOAD-RANGE', '%s: it is outside the stated range and is not drawn' % a['title'], a['key']))
                 continue
             if first_day != a['from'] or last_day != a['to']:
-                issues.append(_issue('DDN-LOAD-RANGE', '%s: it is clipped to the stated range' % a['title'], a['key']))
+                issues.append(make_issue('DDN-LOAD-RANGE', '%s: it is clipped to the stated range' % a['title'], a['key']))
             first = next(i for i, b in enumerate(buckets) if b['start'] <= first_day <= b['end'])
             last = next(i for i, b in enumerate(buckets) if b['start'] <= last_day <= b['end'])
             for i in range(first, last + 1):
@@ -232,7 +232,7 @@ def analyse(resources: list[dict[str, Any]], loose: list[dict[str, Any]], bucket
         unit = resource['unit']
         for i, b in enumerate(buckets):
             if capacity is not None and loads[i] > capacity:
-                issues.append(_issue('DDN-LOAD-OVER', '%s is booked %s against a capacity of %s%s in the %s bucket starting %s' % (
+                issues.append(make_issue('DDN-LOAD-OVER', '%s is booked %s against a capacity of %s%s in the %s bucket starting %s' % (
                     resource['title'], format_units(loads[i]), format_units(capacity), ' ' + unit if unit else '', bucket, format_day(b['start'])), resource['key']))
     return issues
 

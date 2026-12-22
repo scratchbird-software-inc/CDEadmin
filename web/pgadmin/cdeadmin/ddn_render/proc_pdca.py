@@ -17,10 +17,10 @@ from __future__ import annotations
 from typing import Any, Mapping
 
 from . import parse
-from .proc_qplan import _issue
 from .proc_phases import (GREEN, LINE_GREY, RED, SLATE, box, caption_item, estimate, figure, gather, is_number, item, label, line, note_items, oval, polygon, rounded,
                           setting, text_of, title_of, wrap)
 from .proc_phases import _member_ids, chosen_elements
+from .proc_support import make_issue
 
 STAGES = ('plan', 'do', 'check', 'act')
 COLOURS = {'plan': ('#eff6ff', '#3b82f6'), 'do': ('#fffbeb', '#d97706'), 'check': ('#f5f3ff', '#7c3aed'), 'act': ('#f0fdfa', '#0d9488')}
@@ -55,26 +55,26 @@ def issues(view: parse.Record, document: Mapping[str, Any]) -> list[dict[str, An
             for name in ('target', 'observed'):
                 raw = x.get(name)
                 if raw is not None and not (isinstance(raw, str) and raw.strip() == '') and not is_number(raw):
-                    out.append(_issue('DDN-PDCA-NUMBER', '%s: the %s must be a number' % (title, name), record.id, error=True))
+                    out.append(make_issue('DDN-PDCA-NUMBER', '%s: the %s must be a number' % (title, name), record.id, error=True))
 
             def given(raw: Any) -> bool:
                 return raw is not None and not (isinstance(raw, str) and raw.strip() == '')
             if given(x.get('target')) != given(x.get('observed')):
-                out.append(_issue('DDN-PDCA-MEASURE', '%s: a target and an observed value go together; the mark met or not met needs both' % title, record.id))
+                out.append(make_issue('DDN-PDCA-MEASURE', '%s: a target and an observed value go together; the mark met or not met needs both' % title, record.id))
         elif stage == 'act':
             decision = text_of(x.get('decision'))
             if decision and decision not in DECISIONS:
-                out.append(_issue('DDN-PDCA-DECISION', '%s: the decision "%s" is not adopt, adapt or abandon' % (title, decision), record.id))
+                out.append(make_issue('DDN-PDCA-DECISION', '%s: the decision "%s" is not adopt, adapt or abandon' % (title, decision), record.id))
 
     for container in (r for r in chosen if r.role == 'container'):
         written = text_of(setting(container, 'x_pdca').get('stage'))
         stage = None
         if not written:
-            out.append(_issue('DDN-PDCA-STAGE', 'A stage needs x_pdca.stage: plan, do, check or act', container.id, incomplete=True))
+            out.append(make_issue('DDN-PDCA-STAGE', 'A stage needs x_pdca.stage: plan, do, check or act', container.id, incomplete=True))
         elif written not in STAGES:
-            out.append(_issue('DDN-PDCA-STAGE', '"%s" is not a PDCA stage: use plan, do, check or act' % written, container.id, error=True))
+            out.append(make_issue('DDN-PDCA-STAGE', '"%s" is not a PDCA stage: use plan, do, check or act' % written, container.id, error=True))
         elif written in claimed:
-            out.append(_issue('DDN-PDCA-STAGE', 'Two containers are the %s stage; their entries are drawn together in it' % written, container.id, error=True))
+            out.append(make_issue('DDN-PDCA-STAGE', 'Two containers are the %s stage; their entries are drawn together in it' % written, container.id, error=True))
             stage = written
         else:
             claimed[written] = container.id
@@ -83,7 +83,7 @@ def issues(view: parse.Record, document: Mapping[str, Any]) -> list[dict[str, An
             if member not in objects:
                 continue
             if member in in_container:
-                out.append(_issue('DDN-PDCA-STAGE', 'An entry can be in only one stage', container.id, error=True))
+                out.append(make_issue('DDN-PDCA-STAGE', 'An entry can be in only one stage', container.id, error=True))
                 continue
             in_container.add(member)
             entry(objects[member], stage)
@@ -95,10 +95,10 @@ def issues(view: parse.Record, document: Mapping[str, Any]) -> list[dict[str, An
             continue
         entry(record, None)
         if ident not in in_container:
-            out.append(_issue('DDN-PDCA-STAGE', 'This entry is in no stage; it is listed under the picture', ident, incomplete=True))
+            out.append(make_issue('DDN-PDCA-STAGE', 'This entry is in no stage; it is listed under the picture', ident, incomplete=True))
     for stage in STAGES:
         if not held[stage]:
-            out.append(_issue('DDN-PDCA-EMPTY', 'The %s stage has no entries' % stage, claimed.get(stage)))
+            out.append(make_issue('DDN-PDCA-EMPTY', 'The %s stage has no entries' % stage, claimed.get(stage)))
     return out
 
 

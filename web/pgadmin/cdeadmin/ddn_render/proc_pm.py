@@ -20,7 +20,7 @@ from typing import Any, Mapping, Sequence
 
 from . import parse, vision
 from . import proc_shared_lii as s
-from .proc_qplan import _clean, _issue, _moved, _n, _sized_note, _widest, _wrap
+from .proc_support import clean_text, make_issue, move_prim, num_text, sized_note, widest_word, wrap_text
 
 KINDS = ('event', 'factor', 'action')
 STATUSES = ('open', 'in progress', 'done', 'dropped')
@@ -49,27 +49,27 @@ def analyse(inputs: Sequence[Mapping[str, Any]], title: Any) -> dict[str, Any]:
     factors: list[dict[str, Any]] = []
     others: list[dict[str, Any]] = []
     raw: list[Mapping[str, Any]] = []
-    if not _clean(title):
-        issues.append(_issue('DDN-PM-TITLE', 'No postmortem title is written (pm_title)', None, incomplete=True))
+    if not clean_text(title):
+        issues.append(make_issue('DDN-PM-TITLE', 'No postmortem title is written (pm_title)', None, incomplete=True))
     for node in inputs:
-        key, kind, t = node['key'], _clean(node.get('kind')), _clean(node.get('title'))
+        key, kind, t = node['key'], clean_text(node.get('kind')), clean_text(node.get('title'))
         if kind == 'event':
-            events.append({'key': key, 'title': t, 'time': _clean(node.get('time')), 'source': _clean(node.get('source')), 'note': _clean(node.get('note'))})
-            if not _clean(node.get('time')):
-                issues.append(_issue('DDN-PM-TIME', 'This event has no time', key))
+            events.append({'key': key, 'title': t, 'time': clean_text(node.get('time')), 'source': clean_text(node.get('source')), 'note': clean_text(node.get('note'))})
+            if not clean_text(node.get('time')):
+                issues.append(make_issue('DDN-PM-TIME', 'This event has no time', key))
         elif kind == 'factor':
-            factors.append({'key': key, 'number': len(factors) + 1, 'title': t, 'category': _clean(node.get('category')), 'evidence': _clean(node.get('evidence')),
-                            'note': _clean(node.get('note'))})
-            if not _clean(node.get('evidence')):
-                issues.append(_issue('DDN-PM-EVIDENCE', 'This factor has no evidence', key))
+            factors.append({'key': key, 'number': len(factors) + 1, 'title': t, 'category': clean_text(node.get('category')), 'evidence': clean_text(node.get('evidence')),
+                            'note': clean_text(node.get('note'))})
+            if not clean_text(node.get('evidence')):
+                issues.append(make_issue('DDN-PM-EVIDENCE', 'This factor has no evidence', key))
         elif kind == 'action':
             raw.append(node)
         else:
             others.append({'key': key, 'title': t, 'kind': kind})
             if kind:
-                issues.append(_issue('DDN-PM-KIND', 'The kind "%s" is not one of event, factor, action' % kind, key, error=True))
+                issues.append(make_issue('DDN-PM-KIND', 'The kind "%s" is not one of event, factor, action' % kind, key, error=True))
             else:
-                issues.append(_issue('DDN-PM-KIND', 'This element has no kind: write x_pm.kind event, factor or action', key, incomplete=True))
+                issues.append(make_issue('DDN-PM-KIND', 'This element has no kind: write x_pm.kind event, factor or action', key, incomplete=True))
     by_title: dict[str, int] = {}
     for f in factors:
         by_title.setdefault(_same(f['title']), f['number'])                 # an address matches the first factor with the same title
@@ -78,30 +78,30 @@ def analyse(inputs: Sequence[Mapping[str, Any]], title: Any) -> dict[str, Any]:
     actions: list[dict[str, Any]] = []
     for i, node in enumerate(raw):
         key = node['key']
-        status, owner, evidence = _clean(node.get('status')), _clean(node.get('owner')), _clean(node.get('evidence'))
+        status, owner, evidence = clean_text(node.get('status')), clean_text(node.get('owner')), clean_text(node.get('evidence'))
         known, hit = status in STATUSES, set()
         if status and not known:
-            issues.append(_issue('DDN-PM-STATUS', 'The status "%s" is not one of open, in progress, done, dropped' % status, key, error=True))
+            issues.append(make_issue('DDN-PM-STATUS', 'The status "%s" is not one of open, in progress, done, dropped' % status, key, error=True))
         if known:
             counts[status] += 1
         for a in items_of(node.get('addresses')):
             n = by_title.get(_same(a))
             if n is None:
-                issues.append(_issue('DDN-PM-ADDRESS', 'The address "%s" matches no factor' % a, key, error=True))
+                issues.append(make_issue('DDN-PM-ADDRESS', 'The address "%s" matches no factor' % a, key, error=True))
             else:
                 hit.add(n)
         addressed |= hit
         if not hit:
-            issues.append(_issue('DDN-PM-ACTION', 'This action addresses no factor', key))
+            issues.append(make_issue('DDN-PM-ACTION', 'This action addresses no factor', key))
         if not owner:
-            issues.append(_issue('DDN-PM-ACTION', 'This action has no owner', key))
+            issues.append(make_issue('DDN-PM-ACTION', 'This action has no owner', key))
         if status == 'done' and not evidence:
-            issues.append(_issue('DDN-PM-DONE', 'Done without follow-up evidence', key))
-        actions.append({'key': key, 'number': i + 1, 'title': _clean(node.get('title')), 'owner': owner, 'due': _clean(node.get('due')), 'status': status, 'known': known,
-                        'addresses': sorted(hit), 'evidence': evidence, 'note': _clean(node.get('note'))})
+            issues.append(make_issue('DDN-PM-DONE', 'Done without follow-up evidence', key))
+        actions.append({'key': key, 'number': i + 1, 'title': clean_text(node.get('title')), 'owner': owner, 'due': clean_text(node.get('due')), 'status': status, 'known': known,
+                        'addresses': sorted(hit), 'evidence': evidence, 'note': clean_text(node.get('note'))})
     for f in factors:
         if f['number'] not in addressed:
-            issues.append(_issue('DDN-PM-UNADDRESSED', 'Factor with no follow-up action', f['key']))
+            issues.append(make_issue('DDN-PM-UNADDRESSED', 'Factor with no follow-up action', f['key']))
     for lst, word in ((factors, 'factor'), (actions, 'action')):
         seen: set[str] = set()
         for x in lst:
@@ -109,11 +109,11 @@ def analyse(inputs: Sequence[Mapping[str, Any]], title: Any) -> dict[str, Any]:
             if not k:
                 continue
             if k in seen:
-                issues.append(_issue('DDN-PM-DUPLICATE', 'Two %ss have the title "%s"' % (word, x['title']), x['key']))
+                issues.append(make_issue('DDN-PM-DUPLICATE', 'Two %ss have the title "%s"' % (word, x['title']), x['key']))
             else:
                 seen.add(k)
     if not events and not factors and not actions:
-        issues.append(_issue('DDN-PM-EMPTY', 'No event, factor or action is written', None))
+        issues.append(make_issue('DDN-PM-EMPTY', 'No event, factor or action is written', None))
     return {'events': events, 'factors': factors, 'actions': actions, 'others': others, 'counts': counts, 'issues': issues}
 
 
@@ -162,34 +162,34 @@ def build(view: parse.Record, document: Mapping[str, Any], diagnostics: list[dic
         return whole(word, SMALL) + 26.0
 
     def col_max(c: int, *widths: float) -> float:
-        return max(BASE[c], need(_widest(HEADS[c], SMALL)), *[need(w) for w in widths])
+        return max(BASE[c], need(widest_word(HEADS[c], SMALL)), *[need(w) for w in widths])
 
     def address_text(a: Mapping[str, Any]) -> str:
         return ', '.join('F%d' % n for n in a['addresses'])
 
     col_w = [col_max(0, whole('A%d' % len(actions), TITLE)),
-             col_max(1, *[w for a in actions for w in (_widest(a['title'], TEXT), _widest(a['note'], SMALL))]),
-             col_max(2, *[_widest(a['owner'], TEXT) for a in actions]),
-             col_max(3, *[_widest(a['due'], TEXT) for a in actions]),
-             col_max(4, *[_widest(address_text(a), TEXT) for a in actions]),
-             max(BASE[5], need(_widest('Status', SMALL)), *[need(chip_w(a['status'])) for a in actions if a['status']]),
-             col_max(6, *[_widest(a['evidence'], TEXT) for a in actions])]
+             col_max(1, *[w for a in actions for w in (widest_word(a['title'], TEXT), widest_word(a['note'], SMALL))]),
+             col_max(2, *[widest_word(a['owner'], TEXT) for a in actions]),
+             col_max(3, *[widest_word(a['due'], TEXT) for a in actions]),
+             col_max(4, *[widest_word(address_text(a), TEXT) for a in actions]),
+             max(BASE[5], need(widest_word('Status', SMALL)), *[need(chip_w(a['status'])) for a in actions if a['status']]),
+             col_max(6, *[widest_word(a['evidence'], TEXT) for a in actions])]
     table_w = sum(col_w)
     col_x = [left + sum(col_w[:c]) for c in range(len(col_w))]
-    tw = max(90.0, 2 * CELL_PAD + max([0.0, *[_widest(e['time'], TEXT) for e in events]]))
+    tw = max(90.0, 2 * CELL_PAD + max([0.0, *[widest_word(e['time'], TEXT) for e in events]]))
     rule, ev = tw + 8, tw + 26
-    wide = max([table_w, 360.0, _widest(title, 16) + 2 * PAD, _widest(incident, TITLE) + 2 * PAD, _widest(summary, TITLE) + 2 * PAD, _widest(impact, TITLE) + 2 * PAD,
-                _widest(note, TITLE) + 2 * PAD,
-                *[ev + CELL_PAD + max(_widest(e['title'], TITLE), _widest('Source: ' + e['source'], SMALL), _widest(e['note'], SMALL)) for e in events],
-                *[NUM_W + CARD_PAD + max(_widest(f['title'], TITLE), _widest(f['category'], SMALL), _widest('Evidence: ' + f['evidence'], TEXT), _widest(f['note'], SMALL))
+    wide = max([table_w, 360.0, widest_word(title, 16) + 2 * PAD, widest_word(incident, TITLE) + 2 * PAD, widest_word(summary, TITLE) + 2 * PAD, widest_word(impact, TITLE) + 2 * PAD,
+                widest_word(note, TITLE) + 2 * PAD,
+                *[ev + CELL_PAD + max(widest_word(e['title'], TITLE), widest_word('Source: ' + e['source'], SMALL), widest_word(e['note'], SMALL)) for e in events],
+                *[NUM_W + CARD_PAD + max(widest_word(f['title'], TITLE), widest_word(f['category'], SMALL), widest_word('Evidence: ' + f['evidence'], TEXT), widest_word(f['note'], SMALL))
                   for f in factors]])
     band_text = wide - 2 * PAD
     out: list[dict[str, Any]] = []
     y = top
-    blocks = [b for b in (('', _wrap(title, band_text, 16) if title else [], 16.0, 20.0, 700), ('', _wrap(incident, band_text, TITLE) if incident else [], TITLE, TITLE_LINE, 600),
-                          ('Summary', _wrap(summary, band_text, TITLE) if summary else [], TITLE, TITLE_LINE, 400),
-                          ('Impact', _wrap(impact, band_text, TITLE) if impact else [], TITLE, TITLE_LINE, 400),
-                          ('', _wrap(note, band_text, TITLE) if note else [], TITLE, TITLE_LINE, 400)) if b[1]]
+    blocks = [b for b in (('', wrap_text(title, band_text, 16) if title else [], 16.0, 20.0, 700), ('', wrap_text(incident, band_text, TITLE) if incident else [], TITLE, TITLE_LINE, 600),
+                          ('Summary', wrap_text(summary, band_text, TITLE) if summary else [], TITLE, TITLE_LINE, 400),
+                          ('Impact', wrap_text(impact, band_text, TITLE) if impact else [], TITLE, TITLE_LINE, 400),
+                          ('', wrap_text(note, band_text, TITLE) if note else [], TITLE, TITLE_LINE, 400)) if b[1]]
     if blocks:
         height = CARD_PAD + sum((SMALL_LINE if b[0] else 0) + b[3] * len(b[1]) for b in blocks) + 4 * (len(blocks) - 1) + CARD_PAD
         prims = [s.rounded(left, top, wide, height, '#eff6ff', BLUE, 8, 1.5)]
@@ -220,9 +220,9 @@ def build(view: parse.Record, document: Mapping[str, Any], diagnostics: list[dic
         centres: list[float] = []
         rows: list[tuple[Mapping[str, Any], float, float, list[dict[str, Any]]]] = []
         for e in events:
-            time_l, title_l = _wrap(e['time'], tw - CELL_PAD, TEXT), _wrap(e['title'], ev_w, TITLE)
-            source_l = _wrap('Source: ' + e['source'], ev_w, SMALL) if e['source'] else []
-            note_l = _wrap(e['note'], ev_w, SMALL)
+            time_l, title_l = wrap_text(e['time'], tw - CELL_PAD, TEXT), wrap_text(e['title'], ev_w, TITLE)
+            source_l = wrap_text('Source: ' + e['source'], ev_w, SMALL) if e['source'] else []
+            note_l = wrap_text(e['note'], ev_w, SMALL)
             height = max(MIN_ROW, 2 * CARD_PAD + TITLE_LINE * len(title_l) + SMALL_LINE * (len(source_l) + len(note_l)), 2 * CARD_PAD + LINE * len(time_l))
             p: list[dict[str, Any]] = []
             for j, ln in enumerate(time_l):
@@ -241,15 +241,15 @@ def build(view: parse.Record, document: Mapping[str, Any], diagnostics: list[dic
             y += height
         if len(events) > 1:
             out.append(s.item('view', (left + rule - 1, centres[0], 2.0, centres[-1] - centres[0]),
-                              [s.path('M%s,%sV%s' % (_n(left + rule), _n(centres[0]), _n(centres[-1])), 'none', LINE_COLOUR, 2)]))
+                              [s.path('M%s,%sV%s' % (num_text(left + rule), num_text(centres[0]), num_text(centres[-1])), 'none', LINE_COLOUR, 2)]))
         for e, ry, height, p in rows:
             out.append(s.item(e['key'] if e['key'] in by_key else 'view', (left, ry, wide, height), p))
     heading('Contributing factors', not factors)
     for i, f in enumerate(factors):
         f_w = wide - NUM_W - CARD_PAD
-        cat_l, title_l = _wrap(f['category'], f_w, SMALL), _wrap(f['title'], f_w, TITLE)
-        ev_l = _wrap('Evidence: ' + f['evidence'], f_w, TEXT) if f['evidence'] else []
-        note_l = _wrap(f['note'], f_w, SMALL)
+        cat_l, title_l = wrap_text(f['category'], f_w, SMALL), wrap_text(f['title'], f_w, TITLE)
+        ev_l = wrap_text('Evidence: ' + f['evidence'], f_w, TEXT) if f['evidence'] else []
+        note_l = wrap_text(f['note'], f_w, SMALL)
         height = max(MIN_ROW, 2 * CARD_PAD + SMALL_LINE * len(cat_l) + TITLE_LINE * len(title_l) + LINE * len(ev_l) + SMALL_LINE * len(note_l))
         p = [s.rounded(left, y, wide, height, '#f8fafc', PALE, 6, 1), _lab('F%d' % f['number'], left + CARD_PAD, y + CARD_PAD + TITLE, TITLE, **{'font-weight': 700})]
         ty = y + CARD_PAD
@@ -268,7 +268,7 @@ def build(view: parse.Record, document: Mapping[str, Any], diagnostics: list[dic
         y += height + (CARD_PAD if i < len(factors) - 1 else 0)
     heading('Follow-up actions', not actions)
     if actions:
-        head_lines = [_wrap(h, col_w[c] - 2 * CELL_PAD, SMALL) for c, h in enumerate(HEADS)]
+        head_lines = [wrap_text(h, col_w[c] - 2 * CELL_PAD, SMALL) for c, h in enumerate(HEADS)]
         head_h = max(28.0, 2 * CELL_PAD + SMALL_LINE * max(len(h) for h in head_lines))
         hp: list[dict[str, Any]] = []
         for c in range(len(HEADS)):
@@ -280,8 +280,8 @@ def build(view: parse.Record, document: Mapping[str, Any], diagnostics: list[dic
         for a in actions:
             def inner(c: int) -> float:
                 return col_w[c] - 2 * CELL_PAD
-            title_l, note_l = _wrap(a['title'], inner(1), TEXT), _wrap(a['note'], inner(1), SMALL)
-            plain = [(c, _wrap(t, inner(c), TEXT)) for c, t in ((2, a['owner']), (3, a['due']), (4, address_text(a)), (6, a['evidence']))]
+            title_l, note_l = wrap_text(a['title'], inner(1), TEXT), wrap_text(a['note'], inner(1), SMALL)
+            plain = [(c, wrap_text(t, inner(c), TEXT)) for c, t in ((2, a['owner']), (3, a['due']), (4, address_text(a)), (6, a['evidence']))]
             height = max(MIN_ROW, 2 * CELL_PAD + LINE * len(title_l) + SMALL_LINE * len(note_l), 2 * CELL_PAD + RCHIP_H if a['status'] else 0.0,
                          *[2 * CELL_PAD + LINE * len(lines) for _, lines in plain])
             p = [s.rounded(col_x[c], y, col_w[c], height, '#f1f5f9' if c < 2 else '#ffffff', PALE, 4, 1) for c in range(len(HEADS))]
@@ -303,7 +303,7 @@ def build(view: parse.Record, document: Mapping[str, Any], diagnostics: list[dic
     if others:
         heading('Kind missing or unknown', False)
         for o in others:
-            lines = _wrap(o['title'] + (' (kind written: %s)' % o['kind'] if o['kind'] else ' (no kind written)'), wide - 2 * PAD, TEXT)
+            lines = wrap_text(o['title'] + (' (kind written: %s)' % o['kind'] if o['kind'] else ' (no kind written)'), wide - 2 * PAD, TEXT)
             height = 4 + LINE * len(lines)
             out.append(s.item(o['key'], (left, y, wide, height), [_lab(ln, left + PAD, y + 2 + TEXT + LINE * j, TEXT) for j, ln in enumerate(lines)]))
             y += height
@@ -316,13 +316,13 @@ def build(view: parse.Record, document: Mapping[str, Any], diagnostics: list[dic
     appearance = {u['target']: u['props'] for u in view.uses}
     for nt in notes:
         prims, height = cards[nt.id]
-        sized = _sized_note(nt, appearance.get(nt.id, {}), view)      # the declared size of a note: the shared note card ignores it (open issue with the DDN team)
+        sized = sized_note(nt, appearance.get(nt.id, {}), view)      # the declared size of a note: the shared note card ignores it (open issue with the DDN team)
         if sized is not None:
             prims, height = sized
         height = height or 80.0
         bx = left + wide + 24
         first = next((q for q in prims if q['kind'] == 'rect'), None)
         dx, dy = (bx - first['bounds']['x'], note_y - first['bounds']['y']) if first else (0.0, 0.0)
-        out.append(s.item(nt.id, (bx, note_y, 220.0, height), [_moved(q, dx, dy) for q in prims] or [s.box(bx, note_y, 220.0, height, '#fff7d6', '#d4b84a', 1)]))
+        out.append(s.item(nt.id, (bx, note_y, 220.0, height), [move_prim(q, dx, dy) for q in prims] or [s.box(bx, note_y, 220.0, height, '#fff7d6', '#d4b84a', 1)]))
         note_y += height + 20
     return out, None

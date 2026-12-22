@@ -24,7 +24,7 @@ from .layout import LayoutLink, LayoutNode, Settings, graph_layout
 from .proc_lineage_edges import LineageRelation, draw_lineage_relations
 from .edges import Node
 from .proc_flow import parse_day
-from .proc_qplan import _issue
+from .proc_support import make_issue
 
 DASH = {'observed': None, 'declared': '6 4', 'inferred': '2 3'}
 NOT_STATED = '10 4 2 4 2 4'
@@ -112,20 +112,20 @@ def analyse(datasets: list[Mapping[str, Any]], links: list[Mapping[str, Any]]) -
     title = {d['key']: d['title'] or d['key'] for d in datasets}
     for group in _cycles([d['key'] for d in datasets], links):
         message = '"%s" is derived from itself' % title[group[0]] if len(group) == 1 else 'These datasets are derived from one another: ' + ', '.join('"%s"' % title[k] for k in group)
-        issues.append(_issue('DDN-LINEAGE-CYCLE', message, group[0], error=True))
+        issues.append(make_issue('DDN-LINEAGE-CYCLE', message, group[0], error=True))
     for link in links:
         ends = '"%s" to "%s"' % (title.get(link['from'], link['from']), title.get(link['to'], link['to']))
         confidence = link['confidence']
         if confidence is _ABSENT:
-            issues.append(_issue('DDN-LINEAGE-CONFIDENCE', 'The link from %s does not say how sure it is: set confidence to declared, observed or inferred' % ends, link['key'], incomplete=True))
+            issues.append(make_issue('DDN-LINEAGE-CONFIDENCE', 'The link from %s does not say how sure it is: set confidence to declared, observed or inferred' % ends, link['key'], incomplete=True))
         elif confidence not in DASH:
-            issues.append(_issue('DDN-LINEAGE-CONFIDENCE', 'The confidence of the link from %s must be declared, observed or inferred' % ends, link['key'], error=True))
+            issues.append(make_issue('DDN-LINEAGE-CONFIDENCE', 'The confidence of the link from %s must be declared, observed or inferred' % ends, link['key'], error=True))
         if link['extracted'] is not _ABSENT and parse_day(link['extracted']) is None:
-            issues.append(_issue('DDN-LINEAGE-DATE', 'The extracted day of the link from %s must be a real day written YYYY-MM-DD' % ends, link['key'], error=True))
+            issues.append(make_issue('DDN-LINEAGE-DATE', 'The extracted day of the link from %s must be a real day written YYYY-MM-DD' % ends, link['key'], error=True))
     linked = {k for link in links for k in (link['from'], link['to'])}
     for d in datasets:
         if d['key'] not in linked:
-            issues.append(_issue('DDN-LINEAGE-ORPHAN', '"%s" has no links: nothing is derived from it and it is derived from nothing' % title[d['key']], d['key']))
+            issues.append(make_issue('DDN-LINEAGE-ORPHAN', '"%s" has no links: nothing is derived from it and it is derived from nothing' % title[d['key']], d['key']))
     return issues
 
 

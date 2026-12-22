@@ -22,7 +22,7 @@ from typing import Any, Mapping, Sequence
 
 from . import parse, vision
 from . import proc_shared_lii as s
-from .proc_qplan import _issue, _moved, _sized_note, _widest, _wrap
+from .proc_support import make_issue, move_prim, sized_note, widest_word, wrap_text
 
 KIND = 'request'
 PAD, CARD_PAD, TITLE, TITLE_LINE, TEXT, LINE, SMALL, SMALL_LINE, CELL_PAD, MIN_ROW, BLOCK_GAP, BOX, BOX_GAP, IGAP, CHIP_MAX, CHIP_PAD, ARROW = (
@@ -58,19 +58,19 @@ def analyse(inputs: Sequence[Mapping[str, Any]], board: Any, stages_text: Any) -
     counts = [0] * len(stages)
     seen: set[str] = set()
     if not _clean(board):
-        issues.append(_issue('DDN-REQ-BOARD', 'No record name is written (req_board)', None, incomplete=True))
+        issues.append(make_issue('DDN-REQ-BOARD', 'No record name is written (req_board)', None, incomplete=True))
     if not stages:
-        issues.append(_issue('DDN-REQ-STAGES', 'No stages are written (req_stages): no stage can be read', None, incomplete=True))
+        issues.append(make_issue('DDN-REQ-STAGES', 'No stages are written (req_stages): no stage can be read', None, incomplete=True))
     elif len(set(names)) < 2:
-        issues.append(_issue('DDN-REQ-STAGES', 'req_stages needs at least two different names', None, error=True))
+        issues.append(make_issue('DDN-REQ-STAGES', 'req_stages needs at least two different names', None, error=True))
     elif len(set(names)) < len(names):
-        issues.append(_issue('DDN-REQ-STAGES', 'req_stages names a stage twice: the first one is used', None, error=True))
+        issues.append(make_issue('DDN-REQ-STAGES', 'req_stages names a stage twice: the first one is used', None, error=True))
     rows: list[dict[str, Any]] = []
     for i, node in enumerate(inputs):
         key = node['key']
         kind, stage, owner, evidence, ident = (_clean(node.get(n)) for n in ('kind', 'stage', 'owner', 'evidence', 'id'))
         if kind and kind != KIND:
-            issues.append(_issue('DDN-REQ-KIND', 'The kind of a request must be request', key, error=True))
+            issues.append(make_issue('DDN-REQ-KIND', 'The kind of a request must be request', key, error=True))
         written = items_of(node.get('provided'))
         have = {_same(t) for t in written}
         listed = items_of(node.get('needs'))
@@ -78,32 +78,32 @@ def analyse(inputs: Sequence[Mapping[str, Any]], board: Any, stages_text: Any) -
         needs = [{'text': t, 'provided': _same(t) in have} for t in listed]
         extras = [t for t in written if _same(t) not in wanted]
         for t in extras:
-            issues.append(_issue('DDN-REQ-PROVIDED', 'The provided item "%s" matches no needs item' % t, key))
+            issues.append(make_issue('DDN-REQ-PROVIDED', 'The provided item "%s" matches no needs item' % t, key))
         at = names.index(_same(stage)) if stage and stages and _same(stage) in names else -1
         if not stage:
-            issues.append(_issue('DDN-REQ-STAGE', 'This request has no stage', key))
+            issues.append(make_issue('DDN-REQ-STAGE', 'This request has no stage', key))
         elif stages and at < 0:
-            issues.append(_issue('DDN-REQ-STAGE', 'The stage "%s" is not one of the stages' % stage, key, error=True))
+            issues.append(make_issue('DDN-REQ-STAGE', 'The stage "%s" is not one of the stages' % stage, key, error=True))
         if at >= 0:
             counts[at] += 1
         p = sum(1 for n in needs if n['provided'])
         if stages and stage and _same(stage) == names[-1]:
             if p < len(needs):
-                issues.append(_issue('DDN-REQ-FULFILLED', 'Fulfilled with information outstanding', key))
+                issues.append(make_issue('DDN-REQ-FULFILLED', 'Fulfilled with information outstanding', key))
             if not evidence:
-                issues.append(_issue('DDN-REQ-FULFILLED', 'Fulfilled without evidence', key))
+                issues.append(make_issue('DDN-REQ-FULFILLED', 'Fulfilled without evidence', key))
         if not owner:
-            issues.append(_issue('DDN-REQ-OWNER', 'This request has no owner', key))
+            issues.append(make_issue('DDN-REQ-OWNER', 'This request has no owner', key))
         if ident:
             k = _same(ident)
             if k in seen:
-                issues.append(_issue('DDN-REQ-DUPLICATE', 'The request identifier %s is used twice' % ident, key))
+                issues.append(make_issue('DDN-REQ-DUPLICATE', 'The request identifier %s is used twice' % ident, key))
             else:
                 seen.add(k)
         rows.append({'key': key, 'number': i + 1, 'title': _clean(node.get('title')), 'id': ident, 'requester': _clean(node.get('requester')), 'owner': owner,
                      'needs': needs, 'extras': extras, 'provided': p, 'stage': stage, 'stage_index': at, 'evidence': evidence, 'note': _clean(node.get('note'))})
     if not rows:
-        issues.append(_issue('DDN-REQ-EMPTY', 'No request is written', None))
+        issues.append(make_issue('DDN-REQ-EMPTY', 'No request is written', None))
     return {'stages': stages, 'rows': rows, 'counts': counts, 'issues': issues}
 
 
@@ -158,29 +158,29 @@ def build(view: parse.Record, document: Mapping[str, Any], diagnostics: list[dic
         return w + 2 * CELL_PAD
 
     def col_max(c: int, *widths: float) -> float:
-        return max(BASE[c], need(_widest(HEADS[c], SMALL)), *[need(w) for w in widths])
+        return max(BASE[c], need(widest_word(HEADS[c], SMALL)), *[need(w) for w in widths])
 
     col_w = [
         col_max(0, _whole(str(len(rows)), TITLE)),
-        col_max(1, *[w for r in rows for w in (_widest(r['id'], TITLE), _widest(r['title'], TEXT), _widest(r['note'], SMALL))]),
-        col_max(2, *[_widest(r['requester'], TEXT) for r in rows]),
-        col_max(3, *[_widest(r['owner'], TEXT) for r in rows]),
-        col_max(4, *[BOX + IGAP + _widest(t, TEXT) for r in rows for t, _on in info_of(r)],
+        col_max(1, *[w for r in rows for w in (widest_word(r['id'], TITLE), widest_word(r['title'], TEXT), widest_word(r['note'], SMALL))]),
+        col_max(2, *[widest_word(r['requester'], TEXT) for r in rows]),
+        col_max(3, *[widest_word(r['owner'], TEXT) for r in rows]),
+        col_max(4, *[BOX + IGAP + widest_word(t, TEXT) for r in rows for t, _on in info_of(r)],
                 *[_whole('%d of %d' % (r['provided'], len(r['needs'])), SMALL) for r in rows if r['needs']]),
-        col_max(5, strip_w, *[_widest(stage_name(r), TEXT) for r in rows]),
-        col_max(6, *[_widest(r['evidence'], TEXT) for r in rows]),
+        col_max(5, strip_w, *[widest_word(stage_name(r), TEXT) for r in rows]),
+        col_max(6, *[widest_word(r['evidence'], TEXT) for r in rows]),
     ]
     table_w = sum(col_w)
     table_x = left
     col_x = [table_x + sum(col_w[:c]) for c in range(len(col_w))]
     chips = []
     for name in stages:
-        lines = _wrap(name, CHIP_MAX - 2 * CHIP_PAD, TEXT)
+        lines = wrap_text(name, CHIP_MAX - 2 * CHIP_PAD, TEXT)
         chips.append({'name': name, 'lines': lines, 'width': max(_whole(ln, TEXT) for ln in lines) + 2 * CHIP_PAD, 'height': max(24.0, 10 + LINE * len(lines))})
-    band_w = max(table_w, 360.0, _widest(board, 16) + 2 * PAD, _widest(note, TITLE) + 2 * PAD, *[c['width'] + 2 * PAD for c in chips])
+    band_w = max(table_w, 360.0, widest_word(board, 16) + 2 * PAD, widest_word(note, TITLE) + 2 * PAD, *[c['width'] + 2 * PAD for c in chips])
     band_text = band_w - 2 * PAD
-    board_lines = _wrap(board, band_text, 16) if board else []
-    note_lines = _wrap(note, band_text, TITLE) if note else []
+    board_lines = wrap_text(board, band_text, 16) if board else []
+    note_lines = wrap_text(note, band_text, TITLE) if note else []
     places: list[tuple[float, float, dict[str, Any], bool]] = []
     cx = cy = line_h = ladder_h = 0.0
     for i, c in enumerate(chips):
@@ -221,7 +221,7 @@ def build(view: parse.Record, document: Mapping[str, Any], diagnostics: list[dic
             prims.append(_text(ln, left + PAD, by + TITLE + TITLE_LINE * j, TITLE))
         out.append(s.item('view', (left, top, band_w, height), prims))
         y = top + height + BLOCK_GAP
-    head_lines = [_wrap(h, col_w[c] - 2 * CELL_PAD, SMALL) for c, h in enumerate(HEADS)]
+    head_lines = [wrap_text(h, col_w[c] - 2 * CELL_PAD, SMALL) for c, h in enumerate(HEADS)]
     head_h = max(28.0, 2 * CELL_PAD + SMALL_LINE * max(len(h) for h in head_lines))
     head_prims: list[dict[str, Any]] = []
     for c in range(len(HEADS)):
@@ -233,14 +233,14 @@ def build(view: parse.Record, document: Mapping[str, Any], diagnostics: list[dic
     for i, r in enumerate(rows):
         def inner(c: int) -> float:
             return col_w[c] - 2 * CELL_PAD
-        id_l = _wrap(r['id'], inner(1), TITLE) if r['id'] else []
-        title_l = _wrap(r['title'], inner(1), TEXT)
-        note_l = _wrap(r['note'], inner(1), SMALL)
-        info_l = [(on, _wrap(t, inner(4) - BOX - IGAP, TEXT)) for t, on in info_of(r)]
+        id_l = wrap_text(r['id'], inner(1), TITLE) if r['id'] else []
+        title_l = wrap_text(r['title'], inner(1), TEXT)
+        note_l = wrap_text(r['note'], inner(1), SMALL)
+        info_l = [(on, wrap_text(t, inner(4) - BOX - IGAP, TEXT)) for t, on in info_of(r)]
         info_n = sum(len(ln) for _on, ln in info_l)
         tally = '%d of %d' % (r['provided'], len(r['needs'])) if r['needs'] else ''
-        plain = [(c, _wrap(t, inner(c), TEXT)) for c, t in ((2, r['requester']), (3, r['owner']), (6, r['evidence']))]
-        st_l = _wrap(stage_name(r), inner(5), TEXT)
+        plain = [(c, wrap_text(t, inner(c), TEXT)) for c, t in ((2, r['requester']), (3, r['owner']), (6, r['evidence']))]
+        st_l = wrap_text(stage_name(r), inner(5), TEXT)
         st_h = 2 * CELL_PAD + LINE * len(st_l) + (4 if st_l else 0) + BOX if n else 2 * CELL_PAD + LINE * len(st_l)
         height = max(MIN_ROW, 2 * CELL_PAD + TITLE_LINE * len(id_l) + LINE * len(title_l) + SMALL_LINE * len(note_l),
                      2 * CELL_PAD + LINE * info_n + (4 + SMALL_LINE if tally else 0), st_h, *[2 * CELL_PAD + LINE * len(ln) for _c, ln in plain])
@@ -289,13 +289,13 @@ def build(view: parse.Record, document: Mapping[str, Any], diagnostics: list[dic
     appearance = {u['target']: u['props'] for u in view.uses}
     for nt in notes:
         prims, height = cards[nt.id]
-        sized = _sized_note(nt, appearance.get(nt.id, {}), view)      # the declared size of a note: the shared note card ignores it (open issue with the DDN team)
+        sized = sized_note(nt, appearance.get(nt.id, {}), view)      # the declared size of a note: the shared note card ignores it (open issue with the DDN team)
         if sized is not None:
             prims, height = sized
         height = height or 80.0
         bx = left + max(band_w, table_w) + 24
         first = next((q for q in prims if q['kind'] == 'rect'), None)
         dx, dy = (bx - first['bounds']['x'], note_y - first['bounds']['y']) if first else (0.0, 0.0)
-        note_out.append(s.item(nt.id, (bx, note_y, 220.0, height), [_moved(q, dx, dy) for q in prims] or [s.box(bx, note_y, 220.0, height, '#fff7d6', '#d4b84a', 1)]))
+        note_out.append(s.item(nt.id, (bx, note_y, 220.0, height), [move_prim(q, dx, dy) for q in prims] or [s.box(bx, note_y, 220.0, height, '#fff7d6', '#d4b84a', 1)]))
         note_y += height + 20
     return [*out, *body_out, summary, *note_out], None

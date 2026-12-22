@@ -21,7 +21,7 @@ from typing import Any, Mapping, Sequence
 
 from . import parse, vision
 from . import proc_shared_lii as s
-from .proc_qplan import _clean, _issue, _n, _moved, _sized_note, _widest as _widest_ceil, _wrap
+from .proc_support import clean_text, make_issue, move_prim, num_text, sized_note, widest_word, wrap_text
 
 RESPONSES = ('mitigate', 'accept', 'transfer', 'avoid', 'monitor')
 STATUSES = ('open', 'in progress', 'done')
@@ -49,21 +49,21 @@ def analyse(inputs: Sequence[Mapping[str, Any]], system: Any, purpose: Any, stag
     issues: list[dict[str, Any]] = []
     stages = items_of(stages_text)
     names = [same(n) for n in stages]
-    if not _clean(system):
-        issues.append(_issue('DDN-AIR-SYSTEM', 'No system name is written (air_system)', None, incomplete=True))
-    if not _clean(purpose):
-        issues.append(_issue('DDN-AIR-SYSTEM', 'No purpose is written (air_purpose)', None, incomplete=True))
+    if not clean_text(system):
+        issues.append(make_issue('DDN-AIR-SYSTEM', 'No system name is written (air_system)', None, incomplete=True))
+    if not clean_text(purpose):
+        issues.append(make_issue('DDN-AIR-SYSTEM', 'No purpose is written (air_purpose)', None, incomplete=True))
     if len(set(names)) < len(names):
-        issues.append(_issue('DDN-AIR-STAGES', 'air_stages names a stage twice', None, error=True))
+        issues.append(make_issue('DDN-AIR-STAGES', 'air_stages names a stage twice', None, error=True))
     stakeholders: list[dict[str, Any]] = []
     risks_in: list[Mapping[str, Any]] = []
     for node in inputs:
-        kind = _clean(node.get('kind'))
+        kind = clean_text(node.get('kind'))
         if kind == 'stakeholder':
-            stakeholders.append({'key': node['key'], 'title': _clean(node.get('title')), 'interest': _clean(node.get('interest'))})
+            stakeholders.append({'key': node['key'], 'title': clean_text(node.get('title')), 'interest': clean_text(node.get('interest'))})
         else:
             if kind and kind != 'risk':
-                issues.append(_issue('DDN-AIR-KIND', 'The kind of an object must be stakeholder or risk', node['key'], error=True))
+                issues.append(make_issue('DDN-AIR-KIND', 'The kind of an object must be stakeholder or risk', node['key'], error=True))
             risks_in.append(node)
     lookup = lambda text: text.strip().lower()
     known = {lookup(st['title']) for st in stakeholders if lookup(st['title'])}
@@ -74,46 +74,46 @@ def analyse(inputs: Sequence[Mapping[str, Any]], system: Any, purpose: Any, stag
         ident = same(st['title'])
         if ident:
             if ident in seen_s:
-                issues.append(_issue('DDN-AIR-DUPLICATE', 'Two stakeholders have the same title: %s' % st['title'], st['key']))
+                issues.append(make_issue('DDN-AIR-DUPLICATE', 'Two stakeholders have the same title: %s' % st['title'], st['key']))
             else:
                 seen_s.add(ident)
     risks: list[dict[str, Any]] = []
     for i, node in enumerate(risks_in):
         key = node['key']
-        listed, stage, response, status = items_of(node.get('stakeholders')), _clean(node.get('stage')), _clean(node.get('response')), _clean(node.get('status'))
-        evaluation, action, title = _clean(node.get('evaluation')), _clean(node.get('action')), _clean(node.get('title'))
+        listed, stage, response, status = items_of(node.get('stakeholders')), clean_text(node.get('stage')), clean_text(node.get('response')), clean_text(node.get('status'))
+        evaluation, action, title = clean_text(node.get('evaluation')), clean_text(node.get('action')), clean_text(node.get('title'))
         ok = response in RESPONSES
         if not listed:
-            issues.append(_issue('DDN-AIR-STAKEHOLDER', 'This risk names no stakeholder', key))
+            issues.append(make_issue('DDN-AIR-STAKEHOLDER', 'This risk names no stakeholder', key))
         for n in listed:
             if lookup(n) not in known:
-                issues.append(_issue('DDN-AIR-STAKEHOLDER', 'The stakeholder "%s" is not a stakeholder of this view' % n, key, error=True))
+                issues.append(make_issue('DDN-AIR-STAKEHOLDER', 'The stakeholder "%s" is not a stakeholder of this view' % n, key, error=True))
         if not stage:
-            issues.append(_issue('DDN-AIR-STAGE', 'This risk has no stage', key))
+            issues.append(make_issue('DDN-AIR-STAGE', 'This risk has no stage', key))
         elif stages and same(stage) not in names:
-            issues.append(_issue('DDN-AIR-STAGE', 'The stage "%s" is not one of air_stages' % stage, key, error=True))
+            issues.append(make_issue('DDN-AIR-STAGE', 'The stage "%s" is not one of air_stages' % stage, key, error=True))
         if not response:
-            issues.append(_issue('DDN-AIR-RESPONSE', 'This risk has no response', key, incomplete=True))
+            issues.append(make_issue('DDN-AIR-RESPONSE', 'This risk has no response', key, incomplete=True))
         elif not ok:
-            issues.append(_issue('DDN-AIR-RESPONSE', 'The response "%s" is not one of mitigate, accept, transfer, avoid, monitor' % response, key, error=True))
+            issues.append(make_issue('DDN-AIR-RESPONSE', 'The response "%s" is not one of mitigate, accept, transfer, avoid, monitor' % response, key, error=True))
         else:
             counts[response] += 1
         if response in ('accept', 'monitor') and not evaluation:
-            issues.append(_issue('DDN-AIR-EVALUATION', 'A response was chosen without an evaluation', key))
+            issues.append(make_issue('DDN-AIR-EVALUATION', 'A response was chosen without an evaluation', key))
         if response in ('mitigate', 'transfer', 'avoid') and not action:
-            issues.append(_issue('DDN-AIR-ACTION', 'The response %s has no action' % response, key))
+            issues.append(make_issue('DDN-AIR-ACTION', 'The response %s has no action' % response, key))
         if status and status not in STATUSES:
-            issues.append(_issue('DDN-AIR-STATUS', 'The status "%s" is not one of open, in progress, done' % status, key, error=True))
+            issues.append(make_issue('DDN-AIR-STATUS', 'The status "%s" is not one of open, in progress, done' % status, key, error=True))
         ident = same(title)
         if ident:
             if ident in seen_r:
-                issues.append(_issue('DDN-AIR-DUPLICATE', 'Two risks have the same title: %s' % title, key))
+                issues.append(make_issue('DDN-AIR-DUPLICATE', 'Two risks have the same title: %s' % title, key))
             else:
                 seen_r.add(ident)
-        risks.append({'key': key, 'number': i + 1, 'title': title, 'stakeholders': listed, 'stage': stage, 'framework': _clean(node.get('framework')), 'evaluation': evaluation,
-                      'response': response, 'known': ok, 'action': action, 'status': status, 'note': _clean(node.get('note'))})
+        risks.append({'key': key, 'number': i + 1, 'title': title, 'stakeholders': listed, 'stage': stage, 'framework': clean_text(node.get('framework')), 'evaluation': evaluation,
+                      'response': response, 'known': ok, 'action': action, 'status': status, 'note': clean_text(node.get('note'))})
     if not risks:
-        issues.append(_issue('DDN-AIR-EMPTY', 'No risk is written', None))
+        issues.append(make_issue('DDN-AIR-EMPTY', 'No risk is written', None))
     return {'stages': stages, 'stakeholders': stakeholders, 'risks': risks, 'counts': counts, 'issues': issues}
 
 
@@ -155,36 +155,36 @@ def build(view: parse.Record, document: Mapping[str, Any], diagnostics: list[dic
     left, top = 32.0, 64.0
     need = lambda w: w + 2 * CELL_PAD
     chip_w = lambda word: _whole(word, SMALL) + 26
-    col_max = lambda c, *widths: max([BASE[c], need(_widest_ceil(HEADS[c], SMALL)), *[need(w) for w in widths]])
+    col_max = lambda c, *widths: max([BASE[c], need(widest_word(HEADS[c], SMALL)), *[need(w) for w in widths]])
     col_w = [
         col_max(0, _whole(str(len(risks)), TITLE)),
-        col_max(1, *[w for r in risks for w in (_widest_ceil(r['title'], TEXT), _widest_ceil(r['note'], SMALL))]),
-        col_max(2, *[_widest_ceil(t, TEXT) for r in risks for t in r['stakeholders']]),
-        col_max(3, *[_widest_ceil(r['stage'], TEXT) for r in risks]),
-        col_max(4, *[_widest_ceil(r['framework'], TEXT) for r in risks]),
-        col_max(5, *[_widest_ceil(r['evaluation'], TEXT) for r in risks]),
-        max([BASE[6], need(_widest_ceil('Response', SMALL)), *[need(chip_w(r['response'])) for r in risks if r['response']]]),
-        col_max(7, *[_widest_ceil(r['action'], TEXT) for r in risks]),
-        col_max(8, _whole('in progress', TEXT), *[_widest_ceil(r['status'], TEXT) for r in risks]),
+        col_max(1, *[w for r in risks for w in (widest_word(r['title'], TEXT), widest_word(r['note'], SMALL))]),
+        col_max(2, *[widest_word(t, TEXT) for r in risks for t in r['stakeholders']]),
+        col_max(3, *[widest_word(r['stage'], TEXT) for r in risks]),
+        col_max(4, *[widest_word(r['framework'], TEXT) for r in risks]),
+        col_max(5, *[widest_word(r['evaluation'], TEXT) for r in risks]),
+        max([BASE[6], need(widest_word('Response', SMALL)), *[need(chip_w(r['response'])) for r in risks if r['response']]]),
+        col_max(7, *[widest_word(r['action'], TEXT) for r in risks]),
+        col_max(8, _whole('in progress', TEXT), *[widest_word(r['status'], TEXT) for r in risks]),
     ]
     table_w = sum(col_w)
     table_x = left
     col_x = [table_x + sum(col_w[:c]) for c in range(9)]
     boxes = []
     for name in stages:
-        lines = _wrap(name, CHIP_MAX - 2 * CHIP_PAD, TEXT)
+        lines = wrap_text(name, CHIP_MAX - 2 * CHIP_PAD, TEXT)
         boxes.append({'lines': lines, 'width': max(_whole(ln, TEXT) for ln in lines) + 2 * CHIP_PAD, 'height': max(24.0, 10 + LINE * len(lines))})
     chips = []
     for st in result['stakeholders']:
-        t, i = _wrap(st['title'], CHIP_MAX - 2 * CHIP_PAD, TEXT), _wrap(st['interest'], CHIP_MAX - 2 * CHIP_PAD, SMALL)
+        t, i = wrap_text(st['title'], CHIP_MAX - 2 * CHIP_PAD, TEXT), wrap_text(st['interest'], CHIP_MAX - 2 * CHIP_PAD, SMALL)
         chips.append({'s': st, 't': t, 'i': i, 'width': max([0.0, *[_whole(ln, TEXT) for ln in t], *[_whole(ln, SMALL) for ln in i]]) + 2 * CHIP_PAD,
                       'height': max(28.0, 2 * CARD_PAD + LINE * len(t) + (2 + SMALL_LINE * len(i) if i else 0))})
-    band_w = max([table_w, 360.0, _widest_ceil(system, 16) + 2 * PAD, _widest_ceil(purpose, TITLE) + 2 * PAD, _widest_ceil(note, SMALL) + 2 * PAD,
+    band_w = max([table_w, 360.0, widest_word(system, 16) + 2 * PAD, widest_word(purpose, TITLE) + 2 * PAD, widest_word(note, SMALL) + 2 * PAD,
                   *[b['width'] for b in boxes], *[c['width'] for c in chips]])
     band_text = band_w - 2 * PAD
-    sys_lines = _wrap(system, band_text, 16) if system else []
-    pur_lines = _wrap(purpose, band_text, TITLE) if purpose else []
-    note_lines = _wrap(note, band_text, SMALL) if note else []
+    sys_lines = wrap_text(system, band_text, 16) if system else []
+    pur_lines = wrap_text(purpose, band_text, TITLE) if purpose else []
+    note_lines = wrap_text(note, band_text, SMALL) if note else []
     out: list[dict[str, Any]] = []
     y = top
     if sys_lines or pur_lines or note_lines:
@@ -229,7 +229,7 @@ def build(view: parse.Record, document: Mapping[str, Any], diagnostics: list[dic
                 prims.append(_bold(ln, bx + CHIP_PAD, by + py + 5 + TEXT + LINE * j, TEXT))
             if arrow:
                 ay = by + py + box['height'] / 2
-                prims.append(s.path('M%s,%sH%s' % (_n(bx - ARROW + 3), _n(ay), _n(bx - 3)), 'none', arrow_ink, 1.5))
+                prims.append(s.path('M%s,%sH%s' % (num_text(bx - ARROW + 3), num_text(ay), num_text(bx - 3)), 'none', arrow_ink, 1.5))
                 prims.append(s.polygon([(bx - 2, ay), (bx - 7, ay - 3), (bx - 7, ay + 3)], arrow_ink, arrow_ink, 1))
         out.append(s.item('view', (left, y, band_w, height), prims))
         y += height + BLOCK_GAP
@@ -254,7 +254,7 @@ def build(view: parse.Record, document: Mapping[str, Any], diagnostics: list[dic
             cx += c['width']
             line_h = max(line_h, c['height'])
         y = cy + line_h + BLOCK_GAP
-    head_lines = [_wrap(h, col_w[c] - 2 * CELL_PAD, SMALL) for c, h in enumerate(HEADS)]
+    head_lines = [wrap_text(h, col_w[c] - 2 * CELL_PAD, SMALL) for c, h in enumerate(HEADS)]
     head_h = max(28.0, 2 * CELL_PAD + SMALL_LINE * max(len(h) for h in head_lines))
     head_prims: list[dict[str, Any]] = []
     for c in range(9):
@@ -265,9 +265,9 @@ def build(view: parse.Record, document: Mapping[str, Any], diagnostics: list[dic
     ry = y + head_h
     for r in risks:
         inner = lambda c: col_w[c] - 2 * CELL_PAD
-        title_l, note_l = _wrap(r['title'], inner(1), TEXT), _wrap(r['note'], inner(1), SMALL)
-        stake_l = [ln for t in r['stakeholders'] for ln in _wrap(t, inner(2), TEXT)]
-        cells = [(c, _wrap(t, inner(c), TEXT)) for c, t in ((3, r['stage']), (4, r['framework']), (5, r['evaluation']), (7, r['action']), (8, r['status']))]
+        title_l, note_l = wrap_text(r['title'], inner(1), TEXT), wrap_text(r['note'], inner(1), SMALL)
+        stake_l = [ln for t in r['stakeholders'] for ln in wrap_text(t, inner(2), TEXT)]
+        cells = [(c, wrap_text(t, inner(c), TEXT)) for c, t in ((3, r['stage']), (4, r['framework']), (5, r['evaluation']), (7, r['action']), (8, r['status']))]
         height = max(MIN_ROW, 2 * CELL_PAD + LINE * len(title_l) + SMALL_LINE * len(note_l), 2 * CELL_PAD + LINE * len(stake_l), *[2 * CELL_PAD + LINE * len(ln) for _, ln in cells],
                      2 * CELL_PAD + RCHIP_H if r['response'] else 0)
         p: list[dict[str, Any]] = [s.rounded(col_x[c], ry, col_w[c], height, '#f1f5f9' if c < 2 else '#ffffff', PALE, 4, 1) for c in range(9)]
@@ -300,13 +300,13 @@ def build(view: parse.Record, document: Mapping[str, Any], diagnostics: list[dic
     appearance = {u['target']: u['props'] for u in view.uses}
     for nt in notes:
         prims, height = cards[nt.id]
-        sized = _sized_note(nt, appearance.get(nt.id, {}), view)
+        sized = sized_note(nt, appearance.get(nt.id, {}), view)
         if sized is not None:
             prims, height = sized
         height = height or 80.0
         bx = left + max(band_w, table_w) + 24
         first = next((q for q in prims if q['kind'] == 'rect'), None)
         dx, dy = (bx - first['bounds']['x'], note_y - first['bounds']['y']) if first else (0.0, 0.0)
-        note_out.append(s.item(nt.id, (bx, note_y, 220.0, height), [_moved(q, dx, dy) for q in prims] or [s.box(bx, note_y, 220.0, height, '#fff7d6', '#d4b84a', 1)]))
+        note_out.append(s.item(nt.id, (bx, note_y, 220.0, height), [move_prim(q, dx, dy) for q in prims] or [s.box(bx, note_y, 220.0, height, '#fff7d6', '#d4b84a', 1)]))
         note_y += height + 20
     return [*out, *note_out], None

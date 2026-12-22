@@ -17,9 +17,9 @@ from typing import Any, Mapping, Sequence
 from . import parse
 from .proc_sheets_common import (BLUE, DASH, GREEN, AMBER, LINE, PAD, PALE, PALE_AMBER, PALE_BLUE, PALE_GREEN, PALE_VIOLET, SLATE, VIOLET, Entry, Sheet, build as build_sheet, cut,
                                  label, rounded, wrap)
-from .proc_qplan import _issue
 from .proc_agile_common import option
 from .proc_sheets_common import _meta, _selected, text as _text
+from .proc_support import make_issue
 from .relations import label_width
 
 PROFILE = 'review.sheet@1'
@@ -86,7 +86,7 @@ def _checked_links(view: parse.Record, document: Mapping[str, Any], kinds: Mappi
         if (kinds[pair[0]], kinds[pair[1]]) in allowed:
             good.add(pair)
         else:
-            out.append(_issue(code, message, pair[0], error=True))
+            out.append(make_issue(code, message, pair[0], error=True))
     return good
 
 
@@ -95,7 +95,7 @@ def _issues(view: parse.Record, document: Mapping[str, Any]) -> list[dict[str, A
     an unknown kind and a link joining another pair are errors; the rest are warnings."""
     out: list[dict[str, Any]] = []
     if not option(view, 'sprint_goal'):
-        out.append(_issue('DDN-REVIEW-GOAL', 'A review sheet needs a sprint goal: set the view option sprint_goal', None, incomplete=True))
+        out.append(make_issue('DDN-REVIEW-GOAL', 'A review sheet needs a sprint goal: set the view option sprint_goal', None, incomplete=True))
     kinds: dict[str, str] = {}
     for n in (n for n in _selected(view, document)[0] if n.role == 'object'):
         m = _meta(n, 'x_review')
@@ -103,19 +103,19 @@ def _issues(view: parse.Record, document: Mapping[str, Any]) -> list[dict[str, A
         kind = written if written in ('evidence', 'outcome', 'feedback', 'change') else ''
         kinds[n.id] = kind
         if not written:
-            out.append(_issue('DDN-REVIEW-KIND', 'This entry has no kind: set x_review.kind to evidence, outcome, feedback or change', n.id, incomplete=True))
+            out.append(make_issue('DDN-REVIEW-KIND', 'This entry has no kind: set x_review.kind to evidence, outcome, feedback or change', n.id, incomplete=True))
         elif not kind:
-            out.append(_issue('DDN-REVIEW-KIND', 'kind is evidence, outcome, feedback or change, and "%s" is none of them' % written, n.id, error=True))
+            out.append(make_issue('DDN-REVIEW-KIND', 'kind is evidence, outcome, feedback or change, and "%s" is none of them' % written, n.id, error=True))
         if status:
             if kind and kind != 'change':
-                out.append(_issue('DDN-REVIEW-STATUS', 'A status is read on a proposed backlog change only', n.id))
+                out.append(make_issue('DDN-REVIEW-STATUS', 'A status is read on a proposed backlog change only', n.id))
             elif status not in STATUSES:
-                out.append(_issue('DDN-REVIEW-STATUS', 'status is proposed, accepted or declined; any other word is not drawn', n.id))
+                out.append(make_issue('DDN-REVIEW-STATUS', 'status is proposed, accepted or declined; any other word is not drawn', n.id))
     good = _checked_links(view, document, kinds, SHEET.links, 'DDN-REVIEW-LINK', 'A link goes from evidence to an outcome or from feedback to a change, and this one joins another pair', out)
     supported = {z for _a, z in good if kinds[z] == 'outcome'}
     for key, kind in kinds.items():
         if kind == 'outcome' and key not in supported:
-            out.append(_issue('DDN-REVIEW-EVIDENCE', 'Outcome claimed without linked evidence: link evidence to this outcome', key))
+            out.append(make_issue('DDN-REVIEW-EVIDENCE', 'Outcome claimed without linked evidence: link evidence to this outcome', key))
     return out
 
 def build(view: parse.Record, document: Mapping[str, Any], diagnostics: list[dict[str, Any]]) -> tuple[list[dict[str, Any]], tuple[float, float] | None] | None:

@@ -21,7 +21,7 @@ from typing import Any, Mapping, Sequence
 from . import parse, vision
 from . import proc_shared_lii as s
 from .proc_burndown import axis as _axis
-from .proc_qplan import _bold, _clean, _issue, _moved, _sized_note, _widest, _wrap
+from .proc_support import bold_label, clean_text, make_issue, move_prim, sized_note, widest_word, wrap_text
 
 SEVERITIES = ('info', 'warning', 'critical')
 PAD, CARD_PAD, TITLE, TITLE_LINE, TEXT, LINE, SMALL, SMALL_LINE, CELL_PAD, MIN_ROW, BLOCK_GAP, HEAD, RCHIP_H, BAR, MARK_ROW, LABEL_GAP = (
@@ -74,19 +74,19 @@ def analyse(inputs: Sequence[Mapping[str, Any]], board: Any, asof: Any, stale_op
     sources: list[dict[str, Any]] = []
     events: list[dict[str, Any]] = []
     others: list[dict[str, Any]] = []
-    if not _clean(board):
-        issues.append(_issue('DDN-MON-BOARD', 'No snapshot name is written (mon_board)', None, incomplete=True))
-    if not _clean(asof):
-        issues.append(_issue('DDN-MON-BOARD', 'No as-of moment is written (mon_asof)', None, incomplete=True))
+    if not clean_text(board):
+        issues.append(make_issue('DDN-MON-BOARD', 'No snapshot name is written (mon_board)', None, incomplete=True))
+    if not clean_text(asof):
+        issues.append(make_issue('DDN-MON-BOARD', 'No as-of moment is written (mon_asof)', None, incomplete=True))
     stale = None
     if stale_option is not None:
         stale = _num(stale_option)
         if stale is None or stale <= 0:
-            issues.append(_issue('DDN-MON-VALUE', 'mon_stale must be a finite number above 0 (minutes), and %s is not one' % _js(stale_option), None, error=True))
+            issues.append(make_issue('DDN-MON-VALUE', 'mon_stale must be a finite number above 0 (minutes), and %s is not one' % _js(stale_option), None, error=True))
             stale = None
 
     def bad(key: str, message: str) -> None:
-        issues.append(_issue('DDN-MON-VALUE', message, key, error=True))
+        issues.append(make_issue('DDN-MON-VALUE', message, key, error=True))
 
     def numeric(key: str, name: str, v: Any) -> float | None:
         if v is None:
@@ -96,43 +96,43 @@ def analyse(inputs: Sequence[Mapping[str, Any]], board: Any, asof: Any, stale_op
             bad(key, '%s must be a finite number, and "%s" is not one' % (name, _js(v)))
         return n
 
-    titles = {_same(str(i.get('title') or '')) for i in inputs if not _clean(i.get('kind')) or _clean(i.get('kind')) == 'source'}
+    titles = {_same(str(i.get('title') or '')) for i in inputs if not clean_text(i.get('kind')) or clean_text(i.get('kind')) == 'source'}
     for node in inputs:
         key = node['key']
-        kind = _clean(node.get('kind'))
+        kind = clean_text(node.get('kind'))
         if kind == 'event':
-            severity, source = _clean(node.get('severity')), _clean(node.get('source'))
+            severity, source = clean_text(node.get('severity')), clean_text(node.get('source'))
             if severity and severity not in SEVERITIES:
-                issues.append(_issue('DDN-MON-SEVERITY', 'The severity "%s" is not info, warning or critical' % severity, key, error=True))
+                issues.append(make_issue('DDN-MON-SEVERITY', 'The severity "%s" is not info, warning or critical' % severity, key, error=True))
             if source and _same(source) not in titles:
-                issues.append(_issue('DDN-MON-SOURCE', 'The source "%s" matches no source title' % source, key))
-            events.append({'key': key, 'title': _clean(node.get('title')), 'time': _clean(node.get('time')), 'source': source, 'severity': severity, 'note': _clean(node.get('note'))})
+                issues.append(make_issue('DDN-MON-SOURCE', 'The source "%s" matches no source title' % source, key))
+            events.append({'key': key, 'title': clean_text(node.get('title')), 'time': clean_text(node.get('time')), 'source': source, 'severity': severity, 'note': clean_text(node.get('note'))})
             continue
         if kind and kind != 'source':
-            issues.append(_issue('DDN-MON-KIND', 'The kind must be source or event', key, error=True))
-            others.append({'key': key, 'title': _clean(node.get('title')), 'kind': kind})
+            issues.append(make_issue('DDN-MON-KIND', 'The kind must be source or event', key, error=True))
+            others.append({'key': key, 'title': clean_text(node.get('title')), 'kind': kind})
             continue
-        title = _clean(node.get('title'))
+        title = clean_text(node.get('title'))
         value, age = numeric(key, 'value', node.get('value')), numeric(key, 'age', node.get('age'))
         warn, crit = numeric(key, 'warn', node.get('warn')), numeric(key, 'crit', node.get('crit'))
         lo, hi = numeric(key, 'min', node.get('min')), numeric(key, 'max', node.get('max'))
         if age is not None and age < 0:
             bad(key, 'age must not be negative')
-        bad_word = _clean(node.get('bad'))
+        bad_word = clean_text(node.get('bad'))
         direction = 'below' if bad_word == 'below' else 'above'
         bad_ok = not bad_word or bad_word in ('above', 'below')
         if not bad_ok:
-            issues.append(_issue('DDN-MON-THRESHOLD', 'bad must be above or below, and "%s" is neither' % bad_word, key, error=True))
+            issues.append(make_issue('DDN-MON-THRESHOLD', 'bad must be above or below, and "%s" is neither' % bad_word, key, error=True))
         if warn is not None and crit is not None and (_r12(warn) > _r12(crit) if direction == 'above' else _r12(warn) < _r12(crit)):
-            issues.append(_issue('DDN-MON-THRESHOLD', 'With bad above, warn must not be greater than crit' if direction == 'above' else 'With bad below, warn must not be less than crit', key, error=True))
+            issues.append(make_issue('DDN-MON-THRESHOLD', 'With bad above, warn must not be greater than crit' if direction == 'above' else 'With bad below, warn must not be less than crit', key, error=True))
         if title:
             k = _same(title)
             if k in seen:
-                issues.append(_issue('DDN-MON-DUPLICATE', 'Two sources are called "%s"' % title, key))
+                issues.append(make_issue('DDN-MON-DUPLICATE', 'Two sources are called "%s"' % title, key))
             else:
                 seen.add(k)
         if node.get('value') is None:
-            issues.append(_issue('DDN-MON-VALUE', 'This source has no value', key))
+            issues.append(make_issue('DDN-MON-VALUE', 'This source has no value', key))
 
         def hit(t: float, v: float) -> bool:
             return _r12(v) >= _r12(t) if direction == 'above' else _r12(v) <= _r12(t)
@@ -154,14 +154,14 @@ def analyse(inputs: Sequence[Mapping[str, Any]], board: Any, asof: Any, stale_op
         if _r12(lo) < _r12(hi):
             rng = {'min': lo, 'max': hi}
         elif node.get('min') is not None or node.get('max') is not None:
-            issues.append(_issue('DDN-MON-RANGE', 'min (%s) must be less than max (%s)' % (shown(lo), shown(hi)), key, error=True))
+            issues.append(make_issue('DDN-MON-RANGE', 'min (%s) must be less than max (%s)' % (shown(lo), shown(hi)), key, error=True))
         off = '' if value is None or rng is None else 'low' if _r12(value) < _r12(rng['min']) else 'high' if _r12(value) > _r12(rng['max']) else ''
-        sources.append({'key': key, 'title': title, 'unit': _clean(node.get('unit')), 'observed': _clean(node.get('observed')), 'note': _clean(node.get('note')), 'value': value,
+        sources.append({'key': key, 'title': title, 'unit': clean_text(node.get('unit')), 'observed': clean_text(node.get('observed')), 'note': clean_text(node.get('note')), 'value': value,
                         'written': _js(node.get('value')) if value is None and node.get('value') is not None else '', 'age': age,
                         'age_written': _js(node.get('age')) if age is None and node.get('age') is not None else '', 'warn': warn, 'crit': crit, 'bad': direction,
                         'state': state, 'fresh': fresh, 'range': rng, 'off': off, 'scale': any(node.get(n) is not None for n in ('value', 'warn', 'crit', 'min', 'max'))})
     if not sources and not events and not others:
-        issues.append(_issue('DDN-MON-EMPTY', 'No source and no event is written', None))
+        issues.append(make_issue('DDN-MON-EMPTY', 'No source and no event is written', None))
     counts = {'ok': sum(1 for x in sources if x['state'] == 'ok'), 'warning': sum(1 for x in sources if x['state'] == 'warning'),
               'critical': sum(1 for x in sources if x['state'] == 'critical'), 'stale': sum(1 for x in sources if x['fresh'] == 'stale')}
     return {'sources': sources, 'events': events, 'others': others, 'stale': stale, 'counts': counts, 'issues': issues}
@@ -185,7 +185,7 @@ def _chip_w(word: str) -> float:
 
 def _chip(x: float, y: float, word: str) -> list[dict[str, Any]]:
     colour = DOTS.get(word, LINE_COLOUR)
-    return [s.rounded(x, y, _chip_w(word), RCHIP_H, '#ffffff', colour, 10, 1.5), s.oval(x + 6, y + 6, 8, 8, colour, colour, 1), _bold(word, x + 18, y + 14, SMALL, **{'font-weight': 700})]
+    return [s.rounded(x, y, _chip_w(word), RCHIP_H, '#ffffff', colour, 10, 1.5), s.oval(x + 6, y + 6, 8, 8, colour, colour, 1), bold_label(word, x + 18, y + 14, SMALL, **{'font-weight': 700})]
 
 
 def _labels_of(src: Mapping[str, Any]) -> list[dict[str, Any]]:
@@ -250,21 +250,21 @@ def build(view: parse.Record, document: Mapping[str, Any], diagnostics: list[dic
         return shown(src['age']) + ' min' if src['age'] is not None else src['age_written']
 
     def s_max(c: int, *widths: float) -> float:
-        return max(S_BASE[c], need(_widest(S_HEADS[c], SMALL)), *[need(w) for w in widths])
+        return max(S_BASE[c], need(widest_word(S_HEADS[c], SMALL)), *[need(w) for w in widths])
 
     s_w = [
-        s_max(0, *[w for x in sources for w in (_widest(x['title'], TEXT), _widest(x['observed'], SMALL))]),
-        s_max(1, *[_widest(value_text(x), TEXT) for x in sources]),
+        s_max(0, *[w for x in sources for w in (widest_word(x['title'], TEXT), widest_word(x['observed'], SMALL))]),
+        s_max(1, *[widest_word(value_text(x), TEXT) for x in sources]),
         s_max(2, *[w for x in sources for w in ((_chip_w(x['state']) if x['state'] else 0.0), *([_whole(l['text'], SMALL) for l in _labels_of(x)] if x['scale'] else []))]),
-        s_max(3, *[w for x in sources for w in (_widest(age_text(x), TEXT), _chip_w(x['fresh']) if x['fresh'] else 0.0)]),
-        s_max(4, *[_widest(x['note'], TEXT) for x in sources]),
+        s_max(3, *[w for x in sources for w in (widest_word(age_text(x), TEXT), _chip_w(x['fresh']) if x['fresh'] else 0.0)]),
+        s_max(4, *[widest_word(x['note'], TEXT) for x in sources]),
     ]
 
     def e_max(c: int, *widths: float) -> float:
-        return max(E_BASE[c], need(_widest(E_HEADS[c], SMALL)), *[need(w) for w in widths])
+        return max(E_BASE[c], need(widest_word(E_HEADS[c], SMALL)), *[need(w) for w in widths])
 
-    e_w = [e_max(0, *[_widest(e['time'], TEXT) for e in events]), e_max(1, *[_chip_w(e['severity']) for e in events if e['severity']]), e_max(2, *[_widest(e['source'], TEXT) for e in events]),
-           e_max(3, *[w for e in events for w in (_widest(e['title'], TEXT), _widest(e['note'], SMALL))])]
+    e_w = [e_max(0, *[widest_word(e['time'], TEXT) for e in events]), e_max(1, *[_chip_w(e['severity']) for e in events if e['severity']]), e_max(2, *[widest_word(e['source'], TEXT) for e in events]),
+           e_max(3, *[w for e in events for w in (widest_word(e['title'], TEXT), widest_word(e['note'], SMALL))])]
 
     def at(widths: Sequence[float], c: int) -> float:
         return sum(widths[:c])
@@ -272,11 +272,11 @@ def build(view: parse.Record, document: Mapping[str, Any], diagnostics: list[dic
     s_table, e_table = sum(s_w), sum(e_w)
     asof_text = 'As of ' + asof if asof else ''
     stale_text = 'Stale after %s min' % shown(result['stale']) if result['stale'] is not None else ''
-    band_w = max(s_table, e_table, 360.0, _widest(board, 16) + 2 * PAD, _widest(asof_text, TITLE) + 2 * PAD, _widest(stale_text, TITLE) + 2 * PAD, _widest(note, TITLE) + 2 * PAD)
+    band_w = max(s_table, e_table, 360.0, widest_word(board, 16) + 2 * PAD, widest_word(asof_text, TITLE) + 2 * PAD, widest_word(stale_text, TITLE) + 2 * PAD, widest_word(note, TITLE) + 2 * PAD)
     band_text = band_w - 2 * PAD
     wide = max(band_w, s_table, e_table)
-    board_lines = _wrap(board, band_text, 16) if board else []
-    info_lines = [ln for t in (asof_text, stale_text, note) if t for ln in _wrap(t, band_text, TITLE)]
+    board_lines = wrap_text(board, band_text, 16) if board else []
+    info_lines = [ln for t in (asof_text, stale_text, note) if t for ln in wrap_text(t, band_text, TITLE)]
     out: list[dict[str, Any]] = []
     y = top
     if board_lines or info_lines:
@@ -285,30 +285,30 @@ def build(view: parse.Record, document: Mapping[str, Any], diagnostics: list[dic
         prims = [s.rounded(left, top, band_w, height, '#eff6ff', BLUE, 8, 1.5)]
         by = top + CARD_PAD
         for j, ln in enumerate(board_lines):
-            prims.append(_bold(ln, left + PAD, by + 16 + 20 * j, 16, **{'font-weight': 700}))
+            prims.append(bold_label(ln, left + PAD, by + 16 + 20 * j, 16, **{'font-weight': 700}))
         by += 20 * len(board_lines) + 4 if board_lines else 0
         for j, ln in enumerate(info_lines):
-            prims.append(_bold(ln, left + PAD, by + TITLE + TITLE_LINE * j, TITLE))
+            prims.append(bold_label(ln, left + PAD, by + TITLE + TITLE_LINE * j, TITLE))
         out.append(s.item('view', (left, top, band_w, height), prims))
         y = top + height + BLOCK_GAP
 
     def heading(text: str, empty: bool) -> None:
         nonlocal y
-        prims = [_bold(text, left, y + HEAD, HEAD, **{'font-weight': 700})]
+        prims = [bold_label(text, left, y + HEAD, HEAD, **{'font-weight': 700})]
         if empty:
-            prims.append(_bold('none written', left + PAD, y + HEAD + 9 + 14, TEXT, opacity=0.75))
+            prims.append(bold_label('none written', left + PAD, y + HEAD + 9 + 14, TEXT, opacity=0.75))
         out.append(s.item('view', (left, y, wide, HEAD + 9 + (22 if empty else 0)), prims))
         y += HEAD + 9 + (22 if empty else 0)
 
     def head_row(heads: Sequence[str], widths: Sequence[float]) -> None:
         nonlocal y
-        lines = [_wrap(h, widths[c] - 2 * CELL_PAD, SMALL) for c, h in enumerate(heads)]
+        lines = [wrap_text(h, widths[c] - 2 * CELL_PAD, SMALL) for c, h in enumerate(heads)]
         height = max(28.0, 2 * CELL_PAD + SMALL_LINE * max(len(x) for x in lines))
         p: list[dict[str, Any]] = []
         for c in range(len(heads)):
             p.append(s.rounded(left + at(widths, c), y, widths[c], height, '#f1f5f9', PALE, 4, 1))
             for j, ln in enumerate(lines[c]):
-                p.append(_bold(ln, left + at(widths, c) + CELL_PAD, y + CELL_PAD + SMALL + SMALL_LINE * j, SMALL, **{'font-weight': 700}))
+                p.append(bold_label(ln, left + at(widths, c) + CELL_PAD, y + CELL_PAD + SMALL + SMALL_LINE * j, SMALL, **{'font-weight': 700}))
         out.append(s.item('view', (left, y, sum(widths), height), p))
         y += height
 
@@ -323,8 +323,8 @@ def build(view: parse.Record, document: Mapping[str, Any], diagnostics: list[dic
                 return left + at(s_w, c) + CELL_PAD
 
             p: list[dict[str, Any]] = []
-            title_l, obs_l = _wrap(src['title'], inner(0), TEXT), _wrap(src['observed'], inner(0), SMALL)
-            val_l, age_l, note_l = _wrap(value_text(src), inner(1), TEXT), _wrap(age_text(src), inner(3), TEXT), _wrap(src['note'], inner(4), TEXT)
+            title_l, obs_l = wrap_text(src['title'], inner(0), TEXT), wrap_text(src['observed'], inner(0), SMALL)
+            val_l, age_l, note_l = wrap_text(value_text(src), inner(1), TEXT), wrap_text(age_text(src), inner(3), TEXT), wrap_text(src['note'], inner(4), TEXT)
             bar_w = inner(2)
             labels = _place_labels(src, bar_w) if src['scale'] else []
             rows_n = max(l['row'] for l in labels) + 1 if labels else 0
@@ -336,11 +336,11 @@ def build(view: parse.Record, document: Mapping[str, Any], diagnostics: list[dic
             for c in range(5):
                 p.append(s.rounded(left + at(s_w, c), ry, s_w[c], height, '#f1f5f9' if c == 0 else '#ffffff', PALE, 4, 1))
             for j, ln in enumerate(title_l):
-                p.append(_bold(ln, cx(0), ry + CELL_PAD + TEXT + LINE * j, TEXT))
+                p.append(bold_label(ln, cx(0), ry + CELL_PAD + TEXT + LINE * j, TEXT))
             for j, ln in enumerate(obs_l):
-                p.append(_bold(ln, cx(0), ry + CELL_PAD + LINE * len(title_l) + SMALL + SMALL_LINE * j, SMALL, opacity=0.75))
+                p.append(bold_label(ln, cx(0), ry + CELL_PAD + LINE * len(title_l) + SMALL + SMALL_LINE * j, SMALL, opacity=0.75))
             for j, ln in enumerate(val_l):
-                p.append(_bold(ln, cx(1), ry + CELL_PAD + TEXT + LINE * j, TEXT))
+                p.append(bold_label(ln, cx(1), ry + CELL_PAD + TEXT + LINE * j, TEXT))
             if src['state']:
                 p += _chip(cx(2), ry + CELL_PAD, src['state'])
             if src['scale']:
@@ -359,15 +359,15 @@ def build(view: parse.Record, document: Mapping[str, Any], diagnostics: list[dic
                         mx = pos(src['value'])
                         p.append(s.polygon([(mx, bar_y - 1), (mx - 5, bar_y - 9), (mx + 5, bar_y - 9)], box_ink, 'none', 0))
                         if src['off']:
-                            p.append(_bold('off scale', mx - 8 - _whole('off scale', SMALL) if src['off'] == 'high' else mx + 8, bar_y - 3, SMALL, opacity=0.75))
+                            p.append(bold_label('off scale', mx - 8 - _whole('off scale', SMALL) if src['off'] == 'high' else mx + 8, bar_y - 3, SMALL, opacity=0.75))
                 for l in labels:
-                    p.append(_bold(l['text'], bx + l['x0'], bar_y + BAR + 5 + SMALL + SMALL_LINE * l['row'], SMALL, opacity=0.75))
+                    p.append(bold_label(l['text'], bx + l['x0'], bar_y + BAR + 5 + SMALL + SMALL_LINE * l['row'], SMALL, opacity=0.75))
             for j, ln in enumerate(age_l):
-                p.append(_bold(ln, cx(3), ry + CELL_PAD + TEXT + LINE * j, TEXT))
+                p.append(bold_label(ln, cx(3), ry + CELL_PAD + TEXT + LINE * j, TEXT))
             if src['fresh']:
                 p += _chip(cx(3), ry + CELL_PAD + LINE * len(age_l) + 4, src['fresh'])
             for j, ln in enumerate(note_l):
-                p.append(_bold(ln, cx(4), ry + CELL_PAD + TEXT + LINE * j, TEXT))
+                p.append(bold_label(ln, cx(4), ry + CELL_PAD + TEXT + LINE * j, TEXT))
             out.append(s.item(src['key'] if src['key'] in by_key else 'view', (left, ry, s_table, height), p))
             y += height
     y += BLOCK_GAP
@@ -382,48 +382,48 @@ def build(view: parse.Record, document: Mapping[str, Any], diagnostics: list[dic
                 return left + at(e_w, c) + CELL_PAD
 
             p = []
-            time_l, src_l = _wrap(ev['time'], e_inner(0), TEXT), _wrap(ev['source'], e_inner(2), TEXT)
-            title_l, note_l = _wrap(ev['title'], e_inner(3), TEXT), _wrap(ev['note'], e_inner(3), SMALL)
+            time_l, src_l = wrap_text(ev['time'], e_inner(0), TEXT), wrap_text(ev['source'], e_inner(2), TEXT)
+            title_l, note_l = wrap_text(ev['title'], e_inner(3), TEXT), wrap_text(ev['note'], e_inner(3), SMALL)
             height = max(MIN_ROW, 2 * CELL_PAD + LINE * len(time_l), 2 * CELL_PAD + RCHIP_H if ev['severity'] else 0, 2 * CELL_PAD + LINE * len(src_l), 2 * CELL_PAD + LINE * len(title_l) + SMALL_LINE * len(note_l))
             ry = y
             for c in range(4):
                 p.append(s.rounded(left + at(e_w, c), ry, e_w[c], height, '#f1f5f9' if c == 0 else '#ffffff', PALE, 4, 1))
             for j, ln in enumerate(time_l):
-                p.append(_bold(ln, ex(0), ry + CELL_PAD + TEXT + LINE * j, TEXT))
+                p.append(bold_label(ln, ex(0), ry + CELL_PAD + TEXT + LINE * j, TEXT))
             if ev['severity']:
                 p += _chip(ex(1), ry + CELL_PAD, ev['severity'])
             for j, ln in enumerate(src_l):
-                p.append(_bold(ln, ex(2), ry + CELL_PAD + TEXT + LINE * j, TEXT))
+                p.append(bold_label(ln, ex(2), ry + CELL_PAD + TEXT + LINE * j, TEXT))
             for j, ln in enumerate(title_l):
-                p.append(_bold(ln, ex(3), ry + CELL_PAD + TEXT + LINE * j, TEXT))
+                p.append(bold_label(ln, ex(3), ry + CELL_PAD + TEXT + LINE * j, TEXT))
             for j, ln in enumerate(note_l):
-                p.append(_bold(ln, ex(3), ry + CELL_PAD + LINE * len(title_l) + SMALL + SMALL_LINE * j, SMALL, opacity=0.75))
+                p.append(bold_label(ln, ex(3), ry + CELL_PAD + LINE * len(title_l) + SMALL + SMALL_LINE * j, SMALL, opacity=0.75))
             out.append(s.item(ev['key'] if ev['key'] in by_key else 'view', (left, ry, e_table, height), p))
             y += height
     if others:
         y += BLOCK_GAP
         heading('Kind not understood', False)
         for o in others:
-            lines = _wrap(o['title'] + ' (kind written: %s)' % o['kind'], wide - 2 * PAD, TEXT)
+            lines = wrap_text(o['title'] + ' (kind written: %s)' % o['kind'], wide - 2 * PAD, TEXT)
             height = 2 * 2 + LINE * len(lines)
-            p = [_bold(ln, left + PAD, y + 2 + TEXT + LINE * j, TEXT) for j, ln in enumerate(lines)]
+            p = [bold_label(ln, left + PAD, y + 2 + TEXT + LINE * j, TEXT) for j, ln in enumerate(lines)]
             out.append(s.item(o['key'] if o['key'] in by_key else 'view', (left, y, wide, height), p))
             y += height
     cap = caption(result)
     cap_w, cap_y = s.estimate(cap, 13) + 16, y + 24
-    out.append(s.item('view', (left, cap_y, cap_w, 28.0), [s.rounded(left, cap_y, cap_w, 28.0, '#f8fafc', LINE_COLOUR, 6, 1), _bold(cap, left + 8, cap_y + 19, 13, **{'font-weight': 600})]))
+    out.append(s.item('view', (left, cap_y, cap_w, 28.0), [s.rounded(left, cap_y, cap_w, 28.0, '#f8fafc', LINE_COLOUR, 6, 1), bold_label(cap, left + 8, cap_y + 19, 13, **{'font-weight': 600})]))
     note_y = top
     cards = s.note_cards(view, elements, relations) if notes else {}
     appearance = {u['target']: u['props'] for u in view.uses}
     for nt in notes:
         prims, height = cards[nt.id]
-        sized = _sized_note(nt, appearance.get(nt.id, {}), view)      # the declared size of a note: the shared note card ignores it (open issue with the DDN team)
+        sized = sized_note(nt, appearance.get(nt.id, {}), view)      # the declared size of a note: the shared note card ignores it (open issue with the DDN team)
         if sized is not None:
             prims, height = sized
         height = height or 80.0
         bx = left + wide + 24
         first = next((q for q in prims if q['kind'] == 'rect'), None)
         dx, dy = (bx - first['bounds']['x'], note_y - first['bounds']['y']) if first else (0.0, 0.0)
-        out.append(s.item(nt.id, (bx, note_y, 220.0, height), [_moved(q, dx, dy) for q in prims] or [s.box(bx, note_y, 220.0, height, '#fff7d6', '#d4b84a', 1)]))
+        out.append(s.item(nt.id, (bx, note_y, 220.0, height), [move_prim(q, dx, dy) for q in prims] or [s.box(bx, note_y, 220.0, height, '#fff7d6', '#d4b84a', 1)]))
         note_y += height + 20
     return out, None
