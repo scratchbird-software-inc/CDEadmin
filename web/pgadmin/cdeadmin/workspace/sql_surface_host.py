@@ -1167,6 +1167,20 @@ def generate_universal_object_sql(
     cols_meta: list[dict[str, Any]] = list(
         props.get('columns') or inspected.get('columns') or []
     )
+    if not cols_meta:
+        # the MySQL-family catalogs keep each table's information_schema.COLUMNS rows, with the server's own column type
+        catalog_rows = (props.get('children') or {}).get('COLUMNS') if isinstance(props.get('children'), Mapping) else None
+        if isinstance(catalog_rows, (list, tuple)):
+            cols_meta = [
+                {
+                    'name': row.get('column_name'),
+                    'native_type': row.get('column_type'),
+                    'nullable': str(row.get('is_nullable') or '').upper() != 'NO',
+                    'key': row.get('column_key') == 'PRI',
+                }
+                for row in sorted((r for r in catalog_rows if isinstance(r, Mapping) and r.get('column_name')),
+                                  key=lambda r: r.get('ordinal_position') or 0)
+            ]
     # If table/view columns weren't on `inspect_resource`, peek 0-row/1-row metadata if available
     if not cols_meta and r_kind in ('table', 'view', 'materialized-view', 'foreign-table'):
         if hasattr(workspace_service, 'read_visual_admin_rows'):
