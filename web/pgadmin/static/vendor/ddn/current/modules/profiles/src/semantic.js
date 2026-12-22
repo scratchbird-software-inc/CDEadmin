@@ -35,6 +35,7 @@ import { computePm } from './pm.js';
 import { computeReq } from './req.js';
 import { computeChg } from './chg.js';
 import { computeMon } from './mon.js';
+import { computeSlr } from './slr.js';
 import { computeCte } from './cte.js';
 import { computeSpag } from './spag.js';
 import { computeOoo } from './ooo.js';
@@ -961,6 +962,13 @@ export function completeProfileDiagnostics(view, records, review = false) {
     if (profileId === 'chg.log@1') {
         // The log name (a warning while drafting, an error in a review), an unknown kind, status or outcome word and an approval record that does not parse or whose decision is not approved, rejected or deferred (errors); a met item that matches no criterion, a scheduled, implemented or closed change with no approved record or with a rejected record, an outcome on a change that has not been implemented, a closed change with no outcome, no plan, no affected objects, an id written twice and an empty log are warnings (the checks are in chg.ts). A missing kind is accepted. An approval is only a written record: nothing here approves, blocks or schedules a change.
         const found = computeChg(nodes.filter(n => role(n) === 'object').map(n => { const x = object(meta(n, 'x_chg')); return { key: key(n), title: text(n.record.title) || text(n.record.name), kind: x.kind, id: x.id, type: x.type, affected: x.affected, plan: x.plan, criteria: x.criteria, met: x.met, approvals: x.approvals, status: x.status, outcome: x.outcome, result: x.result, note: x.note }; }), getPath(view.record, 'projection.options.chg_log'));
+        const targets = new Map(nodes.map(n => [key(n), n.ref]));
+        for (const f of found.issues)
+            issue(f.code, f.message, (f.key ? targets.get(f.key) : undefined) ?? view.ref, f.error || (f.incomplete && review) ? 'error' : 'warning');
+    }
+    if (profileId === 'slr.review@1') {
+        // The review name (a warning while drafting, an error in a review), an unknown kind, a value that is not a finite number, a goal that is not atleast or atmost, an observed written with good or total, only one of good and total, a good greater than total and a minimum not below the maximum are errors; a target with no goal or no observation, an objective with no window, an id written twice and an empty review are warnings (the checks are in slr.ts). A missing kind is accepted. Nothing here reads a contract, computes a penalty or says more than met or missed.
+        const found = computeSlr(nodes.filter(n => role(n) === 'object').map(n => { const x = object(meta(n, 'x_slr')); return { key: key(n), title: text(n.record.title) || text(n.record.name), kind: x.kind, id: x.id, service: x.service, window: x.window, measure: x.measure, unit: x.unit, target: x.target, goal: x.goal, observed: x.observed, good: x.good, total: x.total, min: x.min, max: x.max, note: x.note }; }), getPath(view.record, 'projection.options.slr_review'));
         const targets = new Map(nodes.map(n => [key(n), n.ref]));
         for (const f of found.issues)
             issue(f.code, f.message, (f.key ? targets.get(f.key) : undefined) ?? view.ref, f.error || (f.incomplete && review) ? 'error' : 'warning');

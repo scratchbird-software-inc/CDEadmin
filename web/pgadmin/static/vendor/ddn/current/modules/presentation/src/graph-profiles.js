@@ -33,6 +33,7 @@ import { computePm, pmCaption } from '../../profiles/src/pm.js';
 import { computeReq, reqCaption } from '../../profiles/src/req.js';
 import { computeChg, chgCaption } from '../../profiles/src/chg.js';
 import { computeMon, monCaption, monFraction, monNumber } from '../../profiles/src/mon.js';
+import { computeSlr, slrCaption, slrMargin } from '../../profiles/src/slr.js';
 import { computeQfd, qfdBand, qfdCaption, qfdNumber } from '../../profiles/src/qfd.js';
 import { computeKano, kanoCaption, KANO_ANSWERS, KANO_CATEGORIES } from '../../profiles/src/kano.js';
 import { computeSpag, spagCaption, spagLengthText } from '../../profiles/src/spag.js';
@@ -5051,6 +5052,183 @@ function chgLog(entries, frame, viewProperties, view) {
     return out;
 }
 /**
+ * slr.review@1 (catalogue C116): one service-level review. A header band holds the name of the review, the agreement the objectives are recorded from and the note, all as written. Under it stands one table with the
+ * columns No., Objective (the identifier, the objective as written, then the service and the measure in small type), Window, Target (the symbol >= for atleast or <= for atmost, then the number and the unit), Observed (the
+ * number and the unit and, when it is computed, the words computed from good / total with the good and total numbers under them), Gauge (the gauge of the monitoring snapshot: a bar from the minimum to the maximum with a
+ * filled part up to the observation, a tick for the target, a marker above the bar and the labels of the ends and of the target), Result (a chip with the word met or missed), Margin (observation minus target with an
+ * explicit sign and the unit) and Note. The objectives stand in the order written and are numbered 1, 2, 3. A caption gives the counts. The observations, the results, the margins, the gauge ranges and the caption come
+ * from computeSlr (the rules are in SLR-RULES.md); nothing here reads a contract, computes a penalty or judges a service beyond the words met and missed. Every number is a fixed constant or the label estimate
+ * (graphLabelBounds), so each program can compute the same picture: the arithmetic is in rendering-service-level-review.md. Columns and rows grow to hold every word. Notes stand to the right.
+ */
+function slrReview(entries, frame, viewProperties, view) {
+    const options = object(pathValue(viewProperties, 'projection.options'));
+    const nodes = entries.filter(e => e.definition.record.category !== 'relation');
+    const objects = nodes.filter(n => n.definition.record.role === 'object'), notesIn = nodes.filter(n => n.definition.record.role === 'note');
+    const key = (e) => refKey(e.definition.ref), byKey = new Map(objects.map(n => [key(n), n]));
+    const result = computeSlr(objects.map(n => { const x = object(metadata(n.definition.record, 'x_slr')); return { key: key(n), title: titleOf(n.definition.record), kind: x.kind, id: x.id, service: x.service, window: x.window, measure: x.measure, unit: x.unit, target: x.target, goal: x.goal, observed: x.observed, good: x.good, total: x.total, min: x.min, max: x.max, note: x.note }; }), options.slr_review);
+    const trimmed = (v) => typeof v === 'string' ? v.trim() : '', review = trimmed(options.slr_review), agreement = trimmed(options.slr_agreement), note = trimmed(options.slr_note);
+    const PAD = 12, CARD_PAD = 8, TITLE = 13, TITLE_LINE = 17, TEXT = 12, LINE = 15, SMALL = 11, SMALL_LINE = 14, CELL_PAD = 6, MIN_ROW = 28, BLOCK_GAP = 16, RCHIP_H = 20, BAR = 10, MARK_ROW = 14, LABEL_GAP = 6;
+    const ink = '#1e293b', line_ = '#94a3b8', pale = '#cbd5e1', blue = '#1d4ed8', tickColour = '#8b5cf6';
+    // The chip of each word: white (the night theme turns it into the surface colour, and the word takes the ink of the theme) with an outline and a dot of one mid-tone colour. The bar, its filled part and the marker take
+    // the accent of a dark theme (a fill equal to the ink would vanish there); the target tick is a filled shape with no outline, not a line, because high-contrast and dark themes recolour lines.
+    const dot = { met: '#16a34a', missed: '#dc2626' };
+    const theme = themeInfo(pathValue(viewProperties, 'style.theme')), boxInk = theme?.dark ? theme.accent : ink;
+    const wrap = (text, limit, size) => {
+        const lines = [];
+        let current = '';
+        for (const word of text.split(/\s+/).filter(Boolean)) {
+            if (current && graphLabelBounds(current + ' ' + word, 0, 0, size).width > limit) {
+                lines.push(current);
+                current = word;
+            }
+            else
+                current = current ? current + ' ' + word : word;
+        }
+        if (current)
+            lines.push(current);
+        return lines;
+    };
+    const widest = (text, size) => Math.max(0, ...text.split(/\s+/).filter(Boolean).map(w => Math.ceil(graphLabelBounds(w, 0, 0, size).width)));
+    const whole = (text, size) => Math.ceil(graphLabelBounds(text, 0, 0, size).width);
+    const out = [];
+    const owner = objects[0] ?? nodes[0];
+    if (!owner)
+        return out;
+    const rows = result.rows, left = frame.x + 32, top = frame.y + 64, chipW = (word) => whole(word, SMALL) + 26, need = (w) => w + 2 * CELL_PAD;
+    const chip = (x, y, word) => { const colour = dot[word] ?? line_; return [rounded({ x, y, width: chipW(word), height: RCHIP_H }, '#ffffff', colour, 10, 1.5), oval({ x: x + 6, y: y + 6, width: 8, height: 8 }, colour, colour, 1), label(word, x + 18, y + 14, SMALL, ink, { 'font-weight': 700 })]; };
+    const withUnit = (n, r) => [n, r.unit].filter(Boolean).join(' ');
+    const targetText = (r) => r.target === undefined ? r.targetWritten : [r.goal === 'atleast' ? '>=' : r.goal === 'atmost' ? '<=' : r.goal, withUnit(monNumber(r.target), r)].filter(Boolean).join(' ');
+    const observedText = (r) => r.observation !== undefined ? withUnit(monNumber(r.observation), r) : r.observedWritten;
+    const COMPUTED = 'computed from good / total', goodText = (r) => r.computed ? `good ${monNumber(r.good)}` : r.goodWritten ? `good ${r.goodWritten}` : '', totalText = (r) => r.computed ? `total ${monNumber(r.total)}` : r.totalWritten ? `total ${r.totalWritten}` : '';
+    const marginText = (r) => r.margin === undefined ? '' : withUnit(slrMargin(r.margin), r);
+    // The labels under a gauge: the minimum, the maximum, then the target. A label is centred under its tick (kept inside the bar's width); one for a target outside the range starts or ends at the bar and says (off scale).
+    // Each label goes on the first line (from the top) where it keeps at least 6 from every label already there.
+    const labelsOf = (r) => {
+        const items = [];
+        if (r.range)
+            items.push({ text: monNumber(r.range.min), v: r.range.min, at: 'start' }, { text: monNumber(r.range.max), v: r.range.max, at: 'end' });
+        else
+            items.push({ text: 'no scale', v: 0, at: 'start' });
+        if (r.target !== undefined) {
+            const out_ = r.range && (r.target < r.range.min ? 'low' : r.target > r.range.max ? 'high' : '');
+            items.push({ text: `target ${monNumber(r.target)}${out_ ? ' (off scale)' : ''}`, v: r.target, at: !r.range || out_ === 'low' ? 'start' : out_ === 'high' ? 'end' : 'tick', ...(r.range && !out_ ? { tick: true } : {}) });
+        }
+        return items;
+    };
+    const placeLabels = (r, barW) => {
+        const placed = [];
+        for (const it of labelsOf(r)) {
+            const w = whole(it.text, SMALL), x0 = it.at === 'start' ? 0 : it.at === 'end' ? barW - w : Math.min(Math.max(monFraction(it.v, r.range) * barW - w / 2, 0), barW - w);
+            let row = 0;
+            while (placed.some(q => q.row === row && x0 < q.x1 + LABEL_GAP && x0 + w > q.x0 - LABEL_GAP))
+                row++;
+            placed.push({ text: it.text, x0, x1: x0 + w, row, v: it.v, ...(it.tick ? { tick: true } : {}) });
+        }
+        return placed;
+    };
+    // The columns: a base width, or more when one word of the column (or of its heading) is wider than the room for text.
+    const heads = ['No.', 'Objective', 'Window', 'Target', 'Observed', 'Gauge', 'Result', 'Margin', 'Note'], base = [44, 210, 120, 110, 140, 240, 100, 90, 180];
+    const serviceText = (r) => r.service ? 'Service: ' + r.service : '', measureText = (r) => r.measure ? 'Measure: ' + r.measure : '';
+    const colMax = (c, ...widths) => Math.max(base[c], need(widest(heads[c], SMALL)), ...widths.map(need));
+    const colW = [
+        colMax(0, whole(String(rows.length), TITLE)),
+        colMax(1, ...rows.flatMap(r => [widest(r.id, TITLE), widest(r.title, TEXT), widest(serviceText(r), SMALL), widest(measureText(r), SMALL)])),
+        colMax(2, ...rows.map(r => widest(r.window, TEXT))),
+        colMax(3, ...rows.map(r => widest(targetText(r), TEXT))),
+        colMax(4, ...rows.flatMap(r => [widest(observedText(r), TEXT), r.computed ? whole(COMPUTED, SMALL) : 0, widest(goodText(r), SMALL), widest(totalText(r), SMALL)])),
+        colMax(5, ...rows.flatMap(r => r.scale ? labelsOf(r).map(l => whole(l.text, SMALL)) : [])),
+        colMax(6, ...rows.filter(r => r.result).map(r => chipW(r.result))),
+        colMax(7, ...rows.map(r => widest(marginText(r), TEXT))),
+        colMax(8, ...rows.map(r => widest(r.note, TEXT))),
+    ];
+    const tableW = colW.reduce((a, b) => a + b, 0), tableX = left, colX = colW.map((_, c) => tableX + colW.slice(0, c).reduce((a, b) => a + b, 0));
+    // The header band: the review name, then the agreement and the note as written.
+    const agreementText = agreement ? 'Agreement: ' + agreement : '';
+    const bandW = Math.max(tableW, 360, widest(review, 16) + 2 * PAD, widest(agreementText, TITLE) + 2 * PAD, widest(note, TITLE) + 2 * PAD), bandText = bandW - 2 * PAD;
+    const reviewLines = review ? wrap(review, bandText, 16) : [], infoLines = [agreementText, note].filter(Boolean).flatMap(t => wrap(t, bandText, TITLE));
+    let y = top;
+    if (reviewLines.length || infoLines.length) {
+        const parts = [reviewLines.length ? 20 * reviewLines.length : 0, TITLE_LINE * infoLines.length].filter(h => h > 0);
+        const height = CARD_PAD + parts.reduce((a, b) => a + b, 0) + 4 * Math.max(0, parts.length - 1) + CARD_PAD, b = { x: left, y: top, width: bandW, height };
+        const prims = [rounded(b, '#eff6ff', blue, 8, 1.5)];
+        let by = top + CARD_PAD;
+        reviewLines.forEach((l, j) => prims.push(label(l, left + PAD, by + 16 + 20 * j, 16, ink, { 'font-weight': 700 })));
+        by += reviewLines.length ? 20 * reviewLines.length + 4 : 0;
+        infoLines.forEach((l, j) => prims.push(label(l, left + PAD, by + TITLE + TITLE_LINE * j, TITLE, ink)));
+        out.push(mark(owner, view, 'slr-band', b, prims, [review ? 'Review: ' + review : '', agreementText, note].filter(Boolean).join('. ')));
+        y = top + height + BLOCK_GAP;
+    }
+    // The header row.
+    const headLines = heads.map((h, c) => wrap(h, colW[c] - 2 * CELL_PAD, SMALL)), headH = Math.max(28, 2 * CELL_PAD + SMALL_LINE * Math.max(...headLines.map(h => h.length)));
+    const headPrims = [];
+    heads.forEach((_, c) => {
+        headPrims.push(rounded({ x: colX[c], y, width: colW[c], height: headH }, '#f1f5f9', pale, 4, 1));
+        headLines[c].forEach((l, j) => headPrims.push(label(l, colX[c] + CELL_PAD, y + CELL_PAD + SMALL + SMALL_LINE * j, SMALL, ink, { 'font-weight': 700 })));
+    });
+    const bodyOut = [mark(owner, view, 'slr-head', { x: tableX, y, width: tableW, height: headH }, headPrims, 'Columns: ' + heads.join(', '))];
+    // The rows, in the order written, each as high as its tallest cell.
+    let ry = y + headH;
+    rows.forEach((r, i) => {
+        const inner = (c) => colW[c] - 2 * CELL_PAD, x = (c) => colX[c] + CELL_PAD, p = [];
+        const idL = r.id ? wrap(r.id, inner(1), TITLE) : [], titleL = wrap(r.title, inner(1), TEXT), svcL = wrap(serviceText(r), inner(1), SMALL), msrL = wrap(measureText(r), inner(1), SMALL);
+        const winL = wrap(r.window, inner(2), TEXT), tgtL = wrap(targetText(r), inner(3), TEXT), obsL = wrap(observedText(r), inner(4), TEXT), marL = wrap(marginText(r), inner(7), TEXT), noteL = wrap(r.note, inner(8), TEXT);
+        const compL = [...(r.computed ? wrap(COMPUTED, inner(4), SMALL) : []), ...wrap(goodText(r), inner(4), SMALL), ...wrap(totalText(r), inner(4), SMALL)], compH = SMALL_LINE * compL.length;
+        const barW = inner(5), labels = r.scale ? placeLabels(r, barW) : [], rowsN = labels.length ? Math.max(...labels.map(l => l.row)) + 1 : 0;
+        const gaugeH = r.scale ? CELL_PAD + MARK_ROW + BAR + 5 + SMALL_LINE * rowsN + CELL_PAD : 0;
+        const height = Math.max(MIN_ROW, 2 * CELL_PAD + TITLE_LINE * idL.length + LINE * titleL.length + SMALL_LINE * (svcL.length + msrL.length), 2 * CELL_PAD + LINE * winL.length, 2 * CELL_PAD + LINE * tgtL.length, 2 * CELL_PAD + LINE * obsL.length + compH, gaugeH, 2 * CELL_PAD + (r.result ? RCHIP_H : 0), 2 * CELL_PAD + LINE * marL.length, 2 * CELL_PAD + LINE * noteL.length);
+        const rb = { x: tableX, y: ry, width: tableW, height };
+        heads.forEach((_, c) => p.push(rounded({ x: colX[c], y: ry, width: colW[c], height }, c < 2 ? '#f1f5f9' : '#ffffff', pale, 4, 1)));
+        p.push(label(String(r.number), x(0), ry + CELL_PAD + TITLE, TITLE, ink, { 'font-weight': 700 }));
+        let ty = ry + CELL_PAD;
+        idL.forEach((l, j) => p.push(label(l, x(1), ty + TITLE + TITLE_LINE * j, TITLE, ink, { 'font-weight': 700 })));
+        ty += TITLE_LINE * idL.length;
+        titleL.forEach((l, j) => p.push(label(l, x(1), ty + TEXT + LINE * j, TEXT, ink)));
+        ty += LINE * titleL.length;
+        [...svcL, ...msrL].forEach((l, j) => p.push(label(l, x(1), ty + SMALL + SMALL_LINE * j, SMALL, ink, { opacity: .75 })));
+        winL.forEach((l, j) => p.push(label(l, x(2), ry + CELL_PAD + TEXT + LINE * j, TEXT, ink)));
+        tgtL.forEach((l, j) => p.push(label(l, x(3), ry + CELL_PAD + TEXT + LINE * j, TEXT, ink)));
+        obsL.forEach((l, j) => p.push(label(l, x(4), ry + CELL_PAD + TEXT + LINE * j, TEXT, ink)));
+        compL.forEach((l, j) => p.push(label(l, x(4), ry + CELL_PAD + LINE * obsL.length + SMALL + SMALL_LINE * j, SMALL, ink, { opacity: .75 })));
+        if (r.scale) {
+            const barY = ry + CELL_PAD + MARK_ROW, bx = x(5), pos = (v) => bx + monFraction(v, r.range) * barW;
+            p.push(rounded({ x: bx, y: barY, width: barW, height: BAR }, '#ffffff', line_, 3, 1));
+            if (r.range) {
+                if (r.observation !== undefined && monFraction(r.observation, r.range) > 0)
+                    p.push(rounded({ x: bx, y: barY, width: pos(r.observation) - bx, height: BAR }, boxInk, 'none', 3, 0));
+                for (const l of labels)
+                    if (l.tick)
+                        p.push(box({ x: pos(l.v) - 1, y: barY - 3, width: 2, height: BAR + 6 }, tickColour, 'none', 0));
+                if (r.observation !== undefined) {
+                    const mx = pos(r.observation);
+                    p.push(polygon([[mx, barY - 1], [mx - 5, barY - 9], [mx + 5, barY - 9]], boxInk, 'none', 0));
+                    if (r.off)
+                        p.push(label('off scale', r.off === 'high' ? mx - 8 - whole('off scale', SMALL) : mx + 8, barY - 3, SMALL, ink, { opacity: .75 }));
+                }
+            }
+            labels.forEach(l => p.push(label(l.text, bx + l.x0, barY + BAR + 5 + SMALL + SMALL_LINE * l.row, SMALL, ink, { opacity: .75 })));
+        }
+        if (r.result)
+            p.push(...chip(x(6), ry + CELL_PAD, r.result));
+        marL.forEach((l, j) => p.push(label(l, x(7), ry + CELL_PAD + TEXT + LINE * j, TEXT, ink)));
+        noteL.forEach((l, j) => p.push(label(l, x(8), ry + CELL_PAD + TEXT + LINE * j, TEXT, ink)));
+        const e = byKey.get(r.key), description = `Objective ${r.number}: ${r.title}` + (targetText(r) ? `; target ${targetText(r)}` : '') + (observedText(r) ? `; observed ${observedText(r)}` : '') + (r.result ? `; ${r.result}` : '') + (r.off ? '; off scale' : '');
+        bodyOut.push(e ? changed(e, rb, p, description) : mark(owner, view, 'slr-row-' + i, rb, p, description));
+        ry += height;
+    });
+    // The caption under the table, and the notes to the right.
+    const caption = slrCaption(result), strip = { x: left, y: ry + 24, width: graphLabelBounds(caption, 0, 0, 13).width + 16, height: 28 };
+    out.push(...bodyOut, mark(owner, view, 'slr-summary', strip, [rounded(strip, '#f8fafc', line_, 6, 1), label(caption, strip.x + 8, strip.y + 19, 13, ink, { 'font-weight': 600 })], caption));
+    let noteY = top;
+    for (const nt of notesIn) {
+        const b = { x: left + Math.max(bandW, tableW) + 24, y: noteY, width: 220, height: nt.item.bounds.height || 80 };
+        noteY += b.height + 20;
+        const dx = b.x - nt.item.bounds.x, dy = b.y - nt.item.bounds.y;
+        const moved = (q) => q.kind === 'text' ? { ...q, runs: q.runs.map(r => ({ ...r, x: r.x + dx, y: r.y + dy })) } : q.kind === 'rect' || q.kind === 'ellipse' ? { ...q, bounds: { ...q.bounds, x: q.bounds.x + dx, y: q.bounds.y + dy } } : q;
+        out.push(changed(nt, b, nt.item.primitives.length ? nt.item.primitives.map(moved) : [box(b, '#fff7d6', '#d4b84a', 1)], titleOf(nt.definition.record)));
+    }
+    return out;
+}
+/**
  * mon.board@1 (catalogue C113): one monitoring snapshot. A header band holds the name, the as-of moment, the stale limit and the note, all as written. Under it stand two sections, Sources and Events, each with a heading and,
  * when it has no entries, the words none written. The Sources table has the columns Source (the identity and, in smaller type, the reading's own time), Value (number and unit), Gauge (the state chip, a bar from the minimum to
  * the maximum with a filled part up to the value, a marker above the bar, a tick for each threshold and the labels of the ends and the thresholds), Age (minutes and the chip fresh or stale) and Note. The Events table has the
@@ -9179,6 +9357,8 @@ export function projectGraphProfile(snapshot, view, entries, options = {}) {
         return { entries: resolvedText(reqBoard(entries, frame, options.viewProperties ?? view.record, view), profile), diagnostics, unavailable };
     if (profile === 'chg.log@1')
         return { entries: resolvedText(chgLog(entries, frame, options.viewProperties ?? view.record, view), profile), diagnostics, unavailable };
+    if (profile === 'slr.review@1')
+        return { entries: resolvedText(slrReview(entries, frame, options.viewProperties ?? view.record, view), profile), diagnostics, unavailable };
     if (profile === 'mon.board@1')
         return { entries: resolvedText(monBoard(entries, frame, options.viewProperties ?? view.record, view), profile), diagnostics, unavailable };
     if (profile === 'pm.record@1')

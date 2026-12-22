@@ -119,6 +119,7 @@ const profiles = {
     'req.board@1': ['req'],
     'mon.board@1': ['mon'],
     'chg.log@1': ['chg'],
+    'slr.review@1': ['slr'],
     'check.sheet@1': ['check'],
     'qfd.house@1': ['qfd'],
     'kano.model@1': ['kano'],
@@ -839,6 +840,11 @@ function preview(document, example) {
         case 'chg': {
             rect(2, 2, 78, 8, colours[1], 2);
             [16, 28, 40, 52].forEach((y, k) => { rect(4, y, 7, 5, colours[2], 1); rect(14, y, 18, 5, muted, 1); rect(36, y, 4, 5, colours[3], 1); rect(42, y, 4, 5, k < 2 ? colours[3] : muted, 1); rect(52, y, 12, 5, colours[0], 2); rect(68, y, 10, 5, colours[k === 1 ? 1 : 0], 2); });
+            break;
+        }
+        case 'slr': {
+            rect(2, 2, 78, 8, colours[1], 2);
+            [16, 28, 40, 52].forEach((y, k) => { rect(4, y, 5, 5, colours[3], 1); rect(12, y, 18, 5, colours[2], 2); rect(34, y + 1, 28, 3, muted, 1); rect(34 + [20, 12, 24, 8][k], y - 1, 3, 7, colours[0], 1); rect(66, y, 12, 5, colours[k === 1 ? 1 : 0], 2); });
             break;
         }
         case 'air': {
