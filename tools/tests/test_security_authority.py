@@ -671,66 +671,16 @@ def test_flask_security_endpoints_sqlite_duckdb_and_four_sql_engines_roundtrip()
         )
         assert bad_plan.status_code == 400
 
-    # 2. PostgreSQL 18 round-trip
-    pg_executed: list[str] = []
-
-    def pg_handler(sql: str, params: tuple):
-        if 'SELECT current_user' in sql:
-            return ('u',), [('postgres',)]
-        if 'FROM pg_catalog.pg_roles r' in sql:
-            return (
-                'oid', 'rolname', 'rolsuper', 'rolinherit', 'rolcreaterole',
-                'rolcreatedb', 'rolcanlogin', 'rolreplication', 'rolbypassrls',
-                'rolconnlimit', 'rolvaliduntil', 'comment',
-            ), [
-                (10, 'postgres', True, True, True, True, True, True, True, -1, None, 'Superuser'),
-                (16384, 'analytics_reader', False, True, False, False, False, False, False, -1, None, 'Read role'),
-            ]
-        if 'FROM pg_catalog.pg_auth_members' in sql:
-            return ('role_name', 'member_name', 'admin_option', 'inherit_option', 'set_option'), [
-                ('analytics_reader', 'postgres', True, True, True)
-            ]
-        if 'SELECT rolname, rolcanlogin FROM pg_catalog.pg_roles' in sql:
-            return ('rolname', 'rolcanlogin'), [('postgres', True), ('analytics_reader', False)]
-        if 'FROM pg_catalog.pg_attribute a' in sql and 'aclexplode' not in sql:
-            return ('cname',), [('customer_id',), ('email',)]
-        if 'aclexplode(c.relacl)' in sql:
-            return ('grantor', 'grantee', 'grantee_kind', 'privilege', 'grant_option'), [
-                ('postgres', 'analytics_reader', 'role', 'SELECT', False)
-            ]
-        if 'aclexplode(a.attacl)' in sql:
-            return ('column', 'grantor', 'grantee', 'grantee_kind', 'privilege', 'grant_option'), []
-        return (), []
-
-    host.register_test_server(
-        202, 'postgresql', lambda _db: _FakeConnection(pg_handler, pg_executed)
-    )
-
-    pg_p = client.get('/cdeadmin/api/security/principals?sid=202&scope=server').get_json()
-    assert pg_p['capabilities']['visibility_state'] == 'full'
-    assert pg_p['users'][0]['name'] == 'postgres'
-    assert pg_p['roles'][0]['name'] == 'analytics_reader'
-    assert pg_p['roles'][0]['members'][0]['principal'] == 'postgres'
-
-    pg_og_apply = client.post(
-        '/cdeadmin/api/security/object_grants/apply',
-        json={
-            'sid': 202,
-            'object_kind': 'table',
-            'schema': 'public',
-            'object_name': 'customers',
-            'changes': [
-                {
-                    'action': 'grant',
-                    'grantee': 'analytics_reader',
-                    'grantee_kind': 'role',
-                    'privileges': ['SELECT'],
-                }
-            ],
-        },
-    ).get_json()
-    assert pg_og_apply['applied'] is True
-    assert pg_executed[-1] == 'GRANT SELECT ON TABLE "public"."customers" TO "analytics_reader"'
+    # 2. PostgreSQL principals and object grants are administered through its provider operations
+    # (descriptor status complete, G-6 2026-12-22): this endpoint refuses them like MySQL and MariaDB.
+    host.register_test_server(202, 'postgresql', lambda _db: _FakeConnection(lambda sql, params: ((), []), []))
+    refused = client.get('/cdeadmin/api/security/principals?sid=202&scope=server')
+    assert refused.status_code == 400
+    assert 'provider operations' in str(refused.get_json())
+    refused = client.post('/cdeadmin/api/security/object_grants/apply', json={
+        'sid': 202, 'object_kind': 'table', 'schema': 'public', 'object_name': 'customers', 'changes': []})
+    assert refused.status_code == 400
+    assert 'provider operations' in str(refused.get_json())
 
     # 4. MySQL 9.7 & MariaDB 12.2 round-trips
     my_executed: list[str] = []
@@ -770,7 +720,7 @@ def test_flask_security_endpoints_sqlite_duckdb_and_four_sql_engines_roundtrip()
     assert 'provider operations' in str(refused.get_json())
 
 
-def test_non_dba_graceful_degradation_for_postgresql():
+def test_postgresql_security_requests_are_refused_for_its_provider():
     app, host = _build_test_security_app()
     client = app.test_client()
 
@@ -779,24 +729,9 @@ def test_non_dba_graceful_degradation_for_postgresql():
     host.register_test_server(301, 'mysql', lambda _db: _FakeConnection(lambda sql, params: ((), []), []))
     assert client.get('/cdeadmin/api/security/principals?sid=301&scope=server').status_code == 400
 
-    # PostgreSQL non-superuser -> HTTP 200 visibility_state='limited'
-    def pg_non_dba(sql: str, params: tuple):
-        if 'SELECT current_user' in sql:
-            return ('u',), [('app_viewer',)]
-        if 'FROM pg_catalog.pg_roles' in sql:
-            return (
-                'oid', 'rolname', 'rolsuper', 'rolinherit', 'rolcreaterole',
-                'rolcreatedb', 'rolcanlogin', 'rolreplication', 'rolbypassrls',
-                'rolconnlimit', 'rolvaliduntil', 'comment',
-            ), [(20001, 'app_viewer', False, True, False, False, True, False, False, -1, None, '')]
-        return (), []
-
-    host.register_test_server(302, 'postgresql', lambda _db: _FakeConnection(pg_non_dba, []))
-    res_pg = client.get('/cdeadmin/api/security/principals?sid=302&scope=server')
-    assert res_pg.status_code == 200
-    body_pg = res_pg.get_json()
-    assert body_pg['capabilities']['visibility_state'] == 'limited'
-    assert body_pg['capabilities']['can_manage_roles'] is False
+    # PostgreSQL is served by its provider too (G-6): the limited-visibility state is the server's own answer.
+    host.register_test_server(302, 'postgresql', lambda _db: _FakeConnection(lambda sql, params: ((), []), []))
+    assert client.get('/cdeadmin/api/security/principals?sid=302&scope=server').status_code == 400
 
 
 def test_object_dashboard_properties_surfaces_normalized_permissions(monkeypatch, tmp_path):
@@ -888,14 +823,14 @@ def test_an_engine_administered_through_its_provider_is_refused_by_every_legacy_
     """Decision 21: security.json status complete means one writer, the provider's operations.
 
     The refusal follows the descriptor, not an engine name, on all six host methods
-    and over HTTP; an engine whose descriptor is still a draft stays on this path.
+    and over HTTP; an engine without a complete descriptor stays on this path.
     """
     app, host = _build_test_security_app()
     client = app.test_client()
     host.register_test_server(601, 'firebird', route_kind='network')
-    host.register_test_server(602, 'postgresql', route_kind='network')
-    for sid, status in ((601, 'complete'), (602, 'draft')):
-        assert UIDescriptorService().engine(host._resolve_target_info(sid)['engine_id'])['security']['status'] == status
+    host.register_test_server(602, 'sqlite', route_kind='embedded_file')
+    assert UIDescriptorService().engine(host._resolve_target_info(601)['engine_id'])['security']['status'] == 'complete'
+    assert (UIDescriptorService().engine(host._resolve_target_info(602)['engine_id']).get('security') or {}).get('status') != 'complete'
 
     calls = (
         lambda: host.get_principals(601, None, 'server'),
@@ -912,10 +847,8 @@ def test_an_engine_administered_through_its_provider_is_refused_by_every_legacy_
     refused = client.get('/cdeadmin/api/security/principals?sid=601&scope=server')
     assert refused.status_code == 400
     assert 'provider operations' in refused.get_json()['error']
-    # A draft engine is not refused by the guard (it fails later for want of a connection, not by policy).
-    with pytest.raises(Exception) as excinfo:
-        host.get_principals(602, None, 'server')
-    assert 'provider operations' not in str(excinfo.value)
+    # An engine without a complete descriptor is not refused by the guard.
+    assert 'provider operations' not in str(host.get_principals(602, None, 'server'))
 
 
 def test_the_legacy_compilers_no_longer_know_firebird():

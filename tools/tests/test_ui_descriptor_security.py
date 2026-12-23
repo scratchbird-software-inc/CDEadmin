@@ -208,13 +208,13 @@ def test_status_only_takes_the_two_declared_values(engine_copy):
 def test_only_engines_with_live_verified_operations_are_complete():
     states = {e: json.loads((DESCRIPTORS / e / 'security.json').read_text(encoding='utf-8')).get('status')
               for e in FIRST_SLICE}
-    # PostgreSQL has no privilege operation yet. MySQL's principals, membership and object
+    # PostgreSQL's principals, membership and object grants were clicked through in a browser on 22 December 2026 (G-6). MySQL's principals, membership and object
     # grants have each been clicked through in a browser. MariaDB's read side and its grant and
     # revoke operations are verified live and were clicked through on 11 December 2026.
-    assert states == {'firebird': 'complete', 'mariadb': 'complete', 'mysql': 'complete', 'postgresql': 'draft'}
+    assert states == {'firebird': 'complete', 'mariadb': 'complete', 'mysql': 'complete', 'postgresql': 'complete'}
     grants = {e: json.loads((DESCRIPTORS / e / 'security.json').read_text(encoding='utf-8'))['grants']['status']
               for e in FIRST_SLICE}
-    assert grants == {'firebird': 'complete', 'mariadb': 'complete', 'mysql': 'complete', 'postgresql': 'draft'}
+    assert grants == {'firebird': 'complete', 'mariadb': 'complete', 'mysql': 'complete', 'postgresql': 'complete'}
 
 
 def test_grants_carry_their_own_status_separate_from_principals():
