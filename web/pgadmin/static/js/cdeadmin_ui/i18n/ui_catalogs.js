@@ -2787,7 +2787,8 @@
       "Host Session ID": "主机会话 ID",
       "Lazy (opens on first statement)": "执行第一条语句时打开",
       "Active Statement Terminator": "当前语句分隔符",
-      "Add the current query to an Analytics job as a query datasource": "将当前查询作为查询数据源添加到分析作业"
+      "Add the current query to an Analytics job as a query datasource": "将当前查询作为查询数据源添加到分析作业",
+      "Client SQL Dialect": "客户端 SQL 方言"
     },
     "zh-Hant": {
       "Data Navigator": "資料導覽器",
@@ -3494,7 +3495,8 @@
       "Host Session ID": "主機工作階段 ID",
       "Lazy (opens on first statement)": "執行第一個陳述式時開啟",
       "Active Statement Terminator": "目前陳述式分隔符號",
-      "Add the current query to an Analytics job as a query datasource": "將目前查詢作為查詢資料來源加入分析工作"
+      "Add the current query to an Analytics job as a query datasource": "將目前查詢作為查詢資料來源加入分析工作",
+      "Client SQL Dialect": "用戶端 SQL 方言"
     },
     "cs": {
       "Data Navigator": "Navigátor dat",
@@ -4201,7 +4203,8 @@
       "Host Session ID": "ID relace hostitele",
       "Lazy (opens on first statement)": "Otevře se při prvním příkazu",
       "Active Statement Terminator": "Aktivní oddělovač příkazů",
-      "Add the current query to an Analytics job as a query datasource": "Přidat aktuální dotaz do analytické úlohy jako zdroj dat dotazu"
+      "Add the current query to an Analytics job as a query datasource": "Přidat aktuální dotaz do analytické úlohy jako zdroj dat dotazu",
+      "Client SQL Dialect": "Dialekt SQL klienta"
     },
     "fr": {
       "Data Navigator": "Navigateur de données",
@@ -5616,7 +5619,8 @@
       "Host Session ID": "Host-Sitzungs-ID",
       "Lazy (opens on first statement)": "Öffnet sich bei der ersten Anweisung",
       "Active Statement Terminator": "Aktives Anweisungstrennzeichen",
-      "Add the current query to an Analytics job as a query datasource": "Die aktuelle Abfrage einem Analyseauftrag als Abfrage-Datenquelle hinzufügen"
+      "Add the current query to an Analytics job as a query datasource": "Die aktuelle Abfrage einem Analyseauftrag als Abfrage-Datenquelle hinzufügen",
+      "Client SQL Dialect": "SQL-Dialekt des Clients"
     },
     "id": {
       "Data Navigator": "Navigator Data",
@@ -6323,7 +6327,8 @@
       "Host Session ID": "ID sesi hos",
       "Lazy (opens on first statement)": "Dibuka pada pernyataan pertama",
       "Active Statement Terminator": "Pemisah pernyataan aktif",
-      "Add the current query to an Analytics job as a query datasource": "Tambahkan kueri saat ini ke pekerjaan Analitik sebagai sumber data kueri"
+      "Add the current query to an Analytics job as a query datasource": "Tambahkan kueri saat ini ke pekerjaan Analitik sebagai sumber data kueri",
+      "Client SQL Dialect": "Dialek SQL klien"
     },
     "it": {
       "Data Navigator": "Navigatore dati",
@@ -7030,7 +7035,8 @@
       "Host Session ID": "ID sessione host",
       "Lazy (opens on first statement)": "Si apre alla prima istruzione",
       "Active Statement Terminator": "Delimitatore attivo delle istruzioni",
-      "Add the current query to an Analytics job as a query datasource": "Aggiungi la query corrente a un job di analisi come origine dati di query"
+      "Add the current query to an Analytics job as a query datasource": "Aggiungi la query corrente a un job di analisi come origine dati di query",
+      "Client SQL Dialect": "Dialetto SQL del client"
     },
     "ja": {
       "Data Navigator": "データナビゲーター",
@@ -7737,7 +7743,8 @@
       "Host Session ID": "ホストセッション ID",
       "Lazy (opens on first statement)": "最初の文の実行時に接続",
       "Active Statement Terminator": "現在の文区切り文字",
-      "Add the current query to an Analytics job as a query datasource": "現在のクエリをクエリデータソースとして分析ジョブに追加"
+      "Add the current query to an Analytics job as a query datasource": "現在のクエリをクエリデータソースとして分析ジョブに追加",
+      "Client SQL Dialect": "クライアント SQL 方言"
     },
     "ko": {
       "Data Navigator": "데이터 탐색기",
@@ -8444,7 +8451,8 @@
       "Host Session ID": "호스트 세션 ID",
       "Lazy (opens on first statement)": "첫 문 실행 시 열림",
       "Active Statement Terminator": "현재 문 구분 기호",
-      "Add the current query to an Analytics job as a query datasource": "현재 쿼리를 쿼리 데이터 소스로 분석 작업에 추가"
+      "Add the current query to an Analytics job as a query datasource": "현재 쿼리를 쿼리 데이터 소스로 분석 작업에 추가",
+      "Client SQL Dialect": "클라이언트 SQL 방언"
     },
     "pl": {
       "Data Navigator": "Nawigator danych",
@@ -9151,7 +9159,8 @@
       "Host Session ID": "Identyfikator sesji hosta",
       "Lazy (opens on first statement)": "Otwierana przy pierwszym poleceniu",
       "Active Statement Terminator": "Aktywny separator poleceń",
-      "Add the current query to an Analytics job as a query datasource": "Dodaj bieżące zapytanie do zadania analitycznego jako źródło danych zapytania"
+      "Add the current query to an Analytics job as a query datasource": "Dodaj bieżące zapytanie do zadania analitycznego jako źródło danych zapytania",
+      "Client SQL Dialect": "Dialekt SQL klienta"
     },
     "pt-BR": {
       "Data Navigator": "Navegador de Dados",
@@ -9858,7 +9867,8 @@
       "Host Session ID": "ID da sessão do host",
       "Lazy (opens on first statement)": "Abre na primeira instrução",
       "Active Statement Terminator": "Delimitador de instruções ativo",
-      "Add the current query to an Analytics job as a query datasource": "Adicionar a consulta atual a um trabalho de análise como fonte de dados de consulta"
+      "Add the current query to an Analytics job as a query datasource": "Adicionar a consulta atual a um trabalho de análise como fonte de dados de consulta",
+      "Client SQL Dialect": "Dialeto SQL do cliente"
     },
     "ru": {
       "Data Navigator": "Навигатор данных",
@@ -10565,7 +10575,8 @@
       "Host Session ID": "Идентификатор сеанса хоста",
       "Lazy (opens on first statement)": "Открывается при первом операторе",
       "Active Statement Terminator": "Активный разделитель операторов",
-      "Add the current query to an Analytics job as a query datasource": "Добавить текущий запрос в задание аналитики как источник данных запроса"
+      "Add the current query to an Analytics job as a query datasource": "Добавить текущий запрос в задание аналитики как источник данных запроса",
+      "Client SQL Dialect": "Диалект SQL клиента"
     },
     "es": {
       "Data Navigator": "Navegador de datos",
@@ -11272,7 +11283,8 @@
       "Host Session ID": "ID de sesión del servidor de la aplicación",
       "Lazy (opens on first statement)": "Se abre con la primera instrucción",
       "Active Statement Terminator": "Delimitador de instrucciones activo",
-      "Add the current query to an Analytics job as a query datasource": "Añadir la consulta actual a un trabajo de análisis como origen de datos de consulta"
+      "Add the current query to an Analytics job as a query datasource": "Añadir la consulta actual a un trabajo de análisis como origen de datos de consulta",
+      "Client SQL Dialect": "Dialecto SQL del cliente"
     },
     "sv": {
       "Data Navigator": "Datanavigator",
@@ -11979,7 +11991,8 @@
       "Host Session ID": "Värdens sessions-ID",
       "Lazy (opens on first statement)": "Öppnas vid första satsen",
       "Active Statement Terminator": "Aktiv satsavgränsare",
-      "Add the current query to an Analytics job as a query datasource": "Lägg till den aktuella frågan i ett analysjobb som frågedatakälla"
+      "Add the current query to an Analytics job as a query datasource": "Lägg till den aktuella frågan i ett analysjobb som frågedatakälla",
+      "Client SQL Dialect": "Klientens SQL-dialekt"
     }
   }
 };

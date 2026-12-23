@@ -49,7 +49,7 @@ export default function SqlResultChartPanel({columns, rows, resultKey, callHost,
     setChart(null);
     setProblem('');
     setChoices((current) => reconcileChoices(current, columns, rows));
-  }, [resultKey]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [resultKey]);
 
   const xOptions = useMemo(() => xAxisOptions(columns), [columns]);
   const yOptions = useMemo(() => yAxisOptions(columns, rows), [columns, rows]);

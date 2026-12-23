@@ -1,4 +1,3 @@
-import React from 'react';
 import {render, screen} from '@testing-library/react';
 import '@testing-library/jest-dom';
 import {sqlSurfaceDeclaration} from '../../../pgadmin/static/js/cdeadmin_ui/editors/sqlLanguageProfiles';

@@ -58,18 +58,19 @@ def test_the_stored_version_is_the_servers_own_and_its_series_is_looked_up(engin
     assert (shown['state'], shown['end_date']) == expected
 
 
-def test_postgresql_18_3_is_supported_and_older_majors_are_dated_by_the_project_policy():
+def test_postgresql_18_is_supported_and_older_majors_are_dated_by_the_project_policy():
     import psycopg
     values = container_env('cdeadmin-demo-postgresql')
     try:
         with psycopg.connect(host='127.0.0.1', port=55432, user=values.get('POSTGRES_USER', 'postgres'), password=values['POSTGRES_PASSWORD'],
                              dbname=values.get('POSTGRES_DB', 'postgres'), connect_timeout=5) as connection:
             number = connection.execute("SELECT current_setting('server_version_num')").fetchone()[0]
+            shown_version = connection.execute("SHOW server_version").fetchone()[0].split(' ')[0]
     except Exception as error:  # noqa: BLE001
         pytest.skip(f'PostgreSQL demo is not reachable: {error}')
     from pgadmin.cdeadmin.estate.routes import pg_version_text
     assert support_of('postgresql', number, TODAY) == {'series': '18', 'state': 'supported', 'end_date': '2030-11-14'}
-    assert pg_version_text(int(number)) == '18.3'
+    assert pg_version_text(int(number)) == shown_version  # the demo server's own minor release, whatever it is
     assert support_of('postgresql', '14.12', TODAY)['state'] == 'ended'  # the final 14 release was 12 November 2026
     assert support_of('postgresql', '13.20', TODAY)['state'] == 'ended'
 

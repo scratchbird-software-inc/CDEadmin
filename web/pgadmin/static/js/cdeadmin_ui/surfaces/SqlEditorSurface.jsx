@@ -77,7 +77,6 @@ import SurfaceMetadata from './SurfaceMetadata';
 import SqlAiPanel from './SqlAiPanel';
 import SqlHistoryPanel from './SqlHistoryPanel';
 import SqlMacrosPanel from './SqlMacrosPanel';
-import SqlPlanGraph from './SqlPlanGraph';
 import {parsePostgresPlan} from './sqlPostgresPlan';
 import SqlScratchPad from './SqlScratchPad';
 import SqlResultChartPanel from './SqlResultChartPanel';
@@ -4064,7 +4063,7 @@ export default function SqlEditorSurface({
       : null;
     const graphId = reg('result_graph', 'action.savepoint', gettext('Graph'), () =>
       handlersRef.current.openRightDrawerWith({panel: 'graph'}),
-      {status: rows.length === 0 ? T_ACTION_STATUS.DISABLED : T_ACTION_STATUS.ENABLED}
+    {status: rows.length === 0 ? T_ACTION_STATUS.DISABLED : T_ACTION_STATUS.ENABLED}
     );
     const geometryId = geometryColumnNames.length
       ? reg('result_geometry', 'action.savepoint', gettext('Show Geometry'), () =>

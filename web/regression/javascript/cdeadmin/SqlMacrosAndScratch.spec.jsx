@@ -7,7 +7,7 @@
 //
 //////////////////////////////////////////////////////////////
 
-import {act, fireEvent, render, screen, waitFor} from '@testing-library/react';
+import {act, fireEvent, render, screen} from '@testing-library/react';
 import '@testing-library/jest-dom';
 import {withTheme} from '../fake_theme';
 import SqlMacrosPanel from '../../../pgadmin/static/js/cdeadmin_ui/surfaces/SqlMacrosPanel';
@@ -38,7 +38,7 @@ describe('macro helpers', () => {
   it('replaces $SELECTION$ literally, in any case, with nothing when there is no selection', () => {
     expect(substituteSelection('select * from $SELECTION$', 't1')).toBe('select * from t1');
     expect(substituteSelection('$selection$ and $Selection$', 'x')).toBe('x and x');
-    expect(substituteSelection('select $SELECTION$', "a$&b$1'$'")).toBe("select a$&b$1'$'");
+    expect(substituteSelection('select $SELECTION$', 'a$&b$1\'$\'')).toBe('select a$&b$1\'$\'');
     expect(substituteSelection('select $SELECTION$ 1', undefined)).toBe('select  1');
   });
 
