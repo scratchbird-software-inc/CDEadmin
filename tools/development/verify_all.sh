@@ -157,7 +157,8 @@ pin_ddn_reference() {
     local rev; rev=$("$python" -c "import json;print(json.load(open('web/pgadmin/static/vendor/ddn/current/resource-manifest.json'))['source']['revision'])")
     local target="$1/ddn-reference"
     mkdir -p "$target"
-    git -C "$ddn" archive "$rev" standard project/ddn/packages/presentation/src/role-icons.ts | tar -x -C "$target"
+    # DDN loads role icons by role family (role-icons*.ts); archiving only role-icons.ts leaves the cards without their icons.
+    git -C "$ddn" archive "$rev" standard 'project/ddn/packages/presentation/src/role-icons*.ts' | tar -x -C "$target"
     export CDEADMIN_DDN_CONFORMANCE="$target/standard/conformance"
     echo "ddn_reference_revision: $rev" >> "$1/ddn-reference.txt"
 }

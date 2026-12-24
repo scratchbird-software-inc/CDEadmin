@@ -33,7 +33,9 @@ KNOWN_DIFFERENT = {
 # DDN revision 65903182d (2026-12-18/19) added four profiles (dd.diamond@1, ost.tree@1, impact.map@1, exp.record@1: cases 1000 to 1071) and re-measured two
 # (burndown.chart@1, smap.map@1); all six are drawn and match (proc_dd, proc_ost, proc_impact, proc_exp, proc_burndown, proc_smap). A profile DDN adds that the host
 # renderer does not draw yet is listed here, and the second test asks for its removal once it matches.
-NOT_YET_DRAWN: set[str] = set()
+# DDN revision 0eca1bf39 (2026-12-22) carries two profiles the host renderer does not draw yet: sup.record@1 (cases 1624 to 1652) and val.plan@1 (1653 to 1676).
+# Reported to the owner as needed rendering work (2026-12-23); the second test asks for their removal once they match.
+NOT_YET_DRAWN: set[str] = {'sup.record@1', 'val.plan@1'}
 
 
 def profile_of(name):
