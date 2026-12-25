@@ -57,7 +57,7 @@ Phase status
    * - 5
      - PostgreSQL convergence, beta acceptance
      - in progress
-     - Removal gate G-1 to G-7 in :doc:`ui_standard`. 2026-12-19: G-1 (node types classified by test; the owner's acceptance of each recorded gap is not evidenced) and G-2 (every inherited menu action classified, no open gap; shortcut keys not covered) are partly met; G-3 (SQL Editor parity) is partly clicked through and open; G-4 (native tools, no vendor binary) is substantially done, with the unsupported options refused by name; G-5 (node-kind click-through) and G-7 (``verify_all.sh`` with the inherited tree off) were open on 2026-12-19; since then G-6 (2026-12-22) and G-5 and G-7 (2026-12-24) were met (see ui_standard). The inherited tree is still the default; the provider tree is a per-server opt-in.
+     - Removal gate G-1 to G-7 in :doc:`ui_standard`. 2026-12-25: G-1 is met (all 30 recorded form gaps fixed or owner-accepted; see ui_standard). 2026-12-19, before that: G-1 (node types classified by test; the owner's acceptance of each recorded gap was not evidenced) and G-2 (every inherited menu action classified, no open gap; shortcut keys not covered) are partly met; G-3 (SQL Editor parity) is partly clicked through and open; G-4 (native tools, no vendor binary) is substantially done, with the unsupported options refused by name; G-5 (node-kind click-through) and G-7 (``verify_all.sh`` with the inherited tree off) were open on 2026-12-19; since then G-6 (2026-12-22) and G-5 and G-7 (2026-12-24) were met (see ui_standard). The inherited tree is still the default; the provider tree is a per-server opt-in.
 
 Family descriptor status per engine
 -----------------------------------

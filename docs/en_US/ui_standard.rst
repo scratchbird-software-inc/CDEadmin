@@ -33,7 +33,7 @@ has recorded evidence:
 G-1  Every inherited node type is classified in
      ``tools/tests/test_postgresql_provider_tree_parity_matrix.py`` and every
      mapped kind has an editor, with its recorded ``gaps`` either fixed or
-     owner-accepted one by one.
+     owner-accepted one by one. **Met 2026-12-25** (owner decision, in chat).
      *Evidence (2026-12-24):* every mapped kind opens a family editor
      (clicked through for every kind the fixture produces; G-5). Of the 30
      recorded PostgreSQL form gaps, the owner accepted 19 one by one (register:
