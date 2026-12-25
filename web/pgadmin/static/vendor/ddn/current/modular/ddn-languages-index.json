@@ -1,7 +1,7 @@
 {
   "format": "ddn-language-chunks-1",
   "english": {
-    "keys": 2085
+    "keys": 2182
   },
   "languages": [
     {
@@ -9,126 +9,148 @@
       "name": "Čeština",
       "draft": true,
       "file": "languages/cs.js",
-      "keys": 1370,
-      "rawBytes": 79549,
-      "sha256": "f1d069eee9fbda6bee6306eb2ac77e4e0ed14b7336b4c98156d78c8838fdb9b0"
+      "keys": 2206,
+      "rawBytes": 157574,
+      "sha256": "3aeead19100956e7ea881d5ac06c7809e2de94f2f60048dd857294af97e1f62f"
     },
     {
       "locale": "de",
       "name": "Deutsch",
       "draft": true,
       "file": "languages/de.js",
-      "keys": 2085,
-      "rawBytes": 154379,
-      "sha256": "66933f6a7f889cc14312aa761038b85f7e33771bcd8f3fd7edc1da45fe900ee3"
+      "keys": 2182,
+      "rawBytes": 162330,
+      "sha256": "0417d0e4c33b0159159dadbdd1b1bc106f558ae24fabdf5d82763bc4ac138579"
     },
     {
       "locale": "es",
       "name": "Español",
       "draft": true,
       "file": "languages/es.js",
-      "keys": 2097,
-      "rawBytes": 154121,
-      "sha256": "bdb616aa497e88665a32b4e643c7485a20f576b8bee4b9b716fa78da5c186d10"
+      "keys": 2194,
+      "rawBytes": 162185,
+      "sha256": "531c14ee617ca1f480abd73fc7d073cd7f5a3781df275cf66239229b59135bd1"
     },
     {
       "locale": "fr",
       "name": "Français",
       "draft": true,
       "file": "languages/fr.js",
-      "keys": 2097,
-      "rawBytes": 158661,
-      "sha256": "f272d9692eeef3d48f6ae3ffa67188c6f2770b582ef90ab161e0c0a9b59a0746"
+      "keys": 2194,
+      "rawBytes": 167260,
+      "sha256": "b9405f79a8231b774c29c17b65bc76fdf9bd417a07c5e0cce4a350610fc26f91"
+    },
+    {
+      "locale": "hi",
+      "name": "हिन्दी",
+      "draft": true,
+      "file": "languages/hi.js",
+      "fontFile": "languages/hi-font.js",
+      "fontBytes": 108772,
+      "keys": 2182,
+      "rawBytes": 274629,
+      "sha256": "5ea04f649187abb83941348bafa6a48d5acf9b573db9236ab428d30d8a740f30"
     },
     {
       "locale": "id",
       "name": "Bahasa Indonesia",
       "draft": true,
       "file": "languages/id.js",
-      "keys": 1334,
-      "rawBytes": 73725,
-      "sha256": "d45eb1fbd03d7149442934d08034f359a46bcfc8b2ed625c2821973d846624d3"
+      "keys": 2170,
+      "rawBytes": 153336,
+      "sha256": "4e5c69b43ee476d9954c5d62ee2f7b7ef82ec1127c678b40b492da74e9b71f2a"
     },
     {
       "locale": "it",
       "name": "Italiano",
       "draft": true,
       "file": "languages/it.js",
-      "keys": 1358,
-      "rawBytes": 80085,
-      "sha256": "3645861491c3efa538272eaa0ec4ce4801cfb582bbcf6a4d13ddcef271962109"
+      "keys": 2194,
+      "rawBytes": 160688,
+      "sha256": "61f3dd616d7340c61efc0ca9b8585c2c728dc81c0eb27b7fe1c275d3dea58037"
     },
     {
       "locale": "ja",
       "name": "日本語",
       "draft": true,
       "file": "languages/ja.js",
-      "keys": 2073,
-      "rawBytes": 172310,
-      "sha256": "327cd4322119b30fa6a12e9da447764b03aa1c308200181c8848896aa2074290"
+      "keys": 2170,
+      "rawBytes": 180938,
+      "sha256": "ba5024adb587f6b3d6f3889e65eaaa9aed5982394af96c398cbc7359547fb740"
     },
     {
       "locale": "ko",
       "name": "한국어",
       "draft": true,
       "file": "languages/ko.js",
-      "keys": 1334,
-      "rawBytes": 80956,
-      "sha256": "167bebdcdca3fd33a0af34cd0d861bcbd19b40d5a9719caac94b150b396eb44a"
+      "keys": 2170,
+      "rawBytes": 166702,
+      "sha256": "1fac60342e1df2fc938cef8e58a144b170cbf666e628fbd2da5715ffb9fa5575"
+    },
+    {
+      "locale": "pa",
+      "name": "ਪੰਜਾਬੀ",
+      "draft": true,
+      "file": "languages/pa.js",
+      "fontFile": "languages/pa-font.js",
+      "fontBytes": 28443,
+      "keys": 2182,
+      "rawBytes": 270743,
+      "sha256": "fa7616a3553e8cba8ed46e0ebdfd6d70d30b6fe0227e5881c1513299254a7b65"
     },
     {
       "locale": "pl",
       "name": "Polski",
       "draft": true,
       "file": "languages/pl.js",
-      "keys": 1370,
-      "rawBytes": 80098,
-      "sha256": "de76eee951355fd3169a566c60c54138a32c65193b815f0fe38553addf476968"
+      "keys": 2206,
+      "rawBytes": 159380,
+      "sha256": "45a28f902151f499dbf606327a36c31990cf79d01b7f9db8c881f1d4d8204335"
     },
     {
       "locale": "pt-BR",
       "name": "Português (Brasil)",
       "draft": true,
       "file": "languages/pt-BR.js",
-      "keys": 1358,
-      "rawBytes": 80945,
-      "sha256": "39dab76e1329c091b9937e0a175986849af57716adb209b3d4b637fc71e45b76"
+      "keys": 2194,
+      "rawBytes": 161748,
+      "sha256": "46eb0e7ff53ad44eaafe1c1eb1f5d72bdcc3d4a82241d3849293f35fa925bed9"
     },
     {
       "locale": "ru",
       "name": "Русский",
       "draft": true,
       "file": "languages/ru.js",
-      "keys": 1370,
-      "rawBytes": 111600,
-      "sha256": "f112a807b18022bbd754e59529d433618df8f3998cd48dfed0c913f1b298bd76"
+      "keys": 2206,
+      "rawBytes": 230666,
+      "sha256": "b041afed7df01458fc7b44c87bd3a90ab72dfb87af7552e6a071b44125e9abab"
     },
     {
       "locale": "sv",
       "name": "Svenska",
       "draft": true,
       "file": "languages/sv.js",
-      "keys": 1346,
-      "rawBytes": 76130,
-      "sha256": "1ff7661d80d743c245375fd91af1e905f709b125aebbb19202d5a67cbb919ce5"
+      "keys": 2182,
+      "rawBytes": 153228,
+      "sha256": "5ca962c86ccd4cde69673fc41040e14a5429c09a0b7df958c69a5f3ad2753402"
     },
     {
       "locale": "zh-Hans",
       "name": "简体中文",
       "draft": true,
       "file": "languages/zh-Hans.js",
-      "keys": 1334,
-      "rawBytes": 70046,
-      "sha256": "b1551285529367345e343b019782797924324fe212eb11d569f1359902ac0177"
+      "keys": 2170,
+      "rawBytes": 142310,
+      "sha256": "2de1261b671d93156b14536eaa1fc028ba48cb95a98a2a0ae680d4a3d68a33bc"
     },
     {
       "locale": "zh-Hant",
       "name": "繁體中文",
       "draft": true,
       "file": "languages/zh-Hant.js",
-      "keys": 1334,
-      "rawBytes": 71055,
-      "sha256": "909cb6272f23e5d4b69a2ee82d2340a8218cfd77a99daf66ff45e4bf2cc12056"
+      "keys": 2170,
+      "rawBytes": 143267,
+      "sha256": "ed20606461e90174688f0ce531a1ba24ef7059ffa6a79fbc2533b8beb0c5717e"
     }
   ]
 }

@@ -32,6 +32,12 @@ import { computeCsf } from './csf.js';
 import { computeAir } from './air.js';
 import { computeRrp } from './rrp.js';
 import { computePm } from './pm.js';
+import { computeSup } from './sup.js';
+import { computeVal } from './val.js';
+import { computeRbac } from './rbac.js';
+import { computeRunlin } from './runlin.js';
+import { computeProv } from './prov.js';
+import { computeTerm } from './term.js';
 import { computeReq } from './req.js';
 import { computeChg } from './chg.js';
 import { computeMon } from './mon.js';
@@ -513,6 +519,8 @@ export function completeProfileDiagnostics(view, records, review = false) {
             const partition = cols.filter(c => prop(c).key === 'partition'), clustering = cols.filter(c => prop(c).key === 'clustering');
             if (!partition.length)
                 incomplete('A Chebotko table needs at least one partition-key column', n.ref);
+            if (!array(object(meta(n, 'x_chebotko')).queries).length)
+                incomplete('A Chebotko table needs the queries it serves (x_chebotko.queries)', n.ref);
             for (const c of [...partition, ...clustering]) {
                 if (prop(c).nullable === true)
                     issue('DDN-CHEBOTKO-KEY-NULLABLE', 'Key columns cannot be nullable', c.ref);
@@ -971,6 +979,54 @@ export function completeProfileDiagnostics(view, records, review = false) {
         const found = computeSlr(nodes.filter(n => role(n) === 'object').map(n => { const x = object(meta(n, 'x_slr')); return { key: key(n), title: text(n.record.title) || text(n.record.name), kind: x.kind, id: x.id, service: x.service, window: x.window, measure: x.measure, unit: x.unit, target: x.target, goal: x.goal, observed: x.observed, good: x.good, total: x.total, min: x.min, max: x.max, note: x.note }; }), getPath(view.record, 'projection.options.slr_review'));
         const targets = new Map(nodes.map(n => [key(n), n.ref]));
         for (const f of found.issues)
+            issue(f.code, f.message, (f.key ? targets.get(f.key) : undefined) ?? view.ref, f.error || (f.incomplete && review) ? 'error' : 'warning');
+    }
+    if (profileId === 'sup.record@1') {
+        // The record name and the two party names (warnings while drafting, errors in a review), an unknown or missing kind, an unknown status or agreed word (errors); a party text that matches neither party, a handoff from a party to itself, a commitment text that matches no commitment, a disputed commitment confirmed by both, a delivered or accepted commitment with no evidence, an id written twice and an empty record are warnings (the checks are in sup.ts). Nothing here executes a contract, handles payments, qualifies or ranks a supplier or says that anything is late.
+        const o = object(getPath(view.record, 'projection.options'));
+        const found = computeSup(nodes.filter(n => role(n) === 'object').map(n => { const x = object(meta(n, 'x_sup')); return { ...x, key: key(n), title: text(n.record.title) || text(n.record.name) }; }), { record: o.sup_record, buyer: o.sup_buyer, supplier: o.sup_supplier });
+        const targets = new Map(nodes.map(n => [key(n), n.ref]));
+        for (const f of found.problems)
+            issue(f.code, f.message, (f.key ? targets.get(f.key) : undefined) ?? view.ref, f.error || (f.incomplete && review) ? 'error' : 'warning');
+    }
+    if (profileId === 'val.plan@1') {
+        // The plan name and the intended use (warnings while drafting, errors in a review), an unknown or missing kind, an unknown result word and a stakeholder that no element has (errors); a scenario with no stakeholders or no criteria, a met item that matches no criterion, a passed scenario with a criterion not recorded as met or with no observation, a stakeholder named by no scenario, an id or a stakeholder title written twice and a plan with no scenario are warnings (the checks are in val.ts). Nothing here certifies fitness for use, decides that a scenario passed or judges how well the scenarios cover the intended use.
+        const o = object(getPath(view.record, 'projection.options'));
+        const found = computeVal(nodes.filter(n => role(n) === 'object').map(n => { const x = object(meta(n, 'x_val')); return { ...x, key: key(n), title: text(n.record.title) || text(n.record.name) }; }), { plan: o.val_plan, use: o.val_use });
+        const targets = new Map(nodes.map(n => [key(n), n.ref]));
+        for (const f of found.problems)
+            issue(f.code, f.message, (f.key ? targets.get(f.key) : undefined) ?? view.ref, f.error || (f.incomplete && review) ? 'error' : 'warning');
+    }
+    if (profileId === 'rbac.record@1') {
+        // The record name and a kind that is missing (warnings while drafting, errors in a review), an unknown kind, an unknown action word and an effect that is not allow or deny (errors); a grant that names no role or no resource of the record, an inherits title that matches no role, a role that inherits from itself or in a cycle, an allow and a deny for the same role, resource and action, two roles or two resources with the same title, a role with no holders, none written with another action and a record with no role are warnings (the checks are in rbac.ts). Nothing here evaluates or enforces access, resolves an inheritance or judges how powerful a role is.
+        const o = object(getPath(view.record, 'projection.options'));
+        const found = computeRbac(nodes.filter(n => role(n) === 'object').map(n => { const x = object(meta(n, 'x_rbac')); return { ...x, key: key(n), title: text(n.record.title) || text(n.record.name) }; }), { record: o.rbac_record, scope: o.rbac_scope });
+        const targets = new Map(nodes.map(n => [key(n), n.ref]));
+        for (const f of found.problems)
+            issue(f.code, f.message, (f.key ? targets.get(f.key) : undefined) ?? view.ref, f.error || (f.incomplete && review) ? 'error' : 'warning');
+    }
+    if (profileId === 'runlin.record@1') {
+        // The record name and a kind that is missing (warnings while drafting, errors in a review), an unknown kind, an unknown run state and an unknown event type (errors); a run that names no job or whose job matches none, an input or output that matches no dataset, an event that names no run or whose run matches none, a state that disagrees with the events, a dataset named by no run, a run with no inputs and outputs, two jobs, datasets or runs with the same title and a record with no job are warnings (the checks are in runlin.ts).
+        const o = object(getPath(view.record, 'projection.options'));
+        const found = computeRunlin(nodes.filter(n => role(n) === 'object').map(n => { const x = object(meta(n, 'x_runlin')); return { ...x, key: key(n), title: text(n.record.title) || text(n.record.name) }; }), { record: o.runlin_record, namespace: o.runlin_namespace });
+        const targets = new Map(nodes.map(n => [key(n), n.ref]));
+        for (const f of found.problems)
+            issue(f.code, f.message, (f.key ? targets.get(f.key) : undefined) ?? view.ref, f.error || (f.incomplete && review) ? 'error' : 'warning');
+    }
+    if (profileId === 'prov.record@1') {
+        // The record name and a kind that is missing (warnings while drafting, errors in a review), an unknown kind and an unknown relation type (errors); a missing type, a relation end that matches no element, ends of the wrong kinds, a relation from an element to itself, a derivation cycle, a duplicate title or relation, an element named by no relation and a record with no element are warnings (the checks are in prov.ts). Nothing here checks that anything happened or that the provenance is true.
+        const o = object(getPath(view.record, 'projection.options'));
+        const found = computeProv(nodes.filter(n => role(n) === 'object').map(n => { const x = object(meta(n, 'x_prov')); return { ...x, key: key(n), title: text(n.record.title) || text(n.record.name) }; }), { record: o.prov_record });
+        const targets = new Map(nodes.map(n => [key(n), n.ref]));
+        for (const f of found.problems)
+            issue(f.code, f.message, (f.key ? targets.get(f.key) : undefined) ?? view.ref, f.error || (f.incomplete && review) ? 'error' : 'warning');
+    }
+    if (profileId === 'term.glossary@1') {
+        // The glossary name and a kind that is missing (warnings while drafting, errors in a review), an unknown kind and an unknown status (errors); a link that matches no term, a link to the term itself, a cycle among the broader and narrower links or a term that is both broader and narrower of another, a deprecated term with no replacement or a replacement on a term that is not deprecated, a term with no definition, a duplicate label or a label that is another term's alias, an alias written twice and a glossary with no term are warnings (the checks are in term.ts). Nothing here decides what a word means or judges a definition.
+        const o = object(getPath(view.record, 'projection.options'));
+        const found = computeTerm(nodes.filter(n => role(n) === 'object').map(n => { const x = object(meta(n, 'x_term')); return { ...x, key: key(n), title: text(n.record.title) || text(n.record.name) }; }), { record: o.term_record });
+        const targets = new Map(nodes.map(n => [key(n), n.ref]));
+        for (const f of found.problems)
             issue(f.code, f.message, (f.key ? targets.get(f.key) : undefined) ?? view.ref, f.error || (f.incomplete && review) ? 'error' : 'warning');
     }
     if (profileId === 'cte.map@1') {

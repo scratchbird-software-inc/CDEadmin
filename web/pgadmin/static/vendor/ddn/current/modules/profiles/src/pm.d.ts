@@ -71,6 +71,7 @@ export interface PmResult {
     readonly counts: Readonly<Record<(typeof PM_STATUSES)[number], number>>;
     readonly issues: readonly PmIssue[];
 }
+export declare const pmClean: (value: unknown) => string;
 /** Two texts are the same when they are equal ignoring capital letters and spaces at both ends. */
 export declare const pmSame: (text: string) => string;
 /** A list: split at every semicolon, each item trimmed, empty items dropped. */

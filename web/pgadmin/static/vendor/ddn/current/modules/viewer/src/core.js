@@ -8,7 +8,7 @@ import { t, label, relabel, onLocaleChange } from './i18n.js';
 import './messages-en.js';
 import { resolveProperties, themeInfo, validatePreview, parseStylesheet } from '../../defaults/src/index.js';
 import { loadRoleIcons } from '../../presentation/src/role-icon-draw.js';
-import { publicationScene, resolveRecord, projectSnapshot, availableProjectionProfiles, recordTableData, findRecord, refKey, nameOf as titleOf, records, tableData, object, str, num, pathValue, unionBounds } from '../../presentation/src/native.js';
+import { publicationScene, resolveRecord, projectSnapshot, loadHanddrawn, availableProjectionProfiles, recordTableData, findRecord, refKey, nameOf as titleOf, records, tableData, object, str, num, pathValue, unionBounds } from '../../presentation/src/native.js';
 import { installUITheme } from './ui-theme.js';
 import { uiIcon } from './ui-icons.js';
 import { createStandardDialog } from './dialogs.js';
@@ -1000,6 +1000,10 @@ export function createViewer(element, options) {
             return;
         const project = () => projectSnapshot(snapshot, { ...(onlyView ? { onlyView } : {}), ...(Object.keys(groupState).length ? { viewState: groupState } : {}), resolve: (target, context) => styledResolve(snapshot, target, context), measure, geography, assetSizes: assetSizes(), ...(preview ? { preview } : {}), supports: profile => availableProjectionProfiles.has(profile) && !!registrations(runtime.registry).profiles?.some(p => p.id === profile) });
         let nextProjection = project();
+        if (nextProjection.needsSketch) {
+            await loadHanddrawn();
+            nextProjection = project();
+        }
         const fontRequests = nextProjection.items.flatMap(item => item.primitives.flatMap(primitive => primitive.kind === 'text' ? primitive.runs.map(run => ({ family: run.fontKey, style: (run.style?.['font-style'] === 'italic' ? 'italic' : 'normal') })) : []));
         if (await ensureFontResources(document, fontRequests)) {
             if (!current())
@@ -1659,7 +1663,12 @@ export function createViewer(element, options) {
                 return { ok: false, reason: 'stale', diagnostics };
             if ((!projection.coverage.complete || assetFailures.size > 0) && request.partial === 'reject')
                 return { ok: false, reason: 'incomplete', diagnostics };
-            const scene = request.includePreview ? projection : projectSnapshot(snapshot, { ...(standalone && projection.views[0] ? { onlyView: projection.views[0].ref } : {}), resolve: (target, context) => styledResolve(snapshot, target, context, false), measure, geography, assetSizes: assetSizes(), supports: profile => availableProjectionProfiles.has(profile) && !!registrations(runtime.registry).profiles?.some(p => p.id === profile) });
+            const captured = () => projectSnapshot(snapshot, { ...(standalone && projection.views[0] ? { onlyView: projection.views[0].ref } : {}), resolve: (target, context) => styledResolve(snapshot, target, context, false), measure, geography, assetSizes: assetSizes(), supports: profile => availableProjectionProfiles.has(profile) && !!registrations(runtime.registry).profiles?.some(p => p.id === profile) });
+            let scene = request.includePreview ? projection : captured();
+            if (scene.needsSketch) {
+                await loadHanddrawn();
+                scene = captured();
+            }
             // Item 1.18: an export shows the current DDNA step, as the canvas does.
             let items = [...drawnItems(scene.items)];
             if (request.scope.kind !== 'workarea') {

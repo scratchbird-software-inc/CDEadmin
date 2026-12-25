@@ -151,7 +151,7 @@ export declare const shellMessages: {
     readonly 'shell.about.edition.complete': "complete profile edition";
     readonly 'shell.about.edition.native': "native edition";
     readonly 'shell.about.local': "Everything runs in this browser. Nothing is uploaded; documents are kept only when you download them (a recovery copy stays in this browser).";
-    readonly 'shell.about.licence': "DDN is free and open-source software under GPL-2.0-or-later, sponsored by ScratchBird Software Inc. ScratchWeaver, the commercial edition, adds collaboration, live layout sharing, managed connectors, templates and more output formats with the same menus.";
+    readonly 'shell.about.licence': "The DDN proof-of-concept tools are free software under GPL-2.0-or-later. The DDN notation is open under the PostgreSQL License. DDN is sponsored by ScratchBird Software Inc. ScratchWeaver, the commercial edition, adds collaboration, live layout sharing, managed connectors, templates and more output formats with the same menus.";
     readonly 'shell.panel.inspector': "Inspector";
     readonly 'shell.panel.palette': "Element palette";
     readonly 'shell.panel.navigator': "Navigator";
@@ -293,6 +293,8 @@ export declare const shellMessages: {
     readonly 'shell.display.dark': "Dark";
     readonly 'shell.display.midnight': "Midnight";
     readonly 'shell.display.warm': "Warm";
+    readonly 'shell.display.forest': "Forest";
+    readonly 'shell.display.graphite': "Graphite";
     readonly 'shell.display.contrastLight': "High contrast light";
     readonly 'shell.display.contrastDark': "High contrast dark";
     readonly 'shell.display.standard': "Standard";

@@ -1,5 +1,5 @@
 /** Interface preferences only: these tokens never enter a DDN document. */
-export declare const UI_THEME_NAMES: readonly ["light", "dark", "midnight", "warm", "contrast-light", "contrast-dark"];
+export declare const UI_THEME_NAMES: readonly ["light", "dark", "midnight", "warm", "forest", "graphite", "contrast-light", "contrast-dark"];
 export type UIThemeName = typeof UI_THEME_NAMES[number];
 declare const colourTokens: readonly ["bg", "surface", "input", "text", "muted", "border", "accent", "accent-text", "danger", "shadow"];
 declare const metrics: {

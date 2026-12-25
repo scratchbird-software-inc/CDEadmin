@@ -7,6 +7,7 @@
 export const PM_KINDS = ['event', 'factor', 'action'];
 export const PM_STATUSES = ['open', 'in progress', 'done', 'dropped'];
 const clean = (value) => typeof value === 'string' ? value.trim() : typeof value === 'number' && Number.isFinite(value) ? String(value) : '';
+export const pmClean = clean;
 /** Two texts are the same when they are equal ignoring capital letters and spaces at both ends. */
 export const pmSame = (text) => text.trim().toLowerCase();
 /** A list: split at every semicolon, each item trimmed, empty items dropped. */

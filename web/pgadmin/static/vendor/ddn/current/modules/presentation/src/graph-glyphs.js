@@ -2,6 +2,7 @@ import { cardTextLayout } from './card-text.js';
 import { roleIcon } from './role-icon-draw.js';
 import { roleDescriptor } from '../../profiles/src/core.js';
 import { array, object, str, num, pathValue } from './model.js';
+import { estimateText } from './text-estimate.js';
 export const line = (a, b, stroke = '#475569', width = 1.5, dash) => ({ kind: 'path', d: `M${a[0]},${a[1]}L${b[0]},${b[1]}`, paint: { fill: 'none', stroke, 'stroke-width': width, ...(dash ? { 'stroke-dasharray': dash } : {}) } });
 export const label = (value, x, y, size = 14, color = '#1e293b', extra = {}) => ({ kind: 'text', runs: [{ text: value, x, y, fontKey: 'sans', style: { 'font-size': size, fill: color, ...extra } }] });
 export const box = (bounds, fill = '#fff', stroke = '#475569', width = 1.5, dash) => ({ kind: 'rect', bounds, paint: { fill, stroke, 'stroke-width': width, ...(dash ? { 'stroke-dasharray': dash } : {}) } });
@@ -11,6 +12,19 @@ export const polygon = (points, fill = '#fff', stroke = '#475569', width = 1.5) 
 export function rounded(b, fill, stroke, radius = 12, width = 1.5, dash) {
     const { x, y, width: w, height: h } = b, r = Math.min(radius, w / 2, h / 2);
     return path(`M${x + r},${y}H${x + w - r}Q${x + w},${y} ${x + w},${y + r}V${y + h - r}Q${x + w},${y + h} ${x + w - r},${y + h}H${x + r}Q${x},${y + h} ${x},${y + h - r}V${y + r}Q${x},${y} ${x + r},${y}Z`, fill, stroke, width, dash);
+}
+/** The title under an event circle, in lines: words are kept together and a line is broken before it passes 96 wide at size 13 (a single longer word stays whole). */
+export const EVENT_LABEL_WIDTH = 96;
+export function eventLabelLines(title) {
+    const words = title.split(/\s+/).filter(Boolean), lines = [];
+    for (const word of words) {
+        const last = lines[lines.length - 1];
+        if (last !== undefined && estimateText(last + ' ' + word, 13) <= EVENT_LABEL_WIDTH)
+            lines[lines.length - 1] = last + ' ' + word;
+        else
+            lines.push(word);
+    }
+    return lines.length ? lines : [title];
 }
 export const metadata = (record, key) => object(record.metadata)[key];
 const centered = (value, b, size = 15, extra = {}) => {
@@ -28,29 +42,6 @@ export const coreCardCode = (role) => ({ application: 'APP', service: 'SRV', obj
 export function coreCardText(role, title, width, scale = 1) {
     const layout = cardTextLayout(coreCardCode(role), title, width, (text, size) => text.length * size * .6, 9 * scale, 15 * scale, 10);
     return { ...layout, height: Math.max(40 + layout.typeLines.length * 11 * scale + 8, layout.titleLines.length * 18 * scale + 20) };
-}
-/** Small deterministic contour variation preserves the same semantic symbol. */
-export function sketchPrimitive(primitive, seed = 42, roughness = 1) {
-    let state = seed >>> 0;
-    const jitter = () => { state = (Math.imul(state, 1664525) + 1013904223) >>> 0; return (state / 4294967296 - .5) * Math.max(0, Math.min(4, roughness)) * 2; };
-    let source = primitive;
-    if (source.kind === 'rect') {
-        const b = source.bounds;
-        source = { kind: 'path', d: `M${b.x},${b.y}H${b.x + b.width}V${b.y + b.height}H${b.x}Z`, paint: source.paint };
-    }
-    if (source.kind === 'ellipse') {
-        const b = source.bounds, cx = b.x + b.width / 2, cy = b.y + b.height / 2, rx = b.width / 2, ry = b.height / 2, k = .5522847498;
-        source = { kind: 'path', d: `M${cx + rx},${cy}C${cx + rx},${cy + ry * k} ${cx + rx * k},${cy + ry} ${cx},${cy + ry}C${cx - rx * k},${cy + ry} ${cx - rx},${cy + ry * k} ${cx - rx},${cy}C${cx - rx},${cy - ry * k} ${cx - rx * k},${cy - ry} ${cx},${cy - ry}C${cx + rx * k},${cy - ry} ${cx + rx},${cy - ry * k} ${cx + rx},${cy}Z`, paint: source.paint };
-    }
-    if (source.kind !== 'path')
-        return source;
-    let command = '', index = 0;
-    const d = source.d.replace(/[a-z]|[-+]?(?:\d*\.\d+|\d+\.?\d*)(?:e[-+]?\d+)?/gi, token => { if (/^[a-df-z]$/i.test(token)) {
-        command = token.toUpperCase();
-        index = 0;
-        return token;
-    } const i = index++, value = Number(token); return String(Number((value + (command === 'A' && i % 7 < 5 ? 0 : jitter())).toFixed(3))); });
-    return { ...source, d, paint: { ...source.paint, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' } };
 }
 export function shadowPrimitive(primitive, dx = 5, dy = 5) {
     if (primitive.kind === 'rect' || primitive.kind === 'ellipse')
@@ -164,7 +155,7 @@ export function nodeGlyph(role, record, b, options) {
             ps.push(line([ib.x, cy], [ib.x + ib.width, cy], stroke, 3), line([cx, ib.y], [cx, ib.y + ib.height], stroke, 3));
         else if (type === 'user')
             ps.push(oval({ x: cx - 5, y: cy - 9, width: 10, height: 10 }, 'none', stroke), path(`M${cx - 9},${cy + 10}Q${cx},${cy - 3} ${cx + 9},${cy + 10}`, 'none', stroke));
-        ps.push(label(options.title, cx, y + h + 17, 13, stroke, { 'text-anchor': 'middle' }));
+        eventLabelLines(options.title).forEach((text, i) => ps.push(label(text, cx, y + h + 17 + i * 16, 13, stroke, { 'text-anchor': 'middle' })));
         title = false;
     }
     else if (['flow.decision', 'flow.merge', 'flow.gateway', 'state.choice', 'cmmn.sentry', 'chen.association'].includes(role)) {
@@ -516,8 +507,6 @@ export function nodeGlyph(role, record, b, options) {
         ps.push(box({ x: cx - 18, y: y - 12, width: 36, height: 20 }, '#fff', stroke), line([cx - 18, y - 2], [cx + 18, y - 2], stroke), line([cx, y - 12], [cx, y + 8], stroke));
         ps.push(label('Planning: ' + planning.map(String).join(', '), x + 8, y + h + 16, 10, stroke));
     }
-    if (options.look === 'handdrawn' && ps[0])
-        ps[0] = sketchPrimitive(ps[0], options.seed, options.roughness);
     return ps;
 }
 export function arrowMarker(point, toward, kind = 'open', stroke = '#475569') {

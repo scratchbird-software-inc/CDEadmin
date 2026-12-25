@@ -105,7 +105,7 @@ export interface ViewerHandle {
 /** The handle of an active viewer; throws once the viewer is destroyed. */
 export declare function getViewerHandle(viewer: Viewer): ViewerHandle;
 /** Interface preferences only: these tokens never enter a DDN document. */
-export declare const UI_THEME_NAMES: readonly ['light', 'dark', 'midnight', 'warm', 'contrast-light', 'contrast-dark'];
+export declare const UI_THEME_NAMES: readonly ['light', 'dark', 'midnight', 'warm', 'forest', 'graphite', 'contrast-light', 'contrast-dark'];
 export type UIThemeName = typeof UI_THEME_NAMES[number];
 export type UIThemeToken = `--ddn-ui-${'bg' | 'surface' | 'input' | 'text' | 'muted' | 'border' | 'accent' | 'accent-text' | 'danger' | 'shadow' | 'font-size' | 'control-height' | 'focus-width' | 'radius' | 'dialog-width'}`;
 export type UITokenOverrides = Partial<Record<UIThemeToken, string | number>>;

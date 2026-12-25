@@ -1826,7 +1826,7 @@ body[data-ddn-ui-presentation]:not([data-ddn-ui-presentation=standard]){line-hei
     displayChanged = () => applyViewSettings();
     function displayDialog() {
         const dialog = createStandardDialog(doc.body, { title: t('shell.display.title'), modal: false });
-        const themeLabels = { system: t('shell.display.system'), light: t('shell.display.light'), dark: t('shell.display.dark'), midnight: t('shell.display.midnight'), warm: t('shell.display.warm'), 'contrast-light': t('shell.display.contrastLight'), 'contrast-dark': t('shell.display.contrastDark') };
+        const themeLabels = { system: t('shell.display.system'), light: t('shell.display.light'), dark: t('shell.display.dark'), midnight: t('shell.display.midnight'), warm: t('shell.display.warm'), forest: t('shell.display.forest'), graphite: t('shell.display.graphite'), 'contrast-light': t('shell.display.contrastLight'), 'contrast-dark': t('shell.display.contrastDark') };
         const profileLabels = { system: t('shell.display.system'), standard: t('shell.display.standard'), comfortable: t('shell.display.comfortable'), 'contrast-light': t('shell.display.contrastLight'), 'contrast-dark': t('shell.display.contrastDark'), 'low-vision': t('shell.display.lowVision'), 'large-targets': t('shell.display.largeTargets'), 'reduced-motion': t('shell.display.reducedMotion'), compact: t('shell.display.compact') };
         const select = (label, options, value, change) => {
             const wrapper = doc.createElement('label');

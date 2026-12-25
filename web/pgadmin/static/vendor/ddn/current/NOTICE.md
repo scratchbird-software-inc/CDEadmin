@@ -42,7 +42,10 @@ use of DDN under them.
 Bundled third-party resources retain their own licences and attribution.
 The optional Inter, Source Serif 4, JetBrains Mono and Caveat fonts use SIL Open
 Font License 1.1; distributed font packs include `ddn-fonts-LICENSES.txt` and a
-provenance manifest. Tabler and Iconoir icon selections retain their MIT notices.
+provenance manifest. The Hindi and Punjabi interface fonts, Noto Sans Devanagari and
+Noto Sans Gurmukhi (Copyright 2022 The Noto Project Authors; subsets of the official
+releases), use the same licence, are kept under `project/ddn/assets/languages/fonts/`
+with their licence texts, and load only while Hindi or Punjabi is chosen. Tabler and Iconoir icon selections retain their MIT notices.
 Other artwork carries the licence and provenance supplied with its asset pack.
 Preserve these notices when redistributing the resources.
 

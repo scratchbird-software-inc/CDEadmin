@@ -7,4 +7,4 @@
  */
 export * from '../modules/verifier/src/index.js';
 export { analyzeProfile, createNativePack, createCompletePack } from '../modules/profiles/src/index.js';
-export { createRuntime, createNativeRuntimeOptions, createCompleteRuntimeOptions } from '../modules/runtime/src/index.js';
+export { createRuntime, createNativeRuntimeOptions, createCompleteRuntimeOptions, verifyText } from '../modules/runtime/src/index.js';

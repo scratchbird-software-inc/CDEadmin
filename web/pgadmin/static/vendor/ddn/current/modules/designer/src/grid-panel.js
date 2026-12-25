@@ -119,7 +119,7 @@ export function openGridPanel(input) {
                 now.addEventListener('click', () => { const d = new Date(); today = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; todayField.value = today; });
                 labelled(when, t('designer.grid.today'), todayField);
                 when.append(now);
-                labelled(when, t('designer.grid.language'), choice(language, ['en', 'cs', 'de', 'es', 'fr', 'id', 'it', 'ja', 'ko', 'pl', 'pt-BR', 'ru', 'sv', 'zh-Hans', 'zh-Hant'], v => { language = v ?? ''; }));
+                labelled(when, t('designer.grid.language'), choice(language, ['en', 'cs', 'de', 'es', 'fr', 'hi', 'id', 'it', 'ja', 'ko', 'pa', 'pl', 'pt-BR', 'ru', 'sv', 'zh-Hans', 'zh-Hant'], v => { language = v ?? ''; }));
             }
             if (kinds.merging) {
                 const cells = section(t('designer.grid.merges')), status = make('p', '', cells);

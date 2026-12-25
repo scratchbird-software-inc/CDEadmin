@@ -79,7 +79,7 @@ export declare function boundaryPoint(bounds: Bounds, toward: Point): Point;
 export declare function layoutNative(nodes: readonly ProjectedRecord[], edges: readonly ProjectedRecord[], all: readonly LocatedRecord[], view: LocatedRecord, frame: Bounds, effective?: DataRecord): ProjectedRecord[];
 /** View regions and their drawn boxes. Shared by frame drawing and by
  * profiles whose arrows end on a scoped frame (wireframe.flow@1). */
-export declare function regionFrames(view: LocatedRecord, nodes: readonly ProjectedRecord[], all: readonly LocatedRecord[]): {
+export declare function regionFrames(view: LocatedRecord, nodes: readonly ProjectedRecord[], all: readonly LocatedRecord[], viewProperties?: DataRecord): {
     regions: DataRecord[];
     selection: (region: DataRecord) => ProjectedRecord[];
     regionBox: (region: DataRecord, trail?: Set<string>) => Bounds;

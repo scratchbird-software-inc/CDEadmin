@@ -118,13 +118,13 @@ export function chooseLocale(options) {
         const exact = available.find(a => a.toLowerCase() === locale.toLowerCase());
         if (exact)
             return exact;
-        // Same language; where scripts differ (Chinese), the script decides: zh-TW and zh-HK go to the Traditional
+        // Same language; where scripts differ (Chinese; Punjabi, where pa-PK is Shahmukhi and not shipped), the script decides: zh-TW and zh-HK go to the Traditional
         // catalogue and zh-CN to the Simplified one, never the other way round.
         const wanted = parts(locale);
         if (!wanted)
             return undefined;
         const sameLanguage = available.filter(a => !PSEUDO_LOCALES.includes(a) && parts(a)?.language === wanted.language);
-        return sameLanguage.find(a => parts(a)?.script === wanted.script) ?? (wanted.language === 'zh' ? undefined : sameLanguage[0]);
+        return sameLanguage.find(a => parts(a)?.script === wanted.script) ?? (wanted.language === 'zh' || wanted.language === 'pa' ? undefined : sameLanguage[0]);
     };
     return match(options.saved) ?? match(options.requested) ?? options.preferred?.map(match).find(Boolean) ?? 'en';
 }

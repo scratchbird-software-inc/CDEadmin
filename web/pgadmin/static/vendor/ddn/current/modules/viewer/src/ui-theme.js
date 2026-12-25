@@ -1,6 +1,6 @@
 import { contrastRatio as sharedContrastRatio } from '../../defaults/src/index.js';
 /** Interface preferences only: these tokens never enter a DDN document. */
-export const UI_THEME_NAMES = ['light', 'dark', 'midnight', 'warm', 'contrast-light', 'contrast-dark'];
+export const UI_THEME_NAMES = ['light', 'dark', 'midnight', 'warm', 'forest', 'graphite', 'contrast-light', 'contrast-dark'];
 const colourTokens = ['bg', 'surface', 'input', 'text', 'muted', 'border', 'accent', 'accent-text', 'danger', 'shadow'];
 const metrics = {
     'font-size': [13, 10, 40], 'control-height': [32, 24, 72], 'focus-width': [2, 2, 8],
@@ -12,6 +12,8 @@ const themes = {
     dark: ['#0f172a', '#1b263b', '#111c30', '#f1f5fc', '#abbad0', '#35445e', '#80b3ff', '#10233d', '#ff9dad', '#02081780'],
     midnight: ['#070b16', '#11182b', '#0b1020', '#f1efff', '#b3b0cf', '#34344f', '#b4a2ff', '#1b1237', '#ff9dad', '#00000090'],
     warm: ['#f7f2e8', '#fffaf2', '#fdf8ef', '#44382d', '#79634c', '#dfd0ba', '#955023', '#ffffff', '#aa3140', '#49372120'],
+    forest: ['#eef3ea', '#fbfdf9', '#f4f8f1', '#14261a', '#476052', '#c3d6c4', '#2f6b3a', '#ffffff', '#a8001c', '#14261a20'],
+    graphite: ['#131517', '#1d2023', '#17191c', '#eceef0', '#aeb4bb', '#353a40', '#cdd3da', '#131517', '#ffb4b4', '#00000090'],
     // High contrast: every text, border, accent and danger colour is at least 7:1 against its surface (WCAG AAA).
     'contrast-light': ['#ffffff', '#ffffff', '#ffffff', '#000000', '#262626', '#000000', '#0a4fa8', '#ffffff', '#a8001c', '#000000a0'],
     'contrast-dark': ['#000000', '#0b0b0b', '#000000', '#ffffff', '#e8e8e8', '#ffffff', '#5fd4ff', '#000000', '#ff8a8a', '#ffffff40'],
@@ -19,7 +21,7 @@ const themes = {
 const themeProperties = (name) => colourTokens.map((token, index) => `--ddn-ui-${token}:${themes[name][index]}`).join(';');
 const css = `
 :root{${themeProperties('light')};${Object.entries(metrics).map(([key, values]) => `--ddn-ui-${key}:${values[0]}px`).join(';')}}
-${UI_THEME_NAMES.map(name => `[data-ddn-ui-theme="${name}"]{${themeProperties(name)};color-scheme:${name === 'dark' || name === 'midnight' || name === 'contrast-dark' ? 'dark' : 'light'}}`).join('\n')}
+${UI_THEME_NAMES.map(name => `[data-ddn-ui-theme="${name}"]{${themeProperties(name)};color-scheme:${name === 'dark' || name === 'midnight' || name === 'graphite' || name === 'contrast-dark' ? 'dark' : 'light'}}`).join('\n')}
 .ddn-ui-layer{position:fixed;inset:0;display:grid;align-items:center;justify-items:center;padding:12px;box-sizing:border-box;pointer-events:auto;background:var(--ddn-ui-shadow);isolation:isolate}
 .ddn-ui-layer[data-modal=false]{pointer-events:none;background:transparent}
 .ddn-ui-layer[data-positioned]>.ddn-ui-dialog{position:absolute;width:min(var(--ddn-ui-dialog-width),calc(100% - 24px))}

@@ -77,19 +77,9 @@ export function nativeContour(role, record, b, fill, stroke, weight, look, rough
         const cx = b.x + b.width / 2, y = b.y + 8, h = Math.max(65, b.height - 44);
         return [oval({ x: cx - 12, y, width: 24, height: 24 }, fill, stroke, weight), line([cx, y + 24], [cx, y + h * .68], stroke, weight), line([cx - 25, y + h * .4], [cx + 25, y + h * .4], stroke, weight), line([cx, y + h * .68], [cx - 25, y + h], stroke, weight), line([cx, y + h * .68], [cx + 25, y + h], stroke, weight)];
     }
-    if ((role.startsWith('flow.') || role.startsWith('state.') || role.startsWith('uml.') || role.startsWith('dfd.')) && !(role === 'flow.process' && look === 'handdrawn'))
+    if (role.startsWith('flow.') || role.startsWith('state.') || role.startsWith('uml.') || role.startsWith('dfd.'))
         return [...out, ...nodeGlyph(role, record, b, { title: '', profile: 'flow.basic@1', fill, stroke, width: weight })];
-    if (look === 'handdrawn') {
-        let state = seed >>> 0;
-        const rnd = () => { state = (Math.imul(state, 1664525) + 1013904223) >>> 0; return (state / 4294967296 - .5) * roughness * 3; };
-        const points = [[b.x, b.y], [b.x + b.width, b.y], [b.x + b.width, b.y + b.height], [b.x, b.y + b.height], [b.x, b.y]].map(([x, y]) => `${x + rnd()},${y + rnd()}`);
-        out.push(path('M' + points.join('L') + 'Z', fill, stroke, weight));
-        for (let d = 12; d < b.width + b.height; d += 12) {
-            const start = [b.x + Math.max(0, d - b.height), b.y + Math.min(d, b.height)], end = [b.x + Math.min(d, b.width), b.y + Math.max(0, d - b.width)];
-            out.push({ kind: 'path', d: `M${start[0]},${start[1]}L${end[0]},${end[1]}`, paint: { fill: 'none', stroke, 'stroke-width': .5, opacity: .1 } });
-        }
-    }
-    else if (shape === 'activity')
+    if (shape === 'activity')
         out.push(rounded(b, fill, stroke, 12, weight));
     else if (shape === 'note')
         out.push(path(`M${b.x},${b.y}H${b.x + b.width - 16}L${b.x + b.width},${b.y + 16}V${b.y + b.height}H${b.x}Z M${b.x + b.width - 16},${b.y}V${b.y + 16}H${b.x + b.width}`, fill, stroke, weight));

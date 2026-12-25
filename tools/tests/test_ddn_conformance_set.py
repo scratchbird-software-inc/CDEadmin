@@ -25,6 +25,8 @@ TOLERANCE = 0.02
 # The case number is matched whole (a three-digit entry once also caught cases 1470 to 1479).
 KNOWN_DIFFERENT = {
     '006', '147', '176',
+    '096', '097', '162',  # group-left and group-right labels, changed by DDN 07ae76328
+    '1804', '1806', '1807', '1808', '1810', '1812', '1814', '1816', '1818', '1822', '1824', '1826', '1828', '1830', '1832', '1834', '1836', '1838', '1840', '1842', '1844', '1846', '1848', '1850', '1852', '1856',  # the hand-drawn style, new in DDN 07ae76328
 }
 # DDN inserted the twelve extruded-chart cases 387 to 398 on 2026-12-13 and numbered every later case 12 higher; the numbers below follow the new numbering.
 # The matrices, maps, timelines, panels, canvases and record tables of 2026-12-11 to 13 are drawn (the grid, rendering-grid.md; docs/ALPHA400_FINDINGS.md, finding 119).
@@ -35,7 +37,12 @@ KNOWN_DIFFERENT = {
 # renderer does not draw yet is listed here, and the second test asks for its removal once it matches.
 # DDN revision 0eca1bf39 (2026-12-22) carries two profiles the host renderer does not draw yet: sup.record@1 (cases 1624 to 1652) and val.plan@1 (1653 to 1676).
 # Reported to the owner as needed rendering work (2026-12-23); the second test asks for their removal once they match.
-NOT_YET_DRAWN: set[str] = {'sup.record@1', 'val.plan@1'}
+# DDN revision 07ae76328 (2026-12-25 refresh) adds six more profiles the host renderer does not draw yet (prov.record@1, rbac.record@1, term.glossary@1, runlin.record@1,
+# chebotko.conceptual@1, chebotko.logical@1: cases 1677 to 1803 and 1858 on) and a hand-drawn style (cases 1804 to 1856, every profile in hand mode), and changed the
+# drawing of group-left and group-right labels (cases 096, 097, 162). All are rendering work the DDN client tools already do; reported to the owner as needed host
+# renderer work. The first test lists them below by number and the second asks for each one's removal once it matches.
+NOT_YET_DRAWN: set[str] = {'sup.record@1', 'val.plan@1', 'prov.record@1', 'rbac.record@1', 'term.glossary@1', 'runlin.record@1',
+                           'chebotko.conceptual@1', 'chebotko.logical@1'}
 
 
 def profile_of(name):
