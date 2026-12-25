@@ -61,6 +61,7 @@ import {
   ProjectSettingsDialog,
 } from './ProjectShellDialogs';
 import {CommandPalette} from '../navigation/AdvancedNavigation';
+import {useKeyboardDispatch} from './useKeyboardDispatch';
 import {
   applySchemeAndTypographyToDOM,
   hasStoredSchemeOrTypography,
@@ -1915,6 +1916,17 @@ export function ProjectShellProvider({
     );
   }, []);
 
+  // Keys (G-2): the shared key table, the object tree's own actions and the shell's tab, menu and palette
+  // handlers; messages for a key that does not apply (with its reason) show in the status toast.
+  useKeyboardDispatch({
+    instancesRef, focusedIdRef, focusInstance, closeInstance,
+    togglePalette: () => setCommandPaletteOpen((prev) => !prev),
+    notify: (message) => notifyInstanceEvent({
+      instanceId: focusedIdRef.current, title: gettext('Keyboard'), message,
+      status: 'info', alwaysToast: true, unread: false,
+    }),
+  });
+
   // Drawer resizing + persistence + reset
   const setDrawerWidth = useCallback(
     (side, width) => {
@@ -3297,19 +3309,12 @@ export function ProjectShellProvider({
       }
       openApplication(appId, payload);
     };
-    const handleGlobalKeyDown = (e) => {
-      if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && e.key?.toLowerCase() === 'k') {
-        e.preventDefault();
-        setCommandPaletteOpen((prev) => !prev);
-      }
-    };
     window.addEventListener('scratchrobin:open-inline-tab', handleOpenInline);
     window.addEventListener('scratchrobin:close-inline-tab', handleCloseInline);
     window.addEventListener('scratchrobin:inspect-right-drawer', handleInspectRight);
     window.addEventListener('scratchrobin:open-preferences', handleOpenPreferences);
     window.addEventListener('scratchrobin:instance-notification', handleInstanceNotification);
     window.addEventListener('scratchrobin:open-app-surface', handleOpenAppSurface);
-    window.addEventListener('keydown', handleGlobalKeyDown);
     return () => {
       window.removeEventListener('scratchrobin:open-inline-tab', handleOpenInline);
       window.removeEventListener('scratchrobin:close-inline-tab', handleCloseInline);
@@ -3317,7 +3322,6 @@ export function ProjectShellProvider({
       window.removeEventListener('scratchrobin:open-preferences', handleOpenPreferences);
       window.removeEventListener('scratchrobin:instance-notification', handleInstanceNotification);
       window.removeEventListener('scratchrobin:open-app-surface', handleOpenAppSurface);
-      window.removeEventListener('keydown', handleGlobalKeyDown);
     };
   }, [closeInstance, focusInstance, notifyInstanceEvent, openApplication, openInlineTab, updateInstance]);
 

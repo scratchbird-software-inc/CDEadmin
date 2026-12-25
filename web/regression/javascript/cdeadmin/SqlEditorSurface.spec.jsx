@@ -24,6 +24,9 @@ import {buildFormLayoutPlacements} from '../../../pgadmin/static/js/cdeadmin_ui/
 import {recordConversionPair} from '../../../pgadmin/static/js/cdeadmin_ui/surfaces/recordConversions';
 import {sqlLanguageProfile} from '../../../pgadmin/static/js/cdeadmin_ui/editors/sqlLanguageProfiles';
 
+// The shell reads the shared key table when it mounts (G-2); no network in the spec.
+jest.mock('../../../pgadmin/static/js/api_instance', () => require('./keybindingsApiMock'));
+
 const TestShell = withTheme(({children}) => (
   <ProjectShellProvider username="dba@scratchrobin.org">
     {children}

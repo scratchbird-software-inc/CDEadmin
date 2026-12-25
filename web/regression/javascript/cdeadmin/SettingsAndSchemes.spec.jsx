@@ -17,6 +17,9 @@ import {
   ProjectWorkbenchFrame,
 } from 'sources/cdeadmin_ui/shell';
 
+// The shell reads the shared key table when it mounts (G-2); no network in the spec.
+jest.mock('../../../pgadmin/static/js/api_instance', () => require('./keybindingsApiMock'));
+
 function renderShell(fetchImpl = null) {
   const actionsRegistry = new TActionsRegistry();
   const menuRegistry = new ProjectTopMenuRegistry();

@@ -7,6 +7,10 @@
 //
 //////////////////////////////////////////////////////////////
 
+
+// The shell reads the shared key table when it mounts (G-2); serve the real file, no network.
+jest.mock('../../../pgadmin/static/js/api_instance', () => require('./keybindingsApiMock'));
+
 import {useMemo} from 'react';
 import {act, fireEvent, render, screen, waitFor, within} from '@testing-library/react';
 import {withTheme} from '../fake_theme';

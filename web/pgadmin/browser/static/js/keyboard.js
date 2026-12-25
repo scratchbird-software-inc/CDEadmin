@@ -19,6 +19,14 @@ import { SHOW_OBJECT_EXPLORER_EVENT } from './constants';
 
 const pgBrowser = pgAdmin.Browser = pgAdmin.Browser || {};
 
+// Owner direction 2026-12-25 (G-2): the project shell owns the keyboard for provider-tree nodes
+// (cdeadmin_ui/commands/KeyboardDispatcher.js). These inherited handlers still serve the inherited
+// tree, so they step aside for a provider node and, for the menu bar, tabs and quick search they
+// drive, whenever the project shell is on screen.
+const SHELL_OWNED = new Set(['bindMainMenu', 'bindRightPanel', 'bindOpenQuickSearch']);
+const projectShellActive = () => Boolean(document.querySelector('[data-cdeadmin-shell]'));
+const isProviderNodeData = (data) => Array.isArray(data?.cde_context_actions);
+
 pgBrowser.keyboardNavigation = pgBrowser.keyboardNavigation || {};
 
 hotkeys.filter = function () {
@@ -111,15 +119,16 @@ _.extend(pgBrowser.keyboardNavigation, {
   bindShortcuts: function() {
     const self = this;
     _.each(self.shortcutMethods, (keyCombo, callback) => {
-      self._bindWithHotkeys(keyCombo.shortcuts, self[callback]);
+      self._bindWithHotkeys(keyCombo.shortcuts, self[callback], callback);
     });
   },
-  _bindWithHotkeys: function(shortcuts, callback) {
+  _bindWithHotkeys: function(shortcuts, callback, handlerName) {
     const self = this;
     hotkeys(shortcuts.toString(), function (event, combo) {
       if(!combo){
         combo = this;
       }
+      if (projectShellActive() && SHELL_OWNED.has(handlerName)) return;
       callback.apply(self, [event, combo]);
     });
   },
@@ -215,6 +224,7 @@ _.extend(pgBrowser.keyboardNavigation, {
   },
   bindSubMenuQueryTool: function() {
     const tree = this.getTreeDetails();
+    if (isProviderNodeData(tree.d)) return;
 
     if (!tree.d)
       return;
@@ -226,6 +236,7 @@ _.extend(pgBrowser.keyboardNavigation, {
   },
   bindSubMenuViewData: function() {
     const tree = this.getTreeDetails();
+    if (isProviderNodeData(tree.d)) return;
 
     if (!tree.d)
       return;
@@ -236,6 +247,7 @@ _.extend(pgBrowser.keyboardNavigation, {
   },
   bindSubMenuSearchObjects: function() {
     const tree = this.getTreeDetails();
+    if (isProviderNodeData(tree.d)) return;
 
     if (!tree.d)
       return;
@@ -247,6 +259,7 @@ _.extend(pgBrowser.keyboardNavigation, {
   },
   bindSubMenuProperties: function() {
     const tree = this.getTreeDetails();
+    if (isProviderNodeData(tree.d)) return;
 
     if (!tree.d || pgAdmin.Browser.Nodes[tree.t.itemData(tree.i)._type].collection_node === true)
       return;
@@ -258,6 +271,7 @@ _.extend(pgBrowser.keyboardNavigation, {
   },
   bindSubMenuCreate: function() {
     const tree = this.getTreeDetails();
+    if (isProviderNodeData(tree.d)) return;
     let node_obj = pgAdmin.Browser.Nodes[tree.t.itemData(tree.i)._type];
     if (!tree.d){
       return;
@@ -284,6 +298,7 @@ _.extend(pgBrowser.keyboardNavigation, {
   },
   bindSubMenuDelete: function(event) {
     const tree = this.getTreeDetails();
+    if (isProviderNodeData(tree.d)) return;
     if (!tree.d || pgAdmin.Browser.Nodes[tree.t.itemData(tree.i)._type].collection_node === true || !event?.target?.classList?.contains('file-tree'))
       return;
 
@@ -291,14 +306,16 @@ _.extend(pgBrowser.keyboardNavigation, {
     pgAdmin.Browser.Node.callbacks.delete_obj.call(pgAdmin.Browser.Nodes[tree.t.itemData(tree.i)._type]);
   },
   bindSubMenuRefresh: function(event) {
-    event?.preventDefault();
     const tree = pgBrowser.keyboardNavigation.getTreeDetails();
+    if (isProviderNodeData(tree.d)) return;
+    event?.preventDefault();
 
     // Call refresh object callback
     pgAdmin.Browser.Node.callbacks.refresh.call(pgAdmin.Browser.Nodes[tree.t.itemData(tree.i)._type]);
   },
   bindDirectDebugging: function() {
     const tree = this.getTreeDetails();
+    if (isProviderNodeData(tree.d)) return;
     const type = tree.t.itemData(tree.i)._type;
 
     if (!tree.d || (type !== 'function' && type !== 'procedure'))

@@ -37,6 +37,7 @@ import {
   isProviderContextNode,
   providerTreeContextActions,
 } from 'pgbrowser/ProviderContextMenu';
+import {setTreeKeyProvider} from 'sources/cdeadmin_ui/commands/treeKeyProvider';
 
 function postTreeReady(b) {
   const draggableTypes = [
@@ -461,6 +462,24 @@ export default function ObjectExplorer() {
       setContextPos({x: ev.clientX, y: ev.clientY});
     }
   }, []);
+
+  // The keyboard dispatcher (G-2) asks the tree what is selected and which actions that node declares.
+  React.useEffect(() => setTreeKeyProvider({
+    selected: () => {
+      const tree = pgAdmin.Browser.tree;
+      const item = tree?.selected?.();
+      return item ? {item, itemData: tree.itemData(item)} : null;
+    },
+    actions: (itemData, item) => providerTreeContextActions(itemData, item) ?? [],
+    refresh: (item) => pgAdmin.Browser.tree.refresh(item),
+    openActionsMenu: (item) => {
+      const row = document.querySelector('[role="treeitem"][aria-selected="true"]');
+      const box = row?.getBoundingClientRect();
+      onContextMenu({
+        preventDefault: () => {}, clientX: box ? box.left + 24 : 24, clientY: box ? box.bottom : 24,
+      }, item);
+    },
+  }), [onContextMenu]);
 
   if(!treeModelLoaded) {
     return <span>Loading...</span>;
