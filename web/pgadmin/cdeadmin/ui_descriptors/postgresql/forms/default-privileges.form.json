@@ -179,7 +179,11 @@
             },
             {
               "value": "MAINTAIN",
-              "label": "MAINTAIN"
+              "label": "MAINTAIN",
+              "version": {
+                "minimum": "17",
+                "reason": "The MAINTAIN privilege exists from PostgreSQL 17"
+              }
             },
             {
               "value": "USAGE",

@@ -11,10 +11,6 @@
   "omitted_tabs": [],
   "gaps": [
     {
-      "concept": "Privilege grid in table-like privileges for PG17 (code 'm' MAINTAIN)",
-      "reason": "deftblacl uses getPrivilegesForTableAndLikeObjects(version): 'm' only on 17+; the descriptor cannot version-gate a single option inside a multiselect."
-    },
-    {
       "concept": "Locale fields clear on provider change",
       "reason": "depChange resets datcollate/datctype/daticulocale/daticurules/datbuiltinlocale when datlocaleprovider changes; visible_when hides them but does not clear the value."
     }

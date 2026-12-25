@@ -335,6 +335,26 @@ describe('PostgreSQL-shaped grants: rows carried on the object, defaults and col
     expect(narrowedOperation(bundle, operation, 'no-such-kind')).toBe(operation);
   });
 
+  it('does not offer MAINTAIN on a server version the resolver marked unavailable', () => {
+    const bundle = loadEngineBundle('postgresql');
+    const operation = bundle.kinds.privilege.operations.find((op) => op.operation_id === 'grant');
+    const optionsOf = (op) => op.fields.find((f) => f.field_id === 'privileges').columns.find((c) => c.field_id === 'privilege')
+      .options.map((o) => o.value ?? o);
+    const gated = (kind) => bundle.options.dialect.privileges[kind].find((o) => o.value === 'MAINTAIN');
+    expect(gated('table').version.minimum).toBe('17');
+    expect(gated('view').version.minimum).toBe('17');
+    gated('table').available = false;
+    gated('view').available = false;
+    try {
+      expect(optionsOf(narrowedOperation(bundle, operation, 'table'))).not.toContain('MAINTAIN');
+      expect(optionsOf(narrowedOperation(bundle, operation, 'view'))).not.toContain('MAINTAIN');
+      expect(optionsOf(narrowedOperation(bundle, operation, 'table'))).toContain('SELECT');
+    } finally {
+      delete gated('table').available;
+      delete gated('view').available;
+    }
+  });
+
   it('offers a column list only on the kinds the engine grants columns on', () => {
     const bundle = loadEngineBundle('postgresql');
     const operation = bundle.kinds.privilege.operations.find((op) => op.operation_id === 'grant');

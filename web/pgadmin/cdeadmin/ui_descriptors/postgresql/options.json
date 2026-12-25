@@ -60,7 +60,14 @@
         "TRUNCATE",
         "REFERENCES",
         "TRIGGER",
-        "MAINTAIN"
+        {
+          "value": "MAINTAIN",
+          "label": "MAINTAIN",
+          "version": {
+            "minimum": "17",
+            "reason": "The MAINTAIN privilege exists from PostgreSQL 17"
+          }
+        }
       ],
       "view": [
         "SELECT",
@@ -69,7 +76,15 @@
         "DELETE",
         "TRUNCATE",
         "REFERENCES",
-        "TRIGGER"
+        "TRIGGER",
+        {
+          "value": "MAINTAIN",
+          "label": "MAINTAIN",
+          "version": {
+            "minimum": "17",
+            "reason": "The MAINTAIN privilege exists from PostgreSQL 17"
+          }
+        }
       ],
       "sequence": [
         "USAGE",

@@ -250,7 +250,12 @@ export function narrowedOperation(bundle, operation, objectKind) {
   const grants = bundle?.security?.grants;
   const row = grants?.dialog?.row;
   const byKind = grants?.object_privileges ? bundle.options?.dialect?.[grants.object_privileges] : null;
-  const allowed = byKind && !Array.isArray(byKind) ? byKind[objectKind] : null;
+  // A listed privilege is a name or an option carrying a version gate; the resolver marks an
+  // option the connection's version lacks unavailable, and that one is not offered.
+  const listed = byKind && !Array.isArray(byKind) ? byKind[objectKind] : null;
+  const allowed = Array.isArray(listed)
+    ? listed.filter((item) => item?.available !== false).map((item) => (typeof item === 'object' && item !== null ? item.value : item))
+    : null;
   if(!operation || !Array.isArray(allowed) || !row?.privileges_field) return operation;
   // A column list is offered only where the engine grants on columns of this kind of object.
   const columnsAllowed = !grants.column_privileges || Object.hasOwn(grants.column_privileges, objectKind);

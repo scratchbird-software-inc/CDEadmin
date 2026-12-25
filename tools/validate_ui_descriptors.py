@@ -263,18 +263,23 @@ def check_security_descriptor(engine, engine_dir, caps, schemas, errors):
         for key in ("listing", "member_of_listing"):
             if key in membership_doc and "native_field" not in membership_doc[key]:
                 errors.append(f"{rel}: membership.{key} needs native_field")
-        grantable = {name for names in object_privileges.values() for name in names}
+        grantable = {_privilege_name(name) for names in object_privileges.values() for name in names}
         for code, name in (listing.get("privilege_codes") or {}).items():
             if name not in grantable:
                 errors.append(f"{rel}: listing code {code!r} means {name!r}, which object_privileges does not list")
     for object_kind, privileges in (grants.get("column_privileges") or {}).items():
-        allowed = set(object_privileges.get(object_kind, []))
+        allowed = {_privilege_name(name) for name in object_privileges.get(object_kind, [])}
         if object_kind not in object_privileges:
             errors.append(f"{rel}: column_privileges names object kind {object_kind!r} that object_privileges does not list")
         for privilege in privileges:
             if privilege not in allowed:
                 errors.append(f"{rel}: column_privileges {object_kind}.{privilege} is not a grantable privilege")
 
+
+
+def _privilege_name(item):
+    """A listed privilege is a name, or an option object that carries a version gate."""
+    return item["value"] if isinstance(item, dict) else item
 
 
 def validate_language_surfaces(schemas=None, doc=None) -> list[str]:

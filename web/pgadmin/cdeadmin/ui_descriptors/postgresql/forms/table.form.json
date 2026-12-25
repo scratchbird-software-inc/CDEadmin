@@ -31,10 +31,6 @@
       "reason": "values_from/to (range), values_in (list), values_modulus/remainder (hash) are enabled by the parent's partition_type, not by a field of the row."
     },
     {
-      "concept": "PG17 MAINTAIN privilege code 'm'",
-      "reason": "only offered on 17+ by getPrivilegesForTableAndLikeObjects; a single multiselect option cannot be version-gated."
-    },
-    {
       "concept": "Partition note texts",
       "reason": "partition_key_note and partition_note are static notes; folded into help text."
     }

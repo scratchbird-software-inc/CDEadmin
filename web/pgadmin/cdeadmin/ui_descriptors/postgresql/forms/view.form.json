@@ -19,10 +19,6 @@
     {
       "concept": "Skeleton Columns tab (column aliases)",
       "reason": "pgAdmin has no column alias grid for views; aliases are part of the SQL definition."
-    },
-    {
-      "concept": "PG17 MAINTAIN privilege code 'm'",
-      "reason": "only offered on 17+ by getPrivilegesForTableAndLikeObjects."
     }
   ],
   "fields": [
