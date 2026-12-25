@@ -216,3 +216,8 @@ exists in the backend (`mysql_table_options.KEYS`,
 `static/js/cdeadmin_ui` that render these files, and the family render tests
 under `web/regression/javascript/families/`. Changes to a skeleton are design
 changes and go through the design document first.
+
+## Field properties added 2026-12-24 (owner approved)
+
+- `resource_kinds` (field): for a form shared by several resource kinds, the kinds the field applies to; absent means every kind of the form. Applied in `kindForm`; each entry must be one of the form's own `resource_kinds` (validator).
+- `clear_when_hidden` (field): when a change to another field hides this one (`visible_when` no longer holds) its value resets to its default, so it does not reappear stale. Hidden fields are never submitted either way.

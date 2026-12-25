@@ -166,6 +166,39 @@ export function formForKind(bundle, resourceKind) {
  * at most one remains; `variant` is that value, for the record.
  */
 export function kindForm(bundle, resourceKind) {
+  const shared = sharedKindForm(bundle, resourceKind);
+  return {...shared, form: narrowToKind(shared.form, resourceKind)};
+}
+
+/**
+ * The form without the fields that name other resource kinds (`resource_kinds` on a field), so a
+ * form shared by several kinds shows each only its own fields. A form with no such field is returned as is.
+ */
+export function narrowToKind(form, resourceKind) {
+  const applies = (field) => !Array.isArray(field.resource_kinds) || field.resource_kinds.includes(resourceKind);
+  if(!form?.tabs || !form.tabs.some((tab) => (tab.fields || []).some((field) => !applies(field)))) return form;
+  return {...form, tabs: form.tabs.map((tab) => ({...tab, fields: (tab.fields || []).filter(applies)}))};
+}
+
+/**
+ * The draft after a field changed, with every `clear_when_hidden` field that the change hid reset to its
+ * default (empty when it has none). Fields hidden before the change keep what they hold.
+ */
+export function clearHiddenFields(form, before, after) {
+  let next = after;
+  for(const tab of form?.tabs || []) {
+    for(const field of tab.fields || []) {
+      if(!field.clear_when_hidden || !Object.hasOwn(next, field.field_id)) continue;
+      if(fieldVisible(field, before) && !fieldVisible(field, after)) {
+        if(next === after) next = {...after};
+        next[field.field_id] = field.default !== undefined ? field.default : '';
+      }
+    }
+  }
+  return next;
+}
+
+function sharedKindForm(bundle, resourceKind) {
   const form = formForKind(bundle, resourceKind);
   if(!form) return {form, fixed: [], variant: null};
   const own = bundle.kinds[resourceKind]?.variant;

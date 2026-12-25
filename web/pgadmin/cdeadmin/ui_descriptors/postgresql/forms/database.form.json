@@ -9,12 +9,7 @@
   "status": "complete",
   "engine_tab_title": "PostgreSQL",
   "omitted_tabs": [],
-  "gaps": [
-    {
-      "concept": "Locale fields clear on provider change",
-      "reason": "depChange resets datcollate/datctype/daticulocale/daticurules/datbuiltinlocale when datlocaleprovider changes; visible_when hides them but does not clear the value."
-    }
-  ],
+  "gaps": [],
   "fields": [
     {
       "field_id": "name",
@@ -126,7 +121,8 @@
         "field": "datlocaleprovider",
         "equals": "libc"
       },
-      "help": "Read-only after create."
+      "help": "Read-only after create.",
+      "clear_when_hidden": true
     },
     {
       "field_id": "datctype",
@@ -142,7 +138,8 @@
         "field": "datlocaleprovider",
         "equals": "libc"
       },
-      "help": "Read-only after create."
+      "help": "Read-only after create.",
+      "clear_when_hidden": true
     },
     {
       "field_id": "datconnlimit",
@@ -241,7 +238,8 @@
         "field": "datlocaleprovider",
         "equals": "icu"
       },
-      "help": "Read-only after create."
+      "help": "Read-only after create.",
+      "clear_when_hidden": true
     },
     {
       "field_id": "daticurules",
@@ -257,7 +255,8 @@
         "field": "datlocaleprovider",
         "equals": "icu"
       },
-      "help": "Read-only after create."
+      "help": "Read-only after create.",
+      "clear_when_hidden": true
     },
     {
       "field_id": "datbuiltinlocale",
@@ -277,7 +276,8 @@
         "field": "datlocaleprovider",
         "equals": "builtin"
       },
-      "help": "Required when the provider is builtin. Read-only after create."
+      "help": "Required when the provider is builtin. Read-only after create.",
+      "clear_when_hidden": true
     },
     {
       "field_id": "datcollversion",

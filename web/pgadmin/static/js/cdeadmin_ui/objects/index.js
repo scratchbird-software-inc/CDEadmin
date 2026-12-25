@@ -36,6 +36,8 @@ export {
   fieldVisible,
   formForKind,
   kindForm,
+  narrowToKind,
+  clearHiddenFields,
   initialDraft,
   menuForKind,
   operationContext,

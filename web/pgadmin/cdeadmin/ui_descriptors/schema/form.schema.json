@@ -336,6 +336,16 @@
           },
           "description": "path into the provider catalog/dialect for dynamic options"
         },
+        "resource_kinds": {
+          "type": "array",
+          "items": {"type": "string"},
+          "minItems": 1,
+          "description": "The resource kinds this field applies to when the form is shared by several kinds (a table form serving table, partition and foreign-table); absent means every kind of the form. Each entry must be one of the form's resource_kinds."
+        },
+        "clear_when_hidden": {
+          "type": "boolean",
+          "description": "When a change to another field hides this one (its visible_when no longer holds), the value is reset to its default so it does not reappear stale on switching back."
+        },
         "option_values_from_reference": {
           "type": "object",
           "additionalProperties": false,

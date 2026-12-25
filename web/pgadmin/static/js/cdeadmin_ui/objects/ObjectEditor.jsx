@@ -32,7 +32,7 @@ import {resolveSectionIconKey} from '../icons/registry';
 import {useProjectInstanceScope} from '../shell/ProjectShell';
 import AdaptiveFieldPlacementGrid from './AdaptiveFieldPlacementGrid';
 import FieldControl from './FieldControl';
-import {activeFields, initialDraft, toBackendDraft, validateDraft} from './descriptors';
+import {activeFields, clearHiddenFields, initialDraft, toBackendDraft, validateDraft} from './descriptors';
 
 /** Extract SQL text from a provider plan's command preview, whatever its shape. */
 export function planSqlText(plan) {
@@ -262,7 +262,7 @@ export default function ObjectEditor({form, mode='create', resourceKind, record=
           next.variant = typtypeToVariant[value];
         }
       }
-      return next;
+      return clearHiddenFields(form, current, next);
     });
   };
 

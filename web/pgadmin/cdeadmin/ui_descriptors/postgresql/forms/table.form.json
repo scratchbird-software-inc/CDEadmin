@@ -18,11 +18,6 @@
       "reason": "pgAdmin's cltype select carries per-type length/precision ranges (min_val/max_val) and the edit-mode cast filter (edit_types); the descriptor select cannot carry those and the hidden min_val_attlen/max_val_attlen/min_val_attprecision/max_val_attprecision fields are omitted."
     },
     {
-      "concept": "Foreign table variant (resource_kind foreign-table)",
-      "reason": "foreign_tables/static/js/foreign_table.ui.js: the server (ftsrvname), options (ftoptions) and columns are in this form; System table? and Unlogged? are also shown for a foreign table, where they do not apply (seen in the G-5 click-through 2026-12-22).",
-      "tracking": "phase 5"
-    },
-    {
       "concept": "Cross-field synchronisation",
       "reason": "pgAdmin depChange keeps columns.is_primary_key, primary_key.columns, foreign_key/unique column renames and partition key resets in sync, confirms before 'Of type' or access-method changes and fetches inherited columns; none of this is expressible as visible_when."
     },
@@ -80,7 +75,12 @@
       "modes": [
         "alter"
       ],
-      "help": "Shown when editing; it cannot be changed."
+      "help": "Shown when editing; it cannot be changed.",
+      "resource_kinds": [
+        "table",
+        "partition",
+        "partitioned-table"
+      ]
     },
     {
       "field_id": "relpersistence",
@@ -88,7 +88,12 @@
       "control": "boolean",
       "tab": "General",
       "native_keyword": "UNLOGGED",
-      "help": "Corresponds to the family's table_type=unlogged variant. Read-only once the table exists."
+      "help": "Corresponds to the family's table_type=unlogged variant. Read-only once the table exists.",
+      "resource_kinds": [
+        "table",
+        "partition",
+        "partitioned-table"
+      ]
     },
     {
       "field_id": "description",
@@ -2374,7 +2379,10 @@
       "required": false,
       "tab": "General",
       "reference_kind": "foreign-server",
-      "help": "Foreign tables only: the SERVER name; required when creating a foreign table."
+      "help": "Foreign tables only: the SERVER name; required when creating a foreign table.",
+      "resource_kinds": [
+        "foreign-table"
+      ]
     },
     {
       "field_id": "ftoptions",
@@ -2399,7 +2407,10 @@
           "required": true
         }
       ],
-      "help": "Foreign tables only: OPTIONS (name value, ...)."
+      "help": "Foreign tables only: OPTIONS (name value, ...).",
+      "resource_kinds": [
+        "foreign-table"
+      ]
     },
     {
       "field_id": "add_options",

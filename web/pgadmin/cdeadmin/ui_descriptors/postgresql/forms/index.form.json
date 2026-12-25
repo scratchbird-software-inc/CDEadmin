@@ -12,8 +12,8 @@
   "omitted_tabs": [],
   "gaps": [
     {
-      "concept": "Access-method dependent clearing",
-      "reason": "pgAdmin depChange blanks fillfactor/buffering/fastupdate/... when amname changes and sets nulls=FIRST when sort_order becomes DESC; visible_when only hides."
+      "concept": "nulls=FIRST default when a column sort order becomes DESC",
+      "reason": "pgAdmin sets nulls=FIRST when a column's sort order becomes DESC; a row default cannot depend on another cell of the row. Options that depend on the access method are now cleared when the method hides them (clear_when_hidden)."
     },
     {
       "concept": "Skeleton 'table' field",
@@ -227,7 +227,8 @@
           "gist",
           "spgist"
         ]
-      }
+      },
+      "clear_when_hidden": true
     },
     {
       "field_id": "isconcurrent",
@@ -292,7 +293,8 @@
         "field": "amname",
         "equals": "gin"
       },
-      "help": "This value is specified in kilobytes. A storage parameter; reset it on edit with the Reset storage parameters grid."
+      "help": "This value is specified in kilobytes. A storage parameter; reset it on edit with the Reset storage parameters grid.",
+      "clear_when_hidden": true
     },
     {
       "field_id": "pages_per_range",
@@ -305,7 +307,8 @@
         "field": "amname",
         "equals": "brin"
       },
-      "help": "Number of table blocks that make up one block range for each entry of a BRIN index. A storage parameter; reset it on edit with the Reset storage parameters grid."
+      "help": "Number of table blocks that make up one block range for each entry of a BRIN index. A storage parameter; reset it on edit with the Reset storage parameters grid.",
+      "clear_when_hidden": true
     },
     {
       "field_id": "buffering",
@@ -333,7 +336,8 @@
         "field": "amname",
         "equals": "gist"
       },
-      "help": "A storage parameter; reset it on edit with the Reset storage parameters grid."
+      "help": "A storage parameter; reset it on edit with the Reset storage parameters grid.",
+      "clear_when_hidden": true
     },
     {
       "field_id": "deduplicate_items",
@@ -350,7 +354,8 @@
         "field": "amname",
         "equals": "btree"
       },
-      "help": "A storage parameter; reset it on edit with the Reset storage parameters grid."
+      "help": "A storage parameter; reset it on edit with the Reset storage parameters grid.",
+      "clear_when_hidden": true
     },
     {
       "field_id": "fastupdate",
@@ -364,7 +369,8 @@
         "field": "amname",
         "equals": "gin"
       },
-      "help": "A storage parameter; reset it on edit with the Reset storage parameters grid."
+      "help": "A storage parameter; reset it on edit with the Reset storage parameters grid.",
+      "clear_when_hidden": true
     },
     {
       "field_id": "autosummarize",
@@ -377,7 +383,8 @@
         "field": "amname",
         "equals": "brin"
       },
-      "help": "A storage parameter; reset it on edit with the Reset storage parameters grid."
+      "help": "A storage parameter; reset it on edit with the Reset storage parameters grid.",
+      "clear_when_hidden": true
     },
     {
       "field_id": "reset_parameters",
@@ -411,7 +418,8 @@
         "field": "indisunique",
         "truthy": true
       },
-      "help": "Read-only once the index exists."
+      "help": "Read-only once the index exists.",
+      "clear_when_hidden": true
     },
     {
       "field_id": "indisclustered",

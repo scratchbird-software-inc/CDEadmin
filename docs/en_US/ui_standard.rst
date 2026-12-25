@@ -34,6 +34,15 @@ G-1  Every inherited node type is classified in
      ``tools/tests/test_postgresql_provider_tree_parity_matrix.py`` and every
      mapped kind has an editor, with its recorded ``gaps`` either fixed or
      owner-accepted one by one.
+     *Evidence (2026-12-24):* every mapped kind opens a family editor
+     (clicked through for every kind the fixture produces; G-5). Of the 30
+     recorded PostgreSQL form gaps, the owner accepted 19 one by one (register:
+     ``progress_reports/audit-2026-12-17/g1-gap-register.md``); the MAINTAIN
+     version gate, clear-when-hidden and fields-by-kind gaps are fixed (the
+     last two through two new generic field properties, ``clear_when_hidden``
+     and ``resource_kinds``). Not yet met: the date-time and colour controls
+     (gaps 5 and 12) and the nulls=FIRST default on a DESC sort order await the
+     owner's decision.
 G-2  Every inherited menu action and tool entry point has a provider
      equivalent (including Count Rows, Truncate, Reset Statistics, Refresh,
      Scripts and the shortcut keys), checked by a test that lists the inherited

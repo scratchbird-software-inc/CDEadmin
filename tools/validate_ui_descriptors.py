@@ -457,6 +457,12 @@ def validate_descriptors(strict_pending: bool) -> tuple[list[str], dict]:
                 # a second form would silently replace the first. Variants share one form.
                 errors.append(f"{rel}: a second {key!r} form; one form serves every variant of a family")
             report["forms"][key] = doc.get("status")
+            for form_field in doc.get("fields") or []:
+                outside = [k for k in form_field.get("resource_kinds") or []
+                           if k not in (doc.get("resource_kinds") or [])]
+                if outside:
+                    errors.append(f"{rel}: field {form_field.get('field_id')!r} names resource kinds "
+                                  f"{outside} that the form does not list")
             skeleton = families.get(family)
             if not skeleton:
                 errors.append(f"{rel}: unknown family {family!r}")
