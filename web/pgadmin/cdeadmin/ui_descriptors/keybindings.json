@@ -1,0 +1,892 @@
+{
+ "schema": "cdeadmin.keybindings.v1",
+ "decided": "2026-12-25",
+ "bindings": [
+  {
+   "id": "shell.focus_tree",
+   "label": "Focus the object tree",
+   "scope": "global",
+   "key": "Alt+Shift+B",
+   "inherited": [
+    "browser.browser_tree"
+   ],
+   "target": {
+    "kind": "shell",
+    "action": "focus_tree"
+   },
+   "status": "active"
+  },
+  {
+   "id": "shell.close_tab",
+   "label": "Close the active tab",
+   "scope": "global",
+   "key": "Alt+Shift+W",
+   "inherited": [
+    "browser.close_tab_panel"
+   ],
+   "target": {
+    "kind": "shell",
+    "action": "close_tab"
+   },
+   "status": "active",
+   "note": "Ctrl+Shift+W closes the whole browser window in web mode, so the default moved."
+  },
+  {
+   "id": "shell.tab_previous",
+   "label": "Previous tab",
+   "scope": "global",
+   "key": "Alt+Shift+[",
+   "inherited": [
+    "browser.tabbed_panel_backward",
+    "sqleditor.move_previous",
+    "debugger.move_previous"
+   ],
+   "target": {
+    "kind": "shell",
+    "action": "tab_previous"
+   },
+   "status": "active"
+  },
+  {
+   "id": "shell.tab_next",
+   "label": "Next tab",
+   "scope": "global",
+   "key": "Alt+Shift+]",
+   "inherited": [
+    "browser.tabbed_panel_forward",
+    "sqleditor.move_next",
+    "debugger.move_next"
+   ],
+   "target": {
+    "kind": "shell",
+    "action": "tab_next"
+   },
+   "status": "active"
+  },
+  {
+   "id": "shell.command_palette",
+   "label": "Open the command palette",
+   "scope": "global",
+   "key": "Ctrl+K",
+   "inherited": [
+    "browser.open_quick_search"
+   ],
+   "target": {
+    "kind": "shell",
+    "action": "command_palette"
+   },
+   "status": "active",
+   "aliases": [
+    "Ctrl+Shift+F"
+   ]
+  },
+  {
+   "id": "shell.menu_system",
+   "label": "Open the System menu",
+   "scope": "global",
+   "key": "Alt+Shift+F",
+   "inherited": [
+    "browser.main_menu_file"
+   ],
+   "target": {
+    "kind": "shell",
+    "action": "menu:system"
+   },
+   "status": "active",
+   "note": "The window's session menu stands in for the inherited File menu."
+  },
+  {
+   "id": "shell.menu_applications",
+   "label": "Open the Applications menu",
+   "scope": "global",
+   "key": "Alt+Shift+L",
+   "inherited": [
+    "browser.main_menu_tools"
+   ],
+   "target": {
+    "kind": "shell",
+    "action": "menu:applications"
+   },
+   "status": "active",
+   "note": "The Applications menu stands in for the inherited Tools menu."
+  },
+  {
+   "id": "shell.menu_help",
+   "label": "Open the Help menu",
+   "scope": "global",
+   "key": "Alt+Shift+H",
+   "inherited": [
+    "browser.main_menu_help"
+   ],
+   "target": {
+    "kind": "shell",
+    "action": "menu:help"
+   },
+   "status": "active"
+  },
+  {
+   "id": "shell.menu_object",
+   "label": "Open the Object menu",
+   "scope": "global",
+   "key": "Alt+Shift+O",
+   "inherited": [
+    "browser.main_menu_object"
+   ],
+   "target": {
+    "kind": "shell",
+    "action": "menu:object"
+   },
+   "status": "active",
+   "note": "The Object menu of a Data Navigator window holds the selected object's actions."
+  },
+  {
+   "id": "shell.menu_edit",
+   "label": "Open the Edit menu",
+   "scope": "global",
+   "key": "Alt+Shift+1",
+   "inherited": [],
+   "target": {
+    "kind": "shell",
+    "action": "menu:edit"
+   },
+   "status": "active",
+   "note": "New (owner decision 2026-12-25). Opens the menu where the window has one, otherwise says it has none."
+  },
+  {
+   "id": "shell.menu_view",
+   "label": "Open the View menu",
+   "scope": "global",
+   "key": "Alt+Shift+2",
+   "inherited": [],
+   "target": {
+    "kind": "shell",
+    "action": "menu:view"
+   },
+   "status": "active",
+   "note": "New (owner decision 2026-12-25). Opens the menu where the window has one, otherwise says it has none."
+  },
+  {
+   "id": "shell.menu_navigate",
+   "label": "Open the Navigate menu",
+   "scope": "global",
+   "key": "Alt+Shift+3",
+   "inherited": [],
+   "target": {
+    "kind": "shell",
+    "action": "menu:navigate"
+   },
+   "status": "active",
+   "note": "New (owner decision 2026-12-25). Opens the menu where the window has one, otherwise says it has none."
+  },
+  {
+   "id": "shell.menu_run",
+   "label": "Open the Run menu",
+   "scope": "global",
+   "key": "Alt+Shift+4",
+   "inherited": [],
+   "target": {
+    "kind": "shell",
+    "action": "menu:run"
+   },
+   "status": "active",
+   "note": "New (owner decision 2026-12-25). Opens the menu where the window has one, otherwise says it has none."
+  },
+  {
+   "id": "shell.menu_data",
+   "label": "Open the Data menu",
+   "scope": "global",
+   "key": "Alt+Shift+5",
+   "inherited": [],
+   "target": {
+    "kind": "shell",
+    "action": "menu:data"
+   },
+   "status": "active",
+   "note": "New (owner decision 2026-12-25). Opens the menu where the window has one, otherwise says it has none."
+  },
+  {
+   "id": "shell.menu_project",
+   "label": "Open the Project menu",
+   "scope": "global",
+   "key": "Alt+Shift+6",
+   "inherited": [],
+   "target": {
+    "kind": "shell",
+    "action": "menu:project"
+   },
+   "status": "active",
+   "note": "New (owner decision 2026-12-25). Opens the menu where the window has one, otherwise says it has none."
+  },
+  {
+   "id": "shell.menu_window",
+   "label": "Open the Window menu",
+   "scope": "global",
+   "key": "Alt+Shift+7",
+   "inherited": [],
+   "target": {
+    "kind": "shell",
+    "action": "menu:window"
+   },
+   "status": "active",
+   "note": "New (owner decision 2026-12-25). Opens the menu where the window has one, otherwise says it has none."
+  },
+  {
+   "id": "tree.create",
+   "label": "Create an object here",
+   "scope": "tree",
+   "key": "Alt+Shift+N",
+   "inherited": [
+    "browser.sub_menu_create"
+   ],
+   "target": {
+    "kind": "tree_role",
+    "suffixes": [
+     "create"
+    ],
+    "unavailable": "Nothing can be created under this object."
+   },
+   "status": "active"
+  },
+  {
+   "id": "tree.properties",
+   "label": "Edit properties of the selected object",
+   "scope": "tree",
+   "key": "Alt+Shift+E",
+   "inherited": [
+    "browser.sub_menu_properties"
+   ],
+   "target": {
+    "kind": "tree_role",
+    "suffixes": [
+     "properties",
+     "edit",
+     "inspect"
+    ],
+    "unavailable": "This object has no editor."
+   },
+   "status": "active"
+  },
+  {
+   "id": "tree.drop",
+   "label": "Drop the selected object",
+   "scope": "tree",
+   "key": "Alt+Shift+D",
+   "inherited": [
+    "browser.sub_menu_delete"
+   ],
+   "target": {
+    "kind": "tree_role",
+    "suffixes": [
+     "drop"
+    ],
+    "unavailable": "This object cannot be dropped here."
+   },
+   "status": "active"
+  },
+  {
+   "id": "tree.refresh",
+   "label": "Refresh the selected object",
+   "scope": "tree",
+   "key": "F5",
+   "inherited": [
+    "browser.sub_menu_refresh"
+   ],
+   "target": {
+    "kind": "shell",
+    "action": "tree_refresh"
+   },
+   "status": "active"
+  },
+  {
+   "id": "tree.query",
+   "label": "Open an SQL editor on the selected object",
+   "scope": "tree",
+   "key": "Alt+Shift+Q",
+   "inherited": [
+    "browser.sub_menu_query_tool"
+   ],
+   "target": {
+    "kind": "tree_role",
+    "suffixes": [
+     "studio",
+     "query"
+    ],
+    "unavailable": "This object has no query editor."
+   },
+   "status": "active"
+  },
+  {
+   "id": "tree.browse_data",
+   "label": "Browse data of the selected object",
+   "scope": "tree",
+   "key": "Alt+Shift+V",
+   "inherited": [
+    "browser.sub_menu_view_data"
+   ],
+   "target": {
+    "kind": "tree_role",
+    "suffixes": [
+     "browse_data"
+    ],
+    "unavailable": "This kind of object holds no browsable data."
+   },
+   "status": "active"
+  },
+  {
+   "id": "tree.search_objects",
+   "label": "Search objects",
+   "scope": "tree",
+   "key": "Alt+Shift+S",
+   "inherited": [
+    "browser.sub_menu_search_objects"
+   ],
+   "target": {
+    "kind": "shell",
+    "action": "command_palette"
+   },
+   "status": "planned",
+   "note": "Opens the palette for now; a search scoped to the connection is not built."
+  },
+  {
+   "id": "tree.debug",
+   "label": "Debug the selected routine",
+   "scope": "tree",
+   "key": "Alt+Shift+G",
+   "inherited": [
+    "browser.direct_debugging"
+   ],
+   "target": {
+    "kind": "tree_role",
+    "suffixes": [
+     "debug"
+    ],
+    "unavailable": "This engine declares no debugger for this object."
+   },
+   "status": "active"
+  },
+  {
+   "id": "form.add_row",
+   "label": "Add a row to the focused grid",
+   "scope": "form",
+   "key": "Alt+Shift+A",
+   "inherited": [
+    "browser.add_grid_row",
+    "sqleditor.btn_add_row"
+   ],
+   "target": {
+    "kind": "surface",
+    "surface": "grid_add_row"
+   },
+   "status": "planned",
+   "note": "Ctrl+Shift+A is Search tabs in browsers, so the default moved."
+  },
+  {
+   "id": "editor.find",
+   "label": "Find",
+   "scope": "editor",
+   "key": "Ctrl+F",
+   "inherited": [
+    "editor.find"
+   ],
+   "target": {
+    "kind": "surface",
+    "surface": "code_editor"
+   },
+   "status": "surface",
+   "note": "Handled by the shared code editor from the saved preference."
+  },
+  {
+   "id": "editor.replace",
+   "label": "Replace",
+   "scope": "editor",
+   "key": "Ctrl+R",
+   "inherited": [
+    "editor.replace"
+   ],
+   "target": {
+    "kind": "surface",
+    "surface": "code_editor"
+   },
+   "status": "surface"
+  },
+  {
+   "id": "editor.goto_line_col",
+   "label": "Go to line and column",
+   "scope": "editor",
+   "key": "Ctrl+L",
+   "inherited": [
+    "editor.goto_line_col"
+   ],
+   "target": {
+    "kind": "surface",
+    "surface": "code_editor"
+   },
+   "status": "surface"
+  },
+  {
+   "id": "editor.comment",
+   "label": "Toggle comment",
+   "scope": "editor",
+   "key": "Ctrl+/",
+   "inherited": [
+    "editor.comment"
+   ],
+   "target": {
+    "kind": "surface",
+    "surface": "code_editor"
+   },
+   "status": "surface"
+  },
+  {
+   "id": "editor.format_sql",
+   "label": "Format SQL",
+   "scope": "editor",
+   "key": "Alt+Shift+K",
+   "inherited": [
+    "editor.format_sql"
+   ],
+   "target": {
+    "kind": "surface",
+    "surface": "code_editor"
+   },
+   "status": "surface",
+   "note": "Moved from Ctrl+K, which opens the command palette (owner decision 2026-12-25). A value a user saved keeps working."
+  },
+  {
+   "id": "editor.auto_complete",
+   "label": "Complete",
+   "scope": "editor",
+   "key": "Ctrl+Space",
+   "inherited": [
+    "sqleditor.auto_complete"
+   ],
+   "target": {
+    "kind": "surface",
+    "surface": "code_editor"
+   },
+   "status": "surface"
+  },
+  {
+   "id": "editor.toggle_case",
+   "label": "Toggle case of the selection",
+   "scope": "editor",
+   "key": "Alt+Shift+U",
+   "inherited": [
+    "sqleditor.toggle_case"
+   ],
+   "target": {
+    "kind": "surface",
+    "surface": "code_editor"
+   },
+   "status": "planned",
+   "note": "The action exists in the SQL editor; Ctrl+Shift+U is a text-entry chord on Linux, so the default moved."
+  },
+  {
+   "id": "editor.clear",
+   "label": "Clear the editor",
+   "scope": "editor",
+   "key": "Alt+Shift+Z",
+   "inherited": [
+    "sqleditor.clear_query"
+   ],
+   "target": {
+    "kind": "surface",
+    "surface": "code_editor"
+   },
+   "status": "planned",
+   "note": "Ctrl+Alt+L locks the screen on common desktops."
+  },
+  {
+   "id": "sql.execute_script",
+   "label": "Execute script",
+   "scope": "editor",
+   "key": "F5",
+   "inherited": [
+    "sqleditor.execute_script"
+   ],
+   "target": {
+    "kind": "surface",
+    "surface": "sql_editor"
+   },
+   "status": "surface"
+  },
+  {
+   "id": "sql.execute_statement",
+   "label": "Execute statement",
+   "scope": "editor",
+   "key": "F9",
+   "inherited": [
+    "sqleditor.execute_cursor"
+   ],
+   "target": {
+    "kind": "surface",
+    "surface": "sql_editor"
+   },
+   "status": "surface",
+   "aliases": [
+    "Mod+Enter",
+    "Alt+F5"
+   ],
+   "note": "Also Mod+Enter; the inherited Alt+F5 is added as an alias."
+  },
+  {
+   "id": "sql.explain",
+   "label": "Explain",
+   "scope": "editor",
+   "key": "F7",
+   "inherited": [
+    "sqleditor.explain_query"
+   ],
+   "target": {
+    "kind": "surface",
+    "surface": "sql_editor"
+   },
+   "status": "planned",
+   "note": "One action; plan options come from the connected engine."
+  },
+  {
+   "id": "sql.explain_analyze",
+   "label": "Explain with execution",
+   "scope": "editor",
+   "key": "Shift+F7",
+   "inherited": [
+    "sqleditor.explain_analyze_query"
+   ],
+   "target": {
+    "kind": "surface",
+    "surface": "sql_editor"
+   },
+   "status": "planned",
+   "note": "Disabled with a reason for engines that cannot analyse."
+  },
+  {
+   "id": "sql.cancel",
+   "label": "Cancel the running statement",
+   "scope": "editor",
+   "key": "Alt+Shift+C",
+   "inherited": [
+    "sqleditor.btn_cancel_query"
+   ],
+   "target": {
+    "kind": "surface",
+    "surface": "sql_editor"
+   },
+   "status": "planned"
+  },
+  {
+   "id": "sql.commit",
+   "label": "Commit the transaction",
+   "scope": "editor",
+   "key": "Alt+Shift+M",
+   "inherited": [
+    "sqleditor.commit_transaction"
+   ],
+   "target": {
+    "kind": "surface",
+    "surface": "sql_editor"
+   },
+   "status": "planned",
+   "note": "Ctrl+Shift+M opens the profile menu in browsers."
+  },
+  {
+   "id": "sql.rollback",
+   "label": "Roll back the transaction",
+   "scope": "editor",
+   "key": "Alt+Shift+R",
+   "inherited": [
+    "sqleditor.rollback_transaction"
+   ],
+   "target": {
+    "kind": "surface",
+    "surface": "sql_editor"
+   },
+   "status": "planned",
+   "note": "Ctrl+Shift+R is a hard reload in browsers."
+  },
+  {
+   "id": "sql.open_file",
+   "label": "Open a script file",
+   "scope": "editor",
+   "key": "Ctrl+O",
+   "inherited": [
+    "sqleditor.btn_open_file"
+   ],
+   "target": {
+    "kind": "surface",
+    "surface": "sql_editor"
+   },
+   "status": "planned"
+  },
+  {
+   "id": "sql.save_file",
+   "label": "Save the script",
+   "scope": "editor",
+   "key": "Ctrl+S",
+   "inherited": [
+    "sqleditor.btn_save_file"
+   ],
+   "target": {
+    "kind": "surface",
+    "surface": "sql_editor"
+   },
+   "status": "planned",
+   "note": "In the data grid Ctrl+S stays Save layout; scope decides."
+  },
+  {
+   "id": "sql.execute_options",
+   "label": "Execute options",
+   "scope": "editor",
+   "key": "Alt+Shift+X",
+   "inherited": [
+    "sqleditor.btn_execute_options"
+   ],
+   "target": {
+    "kind": "surface",
+    "surface": "sql_editor"
+   },
+   "status": "planned"
+  },
+  {
+   "id": "sql.edit_options",
+   "label": "Query options",
+   "scope": "editor",
+   "key": "Alt+Shift+N",
+   "inherited": [
+    "sqleditor.btn_edit_options"
+   ],
+   "target": {
+    "kind": "surface",
+    "surface": "sql_editor"
+   },
+   "status": "planned"
+  },
+  {
+   "id": "sql.switch_panel",
+   "label": "Move between editor and results",
+   "scope": "editor",
+   "key": "Alt+Shift+Tab",
+   "inherited": [
+    "sqleditor.switch_panel"
+   ],
+   "target": {
+    "kind": "surface",
+    "surface": "sql_editor"
+   },
+   "status": "planned"
+  },
+  {
+   "id": "grid.apply",
+   "label": "Apply data changes",
+   "scope": "grid",
+   "key": "F6",
+   "inherited": [
+    "sqleditor.save_data"
+   ],
+   "target": {
+    "kind": "surface",
+    "surface": "data_grid"
+   },
+   "status": "planned",
+   "note": "Applies staged row edits; commit is separate (F9)."
+  },
+  {
+   "id": "grid.download",
+   "label": "Export the result",
+   "scope": "grid",
+   "key": "F8",
+   "inherited": [
+    "sqleditor.download_results"
+   ],
+   "target": {
+    "kind": "surface",
+    "surface": "data_grid"
+   },
+   "status": "planned"
+  },
+  {
+   "id": "grid.delete_row",
+   "label": "Delete the selected rows",
+   "scope": "grid",
+   "key": "Ctrl+Delete",
+   "inherited": [
+    "sqleditor.btn_delete_row"
+   ],
+   "target": {
+    "kind": "surface",
+    "surface": "data_grid"
+   },
+   "status": "planned",
+   "aliases": [
+    "Alt+Shift+D"
+   ],
+   "note": "Alias Alt+Shift+D in this scope."
+  },
+  {
+   "id": "grid.paste_row",
+   "label": "Paste rows",
+   "scope": "grid",
+   "key": "Ctrl+V",
+   "inherited": [
+    "sqleditor.btn_paste_row"
+   ],
+   "target": {
+    "kind": "surface",
+    "surface": "data_grid"
+   },
+   "status": "planned",
+   "aliases": [
+    "Alt+Shift+P"
+   ],
+   "note": "Alias Alt+Shift+P."
+  },
+  {
+   "id": "grid.filter",
+   "label": "Filter dialog",
+   "scope": "grid",
+   "key": "Alt+Shift+F",
+   "inherited": [
+    "sqleditor.btn_filter_dialog"
+   ],
+   "target": {
+    "kind": "surface",
+    "surface": "data_grid"
+   },
+   "status": "planned"
+  },
+  {
+   "id": "grid.filter_options",
+   "label": "Filter options",
+   "scope": "grid",
+   "key": "Alt+Shift+I",
+   "inherited": [
+    "sqleditor.btn_filter_options"
+   ],
+   "target": {
+    "kind": "surface",
+    "surface": "data_grid"
+   },
+   "status": "planned"
+  },
+  {
+   "id": "debugger.start",
+   "label": "Continue or start",
+   "scope": "debugger",
+   "key": "Alt+Shift+C",
+   "inherited": [
+    "debugger.btn_start"
+   ],
+   "target": {
+    "kind": "capability",
+    "capability": "debugger"
+   },
+   "status": "planned",
+   "note": "Exists only for an engine whose descriptor declares a debugger."
+  },
+  {
+   "id": "debugger.step_into",
+   "label": "Step into",
+   "scope": "debugger",
+   "key": "Alt+Shift+I",
+   "inherited": [
+    "debugger.btn_step_into"
+   ],
+   "target": {
+    "kind": "capability",
+    "capability": "debugger"
+   },
+   "status": "planned",
+   "note": "Exists only for an engine whose descriptor declares a debugger."
+  },
+  {
+   "id": "debugger.step_over",
+   "label": "Step over",
+   "scope": "debugger",
+   "key": "Alt+Shift+O",
+   "inherited": [
+    "debugger.btn_step_over"
+   ],
+   "target": {
+    "kind": "capability",
+    "capability": "debugger"
+   },
+   "status": "planned",
+   "note": "Exists only for an engine whose descriptor declares a debugger."
+  },
+  {
+   "id": "debugger.stop",
+   "label": "Stop",
+   "scope": "debugger",
+   "key": "Alt+Shift+S",
+   "inherited": [
+    "debugger.btn_stop"
+   ],
+   "target": {
+    "kind": "capability",
+    "capability": "debugger"
+   },
+   "status": "planned",
+   "note": "Exists only for an engine whose descriptor declares a debugger."
+  },
+  {
+   "id": "debugger.toggle_breakpoint",
+   "label": "Toggle breakpoint",
+   "scope": "debugger",
+   "key": "Alt+Shift+T",
+   "inherited": [
+    "debugger.btn_toggle_breakpoint"
+   ],
+   "target": {
+    "kind": "capability",
+    "capability": "debugger"
+   },
+   "status": "planned",
+   "note": "Exists only for an engine whose descriptor declares a debugger."
+  },
+  {
+   "id": "debugger.clear_breakpoints",
+   "label": "Clear all breakpoints",
+   "scope": "debugger",
+   "key": "Alt+Shift+X",
+   "inherited": [
+    "debugger.btn_clear_breakpoints"
+   ],
+   "target": {
+    "kind": "capability",
+    "capability": "debugger"
+   },
+   "status": "planned",
+   "note": "Exists only for an engine whose descriptor declares a debugger."
+  },
+  {
+   "id": "debugger.edit_grid_values",
+   "label": "Edit argument values",
+   "scope": "debugger",
+   "key": "Alt+Shift+Q",
+   "inherited": [
+    "debugger.edit_grid_values"
+   ],
+   "target": {
+    "kind": "capability",
+    "capability": "debugger"
+   },
+   "status": "planned",
+   "note": "Exists only for an engine whose descriptor declares a debugger."
+  },
+  {
+   "id": "debugger.switch_panel",
+   "label": "Switch debugger panel",
+   "scope": "debugger",
+   "key": "Alt+Shift+Tab",
+   "inherited": [
+    "debugger.switch_panel"
+   ],
+   "target": {
+    "kind": "capability",
+    "capability": "debugger"
+   },
+   "status": "planned",
+   "note": "Exists only for an engine whose descriptor declares a debugger."
+  }
+ ],
+ "retired": []
+}

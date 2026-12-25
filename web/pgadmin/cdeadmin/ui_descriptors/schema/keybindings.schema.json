@@ -1,0 +1,56 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "cdeadmin.keybindings.v1",
+  "title": "Shared keyboard shortcut table (ui_descriptors/keybindings.json)",
+  "description": "Engine-neutral default keys. A key runs a command in a scope; what the command does for the selected object comes from that object's own operations and capabilities, never from this file. Labels name the action, never an engine.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "decided", "bindings", "retired"],
+  "properties": {
+    "schema": {"const": "cdeadmin.keybindings.v1"},
+    "decided": {"type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"},
+    "bindings": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/binding"}},
+    "retired": {"type": "array", "items": {"$ref": "#/$defs/retired"}}
+  },
+  "$defs": {
+    "binding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "label", "scope", "key", "inherited", "target", "status"],
+      "properties": {
+        "id": {"type": "string", "pattern": "^[a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*)+$"},
+        "label": {"type": "string", "minItems": 1},
+        "scope": {"enum": ["global", "tree", "editor", "grid", "form", "debugger"]},
+        "key": {"type": "string", "pattern": "^((Ctrl|Alt|Shift|Mod)\\+)*([A-Za-z0-9/\\[\\]]|F[0-9]{1,2}|Space|Tab|Enter|Delete|Insert|Esc)$"},
+        "aliases": {"type": "array", "items": {"type": "string"}},
+        "inherited": {"type": "array", "items": {"type": "string", "pattern": "^(browser|editor|sqleditor|debugger)\\.[a-z_]+$"}},
+        "status": {"enum": ["active", "surface", "planned"]},
+        "note": {"type": "string"},
+        "target": {"$ref": "#/$defs/target"}
+      }
+    },
+    "target": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind"],
+      "properties": {
+        "kind": {"enum": ["tree_role", "shell", "surface", "capability"]},
+        "suffixes": {"type": "array", "minItems": 1, "items": {"type": "string", "pattern": "^[a-z_]+$"}},
+        "unavailable": {"type": "string"},
+        "action": {"type": "string"},
+        "surface": {"type": "string"},
+        "capability": {"type": "string"}
+      }
+    },
+    "retired": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["inherited", "reason"],
+      "properties": {
+        "inherited": {"type": "string"},
+        "reason": {"type": "string"},
+        "replaced_by": {"type": "string"}
+      }
+    }
+  }
+}

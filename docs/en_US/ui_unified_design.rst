@@ -2084,3 +2084,21 @@ Once 1, 2 and 3 are decided, phase 0 can start immediately; nothing in phases 0 
     the global ``SUPER`` privilege, checked live on MariaDB 12.2.2. Not covered:
     the error classes that do not pass through the plan funnel, Dolt, TiDB and
     Vitess.
+
+
+Keyboard (owner decisions, 2026-12-25)
+--------------------------------------
+
+The inherited shortcut keys assumed one engine and the legacy forms. The keys are kept where they still make sense; what
+they do is re-derived from their intent (``progress_reports/audit-2026-12-17/g2-shortcut-intent-map.md``).
+
+1. One engine-neutral key table, ``ui_descriptors/keybindings.json``. A key runs a command in a scope; the selected object's
+   own operations and capabilities decide what happens, so the table holds no engine names.
+2. A key that the selected object does not support is **disabled with a reason**, never hidden, never an error.
+3. Keys follow focus (tree, editor, grid, form, debugger); a narrower scope shadows a wider one.
+4. Every key that changes something opens the usual dialog with its SQL tab; no key applies a change directly.
+5. Format SQL moved from Ctrl+K to Alt+Shift+K because Ctrl+K opens the command palette. Defaults that browsers reserve
+   (Ctrl+Shift+W, +A, +M, +R, +U, Ctrl+Alt+L) moved to free Alt+Shift keys; Alt+Shift+1 to 7 open the new menus.
+6. Users can replace any key and can map a key to any registered command or macro.
+7. Debugger keys exist only for an engine whose descriptor declares a debugger.
+

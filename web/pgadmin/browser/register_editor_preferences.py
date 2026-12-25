@@ -108,11 +108,12 @@ def register_editor_preferences(self):
         'format_sql',
         gettext('Format SQL'),
         'keyboardshortcut',
+        # Owner decision 2026-12-25: Ctrl+K opens the command palette, so Format SQL
+        # moved to Alt+Shift+K. A value a user saved is kept.
         {
-            'alt': False,
-            'shift': False,
-            'control': True,
-            'ctrl_is_meta': True,
+            'alt': True,
+            'shift': True,
+            'control': False,
             'key': {
                 'key_code': 75,
                 'char': 'k'

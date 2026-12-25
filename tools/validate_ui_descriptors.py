@@ -303,6 +303,39 @@ def validate_language_surfaces(schemas=None, doc=None) -> list[str]:
     return errors
 
 
+def validate_keybindings(schemas=None, doc=None) -> list[str]:
+    """keybindings.json: fits its schema, labels name no engine and carry no key, and no two bindings share a
+    combination in one scope (a narrower scope may shadow a wider one; that is how F5 is a tree refresh and a script run)."""
+    errors: list[str] = []
+    path = DESCRIPTORS / "keybindings.json"
+    doc = doc if doc is not None else (load(path) if path.exists() else None)
+    if doc is None:
+        return ["keybindings.json is missing"]
+    schemas = schemas or SchemaSet(DESCRIPTORS / "schema")
+    schema = schemas.schemas["keybindings.schema.json"]
+    schemas.check(doc, schema, schema, "keybindings", errors)
+    seen: dict = {}
+    ids: set = set()
+    for item in doc.get("bindings", []):
+        ident = item.get("id", "?")
+        if ident in ids:
+            errors.append(f"keybindings.{ident}: duplicate id")
+        ids.add(ident)
+        label = item.get("label", "")
+        if ENGINE_NAME_IN_LABEL.search(label) or re.search(r"\((?:F\d+|Ctrl|Alt|Shift)[^)]*\)", label):
+            errors.append(f"keybindings.{ident}: label names an engine or carries a key: {label!r}")
+        for combo in [item.get("key")] + item.get("aliases", []):
+            norm = "+".join(sorted(part.lower() for part in str(combo).split("+")[:-1])) + "+" + str(combo).split("+")[-1].lower()
+            owner = seen.setdefault((item.get("scope"), norm), ident)
+            if owner != ident:
+                errors.append(f"keybindings.{ident}: {combo} is already {owner} in scope {item.get('scope')}")
+        target = item.get("target", {})
+        needed = {"tree_role": "suffixes", "shell": "action", "surface": "surface", "capability": "capability"}.get(target.get("kind"))
+        if needed and needed not in target:
+            errors.append(f"keybindings.{ident}: a {target.get('kind')} target needs {needed}")
+    return errors
+
+
 def validate_descriptors(strict_pending: bool) -> tuple[list[str], dict]:
     errors: list[str] = []
     schemas = SchemaSet(DESCRIPTORS / "schema")
@@ -324,6 +357,7 @@ def validate_descriptors(strict_pending: bool) -> tuple[list[str], dict]:
     }
     seen_descriptor_form_refs: dict[str, str] = {}
     errors.extend(validate_language_surfaces(schemas))
+    errors.extend(validate_keybindings(schemas))
 
     families = {}
     for path in sorted((DESCRIPTORS / "families").glob("*.family.json")):

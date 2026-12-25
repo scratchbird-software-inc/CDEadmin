@@ -142,6 +142,19 @@ class UIDescriptorService:
                 cached = self._shared['families'] = (stamp, families)
             return cached[1]
 
+    def keybindings(self) -> dict:
+        """The shared, engine-neutral default key table (keybindings.json); re-read when the file changes."""
+        path = self.root / 'keybindings.json'
+        stamp = _stamp([path])
+        with self._lock:
+            cached = self._shared.get('keybindings')
+            if cached is None or cached[0] != stamp:
+                doc = _load_json(path)
+                if not isinstance(doc, dict) or doc.get('schema') != 'cdeadmin.keybindings.v1':
+                    raise UIDescriptorError('keybindings.json is missing or has the wrong schema')
+                cached = self._shared['keybindings'] = (stamp, doc)
+            return cached[1]
+
     def engine_ids(self) -> list[str]:
         return sorted(
             p.name for p in self.root.iterdir()
@@ -332,6 +345,17 @@ def init_app(app) -> UIDescriptorService:
             'engines': service.engine_ids(),
             'families': list(service.families()),
         })
+
+    @api.route('/cdeadmin/api/ui/keybindings', methods=['GET'])
+    @pga_login_required
+    def keybindings():
+        try:
+            data = service.keybindings()
+        except UIDescriptorError as exc:
+            return jsonify(success=0, errormsg=str(exc)), 404
+        response = jsonify(success=1, data=data)
+        response.headers['Cache-Control'] = 'no-store' if app.debug else 'private, max-age=300'
+        return response
 
     @api.route('/cdeadmin/api/ui/descriptors/<engine_id>', methods=['GET'])
     @pga_login_required

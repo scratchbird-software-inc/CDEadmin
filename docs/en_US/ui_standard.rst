@@ -65,7 +65,12 @@ G-2  Every inherited menu action and tool entry point has a provider
      trigger toggles are provider operations (``foreign-table`` kind), valid on
      PostgreSQL 14+ with a wrapper that implements TRUNCATE. Round-tripped live on PostgreSQL 18.3
      (postgres_fdw loopback, 2026-12-16); still excluded from the 18.3 dialect
-     contract (``UNQUALIFIED_TASKS``) until its proof run covers them, and shortcut keys are not covered.
+     contract (``UNQUALIFIED_TASKS``) until its proof run covers them.
+     *Shortcut keys (2026-12-25):* the 57 inherited keys each have a recorded decision in
+     ``ui_descriptors/keybindings.json`` (test ``test_keyboard_shortcut_parity.py``); the shell dispatches the
+     application and tree keys (object tree focus, menus, tabs, palette, create, properties, drop, refresh, query,
+     browse data, debug) from the selected node's own actions, with a stated reason where one does not apply. The
+     editor, results-grid and debugger keys are decided but ``planned``: this gate stays open until they are built.
 G-3  Every Query Tool capability is present in the Data Navigator SQL Editor or
      is recorded as dropped by the owner (Query History, Scratch Pad, Macros,
      Explain options, Notifications, Messages, Data Output, file open/save,

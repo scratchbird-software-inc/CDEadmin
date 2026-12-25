@@ -222,3 +222,22 @@ changes and go through the design document first.
 - `resource_kinds` (field): for a form shared by several resource kinds, the kinds the field applies to; absent means every kind of the form. Applied in `kindForm`; each entry must be one of the form's own `resource_kinds` (validator).
 - `clear_when_hidden` (field): when a change to another field hides this one (`visible_when` no longer holds) its value resets to its default, so it does not reappear stale. Hidden fields are never submitted either way.
 - Controls `datetime` (a stored date-time, edited with a date-time input; a value it cannot hold, such as `infinity`, stays editable as text and the zone it came with is kept) and `color` (`#rrggbb` text with a picker). Other engines' server colour fields are still plain text until their forms are moved.
+
+## Shared key table, added 2026-12-25 (owner approved)
+
+`keybindings.json` (schema `schema/keybindings.schema.json`, served at `/cdeadmin/api/ui/keybindings`) holds the default
+keyboard shortcuts for every engine. A binding has an `id`, a `scope` (`global`, `tree`, `editor`, `grid`, `form`,
+`debugger`), a default `key` and optional `aliases`, the `inherited` shortcut preferences it replaces, a `status`
+(`active` the shell dispatches it, `surface` a shared editor handles it, `planned` decided but not built) and a `target`:
+
+- `tree_role`: run the action the **selected node declares** whose id ends with one of `suffixes`
+  (`resource.<engine>.<kind>.drop` fills `drop`). No such action, or one that is disabled, shows its reason; nothing throws.
+- `shell`: a shell action (menu, tab, palette, focus the tree, refresh the node).
+- `surface` / `capability`: handled by a surface, or present only where an engine declares the capability (debugger).
+
+The file holds no engine names; labels may not name an engine or carry a key (`validate_ui_descriptors.py`), and two
+bindings may not share a key in one scope (a narrower scope shadows a wider one: F5 refreshes in the tree and runs the
+script in the editor). `tools/tests/test_keyboard_shortcut_parity.py` fails when an inherited shortcut has no decision.
+Users replace a key (`overrides`) or map a key to any registered command or macro (`userBindings`) in the saved user
+keys (`loadUserKeys`/`saveUserKeys`, `cdeadmin_ui/commands/KeyboardDispatcher.js`).
+
