@@ -19,7 +19,7 @@
     },
     {
       "concept": "Foreign table variant (resource_kind foreign-table)",
-      "reason": "foreign_tables/static/js/foreign_table.ui.js (server/options/columns) is a different field set and was not transcribed into this form.",
+      "reason": "foreign_tables/static/js/foreign_table.ui.js: the server (ftsrvname), options (ftoptions) and columns are in this form; System table? and Unlogged? are also shown for a foreign table, where they do not apply (seen in the G-5 click-through 2026-12-22).",
       "tracking": "phase 5"
     },
     {

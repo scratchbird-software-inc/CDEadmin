@@ -12,11 +12,6 @@
   "omitted_tabs": [],
   "gaps": [
     {
-      "concept": "Rewrite rules (rule.ui.js)",
-      "reason": "fields name, oid, is_enable_rule (O/R/A/D), event (SELECT/INSERT/UPDATE/DELETE), do_instead, condition (sql), statements (sql), system_rule, comment; capabilities.json maps kind 'rule' to engine_object with no form, so it is not a variant here.",
-      "tracking": "ui_unified_design open decisions"
-    },
-    {
       "concept": "Transition table enablement",
       "reason": "disableTransition() depends on fires, is_constraint_trigger, the three events and columns at once; not expressible as a single visible_when."
     },
