@@ -100,13 +100,9 @@ MATRIX = {
 # Conditions still open before the provider tree may become the default.
 # Each names the evidence that closes it.
 DEFAULT_BLOCKERS = {
-    'G10': 'Set breakpoint (indirect mode) is unverified; Schema Diff stays inherited until M7',
-    'G14': 'Search Objects found nothing for an existing table; not '
-           're-checked',
-    'click-through': 'only the table (Edit, Preview SQL, Browse data) and '
-                     'function (Debug) paths have been clicked through on '
-                     'the provider tree (G17); the other kinds, Set '
-                     'breakpoint and the tools have not',
+    'G10': 'Schema Diff stays inherited until M7 (owner plan 2026-11-08); the '
+           'debugger and Set breakpoint (indirect mode) were exercised in the '
+           'browser on 2026-12-24',
 }
 
 

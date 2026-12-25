@@ -95,14 +95,19 @@ G-4  The tools (Backup, Restore, Import/Export, Maintenance, Grant Wizard,
      ``CDEADMIN_PSQL_LOCAL_FILES=1``. The tool no longer needs the psql program. The Debugger needs the ``pldbgapi`` extension on the server (an extension,
      not a client binary).
 G-5  A click-through of every node kind on the provider tree, recorded per
-     kind. The click-through so far covers table (Edit, Preview SQL, Browse
-     data) and function (Debug) only (finding G17).
+     kind. Met 2026-12-24 for every kind the PostgreSQL 18.3 fixture
+     produces (record: ``progress_reports/audit-2026-12-17/g5-click-through.md``);
+     the debugger, Set breakpoint (indirect mode) and Search Objects were
+     exercised in the browser too. Not exercised, because the fixture cannot
+     produce them: a pgAgent job, replica nodes and a custom tablespace.
 G-6  The PostgreSQL security descriptor is complete, so the legacy host no
      longer needs to refuse PostgreSQL registrations.
      Met 2026-12-22: the descriptor is ``complete`` and the Security manager,
      role membership and object Grant/Revoke dialogs were clicked through on
      the provider tree.
 G-7  ``verify_all.sh`` passes with the inherited tree switched off.
+     Met 2026-12-24 (run ``20261224T141556Z``: 25742 passed, 37 skipped, gates
+     and jest exit 0, with ``CDEADMIN_PROVIDER_TREE_ONLY=1``).
      "Off" means ``CDEADMIN_PROVIDER_TREE_ONLY=1``: every preserved PostgreSQL
      registration is browsed through the provider tree whatever its per-server
      choice (2026-12-22). Run the suite with it set and record the result.
