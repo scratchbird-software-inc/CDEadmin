@@ -1,0 +1,41 @@
+DDN size budget consumer patch (2026-12-25)
+===========================================
+
+Owner direction, 2026-12-25: raise the limit for ScratchRobin's own DDN
+implementation code. Only client-side code is size-limited; ScratchRobin's
+server-side work (layout, tiling, rendering on the host) has no limit.
+
+Why
+---
+
+DDN's build fails when the native verifier's gzip size is over 200 KiB
+(204,800 bytes). Measured 2026-12-25 on DDN `cf7b3c9f4` with the pinned
+toolchain (Node 24.22.1, TypeScript 5.9.3, esbuild 0.28.2, terser 5.51.2):
+
+| Patches applied                              | Verifier gzip |
+|----------------------------------------------|---------------|
+| none (matches the DDN team's clean build)    | 204,619       |
+| native geometry                              | 204,619       |
+| geometry + registry pack cache               | 204,757       |
+| geometry + cube and BI profile expansions    | 204,675       |
+| all four                                     | 204,812 (fails by 12) |
+
+The clean build has 181 bytes of headroom, so any consumer patch tips it. A
+tighter rewrite of the cache patch saved nothing (the minifier already
+normalizes it).
+
+What changes
+------------
+
+One number in the capture's `tooling/workspace/ddn-distribution.mjs`: the
+verifier's gzip ceiling goes from 200 KiB to 208 KiB, about 8 KB of room for
+the patches and later profile work. The raw ceiling (1 MiB) and the viewer,
+designer and converter ceilings are unchanged. The other gates still apply.
+
+Scope
+-----
+
+Applied only to the isolated capture; the DDN checkout and DDN's own gate on
+DDN's own builds are not touched. The manifest records it under
+`consumer_patches.size_budget`. Retire it if DDN raises its own ceiling or
+the patches shrink enough to fit under 200 KiB.

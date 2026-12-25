@@ -106,10 +106,12 @@ def refresh(source, work, destination, intake_tool):
     cube_review = patch.with_name('ddn-cube-dimensional.md')
     bi_patch = patch.with_name('ddn_bi_analytics.py')
     bi_review = patch.with_name('ddn-bi-analytics.md')
+    budget_patch = patch.with_name('ddn_size_budget.py')
+    budget_review = patch.with_name('ddn-size-budget.md')
     tool_files = (
         Path(__file__), intake_tool, patch, review,
         cache_patch, cache_review, cube_patch, cube_review,
-        bi_patch, bi_review,
+        bi_patch, bi_review, budget_patch, budget_review,
         Path(__file__).with_name('ddn_toolchain.py'),
     )
     tool_hashes = {p.name: digest(p) for p in tool_files}
@@ -209,6 +211,25 @@ def refresh(source, work, destination, intake_tool):
                 ),
             )
         }
+        budget_spec = importlib.util.spec_from_file_location(
+            'ddn_size_budget', budget_patch
+        )
+        budget_module = importlib.util.module_from_spec(budget_spec)
+        budget_spec.loader.exec_module(budget_module)
+        budget_module.apply(snapshot)
+        budgeted = {
+            name: digest(snapshot / name)
+            for name in before['files']
+            if digest(snapshot / name) != cached.get(
+                name,
+                bi_patched.get(
+                    name,
+                    cube_patched.get(
+                        name, patched.get(name, before['files'][name])
+                    ),
+                ),
+            )
+        }
         isolated_tools = snapshot / '.work/tools/toolchain'
         node = _copy_tool(pinned_node, isolated_tools / node_name)
         shutil.copytree(typescript, isolated_tools / 'typescript', copy_function=_copy_tool)
@@ -288,6 +309,11 @@ def refresh(source, work, destination, intake_tool):
                             'tool': digest(cache_patch),
                             'review': digest(cache_review),
                             'changed_inputs': cached,
+                        },
+                        'size_budget': {
+                            'tool': digest(budget_patch),
+                            'review': digest(budget_review),
+                            'changed_inputs': budgeted,
                         },
                     },
                     'artifacts': {p.relative_to(stage).as_posix(): digest(p)

@@ -51,3 +51,10 @@ Mroonga's shared feature cache. Storage engines retain their upstream build
 selection. `mariadb-source-patch.json` records the archive, before/after source
 hashes and patch runner hash; a separate CMake build directory avoids old probe
 cache values. The read-only reference source remains untouched.
+
+Updated 2026-12-25 (owner direction): the verifier's gzip ceiling is raised for
+ScratchRobin's own DDN implementation code. The intake applies
+`ddn_size_budget.py` ([ddn-size-budget.md](ddn-size-budget.md)), which changes one
+number in the capture's build script, 200 KiB to 208 KiB. The DDN checkout and
+DDN's own gate are untouched. The manifest records it under
+`consumer_patches.size_budget`.
