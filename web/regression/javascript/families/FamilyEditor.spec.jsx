@@ -10,7 +10,7 @@ import {ObjectEditor} from '../../../pgadmin/static/js/cdeadmin_ui/objects';
 import {BETA_ENGINES, FAMILIES, loadEngineBundle, loadFamilies, populatedForms} from './familyFixtures';
 
 const CONTROLS = new Set(['text', 'number', 'boolean', 'select', 'multiselect', 'radio', 'password',
-  'secret-reference', 'code', 'grid', 'keyvalue', 'privileges', 'reference', 'file']);
+  'secret-reference', 'code', 'grid', 'keyvalue', 'privileges', 'reference', 'file', 'datetime', 'color']);
 
 beforeEach(() => {
   window.innerHeight = 1200;

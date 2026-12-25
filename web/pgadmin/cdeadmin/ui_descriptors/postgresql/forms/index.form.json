@@ -12,10 +12,6 @@
   "omitted_tabs": [],
   "gaps": [
     {
-      "concept": "nulls=FIRST default when a column sort order becomes DESC",
-      "reason": "pgAdmin sets nulls=FIRST when a column's sort order becomes DESC; a row default cannot depend on another cell of the row. Options that depend on the access method are now cleared when the method hides them (clear_when_hidden)."
-    },
-    {
       "concept": "Skeleton 'table' field",
       "reason": "the owning table is the tree parent in pgAdmin, not a form field."
     }
@@ -107,8 +103,12 @@
           "field_id": "nulls",
           "label": "NULLs",
           "control": "select",
-          "default": false,
+          "default": "",
           "options": [
+            {
+              "value": "",
+              "label": "Engine default"
+            },
             {
               "value": true,
               "label": "FIRST"
@@ -117,7 +117,8 @@
               "value": false,
               "label": "LAST"
             }
-          ]
+          ],
+          "help": "Left at the engine default, PostgreSQL sorts NULLs last for ASC and first for DESC; choose FIRST or LAST only to override that."
         },
         {
           "field_id": "collspcname",

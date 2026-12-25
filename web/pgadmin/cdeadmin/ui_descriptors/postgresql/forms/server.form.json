@@ -21,10 +21,6 @@
       "tracking": "ui_unified_design open decisions"
     },
     {
-      "concept": "Colour picker for bgcolor/fgcolor",
-      "reason": "pgAdmin uses a 'color' control; the descriptor control set has none, fields are typed text."
-    },
-    {
       "concept": "db_res dynamic control",
       "reason": "control switches between a creatable multi-select and an SQL editor on db_res_type; typed as text."
     },
@@ -152,7 +148,7 @@
     {
       "field_id": "bgcolor",
       "label": "Background",
-      "control": "text",
+      "control": "color",
       "tab": "Connection",
       "group": "Colour",
       "help": "Hex colour. Disabled while connected."
@@ -160,7 +156,7 @@
     {
       "field_id": "fgcolor",
       "label": "Foreground",
-      "control": "text",
+      "control": "color",
       "tab": "Connection",
       "group": "Colour",
       "help": "Hex colour. Disabled while connected."

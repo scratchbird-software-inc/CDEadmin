@@ -17,7 +17,7 @@
 import {useId} from 'react';
 import PropTypes from 'prop-types';
 import gettext from 'sources/gettext';
-import {NumberField, SecretField, TextArea, TextField} from '../primitives/Field';
+import {ColorField, DateTimeField, NumberField, SecretField, TextArea, TextField} from '../primitives/Field';
 import {Checkbox, Select} from '../primitives/Choice';
 import {ComboBox, MultiSelect, Radio} from '../primitives/AdvancedControls';
 import {Box} from '../primitives/Layout';
@@ -119,6 +119,12 @@ export default function FieldControl({field, value, onChange, draft={}, context=
     return <TextArea {...common} rows={3} placeholder={placeholder}
       value={typeof value === 'string' ? value : (value === undefined || value === null ? '' : JSON.stringify(value, null, 1))}
       onChange={(event) => onChange(event.target.value)} />;
+  }
+  if(control === 'datetime') {
+    return <DateTimeField {...common} value={value ?? ''} onChange={(event) => onChange(event.target.value)} />;
+  }
+  if(control === 'color') {
+    return <ColorField {...common} value={value ?? ''} onChange={(event) => onChange(event.target.value)} />;
   }
   if(control === 'number') {
     return <NumberField {...common} value={value ?? ''} placeholder={placeholder}

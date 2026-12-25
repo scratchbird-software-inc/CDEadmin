@@ -136,6 +136,55 @@ export function NumberField(props) {
   return <TextField {...props} type="number" inputMode="decimal" />;
 }
 
+/**
+ * A stored date-time as the browser's date-time input writes it. Accepts `YYYY-MM-DD HH:MM[:SS[.fff]]` or the
+ * `T` form, with an optional zone (`+02`, `-05:30`, `Z`); returns null for anything else (`infinity`, free text),
+ * which the caller then edits as plain text so nothing is rewritten silently.
+ */
+export function parseDateTime(value) {
+  const match = /^(\d{4}-\d{2}-\d{2})[ T](\d{2}:\d{2})(:\d{2})?(\.\d+)?\s*(Z|[+-]\d{2}(?::?\d{2})?)?$/.exec(String(value ?? '').trim());
+  if(!match) return null;
+  return {input: `${match[1]}T${match[2]}${match[3] || ''}`, seconds: match[3] || '', fraction: match[4] || '', zone: match[5] || ''};
+}
+
+/** The stored text for what the input holds, keeping the zone the value came with. */
+export function formatDateTime(inputValue, zone = '') {
+  if(!inputValue) return '';
+  const [day, time] = inputValue.split('T');
+  const clean = time.replace(/\.0+$/, ''); // a zero fraction carries nothing
+  const withSeconds = /^\d{2}:\d{2}$/.test(clean) ? `${clean}:00` : clean;
+  return `${day} ${withSeconds}${zone}`;
+}
+
+/** Date and time of day. A value the input cannot hold (infinity, free text) is edited as text. */
+export function DateTimeField({value, onChange, ...props}) {
+  const parsed = value === '' || value == null ? {input: '', zone: ''} : parseDateTime(value);
+  if(!parsed) {
+    return <TextField {...props} value={value} onChange={onChange} />;
+  }
+  return <TextField {...props} type="datetime-local" step="1" value={parsed.input}
+    onChange={(event) => onChange({target: {value: formatDateTime(event.target.value, parsed.zone)}})} />;
+}
+
+const HEX_COLOUR = /^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/;
+
+/** A colour as `#rrggbb` text with a picker beside it; the text stays editable and empty means none. */
+export function ColorField({value, onChange, disabled = false, validationMessage, ...props}) {
+  const text = value ?? '';
+  const valid = text === '' || HEX_COLOUR.test(text);
+  const swatch = /^#[0-9a-fA-F]{6}$/.test(text) ? text : '#000000';
+  return (
+    <TextField {...props} disabled={disabled} value={text} placeholder="#rrggbb"
+      validationMessage={validationMessage || (valid ? undefined : 'Use a colour such as #1a73e8.')}
+      onChange={onChange}
+      InputProps={{startAdornment: (
+        <input type="color" value={swatch} disabled={disabled} aria-label={props.label || 'Colour'}
+          onChange={(event) => onChange({target: {value: event.target.value}})}
+          style={{width: 28, height: 22, padding: 0, border: 'none', background: 'transparent', marginLeft: 4}} />
+      )}} />
+  );
+}
+
 export function TextArea({rows = 4, ...props}) {
   return <TextField {...props} multiline rows={rows} minRows={rows} />;
 }

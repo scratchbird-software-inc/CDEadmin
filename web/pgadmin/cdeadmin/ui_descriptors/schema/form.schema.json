@@ -230,7 +230,7 @@
             "multiselect",
             "radio",
             "password",
-            "secret-reference",
+            "secret-reference", "datetime", "color",
             "code",
             "grid",
             "keyvalue",

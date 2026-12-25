@@ -40,9 +40,13 @@ G-1  Every inherited node type is classified in
      ``progress_reports/audit-2026-12-17/g1-gap-register.md``); the MAINTAIN
      version gate, clear-when-hidden and fields-by-kind gaps are fixed (the
      last two through two new generic field properties, ``clear_when_hidden``
-     and ``resource_kinds``). Not yet met: the date-time and colour controls
-     (gaps 5 and 12) and the nulls=FIRST default on a DESC sort order await the
-     owner's decision.
+     and ``resource_kinds``). Owner decisions 2026-12-24: NULL ordering follows
+     each engine's own standard (the index column's NULLs choice now defaults
+     to "Engine default" and writes no clause), and date-time and colour
+     controls are required (``datetime`` and ``color``, used by the role's
+     expiry and the server's colours). All 30 recorded gaps are now fixed or
+     owner-accepted; the live browser check of the two new controls waits for
+     a front-end rebuild.
 G-2  Every inherited menu action and tool entry point has a provider
      equivalent (including Count Rows, Truncate, Reset Statistics, Refresh,
      Scripts and the shortcut keys), checked by a test that lists the inherited

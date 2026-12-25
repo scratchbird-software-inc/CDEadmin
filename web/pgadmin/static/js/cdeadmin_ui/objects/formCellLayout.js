@@ -96,6 +96,9 @@ export function estimateFieldNaturalWidth(field, options = []) {
     return Math.round(clamp(Math.max(optWidth, Math.min(labelWidth, 215)), 150, 310));
   }
 
+  if (control === 'datetime') return 240;
+  if (control === 'color') return 170;
+
   if (control === 'password' || control === 'secret-reference') {
     return Math.round(clamp(Math.max(195 + BUFFER_PX / 2, Math.min(labelWidth, 230)), 195, 250));
   }

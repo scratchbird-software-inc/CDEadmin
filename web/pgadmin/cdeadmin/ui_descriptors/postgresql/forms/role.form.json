@@ -12,10 +12,6 @@
   "omitted_tabs": [],
   "gaps": [
     {
-      "concept": "Date-time picker for rolvaliduntil",
-      "reason": "no datetime control in the descriptor set; typed text."
-    },
-    {
       "concept": "Skeleton Privileges tab grid (object grants) and system_privileges/administrator",
       "reason": "pgAdmin's role dialog has no object-grant grid; the 'privilege' resource_kind (variant grant) is handled by the provider's grant wizard, not by role.ui.js. Only the role attribute switches are listed here.",
       "tracking": "ui_unified_design open decisions"
@@ -70,7 +66,7 @@
     {
       "field_id": "rolvaliduntil",
       "label": "Account expires",
-      "control": "text",
+      "control": "datetime",
       "tab": "General",
       "native_keyword": "VALID UNTIL",
       "placeholder": "No Expiry",
