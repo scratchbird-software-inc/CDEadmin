@@ -25,6 +25,8 @@ INPUT_FILES = {'package.json', 'tsconfig.base.json',
     *(f'standard/codex/{name}.json' for name in ('profile-contracts','property-codex','ddn.schema','role-contracts','core-contracts','relation-contracts','css-map')),
     # Read by DDN's profile generator (packages/profiles/tools/generate.py).
     'standard/codex/GLOSSARY.md', 'standard/codex/view-workarea-application.json',
+    # Copied into the distribution's ddn-types folder by DDN's build (the types behind ddn.d.ts; added with DDN f961d97f4, 2026-12-25).
+    'standard/utilities/contracts/core.d.ts', 'standard/utilities/contracts/scene.d.ts', 'standard/utilities/contracts/browser.d.ts',
     # Read by the server-side renderer (the role table and the icon artwork; web/pgadmin/cdeadmin/ddn_render).
     'standard/presentation/reference/roles.json', 'standard/presentation/reference/shapes.json', 'standard/presentation/reference/marks.json',
     'tooling/optimizer/package.json', 'tooling/optimizer/package-lock.json',

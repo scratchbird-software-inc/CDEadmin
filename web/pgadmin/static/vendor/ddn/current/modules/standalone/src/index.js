@@ -1,5 +1,5 @@
 export { createRuntime, createNativeRuntimeOptions, createCompleteRuntimeOptions, createCommandService, createSourceSet, verifyText } from '../../runtime/src/index.js';
-export { fromMermaid } from './converter-pack.js';
+export { fromMermaid, fromDot, fromPlantUml, fromStructurizr, fromBpmn, fromGraphMl, fromDrawio } from './converter-pack.js';
 export { createViewer } from '../../viewer/src/index.js';
 export { createDesigner } from '../../designer/src/index.js';
 export { createVerifier } from '../../verifier/src/index.js';

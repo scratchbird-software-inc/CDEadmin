@@ -6,7 +6,7 @@ import { STANDARD_VERSIONS } from './runtime.js';
 export function createNativeRuntimeOptions() {
     return { versions: STANDARD_VERSIONS, packs: [createNativePack()] };
 }
-// Item 1.10: the one-call check with the native profile pack.
+// The one-call check with the native profile pack.
 export { createSourceSet } from '../../verifier/src/text.js';
 import { verifyTextWith } from '../../verifier/src/text.js';
 import { createVerifier } from '../../verifier/src/index.js';

@@ -87,7 +87,7 @@ function realize(document, primitive, assets, effect) {
             if (['fill', 'fill-rule', 'stroke', 'stroke-width', 'stroke-dasharray', 'stroke-linecap', 'stroke-linejoin', 'opacity', 'fill-opacity', 'stroke-opacity', 'rx', 'ry'].includes(key))
                 result.setAttribute(key, cssPaint(value));
     if (primitive.kind === 'path' && primitive.paint['ddn-motion'] !== undefined) {
-        // Item 1.18: connector motion; the route keeps its own attributes and hit testing.
+        // Connector motion; the route keeps its own attributes and hit testing.
         const group = svgElement(document, 'g');
         group.append(result);
         appendMotion(document, group, result, primitive.d, primitive.paint['ddn-motion']);
@@ -221,7 +221,7 @@ export function createViewer(element, options) {
     const ownsRuntime = !options.runtime;
     const runtime = options.runtime ?? createRuntime(options.runtimeOptions);
     let disposed = false, projection, currentSnapshot, selection, selectedOccurrence;
-    // Item 1.18: the DDNA animation being played, if any (the module is loaded on demand).
+    // The DDNA animation being played, if any (the module is loaded on demand).
     let playback;
     const drawnItems = (items) => { const plan = playback?.plans[playback.index]; return playback && plan && playback.step > 0 ? playback.module.applyStep(items, plan, playback.step) : items; };
     let viewport = { bounds: { x: 0, y: 0, width: 1280, height: 800 }, zoom: 1 };
@@ -459,7 +459,7 @@ export function createViewer(element, options) {
         for (const child of existing.values())
             child.remove();
         drawMiniCards(mini, scale);
-        // Item 1.18: connector motion stops at its first frame when the reader asks for reduced motion.
+        // Connector motion stops at its first frame when the reader asks for reduced motion.
         const reduced = !!document.defaultView?.matchMedia?.('(prefers-reduced-motion: reduce)').matches || !!svg.closest('[data-ddn-motion=reduced]');
         if (reduced) {
             svg.pauseAnimations?.();
@@ -1096,7 +1096,7 @@ export function createViewer(element, options) {
         (group ?? toolbar).append(item);
         return item;
     };
-    // ----- Item 1.18: DDNA playback (play, pause, step, restart). The player module loads only when
+    // ----- DDNA playback (play, pause, step, restart). The player module loads only when
     // the workarea has an animation; a step changes the drawn scene, never the model.
     const playGroup = toolbarGroup('viewer.group.animation');
     playGroup.hidden = true;
@@ -1669,7 +1669,7 @@ export function createViewer(element, options) {
                 await loadHanddrawn();
                 scene = captured();
             }
-            // Item 1.18: an export shows the current DDNA step, as the canvas does.
+            // An export shows the current DDNA step, as the canvas does.
             let items = [...drawnItems(scene.items)];
             if (request.scope.kind !== 'workarea') {
                 const scope = request.scope;

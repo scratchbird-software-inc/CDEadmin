@@ -2,7 +2,7 @@ import './messages-ui-en.js';
 /**
  * Moves an existing panel into an in-page floating frame. The panel keeps its
  * DOM, listeners and state, so nothing is re-created. Docking returns the panel
- * to where it came from. (Pop-out windows were removed, designer plan D2.)
+ * to where it came from. (Pop-out windows were removed.)
  */
 export interface DetachOptions {
     /** Window and frame title. */

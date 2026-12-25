@@ -1,5 +1,5 @@
 /**
- * Item 1.10, "did you mean": the nearest known spellings of a word. The optimal string alignment distance
+ * "Did you mean": the nearest known spellings of a word. The optimal string alignment distance
  * (case-insensitive; a swap of two neighbouring letters counts as one edit) must be at most 2 and at most a
  * third of the word's length. Nearest first, then alphabetical; at most 3; never the word itself.
  */

@@ -197,7 +197,7 @@ function ownerShape(owner, record, path) {
         shape = childShape(shape, segment);
     return shape;
 }
-/** Item 1.10: the property paths an owner admits next to `path` (its siblings), for "did you mean". */
+/** The property paths an owner admits next to `path` (its siblings), for "did you mean". */
 function propertyCandidates(owner, record, path) {
     const at = path.lastIndexOf('.'), parent = at < 0 ? '' : path.slice(0, at);
     const shape = parent ? ownerShape(owner, record, parent) : shapes[owner];
@@ -303,7 +303,7 @@ export function parseTableRow(text, columns) {
     });
 }
 /** The single element or relation type of the enclosing view's profile, used when `as` is omitted (item 1.8). */
-/** Item 1.12d: the default role of an element indented under ctx's element, when the view's profile allows nesting there. */
+/** The default role of an element indented under ctx's element, when the view's profile allows nesting there. */
 function nestedRoleOf(ctx) {
     if (ctx.kind !== 'element' || ctx.recipe || !ctx.view)
         return undefined;
@@ -335,7 +335,7 @@ function resolveSourceReference(bundle, site, scoped = []) {
     site.spelling = 'id';
     return candidates[0];
 }
-/** Item 1.18: the DDN file-format family, identified by the version line. */
+/** The DDN file-format family, identified by the version line. */
 const familyVersions = new Set(['ddn-next-1', 'ddna-next-1', 'ddnn-next-1']);
 function familyMember(version) {
     return version === 'ddna-next-1' ? 'ddna' : version === 'ddnn-next-1' ? 'ddnn' : 'ddn';
@@ -923,7 +923,7 @@ class Decoder {
     statement(index, end, ctx, node) {
         const line = this.ls[index], w = words(line.text), keyword = w[0].raw;
         node.kind = keyword;
-        // Item 1.18: a DDNA or DDNN companion admits only its own root statements.
+        // A DDNA or DDNN companion admits only its own root statements.
         const member = familyMember(this.doc.version);
         if (ctx.kind === 'file' && member !== 'ddn' && keyword !== 'include' && !(companionStatements[member] ?? []).includes(keyword)) {
             this.diagnostic('family.statement', `${keyword} is not a ${member.toUpperCase()} statement; a ${member.toUpperCase()} file holds only ${member.toUpperCase()} content`, line);
@@ -2050,7 +2050,7 @@ class Decoder {
         }
     }
     /**
-     * Item 1.18: `animation NAME` with `view NAME`, an optional default `duration`, and `step [: caption]`
+     * `animation NAME` with `view NAME`, an optional default `duration`, and `step [: caption]`
      * blocks of `show|hide|highlight|dim|flow NAME` actions and an optional step `duration`.
      */
     parseAnimation(index, end, line) {
@@ -2168,7 +2168,7 @@ class Decoder {
         this.ddnnUsed.set(key, entry.file);
         return ddnnSymbols(entry.text, markdown);
     }
-    /** Item 1.18: reads every DDNN file first, so DDN text can use its entries while it is decoded. */
+    /** Reads every DDNN file first, so DDN text can use its entries while it is decoded. */
     scanCompanions() {
         for (const [file, source] of this.sourceMap)
             if (/^﻿?(?:\s*(?:\/\/.*)?\n)*\s*version\s+["']?ddnn-next-1/.test(source.text))

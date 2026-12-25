@@ -1,4 +1,4 @@
-import { fromMermaid } from './converter-pack.js';
+import { fromMermaid, fromDot, fromPlantUml, fromStructurizr, fromBpmn, fromGraphMl, fromDrawio } from './converter-pack.js';
 import { createSourceSet, verifyText } from '../../runtime/src/native.js';
 import { createRuntime, createNativeRuntimeOptions as readOnlyOptions } from '../../runtime/src/native.js';
 import { createCommandService, createNativeCommandPack } from '../../runtime/src/commands.js';
@@ -10,7 +10,7 @@ import { createVerifier } from '../../verifier/src/index.js';
 import { mountShell } from './shell.js';
 import { withBrowserExecutor } from './browser-options.js';
 const createBrowserRuntimeOptions = () => withBrowserExecutor(createNativeRuntimeOptions());
-export const api = { createSourceSet, verifyText, fromMermaid, createRuntime, createNativeRuntimeOptions, createBrowserRuntimeOptions, createCommandService, createViewer, createDesigner, createVerifier, getViewerHandle };
+export const api = { createSourceSet, verifyText, fromMermaid, fromDot, fromPlantUml, fromStructurizr, fromBpmn, fromGraphMl, fromDrawio, createRuntime, createNativeRuntimeOptions, createBrowserRuntimeOptions, createCommandService, createViewer, createDesigner, createVerifier, getViewerHandle };
 Object.defineProperty(globalThis, 'DDN', { value: Object.freeze(api), configurable: true });
 mountShell({
     mode: 'designer', options: () => withBrowserExecutor(createNativeRuntimeOptions()), verifier: createVerifier,

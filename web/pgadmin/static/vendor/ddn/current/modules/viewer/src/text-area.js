@@ -1,4 +1,4 @@
-// Shared by the standalone shell (every mode) and the designer's live source (designer plan D3b).
+// Shared by the standalone shell (every mode) and the designer's live source.
 /** Replaces a text area's value without moving the caret or scroll when the text is unchanged. */
 export function replaceKeepingCaret(editor, text) {
     if (editor.value === text)

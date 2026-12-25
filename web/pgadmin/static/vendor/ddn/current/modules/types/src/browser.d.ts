@@ -40,6 +40,7 @@ export interface OutputAdapter {
   capture(input: Readonly<{ snapshot: ModelSnapshot; scene: readonly SceneItem[]; manifest: CaptureManifest }>, request: CaptureRequest): Promise<CaptureResult>;
 }
 export interface ViewerEvent { readonly kind: 'ready' | 'viewport' | 'selection' | 'diagnostics' | 'pending' | 'disposed'; readonly target?: Ref; readonly revision?: RevisionVector; readonly diagnostics?: readonly Diagnostic[] }
+/** @stable */
 export interface Viewer {
   open(input: SourceSet | ModelSnapshot, options?: TaskOptions): Promise<OpenResult>;
   setViewport(viewport: Viewport): void;
@@ -55,13 +56,15 @@ export interface Viewer {
   subscribe(listener: (event: ViewerEvent) => void): () => void;
   destroy(): void;
 }
+/** @experimental */
 export interface DesignerOptions {
   readonly controls?: 'standard' | 'host'; readonly authority: AuthorityProvider;
-  /** Designer plan D3b: show the live "DDN source" drawer (default true). Hosts with their own source panel pass false. */
+  /** Show the live "DDN source" drawer (default true). Hosts with their own source panel pass false. */
   readonly sourcePanel?: boolean;
   readonly history?: { readonly maxCommands: number; readonly maxBytes: number };
 }
 export interface SaveArtifact { readonly name: string; readonly blob: Blob; readonly revision: RevisionVector }
+/** @experimental */
 export interface Designer {
   readonly commands: CommandService;
   /** Produces artifacts; does not claim browser/OS persistence succeeded. */
@@ -70,16 +73,18 @@ export interface Designer {
   /** Releases editing overlays/controllers, leaving the supplied viewer alive. */
   destroy(): void;
 }
+/** @stable */
 export declare function createViewer(element: HTMLElement, options: ViewerOptions): Viewer;
+/** @experimental The designer needs a host-supplied `AuthorityProvider`; its options and commands may change in any release. */
 export declare function createDesigner(viewer: Viewer, options: DesignerOptions): Designer;
-/** Browser editions also export these headless functions and their types from the core contract. */
-export { createRuntime, createVerifier, createSourceSet, verifyText, fromMermaid, verifySourcesWithModel, verifyDecodedSources, verifyDecoded, createNativePack, createCompletePack, createCompletePresentationPack, createNativeCommandPack, createNativeRuntimeOptions, createCompleteRuntimeOptions, createCommandService, analyzeProfile, parsePresetPack, serializePresetPack } from './core.js';
+/** Browser editions also export these headless functions and their types from the core contract. Each carries its own stability tag in core.d.ts. */
+export { createRuntime, createVerifier, createSourceSet, verifyText, fromMermaid, fromDot, fromPlantUml, fromStructurizr, fromBpmn, fromGraphMl, fromDrawio, verifySourcesWithModel, verifyDecodedSources, verifyDecoded, createNativePack, createCompletePack, createCompletePresentationPack, createNativeCommandPack, createNativeRuntimeOptions, createCompleteRuntimeOptions, createCommandService, analyzeProfile, parsePresetPack, serializePresetPack } from './core.js';
 export type { VerifiedModel, VerifiedSources, VerifyTextOptions, ConversionNote, ConversionResult, PresetTarget, AppearancePreset, PresetPack } from './core.js';
-/** The edition's profile packs with its worker-backed browser executor. */
+/** @stable The edition's profile packs with its worker-backed browser executor. */
 export declare function createBrowserRuntimeOptions(): RuntimeOptions;
-/** Modular editions: the profile packs loaded so far, without a browser executor. */
+/** @experimental Modular editions: the profile packs loaded so far, without a browser executor. */
 export declare function createModularRuntimeOptions(): RuntimeOptions;
-/** The live viewer's host handle: its runtime, DOM surfaces, projection, selection and rendering state. */
+/** @internal The live viewer's host handle: its runtime, DOM surfaces, projection, selection and rendering state. */
 export interface ViewerHandle {
   readonly runtime: Runtime;
   readonly element: HTMLElement; readonly surface: SVGSVGElement; readonly container: HTMLElement;
@@ -102,17 +107,19 @@ export interface ViewerHandle {
   toWorld(x: number, y: number): { x: number; y: number };
   announce(message: string): void;
 }
-/** The handle of an active viewer; throws once the viewer is destroyed. */
+/** @internal The handle of an active viewer; throws once the viewer is destroyed. */
 export declare function getViewerHandle(viewer: Viewer): ViewerHandle;
-/** Interface preferences only: these tokens never enter a DDN document. */
+/** @deprecated Superseded interface-theme API, kept only for the standalone shell; do not build on it. Interface preferences only: these tokens never enter a DDN document. */
 export declare const UI_THEME_NAMES: readonly ['light', 'dark', 'midnight', 'warm', 'forest', 'graphite', 'contrast-light', 'contrast-dark'];
 export type UIThemeName = typeof UI_THEME_NAMES[number];
 export type UIThemeToken = `--ddn-ui-${'bg' | 'surface' | 'input' | 'text' | 'muted' | 'border' | 'accent' | 'accent-text' | 'danger' | 'shadow' | 'font-size' | 'control-height' | 'focus-width' | 'radius' | 'dialog-width'}`;
 export type UITokenOverrides = Partial<Record<UIThemeToken, string | number>>;
 export declare const UI_THEME_TOKEN_NAMES: readonly UIThemeToken[];
+/** @deprecated See UI_THEME_NAMES. */
 export declare function installUITheme(host: HTMLElement): void;
+/** @deprecated See UI_THEME_NAMES. */
 export declare function setUITheme(host: HTMLElement, name: UIThemeName, overrides?: UITokenOverrides): void;
-/** Optional, entirely local browser font resources. No network font loader is used. */
+/** @internal Optional, entirely local browser font resources. No network font loader is used. */
 export type FontCategory = 'sans' | 'serif' | 'monospace' | 'handwriting' | 'custom';
 export type FontStyle = 'normal' | 'italic' | 'oblique';
 export interface FontResource {
@@ -128,12 +135,17 @@ export interface FontOption {
   readonly weights: readonly string[]; readonly styles: readonly FontStyle[];
 }
 export interface LocalFontOptions { readonly family?: string; readonly weight?: string; readonly style?: FontStyle }
+/** @internal */
 export declare function listFonts(document: Document): readonly FontOption[];
+/** @internal */
 export declare function installFontResources(document: Document, resources?: readonly FontResource[]): Promise<readonly FontOption[]>;
+/** @internal */
 export declare function loadFontFile(document: Document, file: File, options?: LocalFontOptions): Promise<FontOption>;
+/** @internal */
 export declare function getFontResources(document: Document, usedFontKeys?: Iterable<string>): readonly FontResource[];
-/** Renders scene primitives into an SVG group sized to `bounds`, for previews. */
+/** @internal Renders scene primitives into an SVG group sized to `bounds`, for previews. */
 export declare function renderPreviewPrimitives(document: Document, primitives: readonly Primitive[], bounds: Bounds): SVGGElement;
+/** @internal The standalone shell's dialog helpers. */
 export interface StandardDialogOptions {
   readonly title: string;
   readonly onApply?: () => void | Promise<void>;
@@ -154,7 +166,8 @@ export interface StandardDialog {
   close(): void;
   showError(message: unknown): void;
 }
+/** @internal */
 export declare function createStandardDialog(host: HTMLElement, options: StandardDialogOptions): StandardDialog;
 export interface ColourFieldOptions { readonly dialogHost?: HTMLElement }
-/** A colour text field with a native swatch and palette; the text stays the source value. */
+/** @internal A colour text field with a native swatch and palette; the text stays the source value. */
 export declare function colourField(container: HTMLElement, label: string, value: string, options?: ColourFieldOptions): HTMLInputElement;

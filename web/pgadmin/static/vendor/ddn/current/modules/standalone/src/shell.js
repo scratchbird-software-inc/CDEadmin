@@ -183,7 +183,7 @@ button>svg,.app-source-heading>svg{width:16px;height:16px;flex:none}select,input
 .app-source-heading .app-source-collapse{margin-left:4px;min-height:24px;padding:2px 6px;font-size:11px;border-color:transparent;background:transparent}.app-source-heading .app-source-collapse svg{width:13px;height:13px}
 .app-zoom{display:flex;align-items:center;gap:2px;flex:none}.app-zoom[hidden]{display:none}.app-zoom button{min-height:22px;padding:1px 7px;font-size:11px;border-color:transparent;background:transparent}.app-zoom .app-zoom-value{min-width:62px;font-variant-numeric:tabular-nums;border-color:var(--ddn-ui-border)}
 .app-bar{position:relative}.app-bar:has(.app-menubar[data-open]){z-index:55}.app-surface[data-ddn-menus] .ddn-viewer>.ddn-viewer-toolbar:not(.ddn-designer-toolbar),.app-surface[data-ddn-quick=hidden] .ddn-designer-toolbar{height:0;min-height:0;padding:0;margin:0;border:0;overflow:hidden;visibility:hidden}
-/* Item 1.18: with menus, the viewer toolbar row comes back only for DDNA playback, showing just that group. */
+/* With menus, the viewer toolbar row comes back only for DDNA playback, showing just that group. */
 .app-surface[data-ddn-menus] .ddn-viewer>.ddn-viewer-toolbar:not(.ddn-designer-toolbar):has(>.ddn-toolbar-group[data-ddn-i18n-aria-label="viewer.group.animation"]:not([hidden])){height:auto;min-height:0;padding:6px 10px;border-bottom:1px solid var(--ddn-ui-border);overflow:visible;visibility:visible}.app-surface[data-ddn-menus] .ddn-viewer>.ddn-viewer-toolbar:not(.ddn-designer-toolbar)>:not(.ddn-toolbar-group[data-ddn-i18n-aria-label="viewer.group.animation"]){display:none}
 .app-surface[data-ddn-outline=hidden] .ddn-viewer-outline{display:none}.app-surface[data-ddn-outline=hidden] .ddn-viewer:not([data-ddn-dock-left]){grid-template-columns:minmax(0,1fr)}.app-surface[data-ddn-outline=hidden] .ddn-viewer:not([data-ddn-dock-left]) .ddn-viewer-stage{grid-column:1}.app-surface[data-ddn-outline=hidden] .ddn-viewer:not([data-ddn-dock-left])[data-ddn-dock-right]{grid-template-columns:minmax(0,1fr) 320px}.app-surface[data-ddn-outline=hidden] .ddn-viewer:not([data-ddn-dock-left])[data-ddn-dock-right] .ddn-designer-dock-right{grid-column:2}
 body[data-ddn-status=hidden] .app-status{display:none}
@@ -298,7 +298,7 @@ body[data-ddn-ui-presentation]:not([data-ddn-ui-presentation=standard]){line-hei
     toasts.setAttribute('aria-live', 'polite');
     doc.body.replaceChildren(bar, tools, main, status, toasts);
     const files = new Map(), assets = new Map();
-    let liveApplying = false; // designer plan D3a: a live source apply is in progress
+    let liveApplying = false; // a live source apply is in progress
     let entry = 'main.ddn', sequence = 0, lastReport, viewer, designer, editorDirty = false, sourceConflict = false, editGeneration = 0, openGeneration = 0, pendingDocument = false;
     let cleanState = '', dirty = false, documentEntry = entry, replacing = false;
     let draftAssets = [], recoveryBanner;
@@ -839,7 +839,7 @@ body[data-ddn-ui-presentation]:not([data-ddn-ui-presentation=standard]){line-hei
     dirtyLabel.setAttribute('aria-live', 'polite');
     // Primary action: in the designer it lives beside the source it applies to; viewer/verifier keep it in the tools row.
     const applyHost = isDesigner ? sourceToolbar : tools;
-    // Designer plan D3a: in the designer the text is live both ways, so there is no Apply button (Ctrl+Enter still applies at once).
+    // In the designer the text is live both ways, so there is no Apply button (Ctrl+Enter still applies at once).
     const applyButton = makeButton(isVerifier ? 'shell.button.verify' : factories.mode === 'viewer' ? 'shell.button.open' : 'shell.button.apply', () => open(), applyHost);
     setLabel(applyButton, isVerifier ? 'shell.button.verify.title' : 'shell.button.open.title', 'title');
     if (isDesigner)
@@ -1027,7 +1027,7 @@ body[data-ddn-ui-presentation]:not([data-ddn-ui-presentation=standard]){line-hei
             /* validation is advisory */
         }
     };
-    // Designer plan D3a: valid text applies itself after a short pause, as one undoable source edit.
+    // Valid text applies itself after a short pause, as one undoable source edit.
     async function liveApply() {
         if (liveApplying) {
             validateSoon();
@@ -1267,7 +1267,7 @@ body[data-ddn-ui-presentation]:not([data-ddn-ui-presentation=standard]){line-hei
             else if (currentViewer) {
                 const runtime = factories.getRuntime?.(currentViewer), currentSources = runtime?.sources();
                 if (!replace && currentDesigner && currentSources && currentSources.entry === documentEntry && currentSources.files.length === source.files.length && currentSources.files.every(f => source.files.some(next => next.id === f.id))) {
-                    // The shared live-source core (designer plan D3b): one undoable edit-source command.
+                    // The shared live-source core: one undoable edit-source command.
                     editorDirty = false;
                     // Loaded on demand: the viewer and verifier never load designer code.
                     const { applySourceTexts } = await import('../../designer/src/live-source.js');

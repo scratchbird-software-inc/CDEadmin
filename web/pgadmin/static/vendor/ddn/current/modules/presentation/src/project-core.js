@@ -697,7 +697,7 @@ export function projectSnapshot(snapshot, options) {
     const inheritedLook = (own) => (own.look && own.look !== 'classic') || !outerLook ? own : outerLook;
     const sketch = options.deferOpacity ? { entries: aided, pending: false } : sketchEntries(aided, ref => looks.get(refKey(ref)) ?? inheritedLook(viewLook(options.resolve(ref).values)), ref => outerLook && !looks.has(refKey(ref)) ? refKey(views[0].ref) : refKey(ref));
     const sketched = sketch.entries;
-    // Item 1.18: connector motion (flow/pulse) rides on the finished route.
+    // Connector motion (flow/pulse) rides on the finished route.
     const moving = sketched.map(entry => entry.item.layer === 'relations' && entry.definition && object(entry.definition.record.properties).motion !== undefined
         ? { ...entry, item: { ...entry.item, primitives: withMotion(entry.item.primitives, entry.definition.record.properties) } } : entry);
     return { items: moving.map(e => e.item), entries: moving, views, bounds: unionBounds(moving.map(e => e.item.bounds)), coverage: { ...snapshot.coverage, complete: snapshot.coverage.complete && !unavailable.length, unavailable: [...snapshot.coverage.unavailable, ...unavailable] }, diagnostics, ...(sketch.pending ? { needsSketch: true } : {}) };

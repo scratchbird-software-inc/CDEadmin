@@ -1,4 +1,3 @@
-import { fromMermaid } from './converter-pack.js';
 import { createSourceSet } from '../../runtime/src/index.js';
 import { analyzeProfile } from '../../profiles/src/index.js';
 import { createCompletePresentationPack } from '../../presentation/src/pack.js';
@@ -9,7 +8,13 @@ import { createVerifier } from '../../verifier/src/index.js';
 export declare const api: {
     createSourceSet: typeof createSourceSet;
     verifyText: (input: import("../../verifier/src/text.js").TextInput, options?: import("../../verifier/src/text.js").VerifyTextOptions) => Promise<import("@ddn/types").VerificationReport>;
-    fromMermaid: typeof fromMermaid;
+    fromMermaid: (text: string) => Promise<import("@ddn/convert").ConversionResult>;
+    fromDot: (text: string) => Promise<import("@ddn/convert").ConversionResult>;
+    fromPlantUml: (text: string, options?: import("@ddn/convert").PlantUmlOptions) => Promise<import("@ddn/convert").ConversionResult>;
+    fromStructurizr: (text: string, options?: import("@ddn/convert").StructurizrOptions) => Promise<import("@ddn/convert").ConversionResult>;
+    fromBpmn: (text: string, options?: import("@ddn/convert").BpmnOptions) => Promise<import("@ddn/convert").ConversionResult>;
+    fromGraphMl: (text: string, options?: import("@ddn/convert").GraphMlOptions) => Promise<import("@ddn/convert").ConversionResult>;
+    fromDrawio: (text: string, options?: import("@ddn/convert").DrawioOptions) => Promise<import("@ddn/convert").ConversionResult>;
     analyzeProfile: typeof analyzeProfile;
     createCompletePresentationPack: typeof createCompletePresentationPack;
     createRuntime: typeof createRuntime;

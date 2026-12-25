@@ -716,7 +716,7 @@ export function createDesigner(viewer, options) {
             create.type = 'button';
             create.textContent = t('designer.datasets.create');
             body.append(create);
-            // Designer plan D4: a manual grid editor (first row = column names, the rest = data).
+            // A manual grid editor (first row = column names, the rest = data).
             const grid = document.createElement('button');
             grid.type = 'button';
             grid.textContent = t('designer.datasets.grid');
@@ -927,7 +927,7 @@ export function createDesigner(viewer, options) {
                     };
                 }, chooseType ? t('designer.addView.create') : undefined);
             };
-            // Designer plan D4: no separate layout step; the view's surface is an ordinary view property (dynamic by default).
+            // No separate layout step; the view's surface is an ordinary view property (dynamic by default).
             chooseProfile();
         });
     }
@@ -1414,7 +1414,7 @@ export function createDesigner(viewer, options) {
         handle.announce(t(isNew ? 'designer.status.typeNameNew' : 'designer.status.typeNameExisting'));
     }
     /**
-     * Designer plan D3b: the "DDN source" drawer, a live text area for designers embedded without the
+     * The "DDN source" drawer, a live text area for designers embedded without the
      * standalone shell (which has its own panel on the same live-source core). It replaces the former modal
      * Source dialog: valid text applies after a pause, invalid text shows diagnostics, diagram edits rewrite it.
      */

@@ -136,7 +136,9 @@ export interface Runtime {
   subscribe(listener: (event: RuntimeEvent) => void): () => void;
   destroy(): void;
 }
+/** @stable */
 export declare function createRuntime(options: RuntimeOptions): Runtime;
+/** @experimental */
 export declare function createVerifier(options: RuntimeOptions): Verifier;
 /** The decode a verification used: the language package's decode result, which its
  *  source-patching functions accept. Documents and references are opaque here. */
@@ -146,37 +148,51 @@ export interface VerifiedModel {
 }
 /** A verification report with the model it verified; `model` is absent when decoding did not complete. */
 export interface VerifiedSources { readonly report: VerificationReport; readonly model?: VerifiedModel }
-/** Verify sources and return the decoded model that was verified, so a host does not decode the same sources again. */
+/** @experimental Verify sources and return the decoded model that was verified, so a host does not decode the same sources again. */
 export declare function verifySourcesWithModel(verifier: Verifier, input: SourceSet, options: VerifyOptions): Promise<VerifiedSources>;
-/** verifySources for sources the caller has already decoded; the decode is reused only when it read exactly these sources. */
+/** @experimental verifySources for sources the caller has already decoded; the decode is reused only when it read exactly these sources. */
 export declare function verifyDecodedSources(verifier: Verifier, input: SourceSet, decoded: VerifiedModel, options: VerifyOptions): Promise<VerificationReport>;
-/** verifyModel for a snapshot whose decode diagnostics the caller already holds. */
+/** @experimental verifyModel for a snapshot whose decode diagnostics the caller already holds. */
 export declare function verifyDecoded(verifier: Verifier, input: ModelSnapshot, options: VerifyOptions, diagnostics: readonly Diagnostic[]): Promise<VerificationReport>;
-/** Item 1.10: a source set from one DDN text (named main.ddn) or from file names mapped to texts; the entry defaults to the first DDN file that is not a DDNA or DDNN companion. */
+/** @stable A source set from one DDN text (named main.ddn) or from file names mapped to texts; the entry defaults to the first DDN file that is not a DDNA or DDNN companion. */
 export declare function createSourceSet(input: string | Readonly<Record<string, string>>, entry?: FileId): SourceSet;
 export interface VerifyTextOptions extends Partial<VerifyOptions> { readonly verifier?: Verifier }
-/** Verifies DDN text in one call: workarea scope, review level and design purpose unless given; the edition's profile packs unless a verifier is given. */
+/** @stable Verifies DDN text in one call: workarea scope, review level and design purpose unless given; the edition's profile packs unless a verifier is given. */
 export declare function verifyText(input: string | Readonly<Record<string, string>>, options?: VerifyTextOptions): Promise<VerificationReport>;
 /** One thing a converter approximated or left out, with its 1-based source line. */
 export interface ConversionNote { readonly line: number; readonly kind: 'approximated' | 'dropped' | 'unsupported'; readonly message: string }
 /** DDN text converted from another notation, the chosen DDN diagram type, and a report of what was not carried exactly. */
 export interface ConversionResult { readonly ddn: string; readonly diagram: string; readonly profile?: string; readonly report: readonly ConversionNote[] }
-/** Converts one Mermaid diagram (flowchart, sequence, class, state or ER) to DDN. Meaning is carried; DDN does the layout. */
-/** Converters are an optional pack beside the tool page (ddn-convert.js), loaded on first use; without it the result says nothing was converted. */
+/**
+ * @experimental Converts one Mermaid diagram to DDN. Meaning is carried; DDN does the layout. Converters are an optional pack beside the
+ * tool page (ddn-convert.js), loaded on first use; without it the result says nothing was converted.
+ */
 export declare function fromMermaid(text: string): Promise<ConversionResult>;
-/** Profile and command packs shipped by the native and complete editions. */
+/** @experimental Converts Graphviz DOT text to DDN. Same pack, result and missing-pack behaviour as fromMermaid. */
+export declare function fromDot(text: string): Promise<ConversionResult>;
+/** @experimental Converts one PlantUML diagram to DDN; `options.diagram` picks which one, counting from 1. */
+export declare function fromPlantUml(text: string, options?: { readonly diagram?: number }): Promise<ConversionResult>;
+/** @experimental Converts one Structurizr DSL view to DDN; `options.view` is its number (from 1) or its key. */
+export declare function fromStructurizr(text: string, options?: { readonly view?: number | string }): Promise<ConversionResult>;
+/** @experimental Converts one BPMN 2.0 XML process or collaboration to DDN; `options.diagram` is its number (from 1) or its id. */
+export declare function fromBpmn(text: string, options?: { readonly diagram?: number | string }): Promise<ConversionResult>;
+/** @experimental Converts one GraphML graph to DDN; `options.graph` is its number (from 1) or its id. */
+export declare function fromGraphMl(text: string, options?: { readonly graph?: number | string }): Promise<ConversionResult>;
+/** @experimental Converts one draw.io page to DDN; `options.diagram` is its number (from 1), name or id. */
+export declare function fromDrawio(text: string, options?: { readonly diagram?: number | string }): Promise<ConversionResult>;
+/** @experimental Profile and command packs shipped by the native and complete editions. */
 export declare function createNativePack(registrations?: PackRegistrations): Pack;
 export declare function createCompletePack(registrations?: PackRegistrations): Pack;
 export declare function createCompletePresentationPack(): Pack;
 export declare function createNativeCommandPack(): Pack;
-/** Runtime options with the edition's packs and no browser executor. */
+/** @experimental Runtime options with the edition's packs and no browser executor. */
 export declare function createNativeRuntimeOptions(): RuntimeOptions;
 export declare function createCompleteRuntimeOptions(): RuntimeOptions;
-/** The command service for `runtime`, bounded by its history limits. */
+/** @experimental The command service for `runtime`, bounded by its history limits. */
 export declare function createCommandService(runtime: Runtime, authority: AuthorityProvider, limits?: { readonly maxCommands: number; readonly maxBytes: number }): CommandService;
-/** The analysis-profile summary of `target` in a normalized model; `values` supplies observed data. */
+/** @experimental The analysis-profile summary of `target` in a normalized model; `values` supplies observed data. */
 export declare function analyzeProfile(normalized: Json, target: Ref, values?: Record<string, Json>): Json;
-/** Appearance presets a designer offers; the source command still checks each use. */
+/** @experimental Appearance presets a designer offers; the source command still checks each use. */
 export type PresetTarget = 'workarea' | 'element' | 'view';
 export interface AppearancePreset {
   id: string; name: string; scope: 'user' | 'company'; target: PresetTarget;

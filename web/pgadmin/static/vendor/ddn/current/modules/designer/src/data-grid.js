@@ -1,4 +1,4 @@
-// Designer plan D4: a manual data-source editor. A grid whose first row is the column names and whose
+// A manual data-source editor. A grid whose first row is the column names and whose
 // other rows are the data; it produces an ordinary DDN dataset (columns with types, rows of values).
 import { createStandardDialog } from './dialogs.js';
 import { t } from '../../viewer/src/i18n.js';
