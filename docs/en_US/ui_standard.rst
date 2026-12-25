@@ -45,8 +45,14 @@ G-1  Every inherited node type is classified in
      to "Engine default" and writes no clause), and date-time and colour
      controls are required (``datetime`` and ``color``, used by the role's
      expiry and the server's colours). All 30 recorded gaps are now fixed or
-     owner-accepted; the live browser check of the two new controls waits for
-     a front-end rebuild.
+     owner-accepted. Checked in the rebuilt app on 2026-12-25 (PostgreSQL 18.7
+     demo, provider tree): the server Properties dialog shows the two colour
+     controls (picker follows a valid ``#336699``; ``red`` shows "Use a colour
+     such as #1a73e8."), and the role editor's Account expires input produces
+     ``ALTER ROLE ... WITH VALID UNTIL '2031-02-03 04:05:06'`` in Preview SQL;
+     both drafts were discarded and the role is unchanged. The rebuilt bundle
+     serves the popover layer above the dialog layer (2400 over 2100); a select
+     opened inside a dialog was not looked at.
 G-2  Every inherited menu action and tool entry point has a provider
      equivalent (including Count Rows, Truncate, Reset Statistics, Refresh,
      Scripts and the shortcut keys), checked by a test that lists the inherited
