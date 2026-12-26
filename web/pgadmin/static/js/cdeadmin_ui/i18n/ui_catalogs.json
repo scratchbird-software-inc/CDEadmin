@@ -2904,7 +2904,12 @@
       "No commands are available to bind yet.": "目前还没有可绑定按键的命令。",
       "Add a key": "添加按键",
       "Remove": "删除",
-      "\"%s\" no longer has a key of its own.": "“%s”不再有自己的按键。"
+      "\"%s\" no longer has a key of its own.": "“%s”不再有自己的按键。",
+      "Remove key": "移除按键",
+      "No key": "无按键",
+      "(removed; default %s)": "（已移除；默认为 %s）",
+      "\"%s\" no longer has a key.": "“%s”不再有按键。",
+      "Find a command to bind": "查找要绑定的命令"
     },
     "zh-Hant": {
       "Data Navigator": "資料導覽器",
@@ -3738,7 +3743,12 @@
       "No commands are available to bind yet.": "目前還沒有可繫結按鍵的命令。",
       "Add a key": "新增按鍵",
       "Remove": "移除",
-      "\"%s\" no longer has a key of its own.": "「%s」不再有自己的按鍵。"
+      "\"%s\" no longer has a key of its own.": "「%s」不再有自己的按鍵。",
+      "Remove key": "移除按鍵",
+      "No key": "無按鍵",
+      "(removed; default %s)": "（已移除；預設為 %s）",
+      "\"%s\" no longer has a key.": "「%s」不再有按鍵。",
+      "Find a command to bind": "尋找要繫結的命令"
     },
     "cs": {
       "Data Navigator": "Navigátor dat",
@@ -4572,7 +4582,12 @@
       "No commands are available to bind yet.": "Zatím nejsou k dispozici žádné příkazy, kterým by šlo klávesu přiřadit.",
       "Add a key": "Přidat klávesu",
       "Remove": "Odebrat",
-      "\"%s\" no longer has a key of its own.": "„%s“ už nemá vlastní klávesu."
+      "\"%s\" no longer has a key of its own.": "„%s“ už nemá vlastní klávesu.",
+      "Remove key": "Odebrat klávesu",
+      "No key": "Žádná klávesa",
+      "(removed; default %s)": "(odebrána; výchozí %s)",
+      "\"%s\" no longer has a key.": "„%s“ už nemá klávesu.",
+      "Find a command to bind": "Najít příkaz k přiřazení"
     },
     "fr": {
       "Data Navigator": "Navigateur de données",
@@ -5406,7 +5421,12 @@
       "No commands are available to bind yet.": "Aucune commande ne peut encore recevoir de touche.",
       "Add a key": "Ajouter une touche",
       "Remove": "Supprimer",
-      "\"%s\" no longer has a key of its own.": "« %s » n’a plus de touche personnelle."
+      "\"%s\" no longer has a key of its own.": "« %s » n’a plus de touche personnelle.",
+      "Remove key": "Retirer la touche",
+      "No key": "Aucune touche",
+      "(removed; default %s)": "(retirée ; par défaut %s)",
+      "\"%s\" no longer has a key.": "« %s » n’a plus de touche.",
+      "Find a command to bind": "Trouver une commande à associer"
     },
     "de": {
       "Data Navigator": "Daten-Navigator",
@@ -6240,7 +6260,12 @@
       "No commands are available to bind yet.": "Es gibt noch keine Befehle, die sich belegen lassen.",
       "Add a key": "Taste hinzufügen",
       "Remove": "Entfernen",
-      "\"%s\" no longer has a key of its own.": "„%s“ hat keine eigene Taste mehr."
+      "\"%s\" no longer has a key of its own.": "„%s“ hat keine eigene Taste mehr.",
+      "Remove key": "Taste entfernen",
+      "No key": "Keine Taste",
+      "(removed; default %s)": "(entfernt; Standard %s)",
+      "\"%s\" no longer has a key.": "„%s“ hat keine Taste mehr.",
+      "Find a command to bind": "Befehl zum Belegen suchen"
     },
     "id": {
       "Data Navigator": "Navigator Data",
@@ -7074,7 +7099,12 @@
       "No commands are available to bind yet.": "Belum ada perintah yang dapat diberi tombol.",
       "Add a key": "Tambah tombol",
       "Remove": "Hapus",
-      "\"%s\" no longer has a key of its own.": "\"%s\" tidak lagi memiliki tombol sendiri."
+      "\"%s\" no longer has a key of its own.": "\"%s\" tidak lagi memiliki tombol sendiri.",
+      "Remove key": "Hapus tombol",
+      "No key": "Tanpa tombol",
+      "(removed; default %s)": "(dihapus; bawaan %s)",
+      "\"%s\" no longer has a key.": "\"%s\" tidak lagi memiliki tombol.",
+      "Find a command to bind": "Cari perintah untuk diberi tombol"
     },
     "it": {
       "Data Navigator": "Navigatore dati",
@@ -7908,7 +7938,12 @@
       "No commands are available to bind yet.": "Non ci sono ancora comandi a cui assegnare un tasto.",
       "Add a key": "Aggiungi un tasto",
       "Remove": "Rimuovi",
-      "\"%s\" no longer has a key of its own.": "“%s” non ha più un tasto personale."
+      "\"%s\" no longer has a key of its own.": "“%s” non ha più un tasto personale.",
+      "Remove key": "Rimuovi il tasto",
+      "No key": "Nessun tasto",
+      "(removed; default %s)": "(rimosso; predefinito %s)",
+      "\"%s\" no longer has a key.": "“%s” non ha più un tasto.",
+      "Find a command to bind": "Trova un comando a cui assegnare un tasto"
     },
     "ja": {
       "Data Navigator": "データナビゲーター",
@@ -8742,7 +8777,12 @@
       "No commands are available to bind yet.": "キーを割り当てられるコマンドはまだありません。",
       "Add a key": "キーを追加",
       "Remove": "削除",
-      "\"%s\" no longer has a key of its own.": "「%s」には独自のキーがなくなりました。"
+      "\"%s\" no longer has a key of its own.": "「%s」には独自のキーがなくなりました。",
+      "Remove key": "キーを外す",
+      "No key": "キーなし",
+      "(removed; default %s)": "(外しました。既定は %s)",
+      "\"%s\" no longer has a key.": "「%s」のキーを外しました。",
+      "Find a command to bind": "割り当てるコマンドを検索"
     },
     "ko": {
       "Data Navigator": "데이터 탐색기",
@@ -9576,7 +9616,12 @@
       "No commands are available to bind yet.": "키를 지정할 수 있는 명령이 아직 없습니다.",
       "Add a key": "키 추가",
       "Remove": "제거",
-      "\"%s\" no longer has a key of its own.": "\"%s\"에는 더 이상 고유한 키가 없습니다."
+      "\"%s\" no longer has a key of its own.": "\"%s\"에는 더 이상 고유한 키가 없습니다.",
+      "Remove key": "키 제거",
+      "No key": "키 없음",
+      "(removed; default %s)": "(제거됨, 기본값 %s)",
+      "\"%s\" no longer has a key.": "\"%s\"에는 더 이상 키가 없습니다.",
+      "Find a command to bind": "키를 지정할 명령 찾기"
     },
     "pl": {
       "Data Navigator": "Nawigator danych",
@@ -10410,7 +10455,12 @@
       "No commands are available to bind yet.": "Nie ma jeszcze poleceń, do których można przypisać klawisz.",
       "Add a key": "Dodaj klawisz",
       "Remove": "Usuń",
-      "\"%s\" no longer has a key of its own.": "„%s” nie ma już własnego klawisza."
+      "\"%s\" no longer has a key of its own.": "„%s” nie ma już własnego klawisza.",
+      "Remove key": "Usuń klawisz",
+      "No key": "Brak klawisza",
+      "(removed; default %s)": "(usunięty; domyślnie %s)",
+      "\"%s\" no longer has a key.": "„%s” nie ma już klawisza.",
+      "Find a command to bind": "Znajdź polecenie do przypisania"
     },
     "pt-BR": {
       "Data Navigator": "Navegador de Dados",
@@ -11244,7 +11294,12 @@
       "No commands are available to bind yet.": "Ainda não há comandos que possam receber uma tecla.",
       "Add a key": "Adicionar uma tecla",
       "Remove": "Remover",
-      "\"%s\" no longer has a key of its own.": "“%s” não tem mais uma tecla própria."
+      "\"%s\" no longer has a key of its own.": "“%s” não tem mais uma tecla própria.",
+      "Remove key": "Remover a tecla",
+      "No key": "Sem tecla",
+      "(removed; default %s)": "(removida; padrão %s)",
+      "\"%s\" no longer has a key.": "“%s” não tem mais tecla.",
+      "Find a command to bind": "Encontrar um comando para atribuir uma tecla"
     },
     "ru": {
       "Data Navigator": "Навигатор данных",
@@ -12078,7 +12133,12 @@
       "No commands are available to bind yet.": "Пока нет команд, которым можно назначить клавишу.",
       "Add a key": "Добавить клавишу",
       "Remove": "Удалить",
-      "\"%s\" no longer has a key of its own.": "У «%s» больше нет собственной клавиши."
+      "\"%s\" no longer has a key of its own.": "У «%s» больше нет собственной клавиши.",
+      "Remove key": "Убрать клавишу",
+      "No key": "Нет клавиши",
+      "(removed; default %s)": "(убрана; по умолчанию %s)",
+      "\"%s\" no longer has a key.": "У «%s» больше нет клавиши.",
+      "Find a command to bind": "Найти команду для назначения"
     },
     "es": {
       "Data Navigator": "Navegador de datos",
@@ -12912,7 +12972,12 @@
       "No commands are available to bind yet.": "Todavía no hay comandos a los que asignar una tecla.",
       "Add a key": "Añadir una tecla",
       "Remove": "Quitar",
-      "\"%s\" no longer has a key of its own.": "«%s» ya no tiene una tecla propia."
+      "\"%s\" no longer has a key of its own.": "«%s» ya no tiene una tecla propia.",
+      "Remove key": "Quitar la tecla",
+      "No key": "Sin tecla",
+      "(removed; default %s)": "(quitada; predeterminada %s)",
+      "\"%s\" no longer has a key.": "«%s» ya no tiene tecla.",
+      "Find a command to bind": "Buscar un comando al que asignar una tecla"
     },
     "sv": {
       "Data Navigator": "Datanavigator",
@@ -13746,7 +13811,12 @@
       "No commands are available to bind yet.": "Det finns inga kommandon att koppla en tangent till ännu.",
       "Add a key": "Lägg till en tangent",
       "Remove": "Ta bort",
-      "\"%s\" no longer has a key of its own.": "”%s” har inte längre någon egen tangent."
+      "\"%s\" no longer has a key of its own.": "”%s” har inte längre någon egen tangent.",
+      "Remove key": "Ta bort tangenten",
+      "No key": "Ingen tangent",
+      "(removed; default %s)": "(borttagen; standard %s)",
+      "\"%s\" no longer has a key.": "”%s” har ingen tangent längre.",
+      "Find a command to bind": "Hitta ett kommando att koppla"
     }
   }
 }

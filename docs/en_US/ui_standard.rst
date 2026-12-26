@@ -89,8 +89,11 @@ G-2  Every inherited menu action and tool entry point has a provider
      (checked 2026-12-26 with real presses; when the browser refuses, the paste now stops with a message instead of
      blanking the cell, covered by a unit test only); the
      last build's real-key pass for the menus was synthetic because the automation stopped delivering key events; Ctrl+C inside the code editor was
-     not tried; user-added keys (``userBindings``), unbinding a key without a replacement and per-user storage on the
-     server have no editor yet; Ctrl+A, Shift+Space, Ctrl+Space, Ctrl+Shift+C, Esc and F2 (Edit Row) are fixed grid keys
+     not tried; per-user storage of keys on the server does not exist (keys are kept per browser). Settings >
+     Keyboard Shortcuts now puts a key on any registered command (a filter narrows the 1,263 commands) and removes a
+     table key without a replacement (checked 2026-12-26: a removed key does nothing with a real press, the default
+     returns with Reset, and a user key opened About ScratchRobin; the filter boxes were checked with synthetic input
+     events because typed text was not delivered); Ctrl+A, Shift+Space, Ctrl+Space, Ctrl+Shift+C, Esc and F2 (Edit Row) are fixed grid keys
      outside the table.
 G-3  Every Query Tool capability is present in the Data Navigator SQL Editor or
      is recorded as dropped by the owner (Query History, Scratch Pad, Macros,

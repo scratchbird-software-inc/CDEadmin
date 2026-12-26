@@ -219,7 +219,9 @@ export function comboSignature(combo) {
 }
 
 export function effectiveKeys(binding, overrides = {}) {
-  return overrides[binding.id] ? [overrides[binding.id]] : [binding.key, ...(binding.aliases ?? [])].filter(Boolean);
+  // An override of '' means the user took the key away: the command has no key until they reset it or choose another.
+  if(Object.prototype.hasOwnProperty.call(overrides, binding.id)) return overrides[binding.id] ? [overrides[binding.id]] : [];
+  return [binding.key, ...(binding.aliases ?? [])].filter(Boolean);
 }
 
 /** A user's own key (a registered command on a key) as the table's shape, so one comparison covers both. */
@@ -275,7 +277,7 @@ export class KeyboardDispatcher {
     const overrides = user.overrides ?? {};
     const rows = [];
     (table?.bindings ?? []).forEach((binding) => {
-      const keys = overrides[binding.id] ? [overrides[binding.id]] : [binding.key, ...(binding.aliases ?? [])];
+      const keys = effectiveKeys(binding, overrides);
       keys.forEach((key) => {
         try {
           rows.push({binding, combo: parseCombo(key), user: false});

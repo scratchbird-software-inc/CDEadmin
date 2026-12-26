@@ -358,6 +358,17 @@ describe('user keys', () => {
     expect(menu).toHaveBeenCalledWith('system');
   });
 
+  it('leaves a command without a key when the user removed its key', async () => {
+    const menu = jest.fn();
+    const dispatcher = new KeyboardDispatcher({table, shell: {menu}, notify: jest.fn(), tree: {}, user: {overrides: {'shell.menu_system': ''}}});
+    expect(await dispatcher.handle(press({altKey: true, shiftKey: true, code: 'KeyF', key: 'F'}), 'global')).not.toBe('done');
+    expect(menu).not.toHaveBeenCalled();
+    // its key is free for another command, and the other keys still work
+    const other = new KeyboardDispatcher({table, shell: {menu}, notify: jest.fn(), tree: {}, user: {overrides: {}}});
+    await other.handle(press({altKey: true, shiftKey: true, code: 'KeyF', key: 'F'}), 'global');
+    expect(menu).toHaveBeenCalledWith('system');
+  });
+
   it('tells a user a disabled command is disabled', async () => {
     const commands = new CommandRegistry();
     commands.register({id: 'test.off', label: 'Off', execute: jest.fn(), enabledWhen: () => false, disabledReason: 'Open a connection first.'});

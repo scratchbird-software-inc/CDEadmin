@@ -25,6 +25,7 @@ import {
 import {commandRegistry} from '../../commands/CommandRegistry';
 
 const NEW_KEY = '__new__';
+const MAX_COMMANDS_SHOWN = 200;
 const KEYBINDINGS_URL = '/cdeadmin/api/ui/keybindings';
 
 const SCOPE_LABELS = Object.freeze({
@@ -50,11 +51,20 @@ export function KeyboardShortcutsEditor({fetchImpl = null}) {
   userBindingsRef.current = userBindings;
   const [newCommand, setNewCommand] = useState('');
   const [newScope, setNewScope] = useState('global');
+  const [commandFilter, setCommandFilter] = useState('');
   const newRef = useRef({command: '', scope: 'global'});
   newRef.current = {command: newCommand, scope: newScope};
   const commandOptions = useMemo(() => commandRegistry.list()
     .map((command) => ({value: command.id, label: command.label || command.id}))
     .sort((a, b) => String(a.label).localeCompare(String(b.label))), []);
+  // Over a thousand commands are registered, so the list is narrowed by what the user types (the chosen one always stays in it).
+  const shownCommands = useMemo(() => {
+    const needle = commandFilter.trim().toLowerCase();
+    if(!needle) return commandOptions.slice(0, MAX_COMMANDS_SHOWN);
+    const hits = commandOptions.filter((option) => `${option.label} ${option.value}`.toLowerCase().includes(needle));
+    const chosen = commandOptions.find((option) => option.value === newCommand);
+    return [...(chosen && !hits.includes(chosen) ? [chosen] : []), ...hits.slice(0, MAX_COMMANDS_SHOWN)];
+  }, [commandOptions, commandFilter, newCommand]);
 
   useEffect(() => {
     const runFetch = fetchImpl || (typeof fetch === 'function' ? fetch : null);
@@ -153,7 +163,7 @@ export function KeyboardShortcutsEditor({fetchImpl = null}) {
       {message && <Banner intent={message.intent}>{message.text}</Banner>}
       <div style={{display: 'flex', gap: 8, alignItems: 'flex-end'}}>
         <div style={{flex: 1}}>
-          <SearchField label={gettext('Find a command or key')} value={filter} onChange={(event) => setFilter(event.target.value)} />
+          <SearchField label={gettext('Find a command or key')} value={filter} onChange={(value) => setFilter(value)} />
         </div>
         <Button disabled={!customised} onClick={() => {
           persist({});
@@ -171,21 +181,28 @@ export function KeyboardShortcutsEditor({fetchImpl = null}) {
           <tbody>
             {rows.map((binding) => {
               const keys = effectiveKeys(binding, overrides);
-              const changed = Boolean(overrides[binding.id]);
+              const changed = Object.prototype.hasOwnProperty.call(overrides, binding.id);
+              const unbound = changed && !overrides[binding.id];
               const waiting = capturing === binding.id;
               return (
                 <tr key={binding.id} data-binding={binding.id}>
                   <td>{gettext(binding.label)}</td>
                   <td>{gettext(SCOPE_LABELS[binding.scope] ?? binding.scope)}</td>
                   <td style={{fontFamily: 'var(--sr-font-mono, monospace)'}} data-test="binding-key">
-                    {waiting ? gettext('Press the new key…') : keys.join(' / ')}
-                    {changed && !waiting && <span style={{opacity: 0.7}}> {gettext('(yours; default %s)', binding.key)}</span>}
+                    {waiting ? gettext('Press the new key…') : (unbound ? gettext('No key') : keys.join(' / '))}
+                    {changed && !waiting && <span style={{opacity: 0.7}}> {unbound ? gettext('(removed; default %s)', binding.key) : gettext('(yours; default %s)', binding.key)}</span>}
                   </td>
                   <td style={{whiteSpace: 'nowrap'}}>
                     <Button onClick={() => {
                       setMessage(null);
                       setCapturing(waiting ? null : binding.id);
                     }}>{waiting ? gettext('Cancel') : gettext('Change')}</Button>
+                    {!unbound && !waiting && (
+                      <Button onClick={() => {
+                        persist({...overrides, [binding.id]: ''});
+                        setMessage({intent: 'success', text: gettext('"%s" no longer has a key.', gettext(binding.label))});
+                      }}>{gettext('Remove key')}</Button>
+                    )}
                     {changed && (
                       <Button onClick={() => {
                         const next = {...overrides};
@@ -207,9 +224,10 @@ export function KeyboardShortcutsEditor({fetchImpl = null}) {
           {gettext('Put a key on any command that is available to bind. Choose the command and where the key works, then choose Add a key and press it.')}
         </div>
         {commandOptions.length === 0 && <Banner intent="info">{gettext('No commands are available to bind yet.')}</Banner>}
+        <SearchField label={gettext('Find a command to bind')} value={commandFilter} onChange={(value) => setCommandFilter(value)} />
         <div style={{display: 'flex', gap: 8, alignItems: 'flex-end'}}>
           <div style={{flex: 2}}>
-            <Select label={gettext('Command')} value={newCommand} options={commandOptions} onChange={(value) => setNewCommand(value)} />
+            <Select label={gettext('Command')} value={newCommand} options={shownCommands} onChange={(value) => setNewCommand(value)} />
           </div>
           <div style={{flex: 1}}>
             <Select

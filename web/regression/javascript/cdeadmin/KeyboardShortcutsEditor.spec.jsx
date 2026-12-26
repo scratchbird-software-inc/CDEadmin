@@ -12,7 +12,7 @@ import {withTheme} from '../fake_theme';
 import {commandRegistry} from '../../../pgadmin/static/js/cdeadmin_ui/commands/CommandRegistry';
 import {KeyboardShortcutsEditor} from '../../../pgadmin/static/js/cdeadmin_ui/shell/settings/KeyboardShortcutsEditor';
 import {
-  KEYS_CHANGED_EVENT, USER_KEYS_STORAGE, comboFromEvent, keyConflicts, keyRejection, loadUserKeys,
+  KEYS_CHANGED_EVENT, USER_KEYS_STORAGE, comboFromEvent, effectiveKeys, keyConflicts, keyRejection, loadUserKeys,
 } from '../../../pgadmin/static/js/cdeadmin_ui/commands/KeyboardDispatcher';
 
 const TABLE = {
@@ -62,6 +62,15 @@ describe('the user own keys in clash checks', () => {
   it('a user key cannot take a table key, and is not its own clash', () => {
     expect(keyConflicts(TABLE, {}, 'user.a', 'Alt+Shift+F', mine).map((b) => b.id)).toEqual(['grid.filter']);
     expect(keyConflicts(TABLE, {}, 'user.a', 'Alt+Shift+J', mine)).toEqual([]);
+  });
+});
+
+describe('a removed key', () => {
+  it('leaves the command with no key, frees the combination and keeps the other keys', () => {
+    const binding = TABLE.bindings[3];
+    expect(effectiveKeys(binding, {'editor.run': ''})).toEqual([]);
+    expect(effectiveKeys(binding, {})).toEqual(['F5', 'Ctrl+Enter']);
+    expect(keyConflicts(TABLE, {'editor.run': ''}, 'grid.filter', 'F5')).toEqual([]);
   });
 });
 
@@ -142,6 +151,26 @@ describe('KeyboardShortcutsEditor', () => {
       window.removeEventListener(KEYS_CHANGED_EVENT, heard);
     });
 
+    it('narrows the command list by what is typed, keeping the chosen command', async () => {
+      const other = commandRegistry.register({id: 'demo.other', label: 'Something else entirely', execute: () => 'x'});
+      try {
+        await open();
+        fireEvent.mouseDown(screen.getByRole('combobox', {name: 'Command'}));
+        expect(screen.getAllByRole('option').map((o) => o.textContent.replace('✓', ''))).toEqual(expect.arrayContaining(['Run the demo', 'Something else entirely']));
+        fireEvent.click(screen.getByRole('option', {name: 'Run the demo'}));
+        fireEvent.change(screen.getByLabelText('Find a command to bind'), {target: {value: 'else'}});
+        fireEvent.mouseDown(screen.getByRole('combobox', {name: 'Command'}));
+        const names = screen.getAllByRole('option').map((o) => o.textContent.replace('✓', ''));
+        expect(names).toContain('Something else entirely');
+        expect(names).toContain('Run the demo');   // the chosen one stays
+        fireEvent.change(screen.getByLabelText('Find a command to bind'), {target: {value: 'zzzz'}});
+        fireEvent.mouseDown(screen.getByRole('combobox', {name: 'Command'}));
+        expect(screen.getAllByRole('option').map((o) => o.textContent.replace('✓', ''))).toEqual(['Run the demo']);
+      } finally {
+        other();
+      }
+    });
+
     it('changes and removes one of the user own keys', async () => {
       window.localStorage.setItem(USER_KEYS_STORAGE, JSON.stringify({overrides: {}, userBindings: [
         {id: 'user.a', commandId: 'demo.run', scope: 'global', key: 'Alt+Shift+J', label: 'Run the demo'},
@@ -155,5 +184,24 @@ describe('KeyboardShortcutsEditor', () => {
       await waitFor(() => expect(loadUserKeys().userBindings).toEqual([]));
       expect(document.querySelector('[data-user-binding="user.a"]')).toBeNull();
     });
+  });
+
+  it('narrows the table of keys by what is typed in its search box', async () => {
+    await open();
+    fireEvent.change(screen.getByLabelText('Find a command or key'), {target: {value: 'palette'}});
+    await waitFor(() => expect(rowOf('grid.filter')).toBeNull());
+    expect(rowOf('global.palette')).not.toBeNull();
+  });
+
+  it('removes a key without a replacement, shows it as removed, and restores it with Reset', async () => {
+    await open();
+    fireEvent.click(within(rowOf('grid.filter')).getByRole('button', {name: 'Remove key'}));
+    await waitFor(() => expect(loadUserKeys().overrides).toEqual({'grid.filter': ''}));
+    expect(rowOf('grid.filter').querySelector('[data-test="binding-key"]')).toHaveTextContent('No key');
+    expect(rowOf('grid.filter')).toHaveTextContent('removed; default Alt+Shift+F');
+    expect(within(rowOf('grid.filter')).queryByRole('button', {name: 'Remove key'})).toBeNull();
+    fireEvent.click(within(rowOf('grid.filter')).getByRole('button', {name: 'Reset'}));
+    await waitFor(() => expect(loadUserKeys().overrides).toEqual({}));
+    expect(rowOf('grid.filter').querySelector('[data-test="binding-key"]')).toHaveTextContent('Alt+Shift+F');
   });
 });
