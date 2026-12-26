@@ -42,6 +42,18 @@ class LanguageList(unittest.TestCase):
             self.assertIn(row['code'], catalogs['shell'], row['code'])
             self.assertIn(row['code'], catalogs['gettext'], row['code'])
 
+    def test_every_key_label_and_refusal_is_translated_in_every_language(self):
+        table = json.load(open(os.path.join(WEB, 'pgadmin', 'cdeadmin', 'ui_descriptors', 'keybindings.json'), encoding='utf-8'))
+        strings = set()
+        for binding in table['bindings']:
+            strings.add(binding['label'])
+            if binding['target'].get('unavailable'):
+                strings.add(binding['target']['unavailable'])
+        catalogs = json.load(open(CATALOGS, encoding='utf-8'))['gettext']
+        for code, catalog in catalogs.items():
+            missing = sorted(text for text in strings if not catalog.get(text))
+            self.assertEqual(missing, [], code)
+
     def test_no_catalogue_or_folder_is_outside_the_list(self):
         catalogs = json.load(open(CATALOGS, encoding='utf-8'))
         known = set(locales.codes())

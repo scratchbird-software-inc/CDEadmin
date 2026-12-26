@@ -8,6 +8,7 @@
 //////////////////////////////////////////////////////////////
 
 import {useEffect, useRef} from 'react';
+import gettext from 'sources/gettext';
 import getApiInstance from '../../api_instance';
 import {commandRegistry} from '../commands/CommandRegistry';
 import {setKeyLabelSource} from '../commands/keyLabels';
@@ -39,7 +40,7 @@ export function addGridRow(event, notify) {
   const own = event?.target?.closest?.('[data-cdeadmin-qa-key^="object-editor.grid."]');
   const add = addOf(own) || addOf(grids.find((grid) => addOf(grid) && !addOf(grid).disabled));
   if(!add || add.disabled) {
-    notify('This form has no grid you can add a row to.');
+    notify(gettext('This form has no grid you can add a row to.'));
     return false;
   }
   add.click();

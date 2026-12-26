@@ -89,7 +89,7 @@ export function KeyboardShortcutsEditor({fetchImpl = null}) {
       }
       const clash = keyConflicts(table, overridesRef.current, capturing, text);
       if(clash.length) {
-        setMessage({intent: 'warning', text: gettext('%s is already used by "%s". Choose another key.', text, clash[0].label)});
+        setMessage({intent: 'warning', text: gettext('%s is already used by "%s". Choose another key.', text, gettext(clash[0].label))});
         return;
       }
       const next = {...overridesRef.current};
@@ -97,7 +97,7 @@ export function KeyboardShortcutsEditor({fetchImpl = null}) {
       else next[capturing] = text;
       persist(next);
       setCapturing(null);
-      setMessage({intent: 'success', text: gettext('"%s" is now %s.', binding.label, text)});
+      setMessage({intent: 'success', text: gettext('"%s" is now %s.', gettext(binding.label), text)});
     };
     window.addEventListener('keydown', onKeyDown, true);
     return () => window.removeEventListener('keydown', onKeyDown, true);
@@ -107,7 +107,7 @@ export function KeyboardShortcutsEditor({fetchImpl = null}) {
     const needle = filter.trim().toLowerCase();
     return (table?.bindings ?? [])
       .filter((binding) => binding.status === 'active')
-      .filter((binding) => !needle || `${binding.label} ${binding.scope} ${effectiveKeys(binding, overrides).join(' ')}`.toLowerCase().includes(needle));
+      .filter((binding) => !needle || `${gettext(binding.label)} ${binding.label} ${gettext(SCOPE_LABELS[binding.scope] ?? binding.scope)} ${effectiveKeys(binding, overrides).join(' ')}`.toLowerCase().includes(needle));
   }, [table, filter, overrides]);
 
   const customised = Object.keys(overrides).length;
@@ -143,7 +143,7 @@ export function KeyboardShortcutsEditor({fetchImpl = null}) {
               const waiting = capturing === binding.id;
               return (
                 <tr key={binding.id} data-binding={binding.id}>
-                  <td>{binding.label}</td>
+                  <td>{gettext(binding.label)}</td>
                   <td>{gettext(SCOPE_LABELS[binding.scope] ?? binding.scope)}</td>
                   <td style={{fontFamily: 'var(--sr-font-mono, monospace)'}} data-test="binding-key">
                     {waiting ? gettext('Press the new key…') : keys.join(' / ')}
@@ -159,7 +159,7 @@ export function KeyboardShortcutsEditor({fetchImpl = null}) {
                         const next = {...overrides};
                         delete next[binding.id];
                         persist(next);
-                        setMessage({intent: 'success', text: gettext('"%s" is back to %s.', binding.label, binding.key)});
+                        setMessage({intent: 'success', text: gettext('"%s" is back to %s.', gettext(binding.label), binding.key)});
                       }}>{gettext('Reset')}</Button>
                     )}
                   </td>

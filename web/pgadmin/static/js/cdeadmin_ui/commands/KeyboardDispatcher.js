@@ -20,6 +20,7 @@
  * `userBindings` (a key for any registered command or macro); see loadUserKeys.
  */
 
+import gettext from 'sources/gettext';
 import {toolKey} from './toolKeys';
 
 export const KEY_SCOPES = Object.freeze(['global', 'tree', 'editor', 'grid', 'form', 'debugger']);
@@ -255,7 +256,8 @@ export class KeyboardDispatcher {
     this.shell = shell;
     this.actions = actions;
     this.tree = tree;
-    this.notify = notify;
+    // Every message (a disabled reason from the key table, or a built-in one) is shown in the interface language.
+    this.notify = (message) => notify(gettext(message));
     this.commands = commands;
     this.setTable(table, user);
   }
@@ -317,7 +319,7 @@ export class KeyboardDispatcher {
       if(action.startsWith('menu:')) {
         event.preventDefault();
         const name = action.slice(5);
-        if(this.shell.menu?.(name) === false) this.notify(`There is no ${name} menu in this window.`);
+        if(this.shell.menu?.(name) === false) this.notify(gettext('There is no %s menu in this window.', name));
         return 'done';
       }
       if(action === 'tree_refresh') return this.treeRefresh(event);
@@ -354,7 +356,7 @@ export class KeyboardDispatcher {
     event.preventDefault();
     const resolved = registry.resolve(id);
     if(!resolved.enabled) {
-      this.notify(target.unavailable || `${resolved.text} is not available right now.`);
+      this.notify(target.unavailable || gettext('%s is not available right now.', resolved.text));
       return 'done';
     }
     try {
