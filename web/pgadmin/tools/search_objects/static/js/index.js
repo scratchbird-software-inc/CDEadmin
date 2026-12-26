@@ -77,6 +77,12 @@ export default class SearchObjectModule {
 
   show_search_objects(action, treeItem) {
     const nodeData = pgBrowser.tree.getTreeNodeHierarchy(treeItem);
+    // Searching needs a database to search; from a server that is not connected (or any node above a database)
+    // there is none, and the tool opened a dead panel that reported "Connection Lost".
+    if(!nodeData?.database) {
+      pgAdmin.Browser.notifier.info(gettext('Select a database, schema or table to search its objects.'));
+      return;
+    }
     const panelTitle = gettext('Search Objects - ') + getPanelTitle(pgBrowser, treeItem);
     const panelId = BROWSER_PANELS.SEARCH_OBJECTS;
     pgAdmin.Browser.docker.default_workspace.openDialog({

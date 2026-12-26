@@ -1364,11 +1364,16 @@ export function ProjectShellProvider({
         tabSpec.instanceId &&
         instancesRef.current.find((i) => i.instanceId === tabSpec.instanceId);
       if (existing) {
+        // A spec key that is undefined means "not given": it must not erase what the open tab already has (for example
+        // its renderLeftDrawer, whose loss blanked the whole shell when Search Objects was pressed a second time).
+        const given = Object.fromEntries(
+          Object.entries(tabSpec).filter(([, v]) => v !== undefined)
+        );
         const updatedList = instancesRef.current.map((item) =>
           item.instanceId === existing.instanceId
             ? {
               ...item,
-              ...tabSpec,
+              ...given,
               instanceId: existing.instanceId,
               appId: existing.appId,
               meta: {
