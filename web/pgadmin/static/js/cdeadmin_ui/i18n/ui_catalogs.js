@@ -2906,7 +2906,9 @@
       "Copy the selected cells": "复制所选单元格",
       "Bookmark the current row": "为当前行添加书签",
       "There is nothing to copy.": "没有可复制的内容。",
-      "There is no row to bookmark.": "没有可加书签的行。"
+      "There is no row to bookmark.": "没有可加书签的行。",
+      "This browser does not let the page read the clipboard, so nothing was pasted.": "此浏览器不允许页面读取剪贴板，因此未粘贴任何内容。",
+      "The browser did not allow reading the clipboard. Allow clipboard access for this site, then paste again.": "浏览器不允许读取剪贴板。请允许此网站访问剪贴板，然后再次粘贴。"
     },
     "zh-Hant": {
       "Data Navigator": "資料導覽器",
@@ -3732,7 +3734,9 @@
       "Copy the selected cells": "複製所選儲存格",
       "Bookmark the current row": "為目前列加入書籤",
       "There is nothing to copy.": "沒有可複製的內容。",
-      "There is no row to bookmark.": "沒有可加書籤的列。"
+      "There is no row to bookmark.": "沒有可加書籤的列。",
+      "This browser does not let the page read the clipboard, so nothing was pasted.": "此瀏覽器不允許頁面讀取剪貼簿，因此未貼上任何內容。",
+      "The browser did not allow reading the clipboard. Allow clipboard access for this site, then paste again.": "瀏覽器不允許讀取剪貼簿。請允許此網站存取剪貼簿，然後再次貼上。"
     },
     "cs": {
       "Data Navigator": "Navigátor dat",
@@ -4558,7 +4562,9 @@
       "Copy the selected cells": "Kopírovat vybrané buňky",
       "Bookmark the current row": "Přidat záložku k aktuálnímu řádku",
       "There is nothing to copy.": "Není co kopírovat.",
-      "There is no row to bookmark.": "Není žádný řádek, ke kterému by šlo přidat záložku."
+      "There is no row to bookmark.": "Není žádný řádek, ke kterému by šlo přidat záložku.",
+      "This browser does not let the page read the clipboard, so nothing was pasted.": "Tento prohlížeč nedovoluje stránce číst schránku, takže nebylo nic vloženo.",
+      "The browser did not allow reading the clipboard. Allow clipboard access for this site, then paste again.": "Prohlížeč nepovolil čtení schránky. Povolte tomuto webu přístup ke schránce a vložte znovu."
     },
     "fr": {
       "Data Navigator": "Navigateur de données",
@@ -5384,7 +5390,9 @@
       "Copy the selected cells": "Copier les cellules sélectionnées",
       "Bookmark the current row": "Marquer la ligne actuelle",
       "There is nothing to copy.": "Il n’y a rien à copier.",
-      "There is no row to bookmark.": "Il n’y a aucune ligne à marquer."
+      "There is no row to bookmark.": "Il n’y a aucune ligne à marquer.",
+      "This browser does not let the page read the clipboard, so nothing was pasted.": "Ce navigateur ne permet pas à la page de lire le presse-papiers ; rien n’a été collé.",
+      "The browser did not allow reading the clipboard. Allow clipboard access for this site, then paste again.": "Le navigateur n’a pas autorisé la lecture du presse-papiers. Autorisez l’accès au presse-papiers pour ce site, puis collez à nouveau."
     },
     "de": {
       "Data Navigator": "Daten-Navigator",
@@ -6210,7 +6218,9 @@
       "Copy the selected cells": "Gewählte Zellen kopieren",
       "Bookmark the current row": "Aktuelle Zeile mit Lesezeichen versehen",
       "There is nothing to copy.": "Es gibt nichts zu kopieren.",
-      "There is no row to bookmark.": "Es gibt keine Zeile für ein Lesezeichen."
+      "There is no row to bookmark.": "Es gibt keine Zeile für ein Lesezeichen.",
+      "This browser does not let the page read the clipboard, so nothing was pasted.": "Dieser Browser erlaubt der Seite nicht, die Zwischenablage zu lesen; es wurde nichts eingefügt.",
+      "The browser did not allow reading the clipboard. Allow clipboard access for this site, then paste again.": "Der Browser hat das Lesen der Zwischenablage nicht erlaubt. Erlauben Sie den Zugriff auf die Zwischenablage für diese Website und fügen Sie dann erneut ein."
     },
     "id": {
       "Data Navigator": "Navigator Data",
@@ -7036,7 +7046,9 @@
       "Copy the selected cells": "Salin sel yang dipilih",
       "Bookmark the current row": "Beri bookmark pada baris saat ini",
       "There is nothing to copy.": "Tidak ada yang dapat disalin.",
-      "There is no row to bookmark.": "Tidak ada baris untuk diberi bookmark."
+      "There is no row to bookmark.": "Tidak ada baris untuk diberi bookmark.",
+      "This browser does not let the page read the clipboard, so nothing was pasted.": "Peramban ini tidak mengizinkan halaman membaca clipboard, sehingga tidak ada yang ditempel.",
+      "The browser did not allow reading the clipboard. Allow clipboard access for this site, then paste again.": "Peramban tidak mengizinkan pembacaan clipboard. Izinkan akses clipboard untuk situs ini, lalu tempel lagi."
     },
     "it": {
       "Data Navigator": "Navigatore dati",
@@ -7862,7 +7874,9 @@
       "Copy the selected cells": "Copia le celle selezionate",
       "Bookmark the current row": "Aggiungi un segnalibro alla riga corrente",
       "There is nothing to copy.": "Non c’è nulla da copiare.",
-      "There is no row to bookmark.": "Non c’è nessuna riga da aggiungere ai segnalibri."
+      "There is no row to bookmark.": "Non c’è nessuna riga da aggiungere ai segnalibri.",
+      "This browser does not let the page read the clipboard, so nothing was pasted.": "Questo browser non consente alla pagina di leggere gli appunti, quindi non è stato incollato nulla.",
+      "The browser did not allow reading the clipboard. Allow clipboard access for this site, then paste again.": "Il browser non ha consentito la lettura degli appunti. Consenti l’accesso agli appunti per questo sito, poi incolla di nuovo."
     },
     "ja": {
       "Data Navigator": "データナビゲーター",
@@ -8688,7 +8702,9 @@
       "Copy the selected cells": "選択したセルをコピー",
       "Bookmark the current row": "現在の行をブックマーク",
       "There is nothing to copy.": "コピーするものがありません。",
-      "There is no row to bookmark.": "ブックマークする行がありません。"
+      "There is no row to bookmark.": "ブックマークする行がありません。",
+      "This browser does not let the page read the clipboard, so nothing was pasted.": "このブラウザーではページがクリップボードを読み取れないため、何も貼り付けられませんでした。",
+      "The browser did not allow reading the clipboard. Allow clipboard access for this site, then paste again.": "ブラウザーがクリップボードの読み取りを許可しませんでした。このサイトにクリップボードへのアクセスを許可してから、もう一度貼り付けてください。"
     },
     "ko": {
       "Data Navigator": "데이터 탐색기",
@@ -9514,7 +9530,9 @@
       "Copy the selected cells": "선택한 셀 복사",
       "Bookmark the current row": "현재 행 북마크",
       "There is nothing to copy.": "복사할 항목이 없습니다.",
-      "There is no row to bookmark.": "북마크할 행이 없습니다."
+      "There is no row to bookmark.": "북마크할 행이 없습니다.",
+      "This browser does not let the page read the clipboard, so nothing was pasted.": "이 브라우저는 페이지가 클립보드를 읽도록 허용하지 않아 아무것도 붙여넣지 않았습니다.",
+      "The browser did not allow reading the clipboard. Allow clipboard access for this site, then paste again.": "브라우저가 클립보드 읽기를 허용하지 않았습니다. 이 사이트의 클립보드 접근을 허용한 다음 다시 붙여넣으세요."
     },
     "pl": {
       "Data Navigator": "Nawigator danych",
@@ -10340,7 +10358,9 @@
       "Copy the selected cells": "Kopiuj zaznaczone komórki",
       "Bookmark the current row": "Dodaj zakładkę do bieżącego wiersza",
       "There is nothing to copy.": "Nie ma nic do skopiowania.",
-      "There is no row to bookmark.": "Brak wiersza do dodania zakładki."
+      "There is no row to bookmark.": "Brak wiersza do dodania zakładki.",
+      "This browser does not let the page read the clipboard, so nothing was pasted.": "Ta przeglądarka nie pozwala stronie odczytać schowka, więc nic nie wklejono.",
+      "The browser did not allow reading the clipboard. Allow clipboard access for this site, then paste again.": "Przeglądarka nie zezwoliła na odczyt schowka. Zezwól tej witrynie na dostęp do schowka i wklej ponownie."
     },
     "pt-BR": {
       "Data Navigator": "Navegador de Dados",
@@ -11166,7 +11186,9 @@
       "Copy the selected cells": "Copiar as células selecionadas",
       "Bookmark the current row": "Marcar a linha atual",
       "There is nothing to copy.": "Não há nada para copiar.",
-      "There is no row to bookmark.": "Não há linha para marcar."
+      "There is no row to bookmark.": "Não há linha para marcar.",
+      "This browser does not let the page read the clipboard, so nothing was pasted.": "Este navegador não permite que a página leia a área de transferência, então nada foi colado.",
+      "The browser did not allow reading the clipboard. Allow clipboard access for this site, then paste again.": "O navegador não permitiu a leitura da área de transferência. Permita o acesso à área de transferência para este site e cole novamente."
     },
     "ru": {
       "Data Navigator": "Навигатор данных",
@@ -11992,7 +12014,9 @@
       "Copy the selected cells": "Копировать выбранные ячейки",
       "Bookmark the current row": "Добавить текущую строку в закладки",
       "There is nothing to copy.": "Нечего копировать.",
-      "There is no row to bookmark.": "Нет строки для закладки."
+      "There is no row to bookmark.": "Нет строки для закладки.",
+      "This browser does not let the page read the clipboard, so nothing was pasted.": "Этот браузер не позволяет странице читать буфер обмена, поэтому ничего не вставлено.",
+      "The browser did not allow reading the clipboard. Allow clipboard access for this site, then paste again.": "Браузер не разрешил чтение буфера обмена. Разрешите этому сайту доступ к буферу обмена и вставьте снова."
     },
     "es": {
       "Data Navigator": "Navegador de datos",
@@ -12818,7 +12842,9 @@
       "Copy the selected cells": "Copiar las celdas seleccionadas",
       "Bookmark the current row": "Marcar la fila actual",
       "There is nothing to copy.": "No hay nada que copiar.",
-      "There is no row to bookmark.": "No hay ninguna fila que marcar."
+      "There is no row to bookmark.": "No hay ninguna fila que marcar.",
+      "This browser does not let the page read the clipboard, so nothing was pasted.": "Este navegador no permite que la página lea el portapapeles, así que no se pegó nada.",
+      "The browser did not allow reading the clipboard. Allow clipboard access for this site, then paste again.": "El navegador no permitió leer el portapapeles. Permita el acceso al portapapeles para este sitio y vuelva a pegar."
     },
     "sv": {
       "Data Navigator": "Datanavigator",
@@ -13644,7 +13670,9 @@
       "Copy the selected cells": "Kopiera de valda cellerna",
       "Bookmark the current row": "Bokmärk den aktuella raden",
       "There is nothing to copy.": "Det finns inget att kopiera.",
-      "There is no row to bookmark.": "Det finns ingen rad att bokmärka."
+      "There is no row to bookmark.": "Det finns ingen rad att bokmärka.",
+      "This browser does not let the page read the clipboard, so nothing was pasted.": "Webbläsaren låter inte sidan läsa urklipp, så ingenting klistrades in.",
+      "The browser did not allow reading the clipboard. Allow clipboard access for this site, then paste again.": "Webbläsaren tillät inte att urklipp lästes. Tillåt åtkomst till urklipp för den här webbplatsen och klistra in igen."
     }
   }
 };

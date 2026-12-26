@@ -74,6 +74,7 @@ import {
   formatRowsForExport,
   inferColumnMeta,
   parseImportedRecords,
+  readClipboardForPaste,
   serializeValueForEdit,
 } from './dataEditSurfaceHelpers';
 
@@ -1983,8 +1984,9 @@ export default function DataEditSurface({
       gettext('Paste Cell Value'),
       async () => {
         const col = handlersRef.current.activeColName;
-        if (!col || !canMutate || !navigator.clipboard?.readText) return;
-        const clip = await navigator.clipboard.readText().catch(() => '');
+        if (!col || !canMutate) return;
+        // A refused clipboard stops the paste with a message (the key dispatcher shows it) instead of blanking the cell.
+        const clip = await readClipboardForPaste();
         if (!handlersRef.current.isEditingRow) handlersRef.current.beginEditRow();
         setRowDraft((prev) => ({...(prev || {}), [col]: clip}));
       },

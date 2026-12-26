@@ -85,9 +85,9 @@ G-2  Every inherited menu action and tool entry point has a provider
      and fixed: Search Objects, debugger keys and panels, Data Viewer filter keys, Ctrl+O). Users change keys in
      Settings > Keyboard Shortcuts (kept per browser); ribbon and menu labels come from the same table, so they follow a
      user's own keys, and every label and refusal is translated in the 14 non-English catalogs (unreviewed translations).
-     Labels for keys nothing handles were removed. Recorded exceptions, none blocking: Ctrl+V into an editable
-     result cell was not observed to change the cell in the automated browser (the paste reads the clipboard, which that
-     browser may refuse, and the action does nothing visible in that case; it is worth a look by a person); the
+     Labels for keys nothing handles were removed. Recorded exceptions, none blocking: Ctrl+V into an editable result cell works once the browser allows clipboard access
+     (checked 2026-12-26 with real presses; when the browser refuses, the paste now stops with a message instead of
+     blanking the cell, covered by a unit test only); the
      last build's real-key pass for the menus was synthetic because the automation stopped delivering key events; Ctrl+C inside the code editor was
      not tried; user-added keys (``userBindings``), unbinding a key without a replacement and per-user storage on the
      server have no editor yet; Ctrl+A, Shift+Space, Ctrl+Space, Ctrl+Shift+C, Esc and F2 (Edit Row) are fixed grid keys

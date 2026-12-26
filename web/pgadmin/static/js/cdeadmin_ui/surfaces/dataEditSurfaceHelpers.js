@@ -7,6 +7,7 @@
 //
 //////////////////////////////////////////////////////////////
 
+import gettext from 'sources/gettext';
 import {computeCellGridLayout} from '../objects/formCellLayout';
 import {safeSpreadsheetValue} from '../data/gridIO';
 
@@ -629,4 +630,19 @@ export function formatColumnCommentHint(comment) {
   return chars.length > MAX_COLUMN_HINT_CHARS
     ? chars.slice(0, MAX_COLUMN_HINT_CHARS).join('')
     : text;
+}
+
+/*
+ * What a paste into a cell takes from the clipboard. When the browser cannot or will not hand the clipboard over (no
+ * permission, no secure page) the paste stops and says so; it must never write an empty value over the cell.
+ */
+export async function readClipboardForPaste(clipboard = globalThis.navigator?.clipboard) {
+  if (!clipboard?.readText) {
+    throw new Error(gettext('This browser does not let the page read the clipboard, so nothing was pasted.'));
+  }
+  try {
+    return String(await clipboard.readText());
+  } catch {
+    throw new Error(gettext('The browser did not allow reading the clipboard. Allow clipboard access for this site, then paste again.'));
+  }
 }

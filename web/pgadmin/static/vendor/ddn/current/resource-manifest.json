@@ -4,7 +4,7 @@
   "version": "ddn-next-1",
   "license": "GPL-2.0-or-later",
   "source": {
-    "revision": "6f4eee24ec1ecd5753d95c6027996738e6eaa787",
+    "revision": "63a2bf0f88814627b9c5c9dfd8556126a3488ea1",
     "subtree": "project/ddn",
     "status": "",
     "files": {
@@ -710,6 +710,7 @@
       "project/tests/ddn/browser/diagram-only.browser.mjs": "7d5047a066d7ccbca0ae47badf72d78c265e055cb0e841fa564552c8b4fad682",
       "project/tests/ddn/browser/display-aids.browser.mjs": "35305b8ce72252aec58556e5d0e60aa4a1aaa0fa67e5e23e46e491ba20138037",
       "project/tests/ddn/browser/drawers.browser.mjs": "d2eadfef0cb1c86b0ba318b90e2aa010a5f640c06fc5c11d8480a673f8861006",
+      "project/tests/ddn/browser/embed-chrome.browser.mjs": "ffc4c5da0c06fce48a9acb2202c6a48e44636ffefa3dc61f8334b7bb7d8fbbf2",
       "project/tests/ddn/browser/fishbone-layout.test.mjs": "40d44b995affd8900fd7b3e82590fa1836314487b8dcc2bd2163493821553f71",
       "project/tests/ddn/browser/floating-settings.browser.mjs": "10d760734a49e804be1367e0948a3ce6f5db29eebf4ac4b2f0bb7c7d2762e51f",
       "project/tests/ddn/browser/fonts.browser.mjs": "1f4b80c6098574df582d915f30952dae9d1a7949445a1f0ba3f9d7afd8c65220",
