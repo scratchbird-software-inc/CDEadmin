@@ -15,6 +15,7 @@ import {
   CALLABLE_CODE_TARGETS,
   STANDARD_TIB_ACTIONS,
 } from '../shell/tibStandardConfig';
+import {keyLabelFor} from '../commands/keyLabels';
 
 const ACTION_ID_PATTERN = /^[a-z][a-z0-9]*(?:[._:-][a-z0-9]+)*$/;
 
@@ -432,6 +433,11 @@ export class TActionsRegistry {
     return () => this._listeners.delete(listener);
   }
 
+  /** Ask every subscriber to resolve its actions again (the key table or a user's keys changed their shortcut labels). */
+  refresh() {
+    this._notify();
+  }
+
   _notify() {
     this._listeners.forEach((listener) => {
       try {
@@ -609,8 +615,9 @@ export class TActionsRegistry {
         ? defOverride.hint
         : this._lookupI18n(normalized, 'hint', base.defaultHint);
     const resolvedIcon = defOverride?.icon || base.icon;
+    // The key table is the truth for the label: a command it binds shows that key, a user's own key included.
     const resolvedShortcut =
-      defOverride?.shortcut !== undefined ? defOverride.shortcut : base.shortcut;
+      defOverride?.shortcut !== undefined ? defOverride.shortcut : (keyLabelFor(normalized) || base.shortcut);
     const checked = delegatedResolved && typeof delegatedResolved.checked === 'boolean'
       ? delegatedResolved.checked
       : delegation?.type === 'inline' && typeof delegation.spec.checked === 'boolean'

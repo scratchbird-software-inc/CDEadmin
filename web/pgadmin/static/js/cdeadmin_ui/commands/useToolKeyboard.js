@@ -9,6 +9,7 @@
 
 import {useEffect} from 'react';
 import getApiInstance from '../../api_instance';
+import {setKeyLabelSource} from './keyLabels';
 import {KEYS_CHANGED_EVENT, KeyboardDispatcher, USER_KEYS_STORAGE, createScopeTracker, loadUserKeys} from './KeyboardDispatcher';
 
 const KEYBINDINGS_URL = '/cdeadmin/api/ui/keybindings';
@@ -33,10 +34,14 @@ export function useToolKeyboard(notify) {
       const table = response?.data?.data;
       if(live && response?.data?.success === 1 && Array.isArray(table?.bindings)) {
         loadedTable = table;
+        setKeyLabelSource(table, loadUserKeys());
         dispatcher.setTable(table, loadUserKeys());
       }
     }).catch(() => {});
-    const onKeysChanged = () => dispatcher.setTable(loadedTable, loadUserKeys());
+    const onKeysChanged = () => {
+      setKeyLabelSource(loadedTable, loadUserKeys());
+      dispatcher.setTable(loadedTable, loadUserKeys());
+    };
     window.addEventListener(KEYS_CHANGED_EVENT, onKeysChanged);
     // Another window of the same app (the debugger runs in a frame) hears the change through storage.
     const onStorage = (event) => {

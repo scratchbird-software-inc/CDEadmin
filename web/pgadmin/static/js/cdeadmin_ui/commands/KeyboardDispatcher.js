@@ -112,7 +112,7 @@ function flattenActions(actions) {
   return flat;
 }
 
-const SURFACE_PREFIX = Object.freeze({data_grid: 'ds', sql_editor: 'sql-surf'});
+export const SURFACE_PREFIX = Object.freeze({data_grid: 'ds', sql_editor: 'sql-surf'});
 
 function isEditableTarget(target) {
   const element = target?.closest ? target : target?.parentElement;
