@@ -47,6 +47,7 @@ export default function ToolBarHost({panelId, children}) {
         defaultText: item.label,
         defaultHint: item.hint || item.label,
         focusScoped: true,
+        ...(typeof item.checked === 'boolean' ? {checked: item.checked} : {}),
         status: item.enabled === false ? T_ACTION_STATUS.DISABLED : T_ACTION_STATUS.ENABLED,
         target: {kind: T_ACTION_TARGET_KIND.CLIENT, invoke: () => bridge.run(item.id)},
       })));

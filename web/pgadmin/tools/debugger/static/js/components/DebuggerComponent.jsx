@@ -32,6 +32,7 @@ import { Stack } from './Stack';
 import { Results } from './Results';
 import { LocalVariablesAndParams } from './LocalVariablesAndParams';
 import DebuggerArgumentComponent from './DebuggerArgumentComponent';
+import {hostedByShell} from '../../../../../static/js/cdeadmin_ui/commands/toolBarBridge';
 import {useToolKeyboard} from '../../../../../static/js/cdeadmin_ui/commands/useToolKeyboard';
 import usePreferences from '../../../../../preferences/static/js/store';
 import { ApplicationStateProvider } from '../../../../../settings/static/ApplicationStateProvider';
@@ -1161,7 +1162,9 @@ export default function DebuggerComponent({ pgAdmin, selectedNodeInfo, panelId, 
       <DebuggerContext.Provider value={DebuggerContextValue}>
         <DebuggerEventsContext.Provider value={eventBus.current}>
           <Loader message={loaderText} />
-          <Box width="100%" height="100%" display="flex" flexDirection="column" flexGrow="1" tabIndex="0" ref={containerRef} data-cdeadmin-scope="debugger">
+          <Box width="100%" height="100%" display="flex" flexDirection="column" flexGrow="1" tabIndex="0" ref={containerRef} data-cdeadmin-scope="debugger"
+            // Inside the shell the tab names the tool and the item, and the icon bar chooses the panel: no panel tab strips.
+            sx={hostedByShell() ? {'& .dock-bar': {display: 'none'}} : undefined}>
             <ToolBar
               containerRef={containerRef}
             />

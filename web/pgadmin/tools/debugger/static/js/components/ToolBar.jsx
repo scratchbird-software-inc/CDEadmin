@@ -26,11 +26,21 @@ import url_for from 'sources/url_for';
 
 import { PgButtonGroup, PgIconButton } from '../../../../../static/js/components/Buttons';
 import { DebuggerContext, DebuggerEventsContext } from './DebuggerComponent';
-import { DEBUGGER_EVENTS, MENUS } from '../DebuggerConstants';
+import { DEBUGGER_EVENTS, MENUS, PANELS } from '../DebuggerConstants';
 import { registerToolKeys } from '../../../../../static/js/cdeadmin_ui/commands/toolKeys';
 import { clearToolBar, hostedByShell, installToolBarBridge, publishToolBar } from '../../../../../static/js/cdeadmin_ui/commands/toolBarBridge';
 
 
+
+// The panels of the lower area, in the order of the icon bar. The shell's icon bar chooses between them (the panel
+// tab strip is hidden when the debugger runs inside the shell).
+const LOWER_PANELS = [
+  {id: PANELS.PARAMETERS, key: 'parameters', label: () => gettext('Parameters'), icon: 'action.section_columns'},
+  {id: PANELS.LOCAL_VARIABLES, key: 'local_variables', label: () => gettext('Local Variables'), icon: 'action.section_indexes'},
+  {id: PANELS.MESSAGES, key: 'messages', label: () => gettext('Messages'), icon: 'action.section_comments'},
+  {id: PANELS.RESULTS, key: 'result', label: () => gettext('Result'), icon: 'action.browse_data'},
+  {id: PANELS.STACK, key: 'stack', label: () => gettext('Stack'), icon: 'action.layers'},
+];
 
 const StyledBox = styled(Box)(({theme}) => ({
   padding: '2px 4px',
@@ -58,6 +68,13 @@ export function ToolBar() {
     [MENUS.STEPOVER]: true,
     [MENUS.STEPINTO]: true,
   });
+
+  const [activePanel, setActivePanel] = useState(PANELS.PARAMETERS);
+  const showPanel = useCallback((id) => {
+    setActivePanel(id);
+    eventBus.fireEvent(DEBUGGER_EVENTS.FOCUS_PANEL, id);
+  }, []);
+  useEffect(() => eventBus.registerListener(DEBUGGER_EVENTS.FOCUS_PANEL, (id) => setActivePanel(id)), []);
 
   const setDisableButton = useCallback((name, disable = true) => {
     setButtonsDisabled((prev) => ({ ...prev, [name]: disable }));
@@ -127,11 +144,10 @@ export function ToolBar() {
    * the keyboard dispatcher runs these commands while the debugger is open and its panel has focus.
    */
   const live = useRef({});
-  live.current = {buttonsDisabled, stepInTODebugger, stepOverDebugger, continueDebugger, toggleBreakpoint, clearAllBreakpoint, stop};
+  live.current = {activePanel, showPanel, buttonsDisabled, stepInTODebugger, stepOverDebugger, continueDebugger, toggleBreakpoint, clearAllBreakpoint, stop};
   useEffect(() => {
     const ready = (menu) => () => !live.current.buttonsDisabled[menu];
     const dock = () => debuggerCtx.containerRef?.current;
-    const tabs = () => [...(dock()?.querySelectorAll('.dock-tab') ?? [])];
     return registerToolKeys('debugger', {
       start: {run: () => live.current.continueDebugger(), enabled: ready(MENUS.START)},
       stop: {run: () => live.current.stop(), enabled: ready(MENUS.STOP)},
@@ -139,20 +155,17 @@ export function ToolBar() {
       step_over: {run: () => live.current.stepOverDebugger(), enabled: ready(MENUS.STEPOVER)},
       toggle_breakpoint: {run: () => live.current.toggleBreakpoint(), enabled: ready(MENUS.TOGGLE_BREAKPOINT)},
       clear_breakpoints: {run: () => live.current.clearAllBreakpoint(), enabled: ready(MENUS.CLEAR_ALL_BREAKPOINT)},
-      // Next panel: the tab after the selected one, wrapping round.
+      // Next panel of the lower area, wrapping round.
       switch_panel: {
-        enabled: () => tabs().length > 1,
         run: () => {
-          const all = tabs();
-          const at = all.findIndex((tab) => tab.classList.contains('dock-tab-active'));
-          all[(at + 1) % all.length]?.click();
+          const at = LOWER_PANELS.findIndex((panel) => panel.id === live.current.activePanel);
+          live.current.showPanel(LOWER_PANELS[(at + 1) % LOWER_PANELS.length].id);
         },
       },
       // The Parameters panel holds the editable values: show it and put the cursor in the first one.
       edit_grid_values: {
-        enabled: () => tabs().some((tab) => tab.textContent.trim() === gettext('Parameters')),
         run: () => {
-          tabs().find((tab) => tab.textContent.trim() === gettext('Parameters'))?.click();
+          live.current.showPanel(PANELS.PARAMETERS);
           setTimeout(() => dock()?.querySelector('.dock-panel .dock-content input, .dock-panel .dock-content textarea')?.focus(), 50);
         },
       },
@@ -176,6 +189,7 @@ export function ToolBar() {
       stop: () => live.current.stop(),
       help: onHelpClick,
       reset_layout: onResetLayout,
+      ...Object.fromEntries(LOWER_PANELS.map((panel) => [`panel_${panel.key}`, () => live.current.showPanel(panel.id)])),
     };
     const spec = {
       groups: [
@@ -189,6 +203,9 @@ export function ToolBar() {
           {id: 'toggle_breakpoint', label: gettext('Toggle breakpoint'), icon: 'action.pin', enabled: !off(MENUS.TOGGLE_BREAKPOINT)},
           {id: 'clear_breakpoints', label: gettext('Clear all breakpoints'), icon: 'action.delete', enabled: !off(MENUS.CLEAR_ALL_BREAKPOINT)},
         ]},
+        {id: 'panels', label: gettext('Panels'), items: LOWER_PANELS.map((panel) => (
+          {id: `panel_${panel.key}`, label: panel.label(), icon: panel.icon, enabled: true, checked: activePanel === panel.id}
+        ))},
         {id: 'view', label: gettext('View'), items: [
           {id: 'reset_layout', label: gettext('Reset layout'), icon: 'action.refresh', enabled: true},
           {id: 'help', label: gettext('Help'), icon: 'action.help', enabled: true},
@@ -198,7 +215,7 @@ export function ToolBar() {
     };
     publishToolBar(spec);
     return () => clearToolBar(spec);
-  }, [buttonsDisabled]);
+  }, [buttonsDisabled, activePanel]);
 
   if(inShell) return null;
 

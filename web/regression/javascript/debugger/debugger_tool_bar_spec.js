@@ -123,6 +123,26 @@ describe('Debugger Toolbar', () => {
     await user.click(ctrl.container.querySelector('[data-test="clear-breakpoint"]'));
   });
 
+  it('publishes the lower panels to the icon bar and shows the one chosen', async () => {
+    const events = new EventBus();
+    const shown = jest.fn();
+    events.registerListener(DEBUGGER_EVENTS.FOCUS_PANEL, shown);
+    render(
+      <MockDebuggerComponent value={{docker: '', api: networkMock, modal: {}, params: params, preferences: pref}} eventsvalue={events}>
+        <ToolBar></ToolBar>
+      </MockDebuggerComponent>
+    );
+    const bridge = window.__cdeadminToolBar;
+    const panels = bridge.get().groups.find((g) => g.id === 'panels');
+    expect(panels.items.map((i) => i.id)).toEqual(
+      ['panel_parameters', 'panel_local_variables', 'panel_messages', 'panel_result', 'panel_stack']);
+    expect(panels.items.filter((i) => i.checked).map((i) => i.id)).toEqual(['panel_parameters']);
+    await act(async () => { bridge.run('panel_messages'); await Promise.resolve(); });
+    expect(shown).toHaveBeenCalledWith('id-debugger-messages');
+    const after = window.__cdeadminToolBar.get().groups.find((g) => g.id === 'panels');
+    expect(after.items.filter((i) => i.checked).map((i) => i.id)).toEqual(['panel_messages']);
+  });
+
   it('Toolbar Stop Debugger', async () => {
     networkMock.onGet(url_for('debugger.execute_query', { 'trans_id': params.transId, 'query_type': 'abort_target'})).reply(200, {'success':1,'errormsg':'','info':'Debugging aborted successfully.','result':null,'data':{'status':'Success','result':{'columns':[{'name':'pldbg_abort_target','type_code':16,'display_size':null,'internal_size':1,'precision':null,'scale':null,'null_ok':null,'table_oid':null,'table_column':null,'display_name':'pldbg_abort_target'}],'rows':[{'pldbg_abort_target':true}]}}});
     render(
