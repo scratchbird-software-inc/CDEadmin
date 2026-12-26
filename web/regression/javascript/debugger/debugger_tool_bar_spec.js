@@ -7,7 +7,7 @@
 //
 //////////////////////////////////////////////////////////////
 
-import { render } from '@testing-library/react';
+import { act, render } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
 import MockAdapter from 'axios-mock-adapter';
@@ -20,6 +20,7 @@ import FunctionArguments from '../../../pgadmin/tools/debugger/static/js/debugge
 import Debugger from '../../../pgadmin/tools/debugger/static/js/DebuggerModule';
 import MockDebuggerComponent from './MockDebuggerComponent';
 import EventBus from '../../../pgadmin/static/js/helpers/EventBus';
+import { DEBUGGER_EVENTS } from '../../../pgadmin/tools/debugger/static/js/DebuggerConstants';
 import { ToolBar } from '../../../pgadmin/tools/debugger/static/js/components/ToolBar';
 import usePreferences from '../../../pgadmin/preferences/static/js/store';
 
@@ -102,6 +103,7 @@ describe('Debugger Toolbar', () => {
 
   it('Toolbar clearbreakpoints', async () => {
     networkMock.onGet(url_for('debugger.clear_all_breakpoint', { 'trans_id': params.transId })).reply(200, { 'success': 1, 'errormsg': '', 'info': '', 'result': null, 'data': { 'status': true, 'result': 2 } });
+    const events = new EventBus();
     let ctrl = render(
       <MockDebuggerComponent value={{
         docker: '',
@@ -110,11 +112,14 @@ describe('Debugger Toolbar', () => {
         params: params,
         preferences: pref,
       }}
-      eventsvalue={new EventBus()}>
+      eventsvalue={events}>
         <ToolBar></ToolBar>
       </MockDebuggerComponent>
     );
     const user = userEvent.setup();
+    // Clear all breakpoints is off until the debugger session is ready (it used to look enabled by a key mismatch).
+    expect(ctrl.container.querySelector('[data-test="clear-breakpoint"]')).toBeDisabled();
+    await act(async () => { events.fireEvent(DEBUGGER_EVENTS.ENABLE_MENU); });
     await user.click(ctrl.container.querySelector('[data-test="clear-breakpoint"]'));
   });
 

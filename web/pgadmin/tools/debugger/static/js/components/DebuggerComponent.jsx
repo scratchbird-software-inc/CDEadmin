@@ -32,6 +32,7 @@ import { Stack } from './Stack';
 import { Results } from './Results';
 import { LocalVariablesAndParams } from './LocalVariablesAndParams';
 import DebuggerArgumentComponent from './DebuggerArgumentComponent';
+import {useToolKeyboard} from '../../../../../static/js/cdeadmin_ui/commands/useToolKeyboard';
 import usePreferences from '../../../../../preferences/static/js/store';
 import { ApplicationStateProvider } from '../../../../../settings/static/ApplicationStateProvider';
 
@@ -39,6 +40,8 @@ export const DebuggerContext = React.createContext();
 export const DebuggerEventsContext = React.createContext();
 
 export default function DebuggerComponent({ pgAdmin, selectedNodeInfo, panelId, panelDocker, eventBusObj, layout, params }) {
+  // The debugger runs in its own window, outside the project shell, so it answers the shared keys itself.
+  useToolKeyboard((message) => pgAdmin?.Browser?.notifier?.info?.(message));
   const savedLayout = layout;
   const containerRef = React.useRef(null);
   const docker = useRef(null);

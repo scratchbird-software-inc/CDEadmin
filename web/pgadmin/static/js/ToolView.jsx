@@ -13,6 +13,7 @@ import { usePgAdmin } from './PgAdminProvider';
 import { BROWSER_PANELS } from '../../browser/static/js/constants';
 import PropTypes from 'prop-types';
 import LayoutIframeTab from './helpers/Layout/LayoutIframeTab';
+import ToolBarHost from './cdeadmin_ui/shell/ToolBarHost';
 import { LAYOUT_EVENTS } from './helpers/Layout';
 import { useApplicationState } from '../../settings/static/ApplicationStateProvider';
 import {
@@ -121,9 +122,11 @@ export function getToolTabParams(panelId, toolUrl, formParams, tabParams,
     id: panelId,
     title: panelId,
     content: (
-      <LayoutIframeTab target={panelId} src={formParams ? undefined : toolUrl}>
-        {formParams && <ToolForm actionUrl={toolUrl} params={{...formParams, restore:restore, workSpace: tabParams?.workSpace }}/>}
-      </LayoutIframeTab>
+      <ToolBarHost panelId={panelId}>
+        <LayoutIframeTab target={panelId} src={formParams ? undefined : toolUrl}>
+          {formParams && <ToolForm actionUrl={toolUrl} params={{...formParams, restore:restore, workSpace: tabParams?.workSpace }}/>}
+        </LayoutIframeTab>
+      </ToolBarHost>
     ),
     closable: true,
     manualClose: true,

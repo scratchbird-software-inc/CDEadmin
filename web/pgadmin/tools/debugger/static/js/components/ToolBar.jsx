@@ -28,6 +28,7 @@ import { PgButtonGroup, PgIconButton } from '../../../../../static/js/components
 import { DebuggerContext, DebuggerEventsContext } from './DebuggerComponent';
 import { DEBUGGER_EVENTS, MENUS } from '../DebuggerConstants';
 import { registerToolKeys } from '../../../../../static/js/cdeadmin_ui/commands/toolKeys';
+import { clearToolBar, hostedByShell, installToolBarBridge, publishToolBar } from '../../../../../static/js/cdeadmin_ui/commands/toolBarBridge';
 
 
 
@@ -50,12 +51,12 @@ export function ToolBar() {
   // JS not allowing to use constants as key hence unable to use MENUS constants,
   // If required any changes in key update MENUS constans as well form DebuggerConstans file.
   const [buttonsDisabled, setButtonsDisabled] = useState({
-    'stop': true,
-    'clear-all-breakpoints': true,
-    'toggle-breakpoint': true,
-    'start': true,
-    'step-over': true,
-    'step-into': true,
+    [MENUS.STOP]: true,
+    [MENUS.CLEAR_ALL_BREAKPOINT]: true,
+    [MENUS.TOGGLE_BREAKPOINT]: true,
+    [MENUS.START]: true,
+    [MENUS.STEPOVER]: true,
+    [MENUS.STEPINTO]: true,
   });
 
   const setDisableButton = useCallback((name, disable = true) => {
@@ -157,6 +158,49 @@ export function ToolBar() {
       },
     });
   }, []);
+
+  /*
+   * Inside the project shell the buttons live in the tab's icon bar (the shell reads them from here, ToolBarHost);
+   * only a debugger opened in a window of its own keeps the buttons in its panel.
+   */
+  const inShell = hostedByShell();
+  useEffect(() => {
+    installToolBarBridge();
+    const off = (menu) => buttonsDisabled[menu];
+    const commands = {
+      step_into: () => live.current.stepInTODebugger(),
+      step_over: () => live.current.stepOverDebugger(),
+      start: () => live.current.continueDebugger(),
+      toggle_breakpoint: () => live.current.toggleBreakpoint(),
+      clear_breakpoints: () => live.current.clearAllBreakpoint(),
+      stop: () => live.current.stop(),
+      help: onHelpClick,
+      reset_layout: onResetLayout,
+    };
+    const spec = {
+      groups: [
+        {id: 'run', label: gettext('Run'), items: [
+          {id: 'start', label: gettext('Continue/Start'), icon: 'action.play', enabled: !off(MENUS.START)},
+          {id: 'step_into', label: gettext('Step into'), icon: 'action.nav_next_row', enabled: !off(MENUS.STEPINTO)},
+          {id: 'step_over', label: gettext('Step over'), icon: 'action.nav_next_page', enabled: !off(MENUS.STEPOVER)},
+          {id: 'stop', label: gettext('Stop'), icon: 'action.stop', enabled: !off(MENUS.STOP)},
+        ]},
+        {id: 'breakpoints', label: gettext('Breakpoints'), items: [
+          {id: 'toggle_breakpoint', label: gettext('Toggle breakpoint'), icon: 'action.pin', enabled: !off(MENUS.TOGGLE_BREAKPOINT)},
+          {id: 'clear_breakpoints', label: gettext('Clear all breakpoints'), icon: 'action.delete', enabled: !off(MENUS.CLEAR_ALL_BREAKPOINT)},
+        ]},
+        {id: 'view', label: gettext('View'), items: [
+          {id: 'reset_layout', label: gettext('Reset layout'), icon: 'action.refresh', enabled: true},
+          {id: 'help', label: gettext('Help'), icon: 'action.help', enabled: true},
+        ]},
+      ],
+      run: (id) => commands[id]?.(),
+    };
+    publishToolBar(spec);
+    return () => clearToolBar(spec);
+  }, [buttonsDisabled]);
+
+  if(inShell) return null;
 
   return (
     <StyledBox>
