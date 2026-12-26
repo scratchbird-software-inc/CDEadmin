@@ -79,8 +79,19 @@ G-2  Every inherited menu action and tool entry point has a provider
      focus between the editor panes. Search objects runs the
      Search Objects action the selected node declares (database, schema, table), and the tree toolbar button follows the
      same action instead of the inherited menu item, which opened an empty "Search Objects - undefined" tab on provider
-     nodes. What keeps the gate open is browser evidence for the keys not yet exercised
-     (``progress_reports/audit-2026-12-17/g2-shortcut-inventory.md``).
+     nodes.
+     *G-2 is met (owner direction, 2026-12-26).* Browser evidence with real key presses now exists for the inherited
+     keys (``progress_reports/audit-2026-12-17/g2-manual-key-checklist.md``, which also lists the defects the presses found
+     and fixed: Search Objects, debugger keys and panels, Data Viewer filter keys, Ctrl+O). Users change keys in
+     Settings > Keyboard Shortcuts (kept per browser); ribbon and menu labels come from the same table, so they follow a
+     user's own keys, and every label and refusal is translated in the 14 non-English catalogs (unreviewed translations).
+     Labels for keys nothing handles were removed. Recorded exceptions, none blocking: Ctrl+V into an editable
+     result cell was not observed to change the cell in the automated browser (the paste reads the clipboard, which that
+     browser may refuse, and the action does nothing visible in that case; it is worth a look by a person); the
+     last build's real-key pass for the menus was synthetic because the automation stopped delivering key events; Ctrl+C inside the code editor was
+     not tried; user-added keys (``userBindings``), unbinding a key without a replacement and per-user storage on the
+     server have no editor yet; Ctrl+A, Shift+Space, Ctrl+Space, Ctrl+Shift+C, Esc and F2 (Edit Row) are fixed grid keys
+     outside the table.
 G-3  Every Query Tool capability is present in the Data Navigator SQL Editor or
      is recorded as dropped by the owner (Query History, Scratch Pad, Macros,
      Explain options, Notifications, Messages, Data Output, file open/save,
