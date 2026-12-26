@@ -457,3 +457,63 @@ def test_server_mode_still_needs_the_account_password_and_an_sso_user_without_on
     assert _unlock(monkeypatch, server_mode=True, user=user, master_required=True, password='the-master')[0] is False
     assert _unlock(monkeypatch, server_mode=True, user=user, master_required=True, password='account-password') == (True, '')
     assert _unlock(monkeypatch, server_mode=True, user=_User(), master_required=True, password='') == (True, '')
+
+
+def test_a_users_own_keys_are_kept_per_user_and_cleaned(tmp_path):
+    from pgadmin.cdeadmin.workspace.shell_authority import clean_keybindings
+
+    app, store = _build_test_app(tmp_path)
+    client = app.test_client()
+    # never saved: the preference is absent, which is how a browser knows to offer its own keys to the server
+    assert 'keybindings' not in client.get('/cdeadmin/api/shell/preferences').get_json()['preferences']
+
+    keys = {
+        'overrides': {'grid.filter': 'Alt+Shift+G', 'shell.focus_tree': ''},   # '' = the user took the key away
+        'userBindings': [{'id': 'user.a', 'commandId': 'legacy.application.mnu_about', 'scope': 'global',
+                          'key': 'Alt+Shift+J', 'label': 'About ScratchRobin'}],
+    }
+    put = client.put('/cdeadmin/api/shell/preferences', json={'preferences': {'keybindings': keys}})
+    assert put.status_code == 200
+    assert put.get_json()['preferences']['keybindings'] == keys
+    assert client.get('/cdeadmin/api/shell/preferences').get_json()['preferences']['keybindings'] == keys
+
+    # another user has none, and changing theirs leaves the first user's alone
+    assert 'keybindings' not in store.get_user_preferences('someone-else')
+    store.update_user_preferences('someone-else', {'keybindings': {'overrides': {'grid.filter': 'F7'}, 'userBindings': []}})
+    assert store.get_user_preferences('someone-else')['keybindings']['overrides'] == {'grid.filter': 'F7'}
+    assert client.get('/cdeadmin/api/shell/preferences').get_json()['preferences']['keybindings'] == keys
+
+    # saving other preferences keeps the keys; saving an empty choice clears them
+    client.put('/cdeadmin/api/shell/preferences', json={'preferences': {'query_limits': 300}})
+    assert client.get('/cdeadmin/api/shell/preferences').get_json()['preferences']['keybindings'] == keys
+    client.put('/cdeadmin/api/shell/preferences', json={'preferences': {'keybindings': {'overrides': {}, 'userBindings': []}}})
+    assert client.get('/cdeadmin/api/shell/preferences').get_json()['preferences']['keybindings'] == {'overrides': {}, 'userBindings': []}
+
+    # a value that is not a mapping leaves what is stored alone
+    store.update_user_preferences('someone-else', {'keybindings': 'garbage'})
+    assert store.get_user_preferences('someone-else')['keybindings']['overrides'] == {'grid.filter': 'F7'}
+    assert clean_keybindings(None) is None and clean_keybindings([]) is None
+
+
+def test_keybinding_values_from_the_browser_are_bounded():
+    from pgadmin.cdeadmin.workspace.shell_authority import (
+        KEYBINDINGS_MAX_OVERRIDES, KEYBINDINGS_MAX_USER_KEYS, clean_keybindings)
+
+    cleaned = clean_keybindings({
+        'overrides': {**{f'b{i}': 'F7' for i in range(KEYBINDINGS_MAX_OVERRIDES + 50)}, 'x' * 500: 'F8', 'ok': 5, '': 'F9'},
+        'userBindings': [
+            {'commandId': 'a.b', 'key': 'F7', 'scope': 'nonsense', 'label': 'x' * 1000, 'extra': 'dropped'},
+            {'commandId': 'a.b', 'key': ''},                                   # no key
+            {'key': 'F8'},                                                     # no command and no macro
+            {'macro': {'steps': []}, 'key': 'F9'},                             # a macro needs no commandId
+            {'commandId': 'a.b', 'key': 'F7', 'arguments': {'blob': 'y' * 20000}},   # arguments past the cap
+            'not a mapping',
+        ] + [{'commandId': 'c', 'key': 'F7'}] * (KEYBINDINGS_MAX_USER_KEYS + 20),
+    })
+    assert len(cleaned['overrides']) == KEYBINDINGS_MAX_OVERRIDES
+    assert 'ok' not in cleaned['overrides'] and '' not in cleaned['overrides'] and 'x' * 500 not in cleaned['overrides']
+    assert len(cleaned['userBindings']) == KEYBINDINGS_MAX_USER_KEYS
+    first, macro, big = cleaned['userBindings'][0], cleaned['userBindings'][1], cleaned['userBindings'][2]
+    assert first == {'key': 'F7', 'scope': 'global', 'commandId': 'a.b'}      # bad scope -> global, long label and extra field dropped
+    assert macro['macro'] == {'steps': []} and 'commandId' not in macro
+    assert 'arguments' not in big

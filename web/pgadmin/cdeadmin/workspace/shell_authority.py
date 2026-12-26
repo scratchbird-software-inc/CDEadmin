@@ -520,6 +520,54 @@ REFERENCE_TOPICS: dict[str, dict[str, Any]] = {
 }
 
 
+KEYBINDING_SCOPES = frozenset({'global', 'tree', 'editor', 'grid', 'form', 'debugger'})
+KEYBINDINGS_MAX_OVERRIDES = 400
+KEYBINDINGS_MAX_USER_KEYS = 200
+
+
+def clean_keybindings(value: Any) -> dict[str, Any] | None:
+    """A user's key choices as the key editor keeps them: ``{overrides, userBindings}``.
+
+    ``overrides`` maps a key-table binding id to a combination, or to '' when the user took the key away;
+    ``userBindings`` are keys the user put on registered commands. The value arrives from the browser, so only
+    the known shape is kept and every part is bounded. None (not a mapping) leaves the stored choice alone.
+    """
+    if not isinstance(value, dict):
+        return None
+    overrides: dict[str, str] = {}
+    raw_overrides = value.get('overrides')
+    if isinstance(raw_overrides, dict):
+        for binding_id, combo in raw_overrides.items():
+            if len(overrides) >= KEYBINDINGS_MAX_OVERRIDES:
+                break
+            if isinstance(binding_id, str) and isinstance(combo, str) and 0 < len(binding_id) <= 120 and len(combo) <= 60:
+                overrides[binding_id] = combo
+    user_bindings: list[dict[str, Any]] = []
+    raw_bindings = value.get('userBindings')
+    if isinstance(raw_bindings, list):
+        for entry in raw_bindings:
+            if len(user_bindings) >= KEYBINDINGS_MAX_USER_KEYS:
+                break
+            if not isinstance(entry, dict):
+                continue
+            key = entry.get('key')
+            command_id = entry.get('commandId')
+            macro = entry.get('macro')
+            if not isinstance(key, str) or not 0 < len(key) <= 60:
+                continue
+            if not (isinstance(command_id, str) and 0 < len(command_id) <= 200) and not isinstance(macro, dict):
+                continue
+            clean: dict[str, Any] = {'key': key, 'scope': entry.get('scope') if entry.get('scope') in KEYBINDING_SCOPES else 'global'}
+            for field, limit in (('id', 120), ('commandId', 200), ('label', 200)):
+                if isinstance(entry.get(field), str) and len(entry[field]) <= limit:
+                    clean[field] = entry[field]
+            for field in ('arguments', 'macro'):
+                if isinstance(entry.get(field), dict) and len(json.dumps(entry[field], default=str)) <= 8192:
+                    clean[field] = entry[field]
+            user_bindings.append(clean)
+    return {'overrides': overrides, 'userBindings': user_bindings}
+
+
 def _now_iso() -> str:
     return datetime.now(timezone.utc).isoformat()
 
@@ -1477,6 +1525,10 @@ class ShellAuthorityStore:
         for opt_key in ('color_scheme', 'density', 'font_scale', 'font_family_ui', 'font_family_mono', 'shortcut_overrides'):
             if opt_key in stored and stored[opt_key] is not None:
                 result[opt_key] = stored[opt_key]
+        # The user's own keys (Settings > Keyboard Shortcuts); absent until the user has saved any.
+        kept_keys = clean_keybindings(stored.get('keybindings'))
+        if kept_keys is not None:
+            result['keybindings'] = kept_keys
         return result
 
     def update_user_preferences(
@@ -1509,6 +1561,10 @@ class ShellAuthorityStore:
         for opt_key in ('color_scheme', 'density', 'font_scale', 'font_family_ui', 'font_family_mono', 'shortcut_overrides'):
             if opt_key in patch:
                 merged[opt_key] = patch[opt_key]
+        if 'keybindings' in patch:
+            cleaned_keys = clean_keybindings(patch['keybindings'])
+            if cleaned_keys is not None:
+                merged['keybindings'] = cleaned_keys
         merged['ddn_dialect'] = 'ddn-next-1'
         self._put_json('user_preferences', user_key, merged)
         return self.get_user_preferences(user_key)

@@ -1924,7 +1924,7 @@ export function ProjectShellProvider({
   // Keys (G-2): the shared key table, the object tree's own actions and the shell's tab, menu and palette
   // handlers; messages for a key that does not apply (with its reason) show in the status toast.
   useKeyboardDispatch({
-    actionsRegistry,
+    actionsRegistry, runFetch,
     instancesRef, focusedIdRef, focusInstance, closeInstance,
     togglePalette: () => setCommandPaletteOpen((prev) => !prev),
     notify: (message) => notifyInstanceEvent({

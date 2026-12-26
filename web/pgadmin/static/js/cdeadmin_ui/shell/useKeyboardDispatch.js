@@ -14,6 +14,7 @@ import {commandRegistry} from '../commands/CommandRegistry';
 import {setKeyLabelSource} from '../commands/keyLabels';
 import {KEYS_CHANGED_EVENT, KeyboardDispatcher, USER_KEYS_STORAGE, createScopeTracker, loadUserKeys} from '../commands/KeyboardDispatcher';
 import {treeKeys} from '../commands/treeKeyProvider';
+import {pullUserKeys, startUserKeysSync} from '../commands/userKeysSync';
 
 const KEYBINDINGS_URL = '/cdeadmin/api/ui/keybindings';
 
@@ -47,9 +48,9 @@ export function addGridRow(event, notify) {
   return true;
 }
 
-export function useKeyboardDispatch({actionsRegistry, instancesRef, focusedIdRef, focusInstance, closeInstance, togglePalette, notify}) {
+export function useKeyboardDispatch({actionsRegistry, instancesRef, focusedIdRef, focusInstance, closeInstance, togglePalette, notify, runFetch = null}) {
   const latest = useRef({});
-  latest.current = {actionsRegistry, instancesRef, focusedIdRef, focusInstance, closeInstance, togglePalette, notify};
+  latest.current = {actionsRegistry, instancesRef, focusedIdRef, focusInstance, closeInstance, togglePalette, notify, runFetch};
 
   useEffect(() => {
     const call = () => latest.current;
@@ -111,6 +112,11 @@ export function useKeyboardDispatch({actionsRegistry, instancesRef, focusedIdRef
       call().actionsRegistry?.refresh?.();
     };
     window.addEventListener(KEYS_CHANGED_EVENT, onKeysChanged);
+    // The user's keys live on the server; this browser's copy is brought in line once, and every later save goes up.
+    // The shell's own fetch is used, so its session, CSRF header and test doubles apply.
+    const fetchImpl = (...args) => call().runFetch?.(...args);
+    const stopSync = startUserKeysSync({fetchImpl});
+    pullUserKeys({fetchImpl}).catch(() => {});
     // Another window of the same app (the debugger runs in a frame) hears the change through storage.
     const onStorage = (event) => {
       if(event.key === USER_KEYS_STORAGE) onKeysChanged();
@@ -123,6 +129,7 @@ export function useKeyboardDispatch({actionsRegistry, instancesRef, focusedIdRef
     window.addEventListener('keydown', onKeyDown);
     return () => {
       live = false;
+      stopSync();
       scopes.dispose();
       window.removeEventListener('keydown', onKeyDown);
       window.removeEventListener(KEYS_CHANGED_EVENT, onKeysChanged);

@@ -9,6 +9,7 @@
 
 import {act, fireEvent, render, screen, waitFor, within} from '@testing-library/react';
 import {withTheme} from '../fake_theme';
+import {KEYS_SYNC_EVENT} from '../../../pgadmin/static/js/cdeadmin_ui/commands/userKeysSync';
 import {commandRegistry} from '../../../pgadmin/static/js/cdeadmin_ui/commands/CommandRegistry';
 import {KeyboardShortcutsEditor} from '../../../pgadmin/static/js/cdeadmin_ui/shell/settings/KeyboardShortcutsEditor';
 import {
@@ -191,6 +192,21 @@ describe('KeyboardShortcutsEditor', () => {
     fireEvent.change(screen.getByLabelText('Find a command or key'), {target: {value: 'palette'}});
     await waitFor(() => expect(rowOf('grid.filter')).toBeNull());
     expect(rowOf('global.palette')).not.toBeNull();
+  });
+
+  it('shows the keys that arrive from the server after it opened, and warns when the server refuses a save', async () => {
+    await open();
+    expect(rowOf('grid.filter')).toHaveTextContent('Alt+Shift+F');
+    act(() => {
+      window.localStorage.setItem(USER_KEYS_STORAGE, JSON.stringify({overrides: {'grid.filter': 'Alt+Shift+Y'}, userBindings: []}));
+      window.dispatchEvent(new Event(KEYS_CHANGED_EVENT));
+    });
+    await waitFor(() => expect(rowOf('grid.filter')).toHaveTextContent('Alt+Shift+Y'));
+    expect(screen.queryByText(/did not accept your keys/)).toBeNull();
+    act(() => { window.dispatchEvent(new CustomEvent(KEYS_SYNC_EVENT, {detail: {ok: false}})); });
+    expect(screen.getByText(/did not accept your keys/)).toBeInTheDocument();
+    act(() => { window.dispatchEvent(new CustomEvent(KEYS_SYNC_EVENT, {detail: {ok: true}})); });
+    expect(screen.queryByText(/did not accept your keys/)).toBeNull();
   });
 
   it('removes a key without a replacement, shows it as removed, and restores it with Reset', async () => {

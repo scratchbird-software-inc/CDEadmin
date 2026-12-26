@@ -165,10 +165,16 @@ export function loadUserKeys(storage = globalThis.localStorage) {
 
 export const KEYS_CHANGED_EVENT = 'cdeadmin:keys-changed';
 
+let userKeysSink = null;
+/** Registers who hears each save of the user's keys (the shell sends them to the server); null removes it. */
+export function setUserKeysSink(sink) {
+  userKeysSink = typeof sink === 'function' ? sink : null;
+}
+
 export function saveUserKeys(keys, storage = globalThis.localStorage) {
-  storage?.setItem(USER_KEYS_STORAGE, JSON.stringify({
-    overrides: keys.overrides ?? {}, userBindings: keys.userBindings ?? [],
-  }));
+  const kept = {overrides: keys.overrides ?? {}, userBindings: keys.userBindings ?? []};
+  storage?.setItem(USER_KEYS_STORAGE, JSON.stringify(kept));
+  userKeysSink?.(kept);
   // Open dispatchers (the shell's, the debugger's) re-read the keys at once, so a change needs no restart.
   globalThis.window?.dispatchEvent?.(new Event(KEYS_CHANGED_EVENT));
 }

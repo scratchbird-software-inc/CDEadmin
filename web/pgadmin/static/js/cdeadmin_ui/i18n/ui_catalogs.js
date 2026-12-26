@@ -2877,7 +2877,6 @@
       "That key is needed for moving around and closing things.": "该按键用于移动和关闭内容。",
       "%s is already used by \"%s\". Choose another key.": "%s 已被“%s”使用。请选择其他按键。",
       "\"%s\" is now %s.": "“%s”现在是 %s。",
-      "Choose Change, then press the new key. A key must include Ctrl or Alt (the function keys can stand alone). Escape cancels. Your keys are kept in this browser and apply at once.": "选择“更改”，然后按下新按键。按键必须包含 Ctrl 或 Alt（功能键可单独使用）。按 Esc 取消。您的按键保存在此浏览器中并立即生效。",
       "Find a command or key": "查找命令或按键",
       "Reset all": "全部重置",
       "All keys are back to their defaults.": "所有按键已恢复默认值。",
@@ -2919,7 +2918,9 @@
       "No key": "无按键",
       "(removed; default %s)": "（已移除；默认为 %s）",
       "\"%s\" no longer has a key.": "“%s”不再有按键。",
-      "Find a command to bind": "查找要绑定的命令"
+      "Find a command to bind": "查找要绑定的命令",
+      "Choose Change, then press the new key. A key must include Ctrl or Alt (the function keys can stand alone). Escape cancels. Your keys are kept with your account on the server and apply at once.": "选择“更改”，然后按下新按键。按键必须包含 Ctrl 或 Alt（功能键可单独使用）。按 Esc 取消。您的按键保存在服务器上的账户中并立即生效。",
+      "The server did not accept your keys. They are kept in this browser only until it does.": "服务器未接受您的按键。在其接受之前，按键仅保存在此浏览器中。"
     },
     "zh-Hant": {
       "Data Navigator": "資料導覽器",
@@ -3716,7 +3717,6 @@
       "That key is needed for moving around and closing things.": "該按鍵用於移動和關閉項目。",
       "%s is already used by \"%s\". Choose another key.": "%s 已被「%s」使用。請選擇其他按鍵。",
       "\"%s\" is now %s.": "「%s」現在是 %s。",
-      "Choose Change, then press the new key. A key must include Ctrl or Alt (the function keys can stand alone). Escape cancels. Your keys are kept in this browser and apply at once.": "選擇「變更」，然後按下新按鍵。按鍵必須包含 Ctrl 或 Alt（功能鍵可單獨使用）。按 Esc 取消。您的按鍵儲存在此瀏覽器中並立即生效。",
       "Find a command or key": "尋找命令或按鍵",
       "Reset all": "全部重設",
       "All keys are back to their defaults.": "所有按鍵已恢復預設值。",
@@ -3758,7 +3758,9 @@
       "No key": "無按鍵",
       "(removed; default %s)": "（已移除；預設為 %s）",
       "\"%s\" no longer has a key.": "「%s」不再有按鍵。",
-      "Find a command to bind": "尋找要繫結的命令"
+      "Find a command to bind": "尋找要繫結的命令",
+      "Choose Change, then press the new key. A key must include Ctrl or Alt (the function keys can stand alone). Escape cancels. Your keys are kept with your account on the server and apply at once.": "選擇「變更」，然後按下新按鍵。按鍵必須包含 Ctrl 或 Alt（功能鍵可單獨使用）。按 Esc 取消。您的按鍵儲存在伺服器上的帳戶中並立即生效。",
+      "The server did not accept your keys. They are kept in this browser only until it does.": "伺服器未接受您的按鍵。在其接受之前，按鍵僅儲存在此瀏覽器中。"
     },
     "cs": {
       "Data Navigator": "Navigátor dat",
@@ -4555,7 +4557,6 @@
       "That key is needed for moving around and closing things.": "Tato klávesa je potřeba k pohybu a zavírání.",
       "%s is already used by \"%s\". Choose another key.": "%s již používá „%s“. Zvolte jinou klávesu.",
       "\"%s\" is now %s.": "„%s“ je nyní %s.",
-      "Choose Change, then press the new key. A key must include Ctrl or Alt (the function keys can stand alone). Escape cancels. Your keys are kept in this browser and apply at once.": "Zvolte Změnit a stiskněte novou klávesu. Klávesa musí obsahovat Ctrl nebo Alt (funkční klávesy mohou být samostatně). Esc zruší. Vaše klávesy se uchovávají v tomto prohlížeči a platí hned.",
       "Find a command or key": "Najít příkaz nebo klávesu",
       "Reset all": "Obnovit vše",
       "All keys are back to their defaults.": "Všechny klávesy jsou zpět na výchozích hodnotách.",
@@ -4597,7 +4598,9 @@
       "No key": "Žádná klávesa",
       "(removed; default %s)": "(odebrána; výchozí %s)",
       "\"%s\" no longer has a key.": "„%s“ už nemá klávesu.",
-      "Find a command to bind": "Najít příkaz k přiřazení"
+      "Find a command to bind": "Najít příkaz k přiřazení",
+      "Choose Change, then press the new key. A key must include Ctrl or Alt (the function keys can stand alone). Escape cancels. Your keys are kept with your account on the server and apply at once.": "Zvolte Změnit a stiskněte novou klávesu. Klávesa musí obsahovat Ctrl nebo Alt (funkční klávesy mohou být samostatně). Esc zruší. Vaše klávesy se uchovávají u vašeho účtu na serveru a platí hned.",
+      "The server did not accept your keys. They are kept in this browser only until it does.": "Server vaše klávesy nepřijal. Do té doby se uchovávají jen v tomto prohlížeči."
     },
     "fr": {
       "Data Navigator": "Navigateur de données",
@@ -5394,7 +5397,6 @@
       "That key is needed for moving around and closing things.": "Cette touche est nécessaire pour se déplacer et fermer des éléments.",
       "%s is already used by \"%s\". Choose another key.": "%s est déjà utilisé par « %s ». Choisissez une autre touche.",
       "\"%s\" is now %s.": "« %s » est maintenant %s.",
-      "Choose Change, then press the new key. A key must include Ctrl or Alt (the function keys can stand alone). Escape cancels. Your keys are kept in this browser and apply at once.": "Choisissez Modifier, puis appuyez sur la nouvelle touche. Une touche doit inclure Ctrl ou Alt (les touches de fonction peuvent être utilisées seules). Échap annule. Vos touches sont conservées dans ce navigateur et s’appliquent immédiatement.",
       "Find a command or key": "Rechercher une commande ou une touche",
       "Reset all": "Tout réinitialiser",
       "All keys are back to their defaults.": "Toutes les touches sont revenues à leurs valeurs par défaut.",
@@ -5436,7 +5438,9 @@
       "No key": "Aucune touche",
       "(removed; default %s)": "(retirée ; par défaut %s)",
       "\"%s\" no longer has a key.": "« %s » n’a plus de touche.",
-      "Find a command to bind": "Trouver une commande à associer"
+      "Find a command to bind": "Trouver une commande à associer",
+      "Choose Change, then press the new key. A key must include Ctrl or Alt (the function keys can stand alone). Escape cancels. Your keys are kept with your account on the server and apply at once.": "Choisissez Modifier, puis appuyez sur la nouvelle touche. Une touche doit inclure Ctrl ou Alt (les touches de fonction peuvent être utilisées seules). Échap annule. Vos touches sont conservées avec votre compte sur le serveur et s’appliquent immédiatement.",
+      "The server did not accept your keys. They are kept in this browser only until it does.": "Le serveur n’a pas accepté vos touches. Elles ne sont conservées que dans ce navigateur, jusqu’à ce qu’il les accepte."
     },
     "de": {
       "Data Navigator": "Daten-Navigator",
@@ -6233,7 +6237,6 @@
       "That key is needed for moving around and closing things.": "Diese Taste wird zum Navigieren und Schließen benötigt.",
       "%s is already used by \"%s\". Choose another key.": "%s wird bereits von „%s“ verwendet. Wählen Sie eine andere Taste.",
       "\"%s\" is now %s.": "„%s“ ist jetzt %s.",
-      "Choose Change, then press the new key. A key must include Ctrl or Alt (the function keys can stand alone). Escape cancels. Your keys are kept in this browser and apply at once.": "Wählen Sie „Ändern“ und drücken Sie dann die neue Taste. Eine Taste muss Strg oder Alt enthalten (Funktionstasten können allein stehen). Esc bricht ab. Ihre Tasten werden in diesem Browser gespeichert und gelten sofort.",
       "Find a command or key": "Befehl oder Taste suchen",
       "Reset all": "Alle zurücksetzen",
       "All keys are back to their defaults.": "Alle Tasten sind wieder auf ihren Standardwerten.",
@@ -6275,7 +6278,9 @@
       "No key": "Keine Taste",
       "(removed; default %s)": "(entfernt; Standard %s)",
       "\"%s\" no longer has a key.": "„%s“ hat keine Taste mehr.",
-      "Find a command to bind": "Befehl zum Belegen suchen"
+      "Find a command to bind": "Befehl zum Belegen suchen",
+      "Choose Change, then press the new key. A key must include Ctrl or Alt (the function keys can stand alone). Escape cancels. Your keys are kept with your account on the server and apply at once.": "Wählen Sie „Ändern“ und drücken Sie dann die neue Taste. Eine Taste muss Strg oder Alt enthalten (Funktionstasten können allein stehen). Esc bricht ab. Ihre Tasten werden mit Ihrem Konto auf dem Server gespeichert und gelten sofort.",
+      "The server did not accept your keys. They are kept in this browser only until it does.": "Der Server hat Ihre Tasten nicht angenommen. Sie werden nur in diesem Browser gespeichert, bis er sie annimmt."
     },
     "id": {
       "Data Navigator": "Navigator Data",
@@ -7072,7 +7077,6 @@
       "That key is needed for moving around and closing things.": "Tombol itu diperlukan untuk berpindah dan menutup.",
       "%s is already used by \"%s\". Choose another key.": "%s sudah digunakan oleh \"%s\". Pilih tombol lain.",
       "\"%s\" is now %s.": "\"%s\" sekarang %s.",
-      "Choose Change, then press the new key. A key must include Ctrl or Alt (the function keys can stand alone). Escape cancels. Your keys are kept in this browser and apply at once.": "Pilih Ubah, lalu tekan tombol baru. Tombol harus menyertakan Ctrl atau Alt (tombol fungsi boleh sendirian). Esc membatalkan. Tombol Anda disimpan di peramban ini dan berlaku seketika.",
       "Find a command or key": "Cari perintah atau tombol",
       "Reset all": "Atur ulang semua",
       "All keys are back to their defaults.": "Semua tombol kembali ke bawaannya.",
@@ -7114,7 +7118,9 @@
       "No key": "Tanpa tombol",
       "(removed; default %s)": "(dihapus; bawaan %s)",
       "\"%s\" no longer has a key.": "\"%s\" tidak lagi memiliki tombol.",
-      "Find a command to bind": "Cari perintah untuk diberi tombol"
+      "Find a command to bind": "Cari perintah untuk diberi tombol",
+      "Choose Change, then press the new key. A key must include Ctrl or Alt (the function keys can stand alone). Escape cancels. Your keys are kept with your account on the server and apply at once.": "Pilih Ubah, lalu tekan tombol baru. Tombol harus menyertakan Ctrl atau Alt (tombol fungsi boleh sendirian). Esc membatalkan. Tombol Anda disimpan bersama akun Anda di server dan berlaku seketika.",
+      "The server did not accept your keys. They are kept in this browser only until it does.": "Server tidak menerima tombol Anda. Tombol hanya disimpan di peramban ini sampai server menerimanya."
     },
     "it": {
       "Data Navigator": "Navigatore dati",
@@ -7911,7 +7917,6 @@
       "That key is needed for moving around and closing things.": "Quel tasto serve per spostarsi e chiudere le finestre.",
       "%s is already used by \"%s\". Choose another key.": "%s è già usato da “%s”. Scegli un altro tasto.",
       "\"%s\" is now %s.": "“%s” ora è %s.",
-      "Choose Change, then press the new key. A key must include Ctrl or Alt (the function keys can stand alone). Escape cancels. Your keys are kept in this browser and apply at once.": "Scegli Cambia, quindi premi il nuovo tasto. Un tasto deve includere Ctrl o Alt (i tasti funzione possono essere usati da soli). Esc annulla. I tuoi tasti sono salvati in questo browser e valgono subito.",
       "Find a command or key": "Cerca un comando o un tasto",
       "Reset all": "Reimposta tutto",
       "All keys are back to their defaults.": "Tutti i tasti sono tornati ai valori predefiniti.",
@@ -7953,7 +7958,9 @@
       "No key": "Nessun tasto",
       "(removed; default %s)": "(rimosso; predefinito %s)",
       "\"%s\" no longer has a key.": "“%s” non ha più un tasto.",
-      "Find a command to bind": "Trova un comando a cui assegnare un tasto"
+      "Find a command to bind": "Trova un comando a cui assegnare un tasto",
+      "Choose Change, then press the new key. A key must include Ctrl or Alt (the function keys can stand alone). Escape cancels. Your keys are kept with your account on the server and apply at once.": "Scegli Cambia, quindi premi il nuovo tasto. Un tasto deve includere Ctrl o Alt (i tasti funzione possono essere usati da soli). Esc annulla. I tuoi tasti sono salvati con il tuo account sul server e valgono subito.",
+      "The server did not accept your keys. They are kept in this browser only until it does.": "Il server non ha accettato i tuoi tasti. Restano salvati solo in questo browser finché non li accetta."
     },
     "ja": {
       "Data Navigator": "データナビゲーター",
@@ -8750,7 +8757,6 @@
       "That key is needed for moving around and closing things.": "このキーは移動や閉じる操作に必要です。",
       "%s is already used by \"%s\". Choose another key.": "%s はすでに「%s」で使われています。別のキーを選んでください。",
       "\"%s\" is now %s.": "「%s」は現在 %s です。",
-      "Choose Change, then press the new key. A key must include Ctrl or Alt (the function keys can stand alone). Escape cancels. Your keys are kept in this browser and apply at once.": "[変更] を選び、新しいキーを押してください。キーには Ctrl または Alt を含める必要があります(ファンクションキーは単独で使えます)。Esc で取り消します。キーはこのブラウザーに保存され、すぐに反映されます。",
       "Find a command or key": "コマンドまたはキーを検索",
       "Reset all": "すべてリセット",
       "All keys are back to their defaults.": "すべてのキーが既定に戻りました。",
@@ -8792,7 +8798,9 @@
       "No key": "キーなし",
       "(removed; default %s)": "(外しました。既定は %s)",
       "\"%s\" no longer has a key.": "「%s」のキーを外しました。",
-      "Find a command to bind": "割り当てるコマンドを検索"
+      "Find a command to bind": "割り当てるコマンドを検索",
+      "Choose Change, then press the new key. A key must include Ctrl or Alt (the function keys can stand alone). Escape cancels. Your keys are kept with your account on the server and apply at once.": "[変更] を選び、新しいキーを押してください。キーには Ctrl または Alt を含める必要があります(ファンクションキーは単独で使えます)。Esc で取り消します。キーはサーバー上のアカウントに保存され、すぐに反映されます。",
+      "The server did not accept your keys. They are kept in this browser only until it does.": "サーバーがキーを受け付けませんでした。受け付けられるまで、キーはこのブラウザーにのみ保存されます。"
     },
     "ko": {
       "Data Navigator": "데이터 탐색기",
@@ -9589,7 +9597,6 @@
       "That key is needed for moving around and closing things.": "그 키는 이동과 닫기에 필요합니다.",
       "%s is already used by \"%s\". Choose another key.": "%s은(는) 이미 \"%s\"에서 사용 중입니다. 다른 키를 선택하세요.",
       "\"%s\" is now %s.": "\"%s\"은(는) 이제 %s입니다.",
-      "Choose Change, then press the new key. A key must include Ctrl or Alt (the function keys can stand alone). Escape cancels. Your keys are kept in this browser and apply at once.": "변경을 선택한 다음 새 키를 누르세요. 키에는 Ctrl 또는 Alt가 포함되어야 합니다(기능 키는 단독으로 사용할 수 있습니다). Esc로 취소합니다. 키는 이 브라우저에 저장되고 즉시 적용됩니다.",
       "Find a command or key": "명령 또는 키 찾기",
       "Reset all": "모두 재설정",
       "All keys are back to their defaults.": "모든 키가 기본값으로 돌아갔습니다.",
@@ -9631,7 +9638,9 @@
       "No key": "키 없음",
       "(removed; default %s)": "(제거됨, 기본값 %s)",
       "\"%s\" no longer has a key.": "\"%s\"에는 더 이상 키가 없습니다.",
-      "Find a command to bind": "키를 지정할 명령 찾기"
+      "Find a command to bind": "키를 지정할 명령 찾기",
+      "Choose Change, then press the new key. A key must include Ctrl or Alt (the function keys can stand alone). Escape cancels. Your keys are kept with your account on the server and apply at once.": "변경을 선택한 다음 새 키를 누르세요. 키에는 Ctrl 또는 Alt가 포함되어야 합니다(기능 키는 단독으로 사용할 수 있습니다). Esc로 취소합니다. 키는 서버의 계정에 저장되고 즉시 적용됩니다.",
+      "The server did not accept your keys. They are kept in this browser only until it does.": "서버가 키를 받지 않았습니다. 받을 때까지 키는 이 브라우저에만 저장됩니다."
     },
     "pl": {
       "Data Navigator": "Nawigator danych",
@@ -10428,7 +10437,6 @@
       "That key is needed for moving around and closing things.": "Ten klawisz jest potrzebny do poruszania się i zamykania.",
       "%s is already used by \"%s\". Choose another key.": "%s jest już używany przez „%s”. Wybierz inny klawisz.",
       "\"%s\" is now %s.": "„%s” to teraz %s.",
-      "Choose Change, then press the new key. A key must include Ctrl or Alt (the function keys can stand alone). Escape cancels. Your keys are kept in this browser and apply at once.": "Wybierz Zmień, a następnie naciśnij nowy klawisz. Klawisz musi zawierać Ctrl lub Alt (klawisze funkcyjne mogą występować samodzielnie). Esc anuluje. Twoje klawisze są zapisywane w tej przeglądarce i działają od razu.",
       "Find a command or key": "Znajdź polecenie lub klawisz",
       "Reset all": "Resetuj wszystko",
       "All keys are back to their defaults.": "Wszystkie klawisze wróciły do wartości domyślnych.",
@@ -10470,7 +10478,9 @@
       "No key": "Brak klawisza",
       "(removed; default %s)": "(usunięty; domyślnie %s)",
       "\"%s\" no longer has a key.": "„%s” nie ma już klawisza.",
-      "Find a command to bind": "Znajdź polecenie do przypisania"
+      "Find a command to bind": "Znajdź polecenie do przypisania",
+      "Choose Change, then press the new key. A key must include Ctrl or Alt (the function keys can stand alone). Escape cancels. Your keys are kept with your account on the server and apply at once.": "Wybierz Zmień, a następnie naciśnij nowy klawisz. Klawisz musi zawierać Ctrl lub Alt (klawisze funkcyjne mogą występować samodzielnie). Esc anuluje. Twoje klawisze są zapisywane z Twoim kontem na serwerze i działają od razu.",
+      "The server did not accept your keys. They are kept in this browser only until it does.": "Serwer nie przyjął Twoich klawiszy. Są zapisane tylko w tej przeglądarce, dopóki ich nie przyjmie."
     },
     "pt-BR": {
       "Data Navigator": "Navegador de Dados",
@@ -11267,7 +11277,6 @@
       "That key is needed for moving around and closing things.": "Essa tecla é necessária para navegar e fechar itens.",
       "%s is already used by \"%s\". Choose another key.": "%s já é usada por “%s”. Escolha outra tecla.",
       "\"%s\" is now %s.": "“%s” agora é %s.",
-      "Choose Change, then press the new key. A key must include Ctrl or Alt (the function keys can stand alone). Escape cancels. Your keys are kept in this browser and apply at once.": "Escolha Alterar e pressione a nova tecla. Uma tecla deve incluir Ctrl ou Alt (as teclas de função podem ser usadas sozinhas). Esc cancela. Suas teclas são mantidas neste navegador e valem imediatamente.",
       "Find a command or key": "Localizar um comando ou uma tecla",
       "Reset all": "Redefinir tudo",
       "All keys are back to their defaults.": "Todas as teclas voltaram aos padrões.",
@@ -11309,7 +11318,9 @@
       "No key": "Sem tecla",
       "(removed; default %s)": "(removida; padrão %s)",
       "\"%s\" no longer has a key.": "“%s” não tem mais tecla.",
-      "Find a command to bind": "Encontrar um comando para atribuir uma tecla"
+      "Find a command to bind": "Encontrar um comando para atribuir uma tecla",
+      "Choose Change, then press the new key. A key must include Ctrl or Alt (the function keys can stand alone). Escape cancels. Your keys are kept with your account on the server and apply at once.": "Escolha Alterar e pressione a nova tecla. Uma tecla deve incluir Ctrl ou Alt (as teclas de função podem ser usadas sozinhas). Esc cancela. Suas teclas são mantidas com sua conta no servidor e valem imediatamente.",
+      "The server did not accept your keys. They are kept in this browser only until it does.": "O servidor não aceitou suas teclas. Elas ficam apenas neste navegador até que ele as aceite."
     },
     "ru": {
       "Data Navigator": "Навигатор данных",
@@ -12106,7 +12117,6 @@
       "That key is needed for moving around and closing things.": "Эта клавиша нужна для перемещения и закрытия.",
       "%s is already used by \"%s\". Choose another key.": "%s уже используется командой «%s». Выберите другую клавишу.",
       "\"%s\" is now %s.": "«%s» теперь %s.",
-      "Choose Change, then press the new key. A key must include Ctrl or Alt (the function keys can stand alone). Escape cancels. Your keys are kept in this browser and apply at once.": "Выберите «Изменить» и нажмите новую клавишу. Клавиша должна включать Ctrl или Alt (функциональные клавиши можно использовать отдельно). Esc отменяет. Ваши клавиши хранятся в этом браузере и действуют сразу.",
       "Find a command or key": "Найти команду или клавишу",
       "Reset all": "Сбросить всё",
       "All keys are back to their defaults.": "Все клавиши возвращены к значениям по умолчанию.",
@@ -12148,7 +12158,9 @@
       "No key": "Нет клавиши",
       "(removed; default %s)": "(убрана; по умолчанию %s)",
       "\"%s\" no longer has a key.": "У «%s» больше нет клавиши.",
-      "Find a command to bind": "Найти команду для назначения"
+      "Find a command to bind": "Найти команду для назначения",
+      "Choose Change, then press the new key. A key must include Ctrl or Alt (the function keys can stand alone). Escape cancels. Your keys are kept with your account on the server and apply at once.": "Выберите «Изменить» и нажмите новую клавишу. Клавиша должна включать Ctrl или Alt (функциональные клавиши можно использовать отдельно). Esc отменяет. Ваши клавиши хранятся вместе с вашей учётной записью на сервере и действуют сразу.",
+      "The server did not accept your keys. They are kept in this browser only until it does.": "Сервер не принял ваши клавиши. Пока он их не примет, они хранятся только в этом браузере."
     },
     "es": {
       "Data Navigator": "Navegador de datos",
@@ -12945,7 +12957,6 @@
       "That key is needed for moving around and closing things.": "Esa tecla es necesaria para desplazarse y cerrar elementos.",
       "%s is already used by \"%s\". Choose another key.": "%s ya lo usa «%s». Elija otra tecla.",
       "\"%s\" is now %s.": "«%s» ahora es %s.",
-      "Choose Change, then press the new key. A key must include Ctrl or Alt (the function keys can stand alone). Escape cancels. Your keys are kept in this browser and apply at once.": "Elija Cambiar y pulse la nueva tecla. Una tecla debe incluir Ctrl o Alt (las teclas de función pueden usarse solas). Esc cancela. Sus teclas se guardan en este navegador y se aplican de inmediato.",
       "Find a command or key": "Buscar un comando o una tecla",
       "Reset all": "Restablecer todo",
       "All keys are back to their defaults.": "Todas las teclas han vuelto a sus valores predeterminados.",
@@ -12987,7 +12998,9 @@
       "No key": "Sin tecla",
       "(removed; default %s)": "(quitada; predeterminada %s)",
       "\"%s\" no longer has a key.": "«%s» ya no tiene tecla.",
-      "Find a command to bind": "Buscar un comando al que asignar una tecla"
+      "Find a command to bind": "Buscar un comando al que asignar una tecla",
+      "Choose Change, then press the new key. A key must include Ctrl or Alt (the function keys can stand alone). Escape cancels. Your keys are kept with your account on the server and apply at once.": "Elija Cambiar y pulse la nueva tecla. Una tecla debe incluir Ctrl o Alt (las teclas de función pueden usarse solas). Esc cancela. Sus teclas se guardan con su cuenta en el servidor y se aplican de inmediato.",
+      "The server did not accept your keys. They are kept in this browser only until it does.": "El servidor no aceptó sus teclas. Solo se guardan en este navegador hasta que las acepte."
     },
     "sv": {
       "Data Navigator": "Datanavigator",
@@ -13784,7 +13797,6 @@
       "That key is needed for moving around and closing things.": "Den tangenten behövs för att navigera och stänga saker.",
       "%s is already used by \"%s\". Choose another key.": "%s används redan av ”%s”. Välj en annan tangent.",
       "\"%s\" is now %s.": "”%s” är nu %s.",
-      "Choose Change, then press the new key. A key must include Ctrl or Alt (the function keys can stand alone). Escape cancels. Your keys are kept in this browser and apply at once.": "Välj Ändra och tryck sedan på den nya tangenten. En tangent måste innehålla Ctrl eller Alt (funktionstangenterna kan stå ensamma). Esc avbryter. Dina tangenter sparas i den här webbläsaren och gäller direkt.",
       "Find a command or key": "Sök efter ett kommando eller en tangent",
       "Reset all": "Återställ alla",
       "All keys are back to their defaults.": "Alla tangenter är tillbaka till sina standardvärden.",
@@ -13826,7 +13838,9 @@
       "No key": "Ingen tangent",
       "(removed; default %s)": "(borttagen; standard %s)",
       "\"%s\" no longer has a key.": "”%s” har ingen tangent längre.",
-      "Find a command to bind": "Hitta ett kommando att koppla"
+      "Find a command to bind": "Hitta ett kommando att koppla",
+      "Choose Change, then press the new key. A key must include Ctrl or Alt (the function keys can stand alone). Escape cancels. Your keys are kept with your account on the server and apply at once.": "Välj Ändra och tryck sedan på den nya tangenten. En tangent måste innehålla Ctrl eller Alt (funktionstangenterna kan stå ensamma). Esc avbryter. Dina tangenter sparas med ditt konto på servern och gäller direkt.",
+      "The server did not accept your keys. They are kept in this browser only until it does.": "Servern tog inte emot dina tangenter. De sparas bara i den här webbläsaren tills den gör det."
     }
   }
 };

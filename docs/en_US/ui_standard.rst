@@ -83,13 +83,16 @@ G-2  Every inherited menu action and tool entry point has a provider
      *G-2 is met (owner direction, 2026-12-26).* Browser evidence with real key presses now exists for the inherited
      keys (``progress_reports/audit-2026-12-17/g2-manual-key-checklist.md``, which also lists the defects the presses found
      and fixed: Search Objects, debugger keys and panels, Data Viewer filter keys, Ctrl+O). Users change keys in
-     Settings > Keyboard Shortcuts (kept per browser); ribbon and menu labels come from the same table, so they follow a
+     Settings > Keyboard Shortcuts (kept per user on the server); ribbon and menu labels come from the same table, so they follow a
      user's own keys, and every label and refusal is translated in the 14 non-English catalogs (unreviewed translations).
      Labels for keys nothing handles were removed. Recorded exceptions, none blocking: Ctrl+V into an editable result cell works once the browser allows clipboard access
      (checked 2026-12-26 with real presses; when the browser refuses, the paste now stops with a message instead of
      blanking the cell, covered by a unit test only); the
      last build's real-key pass for the menus was synthetic because the automation stopped delivering key events; Ctrl+C inside the code editor was
-     not tried; per-user storage of keys on the server does not exist (keys are kept per browser). Settings >
+     not tried. Keys are stored per user on the server (the ``keybindings`` user preference,
+     ``/cdeadmin/api/shell/preferences``, bounded and validated there), with a copy in the browser that works before the server answers; the
+     server's copy wins, and keys made in a browser before this existed are uploaded once (checked in the browser on 2026-12-26: see the checklist).
+     Settings >
      Keyboard Shortcuts now puts a key on any registered command (a filter narrows the 1,263 commands) and removes a
      table key without a replacement (checked 2026-12-26: a removed key does nothing with a real press, the default
      returns with Reset, and a user key opened About ScratchRobin; the filter boxes were checked with synthetic input

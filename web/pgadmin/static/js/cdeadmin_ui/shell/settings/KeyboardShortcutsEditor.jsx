@@ -15,6 +15,7 @@ import {Select} from '../../primitives/Choice';
 import {SearchField} from '../../primitives/AdvancedControls';
 import {Banner} from '../../feedback/Indicators';
 import {
+  KEYS_CHANGED_EVENT,
   comboFromEvent,
   effectiveKeys,
   keyConflicts,
@@ -23,6 +24,7 @@ import {
   saveUserKeys,
 } from '../../commands/KeyboardDispatcher';
 import {commandRegistry} from '../../commands/CommandRegistry';
+import {KEYS_SYNC_EVENT} from '../../commands/userKeysSync';
 
 const NEW_KEY = '__new__';
 const MAX_COMMANDS_SHOWN = 200;
@@ -35,7 +37,7 @@ const SCOPE_LABELS = Object.freeze({
 /**
  * Keyboard Shortcuts (G-2): the shared key table with each user's own keys on top. A row's key is changed by pressing the
  * new combination; a combination another command already uses in an overlapping scope is refused, naming that command.
- * Below the table a user can put a key on any registered command (their own keys). Changes are kept in this browser (loadUserKeys/saveUserKeys) and reach every open dispatcher at once.
+ * Below the table a user can put a key on any registered command (their own keys). Changes are kept with the user on the server and in this browser (loadUserKeys/saveUserKeys), and reach every open dispatcher at once.
  */
 export function KeyboardShortcutsEditor({fetchImpl = null}) {
   const [table, setTable] = useState(null);
@@ -52,6 +54,7 @@ export function KeyboardShortcutsEditor({fetchImpl = null}) {
   const [newCommand, setNewCommand] = useState('');
   const [newScope, setNewScope] = useState('global');
   const [commandFilter, setCommandFilter] = useState('');
+  const [syncFailed, setSyncFailed] = useState(false);
   const newRef = useRef({command: '', scope: 'global'});
   newRef.current = {command: newCommand, scope: newScope};
   const commandOptions = useMemo(() => commandRegistry.list()
@@ -65,6 +68,23 @@ export function KeyboardShortcutsEditor({fetchImpl = null}) {
     const chosen = commandOptions.find((option) => option.value === newCommand);
     return [...(chosen && !hits.includes(chosen) ? [chosen] : []), ...hits.slice(0, MAX_COMMANDS_SHOWN)];
   }, [commandOptions, commandFilter, newCommand]);
+
+  // The user's keys arrive from the server after this editor opened (or change in another window): show what is stored now.
+  // Heard also after this editor's own save, which stored what is already shown.
+  useEffect(() => {
+    const reread = () => {
+      const stored = loadUserKeys();
+      setOverrides(stored.overrides);
+      setUserBindings(stored.userBindings);
+    };
+    const onSync = (event) => setSyncFailed(event.detail?.ok === false);
+    window.addEventListener(KEYS_CHANGED_EVENT, reread);
+    window.addEventListener(KEYS_SYNC_EVENT, onSync);
+    return () => {
+      window.removeEventListener(KEYS_CHANGED_EVENT, reread);
+      window.removeEventListener(KEYS_SYNC_EVENT, onSync);
+    };
+  }, []);
 
   useEffect(() => {
     const runFetch = fetchImpl || (typeof fetch === 'function' ? fetch : null);
@@ -157,9 +177,10 @@ export function KeyboardShortcutsEditor({fetchImpl = null}) {
   return (
     <div data-test="keyboard-shortcuts-editor" style={{display: 'flex', flexDirection: 'column', gap: 10}}>
       <div style={{fontSize: '0.78rem', color: 'var(--sr-text-secondary)'}}>
-        {gettext('Choose Change, then press the new key. A key must include Ctrl or Alt (the function keys can stand alone). Escape cancels. Your keys are kept in this browser and apply at once.')}
+        {gettext('Choose Change, then press the new key. A key must include Ctrl or Alt (the function keys can stand alone). Escape cancels. Your keys are kept with your account on the server and apply at once.')}
       </div>
       {loadError && <Banner intent="warning">{loadError}</Banner>}
+      {syncFailed && <Banner intent="warning">{gettext('The server did not accept your keys. They are kept in this browser only until it does.')}</Banner>}
       {message && <Banner intent={message.intent}>{message.text}</Banner>}
       <div style={{display: 'flex', gap: 8, alignItems: 'flex-end'}}>
         <div style={{flex: 1}}>
