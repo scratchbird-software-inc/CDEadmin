@@ -9,7 +9,7 @@
 
 import {useEffect} from 'react';
 import getApiInstance from '../../api_instance';
-import {KeyboardDispatcher, createScopeTracker, loadUserKeys} from './KeyboardDispatcher';
+import {KEYS_CHANGED_EVENT, KeyboardDispatcher, USER_KEYS_STORAGE, createScopeTracker, loadUserKeys} from './KeyboardDispatcher';
 
 const KEYBINDINGS_URL = '/cdeadmin/api/ui/keybindings';
 
@@ -22,6 +22,7 @@ export function useToolKeyboard(notify) {
   useEffect(() => {
     const dispatcher = new KeyboardDispatcher({table: {bindings: []}, user: loadUserKeys(), notify: (message) => notify?.(message)});
     let live = true;
+    let loadedTable = {bindings: []};
     let request = null;
     try {
       request = getApiInstance()?.get?.(KEYBINDINGS_URL);
@@ -31,9 +32,17 @@ export function useToolKeyboard(notify) {
     Promise.resolve(request).then((response) => {
       const table = response?.data?.data;
       if(live && response?.data?.success === 1 && Array.isArray(table?.bindings)) {
+        loadedTable = table;
         dispatcher.setTable(table, loadUserKeys());
       }
     }).catch(() => {});
+    const onKeysChanged = () => dispatcher.setTable(loadedTable, loadUserKeys());
+    window.addEventListener(KEYS_CHANGED_EVENT, onKeysChanged);
+    // Another window of the same app (the debugger runs in a frame) hears the change through storage.
+    const onStorage = (event) => {
+      if(event.key === USER_KEYS_STORAGE) onKeysChanged();
+    };
+    window.addEventListener('storage', onStorage);
     const scopes = createScopeTracker(window);
     const onKeyDown = (event) => {
       dispatcher.handle(event, scopes.scopeFor(event)).catch(() => {});
@@ -43,6 +52,8 @@ export function useToolKeyboard(notify) {
       live = false;
       scopes.dispose();
       window.removeEventListener('keydown', onKeyDown);
+      window.removeEventListener(KEYS_CHANGED_EVENT, onKeysChanged);
+      window.removeEventListener('storage', onStorage);
     };
   }, []);
 }

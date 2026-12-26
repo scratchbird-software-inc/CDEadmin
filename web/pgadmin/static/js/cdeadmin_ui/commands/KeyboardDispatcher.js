@@ -162,10 +162,83 @@ export function loadUserKeys(storage = globalThis.localStorage) {
   }
 }
 
+export const KEYS_CHANGED_EVENT = 'cdeadmin:keys-changed';
+
 export function saveUserKeys(keys, storage = globalThis.localStorage) {
   storage?.setItem(USER_KEYS_STORAGE, JSON.stringify({
     overrides: keys.overrides ?? {}, userBindings: keys.userBindings ?? [],
   }));
+  // Open dispatchers (the shell's, the debugger's) re-read the keys at once, so a change needs no restart.
+  globalThis.window?.dispatchEvent?.(new Event(KEYS_CHANGED_EVENT));
+}
+
+const CODE_NAMES = Object.freeze({BracketLeft: '[', BracketRight: ']', Slash: '/'});
+const MODIFIER_KEYS = new Set(['Control', 'Shift', 'Alt', 'Meta', 'AltGraph', 'OS', 'Dead']);
+
+/** The text form ("Alt+Shift+F") of the combination a key event stands for; null while only a modifier is held. */
+export function comboFromEvent(event) {
+  if(!event || MODIFIER_KEYS.has(event.key)) return null;
+  let key = null;
+  const code = String(event.code ?? '');
+  if(/^Key[A-Z]$/.test(code)) key = code.slice(3);
+  else if(/^Digit[0-9]$/.test(code)) key = code.slice(5);
+  else if(CODE_NAMES[code]) key = CODE_NAMES[code];
+  else if(event.key === ' ') key = 'Space';
+  else if(event.key?.length === 1) key = event.key.toUpperCase();
+  else key = event.key;
+  if(!key) return null;
+  const parts = [];
+  if(event.ctrlKey) parts.push('Ctrl');
+  if(event.metaKey) parts.push('Meta');
+  if(event.altKey) parts.push('Alt');
+  if(event.shiftKey) parts.push('Shift');
+  return [...parts, key].join('+');
+}
+
+/** Why a combination cannot be a command key (it would break typing or navigation), or '' when it can. */
+export function keyRejection(text) {
+  let combo;
+  try {
+    combo = parseCombo(text);
+  } catch {
+    return 'That is not a key combination.';
+  }
+  const withModifier = combo.ctrl || combo.meta || combo.mod || combo.alt;
+  if(/^F([1-9]|1[0-2])$/.test(combo.key.toUpperCase?.() ?? '')) return '';
+  if(!withModifier) return 'Hold Ctrl or Alt with the key (only the function keys can stand alone).';
+  if(['Tab', 'Escape', 'Enter', ' '].includes(combo.key) && !combo.ctrl && !combo.alt && !combo.meta) {
+    return 'That key is needed for moving around and closing things.';
+  }
+  return '';
+}
+
+/** Two combinations are the same key when everything that selects them matches (Mod counts as Ctrl). */
+export function comboSignature(combo) {
+  return [combo.ctrl || combo.mod, combo.meta, combo.alt, combo.shift, combo.code ?? String(combo.key).toLowerCase()].join('|');
+}
+
+export function effectiveKeys(binding, overrides = {}) {
+  return overrides[binding.id] ? [overrides[binding.id]] : [binding.key, ...(binding.aliases ?? [])].filter(Boolean);
+}
+
+/** The other active bindings that the combination would collide with: the same scope, or either one global. */
+export function keyConflicts(table, overrides, bindingId, text) {
+  let wanted;
+  try {
+    wanted = comboSignature(parseCombo(text));
+  } catch {
+    return [];
+  }
+  const own = (table?.bindings ?? []).find((binding) => binding.id === bindingId);
+  return (table?.bindings ?? []).filter((other) => other.id !== bindingId && other.status === 'active' &&
+    (!own || own.scope === other.scope || own.scope === 'global' || other.scope === 'global') &&
+    effectiveKeys(other, overrides).some((key) => {
+      try {
+        return comboSignature(parseCombo(key)) === wanted;
+      } catch {
+        return false;
+      }
+    }));
 }
 
 export class KeyboardDispatcher {

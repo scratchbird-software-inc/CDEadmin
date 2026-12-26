@@ -23,11 +23,11 @@ import {
   readBranchedTreePreferences,
   writeBranchedTreePreferences,
 } from '../navigation/ScratchBranchedTree';
-import {ScratchFilterTable} from '../data/beautiful/ScratchFilterTable';
 import {
   readDefaultQueryLimits,
   writeDefaultQueryLimits,
 } from '../query/QueryExecutionController';
+import {KeyboardShortcutsEditor} from './settings/KeyboardShortcutsEditor';
 import {ColorSchemesAndFontsEditor} from './settings/ColorSchemesAndFontsEditor';
 import {ActionMenuToolbarEditor} from './settings/ActionMenuToolbarEditor';
 import {SecurityAccessEditor} from './settings/SecurityAccessEditor';
@@ -38,15 +38,6 @@ import {
 } from '../navigation/FormReference';
 
 const EXTRA_PREFS_STORAGE_KEY = 'scratchrobin.preferences.domains.v1';
-
-const SHORTCUT_REFERENCE_ROWS = Object.freeze([
-  {id: 'sc.run', action: 'Execute Query / Statement', scope: 'Query Surfaces', shortcut: 'F5 / Ctrl+Enter'},
-  {id: 'sc.pause', action: 'Pause Step Cursor Fetch', scope: 'Query Surfaces', shortcut: 'Ctrl+Shift+P'},
-  {id: 'sc.cancel', action: 'Cancel Running Query', scope: 'Query Surfaces', shortcut: 'Alt+Break / Esc'},
-  {id: 'sc.left', action: 'Toggle Left Side Drawer (3a)', scope: 'Workbench Shell', shortcut: 'Ctrl+B'},
-  {id: 'sc.right', action: 'Toggle Right Object Properties (3c)', scope: 'Workbench Shell', shortcut: 'Ctrl+I'},
-  {id: 'sc.palette', action: 'Open Command Palette', scope: 'Workbench Shell', shortcut: 'Ctrl+K'},
-]);
 
 const DEFAULT_EXPANDED_BRANCHES = Object.freeze([
   'branch:workbench',
@@ -229,7 +220,7 @@ const PAGE_HELP_SUMMARY = Object.freeze({
   menus:
     'Customize top-level menus, application menus, tabbed iconbars, quick-access strips, and semantic icons.',
   shortcuts:
-    'Review workbench and query execution keyboard shortcuts.',
+    'See every keyboard shortcut and change the keys you want different.',
   engines:
     'Enable or disable database engine connectors shown in Data Navigator and configure optional local tool paths.',
   queries:
@@ -1234,17 +1225,8 @@ export function ScratchPreferencesDialog({
 
               {/* Keyboard Shortcuts (single form, no top tabs needed) */}
               {selectedPageId === 'shortcuts' && (
-                <SettingsGroup title={gettext('Workbench & Query Surface Shortcuts')}>
-                  <ScratchFilterTable
-                    title={gettext('Keyboard Shortcuts')}
-                    columns={[
-                      {key: 'action', label: gettext('Action')},
-                      {key: 'scope', label: gettext('Scope'), chip: true},
-                      {key: 'shortcut', label: gettext('Shortcut'), mono: true},
-                    ]}
-                    rows={SHORTCUT_REFERENCE_ROWS}
-                    maxHeight={320}
-                  />
+                <SettingsGroup title={gettext('Keyboard Shortcuts')}>
+                  <KeyboardShortcutsEditor fetchImpl={fetchImpl} />
                 </SettingsGroup>
               )}
 

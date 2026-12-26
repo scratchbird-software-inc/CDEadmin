@@ -10,7 +10,7 @@
 import {useEffect, useRef} from 'react';
 import getApiInstance from '../../api_instance';
 import {commandRegistry} from '../commands/CommandRegistry';
-import {KeyboardDispatcher, createScopeTracker, loadUserKeys} from '../commands/KeyboardDispatcher';
+import {KEYS_CHANGED_EVENT, KeyboardDispatcher, USER_KEYS_STORAGE, createScopeTracker, loadUserKeys} from '../commands/KeyboardDispatcher';
 import {treeKeys} from '../commands/treeKeyProvider';
 
 const KEYBINDINGS_URL = '/cdeadmin/api/ui/keybindings';
@@ -87,6 +87,7 @@ export function useKeyboardDispatch({actionsRegistry, instancesRef, focusedIdRef
       notify: (message) => call().notify(message),
     });
     let live = true;
+    let loadedTable = FALLBACK_TABLE;
     // The table is optional at mount: without an API (or without an answer) the palette key still works.
     let request = null;
     try {
@@ -97,9 +98,17 @@ export function useKeyboardDispatch({actionsRegistry, instancesRef, focusedIdRef
     Promise.resolve(request).then((response) => {
       const table = response?.data?.data;
       if(live && response?.data?.success === 1 && Array.isArray(table?.bindings)) {
+        loadedTable = table;
         dispatcher.setTable(table, loadUserKeys());
       }
     }).catch(() => {});
+    const onKeysChanged = () => dispatcher.setTable(loadedTable, loadUserKeys());
+    window.addEventListener(KEYS_CHANGED_EVENT, onKeysChanged);
+    // Another window of the same app (the debugger runs in a frame) hears the change through storage.
+    const onStorage = (event) => {
+      if(event.key === USER_KEYS_STORAGE) onKeysChanged();
+    };
+    window.addEventListener('storage', onStorage);
     const scopes = createScopeTracker(window);
     const onKeyDown = (event) => {
       dispatcher.handle(event, scopes.scopeFor(event)).catch(() => {});
@@ -109,6 +118,8 @@ export function useKeyboardDispatch({actionsRegistry, instancesRef, focusedIdRef
       live = false;
       scopes.dispose();
       window.removeEventListener('keydown', onKeyDown);
+      window.removeEventListener(KEYS_CHANGED_EVENT, onKeysChanged);
+      window.removeEventListener('storage', onStorage);
     };
   }, []);
 }
