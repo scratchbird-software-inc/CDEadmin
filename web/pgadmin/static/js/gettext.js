@@ -15,6 +15,18 @@ define(['translations', 'sources/cdeadmin_ui/i18n/ui_catalogs', 'sources/cdeadmi
   let catalogRevision = 0;
   const reverseLookup = new Map();
 
+  // A translation that is also an English source string cannot be mapped back: the Swedish word "Redo" is the
+  // translation of "Ready", but "Redo" is also the English command, and mapping it back would show "Ready" in English.
+  // Source strings win, so such a translation is left out of the reverse lookup.
+  const sourceStrings = new Set();
+  Object.keys(BUILTIN_UI_CATALOGS).forEach((loc) => {
+    const cat = BUILTIN_UI_CATALOGS[loc];
+    if (cat && typeof cat === 'object') Object.keys(cat).forEach((msgid) => sourceStrings.add(msgid));
+  });
+  if (translations && typeof translations === 'object') {
+    Object.keys(translations).forEach((msgid) => sourceStrings.add(msgid));
+  }
+
   // Pre-seed reverseLookup across all 15 built-in languages so strings cached
   // in an earlier locale can always be retranslated immediately on switch.
   Object.keys(BUILTIN_UI_CATALOGS).forEach((loc) => {
@@ -22,7 +34,7 @@ define(['translations', 'sources/cdeadmin_ui/i18n/ui_catalogs', 'sources/cdeadmi
     if (!cat || typeof cat !== 'object') return;
     Object.keys(cat).forEach((msgid) => {
       const val = cat[msgid];
-      if (typeof val === 'string' && val && val !== msgid) {
+      if (typeof val === 'string' && val && val !== msgid && !sourceStrings.has(val)) {
         reverseLookup.set(val, msgid);
       }
     });
@@ -32,7 +44,7 @@ define(['translations', 'sources/cdeadmin_ui/i18n/ui_catalogs', 'sources/cdeadmi
   if (translations && typeof translations === 'object') {
     Object.keys(translations).forEach((msgid) => {
       const val = translations[msgid];
-      if (typeof val === 'string' && val && val !== msgid) {
+      if (typeof val === 'string' && val && val !== msgid && !sourceStrings.has(val)) {
         reverseLookup.set(val, msgid);
       }
     });

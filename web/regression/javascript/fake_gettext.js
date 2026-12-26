@@ -17,12 +17,20 @@ let currentLocale = 'en';
 let catalogRevision = 0;
 const reverseLookup = new Map();
 
+// Mirrors pgadmin/static/js/gettext.js: a translation that is also an English source string is not mapped back.
+const sourceStrings = new Set();
+Object.keys(BUILTIN_UI_CATALOGS).forEach((loc) => {
+  const cat = BUILTIN_UI_CATALOGS[loc];
+  if (cat && typeof cat === 'object') Object.keys(cat).forEach((msgid) => sourceStrings.add(msgid));
+});
+Object.keys(translations || {}).forEach((msgid) => sourceStrings.add(msgid));
+
 Object.keys(BUILTIN_UI_CATALOGS).forEach((loc) => {
   const cat = BUILTIN_UI_CATALOGS[loc];
   if (!cat || typeof cat !== 'object') return;
   Object.keys(cat).forEach((msgid) => {
     const val = cat[msgid];
-    if (typeof val === 'string' && val && val !== msgid) {
+    if (typeof val === 'string' && val && val !== msgid && !sourceStrings.has(val)) {
       reverseLookup.set(val, msgid);
     }
   });

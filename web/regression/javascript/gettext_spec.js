@@ -49,3 +49,18 @@ describe('translate', function () {
     });
   });
 });
+
+describe('retranslate', function () {
+  // Swedish translates "Ready" as "Redo", and Indonesian translates "State" as "Status": a translation that is also an
+  // English source string must not be mapped back, or the English UI would show "Ready" for Redo and "State" for Status.
+  it('leaves English source strings alone even when another language uses the same word', function () {
+    expect(gettext.retranslate('Redo')).toBe('Redo');
+    expect(gettext.retranslate('Status')).toBe('Status');
+    expect(gettext.retranslate('Ready')).toBe('Ready');
+  });
+
+  it('still maps a translated string back to its source string', function () {
+    expect(gettext.retranslate('Rétablir')).toBe('Redo');   // French (a word no other language shares with an English string)
+  });
+});
+
