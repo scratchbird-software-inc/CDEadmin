@@ -88,8 +88,8 @@ G-2  Every inherited menu action and tool entry point has a provider
      Labels for keys nothing handles were removed. Recorded exceptions, none blocking: Ctrl+V into an editable result cell works once the browser allows clipboard access
      (checked 2026-12-26 with real presses; when the browser refuses, the paste now stops with a message instead of
      blanking the cell, covered by a unit test only); the
-     last build's real-key pass for the menus was synthetic because the automation stopped delivering key events; Ctrl+C inside the code editor was
-     not tried. Keys are stored per user on the server (the ``keybindings`` user preference,
+     last build's real-key pass for the menus was synthetic because the automation stopped delivering key events. Ctrl+C inside the SQL code
+     editor was tried on 2026-12-26 with a real press: it copies the selected text and the grid's Ctrl+C binding does not take it. Keys are stored per user on the server (the ``keybindings`` user preference,
      ``/cdeadmin/api/shell/preferences``, bounded and validated there), with a copy in the browser that works before the server answers; the
      server's copy wins, and keys made in a browser before this existed are uploaded once (checked in the browser on 2026-12-26: see the checklist).
      Settings >
