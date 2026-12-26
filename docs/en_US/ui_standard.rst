@@ -72,9 +72,11 @@ G-2  Every inherited menu action and tool entry point has a provider
      browse data, debug) from the selected node's own actions, with a stated reason where one does not apply. The
      SQL-editor and results-grid keys (explain, explain with execution, cancel, commit, rollback, open, save, execution
      options, clear, toggle case, apply, export, delete row, paste, filter, quick find) run the action the focused
-     surface registered under the same command name, with the binding's stated reason when it is disabled. Still
-     ``planned``, so this gate stays open: switch panel, the SQL-editor edit options, the form-grid add row, search
-     objects and the eight debugger keys.
+     surface registered under the same command name, with the binding's stated reason when it is disabled. The
+     debugger keys (start, stop, step into, step over, toggle and clear breakpoints, next panel, edit parameter values) run
+     the commands the open debugger registers, from this table instead of the debugger's own preferences. Still
+     ``planned``, so this gate stays open: the SQL-editor edit options, the form-grid add row, search objects and
+     the legacy switch-panel key for the SQL editor.
 G-3  Every Query Tool capability is present in the Data Navigator SQL Editor or
      is recorded as dropped by the owner (Query History, Scratch Pad, Macros,
      Explain options, Notifications, Messages, Data Output, file open/save,

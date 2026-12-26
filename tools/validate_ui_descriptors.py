@@ -330,11 +330,11 @@ def validate_keybindings(schemas=None, doc=None) -> list[str]:
             if owner != ident:
                 errors.append(f"keybindings.{ident}: {combo} is already {owner} in scope {item.get('scope')}")
         target = item.get("target", {})
-        needed = {"tree_role": "suffixes", "shell": "action", "surface": "surface", "capability": "capability"}.get(target.get("kind"))
+        needed = {"tree_role": "suffixes", "shell": "action", "surface": "surface", "tool": "tool", "capability": "capability"}.get(target.get("kind"))
         if needed and needed not in target:
             errors.append(f"keybindings.{ident}: a {target.get('kind')} target needs {needed}")
-        if item.get("status") == "active" and target.get("kind") == "surface" and "command" not in target:
-            errors.append(f"keybindings.{ident}: an active surface key names the surface command it runs")
+        if item.get("status") == "active" and target.get("kind") in ("surface", "tool") and "command" not in target:
+            errors.append(f"keybindings.{ident}: an active {target.get('kind')} key names the command it runs")
     return errors
 
 

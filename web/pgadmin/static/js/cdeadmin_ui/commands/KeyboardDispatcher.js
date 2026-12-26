@@ -20,6 +20,8 @@
  * `userBindings` (a key for any registered command or macro); see loadUserKeys.
  */
 
+import {toolKey} from './toolKeys';
+
 export const KEY_SCOPES = Object.freeze(['global', 'tree', 'editor', 'grid', 'form', 'debugger']);
 export const USER_KEYS_STORAGE = 'cdeadmin.keybindings.user.v1';
 
@@ -255,6 +257,7 @@ export class KeyboardDispatcher {
     }
     if(target.kind === 'tree_role') return this.treeRole(binding, event);
     if(target.kind === 'surface' && target.command) return this.surfaceCommand(binding, event);
+    if(target.kind === 'tool') return this.toolCommand(binding, event);
     if(target.kind === 'command' && this.commands) return this.userCommand(binding, event);
     if(target.kind === 'macro' && this.commands) return this.userMacro(binding, event);
     return 'skip';
@@ -283,6 +286,24 @@ export class KeyboardDispatcher {
     }
     try {
       await registry.execute(id);
+    } catch(error) {
+      this.notify(error?.message || String(error));
+    }
+    return 'done';
+  }
+
+  /* A key for a tool panel (the debugger) runs the command the open tool registered; a disabled one says why. */
+  async toolCommand(binding, event) {
+    const {tool, command, unavailable} = binding.target;
+    const handler = toolKey(tool, command);
+    if(!handler) return 'skip';
+    event.preventDefault();
+    if(handler.enabled && !handler.enabled()) {
+      this.notify(unavailable || 'This command is not available right now.');
+      return 'done';
+    }
+    try {
+      await handler.run();
     } catch(error) {
       this.notify(error?.message || String(error));
     }

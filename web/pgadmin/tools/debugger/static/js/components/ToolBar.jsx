@@ -7,7 +7,7 @@
 //
 //////////////////////////////////////////////////////////////
 
-import { useCallback, useContext, useEffect, useState } from 'react';
+import { useCallback, useContext, useEffect, useRef, useState } from 'react';
 
 import { styled } from '@mui/material/styles';
 
@@ -27,7 +27,7 @@ import url_for from 'sources/url_for';
 import { PgButtonGroup, PgIconButton } from '../../../../../static/js/components/Buttons';
 import { DebuggerContext, DebuggerEventsContext } from './DebuggerComponent';
 import { DEBUGGER_EVENTS, MENUS } from '../DebuggerConstants';
-import { useKeyboardShortcuts } from '../../../../../static/js/custom_hooks';
+import { registerToolKeys } from '../../../../../static/js/cdeadmin_ui/commands/toolKeys';
 
 
 
@@ -121,45 +121,42 @@ export function ToolBar() {
   }, []);
 
 
-  /* Button shortcuts */
-  useKeyboardShortcuts([
-    {
-      shortcut: preferences.btn_step_into,
-      options: {
-        callback: ()=>{!buttonsDisabled[MENUS.STEPINTO] && stepInTODebugger();}
-      }
-    },
-    {
-      shortcut: preferences.btn_step_over,
-      options: {
-        callback: ()=>{!buttonsDisabled[MENUS.STEPOVER] && stepOverDebugger();}
-      }
-    },
-    {
-      shortcut: preferences.btn_start,
-      options: {
-        callback: ()=>{!buttonsDisabled[MENUS.START] && continueDebugger();}
-      }
-    },
-    {
-      shortcut: preferences.btn_toggle_breakpoint,
-      options: {
-        callback: ()=>{!buttonsDisabled[MENUS.TOGGLE_BREAKPOINT] && toggleBreakpoint();}
-      }
-    },
-    {
-      shortcut: preferences.btn_clear_breakpoints,
-      options: {
-        callback: ()=>{!buttonsDisabled[MENUS.CLEAR_ALL_BREAKPOINT] && clearAllBreakpoint();}
-      }
-    },
-    {
-      shortcut: preferences.btn_stop,
-      options: {
-        callback: ()=>{!buttonsDisabled[MENUS.STOP] && stop();}
-      }
-    }
-  ], debuggerCtx.containerRef);
+  /*
+   * Keys come from the shared key table (ui_descriptors/keybindings.json), not from the debugger's own preferences:
+   * the keyboard dispatcher runs these commands while the debugger is open and its panel has focus.
+   */
+  const live = useRef({});
+  live.current = {buttonsDisabled, stepInTODebugger, stepOverDebugger, continueDebugger, toggleBreakpoint, clearAllBreakpoint, stop};
+  useEffect(() => {
+    const ready = (menu) => () => !live.current.buttonsDisabled[menu];
+    const dock = () => debuggerCtx.containerRef?.current;
+    const tabs = () => [...(dock()?.querySelectorAll('.dock-tab') ?? [])];
+    return registerToolKeys('debugger', {
+      start: {run: () => live.current.continueDebugger(), enabled: ready(MENUS.START)},
+      stop: {run: () => live.current.stop(), enabled: ready(MENUS.STOP)},
+      step_into: {run: () => live.current.stepInTODebugger(), enabled: ready(MENUS.STEPINTO)},
+      step_over: {run: () => live.current.stepOverDebugger(), enabled: ready(MENUS.STEPOVER)},
+      toggle_breakpoint: {run: () => live.current.toggleBreakpoint(), enabled: ready(MENUS.TOGGLE_BREAKPOINT)},
+      clear_breakpoints: {run: () => live.current.clearAllBreakpoint(), enabled: ready(MENUS.CLEAR_ALL_BREAKPOINT)},
+      // Next panel: the tab after the selected one, wrapping round.
+      switch_panel: {
+        enabled: () => tabs().length > 1,
+        run: () => {
+          const all = tabs();
+          const at = all.findIndex((tab) => tab.classList.contains('dock-tab-active'));
+          all[(at + 1) % all.length]?.click();
+        },
+      },
+      // The Parameters panel holds the editable values: show it and put the cursor in the first one.
+      edit_grid_values: {
+        enabled: () => tabs().some((tab) => tab.textContent.trim() === gettext('Parameters')),
+        run: () => {
+          tabs().find((tab) => tab.textContent.trim() === gettext('Parameters'))?.click();
+          setTimeout(() => dock()?.querySelector('.dock-panel .dock-content input, .dock-panel .dock-content textarea')?.focus(), 50);
+        },
+      },
+    });
+  }, []);
 
   return (
     <StyledBox>

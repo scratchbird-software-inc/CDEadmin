@@ -34,11 +34,12 @@
       "additionalProperties": false,
       "required": ["kind"],
       "properties": {
-        "kind": {"enum": ["tree_role", "shell", "surface", "capability"]},
+        "kind": {"enum": ["tree_role", "shell", "surface", "tool", "capability"]},
         "suffixes": {"type": "array", "minItems": 1, "items": {"type": "string", "pattern": "^[a-z_]+$"}},
         "unavailable": {"type": "string"},
         "action": {"type": "string"},
         "surface": {"type": "string"},
+        "tool": {"type": "string"},
         "command": {"type": "string", "pattern": "^[a-z_]+$"},
         "capability": {"type": "string"}
       }

@@ -1,6 +1,7 @@
 import {
   KeyboardDispatcher, parseCombo, eventMatches, scopeOfTarget, findRoleActions, loadUserKeys, saveUserKeys, createScopeTracker,
 } from 'sources/cdeadmin_ui/commands/KeyboardDispatcher';
+import {registerToolKeys} from 'sources/cdeadmin_ui/commands/toolKeys';
 import {CommandRegistry} from 'sources/cdeadmin_ui/commands/CommandRegistry';
 import table from '../../../pgadmin/cdeadmin/ui_descriptors/keybindings.json';
 
@@ -268,6 +269,51 @@ describe('surface keys', () => {
 
   it('every active surface key names its command', () => {
     table.bindings.filter((b) => b.status === 'active' && b.target.kind === 'surface').forEach((b) => {
+      expect(b.target.command).toBeTruthy();
+    });
+  });
+});
+
+describe('tool keys', () => {
+  const step = {altKey: true, shiftKey: true, key: 'O', code: 'KeyO'};
+  const run = async (scope = 'debugger') => {
+    const notify = jest.fn();
+    const dispatcher = new KeyboardDispatcher({table, notify});
+    const event = press(step);
+    const claimed = await dispatcher.handle(event, scope);
+    return {claimed, event, notify};
+  };
+
+  it('runs the open debugger\'s command, and the debugger scope beats the Object menu', async () => {
+    const stepOver = jest.fn();
+    const dispose = registerToolKeys('debugger', {step_over: {run: stepOver, enabled: () => true}});
+    const out = await run();
+    dispose();
+    expect(out.claimed).toBe(true);
+    expect(stepOver).toHaveBeenCalledTimes(1);
+  });
+
+  it('says why a disabled debugger command cannot run', async () => {
+    const stepOver = jest.fn();
+    const dispose = registerToolKeys('debugger', {step_over: {run: stepOver, enabled: () => false}});
+    const out = await run();
+    dispose();
+    expect(stepOver).not.toHaveBeenCalled();
+    expect(out.notify).toHaveBeenCalledWith('Stepping is available while the debugger is paused on a line.');
+  });
+
+  it('leaves the key to the next scope once the debugger closes', async () => {
+    const shell = {menu: jest.fn(() => true)};
+    const dispose = registerToolKeys('debugger', {step_over: {run: jest.fn()}});
+    dispose();
+    const dispatcher = new KeyboardDispatcher({table, notify: jest.fn(), shell});
+    await dispatcher.handle(press(step), 'debugger');
+    expect(shell.menu).toHaveBeenCalledWith('object');
+  });
+
+  it('every active tool key names its command', () => {
+    table.bindings.filter((b) => b.target.kind === 'tool').forEach((b) => {
+      expect(b.status).toBe('active');
       expect(b.target.command).toBeTruthy();
     });
   });

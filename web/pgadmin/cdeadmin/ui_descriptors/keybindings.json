@@ -803,11 +803,13 @@
     "debugger.btn_start"
    ],
    "target": {
-    "kind": "capability",
-    "capability": "debugger"
+    "kind": "tool",
+    "tool": "debugger",
+    "command": "start",
+    "unavailable": "The debugger is not waiting to continue."
    },
-   "status": "planned",
-   "note": "Exists only for an engine whose descriptor declares a debugger."
+   "status": "active",
+   "note": "Runs while the debugger panel has focus; the debugger registers these commands when it opens."
   },
   {
    "id": "debugger.step_into",
@@ -818,11 +820,13 @@
     "debugger.btn_step_into"
    ],
    "target": {
-    "kind": "capability",
-    "capability": "debugger"
+    "kind": "tool",
+    "tool": "debugger",
+    "command": "step_into",
+    "unavailable": "Stepping is available while the debugger is paused on a line."
    },
-   "status": "planned",
-   "note": "Exists only for an engine whose descriptor declares a debugger."
+   "status": "active",
+   "note": "Runs while the debugger panel has focus; the debugger registers these commands when it opens."
   },
   {
    "id": "debugger.step_over",
@@ -833,11 +837,13 @@
     "debugger.btn_step_over"
    ],
    "target": {
-    "kind": "capability",
-    "capability": "debugger"
+    "kind": "tool",
+    "tool": "debugger",
+    "command": "step_over",
+    "unavailable": "Stepping is available while the debugger is paused on a line."
    },
-   "status": "planned",
-   "note": "Exists only for an engine whose descriptor declares a debugger."
+   "status": "active",
+   "note": "Runs while the debugger panel has focus; the debugger registers these commands when it opens."
   },
   {
    "id": "debugger.stop",
@@ -848,11 +854,13 @@
     "debugger.btn_stop"
    ],
    "target": {
-    "kind": "capability",
-    "capability": "debugger"
+    "kind": "tool",
+    "tool": "debugger",
+    "command": "stop",
+    "unavailable": "There is no debugging session to stop."
    },
-   "status": "planned",
-   "note": "Exists only for an engine whose descriptor declares a debugger."
+   "status": "active",
+   "note": "Runs while the debugger panel has focus; the debugger registers these commands when it opens."
   },
   {
    "id": "debugger.toggle_breakpoint",
@@ -863,11 +871,13 @@
     "debugger.btn_toggle_breakpoint"
    ],
    "target": {
-    "kind": "capability",
-    "capability": "debugger"
+    "kind": "tool",
+    "tool": "debugger",
+    "command": "toggle_breakpoint",
+    "unavailable": "Breakpoints can be set once the routine is loaded."
    },
-   "status": "planned",
-   "note": "Exists only for an engine whose descriptor declares a debugger."
+   "status": "active",
+   "note": "Runs while the debugger panel has focus; the debugger registers these commands when it opens."
   },
   {
    "id": "debugger.clear_breakpoints",
@@ -878,11 +888,13 @@
     "debugger.btn_clear_breakpoints"
    ],
    "target": {
-    "kind": "capability",
-    "capability": "debugger"
+    "kind": "tool",
+    "tool": "debugger",
+    "command": "clear_breakpoints",
+    "unavailable": "There are no breakpoints to clear."
    },
-   "status": "planned",
-   "note": "Exists only for an engine whose descriptor declares a debugger."
+   "status": "active",
+   "note": "Runs while the debugger panel has focus; the debugger registers these commands when it opens."
   },
   {
    "id": "debugger.edit_grid_values",
@@ -893,11 +905,13 @@
     "debugger.edit_grid_values"
    ],
    "target": {
-    "kind": "capability",
-    "capability": "debugger"
+    "kind": "tool",
+    "tool": "debugger",
+    "command": "edit_grid_values",
+    "unavailable": "This debugger session has no Parameters panel."
    },
-   "status": "planned",
-   "note": "Exists only for an engine whose descriptor declares a debugger."
+   "status": "active",
+   "note": "Runs while the debugger panel has focus; the debugger registers these commands when it opens."
   },
   {
    "id": "debugger.switch_panel",
@@ -908,11 +922,13 @@
     "debugger.switch_panel"
    ],
    "target": {
-    "kind": "capability",
-    "capability": "debugger"
+    "kind": "tool",
+    "tool": "debugger",
+    "command": "switch_panel",
+    "unavailable": "There is only one panel."
    },
-   "status": "planned",
-   "note": "Exists only for an engine whose descriptor declares a debugger."
+   "status": "active",
+   "note": "Runs while the debugger panel has focus; the debugger registers these commands when it opens."
   }
  ],
  "retired": []
