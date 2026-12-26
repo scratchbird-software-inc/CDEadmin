@@ -345,7 +345,7 @@
     "action": "command_palette"
    },
    "status": "planned",
-   "note": "Opens the palette for now; a search scoped to the connection is not built."
+   "note": "Opens the palette for now. The tree toolbar's Search Objects button opens an empty \"Search Objects - undefined\" tab on provider nodes, so a catalog search for the provider tree is not built (finding recorded in progress_reports/audit-2026-12-17)."
   },
   {
    "id": "tree.debug",
@@ -374,11 +374,11 @@
     "sqleditor.btn_add_row"
    ],
    "target": {
-    "kind": "surface",
-    "surface": "grid_add_row"
+    "kind": "shell",
+    "action": "form_add_row"
    },
-   "status": "planned",
-   "note": "Ctrl+Shift+A is Search tabs in browsers, so the default moved."
+   "status": "active",
+   "note": "Adds a row to the grid being edited in the open form (Ctrl+Shift+A is Search tabs in browsers, so the default moved)."
   },
   {
    "id": "editor.find",
@@ -671,10 +671,11 @@
     "sqleditor.btn_edit_options"
    ],
    "target": {
-    "kind": "surface",
-    "surface": "sql_editor"
+    "kind": "shell",
+    "action": "menu:edit"
    },
-   "status": "planned"
+   "status": "active",
+   "note": "Opens the Edit menu of the window, which holds the editing options of the focused surface."
   },
   {
    "id": "sql.switch_panel",
@@ -686,9 +687,11 @@
    ],
    "target": {
     "kind": "surface",
-    "surface": "sql_editor"
+    "surface": "sql_editor",
+    "command": "switch_panel"
    },
-   "status": "planned"
+   "status": "active",
+   "note": "Moves focus to the next pane of the SQL editor: editor, results, right drawer."
   },
   {
    "id": "grid.apply",

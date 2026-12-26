@@ -30,6 +30,21 @@ export const FALLBACK_TABLE = Object.freeze({
  * One keydown listener for the project shell (G-2). The default keys come from the shared table; the
  * handlers below are the shell's own actions. Tree keys are answered by the tree (treeKeyProvider).
  */
+/* The Add button of the grid being edited in the open form: the focused grid first, else the first one that can add. */
+export function addGridRow(event, notify) {
+  const dialog = event?.target?.closest?.('[role="dialog"]') || document.querySelector('[role="dialog"]');
+  const addOf = (grid) => grid?.querySelector('[data-cdeadmin-qa-key$=".add"]');
+  const grids = [...(dialog?.querySelectorAll('[data-cdeadmin-qa-key^="object-editor.grid."]') ?? [])];
+  const own = event?.target?.closest?.('[data-cdeadmin-qa-key^="object-editor.grid."]');
+  const add = addOf(own) || addOf(grids.find((grid) => addOf(grid) && !addOf(grid).disabled));
+  if(!add || add.disabled) {
+    notify('This form has no grid you can add a row to.');
+    return false;
+  }
+  add.click();
+  return true;
+}
+
 export function useKeyboardDispatch({actionsRegistry, instancesRef, focusedIdRef, focusInstance, closeInstance, togglePalette, notify}) {
   const latest = useRef({});
   latest.current = {actionsRegistry, instancesRef, focusedIdRef, focusInstance, closeInstance, togglePalette, notify};
@@ -52,6 +67,7 @@ export function useKeyboardDispatch({actionsRegistry, instancesRef, focusedIdRef
       tab_previous: () => cycle(-1),
       tab_next: () => cycle(1),
       command_palette: () => call().togglePalette(),
+      form_add_row: (event) => addGridRow(event, call().notify),
       menu: (name) => {
         const trigger = document.querySelector(`[role="menubar"] [data-menu-name="${name}"]`);
         if(!trigger) return false;

@@ -74,9 +74,12 @@ G-2  Every inherited menu action and tool entry point has a provider
      options, clear, toggle case, apply, export, delete row, paste, filter, quick find) run the action the focused
      surface registered under the same command name, with the binding's stated reason when it is disabled. The
      debugger keys (start, stop, step into, step over, toggle and clear breakpoints, next panel, edit parameter values) run
-     the commands the open debugger registers, from this table instead of the debugger's own preferences. Still
-     ``planned``, so this gate stays open: the SQL-editor edit options, the form-grid add row, search objects and
-     the legacy switch-panel key for the SQL editor.
+     the commands the open debugger registers, from this table instead of the debugger's own preferences. The form-grid add row,
+     the SQL-editor edit options and switch panel press the open form's grid Add button, open the Edit menu, and move
+     focus between the editor panes. ``tree.search_objects`` stays ``planned`` (it opens the palette): the tree toolbar's
+     Search Objects button opens an empty "Search Objects - undefined" tab on provider nodes, so a catalog search for the
+     provider tree does not exist yet; this and browser evidence for the keys not yet exercised keep the gate open
+     (``progress_reports/audit-2026-12-17/g2-shortcut-inventory.md``).
 G-3  Every Query Tool capability is present in the Data Navigator SQL Editor or
      is recorded as dropped by the owner (Query History, Scratch Pad, Macros,
      Explain options, Notifications, Messages, Data Output, file open/save,

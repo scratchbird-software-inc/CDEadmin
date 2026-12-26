@@ -2,19 +2,27 @@
 
 Copyright (c) 2026 ScratchBird Software Inc. and DDN contributors.
 
-DDN (Diagram Design Notation) is free and open. Two licences apply:
+DDN (Diagram Design Notation) is free and open. Two licences apply. This is
+the licence map:
 
-- **The DDN notation: the `standard/` directory.** The language, codex, profile
-  contracts, presentation and layout rules, utility contracts and conformance
-  set are under the **PostgreSQL License** (see [standard/LICENSE](standard/LICENSE)).
-  Anyone may use, copy, modify and distribute them for any purpose, without fee
-  and without a written agreement, if the copyright notice and licence text stay
-  with them.
-- **The tools: everything else.** The viewer, visual designer and verifier, and
-  DDN's own documentation, examples and website code are licensed under the GNU
-  General Public License, version 2 or (at your option) any later version
-  (`GPL-2.0-or-later`). You may use, study, modify and redistribute them under
-  that licence. See the complete [GPL text](LICENSE).
+| What | Licence | Short name |
+|---|---|---|
+| The notation: everything in `standard/` | PostgreSQL License ([standard/LICENSE](standard/LICENSE)) | `PostgreSQL` |
+| How to build and how to use DDN: `README.md`, `CONTRIBUTING.md`, everything under `docs/`, the package READMEs (`project/ddn/README.md`, `project/ddn/packages/*/README.md`), the example READMEs (`examples/embed/**/README.md`) and the user guides on the website (quick start, language guide, embed guide, the "from Mermaid, DOT and others" guides, the developer documentation, and later the diagram-type teaching pages) | PostgreSQL License ([docs/LICENSE](docs/LICENSE)) | `PostgreSQL` |
+| All source code: `project/ddn`, `tooling`, the converters, the example code files, the website generator and its styling code | GNU General Public License, version 2 or later ([GPL text](LICENSE)) | `GPL-2.0-or-later` |
+| Gallery pictures, the generated website files and the `.ddn` sample files | GNU General Public License, version 2 or later | `GPL-2.0-or-later` |
+| Fonts, icons and other third-party artwork | Their own licences (see Third-party resources below) | their own |
+
+- **The PostgreSQL License** covers the notation and the how-to-build and
+  how-to-use documentation. Anyone may use, copy, modify and distribute them for
+  any purpose, without fee and without a written agreement, if the copyright
+  notice and licence text stay with them.
+- **GPL-2.0-or-later** covers the tools and everything else: the viewer, visual
+  designer and verifier, their source code, the website code, the examples and
+  the gallery. You may use, study, modify and redistribute them under that
+  licence (version 2 or, at your option, any later version).
+
+This is not legal advice.
 
 You are free to make your own tools that read, write or draw DDN, specialised
 for your own needs. The notation puts no limit on them. Code copied from the

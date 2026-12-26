@@ -282,6 +282,7 @@ export default function SqlEditorSurface({
   const instId = instanceScope?.instanceId || 'sql-surface-standalone';
   const surfaceIdRef = useRef(`ss-${instId}`);
   const editorRef = useRef(null);
+  const editorPaneRef = useRef(null);       // the editor pane, the anchor for moving focus between panes
   const editorCommandsRef = useRef(null);   // find, replace, go to line, comment, case: set by the shared editor
   const fileInputRef = useRef(null);
   const canvasApiRef = useRef(null);
@@ -4088,6 +4089,22 @@ export default function SqlEditorSurface({
     const upperCaseId = editorCommand('upper_case', gettext('Uppercase Selection'), (c) => c?.upperCase());
     const lowerCaseId = editorCommand('lower_case', gettext('Lowercase Selection'), (c) => c?.lowerCase());
     const toggleCaseId = editorCommand('toggle_case', gettext('Toggle Case'), (c) => c?.toggleCase());
+    // Move focus to the next pane of this surface: editor, result grid, right drawer.
+    const switchPanelId = reg('switch_panel', 'action.view', gettext('Switch Panel'), () => {
+      const pane = editorPaneRef.current;
+      if (!pane) return;
+      let root = pane.parentElement;
+      while (root?.parentElement && !root.querySelector('[role="grid"]')) root = root.parentElement;
+      const focusable = 'button, input, textarea, select, [tabindex]:not([tabindex="-1"])';
+      const targets = [
+        pane.querySelector('.cm-content'),
+        root?.querySelector('[role="grid"]'),
+        root?.querySelector('[data-cdeadmin-qa-key^="sql-surface-3b"]'),
+      ].filter(Boolean);
+      const at = targets.findIndex((el) => el.contains(document.activeElement));
+      const next = targets[(at + 1) % targets.length];
+      (next?.matches?.(focusable) ? next : next?.querySelector?.(focusable) || next)?.focus?.();
+    });
     const clearEditorId = editorCommand('clear', gettext('Clear Editor'), (c) => c?.clear());
     const askAiId = reg('ask_ai', 'tool.ai', gettext('Ask AI'), () =>
       handlersRef.current.openRightDrawerWith({panel: 'ai'})
@@ -4537,6 +4554,7 @@ export default function SqlEditorSurface({
           {id: `${pfx}.m.clear`, actionId: clearEditorId, label: gettext('Clear Editor'), index: 9},
           {id: `${pfx}.m.sep_edit`, type: 'separator', index: 8},
           {id: `${pfx}.m.fmt`, actionId: formatSqlId, label: gettext('Format SQL'), index: 10},
+          {id: `${pfx}.m.switch_panel`, actionId: switchPanelId, label: gettext('Switch Panel'), index: 11},
           {id: `${pfx}.m.ask_ai`, actionId: askAiId, label: gettext('Ask AI'), index: 12},
           {id: `${pfx}.m.macros`, actionId: macrosId, label: gettext('Macros'), index: 14},
           {id: `${pfx}.m.scratch`, actionId: scratchId, label: gettext('Scratch Pad'), index: 16},
@@ -4795,6 +4813,7 @@ export default function SqlEditorSurface({
   const renderSqlEditorPane = () => (
     <div
       data-cdeadmin-qa-key="sql-surface-editor-pane"
+      ref={editorPaneRef}
       onContextMenu={(e) => {
         e.preventDefault();
         setContextMenuState({
