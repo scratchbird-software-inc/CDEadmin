@@ -309,6 +309,19 @@ export default class CustomEditorView extends EditorView {
     return state.selection.ranges.map((range)=>state.doc.sliceString(range.from, range.to, lineSep)).join(lineSep) ?? '';
   }
 
+  /*
+   * What a copy puts on the clipboard. With text selected it is the selection, in the editor's line ending. With nothing
+   * selected it is the text CodeMirror copies, the line the cursor is on (not an empty string, which would erase what the
+   * user had copied), in the same line ending. `text` is what CodeMirror would copy by itself.
+   */
+  static clipboardText(text, state) {
+    const lineSep = state.facet(eol);
+    if(state.selection.ranges.some((range) => !range.empty)) {
+      return CustomEditorView.getSelectionFromState(state);
+    }
+    return String(text ?? '').split(state.lineBreak).join(lineSep);
+  }
+
   replaceSelection(newValue) {
     this.dispatch(this.state.changeByRange(range => ({
       changes: { from: range.from, to: range.to, insert: newValue },

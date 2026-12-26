@@ -11,6 +11,8 @@
 import { withTheme } from '../fake_theme';
 import CodeMirror from 'sources/components/ReactCodeMirror';
 import { syntaxTree } from '@codemirror/language';
+import { EditorView } from '@codemirror/view';
+import CustomEditorView from 'sources/components/ReactCodeMirror/CustomEditorView';
 
 import { render } from '@testing-library/react';
 
@@ -318,6 +320,36 @@ describe('CodeMirrorCustomEditorView', ()=>{
     expect(result.value).toBe('SELECT 2;');
     // from may include the preceding newline (trimmed from value)
     expect(result.to).toBe(stmts[1].to);
+  });
+
+
+  describe('what a copy puts on the clipboard', ()=>{
+    // what the editor's own filter makes of the text CodeMirror would copy
+    const filtered = (text)=>editor.state.facet(EditorView.clipboardOutputFilter)
+      .reduce((value, filter)=>filter(value, editor.state), text);
+
+    it('is the selected text when something is selected', ()=>{
+      cmRerender({value: 'select 1\nfrom t'});
+      editor.dispatch({selection: {anchor: 2, head: 6}});
+      expect(filtered('anything CodeMirror would copy')).toBe('lect');
+    });
+
+    it('is the line the cursor is on when nothing is selected, never an empty string', ()=>{
+      cmRerender({value: 'select 1\nfrom t'});
+      editor.dispatch({selection: {anchor: 11}});
+      expect(editor.state.selection.main.empty).toBe(true);
+      expect(filtered('from t')).toBe('from t');
+      expect(CustomEditorView.clipboardText('', editor.state)).toBe('');   // CodeMirror had nothing to copy
+    });
+
+    it('keeps the editor line ending in what it copies', ()=>{
+      cmRerender({value: 'a\nb\nc'});
+      editor.setEOL('\r\n');
+      expect(editor.getEOL()).toBe('\r\n');
+      expect(CustomEditorView.clipboardText('a\nb', editor.state)).toBe('a\r\nb');
+      editor.dispatch({selection: {anchor: 0, head: 3}});
+      expect(CustomEditorView.clipboardText('ignored', editor.state)).toBe('a\r\nb');   // a selection too
+    });
   });
 
 });

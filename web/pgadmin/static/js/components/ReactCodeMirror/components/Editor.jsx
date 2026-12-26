@@ -159,7 +159,7 @@ const defaultExtensions = [
   }),
   autoCompleteCompartment.of([]),
   EditorView.clipboardOutputFilter.of((text, state)=>{
-    return CustomEditorView.getSelectionFromState(state);
+    return CustomEditorView.clipboardText(text, state);
   }),
 ];
 
