@@ -141,6 +141,8 @@ function NavigationMenuCardItem({item, locale, actionsRegistry, compact = false}
   const checked =
     typeof item.checked === 'boolean' ? item.checked : resolvedAction?.checked;
   const hasCheck = typeof checked === 'boolean';
+  // The key comes from the shared key table (a user's own key included) through the action; a fixed key stays a fallback.
+  const shortcut = resolvedAction?.shortcut || item.shortcut;
   const hasSub = Array.isArray(item.items) && item.items.length > 0;
   const descId = hint ? `${uid}-desc` : undefined;
   const role = hasCheck ? 'menuitemcheckbox' : 'menuitem';
@@ -196,12 +198,12 @@ function NavigationMenuCardItem({item, locale, actionsRegistry, compact = false}
             </span>
           )}
         </span>
-        {(hasCheck || item.shortcut || hasSub) && (
+        {(hasCheck || shortcut || hasSub) && (
           <span className="sr-nav-card-meta" aria-hidden="true">
             {hasCheck && (
               <span className="sr-nav-check-badge">{checked ? '✓' : ''}</span>
             )}
-            {item.shortcut && <kbd className="sr-nav-shortcut">{item.shortcut}</kbd>}
+            {shortcut && <kbd className="sr-nav-shortcut">{shortcut}</kbd>}
             {hasSub && <span>{subExpanded ? '▾' : '▸'}</span>}
           </span>
         )}

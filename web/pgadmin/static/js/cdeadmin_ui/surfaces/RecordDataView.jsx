@@ -7,6 +7,7 @@
 //
 //////////////////////////////////////////////////////////////
 
+import {keyLabelFor} from '../commands/keyLabels';
 import {useEffect, useMemo, useRef, useState} from 'react';
 import PropTypes from 'prop-types';
 import gettext from 'sources/gettext';
@@ -1694,7 +1695,7 @@ export default function RecordDataView({model}) {
               {
                 id: 'copy',
                 label: gettext('Copy'),
-                shortcut: 'Ctrl+C',
+                shortcut: keyLabelFor('ds.menu.copy'),
                 action: () => invokeCopy('auto'),
               },
               {

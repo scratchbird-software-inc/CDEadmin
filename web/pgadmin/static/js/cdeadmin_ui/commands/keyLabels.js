@@ -22,10 +22,19 @@ export function setKeyLabelSource(table, user = {}) {
   source = {table, overrides: user?.overrides ?? {}};
 }
 
+// Execute Statement / Execute Script are run by the editor's own key handling, so their bindings name no command;
+// the actions still take their labels from them.
+const BINDING_OF_ACTION = Object.freeze({exec_stmt: 'sql.execute_statement', exec_script: 'sql.execute_script'});
+
 function bindingFor(actionId) {
   const id = String(actionId ?? '');
+  const alias = BINDING_OF_ACTION[id.split('.').pop()];
+  if(alias && PREFIXES.some((prefix) => id.startsWith(`${prefix}.`))) {
+    return (source.table?.bindings ?? []).find((binding) => binding.id === alias && ['active', 'surface'].includes(binding.status));
+  }
   return (source.table?.bindings ?? []).find((binding) => {
     if(binding.status !== 'active') return false;
+    if(binding.target?.kind === 'shell') return id === `shell.${binding.target.action}`;
     const {kind, command} = binding.target ?? {};
     if(!command) return false;
     if(kind === 'surface') return PREFIXES.some((prefix) => id.startsWith(`${prefix}.`)) && id.endsWith(`.${command}`);

@@ -64,4 +64,15 @@ describe('key labels for actions', () => {
     setKeyLabelSource(keyTable, {overrides: {'grid.bookmark': 'Alt+Shift+K'}});
     expect(keyLabelFor('ds.7.bookmark_toggle')).toBe('Alt+Shift+K');
   });
+
+  it('labels Execute Statement/Script, the command palette and Delete Row from the table', () => {
+    setKeyLabelSource(keyTable, {});
+    expect(keyLabelFor('sql-surf.4.exec_stmt')).toBe('F9');
+    expect(keyLabelFor('sql-surf.4.exec_script')).toBe('F5');
+    expect(keyLabelFor('shell.command_palette')).toBe('Ctrl+K');
+    expect(keyLabelFor('ds.4.delete_row')).toBe('Ctrl+Delete');
+    setKeyLabelSource(keyTable, {overrides: {'sql.execute_statement': 'Alt+Shift+E'}});
+    expect(keyLabelFor('sql-surf.4.exec_stmt')).toBe('Alt+Shift+E');
+    expect(keyLabelFor('ds.4.refresh')).toBe('');
+  });
 });

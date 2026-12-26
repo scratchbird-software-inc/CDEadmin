@@ -7,6 +7,7 @@
 //
 //////////////////////////////////////////////////////////////
 
+import {keyLabelFor} from '../commands/keyLabels';
 import {setQuickQueryShortcut, useQuickQueryShortcuts} from '../editors/QuickQueryShortcuts';
 import {postIntent as postQueryDatasourceIntent} from '../modules/bi_jobs/queryIntent';
 import {
@@ -3737,7 +3738,6 @@ export default function SqlEditorSurface({
       gettext('Execute Statement'),
       () => handlersRef.current.runSql('statement'),
       {
-        shortcut: 'F9',
         status: executing ? T_ACTION_STATUS.DISABLED : T_ACTION_STATUS.ENABLED,
         hint: gettext('Execute selection or statement at cursor'),
       }
@@ -3748,7 +3748,6 @@ export default function SqlEditorSurface({
       gettext('Execute Script'),
       () => handlersRef.current.runSql('script'),
       {
-        shortcut: 'F5',
         status: executing ? T_ACTION_STATUS.DISABLED : T_ACTION_STATUS.ENABLED,
         hint: gettext('Execute full script with active terminator / SET TERM'),
       }
@@ -4512,8 +4511,8 @@ export default function SqlEditorSurface({
         index: PROJECT_TOP_MENU_INDICES.CONTEXT_PRIMARY, // 15
         label: gettext('Query'),
         items: [
-          {id: `${pfx}.m.exec_stmt`, actionId: execStmtId, label: gettext('Execute Statement'), shortcut: 'F9', index: 10},
-          {id: `${pfx}.m.exec_script`, actionId: execScriptId, label: gettext('Execute Script'), shortcut: 'F5', index: 20},
+          {id: `${pfx}.m.exec_stmt`, actionId: execStmtId, label: gettext('Execute Statement'), index: 10},
+          {id: `${pfx}.m.exec_script`, actionId: execScriptId, label: gettext('Execute Script'), index: 20},
           {id: `${pfx}.m.explain`, actionId: explainId, label: gettext('Explain / Plan'), index: 30},
           {id: `${pfx}.m.explain_analyze`, actionId: explainAnalyzeId, label: gettext('Explain with Execution'), index: 31},
           ...(prepareId ? [{
@@ -4706,7 +4705,6 @@ export default function SqlEditorSurface({
             id: `${pfx}.m.rename_tab`,
             replacesId: 'shell.window.rename_tab',
             label: gettext('Rename Tab…'),
-            shortcut: 'F2',
             index: 41,
             callback: () => shellRef.current?.requestTabRename?.(instId),
           },
@@ -4836,13 +4834,13 @@ export default function SqlEditorSurface({
             {
               id: 'ctx-exec-stmt',
               label: gettext('Execute Statement'),
-              shortcut: 'F9',
+              shortcut: keyLabelFor('sql-surf.menu.exec_stmt'),
               onSelect: () => runSql('statement'),
             },
             {
               id: 'ctx-exec-script',
               label: gettext('Execute Script'),
-              shortcut: 'F5',
+              shortcut: keyLabelFor('sql-surf.menu.exec_script'),
               onSelect: () => runSql('script'),
             },
             {

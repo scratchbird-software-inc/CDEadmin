@@ -1832,7 +1832,7 @@ export default function DataEditSurface({
       'action.bookmark_toggle',
       gettext('Bookmark Record (!)'),
       () => handlersRef.current.toggleBookmarkAtRow(),
-      {enabled: rows.length > 0, checked: isCurrentBookmarked, shortcut: 'Ctrl+B'}
+      {enabled: rows.length > 0, checked: isCurrentBookmarked}
     );
     const bookmarkPrevId = reg(
       'bookmark_prev',
@@ -1961,7 +1961,7 @@ export default function DataEditSurface({
       'action.copy',
       gettext('Copy'),
       () => handlersRef.current.copySelection('auto'),
-      {enabled: rows.length > 0, shortcut: 'Ctrl+C'}
+      {enabled: rows.length > 0}
     );
     const cutId = reg(
       'cut',
@@ -2587,7 +2587,6 @@ export default function DataEditSurface({
             actionId: commitId,
             label: gettext('Commit Transaction'),
             iconKey: 'action.commit',
-            shortcut: 'F9',
             index: 10,
             disabled: Boolean(hostData?.autocommit) || (stagedTotal === 0 && !isEditingRow),
           },
@@ -2630,7 +2629,6 @@ export default function DataEditSurface({
             actionId: insRowId,
             label: gettext('Insert Row'),
             iconKey: 'action.add',
-            shortcut: 'Ctrl+Insert',
             disabled: !canInsert,
             index: 60,
           },
@@ -2639,7 +2637,6 @@ export default function DataEditSurface({
             actionId: dupRowId,
             label: gettext('Duplicate Current Row'),
             iconKey: 'action.copy',
-            shortcut: 'Ctrl+D',
             disabled: !(canInsert && Boolean(currentRow)),
             index: 70,
           },
@@ -2648,7 +2645,6 @@ export default function DataEditSurface({
             actionId: delRowId,
             label: gettext('Delete Row'),
             iconKey: 'action.delete',
-            shortcut: 'Ctrl+Delete',
             disabled: !(canDelete && Boolean(currentRow) && !isInsertDraft),
             index: 80,
           },
@@ -2657,7 +2653,6 @@ export default function DataEditSurface({
             actionId: setNullId,
             label: gettext('Set Field to <null>'),
             iconKey: 'action.set_null',
-            shortcut: 'Ctrl+0',
             disabled: !(canMutate && Boolean(activeColName)),
             index: 90,
           },
@@ -2685,10 +2680,10 @@ export default function DataEditSurface({
               {id: `${pfx}.mnu.next_row`, actionId: navNextRowId, label: gettext('Next Row'), iconKey: 'action.nav_next_row', index: 50},
               {id: `${pfx}.mnu.next_page`, actionId: navNextPageId, label: gettext('Next Page'), iconKey: 'action.nav_next_page', index: 60},
               {id: `${pfx}.mnu.last`, actionId: navLastId, label: gettext('Last Record (>|)'), iconKey: 'action.nav_last', index: 70},
-              {id: `${pfx}.mnu.bm_toggle`, actionId: bookmarkToggleId, label: gettext('Toggle Bookmark (!)'), iconKey: 'action.bookmark_toggle', shortcut: 'Ctrl+B', index: 45},
+              {id: `${pfx}.mnu.bm_toggle`, actionId: bookmarkToggleId, label: gettext('Toggle Bookmark (!)'), iconKey: 'action.bookmark_toggle', index: 45},
               {id: `${pfx}.mnu.bm_prev`, actionId: bookmarkPrevId, label: gettext('Previous Bookmark (!<)'), iconKey: 'action.bookmark_prev', index: 74},
               {id: `${pfx}.mnu.bm_next`, actionId: bookmarkNextId, label: gettext('Next Bookmark (!>)'), iconKey: 'action.bookmark_next', index: 76},
-              {id: `${pfx}.mnu.jump`, actionId: jumpRowId, label: gettext('Jump to Row #…'), iconKey: 'action.search', shortcut: 'Ctrl+G', index: 80},
+              {id: `${pfx}.mnu.jump`, actionId: jumpRowId, label: gettext('Jump to Row #…'), iconKey: 'action.search', index: 80},
             ],
           },
           {id: `${pfx}.sep.nav`, type: 'separator', index: 115},
@@ -2697,7 +2692,6 @@ export default function DataEditSurface({
             actionId: refreshId,
             label: gettext('Refresh from Server'),
             iconKey: 'action.refresh',
-            shortcut: 'F5',
             index: 120,
           },
           {
@@ -2761,7 +2755,6 @@ export default function DataEditSurface({
             actionId: quickFindId,
             label: gettext('Quick Find…'),
             iconKey: 'action.search',
-            shortcut: 'Ctrl+F',
             index: 160,
           },
           {
@@ -2915,7 +2908,6 @@ export default function DataEditSurface({
             actionId: `edit.undo.${instId}`,
             label: gettext('Undo'),
             iconKey: 'action.undo',
-            shortcut: 'Ctrl+Z',
             disabled: !(isEditingRow || undoStack.length > 0),
             index: 10,
           },
@@ -2924,7 +2916,6 @@ export default function DataEditSurface({
             actionId: `edit.redo.${instId}`,
             label: gettext('Redo'),
             iconKey: 'action.redo',
-            shortcut: 'Ctrl+Y',
             disabled: redoStack.length === 0,
             index: 20,
           },
@@ -2934,7 +2925,6 @@ export default function DataEditSurface({
             actionId: cutId,
             label: gettext('Cut Cell'),
             iconKey: 'action.cut',
-            shortcut: 'Ctrl+X',
             disabled: !(canMutate && Boolean(activeColName)),
             index: 30,
           },
@@ -2943,7 +2933,6 @@ export default function DataEditSurface({
             actionId: copyId,
             label: gettext('Copy'),
             iconKey: 'action.copy',
-            shortcut: 'Ctrl+C',
             disabled: rows.length === 0,
             index: 40,
           },
@@ -2952,7 +2941,6 @@ export default function DataEditSurface({
             actionId: pasteId,
             label: gettext('Paste'),
             iconKey: 'action.paste',
-            shortcut: 'Ctrl+V',
             disabled: !(canMutate && Boolean(activeColName)),
             index: 50,
           },
@@ -3181,7 +3169,6 @@ export default function DataEditSurface({
             actionId: `file.save.${instId}`,
             label: gettext('Save Layout / Template…'),
             iconKey: 'action.save',
-            shortcut: 'Ctrl+S',
             index: 160,
           },
           {

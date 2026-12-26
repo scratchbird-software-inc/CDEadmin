@@ -2657,7 +2657,6 @@ export function ProjectShellProvider({
       application: 'project',
       defaultText: gettext('Command Palette…'),
       defaultHint: gettext('Search and run actions, open tabs, and settings (Ctrl+K)'),
-      shortcut: 'Ctrl+K',
       status: T_ACTION_STATUS.ENABLED,
       target: {
         kind: T_ACTION_TARGET_KIND.CLIENT,
@@ -2978,7 +2977,6 @@ export function ProjectShellProvider({
         id: 'shell.command_palette',
         actionId: 'shell.command_palette',
         label: gettext('Command Palette…'),
-        shortcut: 'Ctrl+K',
         iconKey: 'action.command_palette',
         index: 25,
         callback: () => actionsRegistry.execute('shell.command_palette'),
@@ -3093,7 +3091,6 @@ export function ProjectShellProvider({
       {
         id: 'shell.window.rename_tab',
         label: gettext('Rename Active Tab…'),
-        shortcut: 'F2',
         iconKey: 'action.edit',
         index: 41,
         disabled: !focusedInstance,
@@ -4332,7 +4329,6 @@ export function ProjectApplicationNotebookBar() {
               }}
             >
               <span>{gettext('Rename Tab…')}</span>
-              <span style={{opacity: 0.65, fontSize: '0.75rem'}}>F2</span>
             </button>
             <button
               type="button"
