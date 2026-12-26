@@ -96,6 +96,7 @@
       "identifier_quote": "\""
     },
     "mariadb-sql": {
+      "explain_analyze": true,
       "result_geometry": {"native_types": ["geometry", "point", "linestring", "polygon", "multipoint", "multilinestring", "multipolygon", "geometrycollection", "geomcollection"]},
       "surface": "mariadb",
       "native_transaction_prepare": true,
@@ -122,6 +123,7 @@
       "identifier_quote": "`"
     },
     "mysql-sql": {
+      "explain_analyze": true,
       "result_geometry": {"native_types": ["geometry", "point", "linestring", "polygon", "multipoint", "multilinestring", "multipolygon", "geometrycollection", "geomcollection"]},
       "surface": "mysql",
       "native_transaction_prepare": true,
@@ -178,6 +180,7 @@
       "identifier_quote": "`"
     },
     "postgresql-sql": {
+      "explain_analyze": true,
       "result_geometry": {"native_types": ["geometry", "geography"]},
       "surface": "postgresql",
       "native_transaction_prepare": true,

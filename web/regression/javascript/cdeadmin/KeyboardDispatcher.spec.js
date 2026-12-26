@@ -207,8 +207,69 @@ describe('shell keys', () => {
   it('lets the narrower scope win: Alt+Shift+F in the grid is the filter, not the System menu', () => {
     const {dispatcher} = build({});
     const event = press({altKey: true, shiftKey: true, code: 'KeyF', key: 'F'});
-    expect(dispatcher.candidates(event, 'grid').map((r) => r.binding.id)).toEqual(['shell.menu_system']);
-    // the grid filter is still planned, so it is not dispatched yet; the wider scope answers
+    expect(dispatcher.candidates(event, 'grid').map((r) => r.binding.id)).toEqual(['grid.filter', 'shell.menu_system']);
+    // a grid without the filter command skips, and the wider scope answers
+  });
+});
+
+describe('surface keys', () => {
+  const registry = (ids, active = 'inst-1') => {
+    const known = new Map(Object.entries(ids));
+    return {
+      getActiveInstance: () => active,
+      has: (id) => known.has(id),
+      resolve: (id) => ({id, enabled: known.get(id).enabled !== false, text: known.get(id).text || id}),
+      execute: jest.fn(async () => ({})),
+    };
+  };
+  const run = async (actions, init, scope, target) => {
+    const notify = jest.fn();
+    const dispatcher = new KeyboardDispatcher({table, notify, actions});
+    const event = press({...init, target});
+    const claimed = await dispatcher.handle(event, scope);
+    return {claimed, event, notify};
+  };
+
+  it('runs the focused grid\'s command on F6', async () => {
+    const actions = registry({'ds.inst-1.commit': {}});
+    const out = await run(actions, {key: 'F6', code: 'F6'}, 'grid');
+    expect(out.claimed).toBe(true);
+    expect(out.event.defaultPrevented).toBe(true);
+    expect(actions.execute).toHaveBeenCalledWith('ds.inst-1.commit');
+  });
+
+  it('falls back to the other surface when the active one has the command (SQL results grid)', async () => {
+    const actions = registry({'sql-surf.inst-1.commit': {}});
+    await run(actions, {key: 'F6', code: 'F6'}, 'grid');
+    expect(actions.execute).toHaveBeenCalledWith('sql-surf.inst-1.commit');
+  });
+
+  it('says why a present command cannot run', async () => {
+    const actions = registry({'sql-surf.inst-1.cancel': {enabled: false}});
+    const out = await run(actions, {altKey: true, shiftKey: true, key: 'C', code: 'KeyC'}, 'editor');
+    expect(actions.execute).not.toHaveBeenCalled();
+    expect(out.notify).toHaveBeenCalledWith('Nothing is running to cancel.');
+  });
+
+  it('leaves the key alone when the focused surface has no such command', async () => {
+    const actions = registry({});
+    const out = await run(actions, {key: 'F6', code: 'F6'}, 'grid');
+    expect(out.claimed).toBe(false);
+    expect(out.event.defaultPrevented).toBe(false);
+  });
+
+  it('never takes a grid key typed into a text field', async () => {
+    const actions = registry({'ds.inst-1.paste': {}});
+    const field = {closest: (selector) => (selector.includes('input') ? {} : null)};
+    const out = await run(actions, {ctrlKey: true, key: 'v', code: 'KeyV'}, 'grid', field);
+    expect(out.claimed).toBe(false);
+    expect(actions.execute).not.toHaveBeenCalled();
+  });
+
+  it('every active surface key names its command', () => {
+    table.bindings.filter((b) => b.status === 'active' && b.target.kind === 'surface').forEach((b) => {
+      expect(b.target.command).toBeTruthy();
+    });
   });
 });
 

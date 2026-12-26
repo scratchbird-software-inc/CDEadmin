@@ -70,7 +70,11 @@ G-2  Every inherited menu action and tool entry point has a provider
      ``ui_descriptors/keybindings.json`` (test ``test_keyboard_shortcut_parity.py``); the shell dispatches the
      application and tree keys (object tree focus, menus, tabs, palette, create, properties, drop, refresh, query,
      browse data, debug) from the selected node's own actions, with a stated reason where one does not apply. The
-     editor, results-grid and debugger keys are decided but ``planned``: this gate stays open until they are built.
+     SQL-editor and results-grid keys (explain, explain with execution, cancel, commit, rollback, open, save, execution
+     options, clear, toggle case, apply, export, delete row, paste, filter, quick find) run the action the focused
+     surface registered under the same command name, with the binding's stated reason when it is disabled. Still
+     ``planned``, so this gate stays open: switch panel, the SQL-editor edit options, the form-grid add row, search
+     objects and the eight debugger keys.
 G-3  Every Query Tool capability is present in the Data Navigator SQL Editor or
      is recorded as dropped by the owner (Query History, Scratch Pad, Macros,
      Explain options, Notifications, Messages, Data Output, file open/save,

@@ -2101,4 +2101,7 @@ they do is re-derived from their intent (``progress_reports/audit-2026-12-17/g2-
    (Ctrl+Shift+W, +A, +M, +R, +U, Ctrl+Alt+L) moved to free Alt+Shift keys; Alt+Shift+1 to 7 open the new menus.
 6. Users can replace any key and can map a key to any registered command or macro.
 7. Debugger keys exist only for an engine whose descriptor declares a debugger.
+8. Surface keys call the surface's own actions (``ds.<instance>.<command>``, ``sql-surf.<instance>.<command>``); a surface
+   adds a key by registering the action, and the key table names it. Commit and apply act on a transaction the user already
+   holds, so they follow rule 4 as the existing toolbar actions do.
 

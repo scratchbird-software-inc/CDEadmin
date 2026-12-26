@@ -233,7 +233,11 @@ keyboard shortcuts for every engine. A binding has an `id`, a `scope` (`global`,
 - `tree_role`: run the action the **selected node declares** whose id ends with one of `suffixes`
   (`resource.<engine>.<kind>.drop` fills `drop`). No such action, or one that is disabled, shows its reason; nothing throws.
 - `shell`: a shell action (menu, tab, palette, focus the tree, refresh the node).
-- `surface` / `capability`: handled by a surface, or present only where an engine declares the capability (debugger).
+- `surface`: with a `command`, run the action the focused surface registered under that name (`ds.<instance>.<command>` for the
+  data grid, `sql-surf.<instance>.<command>` for the SQL editor; the other surface is tried when the first has no such action).
+  A present but disabled action shows the binding's `unavailable` text; a surface without the action leaves the key alone, and
+  a grid key typed into a text field is left to the field. Without a `command` the shared code editor owns the key (`surface` status).
+- `capability`: present only where an engine declares the capability (debugger).
 
 The file holds no engine names; labels may not name an engine or carry a key (`validate_ui_descriptors.py`), and two
 bindings may not share a key in one scope (a narrower scope shadows a wider one: F5 refreshes in the tree and runs the

@@ -21,7 +21,7 @@ describe('shared editor commands', () => {
       render(<Editor value="select abc from t" language="sql" commandsRef={commandsRef} currEditor={(v) => { view = v; }} />);
     });
     expect(Object.keys(commandsRef.current).sort()).toEqual(
-      ['find', 'gotoLine', 'lowerCase', 'replace', 'toggleCase', 'toggleComment', 'upperCase']);
+      ['clear', 'find', 'gotoLine', 'lowerCase', 'replace', 'toggleCase', 'toggleComment', 'upperCase']);
     commandsRef.current.upperCase();                       // nothing selected: nothing changes
     expect(view.getValue()).toBe('select abc from t');
     view.dispatch({selection: {anchor: 7, head: 10}});
@@ -39,5 +39,8 @@ describe('shared editor commands', () => {
     await act(async () => { commandsRef.current.toggleCase(); });
     expect(view.getValue()).toBe('select ABC from t');
     await act(async () => { commandsRef.current.gotoLine(); });
+    // Clear (the Clear Editor key): the whole text goes.
+    await act(async () => { commandsRef.current.clear(); });
+    expect(view.getValue()).toBe('');
   });
 });

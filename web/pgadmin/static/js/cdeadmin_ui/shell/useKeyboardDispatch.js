@@ -30,9 +30,9 @@ export const FALLBACK_TABLE = Object.freeze({
  * One keydown listener for the project shell (G-2). The default keys come from the shared table; the
  * handlers below are the shell's own actions. Tree keys are answered by the tree (treeKeyProvider).
  */
-export function useKeyboardDispatch({instancesRef, focusedIdRef, focusInstance, closeInstance, togglePalette, notify}) {
+export function useKeyboardDispatch({actionsRegistry, instancesRef, focusedIdRef, focusInstance, closeInstance, togglePalette, notify}) {
   const latest = useRef({});
-  latest.current = {instancesRef, focusedIdRef, focusInstance, closeInstance, togglePalette, notify};
+  latest.current = {actionsRegistry, instancesRef, focusedIdRef, focusInstance, closeInstance, togglePalette, notify};
 
   useEffect(() => {
     const call = () => latest.current;
@@ -62,6 +62,12 @@ export function useKeyboardDispatch({instancesRef, focusedIdRef, focusInstance, 
     };
     const dispatcher = new KeyboardDispatcher({
       table: FALLBACK_TABLE, shell, tree: treeKeys, commands: commandRegistry, user: loadUserKeys(),
+      actions: {
+        getActiveInstance: () => call().actionsRegistry?.getActiveInstance?.(),
+        has: (id) => call().actionsRegistry?.has?.(id),
+        resolve: (id) => call().actionsRegistry.resolve(id),
+        execute: (id) => call().actionsRegistry.execute(id),
+      },
       notify: (message) => call().notify(message),
     });
     let live = true;

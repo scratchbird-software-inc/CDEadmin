@@ -3760,6 +3760,16 @@ export default function SqlEditorSurface({
       () => handlersRef.current.runSql('explain'),
       {status: executing ? T_ACTION_STATUS.DISABLED : T_ACTION_STATUS.ENABLED}
     );
+    const explainAnalyzeId = reg(
+      'explain_analyze',
+      'action.explain',
+      gettext('Explain with Execution'),
+      () => handlersRef.current.runSql('explain', false, {analyzeMode: true}),
+      {
+        status: !executing && languageOptions.explain_analyze ? T_ACTION_STATUS.ENABLED : T_ACTION_STATUS.DISABLED,
+        hint: gettext('Run the statement and report the plan with its measured cost'),
+      }
+    );
     const prepareId = languageOptions.native_statement_prepare && reg(
       'prepare_statement',
       'action.prepare_statement',
@@ -4078,6 +4088,7 @@ export default function SqlEditorSurface({
     const upperCaseId = editorCommand('upper_case', gettext('Uppercase Selection'), (c) => c?.upperCase());
     const lowerCaseId = editorCommand('lower_case', gettext('Lowercase Selection'), (c) => c?.lowerCase());
     const toggleCaseId = editorCommand('toggle_case', gettext('Toggle Case'), (c) => c?.toggleCase());
+    const clearEditorId = editorCommand('clear', gettext('Clear Editor'), (c) => c?.clear());
     const askAiId = reg('ask_ai', 'tool.ai', gettext('Ask AI'), () =>
       handlersRef.current.openRightDrawerWith({panel: 'ai'})
     );
@@ -4472,6 +4483,7 @@ export default function SqlEditorSurface({
           {id: `${pfx}.m.exec_stmt`, actionId: execStmtId, label: gettext('Execute Statement'), shortcut: 'F9', index: 10},
           {id: `${pfx}.m.exec_script`, actionId: execScriptId, label: gettext('Execute Script'), shortcut: 'F5', index: 20},
           {id: `${pfx}.m.explain`, actionId: explainId, label: gettext('Explain / Plan'), index: 30},
+          {id: `${pfx}.m.explain_analyze`, actionId: explainAnalyzeId, label: gettext('Explain with Execution'), index: 31},
           ...(prepareId ? [{
             id: `${pfx}.m.prepare_statement`, actionId: prepareId, label: gettext('Prepare Statement'), index: 35,
           }] : []),
@@ -4522,6 +4534,7 @@ export default function SqlEditorSurface({
           {id: `${pfx}.m.upper_case`, actionId: upperCaseId, label: gettext('Uppercase Selection'), index: 5},
           {id: `${pfx}.m.lower_case`, actionId: lowerCaseId, label: gettext('Lowercase Selection'), index: 6},
           {id: `${pfx}.m.toggle_case`, actionId: toggleCaseId, label: gettext('Toggle Case'), index: 7},
+          {id: `${pfx}.m.clear`, actionId: clearEditorId, label: gettext('Clear Editor'), index: 9},
           {id: `${pfx}.m.sep_edit`, type: 'separator', index: 8},
           {id: `${pfx}.m.fmt`, actionId: formatSqlId, label: gettext('Format SQL'), index: 10},
           {id: `${pfx}.m.ask_ai`, actionId: askAiId, label: gettext('Ask AI'), index: 12},

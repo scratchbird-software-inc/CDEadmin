@@ -110,6 +110,13 @@ function flattenActions(actions) {
   return flat;
 }
 
+const SURFACE_PREFIX = Object.freeze({data_grid: 'ds', sql_editor: 'sql-surf'});
+
+function isEditableTarget(target) {
+  const element = target?.closest ? target : target?.parentElement;
+  return Boolean(element?.closest?.('input, textarea, select, [contenteditable=""], [contenteditable="true"]'));
+}
+
 function lastSegment(id) {
   return String(id ?? '').split('.').pop();
 }
@@ -169,8 +176,9 @@ export class KeyboardDispatcher {
    * @param {object} [options.commands] a CommandRegistry, for user bindings
    * @param {object} [options.user] {overrides, userBindings}
    */
-  constructor({table, shell = {}, tree = {}, notify = () => {}, commands = null, user = {}} = {}) {
+  constructor({table, shell = {}, tree = {}, notify = () => {}, commands = null, actions = null, user = {}} = {}) {
     this.shell = shell;
+    this.actions = actions;
     this.tree = tree;
     this.notify = notify;
     this.commands = commands;
@@ -246,9 +254,39 @@ export class KeyboardDispatcher {
       return 'done';
     }
     if(target.kind === 'tree_role') return this.treeRole(binding, event);
+    if(target.kind === 'surface' && target.command) return this.surfaceCommand(binding, event);
     if(target.kind === 'command' && this.commands) return this.userCommand(binding, event);
     if(target.kind === 'macro' && this.commands) return this.userMacro(binding, event);
     return 'skip';
+  }
+
+  /*
+   * A surface key runs the action the focused surface registered under the same command name (`ds.<instance>.<command>`
+   * for the data grid, `sql-surf.<instance>.<command>` for the SQL editor); the surface keeps owning what the action does.
+   * An action that is present but disabled says why (the binding's `unavailable` text); a surface without the action
+   * leaves the key alone.
+   */
+  async surfaceCommand(binding, event) {
+    const registry = this.actions;
+    const instance = registry?.getActiveInstance?.();
+    if(!registry || !instance) return 'skip';
+    const target = binding.target;
+    if(binding.scope === 'grid' && isEditableTarget(event.target)) return 'skip';
+    const surfaces = [target.surface, ...Object.keys(SURFACE_PREFIX).filter((name) => name !== target.surface)];
+    const id = surfaces.map((name) => `${SURFACE_PREFIX[name]}.${instance}.${target.command}`).find((candidate) => registry.has?.(candidate));
+    if(!id) return 'skip';
+    event.preventDefault();
+    const resolved = registry.resolve(id);
+    if(!resolved.enabled) {
+      this.notify(target.unavailable || `${resolved.text} is not available right now.`);
+      return 'done';
+    }
+    try {
+      await registry.execute(id);
+    } catch(error) {
+      this.notify(error?.message || String(error));
+    }
+    return 'done';
   }
 
   selectedProviderNode() {

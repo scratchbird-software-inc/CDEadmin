@@ -476,9 +476,10 @@
    ],
    "target": {
     "kind": "surface",
-    "surface": "code_editor"
+    "surface": "sql_editor",
+    "command": "toggle_case"
    },
-   "status": "planned",
+   "status": "active",
    "note": "The action exists in the SQL editor; Ctrl+Shift+U is a text-entry chord on Linux, so the default moved."
   },
   {
@@ -491,9 +492,10 @@
    ],
    "target": {
     "kind": "surface",
-    "surface": "code_editor"
+    "surface": "sql_editor",
+    "command": "clear"
    },
-   "status": "planned",
+   "status": "active",
    "note": "Ctrl+Alt+L locks the screen on common desktops."
   },
   {
@@ -539,9 +541,11 @@
    ],
    "target": {
     "kind": "surface",
-    "surface": "sql_editor"
+    "surface": "sql_editor",
+    "command": "explain",
+    "unavailable": "A statement is already running."
    },
-   "status": "planned",
+   "status": "active",
    "note": "One action; plan options come from the connected engine."
   },
   {
@@ -554,9 +558,11 @@
    ],
    "target": {
     "kind": "surface",
-    "surface": "sql_editor"
+    "surface": "sql_editor",
+    "command": "explain_analyze",
+    "unavailable": "This engine does not run a statement to measure its plan, or a statement is already running."
    },
-   "status": "planned",
+   "status": "active",
    "note": "Disabled with a reason for engines that cannot analyse."
   },
   {
@@ -569,9 +575,11 @@
    ],
    "target": {
     "kind": "surface",
-    "surface": "sql_editor"
+    "surface": "sql_editor",
+    "command": "cancel",
+    "unavailable": "Nothing is running to cancel."
    },
-   "status": "planned"
+   "status": "active"
   },
   {
    "id": "sql.commit",
@@ -583,9 +591,11 @@
    ],
    "target": {
     "kind": "surface",
-    "surface": "sql_editor"
+    "surface": "sql_editor",
+    "command": "commit",
+    "unavailable": "There is no open transaction to commit."
    },
-   "status": "planned",
+   "status": "active",
    "note": "Ctrl+Shift+M opens the profile menu in browsers."
   },
   {
@@ -598,9 +608,11 @@
    ],
    "target": {
     "kind": "surface",
-    "surface": "sql_editor"
+    "surface": "sql_editor",
+    "command": "rollback",
+    "unavailable": "There is no open transaction to roll back."
    },
-   "status": "planned",
+   "status": "active",
    "note": "Ctrl+Shift+R is a hard reload in browsers."
   },
   {
@@ -613,9 +625,10 @@
    ],
    "target": {
     "kind": "surface",
-    "surface": "sql_editor"
+    "surface": "sql_editor",
+    "command": "open_sql_file"
    },
-   "status": "planned"
+   "status": "active"
   },
   {
    "id": "sql.save_file",
@@ -627,10 +640,11 @@
    ],
    "target": {
     "kind": "surface",
-    "surface": "sql_editor"
+    "surface": "sql_editor",
+    "command": "save_any"
    },
-   "status": "planned",
-   "note": "In the data grid Ctrl+S stays Save layout; scope decides."
+   "status": "active",
+   "note": "Opens the Save dialog (query, snippet or file)."
   },
   {
    "id": "sql.execute_options",
@@ -642,9 +656,11 @@
    ],
    "target": {
     "kind": "surface",
-    "surface": "sql_editor"
+    "surface": "sql_editor",
+    "command": "limits"
    },
-   "status": "planned"
+   "status": "active",
+   "note": "Opens the fetch-limits dialog, the execution options this surface has."
   },
   {
    "id": "sql.edit_options",
@@ -684,10 +700,12 @@
    ],
    "target": {
     "kind": "surface",
-    "surface": "data_grid"
+    "surface": "data_grid",
+    "command": "commit",
+    "unavailable": "There are no staged changes to apply."
    },
-   "status": "planned",
-   "note": "Applies staged row edits; commit is separate (F9)."
+   "status": "active",
+   "note": "Applies the staged changes (a commit of the staged batch)."
   },
   {
    "id": "grid.download",
@@ -699,9 +717,11 @@
    ],
    "target": {
     "kind": "surface",
-    "surface": "data_grid"
+    "surface": "data_grid",
+    "command": "export_data",
+    "unavailable": "There are no rows to export."
    },
-   "status": "planned"
+   "status": "active"
   },
   {
    "id": "grid.delete_row",
@@ -713,9 +733,11 @@
    ],
    "target": {
     "kind": "surface",
-    "surface": "data_grid"
+    "surface": "data_grid",
+    "command": "delete_row",
+    "unavailable": "Select a row to delete."
    },
-   "status": "planned",
+   "status": "active",
    "aliases": [
     "Alt+Shift+D"
    ],
@@ -731,13 +753,15 @@
    ],
    "target": {
     "kind": "surface",
-    "surface": "data_grid"
+    "surface": "data_grid",
+    "command": "paste",
+    "unavailable": "Select a cell in an editable row to paste into."
    },
-   "status": "planned",
+   "status": "active",
    "aliases": [
     "Alt+Shift+P"
    ],
-   "note": "Alias Alt+Shift+P."
+   "note": "Pastes the clipboard into the selected cell (the surface has no row paste); a key pressed inside a text field is left to it."
   },
   {
    "id": "grid.filter",
@@ -749,9 +773,10 @@
    ],
    "target": {
     "kind": "surface",
-    "surface": "data_grid"
+    "surface": "data_grid",
+    "command": "filter_builder"
    },
-   "status": "planned"
+   "status": "active"
   },
   {
    "id": "grid.filter_options",
@@ -763,9 +788,11 @@
    ],
    "target": {
     "kind": "surface",
-    "surface": "data_grid"
+    "surface": "data_grid",
+    "command": "quick_find"
    },
-   "status": "planned"
+   "status": "active",
+   "note": "Opens quick find, the second filter control the grid has."
   },
   {
    "id": "debugger.start",

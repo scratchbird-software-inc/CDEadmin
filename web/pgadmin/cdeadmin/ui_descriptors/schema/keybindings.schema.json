@@ -39,6 +39,7 @@
         "unavailable": {"type": "string"},
         "action": {"type": "string"},
         "surface": {"type": "string"},
+        "command": {"type": "string", "pattern": "^[a-z_]+$"},
         "capability": {"type": "string"}
       }
     },
