@@ -683,6 +683,24 @@ describe('Surface 2 — SqlEditorSurface & SurfaceExportDialog', () => {
     expect(document.querySelector('[data-cdeadmin-qa-key="sql-editor-surface"]')).not.toBeNull();
   });
 
+  test('Switch Panel shows and focuses the other view when only one is on screen, and comes back', async () => {
+    const postMock = jest.fn(async () => makeSqlHostResponse());
+    await act(async () => {
+      render(<TestShell><SqlSurfaceLauncher postMock={postMock} /></TestShell>);
+    });
+    const surfaceEl = document.querySelector('[data-cdeadmin-qa-key="sql-editor-surface"]');
+    expect(surfaceEl).toHaveAttribute('data-surface-view', 'sql');
+    const press = async () => {
+      await act(async () => { fireEvent.click(screen.getByRole('menuitem', {name: 'Edit'})); });
+      await act(async () => { fireEvent.click(document.querySelector('[data-command-id$=".switch_panel"]')); });
+      await act(async () => { await new Promise((r) => setTimeout(r, 150)); });
+    };
+    await press();
+    expect(surfaceEl).toHaveAttribute('data-surface-view', 'data');
+    await press();
+    expect(surfaceEl).toHaveAttribute('data-surface-view', 'sql');
+  });
+
   test('the Edit menu offers the editor commands and the Query menu a roll-back-on-error switch the host receives', async () => {
     const postMock = jest.fn(async () => makeSqlHostResponse());
     await act(async () => {

@@ -282,7 +282,6 @@ export default function SqlEditorSurface({
   const instId = instanceScope?.instanceId || 'sql-surface-standalone';
   const surfaceIdRef = useRef(`ss-${instId}`);
   const editorRef = useRef(null);
-  const editorPaneRef = useRef(null);       // the editor pane, the anchor for moving focus between panes
   const editorCommandsRef = useRef(null);   // find, replace, go to line, comment, case: set by the shared editor
   const fileInputRef = useRef(null);
   const canvasApiRef = useRef(null);
@@ -4089,21 +4088,30 @@ export default function SqlEditorSurface({
     const upperCaseId = editorCommand('upper_case', gettext('Uppercase Selection'), (c) => c?.upperCase());
     const lowerCaseId = editorCommand('lower_case', gettext('Lowercase Selection'), (c) => c?.lowerCase());
     const toggleCaseId = editorCommand('toggle_case', gettext('Toggle Case'), (c) => c?.toggleCase());
-    // Move focus to the next pane of this surface: editor, result grid, right drawer.
+    // Move focus to the next pane of this surface. In the split view that is the editor, then the
+    // result grid; when only one view is showing, the other one (editor <-> data) is shown and focused.
     const switchPanelId = reg('switch_panel', 'action.view', gettext('Switch Panel'), () => {
-      const pane = editorPaneRef.current;
-      if (!pane) return;
-      let root = pane.parentElement;
-      while (root?.parentElement && !root.querySelector('[role="grid"]')) root = root.parentElement;
+      const area = workAreaRef.current;
+      if (!area) return;
       const focusable = 'button, input, textarea, select, [tabindex]:not([tabindex="-1"])';
-      const targets = [
-        pane.querySelector('.cm-content'),
-        root?.querySelector('[role="grid"]'),
-        root?.querySelector('[data-cdeadmin-qa-key^="sql-surface-3b"]'),
-      ].filter(Boolean);
-      const at = targets.findIndex((el) => el.contains(document.activeElement));
-      const next = targets[(at + 1) % targets.length];
-      (next?.matches?.(focusable) ? next : next?.querySelector?.(focusable) || next)?.focus?.();
+      const focusIn = (el) => (el?.matches?.(focusable) ? el : el?.querySelector?.(focusable) || el)?.focus?.();
+      const editor = () => area.querySelector('.cm-content');
+      const grid = () => area.querySelector('[role="grid"]');
+      const e = editor();
+      const g = grid();
+      if (e && g) {
+        focusIn(e.contains(document.activeElement) ? g : e);
+        return;
+      }
+      setSurfaceView(g ? SQL_SURFACE_VIEWS.SQL : SQL_SURFACE_VIEWS.DATA);
+      const wanted = g ? editor : grid;
+      let tries = 0;
+      const settle = () => {
+        const el = wanted();
+        if (el) focusIn(el);
+        else if (++tries < 10) setTimeout(settle, 60);
+      };
+      setTimeout(settle, 60);
     });
     const clearEditorId = editorCommand('clear', gettext('Clear Editor'), (c) => c?.clear());
     const askAiId = reg('ask_ai', 'tool.ai', gettext('Ask AI'), () =>
@@ -4813,7 +4821,6 @@ export default function SqlEditorSurface({
   const renderSqlEditorPane = () => (
     <div
       data-cdeadmin-qa-key="sql-surface-editor-pane"
-      ref={editorPaneRef}
       onContextMenu={(e) => {
         e.preventDefault();
         setContextMenuState({
