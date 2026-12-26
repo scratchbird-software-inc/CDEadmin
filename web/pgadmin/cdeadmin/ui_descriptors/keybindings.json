@@ -341,11 +341,14 @@
     "browser.sub_menu_search_objects"
    ],
    "target": {
-    "kind": "shell",
-    "action": "command_palette"
+    "kind": "tree_role",
+    "suffixes": [
+     "search_objects"
+    ],
+    "unavailable": "Select a database, schema or table to search its objects."
    },
-   "status": "planned",
-   "note": "Opens the palette for now. The tree toolbar's Search Objects button opens an empty \"Search Objects - undefined\" tab on provider nodes, so a catalog search for the provider tree is not built (finding recorded in progress_reports/audit-2026-12-17)."
+   "status": "active",
+   "note": "Runs the Search Objects action the selected node declares; the tree toolbar button follows the same action."
   },
   {
    "id": "tree.debug",

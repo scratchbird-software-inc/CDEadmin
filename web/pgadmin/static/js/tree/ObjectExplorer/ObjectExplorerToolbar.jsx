@@ -21,6 +21,8 @@ import PropTypes from 'prop-types';
 import CustomPropTypes from '../../custom_prop_types';
 import usePreferences from '../../../../preferences/static/js/store';
 import gettext from 'sources/gettext';
+import {treeKeys} from '../../cdeadmin_ui/commands/treeKeyProvider';
+import {findRoleActions, isProviderNodeData} from '../../cdeadmin_ui/commands/KeyboardDispatcher';
 
 function ToolbarButton({menuItem, ...props}) {
   const active = !(menuItem?.isDisabled??true);
@@ -67,10 +69,23 @@ export default function ObjectExplorerToolbar() {
       find((m)=>(m.name=='tools'))?.
       menuItems;
 
+    // A provider node searches through the action it declares; the inherited menu item knows nothing of it and
+    // opened an empty "Search Objects - undefined" tab there.
+    const selection = treeKeys.selected();
+    const onProviderNode = selection && isProviderNodeData(selection.itemData);
+    const providerSearch = onProviderNode ? (() => {
+      const [action] = findRoleActions(treeKeys.actions(selection.itemData, selection.item), ['search_objects']);
+      return {
+        label: gettext('Search Objects...'),
+        isDisabled: !action || action.enabled === false,
+        callback: () => action?.execute?.(),
+      };
+    })() : null;
+
     setMenus({
       'query_tool': toolsMenus?.find((m)=>(m.name=='query_tool')),
       'browse_data_context': objectMenus?.find((m)=>(m.name=='browse_data_context_' + m.node)),
-      'search_objects': toolsMenus?.find((m)=>(m.name=='search_objects')),
+      'search_objects': providerSearch ?? toolsMenus?.find((m)=>(m.name=='search_objects')),
       'psql': toolsMenus?.find((m)=>(m.name=='psql'))
     });
   };

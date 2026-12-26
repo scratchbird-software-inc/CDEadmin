@@ -93,6 +93,20 @@ describe('tree keys', () => {
     expect(found.map((a) => a.id)).toEqual(['resource.postgresql.role.drop']);
   });
 
+  it('Alt+Shift+S runs the node\'s own Search Objects action, and says why a role has none', async () => {
+    const execute = jest.fn();
+    const database = build({selected: node([]), actions: [
+      {id: 'database.postgresql.search_objects', enabled: true, execute},
+      {id: 'database.postgresql.maintenance', enabled: true},
+    ]});
+    await database.dispatcher.handle(press({altKey: true, shiftKey: true, code: 'KeyS', key: 'S'}), 'tree');
+    expect(execute).toHaveBeenCalledTimes(1);
+
+    const role = build({selected: node([]), actions: [{id: 'resource.postgresql.role.drop', enabled: true}]});
+    await role.dispatcher.handle(press({altKey: true, shiftKey: true, code: 'KeyS', key: 'S'}), 'tree');
+    expect(role.notify).toHaveBeenCalledWith('Select a database, schema or table to search its objects.');
+  });
+
   it('fills the roles of a real role node, whose editor entries come from the descriptor', () => {
     const actions = [
       {id: 'family-editor-edit', enabled: true}, {id: 'family-editor-drop', enabled: true},
