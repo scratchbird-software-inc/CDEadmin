@@ -2892,7 +2892,11 @@
       "This key does not apply to the selected object.": "此按键不适用于所选对象。",
       "This is not available for the selected object.": "这对所选对象不可用。",
       "This command is not available now.": "此命令现在不可用。",
-      "This form has no grid you can add a row to.": "此表单没有可添加行的网格。"
+      "This form has no grid you can add a row to.": "此表单没有可添加行的网格。",
+      "Copy the selected cells": "复制所选单元格",
+      "Bookmark the current row": "为当前行添加书签",
+      "There is nothing to copy.": "没有可复制的内容。",
+      "There is no row to bookmark.": "没有可加书签的行。"
     },
     "zh-Hant": {
       "Data Navigator": "資料導覽器",
@@ -3714,7 +3718,11 @@
       "This key does not apply to the selected object.": "此按鍵不適用於所選物件。",
       "This is not available for the selected object.": "這對所選物件無法使用。",
       "This command is not available now.": "此命令現在無法使用。",
-      "This form has no grid you can add a row to.": "此表單沒有可新增列的格線。"
+      "This form has no grid you can add a row to.": "此表單沒有可新增列的格線。",
+      "Copy the selected cells": "複製所選儲存格",
+      "Bookmark the current row": "為目前列加入書籤",
+      "There is nothing to copy.": "沒有可複製的內容。",
+      "There is no row to bookmark.": "沒有可加書籤的列。"
     },
     "cs": {
       "Data Navigator": "Navigátor dat",
@@ -4536,7 +4544,11 @@
       "This key does not apply to the selected object.": "Tato klávesa se nevztahuje na vybraný objekt.",
       "This is not available for the selected object.": "Toto není pro vybraný objekt k dispozici.",
       "This command is not available now.": "Tento příkaz teď není k dispozici.",
-      "This form has no grid you can add a row to.": "Tento formulář nemá mřížku, do které by šlo přidat řádek."
+      "This form has no grid you can add a row to.": "Tento formulář nemá mřížku, do které by šlo přidat řádek.",
+      "Copy the selected cells": "Kopírovat vybrané buňky",
+      "Bookmark the current row": "Přidat záložku k aktuálnímu řádku",
+      "There is nothing to copy.": "Není co kopírovat.",
+      "There is no row to bookmark.": "Není žádný řádek, ke kterému by šlo přidat záložku."
     },
     "fr": {
       "Data Navigator": "Navigateur de données",
@@ -5358,7 +5370,11 @@
       "This key does not apply to the selected object.": "Cette touche ne s’applique pas à l’objet sélectionné.",
       "This is not available for the selected object.": "Ce n’est pas disponible pour l’objet sélectionné.",
       "This command is not available now.": "Cette commande n’est pas disponible maintenant.",
-      "This form has no grid you can add a row to.": "Ce formulaire n’a pas de grille où ajouter une ligne."
+      "This form has no grid you can add a row to.": "Ce formulaire n’a pas de grille où ajouter une ligne.",
+      "Copy the selected cells": "Copier les cellules sélectionnées",
+      "Bookmark the current row": "Marquer la ligne actuelle",
+      "There is nothing to copy.": "Il n’y a rien à copier.",
+      "There is no row to bookmark.": "Il n’y a aucune ligne à marquer."
     },
     "de": {
       "Data Navigator": "Daten-Navigator",
@@ -6180,7 +6196,11 @@
       "This key does not apply to the selected object.": "Diese Taste gilt nicht für das gewählte Objekt.",
       "This is not available for the selected object.": "Das ist für das gewählte Objekt nicht verfügbar.",
       "This command is not available now.": "Dieser Befehl ist jetzt nicht verfügbar.",
-      "This form has no grid you can add a row to.": "Dieses Formular hat kein Raster, dem eine Zeile hinzugefügt werden kann."
+      "This form has no grid you can add a row to.": "Dieses Formular hat kein Raster, dem eine Zeile hinzugefügt werden kann.",
+      "Copy the selected cells": "Gewählte Zellen kopieren",
+      "Bookmark the current row": "Aktuelle Zeile mit Lesezeichen versehen",
+      "There is nothing to copy.": "Es gibt nichts zu kopieren.",
+      "There is no row to bookmark.": "Es gibt keine Zeile für ein Lesezeichen."
     },
     "id": {
       "Data Navigator": "Navigator Data",
@@ -7002,7 +7022,11 @@
       "This key does not apply to the selected object.": "Tombol ini tidak berlaku untuk objek yang dipilih.",
       "This is not available for the selected object.": "Ini tidak tersedia untuk objek yang dipilih.",
       "This command is not available now.": "Perintah ini tidak tersedia sekarang.",
-      "This form has no grid you can add a row to.": "Formulir ini tidak punya grid untuk menambahkan baris."
+      "This form has no grid you can add a row to.": "Formulir ini tidak punya grid untuk menambahkan baris.",
+      "Copy the selected cells": "Salin sel yang dipilih",
+      "Bookmark the current row": "Beri bookmark pada baris saat ini",
+      "There is nothing to copy.": "Tidak ada yang dapat disalin.",
+      "There is no row to bookmark.": "Tidak ada baris untuk diberi bookmark."
     },
     "it": {
       "Data Navigator": "Navigatore dati",
@@ -7824,7 +7848,11 @@
       "This key does not apply to the selected object.": "Questo tasto non si applica all’oggetto selezionato.",
       "This is not available for the selected object.": "Non disponibile per l’oggetto selezionato.",
       "This command is not available now.": "Questo comando non è disponibile ora.",
-      "This form has no grid you can add a row to.": "Questo modulo non ha una griglia a cui aggiungere una riga."
+      "This form has no grid you can add a row to.": "Questo modulo non ha una griglia a cui aggiungere una riga.",
+      "Copy the selected cells": "Copia le celle selezionate",
+      "Bookmark the current row": "Aggiungi un segnalibro alla riga corrente",
+      "There is nothing to copy.": "Non c’è nulla da copiare.",
+      "There is no row to bookmark.": "Non c’è nessuna riga da aggiungere ai segnalibri."
     },
     "ja": {
       "Data Navigator": "データナビゲーター",
@@ -8646,7 +8674,11 @@
       "This key does not apply to the selected object.": "このキーは選択したオブジェクトには適用されません。",
       "This is not available for the selected object.": "これは選択したオブジェクトでは利用できません。",
       "This command is not available now.": "このコマンドは今は利用できません。",
-      "This form has no grid you can add a row to.": "このフォームには行を追加できるグリッドがありません。"
+      "This form has no grid you can add a row to.": "このフォームには行を追加できるグリッドがありません。",
+      "Copy the selected cells": "選択したセルをコピー",
+      "Bookmark the current row": "現在の行をブックマーク",
+      "There is nothing to copy.": "コピーするものがありません。",
+      "There is no row to bookmark.": "ブックマークする行がありません。"
     },
     "ko": {
       "Data Navigator": "데이터 탐색기",
@@ -9468,7 +9500,11 @@
       "This key does not apply to the selected object.": "이 키는 선택한 개체에 적용되지 않습니다.",
       "This is not available for the selected object.": "선택한 개체에는 사용할 수 없습니다.",
       "This command is not available now.": "이 명령은 지금 사용할 수 없습니다.",
-      "This form has no grid you can add a row to.": "이 양식에는 행을 추가할 그리드가 없습니다."
+      "This form has no grid you can add a row to.": "이 양식에는 행을 추가할 그리드가 없습니다.",
+      "Copy the selected cells": "선택한 셀 복사",
+      "Bookmark the current row": "현재 행 북마크",
+      "There is nothing to copy.": "복사할 항목이 없습니다.",
+      "There is no row to bookmark.": "북마크할 행이 없습니다."
     },
     "pl": {
       "Data Navigator": "Nawigator danych",
@@ -10290,7 +10326,11 @@
       "This key does not apply to the selected object.": "Ten klawisz nie dotyczy zaznaczonego obiektu.",
       "This is not available for the selected object.": "To jest niedostępne dla zaznaczonego obiektu.",
       "This command is not available now.": "To polecenie jest teraz niedostępne.",
-      "This form has no grid you can add a row to.": "Ten formularz nie ma siatki, do której można dodać wiersz."
+      "This form has no grid you can add a row to.": "Ten formularz nie ma siatki, do której można dodać wiersz.",
+      "Copy the selected cells": "Kopiuj zaznaczone komórki",
+      "Bookmark the current row": "Dodaj zakładkę do bieżącego wiersza",
+      "There is nothing to copy.": "Nie ma nic do skopiowania.",
+      "There is no row to bookmark.": "Brak wiersza do dodania zakładki."
     },
     "pt-BR": {
       "Data Navigator": "Navegador de Dados",
@@ -11112,7 +11152,11 @@
       "This key does not apply to the selected object.": "Esta tecla não se aplica ao objeto selecionado.",
       "This is not available for the selected object.": "Isso não está disponível para o objeto selecionado.",
       "This command is not available now.": "Este comando não está disponível agora.",
-      "This form has no grid you can add a row to.": "Este formulário não tem grade à qual adicionar uma linha."
+      "This form has no grid you can add a row to.": "Este formulário não tem grade à qual adicionar uma linha.",
+      "Copy the selected cells": "Copiar as células selecionadas",
+      "Bookmark the current row": "Marcar a linha atual",
+      "There is nothing to copy.": "Não há nada para copiar.",
+      "There is no row to bookmark.": "Não há linha para marcar."
     },
     "ru": {
       "Data Navigator": "Навигатор данных",
@@ -11934,7 +11978,11 @@
       "This key does not apply to the selected object.": "Эта клавиша не относится к выбранному объекту.",
       "This is not available for the selected object.": "Это недоступно для выбранного объекта.",
       "This command is not available now.": "Эта команда сейчас недоступна.",
-      "This form has no grid you can add a row to.": "В этой форме нет таблицы, в которую можно добавить строку."
+      "This form has no grid you can add a row to.": "В этой форме нет таблицы, в которую можно добавить строку.",
+      "Copy the selected cells": "Копировать выбранные ячейки",
+      "Bookmark the current row": "Добавить текущую строку в закладки",
+      "There is nothing to copy.": "Нечего копировать.",
+      "There is no row to bookmark.": "Нет строки для закладки."
     },
     "es": {
       "Data Navigator": "Navegador de datos",
@@ -12756,7 +12804,11 @@
       "This key does not apply to the selected object.": "Esta tecla no se aplica al objeto seleccionado.",
       "This is not available for the selected object.": "Esto no está disponible para el objeto seleccionado.",
       "This command is not available now.": "Este comando no está disponible ahora.",
-      "This form has no grid you can add a row to.": "Este formulario no tiene ninguna cuadrícula a la que añadir una fila."
+      "This form has no grid you can add a row to.": "Este formulario no tiene ninguna cuadrícula a la que añadir una fila.",
+      "Copy the selected cells": "Copiar las celdas seleccionadas",
+      "Bookmark the current row": "Marcar la fila actual",
+      "There is nothing to copy.": "No hay nada que copiar.",
+      "There is no row to bookmark.": "No hay ninguna fila que marcar."
     },
     "sv": {
       "Data Navigator": "Datanavigator",
@@ -13578,7 +13630,11 @@
       "This key does not apply to the selected object.": "Den här tangenten gäller inte det valda objektet.",
       "This is not available for the selected object.": "Det här är inte tillgängligt för det valda objektet.",
       "This command is not available now.": "Det här kommandot är inte tillgängligt nu.",
-      "This form has no grid you can add a row to.": "Det här formuläret har inget rutnät att lägga till en rad i."
+      "This form has no grid you can add a row to.": "Det här formuläret har inget rutnät att lägga till en rad i.",
+      "Copy the selected cells": "Kopiera de valda cellerna",
+      "Bookmark the current row": "Bokmärk den aktuella raden",
+      "There is nothing to copy.": "Det finns inget att kopiera.",
+      "There is no row to bookmark.": "Det finns ingen rad att bokmärka."
     }
   }
 }

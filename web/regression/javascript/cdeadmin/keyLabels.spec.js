@@ -8,6 +8,7 @@
 //////////////////////////////////////////////////////////////
 
 import {keyLabelFor, setKeyLabelSource} from '../../../pgadmin/static/js/cdeadmin_ui/commands/keyLabels';
+import keyTable from '../../../pgadmin/cdeadmin/ui_descriptors/keybindings.json';
 import {TActionsRegistry, T_ACTION_TARGET_KIND} from 'sources/cdeadmin_ui';
 
 const TABLE = {bindings: [
@@ -54,5 +55,13 @@ describe('key labels for actions', () => {
     registry.subscribe(heard);
     registry.refresh();
     expect(heard).toHaveBeenCalledTimes(1);
+  });
+
+  it('names Ctrl+B and Ctrl+C on the data grid from the shared table, not from the button', () => {
+    setKeyLabelSource(keyTable, {});
+    expect(keyLabelFor('ds.7.bookmark_toggle')).toBe('Ctrl+B');
+    expect(keyLabelFor('ds.7.copy')).toBe('Ctrl+C');
+    setKeyLabelSource(keyTable, {overrides: {'grid.bookmark': 'Alt+Shift+K'}});
+    expect(keyLabelFor('ds.7.bookmark_toggle')).toBe('Alt+Shift+K');
   });
 });

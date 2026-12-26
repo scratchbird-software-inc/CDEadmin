@@ -770,6 +770,36 @@
    "note": "Pastes the clipboard into the selected cell (the surface has no row paste); a key pressed inside a text field is left to it."
   },
   {
+   "id": "grid.copy",
+   "label": "Copy the selected cells",
+   "scope": "grid",
+   "key": "Ctrl+C",
+   "inherited": [],
+   "target": {
+    "kind": "surface",
+    "surface": "data_grid",
+    "command": "copy",
+    "unavailable": "There is nothing to copy."
+   },
+   "status": "active",
+   "note": "Copies the selection; a key pressed inside a text field is left to it."
+  },
+  {
+   "id": "grid.bookmark",
+   "label": "Bookmark the current row",
+   "scope": "grid",
+   "key": "Ctrl+B",
+   "inherited": [],
+   "target": {
+    "kind": "surface",
+    "surface": "data_grid",
+    "command": "bookmark_toggle",
+    "unavailable": "There is no row to bookmark."
+   },
+   "status": "active",
+   "note": "Was fixed on the ribbon and the record view; now in the table so it can be changed."
+  },
+  {
    "id": "grid.filter",
    "label": "Filter dialog",
    "scope": "grid",

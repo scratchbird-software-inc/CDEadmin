@@ -3989,6 +3989,14 @@ export default function SqlEditorSurface({
             : T_ACTION_STATUS.DISABLED,
       }
     );
+    // The result grid's copy, named so the shared key table (Ctrl+C in the grid) can run it and label it.
+    const copyResultId = reg(
+      'copy',
+      'action.copy',
+      gettext('Copy Result Selection'),
+      () => handlersRef.current.copySqlSelection('auto'),
+      {status: rows.length > 0 ? T_ACTION_STATUS.ENABLED : T_ACTION_STATUS.DISABLED}
+    );
     const bookmarkToggleId = reg(
       'bookmark_toggle',
       'action.bookmark_toggle',
@@ -3997,7 +4005,6 @@ export default function SqlEditorSurface({
       {
         status: rows.length > 0 ? T_ACTION_STATUS.ENABLED : T_ACTION_STATUS.DISABLED,
         checked: isCurrentBookmarked,
-        shortcut: 'Ctrl+B',
       }
     );
     const bookmarkPrevId = reg(
@@ -4570,11 +4577,9 @@ export default function SqlEditorSurface({
           {id: `${pfx}.m.sep_e1`, type: 'separator', index: 15},
           {
             id: `${pfx}.m.copy_res`,
+            actionId: copyResultId,
             label: gettext('Copy Result Selection'),
-            shortcut: 'Ctrl+C',
-            disabled: rows.length === 0,
             index: 16,
-            callback: () => handlersRef.current.copySqlSelection('auto'),
           },
           {
             id: `${pfx}.m.copy_special`,
