@@ -2898,7 +2898,13 @@
       "There is nothing to copy.": "没有可复制的内容。",
       "There is no row to bookmark.": "没有可加书签的行。",
       "This browser does not let the page read the clipboard, so nothing was pasted.": "此浏览器不允许页面读取剪贴板，因此未粘贴任何内容。",
-      "The browser did not allow reading the clipboard. Allow clipboard access for this site, then paste again.": "浏览器不允许读取剪贴板。请允许此网站访问剪贴板，然后再次粘贴。"
+      "The browser did not allow reading the clipboard. Allow clipboard access for this site, then paste again.": "浏览器不允许读取剪贴板。请允许此网站访问剪贴板，然后再次粘贴。",
+      "Your own keys": "您自己的按键",
+      "Put a key on any command that is available to bind. Choose the command and where the key works, then choose Add a key and press it.": "为任何可绑定的命令设置按键。选择命令以及按键生效的位置，然后选择“添加按键”并按下该键。",
+      "No commands are available to bind yet.": "目前还没有可绑定按键的命令。",
+      "Add a key": "添加按键",
+      "Remove": "删除",
+      "\"%s\" no longer has a key of its own.": "“%s”不再有自己的按键。"
     },
     "zh-Hant": {
       "Data Navigator": "資料導覽器",
@@ -3726,7 +3732,13 @@
       "There is nothing to copy.": "沒有可複製的內容。",
       "There is no row to bookmark.": "沒有可加書籤的列。",
       "This browser does not let the page read the clipboard, so nothing was pasted.": "此瀏覽器不允許頁面讀取剪貼簿，因此未貼上任何內容。",
-      "The browser did not allow reading the clipboard. Allow clipboard access for this site, then paste again.": "瀏覽器不允許讀取剪貼簿。請允許此網站存取剪貼簿，然後再次貼上。"
+      "The browser did not allow reading the clipboard. Allow clipboard access for this site, then paste again.": "瀏覽器不允許讀取剪貼簿。請允許此網站存取剪貼簿，然後再次貼上。",
+      "Your own keys": "您自己的按鍵",
+      "Put a key on any command that is available to bind. Choose the command and where the key works, then choose Add a key and press it.": "為任何可繫結的命令設定按鍵。選擇命令以及按鍵生效的位置，然後選擇「新增按鍵」並按下該鍵。",
+      "No commands are available to bind yet.": "目前還沒有可繫結按鍵的命令。",
+      "Add a key": "新增按鍵",
+      "Remove": "移除",
+      "\"%s\" no longer has a key of its own.": "「%s」不再有自己的按鍵。"
     },
     "cs": {
       "Data Navigator": "Navigátor dat",
@@ -4554,7 +4566,13 @@
       "There is nothing to copy.": "Není co kopírovat.",
       "There is no row to bookmark.": "Není žádný řádek, ke kterému by šlo přidat záložku.",
       "This browser does not let the page read the clipboard, so nothing was pasted.": "Tento prohlížeč nedovoluje stránce číst schránku, takže nebylo nic vloženo.",
-      "The browser did not allow reading the clipboard. Allow clipboard access for this site, then paste again.": "Prohlížeč nepovolil čtení schránky. Povolte tomuto webu přístup ke schránce a vložte znovu."
+      "The browser did not allow reading the clipboard. Allow clipboard access for this site, then paste again.": "Prohlížeč nepovolil čtení schránky. Povolte tomuto webu přístup ke schránce a vložte znovu.",
+      "Your own keys": "Vaše vlastní klávesy",
+      "Put a key on any command that is available to bind. Choose the command and where the key works, then choose Add a key and press it.": "Přiřaďte klávesu libovolnému příkazu, který to umožňuje. Vyberte příkaz a místo, kde klávesa platí, pak zvolte Přidat klávesu a stiskněte ji.",
+      "No commands are available to bind yet.": "Zatím nejsou k dispozici žádné příkazy, kterým by šlo klávesu přiřadit.",
+      "Add a key": "Přidat klávesu",
+      "Remove": "Odebrat",
+      "\"%s\" no longer has a key of its own.": "„%s“ už nemá vlastní klávesu."
     },
     "fr": {
       "Data Navigator": "Navigateur de données",
@@ -5382,7 +5400,13 @@
       "There is nothing to copy.": "Il n’y a rien à copier.",
       "There is no row to bookmark.": "Il n’y a aucune ligne à marquer.",
       "This browser does not let the page read the clipboard, so nothing was pasted.": "Ce navigateur ne permet pas à la page de lire le presse-papiers ; rien n’a été collé.",
-      "The browser did not allow reading the clipboard. Allow clipboard access for this site, then paste again.": "Le navigateur n’a pas autorisé la lecture du presse-papiers. Autorisez l’accès au presse-papiers pour ce site, puis collez à nouveau."
+      "The browser did not allow reading the clipboard. Allow clipboard access for this site, then paste again.": "Le navigateur n’a pas autorisé la lecture du presse-papiers. Autorisez l’accès au presse-papiers pour ce site, puis collez à nouveau.",
+      "Your own keys": "Vos propres touches",
+      "Put a key on any command that is available to bind. Choose the command and where the key works, then choose Add a key and press it.": "Associez une touche à n’importe quelle commande pouvant en recevoir une. Choisissez la commande et l’endroit où la touche s’applique, puis choisissez Ajouter une touche et appuyez dessus.",
+      "No commands are available to bind yet.": "Aucune commande ne peut encore recevoir de touche.",
+      "Add a key": "Ajouter une touche",
+      "Remove": "Supprimer",
+      "\"%s\" no longer has a key of its own.": "« %s » n’a plus de touche personnelle."
     },
     "de": {
       "Data Navigator": "Daten-Navigator",
@@ -6210,7 +6234,13 @@
       "There is nothing to copy.": "Es gibt nichts zu kopieren.",
       "There is no row to bookmark.": "Es gibt keine Zeile für ein Lesezeichen.",
       "This browser does not let the page read the clipboard, so nothing was pasted.": "Dieser Browser erlaubt der Seite nicht, die Zwischenablage zu lesen; es wurde nichts eingefügt.",
-      "The browser did not allow reading the clipboard. Allow clipboard access for this site, then paste again.": "Der Browser hat das Lesen der Zwischenablage nicht erlaubt. Erlauben Sie den Zugriff auf die Zwischenablage für diese Website und fügen Sie dann erneut ein."
+      "The browser did not allow reading the clipboard. Allow clipboard access for this site, then paste again.": "Der Browser hat das Lesen der Zwischenablage nicht erlaubt. Erlauben Sie den Zugriff auf die Zwischenablage für diese Website und fügen Sie dann erneut ein.",
+      "Your own keys": "Ihre eigenen Tasten",
+      "Put a key on any command that is available to bind. Choose the command and where the key works, then choose Add a key and press it.": "Legen Sie eine Taste auf einen beliebigen Befehl, der sich belegen lässt. Wählen Sie den Befehl und wo die Taste gilt, wählen Sie dann „Taste hinzufügen“ und drücken Sie sie.",
+      "No commands are available to bind yet.": "Es gibt noch keine Befehle, die sich belegen lassen.",
+      "Add a key": "Taste hinzufügen",
+      "Remove": "Entfernen",
+      "\"%s\" no longer has a key of its own.": "„%s“ hat keine eigene Taste mehr."
     },
     "id": {
       "Data Navigator": "Navigator Data",
@@ -7038,7 +7068,13 @@
       "There is nothing to copy.": "Tidak ada yang dapat disalin.",
       "There is no row to bookmark.": "Tidak ada baris untuk diberi bookmark.",
       "This browser does not let the page read the clipboard, so nothing was pasted.": "Peramban ini tidak mengizinkan halaman membaca clipboard, sehingga tidak ada yang ditempel.",
-      "The browser did not allow reading the clipboard. Allow clipboard access for this site, then paste again.": "Peramban tidak mengizinkan pembacaan clipboard. Izinkan akses clipboard untuk situs ini, lalu tempel lagi."
+      "The browser did not allow reading the clipboard. Allow clipboard access for this site, then paste again.": "Peramban tidak mengizinkan pembacaan clipboard. Izinkan akses clipboard untuk situs ini, lalu tempel lagi.",
+      "Your own keys": "Tombol Anda sendiri",
+      "Put a key on any command that is available to bind. Choose the command and where the key works, then choose Add a key and press it.": "Pasang tombol pada perintah apa pun yang dapat diberi tombol. Pilih perintah dan tempat tombol berlaku, lalu pilih Tambah tombol dan tekan tombolnya.",
+      "No commands are available to bind yet.": "Belum ada perintah yang dapat diberi tombol.",
+      "Add a key": "Tambah tombol",
+      "Remove": "Hapus",
+      "\"%s\" no longer has a key of its own.": "\"%s\" tidak lagi memiliki tombol sendiri."
     },
     "it": {
       "Data Navigator": "Navigatore dati",
@@ -7866,7 +7902,13 @@
       "There is nothing to copy.": "Non c’è nulla da copiare.",
       "There is no row to bookmark.": "Non c’è nessuna riga da aggiungere ai segnalibri.",
       "This browser does not let the page read the clipboard, so nothing was pasted.": "Questo browser non consente alla pagina di leggere gli appunti, quindi non è stato incollato nulla.",
-      "The browser did not allow reading the clipboard. Allow clipboard access for this site, then paste again.": "Il browser non ha consentito la lettura degli appunti. Consenti l’accesso agli appunti per questo sito, poi incolla di nuovo."
+      "The browser did not allow reading the clipboard. Allow clipboard access for this site, then paste again.": "Il browser non ha consentito la lettura degli appunti. Consenti l’accesso agli appunti per questo sito, poi incolla di nuovo.",
+      "Your own keys": "I tuoi tasti",
+      "Put a key on any command that is available to bind. Choose the command and where the key works, then choose Add a key and press it.": "Assegna un tasto a qualsiasi comando che lo consenta. Scegli il comando e dove vale il tasto, poi scegli Aggiungi un tasto e premilo.",
+      "No commands are available to bind yet.": "Non ci sono ancora comandi a cui assegnare un tasto.",
+      "Add a key": "Aggiungi un tasto",
+      "Remove": "Rimuovi",
+      "\"%s\" no longer has a key of its own.": "“%s” non ha più un tasto personale."
     },
     "ja": {
       "Data Navigator": "データナビゲーター",
@@ -8694,7 +8736,13 @@
       "There is nothing to copy.": "コピーするものがありません。",
       "There is no row to bookmark.": "ブックマークする行がありません。",
       "This browser does not let the page read the clipboard, so nothing was pasted.": "このブラウザーではページがクリップボードを読み取れないため、何も貼り付けられませんでした。",
-      "The browser did not allow reading the clipboard. Allow clipboard access for this site, then paste again.": "ブラウザーがクリップボードの読み取りを許可しませんでした。このサイトにクリップボードへのアクセスを許可してから、もう一度貼り付けてください。"
+      "The browser did not allow reading the clipboard. Allow clipboard access for this site, then paste again.": "ブラウザーがクリップボードの読み取りを許可しませんでした。このサイトにクリップボードへのアクセスを許可してから、もう一度貼り付けてください。",
+      "Your own keys": "独自のキー",
+      "Put a key on any command that is available to bind. Choose the command and where the key works, then choose Add a key and press it.": "キーを割り当てられるコマンドに、キーを割り当てます。コマンドとキーが有効な場所を選び、[キーを追加] を選んでからキーを押してください。",
+      "No commands are available to bind yet.": "キーを割り当てられるコマンドはまだありません。",
+      "Add a key": "キーを追加",
+      "Remove": "削除",
+      "\"%s\" no longer has a key of its own.": "「%s」には独自のキーがなくなりました。"
     },
     "ko": {
       "Data Navigator": "데이터 탐색기",
@@ -9522,7 +9570,13 @@
       "There is nothing to copy.": "복사할 항목이 없습니다.",
       "There is no row to bookmark.": "북마크할 행이 없습니다.",
       "This browser does not let the page read the clipboard, so nothing was pasted.": "이 브라우저는 페이지가 클립보드를 읽도록 허용하지 않아 아무것도 붙여넣지 않았습니다.",
-      "The browser did not allow reading the clipboard. Allow clipboard access for this site, then paste again.": "브라우저가 클립보드 읽기를 허용하지 않았습니다. 이 사이트의 클립보드 접근을 허용한 다음 다시 붙여넣으세요."
+      "The browser did not allow reading the clipboard. Allow clipboard access for this site, then paste again.": "브라우저가 클립보드 읽기를 허용하지 않았습니다. 이 사이트의 클립보드 접근을 허용한 다음 다시 붙여넣으세요.",
+      "Your own keys": "내 키",
+      "Put a key on any command that is available to bind. Choose the command and where the key works, then choose Add a key and press it.": "키를 지정할 수 있는 명령에 키를 지정합니다. 명령과 키가 작동하는 위치를 선택한 다음 키 추가를 선택하고 키를 누르세요.",
+      "No commands are available to bind yet.": "키를 지정할 수 있는 명령이 아직 없습니다.",
+      "Add a key": "키 추가",
+      "Remove": "제거",
+      "\"%s\" no longer has a key of its own.": "\"%s\"에는 더 이상 고유한 키가 없습니다."
     },
     "pl": {
       "Data Navigator": "Nawigator danych",
@@ -10350,7 +10404,13 @@
       "There is nothing to copy.": "Nie ma nic do skopiowania.",
       "There is no row to bookmark.": "Brak wiersza do dodania zakładki.",
       "This browser does not let the page read the clipboard, so nothing was pasted.": "Ta przeglądarka nie pozwala stronie odczytać schowka, więc nic nie wklejono.",
-      "The browser did not allow reading the clipboard. Allow clipboard access for this site, then paste again.": "Przeglądarka nie zezwoliła na odczyt schowka. Zezwól tej witrynie na dostęp do schowka i wklej ponownie."
+      "The browser did not allow reading the clipboard. Allow clipboard access for this site, then paste again.": "Przeglądarka nie zezwoliła na odczyt schowka. Zezwól tej witrynie na dostęp do schowka i wklej ponownie.",
+      "Your own keys": "Twoje własne klawisze",
+      "Put a key on any command that is available to bind. Choose the command and where the key works, then choose Add a key and press it.": "Przypisz klawisz do dowolnego polecenia, które to umożliwia. Wybierz polecenie i miejsce, w którym klawisz działa, następnie wybierz Dodaj klawisz i naciśnij go.",
+      "No commands are available to bind yet.": "Nie ma jeszcze poleceń, do których można przypisać klawisz.",
+      "Add a key": "Dodaj klawisz",
+      "Remove": "Usuń",
+      "\"%s\" no longer has a key of its own.": "„%s” nie ma już własnego klawisza."
     },
     "pt-BR": {
       "Data Navigator": "Navegador de Dados",
@@ -11178,7 +11238,13 @@
       "There is nothing to copy.": "Não há nada para copiar.",
       "There is no row to bookmark.": "Não há linha para marcar.",
       "This browser does not let the page read the clipboard, so nothing was pasted.": "Este navegador não permite que a página leia a área de transferência, então nada foi colado.",
-      "The browser did not allow reading the clipboard. Allow clipboard access for this site, then paste again.": "O navegador não permitiu a leitura da área de transferência. Permita o acesso à área de transferência para este site e cole novamente."
+      "The browser did not allow reading the clipboard. Allow clipboard access for this site, then paste again.": "O navegador não permitiu a leitura da área de transferência. Permita o acesso à área de transferência para este site e cole novamente.",
+      "Your own keys": "Suas próprias teclas",
+      "Put a key on any command that is available to bind. Choose the command and where the key works, then choose Add a key and press it.": "Atribua uma tecla a qualquer comando que possa recebê-la. Escolha o comando e onde a tecla funciona, depois escolha Adicionar uma tecla e pressione-a.",
+      "No commands are available to bind yet.": "Ainda não há comandos que possam receber uma tecla.",
+      "Add a key": "Adicionar uma tecla",
+      "Remove": "Remover",
+      "\"%s\" no longer has a key of its own.": "“%s” não tem mais uma tecla própria."
     },
     "ru": {
       "Data Navigator": "Навигатор данных",
@@ -12006,7 +12072,13 @@
       "There is nothing to copy.": "Нечего копировать.",
       "There is no row to bookmark.": "Нет строки для закладки.",
       "This browser does not let the page read the clipboard, so nothing was pasted.": "Этот браузер не позволяет странице читать буфер обмена, поэтому ничего не вставлено.",
-      "The browser did not allow reading the clipboard. Allow clipboard access for this site, then paste again.": "Браузер не разрешил чтение буфера обмена. Разрешите этому сайту доступ к буферу обмена и вставьте снова."
+      "The browser did not allow reading the clipboard. Allow clipboard access for this site, then paste again.": "Браузер не разрешил чтение буфера обмена. Разрешите этому сайту доступ к буферу обмена и вставьте снова.",
+      "Your own keys": "Ваши собственные клавиши",
+      "Put a key on any command that is available to bind. Choose the command and where the key works, then choose Add a key and press it.": "Назначьте клавишу любой команде, которой это доступно. Выберите команду и область действия клавиши, затем нажмите «Добавить клавишу» и нажмите её.",
+      "No commands are available to bind yet.": "Пока нет команд, которым можно назначить клавишу.",
+      "Add a key": "Добавить клавишу",
+      "Remove": "Удалить",
+      "\"%s\" no longer has a key of its own.": "У «%s» больше нет собственной клавиши."
     },
     "es": {
       "Data Navigator": "Navegador de datos",
@@ -12834,7 +12906,13 @@
       "There is nothing to copy.": "No hay nada que copiar.",
       "There is no row to bookmark.": "No hay ninguna fila que marcar.",
       "This browser does not let the page read the clipboard, so nothing was pasted.": "Este navegador no permite que la página lea el portapapeles, así que no se pegó nada.",
-      "The browser did not allow reading the clipboard. Allow clipboard access for this site, then paste again.": "El navegador no permitió leer el portapapeles. Permita el acceso al portapapeles para este sitio y vuelva a pegar."
+      "The browser did not allow reading the clipboard. Allow clipboard access for this site, then paste again.": "El navegador no permitió leer el portapapeles. Permita el acceso al portapapeles para este sitio y vuelva a pegar.",
+      "Your own keys": "Sus propias teclas",
+      "Put a key on any command that is available to bind. Choose the command and where the key works, then choose Add a key and press it.": "Asigne una tecla a cualquier comando que se pueda asignar. Elija el comando y dónde funciona la tecla, luego elija Añadir una tecla y púlsela.",
+      "No commands are available to bind yet.": "Todavía no hay comandos a los que asignar una tecla.",
+      "Add a key": "Añadir una tecla",
+      "Remove": "Quitar",
+      "\"%s\" no longer has a key of its own.": "«%s» ya no tiene una tecla propia."
     },
     "sv": {
       "Data Navigator": "Datanavigator",
@@ -13662,7 +13740,13 @@
       "There is nothing to copy.": "Det finns inget att kopiera.",
       "There is no row to bookmark.": "Det finns ingen rad att bokmärka.",
       "This browser does not let the page read the clipboard, so nothing was pasted.": "Webbläsaren låter inte sidan läsa urklipp, så ingenting klistrades in.",
-      "The browser did not allow reading the clipboard. Allow clipboard access for this site, then paste again.": "Webbläsaren tillät inte att urklipp lästes. Tillåt åtkomst till urklipp för den här webbplatsen och klistra in igen."
+      "The browser did not allow reading the clipboard. Allow clipboard access for this site, then paste again.": "Webbläsaren tillät inte att urklipp lästes. Tillåt åtkomst till urklipp för den här webbplatsen och klistra in igen.",
+      "Your own keys": "Dina egna tangenter",
+      "Put a key on any command that is available to bind. Choose the command and where the key works, then choose Add a key and press it.": "Lägg en tangent på valfritt kommando som går att koppla. Välj kommando och var tangenten gäller, välj sedan Lägg till en tangent och tryck på den.",
+      "No commands are available to bind yet.": "Det finns inga kommandon att koppla en tangent till ännu.",
+      "Add a key": "Lägg till en tangent",
+      "Remove": "Ta bort",
+      "\"%s\" no longer has a key of its own.": "”%s” har inte längre någon egen tangent."
     }
   }
 }

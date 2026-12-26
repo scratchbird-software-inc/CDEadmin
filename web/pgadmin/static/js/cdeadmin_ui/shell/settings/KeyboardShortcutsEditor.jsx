@@ -11,6 +11,7 @@ import {useCallback, useEffect, useMemo, useRef, useState} from 'react';
 import PropTypes from 'prop-types';
 import gettext from 'sources/gettext';
 import {Button} from '../../primitives/Button';
+import {Select} from '../../primitives/Choice';
 import {SearchField} from '../../primitives/AdvancedControls';
 import {Banner} from '../../feedback/Indicators';
 import {
@@ -21,7 +22,9 @@ import {
   loadUserKeys,
   saveUserKeys,
 } from '../../commands/KeyboardDispatcher';
+import {commandRegistry} from '../../commands/CommandRegistry';
 
+const NEW_KEY = '__new__';
 const KEYBINDINGS_URL = '/cdeadmin/api/ui/keybindings';
 
 const SCOPE_LABELS = Object.freeze({
@@ -31,7 +34,7 @@ const SCOPE_LABELS = Object.freeze({
 /**
  * Keyboard Shortcuts (G-2): the shared key table with each user's own keys on top. A row's key is changed by pressing the
  * new combination; a combination another command already uses in an overlapping scope is refused, naming that command.
- * Changes are kept in this browser (loadUserKeys/saveUserKeys) and reach every open dispatcher at once.
+ * Below the table a user can put a key on any registered command (their own keys). Changes are kept in this browser (loadUserKeys/saveUserKeys) and reach every open dispatcher at once.
  */
 export function KeyboardShortcutsEditor({fetchImpl = null}) {
   const [table, setTable] = useState(null);
@@ -42,6 +45,16 @@ export function KeyboardShortcutsEditor({fetchImpl = null}) {
   const [filter, setFilter] = useState('');
   const overridesRef = useRef(overrides);
   overridesRef.current = overrides;
+  const [userBindings, setUserBindings] = useState(() => loadUserKeys().userBindings);
+  const userBindingsRef = useRef(userBindings);
+  userBindingsRef.current = userBindings;
+  const [newCommand, setNewCommand] = useState('');
+  const [newScope, setNewScope] = useState('global');
+  const newRef = useRef({command: '', scope: 'global'});
+  newRef.current = {command: newCommand, scope: newScope};
+  const commandOptions = useMemo(() => commandRegistry.list()
+    .map((command) => ({value: command.id, label: command.label || command.id}))
+    .sort((a, b) => String(a.label).localeCompare(String(b.label))), []);
 
   useEffect(() => {
     const runFetch = fetchImpl || (typeof fetch === 'function' ? fetch : null);
@@ -68,6 +81,11 @@ export function KeyboardShortcutsEditor({fetchImpl = null}) {
     saveUserKeys({...loadUserKeys(), overrides: next});
   }, []);
 
+  const persistUser = useCallback((next) => {
+    setUserBindings(next);
+    saveUserKeys({...loadUserKeys(), userBindings: next});
+  }, []);
+
   useEffect(() => {
     if(!capturing || !table) return undefined;
     const onKeyDown = (event) => {
@@ -81,15 +99,29 @@ export function KeyboardShortcutsEditor({fetchImpl = null}) {
       }
       const text = comboFromEvent(event);
       if(!text) return;
+      const mine = userBindingsRef.current.find((entry) => entry.id === capturing);
+      const adding = capturing === NEW_KEY;
       const binding = table.bindings.find((entry) => entry.id === capturing);
       const rejected = keyRejection(text);
       if(rejected) {
         setMessage({intent: 'warning', text: gettext('%s cannot be used: %s', text, gettext(rejected))});
         return;
       }
-      const clash = keyConflicts(table, overridesRef.current, capturing, text);
+      // A new key is compared as if it already existed, in the scope chosen for it.
+      const probe = adding ? [...userBindingsRef.current, {id: NEW_KEY, scope: newRef.current.scope, key: '', label: ''}] : userBindingsRef.current;
+      const clash = keyConflicts(table, overridesRef.current, capturing, text, probe);
       if(clash.length) {
         setMessage({intent: 'warning', text: gettext('%s is already used by "%s". Choose another key.', text, gettext(clash[0].label))});
+        return;
+      }
+      if(adding || mine) {
+        const label = adding ? (commandOptions.find((option) => option.value === newRef.current.command)?.label ?? newRef.current.command) : mine.label;
+        const next = adding ?
+          [...userBindingsRef.current, {id: `user.${Date.now().toString(36)}`, commandId: newRef.current.command, scope: newRef.current.scope, key: text, label}] :
+          userBindingsRef.current.map((entry) => (entry.id === capturing ? {...entry, key: text} : entry));
+        persistUser(next);
+        setCapturing(null);
+        setMessage({intent: 'success', text: gettext('"%s" is now %s.', label, text)});
         return;
       }
       const next = {...overridesRef.current};
@@ -101,7 +133,7 @@ export function KeyboardShortcutsEditor({fetchImpl = null}) {
     };
     window.addEventListener('keydown', onKeyDown, true);
     return () => window.removeEventListener('keydown', onKeyDown, true);
-  }, [capturing, table, persist]);
+  }, [capturing, table, persist, persistUser, commandOptions]);
 
   const rows = useMemo(() => {
     const needle = filter.trim().toLowerCase();
@@ -168,6 +200,58 @@ export function KeyboardShortcutsEditor({fetchImpl = null}) {
             })}
           </tbody>
         </table>
+      </div>
+      <div data-test="own-keys" style={{display: 'flex', flexDirection: 'column', gap: 8}}>
+        <div style={{fontWeight: 600}}>{gettext('Your own keys')}</div>
+        <div style={{fontSize: '0.78rem', color: 'var(--sr-text-secondary)'}}>
+          {gettext('Put a key on any command that is available to bind. Choose the command and where the key works, then choose Add a key and press it.')}
+        </div>
+        {commandOptions.length === 0 && <Banner intent="info">{gettext('No commands are available to bind yet.')}</Banner>}
+        <div style={{display: 'flex', gap: 8, alignItems: 'flex-end'}}>
+          <div style={{flex: 2}}>
+            <Select label={gettext('Command')} value={newCommand} options={commandOptions} onChange={(value) => setNewCommand(value)} />
+          </div>
+          <div style={{flex: 1}}>
+            <Select
+              label={gettext('Where')}
+              value={newScope}
+              options={Object.entries(SCOPE_LABELS).map(([value, text]) => ({value, label: gettext(text)}))}
+              onChange={(value) => setNewScope(value)}
+            />
+          </div>
+          <Button disabled={!newCommand} onClick={() => {
+            setMessage(null);
+            setCapturing(capturing === NEW_KEY ? null : NEW_KEY);
+          }}>{capturing === NEW_KEY ? gettext('Cancel') : gettext('Add a key')}</Button>
+        </div>
+        {capturing === NEW_KEY && <div>{gettext('Press the new key…')}</div>}
+        {userBindings.length > 0 && (
+          <table style={{width: '100%', borderCollapse: 'collapse', fontSize: '0.82rem'}}>
+            <tbody>
+              {userBindings.map((entry) => {
+                const waiting = capturing === entry.id;
+                return (
+                  <tr key={entry.id} data-user-binding={entry.id}>
+                    <td>{entry.label ?? entry.commandId}</td>
+                    <td>{gettext(SCOPE_LABELS[entry.scope] ?? entry.scope)}</td>
+                    <td style={{fontFamily: 'var(--sr-font-mono, monospace)'}} data-test="user-binding-key">{waiting ? gettext('Press the new key…') : entry.key}</td>
+                    <td style={{whiteSpace: 'nowrap'}}>
+                      <Button onClick={() => {
+                        setMessage(null);
+                        setCapturing(waiting ? null : entry.id);
+                      }}>{waiting ? gettext('Cancel') : gettext('Change')}</Button>
+                      <Button onClick={() => {
+                        persistUser(userBindings.filter((other) => other.id !== entry.id));
+                        if(waiting) setCapturing(null);
+                        setMessage({intent: 'success', text: gettext('"%s" no longer has a key of its own.', entry.label ?? entry.commandId)});
+                      }}>{gettext('Remove')}</Button>
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        )}
       </div>
     </div>
   );

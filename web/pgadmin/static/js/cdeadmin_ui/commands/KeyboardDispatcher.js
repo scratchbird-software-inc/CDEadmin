@@ -222,16 +222,25 @@ export function effectiveKeys(binding, overrides = {}) {
   return overrides[binding.id] ? [overrides[binding.id]] : [binding.key, ...(binding.aliases ?? [])].filter(Boolean);
 }
 
-/** The other active bindings that the combination would collide with: the same scope, or either one global. */
-export function keyConflicts(table, overrides, bindingId, text) {
+/** A user's own key (a registered command on a key) as the table's shape, so one comparison covers both. */
+function userRow(entry) {
+  return {
+    id: entry.id, label: entry.label ?? entry.commandId ?? 'Macro', status: 'active', key: entry.key,
+    scope: KEY_SCOPES.includes(entry.scope) ? entry.scope : 'global',
+  };
+}
+
+/** The other active bindings (table and the user's own) that the combination would collide with: the same scope, or either one global. */
+export function keyConflicts(table, overrides, bindingId, text, userBindings = []) {
   let wanted;
   try {
     wanted = comboSignature(parseCombo(text));
   } catch {
     return [];
   }
-  const own = (table?.bindings ?? []).find((binding) => binding.id === bindingId);
-  return (table?.bindings ?? []).filter((other) => other.id !== bindingId && other.status === 'active' &&
+  const all = [...(table?.bindings ?? []), ...userBindings.map(userRow)];
+  const own = all.find((binding) => binding.id === bindingId);
+  return all.filter((other) => other.id !== bindingId && other.status === 'active' &&
     (!own || own.scope === other.scope || own.scope === 'global' || other.scope === 'global') &&
     effectiveKeys(other, overrides).some((key) => {
       try {

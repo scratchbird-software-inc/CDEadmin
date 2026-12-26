@@ -7,8 +7,9 @@
 //
 //////////////////////////////////////////////////////////////
 
-import {act, fireEvent, render, screen, waitFor} from '@testing-library/react';
+import {act, fireEvent, render, screen, waitFor, within} from '@testing-library/react';
 import {withTheme} from '../fake_theme';
+import {commandRegistry} from '../../../pgadmin/static/js/cdeadmin_ui/commands/CommandRegistry';
 import {KeyboardShortcutsEditor} from '../../../pgadmin/static/js/cdeadmin_ui/shell/settings/KeyboardShortcutsEditor';
 import {
   KEYS_CHANGED_EVENT, USER_KEYS_STORAGE, comboFromEvent, keyConflicts, keyRejection, loadUserKeys,
@@ -47,6 +48,20 @@ describe('key helpers', () => {
     expect(keyConflicts(TABLE, {}, 'grid.filter', 'Ctrl+K').map((b) => b.id)).toEqual(['global.palette']);
     expect(keyConflicts(TABLE, {}, 'editor.run', 'Ctrl+Enter')).toEqual([]);             // its own alias
     expect(keyConflicts(TABLE, {'tree.search_objects': 'Alt+Shift+Y'}, 'grid.filter', 'Alt+Shift+S')).toEqual([]);
+  });
+});
+
+describe('the user own keys in clash checks', () => {
+  const mine = [{id: 'user.a', commandId: 'demo.run', scope: 'grid', key: 'Alt+Shift+J', label: 'Run the demo'}];
+
+  it('a table key cannot take a combination one of the user own keys already uses, in an overlapping scope', () => {
+    expect(keyConflicts(TABLE, {}, 'grid.filter', 'Alt+Shift+J', mine).map((b) => b.id)).toEqual(['user.a']);
+    expect(keyConflicts(TABLE, {}, 'tree.search_objects', 'Alt+Shift+J', mine)).toEqual([]);   // tree vs grid
+  });
+
+  it('a user key cannot take a table key, and is not its own clash', () => {
+    expect(keyConflicts(TABLE, {}, 'user.a', 'Alt+Shift+F', mine).map((b) => b.id)).toEqual(['grid.filter']);
+    expect(keyConflicts(TABLE, {}, 'user.a', 'Alt+Shift+J', mine)).toEqual([]);
   });
 });
 
@@ -99,5 +114,46 @@ describe('KeyboardShortcutsEditor', () => {
     await open();
     fireEvent.click(screen.getAllByRole('button', {name: 'Reset'})[0]);
     await waitFor(() => expect(loadUserKeys().overrides).toEqual({}));
+  });
+
+  describe('your own keys', () => {
+    let release;
+    beforeEach(() => {
+      release = commandRegistry.register({id: 'demo.run', label: 'Run the demo', execute: () => 'ran'});
+    });
+    afterEach(() => release());
+
+    it('adds a key for a registered command, saves it and refuses a key already in use', async () => {
+      const heard = jest.fn();
+      window.addEventListener(KEYS_CHANGED_EVENT, heard);
+      await open();
+      fireEvent.mouseDown(screen.getByRole('combobox', {name: 'Command'}));
+      fireEvent.click(screen.getByRole('option', {name: 'Run the demo'}));
+      fireEvent.click(screen.getByRole('button', {name: 'Add a key'}));
+      press({key: 'F', code: 'KeyF', altKey: true, shiftKey: true});   // the grid filter's key in the default scope chain (global overlaps)
+      await waitFor(() => expect(screen.getByText(/already used by/)).toBeInTheDocument());
+      expect(loadUserKeys().userBindings).toEqual([]);
+      press({key: 'J', code: 'KeyJ', altKey: true, shiftKey: true});
+      await waitFor(() => expect(loadUserKeys().userBindings).toHaveLength(1));
+      const saved = loadUserKeys().userBindings[0];
+      expect(saved).toMatchObject({commandId: 'demo.run', scope: 'global', key: 'Alt+Shift+J', label: 'Run the demo'});
+      expect(document.querySelector('[data-test="user-binding-key"]')).toHaveTextContent('Alt+Shift+J');
+      expect(heard).toHaveBeenCalled();
+      window.removeEventListener(KEYS_CHANGED_EVENT, heard);
+    });
+
+    it('changes and removes one of the user own keys', async () => {
+      window.localStorage.setItem(USER_KEYS_STORAGE, JSON.stringify({overrides: {}, userBindings: [
+        {id: 'user.a', commandId: 'demo.run', scope: 'global', key: 'Alt+Shift+J', label: 'Run the demo'},
+      ]}));
+      await open();
+      const row = document.querySelector('[data-user-binding="user.a"]');
+      fireEvent.click(within(row).getByRole('button', {name: 'Change'}));
+      press({key: 'L', code: 'KeyL', altKey: true, shiftKey: true});
+      await waitFor(() => expect(loadUserKeys().userBindings[0].key).toBe('Alt+Shift+L'));
+      fireEvent.click(within(document.querySelector('[data-user-binding="user.a"]')).getByRole('button', {name: 'Remove'}));
+      await waitFor(() => expect(loadUserKeys().userBindings).toEqual([]));
+      expect(document.querySelector('[data-user-binding="user.a"]')).toBeNull();
+    });
   });
 });
