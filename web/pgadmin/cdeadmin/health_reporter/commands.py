@@ -104,8 +104,11 @@ def init_app(app) -> None:
                               folders=app.config.get('CDEADMIN_HEALTH_PLUGIN_FOLDERS') or ())
         if not runner.enabled:
             click.echo('Command execution is off (CDEADMIN_HEALTH_COMMANDS_ENABLED): nothing will be run.')
-        engine = Engine(configuration(store), store, runner, resources=resources(resource_file),
-                        workers=app.config.get('CDEADMIN_HEALTH_WORKERS', 16))
+        config = configuration(store)
+        from .delivery import TrayDelivery
+        from pgadmin.cdeadmin.user_dashboard.routes import _feed
+        engine = Engine(config, store, runner, resources=resources(resource_file), workers=app.config.get('CDEADMIN_HEALTH_WORKERS', 16),
+                        delivery=TrayDelivery(_feed(app), config))
         click.echo('%d checks' % len(engine.config.checks))
         started = pruned = time.time()
         try:

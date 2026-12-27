@@ -33,7 +33,7 @@ export default function NotificationsPanel({client, changes}) {
   const kinds = KIND();
   return (
     <Box data-testid="health-notifications" sx={{padding: 2}}>
-      <p role="status" style={{margin: '0 0 8px'}}>{gettext('Delivery is not built: nothing below was sent. "Would be told" rows are the notices the engine decided on; "Kept quiet" rows say why not.')}</p>
+      <p role="status" style={{margin: '0 0 8px'}}>{gettext('Only the tray is built; e-mail and commands are not, so nothing leaves Robin. "Would be told" rows are notices the engine decided on, with what happened to each; "Kept quiet" rows say why not.')}</p>
       {items.length === 0 ? <div>{gettext('No notification has been decided yet. They appear when the engine is running and a hard problem, a recovery or flapping happens.')}</div> : (
         <table aria-label={gettext('Notifications')} style={{borderCollapse: 'collapse', width: '100%'}}>
           <thead><tr>{[gettext('When'), gettext('Object'), gettext('Kind'), gettext('State'), gettext('Contact'), gettext('Outcome'), gettext('Why')].map((h) => <th key={h} scope="col" style={{textAlign: 'left'}}>{h}</th>)}</tr></thead>

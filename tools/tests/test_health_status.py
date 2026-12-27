@@ -364,3 +364,40 @@ def test_engine_logs_who_would_be_told_and_the_screen_reads_it(tmp_path, monkeyp
     rows = client.get('/cdeadmin/health/notifications').get_json()['data']['items']
     assert {(r['contact'], r['outcome']) for r in rows} >= {('ann', 'decided'), ('bob', 'decided')}
     assert rows[0]['delivery'].startswith('not delivered')
+
+
+def test_a_decided_notice_reaches_the_tray_of_the_linked_user_only():
+    from pgadmin.cdeadmin.health_reporter import delivery, notify
+    from pgadmin.cdeadmin.user_dashboard.attention import AttentionFeed
+
+    class Memory:
+        def __init__(self):
+            self.data = {}
+
+        def _get_json(self, scope, key, default):
+            return self.data.get((scope, key), default)
+
+        def _put_json(self, scope, key, value):
+            self.data[(scope, key)] = value
+
+    text = NOTIFY_OBJECTS.replace('define host {', 'define host {\n  contact_groups ops', 1).replace('contact_name ann', 'contact_name ann\n  _robin_user 7')
+    config = model.build(nagios_resolve.resolve(nagios_parse.parse_objects(text, 'x.cfg').definitions), {})
+    assert config.contacts['ann'].user == '7' and config.contacts['bob'].user == ''
+    feed = AttentionFeed(Memory())
+    tray = delivery.TrayDelivery(feed, config)
+    check = config.checks['host:gw']
+    now = 1_700_000_000.0
+    down = st.CheckState(state='DOWN', state_type='HARD', last_change=now - 5, output='no answer')
+    got = notify.decide(config, check, down, [st.Event('hard', 'x')], now, None)
+    tray.deliver(check, down, got)
+    by = {d['contact']: d['delivery'] for d in got}
+    assert by['ann'].startswith('delivered to the tray') and by['bob'].startswith('not delivered: the contact is not tied')
+    item = feed.items('7')[0]
+    assert item['severity'] == 'critical' and item['source'] == 'health_reporter' and 'gw is DOWN: no answer' in item['message']
+    assert feed.items('0') == []
+    # the same problem again updates the one item; the recovery clears it and leaves the clearing in the feed
+    tray.deliver(check, down, notify.decide(config, check, down, [], now + 4000, {'at': now, 'kind': 'problem'}))
+    assert len(feed.items('7')) == 1
+    up = st.CheckState(state='UP', state_type='HARD')
+    tray.deliver(check, up, notify.decide(config, check, up, [st.Event('recovery', 'x')], now + 5000, {'at': now, 'kind': 'problem'}))
+    assert feed.items('7')[0]['cleared_at'] and feed.items('7')[0]['clear_message'] == 'gw is UP'

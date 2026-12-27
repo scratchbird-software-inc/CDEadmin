@@ -116,6 +116,7 @@ class Contact:
     host_commands: tuple = ()
     service_commands: tuple = ()
     enabled: bool = True
+    user: str = ''                     # the Robin user the contact is tied to (custom variable _ROBIN_USER)
 
 
 @dataclass
@@ -193,7 +194,8 @@ def build(resolved: ResolveResult, options: dict | None = None) -> Configuration
         config.contacts[obj.name] = Contact(
             obj.name, a.get('alias', obj.name), a.get('email', ''), _letters(a.get('host_notification_options')), _letters(a.get('service_notification_options')),
             a.get('host_notification_period', ''), a.get('service_notification_period', ''), tuple(_names(a.get('host_notification_commands'))),
-            tuple(_names(a.get('service_notification_commands'))), _number(a, ('host_notifications_enabled', 'service_notifications_enabled'), 1) != 0)
+            tuple(_names(a.get('service_notification_commands'))), _number(a, ('host_notifications_enabled', 'service_notifications_enabled'), 1) != 0,
+            str(a.get('_robin_user', '')).strip())
     direct, nested = {}, {}
     for obj in resolved.of_type('contactgroup'):
         direct[obj.name] = set(_names(obj.attrs.get('members')))

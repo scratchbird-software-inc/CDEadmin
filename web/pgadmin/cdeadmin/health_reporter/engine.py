@@ -25,8 +25,9 @@ CACHED_HOST_HORIZON = 15.0
 
 
 class Engine:
-    def __init__(self, config: model.Configuration, store, runner, *, resources=None, clock=time.time, workers: int = 16):
+    def __init__(self, config: model.Configuration, store, runner, *, resources=None, clock=time.time, workers: int = 16, delivery=None):
         self.config, self.store, self.runner = config, store, runner
+        self.delivery = delivery                        # delivery.TrayDelivery, or None: decisions are logged and nothing is delivered
         self.resources = dict(resources or {})
         self._secrets = [value for name, value in self.resources.items() if name != 'USER1']
         self.clock = clock
@@ -129,6 +130,8 @@ class Engine:
             decisions = notify.decide(self.config, check, item['state'], item.get('events') or (), now, last.get(check.key),
                                       host.state if host else None, bool(acks.get(check.key) and (acks[check.key]['sticky'] or acks[check.key]['state'] == item['state'].state)), status_views.in_downtime(None, downs, check.key, check.host, parents))
             if decisions:
+                if self.delivery is not None:
+                    self.delivery.deliver(check, item['state'], decisions)
                 logged.append((check.key, now, item['state'].state, decisions, notify.DELIVERY))
         if logged:
             try:

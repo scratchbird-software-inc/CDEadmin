@@ -64,7 +64,7 @@ export function buildHealthTiB({pfx, state: s, available, handlers: h}) {
   const cfgCheck = cmd('cfg.check', 'tib.check_config', gettext('Check config'), 'health.cfg.check', gettext('Check the whole configuration and list what is wrong or not taken (HR-NAG-CFG-15)'), gettext('Open Configure first'));
   const openConfigure = go('configure', 'tib.configuration_viewer', gettext('Configure'), gettext('Hosts, services, groups and the rest of the configuration, with what each ends up with after templates'));
   const configureTab = {id: `${pfx}.tab.configure`, label: gettext('Objects'), groups: [group('add', gettext('Add'), [addHost, addService, addHostGroup, addServiceGroup, addTemplate]), group('edit', gettext('Edit'), [cfgEdit]), group('check', gettext('Check'), [cfgCheck])]};
-  const openNotifications = go('notifications', 'tib.notification_log', gettext('Notifications'), gettext('Who the engine decided to tell about a change, and who it kept quiet and why (delivery is not built)'));
+  const openNotifications = go('notifications', 'tib.notification_log', gettext('Notifications'), gettext('Who the engine decided to tell about a change, and who it kept quiet and why (only the tray is built)'));
   const openImport = go('import', 'tib.import', gettext('Import and export'), gettext('Bring a Nagios configuration in and write one back out'));
 
   const ribbonTabs = [

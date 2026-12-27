@@ -301,7 +301,7 @@ class HealthStore:
             for key, now, state_name, decisions, delivery in items:
                 for d in decisions:
                     conn.execute('INSERT INTO health_notification (id, object_key, happened_at, kind, state_name, contact, outcome, reason, delivery) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)',
-                                 (uuid7(), key, now, d['kind'], state_name, d['contact'][:200], d['outcome'], d['reason'][:400], delivery[:200] if d['outcome'] == 'decided' else ''))
+                                 (uuid7(), key, now, d['kind'], state_name, d['contact'][:200], d['outcome'], d['reason'][:400], (d.get('delivery') or delivery)[:200] if d['outcome'] == 'decided' else ''))
         self._run(work)
 
     def last_notifications(self):

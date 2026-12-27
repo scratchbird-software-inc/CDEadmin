@@ -245,9 +245,9 @@ def init_app(app) -> None:
     @api.route(base + '/notifications', methods=['GET'])
     @pga_login_required
     def notifications():
-        """Who the engine decided to tell, and who it kept quiet and why (HR-NAG-NOT-05). Nothing is delivered yet; every row says so."""
+        """Who the engine decided to tell, and who it kept quiet and why (HR-NAG-NOT-05). Only the tray channel exists; each row says whether it was delivered."""
         key = request.args.get('key') or None
-        return jsonify(success=1, data=with_store(lambda store: {'items': store.notifications(200, key), 'delivery_built': False}))
+        return jsonify(success=1, data=with_store(lambda store: {'items': store.notifications(200, key), 'channels': ['tray']}))
 
     @api.route(base + '/config', methods=['GET'])
     @pga_login_required

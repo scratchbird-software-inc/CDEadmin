@@ -233,7 +233,7 @@ describe('Notifications', () => {
   beforeEach(() => { healthSelection.reset(); healthSelection.set({view: 'notifications'}); });
   it('says nothing was sent, and shows who would be told and who was kept quiet with the reason', async () => {
     render(<Surface client={client()} />);
-    expect(await screen.findByText(/Delivery is not built: nothing below was sent/)).toBeInTheDocument();
+    expect(await screen.findByText(/Only the tray is built; e-mail and commands are not, so nothing leaves Robin/)).toBeInTheDocument();
     expect(await screen.findByText('Would be told')).toBeInTheDocument();
     expect(screen.getByText('Kept quiet')).toBeInTheDocument();
     expect(screen.getByText('The problem is acknowledged.')).toBeInTheDocument();
