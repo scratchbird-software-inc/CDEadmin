@@ -1,9 +1,10 @@
 """Composed icons for operations: the verb class is a badge on a base icon.
 
-The key is ``operation.<verb class>.<resource kind>[.<subject>]``; the front end draws it (icons/registry.js). The base is the
+The key is ``operation.<verb class>.<resource kind>[.<subject>][.q_<qualifier>]``; the front end draws it (icons/registry.js). The base is the
 icon of the object kind, or, when a word of the operation id names a subject (a cache, a key, a log), the glyph of that
 subject. The maps from the first word of an operation id to its verb class and from the later words to a subject are in
-``ui_descriptors/operation_icons.json``. An unknown verb gets the ``other`` badge.
+``ui_descriptors/operation_icons.json``. Where operations would still share one icon, a qualifier word adds a small glyph
+(the last key segment). An unknown verb gets the ``other`` badge.
 """
 import json
 import os
@@ -57,8 +58,20 @@ def subject_class(operation_id):
     return generic or ''
 
 
+def qualifier_classes():
+    return tuple(_doc()['qualifiers']['classes'])
+
+
+def qualifier_class(operation_id):
+    """The qualifier that tells this operation from the others with the same icon, or '' (generated, see tools/)."""
+    return _doc()['qualifiers']['operations'].get(str(operation_id or '').strip().lower(), '')
+
+
 def operation_icon_key(operation_id, resource_kind):
     kind = re.sub(r'[^a-z0-9]+', '_', str(resource_kind or '').strip().lower()).strip('_') or 'unknown'
     key = f'operation.{verb_class(operation_id)}.{kind}'
     subject = subject_class(operation_id)
-    return f'{key}.{subject}' if subject else key
+    if subject:
+        key = f'{key}.{subject}'
+    qualifier = qualifier_class(operation_id)
+    return f'{key}.q_{qualifier}' if qualifier else key

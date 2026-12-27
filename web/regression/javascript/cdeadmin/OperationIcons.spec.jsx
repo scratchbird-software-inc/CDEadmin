@@ -1,7 +1,7 @@
 import {render} from '@testing-library/react';
 import {Icon} from 'sources/cdeadmin_ui/icons';
 import {resolveIconDefinition} from 'sources/cdeadmin_ui/icons/registry';
-import {OPERATION_SUBJECT_CLASSES, OPERATION_VERB_CLASSES} from 'sources/cdeadmin_ui/icons/operationIcons';
+import {OPERATION_QUALIFIER_CLASSES, OPERATION_SUBJECT_CLASSES, OPERATION_VERB_CLASSES} from 'sources/cdeadmin_ui/icons/operationIcons';
 
 describe('composed operation icons', () => {
   it('draws an operation as its object with the verb as a badge', () => {
@@ -53,6 +53,26 @@ describe('composed operation icons', () => {
       expect(resolveIconDefinition(`operation.start.table.${subject}`).composed.subject).toBe(subject);
     });
     expect(resolveIconDefinition('operation.start.table.nonsense').composed.subject).toBe('');
+  });
+
+  it('adds a qualifier glyph at the upper right, with or without a subject', () => {
+    expect(resolveIconDefinition('operation.edit.database.apply.q_catalog').composed)
+      .toEqual(expect.objectContaining({subject: 'apply', qualifier: 'catalog'}));
+    expect(resolveIconDefinition('operation.clean.table.q_flush').composed)
+      .toEqual(expect.objectContaining({subject: '', qualifier: 'flush'}));
+    const {container} = render(<Icon iconKey="operation.edit.database.apply.q_catalog" label="Apply catalog" />);
+    const root = container.querySelector('[data-icon-key="operation.edit.database.apply.q_catalog"]');
+    expect(root.querySelectorAll('svg[data-subject="apply"]')).toHaveLength(1);
+    expect(root.querySelectorAll('svg[data-verb="edit"]')).toHaveLength(1);
+    expect(root.querySelectorAll('svg[data-qualifier="catalog"]')).toHaveLength(1);
+  });
+
+  it('has a glyph for every qualifier class and ignores an unknown one', () => {
+    expect(OPERATION_QUALIFIER_CLASSES).toHaveLength(43);
+    OPERATION_QUALIFIER_CLASSES.forEach((q) => {
+      expect(resolveIconDefinition(`operation.start.table.q_${q}`).composed.qualifier).toBe(q);
+    });
+    expect(resolveIconDefinition('operation.start.table.q_nonsense').composed.qualifier).toBe('');
   });
 });
 
