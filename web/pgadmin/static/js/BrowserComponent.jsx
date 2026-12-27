@@ -1260,7 +1260,7 @@ export function buildNavigatorSelectionConfig(
               id: 'dashboard-controls',
               sectionId: 'SEC-MON',
               label: gettext('Dashboard & Metrics'),
-              headerIcon: 'tib.section_monitoring',
+              headerIcon: 'tib.metrics_plan',
               controls: [
                 dashRefreshId,
                 dashDeepId,
@@ -1303,7 +1303,7 @@ export function buildNavigatorSelectionConfig(
               id: 'properties-controls',
               sectionId: 'SEC-CATALOG',
               label: gettext('Properties Actions'),
-              headerIcon: 'tib.section_catalog',
+              headerIcon: 'tib.section_catalog_actions',
               controls: [
                 propsRefreshId,
                 propsCopyDdlId,

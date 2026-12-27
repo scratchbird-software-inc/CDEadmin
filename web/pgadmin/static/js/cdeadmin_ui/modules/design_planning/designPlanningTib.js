@@ -50,14 +50,14 @@ export function buildDesignPlanningTiB({pfx, state: s, handlers: h}) {
   const cut = tool('cut', 'action.cut', gettext('Cut'), 'cut');
   const copy = tool('copy', 'action.copy', gettext('Copy'), 'copy');
   const paste = tool('paste', 'action.paste', gettext('Paste'), 'paste');
-  const pointer = tool('pointer', 'tib.jump_row', gettext('Select'), 'pointer');
-  const marquee = tool('marquee', 'tib.jump_row', gettext('Select an area'), 'marquee');
+  const pointer = tool('pointer', 'tib.canvas_pointer', gettext('Select'), 'pointer');
+  const marquee = tool('marquee', 'tib.canvas_marquee', gettext('Select an area'), 'marquee');
   const align = tool('align', 'tib.fields', gettext('Align'), 'align');
   const layers = tool('layers', 'tib.fields', gettext('Layers'), 'layers');
   const checkpoints = tool('checkpoints', 'tib.history', gettext('Checkpoints and history'), 'checkpoints');
 
-  const leftDrawer = reg('view.left', 'tib.jump_row', gettext('Design Navigator'), () => h.toggleLeftDrawer(), {hint: gettext('Show or hide the Design Navigator')});
-  const rightDrawer = reg('view.right', 'tib.jump_row', gettext('Properties and history'), () => h.toggleRightDrawer(), {hint: gettext('Show or hide the properties, notes and history of the open design')});
+  const leftDrawer = reg('view.left', 'tib.pane_primary', gettext('Design Navigator'), () => h.toggleLeftDrawer(), {hint: gettext('Show or hide the Design Navigator')});
+  const rightDrawer = reg('view.right', 'tib.pane_secondary', gettext('Properties and history'), () => h.toggleRightDrawer(), {hint: gettext('Show or hide the properties, notes and history of the open design')});
 
   const itemTab = open ? [{
     id: `${pfx}.tab.item`, label: s.kind === 'cube' ? gettext('Cube') : gettext('Model'),
@@ -101,11 +101,11 @@ export function buildDesignPlanningMenus(pfx, {hasDesign = false} = {}) {
     out.push({name: 'design-planning-edit', label: gettext('Edit'), index: 20, items: [
       item('tool.cut', gettext('Cut'), 'action.cut', 10), item('tool.copy', gettext('Copy'), 'action.copy', 20), item('tool.paste', gettext('Paste'), 'action.paste', 30)]});
     out.push({name: 'design-planning-diagram', label: gettext('Diagram'), index: 30, items: [
-      item('tool.pointer', gettext('Select'), 'tib.jump_row', 10), item('tool.marquee', gettext('Select an area'), 'tib.jump_row', 20), item('tool.align', gettext('Align'), 'tib.fields', 30),
+      item('tool.pointer', gettext('Select'), 'tib.canvas_pointer', 10), item('tool.marquee', gettext('Select an area'), 'tib.canvas_marquee', 20), item('tool.align', gettext('Align'), 'tib.fields', 30),
       item('tool.layers', gettext('Layers'), 'tib.fields', 40), item('tool.checkpoints', gettext('Checkpoints and history'), 'tib.history', 50)]});
   }
   out.push({name: 'design-planning-view', label: gettext('View'), index: 40, items: [
-    item('home', gettext('Home'), 'tib.jump_row', 10), item('view.left', gettext('Design Navigator'), 'tib.jump_row', 20), item('view.right', gettext('Properties and history'), 'tib.jump_row', 30),
+    item('home', gettext('Home'), 'tib.jump_row', 10), item('view.left', gettext('Design Navigator'), 'tib.pane_primary', 20), item('view.right', gettext('Properties and history'), 'tib.pane_secondary', 30),
     item('customise.page', gettext('Customise this Home'), 'action.settings', 40)]});
   return out;
 }
