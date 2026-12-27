@@ -190,3 +190,39 @@ describe('Monitor Navigator', () => {
     expect((await screen.findAllByText('2')).length).toBeGreaterThan(0);
   });
 });
+
+
+describe('Configure', () => {
+  const Surface = withTheme(HealthReporterSurface);
+  const config = (can = true) => ({
+    ...client(),
+    configSummary: jest.fn().mockResolvedValue({counts: {total: 5, templates: 1, by_type: {host: 2, service: 1}}, findings: [{severity: 'error', message: 'Service refers to a group that is not defined.', file: 'a.cfg', line: 3}], errors: 1, warnings: 0, can_edit: can}),
+    configObjects: jest.fn().mockResolvedValue({items: [{index: 0, type: 'host', label: 'gw', address: '10.0.0.1', uses: 'generic', command: 'ping', file: 'a.cfg', line: 1}]}),
+    configObject: jest.fn().mockResolvedValue({index: 0, type: 'host', label: 'gw', template: false, attrs: {host_name: 'gw', use: 'generic'}, effective: {host_name: 'gw', check_command: 'ping'}, sources: {check_command: 'generic'}, templates: ['generic']}),
+    configAdd: jest.fn().mockResolvedValue({}), configSave: jest.fn().mockResolvedValue({}), configDelete: jest.fn().mockResolvedValue({}), configDuplicate: jest.fn().mockResolvedValue({}),
+  });
+  beforeEach(() => { healthSelection.reset(); healthSelection.set({view: 'configure'}); });
+  it('lists objects and the check, and shows an inherited value with its source', async () => {
+    const c = config();
+    render(<Surface client={c} />);
+    expect(await screen.findByText(/1 errors, 0 warnings/)).toBeInTheDocument();
+    fireEvent.click(await screen.findByRole('button', {name: 'Open gw'}));
+    expect(await screen.findByText(/from generic: ping/)).toBeInTheDocument();
+    expect(screen.getByText(/Uses templates/)).toBeInTheDocument();
+  });
+  it('saves a changed value and shows a refusal from the host', async () => {
+    const c = config();
+    c.configSave.mockRejectedValueOnce({response: {status: 400, data: {errormsg: 'The command nothing is not defined.'}}});
+    render(<Surface client={c} />);
+    fireEvent.click(await screen.findByRole('button', {name: 'Open gw'}));
+    fireEvent.change(await screen.findByLabelText('host_name'), {target: {value: 'gw2'}});
+    fireEvent.click(screen.getByRole('button', {name: 'Save'}));
+    expect(await screen.findByRole('alert')).toHaveTextContent('not defined');
+    fireEvent.click(screen.getByRole('button', {name: 'Save'}));
+    await waitFor(() => expect(c.configSave).toHaveBeenLastCalledWith(0, expect.objectContaining({host_name: 'gw2'})));
+  });
+  it('says changing needs the permission when the person cannot edit', async () => {
+    render(<Surface client={config(false)} />);
+    expect(await screen.findByText(/needs the permission to edit it/)).toBeInTheDocument();
+  });
+});

@@ -41,7 +41,7 @@
 | `hr.control.downtime` | **Enforced (27 December 2026); the key is still a proposal the owner has not approved** | Schedule or cancel downtime | Editor | same |
 | `hr.control.check_now` | **Enforced (27 December 2026); the key is still a proposal the owner has not approved** | Force a check | Editor | same |
 | `hr.control.switches` | Proposed | Global and per-object enable or disable | Administrator | HR-NAG-CTL-04 |
-| `hr.config.edit` | Proposed | Edit hosts, services, groups, contacts, time periods | Editor | HR Configure |
+| `hr.config.edit` | **Enforced (27 December 2026); the key is still a proposal the owner has not approved** | Edit hosts, services, groups, contacts, time periods | Editor | HR Configure |
 | `hr.passive.administer` | Proposed | Turn the passive listener on; create and rotate sender tokens | Administrator | HR-D14 |
 | `hr.config.import` | **Enforced (27 December 2026); the key is still a proposal the owner has not approved** | Import or export a Nagios configuration | Administrator | HR-NAG-IMP |
 | `pm.asset.view`, `pm.asset.edit` | Proposed, per asset type | See or change assets of a type | Viewer, Owner | PM-AST-12 |

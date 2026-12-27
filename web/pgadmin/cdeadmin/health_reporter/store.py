@@ -142,6 +142,25 @@ class HealthStore:
             return definitions, MainConfig(options)
         return self._run(work)
 
+    def positions(self) -> list:
+        """The position of each definition, in the order :meth:`configuration` returns them."""
+        return self._run(lambda conn: [r[0] for r in conn.execute('SELECT position_no FROM health_definition ORDER BY position_no').fetchall()])
+
+    def add_definition(self, kind, attrs, author, now, source='edited in Robin'):
+        def work(conn):
+            row = conn.execute('SELECT MAX(position_no) FROM health_definition').fetchone()
+            position = (row[0] if row and row[0] is not None else -1) + 1
+            conn.execute('INSERT INTO health_definition (position_no, object_type, attrs_json, source_file, source_line, imported_by, imported_at) VALUES (?, ?, ?, ?, ?, ?, ?)',
+                         (position, kind, json.dumps(attrs), source, 0, author[:200], now))
+            return position
+        return self._run(work)
+
+    def update_definition(self, position, attrs):
+        self._run(lambda conn: conn.execute('UPDATE health_definition SET attrs_json = ? WHERE position_no = ?', (json.dumps(attrs), position)))
+
+    def delete_definition(self, position):
+        self._run(lambda conn: conn.execute('DELETE FROM health_definition WHERE position_no = ?', (position,)))
+
     def imported_by(self) -> str:
         row = self._run(lambda conn: conn.execute('SELECT FIRST 1 imported_by FROM health_definition').fetchone())
         return row['imported_by'] if row else ''

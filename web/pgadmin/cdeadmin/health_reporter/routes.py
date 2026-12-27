@@ -22,11 +22,13 @@ import os
 import time
 import zipfile
 
-from . import export, model, nagios_resolve, status_views
+from . import config_views, export, model, nagios_resolve, status_views
 from .commands import read_configuration
+from .nagios_parse import Definition
 from .store import HealthStore
 
 IMPORT = 'hr.config.import'
+EDIT = 'hr.config.edit'
 ACKNOWLEDGE, DOWNTIME, CHECK_NOW = 'hr.control.acknowledge', 'hr.control.downtime', 'hr.control.check_now'
 MAX_FINDINGS = 500
 
@@ -236,5 +238,115 @@ def init_app(app) -> None:
             store.request_checks(wanted, who(), time.time())
             return jsonify(success=1, data={'requested': len(wanted)})
         return with_store(work)
+
+    def options_of(main):
+        return {name: value for name, value, _line in (main.options if main else [])}
+
+    @api.route(base + '/config', methods=['GET'])
+    @pga_login_required
+    def config_summary():
+        """Counts by kind and the findings of checking the configuration (HR-NAG-CFG-15, HR-NAG-VIEW-07). Reading needs only the sign-in."""
+        def work(store):
+            definitions, main = store.configuration()
+            _resolved, found = config_views.all_findings(definitions, options_of(main))
+            return {'counts': config_views.counts(definitions), 'findings': [config_views.finding_dict(f) for f in found[:MAX_FINDINGS]], 'finding_total': len(found),
+                    'errors': sum(1 for f in found if f.severity == 'error'), 'warnings': sum(1 for f in found if f.severity == 'warning'), 'can_edit': allowed(EDIT)}
+        return jsonify(success=1, data=with_store(work))
+
+    @api.route(base + '/config/objects', methods=['GET'])
+    @pga_login_required
+    def config_objects():
+        def work(store):
+            definitions, _main = store.configuration()
+            kind = request.args.get('type') or None
+            return {'items': config_views.rows(definitions, kind, request.args.get('templates') == '1')}
+        return jsonify(success=1, data=with_store(work))
+
+    @api.route(base + '/config/object/<int:index>', methods=['GET'])
+    @pga_login_required
+    def config_object(index):
+        def work(store):
+            definitions, _main = store.configuration()
+            return config_views.describe(definitions, nagios_resolve.resolve(definitions), index)
+        found = with_store(work)
+        if found is None:
+            return bad('There is no such object.', 'not_found', 404)
+        return jsonify(success=1, data=found)
+
+    def change(plan):
+        """Run a change to the definitions. ``plan(definitions, positions)`` returns a refusal, or ``(new definitions, write, answer)``; nothing is written when the
+        change would add an error the configuration did not have."""
+        if not allowed(EDIT):
+            return refuse(EDIT)
+
+        def work(store):
+            definitions, main = store.configuration()
+            options = options_of(main)
+            planned = plan(definitions, store.positions())
+            if not isinstance(planned, tuple) or len(planned) != 3:
+                return planned
+            new_definitions, write, answer = planned
+            _r, before = config_views.all_findings(definitions, options)
+            _r, after = config_views.all_findings(new_definitions, options)
+            fresh = config_views.new_errors(before, after)
+            if fresh:
+                return jsonify(success=0, errormsg='; '.join(f.message for f in fresh[:5]), code='invalid', findings=[config_views.finding_dict(f) for f in fresh[:20]]), 400
+            write(store)
+            return jsonify(success=1, data={**answer, 'restart_needed': True})
+        return with_store(work)
+
+    def made(kind, attrs):
+        return Definition(kind, dict(attrs), {}, 'edited in Robin', 0)
+
+    @api.route(base + '/config/object', methods=['POST'])
+    @pga_login_required
+    def config_add():
+        data = request.get_json(silent=True) or {}
+        kind = str(data.get('type') or '')
+
+        def plan(definitions, positions):
+            attrs = config_views.clean_attrs(data.get('attrs'))
+            if kind not in config_views.TYPES:
+                return bad('Choose what to add.')
+            if not attrs:
+                return bad('Fill in at least the name.')
+            return definitions + [made(kind, attrs)], (lambda store: store.add_definition(kind, attrs, who(), time.time())), {'index': len(definitions)}
+        return change(plan)
+
+    @api.route(base + '/config/object/<int:index>', methods=['PUT', 'DELETE'])
+    @pga_login_required
+    def config_change(index):
+        data = request.get_json(silent=True) or {}
+
+        def plan(definitions, positions):
+            if not 0 <= index < len(definitions):
+                return bad('There is no such object.', 'not_found', 404)
+            rest = definitions[:index] + definitions[index + 1:]
+            if request.method == 'DELETE':
+                return rest, (lambda store: store.delete_definition(positions[index])), {}
+            attrs = config_views.clean_attrs(data.get('attrs'))
+            if not attrs:
+                return bad('Fill in at least the name.')
+            changed = definitions[:index] + [made(definitions[index].type, attrs)] + definitions[index + 1:]
+            return changed, (lambda store: store.update_definition(positions[index], attrs)), {'index': index}
+        return change(plan)
+
+    @api.route(base + '/config/object/<int:index>/duplicate', methods=['POST'])
+    @pga_login_required
+    def config_duplicate(index):
+        data = request.get_json(silent=True) or {}
+
+        def plan(definitions, positions):
+            if not 0 <= index < len(definitions):
+                return bad('There is no such object.', 'not_found', 404)
+            original = definitions[index]
+            name_field = 'name' if original.is_template else nagios_resolve.NAME_ATTRIBUTE.get(original.type, 'service_description')
+            new_name = str(data.get('name') or '').strip()
+            if not new_name:
+                return bad('Give the copy a new name.')
+            attrs = dict(original.attrs)
+            attrs[name_field] = new_name
+            return definitions + [made(original.type, attrs)], (lambda store: store.add_definition(original.type, attrs, who(), time.time())), {'index': len(definitions)}
+        return change(plan)
 
     app.register_blueprint(api)

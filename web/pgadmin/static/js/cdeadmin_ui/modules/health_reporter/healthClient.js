@@ -49,5 +49,19 @@ export class HealthClient {
 
   checkNow(keys) { return this._data(this.api.post(`${BASE}/control/check`, {keys})); }
 
+  configSummary() { return this._data(this.api.get(`${BASE}/config`)); }
+
+  configObjects(type, templates = false) { return this._data(this.api.get(`${BASE}/config/objects`, {params: {type, templates: templates ? 1 : 0}})); }
+
+  configObject(index) { return this._data(this.api.get(`${BASE}/config/object/${index}`)); }
+
+  configAdd(type, attrs) { return this._data(this.api.post(`${BASE}/config/object`, {type, attrs})); }
+
+  configSave(index, attrs) { return this._data(this.api.put(`${BASE}/config/object/${index}`, {attrs})); }
+
+  configDelete(index) { return this._data(this.api.delete(`${BASE}/config/object/${index}`)); }
+
+  configDuplicate(index, name) { return this._data(this.api.post(`${BASE}/config/object/${index}/duplicate`, {name})); }
+
   detail(key) { return this._data(this.api.get(`${BASE}/detail/${encodeURIComponent(key)}`)); }
 }

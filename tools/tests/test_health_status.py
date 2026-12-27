@@ -233,3 +233,43 @@ def test_engine_brings_a_forced_check_forward(tmp_path):
     assert engine.next_check['host:db'] == 5000.0
     engine.close()
     store.close()
+
+
+def test_configure_views_and_changes_that_cannot_break_the_configuration(tmp_path, monkeypatch):
+    import time
+
+    import flask_security
+    from pgadmin.cdeadmin.health_reporter.store import HealthStore
+
+    client = _client(tmp_path, monkeypatch, True)
+    flask_security.current_user.has_permission = lambda p: p in ('hr.config.import', 'hr.config.edit')
+    store = HealthStore()
+    store.replace_configuration(nagios_parse.parse_objects(OBJECTS, 'x.cfg').definitions, [], 'test', time.time())
+    store.close()
+    summary = client.get('/cdeadmin/health/config').get_json()['data']
+    assert summary['counts']['by_type']['host'] == 3 and summary['can_edit'] is True and summary['errors'] == 1 and 'service group "web"' in summary['findings'][0]['message']
+    hosts = client.get('/cdeadmin/health/config/objects?type=host').get_json()['data']['items']
+    assert [h['label'] for h in hosts] == ['gw', 'app', 'db']
+    one = client.get('/cdeadmin/health/config/object/%d' % hosts[1]['index']).get_json()['data']
+    assert one['attrs']['parents'] == 'gw' and one['effective']['check_command'] == 'c'
+
+    # add a host; edit it; a change that points at a command that does not exist is refused and nothing is written
+    added = client.post('/cdeadmin/health/config/object', json={'type': 'host', 'attrs': {'host_name': 'web', 'address': '10.0.0.9', 'check_command': 'c', 'max_check_attempts': '3'}})
+    assert added.status_code == 200 and added.get_json()['data']['restart_needed'] is True
+    index = added.get_json()['data']['index']
+    bad = client.put('/cdeadmin/health/config/object/%d' % index, json={'attrs': {'host_name': 'web', 'address': '10.0.0.9', 'check_command': 'nothing', 'max_check_attempts': '3'}})
+    assert bad.status_code == 400 and 'nothing' in bad.get_json()['errormsg']
+    assert client.get('/cdeadmin/health/config/object/%d' % index).get_json()['data']['attrs']['check_command'] == 'c'
+    assert client.put('/cdeadmin/health/config/object/%d' % index, json={'attrs': {'host_name': 'web', 'address': '10.0.0.10', 'check_command': 'c', 'max_check_attempts': '3'}}).status_code == 200
+    # duplicate, then delete the copy; deleting the command everything uses is refused
+    assert client.post('/cdeadmin/health/config/object/%d/duplicate' % index, json={'name': 'web2'}).status_code == 200
+    assert client.post('/cdeadmin/health/config/object/%d/duplicate' % index, json={'name': ''}).status_code == 400
+    items = client.get('/cdeadmin/health/config/objects?type=host').get_json()['data']['items']
+    assert [h['label'] for h in items][-2:] == ['web', 'web2']
+    assert client.delete('/cdeadmin/health/config/object/%d' % items[-1]['index']).status_code == 200
+    command = client.get('/cdeadmin/health/config/objects?type=command').get_json()['data']['items'][0]
+    assert client.delete('/cdeadmin/health/config/object/%d' % command['index']).status_code == 400
+    # without the edit permission the views still read, the changes are refused
+    flask_security.current_user.has_permission = lambda p: False
+    assert client.get('/cdeadmin/health/config').get_json()['data']['can_edit'] is False
+    assert client.post('/cdeadmin/health/config/object', json={'type': 'host', 'attrs': {'host_name': 'x'}}).status_code == 403

@@ -12,8 +12,8 @@
 
 import {useSyncExternalStore} from 'react';
 
-export const VIEWS = ['home', 'tactical', 'problems', 'hosts', 'services', 'groups', 'outages', 'import'];
-const INITIAL = {view: 'home', key: null, action: null, unhandled: false, soft: false, search: '', changes: 0};
+export const VIEWS = ['home', 'tactical', 'problems', 'hosts', 'services', 'groups', 'outages', 'import', 'configure'];
+const INITIAL = {view: 'home', key: null, action: null, cfgKind: 'host', cfgIndex: null, cfgNew: null, unhandled: false, soft: false, search: '', changes: 0};
 let state = Object.freeze({...INITIAL});
 const listeners = new Set();
 

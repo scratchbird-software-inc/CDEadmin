@@ -1084,6 +1084,7 @@ class ShellAuthorityStore:
             {'id': 'hr.control.acknowledge', 'category': 'Health Reporter', 'label': 'Acknowledge Problems & Comment'},
             {'id': 'hr.control.downtime', 'category': 'Health Reporter', 'label': 'Schedule Downtime'},
             {'id': 'hr.control.check_now', 'category': 'Health Reporter', 'label': 'Force a Check'},
+            {'id': 'hr.config.edit', 'category': 'Health Reporter', 'label': 'Edit Monitoring Configuration'},
             {'id': 'hr.config.import', 'category': 'Health Reporter', 'label': 'Import & Export Monitoring Configuration'},
             {'id': 'bi.outward.publish', 'category': 'BI & Dashboards', 'label': 'Enable BI Alerts, Embeds & Remote Server'},
             {'id': 'ai.propose', 'category': 'AI Assistant', 'label': 'Draft Queries & BI Questions with AI'},
