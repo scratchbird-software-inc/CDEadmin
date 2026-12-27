@@ -109,7 +109,7 @@ export function buildJobsTiB({pfx, state: s, handlers: h}) {
     {hint: gettext('A folder for jobs; collections nest up to 16 deep')});
   const editCollection = reg('library.edit_collection', 'tib.metadata', gettext('Rename or move collection'), () => h.editCollection(),
     {enabled: s.hasCollection && s.collectionLevel !== 'view'});
-  const moveJob = reg('library.move', 'tib.jump_row', gettext('Move to a collection'), () => h.moveJob(),
+  const moveJob = reg('library.move', 'tib.move_collection', gettext('Move to a collection'), () => h.moveJob(),
     {enabled: canEdit, hint: gettext('File the job in a collection; filing never changes its revision')});
   const renameJob = reg('library.rename', 'tib.metadata', gettext('Rename job'), () => h.renameJob(),
     {enabled: canEdit && !s.frozen, hint: gettext('An approved job is renamed by a new revision')});
@@ -239,7 +239,7 @@ export function buildAnalyticsMenus(pfx) {
       item('library.open_earlier', gettext('Open earlier designs'), 'tib.history', 80),
       item('library.new_collection', gettext('New collection'), 'tib.cat_create_object', 12),
       item('library.duplicate', gettext('Duplicate job'), 'tib.copy', 14),
-      item('library.move', gettext('Move to a collection'), 'tib.jump_row', 16),
+      item('library.move', gettext('Move to a collection'), 'tib.move_collection', 16),
       item('library.rename', gettext('Rename job'), 'tib.metadata', 17),
       item('library.edit_collection', gettext('Rename or move collection'), 'tib.metadata', 18),
       item('library.tags', gettext('Tags'), 'tib.fields', 19),

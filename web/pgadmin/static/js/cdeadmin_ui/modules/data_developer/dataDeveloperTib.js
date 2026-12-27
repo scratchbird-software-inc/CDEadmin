@@ -26,7 +26,7 @@ export function buildDataDeveloperTiB({pfx, state: s, handlers: h}) {
       status: enabled ? T_ACTION_STATUS.ENABLED : T_ACTION_STATUS.DISABLED, target: {kind: T_ACTION_TARGET_KIND.CLIENT, invoke}});
     return id;
   };
-  const home = reg('home', 'tib.jump_row', gettext('Home'), () => h.home(), {hint: gettext('Go to the Home of Data Developer')});
+  const home = reg('home', 'tib.home', gettext('Home'), () => h.home(), {hint: gettext('Go to the Home of Data Developer')});
   const compare = reg('compare.compare', 'tib.cmp_run', gettext('Compare'), () => {}, {enabled: false, hint: PLANNED});
   const toGit = reg('compare.git', 'tib.git_sync', gettext('To Git'), () => {}, {enabled: false, hint: PLANNED});
   const plan = reg('compare.plan', 'tib.new', gettext('Make plan'), () => {}, {enabled: false, hint: PLANNED});
@@ -63,7 +63,7 @@ export function buildDataDeveloperMenus(pfx) {
   const item = (suffix, label, iconKey, index) => ({id: `${pfx}.${suffix}`, actionId: `${pfx}.${suffix}`, label, iconKey, index});
   return [
     {name: 'data-developer-data', label: gettext('Data'), index: 10, items: [item('data.testdata', gettext('Test data'), 'tib.new', 10), item('data.copy', gettext('Masked copy'), 'tib.copy', 20)]},
-    {name: 'data-developer-view', label: gettext('View'), index: 20, items: [item('home', gettext('Home'), 'tib.jump_row', 10), item('view.left', gettext('Streams'), 'tib.pane_primary', 20),
+    {name: 'data-developer-view', label: gettext('View'), index: 20, items: [item('home', gettext('Home'), 'tib.home', 10), item('view.left', gettext('Streams'), 'tib.pane_primary', 20),
       item('view.right', gettext('Limits'), 'tib.pane_secondary', 30), item('customise.page', gettext('Customise this Home'), 'action.settings', 40), item('customise.refresh', gettext('Refresh'), 'tib.refresh', 50)]},
   ];
 }

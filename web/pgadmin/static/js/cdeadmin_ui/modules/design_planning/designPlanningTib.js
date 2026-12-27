@@ -33,7 +33,7 @@ export function buildDesignPlanningTiB({pfx, state: s, handlers: h}) {
   const open = Boolean(s.hasDesign);
   const needOpen = gettext('Open a model or a cube first.');
 
-  const home = reg('home', 'tib.jump_row', gettext('Home'), () => h.home(), {hint: gettext('Go to the Home of Design & Planning')});
+  const home = reg('home', 'tib.home', gettext('Home'), () => h.home(), {hint: gettext('Go to the Home of Design & Planning')});
   const newModel = reg('create.model', 'tool.erd', gettext('New data model'), () => h.newModel(), {hint: gettext('Blank, from a template, from a database or from SQL or DBML')});
   const newCube = reg('create.cube', 'tool.cube', gettext('New cube'), () => h.newCube(), {hint: gettext('Dimensions, measures, hierarchies and KPIs')});
   const newLandscape = reg('create.landscape', 'tib.new', gettext('New landscape'), () => {}, {enabled: false, hint: PLANNED});
@@ -93,7 +93,7 @@ export function buildDesignPlanningMenus(pfx, {hasDesign = false} = {}) {
   const item = (suffix, label, iconKey, index) => ({id: `${pfx}.${suffix}`, actionId: `${pfx}.${suffix}`, label, iconKey, index});
   const out = [
     {name: 'design-planning-design', label: gettext('Design'), index: 10, items: [
-      item('home', gettext('Home'), 'tib.jump_row', 5), item('create.model', gettext('New data model'), 'tool.erd', 10), item('create.cube', gettext('New cube'), 'tool.cube', 20),
+      item('home', gettext('Home'), 'tib.home', 5), item('create.model', gettext('New data model'), 'tool.erd', 10), item('create.cube', gettext('New cube'), 'tool.cube', 20),
       ...(hasDesign ? [item('item.close', gettext('Close the design'), 'tib.record_delete', 30)] : []), item('customise.refresh', gettext('Refresh'), 'tib.refresh', 40),
     ]},
   ];
@@ -105,7 +105,7 @@ export function buildDesignPlanningMenus(pfx, {hasDesign = false} = {}) {
       item('tool.layers', gettext('Layers'), 'tib.fields', 40), item('tool.checkpoints', gettext('Checkpoints and history'), 'tib.history', 50)]});
   }
   out.push({name: 'design-planning-view', label: gettext('View'), index: 40, items: [
-    item('home', gettext('Home'), 'tib.jump_row', 10), item('view.left', gettext('Design Navigator'), 'tib.pane_primary', 20), item('view.right', gettext('Properties and history'), 'tib.pane_secondary', 30),
+    item('home', gettext('Home'), 'tib.home', 10), item('view.left', gettext('Design Navigator'), 'tib.pane_primary', 20), item('view.right', gettext('Properties and history'), 'tib.pane_secondary', 30),
     item('customise.page', gettext('Customise this Home'), 'action.settings', 40)]});
   return out;
 }
