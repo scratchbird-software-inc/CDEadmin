@@ -318,3 +318,7 @@ Each phase is reviewed by the owner before the next.
 | **Scheduled reminders**, and the dashboard's "expiring assets" line | A scheduler; the **On call and due soon** tile (`docs/USER_DASHBOARD.md`) does not read `due_assets` yet (`on_call` and `incidents` tiles are hidden, `user_dashboard/tiles.py`, checked 2026-12-06). |
 
 **Acceptance (section 12, item 1) is not yet met:** the import, mapping, grid work and export-equivalence are in place and tested (exporting and re-importing the same file changes nothing), but "works in the grid" needs the grid screen.
+
+## Icon bar and menus, 27 December 2026
+
+The module now has its tabbed icon bar and menus (Home, then Assets or Import for the screen open, then View), per `docs/UI_PROJECT_MANAGER_SCREENS.md` for the screens that are built. A control is enabled only while the open screen registers its command (`modules/project_manager/pmCommands.jsx`, on the shared bus in `modules/shared/`): New asset, Delete, Export and Bulk change on Assets; Choose file, Back and Next on Import. Controls for steps not built are shown disabled with the reason: Edit types, Paste, Fill down, History, the three Checks (backup proof, access review, currency), and Import's Auto-match, Clear, Save mapping, Rows not imported and Export report. Work, Plan, Incidents and Runbooks have no screens, so they have no controls. The right drawer (selected asset) and the Work Navigator's match to the mockup are the next phase. Seen working in the running app (add and delete an asset from the bar).
