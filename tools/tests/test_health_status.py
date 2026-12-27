@@ -473,3 +473,32 @@ def test_switches_turn_checks_and_notices_off_for_one_object_or_all(tmp_path, mo
     store.close()
     flask_security.current_user.has_permission = lambda p: p != 'hr.control.switches'
     assert post(key='*', name='notifications', value=False).status_code == 403
+
+
+def test_engine_view_reports_running_queue_comments_and_downtime(tmp_path, monkeypatch):
+    import time
+
+    import flask_security
+    from pgadmin.cdeadmin.health_reporter.store import HealthStore
+
+    client = _client(tmp_path, monkeypatch, True)
+    flask_security.current_user.has_permission = lambda p: True
+    store = HealthStore()
+    store.replace_configuration(nagios_parse.parse_objects(OBJECTS, 'x.cfg').definitions, [], 'test', time.time())
+    now = time.time()
+    from pgadmin.cdeadmin.health_reporter.runner import Outcome
+    store.record([{'key': 'host:gw', 'now': now - 30, 'state': st.CheckState(state='UP', last_check=now - 30), 'events': [], 'result': Outcome('OK', 'fine'), 'run': None}])
+    store.add_comment('host:gw', 'ann', 'rack moved', now)
+    store.add_downtime('host:db', now - 5, now + 600, 'ann', 'patching', False, now)
+    store.close()
+    answer = client.get('/cdeadmin/health/engine').get_json()['data']
+    assert answer['running'] is True and answer['results_recent'] == 1 and answer['checks'] == 5
+    assert answer['never_checked'] == 4 and answer['checked'] == 1
+    assert answer['queue'][0]['due'] is None and answer['queue'][-1]['key'] == 'host:gw'          # never-checked first, then by due time
+    assert answer['comments'][0]['text'] == 'rack moved' and answer['downtimes'][0]['in_force'] is True
+    # an engine that has not reported for a while is not called running
+    flask_security.current_user.has_permission = lambda p: True
+    s2 = HealthStore()
+    s2.close()
+    monkeypatch.setattr('time.time', lambda: now + 1000)
+    assert client.get('/cdeadmin/health/engine').get_json()['data']['running'] is False

@@ -61,6 +61,8 @@ export class HealthClient {
 
   switches() { return this._data(this.api.get(`${BASE}/control/switches`)); }
 
+  engine() { return this._data(this.api.get(`${BASE}/engine`)); }
+
   configSummary() { return this._data(this.api.get(`${BASE}/config`)); }
 
   configObjects(type, templates = false) { return this._data(this.api.get(`${BASE}/config/objects`, {params: {type, templates: templates ? 1 : 0}})); }

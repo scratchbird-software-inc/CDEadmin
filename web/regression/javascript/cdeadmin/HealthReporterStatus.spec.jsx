@@ -20,7 +20,11 @@ const data = (over = {}) => ({
   tactical: {hosts: {UP: 1, DOWN: 1, UNREACHABLE: 0, PENDING: 0}, services: {OK: 0, WARNING: 1, CRITICAL: 0, UNKNOWN: 0, PENDING: 0}, unhandled_hosts: 1, unhandled_services: 1, handled: 0, flapping: 0, stale: 0, soft: 1},
   hosts: [row({key: 'host:gw', host: 'gw', state: 'DOWN', problem: true, unhandled: true, output: 'no reply'}), row({key: 'host:db', host: 'db'})],
   services: [row({key: 'service:db/disk', kind: 'service', host: 'db', description: 'disk', state: 'WARNING', state_type: 'SOFT', problem: true, unhandled: true, output: '80% full'})], ...over});
-const client = (answer = data()) => ({status: jest.fn().mockResolvedValue(answer), setSwitch: jest.fn().mockResolvedValue({}),
+const client = (answer = data()) => ({status: jest.fn().mockResolvedValue(answer),
+  engine: jest.fn().mockResolvedValue({running: false, latest_result: null, results_recent: 0, recent_seconds: 300, rate_per_minute: 0, checks: 3, checked: 0, never_checked: 3, checks_off: 0, overdue: 3,
+    queue: [{key: 'host:gw', kind: 'host', command: 'ping', interval: 300, last_check: null, due: null, overdue: true, soft: false}], queue_total: 1,
+    comments: [{id: 'c1', key: 'host:gw', author: 'ann', text: 'rack moved', at: 1700000000}], downtimes: [{id: 'd1', key: 'host:db', start: 1700000000, end: 1700003600, children: true, author: 'ann', comment: 'patching', in_force: false}],
+    can_comment: true, can_downtime: true}), setSwitch: jest.fn().mockResolvedValue({}),
   switches: jest.fn().mockResolvedValue({global: {notifications: false}, differs: [{key: 'host:db', switches: {active_checks: false}}], can_switch: true}), options: jest.fn().mockResolvedValue({can_edit: true, items: [
     {name: 'interval_length', default: '60 seconds', disposition: 'Kept', field: 'Unit of time', note: '', value: '60', repeats: false, in_effect: true, editable: true},
     {name: 'log_file', default: 'none', disposition: 'Skipped', field: 'Robin keeps its own log', note: '', value: null, repeats: false, in_effect: false, editable: false}]}),
@@ -284,5 +288,24 @@ describe('Switches', () => {
     await waitFor(() => expect(c.setSwitch).toHaveBeenCalledWith('*', 'active_checks', false));
     fireEvent.click(screen.getByRole('button', {name: 'Notifications as configured'}));
     await waitFor(() => expect(c.setSwitch).toHaveBeenCalledWith('*', 'notifications', null));
+  });
+});
+
+
+describe('Engine surface', () => {
+  const Surface = withTheme(HealthReporterSurface);
+  beforeEach(() => { healthSelection.reset(); healthSelection.set({view: 'engine'}); });
+  it('says the engine is not seen running, lists the queue, comments and downtime, and cancels a downtime', async () => {
+    const c = client();
+    c.cancelDowntime = jest.fn().mockResolvedValue({});
+    render(<Surface client={c} />);
+    expect(await screen.findByText('Not seen running')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('tab', {name: 'Scheduling queue'}));
+    expect(await screen.findByText('Overdue', {selector: 'td'})).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('tab', {name: 'Comments'}));
+    expect(await screen.findByText('rack moved')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('tab', {name: 'Downtime'}));
+    fireEvent.click(await screen.findByRole('button', {name: 'Cancel downtime d1'}));
+    await waitFor(() => expect(c.cancelDowntime).toHaveBeenCalledWith('d1'));
   });
 });

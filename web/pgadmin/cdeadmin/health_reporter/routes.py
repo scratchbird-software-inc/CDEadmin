@@ -274,6 +274,21 @@ def init_app(app) -> None:
     def options_of(main):
         return {name: value for name, value, _line in (main.options if main else [])}
 
+    @api.route(base + '/engine', methods=['GET'])
+    @pga_login_required
+    def engine_view():
+        """Process and performance information, the expected scheduling queue, every comment and every downtime (HR-NAG-VIEW-06)."""
+        def work(store):
+            config, saved, _resolved, _has = load(store)
+            now = time.time()
+            answer = status_views.engine_info(config, saved, store, now, store.switches())
+            answer['comments'] = store.comments(None, 200)
+            answer['downtimes'] = [{**d, 'in_force': d['start'] <= now < d['end']} for d in store.downtimes()]
+            answer['can_comment'] = allowed(ACKNOWLEDGE)
+            answer['can_downtime'] = allowed(DOWNTIME)
+            return answer
+        return jsonify(success=1, data=with_store(work))
+
     @api.route(base + '/notifications', methods=['GET'])
     @pga_login_required
     def notifications():

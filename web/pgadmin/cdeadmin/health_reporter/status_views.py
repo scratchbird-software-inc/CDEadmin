@@ -164,3 +164,41 @@ def detail(config, saved, store, key, now=None, control=None):
         'downtimes': [d for d in control.get('all_downtimes', []) if d['key'] == key or d['key'] == 'host:%s' % check.host],
         'events': [{'at': e['happened_at'], 'kind': e['event_kind'], 'detail': e['detail']} for e in store.events(key, 50)],
     }
+
+
+RECENT = 300.0          # seconds of results counted for the check rate
+RUNNING_WITHIN = 120.0  # an engine that took in a result this recently is called running
+QUEUE_LIMIT = 300
+
+
+def engine_info(config, saved, store, now, switches=None):
+    """What the engine is doing (HR-NAG-VIEW-06): is it running, how much it checks, and what is due next.
+
+    The queue is the **expected** next check, worked out from each object's last check and its interval (the engine's own queue is in its memory and is not kept).
+    A check with no result yet is due now; one that is overdue by more than its interval is flagged, which also shows an engine that is not running.
+    """
+    switches = switches or {}
+    count, latest = store.results_since(now - RECENT)
+    off_all = switches.get('*', {}).get('active_checks') is False
+    queue, checked, never, off = [], 0, 0, 0
+    for key, check in config.checks.items():
+        state = saved.get(key)
+        is_off = off_all or switches.get(key, {}).get('active_checks') is False or (switches.get(key, {}).get('active_checks') is None and not check.active)
+        if is_off:
+            off += 1
+            continue
+        if state is None or state.last_check is None:
+            never += 1
+            due = None
+        else:
+            checked += 1
+            soft = state.state_type == 'SOFT' and state.state not in ('OK', 'UP', None)
+            due = state.last_check + (check.retry if soft else check.interval)
+        queue.append({'key': key, 'kind': check.kind, 'command': check.command, 'interval': check.interval, 'last_check': state.last_check if state else None,
+                      'due': due, 'overdue': due is None or due < now - max(check.interval, 60.0), 'soft': bool(state and state.state_type == 'SOFT' and state.state not in ('OK', 'UP', None))})
+    queue.sort(key=lambda item: (item['due'] is not None, item['due'] or 0, item['key']))
+    running = latest is not None and now - latest <= RUNNING_WITHIN
+    return {'running': running, 'latest_result': latest, 'results_recent': count, 'recent_seconds': int(RECENT),
+            'rate_per_minute': round(count * 60.0 / RECENT, 1), 'checks': len(config.checks), 'checked': checked, 'never_checked': never, 'checks_off': off,
+            'overdue': sum(1 for item in queue if item['overdue']), 'queue': queue[:QUEUE_LIMIT], 'queue_total': len(queue),
+            'queue_note': 'The queue is the expected next check from each last check and interval; the engine keeps its own queue in memory.'}

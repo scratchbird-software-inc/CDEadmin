@@ -610,3 +610,12 @@ Active checks, notifications and flap detection can be switched on or off for on
 * **State, not configuration (HR-D30):** kept in `health.fdb` (`health_switch`, schema version 4) over a restart, never exported, no switch-back time. "Differs from global" lists every object with a switch of its own. Each change is also written to the event log with who made it.
 * **Permission:** `hr.control.switches` (a proposed key; the register says Administrator). The engine reads the switches on every step, so a change applies within a second or so without a restart.
 * **Not built:** event handlers and passive-check switches (outward effects; their gates are not built), service-level switching of all services on a host in one action, switch-back times, and per-contact switches. Not seen in the running application.
+
+## Engine surface built (first part), 27 December 2026
+
+The Engine screen (Monitor Navigator) shows process and performance information, the scheduling queue, every comment and every downtime (HR-NAG-VIEW-06, in part).
+
+* **Process:** whether the engine is **running** (it took in a result in the last two minutes; otherwise "Not seen running" with the time of the latest result), results taken in during the last five minutes and the rate a minute, counts of objects, never checked, switched off and overdue.
+* **Scheduling queue:** the **expected** next check of each active object, worked out from its last check and its interval (the retry interval while a problem is soft). The engine's own queue is in its memory and is not kept, so this is an estimate; never-checked objects come first, overdue ones are flagged (which also shows an engine that is not running). The first 300 are listed, with the total.
+* **Comments and downtime:** every comment (delete, subject to the acknowledge permission) and every downtime, in force or scheduled (cancel, subject to the downtime permission); each links to its object.
+* **Not built:** the event log on this surface (HR-D23), check latency and execution time statistics, the engine start time and version, and an engine health alert. "Running" is inferred from results, not from a heartbeat. Not seen in the running application.

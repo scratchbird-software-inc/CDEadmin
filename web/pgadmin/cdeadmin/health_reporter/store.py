@@ -230,6 +230,12 @@ class HealthStore:
     def results(self, key, limit=100):
         return self._rows('SELECT FIRST %d * FROM health_result WHERE object_key = ? ORDER BY happened_at DESC, id DESC' % int(limit), (key,))
 
+    def results_since(self, since):
+        """How many check results were taken in at or after ``since``, and the time of the latest result."""
+        rows = self._rows('SELECT COUNT(*) AS n, MAX(happened_at) AS latest FROM health_result WHERE happened_at >= ?', (since,))
+        latest = self._rows('SELECT MAX(happened_at) AS latest FROM health_result')
+        return (rows[0]['n'] if rows else 0), (latest[0]['latest'] if latest else None)
+
     def events(self, key, limit=100):
         return self._rows('SELECT FIRST %d * FROM health_event WHERE object_key = ? ORDER BY happened_at DESC, id DESC' % int(limit), (key,))
 
