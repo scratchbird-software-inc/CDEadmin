@@ -1046,7 +1046,7 @@ export function buildNavigatorSelectionConfig(
     );
     const dashAutoRefreshId = regSubControl(
       'dash_auto_refresh',
-      'action.history',
+      'action.auto_refresh',
       gettext('Auto-Refresh'),
       gettext('Configure live dashboard auto-refresh interval'),
       (detail) => {

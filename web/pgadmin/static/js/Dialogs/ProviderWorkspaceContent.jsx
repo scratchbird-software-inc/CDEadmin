@@ -6515,7 +6515,7 @@ export default function ProviderWorkspaceContent({
       addAct('grid_load', 'action.execute', gettext('Load Rows'), () =>
         window.dispatchEvent(new CustomEvent('scratchrobin:provider-grid-action', {detail: {instanceId: instId, action: 'load'}}))
       );
-      addAct('grid_edit', 'action.edit', gettext('Toggle Edit Mode'), () =>
+      addAct('grid_edit', 'action.toggle_edit', gettext('Toggle Edit Mode'), () =>
         window.dispatchEvent(new CustomEvent('scratchrobin:provider-grid-action', {detail: {instanceId: instId, action: 'toggle_edit'}}))
       );
       addAct('grid_commit', 'action.commit', gettext('Commit Changes'), () =>

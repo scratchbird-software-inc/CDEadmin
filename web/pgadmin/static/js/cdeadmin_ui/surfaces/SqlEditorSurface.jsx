@@ -4058,7 +4058,7 @@ export default function SqlEditorSurface({
     );
 
     // Library & Save Group
-    const snippetsDrawerId = reg('snippets_drawer', 'action.script', gettext('Snippets'), () =>
+    const snippetsDrawerId = reg('snippets_drawer', 'action.snippets', gettext('Snippets'), () =>
       handlersRef.current.openRightDrawerWith({panel: 'snippets'})
     );
     const quickQueriesId = reg('quick_queries', 'action.savepoint', gettext('Quick Queries…'), () =>
@@ -4074,7 +4074,7 @@ export default function SqlEditorSurface({
       handlersRef.current.openRightDrawerWith({panel: 'scratch'})
     );
     const notificationsId = hostData?.sql_notifications
-      ? reg('notifications_drawer', 'action.history', gettext('Notifications'), () =>
+      ? reg('notifications_drawer', 'action.notifications', gettext('Notifications'), () =>
         handlersRef.current.openRightDrawerWith({panel: 'notifications'}))
       : null;
     const graphId = reg('result_graph', 'action.savepoint', gettext('Graph'), () =>
@@ -4161,7 +4161,7 @@ export default function SqlEditorSurface({
     );
 
     // Export & Files Under-Tab Actions
-    const openSqlFileId = reg('open_sql_file', 'action.import', gettext('Open .sql File…'), () =>
+    const openSqlFileId = reg('open_sql_file', 'action.open_sql_file', gettext('Open .sql File…'), () =>
       handlersRef.current.triggerFileOpen()
     );
     const saveSnippetSelId = reg(

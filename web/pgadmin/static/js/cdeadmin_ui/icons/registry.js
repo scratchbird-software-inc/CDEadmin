@@ -1673,6 +1673,70 @@ function ClearConsoleIcon(props) {
   );
 }
 
+function JumpRowIcon(props) {
+  return (
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" {...props}>
+      <path d="M4 6h16M4 12h10M4 18h16"/><path d="M17 9l3 3-3 3"/>
+    </svg>
+  );
+}
+
+function SnippetsIcon(props) {
+  return (
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" {...props}>
+      <path d="M8 4H5v16h3M16 4h3v16h-3"/><path d="M9 9h6M9 13h6M9 17h3"/>
+    </svg>
+  );
+}
+
+function NotificationsIcon(props) {
+  return (
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" {...props}>
+      <path d="M6 17v-6a6 6 0 0 1 12 0v6l2 2H4z"/><path d="M10 21h4"/>
+    </svg>
+  );
+}
+
+function OpenSqlFileIcon(props) {
+  return (
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" {...props}>
+      <path d="M3 6h6l2 2h10v11H3z"/><path d="M12 17v-5M9.5 14.5L12 12l2.5 2.5"/>
+    </svg>
+  );
+}
+
+function ToggleEditIcon(props) {
+  return (
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" {...props}>
+      <path d="M3 5h18v14H3z"/><path d="M3 10h18M9 5v14"/><path d="M13 17l5-5 1.5 1.5-5 5H13z"/>
+    </svg>
+  );
+}
+
+function AutoRefreshIcon(props) {
+  return (
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" {...props}>
+      <path d="M20 12a8 8 0 1 1-2.3-5.7"/><path d="M20 4v5h-5"/><path d="M12 8v4l2.5 1.5"/>
+    </svg>
+  );
+}
+
+function ExportDdnIcon(props) {
+  return (
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" {...props}>
+      <path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/><path d="M9 15h6M12.5 12.5L15 15l-2.5 2.5"/>
+    </svg>
+  );
+}
+
+function ImportDdnIcon(props) {
+  return (
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" {...props}>
+      <path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/><path d="M15 15H9M11.5 12.5L9 15l2.5 2.5"/>
+    </svg>
+  );
+}
+
 function RegisterDatabaseIcon(props) {
   return (
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" {...props}>
@@ -2148,6 +2212,14 @@ const ACTION_COMPONENTS = Object.freeze({
   export_pdf: ExportPdfIcon,
   in_process: InProcessIcon,
   clear_console: ClearConsoleIcon,
+  jump_row: JumpRowIcon,
+  snippets: SnippetsIcon,
+  notifications: NotificationsIcon,
+  open_sql_file: OpenSqlFileIcon,
+  toggle_edit: ToggleEditIcon,
+  auto_refresh: AutoRefreshIcon,
+  export_ddn: ExportDdnIcon,
+  import_ddn: ImportDdnIcon,
   column_settings: ColumnSettingsIcon,
   display_format: DisplayFormatIcon,
   blob_editor: BlobEditorIcon,

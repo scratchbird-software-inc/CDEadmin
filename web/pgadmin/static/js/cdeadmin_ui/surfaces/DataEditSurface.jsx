@@ -1851,7 +1851,7 @@ export default function DataEditSurface({
     );
     const jumpRowId = reg(
       'jump_row',
-      'action.search',
+      'action.jump_row',
       gettext('Jump to Row #'),
       () => handlersRef.current.setJumpDialogOpen(true),
       {enabled: totalRows > 0}
@@ -2685,7 +2685,7 @@ export default function DataEditSurface({
               {id: `${pfx}.mnu.bm_toggle`, actionId: bookmarkToggleId, label: gettext('Toggle Bookmark (!)'), iconKey: 'action.bookmark_toggle', index: 45},
               {id: `${pfx}.mnu.bm_prev`, actionId: bookmarkPrevId, label: gettext('Previous Bookmark (!<)'), iconKey: 'action.bookmark_prev', index: 74},
               {id: `${pfx}.mnu.bm_next`, actionId: bookmarkNextId, label: gettext('Next Bookmark (!>)'), iconKey: 'action.bookmark_next', index: 76},
-              {id: `${pfx}.mnu.jump`, actionId: jumpRowId, label: gettext('Jump to Row #…'), iconKey: 'action.search', index: 80},
+              {id: `${pfx}.mnu.jump`, actionId: jumpRowId, label: gettext('Jump to Row #…'), iconKey: 'action.jump_row', index: 80},
             ],
           },
           {id: `${pfx}.sep.nav`, type: 'separator', index: 115},

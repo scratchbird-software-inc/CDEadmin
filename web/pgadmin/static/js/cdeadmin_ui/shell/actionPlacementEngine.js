@@ -279,7 +279,7 @@ export const CANONICAL_ACTION_CATALOG = Object.freeze([
   {id: 'erd.palette.udt', label: 'Popup User-Defined Data Types & Domains', icon: 'object.domain', scope: 'ERD & Data Modelling'},
   {id: 'erd.save_checkpoint', label: 'Save Design Checkpoint', icon: 'action.save', scope: 'ERD & Data Modelling'},
   {id: 'erd.history', label: 'Checkpoint Version History', icon: 'action.history', scope: 'ERD & Data Modelling'},
-  {id: 'erd.where_used', label: 'Inspect Where-Used Bindings', icon: 'action.search', scope: 'ERD & Data Modelling'},
+  {id: 'erd.where_used', label: 'Inspect Where-Used Bindings', icon: 'action.where_used', scope: 'ERD & Data Modelling'},
   {id: 'cube.palette.elements', label: 'Popup Cube Measure/Dimension Stencil', icon: 'tool.cube', scope: 'Cube Designer'},
   {id: 'cube.palette.udt', label: 'Popup Dimensional Data Types', icon: 'object.domain', scope: 'Cube Designer'},
   {id: 'cube.save_checkpoint', label: 'Save Cube Checkpoint', icon: 'action.save', scope: 'Cube Designer'},
@@ -287,7 +287,7 @@ export const CANONICAL_ACTION_CATALOG = Object.freeze([
   {id: 'bi.palette.cards', label: 'Popup BI Chart & Filter Stencil', icon: 'tool.bi', scope: 'BI Questions & Dashboards'},
   {id: 'bi.save_checkpoint', label: 'Save BI Checkpoint', icon: 'action.save', scope: 'BI Questions & Dashboards'},
   {id: 'bi.history', label: 'BI Version History', icon: 'action.history', scope: 'BI Questions & Dashboards'},
-  {id: 'bi.where_used', label: 'Inspect BI Data Lineage', icon: 'action.search', scope: 'BI Questions & Dashboards'},
+  {id: 'bi.where_used', label: 'Inspect BI Data Lineage', icon: 'action.where_used', scope: 'BI Questions & Dashboards'},
   {id: 'mesh.palette.controls', label: 'Popup Wireframe Control & Region Stencil', icon: 'tool.screen-mesh', scope: 'Screen Mesh Designer'},
   {id: 'mesh.save_checkpoint', label: 'Save Screen Mesh Checkpoint', icon: 'action.save', scope: 'Screen Mesh Designer'},
   {id: 'mesh.history', label: 'Screen Mesh History', icon: 'action.history', scope: 'Screen Mesh Designer'},
@@ -296,8 +296,8 @@ export const CANONICAL_ACTION_CATALOG = Object.freeze([
   {id: 'schema-compare.run', label: 'Run Schema Comparison', icon: 'action.compare_run', scope: 'Schema Comparison'},
   {id: 'schema-compare.review_plan', label: 'Send Plan to Native Operation Review', icon: 'action.send_review', scope: 'Schema Comparison'},
   {id: 'project.new_asset', label: 'New Project Design / Notebook', icon: 'action.add', scope: 'Project Explorer'},
-  {id: 'project.import_ddn', label: 'Import DDN File', icon: 'action.import', scope: 'Project Explorer'},
-  {id: 'project.export_ddn', label: 'Export DDN Snapshot', icon: 'action.export', scope: 'Project Explorer'},
+  {id: 'project.import_ddn', label: 'Import DDN File', icon: 'action.import_ddn', scope: 'Project Explorer'},
+  {id: 'project.export_ddn', label: 'Export DDN Snapshot', icon: 'action.export_ddn', scope: 'Project Explorer'},
 ]);
 
 export const EXTENDED_ACTION_CATALOG = Object.freeze([
