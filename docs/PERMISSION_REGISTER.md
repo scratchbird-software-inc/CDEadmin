@@ -37,9 +37,9 @@
 | `hr.command.approve` | Proposed | Approve a changed command version for event handlers | Administrator | HR-D18 |
 | `hr.command.run_once` | Proposed | "Run once" on a command | Administrator | HR-D17 |
 | `hr.execution.enable` | Proposed | Turn command execution on (OE-01) | Administrator | HR-D9 |
-| `hr.control.acknowledge` | Proposed | Acknowledge a problem | Editor | HR gap: control permissions not specified |
-| `hr.control.downtime` | Proposed | Schedule or cancel downtime | Editor | same |
-| `hr.control.check_now` | Proposed | Force a check | Editor | same |
+| `hr.control.acknowledge` | **Enforced (27 December 2026); the key is still a proposal the owner has not approved** | Acknowledge a problem | Editor | HR gap: control permissions not specified |
+| `hr.control.downtime` | **Enforced (27 December 2026); the key is still a proposal the owner has not approved** | Schedule or cancel downtime | Editor | same |
+| `hr.control.check_now` | **Enforced (27 December 2026); the key is still a proposal the owner has not approved** | Force a check | Editor | same |
 | `hr.control.switches` | Proposed | Global and per-object enable or disable | Administrator | HR-NAG-CTL-04 |
 | `hr.config.edit` | Proposed | Edit hosts, services, groups, contacts, time periods | Editor | HR Configure |
 | `hr.passive.administer` | Proposed | Turn the passive listener on; create and rotate sender tokens | Administrator | HR-D14 |

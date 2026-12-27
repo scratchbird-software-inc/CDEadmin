@@ -82,6 +82,9 @@ class Engine:
         """Start what is due and take in what has finished. Returns the number of results taken in."""
         now = self.clock()
         records = self._harvest(done=[future for future in self.running if future.done()], now=now)
+        for key in self.store.take_check_requests():            # "check now" from the screens (HR-NAG-CTL-04)
+            if key in self.next_check:
+                self.next_check[key] = now
         if self.runner.enabled:
             busy = set(self.running.values())
             due = sorted((when, key) for key, when in self.next_check.items() if when <= now and key not in busy)

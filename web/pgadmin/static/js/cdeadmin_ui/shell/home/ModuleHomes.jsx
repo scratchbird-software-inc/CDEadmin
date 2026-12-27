@@ -28,9 +28,9 @@ export function HealthReporterHome() {
     return {
       glance: [{id: 'monitored', value: monitored, unknown: !status, label: gettext('Hosts and services monitored')},
         ...(t ? [{id: 'unhandled', value: t.unhandled_hosts + t.unhandled_services, label: gettext('Unhandled problems')}] : [])],
-      panels: [{id: 'built', title: gettext('Monitoring'), note: gettext('The check engine runs from the command line and the Status views read what it keeps. Acknowledgements, downtime, notifications and the status map are not built yet, so no problem counts as handled. Anything not yet checked is shown as not checked, never as good.'),
+      panels: [{id: 'built', title: gettext('Monitoring'), note: gettext('The check engine runs from the command line and the Status views read what it keeps. Notifications, the status map and flexible downtime are not built yet. Anything not yet checked is shown as not checked, never as good.'),
         lines: [{id: 'engine', label: gettext('Check engine (command line)'), state: 'built'}, {id: 'status', label: gettext('Status views'), state: 'built'}, {id: 'import', label: gettext('Nagios configuration import and export'), state: 'built'},
-          {id: 'control', label: gettext('Acknowledge, downtime, comments'), state: 'planned'}, {id: 'map', label: gettext('Status map'), state: 'planned'}]}],
+          {id: 'control', label: gettext('Acknowledge, comment, downtime and check now'), state: 'built'}, {id: 'map', label: gettext('Status map'), state: 'planned'}]}],
     };
   }, []);
   return <HomePage attentionFirst moduleId="health-reporter" title={gettext('Health Reporter')} load={load} start={members}

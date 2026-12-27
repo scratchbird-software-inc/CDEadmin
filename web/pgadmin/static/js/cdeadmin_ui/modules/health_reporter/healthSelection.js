@@ -13,7 +13,7 @@
 import {useSyncExternalStore} from 'react';
 
 export const VIEWS = ['home', 'tactical', 'problems', 'hosts', 'services', 'groups', 'outages', 'import'];
-const INITIAL = {view: 'home', key: null, unhandled: false, soft: false, search: '', changes: 0};
+const INITIAL = {view: 'home', key: null, action: null, unhandled: false, soft: false, search: '', changes: 0};
 let state = Object.freeze({...INITIAL});
 const listeners = new Set();
 

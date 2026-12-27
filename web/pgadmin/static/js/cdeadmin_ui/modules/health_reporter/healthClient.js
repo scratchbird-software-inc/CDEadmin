@@ -35,5 +35,19 @@ export class HealthClient {
 
   exportUrl() { return `${BASE}/export`; }
 
+  acknowledge(key, comment, sticky) { return this._data(this.api.post(`${BASE}/control/acknowledge`, {key, comment, sticky})); }
+
+  removeAcknowledgement(key) { return this._data(this.api.delete(`${BASE}/control/acknowledge`, {data: {key}})); }
+
+  addComment(key, text) { return this._data(this.api.post(`${BASE}/control/comment`, {key, text})); }
+
+  deleteComment(id) { return this._data(this.api.delete(`${BASE}/control/comment`, {data: {id}})); }
+
+  scheduleDowntime(key, start, end, comment, children) { return this._data(this.api.post(`${BASE}/control/downtime`, {key, start, end, comment, children})); }
+
+  cancelDowntime(id) { return this._data(this.api.delete(`${BASE}/control/downtime`, {data: {id}})); }
+
+  checkNow(keys) { return this._data(this.api.post(`${BASE}/control/check`, {keys})); }
+
   detail(key) { return this._data(this.api.get(`${BASE}/detail/${encodeURIComponent(key)}`)); }
 }

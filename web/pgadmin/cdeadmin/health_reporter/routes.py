@@ -27,7 +27,14 @@ from .commands import read_configuration
 from .store import HealthStore
 
 IMPORT = 'hr.config.import'
+ACKNOWLEDGE, DOWNTIME, CHECK_NOW = 'hr.control.acknowledge', 'hr.control.downtime', 'hr.control.check_now'
 MAX_FINDINGS = 500
+
+
+def control_state(store, now=None):
+    """What has been done about problems: acknowledgements, comments and downtime (HR-NAG-CTL)."""
+    now = time.time() if now is None else now
+    return {'acks': store.acknowledgements(), 'comment_counts': store.comment_counts(), 'downtimes': store.downtimes(now), 'all_downtimes': store.downtimes()}
 
 
 def load(store):
@@ -62,7 +69,7 @@ def init_app(app) -> None:
     def status():
         def work(store):
             config, saved, resolved, has_config = load(store)
-            answer = status_views.build(config, saved, resolved)
+            answer = status_views.build(config, saved, resolved, control=control_state(store))
             answer['configured'] = has_config
             return answer
         return jsonify(success=1, data=with_store(work))
@@ -72,21 +79,21 @@ def init_app(app) -> None:
     def detail(key):
         def work(store):
             config, saved, _resolved, _has = load(store)
-            return status_views.detail(config, saved, store, key)
+            return status_views.detail(config, saved, store, key, control=control_state(store))
         found = with_store(work)
         if found is None:
             return jsonify(success=0, errormsg='There is no host or service %s.' % key, code='not_found'), 404
         return jsonify(success=1, data=found)
 
-    def allowed():
+    def allowed(permission=IMPORT):
         check = getattr(current_user, 'has_permission', None)
         try:
-            return bool(check(IMPORT)) if callable(check) else False
+            return bool(check(permission)) if callable(check) else False
         except Exception:  # noqa: BLE001
             return False
 
-    def refuse():
-        return jsonify(success=0, errormsg='You do not have the permission this needs (%s).' % IMPORT, code='forbidden'), 403
+    def refuse(permission=IMPORT):
+        return jsonify(success=0, errormsg='You do not have the permission this needs (%s).' % permission, code='forbidden'), 403
 
     @api.route(base + '/import', methods=['POST'])
     @pga_login_required
@@ -129,5 +136,105 @@ def init_app(app) -> None:
             for name, text in export.export_files(definitions, main).items():
                 archive.writestr(name, text)
         return Response(buffer.getvalue(), mimetype='application/zip', headers={'Content-Disposition': 'attachment; filename="nagios-configuration.zip"'})
+
+    def who():
+        return str(getattr(current_user, 'username', None) or getattr(current_user, 'email', '') or 'user')
+
+    def known(store, key):
+        config, saved, _resolved, _has = load(store)
+        return config.checks.get(key), saved.get(key)
+
+    def bad(message, code='invalid', status=400):
+        return jsonify(success=0, errormsg=message, code=code), status
+
+    @api.route(base + '/control/acknowledge', methods=['POST', 'DELETE'])
+    @pga_login_required
+    def acknowledge():
+        """Acknowledge a problem (HR-NAG-CTL-02), or take the acknowledgement away. A plain one ends when the state changes; a sticky one when it is well again."""
+        if not allowed(ACKNOWLEDGE):
+            return refuse(ACKNOWLEDGE)
+        data = request.get_json(silent=True) or {}
+        key = str(data.get('key') or '')
+
+        def work(store):
+            check, state = known(store, key)
+            if check is None:
+                return bad('There is no host or service %s.' % key, 'not_found', 404)
+            if request.method == 'DELETE':
+                store.clear_acknowledgement(key, who(), time.time())
+                return jsonify(success=1, data={'acknowledged': False})
+            name = state.state if state and state.state else None
+            if name is None or name in ('UP', 'OK'):
+                return bad('Only a problem can be acknowledged; %s is not in a problem state.' % key, 'not_a_problem')
+            store.acknowledge(key, name, who(), str(data.get('comment') or ''), data.get('sticky') is True, time.time())
+            return jsonify(success=1, data={'acknowledged': True})
+        return with_store(work)
+
+    @api.route(base + '/control/comment', methods=['POST', 'DELETE'])
+    @pga_login_required
+    def comment():
+        """Add a comment to a host or service, or remove one (HR-NAG-CTL-03). Uses the acknowledge permission; the register names none for comments yet."""
+        if not allowed(ACKNOWLEDGE):
+            return refuse(ACKNOWLEDGE)
+        data = request.get_json(silent=True) or {}
+
+        def work(store):
+            if request.method == 'DELETE':
+                store.delete_comment(str(data.get('id') or ''))
+                return jsonify(success=1, data={})
+            text = str(data.get('text') or '').strip()
+            check, _state = known(store, str(data.get('key') or ''))
+            if check is None:
+                return bad('There is no host or service %s.' % data.get('key'), 'not_found', 404)
+            if not text:
+                return bad('Write the comment first.')
+            return jsonify(success=1, data={'id': store.add_comment(check.key, who(), text, time.time())})
+        return with_store(work)
+
+    @api.route(base + '/control/downtime', methods=['POST', 'DELETE'])
+    @pga_login_required
+    def downtime():
+        """Schedule fixed downtime on a host or service, with its child hosts if asked, or cancel one (HR-NAG-CTL-01). Flexible downtime and the calendar link are not built."""
+        if not allowed(DOWNTIME):
+            return refuse(DOWNTIME)
+        data = request.get_json(silent=True) or {}
+
+        def work(store):
+            now = time.time()
+            if request.method == 'DELETE':
+                if not store.cancel_downtime(str(data.get('id') or ''), who(), now):
+                    return bad('There is no such downtime, or it is already cancelled.', 'not_found', 404)
+                return jsonify(success=1, data={})
+            check, _state = known(store, str(data.get('key') or ''))
+            if check is None:
+                return bad('There is no host or service %s.' % data.get('key'), 'not_found', 404)
+            try:
+                start, end = float(data.get('start')), float(data.get('end'))
+            except (TypeError, ValueError):
+                return bad('Give the start and end of the downtime.')
+            if end <= start or end <= now:
+                return bad('The end must be after the start, and in the future.')
+            if end - start > 366 * 86400:
+                return bad('Downtime is limited to one year.')
+            return jsonify(success=1, data={'id': store.add_downtime(check.key, start, end, who(), str(data.get('comment') or ''), data.get('children') is True and check.kind == 'host', now)})
+        return with_store(work)
+
+    @api.route(base + '/control/check', methods=['POST'])
+    @pga_login_required
+    def check_now():
+        """Ask the running engine to check these objects as soon as it can (HR-NAG-CTL-04). The engine takes the request on its next step; nothing runs here."""
+        if not allowed(CHECK_NOW):
+            return refuse(CHECK_NOW)
+        data = request.get_json(silent=True) or {}
+        keys = [str(k) for k in (data.get('keys') or [])][:200]
+
+        def work(store):
+            config, _saved, _resolved, _has = load(store)
+            wanted = [k for k in keys if k in config.checks]
+            if not wanted:
+                return bad('There is nothing to check.', 'not_found', 404)
+            store.request_checks(wanted, who(), time.time())
+            return jsonify(success=1, data={'requested': len(wanted)})
+        return with_store(work)
 
     app.register_blueprint(api)

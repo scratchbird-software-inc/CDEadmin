@@ -79,7 +79,7 @@ def test_counts_unhandled_and_groups():
     assert answer['outages'] == [{'host': 'gw', 'hidden': ['app']}]
     core = next(g for g in answer['groups'] if g['name'] == 'core')
     assert core['members'] == 3 and core['worst'] == 'DOWN'
-    assert answer['handling_built'] is False
+    assert answer['handling_built'] is True
     assert answer['hosts'][0]['host'] == 'gw' and answer['hosts'][0]['duration'] == 100
 
 
@@ -158,3 +158,78 @@ def test_import_needs_the_permission_previews_without_keeping_and_exports(tmp_pa
     answer = client.get('/cdeadmin/health/export')
     names = zipfile.ZipFile(io.BytesIO(answer.data)).namelist()
     assert 'nagios.cfg' in names and 'host.cfg' in names and routes.IMPORT == 'hr.config.import'
+
+
+def test_control_handles_problems_and_asks_the_engine_to_check(tmp_path, monkeypatch):
+    import time
+
+    from pgadmin.cdeadmin.health_reporter.store import HealthStore
+
+    monkeypatch.setenv('CDEADMIN_HEALTH_STORE_PATH', str(tmp_path / 'health.fdb'))
+    client = _client(tmp_path, monkeypatch, True)
+    # the stand-in user holds only hr.config.import; give them every control permission too
+    import flask_security
+    flask_security.current_user.has_permission = lambda p: p.startswith('hr.')
+    store = HealthStore()
+    store.replace_configuration(nagios_parse.parse_objects(OBJECTS, 'x.cfg').definitions, [], 'test', time.time())
+    now = time.time()
+    store.record([
+        {'key': 'host:gw', 'now': now, 'state': st.CheckState(state='UP')},
+        {'key': 'host:db', 'now': now, 'state': st.CheckState(state='UP')},
+        {'key': 'host:app', 'now': now, 'state': st.CheckState(state='UP')},
+        {'key': 'service:db/disk', 'now': now, 'state': st.CheckState(state='CRITICAL', last_change=now - 30)},
+        {'key': 'service:app/http', 'now': now, 'state': st.CheckState(state='WARNING')}])
+    store.close()
+
+    def status():
+        return client.get('/cdeadmin/health/status').get_json()['data']
+    assert status()['tactical']['unhandled_services'] == 2
+    assert client.post('/cdeadmin/health/control/acknowledge', json={'key': 'host:gw'}).status_code == 400      # not a problem
+    assert client.post('/cdeadmin/health/control/acknowledge', json={'key': 'service:db/disk', 'comment': 'on it'}).status_code == 200
+    assert status()['tactical']['unhandled_services'] == 1
+    # a plain acknowledgement ends when the state changes
+    s2 = HealthStore()
+    s2.record([{'key': 'service:db/disk', 'now': now, 'state': st.CheckState(state='WARNING')}])
+    s2.close()
+    assert status()['tactical']['unhandled_services'] == 2
+    # downtime on a host with its children hides their problems
+    soon, later = now - 10, now + 3600
+    assert client.post('/cdeadmin/health/control/downtime', json={'key': 'host:gw', 'start': soon, 'end': later, 'children': True}).status_code == 200
+    assert status()['tactical']['unhandled_services'] == 1          # app is a child of gw; db is not
+    assert client.post('/cdeadmin/health/control/downtime', json={'key': 'host:db', 'start': later, 'end': soon}).status_code == 400
+    found = client.get('/cdeadmin/health/detail/host:gw').get_json()['data']
+    assert found['downtimes'] and found['downtimes'][0]['children'] is True
+    assert client.delete('/cdeadmin/health/control/downtime', json={'id': found['downtimes'][0]['id']}).status_code == 200
+    assert status()['tactical']['unhandled_services'] == 2
+    # comments
+    assert client.post('/cdeadmin/health/control/comment', json={'key': 'host:db', 'text': ''}).status_code == 400
+    made = client.post('/cdeadmin/health/control/comment', json={'key': 'host:db', 'text': 'disk replaced'}).get_json()['data']['id']
+    assert client.get('/cdeadmin/health/detail/host:db').get_json()['data']['comments'][0]['text'] == 'disk replaced'
+    assert client.delete('/cdeadmin/health/control/comment', json={'id': made}).status_code == 200
+    # check now: the engine takes the request once
+    assert client.post('/cdeadmin/health/control/check', json={'keys': ['host:db', 'host:nope']}).get_json()['data']['requested'] == 1
+    s3 = HealthStore()
+    assert s3.take_check_requests() == ['host:db'] and s3.take_check_requests() == []
+    s3.close()
+    # permissions
+    flask_security.current_user.has_permission = lambda p: False
+    for path in ('acknowledge', 'comment', 'downtime', 'check'):
+        assert client.post('/cdeadmin/health/control/' + path, json={}).status_code == 403
+
+
+def test_engine_brings_a_forced_check_forward(tmp_path):
+    import time
+
+    from pgadmin.cdeadmin.health_reporter.engine import Engine
+    from pgadmin.cdeadmin.health_reporter.runner import PluginRunner
+    from pgadmin.cdeadmin.health_reporter.store import HealthStore
+
+    store = HealthStore(tmp_path / 'health.fdb')
+    resolved = nagios_resolve.resolve(nagios_parse.parse_objects(OBJECTS, 'x.cfg').definitions)
+    engine = Engine(model.build(resolved, {}), store, PluginRunner(enabled=False, folders=()), clock=lambda: 5000.0)
+    engine.next_check['host:db'] = 9999.0
+    store.request_checks(['host:db'], 'ann', time.time())
+    engine.tick()
+    assert engine.next_check['host:db'] == 5000.0
+    engine.close()
+    store.close()

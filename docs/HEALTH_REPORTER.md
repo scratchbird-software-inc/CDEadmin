@@ -551,3 +551,16 @@ Import and export of a Nagios configuration (HR-NAG-IMP-01 and IMP-03) is reacha
 * **Still disabled, with reasons:** Map macros (HR-NAG-IMP-02), Export state (IMP-04). The command-line commands remain and do the same reading.
 * **Not done:** upload from the browser (the path is on the machine that runs Robin, which is the same machine for the desktop application); the controls marked [NEW] there (Merge or replace, Icinga and Zabbix formats, Preview and Not exported for export).
 * **Verified by:** `tools/tests/test_health_status.py` (permission refusal, preview keeps nothing, import, export zip, against a real temporary `health.fdb`) and `HealthReporterStatus.spec.jsx`. Not seen in the running application.
+
+## Control built (first part), 27 December 2026
+
+The Handle tab now works for the host or service chosen in a Status list (HR-NAG-CTL-01 to 04, in part).
+
+* **Acknowledge (CTL-02):** plain (ends when the state changes) or sticky (ends when the object is well again), with a comment; removable. Only a problem can be acknowledged. No notification is sent because notifications are not built.
+* **Comment (CTL-03):** add and delete comments on a host or service; they are kept in the state-event history too.
+* **Downtime (CTL-01):** **fixed** downtime with a start and an end (at most one year, ending in the future), on a host or service, with child hosts if asked; cancellable. Flexible downtime and the Project Manager calendar link are not built.
+* **Check now (CTL-04, in part):** the screen records the request in `health.fdb` (`health_force`); the running engine takes it on its next step and brings that check forward. It does nothing while the engine is not running. Enabling and disabling checks, notifications, flap detection and event handlers per object or globally, and the global control panel, are not built.
+* **"Unhandled" (HR-D24) is now real:** a problem is handled when acknowledged or in downtime in force (its own, its host's, or an ancestor host's that includes children); the tactical overview counts handled problems and the lists show `acknowledged`, `in downtime` and the comment count. `handling_built` is true.
+* **Permissions (keys are the proposals in `docs/PERMISSION_REGISTER.md`; the owner has not approved the names):** `hr.control.acknowledge` (acknowledge and comment; the register names no comment key yet), `hr.control.downtime`, `hr.control.check_now`. The host refuses without them and the screen shows the refusal.
+* **Code:** `store.py` tables `health_ack`, `health_comment`, `health_downtime`, `health_force` (schema version 2; existing stores gain them on first open); `routes.py` `POST/DELETE /cdeadmin/health/control/{acknowledge,comment,downtime}` and `POST .../control/check`; `status_views.py`; `engine.py` takes forced checks; screen `HandlePanel.jsx`. Tests: `tools/tests/test_health_status.py` (against a real temporary `health.fdb`), `HealthReporterStatus.spec.jsx`.
+* **Still not built:** notifications and escalations (CTL and NOT), event handlers, comments as persistent or with expiry, the external command interface, attachments (Photo, Document), and every [NEW] control. Not seen in the running application; no run against a real Nagios Core.

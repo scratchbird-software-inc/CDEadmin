@@ -24,6 +24,7 @@ import {buildHealthMenus, buildHealthTiB} from './healthTib';
 import {HealthClient, healthError} from './healthClient';
 import {healthSelection, useHealthSelection} from './healthSelection';
 import ImportPanel from './ImportPanel';
+import HandlePanel from './HandlePanel';
 
 const WORDS = {UP: gettext('Up'), DOWN: gettext('Down'), UNREACHABLE: gettext('Unreachable'), OK: gettext('OK'), WARNING: gettext('Warning'), CRITICAL: gettext('Critical'),
   UNKNOWN: gettext('Unknown'), PENDING: gettext('Not yet checked')};
@@ -64,7 +65,7 @@ function Tactical({data}) {
       <p style={{margin: 0}}>
         {gettext('Unhandled problems')}: {t.unhandled_hosts} {gettext('hosts')}, {t.unhandled_services} {gettext('services')}. {gettext('Flapping')}: {t.flapping}. {gettext('Waiting for a fresh result')}: {t.stale}. {gettext('Still being re-checked (soft)')}: {t.soft}.
       </p>
-      {!data.handling_built ? <p style={{margin: 0, opacity: 0.8}}>{gettext('Acknowledgements and downtime are not built yet, so no problem counts as handled.')}</p> : null}
+      <p style={{margin: 0}}>{gettext('Handled (acknowledged or in downtime)')}: {t.handled}.</p>
     </Stack>
   );
 }
@@ -81,7 +82,7 @@ function ObjectTable({rows, selectedKey, onPick, withHost}) {
       <tbody>
         {rows.map((row) => (
           <tr key={row.key} aria-selected={selectedKey === row.key} style={selectedKey === row.key ? {outline: '2px solid'} : undefined}>
-            <td><StateBadge state={row.state} type={row.state_type} />{row.flapping ? ` ${gettext('flapping')}` : ''}{row.stale ? ` ${gettext('stale')}` : ''}</td>
+            <td><StateBadge state={row.state} type={row.state_type} />{row.flapping ? ` ${gettext('flapping')}` : ''}{row.stale ? ` ${gettext('stale')}` : ''}{row.acknowledged ? ` ${gettext('acknowledged')}` : ''}{row.in_downtime ? ` ${gettext('in downtime')}` : ''}{row.comments ? ` (${row.comments} ${gettext('comments')})` : ''}</td>
             <td>{row.host}</td><td>{row.kind === 'service' ? row.description : ''}</td><td>{since(row.duration)}</td>
             <td>{row.attempt}/{row.max_attempts}</td><td>{row.note && !row.output ? row.note : row.output}</td>
             <td><Button aria-label={`${gettext('Show')} ${row.key}`} onClick={() => onPick(row.key)}>{gettext('Show')}</Button></td>
@@ -113,15 +114,18 @@ function Outages({data}) {
 }
 Outages.propTypes = {data: PropTypes.object.isRequired};
 
-function Detail({client, objectKey, onClose}) {
+function Detail({client, objectKey, action, changes, onClose}) {
   const [answer, setAnswer] = useState(null);
   const [error, setError] = useState(null);
+  const [local, setLocal] = useState(0);
   useEffect(() => {
     let live = true;
     setAnswer(null); setError(null);
     client.detail(objectKey).then((a) => { if (live) setAnswer(a); }).catch((e) => { if (live) setError(healthError(e).message); });
     return () => { live = false; };
-  }, [client, objectKey]);
+  }, [client, objectKey, changes, local]);
+  const refresh = () => { setLocal((n) => n + 1); healthSelection.changed(); };
+  const undo = (work) => work().then(refresh).catch((e) => setError(healthError(e).message));
   if (error) return <div role="alert" style={{padding: 8}}>{error}</div>;
   if (!answer) return <Box sx={{padding: 2}}>{gettext('Reading…')}</Box>;
   const {row, check} = answer;
@@ -134,6 +138,18 @@ function Detail({client, objectKey, onClose}) {
           <Button onClick={onClose}>{gettext('Close')}</Button>
         </Box>
         <div>{row.output || row.note || gettext('No output yet.')}</div>
+        {answer.acknowledgement ? (
+          <div>{gettext('Acknowledged by')} {answer.acknowledgement.author}{answer.acknowledgement.sticky ? ` (${gettext('sticky')})` : ''}: {answer.acknowledgement.comment}{' '}
+            <Button onClick={() => undo(() => client.removeAcknowledgement(row.key))}>{gettext('Remove acknowledgement')}</Button></div>) : null}
+        {answer.downtimes.map((d) => (
+          <div key={d.id}>{gettext('Downtime')} {when(d.start)} {gettext('to')} {when(d.end)}{d.children ? ` (${gettext('with child hosts')})` : ''} {d.comment}{' '}
+            <Button aria-label={`${gettext('Cancel downtime')} ${d.id}`} onClick={() => undo(() => client.cancelDowntime(d.id))}>{gettext('Cancel downtime')}</Button></div>))}
+        <HandlePanel client={client} row={row} action={action} onDone={refresh} onPick={(a) => healthSelection.set({action: a})} />
+        {answer.comments.length ? (
+          <table aria-label={gettext('Comments')} style={{borderCollapse: 'collapse'}}><tbody>
+            {answer.comments.map((c) => <tr key={c.id}><td>{when(c.at)}</td><td>{c.author}</td><td>{c.text}</td>
+              <td><Button aria-label={`${gettext('Delete comment')} ${c.id}`} onClick={() => undo(() => client.deleteComment(c.id))}>{gettext('Delete')}</Button></td></tr>)}
+          </tbody></table>) : null}
         <div>{gettext('Checked with')} <code>{check.command}</code> {gettext('every')} {check.interval_minutes} {gettext('minutes')}; {gettext('retry every')} {check.retry_minutes}; {gettext('hard state after')} {check.max_attempts} {gettext('attempts')}. {gettext('Defined in')} {check.defined_in}.</div>
         <h4 style={{margin: '8px 0 0'}}>{gettext('Recent results')}</h4>
         {answer.results.length ? (
@@ -149,7 +165,7 @@ function Detail({client, objectKey, onClose}) {
     </Box>
   );
 }
-Detail.propTypes = {client: PropTypes.object.isRequired, objectKey: PropTypes.string.isRequired, onClose: PropTypes.func.isRequired};
+Detail.propTypes = {client: PropTypes.object.isRequired, objectKey: PropTypes.string.isRequired, action: PropTypes.string, changes: PropTypes.number, onClose: PropTypes.func.isRequired};
 
 export function filterRows(rows, selection) {
   const needle = (selection.search || '').trim().toLowerCase();
@@ -183,7 +199,14 @@ export default function HealthReporterSurface({client}) {
     },
   });
   const pick = useCallback((key) => healthSelection.set({key}), []);
-  const surfaceCommands = {'health.detail': selection.key ? () => healthSelection.set({key: selection.key}) : null};
+  const chosen = selection.key && data ? [...data.hosts, ...data.services].find((r) => r.key === selection.key) : null;
+  const surfaceCommands = {
+    'health.detail': selection.key ? () => healthSelection.set({key: selection.key}) : null,
+    'health.ack': chosen && chosen.problem ? () => healthSelection.set({action: 'ack'}) : null,
+    'health.comment': chosen ? () => healthSelection.set({action: 'comment'}) : null,
+    'health.downtime': chosen ? () => healthSelection.set({action: 'downtime'}) : null,
+    'health.check': chosen ? () => health.checkNow([chosen.key]).then(() => healthSelection.changed()).catch((e) => setError(healthError(e).message)) : null,
+  };
 
   const view = selection.view;
   const body = () => {
@@ -209,7 +232,7 @@ export default function HealthReporterSurface({client}) {
           {selection.unhandled ? <span>{gettext('Showing unhandled problems only')}</span> : null}{selection.soft ? <span>{gettext('Showing soft states only')}</span> : null}
         </Box>) : null}
       {body()}
-      {listView && selection.key ? <Detail client={health} objectKey={selection.key} onClose={() => healthSelection.set({key: null})} /> : null}
+      {listView && selection.key ? <Detail client={health} objectKey={selection.key} action={selection.action} changes={selection.changes} onClose={() => healthSelection.set({key: null, action: null})} /> : null}
     </Box>
   );
 }

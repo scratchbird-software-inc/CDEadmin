@@ -27,7 +27,7 @@ from pgadmin.cdeadmin.design_store.identifiers import uuid7
 from .nagios_parse import Definition, MainConfig
 from .state import CheckState
 
-SCHEMA_VERSION = 1
+SCHEMA_VERSION = 2
 RETENTION_DAYS = {'full': 14, 'hour': 90, 'day': 730}
 SPANS = {'hour': 3600, 'day': 86400}
 
@@ -48,6 +48,14 @@ TABLES = (
     ('health_run_log', 'CREATE TABLE health_run_log (id VARCHAR(36) NOT NULL PRIMARY KEY, object_key VARCHAR(400) NOT NULL, '
                        'command_name VARCHAR(200) NOT NULL, defined_in VARCHAR(800) NOT NULL, argv_text BLOB SUB_TYPE TEXT, '
                        'exit_code INTEGER, duration DOUBLE PRECISION, happened_at DOUBLE PRECISION NOT NULL)'),
+    ('health_ack', 'CREATE TABLE health_ack (object_key VARCHAR(400) NOT NULL PRIMARY KEY, acked_state VARCHAR(20) NOT NULL, sticky SMALLINT NOT NULL, '
+                   'author VARCHAR(200) NOT NULL, comment_text VARCHAR(2000), acked_at DOUBLE PRECISION NOT NULL)'),
+    ('health_comment', 'CREATE TABLE health_comment (id VARCHAR(36) NOT NULL PRIMARY KEY, object_key VARCHAR(400) NOT NULL, author VARCHAR(200) NOT NULL, '
+                       'comment_text VARCHAR(4000) NOT NULL, created_at DOUBLE PRECISION NOT NULL)'),
+    ('health_downtime', 'CREATE TABLE health_downtime (id VARCHAR(36) NOT NULL PRIMARY KEY, object_key VARCHAR(400) NOT NULL, start_at DOUBLE PRECISION NOT NULL, '
+                        'end_at DOUBLE PRECISION NOT NULL, include_children SMALLINT NOT NULL, author VARCHAR(200) NOT NULL, comment_text VARCHAR(2000), '
+                        'created_at DOUBLE PRECISION NOT NULL, cancelled_at DOUBLE PRECISION)'),
+    ('health_force', 'CREATE TABLE health_force (object_key VARCHAR(400) NOT NULL PRIMARY KEY, requested_by VARCHAR(200) NOT NULL, requested_at DOUBLE PRECISION NOT NULL)'),
     ('health_rollup', 'CREATE TABLE health_rollup (object_key VARCHAR(400) NOT NULL, metric VARCHAR(220) NOT NULL, '
                       'bucket_span VARCHAR(4) NOT NULL, bucket_start BIGINT NOT NULL, n_count INTEGER NOT NULL, '
                       'total_value DOUBLE PRECISION NOT NULL, low_value DOUBLE PRECISION NOT NULL, high_value DOUBLE PRECISION NOT NULL, '
@@ -198,6 +206,88 @@ class HealthStore:
 
     def rollups(self, key, span):
         return self._rows('SELECT * FROM health_rollup WHERE object_key = ? AND bucket_span = ? ORDER BY metric, bucket_start', (key, span))
+
+    # -- control: acknowledgements, comments, downtime and forced checks (HR-NAG-CTL) --------------------------------------------------
+
+    def _event(self, conn, key, kind, detail, now):
+        conn.execute('INSERT INTO health_event (id, object_key, happened_at, event_kind, detail) VALUES (?, ?, ?, ?, ?)', (uuid7(), key, now, kind[:40], detail[:2000]))
+
+    def acknowledge(self, key, state, author, comment, sticky, now):
+        def work(conn):
+            conn.upsert('health_ack', {'object_key': key}, {'acked_state': state[:20], 'sticky': 1 if sticky else 0, 'author': author[:200],
+                                                           'comment_text': (comment or '')[:2000], 'acked_at': now})
+            self._event(conn, key, 'acknowledged', '%s: %s' % (author, comment or ''), now)
+        self._run(work)
+
+    def clear_acknowledgement(self, key, author, now):
+        def work(conn):
+            if conn.execute('DELETE FROM health_ack WHERE object_key = ?', (key,)).rowcount:
+                self._event(conn, key, 'acknowledgement-removed', author, now)
+        self._run(work)
+
+    def acknowledgements(self) -> dict:
+        rows = self._rows('SELECT * FROM health_ack')
+        return {r['object_key']: {'state': r['acked_state'], 'sticky': bool(r['sticky']), 'author': r['author'], 'comment': r['comment_text'] or '', 'at': r['acked_at']} for r in rows}
+
+    def add_comment(self, key, author, text, now):
+        ident = uuid7()
+
+        def work(conn):
+            conn.execute('INSERT INTO health_comment (id, object_key, author, comment_text, created_at) VALUES (?, ?, ?, ?, ?)', (ident, key, author[:200], text[:4000], now))
+            self._event(conn, key, 'comment', '%s: %s' % (author, text), now)
+        self._run(work)
+        return ident
+
+    def delete_comment(self, ident):
+        self._run(lambda conn: conn.execute('DELETE FROM health_comment WHERE id = ?', (ident,)))
+
+    def comments(self, key=None, limit=100):
+        sql = 'SELECT FIRST %d * FROM health_comment %sORDER BY created_at DESC' % (int(limit), 'WHERE object_key = ? ' if key else '')
+        return [{'id': r['id'], 'key': r['object_key'], 'author': r['author'], 'text': r['comment_text'], 'at': r['created_at']} for r in self._rows(sql, (key,) if key else ())]
+
+    def comment_counts(self) -> dict:
+        return {r['object_key']: r['n'] for r in self._rows('SELECT object_key, COUNT(*) AS n FROM health_comment GROUP BY object_key')}
+
+    def add_downtime(self, key, start, end, author, comment, include_children, now):
+        ident = uuid7()
+
+        def work(conn):
+            conn.execute('INSERT INTO health_downtime (id, object_key, start_at, end_at, include_children, author, comment_text, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
+                         (ident, key, start, end, 1 if include_children else 0, author[:200], (comment or '')[:2000], now))
+            self._event(conn, key, 'downtime-scheduled', '%s: %s' % (author, comment or ''), now)
+        self._run(work)
+        return ident
+
+    def cancel_downtime(self, ident, author, now):
+        def work(conn):
+            row = conn.execute('SELECT object_key FROM health_downtime WHERE id = ? AND cancelled_at IS NULL', (ident,)).fetchone()
+            if row is None:
+                return False
+            conn.execute('UPDATE health_downtime SET cancelled_at = ? WHERE id = ?', (now, ident))
+            self._event(conn, row[0], 'downtime-cancelled', author, now)
+            return True
+        return self._run(work)
+
+    def downtimes(self, now=None):
+        """Downtime not cancelled: all of it, or only what is in force at ``now``."""
+        rows = self._rows('SELECT * FROM health_downtime WHERE cancelled_at IS NULL ORDER BY start_at')
+        return [{'id': r['id'], 'key': r['object_key'], 'start': r['start_at'], 'end': r['end_at'], 'children': bool(r['include_children']), 'author': r['author'], 'comment': r['comment_text'] or ''}
+                for r in rows if now is None or (r['start_at'] <= now < r['end_at'])]
+
+    def request_checks(self, keys, author, now):
+        def work(conn):
+            for key in keys:
+                conn.upsert('health_force', {'object_key': key}, {'requested_by': author[:200], 'requested_at': now})
+        self._run(work)
+
+    def take_check_requests(self):
+        """The objects whose check was asked for, forgotten once taken."""
+        def work(conn):
+            keys = [r[0] for r in conn.execute('SELECT object_key FROM health_force').fetchall()]
+            if keys:
+                conn.execute('DELETE FROM health_force')
+            return keys
+        return self._run(work)
 
     def prune(self, now: float, retention: dict | None = None):
         days = {**RETENTION_DAYS, **(retention or {})}

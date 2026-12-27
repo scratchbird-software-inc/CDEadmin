@@ -2,7 +2,7 @@
  * The Health Reporter Status surface (docs/HEALTH_REPORTER.md 5.6): the icon bar, the lists and filters, the tactical overview, groups, outages and the detail of one object.
  * The rules behind the numbers are tested in tools/tests/test_health_status.py.
  */
-import {act, fireEvent, render, screen, waitFor} from '@testing-library/react';
+import {act, fireEvent, render, screen, waitFor, within} from '@testing-library/react';
 import {withTheme} from '../fake_theme';
 import HealthReporterSurface, {filterRows} from 'sources/cdeadmin_ui/modules/health_reporter/HealthReporterSurface';
 import HealthNavigator from 'sources/cdeadmin_ui/modules/health_reporter/HealthNavigator';
@@ -17,11 +17,13 @@ const row = (over) => ({key: 'host:gw', kind: 'host', host: 'gw', description: '
   duration: 100, stale: false, problem: false, unhandled: false, parents: [], ...over});
 const data = (over = {}) => ({
   configured: true, handling_built: false, findings: 0, outages: [{host: 'gw', hidden: ['app']}], groups: [{kind: 'host', name: 'core', members: 2, worst: 'DOWN'}],
-  tactical: {hosts: {UP: 1, DOWN: 1, UNREACHABLE: 0, PENDING: 0}, services: {OK: 0, WARNING: 1, CRITICAL: 0, UNKNOWN: 0, PENDING: 0}, unhandled_hosts: 1, unhandled_services: 1, flapping: 0, stale: 0, soft: 1},
+  tactical: {hosts: {UP: 1, DOWN: 1, UNREACHABLE: 0, PENDING: 0}, services: {OK: 0, WARNING: 1, CRITICAL: 0, UNKNOWN: 0, PENDING: 0}, unhandled_hosts: 1, unhandled_services: 1, handled: 0, flapping: 0, stale: 0, soft: 1},
   hosts: [row({key: 'host:gw', host: 'gw', state: 'DOWN', problem: true, unhandled: true, output: 'no reply'}), row({key: 'host:db', host: 'db'})],
   services: [row({key: 'service:db/disk', kind: 'service', host: 'db', description: 'disk', state: 'WARNING', state_type: 'SOFT', problem: true, unhandled: true, output: '80% full'})], ...over});
-const client = (answer = data()) => ({status: jest.fn().mockResolvedValue(answer),
-  detail: jest.fn().mockResolvedValue({row: answer.hosts[0], check: {command: 'c', interval_minutes: 5, retry_minutes: 1, max_attempts: 3, defined_in: 'a.cfg:3'},
+const client = (answer = data()) => ({status: jest.fn().mockResolvedValue(answer), acknowledge: jest.fn().mockResolvedValue({}), checkNow: jest.fn().mockResolvedValue({requested: 1}),
+  addComment: jest.fn().mockResolvedValue({}), scheduleDowntime: jest.fn().mockResolvedValue({}), removeAcknowledgement: jest.fn().mockResolvedValue({}), cancelDowntime: jest.fn().mockResolvedValue({}),
+  deleteComment: jest.fn().mockResolvedValue({}),
+  detail: jest.fn().mockResolvedValue({row: answer.hosts[0], acknowledgement: null, comments: [], downtimes: [], check: {command: 'c', interval_minutes: 5, retry_minutes: 1, max_attempts: 3, defined_in: 'a.cfg:3'},
     results: [{at: 1000, state: 'DOWN', state_type: 'HARD', output: 'no reply', seconds: 1}], events: [{at: 1000, kind: 'hard', detail: 'went down'}]})});
 
 const handlers = {home() {}, view() {}, refresh() {}, toggleUnhandled() {}, toggleSoft() {}, toggleLeftDrawer() {}, run: jest.fn()};
@@ -35,13 +37,18 @@ describe('Health Reporter icon bar', () => {
     expect(labels(b, 'Status')).toEqual(['Lists (Problems, Hosts, Services, Tactical overview)', 'Views (Groups, Outages, Status map)', 'Filter (Unhandled, Soft states)']);
     expect(labels(b, 'Handle')).toEqual(['Act (Acknowledge, Downtime, Check now, Comment)', 'Attach (Photo, Document)']);
   });
-  it('shows the unbuilt control engine disabled with its reason, never hidden', () => {
+  it('shows what cannot be done yet disabled with its reason, never hidden, and the Handle controls only for an object chosen', () => {
     const b = build();
-    ['act.ack', 'act.downtime', 'act.check', 'act.comment', 'go.map'].forEach((id) => {
+    ['go.map', 'att.photo', 'att.document'].forEach((id) => {
       const a = b.actions.find((x) => x.id === `h.1.${id}`);
       expect(a.status).toBe('disabled');
       expect(a.defaultHint.length).toBeGreaterThan(20);
     });
+  });
+  it('enables each Handle control only while the surface registers its command', () => {
+    ['ack', 'downtime', 'check', 'comment'].forEach((id) => expect(build().actions.find((a) => a.id === `h.1.act.${id}`).status).toBe('disabled'));
+    const on = build(['health.ack', 'health.downtime', 'health.check', 'health.comment']);
+    ['ack', 'downtime', 'check', 'comment'].forEach((id) => expect(on.actions.find((a) => a.id === `h.1.act.${id}`).status).toBe('enabled'));
   });
   it('enables Host detail only while the surface registers its command', () => {
     expect(build().actions.find((a) => a.id === 'h.1.detail.host').status).toBe('disabled');
@@ -62,7 +69,7 @@ describe('Health Reporter Status surface', () => {
     healthSelection.set({view: 'tactical'});
     render(<Surface client={client()} />);
     expect(await screen.findByTestId('health-tactical')).toBeInTheDocument();
-    expect(screen.getByText(/Acknowledgements and downtime are not built yet/)).toBeInTheDocument();
+    expect(screen.getByText(/Handled \(acknowledged or in downtime\)/)).toBeInTheDocument();
     expect(screen.getAllByText('Not yet checked').length).toBeGreaterThan(0);
   });
   it('lists the problems worst first and filters to unhandled and soft', async () => {
@@ -103,6 +110,32 @@ describe('Health Reporter Status surface', () => {
     expect(filterRows(rows, {unhandled: true}).map((r) => r.key)).toEqual(['host:gw', 'service:db/disk']);
     expect(filterRows(rows, {soft: true}).map((r) => r.key)).toEqual(['service:db/disk']);
     expect(filterRows(rows, {search: 'DISK'}).map((r) => r.key)).toEqual(['service:db/disk']);
+  });
+});
+
+describe('Handling a problem', () => {
+  const Surface = withTheme(HealthReporterSurface);
+  beforeEach(() => healthSelection.reset());
+  it('acknowledges the problem chosen, with the comment and the sticky choice', async () => {
+    healthSelection.set({view: 'problems'});
+    const c = client();
+    render(<Surface client={c} />);
+    fireEvent.click(await screen.findByRole('button', {name: 'Show host:gw'}));
+    await screen.findByTestId('health-handle');
+    fireEvent.click(screen.getByRole('button', {name: 'Acknowledge'}));
+    fireEvent.change(screen.getByLabelText('Comment'), {target: {value: 'on it'}});
+    fireEvent.click(within(screen.getByRole('form', {name: 'Acknowledge'})).getByRole('button', {name: 'Acknowledge'}));
+    await waitFor(() => expect(c.acknowledge).toHaveBeenCalledWith('host:gw', 'on it', false));
+  });
+  it('asks for a check now and shows a refusal in the page', async () => {
+    healthSelection.set({view: 'hosts'});
+    const c = client();
+    c.checkNow.mockRejectedValue({response: {status: 403, data: {errormsg: 'You do not have the permission this needs (hr.control.check_now).'}}});
+    render(<Surface client={c} />);
+    fireEvent.click(await screen.findByRole('button', {name: 'Show host:gw'}));
+    fireEvent.click(await screen.findByRole('button', {name: 'Check now'}));
+    expect(await screen.findByRole('alert')).toHaveTextContent('hr.control.check_now');
+    expect(c.checkNow).toHaveBeenCalledWith(['host:gw']);
   });
 });
 

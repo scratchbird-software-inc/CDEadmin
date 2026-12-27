@@ -8,8 +8,7 @@
 //////////////////////////////////////////////////////////////
 
 // The Health Reporter icon bar and menus (docs/visual-specification/health-reporter.md, Status): Home, the Status tab (lists, views, filters), Handle, Detail and View.
-// Only controls that carry a written requirement id are built here; a control for something the engine cannot do yet (acknowledge, downtime, comments and forced
-// checks are HR-NAG-CTL, section 5.5) is shown disabled with its reason, never hidden and never pretending.
+// Only controls that carry a written requirement id are built here; a control for something that cannot be done yet (the status map, attachments) is shown disabled with its reason, never hidden and never pretending.
 
 import gettext from 'sources/gettext';
 import {makeRibbonKit} from '../shared/ribbonKit';
@@ -17,7 +16,6 @@ import {makeRibbonKit} from '../shared/ribbonKit';
 export const HEALTH_APPLICATION = 'health-reporter';
 export const HEALTH_HANDLERS = Object.freeze(['home', 'view', 'refresh', 'toggleUnhandled', 'toggleSoft', 'toggleLeftDrawer', 'run']);
 
-const WAIT_CONTROL = gettext('Waits for the control engine (HR-NAG-CTL): acknowledgements, downtime, comments and forced checks are not built yet');
 const WAIT_SELECT = gettext('Choose a host or service in a list first');
 
 export function buildHealthTiB({pfx, state: s, available, handlers: h}) {
@@ -37,10 +35,10 @@ export function buildHealthTiB({pfx, state: s, available, handlers: h}) {
   const unhandled = reg('filter.unhandled', 'tib.unhandled', gettext('Unhandled'), () => h.toggleUnhandled(), gettext('Show only problems nobody has handled (HR-D24); nothing can be handled yet, so this equals all problems'));
   const soft = reg('filter.soft', 'tib.soft_states', gettext('Soft states'), () => h.toggleSoft(), gettext('Show only problems that are still being re-checked (soft states)'));
 
-  const acknowledge = wait('act.ack', 'tib.acknowledge', gettext('Acknowledge'), WAIT_CONTROL);
-  const downtime = wait('act.downtime', 'tib.downtime', gettext('Downtime'), WAIT_CONTROL);
-  const checkNow = wait('act.check', 'tib.check_now', gettext('Check now'), WAIT_CONTROL);
-  const comment = wait('act.comment', 'tib.comment', gettext('Comment'), WAIT_CONTROL);
+  const acknowledge = cmd('act.ack', 'tib.acknowledge', gettext('Acknowledge'), 'health.ack', gettext('Say that a person knows about this problem (HR-NAG-CTL-02)'), gettext('Choose a host or service that has a problem first'));
+  const downtime = cmd('act.downtime', 'tib.downtime', gettext('Downtime'), 'health.downtime', gettext('Schedule fixed downtime for the host or service chosen (HR-NAG-CTL-01)'), WAIT_SELECT);
+  const checkNow = cmd('act.check', 'tib.check_now', gettext('Check now'), 'health.check', gettext('Ask the engine to check the host or service chosen as soon as it can (HR-NAG-CTL-04)'), WAIT_SELECT);
+  const comment = cmd('act.comment', 'tib.comment', gettext('Comment'), 'health.comment', gettext('Write a comment on the host or service chosen (HR-NAG-CTL-03)'), WAIT_SELECT);
   const photo = wait('att.photo', 'tib.photo', gettext('Photo'), gettext('Waits for attachments on monitored objects (HR-ATT-01)'));
   const document = wait('att.document', 'tib.document', gettext('Document'), gettext('Waits for attachments on monitored objects (HR-ATT-02)'));
 
