@@ -18,6 +18,24 @@ import {pullUserKeys, startUserKeysSync} from '../commands/userKeysSync';
 
 const KEYBINDINGS_URL = '/cdeadmin/api/ui/keybindings';
 
+// The key table speaks of the Run menu (the menu taxonomy's name); the SQL editor keeps its menu under the name Query. A
+// window without a menu of the asked name opens its stand-in, if the name has one.
+export const MENU_STAND_INS = Object.freeze({run: ['query']});
+
+export function openMenuByName(name) {
+  const bar = document.querySelector('[role="menubar"]');
+  if(!bar) return false;
+  for(const candidate of [name, ...(MENU_STAND_INS[name] || [])]) {
+    const trigger = [...bar.querySelectorAll('[data-menu-name]')].find((el) => el.getAttribute('data-menu-name') === candidate);
+    if(trigger) {
+      trigger.focus();
+      trigger.click();
+      return true;
+    }
+  }
+  return false;
+}
+
 // Until the shared table arrives (or if it cannot), the palette key still works.
 export const FALLBACK_TABLE = Object.freeze({
   schema: 'cdeadmin.keybindings.v1',
@@ -71,13 +89,7 @@ export function useKeyboardDispatch({actionsRegistry, instancesRef, focusedIdRef
       tab_next: () => cycle(1),
       command_palette: () => call().togglePalette(),
       form_add_row: (event) => addGridRow(event, call().notify),
-      menu: (name) => {
-        const trigger = document.querySelector(`[role="menubar"] [data-menu-name="${name}"]`);
-        if(!trigger) return false;
-        trigger.focus();
-        trigger.click();
-        return true;
-      },
+      menu: openMenuByName,
     };
     const dispatcher = new KeyboardDispatcher({
       table: FALLBACK_TABLE, shell, tree: treeKeys, commands: commandRegistry, user: loadUserKeys(),
