@@ -43,6 +43,9 @@ def subject_classes():
 def subject_class(operation_id):
     """The subject named by a word after the verb, or '' when none does."""
     subjects = _doc()['subjects']
+    override = subjects.get('overrides', {}).get(str(operation_id or '').strip().lower())
+    if override:
+        return override
     generic = None
     for word in re.split(r'[_\-.\s]', str(operation_id or '').strip().lower())[1:]:
         found = subjects['words'].get(word)

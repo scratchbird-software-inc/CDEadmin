@@ -48,7 +48,7 @@ describe('composed operation icons', () => {
   });
 
   it('has a glyph for every subject class and ignores an unknown one', () => {
-    expect(OPERATION_SUBJECT_CLASSES).toHaveLength(36);
+    expect(OPERATION_SUBJECT_CLASSES).toHaveLength(49);
     OPERATION_SUBJECT_CLASSES.forEach((subject) => {
       expect(resolveIconDefinition(`operation.start.table.${subject}`).composed.subject).toBe(subject);
     });

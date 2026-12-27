@@ -27,14 +27,14 @@ def test_every_operation_word_is_classified():
 def test_every_verb_class_has_a_badge_and_every_badge_a_class():
     source = open(JSX, encoding='utf-8').read()
     body = source.split('const GLYPHS = {', 1)[1].split('\n};', 1)[0]
-    drawn = set(re.findall(r'^  ([a-z]+): <', body, re.M))
+    drawn = set(re.findall(r'^  ([a-z_]+): <', body, re.M))
     assert drawn == set(verb_classes())
 
 
 def test_every_subject_class_has_a_glyph_and_every_glyph_a_class():
     source = open(JSX, encoding='utf-8').read()
     body = source.split('const SUBJECT_GLYPHS = {', 1)[1].split('\n};', 1)[0]
-    drawn = set(re.findall(r'^  ([a-z]+): <', body, re.M))
+    drawn = set(re.findall(r'^  ([a-z_]+): <', body, re.M))
     assert drawn == set(subject_classes())
     words = json.load(open(os.path.join(ROOT, 'cdeadmin', 'ui_descriptors', 'operation_icons.json')))['subjects']
     assert set(words['words'].values()) <= set(subject_classes())
@@ -72,3 +72,12 @@ def test_the_icons_are_mostly_distinct():
         keys.setdefault(operation_icon_key(o['operation_id'], o['resource_kind']), set()).add(o['operation_id'])
     ids = {i for v in keys.values() for i in v}
     assert len(keys) / len(ids) > 0.7
+
+
+def test_every_postgresql_host_tool_has_a_glyph_of_its_own():
+    subjects = json.load(open(os.path.join(ROOT, 'cdeadmin', 'ui_descriptors', 'operation_icons.json')))['subjects']
+    host = {o['operation_id'] for o in _operations() if o['operation_id'].startswith('host_')}
+    assert host and host <= set(subjects['overrides'])
+    assert set(subjects['overrides']) <= {o['operation_id'] for o in _operations()}
+    assert len({subject_class(i) for i in host}) == len(host)
+    assert operation_icon_key('host_pg_rewind', 'server') == 'operation.host.server.tool_rewind'

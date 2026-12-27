@@ -2195,11 +2195,11 @@ Done:
   have a drawn icon (Help keeps the shared help icon, since it is the same action everywhere). ``DebuggerIcons.spec.js``.
 - Operations: an operation is drawn as a base icon with its verb as a badge, key
   ``operation.<verb class>.<resource kind>[.<subject>]`` (``cdeadmin/operation_icons.py``,
-  ``ui_descriptors/operation_icons.json``: 153 operation words in 34 verb classes, 207 subject words in 36 subject classes;
+  ``ui_descriptors/operation_icons.json``: 153 operation words in 34 verb classes, 207 subject words in 36 subject classes, plus 13 glyphs drawn for single operations;
   badges and glyphs drawn in ``icons/operationIcons.jsx``). The base is the icon of the object kind, or, when a word of the
   operation id names a subject (cache, key, log, limit and so on), that subject's glyph. For ``editor_<subject>_<action>`` the
   action, when it is a verb, is the badge. ``context_menu.py`` applies it to every menu entry that carries an ``operation_id``
-  and a ``resource_kind``. The 600 distinct operation ids get 448 distinct icons (270 with the verb badge alone), where most
+  and a ``resource_kind``. The 13 PostgreSQL ``host_*`` tools (initdb, pg_amcheck, pg_checksums, pg_controldata, pg_createsubscriber, pg_resetwal, pg_rewind, pg_archivecleanup, pg_walsummary, pg_test_timing, pg_test_fsync, pg_upgrade, pgbench) each have a hand-drawn glyph, chosen by an ``overrides`` entry. The 600 distinct operation ids get 460 distinct icons (270 with the verb badge alone), where most
   shared ``action.settings``, ``action.edit`` or ``action.view``. ``test_operation_icons.py``, ``OperationIcons.spec.jsx``.
 
 Not done: MySQL's listing reads table-scoped rows only (database, routine and
@@ -2836,9 +2836,9 @@ Done:
 
 Not done:
 
-- Operations that still look alike: 94 icons are shared by more than one operation id (347 ids); the list is in
+- Operations that still look alike: 93 icons are shared by more than one operation id (334 ids); the list is in
   ``progress_reports/icons-that-look-alike-2026-12-26.md``. The largest are 15 ``set_connection_limit_*`` entries (one
-  limit each on a different thing), 13 ``host_*`` tool launches, 12 ``set_connection_config_*`` code switches, and the
+  limit each on a different thing), 12 ``set_connection_config_*`` code switches, and the
   ``editor_*`` groups of 8 to 12 (upload, apply, review, delivery, transform). They need a hand-drawn icon each, or a
   decision that sharing is right because the label carries the difference.
 - Interface actions outside the operation menus: about 130 share icon keys (``action.view`` by 14 places, ``action.settings``

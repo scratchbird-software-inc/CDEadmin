@@ -193,7 +193,7 @@
   "write": "backup"
  },
  "subjects": {
-  "note": "A word after the verb that names what the operation works on gives a subject glyph, drawn as the base of the icon in place of the object icon. The first word that is not generic wins; generic subjects (the classes listed in \"generic\") only count when nothing else matches. Key: operation.<verb class>.<kind>.<subject>.",
+  "note": "A word after the verb that names what the operation works on gives a subject glyph, drawn as the base of the icon in place of the object icon. The first word that is not generic wins; generic subjects (the classes listed in \"generic\") only count when nothing else matches. Key: operation.<verb class>.<kind>.<subject>. \"overrides\" gives one operation id its own hand-drawn glyph (the PostgreSQL host tools); an override beats the word map.",
   "classes": [
    "apply",
    "array",
@@ -227,6 +227,19 @@
    "status",
    "storage",
    "tool",
+   "tool_amcheck",
+   "tool_archivecleanup",
+   "tool_checksums",
+   "tool_controldata",
+   "tool_createsubscriber",
+   "tool_fsync",
+   "tool_initdb",
+   "tool_pgbench",
+   "tool_resetwal",
+   "tool_rewind",
+   "tool_timing",
+   "tool_upgrade",
+   "tool_walsummary",
    "transaction",
    "transform",
    "upload",
@@ -445,6 +458,21 @@
    "writable": "mode",
    "xa": "transaction",
    "zone": "place"
+  },
+  "overrides": {
+   "host_pg_controldata": "tool_controldata",
+   "host_pg_walsummary": "tool_walsummary",
+   "host_pg_test_timing": "tool_timing",
+   "host_pg_test_fsync": "tool_fsync",
+   "host_pg_checksums": "tool_checksums",
+   "host_initdb": "tool_initdb",
+   "host_pg_amcheck": "tool_amcheck",
+   "host_pg_createsubscriber": "tool_createsubscriber",
+   "host_pg_resetwal": "tool_resetwal",
+   "host_pg_rewind": "tool_rewind",
+   "host_pg_archivecleanup": "tool_archivecleanup",
+   "host_pgbench": "tool_pgbench",
+   "host_pg_upgrade": "tool_upgrade"
   }
  }
 }

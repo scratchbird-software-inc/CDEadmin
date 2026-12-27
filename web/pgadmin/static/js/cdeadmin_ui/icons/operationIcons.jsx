@@ -9,7 +9,7 @@
 
 // Composed operation icons (owner direction 2026-12-26, hybrid method): the base is the icon of the object the operation
 // works on, or, when the operation names a subject (a cache, a key, a log), the glyph of that subject; the badge, at its
-// lower right, is the verb. The key is ``operation.<verb class>.<resource kind>[.<subject>]``, made by
+// lower right, is the verb. A few operations (the PostgreSQL host tools) have a glyph drawn for that one operation. The key is ``operation.<verb class>.<resource kind>[.<subject>]``, made by
 // ``cdeadmin/operation_icons.py`` from ``ui_descriptors/operation_icons.json``. The glyphs are drawn for ScratchRobin.
 
 const GLYPHS = {
@@ -86,6 +86,19 @@ const SUBJECT_GLYPHS = {
   delivery: <path d="M3.5 7.5L12 3l8.5 4.5v9L12 21l-8.5-4.5zM3.5 7.5L12 12l8.5-4.5M12 12v9" />,
   file: <path d="M6 3h8l4 4v14H6zM14 3v4h4" />,
   conflict: <path d="M12 4l9 16H3zM12 10v4M12 17.5h.01" />,
+  tool_initdb: <path d="M4 6c0-1.7 3.6-3 8-3s8 1.3 8 3-3.6 3-8 3-8-1.3-8-3zM4 6v6c0 1.7 3.6 3 8 3M20 6v4M16.5 18.5h6M19.5 15.5v6" />,
+  tool_controldata: <path d="M3.5 5h17v14h-17zM7 15a5 5 0 0 1 10 0M12 15l3-3.5M7 8.5h3" />,
+  tool_walsummary: <path d="M4 5h4v4H4zM10 5h4v4h-4zM16 5h4v4h-4zM4 12h4v4H4zM10 12h4v4h-4zM4 19h16" />,
+  tool_timing: <path d="M12 8v5l3 2M9 3h6M12 3v2.5M18.5 6l1.5-1.5M12 5.5a7.5 7.5 0 1 0 0 15 7.5 7.5 0 0 0 0-15" />,
+  tool_fsync: <path d="M4 4h13l3 3v13H4zM8 4v6h8V4M8 20v-6h8v6" />,
+  tool_checksums: <path d="M18 5H7l6 7-6 7h11" />,
+  tool_amcheck: <path d="M4 3h6v4H4zM2 13h5v4H2zM9 13h5v4H9zM7 7v3M4.5 10h6.5v3M16.5 10.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7zM19 17l2.5 2.5" />,
+  tool_createsubscriber: <path d="M3 5c0-1 1.8-1.8 4-1.8s4 .8 4 1.8-1.8 1.8-4 1.8-4-.8-4-1.8zM3 5v10c0 1 1.8 1.8 4 1.8s4-.8 4-1.8V5M11 10h4M13 8l2 2-2 2M16 10a3 3 0 1 0 6 0 3 3 0 1 0-6 0" />,
+  tool_resetwal: <path d="M4 5h10M4 10h7M4 15h5M14 14l-3 3 3 3M11 17h6a3 3 0 0 0 0-6h-2" />,
+  tool_rewind: <path d="M11 6l-6 6 6 6M19 6l-6 6 6 6M4 21h16" />,
+  tool_archivecleanup: <path d="M4 4h16v4H4zM5 8v11h14V8M9.5 12.5h5M9 16h6" />,
+  tool_pgbench: <path d="M4 20h16M6 20v-7M11 20V7M16 20v-10M20 20V4" />,
+  tool_upgrade: <path d="M12 3v11M8 7l4-4 4 4M4 18h16M4 21h10" />,
 };
 
 export const OPERATION_SUBJECT_CLASSES = Object.freeze(Object.keys(SUBJECT_GLYPHS));
