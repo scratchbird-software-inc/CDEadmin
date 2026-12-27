@@ -60,14 +60,14 @@ export function buildLibraryTiB({pfx, state: s, handlers: h}) {
   const bookmark = reg('bookmark', 'tib.bookmark', gettext('Bookmark'), () => h.bookmark(),
     {enabled: live && some, hint: gettext('Bookmark for yourself')});
   const tags = reg('tags', 'tib.tag', gettext('Tags...'), () => h.tags(), {enabled: s.canEdit && live && some});
-  const trash = reg('trash', 'tib.record_delete', gettext('Move to trash'), () => h.trash(),
+  const trash = reg('trash', 'tib.move_to_trash', gettext('Move to trash'), () => h.trash(),
     {enabled: s.canEdit && live && (some || s.hasCollection)});
   const restore = reg('restore', 'tib.record_revert', gettext('Restore'), () => h.restore(),
     {enabled: s.canEdit && s.trashView && (some || s.hasTrashedCollection)});
   const del = reg('delete', 'tib.cat_drop_object', gettext('Delete permanently'), () => h.deletePermanently(),
     {enabled: s.canDelete && s.trashView && (one || (!some && s.hasTrashedCollection)),
       hint: gettext('Remove for good; you must type its name')});
-  const empty = reg('empty', 'tib.cat_drop_object', gettext('Empty trash'), () => h.emptyTrash(),
+  const empty = reg('empty', 'tib.empty_trash', gettext('Empty trash'), () => h.emptyTrash(),
     {enabled: s.canEdit && s.trashView && s.hasOwnTrash,
       hint: gettext('Permanently delete everything you have in the trash')});
   const limits = reg('trash_limits', 'tib.trash_limits', gettext('Trash limits...'), () => h.trashLimits(),
@@ -88,7 +88,7 @@ export function buildLibraryTiB({pfx, state: s, handlers: h}) {
   const sort = reg('sort', 'tib.sort_local', gettext('Sort'), (d) => d?.item && h.setSort(d.item), {value: s.sort});
   const properties = reg('properties', 'tib.information', gettext('Properties'), () => h.toggleProperties(),
     {checked: s.showProperties});
-  const trashToggle = reg('trash_view', 'tib.record_delete', gettext('Trash'), () => h.toggleTrash(),
+  const trashToggle = reg('trash_view', 'tib.move_to_trash', gettext('Trash'), () => h.toggleTrash(),
     {checked: s.trashView, hint: gettext('Show items and collections in the trash')});
   const columns = reg('columns', 'tib.visible_columns', gettext('Visible columns'), () => h.columns());
 

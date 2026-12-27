@@ -29,12 +29,12 @@ export function buildDataDeveloperTiB({pfx, state: s, handlers: h}) {
   const home = reg('home', 'tib.home', gettext('Home'), () => h.home(), {hint: gettext('Go to the Home of Data Developer')});
   const compare = reg('compare.compare', 'tib.cmp_run', gettext('Compare'), () => {}, {enabled: false, hint: PLANNED});
   const toGit = reg('compare.git', 'tib.git_sync', gettext('To Git'), () => {}, {enabled: false, hint: PLANNED});
-  const plan = reg('compare.plan', 'tib.new', gettext('Make plan'), () => {}, {enabled: false, hint: PLANNED});
+  const plan = reg('compare.plan', 'tib.make_plan', gettext('Make plan'), () => {}, {enabled: false, hint: PLANNED});
   const importData = reg('move.import', 'tib.import_data', gettext('Import'), () => {}, {enabled: false, hint: PLANNED});
   const exportData = reg('move.export', 'tib.export_data', gettext('Export'), () => {}, {enabled: false, hint: PLANNED});
   const transfer = reg('move.transfer', 'tib.tab_transfer', gettext('Transfer'), () => {}, {enabled: false, hint: PLANNED});
-  const testData = reg('data.testdata', 'tib.new', gettext('Test data'), () => h.testData(), {hint: gettext('Make rows that look real in a table, safely')});
-  const maskedCopy = reg('data.copy', 'tib.copy', gettext('Masked copy'), () => h.maskedCopy(), {hint: gettext('Copy tables to another database with sensitive columns masked')});
+  const testData = reg('data.testdata', 'tib.test_data', gettext('Test data'), () => h.testData(), {hint: gettext('Make rows that look real in a table, safely')});
+  const maskedCopy = reg('data.copy', 'tib.masked_copy', gettext('Masked copy'), () => h.maskedCopy(), {hint: gettext('Copy tables to another database with sensitive columns masked')});
   const customise = reg('customise.page', 'tib.settings', gettext('Customise this Home'), () => h.customise(), {hint: gettext('Show, hide and reorder the bands of the Home; kept in this browser')});
   const refresh = reg('customise.refresh', 'tib.refresh', gettext('Refresh'), () => h.refresh(), {hint: gettext('Read the streams again')});
   const left = reg('view.left', 'tib.pane_primary', gettext('Streams'), () => h.toggleLeftDrawer(), {hint: gettext('Show or hide the Streams board and the list of surfaces')});
@@ -62,7 +62,7 @@ export function buildDataDeveloperTiB({pfx, state: s, handlers: h}) {
 export function buildDataDeveloperMenus(pfx) {
   const item = (suffix, label, iconKey, index) => ({id: `${pfx}.${suffix}`, actionId: `${pfx}.${suffix}`, label, iconKey, index});
   return [
-    {name: 'data-developer-data', label: gettext('Data'), index: 10, items: [item('data.testdata', gettext('Test data'), 'tib.new', 10), item('data.copy', gettext('Masked copy'), 'tib.copy', 20)]},
+    {name: 'data-developer-data', label: gettext('Data'), index: 10, items: [item('data.testdata', gettext('Test data'), 'tib.test_data', 10), item('data.copy', gettext('Masked copy'), 'tib.masked_copy', 20)]},
     {name: 'data-developer-view', label: gettext('View'), index: 20, items: [item('home', gettext('Home'), 'tib.home', 10), item('view.left', gettext('Streams'), 'tib.pane_primary', 20),
       item('view.right', gettext('Limits'), 'tib.pane_secondary', 30), item('customise.page', gettext('Customise this Home'), 'tib.settings', 40), item('customise.refresh', gettext('Refresh'), 'tib.refresh', 50)]},
   ];

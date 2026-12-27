@@ -36,25 +36,25 @@ export function buildDesignPlanningTiB({pfx, state: s, handlers: h}) {
   const home = reg('home', 'tib.home', gettext('Home'), () => h.home(), {hint: gettext('Go to the Home of Design & Planning')});
   const newModel = reg('create.model', 'tib.new_model', gettext('New data model'), () => h.newModel(), {hint: gettext('Blank, from a template, from a database or from SQL or DBML')});
   const newCube = reg('create.cube', 'tib.new_cube', gettext('New cube'), () => h.newCube(), {hint: gettext('Dimensions, measures, hierarchies and KPIs')});
-  const newLandscape = reg('create.landscape', 'tib.new', gettext('New landscape'), () => {}, {enabled: false, hint: PLANNED});
-  const newWhiteboard = reg('create.whiteboard', 'tib.new', gettext('New whiteboard'), () => {}, {enabled: false, hint: PLANNED});
-  const newMindMap = reg('create.mindmap', 'tib.new', gettext('New mind map'), () => {}, {enabled: false, hint: PLANNED});
-  const newDocument = reg('document.new', 'tib.new', gettext('New document'), () => {}, {enabled: false, hint: PLANNED});
-  const dictionary = reg('document.dictionary', 'tib.metadata', gettext('Data dictionary'), () => {}, {enabled: false, hint: PLANNED});
-  const publish = reg('document.publish', 'tib.export_data', gettext('Publish through Reporting'), () => {}, {enabled: false, hint: PLANNED});
+  const newLandscape = reg('create.landscape', 'tib.new_landscape', gettext('New landscape'), () => {}, {enabled: false, hint: PLANNED});
+  const newWhiteboard = reg('create.whiteboard', 'tib.new_whiteboard', gettext('New whiteboard'), () => {}, {enabled: false, hint: PLANNED});
+  const newMindMap = reg('create.mindmap', 'tib.new_mind_map', gettext('New mind map'), () => {}, {enabled: false, hint: PLANNED});
+  const newDocument = reg('document.new', 'tib.new_document', gettext('New document'), () => {}, {enabled: false, hint: PLANNED});
+  const dictionary = reg('document.dictionary', 'tib.data_dictionary', gettext('Data dictionary'), () => {}, {enabled: false, hint: PLANNED});
+  const publish = reg('document.publish', 'tib.publish_report', gettext('Publish through Reporting'), () => {}, {enabled: false, hint: PLANNED});
   const customise = reg('customise.page', 'tib.settings', gettext('Customise this Home'), () => h.customise(), {hint: gettext('Show, hide and reorder the bands of the Home; kept in this browser')});
   const refresh = reg('customise.refresh', 'tib.refresh', gettext('Refresh'), () => h.refresh(), {hint: gettext('Read the design store again')});
 
-  const close = reg('item.close', 'tib.record_delete', gettext('Close the design'), () => h.closeDesign(), {enabled: open, hint: open ? gettext('Close the open design and return to Home') : needOpen});
+  const close = reg('item.close', 'tib.close_design', gettext('Close the design'), () => h.closeDesign(), {enabled: open, hint: open ? gettext('Close the open design and return to Home') : needOpen});
   const tool = (suffix, icon, text, name) => reg(`tool.${suffix}`, icon, text, () => h[name](), {enabled: open, hint: open ? text : needOpen});
   const cut = tool('cut', 'tib.cut', gettext('Cut'), 'cut');
   const copy = tool('copy', 'tib.copy', gettext('Copy'), 'copy');
   const paste = tool('paste', 'tib.paste', gettext('Paste'), 'paste');
   const pointer = tool('pointer', 'tib.canvas_pointer', gettext('Select'), 'pointer');
   const marquee = tool('marquee', 'tib.canvas_marquee', gettext('Select an area'), 'marquee');
-  const align = tool('align', 'tib.fields', gettext('Align'), 'align');
-  const layers = tool('layers', 'tib.fields', gettext('Layers'), 'layers');
-  const checkpoints = tool('checkpoints', 'tib.history', gettext('Checkpoints and history'), 'checkpoints');
+  const align = tool('align', 'tib.canvas_align', gettext('Align'), 'align');
+  const layers = tool('layers', 'tib.layers', gettext('Layers'), 'layers');
+  const checkpoints = tool('checkpoints', 'tib.checkpoint_diff', gettext('Checkpoints and history'), 'checkpoints');
 
   const leftDrawer = reg('view.left', 'tib.pane_primary', gettext('Design Navigator'), () => h.toggleLeftDrawer(), {hint: gettext('Show or hide the Design Navigator')});
   const rightDrawer = reg('view.right', 'tib.pane_secondary', gettext('Properties and history'), () => h.toggleRightDrawer(), {hint: gettext('Show or hide the properties, notes and history of the open design')});
@@ -94,15 +94,15 @@ export function buildDesignPlanningMenus(pfx, {hasDesign = false} = {}) {
   const out = [
     {name: 'design-planning-design', label: gettext('Design'), index: 10, items: [
       item('home', gettext('Home'), 'tib.home', 5), item('create.model', gettext('New data model'), 'tib.new_model', 10), item('create.cube', gettext('New cube'), 'tib.new_cube', 20),
-      ...(hasDesign ? [item('item.close', gettext('Close the design'), 'tib.record_delete', 30)] : []), item('customise.refresh', gettext('Refresh'), 'tib.refresh', 40),
+      ...(hasDesign ? [item('item.close', gettext('Close the design'), 'tib.close_design', 30)] : []), item('customise.refresh', gettext('Refresh'), 'tib.refresh', 40),
     ]},
   ];
   if (hasDesign) {
     out.push({name: 'design-planning-edit', label: gettext('Edit'), index: 20, items: [
       item('tool.cut', gettext('Cut'), 'tib.cut', 10), item('tool.copy', gettext('Copy'), 'tib.copy', 20), item('tool.paste', gettext('Paste'), 'tib.paste', 30)]});
     out.push({name: 'design-planning-diagram', label: gettext('Diagram'), index: 30, items: [
-      item('tool.pointer', gettext('Select'), 'tib.canvas_pointer', 10), item('tool.marquee', gettext('Select an area'), 'tib.canvas_marquee', 20), item('tool.align', gettext('Align'), 'tib.fields', 30),
-      item('tool.layers', gettext('Layers'), 'tib.fields', 40), item('tool.checkpoints', gettext('Checkpoints and history'), 'tib.history', 50)]});
+      item('tool.pointer', gettext('Select'), 'tib.canvas_pointer', 10), item('tool.marquee', gettext('Select an area'), 'tib.canvas_marquee', 20), item('tool.align', gettext('Align'), 'tib.canvas_align', 30),
+      item('tool.layers', gettext('Layers'), 'tib.layers', 40), item('tool.checkpoints', gettext('Checkpoints and history'), 'tib.checkpoint_diff', 50)]});
   }
   out.push({name: 'design-planning-view', label: gettext('View'), index: 40, items: [
     item('home', gettext('Home'), 'tib.home', 10), item('view.left', gettext('Design Navigator'), 'tib.pane_primary', 20), item('view.right', gettext('Properties and history'), 'tib.pane_secondary', 30),

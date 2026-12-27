@@ -103,8 +103,8 @@ describe('Analytics ribbon icons (QA defect U4)', () => {
     expect(own.length).toBe(15);
     const byIcon = {};
     own.forEach((a) => { (byIcon[a.icon] = byIcon[a.icon] || []).push(a.id); });
-    // rename and collection rename are the same verb on different things, and the two trash deletions share the delete glyph
+    // rename and collection rename are the same verb on different things; permanent deletion and emptying the trash have a glyph each
     const shared = Object.values(byIcon).filter((ids) => ids.length > 1).map((ids) => ids.sort()).sort();
-    expect(shared).toEqual([['a.library.delete_permanently', 'a.library.empty_trash'], ['a.library.edit_collection', 'a.library.rename']].sort());
+    expect(shared).toEqual([['a.library.edit_collection', 'a.library.rename']]);
   });
 });
