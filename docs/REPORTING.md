@@ -272,3 +272,11 @@ Each phase is reviewed by the owner before the next.
 5. **Sign-off, schedules and events:** the sign-off workflow; scheduled reports; the incident-resolved trigger.
 6. **Standard templates** in the order: incident, access review and evidence pack, asset register, estate summary, availability and health.
 7. **Acceptance** (section 12). After Alpha 0.4: data-condition triggers, object storage and printing, shared templates through the master.
+
+## Composed icons for the planned bars, 27 December 2026
+
+Every control name on the planned tabbed icon bars (the visual specification) now has an icon: 963 were composed from recipes
+(`web/pgadmin/static/js/cdeadmin_ui/icons/tibComposedRecipes.js`) by `tibComposedIcons.js` as a motif, an optional badge and, only
+where two icons would otherwise match, a short text tag. They are a first draft for a designer to refine: replace a recipe, or add
+a hand-drawn spec with the same key to `tibThreeToneCatalog.jsx`, which always wins. `TibComposedIcons.spec.js` checks that every
+recipe is valid, that no two look alike and that the catalog exposes them.
