@@ -2630,7 +2630,7 @@ export default function DataEditSurface({
             id: `${pfx}.mnu.insert_row`,
             actionId: insRowId,
             label: gettext('Insert Row'),
-            iconKey: 'action.add',
+            iconKey: 'action.insert_row',
             disabled: !canInsert,
             index: 60,
           },
@@ -2638,7 +2638,7 @@ export default function DataEditSurface({
             id: `${pfx}.mnu.dup_row`,
             actionId: dupRowId,
             label: gettext('Duplicate Current Row'),
-            iconKey: 'action.copy',
+            iconKey: 'action.duplicate_row',
             disabled: !(canInsert && Boolean(currentRow)),
             index: 70,
           },
@@ -2662,7 +2662,7 @@ export default function DataEditSurface({
             id: `${pfx}.mnu.revert_row`,
             actionId: revertRowId,
             label: gettext('Revert / Undo Row'),
-            iconKey: 'action.undo',
+            iconKey: 'action.revert_row',
             shortcut: 'Esc',
             disabled: !(isEditingRow || Boolean(currentRow?.mutation_id)),
             index: 100,
@@ -3134,7 +3134,7 @@ export default function DataEditSurface({
             id: `${pfx}.mnu.col_selector`,
             actionId: colSelectorId,
             label: gettext('Visible Columns & Field Order…'),
-            iconKey: 'action.section_columns',
+            iconKey: 'action.column_order',
             index: 110,
           },
           {
@@ -3270,7 +3270,7 @@ export default function DataEditSurface({
       setContextMenuItems([
         {
           label: gettext('Filter Options…'),
-          icon: 'action.filter',
+          icon: 'action.filter_options',
           callback: () => openRightDrawerWith({mode: 'filter_builder', column: col}),
         },
         {
@@ -3375,25 +3375,25 @@ export default function DataEditSurface({
         {type: 'separator'},
         {
           label: gettext('Copy Column Name'),
-          icon: 'action.copy',
+          icon: 'action.copy_column_name',
           callback: () =>
             navigator.clipboard?.writeText?.(col.name).catch(() => {}),
         },
         {
           label: gettext('Select Column Values'),
-          icon: 'action.select_marquee',
+          icon: 'action.select_column',
           callback: () =>
             gridSelection.handleColumnSelectClick(col.name, {}),
         },
         {
           label: gettext('Toggle Column in Selection'),
-          icon: 'action.select_marquee',
+          icon: 'action.toggle_column_selection',
           callback: () =>
             gridSelection.handleColumnSelectClick(col.name, {ctrlKey: true}),
         },
         {
           label: gettext('Copy Column (TSV)'),
-          icon: 'action.copy',
+          icon: 'action.copy_column',
           callback: () => {
             const text = formatRowsForExport(
               rows,
@@ -3432,7 +3432,7 @@ export default function DataEditSurface({
         },
         {
           label: gettext('Configure Form Fields & Order…'),
-          icon: 'action.section_columns',
+          icon: 'action.form_field_order',
           callback: () => {
             setColumnPickerScope('form');
             setColumnPickerOpen(true);
@@ -3440,7 +3440,7 @@ export default function DataEditSurface({
         },
         {
           label: gettext('Filter Options…'),
-          icon: 'action.filter',
+          icon: 'action.filter_options',
           callback: () => openRightDrawerWith({mode: 'filter_builder'}),
         },
         {

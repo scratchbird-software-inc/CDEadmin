@@ -2212,9 +2212,15 @@ Not done:
   customize tabbed bar, right drawer, set parent project, attach as tab, clear filters, hide column, remove row, save layout,
   metrics and plan (data and SQL surfaces), copy as TSV, inspect staged SQL, generate row SQL (five engines), and the Visual
   SQL Builder entry now uses the existing ``sql_builder`` icon. Test: ``InterfaceActionIcons.spec.js``. Still shared on
-  purpose because the action is the same everywhere: Help, Save, Close, Refresh, Copy. Not yet reviewed: about 100 other uses
-  of the generic keys whose purpose a line search could not tell (listed by ``grep "icon(Key)?: 'action\."``); each needs its
-  context read before it is re-pointed.
+  purpose because the action is the same everywhere: Help, Save, Close, Refresh, Copy. The rest were read one by one in a second round, below.
+  Second round (2026-12-26): 24 more, found by reading the context of each remaining use: the designer stencil items
+  (1:N relation, role-playing link, aggregate plan, KPI tile, cross-filter, drill-through, dropdown, radio choice, tabbed
+  section, image region, screen navigation), the Data Viewer row and column menu entries (duplicate row, insert row, revert
+  row, filter options, copy column name, copy column, select column, toggle column in selection, visible columns and field
+  order, form fields and order), PDF export, the In Process task state and Clear Console. Print uses the existing printer
+  icon. Same test file. Still on a generic key because the label names the same action in every place: Save, Close,
+  Refresh, Undo, Redo, Cut, Paste, Commit, Rollback, Import, Export, the layout switches. About 25 uses had no label near
+  the icon in the source and still need reading.
 - The new icons are not yet checked in a browser at every size and in dark mode. A rendered mock showed the three-layer
   icons (subject, verb badge, qualifier) legible from about 32 px but cramped at 16 px; the menus use the larger size, but the
   16 px case needs a look once the browser is available.

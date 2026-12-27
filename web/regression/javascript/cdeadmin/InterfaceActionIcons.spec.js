@@ -10,7 +10,8 @@ const read = (p) => fs.readFileSync(path.join(JS, p), 'utf8');
 const NEW = ['column_settings', 'display_format', 'blob_editor', 'spatial_inspector', 'font_alignment', 'rename_tab',
   'value_inspector', 'interface_designer', 'appearance', 'customize_bar', 'drawer_right', 'set_parent', 'attach_tab',
   'clear_filters', 'hide_column', 'remove_row', 'save_layout', 'metrics_plan', 'generate_sql', 'copy_tsv',
-  'staged_sql'];
+  'staged_sql',
+  ...'rel_one_many rel_role_playing aggregate_plan kpi_tile cross_filter drill_through dropdown_select radio_choice image_region screen_navigation tabs_section duplicate_row copy_column_name copy_column insert_row revert_row filter_options select_column toggle_column_selection column_order form_field_order export_pdf in_process clear_console'.split(' ')];
 
 describe('interface action icons', () => {
   it('registers a component icon for each new action', () => {

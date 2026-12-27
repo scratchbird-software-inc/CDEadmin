@@ -1481,6 +1481,198 @@ function StagedSqlIcon(props) {
   );
 }
 
+function RelOneManyIcon(props) {
+  return (
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" {...props}>
+      <path d="M3 12h7M10 12l8-6M10 12h8M10 12l8 6"/><path d="M3 8v8"/>
+    </svg>
+  );
+}
+
+function RelRolePlayingIcon(props) {
+  return (
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" {...props}>
+      <rect x="3" y="9" width="6" height="6" rx="1"/><rect x="15" y="3" width="6" height="5" rx="1"/><rect x="15" y="16" width="6" height="5" rx="1"/><path d="M9 11l6-5M9 13l6 5"/>
+    </svg>
+  );
+}
+
+function AggregatePlanIcon(props) {
+  return (
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" {...props}>
+      <path d="M4 20h16M6 20v-5h3v5M11 20V9h3v11M16 20V4h3v16"/>
+    </svg>
+  );
+}
+
+function KpiTileIcon(props) {
+  return (
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" {...props}>
+      <path d="M3 4h18v16H3z"/><path d="M7 15a5 5 0 0 1 10 0"/><path d="M12 15l3-4"/>
+    </svg>
+  );
+}
+
+function CrossFilterIcon(props) {
+  return (
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" {...props}>
+      <path d="M3 4h12l-5 6v6l-2 1v-7z"/><path d="M15 15h6M18 12l3 3-3 3"/>
+    </svg>
+  );
+}
+
+function DrillThroughIcon(props) {
+  return (
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" {...props}>
+      <path d="M12 3v10M8 9l4 4 4-4"/><path d="M5 17h14M8 21h8"/>
+    </svg>
+  );
+}
+
+function DropdownSelectIcon(props) {
+  return (
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" {...props}>
+      <path d="M3 5h18v6H3z"/><path d="M15 7.5l2 2 2-2"/><path d="M6 15h12M6 19h8"/>
+    </svg>
+  );
+}
+
+function RadioChoiceIcon(props) {
+  return (
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" {...props}>
+      <circle cx="6" cy="7" r="2.5"/><circle cx="6" cy="7" r="1" fill="currentColor"/><circle cx="6" cy="17" r="2.5"/><path d="M12 7h9M12 17h9"/>
+    </svg>
+  );
+}
+
+function ImageRegionIcon(props) {
+  return (
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" {...props}>
+      <path d="M3 4h18v16H3z"/><path d="M8 9h8v6H8z" strokeDasharray="2 2"/><path d="M3 17l5-4M21 16l-4-3"/>
+    </svg>
+  );
+}
+
+function ScreenNavigationIcon(props) {
+  return (
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" {...props}>
+      <rect x="3" y="4" width="7" height="6" rx="1"/><rect x="14" y="14" width="7" height="6" rx="1"/><path d="M6.5 10v5h7.5M11.5 12.5L14 15l-2.5 2.5"/>
+    </svg>
+  );
+}
+
+function TabsSectionIcon(props) {
+  return (
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" {...props}>
+      <path d="M3 20V9h18v11z"/><path d="M3 9V5h6v4M9 9V5h6v4"/>
+    </svg>
+  );
+}
+
+function DuplicateRowIcon(props) {
+  return (
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" {...props}>
+      <path d="M3 4h14v5H3zM7 13h14v5H7z"/><path d="M5 11.5v3"/>
+    </svg>
+  );
+}
+
+function CopyColumnNameIcon(props) {
+  return (
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" {...props}>
+      <path d="M4 5h8v14H4z"/><path d="M15 9h6M15 13h6M15 17h4"/>
+    </svg>
+  );
+}
+
+function CopyColumnIcon(props) {
+  return (
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" {...props}>
+      <path d="M9 3h9v14H9z"/><path d="M5 7v14h9"/><path d="M12 8h3M12 12h3"/>
+    </svg>
+  );
+}
+
+function InsertRowIcon(props) {
+  return (
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" {...props}>
+      <path d="M3 5h18v5H3z"/><path d="M12 14v6M9 17h6"/>
+    </svg>
+  );
+}
+
+function RevertRowIcon(props) {
+  return (
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" {...props}>
+      <path d="M3 4h18v6H3z"/><path d="M9 14H6l2-2M6 14l2 2"/><path d="M6 14h8a4 4 0 0 1 0 8h-3"/>
+    </svg>
+  );
+}
+
+function FilterOptionsIcon(props) {
+  return (
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" {...props}>
+      <path d="M3 4h18l-7 8.5V19l-4 2v-8.5z"/><circle cx="18" cy="18" r="2.2" fill="currentColor"/>
+    </svg>
+  );
+}
+
+function SelectColumnIcon(props) {
+  return (
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" {...props}>
+      <path d="M8 3h8v18H8z"/><path d="M11 9l2 2 3-4"/>
+    </svg>
+  );
+}
+
+function ToggleColumnSelectionIcon(props) {
+  return (
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" {...props}>
+      <path d="M3 3h8v18H3z"/><path d="M15 6h6M15 12h6M15 18h6"/><path d="M5.5 11l1.5 1.5L9 9"/>
+    </svg>
+  );
+}
+
+function ColumnOrderIcon(props) {
+  return (
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" {...props}>
+      <path d="M4 4h5v16H4zM15 4h5v16h-5z"/><path d="M10.5 9h3M12.5 7l1.5 2-1.5 2M13.5 15h-3M11.5 13l-1.5 2 1.5 2"/>
+    </svg>
+  );
+}
+
+function FormFieldOrderIcon(props) {
+  return (
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" {...props}>
+      <path d="M3 4h18v16H3z"/><path d="M7 8h6M7 12h10M7 16h6"/><path d="M17 7v3M15.5 8.5L17 7l1.5 1.5"/>
+    </svg>
+  );
+}
+
+function ExportPdfIcon(props) {
+  return (
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" {...props}>
+      <path d="M6 3h8l4 4v14H6zM14 3v4h4"/><path d="M8.5 17v-5h1.2a1.4 1.4 0 0 1 0 2.8H8.5M12.5 12v5h.8a2.5 2.5 0 0 0 0-5z"/>
+    </svg>
+  );
+}
+
+function InProcessIcon(props) {
+  return (
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" {...props}>
+      <circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3 2"/>
+    </svg>
+  );
+}
+
+function ClearConsoleIcon(props) {
+  return (
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" {...props}>
+      <path d="M3 4h18v16H3z"/><path d="M7 9l3 3-3 3M12 16h5"/><path d="M15 8l4 4M19 8l-4 4"/>
+    </svg>
+  );
+}
+
 function ResetLayoutIcon(props) {
   return (
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" {...props}>
@@ -1869,6 +2061,30 @@ const ACTION_COMPONENTS = Object.freeze({
   open: EyeIcon,
   operation: SectionOperationsIcon,
   reset_layout: ResetLayoutIcon,
+  rel_one_many: RelOneManyIcon,
+  rel_role_playing: RelRolePlayingIcon,
+  aggregate_plan: AggregatePlanIcon,
+  kpi_tile: KpiTileIcon,
+  cross_filter: CrossFilterIcon,
+  drill_through: DrillThroughIcon,
+  dropdown_select: DropdownSelectIcon,
+  radio_choice: RadioChoiceIcon,
+  image_region: ImageRegionIcon,
+  screen_navigation: ScreenNavigationIcon,
+  tabs_section: TabsSectionIcon,
+  duplicate_row: DuplicateRowIcon,
+  copy_column_name: CopyColumnNameIcon,
+  copy_column: CopyColumnIcon,
+  insert_row: InsertRowIcon,
+  revert_row: RevertRowIcon,
+  filter_options: FilterOptionsIcon,
+  select_column: SelectColumnIcon,
+  toggle_column_selection: ToggleColumnSelectionIcon,
+  column_order: ColumnOrderIcon,
+  form_field_order: FormFieldOrderIcon,
+  export_pdf: ExportPdfIcon,
+  in_process: InProcessIcon,
+  clear_console: ClearConsoleIcon,
   column_settings: ColumnSettingsIcon,
   display_format: DisplayFormatIcon,
   blob_editor: BlobEditorIcon,
