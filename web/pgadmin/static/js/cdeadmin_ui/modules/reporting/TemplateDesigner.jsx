@@ -21,9 +21,11 @@ import {TextField} from '../../primitives/Field';
 import {Select} from '../../primitives/Choice';
 import BlockForm from './BlockEditors';
 import SegmentsEditor from './SegmentsEditor';
+import {CommandBinder} from './reportCommands';
+import {reportSelection, useReportSelection} from './reportSelection';
 import {reportError} from './reportClient';
 import {BLOCK_LABELS, STATUS_WORDS, addBlock, duplicateBlock, moveBlock, newBlock, newSample, removeBlock, renameSample, samplesInUse, sameTemplate,
-  segmentsText, statusActions, typesInside, updateBlock} from './templateModel';
+  segmentsText, statusActions, typesInside, updateBlock, locateBlock} from './templateModel';
 
 const TABS = [['blocks', 'Blocks'], ['parameters', 'Parameters'], ['page', 'Page'], ['samples', 'Sample data'], ['preview', 'Preview']];
 const PARAM_TYPES = ['text', 'number', 'date', 'period', 'choice', 'person', 'asset_type'];
@@ -39,7 +41,7 @@ function blockSummary(template, block) {
   }
 }
 
-function BlockList({blocks, path, template, catalog, inRepeat, editable, onTree}) {
+function BlockList({blocks, path, template, catalog, inRepeat, editable, onTree, selectedId, onSelect}) {
   const fullPath = (i) => [...path, i];
   return (
     <Box role="list" aria-label={path.length ? 'Blocks inside' : 'Blocks'} sx={{display: 'flex', flexDirection: 'column', gap: 1}}>
@@ -47,8 +49,9 @@ function BlockList({blocks, path, template, catalog, inRepeat, editable, onTree}
         const here = fullPath(i);
         const holds = ['conditional', 'repeat'].includes(block.type);
         return (
-          <Box key={block.id} role="listitem" aria-label={`${BLOCK_LABELS[block.type]} ${i + 1}`} sx={{border: '1px solid var(--sr-border-subtle)', padding: 1, borderRadius: 1}}>
-            <Box sx={{display: 'flex', gap: 1, alignItems: 'center', flexWrap: 'wrap'}}>
+          <Box key={block.id} role="listitem" aria-label={`${BLOCK_LABELS[block.type]} ${i + 1}`} aria-current={selectedId === block.id ? 'true' : undefined}
+            sx={{border: '1px solid', borderColor: selectedId === block.id ? 'primary.main' : 'var(--sr-border-subtle)', boxShadow: selectedId === block.id ? '0 0 0 2px var(--sr-focus, #2563eb)' : 'none', padding: 1, borderRadius: 1}}>
+            <Box sx={{display: 'flex', gap: 1, alignItems: 'center', flexWrap: 'wrap', cursor: 'pointer'}} onClick={() => onSelect && onSelect(block.id)}>
               <strong>{BLOCK_LABELS[block.type]}</strong>
               <span style={{opacity: 0.7, flex: 1}}>{blockSummary(template, block)}{block.sensitive ? ' · sensitive' : ''}</span>
               {editable ? (
@@ -65,7 +68,7 @@ function BlockList({blocks, path, template, catalog, inRepeat, editable, onTree}
             </Box>
             {holds ? (
               <Box sx={{marginLeft: 3, marginTop: 1}}>
-                <BlockList blocks={block.blocks} path={here} template={template} catalog={catalog} inRepeat={inRepeat || block.type === 'repeat'} editable={editable} onTree={onTree} />
+                <BlockList blocks={block.blocks} path={here} template={template} catalog={catalog} inRepeat={inRepeat || block.type === 'repeat'} editable={editable} onTree={onTree} selectedId={selectedId} onSelect={onSelect} />
                 {editable ? (
                   <Select aria-label={`Add a block inside ${BLOCK_LABELS[block.type]} ${i + 1}`} value="" placeholder="Add a block inside"
                     options={typesInside(here, block, inRepeat).map((type) => ({value: type, label: BLOCK_LABELS[type]}))}
@@ -77,7 +80,7 @@ function BlockList({blocks, path, template, catalog, inRepeat, editable, onTree}
   );
 }
 BlockList.propTypes = {blocks: PropTypes.array.isRequired, path: PropTypes.array.isRequired, template: PropTypes.object.isRequired, catalog: PropTypes.object,
-  inRepeat: PropTypes.bool, editable: PropTypes.bool, onTree: PropTypes.func.isRequired};
+  inRepeat: PropTypes.bool, editable: PropTypes.bool, onTree: PropTypes.func.isRequired, selectedId: PropTypes.string, onSelect: PropTypes.func};
 
 function ParametersTab({template, editable, set}) {
   const params = template.parameters;
@@ -199,6 +202,7 @@ export default function TemplateDesigner({client, templateId, catalog, onChanged
   const [record, setRecord] = useState(null);
   const [draft, setDraft] = useState(null);
   const [tab, setTab] = useState('blocks');
+  const selection = useReportSelection();
   const [message, setMessage] = useState(null);
   const [busy, setBusy] = useState(false);
   const [adding, setAdding] = useState('');
@@ -211,7 +215,7 @@ export default function TemplateDesigner({client, templateId, catalog, onChanged
       setRecord(fresh); setDraft(fresh.template); setMessage(null);
     } catch (error) { setMessage({kind: 'error', text: reportError(error).message}); }
   }, [client, templateId]);
-  useEffect(() => { setRecord(null); setDraft(null); setConfirmDelete(false); setCopyName(null); load(); }, [load]);
+  useEffect(() => { setRecord(null); setDraft(null); setConfirmDelete(false); setCopyName(null); reportSelection.set({blockId: null}); load(); }, [load]);
 
   const dirty = useMemo(() => Boolean(record && draft && !sameTemplate(record.template, draft)), [record, draft]);
   if (!record || !draft) return <Box sx={{padding: 2}}>{message ? <div role="alert">{message.text}</div> : 'Loading...'}</Box>;
@@ -232,9 +236,17 @@ export default function TemplateDesigner({client, templateId, catalog, onChanged
   const duplicate = () => guard(async () => { const copy = await client.duplicate(templateId, copyName); setCopyName(null); onChanged?.(); onOpen?.(copy.id); });
   const remove = () => guard(async () => { await client.remove(templateId, record.revision); onChanged?.(); onClose?.(); });
   const actions = statusActions(record.status, {canEdit: record.can_edit, canApprove: record.can_approve});
+  const where = selection.blockId ? locateBlock(draft.blocks, selection.blockId) && {id: selection.blockId, ...locateBlock(draft.blocks, selection.blockId)} : null;
 
   return (
     <Box sx={{padding: 2}} data-testid="template-designer">
+      <CommandBinder commands={{
+        'template.save': editable && dirty && !busy ? save : null, 'template.preview': () => setTab('preview'), 'template.blocks': () => setTab('blocks'),
+        'template.copy': record.can_edit ? () => setCopyName(`${draft.name} (copy)`) : null, 'template.export': () => window.location.assign(client.exportUrl(templateId)),
+        'template.status': actions.length && !dirty && !busy ? () => move(actions[0].to) : null,
+        'template.block.up': editable && where && where.index > 0 ? () => onTree((tree) => moveBlock(tree, where.path, -1)) : null,
+        'template.block.down': editable && where && where.index < where.count - 1 ? () => onTree((tree) => moveBlock(tree, where.path, 1)) : null,
+        'template.block.remove': editable && where ? () => { onTree((tree) => removeBlock(tree, where.path)); reportSelection.set({blockId: null}); } : null}} />
       <Stack sx={{gap: 1.5}}>
         <Box sx={{display: 'flex', gap: 2, alignItems: 'flex-end', flexWrap: 'wrap'}}>
           <TextField label="Template name" value={draft.name} disabled={!editable} onChange={(event) => set({name: event.target.value})} />
@@ -262,7 +274,8 @@ export default function TemplateDesigner({client, templateId, catalog, onChanged
         </Box>
         {tab === 'blocks' ? (
           <>
-            <BlockList blocks={draft.blocks} path={[]} template={draft} catalog={catalog} inRepeat={false} editable={editable} onTree={onTree} />
+            <BlockList blocks={draft.blocks} path={[]} template={draft} catalog={catalog} inRepeat={false} editable={editable} onTree={onTree}
+              selectedId={where?.id} onSelect={(id) => reportSelection.set({blockId: id})} />
             {editable ? (
               <Box sx={{display: 'flex', gap: 1, alignItems: 'flex-end'}}>
                 <Select label="Add a block" value={adding} placeholder="Choose a kind of block"

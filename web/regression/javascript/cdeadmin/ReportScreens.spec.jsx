@@ -2,7 +2,7 @@
  * The report screens (docs/REPORTING.md phases 3 to 6): the reports tab, the editor with its marks, conflicts, sign-off, the send review and the schedules tab. The host
  * enforces every rule (tools/tests/test_report_*.py); these tests check what the person sees and which calls the screens make.
  */
-import {fireEvent, render, screen, waitFor, within} from '@testing-library/react';
+import {act, fireEvent, render, screen, waitFor, within} from '@testing-library/react';
 import {withTheme} from '../fake_theme';
 import ReportEditor from 'sources/cdeadmin_ui/modules/reporting/ReportEditor';
 import ReportsTab from 'sources/cdeadmin_ui/modules/reporting/ReportsTab';
@@ -10,6 +10,7 @@ import SchedulesTab from 'sources/cdeadmin_ui/modules/reporting/SchedulesTab';
 import StandardTemplates from 'sources/cdeadmin_ui/modules/reporting/StandardTemplates';
 import ReportingSurface from 'sources/cdeadmin_ui/modules/reporting/ReportingSurface';
 import {reportSelection} from 'sources/cdeadmin_ui/modules/reporting/reportSelection';
+import {reportCommands} from 'sources/cdeadmin_ui/modules/reporting/reportCommands';
 import {partMark, partText, editContent, splitAddresses} from 'sources/cdeadmin_ui/modules/reporting/reportModel';
 
 const part = (over) => ({key: 'p', block_id: 'b', kind: 'paragraph', origin: 'generated', sensitive: false, generated: {runs: [{text: 'Hello'}]}, edited: null, source: null, as_of: null, conflict: null, ...over});
@@ -376,5 +377,32 @@ describe('Standard update, Git and approved recipients', () => {
     fireEvent.change(await screen.findByLabelText('Send to'), {target: {value: 'ann@example.test'}});
     fireEvent.click(screen.getByRole('button', {name: 'Create schedule'}));
     await waitFor(() => expect(client.createSchedule).toHaveBeenCalledWith('Weekly send', 't1', expect.objectContaining({mode: 'send', delivery: {channel: 'email', formats: ['pdf'], to: ['ann@example.test']}})));
+  });
+});
+
+describe('ReportEditor selection and the icon-bar commands', () => {
+  beforeEach(() => { reportSelection.reset(); });
+  const header = (n) => screen.getByLabelText(new RegExp(`^Part ${n},`)).firstElementChild;
+
+  it('offers a command only for the part chosen, and runs it', async () => {
+    const client = makeClient();
+    await openEditor(client);
+    expect(reportCommands.has('report.part.reset')).toBe(false);
+    act(() => { fireEvent.click(header(3)); });
+    expect(reportSelection.get().partKey).toBe('c');
+    await waitFor(() => expect(reportCommands.has('report.part.reset')).toBe(true));
+    expect(reportCommands.has('report.part.up')).toBe(false);
+    act(() => { reportCommands.run('report.part.reset'); });
+    await waitFor(() => expect(client.editPart).toHaveBeenCalledWith('r1', 4, 'revert', {key: 'c'}));
+    act(() => { fireEvent.click(header(4)); });
+    await waitFor(() => expect(reportCommands.has('report.part.up')).toBe(true));
+    expect(reportCommands.has('report.part.reset')).toBe(false);
+  });
+
+  it('shows the key to the marks and the waiting field and gap in their own style', async () => {
+    await openEditor(makeClient());
+    expect(screen.getByRole('group', {name: 'Key to the marks'})).toHaveTextContent('Waiting for you to write');
+    expect(screen.getByLabelText(/^Part 5,/).style.outline).toMatch(/dashed/);
+    expect(screen.getByLabelText(/^Part 6,/).style.outline).toMatch(/dotted/);
   });
 });

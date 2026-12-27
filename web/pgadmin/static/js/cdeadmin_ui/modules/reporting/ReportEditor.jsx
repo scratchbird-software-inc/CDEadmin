@@ -13,6 +13,8 @@
 
 import {useCallback, useEffect, useState} from 'react';
 import PropTypes from 'prop-types';
+import {CommandBinder} from './reportCommands';
+import {reportSelection, useReportSelection} from './reportSelection';
 import {Button} from '../../primitives/Button';
 import {Box, Stack} from '../../primitives/Layout';
 import {TextArea, TextField} from '../../primitives/Field';
@@ -52,7 +54,7 @@ function PartBody({part, data}) {
 }
 PartBody.propTypes = {part: PropTypes.object.isRequired, data: PropTypes.object.isRequired};
 
-function Part({part, index, editable, busy, act}) {
+function Part({part, index, editable, busy, act, selected, onSelect}) {
   const [editing, setEditing] = useState(false);
   const [text, setText] = useState('');
   const mark = partMark(part);
@@ -63,10 +65,18 @@ function Part({part, index, editable, busy, act}) {
     const ok = await act(part.origin === 'written' ? 'edit_written' : 'edit', {key: part.key, content: editContent(part, text)});
     if (ok) setEditing(false);
   };
+  const waiting = part.kind === 'prompt' && !part.edited;
+  const gap = part.kind === 'gap' || part.kind === 'chart_unavailable';
+  const canReset = editable && mark === 'edited' && part.origin === 'generated' && part.kind !== 'prompt';
+  const outline = part.conflict ? '2px solid #b91c1c' : waiting ? '2px dashed #b45309' : gap ? '1px dotted #6b7280' : `1px ${mark === 'generated' ? 'dotted' : 'solid'} ${BAR[mark]}`;
   return (
-    <li aria-label={`Part ${index + 1}, ${MARKS[mark]}`} data-mark={mark}
-      style={{listStyle: 'none', borderLeft: `4px solid ${BAR[mark]}`, outline: part.conflict ? '2px solid #b91c1c' : `1px ${mark === 'generated' ? 'dotted' : 'solid'} ${BAR[mark]}`, padding: 8, margin: '6px 0'}}>
-      <Box sx={{display: 'flex', gap: 2, justifyContent: 'space-between', flexWrap: 'wrap'}}>
+    <li aria-label={`Part ${index + 1}, ${MARKS[mark]}`} data-mark={mark} aria-current={selected ? 'true' : undefined}
+      style={{listStyle: 'none', borderLeft: `4px solid ${BAR[mark]}`, outline, background: waiting ? '#fffbeb' : gap ? '#f3f4f6' : undefined, boxShadow: selected ? '0 0 0 2px #2563eb' : 'none', padding: 8, margin: '6px 0'}}>
+      {selected ? <CommandBinder commands={{
+        'report.part.reset': canReset && !busy ? () => act('revert', {key: part.key}) : null,
+        'report.part.answer': canEditText && !editing ? start : null,
+        'report.part.up': editable && part.origin === 'written' && !busy ? () => act('move', {key: part.key, delta: -1}) : null}} /> : null}
+      <Box sx={{display: 'flex', gap: 2, justifyContent: 'space-between', flexWrap: 'wrap', cursor: 'pointer'}} onClick={() => onSelect(part.key)}>
         <small>{MARKS[mark]}{part.sensitive ? ' · Sensitive' : ''}{part.source ? ` · Source: ${part.source}` : ''}{part.as_of ? ` · as of ${part.as_of}` : ''}</small>
         <span>
           {canEditText && !editing ? <Button aria-label={`Edit part ${index + 1}`} onClick={start}>{part.kind === 'prompt' ? 'Answer' : 'Edit'}</Button> : null}
@@ -107,7 +117,7 @@ function Part({part, index, editable, busy, act}) {
     </li>
   );
 }
-Part.propTypes = {part: PropTypes.object.isRequired, index: PropTypes.number.isRequired, editable: PropTypes.bool, busy: PropTypes.bool, act: PropTypes.func.isRequired};
+Part.propTypes = {part: PropTypes.object.isRequired, index: PropTypes.number.isRequired, editable: PropTypes.bool, busy: PropTypes.bool, act: PropTypes.func.isRequired, selected: PropTypes.bool, onSelect: PropTypes.func.isRequired};
 
 export default function ReportEditor({client, reportId, onChanged, onClose}) {
   const [report, setReport] = useState(null);
@@ -115,6 +125,7 @@ export default function ReportEditor({client, reportId, onChanged, onClose}) {
   const [busy, setBusy] = useState(false);
   const [name, setName] = useState('');
   const [adding, setAdding] = useState('');
+  const selection = useReportSelection();
 
   const load = useCallback(async () => {
     try {
@@ -149,6 +160,11 @@ export default function ReportEditor({client, reportId, onChanged, onClose}) {
 
   return (
     <Box sx={{padding: 2}} data-testid="report-editor">
+      <CommandBinder commands={{
+        'report.regenerate': editable && !busy ? () => run(() => client.regenerate(report.id, report.revision)) : null,
+        'report.addText': editable && !busy ? () => add('paragraph') : null,
+        'report.review': !busy && nextStatuses(report).some(([to]) => to === 'PENDING') ? () => run(() => client.setReportStatus(report.id, report.revision, 'PENDING')) : null,
+        ...Object.fromEntries(['pdf', 'docx', 'odt', 'md', 'html'].map((f) => [`report.export.${f}`, () => window.location.assign(client.downloadUrl(report.id, f))]))}} />
       <Stack sx={{gap: 1.5}}>
         <Box sx={{display: 'flex', gap: 2, alignItems: 'flex-end', flexWrap: 'wrap'}}>
           <TextField label="Report name" value={name} disabled={!editable} onChange={(event) => setName(event.target.value)} />
@@ -159,6 +175,12 @@ export default function ReportEditor({client, reportId, onChanged, onClose}) {
           {REPORT_STATUS_WORDS[report.status]} · version {report.version} · revision {report.revision} · data as of {report.as_of}
           {report.mixed ? ' · Part generated, part edited' : ''}
         </div>
+        <Box role="group" aria-label="Key to the marks" sx={{display: 'flex', gap: 2, flexWrap: 'wrap', fontSize: '0.8rem'}}>
+          <span><span aria-hidden="true" style={{borderLeft: `4px solid ${BAR.generated}`, paddingLeft: 4}} />Generated by Robin</span>
+          <span><span aria-hidden="true" style={{borderLeft: `4px solid ${BAR.edited}`, paddingLeft: 4}} />Written or edited by you</span>
+          <span><span aria-hidden="true" style={{border: '1px dashed #b45309', background: '#fffbeb', padding: '0 6px', marginRight: 4}} />Waiting for you to write</span>
+          <span><span aria-hidden="true" style={{border: '1px dotted #6b7280', background: '#f3f4f6', padding: '0 6px', marginRight: 4}} />Gap: not available</span>
+        </Box>
         {report.status === 'APPROVED' ? <div role="note">This report is approved. Editing it starts the next version as work in progress and clears the approvals.</div> : null}
         {report.status === 'PENDING' ? <div role="note">This report is waiting for sign-off and is not edited. An approver can ask for changes.</div> : null}
         {report.conflicts ? <div role="alert">{report.conflicts} part(s) have a conflict between your edit and the new text. Choose for each below.</div> : null}
@@ -170,7 +192,7 @@ export default function ReportEditor({client, reportId, onChanged, onClose}) {
           {['pdf', 'docx', 'odt', 'md', 'html', 'xlsx', 'csv'].map((f) => <a key={f} href={client.downloadUrl(report.id, f)} download>{`Download ${f.toUpperCase()}`}</a>)}
         </Box>
         <ol aria-label="Report parts" style={{margin: 0, padding: 0}}>
-          {report.parts.map((part, i) => <Part key={part.key} part={part} index={i} editable={editable} busy={busy} act={act} />)}
+          {report.parts.map((part, i) => <Part key={part.key} part={part} index={i} editable={editable} busy={busy} act={act} selected={selection.partKey === part.key} onSelect={(key) => reportSelection.set({partKey: key})} />)}
         </ol>
         {editable ? (
           <Box sx={{display: 'flex', gap: 1}}>

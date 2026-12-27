@@ -8,6 +8,8 @@ import TemplateDesigner from 'sources/cdeadmin_ui/modules/reporting/TemplateDesi
 import ReportNavigator from 'sources/cdeadmin_ui/modules/reporting/ReportNavigator';
 import ReportingSurface from 'sources/cdeadmin_ui/modules/reporting/ReportingSurface';
 import {reportSelection} from 'sources/cdeadmin_ui/modules/reporting/reportSelection';
+import ReportRightDrawer from 'sources/cdeadmin_ui/modules/reporting/ReportRightDrawer';
+import {reportCommands} from 'sources/cdeadmin_ui/modules/reporting/reportCommands';
 
 const CATALOG = {block_types: [], classifications: ['Public', 'Internal', 'Confidential'], formats: ['text', 'number', 'date', 'percent'],
   asset_types: [{name: 'Server', fields: ['Owner', 'Expires']}]};
@@ -251,6 +253,26 @@ describe('Report Navigator and Reporting surface', () => {
     await waitFor(() => expect(client.list).toHaveBeenCalledTimes(2));
   });
 
+  it('is a library: filters with counts, a name search, and the items of the chosen filter', async () => {
+    const client = makeClient({
+      reports: jest.fn().mockResolvedValue({items: [{id: 'p1', name: 'Incident INC-14', status: 'DRAFT', version: 2}, {id: 'p2', name: 'Access review Q4', status: 'PENDING', version: 1},
+        {id: 'p3', name: 'Asset register', status: 'WIP', version: 1}]}),
+      schedules: jest.fn().mockResolvedValue({items: [{id: 's1', name: 'Weekly estate', kind: 'schedule'}]})});
+    render(<Navigator client={client} />);
+    const filter = (name) => screen.getByRole('treeitem', {name: new RegExp(`^${name}`)});
+    await waitFor(() => expect(filter('Drafts')).toHaveTextContent('2'));
+    expect(filter('Awaiting sign-off')).toHaveTextContent('1');
+    expect(filter('Scheduled')).toHaveTextContent('1');
+    act(() => { fireEvent.click(filter('Drafts')); });
+    expect(reportSelection.get()).toMatchObject({filter: 'drafts', tab: 'reports', reportId: null});
+    expect(await screen.findByRole('treeitem', {name: /Incident INC-14/})).toHaveTextContent('Draft v2');
+    expect(screen.queryByRole('treeitem', {name: /Access review Q4/})).toBeNull();
+    fireEvent.change(screen.getByLabelText('Find by name'), {target: {value: 'asset'}});
+    expect(screen.queryByRole('treeitem', {name: /Incident INC-14/})).toBeNull();
+    act(() => { fireEvent.click(screen.getByRole('treeitem', {name: /Asset register/})); });
+    expect(reportSelection.get()).toMatchObject({reportId: 'p3', tab: 'reports'});
+  });
+
   it('lists templates, makes a new one by name and opens it, imports a file, and opens one into the designer', async () => {
     const client = makeClient();
     render(<Surface client={client} />);
@@ -288,5 +310,50 @@ describe('Report Navigator and Reporting surface', () => {
     expect(await screen.findByTestId('module-home-reporting')).toBeInTheDocument();
     expect(screen.getAllByRole('tab')[0]).toHaveTextContent('Home');
     expect(screen.getByRole('tab', {name: 'Home'})).toHaveAttribute('aria-selected', 'true');
+  });
+});
+
+describe('Report right drawer and selection', () => {
+  beforeEach(() => { reportSelection.reset(); });
+  const Drawer = withTheme(ReportRightDrawer);
+
+  it('shows the sources and facts of the report open, and the part chosen', async () => {
+    const report = {id: 'p1', status: 'DRAFT', version: 2, template_version: 3, as_of: '2026-12-27 09:00', unfilled_prompts: 1,
+      parts: [{key: 'a', kind: 'table', origin: 'generated', source: 'Health Reporter', as_of: '09:00', sensitive: false, generated: {}},
+        {key: 'b', kind: 'paragraph', origin: 'generated', edited: {runs: [{text: 'x'}]}, source: 'Incident record', as_of: '08:50', sensitive: true, generated: {}},
+        {key: 'c', kind: 'gap', origin: 'generated', source: 'Backup log', generated: {text: 'none'}}]};
+    reportSelection.set({tab: 'reports', reportId: 'p1', partKey: 'b'});
+    render(<Drawer client={{report: jest.fn().mockResolvedValue(report)}} />);
+    const sources = await screen.findByRole('table', {name: 'Sources'});
+    expect(sources).toHaveTextContent('Health Reporter');
+    expect(sources).toHaveTextContent('Backup log');
+    expect(screen.getByText('Your edits').nextSibling).toHaveTextContent('1');
+    expect(screen.getByText('Gaps').nextSibling).toHaveTextContent('1');
+    expect(screen.getByText('Made').nextSibling).toHaveTextContent('Edited by you');
+  });
+
+  it('shows the template open and the block chosen', async () => {
+    const record = {id: 'r1', status: 'WIP', version: 1, template: {blocks: [{id: 'b1', type: 'heading'}, {id: 'b2', type: 'text', sensitive: true}], parameters: [{key: 'p'}], samples: {}}};
+    reportSelection.set({tab: 'templates', templateId: 'r1', blockId: 'b2'});
+    render(<Drawer client={{get: jest.fn().mockResolvedValue(record)}} />);
+    expect(await screen.findByText('Position')).toBeInTheDocument();
+    expect(screen.getByText('Position').nextSibling).toHaveTextContent('2 of 2');
+    expect(screen.getByText('Questions asked').nextSibling).toHaveTextContent('1');
+  });
+
+  it('chooses a block by its title and the icon-bar commands move and remove it', async () => {
+    const client = makeClient({get: jest.fn().mockResolvedValue(record({template: {...baseTemplate(), blocks: [
+      {id: 'k1', type: 'heading', level: 1, segments: [{kind: 'text', text: 'One'}]}, {id: 'k2', type: 'heading', level: 1, segments: [{kind: 'text', text: 'Two'}]}]}}))});
+    render(withTheme(TemplateDesigner)({client, templateId: 'r1', catalog: CATALOG}));
+    const second = await screen.findByRole('listitem', {name: 'Heading 2'});
+    expect(reportCommands.has('template.block.up')).toBe(false);
+    act(() => { fireEvent.click(second.firstChild); });
+    expect(reportSelection.get().blockId).toBe('k2');
+    await waitFor(() => expect(reportCommands.has('template.block.up')).toBe(true));
+    expect(reportCommands.has('template.block.down')).toBe(false);
+    act(() => { reportCommands.run('template.block.up'); });
+    await waitFor(() => expect(screen.getAllByRole('listitem')[0]).toHaveAttribute('aria-current', 'true'));
+    act(() => { reportCommands.run('template.block.remove'); });
+    await waitFor(() => expect(screen.getAllByRole('listitem')).toHaveLength(1));
   });
 });

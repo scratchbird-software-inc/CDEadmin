@@ -59,6 +59,16 @@ export function blockAt(blocks, path) {
   return found;
 }
 
+// Where the block with this id sits: its path, its index among its siblings and how many siblings it has (null when it is not in the tree).
+export function locateBlock(blocks, id, path = []) {
+  for (let i = 0; i < blocks.length; i += 1) {
+    if (blocks[i].id === id) return {path: [...path, i], index: i, count: blocks.length};
+    const inside = nest(blocks[i]) ? locateBlock(blocks[i].blocks, id, [...path, i]) : null;
+    if (inside) return inside;
+  }
+  return null;
+}
+
 // Replace the list that holds the block at ``path`` (``fn`` gets that list and the index of the block in it).
 function withList(blocks, path, fn) {
   if (path.length === 1) return fn(blocks, path[0]);

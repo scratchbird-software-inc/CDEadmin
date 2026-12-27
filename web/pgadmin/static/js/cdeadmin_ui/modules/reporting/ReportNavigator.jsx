@@ -7,60 +7,80 @@
 //
 //////////////////////////////////////////////////////////////
 
-// The Report Navigator (docs/REPORTING.md section 4): the Reporting module's left drawer. It lists the templates and reports with their status and the Schedules
-// screen; a node with no screen behind it is not shown.
+// The Report Library (docs/UI_PATTERNS.md UI-D3, docs/UI_REPORTING_SCREENS.md): the Reporting module's left drawer. A filterable list, not a tree: the filters with their counts
+// (templates, templates in progress, drafts, awaiting sign-off, approved, scheduled), a name search, and the items the chosen filter matches, each with its status. Choosing a filter
+// shows its list in the work area; choosing an item opens it. A filter with no screen or data behind it is not shown (Sent waits for reports to carry their sends).
 
 import {useEffect, useMemo, useState} from 'react';
 import PropTypes from 'prop-types';
+import gettext from 'sources/gettext';
 import {Box} from '../../primitives/Layout';
+import {TextField} from '../../primitives/Field';
 import {TreeRow} from '../../navigation/AdvancedNavigation';
 import {ReportClient, reportError} from './reportClient';
 import {useReportSelection, reportSelection} from './reportSelection';
 import {STATUS_WORDS} from './templateModel';
 import {REPORT_STATUS_WORDS} from './reportModel';
 
+const MATCH = {
+  templates: {of: 'template', test: () => true}, templates_wip: {of: 'template', test: (i) => ['WIP', 'DRAFT'].includes(i.status)},
+  drafts: {of: 'report', test: (i) => ['WIP', 'DRAFT'].includes(i.status)}, signoff: {of: 'report', test: (i) => i.status === 'PENDING'},
+  approved: {of: 'report', test: (i) => i.status === 'APPROVED'}, schedules: {of: 'schedule', test: () => true},
+};
+const FILTERS = [['templates', gettext('Templates')], ['templates_wip', gettext('Templates in progress')], ['drafts', gettext('Drafts')], ['signoff', gettext('Awaiting sign-off')],
+  ['approved', gettext('Approved reports')], ['schedules', gettext('Scheduled')]];
+
 export default function ReportNavigator({client}) {
   const reports = useMemo(() => client || new ReportClient(), [client]);
   const selection = useReportSelection();
-  const [items, setItems] = useState([]);
+  const [data, setData] = useState({template: [], report: [], schedule: []});
   const [error, setError] = useState(null);
-  const [open, setOpen] = useState(true);
-  const [reportItems, setReportItems] = useState([]);
-  const [reportsOpen, setReportsOpen] = useState(true);
+  const [search, setSearch] = useState('');
 
   useEffect(() => {
     let live = true;
-    reports.list().then((answer) => { if (live) { setItems(answer.items); setError(null); } }).catch((e) => { if (live) setError(reportError(e).message); });
+    const ask = (name) => (typeof reports[name] === 'function' ? Promise.resolve(reports[name]()).then((a) => (a && a.items) || []).catch(() => []) : Promise.resolve([]));
+    reports.list().then((answer) => {
+      if (!live) return;
+      setError(null);
+      setData((d) => ({...d, template: answer.items}));
+    }).catch((e) => { if (live) setError(reportError(e).message); });
+    ask('reports').then((items) => { if (live) setData((d) => ({...d, report: items})); });
+    ask('schedules').then((items) => { if (live) setData((d) => ({...d, schedule: items})); });
     return () => { live = false; };
   }, [reports, selection.changes]);
 
-  useEffect(() => {
-    let live = true;
-    if (typeof reports.reports === 'function') {
-      Promise.resolve(reports.reports()).then((answer) => { if (live && answer) setReportItems(answer.items); }).catch(() => {});
-    }
-    return () => { live = false; };
-  }, [reports, selection.changes]);
+  const count = (key) => data[MATCH[key].of].filter(MATCH[key].test).length;
+  const filter = MATCH[selection.filter] ? selection.filter : 'templates';
+  const kind = MATCH[filter].of;
+  const needle = search.trim().toLowerCase();
+  const items = data[kind].filter(MATCH[filter].test).filter((i) => !needle || String(i.name || '').toLowerCase().includes(needle));
+  const choose = (key) => {
+    const of = MATCH[key].of;
+    reportSelection.set({filter: key, tab: of === 'template' ? 'templates' : of === 'report' ? 'reports' : 'schedules', templateId: null, reportId: null});
+  };
+  const open = (item) => {
+    if (kind === 'template') reportSelection.set({templateId: item.id, tab: 'templates'});
+    else if (kind === 'report') reportSelection.set({reportId: item.id, tab: 'reports'});
+    else reportSelection.set({tab: 'schedules'});
+  };
+  const trailing = (item) => (kind === 'template' ? `${STATUS_WORDS[item.status] || item.status} v${item.version}` : kind === 'report' ? `${REPORT_STATUS_WORDS[item.status] || item.status} v${item.version}`
+    : String(item.kind || item.status || ''));
+  const picked = (item) => (kind === 'template' ? selection.templateId === item.id : kind === 'report' ? selection.reportId === item.id : false);
 
   return (
-    <Box role="tree" aria-label="Report Navigator" data-testid="report-navigator">
-      <TreeRow level={1} label="Templates" expandable expanded={open} onToggle={() => setOpen(!open)}
-        selected={selection.tab === 'templates' && !selection.templateId} trailing={String(items.length)}
-        onSelect={() => reportSelection.set({tab: 'templates', templateId: null})} />
-      {open ? items.map((item) => (
-        <TreeRow key={item.id} level={2} label={item.name} trailing={`${STATUS_WORDS[item.status] || item.status} v${item.version}`}
-          selected={selection.templateId === item.id} onSelect={() => reportSelection.set({templateId: item.id, tab: 'templates'})}
-          onOpen={() => reportSelection.set({templateId: item.id, tab: 'templates'})} />
-      )) : null}
-      <TreeRow level={1} label="Reports" expandable expanded={reportsOpen} onToggle={() => setReportsOpen(!reportsOpen)}
-        selected={selection.tab === 'reports' && !selection.reportId} trailing={String(reportItems.length)}
-        onSelect={() => reportSelection.set({tab: 'reports', reportId: null})} />
-      {reportsOpen ? reportItems.map((item) => (
-        <TreeRow key={item.id} level={2} label={item.name} trailing={`${REPORT_STATUS_WORDS[item.status] || item.status} v${item.version}`}
-          selected={selection.reportId === item.id} onSelect={() => reportSelection.set({reportId: item.id, tab: 'reports'})}
-          onOpen={() => reportSelection.set({reportId: item.id, tab: 'reports'})} />
-      )) : null}
-      <TreeRow level={1} label="Schedules" selected={selection.tab === 'schedules'} onSelect={() => reportSelection.set({tab: 'schedules'})} />
+    <Box role="tree" aria-label={gettext('Report Library')} data-testid="report-navigator">
+      <Box sx={{padding: '6px 8px'}}>
+        <TextField label={gettext('Find by name')} value={search} onChange={(event) => setSearch(event.target.value)} />
+      </Box>
+      {FILTERS.map(([key, label]) => (
+        <TreeRow key={key} level={1} label={label} trailing={String(count(key))} selected={filter === key && !selection.templateId && !selection.reportId}
+          onSelect={() => choose(key)} />))}
+      <Box role="group" aria-label={gettext('Matching items')} sx={{borderTop: '1px solid', borderColor: 'divider', marginTop: '6px', paddingTop: '4px'}}>
+        {items.length === 0 ? <Box sx={{padding: '6px 12px', opacity: 0.8}}>{gettext('Nothing matches.')}</Box> : null}
+        {items.map((item) => (
+          <TreeRow key={item.id} level={1} label={item.name} trailing={trailing(item)} selected={picked(item)} onSelect={() => open(item)} onOpen={() => open(item)} />))}
+      </Box>
       {error ? <div role="alert" style={{padding: 8}}>{error}</div> : null}
     </Box>
   );

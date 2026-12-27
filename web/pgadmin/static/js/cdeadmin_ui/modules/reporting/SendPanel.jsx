@@ -13,6 +13,7 @@
 
 import {useCallback, useEffect, useState} from 'react';
 import PropTypes from 'prop-types';
+import {CommandBinder} from './reportCommands';
 import {Button} from '../../primitives/Button';
 import {Box, Stack} from '../../primitives/Layout';
 import {TextField} from '../../primitives/Field';
@@ -73,6 +74,7 @@ export default function SendPanel({client, report}) {
   const channelState = options[channel];
   return (
     <Box component="section" aria-label="Send" sx={{borderTop: '1px solid #9ca3af', paddingTop: 1}}>
+      <CommandBinder commands={{'report.sendPreview': busy ? null : doReview, 'report.send': review && !busy ? doSend : null}} />
       <Stack sx={{gap: 1}}>
         <strong>Send</strong>
         <div>A report is sent only when you choose to. {report.status === 'APPROVED' || report.status === 'DRAFT' ? '' : 'Mark it as a draft first (or approve it) to send it.'}</div>

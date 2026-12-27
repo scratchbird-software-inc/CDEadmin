@@ -13,6 +13,7 @@
 
 import {useCallback, useEffect, useState} from 'react';
 import PropTypes from 'prop-types';
+import {CommandBinder} from './reportCommands';
 import {Button} from '../../primitives/Button';
 import {Box, Stack} from '../../primitives/Layout';
 import {TextField} from '../../primitives/Field';
@@ -69,6 +70,7 @@ export default function SchedulesTab({client, templates}) {
   if (!data) return <Box sx={{padding: 2}}>{message ? <div role="alert">{message}</div> : 'Loading…'}</Box>;
   return (
     <Box sx={{padding: 2}} data-testid="schedules-tab">
+      <CommandBinder commands={{'schedule.create': name.trim() && templateId ? create : null}} />
       <Stack sx={{gap: 1.5}}>
         <p style={{margin: 0}}>A schedule makes a draft on a timetable, as you, with what you can read then. It never sends by itself. {data.options.send_after_signoff.available ? '' : data.options.send_after_signoff.reason}</p>
         {message ? <div role="alert">{message}</div> : null}

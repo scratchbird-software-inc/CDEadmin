@@ -11,8 +11,11 @@
 // file, and opens the designer; Home lists the tools that already do the module's work. The Report Navigator (the left drawer) and this surface share
 // the chosen template through ``reportSelection``. Reports (made, edited, signed off, sent), schedules with recipient groups and the standard templates have their own tabs.
 
-import {useCallback, useEffect, useMemo, useState} from 'react';
+import {useCallback, useEffect, useMemo, useRef, useState} from 'react';
 import PropTypes from 'prop-types';
+import gettext from 'sources/gettext';
+import {useProjectInstanceScope, useProjectShell} from '../../shell/ProjectShell';
+import {HOME_CUSTOMISE_EVENT} from '../../shell/home/HomePage';
 import {Button} from '../../primitives/Button';
 import {Box, Stack} from '../../primitives/Layout';
 import {TextField} from '../../primitives/Field';
@@ -22,6 +25,8 @@ import ReportEditor from './ReportEditor';
 import ReportsTab from './ReportsTab';
 import SchedulesTab from './SchedulesTab';
 import StandardTemplates from './StandardTemplates';
+import {CommandBinder, reportCommands, useReportCommands} from './reportCommands';
+import {buildReportingMenus, buildReportingTiB} from './reportingTib';
 import {StandardUpdate, TemplateGit} from './TemplateExtras';
 import {ReportClient, reportError} from './reportClient';
 import {reportSelection, useReportSelection} from './reportSelection';
@@ -92,8 +97,39 @@ export default function ReportingSurface({appId = 'reporting', client}) {
     return () => { live = false; };
   }, [reports]);
   const tab = selection.tab;
+  // The icon bar and menus (docs/UI_REPORTING_SCREENS.md): rebuilt when the screen, the item open or the commands the screen offers change.
+  const shell = useProjectShell();
+  const shellRef = useRef(shell);
+  shellRef.current = shell;
+  const instId = useProjectInstanceScope()?.instanceId || '';
+  const available = useReportCommands();
+  const handlers = {
+    home: () => reportSelection.set({tab: 'home', templateId: null, reportId: null}), templates: () => reportSelection.set({tab: 'templates', templateId: null}),
+    reports: () => reportSelection.set({tab: 'reports', reportId: null}), schedules: () => reportSelection.set({tab: 'schedules'}), refresh: () => reportSelection.changed(),
+    customise: () => { reportSelection.set({tab: 'home'}); setTimeout(() => window.dispatchEvent(new CustomEvent(HOME_CUSTOMISE_EVENT, {detail: {moduleId: appId}})), 0); },
+    toggleLeftDrawer: () => shellRef.current?.toggleLeftDrawer?.(), toggleRightDrawer: () => shellRef.current?.actionsRegistry?.execute?.('shell.right_drawer.toggle'),
+    run: (name) => reportCommands.run(name),
+  };
+  const handlersRef = useRef(handlers);
+  handlersRef.current = handlers;
+  const availableKey = available.join('|');
+  useEffect(() => {
+    const current = shellRef.current;
+    if (!current?.updateInstance || !instId) return;
+    const proxy = Object.fromEntries(Object.keys(handlersRef.current).map((name) => [name, (...args) => handlersRef.current[name](...args)]));
+    const set = new Set(available);
+    const state = {tab, templateId: selection.templateId, reportId: selection.reportId};
+    const {actions, ribbonTabs, ids} = buildReportingTiB({pfx: `reporting.${instId}`, state, available: set, handlers: proxy});
+    const where = {home: gettext('Home'), templates: gettext('Templates'), reports: gettext('Reports'), schedules: gettext('Schedules')}[tab] || '';
+    current.updateInstance(instId, {actions, ribbonTabs, menus: buildReportingMenus(`reporting.${instId}`, ids, set, state), ribbonMode: 'ms-grouped', useUnderTabs: true,
+      renderStatus: () => <span aria-label={gettext('Status')}>{`${gettext('Reporting')} · ${where}`}</span>});
+  }, [instId, tab, selection.templateId, selection.reportId, availableKey]);
+  const surfaceCommands = {
+    'report.new': tab === 'reports' && selection.reportId ? () => reportSelection.set({reportId: null, partKey: null}) : null,
+  };
   return (
     <Box data-testid="reporting-surface">
+      <CommandBinder commands={surfaceCommands} />
       <Box role="tablist" aria-label="Reporting" sx={{display: 'flex', gap: 1, padding: 1}}>
         {TABS.map(([id, label]) => (
           <Button key={id} role="tab" aria-selected={tab === id} intent={tab === id ? 'primary' : 'neutral'} onClick={() => reportSelection.set({tab: id})}>{label}</Button>))}
@@ -113,7 +149,7 @@ export default function ReportingSurface({appId = 'reporting', client}) {
             onOpen={(id) => reportSelection.set({templateId: id})} onClose={() => reportSelection.set({templateId: null})} />
         </>) : null}
       {tab === 'reports' && !selection.reportId ? <ReportsTab client={reports} templates={list.items} onChanged={changed} /> : null}
-      {tab === 'reports' && selection.reportId ? <ReportEditor key={selection.reportId} client={reports} reportId={selection.reportId} onChanged={changed} onClose={() => reportSelection.set({reportId: null})} /> : null}
+      {tab === 'reports' && selection.reportId ? <ReportEditor key={selection.reportId} client={reports} reportId={selection.reportId} onChanged={changed} onClose={() => reportSelection.set({reportId: null, partKey: null})} /> : null}
       {tab === 'schedules' ? <SchedulesTab client={reports} templates={list.items} /> : null}
       {tab === 'home' ? <ReportingHome client={reports} canEdit={list.can_edit} onChanged={changed} /> : null}
     </Box>
