@@ -106,6 +106,47 @@ describe('Health Reporter Status surface', () => {
   });
 });
 
+describe('Import and export', () => {
+  const Surface = withTheme(HealthReporterSurface);
+  const importClient = (over = {}) => ({...client(), exportUrl: () => '/cdeadmin/health/export',
+    importConfiguration: jest.fn().mockResolvedValue({applied: false, counts: {definitions: 6, files: 2, checks: 5}, errors: 1, warnings: 0, finding_total: 1,
+      findings: [{severity: 'error', code: 'x', message: 'This line is outside any define block', file: 'a.cfg', line: 2}]}), ...over});
+  beforeEach(() => healthSelection.reset());
+
+  it('adds the Import and Export tabs to the icon bar on this screen only', () => {
+    expect(buildHealthTiB({pfx: 'h.1', state: {view: 'hosts'}, available: new Set(), handlers}).ribbonTabs.map((t) => t.label)).not.toContain('Import');
+    const b = buildHealthTiB({pfx: 'h.1', state: {view: 'import'}, available: new Set(), handlers});
+    expect(labels(b, 'Import')).toEqual(['Import (Choose files, Re-read, Import)', 'Check (Check config)', 'Options (Map macros)']);
+    expect(labels(b, 'Export')).toEqual(['Export (Export)', 'State (Export state)']);
+    expect(b.actions.find((a) => a.id === 'h.1.imp.macros').status).toBe('disabled');
+    b.actions.forEach((a) => expect(TIB_THREE_TONE_COMPONENTS[a.icon.replace(/^tib\./, '')]).toBeTruthy());
+  });
+  it('previews a file, shows what was not taken, and imports only after a preview', async () => {
+    healthSelection.set({view: 'import'});
+    const c = importClient();
+    render(<Surface client={c} />);
+    const importButton = await screen.findByRole('button', {name: 'Import'});
+    expect(importButton).toBeDisabled();
+    fireEvent.change(screen.getByLabelText('Main configuration file (nagios.cfg)'), {target: {value: '/etc/nagios/nagios.cfg'}});
+    fireEvent.click(screen.getByRole('button', {name: 'Preview'}));
+    expect(await screen.findByText('This line is outside any define block')).toBeInTheDocument();
+    expect(c.importConfiguration).toHaveBeenCalledWith('/etc/nagios/nagios.cfg', false);
+    expect(screen.getByRole('status')).toHaveTextContent('Preview only, nothing kept');
+    c.importConfiguration.mockResolvedValue({applied: true, counts: {definitions: 6, files: 2, checks: 5}, errors: 0, warnings: 0, finding_total: 0, findings: []});
+    fireEvent.click(screen.getByRole('button', {name: 'Import'}));
+    await waitFor(() => expect(c.importConfiguration).toHaveBeenLastCalledWith('/etc/nagios/nagios.cfg', true));
+    expect(await screen.findByRole('status')).toHaveTextContent('Imported');
+  });
+  it('shows a refusal in the page', async () => {
+    healthSelection.set({view: 'import'});
+    const c = importClient({importConfiguration: jest.fn().mockRejectedValue({response: {status: 403, data: {errormsg: 'You do not have the permission this needs (hr.config.import).'}}})});
+    render(<Surface client={c} />);
+    fireEvent.change(await screen.findByLabelText('Main configuration file (nagios.cfg)'), {target: {value: '/x'}});
+    fireEvent.click(screen.getByRole('button', {name: 'Preview'}));
+    expect(await screen.findByRole('alert')).toHaveTextContent('hr.config.import');
+  });
+});
+
 describe('Monitor Navigator', () => {
   const Nav = withTheme(HealthNavigator);
   it('lists the views with counts and chooses one', async () => {

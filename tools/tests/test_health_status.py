@@ -112,3 +112,49 @@ def test_routes_read_the_store(tmp_path, monkeypatch):
     found = client.get('/cdeadmin/health/detail/host:gw').get_json()['data']
     assert found['row']['state'] == 'DOWN' and found['events'][0]['detail'] == 'went down'
     assert client.get('/cdeadmin/health/detail/host:nope').status_code == 404
+
+
+def _client(tmp_path, monkeypatch, allowed):
+    from types import SimpleNamespace
+
+    import flask_security
+    import pgadmin.user_login_check as login
+    from flask import Flask
+    from pgadmin.cdeadmin.health_reporter import routes
+
+    monkeypatch.setattr(login, 'pga_login_required', lambda f: f)
+    monkeypatch.setattr(flask_security, 'current_user', SimpleNamespace(username='ann', has_permission=lambda p: allowed and p == 'hr.config.import'))
+    monkeypatch.setenv('CDEADMIN_HEALTH_STORE_PATH', str(tmp_path / 'health.fdb'))
+    app = Flask('t')
+    routes.init_app(app)
+    return app.test_client()
+
+
+def _write_config(folder):
+    (folder / 'hosts.cfg').write_text(OBJECTS)
+    (folder / 'nagios.cfg').write_text('cfg_file=hosts.cfg\ninterval_length=60\n')
+    return str(folder / 'nagios.cfg')
+
+
+def test_import_needs_the_permission_previews_without_keeping_and_exports(tmp_path, monkeypatch):
+    import io
+    import zipfile
+
+    main = _write_config(tmp_path)
+    denied = _client(tmp_path, monkeypatch, False)
+    assert denied.post('/cdeadmin/health/import', json={'path': main}).status_code == 403
+    assert denied.get('/cdeadmin/health/export').status_code == 403
+
+    from pgadmin.cdeadmin.health_reporter import routes
+    client = _client(tmp_path, monkeypatch, True)
+    assert client.post('/cdeadmin/health/import', json={'path': str(tmp_path / 'missing.cfg')}).status_code == 400
+    preview = client.post('/cdeadmin/health/import', json={'path': main}).get_json()['data']
+    assert preview['applied'] is False and preview['counts']['checks'] == 5
+    assert client.get('/cdeadmin/health/status').get_json()['data']['configured'] is False      # a preview keeps nothing
+    assert client.get('/cdeadmin/health/export').status_code == 404
+    done = client.post('/cdeadmin/health/import', json={'path': main, 'apply': True}).get_json()['data']
+    assert done['applied'] is True
+    assert client.get('/cdeadmin/health/status').get_json()['data']['configured'] is True
+    answer = client.get('/cdeadmin/health/export')
+    names = zipfile.ZipFile(io.BytesIO(answer.data)).namelist()
+    assert 'nagios.cfg' in names and 'host.cfg' in names and routes.IMPORT == 'hr.config.import'

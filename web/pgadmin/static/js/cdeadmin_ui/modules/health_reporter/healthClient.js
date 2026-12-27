@@ -30,5 +30,10 @@ export class HealthClient {
 
   status() { return this._data(this.api.get(`${BASE}/status`)); }
 
+  // path: a main configuration file on this machine. apply false is a preview and keeps nothing.
+  importConfiguration(path, apply = false) { return this._data(this.api.post(`${BASE}/import`, {path, apply})); }
+
+  exportUrl() { return `${BASE}/export`; }
+
   detail(key) { return this._data(this.api.get(`${BASE}/detail/${encodeURIComponent(key)}`)); }
 }

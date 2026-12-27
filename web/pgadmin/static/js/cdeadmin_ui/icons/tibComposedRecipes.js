@@ -986,5 +986,10 @@ export const TIB_COMPOSED_RECIPES = Object.freeze([
   ['Downtime', 'clock', 'pause'],
   ['Check now', 'server', 'play'],
   ['Comment', 'chat', 'm:pin'],
-  ['Document', 'doc', 'm:attach']
+  ['Document', 'doc', 'm:attach'],
+  ['Choose files', 'folder', 'search'],
+  ['Re-read', 'doc', 'refresh'],
+  ['Import', 'folder', 'in', 'IMP'],
+  ['Check config', 'w_hex', 'check'],
+  ['Export', 'folder', 'out', 'EXP']
 ]);

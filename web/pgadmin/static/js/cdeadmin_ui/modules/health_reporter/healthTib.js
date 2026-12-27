@@ -47,26 +47,38 @@ export function buildHealthTiB({pfx, state: s, available, handlers: h}) {
   const hostDetail = cmd('detail.host', 'tib.host_detail', gettext('Host detail'), 'health.detail', gettext('Show the host or service chosen: its state, how it is checked and its recent results'), WAIT_SELECT);
   const stateHistory = cmd('detail.history', 'tib.state_history', gettext('State history'), 'health.detail', gettext('Show the recent results and state changes of the object chosen'), WAIT_SELECT);
 
+  const choose = cmd('imp.choose', 'tib.choose_files', gettext('Choose files'), 'health.import.choose', gettext('Type the path of the main Nagios configuration file'), gettext('Open Import and export first'));
+  const reread = cmd('imp.reread', 'tib.re_read', gettext('Re-read'), 'health.import.preview', gettext('Read the file again as a preview; nothing is kept'), gettext('Open Import and export first'));
+  const importNow = cmd('imp.apply', 'tib.import', gettext('Import'), 'health.import.apply', gettext('Keep the configuration read; it replaces the one Robin holds'), gettext('Preview a file first'));
+  const checkConfig = cmd('imp.check', 'tib.check_config', gettext('Check config'), 'health.import.preview', gettext('Read the file and report what is wrong or not taken; nothing is kept'), gettext('Open Import and export first'));
+  const mapMacros = wait('imp.macros', 'tib.map_macros', gettext('Map macros'), gettext('Waits for resource macro import as protected values (HR-NAG-IMP-02); their values are not held, so never written'));
+  const exportNow = cmd('exp.export', 'tib.export', gettext('Export'), 'health.export', gettext('Download the configuration Robin holds as Nagios files'), gettext('Open Import and export first'));
+  const exportState = wait('exp.state', 'tib.export_state', gettext('Export state'), gettext('Waits for state retention export (HR-NAG-IMP-04)'));
+  const importTab = {id: `${pfx}.tab.import`, label: gettext('Import'), groups: [group('import', gettext('Import'), [choose, reread, importNow]), group('check', gettext('Check'), [checkConfig]), group('options', gettext('Options'), [mapMacros])]};
+  const exportTab = {id: `${pfx}.tab.export`, label: gettext('Export'), groups: [group('export', gettext('Export'), [exportNow]), group('state', gettext('State'), [exportState])]};
+  const openImport = go('import', 'tib.import', gettext('Import and export'), gettext('Bring a Nagios configuration in and write one back out'));
+
   const ribbonTabs = [
-    {id: `${pfx}.tab.home`, label: gettext('Home'), groups: [group('start', gettext('Start'), [problems, hosts, services]), group('refresh', gettext('Refresh'), [refresh])]},
+    {id: `${pfx}.tab.home`, label: gettext('Home'), groups: [group('start', gettext('Start'), [problems, hosts, services, openImport]), group('refresh', gettext('Refresh'), [refresh])]},
     {id: `${pfx}.tab.status`, label: gettext('Status'), groups: [
       group('lists', gettext('Lists'), [problems, hosts, services, tactical]),
       group('views', gettext('Views'), [groups, outages, mapView]),
       group('filter', gettext('Filter'), [unhandled, soft])]},
+    ...(s.view === 'import' ? [importTab, exportTab] : []),
     {id: `${pfx}.tab.handle`, label: gettext('Handle'), groups: [
       group('act', gettext('Act'), [acknowledge, downtime, checkNow, comment]),
       group('attach', gettext('Attach'), [photo, document])]},
     {id: `${pfx}.tab.detail`, label: gettext('Detail'), groups: [group('item', gettext('Item'), [hostDetail]), group('history', gettext('History'), [stateHistory])]},
     {id: `${pfx}.tab.view`, label: gettext('View'), groups: [group('go', gettext('Go to'), [home, tactical, hosts]), group('drawers', gettext('Drawers'), [left])]},
   ];
-  return {actions, ribbonTabs, ids: {home, refresh, left, problems, hosts, services, tactical, groups, outages, unhandled, soft, hostDetail}, state: s};
+  return {actions, ribbonTabs, ids: {openImport, home, refresh, left, problems, hosts, services, tactical, groups, outages, unhandled, soft, hostDetail}, state: s};
 }
 
 export function buildHealthMenus(pfx, ids, available) {
   const {item} = makeRibbonKit({pfx: '', application: HEALTH_APPLICATION, available, run: () => {}});
   return [
     {name: 'health-status', label: gettext('Status'), index: 10, items: [item(ids.tactical, gettext('Tactical overview'), 'tib.tactical_overview', 10), item(ids.problems, gettext('Problems'), 'tib.problems', 20),
-      item(ids.hosts, gettext('Hosts'), 'tib.hosts', 30), item(ids.services, gettext('Services'), 'tib.services', 40), item(ids.groups, gettext('Groups'), 'tib.groups', 50), item(ids.outages, gettext('Outages'), 'tib.outages', 60)]},
+      item(ids.hosts, gettext('Hosts'), 'tib.hosts', 30), item(ids.services, gettext('Services'), 'tib.services', 40), item(ids.groups, gettext('Groups'), 'tib.groups', 50), item(ids.outages, gettext('Outages'), 'tib.outages', 60), item(ids.openImport, gettext('Import and export'), 'tib.import', 70)]},
     {name: 'health-view', label: gettext('View'), index: 20, items: [item(ids.home, gettext('Home'), 'tib.home', 10), item(ids.left, gettext('Navigator'), 'tib.pane_primary', 20), item(ids.refresh, gettext('Refresh'), 'tib.refresh', 30)]},
   ];
 }

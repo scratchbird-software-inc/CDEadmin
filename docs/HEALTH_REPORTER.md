@@ -540,3 +540,14 @@ The first work area of the visual specification (`docs/visual-specification/heal
 * **Not built from the visual specification:** every control marked [NEW] there (rack view, floor plan, stale and flapping filters as buttons, dashboards, wall display, escalate actions, auto-refresh and the rest of the Status area's proposals) stays a proposal until the owner accepts it.
 * **Not changed:** importing a configuration and running the checks are still the `flask cde-health-*` commands. The Home no longer says the engine is planned; it says the engine runs from the command line and which parts are planned.
 * **Verified by:** Jest and pytest only (the pytest rules and the Jest render of every view with a mocked client). Not yet seen in the running application, and no run against a real Nagios Core.
+
+## Import and export screen built, 27 December 2026
+
+Import and export of a Nagios configuration (HR-NAG-IMP-01 and IMP-03) is reachable from *Import and export* in the Monitor Navigator.
+
+* **Import:** the person types the path of the main configuration file on this machine; *Preview* reads it and reports what was not taken, keeping nothing; *Import* keeps it and replaces the configuration Robin holds (enabled only after a preview). An import never switches command execution on (HR-D9). Routes: `POST /cdeadmin/health/import` (`apply` false is the preview). Code reads through the existing `read_configuration`, which now accepts `store=None` for a preview.
+* **Export:** `GET /cdeadmin/health/export` returns the configuration kept as Nagios files in one zip. Resource macro values are not held, so are never written.
+* **Permission:** both need `hr.config.import` (administrators hold it). The key is the proposal in `docs/PERMISSION_REGISTER.md`; **the owner has not approved the name**, so it may be renamed.
+* **Still disabled, with reasons:** Map macros (HR-NAG-IMP-02), Export state (IMP-04). The command-line commands remain and do the same reading.
+* **Not done:** upload from the browser (the path is on the machine that runs Robin, which is the same machine for the desktop application); the controls marked [NEW] there (Merge or replace, Icinga and Zabbix formats, Preview and Not exported for export).
+* **Verified by:** `tools/tests/test_health_status.py` (permission refusal, preview keeps nothing, import, export zip, against a real temporary `health.fdb`) and `HealthReporterStatus.spec.jsx`. Not seen in the running application.

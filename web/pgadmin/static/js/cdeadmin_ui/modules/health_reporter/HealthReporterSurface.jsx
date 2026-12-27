@@ -23,6 +23,7 @@ import {CommandBinder, healthCommands, useHealthCommands} from './healthCommands
 import {buildHealthMenus, buildHealthTiB} from './healthTib';
 import {HealthClient, healthError} from './healthClient';
 import {healthSelection, useHealthSelection} from './healthSelection';
+import ImportPanel from './ImportPanel';
 
 const WORDS = {UP: gettext('Up'), DOWN: gettext('Down'), UNREACHABLE: gettext('Unreachable'), OK: gettext('OK'), WARNING: gettext('Warning'), CRITICAL: gettext('Critical'),
   UNKNOWN: gettext('Unknown'), PENDING: gettext('Not yet checked')};
@@ -187,6 +188,7 @@ export default function HealthReporterSurface({client}) {
   const view = selection.view;
   const body = () => {
     if (view === 'home') return <HealthReporterHome />;
+    if (view === 'import') return <ImportPanel client={health} />;
     if (error) return <div role="alert" style={{padding: 8}}>{error}</div>;
     if (!data) return <Box sx={{padding: 2}}>{gettext('Reading…')}</Box>;
     if (!data.configured) return <Box sx={{padding: 2}} role="status">{gettext('Nothing is monitored yet. Import a Nagios configuration with the flask cde-health-import command; the import screen is not built yet.')}</Box>;

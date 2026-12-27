@@ -27,7 +27,10 @@ from .store import HealthStore
 
 
 def read_configuration(main_path, store, imported_by, now):
-    """Import: ``(findings, counts)``. Definitions with problems are listed, and what can be read is kept (HR-D, decision 11)."""
+    """Import: ``(findings, counts)``. Definitions with problems are listed, and what can be read is kept (HR-D, decision 11).
+
+    With ``store=None`` this is a preview: the same reading and report, nothing kept.
+    """
     main_path = os.path.abspath(main_path)
 
     def read_text(path):
@@ -41,7 +44,7 @@ def read_configuration(main_path, store, imported_by, now):
     resolved = nagios_resolve.resolve(loaded.definitions)
     config = model.build(resolved, _options(loaded.main))
     options = [(name, value) for name, value, _line in (loaded.main.options if loaded.main else [])]
-    if loaded.definitions:
+    if loaded.definitions and store is not None:
         store.replace_configuration(loaded.definitions, options, imported_by, now)
     findings = loaded.findings + resolved.findings + config.findings
     return findings, {'definitions': len(loaded.definitions), 'checks': len(config.checks), 'files': len(loaded.files_read)}
