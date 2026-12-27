@@ -260,6 +260,32 @@ def init_app(app) -> None:
                     'errors': sum(1 for f in found if f.severity == 'error'), 'warnings': sum(1 for f in found if f.severity == 'warning'), 'can_edit': allowed(EDIT)}
         return jsonify(success=1, data=with_store(work))
 
+    @api.route(base + '/config/options', methods=['GET'])
+    @pga_login_required
+    def config_options():
+        """The main-configuration options (HR-NAG-CFG-14): each with its fate, what is set, and whether the engine reads it."""
+        def work(store):
+            _definitions, main = store.configuration()
+            return {'items': config_views.options_view(main), 'can_edit': allowed(EDIT)}
+        return jsonify(success=1, data=with_store(work))
+
+    @api.route(base + '/config/option', methods=['PUT', 'DELETE'])
+    @pga_login_required
+    def config_option():
+        """Set one option the engine reads, or remove it so the default applies. Takes effect when the engine next starts."""
+        if not allowed(EDIT):
+            return refuse(EDIT)
+        data = request.get_json(silent=True) or {}
+        name = str(data.get('name') or '')
+        if request.method == 'DELETE':
+            value, why = None, None if name in config_views.IN_EFFECT else 'The engine does not use %s yet, so it cannot be changed here.' % name
+        else:
+            value, why = config_views.check_option(name, data.get('value'))
+        if why:
+            return bad(why)
+        with_store(lambda store: store.set_option(name, value))
+        return jsonify(success=1, data={'restart_needed': True})
+
     @api.route(base + '/config/objects', methods=['GET'])
     @pga_login_required
     def config_objects():

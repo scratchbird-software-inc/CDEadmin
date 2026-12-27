@@ -20,11 +20,14 @@ const data = (over = {}) => ({
   tactical: {hosts: {UP: 1, DOWN: 1, UNREACHABLE: 0, PENDING: 0}, services: {OK: 0, WARNING: 1, CRITICAL: 0, UNKNOWN: 0, PENDING: 0}, unhandled_hosts: 1, unhandled_services: 1, handled: 0, flapping: 0, stale: 0, soft: 1},
   hosts: [row({key: 'host:gw', host: 'gw', state: 'DOWN', problem: true, unhandled: true, output: 'no reply'}), row({key: 'host:db', host: 'db'})],
   services: [row({key: 'service:db/disk', kind: 'service', host: 'db', description: 'disk', state: 'WARNING', state_type: 'SOFT', problem: true, unhandled: true, output: '80% full'})], ...over});
-const client = (answer = data()) => ({status: jest.fn().mockResolvedValue(answer), notifications: jest.fn().mockResolvedValue({items: [{id: 'a', key: 'host:gw', at: 1700000000, kind: 'problem', state: 'DOWN', contact: 'ann', outcome: 'decided', reason: '', delivery: 'not delivered: delivery is not built'}, {id: 'b', key: 'host:gw', at: 1700000000, kind: 'problem', state: 'DOWN', contact: 'bob', outcome: 'suppressed', reason: 'The problem is acknowledged.', delivery: ''}]}), acknowledge: jest.fn().mockResolvedValue({}), checkNow: jest.fn().mockResolvedValue({requested: 1}),
-  addComment: jest.fn().mockResolvedValue({}), scheduleDowntime: jest.fn().mockResolvedValue({}), removeAcknowledgement: jest.fn().mockResolvedValue({}), cancelDowntime: jest.fn().mockResolvedValue({}),
-  deleteComment: jest.fn().mockResolvedValue({}),
-  detail: jest.fn().mockResolvedValue({row: answer.hosts[0], acknowledgement: null, comments: [], downtimes: [], check: {command: 'c', interval_minutes: 5, retry_minutes: 1, max_attempts: 3, defined_in: 'a.cfg:3'},
-    results: [{at: 1000, state: 'DOWN', state_type: 'HARD', output: 'no reply', seconds: 1}], events: [{at: 1000, kind: 'hard', detail: 'went down'}]})});
+const client = (answer = data()) => ({status: jest.fn().mockResolvedValue(answer), options: jest.fn().mockResolvedValue({can_edit: true, items: [
+  {name: 'interval_length', default: '60 seconds', disposition: 'Kept', field: 'Unit of time', note: '', value: '60', repeats: false, in_effect: true, editable: true},
+  {name: 'log_file', default: 'none', disposition: 'Skipped', field: 'Robin keeps its own log', note: '', value: null, repeats: false, in_effect: false, editable: false}]}),
+setOption: jest.fn().mockResolvedValue({}), resetOption: jest.fn().mockResolvedValue({}), notifications: jest.fn().mockResolvedValue({items: [{id: 'a', key: 'host:gw', at: 1700000000, kind: 'problem', state: 'DOWN', contact: 'ann', outcome: 'decided', reason: '', delivery: 'not delivered: delivery is not built'}, {id: 'b', key: 'host:gw', at: 1700000000, kind: 'problem', state: 'DOWN', contact: 'bob', outcome: 'suppressed', reason: 'The problem is acknowledged.', delivery: ''}]}), acknowledge: jest.fn().mockResolvedValue({}), checkNow: jest.fn().mockResolvedValue({requested: 1}),
+addComment: jest.fn().mockResolvedValue({}), scheduleDowntime: jest.fn().mockResolvedValue({}), removeAcknowledgement: jest.fn().mockResolvedValue({}), cancelDowntime: jest.fn().mockResolvedValue({}),
+deleteComment: jest.fn().mockResolvedValue({}),
+detail: jest.fn().mockResolvedValue({row: answer.hosts[0], acknowledgement: null, comments: [], downtimes: [], check: {command: 'c', interval_minutes: 5, retry_minutes: 1, max_attempts: 3, defined_in: 'a.cfg:3'},
+  results: [{at: 1000, state: 'DOWN', state_type: 'HARD', output: 'no reply', seconds: 1}], events: [{at: 1000, kind: 'hard', detail: 'went down'}]})});
 
 const handlers = {home() {}, view() {}, refresh() {}, toggleUnhandled() {}, toggleSoft() {}, toggleLeftDrawer() {}, run: jest.fn()};
 const build = (names = []) => buildHealthTiB({pfx: 'h.1', state: {view: 'problems', key: null}, available: new Set(names), handlers});
@@ -237,5 +240,23 @@ describe('Notifications', () => {
     expect(await screen.findByText('Would be told')).toBeInTheDocument();
     expect(screen.getByText('Kept quiet')).toBeInTheDocument();
     expect(screen.getByText('The problem is acknowledged.')).toBeInTheDocument();
+  });
+});
+
+
+describe('Engine settings', () => {
+  const Surface = withTheme(HealthReporterSurface);
+  beforeEach(() => { healthSelection.reset(); healthSelection.set({view: 'settings'}); });
+  it('lets only an option the engine reads be changed, and says why the others are not', async () => {
+    const c = client();
+    render(<Surface client={c} />);
+    const box = await screen.findByLabelText('interval_length');
+    expect(screen.queryByLabelText('log_file')).toBeNull();
+    expect(screen.getByText('Not used by Robin')).toBeInTheDocument();
+    fireEvent.change(box, {target: {value: '30'}});
+    fireEvent.click(screen.getByRole('button', {name: 'Save interval_length'}));
+    await waitFor(() => expect(c.setOption).toHaveBeenCalledWith('interval_length', '30'));
+    fireEvent.click(screen.getByRole('button', {name: 'Use default for interval_length'}));
+    await waitFor(() => expect(c.resetOption).toHaveBeenCalledWith('interval_length'));
   });
 });

@@ -15,6 +15,9 @@ the configuration did not have before (a plain-language list is returned), so a 
 
 from __future__ import annotations
 
+import json
+import os
+
 from . import model, nagios_resolve
 
 TYPES = ('host', 'service', 'hostgroup', 'servicegroup', 'contact', 'contactgroup', 'timeperiod', 'command', 'servicedependency', 'hostdependency',
@@ -88,3 +91,50 @@ def new_errors(before, after):
     """Errors in ``after`` that ``before`` did not have."""
     seen = {(f.code, f.message) for f in before if f.severity == ERROR}
     return [f for f in after if f.severity == ERROR and (f.code, f.message) not in seen]
+
+
+# The options the engine reads today (model.build), and what each must be. Everything else is shown, with its fate from the table in section 5.11, and kept as it is.
+IN_EFFECT = {'interval_length': ('number', 1, 3600), 'enable_flap_detection': ('flag', 0, 1), 'max_service_check_spread': ('number', 1, 1440),
+             'service_check_timeout': ('number', 1, 3600), 'host_check_timeout': ('number', 1, 3600), 'low_service_flap_threshold': ('number', 0, 100),
+             'high_service_flap_threshold': ('number', 0, 100), 'low_host_flap_threshold': ('number', 0, 100), 'high_host_flap_threshold': ('number', 0, 100)}
+
+
+def catalogue():
+    with open(os.path.join(os.path.dirname(__file__), 'main_options.json'), encoding='utf-8') as handle:
+        return json.load(handle)
+
+
+def options_view(main):
+    """Every main-configuration option with its fate, what is set, and whether the engine reads it. Options in the file that the table does not know are listed last."""
+    set_values = {}
+    for name, value, _line in (main.options if main else []):
+        set_values.setdefault(name, []).append(value)
+    known = set()
+    out = []
+    for row in catalogue():
+        known.add(row['name'])
+        values = set_values.get(row['name'], [])
+        out.append({**row, 'value': values[-1] if values else None, 'repeats': len(values) > 1, 'in_effect': row['name'] in IN_EFFECT, 'editable': row['name'] in IN_EFFECT,
+                    'kind': IN_EFFECT[row['name']][0] if row['name'] in IN_EFFECT else None})
+    for name, values in set_values.items():
+        if name not in known:
+            out.append({'name': name, 'default': '', 'disposition': 'Unknown', 'field': '', 'note': 'Not in the table of main-configuration options; kept as written.',
+                        'value': values[-1], 'repeats': len(values) > 1, 'in_effect': False, 'editable': False, 'kind': None})
+    return out
+
+
+def check_option(name, value):
+    """The cleaned value, or ``(None, why)``."""
+    rule = IN_EFFECT.get(name)
+    if rule is None:
+        return None, 'The engine does not use %s yet, so it cannot be changed here.' % name
+    text = str(value).strip()
+    try:
+        number = float(text)
+    except ValueError:
+        return None, '%s is a number.' % name
+    if not rule[1] <= number <= rule[2]:
+        return None, '%s must be between %g and %g.' % (name, rule[1], rule[2])
+    if rule[0] == 'flag' and number not in (0, 1):
+        return None, '%s is 0 or 1.' % name
+    return ('%d' % number if number == int(number) else '%g' % number), None

@@ -144,6 +144,15 @@ class HealthStore:
             return definitions, MainConfig(options)
         return self._run(work)
 
+    def set_option(self, name, value):
+        """Set a main-configuration option (all earlier copies of it are replaced by one); ``None`` removes it so the default applies."""
+        def work(conn):
+            conn.execute('DELETE FROM health_option WHERE option_name = ?', (name,))
+            if value is not None:
+                row = conn.execute('SELECT MAX(position_no) FROM health_option').fetchone()
+                conn.execute('INSERT INTO health_option (position_no, option_name, option_value) VALUES (?, ?, ?)', ((row[0] if row and row[0] is not None else -1) + 1, name[:120], str(value)[:4000]))
+        self._run(work)
+
     def positions(self) -> list:
         """The position of each definition, in the order :meth:`configuration` returns them."""
         return self._run(lambda conn: [r[0] for r in conn.execute('SELECT position_no FROM health_definition ORDER BY position_no').fetchall()])

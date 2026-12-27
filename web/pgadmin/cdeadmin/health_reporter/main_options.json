@@ -1,0 +1,982 @@
+[
+ {
+  "name": "log_file",
+  "default": "none (sample: a path under the Nagios var folder)",
+  "disposition": "Skipped",
+  "field": "Robin keeps its event log in its own store (Remembering, Event log, days kept).",
+  "note": "Written back unchanged on export."
+ },
+ {
+  "name": "cfg_file",
+  "default": "none",
+  "disposition": "Skipped",
+  "field": "Robin holds objects in its design store, not in a list of files.",
+  "note": "Import reads each named file; export writes new files."
+ },
+ {
+  "name": "cfg_dir",
+  "default": "none",
+  "disposition": "Skipped",
+  "field": "As cfg_file: folders of object files are an import source only.",
+  "note": "Subfolders found on import are listed in the import preview."
+ },
+ {
+  "name": "object_cache_file",
+  "default": "none",
+  "disposition": "Skipped",
+  "field": "Nagios writes a flattened copy of its objects; Robin's effective-configuration view (screen 27) takes its place.",
+  "note": "Never read as a source of truth."
+ },
+ {
+  "name": "precached_object_file",
+  "default": "none",
+  "disposition": "Skipped",
+  "field": "Speeds up Nagios start-up; Robin loads from its store.",
+  "note": "Written back if present."
+ },
+ {
+  "name": "resource_file",
+  "default": "none",
+  "disposition": "Skipped",
+  "field": "The path is not used; the resource macros inside it are imported as protected values (HR-NAG-IMP-02).",
+  "note": "Never exported in clear."
+ },
+ {
+  "name": "temp_file",
+  "default": "none",
+  "disposition": "Skipped",
+  "field": "Scratch file of the Nagios daemon.",
+  "note": "Robin uses its own work area."
+ },
+ {
+  "name": "temp_path",
+  "default": "none",
+  "disposition": "Skipped",
+  "field": "As temp_file (listed on screen 25).",
+  "note": ""
+ },
+ {
+  "name": "status_file",
+  "default": "none",
+  "disposition": "Skipped",
+  "field": "The Nagios web interface reads this file; Robin's status screens read the live state.",
+  "note": ""
+ },
+ {
+  "name": "status_update_interval",
+  "default": "10 seconds",
+  "disposition": "Skipped",
+  "field": "Only controls how often that file is rewritten.",
+  "note": ""
+ },
+ {
+  "name": "nagios_user",
+  "default": "none",
+  "disposition": "Skipped",
+  "field": "No daemon user: checks run as the Robin user (HR-D9).",
+  "note": ""
+ },
+ {
+  "name": "nagios_group",
+  "default": "none",
+  "disposition": "Skipped",
+  "field": "As nagios_user.",
+  "note": ""
+ },
+ {
+  "name": "lock_file",
+  "default": "none",
+  "disposition": "Skipped",
+  "field": "Robin is not a daemon and needs no lock file (listed on screen 25).",
+  "note": ""
+ },
+ {
+  "name": "daemon_dumps_core",
+  "default": "0",
+  "disposition": "Skipped",
+  "field": "Concerns a crashing daemon process.",
+  "note": ""
+ },
+ {
+  "name": "sleep_time",
+  "default": "0.25 seconds",
+  "disposition": "Skipped",
+  "field": "Internal pause of the Nagios main loop; Robin's scheduler has its own timing.",
+  "note": ""
+ },
+ {
+  "name": "use_large_installation_tweaks",
+  "default": "0",
+  "disposition": "Skipped",
+  "field": "Nagios speed trade-offs; Robin's scheduler is sized for the 5,000-service target (HR-D15) without them.",
+  "note": "Listed on screen 25."
+ },
+ {
+  "name": "p1_file",
+  "default": "none (sample: a path to p1.pl)",
+  "disposition": "Skipped",
+  "field": "Helper script for Nagios embedded Perl. Robin starts each plugin directly as a separate program.",
+  "note": "Listed on screen 25."
+ },
+ {
+  "name": "event_broker_options",
+  "default": "0",
+  "disposition": "Skipped",
+  "field": "Robin has no broker (event module) interface; outside tools use the action interface instead.",
+  "note": "The import report names any broker module found."
+ },
+ {
+  "name": "broker_module",
+  "default": "none",
+  "disposition": "Skipped",
+  "field": "As event_broker_options; the module is not loaded.",
+  "note": "Import reports the module by name so the person knows what stops working."
+ },
+ {
+  "name": "query_socket",
+  "default": "none",
+  "disposition": "Skipped",
+  "field": "Nagios query-handler socket for add-on tools; Robin offers its action interface instead.",
+  "note": "Not in the older option lists; seen in 4.x sample files."
+ },
+ {
+  "name": "debug_file",
+  "default": "none",
+  "disposition": "Skipped",
+  "field": "Robin has its own diagnostics.",
+  "note": ""
+ },
+ {
+  "name": "debug_level",
+  "default": "0",
+  "disposition": "Skipped",
+  "field": "As debug_file.",
+  "note": ""
+ },
+ {
+  "name": "debug_verbosity",
+  "default": "1",
+  "disposition": "Skipped",
+  "field": "As debug_file.",
+  "note": ""
+ },
+ {
+  "name": "max_debug_file_size",
+  "default": "1000000 bytes",
+  "disposition": "Skipped",
+  "field": "As debug_file.",
+  "note": ""
+ },
+ {
+  "name": "log_rotation_method",
+  "default": "n (none)",
+  "disposition": "Skipped",
+  "field": "Robin trims its event log by age, not by switching files (Remembering, Event log).",
+  "note": ""
+ },
+ {
+  "name": "log_archive_path",
+  "default": "none",
+  "disposition": "Skipped",
+  "field": "As log_rotation_method.",
+  "note": ""
+ },
+ {
+  "name": "use_syslog",
+  "default": "1",
+  "disposition": "Skipped",
+  "field": "Robin's event log is its own store; the specification names no system-log output.",
+  "note": ""
+ },
+ {
+  "name": "log_notifications",
+  "default": "1",
+  "disposition": "Kept",
+  "field": "The event log (screen 31) records notices in full; no switch is specified.",
+  "note": "Field to be added if a choice is wanted."
+ },
+ {
+  "name": "log_service_retries",
+  "default": "1",
+  "disposition": "Kept",
+  "field": "Soft-state retries appear in the event log; no switch is specified.",
+  "note": ""
+ },
+ {
+  "name": "log_host_retries",
+  "default": "1",
+  "disposition": "Kept",
+  "field": "As log_service_retries, for hosts.",
+  "note": ""
+ },
+ {
+  "name": "log_event_handlers",
+  "default": "1",
+  "disposition": "Mapped",
+  "field": "Commands and outward effects: Log every command run (always on).",
+  "note": "Robin always logs; an imported 0 is shown but not honoured (HR-D9)."
+ },
+ {
+  "name": "log_initial_states",
+  "default": "0",
+  "disposition": "Kept",
+  "field": "Whether the first state after a start is logged; no switch is specified.",
+  "note": ""
+ },
+ {
+  "name": "log_current_states",
+  "default": "1",
+  "disposition": "Kept",
+  "field": "Whether current states are logged at each restart; no switch is specified.",
+  "note": ""
+ },
+ {
+  "name": "log_external_commands",
+  "default": "1",
+  "disposition": "Kept",
+  "field": "Logging of commands arriving by the external command file.",
+  "note": "Depends on the open decision about the external command file."
+ },
+ {
+  "name": "log_passive_checks",
+  "default": "1",
+  "disposition": "Kept",
+  "field": "Whether pushed results are logged; the passive intake screen (33) records what arrived and what was refused.",
+  "note": "Field to be added if a choice is wanted."
+ },
+ {
+  "name": "check_external_commands",
+  "default": "1 (sample: 1)",
+  "disposition": "Kept",
+  "field": "Whether the external command file is read.",
+  "note": "Depends on the open decision about the external command file."
+ },
+ {
+  "name": "command_file",
+  "default": "none",
+  "disposition": "Kept",
+  "field": "Path of the command file or pipe.",
+  "note": "Depends on the open decision about the external command file."
+ },
+ {
+  "name": "command_check_interval",
+  "default": "60 seconds",
+  "disposition": "Kept",
+  "field": "How often the command file is read.",
+  "note": "Depends on the open decision about the external command file."
+ },
+ {
+  "name": "external_command_buffer_slots",
+  "default": "4096",
+  "disposition": "Kept",
+  "field": "Size of the command intake buffer.",
+  "note": "Depends on the open decision about the external command file."
+ },
+ {
+  "name": "enable_notifications",
+  "default": "1",
+  "disposition": "Mapped",
+  "field": "Commands and outward effects: Send notices (field to be added). The live switch is on Control, Global.",
+  "note": "Imported value is recorded; outward effects stay off until an administrator turns them on."
+ },
+ {
+  "name": "execute_service_checks",
+  "default": "1",
+  "disposition": "Mapped",
+  "field": "Checking: Run service checks (field to be added). Live switch on Control, Global.",
+  "note": ""
+ },
+ {
+  "name": "execute_host_checks",
+  "default": "1",
+  "disposition": "Mapped",
+  "field": "Checking: Run host checks (field to be added). Live switch on Control, Global.",
+  "note": ""
+ },
+ {
+  "name": "accept_passive_service_checks",
+  "default": "1",
+  "disposition": "Mapped",
+  "field": "Commands and outward effects: Passive results listener.",
+  "note": "Listener stays off after import (HR-D14, HR-D23); the file's value is shown as requested."
+ },
+ {
+  "name": "accept_passive_host_checks",
+  "default": "1",
+  "disposition": "Mapped",
+  "field": "Commands and outward effects: Passive results listener.",
+  "note": "As accept_passive_service_checks."
+ },
+ {
+  "name": "enable_event_handlers",
+  "default": "1",
+  "disposition": "Mapped",
+  "field": "Commands and outward effects: Event handlers.",
+  "note": "Stays off after import; running a handler needs the three gates of HR-D18."
+ },
+ {
+  "name": "global_host_event_handler",
+  "default": "none",
+  "disposition": "Mapped",
+  "field": "Commands and outward effects: Event handlers (choice of command, field to be added).",
+  "note": "Needs an approved command version (HR-D18)."
+ },
+ {
+  "name": "global_service_event_handler",
+  "default": "none",
+  "disposition": "Mapped",
+  "field": "Commands and outward effects: Event handlers (choice of command, field to be added).",
+  "note": "As global_host_event_handler."
+ },
+ {
+  "name": "retain_state_information",
+  "default": "1",
+  "disposition": "Mapped",
+  "field": "Remembering: Keep state over a restart.",
+  "note": ""
+ },
+ {
+  "name": "state_retention_file",
+  "default": "none",
+  "disposition": "Skipped",
+  "field": "Robin keeps state in its own store; reading an old Nagios retention file is the optional HR-NAG-IMP-04.",
+  "note": "The path is not used."
+ },
+ {
+  "name": "retention_update_interval",
+  "default": "60 minutes",
+  "disposition": "Mapped",
+  "field": "Remembering: Keep state over a restart, how often to save (field to be added).",
+  "note": ""
+ },
+ {
+  "name": "use_retained_program_state",
+  "default": "1",
+  "disposition": "Mapped",
+  "field": "Remembering: Keep state over a restart.",
+  "note": "One switch covers all three use_retained settings."
+ },
+ {
+  "name": "use_retained_scheduling_info",
+  "default": "0 (sample: 1)",
+  "disposition": "Mapped",
+  "field": "Remembering: Keep state over a restart.",
+  "note": "As use_retained_program_state."
+ },
+ {
+  "name": "retention_scheduling_horizon",
+  "default": "900 seconds",
+  "disposition": "Kept",
+  "field": "Limit on moving checks that were scheduled during a restart.",
+  "note": ""
+ },
+ {
+  "name": "retained_host_attribute_mask",
+  "default": "0",
+  "disposition": "Kept",
+  "field": "Which host settings an old retention file may override.",
+  "note": "Meaningful only to the Nagios retention format."
+ },
+ {
+  "name": "retained_service_attribute_mask",
+  "default": "0",
+  "disposition": "Kept",
+  "field": "As retained_host_attribute_mask, for services.",
+  "note": ""
+ },
+ {
+  "name": "retained_process_host_attribute_mask",
+  "default": "0",
+  "disposition": "Kept",
+  "field": "As above, for engine-wide host settings.",
+  "note": ""
+ },
+ {
+  "name": "retained_process_service_attribute_mask",
+  "default": "0",
+  "disposition": "Kept",
+  "field": "As above, for engine-wide service settings.",
+  "note": ""
+ },
+ {
+  "name": "retained_contact_host_attribute_mask",
+  "default": "0",
+  "disposition": "Kept",
+  "field": "As above, for contact host settings.",
+  "note": ""
+ },
+ {
+  "name": "retained_contact_service_attribute_mask",
+  "default": "0",
+  "disposition": "Kept",
+  "field": "As above, for contact service settings.",
+  "note": ""
+ },
+ {
+  "name": "interval_length",
+  "default": "60 seconds",
+  "disposition": "Kept",
+  "field": "Length of one interval unit; every interval in the object files is a count of these.",
+  "note": "Import uses it to turn object intervals into real time, so values are not misread."
+ },
+ {
+  "name": "service_inter_check_delay_method",
+  "default": "s (smart)",
+  "disposition": "Skipped",
+  "field": "Robin decides how to spread checks (Checking, Checks at the same time: Robin decides).",
+  "note": ""
+ },
+ {
+  "name": "host_inter_check_delay_method",
+  "default": "s (smart)",
+  "disposition": "Skipped",
+  "field": "As service_inter_check_delay_method.",
+  "note": ""
+ },
+ {
+  "name": "max_service_check_spread",
+  "default": "30 minutes",
+  "disposition": "Mapped",
+  "field": "Checking: Spread first checks over.",
+  "note": "Robin has one spread field; a differing host value is carried and noted."
+ },
+ {
+  "name": "max_host_check_spread",
+  "default": "30 minutes",
+  "disposition": "Mapped",
+  "field": "Checking: Spread first checks over.",
+  "note": "See max_service_check_spread."
+ },
+ {
+  "name": "service_interleave_factor",
+  "default": "s (smart)",
+  "disposition": "Skipped",
+  "field": "Robin's scheduler orders checks itself.",
+  "note": ""
+ },
+ {
+  "name": "max_concurrent_checks",
+  "default": "0 (no limit)",
+  "disposition": "Mapped",
+  "field": "Checking: Checks at the same time.",
+  "note": "0 maps to Robin decides."
+ },
+ {
+  "name": "check_result_reaper_frequency",
+  "default": "10 seconds",
+  "disposition": "Mapped",
+  "field": "Checking: Collect results every.",
+  "note": ""
+ },
+ {
+  "name": "max_check_result_reaper_time",
+  "default": "30 seconds",
+  "disposition": "Kept",
+  "field": "Longest single result-collection pass.",
+  "note": "Field to be added in Checking if wanted."
+ },
+ {
+  "name": "check_result_path",
+  "default": "none",
+  "disposition": "Skipped",
+  "field": "Nagios passes results between processes as files; Robin keeps results in its own store (listed on screen 25).",
+  "note": ""
+ },
+ {
+  "name": "max_check_result_file_age",
+  "default": "3600 seconds",
+  "disposition": "Skipped",
+  "field": "Age limit for those result files.",
+  "note": ""
+ },
+ {
+  "name": "cached_host_check_horizon",
+  "default": "15 seconds",
+  "disposition": "Kept",
+  "field": "How old a host state may be and still be reused instead of checking again.",
+  "note": ""
+ },
+ {
+  "name": "cached_service_check_horizon",
+  "default": "15 seconds",
+  "disposition": "Kept",
+  "field": "As cached_host_check_horizon, for services.",
+  "note": ""
+ },
+ {
+  "name": "enable_predictive_host_dependency_checks",
+  "default": "1",
+  "disposition": "Kept",
+  "field": "Extra host checks to settle dependencies.",
+  "note": "Dependencies are separate from parents (HR-D19)."
+ },
+ {
+  "name": "enable_predictive_service_dependency_checks",
+  "default": "1",
+  "disposition": "Kept",
+  "field": "Extra service checks to settle dependencies.",
+  "note": ""
+ },
+ {
+  "name": "soft_state_dependencies",
+  "default": "0",
+  "disposition": "Kept",
+  "field": "Whether dependencies count soft states.",
+  "note": ""
+ },
+ {
+  "name": "time_change_threshold",
+  "default": "900 seconds",
+  "disposition": "Kept",
+  "field": "Size of a system clock jump that triggers a reschedule.",
+  "note": ""
+ },
+ {
+  "name": "auto_reschedule_checks",
+  "default": "0",
+  "disposition": "Skipped",
+  "field": "Nagios marks this experimental; Robin's scheduler balances load itself.",
+  "note": ""
+ },
+ {
+  "name": "auto_rescheduling_interval",
+  "default": "30 seconds",
+  "disposition": "Skipped",
+  "field": "As auto_reschedule_checks.",
+  "note": ""
+ },
+ {
+  "name": "auto_rescheduling_window",
+  "default": "180 seconds",
+  "disposition": "Skipped",
+  "field": "As auto_reschedule_checks.",
+  "note": ""
+ },
+ {
+  "name": "check_for_orphaned_services",
+  "default": "1",
+  "disposition": "Kept",
+  "field": "Detection of service checks that started and never returned.",
+  "note": ""
+ },
+ {
+  "name": "check_for_orphaned_hosts",
+  "default": "1",
+  "disposition": "Kept",
+  "field": "As above, for hosts.",
+  "note": ""
+ },
+ {
+  "name": "translate_passive_host_checks",
+  "default": "0",
+  "disposition": "Kept",
+  "field": "Whether a pushed host result is judged by its reachability, not taken as given.",
+  "note": "Applies to passive intake."
+ },
+ {
+  "name": "passive_host_checks_are_soft",
+  "default": "0",
+  "disposition": "Kept",
+  "field": "Whether a pushed host result starts as a soft state.",
+  "note": "Applies to passive intake."
+ },
+ {
+  "name": "enable_environment_macros",
+  "default": "1",
+  "disposition": "Kept",
+  "field": "Whether macro values are also given to plugins as environment variables.",
+  "note": "Robin's macro escaping under HR-D9 still applies."
+ },
+ {
+  "name": "allow_empty_hostgroup_assignment",
+  "default": "0",
+  "disposition": "Kept",
+  "field": "Whether a group may be empty when an object names it.",
+  "note": "Used by Check config (HR-NAG-CFG-15)."
+ },
+ {
+  "name": "service_check_timeout",
+  "default": "60 seconds",
+  "disposition": "Mapped",
+  "field": "Checking: Service check timeout.",
+  "note": ""
+ },
+ {
+  "name": "service_check_timeout_state",
+  "default": "c (critical)",
+  "disposition": "Kept",
+  "field": "The state given to a service whose check timed out.",
+  "note": "Field to be added in Checking if wanted."
+ },
+ {
+  "name": "host_check_timeout",
+  "default": "30 seconds",
+  "disposition": "Mapped",
+  "field": "Checking: Host check timeout.",
+  "note": ""
+ },
+ {
+  "name": "host_down_disable_service_checks",
+  "default": "0",
+  "disposition": "Kept",
+  "field": "Stop checking a host's services while it is down.",
+  "note": "Seen only in later 4.x releases."
+ },
+ {
+  "name": "event_handler_timeout",
+  "default": "30 seconds",
+  "disposition": "Mapped",
+  "field": "Commands and outward effects: Event handlers, time allowed (field to be added).",
+  "note": ""
+ },
+ {
+  "name": "notification_timeout",
+  "default": "30 seconds",
+  "disposition": "Mapped",
+  "field": "Commands and outward effects: Send notices, time allowed (field to be added).",
+  "note": ""
+ },
+ {
+  "name": "ocsp_timeout",
+  "default": "15 seconds",
+  "disposition": "Mapped",
+  "field": "Commands and outward effects: Hand each result to a command, time allowed (field to be added).",
+  "note": ""
+ },
+ {
+  "name": "ochp_timeout",
+  "default": "15 seconds",
+  "disposition": "Mapped",
+  "field": "Commands and outward effects: Hand each result to a command, time allowed (field to be added).",
+  "note": ""
+ },
+ {
+  "name": "perfdata_timeout",
+  "default": "5 seconds",
+  "disposition": "Kept",
+  "field": "Time allowed for a performance-data command.",
+  "note": ""
+ },
+ {
+  "name": "obsess_over_services",
+  "default": "0",
+  "disposition": "Mapped",
+  "field": "Commands and outward effects: Hand each result to a command.",
+  "note": "Off by default (HR-NAG-CHK-09)."
+ },
+ {
+  "name": "ocsp_command",
+  "default": "none",
+  "disposition": "Mapped",
+  "field": "Commands and outward effects: Hand each result to a command (command choice, field to be added).",
+  "note": "Needs command execution on."
+ },
+ {
+  "name": "obsess_over_hosts",
+  "default": "0",
+  "disposition": "Mapped",
+  "field": "Commands and outward effects: Hand each result to a command.",
+  "note": "As obsess_over_services."
+ },
+ {
+  "name": "ochp_command",
+  "default": "none",
+  "disposition": "Mapped",
+  "field": "Commands and outward effects: Hand each result to a command (command choice, field to be added).",
+  "note": "Needs command execution on."
+ },
+ {
+  "name": "process_performance_data",
+  "default": "0",
+  "disposition": "Mapped",
+  "field": "Remembering: Performance data.",
+  "note": "Robin parses and stores it for graphs (HR-NAG-CHK-07)."
+ },
+ {
+  "name": "host_perfdata_command",
+  "default": "none",
+  "disposition": "Kept",
+  "field": "A command that receives each host's performance data.",
+  "note": "Robin stores the data itself; no hand-off command in 0.4."
+ },
+ {
+  "name": "service_perfdata_command",
+  "default": "none",
+  "disposition": "Kept",
+  "field": "As host_perfdata_command, for services.",
+  "note": ""
+ },
+ {
+  "name": "host_perfdata_file",
+  "default": "none",
+  "disposition": "Skipped",
+  "field": "Robin does not write performance-data files for outside graphers.",
+  "note": ""
+ },
+ {
+  "name": "service_perfdata_file",
+  "default": "none",
+  "disposition": "Skipped",
+  "field": "As host_perfdata_file.",
+  "note": ""
+ },
+ {
+  "name": "host_perfdata_file_template",
+  "default": "(built-in line)",
+  "disposition": "Skipped",
+  "field": "Layout of those files.",
+  "note": ""
+ },
+ {
+  "name": "service_perfdata_file_template",
+  "default": "(built-in line)",
+  "disposition": "Skipped",
+  "field": "As above.",
+  "note": ""
+ },
+ {
+  "name": "host_perfdata_file_mode",
+  "default": "a (append)",
+  "disposition": "Skipped",
+  "field": "Write mode of those files.",
+  "note": ""
+ },
+ {
+  "name": "service_perfdata_file_mode",
+  "default": "a (append)",
+  "disposition": "Skipped",
+  "field": "As above.",
+  "note": ""
+ },
+ {
+  "name": "host_perfdata_file_processing_interval",
+  "default": "0 (never)",
+  "disposition": "Skipped",
+  "field": "How often those files are handed on.",
+  "note": ""
+ },
+ {
+  "name": "service_perfdata_file_processing_interval",
+  "default": "0 (never)",
+  "disposition": "Skipped",
+  "field": "As above.",
+  "note": ""
+ },
+ {
+  "name": "host_perfdata_file_processing_command",
+  "default": "none",
+  "disposition": "Skipped",
+  "field": "The command that handles those files.",
+  "note": ""
+ },
+ {
+  "name": "service_perfdata_file_processing_command",
+  "default": "none",
+  "disposition": "Skipped",
+  "field": "As above.",
+  "note": ""
+ },
+ {
+  "name": "check_service_freshness",
+  "default": "1",
+  "disposition": "Mapped",
+  "field": "Stale results and flapping: Check freshness.",
+  "note": "Stale means UNKNOWN, not heard, never OK (HR-D20)."
+ },
+ {
+  "name": "check_host_freshness",
+  "default": "0",
+  "disposition": "Mapped",
+  "field": "Stale results and flapping: Check freshness.",
+  "note": "As check_service_freshness."
+ },
+ {
+  "name": "service_freshness_check_interval",
+  "default": "60 seconds",
+  "disposition": "Mapped",
+  "field": "Stale results and flapping: Check freshness, how often to look (field to be added).",
+  "note": "Unit of the per-object wait is still open (screens, open items)."
+ },
+ {
+  "name": "host_freshness_check_interval",
+  "default": "60 seconds",
+  "disposition": "Mapped",
+  "field": "Stale results and flapping: Check freshness, how often to look (field to be added).",
+  "note": "As above."
+ },
+ {
+  "name": "additional_freshness_latency",
+  "default": "15 seconds",
+  "disposition": "Mapped",
+  "field": "Stale results and flapping: Extra wait before stale.",
+  "note": ""
+ },
+ {
+  "name": "enable_flap_detection",
+  "default": "1",
+  "disposition": "Mapped",
+  "field": "Stale results and flapping: Detect flapping.",
+  "note": "A flapping object counts as a warning in roll-ups (decision 12)."
+ },
+ {
+  "name": "low_service_flap_threshold",
+  "default": "20.0 percent",
+  "disposition": "Mapped",
+  "field": "Stale results and flapping: Services start / stop at (stop value).",
+  "note": ""
+ },
+ {
+  "name": "high_service_flap_threshold",
+  "default": "30.0 percent",
+  "disposition": "Mapped",
+  "field": "Stale results and flapping: Services start / stop at (start value).",
+  "note": ""
+ },
+ {
+  "name": "low_host_flap_threshold",
+  "default": "20.0 percent",
+  "disposition": "Mapped",
+  "field": "Stale results and flapping: Hosts start / stop at (stop value).",
+  "note": ""
+ },
+ {
+  "name": "high_host_flap_threshold",
+  "default": "30.0 percent",
+  "disposition": "Mapped",
+  "field": "Stale results and flapping: Hosts start / stop at (start value).",
+  "note": "Robin's Looks back over 21 checks has no Nagios option; Nagios fixes it at 21."
+ },
+ {
+  "name": "date_format",
+  "default": "us",
+  "disposition": "Skipped",
+  "field": "Robin shows dates in the person's own language and format (15 locales).",
+  "note": ""
+ },
+ {
+  "name": "use_timezone",
+  "default": "none (system zone)",
+  "disposition": "Kept",
+  "field": "The time zone given to the engine and to macros.",
+  "note": ""
+ },
+ {
+  "name": "illegal_object_name_chars",
+  "default": "(sample list of symbols)",
+  "disposition": "Kept",
+  "field": "Characters not allowed in object names.",
+  "note": "Import reports names that break it."
+ },
+ {
+  "name": "illegal_macro_output_chars",
+  "default": "(sample list of symbols)",
+  "disposition": "Kept",
+  "field": "Characters removed from macro values before a command runs.",
+  "note": "Robin's own escaping (HR-D9) applies as well."
+ },
+ {
+  "name": "use_regexp_matching",
+  "default": "0",
+  "disposition": "Kept",
+  "field": "Whether object files may use pattern matching in names.",
+  "note": "Import honours it when reading the files."
+ },
+ {
+  "name": "use_true_regexp_matching",
+  "default": "0",
+  "disposition": "Kept",
+  "field": "Whether such patterns are full regular expressions.",
+  "note": "As use_regexp_matching."
+ },
+ {
+  "name": "admin_email",
+  "default": "none",
+  "disposition": "Kept",
+  "field": "Value of the $ADMINEMAIL$ macro.",
+  "note": "Used when commands are shown or run."
+ },
+ {
+  "name": "admin_pager",
+  "default": "none",
+  "disposition": "Kept",
+  "field": "Value of the $ADMINPAGER$ macro.",
+  "note": ""
+ },
+ {
+  "name": "check_for_updates",
+  "default": "1",
+  "disposition": "Obsolete",
+  "field": "Removed in later 4.x releases; Robin never contacts Nagios sites.",
+  "note": ""
+ },
+ {
+  "name": "bare_update_check",
+  "default": "0",
+  "disposition": "Obsolete",
+  "field": "Removed together with check_for_updates.",
+  "note": ""
+ },
+ {
+  "name": "enable_embedded_perl",
+  "default": "1",
+  "disposition": "Obsolete",
+  "field": "Embedded Perl left Nagios Core in 4.x.",
+  "note": ""
+ },
+ {
+  "name": "use_embedded_perl_implicitly",
+  "default": "1",
+  "disposition": "Obsolete",
+  "field": "As enable_embedded_perl.",
+  "note": ""
+ },
+ {
+  "name": "free_child_process_memory",
+  "default": "1",
+  "disposition": "Obsolete",
+  "field": "Ignored by Nagios Core 4.",
+  "note": ""
+ },
+ {
+  "name": "child_processes_fork_twice",
+  "default": "1",
+  "disposition": "Obsolete",
+  "field": "Ignored by Nagios Core 4.",
+  "note": ""
+ },
+ {
+  "name": "service_reaper_frequency",
+  "default": "10 seconds",
+  "disposition": "Obsolete",
+  "field": "Old name of check_result_reaper_frequency.",
+  "note": "If found, its value is reported next to the current option."
+ },
+ {
+  "name": "aggregate_status_updates",
+  "default": "1",
+  "disposition": "Obsolete",
+  "field": "Removed in Nagios Core 3 and later.",
+  "note": ""
+ },
+ {
+  "name": "downtime_file",
+  "default": "none",
+  "disposition": "Obsolete",
+  "field": "Replaced by state retention in Nagios Core 3 and later.",
+  "note": ""
+ },
+ {
+  "name": "comment_file",
+  "default": "none",
+  "disposition": "Obsolete",
+  "field": "As downtime_file.",
+  "note": ""
+ },
+ {
+  "name": "use_aggressive_host_checking",
+  "default": "0",
+  "disposition": "Obsolete",
+  "field": "Removed in Nagios Core 4 (older spelling use_agressive_host_checking).",
+  "note": "Reported for either spelling."
+ }
+]

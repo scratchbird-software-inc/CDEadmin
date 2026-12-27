@@ -51,6 +51,12 @@ export class HealthClient {
 
   notifications(key) { return this._data(this.api.get(`${BASE}/notifications`, {params: key ? {key} : {}})); }
 
+  options() { return this._data(this.api.get(`${BASE}/config/options`)); }
+
+  setOption(name, value) { return this._data(this.api.put(`${BASE}/config/option`, {name, value})); }
+
+  resetOption(name) { return this._data(this.api.delete(`${BASE}/config/option`, {data: {name}})); }
+
   configSummary() { return this._data(this.api.get(`${BASE}/config`)); }
 
   configObjects(type, templates = false) { return this._data(this.api.get(`${BASE}/config/objects`, {params: {type, templates: templates ? 1 : 0}})); }

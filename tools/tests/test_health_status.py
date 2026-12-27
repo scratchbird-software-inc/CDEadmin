@@ -401,3 +401,30 @@ def test_a_decided_notice_reaches_the_tray_of_the_linked_user_only():
     up = st.CheckState(state='UP', state_type='HARD')
     tray.deliver(check, up, notify.decide(config, check, up, [st.Event('recovery', 'x')], now + 5000, {'at': now, 'kind': 'problem'}))
     assert feed.items('7')[0]['cleared_at'] and feed.items('7')[0]['clear_message'] == 'gw is UP'
+
+
+def test_engine_settings_show_every_option_and_change_only_those_the_engine_reads(tmp_path, monkeypatch):
+    import time
+
+    import flask_security
+    from pgadmin.cdeadmin.health_reporter.store import HealthStore
+
+    client = _client(tmp_path, monkeypatch, True)
+    flask_security.current_user.has_permission = lambda p: p in ('hr.config.import', 'hr.config.edit')
+    store = HealthStore()
+    store.replace_configuration(nagios_parse.parse_objects(OBJECTS, 'x.cfg').definitions, [('interval_length', '60'), ('mystery', '1'), ('log_file', '/x')], 'test', time.time())
+    store.close()
+    items = {i['name']: i for i in client.get('/cdeadmin/health/config/options').get_json()['data']['items']}
+    assert len(items) >= 140 and items['interval_length']['value'] == '60' and items['interval_length']['editable'] is True
+    assert items['log_file']['disposition'] == 'Skipped' and items['log_file']['editable'] is False
+    assert items['mystery']['disposition'] == 'Unknown'
+    put = lambda name, value: client.put('/cdeadmin/health/config/option', json={'name': name, 'value': value})  # noqa: E731
+    assert put('interval_length', '30').status_code == 200
+    assert put('interval_length', 'x').status_code == 400 and put('interval_length', '0').status_code == 400
+    assert put('enable_flap_detection', '2').status_code == 400
+    assert put('enable_notifications', '1').status_code == 400          # outward effect: not changeable here
+    assert {i['name']: i for i in client.get('/cdeadmin/health/config/options').get_json()['data']['items']}['interval_length']['value'] == '30'
+    assert client.delete('/cdeadmin/health/config/option', json={'name': 'interval_length'}).status_code == 200
+    assert {i['name']: i for i in client.get('/cdeadmin/health/config/options').get_json()['data']['items']}['interval_length']['value'] is None
+    flask_security.current_user.has_permission = lambda p: False
+    assert put('interval_length', '30').status_code == 403
