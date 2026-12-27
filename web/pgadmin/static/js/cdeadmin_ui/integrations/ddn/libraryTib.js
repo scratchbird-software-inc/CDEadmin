@@ -50,16 +50,16 @@ export function buildLibraryTiB({pfx, state: s, handlers: h}) {
     () => h.create('collection'), {enabled: s.canEdit && live});
   const open = reg('open', 'tib.open_sql', gettext('Open'), () => h.open(),
     {enabled: one && live, hint: gettext('Open the item in its surface')});
-  const rename = reg('rename', 'action.edit', gettext('Rename'), () => h.rename(),
+  const rename = reg('rename', 'tib.metadata', gettext('Rename'), () => h.rename(),
     {enabled: s.canEdit && live && s.hasCollection, hint: gettext('Rename the selected collection')});
-  const moveTo = reg('move_to', 'action.move_to', gettext('Move to...'), () => h.moveTo(),
+  const moveTo = reg('move_to', 'tib.move_collection', gettext('Move to...'), () => h.moveTo(),
     {enabled: s.canEdit && live && (some || s.hasCollection)});
   const duplicate = reg('duplicate', 'tib.record_duplicate', gettext('Duplicate'), () => h.duplicate(),
     {enabled: s.canEdit && live && one});
-  const pin = reg('pin', 'action.pin', gettext('Pin'), () => h.pin(), {enabled: s.canEdit && live && some});
+  const pin = reg('pin', 'tib.pin', gettext('Pin'), () => h.pin(), {enabled: s.canEdit && live && some});
   const bookmark = reg('bookmark', 'tib.bookmark', gettext('Bookmark'), () => h.bookmark(),
     {enabled: live && some, hint: gettext('Bookmark for yourself')});
-  const tags = reg('tags', 'action.tag', gettext('Tags...'), () => h.tags(), {enabled: s.canEdit && live && some});
+  const tags = reg('tags', 'tib.tag', gettext('Tags...'), () => h.tags(), {enabled: s.canEdit && live && some});
   const trash = reg('trash', 'tib.record_delete', gettext('Move to trash'), () => h.trash(),
     {enabled: s.canEdit && live && (some || s.hasCollection)});
   const restore = reg('restore', 'tib.record_revert', gettext('Restore'), () => h.restore(),
@@ -70,7 +70,7 @@ export function buildLibraryTiB({pfx, state: s, handlers: h}) {
   const empty = reg('empty', 'tib.cat_drop_object', gettext('Empty trash'), () => h.emptyTrash(),
     {enabled: s.canEdit && s.trashView && s.hasOwnTrash,
       hint: gettext('Permanently delete everything you have in the trash')});
-  const limits = reg('trash_limits', 'action.settings', gettext('Trash limits...'), () => h.trashLimits(),
+  const limits = reg('trash_limits', 'tib.trash_limits', gettext('Trash limits...'), () => h.trashLimits(),
     {enabled: s.canDelete, hint: gettext('See who is using the trash, empty it, and set allowances')});
   const importId = reg('import', 'tib.bi_import_bundle', gettext('Import...'), () => h.importBundle(),
     {enabled: s.canEdit, hint: gettext('Import DDN, a Superset ZIP or a Metabase export')});

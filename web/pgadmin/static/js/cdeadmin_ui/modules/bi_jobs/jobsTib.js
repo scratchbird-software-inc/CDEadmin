@@ -50,7 +50,7 @@ export function buildJobsTiB({pfx, state: s, handlers: h}) {
   const refreshList = reg('job.refresh', 'tib.refresh', gettext('Refresh the job list'), () => h.refreshJobs());
   const remove = reg('job.remove', 'tib.record_delete', gettext('Move to trash'), () => h.deleteJob(),
     {enabled: canManage && !s.frozen, hint: gettext('Move the job to the trash; an approved job is archived through its deprecation instead')});
-  const status = reg('job.status', 'action.properties', gettext('Job status'), () => h.status(),
+  const status = reg('job.status', 'tib.job_status', gettext('Job status'), () => h.status(),
     {enabled: s.hasJob, hint: gettext('Move the job between WIP, DRAFT, PENDING and APPROVED, or make a new revision')});
 
   const chooseConnections = reg('data.connections', 'tib.connection_details', gettext('Choose connections'), () => h.chooseConnections(),
@@ -58,7 +58,7 @@ export function buildJobsTiB({pfx, state: s, handlers: h}) {
 
   const newDatasource = reg('data.new_datasource', 'tib.new', gettext('New datasource'), () => h.newDatasource(),
     {enabled: editable && s.hasConnection, hint: gettext('A table, view or selectable procedure of a connection, or a local table')});
-  const editDatasource = reg('data.edit_datasource', 'action.edit', gettext('Edit datasource'), () => h.editDatasource(),
+  const editDatasource = reg('data.edit_datasource', 'tib.edit_item', gettext('Edit datasource'), () => h.editDatasource(),
     {enabled: editable && s.hasDatasource});
   const removeDatasource = reg('data.remove_datasource', 'tib.record_delete', gettext('Remove datasource'), () => h.removeDatasource(),
     {enabled: editable && s.hasDatasource});
@@ -69,7 +69,7 @@ export function buildJobsTiB({pfx, state: s, handlers: h}) {
 
   const newDisplay = reg('display.new', 'tib.new', gettext('New display'), () => h.newDisplay(),
     {enabled: editable && s.hasDatasourceAny, hint: gettext('Draw a datasource as a table, chart or KPI')});
-  const editDisplay = reg('display.edit', 'action.edit', gettext('Edit display'), () => h.editDisplay(), {enabled: editable && s.hasDisplay});
+  const editDisplay = reg('display.edit', 'tib.edit_item', gettext('Edit display'), () => h.editDisplay(), {enabled: editable && s.hasDisplay});
   const removeDisplay = reg('display.remove', 'tib.record_delete', gettext('Remove display'), () => h.removeDisplay(), {enabled: editable && s.hasDisplay});
 
   const aiDraft = reg('display.ai_draft', 'tib.new', gettext('Draft with AI'), () => h.draftWithAi(),
@@ -80,7 +80,7 @@ export function buildJobsTiB({pfx, state: s, handlers: h}) {
           gettext('Ask an AI provider to draft a display; you review it before anything is saved. Only column names and your request are sent.')});
   const newDashboard = reg('dashboard.new', 'tib.new', gettext('New dashboard'), () => h.newDashboard(),
     {enabled: editable && s.hasDisplayAny, hint: gettext('Show several displays together with filters')});
-  const editDashboard = reg('dashboard.edit', 'action.edit', gettext('Edit dashboard'), () => h.editDashboard(), {enabled: editable && s.hasDashboard});
+  const editDashboard = reg('dashboard.edit', 'tib.edit_item', gettext('Edit dashboard'), () => h.editDashboard(), {enabled: editable && s.hasDashboard});
   const removeDashboard = reg('dashboard.remove', 'tib.record_delete', gettext('Remove dashboard'), () => h.removeDashboard(), {enabled: editable && s.hasDashboard});
 
   const importBundle = reg('job.import', 'tib.import_data', gettext('Import dashboards'), () => h.importBundle(),
@@ -113,9 +113,9 @@ export function buildJobsTiB({pfx, state: s, handlers: h}) {
     {enabled: canEdit, hint: gettext('File the job in a collection; filing never changes its revision')});
   const renameJob = reg('library.rename', 'tib.metadata', gettext('Rename job'), () => h.renameJob(),
     {enabled: canEdit && !s.frozen, hint: gettext('An approved job is renamed by a new revision')});
-  const editTags = reg('library.tags', 'tib.fields', gettext('Tags'), () => h.editTags(),
+  const editTags = reg('library.tags', 'tib.tag', gettext('Tags'), () => h.editTags(),
     {enabled: s.hasJob || s.hasLibrary, hint: gettext('Add or remove tags of the job; rename or delete a tag across the library')});
-  const togglePin = reg('library.pin', 'tib.freeze_column', s.pinned ? gettext('Unpin') : gettext('Pin'), () => h.togglePin(),
+  const togglePin = reg('library.pin', 'tib.pin', s.pinned ? gettext('Unpin') : gettext('Pin'), () => h.togglePin(),
     {enabled: s.hasJob && !s.trashed, hint: gettext('A pinned job stays at the top of its list (your own setting)')});
   const toggleBookmark = reg('library.bookmark', 'tib.bookmark', s.bookmarked ? gettext('Remove bookmark') : gettext('Bookmark'), () => h.toggleBookmark(),
     {enabled: s.hasJob && !s.trashed, hint: gettext('Add the job to your Favourites; a viewer may bookmark')});
@@ -127,9 +127,9 @@ export function buildJobsTiB({pfx, state: s, handlers: h}) {
     {enabled: s.hasJob && s.trashed, hint: gettext('Delete the trashed job for good; type its name to confirm')});
   const emptyTrash = reg('library.empty_trash', 'tib.record_delete', gettext('Empty trash'), () => h.emptyTrash(),
     {enabled: s.trashCount > 0, hint: gettext('Delete every job in the trash for good; type EMPTY to confirm')});
-  const trashLimits = reg('library.trash_limits', 'action.settings', gettext('Trash allowance'), () => h.trashLimits(),
+  const trashLimits = reg('library.trash_limits', 'tib.trash_limits', gettext('Trash allowance'), () => h.trashLimits(),
     {enabled: s.hasLibrary === true, hint: gettext('How much trashed jobs may take; trashing a job is refused over it')});
-  const shareJob = reg('job.share', 'object.user', gettext('Share'), () => h.shareJob(),
+  const shareJob = reg('job.share', 'tib.share', gettext('Share'), () => h.shareJob(),
     {enabled: (s.hasJob && !s.trashed) || s.hasCollection, hint: gettext('Who may view, edit or manage this job or collection, and its owner')});
 
   const manageDeliveries = reg('job.deliveries', 'tib.history', gettext('Alerts and subscriptions'), () => h.manageDeliveries(),
@@ -152,9 +152,9 @@ export function buildJobsTiB({pfx, state: s, handlers: h}) {
 
   const showMonitor = reg('monitor.open', 'tib.history', gettext('Monitor'), () => h.showMonitor(),
     {hint: gettext('Refresh state, what runs next, delivery failures and the allowances of your jobs')});
-  const showAllowance = reg('monitor.allowance', 'action.settings', gettext('Allowances'), () => h.showAllowance(),
+  const showAllowance = reg('monitor.allowance', 'tib.allowance', gettext('Allowances'), () => h.showAllowance(),
     {hint: gettext('How much of your trash and result-set allowance is used')});
-  const showSettings = reg('admin.settings', 'action.settings', gettext('Analytics Settings'), () => h.showSettings(),
+  const showSettings = reg('admin.settings', 'tib.settings', gettext('Analytics Settings'), () => h.showSettings(),
     {hint: gettext('The administrator\'s configuration keys for Analytics and what each is now; read only')});
 
   const libNew = reg('library.new_job', 'tib.new', gettext('New job'), () => h.newJob(),
@@ -231,7 +231,7 @@ export function buildAnalyticsMenus(pfx) {
     {name: 'analytics-library', label: gettext('Library'), index: 10, items: [
       item('library.new_job', gettext('New job'), 'tib.new', 10),
       item('job.refresh', gettext('Refresh the job list'), 'tib.refresh', 20),
-      item('job.status', gettext('Job status'), 'action.properties', 30),
+      item('job.status', gettext('Job status'), 'tib.job_status', 30),
       item('job.attach_project', gettext('Project'), 'tib.connection_details', 40),
       item('job.git_history', gettext('Git history'), 'tib.history', 50),
       item('job.git_settings', gettext('Git settings'), 'tib.git_sync', 60),
@@ -253,11 +253,11 @@ export function buildAnalyticsMenus(pfx) {
     {name: 'analytics-edit', label: gettext('Edit'), index: 20, items: [
       item('data.connections', gettext('Choose connections'), 'tib.connection_details', 10),
       item('data.new_datasource', gettext('New datasource'), 'tib.new', 20),
-      item('data.edit_datasource', gettext('Edit datasource'), 'action.edit', 30),
+      item('data.edit_datasource', gettext('Edit datasource'), 'tib.edit_item', 30),
       item('data.remove_datasource', gettext('Remove datasource'), 'tib.record_delete', 40),
       item('data.join_builder', gettext('Join builder'), 'tib.new', 50),
       item('display.new', gettext('New display'), 'tib.new', 60),
-      item('display.edit', gettext('Edit display'), 'action.edit', 70),
+      item('display.edit', gettext('Edit display'), 'tib.edit_item', 70),
       item('display.remove', gettext('Remove display'), 'tib.record_delete', 80),
       item('display.ai_draft', gettext('Draft with AI'), 'tib.new', 90),
     ]},
@@ -267,16 +267,16 @@ export function buildAnalyticsMenus(pfx) {
       item('data.preview', gettext('Show rows'), 'tib.data', 10),
       item('data.refresh_now', gettext('Refresh now'), 'tib.refresh', 20),
       item('monitor.open', gettext('Monitor'), 'tib.history', 30),
-      item('monitor.allowance', gettext('Allowances'), 'action.settings', 35),
-      item('admin.settings', gettext('Analytics Settings'), 'action.settings', 40),
+      item('monitor.allowance', gettext('Allowances'), 'tib.allowance', 35),
+      item('admin.settings', gettext('Analytics Settings'), 'tib.settings', 40),
     ]},
     {name: 'analytics-dashboard', label: gettext('Dashboard'), index: 45, items: [
       item('dashboard.new', gettext('New dashboard'), 'tib.new', 10),
-      item('dashboard.edit', gettext('Edit dashboard'), 'action.edit', 20),
+      item('dashboard.edit', gettext('Edit dashboard'), 'tib.edit_item', 20),
       item('dashboard.remove', gettext('Remove dashboard'), 'tib.record_delete', 30),
     ]},
     {name: 'analytics-share', label: gettext('Share & Deliver'), index: 50, items: [
-      item('job.share', gettext('Share'), 'object.user', 5),
+      item('job.share', gettext('Share'), 'tib.share', 5),
       item('job.deliveries', gettext('Alerts and subscriptions'), 'tib.history', 6),
       item('job.new_alert', gettext('New alert'), 'tib.new', 7),
       item('job.new_subscription', gettext('New subscription'), 'tib.new', 8),

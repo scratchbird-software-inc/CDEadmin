@@ -34,22 +34,22 @@ export function buildDesignPlanningTiB({pfx, state: s, handlers: h}) {
   const needOpen = gettext('Open a model or a cube first.');
 
   const home = reg('home', 'tib.home', gettext('Home'), () => h.home(), {hint: gettext('Go to the Home of Design & Planning')});
-  const newModel = reg('create.model', 'tool.erd', gettext('New data model'), () => h.newModel(), {hint: gettext('Blank, from a template, from a database or from SQL or DBML')});
-  const newCube = reg('create.cube', 'tool.cube', gettext('New cube'), () => h.newCube(), {hint: gettext('Dimensions, measures, hierarchies and KPIs')});
+  const newModel = reg('create.model', 'tib.new_model', gettext('New data model'), () => h.newModel(), {hint: gettext('Blank, from a template, from a database or from SQL or DBML')});
+  const newCube = reg('create.cube', 'tib.new_cube', gettext('New cube'), () => h.newCube(), {hint: gettext('Dimensions, measures, hierarchies and KPIs')});
   const newLandscape = reg('create.landscape', 'tib.new', gettext('New landscape'), () => {}, {enabled: false, hint: PLANNED});
   const newWhiteboard = reg('create.whiteboard', 'tib.new', gettext('New whiteboard'), () => {}, {enabled: false, hint: PLANNED});
   const newMindMap = reg('create.mindmap', 'tib.new', gettext('New mind map'), () => {}, {enabled: false, hint: PLANNED});
   const newDocument = reg('document.new', 'tib.new', gettext('New document'), () => {}, {enabled: false, hint: PLANNED});
   const dictionary = reg('document.dictionary', 'tib.metadata', gettext('Data dictionary'), () => {}, {enabled: false, hint: PLANNED});
   const publish = reg('document.publish', 'tib.export_data', gettext('Publish through Reporting'), () => {}, {enabled: false, hint: PLANNED});
-  const customise = reg('customise.page', 'action.settings', gettext('Customise this Home'), () => h.customise(), {hint: gettext('Show, hide and reorder the bands of the Home; kept in this browser')});
+  const customise = reg('customise.page', 'tib.settings', gettext('Customise this Home'), () => h.customise(), {hint: gettext('Show, hide and reorder the bands of the Home; kept in this browser')});
   const refresh = reg('customise.refresh', 'tib.refresh', gettext('Refresh'), () => h.refresh(), {hint: gettext('Read the design store again')});
 
   const close = reg('item.close', 'tib.record_delete', gettext('Close the design'), () => h.closeDesign(), {enabled: open, hint: open ? gettext('Close the open design and return to Home') : needOpen});
   const tool = (suffix, icon, text, name) => reg(`tool.${suffix}`, icon, text, () => h[name](), {enabled: open, hint: open ? text : needOpen});
-  const cut = tool('cut', 'action.cut', gettext('Cut'), 'cut');
-  const copy = tool('copy', 'action.copy', gettext('Copy'), 'copy');
-  const paste = tool('paste', 'action.paste', gettext('Paste'), 'paste');
+  const cut = tool('cut', 'tib.cut', gettext('Cut'), 'cut');
+  const copy = tool('copy', 'tib.copy', gettext('Copy'), 'copy');
+  const paste = tool('paste', 'tib.paste', gettext('Paste'), 'paste');
   const pointer = tool('pointer', 'tib.canvas_pointer', gettext('Select'), 'pointer');
   const marquee = tool('marquee', 'tib.canvas_marquee', gettext('Select an area'), 'marquee');
   const align = tool('align', 'tib.fields', gettext('Align'), 'align');
@@ -93,19 +93,19 @@ export function buildDesignPlanningMenus(pfx, {hasDesign = false} = {}) {
   const item = (suffix, label, iconKey, index) => ({id: `${pfx}.${suffix}`, actionId: `${pfx}.${suffix}`, label, iconKey, index});
   const out = [
     {name: 'design-planning-design', label: gettext('Design'), index: 10, items: [
-      item('home', gettext('Home'), 'tib.home', 5), item('create.model', gettext('New data model'), 'tool.erd', 10), item('create.cube', gettext('New cube'), 'tool.cube', 20),
+      item('home', gettext('Home'), 'tib.home', 5), item('create.model', gettext('New data model'), 'tib.new_model', 10), item('create.cube', gettext('New cube'), 'tib.new_cube', 20),
       ...(hasDesign ? [item('item.close', gettext('Close the design'), 'tib.record_delete', 30)] : []), item('customise.refresh', gettext('Refresh'), 'tib.refresh', 40),
     ]},
   ];
   if (hasDesign) {
     out.push({name: 'design-planning-edit', label: gettext('Edit'), index: 20, items: [
-      item('tool.cut', gettext('Cut'), 'action.cut', 10), item('tool.copy', gettext('Copy'), 'action.copy', 20), item('tool.paste', gettext('Paste'), 'action.paste', 30)]});
+      item('tool.cut', gettext('Cut'), 'tib.cut', 10), item('tool.copy', gettext('Copy'), 'tib.copy', 20), item('tool.paste', gettext('Paste'), 'tib.paste', 30)]});
     out.push({name: 'design-planning-diagram', label: gettext('Diagram'), index: 30, items: [
       item('tool.pointer', gettext('Select'), 'tib.canvas_pointer', 10), item('tool.marquee', gettext('Select an area'), 'tib.canvas_marquee', 20), item('tool.align', gettext('Align'), 'tib.fields', 30),
       item('tool.layers', gettext('Layers'), 'tib.fields', 40), item('tool.checkpoints', gettext('Checkpoints and history'), 'tib.history', 50)]});
   }
   out.push({name: 'design-planning-view', label: gettext('View'), index: 40, items: [
     item('home', gettext('Home'), 'tib.home', 10), item('view.left', gettext('Design Navigator'), 'tib.pane_primary', 20), item('view.right', gettext('Properties and history'), 'tib.pane_secondary', 30),
-    item('customise.page', gettext('Customise this Home'), 'action.settings', 40)]});
+    item('customise.page', gettext('Customise this Home'), 'tib.settings', 40)]});
   return out;
 }
