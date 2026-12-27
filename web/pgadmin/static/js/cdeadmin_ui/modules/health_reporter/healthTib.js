@@ -64,10 +64,11 @@ export function buildHealthTiB({pfx, state: s, available, handlers: h}) {
   const cfgCheck = cmd('cfg.check', 'tib.check_config', gettext('Check config'), 'health.cfg.check', gettext('Check the whole configuration and list what is wrong or not taken (HR-NAG-CFG-15)'), gettext('Open Configure first'));
   const openConfigure = go('configure', 'tib.configuration_viewer', gettext('Configure'), gettext('Hosts, services, groups and the rest of the configuration, with what each ends up with after templates'));
   const configureTab = {id: `${pfx}.tab.configure`, label: gettext('Objects'), groups: [group('add', gettext('Add'), [addHost, addService, addHostGroup, addServiceGroup, addTemplate]), group('edit', gettext('Edit'), [cfgEdit]), group('check', gettext('Check'), [cfgCheck])]};
+  const openNotifications = go('notifications', 'tib.notification_log', gettext('Notifications'), gettext('Who the engine decided to tell about a change, and who it kept quiet and why (delivery is not built)'));
   const openImport = go('import', 'tib.import', gettext('Import and export'), gettext('Bring a Nagios configuration in and write one back out'));
 
   const ribbonTabs = [
-    {id: `${pfx}.tab.home`, label: gettext('Home'), groups: [group('start', gettext('Start'), [problems, hosts, services, openConfigure, openImport]), group('refresh', gettext('Refresh'), [refresh])]},
+    {id: `${pfx}.tab.home`, label: gettext('Home'), groups: [group('start', gettext('Start'), [problems, hosts, services, openNotifications, openConfigure, openImport]), group('refresh', gettext('Refresh'), [refresh])]},
     {id: `${pfx}.tab.status`, label: gettext('Status'), groups: [
       group('lists', gettext('Lists'), [problems, hosts, services, tactical]),
       group('views', gettext('Views'), [groups, outages, mapView]),
@@ -80,14 +81,14 @@ export function buildHealthTiB({pfx, state: s, available, handlers: h}) {
     {id: `${pfx}.tab.detail`, label: gettext('Detail'), groups: [group('item', gettext('Item'), [hostDetail]), group('history', gettext('History'), [stateHistory])]},
     {id: `${pfx}.tab.view`, label: gettext('View'), groups: [group('go', gettext('Go to'), [home, tactical, hosts]), group('drawers', gettext('Drawers'), [left])]},
   ];
-  return {actions, ribbonTabs, ids: {openConfigure, openImport, home, refresh, left, problems, hosts, services, tactical, groups, outages, unhandled, soft, hostDetail}, state: s};
+  return {actions, ribbonTabs, ids: {openNotifications, openConfigure, openImport, home, refresh, left, problems, hosts, services, tactical, groups, outages, unhandled, soft, hostDetail}, state: s};
 }
 
 export function buildHealthMenus(pfx, ids, available) {
   const {item} = makeRibbonKit({pfx: '', application: HEALTH_APPLICATION, available, run: () => {}});
   return [
     {name: 'health-status', label: gettext('Status'), index: 10, items: [item(ids.tactical, gettext('Tactical overview'), 'tib.tactical_overview', 10), item(ids.problems, gettext('Problems'), 'tib.problems', 20),
-      item(ids.hosts, gettext('Hosts'), 'tib.hosts', 30), item(ids.services, gettext('Services'), 'tib.services', 40), item(ids.groups, gettext('Groups'), 'tib.groups', 50), item(ids.outages, gettext('Outages'), 'tib.outages', 60), item(ids.openConfigure, gettext('Configure'), 'tib.configuration_viewer', 65), item(ids.openImport, gettext('Import and export'), 'tib.import', 70)]},
+      item(ids.hosts, gettext('Hosts'), 'tib.hosts', 30), item(ids.services, gettext('Services'), 'tib.services', 40), item(ids.groups, gettext('Groups'), 'tib.groups', 50), item(ids.outages, gettext('Outages'), 'tib.outages', 60), item(ids.openNotifications, gettext('Notifications'), 'tib.notification_log', 64), item(ids.openConfigure, gettext('Configure'), 'tib.configuration_viewer', 65), item(ids.openImport, gettext('Import and export'), 'tib.import', 70)]},
     {name: 'health-view', label: gettext('View'), index: 20, items: [item(ids.home, gettext('Home'), 'tib.home', 10), item(ids.left, gettext('Navigator'), 'tib.pane_primary', 20), item(ids.refresh, gettext('Refresh'), 'tib.refresh', 30)]},
   ];
 }

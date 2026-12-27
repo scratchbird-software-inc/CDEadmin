@@ -26,6 +26,7 @@ import {healthSelection, useHealthSelection} from './healthSelection';
 import ImportPanel from './ImportPanel';
 import HandlePanel from './HandlePanel';
 import ConfigurePanel from './ConfigurePanel';
+import NotificationsPanel from './NotificationsPanel';
 
 const WORDS = {UP: gettext('Up'), DOWN: gettext('Down'), UNREACHABLE: gettext('Unreachable'), OK: gettext('OK'), WARNING: gettext('Warning'), CRITICAL: gettext('Critical'),
   UNKNOWN: gettext('Unknown'), PENDING: gettext('Not yet checked')};
@@ -213,6 +214,7 @@ export default function HealthReporterSurface({client}) {
   const body = () => {
     if (view === 'home') return <HealthReporterHome />;
     if (view === 'import') return <ImportPanel client={health} />;
+    if (view === 'notifications') return <NotificationsPanel client={health} changes={selection.changes} />;
     if (view === 'configure') return <ConfigurePanel client={health} selection={selection} />;
     if (error) return <div role="alert" style={{padding: 8}}>{error}</div>;
     if (!data) return <Box sx={{padding: 2}}>{gettext('Reading…')}</Box>;

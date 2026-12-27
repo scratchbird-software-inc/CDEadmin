@@ -96,6 +96,26 @@ class Check:
     alias: str = ''
     parents: tuple = ()
     timeout: float = 60.0
+    contacts: tuple = ()               # who is told, groups already opened out
+    notify_options: str = ''           # letters from notification_options; empty means every kind the contact takes
+    notify_interval: float = 1800.0    # seconds between reminders; 0 for none
+    notify_delay: float = 0.0          # seconds a problem must last before the first notice
+    notify_period: str = ''
+    notify_on: bool = True
+
+
+@dataclass
+class Contact:
+    name: str
+    alias: str = ''
+    email: str = ''
+    host_options: str = ''
+    service_options: str = ''
+    host_period: str = ''
+    service_period: str = ''
+    host_commands: tuple = ()
+    service_commands: tuple = ()
+    enabled: bool = True
 
 
 @dataclass
@@ -106,9 +126,16 @@ class Configuration:
     dependencies: dict = field(default_factory=dict)      # dependent key -> [(master key, execution failure letters)]
     findings: list = field(default_factory=list)
     spread: float = 1800.0
+    contacts: dict = field(default_factory=dict)
+    contact_groups: dict = field(default_factory=dict)   # name -> contact names, nested groups opened out
 
 
 STATE_LETTERS = {'o': ('OK', 'UP'), 'w': ('WARNING',), 'u': ('UNKNOWN', 'UNREACHABLE'), 'c': ('CRITICAL',), 'd': ('DOWN',)}
+
+
+def _letters(value):
+    """Notification option letters as written (``d,u,r`` or ``w c r``), as one string; ``n`` alone means none."""
+    return ''.join(sorted(set(ch for ch in str(value or '').lower() if ch.isalpha())))
 
 
 def _number(attrs, names, default):
@@ -161,6 +188,36 @@ def build(resolved: ResolveResult, options: dict | None = None) -> Configuration
                      'The time period "%s" has the date rule "%s", which the engine does not apply yet.' % (obj.name, key), obj)
         config.periods[obj.name] = period
 
+    for obj in resolved.of_type('contact'):
+        a = obj.attrs
+        config.contacts[obj.name] = Contact(
+            obj.name, a.get('alias', obj.name), a.get('email', ''), _letters(a.get('host_notification_options')), _letters(a.get('service_notification_options')),
+            a.get('host_notification_period', ''), a.get('service_notification_period', ''), tuple(_names(a.get('host_notification_commands'))),
+            tuple(_names(a.get('service_notification_commands'))), _number(a, ('host_notifications_enabled', 'service_notifications_enabled'), 1) != 0)
+    direct, nested = {}, {}
+    for obj in resolved.of_type('contactgroup'):
+        direct[obj.name] = set(_names(obj.attrs.get('members')))
+        nested[obj.name] = set(_names(obj.attrs.get('contactgroup_members')))
+    for obj in resolved.of_type('contact'):
+        for group in _names(obj.attrs.get('contactgroups')):
+            direct.setdefault(group, set()).add(obj.name)
+
+    def open_group(name, seen=()):
+        if name in seen:
+            return set()
+        found = set(direct.get(name, ()))
+        for inner in nested.get(name, ()):
+            found |= open_group(inner, seen + (name,))
+        return found
+    for name in set(direct) | set(nested):
+        config.contact_groups[name] = sorted(c for c in open_group(name) if c in config.contacts)
+
+    def contacts_of(attrs):
+        names = [c for c in _names(attrs.get('contacts')) if c in config.contacts]
+        for group in _names(attrs.get('contact_groups')):
+            names.extend(config.contact_groups.get(group, ()))
+        return tuple(dict.fromkeys(names))
+
     def check(kind, obj, host, description, extra):
         attrs = obj.attrs
         name, args = split_command_call(attrs.get('check_command', ''))
@@ -177,7 +234,10 @@ def build(resolved: ResolveResult, options: dict | None = None) -> Configuration
             _number(attrs, ('check_interval', 'normal_check_interval'), 5) * unit,
             max(1.0, _number(attrs, ('retry_interval', 'retry_check_interval'), 1) * unit), int(attempts), attrs.get('check_period', ''),
             _number(attrs, ('active_checks_enabled',), 1) != 0, flap_on and _number(attrs, ('flap_detection_enabled',), 1) != 0,
-            low or 20.0, high or 30.0, _custom(attrs), where(obj), timeout=timeout, **extra)
+            low or 20.0, high or 30.0, _custom(attrs), where(obj), timeout=timeout, contacts=contacts_of(attrs),
+            notify_options=_letters(attrs.get('notification_options')), notify_interval=_number(attrs, ('notification_interval',), 30) * unit,
+            notify_delay=_number(attrs, ('first_notification_delay',), 0) * unit, notify_period=attrs.get('notification_period', ''),
+            notify_on=_number(attrs, ('notifications_enabled',), 1) != 0, **extra)
 
     hosts = {obj.name: obj for obj in resolved.of_type('host') if obj.name}
     for name, obj in hosts.items():
@@ -231,9 +291,8 @@ def build(resolved: ResolveResult, options: dict | None = None) -> Configuration
                     for master, dependent in pairs:
                         config.dependencies.setdefault(dependent, []).append((master, frozenset(letters)))
 
-    if resolved.of_type('hostescalation') or resolved.of_type('serviceescalation') or resolved.of_type('contact'):
-        config.findings.append(Finding(WARNING, 'notifications-not-built',
-                                       'Contacts and escalations are kept, but the engine does not send notifications yet.'))
+    if resolved.of_type('hostescalation') or resolved.of_type('serviceescalation'):
+        config.findings.append(Finding(WARNING, 'escalations-not-applied', 'Escalations are kept, but the engine does not apply them yet.'))
     return config
 
 

@@ -242,6 +242,13 @@ def init_app(app) -> None:
     def options_of(main):
         return {name: value for name, value, _line in (main.options if main else [])}
 
+    @api.route(base + '/notifications', methods=['GET'])
+    @pga_login_required
+    def notifications():
+        """Who the engine decided to tell, and who it kept quiet and why (HR-NAG-NOT-05). Nothing is delivered yet; every row says so."""
+        key = request.args.get('key') or None
+        return jsonify(success=1, data=with_store(lambda store: {'items': store.notifications(200, key), 'delivery_built': False}))
+
     @api.route(base + '/config', methods=['GET'])
     @pga_login_required
     def config_summary():

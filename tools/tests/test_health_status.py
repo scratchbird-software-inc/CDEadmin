@@ -273,3 +273,94 @@ def test_configure_views_and_changes_that_cannot_break_the_configuration(tmp_pat
     flask_security.current_user.has_permission = lambda p: False
     assert client.get('/cdeadmin/health/config').get_json()['data']['can_edit'] is False
     assert client.post('/cdeadmin/health/config/object', json={'type': 'host', 'attrs': {'host_name': 'x'}}).status_code == 403
+
+
+NOTIFY_OBJECTS = OBJECTS + """
+define contact {
+  contact_name ann
+  host_notification_options d,r
+  service_notification_options c,r
+  host_notification_period 24x7
+  service_notification_period 24x7
+}
+define contact {
+  contact_name bob
+  host_notification_options d
+  service_notification_options w,c
+  host_notification_period 24x7
+  service_notification_period 24x7
+}
+define contactgroup {
+  contactgroup_name ops
+  members ann,bob
+}
+define timeperiod {
+  timeperiod_name 24x7
+  monday 00:00-24:00
+  tuesday 00:00-24:00
+  wednesday 00:00-24:00
+  thursday 00:00-24:00
+  friday 00:00-24:00
+  saturday 00:00-24:00
+  sunday 00:00-24:00
+}
+"""
+
+
+def test_notification_decisions_follow_options_state_and_suppression():
+    from pgadmin.cdeadmin.health_reporter import notify
+
+    defs = nagios_parse.parse_objects(NOTIFY_OBJECTS.replace('define host {', 'define host {\n  contact_groups ops', 1), 'x.cfg').definitions
+    config = model.build(nagios_resolve.resolve(defs), {})
+    check = config.checks['host:gw']
+    assert set(check.contacts) == {'ann', 'bob'}
+    now = 1_700_000_000.0
+    down = st.CheckState(state='DOWN', state_type='HARD', last_change=now - 5)
+    hard = [st.Event('hard', 'UP to DOWN')]
+    by = {d['contact']: d for d in notify.decide(config, check, down, hard, now, None)}
+    assert by['ann']['outcome'] == by['bob']['outcome'] == 'decided'
+    # soft changes never notify; acknowledged and downtime suppress with the reason
+    assert notify.decide(config, check, down, [st.Event('soft', 'x')], now, None) == []
+    assert {d['reason'] for d in notify.decide(config, check, down, hard, now, None, acknowledged=True)} == {'The problem is acknowledged.'}
+    assert 'downtime' in notify.decide(config, check, down, hard, now, None, downtime=True)[0]['reason']
+    # a recovery goes only to a contact that takes it, and only when a problem was told
+    up = st.CheckState(state='UP', state_type='HARD')
+    rec = [st.Event('recovery', 'DOWN to UP')]
+    assert notify.decide(config, check, up, rec, now, None)[0]['outcome'] == 'suppressed'
+    told = {d['contact']: d['outcome'] for d in notify.decide(config, check, up, rec, now, {'at': now - 60, 'kind': 'problem'})}
+    assert told == {'ann': 'decided', 'bob': 'suppressed'}
+    # a reminder comes after the interval, and only decided ones are kept
+    later = now + check.notify_interval + 1
+    again = notify.decide(config, check, down, [], later, {'at': now, 'kind': 'problem'})
+    assert {d['kind'] for d in again} == {'reminder'} and all(d['outcome'] == 'decided' for d in again)
+    assert notify.decide(config, check, down, [], now + 10, {'at': now, 'kind': 'problem'}) == []
+    # a service problem is not told while its host is down
+    svc = config.checks['service:db/disk']
+    crit = st.CheckState(state='CRITICAL', state_type='HARD', last_change=now)
+    quiet = notify.decide(config, svc, crit, hard, now, None, host_state='DOWN')
+    assert all(d['outcome'] == 'suppressed' for d in quiet) or quiet == []
+
+
+def test_engine_logs_who_would_be_told_and_the_screen_reads_it(tmp_path, monkeypatch):
+    import time
+
+    import flask_security
+    from pgadmin.cdeadmin.health_reporter.engine import Engine
+    from pgadmin.cdeadmin.health_reporter.runner import PluginRunner
+    from pgadmin.cdeadmin.health_reporter.store import HealthStore
+
+    client = _client(tmp_path, monkeypatch, True)
+    flask_security.current_user.has_permission = lambda p: True
+    text = NOTIFY_OBJECTS.replace('define host {', 'define host {\n  contact_groups ops')
+    store = HealthStore()
+    defs = nagios_parse.parse_objects(text, 'x.cfg').definitions
+    store.replace_configuration(defs, [], 'test', time.time())
+    config = model.build(nagios_resolve.resolve(defs), {})
+    engine = Engine(config, store, PluginRunner(enabled=False, folders=()), clock=lambda: 5000.0)
+    down = st.CheckState(state='DOWN', state_type='HARD', last_change=4990.0)
+    engine._notify([{'key': 'host:gw', 'state': down, 'events': [st.Event('hard', 'UP to DOWN')], 'result': object(), 'now': 5000.0}], 5000.0)
+    engine.close()
+    store.close()
+    rows = client.get('/cdeadmin/health/notifications').get_json()['data']['items']
+    assert {(r['contact'], r['outcome']) for r in rows} >= {('ann', 'decided'), ('bob', 'decided')}
+    assert rows[0]['delivery'].startswith('not delivered')

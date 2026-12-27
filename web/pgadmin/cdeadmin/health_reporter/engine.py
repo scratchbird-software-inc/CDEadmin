@@ -19,7 +19,7 @@ import time
 from concurrent.futures import FIRST_COMPLETED, ThreadPoolExecutor, wait
 from dataclasses import replace
 
-from . import model, state as states
+from . import model, notify, status_views, state as states
 
 CACHED_HOST_HORIZON = 15.0
 
@@ -108,7 +108,33 @@ class Engine:
                 self.running[self.pool.submit(self._run, check)] = key
         if records:
             self.store.record(records)
+            self._notify(records, now)
         return sum(1 for record in records if 'result' in record)
+
+    def _notify(self, records, now):
+        """Decide who would be told about these results and log it. Nothing is sent (notify.py)."""
+        try:
+            last = self.store.last_notifications()
+            acks = self.store.acknowledgements()
+            downs = self.store.downtimes(now)
+        except Exception:  # noqa: BLE001 - deciding is never allowed to stop checking
+            return
+        parents = {c.host: c.parents for c in self.config.checks.values() if c.kind == 'host'}
+        logged = []
+        for item in records:
+            check = self.config.checks.get(item['key'])
+            if check is None or 'result' not in item:
+                continue
+            host = self.states.get('host:%s' % check.host) if check.kind == 'service' else None
+            decisions = notify.decide(self.config, check, item['state'], item.get('events') or (), now, last.get(check.key),
+                                      host.state if host else None, bool(acks.get(check.key) and (acks[check.key]['sticky'] or acks[check.key]['state'] == item['state'].state)), status_views.in_downtime(None, downs, check.key, check.host, parents))
+            if decisions:
+                logged.append((check.key, now, item['state'].state, decisions, notify.DELIVERY))
+        if logged:
+            try:
+                self.store.log_notifications(logged)
+            except Exception:  # noqa: BLE001 - a notice that cannot be logged must not stop checking
+                return
 
     def drain(self, timeout: float = 120.0) -> int:
         """Wait for everything running and take it in."""

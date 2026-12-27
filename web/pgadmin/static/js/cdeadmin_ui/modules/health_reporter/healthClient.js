@@ -49,6 +49,8 @@ export class HealthClient {
 
   checkNow(keys) { return this._data(this.api.post(`${BASE}/control/check`, {keys})); }
 
+  notifications(key) { return this._data(this.api.get(`${BASE}/notifications`, {params: key ? {key} : {}})); }
+
   configSummary() { return this._data(this.api.get(`${BASE}/config`)); }
 
   configObjects(type, templates = false) { return this._data(this.api.get(`${BASE}/config/objects`, {params: {type, templates: templates ? 1 : 0}})); }

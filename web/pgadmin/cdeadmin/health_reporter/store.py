@@ -27,7 +27,7 @@ from pgadmin.cdeadmin.design_store.identifiers import uuid7
 from .nagios_parse import Definition, MainConfig
 from .state import CheckState
 
-SCHEMA_VERSION = 2
+SCHEMA_VERSION = 3
 RETENTION_DAYS = {'full': 14, 'hour': 90, 'day': 730}
 SPANS = {'hour': 3600, 'day': 86400}
 
@@ -56,6 +56,8 @@ TABLES = (
                         'end_at DOUBLE PRECISION NOT NULL, include_children SMALLINT NOT NULL, author VARCHAR(200) NOT NULL, comment_text VARCHAR(2000), '
                         'created_at DOUBLE PRECISION NOT NULL, cancelled_at DOUBLE PRECISION)'),
     ('health_force', 'CREATE TABLE health_force (object_key VARCHAR(400) NOT NULL PRIMARY KEY, requested_by VARCHAR(200) NOT NULL, requested_at DOUBLE PRECISION NOT NULL)'),
+    ('health_notification', 'CREATE TABLE health_notification (id VARCHAR(36) NOT NULL PRIMARY KEY, object_key VARCHAR(400) NOT NULL, happened_at DOUBLE PRECISION NOT NULL, '
+                            'kind VARCHAR(20) NOT NULL, state_name VARCHAR(20), contact VARCHAR(200), outcome VARCHAR(20) NOT NULL, reason VARCHAR(400), delivery VARCHAR(200))'),
     ('health_rollup', 'CREATE TABLE health_rollup (object_key VARCHAR(400) NOT NULL, metric VARCHAR(220) NOT NULL, '
                       'bucket_span VARCHAR(4) NOT NULL, bucket_start BIGINT NOT NULL, n_count INTEGER NOT NULL, '
                       'total_value DOUBLE PRECISION NOT NULL, low_value DOUBLE PRECISION NOT NULL, high_value DOUBLE PRECISION NOT NULL, '
@@ -292,6 +294,29 @@ class HealthStore:
         rows = self._rows('SELECT * FROM health_downtime WHERE cancelled_at IS NULL ORDER BY start_at')
         return [{'id': r['id'], 'key': r['object_key'], 'start': r['start_at'], 'end': r['end_at'], 'children': bool(r['include_children']), 'author': r['author'], 'comment': r['comment_text'] or ''}
                 for r in rows if now is None or (r['start_at'] <= now < r['end_at'])]
+
+    def log_notifications(self, items):
+        """``items``: ``(key, now, state_name, [decision, ...], delivery)``; one row per contact."""
+        def work(conn):
+            for key, now, state_name, decisions, delivery in items:
+                for d in decisions:
+                    conn.execute('INSERT INTO health_notification (id, object_key, happened_at, kind, state_name, contact, outcome, reason, delivery) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)',
+                                 (uuid7(), key, now, d['kind'], state_name, d['contact'][:200], d['outcome'], d['reason'][:400], delivery[:200] if d['outcome'] == 'decided' else ''))
+        self._run(work)
+
+    def last_notifications(self):
+        """The latest notice that was decided for each object: ``{key: {'at', 'kind'}}``."""
+        rows = self._rows("SELECT object_key, MAX(happened_at) AS last_at FROM health_notification WHERE outcome = 'decided' GROUP BY object_key")
+        out = {}
+        for r in rows:
+            found = self._rows("SELECT FIRST 1 kind FROM health_notification WHERE object_key = ? AND outcome = 'decided' AND happened_at = ?", (r['object_key'], r['last_at']))
+            out[r['object_key']] = {'at': r['last_at'], 'kind': found[0]['kind'] if found else ''}
+        return out
+
+    def notifications(self, limit=200, key=None):
+        sql = 'SELECT FIRST %d * FROM health_notification ' % int(limit) + ('WHERE object_key = ? ' if key else '') + 'ORDER BY happened_at DESC, id DESC'
+        return [{'id': r['id'], 'key': r['object_key'], 'at': r['happened_at'], 'kind': r['kind'], 'state': r['state_name'], 'contact': r['contact'], 'outcome': r['outcome'],
+                 'reason': r['reason'] or '', 'delivery': r['delivery'] or ''} for r in self._rows(sql, (key,) if key else ())]
 
     def request_checks(self, keys, author, now):
         def work(conn):
