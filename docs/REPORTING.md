@@ -5,6 +5,10 @@ PostgreSQL Licence.
 
 *Documentation last reviewed: 3 December 2026, for Alpha 0.4 (in preparation, not yet released). This is a new specification, written that day.*
 
+## Refresh, 27 December 2026
+
+Checked by the Alpha 0.4 readiness audit and a run of the writers. Spec phases 1 to 6 have code and tests (153 report tests pass); phase 5 is partial (the incident-resolved trigger can be saved but nothing raises it) and phase 6 is partial (the incident and availability sections show a gap). Phase 7 (acceptance) is not done. The DOCX and ODT writers' output was opened in LibreOffice 26.8 for the first time: both open, paginate and carry headers, footers and page numbers; ODT tables had no borders, header fill or repeating header because their styles sat in `styles.xml` instead of `content.xml`, now fixed with a regression test. Not yet done: Word, a browser run of the screens, real SMTP and folder sends, the live scheduler, the 15 locales. The status line above is unchanged: the specification still awaits the owner's approval.
+
 ## Refresh, 6 December 2026
 
 Checked against the code. Changed rows (1):

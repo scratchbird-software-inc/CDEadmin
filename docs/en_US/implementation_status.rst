@@ -63,8 +63,15 @@ As of 3 December 2026. The module list comes from ``docs/MODULE_MAP.md``.
    * - Data Developer
      - Schema comparison, screen mesh designer, import and export, CDC and
        replication exist in part. To be finished before the gate.
-   * - Project Manager, Reporting, Health Reporter
-     - Planned. They do not have specifications yet.
+   * - Reporting
+     - Built through specification phases 1 to 6 (store, template designer, generation, PDF, DOCX, ODT, XLSX, CSV, Markdown and HTML
+       writers, report editor, sign-off, e-mail sending, schedules and five standard templates; 153 tests, last checked 27 December
+       2026). Not yet shown in a browser and not opened in Word. DOCX and ODT were opened in LibreOffice 26.8 on 27 December 2026,
+       which found and fixed missing ODT table styles. The incident and availability templates show a gap until Project Manager
+       incidents and Health Reporter exist. The specification is still a draft awaiting the owner's approval.
+   * - Project Manager, Health Reporter
+     - Planned. Project Manager has an assets store and screens; Health Reporter has an engine core with no screens yet. Neither is
+       complete.
 
 How to read the status words
 ============================
