@@ -8,8 +8,9 @@
 //////////////////////////////////////////////////////////////
 
 // Composed operation icons (owner direction 2026-12-26, hybrid method): the base is the icon of the object the operation
-// works on and the badge, at its lower right, is the verb. The key is ``operation.<verb class>.<resource kind>``, made by
-// ``cdeadmin/operation_icons.py`` from ``ui_descriptors/operation_icons.json``. The badges are drawn for ScratchRobin.
+// works on, or, when the operation names a subject (a cache, a key, a log), the glyph of that subject; the badge, at its
+// lower right, is the verb. The key is ``operation.<verb class>.<resource kind>[.<subject>]``, made by
+// ``cdeadmin/operation_icons.py`` from ``ui_descriptors/operation_icons.json``. The glyphs are drawn for ScratchRobin.
 
 const GLYPHS = {
   create: <path d="M12 5v14M5 12h14" />,
@@ -48,9 +49,50 @@ const GLYPHS = {
   other: <path d="M6 12h.01M12 12h.01M18 12h.01" strokeWidth="3" />,
 };
 
+const SUBJECT_GLYPHS = {
+  connection: <path d="M9 3v5M15 3v5M6 8h12v3a6 6 0 0 1-12 0zM12 17v4" />,
+  pragma: <path d="M9 4L7 20M17 4l-2 16M4 9h16M3.5 15h16" />,
+  config: <><circle cx="12" cy="12" r="3.5" /><path d="M12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21M5.6 5.6l1.8 1.8M16.6 16.6l1.8 1.8M5.6 18.4l1.8-1.8M16.6 7.4l1.8-1.8" /></>,
+  limit: <path d="M4 17a8 8 0 1 1 16 0M12 17l4-5M6 17h.01M18 17h.01" />,
+  size: <path d="M4 7v10M20 7v10M4 12h16M7 9l-3 3 3 3M17 9l3 3-3 3" />,
+  memory: <path d="M7 7h10v10H7zM10 3v4M14 3v4M10 17v4M14 17v4M3 10h4M3 14h4M17 10h4M17 14h4" />,
+  storage: <path d="M4 14h16v5H4zM4 14l2.5-8h11L20 14M7.5 16.5h.01" />,
+  schema: <path d="M9 4h6v4H9zM3 16h6v4H3zM15 16h6v4h-6zM12 8v4M6 16v-4h12v4" />,
+  index: <path d="M4 6h12M4 12h8M4 18h6M16 15l4 3-4 3z" />,
+  key: <><circle cx="8" cy="14" r="4" /><path d="M11 11l9-8M17 6l3 3" /></>,
+  shield: <path d="M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6z" />,
+  review: <><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z" /><circle cx="12" cy="12" r="2.5" /></>,
+  apply: <path d="M5 5h14v14H5zM8.5 12.5l2.5 2.5 4.5-5" />,
+  diff: <path d="M4 4h7v16H4zM13 4h7v16h-7zM7.5 9v4M5.5 11h4M15.5 14h4" />,
+  transform: <path d="M4 7h4l8 10h4M4 17h4l2-2.5M14 9.5L16 7h4M17 4l3 3-3 3M17 14l3 3-3 3" />,
+  upload: <path d="M7 18a4 4 0 0 1-.7-7.9A5.5 5.5 0 0 1 17 9a4.5 4.5 0 0 1 .5 9M12 20v-8M9 14.5l3-3 3 3" />,
+  capture: <><path d="M4 8h3l1.5-2h7L17 8h3v11H4z" /><circle cx="12" cy="14" r="3" /></>,
+  status: <path d="M3 12h4l2.5-6 4 12 2.5-6H21" />,
+  log: <path d="M6 3h9l4 4v14H6zM9 11h7M9 14.5h7M9 18h4" />,
+  list: <path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01" />,
+  extension: <path d="M9 4h3a2 2 0 1 1 4 0h3v5a2 2 0 1 0 0 4v5H4v-5a2 2 0 1 1 0-4V4z" />,
+  attachment: <path d="M16 7.5l-7 7a2.1 2.1 0 0 0 3 3l7.5-7.5a4.2 4.2 0 0 0-6-6L6 11.5a6.3 6.3 0 0 0 9 9" />,
+  replica: <path d="M4 5c0-1.1 2.7-2 6-2s6 .9 6 2-2.7 2-6 2-6-.9-6-2zM4 5v9c0 1.1 2.7 2 6 2M16 5v3M13 13h8v8h-8z" />,
+  place: <><path d="M12 21s6.5-5.8 6.5-11a6.5 6.5 0 1 0-13 0c0 5.2 6.5 11 6.5 11z" /><circle cx="12" cy="10" r="2.5" /></>,
+  clock: <path d="M12 3.5a8.5 8.5 0 1 0 0 17 8.5 8.5 0 0 0 0-17M12 7.5V12l3 2" />,
+  transaction: <path d="M4 8h14M14 4l4 4-4 4M20 16H6M10 12l-4 4 4 4" />,
+  code: <path d="M8 7l-5 5 5 5M16 7l5 5-5 5M14 5l-4 14" />,
+  engine: <><path d="M12 3l7.8 4.5v9L12 21l-7.8-4.5v-9z" /><circle cx="12" cy="12" r="3" /></>,
+  tool: <path d="M15 5.5a4 4 0 0 0-4.5 5.5L4.5 17a2 2 0 0 0 2.8 2.8l6-6A4 4 0 0 0 18.5 9l-2.5 2.5-2.5-.5-.5-2.5z" />,
+  mode: <><path d="M8 7h8a5 5 0 0 1 0 10H8A5 5 0 0 1 8 7z" /><circle cx="16" cy="12" r="2" /></>,
+  user: <><circle cx="12" cy="8" r="4" /><path d="M4.5 20a7.5 7.5 0 0 1 15 0" /></>,
+  check: <path d="M5 12.5l4.5 4.5L19 7.5" />,
+  array: <path d="M8 4H5v16h3M16 4h3v16h-3M9 12h.01M12 12h.01M15 12h.01" strokeWidth="2.6" />,
+  delivery: <path d="M3.5 7.5L12 3l8.5 4.5v9L12 21l-8.5-4.5zM3.5 7.5L12 12l8.5-4.5M12 12v9" />,
+  file: <path d="M6 3h8l4 4v14H6zM14 3v4h4" />,
+  conflict: <path d="M12 4l9 16H3zM12 10v4M12 17.5h.01" />,
+};
+
+export const OPERATION_SUBJECT_CLASSES = Object.freeze(Object.keys(SUBJECT_GLYPHS));
+
 export const OPERATION_VERB_CLASSES = Object.freeze(Object.keys(GLYPHS));
 
-const KEY = /^operation\.([a-z0-9_]+)\.([a-z0-9_]+)$/;
+const KEY = /^operation\.([a-z0-9_]+)\.([a-z0-9_]+)(?:\.([a-z0-9_]+))?$/;
 const cache = new Map();
 
 function renderBase(def, props) {
@@ -60,6 +102,15 @@ function renderBase(def, props) {
   }
   if(def.kind === 'svg') return <img {...props} src={def.svgUrl} alt="" />;
   return <i {...props} className={def.className} />;
+}
+
+export function SubjectGlyph({subject, ...props}) {
+  return (
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7"
+      strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" {...props}>
+      {SUBJECT_GLYPHS[subject]}
+    </svg>
+  );
 }
 
 export function VerbBadge({verb, ...props}) {
@@ -78,11 +129,14 @@ export function composeOperationDefinition(key, resolve, category) {
   if(cache.has(key)) return cache.get(key);
   const verb = GLYPHS[match[1]] ? match[1] : 'other';
   const kind = match[2];
-  const base = resolve(`object.${kind}`);
+  const subject = SUBJECT_GLYPHS[match[3]] ? match[3] : '';
+  const base = subject ? null : resolve(`object.${kind}`);
   function ComposedOperationIcon({style, ...props}) {
     return (
       <span {...props} style={{position: 'relative', display: 'inline-flex', width: '1em', height: '1em', flexShrink: 0, ...style}}>
-        {renderBase(base, {style: {width: '100%', height: '100%'}, 'aria-hidden': true, focusable: 'false'})}
+        {subject ?
+          <SubjectGlyph subject={subject} data-subject={subject} style={{width: '100%', height: '100%'}} /> :
+          renderBase(base, {style: {width: '100%', height: '100%'}, 'aria-hidden': true, focusable: 'false'})}
         <VerbBadge verb={verb} data-verb={verb} style={{
           position: 'absolute', right: '-12%', bottom: '-12%', width: '58%', height: '58%', borderRadius: '50%',
           background: 'var(--tib-surface, #fff)', padding: '6%', boxSizing: 'border-box',
@@ -92,8 +146,8 @@ export function composeOperationDefinition(key, resolve, category) {
   }
   const definition = Object.freeze({
     key, category, kind: 'component', component: ComposedOperationIcon, darkComponent: null,
-    label: `${verb} ${kind}`.replace(/_/g, ' '), license: 'PostgreSQL', attribution: 'ScratchBird Software Inc.',
-    composed: Object.freeze({verb, kind, baseKey: base.key}),
+    label: `${verb} ${subject || kind}`.replace(/_/g, ' '), license: 'PostgreSQL', attribution: 'ScratchBird Software Inc.',
+    composed: Object.freeze({verb, kind, subject, baseKey: base ? base.key : ''}),
   });
   cache.set(key, definition);
   return definition;
