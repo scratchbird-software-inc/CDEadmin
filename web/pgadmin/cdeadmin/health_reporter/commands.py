@@ -75,6 +75,8 @@ def resources(path):
 
 def init_app(app) -> None:
     import click
+    from . import routes
+    routes.init_app(app)
 
     @app.cli.command('cde-health-import')
     @click.argument('main_config', type=click.Path(exists=True, dir_okay=False))

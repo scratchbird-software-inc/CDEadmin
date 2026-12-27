@@ -1,0 +1,45 @@
+/////////////////////////////////////////////////////////////
+//
+// CDEadmin - Multi-engine Database Administration
+//
+// Copyright (C) 2013 - 2026, The pgAdmin Development Team
+// This software is released under the PostgreSQL Licence
+//
+//////////////////////////////////////////////////////////////
+
+// The Monitor Navigator (docs/visual-specification/health-reporter.md): Health Reporter's left drawer. The views of the Status surface with their counts, then the host
+// groups. Choosing one shows it in the work area.
+
+import {useEffect, useMemo, useState} from 'react';
+import PropTypes from 'prop-types';
+import gettext from 'sources/gettext';
+import {Box} from '../../primitives/Layout';
+import {TreeRow} from '../../navigation/AdvancedNavigation';
+import {HealthClient} from './healthClient';
+import {healthSelection, useHealthSelection} from './healthSelection';
+
+export default function HealthNavigator({client}) {
+  const health = useMemo(() => client || new HealthClient(), [client]);
+  const selection = useHealthSelection();
+  const [data, setData] = useState(null);
+  useEffect(() => {
+    let live = true;
+    health.status().then((answer) => { if (live) setData(answer); }).catch(() => { if (live) setData(null); });
+    return () => { live = false; };
+  }, [health, selection.changes]);
+  const t = data?.tactical;
+  const problems = t ? t.unhandled_hosts + t.unhandled_services : null;
+  const rows = [
+    ['tactical', gettext('Tactical overview'), null], ['problems', gettext('Problems'), problems], ['hosts', gettext('Hosts'), data ? data.hosts.length : null],
+    ['services', gettext('Services'), data ? data.services.length : null], ['groups', gettext('Groups'), data ? data.groups.length : null], ['outages', gettext('Outages'), data ? data.outages.length : null],
+  ];
+  return (
+    <Box role="tree" aria-label={gettext('Monitor Navigator')} data-testid="health-navigator" sx={{width: '100%', minWidth: 0, overflowX: 'hidden', contain: 'inline-size'}}>
+      {rows.map(([id, label, count]) => (
+        <TreeRow key={id} level={1} label={label} trailing={count === null ? '' : String(count)} selected={selection.view === id} onSelect={() => healthSelection.set({view: id, key: null})} />))}
+      {data && !data.configured ? <Box sx={{padding: '8px 12px', opacity: 0.8}}>{gettext('Nothing is monitored yet. Import a Nagios configuration with the flask cde-health-import command.')}</Box> : null}
+    </Box>
+  );
+}
+
+HealthNavigator.propTypes = {client: PropTypes.object};

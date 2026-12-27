@@ -1,0 +1,72 @@
+/////////////////////////////////////////////////////////////
+//
+// CDEadmin - Multi-engine Database Administration
+//
+// Copyright (C) 2013 - 2026, The pgAdmin Development Team
+// This software is released under the PostgreSQL Licence
+//
+//////////////////////////////////////////////////////////////
+
+// The Health Reporter icon bar and menus (docs/visual-specification/health-reporter.md, Status): Home, the Status tab (lists, views, filters), Handle, Detail and View.
+// Only controls that carry a written requirement id are built here; a control for something the engine cannot do yet (acknowledge, downtime, comments and forced
+// checks are HR-NAG-CTL, section 5.5) is shown disabled with its reason, never hidden and never pretending.
+
+import gettext from 'sources/gettext';
+import {makeRibbonKit} from '../shared/ribbonKit';
+
+export const HEALTH_APPLICATION = 'health-reporter';
+export const HEALTH_HANDLERS = Object.freeze(['home', 'view', 'refresh', 'toggleUnhandled', 'toggleSoft', 'toggleLeftDrawer', 'run']);
+
+const WAIT_CONTROL = gettext('Waits for the control engine (HR-NAG-CTL): acknowledgements, downtime, comments and forced checks are not built yet');
+const WAIT_SELECT = gettext('Choose a host or service in a list first');
+
+export function buildHealthTiB({pfx, state: s, available, handlers: h}) {
+  const {actions, reg, cmd, wait, group} = makeRibbonKit({pfx, application: HEALTH_APPLICATION, available, run: h.run});
+
+  const home = reg('home', 'tib.home', gettext('Home'), () => h.home(), gettext('Go to the Home of Health Reporter'));
+  const refresh = reg('refresh', 'tib.refresh', gettext('Refresh'), () => h.refresh(), gettext('Read the states again'));
+  const left = reg('view.left', 'tib.pane_primary', gettext('Navigator'), () => h.toggleLeftDrawer(), gettext('Show or hide the Monitor Navigator'));
+  const go = (id, icon, text, hint) => reg(`go.${id}`, icon, text, () => h.view(id), hint);
+  const problems = go('problems', 'tib.problems', gettext('Problems'), gettext('Hosts and services that are not well, worst first'));
+  const hosts = go('hosts', 'tib.hosts', gettext('Hosts'), gettext('Every host with its state'));
+  const services = go('services', 'tib.services', gettext('Services'), gettext('Every service with its state'));
+  const tactical = go('tactical', 'tib.tactical_overview', gettext('Tactical overview'), gettext('The totals: what is up, down, unreachable, warning and critical'));
+  const groups = go('groups', 'tib.groups', gettext('Groups'), gettext('Host groups and service groups with their worst state'));
+  const outages = go('outages', 'tib.outages', gettext('Outages'), gettext('Hosts that are down and hide others behind them'));
+  const mapView = wait('go.map', 'tib.status_map', gettext('Status map'), gettext('Waits for the status map (HR-NAG-VIEW-04), drawn by the shared diagram libraries'));
+  const unhandled = reg('filter.unhandled', 'tib.unhandled', gettext('Unhandled'), () => h.toggleUnhandled(), gettext('Show only problems nobody has handled (HR-D24); nothing can be handled yet, so this equals all problems'));
+  const soft = reg('filter.soft', 'tib.soft_states', gettext('Soft states'), () => h.toggleSoft(), gettext('Show only problems that are still being re-checked (soft states)'));
+
+  const acknowledge = wait('act.ack', 'tib.acknowledge', gettext('Acknowledge'), WAIT_CONTROL);
+  const downtime = wait('act.downtime', 'tib.downtime', gettext('Downtime'), WAIT_CONTROL);
+  const checkNow = wait('act.check', 'tib.check_now', gettext('Check now'), WAIT_CONTROL);
+  const comment = wait('act.comment', 'tib.comment', gettext('Comment'), WAIT_CONTROL);
+  const photo = wait('att.photo', 'tib.photo', gettext('Photo'), gettext('Waits for attachments on monitored objects (HR-ATT-01)'));
+  const document = wait('att.document', 'tib.document', gettext('Document'), gettext('Waits for attachments on monitored objects (HR-ATT-02)'));
+
+  const hostDetail = cmd('detail.host', 'tib.host_detail', gettext('Host detail'), 'health.detail', gettext('Show the host or service chosen: its state, how it is checked and its recent results'), WAIT_SELECT);
+  const stateHistory = cmd('detail.history', 'tib.state_history', gettext('State history'), 'health.detail', gettext('Show the recent results and state changes of the object chosen'), WAIT_SELECT);
+
+  const ribbonTabs = [
+    {id: `${pfx}.tab.home`, label: gettext('Home'), groups: [group('start', gettext('Start'), [problems, hosts, services]), group('refresh', gettext('Refresh'), [refresh])]},
+    {id: `${pfx}.tab.status`, label: gettext('Status'), groups: [
+      group('lists', gettext('Lists'), [problems, hosts, services, tactical]),
+      group('views', gettext('Views'), [groups, outages, mapView]),
+      group('filter', gettext('Filter'), [unhandled, soft])]},
+    {id: `${pfx}.tab.handle`, label: gettext('Handle'), groups: [
+      group('act', gettext('Act'), [acknowledge, downtime, checkNow, comment]),
+      group('attach', gettext('Attach'), [photo, document])]},
+    {id: `${pfx}.tab.detail`, label: gettext('Detail'), groups: [group('item', gettext('Item'), [hostDetail]), group('history', gettext('History'), [stateHistory])]},
+    {id: `${pfx}.tab.view`, label: gettext('View'), groups: [group('go', gettext('Go to'), [home, tactical, hosts]), group('drawers', gettext('Drawers'), [left])]},
+  ];
+  return {actions, ribbonTabs, ids: {home, refresh, left, problems, hosts, services, tactical, groups, outages, unhandled, soft, hostDetail}, state: s};
+}
+
+export function buildHealthMenus(pfx, ids, available) {
+  const {item} = makeRibbonKit({pfx: '', application: HEALTH_APPLICATION, available, run: () => {}});
+  return [
+    {name: 'health-status', label: gettext('Status'), index: 10, items: [item(ids.tactical, gettext('Tactical overview'), 'tib.tactical_overview', 10), item(ids.problems, gettext('Problems'), 'tib.problems', 20),
+      item(ids.hosts, gettext('Hosts'), 'tib.hosts', 30), item(ids.services, gettext('Services'), 'tib.services', 40), item(ids.groups, gettext('Groups'), 'tib.groups', 50), item(ids.outages, gettext('Outages'), 'tib.outages', 60)]},
+    {name: 'health-view', label: gettext('View'), index: 20, items: [item(ids.home, gettext('Home'), 'tib.home', 10), item(ids.left, gettext('Navigator'), 'tib.pane_primary', 20), item(ids.refresh, gettext('Refresh'), 'tib.refresh', 30)]},
+  ];
+}

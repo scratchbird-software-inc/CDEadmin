@@ -1,0 +1,118 @@
+/*
+ * The Health Reporter Status surface (docs/HEALTH_REPORTER.md 5.6): the icon bar, the lists and filters, the tactical overview, groups, outages and the detail of one object.
+ * The rules behind the numbers are tested in tools/tests/test_health_status.py.
+ */
+import {act, fireEvent, render, screen, waitFor} from '@testing-library/react';
+import {withTheme} from '../fake_theme';
+import HealthReporterSurface, {filterRows} from 'sources/cdeadmin_ui/modules/health_reporter/HealthReporterSurface';
+import HealthNavigator from 'sources/cdeadmin_ui/modules/health_reporter/HealthNavigator';
+import {buildHealthMenus, buildHealthTiB} from 'sources/cdeadmin_ui/modules/health_reporter/healthTib';
+import {healthSelection} from 'sources/cdeadmin_ui/modules/health_reporter/healthSelection';
+import {healthCommands} from 'sources/cdeadmin_ui/modules/health_reporter/healthCommands';
+import {TIB_THREE_TONE_COMPONENTS} from 'sources/cdeadmin_ui/icons/tibThreeToneCatalog';
+
+jest.mock('sources/cdeadmin_ui/shell/home/ModuleHomes', () => ({HealthReporterHome: () => <div data-testid="health-home" />}));
+
+const row = (over) => ({key: 'host:gw', kind: 'host', host: 'gw', description: 'gw', state: 'UP', state_type: 'HARD', attempt: 1, max_attempts: 3, flapping: false, output: 'ok', note: '',
+  duration: 100, stale: false, problem: false, unhandled: false, parents: [], ...over});
+const data = (over = {}) => ({
+  configured: true, handling_built: false, findings: 0, outages: [{host: 'gw', hidden: ['app']}], groups: [{kind: 'host', name: 'core', members: 2, worst: 'DOWN'}],
+  tactical: {hosts: {UP: 1, DOWN: 1, UNREACHABLE: 0, PENDING: 0}, services: {OK: 0, WARNING: 1, CRITICAL: 0, UNKNOWN: 0, PENDING: 0}, unhandled_hosts: 1, unhandled_services: 1, flapping: 0, stale: 0, soft: 1},
+  hosts: [row({key: 'host:gw', host: 'gw', state: 'DOWN', problem: true, unhandled: true, output: 'no reply'}), row({key: 'host:db', host: 'db'})],
+  services: [row({key: 'service:db/disk', kind: 'service', host: 'db', description: 'disk', state: 'WARNING', state_type: 'SOFT', problem: true, unhandled: true, output: '80% full'})], ...over});
+const client = (answer = data()) => ({status: jest.fn().mockResolvedValue(answer),
+  detail: jest.fn().mockResolvedValue({row: answer.hosts[0], check: {command: 'c', interval_minutes: 5, retry_minutes: 1, max_attempts: 3, defined_in: 'a.cfg:3'},
+    results: [{at: 1000, state: 'DOWN', state_type: 'HARD', output: 'no reply', seconds: 1}], events: [{at: 1000, kind: 'hard', detail: 'went down'}]})});
+
+const handlers = {home() {}, view() {}, refresh() {}, toggleUnhandled() {}, toggleSoft() {}, toggleLeftDrawer() {}, run: jest.fn()};
+const build = (names = []) => buildHealthTiB({pfx: 'h.1', state: {view: 'problems', key: null}, available: new Set(names), handlers});
+const labels = (b, tab) => b.ribbonTabs.find((t) => t.label === tab).groups.map((g) => `${g.label} (${g.controls.map((c) => b.actions.find((a) => a.id === (c.actionId || c)).defaultText).join(', ')})`);
+
+describe('Health Reporter icon bar', () => {
+  it('has the tabs and groups of the specification', () => {
+    const b = build();
+    expect(b.ribbonTabs.map((t) => t.label)).toEqual(['Home', 'Status', 'Handle', 'Detail', 'View']);
+    expect(labels(b, 'Status')).toEqual(['Lists (Problems, Hosts, Services, Tactical overview)', 'Views (Groups, Outages, Status map)', 'Filter (Unhandled, Soft states)']);
+    expect(labels(b, 'Handle')).toEqual(['Act (Acknowledge, Downtime, Check now, Comment)', 'Attach (Photo, Document)']);
+  });
+  it('shows the unbuilt control engine disabled with its reason, never hidden', () => {
+    const b = build();
+    ['act.ack', 'act.downtime', 'act.check', 'act.comment', 'go.map'].forEach((id) => {
+      const a = b.actions.find((x) => x.id === `h.1.${id}`);
+      expect(a.status).toBe('disabled');
+      expect(a.defaultHint.length).toBeGreaterThan(20);
+    });
+  });
+  it('enables Host detail only while the surface registers its command', () => {
+    expect(build().actions.find((a) => a.id === 'h.1.detail.host').status).toBe('disabled');
+    expect(build(['health.detail']).actions.find((a) => a.id === 'h.1.detail.host').status).toBe('enabled');
+  });
+  it('uses only icons that exist, and has a menu for the views', () => {
+    const b = build();
+    b.actions.forEach((a) => expect(TIB_THREE_TONE_COMPONENTS[a.icon.replace(/^tib\./, '')]).toBeTruthy());
+    expect(buildHealthMenus('h.1', b.ids, new Set()).map((m) => m.label)).toEqual(['Status', 'View']);
+  });
+});
+
+describe('Health Reporter Status surface', () => {
+  const Surface = withTheme(HealthReporterSurface);
+  beforeEach(() => healthSelection.reset());
+
+  it('shows the totals on the tactical overview and never shows unchecked as good', async () => {
+    healthSelection.set({view: 'tactical'});
+    render(<Surface client={client()} />);
+    expect(await screen.findByTestId('health-tactical')).toBeInTheDocument();
+    expect(screen.getByText(/Acknowledgements and downtime are not built yet/)).toBeInTheDocument();
+    expect(screen.getAllByText('Not yet checked').length).toBeGreaterThan(0);
+  });
+  it('lists the problems worst first and filters to unhandled and soft', async () => {
+    healthSelection.set({view: 'problems'});
+    render(<Surface client={client()} />);
+    expect(await screen.findByText('no reply')).toBeInTheDocument();
+    expect(screen.getByText('80% full')).toBeInTheDocument();
+    act(() => healthSelection.set({soft: true}));
+    await waitFor(() => expect(screen.queryByText('no reply')).toBeNull());
+    expect(screen.getByText('80% full')).toBeInTheDocument();
+  });
+  it('opens the detail of the object chosen', async () => {
+    healthSelection.set({view: 'hosts'});
+    const c = client();
+    render(<Surface client={c} />);
+    fireEvent.click(await screen.findByRole('button', {name: 'Show host:gw'}));
+    expect(await screen.findByTestId('health-detail')).toBeInTheDocument();
+    expect(c.detail).toHaveBeenCalledWith('host:gw');
+    expect(screen.getByText('went down')).toBeInTheDocument();
+    expect(healthCommands.has('health.detail')).toBe(true);
+  });
+  it('shows groups and outages', async () => {
+    healthSelection.set({view: 'groups'});
+    const {unmount} = render(<Surface client={client()} />);
+    expect(await screen.findByRole('table', {name: 'Groups'})).toBeInTheDocument();
+    unmount();
+    healthSelection.set({view: 'outages'});
+    render(<Surface client={client()} />);
+    expect(await screen.findByText('app')).toBeInTheDocument();
+  });
+  it('says plainly when nothing is monitored', async () => {
+    healthSelection.set({view: 'hosts'});
+    render(<Surface client={client(data({configured: false, hosts: [], services: [], groups: [], outages: []}))} />);
+    expect(await screen.findByRole('status')).toHaveTextContent(/Nothing is monitored yet/);
+  });
+  it('filterRows applies unhandled, soft and the search text', () => {
+    const rows = [...data().hosts, ...data().services];
+    expect(filterRows(rows, {unhandled: true}).map((r) => r.key)).toEqual(['host:gw', 'service:db/disk']);
+    expect(filterRows(rows, {soft: true}).map((r) => r.key)).toEqual(['service:db/disk']);
+    expect(filterRows(rows, {search: 'DISK'}).map((r) => r.key)).toEqual(['service:db/disk']);
+  });
+});
+
+describe('Monitor Navigator', () => {
+  const Nav = withTheme(HealthNavigator);
+  it('lists the views with counts and chooses one', async () => {
+    healthSelection.reset();
+    render(<Nav client={client()} />);
+    fireEvent.click(await screen.findByText('Groups'));
+    expect(healthSelection.get().view).toBe('groups');
+    expect((await screen.findAllByText('2')).length).toBeGreaterThan(0);
+  });
+});

@@ -123,10 +123,19 @@ describe('Project Manager Home', () => {
 
 describe('the other Homes are never blank', () => {
   it('Health Reporter does not claim good health when nothing is monitored', async () => {
+    const {HealthClient} = require('sources/cdeadmin_ui/modules/health_reporter/healthClient');
+    jest.spyOn(HealthClient.prototype, 'status').mockResolvedValue({configured: false, hosts: [], services: [], tactical: {unhandled_hosts: 0, unhandled_services: 0}});
     const Home = withTheme(HealthReporterHome);
     render(<Home />);
-    expect(await screen.findByRole('group', {name: 'Monitoring'})).toHaveTextContent('nothing is monitored');
+    expect(await screen.findByRole('group', {name: 'Monitoring'})).toHaveTextContent('never as good');
     expect(screen.queryByText('OK')).toBeNull();
     expect(screen.getByLabelText('0 Hosts and services monitored')).toBeInTheDocument();
+  });
+  it('Health Reporter shows the figure as Unknown, not zero, when the states cannot be read', async () => {
+    const {HealthClient} = require('sources/cdeadmin_ui/modules/health_reporter/healthClient');
+    jest.spyOn(HealthClient.prototype, 'status').mockRejectedValue(new Error('down'));
+    const Home = withTheme(HealthReporterHome);
+    render(<Home />);
+    expect(await screen.findByLabelText('Unknown Hosts and services monitored')).toHaveTextContent('Unknown');
   });
 });

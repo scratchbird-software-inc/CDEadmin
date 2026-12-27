@@ -973,5 +973,18 @@ export const TIB_COMPOSED_RECIPES = Object.freeze([
   ['Worst status', 'siren', 'sort'],
   ['XML', 'fmt:XML', null],
   ['Year', 'calendar', null, 'YEA'],
-  ['Zabbix import file', 'fmt:ZBX', null]
+  ['Zabbix import file', 'fmt:ZBX', null],
+  ['Problems', 'warn', 'sort'],
+  ['Hosts', 'server', 'm:network'],
+  ['Services', 'server', 'gear'],
+  ['Groups', 'layers', 'm:server'],
+  ['Outages', 'network', 'warn'],
+  ['Status map', 'map', 'm:server'],
+  ['Unhandled', 'bell', 'warn'],
+  ['Soft states', 'warn', 'clock'],
+  ['Acknowledge', 'shield', 'check', 'ACK'],
+  ['Downtime', 'clock', 'pause'],
+  ['Check now', 'server', 'play'],
+  ['Comment', 'chat', 'm:pin'],
+  ['Document', 'doc', 'm:attach']
 ]);
