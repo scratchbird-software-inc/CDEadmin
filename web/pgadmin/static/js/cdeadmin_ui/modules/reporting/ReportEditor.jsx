@@ -191,7 +191,7 @@ export default function ReportEditor({client, reportId, onChanged, onClose}) {
           {nextStatuses(report).map(([to, label]) => <Button key={to} disabled={busy} onClick={() => run(() => client.setReportStatus(report.id, report.revision, to))}>{label}</Button>)}
           {['pdf', 'docx', 'odt', 'md', 'html', 'xlsx', 'csv'].map((f) => <a key={f} href={client.downloadUrl(report.id, f)} download>{`Download ${f.toUpperCase()}`}</a>)}
         </Box>
-        <ol aria-label="Report parts" style={{margin: 0, padding: 0}}>
+        <ol aria-label="Report parts" data-testid="report-sheet" style={{margin: '0 auto', padding: '24px 32px', width: '100%', maxWidth: 794, boxSizing: 'border-box', listStyle: 'none', background: 'var(--sr-surface, #ffffff)', color: 'var(--sr-text, inherit)', border: '1px solid var(--sr-border, #9ca3af)', borderRadius: 4, boxShadow: '0 1px 6px rgba(0,0,0,0.18)'}}>
           {report.parts.map((part, i) => <Part key={part.key} part={part} index={i} editable={editable} busy={busy} act={act} selected={selection.partKey === part.key} onSelect={(key) => reportSelection.set({partKey: key})} />)}
         </ol>
         {editable ? (
