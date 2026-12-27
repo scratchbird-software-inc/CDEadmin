@@ -2182,3 +2182,14 @@ of controls, a full parity matrix and a SQL builder that covers CTEs and window 
 modules stay as they are for now. Specification written and approved 2026-12-02: ``docs/ANALYTICS_MODULE.md`` (parity matrix in its
 section 5, SQL requirements SQ-01 to SQ-24 in section 8, phases P0 to P8 in section 15). Nothing implemented by it yet. Panel
 tracker and lint counts are unchanged by this entry.
+
+Action icons
+============
+
+Owner direction, 2026-12-26: every action has an icon of its own, the debugger's included. Done: the debugger toolbar
+(continue, stop, step into, step over, toggle and clear breakpoints, the five panels and reset layout; Help keeps the shared
+help icon, since it is the same action everywhere), covered by ``DebuggerIcons.spec.js``. Not done: the 811 engine operations in
+``ui_descriptors/*/operations.json`` carry no icon (a guess from their names is used), and about 130 interface actions share
+icon keys (for example ``action.view`` by 14 places, ``action.settings`` by 11, ``action.edit`` by 10). A sharing is right when
+the action is the same everywhere (Help, Save) and wrong when two different actions look alike. The remaining work needs an
+owner decision on method (see the report that came with the debugger change).

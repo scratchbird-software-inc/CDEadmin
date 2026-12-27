@@ -35,11 +35,11 @@ import { clearToolBar, hostedByShell, installToolBarBridge, publishToolBar } fro
 // The panels of the lower area, in the order of the icon bar. The shell's icon bar chooses between them (the panel
 // tab strip is hidden when the debugger runs inside the shell).
 const LOWER_PANELS = [
-  {id: PANELS.PARAMETERS, key: 'parameters', label: () => gettext('Parameters'), icon: 'action.section_columns'},
-  {id: PANELS.LOCAL_VARIABLES, key: 'local_variables', label: () => gettext('Local Variables'), icon: 'action.section_indexes'},
-  {id: PANELS.MESSAGES, key: 'messages', label: () => gettext('Messages'), icon: 'action.section_comments'},
-  {id: PANELS.RESULTS, key: 'result', label: () => gettext('Result'), icon: 'action.browse_data'},
-  {id: PANELS.STACK, key: 'stack', label: () => gettext('Stack'), icon: 'action.layers'},
+  {id: PANELS.PARAMETERS, key: 'parameters', label: () => gettext('Parameters'), icon: 'action.debug_parameters_panel'},
+  {id: PANELS.LOCAL_VARIABLES, key: 'local_variables', label: () => gettext('Local Variables'), icon: 'action.debug_variables_panel'},
+  {id: PANELS.MESSAGES, key: 'messages', label: () => gettext('Messages'), icon: 'action.debug_messages_panel'},
+  {id: PANELS.RESULTS, key: 'result', label: () => gettext('Result'), icon: 'action.debug_result_panel'},
+  {id: PANELS.STACK, key: 'stack', label: () => gettext('Stack'), icon: 'action.debug_stack_panel'},
 ];
 
 const StyledBox = styled(Box)(({theme}) => ({
@@ -194,20 +194,20 @@ export function ToolBar() {
     const spec = {
       groups: [
         {id: 'run', label: gettext('Run'), items: [
-          {id: 'start', label: gettext('Continue/Start'), icon: 'action.play', enabled: !off(MENUS.START)},
-          {id: 'step_into', label: gettext('Step into'), icon: 'action.nav_next_row', enabled: !off(MENUS.STEPINTO)},
-          {id: 'step_over', label: gettext('Step over'), icon: 'action.nav_next_page', enabled: !off(MENUS.STEPOVER)},
-          {id: 'stop', label: gettext('Stop'), icon: 'action.stop', enabled: !off(MENUS.STOP)},
+          {id: 'start', label: gettext('Continue/Start'), icon: 'action.debug_continue', enabled: !off(MENUS.START)},
+          {id: 'step_into', label: gettext('Step into'), icon: 'action.debug_step_into', enabled: !off(MENUS.STEPINTO)},
+          {id: 'step_over', label: gettext('Step over'), icon: 'action.debug_step_over', enabled: !off(MENUS.STEPOVER)},
+          {id: 'stop', label: gettext('Stop'), icon: 'action.debug_stop', enabled: !off(MENUS.STOP)},
         ]},
         {id: 'breakpoints', label: gettext('Breakpoints'), items: [
-          {id: 'toggle_breakpoint', label: gettext('Toggle breakpoint'), icon: 'action.pin', enabled: !off(MENUS.TOGGLE_BREAKPOINT)},
-          {id: 'clear_breakpoints', label: gettext('Clear all breakpoints'), icon: 'action.delete', enabled: !off(MENUS.CLEAR_ALL_BREAKPOINT)},
+          {id: 'toggle_breakpoint', label: gettext('Toggle breakpoint'), icon: 'action.debug_toggle_breakpoint', enabled: !off(MENUS.TOGGLE_BREAKPOINT)},
+          {id: 'clear_breakpoints', label: gettext('Clear all breakpoints'), icon: 'action.debug_clear_breakpoints', enabled: !off(MENUS.CLEAR_ALL_BREAKPOINT)},
         ]},
         {id: 'panels', label: gettext('Panels'), items: LOWER_PANELS.map((panel) => (
           {id: `panel_${panel.key}`, label: panel.label(), icon: panel.icon, enabled: true, checked: activePanel === panel.id}
         ))},
         {id: 'view', label: gettext('View'), items: [
-          {id: 'reset_layout', label: gettext('Reset layout'), icon: 'action.refresh', enabled: true},
+          {id: 'reset_layout', label: gettext('Reset layout'), icon: 'action.reset_layout', enabled: true},
           {id: 'help', label: gettext('Help'), icon: 'action.help', enabled: true},
         ]},
       ],

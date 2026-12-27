@@ -1207,6 +1207,121 @@ function NavPrevRowIcon(props) {
   );
 }
 
+function DebugContinueIcon(props) {
+  return (
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" {...props}>
+      <path d="M5.5 5v14" />
+      <path d="M10 5.5 19 12l-9 6.5z" />
+    </svg>
+  );
+}
+
+function DebugStopIcon(props) {
+  return (
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" {...props}>
+      <circle cx="12" cy="12" r="9.5" />
+      <rect x="8.5" y="8.5" width="7" height="7" rx="1" fill="currentColor" />
+    </svg>
+  );
+}
+
+function DebugStepIntoIcon(props) {
+  return (
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" {...props}>
+      <path d="M12 3.5v9" />
+      <path d="m8.5 9.5 3.5 3.5 3.5-3.5" />
+      <circle cx="12" cy="18.5" r="2" fill="currentColor" />
+    </svg>
+  );
+}
+
+function DebugStepOverIcon(props) {
+  return (
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" {...props}>
+      <path d="M4.5 14A7.5 7.5 0 0 1 19.5 14" />
+      <path d="m16.5 11.2 3 2.8 2.8-3" />
+      <circle cx="12" cy="18.5" r="2" fill="currentColor" />
+    </svg>
+  );
+}
+
+function DebugToggleBreakpointIcon(props) {
+  return (
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" {...props}>
+      <circle cx="9" cy="12" r="5" fill="currentColor" />
+      <path d="M17 12h4" />
+    </svg>
+  );
+}
+
+function DebugClearBreakpointsIcon(props) {
+  return (
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" {...props}>
+      <circle cx="9" cy="7.5" r="2.7" fill="currentColor" />
+      <circle cx="9" cy="16.5" r="2.7" fill="currentColor" />
+      <path d="m14.5 5 6 14" />
+    </svg>
+  );
+}
+
+function DebugParametersPanelIcon(props) {
+  return (
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" {...props}>
+      <path d="M4.5 7.5h6M14 7.5h5.5M4.5 16.5h3.5M11.5 16.5h8" />
+      <circle cx="12" cy="7.5" r="1.6" />
+      <circle cx="9.7" cy="16.5" r="1.6" />
+    </svg>
+  );
+}
+
+function DebugVariablesPanelIcon(props) {
+  return (
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" {...props}>
+      <path d="M8.5 4H5v16h3.5M15.5 4H19v16h-3.5" />
+      <path d="m9.8 9.5 4.4 5M14.2 9.5l-4.4 5" />
+    </svg>
+  );
+}
+
+function DebugMessagesPanelIcon(props) {
+  return (
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" {...props}>
+      <path d="M5 5.5h14a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1h-8l-4.5 3.5v-3.5H5a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1z" />
+      <path d="M8 10h8M8 13h5" />
+    </svg>
+  );
+}
+
+function DebugResultPanelIcon(props) {
+  return (
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" {...props}>
+      <rect x="4" y="5" width="16" height="14" rx="2" />
+      <path d="M4 10h16M10 10v9" />
+    </svg>
+  );
+}
+
+function DebugStackPanelIcon(props) {
+  return (
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" {...props}>
+      <rect x="9" y="4.5" width="11" height="4" rx="1" />
+      <rect x="9" y="10" width="11" height="4" rx="1" />
+      <rect x="9" y="15.5" width="11" height="4" rx="1" />
+      <path d="M4.5 5v12.5M3 16l1.5 1.5L6 16" />
+    </svg>
+  );
+}
+
+function ResetLayoutIcon(props) {
+  return (
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" {...props}>
+      <rect x="3.5" y="4.5" width="17" height="15" rx="2" />
+      <path d="M10 4.5v15M10 12h10.5" />
+      <path d="M5.2 8.2h2.6" />
+    </svg>
+  );
+}
+
 function NavNextRowIcon(props) {
   return (
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" {...props}>
@@ -1564,6 +1679,17 @@ const ACTION_COMPONENTS = Object.freeze({
   move_down: MoveDownIcon,
   move_up: MoveUpIcon,
   naming_standards: NamingStandardsIcon,
+  debug_clear_breakpoints: DebugClearBreakpointsIcon,
+  debug_continue: DebugContinueIcon,
+  debug_messages_panel: DebugMessagesPanelIcon,
+  debug_parameters_panel: DebugParametersPanelIcon,
+  debug_result_panel: DebugResultPanelIcon,
+  debug_stack_panel: DebugStackPanelIcon,
+  debug_step_into: DebugStepIntoIcon,
+  debug_step_over: DebugStepOverIcon,
+  debug_stop: DebugStopIcon,
+  debug_toggle_breakpoint: DebugToggleBreakpointIcon,
+  debug_variables_panel: DebugVariablesPanelIcon,
   nav_first: NavFirstIcon,
   nav_last: NavLastIcon,
   nav_next_page: NavNextPageIcon,
@@ -1573,6 +1699,7 @@ const ACTION_COMPONENTS = Object.freeze({
   new: FileAddIcon,
   open: EyeIcon,
   operation: SectionOperationsIcon,
+  reset_layout: ResetLayoutIcon,
   palette_color: ColorPaletteIcon,
   palette_entities: PaletteEntitiesIcon,
   palette_udt: PaletteUdtIcon,
