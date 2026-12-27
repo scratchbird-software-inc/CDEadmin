@@ -209,7 +209,7 @@ class CustomUserMixin(UserMixin):
         return super().has_permission(permission)
 
 
-class User(db.Model, UserMixin):
+class User(db.Model, CustomUserMixin):
     """Define a user object"""
     __tablename__ = 'user'
     id = db.Column(db.Integer, primary_key=True)
