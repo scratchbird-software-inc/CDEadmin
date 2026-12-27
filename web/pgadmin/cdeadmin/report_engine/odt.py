@@ -51,6 +51,10 @@ def _p(inner, style='Body') -> str:
     return '<text:p text:style-name="%s">%s</text:p>' % (style, inner)
 
 
+# Table, column and cell styles are automatic styles: ODF keeps them in content.xml, and LibreOffice ignores them in the common styles of styles.xml
+_TABLE_STYLES = ('<style:style style:name="ReportTable" style:family="table"><style:table-properties style:width="17cm" table:align="left"/></style:style><style:style style:name="ReportCol" style:family="table-column"/><style:style style:name="HeadCell" style:family="table-cell"><style:table-cell-properties fo:background-color="#334e68" fo:border="0.5pt solid #9fb3c8" fo:padding="0.08cm"/></style:style><style:style style:name="Cell" style:family="table-cell"><style:table-cell-properties fo:border="0.5pt solid #9fb3c8" fo:padding="0.08cm"/></style:style>')
+
+
 def _table(columns, rows, name, *, right=()) -> str:
     n = len(columns)
     out = ['<table:table table:name="%s" table:style-name="ReportTable"><table:table-column table:style-name="ReportCol" table:number-columns-repeated="%d"/>' % (name, n)]
@@ -106,10 +110,6 @@ def _styles(look: Style, bands: Bands, meta) -> str:
             '<style:style style:name="Titalic" style:family="text"><style:text-properties fo:font-style="italic"/></style:style>'
             '<style:style style:name="Tbolditalic" style:family="text"><style:text-properties fo:font-weight="bold" fo:font-style="italic"/></style:style>'
             '<style:style style:name="Tcode" style:family="text"><style:text-properties style:font-name="Mono"/></style:style>'
-            '<style:style style:name="ReportTable" style:family="table"><style:table-properties style:width="17cm" table:align="left"/></style:style>'
-            '<style:style style:name="ReportCol" style:family="table-column"/>'
-            '<style:style style:name="HeadCell" style:family="table-cell"><style:table-cell-properties fo:background-color="#334e68" fo:border="0.5pt solid #9fb3c8" fo:padding="0.08cm"/></style:style>'
-            '<style:style style:name="Cell" style:family="table-cell"><style:table-cell-properties fo:border="0.5pt solid #9fb3c8" fo:padding="0.08cm"/></style:style>'
             '<style:style style:name="PageBreak" style:family="paragraph" style:parent-style-name="Standard"><style:paragraph-properties fo:break-before="page"/></style:style>'
             '</office:styles><office:automatic-styles><style:page-layout style:name="Page"><style:page-layout-properties fo:page-width="21cm" fo:page-height="29.7cm" '
             'fo:margin-top="1.8cm" fo:margin-bottom="1.8cm" fo:margin-left="2cm" fo:margin-right="2cm"/><style:header-style/><style:footer-style/></style:page-layout>'
@@ -174,8 +174,8 @@ def write_odt(document, include_sensitive=False, style=None, template=None) -> b
             rows = [(i, e.name, e.role, c.SIGN_OFF_WORDS[e.state], e.at or '', '' if e.version is None else e.version, e.note or '') for i, e in enumerate(block.entries, 1)]
             body.append(_table(('Order', 'Approver', 'Role', 'Decision', 'When', 'Version', 'Note'), rows, 'Table%d' % tables))
             body.append(_p(''))
-    content = ('<?xml version="1.0" encoding="UTF-8"?><office:document-content %s><office:automatic-styles/><office:body><office:text>%s</office:text></office:body></office:document-content>'
-               % (NS, ''.join(body)))
+    content = ('<?xml version="1.0" encoding="UTF-8"?><office:document-content %s><office:automatic-styles>%s</office:automatic-styles><office:body><office:text>%s</office:text></office:body></office:document-content>'
+               % (NS, _TABLE_STYLES, ''.join(body)))
     meta_xml = ('<?xml version="1.0" encoding="UTF-8"?><office:document-meta %s><office:meta><dc:title>%s</dc:title><meta:initial-creator>%s</meta:initial-creator>'
                 '<dc:subject>%s</dc:subject></office:meta></office:document-meta>') % (NS, _t(meta.title), _t(meta.author or 'ScratchRobin'), _t(meta.template_name or 'Report'))
     manifest = ('<?xml version="1.0" encoding="UTF-8"?><manifest:manifest xmlns:manifest="urn:oasis:names:tc:opendocument:xmlns:manifest:1.0" manifest:version="1.2">'

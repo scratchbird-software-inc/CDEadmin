@@ -211,3 +211,13 @@ def test_tables_become_csv_files_and_sheets_with_formula_text_made_safe_numbers_
     assert 'This report has no tables.' in empty['xl/worksheets/sheet1.xml'].decode()
     with pytest.raises(TypeError):
         extract_tables(None)
+
+
+def test_odt_table_styles_are_automatic_styles_in_content_xml():
+    """LibreOffice ignores table, column and cell styles that sit in the common styles of styles.xml (opened in LibreOffice 26.8, 2026-12-27: no borders,
+    no header fill, no repeating header). They belong in content.xml's automatic styles."""
+    package, files = parts_of(write_odt(document(rows=3), template=TEMPLATE))
+    content, styles = files['content.xml'].decode(), files['styles.xml'].decode()
+    for name in ('ReportTable', 'ReportCol', 'HeadCell', 'Cell'):
+        assert 'style:name="%s"' % name in content
+        assert 'style:name="%s"' % name not in styles
