@@ -39,6 +39,8 @@ export function buildPmTiB({pfx, state: s, available, handlers: h}) {
   const refresh = reg('customise.refresh', 'tib.refresh', gettext('Refresh'), () => h.refresh(), gettext('Read the lists again'));
   const left = reg('view.left', 'tib.pane_primary', gettext('Navigator'), () => h.toggleLeftDrawer(), gettext('Show or hide the Work Navigator'));
 
+  const right = reg('view.right', 'tib.pane_secondary', gettext('Properties'), () => h.toggleRightDrawer(), gettext('Show or hide the chosen asset with its history and relationships'));
+
   // Assets tab
   const newAsset = cmd('asset.new', 'tib.record_insert', gettext('New asset'), 'asset.add', gettext('Add the asset named in the New asset name box'), gettext('Type the new asset\'s name above the grid first'));
   const editTypes = wait('asset.types', 'tib.edit_item', gettext('Edit types'), WAITS.types);
@@ -82,9 +84,9 @@ export function buildPmTiB({pfx, state: s, available, handlers: h}) {
     ...[surfaceTab].filter(Boolean),
     {id: `${pfx}.tab.view`, label: gettext('View'), groups: [
       group('go', gettext('Go to'), [home, assets, importTab]),
-      group('drawers', gettext('Drawers'), [left])]},
+      group('drawers', gettext('Drawers'), [left, right])]},
   ];
-  return {actions, ribbonTabs, ids: {home, assets, importTab, customise, refresh, left, newAsset, del, importBtn, exportBtn, bulk, choose, back, next}};
+  return {actions, ribbonTabs, ids: {home, assets, importTab, customise, refresh, left, right, newAsset, del, importBtn, exportBtn, bulk, choose, back, next}};
 }
 
 // A menu is listed only with the items that work on the screen open, so none is greyed without a reason (docs/UI_PATTERNS.md section 5).
@@ -98,7 +100,7 @@ export function buildPmMenus(pfx, ids, available) {
       available.has('asset.bulk.apply') && item(ids.bulk, gettext('Apply bulk change'), 'tib.hybrid_edit', 60)])},
     available.has('import.choose') && {name: 'pm-import', label: gettext('Import'), index: 20, items: keep([item(ids.choose, gettext('Choose file'), 'tib.import_data', 10),
       available.has('import.cancel') && item(ids.back, gettext('Start again'), 'tib.rollback', 20), available.has('import.apply') && item(ids.next, gettext('Import the rows'), 'tib.nav_next_row', 30)])},
-    {name: 'pm-view', label: gettext('View'), index: 30, items: [item(ids.home, gettext('Home'), 'tib.home', 10), item(ids.left, gettext('Navigator'), 'tib.pane_primary', 20),
+    {name: 'pm-view', label: gettext('View'), index: 30, items: [item(ids.home, gettext('Home'), 'tib.home', 10), item(ids.left, gettext('Navigator'), 'tib.pane_primary', 20), item(ids.right, gettext('Properties'), 'tib.pane_secondary', 25),
       item(ids.customise, gettext('Customise this Home'), 'tib.settings', 30), item(ids.refresh, gettext('Refresh'), 'tib.refresh', 40)]},
   ];
   return menus.filter((menu) => menu && menu.items.length);

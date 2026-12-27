@@ -15,14 +15,14 @@ import {buildPmMenus, buildPmTiB} from 'sources/cdeadmin_ui/modules/project_mana
 import {pmCommands} from 'sources/cdeadmin_ui/modules/project_manager/pmCommands';
 import {TIB_THREE_TONE_COMPONENTS} from 'sources/cdeadmin_ui/icons/tibThreeToneCatalog';
 
-const handlers = {home() {}, assets() {}, importAssets() {}, customise() {}, refresh() {}, toggleLeftDrawer() {}, run: jest.fn()};
+const handlers = {home() {}, assets() {}, importAssets() {}, customise() {}, refresh() {}, toggleLeftDrawer() {}, toggleRightDrawer() {}, run: jest.fn()};
 const build = (tab, names = []) => buildPmTiB({pfx: 'p.1', state: {tab}, available: new Set(names), handlers});
 const label = (b, c) => b.actions.find((a) => a.id === (typeof c === 'string' ? c : c.actionId || c.id)).defaultText;
 const tabs = (b) => Object.fromEntries(b.ribbonTabs.map((t) => [t.label, t.groups.map((g) => `${g.label} (${g.controls.map((c) => label(b, c)).join(', ')})`)]));
 
 describe('Project Manager icon bar', () => {
   it('has Home and View on the Home', () => {
-    expect(tabs(build('home'))).toEqual({Home: ['Start (Assets, Import)', 'Customise (Customise this Home, Refresh)'], View: ['Go to (Home, Assets, Import)', 'Drawers (Navigator)']});
+    expect(tabs(build('home'))).toEqual({Home: ['Start (Assets, Import)', 'Customise (Customise this Home, Refresh)'], View: ['Go to (Home, Assets, Import)', 'Drawers (Navigator, Properties)']});
   });
   it('adds the Assets tab with the specified groups', () => {
     expect(tabs(build('assets')).Assets).toEqual(['Asset (New asset, Edit types, Delete)', 'Spreadsheet (Import, Export, Paste)', 'Edit (Bulk change, Fill down, History)',
@@ -71,5 +71,22 @@ describe('Project Manager icon bar', () => {
     expect(fn).toHaveBeenCalledWith(1);
     off();
     expect(pmCommands.run('x.test')).toBe(false);
+  });
+});
+
+describe('Project Manager right drawer', () => {
+  const React = require('react');
+  const {render, screen, act} = require('@testing-library/react');
+  const ProjectManagerRightDrawer = require('sources/cdeadmin_ui/modules/project_manager/ProjectManagerRightDrawer').default;
+  const {workSelection} = require('sources/cdeadmin_ui/modules/project_manager/workSelection');
+  it('says no asset is chosen, then shows the one chosen with Details', async () => {
+    workSelection.reset();
+    const client = {asset: jest.fn().mockResolvedValue({id: 'a1', name: 'Web cert', version: 1, values: {}}), history: jest.fn().mockResolvedValue([]), relationships: jest.fn().mockResolvedValue({links: [], linked_from: []})};
+    render(React.createElement(ProjectManagerRightDrawer, {client}));
+    expect(screen.getByRole('note')).toHaveTextContent('No asset is chosen');
+    await act(async () => { workSelection.set({asset: {id: 'a1', name: 'Web cert', version: 1, values: {}}}); });
+    expect(await screen.findByTestId('pm-right-drawer')).toBeInTheDocument();
+    expect(client.history).toHaveBeenCalledWith('a1');
+    await act(async () => { workSelection.reset(); });
   });
 });

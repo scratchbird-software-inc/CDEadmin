@@ -102,6 +102,7 @@ import {MODULES_WITH_HOME} from './cdeadmin_ui/shell/moduleCatalog';
 import {HealthReporterHome} from './cdeadmin_ui/shell/home/ModuleHomes';
 import DesignPlanningSurface from './cdeadmin_ui/modules/design_planning/DesignPlanningSurface';
 import DesignNavigator from './cdeadmin_ui/modules/design_planning/DesignNavigator';
+import ProjectManagerRightDrawer from './cdeadmin_ui/modules/project_manager/ProjectManagerRightDrawer';
 import DesignRightDrawer from './cdeadmin_ui/modules/design_planning/DesignRightDrawer';
 import DeveloperStreams from './cdeadmin_ui/modules/data_developer/DeveloperStreams';
 import DeveloperRightDrawer from './cdeadmin_ui/modules/data_developer/DeveloperRightDrawer';
@@ -4763,9 +4764,9 @@ function Layouts({browser: _browser, platform, topBarMode = 'menu'}) {
         supportsLeftDrawer: appId === 'project-manager' || appId === 'reporting' || appId === 'design-planning' || appId === 'data-developer',
         leftDrawerTitle: appId === 'project-manager' ? gettext('Work Navigator') : appId === 'reporting' ? gettext('Report Library') : appId === 'design-planning' ? gettext('Design Navigator') : appId === 'data-developer' ? gettext('Streams') : undefined,
         renderLeftDrawer: appId === 'project-manager' ? () => <WorkNavigator /> : appId === 'reporting' ? () => <ReportNavigator /> : appId === 'design-planning' ? () => <DesignNavigator client={designStoreClient} /> : appId === 'data-developer' ? () => <DeveloperStreams /> : undefined,
-        supportsRightDrawer: appId === 'reporting' || appId === 'design-planning' || appId === 'data-developer',
+        supportsRightDrawer: appId === 'project-manager' || appId === 'reporting' || appId === 'design-planning' || appId === 'data-developer',
         supportsTabbedIconBar: appId === 'project-manager' || appId === 'reporting' || appId === 'design-planning' || appId === 'data-developer',
-        renderRightDrawer: appId === 'reporting' ? () => <ReportRightDrawer /> : appId === 'design-planning' ? () => <DesignRightDrawer client={designStoreClient} /> : appId === 'data-developer' ? () => <DeveloperRightDrawer /> : undefined,
+        renderRightDrawer: appId === 'project-manager' ? () => <ProjectManagerRightDrawer /> : appId === 'reporting' ? () => <ReportRightDrawer /> : appId === 'design-planning' ? () => <DesignRightDrawer client={designStoreClient} /> : appId === 'data-developer' ? () => <DeveloperRightDrawer /> : undefined,
         renderWorkArea: () => {
           if (appId === 'project-manager') return <ProjectManagerSurface appId={appId} />;
           if (appId === 'data-developer') return <DataDeveloperSurface appId={appId} />;

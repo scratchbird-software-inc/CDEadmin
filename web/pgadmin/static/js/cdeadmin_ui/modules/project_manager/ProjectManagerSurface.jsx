@@ -24,7 +24,6 @@ import {pmCommands, usePmCommands} from './pmCommands';
 import {buildPmMenus, buildPmTiB} from './projectManagerTib';
 import ProjectManagerHome from './ProjectManagerHome';
 import AssetGrid from './AssetGrid';
-import AssetDetails from './AssetDetails';
 import AssetImport from './AssetImport';
 import {WorkClient} from './workClient';
 import {useWorkSelection, workSelection} from './workSelection';
@@ -34,7 +33,6 @@ const TABS = [['home', 'Home'], ['assets', 'Assets'], ['import', 'Import']];
 export default function ProjectManagerSurface({appId = 'project-manager', client}) {
   const selection = useWorkSelection();
   const [types, setTypes] = useState([]);
-  const [details, setDetails] = useState(null);
   const work = useMemo(() => client || new WorkClient(), [client]);
   const tab = selection.tab;
   const type = types.find((item) => item.id === selection.typeId) || null;
@@ -44,7 +42,7 @@ export default function ProjectManagerSurface({appId = 'project-manager', client
     home: () => workSelection.set({tab: 'home'}), assets: () => workSelection.set({tab: 'assets'}), importAssets: () => workSelection.set({tab: 'import'}),
     refresh: () => workSelection.changed(),
     customise: () => { workSelection.set({tab: 'home'}); setTimeout(() => window.dispatchEvent(new CustomEvent(HOME_CUSTOMISE_EVENT, {detail: {moduleId: appId}})), 0); },
-    toggleLeftDrawer: () => shell?.toggleLeftDrawer?.(),
+    toggleLeftDrawer: () => shell?.toggleLeftDrawer?.(), toggleRightDrawer: () => shell?.actionsRegistry?.execute?.('shell.right_drawer.toggle'),
     run: (name) => pmCommands.run(name),
   };
   const where = {home: gettext('Home'), assets: gettext('Assets'), import: gettext('Import')}[tab] || '';
@@ -56,7 +54,7 @@ export default function ProjectManagerSurface({appId = 'project-manager', client
     },
   });
   const changed = useCallback(() => workSelection.changed(), []);
-  const chooseType = useCallback((id) => { workSelection.set({typeId: id}); setDetails(null); }, []);
+  const chooseType = useCallback((id) => { workSelection.set({typeId: id, asset: null}); }, []);
   return (
     <Box data-testid="project-manager-surface">
       <Box role="tablist" aria-label="Project Manager" sx={{display: 'flex', gap: 1, padding: 1}}>
@@ -68,9 +66,7 @@ export default function ProjectManagerSurface({appId = 'project-manager', client
       {tab === 'assets' ? (
         <>
           <AssetGrid client={work} typeId={selection.typeId} onTypeChange={chooseType} onChanged={changed}
-            onTypesLoaded={setTypes} onOpenDetails={setDetails} />
-          {details ? <Box sx={{padding: 2}}><AssetDetails key={details.id} client={work} asset={details}
-            onClose={() => setDetails(null)} onChanged={changed} /></Box> : null}
+            onTypesLoaded={setTypes} onOpenDetails={(row) => workSelection.set({asset: row})} />
         </>
       ) : null}
       {tab === 'import' ? <AssetImport client={work} type={type} onChanged={changed} /> : null}

@@ -193,7 +193,7 @@ describe('WorkNavigator and the surface', () => {
     await waitFor(() => expect(client.types).toHaveBeenCalledTimes(2));                                   // counts follow changes
   });
 
-  it('shows the Import tab for the type the navigator chose and opens details from a row', async () => {
+  it('shows the Import tab for the type the navigator chose and hands the row chosen with Details to the right drawer', async () => {
     const assets = [{id: 'a1', name: 'alpha', values: {}, version: 1, status: {state: 'ok'}}];
     const client = {
       types: jest.fn().mockResolvedValue([TYPE]), assets: jest.fn().mockResolvedValue({total: 1, assets}),
@@ -205,7 +205,8 @@ describe('WorkNavigator and the surface', () => {
     render(<Surface client={client} />);
     await screen.findByRole('table', {name: 'Server assets'});
     fireEvent.click(screen.getByRole('button', {name: 'Details of alpha'}));
-    expect(await screen.findByRole('region', {name: 'Details of alpha'})).toBeInTheDocument();
+    await waitFor(() => expect(workSelection.get().asset?.id).toBe('a1'));
+    expect(screen.queryByRole('region', {name: 'Details of alpha'})).toBeNull();
     fireEvent.click(screen.getByRole('tab', {name: 'Import'}));
     expect(await screen.findByText('Import into Server')).toBeInTheDocument();
     expect(client.importBatches).toHaveBeenCalledWith('t1');
