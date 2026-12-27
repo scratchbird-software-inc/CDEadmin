@@ -42,6 +42,7 @@ import { computeMon, monCaption, monFraction, monNumber } from '../../profiles/s
 import { computeSlr, slrCaption, slrMargin } from '../../profiles/src/slr.js';
 import { computeQfd, qfdBand, qfdCaption, qfdNumber } from '../../profiles/src/qfd.js';
 import { computeKano, kanoCaption, KANO_ANSWERS, KANO_CATEGORIES } from '../../profiles/src/kano.js';
+import { computeCohort, cohortCaption } from '../../profiles/src/cohort.js';
 import { computeSpag, spagCaption, spagLengthText } from '../../profiles/src/spag.js';
 import { computeCheck, checkCaption, checkNumber, tallyStrokes, tallyWidth, TALLY_HEIGHT, TALLY_OVERSHOOT } from '../../profiles/src/check.js';
 import { computeMvote, mvoteCaption, mvoteItemCount, mvoteVoterCount, mvoteNumber } from '../../profiles/src/mvote.js';
@@ -7859,6 +7860,152 @@ function kanoModel(entries, all, frame, viewProperties, view) {
     return [...cellOut.slice(0, 3), ...panelOut, ...cellOut.slice(3), captionOut, ...noteOut];
 }
 /**
+ * cohort.retention@1 (catalogue C159): one cohort retention matrix. A caption strip (c cohorts, p periods) stands on top; under it one table: a heading (Cohort, Size and the period heading, for example Period (month), over the
+ * numbers of the periods), one row for each cohort in the order written (its label, its size as n = size, and one cell for each period from the smallest to the largest period written anywhere: the count and the percent as
+ * "n (p%)", shaded on one ramp from 0 to 100 percent; a period not written is a blank cell) and the row all cohorts (for each period the sum of the counts and the percent of the sum of the sizes, over only the cohorts that have that
+ * period written). Under it a legend of the ramp, a list of the notes of cohorts and periods, and a list of what is written but not drawn as a cell. The cells, the totals and the checks come from computeCohort (the rules are in COHORT-RULES.md);
+ * the matrix writes down what the author wrote and derives only percentages. Every number is a fixed constant or the label estimate (graphLabelBounds), so each program can compute the same picture: the arithmetic is in rendering-cohort.md. Notes stand to the right.
+ */
+function cohortRetention(entries, all, frame, viewProperties, view) {
+    const options = object(pathValue(viewProperties, 'projection.options'));
+    const nodes = entries.filter(e => e.definition.record.category !== 'relation');
+    const objects = nodes.filter(n => n.definition.record.role === 'object'), cohortsIn = nodes.filter(n => n.definition.record.role === 'container'), notesIn = nodes.filter(n => n.definition.record.role === 'note');
+    const key = (e) => refKey(e.definition.ref), byKey = new Map(cohortsIn.map(c => [key(c), c]));
+    const members = (e) => memberRecords(e, all).map(m => refKey(m.ref));
+    const result = computeCohort(cohortsIn.map(c => { const x = object(metadata(c.definition.record, 'x_cohort')); return { key: key(c), title: titleOf(c.definition.record), kind: x.kind, size: x.size, note: x.note, members: members(c) }; }), objects.map(n => { const x = object(metadata(n.definition.record, 'x_cohort')); return { key: key(n), title: typeof n.definition.record.title === 'string' ? n.definition.record.title : '', kind: x.kind, period: x.period, count: x.count, note: x.note, members: members(n) }; }));
+    const trimmed = (v) => typeof v === 'string' ? v.trim() : '', periodLabel = trimmed(options.period_label) || 'Period', periodUnit = trimmed(options.period_unit);
+    const PAD = 12, CELL_PAD = 6, TITLE = 13, TITLE_LINE = 17, TEXT = 12, LINE = 15, SMALL = 11, SMALL_LINE = 14, BLOCK_GAP = 16, HEAD = 15, MIN_NAME = 120, MIN_SIZE = 72, MIN_COL = 76, ROW_MIN = 32, HEAD_ROW = 24, STEPS = 11, STEP_W = 22, STEP_H = 16, LEGEND_GAP = 8;
+    const ink = '#1e293b', line_ = '#94a3b8', pale = '#cbd5e1', white = '#ffffff';
+    // The ramp: one hue, a straight line in each colour channel (rounded) from the 0 percent colour to the 100 percent colour. The text of a cell takes the ink of the theme (resolvedText), so the ramp is chosen to keep that ink readable (4.5 to 1 or more): from a light blue to a mid blue
+    // under a light theme (dark ink), and from a deep blue to a mid-dark blue under a dark theme (light ink). Every filled cell is an item of its own.
+    const dark = themeInfo(pathValue(viewProperties, 'style.theme'))?.dark === true, RAMP0 = dark ? [10, 36, 60] : [200, 224, 242], RAMP1 = dark ? [42, 110, 163] : [102, 163, 210];
+    const hex = (c) => '#' + c.map(v => v.toString(16).padStart(2, '0')).join('');
+    const shade = (percent) => { const t = Math.max(0, Math.min(100, percent)) / 100; return RAMP0.map((a, i) => Math.round(a + (RAMP1[i] - a) * t)); };
+    const wrap = (text, limit, size) => {
+        const lines = [];
+        let current = '';
+        for (const word of text.split(/\s+/).filter(Boolean)) {
+            if (current && graphLabelBounds(current + ' ' + word, 0, 0, size).width > limit) {
+                lines.push(current);
+                current = word;
+            }
+            else
+                current = current ? current + ' ' + word : word;
+        }
+        if (current)
+            lines.push(current);
+        return lines;
+    };
+    const widest = (text, size) => Math.max(0, ...text.split(/\s+/).filter(Boolean).map(w => Math.ceil(graphLabelBounds(w, 0, 0, size).width)));
+    const whole = (text, size) => Math.ceil(graphLabelBounds(text, 0, 0, size).width);
+    const out = [], cellsOut = [];
+    const owner = objects[0] ?? cohortsIn[0] ?? nodes[0];
+    if (!owner)
+        return out;
+    const left = frame.x + 32, top = frame.y + 64, rows = result.cohorts, columns = result.columns;
+    const percentText = (p) => p === undefined ? 'n/a' : p + '%', cellText = (count, p) => `${count} (${percentText(p)})`;
+    const caption = cohortCaption(rows.length, columns.length), captionW = whole(caption, 13) + 16;
+    // The columns: the name column, the size column and one column of one width for every period.
+    const sizeText = (r) => r.size !== undefined ? 'n = ' + r.size : r.sizeWritten ? 'n = ' + r.sizeWritten : 'size not written';
+    const CAP = 'weighted, cohorts with this period only', ALL = 'All cohorts';
+    const nameW = Math.max(MIN_NAME, 2 * CELL_PAD + Math.max(widest(ALL, TITLE), widest(CAP, SMALL), widest('Cohort', SMALL), ...rows.map(r => Math.max(widest(r.title, TITLE), widest(r.badKind ? 'Kind not read: ' + r.badKind : '', SMALL)))));
+    const sizeW = Math.max(MIN_SIZE, 2 * CELL_PAD + Math.max(widest('Size', SMALL), ...rows.map(r => widest(sizeText(r), SMALL))));
+    const cellTexts = [...rows.flatMap(r => [...r.cells.values()].map(c => cellText(c.count, c.percent))), ...result.totals.map(t => cellText(t.count, t.percent)), ...result.totals.map(t => 'of ' + t.size)];
+    const colW = columns.length ? Math.max(MIN_COL, 2 * CELL_PAD + Math.max(...cellTexts.map(t => whole(t, TEXT)), ...columns.map(p => whole(String(p), TEXT)))) : 0;
+    const tableW = nameW + sizeW + colW * columns.length, periodHead = periodLabel + (periodUnit ? ` (${periodUnit})` : '');
+    const headLines = columns.length ? wrap(periodHead, colW * columns.length - 2 * CELL_PAD, SMALL) : [];
+    const head1 = Math.max(HEAD_ROW, 2 * CELL_PAD + SMALL_LINE * Math.max(1, headLines.length)), headH = columns.length ? head1 + HEAD_ROW : head1;
+    const wide = Math.max(tableW, captionW, STEPS * STEP_W + 2 * 40 + 24, 360), bandText = wide - 2 * PAD;
+    let y = top;
+    // The caption on top.
+    const strip = { x: left, y, width: captionW, height: 28 };
+    out.push(mark(owner, view, 'cohort-summary', strip, [rounded(strip, '#f8fafc', line_, 6, 1), label(caption, strip.x + 8, strip.y + 19, 13, ink, { 'font-weight': 600 })], caption));
+    y += 28 + BLOCK_GAP;
+    const colX = (c) => left + nameW + sizeW + colW * c;
+    if (rows.length) {
+        // The heading: the cohort cell and the size cell stand over both heading rows; the period heading spans every period column; under it the numbers.
+        const hp = [];
+        const cell = (b, text, size, fill, bold, centre) => { hp.push(rounded(b, fill, pale, 4, 1)); text.forEach((l, j) => hp.push(label(l, centre ? b.x + b.width / 2 : b.x + CELL_PAD, b.y + CELL_PAD + size + (size === SMALL ? SMALL_LINE : LINE) * j, size, ink, { ...(bold ? { 'font-weight': 700 } : {}), ...(centre ? { 'text-anchor': 'middle' } : {}) }))); };
+        cell({ x: left, y, width: nameW, height: headH }, ['Cohort'], SMALL, '#f1f5f9', true, false);
+        cell({ x: left + nameW, y, width: sizeW, height: headH }, ['Size'], SMALL, '#f1f5f9', true, false);
+        if (columns.length) {
+            cell({ x: colX(0), y, width: colW * columns.length, height: head1 }, headLines, SMALL, '#f1f5f9', true, true);
+            columns.forEach((p, c) => cell({ x: colX(c), y: y + head1, width: colW, height: HEAD_ROW }, [String(p)], SMALL, '#f1f5f9', true, true));
+        }
+        out.push(mark(owner, view, 'cohort-head', { x: left, y, width: tableW, height: headH }, hp, 'Columns: Cohort, Size' + (columns.length ? ', ' + periodHead + ' ' + columns.join(', ') : '')));
+        y += headH;
+        rows.forEach((r, i) => {
+            const nameLines = wrap(r.title, nameW - 2 * CELL_PAD, TITLE), kindLines = r.badKind ? wrap('Kind not read: ' + r.badKind, nameW - 2 * CELL_PAD, SMALL) : [];
+            const sizeLines = wrap(sizeText(r), sizeW - 2 * CELL_PAD, SMALL);
+            const height = Math.max(ROW_MIN, 2 * CELL_PAD + TITLE_LINE * nameLines.length + SMALL_LINE * kindLines.length, 2 * CELL_PAD + SMALL_LINE * sizeLines.length), rb = { x: left, y, width: tableW, height }, prims = [];
+            prims.push(rounded({ x: left, y, width: nameW, height }, '#f1f5f9', pale, 4, 1), rounded({ x: left + nameW, y, width: sizeW, height }, '#f1f5f9', pale, 4, 1));
+            nameLines.forEach((l, j) => prims.push(label(l, left + CELL_PAD, y + CELL_PAD + TITLE + TITLE_LINE * j, TITLE, ink, { 'font-weight': 700 })));
+            kindLines.forEach((l, j) => prims.push(label(l, left + CELL_PAD, y + CELL_PAD + TITLE_LINE * nameLines.length + SMALL + SMALL_LINE * j, SMALL, ink, { opacity: .8 })));
+            sizeLines.forEach((l, j) => prims.push(label(l, left + nameW + CELL_PAD, y + CELL_PAD + SMALL + SMALL_LINE * j, SMALL, ink)));
+            columns.forEach((p, c) => {
+                const cellB = { x: colX(c), y, width: colW, height }, v = r.cells.get(p);
+                if (!v) {
+                    prims.push(rounded(cellB, white, pale, 4, 1));
+                    return;
+                }
+                const fill = v.exact === undefined ? [255, 255, 255] : shade(v.exact), text = cellText(v.count, v.percent);
+                cellsOut.push(mark(owner, view, `cohort-cell-${i}-${c}`, cellB, [rounded(cellB, hex(fill), pale, 4, 1), label(text, colX(c) + colW / 2, y + height / 2 + 4, TEXT, ink, { 'text-anchor': 'middle' })], `${r.title}, ${periodLabel} ${p}: ${text}`));
+            });
+            const el = byKey.get(r.key), d = `${r.title}, ${sizeText(r)}: ` + (columns.map(p => { const v = r.cells.get(p); return v ? `${p} ${cellText(v.count, v.percent)}` : ''; }).filter(Boolean).join(', ') || 'no period');
+            out.push(el ? changed(el, rb, prims, d) : mark(owner, view, `cohort-row-${i}`, rb, prims, d));
+            y += height;
+        });
+        // The row all cohorts: the label and the words that say how it is weighted, then for each period the sum of the counts with the percent of the sum of the sizes and, smaller, of how many members.
+        if (columns.length) {
+            const nameLines = wrap(ALL, nameW - 2 * CELL_PAD, TITLE), capLines = wrap(CAP, nameW - 2 * CELL_PAD, SMALL);
+            const height = Math.max(ROW_MIN + SMALL_LINE, 2 * CELL_PAD + TITLE_LINE * nameLines.length + SMALL_LINE * capLines.length), rb = { x: left, y, width: tableW, height }, prims = [];
+            prims.push(rounded({ x: left, y, width: nameW, height }, '#f1f5f9', pale, 4, 1), rounded({ x: left + nameW, y, width: sizeW, height }, '#f1f5f9', pale, 4, 1));
+            nameLines.forEach((l, j) => prims.push(label(l, left + CELL_PAD, y + CELL_PAD + TITLE + TITLE_LINE * j, TITLE, ink, { 'font-weight': 700 })));
+            capLines.forEach((l, j) => prims.push(label(l, left + CELL_PAD, y + CELL_PAD + TITLE_LINE * nameLines.length + SMALL + SMALL_LINE * j, SMALL, ink, { opacity: .8 })));
+            result.totals.forEach((t, c) => {
+                const cellB = { x: colX(c), y, width: colW, height }, fill = t.exact === undefined ? [255, 255, 255] : shade(t.exact), text = cellText(t.count, t.percent);
+                cellsOut.push(mark(owner, view, `cohort-all-${c}`, cellB, [rounded(cellB, hex(fill), pale, 4, 1), label(text, colX(c) + colW / 2, y + height / 2 - 2, TEXT, ink, { 'text-anchor': 'middle' }), label('of ' + t.size, colX(c) + colW / 2, y + height / 2 + SMALL_LINE - 1, SMALL, ink, { 'text-anchor': 'middle' })], `${ALL}, ${periodLabel} ${t.period}: ${text} of ${t.size}`));
+            });
+            out.push(mark(owner, view, 'cohort-all', rb, prims, ALL + ' (' + CAP + '): ' + result.totals.map(t => `${t.period} ${cellText(t.count, t.percent)} of ${t.size}`).join(', ')));
+            y += height;
+        }
+        // The legend: the ramp as eleven swatches (0, 10, ... 100 percent) between the words 0% and 100%.
+        y += BLOCK_GAP;
+        const lp = [], zeroW = whole('0%', SMALL), hundredW = whole('100%', SMALL), rampX = left + zeroW + LEGEND_GAP;
+        lp.push(label('0%', left, y + STEP_H - 3, SMALL, ink));
+        for (let k = 0; k < STEPS; k++)
+            lp.push(rounded({ x: rampX + k * STEP_W, y, width: STEP_W, height: STEP_H }, hex(shade(k * 10)), pale, 0, 1));
+        lp.push(label('100%', rampX + STEPS * STEP_W + LEGEND_GAP, y + STEP_H - 3, SMALL, ink));
+        const keyX = rampX + STEPS * STEP_W + LEGEND_GAP + hundredW + 16, keyLines = wrap('Shade: the count divided by the size of the cohort, from 0% to 100% (a figure above 100% is shaded as 100%).', Math.max(120, left + wide - keyX), SMALL);
+        keyLines.forEach((l, j) => lp.push(label(l, keyX, y + SMALL + SMALL_LINE * j - 1, SMALL, ink, { opacity: .8 })));
+        const legendH = Math.max(STEP_H, SMALL_LINE * keyLines.length);
+        out.push(mark(owner, view, 'cohort-legend', { x: left, y, width: wide, height: legendH }, lp, 'Shade from 0% to 100%'));
+        y += legendH;
+    }
+    // A section heading with its lines (notes, and what is written but not drawn as a cell).
+    const section = (title, id, lines) => {
+        if (!lines.length)
+            return;
+        y += BLOCK_GAP;
+        const wrapped = lines.map(l => wrap(l, bandText, SMALL)), h = HEAD + 6 + wrapped.reduce((a, w) => a + SMALL_LINE * w.length + 2, 0), p = [label(title, left, y + HEAD, HEAD, ink, { 'font-weight': 700 })];
+        let ly = y + HEAD + 6;
+        wrapped.forEach(w => { w.forEach((l, j) => p.push(label(l, left + PAD, ly + SMALL + SMALL_LINE * j, SMALL, ink))); ly += SMALL_LINE * w.length + 2; });
+        out.push(mark(owner, view, id, { x: left, y, width: wide, height: h }, p, title + ': ' + lines.join(' ')));
+        y += h;
+    };
+    section('Notes', 'cohort-notes', rows.flatMap(r => [...(r.note ? [`${r.title}: ${r.note}`] : []), ...r.periodNotes.map(n => `${r.title}, ${periodLabel.toLowerCase()} ${n.period}: ${n.note}`)]));
+    section('Not drawn in the matrix', 'cohort-undrawn', [...rows.flatMap(r => r.notDrawn.map(t => `${r.title}: ${t}`)), ...result.outside.map(t => `Outside every cohort: ${t}`), ...result.other.map(o => `${o.title || 'Untitled'} (kind written: ${o.kind})`)]);
+    let noteY = top;
+    for (const nt of notesIn) {
+        const b = { x: left + wide + 24, y: noteY, width: 220, height: nt.item.bounds.height || 80 };
+        noteY += b.height + 20;
+        const dx = b.x - nt.item.bounds.x, dy = b.y - nt.item.bounds.y;
+        const moved = (q) => q.kind === 'text' ? { ...q, runs: q.runs.map(r => ({ ...r, x: r.x + dx, y: r.y + dy })) } : q.kind === 'rect' || q.kind === 'ellipse' ? { ...q, bounds: { ...q.bounds, x: q.bounds.x + dx, y: q.bounds.y + dy } } : q;
+        out.push(changed(nt, b, nt.item.primitives.length ? nt.item.primitives.map(moved) : [box(b, '#fff7d6', '#d4b84a', 1)], titleOf(nt.definition.record)));
+    }
+    return [...out, ...cellsOut];
+}
+/**
  * okr.tree@1 (catalogue C014): one OKR tree. A band names the review period; the objectives stand in a row beneath it (placed by the tree layout of the standard,
  * rendering-layout.md section 5), and under each objective its key results and initiatives are stacked in the order written, each key result followed by its
  * initiatives. The kinds, the checks, the progress of each key result (the one linear formula) and the counts come from computeOkr (the rules are in OKR-RULES.md).
@@ -10698,6 +10845,8 @@ export function projectGraphProfile(snapshot, view, entries, options = {}) {
         return { entries: resolvedText(spagDiagram(entries, all, frame, options.viewProperties ?? view.record, view), profile), diagnostics, unavailable };
     if (profile === 'kano.model@1')
         return { entries: resolvedText(kanoModel(entries, all, frame, options.viewProperties ?? view.record, view), profile), diagnostics, unavailable };
+    if (profile === 'cohort.retention@1')
+        return { entries: resolvedText(cohortRetention(entries, all, frame, options.viewProperties ?? view.record, view), profile), diagnostics, unavailable };
     if (profile === 'mvote.record@1')
         return { entries: resolvedText(mvoteRecord(entries, all, frame, options.viewProperties ?? view.record, view), profile), diagnostics, unavailable };
     if (profile === 'brain.record@1')

@@ -1,7 +1,7 @@
 {
   "format": "ddn-language-chunks-1",
   "english": {
-    "keys": 2191
+    "keys": 2193
   },
   "languages": [
     {
@@ -9,36 +9,36 @@
       "name": "Čeština",
       "draft": true,
       "file": "languages/cs.js",
-      "keys": 2215,
-      "rawBytes": 158317,
-      "sha256": "4fa3486d0df561d0880a98e6ce0c3bd5a07aa8be958bdcdfdb65496c92381c59"
+      "keys": 2217,
+      "rawBytes": 158514,
+      "sha256": "b093dcb000351c2f54dc0a6bb0e7ea56d68f91eccde4f5e3395109ebb20ffbc7"
     },
     {
       "locale": "de",
       "name": "Deutsch",
       "draft": true,
       "file": "languages/de.js",
-      "keys": 2191,
-      "rawBytes": 163125,
-      "sha256": "33fd911e09227bef3db611fb75b24b4d5351c35cc7eb00fa29d0c5bf98b58c70"
+      "keys": 2193,
+      "rawBytes": 163314,
+      "sha256": "6429b57e40e7770849027fe5be217c7275d135d42d8b9dca446ae900e4289da3"
     },
     {
       "locale": "es",
       "name": "Español",
       "draft": true,
       "file": "languages/es.js",
-      "keys": 2203,
-      "rawBytes": 163031,
-      "sha256": "80036cc367ce010ac95d1c24dd539191fc5acb636112b6775a8ccb46334574c4"
+      "keys": 2205,
+      "rawBytes": 163233,
+      "sha256": "c843ba77de609eac4733bea880773cf4a20c44c7ffd8e042829349155a86c5fd"
     },
     {
       "locale": "fr",
       "name": "Français",
       "draft": true,
       "file": "languages/fr.js",
-      "keys": 2203,
-      "rawBytes": 168091,
-      "sha256": "be727b5f07a2948a584306f0e4c64c877b176dd3e24d2d7fb2dc8c1a457f9124"
+      "keys": 2205,
+      "rawBytes": 168309,
+      "sha256": "af8f111fd386e883b55a2f02083b146ea231e7d40d98779ea1734f4e6e1560ab"
     },
     {
       "locale": "hi",
@@ -47,45 +47,45 @@
       "file": "languages/hi.js",
       "fontFile": "languages/hi-font.js",
       "fontBytes": 108772,
-      "keys": 2191,
-      "rawBytes": 276113,
-      "sha256": "546815e91dd5287e0027a8df028982f247bb9e11bbceea9f6c12165b0e4f50d5"
+      "keys": 2193,
+      "rawBytes": 276453,
+      "sha256": "78b4d41e37b68c924e6dc3192e5e43ef44452e73d542afb312e5484fb386bfcb"
     },
     {
       "locale": "id",
       "name": "Bahasa Indonesia",
       "draft": true,
       "file": "languages/id.js",
-      "keys": 2179,
-      "rawBytes": 154087,
-      "sha256": "624b0e86330d00322b23d0f51c326b95b8d6b3f35b637261681f713a72353943"
+      "keys": 2181,
+      "rawBytes": 154292,
+      "sha256": "14e2c16531daf8a023bab6182a2db3fc7c97e1e8f4b0dfa59bdd83456edbeab9"
     },
     {
       "locale": "it",
       "name": "Italiano",
       "draft": true,
       "file": "languages/it.js",
-      "keys": 2203,
-      "rawBytes": 161472,
-      "sha256": "7df79a6a5b504ee44624473dc7beb8bb2cc4d5e9cfc5aa39120d26aa9aa0a230"
+      "keys": 2205,
+      "rawBytes": 161679,
+      "sha256": "55a3aa284fbfd0cf6269c40f99874e926e706a38e0e3e1d988266d7edbd41d9a"
     },
     {
       "locale": "ja",
       "name": "日本語",
       "draft": true,
       "file": "languages/ja.js",
-      "keys": 2179,
-      "rawBytes": 181953,
-      "sha256": "74f5280a35e3cc25d3079633dc974e3e482e14be0533d2c6fcc83a0708afe7ad"
+      "keys": 2181,
+      "rawBytes": 182186,
+      "sha256": "261ede94f1a15920106341f997a4deb23f0f5d861a777d2482f4cba45460a90f"
     },
     {
       "locale": "ko",
       "name": "한국어",
       "draft": true,
       "file": "languages/ko.js",
-      "keys": 2179,
-      "rawBytes": 167576,
-      "sha256": "4c5ba96934b65ca7ed19f5483e61605723bce91cb8c0ac14718cf14d9e547122"
+      "keys": 2181,
+      "rawBytes": 167794,
+      "sha256": "92a74a5bfc45ed977cc84364e6eed81b6f390b7618e91737a2f26c3269b77c97"
     },
     {
       "locale": "pa",
@@ -94,63 +94,63 @@
       "file": "languages/pa.js",
       "fontFile": "languages/pa-font.js",
       "fontBytes": 28443,
-      "keys": 2191,
-      "rawBytes": 272148,
-      "sha256": "020efd04ee475dd056ca99c3674c998a9ea023d87a07608179b2f0c39036721d"
+      "keys": 2193,
+      "rawBytes": 272491,
+      "sha256": "a3b7f0f46aa34abbebcea9246436b4deb1a78c0ee5acd9437b28978766853180"
     },
     {
       "locale": "pl",
       "name": "Polski",
       "draft": true,
       "file": "languages/pl.js",
-      "keys": 2215,
-      "rawBytes": 160125,
-      "sha256": "fcb1d888b19163ab9ca4e47d111c8e5225b31548b881b7869eada39c5e740049"
+      "keys": 2217,
+      "rawBytes": 160325,
+      "sha256": "a222dc7b16337ae5f60de77f069e8a41c9b06cc5a9ec75de6675c4d9f84fa5c6"
     },
     {
       "locale": "pt-BR",
       "name": "Português (Brasil)",
       "draft": true,
       "file": "languages/pt-BR.js",
-      "keys": 2203,
-      "rawBytes": 162519,
-      "sha256": "4577e8746cd2d6e5f98e05b517f765af566d0c552e95899eda744dda015f4763"
+      "keys": 2205,
+      "rawBytes": 162719,
+      "sha256": "cec60fa3219c43f27aa194ea729f2ec2e328919a1de00f89d8e4b45f44203106"
     },
     {
       "locale": "ru",
       "name": "Русский",
       "draft": true,
       "file": "languages/ru.js",
-      "keys": 2215,
-      "rawBytes": 231837,
-      "sha256": "1759e531f02c2945dfcd260edf01484949e7790f9d948e5acdfbc84ea8eb31aa"
+      "keys": 2217,
+      "rawBytes": 232157,
+      "sha256": "d38aeb45f43b7d79328c39477bceaf5b8d25a53eedf29aec22fa4433ef31770e"
     },
     {
       "locale": "sv",
       "name": "Svenska",
       "draft": true,
       "file": "languages/sv.js",
-      "keys": 2191,
-      "rawBytes": 153983,
-      "sha256": "95f7c23f36bae49c1cab14eefba0ffa9b5af5042a5e63e44a41809f1a0191ba2"
+      "keys": 2193,
+      "rawBytes": 154188,
+      "sha256": "1155921daf579a64af112dac12508d7cdaba6911a482905a2882a8ab89c23649"
     },
     {
       "locale": "zh-Hans",
       "name": "简体中文",
       "draft": true,
       "file": "languages/zh-Hans.js",
-      "keys": 2179,
-      "rawBytes": 143027,
-      "sha256": "cc1323e8e797a9ffb9315275fe602139a514c778f30b0f033c0f97a0df4c33c3"
+      "keys": 2181,
+      "rawBytes": 143200,
+      "sha256": "2bb31db3a095bb2d72c90ee6943d601e572a9adb71212b6ea13e78dfdea9d686"
     },
     {
       "locale": "zh-Hant",
       "name": "繁體中文",
       "draft": true,
       "file": "languages/zh-Hant.js",
-      "keys": 2179,
-      "rawBytes": 143991,
-      "sha256": "90d5fd3f3a831bd7ee825bf7133abb0b06344e00338ede9abc5f7f728b5e61cd"
+      "keys": 2181,
+      "rawBytes": 144164,
+      "sha256": "ea70e085a8e57e5065f46abe8730e16bb35d1f70bf42ca864c3d8660c8d57770"
     }
   ]
 }

@@ -25,6 +25,8 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Any, Mapping, Sequence
 
+from .operation_icons import operation_icon_key
+
 
 CONTEXT_ACTION_SCHEMA = 'cdeadmin.context-action.v1'
 _COMMAND_ID = re.compile(r'^[a-z][a-z0-9]*(?:[._:-][a-z0-9]+)*$')
@@ -142,6 +144,10 @@ def _action(command_id, label, handler, *, icon='command.default',
             description='', group='common', priority=100,
             mutation='read', arguments=None, enabled=True,
             disabled_reason='', confirmation=False, macro=True):
+    arguments = arguments or {}
+    if arguments.get('operation_id') and arguments.get('resource_kind'):
+        # An operation is drawn as its object with its verb as a badge (owner direction 2026-12-26).
+        icon = operation_icon_key(arguments['operation_id'], arguments['resource_kind'])
     return ContextAction(
         command_id=command_id,
         label=label,
@@ -151,7 +157,7 @@ def _action(command_id, label, handler, *, icon='command.default',
         menu_group=group,
         priority=priority,
         mutation_class=mutation,
-        arguments=arguments or {},
+        arguments=arguments,
         enabled=enabled,
         disabled_reason=disabled_reason,
         requires_confirmation=confirmation,

@@ -27,6 +27,7 @@ import { computeMvote } from './mvote.js';
 import { computeCheck } from './check.js';
 import { computeQfd } from './qfd.js';
 import { computeKano } from './kano.js';
+import { computeCohort } from './cohort.js';
 import { computeTm } from './tm.js';
 import { computeCsf } from './csf.js';
 import { computeAir } from './air.js';
@@ -856,6 +857,15 @@ export function completeProfileDiagnostics(view, records, review = false) {
         const objects = nodes.filter(n => role(n) === 'object'), features = nodes.filter(n => role(n) === 'container');
         const membersOf = (n) => (Array.isArray(n.record.members) ? n.record.members : []).map(m => { const member = object(m); return (text(member.file) || n.file) + '\0' + text(member.id); });
         const found = computeKano(features.map(c => { const x = object(meta(c, 'x_kano')); return { key: key(c), title: text(c.record.title) || text(c.record.name), kind: x.kind, note: x.note, members: membersOf(c) }; }), objects.map(n => { const x = object(meta(n, 'x_kano')); return { key: key(n), title: text(n.record.title) || text(n.record.name), kind: x.kind, functional: x.functional, dysfunctional: x.dysfunctional, who: x.who, note: x.note, members: membersOf(n) }; }), getPath(view.record, 'projection.options.kano_table'));
+        const targets = new Map(nodes.map(n => [key(n), n.ref]));
+        for (const f of found.issues)
+            issue(f.code, f.message, (f.key ? targets.get(f.key) : undefined) ?? view.ref, f.error || (f.incomplete && review) ? 'error' : 'warning');
+    }
+    if (profileId === 'cohort.retention@1') {
+        // A cohort with no size (a warning while drafting, an error in a review), a size that is not a whole number or is negative, a period with a wrong or missing number or count, a period number written twice in a cohort, the kinds, a period outside every cohort, a cohort in a cohort and an object in an object (errors); a size of 0, a count above the size, repeated cohort titles, no cohort and a cohort with no period (warnings); the checks are in cohort.ts. Nothing here forecasts or judges a figure.
+        const objects = nodes.filter(n => role(n) === 'object'), cohorts = nodes.filter(n => role(n) === 'container');
+        const membersOf = (n) => (Array.isArray(n.record.members) ? n.record.members : []).map(m => { const member = object(m); return (text(member.file) || n.file) + '\0' + text(member.id); });
+        const found = computeCohort(cohorts.map(c => { const x = object(meta(c, 'x_cohort')); return { key: key(c), title: text(c.record.title) || text(c.record.name), kind: x.kind, size: x.size, note: x.note, members: membersOf(c) }; }), objects.map(n => { const x = object(meta(n, 'x_cohort')); return { key: key(n), title: text(n.record.title) || text(n.record.name), kind: x.kind, period: x.period, count: x.count, note: x.note, members: membersOf(n) }; }));
         const targets = new Map(nodes.map(n => [key(n), n.ref]));
         for (const f of found.issues)
             issue(f.code, f.message, (f.key ? targets.get(f.key) : undefined) ?? view.ref, f.error || (f.incomplete && review) ? 'error' : 'warning');

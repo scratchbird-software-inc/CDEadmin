@@ -1,0 +1,40 @@
+import {render} from '@testing-library/react';
+import {Icon} from 'sources/cdeadmin_ui/icons';
+import {resolveIconDefinition} from 'sources/cdeadmin_ui/icons/registry';
+import {OPERATION_VERB_CLASSES} from 'sources/cdeadmin_ui/icons/operationIcons';
+
+describe('composed operation icons', () => {
+  it('draws an operation as its object with the verb as a badge', () => {
+    const def = resolveIconDefinition('operation.backup.database');
+    expect(def).toEqual(expect.objectContaining({
+      key: 'operation.backup.database', kind: 'component', license: 'PostgreSQL', category: 'action'}));
+    expect(def.composed).toEqual(expect.objectContaining({verb: 'backup', kind: 'database'}));
+    expect(def.composed.baseKey).toBe('object.database');
+  });
+
+  it('gives different icons to the same verb on different objects, and to different verbs on one object', () => {
+    expect(resolveIconDefinition('operation.restore.database').composed.baseKey)
+      .not.toBe(resolveIconDefinition('operation.restore.table').composed.baseKey);
+    expect(resolveIconDefinition('operation.restore.table').composed.verb)
+      .not.toBe(resolveIconDefinition('operation.backup.table').composed.verb);
+  });
+
+  it('renders the base and one badge', () => {
+    const {container} = render(<Icon iconKey="operation.grant.role" label="Grant" />);
+    const root = container.querySelector('[data-icon-key="operation.grant.role"]');
+    expect(root).not.toBeNull();
+    expect(root.querySelectorAll('svg[data-verb="grant"]')).toHaveLength(1);
+    expect(root.children).toHaveLength(2);
+  });
+
+  it('falls back to the other badge for a verb with no drawing', () => {
+    expect(resolveIconDefinition('operation.nonsense.table').composed.verb).toBe('other');
+  });
+
+  it('has a badge for every verb class', () => {
+    expect(OPERATION_VERB_CLASSES).toHaveLength(34);
+    OPERATION_VERB_CLASSES.forEach((verb) => {
+      expect(resolveIconDefinition(`operation.${verb}.table`).composed.verb).toBe(verb);
+    });
+  });
+});

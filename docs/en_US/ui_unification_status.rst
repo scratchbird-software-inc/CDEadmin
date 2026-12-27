@@ -2186,10 +2186,27 @@ tracker and lint counts are unchanged by this entry.
 Action icons
 ============
 
-Owner direction, 2026-12-26: every action has an icon of its own, the debugger's included. Done: the debugger toolbar
-(continue, stop, step into, step over, toggle and clear breakpoints, the five panels and reset layout; Help keeps the shared
-help icon, since it is the same action everywhere), covered by ``DebuggerIcons.spec.js``. Not done: the 811 engine operations in
-``ui_descriptors/*/operations.json`` carry no icon (a guess from their names is used), and about 130 interface actions share
-icon keys (for example ``action.view`` by 14 places, ``action.settings`` by 11, ``action.edit`` by 10). A sharing is right when
-the action is the same everywhere (Help, Save) and wrong when two different actions look alike. The remaining work needs an
-owner decision on method (see the report that came with the debugger change).
+Owner direction, 2026-12-26: every action has an icon of its own, the debugger's included; method: hybrid (operations are
+composed, distinct interface actions are drawn by hand).
+
+Done:
+
+- Debugger toolbar: continue, stop, step into, step over, toggle and clear breakpoints, the five panels and reset layout each
+  have a drawn icon (Help keeps the shared help icon, since it is the same action everywhere). ``DebuggerIcons.spec.js``.
+- Operations: an operation is drawn as the icon of its object with its verb as a badge, key
+  ``operation.<verb class>.<resource kind>`` (``cdeadmin/operation_icons.py``, ``ui_descriptors/operation_icons.json``: 153
+  operation words in 34 verb classes; badges drawn in ``icons/operationIcons.jsx``). ``context_menu.py`` applies it to every
+  menu entry that carries an ``operation_id`` and a ``resource_kind``. The 811 operation entries (600 distinct ids) now get
+  270 distinct icons, where most shared ``action.settings``, ``action.edit`` or ``action.view``.
+  ``test_operation_icons.py``, ``OperationIcons.spec.jsx``.
+
+Not done:
+
+- Operations that still look alike: 129 ``editor_*`` entries (``operation.edit.database``) and 96 set/configure entries
+  (``operation.set.database``), plus smaller groups of the same verb on the same object (for example 23 inspect entries on a
+  server). They need a subject glyph or a hand-drawn icon each; the next step is to list them and decide which are really
+  different actions.
+- Interface actions outside the operation menus: about 130 share icon keys (``action.view`` by 14 places, ``action.settings``
+  by 11, ``action.edit`` by 10). Sharing is right when the action is the same everywhere (Help, Save) and wrong when two
+  different actions look alike; the different ones are to be drawn by hand.
+- The new icons are not yet checked in a browser at every size and in dark mode.

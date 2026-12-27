@@ -129,6 +129,7 @@ const profiles = {
     'check.sheet@1': ['check'],
     'qfd.house@1': ['qfd'],
     'kano.model@1': ['kano'],
+    'cohort.retention@1': ['cohort'],
     'spag.diagram@1': ['spag'],
     'a3.sheet@1': ['a3'],
     'force.field@1': ['forcefield'],
@@ -783,6 +784,12 @@ function preview(document, example) {
             rect(48, 38, 18, 8, colours[1], 1);
             rect(2, 52, 20, 8, colours[3], 1);
             rect(22, 52, 34, 8, colours[1], 1);
+            break;
+        }
+        case 'cohort': {
+            [0, 1, 2, 3, 4].forEach(r => [0, 1, 2, 3, 4].forEach(c => { if (c < 5 - r)
+                rect(4 + c * 15, 4 + r * 11, 13, 9, colours[(c + r) % 2 === 0 ? 1 : 2], 1); }));
+            rect(4, 60, 73, 3, muted, 1);
             break;
         }
         case 'qplan': {

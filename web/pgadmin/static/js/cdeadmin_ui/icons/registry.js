@@ -7,6 +7,7 @@
 //
 //////////////////////////////////////////////////////////////
 
+import {composeOperationDefinition} from './operationIcons';
 import AddCircleIcon from '../../../assets/cdeadmin/commands/add-circle.svg?svgr';
 import ArrowAllDirectionIcon from '../../../assets/cdeadmin/commands/arrow-all-direction.svg?svgr';
 import CalendarClockIcon from '../../../assets/cdeadmin/commands/calendar-clock.svg?svgr';
@@ -2350,6 +2351,11 @@ export function resolveIconDefinition(iconKey, options={}) {
   let key = assignedIconKey(iconKey, options.assignments);
   if(providerDefinitions.has(key)) return providerDefinitions.get(key);
   if(builtins.has(key)) return builtins.get(key);
+
+  if(key.startsWith('operation.')) {
+    const composed = composeOperationDefinition(key, (baseKey)=>resolveIconDefinition(baseKey), ICON_CATEGORIES.ACTION);
+    if(composed) return composed;
+  }
 
   if(key.startsWith('tib.')) {
     const tibSemanticKey = `tib.${key.slice(4).replace(/\.svg$/, '').replace(/-/g, '_')}`;
